@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/koi-pond.ts b/packages/engine/src/npr/koi-pond.ts
-index c457517ad..38671ecec 100644
+index c457517ad..a932533a5 100644
 --- a/packages/engine/src/npr/koi-pond.ts
 +++ b/packages/engine/src/npr/koi-pond.ts
 @@ -19,6 +19,10 @@ export const POND = {
@@ -9,7 +9,7 @@ index c457517ad..38671ecec 100644
 +  /** The bar's door between its windows, in the wall's own metres: its middle along it, its frame's half width and its frame's top. The frame has no underside, so the wall in it shows as a slit over the door: dark, not water. */
 +  door: { u: 10.8, half: 1.24, top: 1.76 },
 +  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; and how much more light its water gives there: the panes seen edge on are darker than the bar's light was. */
-+  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gain: 0.45 },
++  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gain: 0.6 },
  } as const;
  
  /** The seconds the fish swim by. */
@@ -103,7 +103,7 @@ index ebae688f1..9626a4790 100644
    gl_FragColor = vec4(wetPack(min(light, vec3(7.0))), 1.0);
  }
 diff --git a/packages/engine/src/renderer/koi-sign-plan.ts b/packages/engine/src/renderer/koi-sign-plan.ts
-index c82602bdf..4321589a6 100644
+index c82602bdf..76c3e0dc2 100644
 --- a/packages/engine/src/renderer/koi-sign-plan.ts
 +++ b/packages/engine/src/renderer/koi-sign-plan.ts
 @@ -4,12 +4,9 @@ import { MeshSink, type Rgba, type Vec, hexColor } from "./mesh-sink";
@@ -130,7 +130,42 @@ index c82602bdf..4321589a6 100644
  
  const arc = (cu: number, cy: number, ru: number, ry: number, from: number, to: number, n: number): P2[] =>
    Array.from({ length: n + 1 }, (_, i) => {
-@@ -104,7 +101,7 @@ class Bench {
+@@ -62,6 +59,9 @@ const CARP: { readonly back: readonly (readonly P2[])[]; readonly belly: readonl
+ /** How far a tube's corner reaches at most, in its own half widths: a sharper bend is cut off, not drawn to a spike. */
+ const MITRE = 1.8;
+ 
++/** A tube across, in its halves: to the side, out from the metal, and where in the texture. As deep as round glass is, so the letters keep their width as one walks up along the wall. */
++const PROFILE: readonly (readonly [side: number, out: number, tex: number])[] = [[-1, 0, 0.06], [-0.7, 1.3, 0.32], [0, 1.75, 0.5], [0.7, 1.3, 0.68], [1, 0, 0.94]];
++
+ class Bench {
+   readonly metal = new MeshSink();
+   readonly tubes = new MeshSink();
+@@ -74,7 +74,7 @@ class Bench {
+     this.metal.quad([this.at(c[0]), this.at(c[1]), this.at(c[2]), this.at(c[3])], this.at(n), color, undefined, META);
+   }
+ 
+-  /** A tube bent along `line`: three faces with a hot core, `r` its half. */
++  /** A tube bent along `line`: four faces with a hot core, `r` its half. */
+   tube(line: readonly P2[], w: number, r: number, color: Tube): void {
+     const row = TUBE_ROW[color];
+     const n = line.length;
+@@ -91,12 +91,11 @@ class Bench {
+       const k = Math.min(MITRE, l / (mx * d0[0] + my * d0[1]));
+       return [(-my / l) * r * k, (mx / l) * r * k];
+     });
+-    const profile: readonly P2[] = [[-1, 0], [-0.5, 0.87], [0.5, 0.87], [1, 0]];
+-    const point = (i: number, k: number): P3 => [line[i]![0] + side[i]![0] * profile[k]![0], line[i]![1] + side[i]![1] * profile[k]![0], w + r * profile[k]![1]];
++    const point = (i: number, k: number): P3 => [line[i]![0] + side[i]![0] * PROFILE[k]![0], line[i]![1] + side[i]![1] * PROFILE[k]![0], w + r * PROFILE[k]![1]];
+     for (let i = 0; i + 1 < n; i++) {
+       this.light += 2 * r * Math.hypot(line[i + 1]![0] - line[i]![0], line[i + 1]![1] - line[i]![1]);
+-      for (let k = 0; k < 3; k++) {
+-        const [a, b] = [0.5 + 0.5 * profile[k]![0], 0.5 + 0.5 * profile[k + 1]![0]];
++      for (let k = 0; k + 1 < PROFILE.length; k++) {
++        const [a, b] = [PROFILE[k]![2], PROFILE[k + 1]![2]];
+         this.tubes.quad([this.at(point(i, k)), this.at(point(i + 1, k)), this.at(point(i + 1, k + 1)), this.at(point(i, k + 1))], this.at([0, 0, 1]), [1, 1, 1, 1], [[a, row], [a, row], [b, row], [b, row]]);
+       }
+     }
+@@ -104,7 +103,7 @@ class Bench {
  
    /** Scales in rows under `top(u)` as far down as `low(u)`, each lifting at its tip over the next row; `w` the sheet behind them. */
    scales(from: number, to: number, top: (u: number) => number, low: (u: number) => number, w: number): void {
@@ -139,7 +174,7 @@ index c82602bdf..4321589a6 100644
      const count = Math.round((to - from) / wide);
      const step = (to - from) / count;
      const rows = Math.ceil(Math.max(...Array.from({ length: count }, (_, k) => top(from + (k + 0.5) * step) - low(from + (k + 0.5) * step))) / high);
-@@ -135,62 +132,72 @@ class Bench {
+@@ -135,62 +134,72 @@ class Bench {
      for (const [u, s] of [[from, -1], [to, 1]] as const) this.plate([[u, low(u), back], [u, low(u), w], [u, top(u), w], [u, top(u), back]], [s, 0, 0], DARK);
    }
  
@@ -213,7 +248,7 @@ index c82602bdf..4321589a6 100644
 +/** The highest anything of it reaches: 3 cm under the first floor's sills. */
 +const HIGH = 0.395;
 +/** The halves of the tubes (m): the letters', the crest's line, the carp's back and its belly. With the carp over the roof they keep to 1.9 hundredths of the wall. */
-+const TUBE = { letter: 0.037, crest: 0.014, back: 0.019, belly: 0.014 } as const;
++const TUBE = { letter: 0.039, crest: 0.012, back: 0.019, belly: 0.014 } as const;
 +/** The halves of the dark bands behind them. */
 +const BAND = { letter: 0.085, carp: 0.05 } as const;
 +/** Between two letters, and between the two words (m). */
@@ -245,15 +280,15 @@ index c82602bdf..4321589a6 100644
 -  return bench;
 +    return [u, crest(u) - 0.02 + 0.015 * Math.sin(u * 5.2)];
 +  }), 0.33, TUBE.crest, "coral");
-+  b.name(-3.2, (u) => crest(u) + 0.046, 0.505, 0.36);
++  b.name(-3.2, (u) => crest(u) + 0.043, 0.505, 0.36);
 +  b.carp(1.9, -0.03, 1.2, 0.1, 0.36);
 +  return b;
  };
 diff --git a/packages/engine/src/renderer/koi-sign.ts b/packages/engine/src/renderer/koi-sign.ts
-index 3cc3fb5e4..a14d72ca7 100644
+index 3cc3fb5e4..21166e3ab 100644
 --- a/packages/engine/src/renderer/koi-sign.ts
 +++ b/packages/engine/src/renderer/koi-sign.ts
-@@ -4,22 +4,22 @@ import { marksScene } from "../npr/city-look";
+@@ -4,22 +4,24 @@ import { marksScene } from "../npr/city-look";
  import { LightMark } from "../npr/light-mark";
  import type { ToonMaterials } from "../npr/toon-material";
  import { sinkToMesh } from "./dressing";
@@ -272,16 +307,18 @@ index 3cc3fb5e4..a14d72ca7 100644
  /** Neon Koi's sign over the street, not the neons in the bar. */
  export const isKoiSign = (v: Neon): boolean => v.label === "NEON KOI" && v.facing === "z+";
  
-+/** How much more it lights the wall right by it: half of what a plate does, or the letters drown in their own pink. */
-+const CLOSE = 0.9;
++/** How much more it lights the wall right by it: far less than a plate does, or the letters drown in their own pink. */
++const CLOSE = 0.5;
++/** How strong the halo round its tubes is (a plate's: 1): from 40 m the whole one lay over the wall between the letters. */
++const HALO = 0.6;
 +
  /** The tubes' colours across them, from the edge to the core: the carp's coral and its pink. */
 -const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff2f86", "#ff6fae", "#ffe2f0"] } as const;
-+const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff4c9a", "#ff8cc4", "#fff0f8"] } as const;
++const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff4c9a", "#ffa0d0", "#fff0f8"] } as const;
  
  const tubeTexture = (scene: Scene, name: string): DynamicTexture => {
    const [w, h] = [32, 32];
-@@ -42,7 +42,7 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
+@@ -42,7 +44,7 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
    const root = new TransformNode(name, scene);
    root.position.copyFrom(at);
    // The front looks to +z over the deptak, so the reader's right is -x.
@@ -290,7 +327,17 @@ index 3cc3fb5e4..a14d72ca7 100644
    const metal = sinkToMesh(scene, `${name}-metal`, plan.metal, true);
    metal.material = materials.get("facade");
    const tubes = sinkToMesh(scene, `${name}-tubes`, plan.tubes);
-@@ -65,6 +65,6 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
+@@ -52,7 +54,8 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
+   const tex = tubeTexture(scene, name);
+   mat.emissiveTexture = tex;
+   mat.diffuseTexture = tex;
+-  mat.emissiveColor = Color3.White();
++  // The glow layer has the tubes at this strength; on the picture they are as bright as painted, for their light and this together reach white.
++  mat.emissiveColor = new Color3(HALO, HALO, HALO);
+   if (marksScene(materials.cityLook)) new LightMark(mat);
+   tubes.material = mat;
+   for (const m of [metal, tubes]) {
+@@ -65,6 +68,6 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
      glowing: [tubes],
      blockers: [],
      casters: [],
@@ -375,7 +422,7 @@ index f2c85f8e1..bce4dc345 100644
          expect(luma(mean(seen.map((s) => s.now))), `${bin} ${c}`).toBeGreaterThan(0.35);
        }
 diff --git a/packages/engine/test/koi-sign.test.ts b/packages/engine/test/koi-sign.test.ts
-index a7cb3579b..d65d164aa 100644
+index a7cb3579b..69f69205e 100644
 --- a/packages/engine/test/koi-sign.test.ts
 +++ b/packages/engine/test/koi-sign.test.ts
 @@ -7,19 +7,19 @@ import type { ToonMaterials } from "../src/npr/toon-material";
@@ -491,7 +538,7 @@ index a7cb3579b..d65d164aa 100644
      // N as wide as it is, I a bare tube.
      expect(letters[0]![1] - letters[0]![0]).toBeGreaterThan(0.45);
 -    expect(letters[6]![1] - letters[6]![0]).toBeCloseTo(0.08, 2);
-+    expect(letters[6]![1] - letters[6]![0]).toBeCloseTo(0.074, 2);
++    expect(letters[6]![1] - letters[6]![0]).toBeCloseTo(0.078, 2);
    });
  
    it("is painted as the superstructures' steel, in both colours of the carp's tubes", () => {
@@ -502,14 +549,17 @@ index a7cb3579b..d65d164aa 100644
 -    const p = plans.scales.tubes.positions;
 +    const p = plan.tubes.positions;
      const wide: number[] = [];
-     for (let v = 0; v < p.length / 3; v += 12) {
-       // A piece's three faces: the first's first corner is one edge, the last's last one the other.
-       const [a, b] = [v * 3, (v + 11) * 3];
+-    for (let v = 0; v < p.length / 3; v += 12) {
+-      // A piece's three faces: the first's first corner is one edge, the last's last one the other.
+-      const [a, b] = [v * 3, (v + 11) * 3];
++    for (let v = 0; v < p.length / 3; v += 16) {
++      // A piece's four faces: the first's first corner is one edge, the last's last one the other.
++      const [a, b] = [v * 3, (v + 15) * 3];
        // The letters' thick tubes reach out the furthest; the carp's and the thin ones are of other widths.
 -      if (Math.max(...Array.from({ length: 12 }, (_, k) => p[(v + k) * 3 + 2]!)) < 0.39) continue;
 -      wide.push(Math.hypot(p[a]! - p[b]!, p[a + 1]! - p[b + 1]!) / 0.08);
-+      if (Math.max(...Array.from({ length: 12 }, (_, k) => p[(v + k) * 3 + 2]!)) < 0.385) continue;
-+      wide.push(Math.hypot(p[a]! - p[b]!, p[a + 1]! - p[b + 1]!) / 0.074);
++      if (Math.max(...Array.from({ length: 16 }, (_, k) => p[(v + k) * 3 + 2]!)) < 0.4) continue;
++      wide.push(Math.hypot(p[a]! - p[b]!, p[a + 1]! - p[b + 1]!) / 0.078);
      }
      expect(Math.min(...wide)).toBeCloseTo(1, 2);
      expect(Math.max(...wide)).toBeCloseTo(1.8, 2);

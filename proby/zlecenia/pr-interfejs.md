@@ -7,14 +7,15 @@ Błąd w rysowaniu jednej części interfejsu zdejmuje tylko tę część. Do te
 
 **Teraz.** Każda część strony stoi w tym samym komponencie `Part`, a wszystkie są w `game-ui.tsx`.
 - **Okno**, które padło, zamyka się swoją zwykłą drogą i oddaje sterowanie, zegar i fokus. Następne otwarcie rysuje je od nowa.
-- **HUD i komunikaty** próbują wrócić 3 razy co 1 s, potem dopiero w nowej grze albo po wczytaniu. HUD jest jedną częścią: stały błąd minimapy zdejmuje go w całości.
+- **HUD i komunikaty** próbują wrócić 3 razy co 1 s, potem dopiero w nowej grze albo po wczytaniu. Próby liczą się na całą grę i nie odnawiają się po udanym powrocie: czwarty przejściowy błąd zdejmuje HUD do nowej gry albo wczytania. HUD jest jedną częścią: stały błąd minimapy zdejmuje go w całości.
+- **Sterowanie dotykiem** ma te same 3 próby, a po nich zostaje sam przycisk pauzy. Bez niego telefon nie miał drogi do menu, zapisu ani wyjścia.
 - **Pauza**, która padła, wraca do gry i otwiera się następnym naciśnięciem.
 - **Tytuł, wczytywanie i śmierć** po 3 próbach dają okno z przeładowaniem strony.
-- **Wspomnienie**, które otwiera się samo i nie daje się narysować, nie wraca w tej grze. Inaczej zabierałoby sterowanie przy każdym kroku. Zostaje do odegrania po wczytaniu.
+- **Wspomnienie**, które otwiera się samo i nie daje się narysować, nie wraca w tej grze. Inaczej zabierałoby sterowanie przy każdym kroku. Zostaje do odegrania po wczytaniu. Tak samo ekran końca: nie liczy się jako obejrzany.
 - Gracz widzi istniejący komunikat o błędzie, konsola dostaje jeden wpis na 10 s.
 
 ## Zapis po błędzie (G-2190)
-- **Zatrzymana gra** nie pisze autozapisu przy ukryciu ani przeładowaniu strony. Była też druga droga: przez co najmniej 2 s przed zatrzymaniem kroki idą dalej i autozapis mógł trafić w ten czas. Czeka więc na pierwszą całą klatkę.
+- **Zatrzymana gra** nie pisze autozapisu przy ukryciu ani przeładowaniu strony. Była też druga droga: przez co najmniej 2 s przed zatrzymaniem kroki idą dalej i autozapis mógł trafić w ten czas. Trzecia: samo wejście do miejsca prosi o zapis, a ten szedł przed rysowaniem klatki, która padała jako pierwsza. Zapis czeka na całą klatkę narysowaną po kroku, który o niego poprosił, więc stan, którego nie da się narysować, nie trafia do autozapisu.
 - **Polecenie z interfejsu.** Próba: wyjątek przy zdjęciu kurtki, wyborze kwestii i zamknięciu sklepu zostawiał czynność w połowie, a autozapis ją zapisywał. Teraz czeka tak samo jak po przerwanym kroku.
 - **Autozapis wyłączony:** gracz raz na grę dowiaduje się, że stan po błędzie może być uszkodzony.
 

@@ -1,0 +1,14 @@
+process.argv[2] = 'dotyk';
+const { page, stan, zepsuj, bledy, b, s, S, wejdz, pomoc } = await import('./interfejs-r2-s1.mjs');
+const guziki = () => page.evaluate(() => [...document.querySelectorAll('#ui-root button')].filter((e) => e.getClientRects().length).map((e) => e.getAttribute('aria-label') || e.textContent.trim()).join(', '));
+const tapPauza = async () => { const g = page.locator('.touch__top button').last(); if (!(await g.count())) return console.log('BRAK przycisku pauzy; przyciski na stronie:', await guziki()); await g.tap(); await page.waitForTimeout(500); };
+await tapPauza(); await stan('pauza dotykiem, bez błędu'); await page.locator('[data-testid=pause-menu] .menu__item').first().tap(); await page.waitForTimeout(400); await stan('wznów');
+await zepsuj('phone', 200); await page.waitForTimeout(400); await stan('dotyk padł 0,4 s'); await page.waitForTimeout(1500); await stan('dotyk 1,9 s'); await tapPauza(); await stan('pauza po powrocie'); await page.locator('[data-testid=pause-menu] .menu__item').first().tap(); await page.waitForTimeout(400);
+await zepsuj('buffs'); await page.waitForTimeout(6000); await stan('HUD na stałe, 6 s'); await tapPauza(); await stan('pauza przy HUD na stałe'); await page.screenshot({ path: S + 'interfejs-r2-d1.png' }); await page.locator('[data-testid=pause-menu] .menu__item').first().tap(); await page.waitForTimeout(400);
+await zepsuj('phone'); await page.waitForTimeout(8000); await stan('dotyk na stałe, 8 s'); await tapPauza(); await page.touchscreen.tap(370, 180); await page.touchscreen.tap(700, 20); await page.waitForTimeout(500); await stan('po dotknięciach'); await page.screenshot({ path: S + 'interfejs-r2-d2.png' });
+await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await page.waitForTimeout(800); await stan('po ukryciu i powrocie strony');
+await wejdz(); await page.waitForTimeout(500); await stan('nowa gra (stan dalej zepsuty)');
+await page.evaluate(() => { window.__seki.session.loop.render = () => { throw new Error('próba: obraz'); }; });
+await page.waitForSelector('[data-testid=stopped-screen]', { timeout: 60000 }); await page.waitForTimeout(400); await stan('zatrzymana'); await page.screenshot({ path: S + 'interfejs-r2-d3.png' });
+const nav = page.waitForEvent('framenavigated', { timeout: 15000 }).then(() => 'przeładowana', () => 'NIE'); await page.locator('[data-testid=stopped-screen] button').tap(); console.log('dotyk Przeładuj:', await nav);
+await b.close(); s.stop();
