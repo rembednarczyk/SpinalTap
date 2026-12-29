@@ -19,4 +19,4 @@ Arkusz „dziś w grze | po E4 | po E6” w `podglad:postac` i w klinice (`podgl
 Testy na pliku z repo bez Blendera, mutacje docs/mutacje/adr0132-e6.json `--ci`, w tym przeżywające z E4 (pas UV szyi, `finish.compacted` bez occlusionTexture, cieniowanie szwów buta, „nogi” → „tors” w buty.json, górny brzeg buta, `glb.limit` w hands.py), bramki, ADR, S/pr-0132-e6.md, `--no-changelog`.
 
 ## Kolizje
-Sprawdź przed startem gałęzie z `git worktree list`. `tulow` rusza `packages/engine/src/renderer`; tu zmiany w silniku tylko, gdy warunek ich wymaga.
+29.12: `karp` (#2173 i dalej) i `patronka` (#2180) zmieniają `renderer/mapcity` i `npr`; `ciala2` (#2177) zmienia `renderer/character-*.ts` i `clips`; `radiowoz5` tylko `sim`. Tu zmiany w silniku tylko, gdy warunek ich wymaga. Tekstury KTX2 postaci są już w repo (`tools/mesh-tools/src/ktx2`), nie pisz drugiego kodera.

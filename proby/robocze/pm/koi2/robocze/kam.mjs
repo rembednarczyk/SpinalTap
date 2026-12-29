@@ -7,6 +7,10 @@ export const C = {
   l10: { oko: v(306, .95, -78), cel: v(316, 12.5, -86.5), fov: 72 },
   l40: { oko: v(276, .95, -80), cel: v(315, 12.5, -86), fov: 40 },
   l80: { oko: v(238, .95, -72), cel: v(312, 12.5, -86), fov: 22 },
+  // drugie miejsce w poprzek deptaka i zwykły kąt gry; dalej: poświata pod przelotem i bok ryby z 40 m
+  l80b: { oko: v(238, 1.6, -67), cel: v(312, 12.5, -85), fov: 22 },
+  l80g: { oko: v(238, 1.6, -67), cel: v(312, 11, -85), fov: 50 },
+  pod: { oko: v(309, 1.7, -76.5), cel: v(320, 1.5, -89), fov: 70 },
   l10r: { oko: v(311, .95, -80), cel: v(298, 12.5, -84), fov: 76 },
   ld: { oko: v(309, 21, -66), cel: v(316, 11.5, -86), fov: 62 },
   fd: { oko: v(293, 1.1, -76.5), cel: v(314, 11.8, -87.5), fov: 66 },

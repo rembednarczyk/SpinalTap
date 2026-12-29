@@ -1,0 +1,238 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c51785495a69650726538a6073268afe23f04d0b",
+ "baseline": {
+  "files": 6,
+  "tests": 93,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "obraz przed szybami i ramami za daleko od sciany (13 cm)",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 73,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > the patron saint's picture on the clinic is one face there alone, on a phone too, each corner of the wall with its place in the picture: AssertionError: expected 0.12999999999999545 to be close to 0.013, received difference is 0.11699999999999545, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "470a7f3785e4d2da"
+  },
+  {
+   "name": "zastepczy piksel nieprzezroczysty",
+   "file": "packages/engine/src/npr/wall-mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 93,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "598b7d8d0e712c0e"
+  },
+  {
+   "name": "obraz odbity w poziomie",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 49,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > the patron saint's picture on the clinic is one face there alone, on a phone too, each corner of the wall with its place in the picture: AssertionError: expected 1 to be close to +0, received difference is 1, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "a20a4f9719a577bd"
+  },
+  {
+   "name": "linie bez miejsca na scianie",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 49,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > the lines of light on it are drawn at their widths where the picture is, a line's pieces sharing their corners, and none on a phone, whose picture has them: AssertionError: expected [] to have a length of 90 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "0a7f8f2236804784"
+  },
+  {
+   "name": "hak drugiego kabla w oknie",
+   "file": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 49,
+    "failedFiles": [
+     "packages/engine/test/lantern-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-lines.test.ts > the fans of lanterns over the deptak (ADR-0143 P3b-3) stand in fifteen fans as in the sketch: three cables to each, a fourth bare one by the crossing, from one stretch of the northern fronts to southern ones ever farther along: AssertionError: 323: expected 3.7800000000000296 to be less than 3.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "f6bcf60403ca669d"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikator: miejsca poza lista autora",
+  "mutacje": [
+   {
+    "nazwa": "obraz przed szybami i ramami za daleko od sciany (13 cm)",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+    "tekst": "fr.face([[p0, q0, 0.013], [p1, q0, 0.013], [p1, q1, 0.013], [p0, q1, 0.013]]",
+    "zamiana": "fr.face([[p0, q0, 0.13], [p1, q0, 0.13], [p1, q1, 0.13], [p0, q1, 0.13]]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zastepczy piksel nieprzezroczysty",
+    "plik": "packages/engine/src/npr/wall-mural.ts",
+    "tekst": "new Uint8Array(4), 1, 1",
+    "zamiana": "new Uint8Array(4).fill(255), 1, 1",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "obraz odbity w poziomie",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+    "tekst": "[(x - MURAL_PICTURE.x) / MURAL_PICTURE.wide,",
+    "zamiana": "[1 - (x - MURAL_PICTURE.x) / MURAL_PICTURE.wide,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "linie bez miejsca na scianie",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+    "tekst": "y - half, y + half, 0, OUT, true)",
+    "zamiana": "y - half, y + half, 0, OUT, false)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "hak drugiego kabla w oknie",
+    "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+    "tekst": "[323, 5.85, -72.5,",
+    "zamiana": "[322.2, 7.4, -72.5,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   }
+  ]
+ }
+}

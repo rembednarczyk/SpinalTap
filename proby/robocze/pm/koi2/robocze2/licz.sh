@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/999399459739/scratchpad/pm/koi2/robocze2; node --experimental-transform-types --no-warnings --import ./hook.mjs ryba.mjs; python3 luz.py; python3 wid.py ${1:-full,elewacje} 238,1.6,-72 238,1.6,-67 276,1.6,-80 390,1.6,-92

@@ -1,0 +1,274 @@
+diff --git a/packages/engine/src/npr/koi-glow.ts b/packages/engine/src/npr/koi-glow.ts
+index a33751efd..7566cac94 100644
+--- a/packages/engine/src/npr/koi-glow.ts
++++ b/packages/engine/src/npr/koi-glow.ts
+@@ -10,8 +10,8 @@ export const KOI_GLOW = {
+   define: "KOI_GLOW",
+   uniforms: ["koiGlowFrom", "koiGlowTo"],
+   /** How far it reaches a wall and the street (m), and how strong it is there: on a wall in the grid's light, on the stone in the picture's. */
+-  wall: { reach: 14, power: 2.4 },
+-  street: { reach: 9, power: 0.17 },
++  wall: { reach: 15, power: 5 },
++  street: { reach: 9.5, power: 0.42 },
+   /** Its red and its ice together, linear: the sculpture's coral with some of the ice in it. */
+   color: { wall: [1, 0.26, 0.2], street: [1, 0.24, 0.2], ice: [0.25, 0.75, 1] },
+ } as const;
+diff --git a/packages/engine/src/renderer/koi-carp/carp-flight.ts b/packages/engine/src/renderer/koi-carp/carp-flight.ts
+index d67ccb00d..52263ad63 100644
+--- a/packages/engine/src/renderer/koi-carp/carp-flight.ts
++++ b/packages/engine/src/renderer/koi-carp/carp-flight.ts
+@@ -1,4 +1,4 @@
+-import { type Frame, LEANS, LONG, Line, type P3, add, cross, curve, dot, mix, spinePoints, unit } from "./carp-shape";
++import { type Frame, LEANS, LONG, Line, type P3, REST, add, cross, curve, dot, mix, sub, unit } from "./carp-shape";
+ 
+ /**
+  * When the hologram swims out of Neon Koi's carp and which way it goes (ADR-0143 P4, the user's decision of 28.12). All of
+@@ -11,10 +11,12 @@ export const FLIGHT = {
+   late: 15,
+   /** Seconds the wave runs through the sculpture's neon, the fish swims, and how many of the last ones it goes apart in. */
+   wave: 2.4,
+-  swim: 13,
+-  apart: 3.4,
++  swim: 14,
++  apart: 4.4,
+   /** The neon comes back over so many seconds after the fish has left. */
+   back: 3,
++  /** The seconds it takes to rise off the sculpture. */
++  rise: 2.8,
+   /** Metres a second once it has left, and the seconds it takes to. */
+   speed: 3.3,
+   start: 2.6,
+@@ -22,11 +24,9 @@ export const FLIGHT = {
+   day: 3,
+ } as const;
+ 
+-/** Where it swims after the sculpture's nose (world m): out past the gable, round over the paving and west along it, over the lanterns' strings (their highest is at 8.5 m) and under the eaves' eye level of the terrace. */
+-const WAY: readonly P3[] = [[320.8, 15.8, -91.6], [322, 16, -88.6], [322.2, 14.9, -85.2], [320.2, 13.1, -82.8], [315.5, 12.8, -81.6], [309.5, 12.8, -81.9], [303, 13, -83], [296, 13.6, -84.2], [288, 14.4, -85]];
+-
+-/** Its way from the sculpture's tail on: the first `LONG` metres are the sculpture's own spine. */
+-export const SWIM = new Line([...spinePoints().reverse().filter((_, i) => i % 4 === 0), ...curve(WAY, 12)]);
++/** Its way (world m): its first `LONG` metres are where it lies once it has risen off the sculpture, over the gable; then straight across the street, so that who comes along it from 80 m away sees the whole of its side, round before the clinic's roof and back over the middle. */
++const WAY: readonly P3[] = [[309.8, 15.6, -94.3], [312.6, 16.3, -94.2], [315.6, 16.9, -93.7], [318.2, 17.1, -92.3], [319.9, 17, -89.6], [320.5, 16.8, -86], [319.9, 16.4, -82.4], [317.8, 16, -79.6], [314.6, 15.7, -78.5], [310.8, 15.6, -79.6], [306.5, 15.6, -82.6], [301.5, 15.7, -85], [294, 16, -86.5]];
++export const SWIM = new Line(curve(WAY, 12));
+ 
+ const ease = (a: number, b: number, x: number): number => {
+   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+@@ -68,34 +68,36 @@ export const neonAt = (f: Flight | null, along: number): number => {
+   if (!f) return 1;
+   const dim = 1 - 0.62 * ease(-FLIGHT.wave, -FLIGHT.wave + 0.9, f.t) * (1 - ease(0.8, FLIGHT.back + 0.8, f.t));
+   const crest = 1.3 - 1.6 * ((f.t + FLIGHT.wave) / FLIGHT.wave);
+-  return dim + 0.9 * Math.exp(-(((along - crest) / 0.16) ** 2)) * (1 - ease(-0.2, 0.3, f.t));
++  return dim + 1.5 * Math.exp(-(((along - crest) / 0.25) ** 2)) * ease(-FLIGHT.wave, -FLIGHT.wave + 0.5, f.t) * (1 - ease(-0.2, 0.3, f.t));
+ };
+ 
++/** How much stronger its light is as it leaves the sculpture, over the lit wall and the strings: 1 once it is over the street. */
++export const startAt = (f: Flight): number => 1 + 0.5 * (1 - ease(3, 4.5, f.t));
++
+ /** The nodes of the spine the shader has, a step apart from the nose to the end of the tail. */
+ export const NODES = 17;
+ export const NODE_STEP = (1.28 * LONG) / (NODES - 1);
+ 
+ /** Which way its back is at `s` metres of its way: leaning as the sculpture, then up, and into the turn. */
+-const backAt = (s: number): P3 => {
+-  const free = ease(LONG - 2, LONG + 9, s);
++const backAt = (s: number, off: number): P3 => {
+   const [a, b] = [SWIM.along(s - 1.5, 0.6), SWIM.along(s + 1.5, 0.6)];
+   const turn: P3 = [b[0] - a[0], 0, b[2] - a[2]];
+-  return unit(mix(LEANS, add([0, 1, 0], turn, 0.85), free));
++  return unit(mix(LEANS, add([0, 1, 0], turn, 0.85), Math.max(ease(LONG - 2, LONG + 9, s), 0.5 * off)));
+ };
+ 
+-/** The spine of the fish with its nose `nose` metres along its way, bent by its own beat. */
++/** The spine of the fish with its nose `nose` metres along its way, bent by its own beat: first it rises off the sculpture's. */
+ export const spineAt = (nose: number, t: number): Frame[] => {
+-  const swims = ease(0, 3, t);
+-  return Array.from({ length: NODES }, (_, i) => {
++  const [swims, off] = [ease(0, 3, t), ease(0, FLIGHT.rise, t)];
++  const line = Array.from({ length: NODES }, (_, i) => mix(REST.point(i * NODE_STEP), SWIM.point(nose - i * NODE_STEP), off));
++  return line.map((p, i) => {
+     const s = i * NODE_STEP;
+-    const back = SWIM.along(nose - s, 0.35);
+-    const tail: P3 = [-back[0], -back[1], -back[2]];
+-    const guide = backAt(nose - s);
++    const tail = unit(sub(line[Math.min(NODES - 1, i + 1)]!, line[Math.max(0, i - 1)]!));
++    const guide = mix(LEANS, backAt(nose - s, off), off);
+     const up = unit(add(guide, tail, -dot(tail, guide)));
+     const side = cross(tail, up);
+     const out: P3 = [-side[0], -side[1], -side[2]];
+     const q = s / LONG;
+     const wide = swims * (0.05 + 0.5 * q * q);
+-    return { p: add(SWIM.point(nose - s), out, wide * Math.sin((2 * Math.PI * t) / 2.9 - 3.4 * q)), t: tail, up, out };
++    return { p: add(p, out, wide * Math.sin((2 * Math.PI * t) / 2.9 - 3.4 * q)), t: tail, up, out };
+   });
+ };
+diff --git a/packages/engine/src/renderer/koi-carp/carp-hologram.ts b/packages/engine/src/renderer/koi-carp/carp-hologram.ts
+index 1024166b8..7e9778b43 100644
+--- a/packages/engine/src/renderer/koi-carp/carp-hologram.ts
++++ b/packages/engine/src/renderer/koi-carp/carp-hologram.ts
+@@ -110,6 +110,8 @@ varying vec3 vPos;
+ varying vec3 vNormal;
+ varying vec4 vColor;
+ varying float vShare;
++/** How far this scale of it has become a spark. */
++varying float vSpark;
+ 
+ void frame(float s, out vec3 p, out vec3 t, out vec3 up, out vec3 side) {
+   float q = s / ${f1(Number(NODE_STEP.toFixed(5)))};
+@@ -124,9 +126,9 @@ void frame(float s, out vec3 p, out vec3 t, out vec3 up, out vec3 side) {
+ void main() {
+   vec3 p; vec3 t; vec3 up; vec3 side;
+   float share = clamp(mid.x / ${f1(Number((1.28 * LONG).toFixed(4)))}, 0.0, 1.0);
+-  // From its tail on each scale of it leaves its place, shrinks to a spark and rises.
+-  float from = 0.46 * (1.0 - share) + 0.2 * mid.w;
+-  float apart = smoothstep(from, from + 0.34, stage.y);
++  // From its tail on each scale of it leaves its place, shrinks by a half to a spark and slowly rises.
++  float from = 0.36 * (1.0 - share) + 0.16 * mid.w;
++  float apart = clamp((stage.y - from) / 0.48, 0.0, 1.0);
+   frame(position.x, p, t, up, side);
+   vec3 at = p + up * position.y + side * position.z;
+   if (apart > 0.0) {
+@@ -134,34 +136,46 @@ void main() {
+     frame(mid.x, mp, mt, mup, mside);
+     vec3 middle = mp + mup * mid.y + mside * mid.z;
+     float turn = 6.283 * mid.w;
+-    at = mix(at, middle, 0.72 * apart) + apart * apart * (vec3(cos(turn) * 0.9, 0.5 + 1.3 * mid.w, sin(turn) * 0.9) + mt * 0.8);
++    at = mix(at, middle, 0.52 * smoothstep(0.0, 0.4, apart)) + apart * apart * (vec3(cos(turn) * 1.1, 0.8 + 1.5 * mid.w, sin(turn) * 1.1) + mt * 0.8);
+   }
+   vPos = at;
+   vNormal = up * normal.y + side * normal.z + t * normal.x;
+   vColor = color;
+   // Out of the neon it comes as the wave goes, from the tail to the nose.
+-  vShare = (1.0 - apart) * smoothstep(0.0, 0.35, stage.x * 1.35 - (1.0 - share)) * (1.0 + 1.1 * smoothstep(0.0, 0.3, apart));
++  vShare = (1.0 - smoothstep(0.45, 1.0, apart)) * smoothstep(0.0, 0.35, stage.x * 1.35 - (1.0 - share)) * (1.0 + 1.6 * smoothstep(0.0, 0.3, apart));
++  vSpark = smoothstep(0.0, 0.3, apart);
+   gl_Position = viewProjection * vec4(at, 1.0);
+ }`;
+ 
++/** The coral it goes over to far away, where its ice would pass for the lanterns' and the rods' light. */
++const FAR = { from: 38, to: 62, coral: [1, 0.3, 0.13], more: 0.9 } as const;
++/** How much of what is behind it its light covers: it stands out before a lit wall and is still seen through. */
++const COVERS = { near: 0.3, far: 0.6 } as const;
++
+ /** \`lite\` leaves out the lines across it and the ink of its scales. */
+ export const holoFragment = (lite: boolean): string => /* glsl */ `precision highp float;
+ varying vec3 vPos;
+ varying vec3 vNormal;
+ varying vec4 vColor;
+ varying float vShare;
++varying float vSpark;
+ uniform vec3 cameraPosition;
+ /** How strong it is, and how thick the haze. */
+ uniform vec2 power;
+ void main() {
+   vec3 v = cameraPosition - vPos;
+   float dist = length(v);
+-  float facing = abs(dot(normalize(vNormal), v / dist));
++  float far = smoothstep(${f1(FAR.from)}, ${f1(FAR.to)}, dist);
++  vec3 n = normalize(vNormal);
++  float facing = abs(dot(n, v / dist));
+   float rim = smoothstep(0.62, 0.12, facing);
+-  float a = mix(0.36 + 0.95 * rim, 1.0, vColor.a);
+-${lite ? "  a *= mix(0.78, 1.0, vColor.a);" : `  float px = dist * 0.0016;
+-  float bar = mix(0.72, step(0.3, fract(vPos.y / 0.11)), smoothstep(0.06, 0.02, px));
+-  a *= mix(bar, 1.0, vColor.a);`}
+-  a *= power.x * vShare * exp(-power.y * dist * 0.5);
+-  gl_FragColor = vec4(vColor.rgb * vColor.rgb * a * 1.25 + vColor.rgb * a * 0.12, 0.0);
++  float a = mix(0.36 + 0.25 * far + 0.95 * rim, 1.0, max(vColor.a, vSpark));
++${lite ? "  a *= mix(0.78, 1.0, vColor.a);" : `  // Fine level lines, and none where the skin itself lies level: there they would be the rings of a trunk.
++  float px = dist * 0.0016;
++  float bar = mix(0.7, step(0.3, fract(vPos.y / 0.11)), smoothstep(0.06, 0.02, px));
++  float drawn = 0.4 * (1.0 - smoothstep(0.45, 0.8, abs(n.y))) * (1.0 - max(vColor.a, vSpark));
++  a *= 1.0 - drawn * (1.0 - bar);`}
++  a *= power.x * vShare * mix(exp(-power.y * dist * 0.5), 1.0, far) * (1.0 + ${f1(FAR.more)} * far);
++  vec3 c = mix(vColor.rgb, vec3(${FAR.coral.map(f1).join(", ")}), far * (1.0 - 0.5 * rim) * smoothstep(0.2, 0.6, vColor.b));
++  gl_FragColor = vec4(c * c * a * 1.25 + c * a * 0.12, min(a, 1.0) * mix(${f1(COVERS.near)}, ${f1(COVERS.far)}, far) * (1.0 - 0.6 * vSpark));
+ }`;
+diff --git a/packages/engine/src/renderer/koi-carp/carp-sculpture.ts b/packages/engine/src/renderer/koi-carp/carp-sculpture.ts
+index dddd18d68..5716319ff 100644
+--- a/packages/engine/src/renderer/koi-carp/carp-sculpture.ts
++++ b/packages/engine/src/renderer/koi-carp/carp-sculpture.ts
+@@ -20,6 +20,8 @@ const PAINT = { bone: rgb("#f4e7cf"), shade: rgb("#cdb7b4"), red: rgb("#e2401c")
+ export const SHOWN = { night: 0.62, day: 1.5 } as const;
+ /** The halves of its tubes (m): with the sign's they keep to 2 hundredths of the wall (247 m²). */
+ const TUBE = 0.0405;
++/** Over the pink tube's texture: its core is near white, and over metal in the floodlights the whole of it looked so. */
++const ROSE: Rgb = [1, 0.6, 0.8];
+ /** The floodlights on the terrace, along the front, and the size of their glass (m). */
+ export const FLOODS = { x: [318.6, 315.1, 311.9], y: 12.42, z: -94.75, glass: [0.3, 0.12] } as const;
+ /** How far a floodlight lights the metal well (m), and the least the metal has without them, as from the street. */
+@@ -246,7 +248,7 @@ export const planCarp = (): CarpPlan => {
+   const neon = (line: readonly P3[], r: number | ((q: number) => number), row: number, move: readonly Motion[] | null = null): void => {
+     const wide = (i: number): number => (typeof r === "number" ? r : r(i / (line.length - 1)));
+     tube(tubes, line, r, (at, n, joints, i) => {
+-      tubes.flat(at, n, [1, 1, 1], joints, 1, [[0.12, row], [0.88, row], [0.88, row], [0.12, row]]);
++      tubes.flat(at, n, row === TUBE_ROW.pink ? ROSE : [1, 1, 1], joints, 1, [[0.12, row], [0.88, row], [0.88, row], [0.12, row]]);
+       along.push(...[i, i, i + 1, i + 1].map((k) => line[k]![0] / LONG));
+     }, move);
+     for (let i = 0; i + 1 < line.length; i++) light += Math.hypot(...sub(line[i + 1]!, line[i]!)) * (wide(i) + wide(i + 1));
+diff --git a/packages/engine/src/renderer/koi-carp/koi-carp.ts b/packages/engine/src/renderer/koi-carp/koi-carp.ts
+index c14871a40..3de65c59b 100644
+--- a/packages/engine/src/renderer/koi-carp/koi-carp.ts
++++ b/packages/engine/src/renderer/koi-carp/koi-carp.ts
+@@ -5,10 +5,9 @@ import type { ToonMaterials } from "../../npr/toon-material";
+ import { SUPER_MARK } from "../../npr/toon-panes";
+ import { sinkToMesh } from "../dressing";
+ import { HALO, tubeTexture } from "../koi-sign";
+-import { type Flight, FLIGHT, SWIM, flightAt, neonAt, spineAt } from "./carp-flight";
++import { type Flight, FLIGHT, flightAt, neonAt, spineAt, startAt } from "./carp-flight";
+ import { HOLO_VERTEX, holoFragment, planHologram } from "./carp-hologram";
+ import { type CarpPlan, SHOWN, type Part, beat, planCarp } from "./carp-sculpture";
+-import { LONG } from "./carp-shape";
+ 
+ /** From how far its fins are moved (m), and the least share of the daylight that is day for its paint. */
+ const NEAR = 170;
+@@ -33,7 +32,7 @@ export class KoiCarp {
+   private daylight = -1;
+   private seconds = 0;
+   private drawn = NaN;
+-  private waving = false;
++  private waving = true;
+ 
+   constructor(
+     private readonly scene: Scene,
+@@ -75,7 +74,8 @@ export class KoiCarp {
+       uniforms: ["viewProjection", "cameraPosition", "spineAt", "spineUp", "spineOut", "stage", "power"],
+       needAlphaBlending: true,
+     });
+-    m.alphaMode = Constants.ALPHA_ONEONE;
++    // Its light goes over what is behind it and covers a little of it (`COVERS`).
++    m.alphaMode = Constants.ALPHA_PREMULTIPLIED;
+     m.disableDepthWrite = true;
+     return m;
+   }
+@@ -89,7 +89,7 @@ export class KoiCarp {
+     mesh.setVerticesData("mid", new Float32Array(p.mid), false, 4);
+     mesh.setIndices(p.index);
+     // Its vertices lie along its own spine: only the shader knows where in the street they are.
+-    mesh.setBoundingInfo(new BoundingInfo(new Vector3(280, 8, -100), new Vector3(330, 20, -74)));
++    mesh.setBoundingInfo(new BoundingInfo(new Vector3(280, 8, -100), new Vector3(330, 23, -72)));
+     mesh.doNotSyncBoundingInfo = true;
+     mesh.isPickable = false;
+     mesh.material = this.light;
+@@ -139,7 +139,10 @@ export class KoiCarp {
+     this.waving = f !== null;
+     const { along } = this.plan;
+     const colors = new Float32Array(along.length * 4);
+-    along.forEach((a, i) => colors.fill(neonAt(f, a), 4 * i, 4 * i + 3).fill(1, 4 * i + 3, 4 * i + 4));
++    this.plan.tubes.paint.forEach(({ c }, i) => {
++      const k = neonAt(f, along[i]!);
++      colors.set([c[0] * k, c[1] * k, c[2] * k, 1], 4 * i);
++    });
+     this.tubes.updateVerticesData("color", colors);
+   }
+ 
+@@ -161,8 +164,8 @@ export class KoiCarp {
+     this.light.setArray3("spineOut", spine.out);
+     this.light.setVector2("stage", { x: f.shown, y: f.apart });
+     const power = HOLO_POWER.night + (HOLO_POWER.day - HOLO_POWER.night) * this.daylight;
+-    this.light.setVector2("power", { x: power, y: this.materials.currentRig.fogDensity });
+-    const [a, b] = [SWIM.point(f.nose - 1.5), SWIM.point(f.nose - LONG)];
++    this.light.setVector2("power", { x: power * startAt(f), y: this.materials.currentRig.fogDensity });
++    const [a, b] = [nodes[2]!.p, nodes[12]!.p];
+     const left = f.shown * Math.min(1, Math.max(0, f.t + 0.4) / 1.6) * (1 - f.apart) ** 0.8;
+     this.materials.neon.koi.set({ from: a, to: b, power: HOLO_POWER.glow * left });
+   }
