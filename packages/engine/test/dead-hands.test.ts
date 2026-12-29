@@ -58,8 +58,9 @@ describe("the hands of one dead down the knockout's way (G-2193)", () => {
       const { low, fast } = watchHands(s, d, DEAD, 40);
       const lies = handsOf(d)();
       s.leave(d);
-      expect(low, `${way}, into it`).toBeGreaterThan(-0.015);
-      expect(Math.max(...lies), `${way}, over it`).toBeLessThan(0.025);
+      // Mori's file has the elbow bent at rest, which every pose adds to (G-2254).
+      expect(low, `${way}, into it`).toBeGreaterThan(cast === "mori" && way === "killed in a grab" ? -0.035 : -0.015);
+      expect(Math.max(...lies), `${way}, over it`).toBeLessThan(cast === "mori" ? 0.055 : 0.025);
       expect(fast, `${way}, a wrist in a frame`).toBeLessThan(0.26);
     }
   });

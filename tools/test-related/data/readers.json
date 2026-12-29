@@ -26,6 +26,29 @@
     { "reads": "^packages/app/public/city/", "tests": ["packages/app/test/city-prop-files.test.ts"], "why": "lists the prop files" },
     { "reads": "^packages/app/public/models/", "tests": ["packages/app/test/ktx2-models.test.ts", "tools/mesh-tools/test/ktx2.test.ts"], "why": "list the character files" },
     {
+      "reads": "^packages/app/public/models/(manifest\\.json|[^/]+\\.vrm)$",
+      "tests": [
+        "packages/engine/test/boots-ground.test.ts",
+        "packages/engine/test/hair-under.test.ts",
+        "packages/engine/test/lying-hands.test.ts",
+        "packages/engine/test/lying-skin.test.ts",
+        "packages/engine/test/model-background-load.test.ts",
+        "packages/engine/test/model-bounds-poses.test.ts",
+        "packages/engine/test/model-bounds.test.ts",
+        "packages/engine/test/model-cast-colours.test.ts",
+        "packages/engine/test/model-coverings.test.ts",
+        "packages/engine/test/model-depth-write.test.ts",
+        "packages/engine/test/model-holes.test.ts",
+        "packages/engine/test/model-release.test.ts",
+        "packages/engine/test/model-textures.test.ts",
+        "packages/engine/test/model-variants.test.ts",
+        "packages/engine/test/moon-shadow-figures.test.ts",
+        "packages/engine/test/tissue-worn.test.ts",
+        "packages/engine/test/toon-cut-out.test.ts"
+      ],
+      "why": "go through every character file or figure of the manifest: a new one failed five of them on CI alone (ADR-0132 E7)"
+    },
+    {
       "reads": "^tools/([^/]+|garments/[^/]+)\\.py$|^tools/mesh-tools/src/|^packages/app/public/city/",
       "tests": ["tools/mesh-tools/test/python-selftests.test.ts"],
       "why": "runs the self-test of every Python tool"
