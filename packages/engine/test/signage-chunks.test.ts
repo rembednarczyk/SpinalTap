@@ -56,8 +56,7 @@ describe("the signage per chunk (ADR-0115 C2)", () => {
     const positions = () => Array.from(signage.mesh?.getVerticesData(VertexBuffer.PositionKind) ?? []);
     // The game's signage stands on Lublin's ground.
     const onGround = signageParts(TABLE);
-    // In the 32 bits the mesh and the card hold them in (G-2042).
-    const expected = (ids: readonly string[]) => Array.from(new Float32Array(restricted(new Set(ids), onGround).positions));
+    const expected = (ids: readonly string[]) => restricted(new Set(ids), onGround).positions;
     expect(signage.mesh).toBeNull();
     const first = TABLE.slice(0, 5).map((c) => c.id);
     const second = TABLE.slice(3, 12).map((c) => c.id);

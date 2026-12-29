@@ -26,7 +26,10 @@ describe("the cast's models keep only the textures the toon shader reads (ADR-00
       const kept = await library.texturesOf({ url });
       const painting = new Set<unknown>(model.meshes.map((m) => toonSourceOf(m)?.source.texture).filter((t) => t));
       const pixels = basePixelsOf(url);
-      const mib = kept.reduce((sum, t) => sum + gpuMiB(pixels.get(t.name) ?? 0), 0);
+      // Five materials of the generator's file read one picture, which the card has once.
+      const cards = new Map(kept.map((t) => [t.getInternalTexture(), pixels.get(t.name)]));
+      expect(cards.size).toBe(new Set(kept.map((t) => pixels.get(t.name)?.image)).size);
+      const mib = [...cards.values()].reduce((sum, p) => sum + gpuMiB(p?.pixels ?? 0), 0);
       console.info(`[textures] ${url}: ${kept.length} textures, ${mib.toFixed(1)} MiB (RGBA8 + mips)`);
       for (const t of kept) {
         expect(painting.has(t), `${t.name}: read by no toon material`).toBe(true);

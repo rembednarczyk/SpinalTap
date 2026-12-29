@@ -1,1 +1,0 @@
-Ogłuszony kładzie dłonie na ziemi, a nie w niej, także na początku wstawania i gdy zostanie powalony drugi raz, zanim wstanie (G-2193). Ogłuszony znowu przy wstawaniu i obudzony wstaje dalej z miejsca, bez przeskoku (G-2237).

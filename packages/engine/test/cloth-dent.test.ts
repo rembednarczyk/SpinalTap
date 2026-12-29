@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { ShaderStore } from "../src/babylon";
 import { dentedFragment, letClothGive } from "../src/npr/cloth-dent";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
@@ -83,19 +83,6 @@ describe("the light on the edges of a dent", () => {
     expect([less(1, 0), less(0, 1), less(1, 1), less(0, 0), less(1, 1, false)]).toEqual([expect.closeTo(0.1, 6), 0.5, expect.closeTo(0.1, 6), 1, 1]);
     const { out } = shader(1, 0.4).call("dentOf", [[0.2, 1, 0], 0.07], { vDent: [0, 0] });
     expect((out["vDent"] as number[])[1]).toBe(0.4);
-  });
-
-  it("is written into the shader's text once for all the materials that hold it (G-2042)", () => {
-    const text = dentedFragment(TOON_FRAGMENT);
-    const written = vi.spyOn(String.prototype, "replace");
-    try {
-      expect(dentedFragment(TOON_FRAGMENT)).toBe(text);
-      expect(written).not.toHaveBeenCalled();
-    } finally {
-      written.mockRestore();
-    }
-    // Another text is not taken for the last one.
-    expect(dentedFragment(`${TOON_FRAGMENT}// other`)).toBe(`${text}// other`);
   });
 
   it("goes in a kick from the legs up to the hips, and none from 10 cm over them (G-2020)", () => {

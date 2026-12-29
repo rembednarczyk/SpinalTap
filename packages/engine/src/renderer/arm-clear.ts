@@ -55,7 +55,7 @@ const thickOf = (room: BodyRoom, i: number): number => (i < HAND_SPOTS ? HAND_TH
 const readTurn = (n: CharacterRig["armL"], out: Quaternion): Quaternion =>
   n.rotationQuaternion ? out.copyFrom(n.rotationQuaternion) : Quaternion.FromEulerAnglesToRef(n.rotation.x, n.rotation.y, n.rotation.z, out);
 
-export const setTurn = (n: CharacterRig["armL"], q: Quaternion): void => {
+const setTurn = (n: CharacterRig["armL"], q: Quaternion): void => {
   if (n.rotationQuaternion) n.rotationQuaternion.copyFrom(q);
   else q.toEulerAnglesToRef(n.rotation);
 };

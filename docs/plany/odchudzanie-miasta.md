@@ -153,21 +153,6 @@ Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
 
 **Zacięcia (G-2042):** na maszynie pełne odśmiecanie sterty 1,2–1,8 GB, na telefonie domysł. Etap 1 zmniejszy alokacje, potem osobny PR o pamięci.
 
-**Wynik PR-a o pamięci (29.12), maszyna bez karty, `look=full,elewacje`, mediana z trzech przebiegów; telefonu nie zmierzono:**
-
-| | Przed | Po |
-|---|---|---|
-| Sterta JS na Rynku | 1096 MB | 349 MB |
-| Bufory poza stertą | 875 MB | 954 MB |
-| Razem | 1971 MB | 1303 MB |
-| Najdłuższa praca klatki w minucie marszu (procesor) | 693 ms (306) | 201 ms (183) |
-| Klatki z ponad 100 ms procesora | 9 | 3 |
-
-- Odśmiecanie tłumaczyło tylko część zacięć. Reszta to praca w jednej klatce: wszystkie auta miasta układane od nowa po wczytaniu kafla, cały atlas nazw wysyłany po każdej nazwie, nowe postacie naraz.
-- Zrobione: siatki miasta w tablicach typowanych, bufory floty tylko dla aut w zasięgu rysowania (58–77 z 654), atlas nazw raz na klatkę, sprężyny bez tablicy na kulę, jeden tekst shadera.
-- Uwaga: przy mniejszej stercie pełne odśmiecanie zdarza się też na postoju (raz na 20 s, przedtem wcale), za to jest krótsze.
-- Zostaje: kilka nowych postaci w jednej klatce (najdłuższa z pozostałych), meble ulic w buforach (381 MB, `SlicedBake`), światło neonów w marszu (`splat`, 15% przydziałów). Potem pomiar na telefonie.
-
 ## Telefon
 Przed i po: `?quality=high&crowd=off&koszt=miasto`, Chrome, telefon chłodny, bez ładowarki i dotykania. Po etapach 2 i 5 także `cieplo`.
 
