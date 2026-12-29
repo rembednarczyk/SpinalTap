@@ -826,6 +826,8 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 
 **Przelot karpia przyjęty (użytkownik, 29.12):** „Tak, scalamy karpia po tych poprawkach”, po filmach z deptaka i z dachu kliniki (ocena obrazu 8/8/8/7/8). Poprawki przed scaleniem: blada głowa przy zwrocie, wyraźniejsze linie na ciele, domknięty koniec pyska rzeźby.
 
+**Ręka leżącego po ogłuszeniu (użytkownik, 29.12):** „Tak unieś rękę”, na propozycję, by unieść rękę tylko w leżeniu po ogłuszeniu i na początku wstawania, tak żeby dłoń nie wchodziła w ziemię (G-2193). Chód, bieg i walka bez zmian; film przed scaleniem. Zgoda nie obejmuje innych póz rąk (G-2054, G-2055, G-2174, G-2179).
+
 **Patronka na klinice (użytkownik, 28.12):** „Patronka - do przerobienia na mniej bajkową (bardziej jak postać z gry) i z modyfikacjami w ciele”, po pierwszych szkicach (płaskorzeźba i hologram). Nowe szkice bierze się z postaci i modyfikacji generatora (ADR-0132, katalog K1), w proporcjach i kresce postaci gry; budowa po wyborze użytkownika.
 
 **Akwarium i szyld Neon Koi (użytkownik, 28.12):** „Akwarium jaśniejsze, oraz trzeba podnieść szyld "Neon Koi" i najlepiej dopasować go wizualnie”, po szkicu akwarium. Akwarium w trzech oknach wchodzi do budowy, jaśniejsze niż na szkicu i z turkusowym odbiciem na mokrym bruku. Szyld ma wisieć nad oknami, żeby nie zasłaniał akwarium, i pasować do karpia z blachy i neonu (ADR-0143 P4).

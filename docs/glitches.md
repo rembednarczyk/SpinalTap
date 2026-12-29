@@ -6062,6 +6062,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 - 29.12 (#2177): skóra leżących 39 postaci z nazwą -3 do +2 cm. Zostają: dłonie ogłuszonych (12 postaci lewa, Goro i Sabu prawa, wymaga zgody użytkownika), przechodnie bez własnego podniesienia (do 11 cm po powaleniu), spódnice i włosy, plecak leżącego na plecach (Hina, do 12 cm), but Kiku i Sachiko 4 cm nad ziemią.
+- 29.12: użytkownik zgodził się unieść rękę w leżeniu po ogłuszeniu i na początku wstawania („Tak unieś rękę”); film przed scaleniem.
 
 ### G-2196 Skóra Moriego przebija spodnie na kolanie leżącego
 - Ważność: S4 · Zasięg: Mori po upadku
