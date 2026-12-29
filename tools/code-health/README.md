@@ -9,8 +9,8 @@ Strażnicy rozmiaru, puszczani w `pnpm gates` (bramka `code-health`) i w CI: `pn
 
   | miara | próg | co liczy |
   |---|---|---|
-  | `classFields` | 20 | właściwości klasy bez tych z funkcją oraz `private x: X` w konstruktorze |
-  | `interfaceFields` | 25 | pola i metody wpisane w interfejsie albo w literale typu (bez odziedziczonych); poza listą `DATA_INTERFACES` |
+  | `classFields` | 20 | właściwości klasy bez tych z funkcją oraz `private x: X` w konstruktorze, razem z polami klas bazowych z repozytorium |
+  | `interfaceFields` | 25 | pola i metody interfejsu albo literału typu razem z odziedziczonymi (`extends`, `B & {…}`, `Omit`, `Pick`; `src/inherited.ts`, G-2013) od typów z repozytorium, każda nazwa raz; typ, który tylko zawęża jeden typ bazowy, liczy się w nim; poza listą `DATA_INTERFACES` |
   | `moduleLines` | 120 | linie, które moduł wykonuje przy ładowaniu; bez importów, funkcji, klas, typów, literałów z danymi, komentarzy i pustych linii; poza tabelami z `DATA_MODULES` (treść miasta, poprawki mapy) |
   | `imports` | 40 | różne importowane moduły, także typy; bez `export … from` |
 
