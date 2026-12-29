@@ -1,7 +1,8 @@
 // node alok.mjs <dist> <heapprofile> <wynik.json> <okno> [n]: przydzielone bajty na klatkę wg funkcji i pliku źródła
 import { readFileSync } from 'node:fs'; import { zrodlo } from './zrodla.mjs';
 const [dist, plik, wyn, okno, n = '40'] = process.argv.slice(2);
-const P = JSON.parse(readFileSync(plik)), W = JSON.parse(readFileSync(wyn))[okno];
+// node alok.mjs <dist> <heapprofile> - żywe : ile zostało na stercie
+const P = JSON.parse(readFileSync(plik)), W = okno === 'zywe' ? { klatki: 1024, kroki: 1, s: 1 } : JSON.parse(readFileSync(wyn))[okno];
 const self = new Map(), wgpl = new Map(), incl = new Map(); let suma = 0;
 const chodz = (w, stos) => { const c = w.callFrame, k = `${c.functionName || '(anon)'} ${zrodlo(dist, c.url, c.lineNumber, c.columnNumber)}`;
   const nowy = !stos.has(k); if (nowy) stos.add(k);

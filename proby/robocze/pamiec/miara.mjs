@@ -20,6 +20,16 @@ page.on('pageerror', (e) => console.log('[błąd strony]', e.message));
 // Karta nic nie rysuje (na maszynie bez karty program SwiftShader zjadałby cały czas): praca strony zostaje ta sama.
 if (!process.env.RYSUJ) await page.addInitScript(() => { for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) WebGL2RenderingContext.prototype[n] = () => {}; });
 const cdp = await page.context().newCDPSession(page);
+if (tryb === 'zywe') {
+  await page.addInitScript(() => { const rec = (globalThis.__buf = []), widziane = new WeakSet();
+    globalThis.__zapisz = (r) => { const b = r.buffer ?? r; if (b.byteLength < 32768 || widziane.has(b)) return; widziane.add(b); const l = Error.stackTraceLimit; Error.stackTraceLimit = 14; rec.push([new WeakRef(b), b.byteLength, new Error().stack]); Error.stackTraceLimit = l; };
+    for (const n of ['Float32Array', 'Uint32Array', 'Uint16Array', 'Uint8Array', 'Int16Array', 'Int8Array', 'Uint8ClampedArray', 'Float64Array', 'Int32Array']) { const T = globalThis[n], P = new Proxy(T, { construct(t, a, nt) { const r = Reflect.construct(t, a, nt === P ? t : nt); __zapisz(r); return r; } }); globalThis[n] = P;
+      for (const m of ['slice', 'map', 'filter']) { const o = T.prototype[m]; if (Object.hasOwn(T.prototype, m)) continue; T.prototype[m] = function (...a) { const r = o.apply(this, a); __zapisz(r); return r; }; } }
+    const ab = Response.prototype.arrayBuffer; Response.prototype.arrayBuffer = async function () { const r = await ab.call(this); __zapisz(r); return r; };
+    const bl = Blob.prototype.arrayBuffer; Blob.prototype.arrayBuffer = async function () { const r = await bl.call(this); __zapisz(r); return r; };
+  });
+  await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.startSampling', { samplingInterval: 131072 });
+}
 const t0 = Date.now(), W = { look, tryb, dist };
 const zapis = () => writeFileSync(join(out, 'wynik.json'), JSON.stringify(W, null, 1));
 const sterta = async (nazwa) => {
@@ -79,11 +89,12 @@ const okno = async (nazwa, sekundyGry) => {
 };
 await na(531, -53, -Math.PI / 2);
 await sterta('sterta-rynek');
+if (tryb === 'zywe') { const { profile } = await cdp.send('HeapProfiler.stopSampling'); writeFileSync(join(out, 'zywe.heapprofile'), JSON.stringify(profile));
+  writeFileSync(join(out, 'bufory.json'), JSON.stringify(await page.evaluate(() => __buf.filter((x) => x[0].deref()).map((x) => [x[1], x[2]])))); await b.close(); s.close(); process.exit(0); }
 if (tryb === 'zrzut') await zrzut('rynek.heapsnapshot');
 else await okno('postoj', 20);
-await na(150, -96, Math.PI / 2);
-await page.evaluate(() => { window.__trasa = { i: 0, pkt: [[270, -81], [330, -83], [400, -88], [470, -85], [400, -88], [330, -83], [270, -81]] }; });
-if (tryb === 'zrzut') tryb;
+await na(270, -81, Math.PI / 2);
+await page.evaluate(() => { window.__trasa = { i: 0, pkt: [[330, -83], [360, -85], [372, -86], [412, -100], [430, -100], [448, -96], [466, -92], [484, -92], [502, -78], [520, -64], [538, -64], [556, -64], [538, -64], [520, -64], [502, -78], [484, -92], [466, -92], [448, -96], [430, -100], [412, -100], [372, -86], [360, -85], [330, -83], [270, -81]] }; });
 await okno('marsz', +czas);
 await page.evaluate(() => { window.__trasa = null; });
 await sterta('sterta-po-marszu');

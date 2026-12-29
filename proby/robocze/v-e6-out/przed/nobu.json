@@ -1,0 +1,70 @@
+UBRANIE /tmp/claude-0/s/999399459739/scratchpad/v-e6-out/przed/nobu.vrm: skóra 7340 -> 4880, koszula 4211 -> 4211, spodnie 952 -> 952
+
+   "limit": 4800,
+   "elementy": {
+    "przod": [
+     891,
+     891
+    ],
+    "plecy": [
+     662,
+     662
+    ],
+    "rekaw_L": [
+     348,
+     348
+    ],
+    "rekaw_R": [
+     346,
+     346
+    ],
+    "mankiet_L": [
+     192,
+     192
+    ],
+    "mankiet_R": [
+     192,
+     192
+    ],
+    "kolnierz": [
+     1160,
+     1160
+    ],
+    "listwa": [
+     116,
+     116
+    ],
+    "guziki": [
+     240,
+     240
+    ],
+    "kieszen": [
+     64,
+     64
+    ]
+   }
+  },
+  "spodnie": {
+   "warstwa": 20,
+   "bylo": 952,
+   "zostalo": 952,
+   "limit": 1000,
+   "elementy": {
+    "nogawki": [
+     596,
+     596
+    ],
+    "pasek": [
+     320,
+     320
+    ],
+    "klamra": [
+     36,
+     36
+    ]
+   }
+  }
+ },
+ "materialy": 14,
+ "pasek_m": 1.0225
+}
