@@ -12,7 +12,7 @@ DENSITY = 1500
 MARGIN = 4
 
 
-@dataclass
+@dataclass(eq=False)
 class Sheet:
     """`p`: rows x columns x 3; `paint(a, b, s, t)`; `w`: rows x columns x joints or None (weights lent from what lies near)."""
     p: np.ndarray

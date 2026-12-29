@@ -10,7 +10,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import model  # noqa: E402  (finds the other tools)
+import colours  # noqa: E402
+import facework  # noqa: E402
 import hairdo  # noqa: E402
+import implants  # noqa: E402
 import legs  # noqa: E402
 import shape  # noqa: E402
 
@@ -19,12 +22,16 @@ BASE = os.path.join(HERE, '..', 'chars', 'seki', 'baza.vrm')
 
 def built():
     figure = model.Figure(BASE)
+    model.without_small(figure.part('Body_00_SKIN'), 1.35, 420)  # the two old ports and the old scar
     field = shape.shaped(figure)
+    shape.open_nape(figure.part('Tops'))
     for part in figure.parts.values():
         if part.mesh == model.BODY:
             part.n = model.normals(part.p, part.t)
     legs.dressed(figure, field.axis_now)
+    facework.painted(figure)
     hairdo.grown(figure)
+    implants.made(figure)
     return figure
 
 
@@ -34,6 +41,9 @@ def main():
     ask.add_argument('--surowe', action='store_true')
     a = ask.parse_args()
     figure = built()
+    colours.cloth(figure)
+    if not a.surowe:
+        colours.filmed(figure)
     size = figure.save(a.out)
     print(f'{a.out}: {size / 2 ** 20:.2f} MiB, {sum(figure.triangles().values())} trójkątów, {len(figure.parts)} materiałów', figure.triangles())
 

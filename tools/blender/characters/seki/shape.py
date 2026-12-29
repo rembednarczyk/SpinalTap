@@ -92,3 +92,11 @@ def shaped(figure):
             if any(k in name for k in ('_C_',)):
                 figure.at[i][0] = 0
     return field
+
+
+def open_nape(jacket):
+    """The collar folds down behind, so the ports on the nape are seen from the game's camera; in front it stands as before."""
+    p = jacket.p
+    k = soft(p[:, 2], -.005, .045) * soft(p[:, 1], 1.262, 1.275) * (1 - soft(np.abs(p[:, 0]), .085, .11))
+    p[:, 1] -= (p[:, 1] - 1.266).clip(0) * .52 * k
+    p[:, 2] += .006 * k

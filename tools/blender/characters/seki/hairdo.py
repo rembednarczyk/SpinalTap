@@ -29,7 +29,7 @@ def out(angle):
     return 1 / np.sqrt((x / WIDE) ** 2 + (z / deep) ** 2), x, z
 
 
-def path(angle, end, lift=0., flick=0., rows=ROWS, start=.10, tuck=0.):
+def path(angle, end, lift=0., flick=0., rows=ROWS, start=.03, tuck=0.):
     """A strip's middle line: from the crown over the skull, then down to the height `end`. (points, way out)"""
     r, x, z = out(angle)
     high = CROWN - MID[1]
@@ -50,7 +50,7 @@ def path(angle, end, lift=0., flick=0., rows=ROWS, start=.10, tuck=0.):
     return p, way
 
 
-def lock(angle, wide, end, lift, flick=0., point=.35, lean=0., tuck=0., start=.10, bulge=.0035, seed=0):
+def lock(angle, wide, end, lift, flick=0., point=.35, lean=0., tuck=0., start=.03, bulge=.0035, seed=0):
     """`wide`: metres across at its widest; `point`: the share of its length that narrows to the tip; `lean`: degrees the tip drifts."""
     mid, way = path(angle, end, lift, flick, start=start, tuck=tuck)
     t = np.linspace(0, 1, ROWS)
@@ -79,8 +79,8 @@ def paint(angle, y, dark, seed, shine=True):
         if shine and not dark:
             teeth = lambda q: np.abs(((u + 1) * (1.6 + noise(seed, q))) % 1 - .5) * 2
             level = 1.5445 + .004 * np.sin(np.radians(angle) * 2)
-            high, low = level + .006 + .010 * teeth(6), level - .004 - .017 * teeth(7) * (noise(seed, 8) > .25)
-            some = noise(seed, 9) > .16
+            high, low = level + .003 + .007 * teeth(6), level - .003 - .013 * teeth(7) * (noise(seed, 8) > .25)
+            some = noise(seed, 9) > .40
             lay(im, some & (h < high + .004) & (h > low - .007) & (np.abs(u) < .88), SHINE_LOW)
             lay(im, some & (h < high) & (h > low) & (np.abs(u) < .74), SHINE)
         lay(im, np.abs(u) > .90, DEEP)
@@ -111,11 +111,11 @@ def locks():
     # Behind the ear and over it.
     for sign in (1, -1):
         for a, end, wide, flick, lean in ((97, 1.386, .030, .020, 7), (103, 1.374, .026, .012, 3)):
-            add(sign * a, wide, end, .003, flick=flick, lean=sign * lean, point=.34)
+            add(sign * a, wide, end, .003, flick=flick * 1.25, lean=sign * lean, point=.40)
         for a, lean in ((79, 17), (86, 13)):
             add(sign * a, .030, 1.440, .0015, lean=sign * lean, point=.30, tuck=-.004)
         # The long locks before the ear, to the neck.
-        for a, end, wide, lean, lift in ((60, 1.345, .026, -3, .001), (66, 1.334, .032, -9, .004), (54, 1.372, .022, 2, .0055), (72, 1.400, .024, -4, .003)):
+        for a, end, wide, lean, lift in ((59, 1.348, .034, -4, .001), (66, 1.333, .040, -10, .004), (53, 1.372, .026, 0, .0055), (74, 1.385, .034, -5, .003)):
             add(sign * a, wide, end, lift, lean=sign * lean, point=.42, tuck=.012, flick=-.004)
         # A wisp that stands out at the jaw.
         add(sign * 90, .012, 1.432, .006, flick=.016, lean=sign * 14, point=.6)
@@ -132,11 +132,11 @@ def locks():
 def cap():
     """A closed surface under the locks, so no skin shows between them: the crown and the inside of the back."""
     angles = np.linspace(0, 360, 29)
-    end = np.interp(np.abs((angles + 180) % 360 - 180), [0, 40, 62, 78, 100, 115, 180], [1.505, 1.500, 1.480, 1.482, 1.450, 1.412, 1.412])
+    end = np.interp(np.abs((angles + 180) % 360 - 180), [0, 40, 62, 78, 100, 115, 180], [1.505, 1.500, 1.480, 1.408, 1.404, 1.410, 1.412])
     p = np.empty((8, len(angles), 3))
     n = np.empty_like(p)
     for k, (a, e) in enumerate(zip(angles, end)):
-        back = np.clip((abs((a + 180) % 360 - 180) - 95) / 30, 0, 1)
+        back = np.clip((abs((a + 180) % 360 - 180) - 62) / 22, 0, 1)
         p[:, k], n[:, k] = path(a, e, -.007, rows=8, start=.0, tuck=.034 * back)
     return p, n
 

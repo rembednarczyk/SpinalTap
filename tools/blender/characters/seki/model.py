@@ -11,6 +11,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from PIL import Image
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE), os.path.join(HERE, '..', '..', 'garments')]
@@ -64,6 +66,20 @@ def normals(p, t, weld=1e-5):
     for k in range(3):
         np.add.at(total, own[t[:, k]], face)
     return unit(total)[own]
+
+
+def without_small(part, over, least):
+    """Takes away the loose pieces that lie wholly over a height and have at most `least` triangles."""
+    _, own = np.unique(np.round(part.p / 2e-5).astype(np.int64), axis=0, return_inverse=True)
+    e = own.ravel()[part.t]
+    n = e.max() + 1
+    _, label = connected_components(coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 2]])), (n, n)), False)
+    k = label[e[:, 0]]
+    count = np.bincount(k)
+    low = np.full(len(count), np.inf)
+    np.minimum.at(low, k, part.p[part.t][:, :, 1].min(1))
+    part.t = part.t[(count[k] > least) | (low[k] < over)]
+    part.compact()
 
 
 class Figure:
