@@ -96,7 +96,6 @@ To była ta noc. Wrak na Krakowskim, przy Placu Litewskim. Teraz wiesz, jak traf
 = wake_up
 Biała lampa pod sufitem świeci ci prosto w oczy. Pachnie spirytusem i przypalonym chromem.
 MORI: Powoli, szwy na karku jeszcze się nie zdecydowały.
-MORI: Mów do tej strony. Po drugiej słyszę już tylko to, co przepuści maszyna.
 MORI: Wyciągnąłem z ciebie trzy odłamki szyby, kawałek pasa bezpieczeństwa i pół metra cudzego kabla. Szkło było twoje. Kabel nie.
 MORI: Żeby cię z tego wyciągnąć, musiałem porobić ci kilka modyfikacji. Nowe łącze neuronowe, dwa porty na karku, trochę chromu tam, gdzie było mięso.
 MORI: Przy okazji masz panel quickhacków. Spojrzysz na kogoś z wszczepami albo na kamerę i zobaczysz, co da się z nimi zrobić. Nie dziękuj, Kaito płaci.

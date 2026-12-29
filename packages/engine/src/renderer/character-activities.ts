@@ -5,7 +5,6 @@ import { ACTIVITY_BLEND_SECONDS, type ActivityBlend, type ActivityProp, activity
 import { ActivityProps, PROP_DRAW_DISTANCE, PROP_FIST, isLoad, phoneHoldOf } from "./activity-props";
 import { applyActivityPose } from "./activity-rig";
 import { handAtLips, layActivityClip, layCarryClip } from "./clips/activity-clips";
-import { footUnder, levelToes, seatFeet, standOn } from "./clips/ground";
 import { poseWake } from "./clips/wake-clip";
 import { leaveBag } from "./carried-load";
 import type { CharacterRig } from "./character-rig";
@@ -160,7 +159,6 @@ export class CharacterActivities {
     const still = arms > 0 && showing && d.down.activity === b.current;
     if (arms > 0 && !still) layArms(rig, d.down.activity!, d.down.time, arms);
     const own = still ? Math.max(w, arms) : w;
-    const before = footUnder(rig);
     applyActivityPose(rig, joints ?? zeroJoints, showing && joints ? w * (isCarry(b.current) ? 1 - d.stride : 1) : 0, showing && joints ? own * (isCarry(b.current) ? 1 - d.stride : 1) : 0);
     // The activity's Mixamo clip over its pose (ADR-0090), as it blends in from the walk or the one before.
     if (showing) layClips(rig, b, w, own, d.stride);
@@ -168,8 +166,6 @@ export class CharacterActivities {
     // Off the lap before the thighs drop from under the hands.
     const seat = showing ? w * w * seatedShare(b) : 0;
     if (seat > 0) seatHands(rig, seat);
-    // A load on the move leaves the legs to the walk.
-    if (showing && rig.dying === null) groundFeet(rig, before, w * (isCarry(b.current) ? 1 - d.stride : 1), w > 0 && seatedShare(b) > 0);
     rig.doing = showing ? doingOf(d.blend) : [];
     if (!showing && arms <= 0) {
       // A frame that moves no time (a frozen game on the simulation's clock, ADR-0128) cannot have blended it out: a new one waits to blend in.
@@ -237,17 +233,6 @@ const layClips = (rig: CharacterRig, b: ActivityBlend, w: number, arms: number, 
   if (isCarry(b.current)) layCarryClip(rig, b.current, b.time, w * cross, stride);
   else layActivityClip(rig, b.current, b.time, w * cross, arms * cross);
   if (cross < 1 && isCarry(b.from)) layCarryClip(rig, b.from, b.fromTime, w * (1 - cross), stride);
-};
-
-/**
- * The activity's legs and hips put the boots on the ground (ADR-0132 E7): laid for the rig's own shoes, they had the soles of
- * most of the cast 2 to 4 cm in it. The hips and the legs alone move, `w` of the way; the arms keep the turns they have.
- */
-const groundFeet = (rig: CharacterRig, before: number, w: number, seated: boolean): void => {
-  if (w < 1e-3) return;
-  if (seated) seatFeet(rig, before, w);
-  else standOn(rig, before, w);
-  levelToes(rig, 1);
 };
 
 /** How much of the blend's arms is a seated activity's. */

@@ -120,21 +120,3 @@ export const readSheets = (gltf: Json): SheetSpec[] => {
   const found = (gltf.extras as Json | undefined)?.sheets;
   return Array.isArray(found) ? found.filter(isSheet) : [];
 };
-
-/** The presets of the clothes that hang, by the glTF node of their mesh. */
-export type HungMeshes = ReadonlyMap<string, "importedCoat" | "importedApron">;
-
-/**
- * The meshes of the file's sheets: a coat's by the name its sheet gives, an apron's by its weights, the only ones of eight
- * bones to a point (four of the still sheet, four of the chains).
- */
-export const hungMeshes = (gltf: Json, sheets: readonly SheetSpec[]): HungMeshes => {
-  const out = new Map<string, "importedCoat" | "importedApron">();
-  if (sheets.length === 0) return out;
-  const meshes = (gltf.meshes ?? []) as { readonly primitives: { readonly attributes: Json }[] }[];
-  for (const node of (gltf.nodes ?? []) as { readonly name?: string; readonly mesh?: number }[]) {
-    if (node.name && node.mesh !== undefined && meshes[node.mesh]?.primitives.some((p) => "JOINTS_1" in p.attributes)) out.set(node.name, "importedApron");
-  }
-  for (const s of sheets) if (s.loose?.mesh) out.set(s.loose.mesh, "importedCoat");
-  return out;
-};
