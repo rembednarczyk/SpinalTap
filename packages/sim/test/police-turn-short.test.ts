@@ -79,6 +79,10 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)", 
     expect([3.5, 3.6].map((x) => turned([her(0, 43.3)], { parked: [parked(x)] }) === 39.5)).toEqual([false, true]);
   });
 
+  it("not across by a second one standing in the other lane: sooner still", () => {
+    expect([her(6, 32), her(3, 32)].map((o) => turned([her(0, 43.3), o]))).toEqual([39.5, 30]);
+  });
+
   it("only into a lane beside its own, with 8 m of its way left there", () => {
     expect([3.5, 3.7].map((apart) => turned([her(0, 34)], { path: back({ apart }), s: 28.5 }))).toEqual([30.5, null]);
     // From 39.5 m it is in the other lane 1.8 m down it.
@@ -166,9 +170,41 @@ describe("a lane that turns round in an arc tighter than a unit's car turns (G-2
     expect(turnShort(carOn(to, 55, 0), to, 55, [], () => [], all)).toBe(to);
   });
 
-  it("only one of a lane's end: 120 degrees within 4 m, not a wider one, nor a corner", () => {
+  it("only one of a lane's end: 120 degrees within 4 m, not a wider one, nor a corner, nor one its top turns by less", () => {
     expect([1.8, 2].map((r) => top(round(r)) !== null)).toEqual([true, false]);
-    expect([110, 135].map((deg) => top(round(1.2, deg)) !== null)).toEqual([false, true]);
+    expect([110, 135, 150].map((deg) => top(round(1.2, deg)) !== null)).toEqual([false, false, true]);
+    // 109 degrees within 4 m, by its top 123.
+    expect(top(round(2.1, 240))).toBeNull();
+  });
+
+  it("with 5 m of its way left past the arc's top", () => {
+    const path = round(1.55);
+    const cut = (n: number) => lanePath(path.points.slice(0, n), path.points.slice(0, n).map(() => 12));
+    // The top is 62.4 m along.
+    expect([83, 84].map((n) => [Math.round(cut(n).length * 10) / 10, top(cut(n)) !== null])).toEqual([[66.9, false], [67.9, true]]);
+  });
+
+  /** Its way as a car drives it, read each 0.1 m: how often it changes, and how much shorter it is at the end (m). */
+  const driven = (way: ReturnType<typeof lanePath>): { times: number; shorter: number } => {
+    let [path, times] = [way, 0];
+    for (let s = 0; s < path.length - 1; s += 0.1) {
+      const to = turnShort(carOn(path, s, 0), path, s, [], () => [], all);
+      if (to !== path) [path, times] = [to, times + 1];
+    }
+    return { times, shorter: way.length - path.length };
+  };
+
+  // The top of a wider arc turns it by less than a point it turns back at: its way was cut short there again and again, and on Bajkowskiego
+  // it turned back in the middle of the street, 13 m short of its end, the second car of a squad behind it.
+  it.each([
+    { on: "an arc of 1.55 m", way: () => round(1.55), times: 1 },
+    { on: "one of 135 degrees", way: () => round(1.2, 135), times: 0 },
+    // Out of the street's far end and round its near one, (459, -154) and (442, -22).
+    { on: "both ends of Bajkowskiego", way: () => laneRoute({ route: 32, s: 196 }, { route: 32, s: 176 })!, times: 0 },
+  ])("its way changes once at most as it comes there: $on", ({ way, times }) => {
+    const out = driven(way());
+    expect(out.times).toBe(times);
+    expect(out.shorter).toBeLessThan(1.5);
   });
 
   it("with all of it within 12 m, till 4 m short of its top, where its car swings clear there", () => {

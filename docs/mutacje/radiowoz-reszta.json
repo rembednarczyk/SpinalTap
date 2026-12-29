@@ -290,6 +290,34 @@
       "oczekiwanie": "pada"
     },
     {
+      "nazwa": "łuk, który od czubka skręca za mało, też ucięty",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "=== null ? path : to;",
+      "zamiana": "=== null ? to : to;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "punkt zawracania szukany tylko do pół metra",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "foldNear(to, top - ROUND.before, ROUND.before + STEP)",
+      "zamiana": "foldNear(to, top - ROUND.before, STEP)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez drogi za łukiem",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": " || top + ROUND.past > path.length",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "łuk powrotny bez sprawdzenia osób",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "free({ x, z }, half.x + SIDE_ROOM) && off({ x, z }, LINE_ROOM)",
+      "zamiana": "off({ x, z }, LINE_ROOM)",
+      "oczekiwanie": "pada"
+    },
+    {
       "nazwa": "płoty nie ustępują niczemu",
       "plik": "packages/sim/src/content/world-barriers.ts",
       "tekst": "out.push(k % 2 === 1);",

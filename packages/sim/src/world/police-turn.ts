@@ -90,7 +90,9 @@ const pointed = (path: LanePath, along: number, ahead: number, swing: number, cl
   if (top === null || top - ROUND.before < along || top + ROUND.past > path.length) return path;
   const [p, m, q] = [poseOn(path, top - ROUND.before), poseOn(path, top), poseOn(path, top + ROUND.past)];
   if (!clear(m.x, m.z, swing + SWING_CLEAR)) return path;
-  return across(path, top - ROUND.before, [[p.x, p.z], [m.x, m.z], [q.x, q.z]], top + ROUND.past);
+  const to = across(path, top - ROUND.before, [[p.x, p.z], [m.x, m.z], [q.x, q.z]], top + ROUND.past);
+  // A wider arc's top turns it by less than a point it turns back at: it would read as an arc again and be cut short again, step after step.
+  return foldNear(to, top - ROUND.before, ROUND.before + STEP) === null ? path : to;
 };
 
 /**
