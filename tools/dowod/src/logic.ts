@@ -70,8 +70,8 @@ export const inTurn = (byFile: readonly (readonly Found[])[]): Found[] =>
       const seen = new Map<string, number>();
       return ms.map((m, i) => {
         const key = `${m.line} ${m.kind}`;
-        const nth = seen.get(key) ?? 0;
-        seen.set(key, nth + 1);
+        const nth = m.whole ? PER_LINE : (seen.get(key) ?? 0);
+        if (!m.whole) seen.set(key, nth + 1);
         return { m, keys: [KINDS[m.kind], nth, i, f] };
       });
     })
@@ -112,7 +112,7 @@ export const chooseLines = (sources: readonly ChangedSource[], typed: (path: str
       overMax.push(m);
       perLine.set(at, (perLine.get(at) ?? 0) + 1);
     } else {
-      const why = checks.get(m.file)!(mutated);
+      const why = checks.get(m.file)!(mutated, m.dead ? [m.dead[0] + m.now.length - m.was.length, m.dead[1] + m.now.length - m.was.length] : undefined);
       if (why !== null) refused.push({ mutant: m, why });
       else {
         run.push({ found: m, made: textsOf(source, m) });

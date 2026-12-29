@@ -23,6 +23,10 @@ export interface Mutant {
   readonly line: number;
   /** The top-level declaration it is in (the tests of its importers hold it too); null: none. */
   readonly symbol: string | null;
+  /** The whole of a condition of clauses: tried after its clauses. */
+  readonly whole?: true;
+  /** The branch the mutation never runs: a type error there comes of the lost narrowing, not of the mutation. */
+  readonly dead?: readonly [number, number];
 }
 
 const SWAPS = new Map<ts.SyntaxKind, { kind: Kind; now: string }>([
@@ -98,6 +102,16 @@ const symbolOf = (node: ts.Node): string | null => {
   return (ts.isFunctionDeclaration(top) || ts.isClassDeclaration(top)) && top.name ? top.name.text : null;
 };
 
+type Range = readonly [number, number];
+const rangeOf = (node: ts.Node): Range => [node.getStart(), node.getEnd()];
+
+/** After `if (…) return;`: the rest of the block, which a condition always true never runs. */
+const afterExit = (node: ts.IfStatement): Range | undefined => {
+  const last = ts.isBlock(node.thenStatement) ? node.thenStatement.statements.at(-1) : node.thenStatement;
+  if (!last || !(ts.isReturnStatement(last) || ts.isThrowStatement(last) || ts.isContinueStatement(last) || ts.isBreakStatement(last))) return undefined;
+  return ts.isBlock(node.parent) ? [node.getEnd(), node.parent.getEnd()] : undefined;
+};
+
 class Collector {
   readonly out: Mutant[] = [];
   /** Comparisons a mutation of their whole value already covers: no `===` → `!==` on top. */
@@ -113,10 +127,10 @@ class Collector {
     this.changed = changed;
   }
 
-  private add(kind: Kind, node: ts.Node, now: string): void {
+  private add(kind: Kind, node: ts.Node, now: string, more: Pick<Mutant, "whole" | "dead"> = {}): void {
     const start = node.getStart(this.file);
     const line = this.file.getLineAndCharacterOfPosition(start).line + 1;
-    if (this.changed.has(line) && node.getText(this.file) !== now) this.out.push({ kind, start, end: node.getEnd(), now, line, symbol: symbolOf(node) });
+    if (this.changed.has(line) && node.getText(this.file) !== now) this.out.push({ kind, start, end: node.getEnd(), now, line, symbol: symbolOf(node), ...more });
   }
 
   /** A value whose negation is a mutation; the clauses of a logical one are still tried one by one. */
@@ -138,16 +152,18 @@ class Collector {
   }
 
   /** The condition of an `if`, a `?:` or a loop (a loop that never ends proves nothing: no `true` there). */
-  private condition(e: ts.Expression, loop: boolean): void {
+  private condition(e: ts.Expression, loop: boolean, yes?: Range, no?: Range): void {
     const x = bare(e);
+    const never = (dead: Range | undefined): Pick<Mutant, "dead"> => (dead ? { dead } : {});
     this.held.add(x);
     if (isLogical(x)) {
       if (!loop) this.clauses(x, false);
-      this.add("warunek", x, loop || x.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken ? "false" : "true");
+      if (loop || x.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) this.add("warunek", x, "false", { whole: true, ...never(yes) });
+      else this.add("warunek", x, "true", { whole: true, ...never(no) });
       return;
     }
-    if (!loop) this.add("warunek", x, "true");
-    this.add("warunek", x, "false");
+    if (!loop) this.add("warunek", x, "true", never(no));
+    this.add("warunek", x, "false", never(yes));
   }
 
   /** A value handed over: a call's argument, a field of an argument's object, a JSX attribute. */
@@ -199,8 +215,8 @@ class Collector {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isTypeNode(node) || ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node)) return;
     // Texts, the words of an error and the log: no behaviour a test should hold.
     if (ts.isTemplateExpression(node) || ts.isThrowStatement(node) || (ts.isCallExpression(node) && isLogging(node))) return;
-    if (ts.isIfStatement(node)) this.condition(node.expression, false);
-    else if (ts.isConditionalExpression(node)) this.condition(node.condition, false);
+    if (ts.isIfStatement(node)) this.condition(node.expression, false, rangeOf(node.thenStatement), node.elseStatement ? rangeOf(node.elseStatement) : afterExit(node));
+    else if (ts.isConditionalExpression(node)) this.condition(node.condition, false, rangeOf(node.whenTrue), rangeOf(node.whenFalse));
     else if (ts.isWhileStatement(node) || ts.isDoStatement(node)) this.condition(node.expression, true);
     else if (ts.isExpressionStatement(node)) this.statement(node);
     else if (ts.isReturnStatement(node) && node.expression) this.result(node.expression);

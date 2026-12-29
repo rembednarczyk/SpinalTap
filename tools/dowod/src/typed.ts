@@ -12,8 +12,8 @@ export interface Typed {
   readonly file: ts.SourceFile;
   /** Null: no `tsconfig.json` takes the file. */
   readonly checker: ts.TypeChecker | null;
-  /** The first new error the source gives in this file; null: none. */
-  refuses(source: string): string | null;
+  /** The first new error the source gives in this file, but for those in the range `dead`; null: none. */
+  refuses(source: string, dead?: readonly [number, number]): string | null;
 }
 
 /**
@@ -72,19 +72,20 @@ export const typedFiles = (root: string, sources: ReadonlyMap<string, string>): 
     const program = project?.files.has(at) ? project.service.getProgram() : undefined;
     const file = program?.getSourceFile(at);
     if (!project || !program || !file) return { file: alone(path, source), checker: null, refuses: (s) => syntaxError(path, s) };
-    const errors = (): string[] => project.service.getSemanticDiagnostics(at).filter((d) => !STYLE.has(d.code)).map((d) => `TS${d.code} ${ts.flattenDiagnosticMessageText(d.messageText, " ")}`);
+    const inside = (at: number | undefined, dead?: readonly [number, number]): boolean => dead !== undefined && at !== undefined && at >= dead[0] && at < dead[1];
+    const errors = (dead?: readonly [number, number]): string[] => project.service.getSemanticDiagnostics(at).filter((d) => !STYLE.has(d.code) && !inside(d.start, dead)).map((d) => `TS${d.code} ${ts.flattenDiagnosticMessageText(d.messageText, " ")}`);
     let own: string[] | null = null;
     return {
       file,
       checker: program.getTypeChecker(),
-      refuses: (mutated) => {
+      refuses: (mutated, dead) => {
         const syntax = syntaxError(path, mutated);
         if (syntax) return syntax;
         own ??= errors();
         texts.set(at, { text: mutated, version: ++version });
         try {
           const left = [...own];
-          return errors().find((e) => !(left.includes(e) && left.splice(left.indexOf(e), 1))) ?? null;
+          return errors(dead).find((e) => !(left.includes(e) && left.splice(left.indexOf(e), 1))) ?? null;
         } finally {
           texts.set(at, { text: source, version: ++version });
         }
