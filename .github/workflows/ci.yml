@@ -53,8 +53,6 @@ jobs:
       # full, related (the files in unit_files, a JSON array) or none.
       unit: ${{ steps.diff.outputs.unit }}
       unit_files: ${{ steps.diff.outputs.unit_files }}
-      # The newest times of the test files, packed: one value, so every shard splits alike. Empty: the committed ones.
-      times: ${{ steps.times.outputs.times }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -107,19 +105,6 @@ jobs:
           fi
           cat "$RUNNER_TEMP/changed"
           node tools/ci-scope/src/cli.ts $mode < "$RUNNER_TEMP/changed"
-      # 28.12 (decision of the user): the shards split by the times of main's newest runs and of this
-      # pull request's earlier ones, a shard cancelled at its limit included (tools/test-time/src/fresh.ts),
-      # without a commit of a robot. About 10 s; when it fails or takes over a minute the output stays
-      # empty and every shard splits by tools/test-time/data/file-times.json.
-      - name: Newest times of the test files (the split of the unit shards)
-        id: times
-        if: steps.diff.outputs.code == 'true' && steps.diff.outputs.unit != 'none'
-        continue-on-error: true
-        timeout-minutes: 1
-        env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD_BRANCH: ${{ github.head_ref }}
-        run: node tools/test-time/src/fresh.ts "$RUNNER_TEMP/changed"
       - name: Mark a full run (a later push of the same code to main runs nothing again)
         if: steps.diff.outputs.full == 'true'
         run: echo "${{ github.event_name }} ${{ github.sha }}" > "$RUNNER_TEMP/ci-full-run.txt"
@@ -207,8 +192,6 @@ jobs:
   # 500 s more of file time (12700 to 13200 on mixed runners); its shard 1 was cancelled at 20 min on a
   # 7763 and shards 3 and 6 took 18.5-19 min there. The times were those of #2143, with model-bounds-poses
   # at 22 s for 190; refreshed here.
-  # 28.12: the committed times are the start of the split, corrected in every run by the newest ones
-  # (job What changed, step "Newest times of the test files"; ADR-0109, addendum of 28.12).
   unit:
     # No matrix value in the name, as with the e2e shards.
     name: Unit tests
@@ -256,7 +239,6 @@ jobs:
           TEST_TIME_OUTPUT: reports/unit-times/unit-times-${{ matrix.shard }}.json
           UNIT: ${{ needs.changes.outputs.unit }}
           UNIT_FILES: ${{ needs.changes.outputs.unit_files }}
-          TEST_TIME_FRESH: ${{ needs.changes.outputs.times }}
         run: |
           reporters=(--reporter=default --reporter=blob --reporter=github-actions --reporter=./tools/test-time/src/reporter.ts --shard=${{ matrix.shard }}/${{ strategy.job-total }})
           if [ "$UNIT" = "full" ]; then
@@ -278,15 +260,6 @@ jobs:
           name: unit-times-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
           path: reports/unit-times
           retention-days: ${{ github.event_name == 'push' && 30 || 3 }}
-      # A red or cancelled shard's times (the files it finished) are no reference for the time gate,
-      # so they have a name of their own; the next run of the same pull request splits by them.
-      - uses: actions/upload-artifact@v4
-        if: failure() || cancelled()
-        with:
-          name: split-times-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
-          path: reports/unit-times/*.json
-          if-no-files-found: ignore
-          retention-days: 3
       # The blob reports feed only the coverage of a full run (job checks).
       - uses: actions/upload-artifact@v4
         if: always() && needs.changes.outputs.unit == 'full'

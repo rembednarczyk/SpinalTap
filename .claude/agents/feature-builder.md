@@ -3,8 +3,6 @@ name: feature-builder
 description: Buduje jeden etap funkcji z ADR-u albo backlogu (np. etap i18n, etap ADR-0058) w pakiecie właściciela. Pracuje w osobnym worktree, małymi commitami, z testami bez przeglądarki i samoweryfikacją. Nie pushuje. Uruchamiaj z isolation "worktree".
 tools: Read, Grep, Glob, Bash, Edit, Write, Skill
 model: inherit
-experimental:
-  cacheTtl: 1h
 ---
 
 ## Wejścia (ADR-0121, kontrakt kroku)

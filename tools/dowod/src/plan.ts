@@ -1,17 +1,16 @@
 /**
- * What `pnpm mutate` is to run: the mutation file, the automatic ones (`--auto-progi`, `--auto-linie`), the choice
- * by name (`--only`), the part of a machine (`--czesc`) and the rows kept from earlier results (`--po`).
+ * What `pnpm mutate` is to run: the mutation file, the automatic ones (`--auto-progi`), the choice by
+ * name (`--only`), the part of a machine (`--czesc`) and the rows kept from earlier results (`--po`).
  */
 import { readFileSync } from "node:fs";
-import type { AutoArgs, MutateArgs } from "./args.ts";
-import { autoMutations, autoPlan, planLines } from "./auto.ts";
+import type { MutateArgs } from "./args.ts";
+import { autoMutations, autoPlan, planLines, type AutoPlan } from "./auto.ts";
 import { shaOf } from "./copies.ts";
-import { lineMutations, linesPlan, linesPlanLines, type LinesPlan } from "./logic.ts";
 import type { MutationRow } from "./outcome.ts";
 import { partOf } from "./remote.ts";
 import { changedBetween, readEarlier, withoutKept, type Earlier } from "./since.ts";
 import { parseSpec, type Spec } from "./spec.ts";
-import { relatedOf, type Constant } from "./users.ts";
+import { relatedOf } from "./users.ts";
 
 const readSpec = (path: string | null): Spec | string[] => {
   if (path === null) return { description: "", mutations: [] };
@@ -36,49 +35,31 @@ const onlyOf = (spec: Spec, only: readonly string[]): Spec | string[] => {
  * `--lista`: the tests each candidate's mutations would run, the given ones or the related ones with
  * those of its users by name (G-1814), chosen in the caller's checkout, not in a copy of the commit.
  */
-const testLines = (root: string, sha: string, what: string, made: readonly { label: string; constant: Constant }[], given: readonly string[]): string[] => {
-  if (made.length === 0) return [];
+const testLines = (root: string, sha: string, plan: AutoPlan, given: readonly string[]): string[] => {
+  if (plan.run.length === 0) return [];
   if (given.length > 0) return [`testy mutacji automatycznych (podane): ${given.join(", ")}`];
   const head = shaOf(root, "HEAD") === sha ? "" : `; uwaga: z drzewa roboczego, nie z ${sha.slice(0, 8)}`;
   return [
-    `testy powiązane ${what} (jak w kopii commitu${head}):`,
-    ...made.map(({ label, constant }) => {
-      const r = relatedOf(root, [constant.file], constant.name === "" ? [] : [constant]);
+    `testy powiązane kandydatów (jak w kopii commitu${head}):`,
+    ...plan.run.map((c) => {
+      const r = relatedOf(root, [c.file], [{ file: c.file, name: c.name }]);
       const users = r.users.length > 0 ? `, użycia po nazwie: ${r.users.join(", ")}` : "";
-      return `- ${label}: ${r.tests.length}${users}; ${r.tests.join(", ")}`;
+      return `- ${c.name}: ${r.tests.length}${users}; ${r.tests.join(", ")}`;
     }),
   ];
 };
 
-/** The declarations the lines' mutations are in, each once: a file's own related tests when it is in none. */
-const placesOf = (plan: LinesPlan): { label: string; constant: Constant }[] => {
-  const places = new Map(plan.run.map((m) => [`${m.file} ${m.symbol ?? ""}`.trim(), { file: m.file, name: m.symbol ?? "" }]));
-  return [...places].map(([label, constant]) => ({ label, constant }));
-};
-
-/** The file's mutations with the automatic ones (`--auto-progi`, `--auto-linie`) after them, and what was found; null: `--lista` printed. */
+/** The file's mutations with the automatic ones (`--auto-progi`) after them, and what was found; null: `--lista` printed. */
 const withAuto = (a: MutateArgs, root: string, sha: string, spec: Spec): { spec: Spec; lines: string[] } | null => {
-  const lines: string[] = [];
-  const mutations = [...spec.mutations];
-  const names = (): string[] => mutations.map((m) => m.name);
-  const given = (o: AutoArgs): readonly string[] => (o.tests.length > 0 ? o.tests : (spec.tests ?? []));
-  const listed = (o: AutoArgs, tests: () => string[]): string[] => (o.list ? tests() : []);
-  if (a.auto) {
-    const plan = autoPlan(root, a.auto, sha, spec.mutations);
-    mutations.push(...autoMutations(plan.run, given(a.auto), names()));
-    const made = plan.run.map((c) => ({ label: c.name, constant: { file: c.file, name: c.name } }));
-    lines.push(...planLines(plan), ...listed(a.auto, () => testLines(root, sha, "kandydatów", made, given(a.auto!))));
-  }
-  if (a.lines) {
-    const plan = linesPlan(root, a.lines, sha, spec.mutations);
-    mutations.push(...lineMutations(plan, given(a.lines), names()));
-    lines.push(...linesPlanLines(plan), ...listed(a.lines, () => testLines(root, sha, "zmienionych linii", placesOf(plan), given(a.lines!))));
-  }
-  if ((a.auto ?? a.lines)?.list) {
-    console.log(lines.join("\n"));
+  if (!a.auto) return { spec, lines: [] };
+  const plan = autoPlan(root, a.auto, sha, spec.mutations);
+  const lines = planLines(plan);
+  const tests = a.auto.tests.length > 0 ? a.auto.tests : (spec.tests ?? []);
+  if (a.auto.list) {
+    console.log([...lines, ...testLines(root, sha, plan, tests)].join("\n"));
     return null;
   }
-  return { spec: { ...spec, mutations }, lines };
+  return { spec: { ...spec, mutations: [...spec.mutations, ...autoMutations(plan.run, tests, spec.mutations.map((m) => m.name))] }, lines };
 };
 
 export interface Work {

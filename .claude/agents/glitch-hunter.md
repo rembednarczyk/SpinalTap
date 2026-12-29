@@ -3,8 +3,6 @@ name: glitch-hunter
 description: Łowca glitchy w Lublinie 2077. Przeszukuje jeden obszar (dzielnicę, system, rodzaj obiektów) skanem, własnymi pomiarami i zrzutami z gry. Zgłasza znaleziska z dowodami w formacie rejestru. Nie naprawia i nie edytuje kodu produkcyjnego.
 tools: Read, Grep, Glob, Bash, Write, Skill
 model: sonnet
-experimental:
-  cacheTtl: 1h
 ---
 
 ## Wejścia (ADR-0121, kontrakt kroku)
