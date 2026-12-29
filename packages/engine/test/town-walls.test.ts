@@ -50,6 +50,8 @@ describe("the state of a house", () => {
     const state = wallStateAt(c.x, c.z);
     const of = (look: number) => townState(withB(HOUSE, { look }));
     expect([of(0), of(255 << 9), of(0x1ff), of(256 << 9)]).toEqual([expect.closeTo(state - 0.25, 9), expect.closeTo(state + 0.25, 9), of(0), of(0)]);
+    // Off the map there is no district, whatever its look.
+    expect(townState(withB(HOUSE, { ring: HOUSE.b.ring.map((p) => ({ x: p.x + 90000, z: p.z })), look: 255 << 9 }))).toBe(0);
     // No less than 0 and no more than 2 anywhere, and most houses have some.
     const states = all.map(({ f }) => townState(f));
     expect(Math.min(...states)).toBe(0);
@@ -94,6 +96,20 @@ describe("the marks on the walls", () => {
     // Without pipes, as from afar and on a phone, none.
     expect(marked(HOUSE, []).codes.every((c) => c % 3 === 1)).toBe(true);
     expect(codes.some((c) => c % 3 !== 1)).toBe(true);
+  });
+
+  it("say the end of a pipe on a wall without windows too", () => {
+    const long = HOUSE.walls.reduce((p, w) => (w.length > p.length ? w : p));
+    const w = { ...long, bay: 0 };
+    const f = { ...HOUSE, walls: HOUSE.walls.map((v) => (v === long ? w : v)) };
+    expect(marked(f, [{ wall: w, u: 0.25 }]).codes).toContain(2);
+    expect(marked(f, [{ wall: w, u: w.length - 0.25 }]).codes).toContain(3);
+  });
+
+  it("go by the walls the map gives a house: its bare brick is left alone", () => {
+    const brick = all.filter(({ b }) => b.material !== undefined);
+    expect(brick.length).toBeGreaterThan(3);
+    for (const { b, f } of brick) expect(f.b.mapped?.material, b.id).toBe(b.material);
   });
 
   it("are on the top of the plinth from state 1 on", () => {

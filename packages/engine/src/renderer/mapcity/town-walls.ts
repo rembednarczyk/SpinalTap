@@ -44,8 +44,9 @@ export const townState = (f: FacadeFrame): number => {
 /** Marks the walls of a house in the sink from the vertex `from` to `to`; `pipes` = its drainpipes, where they are drawn. */
 export const townWalls = (sink: MeshSink, from: number, to: number, f: FacadeFrame, pipes: readonly { readonly wall: Wall; readonly u: number }[] = []): void => {
   const wall = wallOf(f);
-  const state = wall ? townState(f) : 0;
-  if (!wall || state <= 0) return;
+  if (!wall) return;
+  const state = townState(f);
+  if (state <= 0) return;
   const alpha = townAlpha(state, wall, Math.floor((f.eave - f.b.base - f.ground) / f.storey + 0.05));
   const [plaster, plinth] = [hexColor(f.style.plaster), hexColor(f.style.plinth)];
   const foot = f.b.base + PLINTH_BAND.above + 0.01;
