@@ -503,7 +503,7 @@ export class BabylonRenderer implements RenderPort {
     // in the reference still, so the steps decide what is in view, not the seconds a frame takes under SwiftShader (ADR-0046).
     this.drones.update(world, this.stage.options.reference || this.loading.stepped, build.slice);
     this.capsule.update();
-    this.alchemia.update(build.slice);
+    this.alchemia.update();
     this.alchemia.parking.update(world, this.stage.options.reference);
     this.alchemia.p2.update();
     // W-3's line and welds on the figures' clock: a frozen game holds them as it holds the walks (G-1499).

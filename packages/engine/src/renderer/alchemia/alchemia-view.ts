@@ -1,9 +1,10 @@
 import type { Vec3 } from "@seki/core";
 import { ALCHEMIA_CENTRE, ALCHEMIA_LIFT, ARKADY_CENTRE, ATRIUM, FOODHALL, FOODHALL_INNER, FRONT_ROOMS, LIFT_HOLE, MALL_LEVELS, P2_CORRIDOR, SKYLIGHT, STAIR_HOUSE } from "@seki/sim";
-import type { Mesh, Scene } from "../../babylon";
+import { type Mesh, MeshClass, type Scene, VertexBuffer } from "../../babylon";
 import type { ToonMaterials } from "../../npr/toon-material";
+import type { GeometrySink } from "../city-kit-data";
 import type { CityKit } from "../city-kit";
-import { AlchemiaBuild } from "./alchemia-build";
+import { alchemiaGeometry } from "./alchemia-geometry";
 import { AlchemiaInterior } from "./alchemia-interior";
 import { GalleryDetailView } from "./gallery-detail-view";
 import type { CityProps } from "../city-props";
@@ -23,17 +24,6 @@ export const ALCHEMIA_DRAW = 135;
 const ALCHEMIA_HOLD = 10;
 export const INSIDE_DRAW = 45;
 const INSIDE_HOLD = 5;
-
-/**
- * How far before it is drawn (m) the game builds Alchemia, in a slice of each frame (G-2265; at once it took some
- * 400 ms of one frame, its goods as much again): the outside, then the inside, from this before `ALCHEMIA_DRAW`, the
- * shops' goods after them from this before the inside is drawn. From the south, the shortest way, a car at 144 km/h
- * has all of it there in time at 26 frames a second. What is still missing when it is to be drawn is finished in that frame.
- */
-export const BUILD_AHEAD = 120;
-export const GOODS_AHEAD = 80;
-/** An eye that moved farther than this in a frame (m) jumped (the metro, a teleport): what it sees is built at once. */
-export const EYE_JUMP = 30;
 
 /**
  * The hall's lamp (ADR-0074 §6): warm, in the ceiling's fitting over its middle, as far as its corners
@@ -82,8 +72,6 @@ export interface AlchemiaDeps {
   /** The props files once loaded: the shops' goods are their models (ADR-0098). None without them. */
   readonly props?: () => CityProps | null;
   readonly quality?: RenderQuality;
-  /** The clock of the frame's slice (ms). */
-  readonly now?: () => number;
 }
 
 /**
@@ -117,10 +105,11 @@ const PORTAL_SIGHT = 25;
 const deepInP2 = (e: Vec3): boolean => eyeInP2(e) && !eyeInShelter(e) && Math.hypot(e.x - PORTAL.x, e.z - PORTAL.z) > PORTAL_SIGHT;
 
 export class AlchemiaView {
-  /** Its outside, its inside and the green tiers over the hall (15.11), drawn with the outside. */
-  private readonly build: AlchemiaBuild;
-  /** Where the eye was in the last frame; null before the first and without the map city. */
-  private eyeWas: Vec3 | null = null;
+  private outside: Mesh | null = null;
+  private inside: Mesh | null = null;
+  /** The green tiers over the hall (15.11), drawn with the outside. */
+  private tiers: Mesh | null = null;
+  private kitSeen: CityKit | null = null;
   private level = 0;
   /** Its car park's P-1 under T0, near it only, and the cars on its ramp (ADR-0074 stage 4): a part of its own. */
   readonly parking: ParkingView;
@@ -134,24 +123,11 @@ export class AlchemiaView {
   readonly roofLamps: PavilionLamps;
 
   constructor(private readonly deps: AlchemiaDeps) {
-    this.build = new AlchemiaBuild(deps.scene);
     this.parking = new ParkingView(deps);
     this.p2 = new P2View(deps);
     this.rooms = new AlchemiaInterior(deps.materials);
     this.goods = new GalleryDetailView({ scene: deps.scene, materials: deps.materials, props: deps.props ?? (() => null), quality: deps.quality ?? "high" });
     this.roofLamps = new PavilionLamps(deps.materials);
-  }
-
-  private get outside(): Mesh | null {
-    return this.build.mesh("outside");
-  }
-
-  private get tiers(): Mesh | null {
-    return this.build.mesh("tiers");
-  }
-
-  private get inside(): Mesh | null {
-    return this.build.mesh("inside");
   }
 
   /** The meshes drawn last frame and their triangles (debug, tests). */
@@ -161,12 +137,11 @@ export class AlchemiaView {
     return { meshes: on(this.outside) + on(this.inside) + on(this.tiers), triangles: tris(this.outside) + tris(this.tiers), insideTriangles: tris(this.inside) };
   }
 
-  /** Call once per frame before rendering, with the frame's slice for building (ms); Infinity (a game stepped by hand, the loading screen): all that is drawn at once. */
-  update(slice = Infinity): void {
+  /** Call once per frame before rendering. */
+  update(): void {
     const kit = this.deps.kit();
     const e = this.deps.eye();
     if (!kit || !this.deps.city()) {
-      this.eyeWas = null;
       this.show(false, false);
       this.rooms.update(e, false);
       this.roofLamps.update(e, false);
@@ -178,12 +153,7 @@ export class AlchemiaView {
     // Down in P-2 or the shelter the hall over it is behind its slabs: its inside off (its draw calls with it).
     const hold = this.inside?.isEnabled(false) ? INSIDE_HOLD : 0;
     const inn = !eyeInP2(e) && (near < INSIDE_DRAW + hold || toRect(FRONT_BOX, e) < FRONT_INSIDE_DRAW + hold);
-    const was = this.eyeWas;
-    this.eyeWas = { x: e.x, y: e.y, z: e.z };
-    const jumped = !was || Math.hypot(e.x - was.x, e.z - was.z) > EYE_JUMP;
-    if (slice === Infinity || jumped) {
-      if (out || inn) this.build.run(kit, ["outside", "tiers", "inside"], () => false);
-    } else this.buildAhead(kit, slice, { out, inn, near: far < ALCHEMIA_DRAW + BUILD_AHEAD, goods: near < INSIDE_DRAW + GOODS_AHEAD || toRect(FRONT_BOX, e) < FRONT_INSIDE_DRAW + GOODS_AHEAD });
+    if ((out || inn) && kit !== this.kitSeen) this.build(kit);
     // Under the hall in P-2's corridor its lamp would light the corridor through the floor (G-263): off.
     this.show(out, inn, eyeInP2(e) ? 0 : Math.max(0, Math.min(1, (INSIDE_DRAW - near) / LAMP_FADE)));
     // Down in P-2, its tunnel or the shelter the interior mode holds with the hall's inside off: their own lamps light them.
@@ -191,22 +161,26 @@ export class AlchemiaView {
     this.roofLamps.update(e, !eyeInP2(e));
   }
 
-  /** A frame of play: what is drawn now is finished, then what the eye comes near is built on for the rest of the slice. */
-  private buildAhead(kit: CityKit, slice: number, at: { readonly out: boolean; readonly inn: boolean; readonly near: boolean; readonly goods: boolean }): void {
-    const now = this.deps.now ?? (() => performance.now());
-    const until = now() + slice;
-    if (at.out) this.build.run(kit, ["outside", "tiers"], () => false);
-    if (at.inn) this.build.run(kit, ["inside"], () => false);
-    const stop = () => now() >= until;
-    if (!at.near || stop()) return;
-    if (this.build.run(kit, ["outside", "tiers", "inside"], stop) && at.goods && !stop()) this.goods.prepare(stop);
+  private build(kit: CityKit): void {
+    this.kitSeen = kit;
+    const { outside, inside, tiers } = alchemiaGeometry(kit.data);
+    this.outside = this.fill(this.outside, "alchemia", outside, kit);
+    this.inside = this.fill(this.inside, "alchemia-inside", inside, kit);
+    this.tiers = this.fill(this.tiers, "alchemia-tiers", tiers, kit);
   }
 
-  /** All it has made or has under way goes, and its lamp. */
-  dispose(): void {
-    this.show(false, false);
-    this.build.dispose();
-    this.goods.dispose();
+  private fill(mesh: Mesh | null, name: string, sink: GeometrySink, kit: CityKit): Mesh {
+    const m = mesh ?? new MeshClass(name, this.deps.scene);
+    m.material = kit.material;
+    m.isPickable = false;
+    m.setVerticesData(VertexBuffer.PositionKind, sink.positions, false, 3);
+    m.setVerticesData(VertexBuffer.NormalKind, sink.normals, false, 3);
+    m.setVerticesData(VertexBuffer.UVKind, sink.uvs, false, 2);
+    m.setVerticesData(VertexBuffer.ColorKind, sink.colors, false, 4);
+    m.setIndices(sink.indices, sink.vertexCount);
+    m.refreshBoundingInfo();
+    m.freezeWorldMatrix();
+    return m;
   }
 
   private show(out: boolean, inn: boolean, fade = 0): void {
