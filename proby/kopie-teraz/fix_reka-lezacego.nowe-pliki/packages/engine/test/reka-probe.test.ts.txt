@@ -1,0 +1,78 @@
+// @ts-nocheck
+import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { MELEE_KNOCKDOWN } from "@seki/core";
+import { beforeAll, it, vi } from "vitest";
+vi.mock("../src/renderer/clips/hands-over-ground", async (orig) => (process.env.PROBE_OFF ? { handsOverGround: () => {} } : await orig()));
+import { Vector3, VertexBuffer } from "../src/babylon";
+import { startStagger } from "../src/renderer/characters";
+import { armScene, worldOf } from "./arm-scene";
+import { posesOf } from "./cloth-left";
+import { weightsOf } from "./weights-of";
+const s = armScene();
+beforeAll(s.warm, 60_000);
+const HAND = [/L_(Hand|Thumb|Index|Middle|Ring|Little)/, /R_(Hand|Thumb|Index|Middle|Ring|Little)/];
+const handsOf = (d) => {
+  const list = [];
+  for (const m of d.meshes) {
+    const sk = m.skeleton;
+    if (!sk || m.metadata?.toonSource?.source?.part === "hair" || m.name.endsWith("-pack")) continue;
+    const [b, w, at] = [m.getVerticesData(VertexBuffer.MatricesIndicesKind), weightsOf(m), m.getVerticesData(VertexBuffer.PositionKind)];
+    const vs = [[], []];
+    for (const v of new Set(m.getIndices())) {
+      let most = v * 4;
+      for (let k = most + 1; k < v * 4 + 4; k++) if (w[k] > w[most]) most = k;
+      const n = sk.bones[b[most]].name;
+      if (/skirt|sleeve|hair|coat|tie/i.test(n)) continue;
+      HAND.forEach((r, i) => r.test(n) && vs[i].push([v, n]));
+    }
+    if (vs[0].length + vs[1].length) list.push({ m, b, w, at, vs });
+  }
+  return () => {
+    const low = [Infinity, Infinity], of = ["", ""], p = new Vector3(), q = new Vector3();
+    for (const { m, b, w, at, vs } of list) {
+      const poses = posesOf(m, m.skeleton), world = m.computeWorldMatrix(true);
+      for (const i of [0, 1]) for (const [v, n] of vs[i]) {
+        const sum = new Vector3(); p.set(at[v * 3], at[v * 3 + 1], at[v * 3 + 2]);
+        for (let k = v * 4; k < v * 4 + 4; k++) if (w[k] > 0 && poses[b[k]]) sum.addInPlace(Vector3.TransformCoordinatesToRef(p, poses[b[k]], q).scaleInPlace(w[k]));
+        const y = Vector3.TransformCoordinates(sum, world).y;
+        if (y < low[i]) [low[i], of[i]] = [y, n.replace(/.*Bip_/, "")];
+      }
+    }
+    return { low, of };
+  };
+};
+const OUT = { with: { unconscious: true } }, DEAD = { with: { unconscious: true, dead: true } };
+const down = (d) => startStagger(d.rig, MELEE_KNOCKDOWN);
+const WAYS = {
+  prone: [[0, OUT, 80], [0, {}, 92]],
+  knocked: [[down, {}, 130]],
+  twice: [[down, {}, 99], [down, {}, 130]],
+  back: [[down, {}, 45], [0, OUT, 45], [0, {}, 110]],
+  again: [[0, OUT, 45], [0, {}, 30], [0, OUT, 45], [0, {}, 60]],
+  dead2: [[0, OUT, 45], [0, {}, 60], [0, DEAD, 60]],
+};
+const manifest = JSON.parse(readFileSync(fileURLToPath(new URL("../../app/public/models/manifest.json", import.meta.url)), "utf8"));
+const casts = process.env.PROBE_CAST?.split(",") ?? ["seki", "ganger", "fixer", "ripperdoc", ...Object.keys(manifest.cast)];
+const ways = process.env.PROBE_WAYS?.split(",") ?? Object.keys(WAYS);
+it("probe", async () => {
+  const out = {};
+  for (const cast of casts) for (const way of ways) {
+    const d = await s.dressed(cast);
+    const read = handsOf(d);
+    s.go(d, {}, 10);
+    const rows = [];
+    for (const [act, doing, n] of WAYS[way]) {
+      if (act) act(d);
+      for (let i = 0; i < n; i++) {
+        s.go(d, doing, 1);
+        const { low, of } = read();
+        const a = rows.length % 6 === 0 ? d.arms.read() : null;
+        rows.push({ low, of, w: d.bones.map((b) => worldOf(b.wrist).asArray()), e: d.bones.map((b) => worldOf(b.elbow).asArray()), sh: d.bones.map((b) => worldOf(b.shoulder).asArray()), d: a && [a.hand[0].depth, a.hand[1].depth, a.fore[0].depth, a.fore[1].depth], j: [d.rig.armL, d.rig.elbowL, d.rig.wristL, d.rig.armR, d.rig.elbowR, d.rig.wristR, d.rig.body].flatMap((n) => [...n.rotation.asArray(), ...(n.rotationQuaternion?.asArray() ?? [])]), ...(d.rig.probe ? { probe: [...d.rig.probe] } : {}) });
+      }
+    }
+    s.leave(d);
+    out[`${cast} ${way}`] = rows;
+  }
+  writeFileSync(process.env.PROBE_OUT, JSON.stringify(out));
+}, 1_500_000);

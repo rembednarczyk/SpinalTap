@@ -1,5 +1,5 @@
 # G-2193: dłoń leżącego po ogłuszeniu nad ziemią
-Zasady: S/brief-rules.md, umiejętność glitch-triage. S=/tmp/claude-0/s/999399459739/scratchpad. Worktree /home/user/SpinalTap/.claude/worktrees/reka, gałąź fix/reka-lezacego z origin/main (po scaleniu paczki lezacy2). Praca LEKKA.
+Zasady: S/brief-rules.md, umiejętność glitch-triage. S=/tmp/claude-0/s/999399459739/scratchpad. Worktree /home/user/SpinalTap/.claude/worktrees/reka, gałąź fix/reka-lezacego z gałęzi paczki lezacy2 (#2187, 3cc3d35c5, przyjęta, czeka na CI). Praca LEKKA.
 **Zgoda użytkownika 29.12: „Tak unieś rękę”**, na propozycję: unieść rękę TYLKO w leżeniu po ogłuszeniu i na początku wstawania; chód, bieg i walka bez zmian. Nie obejmuje żadnej innej pozy rąk ani leżących zabitych.
 
 ## Dziś (zmierzone)
@@ -20,4 +20,6 @@ Tabela 39 postaci przed i po; test pada bez poprawki; pętle jako `it.each`, ka�
 ## Z paczki lezacy2 (29.12)
 Goro powalony drugi raz w 3,3 s (w trakcie wstawania) ma palce 9,6 cm w ziemi (przed paczką 3,8). Należy do tego zlecenia: ten sam cel 2 cm.
 
-Kontrola #2187 zmierzyła szerzej: drugie powalenie w 3,3 s, przez ok. 0,3 s palce w ziemi: Goro 9,6 cm, Genzo 9,2, Tomo 7,5, ripperdoc 6,9, Kaito i fixer 4,6. Zabity 2 s po obudzeniu osuwa się jak ogłuszony i ma lewy kciuk do 8,8 cm w ziemi (Sabu): ta sama poza osuwania, więc należy do zlecenia.
+Kontrola #2187 zmierzyła szerzej: drugie powalenie w 3,3 s, przez ok. 0,3 s palce w ziemi: Goro 9,6 cm, Genzo 9,2, Tomo 7,5, ripperdoc 6,9, Kaito i fixer 4,6. Zabity 2 s po obudzeniu osuwa się jak ogłuszony i ma lewy kciuk do 8,8 cm w ziemi (Sabu). **Zabitych nie ruszasz**: zgoda użytkownika obejmuje tylko ogłuszonych i początek wstawania. Jeśli poza osuwania jest wspólna, rozdziel ją tak, by zabity miał ręce bajt w bajt jak na gałęzi #2187; w raporcie podaj, ile by zyskał, żeby można było o to zapytać.
+
+Gałąź stoi na #2187; gdy ten wejdzie do main (squash), scal origin/main przed bramkami. Przy okazji, osobnym commitem: ogłuszony znowu ok. 1 s po obudzeniu i zaraz obudzony przeskakuje biodrami 33-35 cm w klatce (`poseRise` w takedown-clips.ts liczy czas wstawania od pierwszego obudzenia); w `leg-skin.test.ts` prawdziwie kopie tylko ganger, przestaw resztę na widok `enemy`.
