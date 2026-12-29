@@ -1,0 +1,332 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "cd33a1c27b73644a0f9bf8b153631bf65186cbf9",
+ "baseline": {
+  "files": 5,
+  "tests": 41,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "panorama po wczytaniu brył bez drugich współrzędnych",
+   "file": "packages/engine/src/renderer/mapcity/skyline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/sink-data.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sink-data.test.ts > the skyline once the towers' bodies are in (G-2042) is drawn anew in its two meshes, both pairs of coordinates of every vertex with it: AssertionError: expected [ 0.4787726402282715, 760, …(70) ] to include 3.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "9ca3dc1e6fbd4470"
+  },
+  {
+   "name": "auto spoza zasięgu dostaje miejsce",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a fleet far longer than she sees (G-2042) walked along, takes its cars in turn into the buffers that are there, and shows what one laid out there shows: AssertionError: expected 1775880 to be less than 482583"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "d9a4992d1012a824"
+  },
+  {
+   "name": "zapas 24 aut",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) those that came with one too many go to the card once, with all the others: AssertionError: laid out anew: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "e803d8430f52448e"
+  },
+  {
+   "name": "dressing.ts:24 warunek 2",
+   "file": "packages/engine/src/renderer/dressing.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/sink-data.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sink-data.test.ts > a sink's data in typed arrays (G-2042) holds the second and the third channel only where asked and whole: AssertionError: expected Float32Array[ 0.8999999761581421, …(6) ] to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "037e98c826e3d7b2"
+  },
+  {
+   "name": "skyline.ts:409 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/skyline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/sink-data.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sink-data.test.ts > the skyline once the towers' bodies are in (G-2042) is drawn anew in its two meshes, both pairs of coordinates of every vertex with it: AssertionError: expected 1020 not to be 1020 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "5692c6b8ea3cc622"
+  },
+  {
+   "name": "vehicle-fleet.ts:252 warunek 2",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a fleet far longer than she sees (G-2042) takes the looks that come while a car she left behind still holds its place, and shows it in them when she is back: AssertionError: expected [ …(6096) ] to not deeply equal [ …(6096) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "9c947fb8630693a4"
+  },
+  {
+   "name": "vehicle-fleet.ts:422 wywołanie",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a fleet far longer than she sees (G-2042) walked along, takes its cars in turn into the buffers that are there, and shows what one laid out there shows: AssertionError: the buffers that were there: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "80fc23ca3c409d4b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2042: dane siatek miasta w tablicach typowanych, atlas nazw raz na klatkę, sprężyny bez tablicy na kulę, jeden tekst shadera, bufory floty tylko dla aut w zasięgu",
+  "mutacje": [
+   {
+    "nazwa": "panorama po wczytaniu brył bez drugich współrzędnych",
+    "plik": "packages/engine/src/renderer/mapcity/skyline.ts",
+    "tekst": "sinkData(sink, true).applyToMesh(mesh, false);",
+    "zamiana": "sinkData(sink).applyToMesh(mesh, false);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "auto spoza zasięgu dostaje miejsce",
+    "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+    "tekst": "      if (m.offset !== null || !this.inReach(m, eye) ||",
+    "zamiana": "      if (m.offset !== null ||",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zapas 24 aut",
+    "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+    "tekst": "cars: 8, share: 0.5",
+    "zamiana": "cars: 24, share: 0.5",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dressing.ts:24 warunek 2",
+    "plik": "packages/engine/src/renderer/dressing.ts",
+    "tekst": "sink.uvs3.length === sink.vertexCount * 2",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/dressing.ts:24 sink.uvs3.length === sink.vertexCount * 2 → true",
+     "symbol": "sinkData"
+    }
+   },
+   {
+    "nazwa": "skyline.ts:409 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/skyline.ts",
+    "tekst": "sinkData(sink, true).applyToMesh(mesh, false);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/skyline.ts:409 sinkData(sink, true).applyToMesh(mesh, false); → (usunięte)",
+     "symbol": "MapSkyline"
+    }
+   },
+   {
+    "nazwa": "vehicle-fleet.ts:252 warunek 2",
+    "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+    "tekst": "    if (this.dirty) this.rebuild(kit, eye);",
+    "zamiana": "    if (false) this.rebuild(kit, eye);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/vehicle-fleet.ts:252 this.dirty → false",
+     "symbol": "Fleet"
+    }
+   },
+   {
+    "nazwa": "vehicle-fleet.ts:422 wywołanie",
+    "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+    "tekst": "this.freeFar(eye);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/vehicle-fleet.ts:422 this.freeFar(eye); → (usunięte)",
+     "symbol": "Fleet"
+    }
+   }
+  ]
+ }
+}

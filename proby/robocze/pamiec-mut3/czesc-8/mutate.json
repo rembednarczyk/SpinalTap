@@ -1,0 +1,290 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "cd33a1c27b73644a0f9bf8b153631bf65186cbf9",
+ "baseline": {
+  "files": 5,
+  "tests": 41,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "tekst shadera pisany za każdym razem",
+   "file": "packages/engine/src/npr/cloth-dent.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-dent.test.ts > the light on the edges of a dent is written into the shader's text once for all the materials that hold it (G-2042): AssertionError: expected \"replace\" to not be called at all, but actually been called 4 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "d647699b1ec7d393"
+  },
+  {
+   "name": "miejsca o trzy zasięgi",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a fleet far longer than she sees (G-2042) holds the geometry of the cars near enough to be drawn and of no other: AssertionError: expected 493140 to be 164380 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "c043ff9383043b93"
+  },
+  {
+   "name": "dressing.ts:23 warunek 2",
+   "file": "packages/engine/src/renderer/dressing.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/sink-data.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sink-data.test.ts > a sink's data in typed arrays (G-2042) is what the sink holds as the card takes it, 16-bit indices for up to 65535 vertices: AssertionError: uvs2: expected undefined to deeply equal Float32Array[ …(131070.69999998808) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "79df86da5c98b375"
+  },
+  {
+   "name": "map-signs.ts:519 warunek 2",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 36,
+    "failedFiles": [
+     "packages/engine/test/map-names-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/map-names-atlas.test.ts > the names atlas on its way to the card (G-2042) goes once before the next frame with every row written since the last, and not at all without a new one: AssertionError: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "1623e29825a2f30a"
+  },
+  {
+   "name": "vehicle-fleet-buffers.ts:70 działanie 2",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) sends its own geometry and no other's, into the buffers that are there: AssertionError: expected 246136 to be less than or equal to 28344.040643522443"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "3577c2d8d27b22bb"
+  },
+  {
+   "name": "vehicle-fleet.ts:421 warunek",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) sends its own geometry and no other's, into the buffers that are there: AssertionError: expected 245272 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "73cd3fbafe430c0a"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2042: dane siatek miasta w tablicach typowanych, atlas nazw raz na klatkę, sprężyny bez tablicy na kulę, jeden tekst shadera, bufory floty tylko dla aut w zasięgu",
+  "mutacje": [
+   {
+    "nazwa": "tekst shadera pisany za każdym razem",
+    "plik": "packages/engine/src/npr/cloth-dent.ts",
+    "tekst": "  if (dented?.source !== source) dented",
+    "zamiana": "  dented",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "miejsca o trzy zasięgi",
+    "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+    "tekst": "<= VEHICLE_LOD[this.deps.quality].draw;",
+    "zamiana": "<= VEHICLE_LOD[this.deps.quality].draw * 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dressing.ts:23 warunek 2",
+    "plik": "packages/engine/src/renderer/dressing.ts",
+    "tekst": "  if (uv2) data.uvs2 = new Float32Array(sink.uvs2);",
+    "zamiana": "  if (false) data.uvs2 = new Float32Array(sink.uvs2);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/dressing.ts:23 uv2 → false",
+     "symbol": "sinkData"
+    }
+   },
+   {
+    "nazwa": "map-signs.ts:519 warunek 2",
+    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+    "tekst": "!this.stale",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/map-signs.ts:519 !this.stale → false",
+     "symbol": "MapSignMaterial"
+    }
+   },
+   {
+    "nazwa": "vehicle-fleet-buffers.ts:70 działanie 2",
+    "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+    "tekst": "    const spare = Math.max(SPARE.cars, Math.ceil(count * SPARE.share)) * largest;",
+    "zamiana": "    const spare = Math.max(SPARE.cars, Math.ceil(count * SPARE.share)) / largest;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/vehicle-fleet-buffers.ts:70 * → /",
+     "symbol": "FleetBuffers"
+    }
+   },
+   {
+    "nazwa": "vehicle-fleet.ts:421 warunek",
+    "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+    "tekst": "m.offset !== null",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/vehicle-fleet.ts:421 m.offset !== null → false",
+     "symbol": "Fleet"
+    }
+   }
+  ]
+ }
+}
