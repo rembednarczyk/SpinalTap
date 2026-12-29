@@ -10,7 +10,6 @@ from scipy.spatial.transform import Rotation
 
 import apron
 import drape
-import layers
 
 COLUMNS, ROWS = (1, 6, 11), (3, 5, 8, 11, 13, 15)  # of the sheet's net (`apron.BIB`): where the chains hang, and their points: one over the belt and one at it, which he holds, and those that hang down to the hem
 ROOM = .006  # metres over the material's own room in movement: with none one who sits showed 0.4 cm2 of the trousers, with 4 mm one on the way down on a knee as much
@@ -165,27 +164,21 @@ def hung(who, sewn, places, material):
     """(the sheet's entry for `extras.sheets`, [(node's name, its place)] of the new bones, {element's number: its points' weights over the new bones}, copies first)
     for the apron among `sewn` = [(garment, {name: Element})]; `places`: of the skeleton's bones."""
     made = next(made for g, made in sewn if g['klucz'] == 'fartuch')
-    sheet, pocket = made['przod'], made['kieszen']
-    was = sheet.p.copy()
+    sheet = made['przod']
     even(sheet)
     flat(sheet)
-    pocket.p += (sheet.p - was)[pocket.on]  # the sheet has a hole behind it: where the two part, the trousers show
-    under = {'przod': lambda: sheet.p, 'kieszen': lambda: sheet.p[pocket.on]}
     pins = pinned(sheet)
     at = pins['at']
     denser(sheet)
-    strap = made.get('troczek')
-    if strap is not None and strap.ahead:  # the squares have the still sheet's weights: the hanging one covered them but for a corner, which looked like a tear
-        layers.compact(strap, np.arange(len(strap.t)) >= len(strap.t) - strap.ahead)
-    held = np.flatnonzero(sum(np.abs(made[n].w[loose(at, under[n]())]).sum(0) for n in ('przod', 'kieszen')) > 0)
+    held = np.flatnonzero(sum(np.abs(made[n].w[loose(at, made[n].p)]).sum(0) for n in ('przod', 'kieszen')) > 0)
     copies = [(f'J_Sheet_przod_{who.names[b]}', who.names[b]) for b in held]
     joints = [[f'J_Sheet_przod_{c}_{r}' for r in range(at.shape[1] - HELD)] for c in range(len(at))]
     weights = {}
     for name in ('przod', 'kieszen'):
         e = made[name]
-        own = loose(at, under[name]())
+        own = loose(at, e.p)
         two = np.zeros((len(e.p), len(held) + sum(map(len, joints))))
-        two[own] = np.hstack([e.w[own][:, held], shares(at, under[name]()[own])]) / 2
+        two[own] = np.hstack([e.w[own][:, held], shares(at, e.p[own])]) / 2
         weights[id(e)] = own, two
     hold = [[[{'bone': who.names[b], 'share': rounded(w[b]), 'at': rounded(q - places[b])} for b in np.flatnonzero(w)] for q, w in zip(*rows)] for rows in zip(at, pins['w'])]
     sizes = [*leg_sizes(who, 'L'), *leg_sizes(who, 'R'), *belly(who)]

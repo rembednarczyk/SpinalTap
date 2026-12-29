@@ -41,6 +41,7 @@ import { isMapView } from "./mapcity/map-city";
 import { frameFocus } from "./frame-focus";
 import { MetroRide, type MetroRideView, rideCastOf } from "./metro-ride";
 import { type VehicleViews, streetVehicles } from "./vehicle-views";
+import type { KoiCarpPlace } from "./koi-carp/koi-carp";
 import { rungsNear } from "./ladder-hands";
 import { PropViews } from "./prop-views";
 import { RendererStats } from "./renderer-stats";
@@ -404,8 +405,14 @@ export class BabylonRenderer implements RenderPort {
       this.cityKit.setDaylight(effect.daylight);
       this.vehicles.setDaylight(effect.daylight);
       this.ckStage.setDaylight(effect.daylight);
+      this.props.koi.setDaylight(effect.daylight);
       this.wet?.invalidate();
     }
+  }
+
+  /** The carp over Neon Koi, moved by the game's clock. */
+  get koiCarp(): Pick<KoiCarpPlace, "setClock"> {
+    return this.props.koi;
   }
 
   /** Accessibility (ADR-0028): no aberration, glitch or flicker anywhere; slow fades only. */
@@ -506,6 +513,7 @@ export class BabylonRenderer implements RenderPort {
     this.alchemia.p2.update();
     // W-3's line and welds on the figures' clock: a frozen game holds them as it holds the walks (G-1499).
     this.w3.update(figures, this.stage.options.reference);
+    if (!this.stage.options.reference) this.materials.pond.update(figures);
     // In the hall's rooms its own light replaces the sky's; the city outside its walls goes off in its update (ADR-0082 §3.8).
     this.smallRooms.update(this.rig.camera.position);
     const indoor = this.w3.interior ? "w3" : this.smallRooms.interior ? "room" : "alchemia";

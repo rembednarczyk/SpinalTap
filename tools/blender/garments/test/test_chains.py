@@ -26,11 +26,7 @@ import chains  # noqa: E402
 import garmentbuild  # noqa: E402
 import garmentcheck as gc  # noqa: E402
 import gcard  # noqa: E402
-import layers  # noqa: E402
-import pieces  # noqa: E402
 import ruch  # noqa: E402
-from headmesh import grid  # noqa: E402
-from panels import Element  # noqa: E402
 
 CARD = os.path.join(CHARACTERS, 'chars', 'mori', 'karta.json')
 CHAINS, JOINTS = 3, 4
@@ -137,26 +133,6 @@ class Numbers(unittest.TestCase):
             e = SimpleNamespace(p=np.column_stack([x, y, 0 * x]), t=t, n=np.tile([0, 0, 1.0], (10, 1)), w=np.eye(10), edge=x.copy(), shade=y.copy())
             self.assertEqual(len(chains.denser(e).t) > len(t), finer, apart)
 
-    def test_a_pocket_lies_two_millimetres_at_most_over_the_sheets_own_points(self):
-        x, y = (k.ravel() for k in np.meshgrid(np.linspace(-.2, .2, 9), np.linspace(1.2, .8, 9)))
-        for thick, over in ((1, .001), (1.9, .0019), (2.1, .002), (5, .002)):
-            sheet = Element('przod', 'fartuch', np.column_stack([x, y, 0 * x]), np.tile([0, 0, -1.0], (81, 1)), np.eye(81), grid(9, 9))
-            e = pieces.on_net('kieszen', 'fartuch', sheet, 9, 9, {'srodek_mm': [0, 1000], 'rozmiar_mm': [200, 200], 'grubosc_mm': thick, 'luz_mm': 3})
-            with self.subTest(thick=thick):
-                net = e.p[:25]
-                self.assertAlmostEqual(-net[0, 2], over, 9)
-                self.assertAlmostEqual(-net[12, 2], over + .003, 9)
-                np.testing.assert_allclose(sheet.p[e.on][:, :2], e.p[:, :2], atol=1e-9)
-                np.testing.assert_array_equal(e.w, sheet.w[e.on])
-
-    def test_the_triangles_before_the_sheet_are_counted_anew_when_some_are_cut(self):
-        e = Element('troczek', 'pasek', np.zeros((9, 3)), np.zeros((9, 3)), np.ones((9, 1)), grid(3, 3))
-        self.assertEqual(e.ahead, 0)
-        e.ahead = 3
-        gone = np.isin(np.arange(8), (0, 6))
-        self.assertEqual((layers.compact(e, gone).ahead, len(e.t)), (2, 6))
-        self.assertEqual((layers.compact(e, np.arange(6) >= 4).ahead, len(e.t)), (0, 4))
-
     def test_a_shake_is_a_change_of_the_way_not_the_way(self):
         even = np.array([[[k * .01, 0, 0]] for k in range(5)])
         self.assertAlmostEqual(ruch.shaken(even).max(), 0)
@@ -211,11 +187,6 @@ class Files(unittest.TestCase):
         self.assertEqual(blob['dzis'], blob[garmentbuild.CHAINS])
         self.assertNotIn(b'J_Sheet', blob[garmentbuild.STILL])
         self.assertNotIn(b'"sheets"', blob[garmentbuild.STILL])
-
-    def test_the_waist_straps_stitched_squares_go_where_the_sheet_hangs(self):
-        count = {k: dict(next(q['extras']['elementy'] for m in b.glb.json['meshes'] for q in m['primitives'] if m['name'].endswith('_fartuch') and 'troczek' in dict(q['extras']['elementy']))) for k, b in self.body.items()}
-        self.assertEqual(count[garmentbuild.STILL]['troczek'] - count[garmentbuild.CHAINS]['troczek'], 48)  # two of 24 triangles: a corner of one stood out of the sheet like a tear
-        self.assertEqual(count[garmentbuild.STILL]['szelka_L'], count[garmentbuild.CHAINS]['szelka_L'])
 
     def test_the_copies_alone_are_the_still_sheet_and_the_joints_as_much_again(self):
         still, moved = self.body[garmentbuild.STILL], self.body[garmentbuild.CHAINS]
@@ -291,7 +262,7 @@ class Files(unittest.TestCase):
         count = {k: int((b.layer == 'fartuch').sum()) for k, b in self.body.items()}
         still, moved = count[garmentbuild.STILL], count[garmentbuild.CHAINS]
         self.assertEqual([len(ruch.hem(self.body[k])) for k in (garmentbuild.STILL, garmentbuild.CHAINS)], [7, 9])  # two more of the middle than the still one: eleven, with those between columns 11 mm apart, took Mori over the figure's limit
-        self.assertTrue(still + 40 < moved + 48 <= LIMIT, count)  # the net's finer middle, against the strap's two squares left out
+        self.assertTrue(still + 40 < moved <= LIMIT, count)
         corner = {k: ruch.corner(b.p[ruch.hem(b)]) for k, b in self.body.items()}
         self.assertLess(corner[garmentbuild.CHAINS], 5, corner)  # measured 3; with the notch it learnt 27
         self.assertGreater(corner[garmentbuild.STILL], 20, corner)

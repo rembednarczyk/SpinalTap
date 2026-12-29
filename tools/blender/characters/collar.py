@@ -21,7 +21,6 @@ BASE = -14.0  # the height where the drop starts
 FOLD = (((0, -6.8), (12, -6.6), (45, -4.9), (90, -2.7), (135, -.9), (180, -.2)), ((0, -6.8), (12, -6.7), (60, -6.75), (102, -6.75), (125, -4.9), (152, -1.4), (180, -.2)))
 # How far the skin comes out of its place when the clips turn the head, by the height of the place.
 ROOM_Y, ROOM = (-7, -5.5, -4.5, -3.5, -2.5, -1.5, -.5, .5), (.15, .18, .25, .5, .8, 1.2, 1.4, 1.6)
-FRONT, FRONT_MORI = 1.6, 1.0  # and how much further in front, where the chest moves it: on Mori's long neck the whole left a dark slit round the throat
 OPEN, COLUMNS, LIFT = .17, 52, .30  # radians to the collar's front edges, its columns, cm it lies over the shirt
 CORE = AXIS + [0, -16, 0]  # the middle of the chest, from which the cloth is looked at
 AROUND = 48  # points of the yoke's rings
@@ -137,18 +136,18 @@ def seam_y(a):
 class Fason:
     """A cut of the collar as the element of ADR-0132 E3e takes it: how high it folds and where its foot stands, both by the angle."""
 
-    def __init__(self, fold=fold_y, seam=seam_y, front=FRONT_MORI):
-        self.fold, self.seam, self.front = fold, seam, front
+    def __init__(self, fold=fold_y, seam=seam_y):
+        self.fold, self.seam = fold, seam
 
 
-def room(a, y, front=FRONT_MORI):
+def room(a, y):
     """How far the collar stands off the skin at rest: as far as the clips move the neck; in front, as far as the chest does."""
-    return np.interp(y, ROOM_Y, ROOM) + front * ss(.35, 1, np.cos(a))
+    return np.interp(y, ROOM_Y, ROOM) + 1.6 * ss(.35, 1, np.cos(a))
 
 
-def inner_at(neck, a, y, front=FRONT_MORI):
+def inner_at(neck, a, y):
     """The inside of the stand: its distance from the axis."""
-    return neck(a, y) + room(a, y, front)
+    return neck(a, y) + room(a, y)
 
 
 def yoke(p, w, loop, neck, chest, skin):
@@ -268,7 +267,7 @@ def leaf(p, t, w, neck, chest, cut=Fason()):
     under_ports = ss(.75, 1.0, a) * ss(2.35, 2.0, a)
     long = 2.8 - .3 * under_ports + .9 * ss(1.9, 2.9, c) + 4.0 * ((1.2 - c) / (1.2 - OPEN)).clip(0) ** 2.2  # to a sharp point in front
     foot = cut.seam(a) - .05  # on the yoke: deeper it would hang under it, against the skin
-    inner = lambda h: inner_at(neck, a, h, cut.front)
+    inner = lambda h: inner_at(neck, a, h)
     rows = [(point(a, inner(foot) + .12, foot), 0), (point(a, inner((y + foot) / 2), (y + foot) / 2), .17), (point(a, inner(y) + .03, y - .10), .26),
             (point(a, inner(y) + .20, y), FOLD_AT)]
     fold = np.stack([inner(y) + .42, y - .10], 1)
@@ -287,7 +286,7 @@ def leaf(p, t, w, neck, chest, cut=Fason()):
     out *= np.sign((out * (top - CORE)).sum(-1, keepdims=True))
     pts[5:] = lift_off(top + out * LIFT * .5, p, t, LIFT * np.array([.4, .8, 1, 1, 1]), (2.2, 1.8, 1.3, .8, .45))
     b, r = polar(pts[5:])  # and it stays outside its own stand where the fold climbs to the nape
-    least = np.where(pts[5:, :, 1] > cut.seam(b), inner_at(neck, b, pts[5:, :, 1], cut.front) + .30, 0)
+    least = np.where(pts[5:, :, 1] > cut.seam(b), inner_at(neck, b, pts[5:, :, 1]) + .30, 0)
     pts[5:] = point(b, np.maximum(r, least), pts[5:, :, 1])
     edge = pts[-1]
     beyond = unit(edge - pts[-2])

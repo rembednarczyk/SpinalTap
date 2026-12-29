@@ -9,6 +9,7 @@ import { crownOutline } from "./crown-outline";
 import { type FacadeDesign, type FrontColors, frontColors } from "./family";
 import { type Block, Front } from "./front";
 import { belts, inserts } from "./inserts";
+import { mural } from "./mural";
 import { groundFloor } from "./openings";
 import { type FrameSize, type Hood, conduit, cornerPilaster, frameBounds, hood, hoodTop, junction, pilaster, ribs, windowFrame } from "./parts";
 import { STORY } from "./story";
@@ -260,13 +261,15 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
   const story = index === 0 ? STORY[d.id] : undefined;
   // The balconies and the bay first, then the windows' frames round them: the big pieces choose their place.
   BUILD[d.family](k);
-  ledge(fr, colors, lite);
+  // The arches over a wave's shop windows go on under a neon that breaks the ledge: no console through them.
+  ledge(fr, colors, lite, d.family !== "wave");
   cornice(fr, CORNICES[d.family], colors, lite);
   if (d.family === "order" && !lite) eaveLine(fr, colors);
   const cloth: Rgba = hexColor(CLOTHS[d.layout % CLOTHS.length]!);
   if (!lite) groundFloor(fr, d, g.bay, colors, cloth, doors);
   if (story?.flue) flue(fr, story.flue, colors, lite);
   if (story?.open) openPane(fr, story.open.u);
+  if (d.mural) mural(fr, colors, lite);
   belts(fr, d);
   if (!lite) inserts(fr, g, d, colors);
   (lite ? crownOutline : crown)(fr, f, d, colors, g.bay);

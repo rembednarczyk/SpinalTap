@@ -75,7 +75,6 @@ import neckseam  # noqa: E402
 import pieces  # noqa: E402
 import tailor  # noqa: E402
 import tkanki  # noqa: E402
-import whole  # noqa: E402
 from bodywarp import Uklad  # noqa: E402
 from glb import Glb, pack  # noqa: E402
 from sculpt import Sculpt  # noqa: E402
@@ -236,7 +235,7 @@ def accessor(blob, glb, x, width):
     return len(glb.json['accessors']) - 1
 
 
-def dressed(card, garments, elements, materials, base=None, every=False, one=False, cloth=STILL, entire=False, tissue=False):
+def dressed(card, garments, elements, materials, base=None, whole=False, one=False, cloth=STILL, entire=False, tissue=False):
     """(the file's bytes, the report) of the body in the garments, from the skin outwards."""
     glb, body, who = figure(card, base)
     own_hands = hands.fitted(glb, body) if entire else None
@@ -248,7 +247,7 @@ def dressed(card, garments, elements, materials, base=None, every=False, one=Fal
     layers.shaded(sewn)
     count = {g['klucz']: {n: len(e.t) for n, e in made.items()} for g, made in sewn}
     seam = neckseam.sewn(glb, body, finish.face_of(glb), over_neck(sewn)) if entire else None
-    skins, left, said = cut_away(who, sewn, body, every)
+    skins, left, said = cut_away(who, sewn, body, whole)
     if entire:
         near = np.isin(body.t, np.concatenate(seam['loop'])).any(1) & (np.abs(body.points[body.t][:, :, 0]) < neckseam.WIDE).all(1)  # a ring of the skin stays under the belt that comes from the neck
         left[0] = np.unique(np.concatenate([left[0], body.t[near]]), axis=0)
@@ -284,12 +283,6 @@ def dressed(card, garments, elements, materials, base=None, every=False, one=Fal
         said['skora']['zostalo'], said['dlonie'] = len(arrays[5]), own_hands
     colours = {r: c for g, _ in sewn if g['klucz'] != 'buty' for r, c in g['kolory'].items()}
     stitch = {e.get('rola', elements[e['element']]['rola']): elements[e['element']]['szew'].get('sciegi_mm') for g, _ in sewn for e in g['elementy']}
-    if entire:
-        for name, prims in written_whole(blob, glb, who, sewn, stitch, loose, joints, said):
-            tree['meshes'].append({'name': name, 'primitives': prims})
-            tree['nodes'].append({'name': name, 'mesh': len(tree['meshes']) - 1, 'skin': bodymeasure.BODY})
-            tree['scenes'][tree.get('scene', 0)]['nodes'].append(len(tree['nodes']) - 1)
-        return closed(tree, blob, who, sewn, said, count)
     png, columns = layers.picture(colours, stitch)
     boots = next((g for g, _ in sewn if g['klucz'] == 'buty'), None)
     leather, own_columns = layers.picture(boots['kolory'], stitch) if boots else (None, None)  # a picture of their own: the clothes' has no column free
@@ -309,17 +302,6 @@ def dressed(card, garments, elements, materials, base=None, every=False, one=Fal
         tree['scenes'][tree.get('scene', 0)]['nodes'].append(len(tree['nodes']) - 1)
     if tissue:
         said['tkanki'] = tkanki.dolozone(tree, blob, lambda i: glb_reader(tree, blob)(i), lambda x, width: accessor(blob, glb, x, width), bodymeasure.BODY, card, garments, Uklad(body.joints), body.points)
-    return closed(tree, blob, who, sewn, said, count, entire)
-
-
-def written_whole(blob, glb, who, sewn, stitch, loose, joints, said):
-    """The figure in one picture (`whole.py`): [(a layer's name, its primitives)]."""
-    rows, said['atlas'], said['zle_wagi'] = whole.written(glb.json, blob, glb_reader(glb.json, blob), who, sewn, stitch, layer_name, loose, joints)
-    return rows
-
-
-def closed(tree, blob, who, sewn, said, count, entire=True):
-    """(the file's bytes, the report): the numbers of the layers, and a whole figure without what nothing uses."""
     tree['buffers'] = [{'byteLength': len(blob) + -len(blob) % 4}]
     said['warstwy'] = {g['klucz']: {'warstwa': g['warstwa'], 'bylo': sum(count[g['klucz']].values()), 'zostalo': sum(len(e.t) for e in made.values()), 'limit': g['limit_trojkatow'],
                                     'elementy': {n: [count[g['klucz']][n], len(e.t)] for n, e in made.items()}} for g, made in sewn}
@@ -327,7 +309,6 @@ def closed(tree, blob, who, sewn, said, count, entire=True):
     said['pasek_m'] = round(float(who.belt), 4)
     if entire:
         wrong, said['trojkaty'] = finish.faults(tree, glb_reader(tree, blob), WHOLE)
-        wrong = said.pop('zle_wagi') + wrong
         if wrong:
             raise ValueError('; '.join(wrong))
         return pack(*finish.compacted(tree, bytes(blob))), said

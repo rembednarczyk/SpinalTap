@@ -2,6 +2,8 @@ import type { CharacterRig } from "./character-rig";
 import { crouchOffset } from "./character-animation";
 import { poseRise, stopRise, unlayTakedown } from "./clips/takedown-clips";
 import { smooth } from "./character-poses";
+import { raiseLying } from "./clips/lying-lift";
+import { turnToes } from "./toes-up";
 import { type JointPose, applyPose, blankPose, mixPose } from "./joint-pose";
 
 /**
@@ -21,8 +23,12 @@ export const CARRY_SWING = 0.35;
 export const KNOCKOUT_HANDOFF = 0.5;
 /** Height of the chest over the ground lying prone, metres at the build of 1.74 m. */
 const CHEST_DEPTH = 0.06;
-/** How far the body tips over lying (a little short of flat: the head is turned on its cheek). */
-const PRONE = 1.5;
+/** How far the body tips over lying (a little short of flat: the head is turned on its cheek, and the hands lie on the ground, not 8 cm in it, G-2193). */
+const PRONE = 1.42;
+/** How high over the chest's height the tipped torso leaves the hips, of their standing height. */
+const HIPS_DEPTH = 0.07;
+/** Prone, the boots lie along the ground, not on their toes in it (radians off the shin, G-2193). */
+const TOES = -1;
 /** Torso hanging head down behind the carrier: its axis from the hips, down and back. */
 const HANG = 2.5;
 /** Over the shoulder, not through it: the belly rests on top of it. */
@@ -52,14 +58,14 @@ const prone = (rig: CharacterRig): Limp => {
   const s = rig.legL.position.y / 0.92;
   return {
     x: 0,
-    y: CHEST_DEPTH * s,
+    y: CHEST_DEPTH * s + rig.legL.position.y * (HIPS_DEPTH - Math.cos(PRONE)),
     z: -rig.legL.position.y,
     pitch: PRONE,
     yaw: 0,
     roll: 0,
-    thighL: 0,
-    thighR: 0.05,
-    kneeL: 0.1,
+    thighL: 0.05,
+    thighR: 0.1,
+    kneeL: 0.28,
     kneeR: 0.3,
     armLX: -0.15,
     armLZ: -0.35,
@@ -138,6 +144,9 @@ export const animateKnockout = (rig: CharacterRig, dt: number, unconscious: bool
     const pose = held && rig.carried > 0 ? mixPose(limpPose(rig, k), overShoulder(rig, held), smooth(rig.carried), CARRY_MIX) : limpPose(rig, k);
     // The walk gives way within the first half of the fall; the shape of the fall itself is the slump.
     applyPose(rig, pose, Math.max(smooth(Math.min(1, k / 0.5)), rig.carried));
+    const lies = smooth(k) * (1 - rig.carried);
+    turnToes(rig, TOES * lies, TOES * lies);
+    raiseLying(rig, "prone", lies);
   }
   poseRise(rig, unconscious, before);
 };

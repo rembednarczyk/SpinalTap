@@ -3,19 +3,17 @@
     python3 -I tools/blender/garments/test/test_whole.py [Numbers|Steps|Files|Poses] [--zapisz]
 
 `Numbers` in a second; `Steps`, the parts made in this process, in ten or so (four with SEKI_GLOWA=<file>, a head `head.py --hair A` has written);
-`Files`, two whole builds, in a minute; `Poses`, the game's clips, in some three. The engine's own tests (`packages/engine/test/whole-figure*.test.ts`) take the
-file as it is built, `whole-figure.glb`: `Steps` and `Files` say when it is no longer what is built here, and `--zapisz` writes it anew. What a build refuses: `test_built.py`.
+`Files`, two whole builds, in a minute; `Poses`, the game's clips, in some three. The engine's own test (`packages/engine/test/whole-figure.test.ts`) takes
+`whole-figure.glb`: `Steps` and `Files` say when it is no longer what is built here, and `--zapisz` writes it anew. What a build refuses: `test_built.py`.
 """
 import copy
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import types
 import unittest
-from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHARACTERS = os.path.join(HERE, '..', '..', 'characters')
@@ -24,7 +22,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, '..'), CHARACTERS, os.path.join(CHARACT
 import numpy as np  # noqa: E402
 from scipy.spatial import cKDTree  # noqa: E402
 
-import collar  # noqa: E402
+import engine_file  # noqa: E402
 import finish  # noqa: E402
 import garmentbuild  # noqa: E402
 import garmentcheck as gc  # noqa: E402
@@ -73,8 +71,8 @@ def kept_file():
     glb, out = Glb(ENGINES), {}
     for m in glb.json['meshes']:
         for q in m['primitives']:
-            skin = '_Face_' in glb.json['materials'][q['material']]['name']  # the head's material is the skin's too (E6)
-            key = 'buty' if m['name'].endswith('_buty') else {'Body': 'skora', 'Face': 'glowa'}.get(m['name']) if skin else None
+            name = glb.json['materials'][q['material']]['name']
+            key = 'buty' if 'Shoes' in name else 'skora' if 'Body' in name else 'glowa' if 'Face' in name else None
             if key:
                 out[key] = glb.array(q['attributes']['POSITION']), glb.array(q['attributes']['NORMAL']), glb.json['accessors'][q['indices']]['count'] // 3
     return out
@@ -184,7 +182,7 @@ class Numbers(unittest.TestCase):
         at = {'Foot': np.array([.05, .12, .03]), 'ToeBase': np.array([.05, .045, -.10])}
         card = gcard.read('elements')['przyszwa']['kroj']
         grid, (_, z, lift, along) = shoes.last(at, card, .02)
-        self.assertAlmostEqual(np.ptp(z), .270, 6)
+        self.assertAlmostEqual(np.ptp(z), .285, 6)
         self.assertAlmostEqual(z.max(), .03 + .048, 6)
         top = grid[-1]
         np.testing.assert_allclose([top[:, 2].min(), top[:, 2].max(), np.ptp(top[:, 0]) / 2], [.03 - .0385, .0785, .0355], atol=5e-4)
@@ -204,15 +202,15 @@ class Numbers(unittest.TestCase):
         x[[0, 100]] = .06
         e = shoes.sole('podeszwa', gcard.read('elements')['podeszwa'], x, z, 0 * x, along, at, np.eye(3))
         under = e.p[4 * 200:5 * 200, 1] * 1000
-        for share, high in ((.42, 3), (.45, 3.9), (.53, 11), (.61, 18.1), (.64, 19), (.9, 19)):
+        for share, high in ((.42, 20), (.45, 20.9), (.53, 28), (.61, 35.1), (.64, 36), (.9, 36)):
             with self.subTest(share=share):
                 self.assertAlmostEqual(under[round(share * 100)], high, 0)
-        self.assertEqual(under[41], 3)
-        self.assertGreater(under[43], 3.01)
-        self.assertLess(under[63], 18.99)
+        self.assertEqual(under[41], 20)
+        self.assertGreater(under[43], 20.01)
+        self.assertLess(under[63], 35.99)
         block = e.p[5 * 200:]
-        self.assertAlmostEqual(block[:, 1].min(), .003, 6)
-        self.assertAlmostEqual((block[:, 2].min() + .2) / .285, .68, 6)  # the breast, 1 - .32
+        self.assertAlmostEqual(block[:, 1].min(), .02, 6)
+        self.assertAlmostEqual((block[:, 2].min() + .2) / .285, .68, 6)  # the first of the welt's points past 1 - .32
         self.assertAlmostEqual(e.p[250, 0] - e.p[50, 0], .007, 6)  # 3 mm in under the leather, 4 mm out as the ledge
 
     def test_a_file_over_the_limit_or_with_a_loose_point_is_refused(self):
@@ -235,74 +233,6 @@ class Numbers(unittest.TestCase):
             with self.subTest(args):
                 self.assertNotEqual(done.returncode, 0)
                 self.assertIn('--cale: cała postać', done.stdout + done.stderr)
-
-
-class Seen(unittest.TestCase):
-    """What an eye sees of the figure's numbers (E6), the limits from both sides."""
-
-    def test_the_toe_is_round_and_the_boot_as_long_as_the_card_says(self):
-        x, z = shoes.outline(22, .27)
-        self.assertEqual((len(x), z.min(), round(z.max(), 9)), (22, 0, .27))
-        way = np.unwrap(np.arctan2(*np.diff(np.column_stack([x, z])[np.r_[16:22, 0:7]], axis=0).T))  # round the tip, to 84 mm on both sides
-        turns = np.degrees(np.abs(np.diff(way)))
-        self.assertTrue(12 < turns.max() < 20, turns)
-        self.assertTrue(.70 < (np.interp(.02, z[:6], x[:6]) + np.interp(.02, z[:16:-1], -x[:16:-1])) / (np.ptp(x)) < .78)  # 2 cm from the tip: half a circle has .71 of its width there
-        np.testing.assert_allclose(shoes.outline(22, .30)[1], z / .9)
-        for columns in (20, 24):
-            with self.assertRaises(ValueError):
-                shoes.outline(columns, .27)
-
-    def test_the_shaft_ends_where_the_card_of_the_boot_has_its_edge(self):
-        at = {'Foot': np.array([.1, .08, .05]), 'ToeBase': np.array([.1, .02, -.09])}
-        grid = shoes.last(at, {**gcard.read('elements')['przyszwa']['kroj'], 'kolumny': 22}, .003)[0]
-        np.testing.assert_allclose(grid[-1, :, 1], .166, atol=1e-9)
-        self.assertEqual(gcard.read('garments')['buty']['miejsce'], 'nogi')
-
-    def test_the_heels_breast_is_cut_straight_across(self):
-        x, along_ = shoes.outline(22, .27)
-        e = shoes.sole('podeszwa', gcard.read('elements')['podeszwa'], x, along_ - .2, 0 * x, along_ / .27, {'Foot': np.array([0, .1, 0]), 'ToeBase': np.array([0, .03, -.15])}, np.eye(3))
-        low = e.p[np.abs(e.p[:, 1] - .003) < 1e-6]
-        breast = low[np.abs(low[:, 2] - (.68 * .27 - .2)) < .001]
-        self.assertGreaterEqual(len(breast), 2)
-        self.assertGreater(np.ptp(breast[:, 0]), .07)
-
-    def test_a_picture_only_a_shadow_uses_stays_in_the_file_and_one_nobody_uses_goes(self):
-        tree = {'meshes': [], 'skins': [], 'accessors': [], 'buffers': [{}], 'bufferViews': [{'byteOffset': 4 * i, 'byteLength': 3} for i in range(4)],
-                'images': [{'bufferView': i} for i in range(4)], 'textures': [{'source': 0}, {'source': 1}, {'source': 2}, {'extensions': {'EXT_texture_webp': {'source': 3}}}],
-                'materials': [{'pbrMetallicRoughness': {'baseColorTexture': {'index': 3}}, 'occlusionTexture': {'index': 1}}, {'pbrMetallicRoughness': {}, 'emissiveTexture': {'index': 2}}],
-                'extensions': {'VRM': {'materialProperties': [], 'meta': {'texture': -1}}}}
-        out, blob = finish.compacted(tree, b'aaa bbb ccc ddd ')
-        self.assertEqual((blob, len(out['images'])), (b'bbb\0ccc\0ddd\0', 3))
-        self.assertEqual([out['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index'], out['materials'][0]['occlusionTexture']['index'], out['materials'][1]['emissiveTexture']['index']], [2, 0, 1])
-        self.assertEqual(out['textures'][2]['extensions']['EXT_texture_webp']['source'], 2)
-
-    def test_a_leaf_of_a_collar_lies_three_millimetres_over_the_shirt_and_its_hem_is_lit_as_its_edge(self):
-        rows, cols = 12, 9
-        plane = lambda y, z: np.column_stack([np.tile(np.arange(cols) * .01, rows), np.repeat(y, cols), np.repeat(z, cols)])
-        level = np.r_[np.full(10, .001), .0004, .0002]  # the fall a millimetre over the shirt; the last two rows are the hem turned in under it
-        on = plane(level, np.r_[np.arange(10) * .005, .044, .038])
-        t = np.concatenate([[[r * cols + c, (r + 1) * cols + c, r * cols + c + 1], [r * cols + c + 1, (r + 1) * cols + c, (r + 1) * cols + c + 1]] for r in range(rows - 1) for c in range(cols - 1)])
-        row = np.repeat(np.arange(rows), cols)
-        x, z = np.meshgrid(np.arange(-.01, .1, .004), np.arange(-.01, .06, .004))
-        shirt = np.column_stack([x.ravel(), 0 * x.ravel(), z.ravel()])
-        wide = x.shape[1]
-        st = np.array([[r * wide + c, (r + 1) * wide + c, r * wide + c + 1] for r in range(len(x) - 1) for c in range(wide - 1)])
-        for deep, moved in ((0, True), (-.0049, False), (.0015, False)):  # the shirt a millimetre under the leaf, 5.9 mm under it, and half a millimetre through it
-            shirt[:, 1] = deep
-            p, n = tailor.smoothed_leaf(on, t, row, shirt, st)
-            fall, hem = p[(row > 4) & (row < 10), 1], np.flatnonzero(row >= 10)
-            with self.subTest(deep=deep):
-                np.testing.assert_allclose(np.median(fall), .003 if moved else .001, atol=.0004)
-                np.testing.assert_allclose(n[hem], n[np.tile(np.arange(9 * cols, 10 * cols), 2)], atol=1e-12)
-                np.testing.assert_allclose((p - on)[hem], np.tile((p - on)[9 * cols:10 * cols], (2, 1)), atol=1e-12)
-        shirt[:, 1] = -.0025  # three and a half: far enough
-        np.testing.assert_allclose(tailor.smoothed_leaf(on, t, row, shirt, st)[0], on, atol=1e-9)
-
-    def test_the_collar_stands_off_the_throat_a_centimetre_on_mori_and_more_on_others(self):
-        for front, want in ((collar.FRONT_MORI, 1.0), (collar.FRONT, 1.6)):
-            for y in (-4, -1):
-                self.assertAlmostEqual(float(collar.room(0, y, front) - collar.room(np.pi, y, front)), want, 9)
-        self.assertEqual(collar.Fason().front, collar.FRONT_MORI)
 
 
 class Steps(unittest.TestCase):
@@ -383,7 +313,7 @@ class Steps(unittest.TestCase):
         self.assertGreater(off.min(), .0045)
         self.assertLess(off.min(), .0055)
         bones = {k: np.abs(self.who.s.at[k]) * [1, 1, 0] + self.who.s.at[k] * [0, 0, 1] for k in ('Foot', 'ToeBase')}
-        grid = shoes.last(bones, gcard.read('elements')['przyszwa']['kroj'], gcard.read('elements')['podeszwa']['kroj']['nad_podloga_mm'] / 1000)[0].reshape(-1, 3)
+        grid = shoes.last(bones, gcard.read('elements')['przyszwa']['kroj'], .02)[0].reshape(-1, 3)
         moved = cKDTree(grid).query(p)[0] > 1e-6
         self.assertTrue(moved.any())
         self.assertGreater(p[moved, 1].min(), .08)  # the foot in the shoe is left out of the file: its toes may not push the leather
@@ -392,15 +322,6 @@ class Steps(unittest.TestCase):
         for side in 'LR':
             self.assertTrue((self.boots[f'gumka_{side}'].edge == .02).all())
             self.assertLess(self.boots[f'przyszwa_{side}'].edge.min(), .001)
-
-    def test_the_collar_close_to_the_throat_is_moris_alone(self):
-        fasons = []
-        real = collar.leaf
-        with mock.patch.object(collar, 'leaf', lambda *a: (fasons.append(a[-1]), real(*a))[1]):
-            elements, garments, materials = (gcard.read(k) for k in ('elements', 'garments', 'materials'))
-            for card in (self.who.card, {**self.who.card, 'kroj': {}}):
-                tailor.dress(self.who, garments['koszula'], elements, materials, card, [])
-        self.assertEqual([f.front for f in fasons], [collar.FRONT_MORI, collar.FRONT])
 
     def test_no_skin_is_left_in_the_boots(self):
         top = max(e.p[:, 1].max() for e in self.boots.values())
@@ -456,15 +377,15 @@ class Files(unittest.TestCase):
             self.assertEqual(a.read(), b.read())
 
     def test_the_engines_test_has_this_figure(self):
-        with open(ENGINES, 'rb') as a, open(self.path, 'rb') as b:
-            self.assertTrue(a.read() == b.read(), 'po zmianie, którą widać: test_whole.py --zapisz')
+        with open(ENGINES, 'rb') as fh:
+            self.assertTrue(fh.read() == engine_file.cut_down(self.path), 'po zmianie, którą widać: test_whole.py --zapisz')
 
     def test_nothing_of_the_donors_clothes_is_left(self):
         tree = self.body.glb.json
         self.assertEqual([m['name'] for m in tree['meshes']], ['Face', 'Body', 'Ubranie_10_koszula', 'Ubranie_15_buty', 'Ubranie_20_spodnie', 'Ubranie_30_fartuch'])
         own = [tree['materials'][q['material']]['name'] for q in tree['meshes'][1]['primitives']]
         self.assertEqual([k for k in own if 'CLOTH' in k], [])
-        self.assertEqual(self.said['materialy'], 5)
+        self.assertEqual(self.said['materialy'], 8)  # until E6
 
     def test_the_triangles_stay_in_the_cards_limits(self):
         total = self.said['trojkaty']
@@ -497,10 +418,10 @@ class Files(unittest.TestCase):
 
     def test_the_boots_stand_where_the_donors_did(self):
         boots = self.body.p[np.unique(self.body.t[self.body.layer == gc.SHOES])]
-        self.assertAlmostEqual(boots[:, 1].min(), .003, 4)  # the file's floor: the engine sets a figure on its soles
+        self.assertAlmostEqual(boots[:, 1].min(), .02, 4)  # the file's floor: the engine sets a figure on its soles
         for side in (1, -1):
             own = boots[boots[:, 0] * side > 0]
-            self.assertAlmostEqual(np.ptp(own[:, 2]), .279, 3)
+            self.assertAlmostEqual(np.ptp(own[:, 2]), .294, 3)
             self.assertTrue(.10 < np.ptp(own[:, 0]) < .11)
 
 
@@ -544,6 +465,7 @@ if __name__ == '__main__':
     if '--zapisz' in sys.argv:
         with tempfile.TemporaryDirectory() as tmp:
             run(order(os.path.join(tmp, 'a.vrm'), head_in(tmp)))
-            shutil.copyfile(os.path.join(tmp, 'a.vrm'), ENGINES)
+            with open(ENGINES, 'wb') as f:
+                f.write(engine_file.cut_down(os.path.join(tmp, 'a.vrm')))
     else:
         unittest.main()

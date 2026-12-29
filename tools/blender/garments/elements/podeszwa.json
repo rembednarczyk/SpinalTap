@@ -4,7 +4,7 @@
   "czesc": "stopa",
   "rodzaj": "podeszwa",
   "kroj": {
-    "nad_podloga_mm": 3,
+    "nad_podloga_mm": 20,
     "rant_mm": 4,
     "grubosc_mm": 20,
     "obcas_mm": 25,
