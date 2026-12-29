@@ -1,0 +1,2 @@
+cd /home/user/SpinalTap/.claude/worktrees/mori-atlas
+for f in /tmp/claude-0/s/999399459739/scratchpad/0132-e4/mori-po.vrm /tmp/claude-0/s/999399459739/scratchpad/0132-e6/mori-e6.vrm; do for fps in 30 60; do PLIK=file://$f FPS=$fps VITEST_MAX_WORKERS=1 timeout 500 pnpm exec vitest run packages/engine/test/e6-pomiar.tmp.test.ts; done; done > /tmp/claude-0/s/999399459739/scratchpad/0132-e6/tmp/k/przenik.log 2>&1; echo k > /tmp/claude-0/s/999399459739/scratchpad/0132-e6/tmp/k/przenik.koniec

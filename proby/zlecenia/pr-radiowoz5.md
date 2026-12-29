@@ -15,7 +15,7 @@ Naprawia: G-2202, G-2204
 **Część G-2187:** Dolna Panny Marii to słupki z łańcuchem, zostaje otwarte.
 
 **Znane**
-- Słowikowskiego, 8 dodatkowych wezwań do 100 s (S/rad7/slow-head.txt): 6 dojeżdża; w 2 wóz ociera czekające auto (ok. 0,5-0,9 kJ na auto), raz jadąc na wezwanie, raz wracając. Pochyła jezdnia znosi go ok. 0,25 m z linii.
+- Słowikowskiego, 8 dodatkowych wezwań do 100 s (S/rad7/slow-head.txt): 6 dojeżdża; w 2 wóz ociera czekające auto (ok. 0,5-0,9 kJ na auto), raz jadąc na wezwanie, raz wracając (wtedy dalej stoi). Na main dojeżdża 2 z 8, bez otarć. Pochyła jezdnia znosi go ok. 0,25 m z linii.
 - Kapucyńska, Seki ok. 2 m od punktu: wóz zahacza słupek (ok. 2 kJ, 10 z 27 ustawień).
 - Seki podchodząca w trakcie obrotu bywa przesunięta, bez obrażeń.
 

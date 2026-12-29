@@ -1,37 +1,36 @@
-diff --git a/packages/engine/test/skin-through.test.ts b/packages/engine/test/skin-through.test.ts
-index 32641b6da..1f8e58852 100644
---- a/packages/engine/test/skin-through.test.ts
-+++ b/packages/engine/test/skin-through.test.ts
-@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
- import { type AbstractMesh, type Mesh, Vector3, VertexBuffer } from "../src/babylon";
- import { buildCivilian } from "../src/renderer/characters";
- import { Skin, middleOf } from "../src/renderer/cloth-room";
-+import { filedOf } from "../src/renderer/filed-mesh";
- import { type CharacterModelSpec, toonSourceOf } from "../src/renderer/model-library";
- import { worldOf } from "./arm-scene";
- import { GAME, dressed } from "./boots-cast";
-@@ -66,16 +67,21 @@ describe("the skin right under the top's hem", () => {
-     const middle = middleOf(legs[0]!.skeleton!);
-     const own = (m: Mesh): ArrayLike<number> => m.getVerticesData(VertexBuffer.PositionKind)!;
-     const [below, over] = [clothOf(legs, own), clothOf(tops, own)];
--    const watched = skins.map((m) => {
-+    // The file's own skin there, and what of it is drawn: under trousers none of the legs' is (G-2238).
-+    const there = skins.map((m) => {
-       const at = own(m);
--      return [m, [...new Set(m.getIndices()!)].filter((v) => {
-+      return [m, [...new Set(Array.from(filedOf(m).triangles!))].filter((v) => {
-         const [x, y, z] = [at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!];
-         const long = Math.hypot(x - middle[0], z - middle[1]) || 1;
-         const covers = (cloth: Skin, up: number): boolean => cloth.from(x, y + up, z, (x - middle[0]) / long, (z - middle[1]) / long, 1) < 1;
-         return covers(below, 0) && Array.from({ length: UNDER * 100 }, (_, i) => i / 100).some((up) => covers(over, up));
-       })] as const;
-     });
--    expect(watched.reduce((sum, [, vs]) => sum + vs.length, 0)).toBeGreaterThan(50);
-+    expect(there.reduce((sum, [, vs]) => sum + vs.length, 0)).toBeGreaterThan(50);
-+    const watched = there.map(([m, vs]) => {
-+      const drawn = new Set(m.getIndices()!);
-+      return [m, vs.filter((v) => drawn.has(v))] as const;
-+    });
-     const hips = legs[0]!.skeleton!.bones.find((b) => /_C_Hips$/.test(b.name))!.getTransformNode()!;
-     for (const speed of [1.4, 3.5, 5.5]) {
-       for (let i = 0; i < 30; i++) d.frame(speed);
+diff --git a/packages/app/public/models/manifest.json b/packages/app/public/models/manifest.json
+index 6145221b0..a644584e2 100644
+--- a/packages/app/public/models/manifest.json
++++ b/packages/app/public/models/manifest.json
+@@ -44,7 +44,7 @@
+   "pools": {
+     "civilian": [{ "url": "civilian.vrm", "scale": 0.97, "weight": 2, "body": "woman" }, { "url": "mori.vrm", "scale": 0.98, "body": "woman" }, { "url": "ganger.vrm", "scale": 1.04, "weight": 2, "body": "man" }, { "url": "kaito.vrm", "scale": 1.01, "body": "man" }],
+     "vendor": [{ "url": "civilian.vrm", "scale": 0.97, "weight": 2 }, { "url": "mori.vrm", "scale": 0.98 }, { "url": "ganger.vrm", "scale": 1.04, "weight": 2 }, { "url": "kaito.vrm", "scale": 1.01 }],
+-    "ganger": [{ "url": "ganger.vrm", "scale": 1.07, "weight": 2 }, { "url": "kaito.vrm", "scale": 1.03 }],
++    "ganger": [{"url": "kaito.vrm", "scale": 1.03}],
+     "corpo": [{ "url": "ganger.vrm", "scale": 1.07 }],
+     "driver": [{ "url": "civilian.vrm", "scale": 0.97 }],
+     "child": [{ "url": "civilian.vrm", "scale": 0.74 }]
+diff --git a/packages/app/src/arena/situations.ts b/packages/app/src/arena/situations.ts
+index a71d150cb..02080692e 100644
+--- a/packages/app/src/arena/situations.ts
++++ b/packages/app/src/arena/situations.ts
+@@ -112,6 +112,18 @@ const TABLE = {
+     frames: [0.5, 0.65, 0.75, 0.9, 1.15, 1.35, 2.6, 2.835, 2.95, 3.2],
+     camera: { bok: { distance: 6, ahead: 0.95, turn: RIGHT }, przod: { distance: 6, ahead: 0.95, turn: 0.75 }, aspect: 1.25 },
+   },
++  kop: {
++    seed: 7,
++    start: { x: 0, z: CLIMB_Z, yaw: EAST },
++    enemies: [{ type: "hebi_thug", x: 1.3, z: CLIMB_Z, yaw: -EAST }],
++    acts: [
++      { name: "garda", seconds: 0.6, press: { weaponSlot: 3 } },
++      { name: "cios", seconds: 0.1, hold: { fire: true } },
++      { name: "zaslona", seconds: 5.3, hold: { aim: true } },
++    ],
++    frames: [2, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3, 3.1, 3.2, 3.3, 3.4, 3.5],
++    camera: { bok: { distance: 3, ahead: 0, turn: RIGHT, at: { x: 1.2, z: CLIMB_Z }, yaw: EAST }, przod: { distance: 3, ahead: 0, turn: 0.75, at: { x: 1.2, z: CLIMB_Z }, yaw: EAST }, aspect: 1 },
++  },
+   /** She parries the baton of a Hebi and hits him while he is stunned: he goes down on his back and gets up. */
+   powalony: {
+     seed: 7,

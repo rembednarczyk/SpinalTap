@@ -1,0 +1,588 @@
+{
+ "spec": "docs/mutacje/adr0132-e6-kroje.json",
+ "ref": "HEAD",
+ "sha": "7ac8228c0408721c7e452e5c5814f4c019868c0e",
+ "baseline": {
+  "files": 3,
+  "tests": 18,
+  "failedFiles": [
+   "tools/blender/test/figure-atlas.test.ts",
+   "tools/blender/test/whole-figure.test.ts"
+  ],
+  "note": "",
+  "result": "limit",
+  "loadOnly": false,
+  "failed": [
+   "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Paint: Error: Test timed out in 20000ms.",
+   "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) a build that is refused writes nothing, and the boots have the card's colours in the file: Error: Test timed out in 20000ms."
+  ]
+ },
+ "rows": [
+  {
+   "name": "atlas.py: GAP, BLEED = 3 -> GAP, BLEED = 1",
+   "file": "tools/blender/garments/atlas.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Charts: AssertionError: ....F"
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "seconds": 7,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "b313ecc44cf76e2b"
+  },
+  {
+   "name": "atlas.py: (score.max(1) > .15) -> (score.max(1) > .05)",
+   "file": "tools/blender/garments/atlas.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Charts: AssertionError: .F..."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "16b46b1b8e5bb283"
+  },
+  {
+   "name": "atlas.py: 'podeszwa_L': .6 -> 'podeszwa_L': .3",
+   "file": "tools/blender/garments/atlas.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Paint: AssertionError: F......"
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "seconds": 21,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "965bea585a6a891c"
+  },
+  {
+   "name": "atlas.py: ('kieszen', .315, -> ('kieszen', .16,",
+   "file": "tools/blender/garments/atlas.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Paint: AssertionError: ....F.."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "seconds": 23,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "8071fa69e0a0a5a9"
+  },
+  {
+   "name": "atlas.py: sky[taken[0]:] = taken[1] -> pass",
+   "file": "tools/blender/garments/atlas.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Charts: AssertionError: ..F.."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "74d13b6407ee89e3"
+  },
+  {
+   "name": "atlas.py: max(layers.STITCH, 2 / (k * much)) -> max(layers.STITCH, 8 / (k * much))",
+   "file": "tools/blender/garments/atlas.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Paint: AssertionError: .FF....."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "seconds": 17,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "9e87814c86c2824f"
+  },
+  {
+   "name": "atlas.py: across &= box[:, 0] > 100 -> across &= box[:, 0] > 101.5",
+   "file": "tools/blender/garments/atlas.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "seconds": 20,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "5fe05874bda13e86"
+  },
+  {
+   "name": "drawing.py: LEAST, MOST = .6, 1.4 -> LEAST, MOST = .6, 1.2",
+   "file": "tools/blender/garments/drawing.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Lines: AssertionError: F.F......"
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "seconds": 16,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "743b573722cddd8d"
+  },
+  {
+   "name": "drawing.py: (detail - 1) * line.get('sila', 1) -> (detail - 1)",
+   "file": "tools/blender/garments/drawing.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Lines: AssertionError: ..FFFF......"
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "seconds": 20,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "6df51f40b4841324"
+  },
+  {
+   "name": "drawing.py: at['UpperArm'][1] - .085 -> at['UpperArm'][1] - .04",
+   "file": "tools/blender/garments/drawing.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Lines: AssertionError: F....F.F."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "seconds": 20,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "7859ff50cc349095"
+  },
+  {
+   "name": "whole.py: GLARE = (.45, .53) -> GLARE = (.45, .49)",
+   "file": "tools/blender/garments/whole.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Numbers: AssertionError: ...F.."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "cb853b5d2e3eb5f4"
+  },
+  {
+   "name": "shoes.py: (1.8, 11.5), (8.5, 25.0) -> (1.8, 5.0), (8.5, 25.0)",
+   "file": "tools/blender/garments/shoes.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) the toe, the shaft, the collar and what a file keeps, from both sides (E6): AssertionError: .....F"
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "3402c5cab8cfd0d4"
+  },
+  {
+   "name": "tailor.py: OVER_SHIRT = .003 -> OVER_SHIRT = .009",
+   "file": "tools/blender/garments/tailor.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) the toe, the shaft, the collar and what a file keeps, from both sides (E6): AssertionError: FFF....."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "6f79772c04029ada"
+  },
+  {
+   "name": "collar.py: FRONT_MORI = 1.6, 1.0 -> FRONT_MORI = 1.6, .5",
+   "file": "tools/blender/characters/collar.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) the toe, the shaft, the collar and what a file keeps, from both sides (E6): AssertionError: ..F..."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "aad14f9d63304dc0"
+  },
+  {
+   "name": "face.py: 'u': (1.85, -.27 -> 'u': (1.85, -.13",
+   "file": "tools/blender/characters/face.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "tools/blender/test/characters.test.ts"
+   ],
+   "key": "5e79d39c8fe5ece1"
+  },
+  {
+   "name": "openings.py: COVERED = 'u', 'o' -> COVERED = 'u', 'a'",
+   "file": "tools/blender/characters/openings.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "tools/blender/test/characters.test.ts"
+   ],
+   "key": "d101a4b1a79a0bed"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E6: atlas, rysunek na ubraniu, liczby pliku, nosek, kołnierz i miny (Python z scipy), progi w obie strony i miejsca podłączenia. Lokalnie, bo maszyny GitHuba nie mają scipy: SEKI_GLOWA=<plik z head.py --hair A> pnpm mutate <ten plik> --czesc k/n",
+  "mutacje": [
+   {
+    "nazwa": "atlas.py: GAP, BLEED = 3 -> GAP, BLEED = 1",
+    "plik": "tools/blender/garments/atlas.py",
+    "tekst": "GAP, BLEED = 3, 8  # texels between two charts and round each that take its colour",
+    "zamiana": "GAP, BLEED = 1, 8  # texels between two charts and round each that take its colour",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "atlas.py: (score.max(1) > .15) -> (score.max(1) > .05)",
+    "plik": "tools/blender/garments/atlas.py",
+    "tekst": "        own = np.where(few & (score.max(1) > .15), best, own)",
+    "zamiana": "        own = np.where(few & (score.max(1) > .05), best, own)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "atlas.py: 'podeszwa_L': .6 -> 'podeszwa_L': .3",
+    "plik": "tools/blender/garments/atlas.py",
+    "tekst": "CLOSE = {'szelka_L': 1.95, 'szelka_R': 1.95, 'kolnierz': 1.95, 'podeszwa_L': .6, 'podeszwa_R': .6, 'gumka_L': 1.3, 'gumka_R': 1.3}  # how many times as fine as the rest an element lies: beside the face over 1000 texels a metre, or the seams break into beads from 0.6 m; a sole has none",
+    "zamiana": "CLOSE = {'szelka_L': 1.95, 'szelka_R': 1.95, 'kolnierz': 1.95, 'podeszwa_L': .3, 'podeszwa_R': .6, 'gumka_L': 1.3, 'gumka_R': 1.3}  # how many times as fine as the rest an element lies: beside the face over 1000 texels a metre, or the seams break into beads from 0.6 m; a sole has none",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "atlas.py: ('kieszen', .315, -> ('kieszen', .16,",
+    "plik": "tools/blender/garments/atlas.py",
+    "tekst": "SOFT = {('fartuch', 'przod'): ('kieszen', .315, .060)}  # a sheet whose only shadow is of that piece on it, how much of a whole one and how many metres wide: asked at every texel, for between the points of so wide a net it broke off in a straight line",
+    "zamiana": "SOFT = {('fartuch', 'przod'): ('kieszen', .16, .060)}  # a sheet whose only shadow is of that piece on it, how much of a whole one and how many metres wide: asked at every texel, for between the points of so wide a net it broke off in a straight line",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "atlas.py: sky[taken[0]:] = taken[1] -> pass",
+    "plik": "tools/blender/garments/atlas.py",
+    "tekst": "        sky[taken[0]:] = taken[1]",
+    "zamiana": "        pass",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "atlas.py: max(layers.STITCH, 2 / (k * much)) -> max(layers.STITCH, 8 / (k * much))",
+    "plik": "tools/blender/garments/atlas.py",
+    "tekst": "            wide = max(layers.STITCH, 2 / (k * much)) if much > 1 else layers.STITCH  # two texels at least on what is seen from near",
+    "zamiana": "            wide = max(layers.STITCH, 8 / (k * much)) if much > 1 else layers.STITCH  # two texels at least on what is seen from near",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "atlas.py: across &= box[:, 0] > 100 -> across &= box[:, 0] > 101.5",
+    "plik": "tools/blender/garments/atlas.py",
+    "tekst": "    across &= box[:, 0] > 100",
+    "zamiana": "    across &= box[:, 0] > 101.5",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drawing.py: LEAST, MOST = .6, 1.4 -> LEAST, MOST = .6, 1.2",
+    "plik": "tools/blender/garments/drawing.py",
+    "tekst": "LEAST, MOST = .6, 1.4  # the detail's limits",
+    "zamiana": "LEAST, MOST = .6, 1.2  # the detail's limits",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drawing.py: (detail - 1) * line.get('sila', 1) -> (detail - 1)",
+    "plik": "tools/blender/garments/drawing.py",
+    "tekst": "        core, lit = ((wide * line.get('szer', 1), 1 + (detail - 1) * line.get('sila', 1)) for wide, detail in (core, lit))",
+    "zamiana": "        core, lit = ((wide * line.get('szer', 1), 1 + (detail - 1)) for wide, detail in (core, lit))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drawing.py: at['UpperArm'][1] - .085 -> at['UpperArm'][1] - .04",
+    "plik": "tools/blender/garments/drawing.py",
+    "tekst": "    y = [at['Foot'][1], at['LowerLeg'][1], at['UpperLeg'][1], who.belt, at['UpperArm'][1] - .085, at['UpperArm'][1], at['UpperArm'][1] + .10]",
+    "zamiana": "    y = [at['Foot'][1], at['LowerLeg'][1], at['UpperLeg'][1], who.belt, at['UpperArm'][1] - .04, at['UpperArm'][1], at['UpperArm'][1] + .10]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "whole.py: GLARE = (.45, .53) -> GLARE = (.45, .49)",
+    "plik": "tools/blender/garments/whole.py",
+    "tekst": "GLARE = (.45, .53), (.58, .61)  # the bands of light on a lens, as `x + .28 y` of its own picture",
+    "zamiana": "GLARE = (.45, .49), (.58, .61)  # the bands of light on a lens, as `x + .28 y` of its own picture",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "shoes.py: (1.8, 11.5), (8.5, 25.0) -> (1.8, 5.0), (8.5, 25.0)",
+    "plik": "tools/blender/garments/shoes.py",
+    "tekst": "OUTER = (0, 0), (1.8, 11.5), (8.5, 25.0), (20.5, 36.5), (37.5, 44.5), (84, 53.5), (178, 44.5), (243.3, 39.5), (255.7, 33.4), (265.0, 23.3), (270, 10.5), (270, 0)",
+    "zamiana": "OUTER = (0, 0), (1.8, 5.0), (8.5, 25.0), (20.5, 36.5), (37.5, 44.5), (84, 53.5), (178, 44.5), (243.3, 39.5), (255.7, 33.4), (265.0, 23.3), (270, 10.5), (270, 0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/whole-figure.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tailor.py: OVER_SHIRT = .003 -> OVER_SHIRT = .009",
+    "plik": "tools/blender/garments/tailor.py",
+    "tekst": "OVER_SHIRT = .003  # and the leaf of Mori's collar, which copies the shirt: nearer, a point of the shirt came through it when he talks",
+    "zamiana": "OVER_SHIRT = .009  # and the leaf of Mori's collar, which copies the shirt: nearer, a point of the shirt came through it when he talks",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/whole-figure.test.ts"
+    ]
+   },
+   {
+    "nazwa": "collar.py: FRONT_MORI = 1.6, 1.0 -> FRONT_MORI = 1.6, .5",
+    "plik": "tools/blender/characters/collar.py",
+    "tekst": "FRONT, FRONT_MORI = 1.6, 1.0  # and how much further in front, where the chest moves it: on Mori's long neck the whole left a dark slit round the throat",
+    "zamiana": "FRONT, FRONT_MORI = 1.6, .5  # and how much further in front, where the chest moves it: on Mori's long neck the whole left a dark slit round the throat",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/whole-figure.test.ts"
+    ]
+   },
+   {
+    "nazwa": "face.py: 'u': (1.85, -.27 -> 'u': (1.85, -.13",
+    "plik": "tools/blender/characters/face.py",
+    "tekst": "VOWELS = {'a': (9.5, -.07, 0, 0, 0, 0), 'i': (2.2, .07, 0, .10, 0, 0), 'u': (1.85, -.27, .52, 0, .05, 1), 'e': (5.9, .03, 0, .06, 0, 0), 'o': (7.3, -.22, .22, 0, .18, 1)}",
+    "zamiana": "VOWELS = {'a': (9.5, -.07, 0, 0, 0, 0), 'i': (2.2, .07, 0, .10, 0, 0), 'u': (1.85, -.13, .52, 0, .05, 1), 'e': (5.9, .03, 0, .06, 0, 0), 'o': (7.3, -.22, .22, 0, .18, 1)}",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/characters.test.ts"
+    ]
+   },
+   {
+    "nazwa": "openings.py: COVERED = 'u', 'o' -> COVERED = 'u', 'a'",
+    "plik": "tools/blender/characters/openings.py",
+    "tekst": "COVERED = 'u', 'o'  # vowels whose round lips cover the teeth",
+    "zamiana": "COVERED = 'u', 'a'  # vowels whose round lips cover the teeth",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/characters.test.ts"
+    ]
+   }
+  ]
+ }
+}

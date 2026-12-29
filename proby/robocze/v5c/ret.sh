@@ -1,0 +1,1 @@
+for w in base head; do (cd /tmp/claude-0/s/999399459739/scratchpad/v-rad5c-$w; V_OUT=/tmp/claude-0/s/999399459739/scratchpad/v5c/ret-$w.txt VITEST_MAX_WORKERS=1 pnpm exec vitest run packages/sim/test/v5c-ret.test.ts > /tmp/claude-0/s/999399459739/scratchpad/v5c/ret-$w.log 2>&1) & done; wait; echo koniec > /tmp/claude-0/s/999399459739/scratchpad/v5c/ret.done
