@@ -41,7 +41,7 @@ export const TOWN_WEAR = {
   /** How light the brick is over the fronts' own. */
   brick: 1.4,
   /** On a house the neons turn red: how its brick is turned, its joint, how light it is, how much lighter a joint, and how much less of that is left from so many metres to a pixel on. */
-  ember: { turn: [1.12, 0.84, 0.8], joint: "#a57c62", light: 0.53, seam: 0.4, far: [0.012, 0.02, 0.35] },
+  ember: { turn: [1.16, 0.77, 0.86], joint: "#a57c62", light: 0.53, seam: 0.4, far: [0.012, 0.02, 0.35] },
   /** The slabs: from which noise they chip and how much sooner at a joint, how dark a chip is, how far apart its rods are (m), the rust, how much of it covers and how light it is by night; the rust down an upright joint: half its width at the most (m), the metres of a tile of the noise that breaks it, from which of it on it is there and whole, and how far its edge is frayed (m). */
   slab: { from: 1.03, joint: 0.15, chip: [0.54, 0.36], rod: 0.21, rust: "#7a4436", cover: 0.62, night: 1.28, run: { half: 0.125, tile: 5.5, from: [0.56, 0.82], fray: 0.2 } },
 } as const;
