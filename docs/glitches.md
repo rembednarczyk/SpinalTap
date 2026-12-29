@@ -6354,6 +6354,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: dłoń niosąca ciężar leży płasko do 15 stopni od gruntu, nadgarstek do 90 stopni, bez skoku, 39 postaci
 - Źródło sprawdzone 29.12 (Getting Up.fbx z Dysku): w samej animacji lewa dłoń przy podparciu stoi 75-78 stopni od płaskiej, prawa 38-48, więc wierny przekaz jej nie poprawi i płaską dłoń trzeba dodać w grze. W Stand Up leżące dłonie są w źródle 41-65 stopni od płaskiej, a po naszym zapisie 84-90: klip trzyma tylko kierunki ramienia, przedramienia i dłoni, bez obrotu dłoni wokół własnej osi. Obliczenie na 31 klipach Mixamo według wzorów gry: błąd obrotu dłoni mediana 21, co dziesiąta próbka ponad 74, najwyżej 134 stopnie; obojczyki (gra ich nie rusza) mediana 14, najwyżej 46; palce stóp najwyżej 63. Modele mają wszystkie te kości (54, sprawdzone 7 plików vrm). Propozycja pełnego przekazu kości czeka na decyzję użytkownika.
 
+### G-2253 Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
+- Ważność: S3 · Zasięg: Grodzka, Rynek, Rybna, Krakowskie Przedmieście, tylko ?look=elewacje
+- Opis: Reguła P3a-3 mówi: na zabytkach stan ściany 0, bez wyjątków. Znacznik zabytku w danych mapy ma tylko część domów, a ok. 70 innych ma adres w rejestrze NID (dopasowanie skryptem autora #2194, przybliżone). Rynek 8 i Archidiakońska 3 są już poprawione w #2194. Naprawa: kurator potwierdza listę adresów, znacznik trafia do danych, test listy. Dwa domy do sprawdzenia: w66286367 (kamienica cukierników) i w66335142 (Dom Słów).
+- Status: zgłoszone
+- Pakiet właściciela: map + engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
