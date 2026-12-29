@@ -67,13 +67,3 @@ export const INSERT = {
   sensor: { half: 0.09, high: 0.065, out: 0.11, lead: 0.012 },
   tracks: { out: 0.014, line: 0.0125, apart: 0.075, least: 0.62, most: 1.3, from: 0.2, to: -0.1, at: 0.24 },
 } as const;
-
-/** The mark of the patron saint's picture on the clinic (`wall-mural.ts`), past the electronics'. */
-export const MURAL_MARK = 9;
-/** In GLSL: whether this uv2 is the picture's. */
-export const muralMark = (meta: string): string => `(${meta}.x < 0.5 && abs(${meta}.y - ${(WORN_MARK * MURAL_MARK + 0.5).toFixed(1)}) < 0.5)`;
-/** Under her apron, where a field of the net stood between the windows: plain plaster (world m: the middle, the halves). */
-export const MURAL_PLAIN = { at: [323.885, 7, -72.6], half: [0.715, 1.5, 0.6] } as const;
-/** In GLSL: whether this place of the wall is there. */
-export const muralPlain = (pos: string): string =>
-  `(${(["x", "y", "z"] as const).map((k, i) => `abs(${pos}.${k} - ${MURAL_PLAIN.at[i]!.toFixed(3)}`.replace("- -", "+ ") + `) < ${MURAL_PLAIN.half[i]!.toFixed(3)}`).join(" && ")})`;
