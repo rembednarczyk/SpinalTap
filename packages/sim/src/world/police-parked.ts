@@ -1,6 +1,6 @@
 import { VEHICLE_SIZE, bodySpec } from "@seki/core";
 import type { SimContext } from "./context";
-import { BRAKE, LOOK_ON, type Obstacle, meets, offWay } from "./police-driver";
+import { BRAKE, LOOK_ON, type Obstacle, SIDE_ROOM, meets, offWay } from "./police-driver";
 import type { LanePath } from "./police-lanes";
 import { solidIndexOf } from "./solid-index";
 import { type CarState, forwardSpeed } from "./vehicle/state";
@@ -42,14 +42,14 @@ export const parkedAhead = (ctx: SimContext, car: CarState): Obstacle[] => {
 const OVER_MOST = 0.3;
 const OVER_STEP = 0.1;
 
-/** Does `car` leave each of the `parked` ones within its reach `PARKED_ROOM`, `over` m aside of its way: from its tail on, as far as it reads? */
+/** Does `car` leave each of the `parked` ones within its reach the room it keeps from it (`beside`: `PARKED_ROOM`, else `SIDE_ROOM`), `over` m aside of its way: from its tail on, as far as it reads? */
 export const clearOfThem = (car: CarState, path: LanePath, along: number, parked: readonly Obstacle[], over = 0): boolean => {
   const { x, z } = bodySpec(car.model).half;
   const v = forwardSpeed(car);
   const to = z + LOOK_ON + (v * v) / (2 * BRAKE);
   for (let d = -z; d <= to && parked.length > 0; d += 0.5) {
     const p = offWay(path, along + d, over);
-    if (parked.some((o) => meets(o, p, 0, x + PARKED_ROOM))) return false;
+    if (parked.some((o) => meets(o, p, 0, x + (o.beside ?? SIDE_ROOM)))) return false;
   }
   return true;
 };
