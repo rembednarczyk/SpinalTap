@@ -1,0 +1,2 @@
+/home/user/bin/seki-heavy timeout 900 node sonda.mjs /tmp/claude-0/s/999399459739/scratchpad/pm/koi1/dist-kolor full,elewacje 22 woks-full-elewacje.json /tmp/claude-0/s/999399459739/scratchpad/pm/koi2/przed-full-elewacje k10,k40,dach,l40,ld
+/home/user/bin/seki-heavy timeout 900 node sonda.mjs /tmp/claude-0/s/999399459739/scratchpad/pm/koi1/dist-kolor full 22 woks-full.json /tmp/claude-0/s/999399459739/scratchpad/pm/koi2/przed-full k10,k40,dach,l40,ld

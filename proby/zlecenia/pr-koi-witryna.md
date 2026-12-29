@@ -10,9 +10,9 @@ Pod `?look=full` (albo `?look=okna`) trzy okna Neon Koi są akwarium z karpiami,
 - Turkus okien i różowa poświata szyldu leżą na mokrym bruku; na `low` turkus bez wzmocnienia.
 - Światło rurek z przyszłym karpiem: 1,90% ściany przy limicie 2%.
 
-**Telefon:** poręcz balkonu bez wierzchu (3 cm), fronty znów poniżej 2500 trójkątów.
+**Telefon (`low`) z `elewacje`:** poręcz balkonu bez wierzchu (3 cm), fronty znów poniżej 2500 trójkątów.
 
-**Dowód:** `koi-pond.test.ts` (także na siatce, którą rysuje miasto), `koi-sign.test.ts`, mutacje `docs/mutacje/koi-witryna.json`. Migawki `reference-m0` i `nadbudowy-2077` odświeżone: wobec main różnią się szyldem i tablicą banku.
+**Dowód:** `koi-pond.test.ts` (także na siatce, którą rysuje miasto), `koi-sign.test.ts`, mutacje `docs/mutacje/koi-witryna.json`. Migawki `reference-m0` i `nadbudowy-2077` odświeżone: wobec gry z main różnią się szyldem i tablicą banku, a `nadbudowy-2077` także różowym blaskiem na parasolu, który zasłania tam szyld, oraz chwilą ekranów i lampionów. Dawne pliki nie miały też wcześniejszych zmian main (ciepłe światło na bruku, ręka postaci, tynk).
 
 **Nie sprawdzono:** telefonu, prawdziwej karty graficznej i kosztu akwarium wobec main.
 
