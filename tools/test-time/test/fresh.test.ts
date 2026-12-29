@@ -1,10 +1,11 @@
-import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TestSpecification, Vitest } from "vitest/node";
 import { type Known, estimateFile, neighbours } from "../src/estimate.ts";
-import { firstWithTimes, freshTimes, packFresh, unpackFresh } from "../src/fresh.ts";
+import { FRESH_MAIN_RUNS, FRESH_OWN_RUNS, firstWithTimes, freshTimes, outputOf, packFresh, unpackFresh } from "../src/fresh.ts";
 import TimeSequencer from "../src/sequencer.ts";
 import { EVEN_SHARE, evenOut, readSplitTimes, SPLIT_TIMES_PATH } from "../src/split.ts";
 import type { TimesFile } from "../src/times.ts";
@@ -45,6 +46,15 @@ describe("the newest times", () => {
     for (const bad of [undefined, "", "zepsute", packFresh(f).slice(0, 20), packFresh({ runs: [], files: {} }), packFresh({ runs: [], files: { a: -1 } })]) expect(unpackFresh(bad)).toBeNull();
   });
 
+  it("go out only with a run of main and when they fit one value", () => {
+    // Names that do not pack: some 60 characters a file.
+    const many = (n: number) => ({ runs: [1], files: Object.fromEntries(Array.from({ length: n }, (_, i) => [createHash("sha256").update(String(i)).digest("base64"), i])) });
+    const [small, large] = [many(1200), many(2600)];
+    expect([packFresh(small).length > 55_000, packFresh(large).length < 250_000]).toEqual([true, true]);
+    expect(outputOf(1, small)).toBe(packFresh(small));
+    expect([outputOf(1, large), outputOf(0, small), outputOf(1, { runs: [1], files: {} })]).toEqual([null, null, null]);
+  });
+
   it("look past the runs without times and stop at the count", async () => {
     const asked: number[] = [];
     const fetch = async (id: number): Promise<TimesFile[]> => {
@@ -54,7 +64,7 @@ describe("the newest times", () => {
     expect((await firstWithTimes([1, 2, 3, 4, 5, 7, 8, 9, 10, 12], 3, fetch)).map((r) => r.id)).toEqual([2, 4, 8]);
     expect(asked).not.toContain(13);
     asked.length = 0;
-    expect((await firstWithTimes([2, 4, 6, 8, 10, 12, 14], 3, fetch)).map((r) => r.id)).toEqual([2, 4, 6]);
+    for (const count of [FRESH_MAIN_RUNS, FRESH_OWN_RUNS]) expect((await firstWithTimes([2, 4, 6, 8, 10, 12, 14], count, fetch)).map((r) => r.id)).toEqual([2, 4, 6]);
     expect(asked).not.toContain(14);
   });
 });
@@ -74,6 +84,8 @@ describe("the estimate of a file nobody has timed", () => {
     expect(neighbours("packages/engine/test/arm-clip.test.ts", known.slice(1))).toHaveLength(3);
     expect(neighbours("packages/engine/test/arm-clip.test.ts", known.slice(1)).at(-1)!.ms).toBe(10);
     expect(neighbours("packages/engine/test/zoo.test.ts", known)).toHaveLength(4);
+    // A timed file is no neighbour of its own: two are left of the name, so the package's three.
+    expect(neighbours("packages/engine/test/arm-room.test.ts", known).map((k) => k.ms)).toEqual([60_000, 80_000, 10]);
     expect(estimateFile("packages/sim/test/zoo.test.ts", 500, known)).toBe(0);
   });
 
@@ -113,9 +125,13 @@ describe("the shards of one run", () => {
   const PATHS = Array.from({ length: 90 }, (_, i) => `packages/p${i % 4}/test/f${String(i).padStart(2, "0")}.test.ts`);
   const committed = Object.fromEntries(PATHS.slice(0, 80).map((p, i) => [p, ((i * 7919) % 97) * 300 + 100]));
 
-  const shardsWith = async (fresh: string | undefined, paths: readonly string[]): Promise<{ parts: string[][]; log: string }> => {
+  const shardsWith = async (fresh: string | undefined, paths: readonly string[], onDisk: Readonly<Record<string, number>> = {}): Promise<{ parts: string[][]; log: string }> => {
     const root = mkdtempSync(join(tmpdir(), "fresh-split-"));
     dirs.push(root);
+    for (const [path, bytes] of Object.entries(onDisk)) {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), " ".repeat(bytes));
+    }
     writeFileSync(join(root, "times.json"), JSON.stringify({ runs: [], files: committed }));
     vi.stubEnv("TEST_TIME_SPLIT", join(root, "times.json"));
     vi.stubEnv("TEST_TIME_FRESH", fresh ?? "");
@@ -142,6 +158,17 @@ describe("the shards of one run", () => {
     // The new file of 492 s, more than a shard's share, is not kept beside a full shard's others.
     const heavy = parts.find((p) => p.includes(PATHS[85]!))!;
     expect(heavy.reduce((s, p) => s + (files[p] ?? committed[p] ?? 0), 0)).toBeLessThan(500_000);
+  });
+
+  it("make room for a file nobody has timed by its size and its neighbours", async () => {
+    const timed = ["packages/x/test/arm-a.test.ts", "packages/x/test/arm-b.test.ts", "packages/x/test/arm-c.test.ts"];
+    const added = "packages/x/test/arm-new.test.ts";
+    const files = { ...committed, ...Object.fromEntries(timed.map((p) => [p, 1000])) };
+    const onDisk = { ...Object.fromEntries(timed.map((p) => [p, 10])), [added]: 5000 };
+    const { parts, log } = await shardsWith(packFresh({ runs: [1], files }), [...PATHS.slice(0, 80), ...timed, added], onDisk);
+    // 5000 bytes at 100 ms a byte: 500 s, more than a shard's share of the rest, so it is left alone.
+    expect(parts.find((p) => p.includes(added))).toEqual([added]);
+    expect(log).toContain("500.0");
   });
 
   it("stay as committed without the newest times, or with a value no shard can read", async () => {

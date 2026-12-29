@@ -74,6 +74,9 @@ export const freshTimes = (main: readonly (readonly TimesFile[])[], own: readonl
   return Object.fromEntries(Object.entries(files).map(([f, ms]) => [f, Math.round(ms)]));
 };
 
+/** The job's output: the packed times, or null when there is nothing of main's or it is too long for one value. */
+export const outputOf = (mainRuns: number, f: Fresh, packed = packFresh(f)): string | null => (mainRuns > 0 && Object.keys(f.files).length > 0 && packed.length <= PACKED_MAX ? packed : null);
+
 const run = promisify(execFile);
 const gh = async (...args: string[]): Promise<string> => (await run("gh", args, { encoding: "utf8", maxBuffer: 16 << 20 })).stdout;
 
@@ -117,9 +120,9 @@ const main = async (): Promise<void> => {
     const list = process.argv[2];
     const changed = new Set(list && existsSync(list) ? readFileSync(list, "utf8").split("\n").filter(Boolean) : []);
     const files = freshTimes(mains.map((r) => r.shards), own.map((r) => r.shards), changed);
-    const packed = packFresh({ runs: [...mains, ...own].map((r) => r.id), files });
-    console.log(`Times of ${Object.keys(files).length} test files: main ${mains.map((r) => r.id).join(", ") || "none"}; this change ${own.map((r) => r.id).join(", ") || "none"}; ${packed.length} characters packed.`);
-    if (mains.length === 0 || packed.length > PACKED_MAX) console.log("No times go out: the shards split by the committed ones.");
+    const packed = outputOf(mains.length, { runs: [...mains, ...own].map((r) => r.id), files });
+    console.log(`Times of ${Object.keys(files).length} test files: main ${mains.map((r) => r.id).join(", ") || "none"}; this change ${own.map((r) => r.id).join(", ") || "none"}; ${packed?.length ?? 0} characters packed.`);
+    if (packed === null) console.log("No times go out: the shards split by the committed ones.");
     else if (output) appendFileSync(output, `times=${packed}\n`);
   } finally {
     rmSync(dir, { recursive: true, force: true });

@@ -7,6 +7,7 @@ import type { ChangedSource } from "../src/auto.ts";
 import { LINES_MAX_DEFAULT, parseMutateArgs } from "../src/args.ts";
 import { chooseLines, lineMutations, linesPlan, linesPlanLines, lineText, onceAround, PER_LINE, survivorLines } from "../src/logic.ts";
 import { outcomeOf, type MutationRow } from "../src/outcome.ts";
+import { workOf, type Work } from "../src/plan.ts";
 import { runMutations, type Ports } from "../src/runs.ts";
 import { applyMutation, keyOf, parseSpec, specJson } from "../src/spec.ts";
 import { typedFiles } from "../src/typed.ts";
@@ -123,6 +124,18 @@ describe("the choice", () => {
     const [x, y] = onceAround(s, 10, 14);
     expect([s.slice(x, y), s.split(s.slice(x, y)).length - 1]).toEqual(["b();\na();\nc();", 1]);
     expect(onceAround("aaa", 1, 2)).toEqual([0, 3]);
+    expect(onceAround("x();\ny();\nx();", 10, 14)).toEqual([5, 14]);
+  });
+
+  it("without a tsconfig.json reads the types off the text alone, and says so", () => {
+    const [path, source] = ["free/b.ts", "const n = <number>(0 as unknown);\nconst r = [f(\n  -2,\n  true,\n  n,\n)];\n"];
+    const p = chooseLines([{ path, source, changed: new Set([1, 2, 3, 4, 5]) }], typedFiles(root, new Map([[path, source]])), 40, []);
+    expect([p.run.map((m) => `${m.was} → ${m.now}`), p.untyped]).toEqual([["-2 → 0", "true → false"], [path]]);
+  });
+
+  it("cuts a long text to 70 characters in the report", () => {
+    const [found] = plan(`export const f = (d: Deps): void => {\n  fade(d.near, d.on, "${"x".repeat(120)}");\n};`, 1).run;
+    expect(/fade.*…/.exec(lineText(found!))![0]).toHaveLength(71);
   });
 
   it("does not repeat a mutation of the caller's file, and names each without a comma", () => {
@@ -157,6 +170,11 @@ describe("the command", () => {
     expect([p.files, p.lines, p.run.map(lineText)]).toEqual([1, 1, ["packages/a/src/hold.ts:1 x > 1 → true", "packages/a/src/hold.ts:1 x < 5 → true"]]);
     const r = spawnSync(process.execPath, [resolve("tools/dowod/src/mutate.ts"), "--auto-linie", "--auto-progi", "--lista", "--base", base], { cwd: root, encoding: "utf8" });
     expect([r.status, r.stderr]).toEqual([0, ""]);
+    // In this process too: the tests related to `plan.ts` are the ones that import it.
+    const args = ["--auto-linie", "--auto-progi", "--base", base];
+    const work = workOf(parseMutateArgs(args), root, git("rev-parse", "HEAD")) as Work;
+    expect([work.whole.mutations.map((m) => m.tests), work.lines.some((l) => l.startsWith("testy"))]).toEqual([[[], []], false]);
+    expect((workOf(parseMutateArgs([...args, "--testy", "t/a.test.ts"]), root, git("rev-parse", "HEAD")) as Work).now.mutations[0]!.tests).toEqual(["t/a.test.ts"]);
     expect(r.stdout).toContain("auto-progi:");
     expect(r.stdout).toContain("  warunek: packages/a/src/hold.ts:1 x > 1 → true");
     expect(r.stdout).toContain("- packages/a/src/hold.ts hold: 1, użycia po nazwie: packages/a/test/hold.test.ts; packages/a/test/hold.test.ts");

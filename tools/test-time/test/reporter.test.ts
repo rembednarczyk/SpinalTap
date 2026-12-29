@@ -61,6 +61,14 @@ describe("the times reporter (ADR-0083)", () => {
     expect(Object.keys((JSON.parse(readFileSync(join(dir, "times.json"), "utf8")) as TimesFile).files)).toEqual(["packages/sim/test/slow.test.ts"]);
   });
 
+  it("leaves a file also of a shard that ran nothing", () => {
+    const dir = mkdtempSync(join(tmpdir(), "test-time-"));
+    dirs.push(dir);
+    vi.stubEnv("TEST_TIME_OUTPUT", join(dir, "times.json"));
+    new TestTimeReporter().onTestRunEnd();
+    expect((JSON.parse(readFileSync(join(dir, "times.json"), "utf8")) as TimesFile).files).toEqual({});
+  });
+
   // G-1782: the runners' CPUs differ up to 1.72 times; the gate's summary names each shard's.
   it("names the runner's CPU model", () => {
     expect(run([fakeTest("chase > short", 300)]).cpu).toBe(cpus()[0]?.model.trim());
