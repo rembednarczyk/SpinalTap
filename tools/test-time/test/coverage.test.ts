@@ -1,8 +1,9 @@
 import { globSync } from "node:fs";
 import { matchesGlob } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import config from "../../../vitest.config.ts";
 import { measured, onlyMeasured } from "../src/coverage.ts";
+import { isPlain } from "../src/gate.ts";
 
 /** Which workers count the coverage (G-2248): those of the projects whose packages the report is about. */
 
@@ -55,5 +56,25 @@ describe("the coverage's workers", () => {
       return measured(home.env ?? {}) === reported ? [] : [`${file}: ${home.name}`];
     });
     expect(wrong).toEqual([]);
+  });
+
+  it("the time gate knows the tests timed without it", () => {
+    expect(FILES.filter((file) => isPlain(`${file} > a test`) === measured(homes(file)[0]?.env ?? {}))).toEqual([]);
+  });
+
+  // CI run 52541295755: the merge of eight green shards failed, `coverage.ts` came out of their module graphs empty.
+  it.each([
+    [["--merge-reports", "--coverage"], "v8"],
+    [["--coverage", "--shard=1/8"], "custom"],
+  ])("`vitest run %s` reads it with the %s provider", async (args, provider) => {
+    vi.resetModules();
+    const was = process.argv;
+    process.argv = ["node", "vitest", "run", ...args];
+    try {
+      const fresh = (await import("../../../vitest.config.ts")).default;
+      expect(fresh.test!.coverage!.provider).toBe(provider);
+    } finally {
+      process.argv = was;
+    }
   });
 });

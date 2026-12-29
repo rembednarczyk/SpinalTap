@@ -5,6 +5,7 @@ import TimeSequencer from "./tools/test-time/src/sequencer.ts";
 // on the merged coverage (`--merge-reports`). A shard covers only part of the code, so it
 // skips the thresholds; locally and in the merge they apply as before.
 const shard = process.env.VITEST_COVERAGE_SHARD === "1";
+const merge = process.argv.some((arg) => arg.startsWith("--merge-reports"));
 
 // Without isolation a worker keeps its module cache from file to file: the city tables
 // (`content/lublin/*.generated.ts`) are evaluated once a worker, not again for every file, which
@@ -54,8 +55,9 @@ export default defineConfig({
     // Workers: Vitest's default, unless `VITEST_MAX_WORKERS` caps them (an agent on a shared
     // machine; Vitest reads it itself, over `--maxWorkers`). CI leaves it unset. tools/test-rerun.
     coverage: {
-      provider: "custom",
-      customProviderModule: "tools/test-time/src/coverage.ts",
+      // Merging runs no test, and the reports leave Vitest an empty copy of every module they name, our provider too
+      // (`deserializeEnvironmentModuleGraph`: "was not the default export"): the plain one reads the same coverage (G-2248).
+      ...(merge ? { provider: "v8" as const } : { provider: "custom" as const, customProviderModule: "tools/test-time/src/coverage.ts" }),
       include: ["packages/*/src/**/*.{ts,tsx}"],
       exclude: ["packages/engine/**", "packages/app/**", "**/index.ts"],
       reporter: ["text-summary", "json-summary", "html"],
