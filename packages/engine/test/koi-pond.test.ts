@@ -317,7 +317,7 @@ describe("the depth of the water", () => {
   });
 
   it("is given the slant the window is seen at, as the rooms are", () => {
-    let told: number[] = [];
+    let told: number[];
     const asked = glslProgram(`${facade}${helpers}${ROOMS_GLSL}\nvec3 pondWater(vec2 q, vec2 s, vec2 size, float id, float px, float dist, float show) { return vec3(told(s)); }`, ["FACADE", "NEON", ROOMS], { told: (s) => ((told = s as number[]), 0) });
     for (const side of [0, 0.5, -1]) {
       const l = Math.hypot(side, 1);
