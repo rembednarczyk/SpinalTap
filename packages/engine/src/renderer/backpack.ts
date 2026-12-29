@@ -113,7 +113,7 @@ export class PackShelf {
     };
     const put = (): void => {
       const body = on.meshes.find((m) => m.skeleton && toonSourceOf(m)?.source.part === "skin" && m.getTotalVertices() > 0 && /body/i.test(m.name)) as Mesh | undefined;
-      if (!this.file || !body || body.isDisposed()) return;
+      if (!this.file || !body) return;
       mesh = new MeshClass(on.name, this.scene);
       mesh.skeleton = body.skeleton;
       mesh.numBoneInfluencers = 4;

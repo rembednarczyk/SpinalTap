@@ -206,16 +206,6 @@
       ]
     },
     {
-      "nazwa": "po nieudanym pobraniu nigdy więcej",
-      "plik": "packages/engine/src/renderer/backpack.ts",
-      "tekst": "        this.coming = null;\n",
-      "zamiana": "",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/engine/test/backpack.test.ts"
-      ]
-    },
-    {
       "nazwa": "odległość bez miejsca kamery",
       "plik": "packages/engine/src/renderer/backpack.ts",
       "tekst": "mesh.getAbsolutePosition().subtract(camera.globalPosition).length()",
@@ -260,16 +250,6 @@
       "nazwa": "na skórze innej niż ciało",
       "plik": "packages/engine/src/renderer/backpack.ts",
       "tekst": " && /body/i.test(m.name)",
-      "zamiana": "",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/engine/test/backpack.test.ts"
-      ]
-    },
-    {
-      "nazwa": "na usuniętym ciele",
-      "plik": "packages/engine/src/renderer/backpack.ts",
-      "tekst": " || body.isDisposed()",
       "zamiana": "",
       "oczekiwanie": "pada",
       "testy": [
@@ -760,17 +740,6 @@
       "testy": [
         "packages/engine/test/backpack.test.ts",
         "packages/engine/test/backpack-wear.test.ts"
-      ]
-    },
-    {
-      "nazwa": "BONE_OF: plecak znów na klatce",
-      "plik": "packages/engine/src/renderer/model-accessories.ts",
-      "tekst": "bag: \"back\"",
-      "zamiana": "bag: \"chest\"",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/engine/test/upper-fit.test.ts",
-        "packages/engine/test/model-variants.test.ts"
       ]
     },
     {

@@ -1,5 +1,6 @@
+import { AssetContainer } from "@babylonjs/core/assetContainer";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type AbstractMesh, FreeCamera, type Mesh, type Scene, Texture, Vector3, VertexBuffer } from "../src/babylon";
+import { type AbstractMesh, FreeCamera, type Mesh, Quaternion, type Scene, Texture, Vector3, VertexBuffer } from "../src/babylon";
 import { BASE_FOV } from "../src/camera/camera-rig";
 import { fileRetriesOf } from "../src/file-retry";
 import { PRESETS } from "../src/npr/presets";
@@ -162,6 +163,11 @@ describe("the pack on a figure", () => {
     expect(mesh.material!.name).toMatch(/pack/);
     // The figure's light on edges, a tenth or so of it: from the front the flap is edge-on whole, and was white (G-2149).
     expect(PRESETS.pack).toEqual({ ...PRESETS.importedCharacter, rimStrength: 0.05 });
+    // As the loader leaves it, turned by a quaternion.
+    body.rotationQuaternion = Quaternion.FromEulerAngles(0.3, 0.2, 0.1);
+    const turned = wear(on).pack.mesh!.rotationQuaternion!;
+    expect(turned.asArray()).toEqual(body.rotationQuaternion.asArray());
+    expect(turned).not.toBe(body.rotationQuaternion);
     pack.takeOff();
     expect([mesh.isDisposed(), pack.mesh]).toEqual([true, null]);
   });
@@ -189,11 +195,11 @@ describe("the pack on a figure", () => {
     dataOf(mesh, VertexBuffer.PositionKind).forEach((v, i) => expect(Math.abs(v - own.positions[i]!)).toBeLessThan(1e-4));
   });
 
-  it("on a body it is not fitted to, goes with the bones it hangs on; one the body has not leaves its points to the chest", async () => {
+  it.each([["base-female.vrm", 0], ["kaito.vrm", 1]])("on a body it is not fitted to, %s, goes with the bones it hangs on; one the body has not leaves its points to the chest", async (file, lacks) => {
     await s.shelf.load();
     const { pieces } = (s.shelf as unknown as { file: { pieces: ReadonlyMap<string, { positions: Float32Array; bones: readonly string[]; bind: readonly (readonly number[])[]; joints: ArrayLike<number>; weights: Float32Array }> } }).file;
     const own = pieces.get("civilian-L0")!;
-    const on = await model("base-female.vrm");
+    const on = await model(file);
     const mesh = wear(on, "civilian").pack.mesh!;
     const at = dataOf(mesh, VertexBuffer.PositionKind);
     const { bones } = mesh.skeleton!;
@@ -201,6 +207,7 @@ describe("the pack on a figure", () => {
     const bindOf = (i: number): Vector3 => bones[i]!.getAbsoluteInverseBindMatrix().clone().invert().getTranslation();
     const joints = dataOf(mesh, VertexBuffer.MatricesIndicesKind);
     let moved = 0;
+    const none = new Set<string>();
     for (let v = 0; v < at.length / 3; v++) {
       const want = [0, 1, 2].map((k) => own.positions[v * 3 + k]!);
       for (let w = 0; w < 4; w++) {
@@ -209,6 +216,7 @@ describe("the pack on a figure", () => {
         if (own.weights[i] === 0) continue;
         const to = bones.findIndex((b) => b.name.endsWith(bone));
         expect(joints[i]).toBe(to < 0 ? chest : to);
+        if (to < 0) none.add(bone);
         if (to < 0) continue;
         const by = bindOf(to).asArray();
         for (const k of [0, 1, 2]) want[k]! += (by[k]! - own.bind[own.joints[i]!]![k]!) * own.weights[i]!;
@@ -217,6 +225,7 @@ describe("the pack on a figure", () => {
       moved = Math.max(moved, Math.hypot(...[0, 1, 2].map((k) => at[v * 3 + k]! - own.positions[v * 3 + k]!)));
     }
     expect(moved).toBeGreaterThan(0.01);
+    expect(none.size > 0).toBe(lacks > 0);
   });
 
   it("shares its buffers with the others of the same file, body and colour, and with no one else", async () => {
@@ -243,7 +252,11 @@ describe("the pack's file", () => {
     const net = serve();
     const [meshes, materials] = [s.scene.meshes.length, s.scene.materials.length];
     expect(s.shelf.ready).toBe(false);
-    await Promise.all([s.shelf.load(), s.shelf.load()]);
+    const letGo = vi.spyOn(AssetContainer.prototype, "dispose");
+    const [one, two] = [s.shelf.load(), s.shelf.load()];
+    expect(two).toBe(one);
+    await one;
+    expect(letGo).toHaveBeenCalledTimes(1);
     await s.shelf.load();
     expect([s.shelf.ready, net.asked]).toEqual([true, 1]);
     expect([s.scene.meshes.length, s.scene.materials.length]).toEqual([meshes, materials]);
