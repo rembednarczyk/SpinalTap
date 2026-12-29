@@ -1,12 +1,12 @@
 diff --git a/tools/blender/characters/collar.py b/tools/blender/characters/collar.py
-index bbade00b2..222f10bc9 100644
+index bbade00b2..f7a3a230f 100644
 --- a/tools/blender/characters/collar.py
 +++ b/tools/blender/characters/collar.py
 @@ -21,6 +21,7 @@ BASE = -14.0  # the height where the drop starts
  FOLD = (((0, -6.8), (12, -6.6), (45, -4.9), (90, -2.7), (135, -.9), (180, -.2)), ((0, -6.8), (12, -6.7), (60, -6.75), (102, -6.75), (125, -4.9), (152, -1.4), (180, -.2)))
  # How far the skin comes out of its place when the clips turn the head, by the height of the place.
  ROOM_Y, ROOM = (-7, -5.5, -4.5, -3.5, -2.5, -1.5, -.5, .5), (.15, .18, .25, .5, .8, 1.2, 1.4, 1.6)
-+FRONT = .7  # and how much further in front, where the chest moves it: 1.6 left a dark slit round the throat
++FRONT = .8  # and how much further in front, where the chest moves it: 1.6 left a dark slit round the throat
  OPEN, COLUMNS, LIFT = .17, 52, .30  # radians to the collar's front edges, its columns, cm it lies over the shirt
  CORE = AXIS + [0, -16, 0]  # the middle of the chest, from which the cloth is looked at
  AROUND = 48  # points of the yoke's rings
@@ -153,6 +153,19 @@ index 1ae559d56..0e5802d56 100644
          way = px(dense(flat))
          along = np.linspace(0, 1, len(way))
          step = np.gradient(way, axis=0)
+diff --git a/tools/blender/garments/elements/podeszwa.json b/tools/blender/garments/elements/podeszwa.json
+index f52cf874f..6e98fb034 100644
+--- a/tools/blender/garments/elements/podeszwa.json
++++ b/tools/blender/garments/elements/podeszwa.json
+@@ -4,7 +4,7 @@
+   "czesc": "stopa",
+   "rodzaj": "podeszwa",
+   "kroj": {
+-    "nad_podloga_mm": 20,
++    "nad_podloga_mm": 3,
+     "rant_mm": 4,
+     "grubosc_mm": 20,
+     "obcas_mm": 25,
 diff --git a/tools/blender/garments/garments/fartuch.json b/tools/blender/garments/garments/fartuch.json
 index 9553fbd3e..1d1420003 100644
 --- a/tools/blender/garments/garments/fartuch.json
@@ -240,10 +253,10 @@ index aa376ad94..9d22c94d1 100644
  
  def pocket(name, role, pod, card):
 diff --git a/tools/blender/garments/shoes.py b/tools/blender/garments/shoes.py
-index 086cb8b29..f1440a6f1 100644
+index 086cb8b29..eb7771ca6 100644
 --- a/tools/blender/garments/shoes.py
 +++ b/tools/blender/garments/shoes.py
-@@ -11,9 +11,10 @@ from panels import Element, four, from_edges, placed
+@@ -11,12 +11,13 @@ from panels import Element, four, from_edges, placed
  from pieces import net, outward
  from wearcut import cleared, rims
  
@@ -255,8 +268,13 @@ index 086cb8b29..f1440a6f1 100644
 +OUTER = (0, 0), (0, 10.5), (5.2, 24.9), (15.0, 36.6), (28.3, 44.2), (84, 53.5), (178, 44.5), (243.3, 39.5), (255.7, 33.4), (265.0, 23.3), (270, 10.5), (270, 0)
 +INNER = (0, 0), (0, -10.5), (4.2, -22.1), (12.2, -31.6), (22.9, -37.8), (84, -45.5), (178, -38), (247.5, -35.0), (257.9, -29.9), (265.8, -21.3), (270, -10.5), (270, 0)
  # A column's way from the welt to the shaft: (row's height over the ground in mm, the share of the way inwards) over the toes and at the heel.
- TOE = ((17, 0), (29, -.012), (38, .012), (44, .055), (49, .15), (56, .36), (67, .62), (84, .87), (110, .96), (136, .99), (146, 1))
- HEEL = ((23, 0), (36, -.08), (50, .01), (64, .16), (78, .36), (92, .54), (104, .68), (116, .80), (128, .90), (138, .97), (146, 1))
+-TOE = ((17, 0), (29, -.012), (38, .012), (44, .055), (49, .15), (56, .36), (67, .62), (84, .87), (110, .96), (136, .99), (146, 1))
+-HEEL = ((23, 0), (36, -.08), (50, .01), (64, .16), (78, .36), (92, .54), (104, .68), (116, .80), (128, .90), (138, .97), (146, 1))
++TOE = ((17, 0), (31, -.012), (41, .012), (48, .055), (54, .15), (63, .36), (76, .62), (96, .87), (127, .96), (153, .99), (163, 1))
++HEEL = ((23, 0), (39, -.08), (56, .01), (72, .16), (89, .36), (106, .54), (120, .68), (133, .80), (145, .90), (155, .97), (163, 1))
+ SHAFT = -.0385, .0785, .0355  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width
+ SIDES = .002  # metres the sole's sides under the ball are off the ground its tip and heel stand on: the clip that sits down leans the boots outwards
+ PLAIN = .02  # the elastic's points as far from a seam as this: the leather beside it has the seams' shadow, and on so narrow a piece it would lie on the whole
 @@ -26,26 +27,11 @@ WAIST = .42, .64  # the shares of the length between which the slab climbs from
  
  
@@ -306,6 +324,54 @@ index 086cb8b29..f1440a6f1 100644
      block = np.concatenate([np.column_stack([walk[:, 0], np.full(c, ground + heel - .0025), walk[:, 1]]), np.column_stack([walk[:, 0], np.full(c, ground), walk[:, 1]])])
      wall = net(2, c, True)
      floor = np.array([[0, i, i + 1] for i in range(1, c - 1)]) + c
+diff --git a/tools/blender/garments/test/test_gcard.py b/tools/blender/garments/test/test_gcard.py
+index d3ee9879f..7302dfc75 100644
+--- a/tools/blender/garments/test/test_gcard.py
++++ b/tools/blender/garments/test/test_gcard.py
+@@ -60,7 +60,7 @@ class Cards(unittest.TestCase):
+     def test_the_boots_are_as_long_and_as_high_as_they_were_looked_at(self):
+         """E4: the numbers `shoes.py` cuts them by, in millimetres, points of the net and shares of the length; the picture was accepted with these."""
+         self.assertEqual({k: ELEMENTS[k]['kroj'] for k in ('podeszwa', 'przyszwa', 'cholewka', 'gumka')}, {
+-            'podeszwa': {'nad_podloga_mm': 20, 'rant_mm': 4, 'grubosc_mm': 20, 'obcas_mm': 25, 'nad_obcasem_mm': 9, 'obcas_od_piety': .32},
++            'podeszwa': {'nad_podloga_mm': 3, 'rant_mm': 4, 'grubosc_mm': 20, 'obcas_mm': 25, 'nad_obcasem_mm': 9, 'obcas_od_piety': .32},
+             'przyszwa': {'dlugosc_mm': 270, 'pieta_za_kostka_mm': 48, 'kolumny': 22, 'kolumn_od_nosa': 6, 'nosek_rzad': 5},
+             'cholewka': {}, 'gumka': {'od_rzedu': 3, 'kolumn': 2}})
+         sole, vamp, gore = (ELEMENTS[k]['kroj'] for k in ('podeszwa', 'przyszwa', 'gumka'))
+diff --git a/tools/blender/garments/test/test_whole.py b/tools/blender/garments/test/test_whole.py
+index 1a3249fb0..65ea7781c 100644
+--- a/tools/blender/garments/test/test_whole.py
++++ b/tools/blender/garments/test/test_whole.py
+@@ -202,15 +202,15 @@ class Numbers(unittest.TestCase):
+         x[[0, 100]] = .06
+         e = shoes.sole('podeszwa', gcard.read('elements')['podeszwa'], x, z, 0 * x, along, at, np.eye(3))
+         under = e.p[4 * 200:5 * 200, 1] * 1000
+-        for share, high in ((.42, 20), (.45, 20.9), (.53, 28), (.61, 35.1), (.64, 36), (.9, 36)):
++        for share, high in ((.42, 3), (.45, 3.9), (.53, 11), (.61, 18.1), (.64, 19), (.9, 19)):
+             with self.subTest(share=share):
+                 self.assertAlmostEqual(under[round(share * 100)], high, 0)
+-        self.assertEqual(under[41], 20)
+-        self.assertGreater(under[43], 20.01)
+-        self.assertLess(under[63], 35.99)
++        self.assertEqual(under[41], 3)
++        self.assertGreater(under[43], 3.01)
++        self.assertLess(under[63], 18.99)
+         block = e.p[5 * 200:]
+-        self.assertAlmostEqual(block[:, 1].min(), .02, 6)
+-        self.assertAlmostEqual((block[:, 2].min() + .2) / .285, .68, 6)  # the first of the welt's points past 1 - .32
++        self.assertAlmostEqual(block[:, 1].min(), .003, 6)
++        self.assertAlmostEqual((block[:, 2].min() + .2) / .285, .68, 6)  # the breast, 1 - .32
+         self.assertAlmostEqual(e.p[250, 0] - e.p[50, 0], .007, 6)  # 3 mm in under the leather, 4 mm out as the ledge
+ 
+     def test_a_file_over_the_limit_or_with_a_loose_point_is_refused(self):
+@@ -418,7 +418,7 @@ class Files(unittest.TestCase):
+ 
+     def test_the_boots_stand_where_the_donors_did(self):
+         boots = self.body.p[np.unique(self.body.t[self.body.layer == gc.SHOES])]
+-        self.assertAlmostEqual(boots[:, 1].min(), .02, 4)  # the file's floor: the engine sets a figure on its soles
++        self.assertAlmostEqual(boots[:, 1].min(), .003, 4)  # the file's floor: the engine sets a figure on its soles
+         for side in (1, -1):
+             own = boots[boots[:, 0] * side > 0]
+             self.assertAlmostEqual(np.ptp(own[:, 2]), .279, 3)
 diff --git a/tools/character-preview/src/measure/report.ts b/tools/character-preview/src/measure/report.ts
 index 810bb468f..129d8358c 100644
 --- a/tools/character-preview/src/measure/report.ts

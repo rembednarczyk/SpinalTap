@@ -10,7 +10,7 @@ const sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a[0] * b[0] + a
 const cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const st = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, mx = (a, b, t) => a + (b - a) * t;
 const eye = [c.oko.x, c.oko.y, c.oko.z], fw = unit(sub([c.cel.x, c.cel.y, c.cel.z], eye)), rt = unit(cr([0, 1, 0], fw)), up = cr(fw, rt), F = 1 / Math.tan(c.fov * Math.PI / 360) * H / 2;
-const S = { rim: .5, more: .9, most: [1, .6, .46], far: .62, edge: .25 };
+const S = { rim: .5, more: .9, most: [1, .68, .58], far: .62, edge: .25 };
 const klatki = [];
 for (const s of sek.split(',')) {
   const f = flightAt(+s, false), im = new Float32Array(W * H * 3), kryte = new Uint8Array(W * H);
