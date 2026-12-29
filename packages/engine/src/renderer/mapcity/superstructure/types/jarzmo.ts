@@ -161,7 +161,7 @@ const block = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   const { a, b, foot, n, w0, w1 } = p;
   for (let i = 0; i < n; i++) {
     const v = foot + STOREY * i;
-    fr.part("wall").box(a, b, v - (i ? 0 : 0.12), v + STOREY - 0.4, w0, w1, m.skin, "fbtd");
+    fr.part("wall").box(a, b, v - (i ? 0 : 0.12), v + STOREY - 0.4, w0, w1, m.skin, "fbtd", { gear: true });
     fr.wall([b, w1], [b, w0], v, v + STOREY - 0.4, m.skin, 1.6);
     fr.wall([a, w0], [a, w1], v, v + STOREY - 0.4, m.skin, 1.6);
     storeyFront(fr, m, FLOORS[i % FLOORS.length]!, a, b, v, w1);
