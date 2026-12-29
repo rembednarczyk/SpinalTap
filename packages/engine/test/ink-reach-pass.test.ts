@@ -74,7 +74,7 @@ describe("the passes of the painted ink's tiles", () => {
     // The last one only holds the result: no program is built for it.
     expect(passes.map((p) => !p.getEffect())).toEqual([false, false, true]);
     // The normals are stored as n * 0.5 + 0.5 here.
-    expect((passes[0] as unknown as { _defines: string })._defines).toBe(normalDefines(true));
+    expect(passes[0]!.getEffect().defines).toContain(normalDefines(true));
   });
 
   it("are told the buffer, the lens and the limits, and all that their programs ask for", () => {
