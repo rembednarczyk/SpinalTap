@@ -138,16 +138,15 @@ const fieldsOf = (repo: Repo, path: string, t: ts.TypeNode, seen: ReadonlySet<st
   return left;
 };
 
-/** The parts of an intersection that are no literals. */
-const namedParts = (t: ts.TypeNode): readonly ts.TypeNode[] => {
-  if (ts.isParenthesizedTypeNode(t)) return namedParts(t.type);
-  if (ts.isIntersectionTypeNode(t)) return t.types.flatMap(namedParts);
-  return ts.isTypeLiteralNode(t) ? [] : [t];
+/** The parts of an intersection, or the type alone. */
+const partsOf = (t: ts.TypeNode): readonly ts.TypeNode[] => {
+  if (ts.isParenthesizedTypeNode(t)) return partsOf(t.type);
+  return ts.isIntersectionTypeNode(t) ? t.types.flatMap(partsOf) : [t];
 };
 
-/** The types a declaration builds on: the clause `extends`, or the parts of an intersection; one name alone (`type A = B`) is another name of that type. */
+/** The types a declaration builds on: the clause `extends`, or the parts of an alias. */
 const basesOf = (d: Declaration): readonly ts.TypeNode[] => {
-  if (ts.isTypeAliasDeclaration(d)) return ts.isIntersectionTypeNode(d.type) ? namedParts(d.type) : [];
+  if (ts.isTypeAliasDeclaration(d)) return partsOf(d.type);
   return d.heritageClauses?.filter((c) => c.token === ts.SyntaxKind.ExtendsKeyword).flatMap((c) => c.types) ?? [];
 };
 
@@ -163,13 +162,13 @@ const declaredFields = (repo: Repo, { path, nodes }: Found, seen: ReadonlySet<st
   // A circle of types ends at the type it began with.
   if (seen.has(key)) return new Set();
   const on = new Set([...seen, key]);
-  return new Set(nodes.flatMap((n) => (ts.isTypeAliasDeclaration(n) ? [...fieldsOf(repo, path, n.type, on)] : [...ownMembers(n).map(nameOf), ...basesOf(n).flatMap((b) => [...fieldsOf(repo, path, b, on)])])));
+  return new Set(nodes.flatMap((n) => [...ownMembers(n).map(nameOf), ...basesOf(n).flatMap((b) => [...fieldsOf(repo, path, b, on)])]));
 };
 
 /**
  * The names of the fields the parts of a type of the file `path` take from their bases and do not write themselves.
  * None when one base has every name: the type only narrows it (`type Walker = Entity & { npcAi: NpcAi }`), and the
- * base's own count holds them.
+ * base's own count holds them; so one name alone (`type A = B`) has none.
  */
 export const inheritedFields = (repo: Repo, path: string, parts: readonly Declaration[]): ReadonlySet<string> => {
   const own = new Set(parts.flatMap(ownMembers).map(nameOf));

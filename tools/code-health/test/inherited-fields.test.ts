@@ -27,6 +27,8 @@ describe("inherited fields (G-2013)", () => {
     ["both parts of a base", `interface B { b: X } interface B { c: X } interface A extends B { a: X }`, 3],
     ["an intersection, in brackets too", `type B = { b: X }; interface C { c: X } type A = B & (C & { d: X }) & { a: X };`, 4],
     ["Omit, Pick, Partial, Readonly", `interface B { b: X; c: X; d: X } interface A extends Omit<B, "b" | "c">, Pick<E, "e" | "f">, Readonly<Partial<G>> { a: X } interface G { g: X }`, 5],
+    ["brackets and an intersection inside another type", `interface C { c: X } interface A extends Partial<(C & { b: X })> { a: X }`, 3],
+    ["Omit takes the named fields away", `interface B { b: X; c: X; d: X } interface A extends Omit<B, "b" | "c"> { a: X }`, 2],
     ["Omit takes a field away", `interface B { b: X; c: X; d: X } interface A extends Omit<B, "b"> { a: X }`, 3],
     ["Pick takes the named ones", `interface B { b: X; c: X; d: X } interface A extends Pick<B, "b"> { a: X }`, 2],
     ["another type of the language gives none", `interface B { b: X } interface A extends Array<B> { a: X }`, 1],
@@ -43,7 +45,7 @@ describe("inherited fields (G-2013)", () => {
   });
 
   it("counts a class's base with its constructor's fields and without its methods", () => {
-    const base = "class B { b = 1; m() {} f = () => 1; constructor(private c: X, d: X) {} }";
+    const base = "class B { b = 1; m() {} f = () => 1; g = function () {}; constructor(private c: X, d: X) {} }";
     expect(count({ "a.ts": `${base} class A extends B { a = 1; }` }, "classFields")).toBe(3);
     // What it implements it writes itself.
     expect(count({ "a.ts": `interface B { b: X; c: X } class A implements B { b = 1; c = 2; }` }, "classFields")).toBe(2);

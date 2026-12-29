@@ -24,7 +24,7 @@ describe("the choice by time (test:related, G-2206)", () => {
   });
 
   it("gives a test without a recorded time the usual one, and none without the file", () => {
-    withCheckout({ [TIMES]: times({ a: 1, b: 2, c: 30 }) }, (dir) => {
+    withCheckout({ [TIMES]: times({ a: 1, c: 30, b: 2 }) }, (dir) => {
       const time = msOf(dir)!;
       expect([time(t("a")), time(t("c")), time(t("new"))]).toEqual([1000, 30_000, 2000]);
     });
@@ -83,6 +83,7 @@ describe("the choice by time (test:related, G-2206)", () => {
   it("counts files where there are no recorded times, as before", () => {
     const { [TIMES]: _, ...without } = files;
     withCheckout(without, (dir) => expect(selectRelated(dir, ["packages/p/src/a.ts"], { ...gate, max: 1 }).chosen).toEqual([t("aaa-slow"), t("golden")]));
+    withCheckout(without, (dir) => expect(selectRelated(dir, ["packages/p/src/look.txt"], gate).chosen).toEqual([t("reads-dir")]));
   });
 });
 
