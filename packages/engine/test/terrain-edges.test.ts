@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { STEP_NORM } from "@seki/core";
+import { STEP_LOOK } from "../src/npr/toon-city";
 import { planSteps } from "../src/renderer/mapcity/steps-plan";
 import { BASIN_RIM, SURFACE_LIFT, TERRAIN_APRON, planBasin, planTerrain } from "../src/renderer/mapcity/ground-plan";
 import type { P2 } from "../src/renderer/mapcity/polygon";
@@ -52,6 +53,8 @@ describe("fountain basins", () => {
 const sideFaces = (sink: MeshSink): { h: number; x: number }[] => {
   const out: { h: number; x: number }[] = [];
   for (let q = 0; q + 3 < sink.vertexCount; q += 4) {
+    // A flight's sides (G-847) reach down to the ground across the run: no riser, no kerb.
+    if (sink.uvs2[q * 2] === STEP_LOOK.code.cheek) continue;
     const p = [0, 1, 2].map((k) => [0, 1, 2].map((c) => sink.positions[(q + k) * 3 + c] ?? 0)) as [number[], number[], number[]];
     const e1 = p[1].map((v, c) => v - (p[0][c] ?? 0));
     const e2 = p[2].map((v, c) => v - (p[0][c] ?? 0));

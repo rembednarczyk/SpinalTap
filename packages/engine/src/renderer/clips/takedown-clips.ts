@@ -86,11 +86,9 @@ const UP_YAW_LIE = yawFor(UP, UP_FROM, Vector3.Up(), 0);
 const UP_YAW_STAND = yawFor(UP, UP.cycle, Vector3.Forward(), 0, true);
 const UP_START = fightFrame(UP, UP_FROM, false, UP_YAW_LIE);
 
-/** Seconds of the clip `e` s into the getting up. */
-export const riseClipTime = (e: number): number => Math.min(UP.cycle, UP_FROM + e * UP_SPEED);
 /** The getting up `e` seconds in: from lying prone over the root (the knockout's) to standing facing +Z. */
-export const riseFrame = (e: number): BodyFrame => {
-  const t = riseClipTime(e);
+const riseFrame = (e: number): BodyFrame => {
+  const t = Math.min(UP.cycle, UP_FROM + e * UP_SPEED);
   const p = smooth((t - UP_FROM) / (UP.cycle - UP_FROM));
   const f = fightFrame(UP, t, false, UP_YAW_LIE + wrap(UP_YAW_STAND - UP_YAW_LIE) * p);
   return { ...f, hips: f.hips.subtract(new Vector3(UP_START.hips.x, 0, UP_START.hips.z).scale(1 - p)) };
@@ -104,12 +102,6 @@ const rises = new WeakMap<CharacterRig, { at: number; e: number; w: number; out:
 
 /** Getting up off its chest, not on its feet yet. */
 export const getsUp = (rig: CharacterRig): boolean => rises.has(rig);
-
-/** Knocked out again on the way up: whether it gets no further this frame (`now`) or goes on from there already; null: it was not. */
-export const heldBack = (rig: CharacterRig): "now" | "before" | null => {
-  const out = rises.get(rig)?.out;
-  return out ? (out.at === rig.time ? "now" : "before") : null;
-};
 
 /** Lying no more (carried off, streamed in or out): no getting up under way. */
 export const stopRise = (rig: CharacterRig): void => {
