@@ -13,7 +13,7 @@ export const WALL_STATE: Readonly<Record<LublinChunkData["district"], number>> =
   chopina: 0.5,
   kanal: 0.5,
   podwale: 1,
-  targ: 1,
+  targ: 1.3,
   czechowka: 1.5,
   doki: 1.75,
 };

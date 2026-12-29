@@ -1,8 +1,8 @@
 import { wallStateAt } from "@seki/sim/lublin";
 import { type TownWall, townAlpha } from "../../npr/town-mark";
 import { WORN_BAYS, WORN_MARK } from "../../npr/worn-mark";
-import { type MeshSink, hexColor } from "../mesh-sink";
-import type { FacadeFrame, Wall } from "./facade-frame";
+import { type MeshSink, type Rgba, hexColor } from "../mesh-sink";
+import { type FacadeFrame, PLINTH_BAND, type Wall } from "./facade-frame";
 import { WINDOW_STYLE } from "./facade-style";
 import { centroid } from "./polygon";
 
@@ -17,6 +17,8 @@ const TURN = 0.25;
 const NEAR_REMEMBRANCE = 3;
 /** The tallest plastered house that is an old one, with brick under it (storeys). */
 const TENEMENT_LEVELS = 6;
+/** From this state on the top of the plinth chips and is damp too. */
+const WORN_PLINTH = 1;
 
 /** What a house's walls are made of, or null where nothing wears: bare brick and stone, sheet metal, the glass and the new towers. */
 const wallOf = (f: FacadeFrame): TownWall | null => {
@@ -45,7 +47,9 @@ export const townWalls = (sink: MeshSink, from: number, to: number, f: FacadeFra
   const state = wall ? townState(f) : 0;
   if (!wall || state <= 0) return;
   const alpha = townAlpha(state, wall, Math.floor((f.eave - f.b.base - f.ground) / f.storey + 0.05));
-  const plaster = hexColor(f.style.plaster);
+  const [plaster, plinth] = [hexColor(f.style.plaster), hexColor(f.style.plinth)];
+  const foot = f.b.base + PLINTH_BAND.above + 0.01;
+  const painted = (i: number, c: Rgba): boolean => [0, 1, 2].every((k) => Math.abs(c[k as 0 | 1 | 2] - sink.colors[4 * i + k]!) <= 0.004);
   const markOf = (i: number): number => {
     const [x, z] = [sink.positions[3 * i]!, sink.positions[3 * i + 2]!];
     const w = f.walls.find((v) => {
@@ -59,8 +63,8 @@ export const townWalls = (sink: MeshSink, from: number, to: number, f: FacadeFra
     return 1 + 3 * bays + (!pipe ? 0 : pipe.u < w.length / 2 ? 1 : 2);
   };
   for (let i = from; i < to; i++) {
-    if (Math.abs(sink.normals[3 * i + 1]!) > 0.5 || [0, 1, 2].some((k) => Math.abs(plaster[k as 0 | 1 | 2] - sink.colors[4 * i + k]!) > 0.004)) continue;
-    const mark = markOf(i);
+    if (Math.abs(sink.normals[3 * i + 1]!) > 0.5) continue;
+    const mark = painted(i, plaster) ? markOf(i) : state >= WORN_PLINTH && painted(i, plinth) && sink.positions[3 * i + 1]! < foot ? 1 : 0;
     if (mark === 0) continue;
     sink.uvs2[2 * i + 1]! += WORN_MARK * mark;
     sink.colors[4 * i + 3] = alpha;

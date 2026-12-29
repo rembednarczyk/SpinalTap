@@ -13,8 +13,12 @@ export const TOWN_WEAR = {
   /** From how far the wear fades and where it is gone (m); on a phone. */
   far: [95, 150],
   near: [55, 90],
-  /** The plaster is off where the noise is over \`from\` less \`more\` for a whole of the state; at the places it goes first so much sooner; a shop's ground floor has so much of that. */
-  loss: { from: 0.99, more: 0.1, place: 0.14, shop: 0.4 },
+  /** The plaster is off where the noise is over `from` less `more` for a whole of the state, `old` more between the states `oldAt` and `ease` less for a whole over 1; at the places it goes first so much sooner; a shop's ground floor has so much of that. */
+  loss: { from: 0.99, more: 0.1, old: 0.03, oldAt: [0.65, 1], ease: 0.04, place: 0.14, shop: 0.4 },
+  /** From how many metres to a pixel on a piece smaller than a hand is left out, by a reading of the noise so many levels blurred, and how far that may be under the edge. */
+  crumb: { from: [0.022, 0.03], blur: 2.5, slack: 0.012 },
+  /** The plinth: how high it goes, how far down from there it chips and is damp (m), how much of the loss of a foot it has, and how light its brick is by the wall's. */
+  plinth: { top: 0.55, reach: [0.06, 0.4], loss: 0.6, brick: 0.7 },
   /** The weights of the noises of 11 m, of 2.7 m and of 0.9 m: the last one frays the edge. */
   weight: [0.66, 0.28, 0.06],
   /** Where it goes first (m from the wall's end, from the drainpipe, under the cornice, up from the foot), and how much a corner of a sill counts. */
@@ -32,12 +36,14 @@ export const TOWN_WEAR = {
   damp: [0.16, 0.2, 0.5],
   /** The runs of water under the cornice: how much of them, how far down (m, and more by the noise); none on a phone. */
   runs: { much: 0.42, long: [0.9, 1.6] },
-  /** Rubbed paint: how light, its share on the open wall and more of it at the corners and the foot. */
-  rub: [0.26, 0.06, 0.34],
+  /** Rubbed paint, by the corners, the plinth and the sills only: how light on a kept house and on a worn one, from which state to which, its share there, how far from them it goes (m), and the size of its strokes along and up (m): upright ones. */
+  rub: { light: [0.085, 0.17], state: [0.6, 0.95], share: 0.4, reach: [0.4, 0.6], size: [1.9, 3.7] },
   /** How light the brick is over the fronts' own. */
   brick: 1.4,
-  /** The slabs: from which noise they chip and how much sooner at a joint, how dark a chip is, how far apart its rods are (m), the rust and how much of it covers. */
-  slab: { from: 1.03, joint: 0.15, chip: [0.62, 0.36], rod: 0.21, rust: "#7a4436", cover: 0.62 },
+  /** On a house the neons turn red: how its brick is turned, its joint, how light it is, how much lighter a joint, and how much less of that is left from so many metres to a pixel on. */
+  ember: { turn: [1.12, 0.84, 0.8], joint: "#a57c62", light: 0.53, seam: 0.4, far: [0.012, 0.02, 0.35] },
+  /** The slabs: from which noise they chip and how much sooner at a joint, how dark a chip is, how far apart its rods are (m), the rust, how much of it covers and how light it is by night; the rust down an upright joint: half its width at the most (m), the metres of a tile of the noise that breaks it, from which of it on it is there and whole, and how far its edge is frayed (m). */
+  slab: { from: 1.03, joint: 0.15, chip: [0.54, 0.36], rod: 0.21, rust: "#7a4436", cover: 0.62, night: 1.28, run: { half: 0.125, tile: 5.5, from: [0.56, 0.82], fray: 0.2 } },
 } as const;
 
 const T = TOWN_WEAR;
@@ -85,6 +91,9 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   // Where on the wall: from its end, its pipe, the cornice, the glass (m).
   float ground = storey * 1.25;
   bool low = q.y < ground;
+  // The plinth, down from its upper edge.
+  float down = storey < 0.05 && q.y < ${f(T.plinth.top + 0.01)} ? ${f(T.plinth.top)} - q.y : -1.0;
+  bool plinth = down > -0.5;
   bool windows = storey > 0.05 && bay > 0.05 && style > 0.5 && (style < 3.5 || style > 5.5);
   float fromEnd = bays > 0.5 ? min(q.x, bays * bay - q.x) : 9.0;
   float top = storey > 0.05 && floors > 0.5 ? ground + floors * storey - q.y : 9.0;
@@ -104,6 +113,7 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   float pipe = 1.0 - smoothstep(${two(T.pipe)}, beside);
   float eaves = 1.0 - smoothstep(${two(T.eaves)}, top);
   float foot = 1.0 - smoothstep(${two(T.foot)}, q.y);
+  if (plinth) foot = ${f(T.plinth.loss)} * (1.0 - smoothstep(${two(T.plinth.reach)}, down));
   float sill = under > 0.0 && under < 0.7 ? (1.0 - smoothstep(0.1, 0.45, abs(side))) * (1.0 - smoothstep(0.2, 0.7, under)) : 0.0;
   float place = max(max(corner, pipe), max(max(0.78 * eaves, foot), ${f(T.sill)} * sill));
   if (low && shop > 0.5) place *= ${f(T.loss.shop)};
@@ -123,7 +133,12 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
     upright = abs(fract(q.x / (2.0 * bay) + 0.5) - 0.5) * 2.0 * bay;
     joint = 1.0 - smoothstep(0.02, 0.32, min(min(up, below), upright));
   }
-  float inside = slab ? noise + ${f(T.slab.joint)} * max(joint, 0.7 * max(corner, foot)) - (${f(T.slab.from)} - ${f(T.loss.more)} * state) : noise + ${f(T.loss.place)} * place - (${f(T.loss.from)} - ${f(T.loss.more)} * state);
+  float inside = slab ? noise + ${f(T.slab.joint)} * max(joint, 0.7 * max(corner, foot)) - (${f(T.slab.from)} - ${f(T.loss.more)} * state) : noise + ${f(T.loss.place)} * place - (${f(T.loss.from)} - ${f(T.loss.more)} * state - ${f(T.loss.old)} * smoothstep(${two(T.loss.oldAt)}, state) + ${f(T.loss.ease)} * max(state - 1.0, 0.0));
+  if (plinth) inside = min(inside, 0.5 * (${f(T.plinth.reach[1])} - down));
+#ifndef ${WORN_LITE}
+  // From afar the crumbs go, whole: where the blurred noise is well under the edge there is no patch.
+  if (fine > ${f(T.crumb.from[0])}) inside = min(inside, inside + ${f(T.weight[1])} * (texture2D(${WEAR_SAMPLER}, q / ${f(W.brick.size[1])} + house, ${f(T.crumb.blur)}).g - s2.g) + ${f(T.crumb.slack)} + 0.2 * (1.0 - smoothstep(${two(T.crumb.from)}, fine)));
+#endif
   inside = min(inside, ${f(W.kept.rise)} * (open - ${f(T.keep)}));
   float soft = max(${f(0.6 * W.kept.rise)} * fine, 0.001);
   float off = smoothstep(-soft, soft, inside) * seen;
@@ -132,6 +147,7 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   float wet = min(${f(T.damp[0])} + ${f(T.damp[1])} * state, ${f(T.damp[2])});
   float level = q.y + (s2.r - 0.5) * ${f(W.damp.ragged)} + (runs - 0.5) * 0.12;
   float damp = 0.35 * (1.0 - smoothstep(0.0, ${f(W.damp.haze)}, level)) + 0.65 * (1.0 - smoothstep(${two(W.damp.edge)}, level));
+  if (plinth) damp = 1.0 - smoothstep(0.1, 0.3, down + 0.5 * (s2.r - 0.5) + 0.12 * (runs - 0.5));
   float by = beside + (s2.g - 0.5) * 0.35;
   damp = max(damp, 0.4 * (1.0 - smoothstep(0.1, ${f(W.damp.pipeHaze)}, by)) + 0.6 * (1.0 - smoothstep(${two(W.damp.pipeEdge)}, by)));
 #ifndef ${WORN_LITE}
@@ -144,9 +160,10 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   // The runs of water under the cornice.
   float drip = smoothstep(${f(W.streak.from)}, ${f(W.streak.to)}, runs) * (1.0 - smoothstep(0.35 * ${f(T.runs.long[0])}, ${f(T.runs.long[0])} + ${f(T.runs.long[1])} * s2.r, top)) * min(state, 1.5);
   k *= mix(vec3(1.0), vec3(${two(W.streak.tint)}), ${f(T.runs.much)} * drip);
-  // The paint rubbed off in strokes, by the corners and the foot.
-  float rubbed = coatLaid(coatRead(q / 3.7 + 1.7 * house + 0.37), clamp((${f(T.rub[1])} + ${f(T.rub[2])} * max(max(corner, foot), sill)) * min(state, 1.5), 0.0, 0.9));
-  k *= 1.0 + ${f(T.rub[0])} * rubbed * (1.0 - smoothstep(0.03, 0.075, fine));
+  // The paint rubbed off in upright strokes, close by the corners, the plinth and the sills.
+  float rubAt = min(plinth ? 9.0 : min(fromEnd, windows || !low ? q.y - ${f(T.plinth.top)} : 9.0), under > 0.0 && side < 0.1 ? under : 9.0);
+  float rubbed = coatLaid(coatRead(q / vec2(${two(T.rub.size)}) + 1.7 * house + 0.37), ${f(T.rub.share)} * (1.0 - smoothstep(${two(T.rub.reach)}, rubAt)));
+  k *= 1.0 + mix(${two(T.rub.light)}, smoothstep(${two(T.rub.state)}, state)) * rubbed * (1.0 - smoothstep(0.03, 0.075, fine));
   float crack = ${tex(`q / ${f(W.crack.size)}`)}.b;
   float s = clamp(0.7 * fwidth(crack), 0.02, 0.45);
   k *= 1.0 - ${f(T.crack.dark)} * smoothstep(${f(W.kept.line)} - s, ${f(W.kept.line)} + s, crack) * smoothstep(${two(T.crack.from)}, inside) * min(0.4 + state, 1.0) * step(0.04, open);
@@ -158,11 +175,15 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   if (slab) {
     // A chip shows the rough inside of the slab and its rods; water draws their rust down from the joints.
     float chip = ${f(T.slab.chip[0])} + ${f(T.slab.chip[1])} * s2.r;
-    k = mix(k, vec3(chip), off);
+    k = mix(k, vec3(pow(chip, mix(${f(W.night)}, 1.0, night))), off);
     float rod = abs(fract(q.y / ${f(T.slab.rod)} + house) - 0.5) * ${f(T.slab.rod)};
     rust = off * smoothstep(0.012, 0.03, inside) * (1.0 - smoothstep(0.011, 0.011 + fine, rod));
-    float run = smoothstep(0.7 - 0.07 * state, 0.8, ${tex("q / vec2(0.8, 7.0)")}.g) * (1.0 - smoothstep(0.1, 0.35 + 1.3 * s2.r, below));
-    run = max(run, smoothstep(0.62 - 0.07 * state, 0.75, s2.r) * (1.0 - smoothstep(0.03, 0.1, upright)));
+    float drop = ${tex("q / vec2(0.8, 7.0)")}.g;
+    float run = smoothstep(0.7 - 0.07 * state, 0.8, drop) * (1.0 - smoothstep(0.1, 0.35 + 1.3 * s2.r, below));
+    // Down an upright joint it runs a metre or two, wide and narrow by turns, and stops.
+    float wide = smoothstep(${two(T.slab.run.from)}, ${tex(`vec2(0.31 * floor(q.x / (2.0 * bay) + 0.5) + 0.17, q.y / ${f(T.slab.run.tile)})`)}.r + 0.05 * state);
+    float edge = upright - ${f(T.slab.run.half)} * wide + ${f(T.slab.run.fray)} * (0.6 - drop);
+    run = max(run, step(0.02, wide) * (1.0 - smoothstep(-max(fine, 0.008), max(fine, 0.008), edge)));
     rust = max(rust, ${f(T.slab.cover)} * run * step(0.02, open)) * seen;
   }
   k = mix(vec3(1.0), k, seen);
@@ -172,13 +193,18 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
     if (rust <= 0.0) return worn;
     wearBare = rust;
     wearClay = rust;
+    wearKiln = ${f(T.slab.night)};
     wearBrick = ${screen(T.slab.rust)};
     return mix(worn, wearBrick, rust);
   }
   if (off <= 0.0) return worn;
 
   float warm = 1.0 - smoothstep(${two(W.warm.from)}, hue.b / max(hue.r, 0.001));
-  vec3 brick = wearBricks(q, px) * pow((1.0 - damp) * (0.78 + 0.44 * s2.r), ${GAMMA});
+  vec3 brick = wearBricks(q, px);
+  float shade = pow((1.0 - damp) * (0.78 + 0.44 * s2.r), ${GAMMA});
+  // On a house the neons turn red: a redder brick in a joint of a warm sand, or it was an olive net on a wall as light.
+  vec3 ember = (brick + wearSeam * (${screen(T.ember.joint)} - ${screen(W.brick.joint)})) * vec3(${two(T.ember.turn)}) * shade;
+  brick *= shade;
 #ifndef ${WORN_LITE}
   // The upper edge of the plaster throws its shade on the brick.
   vec2 lip = q + wearLamp(n, night) * ${f(W.lip.high)};
@@ -189,8 +215,10 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   wearBare = off;
   wearClay = off;
   wearBrick = brick;
-  wearKiln = ${f(T.brick)} * mix(1.0, ${f(W.warm.brick)}, warm);
-  wearTone = mix(wearTone, vec3(1.0 + wearSeam * mix(${two(W.brick.seam)}, warm)), off);
+  wearKiln = ${f(T.brick)} * (plinth ? ${f(T.plinth.brick)} : 1.0) * mix(1.0, ${f(W.warm.brick)}, warm);
+  float seam = 1.0 + wearSeam * mix(${two(W.brick.seam)}, warm);
+  wearTone = mix(wearTone, vec3(seam), off);
+  wearEmber = vec4(ember, ${f(T.ember.light)} * (1.0 + wearSeam * ${f(T.ember.seam)} * (1.0 - ${f(T.ember.far[2])} * smoothstep(${two(T.ember.far.slice(0, 2))}, fine))) / seam);
   wearDay = mix(wearDay, vec2(mix(max(1.0, mix(${f(W.day.shade.brick)}, ${f(W.day.shade.warm)}, warm) * plaster / ${f(BRICK_LIGHT)}), 1.0, night), mix(${f(W.day.brick ** (1 / FILM.gamma))}, 1.0, night)), off);
   dim = mix(dim, 1.0, off);
   return mix(worn, brick, off);
