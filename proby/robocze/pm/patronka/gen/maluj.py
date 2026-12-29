@@ -2,7 +2,7 @@
 import json, numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter as gf, binary_dilation as bd, binary_erosion as be, binary_closing as bc, binary_opening as bo, median_filter as mf, distance_transform_edt as dt
-WOR=(4.26,6.12); SK=6.; X0,Y0=323.9-.25*SK,.99+.735*SK   # metry obrazu i jego lewy dolny róg w świecie
+WOR=(4.26,6.12); SK=6.; X0,Y0=324.02-.25*SK,.99+.735*SK   # metry obrazu i jego lewy dolny róg w świecie
 OKNA=((321.0,323.17),(324.60,326.30))                    # okna z ramami: przerwy między filarami
 b=np.asarray(Image.open('g/mural-barwa.png').convert('RGBA')).astype(float); l=np.asarray(Image.open('g/mural-swiatlo.png').convert('L')).astype(float)/255
 D,N,I=(np.load(f'g/m-{k}.npy') for k in('Depth','Normal','IndexOB')); D=D[...,0]; I=I[...,0]; N=N[...,:3]
@@ -27,7 +27,7 @@ smug=gf(np.random.default_rng(11).random((H,W)),(46,3)); smug=(smug-smug.mean())
 t=np.zeros((H,W,3)); t[:]=(.085,.10,.235); s2=(ym-.55*xm)%1.5; pas=s2<.62; t[pas]=(.17,.135,.34); t[pas&(s2<.20)&(ras>.62)]=(.085,.10,.235); t[np.abs(s2-.62)<.022]=(.80,.47,.20); t*=(1+.05*s30.clip(-2,2))[...,None]
 o=np.where(fig[...,None],cc,t); o[gl|obw]=(.05,.045,.085)
 # pole farby: języki pędzla u dołu i na bokach, u góry pod gzymsem równo
-dol=np.where((swx<323.17),8.40,6.95)+.10*(swx-324)+.11*smug+.04*s9; m=(swy>dol)&(swy<11.42+.025*s9)&(xm>.10+.05*s9+.02*s4)&(xm<4.10+.05*s9+.02*s4)
+dol=np.where((swx<323.17),8.40,6.95)+.10*(swx-324)+.11*smug+.04*s9; m=(swy>dol)&(swy<11.42+.025*s9)&(xm>.10+.05*s9+.02*s4)&(xm<4.12+.05*s9+.02*s4)
 brz=dt(np.pad(m,1))[1:-1,1:-1]*WOR[0]/W   # metry od brzegu farby
 chron=bd(np.isin(G,('glowa','wszczep','proteza'))|((G=='wlosy')),iterations=10)
 odp=(sz(15,21)+.35*s9+.12*s4>1.75+1.1*np.clip(brz/.6,0,1))&~chron; m&=~odp

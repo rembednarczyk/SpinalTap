@@ -1,0 +1,145 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v3-ciala/mut.json",
+ "ref": "HEAD",
+ "sha": "38489f6bed0dc6360c6242c5ae0a010b88c4fb44",
+ "baseline": {
+  "files": 5,
+  "tests": 48,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "nogi wisza 3 cm",
+   "file": "packages/engine/src/renderer/clips/death-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/death-from-here.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-from-here.test.ts > killed, he falls from the pose he was in (G-2071) gone with its view: nothing jumps and the hips never rise over where they were, whatever he did: AssertionError: crouched, hit front, frame 3: expected 0.15871128098659093 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "123648a0d95644f0"
+  },
+  {
+   "name": "stopy bez wyrownania",
+   "file": "packages/engine/src/renderer/clips/death-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/death-from-here.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-from-here.test.ts > killed, he falls from the pose he was in (G-2071) gone with its view: nothing jumps and the hips never rise over where they were, whatever he did: AssertionError: reels, hit head, frame 0: expected 0.15042560977589226 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "5db055b9f3fe2281"
+  },
+  {
+   "name": "palce zostaja z pozy smierci",
+   "file": "packages/engine/src/renderer/clips/death-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 48,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "af3a449b566784f7"
+  },
+  {
+   "name": "rece puszczone po 0,2 s",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 48,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "c9871969a522ec8c"
+  },
+  {
+   "name": "skip po staremu na innym wzroscie",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 48,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "35ca5527f4b12015"
+  }
+ ],
+ "stopped": null
+}
