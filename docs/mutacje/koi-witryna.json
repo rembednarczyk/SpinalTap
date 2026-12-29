@@ -1065,15 +1065,15 @@
   {
    "nazwa": "światło przy ścianie ×0,5",
    "plik": "packages/engine/src/renderer/koi-sign.ts",
-   "tekst": "close: 0.3",
-   "zamiana": "close: 0.15",
+   "tekst": "close: 0.15",
+   "zamiana": "close: 0.075",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "światło przy ścianie ×3",
    "plik": "packages/engine/src/renderer/koi-sign.ts",
-   "tekst": "close: 0.3",
-   "zamiana": "close: 0.9",
+   "tekst": "close: 0.15",
+   "zamiana": "close: 0.45",
    "oczekiwanie": "pada"
   },
   {
@@ -1091,10 +1091,17 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "rdzeń różu jak dawniej",
+   "nazwa": "rdzeń różu prawie biały jak przed poprawką koloru",
    "plik": "packages/engine/src/renderer/koi-sign.ts",
-   "tekst": "\"#ffeef7\"",
-   "zamiana": "\"#ffd0e8\"",
+   "tekst": "\"#ffc4e4\"",
+   "zamiana": "\"#ffeef7\"",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "środek różu jaśniejszy jak przed poprawką koloru",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "\"#ff98cc\"",
+   "zamiana": "\"#ffb0da\"",
    "oczekiwanie": "pada"
   },
   {

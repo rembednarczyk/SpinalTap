@@ -134,6 +134,11 @@ describe("the sign", () => {
     expect(line(-3.4) - line(-1.2)).toBeGreaterThan(0.05);
     expect(line(-3.4) - line(-1.2)).toBeLessThan(0.12);
     expect(line(1.1) - line(-1.2)).toBeGreaterThan(0.05);
+    // One and a half waves on seven metres: down, up and down again through its middle height.
+    const ys = [...crest].sort((a, b) => a.u - b.u).map((t) => t.y);
+    const middle = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const sides = ys.map((y) => y - middle).filter((d) => Math.abs(d) > 0.02).map(Math.sign);
+    expect(sides.filter((d, i) => i > 0 && d !== sides[i - 1])).toEqual([-1, 1, -1]);
     const letters = thick.filter((t) => t.u < 1.85);
     const n = letters.filter((t) => t.u < -2.7).map((t) => t.y);
     // The N, at most a tenth lower than the 0.56 m the user saw.
@@ -290,7 +295,7 @@ describe("the sign in the game", () => {
     expect(p[2]).toBeCloseTo(own[2]!, 5);
   });
 
-  it("lights the street and the wall in the plate's colour and place, 0.55 of it, and 0.3 of the more right by it", () => {
+  it("lights the street and the wall in the plate's colour and place, 0.55 of it, and 0.15 of the more right by it", () => {
     const r = nullRenderer({ look: FULL });
     const { stage, materials } = r as unknown as { stage: Stage; materials: never };
     const at = new Vector3(prop.center.x, prop.center.y, prop.center.z);
@@ -299,12 +304,12 @@ describe("the sign in the game", () => {
     expect(light).toEqual(buildNeon(stage.scene, "plate", plate, at).light);
     const [own, whole] = [propSources(plate, sign.light!, at), propSources(plate, light, at)];
     expect(whole.length).toBeGreaterThan(5);
-    own.forEach((s, i) => expect({ ...s, power: s.power / whole[i]!.power }).toEqual({ ...whole[i]!, power: expect.closeTo(s.reach < 5 ? 0.3 : 0.55, 6) }));
+    own.forEach((s, i) => expect({ ...s, power: s.power / whole[i]!.power }).toEqual({ ...whole[i]!, power: expect.closeTo(s.reach < 5 ? 0.15 : 0.55, 6) }));
     expect(thrown).toBeDefined();
     expect(sign.glowing.map((m) => m.name)).toEqual(["sign-tubes"]);
   });
 
-  it("has a hot core in its tubes, a third of their width, the coral on the coral's row", () => {
+  it("has a hot core in its tubes, a third of their width and pink in the letters, not white, the coral on the coral's row", () => {
     const canvases = globalThis as { OffscreenCanvas?: unknown };
     const old = canvases.OffscreenCanvas;
     const { stage, materials } = nullRenderer({ look: FULL }) as unknown as { stage: Stage; materials: never };
@@ -330,7 +335,7 @@ describe("the sign in the game", () => {
       expect(share(2), row).toBeLessThan(0.38);
       expect(share(0), row).toBeGreaterThan(0.3);
       expect(share(0), row).toBeLessThan(0.45);
-      expect([...new Set(band.map((p) => p.color))].slice(0, 3), row).toEqual(row === "coral" ? ["#d61200", "#d64111", "#d6b79f"] : ["#d63d83", "#d687b1", "#d6c5ce"]);
+      expect([...new Set(band.map((p) => p.color))].slice(0, 3), row).toEqual(row === "coral" ? ["#d61200", "#d64111", "#d6b79f"] : ["#d63d83", "#d66fa3", "#d69bbb"]);
     }
   });
 });

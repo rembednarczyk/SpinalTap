@@ -16,12 +16,12 @@ const PLATE_OUT = 0.06;
 export const isKoiSign = (v: Neon): boolean => v.label === "NEON KOI" && v.facing === "z+";
 
 /** Of what a plate of its size throws on the street and the wall, and of the more of it right by the plate: less, or the letters drown in their own pink. */
-const THROWN = { board: 0.55, close: 0.3 } as const;
+const THROWN = { board: 0.55, close: 0.15 } as const;
 /** How strong the halo round its tubes is (a plate's: 1): from 40 m the whole one lay over the wall between the letters. */
 const HALO = 0.16;
 
-/** The tubes' colours across them, from the edge to the core: the carp's coral and its pink. */
-const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff66ac", "#ffb0da", "#ffeef7"] } as const;
+/** The tubes' colours across them, from the edge to the core: the carp's coral and its pink, which stays pink at the core: the picture's own glow lightens it, and a paler one was white. */
+const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff66ac", "#ff98cc", "#ffc4e4"] } as const;
 
 /** A colour without the halo's share: the material's own `HALO` goes over the texture on the picture, and through it into the glow layer. */
 const paint = (hex: string): string => `#${[1, 3, 5].map((i) => Math.max(0, parseInt(hex.slice(i, i + 2), 16) - Math.round(255 * HALO)).toString(16).padStart(2, "0")).join("")}`;
