@@ -1,7 +1,6 @@
 import { FILM, SEEN } from "../src/npr/film-curve";
 import { FACADE_GLSL } from "../src/npr/toon-city";
 import { PAINT_SAMPLER } from "../src/npr/wall-paint";
-import { WALL_TOWN_GLSL } from "../src/npr/wall-town";
 import { WALL_WEAR, WALL_WEAR_GLSL, WALL_WORN_AIR_GLSL, WALL_WORN_DAY_GLSL, WEAR_SAMPLER, WORN, WORN_LITE } from "../src/npr/wall-wear";
 import { WORN_MARK, type WallCode, wallAlpha } from "../src/npr/worn-mark";
 import { trimMeta, wallMeta } from "../src/renderer/mapcity/facade-frame";
@@ -21,20 +20,19 @@ export interface Patterns {
   readonly coat: number;
 }
 const EVEN: Patterns = { coarse: 0.5, fine: 0.5, crack: 0, net: 0, coat: 0 };
-type Drawn = Partial<Patterns> | ((u: number, v: number, sampler: string, blur: number) => Partial<Patterns>);
+type Drawn = Partial<Patterns> | ((u: number, v: number, sampler: string) => Partial<Patterns>);
 
 let drawn: Drawn = {};
 let px: Vec = [0.001, 0.001];
-let looks: { readonly sampler: string; readonly at: Vec; readonly blur: number }[] = [];
+let looks: { readonly sampler: string; readonly at: Vec }[] = [];
 /** What `fwidth` gives a single number: how fast a pattern changes from pixel to pixel. */
 let steep = 0;
 
-const texel = (sampler: Value, uv: Value, bias?: Value): Value => {
+const texel = (sampler: Value, uv: Value): Value => {
   const name = sampler === 1 ? WEAR_SAMPLER : PAINT_SAMPLER;
   const [u, v] = uv as number[];
-  const blur = typeof bias === "number" ? bias : 0;
-  looks.push({ sampler: name, at: [u!, v!], blur });
-  const p = { ...EVEN, ...(typeof drawn === "function" ? drawn(u!, v!, name, blur) : drawn) };
+  looks.push({ sampler: name, at: [u!, v!] });
+  const p = { ...EVEN, ...(typeof drawn === "function" ? drawn(u!, v!, name) : drawn) };
   return sampler === 1 ? [p.coarse, p.fine, p.crack, p.net] : [0.5, 0.5, 0.5, p.coat];
 };
 const extern = {
@@ -49,7 +47,7 @@ const AFTER = `vec3 dayOf(vec3 albedo, float moon) {\n${WALL_WORN_DAY_GLSL}\n  r
 const programs = new Map<string, GlslProgram>();
 const programOf = (defines: readonly string[]): GlslProgram => {
   const key = defines.join(" ");
-  const made = programs.get(key) ?? glslProgram(HASH + PARTS + WALL_WEAR_GLSL + WALL_TOWN_GLSL + AFTER, [WORN, "FACADE", ...defines], extern);
+  const made = programs.get(key) ?? glslProgram(HASH + PARTS + WALL_WEAR_GLSL + AFTER, [WORN, "FACADE", ...defines], extern);
   programs.set(key, made);
   return made;
 };
