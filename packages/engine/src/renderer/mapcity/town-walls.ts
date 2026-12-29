@@ -28,7 +28,7 @@ const wallOf = (f: FacadeFrame): TownWall | null => {
 /** How worn a house is, 0 (kept) .. 2: its district's state at its middle (`wallStateAt`), a quarter more or less by its look. */
 export const townState = (f: FacadeFrame): number => {
   const { b } = f;
-  if (b.use === "church" || b.lifted || b.canopy || f.style.tower || f.style.freeTower || b.kept) return 0;
+  if (b.use === "church" || b.lifted || b.canopy || f.style.tower || f.style.freeTower || b.mapped?.kept) return 0;
   const reach = NEAR_REMEMBRANCE;
   if (b.remembrance?.some((r) => b.ring.some((p, i) => {
     const q = b.ring[(i + 1) % b.ring.length]!;

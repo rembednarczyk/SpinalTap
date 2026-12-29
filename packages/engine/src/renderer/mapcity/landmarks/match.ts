@@ -88,6 +88,8 @@ export const keptAt = (x: number, z: number, corners: number): boolean => kept(x
 export interface MappedWall {
   readonly material?: WallMaterial;
   readonly wallColour?: string;
+  /** A landmark, a church, a public or a listed house (`keptAt`): its walls are kept, whatever its district (ADR-0143 P3a-3). */
+  readonly kept?: true;
 }
 
 const walls = keyedAt((c) =>

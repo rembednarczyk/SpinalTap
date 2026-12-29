@@ -4,6 +4,7 @@ import { NEON, NEON_GLSL } from "../src/npr/neon-look";
 import { FACADE_GLSL } from "../src/npr/toon-city";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { WORN, WORN_LITE } from "../src/npr/wall-wear";
+import { townAlpha } from "../src/npr/town-mark";
 import { WORN_MARK, wallAlpha } from "../src/npr/worn-mark";
 import { trimMeta, wallMeta } from "../src/renderer/mapcity/facade-frame";
 import { type Value, functionText, glslProgram } from "./glsl-functions";
@@ -75,9 +76,11 @@ describe("a worn wall in the picture", () => {
 
   it("keeps the city's streaks, sills and patches off a worn wall, for it has its own", () => {
     const paint = glslProgram([/* the noise it reads */ "float vnoise(vec2 p) {\n  return 1.0;\n}\nfloat hash(vec2 p) {\n  return 0.5;\n}\n", ...["float facadeMaterial(", "void facadeDecode(", "float facadeWindow(", "vec3 facadePaint("].map((s) => functionText(FACADE_GLSL, s))].join("\n"), ["FACADE", WORN]);
-    const at = (meta: readonly number[], y: number) => (paint.call("facadePaint", [[0.5, 0.5, 0.5], [3, y], [...meta], [0, 0, 1], [3, y, 0], 5]).value as number[])[0]!;
+    const at = (meta: readonly number[], y: number, alpha = 0.93) => (paint.call("facadePaint", [[0.5, 0.5, 0.5], [3, y], [...meta], [0, 0, 1], [3, y, 0], 5], { vColor: [1, 1, 1, alpha] }).value as number[])[0]!;
     expect(at(WORN_META, 7)).toBe(0.5);
     expect(at([X, Y], 7)).toBeLessThan(0.5);
+    // A house without such a front keeps the city's own under its wear.
+    expect(at(WORN_META, 7, townAlpha(1, "plaster", 3))).toBe(at([X, Y], 7));
     // The dark of the plinth stays; a pane of the superstructures is none of them.
     expect(at(WORN_META, 0.5)).toBeCloseTo(0.35, 6);
     expect(at([X, Y + 4096], 7)).toBeLessThan(0.5);
@@ -109,8 +112,8 @@ describe("what goes by the marks of a wall", () => {
     const program = (defines: readonly string[]) => glslProgram(parts + NEON_GLSL, [NEON, "FACADE", WORN, ...defines], { texture: (): Value => [0, 0, 0, 0] });
     const [full, lite] = [program([]), program([WORN_LITE])];
     // Beside a window's jamb: 6 cm off the pane, which ends at 0.7 of a bay of 3 m.
-    const at = (p: typeof full, meta: readonly number[], dist: number) => p.call("neonStucco", [[2.16, 5.3], [...meta], [0, 0, 1], dist], { neonField: 0, neonAt: [0, 12, 0, 1] }).value as number;
+    const at = (p: typeof full, meta: readonly number[], dist: number, alpha = 0.93) => p.call("neonStucco", [[2.16, 5.3], [...meta], [0, 0, 1], dist], { neonField: 0, neonAt: [0, 12, 0, 1], vColor: [1, 1, 1, alpha] }).value as number;
     expect([at(full, WORN_META, 17), at(full, WORN_META, 29), at(full, WORN_META, 41)]).toEqual([0, expect.closeTo(0.5, 6), 1]);
-    expect([at(full, [X, Y], 5), at(lite, WORN_META, 5)]).toEqual([1, 1]);
+    expect([at(full, [X, Y], 5), at(lite, WORN_META, 5), at(full, WORN_META, 5, townAlpha(1, "plaster", 3))]).toEqual([1, 1, 1]);
   });
 });

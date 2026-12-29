@@ -14,7 +14,7 @@ export const TOWN_WEAR = {
   far: [95, 150],
   near: [55, 90],
   /** The plaster is off where the noise is over \`from\` less \`more\` for a whole of the state; at the places it goes first so much sooner; a shop's ground floor has so much of that. */
-  loss: { from: 1.0, more: 0.1, place: 0.11, shop: 0.4 },
+  loss: { from: 0.99, more: 0.1, place: 0.14, shop: 0.4 },
   /** The weights of the noises of 11 m, of 2.7 m and of 0.9 m: the last one frays the edge. */
   weight: [0.66, 0.28, 0.06],
   /** Where it goes first (m from the wall's end, from the drainpipe, under the cornice, up from the foot), and how much a corner of a sill counts. */
@@ -30,14 +30,14 @@ export const TOWN_WEAR = {
   crack: { dark: 0.5, from: [-0.17, -0.07] },
   /** The damp: at state 0, more of it for a whole of the state, and at the most. */
   damp: [0.16, 0.2, 0.5],
-  /** The runs of water under the cornice: how much of them, on a phone, how far down (m, and more by the noise). */
-  runs: { much: 0.42, phone: 0.3, long: [0.9, 1.6] },
+  /** The runs of water under the cornice: how much of them, how far down (m, and more by the noise); none on a phone. */
+  runs: { much: 0.42, long: [0.9, 1.6] },
   /** Rubbed paint: how light, its share on the open wall and more of it at the corners and the foot. */
-  rub: [0.32, 0.08, 0.34],
+  rub: [0.26, 0.06, 0.34],
   /** How light the brick is over the fronts' own. */
-  brick: 1.22,
+  brick: 1.4,
   /** The slabs: from which noise they chip and how much sooner at a joint, how dark a chip is, how far apart its rods are (m), the rust and how much of it covers. */
-  slab: { from: 1.03, joint: 0.15, chip: [0.42, 0.4], rod: 0.21, rust: "#7a4436", cover: 0.62 },
+  slab: { from: 1.03, joint: 0.15, chip: [0.62, 0.36], rod: 0.21, rust: "#7a4436", cover: 0.62 },
 } as const;
 
 const T = TOWN_WEAR;
@@ -75,7 +75,12 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   float fine = max(px.x, px.y);
   vec4 s1 = ${tex(`q / ${f(W.brick.size[0])}`)};
   vec4 s2 = ${tex(`q / ${f(W.brick.size[1])}`)};
+#ifdef ${WORN_LITE}
+  // A phone has the foot's damp and what is bare, no runs of water: a third of the reads less.
+  float runs = 0.5;
+#else
   float runs = ${tex(`q / vec2(${two(W.streak.size)})`)}.g;
+#endif
 
   // Where on the wall: from its end, its pipe, the cornice, the glass (m).
   float ground = storey * 1.25;
@@ -100,7 +105,7 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   float eaves = 1.0 - smoothstep(${two(T.eaves)}, top);
   float foot = 1.0 - smoothstep(${two(T.foot)}, q.y);
   float sill = under > 0.0 && under < 0.7 ? (1.0 - smoothstep(0.1, 0.45, abs(side))) * (1.0 - smoothstep(0.2, 0.7, under)) : 0.0;
-  float place = max(max(corner, pipe), max(max(0.9 * eaves, foot), ${f(T.sill)} * sill));
+  float place = max(max(corner, pipe), max(max(0.78 * eaves, foot), ${f(T.sill)} * sill));
   if (low && shop > 0.5) place *= ${f(T.loss.shop)};
 
   float noise = ${f(T.weight[0])} * s1.r + ${f(T.weight[1])} * s2.g;
@@ -129,15 +134,15 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   float damp = 0.35 * (1.0 - smoothstep(0.0, ${f(W.damp.haze)}, level)) + 0.65 * (1.0 - smoothstep(${two(W.damp.edge)}, level));
   float by = beside + (s2.g - 0.5) * 0.35;
   damp = max(damp, 0.4 * (1.0 - smoothstep(0.1, ${f(W.damp.pipeHaze)}, by)) + 0.6 * (1.0 - smoothstep(${two(W.damp.pipeEdge)}, by)));
+#ifndef ${WORN_LITE}
   float past = side - ${f(W.damp.sillOff)} + (0.6 * s2.g + 0.4 * runs - 0.5) * ${f(2 * W.damp.sillWander)};
   damp = max(damp, 0.7 * smoothstep(0.0, 0.1, under) * (1.0 - smoothstep(0.2, ${f(W.damp.sillLong[1])}, under + 0.8 * (s2.r - 0.5))) * (1.0 - smoothstep(0.03, ${f(W.damp.sillWide)}, abs(past))) * step(under, 3.0));
+#endif
   damp *= wet;
   vec3 k = 1.0 - damp * vec3(${two(W.damp.tint)});
+#ifndef ${WORN_LITE}
   // The runs of water under the cornice.
   float drip = smoothstep(${f(W.streak.from)}, ${f(W.streak.to)}, runs) * (1.0 - smoothstep(0.35 * ${f(T.runs.long[0])}, ${f(T.runs.long[0])} + ${f(T.runs.long[1])} * s2.r, top)) * min(state, 1.5);
-#ifdef ${WORN_LITE}
-  k *= mix(vec3(1.0), vec3(${two(W.streak.tint)}), ${f(T.runs.phone)} * drip);
-#else
   k *= mix(vec3(1.0), vec3(${two(W.streak.tint)}), ${f(T.runs.much)} * drip);
   // The paint rubbed off in strokes, by the corners and the foot.
   float rubbed = coatLaid(coatRead(q / 3.7 + 1.7 * house + 0.37), clamp((${f(T.rub[1])} + ${f(T.rub[2])} * max(max(corner, foot), sill)) * min(state, 1.5), 0.0, 0.9));
@@ -156,7 +161,7 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
     k = mix(k, vec3(chip), off);
     float rod = abs(fract(q.y / ${f(T.slab.rod)} + house) - 0.5) * ${f(T.slab.rod)};
     rust = off * smoothstep(0.012, 0.03, inside) * (1.0 - smoothstep(0.011, 0.011 + fine, rod));
-    float run = smoothstep(${f(0.66)} - 0.07 * state, 0.8, ${tex("q / vec2(0.8, 7.0)")}.g) * (1.0 - smoothstep(0.1, 0.35 + 1.3 * s2.r, below));
+    float run = smoothstep(0.7 - 0.07 * state, 0.8, ${tex("q / vec2(0.8, 7.0)")}.g) * (1.0 - smoothstep(0.1, 0.35 + 1.3 * s2.r, below));
     run = max(run, smoothstep(0.62 - 0.07 * state, 0.75, s2.r) * (1.0 - smoothstep(0.03, 0.1, upright)));
     rust = max(rust, ${f(T.slab.cover)} * run * step(0.02, open)) * seen;
   }

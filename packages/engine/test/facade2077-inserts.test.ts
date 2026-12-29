@@ -362,7 +362,7 @@ describe("the marks of a worn wall", () => {
     expect(alphas.filter((a) => codes.has(a))).toHaveLength(4 * runs);
   });
 
-  it("are on no house off the table and on no monument, and on none without the fronts", () => {
+  it("off the table are the city's own alone, none on a monument, and none without the fronts", () => {
     const { frames } = clinicCell();
     const others = frames.filter((f) => !designOf(f));
     const [sink, far, plain] = [new MeshSink(), new MeshSink(), new MeshSink()];
@@ -371,7 +371,7 @@ describe("the marks of a worn wall", () => {
     planFarSolids(plain, frames, false);
     for (const s of [sink, far, plain]) {
       expect(s.vertexCount).toBeGreaterThan(500);
-      for (let i = 0; i < s.vertexCount; i++) expect(s.uvs2[2 * i + 1]!).toBeLessThan(WORN_MARK);
+      for (let i = 0; i < s.vertexCount; i++) if (s === plain || !(s.colors[4 * i + 3]! > 0.9865 && s.colors[4 * i + 3]! < 0.9995)) expect(s.uvs2[2 * i + 1]!).toBeLessThan(WORN_MARK);
     }
     const before = [...sink.uvs2];
     wornWalls(sink, 0, others[0]!);
