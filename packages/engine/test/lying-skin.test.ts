@@ -33,7 +33,8 @@ const lowest = (d: Dressed): { low: number; rest: number; trunk: number; boot: n
   const p = new Vector3();
   for (const m of d.meshes as AbstractMesh[]) {
     const bones = m.skeleton?.bones;
-    if (!bones || m.metadata?.toonSource?.source?.part === "hair") continue;
+    // The backpack (G-2149) goes into the ground under a back that lies on it: raised by its depth the figure would hang over it.
+    if (!bones || m.metadata?.toonSource?.source?.part === "hair" || m.name.endsWith("-pack")) continue;
     m.skeleton!.prepare(true);
     const [at, world, of, share] = [m.getPositionData(true)!, m.computeWorldMatrix(true), m.getVerticesData("matricesIndices")!, m.getVerticesData("matricesWeights")!];
     for (const i of new Set(m.getIndices()!)) {
