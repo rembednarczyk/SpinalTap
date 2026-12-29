@@ -44,6 +44,11 @@ class Field:
         q = np.array([self.at[k] for k in ('L_Foot', 'L_LowerLeg', 'L_UpperLeg')])
         return np.interp(y, q[:, 1], -q[:, 0]), np.interp(y, q[:, 1], q[:, 2])
 
+    def axis_now(self, y):
+        """The same after the field: the bones stand out with the legs."""
+        cx, cz = self.axis(y)
+        return cx + self.f['leg'](y), cz
+
     def __call__(self, p, legs=False):
         """Points moved; `legs`: these are trousers, whose girth grows too."""
         p, f, a = p.astype(float).copy(), self.f, self.at
