@@ -149,8 +149,8 @@
   {
    "nazwa": "G-2186: celuje dalej niż punkt",
    "plik": "packages/sim/src/world/police-driver.ts",
-   "tekst": ": there ? Math.max(along, fold) + look : fold;",
-   "zamiana": ": there ? Math.max(along, fold) + look : along + look;",
+   "tekst": "fold === null || there ? along + look : fold;",
+   "zamiana": "along + look;",
    "testy": [
     "packages/sim/test/police-turn-back.test.ts"
    ],
@@ -159,28 +159,28 @@
   {
    "nazwa": "G-2186: cel w punkcie także na nim",
    "plik": "packages/sim/src/world/police-driver.ts",
-   "tekst": "there ? Math.max(along, fold) + look : fold",
-   "zamiana": "fold",
+   "tekst": "fold === null || there ? along + look : fold;",
+   "zamiana": "fold ?? along + look;",
    "testy": [
     "packages/sim/test/police-turn-back.test.ts"
    ],
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "G-2186: cel liczony od wozu, nie od punktu",
+   "nazwa": "G-2186: krzywizna drogi czytana przez punkt",
    "plik": "packages/sim/src/world/police-driver.ts",
-   "tekst": "Math.max(along, fold) + look",
-   "zamiana": "along + look",
-   "testy": [
-    "packages/sim/test/police-turn-back.test.ts"
-   ],
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "G-2186: krzywizna drogi także na punkcie",
-   "plik": "packages/sim/src/world/police-driver.ts",
-   "tekst": "exact && !there",
+   "tekst": "exact && fold === null",
    "zamiana": "exact",
+   "testy": [
+    "packages/sim/test/police-turn-back.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2186: krzywizna czytana tuż przed punktem",
+   "plik": "packages/sim/src/world/police-driver.ts",
+   "tekst": "exact && fold === null",
+   "zamiana": "exact && !there",
    "testy": [
     "packages/sim/test/police-turn-back.test.ts"
    ],
@@ -475,44 +475,66 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "G-2188: BARRIER_REACH 3 na 1.5",
+   "nazwa": "G-2188: REACH 3.5 na 1.75",
    "plik": "packages/sim/src/content/barrier-index.ts",
-   "tekst": "const BARRIER_REACH = 3;",
-   "zamiana": "const BARRIER_REACH = 1.5;",
+   "tekst": "const REACH = 3.5;",
+   "zamiana": "const REACH = 1.75;",
    "testy": [
     "packages/sim/test/police-solids.test.ts"
    ],
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "G-2188: BARRIER_REACH 3 na 9 (więcej płotów w komórce, tylko koszt)",
+   "nazwa": "G-2188: REACH 3.5 na 10.5 (więcej płotów w komórce, tylko koszt)",
    "plik": "packages/sim/src/content/barrier-index.ts",
-   "tekst": "const BARRIER_REACH = 3;",
-   "zamiana": "const BARRIER_REACH = 9;",
+   "tekst": "const REACH = 3.5;",
+   "zamiana": "const REACH = 10.5;",
    "testy": [
     "packages/sim/test/police-solids.test.ts"
    ],
    "oczekiwanie": "przechodzi"
   },
   {
-   "nazwa": "G-2188: HALF_THICK 0.45 na 0.225",
+   "nazwa": "G-2188: CELL 8 na 4 (wielkość komórki pamięci, tylko koszt)",
    "plik": "packages/sim/src/content/barrier-index.ts",
-   "tekst": "const HALF_THICK = 0.45;",
-   "zamiana": "const HALF_THICK = 0.225;",
+   "tekst": "const CELL = 8;",
+   "zamiana": "const CELL = 4;",
    "testy": [
     "packages/sim/test/police-solids.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "G-2188: CELL 8 na 24 (wielkość komórki pamięci, tylko koszt)",
+   "plik": "packages/sim/src/content/barrier-index.ts",
+   "tekst": "const CELL = 8;",
+   "zamiana": "const CELL = 24;",
+   "testy": [
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "G-2185: SIDE_ROOM 0.4 na 0.2",
+   "plik": "packages/sim/src/world/police-driver.ts",
+   "tekst": "export const SIDE_ROOM = 0.4;",
+   "zamiana": "export const SIDE_ROOM = 0.2;",
+   "testy": [
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-round-parked.test.ts"
    ],
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "G-2188: HALF_THICK 0.45 na 1.35 (więcej płotów w komórce, tylko koszt)",
-   "plik": "packages/sim/src/content/barrier-index.ts",
-   "tekst": "const HALF_THICK = 0.45;",
-   "zamiana": "const HALF_THICK = 1.35;",
+   "nazwa": "G-2185: SIDE_ROOM 0.4 na 1.2",
+   "plik": "packages/sim/src/world/police-driver.ts",
+   "tekst": "export const SIDE_ROOM = 0.4;",
+   "zamiana": "export const SIDE_ROOM = 1.2;",
    "testy": [
-    "packages/sim/test/police-solids.test.ts"
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-round-parked.test.ts"
    ],
-   "oczekiwanie": "przechodzi"
+   "oczekiwanie": "pada"
   },
   {
    "nazwa": "G-2185: bez płotów w clearOfMap",

@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { Simulation, ground } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
-import { foldNear, progressOn, pursue } from "../src/world/police-driver";
+import { stepStage } from "../src/systems/police-stages";
+import { embody } from "../src/systems/police-unit-body";
+import { foldNear, poseOn, progressOn, pursue } from "../src/world/police-driver";
 import { lanePath } from "../src/world/police-lanes";
+import { patrolBeats } from "../src/world/police-patrol";
 import { attitude } from "../src/world/vehicle/frame";
 import { driveCar } from "../src/world/vehicle/step";
 import { lanePose } from "../src/world/traffic";
 import { hitsOf } from "./crash-pace-scene";
 import { FLAT, carOn } from "./police-corner-scene";
-import { carOf, tenOClock, unitOf } from "./police-crew-scene";
+import { carOf, ctxOf, hunted, unitOf as sent, tenOClock } from "./police-crew-scene";
+import { morningOnGrafa, unitOf, way } from "./police-way-scene";
 import { teleportPlayer } from "./helpers";
 
 /*
@@ -67,10 +71,12 @@ describe("a unit on a call where its way turns back at a point (G-2186)", () => 
   });
 
   it("comes up to the point aiming at it, not at the way out beside it", () => {
-    // 1.5 m short of it and 0.1 m left of it: 3 m on lies 1.5 m behind the point, by its car.
     const path = back(0);
-    const car = carOn(path, 38.5, 1, -0.1);
-    expect(Math.abs(pursue(car, path, 38.5, 14, Infinity, 0, undefined, true).steer)).toBeLessThan(0.4);
+    const steer = (s: number, v: number, side: number): number => pursue(carOn(path, s, v, side), path, s, 14, Infinity, 0, undefined, true).steer;
+    // 3 m short of it and 0.4 m left of it: 7.8 m on lies behind its car, to be steered to with all its stick.
+    expect(Math.abs(steer(37, 3, -0.4))).toBeLessThan(0.5);
+    // 1 m short of it on its line: straight on, no curve read across the point.
+    expect(steer(39, 2, 0)).toBeCloseTo(0, 6);
   });
 
   it("tells its way in from its way out by which it faces, up to 5 m apart", () => {
@@ -79,6 +85,27 @@ describe("a unit on a call where its way turns back at a point (G-2186)", () => 
     expect(at(0, Math.PI)).toBeCloseTo(50, 6);
     expect(at(4.5, Math.PI)).toBeCloseTo(54.5, 6);
     expect(at(5.5, Math.PI)).toBeCloseTo(30, 6);
+  });
+
+  it("on a call its step reads its place by which way it faces, on Tessen's hunt by the nearest point alone", () => {
+    // Grafa's lane 60 m on and back a metre to its right: its car on the way in's line, facing back.
+    const lane = way(190);
+    const on = Array.from({ length: 31 }, (_, k) => poseOn(lane, 2 * k));
+    const points = [...on.map((p): [number, number] => [p.x, p.z]), ...on.map((p): [number, number] => [p.x + p.tz, p.z - p.tx]).reverse()];
+    const path = lanePath(points, points.map(() => 12));
+    const along = (on: "call" | "hunt"): number => {
+      const sim = morningOnGrafa();
+      if (on === "hunt") hunted(sim, { x: 0, y: 0, z: 0 });
+      const ctx = ctxOf(sim);
+      const u = unitOf(patrolBeats()[0]!.unit, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", 50, path);
+      const body = embody(ctx, u, 0);
+      const { pos, q, vel } = carOn(path, 52, 2, 0, Math.PI);
+      Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
+      stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
+      return u.along;
+    };
+    expect(Math.abs(along("call") - (path.length - 52))).toBeLessThan(2);
+    expect(along("hunt")).toBeCloseTo(52, 1);
   });
 
   it("at Cicha's end it goes by the bollards on its way to a call", () => {
@@ -98,7 +125,7 @@ describe("a unit on a call where its way turns back at a point (G-2186)", () => 
       sim.step();
       if (c) near = Math.min(near, Math.hypot(c.x + 107.7, c.z - 143.3));
     }
-    const { id, along } = unitOf(sim)!;
+    const { id, along } = sent(sim)!;
     // Round the lane's end and on from it.
     expect(near).toBeLessThan(2);
     expect(along).toBeGreaterThan(20);

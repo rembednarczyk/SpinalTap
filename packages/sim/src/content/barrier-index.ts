@@ -10,22 +10,22 @@ import { barriersNear } from "./world-barriers";
  */
 
 const CELL = 8;
-/** A cell holds the pieces that reach within this of it (m): half a patrol car's diagonal and the room beside it. */
-export const BARRIER_REACH = 3;
-/** The thickest barrier's half (m), a city wall's: a piece reaches this far off its line. */
-const HALF_THICK = 0.45;
+/**
+ * A cell holds the barriers whose line comes within this of it (m): half a patrol car's diagonal, the 0.3 m it keeps beside it
+ * (`police-solids.ts`) and half a city wall's 0.9 m.
+ */
+const REACH = 3.5;
 
 const cells = new TileMemo<string, readonly FurniturePiece[]>();
 
-/** The barriers' pieces that may stand within `BARRIER_REACH` of (x, z), and some further. */
+/** The barriers' pieces that may stand within 3 m of (x, z), and some further. */
 export const barrierPiecesNear = (x: number, z: number): readonly FurniturePiece[] => {
   const [cx, cz] = [Math.floor(x / CELL), Math.floor(z / CELL)];
   const key = `${cx}:${cz}`;
   const known = cells.get(key);
   if (known) return known;
-  const reach = BARRIER_REACH + HALF_THICK;
-  const ids = streetChunksNear({ minX: cx * CELL, maxX: (cx + 1) * CELL, minZ: cz * CELL, maxZ: (cz + 1) * CELL }, reach);
-  const pieces = barriersNear(ids, (cx + 0.5) * CELL, (cz + 0.5) * CELL, CELL / 2 + reach).flatMap((item): FurniturePiece[] => {
+  const ids = streetChunksNear({ minX: cx * CELL, maxX: (cx + 1) * CELL, minZ: cz * CELL, maxZ: (cz + 1) * CELL }, REACH);
+  const pieces = barriersNear(ids, (cx + 0.5) * CELL, (cz + 0.5) * CELL, CELL / 2 + REACH).flatMap((item): FurniturePiece[] => {
     const prism = barrierPrism(item);
     return prism ? [{ x: item.x, z: item.z, r: Math.max(...prism.points.map((p) => Math.hypot(p.x, p.z))), item, prisms: [prism] }] : [];
   });

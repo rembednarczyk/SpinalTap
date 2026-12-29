@@ -393,16 +393,16 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
   const speed = Math.abs(v);
   // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
   const look = cruise <= PASS_SPEED ? PASS_LOOK : call ? lookOn(car, path, along) : lookAhead(speed);
-  // Where its way turns back at a point it aims at that point till it is there, then as far on from it: the one `look` ahead lies by its
-  // car then, its way in and out being one line.
+  // Where its way turns back at a point it aims at that point till it is there: the one `look` ahead lies by its car or behind it then,
+  // its way in and out being one line. Nor is there a curve to steer by.
   const fold = call ? foldNear(path, along, look) : null;
   const there = fold !== null && fold - along <= FOLD.at;
-  const aim = fold === null ? along + look : there ? Math.max(along, fold) + look : fold;
+  const aim = fold === null || there ? along + look : fold;
   const end = offWay(path, aim, aside);
   // On a call it aims on past its way's end the way it runs there, to come to rest straight in its lane, not turned at that point.
   const past = call ? Math.max(0, aim - path.length) : 0;
   const to = { ...end, x: end.x + end.tx * past, z: end.z + end.tz * past };
-  const at = steerAt(car, to, exact && !there ? curveAt(path, along) : null);
+  const at = steerAt(car, to, exact && fold === null ? curveAt(path, along) : null);
   const { alpha } = at;
   // It turns there on the spot, its car turning as fast standing as driving slowly (`TURN.still`), with all its stick to a point straight
   // behind it: driving round at 1.3 m/s it ran 4 m wide of its lane, into the bollards by Cicha's end (G-2186).

@@ -4,12 +4,15 @@ import { ground } from "../src";
 import { LANE_GRAPH, TRAFFIC_ROUTES } from "../src/content/traffic";
 import { barrierPiecesNear } from "../src/content/barrier-index";
 import { WORLD_BARRIERS } from "../src/content/world-barriers";
-import { poseOn } from "../src/world/police-driver";
+import { stepStage } from "../src/systems/police-stages";
+import { embody } from "../src/systems/police-unit-body";
+import { PASS_SPEED, offWay, poseOn, pursue } from "../src/world/police-driver";
 import { type LanePath, lanePath, laneRoute } from "../src/world/police-lanes";
 import { patrolBeats } from "../src/world/police-patrol";
 import { type clearOfMap, overAt, overForSolids } from "../src/world/police-solids";
 import { hitsOf } from "./crash-pace-scene";
-import { corner } from "./police-corner-scene";
+import { carOn, corner } from "./police-corner-scene";
+import { ctxOf, hunted } from "./police-crew-scene";
 import { morningOnGrafa, unitOf } from "./police-way-scene";
 import { teleportPlayer } from "./helpers";
 
@@ -67,9 +70,18 @@ describe("the room a unit's car keeps from what stands by its way (G-2188)", () 
     expect([over(12), over(13), over(23), over(23.6)].map((o) => o < 0)).toEqual([false, true, true, false]);
   });
 
-  it("reads each half metre: a place between two whole ones too", () => {
-    const bent = overForSolids(north(), 20, (x, z, room) => Math.abs(z - 20.5) > 1e-6 + 2.3 || Math.abs(x) > 5 || room > 3 || Math.hypot(x - 1.2, z - 20.5) >= room);
-    expect(bent).toBeLessThan(0);
+  it("goes as far over as the place that asks for most, whichever comes first", () => {
+    const two = (near: number, far: number): typeof clearOfMap => (x, z, room) => post(1.12 + near, 17)(x, z, room) && post(1.12 + far, 23)(x, z, room);
+    expect([overForSolids(north(), 18, two(0.14, 0.01)), overForSolids(north(), 18, two(0.01, 0.14))].map((o) => Math.round(o * 10))).toEqual([-3, -3]);
+  });
+
+  it("reads each half metre: round a corner its nose's corner goes by a lamp between two whole ones", () => {
+    const path = corner(4);
+    const nose = offWay(path, 42.5, 0);
+    const [w, l] = [-1.12 - 0.13, 2.3 + 0.06];
+    const lamp = post(nose.x + nose.tz * w + nose.tx * l, nose.z - nose.tx * w + nose.tz * l);
+    expect([42, 42.5, 43].map((s) => overAt(path, s, lamp) !== 0)).toEqual([false, true, false]);
+    expect(overForSolids(path, 42, lamp)).not.toBe(0);
   });
 
   it("knows the fences by the map's index, a cell off too, as many as stand there", () => {
@@ -96,6 +108,29 @@ const over = (a: number, b: number): LanePath => {
 };
 
 describe("a unit on a call over the links by a lamp (G-2188)", () => {
+  it("on Tessen's hunt, or on its way round something, it steers as ever", () => {
+    const path = over(51, 104);
+    const at = Array.from({ length: Math.floor(path.length) }, (_, s) => s).find((s) => overForSolids(path, s) !== 0)! + 1;
+    const steers = (hunt: boolean, aside: number): { got: number; ever: number; by: number } => {
+      const sim = morningOnGrafa();
+      if (hunt) hunted(sim, { x: 0, y: 0, z: 0 });
+      const ctx = ctxOf(sim);
+      const u = unitOf(patrolBeats()[0]!.unit, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", at, path);
+      const body = embody(ctx, u, 0);
+      const { pos, q, vel } = carOn(path, at, 4, aside);
+      Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
+      u.aside = aside;
+      stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
+      // On its way back into its lane it goes at `PASS_SPEED` (`goRound`).
+      const as = (off: number): number => pursue(body.car, path, u.along, aside === 0 ? 14 : PASS_SPEED, Infinity, u.aside + off, undefined, false).steer;
+      return { got: u.input.steer, ever: as(0), by: as(overForSolids(path, u.along)) };
+    };
+    for (const { got, ever, by } of [steers(true, 0), steers(false, 0.5)]) {
+      expect(Math.abs(by - ever)).toBeGreaterThan(0.01);
+      expect(got).toBeCloseTo(ever, 9);
+    }
+  });
+
   it.each([[51, 104], [81, 84], [74, 82]] as const)("from route %d into %d it brushes nothing", (a, b) => {
     const path = over(a, b);
     const sim = morningOnGrafa();
