@@ -85,7 +85,8 @@ export class PackShelf {
 
   /** Resolves once the file is in, or this try has failed: the character is then dressed without it, and gets it later. */
   load(): Promise<void> {
-    if (this.file) return Promise.resolve();
+    // Lost, it is asked for again by its own clock, not by whoever comes next (G-1940).
+    if (this.file || this.retries.waits(PACK_URL)) return Promise.resolve();
     this.coming ??= this.read()
       .then((file) => {
         this.file = file;
