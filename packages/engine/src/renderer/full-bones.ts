@@ -2,6 +2,7 @@ import { Matrix, Quaternion, type TransformNode, Vector3 } from "../babylon";
 import { normaliseBoneName } from "./bone-names";
 import type { FullBody } from "./clips/full-body";
 import { EXTRA, type FullShown } from "./clips/full-pose";
+import { COLLAR } from "./humanoid-bones";
 import type { ModelSpace } from "./spine-bend";
 
 /*
@@ -18,8 +19,8 @@ const NAMES: Readonly<Record<(typeof EXTRA)[number], readonly string[]>> = {
   chest: ["cchest", "spine1", "chest"],
   upperChest: ["cupperchest", "spine2", "upperchest"],
   neck: ["cneck", "neck"],
-  clavicleL: ["lshoulder", "leftshoulder"],
-  clavicleR: ["rshoulder", "rightshoulder"],
+  clavicleL: COLLAR.L,
+  clavicleR: COLLAR.R,
   footL: ["lfoot", "leftfoot"],
   footR: ["rfoot", "rightfoot"],
   toesL: ["ltoebase", "lefttoebase"],

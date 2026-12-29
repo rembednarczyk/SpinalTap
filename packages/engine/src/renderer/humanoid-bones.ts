@@ -22,6 +22,8 @@ const ALIASES: Record<Driven, readonly string[]> = {
 
 export const HAND = { L: ["lhand", "lefthand", "handl"], R: ["rhand", "righthand", "handr"] } as const;
 export const FOOT = { L: ["lfoot", "leftfoot", "footl"], R: ["rfoot", "rightfoot", "footr"] } as const;
+/** The collar bones, the left and the right. */
+export const COLLAR = { L: ["lshoulder", "leftshoulder"], R: ["rshoulder", "rightshoulder"] } as const;
 /** The right middle finger's knuckle under the hand: where the palm ends. */
 export const RIGHT_MIDDLE_KNUCKLE = ["rmiddle1", "righthandmiddle1"];
 
@@ -75,6 +77,9 @@ export const skeletonProblem = (root: TransformNode, prefix = ""): string | null
 
 /** Whether a bone is the left (0) or the right (1) foot, by its name in the file. */
 export const isFootBone = (name: string, side: 0 | 1): boolean => (FOOT[side === 0 ? "L" : "R"] as readonly string[]).includes(normaliseBoneName(name));
+
+/** Whether a bone is a collar bone, by its name in the file. */
+export const isCollarBone = (name: string): boolean => ([...COLLAR.L, ...COLLAR.R] as readonly string[]).includes(normaliseBoneName(name));
 
 /** Which joint of an arm a bone is, left (0) or right (1), by its name in the file; null for any other. */
 export const armBoneOf = (name: string): { readonly side: 0 | 1; readonly joint: "upper" | "lower" | "hand" } | null => {
