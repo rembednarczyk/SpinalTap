@@ -248,15 +248,8 @@ describe("the rust", () => {
   it("is the card's brown, its oldest darker, warm by night, a fifth lighter over a plum wall, and lighter by day", () => {
     const at = even(0.5);
     const rust = (o: At) => skin(plate(...at, 0.6, 0.8), { ...O, noise: [0, 1.8], ...o });
-    const fresh = (o: At) => {
-      let c: number[] = [];
-      // Between 0.66 and 0.8 of the sum.
-      for (let g = 1; g < 1.6; g += 0.005) {
-        const next = skin(plate(...at, 0.6, 0.1), { ...O, noise: [0, g], ...o });
-        if (g > (0.73 + 0.32) / 0.7) return (c = next);
-      }
-      return c;
-    };
+    // Between 0.66 of the sum and 0.8.
+    const fresh = (o: At) => skin(plate(...at, 0.6, 0.1), { ...O, noise: [0, (0.73 + 0.32) / 0.7], ...o });
     const card = rgb("#7a4436");
     const calm = card.map((x) => luma(card) + (x - luma(card)) * 0.76);
     fresh({ night: 0 }).forEach((x, k) => expect(x).toBeCloseTo(calm[k]! * 1.8, 5));
