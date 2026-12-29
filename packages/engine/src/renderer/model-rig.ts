@@ -372,7 +372,8 @@ export class HumanoidRetarget {
   private poseFingers(dt: number): void {
     if (this.fingers.length === 0) return;
     this.shown.follow(this.rig, dt);
-    for (const f of this.fingers) f.curl.bend(this.shown.values, f.side * BENDS_OF_HAND.length);
+    const spread = fullShown(this.rig)?.spread;
+    for (const f of this.fingers) f.curl.bend(this.shown.values, f.side * BENDS_OF_HAND.length, spread?.[f.side]);
   }
 
   /**

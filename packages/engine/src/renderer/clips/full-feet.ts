@@ -6,6 +6,7 @@ import { type FullBody, fullBodyOf, hipJoint } from "./full-body";
 import { EXTRA, type FullShown, fullShown } from "./full-pose";
 import { moveAnkle } from "./ground";
 import { rotationOf } from "./pose-lay";
+import { ROLL_TIME } from "./roll-clips";
 
 /*
  * The feet of a figure that shows every bone of its clip as high over the ground as the clip has them (G-2252). The turns are
@@ -67,6 +68,48 @@ const legAt = (rig: CharacterRig, body: FullBody, shown: FullShown, side: 0 | 1)
   return { ankle, shin, foot, low: rig.body.position.y + Vector3.Dot(ankle, up) + low };
 };
 
+/** Where a leg's knee is, in the root's frame. */
+export const kneeOf = (rig: CharacterRig, body: FullBody, side: 0 | 1): Vector3 => {
+  const thigh = rotationOf(side === 0 ? rig.legL : rig.legR);
+  const at = hipJoint(rig, body, side).addInPlace(new Vector3(0, -solesOf(rig).feet[side].thigh, 0).applyRotationQuaternion(thigh));
+  return at.applyRotationQuaternion(rotationOf(rig.body)).addInPlace(rig.body.position);
+};
+
+/** Moves an ankle `up` (m); the foot stays turned as it was: the clip's, over a shin that has turned. */
+const liftAnkle = (rig: CharacterRig, shown: FullShown, side: 0 | 1, up: number): void => {
+  const shin = (): Quaternion => rotationOf(side === 0 ? rig.legL : rig.legR).multiply(rotationOf(side === 0 ? rig.kneeL : rig.kneeR));
+  const was = shin();
+  moveAnkle(rig, side, new Vector3(0, up, 0));
+  Quaternion.Inverse(shin()).multiplyToRef(was, turn).multiplyToRef(shown.turns[FOOT + side]!, shown.turns[FOOT + side]!);
+};
+
+/** The hips `by` metres down over bent knees, the feet where they are. */
+export const sinkHips = (rig: CharacterRig, shown: FullShown, by: number): void => {
+  if (by <= 1e-4) return;
+  rig.body.position.y -= by;
+  for (const side of [0, 1] as const) liftAnkle(rig, shown, side, by);
+};
+
+/** When of a roll she is on the ground whatever the clip's height says (s): from her back on to her feet, eased at both ends. */
+const ROLLED = [0.42, 0.52, ROLL_TIME - 0.05, ROLL_TIME] as const;
+/** How thick she is about the knees, and from the middle of the pelvis down (m). */
+const [KNEE, SEAT] = [0.055, 0.11];
+/** Coming up from a roll the pelvis is no higher than from the first to the second (m) over these seconds: the run's legs under the clip's push it up at once. */
+const [RISES, UP_FROM, UP_BY] = [[0.2, 0.86], 0.6, ROLL_TIME] as const;
+/** Coming up from a roll she is on the ground by the lowest of her, a boot, a knee or the seat, and goes up evenly, over bent knees. */
+export const rollOnGround = (rig: CharacterRig): void => {
+  const shown = fullShown(rig);
+  const body = fullBodyOf(rig);
+  if (!shown || !body || rig.roll === null || rig.dying !== null) return;
+  const w = smooth(rig.roll, [ROLLED[0], ROLLED[1]]) * (1 - smooth(rig.roll, [ROLLED[2], ROLLED[3]]));
+  if (w <= 0) return;
+  const high = (): number => body.hips.applyRotationQuaternion(rotationOf(rig.body)).y + rig.body.position.y;
+  sinkHips(rig, shown, w * Math.max(0, high() - RISES[0] - (RISES[1] - RISES[0]) * smooth(rig.roll, [UP_FROM, UP_BY])));
+  const seat = high() - SEAT;
+  const low = Math.min(seat, ...([0, 1] as const).flatMap((side) => [kneeOf(rig, body, side).y - KNEE, legAt(rig, body, shown, side).low]));
+  rig.body.position.y -= w * low;
+};
+
 /** Brings the feet to their clip's heights, after every pose of the frame and before the hands (`full-hands.ts`). */
 export const fullFeet = (rig: CharacterRig): void => {
   const shown = fullShown(rig);
@@ -90,10 +133,7 @@ export const fullFeet = (rig: CharacterRig): void => {
     let short = 0;
     for (const side of [0, 1] as const) {
       const now = legAt(rig, body, shown, side);
-      moveAnkle(rig, side, new Vector3(0, to[side] - now.low, 0));
-      // The foot stays turned as it was: the clip's, over a shin that has turned.
-      const knee = rotationOf(side === 0 ? rig.legL : rig.legR).multiply(rotationOf(side === 0 ? rig.kneeL : rig.kneeR));
-      Quaternion.Inverse(knee).multiplyToRef(now.shin, turn).multiplyToRef(shown.turns[FOOT + side]!, shown.turns[FOOT + side]!);
+      liftAnkle(rig, shown, side, to[side] - now.low);
       short = Math.max(short, near[side] * (legAt(rig, body, shown, side).low - to[side]));
     }
     if (short < 1e-3) return;

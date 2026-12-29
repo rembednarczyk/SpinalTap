@@ -20,6 +20,8 @@ export interface FullShown {
   readonly low: [number, number];
   /** Per side, how much of the body's weight the clip has on the hand (0..1). */
   readonly holds: [number, number];
+  /** Per side, how far its fingers are spread (0..1): a hand that is leant on. */
+  readonly spread: [number, number];
 }
 const shown = new WeakMap<CharacterRig, FullShown>();
 /** What of its clip's bones the figure shows this frame; undefined for one that never had any. */
@@ -30,12 +32,12 @@ export const clearFull = (rig: CharacterRig): void => {
   const s = shown.get(rig);
   if (!s) return;
   s.w.fill(0);
-  s.holds[0] = s.holds[1] = 0;
+  s.holds[0] = s.holds[1] = s.spread[0] = s.spread[1] = 0;
 };
 
 const stateOf = (rig: CharacterRig): FullShown => {
   let s = shown.get(rig);
-  if (!s) shown.set(rig, (s = { turns: EXTRA.map(() => new Quaternion()), w: EXTRA.map(() => 0), low: [0, 0], holds: [0, 0] }));
+  if (!s) shown.set(rig, (s = { turns: EXTRA.map(() => new Quaternion()), w: EXTRA.map(() => 0), low: [0, 0], holds: [0, 0], spread: [0, 0] }));
   return s;
 };
 

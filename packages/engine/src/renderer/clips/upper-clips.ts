@@ -87,8 +87,8 @@ const layArm = (rig: CharacterRig, side: 0 | 1, arms: readonly number[], out: nu
   turnTowards(wrist, t.hand, w);
 };
 
-/** How much of what a figure leans further on than its clip each bone of the back has, the pelvis to the neck (as `SpineBend` shares a turn out). */
-const LEAN_SHARE = [0, 0.35, 0.7, 1, 0.5];
+/** How much of what a figure leans further on than its clip each bone of the back has, the pelvis to the neck: half of what `SpineBend` shares out, under 5.5° at a run. */
+const LEAN_SHARE = [0, 0.17, 0.35, 0.5, 0.25];
 /** The back of a gait's clip, each bone as it has it; the pelvis goes with the legs, which the body's own lean leaves alone. */
 const layGaitBack = (rig: CharacterRig, full: ReturnType<typeof gaitFull>, lean: Quaternion, w: number): void => {
   const upright = Quaternion.Inverse(rotationOf(rig.body));
