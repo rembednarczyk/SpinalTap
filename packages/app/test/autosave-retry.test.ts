@@ -30,6 +30,7 @@ const make = (write: () => Promise<void>) => {
   const play = async (ticks: number) => {
     (sim as { tick: number }).tick += ticks;
     autosave.step();
+    autosave.drawn(true);
     await settle();
   };
   /** Another game under the same controller: a load or a new game. */
@@ -45,6 +46,29 @@ let broken = false;
 const maybe = () => (broken ? Promise.reject(FULL) : Promise.resolve());
 beforeEach(() => void (broken = true));
 afterEach(() => vi.restoreAllMocks());
+
+describe("the page hidden before the picture of what asked for the save (G-2190)", () => {
+  it.each(["quest-step", "quest", "contract", "district", "interior"] as const)("%s: written at that picture", async (trigger) => {
+    broken = false;
+    const g = make(maybe);
+    g.autosave.drawn(true);
+    g.autosave.request(trigger);
+    await g.hide();
+    expect(g.writes).toHaveBeenCalledTimes(0);
+    g.autosave.drawn(true);
+    await settle();
+    expect(g.writes).toHaveBeenCalledTimes(1);
+  });
+
+  it("the interval changes nothing in the picture: the page hiding writes at once", async () => {
+    broken = false;
+    const g = make(maybe);
+    g.autosave.drawn(true);
+    g.autosave.request("interval");
+    await g.hide();
+    expect(g.writes).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe("an autosave that failed (G-1881)", () => {
   it("keeps its trigger and tries again after the retry time, not before; one that worked is not repeated", async () => {

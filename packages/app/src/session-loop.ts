@@ -31,6 +31,8 @@ export class SessionLoop {
   heldFrames = 0;
   /** The last game a step or a command of which was cut short by an error (`broken`). */
   private failed: Simulation | null = null;
+  /** The last frame prepared shows the world as it is, not the one held for tiles on their way. */
+  private current = false;
 
   constructor(private readonly deps: SessionLoopDeps) {}
 
@@ -90,6 +92,7 @@ export class SessionLoop {
     const at = this.focus();
     // The picture holds while the tiles round her come in: the scenery would read the chunks of those not in yet.
     const holding = this.holding();
+    this.current = !holding;
     if (holding) this.heldFrames++;
     if (!holding) drawWorld(this.deps.renderSync, this.deps.sim(), alpha);
     // Behind the title there is no picture to hold, the way there cleared it (G-2043): the city of the tiles there are (G-2166).
@@ -99,6 +102,11 @@ export class SessionLoop {
     if (at) this.pump(at, !holding);
     c.weather.frame();
     c.hud.frame();
+  }
+
+  /** The frame `render` prepared is on the screen, whole: the autosave's moment. */
+  pictureDrawn(): void {
+    if (this.current) this.deps.controllers().autosave.drawn(this.running);
   }
 
   /** The simulation steps: playing, no panel up that stands the clock, and the tiles round her in. */

@@ -1,10 +1,11 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
-import { SIM_HZ } from "@seki/sim";
+import { INTERIORS, SIM_HZ } from "@seki/sim";
 import { createUiStore, patchUi, translate } from "@seki/ui";
 import { AUTOSAVE_SLOT } from "../src/controllers/autosave-controller";
 import { GameSession } from "../src/game-session";
+import type { SessionTiles } from "../src/session-deps";
 import { CITY_BUILD_MS, FakeRender, buildCity, frame, steps } from "./story-helpers";
 
 /*
@@ -24,10 +25,10 @@ class CountingStore extends MemorySaveStore {
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-const playing = async () => {
+const playing = async (tiles?: SessionTiles) => {
   const store = new CountingStore();
   const ui = createUiStore();
-  const session = new GameSession({ render: new FakeRender(), audio: { play() {}, stopAll() {} }, persistence: new SavePersistence(store), ui, story: STORY_SOURCE, seed: () => 77, now: () => new Date(2026, 9, 27), autosaveIntervalTicks: INTERVAL });
+  const session = new GameSession({ render: new FakeRender(), audio: { play() {}, stopAll() {} }, persistence: new SavePersistence(store), ui, story: STORY_SOURCE, seed: () => 77, now: () => new Date(2026, 9, 27), autosaveIntervalTicks: INTERVAL, ...(tiles ? { tiles } : {}) });
   session.newGame();
   steps(session, 2);
   session.pageHidden();
@@ -134,6 +135,95 @@ describe("with autosave off (G-2190)", () => {
 });
 
 describe("the autosave once no picture gets through (G-2190)", () => {
+  /** A step whose event asks for an autosave, the frame it falls in not drawn yet. */
+  const ask = (g: Awaited<ReturnType<typeof playing>>, event: "InteriorEntered" | "InteriorLeft", interiorId = "clinic") => {
+    g.session.step(frame());
+    g.session.bus.emit(event, { interiorId });
+    g.session.step(frame());
+    g.session.render(0);
+  };
+
+  it("what a step asked for is written once the picture after it is whole, as that picture shows the game", async () => {
+    const g = await playing();
+    // The interval over and a place entered in the frame that is the first to fail.
+    for (let i = 0; i < INTERVAL + 1; i++) g.session.step(frame());
+    ask(g, "InteriorEntered");
+    await flush();
+    expect(g.store.autos).toBe(1);
+    g.session.pictureLost();
+    g.session.pageHidden();
+    await flush();
+    expect(g.store.autos).toBe(1);
+    g.session.step(frame());
+    g.session.render(0);
+    const { tick } = g.session.sim;
+    g.session.pictureDrawn();
+    await flush();
+    expect(g.store.autos).toBe(2);
+    const { payload } = JSON.parse((await g.store.get(AUTOSAVE_SLOT))!) as { payload: string };
+    expect(JSON.parse(payload)).toMatchObject({ tick });
+  });
+
+  const SAVELESS = INTERIORS.find((i) => i.autosave === false)!.id;
+  it.each([["InteriorEntered", "clinic"], ["InteriorEntered", SAVELESS], ["InteriorLeft", "clinic"]] as const)("the page hidden between %s (%s) and its first picture: written at that picture, also within the cooldown of places", async (event, interior) => {
+    const g = await playing();
+    ask(g, event, interior);
+    g.session.pageHidden();
+    await flush();
+    expect(g.store.autos).toBe(1);
+    g.session.pictureDrawn();
+    await flush();
+    expect(g.store.autos).toBe(2);
+  });
+
+  it("the page hidden before a new game's first picture leaves the last game's save", async () => {
+    const g = await playing();
+    g.session.newGame();
+    g.session.step(frame());
+    g.session.render(0);
+    g.session.pageHidden();
+    await flush();
+    expect(g.store.autos).toBe(1);
+  });
+
+  it("a step the card had no room to draw is no reason to lose the save as the page hides", async () => {
+    const g = await playing();
+    g.session.step(frame());
+    g.session.render(0);
+    g.session.pageHidden();
+    await flush();
+    expect(g.store.autos).toBe(2);
+  });
+
+  it("the picture held for tiles on their way shows the place before: the save waits for the new one", async () => {
+    const round = { in: true };
+    const g = await playing({ ready: () => round.in, pump: () => {}, stuck: () => [], holds: () => true } as unknown as SessionTiles);
+    g.session.step(frame());
+    g.session.bus.emit("InteriorLeft", { interiorId: "clinic" });
+    round.in = false;
+    g.session.render(0);
+    g.session.pictureDrawn();
+    g.session.pageHidden();
+    await flush();
+    expect(g.store.autos).toBe(1);
+    round.in = true;
+    await g.play(1);
+    expect(g.store.autos).toBe(2);
+  });
+
+  it("paused, the pictures go on and nothing is written till the game does", async () => {
+    const g = await playing();
+    ask(g, "InteriorLeft");
+    g.session["c"].autosave.request("quest");
+    g.session.pause();
+    g.session.pictureDrawn();
+    await flush();
+    expect(g.store.autos).toBe(1);
+    g.session.resume();
+    await g.play(1);
+    expect(g.store.autos).toBe(2);
+  });
+
   it("the stopped game leaves the last good save as it is, as the page hides or is loaded anew", async () => {
     const g = await playing();
     const good = await g.store.get(AUTOSAVE_SLOT);
@@ -147,13 +237,15 @@ describe("the autosave once no picture gets through (G-2190)", () => {
 
   it("before it stops too: while the frames throw nothing is written, and what was due goes out after the first whole one", async () => {
     const g = await playing();
-    g.session.pictureLost = true;
-    await g.play(INTERVAL + 1);
+    for (let i = 0; i < INTERVAL + 1; i++) {
+      g.session.step(frame());
+      g.session.render(0);
+      g.session.pictureLost();
+    }
     g.session.pageHidden();
     await flush();
     expect(g.store.autos).toBe(1);
     expect(g.held()).toHaveLength(0);
-    g.session.pictureLost = false;
     await g.play(1);
     expect(g.store.autos).toBe(2);
   });

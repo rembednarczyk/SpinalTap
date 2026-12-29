@@ -3,7 +3,7 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import type { MenuKey } from "@seki/engine";
 import { patchUi, translate } from "@seki/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { gameLoop } from "../src/game-frame";
+import { drawPicture, gameLoop } from "../src/game-frame";
 import { runFrames } from "../src/game-stop";
 import { bindHotkeys } from "../src/hotkeys";
 import { mountGame, run, unmountGame } from "./game-ui";
@@ -69,7 +69,12 @@ const page = (touch = false) => {
   };
   const turns: (() => void)[] = [];
   const reports: unknown[] = [];
-  const faults = { step: null as Error | null, picture: null as Error | null };
+  const faults = { step: null as Error | null, picture: null as Error | null, scene: null as Error | null };
+  /** The card's room for a frame, and the scene the page draws after the session's part. */
+  const stage = {
+    pacer: { canDraw: true, frames: 0, drawn: () => void stage.pacer.frames++ },
+    scene: { render: () => { if (faults.scene) throw faults.scene; } },
+  };
   let now = 0;
   let pictures = 0;
   const loop = gameLoop({ now: () => now }, session, {
@@ -80,7 +85,7 @@ const page = (touch = false) => {
     render: (alpha) => {
       if (faults.picture) throw faults.picture;
       session.render(alpha);
-      pictures++;
+      if (drawPicture(stage, session, true)) pictures++;
     },
   });
   const saves = vi.spyOn(session.saves, "saveAsync");
@@ -101,7 +106,7 @@ const page = (touch = false) => {
       });
     }
   };
-  return { ...game, engine, calls, pad, input, reports, faults, turn, turns, saves, pictures: () => pictures };
+  return { ...game, engine, calls, pad, input, reports, faults, stage, turn, turns, saves, pictures: () => pictures };
 };
 
 const window_ = () => screen.queryByTestId("stopped-screen");
@@ -124,11 +129,8 @@ describe("an error in one frame", () => {
     p.faults[where] = new Error("boom");
     p.turn(1);
     expect(p.pictures()).toBe(drawn);
-    expect(p.session.pictureLost).toBe(true);
     p.faults[where] = null;
-    p.turn(1);
-    expect(p.session.pictureLost).toBe(false);
-    p.turn(29);
+    p.turn(30);
     expect(p.engine.alive).toBe(true);
     expect(p.pictures()).toBe(drawn + 30);
     expect(p.session.sim.tick).toBeGreaterThanOrEqual(tick + 30);
@@ -158,6 +160,94 @@ describe("an error in one frame", () => {
     p.turn(10);
     await act(async () => {});
     expect(p.session.screen).toBe("playing");
+  });
+});
+
+describe("the autosave asked for by a place no picture can show (G-2190)", () => {
+  const AUTO = "auto";
+  const inPlay = async () => {
+    const p = page();
+    const write = vi.spyOn(p.persistence, "save");
+    run(() => p.session.newGame());
+    p.turn(5);
+    const autos = () => write.mock.calls.filter(([slot]) => slot === AUTO).length;
+    const settle = () => act(async () => {});
+    p.session.pageHidden();
+    await settle();
+    expect(autos()).toBe(1);
+    /** The next frame's step enters the clinic, more than the cooldown of places after the last save. */
+    const enter = () => {
+      p.session["c"].autosave["savedTick"] = null;
+      const step = p.session.step.bind(p.session);
+      p.session.step = (input) => {
+        p.session.step = step;
+        step(input);
+        p.session.bus.emit("InteriorEntered", { interiorId: "clinic" });
+        step(input);
+      };
+    };
+    return { ...p, autos, settle, enter };
+  };
+
+  it("the frame that asks is the first to fail: the last good save stays, to the stopped game and past it", async () => {
+    const p = await inPlay();
+    p.enter();
+    p.faults.scene = new Error("no picture");
+    p.turn(1);
+    await p.settle();
+    expect(p.reports).toHaveLength(1);
+    p.session.pageHidden();
+    p.turn(60 * 3);
+    p.session.pageHidden();
+    await p.settle();
+    expect(window_()).not.toBeNull();
+    expect(p.autos()).toBe(1);
+  });
+
+  it("drawn, it is written in that very frame; with no room on the card in the next one that is", async () => {
+    const p = await inPlay();
+    p.enter();
+    p.turn(1);
+    await p.settle();
+    expect(p.autos()).toBe(2);
+    p.enter();
+    p.stage.pacer.canDraw = false;
+    const { frames } = p.stage.pacer;
+    p.turn(3);
+    await p.settle();
+    expect(p.autos()).toBe(2);
+    expect(p.stage.pacer.frames).toBe(frames);
+    p.stage.pacer.canDraw = true;
+    p.turn(1);
+    await p.settle();
+    expect(p.autos()).toBe(3);
+    expect(p.stage.pacer.frames).toBe(frames + 1);
+  });
+
+  it("an error with nothing asked: hidden before the next whole picture, the page writes nothing", async () => {
+    const p = await inPlay();
+    p.faults.scene = new Error("no picture");
+    p.turn(1);
+    p.faults.scene = null;
+    p.stage.pacer.canDraw = false;
+    // A frame that came back but drew nothing says nothing of the picture.
+    p.turn(1);
+    p.session.pageHidden();
+    await p.settle();
+    expect(p.autos()).toBe(1);
+    p.stage.pacer.canDraw = true;
+    p.turn(1);
+    await p.settle();
+    expect(p.autos()).toBe(2);
+  });
+
+  it("the reference still is drawn whatever room the card has", () => {
+    const drawn: string[] = [];
+    const still = { scene: { render: () => void drawn.push("scene") }, pacer: { canDraw: false, drawn: () => void drawn.push("fence") } };
+    const told = { pictureDrawn: () => void drawn.push("told") };
+    expect(drawPicture(still, told, false)).toBe(true);
+    expect(drawPicture(still, told, true)).toBe(false);
+    expect(drawn).toEqual(["scene", "told"]);
   });
 });
 

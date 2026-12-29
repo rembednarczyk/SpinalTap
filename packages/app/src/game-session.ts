@@ -62,8 +62,6 @@ export class GameSession {
   readonly debug: SessionDebug;
   /** The map's tiles round the player (ADR-0115 B3c6d3), null when the whole city is in (tests, tools). */
   readonly tiles: SessionTiles | null;
-  /** The last frame threw and no whole one came after it yet, as the page's loop tells (`runFrames`). */
-  pictureLost = false;
   private readonly flow: SessionFlow;
   private readonly loop: SessionLoop;
   private readonly view: SessionScreen;
@@ -106,7 +104,6 @@ export class GameSession {
       askStart: () => this.flow.askStart(),
       thisGame: () => this.flow.thisGame(),
       broken: () => this.loop.broken,
-      pictureLost: () => this.pictureLost,
     });
     const c = this.c;
     this.saves = c.saves;
@@ -160,6 +157,16 @@ export class GameSession {
 
   render(alpha: number): void {
     this.loop.render(alpha);
+  }
+
+  /** The frame `render` prepared is drawn, whole (`drawPicture`). */
+  pictureDrawn(): void {
+    this.loop.pictureDrawn();
+  }
+
+  /** A frame threw, as the page's loop tells (`runFrames`). */
+  pictureLost(): void {
+    this.c.autosave.undrawn();
   }
 
   syncHud(): void {

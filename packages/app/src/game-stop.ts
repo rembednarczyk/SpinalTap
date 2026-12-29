@@ -12,8 +12,8 @@ export interface FrameParts {
   readonly ui: UiStore;
   readonly input: Pick<BrowserInput, "enabled" | "releasePointerLock" | "poll" | "stickAsMenuKeys"> & { takeMenuKeys(): MenuKey[] };
   readonly audio: Pick<SynthAudio, "stopAll">;
-  /** The game in the frames: told whether the last one got through, as its autosave waits for one that did. */
-  readonly session: { pictureLost: boolean };
+  /** The game in the frames: told of one that threw, as its autosave waits for a picture that got through. */
+  readonly session: { pictureLost(): void };
   readonly press: PadMenuTarget["press"];
   readonly now: () => number;
   /** The page's next turn (`requestAnimationFrame`). */
@@ -45,10 +45,9 @@ export const runFrames = (frame: () => void, parts: FrameParts): void => {
   const whole = (): void => {
     picture.keep();
     frame();
-    session.pictureLost = false;
   };
   const mend = (): void => {
-    session.pictureLost = true;
+    session.pictureLost();
     picture.mend();
   };
   const guarded = guardFrames(whole, {

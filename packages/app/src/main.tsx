@@ -12,7 +12,7 @@ import { browserClock } from "./browser-clock";
 import type { DebugApi } from "./debug-api";
 import { createFrameLog, wireDebug } from "./debug-wiring";
 import { GameSession } from "./game-session";
-import { gameLoop, hearWorld, moveWorld } from "./game-frame";
+import { drawPicture, gameLoop, hearWorld, moveWorld } from "./game-frame";
 import { runFrames } from "./game-stop";
 import { CarAudio } from "./presenters/car-audio";
 import { feedOwnCarLamps } from "./presenters/car-lamps";
@@ -237,11 +237,8 @@ const loop = gameLoop(browserClock, session, {
     if (session.running) hearWorld(audio, session, renderer);
     // The driven car's telemetry, a developer's mode (ADR-0097 §3), with the frame drawn.
     if (telemetry) feedTelemetry(telemetry, session.sim);
-    // A frame waits for the GPU to catch up (G-029); the reference still is drawn as it comes.
     // Behind the loading screen the preparation draws its own warm-up frames (ADR-0057).
-    if (!drawScene || session.preparing || (!reference && !stage.pacer.canDraw)) return;
-    stage.scene.render();
-    if (!reference) stage.pacer.drawn();
+    if (!drawScene || session.preparing || !drawPicture(stage, session, !reference)) return;
     frames.drawn++;
     frames.viewAim = renderer.rig.viewAim;
   },
