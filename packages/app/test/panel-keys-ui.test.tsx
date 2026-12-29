@@ -2,6 +2,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { patchUi } from "@seki/ui";
+import { pressPadKey } from "../src/pad-menu-feed";
 import { PANEL_TRAITS, type PanelId } from "../src/panels";
 import { type Game, mountGame, run, unmountGame } from "./game-ui";
 import { JOB_CARD, fillBag, openPanel } from "./open-panel";
@@ -197,8 +198,8 @@ describe("the touch pad under every panel (G-1978)", () => {
 });
 
 describe("the arrows and the pad come to what stands beside the windows (G-2182)", () => {
-  /** A key as the app sends the pad's: untrusted, on the window. */
-  const pad = (code: string) => run(() => void window.dispatchEvent(new KeyboardEvent("keydown", { key: code, code, bubbles: true, cancelable: true })));
+  /** A key as the app sends the pad's. */
+  const pad = (code: string) => run(() => pressPadKey(code, code));
   /** Presses `code` till the focus is on `to`, over every button there may be. */
   const comes = (code: string, to: () => Element | null): boolean => {
     (document.activeElement as HTMLElement | null)?.blur();
@@ -208,12 +209,22 @@ describe("the arrows and the pad come to what stands beside the windows (G-2182)
   const reload = () => screen.getByTestId("map-updated").querySelector("button");
   const next = () => screen.queryByTestId("debrief")?.querySelector("button") ?? null;
 
+  it("the pad's press goes down through the window, so what keeps a key for itself hears it first (G-2191)", () => {
+    // Asked by the phase: jsdom runs the capturing listeners first on the window as the target too, Chromium does not.
+    const phases: number[] = [];
+    const hear = (e: KeyboardEvent) => void phases.push(e.eventPhase);
+    for (const capture of [false, true]) window.addEventListener("keydown", hear, capture);
+    pad("Enter");
+    for (const capture of [false, true]) window.removeEventListener("keydown", hear, capture);
+    expect(phases).toEqual([Event.CAPTURING_PHASE, Event.BUBBLING_PHASE]);
+  });
+
   it("the notice of a new map: from every window the arrows walk, back into it, and A reloads", () => {
     const game = start();
     run(() => patchUi(game.ui, { mapUpdated: true }));
-    const reached = overEach(game, () => comes("ArrowUp", reload));
-    // A talk and the ride have the stick or no keys at all; the kiosk, the wait and the end have arrows of their own. Tab and a click go there.
-    expect(reached).toEqual(answers((p) => !["ride", "dialogue", "metro", "wait", "endScreen"].includes(p)));
+    // In a talk up and down are the answers' (G-2191).
+    const reached = overEach(game, (panel) => comes(panel === "dialogue" ? "ArrowLeft" : "ArrowUp", reload));
+    expect(reached).toEqual(answers(() => true));
     run(() => game.session.intents.openPhone());
     // Down ends at the window's last button.
     expect(comes("ArrowDown", reload)).toBe(false);
@@ -222,6 +233,91 @@ describe("the arrows and the pad come to what stands beside the windows (G-2182)
     expect(document.activeElement).toBe(reload());
     pad("ArrowDown");
     expect(screen.getByTestId("phone").contains(document.activeElement)).toBe(true);
+  });
+
+  it("over a window with keys of its own the notice takes the press, and down gives the window its keys back (G-2191)", () => {
+    const game = start();
+    run(() => patchUi(game.ui, { mapUpdated: true }));
+    const reloads: PanelId[] = [];
+    let at: PanelId = "ride";
+    game.session.intents.reload = () => void reloads.push(at);
+    const own = ["dialogue", "metro", "wait", "endScreen", "ride"] as const;
+    overEach(game, (panel) => {
+      if (!own.includes(panel as never)) return;
+      at = panel;
+      const out = panel === "dialogue" ? "ArrowRight" : "ArrowUp";
+      const before = game.ui.getState();
+      expect(comes(out, reload), panel).toBe(true);
+      const state = game.ui.getState();
+      // Not a step of the answers, the hours nor the stations while it has the focus.
+      for (const code of ["ArrowUp", "ArrowLeft", "ArrowRight", "Enter"]) pad(code);
+      expect(document.activeElement, panel).toBe(reload());
+      expect(game.ui.getState()).toBe(state);
+      pad("ArrowDown");
+      expect(document.activeElement, panel).toBe(document.body);
+      expect(game.ui.getState().dialogue).toBe(before.dialogue);
+    });
+    expect(reloads.sort()).toEqual([...own].sort());
+  });
+
+  it("down from the notice comes back to the button the focus left the window by (G-2191)", () => {
+    const game = start();
+    run(() => game.session.intents.openWait());
+    run(() => patchUi(game.ui, { mapUpdated: true }));
+    const stop = screen.getByTestId("wait-window").querySelector<HTMLElement>("button:not([disabled])")!;
+    stop.focus();
+    pad("ArrowUp");
+    expect(document.activeElement).toBe(reload());
+    pad("ArrowDown");
+    expect(document.activeElement).toBe(stop);
+  });
+
+  it("the answers keep up and down, round both ends, with the notice up (G-2191)", () => {
+    const game = start();
+    run(() => patchUi(game.ui, { mapUpdated: true }));
+    run(() => patchUi(game.ui, { dialogue: { lines: [], choices: [0, 1, 2].map((index) => ({ index, text: `a${index}`, tone: "main" as const })), ended: false } }));
+    const hot = () => document.querySelector(".wheel__opt--hot")?.textContent;
+    const first = hot();
+    expect(first).toContain("a0");
+    pad("ArrowUp");
+    expect(hot()).toContain("a2");
+    pad("ArrowDown");
+    expect(hot()).toBe(first);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("the kiosk scrolled down is read back up first, then comes the notice (G-2191)", () => {
+    const game = start();
+    run(() => patchUi(game.ui, { mapUpdated: true }));
+    run(() => game.session["c"].metro.open("doki", false));
+    const first = game.ui.getState().metroMap!.stops.find((stop) => !stop.here)!.id;
+    run(() => game.session.intents.selectMetroStop(first));
+    const scroll = screen.getByTestId("metro-scroll");
+    Object.defineProperties(scroll, { scrollHeight: { value: 300 }, clientHeight: { value: 100 } });
+    scroll.scrollTop = 40;
+    pad("ArrowUp");
+    expect(scroll.scrollTop).toBeLessThan(40);
+    expect(document.activeElement).not.toBe(reload());
+    scroll.scrollTop = 0;
+    pad("ArrowUp");
+    expect(document.activeElement).toBe(reload());
+  });
+
+  it("the hours: up goes to the notice, the others pick them; without one up does too (G-2191)", () => {
+    const game = start();
+    run(() => game.session.intents.openWait());
+    const hours = () => screen.getByTestId("wait-hours").textContent;
+    const at = hours();
+    pad("ArrowUp");
+    expect(hours()).not.toBe(at);
+    pad("ArrowDown");
+    expect(hours()).toBe(at);
+    run(() => patchUi(game.ui, { mapUpdated: true }));
+    pad("ArrowUp");
+    expect(hours()).toBe(at);
+    pad("ArrowDown");
+    pad("ArrowRight");
+    expect(hours()).not.toBe(at);
   });
 
   it("the notice on every screen, the one with nothing else to press too", () => {
@@ -255,5 +351,13 @@ describe("the arrows and the pad come to what stands beside the windows (G-2182)
     run(() => patchUi(game.ui, { debrief: JOB_CARD, mapUpdated: true }));
     for (const code of ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]) pad(code);
     expect(document.activeElement).toBe(document.body);
+    // On the notice by Tab, too: the arrows still walk her.
+    reload()!.focus();
+    const heard: string[] = [];
+    const hear = (e: KeyboardEvent) => void (e.defaultPrevented || heard.push(e.code));
+    window.addEventListener("keydown", hear);
+    for (const code of ["ArrowUp", "ArrowDown"]) pad(code);
+    window.removeEventListener("keydown", hear);
+    expect(heard).toEqual(["ArrowUp", "ArrowDown"]);
   });
 });

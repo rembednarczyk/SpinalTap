@@ -13,6 +13,11 @@ import { CITY_BUILD_MS, buildCity, setup, steps } from "./story-helpers";
 
 /** The game's autosave, which its session keeps to itself. */
 const autosaveOf = ({ session }: Game): AutosaveController => (session as unknown as { c: { autosave: AutosaveController } }).c.autosave;
+/** The autosave's part in a frame of play: after its step, and once the picture of it is drawn. */
+const frameOf = (game: Game): void => {
+  autosaveOf(game).step();
+  autosaveOf(game).drawn(true);
+};
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const REFUSED = "The game could not be written correctly. Your earlier save is unchanged; try again in a moment.";
 
@@ -71,7 +76,7 @@ describe("a save that would not load (G-1874)", () => {
     expect(before).toBeDefined();
     const mend = breakState(game);
     autosaveOf(game).request("quest");
-    autosaveOf(game).step();
+    frameOf(game);
     await flush();
     mend();
     expect(game.store.data.get(AUTOSAVE_SLOT)).toBe(before);
@@ -86,11 +91,11 @@ describe("a save that would not load (G-1874)", () => {
     await flush();
     expect(game.store.data.has(AUTOSAVE_SLOT)).toBe(false);
     expect(toasts(game, "Save failed")).toHaveLength(0);
-    autosaveOf(game).step();
+    frameOf(game);
     await flush();
     expect(toasts(game, "Save failed")).toEqual([REFUSED]);
     // Told once: not at each step.
-    autosaveOf(game).step();
+    frameOf(game);
     await flush();
     expect(toasts(game, "Save failed")).toHaveLength(1);
     // Hidden again, still refused; mended by the time she is back: saved, and told so.
@@ -98,7 +103,7 @@ describe("a save that would not load (G-1874)", () => {
     game.session.pageHidden();
     await flush();
     mend();
-    autosaveOf(game).step();
+    frameOf(game);
     await flush();
     expect(game.store.data.has(AUTOSAVE_SLOT)).toBe(true);
     expect(toasts(game, "Autosaved")).toHaveLength(1);
