@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2225 Pościg Tessen nie widzi zaparkowanych aut
+- Ważność: S3 · Zasięg: auta korporacji w pościgu; radiowóz ma omijanie od #2165 i #2175
+- Opis: Omijanie stojących aut dostał tylko radiowóz. Zgłoszone przez autora paczki radiowozu 28.12, bez pomiaru.
+- Status: naprawione (29.12, 2209 scalony); wcześniej: w PR #2209; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-2265 Wnętrze Alchemii powstaje w jednej klatce, ok. 400 ms
 - Ważność: S3 · Zasięg: przejazd obok Alchemii; najdłuższa klatka jazdy
 - Opis: Pomiar autora #2201 (bez karty, 3 pary): alchemia-view.ts:164, build, ok. 400 ms w profilu. Najdłuższa klatka jazdy 507 ms, w tym odśmiecanie. Naprawa: budowa po kawałku na klatkę albo wcześniej, z daleka. Wydzielone z G-2249.

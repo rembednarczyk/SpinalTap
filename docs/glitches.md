@@ -6193,12 +6193,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/sim
 
-### G-2225 Pościg Tessen nie widzi zaparkowanych aut
-- Ważność: S3 · Zasięg: auta korporacji w pościgu; radiowóz ma omijanie od #2165 i #2175
-- Opis: Omijanie stojących aut dostał tylko radiowóz. Zgłoszone przez autora paczki radiowozu 28.12, bez pomiaru.
-- Status: w PR #2209; wcześniej: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-
 ### G-2226 Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
 - Ważność: S4 · Zasięg: wejście w klip potrącenia z biegu
 - Opis: Zauważone przy kontroli tułowia z klipów (#2162); bez osobnego pomiaru na innych postaciach.
