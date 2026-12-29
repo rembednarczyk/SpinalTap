@@ -24,7 +24,6 @@ const LOW = { lying: 0.25, up: 0.55 } as const;
 /** Raises the figure lying `way`, as far as its hips have come down, `w` of the way. */
 export const raiseLying = (rig: CharacterRig, way: LyingWay, w = 1): void => {
   const lift = worn.get(rig)?.[LYING_WAYS.indexOf(way)] ?? 0;
-  if (lift === 0) return;
   const high = hipsAt(rig) / rig.legL.position.y;
   rig.body.position.y += (lift / 1000) * w * smooth((LOW.up - high) / (LOW.up - LOW.lying));
 };

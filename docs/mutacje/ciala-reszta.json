@@ -71,8 +71,8 @@
   {
    "nazwa": "leżący bez podniesienia",
    "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
-   "tekst": "if (lift === 0) return;",
-   "zamiana": "if (lift !== Infinity) return;",
+   "tekst": "(lift / 1000) * w",
+   "zamiana": "0 * w",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/lying-skin.test.ts"

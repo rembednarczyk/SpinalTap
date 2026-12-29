@@ -139,6 +139,19 @@ describe("a body and its picture (G-2195)", () => {
     expect(rig.root.position.y).toBeCloseTo(1, 4);
   });
 
+  it("off a wall it comes by its height where it lies: up on that step, not from the ground under it", () => {
+    // Before and behind him a ledge as thick as a hand, 0.3 m over the step: a ray from the ground 0.17 m lower goes under it.
+    for (const yaw of [0, 3.1]) {
+      const { rig } = figure("man", 0, "nothing", 0.1);
+      rig.root.position.y = 1;
+      rig.root.rotation.y = yaw;
+      const deaths = new CharacterDeaths(() => undefined, undefined, undefined, boxProbe([box(-9, 9, 0, 0.83, -9, 9), box(-9, 9, 1.25, 1.35, 0.5, 2), box(-9, 9, 1.25, 1.35, -2, -0.5)]));
+      deaths.keep(rig, false);
+      run(deaths, 5);
+      expect(Math.abs(rig.root.rotation.y - yaw) + Math.hypot(rig.root.position.x, rig.root.position.z), `facing ${yaw}`).toBeGreaterThan(0.05);
+    }
+  });
+
   it("one the simulation removed lies on the step of 0.17 m its feet were on", () => {
     const { rig, deaths } = dead(false);
     deaths.fall(rig);
