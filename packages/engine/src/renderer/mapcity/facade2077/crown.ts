@@ -74,7 +74,7 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
   for (const u of posts) {
     fr.box("crown-post", u - COMB.post, u + COMB.post, foot, cap, COMB.out + 0.06, colors.stone, { from: BACK, faces: "lr" });
     fr.box("crown-post", u - COMB.post - 0.06, u + COMB.post + 0.06, cap, cap + 0.12, COMB.out + 0.12, colors.stucco, { from: BACK - 0.06, faces: "lrt" });
-    fr.box("rim", u - COMB.post - 0.06, u + COMB.post + 0.06, cap + 0.07, cap + 0.12, COMB.out + 0.12 + LIFT, RIM_LIGHT, { from: COMB.out + 0.12, faces: "" });
+    if (c.net === undefined) fr.box("rim", u - COMB.post - 0.06, u + COMB.post + 0.06, cap + 0.07, cap + 0.12, COMB.out + 0.12 + LIFT, RIM_LIGHT, { from: COMB.out + 0.12, faces: "" });
     spike(fr, "crown-post", u, COMB.post, cap + 0.12, tip, BACK + 0.12, 0.28, colors.stucco);
   }
   for (const [k, rail] of rails.entries()) {
@@ -100,33 +100,31 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
     fr.box("crown-rail", u0, u1, rail, rail + 0.1, COMB.out + 0.03, colors.light, { from: EMBER.out - 0.02, faces: "tbk" });
     edgeLine(fr, u0, u1, rail + 0.1, COMB.out + 0.03, colors.glow);
   }
-  if (c.net !== undefined) lattice(fr, "crown-net", posts[0]! - COMB.post, posts[Math.min(c.net + 1, rails.length)]! + COMB.post, foot + NET.foot, cap + NET.over, NET.out, NET.thread, colors.glow, threadOf(colors.glow), 0, false);
+  if (c.net !== undefined) lattice(fr, "crown-net", posts[0]! - COMB.post, posts[Math.min(c.net + 1, rails.length)]! + COMB.post, foot + NET.foot, cap + NET.over, NET.out, NET.thread, NET.rail, colors.glow, colors.light, false);
   if (sign !== null) cross(e, sign, curb, tip);
 };
 
-/** The net of light all along the clinic's comb, before its posts, the pattern its walls have in the shader (P3a-3): a thread's width, how far out it hangs, from where over the comb's foot and to where over its caps, half its rim's line (m). */
-export const NET = { thread: 0.055, out: 0.5, foot: 0.16, over: 0.06, rim: 0.045, tone: 2.2 } as const;
-/** The metal of its other threads: the light's own colour, so pale that the sky's light alone shows it by night. */
-export const threadOf = (glow: FrontColors["glow"]): FrontColors["glow"] => [glow[0] * NET.tone, glow[1] * NET.tone, glow[2] * NET.tone, 1];
+/** The net of light all along the clinic's comb, before its posts, the pattern its walls have in the shader (P3a-3): a thread's width and its upper rail's, how far out it hangs, from where over the comb's foot and to where over its caps (m). */
+export const NET = { thread: 0.027, rail: 0.042, out: 0.415, foot: 0.1, over: -0.03 } as const;
 /** Half the clinic's cross and half its arm, and half the board it is lit on (m). */
-export const CROSS = { half: 0.52, arm: 0.13, board: 0.63 } as const;
+export const CROSS = { half: 0.51, arm: 0.12, board: 0.63 } as const;
 /** The clinic's sign: a lit cross on a dark board in a frame, on two legs before the fins, as high as the comb's posts let it; the board keeps it off the lights of the towers behind. */
 const cross = (e: Edge, u: number, foot: number, tip: number): void => {
   const { fr, colors } = e;
   const { half, arm, board } = CROSS;
-  const [from, y] = [NET.out + 0.05, tip - board];
+  const [from, y] = [NET.out + 0.005, tip - board];
   for (const s of [-1, 1]) fr.box("cross", u + s * 0.45 - 0.05, u + s * 0.45 + 0.05, foot, tip - 2 * board, from + 0.05, colors.light, { from, faces: "lr" });
-  fr.box("cross", u - board, u + board, tip - 2 * board, tip, from + 0.08, colors.light, { from, faces: "lrtbk" });
-  fr.box("cross", u - board + 0.06, u + board - 0.06, tip - 2 * board + 0.06, tip - 0.06, from + 0.08 + LIFT, dim(colors.dark, 0.5), { from: from + 0.08, faces: "" });
-  const lit = { from: from + 0.08 + LIFT, faces: "" };
+  fr.box("cross", u - board, u + board, tip - 2 * board, tip, from + 0.05, colors.light, { from, faces: "lrtbk" });
+  fr.box("cross", u - board + 0.06, u + board - 0.06, tip - 2 * board + 0.06, tip - 0.06, from + 0.05 + LIFT, dim(colors.dark, 0.5), { from: from + 0.05, faces: "" });
+  const lit = { from: from + 0.05 + LIFT, faces: "" };
   // A thread of the same light round the board ties it to the comb.
   const [rim, w] = [board - 0.02, 0.011];
   for (const s of [-1, 1]) {
-    fr.box("rim", u + s * rim - w, u + s * rim + w, y - rim, y + rim, from + 0.08 + LIFT, colors.glow, { from: from + 0.08, faces: "" });
-    fr.box("rim", u - rim, u + rim, y + s * rim - w, y + s * rim + w, from + 0.08 + LIFT, colors.glow, { from: from + 0.08, faces: "" });
+    fr.box("rim", u + s * rim - w, u + s * rim + w, y - rim, y + rim, from + 0.05 + LIFT, colors.glow, { from: from + 0.05, faces: "" });
+    fr.box("rim", u - rim, u + rim, y + s * rim - w, y + s * rim + w, from + 0.05 + LIFT, colors.glow, { from: from + 0.05, faces: "" });
   }
-  fr.box("cross", u - arm, u + arm, y - half, y + half, from + 0.08 + 2 * LIFT, colors.glow, lit);
-  for (const s of [-1, 1]) fr.box("cross", Math.min(u + s * arm, u + s * half), Math.max(u + s * arm, u + s * half), y - arm, y + arm, from + 0.08 + 2 * LIFT, colors.glow, lit);
+  fr.box("cross", u - arm, u + arm, y - half, y + half, from + 0.05 + 2 * LIFT, colors.glow, lit);
+  for (const s of [-1, 1]) fr.box("cross", Math.min(u + s * arm, u + s * half), Math.max(u + s * arm, u + s * half), y - arm, y + arm, from + 0.05 + 2 * LIFT, colors.glow, lit);
 };
 
 /** The foot and the top of the coping on a roof's edge (m). */

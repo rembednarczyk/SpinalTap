@@ -210,18 +210,18 @@ describe("the belts and the risers", () => {
   });
 
   it("put a dark plate behind the glass board of the hotel, as behind the pachinko's", () => {
-    const backed = built().all.filter(({ blocks }) => blocks.some((b) => b.part === "backing")).map(({ c }) => c.d.id);
+    const backed = built().all.filter(({ blocks }) => blocks.some((b) => b.part === "backing" && b.to < 0.1)).map(({ c }) => c.d.id);
     expect(backed.sort()).toEqual(["w66330638", "w67499274"]);
   });
 });
 
 describe("where the fields of the net are", () => {
-  it("are in every storey, but in one row on Neon Koi and the ramen's and the bank's combs, and under the third sills of an order", () => {
+  it("are in every storey, but in one row on the ramen's and the bank's combs, and under the third sills of an order", () => {
     const plans = Object.fromEntries(clinicCell().fronts.map(({ d }) => [d.id, `${fieldPlan(d).rows}${fieldPlan(d).under ? " under" : ""}`]));
     const of = (what: string) => Object.keys(plans).filter((id) => plans[id] === what).sort();
     expect(of("4 under")).toEqual(["w66330638", "w67499274", "w67504364"]);
-    expect(of("2")).toEqual(["w66330644", "w67498760", "w67499283"]);
-    expect(of("7")).toHaveLength(8);
+    expect(of("2")).toEqual(["w67498760", "w67499283"]);
+    expect(of("7")).toHaveLength(9);
   });
 
   it("keep off the glass of the windows between which they are", () => {

@@ -14,7 +14,7 @@ import { cushion } from "./relief";
  */
 export const PORTAL = {
   /** The columns: how far their middle is out of the opening, half their width, how far out they stand where people walk, half a pedestal and its height (m). */
-  column: { off: 0.18, half: 0.125, out: 0.115, pedestal: 0.155, foot: 0.62 },
+  column: { off: 0.18, half: 0.125, out: 0.115, pedestal: 0.165, foot: 0.62 },
   /** The beam: over the door's top, its height, how far its ends go past the columns' middles, how far out; and the cornice on it. */
   beam: { over: 0.17, high: 0.32, past: 0.17, out: 0.26, slab: 0.09, reach: 0.08, lip: 0.36 },
   /** The gable's runs: how near the axis they end, how high they rise, how thick and how far out they are; the ball at the head of each. */
@@ -24,19 +24,19 @@ export const PORTAL = {
 } as const;
 
 /** A column's outline up it: how wide it is to its half, by the metres over its foot or, negative, under its head. */
-const SHAFT = [[0, 1.16], [0.06, 1.16], [0.1, 0.96], [0.16, 1], [-0.34, 0.86], [-0.31, 1.04], [-0.27, 0.88], [-0.07, 1.24]] as const;
+const SHAFT = [[0, 1.16], [0.06, 1.16], [0.1, 0.96], [0.16, 1], [-0.34, 0.86], [-0.31, 1.12], [-0.27, 0.84], [-0.07, 1.32]] as const;
 
 const column = (fr: Front, u: number, foot: number, head: number, colors: FrontColors): void => {
   const { half, out, pedestal } = PORTAL.column;
   const y = PORTAL.column.foot;
   // The strip of the wall behind it, over the edge of the pane the doorway cut.
-  fr.box("portal", u - pedestal, u + pedestal, foot, head, 0.035, colors.stone, { faces: "lr" });
+  fr.box("portal", u - pedestal, u + pedestal, foot, head, 0.035, scaled(colors.stucco, 0.42), { faces: "lr" });
   fr.box("portal", u - pedestal, u + pedestal, foot, y, 0.12, colors.stucco, { faces: "lrt" });
   fr.shell(SHAFT.map(([at, k]): Corner[] => Array.from({ length: 5 }, (_, i) => {
     const t = Math.PI * (1 - i / 4);
     return [u + Math.cos(t) * half * k, at < 0 || Object.is(at, -0) ? head + at : y + at, 0.035 + Math.sin(t) * Math.min(out - 0.035, out * 0.7 * k)];
   })), colors.stucco);
-  fr.box("portal", u - pedestal, u + pedestal, head - 0.07, head, 0.2, colors.stucco, { faces: "lrb" });
+  fr.box("portal", u - pedestal, u + pedestal, head - 0.09, head, 0.24, colors.stucco, { faces: "lrb" });
 };
 
 /** One run of the gable: from the cornice's end up to its ball, a field set back under it. */
@@ -75,7 +75,7 @@ export const portico = (fr: Front, o: Opening, colors: FrontColors, lite: boolea
   for (const s of [-1, 1] as const) {
     if (lite) fr.box("portal", mid + s * half - 0.13, mid + s * half + 0.13, foot, y0, 0.12, colors.stucco, { faces: "" });
     else column(fr, mid + s * half, foot, y0, colors);
-    fr.taken.hold({ what: "column", u0: mid + s * half - c.pedestal, u1: mid + s * half + c.pedestal, y0: foot, y1: y0, from: 0, to: 0.2 });
+    fr.taken.hold({ what: "column", u0: mid + s * half - c.pedestal, u1: mid + s * half + c.pedestal, y0: foot, y1: y0, from: 0, to: 0.24 });
   }
   fr.box("beam", mid - long, mid + long, y0, y1, beam.out, colors.stucco, { faces: lite ? "" : "lrb" });
   fr.box("beam", mid - long - beam.reach, mid + long + beam.reach, y1, top, beam.lip, colors.stucco, { faces: lite ? "" : "lrtb" });

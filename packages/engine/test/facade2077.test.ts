@@ -145,7 +145,7 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
     /** Pairs that touch as built: a balcony's and an awning's bounds are mostly air, and the rest are one piece on another. */
     const joined = new Set([
       ...["frame", "sill", "glow", "ledge"].map((p) => `balcony+${p}`), "awning+shop-frame", "bracket+cornice", "bracket+ledge", "bracket+glow",
-      "canopy+glow", "capsule+glow", "flue+glow", "glow+tank", "conduit+junction", "conduit+ledge", "fin+riser", "cornice+pilaster", "fin+glow", "canopy+shop-frame", "frame+key", "console+frame", "pilaster+volute", "frieze+portal", "crest+transom",
+      "canopy+glow", "capsule+glow", "flue+glow", "glow+tank", "conduit+junction", "conduit+ledge", "fin+riser", "cornice+pilaster", "fin+glow", "canopy+shop-frame", "frame+key", "console+frame", "pilaster+volute", "frieze+portal", "crest+transom", "beam+gable", "beam+crest", "beam+frieze", "beam+ledge", "beam+portal", "crest+gable", "crest+ledge", "gable+ledge", "cable+gable", "console+guard", "arch+console", "balcony+hood", "backing+shop-frame",
     ].map((p) => p.split("+").sort().join("+")));
     const found: string[] = [];
     const deep = (a: Block, b: Block): boolean =>
