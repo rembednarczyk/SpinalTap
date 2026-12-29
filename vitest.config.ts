@@ -27,6 +27,8 @@ const APP = testsOf("app");
 const PLAIN = { SEKI_COVERAGE: "off" };
 const SHARED_SETUP = {
   isolate: false,
+  // Vitest's own runner, but the setup files run before every file under `vitest related` too (G-2267).
+  runner: "./tools/test-time/src/runner.ts",
   setupFiles: [TILES, "tools/city-cache/src/setup.ts", "packages/engine/test/free-engines.ts"],
   globalSetup: ["tools/city-cache/src/warm-city.ts"],
 };

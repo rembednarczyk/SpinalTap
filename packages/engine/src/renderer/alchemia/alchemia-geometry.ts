@@ -10,13 +10,14 @@ import { LAWN, LEAF, mallSlab, paneFrame, prismOutline, railing, slabOutline } f
 import { ivyCurtain } from "./ivy-curtain";
 import { venueSigns } from "./venue-signs";
 import { escalatorGeometry, onEscalator } from "./escalator-geometry";
-import { shopPiece, shopSigns } from "./shop-geometry";
+import { shopPiece, shopSignParts } from "./shop-geometry";
 import { foodhallGeometry, foodhallPiece } from "./foodhall-geometry";
 import { greenSlope, ofGreenSlope } from "./green-slope";
 import { PLASTER, arcadeFrontGeometry } from "./arcade-front-geometry";
 import { p2Outside } from "./p2-geometry";
 import { parkingOutside } from "./parking-geometry";
 import { roofPaving, roofPiece } from "./roof-geometry";
+import type { MeshPart } from "./sliced-mesh";
 import { deptakNightPiece, deptakNightStrings } from "./deptak-night-geometry";
 import { PAVING, plazaPiece } from "./plaza-geometry";
 
@@ -237,96 +238,105 @@ const outlinedPiece = (sink: GeometrySink, data: CityKitData, p: AlchemiaPiece):
   return true;
 };
 
-/** Alchemia's two sinks from the simulation's pieces. */
-export const alchemiaGeometry = (data: CityKitData, pieces: readonly AlchemiaPiece[] = ALCHEMIA_PIECES): AlchemiaSinks => {
-  const outside = new GeometrySink();
-  const inside = new GeometrySink();
-  const tiers = new GeometrySink();
+/** What the pieces of a build share: the steps by their outline, the storeys' slabs. */
+interface PieceContext {
+  readonly steps: ReadonlyMap<string, AlchemiaPiece>;
+  readonly slabs: readonly AlchemiaBox[];
+}
+
+/** One of the simulation's pieces into its mesh's sink. */
+const addPiece = (sink: GeometrySink, data: CityKitData, p: AlchemiaPiece, { steps, slabs }: PieceContext): void => {
+  const b = p.box;
+  if (tierSet().has(p) && p.kind === "led" && ledOfSlab(b, slabs)) return;
+  if (tierSet().has(p) && ofGreenSlope(p)) return;
+  // The green roof (ADR-0093 O4): its beds, pergolas, services and the residents' garden.
+  if (roofPiece(sink, data, p)) return;
+  // The deptak's south end at night (22.11): the chōchin, the yatai's wheels, body and noren, the stools.
+  if (deptakNightPiece(sink, data, p)) return;
+  // The escalators' upright balustrades: drawn sloping (`escalator-geometry.ts`).
+  if (p.kind === "escalator") return;
+  // The gallery's shops (ADR-0093 O2): by their trade, their shopfronts as frames.
+  if (p.inside && shopPiece(sink, data, p)) return;
+  // The food hall on P3 and Fumiko's second place on P0 (O3): by their kitchens.
+  if (p.inside && foodhallPiece(sink, data, p)) return;
+  // The square's umbrellas and awnings (C5): cones and sloping sheets.
+  if (plazaPiece(sink, data, p)) return;
+  if (outlinedPiece(sink, data, p)) return;
+  // The front's glass: lit warm from the floor to a hand over the doors, a dark band over it to the ceiling.
+  if (p.kind === "glass" && b.x1 - b.x0 >= 0.3 && b.z0 >= FOODHALL.maxZ - FOODHALL.wall - 0.01 && b.y1 - b.y0 > 1) {
+    const lit = Math.min(b.y1, FOODHALL.floor + LIT_GLASS);
+    if (lit > b.y0) boxOf(sink, data, { ...b, y1: lit }, "win-warm");
+    if (b.y1 > lit) boxOf(sink, data, { ...b, y0: Math.max(b.y0, lit) }, "glass-dark");
+    return;
+  }
+  // The front's sign (C4): a lightbox with its frame (`front-sign-geometry.ts`), its light in the signs' mesh.
+  if (p.kind === "sign") return;
+  // The screens outside (C4): a dark panel, its picture in the signs' mesh (`front-signs.ts`).
+  if (p.kind === "screen" && !p.inside) {
+    boxOf(sink, data, b, "glass-dark");
+    return;
+  }
+  // The shelter's screens (5d1): a dark panel with lit bands across it, a picture on a display, not a lit box.
+  if (p.kind === "screen") {
+    boxOf(sink, data, b, "glass-dark");
+    const alongX = b.x1 - b.x0 >= b.z1 - b.z0;
+    const proud = 0.02;
+    const face = alongX ? { z0: b.z0 - proud, z1: b.z0 } : { x0: b.x0 - proud, x1: b.x0 };
+    const bands = Math.max(3, Math.round((b.y1 - b.y0) / 0.45));
+    const step = (b.y1 - b.y0) / bands;
+    for (let k = 0; k < bands; k++) {
+      const y0 = b.y0 + k * step + step * 0.18;
+      const inset = (k * 0.37) % 1 < 0.5 ? 0.15 : 0.6;
+      const span = alongX ? { x0: b.x0 + inset, x1: b.x1 - 0.15 } : { z0: b.z0 + inset, z1: b.z1 - 0.15 };
+      boxOf(sink, data, { ...b, ...face, ...span, y0, y1: y0 + step * 0.55 }, k % 3 === 1 ? "neon-pink" : "win-teal");
+    }
+    return;
+  }
+  // Oyaji's grille over his counter: bars, the shop seen through them.
+  if (p.kind === "grille") {
+    const alongX = b.x1 - b.x0 >= b.z1 - b.z0;
+    const len = alongX ? b.x1 - b.x0 : b.z1 - b.z0;
+    for (let s = 0.1; s < len; s += GRILLE_EVERY) {
+      const c = (alongX ? b.x0 : b.z0) + s;
+      const mz = (b.z0 + b.z1) / 2;
+      const mx = (b.x0 + b.x1) / 2;
+      boxOf(sink, data, alongX ? { ...b, x0: c - 0.015, x1: c + 0.015, z0: mz - 0.015, z1: mz + 0.015 } : { ...b, z0: c - 0.015, z1: c + 0.015, x0: mx - 0.015, x1: mx + 0.015 }, SWATCH.grille);
+    }
+    return;
+  }
+  // The storeys' green (C2): the board's fresh leaves, the kit's paint tinted; the house with arcades' plaster (C3).
+  const leaf = tierSet().has(p) && (p.kind === "green" || p.kind === "lawn");
+  const steel = p.kind === "step" && p.inside && onEscalator(b);
+  const paving = p.kind === "paving";
+  const tint = leaf ? (p.kind === "lawn" ? LAWN : LEAF) : p.kind === "plaster" ? PLASTER : paving ? PAVING : undefined;
+  boxOf(sink, data, b, leaf || paving ? "paint" : steel ? "metal" : swatchOf(p), hiddenFaces(p, steps), tint);
+};
+
+/** Alchemia's three meshes as their parts in order, each writing into the sink it is given (built over frames, G-2265). */
+export type AlchemiaParts = Readonly<Record<keyof AlchemiaSinks, readonly MeshPart<GeometrySink>[]>>;
+
+/** Alchemia's parts from the simulation's pieces: a piece each, then what only the eye needs. */
+export const alchemiaParts = (data: CityKitData, pieces: readonly AlchemiaPiece[] = ALCHEMIA_PIECES): AlchemiaParts => {
   const steps = new Map(pieces.filter((p) => p.kind === "step").map((p) => [`${p.box.x0.toFixed(3)}:${p.box.x1.toFixed(3)}:${p.box.z0.toFixed(3)}:${p.box.z1.toFixed(3)}`, p] as const));
   // The storeys' slabs, drawn round-cornered with their strip of light (B4); the simulation's straight strips go.
   const slabs = pieces.filter((p) => tierSet().has(p) && isSlab(p)).map((p) => p.box);
-  for (const p of pieces) {
-    const sink = tierSet().has(p) ? tiers : p.inside ? inside : outside;
-    const b = p.box;
-    if (tierSet().has(p) && p.kind === "led" && ledOfSlab(b, slabs)) continue;
-    if (tierSet().has(p) && ofGreenSlope(p)) continue;
-    // The green roof (ADR-0093 O4): its beds, pergolas, services and the residents' garden.
-    if (roofPiece(sink, data, p)) continue;
-    // The deptak's south end at night (22.11): the chōchin, the yatai's wheels, body and noren, the stools.
-    if (deptakNightPiece(sink, data, p)) continue;
-    // The escalators' upright balustrades: drawn sloping (`escalator-geometry.ts`).
-    if (p.kind === "escalator") continue;
-    // The gallery's shops (ADR-0093 O2): by their trade, their shopfronts as frames.
-    if (p.inside && shopPiece(sink, data, p)) continue;
-    // The food hall on P3 and Fumiko's second place on P0 (O3): by their kitchens.
-    if (p.inside && foodhallPiece(sink, data, p)) continue;
-    // The square's umbrellas and awnings (C5): cones and sloping sheets.
-    if (plazaPiece(sink, data, p)) continue;
-    if (outlinedPiece(sink, data, p)) continue;
-    // The front's glass: lit warm from the floor to a hand over the doors, a dark band over it to the ceiling.
-    if (p.kind === "glass" && b.x1 - b.x0 >= 0.3 && b.z0 >= FOODHALL.maxZ - FOODHALL.wall - 0.01 && b.y1 - b.y0 > 1) {
-      const lit = Math.min(b.y1, FOODHALL.floor + LIT_GLASS);
-      if (lit > b.y0) boxOf(sink, data, { ...b, y1: lit }, "win-warm");
-      if (b.y1 > lit) boxOf(sink, data, { ...b, y0: Math.max(b.y0, lit) }, "glass-dark");
-      continue;
-    }
-    // The front's sign (C4): a lightbox with its frame (`front-sign-geometry.ts`), its light in the signs' mesh.
-    if (p.kind === "sign") continue;
-    // The screens outside (C4): a dark panel, its picture in the signs' mesh (`front-signs.ts`).
-    if (p.kind === "screen" && !p.inside) {
-      boxOf(sink, data, b, "glass-dark");
-      continue;
-    }
-    // The shelter's screens (5d1): a dark panel with lit bands across it, a picture on a display, not a lit box.
-    if (p.kind === "screen") {
-      boxOf(sink, data, b, "glass-dark");
-      const alongX = b.x1 - b.x0 >= b.z1 - b.z0;
-      const proud = 0.02;
-      const face = alongX ? { z0: b.z0 - proud, z1: b.z0 } : { x0: b.x0 - proud, x1: b.x0 };
-      const bands = Math.max(3, Math.round((b.y1 - b.y0) / 0.45));
-      const step = (b.y1 - b.y0) / bands;
-      for (let k = 0; k < bands; k++) {
-        const y0 = b.y0 + k * step + step * 0.18;
-        const inset = (k * 0.37) % 1 < 0.5 ? 0.15 : 0.6;
-        const span = alongX ? { x0: b.x0 + inset, x1: b.x1 - 0.15 } : { z0: b.z0 + inset, z1: b.z1 - 0.15 };
-        boxOf(sink, data, { ...b, ...face, ...span, y0, y1: y0 + step * 0.55 }, k % 3 === 1 ? "neon-pink" : "win-teal");
-      }
-      continue;
-    }
-    // Oyaji's grille over his counter: bars, the shop seen through them.
-    if (p.kind === "grille") {
-      const alongX = b.x1 - b.x0 >= b.z1 - b.z0;
-      const len = alongX ? b.x1 - b.x0 : b.z1 - b.z0;
-      for (let s = 0.1; s < len; s += GRILLE_EVERY) {
-        const c = (alongX ? b.x0 : b.z0) + s;
-        const mz = (b.z0 + b.z1) / 2;
-        const mx = (b.x0 + b.x1) / 2;
-        boxOf(sink, data, alongX ? { ...b, x0: c - 0.015, x1: c + 0.015, z0: mz - 0.015, z1: mz + 0.015 } : { ...b, z0: c - 0.015, z1: c + 0.015, x0: mx - 0.015, x1: mx + 0.015 }, SWATCH.grille);
-      }
-      continue;
-    }
-    // The storeys' green (C2): the board's fresh leaves, the kit's paint tinted; the house with arcades' plaster (C3).
-    const leaf = tierSet().has(p) && (p.kind === "green" || p.kind === "lawn");
-    const steel = p.kind === "step" && p.inside && onEscalator(b);
-    const paving = p.kind === "paving";
-    const tint = leaf ? (p.kind === "lawn" ? LAWN : LEAF) : p.kind === "plaster" ? PLASTER : paving ? PAVING : undefined;
-    boxOf(sink, data, b, leaf || paving ? "paint" : steel ? "metal" : swatchOf(p), hiddenFaces(p, steps), tint);
-  }
-  frontFrame(outside, data);
-  arkadyGeometry(outside, data);
-  pavilionGeometry(outside, data);
-  parkingOutside(outside, data);
-  p2Outside(outside, data);
-  roofPaving(outside, data);
-  frontSignGeometry(tiers, data);
-  deptakSignGeometry(tiers, data);
-  deptakNightStrings(tiers, data);
-  greenSlope(tiers, data);
-  arcadeFrontGeometry(tiers, data);
-  foodhallGeometry(inside, data);
-  ceilingLights(inside, data);
-  escalatorGeometry(inside, data);
-  shopSigns(inside, data);
-  venueSigns(inside, data);
-  return { outside, inside, tiers };
+  const shared: PieceContext = { steps, slabs };
+  const parts: Record<keyof AlchemiaSinks, MeshPart<GeometrySink>[]> = { outside: [], inside: [], tiers: [] };
+  for (const p of pieces) parts[tierSet().has(p) ? "tiers" : p.inside ? "inside" : "outside"].push((sink) => addPiece(sink, data, p, shared));
+  const own = (...adds: readonly ((sink: GeometrySink, data: CityKitData) => void)[]): MeshPart<GeometrySink>[] => adds.map((add) => (sink) => add(sink, data));
+  parts.outside.push(...own(frontFrame, arkadyGeometry, pavilionGeometry, parkingOutside, p2Outside, roofPaving));
+  parts.tiers.push(...own(frontSignGeometry, deptakSignGeometry, deptakNightStrings, greenSlope, arcadeFrontGeometry));
+  parts.inside.push(...own(foodhallGeometry, ceilingLights, escalatorGeometry), ...shopSignParts(data), ...own(venueSigns));
+  return parts;
+};
+
+/** Alchemia's sinks, all of it at once. */
+export const alchemiaGeometry = (data: CityKitData, pieces: readonly AlchemiaPiece[] = ALCHEMIA_PIECES): AlchemiaSinks => {
+  const parts = alchemiaParts(data, pieces);
+  const bake = (list: readonly MeshPart<GeometrySink>[]): GeometrySink => {
+    const sink = new GeometrySink();
+    for (const part of list) part(sink);
+    return sink;
+  };
+  return { outside: bake(parts.outside), inside: bake(parts.inside), tiers: bake(parts.tiers) };
 };
