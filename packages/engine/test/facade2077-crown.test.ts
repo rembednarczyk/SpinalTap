@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { TRACKS } from "../src/renderer/mapcity/facade2077/inserts";
 import { planFarSolids } from "../src/renderer/mapcity/cell-plan";
 import { type FacadeFrame, frameWallMeta } from "../src/renderer/mapcity/facade-frame";
 import { isFront } from "../src/renderer/mapcity/facade2077/assigned";
@@ -487,7 +486,7 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
       expect(pane.to).toBeLessThan(0.05);
       // Its corners in the mesh, and the paint at them.
       const { sink } = plan;
-      const own = Array.from({ length: sink.vertexCount }, (_, i) => i).filter((i) => sink.colors[4 * i + 3] !== TRACKS && (sink.uvs2[i * 2] === Math.fround(meta[0]) || Math.abs(sink.uvs2[i * 2]! - meta[0]) < 1e-6));
+      const own = Array.from({ length: sink.vertexCount }, (_, i) => i).filter((i) => sink.uvs2[i * 2] === Math.fround(meta[0]) || Math.abs(sink.uvs2[i * 2]! - meta[0]) < 1e-6);
       expect(own).toHaveLength(4);
       const us = own.map((i) => sink.uvs[i * 2]!);
       const ys = own.map((i) => sink.uvs[i * 2 + 1]!);
@@ -600,7 +599,7 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
     within(at.slice(1).map((u, i) => u - at[i]!), 0.35, 0.8, "the way from baluster to baluster");
   });
 
-  it("carry Neon Koi's row of arches over the aquarium's three windows, under the sign, up to the bank's board", () => {
+  it("carry Neon Koi's row of arches on over the last window, past the bank's board", () => {
     const c = find("w66330644");
     const arches = near(c).blocks.filter((b) => b.part === "arch");
     expect(arches).toHaveLength(3);
@@ -608,9 +607,7 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
     expect(ARCH_SHARE).toBeGreaterThanOrEqual(0.6);
     expect(ARCH_SHARE).toBeLessThanOrEqual(0.8);
     const last = arches.reduce((a, b) => (b.u0 > a.u0 ? b : a));
-    // The bank's board hangs over its own window, the fourth (ADR-0143 P4); the arches are whole ones.
-    expect(last.u1).toBeGreaterThan(15.5);
-    expect(last.u1).toBeLessThan(16);
-    for (const a of arches) expect(a.u1 - a.u0).toBeGreaterThan(4.5);
+    expect(last.u1).toBeGreaterThan(20.5);
+    expect(last.u1 - last.u0).toBeGreaterThan(3.5);
   });
 });

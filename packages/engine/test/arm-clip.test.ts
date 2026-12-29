@@ -23,34 +23,26 @@ afterAll(() => scene.stage.scene.getEngine().dispose());
 const INTO: Readonly<Record<string, number>> = { ganger: 0.0033, fixer: 0.0058, ripperdoc: 0.0055 };
 
 describe("the cast by the gait's clip", () => {
-  /** The deepest a hand goes into the skin (m) over two strides of each of these gaits. */
-  const deepest = async (who: string, gaits: readonly (readonly [number, number])[]): Promise<number[]> => {
+  it.each(WHO)("%s: no hand is in the body in any sixtieth of a second of a stride", async (who) => {
     const d = await unarmed(scene, who);
     const skin = ArmClearance.of(d.meshes.filter((m) => toonSourceOf(m)?.source.part === "skin"), d.bones[0].wrist.name.replace("J_Bip_L_Hand", ""));
-    const into = gaits.map(([speed, stride]) => {
+    const [walk, ...faster] = STRIDES.map(([speed, stride]) => {
       scene.go(d, { speed }, 33);
-      let most = 0;
+      let deepest = 0;
       for (let i = 0; i < 2 * stride; i++) {
         scene.go(d, { speed, dt: FRAME }, 1);
-        most = Math.max(most, ...skin.read().hand.map((hand) => hand.depth));
+        deepest = Math.max(deepest, ...skin.read().hand.map((hand) => hand.depth));
       }
-      return most;
-    });
-    scene.leave(d);
-    return into;
-  };
-  // Two cases a figure: the heaviest took ten seconds in CI as one.
-  it.each(WHO)("%s: no hand is in the body in any sixtieth of a second of a stride of the walk", async (who) => {
-    const [walk] = (await deepest(who, STRIDES.slice(0, 1))) as [number];
+      return deepest;
+    }) as [number, number, number];
+    expect(faster).toEqual([0, 0]);
     const known = INTO[who];
     if (known === undefined) expect(walk).toBe(0);
     else {
       // Within a millimetre: neither worse nor mended with its line left here.
       expect(Math.abs(walk - known)).toBeLessThan(0.001);
     }
-  });
-  it.each(WHO)("%s: nor of the run and the sprint", async (who) => {
-    expect(await deepest(who, STRIDES.slice(1))).toEqual([0, 0]);
+    scene.leave(d);
   });
 });
 

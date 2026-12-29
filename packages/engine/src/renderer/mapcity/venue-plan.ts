@@ -1,8 +1,6 @@
 import { SIGN_GLYPHS } from "@seki/core";
 import type { MeshSink } from "../mesh-sink";
-import { shopWide } from "../../npr/shop-fronts";
-import { type FacadeFrame, type Wall, hiddenWall, seedBin } from "./facade-frame";
-import { pondReach } from "./koi-wall";
+import { type FacadeFrame, type Wall, hiddenWall } from "./facade-frame";
 import { hushedOnWall } from "./remembrance-clear";
 import { MAP_SIGN_KIND, type SignGround, flatOnWall, signReflection, signTint } from "./sign-plan";
 import { blockedStretches, clearStretches } from "./sign-room";
@@ -93,9 +91,7 @@ export const venueBoards = (f: FacadeFrame): VenueBoard[] => {
       const p = along(w, d.x, d.z);
       return Math.abs(p.off) < 0.6 && p.u > -d.width && p.u < w.length + d.width ? [[p.u - d.width / 2, p.u + d.width / 2] as [number, number]] : [];
     });
-    // Over Neon Koi's aquarium hangs its own sign alone: the bank's board goes over the bank's window.
-    const pond = pondReach(f, w, w.bay * shopWide(seedBin(f.style.seed)));
-    taken.set(w, pond === null ? doors : [...doors, [0, pond]]);
+    taken.set(w, doors);
   }
   const y = Math.max(f.b.base + f.ground - 0.45, f.b.base + 2.3 + VENUE_BOARD_HEIGHT / 2);
   // A neighbour standing out in front of the wall takes its stretch as a doorway does (G-159).

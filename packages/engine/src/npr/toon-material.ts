@@ -3,7 +3,6 @@ import { type CityLook, shownLook } from "./city-look";
 import { letClothGive } from "./cloth-dent";
 import { mayCut } from "./cut-outs";
 import { DetailTextures } from "./detail-textures";
-import { PondClock } from "./koi-pond";
 import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
 import { PRESETS, type PresetName, type ToonPreset } from "./presets";
 import { ToonEnvironment, WET_PROBE_STRENGTH } from "./toon-environment";
@@ -14,8 +13,6 @@ import { ToonDusk } from "./toon-dusk";
 import { ToonNeon } from "./toon-neon";
 import { ToonWetGround } from "./toon-wet-ground";
 import { PAINT_SAMPLER, paintTexture } from "./wall-paint";
-import { WEAR_SAMPLER } from "./wall-wear";
-import { wearTexture } from "./wall-wear-pattern";
 
 export type { CityLook } from "./city-look";
 export type { ShadowBinding } from "./toon-scene-uniforms";
@@ -69,8 +66,6 @@ export class ToonMaterials {
   readonly dusk: ToonDusk;
   /** The light of the neons on the walls (ADR-0143 P1d-2). */
   readonly neon: ToonNeon;
-  /** The clock of the aquarium in Neon Koi's windows (ADR-0143 P4). */
-  readonly pond = new PondClock(() => (this.cityLook.rooms ? (this.materials.get("facade") ?? null) : null));
   /** The detail layers of the city's facades and ground (ADR-0092). */
   readonly detail: DetailTextures;
   private readonly detailed = new Set<ShaderMaterial>();
@@ -112,10 +107,8 @@ export class ToonMaterials {
     return this.cached(preset, () => {
       const p: ToonPreset = PRESETS[preset];
       const city = p.city !== undefined;
-      const paint = city && (this.cityLook.paint || (this.cityLook.facades && p.city === "facade")) ? [[PAINT_SAMPLER, (this.patterns ??= paintTexture(this.scene))] as const] : [];
-      // The wear of the fronts of 2077 (P3a-3): one material has it, so its texture is made with it.
-      const wear = this.cityLook.facades && p.city === "facade" ? [[WEAR_SAMPLER, wearTexture(this.scene, this.mirrorsItself)] as const] : [];
-      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint, ...wear] : null, look: this.cityLook, mirrorsItself: this.mirrorsItself });
+      const paint = this.cityLook.paint && city ? [[PAINT_SAMPLER, (this.patterns ??= paintTexture(this.scene))] as const] : [];
+      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint] : null, look: this.cityLook, mirrorsItself: this.mirrorsItself });
       if (city) this.detailed.add(m);
       return m;
     });
@@ -230,7 +223,6 @@ export class ToonMaterials {
       this.wet.apply(key, m);
       this.dusk.apply(m);
       this.neon.apply(m);
-      if (key === "facade" && this.cityLook.rooms) this.pond.apply(m);
     }
     return m;
   }

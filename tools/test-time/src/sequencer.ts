@@ -1,7 +1,9 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { BaseSequencer, type TestSpecification } from "vitest/node";
-import { type SplitTimes, SPLIT_TIMES_PATH, readSplitTimes, splitByTime } from "./split.ts";
+import { type Known, estimateFile } from "./estimate.ts";
+import { type Fresh, unpackFresh } from "./fresh.ts";
+import { type SplitTimes, SPLIT_TIMES_PATH, evenOut, readSplitTimes, splitByTime } from "./split.ts";
 
 /**
  * Sequencer of the unit tests (ADR-0109): `--shard=i/n` takes the files of shard i from a split by
@@ -11,6 +13,10 @@ import { type SplitTimes, SPLIT_TIMES_PATH, readSplitTimes, splitByTime } from "
  * The times: `tools/test-time/data/file-times.json`, committed and refreshed from the green runs of
  * main by `pnpm test-time:refresh`; `TEST_TIME_SPLIT` names another file, `off` turns the split off.
  * No file, or a broken one: Vitest's own split, with a line in the log.
+ *
+ * `TEST_TIME_FRESH` (`fresh.ts`, one value for all the shards of a CI run) corrects that split by the
+ * newest times with a few moves (`evenOut`), a file no one has timed at its estimate (`estimate.ts`);
+ * without it the committed split stands as it is.
  */
 export default class TimeSequencer extends BaseSequencer {
   private loaded: { readonly times: SplitTimes } | { readonly reason: string } | undefined;
@@ -22,6 +28,25 @@ export default class TimeSequencer extends BaseSequencer {
         choice === "off" ? { reason: "TEST_TIME_SPLIT=off" } : readSplitTimes(resolve(this.ctx.config.root, choice || SPLIT_TIMES_PATH));
     }
     return "times" in this.loaded ? this.loaded.times : undefined;
+  }
+
+  private newest: Fresh | null | undefined;
+
+  private fresh(): Fresh | null {
+    return (this.newest ??= unpackFresh(process.env.TEST_TIME_FRESH));
+  }
+
+  /** Bytes of a file of the checkout, the same in every shard. */
+  private bytes(path: string): number {
+    return statSync(resolve(this.ctx.config.root, path), { throwIfNoEntry: false })?.size ?? 0;
+  }
+
+  /** The newest time of each path: fresh, else committed, else estimated from its neighbours. */
+  private newestTimes(paths: readonly string[], times: Readonly<Record<string, number>>, fresh: Fresh): number[] {
+    const all = { ...times, ...fresh.files };
+    const missing = paths.some((p) => !(p in all));
+    const known: Known[] = missing ? Object.entries(all).flatMap(([path, ms]) => (this.bytes(path) > 0 ? [{ path, ms, bytes: this.bytes(path) }] : [])) : [];
+    return paths.map((p) => all[p] ?? estimateFile(p, this.bytes(p), known));
   }
 
   /** Path from the root with forward slashes, as the reporter writes it (`reporter.ts`). */
@@ -42,12 +67,17 @@ export default class TimeSequencer extends BaseSequencer {
     const run = new Set(items.map((item) => item.path));
     const gone = Object.keys(times.files).filter((path) => !run.has(path) && !existsSync(resolve(this.ctx.config.root, path)));
     const split = splitByTime(items, times.files, shard.count, gone);
-    const mine = files.filter((_, i) => split.shardOf[i] === shard.index - 1);
+    // Without fresh times the split stays as committed: no file moves for an estimate alone.
+    const fresh = this.fresh();
+    const ms = fresh ? this.newestTimes(items.map((item) => item.path), times.files, fresh) : [];
+    const even = fresh ? evenOut(split.shardOf, items.map((item, i) => ({ key: item.key, ms: ms[i]! })), shard.count) : { ...split, moved: [] };
+    const mine = files.filter((_, i) => even.shardOf[i] === shard.index - 1);
     const s = (ms: number): string => (ms / 1000).toFixed(1);
     this.ctx.logger.log(
       `Shard ${shard.index}/${shard.count} by recorded times (ADR-0109): ${mine.length} of ${files.length} files, ` +
-        `estimated ${s(split.loads[shard.index - 1]!)} s of file time (shards ${split.loads.map(s).join(" / ")} s); ` +
-        `${split.unknown} file(s) without a time by the hash of the path, at the median ${s(split.estimateMs)} s; ` +
+        `estimated ${s(even.loads[shard.index - 1]!)} s of file time (shards ${even.loads.map(s).join(" / ")} s); ` +
+        `${split.unknown} file(s) without a time by the hash of the path; ` +
+        `${fresh ? `${even.moved.length} moved by the newest times (runs ${fresh.runs.join(", ")})` : "no newest times"}; ` +
         `${split.gone} removed file(s) kept their place; times of ${times.runs.length} run(s) of main.`,
     );
     return mine;
@@ -67,7 +97,8 @@ export default class TimeSequencer extends BaseSequencer {
     const sorted = await super.sort(files);
     const times = this.times()?.files;
     if (!times) return sorted;
-    const ms = (spec: TestSpecification): number => times[this.path(spec)] ?? 0;
+    const newest = { ...times, ...this.fresh()?.files };
+    const ms = (spec: TestSpecification): number => newest[this.path(spec)] ?? 0;
     const longest = sorted.reduce<TestSpecification | undefined>((a, b) => (ms(b) > (a ? ms(a) : 0) ? b : a), undefined);
     if (!longest) return sorted;
     const rest = sorted.filter((spec) => spec !== longest);
