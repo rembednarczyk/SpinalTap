@@ -6411,13 +6411,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
-### G-2267 Testowy fetch zostaje w procesie dla następnych plików testów
-- Ważność: S4 · Zasięg: packages/engine/test, tylko CI, zależnie od kolejności plików
-- Opis: Dwa przebiegi CI #2201 (52583939038, 52589047478): serveModels z innego pliku działa w fpp-sight-clear, cover-boots i forearm-rings mimo vi.unstubAllGlobals w free-engines.ts i mimo przywracania fetch przed plikiem. U mnie grupa 4 (76 plików silnika, 3 procesy) zielona, podmiany nie widać. Skutek zdjęty w #2201 (adresy data: czytane wprost). Sprawca nieznany: szukać w dzienniku CI linii [game-models] … reads its models through the fetch … left.
-- Status: w PR #2205 (przyczyna: vitest related uruchamiał pliki setup tylko przed pierwszym plikiem procesu); wcześniej: potwierdzone
-- Pakiet właściciela: packages/engine (testy)
-- Bieg CI #2201 po poprawce: podmianę zostawiają backpack-fit, shadow-figure-reach i lying-jump, czyli pliki, które same nie wołają vi.unstubAllGlobals i liczą na afterAll z free-engines.ts. U mnie to samo sześć plików z poleceniem CI sprząta poprawnie.
-
 ### G-2268 Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa z 5 m
 - Ważność: S4 · Zasięg: ?look=full,elewacje, nadbudowy p3a3-b
 - Opis: Ocena obrazu p3a3-b 29.12: ośmiokątna czarna kreska wokół tarczy Koi, ukośna rysa na Akwedukcie z 5 m, kanciaste obręcze zbiorników. Do porządków przy zdobieniach (p3a3-c).

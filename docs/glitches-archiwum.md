@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2267 Testowy fetch zostaje w procesie dla następnych plików testów
+- Ważność: S4 · Zasięg: packages/engine/test, tylko CI, zależnie od kolejności plików
+- Opis: Dwa przebiegi CI #2201 (52583939038, 52589047478): serveModels z innego pliku działa w fpp-sight-clear, cover-boots i forearm-rings mimo vi.unstubAllGlobals w free-engines.ts i mimo przywracania fetch przed plikiem. U mnie grupa 4 (76 plików silnika, 3 procesy) zielona, podmiany nie widać. Skutek zdjęty w #2201 (adresy data: czytane wprost). Sprawca nieznany: szukać w dzienniku CI linii [game-models] … reads its models through the fetch … left.
+- Status: naprawione (29.12, 2205 scalony); wcześniej: w PR #2205 (przyczyna: vitest related uruchamiał pliki setup tylko przed pierwszym plikiem procesu); wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine (testy)
+- Bieg CI #2201 po poprawce: podmianę zostawiają backpack-fit, shadow-figure-reach i lying-jump, czyli pliki, które same nie wołają vi.unstubAllGlobals i liczą na afterAll z free-engines.ts. U mnie to samo sześć plików z poleceniem CI sprząta poprawnie.
+
 ### G-2041 Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
 - Ważność: S4 · Zasięg: menu, pamięć karty graficznej
 - Opis: Znalezione w próbie KTX2: scena i podgląd w menu wczytują osobne tekstury Seki; 33,3 MiB dziś, 8,3 MiB z KTX2.
