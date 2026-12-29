@@ -128,7 +128,8 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
   const body = fullBodyOf(rig);
   if (!shown || !body || !rig.reach || rig.dying !== null) return;
   // A pose without the clip's shoulders has the arms its own way.
-  if (Math.max(...shown.w.slice(CLAVICLE, CLAVICLE + 2)) < 1e-3) return void leans.delete(rig);
+  const shows = Math.max(...shown.w.slice(CLAVICLE, CLAVICLE + 2));
+  if (shows < 1e-3) return void leans.delete(rig);
   const lean = leans.get(rig) ?? { arms: [free(), free()] as const, body: [0, 0] as [number, number] };
   const { arms } = lean;
   for (const side of SIDES) settle(shown, side, smooth(Math.max(...lean.body)));
@@ -138,6 +139,9 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
   let some = false;
   for (const side of SIDES) {
     const arm = arms[side];
+    // Killed or knocked out as it leans the clip goes sooner than a hand lets go: the hand and the body go with it.
+    arm.k = Math.min(arm.k, shows);
+    lean.body[side] = Math.min(lean.body[side], shows);
     if (holds[side]! <= 0) arm.gone = false;
     if (arm.k <= 0) arm.lies = false;
     Vector3.LerpToRef(clip[side].wrist, clip[0].shoulder.add(clip[1].shoulder).scaleInPlace(0.5), inward, spot);
