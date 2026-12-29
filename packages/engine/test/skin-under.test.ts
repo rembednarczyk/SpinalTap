@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type Mesh, type Scene, type Skeleton, Vector3 } from "../src/babylon";
 import { hideSkinOfBack, hideSkinOfLegs, hideSkinUnder } from "../src/renderer/skin-under";
 import { type On, clothBones, clothMesh, clothScene, drawnOf, goneOf, sheet, spanOf, tube } from "./cloth-figure";
@@ -119,6 +119,15 @@ describe("the skin of the legs in trousers (G-2238)", () => {
     // It is a knee's down to where the thigh has a fifth of the weight.
     expect(gone({ hem: 0.448, on: leg({ calf: 0.81 }) })).not.toBeNull();
     expect(gone({ hem: 0.448, on: leg({ calf: 0.79 }) })).toBeNull();
+  });
+
+  it("is looked for once in a file, not again for every figure in it", () => {
+    const skin = tube(bones, "skin", { from: 0.1, to: 1, radius: 0.1, on: leg() });
+    const figure = [skin, tube(bones, "legs", { from: 0.198, to: 1.1, radius: 0.13 })];
+    hideSkinOfLegs(figure);
+    const read = vi.spyOn(skin, "getVerticesData");
+    hideSkinOfLegs(figure);
+    expect(read).not.toHaveBeenCalled();
   });
 
   it("stays where a file has no knees to tell by", () => {

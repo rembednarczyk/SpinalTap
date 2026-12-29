@@ -234,6 +234,59 @@
         "packages/engine/test/cloth-room.test.ts"
       ],
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SLICE ×0,5 (tylko szybkość szukania)",
+      "plik": "packages/engine/src/renderer/skin-under.ts",
+      "tekst": "const SLICE = 0.02;",
+      "zamiana": "const SLICE = 0.01;",
+      "testy": [
+        "packages/engine/test/skin-under.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "SLICE ×3 (tylko szybkość szukania)",
+      "plik": "packages/engine/src/renderer/skin-under.ts",
+      "tekst": "const SLICE = 0.02;",
+      "zamiana": "const SLICE = 0.06;",
+      "testy": [
+        "packages/engine/test/skin-under.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "ogłuszony ma już ogłuszenie w pozie",
+      "plik": "packages/engine/src/renderer/body-views.ts",
+      "tekst": "if (was.unconscious || ",
+      "zamiana": "if (false || ",
+      "testy": [
+        "packages/engine/test/knockdown-death.test.ts",
+        "packages/engine/test/knockout-pose.test.ts",
+        "packages/engine/test/takedown-clips.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "ogłuszony nie zaczyna wstawać: mówi to już miara ogłuszenia",
+      "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+      "tekst": "if (unconscious || before",
+      "zamiana": "if (false || before",
+      "testy": [
+        "packages/engine/test/takedown-clips.test.ts",
+        "packages/engine/test/lying-jump.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "poza o wadze 0 niczego nie kładzie",
+      "plik": "packages/engine/src/renderer/grab-clip.ts",
+      "tekst": "if (c.weight > 0) layOver",
+      "zamiana": "if (true) layOver",
+      "testy": [
+        "packages/engine/test/takedown-clips.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
     }
   ]
 }

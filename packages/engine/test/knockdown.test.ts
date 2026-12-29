@@ -79,6 +79,16 @@ describe("knocked down by a blow (ADR-0125 etap 3b)", () => {
     expect(knockdownFrame(MELEE_KNOCKDOWN - 0.15)!.w).toBeCloseTo(0.5, 6);
   });
 
+  it("comes over the stance in 0.12 s, and its feet are down on the ground 0.2 s after that", () => {
+    expect([0.06, 0.12].map((e) => knockdownFrame(e)!.w)).toEqual([expect.closeTo(0.5, 6), 1]);
+    expect([0.12, 0.22, 0.33].map((e) => knockdownFrame(e)!.footing)).toEqual([0, expect.closeTo(0.5, 6), 1]);
+  });
+
+  it("knocked down again from the ground, it is there whole at once, its feet down (G-2237)", () => {
+    const again = knockdownFrame(0, knockdownFrame(2)!)!;
+    expect([again.w, again.footing]).toEqual([1, 1]);
+  });
+
   it("knocked out while down and woken, it gives way to the getting up as the knockout does, without a jump at its end", () => {
     const r = buildHeroine(scene, materials, "down-woken");
     for (let i = 0; i < 20; i++) frame(r);
