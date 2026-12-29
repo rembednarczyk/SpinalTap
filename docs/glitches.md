@@ -6358,6 +6358,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Plik ripperdoc.vrm ma łokieć zgięty w spoczynku o ok. 26° (inni mężczyźni ok. 3°), a gra dodaje ten kąt do każdej pozy. Ogłuszony: dłoń 5 cm nad ziemią (próg 2,5). Martwy na plecach: lewa do 7 cm w ziemi (próg 3). Trafiony od tyłu: prawa 7 mm w fartuchu przez dwie klatki (próg 5 mm). Telefon: 22,4 cm od głowy (próg 22), w grze nie dzwoni. Cztery testy (lying-hands, lying-skin, death-hands-model, idle-hands-model) mają za zgodą użytkownika z 29.12 tymczasowy wyjątek tylko dla Moriego. Naprawa po próbie pełnego ruchu (G-2252): jeśli nowe przenoszenie klipu usuwa przyczynę, wyjątki znikają razem z nim; inaczej prosty łokieć w pliku generatora i nowe zdjęcia. Próba tylko w model-rig.ts: ogłuszony 1,8 cm nad ziemią, ale 12 innych testów pada (S/0132-e7/lokiec-proba.patch).
 - Status: zgłoszone
 - Pakiet właściciela: engine + tools/blender
+- 29.12: piąty test, dead-hands (z #2196): Mori zabity po obezwładnieniu ma dłoń 4,8 cm nad ziemią (próg 2,5), zabity w chwycie 3,2 cm w ziemi (próg 1,5). W grze nieosiągalne: Mori prowadzi sklep (interactable), a takedownDistance pomija takie osoby. Wyjątek czeka na zgodę użytkownika.
 
 ### G-2255 Klękająca kobieta z bronią ma but 14 mm w ziemi przy niektórych chwytach broni
 - Ważność: S4 · Zasięg: mieszkańcy na base-female.vrm, wzrost 0,87
@@ -6388,6 +6389,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Z kontroli #2198: zepsuty shader pełnej mocy wykryją tylko testy na procesorze. Dodać jeden kadr z ?look=full,elewacje, najlepiej ten sam, co w porównaniu z wizją; koszt czasu CI policzyć przed dodaniem.
 - Status: zgłoszone
 - Pakiet właściciela: e2e
+
+### G-2260 Brak pliku postaci z własnym wpisem: figura z brył zamiast postaci zapasowej
+- Ważność: S4 · Zasięg: każda postać z wpisem cast.<imię>, np. Mori; tylko przy błędzie wczytania pliku
+- Opis: Kontrola #2195: przy 404 albo zerwanym połączeniu resolveModel (model-cast.ts:82) zostaje przy cast.mori, a dress() w character-models.ts tylko ponawia prośbę. Zapas roli działa jedynie, gdy manifest nie ma wpisu. Tak samo na main. Naprawa: po drugim błędzie weź wpis roli.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2261 Stopy przeskakują 2-3 cm przy przejściu z siadu do innego zajęcia
+- Ważność: S4 · Zasięg: np. Ren: siad, potem papieros; ok. 0,3 s po zmianie; od #2195
+- Opis: Kontrola #2195: groundFeet przełącza się z seatFeet na standOn w jednej klatce, przeskok nie maleje przy 240 kl./s (Mori 3,2 cm, na main 0,8). Mutacja seatedShare(b) > 0 na > 0.5 przeżywa. Obok: przy wstawaniu do rozmowy albo papierosa stopy Kaito, Rena i Hideo idą ok. 3 razy szybciej niż na main, do 10 cm na klatkę przy 60 kl./s.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer/character-activities.ts
+
+### G-2262 Mutacja podniesienia Moriego przy leżeniu przeżywa
+- Ważność: S4 · Zasięg: lying-lift.generated.ts, wiersze woken i knocked Moriego
+- Opis: Z #2195: zmiana tych liczb nie psuje żadnego testu. Razem z G-2213 i G-2240.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
