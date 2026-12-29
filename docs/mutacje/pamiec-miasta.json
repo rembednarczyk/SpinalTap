@@ -65,14 +65,14 @@
   {
    "nazwa": "auto spoza zasięgu dostaje miejsce",
    "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
-   "tekst": "      if (!m.pair || m.offset !== null || !this.inReach(m, eye)) continue;",
-   "zamiana": "      if (!m.pair || m.offset !== null) continue;"
+   "tekst": "      if (m.offset !== null || !this.inReach(m, eye) ||",
+   "zamiana": "      if (m.offset !== null ||"
   },
   {
    "nazwa": "brak miejsca od razu układa flotę od nowa",
    "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
-   "tekst": "(this.buffers.fit(m) || (this.freeFar(eye) && this.buffers.fit(m)))",
-   "zamiana": "this.buffers.fit(m)"
+   "tekst": "      this.freeFar(eye);\n",
+   "zamiana": ""
   },
   {
    "nazwa": "auto poza zasięgiem traci miejsce, ale dalej uchodzi za pokazane",
@@ -89,8 +89,8 @@
   {
    "nazwa": "miejsce oddają też auta w zasięgu",
    "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
-   "tekst": "      if (m.offset === null || this.inReach(m, eye)) continue;",
-   "zamiana": "      if (m.offset === null) continue;"
+   "tekst": "      if (this.inReach(m, eye)) continue;\n      this.buffers.leave",
+   "zamiana": "      this.buffers.leave"
   },
   {
    "nazwa": "miejsca o pół zasięgu",
@@ -127,6 +127,12 @@
    "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
    "tekst": "cars: 8, share: 0.5",
    "zamiana": "cars: 8, share: 1.5"
+  },
+  {
+   "nazwa": "nowe wyglądy nie układają floty od nowa",
+   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "tekst": "    if (this.dirty) this.rebuild(kit, eye);\n    else this.seat(kit, eye);",
+   "zamiana": "    this.seat(kit, eye);"
   }
  ]
 }
