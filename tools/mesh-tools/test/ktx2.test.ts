@@ -7,7 +7,7 @@ import { blockBytes } from "../src/ktx2/bake.ts";
 import { decodeRgba } from "../src/ktx2/decode.ts";
 import { DECODER_DIR, DECODER_WASM, buildDecoder } from "../src/ktx2/decoder.ts";
 import { encodeTexture, psnrOf } from "../src/ktx2/encode.ts";
-import { type Gltf, keptImages, readGlb, viewOf, withKtx2, writeGlb } from "../src/ktx2/glb.ts";
+import { type Gltf, keptImages, mipmapped, readGlb, viewOf, withKtx2, writeGlb } from "../src/ktx2/glb.ts";
 
 const MODELS = new URL("../../../packages/app/public/models/", import.meta.url);
 const files = readdirSync(MODELS).filter((f) => f.endsWith(".vrm"));
@@ -68,6 +68,16 @@ describe("the character files with KTX2 textures (ADR-0076)", () => {
     expect(view.getUint8(view.getUint32(48, true) + 14)).toBe(2);
     expect(psnr).toBeGreaterThan(38);
     expect((await decodeRgba(ktx2)).data.length).toBe(64 * 64 * 4);
+  });
+
+  it("encodes the smaller copies down to a pixel for a picture whose file asks for them, and for no other (G-2149)", async () => {
+    const { ktx2 } = await encodeTexture({ png: face(64), format: "uastc", mipmaps: true });
+    expect(new DataView(ktx2.buffer, ktx2.byteOffset).getUint32(40, true)).toBe(7);
+    // glTF's filters: 9729 LINEAR, 9984 to 9987 with mipmaps.
+    const samplers = [{ minFilter: 9729 }, { minFilter: 9983 }, { minFilter: 9984 }, { minFilter: 9987 }, {}];
+    const gltf: Gltf = { asset: {}, samplers, textures: [...samplers.map((_, i) => ({ source: i, sampler: i })), { source: 5 }] };
+    expect([0, 1, 2, 3, 4, 5, 6].map((i) => mipmapped(gltf, i))).toEqual([false, false, true, true, false, false, false]);
+    expect(mipmapped({ asset: {} }, 0)).toBe(false);
   });
 
   it("counts the noise only where the texture shows", () => {
