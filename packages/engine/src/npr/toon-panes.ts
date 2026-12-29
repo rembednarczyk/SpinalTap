@@ -1,3 +1,4 @@
+import { SUPER_SKIN_GLSL } from "./super-skin";
 import { ROOM_LOOK } from "./toon-rooms";
 
 /**
@@ -114,9 +115,9 @@ export const PANE_LOOK = {
   /** How far that light pulls a paint from its grey: the night's own blue-grey over it eats a third of its colour. */
   rich: 1.7,
   /** How much of a room's lamps is left by day. */
-  day: 0.3,
-  /** The plates of the walls: how wide and high, half their seam. */
-  plate: [1.15, 1.7, 0.014],
+  day: 0.1,
+  /** What the grey day gives the glass in a wall: a little blue; the greenhouse has its sky. */
+  noonGlass: [0.97, 1, 1.1],
   /** A step between two people of a hall, and how many of the places are taken. */
   crowd: [1.5, 0.4],
 } as const;
@@ -131,22 +132,7 @@ bool isPane(vec2 meta) {
   return meta.y > ${f(PANE_MARK - 32)};
 }
 
-/** The plates of a superstructure's wall: seams dark over a lit edge, no two plates in quite the same tone. */
-float plated(vec2 q, float dist) {
-  float px = max(dist * 0.0016, 0.0015);
-  float row = floor(q.y / ${f(L.plate[1])});
-  vec2 at = vec2(q.x / ${f(L.plate[0])} + 0.5 * mod(row, 2.0), q.y / ${f(L.plate[1])});
-  vec2 cell = floor(at);
-  vec2 in2 = fract(at) * vec2(${f(L.plate[0])}, ${f(L.plate[1])});
-  vec2 off = min(in2, vec2(${f(L.plate[0])}, ${f(L.plate[1])}) - in2);
-  float seam = calm(cut(-${f(L.plate[2])}, -min(off.x, off.y), px), 0.03, 0.03 / px);
-  float lit = calm(span(in2.y, ${f(L.plate[2])}, ${f(3 * L.plate[2])}, px), 0.02, 0.03 / px);
-  float tone = 0.9 + 0.2 * hash(cell + 3.0);
-  // Rivets down both sides of an upright seam.
-  float stud = cut(-0.017, -length(vec2(off.x - 0.075, (fract(in2.y / 0.283) - 0.5) * 0.283)), px) * clear(0.034 / px);
-  return mix(1.0, tone, clear(0.4 / px)) * (1.0 - 0.6 * seam + 0.35 * lit + 0.4 * stud);
-}
-
+${SUPER_SKIN_GLSL}
 /** The step of lamps in a row over a width: whole steps of about \`about\`. A hall's hang in the middle of theirs, a greenhouse's a quarter in, behind the middle of a pane. */
 float lampStep(float wide, float about) {
   return wide / max(floor(wide / about + 0.5), 1.0);
@@ -417,7 +403,7 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
     float id = seed * 7.0 + 3.0;
     // From afar a flat light, a little less of it by the floor, or the sky in a dark pane.
     float rise = clamp(in2.y / max(high, 0.1), 0.0, 1.0);
-    vec3 flat2 = mix(mix(vec3(0.03, 0.034, 0.055), vec3(0.17, 0.19, 0.28), rise * rise) * mix(1.0, 1.8, day), light * mix(0.62, 0.95, rise), lamp);
+    vec3 flat2 = mix(mix(vec3(0.03, 0.034, 0.055), vec3(0.17, 0.19, 0.28), rise * rise) * mix(1.0, 2.6, day), light * mix(0.62, 0.95, rise), lamp);
     vec3 seen = flat2;
     vec3 stain = vec3(1.0);
     if (rose) {
@@ -440,6 +426,7 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
       if (green) mirror *= mix(vec3(1.0), vec3(1.25, 1.45, 1.6), day);
       seen = mix(seen, glazed(room, mirror, pow(1.0 - facing, 3.0), cut(-0.18, -open, px) * step(face.y, -0.5), lamp, day) + vec3(0.085, 0.095, 0.14) * rise * rise * (1.0 - lamp), show);
     }
+    if (!green) seen *= mix(vec3(1.0), vec3(${L.noonGlass.map(f).join(", ")}), day);
     // The bars stand out of the glass: their front, and behind it their dark side.
     float rim = green ? ${f(L.lead)} : ${f(L.frame)};
     float edge = cut(-rim, -open, px);
@@ -497,9 +484,9 @@ export const PANES_PAINT_GLSL = /* glsl */ `#ifdef PANES
     albedo = vec3(${L.steel.map(f).join(", ")});
     own2077 = superNight(albedo, n);
   } else if (vColor.a > ${f(SUPER_MARK - 0.05)} && vColor.a < ${f(SUPER_MARK + 0.05)}) {
-    float plates = vUV2.x > 0.25 && vUV2.x < 0.75 && abs(n.y) < 0.5 ? plated(vUV, dist) : 1.0;
-    albedo *= plates;
-    own2077 = superNight(vColor.rgb * plates, n);
+    vec3 skin = abs(n.y) < 0.5 ? superSkin(vColor.rgb, vUV, vUV2, dist, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), dot(n, normalize(sunDir))) : vColor.rgb;
+    albedo *= skin / max(vColor.rgb, vec3(0.01));
+    own2077 = superNight(skin, n);
   }
 #endif
 `;

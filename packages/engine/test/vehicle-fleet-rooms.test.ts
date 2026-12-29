@@ -185,6 +185,22 @@ describe("a car that comes to a fleet or goes from it (G-2148)", () => {
     expect(came - 1).toBe(cars);
     expect(drawn()).toEqual(fleetOf(Array.from({ length: n + came }, (_, i) => same(i))).drawn());
   });
+
+  it.each(["first", "last"] as const)("one large car, laid out %s among small ones, has room to spare for as large ones (G-2249)", (place) => {
+    const like = (model: VehicleModel, i: number): Car => ({ ...carOf(100, model), id: 100 * (i + 1) });
+    const [large, small] = [...MODELS].sort((a, b) => vertices([like(b, 0)]) - vertices([like(a, 0)])) as [VehicleModel, VehicleModel];
+    expect(vertices([like(large, 0)]), "of two sizes").toBeGreaterThan(vertices([like(small, 0)]));
+    const n = 2 * SPARE.cars;
+    const { spawn, frame, mesh } = fleetOf(Array.from({ length: n }, (_, i) => like(i === (place === "first" ? 0 : n - 1) ? large : small, i)));
+    const buffer = mesh().getVertexBuffer("position");
+    const came = (i: number): boolean => {
+      spawn(like(large, n + i));
+      frame();
+      return mesh().getVertexBuffer("position") === buffer;
+    };
+    for (let i = 0; i < SPARE.cars; i++) expect(came(i), `a place for large car ${i + 1} that comes`).toBe(true);
+    expect(came(SPARE.cars), "and none more").toBe(false);
+  });
 });
 
 /** The city's 654 parked cars held 210 MB of buffers, 58 to 77 of them near enough to be drawn (G-2042). */

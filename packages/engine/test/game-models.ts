@@ -1,7 +1,9 @@
 // @ts-expect-error The engine is typed for the browser; the tests read the files off disk.
 import { readFileSync } from "node:fs";
+// @ts-expect-error As above.
+import { Buffer } from "node:buffer";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import { vi } from "vitest";
+import { expect, vi } from "vitest";
 import { Scene } from "../src/babylon";
 
 const read = readFileSync as (u: URL) => Uint8Array;
@@ -37,10 +39,21 @@ export const disposeModelScenes = (): void => {
   for (const engine of engines.splice(0)) engine.dispose();
 };
 
-/** The game's own model files, and the garments' beside them (ADR-0086), served from disk to `fetch`. */
+const decode = (Buffer as { from(s: string, as: "base64"): Uint8Array }).from;
+const stderr = (globalThis as unknown as { process: { stderr: { write(s: string): void } } }).process.stderr;
+const here = (): string => expect.getState().testPath?.split("/").pop() ?? "";
+
+/**
+ * The game's own model files, and the garments' beside them (ADR-0086), served from disk to `fetch`; a `data:` address
+ * gives its own bytes, as the real `fetch` does. A shared worker once kept this one for later files that read their models
+ * from such addresses, in an order seen only on CI (#2201: `fpp-sight-clear`, `cover-boots`, `forearm-rings`): they pass
+ * now, and the log names the file that left it.
+ */
 export const serveModels = (): void => {
+  const owner = here();
   vi.stubGlobal("fetch", (url: string) => {
-    const b = readModelFile(url.replace(/^\.\/garments\//, "../garments/"));
+    if (url.startsWith("data:") && here() !== owner) stderr.write(`[game-models] ${here()} reads its models through the fetch ${owner} left\n`);
+    const b = url.startsWith("data:") ? decode(url.slice(url.indexOf(",") + 1), "base64") : readModelFile(url.replace(/^\.\/garments\//, "../garments/"));
     return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)) });
   });
 };
