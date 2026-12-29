@@ -6087,21 +6087,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-2202 Radiowóz na punkcie zawracania opiera się o stojącą Seki i czeka, aż odejdzie
-- Ważność: S3 · Zasięg: Plac Zamkowy i Szewska, 2 z 30 ustawień, do 47 s, bez obrażeń
-- Opis: Gdy Seki stoi nieruchomo ok. 2 m od punktu zawracania na wprost wozu, wóz pcha ją z gazem 0,5 i nie dojeżdża do miejsca obrotu. Warunek FOLD.at w packages/sim/src/world/police-driver.ts liczy środek wozu, a nos wystaje 2,3 m. Znalezione w kontroli #2175.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
 ### G-2203 Radiowóz nie dojeżdża na wezwanie na Słowikowskiego (trasa 82, S 20)
 - Ważność: S3 · Zasięg: 3 z 3 ziaren w 55 s, wóz stoi 14-17 s
 - Opis: Tak samo na main przed #2175. Znalezione w kontroli #2175.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
-### G-2204 Strażnik miejsca przy pasach nie zna płotów; trasa 128 Bajkowskiego S 0-6 obrys auta wchodzi w bryłę
-- Ważność: S3 · Zasięg: clearOfSolids z #2165; Bajkowskiego
-- Opis: Zgłosił autor #2175. Zjazd do krawężnika zna już płoty, oś pasa nie.
 - Status: potwierdzone
 - Pakiet właściciela: packages/sim
 
