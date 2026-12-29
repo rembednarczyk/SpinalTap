@@ -1026,11 +1026,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: widoczne na zrzucie niesienia (`4-niesienie-bok.png`); wygląda na nakrycie głowy albo dodatek stroju korpo (`garment-addons.ts`), który nie idzie za niesionym ciałem; prawdopodobnie sprzed etapu 2
 - Pakiet właściciela: packages/engine (renderer)
 
-### G-481 Postać zabita w skoku albo na drabinie leży w powietrzu
-- Status: w PR (29.12, gałąź fix/ciala-po-smierci); wcześniej: zgłoszone (7.11, weryfikator #370)
-- Ważność: S4 · Zasięg: po G-457 zwłoki opadają z wysokości korzenia w chwili śmierci, więc przy śmierci w locie albo na drabinie ciało zostaje na tej wysokości (wcześniej spadało na y = 0); poprawka: grunt z terenu pod postacią bez części lotnej albo ragdoll (ADR-0075 etap 5)
-- Pakiet właściciela: packages/engine (renderer)
-
 ### G-482 Z perkiem Quick Takedown klip duszenia urywa się w 60%
 - Status: zgłoszone (7.11, weryfikator #371)
 - Ważność: S4 · Zasięg: renderer liczy czas klipu od zmiany fazy (1,2 s), a perk skraca duszenie do 0,72 s; upadek zaczyna się z głową na 1,41 m zamiast 1,28 m (bez skoku, krok 0,074 m/klatkę); poprawka: czas fazy w widoku (`Transform`, zmiana portu) albo skalowanie klipu
@@ -2638,12 +2633,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
-### G-1152 Poza śmierci nie omija ścian
-- Ważność: S3 · Zasięg: zwłoki przy ścianie (dziś upadek po despawn i zwłoki po wczytaniu; od ADR-0119 E1 każda śmierć)
-- Opis: Upadek z klipu ADR-0090 i poza zwłok trzymana od ADR-0119 E0 (#1461) nie sprawdzają ścian: głowa leży do ok. 1,2 m od bytu i może wejść w ścianę. G-458 (layBody) obraca tylko ciało ogłuszonego.
-- Status: w PR (29.12, gałąź fix/ciala-po-smierci); wcześniej: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-1153 Stopy suną po ziemi w upadku z klipu śmierci po skróceniu bioder (DEATH_CARRY)
 - Ważność: S3 · Zasięg: każdy upadek z klipu Death i Death From The Back (strzał w stojącego NPC), całe miasto
 - Opis: Od ADR-0119 E0 (#1461) poseDeathFromClip skraca poziome niesienie bioder do DEATH_CARRY 0,5 m (współczynnik 0,45 i 0,44), a nogi zostają względem bioder, więc stopy przesuwają się po ziemi do ok. 0,6 m w trakcie upadku. Poprawka: trzymać stopy na miejscu (IK nóg w klipie śmierci) i skracać tylko tułów, albo przesunąć byt w symulacji (ADR-0119, Poza E0). Znalezione przy weryfikacji v1461b.
@@ -2678,8 +2667,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1169 Zwłoki wczytane albo wracające z chunkiem leżą w pozie ogłuszenia, nie śmierci
 - Ważność: S3 · Zasięg: każde zwłoki po wczytaniu zapisu albo powrocie chunka
 - Opis: Widok z transformacją dead przy spawnie gra pozę obezwładnienia zamiast pozy śmierci (uwaga z E0, ADR-0119). Znalezisko E1.
-- Status: częściowo (29.12, gałąź fix/ciala-po-smierci: po powrocie kawałka mapy i po wczytaniu na tej samej stronie; po otwarciu strony od nowa brak przyczyny śmierci w Transform); wcześniej: zgłoszone
+- Status: częściowo (#2172); wcześniej: częściowo (29.12, gałąź fix/ciala-po-smierci: po powrocie kawałka mapy i po wczytaniu na tej samej stronie; po otwarciu strony od nowa brak przyczyny śmierci w Transform); wcześniej: zgłoszone
 - Pakiet właściciela: engine
+- Częściowo w #2172: po otwarciu strony od nowa zwłoki leżą w ostatniej klatce klipu Death. Zostaje poza zależna od przyczyny śmierci (wymaga pola w kontrakcie).
 
 ### G-1170 Torba zabitego za ciałem może wpaść w ścianę albo za krawędź
 - Ważność: S4 · Zasięg: zabici przy ścianie, barierce, krawędzi
@@ -3094,13 +3084,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (13.12)
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: zwłoki uśpione ze starego zapisu wczytane i liczone do puli, forget zwalnia miejsce; komentarz crowd opisuje pulę zwłok
-
-### G-1301 Broń przy śmierci: po wczytaniu kafla leży z prawej także z kabury, ciało w kryjówce zabiera cudzą broń, broń wisi nad krawędzią dachu, broń zrzucona przed modelem zostaje prostopadłościanem
-- Ważność: S3 · Zasięg: po scaleniu #1731/#1730: broń upuszczana przy śmierci (packages/engine)
-- Opis: Po scaleniu #1731/#1730 (kod broni i E2 jest jeszcze w otwartych PR, nie w main). (a) po wczytaniu albo powrocie kafla broń leży z prawej strony ciała także gdy była w kaburze (character-views.ts:401, letGo(rig,true)); (b) ciało w kryjówce (despawn(false)) zabiera broń leżącą gdzie indziej; (c) broń przy krawędzi dachu może wisieć w powietrzu (dropped-weapons.ts groundAt/REACH); (d) broń zrzucona przed doczytaniem modelu zostaje prostopadłościanem, bo remountAll jej nie podmienia.
-- Status: w PR (29.12, gałąź fix/ciala-po-smierci); wcześniej: zgłoszone (13.12)
-- Pakiet właściciela: packages/engine
-- Test przyjęcia: cztery sceny (a-d): broń z kabury leży przy kaburze po powrocie kafla; ciało w kryjówce nie zabiera cudzej broni; broń przy krawędzi dachu leży na dachu; po doczytaniu modelu broń ma model
 
 ### G-1302 Nabrzeże, narożnik Grafa i ronda Cybulskiego: kawałek chodnika ok. 4 m² zamieniony w trawę do krawężnika
 - Ważność: S4 · Zasięg: nabrzeze-0-0 (2493,5–2495,9; 212,3–215,3), po sieci ulic per dzielnica (E4 cz.3)
@@ -5974,14 +5957,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
-### G-2149 Plecak dzieci i przechodniów to sztywne pudełko: odstaje dołem w biegu, szelki i uchwyt sterczą nad barkami
-- Ważność: S4 · Zasięg: Hina, Nao i przechodnie z dodatkiem bag
-- Opis: Dodatek bag z packages/engine/src/renderer/model-accessories.ts to proste bryły na kości klatki, bez dopasowania do ciała. Przy tułowiu z klipu (G-2110) plecak odchylał się w biegu Hiny ok. 25 stopni (przed zmianą ok. 3) i błyskał jasną ścianką; G-2110 poprawia to doraźnie. Decyzja użytkownika 27.12: zrobić lepszy model generatorem.
-- Status: potwierdzone (28.12, wersja 2 z generatora przyjęta przez użytkownika, wchodzi po G-2110); wcześniej: później (nowy model plecak-szkolny w pierwszej partii katalogu generatora, ADR-0132 K1)
-- Pakiet właściciela: tools/blender, engine (renderer/model-accessories)
-- 28.12: nowy plecak z generatora (S/gen22/katalog/partia1, kopia w proby/generator-22-12, proby/gen22-katalog/partia1.tgz) przyjęty przez niezależną ocenę obrazu, 8/10. Do gry po zgodzie użytkownika; przed wejściem: włosy Hiny a klapa, kolor i kadr Nao, dolny róg w pasie do 7,6 mm.
-- 28.12: użytkownik przysłał zdjęcie skórzanego plecaka jako inspirację („kształt i wzory”): worek ściągany sznurkiem, zaokrąglona klapa z ukośną plecionką, jeden pasek ze sprzączką, dwie kieszenie z klapkami w plecionkę. Powstaje druga wersja kształtu na dopasowaniu pierwszej; do gry wchodzi po obejrzeniu przez użytkownika i po scaleniu tułowia (G-2110).
-
 ### G-2152 Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22°, a z lewej strony widać jasne strzępy
 - Ważność: S3 · Zasięg: ?look=full, noc, deszcz, deptak; high i medium
 - Opis: Ocena obrazu P1c (27.12), najważniejsza wada przyjętego obrazu: między 14° a 22° pochylenia kamery odbicia kurtyn i większości lampionów gasną do gładkiego fioletu, zostają pojedyncze ostre różowe pręty, a z lewej strony kadru białawe skośne strzępy. Druga kontrola kodu: linia leaves.x w npr/wet-mirror.ts (front ucięty górą kadru) nie ma testu i przy ścianie 3 m od oka, kamera 0,5 rad w dół, daje 7 fałszywych próbek z 1101, do 11° od lustra. Propozycja oceny: siła odbicia do 0 na ostatnich 15 % wysokości kadru źródła, w to miejsce smuga w barwie źródła o sile co najmniej 0,4.
@@ -5993,12 +5968,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Różnice wobec wizji po przyjętym P1c (27.12): próg NEON KOI L 0,12 h286 zamiast h325-335; cztery turkusowe szyby zlewają się w jedną taflę; p90 bruku przed kliniką 0,62 wobec 0,36 we wzorze; Rynek nas. 0,14 (cel 0,25); środek deptaka od strony KOI L 0,20 (cel 0,16); lila plama przed OBRĄCZKAMI; zielonkawy ślad przed SIECIĄ PLASTER; czarna kropkowana linia 1 px przez odbicia; mgła na low L 0,37 (cel 0,30). Zmierzyć ponownie w ocenie wzorcowego fragmentu klinika-Neon Koi.
 - Status: później
 - Pakiet właściciela: engine (npr/wet-*, neon-field, neon-air)
-
-### G-2155 Po upadku z biegu nogawka zwęża się w szpic, a but wygląda na oderwany od nogi
-- Ważność: S3 · Zasięg: Mori, ok. 110 klatek po upadku z biegu; inne postacie niesprawdzone
-- Opis: Znalezione 28.12 w kontroli E4 na starym i nowym pliku Moriego tak samo, więc to klip albo silnik. Możliwe zanurzenie nogi w podłodze, przyczyna nieustalona. Zrzut v-e4-kadry3.png w katalogu roboczym.
-- Status: w PR (29.12, gałąź fix/ciala-po-smierci); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer
 
 ### G-2156 Przechodzień po ciosie bez pozycji pięści trzyma dłoń w spodniach
 - Ważność: S4 · Zasięg: przechodnie po uderzeniu, do 37 mm (ganger 20 mm)
@@ -6024,12 +5993,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Mutacje przechodzące na main i po #2143: dalsze auto z pierwszeństwem na sąsiednich pasach, powrót przechodniów na trasę wolniej, bar Fumiko z towarem Oyajiego, Hideo wychodzący dwie minuty później, wyjście do baru dopiero o 23:30, schody do P-2 na opak, odstęp za autem gracza 40 m za blisko, schody do P-2 metr nad podłogą i trzy razy bardziej strome; z kontroli: doganianie planu dnia 1,39 zamiast 1,6 m/s (w5-street-life), lastKnown wyzerowane przy wczytaniu (m4-contracts, mogła niczego nie zmienić), cel idący do baru 1,2 zamiast 1,6 m/s (contract-variation), błąd kafla bez nazwy chunku (places-ghosts).
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim, packages/app
-
-### G-2160 Pierwsza klatka upadku z biegu lub chodu wkłada prawą dłoń w spodnie
-- Ważność: S4 · Zasięg: każda postać, która pada w ruchu; jedna klatka
-- Opis: Przy 60 klatkach/s prawa dłoń wchodzi w spodnie do 23 mm z biegu 5,5 m/s (3 z 24 faz ponad 1 cm) i do 15,2 mm z chodu; przy 120 do 28,3 mm przez dwie klatki, przy 30 najwyżej 8,6 mm. Klatkę wcześniej i później jest 0. Tak samo na ciele dawcy (21,6 mm). Zmierzone na Morim w kontroli E4 (28.12). Testy rąk w klipach chodzą tylko przy 30 klatkach/s, więc tego nie widzą; ta sama luka dotyczy każdej wady trwającej jedną klatkę.
-- Status: w PR (29.12, gałąź fix/ciala-po-smierci); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine (renderer/arm-clear, body-now)
 
 ### G-2161 Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na terenie
 - Ważność: S4 · Zasięg: 3 z 1337 lamp stoją przy pomoście z innego kawałka mapy; dziś bez widocznego skutku
@@ -6098,28 +6061,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import, tools/orto (szerokości ulic), z kuratorem
 - Test przyjęcia: przekrój jezdni gry przy z 205, 217 i 226 (Cicha) nie wchodzi w obrys w55897112, a przy z −197,5 i −194,6 (Dolna Panny Marii) oba słupki stoją poza jezdnią
 
-### G-2185 Radiowóz zjeżdżający do krawężnika na wezwaniu uderza w drzewo
-- Ważność: S3 · Zasięg: wezwanie do ok. 10 m od drzewa przy krawężniku: Szkolna, trasa 74, S 138-147, pień (859,5; 602,5); Niecała, trasa 29, S 112-116, pień (63,5; 313,5)
-- Opis: pullOver w packages/sim/src/world/police-kerb.ts zsuwa ostatnie 14 m drogi do krawężnika i sprawdza tylko jezdnię, ściany budynków i zaparkowane auta, nie drzewa ani słupki. Po G-2163: Szkolna S 140, ziarna 911-913: 16,0, 13,7 i 16,1 kJ; S 142, ziarna 941 i 957: 23,3 i 33,1 kJ (przed G-2163 19,3 i 26,8); S 145, ziarno 921: 9,0 kJ; S 147, ziarno 957: 3,9 kJ. Niecała S 112: 2,4 i 2,3 kJ, S 116: 5,9 i 5,9 kJ (ziarna 941 i 957). Bez zjazdu (MOST = 0) uderzenia w oba pnie znikają we wszystkich 18 przejazdach sondy.
-- Status: potwierdzone (28.12, kontrola G-2163)
-- Pakiet właściciela: packages/sim
-- Test przyjęcia: radiowóz na wezwaniu na Szkolnej S 142 i Niecałej S 116 (ziarna 941 i 957) staje przy krawężniku bez uderzenia w pień; pullOver z pniem przy końcu drogi zsuwa się tylko tyle, ile pień zostawia miejsca
-
-### G-2186 Radiowóz na wezwaniu na Cichej uderza w bryłę przy zakręcie
-- Ważność: S4 · Zasięg: Cicha, trasa 27, wezwanie S 185-192, bryły przy (-108,5; 147,5) i (-110,3; 146,3)
-- Opis: Kontrola G-2163 (28.12), ziarna 941 i 957: 1,5-3,2 kJ przed zmianą i 1,5-8,8 kJ po niej.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim
-
 ### G-2187 Zwykły ruch zahacza nadwoziem o bryły na Dolnej Panny Marii i Cichej
 - Ważność: S4 · Zasięg: Dolna Panny Marii przy (327,0; -171,2) i (329,0; -171,7); Cicha przy ścianie w55897112
 - Opis: Dolna: 0,08-0,15 m w bryle, tak samo przed G-2163 i po nim. Cicha: hatchback 0,43-0,51 m w ścianie (przed G-2163 0,98-0,99). Przyczyna na Cichej pokrewna G-2184 (za szeroka jezdnia).
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim
-
-### G-2188 Radiowóz na trzech ciasnych skrętach zjeżdża z osi łuku i ociera się o latarnię
-- Ważność: S4 · Zasięg: Łączniki 51 na 104 przy (522,3; 390,9), 81 na 84 przy (583,0; 645,8), 74 na 82 przy (875,9; 631,5) i (883,0; 628,2)
-- Opis: Oś ma 1,12-1,20 m odstępu, ale wóz odchodzi od niej o 0,9-1,0 m. Energie po G-2168: 1,1 i 2,1 kJ (przed 3,1 i 3,3), 2,2 i 0,9 (bez zmian), 1,3-2,0 (bez zmian).
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
@@ -6129,23 +6073,107 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-2190 Błąd w rysowaniu interfejsu usuwa cały HUD, menu i komunikaty, a gra idzie dalej
-- Ważność: S2 · Zasięg: każdy wyjątek w renderowaniu Reacta; zwykłej drogi gracza dziś nie znamy
-- Opis: Kontrola G-2180 (28.12), Chromium: toasts=null opróżnia #ui-root, gra idzie bez interfejsu; gdy dojdzie stały błąd rysowania, okna zatrzymania też nie widać. Nie ma error boundary w packages/ui ani packages/app. Pokrewne: ukrycie strony po zatrzymaniu nadpisuje autozapis stanem z błędu; wyjątek w poleceniu z interfejsu nie wstrzymuje autozapisu.
-- Status: w naprawie (fix/interfejs-po-bledzie)
-- Pakiet właściciela: packages/ui, packages/app
-
-### G-2191 Strzałki i pad nie dochodzą do komunikatu o nowej mapie z rozmowy, metra, czekania i ekranu końca; karta rozliczenia bez miejsca na treść w niskim oknie z myszą
-- Ważność: S4 · Zasięg: układ z myszą, okno do 390 px wysokości: treść karty 0 px, przycisk obcięty; w swobodnej grze pad nie zamyka karty
-- Opis: Reszta po G-2182 (28.12).
-- Status: w naprawie (fix/interfejs-po-bledzie)
-- Pakiet właściciela: packages/ui
-
 ### G-2192 Seki przesunięta obok końca cienkiej ściany, gdy środek mija go o 2,5 cm
 - Ważność: S4 · Zasięg: slides w beside-car.ts, 1 z 238 układów
 - Opis: Reszta po G-2181 (28.12). Ta sama reguła przepuszcza ją obok słupka, więc poprawka wymaga nowego progu w regułach ruchu.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
+
+### G-2193 Skóra leżącego po upadku na twarz do 8,8 cm w ziemi
+- Ważność: S3 · Zasięg: zabici i ogłuszeni po upadku do przodu
+- Opis: Pomiar kontroli paczki ciał (28.12): Mori i Tetsu po ruchu 8,5–8,8 cm, Kurosawa 10,8, spódnica Hany 15 cm. Przed paczką ciał było 14–20 cm. Golenie i buty są już na ziemi (G-2155).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2194 Zabity po powaleniu nie omija ścian
+- Ważność: S3 · Zasięg: śmierć w trakcie wstawania albo leżenia po powaleniu
+- Opis: Upadek z miejsca omija ściany (G-1152), a śmierć leżącego po powaleniu idzie bez tej sondy (autor paczki ciał, 28.12).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2195 Ciało zabitego w skoku zostaje w symulacji w powietrzu
+- Ważność: S3 · Zasięg: NPC zabity w locie
+- Opis: Rysunek ciała spada na ziemię (G-481), ale byt w symulacji zostaje na wysokości trafienia, więc podniesienie i przeszukanie liczą od złego miejsca (autor paczki ciał, 28.12).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2196 Skóra Moriego przebija spodnie na kolanie leżącego
+- Ważność: S4 · Zasięg: Mori po upadku
+- Opis: Widać na klatkach paczki ciał (28.12). Nowe ciało Moriego (ADR-0132 E7) może to usunąć; sprawdzić po nim.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2198 Plecak grafitowy Nao w słońcu wygląda na jasnoszary
+- Ważność: S4 · Zasięg: Nao w dzień, z 4–8 m
+- Opis: Ocena obrazu plecaka (29.12): na plecaku ok. (105, 111, 131) wobec (60, 64, 84) na przyjętym arkuszu; to światło sceny. Propozycja: ciemniejszy grafit o 15–20%.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2199 Włosy w biegu chowają się pod plecak
+- Ważność: S4 · Zasięg: Hina, Nao, kobiety z długimi włosami i plecakiem
+- Opis: Ocena obrazu plecaka (29.12): w chodzie końce włosów leżą na klapie, w biegu wchodzą pod plecak, kolejność się odwraca.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2201 Bufory nienoszonych wersji plecaka zostają do końca sceny
+- Ważność: S4 · Zasięg: packages/engine/src/renderer/backpack.ts
+- Opis: Wersje kroju i odległości, których nikt już nie nosi, zostają w scenie. Liczba jest ograniczona (w sondzie 12 geometrii, 20,9 tys. wierzchołków) i nie rośnie w kolejnych rundach, więc to nie wyciek.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2202 Radiowóz na punkcie zawracania opiera się o stojącą Seki i czeka, aż odejdzie
+- Ważność: S3 · Zasięg: Plac Zamkowy i Szewska, 2 z 30 ustawień, do 47 s, bez obrażeń
+- Opis: Gdy Seki stoi nieruchomo ok. 2 m od punktu zawracania na wprost wozu, wóz pcha ją z gazem 0,5 i nie dojeżdża do miejsca obrotu. Warunek FOLD.at w packages/sim/src/world/police-driver.ts liczy środek wozu, a nos wystaje 2,3 m. Znalezione w kontroli #2175.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2203 Radiowóz nie dojeżdża na wezwanie na Słowikowskiego (trasa 82, S 20)
+- Ważność: S3 · Zasięg: 3 z 3 ziaren w 55 s, wóz stoi 14-17 s
+- Opis: Tak samo na main przed #2175. Znalezione w kontroli #2175.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2204 Strażnik miejsca przy pasach nie zna płotów; trasa 128 Bajkowskiego S 0-6 obrys auta wchodzi w bryłę
+- Ważność: S3 · Zasięg: clearOfSolids z #2165; Bajkowskiego
+- Opis: Zgłosił autor #2175. Zjazd do krawężnika zna już płoty, oś pasa nie.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2205 Długość upadku stojącego po strzale z tyłu skacze o 0,8 s przy milimetrach różnicy
+- Ważność: S4 · Zasięg: stojąca Mei i postacie podobnego wzrostu
+- Opis: Próg downTo w death-clips.ts: przy różnicy wysokości bioder rzędu milimetrów upadek trwa 0,4 albo 1,2 s. Tak samo przed #2172. Znalezione w kontroli #2172.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2206 test:related pomija test, który pada, gdy zmiana dotyka szeroko używanego pliku
+- Ważność: S3 · Zasięg: pnpm gates; #2173: facade2077.test.ts poza 40 najbliższymi testami
+- Opis: Zmiana frontu Neon Koi przekroczyła limit trójkątów (2503 z 2500), pilnowany przez packages/engine/test/facade2077.test.ts. Bramka autora była zielona, bo bierze najbliższe 40 plików testów, a ten do nich nie wszedł. Padł dopiero w CI. Pokrewne: G-1888.
+- Status: potwierdzone
+- Pakiet właściciela: tools
+
+### G-2207 Okno, które pada przy otwieraniu z przechwyconą myszą, zostawia menu pauzy zamiast gry
+- Ważność: S4 · Zasięg: komputer, tylko gdy okno zgłosi błąd już przy otwarciu
+- Opis: Okno po błędzie się zamyka (G-2190), ale przeglądarka zwalnia mysz i gra pokazuje pauzę. Znalezione w kontroli #2171.
+- Status: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2208 Stale padające menu pauzy jest nieosiągalne
+- Ważność: S4 · Zasięg: tylko przy powtarzalnym błędzie samego menu pauzy
+- Opis: Po błędzie menu się zamyka i przy każdej próbie pada znowu, więc nie da się wejść do ustawień ani zapisu z menu; gra i autozapis działają. Znalezione w kontroli #2171.
+- Status: zgłoszone
+- Pakiet właściciela: packages/ui
+
+### G-2209 Karta zlecenia w oknie 1024 x 501 pokazuje mniej treści niż w oknie o wysokości 500
+- Ważność: S4 · Zasięg: komputer z niskim oknem
+- Opis: Próg układu przy 500 px: tuż nad nim karta dostaje mniej miejsca. Znalezione w kontroli #2171.
+- Status: zgłoszone
+- Pakiet właściciela: packages/ui
+
+### G-2210 Granice błędu metra i komunikatu o mapie nie mają własnego testu
+- Ważność: S4 · Zasięg: MetroRide, MapUpdatedNotice
+- Opis: Część Part wokół tych dwóch elementów można wyjąć i testy tego nie zauważą. Znalezione w kontroli #2171.
+- Status: zgłoszone
+- Pakiet właściciela: packages/ui
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
