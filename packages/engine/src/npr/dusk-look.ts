@@ -160,10 +160,8 @@ float duskStreaks() {
 
 /** 1 on a landmark (\`monument-light.ts\`), 0 on the other buildings. */
 float duskMonument(vec2 meta) {
-#ifdef FACADE
-  if (isMural(meta)) return 1.0;
-#endif
 #ifdef WORN
+  if (isMural(meta)) return 1.0;
   if (meta.y > ${f(WORN_MARK - 0.5)}) return 0.0;
 #endif
   return step(${f(MONUMENT_MARK - 0.5)}, meta.y);
