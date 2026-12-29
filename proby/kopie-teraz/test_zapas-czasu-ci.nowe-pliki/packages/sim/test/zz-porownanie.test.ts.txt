@@ -1,0 +1,13 @@
+import { expect, it } from "vitest";
+import { driving, readAt } from "./traffic-drive";
+import { drive as oldDrive, standing } from "./zz-old-drive";
+const of = (id: string) => id.includes("Aleja Władysława Andersa#nabrzeze-0-1.0:") || id.endsWith(">Mełgiewska#nabrzeze-0-1.3:0");
+const now = readAt((seed) => driving(seed, 2401, 282, undefined, of), [20, 60]);
+it("the shared run gives what the runs apart gave", () => {
+  const { held, ...minute } = now(3, 60);
+  const { held: _, ...third } = now(5, 20);
+  const got = { minute, held, third, five: now(5, 60).held };
+  const was = { minute: oldDrive(3, 2401, 282), held: standing(3, 2401, 282, of), third: oldDrive(5, 2401, 282, undefined, 20), five: standing(5, 2401, 282, of) };
+  console.log("POROWNANIE", JSON.stringify(got), JSON.stringify(was));
+  expect(got).toEqual(was);
+}, 600_000);

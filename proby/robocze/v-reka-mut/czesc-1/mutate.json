@@ -1,0 +1,188 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "6f482ea2bd22dd770aa5a93aa20924f547e680de",
+ "baseline": {
+  "files": 2,
+  "tests": 226,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ramiona modelu nie niżej (down)",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 60,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "c2e20a04880730b8"
+  },
+  {
+   "name": "budowa ciała pominięta",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 60,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) genzo: on the ground lying, never in it falling or getting up: AssertionError: falling: expected -0.021816016473488242 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "9b724400773c6968"
+  },
+  {
+   "name": "lewa dłoń z barkiem prawej",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 60,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) goro: on the ground lying, never in it falling or getting up: AssertionError: getting up: expected -0.027608840229980558 to be greater than -0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "8abaf0695be93075"
+  },
+  {
+   "name": "grubość dłoni pominięta",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 60,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) genzo: on the ground lying, never in it falling or getting up: AssertionError: falling: expected -0.011358972048469224 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "42bdabf177365162"
+  },
+  {
+   "name": "po drugim ogłuszeniu wraca od zera",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 166,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > knocked out again on the way up and woken before it lies, it gets up on from there (G-2237) seki, 0.8 s into getting up, for 0.3 s: AssertionError: in a frame: expected 0.13663279504580017 to be less than 0.075"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "c762a44cf8ab824e"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola reka",
+  "mutacje": [
+   {
+    "nazwa": "ramiona modelu nie niżej (down)",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "up.y * (at.y - down)",
+    "zamiana": "up.y * at.y",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "budowa ciała pominięta",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": ".multiplyByFloats(build, 1, build)",
+    "zamiana": ".multiplyByFloats(1, 1, 1)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "lewa dłoń z barkiem prawej",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "side === 0 ? reach.shoulderL : reach.shoulderR",
+    "zamiana": "side === 0 ? reach.shoulderR : reach.shoulderL",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "grubość dłoni pominięta",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "OVER + HAND_THICK - shoulder",
+    "zamiana": "OVER - shoulder",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "po drugim ogłuszeniu wraca od zera",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "rise.out = { at: rig.time, w: rise.w };",
+    "zamiana": "rise.out = { at: rig.time, w: 0 };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ]
+   }
+  ]
+ }
+}

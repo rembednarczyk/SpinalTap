@@ -1,5 +1,5 @@
 diff --git a/packages/engine/test/arm-clearance.ts b/packages/engine/test/arm-clearance.ts
-index 87d7a0b32..e4479f07c 100644
+index 87d7a0b32..a2969a0a9 100644
 --- a/packages/engine/test/arm-clearance.ts
 +++ b/packages/engine/test/arm-clearance.ts
 @@ -21,8 +21,8 @@ export interface Reading {
@@ -190,7 +190,7 @@ index 87d7a0b32..e4479f07c 100644
 +        const off = offBox(p, s.box);
 +        if (off > 0 && off >= gap) continue;
 +        const near = s.surface().nearest(p.x, p.y, p.z, lastNear[i]![k]!)!;
-+        lastNear[i]![k] = near.triangle;
++        lastNear[i]![k] = s.surface().triangle;
 +        if (s.shell) gap = Math.min(gap, near.distance);
 +        // Behind the nearest cloth, and out through it on the way aside: over a waistband only the first holds.
 +        else if (near.outside || near.rim || s.surface().cast([p.x, p.y, p.z], [a.side === 0 ? -1 : 1, 0, 0])?.front !== false) gap = Math.min(gap, near.distance);
@@ -228,20 +228,179 @@ index 87d7a0b32..e4479f07c 100644
  /** The sign of the skinning of a piece: the file's mirror is on the bones' nodes. */
  const mirrorOf = (p: Piece): number => {
    const c = p.corners[0]!;
+diff --git a/packages/sim/test/traffic-drive.ts b/packages/sim/test/traffic-drive.ts
+index 89a43161b..b3d22af1d 100644
+--- a/packages/sim/test/traffic-drive.ts
++++ b/packages/sim/test/traffic-drive.ts
+@@ -50,8 +50,11 @@ const rushAt = (seed: number, player: { readonly x: number; readonly z: number }
+  * The morning rush as `drive` drives it, played on in pieces: `to(seconds)` steps it on to that
+  * many seconds from the start and gives what `drive` gives for the run so far. Tests split one
+  * run over several (G-1816) and keep it in memory between them.
++ *
++ * `held`: the same of the vehicles alone seen on a route whose id `of` picks, on whatever route they drive on from there and on
++ * a lane's last 40 m too (a lane ending in view is where they stood, G-1597), and `longest` the most one stood at a stretch.
+  */
+-export const driving = (seed: number, x: number, z: number, player: { readonly x: number; readonly z: number } = { x, z: z - 25 }) => {
++export const driving = (seed: number, x: number, z: number, player: { readonly x: number; readonly z: number } = { x, z: z - 25 }, of?: (route: string) => boolean) => {
+   const sim = rushAt(seed, player);
+   const pairs = new Set<string>();
+   let collisions = 0;
+@@ -59,6 +62,17 @@ export const driving = (seed: number, x: number, z: number, player: { readonly x
+   let stood = 0;
+   let t = 0;
+   const each = new Map<V["id"], number>();
++  const picked = new Set<V["id"]>();
++  const run = new Map<V["id"], number>();
++  const held = { stood: 0, longest: 0 };
++  const hold = (v: V): void => {
++    if (of!(TRAFFIC_ROWS[v.vehicle.route]!.id)) picked.add(v.id);
++    const still = picked.has(v.id) && Math.abs(v.vehicle.v) < 0.1 && Math.hypot(v.position.x - x, v.position.z - z) <= 60;
++    const n = still ? (run.get(v.id) ?? 0) + 1 : 0;
++    run.set(v.id, n);
++    held.stood += still ? 1 : 0;
++    held.longest = Math.max(held.longest, n);
++  };
+   const to = (seconds: number) => {
+     for (; t < seconds * 60; t++) {
+       sim.step();
+@@ -77,6 +91,7 @@ export const driving = (seed: number, x: number, z: number, player: { readonly x
+         }
+       pairs.clear();
+       for (const k of now) pairs.add(k);
++      if (of) vs.forEach(hold);
+       for (const v of vs) {
+         if (Math.hypot(v.position.x - x, v.position.z - z) > 60 || Math.abs(v.vehicle.v) >= 0.1) continue;
+         if (v.vehicle.s >= TRAFFIC_ROUTES[v.vehicle.route]!.length - 40) continue;
+@@ -84,7 +99,7 @@ export const driving = (seed: number, x: number, z: number, player: { readonly x
+         each.set(v.id, (each.get(v.id) ?? 0) + 1);
+       }
+     }
+-    return { collisions, stacked, stood: stood / 60, longest: Math.max(0, ...each.values()) / 60 };
++    return { collisions, stacked, stood: stood / 60, longest: Math.max(0, ...each.values()) / 60, held: { stood: held.stood / 60, longest: held.longest / 60 } };
+   };
+   return { to };
+ };
+@@ -118,26 +133,16 @@ export const drive = (seed: number, x: number, z: number, player: { readonly x:
+   driving(seed, x, z, player).to(seconds);
+ 
+ /**
+- * The morning rush by a junction as `drive` drives it, the player 25 m south of it: the vehicle-seconds stood within 60 m
+- * of it by the vehicles seen on a route whose id `of` picks, on whatever route they drive on from there and on a lane's
+- * last 40 m too (a lane ending in view is where they stood, G-1597), and the most one of them stood there at a stretch (s).
++ * What `run`, made once a seed, gives at each of `stops` (seconds, the shorter first) it is asked for: tests of one seed at one
++ * place read one minute of the simulation, whichever of them comes first and however few of them run.
+  */
+-export const standing = (seed: number, x: number, z: number, of: (route: string) => boolean, seconds = 60) => {
+-  const sim = rushAt(seed, { x, z: z - 25 });
+-  const picked = new Set<V["id"]>();
+-  const run = new Map<V["id"], number>();
+-  let stood = 0;
+-  let longest = 0;
+-  for (let t = 0; t < seconds * 60; t++) {
+-    sim.step();
+-    for (const v of vehicles(sim)) {
+-      if (of(TRAFFIC_ROWS[v.vehicle.route]!.id)) picked.add(v.id);
+-      const still = picked.has(v.id) && Math.abs(v.vehicle.v) < 0.1 && Math.hypot(v.position.x - x, v.position.z - z) <= 60;
+-      const n = still ? (run.get(v.id) ?? 0) + 1 : 0;
+-      run.set(v.id, n);
+-      stood += still ? 1 : 0;
+-      longest = Math.max(longest, n);
+-    }
+-  }
+-  return { stood: stood / 60, longest: longest / 60 };
++export const readAt = <T>(run: (seed: number) => { to(seconds: number): T }, stops: readonly number[]) => {
++  const runs = new Map<number, { going: { to(seconds: number): T } | null; readonly read: Map<number, T> }>();
++  return (seed: number, seconds: number): T => {
++    const of = runs.get(seed) ?? runs.set(seed, { going: run(seed), read: new Map() }).get(seed)!;
++    for (const stop of stops) if (stop <= seconds && !of.read.has(stop)) of.read.set(stop, of.going!.to(stop));
++    // The last stop: the city goes, what it gave stays.
++    if (of.read.size === stops.length) of.going = null;
++    return of.read.get(seconds)!;
++  };
+ };
+diff --git a/packages/sim/test/traffic-junction-drive.test.ts b/packages/sim/test/traffic-junction-drive.test.ts
+index 944d29699..a8aeb85dc 100644
+--- a/packages/sim/test/traffic-junction-drive.test.ts
++++ b/packages/sim/test/traffic-junction-drive.test.ts
+@@ -1,10 +1,11 @@
+ import { describe, expect, it } from "vitest";
+-import { drive, standing } from "./traffic-drive";
++import { drive, driving, readAt } from "./traffic-drive";
+ 
+ /**
+  * The traffic driving through the junctions the lanes now turn at (ADR-0055), against the city
+  * before them (7e034bb, the verifier's probe of G-006): no vehicle stacked in one of its own route,
+- * no more vehicles driving into each other, no more held up on the way.
++ * no more vehicles driving into each other, no more held up on the way. 3 Maja's part is in
++ * `traffic-junction-maja.test.ts`, the rest in `traffic-junction-meets.test.ts`.
+  */
+ 
+ /** The city before the turns (7e034bb), the same minute: collisions and vehicle-seconds stood. */
+@@ -13,13 +14,17 @@ const BEFORE: readonly (readonly [string, number, number, number, number, number
+   ["Mełgiewska and Aleja Andersa", 7, 2401, 282, 12, 338],
+   ["Peowiaków and Kołłątaja", 3, -98.7, -168.6, 0, 0],
+   ["Peowiaków and Kołłątaja", 7, -98.7, -168.6, 0, 0],
+-  ["3 Maja", 3, -105, 90, 6, 59],
+-  ["3 Maja", 7, -105, 90, 2, 40],
+ ];
+ 
++/** Mełgiewska at Andersa, each seed driven once for all the tests below: after its first 20 s and after the minute (G-2248). */
++const melgiewska = readAt(
++  (seed) => driving(seed, 2401, 282, undefined, (id) => id.includes("Aleja Władysława Andersa#nabrzeze-0-1.0:") || id.endsWith(">Mełgiewska#nabrzeze-0-1.3:0")),
++  [20, 60],
++);
++
+ describe("the traffic through the junctions (ADR-0055, G-006)", () => {
+   it.each(BEFORE)("by %s (seed %i): none in one of its own route, no more collisions or hold-ups than before", (_, seed, x, z, collisions, stood) => {
+-    const after = drive(seed, x, z);
++    const after = x === 2401 ? melgiewska(seed, 60) : drive(seed, x, z);
+     expect(after.stacked).toBe(0);
+     expect(after.collisions).toBeLessThanOrEqual(collisions);
+     expect(after.stood).toBeLessThanOrEqual(stood);
+@@ -34,9 +39,8 @@ describe("the traffic through the junctions (ADR-0055, G-006)", () => {
+   // crossing: 342-519 vehicle-seconds stood (median 445) and 43-52 s the longest (median 47); after it 12-86 and 4-10
+   // (medians 38 and 4).
+   it("by Mełgiewska and Aleja Andersa, three seeds: Andersa's lanes merge into Mełgiewska's, none of them stands on its end (G-1597)", () => {
+-    const of = (id: string) => id.includes("Aleja Władysława Andersa#nabrzeze-0-1.0:") || id.endsWith(">Mełgiewska#nabrzeze-0-1.3:0");
+     const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[1]!;
+-    const runs = [1, 3, 5].map((seed) => standing(seed, 2401, 282, of));
++    const runs = [1, 3, 5].map((seed) => melgiewska(seed, 60).held);
+     // The longest of each seed, not their median: one merge where two stood for good shows in one seed (seed 1, 30 s).
+     expect(Math.max(...runs.map((r) => r.longest)), `longest by seed: ${runs.map((r) => r.longest.toFixed(1)).join(", ")}`).toBeLessThanOrEqual(15);
+     expect(median(runs.map((r) => r.stood)), `stood by seed: ${runs.map((r) => r.stood.toFixed(1)).join(", ")}`).toBeLessThanOrEqual(80);
+@@ -47,7 +51,7 @@ describe("the traffic through the junctions (ADR-0055, G-006)", () => {
+   // which never clears it (seed 5); each stood for good, the street queued behind it (measured before the fix: 13.2 and
+   // 15.0 s of these 20, after it 9.2 and 4.6, on main 4.8 and 9.9). Twenty seconds: it stands from the fifth.
+   it("by Mełgiewska at Andersa: no vehicle waits for good for one waiting for it, nor for one held on its lane's end (G-1458)", () => {
+-    const longest = [2, 5].map((seed) => drive(seed, 2401, 282, undefined, 20).longest);
++    const longest = [2, 5].map((seed) => melgiewska(seed, 20).longest);
+     expect(Math.max(...longest), `longest stood (s) by seed: ${longest.join(", ")}`).toBeLessThan(11);
+   }, 40_000);
+ });
+diff --git a/packages/sim/test/traffic-junction-meets.test.ts b/packages/sim/test/traffic-junction-meets.test.ts
+index b8b372702..10117410d 100644
+--- a/packages/sim/test/traffic-junction-meets.test.ts
++++ b/packages/sim/test/traffic-junction-meets.test.ts
+@@ -25,14 +25,6 @@ describe("the traffic through the junctions (ADR-0055, G-006)", () => {
+     expect(after.stood).toBeLessThanOrEqual(20);
+   }, 120_000);
+ 
+-  // 3 Maja's left lane shifts across into the lane its right one turns out of into Żołnierzy
+-  // Niepodległej: vehicles appeared beside one on its way there and drove into it (G-075; measured
+-  // before the fix: 3 collisions in these seeds, 8 with Krakowskie reaching z = -270).
+-  it("by 3 Maja at Żołnierzy Niepodległej, a dozen seeds: no two vehicles meet (G-075)", () => {
+-    const collisions = Array.from({ length: 12 }, (_, k) => drive(k + 1, -105, 90).collisions);
+-    expect(collisions).toEqual(Array.from({ length: 12 }, () => 0));
+-  }, 240_000);
+-
+   // Cicha's 90-degree bend and Kołłątaja's at Zesłańców Sybiru: a vehicle's body turns at once with
+   // its lane there and swings across the lane coming the other way, by centimetres short of the
+   // vehicle on it (G-744; measured before the fix: 1 at Cicha in seeds 2, 8 and 30, 3 in seed 26,
 diff --git a/tools/character-preview/src/measure/surface.ts b/tools/character-preview/src/measure/surface.ts
-index ce5321466..9a0b8333c 100644
+index ce5321466..dc53795ba 100644
 --- a/tools/character-preview/src/measure/surface.ts
 +++ b/tools/character-preview/src/measure/surface.ts
-@@ -16,6 +16,8 @@ export interface Nearest {
-   readonly outside: boolean;
-   /** On an open edge of the surface (a hem, a cuff), where it has no side. */
-   readonly rim: boolean;
-+  /** The triangle it is on. */
-+  readonly triangle: number;
- }
- 
- export interface Hit {
-@@ -48,10 +50,22 @@ interface Net {
+@@ -48,10 +48,22 @@ interface Net {
    /** The corner and the edge (from corner k to k + 1) of each triangle's corner k, counted from 0. */
    readonly corner: Uint32Array;
    readonly edge: Uint32Array;
@@ -266,14 +425,14 @@ index ce5321466..9a0b8333c 100644
  const netOf = ({ positions, indices }: Triangles): Net => {
    const same = weld(positions);
    const corner = new Uint32Array(indices.length);
-@@ -69,216 +83,267 @@ const netOf = ({ positions, indices }: Triangles): Net => {
+@@ -69,216 +81,270 @@ const netOf = ({ positions, indices }: Triangles): Net => {
      corner[i] = idOf(corners, a);
      edge[i] = idOf(edges, Math.min(a, b) * same.length + Math.max(a, b));
    }
 -  return { corner, edge, corners: corners.size, edges: edges.size };
 +  return { corner, edge, atCorner: groupsOf(corner, corners.size), atEdge: groupsOf(edge, edges.size) };
-+};
-+
+ };
+ 
 +/** What `closest` found: the point and the part of the triangle it is on. */
 +const found = { x: 0, y: 0, z: 0, part: 0 };
 +/** Sets it. */
@@ -282,14 +441,16 @@ index ce5321466..9a0b8333c 100644
 +  found.y = y;
 +  found.z = z;
 +  found.part = part;
- };
- 
++};
++
 +/** The boxes still to look into and how far each is, one list for every search: a search ends before the next begins. */
 +const stack = new Int32Array(256);
 +const off = new Float64Array(256);
 +
  export class Surface {
    readonly count: number;
++  /** The triangle the last `nearest` found, to start the next from. */
++  triangle = -1;
    /** Corners of the triangles, nine numbers each. */
    private readonly corners: Float64Array;
 -  /** Unit normals of the triangles. */
@@ -597,13 +758,13 @@ index ce5321466..9a0b8333c 100644
      }
 -    if (at.t < 0) return null;
 +    if (t < 0) return null;
++    this.triangle = t;
      // 0-2 the corner, 3-5 the edge from corner k, 6 the face.
 -    const { t, part } = at;
 -    const c = part < 3 ? this.net.corner[t * 3 + part]! : part < 6 ? this.net.edge[t * 3 + part - 3]! : t;
 -    const table = part < 3 ? this.atCorner : part < 6 ? this.atEdge : this.faces;
 -    const side = (x - at.x) * table[c * 3]! + (y - at.y) * table[c * 3 + 1]! + (z - at.z) * table[c * 3 + 2]!;
 -    const rim = part < 3 ? this.rimCorner[c] === 1 : part < 6 && this.openEdge[c] === 1;
--    return { distance: Math.sqrt(best), outside: side >= 0, rim };
 +    const { net } = this;
 +    let n: readonly number[] = [0, 0, 0];
 +    let rim = false;
@@ -611,7 +772,7 @@ index ce5321466..9a0b8333c 100644
 +    else if (part < 6) ({ n, rim } = this.side(net.atEdge, net.edge[t * 3 + part - 3]!, false));
 +    else this.face(t, n as number[]);
 +    const side = (x - ax) * n[0]! + (y - ay) * n[1]! + (z - az) * n[2]!;
-+    return { distance: Math.sqrt(best), outside: side >= 0, rim, triangle: t };
+     return { distance: Math.sqrt(best), outside: side >= 0, rim };
    }
  
    /** The first triangle on a ray, or null. */
@@ -671,7 +832,7 @@ index ce5321466..9a0b8333c 100644
        near = Math.max(near, Math.min(a, b));
        far = Math.min(far, Math.max(a, b));
      }
-@@ -286,36 +351,30 @@ export class Surface {
+@@ -286,36 +352,30 @@ export class Surface {
    }
  }
  
@@ -721,6 +882,34 @@ index ce5321466..9a0b8333c 100644
    const apx = x - ax, apy = y - ay, apz = z - az;
    const d1 = abx * apx + aby * apy + abz * apz;
    const d2 = acx * apx + acy * apy + acz * apz;
+diff --git a/tools/character-preview/test/measure.test.ts b/tools/character-preview/test/measure.test.ts
+index 275fe34a8..863f2b193 100644
+--- a/tools/character-preview/test/measure.test.ts
++++ b/tools/character-preview/test/measure.test.ts
+@@ -44,6 +44,23 @@ describe("the nearest point of a surface", () => {
+     }
+   });
+ 
++  it("is the same whatever triangle the search starts from, and in a tree taken over from another pose (G-2248)", () => {
++    const [bound, bent] = [tube("r", 0, [0, 1, 0], 0.5, 0.07), tube("r", 0, [0.03, 1.02, -0.05], 0.4, 0.06)];
++    const [fresh, posed] = [new Surface(bent), new Surface(bent, new Surface(bound))];
++    let kinds = 0;
++    for (let i = 0; i < 80; i++) {
++      const p = [Math.sin(i) * 0.4 + 0.25, 1 + Math.sin(i * 2.3) * 0.2, Math.cos(i * 1.7) * 0.2] as const;
++      const [far, own] = [fresh.nearest(...p)!, fresh.triangle];
++      for (const start of [own, 0, (own * 7 + i) % fresh.count, fresh.count - 1]) expect([fresh.nearest(...p, start), fresh.triangle]).toEqual([far, own]);
++      const taken = posed.nearest(...p)!;
++      expect([taken.outside, taken.rim]).toEqual([far.outside, far.rim]);
++      expect(taken.distance).toBeCloseTo(far.distance, 12);
++      kinds |= far.outside ? 1 : 2;
++      expect(posed.cast(p, [0, -1, 0])?.t ?? -1).toBeCloseTo(fresh.cast(p, [0, -1, 0])?.t ?? -1, 12);
++    }
++    expect(kinds).toBe(3);
++  });
++
+   it("has no side past an open edge", () => {
+     const sleeve = new Surface(tube("r", 0, [0, 1, 0], 0.5, 0.07));
+     expect(sleeve.nearest(-0.05, 1.07, 0)!.rim).toBe(true);
 diff --git a/tools/test-time/src/sequencer.ts b/tools/test-time/src/sequencer.ts
 index 9aa70f53e..4715b7b19 100644
 --- a/tools/test-time/src/sequencer.ts

@@ -1,0 +1,188 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "6f482ea2bd22dd770aa5a93aa20924f547e680de",
+ "baseline": {
+  "files": 1,
+  "tests": 60,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ramiona modelu nie w przód (ahead)",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 60,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) ume: on the ground lying, never in it falling or getting up: AssertionError: falling: expected -0.050631956702394176 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "2233162bd538dcd0"
+  },
+  {
+   "name": "skala modelu pominięta",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 60,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) ganger: on the ground lying, never in it falling or getting up: AssertionError: falling: expected -0.01005190596979344 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "04b7bf9aefee7690"
+  },
+  {
+   "name": "punkty dłoni bez strony",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 60,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > a hand comes up as it is held (G-2193) rolled 90 degrees, the right one open: each lies on the ground: AssertionError: over it: expected 0.04654774807784691 to be less than 0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "4d64dfe9213f64b9"
+  },
+  {
+   "name": "wzięty na ramię puszcza ręce w klatce",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 60,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "61521d141f28d9a4"
+  },
+  {
+   "name": "przedramię obrócone z ramieniem dwa razy",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 60,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) seki: on the ground lying, never in it falling or getting up: AssertionError: lying, over it: expected 0.025379517599267806 to be less than 0.025"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "2196ab5f7b3d23b6"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola reka",
+  "mutacje": [
+   {
+    "nazwa": "ramiona modelu nie w przód (ahead)",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "up.z * (at.z + ahead)",
+    "zamiana": "up.z * at.z",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skala modelu pominięta",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "up.length() / size",
+    "zamiana": "up.length()",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "punkty dłoni bez strony",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "new Vector3(v.out * sign,",
+    "zamiana": "new Vector3(v.out,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wzięty na ramię puszcza ręce w klatce",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "w * (1 - rig.carried)",
+    "zamiana": "w",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przedramię obrócone z ramieniem dwa razy",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "own.conjugate().multiply(turns.fore).multiply(bent)",
+    "zamiana": "own.conjugate().multiply(turns.arm).multiply(turns.fore).multiply(bent)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   }
+  ]
+ }
+}
