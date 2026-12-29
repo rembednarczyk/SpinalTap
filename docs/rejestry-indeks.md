@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (9):
+Glitche w naprawie i w PR (10):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
@@ -14,6 +14,7 @@ Glitche w naprawie i w PR (9):
 - G-2235 · S3 · w naprawie · packages/sim · Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
 - G-2265 · S3 · w naprawie · packages/engine/src/renderer · Wnętrze Alchemii powstaje w jednej klatce, ok. 400 ms
+- G-2267 · S4 · w PR #2205 · packages/engine (testy) · Testowy fetch zostaje w procesie dla następnych plików testów
 - G-2268 · S4 · w naprawie · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
@@ -1077,7 +1078,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2264 · S4 · zgłoszone · packages/engine/src/renderer · Blask torby z łupem i środka szyldu bez testu
 - G-2265 · S3 · w naprawie · packages/engine/src/renderer · Wnętrze Alchemii powstaje w jednej klatce, ok. 400 ms
 - G-2266 · S4 · zgłoszone · packages/sim · Skok gracza ponad 30 m sprawdzony testem tylko wzdłuż jednej osi
-- G-2267 · S4 · potwierdzone · packages/engine (testy) · Testowy fetch zostaje w procesie dla następnych plików testów
+- G-2267 · S4 · w PR #2205 · packages/engine (testy) · Testowy fetch zostaje w procesie dla następnych plików testów
 - G-2268 · S4 · w naprawie · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
 - G-2269 · S4 · zgłoszone · packages/engine (clips) · Prawa dłoń do 2,4 cm w ubraniu na początku wstawania po powaleniu
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
