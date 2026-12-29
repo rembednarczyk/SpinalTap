@@ -6195,6 +6195,30 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
+### G-2220 Generator muralu patronki nie ma strażnika w testach
+- Ważność: S4 · Zasięg: tools/blender/patronka/zrob.sh, mural-lines.generated.ts
+- Opis: Rozjazdu obrazu z listą świecących linii nic nie wykryje. Uruchomiony ręcznie daje te same bajty (kontrola #2180). Wzór: odcisk opcji w raport.json z #2178.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2221 pnpm mutate pokazał „przechodzi” dla mutacji credits.ts, która ręcznie daje dwa czerwone testy
+- Ważność: S3 · Zasięg: tools/dowod, listy z plikiem packages/ui/src/credits/credits.ts
+- Opis: Kontrola #2180, log scratchpad v-patronka-r2mut/m09.log; przyczyny nie ustalono. Podejrzenie: pamięć modułów Vitest, jak w G-2219.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2222 Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
+- Ważność: S4 · Zasięg: facade2077, 35 979 z 36 000 wierzchołków, telefon 2477 z 2500 trójkątów
+- Opis: Po #2173 i #2180. Następna porcja z bryłami (ozdoby P3a3-c) musi najpierw odchudzić istniejące.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2223 Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
+- Ważność: S4 · Zasięg: look=full,elewacje; oko 333,5; 0,95; -84,3
+- Opis: Twarz zostaje czysta. Z 10 m, z chodnika i z 40 m czysto. Znane z opisu #2180.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

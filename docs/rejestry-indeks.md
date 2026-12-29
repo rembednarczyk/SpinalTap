@@ -101,7 +101,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (942: ID · ważność · status · pakiet · tytuł)
+## Glitche (940: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -896,7 +896,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1885 · S4 · zgłoszone · app · Przytrzymanie F5 lub F9 zapisuje albo wczytuje w kółko
 - G-1886 · S4 · zgłoszone · app · Eksport zapisu może się urwać w Safari (revokeObjectURL po 0 ms)
 - G-1887 · S4 · zgłoszone · sim · Wczytanie w aucie zmienia obrót gracza, a w trakcie wsiadania pozycję o 1–3 m
-- G-1888 · S3 · zgłoszone · tools · test:related nie wybiera testów, które składają nazwę pliku w czasie działania…
 - G-1894 · S4 · zgłoszone · sim · Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalni…
 - G-1897 · S4 · zgłoszone · sim · Patrol bez drogi do graczki szuka jej od nowa w każdym kroku
 - G-1899 · S4 · zgłoszone · engine · Cały atlas nazw 1024×2048 idzie do karty graficznej przy każdej nowej nazwie
@@ -955,7 +954,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2002 · S3 · częściowo · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
 - G-2004 · S4 · potwierdzone · ui, app · „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak ś…
 - G-2008 · S4 · częściowo · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
-- G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
 - G-2020 · S3 · zgłoszone · engine · Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - G-2021 · S4 · zgłoszone · ui · Drobiazgi po zmianie klawisza radia i Entera w oknach
 - G-2039 · S3 · zgłoszone · packages/engine · Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
@@ -966,7 +964,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2054 · S3 · zgłoszone · packages/engine/src/renderer/clips · Klip postoju idleM3 zgina postać i odwraca głowę
 - G-2055 · S3 · zgłoszone · packages/engine/src/renderer/clips · Ogłuszenie bez ciosu w toku szarpie stawami
 - G-2056 · S3 · zgłoszone · packages/engine/src/renderer/clips · Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
-- G-2067 · S4 · zgłoszone · Infra / Build · Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
 - G-2073 · S3 · potwierdzone · Rendering / NPR · Przechodnie w czynnościach mają buty 2-6 cm w podłodze
 - G-2076 · S4 · potwierdzone · Rendering / NPR · W chwycie i w scenie pobudki stopa trzyma skręt ze stania
 - G-2077 · S3 · potwierdzone · Rendering / NPR · But wisi 5-9 cm nad ziemią, gdy w chodzie obie stopy powinny stać
@@ -1020,8 +1017,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2189 · S4 · zgłoszone · packages/engine · Figury z oplotem ubrań wczytują się dłużej: pomiar ubrania przy każdym pliku
 - G-2192 · S4 · zgłoszone · packages/sim · Seki przesunięta obok końca cienkiej ściany, gdy środek mija go o 2,5 cm
 - G-2193 · S3 · zgłoszone · packages/engine · Skóra leżącego po upadku na twarz do 8,8 cm w ziemi
-- G-2194 · S3 · zgłoszone · packages/engine · Zabity po powaleniu nie omija ścian
-- G-2195 · S3 · zgłoszone · packages/sim · Ciało zabitego w skoku zostaje w symulacji w powietrzu
 - G-2196 · S4 · zgłoszone · packages/engine · Skóra Moriego przebija spodnie na kolanie leżącego
 - G-2198 · S4 · zgłoszone · packages/engine · Plecak grafitowy Nao w słońcu wygląda na jasnoszary
 - G-2199 · S4 · zgłoszone · packages/engine · Włosy w biegu chowają się pod plecak
@@ -1030,7 +1025,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2203 · S3 · potwierdzone · packages/sim · Radiowóz nie dojeżdża na wezwanie na Słowikowskiego (trasa 82, S 20)
 - G-2204 · S3 · potwierdzone · packages/sim · Strażnik miejsca przy pasach nie zna płotów; trasa 128 Bajkowskiego S 0-6 obrys…
 - G-2205 · S4 · potwierdzone · packages/engine · Długość upadku stojącego po strzale z tyłu skacze o 0,8 s przy milimetrach różn…
-- G-2206 · S3 · potwierdzone · tools · test:related pomija test, który pada, gdy zmiana dotyka szeroko używanego pliku
 - G-2207 · S4 · zgłoszone · packages/app · Okno, które pada przy otwieraniu z przechwyconą myszą, zostawia menu pauzy zami…
 - G-2208 · S4 · zgłoszone · packages/ui · Stale padające menu pauzy jest nieosiągalne
 - G-2209 · S4 · zgłoszone · packages/ui · Karta zlecenia w oknie 1024 x 501 pokazuje mniej treści niż w oknie o wysokości…
@@ -1044,6 +1038,10 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2217 · S4 · zgłoszone · packages/engine · Znacznik akwarium blisko progu precyzji
 - G-2218 · S4 · zgłoszone · packages/engine · Plecak odstaje od talii w szybkim biegu mężczyzn
 - G-2219 · S4 · zgłoszone · tools · Test dostaje stary wynik modułu z node_modules/.vitest-cache po podmianie pliku…
+- G-2220 · S4 · zgłoszone · tools · Generator muralu patronki nie ma strażnika w testach
+- G-2221 · S3 · zgłoszone · tools · pnpm mutate pokazał „przechodzi” dla mutacji credits.ts, która ręcznie daje dwa…
+- G-2222 · S4 · potwierdzone · packages/engine · Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
+- G-2223 · S4 · potwierdzone · packages/engine · Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
