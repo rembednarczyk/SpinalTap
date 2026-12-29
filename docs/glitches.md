@@ -5734,6 +5734,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Ta sama przyczyna co G-2035 i G-2051 (biodra klipu nie od pozy stojącej), ale dla broni białej. Zmierzone przy naprawie postaw walki 23.12, potwierdzone przez weryfikatora.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
+- 29.12 (autor paczki stóp): na main już się nie odtwarza, naprawił to #2136 (G-2072); niższy but 0,0 cm na 12 postaciach. Test na 27 modelach dochodzi z paczką stóp, potem archiwum.
 
 ### G-2073 Przechodnie w czynnościach mają buty 2-6 cm w podłodze
 - Ważność: S3 · Zasięg: palenie, telefon, rozmowa, picie, sprzedaż
@@ -6266,6 +6267,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Zauważone przy #2173; nowy szyld „fala” i karpie są tylko pod look=full. Zniknie, gdy nowy wygląd stanie się domyślny.
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
+
+### G-2232 Radiowóz mijający stojące auto nie liczy odsunięcia przy autach z naprzeciwka
+- Ważność: S4 · Zasięg: police-beside.ts goBy, sąsiedni pas bliżej niż 2,7 m od osi
+- Opis: Kontrola #2181: goBy odsuwa wóz do 0,3 m w bok, a gapRound czyta auta z naprzeciwka bez tego odsunięcia. Sonda na Grafa: pas z naprzeciwka 2,45 m od osi daje uderzenie 19,8 kJ, 2,7 m luz 0,16 m. Pasy leżą zwykle od 2,6 m. Bez testu: warunek o === over w goBy i besideSpeed bez mijanego auta.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2233 Kapucyńska S 20: zawracający radiowóz zahacza słupek, gdy Seki stoi przy punkcie
+- Ważność: S4 · Zasięg: słupek (161;-194), Seki 1,6-2,4 m od punktu, kąty 200-232 stopni
+- Opis: Kontrola #2181: 10 z 27 ustawień, 1,9-2,1 kJ. Przed #2181 wóz pchał tam Seki albo nie dojeżdżał.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2234 Radiowóz objeżdża Seki u zbiegu Słowikowskiego i Szkolnej i wjeżdża w bryłę
+- Ważność: S3 · Zasięg: (996;591), Seki przy zawracającym wozie
+- Opis: Kontrola #2181: 2 z 32 ustawień, 47,8 i 50,6 kJ (przed zmianą 9 z 32, 51-59 kJ); nie dojeżdża 5 z 32 (przed 13).
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
