@@ -144,7 +144,8 @@ export interface PackedMesh {
   readonly positions: Float32Array;
   readonly normals: Float32Array;
   readonly colors: Float32Array;
-  readonly uvs: Float32Array;
+  /** Whole numbers in two bytes each where all are such: the trees', nearly all of the furniture's vertices, are zero (G-2249). */
+  readonly uvs: Float32Array | Uint16Array;
   readonly indices: Uint16Array | Uint32Array;
 }
 
