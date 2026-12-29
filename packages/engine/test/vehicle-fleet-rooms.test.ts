@@ -34,12 +34,12 @@ interface Car {
 }
 const carOf = (id: number, model = MODELS[id % MODELS.length]!): Car => ({ id, model, x: 60 + (id % 40) * 7, tint: id });
 
-const fleetOf = (cars: readonly Car[], eye = { x: 0, z: 0 }) => {
+const fleetOf = (cars: readonly Car[], eye = { x: 0, z: 0 }, looks = props) => {
   const engine = new NullEngine();
   const card = mirrorCard(engine);
   const scene = new Scene(engine);
   const kit = new CityKit(scene, new ToonMaterials(scene), null, data, { labels: false });
-  kit.setProps(props);
+  kit.setProps(looks);
   const fleet = new Fleet({ scene, kit: () => kit, glow: null, eye: () => eye, quality: "high", closeUps: null }, "parked", "high");
   const spawn = (c: Car) => fleet.spawn(c.id, { kind: "vehicle", model: c.model, tint: c.tint, parked: true }, at(c.x, c.id % 97));
   /** Every third car brakes, so the lamps' colours of a car that went would show in the one in its place. */
@@ -55,7 +55,7 @@ const fleetOf = (cars: readonly Car[], eye = { x: 0, z: 0 }) => {
     const list = mesh().isEnabled() ? card.trianglesOf(mesh()) : [];
     return Array.from({ length: list.length / 3 }, (_, t) => [0, 1, 2].map((c) => corner(list[t * 3 + c]!)).join("|")).sort();
   };
-  return { fleet, spawn, frame, mesh, card, drawn, eye };
+  return { fleet, spawn, frame, mesh, card, drawn, eye, kit };
 };
 const row = (n: number, model?: VehicleModel) => Array.from({ length: n }, (_, i) => carOf(i + 1, model));
 const vertices = (cars: readonly Car[]): number => fleetOf(cars).mesh().getTotalVertices();
@@ -241,6 +241,20 @@ describe("a fleet far longer than she sees (G-2042)", () => {
     }
     expect(seen).toEqual([0, 1, 0, 1]);
     expect(sent.size, "the same each time").toBe(1);
+  });
+
+  it("takes the looks that come while a car she left behind still holds its place, and shows it in them when she is back", () => {
+    const { frame, eye, kit, drawn, spawn } = fleetOf(row(3), { x: 0, z: 0 }, parseCityProps(file("city-props.glb")));
+    const plain = drawn();
+    eye.x = -900;
+    frame();
+    kit.setProps(props);
+    spawn({ ...carOf(9), x: -880 });
+    frame();
+    eye.x = 0;
+    frame();
+    expect(drawn()).not.toEqual(plain);
+    expect(drawn()).toEqual(fleetOf(row(3)).drawn());
   });
 
   it("comes into sight where none was: a street she drives up to", () => {

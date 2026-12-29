@@ -418,22 +418,19 @@ export class Fleet {
     for (const m of this.arrived) m.pair = this.templates.of(kit, m.view);
     this.arrived.clear();
     for (const m of this.members.values()) {
-      if (!m.pair || m.offset !== null || !this.inReach(m, eye)) continue;
-      if (this.mesh && (this.buffers.fit(m) || (this.freeFar(eye) && this.buffers.fit(m)))) continue;
-      return this.rebuild(kit, eye);
+      if (m.offset !== null || !this.inReach(m, eye) || this.buffers.fit(m)) continue;
+      this.freeFar(eye);
+      if (!this.buffers.fit(m)) return this.rebuild(kit, eye);
     }
   }
 
-  /** The places of the cars out of reach are free again; whether there was one. */
-  private freeFar(eye: { x: number; z: number }): boolean {
-    let freed = false;
+  /** The places of the cars out of reach are free again. */
+  private freeFar(eye: { x: number; z: number }): void {
     for (const m of this.members.values()) {
-      if (m.offset === null || this.inReach(m, eye)) continue;
+      if (this.inReach(m, eye)) continue;
       this.buffers.leave(m);
       m.shown = "none";
-      freed = true;
     }
-    return freed;
   }
 
   private createMesh(kit: CityKit): Mesh {
