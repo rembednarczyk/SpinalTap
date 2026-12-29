@@ -261,10 +261,9 @@ float lightLine(vec3 n, float d, float light) {
   vec2 o = texel * lineParams.x;
   for (int i = 0; i < 4; i++) {
     vec2 at = vUV + (i == 0 ? vec2(o.x, 0.0) : i == 1 ? vec2(-o.x, 0.0) : i == 2 ? vec2(0.0, o.y) : vec2(0.0, -o.y));
-    float other = step(1.5, inkKind(markAt(at)));
-    if (light < 0.5 && other < 0.5) continue;
     float dn = depthAt(at);
-    if (light < 0.5) line = max(line, step(dn, d * 1.02) * step(1e-4, dn));
+    float other = step(1.5, inkKind(markAt(at)));
+    if (light < 0.5) line = max(line, other * step(dn, d * 1.02) * step(1e-4, dn));
     else if (dn <= 0.0) line = 1.0;
     else if (other > 0.5 && abs(dn - d) <= 0.06 * d + 0.05) {
       vec3 m = normalAt(at);
@@ -345,8 +344,8 @@ vec2 paintedLine(vec3 n, float d, float facing, float weight, float stepPx) {
   return vec2(line, crowd);
 }
 
-/** The painted pixel: ink of the haze's colour over the shaded scene. clear: so many pixels each way are one plane with this one (ink-reach.ts). */
-vec3 paintedInk(vec3 shaded, float alpha, vec3 n, float d, float clear) {
+/** The painted pixel: ink of the haze's colour over the shaded scene. */
+vec3 paintedInk(vec3 shaded, float alpha, vec3 n, float d) {
   float kind = inkKind(alpha);
   vec3 dark = inkColor * shaded + inkColor * 0.15;
   float air = inkAir(d);
@@ -359,8 +358,6 @@ vec3 paintedInk(vec3 shaded, float alpha, vec3 n, float d, float clear) {
     vec3 ink = mix(mix(dark, max(shaded, inkRim.rgb), inkLift(line, d)), airColor, air * off);
     return mix(shaded, ink, line.x * (1.0 - 0.5 * off) * inkStrength);
   }
-  // All rings of the heaviest hand on one plane: no line. Some of them alone are not left out: that moved a pixel or two (ADR-0079).
-  if (min(5.0, inkWeight(d, 1.0) * ${f(INK.crease[1])}) <= floor(clear / lineParams.x)) return beside > 0.0 ? mix(shaded, mix(dark, airColor, air), beside * (1.0 - ${f(INK.haze)} * air) * inkStrength) : shaded;
   vec2 at = vUV * 2.0 - 1.0;
   vec3 p = inkEye + (inkMiddle + inkAcross * at.x + inkUp * at.y) * d;
   float weight = inkWeight(d, inkNoise(p * ${f(INK.grain)}));
@@ -381,7 +378,7 @@ vec3 paintedInk(vec3 shaded, float alpha, vec3 n, float d, float clear) {
 export const PAINTED_INK_UNIFORMS = ["inkEye", "inkMiddle", "inkAcross", "inkUp", "inkSide", "airColor", "airDensity", "inkRim"] as const;
 
 /** The world direction whose side of a crease is left clean: tops and what faces north-east. */
-export const PAINTED_SIDE = new Vector3(0.33, 0.87, 0.37).normalize();
+const SIDE = new Vector3(0.33, 0.87, 0.37).normalize();
 
 /** What of a Babylon effect the ink sets. */
 interface InkEffect {
@@ -422,7 +419,7 @@ export class PaintedInk {
     Vector3.TransformNormalToRef(this.view.set(-(p[8] ?? 0) / w, -(p[9] ?? 0) / h, 1), this.toWorld, this.out);
     effect.setVector3("inkMiddle", this.out);
     effect.setVector3("inkEye", this.toWorld.getTranslation());
-    Vector3.TransformNormalToRef(PAINTED_SIDE, this.camera.getViewMatrix(), this.out);
+    Vector3.TransformNormalToRef(SIDE, this.camera.getViewMatrix(), this.out);
     effect.setVector3("inkSide", this.out);
     effect.setFloat4("inkRim", ...this.light.rim());
     const rig = this.light.rig();

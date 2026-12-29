@@ -21,6 +21,7 @@ import type { PresetName } from "../npr/presets";
 import { importedWith, type ToonMaterials } from "../npr/toon-material";
 import { FaceRig } from "./face";
 import { boxSkinnedMeshes, cloneBoxed, loadUnboxed } from "./model-bounds";
+import { shareBodyBox } from "./pose-room";
 import { ModelBytes } from "./model-bytes";
 import { mayHaveHoles } from "./model-holes";
 import { readOrToday, reportTextures } from "./model-ktx2";
@@ -250,9 +251,9 @@ export const pluginExtensionFor = (url: string): string | undefined =>
  * compiles VERTEXCOLOR into the toon shader for any mesh with the buffer, and the albedo is
  * multiplied by it: `kaito.vrm` carries one of zeros and drew as a black figure (G-474).
  *
- * `coats`: the meshes that take `importedCoat` instead of `preset`.
+ * `hung`: the meshes with a light at the outline of their own instead of `preset` (`hungMeshes`).
  */
-export const convertModelMaterials = (container: AssetContainer, materials: ToonMaterials, preset: PresetName, vertexColors = true, coats: ReadonlySet<string> = new Set()): void => {
+export const convertModelMaterials = (container: AssetContainer, materials: ToonMaterials, preset: PresetName, vertexColors = true, hung: ReadonlyMap<string, PresetName> = new Map()): void => {
   const replaced = new Set<unknown>();
   const groups = new Map<string, AbstractMesh[]>();
   const dataIds = new Map<object, number>();
@@ -274,7 +275,7 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
       continue;
     }
     if (source.texture) read.add(source.texture);
-    const worn = coats.has(mesh.name) ? "importedCoat" : preset;
+    const worn = hung.get(mesh.name) ?? preset;
     mesh.material = materials.forImported(source.base, source.texture, worn, source);
     mesh.isPickable = false;
     const toonSource: ToonSource = { preset: worn, source };
@@ -469,8 +470,9 @@ export class ModelLibrary {
           const { texture } = readSourceMaterial(m);
           if (texture && !mayHaveHoles(spec.url, m.name)) markSolid(texture);
         }
-        convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !parts.vrm, new Set(parts.sheets.flatMap((s) => s.loose?.mesh ?? [])));
+        convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !parts.vrm, parts.hung);
         boxSkinnedMeshes(container.meshes);
+        shareBodyBox(container.meshes);
         reportTextures(spec.url, container.textures);
         const loaded = { container, ...parts, soles: readSoles(container.meshes, isFootBone), armsOut: readArmsOut(container.meshes, { armBoneOf, isHeadBone }) };
         this.ready.set(spec.url, loaded);

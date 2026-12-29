@@ -28,9 +28,7 @@ export class CityCost {
   /** How each part that is out now comes back, in the order they went. */
   private readonly undo: (() => void)[] = [];
 
-  constructor(private readonly deps: CityCostDeps) {
-    deps.stage.pacer.weighsThird = false;
-  }
+  constructor(private readonly deps: CityCostDeps) {}
 
   /** The parts `off` out of the frame, every other one in it. */
   only(off: readonly CityPart[]): void {
