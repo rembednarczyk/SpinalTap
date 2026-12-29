@@ -28,6 +28,8 @@ export interface PhoneTimes {
   readonly seed?: number;
   /** The pacer lets every frame through: the browser alone keeps the queue. */
   readonly unpaced?: boolean;
+  /** The pacer weighs the third frame in flight as in the player's game; the measurement has it always. */
+  readonly weighs?: boolean;
   /** The screen's rate from so far into the run on (ms, Hz). */
   readonly change?: readonly [number, number];
 }
@@ -40,6 +42,8 @@ export interface PhoneWindow {
   readonly queue: number;
   /** From a move of the stick to its picture, on average (ms). */
   readonly stick: number;
+  /** The share of the frames that a third in flight was allowed for. */
+  readonly third: number;
 }
 
 const observable = () => {
@@ -52,7 +56,7 @@ const observable = () => {
  * counters and run, on a clock and a graphics card that only add up `times` (the same in every run).
  */
 export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] = CARD_RUN) => {
-  const { step, prepare, draw, pixels, vertices = 0, buffer = 0, passes = 0, unseen = 0, late = 0, every = 1, spread = 0.1, seed: first = 7, unpaced = false, change = [Infinity, times.hz] } = times;
+  const { step, prepare, draw, pixels, vertices = 0, buffer = 0, passes = 0, unseen = 0, late = 0, every = 1, spread = 0.1, seed: first = 7, unpaced = false, weighs = false, change = [Infinity, times.hz] } = times;
   let [now, beat, seed, cardFree] = [0, 0, first, 0];
   const about = (ms: number) => ms * (1 - spread + 2 * spread * ((seed = (seed * 16807) % 2147483647) / 2147483647));
   const spend = (ms: number) => void (now += about(ms));
@@ -73,12 +77,13 @@ export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] =
     deleteSync: (sync) => void fences.delete(sync!),
     isContextLost: () => false,
   }, undefined, () => now);
+  pacer.weighsThird = weighs;
   const own = pacer.maxInFlight;
   const [begin, end, before, after] = [observable(), observable(), observable(), observable()];
   let refresh = 0;
   const engine = { onBeginFrameObservable: begin, onEndFrameObservable: end, getDeltaTime: () => refresh };
   /** Steps and frames of the open window, the time the frames moved the picture by, and the most frames the card had to do at once. */
-  const seen = { steps: 0, frames: 0, moved: 0, queue: 0 };
+  const seen = { steps: 0, frames: 0, moved: 0, queue: 0, third: 0 };
   /**
    * The stick, moved at any moment: the steps read it, and a frame shows what they read once the card has done it, on the next
    * refresh. `waits`: over the window's frames, the time from every such moment to its picture, summed (ms²), and `over` how long.
@@ -108,6 +113,7 @@ export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] =
         now = Math.max(now, cardFree);
         cost.split.leave();
       }
+      if (pacer["mayThird"]) seen.third++;
       pacer.drawn();
       seen.frames++;
       queued.push(cardFree);
@@ -142,11 +148,11 @@ export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] =
     open: () => {
       meter.reset();
       cost.skip();
-      Object.assign(seen, { steps: 0, frames: 0, moved: 0, queue: 0 });
+      Object.assign(seen, { steps: 0, frames: 0, moved: 0, queue: 0, third: 0 });
       Object.assign(stick, { waits: 0, over: 0 });
     },
     close: (variant) => {
-      perWindow[variant] = { ...seen, stick: stick.waits / stick.over };
+      perWindow[variant] = { ...seen, stick: stick.waits / stick.over, third: seen.third / seen.frames };
       windows.push({ ...meter.sample(), variant, pace: null, calls: 364, triangles: 5_190_000, image: "1833x616" });
     },
     stop: () => {},

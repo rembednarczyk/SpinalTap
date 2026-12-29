@@ -53,7 +53,7 @@ const pointsOf = (tris: readonly Tri[]): Pt[] => tris.flatMap((t) => t.flatMap((
 const boxOf = (pts: readonly Pt[]): Box => ([0, 1, 2] as const).map((k) => [Math.min(...pts.map((p) => p[k])), Math.max(...pts.map((p) => p[k]))] as const) as unknown as Box;
 
 /** How far a point is from a triangle (Ericson, the closest point by its regions). */
-const toTriangle = (p: Pt, [a, b, c]: Tri): number => {
+export const toTriangle = (p: Pt, [a, b, c]: Tri): number => {
   const [ab, ac, ap] = [sub(b, a), sub(c, a), sub(p, a)];
   const to = (q: Pt): number => length(sub(p, q));
   const [d1, d2] = [dot(ab, ap), dot(ac, ap)];

@@ -25,7 +25,7 @@ export const nullRenderer = (options: RendererOptions = {}, stageOptions: Partia
   const engine = new NullEngine();
   const scene = new Scene(engine);
   const glow = new GlowLayer("glow", scene);
-  const gbuffer = { enableNormal: false, enableDepth: false, normalsAreUnsigned: true, renderTransparentMeshes: true, getGBuffer: () => ({ textures: [] }), getTextureIndex: () => 0 };
+  const gbuffer = { enableNormal: false, enableDepth: false, normalsAreUnsigned: true, renderTransparentMeshes: true, getGBuffer: () => ({ textures: [], onAfterUnbindObservable: { add: () => null } }), getTextureIndex: () => 0 };
   (scene as unknown as { enableGeometryBufferRenderer: () => unknown }).enableGeometryBufferRenderer = () => gbuffer;
   const stage = { engine, scene, glow, canvas: canvas(1280, 720), options: { quality: "medium", ...stageOptions }, pacer: { canDraw: true, canWarmUp: true, drawn: () => {}, reset: () => {} }, setRenderResolution: () => {}, dispose: () => engine.dispose() };
   return new BabylonRenderer(stage as unknown as Stage, { farCity: false, ...options });
