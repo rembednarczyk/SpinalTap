@@ -273,7 +273,7 @@ def neck(who, cut, out, w, t, loop, name, element):
         o = np.argsort(a)
         level = lambda b: np.interp(b, a[o], q[ring][o, 1], period=2 * np.pi) - .3
         front, back = k['stojka_przod_mm'] / 10, k['stojka_tyl_mm'] / 10
-        shape = collar.Fason(lambda b: level(b) + front + (back - front) * collar.ss(.3, 2.2, np.abs((np.asarray(b) + np.pi) % (2 * np.pi) - np.pi)), level)
+        shape = collar.Fason(lambda b: level(b) + front + (back - front) * collar.ss(.3, 2.2, np.abs((np.asarray(b) + np.pi) % (2 * np.pi) - np.pi)), level, collar.FRONT)
     near = lt[(lp[lt][..., 1].max(1) > -20) & (np.abs(lp[lt][..., 0]).max(1) < 22)]
     p, lw, uv, tri = collar.leaf(lp, near, lw, inside, chest, shape)
     tri = collar.turned_out(p, tri, collar.AXIS + [0, -9, 0])

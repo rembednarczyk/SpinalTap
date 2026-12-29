@@ -17,7 +17,7 @@ OUTER = (0, 0), (0, 10.5), (5.2, 24.9), (15.0, 36.6), (28.3, 44.2), (84, 53.5), 
 INNER = (0, 0), (0, -10.5), (4.2, -22.1), (12.2, -31.6), (22.9, -37.8), (84, -45.5), (178, -38), (247.5, -35.0), (257.9, -29.9), (265.8, -21.3), (270, -10.5), (270, 0)
 # A column's way from the welt to the shaft: (row's height over the ground in mm, the share of the way inwards) over the toes and at the heel.
 TOE = ((17, 0), (31, -.012), (41, .012), (48, .055), (54, .15), (63, .36), (76, .62), (96, .87), (127, .96), (153, .99), (163, 1))
-HEEL = ((23, 0), (39, -.08), (56, .01), (72, .16), (89, .36), (106, .54), (120, .68), (133, .80), (145, .90), (155, .97), (163, 1))
+HEEL = ((23, 0), (39, -.08), (56, .01), (71, .16), (86, .36), (102, .54), (116, .68), (130, .80), (145, .90), (155, .97), (163, 1))
 SHAFT = -.0385, .0785, .0355  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width
 SIDES = .002  # metres the sole's sides under the ball are off the ground its tip and heel stand on: the clip that sits down leans the boots outwards
 PLAIN = .02  # the elastic's points as far from a seam as this: the leather beside it has the seams' shadow, and on so narrow a piece it would lie on the whole

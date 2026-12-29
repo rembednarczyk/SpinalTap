@@ -25,7 +25,8 @@ FINE = 2  # samples a texel along each side
 LEAST, ROUNDS = .34, 6  # the cosine a triangle keeps to its chart's side when its neighbours pull it over, and how often they do
 SMALL = 6  # triangles below which a chart joins a neighbour
 SIDES = np.array([[0, 0, -1], [0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]], float)
-CLOSE = {'szelka_L': 1.95, 'szelka_R': 1.95, 'kolnierz': 1.95, 'podeszwa_L': .6, 'podeszwa_R': .6}  # how many times as fine as the rest an element lies: beside the face over 1000 texels a metre, or the seams break into beads from 0.6 m; a sole has none
+CLOSE = {'szelka_L': 1.95, 'szelka_R': 1.95, 'kolnierz': 1.95, 'podeszwa_L': .6, 'podeszwa_R': .6, 'gumka_L': 1.3, 'gumka_R': 1.3}  # how many times as fine as the rest an element lies: beside the face over 1000 texels a metre, or the seams break into beads from 0.6 m; a sole has none
+PLACES = np.array([(a, b, 1 - a - b) for a in np.linspace(.02, .96, 13) for b in np.linspace(.02, .96, 13) if a + b < .99])  # shares of the places of a triangle that are sure to have their own colour
 STRAIGHT = .8  # a chart is turned to lie along the picture when its box then takes less than this share: a strap across the back
 GLARE = 140, 139, 135  # the light on the lenses, which is all of them that is drawn: no material of the five is transparent
 
@@ -166,11 +167,10 @@ def cloth(who, sewn, stitches):
     out, on = np.zeros((*tri.shape, 3), np.float32), tri >= 0
     whose = np.where(on, owner[tri], -1)
     seen = {}
-    for i, (g, e) in enumerate(every):
-        e.uv = px[i] / SIZE
-        here = np.nonzero(whose == i)
-        q, s = e.t[tri[here] - first[i]], share[here][..., None]
-        mix = lambda v: (v[q].reshape(len(q), 3, -1) * s).sum(1)
+
+    def tint(g, e, q, s):
+        """The colours of the places of `e` with the shares `s` of the points `q`."""
+        mix = lambda v: (v[q].reshape(len(q), 3, -1) * s[..., None]).sum(1)
         base = np.array([int(g['kolory'][e.role][j:j + 2], 16) for j in (1, 3, 5)], float)
         deep, dark = mix(e.edge)[:, 0], mix(e.shade)[:, 0]
         tone = 1 - .38 * np.clip(1.5 - deep / layers.SEAM, 0, 1)
@@ -180,10 +180,20 @@ def cloth(who, sewn, stitches):
             tone = tone - .30 * np.clip(1.5 - np.abs(deep - stitches[e.role] / 1000) / wide * 2, 0, 1)
         if g['klucz'] not in seen:
             seen[g['klucz']] = drawing.Views(who, g, [x for h, x in every if h is g])
-        out[here] = base * (tone * (1 - layers.DARK * dark.clip(0, 1)) * seen[g['klucz']].detail(mix(e.p), mix(e.n)))[:, None]
+        return base * (tone * (1 - layers.DARK * dark.clip(0, 1)) * seen[g['klucz']].detail(mix(e.p), mix(e.n)))[:, None]
+    for i, (g, e) in enumerate(every):
+        e.uv = px[i] / SIZE
+        here = np.nonzero(whose == i)
+        out[here] = tint(g, e, e.t[tri[here] - first[i]], share[here])
     shape = (room[3], FINE, room[2], FINE)
     count = on.reshape(shape).sum((1, 3))
     total = out.reshape(*shape, 3).sum((1, 3))
+    for i, (g, e) in enumerate(every):  # a splinter has texels no sample fell in, and would take there the colour of the chart beside it
+        q, s = np.repeat(e.t, len(PLACES), 0), np.tile(PLACES, (len(e.t), 1))
+        x, y = ((px[i][q] * s[..., None]).sum(1) - room[:2]).astype(int).T
+        free = np.flatnonzero(count[y, x] == 0)
+        if len(free):
+            total[y[free], x[free]], count[y[free], x[free]] = tint(g, e, q[free], s[free]), 1
     return spread(total / np.maximum(count, 1)[..., None], count > 0), k
 
 

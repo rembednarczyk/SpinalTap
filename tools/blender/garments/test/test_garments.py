@@ -46,7 +46,7 @@ STRAPS, AHEAD = {'szelka_L': .895, 'szelka_R': .81, 'troczek': .975}, (0, 45, 31
 CUFF, ACROSS = .9, (0, 180)  # the same of each cuff, across the arm from the front and from behind: measured .977 to .994, 6 mm deeper .831, with its whole band 3 mm under the sleeve .02
 COLLAR_CM = (-.5, 1.5)  # how deep and how far off the shirt a collar's lower rim is: measured -.30 to 1.21
 OFF_CM = {'koszula.kieszen': 1.3, 'koszula.listwa': 1.4, 'koszula.guziki': .6, 'koszula.mankiet_L': 1.1, 'koszula.mankiet_R': 1.1, 'spodnie.pasek': 1.4, 'spodnie.klamra': 2.0,
-          'fartuch.kieszen': 1.6, 'fartuch.szelka_L': 2.5, 'fartuch.szelka_R': 2.5, 'fartuch.troczek': 3.6, 'fartuch.klamra': 1.3}
+          'fartuch.kieszen': 1.3, 'fartuch.szelka_L': 2.5, 'fartuch.szelka_R': 2.5, 'fartuch.troczek': 3.6, 'fartuch.klamra': 1.3}
 # the most a point of an element stands off the cloth under it: measured .99, 1.09, .41, .8, .8, 1.02, 1.56; 1.11, 1.59, 1.97, 3.04, .89; the shoulder straps over their whole length,
 # before `apron.HOLLOW` 3.80 and 4.96
 TAUT_CM = .95  # and the least half of a shoulder strap's points do over the back's hollow, which it bridges pulled tight: measured 1.17 and 1.30, with half of `apron.HOLLOW` .77 and .79
