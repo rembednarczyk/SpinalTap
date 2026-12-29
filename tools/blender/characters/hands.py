@@ -128,8 +128,7 @@ def fitted(glb, body):
     bodybuild.overwrite(blob, glb, body.at['POSITION'], p)
     bodybuild.overwrite(blob, glb, body.at['NORMAL'], n)
     bodybuild.move_bones(blob, glb, Joints({names[i]: joints[i] for i in hands}), None)
-    glb.bin = blob.tobytes()
-    glb.limit(body.at['POSITION'])
+    glb.bin = blob.tobytes()  # the accessor's limits are the donor's still: `whole.py` writes the mesh anew
     body.points = p
     body.joints.update({names[i]: joints[i] for i in hands})
     return {'dlugosc_x': round(float(long), 3), 'szerokosc_x': round(float(broad), 3), 'nadgarstek_x': round(float(thin), 3)}
