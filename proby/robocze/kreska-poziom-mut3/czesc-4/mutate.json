@@ -1,0 +1,162 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "3d4a4edbe1dbb5f4e16aec36760b247dcc6ab4d5",
+ "baseline": {
+  "files": 3,
+  "tests": 31,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zasięg: ślad sąsiada liczy się za płaski",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) tells each direction by itself: the tile's own neighbours there and nobody else's: AssertionError: 5, 5, 0, off -0.01: expected 5 to be less than or equal to 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts"
+   ],
+   "key": "eb607795b5bc4285"
+  },
+  {
+   "name": "zasięg: szeroki o kafel za blisko brzegu",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) clears a second tile only where the rings go that far, one more tile from the picture's edge: AssertionError: expected [ [ +0, +0, +0, +0 ], …(7) ] to deeply equal [ [ +0, +0, +0, +0 ], …(7) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts"
+   ],
+   "key": "a4005ec135b5800a"
+  },
+  {
+   "name": "odczyt: dzielenie bez zapasu",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) leaves every line and crowd as it is when each ring is looked at after all, and clears whole pixels and single directions: thin: AssertionError: expected [ +0, 5 ] to include 9"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts"
+   ],
+   "key": "116bd836fae07f75"
+  },
+  {
+   "name": "pierścień: strony zamienione",
+   "file": "packages/engine/src/npr/painted-ink.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/ink-rings.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-rings.test.ts > the rings of the painted ink on a wall with nothing on it read a normal in each direction past what is clear there, and the depths of an axis past what is clear both ways: AssertionError: 5,0,0,0, step 1: expected [ '0,-1', '0,-2', '0,-3', …(12) ] to deeply equal [ '-1,0', '-2,0', '-3,0', …(12) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-rings.test.ts",
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "273267207a1a9e91"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Kreska malowana: odczyt z podanym poziomem i pierścienie pominięte w czystym kierunku (ADR-0079)",
+  "mutacje": [
+   {
+    "nazwa": "zasięg: ślad sąsiada liczy się za płaski",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "far += far * step(1.0,",
+    "zamiana": "far += step(1.0,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zasięg: szeroki o kafel za blisko brzegu",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "room >= 3.0",
+    "zamiana": "room >= 2.0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odczyt: dzielenie bez zapasu",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "floor((pair + 0.5) / 3.0)",
+    "zamiana": "floor((pair - 0.5) / 3.0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pierścień: strony zamienione",
+    "plik": "packages/engine/src/npr/painted-ink.ts",
+    "tekst": "(side == 0 ? free.x : free.y)",
+    "zamiana": "(side == 0 ? free.y : free.x)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-rings.test.ts",
+     "packages/engine/test/ink-reads.test.ts"
+    ]
+   }
+  ]
+ }
+}

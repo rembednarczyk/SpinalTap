@@ -13,10 +13,12 @@ Pełny nowy wygląd (`?look=full` i `?look=kreska`) rysuje kreskę lżej (ADR-00
 | megabudynek | 1,85% | 26,5 → 24,4 | 679 → 386 ms |
 
 Obraz jest co do piksela jak w przyjętej próbie, a pomijanie nie zmienia żadnego piksela.
-@RUCH@
+
+**Ruch:** scena przesunięta 8 razy o 1/8 piksela, skok kreski z kadru na kadr: Krakowskie 19,0 → 18,3% tuszu, zdobienia 29,7 → 29,1% (`spokoj-*.log`).
+
 **Do obejrzenia:** w kilku miejscach linia blednie, najdłużej na rurze na Krakowskim (ok. 80 px) i na megabudynku; na Rynku jedna ma przerwę ok. 10 px (`zgub.png`). Tak samo było w próbie, ale arkusz tych miejsc nie powiększał.
 
-@BRAMKI@
+Bramki zielone (`S/kreska-poziom-gates3`), mutacje 42 z 42 (`S/kreska-poziom-mut3`).
 
 **Nie sprawdzono:** zysku w ms na telefonie; 1080p tylko na Rynku.
 
