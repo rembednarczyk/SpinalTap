@@ -1,0 +1,73 @@
+{
+ "opis": "ADR-0132 E7, runda 2: wspólne pudło ciała, ubrań i włosów z pliku generatora",
+ "testy": [
+  "packages/engine/test/model-bounds-parts.test.ts",
+  "packages/engine/test/model-bounds.test.ts",
+  "packages/engine/test/model-bounds-poses.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "buty i spodnie dalej we własnych pudłach (pozy)",
+   "plik": "packages/engine/src/renderer/model-library.ts",
+   "tekst": "        shareBodyBox(container.meshes);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "buty i spodnie dalej we własnych pudłach (miary)",
+   "plik": "packages/engine/src/renderer/model-library.ts",
+   "tekst": "        shareBodyBox(container.meshes);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/model-bounds.test.ts"
+   ]
+  },
+  {
+   "nazwa": "głowa bez ciała też wspólna",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": " || ![...on.values()].includes(\"body\")",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds.test.ts"
+   ]
+  },
+  {
+   "nazwa": "włosy z zapasem głowy po zmianie zapasu",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "      on.set(mesh, \"body\");\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pudło bez dołu",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "Vector3.Minimize(least, minimum)",
+   "zamiana": "least",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pudło bez góry",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "Vector3.Maximize(most, maximum)",
+   "zamiana": "most",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds.test.ts"
+   ]
+  }
+ ]
+}

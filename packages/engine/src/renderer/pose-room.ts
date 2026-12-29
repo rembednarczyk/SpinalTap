@@ -84,3 +84,23 @@ export const setRoom = (skeleton: Skeleton, easy: boolean): void => {
 
 /** The skeletons a figure's meshes hang on, each once. */
 export const skeletonsOf = (meshes: readonly AbstractMesh[]): Skeleton[] => [...new Set(meshes.flatMap((m) => m.skeleton ?? []))];
+
+/**
+ * One box, room and all, for the body of a loaded file and all that hangs on its skeleton: the room is measured on a body of
+ * one mesh, whose box has the whole figure in it, and boots or trousers in a box of their own left it at a step aside, the
+ * hair at a turn (ADR-0132 E7). A VRoid file's body is one mesh, with the face and the hair on skeletons of their own, so
+ * nothing of it changes.
+ */
+export const shareBodyBox = (meshes: readonly AbstractMesh[]): void => {
+  for (const skeleton of skeletonsOf(meshes)) {
+    const on = hung.get(skeleton)?.meshes;
+    if (!on || ![...on.values()].includes("body")) continue;
+    const boxes = [...on.keys()].map((mesh) => mesh.getBoundingInfo());
+    const lo = boxes.reduce((least, { minimum }) => Vector3.Minimize(least, minimum), boxes[0]!.minimum);
+    const hi = boxes.reduce((most, { maximum }) => Vector3.Maximize(most, maximum), boxes[0]!.maximum);
+    for (const mesh of on.keys()) {
+      mesh.buildBoundingInfo(lo, hi, mesh.worldMatrixFromCache);
+      on.set(mesh, "body");
+    }
+  }
+};

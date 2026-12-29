@@ -105,8 +105,8 @@ describe("character models in the background (ADR-0076 stage 4a)", () => {
     spawnAll(views, NEW_GAME);
     views.setCharacterModels(GAME);
     await Promise.all(views.modelLoading.start());
-    // The gangers' looks may borrow: the donors' mori.vrm comes with the scene's files.
-    expect([...new Set(fetched)].sort()).toEqual(["base-female.vrm", "civilian.vrm", "ganger.vrm", "kaito.vrm", "mori.vrm", "seki.vrm"]);
+    // The gangers' looks may borrow: the donors' mori.vrm comes with the scene's files. Mori stands in the scene, in a file of his own (ADR-0132 E7).
+    expect([...new Set(fetched)].sort()).toEqual(["base-female.vrm", "civilian.vrm", "ganger.vrm", "kaito.vrm", "mori.vrm", "ripperdoc.vrm", "seki.vrm"]);
     // The backpack comes along with them, before anyone wears one: its first wearer would stand as the figure of parts till it came (G-2149).
     expect(packs).toHaveLength(1);
     await settled(views);
