@@ -40,7 +40,7 @@ const clothImages = ({ gltf }: Glb): Set<number> =>
 /** The generator's pictures are WebP, which nothing here reads but the Pillow it wrote them with (`tools/blender/garments/atlas.py`). */
 const TO_PNG = "import io,sys;from PIL import Image;o=io.BytesIO();Image.open(sys.stdin.buffer).convert('RGBA').save(o,'PNG');sys.stdout.buffer.write(o.getvalue())";
 export const pngOf = (bytes: Uint8Array, mimeType: string | undefined): Uint8Array =>
-  mimeType === "image/webp" ? new Uint8Array(execFileSync("python3", ["-I", "-c", TO_PNG], { input: bytes, maxBuffer: 2 ** 28 })) : new Uint8Array(bytes);
+  mimeType === "image/webp" ? new Uint8Array(execFileSync(process.env.SEKI_PYTHON ?? "python3", ["-I", "-c", TO_PNG], { input: bytes, maxBuffer: 2 ** 28 })) : new Uint8Array(bytes);
 
 const encodeAll = async (tasks: readonly Task[], threads: number): Promise<Map<Task, Encoded>> => {
   const queue = [...tasks];
