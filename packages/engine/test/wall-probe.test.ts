@@ -35,4 +35,46 @@ describe("wall probe (G-458)", () => {
     expect(wallProbe(scene, isBlocker, () => () => 0.8)(O, BACK, 4)).toBeCloseTo(0.8, 6);
     expect(wallProbe(scene, isBlocker, () => () => null)(O, BACK, 4)).toBeNull();
   });
+
+  it("looks the blockers out of the scene once for the rays round one place, again for one further off and in the next frame", () => {
+    const { scene, isBlocker } = setup();
+    let asked = 0;
+    const probe = wallProbe(scene, (m) => (asked++, isBlocker(m)), () => null);
+    const scan = scene.meshes.length;
+    for (let i = 0; i < 24; i++) probe({ x: 0, y: 0.3, z: (i % 2) * 0.4 }, i % 2 ? AHEAD : BACK, 1.8);
+    expect(asked).toBe(scan);
+    expect(probe({ x: 0, y: 0.3, z: 1 }, AHEAD, 2.9)).toBeCloseTo(1, 3);
+    expect(asked).toBe(scan);
+    probe({ x: 0, y: 0.3, z: 5 }, AHEAD, 1.8);
+    expect(asked).toBe(2 * scan);
+    // A wall 30 m off, from close by it and with a long ray from here.
+    const far = MeshBuilder.CreateBox("wall", { size: 1 }, scene);
+    far.position.set(30, 0.5, 0);
+    far.computeWorldMatrix(true);
+    const both = wallProbe(scene, (m) => isBlocker(m) || m === far, () => null);
+    expect(both(O, AHEAD, 1.8)).toBeNull();
+    expect(both({ x: 28, y: 0.3, z: 0 }, { x: 1, y: 0, z: 0 }, 1.8)).toBeCloseTo(1.5, 3);
+    expect(both(O, { x: 1, y: 0, z: 0 }, 60)).toBeCloseTo(29.5, 3);
+    // A ray longer than 4 m keeps nothing for the rest, one of 4 m does.
+    let tried = 0;
+    const counted = wallProbe(scene, (m) => (tried++, isBlocker(m)), () => null);
+    const all = scene.meshes.length;
+    const DOWN = { x: 0, y: -1, z: 0 };
+    counted(O, DOWN, 4.1);
+    counted(O, AHEAD, 1.8);
+    expect(tried).toBe(2 * all);
+    counted(O, DOWN, 60);
+    counted(O, AHEAD, 1.8);
+    expect(tried).toBe(3 * all);
+    const fresh = wallProbe(scene, (m) => (tried++, isBlocker(m)), () => null);
+    tried = 0;
+    fresh(O, DOWN, 4);
+    fresh(O, AHEAD, 1.8);
+    expect(tried).toBe(all);
+    // Moved since: the frame's own list goes with the frame.
+    far.position.z = 5;
+    far.computeWorldMatrix(true);
+    (scene as unknown as { _frameId: number })._frameId++;
+    expect(both(O, { x: 1, y: 0, z: 0 }, 60)).toBeNull();
+  });
 });
