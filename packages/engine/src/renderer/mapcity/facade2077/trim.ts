@@ -87,13 +87,13 @@ export const ledge = (fr: Front, colors: FrontColors, lite: boolean, consoles = 
 /** A comb's post on the ledge with its spike: half its width, its height and the spike's (m), where it stands on the slab. */
 const POST = { half: 0.1, high: 0.32, spike: 0.34, from: 0.1, to: 0.3 } as const;
 
-/** Posts with spikes on the ledge, as on the comb's attic: over each pier between the windows, and where a run of the ledge ends. */
-export const posts = (fr: Front, bay: number, colors: FrontColors): void => {
+/** Posts with spikes on the ledge, as on the comb's attic: over each pier between the windows, and where a run of the ledge ends; none before `after` along the wall. */
+export const posts = (fr: Front, bay: number, colors: FrontColors, after = 0): void => {
   const y = fr.f.ground + LEDGE.top;
   const { half, high, spike, from, to } = POST;
   const done: number[] = [];
   const post = (u: number): boolean => {
-    if (done.some((x) => Math.abs(x - u) < 0.8) || !fr.offGlass(u - half - 0.15, u + half + 0.15, y, y + high + spike) || !fr.taken.free(u - half, u + half, y, y + high + spike, to)) return false;
+    if (u < after || done.some((x) => Math.abs(x - u) < 0.8) || !fr.offGlass(u - half - 0.15, u + half + 0.15, y, y + high + spike) || !fr.taken.free(u - half, u + half, y, y + high + spike, to)) return false;
     fr.box("post", u - half, u + half, y, y + high, to, colors.stucco, { from, faces: "lrt" });
     const [top, mid] = [y + high + spike, (from + to) / 2];
     fr.face([[u - half, y + high, to], [u + half, y + high, to], [u, top, mid], [u, top, mid]], [0, 0.3, 1], colors.metal);

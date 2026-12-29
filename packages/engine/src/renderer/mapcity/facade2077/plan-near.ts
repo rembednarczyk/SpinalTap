@@ -120,7 +120,8 @@ const comb = (k: Work): void => {
   }
   frames(k, { side: 0.15, head: 0.17, out: 0.08, sill: 0.17 }, firstFloor(d));
   if (k.lite) return;
-  posts(fr, k.bay, colors);
+  // Where the clinic's channel goes up the wall's end, none.
+  posts(fr, k.bay, colors, STORY[d.id]?.goat ? k.bay : 0);
   // The radiator under the cornice: between the windows' heads and the frieze.
   const eave = fr.f.eave - fr.f.b.base;
   const foot = Math.max(k.floor(k.rows) + 0.8 * k.storey + 0.2, eave - 1.25);
