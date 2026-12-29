@@ -30,7 +30,9 @@ const ROW = 80 / 512;
 /** The fit a model wears: its own, or that of the body nearest to it (a woman's file, else a man's). */
 export const packBodyOf = (url: string, child: boolean): PackBody => {
   if (child) return "child";
-  const file = /([\w-]+)\.\w+(?:[?#].*)?$/.exec(url)?.[1] ?? "";
+  // Cut at the marks, no pattern run from every letter: a test's address holds the whole model (5 s for ganger.vrm).
+  const path = url.split(/[?#]/, 1)[0]!;
+  const file = path.slice(path.lastIndexOf("/") + 1).replace(/\.\w+$/, "");
   if (file === "ganger" || file === "kaito") return file;
   return ["civilian", "mori", "base-female", "seki"].includes(file) ? "civilian" : "ganger";
 };
