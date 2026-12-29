@@ -2,14 +2,16 @@ import { describe, expect, it } from "vitest";
 import { Simulation, ground } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import type { Entity } from "../src/world/components";
-import { type Obstacle, foldNear } from "../src/world/police-driver";
+import { type Obstacle, foldNear, poseOn, progressOn, pursue } from "../src/world/police-driver";
 import { lanePath } from "../src/world/police-lanes";
 import { turnShort } from "../src/world/police-turn";
 import { lanePose } from "../src/world/traffic";
+import { attitude } from "../src/world/vehicle/frame";
 import { nextCarId } from "../src/world/vehicle/saved-cars";
+import { driveCar } from "../src/world/vehicle/step";
 import { hitsOf } from "./crash-pace-scene";
 import { teleportPlayer } from "./helpers";
-import { carOn } from "./police-corner-scene";
+import { FLAT, carOn } from "./police-corner-scene";
 import { carOf, tenOClock, unitOf } from "./police-crew-scene";
 import { SEDAN } from "./police-way-scene";
 
@@ -125,5 +127,69 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)", 
     expect(out.there).toBeGreaterThan(0);
     expect(out).toMatchObject({ hits: 0, health: 100 });
     expect(out.pushed).toBeLessThan(0.05);
+  });
+});
+
+/** North from (0, 0) off the map 60 m, round to the right in an arc of `r` m by `deg` and on straight 60 m, a point each 0.25 m of the arc. */
+const round = (r: number, deg = 180) => {
+  const at = (a: number): [number, number] => [4000 + r - r * Math.cos(a), 4060 + r * Math.sin(a)];
+  const end = (deg * Math.PI) / 180;
+  const n = Math.ceil((end * r) / 0.25);
+  const [x, z] = at(end);
+  const points = [...Array.from({ length: 60 }, (_, k): [number, number] => [4000, 4000 + k]), ...Array.from({ length: n + 1 }, (_, k) => at((end * k) / n)), ...Array.from({ length: 60 }, (_, k): [number, number] => [x + (k + 1) * Math.sin(end), z + (k + 1) * Math.cos(end)])];
+  return lanePath(points, points.map(() => 12));
+};
+
+describe("a lane that turns round in an arc tighter than a unit's car turns (G-2203)", () => {
+  const all = (): boolean => true;
+  /** Where a car `s` m along an arc of 1.55 m turns back at a point now; null with its way left as it is. */
+  const top = (path = round(1.55), s = 54, clear: (x: number, z: number, room: number) => boolean = all): { s: number; x: number; z: number } | null => {
+    const to = turnShort(carOn(path, s, 0), path, s, [], () => [], clear);
+    if (to === path) return null;
+    const at = foldNear(to, s, 40)!;
+    const p = poseOn(to, at);
+    return { s: at, x: p.x - 4000, z: p.z - 4000 };
+  };
+
+  it("it drives straight to the arc's top, turns there on the spot and drives on in the lane back from 5 m past it", () => {
+    expect(top()).toMatchObject({ x: expect.closeTo(1.55, 0), z: expect.closeTo(61.5, 0) });
+    const path = round(1.55);
+    const to = turnShort(carOn(path, 54, 0), path, 54, [], () => [], all);
+    // Its way again as it was from 4 m short of the top and from 5 m past it.
+    expect(to.points.slice(0, 59)).toEqual(path.points.slice(0, 59));
+    expect(to.points.slice(-57)).toEqual(path.points.slice(-57));
+    expect(to.points[59]![1]).toBeCloseTo(4058.4, 0);
+    // Once made it is no arc any more.
+    expect(turnShort(carOn(to, 55, 0), to, 55, [], () => [], all)).toBe(to);
+  });
+
+  it("only one of a lane's end: 120 degrees within 4 m, not a wider one, nor a corner", () => {
+    expect([1.8, 2].map((r) => top(round(r)) !== null)).toEqual([true, false]);
+    expect([110, 135].map((deg) => top(round(1.2, deg)) !== null)).toEqual([false, true]);
+  });
+
+  it("with all of it within 12 m, till 4 m short of its top, where its car swings clear there", () => {
+    // The top is 62.4 m along, the last of the arc it is read by 63.7.
+    expect([51.5, 52, 58.2, 58.7].map((s) => top(round(1.55), s) !== null)).toEqual([false, true, true, false]);
+    const wall = (room: number) => (_x: number, z: number, r: number): boolean => z < 4061 || r < room;
+    expect([2.65, 2.67].map((room) => top(round(1.55), 54, wall(room)) !== null)).toEqual([false, true]);
+  });
+
+  it("round it its car runs no more than half a metre wide of the lanes, where driving it round it ran 1.5 m", () => {
+    const wide = (turns: boolean): number => {
+      let path = round(1.55);
+      const car = carOn(path, 40, 6);
+      let [along, most] = [40, 0];
+      for (let i = 0; i < 40 * 60 && along < path.length - 40; i++) {
+        along = progressOn(path, car.pos.x, car.pos.z, along, undefined, undefined, attitude(car.q).yaw);
+        if (turns) path = turnShort(car, path, along, [], () => [], all);
+        driveCar(car, pursue(car, path, along, 11, Infinity, 0, undefined, true), FLAT, 1 / 60);
+        most = Math.max(most, 4000 - car.pos.x, car.pos.x - 4003.1);
+      }
+      expect(along).toBeGreaterThanOrEqual(path.length - 40);
+      return most;
+    };
+    expect(wide(false)).toBeGreaterThan(1.4);
+    expect(wide(true)).toBeLessThan(0.5);
   });
 });
