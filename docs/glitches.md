@@ -6299,7 +6299,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2249 Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
 - Ważność: S3 · Zasięg: marsz i jazda po Krakowskim, najdłuższe klatki po #2189 (201 ms pracy na maszynie bez karty)
 - Opis: Po #2189 najdłuższą klatkę daje tworzenie kilku postaci naraz (buildCivilian, buildGanger, skinCharacter): rozłożyć na klatki. Zostają też bufory mebli ulic 381 MB. Bez testu: zapas miejsc w FleetBuffers liczony z największego auta (z średniego tylko częstszy układ od nowa).
-- Status: w PR #2201; wcześniej: potwierdzone
+- Status: częściowo (29.12, #2201): postacie po jednej na klatkę, mniejsze bufory mebli; zostaje jazda (wnętrze Alchemii, G-2265) i odśmiecanie; wcześniej: w PR #2201; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 - #2201 to część: postacie nowego kawałka po jednej na klatkę, UV mebli w dwóch bajtach; marsz 176 -> 100 ms. Zostaje jazda (wnętrze Alchemii, osobny wpis, i odśmiecanie).
 
@@ -6415,6 +6415,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Dwa przebiegi CI #2201 (52583939038, 52589047478): serveModels z innego pliku działa w fpp-sight-clear, cover-boots i forearm-rings mimo vi.unstubAllGlobals w free-engines.ts i mimo przywracania fetch przed plikiem. U mnie grupa 4 (76 plików silnika, 3 procesy) zielona, podmiany nie widać. Skutek zdjęty w #2201 (adresy data: czytane wprost). Sprawca nieznany: szukać w dzienniku CI linii [game-models] … reads its models through the fetch … left.
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine (testy)
+- Bieg CI #2201 po poprawce: podmianę zostawiają backpack-fit, shadow-figure-reach i lying-jump, czyli pliki, które same nie wołają vi.unstubAllGlobals i liczą na afterAll z free-engines.ts. U mnie to samo sześć plików z poleceniem CI sprząta poprawnie.
 
 ### G-2268 Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa z 5 m
 - Ważność: S4 · Zasięg: ?look=full,elewacje, nadbudowy p3a3-b
