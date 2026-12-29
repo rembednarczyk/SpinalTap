@@ -1,0 +1,87 @@
+{
+ "opis": "ADR-0132 E6: karty butów i to, co gra czyta z pliku całej postaci (kolor góry, role materiałów). Krój, atlas i miny (Python z scipy): adr0132-e6-kroje.json",
+ "testy": [
+  "tools/blender/test/character-card.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "przyszwa.json: \"dlugosc_mm\": 270 -> \"dlugosc_mm\": 260",
+   "plik": "tools/blender/garments/elements/przyszwa.json",
+   "tekst": "    \"dlugosc_mm\": 270,",
+   "zamiana": "    \"dlugosc_mm\": 260,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przyszwa.json: \"dlugosc_mm\": 270 -> \"dlugosc_mm\": 285",
+   "plik": "tools/blender/garments/elements/przyszwa.json",
+   "tekst": "    \"dlugosc_mm\": 270,",
+   "zamiana": "    \"dlugosc_mm\": 285,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "podeszwa.json: \"nad_podloga_mm\": 3 -> \"nad_podloga_mm\": 1",
+   "plik": "tools/blender/garments/elements/podeszwa.json",
+   "tekst": "    \"nad_podloga_mm\": 3,",
+   "zamiana": "    \"nad_podloga_mm\": 1,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "podeszwa.json: \"nad_podloga_mm\": 3 -> \"nad_podloga_mm\": 20",
+   "plik": "tools/blender/garments/elements/podeszwa.json",
+   "tekst": "    \"nad_podloga_mm\": 3,",
+   "zamiana": "    \"nad_podloga_mm\": 20,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przyszwa.json: \"nosek_rzad\": 5 -> \"nosek_rzad\": 4",
+   "plik": "tools/blender/garments/elements/przyszwa.json",
+   "tekst": "    \"nosek_rzad\": 5",
+   "zamiana": "    \"nosek_rzad\": 4",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przyszwa.json: \"nosek_rzad\": 5 -> \"nosek_rzad\": 6",
+   "plik": "tools/blender/garments/elements/przyszwa.json",
+   "tekst": "    \"nosek_rzad\": 5",
+   "zamiana": "    \"nosek_rzad\": 6",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "buty.json: \"miejsce\": \"nogi\" -> \"miejsce\": \"tors\"",
+   "plik": "tools/blender/garments/garments/buty.json",
+   "tekst": "  \"miejsce\": \"nogi\",",
+   "zamiana": "  \"miejsce\": \"tors\",",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "model-library.ts: /tops|onepi/i.test(name) ? \"torso\" -> /onepi/i.test(name) ? \"torso\"",
+   "plik": "packages/engine/src/renderer/model-library.ts",
+   "tekst": "  /_SKIN\\b/.test(name) ? \"skin\" : /_HAIR(\\b|_)/.test(name) ? \"hair\" : /facebrow/i.test(name) ? \"brow\" : /tops|onepi/i.test(name) ? \"torso\" : /bottoms/i.test(name) ? \"legs\" : /_accessory/i.test(name) ? \"tie\" : null;",
+   "zamiana": "  /_SKIN\\b/.test(name) ? \"skin\" : /_HAIR(\\b|_)/.test(name) ? \"hair\" : /facebrow/i.test(name) ? \"brow\" : /onepi/i.test(name) ? \"torso\" : /bottoms/i.test(name) ? \"legs\" : /_accessory/i.test(name) ? \"tie\" : null;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/whole-figure-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "model-library.ts: /bottoms/i.test(name) ? \"legs\" -> /spodnie/i.test(name) ? \"legs\"",
+   "plik": "packages/engine/src/renderer/model-library.ts",
+   "tekst": "  /_SKIN\\b/.test(name) ? \"skin\" : /_HAIR(\\b|_)/.test(name) ? \"hair\" : /facebrow/i.test(name) ? \"brow\" : /tops|onepi/i.test(name) ? \"torso\" : /bottoms/i.test(name) ? \"legs\" : /_accessory/i.test(name) ? \"tie\" : null;",
+   "zamiana": "  /_SKIN\\b/.test(name) ? \"skin\" : /_HAIR(\\b|_)/.test(name) ? \"hair\" : /facebrow/i.test(name) ? \"brow\" : /tops|onepi/i.test(name) ? \"torso\" : /spodnie/i.test(name) ? \"legs\" : /_accessory/i.test(name) ? \"tie\" : null;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/whole-figure-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "model-dress.ts: part === \"torso\" ? v.top : v.bottom -> part === \"torso\" ? v.bottom : v.top",
+   "plik": "packages/engine/src/renderer/model-dress.ts",
+   "tekst": "      const colour = part === \"torso\" ? v.top : v.bottom;",
+   "zamiana": "      const colour = part === \"torso\" ? v.bottom : v.top;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/whole-figure-look.test.ts"
+   ]
+  }
+ ]
+}
