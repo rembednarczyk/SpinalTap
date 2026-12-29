@@ -61,6 +61,26 @@ describe("the nearest point of a surface", () => {
     expect(kinds).toBe(3);
   });
 
+  it("has a side at a corner by its triangles' angles there, not by their number (G-2248)", () => {
+    // A thin spike: twenty narrow triangles on its left, one on its right, one at each end.
+    const left = Array.from({ length: 21 }, (_, i) => [-0.02, 0, -0.1 + i / 100]);
+    const loop = [...left, [0.02, 0, 0.1], [0.02, 0, -0.1]];
+    const spike = new Surface({ positions: Float32Array.from([[0, 1, 0], ...loop].flat()), indices: Uint32Array.from(loop.flatMap((_, i) => [0, i + 1, ((i + 1) % loop.length) + 1])) });
+    for (const x of [0.05, -0.05]) expect(spike.nearest(x, 1.002, 0)).toMatchObject({ outside: true, rim: false });
+  });
+
+  it("a corner is on the rim where one of its edges is of one triangle, one without an area not counted (G-2248)", () => {
+    // A tent of four triangles round its top, and a flat sliver along the first one's edge.
+    const positions = Float32Array.from([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1, 0, 0.5, 0, 0, 0, -1]);
+    const tent = new Surface({ positions, indices: Uint32Array.from([1, 0, 4, 1, 4, 2, 2, 4, 3, 3, 4, 0, 0, 1, 5]) });
+    expect(tent.nearest(0, 0.7, 0)).toMatchObject({ outside: true, rim: false });
+    expect(tent.nearest(-1.1, -0.1, -1.1)!.rim).toBe(true);
+    expect(tent.nearest(0.3, -0.1, -1.2)!.rim).toBe(true);
+    // From under the top turned down, the nearest is the top itself, and it is behind.
+    const pit = new Surface({ positions: positions.map((x, i) => (i % 3 === 1 ? -x : x)), indices: Uint32Array.from([0, 4, 1, 1, 4, 2, 2, 4, 3, 3, 4, 0]) });
+    expect(pit.nearest(0, -0.7, 0)).toMatchObject({ outside: false, rim: false });
+  });
+
   it("has no side past an open edge", () => {
     const sleeve = new Surface(tube("r", 0, [0, 1, 0], 0.5, 0.07));
     expect(sleeve.nearest(-0.05, 1.07, 0)!.rim).toBe(true);
