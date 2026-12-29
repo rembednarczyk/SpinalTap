@@ -1,0 +1,192 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "63d3a56153f36b50cf4a7168699a4a8508b7b157",
+ "baseline": {
+  "files": 1,
+  "tests": 17,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "TOWN_CODE state: 8, -> state: 4,",
+   "file": "packages/engine/src/npr/town-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > a wall's code in the alpha keeps the state in eighths, the kind of wall and the storeys, clear of a plain wall's 1 and of a figure's 0.97: AssertionError: expected [ 0.25, +0, +0 ] to deeply equal [ 0.5, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "c3bda04a152bac93"
+  },
+  {
+   "name": "WORN_PLINTH ×0.5",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls are on the top of the plinth from state 1 on: AssertionError: expected 24 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "18198fce3f4d4349"
+  },
+  {
+   "name": "za długa ściana bez śladu",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls tell the length of a wall of up to twenty bays, and of a longer one only that it is worn: past that begin the panes: AssertionError: expected [ [ +0, +0, +0, +0 ], …(1) ] to deeply equal [ [ 1, 1, 1, 1 ], [ 1, 1, 1, 1 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "7136aa5850d8c359"
+  },
+  {
+   "name": "losowanie domu z innych bitów look",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the state of a house is its district's at its middle, a quarter more or less by its look: AssertionError: expected [ Array(4) ] to deeply equal [ NumberCloseTo 1.05 (9 digits), …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "747d4c978bd7c1ac"
+  },
+  {
+   "name": "powierzchnia skręcona, próg w górę",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls are on a face that looks the wall's way, to two degrees, and not on its back or across it: AssertionError: expected [ +0, +0 ] to deeply equal [ 16, 16 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "58b5a8f17cfe98e3"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0143 P3a-3, ściany mniej zadbanych dzielnic: progi shadera i stanu z obu stron, podłączenia, zabytki",
+  "mutacje": [
+   {
+    "nazwa": "TOWN_CODE state: 8, -> state: 4,",
+    "plik": "packages/engine/src/npr/town-mark.ts",
+    "tekst": "state: 8,",
+    "zamiana": "state: 4,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "WORN_PLINTH ×0.5",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "const WORN_PLINTH = 1;",
+    "zamiana": "const WORN_PLINTH = 0.5;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "za długa ściana bez śladu",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "if (bays > WORN_BAYS) return 1;",
+    "zamiana": "if (bays > WORN_BAYS) return 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "losowanie domu z innych bitów look",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "b.look >>> 9",
+    "zamiana": "b.look >>> 10",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "powierzchnia skręcona, próg w górę",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "sink.normals[3 * first + 2]! > 0.999 &&",
+    "zamiana": "sink.normals[3 * first + 2]! > 0.9999 &&",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   }
+  ]
+ }
+}

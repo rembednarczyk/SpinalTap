@@ -1,0 +1,164 @@
+import { describe, expect, it } from "vitest";
+import { type FenceGl, GpuPacer, JUDGED_FRAMES, KEEPS_UP_MS, KEPT_UP_FRAMES, MOST_HELD, REST_FRAMES } from "../src/renderer/gpu-pacer";
+
+/**
+ * A pacer and a card that finishes its frames when told. `held` frames come from the processor to a queue still full and are
+ * asked for twice more before the card is done with its oldest; a `free` one finds the oldest done.
+ */
+const game = (maxInFlight?: number) => {
+  const queue: { done: boolean }[] = [];
+  const context = { lost: false };
+  let now = 0;
+  const gl: FenceGl = {
+    SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, SIGNALED: 3,
+    fenceSync: () => {
+      const fence = { done: false };
+      queue.push(fence);
+      return fence as unknown as WebGLSync;
+    },
+    getSyncParameter: (sync) => ((sync as unknown as { done: boolean }).done ? 3 : 4),
+    deleteSync: () => {},
+    isContextLost: () => context.lost,
+  };
+  const pacer = new GpuPacer(gl, maxInFlight, () => now);
+  const finish = () => void (queue.shift()!.done = true);
+  /** With two in flight, is there a place for a third? */
+  const third = () => {
+    while (queue.length > 2) finish();
+    return pacer.canDraw;
+  };
+  const free = (frames: number) => {
+    for (let i = 0; i < frames; i++) {
+      while (queue.length > 2) finish();
+      if (!pacer.canDraw) finish();
+      expect(pacer.canDraw).toBe(true);
+      pacer.drawn();
+    }
+  };
+  const held = (frames: number) => {
+    for (let i = 0; i < frames; i++) {
+      expect([pacer.canDraw, pacer.canDraw, pacer.canDraw]).toEqual([false, false, false]);
+      finish();
+      expect(pacer.canDraw).toBe(true);
+      pacer.drawn();
+    }
+  };
+  /** The card is late with its oldest frame. */
+  const late = () => {
+    now += KEEPS_UP_MS + 1;
+    finish();
+    void pacer.canDraw;
+  };
+  /** Until the third frame is there: the card has finished `KEPT_UP_FRAMES`, and one frame more made the queue full. */
+  const begin = () => {
+    for (let i = 0; !third(); i++) {
+      expect(i).toBeLessThanOrEqual(KEPT_UP_FRAMES);
+      free(1);
+    }
+  };
+  return { pacer, context, third, free, held, late, begin };
+};
+/** A game whose third frame was judged once, with `held` of the frames held back. */
+const judged = (held: number) => {
+  const g = game();
+  g.begin();
+  g.free(JUDGED_FRAMES - held);
+  g.held(held);
+  return g;
+};
+
+describe("the third frame in flight (ADR-0079)", () => {
+  it("stays while the processor mostly finds a place in the queue, and goes where it finds it full", () => {
+    expect([JUDGED_FRAMES, MOST_HELD, REST_FRAMES]).toEqual([60, 12, 900]);
+    expect([0, 11, 12, 13, 59].map((held) => judged(held).third())).toEqual([true, true, true, false, false]);
+  });
+
+  it("is judged over 60 frames, not before", () => {
+    const g = game();
+    g.begin();
+    g.free(1);
+    g.held(JUDGED_FRAMES - 2);
+    expect(g.third()).toBe(true);
+    g.free(1);
+    expect(g.third()).toBe(false);
+  });
+
+  it("is judged anew after every 60: what was held back before does not add up", () => {
+    const g = judged(MOST_HELD);
+    for (let i = 0; i < 3; i++) {
+      g.free(JUDGED_FRAMES - MOST_HELD);
+      g.held(MOST_HELD);
+      expect(g.third()).toBe(true);
+    }
+    g.free(JUDGED_FRAMES - MOST_HELD - 1);
+    g.held(MOST_HELD + 1);
+    expect(g.third()).toBe(false);
+  });
+
+  it("comes back for a trial after 900 frames with two, and goes again where nothing changed", () => {
+    const g = judged(30);
+    g.free(REST_FRAMES - 1);
+    expect(g.third()).toBe(false);
+    g.free(1);
+    expect(g.third()).toBe(true);
+    g.free(30);
+    g.held(30);
+    expect(g.third()).toBe(false);
+    // Another street, where it helps.
+    g.free(REST_FRAMES);
+    g.free(5 * JUDGED_FRAMES);
+    expect(g.third()).toBe(true);
+  });
+
+  it("rests on over a late frame, and the frames held back before one are forgotten", () => {
+    const resting = judged(30);
+    resting.free(100);
+    resting.late();
+    resting.free(REST_FRAMES - 101);
+    expect(resting.third()).toBe(false);
+    resting.free(1);
+    expect(resting.third()).toBe(true);
+
+    const g = game();
+    g.begin();
+    g.free(1);
+    g.held(30);
+    g.late();
+    expect(g.third()).toBe(false);
+    g.begin();
+    g.free(JUDGED_FRAMES);
+    expect(g.third()).toBe(true);
+  });
+
+  it("does not count a frame refused just before the late one", () => {
+    const g = game();
+    g.begin();
+    g.free(1);
+    expect(g.pacer.canDraw).toBe(false);
+    g.late();
+    g.begin();
+    g.free(JUDGED_FRAMES - MOST_HELD);
+    g.held(MOST_HELD);
+    expect(g.third()).toBe(true);
+  });
+
+  it("is tried again right after a context loss", () => {
+    const g = judged(30);
+    g.context.lost = true;
+    void g.pacer.canDraw;
+    g.context.lost = false;
+    g.begin();
+    expect(g.third()).toBe(true);
+  });
+
+  it("is not judged where the measurement allows two only", () => {
+    const g = game(2);
+    g.free(KEPT_UP_FRAMES);
+    for (let i = 0; i < 2 * JUDGED_FRAMES; i++) {
+      expect(g.pacer.canDraw).toBe(false);
+      g.free(1);
+    }
+    g.pacer.maxInFlight = 3;
+    expect(g.third()).toBe(true);
+  });
+});

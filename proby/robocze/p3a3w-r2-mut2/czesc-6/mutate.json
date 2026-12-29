@@ -1,0 +1,158 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "63d3a56153f36b50cf4a7168699a4a8508b7b157",
+ "baseline": {
+  "files": 1,
+  "tests": 17,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "TOWN_CODE floors: 15 -> floors: 45",
+   "file": "packages/engine/src/npr/town-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > a wall's code in the alpha keeps the state in eighths, the kind of wall and the storeys, clear of a plain wall's 1 and of a figure's 0.97: AssertionError: expected [ 2, +0, 40 ] to deeply equal [ 2, +0, 15 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "25f4f62b384cf271"
+  },
+  {
+   "name": "WORN_PLINTH ×3",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls are on the top of the plinth from state 1 on: AssertionError: expected 0 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "eb9281385da7c4a2"
+  },
+  {
+   "name": "za długa ściana ze swoją długością",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls tell the length of a wall of up to twenty bays, and of a longer one only that it is worn: past that begin the panes: AssertionError: expected [ [ 66, 66, 66, 66 ], …(1) ] to deeply equal [ [ 1, 1, 1, 1 ], [ 1, 1, 1, 1 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "33a98f0eb213cf61"
+  },
+  {
+   "name": "ściana po rogu powierzchni, nie po środku",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls say how long the wall is and at which end its pipe runs, on its paint alone: AssertionError: 42.25363889654949: expected [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, …(22) ] to include 44"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "f143c1a0f0d65022"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0143 P3a-3, ściany mniej zadbanych dzielnic: progi shadera i stanu z obu stron, podłączenia, zabytki",
+  "mutacje": [
+   {
+    "nazwa": "TOWN_CODE floors: 15 -> floors: 45",
+    "plik": "packages/engine/src/npr/town-mark.ts",
+    "tekst": "floors: 15",
+    "zamiana": "floors: 45",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "WORN_PLINTH ×3",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "const WORN_PLINTH = 1;",
+    "zamiana": "const WORN_PLINTH = 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "za długa ściana ze swoją długością",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "if (bays > WORN_BAYS) return 1;",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ściana po rogu powierzchni, nie po środku",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "    for (let i = first; i < past; i++) {\n      x +=",
+    "zamiana": "    past = first + 1;\n    for (let i = first; i < past; i++) {\n      x +=",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   }
+  ]
+ }
+}

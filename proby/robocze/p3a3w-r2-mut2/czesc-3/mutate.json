@@ -1,0 +1,194 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "63d3a56153f36b50cf4a7168699a4a8508b7b157",
+ "baseline": {
+  "files": 2,
+  "tests": 21,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "TOWN_CODE states: 32 -> states: 16",
+   "file": "packages/engine/src/npr/town-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > a wall's code in the alpha keeps the state in eighths, the kind of wall and the storeys, clear of a plain wall's 1 and of a figure's 0.97: AssertionError: expected [ +0, 1, 1 ] to deeply equal [ +0, +0, 3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "404ddad29f499797"
+  },
+  {
+   "name": "TENEMENT_LEVELS ×0.5",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls are on plaster up to six storeys and on the slabs of a block or a garage, and on nothing else: AssertionError: expected [ false, false ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "d294cc264451c80a"
+  },
+  {
+   "name": "bez w66293636",
+   "file": "packages/sim/src/content/lublin/wall-state.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 21,
+    "failedFiles": [
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lublin-wall-state.test.ts > the walls that are kept are of the tenements of the register the map does not mark, each of them on the map: AssertionError: expected [ 'r18246399', 'xw66293636' ] to deeply equal [ 'r18246399', 'w66293636' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/lublin-wall-state.test.ts",
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "6a2d91282eb33a62"
+  },
+  {
+   "name": "cokół bez granicy wysokości",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls are on a face of the plinth's paint only if all of it is under the plinth's edge: AssertionError: 0.5700000000000001: expected [ [ 1, true ], [ 1, true ], …(2) ] to deeply equal [ [ +0, false ], [ +0, false ], …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "f2f3869e7537b212"
+  },
+  {
+   "name": "powierzchnia odwrócona od ściany",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls are on a face that looks the wall's way, to two degrees, and not on its back or across it: AssertionError: expected [ 16, 16, 16, 16 ] to deeply equal [ +0, +0, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "126b1c9b4775679e"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0143 P3a-3, ściany mniej zadbanych dzielnic: progi shadera i stanu z obu stron, podłączenia, zabytki",
+  "mutacje": [
+   {
+    "nazwa": "TOWN_CODE states: 32 -> states: 16",
+    "plik": "packages/engine/src/npr/town-mark.ts",
+    "tekst": "states: 32",
+    "zamiana": "states: 16",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TENEMENT_LEVELS ×0.5",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "const TENEMENT_LEVELS = 6;",
+    "zamiana": "const TENEMENT_LEVELS = 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez w66293636",
+    "plik": "packages/sim/src/content/lublin/wall-state.ts",
+    "tekst": "[\"w66293636\"",
+    "zamiana": "[\"xw66293636\"",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/lublin-wall-state.test.ts",
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cokół bez granicy wysokości",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": " && under(first, past, foot)",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "powierzchnia odwrócona od ściany",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "sink.normals[3 * first + 2]! > 0.999 &&",
+    "zamiana": "sink.normals[3 * first + 2]! > -2 &&",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   }
+  ]
+ }
+}

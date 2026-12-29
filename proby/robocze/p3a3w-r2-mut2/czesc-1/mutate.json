@@ -1,0 +1,192 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "63d3a56153f36b50cf4a7168699a4a8508b7b157",
+ "baseline": {
+  "files": 1,
+  "tests": 17,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "TOWN_CODE from: 0.999, -> from: 0.99,",
+   "file": "packages/engine/src/npr/town-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > a wall's code in the alpha keeps the state in eighths, the kind of wall and the storeys, clear of a plain wall's 1 and of a figure's 0.97: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "e16405a5649cc288"
+  },
+  {
+   "name": "NEAR_REMEMBRANCE ×0.5",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the state of a house is 0 within three metres of a place of remembrance, on each side of it: AssertionError: 0: expected [ 1.061764705882353, true ] to deeply equal [ +0, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "705251b5c0b38041"
+  },
+  {
+   "name": "zachowane bez danych mapy",
+   "file": "packages/engine/src/renderer/mapcity/map-building.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the state of a house is 0 for every monument, church, public and listed house and by every place of remembrance, and none of them has a mark: AssertionError: expected [ 'w69672563', 'w69672570', …(138) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "e228538f2a65de66"
+  },
+  {
+   "name": "NEAR_PLANE ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls are on a face within three centimetres of a wall's plane, whichever side of it, and between its ends: AssertionError: expected [ +0, +0 ] to deeply equal [ 16, 16 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "a260ce3404ffe599"
+  },
+  {
+   "name": "ślad na domach za tym domem",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls leave the houses before and after it in the sink alone: AssertionError: expected [ +0, 64, 64 ] to deeply equal [ +0, 64, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "0ebd369813bb3da9"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0143 P3a-3, ściany mniej zadbanych dzielnic: progi shadera i stanu z obu stron, podłączenia, zabytki",
+  "mutacje": [
+   {
+    "nazwa": "TOWN_CODE from: 0.999, -> from: 0.99,",
+    "plik": "packages/engine/src/npr/town-mark.ts",
+    "tekst": "from: 0.999,",
+    "zamiana": "from: 0.99,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "NEAR_REMEMBRANCE ×0.5",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "const NEAR_REMEMBRANCE = 3;",
+    "zamiana": "const NEAR_REMEMBRANCE = 1.5;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zachowane bez danych mapy",
+    "plik": "packages/engine/src/renderer/mapcity/map-building.ts",
+    "tekst": "? { kept: true as const } : {}",
+    "zamiana": "? {} : {}",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "NEAR_PLANE ×0,5",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "NEAR_PLANE = 0.03",
+    "zamiana": "NEAR_PLANE = 0.015",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ślad na domach za tym domem",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "    if (past > to) continue;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,154 @@
+diff --git a/packages/engine/src/renderer/model-bounds.ts b/packages/engine/src/renderer/model-bounds.ts
+index 875cbe466..7cf4668a2 100644
+--- a/packages/engine/src/renderer/model-bounds.ts
++++ b/packages/engine/src/renderer/model-bounds.ts
+@@ -1,5 +1,5 @@
+ import { type AbstractMesh, type AssetContainer, LoadAssetContainerAsync, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
+-import { roomAsOf, roomToMove } from "./pose-room";
++import { roomAsOf, roomForFile } from "./pose-room";
+ 
+ /**
+  * The boxes round the meshes of a skinned file (G-622). Babylon measures one by skinning every vertex on the processor,
+@@ -50,22 +50,25 @@ export const boxSkinnedMeshes = (meshes: readonly AbstractMesh[]): void => {
+   const ids = new Map<unknown, number>();
+   const idOf = (of: unknown): number => ids.get(of) ?? (ids.set(of, ids.size), ids.size - 1);
+   const measured = new Map<string, AbstractMesh>();
++  const copies: (readonly [AbstractMesh, AbstractMesh])[] = [];
+   for (const mesh of meshes) {
+     if (!mesh.skeleton || mesh.getTotalVertices() === 0) continue;
+     // A mesh with a blend shape on stands by itself: the shapes are each mesh's own.
+     const key = [mesh.skeleton, isMorphed(mesh) ? mesh : null, ...SKINNED_BY.map((kind) => (mesh as Mesh).getVertexBuffer(kind))].map(idOf).join();
+     const same = measured.get(key);
+-    if (same) {
+-      const { minimum, maximum } = same.getBoundingInfo();
+-      mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);
+-      roomAsOf(mesh, same);
+-    } else {
++    if (same) copies.push([mesh, same]);
++    else {
+       // Without the vertices kept as vectors, which only picking reads.
+       mesh.refreshBoundingInfo({ applySkeleton: true, applyMorph: true, updatePositionsArray: false });
+-      roomToMove(mesh);
+       measured.set(key, mesh);
+     }
+   }
++  roomForFile([...measured.values()]);
++  for (const [mesh, same] of copies) {
++    const { minimum, maximum } = same.getBoundingInfo();
++    mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);
++    roomAsOf(mesh, same);
++  }
+ };
+ 
+ /**
+diff --git a/packages/engine/src/renderer/pose-room.ts b/packages/engine/src/renderer/pose-room.ts
+index 33968fb1c..8fc13d3e0 100644
+--- a/packages/engine/src/renderer/pose-room.ts
++++ b/packages/engine/src/renderer/pose-room.ts
+@@ -68,6 +68,27 @@ export const roomToMove = (mesh: AbstractMesh, of: RoomOf = roomOf(mesh)): void
+   widen(mesh, ROOM[of][hang(mesh, of).easy ? "easy" : "wide"]);
+ };
+ 
++/**
++ * Gives a file's meshes room, the body and its clothes one box for all of them first: the room is measured on a body of one
++ * mesh, whose box has the whole figure in it, and boots or trousers in a box of their own left it at a step aside (ADR-0132
++ * E7). A VRoid file's body is one mesh already, so nothing of it changes.
++ */
++export const roomForFile = (meshes: readonly AbstractMesh[]): void => {
++  const rooms = meshes.map((mesh) => [mesh, roomOf(mesh)] as const);
++  const bodies = new Map<Skeleton, { lo: Vector3; hi: Vector3 }>();
++  for (const [mesh, of] of rooms) {
++    if (of !== "body") continue;
++    const { minimum, maximum } = mesh.getBoundingInfo();
++    const { lo, hi } = bodies.get(mesh.skeleton!) ?? { lo: minimum, hi: maximum };
++    bodies.set(mesh.skeleton!, { lo: Vector3.Minimize(lo, minimum), hi: Vector3.Maximize(hi, maximum) });
++  }
++  for (const [mesh, of] of rooms) {
++    const box = of === "body" ? bodies.get(mesh.skeleton!) : null;
++    if (box) mesh.buildBoundingInfo(box.lo, box.hi, mesh.worldMatrixFromCache);
++    roomToMove(mesh, of);
++  }
++};
++
+ /** A copy of a mesh with room, whose box it has taken over, has the same on its own skeleton. */
+ export const roomAsOf = (copy: AbstractMesh, from: AbstractMesh): void => {
+   const of = hung.get(from.skeleton!)?.meshes.get(from);
+diff --git a/packages/engine/test/model-bounds-poses.test.ts b/packages/engine/test/model-bounds-poses.test.ts
+index dc946a3a3..e90271d26 100644
+--- a/packages/engine/test/model-bounds-poses.test.ts
++++ b/packages/engine/test/model-bounds-poses.test.ts
+@@ -8,7 +8,7 @@ import { skinParts } from "../src/renderer/character-skin";
+ import { startStagger, startSwing } from "../src/renderer/characters";
+ import { type Doing, armScene } from "./arm-scene";
+ import { GAME, STAND } from "./finger-measure";
+-import { GAME_MODEL_FILES, disposeModelScenes, modelScene, readModelFile } from "./game-models";
++import { GAME_MODEL_FILES, disposeModelScenes, isGenerated, modelScene, readModelFile } from "./game-models";
+ import { planThrow, struckTransform } from "./struck-plan";
+ 
+ /**
+@@ -18,7 +18,9 @@ import { planThrow, struckTransform } from "./struck-plan";
+  */
+ 
+ /** Who in the game wears each file. */
+-const WEARERS = { "seki.vrm": "seki", "civilian.vrm": "mei", "mori.vrm": "hana", "base-female.vrm": "ume", "ganger.vrm": "tetsu", "kaito.vrm": "kaito", "kurosawa.vrm": "kurosawa" };
++const WEARERS = { "seki.vrm": "seki", "civilian.vrm": "mei", "mori.vrm": "hana", "base-female.vrm": "ume", "ganger.vrm": "tetsu", "kaito.vrm": "kaito", "kurosawa.vrm": "kurosawa", "ripperdoc.vrm": "mori" };
++/** The meshes a figure draws, at the least: the generator's files have eight, a VRoid one a mesh for each of its materials. */
++const drawsOver = (cast: string, vroid: number): number => (Object.entries(WEARERS).some(([url, who]) => who === cast && isGenerated(url)) ? 7 : vroid);
+ 
+ type Dressed = Awaited<ReturnType<ReturnType<typeof armScene>["dressed"]>>;
+ interface Play {
+@@ -76,8 +78,8 @@ const STEP = 12;
+ interface Skin {
+   readonly own: readonly number[];
+   readonly at: ArrayLike<number>;
+-  readonly joints: ArrayLike<number>;
+-  readonly weights: ArrayLike<number>;
++  /** Its bones and their shares, four to a vertex: one set, two for a cloth on chains. */
++  readonly by: readonly (readonly [joints: ArrayLike<number>, weights: ArrayLike<number>])[];
+ }
+ const skins = new WeakMap<AbstractMesh, Skin>();
+ /** Read once a mesh: a file's buffers are unpacked at every asking. */
+@@ -86,8 +88,9 @@ const skinOf = (m: AbstractMesh): Skin => {
+   const skin = skins.get(m) ?? {
+     own: [...new Set(m.getIndices()!)].filter((_, i) => i % STEP === 0),
+     at: data(VertexBuffer.PositionKind),
+-    joints: data(VertexBuffer.MatricesIndicesKind),
+-    weights: data(VertexBuffer.MatricesWeightsKind),
++    by: ([[VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind], [VertexBuffer.MatricesIndicesExtraKind, VertexBuffer.MatricesWeightsExtraKind]] as const)
++      .filter(([, weights]) => m.isVerticesDataPresent(weights))
++      .map(([joints, weights]) => [data(joints), data(weights)]),
+   };
+   skins.set(m, skin);
+   return skin;
+@@ -95,15 +98,17 @@ const skinOf = (m: AbstractMesh): Skin => {
+ 
+ /** The vertices of a mesh as its bones carry them, in its box's own frame: skinned here, as the card does it. */
+ const posed = (m: AbstractMesh): Vector3[] => {
+-  const { own, at, joints, weights } = skinOf(m);
++  const { own, at, by } = skinOf(m);
+   if (!m.skeleton) return own.map((v) => new Vector3(at[v * 3], at[v * 3 + 1], at[v * 3 + 2]));
+   const bones = m.skeleton.getTransformMatrices(m as Mesh);
+   return own.map((v) => {
+     const out = [0, 0, 0, 0];
+-    for (let k = v * 4; k < v * 4 + 4; k++) {
+-      for (let r = 0; r < 4; r++) {
+-        const b = joints[k]! * 16 + r;
+-        out[r]! += weights[k]! * (bones[b]! * at[v * 3]! + bones[b + 4]! * at[v * 3 + 1]! + bones[b + 8]! * at[v * 3 + 2]! + bones[b + 12]!);
++    for (const [joints, weights] of by) {
++      for (let k = v * 4; k < v * 4 + 4; k++) {
++        for (let r = 0; r < 4; r++) {
++          const b = joints[k]! * 16 + r;
++          out[r]! += weights[k]! * (bones[b]! * at[v * 3]! + bones[b + 4]! * at[v * 3 + 1]! + bones[b + 8]! * at[v * 3 + 2]! + bones[b + 12]!);
++        }
+       }
+     }
+     return new Vector3(out[0]! / out[3]!, out[1]! / out[3]!, out[2]! / out[3]!);
+@@ -164,7 +169,7 @@ it.each(ROUNDS)("$cast keeps within its meshes' boxes $round, and back on its fe
+   const d = await scene.dressed(cast);
+   const keeps = (name: string): void => {
+     const meshes = drawnNow(d);
+-    expect(meshes.length).toBeGreaterThan(8);
++    expect(meshes.length).toBeGreaterThan(drawsOver(cast, 8));
+     expect([name, meshes.flatMap((m) => past(m, posed(m)))]).toEqual([name, []]);
+   };
+   const depth = depthOf(d);

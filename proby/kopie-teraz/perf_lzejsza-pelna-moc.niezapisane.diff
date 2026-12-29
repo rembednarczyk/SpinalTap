@@ -1,0 +1,171 @@
+diff --git a/packages/app/test/fixtures/phone.ts b/packages/app/test/fixtures/phone.ts
+index b783f0a2c..bc93a3c40 100644
+--- a/packages/app/test/fixtures/phone.ts
++++ b/packages/app/test/fixtures/phone.ts
+@@ -40,6 +40,8 @@ export interface PhoneWindow {
+   readonly queue: number;
+   /** From a move of the stick to its picture, on average (ms). */
+   readonly stick: number;
++  /** Frames the third in flight still rests at the window's end (`GpuPacer`). */
++  readonly rest: number;
+ }
+ 
+ const observable = () => {
+@@ -146,7 +148,7 @@ export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] =
+       Object.assign(stick, { waits: 0, over: 0 });
+     },
+     close: (variant) => {
+-      perWindow[variant] = { ...seen, stick: stick.waits / stick.over };
++      perWindow[variant] = { ...seen, stick: stick.waits / stick.over, rest: pacer["rest"] };
+       windows.push({ ...meter.sample(), variant, pace: null, calls: 364, triangles: 5_190_000, image: "1833x616" });
+     },
+     stop: () => {},
+diff --git a/packages/app/test/frames-in-flight.test.ts b/packages/app/test/frames-in-flight.test.ts
+index f88157a32..9c3b4fbaf 100644
+--- a/packages/app/test/frames-in-flight.test.ts
++++ b/packages/app/test/frames-in-flight.test.ts
+@@ -6,9 +6,11 @@ import { type PhoneTimes, type PhoneWindow, runOnPhone } from "./fixtures/phone"
+  * The third frame in flight (ADR-0079 C1) on a phone of the test's own. `STREET` and `SQUARE` come nearest to what the user's
+  * phone measured on 26.12 (Krakowskie Przedmieście, the Rynek): the frame with two and three frames in flight and with the
+  * pacer asked first, and the processor's time in the turns that drew nothing.
++ * `FULL`: the seventh measurement (29.12, the Rynek with `?look=full`), where the card holds the frame.
+  */
+ const STREET: PhoneTimes = { hz: 61, step: 1.5, prepare: 6, draw: 12, pixels: 22, late: 30, spread: 0.4 };
+ const SQUARE: PhoneTimes = { hz: 61, step: 1.5, prepare: 4, draw: 10, pixels: 16, late: 20, spread: 0.4 };
++const FULL: PhoneTimes = { hz: 63, step: 1.5, prepare: 8, draw: 15, pixels: 46, spread: 0.4 };
+ /** A card that holds the frame by itself. */
+ const BOUND: PhoneTimes = { hz: 61, step: 1.5, prepare: 6, draw: 12, pixels: 45 };
+ const SEEDS = [1, 2, 3].map((n) => n * 7919);
+@@ -30,6 +32,19 @@ describe("three frames in flight", () => {
+     }
+   });
+ 
++  it("stay on the street and on the square, and go within a few seconds where the card holds the frame, which is no longer for it (ADR-0079)", () => {
++    for (const seed of SEEDS) {
++      for (const times of [STREET, SQUARE]) expect(on(times, seed).game.rest).toBe(0);
++      for (const times of [FULL, BOUND]) {
++        const { game, two } = on(times, seed);
++        expect(game.rest).toBeGreaterThan(0);
++        expect(Math.abs(game.mean - two.mean)).toBeLessThan(1.5);
++      }
++    }
++    // The model is near what the phone showed: 45.7 ms with two in flight, 93 ms and more for one frame in twenty aside.
++    expect(Math.abs(on(FULL).two.mean - 46)).toBeLessThan(2);
++  });
++
+   it("leave asking the pacer first nothing to win: it stays out of the game", () => {
+     for (const times of [STREET, SQUARE]) for (const seed of SEEDS) {
+       const { game, first } = on(times, seed);
+diff --git a/packages/engine/src/renderer/gpu-pacer.ts b/packages/engine/src/renderer/gpu-pacer.ts
+index 04f638981..826994605 100644
+--- a/packages/engine/src/renderer/gpu-pacer.ts
++++ b/packages/engine/src/renderer/gpu-pacer.ts
+@@ -17,6 +17,12 @@ export const SLOW_IN_FLIGHT = 2;
+ export const KEEPS_UP_MS = 300;
+ /** So many frames in a row, one or two seconds of play: a single quick frame, before the city is in it, says nothing of the next ones. */
+ export const KEPT_UP_FRAMES = 60;
++/** The third frame is judged over so many drawn frames, two or three seconds. */
++export const JUDGED_FRAMES = 60;
++/** It stays while no more of them than a fifth came back from the processor to a queue still full. */
++export const MOST_HELD = 12;
++/** After it went, so many frames with two before it is tried again: half a minute, for the player walks to another street. */
++export const REST_FRAMES = 900;
+ 
+ /**
+  * Keeps the GPU at most `maxInFlight` drawn frames behind the page (G-029). A slow GPU (Chrome's
+@@ -29,15 +35,26 @@ export const KEPT_UP_FRAMES = 60;
+  * Three in flight where the last `KEPT_UP_FRAMES` finished frames were each done within `KEEPS_UP_MS` of their drawing
+  * (ADR-0079 C1): with two the user's phone waited for the page after many frames. Two anywhere else, so also while
+  * the title starts under SwiftShader (some 30 frames). The time is measured, not told by the card's name: it covers a weak
+- * phone too, and a fence is only ever seen late. A card of 95 to 145 ms a frame goes to and fro: two of its frames fit in the
+- * time and three do not, so the third comes in and goes again, for a tenth of the frames. Two at least, because Chrome may
+- * report a fence finished only a frame late.
++ * phone too, and a fence is only ever seen late. Two at least, because Chrome may report a fence finished only a frame late.
++ *
++ * The third helps where the card's word comes late, and only delays the stick by a frame where the card itself is slower
++ * than the processor (measured on the Rynek with `?look=full`: 46 ms with two and with three). With two in flight both look
++ * the same, the queue is full; with three it is not: a processor that has its next frame ready finds a place in the first
++ * case and a full queue again in the second. So the third is judged while it is there, and goes for `REST_FRAMES` when more
++ * than `MOST_HELD` of `JUDGED_FRAMES` frames were held back.
+  * Without WebGL2 fences (`gl` null) every frame is drawn.
+  */
+ export class GpuPacer {
+   private readonly inFlight: { readonly sync: WebGLSync; readonly at: number }[] = [];
+   /** Finished frames in a row that were done in time. */
+   private kept = 0;
++  /** Of the frames drawn with three allowed since they are judged: how many, and how many were held back first. */
++  private judged = 0;
++  private held = 0;
++  /** The frame being prepared was held back with three in flight. */
++  private holding = false;
++  /** Frames still to be drawn with two before the third is tried again. */
++  private rest = 0;
+ 
+   constructor(
+     private readonly gl: FenceGl | null,
+@@ -48,7 +65,16 @@ export class GpuPacer {
+ 
+   /** The GPU has caught up enough for another frame. Polls the fences, never waits for them. */
+   get canDraw(): boolean {
+-    return this.waiting() < (this.kept >= KEPT_UP_FRAMES ? this.maxInFlight : Math.min(this.maxInFlight, SLOW_IN_FLIGHT));
++    const waiting = this.waiting();
++    const third = this.third;
++    const can = waiting < (third ? this.maxInFlight : Math.min(this.maxInFlight, SLOW_IN_FLIGHT));
++    if (third && !can) this.holding = true;
++    return can;
++  }
++
++  /** The card keeps up, and the third frame was not found useless a moment ago. */
++  private get third(): boolean {
++    return this.maxInFlight > SLOW_IN_FLIGHT && this.kept >= KEPT_UP_FRAMES && this.rest === 0;
+   }
+ 
+   /** The same with no more than `SLOW_IN_FLIGHT` however fast the card is: the warm-up's frames compile shaders. */
+@@ -66,7 +92,8 @@ export class GpuPacer {
+     while (inFlight.length > 0 && this.finished(gl, inFlight[0]!.sync)) {
+       const { sync, at } = inFlight.shift()!;
+       gl.deleteSync(sync);
+-      this.kept = this.clock() - at <= KEEPS_UP_MS ? this.kept + 1 : 0;
++      if (this.clock() - at <= KEEPS_UP_MS) this.kept++;
++      else this.startOver();
+     }
+     return inFlight.length;
+   }
+@@ -74,7 +101,28 @@ export class GpuPacer {
+   /** Forgets the fences in flight: the context they belong to was lost or restored. */
+   reset(): void {
+     this.inFlight.length = 0;
+-    this.kept = 0;
++    this.startOver();
++    this.rest = 0;
++  }
++
++  /** Two in flight until the card has kept up again; the third's rest goes on. */
++  private startOver(): void {
++    this.kept = this.judged = this.held = 0;
++    this.holding = false;
++  }
++
++  /** Counts a drawn frame for or against the third in flight. */
++  private judge(): void {
++    if (!this.third) {
++      this.rest = Math.max(0, this.rest - 1);
++      return;
++    }
++    this.judged++;
++    if (this.holding) this.held++;
++    this.holding = false;
++    if (this.judged < JUDGED_FRAMES) return;
++    if (this.held > MOST_HELD) this.rest = REST_FRAMES;
++    this.judged = this.held = 0;
+   }
+ 
+   private finished(gl: FenceGl, sync: WebGLSync): boolean {
+@@ -84,6 +132,7 @@ export class GpuPacer {
+ 
+   /** Call right after a frame was drawn: marks where its GPU work ends. */
+   drawn(): void {
++    this.judge();
+     const gl = this.gl;
+     const sync = gl?.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+     if (sync) this.inFlight.push({ sync, at: this.clock() });

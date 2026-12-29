@@ -2,8 +2,10 @@ Pod `?look=elewacje` (najlepiej `?look=full,elewacje`) zwykłe kamienice i bloki
 
 **Zabytki bez śladów:** kościoły, budynki publiczne, domy ze znacznikiem zabytku, miejsca pamięci oraz Rynek 8 i Archidiakońska 3 z rejestru NID (A/267, A/526).
 
-**Dowód:** `facade2077-inserts.test.ts` pada z `cell-plan.ts` z main, przechodzi ze zmianą (S/p3a3w-dowod). Mutacje 306/306 zgodne (S/p3a3w-mut4; automat pominął 48 linii ponad swój limit 40). `pnpm gates` zielone (S/p3a3w-gates2). Pod samym `?look=full` ściany w dwóch kadrach bez różnic; zmieniają się tylko ruchome neony i jedno okno.
+**Po kontroli:** znikły dziury na wylot w attykach 185 domów i paski zamiast okien na 14 domach. Powierzchnia ściany ma teraz jeden znak, a znak obrazu patronki pomija ściany miasta. `town-walls-city.test.ts` sprawdza to na całym mieście, z bliska, na telefonie i z daleka.
 
-**Koszt klatki** (mediana; Podzamcze, Nabrzeże, Rynek; bez karty graficznej; S/p3a3w-koszt, S/p3a3w-koszt2): `high` +3, +5, +9%; `medium` +5, +4, +5%; `low` +4, +3, +3%. Trójkąty, wywołania i pamięć tekstur bez zmian. Podzamcze na `high` mierzone drugi raz, bo w pierwszym biegu jeden przebieg odstawał o 49%.
+**Dowód:** testy padają na wersji sprzed naprawy, przechodzą po niej (S/p3a3w-r2-dowod). Mutacje z listy 286/286 zgodne (S/p3a3w-r2-mut2). Dziesięć domów z kontroli po naprawie: S/p3a3w-r2-kadry/ark13.png (przed zmianą, z błędem, teraz).
+
+**Koszt klatki** przed naprawą (mediana; Podzamcze, Nabrzeże, Rynek; bez karty graficznej; S/p3a3w-koszt, S/p3a3w-koszt2): `high` +3, +5, +9%; `medium` +5, +4, +5%; `low` +4, +3, +3%.
 
 **Nie sprawdzono:** telefonu i prawdziwej karty graficznej. Ok. 70 domów z adresem w rejestrze zabytków, których mapa nie oznacza (głównie Grodzka, Rynek, Rybna, Krakowskie Przedmieście), ma ślady jak ich dzielnica; to wymaga decyzji.

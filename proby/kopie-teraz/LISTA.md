@@ -1,5 +1,5 @@
-- test/zapas-czasu-ci: 93f752ce02fb2d638a041abe2214c28f9c34b653, worktree czasy, odtworzenie: git fetch <plik> test/zapas-czasu-ci:test/zapas-czasu-ci
 - feat/adr0143-p3a3-dzielnice: 63d3a56153f36b50cf4a7168699a4a8508b7b157, worktree dzielnice, odtworzenie: git fetch <plik> feat/adr0143-p3a3-dzielnice:feat/adr0143-p3a3-dzielnice
-- feat/adr0132-e7-mori-w-grze: 6a7ca85fb9fb19f8c97d2985011aad0062fc6752, worktree mori-gra, odtworzenie: git fetch <plik> feat/adr0132-e7-mori-w-grze:feat/adr0132-e7-mori-w-grze
+- perf/lzejsza-pelna-moc: a09d1f133041ef891b954ef4a27e9161f96c727e, worktree lzejsza, odtworzenie: git fetch <plik> perf/lzejsza-pelna-moc:perf/lzejsza-pelna-moc
+- feat/adr0132-e7-mori-w-grze: a9b19f53a2f99c25329a652f5f5c7422ebe2fc37, worktree mori-gra, odtworzenie: git fetch <plik> feat/adr0132-e7-mori-w-grze:feat/adr0132-e7-mori-w-grze
 - fix/reka-zabitego: 93b00997cb0164e49533f177d1c0d00ff5798b9c, worktree reka2, odtworzenie: git fetch <plik> fix/reka-zabitego:fix/reka-zabitego
 - feat/pelny-ruch-szkieletu: 17b1d77bddc879ea6a3e30462b0f2777db581949, worktree ruch, odtworzenie: git fetch <plik> feat/pelny-ruch-szkieletu:feat/pelny-ruch-szkieletu
