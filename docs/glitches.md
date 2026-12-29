@@ -1027,7 +1027,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (renderer)
 
 ### G-481 Postać zabita w skoku albo na drabinie leży w powietrzu
-- Status: w PR (29.12, gałąź fix/ciala-po-smierci); wcześniej: zgłoszone (7.11, weryfikator #370)
+- Status: zgłoszone (7.11, weryfikator #370)
 - Ważność: S4 · Zasięg: po G-457 zwłoki opadają z wysokości korzenia w chwili śmierci, więc przy śmierci w locie albo na drabinie ciało zostaje na tej wysokości (wcześniej spadało na y = 0); poprawka: grunt z terenu pod postacią bez części lotnej albo ragdoll (ADR-0075 etap 5)
 - Pakiet właściciela: packages/engine (renderer)
 
@@ -2641,7 +2641,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1152 Poza śmierci nie omija ścian
 - Ważność: S3 · Zasięg: zwłoki przy ścianie (dziś upadek po despawn i zwłoki po wczytaniu; od ADR-0119 E1 każda śmierć)
 - Opis: Upadek z klipu ADR-0090 i poza zwłok trzymana od ADR-0119 E0 (#1461) nie sprawdzają ścian: głowa leży do ok. 1,2 m od bytu i może wejść w ścianę. G-458 (layBody) obraca tylko ciało ogłuszonego.
-- Status: w PR (29.12, gałąź fix/ciala-po-smierci); wcześniej: zgłoszone
+- Status: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1153 Stopy suną po ziemi w upadku z klipu śmierci po skróceniu bioder (DEATH_CARRY)
@@ -2649,7 +2649,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Od ADR-0119 E0 (#1461) poseDeathFromClip skraca poziome niesienie bioder do DEATH_CARRY 0,5 m (współczynnik 0,45 i 0,44), a nogi zostają względem bioder, więc stopy przesuwają się po ziemi do ok. 0,6 m w trakcie upadku. Poprawka: trzymać stopy na miejscu (IK nóg w klipie śmierci) i skracać tylko tułów, albo przesunąć byt w symulacji (ADR-0119, Poza E0). Znalezione przy weryfikacji v1461b.
 - Status: zgłoszone
 - Pakiet właściciela: engine
-- Ustalenia (29.12, gałąź fix/ciala-po-smierci, wyjęte z paczki): stopy trzymane tam, gdzie stoi na nich klip (plan przesunięcia kostki na klatkę, commity 7e2714862, 1db13c0d6, f25069ee9), zmniejszają przesuw z 0,65 do 0,11 m w chodzie, ale skrócone biodra schodzą na stopę: ok. 0,65 s po strzale z przodu udo wchodzi w dłoń (do 41 mm, przed zmianą 0), a ok. 1,35 s po strzale z tyłu w chodzie noga przechodzi przez nogę (osie 0,5-2 cm, przed zmianą co najmniej 11). Puszczanie stopy, gdy biodra zejdą o 3-13% długości nogi (jedna próba, 360 upadków, 60 kl./s), usuwa oba błędy, ale stopy jadą dalej 14-24 cm (test na zastępczej postaci), a nogi Hany w chodzie po strzale w głowę zbliżają się do 8,5 cm (przed zmianą 14,4). Następny krok: przesunąć byt w symulacji razem z biodrami albo klip z krótszym niesieniem, zamiast trzymania stóp przy skróconych biodrach. Pilnują tego testy całego upadku w death-hands-model i death-legs-model.
 
 ### G-1156 Zaparkowane auto PARKED_CARS na pasie łącznicy Ruskiej w216655518
 - Ważność: S4 · Zasięg: Podzamcze, (1065,5; 449,3), jedno auto
@@ -2678,7 +2677,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1169 Zwłoki wczytane albo wracające z chunkiem leżą w pozie ogłuszenia, nie śmierci
 - Ważność: S3 · Zasięg: każde zwłoki po wczytaniu zapisu albo powrocie chunka
 - Opis: Widok z transformacją dead przy spawnie gra pozę obezwładnienia zamiast pozy śmierci (uwaga z E0, ADR-0119). Znalezisko E1.
-- Status: częściowo (29.12, gałąź fix/ciala-po-smierci: po powrocie kawałka mapy i po wczytaniu na tej samej stronie; po otwarciu strony od nowa brak przyczyny śmierci w Transform); wcześniej: zgłoszone
+- Status: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1170 Torba zabitego za ciałem może wpaść w ścianę albo za krawędź
@@ -3098,7 +3097,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1301 Broń przy śmierci: po wczytaniu kafla leży z prawej także z kabury, ciało w kryjówce zabiera cudzą broń, broń wisi nad krawędzią dachu, broń zrzucona przed modelem zostaje prostopadłościanem
 - Ważność: S3 · Zasięg: po scaleniu #1731/#1730: broń upuszczana przy śmierci (packages/engine)
 - Opis: Po scaleniu #1731/#1730 (kod broni i E2 jest jeszcze w otwartych PR, nie w main). (a) po wczytaniu albo powrocie kafla broń leży z prawej strony ciała także gdy była w kaburze (character-views.ts:401, letGo(rig,true)); (b) ciało w kryjówce (despawn(false)) zabiera broń leżącą gdzie indziej; (c) broń przy krawędzi dachu może wisieć w powietrzu (dropped-weapons.ts groundAt/REACH); (d) broń zrzucona przed doczytaniem modelu zostaje prostopadłościanem, bo remountAll jej nie podmienia.
-- Status: w PR (29.12, gałąź fix/ciala-po-smierci); wcześniej: zgłoszone (13.12)
+- Status: zgłoszone (13.12)
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: cztery sceny (a-d): broń z kabury leży przy kaburze po powrocie kafla; ciało w kryjówce nie zabiera cudzej broni; broń przy krawędzi dachu leży na dachu; po doczytaniu modelu broń ma model
 
@@ -5997,7 +5996,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2155 Po upadku z biegu nogawka zwęża się w szpic, a but wygląda na oderwany od nogi
 - Ważność: S3 · Zasięg: Mori, ok. 110 klatek po upadku z biegu; inne postacie niesprawdzone
 - Opis: Znalezione 28.12 w kontroli E4 na starym i nowym pliku Moriego tak samo, więc to klip albo silnik. Możliwe zanurzenie nogi w podłodze, przyczyna nieustalona. Zrzut v-e4-kadry3.png w katalogu roboczym.
-- Status: w PR (29.12, gałąź fix/ciala-po-smierci); wcześniej: zgłoszone
+- Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer
 
 ### G-2156 Przechodzień po ciosie bez pozycji pięści trzyma dłoń w spodniach
@@ -6028,7 +6027,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2160 Pierwsza klatka upadku z biegu lub chodu wkłada prawą dłoń w spodnie
 - Ważność: S4 · Zasięg: każda postać, która pada w ruchu; jedna klatka
 - Opis: Przy 60 klatkach/s prawa dłoń wchodzi w spodnie do 23 mm z biegu 5,5 m/s (3 z 24 faz ponad 1 cm) i do 15,2 mm z chodu; przy 120 do 28,3 mm przez dwie klatki, przy 30 najwyżej 8,6 mm. Klatkę wcześniej i później jest 0. Tak samo na ciele dawcy (21,6 mm). Zmierzone na Morim w kontroli E4 (28.12). Testy rąk w klipach chodzą tylko przy 30 klatkach/s, więc tego nie widzą; ta sama luka dotyczy każdej wady trwającej jedną klatkę.
-- Status: w PR (29.12, gałąź fix/ciala-po-smierci); wcześniej: zgłoszone
+- Status: zgłoszone
 - Pakiet właściciela: packages/engine (renderer/arm-clear, body-now)
 
 ### G-2161 Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na terenie
