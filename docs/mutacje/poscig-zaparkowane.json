@@ -97,6 +97,13 @@
       "tekst": "const SWEEP = { room: 0.1,",
       "zamiana": "const SWEEP = { room: 0.3,",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miejsce na drodze liczone od nowa także bez zmiany drogi (równoważna: wychodzi to samo, warunek oszczędza czas)",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "if (way !== u.path) [",
+      "zamiana": "if (true) [",
+      "oczekiwanie": "przechodzi"
     }
   ]
 }

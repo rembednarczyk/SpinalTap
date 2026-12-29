@@ -7,7 +7,7 @@ import { stepStage } from "../src/systems/police-stages";
 import { embody } from "../src/systems/police-unit-body";
 import { besideSpeed } from "../src/world/police-beside";
 import { driveHeightAt } from "../src/world/drive-surface";
-import { type Obstacle, gapAhead, meets, offWay, poseOn } from "../src/world/police-driver";
+import { type Obstacle, gapAhead, meets, offWay, poseOn, pursue, speedOn } from "../src/world/police-driver";
 import { pullOver } from "../src/world/police-kerb";
 import type { LanePath } from "../src/world/police-lanes";
 import { overForParked, parkedAhead, parkedNear } from "../src/world/police-parked";
@@ -39,6 +39,11 @@ const park = (sim: Simulation, x: number, z: number, yaw: number, up = 0): Entit
 const parkBy = (sim: Simulation, at: number, edge: number): Entity => {
   const p = offWay(PATH, at, Math.sign(edge) * (Math.abs(edge) + CAR.w));
   return park(sim, p.x, p.z, Math.atan2(p.tx, p.tz));
+};
+/** A sedan of the traffic waiting 68 m along Grafa's way, its middle `off` m right of the way's line. */
+const waitsBy = (sim: Simulation, off: number): void => {
+  const p = offWay(PATH, 68, off);
+  sim.world.add({ id: 9_990_003, position: { x: p.x, y: 0, z: p.z }, prevPosition: { x: p.x, y: 0, z: p.z }, yaw: Math.atan2(p.tx, p.tz), prevYaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, vehicle: { route: 0, index: 0, guest: false, half: CAR, s: 0, v: 0, aside: 0, blocked: 0, horn: 0, panic: null, patrol: null, damage: 0 } } as never);
 };
 /** One 100 m on by the road, as `parkedNear` reads it: its side `edge` m from the line of a way straight north, its tail `from` m along it. */
 const boxAt = (edge: number, from: number): Obstacle => ({ x: edge + CAR.w, z: from + CAR.l, vx: 0, vz: 0, ...CAR, yaw: 0, beside: 0.05 });
@@ -188,12 +193,19 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
     expect(hunt((sim) => [66, 72, 78].forEach((at) => void parkBy(sim, at, 1.4)))).toEqual(free);
     expect(hunt((sim) => void parkBy(sim, 68, 1.4), 1).brake).toBeGreaterThan(hunt(() => {}, 1).brake + 0.3);
     // A vehicle of the traffic waiting beside it does not slow it: only on a call.
-    const waits = (sim: Simulation): void => {
-      const p = offWay(PATH, 68, 1.6 + CAR.w);
-      sim.world.add({ id: 9_990_003, position: { x: p.x, y: 0, z: p.z }, prevPosition: { x: p.x, y: 0, z: p.z }, yaw: Math.atan2(p.tx, p.tz), prevYaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, vehicle: { route: 0, index: 0, guest: false, half: CAR, s: 0, v: 0, aside: 0, blocked: 0, horn: 0, panic: null, patrol: null, damage: 0 } } as never);
-    };
+    const waits = (sim: Simulation): void => waitsBy(sim, 1.6 + CAR.w);
     expect(hunt(waits, 1)).toEqual(hunt(() => {}, 1));
     expect(steps(waits, 1).brake).toBeGreaterThan(steps(() => {}, 1).brake + 0.3);
+  });
+
+  it("on the hunt it keeps to its line for none in the lane beside it, nor steers by its way's curve with none there", () => {
+    const hunt = (put: (sim: Simulation) => void, lat: number) => steps(put, lat, {}, true);
+    const by = (lat: number, exact: boolean): number => pursue(carOn(PATH, 60, 8, lat), PATH, 60, speedOn(PATH, 60), Infinity, 0, undefined, false, exact).steer;
+    expect(hunt(() => {}, 0.5).steer).toBeCloseTo(by(0.5, false), 6);
+    expect(by(0.5, true) - by(0.5, false)).toBeGreaterThan(0.05);
+    const left = (sim: Simulation): void => waitsBy(sim, -3);
+    expect(hunt(left, 2)).toEqual(hunt(() => {}, 2));
+    expect(steps(left, 2).throttle).toBeLessThan(hunt(left, 2).throttle - 0.3);
   });
 
   it("on its way round something it drives as ever", () => {
