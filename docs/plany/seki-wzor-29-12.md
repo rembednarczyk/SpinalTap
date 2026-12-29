@@ -1,0 +1,35 @@
+# Seki: wzór wyglądu i stroju z 29.12 (ADR-0132 E8s)
+
+Użytkownik, 29.12: „Przesyłam Ci nowe grafiki referencyjne jak zmienimy wygląd i strój Seki”. Dwa arkusze widoków: cała postać i głowa. Grafik nie ma w repozytorium (`/root/wzor-seki/` w kontenerze sesji, kopia w wiadomości użytkownika); tu jest ich opis i pomiar. Zastępują twarz „Blisko dziś” i dwa porty na karku z 22.12. Wiek (27 lat) i granice stroju z ADR-0132 zostają.
+
+## Głowa (arkusz 2 rozstrzyga)
+- Twarz dorosła, poważna: proste, zdecydowane brwi nachylone do środka, węższe oczy niż dziś, tęczówki **szare** (dziś pomarańczowobrązowe), wyraźny nos i żuchwa, usta w stonowanym różu.
+- Włosy granatowoczarne, bob do żuchwy: postrzępiona grzywka, przednie pasma dłuższe, do szyi, końcówki na bokach lekko wywinięte, równy tył nad karkiem. Pomarańczowa spinka po lewej stronie głowy zostaje.
+- Wszczepy, metal w chłodnej szarości: podłużny czujnik nad każdym uchem; cienka listwa na kości policzkowej przed uchem; płyta krtani od brody do mostka z segmentów; mały port po obu stronach szyi; na karku trzy pary okrągłych portów połączonych ścieżkami i płyta kręgosłupa pod nimi; cienkie szwy na obojczykach z okrągłym węzłem.
+
+## Strój (arkusz 1)
+Układ „Ostatniego kursu” bez zmian: fioletowa kurtka z pomarańczową podszewką klapy, pas skrosowany przez pierś, naramiennik po prawej, odblask na ramionach i plecach, znak paczki z nadpaleniem, prawy rękaw podwinięty, lewy długi. Różnice wobec naszego modelu:
+- spodnie robocze luźniejsze, z fałdami, ściągnięte nad butem, kieszeń także na lewym udzie;
+- ochraniacze kolan węższe i twardsze, z płytą, na dwóch paskach;
+- buty wojskowe: wyższe, sznurowane, z grubszą podeszwą i bieżnikiem;
+- kolory spokojniejsze, spodnie oliwkowobrązowe, kreska cienka i równa.
+
+## Pomiar sylwetki (szerokości w % wzrostu, `podglad:postac --arkusze orto`)
+| miejsce | wzór | nasz model | zmiana |
+|---|---|---|---|
+| szyja z boku, 18 % od góry | 8,1 | 6,3 | +29 % |
+| barki z rękawami, 25 % | 26,8–27,7 | 24,6 | +9–13 % |
+| kurtka z boku, 32 % | 13,8 | 12,2 | +13 % |
+| talia, 37 % | 17,1 | 16,3 | +5 % |
+| biodra, 46 % | 20,8 | 21,1 | bez zmian |
+| udo, 62 % | 8,9 | 7,8 | +14 % |
+| łydka z nogawką, 78 % | 7,6 | 6,5 | +17 % |
+| but z boku, 95 % | 10,5 | 8,8 | +19 % |
+
+Głowa z włosami ma podobną wielkość (różnica do 7 %). Sylwetka jest bardziej wysportowana: szersze barki, mocniejsza szyja i ramiona, więcej materiału w nogawkach. Pomiar z grafiki 1344 × 756, dokładność ok. 0,3 punktu.
+
+## Uwagi do budowy
+- Własna postać: Seki rozpoznaje się po spince, znaku kuriera, asymetrii rękawów i fiolecie. Wszczepy rysujemy po swojemu, bez kopiowania istniejących postaci.
+- Kamera gry pokazuje głównie plecy i kark: najpierw porty na karku, tył kurtki, nogawki i buty.
+- Kołnierz musi odsłaniać kark; hełm, kaptur i plecak trzeba sprawdzić z czujnikami nad uszami i płytą kręgosłupa.
+- Widoki z góry i z dołu w arkuszu `orto` dojdą razem z tą pracą, żeby porównywać wszystkie siedem.
