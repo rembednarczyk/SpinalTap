@@ -5957,14 +5957,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
-### G-2149 Plecak dzieci i przechodniów to sztywne pudełko: odstaje dołem w biegu, szelki i uchwyt sterczą nad barkami
-- Ważność: S4 · Zasięg: Hina, Nao i przechodnie z dodatkiem bag
-- Opis: Dodatek bag z packages/engine/src/renderer/model-accessories.ts to proste bryły na kości klatki, bez dopasowania do ciała. Przy tułowiu z klipu (G-2110) plecak odchylał się w biegu Hiny ok. 25 stopni (przed zmianą ok. 3) i błyskał jasną ścianką; G-2110 poprawia to doraźnie. Decyzja użytkownika 27.12: zrobić lepszy model generatorem.
-- Status: potwierdzone (28.12, wersja 2 z generatora przyjęta przez użytkownika, wchodzi po G-2110); wcześniej: później (nowy model plecak-szkolny w pierwszej partii katalogu generatora, ADR-0132 K1)
-- Pakiet właściciela: tools/blender, engine (renderer/model-accessories)
-- 28.12: nowy plecak z generatora (S/gen22/katalog/partia1, kopia w proby/generator-22-12, proby/gen22-katalog/partia1.tgz) przyjęty przez niezależną ocenę obrazu, 8/10. Do gry po zgodzie użytkownika; przed wejściem: włosy Hiny a klapa, kolor i kadr Nao, dolny róg w pasie do 7,6 mm.
-- 28.12: użytkownik przysłał zdjęcie skórzanego plecaka jako inspirację („kształt i wzory”): worek ściągany sznurkiem, zaokrąglona klapa z ukośną plecionką, jeden pasek ze sprzączką, dwie kieszenie z klapkami w plecionkę. Powstaje druga wersja kształtu na dopasowaniu pierwszej; do gry wchodzi po obejrzeniu przez użytkownika i po scaleniu tułowia (G-2110).
-
 ### G-2152 Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22°, a z lewej strony widać jasne strzępy
 - Ważność: S3 · Zasięg: ?look=full, noc, deszcz, deptak; high i medium
 - Opis: Ocena obrazu P1c (27.12), najważniejsza wada przyjętego obrazu: między 14° a 22° pochylenia kamery odbicia kurtyn i większości lampionów gasną do gładkiego fioletu, zostają pojedyncze ostre różowe pręty, a z lewej strony kadru białawe skośne strzępy. Druga kontrola kodu: linia leaves.x w npr/wet-mirror.ts (front ucięty górą kadru) nie ma testu i przy ścianie 3 m od oka, kamera 0,5 rad w dół, daje 7 fałszywych próbek z 1101, do 11° od lustra. Propozycja oceny: siła odbicia do 0 na ostatnich 15 % wysokości kadru źródła, w to miejsce smuga w barwie źródła o sile co najmniej 0,4.
