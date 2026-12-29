@@ -1,0 +1,138 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "bdfb7900775fb87bf9f8bc91dd64d0f5a3549e46",
+ "baseline": {
+  "files": 3,
+  "tests": 35,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2155 nogi nie kładą się na ziemi",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/death-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-feet.test.ts > a figure shot down on legs of any length (G-2155) the legs lie on the ground and the feet are on it as he stands yet: neither in it nor off it: AssertionError: front, 0.00 s: expected -0.04462607051771331 to be greater than -0.012"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-feet.test.ts"
+   ],
+   "key": "5c915c3ede904fc1"
+  },
+  {
+   "name": "G-2160 ręka puszczona od razu",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/death-hands-model.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-hands-model.test.ts > the hands of one shot dead (G-2160) as it walks, at 120 frames a second: not a centimetre in the clothes, and no wrist jumps: AssertionError: kaito, 0 frames on: expected 10.037240817682338 to be less than 10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "60ed23e9c268cadd"
+  },
+  {
+   "name": "G-2160 ręka wraca ×3",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/death-hands-model.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-hands-model.test.ts > the hands of one shot dead (G-2160) as it walks, at 120 frames a second: not a centimetre in the clothes, and no wrist jumps: AssertionError: kaito, 0 frames on: expected 10.037240817682338 to be less than 10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "f1a563d9e5f9dd09"
+  },
+  {
+   "name": "G-2160 zapas dłoni ×3",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/death-hands-model.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-hands-model.test.ts > the hands of one shot dead (G-2160) as it walks, at 120 frames a second: not a centimetre in the clothes, and no wrist jumps: AssertionError: mori, 0 frames on: expected 11.02112853451533 to be less than 10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "54db79db7c7190be"
+  },
+  {
+   "name": "G-2160 łokieć wraca od razu",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/death-hands-model.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-hands-model.test.ts > the hands of one shot dead (G-2160) a forearm turned out of the clothes comes back by itself, not in a frame: AssertionError: expected 18.707676879377146 to be less than 15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/death-hands-model.test.ts"
+   ],
+   "key": "004886cb25e33bd4"
+  }
+ ],
+ "stopped": null
+}

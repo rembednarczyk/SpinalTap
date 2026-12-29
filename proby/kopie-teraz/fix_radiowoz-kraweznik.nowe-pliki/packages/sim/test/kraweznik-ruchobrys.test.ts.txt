@@ -1,0 +1,13 @@
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { VEHICLE_SIZE } from "@seki/core";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { clearOfMap } from "../src/world/police-solids";
+import { lanePose } from "../src/world/traffic";
+it("obrys ruchu", () => { const o: string[] = [];
+  TRAFFIC_ROUTES.forEach((r, i) => { if (r.use !== "cars") return; for (const m of ["hatchback", "van"] as const) { const { width: W, length: L } = VEHICLE_SIZE[m]; let run: number[] = [];
+    const bad = (s: number, over: number) => { const p = lanePose(r, s, over); if (clearOfMap(p.x, p.z, Math.hypot(W, L) / 2)) return false; for (let a = -W / 2; a <= W / 2 + 1e-9; a += W / 4) for (let b = -L / 2; b <= L / 2 + 1e-9; b += L / 12) if (!clearOfMap(p.x + p.tz * a + p.tx * b, p.z - p.tx * a + p.tz * b, 0.01)) return true; return false; };
+    for (let s = 0; s <= r.length; s += .5) if (bad(s, 0)) run.push(s); if (!run.length) continue;
+    const groups: number[][] = []; for (const s of run) { const g = groups.at(-1); if (g && s - g.at(-1)! <= 2) g.push(s); else groups.push([s]); }
+    for (const g of groups) { const need = [-.2, .2, -.4, .4, -.6, .6, -.8, .8, -1, 1].find((q) => g.every((s) => !bad(s, q))); const p = lanePose(r, g[0]!); o.push(`${i} ${r.street} ${m} s${g[0]}-${g.at(-1)} (${p.x.toFixed(0)},${p.z.toFixed(0)}) przesuniecie ${need ?? "brak"}`); } } });
+  writeFileSync(process.env.V_OUT!, o.join("\n")); }, 100000);

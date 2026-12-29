@@ -5,5 +5,5 @@ $S/kraweznik-bieg.sh $E krawez 941,957,911,912,913,921
 $S/kraweznik-bieg.sh $E zwykle 941,957,1301
 $S/kraweznik-bieg.sh $E cicha 941,957,911,912
 $S/kraweznik-bieg.sh $E-n krawez 1301,1302,1303,1304,1305,1306
-/home/user/bin/seki-heavy timeout 880 pnpm exec vitest run packages/sim/test/police-over-tiles.test.ts packages/sim/test/police-lanes.test.ts packages/sim/test/police-unit-golden.test.ts packages/sim/test/police-parked-cars.test.ts packages/sim/test/police-parked-street.test.ts packages/sim/test/traffic-golden.test.ts > $S/kraweznik-$E-testy.log 2>&1
+/home/user/bin/seki-heavy timeout 880 pnpm exec vitest run packages/sim/test/police packages/sim/test/traffic > $S/kraweznik-$E-testy.log 2>&1
 echo KONIEC

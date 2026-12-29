@@ -1,0 +1,28 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import { VEHICLE_SIZE } from "@seki/core";
+import { Simulation, ground } from "../src";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { lanePose } from "../src/world/traffic";
+import { hitsOf } from "./crash-pace-scene";
+import { tenOClock } from "./police-crew-scene";
+import { teleportPlayer } from "./helpers";
+type P = [number, number];
+// siatka punktow w obrysie auta (takze wklesle wielokaty): glebokosc = odleglosc punktu od brzegu bryly
+const pts = (e: any, shrink = 0): P[] => { const { width: w, length: l } = (VEHICLE_SIZE as any)[e.view.model]; const s = Math.sin(e.yaw), c = Math.cos(e.yaw); const o: P[] = []; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 16; j++) { const a = (i / 8 - .5) * (w - shrink), b = (j / 16 - .5) * (l - shrink); o.push([e.position.x + a * c + b * s, e.position.z - a * s + b * c]); } return o; };
+const inPoly = (p: P, q: P[]): number => { let ins = false, m = Infinity; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const a = q[i]!, b = q[j]!; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]) ins = !ins; const dx = b[0] - a[0], dz = b[1] - a[1]; const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(a[0] + t * dx - p[0], a[1] + t * dz - p[1])); } return ins ? m : 0; };
+const rect = (e: any): P[] => { const { width: w, length: l } = (VEHICLE_SIZE as any)[e.view.model]; const s = Math.sin(e.yaw), c = Math.cos(e.yaw); return ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as P[]).map(([a, b]) => [e.position.x + a * c * w / 2 + b * s * l / 2, e.position.z - a * s * w / 2 + b * c * l / 2]); };
+for (const [route, S] of JSON.parse(process.env.V_R ?? '[[27,180],[20,70]]') as P[]) for (const seed of (process.env.V_SEEDS ?? '1203,1217,1231,941,957,911').split(',').map(Number)) it(`${route} ${seed}`, () => {
+  const lane = TRAFFIC_ROUTES[route]!; const sim = Simulation.fromSnapshot({ ...tenOClock(), seed }, undefined, "off", "high");
+  const her = lanePose(lane, Math.min(S, lane.length - 1), 8); const spot = ground(her.x, her.z, 0.05); teleportPlayer(sim, spot, 0); for (let i = 0; i < 120; i++) sim.step();
+  const hits = hitsOf(sim); const solid = ([...sim.world] as any[]).filter((e) => e.solid && !e.velocity && !e.car && e.solid.min.x < her.x + 70 && e.solid.max.x > her.x - 70 && e.solid.min.z < her.z + 70 && e.solid.max.z > her.z - 70);
+  const wall = new Map<string, number>(), pair = new Map<string, number>(); const seen = new Set<number>(); const info = new Map<string, string>(); let stood = 0, n = 0;
+  for (let i = 0; i < 5400; i++) { teleportPlayer(sim, spot, 0); sim.step(); if (i % 6) continue;
+    const cars = ([...sim.world] as any[]).filter((e) => e.vehicle && e.view?.kind === "vehicle" && Math.hypot(e.position.x - her.x, e.position.z - her.z) < 60);
+    cars.forEach((c, k) => { seen.add(c.id); n++; if (c.vehicle.v < .1) stood++; const pp = pts(c);
+      for (const o of solid) { if (o.solid.min.x > c.position.x + 4 || o.solid.max.x < c.position.x - 4 || o.solid.min.z > c.position.z + 4 || o.solid.max.z < c.position.z - 4) continue;
+        for (const p of o.prisms ?? [{ points: [{ x: o.solid.min.x, z: o.solid.min.z }, { x: o.solid.max.x, z: o.solid.min.z }, { x: o.solid.max.x, z: o.solid.max.z }, { x: o.solid.min.x, z: o.solid.max.z }], box: o.solid }]) { const b = p.box ?? o.solid; if (b.max.y <= c.position.y + .25 || b.min.y >= c.position.y + 1.4) continue; const q = p.points.map((v: any) => [v.x, v.z] as P); const d = Math.max(...pp.map((v) => inPoly(v, q))); if (d > .02) { const id = `${c.view.model}@${o.position.x.toFixed(1)},${o.position.z.toFixed(1)}`; if (d > (wall.get(id) ?? 0)) { wall.set(id, d); const on = lanePose(TRAFFIC_ROUTES[c.vehicle.route]!, c.vehicle.s, 0); info.set(id, `trasa ${c.vehicle.route} s${c.vehicle.s.toFixed(1)} v${c.vehicle.v.toFixed(1)} aside ${c.vehicle.aside.toFixed(2)} od osi ${Math.hypot(on.x - c.position.x, on.z - c.position.z).toFixed(2)} kat ${(c.yaw - on.yaw).toFixed(2)} (${c.position.x.toFixed(1)},${c.position.z.toFixed(1)}) i${i} bok ${JSON.stringify(c.vehicle.half)} skala ${o.prop ?? o.id}`); } } } }
+      for (let j = k + 1; j < cars.length; j++) if (Math.hypot(cars[j].position.x - c.position.x, cars[j].position.z - c.position.z) < 9) { const r = rect(cars[j]); const d = Math.max(...pp.map((v) => inPoly(v, r))); if (d > .02) { const id = `${c.vehicle.route}/${cars[j].vehicle.route} ${c.view.model}/${cars[j].view.model}`; pair.set(id, Math.max(pair.get(id) ?? 0, d)); } } }); }
+  const f = (m: Map<string, number>) => [...m].map(([k, v]) => `${k}:${v.toFixed(2)}`).join(" ") || "-";
+  appendFileSync(process.env.V_OUT!, `${route} ${lane.street} ${seed}: aut ${seen.size}, stoi ${(100 * stood / Math.max(1, n)).toFixed(0)}%, zdarzen ${hits.length}; w bryle ${f(wall)}; para ${f(pair)}\n${[...info].map(([k, v]) => `    ${k}: ${v}\n`).join("")}`);
+}, 120000);

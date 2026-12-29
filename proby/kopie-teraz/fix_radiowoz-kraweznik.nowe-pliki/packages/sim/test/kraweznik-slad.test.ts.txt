@@ -1,0 +1,33 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import { ground } from "../src";
+import { LANE_GRAPH, TRAFFIC_ROUTES } from "../src/content/traffic";
+import { clearOfSolids } from "../src/content/lane-room";
+import { patrolBeats } from "../src/world/police-patrol";
+import { poseOn } from "../src/world/police-driver";
+import { keepsLine } from "../src/world/police-one-way";
+import { laneRoute } from "../src/world/police-lanes";
+import { hitsOf } from "./crash-pace-scene";
+import { morningOnGrafa, unitOf } from "./police-way-scene";
+import { teleportPlayer } from "./helpers";
+const L: [number, number][] = JSON.parse(process.env.V_L ?? "[[51,104],[81,84],[74,82]]"); const back = Number(process.env.V_BACK ?? 25); const Q = JSON.parse(process.env.V_Q ?? "null");
+const room = (x: number, z: number): number => { for (let r = 0.4; r < 3; r += .05) if (!clearOfSolids(x, z, r)) return r - .05; return 3; };
+for (const [A, B] of L) it(`${A}>${B}`, () => {
+  const o: string[] = [];
+  const arcs = LANE_GRAPH.routes.flatMap((r: any) => LANE_GRAPH.along(r).flatMap((m: any) => LANE_GRAPH.out(m).flatMap((e: any) => { const a: any = LANE_GRAPH.node(m), b: any = LANE_GRAPH.node(e.to); return e.arc && a.route === A && b.route === B ? [{ a, b, arc: e.arc }] : []; })));
+  const { a, b } = arcs[0]!;
+  const path = laneRoute({ route: A, s: Math.max(0, a.s - back) }, { route: B, s: Math.min(TRAFFIC_ROUTES[B]!.length, b.s + 35) })!;
+  const sim = morningOnGrafa(); const u = unitOf(patrolBeats()[0]!.unit, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", 0, path);
+  const by = poseOn(path, path.length / 2); const spot = ground(by.x + 20 * by.tz, by.z - 20 * by.tx, 0.05); const away = Math.atan2(spot.x - path.points[0]![0], spot.z - path.points[0]![1]);
+  teleportPlayer(sim, spot, away); for (let i = 0; i < 30; i++) sim.step();
+  sim.session.police.units.push(u); const hits = hitsOf(sim); let n = 0;
+  if (Q) for (const e of [...sim.world] as any[]) if (e.position && Math.hypot(e.position.x - Q[0], e.position.z - Q[1]) < 5) o.push(`przy ${JSON.stringify(e.position)} ${e.parkedCar ? "parkedCar " + JSON.stringify(e.parkedCar) : ""} ${JSON.stringify(e.solid)?.slice(0, 160)} ${e.view?.kind ?? ""} ${Object.keys(e).join(",").slice(0, 100)}`);
+  o.push(`== ${A}>${B} dl ${path.length.toFixed(0)}`);
+  for (let i = 0; i < 2400 && u.along < path.length - 8; i++) { teleportPlayer(sim, spot, away); sim.step();
+    const c: any = sim.world.with("car").entities.find((e) => e.id === u.id); if (!c) continue;
+    const on = poseOn(path, u.along), q = poseOn(path, u.along + 1.5), p0 = poseOn(path, u.along - 1.5); const lat = (c.position.x - on.x) * on.tz - (c.position.z - on.z) * on.tx;
+    const cur = Math.atan2(q.tx * p0.tz - q.tz * p0.tx, p0.tx * q.tx + p0.tz * q.tz) / 3; const yaw = Math.atan2(Math.sin(c.yaw - Math.atan2(on.tx, on.tz)), Math.cos(c.yaw - Math.atan2(on.tx, on.tz)));
+    if (i % 10 === 0) o.push(`t${(i / 60).toFixed(1)} s${u.along.toFixed(1)} (${c.position.x.toFixed(1)},${c.position.z.toFixed(1)}) v${Math.hypot(c.car.vel.x, c.car.vel.z).toFixed(2)} bok${lat.toFixed(2)} krzyw${cur.toFixed(2)} obrot${yaw.toFixed(2)} ster${u.input.steer.toFixed(2)} gaz${u.input.throttle.toFixed(2)} ham${u.input.brake.toFixed(2)} linia${keepsLine(path, u.along) ? 1 : 0} osOdstep${room(on.x, on.z).toFixed(2)}`);
+    for (; n < hits.length; n++) o.push(`   UDERZENIE ${Math.round(hits[n]!.energy)}J ${hits[n]!.at.x.toFixed(1)},${hits[n]!.at.z.toFixed(1)}`); }
+  appendFileSync(process.env.V_OUT!, o.join("\n") + "\n");
+}, 120000);

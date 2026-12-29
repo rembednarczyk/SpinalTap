@@ -1,0 +1,19 @@
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { drivable } from "../src/content/lane-graph";
+import { slice } from "../src/content/traffic-lane";
+import { clearOfSolids } from "../src/content/lane-room";
+import { lanePath } from "../src/world/police-lanes";
+import { poseOn } from "../src/world/police-driver";
+import { pullOver } from "../src/world/police-kerb";
+const room = (path: any): number => { let m = 3; for (let s = path.length - 14; s <= path.length + 1.2; s += .5) { const p = poseOn(path, s), o = Math.max(0, s - path.length); while (m > 0 && !clearOfSolids(p.x + p.tx * o, p.z + p.tz * o, m)) m -= .05; } return m; };
+it("statyka", () => {
+  const out: string[] = [];
+  TRAFFIC_ROUTES.forEach((r, i) => { if (!drivable(r)) return;
+    for (let s = 20; s < r.length; s += 4) { const pts = slice(r.points, Math.max(0, s - 40), s); const path = lanePath(pts, pts.map(() => r.speed));
+      const [a, b] = [pullOver(path, 1.12, [], () => true), pullOver(path, 1.12)]; const e = poseOn(path, path.length);
+      const off = (q: any) => { const f = poseOn(q, q.length); return Math.hypot(f.x - e.x, f.z - e.z); };
+      out.push([i, r.street, r.use, s, off(a).toFixed(2), off(b).toFixed(2), room(path).toFixed(2), room(a).toFixed(2), room(b).toFixed(2), e.x.toFixed(1), e.z.toFixed(1)].join("\t")); } });
+  writeFileSync(process.env.V_OUT!, out.join("\n"));
+}, 600000);
