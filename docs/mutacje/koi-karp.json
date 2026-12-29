@@ -1092,6 +1092,34 @@
    "tekst": "      if (defines.includes(KOI_GLOW.define)) this.koi.apply(m);\n",
    "zamiana": "",
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "karp zwalnia wspólny materiał frontów",
+   "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "tekst": "m.dispose(false, false);",
+   "zamiana": "m.dispose(false, true);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyld zwalnia wspólny materiał frontów",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "e.prop.root.dispose(false, false);",
+   "zamiana": "e.prop.root.dispose(false, true);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "program hologramu bez środków łusek",
+   "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "tekst": "\"color\", \"mid\"],",
+   "zamiana": "\"color\"],",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "blacha karpia bez materiału frontów",
+   "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "tekst": "materials.get(\"facade\")",
+   "zamiana": "materials.get(\"dressing\")",
+   "oczekiwanie": "pada"
   }
  ]
 }

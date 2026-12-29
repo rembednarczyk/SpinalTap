@@ -1,7 +1,7 @@
 import type { EntityId, ViewDescriptor } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { GAME_PROPS } from "../../sim/src/content/street-props";
-import { Constants, type Mesh, type Scene, type ShaderMaterial, type StandardMaterial, Vector3 } from "../src/babylon";
+import { Constants, type Mesh, MeshClass, type Scene, type ShaderMaterial, type StandardMaterial, Vector3 } from "../src/babylon";
 import { KOI_GLOW, KOI_GLOW_GLSL, KoiGlow } from "../src/npr/koi-glow";
 import { NEON_STREET_GLSL } from "../src/npr/neon-air";
 import { NEON, NEON_GLSL } from "../src/npr/neon-look";
@@ -101,6 +101,7 @@ describe("its meshes", () => {
     for (const m of [metal, tubes]) expect([m.getVertexBuffer("position")!.isUpdatable(), m.getVertexBuffer("color")!.isUpdatable()]).toEqual([true, true]);
     expect(data(tubes, "color")).toEqual(new Array(4 * tubes.getTotalVertices()).fill(1));
     expect([metal.isVerticesDataPresent("uv2"), tubes.isVerticesDataPresent("uv2")]).toEqual([true, false]);
+    expect(metal.material === materials.get("facade")).toBe(true);
   });
 });
 
@@ -220,6 +221,8 @@ describe("the fish of light in the scene", () => {
       const text = (c.light.shaderPath as { fragmentSource: string }).fragmentSource;
       expect(text.includes("float bar")).toBe(quality === "high");
       expect(["position", "normal", "color", "mid"].filter((k) => !c.holo.isVerticesDataPresent(k))).toEqual([]);
+      // Each of them is read by its program too: without the scales' middles it would not go apart in scales.
+      expect(c.light.options.attributes).toEqual(["position", "normal", "color", "mid"]);
     }
   });
 
@@ -264,7 +267,7 @@ describe("its place in the game", () => {
   });
 
   it("is in the glow layer and among what throws a shadow, and goes with the sign and all it had", () => {
-    const { r, scene, stage } = world();
+    const { r, scene, stage, materials } = world();
     const log = { glow: new Set<string>(), shadow: new Set<string>() };
     const { shadow } = r as unknown as { shadow: { addStaticCaster(m: Mesh): void } };
     const [add, remove, cast] = [stage.glow.addIncludedOnlyMesh.bind(stage.glow), stage.glow.removeIncludedOnlyMesh.bind(stage.glow), shadow.addStaticCaster.bind(shadow)];
@@ -281,7 +284,12 @@ describe("its place in the game", () => {
     const bare = spawn({ ...FULL!, ink: false, paint: false, neons: false, wet: false, figures: false });
     expect(bare.materials.cityLook.neons).toBeFalsy();
     expect(mesh(bare.scene, "koi-carp-tubes").material!.pluginManager?.getPlugin("LightMark") ?? null).toBeNull();
+    // The metal of the carp and of the sign is the town's own fronts': the walls keep it when the two go.
+    const wall = new MeshClass("a-wall", scene);
+    const facade = materials.get("facade");
+    wall.material = facade;
     r.despawn(7 as EntityId);
+    expect([wall.material === facade, scene.materials.includes(facade)]).toEqual([true, true]);
     expect(["koi-carp-metal", "koi-carp-tubes", "koi-carp-holo"].map((n) => scene.getMeshByName(n))).toEqual([null, null, null]);
     expect(["koi-carp-tubes-mat", "koi-carp-holo"].map((n) => scene.getMaterialByName(n))).toEqual([null, null]);
     expect(scene.getTextureByName("koi-carp-tex")).toBeNull();
