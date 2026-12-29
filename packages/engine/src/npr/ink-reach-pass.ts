@@ -1,4 +1,4 @@
-import { type Camera, Constants, GeometryBufferRenderer, PostProcess, type Scene, ShaderStore, Vector3 } from "../babylon";
+import { type Camera, Color4, Constants, GeometryBufferRenderer, PostProcess, type Scene, ShaderStore, Vector3 } from "../babylon";
 import { normalDefines } from "./gbuffer-formats";
 import { INK_FLAT_FRAGMENT, INK_REACH_FRAGMENT, INK_TILE, inkLimits } from "./ink-reach";
 import { PAINTED_SIDE } from "./painted-ink";
@@ -38,6 +38,8 @@ export class InkReachPass {
     const flat = new PostProcess("ink-flat", "sekiInkFlat", { engine, camera: null, size: 1, uniforms: ["texel", "tiles", "lens", "shares", "upView", "inkSide", "limits"], samplers: ["depthSampler", "normalSampler"], defines: normalDefines(encodedNormals) });
     const reach = new PostProcess("ink-reach", "sekiInkReach", { engine, camera: null, size, uniforms: ["tiles", "wide"], samplingMode: Constants.TEXTURE_BILINEAR_SAMPLINGMODE });
     this.tiles = new PostProcess("ink-tiles", "sekiInkReach", { engine, camera: null, size, blockCompilation: true });
+    // What it holds before the programs are there: nothing told, not the scene's own colour.
+    this.tiles.clearColor = new Color4(0, 0, 0, 0);
     // The geometry buffer and nothing else is its input.
     flat.externalTextureSamplerBinding = true;
     const width = (): number => engine.getRenderWidth(true);

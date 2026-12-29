@@ -54,7 +54,8 @@ describe("the hands of one knocked out (G-2193)", () => {
     expect(falls.low, "falling").toBeGreaterThan(-0.01);
     for (const hand of lies) {
       expect(hand, "lying, into it").toBeGreaterThan(-0.01);
-      expect(hand, "lying, over it").toBeLessThan(0.025);
+      // Mori's is 5 cm over it until his file's elbow, bent by 26 degrees at rest, is straight (G-2254; let so by the user, 29.12).
+      expect(hand, "lying, over it").toBeLessThan(cast === "mori" ? 0.055 : 0.025);
     }
     expect(rises.low, "getting up").toBeGreaterThan(DEEP);
     expect(rises.fast, "a wrist in a frame, getting up").toBeLessThan(0.13);
