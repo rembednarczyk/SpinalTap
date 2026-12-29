@@ -2673,6 +2673,176 @@
     "packages/sim/test/lublin-wall-state.test.ts"
    ],
    "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "za długa ściana bez śladu",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": "if (bays > WORN_BAYS) return 1;",
+   "zamiana": "if (bays > WORN_BAYS) return 0;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "za długa ściana ze swoją długością",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": "if (bays > WORN_BAYS) return 1;",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_BAYS o jedno mniej",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "WORN_BAYS = 20",
+   "zamiana": "WORN_BAYS = 19",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WORN_BAYS o jedno więcej",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "WORN_BAYS = 20",
+   "zamiana": "WORN_BAYS = 21",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "NEAR_PLANE ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": "NEAR_PLANE = 0.03",
+   "zamiana": "NEAR_PLANE = 0.015",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "NEAR_PLANE ×3",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": "NEAR_PLANE = 0.03",
+   "zamiana": "NEAR_PLANE = 0.09",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cokół bez granicy wysokości",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": " && under(first, past, foot)",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cokół po pierwszym wierzchołku",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": "under(first, past, foot)",
+   "zamiana": "under(first, first + 1, foot)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "losowanie domu z innych bitów look",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": "b.look >>> 9",
+   "zamiana": "b.look >>> 10",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ściana po rogu powierzchni, nie po środku",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": "    for (let i = first; i < past; i++) {\n      x +=",
+   "zamiana": "    past = first + 1;\n    for (let i = first; i < past; i++) {\n      x +=",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "powierzchnia bez początku ściany",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": " && u > 0",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "powierzchnia bez końca ściany",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": " && u < v.length;",
+   "zamiana": ";",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ślad na domach za tym domem",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": "    if (past > to) continue;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ślad na domach przed tym domem",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": " && indices[t]! >= from",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "każdy trójkąt osobno",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": "if (last && past > last[0])",
+   "zamiana": "if (false)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls-city.test.ts"
+   ]
+  },
+  {
+   "nazwa": "obraz patronki na attykach miasta",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "(!${TOWN_WALL} && ",
+   "zamiana": "(",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-mural.test.ts"
+   ]
+  },
+  {
+   "nazwa": "obraz patronki na attykach miasta, całe miasto",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "(!${TOWN_WALL} && ",
+   "zamiana": "(",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls-city.test.ts"
+   ]
   }
  ]
 }
