@@ -1,6 +1,11 @@
 {
  "opis": "G-2248: krótsze testy dalej łapią to, co łapały (mutacje z tulow-z-klipow.json z testami arm-clip*), i podział części",
- "testy": [],
+ "testy": [
+  "tools/character-preview/test/measure.test.ts",
+  "tools/test-time/test/split.test.ts",
+  "tools/test-time/test/sequencer.test.ts",
+  "tools/test-time/test/coverage.test.ts"
+ ],
  "mutacje": [
   {
    "nazwa": "upper-clips ręce mimo zajętych",
