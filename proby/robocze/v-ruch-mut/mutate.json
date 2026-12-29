@@ -1,0 +1,446 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-ruch-mut.json",
+ "ref": "HEAD",
+ "sha": "9550e0545b016bea928c439a863e34c8a69cff48",
+ "baseline": {
+  "files": 6,
+  "tests": 82,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "bez powolnego powrotu bioder",
+   "file": "packages/engine/src/renderer/clips/full-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 70,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > chod-postoj-chod: every joint where it was looked over: AssertionError: L_LowerLeg, picture 5: expected 92 to be less than or equal to 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "94e294d76c1be857"
+  },
+  {
+   "name": "powolny powrót także w przewrocie i wstawaniu",
+   "file": "packages/engine/src/renderer/clips/full-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 51,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > przewrot: every joint where it was looked over: AssertionError: C_Hips, picture 0: expected 78 to be less than or equal to 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "f146e4d42839ab37"
+  },
+  {
+   "name": "po trafieniu w przewrocie dalej wstaje z niego",
+   "file": "packages/engine/src/renderer/clips/full-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 82,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 53,
+   "tests": [
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "125d73541a5c0364"
+  },
+  {
+   "name": "utykająca idzie pełnym ruchem",
+   "file": "packages/engine/src/renderer/clips/gait-uppers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 70,
+    "failedFiles": [
+     "packages/engine/test/full-motion-edges.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/full-motion-edges.test.ts > the legs go over to them and back a quarter of a second long, and a blow leaves them as they were: AssertionError: expected +0 to be close to 0.4, received difference is 0.4, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 39,
+   "tests": [
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "3271561c3239653c"
+  },
+  {
+   "name": "z bronią nogi pełnym ruchem",
+   "file": "packages/engine/src/renderer/clips/gait-uppers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 56,
+    "failedFiles": [
+     "packages/engine/test/full-motion.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/full-motion.test.ts > seki walking with a gun: as before every bone of her clips showed: AssertionError: expected 0.6074544303119183 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "4d0c40b795361f25"
+  },
+  {
+   "name": "martwa: warstwa chodu zostaje",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 82,
+    "failedFiles": [
+     "packages/engine/test/upper-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-clips.test.ts > the clip's torso and arms leave a dying figure's arms alone, and one's without a model: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 38,
+   "tests": [
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "3949a39f47d0eeeb"
+  },
+  {
+   "name": "ręka nie puszcza, gdy klip schodzi",
+   "file": "packages/engine/src/renderer/clips/full-lean.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 82,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "16cab7d38a4dc44a"
+  },
+  {
+   "name": "plecy modelu nie wracają",
+   "file": "packages/engine/src/renderer/full-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 51,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > cios: every joint where it was looked over: AssertionError: R_Hand, picture 10: expected 9 to be less than or equal to 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "c1d49453effbaea2"
+  },
+  {
+   "name": "biodra klipu zostają z poprzedniej klatki",
+   "file": "packages/engine/src/renderer/clips/full-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 82,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 52,
+   "tests": [
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "c23dcb05516d7934"
+  },
+  {
+   "name": "cios w ruchu jak na postoju",
+   "file": "packages/engine/src/renderer/clips/fist-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 82,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 46,
+   "tests": [
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/upper-clips.test.ts"
+   ],
+   "key": "8a7c901d2593a01b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola niezależna ADR-0145",
+  "mutacje": [
+   {
+    "nazwa": "bez powolnego powrotu bioder",
+    "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+    "tekst": "riseSlowly(rig, shown, body, rig.body.position.y - high, w, dt);",
+    "zamiana": "void riseSlowly;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/upper-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "powolny powrót także w przewrocie i wstawaniu",
+    "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+    "tekst": "if (rig.roll !== null || getsUp(rig)) s.over = 0;\n  else if",
+    "zamiana": "if",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/upper-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "po trafieniu w przewrocie dalej wstaje z niego",
+    "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+    "tekst": "last > ROLL_TIME - 0.1 ?",
+    "zamiana": "last > 0 ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/upper-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "utykająca idzie pełnym ruchem",
+    "plik": "packages/engine/src/renderer/clips/gait-uppers.ts",
+    "tekst": "armsFree(rig) * (1 - limp)",
+    "zamiana": "armsFree(rig)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/upper-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "z bronią nogi pełnym ruchem",
+    "plik": "packages/engine/src/renderer/clips/gait-uppers.ts",
+    "tekst": "armsFree(rig) * (1 - limp)",
+    "zamiana": "(1 - limp)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/upper-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "martwa: warstwa chodu zostaje",
+    "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+    "tekst": "if (rig.dying !== null) return;\n  const full",
+    "zamiana": "const full",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/upper-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ręka nie puszcza, gdy klip schodzi",
+    "plik": "packages/engine/src/renderer/clips/full-lean.ts",
+    "tekst": "arm.k = Math.min(arm.k, shows);",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/upper-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "plecy modelu nie wracają",
+    "plik": "packages/engine/src/renderer/full-bones.ts",
+    "tekst": "if (b) b.node.rotationQuaternion!.copyFrom(b.own);",
+    "zamiana": "void b;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/upper-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "biodra klipu zostają z poprzedniej klatki",
+    "plik": "packages/engine/src/renderer/clips/full-pose.ts",
+    "tekst": "  s.rise = 0;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/upper-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cios w ruchu jak na postoju",
+    "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
+    "tekst": "rig.full && still > 1 - 1e-3 ?",
+    "zamiana": "rig.full ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/upper-clips.test.ts"
+    ]
+   }
+  ]
+ }
+}

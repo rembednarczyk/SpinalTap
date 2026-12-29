@@ -1,0 +1,350 @@
+diff --git a/packages/engine/src/renderer/body-now.ts b/packages/engine/src/renderer/body-now.ts
+index 5e1226d44..d467ffc62 100644
+--- a/packages/engine/src/renderer/body-now.ts
++++ b/packages/engine/src/renderer/body-now.ts
+@@ -1,4 +1,4 @@
+-import type { TransformNode } from "../babylon";
++import type { Quaternion, TransformNode } from "../babylon";
+ import type { BodyRoom, SkirtPanel, SkirtSide } from "./body-room";
+ import type { CharacterRig } from "./character-rig";
+ 
+@@ -116,10 +116,20 @@ const readPanel = ({ from, onThigh, undo: u, hem }: SkirtPanel, leg: Leg, k: 0 |
+   leg.hems[k] = hem * size;
+ };
+ 
+-const readLeg = (leg: Leg, thigh: TransformNode, skirt: SkirtSide | undefined, long: number, size: number): void => {
++/** Takes a tipped pelvis out of a thigh's turn undone (`q`): the thigh as the pelvis has it. */
++const underPelvis = (q: Float64Array, p: Quaternion): void => {
++  const [x, y, z, w] = [q[0]!, q[1]!, q[2]!, q[3]!];
++  q[0] = w * p.x + x * p.w + y * p.z - z * p.y;
++  q[1] = w * p.y - x * p.z + y * p.w + z * p.x;
++  q[2] = w * p.z + x * p.y - y * p.x + z * p.w;
++  q[3] = w * p.w - x * p.x - y * p.y - z * p.z;
++};
++
++const readLeg = (leg: Leg, thigh: TransformNode, skirt: SkirtSide | undefined, long: number, size: number, pelvis: Quaternion | null): void => {
+   leg.hipX = thigh.position.x;
+   leg.long = long;
+   leg.q.set(readUndone(thigh));
++  if (pelvis) underPelvis(leg.q, pelvis);
+   const [x, y, z, w] = [leg.q[0]!, leg.q[1]!, leg.q[2]!, leg.q[3]!];
+   setTurn(leg.thigh, x, y, z, w);
+   const upright = leg.thigh[4]!;
+@@ -134,15 +144,15 @@ export const eased = (t: number): number => {
+   return c * c * (3 - 2 * c);
+ };
+ 
+-/** Reads how a figure stands: ask `distanceNow` after it. `size`: the file's metres in one of the rig's; `down`: its hips under its shoulders in the file's; `bare`: the body alone, no skirt. */
+-export const readBody = (rig: CharacterRig, of: BodyRoom, size: number, down: number, bare = false): void => {
++/** Reads how a figure stands: ask `distanceNow` after it. `size`: the file's metres in one of the rig's; `down`: its hips under its shoulders in the file's; `bare`: the body alone, no skirt; `pelvis`: how it is tipped (`clips/full-body.ts`), the points asked for are then told as it has them. */
++export const readBody = (rig: CharacterRig, of: BodyRoom, size: number, down: number, bare = false, pelvis: Quaternion | null = null): void => {
+   room = of;
+   hipY = down;
+   const skirt = bare ? undefined : rig.armsOut.skirt;
+   skirted = skirt !== undefined;
+   const long = (rig.hips ?? rig.legL.position.y) * size * KNEE;
+-  readLeg(legs[0], rig.legL, skirt?.[0], long, size);
+-  readLeg(legs[1], rig.legR, skirt?.[1], long, size);
++  readLeg(legs[0], rig.legL, skirt?.[0], long, size, pelvis);
++  readLeg(legs[1], rig.legR, skirt?.[1], long, size, pelvis);
+   const [l, r] = [legs[0].q, legs[1].q];
+   const [x, y, z, w] = [l[0]! + r[0]!, l[1]! + r[1]!, l[2]! + r[2]!, l[3]! + r[3]!];
+   const n = Math.hypot(x, y, z, w) || 1;
+diff --git a/packages/engine/src/renderer/clips/full-body.ts b/packages/engine/src/renderer/clips/full-body.ts
+index 3a3b17935..ac7131b17 100644
+--- a/packages/engine/src/renderer/clips/full-body.ts
++++ b/packages/engine/src/renderer/clips/full-body.ts
+@@ -45,9 +45,14 @@ export const hipJoint = (rig: CharacterRig, body: FullBody, side: 0 | 1): Vector
+   return at;
+ };
+ 
+-/** Where the shoulder's joint of an arm is, in the body's frame. */
+-export const shoulderJoint = (rig: CharacterRig, body: FullBody, side: 0 | 1): Vector3 => {
+-  const chest = rig.chest ? rotationOf(rig.chest) : none;
++/** How the pelvis is turned in the body's frame, and the upper chest against the pelvis, the rig's chest turned by `chest`. */
++export const trunkTurns = (rig: CharacterRig, chest: Quaternion): { readonly pelvis: Quaternion; readonly chest: Quaternion } => {
++  const pelvis = turnOf(rig, 0, none);
++  return { pelvis, chest: Quaternion.Inverse(pelvis).multiply(turnOf(rig, 3, chest)) };
++};
++
++/** Where the shoulder's joint of an arm is, in the body's frame; `chest`: how the rig's chest is turned (default: as it is now). */
++export const shoulderJoint = (rig: CharacterRig, body: FullBody, side: 0 | 1, chest = rig.chest ? rotationOf(rig.chest) : none): Vector3 => {
+   const back = SHARES.map((share, i) => turnOf(rig, i, share === 0 ? none : Quaternion.Slerp(none, chest, share)));
+   const at = body.hips.clone();
+   body.back.forEach((by, i) => go(at, by, back[i]!));
+diff --git a/packages/engine/src/renderer/clips/full-feet.ts b/packages/engine/src/renderer/clips/full-feet.ts
+index 33201e3d2..f946b4f9f 100644
+--- a/packages/engine/src/renderer/clips/full-feet.ts
++++ b/packages/engine/src/renderer/clips/full-feet.ts
+@@ -153,13 +153,13 @@ const FLIES = [0.01, 0.04] as const;
+ const [EVENS, RUNS] = [0.5, 0.4];
+ /** How high the feet have the body over the way its clip goes up and down (m), and how much of a run it is (0..1): none for one who walks, whose boots never both leave the ground. */
+ const strides = new WeakMap<CharacterRig, { by: number; run: number }>();
+-/** How high the body of one who steps goes for its feet, `want` where they ask it at once, `rise` how high the clip has it, `flies` how much of a flight it is: at the feet's word alone the head nodded once more in every flight. */
+-const evenly = (rig: CharacterRig, want: number, rise: number, flies: number, dt: number): number => {
++/** How high the body of one who steps goes for its feet, `want` where they ask it at once, `rise` how high the clip has it, `flies` how much of a flight it is, `w` how much of the clip shows: at the feet's word alone the head nodded once more in every flight, and one who goes down into a crouch is held up only as far as it still runs. */
++const evenly = (rig: CharacterRig, want: number, rise: number, flies: number, w: number, dt: number): number => {
+   const s = strides.get(rig) ?? { by: want - rise, run: 0 };
+   strides.set(rig, s);
+   s.run = Math.max(flies, s.run * Math.exp(-dt / RUNS));
+   s.by += (want - rise - s.by) * (s.run < 1e-4 ? 1 : 1 - Math.exp(-dt / (EVENS * s.run)));
+-  return s.by + rise;
++  return want + w * (s.by + rise - want);
+ };
+ 
+ /** Brings the feet to their clip's heights, after every pose of the frame and before the hands (`full-hands.ts`). */
+@@ -191,7 +191,7 @@ const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: numb
+   const flies = steps ? w * smooth(Math.min(want[0], want[1]), FLIES) : 0;
+   if (!steps) strides.delete(rig);
+   const { y } = rig.body.position;
+-  rig.body.position.y = steps ? evenly(rig, y + asked, shown.rise * (feet[0]!.thigh + feet[0]!.shin.length()), flies, dt) : y + asked;
++  rig.body.position.y = steps ? evenly(rig, y + asked, shown.rise * (feet[0]!.thigh + feet[0]!.shin.length()), flies, w, dt) : y + asked;
+   for (let i = 0; i < TIMES; i++) {
+     let short = 0;
+     for (const side of [0, 1] as const) {
+diff --git a/packages/engine/src/renderer/clips/full-pose.ts b/packages/engine/src/renderer/clips/full-pose.ts
+index 9f3ace2e0..fcb8bc69c 100644
+--- a/packages/engine/src/renderer/clips/full-pose.ts
++++ b/packages/engine/src/renderer/clips/full-pose.ts
+@@ -44,6 +44,19 @@ const stateOf = (rig: CharacterRig): FullShown => {
+   return s;
+ };
+ 
++/** Whether a clip has the figure's back and shoulders this frame. */
++export const backShown = (rig: CharacterRig): boolean => (shown.get(rig)?.w[1] ?? 0) > 1e-4;
++
++/** What `look` finds with nothing laid but what it lays itself: the frame the figure is in is as it was after it. */
++export const aside = <T>(rig: CharacterRig, look: () => T): T => {
++  const was = shown.get(rig);
++  shown.delete(rig);
++  const found = look();
++  if (was) shown.set(rig, was);
++  else shown.delete(rig);
++  return found;
++};
++
+ /** Bone `i` goes `w` of the way over to a layer, `share` of which has a turn for it (`q`). */
+ const lay = (s: FullShown, i: number, q: Quaternion | null, w: number, share: number): void => {
+   const was = s.w[i]!;
+diff --git a/packages/engine/src/renderer/clips/gait-uppers.ts b/packages/engine/src/renderer/clips/gait-uppers.ts
+index a24a971cc..6718a3ea4 100644
+--- a/packages/engine/src/renderer/clips/gait-uppers.ts
++++ b/packages/engine/src/renderer/clips/gait-uppers.ts
+@@ -22,9 +22,9 @@ export const UPPERS: ReadonlyMap<LegClip, BodyClip> = new Map<LegClip, BodyClip>
+ /** The legs go over to every bone of their gait, and back, so fast (of the way a second). */
+ const EASE = 4;
+ const wholes = new WeakMap<CharacterRig, number>();
+-/** How far a figure's legs step by every bone of their gait (0..1), eased: not with a gun or a load in the hands, in cover or limping, which the clips are not of. A blow, a hit and a roll leave it as it was. */
++/** How far a figure's legs step by every bone of their gait (0..1), eased: not with a gun or a load in the hands, in cover or limping, nor without the clip's torso over them (`rig.upper`), which the clips are not of. A blow, a hit and a roll leave it as it was. */
+ export const stepsWhole = (rig: CharacterRig, limp: number, dt: number): number => {
+-  if (!rig.full) return 0;
++  if (!rig.full || !rig.upper) return 0;
+   const last = wholes.get(rig);
+   const to = rig.swing || rig.stagger > 0 || rig.roll !== null ? (last ?? 1) : armsFree(rig) * (1 - limp);
+   const now = last === undefined ? to : last + Math.min(EASE * dt, Math.max(-EASE * dt, to - last));
+diff --git a/packages/engine/src/renderer/clips/upper-clips.ts b/packages/engine/src/renderer/clips/upper-clips.ts
+index 9f5b75739..0d97e2db8 100644
+--- a/packages/engine/src/renderer/clips/upper-clips.ts
++++ b/packages/engine/src/renderer/clips/upper-clips.ts
+@@ -76,12 +76,17 @@ export const upperShown = (rig: CharacterRig): number => (rig.upper ? smooth(sta
+ 
+ const follow = (from: number, to: number, by: number): number => Math.max(from - by, Math.min(from + by, to));
+ 
++/** How a gait's clip has an arm's joints turned, its shoulder laid `w` of the way with it for a figure that shows every bone (`full`), its chest turned by `chest`. */
++export const gaitArm = (rig: CharacterRig, side: 0 | 1, arms: readonly number[], full: FullTurns | null, w: number, chest: Quaternion): ReturnType<typeof armTurns> => {
++  const along = armTurns(arms, side * 9);
++  layClavicle(rig, side, full, w, chest);
++  return full ? fullArm(full, side, along) : along;
++};
++
+ /** Turns an arm along the clip's, held `out` further from the body, `w` of the way. */
+ const layArm = (rig: CharacterRig, side: 0 | 1, arms: readonly number[], out: number, w: number, full: FullTurns | null): void => {
+   const [arm, elbow, wrist] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
+-  const along = armTurns(arms, side * 9);
+-  const t = full ? fullArm(full, side, along) : along;
+-  layClavicle(rig, side, full, w, rig.chest!.rotationQuaternion!);
++  const t = gaitArm(rig, side, arms, full, w, rig.chest!.rotationQuaternion!);
+   turnTowards(arm, Quaternion.RotationAxis(Vector3.Forward(), outBy(side, out)).multiply(t.upper), w);
+   turnTowards(elbow, t.lower, w);
+   turnTowards(wrist, t.hand, w);
+@@ -89,9 +94,8 @@ const layArm = (rig: CharacterRig, side: 0 | 1, arms: readonly number[], out: nu
+ 
+ /** How much of what a figure leans further on than its clip each bone of the back has, the pelvis to the neck: half of what `SpineBend` shares out, under 5.5° at a run. */
+ const LEAN_SHARE = [0, 0.17, 0.35, 0.5, 0.25];
+-/** The back of a gait's clip, each bone as it has it; the pelvis goes with the legs, which the body's own lean leaves alone. */
+-const layGaitBack = (rig: CharacterRig, full: ReturnType<typeof gaitFull>, lean: Quaternion, w: number): void => {
+-  const upright = Quaternion.Inverse(rotationOf(rig.body));
++/** The back of a gait's clip, each bone as it has it; the pelvis goes with the legs, which the body's own lean leaves alone (`upright` undoes it). */
++export const layGaitBack = (rig: CharacterRig, full: ReturnType<typeof gaitFull>, lean: Quaternion, w: number, upright = Quaternion.Inverse(rotationOf(rig.body))): void => {
+   const at = (bone: number, q: Quaternion): Quaternion => (bone === 0 ? upright : Quaternion.Slerp(Quaternion.Identity(), lean, LEAN_SHARE[bone]!)).multiply(full!.chest).multiplyInPlace(q);
+   layBack(rig, full && full.turns, w, full ? at : undefined);
+ };
+diff --git a/packages/engine/src/renderer/model-rig.ts b/packages/engine/src/renderer/model-rig.ts
+index dc5139afd..40b4d1249 100644
+--- a/packages/engine/src/renderer/model-rig.ts
++++ b/packages/engine/src/renderer/model-rig.ts
+@@ -272,6 +272,12 @@ export class HumanoidRetarget {
+     }
+   }
+ 
++  /** Finds the bones only a whole clip turns now and not at the first one laid: how a gait has the shoulders is looked at before (`upper-fit.ts`). */
++  readWhole(): void {
++    this.updateFrame();
++    this.full ??= this.allBones();
++  }
++
+   /** The bones a clip may turn beside the rig's, read as the model stands on its own: the back is bent by nothing then. */
+   private allBones(): FullBones {
+     const bent = this.rig.chest?.rotationQuaternion;
+diff --git a/packages/engine/src/renderer/upper-fit.ts b/packages/engine/src/renderer/upper-fit.ts
+index c0c10e191..419caa118 100644
+--- a/packages/engine/src/renderer/upper-fit.ts
++++ b/packages/engine/src/renderer/upper-fit.ts
+@@ -4,9 +4,12 @@ import { readArmsOut } from "./arm-room";
+ import { away, distanceNow, readBody } from "./body-now";
+ import type { ArmSpot, BodyRoom } from "./body-room";
+ import type { CharacterRig } from "./character-rig";
++import { type FullBody, fullBodyOf, shoulderJoint, trunkTurns } from "./clips/full-body";
++import { aside, backShown, fullLeg } from "./clips/full-pose";
++import { gaitFull } from "./clips/gait-uppers";
+ import { legWeights, poseLeg, runOf, sampleLegs } from "./clips/leg-pose";
+-import { armTurns, rotationOf } from "./clips/pose-lay";
+-import { leanOf, sampleUpper, upperShown } from "./clips/upper-clips";
++import { rotationOf } from "./clips/pose-lay";
++import { gaitArm, layGaitBack, leanOf, sampleUpper, upperShown } from "./clips/upper-clips";
+ import { keepFiled } from "./filed-mesh";
+ import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
+ import { type HumanoidRetarget, armBoneOf, isHeadBone } from "./model-rig";
+@@ -43,7 +46,7 @@ const JOG = runOf(3.5);
+ const [OUT, BACK] = [16, 4];
+ 
+ const [upper, fore, held, undo] = [new Quaternion(), new Quaternion(), new Quaternion(), new Quaternion()];
+-const [shoulder, elbow, wrist, p, middle, spot] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
++const [shoulder, elbow, wrist, p, middle, spot, seat] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
+ const hand: ArmSpot[] = [];
+ const IDENTITY = Quaternion.Identity();
+ 
+@@ -56,14 +59,20 @@ interface Now {
+   /** The file's metres in one of the rig's, and the hips under the shoulders in the file's. */
+   readonly size: number;
+   readonly hipY: number;
++  /** Its joints, where its clip has the back and the shoulders too (G-2252), and those turns; null: the back goes with the chest alone. */
++  readonly whole: FullBody | null;
++  readonly trunk: ReturnType<typeof trunkTurns> | null;
+ }
+ type Body = Pick<UpperFit, "bare" | "spine" | "look">;
+-const nowOf = (rig: CharacterRig, { bare: room, spine, look }: Body): Now => {
++const wholeOf = (rig: CharacterRig): FullBody | null => (backShown(rig) && fullBodyOf(rig)) || null;
++const nowOf = (rig: CharacterRig, { bare: room, spine, look }: Body, chest: Quaternion): Now => {
+   const size = room.arm.upper / rig.reach!.upper;
+   const hipY = (rig.reach!.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * size;
+-  readBody(rig, room, size, hipY, true);
++  const whole = wholeOf(rig);
++  const trunk = whole && trunkTurns(rig, chest);
++  readBody(rig, room, size, hipY, true, trunk?.pelvis);
+   Vector3.CenterToRef(rig.reach!.shoulderL, rig.reach!.shoulderR, middle);
+-  return { rig, room, spine, look, size, hipY };
++  return { rig, room, spine, look, size, hipY, whole, trunk };
+ };
+ 
+ /** How much deeper the hand or the forearm is than it may be (m) and how far under the shoulder: the worst of its spots, as the arm turns that way. */
+@@ -74,11 +83,13 @@ interface Lack {
+ }
+ 
+ /** Puts the arm's joints and turns (`shoulder`, `elbow`, `wrist`; `upper`, `fore`, `held`) where they are in the body's frame, from the middle of the shoulders at rest, in the file's metres. */
+-const placeArm = ({ rig, room, spine, size }: Now, side: 0 | 1, chest: Quaternion, own: Quaternion, bent: Quaternion, wristTurn: Quaternion): void => {
++const placeArm = ({ rig, room, spine, size, whole }: Pick<Now, "rig" | "room" | "spine" | "size" | "whole">, side: 0 | 1, chest: Quaternion, own: Quaternion, bent: Quaternion, wristTurn: Quaternion): void => {
+   chest.multiplyToRef(own, upper);
+   upper.multiplyToRef(bent, fore);
+   fore.multiplyToRef(wristTurn, held);
+-  spine.carry(side === 0 ? rig.reach!.shoulderL : rig.reach!.shoulderR, chest, shoulder).subtractInPlace(middle).scaleInPlace(size);
++  if (whole) shoulder.copyFrom(shoulderJoint(rig, whole, side, chest));
++  else spine.carry(side === 0 ? rig.reach!.shoulderL : rig.reach!.shoulderR, chest, shoulder);
++  shoulder.subtractInPlace(middle).scaleInPlace(size);
+   elbow.set(0, -room.arm.upper, 0).applyRotationQuaternionInPlace(upper).addInPlace(shoulder);
+   const { fore: along } = room.arm;
+   wrist.set(along.out * (side === 0 ? -1 : 1), -along.down, along.ahead).applyRotationQuaternionInPlace(fore).addInPlace(elbow);
+@@ -86,7 +97,8 @@ const placeArm = ({ rig, room, spine, size }: Now, side: 0 | 1, chest: Quaternio
+ 
+ /** The turn out the arm lacks to have `gap` to the body, the chest turned by `chest`. */
+ const lackOf = (now: Now, side: 0 | 1, chest: Quaternion, own: Quaternion, bent: Quaternion, wristTurn: Quaternion, gap: number, pad = 0): Lack => {
+-  const { rig, room, hipY, look: { build, down, ahead } } = now;
++  const { rig, room, size, hipY, whole, trunk, look: { build, down, ahead } } = now;
++  if (whole) whole.hips.subtractToRef(middle, seat).scaleInPlace(size);
+   const sign = side === 0 ? -1 : 1;
+   placeArm(now, side, chest, own, bent, wristTurn);
+   handSpots(rig, side, room.arm.hand, hand);
+@@ -95,9 +107,10 @@ const lackOf = (now: Now, side: 0 | 1, chest: Quaternion, own: Quaternion, bent:
+     p.set(spot.out * sign, -spot.down, spot.ahead).applyRotationQuaternionInPlace(turn).addInPlace(from);
+     const under = Math.max(0.1, shoulder.y - p.y);
+     // Over the hips the body is bent with the back: the spot is looked up where it was in the file.
++    if (trunk) p.subtractInPlace(seat).applyRotationQuaternionInPlace(Quaternion.InverseToRef(trunk.pelvis, undo)).addInPlace(seat);
+     const up = Math.max(0, Math.min(1, (p.y + hipY) / hipY));
+     if (up > 0) {
+-      Quaternion.SlerpToRef(IDENTITY, chest, up, undo).conjugateInPlace();
++      Quaternion.SlerpToRef(IDENTITY, trunk?.chest ?? chest, up, undo).conjugateInPlace();
+       p.y += hipY;
+       p.applyRotationQuaternionInPlace(undo);
+       p.y -= hipY;
+@@ -123,13 +136,16 @@ const fitOf = (rig: CharacterRig, body: Body, run: number, pad: number): number
+   let out: number = LEAST;
+   for (let i = 0; i < PHASES; i++) {
+     const j = sampleLegs(mix, i / PHASES);
+-    poseLeg(rig.legL, rig.kneeL, j, 0, 1, IDENTITY, 1);
+-    poseLeg(rig.legR, rig.kneeR, j, 12, 1, IDENTITY, 1);
+-    const now = nowOf(rig, body);
++    const whole = rig.full ? gaitFull(mix, i / PHASES) : null;
++    for (const side of [0, 1] as const) poseLeg(side ? rig.legR : rig.legL, side ? rig.kneeR : rig.kneeL, j, side * 12, 1, IDENTITY, 1, whole ? (along) => fullLeg(whole.turns, side, whole.chest, along) : undefined);
+     const f = sampleUpper(mix, i / PHASES);
+-    const chest = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, body.look.stoop, run)).multiply(f.chest);
++    const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, body.look.stoop, run));
++    const chest = lean.multiply(f.chest);
++    layGaitBack(rig, whole, lean, 1, IDENTITY);
++    const arms = ([0, 1] as const).map((side) => gaitArm(rig, side, f.arms, whole?.turns ?? null, 1, chest));
++    const now = nowOf(rig, body, chest);
+     for (const side of [0, 1] as const) {
+-      const t = armTurns(f.arms, side * 9);
++      const t = arms[side]!;
+       const heldOut = (): Quaternion => Quaternion.RotationAxis(Vector3.Forward(), outBy(side, out)).multiply(t.upper);
+       while (out < MOST && lackOf(now, side, chest, heldOut(), t.lower, t.hand, GAP, pad).turn > 0) out += STEP;
+     }
+@@ -137,7 +153,7 @@ const fitOf = (rig: CharacterRig, body: Body, run: number, pad: number): number
+   joints.forEach((n, i) => (n.rotationQuaternion ? n.rotationQuaternion.copyFrom(was[i]!) : n.rotation.copyFrom(was[i]!.toEulerAngles())));
+   return out;
+ };
+-const outOf = (rig: CharacterRig, body: Body, pad = 0): UpperFit["out"] => ({ walk: fitOf(rig, body, 0, pad), run: Math.max(fitOf(rig, body, JOG, pad), fitOf(rig, body, 1, pad)) });
++const outOf = (rig: CharacterRig, body: Body, pad = 0): UpperFit["out"] => aside(rig, () => ({ walk: fitOf(rig, body, 0, pad), run: Math.max(fitOf(rig, body, JOG, pad), fitOf(rig, body, 1, pad)) }));
+ 
+ /** Gives the rig a chest to bend the model's back by; before `HumanoidRetarget.create`. */
+ export const giveChest = (rig: CharacterRig): void => {
+@@ -196,6 +212,7 @@ interface PutOn {
+ export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skirt, shells }: PutOn): void => {
+   const { spine } = retarget;
+   if (!spine || !rig.reach) return;
++  if (rig.full) retarget.readWhole();
+   const size = bare.room.arm.upper / rig.reach.upper;
+   const { down, ahead } = retarget.shouldersMoved();
+   const body: Body = { bare: bare.room, spine, look: { stoop: look.figure.stoop, build: look.figure.build, down: down * size, ahead: ahead * size } };
+@@ -238,7 +255,7 @@ export const keepOffBody = (rig: CharacterRig, dt: number): void => {
+   if (!fit || !chest || w <= 0 || !rig.reach || rig.dying !== null) return;
+   let kept = states.get(rig);
+   if (!kept) states.set(rig, (kept = { turn: [0, 0], gap: [0, 0] }));
+-  const now = nowOf(rig, fit);
++  const now = nowOf(rig, fit, chest.rotationQuaternion!);
+   for (const side of [0, 1] as const) {
+     const [arm, low, end] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
+     const own = rotationOf(arm).clone();
+@@ -281,11 +298,12 @@ export const pressCloth = (rig: CharacterRig, retarget: HumanoidRetarget, gives:
+   pressed.set(rig, written);
+   const size = room.arm.upper / rig.reach.upper;
+   Vector3.CenterToRef(rig.reach.shoulderL, rig.reach.shoulderR, middle);
++  const whole = wholeOf(rig);
+   if (w > 0)
+     for (const side of [0, 1] as const) {
+       const joints = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
+       const [turn, bent, end] = joints.map(rotationOf) as [Quaternion, Quaternion, Quaternion];
+-      placeArm({ rig, room, spine, look, size, hipY: 0 }, side, rig.chest!.rotationQuaternion!, turn, bent, end);
++      placeArm({ rig, room, spine, size, whole }, side, rig.chest!.rotationQuaternion!, turn, bent, end);
+       p.set(side === 0 ? PALM.in : -PALM.in, -PALM.down * room.arm.hand - PALM.fingers, 0).applyRotationQuaternionInPlace(held).addInPlace(wrist);
+       const wide = room.arm.shoulder * (side === 0 ? -1 : 1) * (look.build - 1);
+       [elbow, wrist, p].forEach((at, i) => {

@@ -1,0 +1,164 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f5676a1a0bfac4e8a0e2821d6eeb5511923482e1",
+ "baseline": {
+  "files": 3,
+  "tests": 17,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rejestr oznacza każdy dom",
+   "file": "tools/osm-import/src/buildings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/osm-import/test/register.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/register.test.ts > the mark of a house is the map's own where it has one, the register's where it has none, and none on a landmark by its use: AssertionError: expected [ undefined, true ] to deeply equal [ undefined, undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 49,
+   "tests": [
+    "tools/osm-import/test/register.test.ts"
+   ],
+   "key": "eaf6387a94c3d425"
+  },
+  {
+   "name": "tag historic nie liczy się",
+   "file": "tools/osm-import/src/buildings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/osm-import/test/register.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/register.test.ts > the mark of a house is the map's own where it has one, the register's where it has none, and none on a landmark by its use: AssertionError: historic: expected [ undefined, true ] to deeply equal [ true, undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 47,
+   "tests": [
+    "tools/osm-import/test/register.test.ts"
+   ],
+   "key": "bcf74708f5bde2a9"
+  },
+  {
+   "name": "buildings.ts:126 warunek",
+   "file": "tools/osm-import/src/buildings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 17,
+    "failedFiles": [
+     "tools/osm-import/test/register.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/register.test.ts > the mark of a house is the map's own where it has one, the register's where it has none, and none on a landmark by its use: AssertionError: {\"building\":\"yes\",\"historic\":\"castle\"}: expected [ true, undefined ] to deeply equal [ undefined, undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 48,
+   "tests": [
+    "tools/osm-import/test/geometry.test.ts",
+    "tools/osm-import/test/register.test.ts",
+    "tools/osm-import/test/canopies.test.ts"
+   ],
+   "key": "7553a61f1a13e70f"
+  },
+  {
+   "name": "buildings.ts:127 warunek 2",
+   "file": "tools/osm-import/src/buildings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 17,
+    "failedFiles": [
+     "tools/osm-import/test/register.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/register.test.ts > the mark of a house is the map's own where it has one, the register's where it has none, and none on a landmark by its use: AssertionError: heritage: expected [ undefined, true ] to deeply equal [ true, undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 48,
+   "tests": [
+    "tools/osm-import/test/geometry.test.ts",
+    "tools/osm-import/test/register.test.ts",
+    "tools/osm-import/test/canopies.test.ts"
+   ],
+   "key": "4708b733a663d382"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2253: znacznik domów z rejestru zabytków (listed) w importerze i w stanie ścian",
+  "mutacje": [
+   {
+    "nazwa": "rejestr oznacza każdy dom",
+    "plik": "tools/osm-import/src/buildings.ts",
+    "tekst": "return REGISTER.has(a.id) ?",
+    "zamiana": "return a.id ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/register.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tag historic nie liczy się",
+    "plik": "tools/osm-import/src/buildings.ts",
+    "tekst": "if (a.tags.historic !== undefined || a.tags.heritage",
+    "zamiana": "if (a.tags.heritage",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/register.test.ts"
+    ]
+   },
+   {
+    "nazwa": "buildings.ts:126 warunek",
+    "plik": "tools/osm-import/src/buildings.ts",
+    "tekst": "use === \"historic\"",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/osm-import/src/buildings.ts:126 use === \"historic\" → false",
+     "symbol": "listing"
+    }
+   },
+   {
+    "nazwa": "buildings.ts:127 warunek 2",
+    "plik": "tools/osm-import/src/buildings.ts",
+    "tekst": "a.tags.heritage !== undefined",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/osm-import/src/buildings.ts:127 a.tags.heritage !== undefined → false",
+     "symbol": "listing"
+    }
+   }
+  ]
+ }
+}

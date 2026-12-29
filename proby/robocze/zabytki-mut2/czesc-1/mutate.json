@@ -1,0 +1,198 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f5676a1a0bfac4e8a0e2821d6eeb5511923482e1",
+ "baseline": {
+  "files": 4,
+  "tests": 35,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rejestr nie oznacza domu",
+   "file": "tools/osm-import/src/buildings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/osm-import/test/register.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/register.test.ts > the mark of a house is the map's own where it has one, the register's where it has none, and none on a landmark by its use: AssertionError: expected [ undefined, undefined ] to deeply equal [ undefined, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 59,
+   "tests": [
+    "tools/osm-import/test/register.test.ts"
+   ],
+   "key": "b939280574761f24"
+  },
+  {
+   "name": "kościół z rejestru też oznaczony",
+   "file": "tools/osm-import/src/buildings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/osm-import/test/register.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/register.test.ts > the mark of a house is the map's own where it has one, the register's where it has none, and none on a landmark by its use: AssertionError: {\"building\":\"church\"}: expected [ undefined, true ] to deeply equal [ undefined, undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 59,
+   "tests": [
+    "tools/osm-import/test/register.test.ts"
+   ],
+   "key": "76dd58cf23948320"
+  },
+  {
+   "name": "silnik nie pyta o znacznik",
+   "file": "packages/engine/src/renderer/mapcity/landmarks/match.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the state of a house is 0 for every monument, church, public and listed house and by every place of remembrance, and none of them has a mark: AssertionError: expected [ 'w55897040', 'w67884921', …(240) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 59,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "e7849894d47c85eb"
+  },
+  {
+   "name": "buildings.ts:127 warunek",
+   "file": "tools/osm-import/src/buildings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 17,
+    "failedFiles": [
+     "tools/osm-import/test/register.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/register.test.ts > the mark of a house is the map's own where it has one, the register's where it has none, and none on a landmark by its use: AssertionError: historic: expected [ undefined, true ] to deeply equal [ true, undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 60,
+   "tests": [
+    "tools/osm-import/test/geometry.test.ts",
+    "tools/osm-import/test/register.test.ts",
+    "tools/osm-import/test/canopies.test.ts"
+   ],
+   "key": "47d5a6b54c4f9aa5"
+  },
+  {
+   "name": "buildings.ts:128 warunek 2",
+   "file": "tools/osm-import/src/buildings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 17,
+    "failedFiles": [
+     "tools/osm-import/test/register.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/register.test.ts > the mark of a house is the map's own where it has one, the register's where it has none, and none on a landmark by its use: AssertionError: expected [ undefined, undefined ] to deeply equal [ undefined, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 59,
+   "tests": [
+    "tools/osm-import/test/geometry.test.ts",
+    "tools/osm-import/test/register.test.ts",
+    "tools/osm-import/test/canopies.test.ts"
+   ],
+   "key": "d113682e9fdd72dd"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2253: znacznik domów z rejestru zabytków (listed) w importerze i w stanie ścian",
+  "mutacje": [
+   {
+    "nazwa": "rejestr nie oznacza domu",
+    "plik": "tools/osm-import/src/buildings.ts",
+    "tekst": "return REGISTER.has(a.id) ? { listed: true } : {};",
+    "zamiana": "return {};",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/register.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kościół z rejestru też oznaczony",
+    "plik": "tools/osm-import/src/buildings.ts",
+    "tekst": " || use === \"church\" || use",
+    "zamiana": " || use",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/register.test.ts"
+    ]
+   },
+   {
+    "nazwa": "silnik nie pyta o znacznik",
+    "plik": "packages/engine/src/renderer/mapcity/landmarks/match.ts",
+    "tekst": "(keptWalls(b) ? [[buildingKey(b), true]]",
+    "zamiana": "(b.heritage ? [[buildingKey(b), true]]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "buildings.ts:127 warunek",
+    "plik": "tools/osm-import/src/buildings.ts",
+    "tekst": "a.tags.historic !== undefined",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/osm-import/src/buildings.ts:127 a.tags.historic !== undefined → false",
+     "symbol": "listing"
+    }
+   },
+   {
+    "nazwa": "buildings.ts:128 warunek 2",
+    "plik": "tools/osm-import/src/buildings.ts",
+    "tekst": "REGISTER.has(a.id)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/osm-import/src/buildings.ts:128 REGISTER.has(a.id) → false",
+     "symbol": "listing"
+    }
+   }
+  ]
+ }
+}

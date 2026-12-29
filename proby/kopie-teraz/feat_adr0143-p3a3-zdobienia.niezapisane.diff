@@ -1,0 +1,477 @@
+diff --git a/packages/engine/src/npr/wall-lattice.ts b/packages/engine/src/npr/wall-lattice.ts
+index 1a35eda87..3cc9e1f03 100644
+--- a/packages/engine/src/npr/wall-lattice.ts
++++ b/packages/engine/src/npr/wall-lattice.ts
+@@ -12,14 +12,17 @@ export const LATTICE = {
+   /** The share of a tile the thread covers. */
+   share: 0.062,
+   /** How high the sheet is, its rails with it (m). */
+-  high: 1.27,
+-  /** The rail round it and the thread in it (m). */
+-  rail: 0.06,
++  high: 1.15,
++  /** The rail round it, how far in from the edge the thread in it lies, for the ink takes the edge itself, and that thread (m). */
++  rail: 0.1,
++  core: 0.062,
+   line: 0.026,
+-  /** The lacquer's light by night and by day, of the thread's; the ground's hue and how much of the light hangs before it. */
+-  lacquer: [0.46, 0.62],
++  /** The lacquer's light by night and by day, of the thread's, and how much paler than it; the ground's hue by day, and by night how much of the light is on it and how little of the street's own: the lamps made it as light as the ribs. */
++  lacquer: [0.56, 0.62],
++  pale: 0.3,
+   ground: "#26384a",
+-  breath: [0.16, 0.05],
++  haze: 0.22,
++  breath: [0.82, 0.05],
+   /** How dark a rib's shade on the ground is and how far it falls (m). */
+   shade: 0.45,
+   fall: 0.05,
+@@ -49,13 +52,13 @@ vec3 wearLattice(vec2 p, vec2 hs, vec3 c, vec2 lamp, float px, vec2 qx, vec2 qy,
+   float thread = smoothstep(${f(L.thread)} - soft, ${f(L.thread)} + min(soft, 0.05), rib) * seen;
+   float edge = min(hs.x - abs(p.x), hs.y - abs(p.y));
+   float rail = 1.0 - smoothstep(-s, s, edge - ${f(L.rail)});
+-  float core = 1.0 - smoothstep(-s, s, abs(hs.y - abs(p.y) - ${f(L.rail / 2)}) - ${f(L.line / 2)});
++  float core = 1.0 - smoothstep(-s, s, abs(hs.y - abs(p.y) - ${f(L.core)}) - ${f(L.line / 2)});
+   band = max(band, rail);
+   thread = mix(thread, core, rail);
+   float lacquer = mix(${f(L.lacquer[1])}, ${f(L.lacquer[0])}, night);
+-  vec3 lit = mix(c * vec3(0.86, 1.0, 1.04) * lacquer, mix(c, vec3(1.0), 0.18), thread);
++  vec3 lit = mix(mix(c, vec3(1.0), ${f(L.pale)}) * lacquer, mix(c, vec3(1.0), 0.18), thread);
+   float breath = mix(${f(L.breath[1])}, ${f(L.breath[0])}, night);
+-  wearGlow = vec4(mix(c * 0.55, lit, band), max(band, breath));
++  wearGlow = vec4(mix(c * ${f(L.haze)}, lit, band), max(band, breath));
+   return vec3(${ground}) * (1.0 - ${f(L.shade)} * smoothstep(${f(L.band)} - soft, ${f(L.band)} + soft, over));
+ }
+ 
+diff --git a/packages/engine/src/npr/wall-net.ts b/packages/engine/src/npr/wall-net.ts
+index c774a256c..61249444e 100644
+--- a/packages/engine/src/npr/wall-net.ts
++++ b/packages/engine/src/npr/wall-net.ts
+@@ -26,6 +26,8 @@ export const WALL_NET = {
+   belt: { sight: [0.062, 0.085], frame: [0.07, 0.1], least: 1.3, from: [0.02, 0.042], bold: 2.1 },
+   /** How much of all of it the calm houses have. */
+   calm: 1.75,
++  /** And a warm house from where its ribs lose their edges: red on red by night, they were lost from across the square. */
++  warm: 1.55,
+   /** The tracks: their steel, how bright, a node's ring (m). */
+   steel: [0.72, 0.8, 0.9],
+   track: 2.4,
+diff --git a/packages/engine/src/npr/wall-wear.ts b/packages/engine/src/npr/wall-wear.ts
+index e2a4ef4af..60882ead0 100644
+--- a/packages/engine/src/npr/wall-wear.ts
++++ b/packages/engine/src/npr/wall-wear.ts
+@@ -213,6 +213,8 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+   float rows = mod(places, ${f(WALL_CODE.rows)});
+   bool under2 = mod(floor(places / ${f(WALL_CODE.rows)}), 2.0) > 0.5;
+   bool tracks = mod(floor(places / ${f(2 * WALL_CODE.rows)}), 2.0) > 0.5;
++  bool whole2 = tracks && under2;
++  under2 = under2 && !tracks;
+   float floors = floor(places / ${f(4 * WALL_CODE.rows)});
+   float kept = clamp(1.0 - state, 0.0, 1.0);
+   float calm = 1.0 - smoothstep(${two(W.calm.from)}, hue.b / max(hue.r, 0.001));
+@@ -344,14 +346,14 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+ 
+   // The net, in whole fields between the windows or under them.
+   vec2 fp; vec2 fs; vec2 way;
+-  float motif = windows && bays > 0.5 && rows > 0.5 && !${muralPlain("vWorldPos")} ? wearField(q, pane, bay, bays, storey, ground, rows, under2, tracks, fp, fs, way) : 0.0;
++  float motif = windows && bays > 0.5 && rows > 0.5 && !${muralPlain("vWorldPos")} ? wearField(q, pane, bay, bays, storey, ground, rows, under2, tracks && !whole2, fp, fs, way) : 0.0;
+   vec2 field = motif > 0.0 ? netField(fp, fs, motif, way, lamp, px, qx, qy) : vec2(1.0, 0.0);
+   float off2 = motif > 0.0 ? max(abs(fp.x) - fs.x, abs(fp.y) - fs.y) : 9.0;
+   wearWall = 1.0;
+   wearDeep = laid.y;
+   if (field.y > 0.0) {
+     // On one even tone of the coat, seen through the power the night takes off a drawing.
+-    float drawn2 = mix(1.0, field.x, mix(1.0, ${f(WALL_NET.calm)}, calm));
++    float drawn2 = mix(1.0, field.x, max(mix(1.0, ${f(WALL_NET.calm)}, calm), mix(1.0, ${f(WALL_NET.warm)}, wearWarm * night * smoothstep(${two(WALL_NET.fine)}, max(px.x, px.y)))));
+     k = mix(k, vec3(plain * dusky * pow(drawn2, ${f(FILM.gamma)} / power)), field.y);
+     wearDeep = mix(wearDeep, clamp(1.35 - drawn2, 0.0, 1.0), field.y);
+   }
+diff --git a/packages/engine/src/npr/worn-mark.ts b/packages/engine/src/npr/worn-mark.ts
+index 1b81438b5..bef18caaf 100644
+--- a/packages/engine/src/npr/worn-mark.ts
++++ b/packages/engine/src/npr/worn-mark.ts
+@@ -36,7 +36,7 @@ export interface WallCode {
+   readonly rows: number;
+   /** Where in a storey: between the windows, or under their sills. */
+   readonly under: boolean;
+-  /** A stretch with metal tracks from a field to a panel. */
++  /** A stretch with metal tracks from a field to a panel; with `under`, for none under a sill has them, out of a field that keeps all its motifs. */
+   readonly tracks?: boolean;
+   /** How many storeys there are over the ground floor, up to 3: where the cornice is. */
+   readonly floors: number;
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/balcony.ts b/packages/engine/src/renderer/mapcity/facade2077/balcony.ts
+index 9f7921098..c73f7bfd9 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/balcony.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/balcony.ts
+@@ -68,13 +68,11 @@ export const balcony = (fr: Front, u0: number, u1: number, y: number, look: Balc
+     return;
+   }
+   const wide = u1 - u0;
+-  // Wrought iron is near black; three broad consoles carry a long one.
+-  const iron = look.band ? scaled(colors.metal, 0.42) : colors.metal;
+-  const n = look.band ? 3 : Math.max(2, Math.round(wide / 1.3) + 1);
++  const n = Math.max(2, Math.round(wide / 1.3) + 1);
+   for (let k = 0; k < n; k++) {
+     const u = u0 + 0.12 + ((wide - 0.24) * k) / (n - 1);
+     if (!look.leaves) {
+-      scrolled(fr, Math.min(Math.max(u, u0 + 0.1), u1 - 0.1), look.band ? 0.3 : 0.17, y - SLAB, BRACKET, out * 0.8, colors.stucco);
++      scrolled(fr, Math.min(Math.max(u, u0 + 0.1), u1 - 0.1), 0.17, y - SLAB, BRACKET, out * 0.8, colors.stucco);
+       continue;
+     }
+     // A bracket: deep under the slab, thin at the wall's foot of it.
+@@ -83,8 +81,8 @@ export const balcony = (fr: Front, u0: number, u1: number, y: number, look: Balc
+   }
+   // The rails, round the three sides.
+   for (const [v0, v1] of [[y + 0.06, y + 0.11], [y + RAIL, y + RAIL + 0.06]] as const) {
+-    fr.box("balcony", u0, u1, v0, v1, out, iron, { from: out - 0.05, faces: "tb" });
+-    for (const [u, s] of [[u0, 1], [u1, -1]] as const) fr.box("balcony", Math.min(u, u + s * 0.04), Math.max(u, u + s * 0.04), v0, v1, out - 0.05, iron, { faces: "lrt" });
++    fr.box("balcony", u0, u1, v0, v1, out, colors.metal, { from: out - 0.05, faces: "tb" });
++    for (const [u, s] of [[u0, 1], [u1, -1]] as const) fr.box("balcony", Math.min(u, u + s * 0.04), Math.max(u, u + s * 0.04), v0, v1, out - 0.05, colors.metal, { faces: "lrt" });
+   }
+   const bars = Math.round(wide / look.bars);
+   for (let k = 0; k <= bars; k++) {
+@@ -92,23 +90,22 @@ export const balcony = (fr: Front, u0: number, u1: number, y: number, look: Balc
+     const o = out - 0.015;
+     // Every fourth bar is a post, wider than the others.
+     const half = k % 4 === 0 ? 0.045 : 0.03;
+-    fr.face([[u - half, y, o], [u + half, y, o], [u + half, y + RAIL, o], [u - half, y + RAIL, o]], [0, 0, 1], iron);
++    fr.face([[u - half, y, o], [u + half, y, o], [u + half, y + RAIL, o], [u - half, y + RAIL, o]], [0, 0, 1], colors.metal);
+   }
+   const deep = Math.max(2, Math.round(out / look.bars));
+   for (const [u, s] of [[u0 + 0.01, -1], [u1 - 0.01, 1]] as const) {
+     for (let k = 0; k < deep; k++) {
+       const o = 0.05 + ((out - 0.1) * k) / deep;
+-      fr.face([[u, y, o], [u, y, o + 0.06], [u, y + RAIL, o + 0.06], [u, y + RAIL, o]], [s, 0, 0], iron);
++      fr.face([[u, y, o], [u, y, o + 0.06], [u, y + RAIL, o + 0.06], [u, y + RAIL, o]], [s, 0, 0], colors.metal);
+     }
+   }
+   if (look.band) {
+-    fr.box("balcony", u0, u1, y + 0.3, y + 0.34, out, iron, { from: out - 0.05, faces: "" });
+-    // A curl of iron to every second bar's gap, one up and the next down: two bent bands.
+-    const m = Math.round(wide / 0.4);
++    fr.box("balcony", u0, u1, y + 0.3, y + 0.34, out, colors.metal, { from: out - 0.05, faces: "" });
++    const m = Math.round(wide / 0.36);
++    // Lozenges over it, one to every third bar.
+     for (let k = 0; k < m; k++) {
+-      const [u, up] = [u0 + ((k + 0.5) * wide) / m, k % 2 ? 1 : -1];
+-      const curl = [[-0.17, -0.2, 0.024], [-0.13, 0.12, 0.026], [0.02, 0.2, 0.028], [0.12, 0.06, 0.026], [0.03, -0.04, 0.024]] as const;
+-      fr.ribbon(curl.map(([x, v, r], i) => { const e = i === 0 || i === 1 || i === 3; return [[u + x - (e ? r : 0), y + 0.62 + up * (v - (e ? 0 : r)), out + 0.004], [u + x + (e ? r : 0), y + 0.62 + up * (v + (e ? 0 : r)), out + 0.004]] as const; }), iron);
++      const u = u0 + ((k + 0.5) * wide) / m;
++      fr.face([[u - 0.13, y + 0.62, out], [u, y + 0.42, out], [u + 0.13, y + 0.62, out], [u, y + 0.82, out]], [0, 0, 1], colors.metal);
+     }
+   }
+   if (look.lamp) fr.box("glow", u0 + 0.2, u1 - 0.2, y + 0.02, y + 0.07, 0.05, colors.glow, { faces: "t" });
+@@ -121,24 +118,50 @@ export const GUARD = { from: 0.18, out: 0.28, high: 0.62, side: 0.16 } as const;
+ /** The bounds of a guard before a pane, its floor under the window's sill. */
+ export const guardBounds = (g: { readonly u0: number; readonly u1: number; readonly y0: number }) => ({ u0: g.u0 - GUARD.side, u1: g.u1 + GUARD.side, y0: g.y0 - 0.2, y1: g.y0 + GUARD.high });
+ 
++/** How far a curl of a wrought guard goes from its middle along and up, and half its band there (m). */
++const CURL = [[-0.17, -0.15, 0.022], [-0.13, 0.08, 0.024], [0.01, 0.16, 0.024], [0.12, 0.05, 0.024], [0.04, -0.05, 0.02]] as const;
++
++/** Iron curls in a row from `u0` to `u1` round the height `y`, one up and the next down. */
++const curls = (fr: Front, u0: number, u1: number, y: number, out: number, iron: Rgba): void => {
++  const n = Math.round((u1 - u0) / 0.4);
++  for (let k = 0; k < n; k++) {
++    const [u, up] = [u0 + ((k + 0.5) * (u1 - u0)) / n, k % 2 ? 1 : -1];
++    fr.ribbon(CURL.map(([x, v, r], i) => {
++      // Across its way: along the wall on the way up and down, up it over the bend.
++      const [a, b] = i === 2 ? [0, r] : i === 4 ? [0, -r] : i === 3 ? [r, 0] : [-r, 0];
++      return [[u + x + a, y + up * (v + b), out], [u + x - a, y + up * (v - b), out]] as const;
++    }), iron, false, fr.gilded);
++  }
++};
++
+ /** A window's guard: a shelf under the sill, a rail and bars before the pane, and what grows in it. */
+ export const guard = (fr: Front, g: { readonly u0: number; readonly u1: number; readonly y0: number }, look: BalconyLook, colors: FrontColors, seed: number, lite: boolean): void => {
+   const { u0, u1, y0, y1 } = guardBounds(g);
+   const { from, out } = GUARD;
+   fr.keep("guard", u0, u1, y0, y1, from, out);
+-  fr.box("guard", u0, u1, y0, y0 + 0.07, out, colors.metal);
+-  fr.box("guard", u0, u1, y1 - 0.06, y1, out, colors.metal, { from: out - 0.05, faces: "tb" });
++  // A wrought one is near black, and keeps its own colour: the neons painted it as pink as a toy's.
++  const iron = look.band ? scaled(colors.metal, 0.5) : colors.metal;
++  fr.box("guard", u0, u1, y0, y0 + 0.07, out, look.band ? colors.stucco : iron);
++  fr.box("guard", u0, u1, y1 - 0.06, y1, out, iron, { from: out - 0.05, faces: "tb" });
+   if (lite) return;
+-  for (const u of [u0, u1 - 0.05]) fr.box("guard", u, u + 0.05, y0 + 0.07, y1, out, colors.metal, { from, faces: "lr" });
++  for (const u of [u0, u1 - 0.05]) fr.box("guard", u, u + 0.05, y0 + 0.07, y1, out, iron, { from, faces: "lr" });
+   const bars = Math.round((u1 - u0) / look.bars);
+   for (let k = 1; k < bars; k++) {
+     const u = u0 + ((u1 - u0) * k) / bars;
+-    fr.box("guard", u - 0.03, u + 0.03, y0 + 0.07, y1 - 0.06, out - 0.01, colors.metal, { from: out - 0.05, faces: "" });
++    if (!look.band) {
++      fr.box("guard", u - 0.03, u + 0.03, y0 + 0.07, y1 - 0.06, out - 0.01, iron, { from: out - 0.05, faces: "" });
++      continue;
++    }
++    const half = k % 4 === 0 ? 0.03 : 0.018;
++    fr.keep("guard", u - half, u + half, y0 + 0.07, y1 - 0.06, out - 0.05, out - 0.01);
++    fr.face([[u - half, y0 + 0.07, out - 0.01], [u + half, y0 + 0.07, out - 0.01], [u + half, y1 - 0.06, out - 0.01], [u - half, y1 - 0.06, out - 0.01]], [0, 0, 1], iron, { meta: fr.gilded });
+   }
+   if (look.band) {
+-    fr.box("guard", u0, u1, y0 + 0.3, y0 + 0.34, out, colors.metal, { from: out - 0.05, faces: "" });
++    fr.face([[u0, y0 + 0.2, out], [u1, y0 + 0.2, out], [u1, y0 + 0.235, out], [u0, y0 + 0.235, out]], [0, 0, 1], iron, { meta: fr.gilded });
++    curls(fr, u0 + 0.06, u1 - 0.06, y0 + 0.5, out + 0.004, iron);
++    // Broad consoles of stone, off the middle, where the pier's tracks have their panel.
+     const n = Math.max(2, Math.round((u1 - u0) / 1.4) + 1);
+-    for (let k = 0; k < n; k++) scrolled(fr, u0 + 0.12 + ((u1 - u0 - 0.24) * k) / (n - 1), 0.17, y0, 0.3, out * 0.9, colors.stucco);
++    for (let k = 0; k < n; k++) scrolled(fr, u0 + 0.16 + ((u1 - u0 - 0.32) * k) / (n - 1), 0.28, y0, 0.3, out * 0.95, colors.stucco);
+   }
+   if (look.leaves) leaves(fr, u0, u1, y1 - RAIL, out, look.leaves, seed);
+ };
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/cartouche.ts b/packages/engine/src/renderer/mapcity/facade2077/cartouche.ts
+index 2aa33a449..51203a4db 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/cartouche.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/cartouche.ts
+@@ -73,7 +73,8 @@ const DEPTH = { ground: 0.8, rich: 0.62, field: 0.13, stone: 1.08 } as const;
+ export const cartouche = (fr: Front, u: number, y: number, h: number, colors: FrontColors, rich: boolean, lite = false, before = 0): void => {
+   const s = h / 2;
+   const [a, b] = [0.4 * s, 0.52 * s];
+-  const color = colors.stucco;
++  // A small one is a pale stone on a dark wall, or from across the square it was a lamp.
++  const color = rich ? colors.stucco : dimmed(colors.stucco, 1.3);
+   const [ground, field] = [dimmed(colors.stucco, rich ? DEPTH.rich : DEPTH.ground), dimmed(colors.stucco, rich ? DEPTH.stone : DEPTH.field)];
+   // The ground: the skin's wavy edge, its rim rounded over; before the old string course, which cut it in two.
+   const n = lite ? (rich ? 14 : 8) : rich ? 20 : 16;
+@@ -121,8 +122,8 @@ export const cartouche = (fr: Front, u: number, y: number, h: number, colors: Fr
+   fr.keep("crest", u - wide, u + wide, y - CREST.down * h, y + CREST.up * h, 0, base + CREST.out * s);
+ };
+ 
+-/** A door the cartouche goes over: its opening's sides and what stands over it already ends. */
+-export interface CrestDoor { readonly u0: number; readonly u1: number; readonly over: number }
++/** A door the cartouche goes over: its opening's sides and what stands over it already ends; `cut`: a plate covers the panes it cut. */
++export interface CrestDoor { readonly u0: number; readonly u1: number; readonly over: number; readonly cut?: boolean }
+ 
+ /** As big as there is room for, as near over the door's middle as the signs leave it, under the window over it; its place is held before the ledge, which breaks round it. */
+ export const crestOver = (fr: Front, d: CrestDoor, colors: FrontColors, lite: boolean): boolean => {
+@@ -133,10 +134,14 @@ export const crestOver = (fr: Front, d: CrestDoor, colors: FrontColors, lite: bo
+     for (let k = 0; k < 29; k++) {
+       const u = mid + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.05;
+       const y = d.over + 0.04 + down;
+-      if (u - half < 0.1 || u + half > fr.w.length - 0.1 || !fr.open(u - half, u + half, y - down, y + up, CREST.stand + CREST.out * h * 0.5)) continue;
++      if (u - half < 0.1 || u + half > fr.w.length - 0.1 || !fr.taken.free(u - half, u + half, y - down, y + up, CREST.stand + CREST.out * h * 0.5)) continue;
++      const plated = d.cut === true && u - half > d.u0 && u + half < d.u1;
++      if (!plated && !fr.offGlass(u - half, u + half, y - down, y + up)) continue;
+       // Nor over the sill of the window over it.
+       if (fr.upper.some((g) => g.u0 - 0.25 < u + half && g.u1 + 0.25 > u - half && g.y0 - 0.12 < y + up && g.y1 > y - down)) continue;
+       cartouche(fr, u, y, h, colors, false, lite);
++      // It stands on a short shelf where the door is plain.
++      if (plated) fr.box("crest", u - half - 0.14, u + half + 0.14, y - down - 0.03, y - down + 0.04, 0.2, dimmed(colors.stucco, 1.3), { faces: lite ? "" : "lrb" });
+       fr.taken.hold({ what: "crest", u0: u - half - 0.02, u1: u + half + 0.02, y0: y - down, y1: y + up, from: 0, to: 0.32 });
+       return true;
+     }
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/crown.ts b/packages/engine/src/renderer/mapcity/facade2077/crown.ts
+index d86e1b429..70705910e 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/crown.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/crown.ts
+@@ -105,7 +105,7 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
+ };
+ 
+ /** The net of light all along the clinic's comb, before its posts, the pattern its walls have, drawn by the shader (P3a-3): how far out it hangs and from where over the comb's foot (m). */
+-export const NET = { out: 0.415, foot: 0.1 } as const;
++export const NET = { out: 0.415, foot: 0.22 } as const;
+ /** Half the clinic's cross and half its arm, and half the board it is lit on (m). */
+ export const CROSS = { half: 0.51, arm: 0.12, board: 0.63 } as const;
+ /** The clinic's sign: a lit cross on a dark board in a frame, on two legs before the fins, as high as the comb's posts let it; the board keeps it off the lights of the towers behind. */
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/inserts.ts b/packages/engine/src/renderer/mapcity/facade2077/inserts.ts
+index b1239129a..b67ade0a6 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/inserts.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/inserts.ts
+@@ -8,6 +8,7 @@ import type { FacadeDesign, FrontColors } from "./family";
+ import { type Field, fieldsOn } from "./fields";
+ import type { Front } from "./front";
+ import { type Spot, wornSpots } from "./spots";
++import { STORY } from "./story";
+ import { LEDGE, TUBE_CLEAR } from "./trim";
+ import type { WallGrid } from "./window-grid";
+ 
+@@ -54,6 +55,8 @@ const whole = (spots: readonly Spot[], u0: number, u1: number, y0: number, y1: n
+ 
+ /** The colour's alpha that asks the wall's own paint for tracks on it: `wornWalls` turns it into the wall's code. */
+ export const TRACKS = 0.91;
++/** The same where they come out of the whole field: there is the room over it. */
++export const WHOLE_TRACKS = 0.905;
+ 
+ /** How far a panel is over the head of its field and under the cornice where it is lifted off the field (m). */
+ const LIFT = { field: 0.01, cornice: 0.18 } as const;
+@@ -63,16 +66,16 @@ const ROOM = { left: 0.22, right: 0.32 } as const;
+ 
+ /**
+  * The tracks on the wall between a field's edge and a panel's, a stretch of the wall again, a hair before it: from the field's far end,
+- * for the shader draws a field under a panel a motif lower there. The middle track is lit.
++ * for the shader draws a field under a panel a motif lower there, but a `full` one. The middle track is lit.
+  */
+-const tracks = (fr: Front, u: number, f: Field, field: number, panel: number, wall: Rgba, glow: Rgba): void => {
++const tracks = (fr: Front, u: number, f: Field, field: number, panel: number, wall: Rgba, glow: Rgba, full: boolean): void => {
+   const { out, at, from, to } = INSERT.tracks;
+   // The light lies four millimetres inside its track: wider, the darkest front was over its fiftieth of light with its diodes.
+   const line = INSERT.tracks.line - 0.004;
+   const s = panel > field ? 1 : -1;
+   const half = f.motif / 2 + NET_FIELD.frame + NET_FIELD.gap + 0.04;
+   const [y0, y1] = s > 0 ? [f.y0 - 0.05, panel + 0.03] : [panel - 0.03, f.y0];
+-  fr.face([[u - half, y0, out], [u + half, y0, out], [u + half, y1, out], [u - half, y1, out]], [0, 0, 1], [wall[0], wall[1], wall[2], TRACKS], { meta: fr.wallMeta });
++  fr.face([[u - half, y0, out], [u + half, y0, out], [u + half, y1, out], [u - half, y1, out]], [0, 0, 1], [wall[0], wall[1], wall[2], full ? WHOLE_TRACKS : TRACKS], { meta: fr.wallMeta });
+   fr.keep("tracks", u - ROOM.left, u + ROOM.right, Math.min(field, panel), Math.max(field, panel), 0, out);
+   // Up or down from its node, over at half a right angle, and on to the panel; mitred, or an end stood out at each turn.
+   const before = out + 0.006;
+@@ -95,6 +98,9 @@ const tracks = (fr: Front, u: number, f: Field, field: number, panel: number, wa
+   }
+ };
+ 
++/** The least the tracks out of a whole field are long (m): over their slant. */
++const SHORT_TRACKS = 0.565;
++
+ /** Where a panel goes: its middle along the wall, its foot and its head, laid across or not, and the field its tracks come from. */
+ const servicePanel = (fr: Front, g: WallGrid, d: FacadeDesign, fields: readonly Field[], colors: FrontColors, spots: readonly Spot[]): number | null => {
+   const { half, high, out } = INSERT.panel;
+@@ -110,13 +116,15 @@ const servicePanel = (fr: Front, g: WallGrid, d: FacadeDesign, fields: readonly
+     const u = f.at * g.bay;
+     const [w, h] = wide ? [high, half] : [half, high];
+     const over = fields.find((x) => x.at === f.at && x.row === f.row + 1);
+-    const edge = hung ? f.y0 : f.y1 - (f.count > 1 ? f.motif : 0);
++    // Beside the goat's cartouche the fields stand in one line, all of them whole, their tracks short.
++    const full = !hung && STORY[d.id]?.goat === true;
++    const edge = hung ? f.y0 : f.y1 - (f.count > 1 && !full ? f.motif : 0);
+     const head = hung ? edge : over ? over.y0 - PANEL_ROOM.field : eaves - PANEL_ROOM.cornice;
+     const most = Math.min(t.most, head - 2 * h - edge);
+     // Short of the cornice it stood on the head of its own field: up off it, where there is the room.
+     const lifted = f.y1 + LIFT.field - edge;
+     const lift = !over && most < lifted ? [lifted] : [];
+-    for (const long of hung ? [t.most, PANEL_ROOM.long, 0.8, t.least] : [...lift, most]) {
++    for (const long of hung ? [t.most, PANEL_ROOM.long, 0.8, t.least] : [...lift, ...(full ? [most, most - 0.1, SHORT_TRACKS] : [most])]) {
+       const [y0, y1] = hung ? [edge - long - 2 * h, edge - long] : [edge + long, edge + long + 2 * h];
+       if (long < t.least - 0.12 || y0 < ledge || y1 > eaves - (long === lifted ? LIFT.cornice : PANEL_ROOM.cornice) + 0.001) continue;
+       const near = hung ? y1 : y0;
+@@ -124,7 +132,7 @@ const servicePanel = (fr: Front, g: WallGrid, d: FacadeDesign, fields: readonly
+       const [a, b] = [Math.min(edge, near), Math.max(edge, near)];
+       if (!free(u, w, y0, y1) || !fr.open(u - ROOM.left, u + ROOM.right, a, b, t.out) || built(fr, u - ROOM.left, u + ROOM.right, a, b) || !whole(spots, u - ROOM.left, u + ROOM.right, a, b)) continue;
+       plate(fr, "panel", u, y0, y1, w, out, colors.metal, "lrt", { wide });
+-      tracks(fr, u, f, edge, near, hexColor(fr.f.style.plaster), colors.glow);
++      tracks(fr, u, f, edge, near, hexColor(fr.f.style.plaster), colors.glow, full);
+       return u;
+     }
+   }
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/ornament.ts b/packages/engine/src/renderer/mapcity/facade2077/ornament.ts
+index bc2a86271..4bd319c15 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/ornament.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/ornament.ts
+@@ -64,6 +64,6 @@ export const lattice = (fr: Front, part: string, u0: number, u1: number, y0: num
+     fr.keep("glow", cu - s, cu + s, cy - s, cy + s, out - 0.005, out, true);
+   }
+   // Its upper rail is the light along the crown's top.
+-  fr.keep("line", u0, u1, y1 - LATTICE.rail, y1, out - 0.012, out);
+-  for (const y of [y0, y1 - LATTICE.rail]) fr.keep("glow", u0, u1, y + (LATTICE.rail - LATTICE.line) / 2, y + (LATTICE.rail + LATTICE.line) / 2, out - 0.005, out, true);
++  fr.keep("line", u0, u1, y1 - LATTICE.core - LATTICE.line / 2, y1, out - 0.012, out);
++  for (const y of [y0 + LATTICE.core, y1 - LATTICE.core]) fr.keep("glow", u0, u1, y - LATTICE.line / 2, y + LATTICE.line / 2, out - 0.005, out, true);
+ };
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/plan-near.ts b/packages/engine/src/renderer/mapcity/facade2077/plan-near.ts
+index f3b24fd23..21d9eaa28 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/plan-near.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/plan-near.ts
+@@ -175,7 +175,8 @@ const hangOrGuard = (k: Work, bay: number, row: number, look: BalconyLook, bays
+   const { fr } = k;
+   const [first, last] = [bay, bay + bays - 1].map((c) => fr.upper.find((x) => x.bay === c && x.row === row));
+   if (!first || !last) return;
+-  const g = { u0: first.u0, u1: last.u1, y0: first.y0 };
++  // The clinic's a hand's breadth higher: under it a pier has a whole field, its tracks and their panel.
++  const g = { u0: first.u0, u1: last.u1, y0: first.y0 + (look.band ? 0.04 : 0) };
+   const b = guardBounds(g);
+   if (b.u0 < 0.1 || b.u1 > fr.w.length - 0.1 || !fr.taken.free(b.u0, b.u1, b.y0, b.y1, GUARD.out)) return;
+   guard(fr, g, look, k.colors, k.d.layout * 977 + bay * 31 + row * 7 + fr.f.b.look, k.lite);
+@@ -296,7 +297,7 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
+   const openings = openingsOn(fr, doors);
+   for (const o of openings) {
+     if (story?.goat) portico(fr, o, colors, lite);
+-    else crestOver(fr, { u0: o.u0, u1: o.u1, over: doorOver(d.family, o.top) }, colors, lite);
++    else crestOver(fr, { u0: o.u0, u1: o.u1, over: doorOver(d.family, o.top), cut: o.cut }, colors, lite);
+   }
+   if (story?.goat) lightbox(fr, colors, lite);
+   BUILD[d.family](k);
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/portal.ts b/packages/engine/src/renderer/mapcity/facade2077/portal.ts
+index ca64a474d..d26a79e0e 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/portal.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/portal.ts
+@@ -92,6 +92,8 @@ export const portico = (fr: Front, o: Opening, colors: FrontColors, lite: boolea
+   }
+   fr.box("beam", mid - long, mid + long, y0, y1, beam.out, colors.stucco, { faces: lite ? "b" : "lrb" });
+   fr.box("beam", mid - long - beam.reach, mid + long + beam.reach, y1, top, beam.lip, colors.stucco, { faces: lite ? "b" : "lrtb" });
++  // A phone's frame round the door leaves a strip of the panes behind it to be seen under the beam.
++  if (lite) fr.box("portal", mid - half, mid + half, o.top, y0, 0.03, scaled(colors.stucco, 0.6), { faces: "" });
+   frieze(fr, mid - half + 0.04, mid + half - 0.04, y0 + 0.04, y1 - 0.035, beam.out + 0.006);
+   // Behind the cartouche the wall is whole again, where the ledge and the old string course end.
+   fr.box("beam", mid - r.gap - 0.04, mid + r.gap + 0.04, top, top + r.rise + 0.1, CREST.stand, colors.stone, { faces: lite ? "" : "t" });
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/worn.ts b/packages/engine/src/renderer/mapcity/facade2077/worn.ts
+index 9a6ebbb31..ea9854496 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/worn.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/worn.ts
+@@ -6,7 +6,7 @@ import { designOf } from "./assigned";
+ import { frontColors } from "./family";
+ import { fieldPlan } from "./fields";
+ import { shaded } from "./front";
+-import { TRACKS } from "./inserts";
++import { TRACKS, WHOLE_TRACKS } from "./inserts";
+ import { wallState } from "./state";
+ import { wallGrid } from "./window-grid";
+ 
+@@ -35,7 +35,8 @@ export const wornWalls = (sink: MeshSink, from: number, f: FacadeFrame): void =>
+   const plain: readonly Rgba[] = [hexColor(f.style.plaster), hexColor(f.style.trim)];
+   const paint = (i: number, c: Rgba): boolean => c.every((x, k) => Math.abs(x - sink.colors[4 * i + k]!) < NEAR.paint);
+   const code = { state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((w) => wallGrid(f, w)?.rows ?? 0)) };
+-  const [open, tracked] = [wallAlpha(code), wallAlpha({ ...code, tracks: true })];
++  const open = wallAlpha(code);
++  const tracked = [[TRACKS, wallAlpha({ ...code, tracks: true })], [WHOLE_TRACKS, wallAlpha({ ...code, tracks: true, under: true })]] as const;
+   const plinth = hexColor(f.style.plinth);
+   const pipes = drainpipes(f);
+   /** The mark of the wall a vertex lies on: its length and its pipe. */
+@@ -52,9 +53,10 @@ export const wornWalls = (sink: MeshSink, from: number, f: FacadeFrame): void =>
+   for (let i = from; i < sink.vertexCount; i++) {
+     if (sink.uvs2[2 * i + 1]! >= WORN_MARK) continue;
+     const wall = metaStorey(sink.uvs2[2 * i]!) > 0;
+-    if (wall && plain.some((c) => paint(i, [c[0], c[1], c[2], TRACKS]))) {
++    const track = wall ? tracked.find(([flag]) => plain.some((c) => paint(i, [c[0], c[1], c[2], flag]))) : undefined;
++    if (track) {
+       sink.uvs2[2 * i + 1]! += WORN_MARK * wallMark(i);
+-      sink.colors[4 * i + 3] = tracked;
++      sink.colors[4 * i + 3] = track[1];
+     } else if (own.some((c) => paint(i, c))) sink.uvs2[2 * i + 1]! += WORN_MARK * (d.overlit ? 2 : 1);
+     else if (plain.some((c) => paint(i, c))) {
+       sink.uvs2[2 * i + 1]! += WORN_MARK * (wall ? wallMark(i) : 1);
+diff --git a/packages/engine/test/facade2077-inserts.test.ts b/packages/engine/test/facade2077-inserts.test.ts
+index 287ed3e92..7a42023dc 100644
+--- a/packages/engine/test/facade2077-inserts.test.ts
++++ b/packages/engine/test/facade2077-inserts.test.ts
+@@ -8,6 +8,7 @@ import { frontColors } from "../src/renderer/mapcity/facade2077/family";
+ import { fieldPlan, fieldsOn } from "../src/renderer/mapcity/facade2077/fields";
+ import { type Block, Front, shaded } from "../src/renderer/mapcity/facade2077/front";
+ import { TRACKS, inserts } from "../src/renderer/mapcity/facade2077/inserts";
++import { STORY } from "../src/renderer/mapcity/facade2077/story";
+ import { planFronts2077 } from "../src/renderer/mapcity/facade2077/plan-near";
+ import { wornSpots } from "../src/renderer/mapcity/facade2077/spots";
+ import { BARE_STATE, CENTER_STATE, wallState } from "../src/renderer/mapcity/facade2077/state";
+@@ -50,7 +51,7 @@ describe("the electronics let into the fronts", () => {
+       "w67499283 service 6.18:7.2-7.6, tracks 6.23:7.6-8.9",
+       "w67499274 service 1.21:5.6-6.2, sensor 6.05:5.59-5.72",
+       "w67499276 service 2.54:5.64-6.04, tracks 2.59:4.49-5.64, sensor 1.27:5.51-5.64",
+-      "w67499277 belt 1.19:2.95-3.39, service 3.1:6.32-6.72, tracks 3.15:5.02-6.32, channel 0.25:3.76-11.92",
++      "w67499277 belt 1.19:2.95-3.39, service 3.1:6.37-6.77, tracks 3.15:5.81-6.37, channel 0.25:3.76-11.92",
+       "w67499278 belt 4.27:3.9-4.34, service 8.04:7.25-7.85, tracks 8.09:6.59-7.25, channel 0.25:4.71-8.08, sensor 1.34:7.56-7.69",
+       "w67498732 sensor 1.28:6.95-7.08",
+       "w67498732 service 3.59:6.64-7.04, tracks 3.64:6.03-6.64, sensor 1.8:6.95-7.08",
+@@ -318,7 +319,8 @@ describe("the marks of a worn wall", () => {
+       if (!g) continue;
+       const pipe = drainpipes(f).find((p) => p.wall === w);
+       const want = 1 + 3 * g.bays + (!pipe ? 0 : pipe.u < w.length / 2 ? 1 : 2);
+-      const code = wallAlpha({ state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((v) => wallGrid(f, v)?.rows ?? 0)), tracks: true });
++      // The clinic's come out of a whole field (`STORY`).
++      const code = wallAlpha({ state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((v) => wallGrid(f, v)?.rows ?? 0)), tracks: true, ...(STORY[d.id]?.goat ? { under: true } : {}) });
+       const runs = blocks.filter((b) => b.part === "tracks").length;
+       const marks: number[] = [];
+       for (let i = 0; i < sink.vertexCount; i++) {
+@@ -356,7 +358,7 @@ describe("the marks of a worn wall", () => {
+     expect(stucco).toBeGreaterThan(100);
+     const alphas = Array.from({ length: sink.vertexCount }, (_, i) => sink.colors[4 * i + 3]!);
+     expect(alphas).not.toContain(TRACKS);
+-    const codes = new Set(clinicCell().fronts.map(({ f, d }) => wallAlpha({ state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((v) => wallGrid(f, v)?.rows ?? 0)), tracks: true })));
++    const codes = new Set(clinicCell().fronts.map(({ f, d }) => wallAlpha({ state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((v) => wallGrid(f, v)?.rows ?? 0)), tracks: true, ...(STORY[d.id]?.goat ? { under: true } : {}) })));
+     const runs = built().all.flatMap((b) => b.blocks.filter((x) => x.part === "tracks")).length;
+     expect(runs).toBeGreaterThan(8);
+     expect(alphas.filter((a) => codes.has(a))).toHaveLength(4 * runs);
