@@ -1,0 +1,3 @@
+import { it } from "vitest";
+import { knockdownFrame } from "../src/renderer/clips/knockdown-clips";
+it("h", () => { for (let e = 3.6; e < 4; e += 1 / 30) { const f = knockdownFrame(e)!; console.log("H", e.toFixed(1), f.w.toFixed(2), f.frame.hips.asArray().map((v) => v.toFixed(3)).join(" "), "tilt", (2 * Math.acos(Math.abs(f.frame.chest.w)) * 57.3).toFixed(0)); } });

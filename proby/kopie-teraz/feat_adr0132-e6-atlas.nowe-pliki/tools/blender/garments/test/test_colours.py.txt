@@ -19,7 +19,7 @@ from glb import Glb  # noqa: E402
 
 PATH = os.path.join(HERE, '..', '..', '..', '..', 'packages', 'engine', 'test', 'whole-figure.glb')
 BLACK = 20  # of 255, the brightest channel: the darkest drawn on purpose is 25, a seam under a fold of the trousers (G-474)
-NEAR = 14  # of 255: how far the middle colour of a garment may be from its card's, a little shadow in it
+SHADED, HUE = .8, .03  # the middle colour of a garment, of its card's: how dark its shadows may make it (the shirt's yoke lies under the apron: .84), and how far apart its channels
 PLACES = np.array([(a, b, 1 - a - b) for a in (.1, .3, .5, .7) for b in (.1, .3, .5, .7) if a + b < .95])
 
 
@@ -63,8 +63,10 @@ class Colours(unittest.TestCase):
             want = np.array([int(told[i:i + 2], 16) for i in (1, 3, 5)])
             got, = (middle(*v) for (mesh, _), v in self.seen.items() if mesh.endswith('_' + key))
             with self.subTest(key, got=got.tolist(), want=want.tolist()):
-                print(key,got,want)
-                self.assertLess(np.abs(got - want).max(), NEAR)
+                share = got / want
+                self.assertGreater(share.min(), SHADED)
+                self.assertLess(share.max(), 1.01)
+                self.assertLess(np.ptp(share), HUE)
 
     def test_the_skin_is_lighter_than_the_shirt(self):
         face, shirt = (next(middle(*v).mean() for (mesh, m), v in self.seen.items() if mesh.startswith(k) and end in m) for k, end in (('Face', 'SKIN'), ('Ubranie_10', 'Tops')))

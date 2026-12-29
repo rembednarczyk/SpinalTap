@@ -1,28 +1,22 @@
-Naprawia: G-2202, G-2203, G-2204
+Naprawia: G-2202, G-2204
 
 **Dla gracza**
-- Radiowóz dojeżdża na Słowikowskiego: mija przy 2 m/s auto, które czekało na niego tuż obok jego drogi.
-- Na końcu ciasnego pasa obraca się w miejscu (na Kościuszki uderzał w słupek).
-- Gdy ktoś stoi przy punkcie zawracania, zawraca wcześniej i rzadziej go pcha (kontrola, 104 ustawienia w 7 miejscach: pchnięcie ponad 0,3 m 28 → 14, dojazd 62 → 98).
+- Gdy ktoś stoi przy punkcie zawracania, radiowóz zawraca wcześniej i rzadziej go pcha (kontrola, 104 ustawienia: pchnięcie ponad 0,3 m 28 → 14, dojazd 62 → 98).
+- Na końcu ciasnego pasa obraca się w miejscu.
 
-**Pomiar, 76 wezwań** (S/rad6/przed-*.txt, po3-*.txt)
+**Część G-2203:** Radiowóz dojeżdża na Słowikowskiego, gdy na końcu pasa czeka na niego osobówka: mija ją przy 2 m/s. Szersze auto nadal go blokuje.
 
-| | przed | po |
-|---|---|---|
-| dojeżdża | 63 | 66 |
-| stoi ponad 10 s | 5 | 2 |
-| uderza | 2 | 1 |
+**Pomiar, 76 wezwań** (S/rad6/przed-*.txt, po3-*.txt): dojeżdża 63 → 66, stoi ponad 10 s 5 → 2, uderza 2 → 1. Najgorzej Kościuszki (S -6, ziarno 2311): dojazd 24 → 53 s.
 
-Średni dojazd tych samych 63 wezwań: 32,6 → 33,1 s. Najgorzej Kościuszki (S -6, ziarno 2311): 24 → 53 s. Seki przy punkcie, 30 ustawień (ona0, ona9, przed rundą 2): bez dojazdu 12 → 0, przesunięta 11 → 0.
+**G-2204:** skan osi pasów zna płoty; osie bez zmian.
 
-**Runda 2:** na szerszym łuku Bajkowskiego droga skracała się krok po kroku i blokowała drugi wóz polowania W-3 (czerwone `tessen-hunt-*`). Teraz ten łuk zostaje łukiem. Skan 222 dróg: najwięcej zmian drogi w jednym miejscu 8 → 1 (S/rad5r2).
-
-**G-2204:** skan osi pasów zna płoty; osie bez zmian, żadna nie była za blisko.
-
-**Złoty ślad:** jeden w `police-unit-golden` (Szkolna, 9 kroków szybciej), przez obrót na końcu pasa.
+**Złoty ślad:** jeden w `police-unit-golden` (Szkolna, 9 kroków szybciej).
 
 **Część G-2187:** Dolna Panny Marii to słupki z łańcuchem, zostaje otwarte.
 
-**Znane:** Kapucyńska, Seki ok. 2 m od punktu: wóz zahacza słupek (ok. 2 kJ, 10 z 27 ustawień; przedtem ją pchał albo nie dojeżdżał).
+**Znane**
+- Słowikowskiego, 8 dodatkowych wezwań do 100 s (S/rad7/slow-head.txt): 6 dojeżdża; w 2 wóz ociera czekające auto (ok. 0,5-0,9 kJ na auto), raz jadąc na wezwanie, raz wracając. Pochyła jezdnia znosi go ok. 0,25 m z linii.
+- Kapucyńska, Seki ok. 2 m od punktu: wóz zahacza słupek (ok. 2 kJ, 10 z 27 ustawień).
+- Seki podchodząca w trakcie obrotu bywa przesunięta, bez obrażeń.
 
-Seki podchodząca w trakcie obrotu (sonda kontroli): bez obrażeń, ale wóz bywa, że ją przesunie albo uderzy potem w słupek lub mur, podobnie jak przed zmianą. Nie sprawdzono: e2e na tej wersji.
+**Runda 3:** testy, że mijający wóz staje przed osobą i jadącym autem dalej na drodze, oraz testy podłączeń. Kod gry bez zmian. Nie sprawdzono: e2e na tej wersji.

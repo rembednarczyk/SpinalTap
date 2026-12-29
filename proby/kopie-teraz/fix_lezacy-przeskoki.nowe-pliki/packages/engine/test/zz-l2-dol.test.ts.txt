@@ -1,0 +1,23 @@
+import { beforeAll, it } from "vitest";
+import { MELEE_KNOCKDOWN as D } from "@seki/core";
+import { startStagger } from "../src/renderer/characters";
+import { armScene } from "./arm-scene";
+import { lowest } from "./skin-low";
+const s = armScene();
+beforeAll(s.warm, 60_000);
+const O = { with: { unconscious: true } } as any, X = { with: { unconscious: true, dead: true } } as any;
+it("dol", async () => {
+  for (const c of ["seki", "goro", "ganger", "fixer", "hana", "kurosawa"]) {
+    const row: string[] = [];
+    const go = async (n: string, to: (d: any) => void, w: any, f: number) => {
+      const d = await s.dressed(c); s.go(d, {}, 10); to(d); let r = 9, a = 9, at = "";
+      for (let i = 0; i < f; i++) { s.go(d, w, 1); if (i % 2) continue; const l = lowest(d); if (l.rest < r) { r = l.rest; at = i + l.of; } a = Math.min(a, l.low); }
+      s.leave(d); row.push(`${n} ${(r * 100).toFixed(1)}@${at}/${(a * 100).toFixed(1)}`);
+    };
+    for (const t of [3.3, 3.6, 3.9, 4.2]) {
+      await go(`M${t}`, (d) => { startStagger(d.rig, D); s.go(d, {}, t * 30); }, X, 40);
+      await go(`2x${t}`, (d) => { startStagger(d.rig, D); s.go(d, {}, t * 30); startStagger(d.rig, D); }, {}, 40);
+    }
+    console.log(`DOL ${c} ` + row.join(" | "));
+  }
+}, 600_000);
