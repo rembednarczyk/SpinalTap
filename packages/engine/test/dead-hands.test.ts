@@ -60,7 +60,7 @@ describe("the hands of one dead down the knockout's way (G-2193)", () => {
       s.leave(d);
       expect(low, `${way}, into it`).toBeGreaterThan(-0.015);
       expect(Math.max(...lies), `${way}, over it`).toBeLessThan(0.025);
-      expect(fast, `${way}, a wrist in a frame`).toBeLessThan(0.3);
+      expect(fast, `${way}, a wrist in a frame`).toBeLessThan(0.26);
     }
   });
 });
