@@ -123,6 +123,36 @@ export class Front {
     }
   }
 
+  /** A rounded sheet through its rows of corners, as many in each; its normals are its own at every corner, so the light turns on it. `closed`: each row back to its first. */
+  shell(rows: readonly (readonly Corner[])[], color: Rgba, closed = false): void {
+    const { w, sink: s, dx, dz } = this;
+    const [first, m, last] = [s.vertexCount, rows[0]!.length, rows.length - 1];
+    const normals: { x: number; y: number; z: number }[] = [];
+    for (const [j, row] of rows.entries()) for (const [i, [u, y, out]] of row.entries()) {
+      const [a, b] = closed ? [row[(i + m - 1) % m]!, row[(i + 1) % m]!] : [row[Math.max(i - 1, 0)]!, row[Math.min(i + 1, m - 1)]!];
+      const [c, d] = [rows[Math.max(j - 1, 0)]![i]!, rows[Math.min(j + 1, last)]![i]!];
+      const [p, q] = [[b[0] - a[0], b[1] - a[1], b[2] - a[2]], [d[0] - c[0], d[1] - c[1], d[2] - c[2]]] as const;
+      const k = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]] as const;
+      const l = (k[2] < 0 ? -1 : 1) * (Math.hypot(...k) || Infinity);
+      const [nu, ny, no] = l === Infinity || l === -Infinity ? [0, 0, 1] : [k[0] / l, k[1] / l, k[2] / l];
+      const n = { x: dx * nu + w.nx * no, y: ny, z: dz * nu + w.nz * no };
+      normals.push(n);
+      s.positions.push(w.a.x + dx * u + w.nx * out, this.f.b.base + y, w.a.z + dz * u + w.nz * out);
+      s.normals.push(n.x, n.y, n.z);
+      s.colors.push(...color);
+      s.uvs.push(u, y);
+      s.uvs2.push(...this.smooth);
+    }
+    for (let j = 0; j < last; j++) for (let i = 0; i < (closed ? m : m - 1); i++) {
+      const e = (i + 1) % m;
+      const [a, b, c, d] = [j * m + i, j * m + e, (j + 1) * m + e, (j + 1) * m + i];
+      const n = { x: normals[a]!.x + normals[c]!.x, y: normals[a]!.y + normals[c]!.y, z: normals[a]!.z + normals[c]!.z };
+      face(s, first + a, first + b, first + c, n);
+      // A last row drawn together into a point needs one.
+      if (Math.hypot(...[0, 1, 2].map((k) => rows[j + 1]![e]![k]! - rows[j + 1]![i]![k]!)) > 1e-6) face(s, first + a, first + c, first + d, n);
+    }
+  }
+
   /** A block on the wall out to `to`, its back left out; kept under `part`. */
   box(part: string, u0: number, u1: number, y0: number, y1: number, to: number, color: Rgba, { from = 0, faces = "lrtb", ends = [0, 0] }: BoxOptions = {}): void {
     const [v0, v1] = [u0 - ends[0], u1 + ends[1]];
