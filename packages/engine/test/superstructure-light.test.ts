@@ -373,7 +373,7 @@ describe("the rooms the panes are told", () => {
     }
     const plates = (type: SuperType) => {
       const { solid } = built(houses().find(({ d }) => d.type === type)!, "full");
-      return Array.from({ length: solid.vertexCount }, (_, v) => v).filter((v) => solid.uvs2[v * 2]! > 0.25 && solid.uvs2[v * 2]! < 0.75 && solid.uvs2[v * 2 + 1]! < PANE_MARK).length;
+      return Array.from({ length: solid.vertexCount }, (_, v) => v).filter((v) => solid.uvs2[v * 2] === 0.5 && solid.uvs2[v * 2 + 1]! < PANE_MARK).length;
     };
     // Two tanks of fourteen staves, four corners each, their lids as many and a hatch of eight sides and its cover: no other part of the waterworks is a wall.
     expect(plates("wodociag")).toBe(2 * (2 * 14 * 4 + 8 * 4 + 8));
