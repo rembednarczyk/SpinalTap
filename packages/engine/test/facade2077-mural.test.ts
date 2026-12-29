@@ -97,6 +97,8 @@ describe("the lines of light on it", () => {
     const ringed = out.filter((i) => Math.abs(Math.hypot(s.positions[3 * i]! - MURAL_LENS.x, s.positions[3 * i + 1]! - MURAL_LENS.y) - 0.092) < 0.05 && s.colors[4 * i]! > 0.55 && s.colors[4 * i]! < 0.62);
     expect(ringed).toHaveLength(24);
     for (const i of ringed) expect(s.colors[4 * i + 1]).toBeCloseTo(1.2, 6);
+    // And the thread, the only red: two corners at each of its points.
+    expect(out.filter((i) => Math.abs(s.colors[4 * i]! - 1.2) < 1e-6)).toHaveLength(2 * MURAL_THREAD.reduce((k, l) => k + l.length, 0));
   });
 
   it("follow the hair from nothing by her temple in at least twenty four pieces, and the arm widest at the shoulder and the elbow", () => {
@@ -131,7 +133,8 @@ describe("the lines of light on it", () => {
 
 describe("a ribbon of a front", () => {
   it("shares its corners between its pieces, faces the street, and closes on itself when asked", () => {
-    const { f, w } = clinic[0];
+    // A wall that looks askew, unlike the clinic's.
+    const { f, w } = clinicCell().fronts.flatMap((c) => c.f.walls.filter((q) => isFront(c.f, q) && Math.abs(q.nx) > 0.05 && Math.abs(q.nz) > 0.05).map((q) => ({ f: c.f, w: q })))[0]!;
     const pairs = [[[1, 1, 0.1], [1, 1.2, 0.1]], [[2, 1, 0.1], [2, 1.2, 0.1]], [[2, 3, 0.1], [2.2, 3, 0.1]]] as const;
     for (const [closed, pieces] of [[false, 2], [true, 3]] as const) {
       const s = new MeshSink();

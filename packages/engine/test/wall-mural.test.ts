@@ -165,6 +165,11 @@ describe("the floodlight over the picture", () => {
     expect(r).toBeCloseTo(0.7 * 1.8 * (1 - far / 10) ** 2 * (1 / far + (1 - 1 / far) * 0.45), 4);
   });
 
+  it("has every number of the shader's as a float: a whole one would not compile", () => {
+    expect(MURAL_LAMP_GLSL).toContain("floodFar < 10.0)");
+    expect(MURAL_LAMP_GLSL).toContain("vec3(1.0, 0.86, 0.68)");
+  });
+
   it("is warm, by night alone, and on no wall turned from it", () => {
     const [r, g, b] = flood(3, 1) as [number, number, number];
     expect([g / r, b / r]).toEqual([expect.closeTo(0.86, 5), expect.closeTo(0.68, 5)]);
