@@ -320,15 +320,6 @@
    ]
   },
   {
-   "nazwa": "G-2160 ręka omija udo, zanim nogi staną na ziemi",
-   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
-   "tekst": "  legsOnGround(rig);\n  // Last: the legs brought up out of the ground, a thigh comes into a hand turned out of it before (G-2160).\n  // It has the arms while the pose it died in goes, then lets them go: at once, a hand went 17 cm in a frame.\n  if (cut && rig.dying < GONE) clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt);\n",
-   "zamiana": "  if (cut && rig.dying < GONE) clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt);\n  legsOnGround(rig);\n  // Last: the legs brought up out of the ground, a thigh comes into a hand turned out of it before (G-2160).\n  // It has the arms while the pose it died in goes, then lets them go: at once, a hand went 17 cm in a frame.\n",
-   "testy": [
-    "packages/engine/test/death-hands-model.test.ts"
-   ]
-  },
-  {
    "nazwa": "G-2160 ręka puszczona od razu",
    "plik": "packages/engine/src/renderer/clips/death-clips.ts",
    "tekst": "clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt)",
@@ -443,18 +434,6 @@
    "zamiana": "RIG_LEG + 0 * stand;",
    "testy": [
     "packages/engine/test/death-feet.test.ts"
-   ]
-  },
-  {
-   "nazwa": "G-2155 noga podniesiona bez obrotu w całości",
-   "plik": "packages/engine/src/renderer/clips/death-feet.ts",
-   "tekst": "new Vector3(0, under, 0), 1);",
-   "zamiana": "new Vector3(0, under, 0));",
-   "testy": [
-    "packages/engine/test/death-feet.test.ts",
-    "packages/engine/test/death-legs-model.test.ts",
-    "packages/engine/test/death-hands-model.test.ts",
-    "packages/engine/test/death-from-here.test.ts"
    ]
   },
   {

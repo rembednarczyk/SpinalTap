@@ -170,7 +170,7 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
   const cut = from.get(rig)?.cut;
   if (cut && cut.w > 0) stepCut(rig, cut, dt);
   legsOnGround(rig);
-  // Last: the legs brought up out of the ground, a thigh comes into a hand turned out of it before (G-2160).
-  // It has the arms while the pose it died in goes, then lets them go: at once, a hand went 17 cm in a frame.
+  // Out of the thigh that comes ahead past a hand swinging back (G-2160): it has the arms while the pose it died in
+  // goes, then lets them go; at once, a hand went 17 cm in a frame.
   if (cut && rig.dying < GONE) clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt);
 };

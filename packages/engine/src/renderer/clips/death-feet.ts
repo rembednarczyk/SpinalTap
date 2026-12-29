@@ -22,6 +22,6 @@ export const legsOnGround = (rig: CharacterRig): void => {
   for (const side of [0, 1] as const) {
     const { ankle, boot, lies } = legOver(rig, side);
     const under = Math.max(CALF * lies - ankle, -boot);
-    if (under > 0) moveAnkle(rig, side, new Vector3(0, under, 0), 1);
+    if (under > 0) moveAnkle(rig, side, new Vector3(0, under, 0));
   }
 };
