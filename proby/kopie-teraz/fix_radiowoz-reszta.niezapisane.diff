@@ -1,62 +1,13 @@
 diff --git a/packages/sim/src/world/police-turn.ts b/packages/sim/src/world/police-turn.ts
-index 1cfcbc6b1..a06ee521f 100644
+index 6917c804c..dc90b10fc 100644
 --- a/packages/sim/src/world/police-turn.ts
 +++ b/packages/sim/src/world/police-turn.ts
-@@ -27,6 +27,24 @@ const APART = 3.6;
- /** It looks for a place by steps of this (m), and reads the way across by as much. */
- const STEP = 0.5;
- 
-+/**
-+ * Its lane turns round where it turns by more than 120 degrees (cosine) within this much of it (m): an arc tighter than its car
-+ * turns at the slowest it drives. It drives straight to the arc's top from `before` it, turns there on the spot, and is in the
-+ * lane back `past` it (m).
-+ */
-+const ROUND = { cos: -0.5, within: 4, before: 4, past: 5 } as const;
-+
-+/** The top of the next such arc of its lane, all of it within `ahead` of `along` it (m); null with none. */
-+const topNear = (path: LanePath, along: number, ahead: number): number | null => {
-+  let [sum, n] = [0, 0];
-+  for (let s = along; s <= Math.min(path.length, along + ahead); s += STEP / 2) {
-+    const [a, b] = [poseOn(path, s - ROUND.within / 2), poseOn(path, s + ROUND.within / 2)];
-+    if (a.tx * b.tx + a.tz * b.tz < ROUND.cos) [sum, n] = [sum + s, n + 1];
-+    else if (n > 0) return sum / n;
-+  }
-+  return null;
-+};
-+
- /** The place on the way back past `fold` nearest to `p`, looked for as far on as `p` lies short of it and `BACK_ON` (m): its arc length, null with none beside it. */
- const besideBack = (path: LanePath, fold: number, back: number, p: { x: number; z: number }): number | null => {
-   let best = { s: fold, d: Infinity };
-@@ -62,16 +80,30 @@ const across = (path: LanePath, at: number, arc: readonly Pt[], to: number): Lan
-   );
- };
- 
-+/**
-+ * The way with a lane's end that turns round in an arc tighter than a unit's car turns made a point it turns at on the spot (G-2203): driving it round
-+ * at the slowest it goes it ran 1.8 m wide of it, on Kościuszki into the bollards by the lane back. Only where its car swings `clear`.
-+ */
-+const pointed = (path: LanePath, along: number, ahead: number, swing: number, clear: typeof clearOfMap): LanePath => {
-+  const top = topNear(path, along, ahead);
-+  if (top === null || top - ROUND.before < along || top + ROUND.past > path.length) return path;
-+  const [p, m, q] = [poseOn(path, top - ROUND.before), poseOn(path, top), poseOn(path, top + ROUND.past)];
-+  if (!clear(m.x, m.z, swing + SWING_CLEAR)) return path;
-+  return across(path, top - ROUND.before, [[p.x, p.z], [m.x, m.z], [q.x, q.z]], top + ROUND.past);
-+};
-+
- /**
-  * The way of `car`, `along` it, as it drives it past those standing where it turns back next: turned back sooner, else as it is, with none
-  * of them there, with no room for that either, or turning there already. `obstacles`: all on foot or wheels round it; `parked`: the cars parked there.
-  */
--export const turnShort = (car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], parked: () => readonly Obstacle[] = () => [], clear: typeof clearOfMap = clearOfMap): LanePath => {
-+export const turnShort = (car: CarState, lane: LanePath, along: number, obstacles: readonly Obstacle[], parked: () => readonly Obstacle[] = () => [], clear: typeof clearOfMap = clearOfMap): LanePath => {
-   const v = Math.max(0, forwardSpeed(car));
-   const brakes = (v * v) / (2 * BRAKE) + BRAKE_LAG * v;
+@@ -103,7 +103,7 @@ export const turnShort = (car: CarState, lane: LanePath, along: number, obstacle
    const half = bodySpec(car.model).half;
    const swing = Math.hypot(half.x, half.z);
--  const fold = foldNear(path, along, brakes + 2 * LOOK_ON);
-+  const ahead = brakes + 2 * LOOK_ON;
-+  const path = pointed(lane, along, ahead, swing, clear);
-+  const fold = foldNear(path, along, ahead);
+   const ahead = brakes + 2 * LOOK_ON;
+-  const path = pointed(lane, along, ahead, swing, clear);
++  const path = lane;
+   const fold = foldNear(path, along, ahead);
    if (fold === null || fold - along <= FOLD.at) return path;
    const there = obstacles.filter((o) => o.pass && Math.hypot(o.vx, o.vz) < STANDS);
-   const free = (p: { x: number; z: number }, room: number): boolean => !there.some((o) => meets(o, p, 0, room));
