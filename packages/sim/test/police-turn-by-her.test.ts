@@ -92,15 +92,15 @@ describe("somebody come up to where a unit turns back, its car there already (G-
     expect(sweepClear(carOn(PATH, 40, 0), PATH, 40, input, [one(1.6, 42)])).toBe(input);
   });
 
-  /** A step of a unit on its call, `along` its way `path`, its car `s` m up the lane, with who and what `put` stands there. */
-  const onCall = (path: LanePath, s: number, put: (sim: Simulation) => void, along = s): PoliceUnit => {
+  /** A step of a unit on its call, `along` its way `path`, its car `s` m up the lane and `side` m right of it, with who and what `put` stands there. */
+  const onCall = (path: LanePath, s: number, put: (sim: Simulation) => void, along = s, side = 0): PoliceUnit => {
     const sim = Simulation.fromSnapshot(tenOClock(), undefined, "off", "off");
     teleportPlayer(sim, ground(4060, 4000, 0.05), 0);
     put(sim);
     const ctx = ctxOf(sim);
     const u = sent(0, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", along, path);
     const body = embody(ctx, u, 0);
-    const { pos, q, vel } = carOn(PATH, s, 0);
+    const { pos, q, vel } = carOn(PATH, s, 0, side);
     Object.assign(body.car, { pos: { ...pos, y: ground(pos.x, pos.z, 0).y }, q, vel });
     stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
     return u;
@@ -136,6 +136,10 @@ describe("somebody come up to where a unit turns back, its car there already (G-
     expect(u.path).not.toBe(PATH);
     expect(u.along).toBeCloseTo(foldNear(u.path, 30, 20)!, 1);
     expect(u.input).toMatchObject({ brake: 1, handbrake: false });
+    // Short of that place it is on the way there, not on the way back it is nearer to.
+    const right = onCall(PATH, 33, (sim) => void stand(sim, ground(4000, 4040, 0.05)), 33, 1.2);
+    expect(right.path).not.toBe(PATH);
+    expect(right.along).toBeCloseTo(33, 1);
   });
 
   // The street's lane, the seed, the point its way turns back at, and her by it at `deg`, `d` m off, once its car is within `near` m of it.

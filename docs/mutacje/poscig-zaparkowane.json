@@ -104,6 +104,76 @@
       "tekst": "if (way !== u.path) [",
       "zamiana": "if (true) [",
       "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "nowa droga: miejsce bez kierunku wozu",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "progressOn(way, car.pos.x, car.pos.z, u.along, undefined, undefined, attitude(car.q).yaw)",
+      "zamiana": "progressOn(way, car.pos.x, car.pos.z, u.along)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nowa droga: miejsce nieliczone od nowa",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "[way, progressOn(way, car.pos.x, car.pos.z, u.along, undefined, undefined, attitude(car.q).yaw)]",
+      "zamiana": "[way, u.along]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofanie nie widzi zaparkowanych za sobą",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "backUp(car, u.path, u.along, [...round, ...parked])",
+      "zamiana": "backUp(car, u.path, u.along, round)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofanie nie widzi ludzi i ruchu za sobą",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "backUp(car, u.path, u.along, [...round, ...parked])",
+      "zamiana": "backUp(car, u.path, u.along, parked)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pościg nie hamuje przed zaparkowanym na drodze",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "gapAhead(car, u.path, u.along, parked, aside, BRAKE_LAG)",
+      "zamiana": "gapAhead(car, u.path, u.along, call ? parked : [], aside, BRAKE_LAG)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pościg nie odsuwa się w pasie",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "const over = overForParked(car, u.path, u.along, parked) ||",
+      "zamiana": "const over = (call ? overForParked(car, u.path, u.along, parked) : 0) ||",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pościg przy zaparkowanym nie skręca po łuku drogi",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "call || beside < Infinity)",
+      "zamiana": "call)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofanie prostuje do linii 0,1",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "const off = 2 *",
+      "zamiana": "const off = 0.1 *",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dotykany już nie zatrzymuje obrotu",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "o, SWEEP.room) ? 0 : SWEEP.room",
+      "zamiana": "o, SWEEP.room) ? -1 : SWEEP.room",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofanie prostuje do linii 6",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "const off = 2 *",
+      "zamiana": "const off = 6 *",
+      "oczekiwanie": "pada"
     }
   ]
 }
