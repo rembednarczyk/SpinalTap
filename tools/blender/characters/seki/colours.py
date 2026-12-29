@@ -24,7 +24,7 @@ def cloth(figure):
         a = np.asarray(part.image).astype(float)
         c = a[..., :3]
         if 'Bottoms' in name:
-            c = c * (1.25, 1.28, 1.25)
+            c = c * (1.17, 1.19, 1.18)
         else:
             blue = ((c[..., 2] - c[..., 0]) / 14).clip(0, 1)[..., None]
             grey = c.mean(-1)
