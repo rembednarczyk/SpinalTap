@@ -409,7 +409,7 @@ export class CharacterViews implements FxActors {
       animateGrab(v.rig, dt, t, id === followed ? "holder" : "held");
       // Knocked down by a blow (ADR-0125 etap 3b): the fall and the getting up over all of it.
       poseKnockdown(v.rig);
-      handsOverGround(v.rig, dt, !!t.unconscious, !t.dead);
+      handsOverGround(v.rig, dt, !t.dead);
       // At a car (ADR-0097): seated at the wheel, or getting in or out, from the user's clips.
       if (t.car) poseAtCar(v.rig, t.car);
       else leaveCar(v.rig);

@@ -75,6 +75,12 @@ describe("the hands of one knocked out (G-2193)", () => {
     expect(rises.fast, "a wrist in a frame, getting up").toBeLessThan(0.13);
   });
 
+  it.each(["goro", "sabu"])("%s, whose arm is lifted the most: the hand lies on the ground to 4 mm", async (cast) => {
+    const d = await out(cast);
+    expect(Math.abs(handsOf(d)()[0])).toBeLessThan(0.004);
+    s.leave(d);
+  });
+
   it.each(["goro", "genzo", "tomo", "ripperdoc", "kaito", "fixer", "kenta", "nobu"])("%s, knocked down again 3.3 s into it, on the way up: the hands go down onto the ground, not into it, nor from side to side", async (cast) => {
     const d = await down(cast, 99);
     startStagger(d.rig, MELEE_KNOCKDOWN);
@@ -87,19 +93,20 @@ describe("the hands of one knocked out (G-2193)", () => {
 });
 
 describe("whose hands are left as they are (G-2193)", () => {
-  /** How far the arms turn when asked for `lies` and `alive`. */
-  const turned = (d: Dressed, lies: boolean, alive: boolean): boolean => {
+  /** Whether the arms are turned from how they are. */
+  const turned = (d: Dressed, alive: boolean): boolean => {
     const was = armsOf(d.rig);
-    handsOverGround(d.rig, 1 / 30, lies, alive);
+    handsOverGround(d.rig, 1 / 30, alive);
     return JSON.stringify(armsOf(d.rig)) !== JSON.stringify(was);
   };
 
   it("one knocked down the first time: its hand is in the ground and stays", async () => {
     const d = await down("goro", 88);
     expect(Math.min(...handsOf(d)())).toBeLessThan(-0.03);
-    expect(turned(d, false, true)).toBe(false);
+    expect(turned(d, true)).toBe(false);
     // Knocked out there it would come up.
-    expect(turned(d, true, true)).toBe(true);
+    d.rig.knockout = 0.1;
+    expect(turned(d, true)).toBe(true);
     s.leave(d);
   });
 
@@ -108,7 +115,7 @@ describe("whose hands are left as they are (G-2193)", () => {
     s.go(d, {}, 60);
     s.go(d, DEAD, 45);
     expect(handsOf(d)()[0]).toBeLessThan(-0.08);
-    expect(turned(d, true, false)).toBe(false);
+    expect(turned(d, false)).toBe(false);
     s.leave(d);
   });
 
@@ -133,9 +140,9 @@ describe("whose hands are left as they are (G-2193)", () => {
     const left = armsOf(d.rig);
     expect(left).not.toEqual(raised);
     d.rig.carried = 1;
-    expect(turned(d, true, true)).toBe(false);
+    expect(turned(d, true)).toBe(false);
     d.rig.carried = 0;
-    expect(turned(d, true, true)).toBe(true);
+    expect(turned(d, true)).toBe(true);
     s.leave(d);
   });
 });

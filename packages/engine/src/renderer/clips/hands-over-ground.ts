@@ -5,7 +5,6 @@ import { HAND_THICK, handSpots } from "../hand-spots";
 import { downAgain } from "./knockdown-clips";
 import { smooth } from "./lay-frame";
 import { rotationOf } from "./pose-lay";
-import { getsUp } from "./takedown-clips";
 
 /*
  * The hands of one knocked out, of one getting up again and of one knocked down anew on the way (G-2193): the poses lay the
@@ -104,11 +103,11 @@ const raiseHand = (rig: CharacterRig, side: 0 | 1, w: number): void => {
   lay(arm, turns.arm.multiply(own));
 };
 
-/** Lays the hands of one knocked out or getting up over the ground, after all its poses. `alive`: not killed, `lies`: knocked out. */
-export const handsOverGround = (rig: CharacterRig, dt: number, lies: boolean, alive: boolean): void => {
-  const on = alive && (lies || rig.knockout > 0 || getsUp(rig) || downAgain(rig));
+/** Lays the hands of one knocked out or getting up over the ground, after all its poses; `alive`: not killed. */
+export const handsOverGround = (rig: CharacterRig, dt: number, alive: boolean): void => {
+  const on = alive && (rig.knockout > 0 || downAgain(rig));
   const was = shown.get(rig) ?? (on ? 1 : 0);
-  const w = on ? Math.min(1, was + dt / EASE) : Math.max(0, was - dt / EASE);
+  const w = on ? Math.min(1, was + dt / EASE) : was - dt / EASE;
   if (w <= 0) return void shown.delete(rig);
   shown.set(rig, w);
   if (rig.carried < 1) for (const side of [0, 1] as const) raiseHand(rig, side, w * (1 - rig.carried));
