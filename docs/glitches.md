@@ -5691,7 +5691,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2041 Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
 - Ważność: S4 · Zasięg: menu, pamięć karty graficznej
 - Opis: Znalezione w próbie KTX2: scena i podgląd w menu wczytują osobne tekstury Seki; 33,3 MiB dziś, 8,3 MiB z KTX2.
-- Status: zgłoszone
+- Status: w PR #2201; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 
 ### G-2042 Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
@@ -6323,8 +6323,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2249 Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
 - Ważność: S3 · Zasięg: marsz i jazda po Krakowskim, najdłuższe klatki po #2189 (201 ms pracy na maszynie bez karty)
 - Opis: Po #2189 najdłuższą klatkę daje tworzenie kilku postaci naraz (buildCivilian, buildGanger, skinCharacter): rozłożyć na klatki. Zostają też bufory mebli ulic 381 MB. Bez testu: zapas miejsc w FleetBuffers liczony z największego auta (z średniego tylko częstszy układ od nowa).
-- Status: potwierdzone
+- Status: w PR #2201; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
+- #2201 to część: postacie nowego kawałka po jednej na klatkę, UV mebli w dwóch bajtach; marsz 176 -> 100 ms. Zostaje jazda (wnętrze Alchemii, osobny wpis, i odśmiecanie).
 
 ### G-2250 Długa spódnica i laska Ume wracają, gdy wstająca jest jeszcze na czworakach
 - Ważność: S4 · Zasięg: Ume wstaje po ogłuszeniu, ok. 1 s
@@ -6418,6 +6419,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: packages/engine/src/renderer/prop-views.ts, linie light(glow, …)
 - Opis: Kontrola #2200: przeżywają mutacje [at] na [] (torba traci blask na stałe) i [glowCentre(prop, at)] na [at]. Kod działa dobrze. Test do prop-glow.test.ts: torba widoczna jest na liście, zasłonięta nie, po odsłonięciu znów jest, a blocked pyta o jej miejsce.
 - Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2265 Wnętrze Alchemii powstaje w jednej klatce, ok. 400 ms
+- Ważność: S3 · Zasięg: przejazd obok Alchemii; najdłuższa klatka jazdy
+- Opis: Pomiar autora #2201 (bez karty, 3 pary): alchemia-view.ts:164, build, ok. 400 ms w profilu. Najdłuższa klatka jazdy 507 ms, w tym odśmiecanie. Naprawa: budowa po kawałku na klatkę albo wcześniej, z daleka. Wydzielone z G-2249.
+- Status: potwierdzone
 - Pakiet właściciela: packages/engine/src/renderer
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
