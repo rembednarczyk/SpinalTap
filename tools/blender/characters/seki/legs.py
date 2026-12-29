@@ -4,12 +4,42 @@ from scipy.spatial import cKDTree
 
 import boots
 import kneepads
+import over
 import sheets
 from model import Part, normals
 from shape import soft
 
 SIZE = 1024
 FOLDS = ((.262, 20, .006), (.285, 150, .005), (.300, 250, .005), (.345, 60, .003), (.61, 200, .004), (.70, 330, .003))
+
+OLD_HEM, OVER_IT = (.215, .262), (.265, .31)
+# Drawn folds: height, middle (degrees from the front, outside positive), half their length, metres of rise per degree, half their width.
+DRAWN = ((.812, -48, 46, .00042, .0050), (.788, -62, 40, .00075, .0044), (.838, -30, 34, .00018, .0036), (.742, -70, 34, .00090, .0040),
+         (.800, 205, 40, -.00050, .0044), (.772, 150, 34, .00060, .0040), (.700, 190, 36, .00040, .0036),
+         (.655, 100, 26, -.00080, .0036), (.590, 168, 44, .00045, .0056), (.566, 205, 40, -.00055, .0050), (.540, 176, 46, .00030, .0060), (.516, 150, 36, -.00060, .0044), (.505, 214, 34, .00060, .0044),
+         (.560, 98, 26, .00090, .0036), (.520, 88, 22, -.00110, .0034), (.424, 200, 30, .00050, .0036), (.418, 60, 26, -.00080, .0034), (.402, -40, 30, .00060, .0034),
+         (.318, 30, 40, .00040, .0046), (.300, -42, 38, -.00045, .0050), (.292, 74, 40, -.00040, .0050), (.284, 0, 34, .00030, .0042), (.314, 168, 40, -.00045, .0050), (.292, 206, 40, .00045, .0052), (.276, 140, 34, .00030, .0040), (.272, 250, 36, -.00035, .0042))
+
+
+def creased(trousers, axis):
+    """The drawing's folds painted on the cloth, a soft crescent with a dark lower lip; the old hem's stripe goes."""
+    c = over.Canvas(trousers)
+    side = np.where(c.p[:, 0] < 0, -1., 1.)
+    y = c.p[:, 1]
+    cx, cz = axis(y)
+    angle = np.degrees(np.arctan2((c.p[:, 0] - side * cx) * side, -(c.p[:, 2] - cz)))
+    c.lay((y > OLD_HEM[0]) & (y < OLD_HEM[1]), np.median(c.colour[(y > OVER_IT[0]) & (y < OVER_IT[1])], axis=0))
+    tone = np.ones(len(y))
+    for k, (high, at, long, rise, wide) in enumerate(DRAWN):
+        for way in (1, -1):  # the two legs are not each other's mirror
+            d = (angle - at - (0 if way > 0 else 9 * np.sin(k * 2.3)) + 180) % 360 - 180
+            level = high + (0 if way > 0 else .010 * np.sin(k * 1.7)) + d * rise - .000004 * d * d
+            room = wide * (1 - (d / long) ** 2).clip(0) ** .8
+            on = (side == way) & (np.abs(d) < long)
+            tone = np.where(on & (np.abs(y - level) < room), np.minimum(tone, .74), tone)
+            tone = np.where(on & (np.abs(y - level + room * .75) < room * .28), .50, tone)
+    c.lay(tone < 1, c.colour[tone < 1] * tone[tone < 1, None])
+    c.done()
 
 
 def lent(part, p, near=6):
@@ -70,6 +100,7 @@ def dressed(figure, axis):
     skin.compact()
     # The trousers end in the cuff; what hung lower was the old boot's lining.
     gathered(trousers, axis)
+    creased(trousers, axis)
     trousers.t = trousers.t[(trousers.p[trousers.t][:, :, 1] > .198).any(1)]
     trousers.compact()
     made, pads = [], []

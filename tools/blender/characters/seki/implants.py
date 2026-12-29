@@ -162,7 +162,7 @@ def made(figure):
             row.append(q)
         head.append(sheets.Sheet(np.array(row), strip, 'listwa', 2.0))
     stem.append(sheets.Sheet(shield(neck, axis, THROAT, False, [.0065, .0055, .0040, -.001]), throat, 'krtan', 1.3))
-    cape = sheets.Sheet(nape_skirt(neck, axis, figure.part('Tops')), lambda a, b, s, t: np.broadcast_to(np.array([244., 209, 186]), (*a.shape, 3)).copy(), 'kark', .3)
+    cape = sheets.Sheet(nape_skirt(neck, axis, figure.part('Tops')), lambda a, b, s, t: np.broadcast_to(np.array([243., 203, 174]), (*a.shape, 3)).copy(), 'kark', .3)
     under = Part(np.concatenate([neck.p, cape.p.reshape(-1, 3)]), None, None, None, None, np.concatenate([neck.t, cape.triangles() + len(neck.p)]))
     stem.append(sheets.Sheet(shield(under, axis, SPINE, True, [.0095, .0085, .0060, -.001]), spine, 'kregoslup', 1.3))
     stem.append(cape)

@@ -29,7 +29,7 @@ def out(angle):
     return 1 / np.sqrt((x / WIDE) ** 2 + (z / deep) ** 2), x, z
 
 
-def path(angle, end, lift=0., flick=0., rows=ROWS, start=.03, tuck=0.):
+def path(angle, end, lift=0., flick=0., rows=ROWS, start=.03, tuck=0., full=0.):
     """A strip's middle line: from the crown over the skull, then down to the height `end`. (points, way out)"""
     r, x, z = out(angle)
     high = CROWN - MID[1]
@@ -44,19 +44,19 @@ def path(angle, end, lift=0., flick=0., rows=ROWS, start=.03, tuck=0.):
         else:
             y[i], far[i] = MID[1] - (v - arc), r
     low = np.clip((MID[1] - y) / max(MID[1] - end, .02), 0, 1)
-    far = far - tuck * low ** 1.6 + flick * low ** 5 + lift * np.sin(np.pi / 2 * np.clip(s / arc, 0, 1))
+    far = far + full * low - tuck * low ** 1.6 + flick * low ** 5 + lift * np.sin(np.pi / 2 * np.clip(s / arc, 0, 1))
     p = np.stack([MID[0] + x * far, y, MID[2] + z * far], 1)
     way = unit(np.stack([x * far / r ** 2, np.maximum(y - MID[1], 0) / high ** 2 * 1.0, z * far / r ** 2], 1))
     return p, way
 
 
-def lock(angle, wide, end, lift, flick=0., point=.35, lean=0., tuck=0., start=.03, bulge=.0035, seed=0):
+def lock(angle, wide, end, lift, flick=0., point=.35, lean=0., tuck=0., start=.03, bulge=.0035, full=0., seed=0):
     """`wide`: metres across at its widest; `point`: the share of its length that narrows to the tip; `lean`: degrees the tip drifts."""
-    mid, way = path(angle, end, lift, flick, start=start, tuck=tuck)
+    mid, way = path(angle, end, lift, flick, start=start, tuck=tuck, full=full)
     t = np.linspace(0, 1, ROWS)
     if lean:
         for i in range(ROWS):
-            q, w = path(angle + lean * t[i] ** 2, end, lift, flick, start=start, tuck=tuck)
+            q, w = path(angle + lean * t[i] ** 2, end, lift, flick, start=start, tuck=tuck, full=full)
             mid[i], way[i] = q[i], w[i]
     along = unit(np.gradient(mid, axis=0))
     side = unit(np.cross(way, along))
@@ -107,24 +107,24 @@ def locks():
     # The back: a level edge over the ports, its corners a little longer.
     for i, a in enumerate(np.linspace(104, 256, 17)):
         side = abs(a - 180) / 76
-        add(a, .038, 1.4015 - .022 * side ** 2 + .006 * (noise(i, 1) - .5), .0015 + .002 * (i % 2), tuck=.024 - .018 * side, flick=.004 + .012 * side ** 3, point=.16 + .16 * noise(i, 2), lean=(4 if a < 180 else -4) * side)
+        add(a, .038, 1.4015 - .022 * side ** 2 + .006 * (noise(i, 1) - .5), .0015 + .002 * (i % 2), tuck=.024 - .018 * side, flick=.004 + .012 * side ** 3, point=.07 + .06 * noise(i, 2), full=.007 * side, lean=(4 if a < 180 else -4) * side)
     # Behind the ear and over it.
     for sign in (1, -1):
-        for a, end, wide, flick, lean in ((97, 1.386, .030, .020, 7), (103, 1.374, .026, .012, 3)):
-            add(sign * a, wide, end, .003, flick=flick * 1.25, lean=sign * lean, point=.40)
+        for a, end, wide, flick, lean in ((96, 1.388, .036, .020, 7), (104, 1.374, .034, .014, 4)):
+            add(sign * a, wide, end, .003, flick=flick * 1.25, lean=sign * lean, point=.24, full=.006)
         for a, lean in ((79, 17), (86, 13)):
             add(sign * a, .030, 1.440, .0015, lean=sign * lean, point=.30, tuck=-.004)
         # The long locks before the ear, to the neck.
         for a, end, wide, lean, lift in ((59, 1.348, .034, -4, .001), (66, 1.333, .040, -10, .004), (53, 1.372, .026, 0, .0055), (74, 1.385, .034, -5, .003)):
-            add(sign * a, wide, end, lift, lean=sign * lean, point=.42, tuck=.012, flick=-.004)
+            add(sign * a, wide, end, lift, lean=sign * lean, point=.25, tuck=.004, flick=-.004, full=.004)
         # A wisp that stands out at the jaw.
-        add(sign * 90, .012, 1.432, .006, flick=.016, lean=sign * 14, point=.6)
+        add(sign * 90, .024, 1.402, .004, flick=.022, lean=sign * 14, point=.34, full=.006)
     # The fringe: teeth of uneven length over the brows, open where the clip holds it.
     fringe = ((-46, 1.440, .024, 3), (-38, 1.452, .023, 2), (-30, 1.462, .022, -2), (-22, 1.457, .021, 2), (-14, 1.468, .021, -2), (-7, 1.455, .020, 2), (1, 1.461, .020, -2), (8, 1.453, .021, 1), (15, 1.467, .021, 3), (23, 1.456, .022, -2),
               (31, 1.466, .022, 3), (39, 1.452, .024, -3), (47, 1.440, .024, -4))
     for i, (a, end, wide, lean) in enumerate(fringe):
-        add(a, wide, end, .001 + .0025 * (i % 2), lean=lean, point=.30, tuck=.004)
-    for a, end in ((-34, 1.478), (-18, 1.480), (-3, 1.478), (12, 1.481), (27, 1.480), (43, 1.470)):
+        add(a, wide + .004, end, .001 + .0025 * (i % 2), lean=lean, point=.19, tuck=.004)
+    for a, end in ((-34, 1.471), (-18, 1.473), (-3, 1.472), (12, 1.474), (27, 1.473), (43, 1.466)):
         add(a, .030, end, -.003, True, point=.35, tuck=.004)
     return out_
 
@@ -178,7 +178,7 @@ def grown(figure):
     made = locks()
     shown = [sheets.Sheet(p, colour, f'pasmo {k}', .62) for k, (p, _, colour, _, _) in enumerate(made)]
     p, n = cap()
-    shown.append(sheets.Sheet(p, lambda a, b, s, t: flat(a, DEEP), 'czepiec', .12))
+    shown.append(sheets.Sheet(p, lambda a, b, s, t: lay(flat(a, DEEP), t < .22, BASE), 'czepiec', .12))
     image, _ = sheets.picture(shown, SIZE)
     points, uv, t, which = sheets.joined(shown, SIZE)
     normal = np.concatenate([q[1].reshape(-1, 3) for q in made] + [n.reshape(-1, 3)])
