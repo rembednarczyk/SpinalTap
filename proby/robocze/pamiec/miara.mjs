@@ -16,6 +16,7 @@ await new Promise((ok) => s.listen(0, '127.0.0.1', ok));
 const { chromium } = createRequire(join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--disable-gpu-watchdog', '--enable-precise-memory-info'] });
 const page = await b.newPage({ viewport: { width: 480, height: 270 } });
+page.on('crash', () => { console.log('padła strona'); process.exit(1); });
 page.on('pageerror', (e) => console.log('[błąd strony]', e.message));
 // Karta nic nie rysuje (na maszynie bez karty program SwiftShader zjadałby cały czas): praca strony zostaje ta sama.
 if (!process.env.RYSUJ) await page.addInitScript(() => { for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) WebGL2RenderingContext.prototype[n] = () => {}; });
@@ -77,12 +78,12 @@ W.rozruch = (Date.now() - t0) / 1000;
 const okno = async (nazwa, sekundyGry) => {
   const od = await page.evaluate(() => ({ ...window.__n, rys: window.__seki.frames(), t: performance.now(), p: window.__seki.state().player }));
   if (tryb === 'alok') await cdp.send('HeapProfiler.startSampling', { samplingInterval: 16384, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
-  if (tryb === 'gc') await b.startTracing(page, { path: join(out, `${nazwa}.trace.json`), categories: ['devtools.timeline', 'v8', 'disabled-by-default-v8.gc', 'blink.user_timing'] });
-  if (tryb === 'cpu') { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await cdp.send('Profiler.start'); }
+  if (tryb === 'gc' || tryb === 'dlugie') await b.startTracing(page, { path: join(out, `${nazwa}.trace.json`), categories: ['devtools.timeline', 'v8', 'disabled-by-default-v8.gc', 'blink.user_timing'] });
+  if (tryb === 'cpu' || tryb === 'dlugie') { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await cdp.send('Profiler.start'); }
   await page.evaluate(async ({ s }) => { const od = window.__n.kroki, k = performance.now() + 600000; while (window.__n.kroki - od < s * 60 && performance.now() < k) await new Promise((r) => setTimeout(r, 200)); }, { s: sekundyGry });
   if (tryb === 'alok') { const { profile } = await cdp.send('HeapProfiler.stopSampling'); writeFileSync(join(out, `${nazwa}.heapprofile`), JSON.stringify(profile)); }
-  if (tryb === 'gc') await b.stopTracing();
-  if (tryb === 'cpu') { const { profile } = await cdp.send('Profiler.stop'); writeFileSync(join(out, `${nazwa}.cpuprofile`), JSON.stringify(profile)); }
+  if (tryb === 'gc' || tryb === 'dlugie') await b.stopTracing();
+  if (tryb === 'cpu' || tryb === 'dlugie') { const { profile } = await cdp.send('Profiler.stop'); writeFileSync(join(out, `${nazwa}.cpuprofile`), JSON.stringify(profile)); }
   const po = await page.evaluate(() => ({ ...window.__n, rys: window.__seki.frames(), t: performance.now(), p: window.__seki.state().player, trasa: window.__trasa?.i, dressed: window.__seki.dressed() }));
   W[nazwa] = { klatki: po.klatki - od.klatki, rys: po.rys - od.rys, kroki: po.kroki - od.kroki, s: +((po.t - od.t) / 1000).toFixed(1), od: od.p, do: po.p, trasa: po.trasa, dressed: po.dressed };
   console.log(nazwa, JSON.stringify(W[nazwa])); zapis();
