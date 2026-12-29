@@ -183,8 +183,8 @@ describe("a lane that turns round in an arc tighter than a unit's car turns (G-2
   it("only one of a lane's end: 120 degrees within 4 m, not a wider one, nor a corner, nor one its top turns by less", () => {
     expect([1.8, 2].map((r) => top(round(r)) !== null)).toEqual([true, false]);
     expect([110, 135, 150].map((deg) => top(round(1.2, deg)) !== null)).toEqual([false, false, true]);
-    // 115 degrees within 4 m, by its top 129.
-    expect(top(round(2, 270))).toBeNull();
+    // 115 degrees within 4 m, by its top 127; at 1.8 m 127 within 4.
+    expect([1.8, 2].map((r) => top(round(r, 270), 60) !== null)).toEqual([true, false]);
   });
 
   it("with 5 m of its way left past the arc's top", () => {
