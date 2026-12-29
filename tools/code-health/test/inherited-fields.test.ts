@@ -27,6 +27,9 @@ describe("inherited fields (G-2013)", () => {
     ["both parts of a base", `interface B { b: X } interface B { c: X } interface A extends B { a: X }`, 3],
     ["an intersection, in brackets too", `type B = { b: X }; interface C { c: X } type A = B & (C & { d: X }) & { a: X };`, 4],
     ["Omit, Pick, Partial, Readonly", `interface B { b: X; c: X; d: X } interface A extends Omit<B, "b" | "c">, Pick<E, "e" | "f">, Readonly<Partial<G>> { a: X } interface G { g: X }`, 5],
+    ["Omit takes a field away", `interface B { b: X; c: X; d: X } interface A extends Omit<B, "b"> { a: X }`, 3],
+    ["Pick takes the named ones", `interface B { b: X; c: X; d: X } interface A extends Pick<B, "b"> { a: X }`, 2],
+    ["another type of the language gives none", `interface B { b: X } interface A extends Array<B> { a: X }`, 1],
     ["methods and signatures", `interface B { m(): X; [k: string]: X; "q-r": X; 7: X } interface A extends B { a: X }`, 5],
     ["a type from outside the repository", `import type { B } from "babylon"; interface A extends B, Array<X> { a: X }`, 1],
     ["a circle of types", `interface B extends A { b: X } interface A extends B { a: X }`, 2],
@@ -45,6 +48,14 @@ describe("inherited fields (G-2013)", () => {
     // What it implements it writes itself.
     expect(count({ "a.ts": `interface B { b: X; c: X } class A implements B { b = 1; c = 2; }` }, "classFields")).toBe(2);
     expect(count({ "a.ts": `interface B { b: X } class A implements B { c = 2; }` }, "classFields")).toBe(1);
+  });
+
+  it("reads a file once, however many names lead to it", () => {
+    const read: string[] = [];
+    const files: Record<string, string> = { "b.ts": "export interface B { b: X } export interface C { c: X }", "a.ts": `import { B, C } from "./b"; interface A extends B, C { a: X }` };
+    const repo: Repo = { files: new Set(Object.keys(files)), modules: new Map(), read: (p) => (read.push(p), files[p]!) };
+    expect(measureFile("a.ts", files["a.ts"]!, repo).interfaceFields["a.ts#A"]).toBe(3);
+    expect(read.sort()).toEqual(["a.ts", "b.ts"]);
   });
 
   it("follows a base's name to its file, through renames, stars and a package's index", () => {

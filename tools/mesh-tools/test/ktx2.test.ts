@@ -1,9 +1,9 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { encodeRgb } from "../../character-preview/src/image.ts";
-import { blockBytes } from "../src/ktx2/bake.ts";
+import { bakeModels, blockBytes, sha256 } from "../src/ktx2/bake.ts";
 import { decodeRgba } from "../src/ktx2/decode.ts";
 import { DECODER_DIR, DECODER_WASM, buildDecoder } from "../src/ktx2/decoder.ts";
 import { encodeTexture, psnrOf } from "../src/ktx2/encode.ts";
@@ -99,6 +99,18 @@ describe("the character files with KTX2 textures (ADR-0076)", () => {
     const gltf: Gltf = { asset: {}, samplers, textures: [...samplers.map((_, i) => ({ source: i, sampler: i })), { source: 5 }] };
     expect([0, 1, 2, 3, 4, 5, 6].map((i) => mipmapped(gltf, i))).toEqual([false, false, true, true, false, false, false]);
     expect(mipmapped({ asset: {} }, 0)).toBe(false);
+  });
+
+  it("writes in the report what the file was and how its textures were encoded (G-2067)", async () => {
+    const png = face(128);
+    const gltf: Gltf = { asset: {}, materials: [{ name: "Top_CLOTH", pbrMetallicRoughness: { baseColorTexture: { index: 0 } } }], textures: [{ source: 0 }], images: [{ name: "top", bufferView: 0, mimeType: "image/png" }], bufferViews: [{ byteLength: png.length }], buffers: [{ byteLength: png.length }] };
+    const [source, out] = [writeGlb({ gltf, bin: png }), join(made, "bake")];
+    writeFileSync(join(made, "one.vrm"), source);
+    await bakeModels([join(made, "one.vrm")], out, "etc1s", 1);
+    const [row, ...more] = JSON.parse(readFileSync(join(out, "raport.json"), "utf8")) as Record<string, unknown>[];
+    // 128 × 128 texels: 64 KiB as RGBA, 16 KiB in blocks.
+    expect(row).toMatchObject({ file: "one.vrm", sha256: sha256(source), encoding: encodingSha(["etc1s"]), before: source.length, rgbaMiB: 0.06, blockMiB: 0.02, textures: [{ format: "etc1s", width: 128, height: 128 }] });
+    expect(more).toEqual([]);
   });
 
   it("counts the noise only where the texture shows", () => {
