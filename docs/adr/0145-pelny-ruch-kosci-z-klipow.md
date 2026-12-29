@@ -23,7 +23,9 @@ Wzorzec: retargeting obrotów względem pozy wyjściowej i dosunięcie dłoni i 
 | `tools/animations/test/wiernosc.test.ts` | kąt każdej kości do klipu, próg na ruch i kość najwyżej 2 stopnie nad zmierzonym |
 | `tools/animations/test/wysokosci.test.ts` | głowa, miednica i stopy obok oryginału; dłoń do 15 stopni od gruntu i do 1,5 cm w ziemi |
 | `tools/animations/test/ustawienie.test.ts` | stawy we wszystkich ruchach i przejściach, do 3 mm od obejrzanych |
-| `packages/engine/test/full-motion.test.ts` | reszta ruchów Seki i reszta obsady bit w bit |
+| `packages/engine/test/full-motion.test.ts` | reszta ruchów Seki bit w bit; u reszty obsady pełny ruch się nie włącza |
+| `packages/engine/test/motion-others.test.ts` | Kaito i Mei w chodzie, biegu, ciosie i powaleniu do 2 mm od stanu sprzed zmiany |
+| `packages/engine/test/full-motion-edges.test.ts` | wejście i zejście pełnego ruchu: chód, powalenie, auto, obrót między klatkami klipu |
 
 ## Konsekwencje
 - Nowy klip z pełnym ruchem: import, tabela wierności i film trzech kolumn (`tools/animations/src/porownaj/film/film.ts`), obejrzany klatka po klatce.
