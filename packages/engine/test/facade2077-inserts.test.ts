@@ -362,7 +362,7 @@ describe("the marks of a worn wall", () => {
     expect(alphas.filter((a) => codes.has(a))).toHaveLength(4 * runs);
   });
 
-  it("are on no house off the table and on no monument, and on none without the fronts", () => {
+  it("off the table are the city's own alone, none on a monument, and none without the fronts", () => {
     const { frames } = clinicCell();
     const others = frames.filter((f) => !designOf(f));
     const [sink, far, plain] = [new MeshSink(), new MeshSink(), new MeshSink()];
@@ -371,8 +371,17 @@ describe("the marks of a worn wall", () => {
     planFarSolids(plain, frames, false);
     for (const s of [sink, far, plain]) {
       expect(s.vertexCount).toBeGreaterThan(500);
-      for (let i = 0; i < s.vertexCount; i++) expect(s.uvs2[2 * i + 1]!).toBeLessThan(WORN_MARK);
+      for (let i = 0; i < s.vertexCount; i++) if (s === plain || !(s.colors[4 * i + 3]! > 0.9865 && s.colors[4 * i + 3]! < 0.9995)) expect(s.uvs2[2 * i + 1]!).toBeLessThan(WORN_MARK);
     }
+    // The city's own: near and far alike, with the ends of the pipes near alone, where they are drawn; and no house of the table gets any.
+    const ends = (t: MeshSink) => Array.from({ length: t.vertexCount }, (_, i) => i).filter((i) => t.colors[4 * i + 3]! > 0.9865 && t.colors[4 * i + 3]! < 0.9995).map((i) => Math.floor(t.uvs2[2 * i + 1]! / WORN_MARK) % 3);
+    const [lite, off, own] = [new MeshSink(), new MeshSink(), new MeshSink()];
+    planNearFrames(lite, others, true, () => true, () => [], new Map());
+    planNearFrames(off, others, false, () => true, () => [], null);
+    planFarSolids(own, frames.filter((f) => designOf(f)), true);
+    for (const t of [sink, far, lite]) expect(ends(t).length).toBeGreaterThan(50);
+    expect([sink, far, lite].map((t) => ends(t).some((c) => c !== 1))).toEqual([true, false, false]);
+    expect([off, plain, own].map((t) => ends(t).length)).toEqual([0, 0, 0]);
     const before = [...sink.uvs2];
     wornWalls(sink, 0, others[0]!);
     expect(sink.uvs2).toEqual(before);
