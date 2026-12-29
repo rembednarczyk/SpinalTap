@@ -461,6 +461,17 @@ describe("the fronts' share of the mesh and the light (ADR-0143, P3a)", () => {
 /** Everything a mesh holds, as text: two meshes are the same or not. */
 const meshText = (s: MeshSink): string => JSON.stringify([s.positions, s.normals, s.colors, s.uvs, s.uvs2, s.indices]);
 
+/** The same without the marks of the city's worn walls (`town-walls.ts`): over the style, and in the alpha. */
+const unworn = (s: MeshSink): string => {
+  const out = new MeshSink(s);
+  for (let i = 0; i < out.vertexCount; i++) if (out.colors[4 * i + 3]! > 0.9865 && out.colors[4 * i + 3]! < 0.9995) {
+    out.colors[4 * i + 3] = 1;
+    out.uvs2[2 * i + 1] = s.uvs2[2 * i + 1]! % WORN_MARK;
+  }
+  out.uvs2.forEach((x, i) => (out.uvs2[i] = Math.fround(x)));
+  return meshText(out);
+};
+
 describe("the fronts in their cell (ADR-0143, P3a)", () => {
   const plan = (frames: readonly FacadeFrame[], over: Overhead | null) => {
     const slots: PropSlot[] = [];
@@ -470,22 +481,22 @@ describe("the fronts in their cell (ADR-0143, P3a)", () => {
     return { sink: near, slots };
   };
 
-  it("are off unless asked for, and change no building off their table", () => {
+  it("are off unless asked for, and change no building off their table but the marks of its wear", () => {
     const { frames, over } = clinicCell();
     const others = frames.filter((f) => !designOf(f));
     expect(others.length).toBeGreaterThan(15);
-    expect(meshText(plan(others, over).sink)).toBe(meshText(plan(others, null).sink));
+    expect(unworn(plan(others, over).sink)).toBe(unworn(plan(others, null).sink));
     const far = (fs: readonly FacadeFrame[], on?: boolean) => {
       const sink = new MeshSink();
       planFarSolids(sink, fs, on);
-      return meshText(sink);
+      return unworn(sink);
     };
     expect(far(others, true)).toBe(far(others));
     // A building with a doorway of the game off the table: its windows start at the doorway, near and far, as before.
     const clinic = clinicCell().fronts.find((x) => x.d.id === "w67499277")!.f;
     const stranger = [{ ...clinic, b: { ...clinic.b, look: clinic.b.look ^ 1 } }];
     expect(designOf(stranger[0]!)).toBeNull();
-    expect(meshText(plan(stranger, over).sink)).toBe(meshText(plan(stranger, null).sink));
+    expect(unworn(plan(stranger, over).sink)).toBe(unworn(plan(stranger, null).sink));
     expect(far(stranger, true)).toBe(far(stranger));
     // The far block keeps the near one's windows: they run on past the doorways of the clinic and Neon Koi.
     expect(far(frames, true)).not.toBe(far(frames));
