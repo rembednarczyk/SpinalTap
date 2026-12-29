@@ -44,3 +44,13 @@ Użytkownik po filmie S/ruch/film2.mp4: „Tak, zgoda na obydwa: pełny ruch z p
 6. **Dane dla porcji obsady (tylko liczby):** Kaito, Ume, dowolny przechodzień, nowy Mori (worktree mori-gra ma jego plik, jeśli nie ma go w main): te same ruchy, odchylenie kości i dłonie w ziemi, bez zmian w kodzie.
 Filmy i paski tej porcji idą do S/ruch/seki/ (film1.mp4, ark1.png i dalej). Poprzednie w S/ruch/ zostają: film2.mp4 to wersja, którą przyjął użytkownik; w pasku pokaż też kolumnę z niej dla trzech poprawek.
 Kolizje teraz: `mori-gra` (pose-room, character-activities, ground), `klatki` (budowa postaci: buildCivilian, skinCharacter, podgląd menu), `malunek-nadbudow` (npr).
+
+## Dopisane 29.12 22:25: czerwone testy z CI PR #2211 (sha 9550e0545), do naprawy w tej zmianie
+Logi: S/ruch/seki/ruch-ci-*.log. `test:related` ich nie wybrał: dopisz pominięte zależności w `tools/test-related/data/far.json`, żeby następnym razem padły lokalnie. Progów nie zmieniasz i testów nie rozluźniasz.
+1. `arm-load.test.ts`, sześć przypadków (kamizelka kuloodporna, kurtka Hebi, kurtka Seki, trzy stroje Tessena): w chodzie 1,4 m/s ręka wchodzi w kurtkę do 2,9 cm przy progu 1,2 cm.
+2. `arm-clip.test.ts`: w chodzie dłoń Seki 1,0 cm w ciele, próg 0.
+3. `arm-jog.test.ts`: trucht 3,5 m/s, odległość 3,7 cm przy progu 3,4.
+4. `vest-plate-model.test.ts`: w biegu 2 wierzchołki przechodzą przez kamizelkę o 0,2 cm.
+5. `lying-jump.test.ts` (G-2237): po 0,6 s wstawania 0,625 zamiast 0,607, próg 0,0005.
+Kierunek: decyzja użytkownika 27.12 „ręce naturalnie, ubranie ustępuje” (kości luzu ubrania, `renderer/cloth-room.ts`, `pose-room.ts`): najpierw sprawdź, czy ustępowanie w ogóle liczy się dla pełnego ruchu, bo te testy przechodziły dla dawnego chodu. Rąk nie odsuwaj na stałe od ciała. Dla 5 ustal, czy zmienił się sam pomiar (nowy klip wstawania), czy ciągłość ruchu; w pierwszym wypadku opisz to z liczbą, zanim ruszysz oczekiwanie.
+Po poprawce puść lokalnie całe grupy `arm-*`, `lying-*`, `vest-*`, `*-clip*`, `model-*` (po kawałku, przez seki-heavy) i sprawdź film chodu w kurtce i w kamizelce: ruch przyjęty w obrazie ma się nie zmienić.

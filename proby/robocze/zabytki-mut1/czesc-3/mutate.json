@@ -1,0 +1,160 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "24900ebc017c32e9bdab1bd8d434d68c9eea477d",
+ "baseline": {
+  "files": 4,
+  "tests": 21,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "gmach publiczny z rejestru też oznaczony",
+   "file": "tools/osm-import/src/buildings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/osm-import/test/register.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/register.test.ts > the mark of a house is the map's own where it has one, the register's where it has none, and none on a landmark by its use: AssertionError: {\"building\":\"yes\",\"amenity\":\"townhall\"}: expected [ undefined, true ] to deeply equal [ undefined, undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 55,
+   "tests": [
+    "tools/osm-import/test/register.test.ts"
+   ],
+   "key": "6aa4b9507f24d53b"
+  },
+  {
+   "name": "znacznik listed nie zatrzymuje zużycia",
+   "file": "packages/sim/src/content/lublin/wall-state.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lublin-wall-state.test.ts > the walls that are kept are of every landmark, church, public and listed house of the city, and no other: AssertionError: expected [ 'w69672563', 'w69672570', …(181) ] to deeply equal [ 'w55897040', 'w67884921', …(320) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 55,
+   "tests": [
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "e976e8ebc6d03703"
+  },
+  {
+   "name": "buildings.ts:126 warunek",
+   "file": "tools/osm-import/src/buildings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 55,
+   "tests": [
+    "tools/osm-import/test/geometry.test.ts",
+    "tools/osm-import/test/register.test.ts",
+    "tools/osm-import/test/canopies.test.ts"
+   ],
+   "key": "7553a61f1a13e70f"
+  },
+  {
+   "name": "buildings.ts:128 warunek",
+   "file": "tools/osm-import/src/buildings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 17,
+    "failedFiles": [
+     "tools/osm-import/test/register.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/register.test.ts > the mark of a house is the map's own where it has one, the register's where it has none, and none on a landmark by its use: AssertionError: expected [ undefined, true ] to deeply equal [ undefined, undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 56,
+   "tests": [
+    "tools/osm-import/test/geometry.test.ts",
+    "tools/osm-import/test/register.test.ts",
+    "tools/osm-import/test/canopies.test.ts"
+   ],
+   "key": "88d3cb62b13684b9"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2253: znacznik domów z rejestru zabytków (listed) w importerze i w stanie ścian",
+  "mutacje": [
+   {
+    "nazwa": "gmach publiczny z rejestru też oznaczony",
+    "plik": "tools/osm-import/src/buildings.ts",
+    "tekst": " || use === \"civic\") return {};",
+    "zamiana": ") return {};",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/register.test.ts"
+    ]
+   },
+   {
+    "nazwa": "znacznik listed nie zatrzymuje zużycia",
+    "plik": "packages/sim/src/content/lublin/wall-state.ts",
+    "tekst": " || b.listed === true",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ]
+   },
+   {
+    "nazwa": "buildings.ts:126 warunek",
+    "plik": "tools/osm-import/src/buildings.ts",
+    "tekst": "use === \"historic\"",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/osm-import/src/buildings.ts:126 use === \"historic\" → false",
+     "symbol": "listing"
+    }
+   },
+   {
+    "nazwa": "buildings.ts:128 warunek",
+    "plik": "tools/osm-import/src/buildings.ts",
+    "tekst": "REGISTER.has(a.id)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/osm-import/src/buildings.ts:128 REGISTER.has(a.id) → true",
+     "symbol": "listing"
+    }
+   }
+  ]
+ }
+}

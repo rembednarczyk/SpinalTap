@@ -1,5 +1,5 @@
 # E8s: nowa Seki z generatora według wzoru użytkownika z 29.12 (ADR-0132)
-Zasady: S/brief-rules.md. S=/tmp/claude-0/s/999399459739/scratchpad. Worktree /home/user/SpinalTap/.claude/worktrees/seki-gra, gałąź feat/adr0132-e8s-seki z origin/main PO scaleniu pełnego ruchu Seki. Praca CIĘŻKA.
+Zasady: S/brief-rules.md. S=/tmp/claude-0/s/999399459739/scratchpad. Worktree /home/user/SpinalTap/.claude/worktrees/seki-gra, gałąź feat/adr0132-e8s-seki z origin/main (worktree istnieje). Pełny ruch Seki (#2211) wchodzi na main w trakcie: scal main, gdy to nastąpi, i dopiero wtedy mierz klipy; do tej pory pracuj nad modelem i nie ruszaj `renderer/clips`, `full-*`, `model-rig.ts`. Praca CIĘŻKA.
 
 ## Wzór
 `/root/wzor-seki/cialo.jpg` i `/root/wzor-seki/glowa.jpg` (obejrzyj oba w całości), opis i pomiar: `docs/plany/seki-wzor-29-12.md`. Grafiki tylko do patrzenia i mierzenia: nie trafiają do repo, gałęzi, PR-a, na GitHub ani do S (S jest kopiowane do publicznej gałęzi). Arkusze „wzór | model” też trzymasz w `/root/wzor-seki/arkusze/`.
@@ -12,6 +12,9 @@ Decyzje użytkownika 29.12: nowy wygląd i strój według wzoru; „Drugi od poc
 3. **Wszczepy głowy i szyi:** czujniki nad uszami, listwy na policzkach, płyta krtani, porty po bokach szyi, trzy pary portów na karku ze ścieżkami, płyta kręgosłupa, szwy na obojczykach. Kształt własny, bez kopiowania istniejących postaci. Kark ma czytać się z kamery gry (3 m za plecami).
 4. **Strój:** kurtka z S/gen22/stroj/talia-3 (krój, znak, odblaski, rozdarcia); nowe spodnie, ochraniacze kolan i buty według arkusza 1. Elementy ubrań przez wspólny moduł `garments/`, każdy osobną warstwą; `GarmentSlot` zostaje.
 5. Kołnierz odsłania kark. Hełm, kaptur, plecak v2, maska i okulary z ekwipunku nie przecinają czujników ani płyty kręgosłupa (pokaż po jednym kadrze).
+
+## Kopie i prywatność
+Katalog roboczy to `/root/wzor-seki/praca`. Arkuszy z grafiką użytkownika ani jej wycinków nie zapisuj w S, w worktree (także jako pliki nieśledzone, bo kopia zapasowa je wysyła), w PR-ze ani w opisach zadań na GitHubie. Skrypty budowy, kartę postaci (`chars/seki/`) i gotowe modele zatwierdzaj w gałęzi często: kontener może zniknąć.
 
 ## Miary
 Do 20 000 trójkątów (limit jak Mori; dzisiejsza Seki 34 395), do 5 materiałów, plik do 2 MiB, ≥500 tekseli na metr, wersja KTX2 w budżecie pamięci. Łatki silnika S/gen22/stroj/spodnie-2/{obrys_po,ramiona_po}.diff (obrys, `armsOut` 12) oceń, czy dalej potrzebne po pełnym ruchu.

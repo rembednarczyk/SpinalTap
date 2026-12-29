@@ -1,4 +1,4 @@
-- fix/poscig-parkujace: e35092b86ada0110f197dbd28451821b41ad3651, worktree poscig, odtworzenie: git fetch <plik> fix/poscig-parkujace:fix/poscig-parkujace
+- fix/poscig-parkujace: 3642796a0466fffa1771df9fe906080e69780e7a, worktree poscig, odtworzenie: git fetch <plik> fix/poscig-parkujace:fix/poscig-parkujace
 - feat/pelny-ruch-szkieletu: 9550e0545b016bea928c439a863e34c8a69cff48, worktree ruch, odtworzenie: git fetch <plik> feat/pelny-ruch-szkieletu:feat/pelny-ruch-szkieletu
 - fix/zabytki-bez-zuzycia: 24900ebc017c32e9bdab1bd8d434d68c9eea477d, worktree zabytki, odtworzenie: git fetch <plik> fix/zabytki-bez-zuzycia:fix/zabytki-bez-zuzycia
-- feat/adr0143-p3a3-zdobienia: 5d44af51221ee02559d4ca9994302ac48b08beeb, worktree zdobienia, odtworzenie: git fetch <plik> feat/adr0143-p3a3-zdobienia:feat/adr0143-p3a3-zdobienia
+- feat/adr0143-p3a3-zdobienia: b7f06c44831e885c388507cebe8bc8a3af97795b, worktree zdobienia, odtworzenie: git fetch <plik> feat/adr0143-p3a3-zdobienia:feat/adr0143-p3a3-zdobienia

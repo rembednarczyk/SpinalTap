@@ -3,7 +3,7 @@ export const meta = { name: 'etap-obraz-potem-testy', description: 'Jedna widocz
 const S = '/tmp/claude-0/s/999399459739/scratchpad'
 const a = args
 const W = `/home/user/SpinalTap/.claude/worktrees/${a.worktree}`
-const K = `${S}/${a.katalog}`
+const K = a.katalog.startsWith('/') ? a.katalog : `${S}/${a.katalog}`
 const RES = `Najpierw przeczytaj ${S}/brief-rules.md, szczególnie „Tryb pracy od 26.12” i „Tempo od 28.12”: mają pierwszeństwo przed briefem i starszymi zasadami. VITEST_MAX_WORKERS=2, GATES_TSC_JOBS=2, ciężkie polecenia przez /home/user/bin/seki-heavy z timeout w środku, przebieg przeglądarki najwyżej 6 kadrów. Bez pusha gałęzi. Procesy zatrzymuj tylko po własnym PID.`
 const ZAKRES = `Porcja „${a.nazwa}” z briefu ${S}/${a.brief}. Zakres tylko: ${a.cecha} Poza zakresem, w następnych porcjach albo etapach: ${a.poza}`
 const OBR = { type: 'object', required: ['oceny', 'wady', 'przyjete', 'opis'], properties: { opis: { type: 'string' }, oceny: { type: 'object', required: a.oceny, additionalProperties: { type: 'number' } }, wady: { type: 'array', items: { type: 'string' } }, przyjete: { type: 'boolean' } } }

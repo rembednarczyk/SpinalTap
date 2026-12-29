@@ -1,0 +1,22 @@
+diff --git a/packages/engine/test/town-walls.test.ts b/packages/engine/test/town-walls.test.ts
+index eff05d5ba..584a40b33 100644
+--- a/packages/engine/test/town-walls.test.ts
++++ b/packages/engine/test/town-walls.test.ts
+@@ -1,3 +1,4 @@
++// @ts-expect-error The engine is typed for the browser; the test reads the packed files off disk.
+ import { readFileSync } from "node:fs";
+ import { MAP_CHUNKS, rawHeight } from "@seki/sim";
+ import { type LublinBuildingData, buildingView, keptWalls, wallStateAt } from "@seki/sim/lublin";
+diff --git a/tools/osm-import/test/register.test.ts b/tools/osm-import/test/register.test.ts
+index 022cf67e0..fb15b60cb 100644
+--- a/tools/osm-import/test/register.test.ts
++++ b/tools/osm-import/test/register.test.ts
+@@ -38,6 +38,7 @@ describe("the mark of a house", () => {
+     expect(of("w66293636", { building: "yes" })).toEqual([undefined, true]);
+     expect(of("w1", { building: "yes" })).toEqual([undefined, undefined]);
+     for (const tag of ["historic", "heritage"]) expect(of("w66293636", { building: "apartments", [tag]: "yes" }), tag).toEqual([true, undefined]);
+-    for (const tags of [{ building: "church" }, { building: "yes", amenity: "townhall" }]) expect(of("w66293636", tags), JSON.stringify(tags)).toEqual([undefined, undefined]);
++    const landmarks: Area["tags"][] = [{ building: "church" }, { building: "yes", amenity: "townhall" }, { building: "yes", historic: "castle" }];
++    for (const tags of landmarks) expect(of("w66293636", tags), JSON.stringify(tags)).toEqual([undefined, undefined]);
+   });
+ });

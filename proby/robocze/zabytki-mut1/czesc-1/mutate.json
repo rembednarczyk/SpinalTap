@@ -1,0 +1,169 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "24900ebc017c32e9bdab1bd8d434d68c9eea477d",
+ "baseline": {
+  "files": 11,
+  "tests": 85,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rejestr nie oznacza domu",
+   "file": "tools/osm-import/src/buildings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/osm-import/test/register.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/register.test.ts > the mark of a house is the map's own where it has one, the register's where it has none, and none on a landmark by its use: AssertionError: expected [ undefined, undefined ] to deeply equal [ undefined, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 58,
+   "tests": [
+    "tools/osm-import/test/register.test.ts"
+   ],
+   "key": "b939280574761f24"
+  },
+  {
+   "name": "tag historic nie liczy się",
+   "file": "tools/osm-import/src/buildings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/osm-import/test/register.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/register.test.ts > the mark of a house is the map's own where it has one, the register's where it has none, and none on a landmark by its use: AssertionError: historic: expected [ undefined, true ] to deeply equal [ true, undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 59,
+   "tests": [
+    "tools/osm-import/test/register.test.ts"
+   ],
+   "key": "bcf74708f5bde2a9"
+  },
+  {
+   "name": "wall-state.ts:41 warunek",
+   "file": "packages/sim/src/content/lublin/wall-state.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 61,
+    "failedFiles": [
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lublin-wall-state.test.ts > the walls that are kept are of every landmark, church, public and listed house of the city, and no other: AssertionError: expected [ 'w55897040', 'w67884921', …(174) ] to deeply equal [ 'w55897040', 'w67884921', …(320) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 101,
+   "tests": [
+    "packages/sim/test/lublin-wall-state.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts"
+   ],
+   "key": "0f23845128fbf4f7"
+  },
+  {
+   "name": "buildings.ts:127 warunek",
+   "file": "tools/osm-import/src/buildings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 17,
+    "failedFiles": [
+     "tools/osm-import/test/register.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/register.test.ts > the mark of a house is the map's own where it has one, the register's where it has none, and none on a landmark by its use: AssertionError: historic: expected [ undefined, true ] to deeply equal [ true, undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 58,
+   "tests": [
+    "tools/osm-import/test/geometry.test.ts",
+    "tools/osm-import/test/register.test.ts",
+    "tools/osm-import/test/canopies.test.ts"
+   ],
+   "key": "47d5a6b54c4f9aa5"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2253: znacznik domów z rejestru zabytków (listed) w importerze i w stanie ścian",
+  "mutacje": [
+   {
+    "nazwa": "rejestr nie oznacza domu",
+    "plik": "tools/osm-import/src/buildings.ts",
+    "tekst": "return REGISTER.has(a.id) ? { listed: true } : {};",
+    "zamiana": "return {};",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/register.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tag historic nie liczy się",
+    "plik": "tools/osm-import/src/buildings.ts",
+    "tekst": "if (a.tags.historic !== undefined || a.tags.heritage",
+    "zamiana": "if (a.tags.heritage",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/register.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wall-state.ts:41 warunek",
+    "plik": "packages/sim/src/content/lublin/wall-state.ts",
+    "tekst": "isLandmark(b)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/content/lublin/wall-state.ts:41 isLandmark(b) → false",
+     "symbol": "keptWalls"
+    }
+   },
+   {
+    "nazwa": "buildings.ts:127 warunek",
+    "plik": "tools/osm-import/src/buildings.ts",
+    "tekst": "a.tags.historic !== undefined",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/osm-import/src/buildings.ts:127 a.tags.historic !== undefined → false",
+     "symbol": "listing"
+    }
+   }
+  ]
+ }
+}
