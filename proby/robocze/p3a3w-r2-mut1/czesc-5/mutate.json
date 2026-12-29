@@ -1,0 +1,424 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4c1d40419d7518ce6128cdb1254c13a95cecc820",
+ "baseline": {
+  "files": 5,
+  "tests": 82,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "TOWN_CODE from: 0.999, -> from: 0.99,",
+   "file": "packages/engine/src/npr/town-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > a wall's code in the alpha keeps the state in eighths, the kind of wall and the storeys, clear of a plain wall's 1 and of a figure's 0.97: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "e16405a5649cc288"
+  },
+  {
+   "name": "NEAR_REMEMBRANCE ×0.5",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the state of a house is 0 within three metres of a place of remembrance, on each side of it: AssertionError: 0: expected [ 1.061764705882353, true ] to deeply equal [ +0, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "705251b5c0b38041"
+  },
+  {
+   "name": "zachowane bez danych mapy",
+   "file": "packages/engine/src/renderer/mapcity/map-building.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the state of a house is 0 for every monument, church, public and listed house and by every place of remembrance, and none of them has a mark: AssertionError: expected [ 'w69672563', 'w69672570', …(138) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "e228538f2a65de66"
+  },
+  {
+   "name": "NEAR_PLANE ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls are on a face within three centimetres of a wall's plane, whichever side of it, and between its ends: AssertionError: expected [ +0, +0 ] to deeply equal [ 16, 16 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "a260ce3404ffe599"
+  },
+  {
+   "name": "ślad na domach za tym domem",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls leave the houses before and after it in the sink alone: AssertionError: expected [ +0, 64, 64 ] to deeply equal [ +0, 64, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "0ebd369813bb3da9"
+  },
+  {
+   "name": "MURAL_MARK ×3",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 82,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "f2290709a8e92051",
+   "auto": {
+    "constant": "MURAL_MARK",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "town-walls.ts:56 działanie",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 78,
+    "failedFiles": [
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-inserts.test.ts > the marks of a worn wall off the table are the city's own alone, none on a monument, and none without the fronts: AssertionError: expected [ true, true, true ] to deeply equal [ true, false, false ]",
+     "packages/engine/test/town-walls.test.ts > the marks on the walls say how long the wall is and at which end its pipe runs, on its paint alone: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "6c8b3b0f7f94201c"
+  },
+  {
+   "name": "town-walls.ts:81 działanie 2",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 67,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls say how long the wall is and at which end its pipe runs, on its paint alone: AssertionError: 42.25363889654949: expected [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, …(22) ] to include 44"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "22dabbe2a2009d69"
+  },
+  {
+   "name": "town-walls.ts:98 warunek",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 67,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls say how long the wall is and at which end its pipe runs, on its paint alone: AssertionError: expected 0 to be greater than 20"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "ba2e1330a98e5fd6"
+  },
+  {
+   "name": "town-walls.ts:103 działanie 2",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 67,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls say how long the wall is and at which end its pipe runs, on its paint alone: AssertionError: expected 0 to be greater than 20"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "ec5cf4fad0ecc87e"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0143 P3a-3, ściany mniej zadbanych dzielnic: progi shadera i stanu z obu stron, podłączenia, zabytki",
+  "mutacje": [
+   {
+    "nazwa": "TOWN_CODE from: 0.999, -> from: 0.99,",
+    "plik": "packages/engine/src/npr/town-mark.ts",
+    "tekst": "from: 0.999,",
+    "zamiana": "from: 0.99,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "NEAR_REMEMBRANCE ×0.5",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "const NEAR_REMEMBRANCE = 3;",
+    "zamiana": "const NEAR_REMEMBRANCE = 1.5;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zachowane bez danych mapy",
+    "plik": "packages/engine/src/renderer/mapcity/map-building.ts",
+    "tekst": "? { kept: true as const } : {}",
+    "zamiana": "? {} : {}",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "NEAR_PLANE ×0,5",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "NEAR_PLANE = 0.03",
+    "zamiana": "NEAR_PLANE = 0.015",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ślad na domach za tym domem",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "    if (past > to) continue;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "MURAL_MARK ×3",
+    "plik": "packages/engine/src/npr/worn-mark.ts",
+    "tekst": "const MURAL_MARK = 9;",
+    "zamiana": "const MURAL_MARK = 27;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "auto": {
+     "constant": "MURAL_MARK",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "town-walls.ts:56 działanie",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "    const last = faces[faces.length - 1];",
+    "zamiana": "    const last = faces[faces.length + 1];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/town-walls.ts:56 - → +",
+     "symbol": "facesOf"
+    }
+   },
+   {
+    "nazwa": "town-walls.ts:81 działanie 2",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "      z += sink.positions[3 * i + 2]! / (past - first);",
+    "zamiana": "      z += sink.positions[3 / i + 2]! / (past - first);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/town-walls.ts:81 * → /",
+     "symbol": "townWalls"
+    }
+   },
+   {
+    "nazwa": "town-walls.ts:98 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "Math.abs(sink.normals[3 * first + 1]!) > 0.5",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/town-walls.ts:98 Math.abs(sink.normals[3 * first + 1]!) > 0.5 → true",
+     "symbol": "townWalls"
+    }
+   },
+   {
+    "nazwa": "town-walls.ts:103 działanie 2",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "      sink.colors[4 * i + 3] = alpha;",
+    "zamiana": "      sink.colors[4 * i - 3] = alpha;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/town-walls.ts:103 + → -",
+     "symbol": "townWalls"
+    }
+   }
+  ]
+ }
+}

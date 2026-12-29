@@ -27,3 +27,12 @@ Przed budową: `test_built.py` trwa ok. minuty i przez vitest z `SEKI_GLOWA` prz
 
 ## Stan 29.12, 11:30
 E6 scalone (c935cb438). Czekają na scalenie #2186 (karp: `prop-views.ts`, `toon-material-factory.ts`) i #2187 (leżący: `clips/{knockdown-clips,takedown-clips,lay-frame}.ts`, `skin-under.ts`; od #2187 skóra nóg i bioder pod spodniami nie jest rysowana: sprawdź na nowym Morim). Scal main przed domknięciem.
+
+## Dopisane 29.12 15:40: czerwone testy z CI PR #2195 (sha 6a7ca85fb), do naprawy w tej zmianie
+Bez zielonych testów zmiana nie wchodzi. Logi: S/0132-e7/ci{2,3,5,7}.txt. `test:related` ich nie wybrał, więc sprawdź też, czemu (tools/test-related/data/far.json), i dopisz pominiętą zależność.
+1. `model-bounds-poses.test.ts` „has a wearer for every file of the game”: brak noszącego dla `ripperdoc.vrm`. Dodaj Moriego do noszących; granice bryły mają być dla niego zmierzone, a nie pominięte.
+2. `model-background-load.test.ts` (G-547, G-560): lista plików startu ma teraz `ripperdoc.vrm`. To zgodne z ADR (Mori stoi w scenie startu, +1,45 MiB): popraw oczekiwanie z powodem.
+3. `model-variants.test.ts`, cztery przypadki: trzy zakładają Moriego na `ganger.vrm` (fartuch, okulary, cięcie krawędzi): mają sprawdzać dawną postać `ripperdoc`, która zostaje zapasem. Czwarty („rolls nothing else of anyone anew”, 3853867841 zamiast 2025411947): ustal, czyj los się zmienił. Jeśli tylko Mori, zapisz to w commicie i pokaż liczbą; jeśli ktoś inny, to błąd do naprawy.
+4. `model-holes.test.ts`: nie zna `ripperdoc.vrm` (0 tam, gdzie próg 5).
+5. `boots-ground.test.ts`, klęk Base_Female 14 mm przy progu 10: nowy plik przesuwa kolejność par. Progu nie podnoś. Postać w teście ma mieć stałego noszącego, niezależnego od liczby plików, a jeśli w grze jest taki człowiek z 14 mm, zgłoś to z nazwą jako istniejący błąd main.
+Zatwierdzone przez użytkownika wyjątki progów dotyczą tylko rąk Moriego w czterech testach (G-2254); żadnego innego progu nie zmieniaj.

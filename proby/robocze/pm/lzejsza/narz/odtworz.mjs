@@ -23,7 +23,7 @@ await page.evaluate(() => {
       const x = gl.createTexture(), [w, h, f] = t.dims; gl.bindTexture(gl.TEXTURE_2D, x); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       const d = bytes(t.data);
       if (t.as === 'rgb10a2') gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB10_A2, w, h, 0, gl.RGBA, gl.UNSIGNED_INT_2_10_10_10_REV, new Uint32Array(d.buffer));
-      else if (t.as === 'r32f') gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, w, h, 0, gl.RED, gl.FLOAT, new Float32Array(d.buffer));
+      else if (t.as === 'r32f') gl.texImage2D(gl.TEXTURE_2D, 0, rec.pol ? gl.R16F : gl.R32F, w, h, 0, gl.RED, gl.FLOAT, new Float32Array(d.buffer));
       else if (t.as === 'rgba32f') gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, new Float32Array(d.buffer));
       else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, d);
       for (const q of ['TEXTURE_MIN_FILTER', 'TEXTURE_MAG_FILTER', 'TEXTURE_WRAP_S', 'TEXTURE_WRAP_T']) gl.texParameteri(gl.TEXTURE_2D, gl[q], t.par[q]);
@@ -35,7 +35,7 @@ await page.evaluate(() => {
   };
   const PROG = new Map();
   const prog = (fs) => { if (PROG.has(fs)) return PROG.get(fs); const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, REC.vs], [gl.FRAGMENT_SHADER, fs]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.log('COMPILE', gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.log('LINK', gl.getProgramInfoLog(p)); PROG.set(fs, p); return p; };
-  globalThis.maska = ([flat, reach, kafel], razy = 1) => {
+  globalThis.maska = ([flat, reach, kafel, lf, lr], razy = 1) => {
     const U = REC.uniforms, len = (v) => Math.hypot(...v), dot = (a, b) => a.reduce((q, x, i) => q + x * b[i], 0);
     const [a, u, m] = [U.inkAcross.v, U.inkUp.v, U.inkMiddle.v], au = a.map((x) => x / len(a)), uu = u.map((x) => x / len(u)), sx = 1 / len(a), sy = 1 / len(u);
     const fwd = m.map((x, i) => x - dot(m, au) * au[i] - dot(m, uu) * uu[i]);
@@ -43,10 +43,10 @@ await page.evaluate(() => {
     const full0 = FB; globalThis.EXTRA = { lens: [sx, sy, -dot(m, au) * sx, -dot(m, uu) * sy], upView: [au[1], uu[1], fwd[1]], tiles: [w, h], shares: [Math.floor(full0.w / 2), Math.floor(full0.h / 2)], wide: [REC.uniforms.lineParams.v[0] > 1 ? 1 : 0], limits: ((w, p) => { const s = w ? 6 : 4, o = p ? 1 / 14 : 1 / (4 * s); return [0.0576 / s, o, 27.8 * (w ? 24 : 10) / (1 - 2 * s * o)]; })(REC.uniforms.lineParams.v[0] > 1, REC.pol) };
     const full = FB, cel = (f) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); for (const [q, v] of [[gl.TEXTURE_MIN_FILTER, f], [gl.TEXTURE_MAG_FILTER, f], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, q, v); const b = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, w, h, b }; };
     const old = gl.getParameter(gl.FRAMEBUFFER_BINDING), input = TEX.textureSampler;
-    const F = cel(gl.LINEAR); globalThis.FL = F; globalThis.FB = F; gl.viewport(0, 0, w, h); const r1 = puść(flat, razy), p1 = r1.o; TEX.textureSampler = F.t; const Rr = cel(gl.NEAREST); globalThis.FB = Rr; const r2 = puść(reach, razy), p2 = r2.o; globalThis.KL = { w, h, p1, p2, kafel };
+    const F = cel(gl.LINEAR); globalThis.FL = F; globalThis.FB = F; gl.viewport(0, 0, w, h); const suma = (p) => { let n = 0; for (let i = 0; i < p.length; i += 4) n += p[i] + p[i + 1] + p[i + 2]; return n; }; let odcz = lf ? suma(puść(lf).o) : 0; const r1 = puść(flat, razy), p1 = r1.o; TEX.textureSampler = F.t; const Rr = cel(gl.NEAREST); globalThis.FB = Rr; if (lr) odcz += suma(puść(lr).o); const r2 = puść(reach, razy), p2 = r2.o; globalThis.KL = { w, h, p1, p2, kafel };
     TEX.textureSampler = input; TEX.reachSampler = Rr.t; globalThis.FB = full; gl.bindFramebuffer(gl.FRAMEBUFFER, old); gl.viewport(0, 0, full.w, full.h);
     const ile = (p, c, v) => { let n = 0; for (let i = c; i < p.length; i += 4) if (p[i] >= v) n++; return +(400 * n / p.length).toFixed(1); };
-    return { ms: +(r1.ms + r2.ms).toFixed(1), plaskie: ile(p1, 0, 255), sciany: ile(p1, 1, 255), zasieg4: ile(p2, 0, 127), zasieg8: ile(p2, 0, 255), scian4: ile(p2, 1, 127), scian: ile(p2, 1, 255), spokoj: ile(p1, 2, 255), spok8: ile(p2, 2, 255) };
+    return { ms: +(r1.ms + r2.ms).toFixed(1), odczyty: +(odcz / (full.w * full.h)).toFixed(2), plaskie: ile(p1, 0, 255), sciany: ile(p1, 1, 255), zasieg4: ile(p2, 0, 127), zasieg8: ile(p2, 0, 255), scian4: ile(p2, 1, 127), scian: ile(p2, 1, 255), spokoj: ile(p1, 2, 255), spok8: ile(p2, 2, 255) };
   };
   const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([1, 1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1]), gl.STATIC_DRAW);
   globalThis.puść = (fs, razy = 1) => {
@@ -67,8 +67,8 @@ const licz = (s) => {
   const names = ['depthSampler', 'normalSampler', 'colorSampler', 'textureSampler', 'reachSampler'].filter((n) => new RegExp(`uniform sampler2D ${n};`).test(s));
   const kan = { depthSampler: 0, normalSampler: 1 };
   let t = s.replace(/void main\(void\)/, 'void main0(void)').replace(/uniform sampler2D \w+;/g, '');
-  for (const n of names) t = t.replaceAll(`textureLod(${n},`, `L_${n}(`).replaceAll(`texelFetch(${n},`, `F_${n}(`).replaceAll(`texture(${n},`, `T_${n}(`);
-  const decl = 'vec4 LICZ = vec4(0.0);\n' + names.map((n) => { const c = `LICZ[${kan[n] ?? 2}] += 1.0;`; return `uniform sampler2D ${n};\nvec4 T_${n}(vec2 uv) { ${c} return texture(${n}, uv); }\nvec4 L_${n}(vec2 uv, float l) { ${c} return textureLod(${n}, uv, l); }\nvec4 F_${n}(ivec2 uv, int l) { ${c} return texelFetch(${n}, uv, l); }\n`; }).join('');
+  for (const n of names) t = t.replaceAll(`textureLod(${n},`, `L_${n}(`).replaceAll(`texelFetch(${n},`, `F_${n}(`).replaceAll(`textureGrad(${n},`, `G_${n}(`).replaceAll(`texture(${n},`, `T_${n}(`);
+  const decl = 'vec4 LICZ = vec4(0.0);\n' + names.map((n) => { const c = `LICZ[${kan[n] ?? 2}] += 1.0;`; return `uniform sampler2D ${n};\nvec4 T_${n}(vec2 uv) { ${c} return texture(${n}, uv); }\nvec4 L_${n}(vec2 uv, float l) { ${c} return textureLod(${n}, uv, l); }\nvec4 G_${n}(vec2 uv, vec2 a, vec2 b) { ${c} return textureGrad(${n}, uv, a, b); }\nvec4 F_${n}(ivec2 uv, int l) { ${c} return texelFetch(${n}, uv, l); }\n`; }).join('');
   return t.replace('in vec2 vUV;', `in vec2 vUV;\n${decl}`) + '\nvoid main(void) { main0(); glFragColor = LICZ / 255.0; }\n';
 };
 // 0 niebo, 1 świat bez kreski, 2 świat z kreską, 3 postać, 4 światło
@@ -78,13 +78,13 @@ const rodzaj = (s) => s.replace(/void main\(void\)/, 'float RODZ = 0.0;\nvoid ma
 const head0 = (s) => s.slice(0, s.indexOf('in vec2 vUV'));
 for (const n of lista.split(',')) {
   const f = (x) => `${wej}/${n}/${O.etap}.${x}`; if (!existsSync(f('json'))) { console.log('brak', n); continue; }
-  const rec = JSON.parse(readFileSync(f('json'))); for (const t of Object.keys(rec.textures)) rec.textures[t].data = gunzipSync(readFileSync(f(`${t}.gz`))).toString('base64'); rec.out = gunzipSync(readFileSync(f('out.gz'))).toString('base64');
+  const rec = JSON.parse(readFileSync(f('json'))); for (const t of Object.keys(rec.textures)) rec.textures[t].data = gunzipSync(readFileSync(f(`${t}.gz`))).toString('base64'); rec.out = gunzipSync(readFileSync(f('out.gz'))).toString('base64'); rec.pol = !!O.pol;
   let reach0 = null;
   if (O.etap !== 'kreska') { const g = (x) => `${wej}/${n}/kreska.${x}`, k = JSON.parse(readFileSync(g('json'))); for (const t of Object.keys(k.textures)) k.textures[t].data = gunzipSync(readFileSync(g(`${t}.gz`))).toString('base64'); k.out = gunzipSync(readFileSync(g('out.gz'))).toString('base64'); const m = M.B, h = k.src.slice(0, k.src.indexOf('in vec2 vUV')); await page.evaluate((r) => nowy(r), k); await page.evaluate(([m]) => { maska(m); globalThis.RR = TEX.reachSampler; delete TEX.reachSampler; }, [[conv(m[0], h), conv(m[1], h), m[2]]]); }
   await page.evaluate((r) => nowy(r), rec);
   if (O.etap !== 'kreska') await page.evaluate(() => { TEX.reachSampler = RR; });
   const head = rec.src.slice(0, rec.src.indexOf('in vec2 vUV')) + (O.etap !== 'kreska' ? '#define PAINTED_INK\n' : ''), W = { zapis: rec.src, A: conv(A, head), ...(B ? { B: conv(B, head) } : {}) };
-  const mk = M.B ?? M.A; if (mk && O.etap === 'kreska') console.log(n, 'maska', JSON.stringify(await page.evaluate(([m, c]) => maska(m, c), [[conv(mk[0], head0(rec.src)), conv(mk[1], head0(rec.src)), mk[2]], O.czas ?? 1])));
+  const mk = M.B ?? M.A; if (mk && O.etap === 'kreska') console.log(n, 'maska', JSON.stringify(await page.evaluate(([m, c]) => maska(m, c), [[conv(mk[0], head0(rec.src)), conv(mk[1], head0(rec.src)), mk[2], ...(O.licz ? [licz(conv(mk[0], head0(rec.src))), licz(conv(mk[1], head0(rec.src)))] : [])], O.czas ?? 1])));
   const r = await page.evaluate(([W, czas]) => { const o = {}; PIX = {}; for (const [k, s] of Object.entries(W)) { const x = puść(s, k === 'zapis' ? 1 : czas); PIX[k] = x.o; o[k] = { ms: +x.ms.toFixed(1), odZapisu: roz(OUT, x.o) }; } if (PIX.B) o.BdoA = roz(PIX.A, PIX.B); return o; }, [W, O.czas ?? 1]);
   console.log(n, JSON.stringify(r));
   if (O.mapa) { const q = await page.evaluate(() => { const [w, h] = [FL.w, FL.h], c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), o = new Uint8Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, FL.b); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, o); for (let y = 0; y < h; y++) for (let x = 0; x < w * 4; x++) im.data[(h - 1 - y) * w * 4 + x] = x % 4 === 3 ? 255 : o[y * w * 4 + x]; g.putImageData(im, 0, 0); return c.toDataURL(); }); writeFileSync(`${O.mapa}/${n}.png`, Buffer.from(q.split(',')[1], 'base64')); }

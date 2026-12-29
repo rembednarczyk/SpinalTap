@@ -1,0 +1,370 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-e7-mut.json",
+ "ref": "HEAD",
+ "sha": "6a7ca85fb9fb19f8c97d2985011aad0062fc6752",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "stopa: tylko lewa noga siedzącego",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 286,
+    "failedFiles": [
+     "packages/engine/test/seat-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/seat-feet.test.ts > the feet of one seated a shin leant 0 rad ahead gives way 1, back or further ahead, and the hips stay on the seat: AssertionError: expected 0.030000000000000082 to be less than 0.0015"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 57,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/idle-hands-model.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/ktx2-models.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "65f4a6c7c9098e86"
+  },
+  {
+   "name": "siedzący: kolano prawe zamiast lewego",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 60,
+    "failedFiles": [
+     "packages/engine/test/seat-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/seat-feet.test.ts > the feet of one seated a shin leant 0 rad ahead gives way 1, back or further ahead, and the hips stay on the seat: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/idle-hands-model.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/ktx2-models.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "02548b5bddabdcf9"
+  },
+  {
+   "name": "stojący: stopy zawsze do końca, bez wejścia",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 286,
+    "failedFiles": [
+     "packages/engine/test/activity-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/activity-ground.test.ts > an activity puts the boots on the ground (ADR-0132 E7) as far as it is there: not before it, part of the way as it comes in, all of it then, not once it is over: AssertionError: expected 5.551115123125783e-17 to be greater than 0.002"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 50,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/idle-hands-model.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/ktx2-models.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "e269c3f5658092ca"
+  },
+  {
+   "name": "pudło: Mori leży z zapasem jak na main",
+   "file": "packages/engine/src/renderer/clips/lying-lift.generated.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 286,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 49,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/idle-hands-model.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/ktx2-models.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "71d2da15835d9c7b"
+  },
+  {
+   "name": "leżący: trzecia grupa z main",
+   "file": "packages/engine/src/renderer/clips/lying-lift.generated.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 215,
+    "failedFiles": [
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-skin.test.ts > the skin of one lying is on the ground (G-2193) mori, prone: AssertionError: into it, J_Sheet_przod_J_Bip_L_UpperLeg: expected -0.03538488692266384 to be greater than -0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/idle-hands-model.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/ktx2-models.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "f35ece5431d91a68"
+  },
+  {
+   "name": "kwestia o module także w późniejszych rozmowach",
+   "file": "packages/narrative/ink/pl/m3-echo.ink",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 39,
+    "failedFiles": [
+     "packages/narrative/test/mori-opening.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/narrative/test/mori-opening.test.ts > Mori explains the quickhack panel on waking in pl, tells her once which of his ears is his own (ADR-0132 E7): AssertionError: expected 'Mów do tej strony. Po drugiej słyszę …' not to contain 'Mów do tej strony. Po drugiej słyszę …'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/idle-hands-model.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/ktx2-models.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "6a9de23ddf810fba"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Kontrola E7: miejsca poza listą autora",
+  "mutacje": [
+   {
+    "nazwa": "stopa: tylko lewa noga siedzącego",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "    const { y, z } = soles.feet[side].shin;\n    readFoot(rig, soles, side);\n    const rise",
+    "zamiana": "    if (side === 1) continue;\n    const { y, z } = soles.feet[side].shin;\n    readFoot(rig, soles, side);\n    const rise",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/feet-ground.test.ts",
+     "packages/engine/test/model-bounds.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/idle-hands-model.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/ktx2-models.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ]
+   },
+   {
+    "nazwa": "siedzący: kolano prawe zamiast lewego",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "const knee = side === 0 ? rig.kneeL : rig.kneeR;\n    turnTowards(knee, rotationOf(knee).multiply(Quaternion.RotationAxis(Vector3.RightReadOnly, lean",
+    "zamiana": "const knee = side === 1 ? rig.kneeL : rig.kneeR;\n    turnTowards(knee, rotationOf(knee).multiply(Quaternion.RotationAxis(Vector3.RightReadOnly, lean",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/feet-ground.test.ts",
+     "packages/engine/test/model-bounds.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/idle-hands-model.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/ktx2-models.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stojący: stopy zawsze do końca, bez wejścia",
+    "plik": "packages/engine/src/renderer/character-activities.ts",
+    "tekst": "else standOn(rig, before, w);",
+    "zamiana": "else standOn(rig, before, 1);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/feet-ground.test.ts",
+     "packages/engine/test/model-bounds.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/idle-hands-model.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/ktx2-models.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pudło: Mori leży z zapasem jak na main",
+    "plik": "packages/engine/src/renderer/clips/lying-lift.generated.ts",
+    "tekst": "mori: [0, 85, 0, 43, -29, 29, 29]",
+    "zamiana": "mori: [0, 85, 0, 43, -29, 0, 6]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/feet-ground.test.ts",
+     "packages/engine/test/model-bounds.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/idle-hands-model.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/ktx2-models.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ]
+   },
+   {
+    "nazwa": "leżący: trzecia grupa z main",
+    "plik": "packages/engine/src/renderer/clips/lying-lift.generated.ts",
+    "tekst": "mori: [0, 85, 0, 43, -29, 29, 29]",
+    "zamiana": "mori: [0, 85, 0, 28, -29, 29, 29]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/feet-ground.test.ts",
+     "packages/engine/test/model-bounds.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/idle-hands-model.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/ktx2-models.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kwestia o module także w późniejszych rozmowach",
+    "plik": "packages/narrative/ink/pl/m3-echo.ink",
+    "tekst": "MORI: Coś boli? To dobrze, znaczy, że działa.",
+    "zamiana": "MORI: Mów do tej strony. Po drugiej słyszę już tylko to, co przepuści maszyna.\nMORI: Coś boli? To dobrze, znaczy, że działa.",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/feet-ground.test.ts",
+     "packages/engine/test/model-bounds.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/idle-hands-model.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/ktx2-models.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ]
+   }
+  ]
+ }
+}

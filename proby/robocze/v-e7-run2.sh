@@ -1,0 +1,1 @@
+for t in v-e7 v-e7-main; do cd /tmp/claude-0/s/999399459739/scratchpad/$t; VOUT=/tmp/claude-0/s/999399459739/scratchpad/$t-trans.json timeout 800 pnpm exec vitest run packages/engine/test/v-e7.test.ts > /tmp/claude-0/s/999399459739/scratchpad/$t-trans.log 2>&1; done; echo done >> /tmp/claude-0/s/999399459739/scratchpad/v-e7-trans.log
