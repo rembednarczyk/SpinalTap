@@ -14,15 +14,20 @@ import { splitByHash } from "../src/split.ts";
 const ROOT = "/repo";
 const dirs: string[] = [];
 let saved: string | undefined;
+let savedFresh: string | undefined;
 let logged: string[] = [];
 
 beforeEach(() => {
   saved = process.env.TEST_TIME_SPLIT;
+  // CI hands every shard the newest times: these tests are of the split without them.
+  savedFresh = process.env.TEST_TIME_FRESH;
+  delete process.env.TEST_TIME_FRESH;
   logged = [];
 });
 afterEach(() => {
   if (saved === undefined) delete process.env.TEST_TIME_SPLIT;
   else process.env.TEST_TIME_SPLIT = saved;
+  if (savedFresh !== undefined) process.env.TEST_TIME_FRESH = savedFresh;
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
 });
 
