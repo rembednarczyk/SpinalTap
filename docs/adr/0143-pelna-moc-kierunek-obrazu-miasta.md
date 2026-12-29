@@ -190,7 +190,7 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
   - **Znak** w `uv2.x` (0,26 do 0,51; `plateMark`): rząd nad ostatnim i czy wiszą skrzynki, jeden na trójkąt; pilnuje tego `town-walls-city.test.ts` na całym mieście, z bliska i na telefonie. Skrzynek nie ma na telefonie, a na froncie tylko u Jarzma.
   - **Rdza** z szumu ubytków, spod szwów i górnej krawędzi. Neony malują ścianę jedną barwą domu, dlatego na granacie wychodziła liliowa bez względu na farbę; trzyma własny brąz tak jak odsłonięta cegła (`wearBare`, `wearLit`).
   - **Kolory:** żadna ściana nie jest rdzawa (była cegłą domu pod nią); granat: warsztat, Akwedukt, zbiorniki, Nawis; morski: arkada i gołębnik; śliwka: kapsuły i Jarzmo. Dniem ściana w słońcu 1,45, w cieniu 1,75 swojej farby. Szyby w ścianach mają dniem 0,1 światła lamp (było 0,3) i lekki błękit.
-  - **Koszt** wobec main: KOSZT
+  - **Koszt** wobec main z `?look=full,elewacje`, maszyny bez karty graficznej, mediana klatki z dachu na nadbudowy i 4,5 m od zbiorników, 22:00 w deszczu: `high` +1 i +5%, `medium` +1 i +4%, `low` -2 i -7%, czyli w szumie pomiaru na `low`; brył, tekstur i wywołań zmiana nie dokłada. Telefon i prawdziwa karta graficzna nie były mierzone.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
 
 **Nadbudowy 2077 (użytkownik, 22.12):** „Obecne nadbudowy nie do końca mi się podobają więc masz tam swobodę twórczą aby dopasować to klimatem - niektóre z nich kończyły się jako nieforemne nakładki brył - klimat z wizji znacznie bardziej mi odpowiada i ma wpasowane nadbudowy, również te "przytłaczające"”.
