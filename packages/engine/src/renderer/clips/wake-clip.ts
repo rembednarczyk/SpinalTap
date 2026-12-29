@@ -4,8 +4,9 @@ import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { sampleBody } from "./body-sample";
-import { RIG_LEG, poseLeg } from "./leg-pose";
-import { poseArms } from "./pose-lay";
+import { fullOf, layBack } from "./full-pose";
+import { RIG_LEG } from "./leg-pose";
+import { layLegs, poseArms } from "./pose-lay";
 
 /*
  * The new game's first waking (decision of 17.12): Seki lies on the clinic's low mattress while the
@@ -46,8 +47,8 @@ export const poseWake = (rig: CharacterRig, t: number): void => {
   b.position.copyFrom(hip.subtract(hip.applyRotationQuaternion(f.chest)).add(f.hips.scale(RIG_LEG)));
   rig.head.rotation.copyFrom(f.head.toEulerAngles());
   const unlean = Quaternion.Inverse(f.chest);
-  poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, 1, unlean, 1);
-  poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, 1, unlean, 1);
+  layBack(rig, fullOf(rig, f), 1);
+  layLegs(rig, f, 1, unlean);
   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
   poseArms(rig, f, 1, 1);
 };

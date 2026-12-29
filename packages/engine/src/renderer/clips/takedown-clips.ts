@@ -86,9 +86,11 @@ const UP_YAW_LIE = yawFor(UP, UP_FROM, Vector3.Up(), 0);
 const UP_YAW_STAND = yawFor(UP, UP.cycle, Vector3.Forward(), 0, true);
 const UP_START = fightFrame(UP, UP_FROM, false, UP_YAW_LIE);
 
+/** Seconds of the clip `e` s into the getting up. */
+export const riseClipTime = (e: number): number => Math.min(UP.cycle, UP_FROM + e * UP_SPEED);
 /** The getting up `e` seconds in: from lying prone over the root (the knockout's) to standing facing +Z. */
-const riseFrame = (e: number): BodyFrame => {
-  const t = Math.min(UP.cycle, UP_FROM + e * UP_SPEED);
+export const riseFrame = (e: number): BodyFrame => {
+  const t = riseClipTime(e);
   const p = smooth((t - UP_FROM) / (UP.cycle - UP_FROM));
   const f = fightFrame(UP, t, false, UP_YAW_LIE + wrap(UP_YAW_STAND - UP_YAW_LIE) * p);
   return { ...f, hips: f.hips.subtract(new Vector3(UP_START.hips.x, 0, UP_START.hips.z).scale(1 - p)) };

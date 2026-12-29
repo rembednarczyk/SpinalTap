@@ -4,6 +4,9 @@ import { HEAD, normaliseBoneName } from "./bone-names";
 import { FingerCurl } from "./finger-curl";
 import { BENDS_OF_HAND } from "./clips/finger-table";
 import { FingersShown } from "./finger-pose";
+import { fullShown } from "./clips/full-pose";
+import { rotationOf } from "./clips/pose-lay";
+import { FullBones } from "./full-bones";
 
 /** Shoulders this many times as broad as the hips and more: a man's build. */
 const MASCULINE_RATIO = 1.58;
@@ -129,6 +132,8 @@ interface DrivenFoot {
   readonly axis: Vector3;
   /** Its bind rotation, as `DrivenBone.rest`. */
   readonly rest: Matrix;
+  /** The same lying flat, as the file has it. */
+  readonly flat: Matrix;
   /** The leg over it in the rig body's frame, before the model's scale (`Sole`). */
   readonly leg: Pick<Sole, "hip" | "thigh" | "shin" | "flat">;
 }
@@ -176,17 +181,20 @@ export class HumanoidRetarget {
   private broad = false;
   /** The back, where the rig has a chest of its own to bend it by. */
   spine: SpineBend | null = null;
+  /** The bones the rig has no joint for, once a clip turns them (`CharacterRig.full`). */
+  private full: FullBones | null = null;
 
   private constructor(
     private readonly root: TransformNode,
     private readonly rig: CharacterRig,
+    private readonly prefix: string,
   ) {}
 
   /** Returns null when the model has no recognisable legs and arms, or they have no length (`skeletonProblem`). */
   static create(rig: CharacterRig, root: TransformNode, prefix = ""): HumanoidRetarget | null {
     if (skeletonProblem(root, prefix) !== null) return null;
     const found = findHumanoidBones(root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n), prefix);
-    const self = new HumanoidRetarget(root, rig);
+    const self = new HumanoidRetarget(root, rig, prefix);
     const handOf = (side: "L" | "R") =>
       found[`lowerArm${side}`]!.getChildren((n): n is TransformNode => (HAND[side] as readonly string[]).includes(normaliseBoneName(n.name, prefix)), true)[0] ?? null;
     const hands = { L: handOf("L"), R: handOf("R") };
@@ -249,7 +257,7 @@ export class HumanoidRetarget {
       const leg = { hip: self.bodyPosition(found[`upperLeg${side}`]!), thigh: lower.position.length(), shin: inBody(node.position, restOf.get(`lowerLeg${side}`)!), flat: Math.atan2(up.z, up.y) };
       // The rig's x in the foot's frame; mirrored with it, the turn goes the other way.
       const axis = Vector3.TransformNormal(Vector3.TransformNormal(Vector3.Right(), self.toBody.transpose()), rest.transpose()).scale(Math.sign(self.toBody.determinant()));
-      self.feet.push({ node, rest, axis, side: side === "L" ? 0 : 1, bind: Quaternion.FromRotationMatrix(localRotation(node, new Matrix())), leg });
+      self.feet.push({ node, rest, flat: turn.clone(), axis, side: side === "L" ? 0 : 1, bind: Quaternion.FromRotationMatrix(localRotation(node, new Matrix())), leg });
     }
     const scale = Math.abs(root.scaling.x) || 1;
     const length = (n: TransformNode | null | undefined) => (n ? n.position.length() * scale : 0);
@@ -294,7 +302,14 @@ export class HumanoidRetarget {
     this.memo.clear();
     const { joint, tmp, delta, local, back, q } = scratch;
     const toModel = this.toBody.transposeToRef(scratch.toModel);
+    const full = fullShown(this.rig);
+    this.full?.release();
     if (this.spine) this.spine.bend(this.rig.chest!.rotationQuaternion!);
+    if (full) {
+      this.memo.clear();
+      (this.full ??= this.allBones()).layBack(full);
+      this.memo.clear();
+    }
     for (const b of this.bones) {
       // Joint rotation relative to the body: child local first, then its parents.
       Matrix.IdentityToRef(delta);
@@ -317,6 +332,7 @@ export class HumanoidRetarget {
       f.bind.multiplyToRef(q.set(x * s, y * s, z * s, Math.cos(toes[f.side] / 2)), (f.node.rotationQuaternion ??= new Quaternion()));
       this.memo.delete(f.node);
     }
+    if (full) this.full!.layFeet(full, [rotationOf(this.rig.legL).multiply(rotationOf(this.rig.kneeL)), rotationOf(this.rig.legR).multiply(rotationOf(this.rig.kneeR))]);
     if (dt > 0) this.poseFingers(dt);
     for (const h of this.held) {
       // The prop follows the rig's forearm (gun along the aim) and sits at the model's hand:
@@ -337,6 +353,17 @@ export class HumanoidRetarget {
       h.node.position.scaleInPlace(1 / scale);
       h.node.scaling.set((Math.sign(rs.x) || 1) / scale, (Math.sign(rs.y) || 1) / scale, (Math.sign(rs.z) || 1) / scale);
     }
+  }
+
+  /** The bones a clip may turn beside the rig's, read as the model stands on its own: the back is bent by nothing then. */
+  private allBones(): FullBones {
+    const bent = this.rig.chest?.rotationQuaternion;
+    if (bent) this.spine?.bend(Quaternion.Identity());
+    this.memo.clear();
+    const nodes = this.root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n);
+    const out = new FullBones(nodes, this.prefix, { toBody: this.toBody, turnOf: (n) => this.modelRotation(n), forget: (n) => this.memo.delete(n), at: (n) => this.bodyPosition(n) }, new Map(this.feet.map((f) => [f.node, f.flat])));
+    if (bent) this.spine?.bend(bent);
+    return out;
   }
 
   /** The fingers alone, as `update` lays them. */

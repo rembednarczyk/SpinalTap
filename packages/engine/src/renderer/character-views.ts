@@ -101,6 +101,8 @@ export interface CharacterViewsDeps {
   readonly ragdolls?: Omit<RagdollsDeps, "wall">;
   /** The followed figure goes in and out of this kind of cover on a loop (ADR-0129 stage 1, `cover-preview.ts`). */
   readonly coverPreview?: CoverPreview;
+  /** The heroine shows every bone of the clips that have them (`CharacterRig.full`, G-2252): a trial, `?ruch=pelny`. */
+  readonly fullMotion?: boolean;
 }
 
 /** What the loading screen waits for and what loads after it (ADR-0057, ADR-0076 stage 4a). */
@@ -250,6 +252,7 @@ export class CharacterViews implements FxActors {
     if (view.kind === "enemy" && view.enforcer) markEnforcer(this.deps.scene, this.deps.materials, rig, name);
     const model = modelChoiceOf(view);
     const lift = (this.deps.lift ?? groundLift)(t.position.x, t.position.y, t.position.z);
+    if (view.kind === "heroine" && this.deps.fullMotion) rig.full = true;
     this.views.set(id, { rig, transform: t, model, name, scan: scanClassOfView(view), lift });
     applyTransform(rig, t, lift);
     const shoulder = carriedShoulder(id, t, this.deps.cameraTarget(), this.views);

@@ -13,7 +13,7 @@ const PLAYER: BootParams = {
   traffic: null,
   weather: null,
   city: true,
-  cover: null,
+  cover: null, fullMotion: false, 
   clothGives: true,
   telemetry: false,
   models: "./models/manifest.json",

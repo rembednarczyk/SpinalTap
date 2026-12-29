@@ -2,6 +2,8 @@ import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { layFingers } from "../finger-pose";
 import { sampleFingers } from "./finger-sample";
+import { fullLeg, layFeet } from "./full-pose";
+import { gaitFull } from "./gait-uppers";
 import type { LegClip } from "./leg-clip";
 import { LEG_CLIPS } from "./leg-clips.generated";
 
@@ -168,9 +170,9 @@ export const clipShare = (rig: CharacterRig, speed: number): number => {
 /**
  * Turns one leg's thigh and knee towards the clip's hip, knee and ankle, mixed with the procedural
  * pose by `w`. The clip's frame is the facing's; the thigh hangs from the body, which leans (a run,
- * a crouch): `body` takes that lean back out.
+ * a crouch): `body` takes that lean back out. `whole`: the same turns with those of the bones about themselves (`fullLeg`).
  */
-export const poseLeg = (thigh: CharacterRig["legL"], knee: CharacterRig["kneeL"], j: number[], at: number, w: number, body: Quaternion, pace: number): void => {
+export const poseLeg = (thigh: CharacterRig["legL"], knee: CharacterRig["kneeL"], j: number[], at: number, w: number, body: Quaternion, pace: number, whole?: (along: { readonly upper: Quaternion; readonly lower: Quaternion }) => { readonly upper: Quaternion; readonly lower: Quaternion }): void => {
   const inBody = (i: number) => new Vector3(j[i]!, j[i + 1]!, j[i + 2]!).applyRotationQuaternion(body);
   const hip = inBody(at);
   const kn = inBody(at + 3);
@@ -181,8 +183,9 @@ export const poseLeg = (thigh: CharacterRig["legL"], knee: CharacterRig["kneeL"]
   // A shorter stride swings less far from standing.
   const upper = pace === 1 ? clipUpper : Quaternion.Slerp(Quaternion.Identity(), clipUpper, pace);
   const lower = pace === 1 ? clipLower : Quaternion.Slerp(Quaternion.Identity(), clipLower, pace);
-  turnTowards(thigh, upper, w);
-  turnTowards(knee, lower, w);
+  const to = whole ? whole({ upper, lower }) : { upper, lower };
+  turnTowards(thigh, to.upper, w);
+  turnTowards(knee, to.lower, w);
 };
 
 /**
@@ -213,7 +216,12 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
   const j = sampleLegs(mix, s.phase);
   const b = rig.body;
   const unlean = Quaternion.Inverse(b.rotationQuaternion ?? Quaternion.FromEulerAngles(b.rotation.x, b.rotation.y, b.rotation.z));
-  poseLeg(rig.legL, rig.kneeL, j, 0, w, unlean, pace);
-  poseLeg(rig.legR, rig.kneeR, j, 12, w, unlean, pace);
+  // An older figure's shorter stride swings between standing and the clip: its bones have no turn of their own there.
+  const full = rig.full && pace === 1 ? gaitFull(mix, s.phase) : null;
+  layFeet(rig, full && full.turns, w);
+  const turn = full && unlean.multiply(full.chest);
+  const whole = (side: 0 | 1): Parameters<typeof poseLeg>[7] => (full ? (along) => fullLeg(full.turns, side, turn!, along) : undefined);
+  poseLeg(rig.legL, rig.kneeL, j, 0, w, unlean, pace, whole(0));
+  poseLeg(rig.legR, rig.kneeR, j, 12, w, unlean, pace, whole(1));
   layFingers(rig, stepFingers(mix, s.phase, rig.hands.fingers), w, w);
 };

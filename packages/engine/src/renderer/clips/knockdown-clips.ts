@@ -48,6 +48,9 @@ const UP_YAW_STAND = yawFor(UP, UP.cycle, Vector3.Forward(), 0, true);
 
 const carried = (f: BodyFrame, share: number): BodyFrame => ({ ...f, hips: new Vector3(f.hips.x * share, f.hips.y, f.hips.z * share) });
 
+/** Seconds of the getting up's clip `e` s into the knockdown, once it has begun; null before. */
+export const upClipTime = (e: number): number | null => (e > FALL - MIX ? Math.min(UP.cycle, UP_FROM + (e - FALL + MIX) * UP_SPEED) : null);
+
 /** The getting up `rise` seconds in: turned from lying along the fall to standing facing +Z, the hips from the fall's end back over the root. */
 const riseFrame = (rise: number): BodyFrame => {
   const t = Math.min(UP.cycle, UP_FROM + rise * UP_SPEED);
