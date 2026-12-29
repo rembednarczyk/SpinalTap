@@ -58,8 +58,8 @@ const HIGH: Readonly<Record<string, readonly [number, number]>> = {
   w67499295: [3.4, 4], w67499280: [1.9, 2.4], w67499283: [1.5, 1.9], w67499274: [1.3, 1.8], w67499276: [1.2, 1.5], w67499277: [0.8, 0.95], w67499278: [2, 2.6],
   w67498732: [1.9, 2.4], w67504364: [1.1, 1.5], w66330642: [2.1, 2.6], w66330644: [3.1, 3.7], w66330638: [2.8, 3.3], w67498760: [2.3, 2.8], r1156579: [0.8, 0.95],
 };
-/** Whose light is wider than the others'. */
-const BOLD: ReadonlySet<string> = new Set(["w67499277", "w66330644"]);
+/** Whose light is wider than the others': not the clinic's, whose wall has the light of its patron saint (P4). */
+const BOLD: ReadonlySet<string> = new Set(["w66330644"]);
 const apart = (a: readonly number[], b: readonly number[]): number => a.reduce((s, y, i) => s + Math.abs(y - (b[i] ?? 0)), 0) / a.length;
 
 describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
@@ -189,7 +189,7 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
           expect(b.to - b.from, b.part).toBeLessThan(0.04);
         }
         for (const b of lines) {
-          // Wider on the clinic's and Neon Koi's, which are to be told from fifty metres.
+          // Wider on Neon Koi's, which is to be told from fifty metres.
           const [least, most] = BOLD.has(c.d.id) ? [0.08, 0.13] : [0.04, 0.08];
           expect(b.y1 - b.y0, c.d.id).toBeGreaterThanOrEqual(least);
           expect(b.y1 - b.y0, c.d.id).toBeLessThanOrEqual(most);
@@ -422,12 +422,13 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
 });
 
 describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
-  it("keep the clinic's third bay over the ledge bare for the patroness of P4", () => {
+  it("keep the clinic's third bay over the ledge for its patron saint (P4): her picture, its light and the windows' frames", () => {
     const c = find("w67499277");
     const { bay } = front(c.f);
     const seen = near(c).blocks.filter((b) => b.u1 > 2 * bay + 0.1 && b.u0 < 3 * bay - 0.35 && b.y1 > c.f.ground + 1.1 * c.f.storey && b.y0 < c.f.ground + 2.8 * c.f.storey);
     expect(seen.length).toBeGreaterThan(4);
-    for (const b of seen) expect(["frame", "sill"], `${b.part} ${b.y0}`).toContain(b.part);
+    for (const b of seen) expect(["frame", "sill", "mural", "mural-line", "flood"], `${b.part} ${b.y0}`).toContain(b.part);
+    expect(seen.filter((b) => b.part === "mural")).toHaveLength(3);
   });
 
   it("lead the ramen's flue up before the wall and over its roof", () => {
