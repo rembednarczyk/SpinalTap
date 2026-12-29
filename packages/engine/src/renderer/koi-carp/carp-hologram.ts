@@ -64,17 +64,18 @@ export const planHologram = (): HoloPlan => {
     for (let i = 0; i + 1 < edge.length; i++) ribbon(face, [edge[i]!, edge[i + 1]!], 0.05, [1.5, 0.62, 0.3]);
   }
   for (const side of [(p: P3) => p, other]) lines(face, side);
+  snout(face, m, smooth(0, 0)[0]);
   return plan;
 };
 
 type Face = (pts: readonly P3[], normals: readonly P3[] | null, away: P3, c: Rgb, line: 0 | 1, both?: boolean) => void;
 
-/** A flat line of light, seen from both of its sides. */
-const ribbon = (face: Face, line: readonly P3[], r: number, c: Rgb): void => {
+/** A flat line of light, seen from both of its sides; where it goes from side to side of the fish it lies across `over`. */
+const ribbon = (face: Face, line: readonly P3[], r: number, c: Rgb, over: P3 = [0, 1, 0]): void => {
   for (let i = 0; i + 1 < line.length; i++) {
     const [a, b] = [line[i]!, line[i + 1]!];
     const t = unit(sub(b, a));
-    const s = unit(cross(t, Math.abs(t[2]) > 0.9 ? [0, 1, 0] : [0, 0, 1]));
+    const s = unit(cross(t, Math.abs(t[2]) > 0.9 ? over : [0, 0, 1]));
     face([add(a, s, -r), add(b, s, -r), add(b, s, r), add(a, s, r)], null, [0, 0, 1], c, 1, true);
   }
 };
@@ -91,6 +92,37 @@ const lines = (face: Face, side: (p: P3) => P3): void => {
   ribbon(face, ring(0.08, 6), 0.04, [1.7, 1.5, 1]);
   ribbon(face, Array.from({ length: 9 }, (_, i) => side(skin(0.232 + 0.018 * Math.cos(((-80 + i * 21) * Math.PI) / 180), -80 + i * 21, 0.05))), 0.035, [1, 1.7, 1.8]);
   for (const w of whiskers()) ribbon(face, w.map((p, i) => side(i ? p : mix(p, w[1]!, 0.05))), 0.03, [1.7, 0.6, 0.3]);
+};
+
+/** The rounded end of its snout before the skin's first ring, which is open: metres before it, the share of its radius, and how far the skin looks forward. */
+const SNOUT = [[0, 1, 0], [0.09, 0.7, 1.3], [0.16, 0.19, 3]] as const;
+const TIP = 0.178;
+
+/** Closes the head with `m` sides as the skin has them, and draws the mouth across it from side to side, as the sculpture's. */
+const snout = (face: Face, m: number, first: number): void => {
+  const at = (i: number, f: number, e = 0): P3 => {
+    const [before, wide] = SNOUT[i]!;
+    const [, y, z] = skin(0, f);
+    const r = Math.hypot(y, z);
+    return [-before - e, y * wide + (y / r) * e, z * wide + (z / r) * e];
+  };
+  const looks = (i: number, f: number): P3 => {
+    const a = (f * Math.PI) / 180;
+    return unit([i ? -SNOUT[i]![2] : first, Math.sin(a), Math.cos(a) / 0.7]);
+  };
+  const tip: P3 = [-TIP, 0, 0];
+  for (let k = 0; k < m; k++) {
+    const [f, g] = [(k / m) * 360, ((k + 1) / m) * 360];
+    for (let i = 0; i + 1 < SNOUT.length; i++) {
+      const [a, b] = [looks(i, (f + g) / 2), looks(i + 1, (f + g) / 2)];
+      face([at(i, f), at(i, g), at(i + 1, g), at(i + 1, f)], [looks(i, f), looks(i, g), looks(i + 1, g), looks(i + 1, f)], add(a, b), COLOR.ice, 0);
+    }
+    const last = SNOUT.length - 1;
+    face([at(last, f), at(last, g), tip], [looks(last, f), looks(last, g), [-1, 0, 0]], [-1, 0, 0], COLOR.ice, 0);
+  }
+  const side: P3[] = [at(1, -28, 0.02), ...Array.from({ length: 4 }, (_, i) => skin(0.012 + i * 0.02, -22 - i * 7, 0.04))];
+  const mouth = [...side.map((p): P3 => [p[0], p[1], -p[2]]).reverse(), [-TIP - 0.02, -0.045, 0] as P3, ...side];
+  ribbon(face, mouth, 0.03, [1.7, 0.75, 0.4], [1, 0, 0]);
 };
 
 const f1 = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
@@ -150,10 +182,18 @@ void main() {
   gl_Position = viewProjection * vec4(at, 1.0);
 }`;
 
-/** The coral it goes over to far away, where its ice would pass for the lanterns' and the rods' light. */
-const FAR = { from: 46, to: 68, coral: [1, 0.56, 0.42], more: 0.9 } as const;
-/** How much of what is behind it its light covers: it stands out before a lit wall and is still seen through. */
-const COVERS = { near: 0.25, far: 0.5 } as const;
+/**
+ * The coral it goes over to far away, where its ice would pass for the lanterns' and the rods' light. Its edge is weaker
+ * there (`rim`) and no layer of its skin lighter than `most`: a head turned to us, all edge and one layer over another, was white.
+ */
+const FAR = { from: 46, to: 68, coral: [1, 0.56, 0.42], more: 0.9, rim: 0.5, most: [1, 0.68, 0.58] } as const;
+/**
+ * How much of what is behind it its light covers: it stands out before a lit wall and is still seen through. `wall`: seen
+ * from its own height or from above, with fronts behind it and not the sky; `edge`: more of it on its edge far away.
+ */
+const COVERS = { near: 0.25, wall: 0.38, far: 0.62, edge: 0.25 } as const;
+/** The lines across it: metres from one to the next, and how much darker they are. */
+const LINES = { step: 0.17, dark: 0.6 } as const;
 
 /** \`lite\` leaves out the lines across it and the ink of its scales. */
 export const holoFragment = (lite: boolean): string => /* glsl */ `precision highp float;
@@ -164,8 +204,8 @@ varying float vShare;
 varying float vSpark;
 varying float vAlong;
 uniform vec3 cameraPosition;
-/** How strong it is, and how thick the haze. */
-uniform vec2 power;
+/** How strong it is, how thick the haze, and the least it covers. */
+uniform vec3 power;
 void main() {
   vec3 v = cameraPosition - vPos;
   float dist = length(v);
@@ -173,12 +213,16 @@ void main() {
   vec3 n = normalize(vNormal);
   float facing = abs(dot(n, v / dist));
   float rim = smoothstep(0.62, 0.12, facing);
-  float a = mix(0.36 + 0.25 * far + 0.95 * rim, 1.0, max(vColor.a, vSpark));
+  float a = mix(0.36 + 0.25 * far + mix(0.95, ${f1(FAR.rim)}, far) * rim, 1.0, max(vColor.a, vSpark));
 ${lite ? "  a *= mix(0.78, 1.0, vColor.a);" : `  // Fine lines across the fish, a step of its own length apart: level ones were the rings of a trunk on its flat belly.
   float px = dist * 0.0016;
-  float bar = mix(0.7, smoothstep(0.1, 0.18, abs(fract(vAlong / 0.13) - 0.5)), smoothstep(0.07, 0.03, px));
-  a *= 1.0 - 0.45 * (1.0 - bar) * smoothstep(0.15, 0.6, vAlong) * (1.0 - max(vColor.a, vSpark));`}
+  float bar = mix(0.7, smoothstep(0.1, 0.18, abs(fract(vAlong / ${f1(LINES.step)}) - 0.5)), smoothstep(0.09, 0.04, px));
+  a *= 1.0 - ${f1(LINES.dark)} * (1.0 - bar) * smoothstep(0.15, 0.6, vAlong) * (1.0 - max(vColor.a, vSpark));`}
   a *= power.x * vShare * mix(exp(-power.y * dist * 0.5), 1.0, far) * (1.0 + ${f1(FAR.more)} * far);
-  vec3 c = mix(vColor.rgb, vec3(${FAR.coral.map(f1).join(", ")}), far * (1.0 - 0.5 * rim) * smoothstep(0.2, 0.6, vColor.b));
-  gl_FragColor = vec4(c * c * a * 1.25 + c * a * 0.12, min(a, 1.0) * mix(${f1(COVERS.near)}, ${f1(COVERS.far)}, far) * (1.0 - 0.6 * vSpark));
+  vec3 c = mix(vColor.rgb, vec3(${FAR.coral.map(f1).join(", ")}), far * (1.0 - 0.6 * vColor.a) * smoothstep(0.2, 0.6, vColor.b));
+  vec3 light = c * c * a * 1.25 + c * a * 0.12;
+  light = mix(light, min(light, vec3(${FAR.most.map(f1).join(", ")})), far * (1.0 - max(vColor.a, vSpark)));
+  float near = max(power.z, mix(${f1(COVERS.near)}, ${f1(COVERS.wall)}, smoothstep(-0.2, 0.0, v.y / dist)));
+  float covers = mix(near, ${f1(COVERS.far)} + ${f1(COVERS.edge)} * rim, far);
+  gl_FragColor = vec4(light, min(a, 1.0) * covers * (1.0 - 0.6 * vSpark));
 }`;

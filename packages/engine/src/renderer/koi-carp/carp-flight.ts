@@ -77,6 +77,9 @@ export const neonAt = (f: Flight | null, along: number): number =>
 /** How much stronger its light is as it leaves the sculpture, over the lit wall and the strings: 1 once it is over the street. */
 export const startAt = (f: Flight): number => 1 + 0.5 * (1 - ease(3, 4.5, f.t));
 
+/** The least it covers of what is behind it: while it still lies on the sculpture one would see two fish at once. */
+export const coversAt = (f: Flight): number => 0.55 * (1 - ease(1.5, 3, f.t));
+
 /** The nodes of the spine the shader has, a step apart from the nose to the end of the tail. */
 export const NODES = 17;
 export const NODE_STEP = (1.28 * LONG) / (NODES - 1);

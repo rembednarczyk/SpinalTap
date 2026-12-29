@@ -5,7 +5,7 @@ import type { ToonMaterials } from "../../npr/toon-material";
 import { SUPER_MARK } from "../../npr/toon-panes";
 import { sinkToMesh } from "../dressing";
 import { HALO, tubeTexture } from "../koi-sign";
-import { type Flight, FLIGHT, flightAt, neonAt, spineAt, startAt, waveAt } from "./carp-flight";
+import { type Flight, FLIGHT, coversAt, flightAt, neonAt, spineAt, startAt, waveAt } from "./carp-flight";
 import { HOLO_VERTEX, holoFragment, planHologram } from "./carp-hologram";
 import { type CarpPlan, SHOWN, type Part, beat, planCarp } from "./carp-sculpture";
 import { LONG, REST } from "./carp-shape";
@@ -182,7 +182,7 @@ export class KoiCarp {
     this.light.setArray3("spineOut", spine.out);
     this.light.setVector2("stage", { x: f.shown, y: f.apart });
     const power = HOLO_POWER.night + (HOLO_POWER.day - HOLO_POWER.night) * this.daylight;
-    this.light.setVector2("power", { x: power * startAt(f), y: this.materials.currentRig.fogDensity });
+    this.light.setVector3("power", new Vector3(power * startAt(f), this.materials.currentRig.fogDensity, coversAt(f)));
     const [a, b] = [nodes[2]!.p, nodes[12]!.p];
     const left = f.shown * Math.min(1, Math.max(0, f.t + 0.4) / 1.6) * (1 - f.apart) ** 0.8;
     this.materials.neon.koi.set({ from: a, to: b, power: HOLO_POWER.glow * left });
