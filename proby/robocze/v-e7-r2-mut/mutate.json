@@ -1,0 +1,238 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-e7-r2-mut.json",
+ "ref": "HEAD",
+ "sha": "d02915322e0b3501a7d2d6618854664b6ab820c7",
+ "baseline": {
+  "files": 6,
+  "tests": 85,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "przejście z siadu: biodra od połowy",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 85,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/engine/test/model-variants.test.ts"
+   ],
+   "key": "2c24556af6a5ecb1"
+  },
+  {
+   "name": "palce tylko z wagą",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/activity-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/activity-feet.test.ts > the boots of one busy with something (ADR-0132 E7) at 0.03333333333333333 s a frame mori, terminal: on the ground as it begins, goes on and ends: AssertionError: expected -0.04031882863898084 to be greater than -0.003"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/engine/test/model-variants.test.ts"
+   ],
+   "key": "08f46923be98d5fd"
+  },
+  {
+   "name": "fartuch z białym światłem",
+   "file": "packages/engine/src/npr/presets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 59,
+    "failedFiles": [
+     "packages/engine/test/coat-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-look.test.ts > the light at an apron's outline (ADR-0132 E7) is the coat's, warm and faint: AssertionError: expected { base: '#ffffff', …(4) } to deeply equal { base: '#ffffff', …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/engine/test/model-variants.test.ts"
+   ],
+   "key": "3bf64392667fa001"
+  },
+  {
+   "name": "zapas na tym samym pliku",
+   "file": "packages/app/public/models/manifest.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/model-variants.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-variants.test.ts > variants on the game's models (ADR-0076 stage 2) lay the apron on the body: a skinned shell of the cloth's front, a centimetre out, chest to crotch: AssertionError: expected 0.1480655001135629 to be greater than 0.35"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/engine/test/model-variants.test.ts"
+   ],
+   "key": "611817c3b4131a7c"
+  },
+  {
+   "name": "EN: kwestia także później",
+   "file": "packages/narrative/ink/en/m3-echo.ink",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 85,
+    "failedFiles": [
+     "packages/narrative/test/mori-opening.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/narrative/test/mori-opening.test.ts > Mori explains the quickhack panel on waking in en, tells her once which of his ears is his own (ADR-0132 E7): AssertionError: expected 'Talk to this side. On the other I onl…' not to contain 'Talk to this side. On the other I onl…'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/engine/test/model-variants.test.ts"
+   ],
+   "key": "df0b7c556545f89c"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikator E7 r2",
+  "mutacje": [
+   {
+    "nazwa": "przejście z siadu: biodra od połowy",
+    "plik": "packages/engine/src/renderer/character-activities.ts",
+    "tekst": "w > 0 && seatedShare(b) > 0)",
+    "zamiana": "w > 0 && seatedShare(b) > 0.5)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/engine/test/model-variants.test.ts"
+    ]
+   },
+   {
+    "nazwa": "palce tylko z wagą",
+    "plik": "packages/engine/src/renderer/character-activities.ts",
+    "tekst": "levelToes(rig, 1);",
+    "zamiana": "levelToes(rig, w);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/engine/test/model-variants.test.ts"
+    ]
+   },
+   {
+    "nazwa": "fartuch z białym światłem",
+    "plik": "packages/engine/src/npr/presets.ts",
+    "tekst": "importedApron: { base: \"#ffffff\", ...CHAR, rim: \"#a58a74\"",
+    "zamiana": "importedApron: { base: \"#ffffff\", ...CHAR, rim: \"#ffffff\"",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/engine/test/model-variants.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zapas na tym samym pliku",
+    "plik": "packages/app/public/models/manifest.json",
+    "tekst": "\"ripperdoc\": { \"url\": \"ganger.vrm\"",
+    "zamiana": "\"ripperdoc\": { \"url\": \"ripperdoc.vrm\"",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/engine/test/model-variants.test.ts"
+    ]
+   },
+   {
+    "nazwa": "EN: kwestia także później",
+    "plik": "packages/narrative/ink/en/m3-echo.ink",
+    "tekst": "= small_talk\n",
+    "zamiana": "= small_talk\nMORI: Talk to this side. On the other I only hear what the machine lets through.\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/engine/test/model-variants.test.ts"
+    ]
+   }
+  ]
+ }
+}

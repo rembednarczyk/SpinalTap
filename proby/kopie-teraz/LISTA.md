@@ -1,6 +1,5 @@
-- fix/blask-koi: ae9723b0d36f6343c51cf0a095394ed5589b3d83, worktree blask, odtworzenie: git fetch <plik> fix/blask-koi:fix/blask-koi
+- fix/blask-koi: fcf036bae150185f2038fdc4ee410ab926ff0f51, worktree blask, odtworzenie: git fetch <plik> fix/blask-koi:fix/blask-koi
 - perf/najdluzsze-klatki: 9e09fa4b00d2b51638ac42680731c49e2e733b14, worktree klatki, odtworzenie: git fetch <plik> perf/najdluzsze-klatki:perf/najdluzsze-klatki
-- perf/lzejsza-pelna-moc: 4a534cea3b9abcf93738ea40af57b53a52b01dc5, worktree lzejsza, odtworzenie: git fetch <plik> perf/lzejsza-pelna-moc:perf/lzejsza-pelna-moc
-- feat/adr0143-p3a3-nadbudowy: aec50d8be28ccd08ed3f2462d763cfd0330aa4f4, worktree malunek-nadbudow, odtworzenie: git fetch <plik> feat/adr0143-p3a3-nadbudowy:feat/adr0143-p3a3-nadbudowy
+- feat/adr0143-p3a3-nadbudowy: 51ace7b86af4cc3699e91a5d3dcaaed75e084ead, worktree malunek-nadbudow, odtworzenie: git fetch <plik> feat/adr0143-p3a3-nadbudowy:feat/adr0143-p3a3-nadbudowy
 - feat/adr0132-e7-mori-w-grze: d02915322e0b3501a7d2d6618854664b6ab820c7, worktree mori-gra, odtworzenie: git fetch <plik> feat/adr0132-e7-mori-w-grze:feat/adr0132-e7-mori-w-grze
-- feat/pelny-ruch-szkieletu: 965f6b8ff566115248dfe01fdcb70898aef76626, worktree ruch, odtworzenie: git fetch <plik> feat/pelny-ruch-szkieletu:feat/pelny-ruch-szkieletu
+- feat/pelny-ruch-szkieletu: 9b75046282dd75a3371c109c5dff20c7190c5e7f, worktree ruch, odtworzenie: git fetch <plik> feat/pelny-ruch-szkieletu:feat/pelny-ruch-szkieletu

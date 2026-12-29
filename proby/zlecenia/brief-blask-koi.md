@@ -14,3 +14,6 @@ Przelotu karpia nie zmieniaj (G-2241 zmienia prędkość przyjętą przez użytk
 Mutacje z `--auto-linie --base origin/main`, `pnpm gates` raz. Nie kończ, dopóki każda bramka nie da wyniku. Opis S/pr-blask-koi.md do 1500 znaków z linią „Naprawia: G-2244, G-2245, G-2246”. Wpis w changelog.d (gracz widzi pkt 2 i 3).
 ## Kolizje
 `malunek-nadbudow` (ściany nadbudów, npr/*), `klatki` (flota aut, postacie, menu, meble ulic), `mori-gra`, `ruch`: ich plików nie ruszaj. PR #2198 zmienia npr/line-art, painted-ink, gpu-pacer.
+
+## Stan na 29.12, 17:50 (najpierw to)
+Poprzedni agent został zatrzymany, żeby zwolnić miejsce, nie z powodu błędu. W worktree są jego trzy commity (ae9723b0d G-2246, 4de744018 G-2244, bd54dfc12 G-2245) i niezapisane zmiany w packages/engine/test/{koi-carp-flight.test.ts,superstructure-load.ts} do punktu 4. Nie zaczynaj od nowa: obejrzyj je, dokończ punkt 4, potem dowód, mutacje, bramki i opis.

@@ -1,0 +1,36 @@
+diff --git a/packages/sim/src/presentation/arrivals.ts b/packages/sim/src/presentation/arrivals.ts
+index e892c5496..abab5e184 100644
+--- a/packages/sim/src/presentation/arrivals.ts
++++ b/packages/sim/src/presentation/arrivals.ts
+@@ -32,7 +32,7 @@ export class Arrivals {
+     const far: { readonly id: EntityId; readonly d: number }[] = [];
+     for (const e of entities) {
+       if (!costly(e) || drawn(e.id)) continue;
+-      const d = Math.hypot(e.position.x - at.x, e.position.z - at.z);
++      const d = Math.hypot(e.position.x - at.x, e.position.z + at.z);
+       if (d <= ARRIVALS_NEAR || e.ai?.alerted || e.combatant?.engaged) near++;
+       else far.push({ id: e.id, d });
+     }
+diff --git a/packages/sim/test/arrivals.test.ts b/packages/sim/test/arrivals.test.ts
+index cbab4ed60..245118bfb 100644
+--- a/packages/sim/test/arrivals.test.ts
++++ b/packages/sim/test/arrivals.test.ts
+@@ -87,6 +87,18 @@ describe("characters that come into the streets (G-2249)", () => {
+     expect(draw()).toEqual([13]);
+   });
+ 
++  it("near is near the player, wherever she is", () => {
++    const { add, draw, player } = street();
++    player.position = player.prevPosition = { x: 300, y: 0, z: -90 };
++    draw();
++    add(10, 270, place(270, -90));
++    add(11, 300, place(300, -60));
++    add(12, 0);
++    add(13, 300, place(300, -40));
++    expect(draw().sort()).toEqual([10, 11]);
++    expect([draw(), draw()]).toEqual([[13], [12]]);
++  });
++
+   it.each([
+     ["roused", { ai: { alerted: true } }],
+     ["in a fight", { combatant: { engaged: true, holstered: false } }],

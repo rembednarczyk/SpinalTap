@@ -1,0 +1,5 @@
+import fs from "fs";const [f,t,a,b,n=1]=process.argv.slice(2);const d=JSON.parse(fs.readFileSync(f))[t+"|nowe"];
+const o=JSON.parse(fs.readFileSync("/tmp/claude-0/s/999399459739/scratchpad/ruch/seki/org.json"))[{"wstawanie-ogluszony":"gettingUp","wstawanie-powalony":"standUp",przewrot:"dodgeRoll"}[t]];
+const D=(p,q)=>Math.hypot(...p.map((v,i)=>v-q[i]));let i=-1;
+for(const r of d.rows){i++;if(r.t<a||r.t>b||i%n)continue;const g=o.reduce((q,x)=>Math.abs(x.t-r.clip)<Math.abs(q.t-r.clip)?x:q);
+console.log(r.t.toFixed(2),["L","R"].map((k,j)=>{const s=r.at[k+"_UpperArm"],h=r.at[k+"_Hand"],e=r.elbows[j];const G=["Left","Right"][j];return `${k} bark y ${s[1].toFixed(0)} (${g[G+"Arm"][1].toFixed(0)}) nadg y ${h[1].toFixed(1)} (${g[G+"Hand"][1].toFixed(0)}) od barku x ${(h[0]-s[0]).toFixed(0)} z ${(h[2]-s[2]).toFixed(0)} (${(g[G+"Hand"][0]-g[G+"Arm"][0]).toFixed(0)},${(g[G+"Hand"][2]-g[G+"Arm"][2]).toFixed(0)}) łokieć y ${e[1].toFixed(0)} odl ${D(s,h).toFixed(1)}/${(D(s,e)+D(e,h)).toFixed(1)}`}).join(" | "),"kolana",r.at.L_LowerLeg[1].toFixed(0),r.at.R_LowerLeg[1].toFixed(0))}

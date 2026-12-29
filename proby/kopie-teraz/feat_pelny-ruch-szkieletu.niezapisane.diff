@@ -1,0 +1,167 @@
+diff --git a/packages/engine/src/renderer/clips/full-hands.ts b/packages/engine/src/renderer/clips/full-hands.ts
+index 53950d483..1e4331ec9 100644
+--- a/packages/engine/src/renderer/clips/full-hands.ts
++++ b/packages/engine/src/renderer/clips/full-hands.ts
+@@ -17,8 +17,8 @@ import { rotationOf } from "./pose-lay";
+ const PRESSED = 0.003;
+ /** A wrist higher than this has nothing on the ground (m). */
+ export const HIGH = 0.3;
+-/** An arm goes no straighter than this of its length. */
+-const REACH = 0.99;
++/** An arm goes no straighter than this of its length: its elbow stays some 23° bent under weight. */
++const REACH = 0.98;
+ /** The wrist bends no further than this, and the elbow comes no nearer to the ground (radians, m). */
+ const [BEND, ELBOW] = [(75 * Math.PI) / 180, 0.06];
+ /** An elbow comes no nearer than this to the line of a thigh, whose skirt is about it, nor to the middle of the pelvis (m). */
+@@ -62,6 +62,10 @@ export interface Leaning {
+   readonly at: Vector3;
+   readonly flat: Quaternion;
+   lies: boolean;
++  /** Put down anew: how far it is on its way there (0..1), and where it came from; null: it stays. */
++  step: number | null;
++  readonly from: Vector3;
++  readonly fromFlat: Quaternion;
+   /** How far round the elbow has gone, and how far the hand is wound against the arm (radians); null: from anywhere. */
+   round: number | null;
+   wound: number | null;
+@@ -156,10 +160,28 @@ export const shortOf = (rig: CharacterRig, side: 0 | 1, shoulder: Vector3, on: L
+   return { short, heel: highOf(rig, side, heelUp(on.flat, HEEL)) - flat, slide: short - over(rig, shoulder, on, flat, NEARER[0]) };
+ };
+ 
++/** The clip's hand so far from where hers lies (m) is put down there anew, over so many seconds and so high over the ground at the most (m). */
++const [AWAY, STEPS, OVER] = [0.09, 0.27, 0.035];
++/** Takes a hand that lies on to where its clip has it by now (`at`, `flat`), when that is too far off: the original slides on its fingertips, a flat hand is picked up and put down. */
++export const stepHand = (on: Leaning, at: Vector3, flat: Quaternion, dt: number): void => {
++  if (on.step === null) {
++    if (on.k < 1 || Math.hypot(at.x - on.at.x, at.z - on.at.z) < AWAY) return;
++    on.step = 0;
++    on.from.copyFrom(on.at);
++    on.fromFlat.copyFrom(on.flat);
++  }
++  on.step = Math.min(1, on.step + dt / STEPS);
++  const k = smooth(on.step);
++  Vector3.LerpToRef(on.from, at, k, on.at);
++  Quaternion.SlerpToRef(on.fromFlat, flat, k, on.flat);
++  if (on.step >= 1) on.step = null;
++};
++const overOf = (on: Leaning): number => (on.step === null ? 0 : OVER * Math.sin(Math.PI * on.step) ** 2);
++
+ /** Where the wrist of a hand `w` of the way down with its heel `up` is, and how the hand is turned. */
+ const wristFor = (rig: CharacterRig, { side, handTurn, shoulder, wrist }: Hand, on: Leaning, w: number, up: number): { readonly to: Vector3; readonly turn: Quaternion } => {
+   const turn = w > 0 ? Quaternion.Slerp(handTurn, heelUp(on.flat, up), w) : handTurn;
+-  const under = highOf(rig, side, turn);
++  const under = highOf(rig, side, turn) + w * overOf(on);
+   const to = new Vector3(wrist.x + (on.at.x - wrist.x) * w, Math.max(wrist.y + (under - wrist.y) * w, under), wrist.z + (on.at.z - wrist.z) * w);
+   if (w <= 0 && to.y - wrist.y < 1e-4) return { to, turn };
+   // Too far for the arm all the same: nearer to under the shoulder.
+@@ -199,7 +221,7 @@ export const layHand = (rig: CharacterRig, hold: Hand, on: Leaning, seat: Seat,
+   const { to, turn } = laid;
+   on.lies ||= on.k >= 1;
+   // It slides there as the arm draws it, and does not go back.
+-  if (on.lies && on.k >= 1) on.at.copyFrom(to);
++  if (on.lies && on.k >= 1 && on.step === null) on.at.copyFrom(to);
+   const bent = bends.at(on.round * w);
+   const upperTo = between(elbow.subtract(shoulder), bent.subtract(shoulder)).multiply(upperTurn);
+   const carried = between(wrist.subtract(elbow), to.subtract(bent)).multiply(foreTurn);
+diff --git a/packages/engine/src/renderer/clips/full-lean.ts b/packages/engine/src/renderer/clips/full-lean.ts
+index 2f217740d..cb4dfe9f4 100644
+--- a/packages/engine/src/renderer/clips/full-lean.ts
++++ b/packages/engine/src/renderer/clips/full-lean.ts
+@@ -3,7 +3,7 @@ import type { CharacterRig } from "../character-rig";
+ import { layFingers } from "../finger-pose";
+ import { type FullBody, fullBodyOf, hipJoint, shoulderJoint } from "./full-body";
+ import { fullFeet, kneeOf, rollOnGround, sinkHips } from "./full-feet";
+-import { type Hand, HIGH, type Leaning, by, flatOf, handAt, layHand, shortOf, smooth } from "./full-hands";
++import { type Hand, HIGH, type Leaning, by, flatOf, handAt, layHand, shortOf, smooth, stepHand } from "./full-hands";
+ import { EXTRA, type FullShown, fullShown } from "./full-pose";
+ import { rotationOf } from "./pose-lay";
+ 
+@@ -39,8 +39,9 @@ interface Lean {
+   /** How far the body is there for each hand (0..1), eased slower than the hand. */
+   readonly body: [number, number];
+ }
++const [spot, flat] = [new Vector3(), new Quaternion()];
+ const leans = new WeakMap<CharacterRig, Lean>();
+-const free = (): Leaning => ({ k: 0, gone: false, at: new Vector3(), flat: new Quaternion(), lies: false, round: null, wound: null });
++const free = (): Leaning => ({ k: 0, gone: false, at: new Vector3(), flat: new Quaternion(), lies: false, step: null, from: new Vector3(), fromFlat: new Quaternion(), round: null, wound: null });
+ const goTo = (now: number, to: number, most: number): number => now + Math.min(most, Math.max(-most, to - now));
+ 
+ /** Turns the back on over the hips by `turn` radians about `axis` of the body's frame. */
+@@ -56,6 +57,18 @@ const settle = ({ turns }: FullShown, side: 0 | 1, w: number): void => {
+   if (angle > SHRUG) turns[UPPER]!.multiplyToRef(Quaternion.Slerp(Quaternion.Identity(), own, 1 + (SHRUG / angle - 1) * w), at);
+ };
+ 
++/** Lets the chest down between the shoulder blades, `by` metres and as far as `SHRUG` lets it: the arm's joint goes to the ground under a chest and a head that stay up. */
++const blade = (rig: CharacterRig, shown: FullShown, body: FullBody, side: 0 | 1, by: number): void => {
++  if (by <= 1e-4) return;
++  const at = shown.turns[CLAVICLE + side]!;
++  const arm = body.arm[side].applyRotationQuaternion(at);
++  const down = new Vector3(0, -1, 0).applyRotationQuaternion(Quaternion.Inverse(rotationOf(rig.body)));
++  const axis = Vector3.Cross(arm, down);
++  if (axis.lengthSquared() < 1e-8) return;
++  Quaternion.RotationAxis(axis.normalize(), Math.min(2 * SHRUG, by / arm.length())).multiplyToRef(at, at);
++  settle(shown, side, 1);
++};
++
+ /** How far the back is up (0 level .. 1 sitting). */
+ const uprightOf = (rig: CharacterRig, { turns }: FullShown): number => smooth((Vector3.Up().applyRotationQuaternion(rotationOf(rig.body).multiply(turns[UPPER]!)).y - 0.3) / 0.4);
+ 
+@@ -67,7 +80,8 @@ const reachDown = (rig: CharacterRig, shown: FullShown, body: FullBody, arms: re
+   const sinks = lacks.map(({ short }) => Math.max(0, Math.min(short, room)));
+   const sunk = Math.max(...sinks.map((s, i) => s * ready[i]!));
+   sinkHips(rig, shown, sunk);
+-  const rest = lacks.map(({ short }, i) => Math.max(0, short - sinks[i]!));
++  for (const side of SIDES) blade(rig, shown, body, side, (lacks[side]!.short - sinks[side]!) * ready[side]!);
++  const rest = SIDES.map((side) => Math.max(0, shortOf(rig, side, shoulder(side), arms[side]!).short - sinks[side]! + sunk));
+ 
+   // The way of the bow is the one that takes the shoulders down.
+   const turned = rotationOf(rig.body);
+@@ -96,6 +110,7 @@ const reachDown = (rig: CharacterRig, shown: FullShown, body: FullBody, arms: re
+     lost = SIDES.map((side) => (rest[side]! > 0 ? shortOf(rig, side, shoulder(side), arms[side]!).short - sinks[side]! + sunk : 0));
+     bow(shown, axis, Math.max(...bows.map((b, i) => b * ready[i]!)) - on);
+   }
++  (globalThis as any).__dbg?.push(['R', lacks.map(l=>+(l.short*100).toFixed(1)), sinks.map(l=>+(l*100).toFixed(1)), rest.map(l=>+(l*100).toFixed(1)), lost.map(l=>+(l*100).toFixed(1)), was.map(v=>+(v.y*100).toFixed(1)), SIDES.map(s=>+(shoulder(s).y*100).toFixed(1)), SIDES.map(s=>{const v=body.arm[s].applyRotationQuaternion(shown.turns[CLAVICLE+s]!).applyRotationQuaternion(rotationOf(rig.body));return [v.x,v.y,v.z].map(x=>+(x*100).toFixed(1)).join()}), most*57.3]);
+   return lost.map((r, i) => r - lacks[i]!.heel - lacks[i]!.slide);
+ };
+ 
+@@ -117,10 +132,15 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
+     const arm = arms[side];
+     if (holds[side]! <= 0) arm.gone = false;
+     if (arm.k <= 0) arm.lies = false;
+-    if (!arm.lies) {
+-      Vector3.LerpToRef(clip[side].wrist, clip[0].shoulder.add(clip[1].shoulder).scaleInPlace(0.5), inward, arm.at);
+-      flatOf(clip[side], arm.flat);
++    Vector3.LerpToRef(clip[side].wrist, clip[0].shoulder.add(clip[1].shoulder).scaleInPlace(0.5), inward, spot);
++    flatOf(clip[side], flat);
++    if (arm.lies) stepHand(arm, spot, flat, dt);
++    else {
++      arm.at.copyFrom(spot);
++      arm.flat.copyFrom(flat);
++      arm.step = null;
+     }
++    (globalThis as any).__dbg?.push([side, arm.k, arm.at.x, arm.at.z, spot.x, spot.z, arm.step, arm.gone, clip[side].wrist.y]);
+     some ||= holds[side]! > 0 || arm.k > 0 || lean.body[side] > 0;
+   }
+   if (some) {
+diff --git a/tools/animations/src/porownaj/porownaj.run.ts b/tools/animations/src/porownaj/porownaj.run.ts
+index 741b7be8f..78ae32e7e 100644
+--- a/tools/animations/src/porownaj/porownaj.run.ts
++++ b/tools/animations/src/porownaj/porownaj.run.ts
+@@ -65,6 +65,7 @@ it("porownaj", { timeout: 900_000 }, async () => {
+     for (const [i, take] of TAKES.entries()) if (!asked || asked.includes(take.name)) out[`${take.name}|${full ? "nowe" : "dzis"}`] = measure(stage, (i + 1) as Id, take, full, file);
+     stage.scene.getEngine().dispose();
+   }
++  if (env.DBG) (writeFile as (f: string, t: string) => void)("/tmp/ruch-dbg.txt", (globalThis as any).__log.join("\n"));
+   (writeFile as (f: string, t: string) => void)(env.PORO_OUT ?? "porownaj.json", JSON.stringify(out));
+ });
+ 
+@@ -121,7 +122,9 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
+   const frames = Math.round(take.seconds * 30);
+   for (let i = 0; i < frames; i++) {
+     const t = i / 30;
++    (globalThis as any).__dbg = [];
+     step(t);
++    if (env.DBG && t >= +env.DBG.split('-')[0]! && t <= +env.DBG.split('-')[1]!) ((globalThis as any).__log ??= []).push(t.toFixed(2) + " " + JSON.stringify((globalThis as any).__dbg));
+     const frame = rig.root.computeWorldMatrix(true);
+     const turns = FULL_BONES.map((b) => Quaternion.FromRotationMatrix(Matrix.Invert(bound.get(b)!).multiply(linear(bone(VRM[b]), frame))));
+     if (last) turns.forEach((q, k) => { const by = apart(q, last![k]!); if (by > jump) [jump, jumpAt] = [by, `${FULL_BONES[k]} ${t.toFixed(2)}`]; });

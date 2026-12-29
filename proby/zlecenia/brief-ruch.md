@@ -29,3 +29,18 @@ Pomiar strat, próba na Seki (pełny ruch dłoni, obojczyków, kręgosłupa i st
 
 ## Kolizje
 reka2 (`clips/hands-over-ground.ts`, śmierci) i mori-gra pracują równolegle: ich plików nie zmieniasz, swoje rzeczy dajesz do nowych plików. Ciosy (G-2116) czekają na wynik tej próby. Limit 500 linii na plik: `model-rig.ts` jest duży, nowe rzeczy obok.
+
+## Dopisek 29.12, 17:30: ZGODA UŻYTKOWNIKA na wdrożenie (ma pierwszeństwo przed tekstem wyżej)
+Użytkownik po filmie S/ruch/film2.mp4: „Tak, zgoda na obydwa: pełny ruch z poprawkami i lżejsza kreska”. Główna gałąź jest scalona (dłonie zabitych #2196, `poseDown(rig)` bez czasu). Ta porcja, id ruch-seki:
+1. **Trzy poprawki obrazu:**
+   - wstawanie po ogłuszeniu, 0,6-1,4 s: łokieć w podparciu zgięty co najmniej 20-25 stopni, biodra najwyżej 6 cm i głowa najwyżej 10 cm niżej niż w oryginale; nadgarstek przez cały czas do 90 stopni, łokieć odchodzi na bok;
+   - wstawanie po powaleniu, 1,6-2,7 s: oparta dłoń przesuwa się najwyżej 5 cm przy pełnym obciążeniu (albo krótkie oderwanie i drugie postawienie), stoi ok. 10 cm bliżej biodra od połowy podparcia;
+   - wyjście z przewrotu: wstawanie rozłożone na 3-4 klatki więcej, głowa najwyżej ok. 25 px na klatkę filmu, jak dziś.
+   Drobne, tylko gdy bez ryzyka: opuszki w przewrocie do 1 cm nad ziemią, zgięcie noska buta przy odbiciu 20-25 stopni, palce ręki idącej do przodu ugięte o 10-15 stopni więcej, szczelina rękawa przy barku.
+2. **Włączenie u Seki na stałe** dla ruchów z próby (chód, bieg, ciosy, przewrót, oba wstawania). `?ruch=dawny` przywraca stary ruch do porównań i zniknie razem z porcją obsady. Inne postacie i pozostałe ruchy Seki bajt w bajt jak na main (test).
+3. **Przejścia w prawdziwej grze:** chód-postój, bieg-postój, bieg-przewrót-bieg, cios w biegu i na postoju, powalenie-wstanie-chód, wsiadanie do auta, kucanie, wyjęcie i schowanie broni, plecak na plecach. Żadna kość bez skoku większego niż dziś (pomiar cm i stopni na klatkę przy 30 i 60 kl./s). Kadry i krótki film z gry obok filmu trzech kolumn.
+4. **Stały test wierności:** kąt kości w silniku do zapisanej tabeli obrotów klipu, próg na ruch i kość z zapasem najwyżej 2 stopni nad zmierzonym; zgodność tabeli z FBX sprawdza import. Do tego dłoń przy wstawaniu do 15 stopni od gruntu i do 1,5 cm w ziemi, poślizg, nadgarstek.
+5. **Domknięcie:** `model-rig.ts` ma 533 linie, limit 500 (na main 503 z zapadką): nowe rzeczy poza nim. Zasięg ciosu w symulacji bez zmian; zmierz, o ile dalej sięga teraz pięść i czy trafia w ciało przy najmniejszej i największej odległości ciosu (dane do G-2116). Migawki e2e, które się zmienią, obejrzyj i wymień. Koszt µs na postać i rozmiar klipów. ADR: osobny wpis „pełny ruch” w ADR-0090 jest w archiwum, więc dopisz tam, gdzie wskazuje `docs/adr` dla animacji, albo krótki nowy ADR; użyj `docs/agenci-kroki/wzorce.md`.
+6. **Dane dla porcji obsady (tylko liczby):** Kaito, Ume, dowolny przechodzień, nowy Mori (worktree mori-gra ma jego plik, jeśli nie ma go w main): te same ruchy, odchylenie kości i dłonie w ziemi, bez zmian w kodzie.
+Filmy i paski tej porcji idą do S/ruch/seki/ (film1.mp4, ark1.png i dalej). Poprzednie w S/ruch/ zostają: film2.mp4 to wersja, którą przyjął użytkownik; w pasku pokaż też kolumnę z niej dla trzech poprawek.
+Kolizje teraz: `mori-gra` (pose-room, character-activities, ground), `klatki` (budowa postaci: buildCivilian, skinCharacter, podgląd menu), `malunek-nadbudow` (npr).
