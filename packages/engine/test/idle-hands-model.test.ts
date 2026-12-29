@@ -91,7 +91,7 @@ describe("hands of the passers-by on the models (G-1154)", () => {
     for (let i = 0; i < 4000 && views.modelCounts.loading > 0; i++) await new Promise((ok) => setTimeout(ok, 0));
     expect(views.modelCounts.dressed).toBe(files.length);
     // A third of the figures on the phone talk into it (the first of its three clips), a third type on it, a third pace as they talk.
-    // Mori's file is his alone, and he is at the clinic's terminal, never on the phone (`actor-activities.ts`): his hand stays 22.4 cm from the head's bone.
+    // Mori's file is his alone, and he is at the clinic's terminal, never on the phone (`actor-activities.ts`): his hand stays 22.4 cm from the head's bone (G-2254).
     const talkers = files.filter((f) => !isGenerated(f.url)).map((f) => f.n).filter((n) => Math.floor(figureSeed(views.rigOf(n)!) * 3) !== 1);
     expect(talkers.length).toBeGreaterThan(0);
     const ear = new Map<EntityId, number>();
