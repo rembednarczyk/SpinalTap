@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { bakeTests, bakedTests, rootScripts } from "./bake.ts";
-import { reachedTests, secondsOf, withinSeconds } from "./budget.ts";
+import { msOf, reachedTests, withinMs } from "./budget.ts";
 import { EVENTS_FILE, changedEvents, emittedEvents, eventDependents } from "./events.ts";
 import { namedImporters } from "./names.ts";
 import { assetReaders, farTests, goldenTests, importers, isAsset, isFrozen, isGolden, isPartOf, isTest, ownerOf, relatedTests, standInsOf } from "./graph.ts";
@@ -28,8 +28,8 @@ export interface SelectOptions {
 export const SELECT_DEFAULTS: SelectOptions = { depth: 3, hub: 20, max: 40 };
 /** The gate's choice: 40 nearest files took 400 s of recorded time on average, a half of it the changed and the golden ones. */
 export const GATE_DEFAULTS: SelectOptions = { ...SELECT_DEFAULTS, seconds: 250 };
-/** A test past the hubs runs when it takes at most `each` s, the quickest first, up to `all` s together: a save's frozen fixture takes 0.1 s. */
-export const QUICK = { each: 0.3, all: 30 };
+/** A test past the hubs runs when it takes at most `each` ms, the quickest first, up to `all` ms together: a save's frozen fixture takes 0.1 s. */
+export const QUICK = { each: 300, all: 30_000 };
 
 /** `file` at the merge base of `base` and HEAD: null when it is not there, undefined when there is no base. */
 const atBase = (root: string, base: string, file: string): string | null | undefined => {
@@ -84,18 +84,18 @@ export interface Selection {
 
 /**
  * The gate's choice (`seconds`): the changed tests, those that always run (`must`), those that read a changed directory,
- * the guards the walk reached, the rest by time (`withinSeconds`), and the quick ones that reach the change past the hubs.
+ * the guards the walk reached, the rest by time (`withinMs`), and the quick ones that reach the change past the hubs.
  */
 const byTime = (root: string, changed: readonly string[], near: ReadonlyMap<string, number>, reached: ReadonlyMap<string, number>, must: ReadonlySet<string>, seconds: number) => {
-  const time = secondsOf(root);
+  const time = msOf(root);
   if (time === null) return null;
   const readers = readersOf(root);
   const reading = readingTests(root, readers, changed);
   const sure = new Set([...must, ...reading, ...readers.guards.filter((t) => near.has(t)), ...[...near].filter(([, d]) => d === 0).map(([t]) => t)]);
-  const rest = withinSeconds(new Map([...near].filter(([t]) => !sure.has(t))), time, seconds);
+  const rest = withinMs(new Map([...near].filter(([t]) => !sure.has(t))), time, seconds * 1000);
   const taken = new Set([...sure, ...rest]);
   // The quickest first whatever the steps: past a hub a step says little.
-  const quick = withinSeconds(new Map([...reached].filter(([t]) => !taken.has(t) && time(t) <= QUICK.each).map(([t]) => [t, 0])), time, QUICK.all);
+  const quick = withinMs(new Map([...reached].filter(([t]) => !taken.has(t) && time(t) <= QUICK.each).map(([t]) => [t, 0])), time, QUICK.all);
   return { reading, chosen: new Set([...taken, ...quick]) };
 };
 

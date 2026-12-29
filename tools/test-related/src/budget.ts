@@ -11,19 +11,19 @@ import { isTest } from "./graph.ts";
 
 const TIMES_FILE = "tools/test-time/data/file-times.json";
 
-/** Seconds of a test file: recorded, or the median of the recorded for a new one. Null without the file (an old copy, a throwaway checkout). */
-export const secondsOf = (root: string): ((test: string) => number) | null => {
+/** Milliseconds of a test file: recorded, or the median of the recorded for a new one. Null without the file (an old copy, a throwaway checkout). */
+export const msOf = (root: string): ((test: string) => number) | null => {
   const path = join(root, TIMES_FILE);
   if (!existsSync(path)) return null;
   const { files } = JSON.parse(readFileSync(path, "utf8")) as { files: Record<string, number> };
   const sorted = Object.values(files).sort((a, b) => a - b);
   const usual = sorted[sorted.length >> 1] ?? 0;
-  return (test) => (files[test] ?? usual) / 1000;
+  return (test) => files[test] ?? usual;
 };
 
-/** The tests of `ranked` that fit in `seconds`, by rank and then the quickest; one too long for what is left makes room for a quicker one farther. */
-export const withinSeconds = (ranked: ReadonlyMap<string, number>, time: (test: string) => number, seconds: number): string[] => {
-  let left = seconds;
+/** The tests of `ranked` that fit in `ms`, by rank and then the quickest; one too long for what is left makes room for a quicker one farther. */
+export const withinMs = (ranked: ReadonlyMap<string, number>, time: (test: string) => number, ms: number): string[] => {
+  let left = ms;
   return [...ranked]
     .sort(([a, x], [b, y]) => x - y || time(a) - time(b) || a.localeCompare(b))
     .filter(([t]) => time(t) <= left && ((left -= time(t)), true))

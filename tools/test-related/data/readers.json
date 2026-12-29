@@ -6,7 +6,7 @@
       "tests": ["tools/mapa/test/mapa.test.ts", "tools/test-related/test/select.test.ts"],
       "why": "the maps' citations `path:line symbol`, and the choice of tests itself, checked on this tree"
     },
-    { "reads": "^(packages|tools)/[^/]+/test/.*\\.test\\.tsx?$|^tools/test-time/data/", "tests": ["tools/test-time/test/split.test.ts"], "why": "lists every test file" },
+    { "reads": "^(packages|tools)/[^/]+/test/.*\\.test\\.tsx?$|^tools/test-time/data/", "tests": ["tools/test-time/test/split.test.ts", "tools/test-related/test/readers.test.ts"], "why": "list every test file" },
     {
       "reads": "^packages/[^/]+/(src/.*\\.tsx?|package\\.json)$",
       "tests": [
