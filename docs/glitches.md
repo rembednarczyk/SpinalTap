@@ -6062,6 +6062,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 - 29.12 (#2177): skóra leżących 39 postaci z nazwą -3 do +2 cm. Zostają: dłonie ogłuszonych (12 postaci lewa, Goro i Sabu prawa, wymaga zgody użytkownika), przechodnie bez własnego podniesienia (do 11 cm po powaleniu), spódnice i włosy, plecak leżącego na plecach (Hina, do 12 cm), but Kiku i Sachiko 4 cm nad ziemią.
+- 29.12: użytkownik zgodził się unieść rękę w leżeniu po ogłuszeniu i na początku wstawania („Tak unieś rękę”); film przed scaleniem.
 
 ### G-2196 Skóra Moriego przebija spodnie na kolanie leżącego
 - Ważność: S4 · Zasięg: Mori po upadku
@@ -6087,23 +6088,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-2202 Radiowóz na punkcie zawracania opiera się o stojącą Seki i czeka, aż odejdzie
-- Ważność: S3 · Zasięg: Plac Zamkowy i Szewska, 2 z 30 ustawień, do 47 s, bez obrażeń
-- Opis: Gdy Seki stoi nieruchomo ok. 2 m od punktu zawracania na wprost wozu, wóz pcha ją z gazem 0,5 i nie dojeżdża do miejsca obrotu. Warunek FOLD.at w packages/sim/src/world/police-driver.ts liczy środek wozu, a nos wystaje 2,3 m. Znalezione w kontroli #2175.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
 ### G-2203 Radiowóz nie dojeżdża na wezwanie na Słowikowskiego (trasa 82, S 20)
 - Ważność: S3 · Zasięg: 3 z 3 ziaren w 55 s, wóz stoi 14-17 s
 - Opis: Tak samo na main przed #2175. Znalezione w kontroli #2175.
-- Status: potwierdzone
+- Status: częściowo (29.12, #2181): osobówkę na końcu pasa wóz mija; szersze auto (połowa szerokości od 0,975 m) nadal go blokuje, także przy powrocie (896;625); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
-
-### G-2204 Strażnik miejsca przy pasach nie zna płotów; trasa 128 Bajkowskiego S 0-6 obrys auta wchodzi w bryłę
-- Ważność: S3 · Zasięg: clearOfSolids z #2165; Bajkowskiego
-- Opis: Zgłosił autor #2175. Zjazd do krawężnika zna już płoty, oś pasa nie.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
+- 29.12: z 8 wezwań na Słowikowskiego dojeżdża 6 (przedtem 2), w 2 wóz ociera czekające auto 0,5-0,9 kJ: pochyła jezdnia znosi go ok. 0,25 m, a goBy czyta linię, nie wóz. Próba pełzania 1 m/s przy 0,12 m dała 2 zderzenia w 117 ustawieniach i została wycofana. Przy okazji w docs/mutacje/radiowoz-reszta.json opis „równoważna” przy besideSpeed poprawić na „prawie równoważna”.
 
 ### G-2205 Długość upadku stojącego po strzale z tyłu skacze o 0,8 s przy milimetrach różnicy
 - Ważność: S4 · Zasięg: stojąca Mei i postacie podobnego wzrostu
@@ -6308,6 +6298,43 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola #2183: usunięcie (1 - crouchShown) i s.onFeet z wagi nie psuje testów; dopisać, zanim płoza wejdzie do gry. Generator podniesień dodaje poprawkę do poprzedniej wartości i u Goro (woken) nie dochodzi do końca: 65 zamiast 72 mm.
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2241 Hologram karpia przyspiesza skokiem przy oderwaniu od rzeźby
+- Ważność: S4 · Zasięg: goneBy w renderer/koi-carp/carp-flight.ts, 2,6 s przelotu
+- Opis: Prędkość zmienia się z 1,65 na 3,3 m/s w jednej chwili. q*q/2 zamiast q*q*(1-q/2) usuwa skok przy tej samej drodze, ale zmienia przelot, który użytkownik przyjął 29.12, więc tylko z filmem.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2242 Koszule i spodnie trzech postaci z generatora przenikają w biegu ponad limit
+- Ważność: S4 · Zasięg: Oyaji 0,94 cm, przechodzień tlum-tega 1,0 cm i 6,84 cm2, Sachiko 4,05 cm2 widocznej skóry; ubrania z generatora, jeszcze nie w grze
+- Opis: Cztery porażki tools/blender/garments/test/test_garments.py na main (831e46873), odtworzone przez kontrolę #2185. Test nie działa w CI, bo wymaga scipy (G-2111). Od kiedy pada, nie ustalono.
+- Status: potwierdzone
+- Pakiet właściciela: tools/blender
+- Test przyjęcia: test_garments.py zielony na main
+
+### G-2243 Test budowy ubrań trwa minutę i psuje bazę mutacji
+- Ważność: S4 · Zasięg: tools/blender/garments/test/test_built.py, whole-figure.test.ts z SEKI_GLOWA, listy adr0132-e4-kroje i adr0132-e6-kroje
+- Opis: Po E6 trwa 54-64 s zamiast 8-10 s, więc przez vitest przekracza limit 20 s, a lokalne mutacje kończą bazę wynikiem limit. Rozbić test albo podać mu gotowy plik. Przy okazji testy cząstkowe dla: ROUNDS, LEAST, FINE, barwy odblasku okularów, ahead w apron.py, dopisywania barwy drzazg w atlas.py, przesunięcia kieszeni w chains.py i pustej miny w whole.py (Out.moved).
+- Status: potwierdzone
+- Pakiet właściciela: tools/blender
+
+### G-2244 Blask rurek karpia Neon Koi widać przez sufit baru
+- Ważność: S4 · Zasięg: wnętrze baru Neon Koi, tylko z ?look=full
+- Opis: buildCarp() w prop-views.ts dodaje rurki do warstwy blasku na stałe, a updateGlow() ocenia zasłonięcie tylko dla szyldu (ta sama klasa co G-100). Kontrola #2186 zmierzyła do 17 poziomów z 255 na suficie.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2245 Rozjaśnione łuski karpia Neon Koi po przeskoku zegara
+- Ważność: S4 · Zasięg: ?look=full, najwyżej ok. 17 s
+- Opis: wave() w koi-carp.ts wraca przed przemalowaniem blachy, gdy f.t > 0,5. Skok z trwającej fali prosto w lot (przycięcie klatki, powrót gracza z ponad 170 m) zostawia blask do końca lotu. Zmierzone przez kontrolę #2186. Przy okazji test „goes through no house” w koi-carp-flight.test.ts niczego nie mierzy, bo ryba płynie nad okapami; prawdziwy odstęp 1,06 m od ścian.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2246 Lista siatek warstwy blasku rośnie po każdym zdjęciu szyldu
+- Ważność: S4 · Zasięg: nowa gra i wczytanie, wszystkie szyldy
+- Opis: PropViews.despawn nie wywołuje removeIncludedOnlyMesh; na main lista ma 29, 30, 31, 32, 33 wpisy po pięciu cyklach clear(). Zmierzone przez kontrolę #2186, usterka sprzed niej.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
