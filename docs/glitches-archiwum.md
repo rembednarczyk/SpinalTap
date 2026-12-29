@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2200 Lista mutacji tułowia wskazuje pliki, których już nie ma
+- Ważność: S4 · Zasięg: docs/mutacje/tulow-z-klipow.json
+- Opis: Lista ma mutacje back-pack.ts, charStiff i restPack, usuniętych razem z pudełkiem plecaka (#2174). Ponowne puszczenie skończy się błędem. Usunąć te pozycje po scaleniu #2174.
+- Status: naprawione (29.12, 2176 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
 ### G-2188 Radiowóz na trzech ciasnych skrętach zjeżdża z osi łuku i ociera się o latarnię
 - Ważność: S4 · Zasięg: Łączniki 51 na 104 przy (522,3; 390,9), 81 na 84 przy (583,0; 645,8), 74 na 82 przy (875,9; 631,5) i (883,0; 628,2)
 - Opis: Oś ma 1,12-1,20 m odstępu, ale wóz odchodzi od niej o 0,9-1,0 m. Energie po G-2168: 1,1 i 2,1 kJ (przed 3,1 i 3,3), 2,2 i 0,9 (bez zmian), 1,3-2,0 (bez zmian).
