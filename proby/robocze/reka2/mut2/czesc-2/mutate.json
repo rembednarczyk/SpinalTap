@@ -1,0 +1,174 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4ba4b5653b8709e910819646bbd5295a33529d28",
+ "baseline": {
+  "files": 2,
+  "tests": 104,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "widok nie mówi, że zabity na stojąco jest podnoszony",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/dead-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dead-hands.test.ts > where the hands of the dead are left (G-2193) shot on its feet, carried off and put down: its arms are left as they are, the hand in the ground: AssertionError: expected -0.0034384843136647525 to be less than -0.04"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 65,
+   "tests": [
+    "packages/engine/test/dead-hands.test.ts"
+   ],
+   "key": "caca52cd66d9d000"
+  },
+  {
+   "name": "bark pochylonego liczony jak wyprostowanego",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 59,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) one still upright, his back bent: the hand comes up from where his shoulders are, 5 cm more with them 5 cm lower: AssertionError: expected 0 to be greater than 0.04"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "34c82c212e60aec9"
+  },
+  {
+   "name": "character-views.ts:411 wywołanie",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 104,
+    "failedFiles": [
+     "packages/engine/test/dead-hands.test.ts",
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dead-hands.test.ts > the hands of one dead down the knockout's way (G-2193) seki: on the ground lying, never in it on the way down: AssertionError: killed lying, into it: expected -0.019590354191855924 to be greater than -0.015",
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) seki: on the ground lying, never in it falling or getting up: AssertionError: falling: expected -0.019967370453390698 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/dead-hands.test.ts",
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "a2e08e9befceb264"
+  },
+  {
+   "name": "hands-over-ground.ts:108 wywołanie",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 104,
+    "failedFiles": [
+     "packages/engine/test/dead-hands.test.ts",
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dead-hands.test.ts > the hands of one dead down the knockout's way (G-2193) seki: on the ground lying, never in it on the way down: AssertionError: killed lying, into it: expected -0.019590354191855924 to be greater than -0.015",
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) seki: on the ground lying, never in it falling or getting up: AssertionError: falling: expected -0.019967370453390698 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/dead-hands.test.ts",
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "7b0fb46002b8c66b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Dłonie zabitego, który osuwa się jak ogłuszony, i zabitego w chwycie (G-2193). Zasada wspólna z reka-lezacego.json.",
+  "mutacje": [
+   {
+    "nazwa": "widok nie mówi, że zabity na stojąco jest podnoszony",
+    "plik": "packages/engine/src/renderer/character-views.ts",
+    "tekst": "        keepHands(v.rig);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/dead-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bark pochylonego liczony jak wyprostowanego",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "(at.y - down)",
+    "zamiana": "at.y",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "character-views.ts:411 wywołanie",
+    "plik": "packages/engine/src/renderer/character-views.ts",
+    "tekst": "poseDown(v.rig);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/dead-hands.test.ts",
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/character-views.ts:411 poseDown(v.rig); → (usunięte)",
+     "symbol": "CharacterViews"
+    }
+   },
+   {
+    "nazwa": "hands-over-ground.ts:108 wywołanie",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "raiseHand(rig, side, 1 - rig.carried);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/dead-hands.test.ts",
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/hands-over-ground.ts:108 raiseHand(rig, side, 1 - rig.carried); → (usunięte)",
+     "symbol": "handsOverGround"
+    }
+   }
+  ]
+ }
+}

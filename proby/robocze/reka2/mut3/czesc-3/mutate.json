@@ -1,0 +1,154 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4ba4b5653b8709e910819646bbd5295a33529d28",
+ "baseline": {
+  "files": 3,
+  "tests": 236,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "UNDER ×2",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/lift-wrist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lift-wrist.test.ts > an arm lifted off the ground (G-2193) 0.11 m off to the side it goes over from the elbow to the shoulder: some of both, true: AssertionError: expected -1.0544696276177648e-16 to be greater than 0.0001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/lift-wrist.test.ts"
+   ],
+   "key": "30ede9bed4f0f52d"
+  },
+  {
+   "name": "drugie powalenie bez podniesienia",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 59,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) goro, knocked down again 3.3 s into it, on the way up: the hands go down onto the ground, not into it, nor from side to side: AssertionError: expected -0.09783180122984625 to be greater than -0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "064e9fbdb45e684d"
+  },
+  {
+   "name": "wraca do wstawania w klatce",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 166,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > knocked out again on the way up and woken before it lies, it gets up on from there (G-2237) seki, 0.8 s into getting up, for 0.3 s: AssertionError: in a frame: expected 0.1696736134240287 to be less than 0.075"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "a66467d29bd0418f"
+  },
+  {
+   "name": "równoważna: poprawka więcej",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 59,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "ba3db68112a74b03"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2193: dłoń ogłuszonego i wstającego na ziemi, zabici i powaleni pierwszy raz bez zmian; ogłuszony znowu przy wstawaniu wstaje dalej z miejsca",
+  "mutacje": [
+   {
+    "nazwa": "UNDER ×2",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "[UNDER, ASIDE] = [0.1, 0.3]",
+    "zamiana": "[UNDER, ASIDE] = [0.2, 0.3]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lift-wrist.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drugie powalenie bez podniesienia",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": " && !downAgain(rig)",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wraca do wstawania w klatce",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "rise.w = rise.out ? rise.out.w + (w - rise.out.w) * smooth((rig.time - rise.out.at) / AGAIN) : w;",
+    "zamiana": "rise.w = w;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ]
+   },
+   {
+    "nazwa": "równoważna: poprawka więcej",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "step < STEPS",
+    "zamiana": "step <= STEPS",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   }
+  ]
+ }
+}

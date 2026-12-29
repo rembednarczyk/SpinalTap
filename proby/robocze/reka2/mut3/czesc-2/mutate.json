@@ -1,0 +1,184 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4ba4b5653b8709e910819646bbd5295a33529d28",
+ "baseline": {
+  "files": 3,
+  "tests": 236,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "UNDER ×0,5",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/lift-wrist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lift-wrist.test.ts > an arm lifted off the ground (G-2193) 0.1 m off to the side it goes over from the elbow to the shoulder: some of both, false: AssertionError: expected 0.09318399999999985 to be less than 0.000001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/lift-wrist.test.ts"
+   ],
+   "key": "bcc51627b9b18b5a"
+  },
+  {
+   "name": "łokieć w drugą stronę",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/lift-wrist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lift-wrist.test.ts > an arm lifted off the ground (G-2193) straight down, it bends in the elbow, the elbow's way, and the wrist comes straight up: AssertionError: expected -0.15000000000000008 to be greater than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/lift-wrist.test.ts"
+   ],
+   "key": "479b8707d9a62197"
+  },
+  {
+   "name": "wstaje od pierwszego obudzenia",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 166,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > knocked out again on the way up and woken before it lies, it gets up on from there (G-2237) seki, 0.8 s into getting up, for 0.3 s: AssertionError: in a frame: expected 0.1378179095046098 to be less than 0.075"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "25c3fa875aacae87"
+  },
+  {
+   "name": "równoważna: STEPS w górę, po czterech poprawkach zostaje ułamek milimetra",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 59,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "51cf631ab3a52562"
+  },
+  {
+   "name": "równoważna: dłoń dokładnie na ziemi podnosi się o zero",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 59,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "a96f34848d52e039"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2193: dłoń ogłuszonego i wstającego na ziemi, zabici i powaleni pierwszy raz bez zmian; ogłuszony znowu przy wstawaniu wstaje dalej z miejsca",
+  "mutacje": [
+   {
+    "nazwa": "UNDER ×0,5",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "[UNDER, ASIDE] = [0.1, 0.3]",
+    "zamiana": "[UNDER, ASIDE] = [0.05, 0.3]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lift-wrist.test.ts"
+    ]
+   },
+   {
+    "nazwa": "łokieć w drugą stronę",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "flex.scale(FLEX * (bend - was))",
+    "zamiana": "flex.scale(-FLEX * (bend - was))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lift-wrist.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wstaje od pierwszego obudzenia",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "    rise.at = rig.time - rise.e;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ]
+   },
+   {
+    "nazwa": "równoważna: STEPS w górę, po czterech poprawkach zostaje ułamek milimetra",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "const STEPS = 4;",
+    "zamiana": "const STEPS = 12;",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "równoważna: dłoń dokładnie na ziemi podnosi się o zero",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "if (lack <= 0) return;",
+    "zamiana": "if (lack < 0) return;",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   }
+  ]
+ }
+}

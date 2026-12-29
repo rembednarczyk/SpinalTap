@@ -2,3 +2,4 @@
 - feat/adr0143-p3a3-dzielnice: f00ffbac588a1724c263e2676abad81f1a96ee7b, worktree dzielnice, odtworzenie: git fetch <plik> feat/adr0143-p3a3-dzielnice:feat/adr0143-p3a3-dzielnice
 - feat/adr0132-e7-mori-w-grze: e4e0c63644ffae36b5a77e320eddcda9a4796ba7, worktree mori-gra, odtworzenie: git fetch <plik> feat/adr0132-e7-mori-w-grze:feat/adr0132-e7-mori-w-grze
 - fix/reka-zabitego: 4ba4b5653b8709e910819646bbd5295a33529d28, worktree reka2, odtworzenie: git fetch <plik> fix/reka-zabitego:fix/reka-zabitego
+- feat/pelny-ruch-szkieletu: a2c2842c98ae88d51a1cecca769c3742d2c36ef8, worktree ruch, odtworzenie: git fetch <plik> feat/pelny-ruch-szkieletu:feat/pelny-ruch-szkieletu
