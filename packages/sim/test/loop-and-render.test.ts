@@ -100,8 +100,10 @@ describe("RenderSync", () => {
 
     sim.step(input({ moveZ: 1 }));
     sync.sync(sim.world, 0.5);
-    // The first step brings the background passers-by in (ADR-0040).
-    const viewCount = port.views.size;
+    // The first step brings the background passers-by in (ADR-0040), those far off one a picture (G-2249).
+    const viewCount = [...sim.world.with("view")].length;
+    for (let i = 0; i < viewCount; i++) sync.sync(sim.world, 0.5);
+    expect(port.views.size).toBe(viewCount);
     const t = port.transforms.get(player.id)!;
     expect(t.position.z).toBeCloseTo((player.prevPosition.z + player.position.z) / 2);
     expect(t.speed).toBeGreaterThan(3);

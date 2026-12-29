@@ -1,4 +1,4 @@
-import { PANE_LOOK } from "../../../npr/toon-panes";
+import { SUPER_SKIN } from "../../../npr/super-skin";
 import { hexColor } from "../../mesh-sink";
 import { type Rgb, mix, scale } from "./frame";
 
@@ -11,16 +11,11 @@ export const rgb = (hex: string): Rgb => {
   return [r, g, b];
 };
 
-/** The walls' three colours of the sketch of the look (`docs/plany/karta-wizji.md`) and its rust. */
-const NAVY = "#3c4668";
-const PLUM = "#6a3a4c";
-const TEAL = "#36585c";
-const RUST = "#7a4436";
-/** How far the night pulls rust from its grey, the other walls by `PANE_LOOK.rich`: as far as they the great tanks were the loudest thing on the roofs. */
-const RUST_RICH = 1.3;
-/** The type's own, no two neighbours alike. */
+/** The walls' three colours of the sketch of the look (`docs/plany/karta-wizji.md`); its rust is run down them (`npr/super-skin.ts`), no wall's own: a rusty one was the brick of the house under it. */
+const [NAVY, PLUM, TEAL] = SUPER_SKIN.colors;
+/** The type's own: none of the hue of the houses it stands on, by night nor by day, and no two neighbours alike. */
 const TONE: Readonly<Record<SuperType, string>> = {
-  arkada: TEAL, golebnik: NAVY, warsztat: RUST, kapsuly: NAVY, nawis: PLUM, jarzmo: NAVY, akwedukt: PLUM, wodociag: RUST,
+  arkada: TEAL, golebnik: TEAL, warsztat: NAVY, kapsuly: PLUM, nawis: NAVY, jarzmo: PLUM, akwedukt: NAVY, wodociag: NAVY,
 };
 /** How much of a wall's colour is its type's; the rest is its plaster's, by half its light. */
 const WEIGHT = 0.85;
@@ -40,16 +35,10 @@ export interface SuperColors {
 
 const LILAC = rgb("#8f86b8");
 const TRIM = 2;
-/** The type's colour as it is painted: rust so much nearer its grey that the night's pull leaves it at its own. */
-const toneOf = (type: SuperType): Rgb => {
-  const c = rgb(TONE[type]);
-  const grey = lightOf(c);
-  return TONE[type] === RUST ? mix([grey, grey, grey], c, RUST_RICH / PANE_LOOK.rich) : c;
-};
 const lightOf = (c: Rgb): number => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
 
 export const superColors = (type: SuperType, plaster: string, accent: string, warm: string): SuperColors => {
-  const skin = mix(scale(rgb(plaster), DUSK), toneOf(type), WEIGHT);
+  const skin = mix(scale(rgb(plaster), DUSK), rgb(TONE[type]), WEIGHT);
   return { skin, trim: scale(LILAC, (TRIM * lightOf(skin)) / lightOf(LILAC)), steel: mix(rgb("#5f687e"), scale(rgb(plaster), 0.35), 0.2), accent: rgb(accent), warm: rgb(warm) };
 };
 

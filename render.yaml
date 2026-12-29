@@ -8,6 +8,19 @@ services:
     buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
     staticPublishPath: packages/app/dist
     pullRequestPreviewsEnabled: false
+    # No build when a merge changes only these: the game's bundle reads none of them, and every build
+    # takes from the workspace's 500 minutes a month (used up on 29.12). Markdown under
+    # packages/app/public ships with the game, so it still builds.
+    buildFilter:
+      ignoredPaths:
+        - docs/**
+        - changelog.d/**
+        - "*.md"
+        - e2e/**
+        - tools/**
+        - packages/*/test/**
+        - .github/**
+        - .claude/**
     envVars:
       - key: NODE_VERSION
         value: "22"
