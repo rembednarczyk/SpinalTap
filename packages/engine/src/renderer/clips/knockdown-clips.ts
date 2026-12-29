@@ -72,6 +72,8 @@ const laidX = new WeakMap<CharacterRig, number>();
 const SETTLE = 0.8;
 /** On its back at the fall's end: where a figure killed or knocked out while down settles. */
 const LYING = carried(KO_END, KO_SHARE);
+/** Killed or knocked out `e` seconds into the knockdown, `k` of the way from there onto its back. */
+const settling = (e: number, k: number): BodyFrame => mixFrames(knockdownFrame(e)!.frame, LYING, smooth(k));
 /** How far into the knockdown of `rig.knockedAt` (`from`) the figure was last shown alive. */
 const shown = new WeakMap<CharacterRig, { readonly from: number; readonly e: number }>();
 /** Killed or knocked out while down: how far into the knockdown, when, and the knockout's share last frame. */
@@ -90,7 +92,7 @@ const heldFrame = (rig: CharacterRig, e: number): { readonly frame: BodyFrame; r
     if (!last || last.from !== rig.knockedAt || last.e < FADE_IN || e >= MELEE_KNOCKDOWN) return null;
     held.set(rig, (h = { e, at: rig.time, k: rig.knockout }));
   }
-  const frame = mixFrames(knockdownFrame(h.e)!.frame, LYING, smooth((rig.time - h.at) / SETTLE));
+  const frame = settling(h.e, (rig.time - h.at) / SETTLE);
   if (rig.dying !== null) return { frame, w: 1 };
   // Knocked out: all of it while it slumps, then as far as it lies (woken, it rises with the knockout).
   const rising = rig.knockout >= h.k;
@@ -109,6 +111,9 @@ export const lyingFromKnockdown = (rig: CharacterRig): boolean => held.has(rig);
 
 /** Killed while knocked down: it lies as the knockdown left it, without a death clip. */
 export const diedDown = (rig: CharacterRig): boolean => rig.dying !== null && held.has(rig);
+
+/** Lays one killed while down (`diedDown`) as it lies `k` of the way to where it settles: the room it takes on the way is looked over by it (G-2194). */
+export const layDiedDown = (rig: CharacterRig, k: number): void => void layFrame(rig, settling(held.get(rig)!.e, k), 1, "set");
 
 /**
  * Lays the knockdown over a rig after its other poses (the hit, a parry, the fists, a knockout), as

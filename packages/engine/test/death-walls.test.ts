@@ -1,9 +1,11 @@
-import type { Vec3 } from "@seki/core";
+import { MELEE_KNOCKDOWN, type Vec3 } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { type TransformNode, Vector3 } from "../src/babylon";
 import { type Reach, layOffset } from "../src/renderer/body-lay";
 import { CharacterDeaths } from "../src/renderer/character-deaths";
+import { startStagger } from "../src/renderer/characters";
 import { deathClipEnd, noteHit } from "../src/renderer/clips/death-clips";
+import { poseKnockdown } from "../src/renderer/clips/knockdown-clips";
 import { type Box, GROUND, box, boxProbe, pastWall } from "./box-world";
 import { DT, figure } from "./stance-rig";
 
@@ -16,9 +18,14 @@ import { DT, figure } from "./stance-rig";
 const HITS = { front: [new Vector3(0, 1.2, 0.3), false], back: [new Vector3(0, 1.2, -0.3), false], head: [new Vector3(0, 1.6, 0.2), true] } as const;
 type Hit = keyof typeof HITS;
 
-/** Falls dead of `hit` facing `yaw` among `walls`: how far past one any part of it comes at the most, after half a second and at the end, how far it goes in a frame, and where it lies. */
-const fall = (walls: readonly Box[], hit: Hit, yaw: number, ground: readonly Box[] = [GROUND]) => {
-  const { rig } = figure("man", 0, "pistol", 0.5);
+/** Falls dead of `hit` facing `yaw` among `walls`: how far past one any part of it comes at the most, after half a second and at the end, how far it goes in a frame, and where it lies. `down`: seconds into a knockdown he is killed (null: on his feet). */
+const fall = (walls: readonly Box[], hit: Hit, yaw: number, ground: readonly Box[] = [GROUND], down: number | null = null) => {
+  const { rig, frame } = figure("man", 0, down === null ? "pistol" : "fists", 0.5);
+  if (down !== null) startStagger(rig, MELEE_KNOCKDOWN);
+  for (let t = 0; t < (down ?? 0); t += DT) {
+    frame();
+    poseKnockdown(rig);
+  }
   rig.root.rotation.y = yaw;
   rig.root.computeWorldMatrix(true);
   noteHit(rig, Vector3.TransformCoordinates(HITS[hit][0], rig.root.getWorldMatrix()), HITS[hit][1]);
@@ -93,6 +100,24 @@ describe("a figure shot down by a wall (G-1152)", () => {
     const roof = [box(-9, 9, -6, 0, -9, 0.45), box(-50, 50, -7, -6, -50, 50)];
     for (const hit of Object.keys(HITS) as Hit[])
       for (const yaw of YAWS) expect(Math.max(...fall([], hit, yaw, roof).parts.map((p) => p.z)), `hit ${hit}, facing ${yaw}`).toBeLessThan(0.46);
+  });
+});
+
+/** Killed down on his back, sitting up and nearly on his feet again (s into the knockdown). */
+const DOWN = [1.2, 2.4, 3.6];
+
+describe("killed while knocked down by a wall (G-2194)", () => {
+  it.each(Object.keys(SCENES).flatMap((name) => DOWN.map((down) => [name, down] as const)))("%s, %s s into it: he comes to lie clear of it", (name, down) => {
+    for (const yaw of YAWS) {
+      const f = fall(SCENES[name]!, "front", yaw, [GROUND], down);
+      expect(f.end, `facing ${yaw}: lying`).toBeLessThan(0.005);
+      expect(f.step, `facing ${yaw}: in a frame`).toBeLessThan(0.22);
+    }
+  });
+
+  it.each(DOWN)("in the open, %s s into it, he settles where the knockdown had him", (down) => {
+    const { turn, off } = fall([], "front", 0.7, [GROUND], down);
+    expect(Math.abs(turn) + off).toBe(0);
   });
 });
 
