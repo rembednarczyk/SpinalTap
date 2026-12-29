@@ -45,7 +45,7 @@ export default defineConfig({
     ],
     environment: "node",
     // ADR-0109: `--shard` splits the files by their recorded times (LPT, `tools/test-time/data/file-times.json`,
-    // `pnpm test-time:refresh`), not by a hash of the path; the order inside a shard stays Vitest's.
+    // `pnpm test-time:refresh`), not by a hash of the path; inside a shard each project starts with its longest file (G-2248), the rest stay in Vitest's order.
     // No times file: Vitest's own split.
     sequence: { sequencer: TimeSequencer },
     // The app and sim loop tests play whole acts and contracts: well under a second on a free
