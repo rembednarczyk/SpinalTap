@@ -1,0 +1,190 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0121beb8e76376dcb7982b47a95c05a15472112b",
+ "baseline": {
+  "files": 3,
+  "tests": 237,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "hands-over-ground.ts:57 argument 2",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 237,
+    "failedFiles": [
+     "packages/engine/test/lift-wrist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lift-wrist.test.ts > an arm lifted off the ground (G-2193) nothing of it turns for no lift: AssertionError: expected 0.9899203903525591 to be close to 1, received difference is 0.010079609647440924, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lift-wrist.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "059d815ec4e22944"
+  },
+  {
+   "name": "hands-over-ground.ts:73 działanie 2",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 237,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) goro: on the ground lying, never in it falling or getting up: AssertionError: getting up: expected -0.030863369830675502 to be greater than -0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lift-wrist.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "b41cc4d39f9390dd"
+  },
+  {
+   "name": "hands-over-ground.ts:93 działanie",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 237,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) seki: on the ground lying, never in it falling or getting up: AssertionError: falling: expected -0.019967370453390698 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lift-wrist.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "29c8047c0e532c25"
+  },
+  {
+   "name": "takedown-clips.ts:124 warunek 2",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 237,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > cut short on the ground or on the way up, it goes on from there (G-2237) seki, killed 0.4 s into getting up off its chest: AssertionError: lying: expected 0.6654709875583649 to be less than 0.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lift-wrist.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "8014c3128c3c5757"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2193: dłoń ogłuszonego i wstającego na ziemi, zabici i powaleni pierwszy raz bez zmian; ogłuszony znowu przy wstawaniu wstaje dalej z miejsca",
+  "mutacje": [
+   {
+    "nazwa": "hands-over-ground.ts:57 argument 2",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "b * Math.sin(bend)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lift-wrist.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/hands-over-ground.ts:57 b * Math.sin(bend) → 0",
+     "symbol": "liftWrist"
+    }
+   },
+   {
+    "nazwa": "hands-over-ground.ts:73 działanie 2",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "  const shoulder = body.position.y + up.x * at.x + up.y * (at.y - down) + up.z * (at.z + ahead);",
+    "zamiana": "  const shoulder = body.position.y + up.x / at.x + up.y * (at.y - down) + up.z * (at.z + ahead);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lift-wrist.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/hands-over-ground.ts:73 * → /",
+     "symbol": "raiseHand"
+    }
+   },
+   {
+    "nazwa": "hands-over-ground.ts:93 działanie",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "    by = Math.max(0, by + lack / steep);",
+    "zamiana": "    by = Math.max(0, by - lack / steep);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lift-wrist.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/hands-over-ground.ts:93 + → -",
+     "symbol": "raiseHand"
+    }
+   },
+   {
+    "nazwa": "takedown-clips.ts:124 warunek 2",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "  if (unconscious) {",
+    "zamiana": "  if (false) {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lift-wrist.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/takedown-clips.ts:124 unconscious → false",
+     "symbol": "poseRise"
+    }
+   }
+  ]
+ }
+}

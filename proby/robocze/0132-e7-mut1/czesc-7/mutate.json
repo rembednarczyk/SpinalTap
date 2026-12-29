@@ -1,0 +1,426 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "d25e5b5c5b2e2f0abc436d8441e149783052959d",
+ "baseline": {
+  "files": 10,
+  "tests": 147,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ładunek w marszu też stawia stopy",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 89,
+    "failedFiles": [
+     "packages/engine/test/activity-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/activity-ground.test.ts > an activity puts the boots on the ground (ADR-0132 E7) a load standing still; on the move the legs are the walk's: AssertionError: expected 1 to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/model-start.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/app/test/credits.test.ts"
+   ],
+   "key": "29d78a33762853ca"
+  },
+  {
+   "name": "importedApron rimStrength 0.24",
+   "file": "packages/engine/src/npr/presets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 78,
+    "failedFiles": [
+     "packages/engine/test/coat-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-look.test.ts > the light at an apron's outline (ADR-0132 E7) in the shade is a touch lighter than the cloth, under a quarter of what the characters' own adds: AssertionError: expected 0.08205558881067049 to be less than 0.07545266525087387"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/model-start.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/app/test/credits.test.ts"
+   ],
+   "key": "393264d36ab3a16f"
+  },
+  {
+   "name": "Mori leży na plecach  130",
+   "file": "packages/engine/src/renderer/clips/lying-lift.generated.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 58,
+    "failedFiles": [
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-skin.test.ts > the skin of one lying is on the ground (G-2193) mori, back: AssertionError: the trunk over it: expected 0.0768780466885216 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "239cb650a868bb17"
+  },
+  {
+   "name": "character-activities.ts:248 warunek",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 71,
+    "failedFiles": [
+     "packages/engine/test/activity-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/activity-ground.test.ts > an activity puts the boots on the ground (ADR-0132 E7) as far as it is there: not before it, part of the way as it comes in, all of it then, not once it is over: AssertionError: expected 0.2592592592592593 to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/model-start.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/app/test/credits.test.ts"
+   ],
+   "key": "128406dab17eab4e"
+  },
+  {
+   "name": "ground.ts:119 działanie",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 89,
+    "failedFiles": [
+     "packages/engine/test/activity-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/activity-feet.test.ts > the boots of one busy with something (ADR-0132 E7) at 0.03333333333333333 s a frame mori, sit: on the ground as it begins, goes on and ends: AssertionError: expected NaN to be greater than -0.003"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/model-start.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/app/test/credits.test.ts"
+   ],
+   "key": "404e5b261abd8280"
+  },
+  {
+   "name": "ground.ts:131 działanie",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 89,
+    "failedFiles": [
+     "packages/engine/test/seat-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/seat-feet.test.ts > the feet of one seated a shin leant 0 rad ahead gives way 1, back or further ahead, and the hips stay on the seat: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/model-start.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/app/test/credits.test.ts"
+   ],
+   "key": "0879360d5384f6c9"
+  },
+  {
+   "name": "ground.ts:138 warunek 2",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 82,
+    "failedFiles": [
+     "packages/engine/test/seat-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/seat-feet.test.ts > the feet of one seated a shin leant 0 rad ahead gives way 1, back or further ahead, and the hips stay on the seat: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/model-start.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/app/test/credits.test.ts"
+   ],
+   "key": "f2cc3f25bbd0e086"
+  },
+  {
+   "name": "sheet-file.ts:133 warunek 2",
+   "file": "packages/engine/src/renderer/sheet-file.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/coat-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-look.test.ts > which meshes hang (`hungMeshes`) the one of eight bones to a point in a file with an apron; the coat by its own name, even so: AssertionError: expected [ [ 'Ubranie_40_plaszcz', …(1) ] ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/model-start.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/app/test/credits.test.ts"
+   ],
+   "key": "d7bfb45d7c5d6064"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E7: Mori z generatora w grze, stopy w zajęciach na ziemi, światło krawędzi fartucha, kwestia o module słuchowym",
+  "mutacje": [
+   {
+    "nazwa": "ładunek w marszu też stawia stopy",
+    "plik": "packages/engine/src/renderer/character-activities.ts",
+    "tekst": "w * (isCarry(b.current) ? 1 - d.stride : 1), w > 0",
+    "zamiana": "w, w > 0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/model-start.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/app/test/credits.test.ts"
+    ]
+   },
+   {
+    "nazwa": "importedApron rimStrength 0.24",
+    "plik": "packages/engine/src/npr/presets.ts",
+    "tekst": "importedApron: { base: \"#ffffff\", ...CHAR, rim: \"#a58a74\", rimStrength: 0.08 }",
+    "zamiana": "importedApron: { base: \"#ffffff\", ...CHAR, rim: \"#a58a74\", rimStrength: 0.24 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/model-start.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/app/test/credits.test.ts"
+    ]
+   },
+   {
+    "nazwa": "Mori leży na plecach  130",
+    "plik": "packages/engine/src/renderer/clips/lying-lift.generated.ts",
+    "tekst": "mori: [0, 85, 0, 43, -29, 29, 29]",
+    "zamiana": "mori: [0, 130, 0, 43, -29, 29, 29]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "character-activities.ts:248 warunek",
+    "plik": "packages/engine/src/renderer/character-activities.ts",
+    "tekst": "  if (seated) seatFeet(rig, before, w);",
+    "zamiana": "  if (true) seatFeet(rig, before, w);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/model-start.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/app/test/credits.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/character-activities.ts:248 seated → true",
+     "symbol": "groundFeet"
+    }
+   },
+   {
+    "nazwa": "ground.ts:119 działanie",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "  const under = Math.max(0, before) * (1 - w);",
+    "zamiana": "  const under = Math.max(0, before) / (1 - w);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/model-start.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/app/test/credits.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/ground.ts:119 * → /",
+     "symbol": "seatFeet"
+    }
+   },
+   {
+    "nazwa": "ground.ts:131 działanie",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "      const to = Math.acos(Math.min(1, Math.max(0, (-down - rise) / long)));",
+    "zamiana": "      const to = Math.acos(Math.min(1, Math.max(0, (-down + rise) / long)));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/model-start.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/app/test/credits.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/ground.ts:131 - → +",
+     "symbol": "seatFeet"
+    }
+   },
+   {
+    "nazwa": "ground.ts:138 warunek 2",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "    const knee = side === 0 ? rig.kneeL : rig.kneeR;",
+    "zamiana": "    const knee = false ? rig.kneeL : rig.kneeR;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/model-start.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/app/test/credits.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/ground.ts:138 side === 0 → false",
+     "symbol": "seatFeet"
+    }
+   },
+   {
+    "nazwa": "sheet-file.ts:133 warunek 2",
+    "plik": "packages/engine/src/renderer/sheet-file.ts",
+    "tekst": "sheets.length === 0",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/model-start.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/app/test/credits.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/sheet-file.ts:133 sheets.length === 0 → false",
+     "symbol": "hungMeshes"
+    }
+   }
+  ]
+ }
+}

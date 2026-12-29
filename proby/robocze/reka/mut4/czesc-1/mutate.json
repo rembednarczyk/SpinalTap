@@ -1,0 +1,112 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "6816e3195ae426846671daafb46942ea6a9c832e",
+ "baseline": {
+  "files": 1,
+  "tests": 60,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "równoważna: pierwsze powalenie też, w 0,8 s od ciosu dłonie są pół metra nad ziemią",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 60,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 33,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "c3b9127fda650554"
+  },
+  {
+   "name": "równoważna: przed pierwszą poprawką jest zero",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 60,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "8131dd5647b065b4"
+  },
+  {
+   "name": "równoważna: dłoń dokładnie na ziemi podnosi się o zero",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 60,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "a96f34848d52e039"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2193: dłoń ogłuszonego i wstającego na ziemi, zabici i powaleni pierwszy raz bez zmian; ogłuszony znowu przy wstawaniu wstaje dalej z miejsca",
+  "mutacje": [
+   {
+    "nazwa": "równoważna: pierwsze powalenie też, w 0,8 s od ciosu dłonie są pół metra nad ziemią",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "last?.was !== undefined && last.e < SETTLE",
+    "zamiana": "last !== undefined && last.e < SETTLE",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "równoważna: przed pierwszą poprawką jest zero",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "let turns = liftWrist(of, by);",
+    "zamiana": "let turns = liftWrist(of, 0);",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "równoważna: dłoń dokładnie na ziemi podnosi się o zero",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "if (lack <= 0) return;",
+    "zamiana": "if (lack < 0) return;",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   }
+  ]
+ }
+}

@@ -23,3 +23,6 @@ Goro powalony drugi raz w 3,3 s (w trakcie wstawania) ma palce 9,6 cm w ziemi (p
 Kontrola #2187 zmierzyła szerzej: drugie powalenie w 3,3 s, przez ok. 0,3 s palce w ziemi: Goro 9,6 cm, Genzo 9,2, Tomo 7,5, ripperdoc 6,9, Kaito i fixer 4,6. Zabity 2 s po obudzeniu osuwa się jak ogłuszony i ma lewy kciuk do 8,8 cm w ziemi (Sabu). **Zabitych nie ruszasz**: zgoda użytkownika obejmuje tylko ogłuszonych i początek wstawania. Jeśli poza osuwania jest wspólna, rozdziel ją tak, by zabity miał ręce bajt w bajt jak na gałęzi #2187; w raporcie podaj, ile by zyskał, żeby można było o to zapytać.
 
 Gałąź stoi na #2187; gdy ten wejdzie do main (squash), scal origin/main przed bramkami. Przy okazji, osobnym commitem: ogłuszony znowu ok. 1 s po obudzeniu i zaraz obudzony przeskakuje biodrami 33-35 cm w klatce (`poseRise` w takedown-clips.ts liczy czas wstawania od pierwszego obudzenia); w `leg-skin.test.ts` prawdziwie kopie tylko ganger, przestaw resztę na widok `enemy`.
+
+## 29.12, 12:50: nowy Mori
+Przed zleceniem albo zaraz po nim do gry wejdzie Mori z generatora (gałąź feat/adr0132-e7-mori-w-grze, worktree mori-gra, tylko odczyt). Jako ogłuszony ma lewą dłoń 69 mm w ziemi. Reguła uniesienia ma liczyć się z postaci (pomiar albo generator tabeli), nie z listy nazw, żeby objęła go sama po przeliczeniu; sprawdź go na jego pliku modelu, jeśli już tam jest.
