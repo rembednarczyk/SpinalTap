@@ -20,8 +20,6 @@ export const FLIGHT = {
   /** Metres a second once it has left, and the seconds it takes to. */
   speed: 3.3,
   start: 2.6,
-  /** By day only every third one. */
-  day: 3,
 } as const;
 
 /** Its way (world m): its first `LONG` metres are where it lies once it has risen off the sculpture, over the gable; then straight across the street, so that who comes along it from 80 m away sees the whole of its side, round before the clinic's roof and back across the middle. */
@@ -54,10 +52,10 @@ const goneBy = (t: number): number => {
   return FLIGHT.speed * (FLIGHT.start * q * q * (1 - q / 2) + Math.max(0, t - FLIGHT.start));
 };
 
-/** The flight at `seconds` of the world (60 of the game's to one), or null between two; `day`: only the rare ones of the day. */
+/** The flight at `seconds` of the world (60 of the game's to one), or null between two and by day: against a grey sky it was a pale outline. */
 export const flightAt = (seconds: number, day: boolean): Flight | null => {
+  if (day) return null;
   const minute = Math.floor(seconds / FLIGHT.every);
-  if (day && minute % FLIGHT.day !== 1) return null;
   const t = seconds - minute * FLIGHT.every - roll(minute) * FLIGHT.late - FLIGHT.wave;
   if (t < -FLIGHT.wave || t > FLIGHT.swim + FLIGHT.back) return null;
   return { t, nose: LONG + goneBy(Math.max(0, t)), shown: ease(-1.3, 0.2, t), apart: Math.max(0, Math.min(1, (t - FLIGHT.swim + FLIGHT.apart) / FLIGHT.apart)) };

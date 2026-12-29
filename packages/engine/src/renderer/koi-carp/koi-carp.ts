@@ -21,8 +21,8 @@ const WAVE_GLOW = [0.16, 0.045, 0.02] as const;
 /** The share of the fish at `x` of the world: it lies along the front. */
 const [NOSE_X, TAIL_X] = [REST.point(0)[0], REST.point(LONG)[0]];
 const metalAlong = (x: number): number => (NOSE_X - x) / (NOSE_X - TAIL_X);
-/** How strong the hologram is by night and by day, and its light on the street and the walls. */
-export const HOLO_POWER = { night: 1, day: 0.45, glow: 1 } as const;
+/** How strong the hologram is by night, its light on the street and the walls, and the daylight from which it fades to nothing at `DAY`. */
+export const HOLO_POWER = { night: 1, glow: 1, dusk: 0.25 } as const;
 
 /**
  * Neon Koi's carp over its roof and the hologram that swims out of it now and then (ADR-0143 P4): one mesh of metal, one of
@@ -181,11 +181,11 @@ export class KoiCarp {
     this.light.setArray3("spineUp", spine.up);
     this.light.setArray3("spineOut", spine.out);
     this.light.setVector2("stage", { x: f.shown, y: f.apart });
-    const power = HOLO_POWER.night + (HOLO_POWER.day - HOLO_POWER.night) * this.daylight;
+    const power = HOLO_POWER.night * Math.min(1, Math.max(0, (DAY - this.daylight) / (DAY - HOLO_POWER.dusk)));
     this.light.setVector3("power", new Vector3(power * startAt(f), this.materials.currentRig.fogDensity, coversAt(f)));
     const [a, b] = [nodes[2]!.p, nodes[12]!.p];
     const left = f.shown * Math.min(1, Math.max(0, f.t + 0.4) / 1.6) * (1 - f.apart) ** 0.8;
-    this.materials.neon.koi.set({ from: a, to: b, power: HOLO_POWER.glow * left });
+    this.materials.neon.koi.set({ from: a, to: b, power: HOLO_POWER.glow * power * left });
   }
 
   dispose(): void {
