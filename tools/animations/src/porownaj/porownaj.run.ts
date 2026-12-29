@@ -7,6 +7,7 @@ import { BONE, FULL_BONES, type FullBone, fullTurns } from "../../../../packages
 import { ArmClearance } from "../../../../packages/engine/test/arm-clearance.ts";
 import { STAND, fingerStage } from "../../../../packages/engine/test/finger-measure.ts";
 import { readModelFile } from "../../../../packages/engine/test/game-models.ts";
+import { setWeaponDrawn } from "../../../../packages/engine/src/renderer/character-animation.ts";
 import { FISTS, TAKES, UNARMED, type Take } from "./takes.ts";
 
 /*
@@ -47,7 +48,8 @@ const linear = (n: TransformNode, frame: Matrix): Matrix => {
 it("porownaj", { timeout: 900_000 }, async () => {
   const [preset, file] = [env.PORO_KTO, env.PORO_PLIK ?? "seki.vrm"];
   const out: Record<string, unknown> = {};
-  for (const full of [false, true]) {
+  const asked = env.PORO_RUCHY?.split(",");
+  for (const full of env.PORO_TYLKO === "nowe" ? [true] : [false, true]) {
     const stage = fingerStage(() => 1 as Id);
     for (const [i, take] of TAKES.entries()) {
       const id = (i + 1) as Id;
@@ -55,7 +57,7 @@ it("porownaj", { timeout: 900_000 }, async () => {
       stage.views.setAppearance(id, take.fists ? FISTS : UNARMED);
     }
     await stage.ready();
-    for (const [i, take] of TAKES.entries()) out[`${take.name}|${full ? "nowe" : "dzis"}`] = measure(stage, (i + 1) as Id, take, full, file);
+    for (const [i, take] of TAKES.entries()) if (!asked || asked.includes(take.name)) out[`${take.name}|${full ? "nowe" : "dzis"}`] = measure(stage, (i + 1) as Id, take, full, file);
     stage.scene.getEngine().dispose();
   }
   (writeFile as (f: string, t: string) => void)(env.PORO_OUT ?? "porownaj.json", JSON.stringify(out));
@@ -64,6 +66,8 @@ it("porownaj", { timeout: 900_000 }, async () => {
 const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full: boolean, file: string) => {
   const rig = stage.views.rigOf(id)!;
   if (full) rig.full = true;
+  // Only the figure the camera follows has an empty hand; any other keeps its arms as with a drawn gun.
+  if (!take.fists) setWeaponDrawn(rig, false, true);
   const bone = (b: string): TransformNode => stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_${b}`)!;
   let z = 0;
   let cost = 0;
