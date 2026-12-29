@@ -111,7 +111,7 @@ export const readSoles = (meshes: readonly AbstractMesh[], isFoot: (name: string
   if (soles[0] && soles[1]) return [soles[0], soles[1]];
   // One boot and a shin with a blade on it: what the shin's own mesh comes down to is what it stands on.
   const blade = soles[0] ? 1 : 0;
-  const [other, at] = [soles[1 - blade], soles[1 - blade] && read(blade, true)];
+  const [other, at] = [soles[1 - blade], read(blade, true)];
   if (!other || !at) return null;
   return Object.assign(blade === 0 ? ([at, other] as const) : ([other, at] as const), { blade } as const);
 };

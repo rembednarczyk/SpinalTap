@@ -7,7 +7,8 @@
     "packages/engine/test/death-walls.test.ts",
     "packages/engine/test/knockdown-death.test.ts",
     "packages/engine/test/knockdown.test.ts",
-    "packages/engine/test/takedown-clips.test.ts"
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/feet-ground.test.ts"
   ],
   "mutacje": [
     {
@@ -102,6 +103,78 @@
       "plik": "packages/engine/src/renderer/soles.ts",
       "tekst": "(i % 3 === 0 ? -v : v)",
       "zamiana": "v",
+      "testy": [
+        "packages/engine/test/blade-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "płoza: prędkości biegu w dół",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "const RUNS = [2, 3.2] as const;",
+      "zamiana": "const RUNS = [1.0, 1.6] as const;",
+      "testy": [
+        "packages/engine/test/blade-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "płoza: prędkości biegu w górę",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "const RUNS = [2, 3.2] as const;",
+      "zamiana": "const RUNS = [6, 9.6] as const;",
+      "testy": [
+        "packages/engine/test/blade-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "płoza: wysokość stojącej stopy w dół",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "const STANDS = [0.045, 0.12] as const;",
+      "zamiana": "const STANDS = [0.0225, 0.06] as const;",
+      "testy": [
+        "packages/engine/test/blade-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "płoza: wysokość stojącej stopy w górę",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "const STANDS = [0.045, 0.12] as const;",
+      "zamiana": "const STANDS = [0.135, 0.36] as const;",
+      "testy": [
+        "packages/engine/test/blade-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "płoza: wysokość stojącej płozy w dół",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "const BLADE_STANDS = [0.05, 0.16] as const;",
+      "zamiana": "const BLADE_STANDS = [0.025, 0.08] as const;",
+      "testy": [
+        "packages/engine/test/blade-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "płoza: wysokość stojącej płozy w górę",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "const BLADE_STANDS = [0.05, 0.16] as const;",
+      "zamiana": "const BLADE_STANDS = [0.15, 0.48] as const;",
+      "testy": [
+        "packages/engine/test/blade-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "płoza: wysokość stopy w wymachu w dół",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "const SWINGS = [0.16, 0.35] as const;",
+      "zamiana": "const SWINGS = [0.08, 0.175] as const;",
+      "testy": [
+        "packages/engine/test/blade-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "płoza: wysokość stopy w wymachu w górę",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "const SWINGS = [0.16, 0.35] as const;",
+      "zamiana": "const SWINGS = [0.48, 1.05] as const;",
       "testy": [
         "packages/engine/test/blade-ground.test.ts"
       ]
