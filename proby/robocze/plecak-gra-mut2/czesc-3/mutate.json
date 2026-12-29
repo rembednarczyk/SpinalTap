@@ -1,0 +1,185 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2f3a91b991b415a94c1b5e1ac19c52e6f8217593",
+ "baseline": {
+  "files": 1,
+  "tests": 16,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "próg 32 -> 16 m",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > which piece is worn the level changes at 14, 32 and 63 m, not a centimetre sooner: AssertionError: expected [ 14, 16, 63 ] to deeply equal [ 14, 32, 63 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "69c67574cf8536b7"
+  },
+  {
+   "name": "ganger i kaito bez swojego kroju",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > which piece is worn a body has its own, any other woman's file the civilian's, any other man's the ganger's, a child the child's: AssertionError: expected [ Array(6) ] to deeply equal [ 'ganger', 'kaito', 'civilian', …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "ad8fce1fbd759b3a"
+  },
+  {
+   "name": "zegar pliku nie wie, że przyszedł",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack's file lost twice: its wearer stands without it, then wears it; whoever else comes meanwhile asks for nothing: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "b2f1e626bc67c548"
+  },
+  {
+   "name": "strona trójkątów",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure hangs on the skeleton and at the place of the skin, by four bones a point, not to be clicked: AssertionError: expected [ Skeleton{ …(24) }, …(4) ] to deeply equal [ Skeleton{ …(24) }, …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "f13d2b6e09c0a1cd"
+  },
+  {
+   "name": "bryła bez zapasu na ruch",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure has room in its box to lean with the figure: AssertionError: expected 0.9156486988067627 to be less than 0.8656486988067627"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "60ea2afcec2dd947"
+  },
+  {
+   "name": "bryła liczona od nowa przy wersji",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > how far off it is seen from changes its buffers with the level alone, and keeps its box: AssertionError: expected [ -0.13887250423431396, …(2) ] to deeply equal [ -0.45, -0.45, -1.15 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "f6bea855b31112aa"
+  },
+  {
+   "name": "obce ciało bez przesunięcia",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure on a body it is not fitted to, base-female.vrm, goes with the bones it hangs on; one the body has not leaves its points to the chest: AssertionError: expected 0.025595550779237586 to be less than 0.0001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "6700ab958a3160d3"
+  }
+ ],
+ "stopped": null
+}

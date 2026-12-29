@@ -1,0 +1,187 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2f3a91b991b415a94c1b5e1ac19c52e6f8217593",
+ "baseline": {
+  "files": 3,
+  "tests": 53,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rząd obrazka x0,5",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > which piece is worn on the picture each colour lies 80 of its 512 rows under the last, within them: AssertionError: expected 41.00001525878906 to be greater than or equal to 80"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "074bcc1d9082b4d4"
+  },
+  {
+   "name": "najdalszy kolor zamiast najbliższego",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > which piece is worn a colour has its row; one the picture has not takes the nearest: AssertionError: expected [ 5, 5, +0, 5, +0, +0 ] to deeply equal [ +0, 1, 2, 3, 4, 5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "c83054059ffad0b9"
+  },
+  {
+   "name": "wersja przeliczana co klatkę zawsze ta sama",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 42,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > how far off it is seen from counts from the camera to the pack, nearer through a sight's narrow field, and starts on the right level: AssertionError: expected 2584 to be greater than 2584"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "d3292cf34e998567"
+  },
+  {
+   "name": "bez skali",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure hangs on the skeleton and at the place of the skin, by four bones a point, not to be clicked: AssertionError: scaling: expected [ 1, 1, 1 ] to deeply equal [ 1, 2, 3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "c1538862fb816249"
+  },
+  {
+   "name": "zdjęty plecak zostaje",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure hangs on the skeleton and at the place of the skin, by four bones a point, not to be clicked: AssertionError: expected [ false, null ] to deeply equal [ true, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "fae18d15f72245a6"
+  },
+  {
+   "name": "normalne nie z pliku",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure keeps the file's normals and weights, and each point the bone it was given by name: AssertionError: expected [ -0.039000000804662704, …(11453) ] to deeply equal [ -0.8188976645469666, …(11453) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "577b87f0a33cc4a9"
+  },
+  {
+   "name": "kolory w innej kolejności niż rzędy",
+   "file": "packages/engine/src/renderer/crowd-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > which piece is worn a colour has its row; one the picture has not takes the nearest: AssertionError: expected [ +0, 1, 2, 3, 5, 4 ] to deeply equal [ +0, 1, 2, 3, 4, 5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts"
+   ],
+   "key": "9efe2775017ab451"
+  }
+ ],
+ "stopped": null
+}

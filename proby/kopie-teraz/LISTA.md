@@ -1,6 +1,6 @@
 - fix/ciala-po-smierci: c0aa163cb89deb3a7908f1b9d1686d10d1efa99b, worktree ciala, odtworzenie: git fetch <plik> fix/ciala-po-smierci:fix/ciala-po-smierci
 - fix/interfejs-po-bledzie: 8a157079b487d7c5ad03c451594a77e602640852, worktree interfejs, odtworzenie: git fetch <plik> fix/interfejs-po-bledzie:fix/interfejs-po-bledzie
 - feat/adr0143-p4-koi-witryna: 60d845cc88c8ec15246a946fdd2b171bad900c9c, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
-- feat/adr0143-p3a3-malunek: 905a1f685d72c7d2cdc0678ff540b9b52055c7d8, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
-- feat/plecak-z-generatora: 18da3cce098056321be2543726ee040e60f52f4f, worktree plecak, odtworzenie: git fetch <plik> feat/plecak-z-generatora:feat/plecak-z-generatora
-- feat/narzedzia-tempo: 24af73337db864cea4fed35de1c23f4d92d90403, worktree tempo, odtworzenie: git fetch <plik> feat/narzedzia-tempo:feat/narzedzia-tempo
+- feat/adr0143-p3a3-malunek: 2a0c91ef46b0de8e7132131ff2e24859a92a5635, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
+- feat/plecak-z-generatora: 2f3a91b991b415a94c1b5e1ac19c52e6f8217593, worktree plecak, odtworzenie: git fetch <plik> feat/plecak-z-generatora:feat/plecak-z-generatora
+- feat/narzedzia-tempo: 3c0098bc1415c2b245ead8ca5b704b9842cc953f, worktree tempo, odtworzenie: git fetch <plik> feat/narzedzia-tempo:feat/narzedzia-tempo

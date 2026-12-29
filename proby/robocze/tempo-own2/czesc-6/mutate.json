@@ -1,0 +1,218 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "3c0098bc1415c2b245ead8ca5b704b9842cc953f",
+ "baseline": {
+  "files": 4,
+  "tests": 54,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "PER_LINE ×3",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the mutators take a clause out of a condition at a time, and a single condition both ways: AssertionError: expected [ 'd.on → true', …(9) ] to deeply equal [ 'd.on → true', …(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "87a29da75dada163",
+   "auto": {
+    "constant": "PER_LINE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "FRESH_OWN_RUNS ×0,5",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the newest times look past the runs without times and stop at the count: AssertionError: expected [ 2, 4 ] to deeply equal [ 2, 4, 6 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "42c39e5a5662d7e3",
+   "auto": {
+    "constant": "FRESH_OWN_RUNS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "EVEN_SHARE ×3",
+   "file": "tools/test-time/src/split.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 37,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the correction of the committed split leaves shards apart by the slack and moves a file past it: AssertionError: expected 0.15 to be 0.05 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/split.test.ts"
+   ],
+   "key": "a7cc079f49fca6f5",
+   "auto": {
+    "constant": "EVEN_SHARE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "logic.ts:51 warunek",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the choice does not repeat a mutation of the caller's file, and names each without a comma: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "039009f12f774402"
+  },
+  {
+   "name": "plan.ts:40 warunek",
+   "file": "tools/dowod/src/plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the command reads the diff, prints every mutation and its tests, and runs nothing (--lista): AssertionError: expected 'auto-progi: eb04664bda184a920cbb1e4d5…' to contain '- packages/a/src/hold.ts hold: 1, uży…'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "d7306ad8eeb71980"
+  },
+  {
+   "name": "typed.ts:30 argument",
+   "file": "tools/dowod/src/typed.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "51d966b3548f75bf"
+  },
+  {
+   "name": "fresh.ts:41 warunek",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the newest times pass packed as one value; a broken, an empty or no value is no time: AssertionError: expected null to deeply equal { runs: [ 1, 2 ], …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "5a48ccb752646e9e"
+  },
+  {
+   "name": "sequencer.ts:48 warunek",
+   "file": "tools/test-time/src/sequencer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "dd072fc1fcfaafa2"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,185 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2f3a91b991b415a94c1b5e1ac19c52e6f8217593",
+ "baseline": {
+  "files": 1,
+  "tests": 16,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "próg 63 -> 40 m",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > which piece is worn the level changes at 14, 32 and 63 m, not a centimetre sooner: AssertionError: expected [ 14, 32, 40 ] to deeply equal [ 14, 32, 63 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "dcaadee8fd423ad2"
+  },
+  {
+   "name": "kobieta bez kroju base-female",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > which piece is worn a body has its own, any other woman's file the civilian's, any other man's the ganger's, a child the child's: AssertionError: expected [ 'ganger', 'kaito', 'civilian', …(3) ] to deeply equal [ 'ganger', 'kaito', 'civilian', …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "4b185d56c36665c8"
+  },
+  {
+   "name": "odległość bez miejsca kamery",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > how far off it is seen from counts from the camera to the pack, nearer through a sight's narrow field, and starts on the right level: AssertionError: expected 32 to be greater than 32"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "15cb194c62fe427e"
+  },
+  {
+   "name": "bez położenia",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure hangs on the skeleton and at the place of the skin, by four bones a point, not to be clicked: AssertionError: position: expected [ +0, +0, +0 ] to deeply equal [ 0.5, 0.25, -0.125 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "68afec5cbae048b7"
+  },
+  {
+   "name": "z bliska przez pierwszą klatkę",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > how far off it is seen from counts from the camera to the pack, nearer through a sight's narrow field, and starts on the right level: AssertionError: expected 2584 to be 162 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "3e809be40a6c7484"
+  },
+  {
+   "name": "bufory z innego ciała",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure shares its buffers with the others of the same file, body and colour, and with no one else: AssertionError: expected Geometry{ delayLoadState: +0, …(17) } not to be Geometry{ delayLoadState: +0, …(17) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "a7e65432c333e33d"
+  },
+  {
+   "name": "plik zostaje w scenie",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack's file is read once for everyone, leaves its picture with its smaller copies, and nothing else: AssertionError: expected \"dispose\" to be called 1 times, but got 0 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "89df24c1fcd402a0"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,283 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "d30407b707f0778b957187236581901b3e478cec",
+ "baseline": {
+  "files": 4,
+  "tests": 47,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "próg 14 -> 28 m",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > which piece is worn the level changes at 14, 32 and 63 m, not a centimetre sooner: AssertionError: expected [ 28, 32, 63 ] to deeply equal [ 14, 32, 63 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "d4d02aa9e51604d0"
+  },
+  {
+   "name": "dziecko z krojem dorosłego",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > which piece is worn a body has its own, any other woman's file the civilian's, any other man's the ganger's, a child the child's: AssertionError: expected [ 'civilian', 'ganger' ] to deeply equal [ 'child', 'child' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts"
+   ],
+   "key": "b5e9309e2a33dabc"
+  },
+  {
+   "name": "bez zegara pliku",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack's file lost twice: its wearer stands without it, then wears it; whoever else comes meanwhile asks for nothing: AssertionError: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "e6f26d9bb323fa0d"
+  },
+  {
+   "name": "na skórze innej niż ciało",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure hangs on the skeleton and at the place of the skin, by four bones a point, not to be clicked: AssertionError: expected [ Skeleton{ …(24) }, …(4) ] to deeply equal [ Skeleton{ …(24) }, …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "10870147713b72ca"
+  },
+  {
+   "name": "bez skali",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure hangs on the skeleton and at the place of the skin, by four bones a point, not to be clicked: AssertionError: scaling: expected [ 1, 1, 1 ] to deeply equal [ 1, 2, 3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "c1538862fb816249"
+  },
+  {
+   "name": "zdjęty plecak zostaje",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure hangs on the skeleton and at the place of the skin, by four bones a point, not to be clicked: AssertionError: expected [ false, null ] to deeply equal [ true, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "fae18d15f72245a6"
+  },
+  {
+   "name": "normalne nie z pliku",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure keeps the file's normals and weights, and each point the bone it was given by name: AssertionError: expected [ -0.039000000804662704, …(11453) ] to deeply equal [ -0.8188976645469666, …(11453) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "577b87f0a33cc4a9"
+  },
+  {
+   "name": "plecak nie ze startem gry",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/model-background-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-background-load.test.ts > character models in the background (ADR-0076 stage 4a) loads the files of the start's scene and its donors behind the loading screen, not kurosawa.vrm (G-547, G-560): AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/model-background-load.test.ts",
+    "packages/engine/test/backpack-wear.test.ts"
+   ],
+   "key": "a0fd202452e2af41"
+  },
+  {
+   "name": "dziecko nierozpoznane",
+   "file": "packages/engine/src/renderer/model-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/backpack-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack-wear.test.ts > a character with the backpack (G-2149) Hina, a child, has that of their own body and colour: AssertionError: expected 'backpack-civilian-L0-2-1' to match /^backpack-child-L\\d-2-/"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/backpack-wear.test.ts"
+   ],
+   "key": "cd809ba225fbccd3"
+  },
+  {
+   "name": "grafit w mieście",
+   "file": "packages/engine/src/renderer/crowd-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > which piece is worn a colour has its row; one the picture has not takes the nearest: AssertionError: expected [ '#1a1c21', '#3b2f25', …(4) ] to deeply equal [ '#1a1c21', '#3b2f25', …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "7615ddbd233cca55"
+  },
+  {
+   "name": "mipmapy zawsze",
+   "file": "tools/mesh-tools/src/ktx2/encode.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/mesh-tools/test/ktx2.test.ts > the character files with KTX2 textures (ADR-0076) encodes a texture the game's decoder reads back close to the PNG, without mipmaps: AssertionError: expected [ 7, 2 ] to deeply equal [ 1, 2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "6b714628447490cf"
+  }
+ ],
+ "stopped": null
+}

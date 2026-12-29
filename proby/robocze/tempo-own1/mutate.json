@@ -1,0 +1,2130 @@
+{
+ "spec": null,
+ "ref": "HEAD",
+ "sha": "24af73337db864cea4fed35de1c23f4d92d90403",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "AUTO_MAX_DEFAULT ×0,5",
+   "file": "tools/dowod/src/args.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 49,
+    "failedFiles": [
+     "tools/dowod/test/auto.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/auto.test.ts > the cut at --max runs every candidate up to the default 20 and cuts the 21st: AssertionError: expected [ Array(10) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "f2abe26e5582353d",
+   "auto": {
+    "constant": "AUTO_MAX_DEFAULT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "AUTO_MAX_DEFAULT ×3",
+   "file": "tools/dowod/src/args.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 49,
+    "failedFiles": [
+     "tools/dowod/test/auto.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/auto.test.ts > the cut at --max runs every candidate up to the default 20 and cuts the 21st: AssertionError: expected { …(2) } to deeply equal { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "b658ffd4845d0425",
+   "auto": {
+    "constant": "AUTO_MAX_DEFAULT",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "LINES_MAX_DEFAULT ×0,5",
+   "file": "tools/dowod/src/args.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 49,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the command has its own --max, runs without a file and beside --auto-progi: AssertionError: expected [ 20, 20, null ] to deeply equal [ 40, 40, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/dowod/test/logic.test.ts",
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts"
+   ],
+   "key": "7f9080e5a34cf78b",
+   "auto": {
+    "constant": "LINES_MAX_DEFAULT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "LINES_MAX_DEFAULT ×3",
+   "file": "tools/dowod/src/args.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 49,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the command has its own --max, runs without a file and beside --auto-progi: AssertionError: expected [ 120, 120, null ] to deeply equal [ 40, 40, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/dowod/test/logic.test.ts",
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts"
+   ],
+   "key": "5e751889741741df",
+   "auto": {
+    "constant": "LINES_MAX_DEFAULT",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "PER_LINE ×0,5",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the mutators take a clause out of a condition at a time, and a single condition both ways: AssertionError: expected [ 'd.on → true', 'd.on → false', …(1) ] to deeply equal [ 'd.on → true', …(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "dafe75667bfc89e1",
+   "auto": {
+    "constant": "PER_LINE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "PER_LINE ×3",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the mutators take a clause out of a condition at a time, and a single condition both ways: AssertionError: expected [ 'd.on → true', …(9) ] to deeply equal [ 'd.on → true', …(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "87a29da75dada163",
+   "auto": {
+    "constant": "PER_LINE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "SHOWN ×0,5",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "81ad09c0244ba993",
+   "auto": {
+    "constant": "SHOWN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "SHOWN ×3",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "6291bda59eb60ee5",
+   "auto": {
+    "constant": "SHOWN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "NEAR_MIN ×0,5",
+   "file": "tools/test-time/src/estimate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the estimate of a file nobody has timed is its size at the pace of its neighbours by name, else of its package: AssertionError: expected [ { …(3) }, { …(3) } ] to have a length of 3 but got 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "98f26c17639a6ae7",
+   "auto": {
+    "constant": "NEAR_MIN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "NEAR_MIN ×3",
+   "file": "tools/test-time/src/estimate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the estimate of a file nobody has timed is its size at the pace of its neighbours by name, else of its package: AssertionError: expected [ 100000, 60000, 80000, 10 ] to deeply equal [ 100000, 60000, 80000 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "ecfd8f8817cc1b36",
+   "auto": {
+    "constant": "NEAR_MIN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "FRESH_MAIN_RUNS ×0,5",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "8f7f5ea57fc3ed2e",
+   "auto": {
+    "constant": "FRESH_MAIN_RUNS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "FRESH_MAIN_RUNS ×3",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "e41e90cb86b9cddd",
+   "auto": {
+    "constant": "FRESH_MAIN_RUNS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "FRESH_OWN_RUNS ×0,5",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "42c39e5a5662d7e3",
+   "auto": {
+    "constant": "FRESH_OWN_RUNS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "FRESH_OWN_RUNS ×3",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "0b2682fe9672a674",
+   "auto": {
+    "constant": "FRESH_OWN_RUNS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "AT_ONCE ×0,5",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "473a573e168961bd",
+   "auto": {
+    "constant": "AT_ONCE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "AT_ONCE ×3",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the newest times look past the runs without times and stop at the count: AssertionError: expected [ 2, 4, 6, 8, 10, 12, 14 ] to not include 14"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "27d70eca39a1d3e7",
+   "auto": {
+    "constant": "AT_ONCE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "PACKED_MAX ×0,5",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "58b02decdd91c942",
+   "auto": {
+    "constant": "PACKED_MAX",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "PACKED_MAX ×3",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "f909783c03ab66ac",
+   "auto": {
+    "constant": "PACKED_MAX",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "EVEN_SHARE ×0,5",
+   "file": "tools/test-time/src/split.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 35,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the correction of the committed split leaves shards apart by the slack and moves a file past it: AssertionError: expected 0.025 to be 0.05 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/split.test.ts"
+   ],
+   "key": "e66d12436f2f8867",
+   "auto": {
+    "constant": "EVEN_SHARE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "EVEN_SHARE ×3",
+   "file": "tools/test-time/src/split.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 35,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the correction of the committed split leaves shards apart by the slack and moves a file past it: AssertionError: expected 0.15 to be 0.05 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/split.test.ts"
+   ],
+   "key": "a7cc079f49fca6f5",
+   "auto": {
+    "constant": "EVEN_SHARE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "args.ts:100 warunek",
+   "file": "tools/dowod/src/args.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 49,
+    "failedFiles": [
+     "tools/dowod/test/auto.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/auto.test.ts > the candidates of a diff lists the candidates from the command line without running anything (--lista): AssertionError: expected [ 2, …(1) ] to deeply equal [ +0, '' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "adc132f0cdcc1df1"
+  },
+  {
+   "name": "args.ts:102 warunek",
+   "file": "tools/dowod/src/args.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 49,
+    "failedFiles": [
+     "tools/dowod/test/dowod.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/dowod.test.ts > the options reads lists up to the next option, with commas: Error: : tylko z --auto-progi albo --auto-linie (--base bez nich to opcja pnpm dowod)"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "4b2bc8e632da75ac"
+  },
+  {
+   "name": "args.ts:106 warunek",
+   "file": "tools/dowod/src/args.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 49,
+    "failedFiles": [
+     "tools/dowod/test/auto.test.ts",
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/auto.test.ts > the candidates of a diff lists the candidates from the command line without running anything (--lista): AssertionError: expected [ 2, …(1) ] to deeply equal [ +0, '' ]",
+     "tools/dowod/test/logic.test.ts > the command reads the diff, prints every mutation and its tests, and runs nothing (--lista): AssertionError: expected [ 2, …(1) ] to deeply equal [ +0, '' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "505f095b50c2604c"
+  },
+  {
+   "name": "logic.ts:49 argument",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the choice finds a text that is once in the file, by the lines around it: AssertionError: expected [ 'a();\\nb();\\na();', 1 ] to deeply equal [ 'b();\\na();\\nc();', 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "e43f5d1767e85229"
+  },
+  {
+   "name": "logic.ts:50 warunek",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the choice finds a text that is once in the file, by the lines around it: AssertionError: expected [ 'a();\\nc();\\na();\\n', 1 ] to deeply equal [ 'b();\\na();\\nc();', 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "3bc79b2356a19d3e"
+  },
+  {
+   "name": "logic.ts:50 argument",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "79e3436ec1174126"
+  },
+  {
+   "name": "logic.ts:51 warunek",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the choice does not repeat a mutation of the caller's file, and names each without a comma: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "039009f12f774402"
+  },
+  {
+   "name": "logic.ts:51 argument",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the choice does not repeat a mutation of the caller's file, and names each without a comma: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "35e178047bc95c84"
+  },
+  {
+   "name": "mutate.ts:100 wywołanie",
+   "file": "tools/dowod/src/mutate.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/dowod/src/mutate.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 0,
+   "tests": [],
+   "key": "0d29947a8bbc3a63"
+  },
+  {
+   "name": "mutate.ts:114 warunek",
+   "file": "tools/dowod/src/mutate.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/dowod/src/mutate.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 0,
+   "tests": [],
+   "key": "6d40f9d0aa7b6073"
+  },
+  {
+   "name": "mutate.ts:114 argument",
+   "file": "tools/dowod/src/mutate.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/dowod/src/mutate.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 0,
+   "tests": [],
+   "key": "1f101dd13da84bec"
+  },
+  {
+   "name": "mutators.ts:63 warunek",
+   "file": "tools/dowod/src/mutators.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "60113c1cd5474f3e"
+  },
+  {
+   "name": "mutators.ts:64 warunek",
+   "file": "tools/dowod/src/mutators.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "88808af2455e6862"
+  },
+  {
+   "name": "plan.ts:40 warunek",
+   "file": "tools/dowod/src/plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/dowod/src/plan.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 0,
+   "tests": [],
+   "key": "d7306ad8eeb71980"
+  },
+  {
+   "name": "plan.ts:46 warunek",
+   "file": "tools/dowod/src/plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/dowod/src/plan.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 0,
+   "tests": [],
+   "key": "eeffcd9f26678d9c"
+  },
+  {
+   "name": "plan.ts:64 warunek",
+   "file": "tools/dowod/src/plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/dowod/src/plan.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 0,
+   "tests": [],
+   "key": "f008874e692361fd"
+  },
+  {
+   "name": "plan.ts:65 warunek",
+   "file": "tools/dowod/src/plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/dowod/src/plan.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 0,
+   "tests": [],
+   "key": "8176d749821e6582"
+  },
+  {
+   "name": "runs.ts:66 warunek",
+   "file": "tools/dowod/src/runs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 112,
+    "failedFiles": [
+     "tools/dowod/test/users.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/users.test.ts > the users of a constant by name asks for the tests of the constant's users in the baseline and in each automatic mutation, not in one of the file: AssertionError: expected [ [ { …(2) }, { …(2) } ], …(3) ] to deeply equal [ Array(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts",
+    "tools/dowod/test/users.test.ts",
+    "tools/dowod/test/ci.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "tools/zdjecia/test/zdjecia.test.ts"
+   ],
+   "key": "985624751a924afc"
+  },
+  {
+   "name": "spec.ts:68 warunek",
+   "file": "tools/dowod/src/spec.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 36,
+    "failedFiles": [
+     "tools/dowod/test/ci.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/ci.test.ts > the mutations on GitHub's machines sends the same mutations, the marks of the automatic ones and the missing tests with them: AssertionError: expected { Object (errors) } to deeply equal { spec: { description: 'ó', …(1) } }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/ci.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts",
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/users.test.ts"
+   ],
+   "key": "b480d4746ad5eeee"
+  },
+  {
+   "name": "typed.ts:26 warunek",
+   "file": "tools/dowod/src/typed.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the choice leaves out and counts what the type check refuses: AssertionError: expected [ 'true', 'false' ] to deeply equal [ 'false', '/' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "3a90207223471340"
+  },
+  {
+   "name": "typed.ts:30 argument",
+   "file": "tools/dowod/src/typed.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "51d966b3548f75bf"
+  },
+  {
+   "name": "typed.ts:30 warunek",
+   "file": "tools/dowod/src/typed.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "905201e7bdb645ec"
+  },
+  {
+   "name": "estimate.ts:21 argument",
+   "file": "tools/test-time/src/estimate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the estimate of a file nobody has timed is its size at the pace of its neighbours by name, else of its package: AssertionError: expected [ 100000, 60000, 80000, 10 ] to deeply equal [ 100000, 60000, 80000 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "164f39f9911a6355"
+  },
+  {
+   "name": "estimate.ts:24 wywołanie",
+   "file": "tools/test-time/src/estimate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the estimate of a file nobody has timed is its size at the pace of its neighbours by name, else of its package: AssertionError: expected 30000 to be 40000 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "353706d10b28e328"
+  },
+  {
+   "name": "estimate.ts:30 warunek",
+   "file": "tools/test-time/src/estimate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "b817e4a2bb01a568"
+  },
+  {
+   "name": "estimate.ts:33 argument",
+   "file": "tools/test-time/src/estimate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the estimate of a file nobody has timed is its size at the pace of its neighbours by name, else of its package: AssertionError: expected [ 100000, 60000, 80000, 10 ] to deeply equal [ 100000, 60000, 80000 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "2a1dcfbc2c4762e7"
+  },
+  {
+   "name": "fresh.ts:37 argument",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "f1a1a27332247cac"
+  },
+  {
+   "name": "fresh.ts:41 warunek",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the newest times pass packed as one value; a broken, an empty or no value is no time: AssertionError: expected null to deeply equal { runs: [ 1, 2 ], …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "5a48ccb752646e9e"
+  },
+  {
+   "name": "fresh.ts:45 warunek",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the newest times pass packed as one value; a broken, an empty or no value is no time: AssertionError: expected { runs: [], files: {} } to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "4f22f638164c1f9d"
+  },
+  {
+   "name": "reporter.ts:48 wywołanie",
+   "file": "tools/test-time/src/reporter.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "tools/test-time/test/reporter.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/reporter.test.ts > the times reporter (ADR-0083) has the finished files' times on the disk before the run ends: Error: ENOENT: no such file or directory, open '/tmp/test-time-gm1DIm/times.json'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/test-time/test/reporter.test.ts"
+   ],
+   "key": "fc18c210ef1c80c3"
+  },
+  {
+   "name": "reporter.ts:52 wywołanie",
+   "file": "tools/test-time/src/reporter.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/test-time/test/reporter.test.ts"
+   ],
+   "key": "efea725988eae825"
+  },
+  {
+   "name": "reporter.ts:61 wywołanie",
+   "file": "tools/test-time/src/reporter.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "tools/test-time/test/reporter.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/reporter.test.ts > the times reporter (ADR-0083) gives every test the run's limit, not its own higher timeout: Error: ENOENT: no such file or directory, rename '/tmp/test-time-tnnVC9/times.json.part' -> '/tmp/test-time-tnnVC9/times.json'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/test-time/test/reporter.test.ts"
+   ],
+   "key": "3c00d3bc19bde96f"
+  },
+  {
+   "name": "reporter.ts:62 wywołanie",
+   "file": "tools/test-time/src/reporter.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "tools/test-time/test/reporter.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/reporter.test.ts > the times reporter (ADR-0083) gives every test the run's limit, not its own higher timeout: Error: ENOENT: no such file or directory, open '/tmp/test-time-86huSo/times.json'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/reporter.test.ts"
+   ],
+   "key": "8ebb91246e70ffc2"
+  },
+  {
+   "name": "sequencer.ts:41 argument",
+   "file": "tools/test-time/src/sequencer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the shards of one run hold every file exactly once with times missing, of removed files and of new ones: Error: ENOENT: no such file or directory, stat '/tmp/fresh-split-0qSD0j/packages/p0/test/f00.test.ts'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "a78f1ef8e305183d"
+  },
+  {
+   "name": "sequencer.ts:48 warunek",
+   "file": "tools/test-time/src/sequencer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "dd072fc1fcfaafa2"
+  },
+  {
+   "name": "sequencer.ts:49 argument",
+   "file": "tools/test-time/src/sequencer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "24ab77b12e2a589e"
+  },
+  {
+   "name": "split.ts:130 argument",
+   "file": "tools/test-time/src/split.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 35,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the correction of the committed split leaves shards apart by the slack and moves a file past it: AssertionError: expected { shardOf: [ +0, +0, 1 ], …(2) } to deeply equal { shardOf: [ +0, 1, 1 ], …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/split.test.ts"
+   ],
+   "key": "cf3cf05907a71e24"
+  },
+  {
+   "name": "split.ts:131 wywołanie",
+   "file": "tools/test-time/src/split.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 35,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the correction of the committed split leaves shards apart by the slack and moves a file past it: AssertionError: expected { shardOf: [ +0, +0, 1 ], …(2) } to deeply equal { shardOf: [ +0, 1, 1 ], …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/split.test.ts"
+   ],
+   "key": "b6651151e74dc28e"
+  },
+  {
+   "name": "split.ts:132 argument",
+   "file": "tools/test-time/src/split.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 35,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/split.test.ts"
+   ],
+   "key": "bf25e3afd430bcde"
+  },
+  {
+   "name": "split.ts:135 argument",
+   "file": "tools/test-time/src/split.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 35,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the correction of the committed split leaves shards apart by the slack and moves a file past it: AssertionError: expected { shardOf: [ +0, +0, 1 ], …(2) } to deeply equal { shardOf: [ +0, 1, 1 ], …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/split.test.ts"
+   ],
+   "key": "7272d95da1eff1a1"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "",
+  "mutacje": [
+   {
+    "nazwa": "AUTO_MAX_DEFAULT ×0,5",
+    "plik": "tools/dowod/src/args.ts",
+    "tekst": "const AUTO_MAX_DEFAULT = 20;",
+    "zamiana": "const AUTO_MAX_DEFAULT = 10;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "AUTO_MAX_DEFAULT",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "AUTO_MAX_DEFAULT ×3",
+    "plik": "tools/dowod/src/args.ts",
+    "tekst": "const AUTO_MAX_DEFAULT = 20;",
+    "zamiana": "const AUTO_MAX_DEFAULT = 60;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "AUTO_MAX_DEFAULT",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "LINES_MAX_DEFAULT ×0,5",
+    "plik": "tools/dowod/src/args.ts",
+    "tekst": "const LINES_MAX_DEFAULT = 40;",
+    "zamiana": "const LINES_MAX_DEFAULT = 20;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "LINES_MAX_DEFAULT",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "LINES_MAX_DEFAULT ×3",
+    "plik": "tools/dowod/src/args.ts",
+    "tekst": "const LINES_MAX_DEFAULT = 40;",
+    "zamiana": "const LINES_MAX_DEFAULT = 120;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "LINES_MAX_DEFAULT",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "PER_LINE ×0,5",
+    "plik": "tools/dowod/src/logic.ts",
+    "tekst": "const PER_LINE = 2;",
+    "zamiana": "const PER_LINE = 1;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "PER_LINE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "PER_LINE ×3",
+    "plik": "tools/dowod/src/logic.ts",
+    "tekst": "const PER_LINE = 2;",
+    "zamiana": "const PER_LINE = 6;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "PER_LINE",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "SHOWN ×0,5",
+    "plik": "tools/dowod/src/logic.ts",
+    "tekst": "const SHOWN = 70;",
+    "zamiana": "const SHOWN = 35;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "SHOWN",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "SHOWN ×3",
+    "plik": "tools/dowod/src/logic.ts",
+    "tekst": "const SHOWN = 70;",
+    "zamiana": "const SHOWN = 210;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "SHOWN",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "NEAR_MIN ×0,5",
+    "plik": "tools/test-time/src/estimate.ts",
+    "tekst": "const NEAR_MIN = 3;",
+    "zamiana": "const NEAR_MIN = 2;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "NEAR_MIN",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "NEAR_MIN ×3",
+    "plik": "tools/test-time/src/estimate.ts",
+    "tekst": "const NEAR_MIN = 3;",
+    "zamiana": "const NEAR_MIN = 9;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "NEAR_MIN",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "FRESH_MAIN_RUNS ×0,5",
+    "plik": "tools/test-time/src/fresh.ts",
+    "tekst": "const FRESH_MAIN_RUNS = 3;",
+    "zamiana": "const FRESH_MAIN_RUNS = 2;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "FRESH_MAIN_RUNS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "FRESH_MAIN_RUNS ×3",
+    "plik": "tools/test-time/src/fresh.ts",
+    "tekst": "const FRESH_MAIN_RUNS = 3;",
+    "zamiana": "const FRESH_MAIN_RUNS = 9;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "FRESH_MAIN_RUNS",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "FRESH_OWN_RUNS ×0,5",
+    "plik": "tools/test-time/src/fresh.ts",
+    "tekst": "const FRESH_OWN_RUNS = 3;",
+    "zamiana": "const FRESH_OWN_RUNS = 2;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "FRESH_OWN_RUNS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "FRESH_OWN_RUNS ×3",
+    "plik": "tools/test-time/src/fresh.ts",
+    "tekst": "const FRESH_OWN_RUNS = 3;",
+    "zamiana": "const FRESH_OWN_RUNS = 9;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "FRESH_OWN_RUNS",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "AT_ONCE ×0,5",
+    "plik": "tools/test-time/src/fresh.ts",
+    "tekst": "const AT_ONCE = 6;",
+    "zamiana": "const AT_ONCE = 3;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "AT_ONCE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "AT_ONCE ×3",
+    "plik": "tools/test-time/src/fresh.ts",
+    "tekst": "const AT_ONCE = 6;",
+    "zamiana": "const AT_ONCE = 18;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "AT_ONCE",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "PACKED_MAX ×0,5",
+    "plik": "tools/test-time/src/fresh.ts",
+    "tekst": "const PACKED_MAX = 100_000;",
+    "zamiana": "const PACKED_MAX = 50000;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "PACKED_MAX",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "PACKED_MAX ×3",
+    "plik": "tools/test-time/src/fresh.ts",
+    "tekst": "const PACKED_MAX = 100_000;",
+    "zamiana": "const PACKED_MAX = 300000;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "PACKED_MAX",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "EVEN_SHARE ×0,5",
+    "plik": "tools/test-time/src/split.ts",
+    "tekst": "const EVEN_SHARE = 0.05;",
+    "zamiana": "const EVEN_SHARE = 0.025;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "EVEN_SHARE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "EVEN_SHARE ×3",
+    "plik": "tools/test-time/src/split.ts",
+    "tekst": "const EVEN_SHARE = 0.05;",
+    "zamiana": "const EVEN_SHARE = 0.15;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "EVEN_SHARE",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "args.ts:100 warunek",
+    "plik": "tools/dowod/src/args.ts",
+    "tekst": "!thresholds",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/args.ts:100 !thresholds → true",
+     "symbol": "autoArgs"
+    }
+   },
+   {
+    "nazwa": "args.ts:102 warunek",
+    "plik": "tools/dowod/src/args.ts",
+    "tekst": "stray.length > 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/args.ts:102 stray.length > 0 → true",
+     "symbol": "autoArgs"
+    }
+   },
+   {
+    "nazwa": "args.ts:106 warunek",
+    "plik": "tools/dowod/src/args.ts",
+    "tekst": "given !== undefined",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/args.ts:106 given !== undefined → true",
+     "symbol": "autoArgs"
+    }
+   },
+   {
+    "nazwa": "logic.ts:49 argument",
+    "plik": "tools/dowod/src/logic.ts",
+    "tekst": "at - 1",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/logic.ts:49 at - 1 → 0",
+     "symbol": "onceAround"
+    }
+   },
+   {
+    "nazwa": "logic.ts:50 warunek",
+    "plik": "tools/dowod/src/logic.ts",
+    "tekst": "source.indexOf(\"\\n\", at) < 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/logic.ts:50 source.indexOf(\"\\n\", at) < 0 → true",
+     "symbol": "onceAround"
+    }
+   },
+   {
+    "nazwa": "logic.ts:50 argument",
+    "plik": "tools/dowod/src/logic.ts",
+    "tekst": "  const lineEnd = (at: number): number => (source.indexOf(\"\\n\", at) < 0 ? source.length : source.indexOf(\"\\n\", at));",
+    "zamiana": "  const lineEnd = (at: number): number => (source.indexOf(\"\\n\", 0) < 0 ? source.length : source.indexOf(\"\\n\", at));",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/logic.ts:50 at → 0",
+     "symbol": "onceAround"
+    }
+   },
+   {
+    "nazwa": "logic.ts:51 warunek",
+    "plik": "tools/dowod/src/logic.ts",
+    "tekst": "occurrences(source, source.slice(a, b)) === 1",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/logic.ts:51 occurrences(source, source.slice(a, b)) === 1 → true",
+     "symbol": "onceAround"
+    }
+   },
+   {
+    "nazwa": "logic.ts:51 argument",
+    "plik": "tools/dowod/src/logic.ts",
+    "tekst": "  const once = (a: number, b: number): boolean => occurrences(source, source.slice(a, b)) === 1 && source.indexOf(source.slice(a, b)) === a;",
+    "zamiana": "  const once = (a: number, b: number): boolean => occurrences(source, source.slice(0, b)) === 1 && source.indexOf(source.slice(a, b)) === a;",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/logic.ts:51 a → 0",
+     "symbol": "onceAround"
+    }
+   },
+   {
+    "nazwa": "mutate.ts:100 wywołanie",
+    "plik": "tools/dowod/src/mutate.ts",
+    "tekst": "writeResult(dirs.out, \"mutate\", { spec: a.spec, ref: a.ref, sha, baseline: r.baseline, rows, stopped: r.stopped, lista: specJson(whole) }, lines);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/mutate.ts:100 writeResult(dirs.out, \"mutate\", { spec: a.spec, ref: a.ref, sha, basel… → (usunięte)",
+     "symbol": "mutate"
+    }
+   },
+   {
+    "nazwa": "mutate.ts:114 warunek",
+    "plik": "tools/dowod/src/mutate.ts",
+    "tekst": "(a.auto ?? a.lines)?.list",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/mutate.ts:114 (a.auto ?? a.lines)?.list → false",
+     "symbol": "main"
+    }
+   },
+   {
+    "nazwa": "mutate.ts:114 argument",
+    "plik": "tools/dowod/src/mutate.ts",
+    "tekst": "a.noLock",
+    "zamiana": "!a.noLock",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/mutate.ts:114 a.noLock → !a.noLock",
+     "symbol": "main"
+    }
+   },
+   {
+    "nazwa": "mutators.ts:63 warunek",
+    "plik": "tools/dowod/src/mutators.ts",
+    "tekst": "  if (ts.isNumericLiteral(x) || (ts.isPrefixUnaryExpression(x) && ts.isNumericLiteral(x.operand))) return \"number\";",
+    "zamiana": "  if (false || (ts.isPrefixUnaryExpression(x) && ts.isNumericLiteral(x.operand))) return \"number\";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/mutators.ts:63 ts.isNumericLiteral(x) → false",
+     "symbol": "typeOf"
+    }
+   },
+   {
+    "nazwa": "mutators.ts:64 warunek",
+    "plik": "tools/dowod/src/mutators.ts",
+    "tekst": "  if (x.kind === ts.SyntaxKind.TrueKeyword || x.kind === ts.SyntaxKind.FalseKeyword) return \"boolean\";",
+    "zamiana": "  if (false || x.kind === ts.SyntaxKind.FalseKeyword) return \"boolean\";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/mutators.ts:64 x.kind === ts.SyntaxKind.TrueKeyword → false",
+     "symbol": "typeOf"
+    }
+   },
+   {
+    "nazwa": "plan.ts:40 warunek",
+    "plik": "tools/dowod/src/plan.ts",
+    "tekst": "made.length === 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/plan.ts:40 made.length === 0 → true",
+     "symbol": "testLines"
+    }
+   },
+   {
+    "nazwa": "plan.ts:46 warunek",
+    "plik": "tools/dowod/src/plan.ts",
+    "tekst": "constant.name === \"\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/plan.ts:46 constant.name === \"\" → true",
+     "symbol": "testLines"
+    }
+   },
+   {
+    "nazwa": "plan.ts:64 warunek",
+    "plik": "tools/dowod/src/plan.ts",
+    "tekst": "o.tests.length > 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/plan.ts:64 o.tests.length > 0 → true",
+     "symbol": "withAuto"
+    }
+   },
+   {
+    "nazwa": "plan.ts:65 warunek",
+    "plik": "tools/dowod/src/plan.ts",
+    "tekst": "o.list",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/plan.ts:65 o.list → true",
+     "symbol": "withAuto"
+    }
+   },
+   {
+    "nazwa": "runs.ts:66 warunek",
+    "plik": "tools/dowod/src/runs.ts",
+    "tekst": "  const keys = new Set(ms.flatMap((m) => [m.auto?.constant, m.line?.symbol].flatMap((n) => (n ? [`${m.file}\\n${n}`] : []))));",
+    "zamiana": "  const keys = new Set(ms.flatMap((m) => [m.auto?.constant, m.line?.symbol].flatMap((n) => (true ? [`${m.file}\\n${n}`] : []))));",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/runs.ts:66 n → true",
+     "symbol": "constantsOf"
+    }
+   },
+   {
+    "nazwa": "spec.ts:68 warunek",
+    "plik": "tools/dowod/src/spec.ts",
+    "tekst": "m.tests.length > 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/spec.ts:68 m.tests.length > 0 → true",
+     "symbol": "specJson"
+    }
+   },
+   {
+    "nazwa": "typed.ts:26 warunek",
+    "plik": "tools/dowod/src/typed.ts",
+    "tekst": "existsSync(join(dir, \"tsconfig.json\"))",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/typed.ts:26 existsSync(join(dir, \"tsconfig.json\")) → true",
+     "symbol": "configOf"
+    }
+   },
+   {
+    "nazwa": "typed.ts:30 argument",
+    "plik": "tools/dowod/src/typed.ts",
+    "tekst": "ts.ScriptTarget.Latest",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/typed.ts:30 ts.ScriptTarget.Latest → 0",
+     "symbol": "alone"
+    }
+   },
+   {
+    "nazwa": "typed.ts:30 warunek",
+    "plik": "tools/dowod/src/typed.ts",
+    "tekst": "path.endsWith(\"x\")",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dowod/src/typed.ts:30 path.endsWith(\"x\") → true",
+     "symbol": "alone"
+    }
+   },
+   {
+    "nazwa": "estimate.ts:21 argument",
+    "plik": "tools/test-time/src/estimate.ts",
+    "tekst": "-1",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/estimate.ts:21 -1 → 0",
+     "symbol": "wordsOf"
+    }
+   },
+   {
+    "nazwa": "estimate.ts:24 wywołanie",
+    "plik": "tools/test-time/src/estimate.ts",
+    "tekst": "v.sort((a, b) => a - b);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/estimate.ts:24 v.sort((a, b) => a - b); → (usunięte)",
+     "symbol": "median"
+    }
+   },
+   {
+    "nazwa": "estimate.ts:30 warunek",
+    "plik": "tools/test-time/src/estimate.ts",
+    "tekst": "k.path !== path",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/estimate.ts:30 k.path !== path → true",
+     "symbol": "neighbours"
+    }
+   },
+   {
+    "nazwa": "estimate.ts:33 argument",
+    "plik": "tools/test-time/src/estimate.ts",
+    "tekst": "    const near = home.filter((k) => wordsOf(k.path).slice(0, n).join(\"-\") === words.slice(0, n).join(\"-\"));",
+    "zamiana": "    const near = home.filter((k) => wordsOf(k.path).slice(1, n).join(\"-\") === words.slice(0, n).join(\"-\"));",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/estimate.ts:33 0 → 1",
+     "symbol": "neighbours"
+    }
+   },
+   {
+    "nazwa": "fresh.ts:37 argument",
+    "plik": "tools/test-time/src/fresh.ts",
+    "tekst": "export const packFresh = (f: Fresh): string => gzipSync(JSON.stringify(f), { level: 9 }).toString(\"base64\");",
+    "zamiana": "export const packFresh = (f: Fresh): string => gzipSync(JSON.stringify(f), { level: 0 }).toString(\"base64\");",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/fresh.ts:37 9 → 0",
+     "symbol": "packFresh"
+    }
+   },
+   {
+    "nazwa": "fresh.ts:41 warunek",
+    "plik": "tools/test-time/src/fresh.ts",
+    "tekst": "!text",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/fresh.ts:41 !text → true",
+     "symbol": "unpackFresh"
+    }
+   },
+   {
+    "nazwa": "fresh.ts:45 warunek",
+    "plik": "tools/test-time/src/fresh.ts",
+    "tekst": "files.length > 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/fresh.ts:45 files.length > 0 → true",
+     "symbol": "unpackFresh"
+    }
+   },
+   {
+    "nazwa": "reporter.ts:48 wywołanie",
+    "plik": "tools/test-time/src/reporter.ts",
+    "tekst": "    }\n    this.write();\n  }",
+    "zamiana": "    }\n    ;\n  }",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/reporter.ts:48 this.write(); → (usunięte)",
+     "symbol": "TestTimeReporter"
+    }
+   },
+   {
+    "nazwa": "reporter.ts:52 wywołanie",
+    "plik": "tools/test-time/src/reporter.ts",
+    "tekst": "  onTestRunEnd(): void {\n    this.write();\n  }",
+    "zamiana": "  onTestRunEnd(): void {\n    ;\n  }",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/reporter.ts:52 this.write(); → (usunięte)",
+     "symbol": "TestTimeReporter"
+    }
+   },
+   {
+    "nazwa": "reporter.ts:61 wywołanie",
+    "plik": "tools/test-time/src/reporter.ts",
+    "tekst": "writeFileSync(`${out}.part`, `${JSON.stringify(data, null, 1)}\\n`);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/reporter.ts:61 writeFileSync(`${out}.part`, `${JSON.stringify(data, null, 1)}\\n`); → (usunięte)",
+     "symbol": "TestTimeReporter"
+    }
+   },
+   {
+    "nazwa": "reporter.ts:62 wywołanie",
+    "plik": "tools/test-time/src/reporter.ts",
+    "tekst": "renameSync(`${out}.part`, out);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/reporter.ts:62 renameSync(`${out}.part`, out); → (usunięte)",
+     "symbol": "TestTimeReporter"
+    }
+   },
+   {
+    "nazwa": "sequencer.ts:41 argument",
+    "plik": "tools/test-time/src/sequencer.ts",
+    "tekst": "false",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/sequencer.ts:41 false → true",
+     "symbol": "TimeSequencer"
+    }
+   },
+   {
+    "nazwa": "sequencer.ts:48 warunek",
+    "plik": "tools/test-time/src/sequencer.ts",
+    "tekst": "    const known: Known[] = missing ? Object.entries(all).flatMap(([path, ms]) => (this.bytes(path) > 0 ? [{ path, ms, bytes: this.bytes(path) }] : [])) : [];",
+    "zamiana": "    const known: Known[] = true ? Object.entries(all).flatMap(([path, ms]) => (this.bytes(path) > 0 ? [{ path, ms, bytes: this.bytes(path) }] : [])) : [];",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/sequencer.ts:48 missing → true",
+     "symbol": "TimeSequencer"
+    }
+   },
+   {
+    "nazwa": "sequencer.ts:49 argument",
+    "plik": "tools/test-time/src/sequencer.ts",
+    "tekst": "this.bytes(p)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/sequencer.ts:49 this.bytes(p) → 0",
+     "symbol": "TimeSequencer"
+    }
+   },
+   {
+    "nazwa": "split.ts:130 argument",
+    "plik": "tools/test-time/src/split.ts",
+    "tekst": "  const out = [...shardOf];\n  const loads = new Array<number>(count).fill(0);\n  items.forEach((item, i) => (loads[out[i]!]! += item.ms));",
+    "zamiana": "  const out = [...shardOf];\n  const loads = new Array<number>(0).fill(0);\n  items.forEach((item, i) => (loads[out[i]!]! += item.ms));",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/split.ts:130 count → 0",
+     "symbol": "evenOut"
+    }
+   },
+   {
+    "nazwa": "split.ts:131 wywołanie",
+    "plik": "tools/test-time/src/split.ts",
+    "tekst": "items.forEach((item, i) => (loads[out[i]!]! += item.ms));",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/split.ts:131 items.forEach((item, i) => (loads[out[i]!]! += item.ms)); → (usunięte)",
+     "symbol": "evenOut"
+    }
+   },
+   {
+    "nazwa": "split.ts:132 argument",
+    "plik": "tools/test-time/src/split.ts",
+    "tekst": "  const slack = (EVEN_SHARE * loads.reduce((s, l) => s + l, 0)) / count;",
+    "zamiana": "  const slack = (EVEN_SHARE * loads.reduce((s, l) => s + l, 1)) / count;",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/split.ts:132 0 → 1",
+     "symbol": "evenOut"
+    }
+   },
+   {
+    "nazwa": "split.ts:135 argument",
+    "plik": "tools/test-time/src/split.ts",
+    "tekst": "Math.max(...loads)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-time/src/split.ts:135 Math.max(...loads) → 0",
+     "symbol": "evenOut"
+    }
+   }
+  ]
+ }
+}

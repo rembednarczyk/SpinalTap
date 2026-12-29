@@ -1,0 +1,254 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "d30407b707f0778b957187236581901b3e478cec",
+ "baseline": {
+  "files": 3,
+  "tests": 45,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rząd obrazka x0,5",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > which piece is worn on the picture each colour lies 80 of its 512 rows under the last, within them: AssertionError: expected 41.00001525878906 to be greater than or equal to 80"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "074bcc1d9082b4d4"
+  },
+  {
+   "name": "najdalszy kolor zamiast najbliższego",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > which piece is worn a colour has its row; one the picture has not takes the nearest: AssertionError: expected [ 5, 5, +0, 5, +0, +0 ] to deeply equal [ +0, 1, 2, 3, 4, 5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "c83054059ffad0b9"
+  },
+  {
+   "name": "bez kamery najdalsza wersja",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > how far off it is seen from counts from the camera to the pack, nearer through a sight's narrow field, and starts on the right level: AssertionError: expected 32 to be 2584 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "f9189bf1ec5b6484"
+  },
+  {
+   "name": "bez obrotu z pliku",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "bd17a4b62af605c2"
+  },
+  {
+   "name": "plik przychodzi do tego, kto zdjął",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack's file comes to nobody who took it off, or whose body has gone, meanwhile: AssertionError: expected [ …(3) ] to deeply equal [ null, null, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "47026f6d2a2f92ef"
+  },
+  {
+   "name": "każdy ma własne bufory",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure shares its buffers with the others of the same file, body and colour, and with no one else: AssertionError: expected Geometry{ delayLoadState: +0, …(17) } to be Geometry{ delayLoadState: +0, …(17) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "ebb6ec3be13004e8"
+  },
+  {
+   "name": "półka na każde pytanie",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/backpack-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack-wear.test.ts > a character with the backpack (G-2149) Hina, a child, has that of their own body and colour: TypeError: Cannot read properties of null (reading 'geometry')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts"
+   ],
+   "key": "2e7576632c44f9c8"
+  },
+  {
+   "name": "ubranie bez pliku",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/backpack-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack-wear.test.ts > a character with the backpack (G-2149) a woman of the street, has that of their own body and colour: AssertionError: expected 'backpack-ganger-L0-3-1' to match /^backpack-civilian-L\\d-[0-5]-/"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/backpack-wear.test.ts"
+   ],
+   "key": "e0e0b2da626d49e5"
+  },
+  {
+   "name": "memori jak mori",
+   "file": "packages/engine/src/renderer/model-variant.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "packages/engine/test/model-variants.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-variants.test.ts > background looks of fighters (user notes of 25.11, the gangs' groups) nor a backpack on the body of mori.vrm, whose sleeve goes through it as she turns; the rest of her look stays (G-2149): AssertionError: expected { skin: '#f2dccd', …(10) } to deeply equal { skin: '#f2dccd', …(10) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/model-variants.test.ts"
+   ],
+   "key": "afed0850a6916b83"
+  },
+  {
+   "name": "światło brzegu 0,05 -> 0,15",
+   "file": "packages/engine/src/npr/presets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure hangs on the skeleton and at the place of the skin, by four bones a point, not to be clicked: AssertionError: expected { base: '#ffffff', …(4) } to deeply equal { base: '#ffffff', …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "85ab9a61bf825120"
+  }
+ ],
+ "stopped": null
+}

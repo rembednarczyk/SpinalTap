@@ -1,0 +1,195 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8ea14899e40718cd6a73b54f959e4896ffc12545",
+ "baseline": {
+  "files": 40,
+  "tests": 293,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "crash-watch.ts:62 warunek",
+   "file": "packages/app/src/crash-watch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 34,
+    "failedFiles": [
+     "packages/app/test/crash-watch.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/crash-watch.test.ts > the notices say that the game goes on, or what became of the graphics, and nothing more once it has stopped (G-2180): AssertionError: expected [] to deeply equal [ 'Something went wrong', …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/crash-watch.test.ts",
+    "packages/app/test/frame-guard.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/frame-mend.test.ts",
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "ba3cd627fec44895",
+   "auto": {
+    "constant": "crashNotice",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "main.tsx:260 wywołanie",
+   "file": "packages/app/src/main.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "630ef56be394aeea"
+  },
+  {
+   "name": "game-ui.tsx:94 warunek",
+   "file": "packages/ui/src/game-ui.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 40,
+    "tests": 299,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 50,
+   "tests": [
+    "packages/app/test/key-conflicts-ui.test.tsx",
+    "packages/app/test/prompt-refusal-ui.test.tsx",
+    "packages/ui/test/attributes-sheet.test.tsx",
+    "packages/ui/test/body-hold-prompt.test.tsx",
+    "packages/ui/test/character-screen-fit.test.tsx",
+    "packages/ui/test/character-screen.test.tsx",
+    "packages/ui/test/character-textures.test.tsx",
+    "packages/ui/test/credits.test.tsx",
+    "packages/ui/test/cyberdeck.test.tsx",
+    "packages/ui/test/debrief-over-dialogue.test.tsx",
+    "packages/ui/test/debrief-time.test.tsx",
+    "packages/ui/test/debrief-zone.test.tsx",
+    "packages/ui/test/dialogue-lines.test.tsx",
+    "packages/ui/test/dialogue-wheel.test.tsx",
+    "packages/ui/test/difficulty.test.tsx",
+    "packages/ui/test/end-screen.test.tsx",
+    "packages/ui/test/focus-trap.test.tsx",
+    "packages/ui/test/ghost-click.test.tsx",
+    "packages/ui/test/gps-map.test.tsx",
+    "packages/ui/test/graphics-effects.test.tsx",
+    "packages/ui/test/hud-key-locale.test.tsx",
+    "packages/ui/test/i18n-domain.test.tsx",
+    "packages/ui/test/i18n-trade.test.tsx",
+    "packages/ui/test/i18n.test.tsx",
+    "packages/ui/test/inventory-health.test.tsx",
+    "packages/ui/test/inventory-key-items.test.tsx",
+    "packages/ui/test/item-icons.test.tsx",
+    "packages/ui/test/item-level.test.tsx",
+    "packages/ui/test/journal-map-settings.test.tsx",
+    "packages/ui/test/loading-screen.test.tsx",
+    "packages/ui/test/minimap-floors.test.tsx",
+    "packages/ui/test/over-pool-hud.test.tsx",
+    "packages/ui/test/pad-breach.test.tsx",
+    "packages/ui/test/pad-dialogue-wheel.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx",
+    "packages/ui/test/pad-panels.test.tsx",
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-settings.test.tsx",
+    "packages/ui/test/pad-windows.test.tsx",
+    "packages/ui/test/perks-path.test.tsx"
+   ],
+   "key": "6c99cb74cf5744e1",
+   "auto": {
+    "constant": "Page",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "stopped-screen.tsx:22 warunek",
+   "file": "packages/ui/src/menus/stopped-screen.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 40,
+    "tests": 299,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 50,
+   "tests": [
+    "packages/app/test/key-conflicts-ui.test.tsx",
+    "packages/app/test/prompt-refusal-ui.test.tsx",
+    "packages/ui/test/attributes-sheet.test.tsx",
+    "packages/ui/test/body-hold-prompt.test.tsx",
+    "packages/ui/test/character-screen-fit.test.tsx",
+    "packages/ui/test/character-screen.test.tsx",
+    "packages/ui/test/character-textures.test.tsx",
+    "packages/ui/test/credits.test.tsx",
+    "packages/ui/test/cyberdeck.test.tsx",
+    "packages/ui/test/debrief-over-dialogue.test.tsx",
+    "packages/ui/test/debrief-time.test.tsx",
+    "packages/ui/test/debrief-zone.test.tsx",
+    "packages/ui/test/dialogue-lines.test.tsx",
+    "packages/ui/test/dialogue-wheel.test.tsx",
+    "packages/ui/test/difficulty.test.tsx",
+    "packages/ui/test/end-screen.test.tsx",
+    "packages/ui/test/focus-trap.test.tsx",
+    "packages/ui/test/ghost-click.test.tsx",
+    "packages/ui/test/gps-map.test.tsx",
+    "packages/ui/test/graphics-effects.test.tsx",
+    "packages/ui/test/hud-key-locale.test.tsx",
+    "packages/ui/test/i18n-domain.test.tsx",
+    "packages/ui/test/i18n-trade.test.tsx",
+    "packages/ui/test/i18n.test.tsx",
+    "packages/ui/test/inventory-health.test.tsx",
+    "packages/ui/test/inventory-key-items.test.tsx",
+    "packages/ui/test/item-icons.test.tsx",
+    "packages/ui/test/item-level.test.tsx",
+    "packages/ui/test/journal-map-settings.test.tsx",
+    "packages/ui/test/loading-screen.test.tsx",
+    "packages/ui/test/minimap-floors.test.tsx",
+    "packages/ui/test/over-pool-hud.test.tsx",
+    "packages/ui/test/pad-breach.test.tsx",
+    "packages/ui/test/pad-dialogue-wheel.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx",
+    "packages/ui/test/pad-panels.test.tsx",
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-settings.test.tsx",
+    "packages/ui/test/pad-windows.test.tsx",
+    "packages/ui/test/perks-path.test.tsx"
+   ],
+   "key": "3bf23e1255cdc360",
+   "auto": {
+    "constant": "StoppedScreen",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

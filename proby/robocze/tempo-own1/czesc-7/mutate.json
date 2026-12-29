@@ -1,0 +1,200 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "24af73337db864cea4fed35de1c23f4d92d90403",
+ "baseline": {
+  "files": 5,
+  "tests": 69,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "SHOWN ×0,5",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "81ad09c0244ba993",
+   "auto": {
+    "constant": "SHOWN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "FRESH_OWN_RUNS ×3",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "0b2682fe9672a674",
+   "auto": {
+    "constant": "FRESH_OWN_RUNS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "args.ts:100 warunek",
+   "file": "tools/dowod/src/args.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 49,
+    "failedFiles": [
+     "tools/dowod/test/auto.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/auto.test.ts > the candidates of a diff lists the candidates from the command line without running anything (--lista): AssertionError: expected [ 2, …(1) ] to deeply equal [ +0, '' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "adc132f0cdcc1df1"
+  },
+  {
+   "name": "logic.ts:51 argument",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the choice does not repeat a mutation of the caller's file, and names each without a comma: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "35e178047bc95c84"
+  },
+  {
+   "name": "plan.ts:46 warunek",
+   "file": "tools/dowod/src/plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/dowod/src/plan.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 0,
+   "tests": [],
+   "key": "eeffcd9f26678d9c"
+  },
+  {
+   "name": "typed.ts:30 warunek",
+   "file": "tools/dowod/src/typed.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "905201e7bdb645ec"
+  },
+  {
+   "name": "fresh.ts:45 warunek",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the newest times pass packed as one value; a broken, an empty or no value is no time: AssertionError: expected { runs: [], files: {} } to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "4f22f638164c1f9d"
+  },
+  {
+   "name": "sequencer.ts:49 argument",
+   "file": "tools/test-time/src/sequencer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "24ab77b12e2a589e"
+  }
+ ],
+ "stopped": null
+}

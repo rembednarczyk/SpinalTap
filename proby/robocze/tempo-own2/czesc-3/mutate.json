@@ -1,0 +1,248 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "3c0098bc1415c2b245ead8ca5b704b9842cc953f",
+ "baseline": {
+  "files": 11,
+  "tests": 155,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "LINES_MAX_DEFAULT ×0,5",
+   "file": "tools/dowod/src/args.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 51,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the command has its own --max, runs without a file and beside --auto-progi: AssertionError: expected [ 20, 20, null ] to deeply equal [ 40, 40, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/dowod/test/logic.test.ts",
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts"
+   ],
+   "key": "7f9080e5a34cf78b",
+   "auto": {
+    "constant": "LINES_MAX_DEFAULT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "NEAR_MIN ×3",
+   "file": "tools/test-time/src/estimate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the estimate of a file nobody has timed is its size at the pace of its neighbours by name, else of its package: AssertionError: expected [ 100000, 60000, 80000, 10 ] to deeply equal [ 100000, 60000, 80000 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "ecfd8f8817cc1b36",
+   "auto": {
+    "constant": "NEAR_MIN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "PACKED_MAX ×0,5",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the newest times go out only with a run of main and when they fit one value: AssertionError: expected null to be 'H4sIAAAAAAACAyybV66zTJSu5+JbLJHTJ/0Xg…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "58b02decdd91c942",
+   "auto": {
+    "constant": "PACKED_MAX",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "logic.ts:49 argument",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the choice finds a text that is once in the file, by the lines around it: AssertionError: expected [ 'a();\\nb();\\na();', 1 ] to deeply equal [ 'b();\\na();\\nc();', 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "e43f5d1767e85229"
+  },
+  {
+   "name": "mutate.ts:114 argument",
+   "file": "tools/dowod/src/mutate.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/dowod/src/mutate.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 0,
+   "tests": [],
+   "key": "1f101dd13da84bec"
+  },
+  {
+   "name": "runs.ts:66 warunek",
+   "file": "tools/dowod/src/runs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 114,
+    "failedFiles": [
+     "tools/dowod/test/users.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/users.test.ts > the users of a constant by name asks for the tests of the constant's users in the baseline and in each automatic mutation, not in one of the file: AssertionError: expected [ [ { …(2) }, { …(2) } ], …(3) ] to deeply equal [ Array(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts",
+    "tools/dowod/test/users.test.ts",
+    "tools/dowod/test/ci.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "tools/zdjecia/test/zdjecia.test.ts"
+   ],
+   "key": "985624751a924afc"
+  },
+  {
+   "name": "estimate.ts:30 warunek",
+   "file": "tools/test-time/src/estimate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the estimate of a file nobody has timed is its size at the pace of its neighbours by name, else of its package: AssertionError: expected [ 100000, 60000, 80000 ] to deeply equal [ 60000, 80000, 10 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "b817e4a2bb01a568"
+  },
+  {
+   "name": "reporter.ts:61 wywołanie",
+   "file": "tools/test-time/src/reporter.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/test-time/test/reporter.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/reporter.test.ts > the times reporter (ADR-0083) gives every test the run's limit, not its own higher timeout: Error: ENOENT: no such file or directory, rename '/tmp/test-time-eGZ9Ed/times.json.part' -> '/tmp/test-time-eGZ9Ed/times.json'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/test-time/test/reporter.test.ts"
+   ],
+   "key": "3c00d3bc19bde96f"
+  },
+  {
+   "name": "split.ts:132 argument",
+   "file": "tools/test-time/src/split.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 37,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/split.test.ts"
+   ],
+   "key": "bf25e3afd430bcde"
+  }
+ ],
+ "stopped": null
+}

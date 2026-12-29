@@ -1,0 +1,222 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "3c0098bc1415c2b245ead8ca5b704b9842cc953f",
+ "baseline": {
+  "files": 5,
+  "tests": 73,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "SHOWN ×0,5",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the choice cuts a long text to 70 characters in the report: AssertionError: expected 'fade(d.near, d.on, \"xxxxxxxxxxxxxxx…' to have a length of 71 but got 36"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "81ad09c0244ba993",
+   "auto": {
+    "constant": "SHOWN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "FRESH_OWN_RUNS ×3",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the newest times look past the runs without times and stop at the count: AssertionError: expected [ 2, 4, 6, 8, 10, 12, 14 ] to deeply equal [ 2, 4, 6 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "0b2682fe9672a674",
+   "auto": {
+    "constant": "FRESH_OWN_RUNS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "args.ts:100 warunek",
+   "file": "tools/dowod/src/args.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 51,
+    "failedFiles": [
+     "tools/dowod/test/auto.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/auto.test.ts > the candidates of a diff lists the candidates from the command line without running anything (--lista): AssertionError: expected [ 2, …(1) ] to deeply equal [ +0, '' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "adc132f0cdcc1df1"
+  },
+  {
+   "name": "logic.ts:51 argument",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the choice does not repeat a mutation of the caller's file, and names each without a comma: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "35e178047bc95c84"
+  },
+  {
+   "name": "plan.ts:46 warunek",
+   "file": "tools/dowod/src/plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the command reads the diff, prints every mutation and its tests, and runs nothing (--lista): AssertionError: expected 'auto-progi: 3c77d49ff6d3273b70714f2c2…' to contain '- packages/a/src/hold.ts hold: 1, uży…'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "eeffcd9f26678d9c"
+  },
+  {
+   "name": "typed.ts:30 warunek",
+   "file": "tools/dowod/src/typed.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the choice without a tsconfig.json reads the types off the text alone, and says so: AssertionError: expected [ [], [ 'free/b.ts' ] ] to deeply equal [ [ '-2 → 0', 'true → false' ], …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "905201e7bdb645ec"
+  },
+  {
+   "name": "fresh.ts:45 warunek",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the newest times pass packed as one value; a broken, an empty or no value is no time: AssertionError: expected { runs: [], files: {} } to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "4f22f638164c1f9d"
+  },
+  {
+   "name": "sequencer.ts:49 argument",
+   "file": "tools/test-time/src/sequencer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the shards of one run make room for a file nobody has timed by its size and its neighbours: AssertionError: expected [ …(12) ] to deeply equal [ 'packages/x/test/arm-new.test.ts' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "24ab77b12e2a589e"
+  }
+ ],
+ "stopped": null
+}

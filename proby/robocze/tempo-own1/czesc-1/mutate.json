@@ -1,0 +1,233 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "24af73337db864cea4fed35de1c23f4d92d90403",
+ "baseline": {
+  "files": 7,
+  "tests": 87,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "AUTO_MAX_DEFAULT ×0,5",
+   "file": "tools/dowod/src/args.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 49,
+    "failedFiles": [
+     "tools/dowod/test/auto.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/auto.test.ts > the cut at --max runs every candidate up to the default 20 and cuts the 21st: AssertionError: expected [ Array(10) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "f2abe26e5582353d",
+   "auto": {
+    "constant": "AUTO_MAX_DEFAULT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "SHOWN ×3",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "6291bda59eb60ee5",
+   "auto": {
+    "constant": "SHOWN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "AT_ONCE ×0,5",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "473a573e168961bd",
+   "auto": {
+    "constant": "AT_ONCE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "args.ts:102 warunek",
+   "file": "tools/dowod/src/args.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 49,
+    "failedFiles": [
+     "tools/dowod/test/dowod.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/dowod.test.ts > the options reads lists up to the next option, with commas: Error: : tylko z --auto-progi albo --auto-linie (--base bez nich to opcja pnpm dowod)"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "4b2bc8e632da75ac"
+  },
+  {
+   "name": "mutate.ts:100 wywołanie",
+   "file": "tools/dowod/src/mutate.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/dowod/src/mutate.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 0,
+   "tests": [],
+   "key": "0d29947a8bbc3a63"
+  },
+  {
+   "name": "plan.ts:64 warunek",
+   "file": "tools/dowod/src/plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/dowod/src/plan.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 0,
+   "tests": [],
+   "key": "f008874e692361fd"
+  },
+  {
+   "name": "estimate.ts:21 argument",
+   "file": "tools/test-time/src/estimate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the estimate of a file nobody has timed is its size at the pace of its neighbours by name, else of its package: AssertionError: expected [ 100000, 60000, 80000, 10 ] to deeply equal [ 100000, 60000, 80000 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "164f39f9911a6355"
+  },
+  {
+   "name": "reporter.ts:48 wywołanie",
+   "file": "tools/test-time/src/reporter.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "tools/test-time/test/reporter.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/reporter.test.ts > the times reporter (ADR-0083) has the finished files' times on the disk before the run ends: Error: ENOENT: no such file or directory, open '/tmp/test-time-gm1DIm/times.json'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/test-time/test/reporter.test.ts"
+   ],
+   "key": "fc18c210ef1c80c3"
+  },
+  {
+   "name": "split.ts:130 argument",
+   "file": "tools/test-time/src/split.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 35,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the correction of the committed split leaves shards apart by the slack and moves a file past it: AssertionError: expected { shardOf: [ +0, +0, 1 ], …(2) } to deeply equal { shardOf: [ +0, 1, 1 ], …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/split.test.ts"
+   ],
+   "key": "cf3cf05907a71e24"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,277 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "d30407b707f0778b957187236581901b3e478cec",
+ "baseline": {
+  "files": 5,
+  "tests": 84,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "próg 63 -> 40 m",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > which piece is worn the level changes at 14, 32 and 63 m, not a centimetre sooner: AssertionError: expected [ 14, 32, 40 ] to deeply equal [ 14, 32, 63 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "dcaadee8fd423ad2"
+  },
+  {
+   "name": "kobieta bez kroju base-female",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > which piece is worn a body has its own, any other woman's file the civilian's, any other man's the ganger's, a child the child's: AssertionError: expected [ 'ganger', 'kaito', 'civilian', …(3) ] to deeply equal [ 'ganger', 'kaito', 'civilian', …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "4b185d56c36665c8"
+  },
+  {
+   "name": "po nieudanym pobraniu nigdy więcej",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "błąd",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "przerwany po 900 s (limit --timeout)"
+   },
+   "baselineFails": [],
+   "seconds": 900,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "193287a0ae82f729"
+  },
+  {
+   "name": "strona trójkątów",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure hangs on the skeleton and at the place of the skin, by four bones a point, not to be clicked: AssertionError: expected [ Skeleton{ …(24) }, …(4) ] to deeply equal [ Skeleton{ …(24) }, …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "f13d2b6e09c0a1cd"
+  },
+  {
+   "name": "bryła bez zapasu na ruch",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure has room in its box to lean with the figure: AssertionError: expected 0.9156486988067627 to be less than 0.8656486988067627"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "60ea2afcec2dd947"
+  },
+  {
+   "name": "bryła liczona od nowa przy wersji",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > how far off it is seen from changes its buffers with the level alone, and keeps its box: AssertionError: expected [ -0.13887250423431396, …(2) ] to deeply equal [ -0.45, -0.45, -1.15 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "f6bea855b31112aa"
+  },
+  {
+   "name": "obce ciało bez przesunięcia",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure on a body it is not fitted to, goes with the bones it hangs on; one the body has not leaves its points to the chest: AssertionError: expected 0.025595550779237586 to be less than 0.0001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "6700ab958a3160d3"
+  },
+  {
+   "name": "nowy model nie czeka",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/backpack-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack-wear.test.ts > a character with the backpack (G-2149) Hina, a child, has that of their own body and colour: TypeError: Cannot read properties of null (reading 'geometry')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack-wear.test.ts"
+   ],
+   "key": "bd4edc189c14b0fe"
+  },
+  {
+   "name": "bez klatek dla samego plecaka",
+   "file": "packages/engine/src/renderer/model-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the clothes of a look draws the whole of a pack's level, near again after far (G-2149): AssertionError: expected 7752 to be less than 7752"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "b41d54511341c565"
+  },
+  {
+   "name": "plecak bez pliku KTX2",
+   "file": "packages/engine/src/renderer/model-ktx2.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/model-ktx2.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-ktx2.test.ts > which file the characters get looks for the twin of a .vrm and of the backpack in the ktx2 folder beside it, and for no other file's: AssertionError: expected null to be './garments/ktx2/backpack.glb' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-ktx2.test.ts"
+   ],
+   "key": "f3c9604040ecee4f"
+  },
+  {
+   "name": "obrazek innej tekstury",
+   "file": "tools/mesh-tools/src/ktx2/glb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/mesh-tools/test/ktx2.test.ts > the character files with KTX2 textures (ADR-0076) encodes the smaller copies down to a pixel for a picture whose file asks for them, and for no other (G-2149): AssertionError: expected [ true, true, true, true, true, …(2) ] to deeply equal [ false, false, true, true, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "406a4e8a6df04efd"
+  }
+ ],
+ "stopped": null
+}

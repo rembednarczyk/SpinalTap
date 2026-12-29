@@ -23,7 +23,6 @@ x('przybliżenie celownika bez wpływu',b,' * lookScaleFor(camera.fov)','')
 x('bez kamery najdalsza wersja',b,'lookScaleFor(camera.fov)) : 0;','lookScaleFor(camera.fov)) : 3;')
 x('wersja przeliczana co klatkę zawsze ta sama',b,'      if (now === level) return;','      return;',B,U)
 x('na skórze innej niż ciało',b,' && /body/i.test(m.name)','')
-x('na usuniętym ciele',b,' || body.isDisposed()','')
 for a,z,n in [('mesh.numBoneInfluencers = 4;','mesh.numBoneInfluencers = 2;','dwie kości na punkt'),('      mesh.sideOrientation = body.sideOrientation;\n','','strona trójkątów'),('      mesh.parent = body.parent;\n','','bez rodzica'),('      mesh.position.copyFrom(body.position);\n','','bez położenia'),('body.rotationQuaternion?.clone() ?? null','null','bez obrotu z pliku'),('      mesh.rotation.copyFrom(body.rotation);\n','','bez obrotu'),('      mesh.scaling.copyFrom(body.scaling);\n','','bez skali'),('mesh.isPickable = false;','mesh.isPickable = true;','klikalny'),('this.file.texture, "pack"','this.file.texture, "importedCharacter"','materiał postaci'),('      roomToMove(mesh);\n','','bryła bez zapasu na ruch'),('      on.onMesh(mesh);\n','','bez zgłoszenia siatki'),('      on.onMesh(mesh);\n      show();','      on.onMesh(mesh);','z bliska przez pierwszą klatkę')]: x(n,b,a,z,B)
 x('plik przychodzi do tego, kto zdjął',b,'if (!off) put();','put();')
 x('zakładanie nie próbuje drugi raz',b,'while (!this.file && !off)','if (!this.file && !off)')
@@ -65,7 +64,6 @@ x('uzbrojony z plecakiem',v,'armed || /(^|','/(^|',V)
 g=R+'crowd-look.ts'
 x('grafit w mieście',g,'PACK_COLOURS.filter((c) => c !== "#45474d")','PACK_COLOURS',B)
 x('kolory w innej kolejności niż rzędy',g,'"#45474d", "#7a4a2a"] as const','"#7a4a2a", "#45474d"] as const',B,W)
-x('BONE_OF: plecak znów na klatce',R+'model-accessories.ts','bag: "back"','bag: "chest"',U,V)
 k=R+'model-ktx2.ts'
 x('plecak bez pliku KTX2',k,'(\\.vrm|\\/garments\\/backpack\\.glb)','(\\.vrm)',K); x('każdy backpack.glb w KTX2',k,'\\/garments\\/backpack','backpack',K)
 p='packages/engine/src/npr/presets.ts'

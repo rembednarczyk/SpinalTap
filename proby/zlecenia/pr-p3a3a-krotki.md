@@ -6,6 +6,7 @@ Pod `?look=elewacje` (najlepiej `?look=full,elewacje`) czternaście kamienic Kra
 - Obraz przyjęty w niezależnej ocenie: 7,5–8,5 w pięciu punktach.
 - Mutacje: `docs/mutacje/adr0143-p3a3a.json`, 874, zgodne na maszynach GitHuba ([34](https://github.com/rembednarczyk/SpinalTap/actions/runs/52401169084), [830](https://github.com/rembednarczyk/SpinalTap/actions/runs/52401637291), [18](https://github.com/rembednarczyk/SpinalTap/actions/runs/52407697779), [ostatnie trzy](https://github.com/rembednarczyk/SpinalTap/actions/runs/52413108435)). Cztery z nich mają przejść, bo dziś nic nie zmieniają.
 - Bez `elewacje` tekst shaderów i siatki są te same co na main.
+- Przypadek testu dłoni Kurosawy z #2162 przekraczał próg czasu nowych testów (10,1 s z 10), więc chód i bieg są osobnymi przypadkami; treść bez zmian.
 - Trzy ostatnie testy (rama pola gaśnie z daleka, brzeg cegły ma szerokość piksela) doszły po ostatniej kontroli kodu, z jej listy.
 
 ## Znane wady, na porcję c

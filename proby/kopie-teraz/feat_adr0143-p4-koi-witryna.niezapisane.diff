@@ -285,10 +285,10 @@ index c82602bdf..c9ce06fc0 100644
 +  return b;
  };
 diff --git a/packages/engine/src/renderer/koi-sign.ts b/packages/engine/src/renderer/koi-sign.ts
-index 3cc3fb5e4..d6a78c333 100644
+index 3cc3fb5e4..2e87b58dd 100644
 --- a/packages/engine/src/renderer/koi-sign.ts
 +++ b/packages/engine/src/renderer/koi-sign.ts
-@@ -4,22 +4,24 @@ import { marksScene } from "../npr/city-look";
+@@ -4,22 +4,27 @@ import { marksScene } from "../npr/city-look";
  import { LightMark } from "../npr/light-mark";
  import type { ToonMaterials } from "../npr/toon-material";
  import { sinkToMesh } from "./dressing";
@@ -308,17 +308,29 @@ index 3cc3fb5e4..d6a78c333 100644
  export const isKoiSign = (v: Neon): boolean => v.label === "NEON KOI" && v.facing === "z+";
  
 +/** Of what a plate of its size throws on the street and the wall, and of the more of it right by the plate: less, or the letters drown in their own pink. */
-+const THROWN = { board: 0.65, close: 0.3 } as const;
++const THROWN = { board: 0.55, close: 0.3 } as const;
 +/** How strong the halo round its tubes is (a plate's: 1): from 40 m the whole one lay over the wall between the letters. */
-+const HALO = 0.4;
++const HALO = 0.16;
 +
  /** The tubes' colours across them, from the edge to the core: the carp's coral and its pink. */
 -const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff2f86", "#ff6fae", "#ffe2f0"] } as const;
-+const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff4c9a", "#ffa4d2", "#ffe8f4"] } as const;
++const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff66ac", "#ffb0da", "#ffeef7"] } as const;
++
++/** A colour without the halo's share: the material's own `HALO` goes over the texture on the picture, and through it into the glow layer. */
++const paint = (hex: string): string => `#${[1, 3, 5].map((i) => Math.max(0, parseInt(hex.slice(i, i + 2), 16) - Math.round(255 * HALO)).toString(16).padStart(2, "0")).join("")}`;
  
  const tubeTexture = (scene: Scene, name: string): DynamicTexture => {
    const [w, h] = [32, 32];
-@@ -42,7 +44,7 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
+@@ -29,7 +34,7 @@ const tubeTexture = (scene: Scene, name: string): DynamicTexture => {
+   for (const [c, y] of [[TUBES.pink, 0], [TUBES.coral, h / 2]] as const) {
+     for (let x = 0; x < w; x++) {
+       const off = Math.abs((x + 0.5) / w - 0.5) * 2;
+-      ctx.fillStyle = off > 0.62 ? c[0] : off > 0.3 ? c[1] : c[2];
++      ctx.fillStyle = paint(off > 0.62 ? c[0] : off > 0.3 ? c[1] : c[2]);
+       ctx.fillRect(x, y, 1, h / 2);
+     }
+   }
+@@ -42,7 +47,7 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
    const root = new TransformNode(name, scene);
    root.position.copyFrom(at);
    // The front looks to +z over the deptak, so the reader's right is -x.
@@ -327,17 +339,17 @@ index 3cc3fb5e4..d6a78c333 100644
    const metal = sinkToMesh(scene, `${name}-metal`, plan.metal, true);
    metal.material = materials.get("facade");
    const tubes = sinkToMesh(scene, `${name}-tubes`, plan.tubes);
-@@ -52,7 +54,8 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
+@@ -51,8 +56,7 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
+   mat.backFaceCulling = false;
    const tex = tubeTexture(scene, name);
    mat.emissiveTexture = tex;
-   mat.diffuseTexture = tex;
+-  mat.diffuseTexture = tex;
 -  mat.emissiveColor = Color3.White();
-+  // The glow layer has the tubes at this strength; on the picture they are as bright as painted, for their light and this together reach white.
 +  mat.emissiveColor = new Color3(HALO, HALO, HALO);
    if (marksScene(materials.cityLook)) new LightMark(mat);
    tubes.material = mat;
    for (const m of [metal, tubes]) {
-@@ -65,6 +68,6 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
+@@ -65,6 +69,6 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
      glowing: [tubes],
      blockers: [],
      casters: [],
@@ -370,10 +382,18 @@ index 5ead422fa..690dd88b7 100644
  };
  
 diff --git a/packages/engine/src/renderer/prop-views.ts b/packages/engine/src/renderer/prop-views.ts
-index 708298e56..a872dafc2 100644
+index 708298e56..66fcd29d0 100644
 --- a/packages/engine/src/renderer/prop-views.ts
 +++ b/packages/engine/src/renderer/prop-views.ts
-@@ -335,7 +335,7 @@ export class PropViews {
+@@ -2,7 +2,6 @@ import { type AbstractMesh, type Color3, type Mesh, Vector3 } from "../babylon";
+ import type { EntityId, Transform, ViewDescriptor } from "@seki/core";
+ import { marksScene } from "../npr/city-look";
+ import type { MoonShadow } from "../npr/moon-shadow";
+-import type { PointLightDef } from "../npr/lighting";
+ import type { ToonMaterials } from "../npr/toon-material";
+ import type { Atmosphere } from "./atmosphere";
+ import type { BlockView, CityKitLoader } from "./city-kit-loader";
+@@ -335,7 +334,7 @@ export class PropViews {
    }
  
    /** A sign's or a lamp's light to the light in the air, and its board to the street that mirrors it (ADR-0143 P1d-2, P1c). */
@@ -424,7 +444,7 @@ index f2c85f8e1..bce4dc345 100644
          expect(luma(mean(seen.map((s) => s.now))), `${bin} ${c}`).toBeGreaterThan(0.35);
        }
 diff --git a/packages/engine/test/koi-sign.test.ts b/packages/engine/test/koi-sign.test.ts
-index a7cb3579b..719ac33b6 100644
+index a7cb3579b..e856bb61b 100644
 --- a/packages/engine/test/koi-sign.test.ts
 +++ b/packages/engine/test/koi-sign.test.ts
 @@ -7,19 +7,19 @@ import type { ToonMaterials } from "../src/npr/toon-material";
@@ -564,12 +584,14 @@ index a7cb3579b..719ac33b6 100644
      }
      expect(Math.min(...wide)).toBeCloseTo(1, 2);
      expect(Math.max(...wide)).toBeCloseTo(1.8, 2);
-@@ -189,7 +192,7 @@ describe("the sign in the game", () => {
+@@ -188,8 +191,8 @@ describe("the sign in the game", () => {
+     const mat = tubes!.material as StandardMaterial;
      const paint = scene.getTextureByName("e7-tex");
      expect(paint).not.toBeNull();
-     expect([mat.emissiveTexture, mat.diffuseTexture]).toEqual([paint, paint]);
+-    expect([mat.emissiveTexture, mat.diffuseTexture]).toEqual([paint, paint]);
 -    expect([mat.disableLighting, mat.backFaceCulling, mat.emissiveColor.asArray()]).toEqual([true, false, [1, 1, 1]]);
-+    expect([mat.disableLighting, mat.backFaceCulling, mat.emissiveColor.asArray()]).toEqual([true, false, [0.4, 0.4, 0.4]]);
++    expect([mat.emissiveTexture, mat.diffuseTexture]).toEqual([paint, null]);
++    expect([mat.disableLighting, mat.backFaceCulling, mat.emissiveColor.asArray()]).toEqual([true, false, [0.16, 0.16, 0.16]]);
    });
  
    it("is Neon Koi's over the street, not the bar's own neon nor another's sign", () => {
@@ -588,7 +610,7 @@ index a7cb3579b..719ac33b6 100644
    });
  
 -  it("lights the street as the plate did", () => {
-+  it("lights the street and the wall in the plate's colour and place, 0.65 of it, and 0.3 of the more right by it", () => {
++  it("lights the street and the wall in the plate's colour and place, 0.55 of it, and 0.3 of the more right by it", () => {
      const r = nullRenderer({ look: FULL });
      const { stage, materials } = r as unknown as { stage: Stage; materials: never };
      const at = new Vector3(prop.center.x, prop.center.y, prop.center.z);
@@ -598,7 +620,7 @@ index a7cb3579b..719ac33b6 100644
 +    expect(light).toEqual(buildNeon(stage.scene, "plate", plate, at).light);
 +    const [own, whole] = [propSources(plate, sign.light!, at), propSources(plate, light, at)];
 +    expect(whole.length).toBeGreaterThan(5);
-+    own.forEach((s, i) => expect({ ...s, power: s.power / whole[i]!.power }).toEqual({ ...whole[i]!, power: expect.closeTo(s.reach < 5 ? 0.3 : 0.65, 6) }));
++    own.forEach((s, i) => expect({ ...s, power: s.power / whole[i]!.power }).toEqual({ ...whole[i]!, power: expect.closeTo(s.reach < 5 ? 0.3 : 0.55, 6) }));
 +    expect(thrown).toBeDefined();
      expect(sign.glowing.map((m) => m.name)).toEqual(["sign-tubes"]);
    });
@@ -608,7 +630,7 @@ index a7cb3579b..719ac33b6 100644
        expect(share(0), row).toBeGreaterThan(0.3);
        expect(share(0), row).toBeLessThan(0.45);
 -      expect(band[0]!.color, row).toBe(row === "coral" ? "#ff3b14" : "#ff2f86");
-+      expect(band[0]!.color, row).toBe(row === "coral" ? "#ff3b14" : "#ff4c9a");
++      expect(band[0]!.color, row).toBe(row === "coral" ? "#d61200" : "#d63d83");
      }
    });
  });

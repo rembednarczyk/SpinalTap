@@ -1,0 +1,240 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "24af73337db864cea4fed35de1c23f4d92d90403",
+ "baseline": {
+  "files": 7,
+  "tests": 87,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "AUTO_MAX_DEFAULT ×3",
+   "file": "tools/dowod/src/args.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 49,
+    "failedFiles": [
+     "tools/dowod/test/auto.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/auto.test.ts > the cut at --max runs every candidate up to the default 20 and cuts the 21st: AssertionError: expected { …(2) } to deeply equal { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "b658ffd4845d0425",
+   "auto": {
+    "constant": "AUTO_MAX_DEFAULT",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "NEAR_MIN ×0,5",
+   "file": "tools/test-time/src/estimate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the estimate of a file nobody has timed is its size at the pace of its neighbours by name, else of its package: AssertionError: expected [ { …(3) }, { …(3) } ] to have a length of 3 but got 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "98f26c17639a6ae7",
+   "auto": {
+    "constant": "NEAR_MIN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "AT_ONCE ×3",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the newest times look past the runs without times and stop at the count: AssertionError: expected [ 2, 4, 6, 8, 10, 12, 14 ] to not include 14"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "27d70eca39a1d3e7",
+   "auto": {
+    "constant": "AT_ONCE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "args.ts:106 warunek",
+   "file": "tools/dowod/src/args.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 49,
+    "failedFiles": [
+     "tools/dowod/test/auto.test.ts",
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/auto.test.ts > the candidates of a diff lists the candidates from the command line without running anything (--lista): AssertionError: expected [ 2, …(1) ] to deeply equal [ +0, '' ]",
+     "tools/dowod/test/logic.test.ts > the command reads the diff, prints every mutation and its tests, and runs nothing (--lista): AssertionError: expected [ 2, …(1) ] to deeply equal [ +0, '' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "505f095b50c2604c"
+  },
+  {
+   "name": "mutate.ts:114 warunek",
+   "file": "tools/dowod/src/mutate.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/dowod/src/mutate.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 0,
+   "tests": [],
+   "key": "6d40f9d0aa7b6073"
+  },
+  {
+   "name": "plan.ts:65 warunek",
+   "file": "tools/dowod/src/plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/dowod/src/plan.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 0,
+   "tests": [],
+   "key": "8176d749821e6582"
+  },
+  {
+   "name": "estimate.ts:24 wywołanie",
+   "file": "tools/test-time/src/estimate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the estimate of a file nobody has timed is its size at the pace of its neighbours by name, else of its package: AssertionError: expected 30000 to be 40000 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "353706d10b28e328"
+  },
+  {
+   "name": "reporter.ts:52 wywołanie",
+   "file": "tools/test-time/src/reporter.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/test-time/test/reporter.test.ts"
+   ],
+   "key": "efea725988eae825"
+  },
+  {
+   "name": "split.ts:131 wywołanie",
+   "file": "tools/test-time/src/split.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 35,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the correction of the committed split leaves shards apart by the slack and moves a file past it: AssertionError: expected { shardOf: [ +0, +0, 1 ], …(2) } to deeply equal { shardOf: [ +0, 1, 1 ], …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/split.test.ts"
+   ],
+   "key": "b6651151e74dc28e"
+  }
+ ],
+ "stopped": null
+}

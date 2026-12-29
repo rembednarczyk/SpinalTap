@@ -14,6 +14,6 @@ Hina, Nao i część przechodniów noszą miękki plecak z klapą w plecionkę z
 - mediana klatki high +0,4%, low +2,2%; czas skryptu nie wzrósł;
 - obrazy na karcie +1,4 MB, plik do pobrania 0,77 MB, start gry bez różnicy ponad szum.
 
-**Dowód:** MUTACJE
+**Dowód:** `docs/mutacje/plecak-gra.json`, 83/83 zgodne (`S/plecak-gra-mut2/mutate.txt`), progi 14, 32 i 63 m z obu stron. Wygląd obsady, przechodniów i 300 osób tłumu, poza kolorem plecaka, równy kodowi sprzed zmiany (`model-variants.test.ts`).
 
 **Nie sprawdzono:** prawdziwego telefonu, czasu klatki na karcie graficznej, siadu i padania w teście dopasowania (tylko na zdjęciach z etapu obrazu).

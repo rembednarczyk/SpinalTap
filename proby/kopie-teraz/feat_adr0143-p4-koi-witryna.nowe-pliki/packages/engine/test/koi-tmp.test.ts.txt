@@ -1,9 +1,0 @@
-import { writeFileSync } from "node:fs";
-import { it } from "vitest";
-import { planKoiSign } from "../src/renderer/koi-sign-plan";
-import { planKoiSign as old } from "../src/renderer/koi-tmp-old";
-it("x", () => {
-  const f = ([u, y, w]: readonly [number, number, number]) => ({ x: u, y, z: w });
-  const a = planKoiSign(f), b = old("wave", f);
-  writeFileSync("/tmp/claude-0/s/999399459739/scratchpad/koi-fin-plan.json", JSON.stringify({ po: { t: a.tubes.positions, l: a.light, m: a.metal.positions }, przed: { t: b.tubes.positions, l: b.light, m: b.metal.positions } }));
-});

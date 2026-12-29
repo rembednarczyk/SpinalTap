@@ -1,0 +1,163 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8ea14899e40718cd6a73b54f959e4896ffc12545",
+ "baseline": {
+  "files": 40,
+  "tests": 308,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "crash-watch.ts:63 argument",
+   "file": "packages/app/src/crash-watch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 35,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/app/test/crash-watch.test.ts",
+    "packages/app/test/frame-guard.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/frame-mend.test.ts",
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "82b4409f448e2c6b",
+   "auto": {
+    "constant": "crashNotice",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "main.tsx:292 warunek",
+   "file": "packages/app/src/main.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "5d0e2cf95edfddc2"
+  },
+  {
+   "name": "contract-card.tsx:165 warunek",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 40,
+    "tests": 299,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/app/test/key-conflicts-ui.test.tsx",
+    "packages/app/test/prompt-refusal-ui.test.tsx",
+    "packages/ui/test/attributes-sheet.test.tsx",
+    "packages/ui/test/body-hold-prompt.test.tsx",
+    "packages/ui/test/character-screen-fit.test.tsx",
+    "packages/ui/test/character-screen.test.tsx",
+    "packages/ui/test/character-textures.test.tsx",
+    "packages/ui/test/credits.test.tsx",
+    "packages/ui/test/cyberdeck.test.tsx",
+    "packages/ui/test/debrief-over-dialogue.test.tsx",
+    "packages/ui/test/debrief-time.test.tsx",
+    "packages/ui/test/debrief-zone.test.tsx",
+    "packages/ui/test/dialogue-lines.test.tsx",
+    "packages/ui/test/dialogue-wheel.test.tsx",
+    "packages/ui/test/difficulty.test.tsx",
+    "packages/ui/test/end-screen.test.tsx",
+    "packages/ui/test/focus-trap.test.tsx",
+    "packages/ui/test/ghost-click.test.tsx",
+    "packages/ui/test/gps-map.test.tsx",
+    "packages/ui/test/graphics-effects.test.tsx",
+    "packages/ui/test/hud-key-locale.test.tsx",
+    "packages/ui/test/i18n-domain.test.tsx",
+    "packages/ui/test/i18n-trade.test.tsx",
+    "packages/ui/test/i18n.test.tsx",
+    "packages/ui/test/inventory-health.test.tsx",
+    "packages/ui/test/inventory-key-items.test.tsx",
+    "packages/ui/test/item-icons.test.tsx",
+    "packages/ui/test/item-level.test.tsx",
+    "packages/ui/test/journal-map-settings.test.tsx",
+    "packages/ui/test/loading-screen.test.tsx",
+    "packages/ui/test/minimap-floors.test.tsx",
+    "packages/ui/test/over-pool-hud.test.tsx",
+    "packages/ui/test/pad-breach.test.tsx",
+    "packages/ui/test/pad-dialogue-wheel.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx",
+    "packages/ui/test/pad-panels.test.tsx",
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-settings.test.tsx",
+    "packages/ui/test/pad-windows.test.tsx",
+    "packages/ui/test/perks-path.test.tsx"
+   ],
+   "key": "7549e6e82915f227",
+   "auto": {
+    "constant": "DebriefCard",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "use-screen-nav.ts:195 warunek",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 117,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/ui/test/pad-menu-nav.test.tsx",
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-scroll.test.ts",
+    "packages/ui/test/breach.test.tsx",
+    "packages/ui/test/i18n-world.test.tsx",
+    "packages/ui/test/number-locale.test.tsx",
+    "packages/ui/test/shop-quantity.test.ts",
+    "packages/ui/test/sheet-focus.test.tsx",
+    "packages/ui/test/crime-markers.test.tsx",
+    "packages/ui/test/metro-layer-place.test.tsx",
+    "packages/ui/test/metro-map.test.tsx",
+    "packages/ui/test/wave2-hud.test.tsx"
+   ],
+   "key": "67e3cc8a755d21a7",
+   "auto": {
+    "constant": "moveFocus",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

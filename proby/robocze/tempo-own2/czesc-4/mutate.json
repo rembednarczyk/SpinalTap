@@ -1,0 +1,252 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "3c0098bc1415c2b245ead8ca5b704b9842cc953f",
+ "baseline": {
+  "files": 9,
+  "tests": 106,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "LINES_MAX_DEFAULT ×3",
+   "file": "tools/dowod/src/args.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 51,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the command has its own --max, runs without a file and beside --auto-progi: AssertionError: expected [ 120, 120, null ] to deeply equal [ 40, 40, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/dowod/test/logic.test.ts",
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/dowod.test.ts"
+   ],
+   "key": "5e751889741741df",
+   "auto": {
+    "constant": "LINES_MAX_DEFAULT",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "FRESH_MAIN_RUNS ×0,5",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the newest times look past the runs without times and stop at the count: AssertionError: expected [ 2, 4 ] to deeply equal [ 2, 4, 6 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "8f7f5ea57fc3ed2e",
+   "auto": {
+    "constant": "FRESH_MAIN_RUNS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "PACKED_MAX ×3",
+   "file": "tools/test-time/src/fresh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the newest times go out only with a run of main and when they fit one value: AssertionError: expected [ …(3) ] to deeply equal [ null, null, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "f909783c03ab66ac",
+   "auto": {
+    "constant": "PACKED_MAX",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "logic.ts:50 warunek",
+   "file": "tools/dowod/src/logic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "tools/dowod/test/logic.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/logic.test.ts > the choice finds a text that is once in the file, by the lines around it: AssertionError: expected [ 'a();\\nc();\\na();\\n', 1 ] to deeply equal [ 'b();\\na();\\nc();', 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "3bc79b2356a19d3e"
+  },
+  {
+   "name": "mutators.ts:63 warunek",
+   "file": "tools/dowod/src/mutators.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/dowod/test/logic.test.ts"
+   ],
+   "key": "60113c1cd5474f3e"
+  },
+  {
+   "name": "spec.ts:68 warunek",
+   "file": "tools/dowod/src/spec.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 38,
+    "failedFiles": [
+     "tools/dowod/test/ci.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dowod/test/ci.test.ts > the mutations on GitHub's machines sends the same mutations, the marks of the automatic ones and the missing tests with them: AssertionError: expected { Object (errors) } to deeply equal { spec: { description: 'ó', …(1) } }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/dowod/test/ci.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts",
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/users.test.ts"
+   ],
+   "key": "b480d4746ad5eeee"
+  },
+  {
+   "name": "estimate.ts:33 argument",
+   "file": "tools/test-time/src/estimate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the estimate of a file nobody has timed is its size at the pace of its neighbours by name, else of its package: AssertionError: expected [ 100000, 60000, 80000, 10 ] to deeply equal [ 100000, 60000, 80000 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts"
+   ],
+   "key": "2a1dcfbc2c4762e7"
+  },
+  {
+   "name": "reporter.ts:62 wywołanie",
+   "file": "tools/test-time/src/reporter.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/test-time/test/reporter.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/reporter.test.ts > the times reporter (ADR-0083) gives every test the run's limit, not its own higher timeout: Error: ENOENT: no such file or directory, open '/tmp/test-time-6nKsOP/times.json'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/reporter.test.ts"
+   ],
+   "key": "8ebb91246e70ffc2"
+  },
+  {
+   "name": "split.ts:135 argument",
+   "file": "tools/test-time/src/split.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 37,
+    "failedFiles": [
+     "tools/test-time/test/fresh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/fresh.test.ts > the correction of the committed split leaves shards apart by the slack and moves a file past it: AssertionError: expected { shardOf: [ +0, +0, 1 ], …(2) } to deeply equal { shardOf: [ +0, 1, 1 ], …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/test-time/test/fresh.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/split.test.ts"
+   ],
+   "key": "7272d95da1eff1a1"
+  }
+ ],
+ "stopped": null
+}

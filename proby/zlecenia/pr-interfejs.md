@@ -37,15 +37,17 @@ Zapis ręczny działa jak dotąd.
 
 ## Testy
 - **Chromium (SwiftShader):** błąd w komunikatach, HUD-zie, otwartym ekwipunku i sklepie. Reszta interfejsu stoi, HUD wraca przed upływem 1,8 s, oba okna otwierają się znowu. Po nich działa pauza, zapis i nowa gra, a stały błąd obrazu pokazuje okno zatrzymania; autozapis przed ukryciem strony i po nim jest ten sam.
+- **Chromium, zapis i dotyk:** wejście do kliniki, której obraz pada od pierwszej klatki, kończy się oknem zatrzymania, a autozapis zostaje ten sprzed wejścia. Bez błędu prośba o zapis w grze i ukrycie strony piszą jak dotąd. W 740 × 360 z dotykiem po stałym błędzie sterowania zostaje przycisk pauzy i otwiera menu.
 - **Chromium, komunikat o nowej mapie:** z rozmowy, kiosku, przejazdu, czekania i ekranu końca strzałki do niego dochodzą, Enter i A z podstawionego pada dają po jednym naciśnięciu, okno zostaje otwarte, a strzałka w dół do niego wraca.
 - **`e2e/ui-scale.spec.ts`:** 5 z 5, w tym nowy test karty w trzech niskich oknach (przed scaleniem main i przed zmianą klawisza pada).
-- **Mutacje** (`docs/mutacje/interfejs-po-bledzie.json`): 46 z 46 zgodnych, razem z progami zmiany w obie strony (przed scaleniem main).
-- **`pnpm gates`:** zielone po scaleniu main (padło 0 z 7).
-- **Wszystkie testy `packages/app` i `packages/ui`:** 2263 z 2263 po scaleniu main.
+- **Mutacje** (`docs/mutacje/interfejs-po-bledzie.json`): 71 z 71 zgodnych, razem z progami zmiany w obie strony.
+- **`pnpm gates`:** jedyne, co padło, to zapadka rozmiaru `main.tsx`: plik zmalał, baza obniżona ze 133 na 131. Po poprawce `code-health`, `typecheck` i `lint` zielone; pozostałych bramek po niej nie powtarzano.
+- **Wszystkie testy `packages/app` i `packages/ui`:** @@TESTY@@
 - Złoty hash i schemat zapisu bez zmian.
 
 ## Nie sprawdzono
 - Prawdziwego telefonu i prawdziwego pada.
+- Miejsca, którego pierwszy obraz wychodzi cały, a dopiero późniejszy pada: taki stan autozapis przyjmie.
 - Strzałek pada w przeglądarce: w próbie z podstawionym padem sam przycisk A szedł z pada, a strzałki z klawiatury.
 - Pozostałych testów e2e; puści je CI.
 
