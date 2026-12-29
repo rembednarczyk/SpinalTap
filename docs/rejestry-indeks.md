@@ -101,7 +101,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (933: ID · ważność · status · pakiet · tytuł)
+## Glitche (942: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1035,6 +1035,15 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2208 · S4 · zgłoszone · packages/ui · Stale padające menu pauzy jest nieosiągalne
 - G-2209 · S4 · zgłoszone · packages/ui · Karta zlecenia w oknie 1024 x 501 pokazuje mniej treści niż w oknie o wysokości…
 - G-2210 · S4 · zgłoszone · packages/ui · Granice błędu metra i komunikatu o mapie nie mają własnego testu
+- G-2211 · S3 · potwierdzone · packages/engine · Wstający po ogłuszeniu przechodzi skórą pod ziemię
+- G-2212 · S4 · potwierdzone · packages/engine · Głowa zabitego od tyłu leży głębiej po powrocie kafla niż przed zniknięciem wid…
+- G-2213 · S4 · zgłoszone · packages/engine · Luki w testach leżącego ciała
+- G-2214 · S4 · potwierdzone · packages/engine · Koniec kabla z lampionami zaczepia o róg szyldu NEON KOI
+- G-2215 · S4 · zgłoszone · e2e · Migawka przechodnia z torbą przekracza czasem 90 s w CI
+- G-2216 · S4 · zgłoszone · packages/engine · Szczelina między ościeżnicą a drzwiami Neon Koi widoczna z boku
+- G-2217 · S4 · zgłoszone · packages/engine · Znacznik akwarium blisko progu precyzji
+- G-2218 · S4 · zgłoszone · packages/engine · Plecak odstaje od talii w szybkim biegu mężczyzn
+- G-2219 · S4 · zgłoszone · tools · Test dostaje stary wynik modułu z node_modules/.vitest-cache po podmianie pliku…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

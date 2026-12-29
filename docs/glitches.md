@@ -5660,6 +5660,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools, .github
 - 28.12, #2143: pierwszy przebieg z nowym podziałem: części 13, 14, 17, 11, 10 i 10 min z 20. Część 3 nadal sięga 85% limitu; sprawdzić po kilku przebiegach main i odświeżyć file-times.
 - 28.12: arm-clip (492 s, bez zapisanego czasu) przerywał część 1 w #2166 po 20 minutach; podzielony na trzy pliki, czasy nowych plików dopisane ręcznie z przebiegu #2165. Po kilku pełnych przebiegach main odświeżyć test-time:refresh; traffic-junction-drive (460-661 s) to następny kandydat do podziału.
+- 29.12 (#2179): osiem części testów jednostkowych, bo z siedmiu na wolnych maszynach trwały 18,4-19,1 z 20 min.
 
 ### G-2004 „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak śladu po kolejnej porażce
 - Ważność: S4 · Zasięg: telefon; nieodczytana lista zapisów
@@ -6084,6 +6085,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Pomiar kontroli paczki ciał (28.12): Mori i Tetsu po ruchu 8,5–8,8 cm, Kurosawa 10,8, spódnica Hany 15 cm. Przed paczką ciał było 14–20 cm. Golenie i buty są już na ziemi (G-2155).
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
+- 29.12 (#2177): skóra leżących 39 postaci z nazwą -3 do +2 cm. Zostają: dłonie ogłuszonych (12 postaci lewa, Goro i Sabu prawa, wymaga zgody użytkownika), przechodnie bez własnego podniesienia (do 11 cm po powaleniu), spódnice i włosy, plecak leżącego na plecach (Hina, do 12 cm), but Kiku i Sachiko 4 cm nad ziemią.
 
 ### G-2194 Zabity po powaleniu nie omija ścian
 - Ważność: S3 · Zasięg: śmierć w trakcie wstawania albo leżenia po powaleniu
@@ -6174,6 +6176,60 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Część Part wokół tych dwóch elementów można wyjąć i testy tego nie zauważą. Znalezione w kontroli #2171.
 - Status: zgłoszone
 - Pakiet właściciela: packages/ui
+
+### G-2211 Wstający po ogłuszeniu przechodzi skórą pod ziemię
+- Ważność: S3 · Zasięg: Tomo do 34 cm, Goro 24, Kurosawa 17; przejściowo, w trakcie wstawania
+- Opis: Zmierzone w kontroli #2177, przed zmianą i po niej tak samo. Do obejrzenia na filmie przed poprawką.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2212 Głowa zabitego od tyłu leży głębiej po powrocie kafla niż przed zniknięciem widoku
+- Ważność: S4 · Zasięg: Kiku 1,3 do 7,4 cm, Sachiko 2,1 do 6,3 cm
+- Opis: Widok odtworzony po powrocie kafla układa ciało inaczej niż upadek. Tak samo przed #2177.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2213 Luki w testach leżącego ciała
+- Ważność: S4 · Zasięg: lying-lift.generated.ts, character-deaths.ts, death-clips.ts
+- Opis: Bez testu: każdy klucz manifest.cast ma wiersz w LYING_LIFTS (dziś komplet jest pełny), Math.max(0, …) w place.drop, sposób leżenia „head” w wayOf. Znalezione w kontroli #2177.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2214 Koniec kabla z lampionami zaczepia o róg szyldu NEON KOI
+- Ważność: S4 · Zasięg: zwykły wygląd i look=full bez elewacji, high; x 318,0-318,5, y od 5,04
+- Opis: Napisu nie zasłania; pod elewacje i na low kabel szyldu nie dotyka. Znalezione w kontroli #2173.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2215 Migawka przechodnia z torbą przekracza czasem 90 s w CI
+- Ważność: S4 · Zasięg: e2e npr-perf, „a shopper with her bag matches the approved snapshot”
+- Opis: Dwa razy pierwsza próba nie zdążyła, ponowienie zielone (ostatnio #2173, ba2e4d285).
+- Status: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-2216 Szczelina między ościeżnicą a drzwiami Neon Koi widoczna z boku
+- Ważność: S4 · Zasięg: z ok. 2 m
+- Opis: Starsza niż #2173, znaleziona przy jego kontroli.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2217 Znacznik akwarium blisko progu precyzji
+- Ważność: S4 · Zasięg: uv2.y 1673,03, cztery kroki float32 od progu; Neon Koi, telefon
+- Opis: Na telefonie z niższą precyzją okno może migotać między akwarium a zwykłą szybą. Sprawdzić na urządzeniu, w razie potrzeby odsunąć próg.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2218 Plecak odstaje od talii w szybkim biegu mężczyzn
+- Ważność: S4 · Zasięg: pojedyncze klatki 26-42 mm przy 5,2-7 m/s
+- Opis: Znalezione w kontroli #2174. Razem z luką w testach: osobna półka plików przy wczytywaniu z wyprzedzeniem i wersje dalekie L1-L3.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2219 Test dostaje stary wynik modułu z node_modules/.vitest-cache po podmianie pliku wtyczką
+- Ważność: S4 · Zasięg: kontrole, które podstawiają starą wersję pliku
+- Opis: Jeden bieg kontroli #2179 padł fałszywie; usunięcie wpisu z pamięci pomogło. Zapisać w instrukcji kontroli albo wyłączać pamięć w pnpm dowod.
+- Status: zgłoszone
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
