@@ -35,14 +35,21 @@ interface Decor {
   readonly flicker: { emissiveColor: Color3 } | null;
 }
 
+/** Meshes that glow together. */
+interface Glow {
+  readonly meshes: readonly Mesh[];
+  /** Where it is judged at: seen as long as one of these is. */
+  readonly at: readonly Vector3[];
+  /** They are in the glow layer (not hidden behind a building). */
+  shown: boolean;
+}
+
 interface PropEntry {
   readonly prop: PropView;
   readonly lightKey: string | null;
   decor: Decor;
-  /** Where the glow is judged from: the prop's position. */
-  readonly at: Vector3;
-  /** Its glowing meshes are in the glow layer (not hidden behind a building). */
-  shown: boolean;
+  /** The prop's own, and with Neon Koi's sign its carp's. */
+  readonly glows: Glow[];
 }
 
 /** Where a prop's light is: the middle of its first glowing part (a lamp's bulb, a sign's face). */
@@ -51,6 +58,12 @@ const glowCentre = (prop: PropView, at: Vector3): Vector3 => {
   if (!m) return at;
   m.computeWorldMatrix(true);
   return m.getBoundingInfo().boundingBox.centerWorld.clone();
+};
+
+/** Puts meshes in the glow layer. */
+const light = (layer: Stage["glow"], meshes: readonly Mesh[], at: readonly Vector3[]): Glow => {
+  for (const m of meshes) layer.addIncludedOnlyMesh(m);
+  return { meshes, at, shown: true };
 };
 
 /** Re-judge which glowing props are hidden after the eye moves this far, metres. */
@@ -162,13 +175,12 @@ export class PropViews {
         return;
       case "water": {
         const prop = buildWater(scene, materials, name, view, at);
-        this.props.set(id, { prop, lightKey: null, decor: { meshes: [], flicker: null }, at, shown: true });
+        this.props.set(id, { prop, lightKey: null, decor: { meshes: [], flicker: null }, glows: [] });
         return;
       }
       case "loot": {
         const prop = buildLootBag(scene, materials, name, view, at, this.deps.cityKit.props);
-        for (const m of prop.glowing) glow.addIncludedOnlyMesh(m);
-        this.props.set(id, { prop, lightKey: null, decor: { meshes: [], flicker: null }, at, shown: true });
+        this.props.set(id, { prop, lightKey: null, decor: { meshes: [], flicker: null }, glows: [light(glow, prop.glowing, [at])] });
         return;
       }
     }
@@ -188,35 +200,33 @@ export class PropViews {
           : buildLamp(scene, materials, name, view.color, at, view.facing);
     const ground = this.deps.groundAt?.(at.x, at.z) ?? null;
     const buried = underStreet(at.y, ground);
-    for (const m of prop.glowing) glow.addIncludedOnlyMesh(m);
+    const glows = [light(glow, prop.glowing, [glowCentre(prop, at)])];
     for (const m of prop.blockers) this.blockers.add(m);
     for (const m of prop.casters) shadow.addStaticCaster(m);
     const decor = this.decorate(name, view, at, prop, buried ? null : (ground ?? 0));
     const lightKey = prop.light ? name : null;
     if (prop.light && lightKey) materials.addLight(lightKey, prop.light);
     if (prop.light && !buried) this.giveLight(name, view, prop.light, at);
-    this.props.set(id, { prop, lightKey, decor, at: glowCentre(prop, at), shown: true });
+    this.props.set(id, { prop, lightKey, decor, glows });
     this.w3.track(id, prop.root, at);
     this.underground.track(id, prop.root, at);
     this.gallery.track(id, prop.root, at);
     const own = prop.root.getChildMeshes(true)[0] as Mesh | undefined;
     if (view.kind === "block" && own && w3Bakeable(view, at)) this.w3Bake.add(id, own, at);
-    if (view.kind === "neon" && materials.cityLook.rooms && isKoiSign(view)) this.buildCarp(prop);
+    if (view.kind === "neon" && materials.cityLook.rooms && isKoiSign(view)) glows.push(this.buildCarp(prop));
     this.glowEye = null;
     if (ground === null && this.deps.groundAt) this.unsettled.set(id, { name, view, at });
     if (view.kind === "block") this.addBlock(id, view, at, prop);
     else if (view.kind === "neon") this.deps.dressing.addSign(id, view, at);
   }
 
-  /** The carp comes and goes with its sign, and is in the glow layer whether the sign under the eaves is seen or not. */
-  private buildCarp(sign: PropView): void {
+  /** The carp comes and goes with its sign; its glow is judged by itself, over the roof, whether the sign under the eaves is seen or not. */
+  private buildCarp(sign: PropView): Glow {
     const { stage, materials, shadow } = this.deps;
     const carp = this.koi.build(() => new KoiCarp(stage.scene, materials, stage.options.quality === "low"));
-    for (const m of carp.glowing) stage.glow.addIncludedOnlyMesh(m);
     for (const m of carp.casters) shadow.addStaticCaster(m);
-    sign.root.onDisposeObservable.addOnce(() => {
-      for (const m of this.koi.drop()) stage.glow.removeIncludedOnlyMesh(m);
-    });
+    sign.root.onDisposeObservable.addOnce(() => this.koi.drop());
+    return light(stage.glow, carp.glowing, carp.seenAt);
   }
 
   /**
@@ -268,12 +278,12 @@ export class PropViews {
     if (this.glowEye && Vector3.DistanceSquared(eye, this.glowEye) < GLOW_RECHECK_MOVE * GLOW_RECHECK_MOVE) return;
     this.glowEye = eye.clone();
     const { glow } = this.deps.stage;
-    for (const e of this.props.values()) {
-      if (e.prop.glowing.length === 0) continue;
-      const show = Vector3.Distance(eye, e.at) > GLOW_SIGHT_RANGE || !blocked(eye, e.at);
-      if (show === e.shown) continue;
-      e.shown = show;
-      for (const m of e.prop.glowing) {
+    for (const { glows } of this.props.values()) for (const g of glows) {
+      if (g.meshes.length === 0) continue;
+      const show = g.at.some((p) => Vector3.Distance(eye, p) > GLOW_SIGHT_RANGE || !blocked(eye, p));
+      if (show === g.shown) continue;
+      g.shown = show;
+      for (const m of g.meshes) {
         if (show) glow.addIncludedOnlyMesh(m);
         else glow.removeIncludedOnlyMesh(m);
       }
@@ -334,6 +344,7 @@ export class PropViews {
     if (e.lightKey) this.forgetLight(e.lightKey);
     for (const m of e.decor.meshes) atmosphere.removeDecoration(m);
     if (e.decor.flicker) atmosphere.removeFlicker(e.decor.flicker);
+    for (const g of e.glows) for (const m of g.meshes) this.deps.stage.glow.removeIncludedOnlyMesh(m);
     // Glowing parts (neon faces, lamp bulbs) own their material and texture; the rest share toon presets.
     for (const m of e.prop.glowing) m.material?.dispose(false, true);
     e.prop.root.dispose(false, false);
