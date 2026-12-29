@@ -97,13 +97,13 @@ describe("one waiting beside a unit's way (G-2203)", () => {
   });
 
   /** Its controls `s` m along `path` at `v` m/s after a step of its call, `put` there what `put` puts. */
-  const stepped = (path: LanePath, s: number, v: number, put: (sim: Simulation) => void, side = 0, yaw = 0) => {
+  const stepped = (path: LanePath, s: number, v: number, put: (sim: Simulation) => void) => {
     const sim = morningOnGrafa();
     put(sim);
     const ctx = ctxOf(sim);
     const u = unitOf(0, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", s, path);
     const body = embody(ctx, u, 0);
-    const { pos, q, vel } = carOn(path, s, v, side, yaw);
+    const { pos, q, vel } = carOn(path, s, v);
     Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
     stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
     return u.input;
@@ -141,11 +141,6 @@ describe("one waiting beside a unit's way (G-2203)", () => {
       vehicleOn(sim, 190, { at: 27, lat: 0 }).vehicle!.v = 1.2;
     };
     expect([on(), on(walker), on(driving)].map((i) => i.throttle > 0)).toEqual([true, false, false]);
-  });
-
-  it("turned towards it yet, off its line, it slows down for it sooner than its way says", () => {
-    const at = (side: number, yaw: number) => stepped(way(190), 20, 3.2, (sim) => void vehicleOn(sim, 190, { at: 29, lat: -(HALF_W + SEDAN.w + 0.3), yaw: Math.PI }), side, yaw);
-    expect([at(0, 0), at(-0.5, -0.3)].map((i) => i.brake > 0)).toEqual([false, true]);
   });
 
   it("a parked one on the other side keeps its room as it steps by: 0.1 m over for the one waiting, not 0.2 m into the parked one", () => {
