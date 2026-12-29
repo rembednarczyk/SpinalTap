@@ -29,8 +29,10 @@ export interface Clinic {
   readonly fronts: readonly FrontCase[];
 }
 
-/** The map's entries as the game has them: its ground, and its buildings where `near` is so; and which of these stand where `own` is so. */
-const mapOf = (near: (at: { readonly x: number; readonly z: number }) => boolean, own: (c: { readonly x: number; readonly z: number }) => boolean): { readonly entries: MapEntries; readonly ids: readonly number[] } => {
+let made: Clinic | null = null;
+
+export const clinicCell = (): Clinic => {
+  if (made) return made;
   const entries = new MapEntries();
   const ids: number[] = [];
   let id = 1;
@@ -40,26 +42,13 @@ const mapOf = (near: (at: { readonly x: number; readonly z: number }) => boolean
       const g = view.grid;
       entries.terrains.set(id, { grid: g, open: view.open, bounds: { minX: g.originX, maxX: g.originX + (g.cols - 1) * g.cell, minZ: g.originZ, maxZ: g.originZ + (g.rows - 1) * g.cell }, mesh: null } as never);
     }
-    if (view.kind !== "building" || !near(at)) continue;
+    if (view.kind !== "building" || Math.abs(at.x - 320) > 64 + REACH || Math.abs(at.z + 64) > 64 + REACH) continue;
     const ring = cleanRing(view.outline.map((p) => ({ x: p.x + at.x, z: p.z + at.z })));
     if (ring.length < 3) continue;
+    const c = centroid(ring);
     entries.addBuilding(id, { ring, view, at, base: at.y, bounds: boundsOf(ring), cell: "2:-1", landmark: landmarkAt(at.x, at.z, view.outline.length) } as never);
-    if (own(centroid(ring))) ids.push(id);
+    if (inCell(c.x, c.z)) ids.push(id);
   }
-  return { entries, ids };
-};
-
-/** Every building of the city as the game frames it, among its neighbours and with its doorways and its passages; the landmarks of a recipe of their own left out. */
-export const cityFrames = (): readonly FacadeFrame[] => {
-  const { entries, ids } = mapOf(() => true, () => true);
-  return ids.filter((i) => !entries.buildings.get(i)!.landmark).map((i) => facadeFrame(entries.building(i, entries.buildings.get(i)!), entries.neighbourAt, entries.neighboursNear, entries.mapEdgeAt));
-};
-
-let made: Clinic | null = null;
-
-export const clinicCell = (): Clinic => {
-  if (made) return made;
-  const { entries, ids } = mapOf((at) => Math.abs(at.x - 320) <= 64 + REACH && Math.abs(at.z + 64) <= 64 + REACH, (c) => inCell(c.x, c.z));
   const frames = ids.map((i) => facadeFrame(entries.building(i, entries.buildings.get(i)!), entries.neighbourAt, entries.neighboursNear, entries.mapEdgeAt));
   const spans = frames.flatMap((f) => findSpans(f, entries.acrossAt, entries.drawnGround));
   const fronts = facadeDesigns().map((d) => ({ d, f: frames.find((f) => designOf(f) === d)! }));

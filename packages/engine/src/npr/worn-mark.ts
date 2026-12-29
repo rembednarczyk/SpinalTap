@@ -1,5 +1,3 @@
-import { TOWN_WALL } from "./town-mark";
-
 /**
  * Over the style in uv2.y, above the monuments' 32: a worn wall. More of it tells on a wall how many bays long it is and where
  * its drainpipe runs down: 1 + 3 for a bay (none past `WORN_BAYS`), + 1 for a pipe at the wall's start, + 2 at its end; on a
@@ -72,8 +70,8 @@ export const INSERT = {
 
 /** The mark of the patron saint's picture on the clinic (`wall-mural.ts`), past the electronics'. */
 export const MURAL_MARK = 9;
-/** In GLSL: whether this uv2 is the picture's. A wall of the city two bays long with its pipe at the end has the same mark, and its attic has no storeys either: only its alpha tells it from the picture. */
-export const muralMark = (meta: string): string => `(!${TOWN_WALL} && ${meta}.x < 0.5 && abs(${meta}.y - ${(WORN_MARK * MURAL_MARK + 0.5).toFixed(1)}) < 0.5)`;
+/** In GLSL: whether this uv2 is the picture's. */
+export const muralMark = (meta: string): string => `(${meta}.x < 0.5 && abs(${meta}.y - ${(WORN_MARK * MURAL_MARK + 0.5).toFixed(1)}) < 0.5)`;
 /** Under her apron, where a field of the net stood between the windows: plain plaster (world m: the middle, the halves). */
 export const MURAL_PLAIN = { at: [323.885, 7, -72.6], half: [0.715, 1.5, 0.6] } as const;
 /** In GLSL: whether this place of the wall is there. */

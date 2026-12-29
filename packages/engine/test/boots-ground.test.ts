@@ -15,14 +15,24 @@ import { DT, type Held, furthest, joints } from "./stance-rig";
 
 const FILES = new Map<string, CharacterModelSpec>();
 for (const spec of [GAME.heroine!, GAME.fixer!, GAME.ganger!, GAME.civilian!, ...Object.values(GAME.cast!), ...Object.values(GAME.pools!).flat()]) FILES.set(`${spec.url} ${spec.scale ?? 1}`, spec);
-const CAST = [...FILES].map(([name, spec]) => [name, spec] as const);
+/** The number of each figure's pairs of holds and idles: its own, so a file more in the game deals no one else other ones. */
+const PAIRS: Readonly<Record<string, number>> = {
+  "seki.vrm 1.04": 0, "kaito.vrm 1.03": 1, "ganger.vrm 1.07": 2, "civilian.vrm 0.97": 3, "kurosawa.vrm 1.05": 4, "ganger.vrm 1.06": 5, "base-female.vrm 0.86": 6, "mori.vrm 1": 7, "ganger.vrm 1.03": 8, "kaito.vrm 1": 9,
+  "civilian.vrm 0.98": 10, "ganger.vrm 1.05": 11, "ganger.vrm 1": 12, "kaito.vrm 0.95": 13, "base-female.vrm 0.93": 14, "ganger.vrm 0.96": 15, "civilian.vrm 0.74": 16, "kaito.vrm 1.02": 17, "ganger.vrm 1.02": 18, "kaito.vrm 0.93": 19,
+  "base-female.vrm 0.9": 20, "ganger.vrm 1.04": 21, "base-female.vrm 0.87": 22, "civilian.vrm 0.76": 23, "base-female.vrm 0.97": 24, "mori.vrm 0.98": 25, "kaito.vrm 1.01": 26, "ripperdoc.vrm 1": 27,
+};
+const CAST = [...FILES].map(([name, spec]) => [name, spec, PAIRS[name]!] as const);
 const male = (url: string): boolean => !/base-female|civilian|mori|seki/.test(url);
 const buildOf = (url: string): Build => (/seki/.test(url) ? buildHeroine : male(url) ? buildGanger : buildCivilian) as Build;
 const HOLDS: readonly (readonly [Held, number])[] = [["nothing", 0], ["pistol", 0], ["rifle", 1], ["pistol", 1], ["rifle", 0], ["fists", 0]];
 
 describe("the boots on the ground (G-2061)", () => {
-  it.each(CAST)("%s stands on them in every idle, whatever it holds, aiming or not", async (name, spec) => {
-    const n = CAST.findIndex(([c]) => c === name);
+  it("has a number for every figure of the game, one each", () => {
+    expect(Object.keys(PAIRS).sort()).toEqual([...FILES.keys()].sort());
+    expect(new Set(Object.values(PAIRS)).size).toBe(FILES.size);
+  });
+
+  it.each(CAST)("%s stands on them in every idle, whatever it holds, aiming or not", async (_, spec, n) => {
     // Six holds and up to five idles: each file has its own pairs of them.
     for (let idle = 0; idle < (male(spec.url) ? 5 : 2); idle++) {
       const [held, aim] = HOLDS[(n + idle) % HOLDS.length]!;
@@ -37,8 +47,7 @@ describe("the boots on the ground (G-2061)", () => {
     }
   });
 
-  it.each(CAST)("%s stands on them with a baton and a blade, on guard, drawing it and putting it away (G-2056)", async (name, spec) => {
-    const n = CAST.findIndex(([c]) => c === name);
+  it.each(CAST)("%s stands on them with a baton and a blade, on guard, drawing it and putting it away (G-2056)", async (_, spec, n) => {
     const d = await dressed(spec, buildOf(spec.url), n % (male(spec.url) ? 5 : 2), "baton");
     d.rig.blade = n % 2 === 1;
     for (let t = 0; t < 0.5; t += DT) d.frame();
@@ -60,8 +69,7 @@ describe("the boots on the ground (G-2061)", () => {
     }
   });
 
-  it.each(CAST)("%s kneels with the boot behind up on its toes, not folded under the shin at the ankle", async (name, spec) => {
-    const n = CAST.findIndex(([c]) => c === name);
+  it.each(CAST)("%s kneels with the boot behind up on its toes, not folded under the shin at the ankle", async (_, spec, n) => {
     const [held, aim] = HOLDS[n % HOLDS.length]!;
     const d = await dressed(spec, buildOf(spec.url), n % (male(spec.url) ? 5 : 2), held);
     for (let t = 0; t < 0.5; t += DT) d.frame(0, 0, aim);

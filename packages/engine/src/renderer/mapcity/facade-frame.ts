@@ -1,9 +1,9 @@
 import type { BuildingUse, RoofShape } from "@seki/core";
 import type { RemembrancePlace } from "@seki/sim";
 import type { BellTower } from "./landmarks/bell-towers";
-import type { MappedCanopy, MappedWall } from "./landmarks/match";
+import type { MappedCanopy } from "./landmarks/match";
 import { ROOF_DETAIL, WALL_DETAIL } from "../../npr/detail-layers";
-import { type FacadeStyle, ROOF_STYLE, SHOPFRONT_BIT, WINDOW_STYLE, facadeStyle } from "./facade-style";
+import { type FacadeStyle, ROOF_STYLE, SHOPFRONT_BIT, WINDOW_STYLE, type WallMaterial, facadeStyle } from "./facade-style";
 import { type Box2, type Obb, type P2, offsetRing, orientedBox, signedArea } from "./polygon";
 import { POND } from "../../npr/koi-pond";
 import { pondWall } from "./koi-wall";
@@ -49,8 +49,9 @@ export interface MapBuilding {
   readonly towers?: readonly BellTower[];
   /** A tower of the map standing as a building of its own (G-232): a tower's facade whatever its size. */
   readonly freeTower?: boolean;
-  /** Its walls as the map has them (G-244): bare brick and a colour, not the use's plaster; whether they are kept. */
-  readonly mapped?: MappedWall;
+  /** The walls' material and `#rrggbb` colour from the map (G-244): bare brick, not the use's plaster. */
+  readonly material?: WallMaterial;
+  readonly wallColour?: string;
   /** Shop signs hang from wrought-iron brackets (the Old Town, ADR-0048). */
   readonly bracketSigns?: boolean;
   /** Metres of Lublin 2077's superstructure over `top` (ADR-0051). */
@@ -212,7 +213,7 @@ const hiddenAlong = (b: MapBuilding, a: P2, c: P2, neighbour: NeighbourAt): numb
 export const facadeFrame = (b: MapBuilding, neighbour: NeighbourAt, near: NeighboursNear = () => null, edge: MapEdgeAt = () => false): FacadeFrame => {
   const box = orientedBox(b.ring);
   const area = Math.abs(signedArea(b.ring));
-  const style = facadeStyle({ use: b.use, levels: b.levels, height: b.height, ...(b.roof !== undefined ? { roof: b.roof } : {}), look: b.look, area, width: box.halfShort * 2, ...(b.shopfront !== undefined ? { shopfront: b.shopfront } : {}), ...(b.lifted ? { lifted: true } : {}), ...(b.roofShape ? { shape: b.roofShape } : {}), ...(b.freeTower ? { tower: true } : {}), ...(b.mapped?.material ? { material: b.mapped.material } : {}), ...(b.mapped?.wallColour ? { colour: b.mapped.wallColour } : {}) });
+  const style = facadeStyle({ use: b.use, levels: b.levels, height: b.height, ...(b.roof !== undefined ? { roof: b.roof } : {}), look: b.look, area, width: box.halfShort * 2, ...(b.shopfront !== undefined ? { shopfront: b.shopfront } : {}), ...(b.lifted ? { lifted: true } : {}), ...(b.roofShape ? { shape: b.roofShape } : {}), ...(b.freeTower ? { tower: true } : {}), ...(b.material ? { material: b.material } : {}), ...(b.wallColour ? { colour: b.wallColour } : {}) });
   const top = b.base + b.height;
   const eave = top - style.atticHeight;
   const levels = Math.max(1, Math.round(b.levels));

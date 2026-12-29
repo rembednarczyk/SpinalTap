@@ -2,7 +2,7 @@ import type { BuildingPassage, EntityId, Vec3, ViewDescriptor } from "@seki/core
 import { MEMORIAL_CLEAR, type RemembrancePlace, remembrancePlacesNear } from "@seki/sim";
 import { SPAN_MAX } from "./canyon-plan";
 import type { MapBuilding, WorldPassage } from "./facade-frame";
-import { type MappedCanopy, bellTowersAt, canopyAt, keptAt, towerAt, wallAt } from "./landmarks/match";
+import { type MappedCanopy, bellTowersAt, canopyAt, towerAt, wallAt } from "./landmarks/match";
 import { type P2, boundsOf, centroid, pointInRing } from "./polygon";
 import { gameNeonPlates } from "./wall-plates";
 
@@ -88,7 +88,7 @@ export const mapBuilding = (id: EntityId, e: BuildingSource, heightAt: (x: numbe
     ...(carriesPart(e, around) ? { carriesParts: true } : {}),
     ...(towers.length > 0 ? { towers } : {}),
     ...(towerAt(e.at.x, e.at.z, v.outline.length) ? { freeTower: true } : {}),
-    mapped: { ...wallAt(e.at.x, e.at.z, v.outline.length), ...(keptAt(e.at.x, e.at.z, v.outline.length) ? { kept: true as const } : {}) },
+    ...wallAt(e.at.x, e.at.z, v.outline.length),
     ...(v.signs === "bracket" ? { bracketSigns: true } : {}),
     ...(v.vertical ? { rise: Math.max(0, v.vertical.rise), clutter: Math.min(1, Math.max(0, v.vertical.clutter)) } : {}),
     ...(v.vertical?.shopfronts ? { shopfronts: true as const } : {}),

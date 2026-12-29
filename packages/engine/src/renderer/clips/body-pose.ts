@@ -353,7 +353,8 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   const target = idleTarget(rig, speed, crouch);
   const still = Math.max(0, 1 - speed / STANDING);
   const moving = moveTarget(rig, speed, crouch);
-  const free = rig.dying !== null || (rig.doing ?? []).some((a) => a !== "idle") ? 0 : 1;
+  // An activity has its feet on the ground too (`CharacterActivities`); waking on the chair has not.
+  const free = rig.dying !== null || (rig.doing ?? []).includes("wake") ? 0 : 1;
   const s = stateOf(rig, target, moving, still, free);
   const by = dt / FIGHT_STILL_EASE;
   s.fightStill += Math.max(-by, Math.min(by, still - s.fightStill));

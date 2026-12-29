@@ -21,8 +21,8 @@ export interface Reading {
 }
 
 interface Corner { readonly bones: readonly TransformNode[]; readonly inv: readonly Matrix[]; readonly weights: readonly number[]; readonly at: Vector3; /** How far it may give way under an arm (m), written into its weights. */ readonly room: number }
-interface Piece { readonly mesh: AbstractMesh; readonly name: string; readonly corners: readonly Corner[]; readonly indices: Uint32Array; /** Its triangles go round the front (b - a) x (c - a) as the file has them, 1, or the other way, -1. */ readonly turn: number }
-interface Arm { readonly side: 0 | 1; readonly part: ArmPart; readonly points: readonly (readonly [Piece, number])[]; /** Pairs of `points`, the arm's edges. */ readonly edges: readonly (readonly [number, number])[] }
+interface Piece { readonly mesh: AbstractMesh; readonly name: string; readonly corners: readonly Corner[]; readonly indices: Uint32Array; /** The corners its body triangles use, each once. */ readonly used: readonly number[]; /** Its triangles go round the front (b - a) x (c - a) as the file has them, 1, or the other way, -1. */ readonly turn: number }
+interface Arm { readonly side: 0 | 1; readonly part: ArmPart; readonly points: readonly (readonly [Piece, number])[]; /** Pairs of `points`, the arm's edges. */ readonly edges: readonly (readonly [number, number])[]; /** By piece of the body, the triangle each of `points` was the nearest to when last looked at. */ readonly near: Map<string, Int32Array> }
 
 /** Moves a point of the mesh with so much room (m) as the clothes give way to the arms. */
 export type Pressed = (mesh: AbstractMesh, at: Vector3, room: number) => Vector3;
@@ -37,9 +37,12 @@ const kindOf = (bone: string): { side: 0 | 1; part: ArmPart } | "none" | "body" 
   return /upperarm|shoulder|head|neck|hair|eye|face|sleeve/.test(bone) ? "none" : "body";
 };
 
-const fresh = (n: TransformNode): Matrix => {
-  if (n.parent) fresh(n.parent as TransformNode);
-  return n.computeWorldMatrix(true);
+/** Works out a node and all it hangs on anew, but for those `done` already in this pose: one set for many nodes, or each works out the whole spine again. */
+export const fresh = (n: TransformNode, done: Set<TransformNode>): void => {
+  if (done.has(n)) return;
+  if (n.parent) fresh(n.parent as TransformNode, done);
+  n.computeWorldMatrix(true);
+  done.add(n);
 };
 
 /** Which way its triangles go round, by its normals. */
@@ -105,7 +108,7 @@ export class ArmClearance {
   /** `meshes`: what is drawn of the figure; `skip`: what of it is not looked at (a gun in the hand); `pressed`: the clothes give way to the arms (`dented.ts`). */
   static of(meshes: readonly AbstractMesh[], prefix: string, skip: (mesh: AbstractMesh) => boolean = () => false, pressed?: Pressed): ArmClearance {
     const body: Piece[] = [];
-    const arms = ([0, 1] as const).flatMap((side) => (["hand", "fore"] as const).map((part) => ({ side, part, points: [] as [Piece, number][], edges: [] as [number, number][] })));
+    const arms = ([0, 1] as const).flatMap((side) => (["hand", "fore"] as const).map((part) => ({ side, part, points: [] as [Piece, number][], edges: [] as [number, number][], near: new Map<string, Int32Array>() })));
     const nodes = new Set<TransformNode>();
     for (const mesh of meshes) {
       const triangles = mesh.getIndices();
@@ -119,21 +122,35 @@ export class ArmClearance {
         const t = [0, 1, 2].map((k) => to.get(triangles[i + k]!)!);
         if (t.every((v) => kinds[v] === "body")) kept.push(...t);
       }
-      const piece: Piece = { mesh, name: mesh.name, corners, indices: Uint32Array.from(kept), turn: turnOf(mesh) };
+      const piece: Piece = { mesh, name: mesh.name, corners, indices: Uint32Array.from(kept), used: [...new Set(kept)], turn: turnOf(mesh) };
       if (kept.length > 0) body.push(piece);
       const placed = new Map<number, number>();
       const armOf = (i: number) => {
         const k = kinds[i]!;
         return typeof k === "string" ? undefined : arms.find((a) => a.side === k.side && a.part === k.part);
       };
+      // The file has a point twice at a seam of the texture: one of them is where both are.
+      const twins = new Map<string, number>();
+      const boneIds = new Map<TransformNode, number>();
+      const idOf = (b: TransformNode): number => boneIds.get(b) ?? boneIds.set(b, boneIds.size).get(b)!;
       kinds.forEach((_, i) => {
         const arm = armOf(i);
-        if (arm) placed.set(i, arm.points.push([piece, i]) - 1);
+        if (!arm) return;
+        const { at, bones, weights, room } = corners[i]!;
+        const key = [at.x, at.y, at.z, room, ...bones.map(idOf), ...weights].join();
+        const known = twins.get(key);
+        placed.set(i, known ?? arm.points.push([piece, i]) - 1);
+        if (known === undefined) twins.set(key, placed.get(i)!);
       });
+      const drawn = new Set<string>();
       for (let i = 0; i < triangles.length; i++) {
         const [a, b] = [to.get(triangles[i]!)!, to.get(triangles[i % 3 === 2 ? i - 2 : i + 1]!)!];
         const arm = armOf(a);
-        if (a < b && arm && arm === armOf(b)) arm.edges.push([placed.get(a)!, placed.get(b)!]);
+        if (a >= b || !arm || arm !== armOf(b)) continue;
+        const edge = [placed.get(a)!, placed.get(b)!] as [number, number];
+        const key = `${arm.side} ${arm.part} ${edge.join()}`;
+        if (!drawn.has(key)) arm.edges.push(edge);
+        drawn.add(key);
       }
       for (const c of corners) for (const b of c.bones) nodes.add(b);
       nodes.add(mesh);
@@ -167,13 +184,14 @@ export class ArmClearance {
     return out;
   }
 
-  private place(piece: Piece, i: number): Vector3 {
+  private place(piece: Piece, i: number, out = new Vector3()): Vector3 {
     const c = piece.corners[i]!;
-    if (c.bones.length === 0) return Vector3.TransformCoordinates(c.at, piece.mesh.getWorldMatrix());
+    if (c.bones.length === 0) return Vector3.TransformCoordinatesToRef(c.at, piece.mesh.getWorldMatrix(), out);
     const { x, y, z } = c.at;
-    const out = Vector3.Zero();
+    out.setAll(0);
     for (let k = 0; k < c.bones.length; k++) {
-      const [m, w] = [this.skinOf(c.inv[k]!, c.bones[k]!), c.weights[k]!];
+      const m = this.skinOf(c.inv[k]!, c.bones[k]!);
+      const w = c.weights[k]!;
       out.x += (x * m[0]! + y * m[3]! + z * m[6]! + m[9]!) * w;
       out.y += (x * m[1]! + y * m[4]! + z * m[7]! + m[10]!) * w;
       out.z += (x * m[2]! + y * m[5]! + z * m[8]! + m[11]!) * w;
@@ -183,60 +201,87 @@ export class ArmClearance {
 
   /** The figure as posed now; each side's hand and forearm. */
   read(): Record<ArmPart, readonly [Reading, Reading]> {
-    for (const n of this.nodes) fresh(n);
+    const surfaces = this.surfaces();
+    const [left, leftFore, right, rightFore] = this.arms.map((a) => this.reading(a, surfaces)) as [Reading, Reading, Reading, Reading];
+    return { hand: [left, right], fore: [leftFore, rightFore] };
+  }
+
+  /** `read`'s hands alone, for a test that asks for nothing else: the forearms are most of an arm's points. */
+  hands(): readonly [Reading, Reading] {
+    const surfaces = this.surfaces();
+    const [left, right] = this.arms.filter((a) => a.part === "hand").map((a) => this.reading(a, surfaces)) as [Reading, Reading];
+    return [left, right];
+  }
+
+  /** The body's pieces as posed now. */
+  private surfaces(): Posed[] {
+    const done = new Set<TransformNode>();
+    for (const n of this.nodes) fresh(n, done);
     this.posed.clear();
     const mirrored = (p: Piece): boolean => p.turn * (p.corners[0]!.bones[0] ? mirrorOf(p) : p.mesh.getWorldMatrix().determinant()) < 0;
-    const surfaces = this.body.map((p) => {
-      const used = [...new Set(p.indices)];
+    const at = new Vector3();
+    return this.body.map((p, i) => {
       const positions = new Float32Array(p.corners.length * 3);
       const box = [new Vector3(Infinity, Infinity, Infinity), new Vector3(-Infinity, -Infinity, -Infinity)] as const;
-      for (const i of used) {
-        const at = this.place(p, i);
-        box[0].minimizeInPlace(at);
-        box[1].maximizeInPlace(at);
-        positions.set(at.asArray(), i * 3);
+      for (const v of p.used) {
+        const point = this.place(p, v, at);
+        box[0].minimizeInPlace(point);
+        box[1].maximizeInPlace(point);
+        positions[v * 3] = point.x;
+        positions[v * 3 + 1] = point.y;
+        positions[v * 3 + 2] = point.z;
       }
-      // Mirrored into the scene, the triangles are turned back so the front stays the front.
-      const indices = p.indices.slice();
-      if (mirrored(p)) for (let i = 0; i < indices.length; i += 3) [indices[i + 1], indices[i + 2]] = [indices[i + 2]!, indices[i + 1]!];
-      const surface = new Surface({ positions, indices }, this.last.get(p));
-      this.last.set(p, surface);
-      return { name: p.name, surface, box, shell: !p.mesh.skeleton || SHELL.test(p.name) };
+      let built: Surface | undefined;
+      const build = (): Surface => {
+        // Mirrored into the scene, the triangles are turned back so the front stays the front.
+        const indices = mirrored(p) ? p.indices.slice() : p.indices;
+        if (indices !== p.indices) for (let k = 0; k < indices.length; k += 3) [indices[k + 1], indices[k + 2]] = [indices[k + 2]!, indices[k + 1]!];
+        built = new Surface({ positions, indices }, this.last.get(p));
+        this.last.set(p, built);
+        return built;
+      };
+      // Made when it is first asked: a piece no arm comes near is only its box.
+      return { id: `${i}`, name: p.name, surface: () => built ?? build(), box, shell: !p.mesh.skeleton || SHELL.test(p.name) };
     });
-    const readings = this.arms.map((a): Reading => {
-      let [depth, into, of, gap] = [0, "", "", Infinity];
-      const at = a.points.map(([piece, i]) => this.place(piece, i));
-      if (a.part === "fore") pressSleeve(at, this.joints[a.side]);
-      for (const { name, surface } of surfaces.filter((s) => s.shell))
-        for (const [i, j] of a.edges) {
-          const [p, q] = [at[i]!, at[j]!];
-          const d = q.subtract(p);
-          const hit = surface.cast([p.x, p.y, p.z], [d.x, d.y, d.z]);
-          if (!hit || hit.t > 1) continue;
-          const deep = Math.min(surface.nearest(p.x, p.y, p.z)!.distance, surface.nearest(q.x, q.y, q.z)!.distance);
+  }
+
+  private reading(a: Arm, surfaces: readonly Posed[]): Reading {
+    let [depth, into, of, gap] = [0, "", "", Infinity];
+    const at = a.points.map(([piece, i]) => this.place(piece, i));
+    if (a.part === "fore") pressSleeve(at, this.joints[a.side]);
+    for (const { name, surface } of surfaces.filter((s) => s.shell))
+      for (const [i, j] of a.edges) {
+        const [p, q] = [at[i]!, at[j]!];
+        const d = q.subtract(p);
+        const hit = surface().cast([p.x, p.y, p.z], [d.x, d.y, d.z]);
+        if (!hit || hit.t > 1) continue;
+        const deep = Math.min(surface().nearest(p.x, p.y, p.z)!.distance, surface().nearest(q.x, q.y, q.z)!.distance);
+        gap = 0;
+        if (deep >= depth) [depth, into, of] = [Math.max(deep, 1e-4), name, a.points[i]![0].name];
+      }
+    const lastNear = surfaces.map((s) => a.near.get(s.id) ?? a.near.set(s.id, new Int32Array(at.length).fill(-1)).get(s.id)!);
+    for (const [k, p] of at.entries()) {
+      for (const [i, s] of surfaces.entries()) {
+        // No nearer than its box, and in nothing outside it.
+        const off = offBox(p, s.box);
+        if (off > 0 && off >= gap) continue;
+        const near = s.surface().nearest(p.x, p.y, p.z, lastNear[i]![k]!)!;
+        lastNear[i]![k] = s.surface().triangle;
+        if (s.shell) gap = Math.min(gap, near.distance);
+        // Behind the nearest cloth, and out through it on the way aside: over a waistband only the first holds.
+        else if (near.outside || near.rim || s.surface().cast([p.x, p.y, p.z], [a.side === 0 ? -1 : 1, 0, 0])?.front !== false) gap = Math.min(gap, near.distance);
+        else {
           gap = 0;
-          if (deep >= depth) [depth, into, of] = [Math.max(deep, 1e-4), name, a.points[i]![0].name];
-        }
-      for (const [k, p] of at.entries()) {
-        for (const s of surfaces) {
-          // No nearer than its box, and in nothing outside it.
-          const off = offBox(p, s.box);
-          if (off > 0 && off >= gap) continue;
-          const near = s.surface.nearest(p.x, p.y, p.z)!;
-          if (s.shell) gap = Math.min(gap, near.distance);
-          // Behind the nearest cloth, and out through it on the way aside: over a waistband only the first holds.
-          else if (near.outside || near.rim || s.surface.cast([p.x, p.y, p.z], [a.side === 0 ? -1 : 1, 0, 0])?.front !== false) gap = Math.min(gap, near.distance);
-          else {
-            gap = 0;
-            if (near.distance > depth) [depth, into, of] = [near.distance, s.name, a.points[k]![0].name];
-          }
+          if (near.distance > depth) [depth, into, of] = [near.distance, s.name, a.points[k]![0].name];
         }
       }
-      return { depth, into, of, gap };
-    });
-    return { hand: [readings[0]!, readings[2]!], fore: [readings[1]!, readings[3]!] };
+    }
+    return { depth, into, of, gap };
   }
 }
+
+/** A piece of the body as it stands in a pose, and the box round it. */
+interface Posed { readonly id: string; readonly name: string; readonly surface: () => Surface; readonly box: readonly [Vector3, Vector3]; readonly shell: boolean }
 
 /** The sign of the skinning of a piece: the file's mirror is on the bones' nodes. */
 const mirrorOf = (p: Piece): number => {

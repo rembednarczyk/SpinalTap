@@ -5,7 +5,6 @@ import { NEON } from "../src/npr/neon-look";
 import { INK_MARK, PAINTED_INK } from "../src/npr/painted-ink";
 import { PAINT_MARK } from "../src/npr/paint-look";
 import { MURAL, MURAL_HIGH, MURAL_LAMP_GLSL, muralPaint } from "../src/npr/wall-mural";
-import { townAlpha } from "../src/npr/town-mark";
 import { PAINTED } from "../src/npr/wall-paint";
 import { WORN, WORN_LITE } from "../src/npr/wall-wear";
 import { MURAL_MARK, WORN_MARK, muralMark, wallAlpha } from "../src/npr/worn-mark";
@@ -31,7 +30,7 @@ const close = (a: readonly number[], b: readonly number[], digits = 9) => a.forE
 
 describe("the mark of the picture", () => {
   const is = glslProgram(`bool own(vec2 meta) {\n  return ${muralMark("meta")};\n}\n`);
-  const at = (x: number, y: number, a = 1) => is.call("own", [[x, y]], { vColor: [1, 1, 1, a] }).value;
+  const at = (x: number, y: number) => is.call("own", [[x, y]]).value;
   it("is its own: none of the electronics' beside it, whatever the building's seed, and no wall's, whose first number is over it", () => {
     const y = WORN_MARK * MURAL_MARK;
     expect([at(0, y + 0.001), at(0, y + 0.999), at(0.49, y + 0.5)]).toEqual([true, true, true]);
@@ -41,14 +40,6 @@ describe("the mark of the picture", () => {
     for (const storey of [2.6, 3, 3.6]) for (const seed of [0.01, 0.5, 0.99]) {
       const [x, z] = wallMeta(storey, 3, 1, seed);
       expect(at(x, z + y), `${storey} ${seed}`).toBe(false);
-    }
-  });
-
-  it("is not a worn wall's of the city, whose attic has the same numbers: that one stays whole", () => {
-    for (const of of ["plaster", "concrete"] as const) for (const [state, floors] of [[0.25, 0], [1, 3], [2, 15]] as const) {
-      const a = townAlpha(state, of, floors);
-      expect([at(T0, T1 + WORN_MARK * MURAL_MARK, a), at(T0, T1 + WORN_MARK * MURAL_MARK)]).toEqual([false, true]);
-      for (const defines of [FULL, [WORN, WORN_LITE]]) expect(pixel({ picture: () => [0, 0, 0, 0], with: { vColor: [0.75, 0.6, 0.75, a] } }, defines)).toHaveLength(4);
     }
   });
 });
@@ -88,7 +79,7 @@ describe("the picture on the wall", () => {
   });
 
   it("is no worn wall's shade in the dusk but lit whole, as a monument is", () => {
-    const [own, trim] = [OWN, [T0, T1 + WORN_MARK * 8]].map((vUV2) => glslProgram(functionText(TOON_FRAGMENT, "float duskMonument("), [WORN]).call("duskMonument", [vUV2], { vColor: [1, 1, 1, 1] }).value);
+    const [own, trim] = [OWN, [T0, T1 + WORN_MARK * 8]].map((vUV2) => glslProgram(functionText(TOON_FRAGMENT, "float duskMonument("), [WORN]).call("duskMonument", [vUV2]).value);
     expect([own, trim]).toEqual([1, 0]);
   });
 
