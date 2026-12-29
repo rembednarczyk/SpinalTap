@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/999399459739/scratchpad/pm/p3a3w; /home/user/bin/seki-heavy timeout 900 node koszt.mjs "weather=rain&look=full,elewacje&crowd=off&traffic=off&quality=high" 1280 720 targ4d,doki1d 2>&1 | grep "%"

@@ -19,6 +19,6 @@ Gorzej: bufory +9% (dane przeszły ze sterty), pełne odśmiecanie zdarza się t
 
 **Dowód.** Testy padają bez zmiany; mutacje: przeżywa 1, równoważna (pusta siatka). Utrata kontekstu, wczytanie w innej dzielnicy i nowa gra obejrzane w przeglądarce; zmiana jakości przeładowuje stronę.
 
-**Obraz:** zgodności co do piksela nie udowodniono, bo hologramy i lampiony ruszają się same. W 16 kadrach poza maską tego ruchu różni się 1-463 pikseli na 518 tys.
+**Obraz:** w 16 kadrach poza maską ruchu różni się 1-463 pikseli na 518 tys. Kontrola powtórzyła trzy kadry z zatrzymanym zegarem shaderów (640×360): Rynek co do piksela taki sam, a na dachu i parkingu różnica (1093 i 975 pikseli) jest taka jak między dwoma przebiegami main (1110 i 949) i w tych samych miejscach.
 
-**DO DECYZJI: złoty hash gruntu** w `map-ground-golden.test.ts`: `8af61db2` → `31374391`. Siatka trzyma liczby w 32 bitach, jak karta. Kod z main z liczbami zaokrąglonymi do 32 bitów daje ten sam nowy hash. Bez tej zmiany bramki są czerwone.
+**Złoty hash gruntu** w `map-ground-golden.test.ts`: `8af61db2` → `31374391`, zmieniony ręcznie po niezależnej kontroli. Siatka trzyma liczby w 32 bitach, jak karta: kod z main zaokrąglony do 32 bitów daje ten sam nowy hash, indeksy, siatki i liczba wierzchołków bez zmian, pozycje różnią się najwyżej o 0,12 mm.
