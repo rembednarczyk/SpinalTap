@@ -1,0 +1,116 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-reka-mut2.json",
+ "ref": "HEAD",
+ "sha": "6f482ea2bd22dd770aa5a93aa20924f547e680de",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "G-2237: wstawanie jak na main",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 166,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > knocked out again on the way up and woken before it lies, it gets up on from there (G-2237) seki, 0.8 s into getting up, for 0.3 s: AssertionError: in a frame: expected 0.349927105604126 to be less than 0.075"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "fd9fa4df05dff98a"
+  },
+  {
+   "name": "G-2193: dłonie jak na main",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 60,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) seki: on the ground lying, never in it falling or getting up: AssertionError: falling: expected -0.019967370453390698 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "db01de2bc576eff3"
+  },
+  {
+   "name": "G-2193: leżący w teście skóry",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 53,
+    "failedFiles": [
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-skin.test.ts > the skin of one lying is on the ground (G-2193) tetsu, prone: AssertionError: the left hand into it, J_Bip_L_Thumb3: expected -0.03847972516104109 to be greater than -0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "cb682992932d0c3a"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola reka 2",
+  "mutacje": [
+   {
+    "nazwa": "G-2237: wstawanie jak na main",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "  if (unconscious) {\n    rise.w = 1 - withKnockout(1 - rise.w, before, rig.knockout);\n    rise.at = rig.time - rise.e;\n    rise.out = { at: rig.time, w: rise.w };\n  } else {\n    rise.e = rig.time - rise.at;\n    const w = smooth(Math.min(rise.e / RISE_IN, (WAKE_RISE - rise.e) / RISE_OUT));\n    rise.w = rise.out ? rise.out.w + (w - rise.out.w) * smooth((rig.time - rise.out.at) / AGAIN) : w;\n  }\n",
+    "zamiana": "  if (unconscious) rise.w = 1 - withKnockout(1 - rise.w, before, rig.knockout);\n  else {\n    rise.e = rig.time - rise.at;\n    rise.w = smooth(Math.min(rise.e / RISE_IN, (WAKE_RISE - rise.e) / RISE_OUT));\n  }\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2193: dłonie jak na main",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "  handsOverGround(rig, dt, alive);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2193: leżący w teście skóry",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "  handsOverGround(rig, dt, alive);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   }
+  ]
+ }
+}
