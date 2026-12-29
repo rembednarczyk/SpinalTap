@@ -21,8 +21,8 @@ const poison = <T,>(): T => new Proxy({}, { get: () => { throw new Error(BOOM); 
 /** An object whose `field` throws; the rest of it reads as ever. */
 const spoil = <T extends object>(of: T, field: keyof T): T => Object.defineProperty({ ...of }, field, { get: () => { throw new Error(BOOM); }, enumerable: true });
 
-const start = (): Game => {
-  const game = mountGame({ seed: 7 });
+const start = (touch = false): Game => {
+  const game = mountGame({ seed: 7, touch });
   run(() => game.session.newGame());
   game.step(1);
   fillBag(game.session);
@@ -188,6 +188,65 @@ describe("a part of the UI that throws as it draws (G-2190)", () => {
     run(() => patchUi(game.ui, { dialogue: poison() }));
     expect(game.ui.getState().dialogue).toBeNull();
     expect(game.session["c"].panels.anyOpen("blocksControl")).toBe(false);
+  });
+
+  it("the phone's pad that will not draw at all: after the tries its pause alone, and the menu, the save and the way out behind it", () => {
+    const game = start(true);
+    const pad = () => screen.queryByTestId("touch-controls");
+    const button = () => screen.queryByTestId("touch-pause");
+    expect(pad()!.contains(button())).toBe(true);
+    const { phone } = game.ui.getState();
+    run(() => patchUi(game.ui, { phone: spoil(phone, "unread") }));
+    expect(pad()).toBeNull();
+    for (let i = 0; i < PART_RETRIES; i++) wait(PART_RETRY_MS);
+    expect(pad()).toBeNull();
+    expect(button()!.closest(".touch__top")!.closest(".ui-layer--touch")).not.toBeNull();
+    fireEvent.click(button()!);
+    expect(screen.queryByTestId("pause-menu")).not.toBeNull();
+    // Gone under the menu, as the pad is, and back after it.
+    expect(button()).toBeNull();
+    run(() => game.session.resume());
+    fireEvent.click(button()!);
+    expect(game.session.screen).toBe("paused");
+    run(() => patchUi(game.ui, { phone }));
+    run(() => game.session.newGame());
+    game.step(1);
+    expect(game.session.screen).toBe("playing");
+  });
+
+  it("a way out that throws too: the rest of the page stands, and the error is told", () => {
+    const game = start();
+    const told: unknown[] = [];
+    const queue = globalThis.queueMicrotask;
+    vi.spyOn(globalThis, "queueMicrotask").mockImplementation((f) => queue(() => {
+      try {
+        f();
+      } catch (error) {
+        told.push(error);
+      }
+    }));
+    game.session["c"].wait.closeWait = () => {
+      throw new Error("no way out");
+    };
+    run(() => game.session.intents.openWait());
+    expect(() => run(() => patchUi(game.ui, { wait: poison() }))).not.toThrow();
+    expect(hud()).not.toBeNull();
+    expect(document.querySelector(".toasts")).not.toBeNull();
+    return Promise.resolve().then(() => expect(told).toEqual([new Error("no way out")]));
+  });
+
+  it("a talk that will not draw half way through it starts over with the next one", () => {
+    const game = start();
+    const { session, ui } = game;
+    run(() => openPanel(session, "dialogue"));
+    const first = ui.getState().dialogue!;
+    run(() => session.intents.choose(0));
+    expect(ui.getState().dialogue!.lines).not.toEqual(first.lines);
+    run(() => patchUi(ui, { dialogue: poison() }));
+    expect(session.narrative.inConversation).toBe(false);
+    game.step(1);
+    run(() => openPanel(session, "dialogue"));
+    expect(ui.getState().dialogue!.lines).toEqual(first.lines);
   });
 
   it("the pause: back to the game, and the next press opens it", () => {

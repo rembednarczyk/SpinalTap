@@ -260,6 +260,18 @@ describe("the arrows and the pad come to what stands beside the windows (G-2182)
     expect(reloads.sort()).toEqual([...own].sort());
   });
 
+  it("down from the notice comes back to the button the focus left the window by (G-2191)", () => {
+    const game = start();
+    run(() => game.session.intents.openWait());
+    run(() => patchUi(game.ui, { mapUpdated: true }));
+    const stop = screen.getByTestId("wait-window").querySelector<HTMLElement>("button:not([disabled])")!;
+    stop.focus();
+    pad("ArrowUp");
+    expect(document.activeElement).toBe(reload());
+    pad("ArrowDown");
+    expect(document.activeElement).toBe(stop);
+  });
+
   it("the answers keep up and down, round both ends, with the notice up (G-2191)", () => {
     const game = start();
     run(() => patchUi(game.ui, { mapUpdated: true }));

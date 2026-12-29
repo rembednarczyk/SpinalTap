@@ -5,7 +5,7 @@ import { useT } from "./i18n/use-t";
 import { CharacterScreen } from "./menus/character-screen";
 import { ShopPanel } from "./shop/shop-panel";
 import { LootPanel } from "./loot/loot-panel";
-import { TouchControls } from "./touch/touch-controls";
+import { TouchControls, TouchPause } from "./touch/touch-controls";
 import type { TouchPadSink } from "./touch/touch-pad-sink";
 import type { UiIntents } from "./intents";
 import { DeathScreen } from "./menus/death-screen";
@@ -63,7 +63,7 @@ const Screens = ({ touch, version }: { touch: TouchPadSink | undefined; version:
   const stopped = (error: unknown) => <StoppedScreen error={String(error)} version={version} />;
   return (
     <>
-      <Part id="touch">{touch && playing && !blocked && !menu && <TouchControls pad={touch} />}</Part>
+      <Part id="touch" instead={() => <TouchPause />}>{touch && playing && !blocked && !menu && <TouchControls pad={touch} />}</Part>
       {touch && <div className="rotate-hint">{t("touch.rotate")}</div>}
       <Part id="hud">{screen !== "title" && screen !== "loading" && !menu && <Hud touch={touch} />}</Part>
       <Part id="toasts">{!menu && <Toasts />}</Part>
