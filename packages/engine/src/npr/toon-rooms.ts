@@ -210,6 +210,10 @@ vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 a
   float wide = front && fract(seed * 3.1) <= 0.5 ? bay * 2.0 : bay;
   float c = floor(q.x / wide);
   bool pond = front && pondPane(meta, c);
+  if (pond && pondDoor(q)) {
+    glow = 0.0;
+    return wall * 0.1 + vec3(0.008, 0.008, 0.014);
+  }
   float show = pond ? 1.0 - smoothstep(${f(POND.near)}, ${f(POND.far)}, dist) : 1.0 - smoothstep(${f(L.near)}, ${f(L.far)}, dist);
   if (show <= 0.0 && !pond) return glass.rgb;
   float row = q.y < ground ? 0.0 : floor((q.y - ground) / storey) + 1.0;

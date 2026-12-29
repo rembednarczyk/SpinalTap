@@ -19,6 +19,10 @@ export const POND = {
   carp: [1.65, 0.9],
   /** How far past the pane's edge a carp's middle goes before it comes in at the other one (m): out of sight, tail and all. */
   past: 0.8,
+  /** The bar's door between its windows, in the wall's own metres: its middle along it, its frame's half width and its frame's top. The frame has no underside, so the wall in it shows as a slit over the door: dark, not water. */
+  door: { u: 10.8, half: 1.24, top: 1.76 },
+  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; and how much more light its water gives there: the panes seen edge on are darker than the bar's light was. */
+  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gain: 0.6 },
 } as const;
 
 /** The seconds the fish swim by. */
@@ -34,13 +38,16 @@ bool pondPane(vec2 meta, float c) {
   return c < ${f(POND.panes - 0.5)} && fract(fract(meta.y) * 256.0) < ${f((POND.spot + 0.5) / 2)};
 }
 
+/** Is this place of the wall in the frame of the bar's door? */
+bool pondDoor(vec2 q) { return abs(q.x - ${f(POND.door.u)}) < ${f(POND.door.half)} && q.y < ${f(POND.door.top)}; }
+
 /** How far a point is out of a carp's outline, about; p from its middle, its nose at +x, beat = its tail's. */
 float pondCarp(vec2 p, float beat) {
   p.y += sin(p.x * 7.0 - beat * 5.0) * 0.02;
   float body = length(p * vec2(1.0, 2.5)) - 0.17;
   vec2 q = p + vec2(0.23, 0.0);
   float tail = max(abs(q.y) * 1.2 - (0.10 - q.x * 0.9) * 0.5, abs(q.x) - 0.085);
-  float fin = max(abs(p.x + 0.02) - 0.07, abs(p.y - 0.075 + p.x * 0.25) - 0.03);
+  float fin = max(abs(p.x - 0.011 + p.y * 0.6) - (0.105 - p.y) * 1.1, 0.03 - p.y) * 0.6;
   return min(min(body, tail), fin);
 }
 
@@ -90,7 +97,7 @@ vec3 pondWater(vec2 q, vec2 s, vec2 size, float id, float px, float dist, float 
   vec2 r = vec2(q.x / 0.12, q.y / 0.22 - t * 1.4);
   float string2 = hash(vec2(floor(r.x), 5.0 + id));
   vec2 one = vec2(fract(r.x) - 0.5, fract(r.y + string2 * 7.0) - 0.5) * vec2(0.12, 0.22);
-  col += step(0.86, string2) * cut(-0.006, -abs(length(one) - 0.022), px) * vec3(0.4, 0.9, 1.0);
+  col += step(0.86, string2) * cut(-0.006, -abs(length(one) - 0.029), px) * vec3(0.4, 0.9, 1.0);
   return mix(flat2, col, show);
 }
 `;

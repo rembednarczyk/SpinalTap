@@ -51,10 +51,12 @@ const at = (q: readonly [number, number], { meta = WATER, dist = 6, night = 1, t
 };
 const luma = (c: readonly number[]): number => 0.299 * c[0]! + 0.587 * c[1]! + 0.114 * c[2]!;
 const mean = (list: readonly (readonly number[])[]): number[] => [0, 1, 2].map((i) => list.reduce((s, c) => s + c[i]!, 0) / list.length);
-/** The glass of the shop front `c`, on a grid. */
+/** Is this place in the frame of the bar's door, dark whatever stands behind it? */
+const inDoor = (x: number, y: number): boolean => Math.abs(x - POND.door.u) < POND.door.half && y < POND.door.top;
+/** The glass of the shop front `c` beside the door, on a grid. */
 const pane = (c: number, from: From = {}, grain = 0.4): Seen[] => {
   const out: Seen[] = [];
-  for (let x = 0.15; x < WIDE; x += grain) for (let y = 0.55; y < 3.4; y += grain) out.push(at([c * WIDE + x, y], from));
+  for (let x = 0.15; x < WIDE; x += grain) for (let y = 0.55; y < 3.4; y += grain) if (!inDoor(c * WIDE + x, y)) out.push(at([c * WIDE + x, y], from));
   return out.filter((s) => s.mask > 0.5);
 };
 /** How much the picture of the middle window changes in four seconds, seen from `dist`. */
@@ -158,7 +160,7 @@ describe("the water behind the panes", () => {
         const q = [(c + 0.3) * wide, 1.7] as const;
         if (at(q, { meta: off! }).glow > 0) continue;
         dark++;
-        const seen = [0.2, 0.3, 0.4, 0.6, 0.7, 0.8].flatMap((x) => [1.2, 2.1].map((y) => at([(c + x) * wide, y], { meta: on! })));
+        const seen = [0.2, 0.3, 0.4, 0.6, 0.7, 0.8].flatMap((x) => [1.2, 2.1].flatMap((y) => (inDoor((c + x) * wide, y) ? [] : [at([(c + x) * wide, y], { meta: on! })])));
         expect(seen.every((s) => s.mask > 0.5 && s.glow === 1), `${bin} ${c}`).toBe(true);
         expect(luma(mean(seen.map((s) => s.now))), `${bin} ${c}`).toBeGreaterThan(0.35);
       }
