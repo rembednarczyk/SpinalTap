@@ -8,8 +8,9 @@ import { NEON, NEON_GLSL } from "../src/npr/neon-look";
 import type { ToonMaterials } from "../src/npr/toon-material";
 import { SUPER_MARK } from "../src/npr/toon-panes";
 import type { BabylonRenderer, RendererOptions } from "../src/renderer/babylon-renderer";
-import { FLIGHT, flightAt, neonAt } from "../src/renderer/koi-carp/carp-flight";
+import { FLIGHT, flightAt, neonAt, waveAt } from "../src/renderer/koi-carp/carp-flight";
 import { planCarp } from "../src/renderer/koi-carp/carp-sculpture";
+import { LONG, REST } from "../src/renderer/koi-carp/carp-shape";
 import { KoiCarp, KoiCarpPlace } from "../src/renderer/koi-carp/koi-carp";
 import { isKoiSign } from "../src/renderer/koi-sign";
 import type { Stage } from "../src/renderer/stage";
@@ -91,6 +92,18 @@ describe("the carp by the game's clock", () => {
   });
 });
 
+describe("its meshes", () => {
+  it("are made to be written again, white until their first light, and only the metal has the fronts' own marks", () => {
+    const { scene, materials } = (worlds.high ??= world("high"));
+    last?.dispose();
+    last = new KoiCarp(scene, materials, false);
+    const [metal, tubes] = [mesh(scene, "koi-carp-metal"), mesh(scene, "koi-carp-tubes")];
+    for (const m of [metal, tubes]) expect([m.getVertexBuffer("position")!.isUpdatable(), m.getVertexBuffer("color")!.isUpdatable()]).toEqual([true, true]);
+    expect(data(tubes, "color")).toEqual(new Array(4 * tubes.getTotalVertices()).fill(1));
+    expect([metal.isVerticesDataPresent("uv2"), tubes.isVerticesDataPresent("uv2")]).toEqual([true, false]);
+  });
+});
+
 describe("the hours of the hologram", () => {
   it("fades from a daylight of a quarter to nothing at a half, at dusk and at dawn alike, its light on the street with it", () => {
     const c = made();
@@ -166,6 +179,13 @@ describe("the wave in the neon", () => {
     c.run(-1.2);
     const now = data(c.metal, "color");
     const i = Array.from({ length: p.length / 3 }, (_, v) => v).reduce((a, b) => (now[4 * b]! - still[4 * b]! > now[4 * a]! - still[4 * a]! ? b : a));
+    // Each scale has the wave's light of its own place between the nose and the tail.
+    const [nose, tail] = [REST.point(0)[0], REST.point(LONG)[0]];
+    const off = Array.from({ length: p.length / 3 }, (_, v) => {
+      const k = waveAt(flightAt(LEFT - 1.2, false), (nose - data(c.metal, "position")[3 * v]!) / (nose - tail));
+      return k > 0.02 ? Math.abs(now[4 * v]! - still[4 * v]! * (1 + 1.1 * k) - 0.16 * k) : 0;
+    });
+    expect(Math.max(...off)).toBeLessThan(1e-4);
     expect(now.slice(4 * i, 4 * i + 3)).toEqual([[2.1, 0.16], [1.55, 0.045], [1.4, 0.02]].map(([times, glow], k) => near(still[4 * i + k]! * times! + glow!, 1)));
     c.run(0.4);
     expect(more(300, 330)).toBeLessThan(1e-6);
@@ -173,6 +193,19 @@ describe("the wave in the neon", () => {
     const day = data(c.metal, "color");
     c.run(-1.2);
     expect(apart(data(c.metal, "color"), day)).toBe(0);
+  });
+
+  it("writes the scales' paint for the wave by night, and by day not at all", () => {
+    const writes = (daylight: number): number => {
+      const c = made();
+      c.carp.setDaylight(daylight);
+      let n = 0;
+      const own = c.metal.updateVerticesData.bind(c.metal);
+      c.metal.updateVerticesData = ((kind: string, d: Float32Array) => (kind === "color" && n++, own(kind, d))) as Mesh["updateVerticesData"];
+      c.run(-1.2);
+      return n;
+    };
+    expect([writes(0), writes(1)]).toEqual([1, 0]);
   });
 });
 
@@ -245,6 +278,10 @@ describe("its place in the game", () => {
     expect(tubes.material!.pluginManager?.getPlugin("LightMark") ?? null).not.toBeNull();
     const mat = tubes.material as StandardMaterial;
     expect([mat.disableLighting, mat.backFaceCulling, mat.emissiveColor.asArray()]).toEqual([true, false, [0.16, 0.16, 0.16]]);
+    // Without the look's marks of light its tubes have none: nothing would read it.
+    const bare = spawn({ rooms: true });
+    expect(bare.materials.cityLook.neons).toBeFalsy();
+    expect(mesh(bare.scene, "koi-carp-tubes").material!.pluginManager?.getPlugin("LightMark") ?? null).toBeNull();
     r.despawn(7 as EntityId);
     expect(["koi-carp-metal", "koi-carp-tubes", "koi-carp-holo"].map((n) => scene.getMeshByName(n))).toEqual([null, null, null]);
     expect(["koi-carp-tubes-mat", "koi-carp-holo"].map((n) => scene.getMaterialByName(n))).toEqual([null, null]);
@@ -291,6 +328,12 @@ describe("its light on the walls and the street", () => {
     expect([wall([0, 16, 0], 0), street([0, 0], 0)]).toEqual([[0, 0, 0, 0], [0, 0, 0, 0]]);
   });
 
+  it("has every number of its shader's text written as the card wants it, with a point", () => {
+    const calls = [...KOI_GLOW_GLSL.matchAll(/(?:koiGlowBy|vec3|vec4)\(([^;]*)\)/g)].flatMap(([, own]) => [...own!.matchAll(/(?<![\w.])\d+(?![\w.])/g)].map(([n]) => n));
+    expect(calls).toEqual([]);
+    expect(KOI_GLOW_GLSL).toContain("15.0, 5.0, vec3(1.0, 0.26, 0.2)");
+  });
+
   it("is ice by its head and coral from a third of it on", () => {
     const share = (x: number): number[] => wall([x, 16, 0]).slice(0, 3).map((v) => v / 5);
     // Off the nose along the way it is the nose's: between the two.
@@ -323,18 +366,23 @@ describe("its light on the walls and the street", () => {
   it("is written to each program that shows it, to one made while it swims at once, and once more when it is gone", () => {
     const glow = new KoiGlow();
     const log: Record<string, { w: number; x: number }[]> = { a: [], b: [] };
-    const m = (k: "a" | "b") => ({ setVector4: (name: string, v: { w: number; x: number }) => void (name === "koiGlowFrom" && log[k]!.push({ ...v })) }) as unknown as ShaderMaterial;
+    const ends: number[] = [];
+    const m = (k: "a" | "b") => ({ setVector4: (name: string, v: { w: number; x: number }) => void (name === "koiGlowFrom" ? log[k]!.push({ ...v }) : name === "koiGlowTo" && ends.push(v.x)) }) as unknown as ShaderMaterial;
     glow.apply(m("a"));
     glow.set({ from: [1, 2, 3], to: [4, 5, 6], power: 0.7 });
     glow.apply(m("b"));
     glow.set(null);
     glow.set(null);
     expect([log["a"]!.map((v) => [v.w, v.x]), log["b"]!.map((v) => v.w)]).toEqual([[[0, 0], [0.7, 1], [0, 1]], [0.7, 0]]);
+    expect(ends).toEqual([0, 4, 4, 4, 4]);
   });
 
   it("reaches the walls' programs through the neons' own", () => {
     const c = made();
     const facade = c.materials.get("facade") as unknown as { _vectors4: Record<string, { w: number }> };
+    // A program with the neons' light and without the carp's is told nothing of it.
+    const other = world("high", { ...FULL!, rooms: false }).materials.get("facade") as unknown as typeof facade;
+    expect([other._vectors4["neonAt"] !== undefined, other._vectors4["koiGlowFrom"]]).toEqual([true, undefined]);
     c.run(6);
     expect(facade._vectors4["koiGlowFrom"]!.w).toBe(1);
     c.carp.dispose();

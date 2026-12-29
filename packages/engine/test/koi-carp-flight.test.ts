@@ -38,6 +38,9 @@ describe("when it swims", () => {
     expect(Math.max(...gaps)).toBeLessThan(75);
     expect(Math.max(...gaps)).toBeGreaterThan(72);
     expect(new Set(gaps.map((g) => g.toFixed(2))).size).toBeGreaterThan(100);
+    // One and not two: over an hour there are as many waves begun as there are minutes.
+    const there = Array.from({ length: 60 * 60 * 5 }, (_, i) => flightAt(i / 5, false) !== null);
+    expect(there.filter((on, i) => on && !there[i - 1])).toHaveLength(60);
   });
 
   it("is the same for everybody at the same hour, and not there by day", () => {
