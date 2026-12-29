@@ -44,13 +44,10 @@ float upsampledShade(float d) {
  * plain read has no neighbours to take its anisotropy from and gave the lines stray points: it names the only level there is, so
  * a read is the same wherever it stands and may be left out alone (ADR-0079). WebGL1 cannot, and today's line reads as ever.
  */
-const BUFFER_READS_GLSL = /* glsl */ `${NORMAL_DECODE_GLSL}#if defined(PAINTED_INK) && defined(WEBGL2)
-float depthAt(vec2 uv) { return textureLod(depthSampler, uv, 0.0).r; }
-vec3 normalAt(vec2 uv) { return decodeNormal(textureLod(normalSampler, uv, 0.0)); }
-#else
-float depthAt(vec2 uv) { return texture2D(depthSampler, uv).r; }
-vec3 normalAt(vec2 uv) { return decodeNormal(texture2D(normalSampler, uv)); }
-#endif
+const bufferReads = (read: (sampler: string) => string): string => /* glsl */ `
+float depthAt(vec2 uv) { return ${read("depthSampler")}.r; }
+${NORMAL_DECODE_GLSL}
+vec3 normalAt(vec2 uv) { return decodeNormal(${read("normalSampler")}); }
 `;
 
 /**
@@ -71,7 +68,11 @@ uniform vec4 lineParams;
 uniform vec3 inkColor;
 uniform float inkStrength;
 
-${BUFFER_READS_GLSL}
+#if defined(PAINTED_INK) && defined(WEBGL2)
+${bufferReads((sampler) => `textureLod(${sampler}, uv, 0.0)`)}
+#else
+${bufferReads((sampler) => `texture2D(${sampler}, uv)`)}
+#endif
 #ifdef PAINTED_INK
 ${INK_REACH_GLSL}
 vec4 reach = vec4(0.0);
