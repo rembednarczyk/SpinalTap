@@ -143,6 +143,29 @@ describe("SpringBones: shared collider centres give the old turns (ADR-0079 E3b)
     expect(Math.min(...reads(OldSpringBones.create))).toBeGreaterThan(20);
   });
 
+  it("makes no array for a sphere a joint is tried against (G-2042)", () => {
+    // Taking an array apart asks it for its iterator, as a loop over one does: only the loops' may be left.
+    const arrays = (spheres: number): number => {
+      const { root, nodes } = body();
+      const springs = SpringBones.create(root, { vrm: { ...VRM, colliderGroups: VRM.colliderGroups.map((g) => Array.from({ length: spheres }, () => g).flat()) } })!;
+      springs.update(pose(root, nodes, 0));
+      const own = Array.prototype[Symbol.iterator];
+      let count = 0;
+      Array.prototype[Symbol.iterator] = function (this: unknown[]) {
+        count++;
+        return own.call(this);
+      } as typeof own;
+      try {
+        springs.update(pose(root, nodes, 1));
+      } finally {
+        Array.prototype[Symbol.iterator] = own;
+      }
+      return count;
+    };
+    expect(arrays(1)).toBeGreaterThan(0);
+    expect(arrays(5)).toBe(arrays(1));
+  });
+
   it("in a run where every kind of sphere matters", () => {
     const all = run(OldSpringBones.create, () => ({ vrm: VRM }));
     const kinds: Record<string, (c: VrmCollider) => boolean> = {
