@@ -5,7 +5,7 @@
  * that shard's pace (`filePace`, G-1782). Pure functions, no clock: the times come in. The gate of
  * single tests, which fails the run (ADR-0083), is `gate.ts`.
  */
-import { type Exception, type Gate, gateTests, median, PACE_MIN_MS, type TestTimes } from "./gate.ts";
+import { byCoverage, type Exception, type Gate, gateTests, median, PACE_MIN_MS, type TestTimes } from "./gate.ts";
 
 /** Time of one test file, ms: the whole (import and tests) and the import part of it. */
 export interface FileTime {
@@ -113,7 +113,7 @@ export const gateRuns = (head: readonly TimesFile[], main: readonly (readonly Ti
     mergeTests(head),
     main.filter((run) => Object.keys(mergeTests(run)).length > 0),
     exceptions,
-    head.map((f) => mergeTests([f])),
+    head.flatMap((f) => byCoverage(mergeTests([f]))),
   );
 
 const sum = (t: Times): number => Object.values(t).reduce((s, f) => s + f.ms, 0);

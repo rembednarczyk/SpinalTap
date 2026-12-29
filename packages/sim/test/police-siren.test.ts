@@ -63,6 +63,9 @@ const patrolOnStreet = (sim: Simulation): Entity => {
   throw new Error("no patrol");
 };
 
+/** Where `respond` stops once on its way (s). */
+const HALFWAY = 9;
+
 type Run = {
   /** The steps its siren wailed at on its way, and how many times after it. */
   wails: number[];
@@ -85,8 +88,8 @@ const CROSSING = 2.24 / 2 + 1 + 0.5;
 const near = (sim: Simulation, c: Entity, r: number): (Entity & { vehicle: NonNullable<Entity["vehicle"]> })[] =>
   sim.world.with("vehicle").entities.filter((e) => Math.hypot(e.position.x - c.position.x, e.position.z - c.position.z) < r);
 
-/** Grafa's patrol called `ahead` m along its lane past where it drives, she 20 m past the call: its way there, `most` s at most. */
-const respond = (seed: number, ahead: number, most: number): Run => {
+/** Grafa's patrol called `ahead` m along its lane past where it drives, she 20 m past the call: its way there, `most` s at most; stops once at `HALFWAY`. */
+function* respond(seed: number, ahead: number, most: number): Generator<Run, Run> {
   const sim = game(seed);
   const patrol = patrolOnStreet(sim);
   const p = lanePose(ROUTE, patrol.vehicle!.s + ahead, 5);
@@ -106,6 +109,7 @@ const respond = (seed: number, ahead: number, most: number): Run => {
   const [passed, cut] = [new Set<number>(), new Set<number>()];
   let held = 0;
   for (let i = 0; i < most * 60; i++) {
+    if (i === HALFWAY * 60) yield run;
     sim.step();
     const u = sim.session.police.units[0];
     const c = unitCar(sim);
@@ -133,13 +137,33 @@ const respond = (seed: number, ahead: number, most: number): Run => {
   }
   [run.passed, run.cut] = [passed.size, cut.size];
   return run;
+}
+
+/** Each seed's way to the call 160 m ahead, 26 s at most, run once: the same run for every test that reads it (G-1771). Half of it is a test's of its own (G-2248: whole, it took 14.4 s of 20 on CI). */
+const ways = new Map<number, { readonly going: Generator<Run, Run>; at: IteratorResult<Run, Run> }>();
+const halfWayOf = (seed: number) => {
+  const known = ways.get(seed);
+  if (known) return known;
+  const going = respond(seed, 160, 26);
+  const way = { going, at: going.next() };
+  ways.set(seed, way);
+  return way;
+};
+const wayOf = (seed: number): Run => {
+  const way = halfWayOf(seed);
+  while (!way.at.done) way.at = way.going.next();
+  return way.at.value;
 };
 
-/** Each seed's way to the call 160 m ahead, 26 s at most, run once: the same run for every test that reads it (G-1771). */
-const ways = new Map<number, Run>();
-const wayOf = (seed: number): Run => ways.get(seed) ?? ways.set(seed, respond(seed, 160, 26)).get(seed)!;
-
 describe("the siren of Tessen's cars on calls (ADR-0116 stage 5c)", () => {
+  it.each([9, 3])("on the first half of its way it wails, and hits nothing (seed %i)", (seed) => {
+    const { at } = halfWayOf(seed);
+    expect(at.done).toBe(false);
+    expect(at.value.wails.length).toBeGreaterThan(0);
+    expect(at.value.after).toBe(0);
+    expect(at.value.worst).toBeLessThan(DAMAGE);
+  });
+
   it("wails every SIREN_PERIOD on its way to the call, and drives faster than its lanes' pace (seed 9)", () => {
     const r = wayOf(9);
     const beat = Math.round(SIREN_PERIOD * 60);

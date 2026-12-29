@@ -132,4 +132,40 @@ describe("main's times at its median runner (G-1847)", () => {
       expect(cpuSpeeds(base).get("F")).toBe(1);
     });
   });
+
+  // 29.12, CI run 52541295755: the engine's tests lost their coverage and half their time, and hid that the runner was slow.
+  describe("the tests with coverage and those without, each at a pace of its own (G-2248)", () => {
+    const SIM = Array.from({ length: 40 }, (_, i) => `packages/sim/test/x.test.ts > t ${i}`);
+    const ENGINE = Array.from({ length: 60 }, (_, i) => `packages/engine/test/x.test.ts > t ${i}`);
+    const CHASE = "packages/sim/test/police-chase.test.ts > three cars";
+    const ARMS = "packages/engine/test/arm-clip.test.ts > the cast";
+    const shard = (cpu: string, sim: number, engine: number, extra: Record<string, number> = {}): TimesFile => ({
+      files: {},
+      cpu,
+      tests: Object.fromEntries([...SIM.map((id) => [id, 3000 * sim] as const), ...ENGINE.map((id) => [id, 3000 * engine] as const), ...Object.entries(extra)].map(([id, ms]) => [id, t(ms)])),
+    });
+    const main = Array.from({ length: 5 }, () => [shard("F", 1, 1, { [CHASE]: 10_800, [ARMS]: 14_000 })]);
+
+    it("lets a known test of 15.1 s through on a runner 1.4 times slower, though the engine's tests ran in half their time", () => {
+      const g = gateRuns([shard("S", 1.4, 0.5, { [CHASE]: 15_100 })], main, []);
+      expect(g.scales).toEqual([1.4, 1]);
+      expect(blocking(g)).toEqual([]);
+    });
+
+    it("does not lend the one kind's pace to the other: an engine test of 15.1 s there fails", () => {
+      const g = gateRuns([shard("S", 1.4, 0.5, { [ARMS]: 15_100 })], main, []);
+      expect(blocking(g).map((b) => b.test)).toEqual([ARMS]);
+    });
+
+    it("a shard of one kind alone has one pace", () => {
+      const engine = { files: {}, tests: Object.fromEntries(ENGINE.map((id) => [id, t(3600)])) };
+      expect(gateRuns([engine], main, []).scales).toEqual([1.2]);
+    });
+
+    it("takes a runner's speed from the tests with coverage, whatever the others did on main", () => {
+      const speeds = cpuSpeeds([[shard("S", 1.4, 0.5)], ...main.slice(1)].map((run) => run.map((sh) => ({ tests: sh.tests ?? {}, cpu: sh.cpu! }))));
+      expect(speeds.get("S")).toBeCloseTo(1.4, 3);
+      expect(speeds.get("F")).toBe(1);
+    });
+  });
 });
