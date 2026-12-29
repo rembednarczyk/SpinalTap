@@ -1,0 +1,554 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "d0d00baaf73104ab0fded4a9e24e4b1b57ff586f",
+ "baseline": {
+  "files": 13,
+  "tests": 171,
+  "failedFiles": [
+   "packages/engine/test/ink-reach-pass.test.ts"
+  ],
+  "note": "",
+  "result": "pada",
+  "loadOnly": false,
+  "failed": [
+   "packages/engine/test/ink-reach-pass.test.ts > the passes of the painted ink's tiles draw after the geometry buffer, two of them into the next one's input, off the camera's chain: AssertionError: expected undefined to be '#define ENCODED_NORMALS' // Object.is equality"
+  ]
+ },
+ "rows": [
+  {
+   "name": "zasięg: brzeg obrazu nieważny",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) clears all of a bare wall but the two outer tiles, which look past the picture, however it is turned: AssertionError: 0,0,-1 0, 0: expected 5 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts"
+   ],
+   "key": "cc57892d8660df7b"
+  },
+  {
+   "name": "rozmycie: bez pytania kafla",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur asks one tile of the painted ink's first and reads no share where no floor is near, all of them where one is: AssertionError: 12, 4: expected 0.25000000000000006 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "8b8d43022443e3eb"
+  },
+  {
+   "name": "NO_FLOOR ×0,5",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 114,
+    "failedFiles": [
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach-pass.test.ts > the passes of the painted ink's tiles draw after the geometry buffer, two of them into the next one's input, off the camera's chain: AssertionError: expected undefined to be '#define ENCODED_NORMALS' // Object.is equality",
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) finds a floor where the contact shade's own pixels do, corners too, and none on walls and under ceilings: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [
+    "packages/engine/test/ink-reach-pass.test.ts"
+   ],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts",
+    "packages/engine/test/gbuffer-formats.test.ts",
+    "packages/engine/test/third-frame.test.ts",
+    "packages/engine/test/gpu-pacer.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/frames-in-flight.test.ts"
+   ],
+   "key": "f4e31d31a5bae621",
+   "auto": {
+    "constant": "NO_FLOOR",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "JUDGED_FRAMES ×0,5",
+   "file": "packages/engine/src/renderer/third-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 114,
+    "failedFiles": [
+     "packages/engine/test/ink-reach-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach-pass.test.ts > the passes of the painted ink's tiles draw after the geometry buffer, two of them into the next one's input, off the camera's chain: AssertionError: expected undefined to be '#define ENCODED_NORMALS' // Object.is equality"
+    ]
+   },
+   "baselineFails": [
+    "packages/engine/test/ink-reach-pass.test.ts"
+   ],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts",
+    "packages/engine/test/gbuffer-formats.test.ts",
+    "packages/engine/test/third-frame.test.ts",
+    "packages/engine/test/gpu-pacer.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/frames-in-flight.test.ts"
+   ],
+   "key": "085628359784ab7f",
+   "auto": {
+    "constant": "JUDGED_FRAMES",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "boot-params.ts:142 warunek",
+   "file": "packages/app/src/boot-params.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 58,
+    "failedFiles": [
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/city-cost-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/boot-params.test.ts > bootParams asks nothing of a player's start: AssertionError: expected { reference: false, …(17) } to deeply equal { reference: false, …(17) }",
+     "packages/app/test/city-cost-start.test.ts > the run of the full look's parts on its pages measures the ink without a loading, then a page a look, and tells what each part costs: AssertionError: expected [ Array(7) ] to deeply equal [ '0 full', …(8) ]"
+    ]
+   },
+   "baselineFails": [
+    "packages/engine/test/ink-reach-pass.test.ts"
+   ],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts",
+    "packages/engine/test/gbuffer-formats.test.ts",
+    "packages/engine/test/third-frame.test.ts",
+    "packages/engine/test/gpu-pacer.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/frames-in-flight.test.ts"
+   ],
+   "key": "1bc9f4b6881550c6"
+  },
+  {
+   "name": "city-cost-run.ts:94 argument",
+   "file": "packages/app/src/city-cost-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 93,
+    "failedFiles": [
+     "packages/app/test/city-cost-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-start.test.ts > the run of the full look's parts on its pages measures the ink without a loading, then a page a look, and tells what each part costs: AssertionError: expected [ '0 full' ] to deeply equal [ '0 full', …(8) ]"
+    ]
+   },
+   "baselineFails": [
+    "packages/engine/test/ink-reach-pass.test.ts"
+   ],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts",
+    "packages/engine/test/gbuffer-formats.test.ts",
+    "packages/engine/test/third-frame.test.ts",
+    "packages/engine/test/gpu-pacer.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/frames-in-flight.test.ts"
+   ],
+   "key": "966d00c0d4aae94e"
+  },
+  {
+   "name": "ink-reach-pass.ts:40 argument",
+   "file": "packages/engine/src/npr/ink-reach-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 114,
+    "failedFiles": [
+     "packages/engine/test/ink-reach-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach-pass.test.ts > the passes of the painted ink's tiles draw after the geometry buffer, two of them into the next one's input, off the camera's chain: AssertionError: expected [ false, false, false ] to deeply equal [ false, false, true ]"
+    ]
+   },
+   "baselineFails": [
+    "packages/engine/test/ink-reach-pass.test.ts"
+   ],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts",
+    "packages/engine/test/gbuffer-formats.test.ts",
+    "packages/engine/test/third-frame.test.ts",
+    "packages/engine/test/gpu-pacer.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/frames-in-flight.test.ts"
+   ],
+   "key": "5b6bfa561d674064"
+  },
+  {
+   "name": "ink-reach-pass.ts:50 argument",
+   "file": "packages/engine/src/npr/ink-reach-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 114,
+    "failedFiles": [
+     "packages/engine/test/ink-reach-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach-pass.test.ts > the passes of the painted ink's tiles draw after the geometry buffer, two of them into the next one's input, off the camera's chain: AssertionError: expected undefined to be '#define ENCODED_NORMALS' // Object.is equality"
+    ]
+   },
+   "baselineFails": [
+    "packages/engine/test/ink-reach-pass.test.ts"
+   ],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts",
+    "packages/engine/test/gbuffer-formats.test.ts",
+    "packages/engine/test/third-frame.test.ts",
+    "packages/engine/test/gpu-pacer.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/frames-in-flight.test.ts"
+   ],
+   "key": "5430e6569574fea6"
+  },
+  {
+   "name": "gpu-pacer.ts:50 warunek",
+   "file": "packages/engine/src/renderer/gpu-pacer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 68,
+    "failedFiles": [
+     "packages/app/test/frames-in-flight.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frames-in-flight.test.ts > three frames in flight stay on the street and on the square, and go within a few seconds where the card holds the frame, which is no longer for it (ADR-0079): AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [
+    "packages/engine/test/ink-reach-pass.test.ts"
+   ],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts",
+    "packages/engine/test/gbuffer-formats.test.ts",
+    "packages/engine/test/third-frame.test.ts",
+    "packages/engine/test/gpu-pacer.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/frames-in-flight.test.ts"
+   ],
+   "key": "950f36c96e16e375"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Kreska malowana pyta kafel (ADR-0079): shadery kafli i ich podłączenie",
+  "mutacje": [
+   {
+    "nazwa": "zasięg: brzeg obrazu nieważny",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "if (room < 2.0) return;",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts"
+    ]
+   },
+   {
+    "nazwa": "rozmycie: bez pytania kafla",
+    "plik": "packages/engine/src/npr/contact-shade.ts",
+    "tekst": "reachHere(texel * 0.5).y > 0.0",
+    "zamiana": "reachHere(texel * 0.5).y > 2.0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reads.test.ts"
+    ]
+   },
+   {
+    "nazwa": "NO_FLOOR ×0,5",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "const NO_FLOOR = 0.58;",
+    "zamiana": "const NO_FLOOR = 0.29;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts",
+     "packages/engine/test/gbuffer-formats.test.ts",
+     "packages/engine/test/third-frame.test.ts",
+     "packages/engine/test/gpu-pacer.test.ts",
+     "packages/engine/test/city-cost.test.ts",
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/frames-in-flight.test.ts"
+    ],
+    "auto": {
+     "constant": "NO_FLOOR",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "JUDGED_FRAMES ×0,5",
+    "plik": "packages/engine/src/renderer/third-frame.ts",
+    "tekst": "const JUDGED_FRAMES = 60;",
+    "zamiana": "const JUDGED_FRAMES = 30;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts",
+     "packages/engine/test/gbuffer-formats.test.ts",
+     "packages/engine/test/third-frame.test.ts",
+     "packages/engine/test/gpu-pacer.test.ts",
+     "packages/engine/test/city-cost.test.ts",
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/frames-in-flight.test.ts"
+    ],
+    "auto": {
+     "constant": "JUDGED_FRAMES",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "boot-params.ts:142 warunek",
+    "plik": "packages/app/src/boot-params.ts",
+    "tekst": "first === \"wyglad\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts",
+     "packages/engine/test/gbuffer-formats.test.ts",
+     "packages/engine/test/third-frame.test.ts",
+     "packages/engine/test/gpu-pacer.test.ts",
+     "packages/engine/test/city-cost.test.ts",
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/frames-in-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/app/src/boot-params.ts:142 first === \"wyglad\" → true",
+     "symbol": "costOf"
+    }
+   },
+   {
+    "nazwa": "city-cost-run.ts:94 argument",
+    "plik": "packages/app/src/city-cost-run.ts",
+    "tekst": "  while (end < PAGED[run].variants.length && wordOf(run, end) === wordOf(run, step)) end++;",
+    "zamiana": "  while (end < PAGED[run].variants.length && wordOf(run, 0) === wordOf(run, step)) end++;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts",
+     "packages/engine/test/gbuffer-formats.test.ts",
+     "packages/engine/test/third-frame.test.ts",
+     "packages/engine/test/gpu-pacer.test.ts",
+     "packages/engine/test/city-cost.test.ts",
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/frames-in-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/app/src/city-cost-run.ts:94 end → 0",
+     "symbol": "pageEnd"
+    }
+   },
+   {
+    "nazwa": "ink-reach-pass.ts:40 argument",
+    "plik": "packages/engine/src/npr/ink-reach-pass.ts",
+    "tekst": "    this.tiles = new PostProcess(\"ink-tiles\", \"sekiInkReach\", { engine, camera: null, size, blockCompilation: true });",
+    "zamiana": "    this.tiles = new PostProcess(\"ink-tiles\", \"sekiInkReach\", { engine, camera: null, size, blockCompilation: false });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts",
+     "packages/engine/test/gbuffer-formats.test.ts",
+     "packages/engine/test/third-frame.test.ts",
+     "packages/engine/test/gpu-pacer.test.ts",
+     "packages/engine/test/city-cost.test.ts",
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/frames-in-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/ink-reach-pass.ts:40 true → false",
+     "symbol": "InkReachPass"
+    }
+   },
+   {
+    "nazwa": "ink-reach-pass.ts:50 argument",
+    "plik": "packages/engine/src/npr/ink-reach-pass.ts",
+    "tekst": "GeometryBufferRenderer.NORMAL_TEXTURE_TYPE",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts",
+     "packages/engine/test/gbuffer-formats.test.ts",
+     "packages/engine/test/third-frame.test.ts",
+     "packages/engine/test/gpu-pacer.test.ts",
+     "packages/engine/test/city-cost.test.ts",
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/frames-in-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/ink-reach-pass.ts:50 GeometryBufferRenderer.NORMAL_TEXTURE_TYPE → 0",
+     "symbol": "InkReachPass"
+    }
+   },
+   {
+    "nazwa": "gpu-pacer.ts:50 warunek",
+    "plik": "packages/engine/src/renderer/gpu-pacer.ts",
+    "tekst": "    const can = waiting < (this.mayThird ? this.maxInFlight : Math.min(this.maxInFlight, SLOW_IN_FLIGHT));",
+    "zamiana": "    const can = waiting < (true ? this.maxInFlight : Math.min(this.maxInFlight, SLOW_IN_FLIGHT));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts",
+     "packages/engine/test/gbuffer-formats.test.ts",
+     "packages/engine/test/third-frame.test.ts",
+     "packages/engine/test/gpu-pacer.test.ts",
+     "packages/engine/test/city-cost.test.ts",
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/frames-in-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/gpu-pacer.ts:50 this.mayThird → true",
+     "symbol": "GpuPacer"
+    }
+   }
+  ]
+ }
+}

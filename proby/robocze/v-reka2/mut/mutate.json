@@ -1,0 +1,278 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-reka2/mut.json",
+ "ref": "HEAD",
+ "sha": "93b00997cb0164e49533f177d1c0d00ff5798b9c",
+ "baseline": {
+  "files": 2,
+  "tests": 104,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kazdy niesiony traktowany jak zabity na stojaco",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 104,
+    "failedFiles": [
+     "packages/engine/test/dead-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dead-hands.test.ts > where the hands of the dead are left (G-2193) killed lying, carried off and put down: on the ground again, on her shoulder as the carry has them: AssertionError: expected -0.08035479955080813 to be greater than -0.015"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 91,
+   "tests": [
+    "packages/engine/test/dead-hands.test.ts",
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "fd9b17f6df22234e"
+  },
+  {
+   "name": "dopiero gdy lezy, nie w upadku",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 104,
+    "failedFiles": [
+     "packages/engine/test/dead-hands.test.ts",
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dead-hands.test.ts > the hands of one dead down the knockout's way (G-2193) seki: on the ground lying, never in it on the way down: AssertionError: killed half way up, into it: expected -0.019250906561033815 to be greater than -0.015",
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) seki: on the ground lying, never in it falling or getting up: AssertionError: falling: expected -0.019967370453390698 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/dead-hands.test.ts",
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "d46531e6f42a9eaf"
+  },
+  {
+   "name": "tylko lewa dlon",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 104,
+    "failedFiles": [
+     "packages/engine/test/dead-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dead-hands.test.ts > the hands of one dead down the knockout's way (G-2193) seki: on the ground lying, never in it on the way down: AssertionError: killed in a grab, into it: expected -0.19949170705726826 to be greater than -0.015"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/dead-hands.test.ts",
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "5076aa480aae3e40"
+  },
+  {
+   "name": "tylko prawa dlon",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 104,
+    "failedFiles": [
+     "packages/engine/test/dead-hands.test.ts",
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dead-hands.test.ts > the hands of one dead down the knockout's way (G-2193) seki: on the ground lying, never in it on the way down: AssertionError: killed lying, into it: expected -0.019590354191855924 to be greater than -0.015",
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) seki: on the ground lying, never in it falling or getting up: AssertionError: falling: expected -0.019967370453390698 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/dead-hands.test.ts",
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "4fa262231cd8a19f"
+  },
+  {
+   "name": "bez grubosci dloni",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 104,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) genzo: on the ground lying, never in it falling or getting up: AssertionError: falling: expected -0.011358972048469224 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/dead-hands.test.ts",
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "18f35c023491774d"
+  },
+  {
+   "name": "bez szerokosci postaci",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 104,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) genzo: on the ground lying, never in it falling or getting up: AssertionError: falling: expected -0.021816016473488242 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/dead-hands.test.ts",
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "41e9a202d05a799f"
+  },
+  {
+   "name": "bark bez przesuniecia do przodu",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 104,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) ume: on the ground lying, never in it falling or getting up: AssertionError: falling: expected -0.050631956702394176 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/dead-hands.test.ts",
+    "packages/engine/test/lying-hands.test.ts"
+   ],
+   "key": "2d70a975355916d1"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola reka2",
+  "mutacje": [
+   {
+    "nazwa": "kazdy niesiony traktowany jak zabity na stojaco",
+    "plik": "packages/engine/src/renderer/character-views.ts",
+    "tekst": "if (shoulder !== null && this.deaths.release(v.rig)) {",
+    "zamiana": "if (shoulder !== null) keepHands(v.rig);\n      if (shoulder !== null && this.deaths.release(v.rig)) {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/dead-hands.test.ts",
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dopiero gdy lezy, nie w upadku",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "rig.knockout <= 0 &&",
+    "zamiana": "rig.knockout < 1 &&",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/dead-hands.test.ts",
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tylko lewa dlon",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "for (const side of [0, 1] as const) raiseHand(",
+    "zamiana": "for (const side of [0] as const) raiseHand(",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/dead-hands.test.ts",
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tylko prawa dlon",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "for (const side of [0, 1] as const) raiseHand(",
+    "zamiana": "for (const side of [1] as const) raiseHand(",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/dead-hands.test.ts",
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez grubosci dloni",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "OVER + HAND_THICK - shoulder",
+    "zamiana": "OVER - shoulder",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/dead-hands.test.ts",
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez szerokosci postaci",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": ".multiplyByFloats(build, 1, build)",
+    "zamiana": ".multiplyByFloats(1, 1, 1)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/dead-hands.test.ts",
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bark bez przesuniecia do przodu",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "(at.z + ahead)",
+    "zamiana": "at.z",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/dead-hands.test.ts",
+     "packages/engine/test/lying-hands.test.ts"
+    ]
+   }
+  ]
+ }
+}
