@@ -45,6 +45,13 @@ describe("the state of a house", () => {
     for (const id of ["r18246399", "w66293636"]) expect(marked(kept.find(({ b }) => b.id === id)!.f).at, id).toEqual([]);
   });
 
+  it("is 0 on a public house as high as a tower, which the frame tells by its height", () => {
+    const of = (height: number) => facadeFrame({ ...HOUSE.b, use: "civic", height }, () => null);
+    expect([of(200).style.freeTower, of(12).style.freeTower]).toEqual([true, false]);
+    expect(townState(of(200))).toBe(0);
+    expect(townState(of(12))).toBeGreaterThan(0);
+  });
+
   it("is its district's at its middle, a quarter more or less by its look", () => {
     const c = centroid(HOUSE.b.ring);
     const state = wallStateAt(c.x, c.z);
