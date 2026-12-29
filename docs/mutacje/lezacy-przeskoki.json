@@ -287,6 +287,37 @@
         "packages/engine/test/takedown-clips.test.ts"
       ],
       "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "dwie warstwy w klatce: zdjęta tylko ostatnia",
+      "plik": "packages/engine/src/renderer/clips/lay-frame.ts",
+      "tekst": "(laidX.get(rig) ?? 0) + layFrame(",
+      "zamiana": "layFrame(",
+      "testy": [
+        "packages/engine/test/takedown-clips.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zdjęte przesunięcie zdejmowane znowu",
+      "plik": "packages/engine/src/renderer/clips/lay-frame.ts",
+      "tekst": "  laidX.delete(rig);\n",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/takedown-clips.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "powalenie nie zapisuje przesunięcia w bok",
+      "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+      "tekst": "else layOver(rig, k.frame, k.w);",
+      "zamiana": "else layFrame(rig, k.frame, k.w, \"mix\");",
+      "testy": [
+        "packages/engine/test/takedown-clips.test.ts",
+        "packages/engine/test/lying-jump.test.ts"
+      ],
+      "oczekiwanie": "pada"
     }
   ]
 }
