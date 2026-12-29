@@ -1,0 +1,117 @@
+diff --git a/packages/engine/src/npr/presets.ts b/packages/engine/src/npr/presets.ts
+index c3a642880..4b8e2ba67 100644
+--- a/packages/engine/src/npr/presets.ts
++++ b/packages/engine/src/npr/presets.ts
+@@ -92,6 +92,8 @@ export const PRESETS = {
+   importedCharacter: { base: "#ffffff", ...CHAR },
+   // A coat with loose flaps (`SheetLoose.mesh`): whole flaps turn edge-on to the eye, and the characters' light at the outline filled them with grey.
+   importedCoat: { base: "#ffffff", ...CHAR, rim: "#a58a74", rimStrength: 0.08 },
++  // An apron on chains (`hungMeshes`): cream already, and the characters' light at the outline made its edge, the seam and the pocket's corner one white patch.
++  importedApron: { base: "#ffffff", ...CHAR, rim: "#a58a74", rimStrength: 0.08 },
+   // The backpack (`backpack.ts`): from the front its flap and its trims are edge-on whole, and the characters' light there made them white.
+   pack: { base: "#ffffff", ...CHAR, rimStrength: 0.05 },
+   // The weapons' models (`weapon-mount.ts`).
+diff --git a/packages/engine/src/renderer/file-parts.ts b/packages/engine/src/renderer/file-parts.ts
+index ad6dca885..bb625cf38 100644
+--- a/packages/engine/src/renderer/file-parts.ts
++++ b/packages/engine/src/renderer/file-parts.ts
+@@ -1,4 +1,4 @@
+-import { type SheetSpec, readSheets } from "./sheet-file";
++import { type HungMeshes, type SheetSpec, hungMeshes, readSheets } from "./sheet-file";
+ import { type TissueSpec, readTissue } from "./tissue-file";
+ import { type VrmExpressions, type VrmSprings, isVrm, readGlbJson, readVrmExpressions, readVrmSprings } from "./vrm-meta";
+ 
+@@ -6,14 +6,18 @@ import { type VrmExpressions, type VrmSprings, isVrm, readGlbJson, readVrmExpres
+ export interface FileParts {
+   readonly springs: VrmSprings | null;
+   readonly sheets: readonly SheetSpec[];
++  /** The meshes of those clothes, and the light each has at its outline. */
++  readonly hung: HungMeshes;
+   readonly tissue: TissueSpec | null;
+   readonly expressions: VrmExpressions | null;
+   readonly vrm: boolean;
+ }
+ 
+-export const NO_PARTS: FileParts = { springs: null, sheets: [], tissue: null, expressions: null, vrm: false };
++export const NO_PARTS: FileParts = { springs: null, sheets: [], hung: new Map(), tissue: null, expressions: null, vrm: false };
+ 
+ export const readFileParts = (bytes: ArrayBuffer): FileParts => {
+   const json = readGlbJson(bytes);
+-  return json ? { springs: readVrmSprings(json), sheets: readSheets(json), tissue: readTissue(json), expressions: readVrmExpressions(json), vrm: isVrm(json) } : NO_PARTS;
++  if (!json) return NO_PARTS;
++  const sheets = readSheets(json);
++  return { springs: readVrmSprings(json), sheets, hung: hungMeshes(json, sheets), tissue: readTissue(json), expressions: readVrmExpressions(json), vrm: isVrm(json) };
+ };
+diff --git a/packages/engine/src/renderer/model-library.ts b/packages/engine/src/renderer/model-library.ts
+index 67066d0af..d810f094c 100644
+--- a/packages/engine/src/renderer/model-library.ts
++++ b/packages/engine/src/renderer/model-library.ts
+@@ -250,9 +250,9 @@ export const pluginExtensionFor = (url: string): string | undefined =>
+  * compiles VERTEXCOLOR into the toon shader for any mesh with the buffer, and the albedo is
+  * multiplied by it: `kaito.vrm` carries one of zeros and drew as a black figure (G-474).
+  *
+- * `coats`: the meshes that take `importedCoat` instead of `preset`.
++ * `hung`: the meshes with a light at the outline of their own instead of `preset` (`hungMeshes`).
+  */
+-export const convertModelMaterials = (container: AssetContainer, materials: ToonMaterials, preset: PresetName, vertexColors = true, coats: ReadonlySet<string> = new Set()): void => {
++export const convertModelMaterials = (container: AssetContainer, materials: ToonMaterials, preset: PresetName, vertexColors = true, hung: ReadonlyMap<string, PresetName> = new Map()): void => {
+   const replaced = new Set<unknown>();
+   const groups = new Map<string, AbstractMesh[]>();
+   const dataIds = new Map<object, number>();
+@@ -274,7 +274,7 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
+       continue;
+     }
+     if (source.texture) read.add(source.texture);
+-    const worn = coats.has(mesh.name) ? "importedCoat" : preset;
++    const worn = hung.get(mesh.name) ?? preset;
+     mesh.material = materials.forImported(source.base, source.texture, worn, source);
+     mesh.isPickable = false;
+     const toonSource: ToonSource = { preset: worn, source };
+@@ -469,7 +469,7 @@ export class ModelLibrary {
+           const { texture } = readSourceMaterial(m);
+           if (texture && !mayHaveHoles(spec.url, m.name)) markSolid(texture);
+         }
+-        convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !parts.vrm, new Set(parts.sheets.flatMap((s) => s.loose?.mesh ?? [])));
++        convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !parts.vrm, parts.hung);
+         boxSkinnedMeshes(container.meshes);
+         reportTextures(spec.url, container.textures);
+         const loaded = { container, ...parts, soles: readSoles(container.meshes, isFootBone), armsOut: readArmsOut(container.meshes, { armBoneOf, isHeadBone }) };
+diff --git a/packages/engine/src/renderer/sheet-file.ts b/packages/engine/src/renderer/sheet-file.ts
+index 16933996d..69550b7a7 100644
+--- a/packages/engine/src/renderer/sheet-file.ts
++++ b/packages/engine/src/renderer/sheet-file.ts
+@@ -120,3 +120,21 @@ export const readSheets = (gltf: Json): SheetSpec[] => {
+   const found = (gltf.extras as Json | undefined)?.sheets;
+   return Array.isArray(found) ? found.filter(isSheet) : [];
+ };
++
++/** The presets of the clothes that hang, by the glTF node of their mesh. */
++export type HungMeshes = ReadonlyMap<string, "importedCoat" | "importedApron">;
++
++/**
++ * The meshes of the file's sheets: a coat's by the name its sheet gives, an apron's by its weights, the only ones of eight
++ * bones to a point (four of the still sheet, four of the chains).
++ */
++export const hungMeshes = (gltf: Json, sheets: readonly SheetSpec[]): HungMeshes => {
++  const out = new Map<string, "importedCoat" | "importedApron">();
++  if (sheets.length === 0) return out;
++  const meshes = (gltf.meshes ?? []) as { readonly primitives: { readonly attributes: Json }[] }[];
++  for (const node of (gltf.nodes ?? []) as { readonly name?: string; readonly mesh?: number }[]) {
++    if (node.name && node.mesh !== undefined && meshes[node.mesh]?.primitives.some((p) => "JOINTS_1" in p.attributes)) out.set(node.name, "importedApron");
++  }
++  for (const s of sheets) if (s.loose?.mesh) out.set(s.loose.mesh, "importedCoat");
++  return out;
++};
+diff --git a/packages/engine/test/arm-scene.ts b/packages/engine/test/arm-scene.ts
+index 71952b6db..432030088 100644
+--- a/packages/engine/test/arm-scene.ts
++++ b/packages/engine/test/arm-scene.ts
+@@ -75,7 +75,7 @@ export const armScene = () => {
+     const held = (n: { name: string; parent: unknown } | null): boolean => !!n && n !== (rig.root as unknown) && (/_Hand$/.test(n.name) || held(n.parent as never));
+     const meshes = stage.scene.meshes.filter((m) => under(m) && !own.has(m) && m.isEnabled() && !held(m.parent as never) && !m.name.endsWith("-cane"));
+     // A model back from the pool keeps the names it was made with.
+-    const hips = stage.scene.transformNodes.find((n) => under(n) && n.name.endsWith("J_Bip_C_Hips"))!;
++    const hips = stage.scene.transformNodes.find((n) => under(n) && n.name.endsWith("-J_Bip_C_Hips"))!;
+     const bone = (name: string): TransformNode => stage.scene.transformNodes.find((n) => under(n) && n.name === hips.name.replace("C_Hips", name))!;
+     const bones = (["L", "R"] as const).map((s) => ({ shoulder: bone(`${s}_UpperArm`), elbow: bone(`${s}_LowerArm`), wrist: bone(`${s}_Hand`), knuckle: bone(`${s}_Middle1`) }));
+     const legs = (["L", "R"] as const).map((s) => [bone(`${s}_UpperLeg`), bone(`${s}_LowerLeg`), bone(`${s}_Foot`)]);

@@ -11,7 +11,9 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const page = await b.newPage({ viewport: { width: 640, height: 360 } });
 page.on('crash', () => { console.log('padła strona'); process.exit(1); });
 page.on('pageerror', (e) => console.log('[błąd strony]', e.message)); page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('[konsola]', m.text().slice(0, 300)); });
-await page.addInitScript(() => { const T = 100000, raf = requestAnimationFrame.bind(window); globalThis.__zegar = T; performance.now = () => globalThis.__zegar; const D = 1798000000000; Date.now = () => D; window.requestAnimationFrame = (f) => raf(() => f(globalThis.__zegar)); });
+await page.addInitScript(() => { const P = WebGL2RenderingContext.prototype, g = P.getUniformLocation, u = P.uniform1f, zn = new WeakSet(); globalThis.__zegary = {};
+ P.getUniformLocation = function (p, n) { const l = g.call(this, p, n); if (l && /time|clock/i.test(n)) { zn.add(l); globalThis.__zegary[n] = (globalThis.__zegary[n] ?? 0) + 1; } return l; };
+ P.uniform1f = function (l, v) { return u.call(this, l, l && zn.has(l) ? 0 : v); }; });
 await page.goto(`http://127.0.0.1:${s.address().port}/?seed=3&crowd=off&traffic=off&models=off&weather=clear${look ? `&look=${look}` : ''}${process.argv[5] ? `&${process.argv[5]}` : ''}`);
 const klik = async (n) => { await page.waitForFunction((n) => { const g = [...document.querySelectorAll('[data-testid="title-screen"] button')].find((x) => x.textContent?.trim() === n && !x.disabled); if (g) g.click(); return !!g; }, n, { timeout: 200000, polling: 100 }); };
 await klik('New Game'); await klik('Start');
@@ -24,5 +26,5 @@ for (const [g, lista] of [[22, ['dach', 'rynek', 'parking']]]) {
     const url = await page.evaluate(async ({ oko, cel, seki }) => { const s = window.__seki, kl = () => new Promise((r) => requestAnimationFrame(() => r())); await s.tilesAt(seki.x, seki.z); s.teleport(seki.x, seki.z, 0); s.step(1); s.view(oko, cel);
       let n = 0; const od = s.frames(); while (!(s.frames() > od + 3 && s.citySettled())) { await kl(); if (++n > 6000) throw new Error('nie ustało'); } for (let i = 0; i < 40; i++) await kl(); return s.capture(); }, { oko, cel, seki });
     writeFileSync(join(out, `${k}-${g}.png`), Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')); console.log('kadr', k, g); } }
-const st = await page.evaluate(() => JSON.stringify(window.__seki.state?.().vehicles ?? null)); console.log('koniec', st);
+const st = await page.evaluate(() => JSON.stringify(window.__seki.state?.().vehicles ?? null)); console.log('koniec', st, await page.evaluate(() => JSON.stringify(globalThis.__zegary)));
 await b.close(); s.close();
