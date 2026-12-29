@@ -9,6 +9,7 @@ import { CityKit } from "../src/renderer/city-kit";
 import { parseCityKit } from "../src/renderer/city-kit-data";
 import { mergeCityProps, parseCityProps } from "../src/renderer/city-props";
 import { Fleet, VEHICLE_LOD } from "../src/renderer/vehicle-fleet";
+import { SPARE } from "../src/renderer/vehicle-fleet-buffers";
 import { mirrorCard } from "./fixtures/card-mirror";
 
 /**
@@ -68,7 +69,7 @@ describe("a car written in a fleet's shared mesh (ADR-0079, stage 4)", () => {
     const sent = frame();
     expect(fleet.stats).toMatchObject({ near: 12, far: 1 });
     // Both its versions, the one folded and the one written: its part of the buffer.
-    expect(sent).toBe(scene.getMeshByName("parked")!.getTotalVertices() / 13);
+    expect(sent).toBe(scene.getMeshByName("parked")!.getTotalVertices() / (13 + SPARE.cars));
     expect(frame()).toBe(0);
   });
 
