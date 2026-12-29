@@ -17,7 +17,7 @@ R=[
 ('Przed: 40 m, wycinek 200 px',kad('przed/m40-22.png',D)),('Po: 40 m, deszcz, wycinek',kad('deszcz/m40-22.png',D)),('Po: 40 m, sucho, wycinek',kad('sucho/m40-22.png',D)),
 ('Po: 40 m, cały kadr gry',kad('deszcz/m40-22.png')),('Po: 40 m, niska jakość, wycinek',kad('low/m40-22.png',D)),('Po: 10 m, niska jakość',kad('low/m10-22.png')),
 ('Przed: 10 m, 13:00',kad('przed/m10-13.png')),('Po: 10 m, 13:00',kad('dzien/m10-13.png')),('Po: 40 m, 13:00, wycinek',kad('dzien/m40-13.png',D)),
-]+[(f'Krok {i+1} z 3 (co 7 cm, 25 m), wycinek',kad(f'deszcz/krok{i}-22.png',(550,215,330))) for i in range(3)]+[('Przed: sam ?look=full, 10 m',kad('full-przed/m10-22.png')),('Po: sam ?look=full, 10 m (bez muralu, inne haki lampionów)',kad('full-po/m10-22.png')),('Po: z chodnika, wycinek',kad('deszcz/chodnik-22.png',CH))]
+]+[(f'Krok {i+1} z 3 (co 7 cm, 25 m), wycinek',kad(f'deszcz/krok{i}-22.png',(550,215,330))) for i in range(3)]+[('Przed: sam ?look=full, 10 m',kad('full-przed/m10-22.png')),('Po: sam ?look=full, 10 m (bez zmian, muralu brak)',kad('full-po/m10-22.png')),('Po: z chodnika, wycinek',kad('deszcz/chodnik-22.png',CH))]
 n=(len(R)+2)//3; A=Image.new('RGB',(1600,50+n*(H+34)),(16,14,22)); d=ImageDraw.Draw(A); d.text((10,10),'Patronka kliniki „Bronka od szwów”: mural w grze',font=f(24),fill=(255,196,80))
 for i,(t,im) in enumerate(R):
     x,y=10+(i%3)*(C+10),50+(i//3)*(H+34); s=max(C/im.width,H/im.height); im=im.resize((round(im.width*s),round(im.height*s)),3); a,b=(im.width-C)//2,(im.height-H)//2; A.paste(im.crop((a,b,a+C,b+H)),(x,y+24)); d.text((x,y+3),t,font=f(15),fill=(110,230,240))

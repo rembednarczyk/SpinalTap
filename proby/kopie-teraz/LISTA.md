@@ -1,6 +1,5 @@
 - fix/ciala-reszta: 2d6021fe4c3c3308b3ebe53d8bf6fd1e01347801, worktree ciala2, odtworzenie: git fetch <plik> fix/ciala-reszta:fix/ciala-reszta
 - fix/interfejs-po-bledzie: a10cabd5190362a26b91b370d86897759438f581, worktree interfejs, odtworzenie: git fetch <plik> fix/interfejs-po-bledzie:fix/interfejs-po-bledzie
-- feat/adr0143-p4-koi-witryna: 47a8a4efee21b5f2465917c07dd749d0183c5a04, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
-- fix/radiowoz-kraweznik: 756f62bfa6d8cee8402afd0e95f911b789b5342c, worktree kraweznik, odtworzenie: git fetch <plik> fix/radiowoz-kraweznik:fix/radiowoz-kraweznik
-- feat/adr0143-p4-patronka: c6ac3b613de0444807a8ca347b4d3b77c3a9617a, worktree patronka, odtworzenie: git fetch <plik> feat/adr0143-p4-patronka:feat/adr0143-p4-patronka
-- fix/wybor-testow: bcbb8cf473a8363ae2d507badd801ffd3d5e37a8, worktree wybor, odtworzenie: git fetch <plik> fix/wybor-testow:fix/wybor-testow
+- feat/adr0143-p4-koi-witryna: ecd9108558dc02c2ffebfa17dd270e2d9c84796f, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
+- feat/adr0143-p4-patronka: 798132818d6959b53813300a551b36cba02327c7, worktree patronka, odtworzenie: git fetch <plik> feat/adr0143-p4-patronka:feat/adr0143-p4-patronka
+- fix/wybor-testow: 55eb87641d683251aca80180c6449ac2a6c14970, worktree wybor, odtworzenie: git fetch <plik> fix/wybor-testow:fix/wybor-testow
