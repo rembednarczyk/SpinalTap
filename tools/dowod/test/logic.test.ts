@@ -128,9 +128,9 @@ describe("the choice", () => {
   });
 
   it("without a tsconfig.json reads the types off the text alone, and says so", () => {
-    const [path, source] = ["free/b.ts", "const n = <number>(0 as unknown);\nconst r = [f(\n  -2,\n  true,\n  n,\n)];\n"];
-    const p = chooseLines([{ path, source, changed: new Set([1, 2, 3, 4, 5]) }], typedFiles(root, new Map([[path, source]])), 40, []);
-    expect([p.run.map((m) => `${m.was} → ${m.now}`), p.untyped]).toEqual([["-2 → 0", "true → false"], [path]]);
+    const [path, source] = ["free/b.ts", "const n = <number>(0 as unknown);\nconst r = [f(\n  -2,\n  true,\n  n,\n  7,\n)];\n"];
+    const p = chooseLines([{ path, source, changed: new Set([1, 2, 3, 4, 5, 6]) }], typedFiles(root, new Map([[path, source]])), 40, []);
+    expect([p.run.map((m) => `${m.was} → ${m.now}`), p.untyped]).toEqual([["-2 → 0", "true → false", "7 → 0"], [path]]);
   });
 
   it("cuts a long text to 70 characters in the report", () => {
@@ -175,6 +175,10 @@ describe("the command", () => {
     const work = workOf(parseMutateArgs(args), root, git("rev-parse", "HEAD")) as Work;
     expect([work.whole.mutations.map((m) => m.tests), work.lines.some((l) => l.startsWith("testy"))]).toEqual([[[], []], false]);
     expect((workOf(parseMutateArgs([...args, "--testy", "t/a.test.ts"]), root, git("rev-parse", "HEAD")) as Work).now.mutations[0]!.tests).toEqual(["t/a.test.ts"]);
+    // Without `--testy` the tests of the caller's own file hold the automatic mutations too.
+    write("own.json", JSON.stringify({ testy: ["t/b.test.ts"], mutacje: [{ nazwa: "own", plik: "packages/a/src/hold.ts", tekst: "hold", zamiana: "held" }] }));
+    const own = workOf(parseMutateArgs([join(root, "own.json"), ...args]), root, git("rev-parse", "HEAD")) as Work;
+    expect(own.now.mutations.map((m) => m.tests)).toEqual([["t/b.test.ts"], ["t/b.test.ts"], ["t/b.test.ts"]]);
     expect(r.stdout).toContain("auto-progi:");
     expect(r.stdout).toContain("  warunek: packages/a/src/hold.ts:1 x > 1 → true");
     expect(r.stdout).toContain("- packages/a/src/hold.ts hold: 1, użycia po nazwie: packages/a/test/hold.test.ts; packages/a/test/hold.test.ts");
