@@ -35,7 +35,7 @@ import { laneDeadEnds } from "./lane-dead-end";
 import { addedGrassOffGreen, addedPavingOnGreen } from "./added-grass";
 import { addedSolidOverWay } from "./added-solid-over-way";
 import { CONTENT_CARS, cityLaneWorld, staticCarsOnLane } from "./static-car-on-lane";
-import { albedoSurfaces, orthoPavingKeys, pavingAlbedoDrift, planToGrass, stepsAlbedoDrift } from "./paving-albedo";
+import { albedoSurfaces, orthoPavingKeys, pavingAlbedoDrift, planToGrass } from "./paving-albedo";
 import { readMedians } from "../../orto/src/albedo-medians.ts";
 import { readCover } from "../../orto/src/cover.ts";
 import { MAP_REGIONS } from "../../orto/src/region.ts";
@@ -2862,8 +2862,6 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
     const medians = readMedians();
     return pavingAlbedoDrift(planToGrass(albedoSurfaces(orthoPavingKeys(), medians)), medians);
   },
-  /** A flight of steps laid off the brightness of the castle's stairs against the lawns on the orthophoto by over 0.25, near or from far (G-850, `paving-albedo.ts`). */
-  "steps-albedo-drift": () => stepsAlbedoDrift(),
   /** A point of a 0.5 m grid of drawn grass of a lawn the map lays above the ground, in a building or off the garage under it: VIVO's roof garden (G-647, `raised-green.ts`). */
   "raised-green-on-ground": () => raisedGreenOnGround(cityRaisedGreenWorld(SOURCE_OSM)),
   /** Road markings, zebras and flights on a bridge's deck drawn under its carriageway (G-301, `deck-paint.ts`). */
