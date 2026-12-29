@@ -2659,6 +2659,20 @@
     "packages/sim/test/lublin-wall-state.test.ts",
     "packages/engine/test/town-walls.test.ts"
    ]
+  },
+  {
+   "nazwa": "równoważna: dach undefined to samo co brak pola",
+   "plik": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+   "tekst": "  const style = facadeStyle({ use: b.use, levels: b.levels, height: b.height, ...(b.roof !== undefined ? { roof: b.roof } : {}), look: b.look, area, width: box.halfShort * 2, ...(b.shopfront !== undefined ? { shopfront: b.shopfront } : {}), ...(b.lifted ? { lifted: true } : {}), ...(b.roofShape ? { shape: b.roofShape } : {}), ...(b.freeTower ? { tower: true } : {}), ...(b.mapped?.material ? { material: b.mapped.material } : {}), ...(b.mapped?.wallColour ? { colour: b.mapped.wallColour } : {}) });",
+   "zamiana": "  const style = facadeStyle({ use: b.use, levels: 0, height: b.height, ...(b.roof !== undefined ? { roof: b.roof } : {}), look: b.look, area, width: box.halfShort * 2, ...(b.shopfront !== undefined ? { shopfront: b.shopfront } : {}), ...(b.lifted ? { lifted: true } : {}), ...(b.roofShape ? { shape: b.roofShape } : {}), ...(b.freeTower ? { tower: true } : {}), ...(b.mapped?.material ? { material: b.mapped.material } : {}), ...(b.mapped?.wallColour ? { colour: b.mapped.wallColour } : {}) });",
+   "testy": [
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
   }
  ]
 }

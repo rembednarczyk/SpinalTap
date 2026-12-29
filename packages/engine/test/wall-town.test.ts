@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { WALL_TOWN_GLSL } from "../src/npr/wall-town";
 import { type TownAt, town } from "./town-wall";
 import { type Patterns, tilesOf, wear } from "./worn-wall";
 
@@ -116,6 +117,8 @@ describe("the bare patches of an old wall", () => {
       }
     }
     expect([...rows].sort()).toEqual([0, 1]);
+    // A wall of one window has no pier: none at its end.
+    for (let i = 0; i < 20; i++) expect(spots(1, 4, 0.137 * i)).toEqual([]);
     // A house of one storey over its ground floor has them in that one.
     for (const house of [0.137, 7.8, 20.1, 33]) expect(spots(5, 1, house).map((s) => s.row)).toEqual([0, 0]);
   });
@@ -138,7 +141,7 @@ describe("the bare patches of an old wall", () => {
     // 0.8 of the noise over its middle: at 0.6 of it 8 cm further out.
     const frayed = (dx: number) => bare(dx, 0, { drawn: { fine: 0.6 } });
     expect([frayed(0.455), frayed(0.465)]).toEqual([true, false]);
-    expect([bare(0, 0, { state: 0.875 }), bare(0, 0, { state: 2 }), bare(0, 0, { of: "concrete" }), bare(0, 0, { floors: 0 }), bare(0, 0, { style: 5 }), bare(0, 0, { lite: true })]).toEqual([false, true, false, false, false, true]);
+    expect([bare(0, 0, { state: 0.875 }), bare(0, 0, { state: 2 }), light({ q: [x, 5.25], floors: 1, style: 1, of: "concrete" }) !== 1, bare(0, 0, { floors: 0 }), bare(0, 0, { style: 5 }), bare(0, 0, { lite: true })]).toEqual([false, true, false, false, false, true]);
   });
 });
 
@@ -179,7 +182,8 @@ describe("the chips of a high plinth", () => {
     const s = chipOf(house, 0, 0);
     const bare = (dx: number, o: Partial<TownAt> = {}) => town({ storey: 0, style: 0, bay: 0, bays: 0, q: [s.x + dx, 0.55 - s.y], ...o }).bare > 0.5;
     expect([bare(s.wide - 0.01), bare(s.wide + 0.02)]).toEqual([true, false]);
-    expect([bare(0, { state: 0.875 }), bare(0, { of: "concrete" })]).toEqual([false, false]);
+    expect(bare(0, { state: 0.875 })).toBe(false);
+    expect(light({ storey: 0, style: 0, bay: 0, bays: 0, q: [s.x, 0.55 - s.y], of: "concrete" })).toBeCloseTo(1, 6);
     // A quarter of the noise under its middle eats 8 cm of the least half; a tenth of that is left at 0.2.
     const deep = chip(s.x, s.y, house);
     const gone = (fine: number) => !bare(0, { drawn: { fine } });
@@ -232,6 +236,15 @@ describe("the marks round the brick", () => {
     expect(last(0.39)).toBeCloseTo(0.4, 2);
     expect(last(0.5)).toBeCloseTo(0.2, 2);
     expect(rub(0.61)).toBeCloseTo(0, 3);
+  });
+
+  it("have a brick lighter and darker by the noise, on the screen's own scale", () => {
+    const shade = (coarse: number) => (town({ ...OPEN, drawn: { coarse } }).out["wearBrick"] as number[])[0]! / (wear("wearBricks", [[...OPEN.q], [0.001, 0.001]]).value as number[])[0]!;
+    for (const coarse of [1.5, 2]) expect(shade(coarse)).toBeCloseTo((0.78 + 0.44 * coarse) ** (1 / 2.2), 3);
+  });
+
+  it("have every number of the shader a float, for a card takes no whole one in its place", () => {
+    expect(WALL_TOWN_GLSL.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "").match(/(?<![\w.])\d+(?![\w.])/g)).toBeNull();
   });
 
   it("have a brick a little redder on a phone, for its picture", () => {
