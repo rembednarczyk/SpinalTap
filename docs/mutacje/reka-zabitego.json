@@ -8,7 +8,7 @@
   {
    "nazwa": "ciało zabitego na stojąco po odłożeniu też podnosi ręce",
    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
-   "tekst": "!fell.has(rig) && ",
+   "tekst": "fell.has(rig) || ",
    "zamiana": "",
    "oczekiwanie": "pada",
    "testy": [
@@ -28,8 +28,8 @@
   {
    "nazwa": "zabici zostają z rękami w ziemi",
    "plik": "packages/engine/src/renderer/character-views.ts",
-   "tekst": "poseDown(v.rig, dt);",
-   "zamiana": "poseDown(v.rig, t.dead ? -1 : dt);",
+   "tekst": "      poseDown(v.rig);",
+   "zamiana": "      if (!t.dead) poseDown(v.rig);",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dead-hands.test.ts"
@@ -38,8 +38,8 @@
   {
    "nazwa": "niesiony do końca z całym podniesieniem",
    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
-   "tekst": "w * (1 - rig.carried)",
-   "zamiana": "w",
+   "tekst": "raiseHand(rig, side, 1 - rig.carried)",
+   "zamiana": "raiseHand(rig, side, 1)",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/lying-hands.test.ts"
@@ -53,6 +53,17 @@
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dead-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "równoważna: na ramieniu liczy obrót o zero",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": " || rig.carried >= 1",
+   "zamiana": "",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/dead-hands.test.ts",
+    "packages/engine/test/lying-hands.test.ts"
    ]
   }
  ]

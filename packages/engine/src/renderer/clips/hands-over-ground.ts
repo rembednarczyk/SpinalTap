@@ -23,11 +23,7 @@ const [UNDER, ASIDE] = [0.1, 0.3];
 const STEPS = 4;
 /** A straight arm begins to bend the way elbows do, one bent goes on as it was: so much of the first for a radian. */
 const FLEX = 0.3;
-/** Seconds over which one up again has its arms back as they are. */
-const EASE = 0.3;
 
-/** How much of it each figure's arms have (0..1). */
-const shown = new WeakMap<CharacterRig, number>();
 /** Dead by a fall of their own: picked up and put down again, they lie as if knocked out, but with their arms left as they are. */
 const fell = new WeakSet<CharacterRig>();
 /** The body of one who fell dead by himself is picked up. */
@@ -106,18 +102,14 @@ const raiseHand = (rig: CharacterRig, side: 0 | 1, w: number): void => {
   setTurn(arm, turns.arm.multiply(own));
 };
 
-/** Lays the hands of one knocked out, killed so or getting up over the ground, after all its poses. */
-export const handsOverGround = (rig: CharacterRig, dt: number): void => {
-  const on = !fell.has(rig) && (rig.knockout > 0 || downAgain(rig));
-  const was = shown.get(rig) ?? (on ? 1 : 0);
-  const w = on ? Math.min(1, was + dt / EASE) : was - dt / EASE;
-  if (w <= 0) return void shown.delete(rig);
-  shown.set(rig, w);
-  if (rig.carried < 1) for (const side of [0, 1] as const) raiseHand(rig, side, w * (1 - rig.carried));
+/** Lays the hands of one knocked out, killed so or getting up over the ground, after all its poses; let go of as it is swung onto a shoulder. */
+export const handsOverGround = (rig: CharacterRig): void => {
+  if (fell.has(rig) || rig.carried >= 1 || (rig.knockout <= 0 && !downAgain(rig))) return;
+  for (const side of [0, 1] as const) raiseHand(rig, side, 1 - rig.carried);
 };
 
 /** Knocked down by a blow (ADR-0125 etap 3b): the fall and the getting up over all of its poses, and the hands over the ground after them. */
-export const poseDown = (rig: CharacterRig, dt: number): void => {
+export const poseDown = (rig: CharacterRig): void => {
   poseKnockdown(rig);
-  handsOverGround(rig, dt);
+  handsOverGround(rig);
 };

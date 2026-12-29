@@ -88,7 +88,7 @@ describe("a hand comes up as it is held (G-2193)", () => {
     const read = handsOf(d);
     const show = (): [number, number] => (s.stage.views.models.of(d.rig)!.retarget.update(), read());
     expect(Math.max(...show()), "before").toBeLessThan(-0.02);
-    handsOverGround(d.rig, 1 / 30);
+    handsOverGround(d.rig);
     const lie = show();
     s.leave(d);
     for (const hand of lie) {
@@ -108,7 +108,7 @@ describe("picked up knocked out (G-2193)", () => {
     const at = (carried: number): [number, number] => {
       nodes.forEach((n, i) => setTurn(n, pose[i]!));
       d.rig.carried = carried;
-      handsOverGround(d.rig, 1 / 30);
+      handsOverGround(d.rig);
       s.stage.views.models.of(d.rig)!.retarget.update();
       return read();
     };
@@ -126,7 +126,7 @@ describe("whose hands are left as they are (G-2193)", () => {
   /** Whether the arms are turned from how they are. */
   const turned = (d: Dressed): boolean => {
     const was = armsOf(d.rig);
-    handsOverGround(d.rig, 1 / 30);
+    handsOverGround(d.rig);
     return JSON.stringify(armsOf(d.rig)) !== JSON.stringify(was);
   };
 

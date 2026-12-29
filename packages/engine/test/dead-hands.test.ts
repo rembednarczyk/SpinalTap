@@ -30,7 +30,7 @@ const armsOf = (rig: CharacterRig): number[][] => [rig.armL, rig.elbowL, rig.wri
 /** Whether the arms are turned from how they are. */
 const turned = (d: Dressed): boolean => {
   const was = armsOf(d.rig);
-  handsOverGround(d.rig, 1 / 30);
+  handsOverGround(d.rig);
   return JSON.stringify(armsOf(d.rig)) !== JSON.stringify(was);
 };
 const figure = async (cast: string): Promise<Dressed> => {
