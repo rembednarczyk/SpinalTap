@@ -1,4 +1,3 @@
 - perf/alchemia-po-kawalku: 2bf248b2cef785fb5d5847dcacd7140717425b72, worktree alchemia, odtworzenie: git fetch <plik> perf/alchemia-po-kawalku:perf/alchemia-po-kawalku
-- perf/najdluzsze-klatki: 16272f385522a09c357cfb6f9d1d23c13ccd270f, worktree klatki, odtworzenie: git fetch <plik> perf/najdluzsze-klatki:perf/najdluzsze-klatki
-- feat/adr0143-p3a3-nadbudowy: 8f5e79e05e5877038a7d699c4f04d3e64c13d3ee, worktree malunek-nadbudow, odtworzenie: git fetch <plik> feat/adr0143-p3a3-nadbudowy:feat/adr0143-p3a3-nadbudowy
+- feat/adr0143-p3a3-nadbudowy: d25ee1f04111422e3923146aecc40b66a0aa2873, worktree malunek-nadbudow, odtworzenie: git fetch <plik> feat/adr0143-p3a3-nadbudowy:feat/adr0143-p3a3-nadbudowy
 - feat/pelny-ruch-szkieletu: a4748437b771ba1494ba91f1e8b16338e23e9400, worktree ruch, odtworzenie: git fetch <plik> feat/pelny-ruch-szkieletu:feat/pelny-ruch-szkieletu

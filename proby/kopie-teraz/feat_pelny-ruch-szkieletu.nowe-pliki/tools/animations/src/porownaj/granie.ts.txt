@@ -1,0 +1,47 @@
+import type { EntityId, Transform } from "../../../../packages/core/src/index.ts";
+import type { AbstractMesh } from "../../../../packages/engine/src/babylon.ts";
+import { setWeaponDrawn } from "../../../../packages/engine/src/renderer/character-animation.ts";
+import { STAND, type fingerStage } from "../../../../packages/engine/test/finger-measure.ts";
+import { lowest } from "./stopy.ts";
+import { FISTS, UNARMED, type Take } from "./takes.ts";
+
+/* The takes played on the heroine without a picture (G-2252), for `uwagi.run.ts` and the test of her heights. */
+
+type Stage = ReturnType<typeof fingerStage>;
+/** A picture of a take: the heights over the ground (cm) of the joints of the hips and the head and of the boots' lowest corners, and where in the clip it is. */
+export interface Picture {
+  readonly t: number;
+  readonly clip: number | null;
+  readonly head: number;
+  readonly hips: number;
+  readonly boots: readonly [number, number];
+}
+const placeOf = (id: EntityId): Transform["position"] => ({ x: id * 10, y: 0, z: 0 });
+/** The heroine for a take, ten metres from the next. */
+export const dressHer = (stage: Stage, id: EntityId, take: Take): void => {
+  stage.views.spawn(id, { kind: "heroine" } as never, { ...STAND, position: placeOf(id) });
+  stage.views.setAppearance(id, take.fists ? FISTS : UNARMED);
+};
+/** She does a take, `fps` pictures a second (thirty before it). */
+export const playTake = (stage: Stage, id: EntityId, take: Take, fps: number, seconds = take.seconds): Picture[] => {
+  const rig = stage.views.rigOf(id)!;
+  if (!take.fists) setWeaponDrawn(rig, false, true);
+  let z = 0;
+  const step = (t: number, dt: number): void => {
+    const doing = take.doing(t);
+    z += (doing.speed ?? 0) * dt;
+    stage.cam.set(id * 10, 1.6, z - 4);
+    stage.views.move(id, { ...STAND, ...doing, position: { ...placeOf(id), z } } as Transform);
+    stage.views.update(dt);
+  };
+  for (let t = -take.before; t < -1 / 60; t += 1 / 30) step(t, 1 / 30);
+  take.start?.(rig);
+  const meshes = stage.scene.meshes.filter((m): m is AbstractMesh => m.name.startsWith(`e${id}-m-`) && m.getTotalVertices() > 0 && m.isEnabled());
+  const high = (bone: string): number => stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_${bone}`)!.computeWorldMatrix(true).getTranslation().y * 100;
+  return Array.from({ length: Math.round(seconds * fps) }, (_, i) => {
+    const t = i / fps;
+    step(t, 1 / fps);
+    rig.root.computeWorldMatrix(true);
+    return { t, clip: take.source(t, rig)?.t ?? null, head: high("C_Head"), hips: high("C_Hips"), boots: [lowest(meshes, "foot", "L")[1], lowest(meshes, "foot", "R")[1]] };
+  });
+};

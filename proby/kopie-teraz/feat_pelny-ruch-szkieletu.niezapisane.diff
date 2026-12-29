@@ -1,8 +1,148 @@
+diff --git a/packages/engine/src/renderer/clips/full-feet.ts b/packages/engine/src/renderer/clips/full-feet.ts
+index a99953350..1176cdbec 100644
+--- a/packages/engine/src/renderer/clips/full-feet.ts
++++ b/packages/engine/src/renderer/clips/full-feet.ts
+@@ -147,6 +147,22 @@ const riseSlowly = (rig: CharacterRig, shown: FullShown, body: FullBody, by: num
+   }
+ };
+ 
++/** Boots both higher than from the first to the second (m) have nothing to stand on: a run between two steps. */
++const FLIES = [0.01, 0.04] as const;
++/** There the body keeps as far off its clip as it was, on a run's ground it goes after its feet: how slowly (s, the time constants). How long after a flight a step is still a run's (s). */
++const [HOVERS, STEPS, RUNS] = [0.25, 0.03, 0.4];
++/** How far the feet had the body off its pose (m), and how much of a run it is (0..1): none for one who walks, whose boots never both leave the ground. */
++const strides = new WeakMap<CharacterRig, { by: number; run: number }>();
++/** How far off its pose the body of one who steps goes for its feet, `want` the way they ask at once, `flies` how much of a flight it is: at the feet's word alone the head nodded twice in a flight. */
++const evenly = (rig: CharacterRig, want: number, flies: number, dt: number): number => {
++  const s = strides.get(rig) ?? { by: want, run: 0 };
++  strides.set(rig, s);
++  s.run = Math.max(flies, s.run * Math.exp(-dt / RUNS));
++  const slow = s.run * (STEPS + (HOVERS - STEPS) * flies);
++  s.by += (want - s.by) * (slow < 1e-4 ? 1 : 1 - Math.exp(-dt / slow));
++  return s.by;
++};
++
+ /** Brings the feet to their clip's heights, after every pose of the frame and before the hands (`full-hands.ts`). */
+ export const fullFeet = (rig: CharacterRig, dt: number): void => {
+   const shown = fullShown(rig);
+@@ -154,11 +170,11 @@ export const fullFeet = (rig: CharacterRig, dt: number): void => {
+   if (!shown || !body || rig.dying !== null) return void sunk.delete(rig);
+   const high = rig.body.position.y;
+   const w = Math.max(shown.w[FOOT]!, shown.w[FOOT + 1]!);
+-  feetAsClip(rig, shown, body, w);
++  feetAsClip(rig, shown, body, w, dt);
+   riseSlowly(rig, shown, body, rig.body.position.y - high, w, dt);
+ };
+-const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: number): void => {
+-  if (w < 1e-3) return;
++const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: number, dt: number): void => {
++  if (w < 1e-3) return void strides.delete(rig);
+   const { feet } = solesOf(rig);
+   const legs = [legAt(rig, body, shown, 0), legAt(rig, body, shown, 1)] as const;
+   const want = shown.low.map((low, i) => low * (feet[i]!.thigh + feet[i]!.shin.length())) as [number, number];
+@@ -170,15 +186,23 @@ const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: numb
+   }) as [number, number];
+   const stands = smooth(Vector3.Up().applyRotationQuaternion(rotationOf(rig.body)).y, UPRIGHT) * w;
+   const both = near[0] ** 2 + near[1] ** 2;
+-  if (both > 1e-6) rig.body.position.y += stands * Math.max(near[0], near[1]) * ((near[0] ** 2 * (to[0] - legs[0].low) + near[1] ** 2 * (to[1] - legs[1].low)) / both);
++  const asked = both > 1e-6 ? stands * Math.max(near[0], near[1]) * ((near[0] ** 2 * (to[0] - legs[0].low) + near[1] ** 2 * (to[1] - legs[1].low)) / both) : 0;
++  // A roll and a getting up have the hips their own way.
++  const steps = rig.roll === null && !getsUp(rig) && rig.knockedAt === undefined;
++  const flies = steps ? w * smooth(Math.min(want[0], want[1]), FLIES) : 0;
++  if (!steps) strides.delete(rig);
++  const high = rig.body.position.y;
++  rig.body.position.y += steps ? evenly(rig, asked, flies, dt) : asked;
+   for (let i = 0; i < TIMES; i++) {
+     let short = 0;
+     for (const side of [0, 1] as const) {
+       const now = legAt(rig, body, shown, side);
+       liftAnkle(rig, shown, side, to[side] - now.low);
+-      short = Math.max(short, near[side] * (legAt(rig, body, shown, side).low - to[side]));
++      short = Math.max(short, (1 - flies) * near[side] * (legAt(rig, body, shown, side).low - to[side]));
+     }
+-    if (short < 1e-3) return;
++    if (short < 1e-3) break;
+     rig.body.position.y -= stands * short;
+   }
++  const stride = strides.get(rig);
++  if (stride) stride.by = rig.body.position.y - high;
+ };
+diff --git a/packages/engine/src/renderer/clips/full-lean.ts b/packages/engine/src/renderer/clips/full-lean.ts
+index 588fc4934..8cd95778b 100644
+--- a/packages/engine/src/renderer/clips/full-lean.ts
++++ b/packages/engine/src/renderer/clips/full-lean.ts
+@@ -20,15 +20,19 @@ const [EASES, LETS, BACK, ROUND] = [5, 4, 2.6, 5];
+ /** The deepest the hips sink, and how high the knees and the hips stay (m). */
+ const [SINK, KNEE, HIP] = [0.12, 0.08, 0.165];
+ /** With the back level a hand comes down so far in to between the shoulders (of the way): her shorter arms reach it there the whole time. */
+-const IN = 0.18;
++const IN = 0.08;
+ /** How far each of `EXTRA` goes with a bow, the back level and sitting up: the pelvis stays, the collar bones go with the upper chest. Level it bends low down and the neck goes the other way, so the head stays up. */
+-const BOWS = [[0, 0.8, 1, 0.3, -2, 0.3, 0.3], [0, 0.4, 0.7, 1, 0, 1, 1]] as const;
++const BOWS = [[0, 0.8, 1, 0.3, -3, 0.3, 0.3], [0, 0.4, 0.7, 1, 0, 1, 1]] as const;
+ /** The furthest bow with the back level and sitting up (radians), the one tried to see how fast the shoulders come down, the least they do for it (m a radian), and how often it is gone over. */
+ const [BOW, TRY, LEVER, TIMES] = [[(10 * Math.PI) / 180, (30 * Math.PI) / 180], 0.05, 0.1, 3] as const;
+ /** So much of what the heel of a hand can come up does it before the body goes down. */
+ const HEELS = 0.8;
+ /** An arm so much too short after all that (m) has let go. */
+ const LOSES = 0.04;
++/** One that leans alone lets go once the clip has less than this of the weight on it (0..1), as the other side of the body comes up: any longer and it held the head down. */
++const LEAVES = 0.7;
++/** The fingers of a hand that is leant on go so far apart (0..1 of `FAN`, `finger-curl.ts`). */
++const SPREAD = 0.6;
+ /** A shoulder under weight stays this near to how it is bound on the chest (radians), or the vest gapes off the sleeve. */
+ const SHRUG = (13 * Math.PI) / 180;
+ /** ... and this near with the chest let down between the shoulder blades. */
+@@ -161,14 +165,15 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
+     const lost = reachDown(rig, shown, body, arms, lean.body.map(smooth));
+     for (const side of SIDES) {
+       const arm = arms[side];
+-      if (lost[side]! > LOSES && arm.lies) arm.gone = true;
++      const alone = arms[side === 0 ? 1 : 0].k <= 0;
++      if (arm.lies && (lost[side]! > LOSES || (alone && holds[side]! > 0 && shown.holds[side]! < LEAVES))) arm.gone = true;
+       const to = arm.gone ? 0 : holds[side]!;
+       arm.k = goTo(arm.k, to, (to > arm.k ? EASES : LETS) * dt);
+       lean.body[side] = goTo(lean.body[side], to, (to > lean.body[side] ? EASES : BACK) * dt);
+     }
+     const [left, right] = arms.map((a) => smooth(a.k)) as [number, number];
+     layFingers(rig, [...LEANT, ...LEANT], left, right);
+-    [shown.spread[0], shown.spread[1]] = [left, right];
++    [shown.spread[0], shown.spread[1]] = [SPREAD * left, SPREAD * right];
+   } else leans.delete(rig);
+   const hips = by(body.hips, rotationOf(rig.body)).addInPlace(rig.body.position);
+   for (const side of SIDES) {
+diff --git a/tools/animations/src/porownaj/film/page/main.ts b/tools/animations/src/porownaj/film/page/main.ts
+index 62910925e..c1bc3d8b0 100644
+--- a/tools/animations/src/porownaj/film/page/main.ts
++++ b/tools/animations/src/porownaj/film/page/main.ts
+@@ -14,6 +14,7 @@ import type { BodyClip } from "../../../../../../packages/engine/src/renderer/cl
+ import { sampleBody } from "../../../../../../packages/engine/src/renderer/clips/body-sample.ts";
+ import { GOES, type Go } from "../../przejscia.ts";
+ import { FISTS, TAKES, UNARMED } from "../../takes.ts";
++import { lowest } from "../../stopy.ts";
+ import type { Skin } from "../xbot.ts";
+ import { type Mark, type Place, SIZE, type Shot, picturesOf } from "../shots.ts";
+ 
+@@ -82,6 +83,8 @@ const game = async (heroine: { readonly url: string }) => {
+       aim();
+       stage.scene.render();
+       pictures.push(canvas.toDataURL("image/jpeg", 0.92));
++      if (i % 2 === 0 && i > 38) console.error("STOPY", t.toFixed(3), JSON.stringify(["L", "R"].map((k) => lowest(stage.scene.meshes.filter((m) => m.name.startsWith(`e${id}-m-`) && m.getTotalVertices() > 0 && m.isEnabled()) as never, "foot", k as "L")[1])), "root", rig.root.getAbsolutePosition().y.toFixed(3), "body", rig.body.position.y.toFixed(3), "glowa", stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_C_Head`)!.computeWorldMatrix(true).getTranslation().y.toFixed(3));
++      if (i === 47) { const at = (["L", "R"] as const).map((k) => lowest(stage.scene.meshes.filter((m) => m.name.startsWith(`e${id}-m-`) && m.getTotalVertices() > 0 && m.isEnabled()) as never, "foot", k)); console.error("NISKO", JSON.stringify(at), JSON.stringify(stage.scene.meshes.filter((m) => m.name.startsWith(`e${id}-m-`) && m.getTotalVertices() > 0 && m.isEnabled()).map((m) => [m.name, m.isVisible, m.visibility, lowest([m] as never, "foot", "L")[1], lowest([m] as never, "foot", "R")[1]]).filter((x) => x[3] < 1e6))); for (const m of stage.scene.meshes) m.skeleton?.prepare(true); stage.scene.render(); pictures.push(canvas.toDataURL("image/jpeg", 0.92)); for (const [k, v] of at.entries()) { const n = renderer.rig.camera; void n; void k; void v; } }
+       const s = take.source(t, rig);
+       if (!s) {
+         marks.push(null);
 diff --git a/tools/animations/src/porownaj/porownaj.run.ts b/tools/animations/src/porownaj/porownaj.run.ts
-index 79e6700ed..72d5cc3da 100644
+index 79e6700ed..a8d9f7e3b 100644
 --- a/tools/animations/src/porownaj/porownaj.run.ts
 +++ b/tools/animations/src/porownaj/porownaj.run.ts
-@@ -13,7 +13,7 @@ import { FISTS, TAKES, UNARMED, type Take } from "./takes.ts";
+@@ -8,12 +8,13 @@ import { VRM, apart, bindOf, linear } from "./kosci.ts";
+ import { ArmClearance } from "../../../../packages/engine/test/arm-clearance.ts";
+ import { STAND, fingerStage } from "../../../../packages/engine/test/finger-measure.ts";
+ import { setWeaponDrawn } from "../../../../packages/engine/src/renderer/character-animation.ts";
++import { lowest } from "./stopy.ts";
+ import { FISTS, TAKES, UNARMED, type Take } from "./takes.ts";
+ 
  /*
   * How far each bone of a figure is turned off its clip's (G-2252), picture by picture in the game's renderer without a picture:
   *
@@ -11,7 +151,7 @@ index 79e6700ed..72d5cc3da 100644
   *
   * Both turns are told from the bind pose, in the figure's frame. The bind poses are not quite one: Mixamo's limbs and VRoid's point a few
   * degrees apart in theirs. That constant is taken off: a limb is compared as if the model's were bound along the clip figure's, by the
-@@ -23,6 +23,8 @@ type Id = EntityId;
+@@ -23,6 +24,8 @@ type Id = EntityId;
  const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
  const DOWN = new Vector3(0, -1, 0);
  const D = 180 / Math.PI;
@@ -20,7 +160,7 @@ index 79e6700ed..72d5cc3da 100644
  /** A boot of the clip's under this stands on the ground (cm); the model's leg (m). */
  const [BALL, LEG] = [1, 0.82];
  /** One out cold near the followed figure is on her shoulder (m). */
-@@ -54,7 +56,7 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
+@@ -54,7 +57,7 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
    const bone = (b: string): TransformNode => stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_${b}`)!;
    let z = 0;
    let cost = 0;
@@ -29,7 +169,7 @@ index 79e6700ed..72d5cc3da 100644
      const doing = take.doing(t);
      z += (doing.speed ?? 0) * dt;
      stage.cam.set(id * APART, 1.6, z - 4);
-@@ -78,13 +80,13 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
+@@ -78,13 +81,13 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
    const slides: number[] = [];
    let jointsAt: { joints: Vector3[][]; boots: number[] } | null = null;
    const deep = { hand: 0, fore: 0 };
@@ -47,3 +187,52 @@ index 79e6700ed..72d5cc3da 100644
      step(t);
      const frame = rig.root.computeWorldMatrix(true);
      const turns = FULL_BONES.map((b) => Quaternion.FromRotationMatrix(Matrix.Invert(bound.get(b)!).multiply(linear(bone(VRM[b]), frame))));
+@@ -107,12 +110,11 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
+     const near = arms.read();
+     { const r = near; for (const k of ["hand", "fore"] as const) for (const x of r[k]) deep[k] = Math.max(deep[k], x.depth * 1000); }
+     // The palms against the ground, the wrists' bend, and the lowest points of the hands and the boots.
+-    const low = (names: RegExp, part?: readonly [string, "L" | "R"]): [number, number, number] => lowest(meshes, names, part);
+-    const dirs = (["handL", "handR"] as const).map((b, k) => [new Vector3(k ? 1 : -1, 0, 0).applyRotationQuaternion(turns[BONE[b]]!), of && s ? DOWN.applyRotationQuaternion(s.frame.chest.multiply(of.turns[BONE[b]]!)) : null] as const);
++      const dirs = (["handL", "handR"] as const).map((b, k) => [new Vector3(k ? 1 : -1, 0, 0).applyRotationQuaternion(turns[BONE[b]]!), of && s ? DOWN.applyRotationQuaternion(s.frame.chest.multiply(of.turns[BONE[b]]!)) : null] as const);
+     const rel = (k: 0 | 1): number => Math.round(apart(turns[BONE.upperChest]!, turns[k ? BONE.clavicleR : BONE.clavicleL]!));
+     const y = (b: string): number => Math.round(bone(b).computeWorldMatrix(true).getTranslation().y * 1000) / 10;
+     const spot = (b: string): number[] => { const v = bone(b).computeWorldMatrix(true).getTranslation(); return [v.x - id * APART, v.y, v.z].map((n) => Math.round(n * 1000) / 10); };
+-    rows.push({ at: Object.fromEntries(["C_Hips", "L_UpperLeg", "R_UpperLeg", "L_LowerLeg", "R_LowerLeg", "L_UpperArm", "R_UpperArm", "L_Hand", "R_Hand"].map((b) => [b, spot(b)])), head: y("C_Head"), elbows: (["L", "R"] as const).map((k) => { const v = bone(`${k}_LowerArm`).computeWorldMatrix(true).getTranslation(); return [v.x - id * APART, v.y, v.z].map((n) => Math.round(n * 1000) / 10); }), fingers: dirs.map(([a, b]) => ({ yaw: Math.round(Math.atan2(a.x, a.z) * D), want: b && Math.round(Math.atan2(b.x, b.z) * D), flat: b && Math.round(Math.hypot(b.x, b.z) * 100) / 100 })), clav: [rel(0), rel(1)], gapFore: near.fore.map((r) => [Math.round(r.gap * 1000) / 10, Math.round(r.depth * 1000) / 10, r.into]), gapHand: near.hand.map((r) => [Math.round(r.gap * 1000) / 10, Math.round(r.depth * 1000) / 10]), all: lowestAll(meshes), t, clip: s?.t ?? null, low: of?.low.map((v) => Math.round(v * LEG * 1000) / 10), hips: Math.round(bone("C_Hips").computeWorldMatrix(true).getTranslation().y * 1000) / 10, holds: of?.holds, want: of && s ? (["handL", "handR"] as const).map((b) => tilt(s.frame.chest.multiply(of.turns[BONE[b]]!).multiply(fit.get(b)!))) : null, palm: (["handL", "handR"] as const).map((b) => tilt(turns[BONE[b]]!)), wrist: (["L", "R"] as const).map((k) => bend(bone(`${k}_LowerArm`), bone(`${k}_Hand`), bone(`${k}_Middle1`))), hands: (["L", "R"] as const).map((k) => low(/./, ["hand", k])), feet: (["L", "R"] as const).map((k) => low(/./, ["foot", k])) });
++    rows.push({ at: Object.fromEntries(["C_Hips", "L_UpperLeg", "R_UpperLeg", "L_LowerLeg", "R_LowerLeg", "L_UpperArm", "R_UpperArm", "L_Hand", "R_Hand"].map((b) => [b, spot(b)])), head: y("C_Head"), elbows: (["L", "R"] as const).map((k) => { const v = bone(`${k}_LowerArm`).computeWorldMatrix(true).getTranslation(); return [v.x - id * APART, v.y, v.z].map((n) => Math.round(n * 1000) / 10); }), fingers: dirs.map(([a, b]) => ({ yaw: Math.round(Math.atan2(a.x, a.z) * D), want: b && Math.round(Math.atan2(b.x, b.z) * D), flat: b && Math.round(Math.hypot(b.x, b.z) * 100) / 100 })), clav: [rel(0), rel(1)], gapFore: near.fore.map((r) => [Math.round(r.gap * 1000) / 10, Math.round(r.depth * 1000) / 10, r.into]), gapHand: near.hand.map((r) => [Math.round(r.gap * 1000) / 10, Math.round(r.depth * 1000) / 10]), all: lowestAll(meshes), t, clip: s?.t ?? null, low: of?.low.map((v) => Math.round(v * LEG * 1000) / 10), hips: Math.round(bone("C_Hips").computeWorldMatrix(true).getTranslation().y * 1000) / 10, holds: of?.holds, want: of && s ? (["handL", "handR"] as const).map((b) => tilt(s.frame.chest.multiply(of.turns[BONE[b]]!).multiply(fit.get(b)!))) : null, palm: (["handL", "handR"] as const).map((b) => tilt(turns[BONE[b]]!)), wrist: (["L", "R"] as const).map((k) => bend(bone(`${k}_LowerArm`), bone(`${k}_Hand`), bone(`${k}_Middle1`))), hands: (["L", "R"] as const).map((k) => lowest(meshes, "hand", k)), feet: (["L", "R"] as const).map((k) => lowest(meshes, "foot", k)) });
+   }
+   return { kosci: Object.fromEntries(FULL_BONES.map((b) => [b, [pct(off[b], 0.5), pct(off[b], 0.9), pct(off[b], 1)]])), skok: Math.round(jump * 10) / 10, skokGdzie: jumpAt, skokOryginalu: Math.round(jumpWant * 10) / 10, slizg: [pct(slides, 0.5), pct(slides, 0.9), pct(slides, 1)], us: Math.round((cost / frames) * 1000), deep, rows };
+ };
+@@ -122,33 +124,6 @@ const bend = (a: TransformNode, b: TransformNode, c: TransformNode): number => {
+   const [x, y, w] = [a, b, c].map((n) => n.computeWorldMatrix(true).getTranslation()) as [Vector3, Vector3, Vector3];
+   return Math.round(Math.acos(Math.min(1, Math.max(-1, Vector3.Dot(y.subtract(x).normalize(), w.subtract(y).normalize())))) * D);
+ };
+-const skins = new WeakMap<AbstractMesh, Map<string, number[]>>();
+-/** Corners held for more than half by the hand or the foot of a side. */
+-const cornersOf = (m: AbstractMesh, part: string): number[] => {
+-  let of = skins.get(m);
+-  if (!of) skins.set(m, (of = new Map()));
+-  let list = of.get(part);
+-  if (list) return list;
+-  const [j, w] = [m.getVerticesData("matricesIndices"), m.getVerticesData("matricesWeights")];
+-  const [kind, side] = part.split("|") as ["hand" | "foot", string];
+-  const names = kind === "hand" ? new RegExp(`_${side}_(Hand|Thumb|Index|Middle|Ring|Little)`) : new RegExp(`_${side}_(Foot|ToeBase)`);
+-  list = [];
+-  if (j && w && m.skeleton) for (let v = 0; v < m.getTotalVertices(); v++) if ([0, 1, 2, 3].reduce((s, k) => s + (names.test(m.skeleton!.bones[j[v * 4 + k]!]!.name) ? w[v * 4 + k]! : 0), 0) > 0.5) list.push(v);
+-  of.set(part, list);
+-  return list;
+-};
+-const lowest = (meshes: readonly AbstractMesh[], _: RegExp, part?: readonly [string, "L" | "R"]): [number, number, number] => {
+-  const best = new Vector3(0, Infinity, 0);
+-  for (const m of meshes) {
+-    const list = cornersOf(m, `${part![0]}|${part![1]}`);
+-    if (list.length === 0) continue;
+-    m.computeWorldMatrix(true);
+-    m.skeleton!.prepare(true);
+-    const at = m.getPositionData(true, true)!;
+-    for (const v of list) { const p = Vector3.TransformCoordinates(new Vector3(at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!), m.getWorldMatrix()); if (p.y < best.y) best.copyFrom(p); }
+-  }
+-  return [best.x, best.y, best.z].map((v) => Math.round(v * 1000) / 10) as [number, number, number];
+-};
+ /** The lowest point of the whole figure over the ground (cm). */
+ const lowestAll = (meshes: readonly AbstractMesh[]): number => {
+   let low = Infinity;

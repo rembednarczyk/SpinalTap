@@ -1,0 +1,2 @@
+// przew.mjs <uwagi.json>: na fazę kroku niższa stopa i głowa od 0,68 s
+import fs from "fs";const d=JSON.parse(fs.readFileSync(process.argv[2]));for(const [k,r] of Object.entries(d)){let p=null;console.log(k,r.filter(x=>x.t>0.68&&x.t<=1.2).map(x=>{const low=Math.min(...x.boots);const g=p?x.head-p.head:0;p=x;return `${x.t.toFixed(2)}:${low.toFixed(1)}/${x.head.toFixed(0)}+${g.toFixed(1)}`}).join(" "))}
