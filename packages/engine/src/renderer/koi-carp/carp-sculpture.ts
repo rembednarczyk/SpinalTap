@@ -279,18 +279,6 @@ export const planCarp = (): CarpPlan => {
   return { metal, tubes, along, light };
 };
 
-/**
- * The outline of its neon against the sky, seven points from the nose over the back to the tail: whether a house is before
- * the fish is judged at these. The middle alone was hidden from a sixth of the places the tubes are seen from.
- */
-export const outline = ({ sink: { positions: p } }: Part): P3[] =>
-  Array.from({ length: 7 }, (_, i) => {
-    const [x, y] = [Math.cos((Math.PI * i) / 6), Math.sin((Math.PI * i) / 6)];
-    let far = 0;
-    for (let v = 3; v < p.length; v += 3) if (p[v]! * x + p[v + 1]! * y > p[far]! * x + p[far + 1]! * y) far = v;
-    return [p[far]!, p[far + 1]!, p[far + 2]!];
-  });
-
 /** Moves the vertices with the beat at `t` seconds: into `out` (the mesh's positions), from the plan's own. */
 export const beat = (part: Part, out: Float32Array, t: number): void => {
   const w = (2 * Math.PI) / BEAT.tail;

@@ -7,7 +7,7 @@ import { sinkToMesh } from "../dressing";
 import { HALO, tubeTexture } from "../koi-sign";
 import { type Flight, FLIGHT, coversAt, flightAt, neonAt, spineAt, startAt, waveAt } from "./carp-flight";
 import { HOLO_VERTEX, holoFragment, planHologram } from "./carp-hologram";
-import { type CarpPlan, SHOWN, type Part, beat, outline, planCarp } from "./carp-sculpture";
+import { type CarpPlan, SHOWN, type Part, beat, planCarp } from "./carp-sculpture";
 import { LONG, REST } from "./carp-shape";
 
 /** From how far its fins are moved (m), and the least share of the daylight that is day for its paint. */
@@ -42,8 +42,6 @@ export class KoiCarp {
   private seconds = 0;
   private drawn = NaN;
   private waving = true;
-  /** The wave's light is on the scales: the clock may jump out of it, right into the flight. */
-  private lit = false;
 
   constructor(
     private readonly scene: Scene,
@@ -73,11 +71,6 @@ export class KoiCarp {
   /** The glowing mesh, for the glow layer. */
   get glowing(): Mesh[] {
     return [this.tubes];
-  }
-
-  /** Where that glow is judged from (`PropViews.updateGlow`). */
-  get seenAt(): Vector3[] {
-    return outline(this.plan.tubes).map((p) => new Vector3(...p));
   }
 
   get casters(): Mesh[] {
@@ -161,15 +154,12 @@ export class KoiCarp {
       colors.set([c[0] * k, c[1] * k, c[2] * k, 1], 4 * i);
     });
     this.tubes.updateVerticesData("color", colors);
-    if (this.daylight > DAY || (f !== null && f.t > 0.5 && !this.lit)) return;
+    if (this.daylight > DAY || (f !== null && f.t > 0.5)) return;
     // The scales the wave goes by are in its light.
     const metal = Float32Array.from(this.painted);
-    this.lit = false;
     for (let v = 0; v < metal.length / 4; v++) {
       const k = waveAt(f, metalAlong(this.at.metal[3 * v]!));
-      if (k <= 0.01) continue;
-      this.lit = true;
-      for (const c of [0, 1, 2] as const) metal[4 * v + c] = metal[4 * v + c]! * (1 + WAVE_LIGHT[c] * k) + WAVE_GLOW[c] * k;
+      if (k > 0.01) for (const c of [0, 1, 2] as const) metal[4 * v + c] = metal[4 * v + c]! * (1 + WAVE_LIGHT[c] * k) + WAVE_GLOW[c] * k;
     }
     this.metal.updateVerticesData("color", metal);
   }
@@ -220,9 +210,11 @@ export class KoiCarpPlace {
     return this.carp;
   }
 
-  drop(): void {
-    this.carp?.dispose();
+  drop(): Mesh[] {
+    const was = this.carp;
     this.carp = null;
+    was?.dispose();
+    return was?.glowing ?? [];
   }
 
   setDaylight(daylight: number): void {

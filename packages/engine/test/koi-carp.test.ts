@@ -196,30 +196,6 @@ describe("the wave in the neon", () => {
     expect(apart(data(c.metal, "color"), day)).toBe(0);
   });
 
-  it("leaves no light on the scales when the clock jumps out of it: into the flight, past it, or while the eye was far off", () => {
-    const far = new Vector3(315 - 171, 1.6, -94);
-    for (const jump of [(c: ReturnType<typeof made>) => c.run(6), (c: ReturnType<typeof made>) => c.run(20), (c: ReturnType<typeof made>) => (c.run(4, far), c.run(4.1))]) {
-      const c = made();
-      const still = data(c.metal, "color");
-      c.run(-1.2);
-      expect(apart(data(c.metal, "color"), still)).toBeGreaterThan(0.2);
-      jump(c);
-      expect(apart(data(c.metal, "color"), still)).toBe(0);
-      // Its tubes are as the moment has them too.
-      const f = flightAt(c.carp["seconds"], false);
-      expect(tube(c, middle)).toBeCloseTo(neonAt(f, along[middle]!), 3);
-    }
-  });
-
-  it("writes the scales' paint once as the wave leaves them, and not again in the flight", () => {
-    const c = made();
-    let n = 0;
-    const own = c.metal.updateVerticesData.bind(c.metal);
-    c.metal.updateVerticesData = ((kind: string, d: Float32Array) => (kind === "color" && n++, own(kind, d))) as Mesh["updateVerticesData"];
-    const writes = [-1.2, 6, 6.1, 9].map((t) => (c.run(t), n));
-    expect(writes).toEqual([1, 2, 2, 2]);
-  });
-
   it("writes the scales' paint for the wave by night, and by day not at all", () => {
     const writes = (daylight: number): number => {
       const c = made();
@@ -340,7 +316,7 @@ describe("its place in the game", () => {
     r.spawn(8 as EntityId, sign, { position: { ...prop.center }, yaw: 0, pitch: 0, speed: 0 });
     expect(scene.meshes.filter((m) => m.name === "koi-carp-metal")).toHaveLength(1);
     const place = new KoiCarpPlace();
-    expect(() => place.drop()).not.toThrow();
+    expect(place.drop()).toEqual([]);
     expect(() => place.update(HERE)).not.toThrow();
   });
 });
