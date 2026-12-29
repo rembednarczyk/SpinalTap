@@ -37,7 +37,7 @@ const drawn = (x: number, { d = 15, mark = INK_MARK.figure, behind = 0.05, far =
     markAt: (uv) => markOf(on(uv!)),
     sceneAt: (uv) => (on(uv!) < 2.5 ? [CLOTH, CLOTH, CLOTH] : [behind, behind, behind]),
   });
-  return glsl.call("paintedInk", [[CLOTH, CLOTH, CLOTH], markOf(Math.abs(x)), normalOf(x), d], {
+  return glsl.call("paintedInk", [[CLOTH, CLOTH, CLOTH], markOf(Math.abs(x)), normalOf(x), d, [0, 0, 0, 0]], {
     texel: [1, 1], lineParams: [1, 0.035, 0.35, 70], inkSide: [0, 1, 0], vUV: [x, 0], inkEye: [0, 0, 0], inkMiddle: [0, 0, 1], inkAcross: [1e-6, 0, 0], inkUp: [0, 1e-6, 0],
     inkColor: [0.04, 0.06, 0.09], inkStrength: 1, airColor: [0.3, 0.2, 0.5], airDensity: 0, inkRim: [...RIM, night],
   }).value as number[];
