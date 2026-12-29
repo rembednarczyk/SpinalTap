@@ -1,0 +1,160 @@
+{
+ "opis": "G-2193: dłoń ogłuszonego i wstającego na ziemi, zabici i powaleni pierwszy raz bez zmian; ogłuszony znowu przy wstawaniu wstaje dalej z miejsca",
+ "testy": [
+  "packages/engine/test/lying-hands.test.ts",
+  "packages/engine/test/lift-wrist.test.ts",
+  "packages/engine/test/lying-jump.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "dłoń leży 1 cm wyżej",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "const OVER = 0.005;",
+   "zamiana": "const OVER = 0.015;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "UNDER ×0,5",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "[UNDER, ASIDE] = [0.1, 0.3]",
+   "zamiana": "[UNDER, ASIDE] = [0.05, 0.3]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lift-wrist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "UNDER ×2",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "[UNDER, ASIDE] = [0.1, 0.3]",
+   "zamiana": "[UNDER, ASIDE] = [0.2, 0.3]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lift-wrist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ASIDE ×0,5",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "[UNDER, ASIDE] = [0.1, 0.3]",
+   "zamiana": "[UNDER, ASIDE] = [0.1, 0.15]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lift-wrist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ASIDE ×3",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "[UNDER, ASIDE] = [0.1, 0.3]",
+   "zamiana": "[UNDER, ASIDE] = [0.1, 0.9]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lift-wrist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łokieć się prostuje",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "bendAt(Math.min(far, to.length()))",
+   "zamiana": "bendAt(to.length() * 1.05)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lift-wrist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łokieć w drugą stronę",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "flex.scale(FLEX * (bend - was))",
+   "zamiana": "flex.scale(-FLEX * (bend - was))",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lift-wrist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zabity też podnosi ręce",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "const on = alive && (",
+   "zamiana": "const on = (",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "drugie powalenie bez podniesienia",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": " || downAgain(rig)",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pierwsze powalenie też",
+   "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "tekst": "shown.get(rig)?.was !== undefined;",
+   "zamiana": "shown.has(rig);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "niesiony też",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "if (rig.carried < 1) for",
+   "zamiana": "for",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "widok nie mówi, że zabity",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "handsOverGround(v.rig, dt, !t.dead);",
+   "zamiana": "handsOverGround(v.rig, dt, true);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez podniesienia",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "      handsOverGround(v.rig, dt, !t.dead);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wstaje od pierwszego obudzenia",
+   "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "tekst": "    rise.at = rig.time - rise.e;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-jump.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wraca do wstawania w klatce",
+   "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "tekst": "rise.w = rise.out ? rise.out.w + (w - rise.out.w) * smooth((rig.time - rise.out.at) / AGAIN) : w;",
+   "zamiana": "rise.w = w;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-jump.test.ts"
+   ]
+  }
+ ]
+}
