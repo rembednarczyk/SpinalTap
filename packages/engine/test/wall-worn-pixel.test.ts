@@ -112,7 +112,7 @@ describe("what goes by the marks of a wall", () => {
 
   it("is no monument, whatever its number", () => {
     const monument = glslProgram(f(TOON_FRAGMENT, "float duskMonument("), [WORN]);
-    const at = (y: number) => monument.call("duskMonument", [[0, y]]).value;
+    const at = (y: number) => monument.call("duskMonument", [[0, y]], { vColor: [1, 1, 1, 1] }).value;
     expect([at(1.4), at(33.4), at(WORN_MARK + 1.4), at(63 * WORN_MARK + 1.4)]).toEqual([0, 1, 0, 0]);
     expect([at(63.4), at(63.6)]).toEqual([1, 0]);
   });
