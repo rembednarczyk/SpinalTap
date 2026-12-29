@@ -6422,6 +6422,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine (testy)
 
+### G-2268 Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa z 5 m
+- Ważność: S4 · Zasięg: ?look=full,elewacje, nadbudowy p3a3-b
+- Opis: Ocena obrazu p3a3-b 29.12: ośmiokątna czarna kreska wokół tarczy Koi, ukośna rysa na Akwedukcie z 5 m, kanciaste obręcze zbiorników. Do porządków przy zdobieniach (p3a3-c).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine (npr)
+
+### G-2269 Prawa dłoń do 2,4 cm w ubraniu na początku wstawania po powaleniu
+- Ważność: S4 · Zasięg: Kurosawa, archiwista
+- Opis: Zmierzone 29.12 przy pracy nad dłońmi. Czeka na wynik pełnego ruchu szkieletu (G-2252).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine (clips)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

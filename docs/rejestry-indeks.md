@@ -106,7 +106,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (972: ID · ważność · status · pakiet · tytuł)
+## Glitche (974: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1079,6 +1079,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2265 · S3 · w naprawie · packages/engine/src/renderer · Wnętrze Alchemii powstaje w jednej klatce, ok. 400 ms
 - G-2266 · S4 · zgłoszone · packages/sim · Skok gracza ponad 30 m sprawdzony testem tylko wzdłuż jednej osi
 - G-2267 · S4 · potwierdzone · packages/engine (testy) · Testowy fetch zostaje w procesie dla następnych plików testów
+- G-2268 · S4 · zgłoszone · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
+- G-2269 · S4 · zgłoszone · packages/engine (clips) · Prawa dłoń do 2,4 cm w ubraniu na początku wstawania po powaleniu
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
