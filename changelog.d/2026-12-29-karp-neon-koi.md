@@ -1,0 +1,1 @@
+Nad szyldem Neon Koi wisi karp z blachy i neonowych rurek, a po zmroku mniej więcej co minutę wypływa z niego świecąca ryba, płynie nad deptak i rozsypuje się w łuski światła. Na razie za ?look=full (ADR-0143 P4).
