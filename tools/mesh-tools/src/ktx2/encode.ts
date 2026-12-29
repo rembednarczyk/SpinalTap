@@ -7,6 +7,8 @@ import { type Format, OPTIONS } from "./options.ts";
 export interface EncodeJob {
   readonly png: Uint8Array;
   readonly format: Format;
+  /** With the smaller copies, for a texture its file asks to be drawn with them: the card cannot make them of its blocks. */
+  readonly mipmaps?: boolean;
 }
 
 export interface Encoded {
@@ -30,8 +32,8 @@ export const psnrOf = (a: Rgba, b: Uint8Array): number => {
   return error === 0 ? Infinity : 10 * Math.log10((255 ** 2 * count) / error);
 };
 
-export const encodeTexture = async ({ png, format }: EncodeJob): Promise<Encoded> => {
+export const encodeTexture = async ({ png, format, mipmaps = false }: EncodeJob): Promise<Encoded> => {
   const image = decodePng(png, (bytes) => inflateSync(bytes));
-  const ktx2 = await encodeToKTX2(png, { ...OPTIONS[format], imageDecoder: () => Promise.resolve(image) });
+  const ktx2 = await encodeToKTX2(png, { ...OPTIONS[format], generateMipmap: mipmaps, imageDecoder: () => Promise.resolve(image) });
   return { ktx2, width: image.width, height: image.height, psnr: format === "uastc" ? psnrOf(image, (await decodeRgba(ktx2)).data) : null };
 };

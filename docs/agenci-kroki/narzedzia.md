@@ -179,7 +179,8 @@ Kody: 0 gotowe, 1 brak raportu skanu.
 Wypiek tekstur postaci do KTX2 (UASTC) obok plików gry: siatki, morphy, materiały i rozszerzenia VRM bez zmian (ADR-0076).
 Użycie: pnpm wypiek:ktx2 [plik.vrm…] [--out <katalog>] [--etc1s-ubrania] [--watki N]
         pnpm wypiek:ktx2 --dekoder
-Wejście: bez plików wszystkie packages/app/public/models/*.vrm; --etc1s-ubrania koduje ubrania w ETC1S (tylko do porównania:
+Wejście: bez plików wszystkie packages/app/public/models/*.vrm; plecak osobno: packages/app/public/garments/backpack.glb
+  --out packages/app/public/garments/ktx2; --etc1s-ubrania koduje ubrania w ETC1S (tylko do porównania:
   gra nie ma jego transkodera).
 Wyjście: <katalog>/<plik>.vrm (domyślnie packages/app/public/models/ktx2, w repozytorium) i raport.json: skrót pliku źródłowego
   oraz opcji i wersji kodera (test w CI pada, gdy plik albo kodowanie zmieni się bez wypieku), bajty, MiB w karcie, PSNR;
@@ -300,18 +301,16 @@ Kody: 0 nic nie pada po powtórce, 1 asercja, błąd, limit czasu także w powt�
 
 ```text
 Testy blisko zmiany przed commitem: pliki testów w zasięgu importów zmienionych plików (decyzja 30.11).
-Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40] [-- <opcje vitest>]
-Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów (także plików z
-  rozszerzeniem: .json, .css, .mjs; G-1559) do --depth kroków z pominięciem hubów, a nazwa importowana przez wejście
-  pakietu (@seki/core, ../src) jak import modułu, który ją deklaruje (test biorący z wejścia tylko przekazane nazwy pół
-  kroku dalej; G-1854); dalecy zależni z data/far.json i złote testy pakietów także przez huby; dla zmienionego pliku
-  innego niż .ts pliki, które podają jego ścieżkę w napisie poza komentarzem (sama nazwa tylko w public/, data/, przy
-  .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566); dla zdarzenia domeny, które zmieniony plik emituje
-  albo którego wpis w DomainEvents różni się od bazy, testy z jego nazwą w napisie i testy słuchaczy, krok za importerami
-  (G-1721; zdarzenie w ponad --hub testach pominięte), także zdarzenia jedynego źródła, które importuje zmieniony moduł
-  (G-1744), też wspólnie ze swoimi częściami, a za milczące źródło zdarzenia jego części (G-2037); najbliższe najpierw,
-  do --max, wszystkie złote, testy danych zamrożonych, które importują zmieniony moduł (G-1854), i testy tablic
-  pnpm map:bake (ze skryptu) przy zmianie ich danych: kafla, .generated.ts lub pliku pomocnika testu (G-1862).
+Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--seconds 250 | --max <n>] [-- <opcje vitest>]
+Wejście: bez plików zmiana wobec origin/main i drzewa roboczego; graf importów do --depth kroków, bez przejścia przez huby,
+  także pliki z rozszerzeniem (.json, .css, .mjs) i nazwy brane przez wejście pakietu (@seki/core; G-1559, G-1854);
+  testy, które podają w napisie ścieżkę zmienionego pliku innego niż .ts (sama nazwa tylko w public/, data/, przy .glb,
+  .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566); testy i słuchacze zdarzeń domeny, które emituje zmieniony
+  plik, jego jedyny użytkownik albo jego części (G-1721, G-1744, G-2037; zdarzenie w ponad --hub testach pominięte).
+  Najbliższe najpierw (dalecy z data/far.json jak bezpośredni), z równie bliskich najszybsze, do --seconds zapisanego czasu (test-time/data/file-times.json; G-2206).
+  Poza limitem: testy zmienione, złote, danych zamrożonych (G-1854), tablic pnpm map:bake przy zmianie ich danych (G-1862),
+  czytające katalog zmiany i strażnicy (test-related/data/readers.json; G-1888) i za hubami testy do 0,3 s.
+  --max <n> liczy pliki zamiast czasu, bez testów czytających katalog i tych za hubami.
 Wyjście: lista wybranych testów (przy testach tablic wskazówka pnpm map:bake), potem vitest run (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.
 ```

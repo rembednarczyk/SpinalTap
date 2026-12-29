@@ -9,10 +9,11 @@ export type Format = "uastc" | "etc1s";
 
 /**
  * UASTC at its default effort (2) without rate-distortion loss: 54-61 dB on Seki's face and top at the PNG's size, where
- * RDO takes 5-8 dB for a third of the size. No mipmaps: the VRoid samplers are LINEAR, so the game draws none today and
- * a chain nobody samples would only take a third more memory. The transfer function is sRGB, as the PNGs are.
+ * RDO takes 5-8 dB for a third of the size. Mipmaps only where the file's sampler asks for them (the backpack's): the VRoid
+ * ones are LINEAR, so the game draws none today and a chain nobody samples would only take a third more memory. That is
+ * the file's own, not an option here. The transfer function is sRGB, as the PNGs are.
  */
-const SHARED = { generateMipmap: false, isSetKTX2SRGBTransferFunc: true, isPerceptual: true } as const;
+const SHARED = { isSetKTX2SRGBTransferFunc: true, isPerceptual: true } as const;
 export const OPTIONS = {
   uastc: { isUASTC: true, uastcLDRQualityLevel: 2, needSupercompression: true, ...SHARED },
   etc1s: { isUASTC: false, qualityLevel: 255, compressionLevel: 2, ...SHARED },

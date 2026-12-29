@@ -2,7 +2,7 @@
  {
   "file": "base-female.vrm",
   "sha256": "493025c2e084f8cb9ae812618fb32011049f12c121209ba6bb2d3e62672f6b2c",
-  "encoding": "ef04d71d4bf1d17ab8f30817b834809ef39d5ab511a1f23f424b3f0aff4fb836",
+  "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",
   "before": 5439000,
   "after": 5299460,
   "rgbaMiB": 29.25,
@@ -139,7 +139,7 @@
  {
   "file": "civilian.vrm",
   "sha256": "50118f9327d3a70a8565692d49c3d7f1a55d71c8455683a193792889ef96e589",
-  "encoding": "ef04d71d4bf1d17ab8f30817b834809ef39d5ab511a1f23f424b3f0aff4fb836",
+  "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",
   "before": 6292348,
   "after": 6069456,
   "rgbaMiB": 33.25,
@@ -294,7 +294,7 @@
  {
   "file": "ganger.vrm",
   "sha256": "e989fe007f997d567ff3fd8150e4f526610a11f44385201e4555b2290c0d9fda",
-  "encoding": "ef04d71d4bf1d17ab8f30817b834809ef39d5ab511a1f23f424b3f0aff4fb836",
+  "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",
   "before": 5655628,
   "after": 5613360,
   "rgbaMiB": 31.25,
@@ -431,7 +431,7 @@
  {
   "file": "kaito.vrm",
   "sha256": "41f7999cd40851c0769dbb3a75b0b4e49a8d43ac35b0398a9dc24024eca0a9b9",
-  "encoding": "ef04d71d4bf1d17ab8f30817b834809ef39d5ab511a1f23f424b3f0aff4fb836",
+  "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",
   "before": 8081332,
   "after": 8194536,
   "rgbaMiB": 35.25,
@@ -586,7 +586,7 @@
  {
   "file": "kurosawa.vrm",
   "sha256": "f0d44a1313a6b34ce05d7d8f93e4b1bf819d8535a41ef4356f8f171064e9a5c2",
-  "encoding": "ef04d71d4bf1d17ab8f30817b834809ef39d5ab511a1f23f424b3f0aff4fb836",
+  "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",
   "before": 6315032,
   "after": 6279452,
   "rgbaMiB": 29,
@@ -714,7 +714,7 @@
  {
   "file": "mori.vrm",
   "sha256": "4cd442c5e516ffedaf672004dc7c5741f9f665f1666236853e376b7ea076925f",
-  "encoding": "ef04d71d4bf1d17ab8f30817b834809ef39d5ab511a1f23f424b3f0aff4fb836",
+  "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",
   "before": 5751616,
   "after": 5592428,
   "rgbaMiB": 33,
@@ -860,7 +860,7 @@
  {
   "file": "seki.vrm",
   "sha256": "a08f503ccf1c62bbb28d687a5b39fe1b99e0c8c0076f315897f0f68e11207257",
-  "encoding": "ef04d71d4bf1d17ab8f30817b834809ef39d5ab511a1f23f424b3f0aff4fb836",
+  "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",
   "before": 7047876,
   "after": 7006956,
   "rgbaMiB": 33.25,

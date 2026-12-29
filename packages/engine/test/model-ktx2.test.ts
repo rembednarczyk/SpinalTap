@@ -1,3 +1,4 @@
+import { PACK_URL, PackShelf } from "../src/renderer/backpack";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { keptImages, readGlb, withKtx2, writeGlb } from "../../../tools/mesh-tools/src/ktx2/glb";
@@ -59,10 +60,11 @@ afterEach(() => {
 });
 
 describe("which file the characters get", () => {
-  it("looks for the twin of a .vrm in the ktx2 folder beside it, and for no other file's", () => {
+  it("looks for the twin of a .vrm and of the backpack in the ktx2 folder beside it, and for no other file's", () => {
     expect(ktx2UrlOf("https://gra/models/seki.vrm")).toBe("https://gra/models/ktx2/seki.vrm");
     expect(ktx2UrlOf("seki.vrm?v=2")).toBe("ktx2/seki.vrm?v=2");
-    for (const none of ["weapons/pistol.glb", "models/ktx2/seki.vrm", "data:model/gltf-binary;base64,AA.vrm"]) expect(ktx2UrlOf(none)).toBeNull();
+    expect(ktx2UrlOf(PACK_URL)).toBe("./garments/ktx2/backpack.glb");
+    for (const none of ["weapons/pistol.glb", "./garments/jacket-techwear.glb", "./weapons/backpack.glb", "./garments/ktx2/backpack.glb", "models/ktx2/seki.vrm", "data:model/gltf-binary;base64,AA.vrm"]) expect(ktx2UrlOf(none)).toBeNull();
   });
 
   it("takes the transcoder of the format Babylon picks: ASTC first, then BC7, none for a card without both", () => {
@@ -169,6 +171,27 @@ describe("a model from the compressed file", () => {
     const after = await look(buffer(writeGlb(broken)));
     expect(after).toEqual(before);
     expect(warned.join("\n")).toMatch(/\[ktx2\] models\/seki\.vrm: .*; today's file instead/);
+  });
+});
+
+describe("the backpack from the compressed file (G-2149)", () => {
+  it("is today's, picture and all, when the loader refuses the compressed one", async () => {
+    const TWIN = "./garments/ktx2/backpack.glb";
+    const glb = readGlb(readModelFile("../garments/ktx2/backpack.glb"));
+    const broken = { ...glb, gltf: { ...glb.gltf, textures: glb.gltf.textures!.map((t) => ({ ...t, extensions: { KHR_texture_basisu: { source: 999 } } })) } };
+    const asked = serve({ ...decoder, ...today, [TWIN]: buffer(writeGlb(broken)), [PACK_URL]: buffer(readModelFile("../garments/backpack.glb")) });
+    const engine = card({ astc: {} });
+    modelBytesOf(engine).source = compressedModelBytes(engine, { decoder: DECODER });
+    const scene = new Scene(engine);
+    const materials = new ToonMaterials(scene);
+    const shelf = new PackShelf(scene);
+    await shelf.load();
+    expect(asked.filter((url) => url.endsWith("backpack.glb"))).toEqual([TWIN, PACK_URL]);
+    expect(warned.join("\n")).toMatch(/\[ktx2\] \.\/garments\/backpack\.glb: .*; today's file instead/);
+    const on = await new ModelLibrary(scene, materials, modelBytesOf(engine)).instantiate({ url: "models/seki.vrm" }, "m");
+    const { mesh } = shelf.wear(materials, { name: "p", meshes: on.meshes, body: "civilian", color: "#5a1f2a", onMesh: () => undefined });
+    expect(mesh!.getTotalIndices()).toBeGreaterThan(0);
+    expect(mesh!.material!.name).toMatch(/^toon-imp:pack:#FFFFFF:\d+/);
   });
 });
 

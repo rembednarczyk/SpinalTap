@@ -5,13 +5,14 @@ import { basename, join, resolve } from "node:path";
 import { Worker } from "node:worker_threads";
 import { DECODER_DIR, buildDecoder } from "./decoder.ts";
 import type { EncodeJob, Encoded } from "./encode.ts";
-import { type Glb, keptImages, readGlb, viewOf, withKtx2, writeGlb } from "./glb.ts";
+import { type Glb, keptImages, mipmapped, readGlb, viewOf, withKtx2, writeGlb } from "./glb.ts";
 import { type Format, encodingSha } from "./options.ts";
 
 const HELP = `Wypiek tekstur postaci do KTX2 (UASTC) obok plików gry: siatki, morphy, materiały i rozszerzenia VRM bez zmian (ADR-0076).
 Użycie: pnpm wypiek:ktx2 [plik.vrm…] [--out <katalog>] [--etc1s-ubrania] [--watki N]
         pnpm wypiek:ktx2 --dekoder
-Wejście: bez plików wszystkie packages/app/public/models/*.vrm; --etc1s-ubrania koduje ubrania w ETC1S (tylko do porównania:
+Wejście: bez plików wszystkie packages/app/public/models/*.vrm; plecak osobno: packages/app/public/garments/backpack.glb
+  --out packages/app/public/garments/ktx2; --etc1s-ubrania koduje ubrania w ETC1S (tylko do porównania:
   gra nie ma jego transkodera).
 Wyjście: <katalog>/<plik>.vrm (domyślnie packages/app/public/models/ktx2, w repozytorium) i raport.json: skrót pliku źródłowego
   oraz opcji i wersji kodera (test w CI pada, gdy plik albo kodowanie zmieni się bez wypieku), bajty, MiB w karcie, PSNR;
@@ -64,7 +65,7 @@ export const bakeModels = async (files: readonly string[], out: string, clothFor
   const glbs = new Map(files.map((f) => [f, readGlb(readFileSync(f))]));
   const tasks = [...glbs].flatMap(([file, glb]) => {
     const cloth = clothImages(glb);
-    return keptImages(glb.gltf).map((image): Task => ({ file, image, job: { png: new Uint8Array(viewOf(glb, glb.gltf.images![image]!.bufferView!)), format: cloth.has(image) ? clothFormat : "uastc" } }));
+    return keptImages(glb.gltf).map((image): Task => ({ file, image, job: { png: new Uint8Array(viewOf(glb, glb.gltf.images![image]!.bufferView!)), format: cloth.has(image) ? clothFormat : "uastc", mipmaps: mipmapped(glb.gltf, image) } }));
   });
   const encoded = await encodeAll(tasks, threads);
   mkdirSync(out, { recursive: true });
