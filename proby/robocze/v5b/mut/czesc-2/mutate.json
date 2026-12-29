@@ -1,0 +1,234 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f911ea11321dca557676a0f74a2c37d9708735e6",
+ "baseline": {
+  "files": 6,
+  "tests": 75,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "goBy od osi zamiast od odsuniecia",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 62,
+    "failedFiles": [
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-parked-cars.test.ts > a unit on its call by a street of parked cars (G-2150) steers over for one 4 cm into its car on its line, at the pace it had: AssertionError: expected [ +0, +0 ] to deeply equal [ 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "3d1301ee1d4187ed"
+  },
+  {
+   "name": "odstep od zaparkowanych bez odsuniecia goBy",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 75,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 43,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "1bcfd0f17acc7470"
+  },
+  {
+   "name": "mijany zapomniany, choc z dala trzeba hamowac",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 75,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) slows down for it to 2 m/s by 2.5 m short of it, and drives so till its tail is past it: AssertionError: expected [ true, 2, 2, Infinity ] to deeply equal [ true, 2, 2, 2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 43,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "1fd4d5803e4ec745"
+  },
+  {
+   "name": "punkt za koncem luku nie zatrzymuje pointed",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 75,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 43,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "fbedef4893339bdc"
+  },
+  {
+   "name": "miejsce zawrocenia bez zaparkowanych i mapy w promieniu",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 44,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) where its car swings clear of what the map has, a hand's breadth off it, and of the cars parked there, and so its way across: AssertionError: expected [ 39.5, 39.5 ] to deeply equal [ 34.5, 39.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 38,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "bea0eb8695a536b1"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikator radiowoz5 r2",
+  "mutacje": [
+   {
+    "nazwa": "goBy od osi zamiast od odsuniecia",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "goBy(car, u.path, u.along, over, near, parked)",
+    "zamiana": "goBy(car, u.path, u.along, 0, near, parked)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-parked-street.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-corner-streets.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odstep od zaparkowanych bez odsuniecia goBy",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "gapAhead(car, u.path, u.along, parked, aside, BRAKE_LAG)",
+    "zamiana": "gapAhead(car, u.path, u.along, parked, u.aside + over, BRAKE_LAG)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-parked-street.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-corner-streets.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ]
+   },
+   {
+    "nazwa": "mijany zapomniany, choc z dala trzeba hamowac",
+    "plik": "packages/sim/src/world/police-beside.ts",
+    "tekst": "const most = gap === Infinity ? PASS_SPEED : Math.max(",
+    "zamiana": "const most = gap === Infinity ? Infinity : Math.max(",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-parked-street.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-corner-streets.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ]
+   },
+   {
+    "nazwa": "punkt za koncem luku nie zatrzymuje pointed",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "foldNear(path, along, ahead + ROUND.within) === null",
+    "zamiana": "foldNear(path, along, ahead) === null",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-parked-street.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-corner-streets.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ]
+   },
+   {
+    "nazwa": "miejsce zawrocenia bez zaparkowanych i mapy w promieniu",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "!off(p, swing + SWING_CLEAR)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-parked-street.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-corner-streets.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ]
+   }
+  ]
+ }
+}

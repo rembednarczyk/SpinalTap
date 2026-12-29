@@ -1,0 +1,226 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f911ea11321dca557676a0f74a2c37d9708735e6",
+ "baseline": {
+  "files": 6,
+  "tests": 75,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "goBy bez zaparkowanych",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 75,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "87b98f92201e97e2"
+  },
+  {
+   "name": "turnShort bez zaparkowanych",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 75,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "9d668b885872aab3"
+  },
+  {
+   "name": "goBy gubi takze te, ktorych nie mija",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 75,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "9d9c1faad1d67c7b"
+  },
+  {
+   "name": "dojazd do punktu czytany od wozu",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 75,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "9bf46a36b4cb6abf"
+  },
+  {
+   "name": "luk powrotny przy lampie: ciasniej niz pas",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 44,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) where its car swings clear of what the map has, a hand's breadth off it, and of the cars parked there, and so its way across: AssertionError: expected [ 39.5, 39.5 ] to deeply equal [ null, 39.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts"
+   ],
+   "key": "75736f2f1c15bc93"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikator radiowoz5 r2",
+  "mutacje": [
+   {
+    "nazwa": "goBy bez zaparkowanych",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "goBy(car, u.path, u.along, over, near, parked)",
+    "zamiana": "goBy(car, u.path, u.along, over, near, [])",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-parked-street.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-corner-streets.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ]
+   },
+   {
+    "nazwa": "turnShort bez zaparkowanych",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "() => parkedAhead(ctx, car));\n",
+    "zamiana": "() => []);\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-parked-street.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-corner-streets.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ]
+   },
+   {
+    "nazwa": "goBy gubi takze te, ktorych nie mija",
+    "plik": "packages/sim/src/world/police-beside.ts",
+    "tekst": "near: near.filter((o) => !them.includes(o)) };",
+    "zamiana": "near: [] };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-parked-street.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-corner-streets.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dojazd do punktu czytany od wozu",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "open(Math.max(along, fold - NEAR), fold + NEAR)",
+    "zamiana": "open(along, fold + NEAR)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-parked-street.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-corner-streets.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ]
+   },
+   {
+    "nazwa": "luk powrotny przy lampie: ciasniej niz pas",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "off({ x, z }, LINE_ROOM)",
+    "zamiana": "off({ x, z }, half.x)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-parked-street.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-corner-streets.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ]
+   }
+  ]
+ }
+}

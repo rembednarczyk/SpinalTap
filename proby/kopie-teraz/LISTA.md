@@ -1,4 +1,4 @@
-- feat/adr0143-p4-koi-karp: 15a92e4b3b30b29303bafb8d1db81d2a9979320e, worktree karp, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-karp:feat/adr0143-p4-koi-karp
-- feat/adr0132-e6-atlas: 711de7b7105b1c28600aaa463c5e103e70f18488, worktree mori-atlas, odtworzenie: git fetch <plik> feat/adr0132-e6-atlas:feat/adr0132-e6-atlas
+- feat/adr0143-p4-koi-karp: 09e775d3e6eabcbd0e01888309b25fe4c532dd48, worktree karp, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-karp:feat/adr0143-p4-koi-karp
+- feat/adr0132-e6-atlas: 1592f68b1eb8f172b8fc8f46a3c89088740fe141, worktree mori-atlas, odtworzenie: git fetch <plik> feat/adr0132-e6-atlas:feat/adr0132-e6-atlas
 - fix/radiowoz-reszta: f911ea11321dca557676a0f74a2c37d9708735e6, worktree radiowoz5, odtworzenie: git fetch <plik> fix/radiowoz-reszta:fix/radiowoz-reszta
 - fix/stopy-na-ziemi: 54ba93d47a61b2f301971162d6d3037329c7cd5e, worktree stopy, odtworzenie: git fetch <plik> fix/stopy-na-ziemi:fix/stopy-na-ziemi
