@@ -1,4 +1,4 @@
 - feat/adr0143-p3a3-dzielnice: 329f72583186bf6d3c5fb239a14fa3ea73bd7dfc, worktree dzielnice, odtworzenie: git fetch <plik> feat/adr0143-p3a3-dzielnice:feat/adr0143-p3a3-dzielnice
 - feat/adr0143-p4-koi-karp: 61c42623fec19fee3bfb934ab65e94d913bc9a17, worktree karp, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-karp:feat/adr0143-p4-koi-karp
-- fix/lezacy-przeskoki: e84744c1234ffd574992a32a7af1ecdd057c5b6e, worktree lezacy2, odtworzenie: git fetch <plik> fix/lezacy-przeskoki:fix/lezacy-przeskoki
+- fix/lezacy-przeskoki: 25739ec2d9849a862b60720357828e49cf23ed25, worktree lezacy2, odtworzenie: git fetch <plik> fix/lezacy-przeskoki:fix/lezacy-przeskoki
 - perf/pamiec-miasta: 49e8265b4db014e1925abcec50bcc3dc622f31ca, worktree pamiec, odtworzenie: git fetch <plik> perf/pamiec-miasta:perf/pamiec-miasta

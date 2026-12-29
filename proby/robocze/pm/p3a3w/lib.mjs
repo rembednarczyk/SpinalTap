@@ -61,7 +61,7 @@ export async function kadr(page, k, plik) {
     const st = window.__stand, far = !st || Math.hypot(st.x - q.x, st.z - q.z) > 100;
     if (far) await s.tilesAt(q.x, q.z);
     s.teleport(q.x, q.z, q.yaw ?? 0); s.step(1);
-    if (far) { s.jump({}); while (s.state().screen !== 'playing') await kl(); }
+    if (far) { s.jump({}); while (s.state().screen !== 'playing') await kl(); for (let i = 0; i < 4; i++) await kl(); }
     window.__stand = { x: q.x, z: q.z };
     globalThis.__kadr = fov ? { fov: fov * Math.PI / 180, przes } : null;
     s.view(oko, cel);

@@ -1,0 +1,1 @@
+{"opis":"ostatnia przeżywająca","mutacje":[{"nazwa":"takedown-clips.ts:126 warunek","plik":"packages/engine/src/renderer/clips/takedown-clips.ts","tekst":"if (rise.e >= WAKE_RISE ||","zamiana":"if (false ||","testy":["packages/engine/test/knockdown-death.test.ts"],"oczekiwanie":"pada"}]}

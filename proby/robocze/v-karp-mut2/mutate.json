@@ -1,0 +1,104 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-karp-mut2.json",
+ "ref": "HEAD",
+ "sha": "61c42623fec19fee3bfb934ab65e94d913bc9a17",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "bez atrybutu mid",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 30,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/under-street.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/renderer-stats.test.ts"
+   ],
+   "key": "8e809dc71519783d"
+  },
+  {
+   "name": "metal bez programu frontów",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 30,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/under-street.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/renderer-stats.test.ts"
+   ],
+   "key": "646a1513ae091b7d"
+  },
+  {
+   "name": "wspólny materiał frontów zwalniany z karpiem",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 30,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/under-street.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/renderer-stats.test.ts"
+   ],
+   "key": "f34f3d4b5d421f39"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikator: miejsca bez mutacji autora",
+  "mutacje": [
+   {
+    "nazwa": "bez atrybutu mid",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "\"color\", \"mid\"],",
+    "zamiana": "\"color\"],",
+    "oczekiwanie": "pada"
+   },
+   {
+    "nazwa": "metal bez programu frontów",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "materials.get(\"facade\")",
+    "zamiana": "materials.get(\"dressing\")",
+    "oczekiwanie": "pada"
+   },
+   {
+    "nazwa": "wspólny materiał frontów zwalniany z karpiem",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "m.dispose(false, false);",
+    "zamiana": "m.dispose(false, true);",
+    "oczekiwanie": "pada"
+   }
+  ]
+ }
+}

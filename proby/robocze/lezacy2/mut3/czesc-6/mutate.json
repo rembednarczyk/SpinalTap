@@ -1,0 +1,566 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "daf9ab3e82417ebc4daab6247220e335e49d5c8a",
+ "baseline": {
+  "files": 11,
+  "tests": 254,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zabity na początku drugiego powalenia nie jest trzymany",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 125,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > cut short on the ground or on the way up, it goes on from there (G-2237) seki, killed 0.07 s into the second knockdown: AssertionError: in a frame: expected 0.14942853178401133 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "14debe7c4c987770"
+  },
+  {
+   "name": "nogi: bez kolan też",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/skin-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/skin-under.test.ts > the skin of the legs in trousers (G-2238) stays where a file has no knees to tell by: AssertionError: expected [ 0.23000000417232513, 1 ] to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/skin-under.test.ts"
+   ],
+   "key": "505315c34d75e30b"
+  },
+  {
+   "name": "KO_FROM ×3",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 195,
+    "failedFiles": [
+     "packages/engine/test/rise-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rise-skin.test.ts > the skin of one getting up is on the ground (G-2211) seki, knocked: AssertionError: over it, staggering back before it falls: expected 0.06385665721145617 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockout-pose.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/leg-skin.test.ts"
+   ],
+   "key": "e56880e1adf02fa8",
+   "auto": {
+    "constant": "KO_FROM",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "RISE_IN ×3",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 214,
+    "failedFiles": [
+     "packages/engine/test/takedown-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/takedown-clips.test.ts > the takedown from the clips (ADR-0125 etap 3c) woken, it gets up off its chest over the simulation's WAKE_RISE, without a jump, and stands as before: AssertionError: expected 0.5561193227767944 to be less than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockout-pose.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/leg-skin.test.ts"
+   ],
+   "key": "36d3cc3fec2e31c3",
+   "auto": {
+    "constant": "RISE_IN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "OFF ×3",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 195,
+    "failedFiles": [
+     "packages/engine/test/skin-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/skin-under.test.ts > the skin of the legs in trousers (G-2238) is gone under trousers up to 18 cm wide of it: AssertionError: expected [ 0.23000000417232513, …(1) ] to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockout-pose.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/leg-skin.test.ts"
+   ],
+   "key": "ea7e980f3ceed3d3",
+   "auto": {
+    "constant": "OFF",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "knockdown-clips.ts:81 argument",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 195,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > cut short on the ground or on the way up, it goes on from there (G-2237) seki, killed 3.5 s into the knockdown, half up: AssertionError: in a frame: expected 0.43294527883399914 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockout-pose.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/leg-skin.test.ts"
+   ],
+   "key": "36ea920dfbca82ea"
+  },
+  {
+   "name": "lay-frame.ts:100 wywołanie",
+   "file": "packages/engine/src/renderer/clips/lay-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 195,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > cut short on the ground or on the way up, it goes on from there (G-2237) seki, killed 3.5 s into the knockdown, half up: AssertionError: in a frame: expected 0.43294527883399914 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockout-pose.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/leg-skin.test.ts"
+   ],
+   "key": "d768a9e42b7b232f"
+  },
+  {
+   "name": "takedown-clips.ts:127 wywołanie",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 200,
+    "failedFiles": [
+     "packages/engine/test/takedown-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/takedown-clips.test.ts > the takedown from the clips (ADR-0125 etap 3c) woken, it gets up off its chest over the simulation's WAKE_RISE, without a jump, and stands as before: AssertionError: expected 0.7609400153160095 to be less than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockout-pose.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/leg-skin.test.ts"
+   ],
+   "key": "c260a01e232dcb41"
+  },
+  {
+   "name": "skin-under.ts:137 warunek",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 180,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the skin under a file's clothes mei has 61 triangles of it left round the shoulders, 0 on the back, 50 at the waist, and 557 of what is worn under the top: AssertionError: expected [ 24, +0, +0, 557 ] to deeply equal [ 61, +0, 50, 557 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockout-pose.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/leg-skin.test.ts"
+   ],
+   "key": "446e72c9b9c05927"
+  },
+  {
+   "name": "upper-fit.ts:280 warunek",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 180,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure are told of a kick, in and out of it, and of no other blow (G-2020): AssertionError: expected -Infinity to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockout-pose.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/leg-skin.test.ts"
+   ],
+   "key": "b751dc1e2d5ace0f"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Leżący i wstający bez przeskoków, skóra nóg pod spodniami, kopnięcie bez szarych plam (G-2236, G-2237, G-2238, G-2020)",
+  "mutacje": [
+   {
+    "nazwa": "zabity na początku drugiego powalenia nie jest trzymany",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "(last.e < FADE_IN && !last.was)",
+    "zamiana": "last.e < FADE_IN",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nogi: bez kolan też",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "knees.length > 0 && ",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/skin-under.test.ts"
+    ]
+   },
+   {
+    "nazwa": "KO_FROM ×3",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "const KO_FROM = 0.2;",
+    "zamiana": "const KO_FROM = 0.6;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockout-pose.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/leg-skin.test.ts"
+    ],
+    "auto": {
+     "constant": "KO_FROM",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "RISE_IN ×3",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "const RISE_IN = 0.25;",
+    "zamiana": "const RISE_IN = 0.75;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockout-pose.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/leg-skin.test.ts"
+    ],
+    "auto": {
+     "constant": "RISE_IN",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "OFF ×3",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "const OFF = 0.18;",
+    "zamiana": "const OFF = 0.54;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockout-pose.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/leg-skin.test.ts"
+    ],
+    "auto": {
+     "constant": "OFF",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "knockdown-clips.ts:81 argument",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "e / FADE_IN",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockout-pose.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/leg-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/knockdown-clips.ts:81 e / FADE_IN → 0",
+     "symbol": "knockdownFrame"
+    }
+   },
+   {
+    "nazwa": "lay-frame.ts:100 wywołanie",
+    "plik": "packages/engine/src/renderer/clips/lay-frame.ts",
+    "tekst": "laidX.set(rig, (laidX.get(rig) ?? 0) + layFrame(rig, f, w, \"mix\"));",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockout-pose.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/leg-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/lay-frame.ts:100 laidX.set(rig, (laidX.get(rig) ?? 0) + layFrame(rig, f, w, \"mix\")); → (usunięte)",
+     "symbol": "layOver"
+    }
+   },
+   {
+    "nazwa": "takedown-clips.ts:127 wywołanie",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "layOver(rig, riseFrame(rise.e), rise.w);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockout-pose.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/leg-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/takedown-clips.ts:127 layOver(rig, riseFrame(rise.e), rise.w); → (usunięte)",
+     "symbol": "poseRise"
+    }
+   },
+   {
+    "nazwa": "skin-under.ts:137 warunek",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "partOf(m) === part",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockout-pose.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/leg-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/skin-under.ts:137 partOf(m) === part → true",
+     "symbol": "hideSkinLaidOn"
+    }
+   },
+   {
+    "nazwa": "upper-fit.ts:280 warunek",
+    "plik": "packages/engine/src/renderer/upper-fit.ts",
+    "tekst": "written <= 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockout-pose.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/leg-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/upper-fit.ts:280 written <= 0 → true",
+     "symbol": "pressCloth"
+    }
+   }
+  ]
+ }
+}

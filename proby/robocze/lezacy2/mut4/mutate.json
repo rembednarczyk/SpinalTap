@@ -1,0 +1,56 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/lezacy2/mut4.json",
+ "ref": "HEAD",
+ "sha": "a4df623800c3596444747523b61cd208b8a7154e",
+ "baseline": {
+  "files": 1,
+  "tests": 11,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "takedown-clips.ts:126 warunek",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/knockdown-death.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/knockdown-death.test.ts > killed by the blow that knocks down (G-1366 point 4) knocked out, woken and up again, it falls by the death clip too, not as one still getting up (G-2237): AssertionError: expected 0.3115946219251927 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/knockdown-death.test.ts"
+   ],
+   "key": "9008ae37899b10d8"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ostatnia przeżywająca",
+  "mutacje": [
+   {
+    "nazwa": "takedown-clips.ts:126 warunek",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "if (rise.e >= WAKE_RISE ||",
+    "zamiana": "if (false ||",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/knockdown-death.test.ts"
+    ]
+   }
+  ]
+ }
+}
