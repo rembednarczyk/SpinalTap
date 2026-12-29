@@ -140,6 +140,7 @@ uniform vec3 spineUp[${NODES}];
 uniform vec3 spineOut[${NODES}];
 /** How far it is out of the neon and gone apart, 0..1. */
 uniform vec2 stage;
+uniform vec3 cameraPosition;
 varying vec3 vPos;
 varying vec3 vNormal;
 varying vec4 vColor;
@@ -148,6 +149,8 @@ varying float vShare;
 varying float vSpark;
 /** Metres along it from its nose. */
 varying float vAlong;
+/** How far it lies along the way one looks, 0..1: 1 where it swims straight at one. */
+varying float vTurn;
 
 void frame(float s, out vec3 p, out vec3 t, out vec3 up, out vec3 side) {
   float q = s / ${f1(Number(NODE_STEP.toFixed(5)))};
@@ -180,6 +183,7 @@ void main() {
   // Out of the neon it comes as the wave goes, from the tail to the nose.
   vShare = (1.0 - smoothstep(0.45, 1.0, apart)) * smoothstep(0.0, 0.35, stage.x * 1.35 - (1.0 - share)) * (1.0 + 0.5 * smoothstep(0.0, 0.3, apart));
   vAlong = position.x;
+  vTurn = abs(dot(t, normalize(cameraPosition - at)));
   vSpark = smoothstep(0.0, 0.3, apart);
   gl_Position = viewProjection * vec4(at, 1.0);
 }`;
@@ -194,6 +198,8 @@ const FAR = { from: 46, to: 68, coral: [1, 0.56, 0.42], more: 0.9, rim: 0.5, mos
  * from its own height or from above, with fronts behind it and not the sky; `edge`: more of it on its edge far away.
  */
 const COVERS = { near: 0.25, wall: 0.38, far: 0.62, edge: 0.25 } as const;
+/** Where it swims at one or away: the share of `vTurn` this begins and is whole at, the light of its skin there and how much less its edge has. */
+const TURNED = { from: 0.5, to: 0.9, skin: 0.62, less: 0.75 } as const;
 /** The lines across it: metres from one to the next, and how much darker they are. */
 const LINES = { step: 0.17, dark: 0.6 } as const;
 
@@ -205,6 +211,7 @@ varying vec4 vColor;
 varying float vShare;
 varying float vSpark;
 varying float vAlong;
+varying float vTurn;
 uniform vec3 cameraPosition;
 /** How strong it is, how thick the haze, and the least it covers. */
 uniform vec3 power;
@@ -215,7 +222,9 @@ void main() {
   vec3 n = normalize(vNormal);
   float facing = abs(dot(n, v / dist));
   float rim = smoothstep(0.62, 0.12, facing);
-  float a = mix(0.36 + 0.25 * far + mix(0.95, ${f1(FAR.rim)}, far) * rim, 1.0, max(vColor.a, vSpark));
+  // The skin of a head that comes at one is lit evenly: a bright edge round a dark middle was the mouth of a pipe.
+  float turned = smoothstep(${f1(TURNED.from)}, ${f1(TURNED.to)}, vTurn) * smoothstep(0.2, 0.6, vColor.b) * (1.0 - far);
+  float a = mix(mix(0.36, ${f1(TURNED.skin)}, turned) + 0.25 * far + mix(0.95 * (1.0 - ${f1(TURNED.less)} * turned), ${f1(FAR.rim)}, far) * rim, 1.0, max(vColor.a, vSpark));
 ${lite ? "  a *= mix(0.78, 1.0, vColor.a);" : `  // Fine lines across the fish, a step of its own length apart: level ones were the rings of a trunk on its flat belly.
   float px = dist * 0.0016;
   float bar = mix(0.7, smoothstep(0.1, 0.18, abs(fract(vAlong / ${f1(LINES.step)}) - 0.5)), smoothstep(0.09, 0.04, px));
