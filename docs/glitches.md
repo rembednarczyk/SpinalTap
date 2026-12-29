@@ -6318,6 +6318,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
+### G-2248 Część testów na GitHubie kończy się tuż przed limitem 20 minut
+- Ważność: S3 · Zasięg: CI, część 6 z 8 (packages/engine/test/arm-clip.test.ts 377-643 s w jednym pliku)
+- Opis: 29.12: #2189 przerwany po 20 min 18 s, brakowało 3 z 257 plików; ten sam zestaw na main trwał 18,5 min, zwykle 9-15. Maszyny GitHuba różnią się ok. 1,6 raza. Podzielić arm-clip na kilka plików i skrócić go bez utraty przypadków; sprawdzić, czy najdłuższe pliki startują pierwsze.
+- Status: potwierdzone
+- Pakiet właściciela: tools, packages/engine
+- Test przyjęcia: najdłuższy plik testów najwyżej 180 s na GitHubie, żadna część ponad 15 min na wolnej maszynie
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
