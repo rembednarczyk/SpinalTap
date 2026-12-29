@@ -41,7 +41,7 @@ it("przejscia", { timeout: 900_000 }, async () => {
       const frames = Math.round((go.before + go.seconds) * fps);
       for (let f = 0; f < frames; f++) {
         const t = f / fps - go.before;
-        const doing = go.doing(t, rig, 1 / fps);
+        const doing = go.doing(t, rig);
         z += (doing.speed ?? 0) / fps;
         stage.cam.set(id * 10, 1.6, z - 4);
         stage.views.move(id, { ...STAND, position: { x: id * 10, y: 0, z }, ...doing } as Transform);

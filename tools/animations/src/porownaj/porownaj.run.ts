@@ -4,6 +4,7 @@ import type { EntityId, Transform } from "../../../../packages/core/src/index.ts
 import { it } from "vitest";
 import { type AbstractMesh, Matrix, Quaternion, type TransformNode, Vector3 } from "../../../../packages/engine/src/babylon.ts";
 import { BONE, FULL_BONES, type FullBone, fullTurns } from "../../../../packages/engine/src/renderer/clips/full-clip.ts";
+import { VRM, apart, bindOf, linear } from "./kosci.ts";
 import { ArmClearance } from "../../../../packages/engine/test/arm-clearance.ts";
 import { STAND, fingerStage } from "../../../../packages/engine/test/finger-measure.ts";
 import { readModelFile } from "../../../../packages/engine/test/game-models.ts";
@@ -21,35 +22,13 @@ import { FISTS, TAKES, UNARMED, type Take } from "./takes.ts";
  */
 type Id = EntityId;
 const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
-const VRM: Record<FullBone, string> = {
-  pelvis: "C_Hips", spine: "C_Spine", chest: "C_Chest", upperChest: "C_UpperChest", neck: "C_Neck", head: "C_Head",
-  clavicleL: "L_Shoulder", upperL: "L_UpperArm", foreL: "L_LowerArm", handL: "L_Hand", clavicleR: "R_Shoulder", upperR: "R_UpperArm", foreR: "R_LowerArm", handR: "R_Hand",
-  thighL: "L_UpperLeg", shinL: "L_LowerLeg", footL: "L_Foot", toesL: "L_ToeBase", thighR: "R_UpperLeg", shinR: "R_LowerLeg", footR: "R_Foot", toesR: "R_ToeBase",
-};
-const NEXT: Partial<Record<FullBone, FullBone>> = { upperL: "foreL", foreL: "handL", upperR: "foreR", foreR: "handR", thighL: "shinL", shinL: "footL", thighR: "shinR", shinR: "footR" };
 const DOWN = new Vector3(0, -1, 0);
-const swing = (a: Vector3, b: Vector3): Quaternion => Quaternion.FromUnitVectorsToRef(a, b, new Quaternion());
 const D = 180 / Math.PI;
 /** A boot of the clip's under this stands on the ground (cm); the model's leg (m). */
 const [BALL, LEG] = [1, 0.82];
 /** One out cold near the followed figure is on her shoulder (m). */
 const APART = 10;
-const apart = (a: Quaternion, b: Quaternion): number => 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(a, b)))) * D;
 const pct = (a: readonly number[], k: number): number => { const s = [...a].sort((x, y) => x - y); return s.length ? Math.round(s[Math.min(s.length - 1, Math.floor(k * s.length))]! * 10) / 10 : 0; };
-/** The bones' own turns in the file, by name. */
-const fileTurns = (url: string): Map<string, Quaternion> => {
-  const b = readModelFile(url);
-  const long = new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(12, true);
-  const { nodes } = JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + long))) as { nodes: { name?: string; rotation?: [number, number, number, number] }[] };
-  return new Map(nodes.flatMap((n) => (n.name ? [[n.name, new Quaternion(...(n.rotation ?? [0, 0, 0, 1]))] as const] : [])));
-};
-/** A node's turn against `frame`, the scale out of it. */
-const linear = (n: TransformNode, frame: Matrix): Matrix => {
-  const m = n.computeWorldMatrix(true).multiply(Matrix.Invert(frame));
-  const rows = [0, 4, 8].map((i) => new Vector3(m.m[i]!, m.m[i + 1]!, m.m[i + 2]!).normalize());
-  return Matrix.FromValues(rows[0]!.x, rows[0]!.y, rows[0]!.z, 0, rows[1]!.x, rows[1]!.y, rows[1]!.z, 0, rows[2]!.x, rows[2]!.y, rows[2]!.z, 0, 0, 0, 0, 1);
-};
-
 it("porownaj", { timeout: 900_000 }, async () => {
   const [preset, file] = [env.PORO_KTO, env.PORO_PLIK ?? "seki.vrm"];
   const out: Record<string, unknown> = {};
@@ -86,21 +65,7 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
     cost += performance.now() - at;
   };
   step(-take.before);
-  // As the file binds it, against the rig's body.
-  const own = fileTurns(file);
-  const all = rig.root.getDescendants(false).filter((n): n is TransformNode => n.name.startsWith(`e${id}-m-J_`));
-  const now = all.map((n) => n.rotationQuaternion?.clone() ?? null);
-  for (const n of all) n.rotationQuaternion = own.get(n.name.replace(`e${id}-m-`, ""))!.clone();
-  const body = rig.body.computeWorldMatrix(true);
-  const bound = new Map(FULL_BONES.map((b) => [b, linear(bone(VRM[b]), body)]));
-  const place = (b: FullBone): Vector3 => Vector3.TransformCoordinates(bone(VRM[b]).computeWorldMatrix(true).getTranslation(), Matrix.Invert(body));
-  /** From how the clip's figure is bound to how the model is, for the turn asked of the model. */
-  const fit = new Map(FULL_BONES.map((b) => {
-    const on = NEXT[b];
-    if (on) return [b, swing(place(on).subtract(place(b)).normalize(), DOWN)];
-    return [b, b.startsWith("hand") ? swing(new Vector3(b === "handL" ? -1 : 1, 0, 0), DOWN) : Quaternion.Identity()];
-  }));
-  all.forEach((n, i) => (n.rotationQuaternion = now[i]!));
+  const { bound, fit } = bindOf(stage, id, file);
   const meshes = stage.scene.meshes.filter((m): m is AbstractMesh => m.name.startsWith(`e${id}-m-`) && m.getTotalVertices() > 0 && m.isEnabled());
   const arms = ArmClearance.of(meshes, `e${id}-m-`);
   const off = Object.fromEntries(FULL_BONES.map((b) => [b, [] as number[]])) as Record<FullBone, number[]>;

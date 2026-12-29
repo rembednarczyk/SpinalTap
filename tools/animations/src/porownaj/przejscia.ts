@@ -19,7 +19,7 @@ const go = (name: string, seconds: number, doing: Go["doing"], fists = false): G
 const halt = (speed: number) => (t: number): Partial<Transform> => ({ speed: t < 1.4 ? from(t, 0, 0.2, speed, 0) : from(t, 1.4, 0.2, 0, speed) });
 /** `act` once, in the first picture of the take. */
 const once = (t: number, rig: CharacterRig | undefined, act: (rig: CharacterRig) => void): void => {
-  if (rig && t >= 0 && t < 1 / 61) act(rig);
+  if (rig && t > -1e-6 && t < 1 / 61) act(rig);
 };
 const strike = (rig: CharacterRig): void => startSwing(rig, 0, 0.16, 0.3, { own: true });
 const atCar = (act: CarAct, t: number): Partial<Transform> => ({ car: { act, t, yaw: 0, seat: { x: 0.6, y: 0.5, z: 0 }, floor: 0 } }) as Partial<Transform>;

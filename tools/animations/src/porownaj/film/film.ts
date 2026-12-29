@@ -13,7 +13,7 @@ import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import { PUBLIC, builtPage, serve } from "../../../../character-preview/src/site.ts";
 import type {} from "./page/main.ts";
-import { type Mark, SHOTS, picturesOf } from "./shots.ts";
+import { GOING, type Mark, SHOTS, picturesOf } from "./shots.ts";
 import { xBot } from "./xbot.ts";
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { kolumna: { type: "string" }, ujecia: { type: "string" }, out: { type: "string" }, ark: { type: "string" }, jakosc: { type: "string", default: "high" } } });
@@ -25,7 +25,7 @@ const save = (dir: string, pictures: readonly string[]): void => {
   mkdirSync(dir, { recursive: true });
   pictures.forEach((url, i) => writeFileSync(join(dir, `${String(i).padStart(4, "0")}.jpg`), Buffer.from(url.slice(url.indexOf(",") + 1), "base64")));
 };
-const asked = values.ujecia ? values.ujecia.split(",").map(Number) : [...SHOTS.keys()];
+const asked = values.ujecia ? values.ujecia.split(",").map(Number) : [...SHOTS.keys()].filter((n) => n < GOING);
 
 const shoot = async (column: string): Promise<void> => {
   const manifest = JSON.parse(readFileSync(new URL("../../../manifest.json", import.meta.url), "utf8")) as { body: Record<string, { file: string; window?: [number, number] }> };

@@ -12,6 +12,7 @@ import type { CharacterRig } from "../../../../../../packages/engine/src/rendere
 import { BODY_CLIPS } from "../../../../../../packages/engine/src/renderer/clips/body-clips.generated.ts";
 import type { BodyClip } from "../../../../../../packages/engine/src/renderer/clips/body-clip.ts";
 import { sampleBody } from "../../../../../../packages/engine/src/renderer/clips/body-sample.ts";
+import { GOES, type Go } from "../../przejscia.ts";
 import { FISTS, TAKES, UNARMED } from "../../takes.ts";
 import type { Skin } from "../xbot.ts";
 import { type Mark, type Place, SIZE, type Shot, picturesOf } from "../shots.ts";
@@ -44,12 +45,12 @@ const game = async (heroine: { readonly url: string }) => {
   let id = 0;
   /** Pictures of a shot from its first, and where the original is at each. */
   return async (shot: Shot): Promise<{ readonly pictures: string[]; readonly marks: (Mark | null)[] }> => {
-    const take = TAKES.find((x) => x.name === shot.take)!;
+    const take: Go = [...TAKES, ...GOES].find((x) => x.name === shot.take)!;
     if (id > 0) renderer.despawn(id, "unloaded");
     id++;
     random = 1;
     let z = -(take.before + shot.from) * (take.doing(-1).speed ?? 0);
-    const at = (t: number): Transform => ({ position: { x: 0, y: 0, z }, yaw: 0, pitch: 0, speed: 0, ...take.doing(t) }) as Transform;
+    const at = (t: number): Transform => ({ position: { x: 0, y: 0, z }, yaw: 0, pitch: 0, speed: 0, ...take.doing(t, rigOf(id)) }) as Transform;
     renderer.spawn(id, { kind: "heroine" }, at(-take.before));
     renderer.setAppearance(id, take.fists ? FISTS : UNARMED);
     await patiently("model", () => renderer.stats.modelsLoading === 0);

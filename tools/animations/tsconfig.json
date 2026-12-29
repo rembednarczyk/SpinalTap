@@ -5,5 +5,5 @@
     "types": ["node"]
   },
   "include": ["src", "test"],
-  "exclude": ["src/porownaj"]
+  "exclude": ["src/porownaj", "test/wiernosc.test.ts"]
 }
