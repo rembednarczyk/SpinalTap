@@ -1,1 +1,0 @@
-Na ścianie kliniki jest mural jej patronki: kobiety z soczewką zamiast oka i mechaniczną ręką, która świecącą nicią zszywa pęknięty tynk. Oświetla go reflektorek pod gzymsem. Na razie za `?look=full,elewacje` (ADR-0143 P4).
