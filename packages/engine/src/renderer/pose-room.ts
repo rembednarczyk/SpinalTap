@@ -68,27 +68,6 @@ export const roomToMove = (mesh: AbstractMesh, of: RoomOf = roomOf(mesh)): void 
   widen(mesh, ROOM[of][hang(mesh, of).easy ? "easy" : "wide"]);
 };
 
-/**
- * Gives a file's meshes room, the body and its clothes one box for all of them first: the room is measured on a body of one
- * mesh, whose box has the whole figure in it, and boots or trousers in a box of their own left it at a step aside (ADR-0132
- * E7). A VRoid file's body is one mesh already, so nothing of it changes.
- */
-export const roomForFile = (meshes: readonly AbstractMesh[]): void => {
-  const rooms = meshes.map((mesh) => [mesh, roomOf(mesh)] as const);
-  const bodies = new Map<Skeleton, { lo: Vector3; hi: Vector3 }>();
-  for (const [mesh, of] of rooms) {
-    if (of !== "body") continue;
-    const { minimum, maximum } = mesh.getBoundingInfo();
-    const { lo, hi } = bodies.get(mesh.skeleton!) ?? { lo: minimum, hi: maximum };
-    bodies.set(mesh.skeleton!, { lo: Vector3.Minimize(lo, minimum), hi: Vector3.Maximize(hi, maximum) });
-  }
-  for (const [mesh, of] of rooms) {
-    const box = of === "body" ? bodies.get(mesh.skeleton!) : null;
-    if (box) mesh.buildBoundingInfo(box.lo, box.hi, mesh.worldMatrixFromCache);
-    roomToMove(mesh, of);
-  }
-};
-
 /** A copy of a mesh with room, whose box it has taken over, has the same on its own skeleton. */
 export const roomAsOf = (copy: AbstractMesh, from: AbstractMesh): void => {
   const of = hung.get(from.skeleton!)?.meshes.get(from);
@@ -105,3 +84,20 @@ export const setRoom = (skeleton: Skeleton, easy: boolean): void => {
 
 /** The skeletons a figure's meshes hang on, each once. */
 export const skeletonsOf = (meshes: readonly AbstractMesh[]): Skeleton[] => [...new Set(meshes.flatMap((m) => m.skeleton ?? []))];
+
+/**
+ * One box, room and all, for the body of a loaded file and its clothes: the room is measured on a body of one mesh, whose
+ * box has the whole figure in it, and boots or trousers in a box of their own left it at a step aside (ADR-0132 E7). A VRoid
+ * file's body is one mesh already, so nothing of it changes.
+ */
+export const shareBodyBox = (meshes: readonly AbstractMesh[]): void => {
+  for (const skeleton of skeletonsOf(meshes)) {
+    const body = [...(hung.get(skeleton)?.meshes ?? [])].flatMap(([mesh, of]) => (of === "body" ? mesh : []));
+    const boxes = body.map((mesh) => mesh.getBoundingInfo());
+    for (const mesh of body) {
+      const lo = boxes.reduce((least, { minimum }) => Vector3.Minimize(least, minimum), boxes[0]!.minimum);
+      const hi = boxes.reduce((most, { maximum }) => Vector3.Maximize(most, maximum), boxes[0]!.maximum);
+      mesh.buildBoundingInfo(lo, hi, mesh.worldMatrixFromCache);
+    }
+  }
+};

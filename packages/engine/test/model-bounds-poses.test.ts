@@ -281,7 +281,7 @@ it.each(Object.entries(WEARERS))("%s: %s is drawn at the edges of the screen, ea
         return own ? [{ m, own: new BoundingInfo(own.minimum, own.maximum, m.getWorldMatrix()), points: outermost(posed(m).map((p) => Vector3.TransformCoordinates(p, m.getWorldMatrix()))) }] : [];
       });
       expect(pairs.length).toBeGreaterThan(drawsOver(cast, 10));
-      // Only see-through meshes are sorted: the generator's files have none, and their body and clothes share a box (`roomForFile`).
+      // Only see-through meshes are sorted: the generator's files have none, and their body and clothes share a box (`shareBodyBox`).
       expect(pairs.some(({ m }) => m.material!.needAlphaBlending())).toBe(!isGenerated(url));
       const at = d.rig.root.getAbsolutePosition().add(new Vector3(0, 0.9, 0));
       let [some, none] = [0, 0];

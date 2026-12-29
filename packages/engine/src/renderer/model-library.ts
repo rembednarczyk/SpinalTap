@@ -21,6 +21,7 @@ import type { PresetName } from "../npr/presets";
 import { importedWith, type ToonMaterials } from "../npr/toon-material";
 import { FaceRig } from "./face";
 import { boxSkinnedMeshes, cloneBoxed, loadUnboxed } from "./model-bounds";
+import { shareBodyBox } from "./pose-room";
 import { ModelBytes } from "./model-bytes";
 import { mayHaveHoles } from "./model-holes";
 import { readOrToday, reportTextures } from "./model-ktx2";
@@ -471,6 +472,7 @@ export class ModelLibrary {
         }
         convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !parts.vrm, parts.hung);
         boxSkinnedMeshes(container.meshes);
+        shareBodyBox(container.meshes);
         reportTextures(spec.url, container.textures);
         const loaded = { container, ...parts, soles: readSoles(container.meshes, isFootBone), armsOut: readArmsOut(container.meshes, { armBoneOf, isHeadBone }) };
         this.ready.set(spec.url, loaded);

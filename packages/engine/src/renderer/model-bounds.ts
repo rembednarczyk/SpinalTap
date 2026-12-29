@@ -1,5 +1,5 @@
 import { type AbstractMesh, type AssetContainer, LoadAssetContainerAsync, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
-import { roomAsOf, roomForFile } from "./pose-room";
+import { roomAsOf, roomToMove } from "./pose-room";
 
 /**
  * The boxes round the meshes of a skinned file (G-622). Babylon measures one by skinning every vertex on the processor,
@@ -50,24 +50,21 @@ export const boxSkinnedMeshes = (meshes: readonly AbstractMesh[]): void => {
   const ids = new Map<unknown, number>();
   const idOf = (of: unknown): number => ids.get(of) ?? (ids.set(of, ids.size), ids.size - 1);
   const measured = new Map<string, AbstractMesh>();
-  const copies: (readonly [AbstractMesh, AbstractMesh])[] = [];
   for (const mesh of meshes) {
     if (!mesh.skeleton || mesh.getTotalVertices() === 0) continue;
     // A mesh with a blend shape on stands by itself: the shapes are each mesh's own.
     const key = [mesh.skeleton, isMorphed(mesh) ? mesh : null, ...SKINNED_BY.map((kind) => (mesh as Mesh).getVertexBuffer(kind))].map(idOf).join();
     const same = measured.get(key);
-    if (same) copies.push([mesh, same]);
-    else {
+    if (same) {
+      const { minimum, maximum } = same.getBoundingInfo();
+      mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);
+      roomAsOf(mesh, same);
+    } else {
       // Without the vertices kept as vectors, which only picking reads.
       mesh.refreshBoundingInfo({ applySkeleton: true, applyMorph: true, updatePositionsArray: false });
+      roomToMove(mesh);
       measured.set(key, mesh);
     }
-  }
-  roomForFile([...measured.values()]);
-  for (const [mesh, same] of copies) {
-    const { minimum, maximum } = same.getBoundingInfo();
-    mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);
-    roomAsOf(mesh, same);
   }
 };
 
