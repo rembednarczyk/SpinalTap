@@ -3,7 +3,7 @@ Naprawia: G-2202, G-2203, G-2204
 **Dla gracza**
 - Radiowóz dojeżdża na Słowikowskiego: mija przy 2 m/s auto, które czekało na niego tuż obok jego drogi.
 - Na końcu ciasnego pasa obraca się w miejscu (na Kościuszki uderzał w słupek).
-- Gdy ktoś stoi przy punkcie zawracania, zawraca wcześniej i go nie pcha.
+- Gdy ktoś stoi przy punkcie zawracania, zawraca wcześniej i rzadziej go pcha (kontrola, 104 ustawienia w 7 miejscach: pchnięcie ponad 0,3 m 28 → 14, dojazd 62 → 98).
 
 **Pomiar, 76 wezwań** (S/rad6/przed-*.txt, po3-*.txt)
 
@@ -25,4 +25,4 @@ Naprawia: G-2202, G-2203, G-2204
 
 **Znane:** Kapucyńska, Seki ok. 2 m od punktu: wóz zahacza słupek (ok. 2 kJ, 10 z 27 ustawień; przedtem ją pchał albo nie dojeżdżał).
 
-Nie sprawdzono: Seki podchodzącej w trakcie obrotu, e2e.
+Seki podchodząca w trakcie obrotu (sonda kontroli): bez obrażeń, ale wóz bywa, że ją przesunie albo uderzy potem w słupek lub mur, podobnie jak przed zmianą. Nie sprawdzono: e2e na tej wersji.

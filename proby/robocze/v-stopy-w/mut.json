@@ -1,0 +1,11 @@
+{"opis":"weryfikacja stopy: miejsca spoza listy autora","testy":["packages/engine/test/rise-skin.test.ts","packages/engine/test/knockdown.test.ts","packages/engine/test/blade-ground.test.ts","packages/engine/test/lying-skin.test.ts","packages/engine/test/takedown-clips.test.ts","packages/engine/test/death-clips.test.ts"],
+"mutacje":[
+{"nazwa":"kucanie nie wyłącza płozy","plik":"packages/engine/src/renderer/clips/body-pose.ts","tekst":"s.onFeet * feet * (1 - crouchShown(rig))","zamiana":"s.onFeet * feet","testy":["packages/engine/test/blade-ground.test.ts"]},
+{"nazwa":"płoza bez wygładzenia onFeet","plik":"packages/engine/src/renderer/clips/body-pose.ts","tekst":"s.onFeet * feet * (1 - crouchShown(rig))","zamiana":"feet * (1 - crouchShown(rig))","testy":["packages/engine/test/blade-ground.test.ts"]},
+{"nazwa":"ugięcie bioder bez sumy","plik":"packages/engine/src/renderer/clips/ground.ts","tekst":"    left -= dip;\n","zamiana":"","testy":["packages/engine/test/blade-ground.test.ts"]},
+{"nazwa":"płoza według siebie, nie według buta","plik":"packages/engine/src/renderer/clips/ground.ts","tekst":"  if (!s.boot) return lowest(s);\n","zamiana":"  if (s) return lowest(s);\n","testy":["packages/engine/test/blade-ground.test.ts"]},
+{"nazwa":"noga prostsza niż klip skracana","plik":"packages/engine/src/renderer/clips/ground.ts","tekst":"Math.max(leg.length(), REACH * (long + hangs.length()))","zamiana":"REACH * (long + hangs.length())","testy":["packages/engine/test/blade-ground.test.ts"]},
+{"nazwa":"biodra leżącego 16 cm","plik":"packages/engine/src/renderer/clips/lay-frame.ts","tekst":"[0.92, 0.11]","zamiana":"[0.92, 0.16]","testy":["packages/engine/test/rise-skin.test.ts","packages/engine/test/lying-skin.test.ts"]},
+{"nazwa":"tabela: genzo woken 0","plik":"packages/engine/src/renderer/clips/lying-lift.generated.ts","tekst":"genzo: [0, 63, 0, 45, -3, 48, 14]","zamiana":"genzo: [0, 63, 0, 45, -3, 0, 14]","testy":["packages/engine/test/rise-skin.test.ts"]},
+{"nazwa":"zabity w trakcie: stopy na ziemię od razu","plik":"packages/engine/src/renderer/clips/knockdown-clips.ts","tekst":"return { frame, w: 1, lies, footing };","zamiana":"return { frame, w: 1, lies, footing: 1 };","testy":["packages/engine/test/knockdown.test.ts"]}
+]}

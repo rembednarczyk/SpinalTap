@@ -27,6 +27,9 @@ for k in ('e4','e6'):
     rzad(Image.open(T+(f'r2/miny/miny.png' if k=='e6' else f'miny-{k}/miny.png')),'miny po E4' if k=='e4' else 'miny po E6, runda 2')
 rzad(Image.open(T+'r2/top-nowe.png'),'po E6, runda 2, próba dress.top #8a2f2f')
 for f,n in (('r2/r1-a.png','runda 1, ujęcia z oceny (przed)'),('r2/fin-a.png','runda 2, ujęcia z oceny'),('r2/fin-b.png','runda 2: noski, pięta, spodnie, głowa, szelki')): rzad(Image.open(T+f),n)
+nk=Image.new('RGB',(1600,560))
+for i,f in enumerate(('r2/r1-a.png','r2/fin-a.png')): nk.paste(Image.open(T+f).convert('RGB').crop((640,200,1040,480)).resize((800,560),Image.LANCZOS),(i*800,0))
+rzad(nk,'noski z góry, powiększenie x2: runda 1 | runda 2')
 fl=[Image.open(x).convert('RGB') for x in sorted(glob.glob(T+'klatki/02-1/*.jpg'))[::20]]
 a=Image.new('RGB',(sum(x.width for x in fl),fl[0].height)); x0=0
 for x in fl: a.paste(x,(x0,0)); x0+=x.width

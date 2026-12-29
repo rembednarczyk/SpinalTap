@@ -1,0 +1,35 @@
+import { it } from "vitest";
+import { appendFileSync } from "node:fs";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { besideSpeed, goBy } from "../src/world/police-beside";
+import { type Obstacle, foldNear, gapAhead, offWay, poseOn } from "../src/world/police-driver";
+import { laneRoute, lanePath } from "../src/world/police-lanes";
+import { overForParked } from "../src/world/police-parked";
+import { overForSolids } from "../src/world/police-solids";
+import { lanePose } from "../src/world/traffic";
+import { carOn, corner } from "./police-corner-scene";
+import { HALF_W, SEDAN, way } from "./police-way-scene";
+const out = (s: string) => appendFileSync(process.env.V_OUT!, s + "\n");
+it("d", () => {
+  let n = 0, all = 0; const res: [number, string][] = [];
+  for (const [name, PATH, s0] of [["grafa", way(190), 20], ["n", lanePath(Array.from({ length: 61 }, (_, k): [number, number] => [4000, 4000 + k]), Array(61).fill(12)), 20], ["luk", corner(8), 38], ["luk4", corner(4), 38], ["luk4b", corner(4), 34]] as const)
+  for (const v of [1, 2, 4]) for (const side of [-0.5, 0]) for (const cy of [-0.3, 0]) for (const at of [4, 7, 9]) for (const room of [0.1, 0.3, 0.6]) for (const lr of [-1]) for (const yaw of [0, 0.4, -0.4, 1.2]) {
+    const p = poseOn(PATH, s0 + at); const lat = lr * (HALF_W + SEDAN.w + room);
+    const o: Obstacle = { x: p.x + p.tz * lat, z: p.z - p.tx * lat, vx: 0, vz: 0, ...SEDAN, yaw: Math.atan2(p.tx, p.tz) + yaw };
+    const car = carOn(PATH, s0, v, side, cy); const b = goBy(car, PATH, s0, 0, [o], []);
+    if (b.near.length) continue; all++; const s = besideSpeed(car, PATH, s0, b.over, [o]);
+    if (s < b.most - 0.05) { n++; res.push([b.most - s, `${name} v ${v} side ${side} cy ${cy} at ${at} lr ${lr} room ${room} yaw ${yaw}: over ${b.over.toFixed(1)} by ${b.most.toFixed(2)} beside ${s.toFixed(2)}`]); }
+  }
+  res.sort((a, b) => b[0] - a[0]); for (const r of res.slice(0, 12)) out(r[1]); out(`n ${n} z ${all}`);
+}, 100000);
+it("c", () => {
+  const lane = TRAFFIC_ROUTES[82]!; const path = laneRoute({ route: 82, s: 200 }, { route: 82, s: 25 })!;
+  const fold = foldNear(path, 0, path.length)!; const e = lanePose(lane, lane.length);
+  const taxi = { x: e.x, z: e.z, vx: 0, vz: 0, w: 0.91, l: 2.3, yaw: e.yaw };
+  for (const d of [4, 5, 6, 7, 8]) for (const at of [d + 5, d + 7, d + 9]) for (const room of [0.1, 0.16, 0.2, 0.25, 0.3]) {
+    const q = offWay(path, fold + at, -(HALF_W + 0.9 + room)); const parked = [{ x: q.x, z: q.z, vx: 0, vz: 0, w: 0.9, l: 2.2, yaw: Math.atan2(q.tx, q.tz), beside: 0.05 }];
+    const car = carOn(path, fold + d, 1, -0.1); const over = overForParked(car, path, fold + d, parked) || overForSolids(path, fold + d);
+    const b = goBy(car, path, fold + d, over, [taxi], parked); const g = (a: number) => gapAhead(car, path, fold + d, parked, a, 0.4);
+    if (g(over) !== g(b.over)) out(`d ${d} at ${at} room ${room} over ${over.toFixed(1)} -> ${b.over.toFixed(1)} gap ${g(b.over).toFixed(1)} mut ${g(over).toFixed(1)}`);
+  }
+});
