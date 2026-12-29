@@ -9,7 +9,7 @@ import { FISTS, UNARMED, type Take } from "./takes.ts";
 /* The takes played on the heroine without a picture (G-2252), for `uwagi.run.ts` and the test of her heights. */
 
 type Stage = ReturnType<typeof fingerStage>;
-/** A picture of a take: the heights over the ground (cm) of the joints of the hips and the head and of the boots' lowest corners, and where in the clip it is. */
+/** A picture of a take: the heights over the ground (cm) of the joints of the hips and the head and of the boots' lowest corners (`NaN` where nobody asked), and where in the clip it is. */
 export interface Picture {
   readonly t: number;
   readonly clip: number | null;
@@ -37,7 +37,7 @@ export const dressHer = (stage: Stage, id: EntityId, take: Take): void => {
   stage.views.setAppearance(id, take.fists ? FISTS : UNARMED);
 };
 /** She does a take, `fps` pictures a second (thirty before it). */
-export const playTake = (stage: Stage, id: EntityId, take: Take, fps: number, hands = false, from = 0, seconds = take.seconds): Picture[] => {
+export const playTake = (stage: Stage, id: EntityId, take: Take, fps: number, corners: "boots" | "hands" | "none" = "boots", from = 0, seconds = take.seconds): Picture[] => {
   const rig = stage.views.rigOf(id)!;
   if (!take.fists) setWeaponDrawn(rig, false, true);
   let z = 0;
@@ -65,6 +65,6 @@ export const playTake = (stage: Stage, id: EntityId, take: Take, fps: number, ha
     step(t, 1 / fps);
     if (t < from) return [];
     rig.root.computeWorldMatrix(true);
-    return { ...(hands ? { hands: [handOf(0), handOf(1)] as const } : {}), t, clip: take.source(t, rig)?.t ?? null, head: high("C_Head"), hips: high("C_Hips"), boots: [lowest(meshes, "foot", "L")[1], lowest(meshes, "foot", "R")[1]] };
+    return { ...(corners === "hands" ? { hands: [handOf(0), handOf(1)] as const } : {}), t, clip: take.source(t, rig)?.t ?? null, head: high("C_Head"), hips: high("C_Hips"), boots: corners === "boots" ? [lowest(meshes, "foot", "L")[1], lowest(meshes, "foot", "R")[1]] : [NaN, NaN] };
   });
 };
