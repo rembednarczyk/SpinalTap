@@ -1,7 +1,7 @@
 import { TUBE_ROW } from "../koi-sign-plan";
 import { plainMeta } from "../mapcity/facade-frame";
 import { MeshSink, hexColor } from "../mesh-sink";
-import { BEAT, LONG, type Fin, type Motion, type P3, REST, add, cross, dot, finMotion, fins, half, mix, patched, restFrame, skin, sub, swayAt, unit, whiskers } from "./carp-shape";
+import { BEAT, LONG, type Fin, type Motion, type P3, REST, SNOUT, TIP, add, cross, dot, finMotion, fins, half, mix, patched, restFrame, skin, snoutAt, sub, swayAt, unit, whiskers } from "./carp-shape";
 
 /**
  * The carp of sheet metal and neon on the terrace over Neon Koi (ADR-0143 P4, the user's choice A): scales in rows over a
@@ -164,10 +164,21 @@ const head = (b: Part): void => {
     const c = f > 30 && f < 150 && i > 0 ? PAINT.red : seen ? PAINT.bone : PAINT.shade;
     b.piece([q(rings[i]!, angles[k]!), q(rings[i]!, angles[k + 1]!), q(rings[i + 1]!, angles[k + 1]!), q(rings[i + 1]!, angles[k]!)], outward((rings[i]! + rings[i + 1]!) / 2, f), c, null, false, seen ? 1 : 0.62);
   }
-  b.piece(angles.slice(0, -1).map((f) => q(0, f)), REST.along(0).map((x) => -x) as unknown as P3, PAINT.ink);
+  // Its snout is rounded and of bone, as the hologram's: a flat black end was the mouth of a pipe from the clinic's side.
+  const on = (i: number, f: number): P3 => snoutAt(i, f, i ? 0 : 0.03);
+  const front = REST.along(0);
+  for (let k = 0; k + 1 < angles.length; k++) {
+    const [f, g] = [angles[k]!, angles[k + 1]!];
+    const seen = f + g > -80 && f + g < 300;
+    for (let i = 0; i < SNOUT.length; i++) {
+      const pts = i + 1 < SNOUT.length ? [on(i, f), on(i, g), on(i + 1, g), on(i + 1, f)] : [on(i, f), on(i, g), [-TIP, 0, 0] as P3];
+      b.piece(pts, add(outward(0, (f + g) / 2), front, -i), seen ? PAINT.bone : PAINT.shade, null, false, seen ? 1 : 0.62);
+    }
+  }
   const ink = (line: readonly P3[], r: number): void => tube(b, line, r, (at, n, joints) => b.flat(at, n, PAINT.ink, joints));
   ink(Array.from({ length: 7 }, (_, i) => skin(0.232 + 0.018 * Math.cos(((-75 + i * 25) * Math.PI) / 180), -75 + i * 25, 0.11)), 0.05);
-  ink(Array.from({ length: 5 }, (_, i) => skin(0.012 + i * 0.02, -22 - i * 7, 0.05)), 0.045);
+  // Its mouth: up over the snout from its far side.
+  ink([snoutAt(1, 208, 0.01), [-TIP - 0.01, -0.045, 0], snoutAt(1, -28, 0.01), ...Array.from({ length: 5 }, (_, i) => skin(0.012 + i * 0.02, -22 - i * 7, 0.05))], 0.045);
   // The eye: three flat rounds, one on the other.
   const [t, f] = [0.105, 14];
   const o = skin(t, f, 0.06);

@@ -106,6 +106,18 @@ export const skin = (t: number, f: number, e = 0): P3 => {
   return [t * LONG, Math.sin(a) * (r + e), Math.cos(a) * (r * WIDE + e)];
 };
 
+/** The rounded end of its snout before the skin's first ring, which is open: metres before it and the share of its radius; and its tip. */
+export const SNOUT = [[0, 1], [0.09, 0.7], [0.16, 0.19]] as const;
+export const TIP = 0.178;
+
+/** A point of the snout: on its ring `i` at the angle `f`, `e` over it. */
+export const snoutAt = (i: number, f: number, e = 0): P3 => {
+  const [before, wide] = SNOUT[i]!;
+  const [, y, z] = skin(0, f);
+  const r = Math.hypot(y, z);
+  return [-before - e, y * wide + (y / r) * e, z * wide + (z / r) * e];
+};
+
 /** The red patches of its back and sides. */
 export const patch = (t: number, f: number): boolean =>
   ([[0.27, 55, 0.085, 62], [0.5, 75, 0.1, 75], [0.74, 60, 0.075, 95], [0.4, -30, 0.04, 28], [0.96, 0, 0.05, 200]] as const).some(([a, b, c, d]) => ((t - a) / c) ** 2 + ((f - b) / d) ** 2 < 1);

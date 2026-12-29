@@ -23,7 +23,7 @@ export const FLIGHT = {
 } as const;
 
 /** Its way (world m): its first `LONG` metres are where it lies once it has risen off the sculpture, over the gable; then straight across the street, so that who comes along it from 80 m away sees the whole of its side, round before the clinic's roof and back across the middle. */
-const WAY: readonly P3[] = [[309.8, 15.6, -94.3], [312.6, 16.3, -94.2], [315.6, 16.9, -93.7], [318.2, 17.1, -92.3], [319.9, 17, -89.6], [320.5, 16.8, -86], [319.9, 16.4, -82.4], [317.8, 16, -79.6], [314.6, 15.6, -78.3], [310.9, 15.3, -79], [307.7, 15.1, -81.2], [305.2, 15, -84.4], [302.2, 15.1, -87.3], [298, 15.4, -88.4], [292, 15.8, -88]];
+const WAY: readonly P3[] = [[309.8, 15.6, -94.3], [312.6, 16.3, -94.2], [315.6, 16.9, -93.7], [318.2, 17.6, -92.3], [319.9, 17.9, -89.6], [320.5, 17.7, -86], [319.9, 17.3, -82.4], [317.8, 16.9, -79.6], [314.6, 16.4, -78.3], [310.9, 15.9, -79], [307.7, 15.5, -81.2], [305.2, 15.2, -84.4], [302.2, 15.1, -87.3], [298, 15.4, -88.4], [292, 15.8, -88]];
 export const SWIM = new Line(curve(WAY, 12));
 
 const ease = (a: number, b: number, x: number): number => {
