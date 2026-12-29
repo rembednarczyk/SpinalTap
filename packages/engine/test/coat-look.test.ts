@@ -52,6 +52,10 @@ describe("the light at an apron's outline (ADR-0132 E7)", () => {
     expect(apron).toBeGreaterThan(0.01);
     expect(apron).toBeLessThan(others / 4);
   });
+
+  it("is the coat's, warm and faint", () => {
+    expect(PRESETS.importedApron).toEqual(PRESETS.importedCoat);
+  });
 });
 
 describe("the hull of an imported model", () => {
