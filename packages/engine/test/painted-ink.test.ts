@@ -26,8 +26,6 @@ const at = (uv: Value): Spot => picture(Math.round((uv as number[])[0]!), Math.r
 const glsl = glslProgram(PAINTED_INK_GLSL + PAINTED_LINE_GLSL, [], { depthAt: (uv) => at(uv!).d, normalAt: (uv) => [...at(uv!).n], markAt: (uv) => at(uv!).mark ?? 1, sceneAt: (uv) => Array.from({ length: 3 }, () => at(uv!).lit ?? 0) });
 const f = (name: string, ...args: Value[]): number => glsl.call(name, args).value as number;
 
-/** No direction of the pixel is known to be one plane (`ink-reach.ts`). */
-const NOT_CLEAR = [0, 0, 0, 0];
 const INK_COLOR = [0.02, 0.02, 0.05];
 const AIR = [0.3, 0.2, 0.5];
 const globals = (x: number, y: number, air = 0): Record<string, Value> => ({
@@ -37,12 +35,12 @@ const globals = (x: number, y: number, air = 0): Record<string, Value> => ({
 /** The line's strength at a pixel for a line of this weight. */
 const line = (x: number, y: number, weight: number): number => {
   const s = picture(x, y);
-  return (glsl.call("paintedLine", [[...s.n], s.d, 1, weight, 1, NOT_CLEAR], globals(x, y)).value as number[])[0]!;
+  return (glsl.call("paintedLine", [[...s.n], s.d, 1, weight, 1], globals(x, y)).value as number[])[0]!;
 };
 /** How dark the pass leaves a white pixel (0 clean .. 1), whatever it is. */
 const inked = (x: number, y: number, air = 0, clear = 0): number => {
   const s = picture(x, y);
-  return 1 - (glsl.call("paintedInk", [[1, 1, 1], s.mark ?? 1, [...s.n], s.d, Array(4).fill(clear)], globals(x, y, air)).value as number[])[0]!;
+  return 1 - (glsl.call("paintedInk", [[1, 1, 1], s.mark ?? 1, [...s.n], s.d, clear], globals(x, y, air)).value as number[])[0]!;
 };
 /** Today's line at a pixel, as the player's program draws it: the four taps of `LINE_ART_FRAGMENT`. */
 const todays = (x: number, y: number): number => {
@@ -137,20 +135,27 @@ describe("the painted ink (ADR-0143)", () => {
     expect(inked(5, 0)).toBeGreaterThan(0.5);
   });
 
-  it("asks no ring within what is told to be one plane, and the very next one (ADR-0079)", () => {
-    // A sill `far` pixels to the right of a wall's pixel, so the last ring alone has a line: whoever looked there shows it.
-    // Near there are five rings; from 60 m the heaviest hand has three (1.2 px, pressed 1.45 times, on a sill 1.7 times).
-    for (const [d, rings, step] of [[10, 5, 1], [60, 3, 1], [10, 5, 1.5], [60, 3, 1.5], [50, 4, 1.5]] as const) {
+  it("asks no ring where all of the heaviest hand's lie on one plane, and all of them where one does not (ADR-0079)", () => {
+    // A wall that turns away `far` pixels to the right: the tiles would never say it is clear that far, so a line shows who looked.
+    const corner = (d: number, far: number) => (picture = (x) => ({ d, n: x >= far ? [1, 0, 0] : EYEWARD }));
+    // Near: five rings. From 60 m the heaviest hand has three (1.2 px, pressed 1.45 times, on a sill 1.7 times).
+    for (const [d, rings] of [[10, 5], [60, 3]] as const) {
       const weight = f("inkWeight", d, 1) * INK.crease[1];
       expect([Math.min(5, weight) > rings - 1, Math.min(5, weight) <= rings]).toEqual([true, true]);
-      picture = (x) => ({ d, n: x >= Math.round(rings * step) ? UP : EYEWARD });
-      // Where on the wall the hand presses.
-      const eye = Array.from({ length: 400 }, (_, i) => i / 4).find((x) => f("inkNoise", [x * INK.grain, 0, d * INK.grain]) > 0.97)!;
-      const told = (clear: number) => 1 - (glsl.call("paintedInk", [[1, 1, 1], 1, [...EYEWARD], d, Array(4).fill(clear)], { ...globals(0, 0), inkEye: [eye, 0, 0], lineParams: [step, 0.035, 0.35, 70] }).value as number[])[0]!;
-      expect(told(0), `${d} m, step ${step}`).toBeGreaterThan(0.02);
-      expect(told(rings * step - 0.01), `${d} m, step ${step}, a ring short`).toBe(told(0));
-      expect(told(rings * step), `${d} m, step ${step}`).toBe(0);
+      corner(d, 1);
+      expect(inked(0, 0, 0, 0)).toBeGreaterThan(0.5);
+      expect(inked(0, 0, 0, rings - 1), `${d} m, a ring short`).toBe(inked(0, 0, 0, 0));
+      expect(inked(0, 0, 0, rings), `${d} m`).toBe(0);
     }
+    // Where a ring is a pixel and a half, five pixels are three of them.
+    const wide = (d: number, clear: number) => 1 - (glsl.call("paintedInk", [[1, 1, 1], 1, [...EYEWARD], d, clear], { ...globals(0, 0), lineParams: [1.5, 0.035, 0.35, 70] }).value as number[])[0]!;
+    corner(60, 1);
+    expect([wide(60, 4) > 0.5, wide(60, 5)]).toEqual([true, 0]);
+    corner(10, 1);
+    expect([wide(10, 5) > 0.5, wide(10, 9)]).toEqual([true, 0]);
+    // At 50 m an even hand has three rings there and the heaviest four: it is the heaviest one that has to fit.
+    corner(50, 1);
+    expect([f("inkWeight", 50, 0.5) * INK.crease[1] < 3, f("inkWeight", 50, 1) * INK.crease[1] > 3, wide(50, 5) > 0.3, wide(50, 9)]).toEqual([true, true, true, 0]);
     // A light on the same plane, a lit pane in the wall, keeps its outline on the wall beside it, in the haze's colour too.
     picture = (x) => ({ d: 10, n: EYEWARD, mark: x > 0 ? INK_MARK.glow : 1 });
     for (const air of [0, 0.02]) {
@@ -328,7 +333,7 @@ describe("the painted ink (ADR-0143)", () => {
     // The eye 1.5 m over the road, looking along it: a stripe across the picture lies `lift` metres over it.
     const road = (lift: number) => {
       picture = (_, y) => ({ d: (1.5 - (y > 97 && y <= 103 ? lift : 0)) / (y / 800), n: UP });
-      const drawn = [98, 99, 100, 101, 102, 103].map((y) => (glsl.call("paintedLine", [[...UP], picture(0, y).d, 100 / 800, 3.6, 1, NOT_CLEAR], globals(0, y)).value as number[])[0]!);
+      const drawn = [98, 99, 100, 101, 102, 103].map((y) => (glsl.call("paintedLine", [[...UP], picture(0, y).d, 100 / 800, 3.6, 1], globals(0, y)).value as number[])[0]!);
       return Math.max(...drawn);
     };
     expect(road(0)).toBe(0);
@@ -440,7 +445,7 @@ describe("the painted ink (ADR-0143)", () => {
     // Bars one pixel wide, two apart: every bar has the far wall on both sides, above and below too in the second picture.
     const dark = (d: number, net: boolean) => {
       picture = (x, y) => (x % 3 === 0 && (!net || y % 3 === 0) ? { d, n: EYEWARD } : { d: d * 4, n: EYEWARD });
-      return 1 - (glsl.call("paintedInk", [[1, 1, 1], 1, [...EYEWARD], d, NOT_CLEAR], globals(0, 0)).value as number[])[0]!;
+      return 1 - (glsl.call("paintedInk", [[1, 1, 1], 1, [...EYEWARD], d], globals(0, 0)).value as number[])[0]!;
     };
     expect(dark(20, true)).toBeLessThan(0.55 * dark(3, true));
     expect(dark(20, true)).toBeGreaterThan(0.3 * dark(3, true));
@@ -453,7 +458,7 @@ describe("the painted ink (ADR-0143)", () => {
       picture = (x) => (x < 0 ? { d: 12, n } : { d: 12.5, n });
       const u = { ...globals(-1, 0), inkAcross: [0.9, 0, 0], inkUp: [0, 0.5, 0], vUV: [-1, 0] };
       // vUV is in pixels here: the ray of the pixel comes out of the middle, set to look slightly down.
-      return 1 - (glsl.call("paintedInk", [[1, 1, 1], 1, [...n], 12, NOT_CLEAR], { ...u, inkMiddle: [2.7, 0.35, 1] }).value as number[])[0]!;
+      return 1 - (glsl.call("paintedInk", [[1, 1, 1], 1, [...n], 12], { ...u, inkMiddle: [2.7, 0.35, 1] }).value as number[])[0]!;
     };
     expect(inked(EYEWARD)).toBeGreaterThan(0.6);
     expect(inked(UP)).toBeLessThan(0.05);
@@ -462,14 +467,14 @@ describe("the painted ink (ADR-0143)", () => {
   it("goes out into the haze's colour far off instead of ending", () => {
     picture = (x) => (x < 0 ? { d: 60, n: EYEWARD } : { d: 300, n: EYEWARD });
     const scene = [0.3, 0.2, 0.5];
-    const ink = (air: number) => glsl.call("paintedInk", [scene, 1, [...EYEWARD], 60, NOT_CLEAR], globals(-1, 0, air)).value as number[];
+    const ink = (air: number) => glsl.call("paintedInk", [scene, 1, [...EYEWARD], 60], globals(-1, 0, air)).value as number[];
     const off = (c: number[]) => Math.hypot(...c.map((x, i) => x - AIR[i]!));
     // Today's line is almost gone at 60 m; this one is there in clear air, and in thick haze it is the haze.
     expect(off(ink(0))).toBeGreaterThan(0.2);
     expect(off(ink(1 / 60))).toBeLessThan(0.6 * off(ink(0)));
     expect(off(ink(1 / 15))).toBeLessThan(0.01);
     // And weaker with it: against a light brighter than the haze a net of far lines is no scribble.
-    const over = (air: number) => (glsl.call("paintedInk", [[1, 1, 1], 1, [...EYEWARD], 60, NOT_CLEAR], globals(-1, 0, air)).value as number[])[0]!;
+    const over = (air: number) => (glsl.call("paintedInk", [[1, 1, 1], 1, [...EYEWARD], 60], globals(-1, 0, air)).value as number[])[0]!;
     expect(1 - over(1 / 15)).toBeGreaterThan(0.1);
     expect(1 - over(1 / 15)).toBeLessThan(0.25);
   });

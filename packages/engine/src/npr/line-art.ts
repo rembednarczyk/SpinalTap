@@ -22,7 +22,7 @@ ${DEPTH_TEXEL_GLSL}
 float shareAt(vec2 to) { return texture2D(textureSampler, vUV + to * texel).r; }
 float upsampledShade(float d) {
 #ifdef PAINTED_INK
-  if (reach.z > 0.0) return 0.0;
+  if (reach.y > 0.0) return 0.0;
 #endif
   vec4 shares = vec4(shareAt(vec2(-1.0, -1.0)), shareAt(vec2(1.0, -1.0)), shareAt(vec2(-1.0, 1.0)), shareAt(vec2(1.0, 1.0)));
   // Their mean is under the hard step too, whatever the depths say (ADR-0079).
@@ -37,17 +37,6 @@ float upsampledShade(float d) {
   }
   return sum / wsum;
 }
-`;
-
-/**
- * The geometry buffer's depth and normal. The painted ink reads them behind branches that not every pixel of a quad takes, where a
- * plain read has no neighbours to take its anisotropy from and gave the lines stray points: it names the only level there is, so
- * a read is the same wherever it stands and may be left out alone (ADR-0079). WebGL1 cannot, and today's line reads as ever.
- */
-const bufferReads = (read: (sampler: string) => string): string => /* glsl */ `
-float depthAt(vec2 uv) { return ${read("depthSampler")}.r; }
-${NORMAL_DECODE_GLSL}
-vec3 normalAt(vec2 uv) { return decodeNormal(${read("normalSampler")}); }
 `;
 
 /**
@@ -68,14 +57,12 @@ uniform vec4 lineParams;
 uniform vec3 inkColor;
 uniform float inkStrength;
 
-#if defined(PAINTED_INK) && defined(WEBGL2)
-${bufferReads((sampler) => `textureLod(${sampler}, uv, 0.0)`)}
-#else
-${bufferReads((sampler) => `texture2D(${sampler}, uv)`)}
-#endif
+float depthAt(vec2 uv) { return texture2D(depthSampler, uv).r; }
+${NORMAL_DECODE_GLSL}
+vec3 normalAt(vec2 uv) { return decodeNormal(texture2D(normalSampler, uv)); }
 #ifdef PAINTED_INK
 ${INK_REACH_GLSL}
-vec4 reach = vec4(0.0);
+vec2 reach = vec2(0.0);
 #endif
 uniform vec3 shadeTint;
 /** x: unused, y: strength (0 off), z: step threshold. */
@@ -138,7 +125,7 @@ void main(void) {
   float shade = shadeParams.y * smoothstep(shadeParams.z - ${SHADE_STEP}, shadeParams.z + ${SHADE_STEP}, occ);
   vec3 shaded = mix(base.rgb, base.rgb * shadeTint, shade);
 #ifdef PAINTED_INK
-  gl_FragColor = vec4(paintedInk(shaded, base.a, normalAt(vUV), d, inkClear(reach)), 1.0);
+  gl_FragColor = vec4(paintedInk(shaded, base.a, normalAt(vUV), d, reach.x), 1.0);
 #else
   gl_FragColor = vec4(mix(shaded, inkColor * shaded + inkColor * 0.15, line * inkStrength), base.a);
 #endif

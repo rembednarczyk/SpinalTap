@@ -156,7 +156,7 @@ void main(void) {
   float d = depthTexel(vUV);
   if (d <= 0.0) { gl_FragColor = vec4(0.0); return; }
 #ifdef PAINTED_INK
-  if (reachHere(texel * 0.5).z > 0.0) { gl_FragColor = vec4(0.0); return; }
+  if (reachHere(texel * 0.5).y > 0.0) { gl_FragColor = vec4(0.0); return; }
 #endif
   mat4 shares = mat4(shareRow(0.0), shareRow(1.0), shareRow(2.0), shareRow(3.0));
   if (dot(shares[0] + shares[1] + shares[2] + shares[3], vec4(1.0)) <= 0.0) { gl_FragColor = vec4(0.0); return; }

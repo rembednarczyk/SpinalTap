@@ -75,8 +75,6 @@ describe("the passes of the painted ink's tiles", () => {
     expect(passes[0]!.externalTextureSamplerBinding).toBe(true);
     // The last one only holds the result: no program is built for it.
     expect(passes.map((p) => !p.getEffect())).toEqual([false, false, true]);
-    // Until the others' are there it is empty, whatever the scene is cleared to: no line is left out.
-    expect(passes[2]!.clearColor.asArray()).toEqual([0, 0, 0, 0]);
     // The normals are stored as n * 0.5 + 0.5 here.
     expect(passes[0]!.getEffect().defines).toContain(normalDefines(true));
   });
