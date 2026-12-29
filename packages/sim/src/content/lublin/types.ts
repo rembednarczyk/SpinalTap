@@ -40,6 +40,8 @@ export interface LublinBuildingData {
   readonly name?: string;
   /** A listed house that is no landmark (`historic`/`heritage` on a house, G-066): no superstructure outside the Old Town. */
   readonly heritage?: true;
+  /** A house of the register of monuments the map does not tag so (`tools/osm-import/src/register.ts`, G-2253): its walls are kept, and nothing else. */
+  readonly listed?: true;
   /** Seed of the facade's variation: FNV-1a of `id`. */
   readonly look: number;
   /** Shops on the ground floor (a 4 m storey). */
