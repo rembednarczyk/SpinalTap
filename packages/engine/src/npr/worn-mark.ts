@@ -70,3 +70,5 @@ export const INSERT = {
 
 /** The mark of the patron saint's picture on the clinic (`wall-mural.ts`), past the electronics'. */
 export const MURAL_MARK = 9;
+/** In GLSL: whether this uv2 is the picture's. */
+export const muralMark = (meta: string): string => `(${meta}.x < 0.5 && abs(${meta}.y - ${(WORN_MARK * MURAL_MARK + 0.5).toFixed(1)}) < 0.5)`;

@@ -1,7 +1,7 @@
 import { Constants, RawTexture, type Scene, Texture } from "../babylon";
 import { fileRetriesOf } from "../file-retry";
 import { WORN_LITE } from "./wall-wear";
-import { MURAL_MARK, WORN_MARK } from "./worn-mark";
+import { muralMark } from "./worn-mark";
 
 /**
  * The patron saint's picture on the clinic's wall (ADR-0143 P4), painted by the facades' shader from one texture of its own on
@@ -37,7 +37,7 @@ bool mural = false;
 vec4 muralLight = vec4(0.0);
 bool isMural(vec2 meta) {
 #ifdef WORN
-  return meta.x < 0.5 && abs(meta.y - ${f(WORN_MARK * MURAL_MARK + 0.5)}) < 0.5;
+  return ${muralMark("meta")};
 #else
   return false;
 #endif

@@ -1,7 +1,7 @@
 import { type LightingRig, mixHex } from "./lighting";
 import { NEON_COLD, NEON_SPILL } from "./neon-look";
 import { SHOP_LIGHT, shopLine } from "./shop-fronts";
-import { WORN_MARK } from "./worn-mark";
+import { muralMark, WORN_MARK } from "./worn-mark";
 
 /**
  * The dusk of the "full power" look (ADR-0143 P1b, `?look=mrok`), compiled in with DUSK: the light makes islands. By the
@@ -161,7 +161,7 @@ float duskStreaks() {
 /** 1 on a landmark (\`monument-light.ts\`), 0 on the other buildings. */
 float duskMonument(vec2 meta) {
 #ifdef WORN
-  if (isMural(meta)) return 1.0;
+  if (${muralMark("meta")}) return 1.0;
   if (meta.y > ${f(WORN_MARK - 0.5)}) return 0.0;
 #endif
   return step(${f(MONUMENT_MARK - 0.5)}, meta.y);
