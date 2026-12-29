@@ -1,4 +1,4 @@
-import { WEAR_SAMPLER } from "./wall-wear";
+import { WALL_WEAR, WEAR_SAMPLER } from "./wall-wear";
 
 /**
  * The walls of the superstructures of 2077 (ADR-0143 P3a-3, `?look=elewacje`): sheet metal and concrete in plates, their seams and
@@ -21,7 +21,7 @@ export const SUPER_SKIN = {
   shares: [0.3, 0.74],
   /** By night the dark flattens a drawing: the power of the tones and of the seams, and the light of the rust, which the violet night left a grey lilac, over a plum wall so much more, or it was red on dark red, and by day, or it was black in the shade. By day how much lighter a wall is, in the sun and turned from it, between which cosines, and how much further from its grey: under the grey sky all nine were one dark grey. */
   night: { power: 1.7, rust: [2.7, 1.9, 0.25], onPlum: 1.2, rustDay: 1.8 },
-  day: { sun: 1.45, shade: 1.6, turn: [-0.2, 0.2], rich: 1.35 },
+  day: { sun: 1.45, shade: 1.75, turn: [-0.2, 0.2], rich: 1.35 },
   /** One plate in how many came from another house, in one of the vision's three colours. */
   other: 0.14,
   colors: ["#3c4668", "#6a3a4c", "#36585c"],
@@ -103,6 +103,12 @@ vec3 superSkin(vec3 paint, vec2 q, vec2 meta, float dist, float night, float sun
   float soft = 0.006 + 0.4 * px;
   float rust = cut(${f(S.from)}, sum, soft);
   skin = mix(skin, ${vec(RUST)} * mix(vec3(${f(K.night.rustDay)}), ${vec(K.night.rust)} * (paint.r > paint.b ? ${f(K.night.onPlum)} : 1.0), night) * mix(1.0, ${f(K.old)}, cut(${f(S.old)}, sum, soft)), rust * near);
+  // The neons paint a wall in the one hue of its house, a rust on a navy one lilac: it keeps its own, as the bare brick does (\`wearLit\`).
+  if (rust * near > 0.0) {
+    wearBare = rust * near;
+    wearBrick = ${vec(rgbOf(K.rust))};
+    wearKiln = ${f(1 / WALL_WEAR.brick.night)};
+  }
 #endif
   skin *= mix(1.0, pow(plateDrawn(in2, off, px), power), near);
 #if defined(WORN) && !defined(WORN_LITE)
@@ -118,6 +124,7 @@ vec3 superSkin(vec3 paint, vec2 q, vec2 meta, float dist, float night, float sun
     float slits = step(c.x, 0.03) * step(-0.17, c.x) * step(0.05, c.y) * step(c.y, 0.25) * calm(cut(0.5, fract(c.y / 0.05), px / 0.05), 0.5, 0.025 / px);
     vec3 box = mix(vec3(dot(paint, vec3(0.3, 0.59, 0.11))), paint, 0.55) * ${f(K.cabinet.light)} * (1.0 - 0.6 * max(line * clear(0.03 / px), 0.7 * slits)) * (1.0 + 0.5 * cut(half2.y - 0.045, c.y, px));
     skin = mix(skin, box, body * show);
+    wearBare *= 1.0 - body * show;
   }
 #endif
   return skin;

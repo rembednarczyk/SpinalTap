@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PLATE_MARK, SUPER_SKIN, SUPER_SKIN_GLSL, plateMark } from "../src/npr/super-skin";
 import { PANES, SUPER_MARK } from "../src/npr/toon-panes";
 import { ROOMS_GLSL } from "../src/npr/toon-rooms";
-import { WORN, WORN_LITE } from "../src/npr/wall-wear";
+import { WALL_WEAR, WORN, WORN_LITE } from "../src/npr/wall-wear";
 import { type SuperType, rgb, superColors } from "../src/renderer/mapcity/superstructure/colors";
 import { type Value, functionText, glslProgram } from "./glsl-functions";
 import { drawn } from "./superstructure-load";
@@ -19,9 +19,11 @@ const extern = {
     return [noise[0], noise[1], 0, 0];
   },
 };
-const HELPERS = `float hash(vec2 p) {\n  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);\n}\n${["float cut(", "float span(", "float clear(", "float calm("].map((s) => functionText(ROOMS_GLSL, s)).join("\n")}\n`;
+/** The skin, and what it leaves for the neons and the mist (`wearLit`): how much of the wall has a hue of its own, that hue and its light over the wall's. */
+const KEEPS = `\nfloat keepsShare(vec3 paint, vec2 q, vec2 meta, float dist, float night, float sun) {\n  superSkin(paint, q, meta, dist, night, sun);\n  return wearBare;\n}\nvec4 keepsHue(vec3 paint, vec2 q, vec2 meta, float dist, float night, float sun) {\n  superSkin(paint, q, meta, dist, night, sun);\n  return vec4(wearBrick, wearKiln);\n}\n`;
+const HELPERS = `float wearBare = 0.0;\nvec3 wearBrick = vec3(1.0);\nfloat wearKiln = 1.0;\nfloat hash(vec2 p) {\n  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);\n}\n${["float cut(", "float span(", "float clear(", "float calm("].map((s) => functionText(ROOMS_GLSL, s)).join("\n")}\n`;
 const programs = { plain: [], worn: [WORN], lite: [WORN, WORN_LITE] } as const;
-const ran = Object.fromEntries(Object.entries(programs).map(([name, defines]) => [name, glslProgram(HELPERS + SUPER_SKIN_GLSL, defines, extern)]));
+const ran = Object.fromEntries(Object.entries(programs).map(([name, defines]) => [name, glslProgram(HELPERS + SUPER_SKIN_GLSL + KEEPS, defines, extern)]));
 
 const fract = (x: number): number => x - Math.floor(x);
 const hash = (x: number, y: number): number => fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
@@ -43,11 +45,12 @@ interface At {
   readonly noise?: readonly [number, number];
   readonly as?: keyof typeof programs;
 }
-const skin = (q: Vec, { paint = NAVY, meta = plateMark(), dist = 2, night = 1, sun = 1, noise: n = [0, 0], as = "worn" }: At = {}): number[] => {
+const run = (what: string, q: Vec, { paint = NAVY, meta = plateMark(), dist = 2, night = 1, sun = 1, noise: n = [0, 0], as = "worn" }: At = {}): Value => {
   noise = n;
   looks = [];
-  return ran[as]!.call("superSkin", [[...paint], [...q], [meta, SEED], dist, night, sun], { wearSampler: 1 }).value as number[];
+  return ran[as]!.call(what, [[...paint], [...q], [meta, SEED], dist, night, sun], { wearSampler: 1 }).value;
 };
+const skin = (q: Vec, o: At = {}): number[] => run("superSkin", q, o) as number[];
 /** A plate by its place in the laying, x metres from its left edge and y over its foot. */
 const plate = (col: number, row: number, x: number, y: number): Vec => [(col - 0.5 * (row % 2)) * WIDE + x, row * HIGH + y];
 /** What a plate draws of itself: `salt` 3 its tone, 17 whether another house's, 29 how far its rust runs, 41 its cabinet. */
@@ -163,13 +166,13 @@ describe("the plates", () => {
 });
 
 describe("a wall by day", () => {
-  it("is 1.45 times as light in the sun and 1.6 times turned from it, so the shade was the darkest thing of the noon, and 1.35 further from its grey", () => {
+  it("is 1.45 times as light in the sun and 1.75 times turned from it, so the shade was the darkest thing of the noon, and 1.35 further from its grey", () => {
     const day = (sun: number, paint: Vec = [0.3, 0.3, 0.3]) => skin([2, 2], { meta: 0, night: 0, sun, paint });
     for (const sun of [0.21, 0.6, 1]) expect(day(sun)[0]!).toBeCloseTo(0.3 * 1.45, 6);
-    for (const sun of [-0.21, -0.6, -1]) expect(day(sun)[0]!).toBeCloseTo(0.3 * 1.6, 6);
-    expect(day(0)[0]!).toBeCloseTo(0.3 * 1.525, 6);
+    for (const sun of [-0.21, -0.6, -1]) expect(day(sun)[0]!).toBeCloseTo(0.3 * 1.75, 6);
+    expect(day(0)[0]!).toBeCloseTo(0.3 * 1.6, 6);
     expect(day(0.15)[0]!).toBeGreaterThan(0.3 * 1.4505);
-    expect(day(-0.15)[0]!).toBeLessThan(0.3 * 1.5995);
+    expect(day(-0.15)[0]!).toBeLessThan(0.3 * 1.7495);
     const c = day(1, NAVY);
     const grey = luma(NAVY);
     NAVY.forEach((x, k) => expect(c[k]!).toBeCloseTo((grey + (x - grey) * 1.35) * 1.45, 6));
@@ -266,6 +269,35 @@ describe("the rust", () => {
   });
 });
 
+describe("the hue of the rust", () => {
+  it("is its own under the neons, which paint a wall in the one hue of its house, and as light as it was painted", () => {
+    const at = plate(...even(0.5), 0.6, 0.8);
+    const share = (o: At) => run("keepsShare", at, { dist: 0.5, ...o }) as number;
+    expect(share({ noise: [0, 1.8] })).toBeCloseTo(1, 6);
+    expect(share({ noise: [0, 0] })).toBe(0);
+    // It fades with the rust.
+    expect(share({ noise: [0, 1.8], dist: 120 })).toBeCloseTo(0.5, 6);
+    const [r, g, b, light] = run("keepsHue", at, { noise: [0, 1.8] }) as number[];
+    [r!, g!, b!].forEach((x, k) => expect(x).toBeCloseTo(rgb("#7a4436")[k]!, 5));
+    expect(light! * WALL_WEAR.brick.night).toBeCloseTo(1, 5);
+    expect((run("keepsHue", at, {}) as number[])[3]).toBe(1);
+    // Under a cabinet none is left.
+    const box = find((c, r2) => own(c, r2, 41) < 0.12);
+    const under = plate(...box, WIDE / 2 - 0.1, HIGH * 0.52);
+    const rusty = { dist: 0.5, noise: [0, 2] } as const;
+    expect(run("keepsShare", under, { ...rusty, meta: plateMark(undefined, true) })).toBeCloseTo(0, 6);
+    expect(run("keepsShare", under, rusty)).toBeCloseTo(1, 6);
+  });
+
+  it("goes through the program: on a navy wall at night it is brown, not the violet of the house", () => {
+    const defines = ["FACADE", "UV1", "UV2", "VERTEXCOLOR", "DRESS_FLAGS", PANES, "NEON", "DUSK", WORN];
+    const at = plate(...even(0.5), 0.6, 0.8);
+    const c = toonPixel({ defines, wear: [0, 1.8, 0, 0], with: { vUV: [...at], vUV2: [plateMark(), SEED], vColor: [...NAVY, SUPER_MARK], duskNow: [1, 0, 0, 0], neonField: 9, neonAt: [0, 12, 0, 1] } });
+    expect(c[0]!).toBeGreaterThan(1.5 * c[2]!);
+    expect(c[1]!).toBeGreaterThan(c[2]!);
+  });
+});
+
 describe("the cabinets", () => {
   const GEAR = plateMark(undefined, true);
   const box = find((c, r) => own(c, r, 41) < 0.12 && own(c, r, 17) > 0.2 && own(c, r, 3) > 0.32 && own(c, r, 3) < 0.72);
@@ -319,12 +351,12 @@ describe("in the program", () => {
   const FLAGS = ["FACADE", "UV1", "UV2", "VERTEXCOLOR", "DRESS_FLAGS", PANES];
   const wall = (o: Record<string, Value>, defines = FLAGS) => toonPixel({ defines, with: { vUV: [0.6, 17.8], vUV2: [plateMark(), SEED], vColor: [0.3, 0.3, 0.3, SUPER_MARK], ...o } });
 
-  it("the day is the light's own, and a wall turned from the sun is the lighter by a tenth", () => {
+  it("the day is the light's own, and a wall turned from the sun is the lighter by a fifth", () => {
     // Half of the light of itself is noon, all of it the night; a wall that is no superstructure's has neither.
     const lift = (o: Record<string, Value>) => luma(wall({ vUV2: [0, SEED], ...o })) / luma(wall({ vUV2: [0, SEED], ...o, vColor: [0.3, 0.3, 0.3, 1] }));
     const turned = lift({ selfLit: 0.5, sunDir: [0, 0, -1] });
     const towards = lift({ selfLit: 0.5, sunDir: [0, 0, 2] });
-    expect(turned / towards).toBeCloseTo(1.6 / 1.45, 1);
+    expect(turned / towards).toBeCloseTo(1.75 / 1.45, 1);
     expect(turned).toBeGreaterThan(1.2);
   });
 
