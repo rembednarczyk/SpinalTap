@@ -26,15 +26,12 @@ describe("the character files with KTX2 textures (ADR-0076)", () => {
   it.each(files)("%s: only the kept images change, the rest is the same JSON and the same bytes", (file) => {
     const before = readGlb(readFileSync(new URL(file, MODELS)));
     const kept = keptImages(before.gltf);
-    // One picture under the whole of the generator's file (ADR-0132), a WebP that hangs on its extension.
-    const webp = before.gltf.images!.some((image) => image.mimeType === "image/webp");
-    if (webp) expect(kept).toEqual([0]);
-    else expect(kept.length).toBeGreaterThan(8);
+    expect(kept.length).toBeGreaterThan(8);
     // Lengths off the multiple of 4, so a view after them must move and stay aligned.
     const after = readGlb(writeGlb(withKtx2(before, new Map(kept.map((image, i) => [image, new Uint8Array(101 + i).fill(i + 1)])))));
     const plain = ({ images: _i, textures: _t, bufferViews: _v, buffers: _b, extensionsUsed: _u, extensionsRequired: _r, ...rest }: Gltf) => rest;
     expect(plain(after.gltf)).toEqual(plain(before.gltf));
-    expect(after.gltf.extensionsUsed).toEqual([...before.gltf.extensionsUsed!.filter((name) => name !== "EXT_texture_webp"), "KHR_texture_basisu"]);
+    expect(after.gltf.extensionsUsed).toEqual([...before.gltf.extensionsUsed!, "KHR_texture_basisu"]);
     expect(after.gltf.extensionsRequired).toEqual(["KHR_texture_basisu"]);
     const views = new Map(kept.map((image, i) => [before.gltf.images![image]!.bufferView!, i]));
     before.gltf.bufferViews!.forEach((view, i) => {
@@ -45,10 +42,9 @@ describe("the character files with KTX2 textures (ADR-0076)", () => {
       if (n === undefined) expect(Buffer.compare(viewOf(after, i), viewOf(before, i)), `view ${i}`).toBe(0);
       else expect([byteLength, viewOf(after, i)[0]]).toEqual([101 + n, n + 1]);
     });
-    before.gltf.textures!.forEach(({ source: png, extensions, ...t }, i) => {
-      const source = webp ? (extensions!.EXT_texture_webp as { source: number }).source : png!;
-      expect(after.gltf.textures![i]).toEqual(kept.includes(source) ? { ...t, extensions: { KHR_texture_basisu: { source } } } : { ...t, source });
-    });
+    before.gltf.textures!.forEach(({ source, ...t }, i) =>
+      expect(after.gltf.textures![i]).toEqual(kept.includes(source!) ? { ...t, extensions: { KHR_texture_basisu: { source } } } : { ...t, source }),
+    );
     before.gltf.images!.forEach((image, i) => expect(after.gltf.images![i]).toEqual({ ...image, mimeType: kept.includes(i) ? "image/ktx2" : "image/png" }));
   });
 

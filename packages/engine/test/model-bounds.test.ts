@@ -3,7 +3,7 @@ import { type AbstractMesh, LoadAssetContainerAsync, type Mesh, MeshClass, Verte
 import { ToonMaterials } from "../src/npr/toon-material";
 import { GARMENT_ASSETS, GarmentAssets, type SkinnedGarmentId } from "../src/renderer/garment-assets";
 import { ModelLibrary } from "../src/renderer/model-library";
-import { GAME_MODEL_FILES, disposeModelScenes, isGenerated, modelScene, readModelFile, serveModels } from "./game-models";
+import { GAME_MODEL_FILES, disposeModelScenes, modelScene, readModelFile, serveModels } from "./game-models";
 
 /**
  * The boxes of a character's meshes, by which Babylon leaves out what is off the screen and sorts the see-through ones,
@@ -35,9 +35,9 @@ const measures = (): (() => number) => {
 
 const isSkinned = (m: AbstractMesh): boolean => m.skeleton !== null && m.getTotalVertices() > 0;
 const boxOf = (m: AbstractMesh): number[] => [m.getBoundingInfo().minimum, m.getBoundingInfo().maximum].flatMap((v) => v.asArray());
-/** A box with the room for the figure's poses on either side (G-2131), of the body or of what hangs on its head. The generator's face goes on down the neck, which the body carries, and its hair is a part of `Body` on the head alone. */
-const roomy = (box: readonly number[], name: string, url: string): number[] => {
-  const room = (isGenerated(url) ? /Body_primitive1$/ : /Face/).test(name) ? [0.1, 0.12, 0.25] : /Hair/.test(name) ? [0.25, 0.2, 0.35] : [0.45, 0.45, 1.15];
+/** A box with the room for the figure's poses on either side (G-2131), of the body or of what hangs on its head. */
+const roomy = (box: readonly number[], name: string): number[] => {
+  const room = /Face/.test(name) ? [0.1, 0.12, 0.25] : /Hair/.test(name) ? [0.25, 0.2, 0.35] : [0.45, 0.45, 1.15];
   return box.map((v, i) => v + (i < 3 ? -1 : 1) * room[i % 3]!);
 };
 const rounded = (box: readonly number[]): number[] => box.map((v) => Math.round(v * 1e4) / 1e4);
@@ -58,8 +58,8 @@ describe("the boxes of a character's meshes (G-622)", () => {
 
     for (const { meshes, prefix } of [{ meshes: library.templateMeshes(), prefix: "" }, ...figures]) {
       const skinned = meshes.filter(isSkinned);
-      expect(skinned.length).toBeGreaterThan(isGenerated(url) ? 7 : 10);
-      for (const m of skinned) expect([m.name, rounded(boxOf(m))]).toEqual([m.name, rounded(roomy(today.get(m.name.slice(prefix.length))!, m.name, url))]);
+      expect(skinned.length).toBeGreaterThan(10);
+      for (const m of skinned) expect([m.name, rounded(boxOf(m))]).toEqual([m.name, rounded(roomy(today.get(m.name.slice(prefix.length))!, m.name))]);
     }
     // Each figure's are its own: they follow it, not the other.
     const [a, b] = figures.map((f) => f.meshes.find(isSkinned)!);

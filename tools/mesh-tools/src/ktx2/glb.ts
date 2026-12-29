@@ -7,7 +7,6 @@ const GLB = 0x46546c67;
 const JSON_CHUNK = 0x4e4f534a;
 const BIN_CHUNK = 0x004e4942;
 export const BASISU = "KHR_texture_basisu";
-const WEBP = "EXT_texture_webp";
 
 export interface Gltf {
   readonly asset: object;
@@ -56,10 +55,6 @@ export const viewOf = ({ gltf, bin }: Glb, index: number): Uint8Array => {
   return bin.subarray(byteOffset, byteOffset + byteLength);
 };
 
-type Texture = NonNullable<Gltf["textures"]>[number];
-/** The image of a texture: a PNG, or the WebP of the generator's characters (ADR-0132), which hangs on an extension. */
-export const imageOf = (t: Texture | undefined): number | undefined => (t?.extensions?.[WEBP] as { readonly source?: number } | undefined)?.source ?? t?.source;
-
 /**
  * The images the game keeps in the card's memory (ADR-0076 §4): the base colours, without the hidden "EyeExtra" layer
  * the loader frees. The normal maps, matcaps and the thumbnail are never decoded, so they stay as they are.
@@ -68,7 +63,7 @@ export const keptImages = (gltf: Gltf): number[] => {
   const kept = new Set<number>();
   for (const m of gltf.materials ?? []) {
     const texture = m.pbrMetallicRoughness?.baseColorTexture;
-    const image = texture && imageOf(gltf.textures?.[texture.index]);
+    const image = texture && gltf.textures?.[texture.index]?.source;
     if (image !== undefined && !/eyeextra/i.test(m.name ?? "")) kept.add(image);
   }
   return [...kept].sort((a, b) => a - b);
@@ -76,9 +71,9 @@ export const keptImages = (gltf: Gltf): number[] => {
 
 /** Whether a texture of the image is drawn with mipmaps: its sampler asks for them (from NEAREST_MIPMAP_NEAREST up). */
 export const mipmapped = (gltf: Gltf, image: number): boolean =>
-  (gltf.textures ?? []).some((t) => imageOf(t) === image && t.sampler !== undefined && (gltf.samplers?.[t.sampler]?.minFilter ?? 0) >= 9984);
+  (gltf.textures ?? []).some((t) => t.source === image && t.sampler !== undefined && (gltf.samplers?.[t.sampler]?.minFilter ?? 0) >= 9984);
 
-/** The file with the given images (by index) as KTX2: required, as no PNG or WebP of them stays beside. */
+/** The file with the given images (by index) as KTX2: required, as no PNG of them stays beside. */
 export const withKtx2 = (glb: Glb, encoded: ReadonlyMap<number, Uint8Array>): Glb => {
   const { gltf } = glb;
   const swapped = new Map([...encoded].map(([image, bytes]) => [gltf.images![image]!.bufferView!, bytes]));
@@ -91,22 +86,17 @@ export const withKtx2 = (glb: Glb, encoded: ReadonlyMap<number, Uint8Array>): Gl
   });
   const bin = new Uint8Array(at);
   views.forEach((v, i) => bin.set(parts[i]!, v.byteOffset));
-  const images = gltf.images!.map((image, i) => (encoded.has(i) ? { ...image, mimeType: "image/ktx2" } : image));
-  const webp = images.some((image) => image.mimeType === "image/webp");
-  const withName = (list: readonly string[] | undefined): string[] => [...new Set([...(list ?? []).filter((name) => webp || name !== WEBP), BASISU])];
+  const withName = (list: readonly string[] | undefined): string[] => [...new Set([...(list ?? []), BASISU])];
   return {
     bin,
     gltf: {
       ...gltf,
       extensionsUsed: withName(gltf.extensionsUsed),
       extensionsRequired: withName(gltf.extensionsRequired),
-      images,
-      textures: gltf.textures!.map((t) => {
-        const image = imageOf(t);
-        if (image === undefined || !encoded.has(image)) return t;
-        const { source: _, extensions: { [WEBP]: _webp, ...extensions } = {}, ...own } = t;
-        return { ...own, extensions: { ...extensions, [BASISU]: { source: image } } };
-      }),
+      images: gltf.images!.map((image, i) => (encoded.has(i) ? { ...image, mimeType: "image/ktx2" } : image)),
+      textures: gltf.textures!.map(({ source, ...t }) =>
+        source !== undefined && encoded.has(source) ? { ...t, extensions: { ...t.extensions, [BASISU]: { source } } } : { ...t, ...(source === undefined ? {} : { source }) },
+      ),
       bufferViews: views,
       buffers: [{ ...gltf.buffers![0]!, byteLength: at }],
     },

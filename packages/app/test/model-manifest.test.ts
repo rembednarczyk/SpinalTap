@@ -107,12 +107,10 @@ describe("the game's cast (ADR-0076)", () => {
     }
   });
 
-  it("puts Mori on the generator's file of his own, his apron and glasses in it (ADR-0132 E7), and Kurosawa on a file of his own (decisions 3 and 4)", () => {
+  it("puts Mori on a man's model in an apron and glasses, and Kurosawa on a file of his own (decisions 3 and 4)", () => {
     const mori = GAME.cast!.mori!;
-    expect(mori).toEqual({ url: expect.stringMatching(/\/ripperdoc\.vrm$/) as string });
-    // The role's model, today's before him, stays in an apron and glasses of the engine's.
-    expect(GAME.ripperdoc!.url).toMatch(/ganger\.vrm$/);
-    expect(variantOf(GAME.ripperdoc!.variant ?? 0, GAME.ripperdoc!.dress).accessories.map((a) => a.id).sort()).toEqual(["apron", "glasses"]);
+    expect(mori.url).toMatch(/ganger\.vrm$/);
+    expect(variantOf(mori.variant ?? 0, mori.dress).accessories.map((a) => a.id).sort()).toEqual(["apron", "glasses"]);
     // Stage 3: his own face and hair (HairSample_Male), worn by no other named character nor the pools.
     const kurosawa = GAME.cast!.kurosawa!;
     expect(kurosawa.url).toMatch(/kurosawa\.vrm$/);
@@ -128,14 +126,15 @@ describe("the game's cast (ADR-0076)", () => {
     // Office, uniform, bar: the tie belongs to the role and shows on the shirt.
     const ROLE_TIES: readonly CastKey[] = ["hideo", "salaryman", "gull-guard", "barman"];
     const men = CAST_KEYS.filter((k) => /(ganger|kaito)\.vrm$/.test(GAME.cast![k]!.url));
-    expect(men).toHaveLength(19);
+    expect(men).toHaveLength(20);
     for (const key of men) {
       const look = variantOf(GAME.cast![key]!.variant ?? 0, GAME.cast![key]!.dress);
       expect(look.tie, key).not.toBeNull();
       if (look.top !== null) expect(look.tie === look.top, `${key}: tie ${look.tie}, top ${look.top}`).toBe(!ROLE_TIES.includes(key));
     }
-    // The fixer's model stands in for Kaito: dressed as him.
+    // The role models stand in for Kaito and Mori: dressed as them.
     expect(GAME.fixer).toEqual(GAME.cast!.kaito);
+    expect(GAME.ripperdoc).toEqual(GAME.cast!.mori);
   });
 
   it("gives Kaito grey hair and Koji dark brown, on every entry that shows them (ADR-0132 E0)", () => {

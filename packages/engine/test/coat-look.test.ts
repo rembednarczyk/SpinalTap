@@ -4,12 +4,10 @@ import { Bone, Color3, Matrix, type Mesh, MeshBuilder, Scene, Skeleton, Transfor
 import { outlineModelMeshes } from "../src/npr/outline";
 import { PRESETS } from "../src/npr/presets";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { readFileParts } from "../src/renderer/file-parts";
 import { ModelLibrary } from "../src/renderer/model-library";
 import { leanBones, leanLight } from "../src/renderer/sheet-crease";
 import { readSheets } from "../src/renderer/sheet-file";
 import { FLAPS, coatFigure, crouch } from "./coat-figure";
-import { readModelFile } from "./game-models";
 import { toonPixel } from "./toon-pixel";
 
 /** How the trial coat is drawn (ADR-0132 E3f): its light at the outline, its hull, the light in the crease at the belt, and what its file says of it. */
@@ -41,23 +39,6 @@ describe("the light at a coat's outline", () => {
   });
 });
 
-describe("the light at an apron's outline (ADR-0132 E7)", () => {
-  /** The cream of Mori's apron edge-on to the eye, with the rim of a preset, in the shade and in the light. */
-  const edge = (preset: "importedApron" | "importedCharacter", sun: readonly number[], strength: number = PRESETS[preset].rimStrength): number[] =>
-    toonPixel({ defines: [], with: { vNormal: [0.995, 0, 0.1], baseColor: [0.79, 0.76, 0.66], rimColor: Color3.FromHexString(PRESETS[preset].rim).asArray(), rimTint: [0, 0, 0, 0], rimStrength: strength, sunDir: sun, fill: PRESETS[preset].fill, windows: 0 } }).slice(0, 3);
-
-  it.each([["shade", [0, 1, 0]], ["light", [1, 0, 0]]] as const)("in the %s is a touch lighter than the cloth, under a quarter of what the characters' own adds", (_, sun) => {
-    const cloth = edge("importedApron", sun, 0);
-    const [apron, others] = [edge("importedApron", sun), edge("importedCharacter", sun)].map((c) => lightness(c) - lightness(cloth)) as [number, number];
-    expect(apron).toBeGreaterThan(0.01);
-    expect(apron).toBeLessThan(others / 4);
-  });
-
-  it("is the coat's, warm and faint", () => {
-    expect(PRESETS.importedApron).toEqual(PRESETS.importedCoat);
-  });
-});
-
 describe("the hull of an imported model", () => {
   it("is 3 mm on a coat always, 6 mm on the rest when the model asks for one", () => {
     const scene = new Scene(new NullEngine());
@@ -78,16 +59,16 @@ describe("the hull of an imported model", () => {
   });
 });
 
-/** Two triangles, the coat's and the trousers', in a binary file whose extras hold `sheets`; `eight`: which of the two has eight bones to a point. */
-const file = (sheets: unknown, eight?: 0 | 1): Uint8Array<ArrayBuffer> => {
+/** Two triangles, the coat's and the trousers', in a binary file whose extras hold `sheets`. */
+const file = (sheets: unknown): Uint8Array<ArrayBuffer> => {
   const numbers = new Uint8Array(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1]).buffer);
-  const mesh = (own: boolean) => ({ primitives: [{ attributes: { POSITION: 0, NORMAL: 1, ...(own ? { JOINTS_1: 1 } : {}) }, material: 0 }] });
+  const mesh = { primitives: [{ attributes: { POSITION: 0, NORMAL: 1 }, material: 0 }] };
   const json = JSON.stringify({
     asset: { version: "2.0" },
     scene: 0,
     scenes: [{ nodes: [0, 1] }],
     nodes: ["Ubranie_40_plaszcz", "Ubranie_20_spodnie"].map((name, i) => ({ mesh: i, name })),
-    meshes: [mesh(eight === 0), mesh(eight === 1)],
+    meshes: [mesh, mesh],
     materials: [{ pbrMetallicRoughness: { baseColorFactor: [1, 0, 0, 1] } }],
     buffers: [{ byteLength: numbers.length }],
     bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: 36 }, { buffer: 0, byteOffset: 36, byteLength: 36 }],
@@ -105,28 +86,6 @@ const file = (sheets: unknown, eight?: 0 | 1): Uint8Array<ArrayBuffer> => {
   return out;
 };
 afterEach(() => void vi.unstubAllGlobals());
-
-describe("which meshes hang (`hungMeshes`)", () => {
-  const { loose: _, ...apron } = FLAPS[0];
-  const hung = (sheets: unknown, eight?: 0 | 1): unknown[] => [...readFileParts(file(sheets, eight).buffer).hung];
-  it("the one of eight bones to a point in a file with an apron; the coat by its own name, even so", () => {
-    expect(hung([apron], 1)).toEqual([["Ubranie_20_spodnie", "importedApron"]]);
-    expect(hung(FLAPS, 0)).toEqual([["Ubranie_40_plaszcz", "importedCoat"]]);
-    expect(hung([apron])).toEqual([]);
-    expect(hung([], 0)).toEqual([]);
-  });
-  it("in Mori's file the apron alone, and the game draws it so", async () => {
-    const bytes = readModelFile("ripperdoc.vrm");
-    expect([...readFileParts(bytes.slice().buffer as ArrayBuffer).hung]).toEqual([["Ubranie_30_fartuch", "importedApron"]]);
-    vi.stubGlobal("fetch", () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(bytes.slice().buffer) }));
-    const scene = new Scene(new NullEngine());
-    const model = await new ModelLibrary(scene, new ToonMaterials(scene)).instantiate({ url: "ripperdoc.vrm" }, "m");
-    const lit = model.meshes.filter((m) => m.getTotalVertices() > 0).map((m) => [m.name, m.material!.name.split(":")[1]]);
-    expect(lit.filter(([, preset]) => preset !== "importedCharacter")).toEqual([[expect.stringMatching(/Ubranie_30_fartuch$/), "importedApron"]]);
-    // No hull of a coat's.
-    expect(model.meshes.some((m) => m.renderOutline)).toBe(false);
-  });
-});
 
 describe("the file of a figure in a coat", () => {
   it("gives the coat's own mesh the fainter light and the hull, and the trousers neither; an apron gets nothing", async () => {

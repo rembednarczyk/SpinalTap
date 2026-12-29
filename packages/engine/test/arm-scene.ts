@@ -1,7 +1,7 @@
 import type { ActivityId, EntityId, Transform } from "@seki/core";
 import { type TransformNode, Vector3 } from "../src/babylon";
 import type { CharacterDescriptor } from "../src/renderer/character-views";
-import { ArmClearance, type Reading } from "./arm-clearance";
+import { ArmClearance, type Reading, fresh } from "./arm-clearance";
 import { STAND, fingerStage } from "./finger-measure";
 import { serveModels } from "./game-models";
 
@@ -57,10 +57,10 @@ export interface Seen {
 
 const NOWHERE: Front = { ahead: -Infinity, hand: 0, elbow: 0 };
 
-/** Where a node is, all it hangs on worked out anew. */
-export const worldOf = (n: TransformNode): Vector3 => {
-  if (n.parent) worldOf(n.parent as TransformNode);
-  return n.computeWorldMatrix(true).getTranslation();
+/** Where a node is, all it hangs on worked out anew; `done`: but for those worked out already in this pose, for one who asks of many. */
+export const worldOf = (n: TransformNode, done = new Set<TransformNode>()): Vector3 => {
+  fresh(n, done);
+  return n.getWorldMatrix().getTranslation();
 };
 
 export const armScene = () => {
@@ -75,7 +75,7 @@ export const armScene = () => {
     const held = (n: { name: string; parent: unknown } | null): boolean => !!n && n !== (rig.root as unknown) && (/_Hand$/.test(n.name) || held(n.parent as never));
     const meshes = stage.scene.meshes.filter((m) => under(m) && !own.has(m) && m.isEnabled() && !held(m.parent as never) && !m.name.endsWith("-cane"));
     // A model back from the pool keeps the names it was made with.
-    const hips = stage.scene.transformNodes.find((n) => under(n) && n.name.endsWith("-J_Bip_C_Hips"))!;
+    const hips = stage.scene.transformNodes.find((n) => under(n) && n.name.endsWith("J_Bip_C_Hips"))!;
     const bone = (name: string): TransformNode => stage.scene.transformNodes.find((n) => under(n) && n.name === hips.name.replace("C_Hips", name))!;
     const bones = (["L", "R"] as const).map((s) => ({ shoulder: bone(`${s}_UpperArm`), elbow: bone(`${s}_LowerArm`), wrist: bone(`${s}_Hand`), knuckle: bone(`${s}_Middle1`) }));
     const legs = (["L", "R"] as const).map((s) => [bone(`${s}_UpperLeg`), bone(`${s}_LowerLeg`), bone(`${s}_Foot`)]);
