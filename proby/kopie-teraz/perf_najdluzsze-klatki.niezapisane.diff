@@ -1,98 +1,148 @@
-diff --git a/packages/engine/src/renderer/model-bounds.ts b/packages/engine/src/renderer/model-bounds.ts
-index 875cbe466..cddce631f 100644
---- a/packages/engine/src/renderer/model-bounds.ts
-+++ b/packages/engine/src/renderer/model-bounds.ts
-@@ -1,4 +1,5 @@
- import { type AbstractMesh, type AssetContainer, LoadAssetContainerAsync, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
-+import { fileNumberOf } from "./model-bytes";
- import { roomAsOf, roomToMove } from "./pose-room";
- 
- /**
-@@ -9,14 +10,33 @@ import { roomAsOf, roomToMove } from "./pose-room";
- 
- const refreshOf = (): Mesh["refreshBoundingInfo"] => MeshClass.prototype.refreshBoundingInfo;
- 
--let filesOfBytes = 0;
--
- /**
-  * Where a file's textures are kept in Babylon's cache, which a file given as bytes has no address for. Babylon makes one up
-  * by `Math.random`, and a page that starts its chance over (the character preview, the arena) got the last file's textures
-- * for the next one's (G-2123); so the files are counted.
-+ * for the next one's (G-2123); so the files are counted. The cache is the engine's: a file two of its scenes read (Seki in
-+ * the game and in the menu) has one address, and its textures are in the card once (G-2041).
-+ */
-+const addressOf = (source: Uint8Array): string => `bytes-${fileNumberOf(source.buffer)}/`;
-+
-+/** The last load of each address under way on an engine. */
-+const UNDER_WAY = new WeakMap<object, Map<string, Promise<unknown>>>();
-+
-+/**
-+ * One load of an address at a time: the second finds the first's textures whole. Babylon would hang it on a texture still on
-+ * its way for good, should that one fail.
-  */
--const addressOf = (source: string | Uint8Array): { rootUrl?: string } => (typeof source === "string" ? {} : { rootUrl: `bytes-${++filesOfBytes}/` });
-+const inTurn = async <T>(engine: object, address: string, load: () => Promise<T>): Promise<T> => {
-+  let loads = UNDER_WAY.get(engine);
-+  if (!loads) UNDER_WAY.set(engine, (loads = new Map()));
-+  const before = loads.get(address);
-+  const mine = before ? before.then(load, load) : load();
-+  loads.set(address, mine);
-+  try {
-+    return await mine;
-+  } finally {
-+    if (loads.get(address) === mine) loads.delete(address);
-+  }
-+};
- 
- /** Loads a glTF file without the boxes of its skinned meshes: `boxSkinnedMeshes` measures them when they are wanted. */
- export const loadUnboxed = async (source: string | Uint8Array, scene: Scene, pluginExtension: string | undefined): Promise<AssetContainer> => {
-@@ -27,7 +47,10 @@ export const loadUnboxed = async (source: string | Uint8Array, scene: Scene, plu
-       return this.skeleton ? this : refreshOf().apply(this, of);
-     };
-   };
--  const container = await LoadAssetContainerAsync(source, scene, { ...addressOf(source), pluginExtension, pluginOptions: { gltf: { onMeshLoaded: hold } } });
-+  const options = { pluginExtension, pluginOptions: { gltf: { onMeshLoaded: hold } } };
-+  const rootUrl = typeof source === "string" ? null : addressOf(source);
-+  const load = (): Promise<AssetContainer> => LoadAssetContainerAsync(source, scene, { ...(rootUrl ? { rootUrl } : {}), ...options });
-+  const container = await (rootUrl ? inTurn(scene.getEngine(), rootUrl, load) : load());
-   for (const mesh of held) Reflect.deleteProperty(mesh, "refreshBoundingInfo");
-   return container;
- };
-diff --git a/packages/engine/src/renderer/model-bytes.ts b/packages/engine/src/renderer/model-bytes.ts
-index 929a31c87..bb9a935d1 100644
---- a/packages/engine/src/renderer/model-bytes.ts
-+++ b/packages/engine/src/renderer/model-bytes.ts
-@@ -8,6 +8,21 @@ interface Download {
-   settled: boolean;
+diff --git a/packages/engine/src/renderer/mapcity/prop-batch.ts b/packages/engine/src/renderer/mapcity/prop-batch.ts
+index 6c4a385c4..6addbe660 100644
+--- a/packages/engine/src/renderer/mapcity/prop-batch.ts
++++ b/packages/engine/src/renderer/mapcity/prop-batch.ts
+@@ -144,7 +144,8 @@ export interface PackedMesh {
+   readonly positions: Float32Array;
+   readonly normals: Float32Array;
+   readonly colors: Float32Array;
+-  readonly uvs: Float32Array;
++  /** Whole numbers in two bytes each where all are such: the trees', nearly all of the furniture's vertices, are zero (G-2249). */
++  readonly uvs: Float32Array | Uint16Array;
+   readonly indices: Uint16Array | Uint32Array;
  }
  
-+let files = 0;
-+const FILE_OF = new WeakMap<ArrayBufferLike, number>();
+diff --git a/packages/engine/src/renderer/mapcity/sliced-bake.ts b/packages/engine/src/renderer/mapcity/sliced-bake.ts
+index 04fa6f675..91bab210c 100644
+--- a/packages/engine/src/renderer/mapcity/sliced-bake.ts
++++ b/packages/engine/src/renderer/mapcity/sliced-bake.ts
+@@ -1,4 +1,4 @@
+-import { type Mesh, MeshClass, type Scene, VertexData } from "../../babylon";
++import { type Mesh, MeshClass, type Scene, VertexBuffer, VertexData } from "../../babylon";
+ import { MeshSink } from "../mesh-sink";
+ import { type PackedMesh, type WorldProp, placeModel } from "./prop-batch";
+ 
+@@ -11,7 +11,7 @@ import { type PackedMesh, type WorldProp, placeModel } from "./prop-batch";
+  * plain array as it uploads it) and not for its bounds over a plain array. After the parts come the
+  * models put in place whole (the trees, nearly all the vertices), whose sizes are known: the packed
+  * mesh is made with room for them and they are written straight into it (G-2132). The same vertices
+- * as all of it baked into one `MeshSink`, in float32 as Babylon uploads them.
++ * as all of it baked into one `MeshSink`, in float32 as Babylon uploads them, the UVs in two bytes where that holds them.
+  */
+ 
+ /** A part of the mesh, written into the sink it is given (its indices from that sink's start). */
+@@ -28,6 +28,9 @@ const CHUNK = 8192;
+ 
+ type Key = "positions" | "normals" | "colors" | "uvs";
+ 
++/** Whether two bytes hold each of `values` as it is. */
++const isWhole = (values: ArrayLike<number>): boolean => Array.prototype.every.call(values, (v: number) => v >= 0 && v <= 65535 && Number.isInteger(v));
 +
-+/**
-+ * The number of the file these bytes are: one for all copies `ModelBytes` gives of a download, so two scenes that read it
-+ * keep one set of its textures in the card (G-2041); any other bytes are a file of their own.
-+ */
-+export const fileNumberOf = (bytes: ArrayBufferLike): number => FILE_OF.get(bytes) ?? ++files;
-+
-+/** `bytes`, known as the file `of` is. */
-+const numbered = (bytes: ArrayBuffer, of: ArrayBuffer = bytes): ArrayBuffer => {
-+  FILE_OF.set(bytes, fileNumberOf(of));
-+  return bytes;
-+};
-+
- /**
-  * The model files' bytes on their way, one download per file for every `ModelLibrary` on an engine
-  * (G-808): the game's scene and the menu's preview (ADR-0015) both dress Seki and hold the same
-@@ -35,9 +50,9 @@ export class ModelBytes {
-     if (known) {
-       known.readers++;
-       this.forgetIfDone(url, known);
--      return known.bytes.then((b) => b.slice(0));
-+      return known.bytes.then((b) => numbered(b.slice(0), b));
+ export class SlicedBake {
+   private next = 0;
+   private placed = 0;
+@@ -98,8 +101,7 @@ export class SlicedBake {
+       vertices += model().vertexCount;
+       count += model().indices.length;
      }
--    const download: Download = { bytes: source(url), readers: 1, shared: this.owed.delete(url), settled: false };
-+    const download: Download = { bytes: source(url).then((b) => numbered(b)), readers: 1, shared: this.owed.delete(url), settled: false };
-     this.downloads.set(url, download);
-     download.bytes.then(
-       () => {
+-    const join = (key: Key, size: number): Float32Array => {
+-      const out = new Float32Array(vertices * size);
++    const join = <T extends Float32Array | Uint16Array>(key: Key, out: T): T => {
+       let at = 0;
+       for (const c of this.chunks) {
+         out.set(c[key], at);
+@@ -113,7 +115,14 @@ export class SlicedBake {
+       indices.set(c.indices, at);
+       at += c.indices.length;
+     }
+-    this.packedMesh = { positions: join("positions", 3), normals: join("normals", 3), colors: join("colors", 4), uvs: join("uvs", 2), indices };
++    const uvs = this.chunks.every((c) => isWhole(c.uvs)) ? new Uint16Array(vertices * 2) : new Float32Array(vertices * 2);
++    this.packedMesh = {
++      positions: join("positions", new Float32Array(vertices * 3)),
++      normals: join("normals", new Float32Array(vertices * 3)),
++      colors: join("colors", new Float32Array(vertices * 4)),
++      uvs: join("uvs", uvs),
++      indices,
++    };
+     this.chunks.length = 0;
+   }
+ 
+@@ -131,10 +140,11 @@ export const packedToMesh = (scene: Scene, name: string, p: PackedMesh): Mesh |
+   data.positions = p.positions;
+   data.normals = p.normals;
+   data.colors = p.colors;
+-  data.uvs = p.uvs;
++  if (p.uvs instanceof Float32Array) data.uvs = p.uvs;
+   data.indices = p.indices;
+   const mesh = new MeshClass(name, scene);
+   data.applyToMesh(mesh, false);
++  if (p.uvs instanceof Uint16Array) mesh.setVerticesBuffer(new VertexBuffer(scene.getEngine(), p.uvs, VertexBuffer.UVKind, false, false, 2, false, 0, 2, VertexBuffer.UNSIGNED_SHORT, false));
+   mesh.isPickable = false;
+   mesh.freezeWorldMatrix();
+   return mesh;
+diff --git a/packages/engine/test/sliced-bake.test.ts b/packages/engine/test/sliced-bake.test.ts
+index 8a105bf63..ab5d61ec2 100644
+--- a/packages/engine/test/sliced-bake.test.ts
++++ b/packages/engine/test/sliced-bake.test.ts
+@@ -1,7 +1,9 @@
++import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+ import { describe, expect, it, vi } from "vitest";
++import { Scene } from "../src/babylon";
+ import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
+ import { type WorldProp, bake } from "../src/renderer/mapcity/prop-batch";
+-import { type BakePart, type Placement, SlicedBake } from "../src/renderer/mapcity/sliced-bake";
++import { type BakePart, type Placement, SlicedBake, packedToMesh } from "../src/renderer/mapcity/sliced-bake";
+ 
+ /** Parts of some 1 000 to 40 000 vertices: a chunk (8 192) takes several small ones or one large. */
+ const parts: BakePart[] = Array.from({ length: 12 }, (_, k) => (sink: MeshSink) => {
+@@ -40,7 +42,7 @@ describe("a mesh baked over frames (ADR-0050)", () => {
+     expect(same(packed.positions, Float32Array.from(whole.positions))).toBe(true);
+     expect(same(packed.normals, Float32Array.from(whole.normals))).toBe(true);
+     expect(same(packed.colors, Float32Array.from(whole.colors))).toBe(true);
+-    expect(same(packed.uvs, Float32Array.from(whole.uvs))).toBe(true);
++    expect(same(packed.uvs, Uint16Array.from(whole.uvs))).toBe(true);
+     expect(packed.indices).toBeInstanceOf(Uint32Array);
+     expect(same(packed.indices, Uint32Array.from(whole.indices))).toBe(true);
+   });
+@@ -81,7 +83,8 @@ describe("a mesh baked over frames (ADR-0050)", () => {
+     expect(calls).toBe(some.length + 1 + placements.length);
+     expect(job.ownIndices).toBe(own);
+     const packed = job.packed!;
+-    for (const key of ["positions", "normals", "colors", "uvs"] as const) expect(same(packed[key], Float32Array.from(whole[key])), key).toBe(true);
++    for (const key of ["positions", "normals", "colors"] as const) expect(same(packed[key], Float32Array.from(whole[key])), key).toBe(true);
++    expect(same(packed.uvs, Uint16Array.from(whole.uvs))).toBe(true);
+     expect(same(packed.indices, Uint16Array.from(whole.indices))).toBe(true);
+   });
+ 
+@@ -123,4 +126,31 @@ describe("a mesh baked over frames (ADR-0050)", () => {
+     expect(over.indices).toBeInstanceOf(Uint32Array);
+     expect(over.indices.at(-2)).toBe(65535);
+   });
++
++  /** Two parts, the second with the UV `v`, and a model after them. */
++  const withUv = (v: number) => {
++    const [plain, own] = [model(30), model(4)];
++    own.uvs[3] = v;
++    return new SlicedBake([(sink) => sink.append(plain), (sink) => sink.append(own)], [{ model: () => plain, at: tree(1, 0, 1) }]).finish();
++  };
++
++  it.each([
++    [0, Uint16Array],
++    [1, Uint16Array],
++    [65535, Uint16Array],
++    [65536, Float32Array],
++    [-1, Float32Array],
++    [0.5, Float32Array],
++  ])("keeps a UV of %d as it is, in two bytes where they hold it (G-2249)", (v, kind) => {
++    const packed = withUv(v);
++    expect(packed.uvs).toBeInstanceOf(kind);
++    expect(Array.from(packed.uvs)).toEqual(Array.from({ length: 128 }, (_, i) => (i === 63 ? v : 0)));
++    const scene = new Scene(new NullEngine());
++    const mesh = packedToMesh(scene, "furniture", packed)!;
++    const uv = mesh.getVertexBuffer("uv")!;
++    // What the card reads of it: two numbers a vertex, as they are, not scaled to 0..1.
++    expect([uv.getSize(), uv.normalized, uv.byteStride, uv.byteOffset]).toEqual([2, false, kind === Uint16Array ? 4 : 8, 0]);
++    expect(Array.from(mesh.getVerticesData("uv")!)).toEqual(Array.from(packed.uvs));
++    scene.getEngine().dispose();
++  });
+ });

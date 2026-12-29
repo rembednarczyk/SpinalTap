@@ -1,0 +1,136 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0afda41a498f5baff94eaf1eaab59392e2912123",
+ "baseline": {
+  "files": 3,
+  "tests": 64,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "głowa bez ciała też wspólna",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives the body and all on its skeleton one box, what is on another its own, in the smaller room too (ADR-0132 E7): AssertionError: expected [ [ -0.45, -3.45, -1.15, …(3) ], …(5) ] to deeply equal [ [ -0.45, -3.45, -1.15, …(3) ], …(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "2ec787ef95e05b12"
+  },
+  {
+   "name": "pudło bez góry",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives the body and all on its skeleton one box, what is on another its own, in the smaller room too (ADR-0132 E7): AssertionError: expected [ …(6) ] to deeply equal [ [ -0.45, -3.45, -1.15, …(3) ], …(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "38ae243d21cc7a8c"
+  },
+  {
+   "name": "pose-room.ts:97 warunek 2",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 64,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives the body and all on its skeleton one box, what is on another its own, in the smaller room too (ADR-0132 E7): AssertionError: expected [ [ -0.45, -3.45, -1.15, …(3) ], …(5) ] to deeply equal [ [ -0.45, -3.45, -1.15, …(3) ], …(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "4beecad51acdb51c"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E7, runda 2: wspólne pudło ciała, ubrań i włosów z pliku generatora",
+  "mutacje": [
+   {
+    "nazwa": "głowa bez ciała też wspólna",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": " || ![...on.values()].includes(\"body\")",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-parts.test.ts",
+     "packages/engine/test/model-bounds.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pudło bez góry",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "Vector3.Maximize(most, maximum)",
+    "zamiana": "most",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-parts.test.ts",
+     "packages/engine/test/model-bounds.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pose-room.ts:97 warunek 2",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "![...on.values()].includes(\"body\")",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-parts.test.ts",
+     "packages/engine/test/model-bounds.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/pose-room.ts:97 ![...on.values()].includes(\"body\") → false",
+     "symbol": "shareBodyBox"
+    }
+   }
+  ]
+ }
+}

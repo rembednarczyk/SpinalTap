@@ -1,0 +1,4 @@
+# bud.sh <po|przed>: build worktree'u do /tmp/claude-0/s/999399459739/scratchpad/pm/p3a3b/dist-<nazwa>
+cd /home/user/SpinalTap/.claude/worktrees/malunek-nadbudow
+/home/user/bin/seki-heavy timeout 600 pnpm build > /tmp/claude-0/s/999399459739/scratchpad/pm/p3a3b/build-$1.log 2>&1; r=$?; echo build rc=$r; [ $r = 0 ] || { tail -20 /tmp/claude-0/s/999399459739/scratchpad/pm/p3a3b/build-$1.log; exit 1; }
+rm -rf /tmp/claude-0/s/999399459739/scratchpad/pm/p3a3b/dist-$1; mv packages/app/dist /tmp/claude-0/s/999399459739/scratchpad/pm/p3a3b/dist-$1; git rev-parse HEAD > /tmp/claude-0/s/999399459739/scratchpad/pm/p3a3b/dist-$1.sha; git diff --quiet || echo brudne >> /tmp/claude-0/s/999399459739/scratchpad/pm/p3a3b/dist-$1.sha; cp /tmp/claude-0/s/999399459739/scratchpad/pm/p3a3b/dist-$1.sha /tmp/claude-0/s/999399459739/scratchpad/pm/p3a3b/dist-$1/sha.txt

@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module'; import { readFileSync, existsSync } from 'node:fs'; import { join } from 'node:path';
-const { TraceMap, originalPositionFor } = createRequire('/home/user/SpinalTap/.claude/worktrees/pamiec/node_modules/.pnpm/@jridgewell+trace-mapping@0.3.31/node_modules/@jridgewell/trace-mapping/package.json')('@jridgewell/trace-mapping');
+const { TraceMap, originalPositionFor } = createRequire('/home/user/SpinalTap/.claude/worktrees/klatki/node_modules/.pnpm/@jridgewell+trace-mapping@0.3.31/node_modules/@jridgewell/trace-mapping/package.json')('@jridgewell/trace-mapping');
 const mapy = new Map();
 /** Miejsce w źródle: plik:linia dla miejsca w dist (linia i kolumna od 0). */
 export const zrodlo = (dist, url, line, col) => { const f = url.replace(/^.*\/assets\//, ''); if (!f.endsWith('.js')) return f || '(silnik)';

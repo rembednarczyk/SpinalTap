@@ -1,0 +1,392 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-lzejsza-mut.json",
+ "ref": "HEAD",
+ "sha": "57a3ef6d8f825ba960a5cc64e0dcec6c1c04b1da",
+ "baseline": {
+  "files": 7,
+  "tests": 80,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kreska pyta zly kafel",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "3eca311d3626d4b1"
+  },
+  {
+   "name": "rozmycie pyta zly kafel",
+   "file": "packages/engine/src/npr/contact-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 42,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur asks one tile of the painted ink's first and reads no share where no floor is near, all of them where one is: AssertionError: 12, 4: expected 0.25000000000000006 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "a73099296679832e"
+  },
+  {
+   "name": "kreska dostaje podloge zamiast plaszczyzny",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "4ec74e31e9332293"
+  },
+  {
+   "name": "polowki cienia w gore",
+   "file": "packages/engine/src/npr/ink-reach-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/ink-reach-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach-pass.test.ts > the passes of the painted ink's tiles are told the buffer, the lens and the limits, and all that their programs ask for: AssertionError: expected { depthSampler: 'the depths', …(8) } to match object { depthSampler: 'the depths', …(6) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "bafdad5d6f3fe29c"
+  },
+  {
+   "name": "swiatlo gubi wlasna obwodke",
+   "file": "packages/engine/src/npr/painted-ink.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 39,
+    "failedFiles": [
+     "packages/engine/test/painted-ink.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/painted-ink.test.ts > the painted ink (ADR-0143) leaves a lantern its light: no less of it than today at 5, 8 and 12 m, a line between its faces and one round it: AssertionError: expected 0 to be greater than 0.9"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "0e34e11c1b55c567"
+  },
+  {
+   "name": "prog skrotu cienia w gore",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the hard step of the shade in the line art weighs the shares by the depths only where one of the four reaches the step, and comes out on it as without the short cut: AssertionError: 3 m, 0.151,0,0,0, 3,3,3,3: expected { textureSampler: 4 } to deeply equal { textureSampler: 4, depthSampler: 4 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "751c357f1bcc32bc"
+  },
+  {
+   "name": "lzejsza reka zamiast najciezszej",
+   "file": "packages/engine/src/npr/painted-ink.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "b0c3782881559fa9"
+  },
+  {
+   "name": "odmowa pamietana na zawsze",
+   "file": "packages/engine/src/renderer/third-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/third-frame.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/third-frame.test.ts > the third frame in flight (ADR-0079) stays without a question while no more than 12 of 60 frames found the queue full, however long they are: AssertionError: expected [ true, false, false, false ] to deeply equal [ true, true, false, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/third-frame.test.ts",
+    "packages/engine/test/gpu-pacer.test.ts"
+   ],
+   "key": "63b43b5d463cfc5a"
+  },
+  {
+   "name": "utrata kontekstu bez nowego poczatku",
+   "file": "packages/engine/src/renderer/gpu-pacer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/gpu-pacer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gpu-pacer.test.ts > GPU pacer (G-029) begins with two again after a context loss and after a reset: AssertionError: expected 3 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/third-frame.test.ts",
+    "packages/engine/test/gpu-pacer.test.ts"
+   ],
+   "key": "60595e8a0c55381b"
+  },
+  {
+   "name": "moc z dlugimi oknami",
+   "file": "packages/app/src/city-cost.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/app/test/city-cost-start.test.ts"
+   ],
+   "key": "7757088deb5d6f0c"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikacja lzejsza",
+  "mutacje": [
+   {
+    "nazwa": "kreska pyta zly kafel",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "reach = reachHere(texel);",
+    "zamiana": "reach = reachHere(texel * 2.0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "rozmycie pyta zly kafel",
+    "plik": "packages/engine/src/npr/contact-shade.ts",
+    "tekst": "reachHere(texel * 0.5).y",
+    "zamiana": "reachHere(texel).y",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kreska dostaje podloge zamiast plaszczyzny",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "normalAt(vUV), d, reach.x)",
+    "zamiana": "normalAt(vUV), d, reach.y * 9.0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "polowki cienia w gore",
+    "plik": "packages/engine/src/npr/ink-reach-pass.ts",
+    "tekst": "Math.floor(width() / 2)",
+    "zamiana": "Math.ceil(width() / 2)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "swiatlo gubi wlasna obwodke",
+    "plik": "packages/engine/src/npr/painted-ink.ts",
+    "tekst": "if (light < 0.5 && other < 0.5) continue;",
+    "zamiana": "if (other < 0.5) continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "prog skrotu cienia w gore",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "<= shadeParams.z - ${SHADE_STEP}) return 0.0;",
+    "zamiana": "<= shadeParams.z + ${SHADE_STEP}) return 0.0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "lzejsza reka zamiast najciezszej",
+    "plik": "packages/engine/src/npr/painted-ink.ts",
+    "tekst": "inkWeight(d, 1.0) *",
+    "zamiana": "inkWeight(d, 0.5) *",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odmowa pamietana na zawsze",
+    "plik": "packages/engine/src/renderer/third-frame.ts",
+    "tekst": "    this.refusedOnce = false;\n    two.age++;",
+    "zamiana": "    two.age++;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/third-frame.test.ts",
+     "packages/engine/test/gpu-pacer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "utrata kontekstu bez nowego poczatku",
+    "plik": "packages/engine/src/renderer/gpu-pacer.ts",
+    "tekst": "    this.third.reset();\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/third-frame.test.ts",
+     "packages/engine/test/gpu-pacer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "moc z dlugimi oknami",
+    "plik": "packages/app/src/city-cost.ts",
+    "tekst": "params.run === \"card\" || params.run === \"power\" ? CARD_TIMES",
+    "zamiana": "params.run === \"card\" ? CARD_TIMES",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/city-cost-start.test.ts"
+    ]
+   }
+  ]
+ }
+}

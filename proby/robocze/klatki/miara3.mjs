@@ -100,7 +100,7 @@ await na(531, -53, -Math.PI / 2);
 if (tryb === 'meble') {
   const o = await page.evaluate(() => { const R = window.__seki.session.loop.deps.renderSync.port, sc = R.stage.scene, out = [];
     for (const m of sc.meshes) { if (!/^props-/.test(m.name)) continue; const r = { n: m.name, wl: m.isEnabled(), w: m.getTotalVertices(), ind: m.getTotalIndices(), B: {} };
-      for (const k of m.getVerticesDataKinds()) { const d = m.getVertexBuffer(k).getData(), b = d.byteLength ?? d.length * 8; let nz = 0, u8 = 0; for (let i = 0; i < d.length; i++) { if (d[i] !== 0) nz++; if (Math.abs(d[i] * 255 - Math.round(d[i] * 255)) < 1e-4) u8++; } r.B[k] = { MB: +(b / 1048576).toFixed(1), typ: d.constructor.name, niezero: +(nz / d.length).toFixed(4), bajt: +(u8 / d.length).toFixed(3) }; }
+      for (const k of m.getVerticesDataKinds()) { const d = m.getVertexBuffer(k).getData(), b = d.byteLength ?? d.length * 8; let nz = 0, u8 = 0, nc = 0, mx = 0; for (let i = 0; i < d.length; i++) { if (d[i] !== 0) nz++; if (d[i] < 0 || d[i] !== Math.trunc(d[i])) nc++; if (d[i] > mx) mx = d[i]; if (Math.abs(d[i] * 255 - Math.round(d[i] * 255)) < 1e-4) u8++; } r.B[k] = { MB: +(b / 1048576).toFixed(1), typ: d.constructor.name, niezero: +(nz / d.length).toFixed(4), bajt: +(u8 / d.length).toFixed(3), niecalk: nc, max: +mx.toFixed(3) }; }
       out.push(r); }
     const klocki = [...(R.map.current?.furniture?.current?.blocks?.values?.() ?? [])].map((b) => ({ k: b.key, band: b.band, baked: b.baked, lodMB: +(((b.lod?.indices?.byteLength ?? 0)) / 1048576).toFixed(1) }));
     return { out, klocki }; });
