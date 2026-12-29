@@ -2,7 +2,7 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it, vi } from "vitest";
 import { FreeCamera, type GeometryBufferRenderer, type PostProcess, Scene, Vector3 } from "../src/babylon";
 import { CONTACT_SHADE } from "../src/npr/contact-shade";
-import { GB_TYPE } from "../src/npr/gbuffer-formats";
+import { GB_TYPE, normalDefines } from "../src/npr/gbuffer-formats";
 import { INK_FLAT_FRAGMENT, INK_REACH_FRAGMENT, inkLimits } from "../src/npr/ink-reach";
 import { LINE_ART_FRAGMENT, LineArt } from "../src/npr/line-art";
 import { NIGHT_RIG } from "../src/npr/lighting";
@@ -55,7 +55,10 @@ describe("the passes of the painted ink's tiles", () => {
   it("are not there with today's line", () => {
     const g = game({ painted: false });
     expect(g.drawnAfter).toHaveLength(0);
-    for (const pass of g.camera._postProcesses) expect(applied(pass!)).not.toHaveProperty("reachSampler");
+    for (const pass of g.camera._postProcesses) {
+      expect(applied(pass!)).not.toHaveProperty("reachSampler");
+      expect((pass as unknown as { _samplers: string[] })._samplers).not.toContain("reachSampler");
+    }
   });
 
   it("draw after the geometry buffer, two of them into the next one's input, off the camera's chain", () => {
@@ -68,6 +71,10 @@ describe("the passes of the painted ink's tiles", () => {
     // A quarter of the picture each way; the second is asked halfway between two tiles, the last one by its texel.
     expect(passes.map((p) => [(p as unknown as { _options: number })._options, p.renderTargetSamplingMode])).toEqual([[1, 1], [0.25, 2], [0.25, 1]]);
     expect(passes[0]!.externalTextureSamplerBinding).toBe(true);
+    // The last one only holds the result: no program is built for it.
+    expect(passes.map((p) => !p.getEffect())).toEqual([false, false, true]);
+    // The normals are stored as n * 0.5 + 0.5 here.
+    expect((passes[0] as unknown as { _defines: string })._defines).toBe(normalDefines(true));
   });
 
   it("are told the buffer, the lens and the limits, and all that their programs ask for", () => {
@@ -75,6 +82,8 @@ describe("the passes of the painted ink's tiles", () => {
       const g = game({ height, floats });
       expect((g.formats[0] as Record<number, { textureType: number }>)[0]!.textureType).toBe(floats ? GB_TYPE.float : GB_TYPE.halfFloat);
       const [flat, reach] = drawn(g).passes as [PostProcess, PostProcess];
+      // Whatever is drawn into just then, it is the picture's size that counts.
+      Object.assign(g.engine, { _currentRenderTarget: { width: 7, height: 5 } });
       const [f, r] = [applied(flat), applied(reach)];
       const lens = g.camera.getProjectionMatrix().m;
       expect(f).toMatchObject({ depthSampler: "the depths", normalSampler: "the normals", texel: [1 / 1833, 1 / height], tiles: [458, height / 4], shares: [916, height / 2], lens: [lens[0], lens[5], lens[8], lens[9]], limits: [...inkLimits(wide, !floats)] });
@@ -94,8 +103,12 @@ describe("the passes of the painted ink's tiles", () => {
 
   it("hand the tiles to the blur and to the ink, whose program asks for no more than it is given", () => {
     const g = game();
-    const tiles = drawn(g).passes[2];
+    const [drawnOnce, , tiles] = drawn(g).passes as [PostProcess, PostProcess, PostProcess];
     for (const name of ["contact-blur", "line-art"]) expect(applied(g.camera._postProcesses.find((p) => p?.name === name)!)).toMatchObject({ reachSampler: tiles, tiles: [458, 154] });
+    // The same direction as the tiles went by, and the contact shade still fades with the distance.
+    const side = (name: string) => (applied(name === "ink-flat" ? drawnOnce : g.lineArt.postProcess)["inkSide"] as Vector3).asArray();
+    expect(side("line-art")).toEqual(side("ink-flat"));
+    expect((applied(g.camera._postProcesses.find((p) => p?.name === "contact-occlusion")!)["shadeParams"] as number[])[3]).toBeGreaterThan(1);
     const { _samplers, _parameters } = g.lineArt.postProcess as unknown as { _samplers: string[]; _parameters: string[] };
     for (const defines of [[PAINTED_INK], [PAINTED_INK, "SHADED"]])
       for (const [, type, name] of preprocess(LINE_ART_FRAGMENT, defines).matchAll(/^uniform (\w+) (\w+);/gm)) expect(type === "sampler2D" ? _samplers : _parameters, name).toContain(name);

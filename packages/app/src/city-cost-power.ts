@@ -1,14 +1,16 @@
 import type { Translate } from "@seki/ui";
-import { NEAR } from "./city-cost-meter";
-import type { CostWindow } from "./city-cost-report";
+import { type CostSample, NEAR } from "./city-cost-meter";
 import { type CostVariant, againstBase, signed } from "./city-cost-run";
 import { meanOf, noiseOf } from "./city-cost-verdict";
+
+/** What it goes by of a window (`CostWindow`). */
+type PowerWindow = Pick<CostSample, "mean" | "period" | "limit"> & { readonly variant: CostVariant; readonly pace: number | null };
 
 /** The loop took this much longer than before an earlier window: the phone slowed down on the way, and the differences are its, too. */
 export const SLOWED = 1.1;
 
 /** The most a pace rose over an earlier one, 1 where none did or none is known. */
-export const slowdown = (windows: readonly Pick<CostWindow, "pace">[]): number => {
+export const slowdown = (windows: readonly Pick<PowerWindow, "pace">[]): number => {
   let [least, most] = [Infinity, 1];
   for (const { pace } of windows) {
     if (pace === null) continue;
@@ -23,7 +25,7 @@ export const slowdown = (windows: readonly Pick<CostWindow, "pace">[]): number =
  * it slowed down where it did. "≥" where the screen or the processor held the window without the part: it may cost more. No row
  * of another run, nor of one cut short.
  */
-export const powerRows = (windows: readonly CostWindow[], t: Translate): readonly string[] => {
+export const powerRows = (windows: readonly PowerWindow[], t: Translate): readonly string[] => {
   const against = againstBase(windows);
   const costs = (variant: CostVariant): string[] =>
     windows.flatMap((w, i) => {

@@ -231,6 +231,7 @@ describe("the tiles that tell the painted ink where there is nothing to draw (AD
     expect([-1, 0, NO_FLOOR - 0.01, NO_FLOOR + 0.01, 1].map(near)).toEqual([1, 1, 1, 0, 0]);
     // The shade sees a floor from 0.6 up.
     expect(NO_FLOOR).toBeLessThan(0.6);
+    expect(near(0.5)).toBe(1);
     // Two by two texels of floor, one pixel of the shade: near for as far as the blur and the line art's step look, 5 pixels each way.
     for (const [fx, fy] of [[20, 20], [24, 16], [12, 26]] as const) {
       const told = reachOf({ ...SIZE, at: (x, y) => ({ d: 10, n: x >> 1 === fx >> 1 && y >> 1 === fy >> 1 ? tilt(1) : EYEWARD }) });

@@ -4,7 +4,16 @@
   "packages/engine/test/ink-reach.test.ts",
   "packages/engine/test/ink-reach-pass.test.ts",
   "packages/engine/test/ink-reads.test.ts",
-  "packages/engine/test/painted-ink.test.ts"
+  "packages/engine/test/painted-ink.test.ts",
+  "packages/engine/test/gbuffer-formats.test.ts",
+  "packages/engine/test/third-frame.test.ts",
+  "packages/engine/test/gpu-pacer.test.ts",
+  "packages/engine/test/city-cost.test.ts",
+  "packages/app/test/city-cost-power.test.ts",
+  "packages/app/test/city-cost.test.ts",
+  "packages/app/test/city-cost-start.test.ts",
+  "packages/app/test/boot-params.test.ts",
+  "packages/app/test/frames-in-flight.test.ts"
  ],
  "mutacje": [
   {
