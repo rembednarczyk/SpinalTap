@@ -115,7 +115,7 @@ export class ToonMaterials {
       const wear = this.cityLook.facades && p.city === "facade" ? [[WEAR_SAMPLER, wearTexture(this.scene, this.mirrorsItself)] as const, [MURAL_SAMPLER, noMural(this.scene)] as const] : [];
       const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint, ...wear] : null, look: this.cityLook, mirrorsItself: this.mirrorsItself });
       if (city) this.detailed.add(m);
-      if (wear.length > 0 && this.folder) muralTexture(this.scene, this.folder, (tex) => m.setTexture(MURAL_SAMPLER, tex));
+      if (wear.length > 0 && this.folder) muralTexture(this.scene, this.folder, this.mirrorsItself, (tex) => m.setTexture(MURAL_SAMPLER, tex));
       return m;
     });
   }

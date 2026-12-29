@@ -1,5 +1,6 @@
 import { Constants, RawTexture, type Scene, Texture } from "../babylon";
 import { fileRetriesOf } from "../file-retry";
+import { WORN_LITE } from "./wall-wear";
 import { MURAL_MARK, WORN_MARK } from "./worn-mark";
 
 /**
@@ -9,6 +10,8 @@ import { MURAL_MARK, WORN_MARK } from "./worn-mark";
  */
 export const MURAL_SAMPLER = "muralSampler";
 export const MURAL_FILE = "mural-bronka.png";
+/** The phone's, half as wide, its lines of light in the picture: what is brighter than `MURAL.glow` in any channel shines. */
+export const MURAL_LOW_FILE = "mural-bronka-low.png";
 /** How high up its texture's rows begin, over any light of the street in uv.y. */
 export const MURAL_HIGH = 40;
 export const MURAL = {
@@ -18,6 +21,8 @@ export const MURAL = {
   haze: 0.6,
   /** How light its paint is under the lamps: whole, the white arm and the sleeve burnt out by night. */
   paint: 0.68,
+  /** On the phone: from where to where a colour turns from paint to light, and the share its paint was darkened by for it (`wydaj.py`). */
+  glow: [0.86, 0.98], low: 0.82,
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
@@ -27,6 +32,7 @@ const HAS = "#if defined(WORN) && defined(FACADE)";
 
 export const MURAL_GLSL = /* glsl */ `#ifdef FACADE
 bool mural = false;
+vec4 muralLight = vec4(0.0);
 bool isMural(vec2 meta) {
 #ifdef WORN
   return meta.x < 0.5 && abs(meta.y - ${f(WORN_MARK * MURAL_MARK + 0.5)}) < 0.5;
@@ -48,7 +54,12 @@ export const muralPaint = (neon: string): string => /* glsl */ `${HAS}
     vec4 picture = textureGrad(${MURAL_SAMPLER}, vUV - vec2(0.0, ${f(MURAL_HIGH)}), muralX, muralY);
     if (picture.a < 0.5) discard;
     mural = true;
+#ifdef ${WORN_LITE}
+    albedo = picture.rgb * ${f(MURAL.paint / MURAL.low)};
+    muralLight = vec4(picture.rgb, smoothstep(${f(MURAL.glow[0])}, ${f(MURAL.glow[1])}, max(picture.r, max(picture.g, picture.b))));
+#else
     albedo = picture.rgb * ${f(MURAL.paint)};
+#endif
 #ifdef ${neon}
     neonHue = albedo;
     neonDim = 1.0;
@@ -73,7 +84,10 @@ export const MURAL_LAMP_GLSL = /* glsl */ `${HAS}
 #endif
 `;
 export const MURAL_AIR_GLSL = /* glsl */ `${HAS}
-  if (mural) fog *= ${f(MURAL.haze)};
+  if (mural) {
+    color = mix(color, muralLight.rgb * selfLit, muralLight.a);
+    fog *= ${f(MURAL.haze)};
+  }
 #endif
 `;
 
@@ -81,8 +95,8 @@ export const MURAL_AIR_GLSL = /* glsl */ `${HAS}
 export const noMural = (scene: Scene): RawTexture => new RawTexture(new Uint8Array(4), 1, 1, Constants.TEXTUREFORMAT_RGBA, scene, false, false, Constants.TEXTURE_NEAREST_SAMPLINGMODE);
 
 /** Loads the picture with its mipmaps and hands it over. A file that fails is asked for again. */
-export const muralTexture = (scene: Scene, folder: string, swap: (tex: Texture) => void): void => {
-  const url = new URL(MURAL_FILE, folder).href;
+export const muralTexture = (scene: Scene, folder: string, low: boolean, swap: (tex: Texture) => void): void => {
+  const url = new URL(low ? MURAL_LOW_FILE : MURAL_FILE, folder).href;
   const retries = fileRetriesOf(scene.getEngine());
   const load = (): Promise<void> => new Promise((done, fail) => {
     const tex = new Texture(url, scene, { noMipmap: false, invertY: true, samplingMode: Texture.TRILINEAR_SAMPLINGMODE, onLoad: () => { swap(tex); done(); }, onError: (m) => { tex.dispose(); fail(new Error(m)); } });

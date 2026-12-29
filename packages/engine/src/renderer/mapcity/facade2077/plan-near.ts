@@ -268,7 +268,7 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
   if (!lite) groundFloor(fr, d, g.bay, colors, cloth, doors);
   if (story?.flue) flue(fr, story.flue, colors, lite);
   if (story?.open) openPane(fr, story.open.u);
-  if (d.mural) mural(fr, colors);
+  if (d.mural) mural(fr, colors, lite);
   belts(fr, d);
   if (!lite) inserts(fr, g, d, colors);
   (lite ? crownOutline : crown)(fr, f, d, colors, g.bay);
