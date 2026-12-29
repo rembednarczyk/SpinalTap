@@ -12,7 +12,7 @@ index 6145221b0..a644584e2 100644
      "driver": [{ "url": "civilian.vrm", "scale": 0.97 }],
      "child": [{ "url": "civilian.vrm", "scale": 0.74 }]
 diff --git a/packages/app/src/arena/situations.ts b/packages/app/src/arena/situations.ts
-index a71d150cb..02080692e 100644
+index a71d150cb..c627389b8 100644
 --- a/packages/app/src/arena/situations.ts
 +++ b/packages/app/src/arena/situations.ts
 @@ -112,6 +112,18 @@ const TABLE = {
@@ -28,9 +28,22 @@ index a71d150cb..02080692e 100644
 +      { name: "cios", seconds: 0.1, hold: { fire: true } },
 +      { name: "zaslona", seconds: 5.3, hold: { aim: true } },
 +    ],
-+    frames: [2, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3, 3.1, 3.2, 3.3, 3.4, 3.5],
-+    camera: { bok: { distance: 3, ahead: 0, turn: RIGHT, at: { x: 1.2, z: CLIMB_Z }, yaw: EAST }, przod: { distance: 3, ahead: 0, turn: 0.75, at: { x: 1.2, z: CLIMB_Z }, yaw: EAST }, aspect: 1 },
++    frames: [2.2, 2.25, 2.3, 2.35, 2.4, 2.5, 2.6, 2.7],
++    camera: { bok: { distance: 3, ahead: 0, turn: -RIGHT, at: { x: 1.2, z: CLIMB_Z }, yaw: EAST }, przod: { distance: 3, ahead: 0, turn: -2.5, at: { x: 1.2, z: CLIMB_Z }, yaw: EAST }, aspect: 1 },
 +  },
    /** She parries the baton of a Hebi and hits him while he is stunned: he goes down on his back and gets up. */
    powalony: {
      seed: 7,
+diff --git a/packages/engine/src/npr/toon-shader.ts b/packages/engine/src/npr/toon-shader.ts
+index a4861b1ec..82b6648a4 100644
+--- a/packages/engine/src/npr/toon-shader.ts
++++ b/packages/engine/src/npr/toon-shader.ts
+@@ -424,7 +424,7 @@ ${FIGURE_NEON_CLOTH_GLSL}  float fres = 1.0 - max(dot(n, v), 0.0);
+   // In the dark a character's rim is painted, below, not added: added, it turns white on a light cloth.
+   if (fill > 0.0) fres *= 1.0 - duskNow.x;
+ #endif
+-  color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * (0.35 + 0.65 * moon);
++  color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * 0.0 * (0.35 + 0.65 * moon);
+ #ifdef DUSK
+   // What the city's surfaces mirror keeps its colour.
+   color = fill > 0.0 ? duskRim(color, rimTint.rgb, dot(n, v), dist) : duskCold(color - spec, fogColor) + spec;

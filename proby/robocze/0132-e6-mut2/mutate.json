@@ -1,0 +1,363 @@
+{
+ "spec": "docs/mutacje/adr0132-e6.json",
+ "ref": "HEAD",
+ "sha": "aad7266bacac75bc47de8aa0c2f0b1c5970bc4d2",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "przyszwa.json: \"dlugosc_mm\": 270 -> \"dlugosc_mm\": 260",
+   "file": "tools/blender/garments/elements/przyszwa.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: ........F......."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "011c8006b0034a7f",
+   "from": "3279daf31899cdedfc05d64b7fb752011cfacaf0"
+  },
+  {
+   "name": "przyszwa.json: \"dlugosc_mm\": 270 -> \"dlugosc_mm\": 285",
+   "file": "tools/blender/garments/elements/przyszwa.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: ........F......."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "14f634d4ca94b752",
+   "from": "3279daf31899cdedfc05d64b7fb752011cfacaf0"
+  },
+  {
+   "name": "podeszwa.json: \"nad_podloga_mm\": 3 -> \"nad_podloga_mm\": 1",
+   "file": "tools/blender/garments/elements/podeszwa.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: ........F......."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "7c0bd8df7c2b0d78",
+   "from": "3279daf31899cdedfc05d64b7fb752011cfacaf0"
+  },
+  {
+   "name": "podeszwa.json: \"nad_podloga_mm\": 3 -> \"nad_podloga_mm\": 20",
+   "file": "tools/blender/garments/elements/podeszwa.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: ........F......."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "7f723f6ecb5535d1",
+   "from": "3279daf31899cdedfc05d64b7fb752011cfacaf0"
+  },
+  {
+   "name": "przyszwa.json: \"nosek_rzad\": 5 -> \"nosek_rzad\": 4",
+   "file": "tools/blender/garments/elements/przyszwa.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: ........F......."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "5c20997ed8bb5023",
+   "from": "3279daf31899cdedfc05d64b7fb752011cfacaf0"
+  },
+  {
+   "name": "przyszwa.json: \"nosek_rzad\": 5 -> \"nosek_rzad\": 6",
+   "file": "tools/blender/garments/elements/przyszwa.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: ........F......."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "c21a13951bd06843",
+   "from": "3279daf31899cdedfc05d64b7fb752011cfacaf0"
+  },
+  {
+   "name": "buty.json: \"miejsce\": \"nogi\" -> \"miejsce\": \"tors\"",
+   "file": "tools/blender/garments/garments/buty.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: ........F......."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "d7565abec147ab15"
+  },
+  {
+   "name": "model-library.ts: /tops|onepi/i.test(name) ? \"torso\" -> /onepi/i.test(name) ? \"torso\"",
+   "file": "packages/engine/src/renderer/model-library.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/whole-figure-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/whole-figure-look.test.ts > a whole figure of the generator dressed by the manifest says what each of its meshes is: skin, hair, a top, trousers, and the rest that no dress touches: AssertionError: expected { Ubranie_10_koszula: null, …(7) } to deeply equal { Face_primitive0: 'skin', …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/whole-figure-look.test.ts"
+   ],
+   "key": "cbdf26915c2f6f0b",
+   "from": "3279daf31899cdedfc05d64b7fb752011cfacaf0"
+  },
+  {
+   "name": "model-library.ts: /bottoms/i.test(name) ? \"legs\" -> /spodnie/i.test(name) ? \"legs\"",
+   "file": "packages/engine/src/renderer/model-library.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/whole-figure-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/whole-figure-look.test.ts > a whole figure of the generator dressed by the manifest says what each of its meshes is: skin, hair, a top, trousers, and the rest that no dress touches: AssertionError: expected { Ubranie_10_koszula: 'torso', …(7) } to deeply equal { Face_primitive0: 'skin', …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/whole-figure-look.test.ts"
+   ],
+   "key": "e92545c123ed0e1a",
+   "from": "3279daf31899cdedfc05d64b7fb752011cfacaf0"
+  },
+  {
+   "name": "model-dress.ts: part === \"torso\" ? v.top : v.bottom -> part === \"torso\" ? v.bottom : v.top",
+   "file": "packages/engine/src/renderer/model-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/whole-figure-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/whole-figure-look.test.ts > a whole figure of the generator dressed by the manifest dyes the shirt alone with `dress.top`: the skin, the trousers, the boots and the apron keep their material: AssertionError: expected [ 'Ubranie_20_spodnie' ] to deeply equal [ 'Ubranie_10_koszula' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/whole-figure-look.test.ts"
+   ],
+   "key": "37bca326275d8990",
+   "from": "3279daf31899cdedfc05d64b7fb752011cfacaf0"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E6: karty butów i to, co gra czyta z pliku całej postaci (kolor góry, role materiałów). Krój, atlas i miny (Python z scipy): adr0132-e6-kroje.json",
+  "mutacje": [
+   {
+    "nazwa": "przyszwa.json: \"dlugosc_mm\": 270 -> \"dlugosc_mm\": 260",
+    "plik": "tools/blender/garments/elements/przyszwa.json",
+    "tekst": "    \"dlugosc_mm\": 270,",
+    "zamiana": "    \"dlugosc_mm\": 260,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/character-card.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przyszwa.json: \"dlugosc_mm\": 270 -> \"dlugosc_mm\": 285",
+    "plik": "tools/blender/garments/elements/przyszwa.json",
+    "tekst": "    \"dlugosc_mm\": 270,",
+    "zamiana": "    \"dlugosc_mm\": 285,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/character-card.test.ts"
+    ]
+   },
+   {
+    "nazwa": "podeszwa.json: \"nad_podloga_mm\": 3 -> \"nad_podloga_mm\": 1",
+    "plik": "tools/blender/garments/elements/podeszwa.json",
+    "tekst": "    \"nad_podloga_mm\": 3,",
+    "zamiana": "    \"nad_podloga_mm\": 1,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/character-card.test.ts"
+    ]
+   },
+   {
+    "nazwa": "podeszwa.json: \"nad_podloga_mm\": 3 -> \"nad_podloga_mm\": 20",
+    "plik": "tools/blender/garments/elements/podeszwa.json",
+    "tekst": "    \"nad_podloga_mm\": 3,",
+    "zamiana": "    \"nad_podloga_mm\": 20,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/character-card.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przyszwa.json: \"nosek_rzad\": 5 -> \"nosek_rzad\": 4",
+    "plik": "tools/blender/garments/elements/przyszwa.json",
+    "tekst": "    \"nosek_rzad\": 5",
+    "zamiana": "    \"nosek_rzad\": 4",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/character-card.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przyszwa.json: \"nosek_rzad\": 5 -> \"nosek_rzad\": 6",
+    "plik": "tools/blender/garments/elements/przyszwa.json",
+    "tekst": "    \"nosek_rzad\": 5",
+    "zamiana": "    \"nosek_rzad\": 6",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/character-card.test.ts"
+    ]
+   },
+   {
+    "nazwa": "buty.json: \"miejsce\": \"nogi\" -> \"miejsce\": \"tors\"",
+    "plik": "tools/blender/garments/garments/buty.json",
+    "tekst": "  \"miejsce\": \"nogi\",",
+    "zamiana": "  \"miejsce\": \"tors\",",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/character-card.test.ts"
+    ]
+   },
+   {
+    "nazwa": "model-library.ts: /tops|onepi/i.test(name) ? \"torso\" -> /onepi/i.test(name) ? \"torso\"",
+    "plik": "packages/engine/src/renderer/model-library.ts",
+    "tekst": "  /_SKIN\\b/.test(name) ? \"skin\" : /_HAIR(\\b|_)/.test(name) ? \"hair\" : /facebrow/i.test(name) ? \"brow\" : /tops|onepi/i.test(name) ? \"torso\" : /bottoms/i.test(name) ? \"legs\" : /_accessory/i.test(name) ? \"tie\" : null;",
+    "zamiana": "  /_SKIN\\b/.test(name) ? \"skin\" : /_HAIR(\\b|_)/.test(name) ? \"hair\" : /facebrow/i.test(name) ? \"brow\" : /onepi/i.test(name) ? \"torso\" : /bottoms/i.test(name) ? \"legs\" : /_accessory/i.test(name) ? \"tie\" : null;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/whole-figure-look.test.ts"
+    ]
+   },
+   {
+    "nazwa": "model-library.ts: /bottoms/i.test(name) ? \"legs\" -> /spodnie/i.test(name) ? \"legs\"",
+    "plik": "packages/engine/src/renderer/model-library.ts",
+    "tekst": "  /_SKIN\\b/.test(name) ? \"skin\" : /_HAIR(\\b|_)/.test(name) ? \"hair\" : /facebrow/i.test(name) ? \"brow\" : /tops|onepi/i.test(name) ? \"torso\" : /bottoms/i.test(name) ? \"legs\" : /_accessory/i.test(name) ? \"tie\" : null;",
+    "zamiana": "  /_SKIN\\b/.test(name) ? \"skin\" : /_HAIR(\\b|_)/.test(name) ? \"hair\" : /facebrow/i.test(name) ? \"brow\" : /tops|onepi/i.test(name) ? \"torso\" : /spodnie/i.test(name) ? \"legs\" : /_accessory/i.test(name) ? \"tie\" : null;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/whole-figure-look.test.ts"
+    ]
+   },
+   {
+    "nazwa": "model-dress.ts: part === \"torso\" ? v.top : v.bottom -> part === \"torso\" ? v.bottom : v.top",
+    "plik": "packages/engine/src/renderer/model-dress.ts",
+    "tekst": "      const colour = part === \"torso\" ? v.top : v.bottom;",
+    "zamiana": "      const colour = part === \"torso\" ? v.bottom : v.top;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/whole-figure-look.test.ts"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "aad7266bacac75bc47de8aa0c2f0b1c5970bc4d2",
+ "baseline": {
+  "files": 1,
+  "tests": 19,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "buty.json: \"miejsce\": \"nogi\" -> \"miejsce\": \"tors\"",
+   "file": "tools/blender/garments/garments/buty.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "tools/blender/test/character-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/character-card.test.ts > a character's card (ADR-0132 E3) the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e): AssertionError: ........F......."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/character-card.test.ts"
+   ],
+   "key": "d7565abec147ab15"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E6: karty butów i to, co gra czyta z pliku całej postaci (kolor góry, role materiałów). Krój, atlas i miny (Python z scipy): adr0132-e6-kroje.json",
+  "mutacje": [
+   {
+    "nazwa": "buty.json: \"miejsce\": \"nogi\" -> \"miejsce\": \"tors\"",
+    "plik": "tools/blender/garments/garments/buty.json",
+    "tekst": "  \"miejsce\": \"nogi\",",
+    "zamiana": "  \"miejsce\": \"tors\",",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/character-card.test.ts"
+    ]
+   }
+  ]
+ }
+}
