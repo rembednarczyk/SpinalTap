@@ -1,5 +1,4 @@
 - feat/adr0143-p3a3-dzielnice: 1a6d381410055dda8c90280ea9bf07785442a994, worktree dzielnice, odtworzenie: git fetch <plik> feat/adr0143-p3a3-dzielnice:feat/adr0143-p3a3-dzielnice
-- fix/lezacy-przeskoki: 3cc3d35c5124db0bfb8cfbfc794fcf0c0f3998b2, worktree lezacy2, odtworzenie: git fetch <plik> fix/lezacy-przeskoki:fix/lezacy-przeskoki
 - feat/adr0132-e7-mori-w-grze: 63630768e4a87e864b408c9c36684dc5c1184726, worktree mori-gra, odtworzenie: git fetch <plik> feat/adr0132-e7-mori-w-grze:feat/adr0132-e7-mori-w-grze
-- perf/pamiec-miasta: 2dac8d05d3cafef0bd0bd468a1cd2e3d9e80359b, worktree pamiec, odtworzenie: git fetch <plik> perf/pamiec-miasta:perf/pamiec-miasta
-- fix/reka-lezacego: 92fba81d63321219610f79556fc9f07db5e26710, worktree reka, odtworzenie: git fetch <plik> fix/reka-lezacego:fix/reka-lezacego
+- perf/pamiec-miasta: 114bef9af936606541e7826ee6c9da86a0afe8f2, worktree pamiec, odtworzenie: git fetch <plik> perf/pamiec-miasta:perf/pamiec-miasta
+- fix/reka-lezacego: e3fce20c2e14e642c8d06906d3aa00ca43778dd1, worktree reka, odtworzenie: git fetch <plik> fix/reka-lezacego:fix/reka-lezacego
