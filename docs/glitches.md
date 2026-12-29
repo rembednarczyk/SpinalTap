@@ -6219,6 +6219,54 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
 
+### G-2224 Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
+- Ważność: S3 · Zasięg: lista LEFT w tools/glitch-scan/test/lane-clear.test.ts
+- Opis: Pasy, którymi nie jeździ radiowóz, zostały poza porządkami #2165; bryły stoją w obrysie pasa. Do rozstrzygnięcia: przesunąć pas albo bryłę, z kuratorem.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2225 Pościg Tessen nie widzi zaparkowanych aut
+- Ważność: S3 · Zasięg: auta korporacji w pościgu; radiowóz ma omijanie od #2165 i #2175
+- Opis: Omijanie stojących aut dostał tylko radiowóz. Zgłoszone przez autora paczki radiowozu 28.12, bez pomiaru.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2226 Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
+- Ważność: S4 · Zasięg: wejście w klip potrącenia z biegu
+- Opis: Zauważone przy kontroli tułowia z klipów (#2162); bez osobnego pomiaru na innych postaciach.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2227 Włosy Tomo wystają pod daszkiem czapki
+- Ważność: S4 · Zasięg: postać Tomo, czapka z daszkiem
+- Opis: Zauważone na arkuszach przy paczce plecaka i ubrań 28.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2228 Dłoń w kurtce wchodzi do 57 mm w ubranie na low i dalej niż 16 m
+- Ważność: S4 · Zasięg: postacie w kurtkach bez oplotu ubrań
+- Opis: Oplot (G-2110) działa blisko i na wyższej jakości; dalej zostaje sam arkusz. Zmiana ruchu rąk wymaga zgody użytkownika, ubranie nie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2229 Podgląd postaci w menu nie odsuwa rąk od ciała
+- Ważność: S4 · Zasięg: menu, podgląd postaci
+- Opis: clearArms woła tylko character-views.ts; podgląd w menu rysuje pozę z klipu bez tej poprawki.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2230 Luki w testach po paczkach tułowia, ciał i pasów: mutacje bez testu
+- Ważność: S4 · Zasięg: upper-fit.ts, spine-bend.ts, model-apron.ts, arms-free.ts, death-reach.ts, vehicle-fleet.ts
+- Opis: Przeżywają: zerowanie wgniecenia po zatrzymaniu, odepchnięcie dłoni bez wagi w, pamięć kości, zapas brzegu fartucha, progi WAYS/FROM/FRAMES, powtórny spawn z tym samym id, !inBuilding w roomBeside, zakres LINE_ROOM w cornersOffLanes. hasBag w arms-free.ts prawdopodobnie zbędne.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine, packages/sim
+
+### G-2231 Tablica NEON KOI w zwykłym wyglądzie to prawie pusta czarna płyta
+- Ważność: S4 · Zasięg: wygląd bez ?look=full, front Neon Koi
+- Opis: Zauważone przy #2173; nowy szyld „fala” i karpie są tylko pod look=full. Zniknie, gdy nowy wygląd stanie się domyślny.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

@@ -101,7 +101,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (940: ID · ważność · status · pakiet · tytuł)
+## Glitche (948: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1042,6 +1042,14 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2221 · S3 · zgłoszone · tools · pnpm mutate pokazał „przechodzi” dla mutacji credits.ts, która ręcznie daje dwa…
 - G-2222 · S4 · potwierdzone · packages/engine · Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - G-2223 · S4 · potwierdzone · packages/engine · Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
+- G-2224 · S3 · potwierdzone · packages/sim · Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
+- G-2225 · S3 · zgłoszone · packages/sim · Pościg Tessen nie widzi zaparkowanych aut
+- G-2226 · S4 · zgłoszone · packages/engine/src/renderer/clips · Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
+- G-2227 · S4 · zgłoszone · packages/engine/src/renderer · Włosy Tomo wystają pod daszkiem czapki
+- G-2228 · S4 · zgłoszone · packages/engine/src/renderer · Dłoń w kurtce wchodzi do 57 mm w ubranie na low i dalej niż 16 m
+- G-2229 · S4 · potwierdzone · packages/engine/src/renderer · Podgląd postaci w menu nie odsuwa rąk od ciała
+- G-2230 · S4 · potwierdzone · packages/engine, packages/sim · Luki w testach po paczkach tułowia, ciał i pasów: mutacje bez testu
+- G-2231 · S4 · potwierdzone · packages/engine · Tablica NEON KOI w zwykłym wyglądzie to prawie pusta czarna płyta
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
