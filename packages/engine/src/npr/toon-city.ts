@@ -212,17 +212,12 @@ const rgb = (hex: string): readonly [number, number, number] => {
  * one ramp. Past `far` (m from the camera) the vertex stage lifts each tread's back edge and each
  * riser's foot by uv2.y, up the flight's nosings, and the treads take the mean colour of a tread
  * and a riser of the norm: no row of dark risers, no ink line on each, from about 70 m on (the steps of a flight read clearly to some 60 m).
- * The tread is the squares' granite (`SURFACE_COLOR.square`, G-850): on the orthophoto the castle's
- * stairs are as light as Plac Zamkowy. The riser is the same stone, dark mostly by the light on it;
- * the fifth it is darker of its own keeps the edges where the light falls on both alike.
  */
 export const STEP_LOOK = {
-  tread: "#8f8d83",
-  riser: "#727169",
+  tread: "#77736c",
+  riser: "#4f4b46",
   code: { tread: 9, riser: 10 },
   far: [65, 75],
-  /** The stone's shade, its lighter patches and its stains: fainter than the bare ground's, so a flight is as light as the square it goes down to (G-850). */
-  mottle: { stone: 0.96, patch: 0.06, stain: 0.04 },
 } as const;
 
 const glslVec3 = (c: readonly number[]): string => `vec3(${c.map((v) => v.toFixed(4)).join(", ")})`;
@@ -301,7 +296,7 @@ vec3 groundPaint(vec3 albedo, vec2 q, vec2 meta, vec3 p, float dist) {
   if (code > ${STEP_LOOK.code.tread - 0.5}) {
     // A flight: the stone's mottle, and from far the mean of its treads and risers.
     albedo = mix(albedo, ${glslVec3(STEPS_MEAN)}, smoothstep(${STEP_LOOK.far[0].toFixed(1)}, ${STEP_LOOK.far[1].toFixed(1)}, dist));
-    k = ${STEP_LOOK.mottle.stone.toFixed(2)} + ${STEP_LOOK.mottle.patch.toFixed(2)} * step(0.5, vnoise(w * 0.35)) - ${STEP_LOOK.mottle.stain.toFixed(2)} * step(0.7, vnoise(w * 1.7));
+    k = 0.82 + 0.18 * step(0.5, vnoise(w * 0.35)) - 0.08 * step(0.7, vnoise(w * 1.7));
   } else if (code < 0.5) {
     k = 0.82 + 0.18 * step(0.5, vnoise(w * 0.35)) - 0.08 * step(0.7, vnoise(w * 1.7));
   } else if (code < 1.5) {

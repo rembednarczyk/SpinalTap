@@ -2,6 +2,7 @@
  * Procedural characters (ADR-0031): the rig type, the cast builds, skinning and animation live
  * in their own modules; this file keeps the public surface in one place.
  */
+export { plantFull } from "./clips/full-lean";
 export type { CharacterRig, Swing } from "./character-rig";
 export { clearArms } from "./arm-clear";
 export { keepOffBody } from "./upper-fit";

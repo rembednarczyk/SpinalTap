@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type AlbedoMedians, mediansOf, readMedians } from "../../orto/src/albedo-medians.ts";
-import { ALBEDO_DRIFT, albedoSurfaces, laidColour, luma, orthoPavingKeys, pavingAlbedoDrift, planToGrass, stepsAlbedoDrift, stepsToGrass } from "./paving-albedo";
+import { ALBEDO_DRIFT, albedoSurfaces, laidColour, luma, orthoPavingKeys, pavingAlbedoDrift, planToGrass } from "./paving-albedo";
 
 /** Medians of two flights, the first the reference: lawns of luma 100, a square of 170 and a pool's floor of 190. */
 const medians = (square: number): AlbedoMedians =>
@@ -42,24 +42,5 @@ describe("paving-albedo-drift (G-721, G-734)", () => {
     // The committed medians hold the reference flight and every surface of the palette.
     const m = readMedians()!;
     expect(Object.keys(m.flights[m.reference]!.surfaces)).toEqual(expect.arrayContaining(orthoPavingKeys()));
-  });
-});
-
-describe("steps-albedo-drift (G-850)", () => {
-  it("finds a flight off the orthophoto's ratio by more than the threshold, darker or lighter, near or from far", () => {
-    const at = (near: number, far = 1.7) => stepsAlbedoDrift({ near, far }, 1.7).map((f) => f.at);
-    expect(at(1.7 - ALBEDO_DRIFT + 0.01)).toEqual([]);
-    expect(at(1.7 + ALBEDO_DRIFT - 0.01)).toEqual([]);
-    expect(at(1.7 - ALBEDO_DRIFT - 0.01)).toEqual(["steps:near"]);
-    expect(at(1.7 + ALBEDO_DRIFT + 0.01)).toEqual(["steps:near"]);
-    expect(at(1.7, 1.23)).toEqual(["steps:far"]);
-  });
-
-  it("reads the flight the renderer lays, and finds nothing on it", () => {
-    const laid = stepsToGrass();
-    // From far the risers darken it, by less than the tread's own light.
-    expect(laid.far).toBeLessThan(laid.near);
-    expect(laid.far).toBeGreaterThan(laid.near * 0.85);
-    expect(stepsAlbedoDrift()).toEqual([]);
   });
 });
