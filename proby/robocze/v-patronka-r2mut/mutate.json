@@ -1,0 +1,414 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-patronka-r2mut.json",
+ "ref": "HEAD",
+ "sha": "9487e47b8982b976d12045f6f737a341068a3854",
+ "baseline": {
+  "files": 9,
+  "tests": 108,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zar obrysu przyciszony na kazdym grzebieniu",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/crown-outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 100,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "a6a2607ae0251ea5"
+  },
+  {
+   "name": "zar przyciszony na kazdym grzebieniu z bliska",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 100,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "3a4e8121fa1d1a1c"
+  },
+  {
+   "name": "wstazka z normalna bez x",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/front.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 76,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > a ribbon of a front shares its corners between its pieces, faces the street, and closes on itself when asked: AssertionError: expected [ +0, +0, -0.9844275755084818 ] to deeply equal [ -0.17579063848365795, +0, …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "9c68d21a08150647"
+  },
+  {
+   "name": "goly kabel wachlarza 323 na starym haku",
+   "file": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > what hangs by the picture is no cable and no lantern before her face, her lens or her arm from ten metres, from the pavement and from forty: AssertionError: cable 324.45 from 326.6: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "8167d2a6f59f704d"
+  },
+  {
+   "name": "kabel wachlarza 333 na starym haku",
+   "file": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > what hangs by the picture is no cable and no lantern before her face, her lens or her arm from ten metres, from the pavement and from forty: AssertionError: cable 332.00 from 364: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "9991d2c44db583eb"
+  },
+  {
+   "name": "goly kabel wachlarza 333 na starym haku",
+   "file": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > what hangs by the picture is no cable and no lantern before her face, her lens or her arm from ten metres, from the pavement and from forty: AssertionError: cable 332.50 from 364: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "f54f13c5ffb4b97f"
+  },
+  {
+   "name": "ziarno domu przepada",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > the patron saint's picture on the clinic is one face there alone, on a phone too, each corner of the wall with its place in the picture: AssertionError: expected [ +0, 576.001953125 ] to deeply equal [ +0, 576.236328125 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "392a114c7eaf0593"
+  },
+  {
+   "name": "mural na telefonie za daleko od gory",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > the patron saint's picture on the clinic is one face there alone, on a phone too, each corner of the wall with its place in the picture: AssertionError: expected 40.99673202614379 to be close to 40.91503267973856, received difference is 0.08169934640523024, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "e58b5e1859dcca64"
+  },
+  {
+   "name": "autorzy bez pliku telefonu",
+   "file": "packages/ui/src/credits/credits.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/credits.test.ts",
+    "packages/app/test/asset-licenses.test.ts"
+   ],
+   "key": "c0243281b8f9756b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikator r2",
+  "mutacje": [
+   {
+    "nazwa": "zar obrysu przyciszony na kazdym grzebieniu",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-outline.ts",
+    "tekst": "(c.soft && !far ? SOFT",
+    "zamiana": "(!far ? SOFT",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zar przyciszony na kazdym grzebieniu z bliska",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+    "tekst": "const glow = c.soft ? SOFT : EMBER;",
+    "zamiana": "const glow = SOFT;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wstazka z normalna bez x",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/front.ts",
+    "tekst": "s.normals.push(n.x, n.y, n.z);\n      s.colors.push(...color);\n      s.uvs.push(u, y);",
+    "zamiana": "s.normals.push(0, n.y, n.z);\n      s.colors.push(...color);\n      s.uvs.push(u, y);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "goly kabel wachlarza 323 na starym haku",
+    "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+    "tekst": "[325.98, 6.2, -72.5,",
+    "zamiana": "[324.45, 7.9, -72.5,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kabel wachlarza 333 na starym haku",
+    "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+    "tekst": "[332.4, 6.3, -71.9,",
+    "zamiana": "[331.99, 7.44, -71.92,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "goly kabel wachlarza 333 na starym haku",
+    "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+    "tekst": "[332.75, 5.8, -71.88,",
+    "zamiana": "[332.49, 6.64, -71.89,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ziarno domu przepada",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+    "tekst": "trimMeta(f.style.seed)",
+    "zamiana": "trimMeta(0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "mural na telefonie za daleko od gory",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+    "tekst": "[p1, q1, 0.013], [p0, q1, 0.013]]",
+    "zamiana": "[p1, q1 - 0.5, 0.013], [p0, q1 - 0.5, 0.013]]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "autorzy bez pliku telefonu",
+    "plik": "packages/ui/src/credits/credits.ts",
+    "tekst": "\"textures/mural-bronka.png\", \"textures/mural-bronka-low.png\"",
+    "zamiana": "\"textures/mural-bronka.png\"",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/credits.test.ts",
+     "packages/app/test/asset-licenses.test.ts"
+    ]
+   }
+  ]
+ }
+}

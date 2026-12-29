@@ -1,4 +1,3 @@
 2173|koi|pr-koi-witryna.md
-2177|ciala2|pr-ciala2.md
 2178|wybor|pr-wybor.md
 2180|patronka|pr-patronka.md

@@ -1,0 +1,181 @@
+diff --git a/packages/sim/src/world/police-driver.ts b/packages/sim/src/world/police-driver.ts
+index b36558335..bf6cbc527 100644
+--- a/packages/sim/src/world/police-driver.ts
++++ b/packages/sim/src/world/police-driver.ts
+@@ -362,7 +362,7 @@ export const speedTo = (v: number, goal: number, steer: number): DriveInput => {
+ };
+ 
+ /** Its way turns back at a point where two pieces of it meet at more than this (cosine, 120 degrees); its car is there from `at` short of it to `past` it (m). */
+-export const FOLD = { cos: -0.5, at: 0.5, past: 2 } as const;
++const FOLD = { cos: -0.5, at: 0.5, past: 2 } as const;
+ /** There it turns on the spot till its point on the way is within this off its nose (rad). */
+ const TURNED = 0.3;
+ 
+diff --git a/packages/sim/src/world/police-turn.ts b/packages/sim/src/world/police-turn.ts
+index 6917c804c..bc1382911 100644
+--- a/packages/sim/src/world/police-turn.ts
++++ b/packages/sim/src/world/police-turn.ts
+@@ -1,7 +1,7 @@
+ import { bodySpec } from "@seki/core";
+ import type { Pt } from "../content/lublin/roads";
+ import { LINE_ROOM } from "../content/lane-room";
+-import { BRAKE, BRAKE_LAG, FOLD, LOOK_ON, type Obstacle, SIDE_ROOM, foldNear, meets, poseOn, speedOn } from "./police-driver";
++import { BRAKE, BRAKE_LAG, LOOK_ON, type Obstacle, SIDE_ROOM, foldNear, meets, poseOn, speedOn } from "./police-driver";
+ import { type LanePath, lanePath } from "./police-lanes";
+ import { clearOfMap } from "./police-solids";
+ import { type CarState, forwardSpeed } from "./vehicle/state";
+@@ -95,7 +95,7 @@ const pointed = (path: LanePath, along: number, ahead: number, swing: number, cl
+ 
+ /**
+  * The way of `car`, `along` it, as it drives it past those standing where it turns back next: turned back sooner, else as it is, with none
+- * of them there, with no room for that either, or turning there already. `obstacles`: all on foot or wheels round it; `parked`: the cars parked there.
++ * of them there or no room for that, short of there or already there. `obstacles`: all on foot or wheels round it; `parked`: the cars parked there.
+  */
+ export const turnShort = (car: CarState, lane: LanePath, along: number, obstacles: readonly Obstacle[], parked: () => readonly Obstacle[] = () => [], clear: typeof clearOfMap = clearOfMap): LanePath => {
+   const v = Math.max(0, forwardSpeed(car));
+@@ -105,7 +105,7 @@ export const turnShort = (car: CarState, lane: LanePath, along: number, obstacle
+   const ahead = brakes + 2 * LOOK_ON;
+   const path = pointed(lane, along, ahead, swing, clear);
+   const fold = foldNear(path, along, ahead);
+-  if (fold === null || fold - along <= FOLD.at) return path;
++  if (fold === null) return path;
+   const there = obstacles.filter((o) => o.pass && Math.hypot(o.vx, o.vz) < STANDS);
+   const free = (p: { x: number; z: number }, room: number): boolean => !there.some((o) => meets(o, p, 0, room));
+   /** Is the way itself free of them from `from` to `to`? */
+diff --git a/packages/sim/test/police-turn-short.test.ts b/packages/sim/test/police-turn-short.test.ts
+index 420a1a829..6e0edd0a2 100644
+--- a/packages/sim/test/police-turn-short.test.ts
++++ b/packages/sim/test/police-turn-short.test.ts
+@@ -3,7 +3,9 @@ import { Simulation, ground } from "../src";
+ import { TRAFFIC_ROUTES } from "../src/content/traffic";
+ import type { Entity } from "../src/world/components";
+ import { type Obstacle, foldNear, poseOn, progressOn, pursue } from "../src/world/police-driver";
+-import { lanePath } from "../src/world/police-lanes";
++import { laneRoute, lanePath } from "../src/world/police-lanes";
++import { embody } from "../src/systems/police-unit-body";
++import { stepStage } from "../src/systems/police-stages";
+ import { turnShort } from "../src/world/police-turn";
+ import { lanePose } from "../src/world/traffic";
+ import { attitude } from "../src/world/vehicle/frame";
+@@ -12,18 +14,18 @@ import { driveCar } from "../src/world/vehicle/step";
+ import { hitsOf } from "./crash-pace-scene";
+ import { teleportPlayer } from "./helpers";
+ import { FLAT, carOn } from "./police-corner-scene";
+-import { carOf, tenOClock, unitOf } from "./police-crew-scene";
+-import { SEDAN } from "./police-way-scene";
++import { carOf, ctxOf, hunted, tenOClock, unitOf } from "./police-crew-scene";
++import { SEDAN, unitOf as sent } from "./police-way-scene";
+ 
+ /*
+  * Somebody standing where a unit's way turns back at a point (G-2202): its nose swept into her as it turned on the spot, or it stood
+  * against her for as long as she did. It turns back sooner, where its car swings clear.
+  */
+ 
+-/** North from (4000, 4000), off the map, 40 m; back down a lane `apart` m to the right of it from 6 m short of its end, `out` m of it. */
++/** North from (4000, 4000), off the map, 40 m at 12 m/s; back down a lane `apart` m to the right of it from 6 m short of its end, `out` m of it, at 9. */
+ const back = ({ apart = 3, out = 34 } = {}) => {
+   const points = [...Array.from({ length: 41 }, (_, k): [number, number] => [0, k]), ...Array.from({ length: out + 1 }, (_, k): [number, number] => [apart, 34 - k])].map(([x, z]): [number, number] => [4000 + x, 4000 + z]);
+-  return lanePath(points, points.map(() => 12));
++  return lanePath(points, points.map((_, k) => (k <= 40 ? 12 : 9)), 7);
+ };
+ const PATH = back();
+ /** Her standing at (x, z) from the lane's start. */
+@@ -43,7 +45,8 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)",
+     expect(Math.max(...lane)).toBeCloseTo(34 - (8.5 - Math.hypot(3, 6)), 6);
+     expect(to.points.slice(0, 40)).toEqual(PATH.points.slice(0, 40));
+     expect(to.points.slice(-31)).toEqual(PATH.points.slice(-31));
+-    expect([to.cost, new Set(to.speeds).size, to.speeds.length]).toEqual([PATH.cost, 1, to.points.length]);
++    // At the lane's speed out to where it turns, from there at the other's.
++    expect([to.cost, to.speeds.length, to.speeds.lastIndexOf(12), to.speeds.indexOf(9)]).toEqual([7, to.points.length, 39, 40]);
+   });
+ 
+   it("only for one standing there for good, not one walking by or a car that waits", () => {
+@@ -192,4 +195,20 @@ describe("a lane that turns round in an arc tighter than a unit's car turns (G-2
+     expect(wide(false)).toBeGreaterThan(1.4);
+     expect(wide(true)).toBeLessThan(0.5);
+   });
++
++  it("on a call, not on Tessen's hunt: Kapucyńska's far end is a point it turns at on a call alone", () => {
++    const path = laneRoute({ route: 9, s: 95 }, { route: 9, s: 145 })!;
++    const kept = (hunt: boolean): boolean => {
++      const sim = Simulation.fromSnapshot(tenOClock(), undefined, "off", "off");
++      if (hunt) hunted(sim, { x: 0, y: 0, z: 0 });
++      const ctx = ctxOf(sim);
++      const u = sent(0, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", 14, path);
++      const body = embody(ctx, u, 0);
++      const { pos, q, vel } = carOn(path, 14, 4);
++      Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
++      stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
++      return u.path === path;
++    };
++    expect([kept(false), kept(true)]).toEqual([false, true]);
++  });
+ });
+diff --git a/packages/sim/test/police-wait-by.test.ts b/packages/sim/test/police-wait-by.test.ts
+index 3c3a5fe1f..b8f2b1d1e 100644
+--- a/packages/sim/test/police-wait-by.test.ts
++++ b/packages/sim/test/police-wait-by.test.ts
+@@ -3,10 +3,13 @@ import { TRAFFIC_ROUTES } from "../src/content/traffic";
+ import { goBy } from "../src/world/police-beside";
+ import { type Obstacle, foldNear, poseOn } from "../src/world/police-driver";
+ import { laneRoute, lanePath } from "../src/world/police-lanes";
++import { embody } from "../src/systems/police-unit-body";
++import { stepStage } from "../src/systems/police-stages";
+ import { overIsClear } from "../src/world/police-solids";
+ import { lanePose } from "../src/world/traffic";
+ import { carOn } from "./police-corner-scene";
+-import { HALF_W, SEDAN, driveWay, vehicleOn } from "./police-way-scene";
++import { ctxOf, hunted } from "./police-crew-scene";
++import { HALF_W, SEDAN, driveWay, morningOnGrafa, unitOf, vehicleOn, way } from "./police-way-scene";
+ 
+ /*
+  * A unit on a call and one of the traffic waiting beside its way (G-2203): where Słowikowskiego turns back into Szkolna one stood at the lane's
+@@ -41,7 +44,7 @@ describe("one waiting beside a unit's way (G-2203)", () => {
+       const b = by(near);
+       return b.over === 0 && b.most === Infinity && b.near === near;
+     };
+-    expect([waiting(0.42), waiting(-0.15), waiting(-1.5), { ...waiting(0.3), vz: -1.1 }, { ...waiting(0.3), pass: true }].map(asEver)).toEqual(Array(5).fill(true));
++    expect([waiting(0.42), waiting(-0.15), waiting(-1.5), { ...waiting(0.3), vz: -1.1 }, { ...waiting(0.3), pass: true }, { ...waiting(0.42), vx: 0.1 }].map(asEver)).toEqual(Array(6).fill(true));
+     expect(asEver({ ...waiting(0.3), vz: -0.9 })).toBe(false);
+   });
+ 
+@@ -58,6 +61,8 @@ describe("one waiting beside a unit's way (G-2203)", () => {
+     const most = (s: number, v: number): number => by([waiting(0.3)], { s, v }).most;
+     expect([most(15, 10) > 5, most(23.5, 2), most(29, 2), most(33, 2)]).toEqual([true, 2, 2, 2]);
+     expect(most(36.5, 2)).toBe(Infinity);
++    // 4 m/s² down to a stop 2.5 m short of where its nose would be beside it.
++    expect(most(15, 10)).toBeCloseTo(5.8, 1);
+   });
+ 
+   it("the map's solids their room too: at Słowikowskiego's lamp it goes 0.1 m over to its left between the lamp and the one waiting", () => {
+@@ -70,6 +75,30 @@ describe("one waiting beside a unit's way (G-2203)", () => {
+     expect(at(5, -0.3)).toMatchObject({ over: expect.closeTo(-0.1, 6), most: 2 });
+     expect([overIsClear(path, fold + 8, 2, 0), overIsClear(path, fold + 8, 2, -0.1), overIsClear(path, fold + 4, 2, 0)]).toEqual([false, true, true]);
+     expect(poseOn(path, fold).x).toBeCloseTo(874.9, 1);
++    // One waiting by the lamp on the other side, it reads the lamp there from 5 m short of it: not 0.2 m over into it.
++    const by = poseOn(path, fold + 8);
++    const off = HALF_W + SEDAN.w + 0.1;
++    const across: Obstacle = { x: by.x - by.tz * off, z: by.z + by.tx * off, vx: 0, vz: 0, ...SEDAN, yaw: Math.atan2(by.tx, by.tz) };
++    expect(goBy(carOn(path, fold + 3, 1), path, fold + 3, 0, [across], [])).toMatchObject({ over: 0, most: Infinity });
++  });
++
++  it("on a call it steps so, slowly, and stops short of one on its way; on Tessen's hunt it stops short of the one beside it too", () => {
++    /** Its throttle and brake 20 m along Grafa's lane at `v` m/s, one waiting 5 m on, `room` m beside its line. */
++    const step = (room: number, v: number, hunt = false): { throttle: number; brake: number } => {
++      const sim = morningOnGrafa();
++      vehicleOn(sim, 190, { at: 27, lat: -(HALF_W + SEDAN.w + room), yaw: Math.PI });
++      if (hunt) hunted(sim, { x: 0, y: 0, z: 0 });
++      const ctx = ctxOf(sim);
++      const path = way(190);
++      const u = unitOf(0, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", 20, path);
++      const body = embody(ctx, u, 0);
++      const { pos, q, vel } = carOn(path, 20, v);
++      Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
++      stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
++      return u.input;
++    };
++    expect([step(0.3, 1.5), step(0.3, 1.5, true), step(-1.5, 1.5)].map((i) => i.throttle > 0)).toEqual([true, false, false]);
++    expect([step(0.3, 5), step(0.6, 5)].map((i) => i.brake > 0)).toEqual([true, false]);
+   });
+ 
+   it.each([{ room: 0.3 }, { room: 0.05 }, { room: -0.1 }])("on Grafa it drives by one $room m beside its line without touching it", ({ room }) => {
