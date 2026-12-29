@@ -1,0 +1,158 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/alchemia/mut3.json",
+ "ref": "HEAD",
+ "sha": "6e842f10d036e4be74cd3767a9fc72ccb2534392",
+ "baseline": {
+  "files": 1,
+  "tests": 11,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "BUILD_AHEAD 60",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) does a slice of the work a frame, none before it is near, and is whole before it is drawn: AssertionError: expected 200 to be less than 200"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "398be2d3d4597a75"
+  },
+  {
+   "name": "BUILD_AHEAD 360",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) does a slice of the work a frame, none before it is near, and is whole before it is drawn: AssertionError: expected 4097 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "266ef4e4ae850e84"
+  },
+  {
+   "name": "GOODS_AHEAD 40",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) bakes the shops' goods after the rest in slices, from their reach on, whole before the inside is drawn: AssertionError: expected 200 to be less than 200"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "8177b7046c020f02"
+  },
+  {
+   "name": "GOODS_AHEAD 240",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) bakes the shops' goods after the rest in slices, from their reach on, whole before the inside is drawn: AssertionError: expected [ …(4) ] to have a length of 3 but got 4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "71fe6b825462daee"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Alchemia budowana po kawałku (G-2265): zasięgi i skok z obu stron, podłączenie do klatki, dokończenie, gdy ją widać, dispose i nowy zestaw miasta",
+  "mutacje": [
+   {
+    "nazwa": "BUILD_AHEAD 60",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+    "tekst": "BUILD_AHEAD = 120;",
+    "zamiana": "BUILD_AHEAD = 60;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ]
+   },
+   {
+    "nazwa": "BUILD_AHEAD 360",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+    "tekst": "BUILD_AHEAD = 120;",
+    "zamiana": "BUILD_AHEAD = 360;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ]
+   },
+   {
+    "nazwa": "GOODS_AHEAD 40",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+    "tekst": "GOODS_AHEAD = 80;",
+    "zamiana": "GOODS_AHEAD = 40;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ]
+   },
+   {
+    "nazwa": "GOODS_AHEAD 240",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+    "tekst": "GOODS_AHEAD = 80;",
+    "zamiana": "GOODS_AHEAD = 240;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ]
+   }
+  ]
+ }
+}

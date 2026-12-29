@@ -1,1 +1,2 @@
 2209|/home/user/SpinalTap/.claude/worktrees/poscig
+2210|/home/user/SpinalTap/.claude/worktrees/alchemia

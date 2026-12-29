@@ -1,5 +1,5 @@
 async function x(){
-const meta = { name: 'etap-obraz-potem-testy', description: 'Jedna widoczna cecha: najpierw obraz i jego ocena, testy i mutacje raz po przyjęciu', phases: [{ title: 'Obraz' }, { title: 'Domknięcie' }] }
+const meta = { name: "proba-etap2", description: "Próba nazwy: pościgi, kontrola zmiany przed scaleniem", phases: [{ title: 'Obraz' }, { title: 'Domknięcie' }] }
 // args = jedna pozycja z porcje.json: { id, nazwa, brief, worktree, galaz, katalog, cecha, poza, wzor, kadry, oceny, ruch, mutacje, opis, autor }
 const S = '/tmp/claude-0/s/999399459739/scratchpad'
 const a = args

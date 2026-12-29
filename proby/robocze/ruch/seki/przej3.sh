@@ -1,0 +1,3 @@
+cd /home/user/SpinalTap/.claude/worktrees/ruch
+PORO_OUT=/tmp/claude-0/s/999399459739/scratchpad/ruch/seki/przejscia-koniec2.json VITEST_MAX_WORKERS=1 /home/user/bin/seki-heavy timeout 600 pnpm exec vitest run --config tools/animations/src/porownaj/vitest.config.ts przejscia > /tmp/claude-0/s/999399459739/scratchpad/ruch/seki/przejscia-koniec2.log 2>&1
+bash /tmp/claude-0/s/999399459739/scratchpad/ruch/seki/przej2.sh przejscia-koniec2.json gotowe > /tmp/claude-0/s/999399459739/scratchpad/ruch/seki/przejscia-koniec2.txt 2>&1; echo KONIEC >> /tmp/claude-0/s/999399459739/scratchpad/ruch/seki/przejscia-koniec2.txt
