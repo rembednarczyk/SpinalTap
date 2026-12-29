@@ -1,4 +1,4 @@
-import { poseDown } from "./clips/hands-over-ground";
+import { keepHands, poseDown } from "./clips/hands-over-ground";
 import { poseBodyFromClips } from "./clips/body-pose";
 import { type FootfallCount, footfallsOf } from "./footfalls";
 import { poseLegsFromClips } from "./clips/leg-pose";
@@ -355,6 +355,7 @@ export class CharacterViews implements FxActors {
       // A dead body picked up (ADR-0119 E0): off its held pose, onto the shoulder from lying.
       if (shoulder !== null && this.deaths.release(v.rig)) {
         settleKnockout(v.rig, true, null);
+        keepHands(v.rig);
         applyTransform(v.rig, t, v.lift);
       }
       const kept = this.deaths.holds(v.rig);
@@ -407,7 +408,7 @@ export class CharacterViews implements FxActors {
       animateKnockout(v.rig, dt, !!t.unconscious, shoulder);
       animateGrab(v.rig, dt, t, id === followed ? "holder" : "held");
       // Knocked down by a blow (ADR-0125 etap 3b): the fall and the getting up over all of it; the hands out of the ground.
-      poseDown(v.rig, dt, !t.dead);
+      poseDown(v.rig, dt);
       // At a car (ADR-0097): seated at the wheel, or getting in or out, from the user's clips.
       if (t.car) poseAtCar(v.rig, t.car);
       else leaveCar(v.rig);
