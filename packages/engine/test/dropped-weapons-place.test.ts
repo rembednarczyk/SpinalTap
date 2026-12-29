@@ -152,6 +152,23 @@ describe("the weapon of a dead one (G-1301)", () => {
     expect(gun.isDisposed()).toBe(true);
   });
 
+  it("(b) hidden before its weapon is down, the weapon flies on and lands", () => {
+    const { scene, views } = viewsIn();
+    views.spawn(1, { kind: "heroine" }, at(-4, 0));
+    const t = at(2, 1, 0, 14);
+    spawn(views, t);
+    setWeaponDrawn(views.rigOf(7)!, true);
+    watch(views, { ...t, air: -1 }, 1);
+    watch(views, dead(t), 0.2);
+    watch(views, dead(at(-4, 0)), DT);
+    const gun = named(scene, "e7-hand-pistol")[0]!;
+    views.despawn(7, false);
+    expect(gun.position.y).toBeGreaterThan(10);
+    for (let i = 0; i < 60; i++) views.update(DT);
+    expect(gun.isDisposed()).toBe(false);
+    expect(gun.position.y).toBeCloseTo(0.014, 3);
+  });
+
   it("(b) the weapon left behind goes once it is out of sight", () => {
     const eye = new Vector3(0, 4, -6);
     const scene = new Scene(new NullEngine());

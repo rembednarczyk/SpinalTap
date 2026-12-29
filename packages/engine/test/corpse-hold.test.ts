@@ -228,6 +228,16 @@ describe("corpses made dead (a load, a chunk back; G-1169)", () => {
     }
   });
 
+  it("five made in one frame all lie off the wall: a load does not wait its turn as those shot do", () => {
+    const views = viewsOn(new Scene(new NullEngine()), wallTo({ x: 0, z: 1 }, 0.6));
+    const ids = [30, 31, 32, 33, 34];
+    for (const id of ids) views.spawn(id, { kind: "enemy", preset: "ganger" }, deadOf({ position: { x: id * 3, y: 0, z: 0 }, yaw: Math.PI, pitch: 0, speed: 0 }));
+    for (const id of ids) {
+      const rig = views.rigOf(id)!;
+      expect(Math.max(...[rig.head, rig.kneeL, rig.kneeR, rig.wristL, rig.wristR].map((n) => worldAt(rig, n).z)), `${id}`).toBeLessThan(0.6);
+    }
+  });
+
   const AT = { x: 0.3, y: 0, z: -1.2 };
   const ALIVE: Transform = { position: AT, yaw: 0.4, pitch: 0, speed: 0 };
   const jointsOf = (rig: CharacterRig): Vector3[] => [rig.body, rig.head, rig.kneeL, rig.kneeR, rig.elbowL, rig.elbowR, rig.wristL, rig.wristR].map((n) => worldAt(rig, n, new Vector3(0, -0.1, 0)));
