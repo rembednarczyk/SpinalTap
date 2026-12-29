@@ -5315,12 +5315,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1888 test:related nie wybiera testów, które składają nazwę pliku w czasie działania albo czytają katalog
-- Ważność: S3 · Zasięg: pnpm gates; skan aut (vehicles/${name}.glb) i python-selftests (readdirSync tools/*.py)
-- Opis: Wybór testu wymaga dosłownej ścieżki zmienionego pliku w teście, więc oba testy, które oblały #1991 w CI, nie ruszyły lokalnie. Pokrewne: G-1862, G-1871. Źródło: autor ADR-0131 3b r4, 22.12.
-- Status: zgłoszone
-- Pakiet właściciela: tools
-
 ### G-1894 Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalniają
 - Ważność: S4 · Zasięg: poszukiwanie przez policję ze skanerem; szukanie mija ok. 1,7 raza szybciej
 - Opis: crime-system.ts: tickHeat i runReinforcements dostają ctx.dt, reszta czas świata. Ta sama rozbieżność w routePose (ganger-ai), window-gunner, police-armed, police-stop. Klasa G-1863. Źródło: audyt kodu 22.12 (A6, docs/plany/audyt-kodu-22-12-ai-policja.md).
@@ -5676,12 +5670,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 22.12, weryfikator H1 P1: to samo przy uszkodzonym zapisie z dociąganymi kaflami: ekran błędu daje ponowienie i tytuł, bez powrotu do trwającej gry.
 - 28.12: druga część (surowy angielski błąd) w naprawie na fix/okna-strzalki.
 
-### G-2013 Miernik pól klas nie liczy pól odziedziczonych
-- Ważność: S4 · Zasięg: strażnik kodu tools/code-health, bez wpływu na gracza
-- Opis: Interfejs, który przenosi pola do typu bazowego (extends), mieści się w limicie bez zmniejszenia. Znalezione w PR #2028: Transform ma w mierniku 26 pól, a naprawdę 28. Naprawa: licz pola razem z odziedziczonymi z tego samego repozytorium, z testem i nową linią bazową tam, gdzie liczby wzrosną.
-- Status: zgłoszone
-- Pakiet właściciela: tools
-
 ### G-2020 Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - Ważność: S3 · Zasięg: postacie na kaito.vrm przy kopnięciu, dziś głównie napastnicy
 - Opis: Zauważone przez autora E0 (#2027) 22.12 po scaleniu klipów 4b2a, na zrzutach kopnięcia. Przyczyny nie badano; podobny szary krok w nowych spodniach Seki brał się z wnętrza siatki widocznego przy szerokim rozstawie nóg. Do sprawdzenia przed E8a.
@@ -5746,12 +5734,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Ta sama przyczyna co G-2035 i G-2051 (biodra klipu nie od pozy stojącej), ale dla broni białej. Zmierzone przy naprawie postaw walki 23.12, potwierdzone przez weryfikatora.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2067 Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
-- Ważność: S4 · Zasięg: wszystkie postacie z plikami KTX2
-- Opis: Test wypieku porównuje sumy plików, a opcji kodowania z OPTIONS w tools/mesh-tools/src/ktx2/encode.ts nie zapisuje w manifeście. Po zmianie jakości pliki w repozytorium zostają stare, a test przechodzi. Znalezione przy odczycie kodu 24.12, bez próby mutacją. Propozycja: suma opcji i wersji kodera w manifeście wypieku, test porównuje ją z kodem.
-- Status: zgłoszone
-- Pakiet właściciela: Infra / Build
 
 ### G-2073 Przechodnie w czynnościach mają buty 2-6 cm w podłodze
 - Ważność: S3 · Zasięg: palenie, telefon, rozmowa, picie, sprzedaż
@@ -6134,12 +6116,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Próg downTo w death-clips.ts: przy różnicy wysokości bioder rzędu milimetrów upadek trwa 0,4 albo 1,2 s. Tak samo przed #2172. Znalezione w kontroli #2172.
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
-
-### G-2206 test:related pomija test, który pada, gdy zmiana dotyka szeroko używanego pliku
-- Ważność: S3 · Zasięg: pnpm gates; #2173: facade2077.test.ts poza 40 najbliższymi testami
-- Opis: Zmiana frontu Neon Koi przekroczyła limit trójkątów (2503 z 2500), pilnowany przez packages/engine/test/facade2077.test.ts. Bramka autora była zielona, bo bierze najbliższe 40 plików testów, a ten do nich nie wszedł. Padł dopiero w CI. Pokrewne: G-1888.
-- Status: potwierdzone
-- Pakiet właściciela: tools
 
 ### G-2207 Okno, które pada przy otwieraniu z przechwyconą myszą, zostawia menu pauzy zamiast gry
 - Ważność: S4 · Zasięg: komputer, tylko gdy okno zgłosi błąd już przy otwarciu
