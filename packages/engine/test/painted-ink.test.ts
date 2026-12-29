@@ -153,6 +153,9 @@ describe("the painted ink (ADR-0143)", () => {
     expect([wide(60, 4) > 0.5, wide(60, 5)]).toEqual([true, 0]);
     corner(10, 1);
     expect([wide(10, 5) > 0.5, wide(10, 9)]).toEqual([true, 0]);
+    // At 50 m an even hand has three rings there and the heaviest four: it is the heaviest one that has to fit.
+    corner(50, 1);
+    expect([f("inkWeight", 50, 0.5) * INK.crease[1] < 3, f("inkWeight", 50, 1) * INK.crease[1] > 3, wide(50, 5) > 0.3, wide(50, 9)]).toEqual([true, true, true, 0]);
     // A light on the same plane, a lit pane in the wall, keeps its outline on the wall beside it, in the haze's colour too.
     picture = (x) => ({ d: 10, n: EYEWARD, mark: x > 0 ? INK_MARK.glow : 1 });
     for (const air of [0, 0.02]) {

@@ -169,6 +169,7 @@ describe("the run of the full look's parts on its pages", () => {
     let next: string | null = `https://x.test/${search}`;
     let shown: string[] = [];
     let line: string[] = [];
+    let took = 0;
     while (next !== null && pages.length < 20) {
       const href: string = next;
       next = null;
@@ -189,20 +190,24 @@ describe("the run of the full look's parts on its pages", () => {
         await Promise.resolve();
       }
       pace.ms += slower;
+      took += p.at.now;
       shown = panel()!.querySelector("pre")!.textContent!.split("\n");
       line = panel()!.dataset.line!.split(" | ");
     }
-    return { pages, shown, line };
+    return { pages, shown, line, took };
   };
 
   it("measures the ink without a loading, then a page a look, and tells what each part costs", async () => {
-    const { pages, shown, line } = await runPages("?koszt=moc");
+    const { pages, shown, line, took } = await runPages("?koszt=moc");
     const dry = "kreska,okna,wieze,mrok,neony";
     expect(pages).toEqual(["0 full", "3 kreska,wieze,mrok,neony,mokro", "4 full", `5 ${dry}`, "6 kreska,okna,wieze,neony", `7 ${dry}`, "8 kreska,okna,wieze,mrok", `9 ${dry}`, "10 full"]);
     expect(shown[1]).toBe("W pełnej mocy kosztują: kreska 12.0 ms, mokra ulica 5.0 (5.0 / 5.0 / 5.0), światło neonów 4.0, mrok 3.0, okna 2.0 (szum 1.6); neony i mrok liczone bez mokrej ulicy.");
     expect(shown[2]).toBe(`tempo pętli przed oknami: ${POWER_RUN.map(() => "2.00").join(" / ")}`);
     expect(line.slice(-2)).toEqual(shown.slice(1, 3));
     expect(line[1]).toMatch(/^baza ×4 46\.0 /);
+    // The short windows of the card's run, each phase half a second over at most.
+    expect(took).toBeGreaterThan(POWER_RUN.length * (CARD_TIMES.settle + CARD_TIMES.measure));
+    expect(took).toBeLessThan(POWER_RUN.length * (CARD_TIMES.settle + CARD_TIMES.measure + 2 * 520));
   });
 
   it("warns at the top of a phone that slows down on the way", async () => {

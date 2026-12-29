@@ -146,6 +146,106 @@
    "testy": [
     "packages/engine/test/ink-reach-pass.test.ts"
    ]
+  },
+  {
+   "nazwa": "kreska: pyta zły kafel",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "reach = reachHere(texel);",
+   "zamiana": "reach = reachHere(texel * 2.0);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reads.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kreska: kafel bez podłogi zamiast płaskiego",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "paintedInk(shaded, base.a, normalAt(vUV), d, reach.x)",
+   "zamiana": "paintedInk(shaded, base.a, normalAt(vUV), d, reach.y * 9.0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reads.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kreska: każdy kafel płaski",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "paintedInk(shaded, base.a, normalAt(vUV), d, reach.x)",
+   "zamiana": "paintedInk(shaded, base.a, normalAt(vUV), d, 9.0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reads.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kreska: nie pyta kafla",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "reach = reachHere(texel);",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reads.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kreska: normalna sąsiedniego piksela",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "paintedInk(shaded, base.a, normalAt(vUV), d, reach.x)",
+   "zamiana": "paintedInk(shaded, base.a, normalAt(vUV + texel), d, reach.x)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reads.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kreska: na scenie bez cienia",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "paintedInk(shaded, base.a, normalAt(vUV), d, reach.x)",
+   "zamiana": "paintedInk(base.rgb, base.a, normalAt(vUV), d, reach.x)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reads.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kreska: znak postaci i światła nieważny",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "paintedInk(shaded, base.a, normalAt(vUV), d, reach.x)",
+   "zamiana": "paintedInk(shaded, 1.0, normalAt(vUV), d, reach.x)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reads.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień: kafel płaski zamiast bez podłogi",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "if (reach.y > 0.0) return 0.0;",
+   "zamiana": "if (reach.x > 0.0) return 0.0;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reads.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kreska: pierścienie średniej ręki zamiast najcięższej",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "inkWeight(d, 1.0)",
+   "zamiana": "inkWeight(d, 0.5)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/painted-ink.test.ts"
+   ]
+  },
+  {
+   "nazwa": "koszt=moc: długie okna",
+   "plik": "packages/app/src/city-cost.ts",
+   "tekst": "params.run === \"card\" || params.run === \"power\" ? CARD_TIMES",
+   "zamiana": "params.run === \"card\" ? CARD_TIMES",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/app/test/city-cost-start.test.ts"
+   ]
   }
  ]
 }
