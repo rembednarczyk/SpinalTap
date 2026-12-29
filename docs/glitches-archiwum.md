@@ -2,6 +2,42 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2013 Miernik pól klas nie liczy pól odziedziczonych
+- Ważność: S4 · Zasięg: strażnik kodu tools/code-health, bez wpływu na gracza
+- Opis: Interfejs, który przenosi pola do typu bazowego (extends), mieści się w limicie bez zmniejszenia. Znalezione w PR #2028: Transform ma w mierniku 26 pól, a naprawdę 28. Naprawa: licz pola razem z odziedziczonymi z tego samego repozytorium, z testem i nową linią bazową tam, gdzie liczby wzrosną.
+- Status: naprawione (29.12, 2178 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2067 Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
+- Ważność: S4 · Zasięg: wszystkie postacie z plikami KTX2
+- Opis: Test wypieku porównuje sumy plików, a opcji kodowania z OPTIONS w tools/mesh-tools/src/ktx2/encode.ts nie zapisuje w manifeście. Po zmianie jakości pliki w repozytorium zostają stare, a test przechodzi. Znalezione przy odczycie kodu 24.12, bez próby mutacją. Propozycja: suma opcji i wersji kodera w manifeście wypieku, test porównuje ją z kodem.
+- Status: naprawione (29.12, 2178 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: Infra / Build
+
+### G-1888 test:related nie wybiera testów, które składają nazwę pliku w czasie działania albo czytają katalog
+- Ważność: S3 · Zasięg: pnpm gates; skan aut (vehicles/${name}.glb) i python-selftests (readdirSync tools/*.py)
+- Opis: Wybór testu wymaga dosłownej ścieżki zmienionego pliku w teście, więc oba testy, które oblały #1991 w CI, nie ruszyły lokalnie. Pokrewne: G-1862, G-1871. Źródło: autor ADR-0131 3b r4, 22.12.
+- Status: naprawione (29.12, 2178 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2206 test:related pomija test, który pada, gdy zmiana dotyka szeroko używanego pliku
+- Ważność: S3 · Zasięg: pnpm gates; #2173: facade2077.test.ts poza 40 najbliższymi testami
+- Opis: Zmiana frontu Neon Koi przekroczyła limit trójkątów (2503 z 2500), pilnowany przez packages/engine/test/facade2077.test.ts. Bramka autora była zielona, bo bierze najbliższe 40 plików testów, a ten do nich nie wszedł. Padł dopiero w CI. Pokrewne: G-1888.
+- Status: naprawione (29.12, 2178 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: tools
+
+### G-2194 Zabity po powaleniu nie omija ścian
+- Ważność: S3 · Zasięg: śmierć w trakcie wstawania albo leżenia po powaleniu
+- Opis: Upadek z miejsca omija ściany (G-1152), a śmierć leżącego po powaleniu idzie bez tej sondy (autor paczki ciał, 28.12).
+- Status: naprawione (29.12, 2177 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2195 Ciało zabitego w skoku zostaje w symulacji w powietrzu
+- Ważność: S3 · Zasięg: NPC zabity w locie
+- Opis: Rysunek ciała spada na ziemię (G-481), ale byt w symulacji zostaje na wysokości trafienia, więc podniesienie i przeszukanie liczą od złego miejsca (autor paczki ciał, 28.12).
+- Status: naprawione (29.12, 2177 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-2191 Strzałki i pad nie dochodzą do komunikatu o nowej mapie z rozmowy, metra, czekania i ekranu końca; karta rozliczenia bez miejsca na treść w niskim oknie z myszą
 - Ważność: S4 · Zasięg: układ z myszą, okno do 390 px wysokości: treść karty 0 px, przycisk obcięty; w swobodnej grze pad nie zamyka karty
 - Opis: Reszta po G-2182 (28.12).
