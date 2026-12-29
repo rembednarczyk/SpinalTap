@@ -1,0 +1,322 @@
+{
+ "spec": "../mut.json",
+ "ref": "HEAD",
+ "sha": "f5676a1a0bfac4e8a0e2821d6eeb5511923482e1",
+ "baseline": {
+  "files": 7,
+  "tests": 54,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "dom z rejestru zniknął z wykazu",
+   "file": "data/nid/register.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/osm-import/test/register.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/register.test.ts > the houses of the register of monuments are marked on the map, each of them and no other: AssertionError: expected [ 'T-353/lacznik-archiwum', …(140) ] to deeply equal [ 'T-353/lacznik-archiwum', …(139) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/osm-import/test/register.test.ts"
+   ],
+   "key": "eaf12b35a18dfebd"
+  },
+  {
+   "name": "build nie zna data/nid",
+   "file": "tools/osm-import/src/table-inputs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "tools/osm-import/test/table-inputs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/table-inputs.test.ts > the map tables' inputs (ADR-0083) build: every data path its modules name lies in its data: AssertionError: expected [ { …(2) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 65,
+   "tests": [
+    "tools/osm-import/test/table-inputs.test.ts"
+   ],
+   "key": "d098ac7e31e0d87b"
+  },
+  {
+   "name": "props nie zna data/nid",
+   "file": "tools/osm-import/src/table-inputs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 62,
+   "tests": [
+    "tools/osm-import/test/table-inputs.test.ts"
+   ],
+   "key": "0b39e507a68fb901"
+  },
+  {
+   "name": "skan nie zna data/nid",
+   "file": "tools/glitch-scan/src/tile-inputs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 59,
+   "tests": [
+    "tools/glitch-scan/test/tile-inputs.test.ts"
+   ],
+   "key": "a2db1c74e3003b4b"
+  },
+  {
+   "name": "listed zdejmuje nadbudowę",
+   "file": "packages/sim/src/content/lublin/vertical.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lublin-wall-state.test.ts > the walls that are kept are of the houses of the register the map does not mark, by the walls alone: their upper storeys stay (G-2253): AssertionError: w55897040: expected { rise: +0, clutter: 0.9 } to deeply equal { rise: 12, clutter: 0.9 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "909aa3131eb0380e"
+  },
+  {
+   "name": "listed daje podpis na mapie miasta",
+   "file": "packages/sim/src/content/lublin/map-layer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "failedFiles": [
+     "tools/osm-import/test/tile-files.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/tile-files.test.ts > the map's tiles on disk (ADR-0114 E1a) holds in every committed tile's map layer its chunks cut for the city map, and reads it back in the city's order (ADR-0115 B3): AssertionError: -1_-1: expected '{\"format\":1,\"tile\":\"-1_-1\",\"layer\":\"m…' to be '{\"format\":1,\"tile\":\"-1_-1\",\"layer\":\"m…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 61,
+   "tests": [
+    "tools/osm-import/test/tile-files.test.ts",
+    "packages/app/test/city-map-heritage.test.ts"
+   ],
+   "key": "809b106274793abc"
+  },
+  {
+   "name": "stan domu nie pyta o kept",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the state of a house is 0 for every monument, church, public and listed house and by every place of remembrance, and none of them has a mark: AssertionError: expected [ 'w55897040', 'w67884921', …(274) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 64,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "7666e2969cf01c09"
+  },
+  {
+   "name": "wątpliwe też w rejestrze",
+   "file": "tools/osm-import/src/register.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/osm-import/test/register.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/register.test.ts > the houses of the register of monuments in doubt stand apart with a reason, on the map and without the mark: AssertionError: w232464401: expected [ true, true, undefined, true ] to deeply equal [ true, true, undefined, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 58,
+   "tests": [
+    "tools/osm-import/test/register.test.ts"
+   ],
+   "key": "587fb281e19abe92"
+  },
+  {
+   "name": "kafel bez znacznika Lubartowskiej 27",
+   "file": "packages/app/public/map/2_1.chunks.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/osm-import/test/register.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/register.test.ts > the houses of the register of monuments are marked on the map, each of them and no other: AssertionError: expected [ 'T-353/lacznik-archiwum', …(139) ] to deeply equal [ 'T-353/lacznik-archiwum', …(140) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 56,
+   "tests": [
+    "tools/osm-import/test/register.test.ts"
+   ],
+   "key": "31825a10c1f7d30a"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kurator G-2253: miejsca nieobjęte przez autora",
+  "mutacje": [
+   {
+    "nazwa": "dom z rejestru zniknął z wykazu",
+    "plik": "data/nid/register.json",
+    "tekst": "{\"id\": \"w66324561\", \"entry\": \"A/537\", \"nid\": \"BK.10625\", \"address\": \"Lubartowska 27\", \"match\": \"outline\"},\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/register.test.ts"
+    ]
+   },
+   {
+    "nazwa": "build nie zna data/nid",
+    "plik": "tools/osm-import/src/table-inputs.ts",
+    "tekst": "\"data/gugik\", \"data/nid\", MAP_TILES],\n  },\n  props",
+    "zamiana": "\"data/gugik\", MAP_TILES],\n  },\n  props",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/table-inputs.test.ts"
+    ]
+   },
+   {
+    "nazwa": "props nie zna data/nid",
+    "plik": "tools/osm-import/src/table-inputs.ts",
+    "tekst": "\"data/nid\", \"docs/world",
+    "zamiana": "\"docs/world",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/table-inputs.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skan nie zna data/nid",
+    "plik": "tools/glitch-scan/src/tile-inputs.ts",
+    "tekst": "  \"data/nid\",\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/glitch-scan/test/tile-inputs.test.ts"
+    ]
+   },
+   {
+    "nazwa": "listed zdejmuje nadbudowę",
+    "plik": "packages/sim/src/content/lublin/vertical.ts",
+    "tekst": "if (b.heritage && district",
+    "zamiana": "if ((b.heritage || (b as { listed?: true }).listed) && district",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ]
+   },
+   {
+    "nazwa": "listed daje podpis na mapie miasta",
+    "plik": "packages/sim/src/content/lublin/map-layer.ts",
+    "tekst": "...(b.heritage ? { heritage: b.heritage } : {}),",
+    "zamiana": "...(b.heritage || b.listed ? { heritage: true as const } : {}),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/tile-files.test.ts",
+     "packages/app/test/city-map-heritage.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stan domu nie pyta o kept",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": " || b.mapped?.kept) return 0;",
+    "zamiana": ") return 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wątpliwe też w rejestrze",
+    "plik": "tools/osm-import/src/register.ts",
+    "tekst": "new Map(loadRegister().houses.map(",
+    "zamiana": "new Map([...loadRegister().houses, ...(loadRegister().doubtful as unknown as RegisterHouse[])].map(",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/register.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kafel bez znacznika Lubartowskiej 27",
+    "plik": "packages/app/public/map/2_1.chunks.json",
+    "tekst": "\"look\":1976163049,\"listed\":true,",
+    "zamiana": "\"look\":1976163049,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/register.test.ts"
+    ]
+   }
+  ]
+ }
+}

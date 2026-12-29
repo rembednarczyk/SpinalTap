@@ -1,4 +1,3 @@
-import { appendFileSync } from "node:fs";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -71,24 +70,24 @@ const depthAt = (tris: readonly Tri[], u: number, v: number): number | null => {
  * Bones of the chest, the shoulders and the neck, under the vest. Not the arms, which may lie ahead
  * of the chest in a pose, nor the hips, which a crouch leaning forward puts behind the back plate.
  */
-const bad: string[] = [];
+const LAST: [number,string,number,number,number,string,number][] = [];
 const TRUNK = /spine|chest|bust|shoulder|neck/i;
 
 /**
  * Vertices of the model's skin and top on the trunk's bones that stand out of the vest's front, or
  * of its back, where the vest covers them, 2 mm or more; `covered` counts all that it covers, front and back.
  */
-const piercing = (scene: Scene, id: EntityId, views: CharacterViews, turn = 0): { count: number; worst: number; covered: number[] } => {
+const piercing = (scene: Scene, id: EntityId, views: CharacterViews): { count: number; worst: number; covered: number[] } => {
   const vest = scene.getMeshByName(`e${id}-vest-plate`)!;
   const body = views.rigOf(id)!.body;
   body.computeWorldMatrix(true);
   const fwd = body.getDirection(Vector3.Forward());
   fwd.y = 0;
   fwd.normalize();
-  { const [x,z]=[fwd.x,fwd.z]; fwd.x = x*Math.cos(turn)+z*Math.sin(turn); fwd.z = z*Math.cos(turn)-x*Math.sin(turn); }
   const right = Vector3.Cross(Vector3.Up(), fwd).normalize();
   const vp = skinned(vest);
   const centre = vp.reduce((a, p) => a.addInPlace(p), Vector3.Zero()).scaleInPlace(1 / vp.length);
+  LAST.length=0;
   const at = (p: Vector3): [number, number, number] => [Vector3.Dot(p.subtract(centre), right), p.y, Vector3.Dot(p.subtract(centre), fwd)];
   const sides: Tri[][] = [[], []];
   const vi = vest.getIndices()!;
@@ -120,7 +119,7 @@ const piercing = (scene: Scene, id: EntityId, views: CharacterViews, turn = 0): 
       if (dv === null) continue;
       covered[side]!++;
       const out = Math.abs(d) - dv;
-      if (out > 0.002) { count++; bad.push(`${bones[mi[i * 4 + top]!]!.name.slice(-14)} ${m.name.slice(-6)} s${side} u${(u*100).toFixed(1)} v${v.toFixed(2)} d${(d*100).toFixed(1)} +${(out*1000).toFixed(1)}`); }
+      if (out > 0.002) { count++; LAST.push([out,m.name,u,v,d,[0,1,2,3].map(k=>bones[mi[i*4+k]!]!.name+":"+mw[i*4+k]!.toFixed(2)).join(" "),i]); }
       worst = Math.max(worst, out);
     }
   }
@@ -132,28 +131,37 @@ afterEach(() => {
 });
 
 
-it("sonda", { timeout: 200000 }, async () => {
+import { appendFileSync } from "node:fs";
+import { setFullMotion } from "../src/renderer/clips/full-clip";
+it("sonda", async () => {
+  void setFullMotion;
   serveModels();
-  for (const full of [false, true]) {
-    const scene = new Scene(new NullEngine());
-    const views = viewsOn(scene);
-    views.setCharacterModels(GAME);
-    views.spawn(1, { kind: "heroine" }, STAND);
-    views.rigOf(1)!.full = full;
-    views.setAppearance(1, VEST);
-    await settled(views);
-    const rig = views.rigOf(1)!;
-    setWeaponDrawn(rig, false);
-    for (const speed of [5]) {
-      views.move(1, { ...STAND, speed });
-      for (let i = 0; i < 40; i++) views.update(1 / 60);
-      for (let i = 0; i < 44; i++) {
-        if (i) views.update(1 / 60);
-        const w = rig.chest!.getDirection(Vector3.Forward()); const b = rig.body.getDirection(Vector3.Forward());
-        const yaw = Math.atan2(w.x, w.z) - Math.atan2(b.x, b.z);
-        bad.length = 0; const p = piercing(scene, 1, views); const l = [...bad];
-        const q = piercing(scene, 1, views, yaw);
-        appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/ruch/r2-vest.txt", [full ? "nowe" : "dzis", speed, i, "yaw", (yaw * 57.3).toFixed(0), "prosto", p.count, (p.worst * 1000).toFixed(1), "za klatka", q.count, (q.worst * 1000).toFixed(1), l.slice(0, 3).join(" | ")].join(" ") + "\n");
+  const scene = new Scene(new NullEngine());
+  const views = viewsOn(scene);
+  views.setCharacterModels(GAME);
+  views.spawn(1, { kind: "heroine" }, STAND);
+  views.setAppearance(1, VEST);
+  await settled(views);
+  const O = process.env.OUTV!;
+  const vest = scene.getMeshByName("e1-vest-plate")!;
+  const vb = vest.skeleton!.bones, vi2 = vest.getVerticesData(VertexBuffer.MatricesIndicesKind)!, vw = weightsOf(vest)!;
+  for (const t of (process.env.SEQ === "1" ? [{...STAND},{...STAND,aim:1}] : [])) { setWeaponDrawn(views.rigOf(1)!, "aim" in t); views.move(1, t as Transform); for (let i = 0; i < 40; i++) views.update(1/60); }
+  setWeaponDrawn(views.rigOf(1)!, false);
+  for (const speed of [5]) {
+    views.move(1, { ...STAND, speed });
+    for (let f = 0; f < 84; f++) {
+      views.update(1 / 60);
+      if (f < 40 || f % 3) continue;
+      const p = piercing(scene, 1, views);
+      LAST.sort((a, b) => b[0] - a[0]);
+      appendFileSync(O, `f${f} n${p.count} ${(p.worst*1000).toFixed(1)} ${LAST.slice(0, 2).map((l) => `${l[1]} i${l[6]} u${(l[2]*100).toFixed(1)} v${l[3].toFixed(2)} [${l[5]}]`).join(" | ")}\n`);
+      if (f % 12 === 0 && process.env.SEQ && LAST[0]) {
+        const body = scene.meshes.find((m) => m.name === LAST[0]![1])!;
+        const q = skinned(body)[LAST[0]![6]]!;
+        const vp = skinned(vest).map((v, i) => [Vector3.Distance(v, q), i] as const).sort((a, b) => a[0] - b[0]).slice(0, 2);
+        for (const [d, i] of vp) appendFileSync(O, `   plate ${(d*1000).toFixed(0)}mm [${[0,1,2,3].map((k) => vb[vi2[i*4+k]!]!.name + ":" + vw[i*4+k]!.toFixed(2)).join(" ")}]\n`);
+        for (const n of ["Spine","Chest","UpperChest","Bust1","Bust2"]) for (const b of body.skeleton!.bones.filter((b) => b.name.endsWith(n))) { const t = b.getTransformNode()!; const e = t.rotationQuaternion?.toEulerAngles(); appendFileSync(O, `   ${b.name} ${e ? [e.x,e.y,e.z].map((x) => (x*57.3).toFixed(0)).join(",") : "-"}`); }
+        appendFileSync(O, "\n");
       }
     }
   }
