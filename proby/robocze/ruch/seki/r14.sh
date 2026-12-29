@@ -1,0 +1,4 @@
+cd /home/user/SpinalTap/.claude/worktrees/ruch; export VITEST_MAX_WORKERS=2
+pnpm exec tsc --noEmit -p packages/engine > /tmp/claude-0/s/999399459739/scratchpad/ruch/seki/r14.tsc 2>&1; echo "tsc $?" > /tmp/claude-0/s/999399459739/scratchpad/ruch/seki/r14.log
+pnpm exec eslint packages/engine/test packages/engine/src/renderer tools/animations > /tmp/claude-0/s/999399459739/scratchpad/ruch/seki/r14.lint 2>&1; echo "lint $?" >> /tmp/claude-0/s/999399459739/scratchpad/ruch/seki/r14.log
+pnpm exec vitest run packages/engine/test/{motion-others,full-motion-edges,full-motion,rise-skin,struck-ragdoll,struck-again,wake-clip}.test.ts tools/animations/test tools/code-health >> /tmp/claude-0/s/999399459739/scratchpad/ruch/seki/r14.log 2>&1; echo KONIEC >> /tmp/claude-0/s/999399459739/scratchpad/ruch/seki/r14.log
