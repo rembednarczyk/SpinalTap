@@ -5,10 +5,13 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (4):
+Glitche w naprawie i w PR (7):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
+- G-2244 · S4 · w PR #2200 · packages/engine · Blask rurek karpia Neon Koi widać przez sufit baru
+- G-2245 · S4 · w PR #2200 · packages/engine · Rozjaśnione łuski karpia Neon Koi po przeskoku zegara
+- G-2246 · S4 · w PR #2200 · packages/engine · Lista siatek warstwy blasku rośnie po każdym zdjęciu szyldu
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
@@ -101,7 +104,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (970: ID · ważność · status · pakiet · tytuł)
+## Glitche (971: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1054,9 +1057,9 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2241 · S4 · zgłoszone · packages/engine · Hologram karpia przyspiesza skokiem przy oderwaniu od rzeźby
 - G-2242 · S4 · potwierdzone · tools/blender · Koszule i spodnie trzech postaci z generatora przenikają w biegu ponad limit
 - G-2243 · S4 · potwierdzone · tools/blender · Test budowy ubrań trwa minutę i psuje bazę mutacji
-- G-2244 · S4 · potwierdzone · packages/engine · Blask rurek karpia Neon Koi widać przez sufit baru
-- G-2245 · S4 · potwierdzone · packages/engine · Rozjaśnione łuski karpia Neon Koi po przeskoku zegara
-- G-2246 · S4 · potwierdzone · packages/engine · Lista siatek warstwy blasku rośnie po każdym zdjęciu szyldu
+- G-2244 · S4 · w PR #2200 · packages/engine · Blask rurek karpia Neon Koi widać przez sufit baru
+- G-2245 · S4 · w PR #2200 · packages/engine · Rozjaśnione łuski karpia Neon Koi po przeskoku zegara
+- G-2246 · S4 · w PR #2200 · packages/engine · Lista siatek warstwy blasku rośnie po każdym zdjęciu szyldu
 - G-2247 · S4 · zgłoszone · packages/engine · Ogłuszony znowu tuż po obudzeniu przeskakuje przy drugim obudzeniu
 - G-2249 · S3 · potwierdzone · packages/engine · Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
 - G-2250 · S4 · potwierdzone · packages/engine · Długa spódnica i laska Ume wracają, gdy wstająca jest jeszcze na czworakach
@@ -1072,6 +1075,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2260 · S4 · potwierdzone · packages/engine/src/renderer · Brak pliku postaci z własnym wpisem: figura z brył zamiast postaci zapasowej
 - G-2261 · S4 · potwierdzone · packages/engine/src/renderer/character-… · Stopy przeskakują 2-3 cm przy przejściu z siadu do innego zajęcia
 - G-2262 · S4 · zgłoszone · packages/engine/src/renderer/clips · Mutacja podniesienia Moriego przy leżeniu przeżywa
+- G-2263 · S4 · zgłoszone · packages/engine/src/renderer · Blask neonów słabo prześwituje przez koronę drzewa
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

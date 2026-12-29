@@ -6298,19 +6298,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2244 Blask rurek karpia Neon Koi widać przez sufit baru
 - Ważność: S4 · Zasięg: wnętrze baru Neon Koi, tylko z ?look=full
 - Opis: buildCarp() w prop-views.ts dodaje rurki do warstwy blasku na stałe, a updateGlow() ocenia zasłonięcie tylko dla szyldu (ta sama klasa co G-100). Kontrola #2186 zmierzyła do 17 poziomów z 255 na suficie.
-- Status: potwierdzone
+- Status: w PR #2200; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 
 ### G-2245 Rozjaśnione łuski karpia Neon Koi po przeskoku zegara
 - Ważność: S4 · Zasięg: ?look=full, najwyżej ok. 17 s
 - Opis: wave() w koi-carp.ts wraca przed przemalowaniem blachy, gdy f.t > 0,5. Skok z trwającej fali prosto w lot (przycięcie klatki, powrót gracza z ponad 170 m) zostawia blask do końca lotu. Zmierzone przez kontrolę #2186. Przy okazji test „goes through no house” w koi-carp-flight.test.ts niczego nie mierzy, bo ryba płynie nad okapami; prawdziwy odstęp 1,06 m od ścian.
-- Status: potwierdzone
+- Status: w PR #2200; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 
 ### G-2246 Lista siatek warstwy blasku rośnie po każdym zdjęciu szyldu
 - Ważność: S4 · Zasięg: nowa gra i wczytanie, wszystkie szyldy
 - Opis: PropViews.despawn nie wywołuje removeIncludedOnlyMesh; na main lista ma 29, 30, 31, 32, 33 wpisy po pięciu cyklach clear(). Zmierzone przez kontrolę #2186, usterka sprzed niej.
-- Status: potwierdzone
+- Status: w PR #2200; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 
 ### G-2247 Ogłuszony znowu tuż po obudzeniu przeskakuje przy drugim obudzeniu
@@ -6407,6 +6407,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Z #2195: zmiana tych liczb nie psuje żadnego testu. Razem z G-2213 i G-2240.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2263 Blask neonów słabo prześwituje przez koronę drzewa
+- Ważność: S4 · Zasięg: deptak przed Neon Koi, oko (317, 1,6, -78); karp przy look=full, szyld także bez
+- Opis: Raport autora #2200: ocena zasłonięcia blasku zna tylko domy i teren, więc liście go nie zasłaniają. Tak było przed zmianą.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
