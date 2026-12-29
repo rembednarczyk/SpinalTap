@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { bakeTests, bakedTests, rootScripts } from "./bake.ts";
-import { msOf, reachedTests, withinMs } from "./budget.ts";
+import { msOf, withinMs } from "./budget.ts";
 import { EVENTS_FILE, changedEvents, emittedEvents, eventDependents } from "./events.ts";
 import { namedImporters } from "./names.ts";
 import { assetReaders, farTests, goldenTests, importers, isAsset, isFrozen, isGolden, isPartOf, isTest, ownerOf, relatedTests, standInsOf } from "./graph.ts";
@@ -26,7 +26,7 @@ export interface SelectOptions {
 }
 
 export const SELECT_DEFAULTS: SelectOptions = { depth: 3, hub: 20, max: 40 };
-/** The gate's choice: 40 nearest files took 400 s of recorded time on average, a half of it the changed and the golden ones. */
+/** The gate's choice: with 250 s it takes as long as the 40 nearest files did on the last five branches of 29.12 (+2 % of recorded time). */
 export const GATE_DEFAULTS: SelectOptions = { ...SELECT_DEFAULTS, seconds: 250 };
 /** A test past the hubs runs when it takes at most `each` ms, the quickest first, up to `all` ms together: a save's frozen fixture takes 0.1 s. */
 export const QUICK = { each: 300, all: 30_000 };
@@ -86,7 +86,7 @@ export interface Selection {
  * The gate's choice (`seconds`): the changed tests, those that always run (`must`), those that read a changed directory,
  * the guards the walk reached, the rest by time (`withinMs`), and the quick ones that reach the change past the hubs.
  */
-const byTime = (root: string, changed: readonly string[], near: ReadonlyMap<string, number>, reached: ReadonlyMap<string, number>, must: ReadonlySet<string>, seconds: number) => {
+const byTime = (root: string, changed: readonly string[], near: ReadonlyMap<string, number>, reached: readonly string[], must: ReadonlySet<string>, seconds: number) => {
   const time = msOf(root);
   if (time === null) return null;
   const readers = readersOf(root);
@@ -95,7 +95,7 @@ const byTime = (root: string, changed: readonly string[], near: ReadonlyMap<stri
   const rest = withinMs(new Map([...near].filter(([t]) => !sure.has(t))), time, seconds * 1000);
   const taken = new Set([...sure, ...rest]);
   // The quickest first whatever the steps: past a hub a step says little.
-  const quick = withinMs(new Map([...reached].filter(([t]) => !taken.has(t) && time(t) <= QUICK.each).map(([t]) => [t, 0])), time, QUICK.all);
+  const quick = withinMs(new Map(reached.filter((t) => !taken.has(t) && time(t) <= QUICK.each).map((t) => [t, 0])), time, QUICK.all);
   return { reading, chosen: new Set([...taken, ...quick]) };
 };
 
@@ -184,7 +184,8 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   // The limit caps only the rest: a hub like the core's index has more tests of rank 1 than it (G-1533),
   // and a baked table goes stale by data the walk does not see as near (G-1862).
   const must = new Set(tests.filter((t) => golden.has(t) || frozen.has(t) || baked.has(t)));
-  const gate = o.seconds === undefined ? null : byTime(root, changed, new Map(tests.map((t) => [t, near.tests.get(t)!])), reachedTests(rev, start), must, o.seconds);
+  const inReach = goldenTests(rev, start, new Set([...sources.keys()].filter(isTest)));
+  const gate = o.seconds === undefined ? null : byTime(root, changed, new Map(tests.map((t) => [t, near.tests.get(t)!])), inReach, must, o.seconds);
   if (gate !== null) {
     const all = [...new Set([...tests, ...[...gate.chosen].sort()])];
     return { code, assets, tests: all, chosen: all.filter((t) => gate.chosen.has(t)), hubs, baked: [...baked].sort(), reading: gate.reading };

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { msOf, reachedTests, withinMs } from "../src/budget.ts";
+import { msOf, withinMs } from "../src/budget.ts";
 import { GATE_DEFAULTS, SELECT_DEFAULTS, selectRelated } from "../src/select.ts";
 import { root, withCheckout } from "./checkout.ts";
 
@@ -29,12 +29,6 @@ describe("the choice by time (test:related, G-2206)", () => {
       expect([time(t("a")), time(t("c")), time(t("new"))]).toEqual([1000, 30_000, 2000]);
     });
     withCheckout({ "packages/p/src/a.ts": "" }, (dir) => expect(msOf(dir)).toBeNull());
-  });
-
-  it("counts the steps of a test from the nearest changed file, past any hub", () => {
-    const rev = new Map([["a", new Set(["b", t("one")])], ["b", new Set(["c", "a"])], ["c", new Set([t("one"), t("three")])], ["d", new Set([t("four")])]]);
-    expect([...reachedTests(rev, ["a"])]).toEqual([[t("one"), 1], [t("three"), 3]]);
-    expect(reachedTests(rev, ["a", t("one")]).get(t("one"))).toBe(0);
   });
 
   const importing = `import "../src/a";`;

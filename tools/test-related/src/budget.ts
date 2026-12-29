@@ -1,13 +1,12 @@
 /**
  * The choice of `pnpm test:related` by time (G-2206): of the tests near a change the nearest and, as near,
  * the quickest first, up to `seconds` of their recorded times (`pnpm test-time:refresh`). The limit of 40
- * files before it cut the direct importers by the alphabet: of 23 red tests of CI it missed (20–29.12), 13
- * imported a changed file themselves, and nine of those take under 5 s. Pattern: test prioritization by cost
+ * files before it cut the direct importers by the alphabet: of 23 red tests of CI it missed (20–29.12), 10
+ * imported a changed file themselves, and eight of those take under 5 s. Pattern: test prioritization by cost
  * under a time budget (greedy knapsack), as Bazel's test sizes and shards do by time, not by count.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { isTest } from "./graph.ts";
 
 const TIMES_FILE = "tools/test-time/data/file-times.json";
 
@@ -24,15 +23,11 @@ export const msOf = (root: string): ((test: string) => number) | null => {
 /** The tests of `ranked` that fit in `ms`, by rank and then the quickest; one too long for what is left makes room for a quicker one farther. */
 export const withinMs = (ranked: ReadonlyMap<string, number>, time: (test: string) => number, ms: number): string[] => {
   let left = ms;
-  return [...ranked]
-    .sort(([a, x], [b, y]) => x - y || time(a) - time(b) || a.localeCompare(b))
-    .filter(([t]) => time(t) <= left && ((left -= time(t)), true))
-    .map(([t]) => t);
-};
-
-/** The steps from the changed files to each test file that reaches one, through hubs too: what `vitest related` runs in CI. */
-export const reachedTests = (rev: ReadonlyMap<string, ReadonlySet<string>>, changed: readonly string[]): Map<string, number> => {
-  const steps = new Map(changed.map((f) => [f, 0]));
-  for (const [f, d] of steps) for (const by of rev.get(f) ?? []) if (!steps.has(by)) steps.set(by, d + 1);
-  return new Map([...steps].filter(([f]) => isTest(f)));
+  const taken: string[] = [];
+  for (const [test] of [...ranked].sort(([a, x], [b, y]) => x - y || time(a) - time(b) || a.localeCompare(b))) {
+    if (time(test) > left) continue;
+    left -= time(test);
+    taken.push(test);
+  }
+  return taken;
 };
