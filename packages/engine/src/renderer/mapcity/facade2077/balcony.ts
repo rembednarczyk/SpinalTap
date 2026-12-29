@@ -68,13 +68,11 @@ export const balcony = (fr: Front, u0: number, u1: number, y: number, look: Balc
     return;
   }
   const wide = u1 - u0;
-  // Wrought iron is near black; three broad consoles carry a long one.
-  const iron = look.band ? scaled(colors.metal, 0.42) : colors.metal;
-  const n = look.band ? 3 : Math.max(2, Math.round(wide / 1.3) + 1);
+  const n = Math.max(2, Math.round(wide / 1.3) + 1);
   for (let k = 0; k < n; k++) {
     const u = u0 + 0.12 + ((wide - 0.24) * k) / (n - 1);
     if (!look.leaves) {
-      scrolled(fr, Math.min(Math.max(u, u0 + 0.1), u1 - 0.1), look.band ? 0.3 : 0.17, y - SLAB, BRACKET, out * 0.8, colors.stucco);
+      scrolled(fr, Math.min(Math.max(u, u0 + 0.1), u1 - 0.1), 0.17, y - SLAB, BRACKET, out * 0.8, colors.stucco);
       continue;
     }
     // A bracket: deep under the slab, thin at the wall's foot of it.
@@ -83,8 +81,8 @@ export const balcony = (fr: Front, u0: number, u1: number, y: number, look: Balc
   }
   // The rails, round the three sides.
   for (const [v0, v1] of [[y + 0.06, y + 0.11], [y + RAIL, y + RAIL + 0.06]] as const) {
-    fr.box("balcony", u0, u1, v0, v1, out, iron, { from: out - 0.05, faces: "tb" });
-    for (const [u, s] of [[u0, 1], [u1, -1]] as const) fr.box("balcony", Math.min(u, u + s * 0.04), Math.max(u, u + s * 0.04), v0, v1, out - 0.05, iron, { faces: "lrt" });
+    fr.box("balcony", u0, u1, v0, v1, out, colors.metal, { from: out - 0.05, faces: "tb" });
+    for (const [u, s] of [[u0, 1], [u1, -1]] as const) fr.box("balcony", Math.min(u, u + s * 0.04), Math.max(u, u + s * 0.04), v0, v1, out - 0.05, colors.metal, { faces: "lrt" });
   }
   const bars = Math.round(wide / look.bars);
   for (let k = 0; k <= bars; k++) {
@@ -92,23 +90,22 @@ export const balcony = (fr: Front, u0: number, u1: number, y: number, look: Balc
     const o = out - 0.015;
     // Every fourth bar is a post, wider than the others.
     const half = k % 4 === 0 ? 0.045 : 0.03;
-    fr.face([[u - half, y, o], [u + half, y, o], [u + half, y + RAIL, o], [u - half, y + RAIL, o]], [0, 0, 1], iron);
+    fr.face([[u - half, y, o], [u + half, y, o], [u + half, y + RAIL, o], [u - half, y + RAIL, o]], [0, 0, 1], colors.metal);
   }
   const deep = Math.max(2, Math.round(out / look.bars));
   for (const [u, s] of [[u0 + 0.01, -1], [u1 - 0.01, 1]] as const) {
     for (let k = 0; k < deep; k++) {
       const o = 0.05 + ((out - 0.1) * k) / deep;
-      fr.face([[u, y, o], [u, y, o + 0.06], [u, y + RAIL, o + 0.06], [u, y + RAIL, o]], [s, 0, 0], iron);
+      fr.face([[u, y, o], [u, y, o + 0.06], [u, y + RAIL, o + 0.06], [u, y + RAIL, o]], [s, 0, 0], colors.metal);
     }
   }
   if (look.band) {
-    fr.box("balcony", u0, u1, y + 0.3, y + 0.34, out, iron, { from: out - 0.05, faces: "" });
-    // A curl of iron to every second bar's gap, one up and the next down: two bent bands.
-    const m = Math.round(wide / 0.4);
+    fr.box("balcony", u0, u1, y + 0.3, y + 0.34, out, colors.metal, { from: out - 0.05, faces: "" });
+    const m = Math.round(wide / 0.36);
+    // Lozenges over it, one to every third bar.
     for (let k = 0; k < m; k++) {
-      const [u, up] = [u0 + ((k + 0.5) * wide) / m, k % 2 ? 1 : -1];
-      const curl = [[-0.17, -0.2, 0.024], [-0.13, 0.12, 0.026], [0.02, 0.2, 0.028], [0.12, 0.06, 0.026], [0.03, -0.04, 0.024]] as const;
-      fr.ribbon(curl.map(([x, v, r], i) => { const e = i === 0 || i === 1 || i === 3; return [[u + x - (e ? r : 0), y + 0.62 + up * (v - (e ? 0 : r)), out + 0.004], [u + x + (e ? r : 0), y + 0.62 + up * (v + (e ? 0 : r)), out + 0.004]] as const; }), iron);
+      const u = u0 + ((k + 0.5) * wide) / m;
+      fr.face([[u - 0.13, y + 0.62, out], [u, y + 0.42, out], [u + 0.13, y + 0.62, out], [u, y + 0.82, out]], [0, 0, 1], colors.metal);
     }
   }
   if (look.lamp) fr.box("glow", u0 + 0.2, u1 - 0.2, y + 0.02, y + 0.07, 0.05, colors.glow, { faces: "t" });
@@ -121,24 +118,50 @@ export const GUARD = { from: 0.18, out: 0.28, high: 0.62, side: 0.16 } as const;
 /** The bounds of a guard before a pane, its floor under the window's sill. */
 export const guardBounds = (g: { readonly u0: number; readonly u1: number; readonly y0: number }) => ({ u0: g.u0 - GUARD.side, u1: g.u1 + GUARD.side, y0: g.y0 - 0.2, y1: g.y0 + GUARD.high });
 
+/** How far a curl of a wrought guard goes from its middle along and up, and half its band there (m). */
+const CURL = [[-0.17, -0.15, 0.022], [-0.13, 0.08, 0.024], [0.01, 0.16, 0.024], [0.12, 0.05, 0.024], [0.04, -0.05, 0.02]] as const;
+
+/** Iron curls in a row from `u0` to `u1` round the height `y`, one up and the next down. */
+const curls = (fr: Front, u0: number, u1: number, y: number, out: number, iron: Rgba): void => {
+  const n = Math.round((u1 - u0) / 0.4);
+  for (let k = 0; k < n; k++) {
+    const [u, up] = [u0 + ((k + 0.5) * (u1 - u0)) / n, k % 2 ? 1 : -1];
+    fr.ribbon(CURL.map(([x, v, r], i) => {
+      // Across its way: along the wall on the way up and down, up it over the bend.
+      const [a, b] = i === 2 ? [0, r] : i === 4 ? [0, -r] : i === 3 ? [r, 0] : [-r, 0];
+      return [[u + x + a, y + up * (v + b), out], [u + x - a, y + up * (v - b), out]] as const;
+    }), iron, false, fr.gilded);
+  }
+};
+
 /** A window's guard: a shelf under the sill, a rail and bars before the pane, and what grows in it. */
 export const guard = (fr: Front, g: { readonly u0: number; readonly u1: number; readonly y0: number }, look: BalconyLook, colors: FrontColors, seed: number, lite: boolean): void => {
   const { u0, u1, y0, y1 } = guardBounds(g);
   const { from, out } = GUARD;
   fr.keep("guard", u0, u1, y0, y1, from, out);
-  fr.box("guard", u0, u1, y0, y0 + 0.07, out, colors.metal);
-  fr.box("guard", u0, u1, y1 - 0.06, y1, out, colors.metal, { from: out - 0.05, faces: "tb" });
+  // A wrought one is near black, and keeps its own colour: the neons painted it as pink as a toy's.
+  const iron = look.band ? scaled(colors.metal, 0.5) : colors.metal;
+  fr.box("guard", u0, u1, y0, y0 + 0.07, out, look.band ? colors.stucco : iron);
+  fr.box("guard", u0, u1, y1 - 0.06, y1, out, iron, { from: out - 0.05, faces: "tb" });
   if (lite) return;
-  for (const u of [u0, u1 - 0.05]) fr.box("guard", u, u + 0.05, y0 + 0.07, y1, out, colors.metal, { from, faces: "lr" });
+  for (const u of [u0, u1 - 0.05]) fr.box("guard", u, u + 0.05, y0 + 0.07, y1, out, iron, { from, faces: "lr" });
   const bars = Math.round((u1 - u0) / look.bars);
   for (let k = 1; k < bars; k++) {
     const u = u0 + ((u1 - u0) * k) / bars;
-    fr.box("guard", u - 0.03, u + 0.03, y0 + 0.07, y1 - 0.06, out - 0.01, colors.metal, { from: out - 0.05, faces: "" });
+    if (!look.band) {
+      fr.box("guard", u - 0.03, u + 0.03, y0 + 0.07, y1 - 0.06, out - 0.01, iron, { from: out - 0.05, faces: "" });
+      continue;
+    }
+    const half = k % 4 === 0 ? 0.03 : 0.018;
+    fr.keep("guard", u - half, u + half, y0 + 0.07, y1 - 0.06, out - 0.05, out - 0.01);
+    fr.face([[u - half, y0 + 0.07, out - 0.01], [u + half, y0 + 0.07, out - 0.01], [u + half, y1 - 0.06, out - 0.01], [u - half, y1 - 0.06, out - 0.01]], [0, 0, 1], iron, { meta: fr.gilded });
   }
   if (look.band) {
-    fr.box("guard", u0, u1, y0 + 0.3, y0 + 0.34, out, colors.metal, { from: out - 0.05, faces: "" });
+    fr.face([[u0, y0 + 0.2, out], [u1, y0 + 0.2, out], [u1, y0 + 0.235, out], [u0, y0 + 0.235, out]], [0, 0, 1], iron, { meta: fr.gilded });
+    curls(fr, u0 + 0.06, u1 - 0.06, y0 + 0.5, out + 0.004, iron);
+    // Broad consoles of stone, off the middle, where the pier's tracks have their panel.
     const n = Math.max(2, Math.round((u1 - u0) / 1.4) + 1);
-    for (let k = 0; k < n; k++) scrolled(fr, u0 + 0.12 + ((u1 - u0 - 0.24) * k) / (n - 1), 0.17, y0, 0.3, out * 0.9, colors.stucco);
+    for (let k = 0; k < n; k++) scrolled(fr, u0 + 0.16 + ((u1 - u0 - 0.32) * k) / (n - 1), 0.28, y0, 0.3, out * 0.95, colors.stucco);
   }
   if (look.leaves) leaves(fr, u0, u1, y1 - RAIL, out, look.leaves, seed);
 };

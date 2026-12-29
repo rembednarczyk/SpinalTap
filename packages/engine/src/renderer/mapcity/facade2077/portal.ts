@@ -92,6 +92,8 @@ export const portico = (fr: Front, o: Opening, colors: FrontColors, lite: boolea
   }
   fr.box("beam", mid - long, mid + long, y0, y1, beam.out, colors.stucco, { faces: lite ? "b" : "lrb" });
   fr.box("beam", mid - long - beam.reach, mid + long + beam.reach, y1, top, beam.lip, colors.stucco, { faces: lite ? "b" : "lrtb" });
+  // A phone's frame round the door leaves a strip of the panes behind it to be seen under the beam.
+  if (lite) fr.box("portal", mid - half, mid + half, o.top, y0, 0.03, scaled(colors.stucco, 0.6), { faces: "" });
   frieze(fr, mid - half + 0.04, mid + half - 0.04, y0 + 0.04, y1 - 0.035, beam.out + 0.006);
   // Behind the cartouche the wall is whole again, where the ledge and the old string course end.
   fr.box("beam", mid - r.gap - 0.04, mid + r.gap + 0.04, top, top + r.rise + 0.1, CREST.stand, colors.stone, { faces: lite ? "" : "t" });

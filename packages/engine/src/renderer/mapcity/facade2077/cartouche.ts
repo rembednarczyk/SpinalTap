@@ -73,7 +73,8 @@ const DEPTH = { ground: 0.8, rich: 0.62, field: 0.13, stone: 1.08 } as const;
 export const cartouche = (fr: Front, u: number, y: number, h: number, colors: FrontColors, rich: boolean, lite = false, before = 0): void => {
   const s = h / 2;
   const [a, b] = [0.4 * s, 0.52 * s];
-  const color = colors.stucco;
+  // A small one is a pale stone on a dark wall, or from across the square it was a lamp.
+  const color = rich ? colors.stucco : dimmed(colors.stucco, 1.3);
   const [ground, field] = [dimmed(colors.stucco, rich ? DEPTH.rich : DEPTH.ground), dimmed(colors.stucco, rich ? DEPTH.stone : DEPTH.field)];
   // The ground: the skin's wavy edge, its rim rounded over; before the old string course, which cut it in two.
   const n = lite ? (rich ? 14 : 8) : rich ? 20 : 16;
@@ -121,8 +122,8 @@ export const cartouche = (fr: Front, u: number, y: number, h: number, colors: Fr
   fr.keep("crest", u - wide, u + wide, y - CREST.down * h, y + CREST.up * h, 0, base + CREST.out * s);
 };
 
-/** A door the cartouche goes over: its opening's sides and what stands over it already ends. */
-export interface CrestDoor { readonly u0: number; readonly u1: number; readonly over: number }
+/** A door the cartouche goes over: its opening's sides and what stands over it already ends; `cut`: a plate covers the panes it cut. */
+export interface CrestDoor { readonly u0: number; readonly u1: number; readonly over: number; readonly cut?: boolean }
 
 /** As big as there is room for, as near over the door's middle as the signs leave it, under the window over it; its place is held before the ledge, which breaks round it. */
 export const crestOver = (fr: Front, d: CrestDoor, colors: FrontColors, lite: boolean): boolean => {
@@ -133,11 +134,17 @@ export const crestOver = (fr: Front, d: CrestDoor, colors: FrontColors, lite: bo
     for (let k = 0; k < 29; k++) {
       const u = mid + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.05;
       const y = d.over + 0.04 + down;
-      if (u - half < 0.1 || u + half > fr.w.length - 0.1 || !fr.open(u - half, u + half, y - down, y + up, CREST.stand + CREST.out * h * 0.5)) continue;
+      if (u - half < 0.1 || u + half > fr.w.length - 0.1 || !fr.taken.free(u - half, u + half, y - down, y + up, CREST.stand + CREST.out * h * 0.5)) continue;
+      const plated = d.cut === true && u - half > d.u0 && u + half < d.u1;
+      // The arches beside it have their feet so far in on their panes (`ARCH_FOOT`).
+      const foot = plated ? 0.04 : 0;
+      if (!fr.offGlass(u - half + foot, u + half - foot, y - down, y + up)) continue;
       // Nor over the sill of the window over it.
       if (fr.upper.some((g) => g.u0 - 0.25 < u + half && g.u1 + 0.25 > u - half && g.y0 - 0.12 < y + up && g.y1 > y - down)) continue;
       cartouche(fr, u, y, h, colors, false, lite);
-      fr.taken.hold({ what: "crest", u0: u - half - 0.02, u1: u + half + 0.02, y0: y - down, y1: y + up, from: 0, to: 0.32 });
+      // It stands on a short shelf where the door is plain; its shell goes up between the feet of the arches beside it.
+      if (plated) fr.box("crest", u - half - 0.14, u + half + 0.14, y - down - 0.03, y - down + 0.04, 0.2, dimmed(colors.stucco, 1.3), { faces: lite ? "" : "lrb" });
+      fr.taken.hold({ what: "crest", u0: u - half - 0.02, u1: u + half + 0.02, y0: y - down, y1: plated ? Math.min(y + up, fr.ground[0]!.y1) : y + up, from: 0, to: 0.32 });
       return true;
     }
   }

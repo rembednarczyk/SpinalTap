@@ -36,7 +36,7 @@ export interface WallCode {
   readonly rows: number;
   /** Where in a storey: between the windows, or under their sills. */
   readonly under: boolean;
-  /** A stretch with metal tracks from a field to a panel. */
+  /** A stretch with metal tracks from a field to a panel; with `under`, for none under a sill has them, out of a field that keeps all its motifs. */
   readonly tracks?: boolean;
   /** How many storeys there are over the ground floor, up to 3: where the cornice is. */
   readonly floors: number;

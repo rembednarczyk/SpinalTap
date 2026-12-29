@@ -8,6 +8,7 @@ import { frontColors } from "../src/renderer/mapcity/facade2077/family";
 import { fieldPlan, fieldsOn } from "../src/renderer/mapcity/facade2077/fields";
 import { type Block, Front, shaded } from "../src/renderer/mapcity/facade2077/front";
 import { TRACKS, inserts } from "../src/renderer/mapcity/facade2077/inserts";
+import { STORY } from "../src/renderer/mapcity/facade2077/story";
 import { planFronts2077 } from "../src/renderer/mapcity/facade2077/plan-near";
 import { wornSpots } from "../src/renderer/mapcity/facade2077/spots";
 import { BARE_STATE, CENTER_STATE, wallState } from "../src/renderer/mapcity/facade2077/state";
@@ -50,7 +51,7 @@ describe("the electronics let into the fronts", () => {
       "w67499283 service 6.18:7.2-7.6, tracks 6.23:7.6-8.9",
       "w67499274 service 1.21:5.6-6.2, sensor 6.05:5.59-5.72",
       "w67499276 service 2.54:5.64-6.04, tracks 2.59:4.49-5.64, sensor 1.27:5.51-5.64",
-      "w67499277 belt 1.19:2.95-3.39, service 3.1:6.32-6.72, tracks 3.15:5.02-6.32, channel 0.25:3.76-11.92",
+      "w67499277 belt 1.19:2.95-3.39, service 3.1:6.37-6.77, tracks 3.15:5.81-6.37, channel 0.25:3.76-11.92",
       "w67499278 belt 4.27:3.9-4.34, service 8.04:7.25-7.85, tracks 8.09:6.59-7.25, channel 0.25:4.71-8.08, sensor 1.34:7.56-7.69",
       "w67498732 sensor 1.28:6.95-7.08",
       "w67498732 service 3.59:6.64-7.04, tracks 3.64:6.03-6.64, sensor 1.8:6.95-7.08",
@@ -318,7 +319,8 @@ describe("the marks of a worn wall", () => {
       if (!g) continue;
       const pipe = drainpipes(f).find((p) => p.wall === w);
       const want = 1 + 3 * g.bays + (!pipe ? 0 : pipe.u < w.length / 2 ? 1 : 2);
-      const code = wallAlpha({ state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((v) => wallGrid(f, v)?.rows ?? 0)), tracks: true });
+      // The clinic's come out of a whole field (`STORY`).
+      const code = wallAlpha({ state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((v) => wallGrid(f, v)?.rows ?? 0)), tracks: true, ...(STORY[d.id]?.goat ? { under: true } : {}) });
       const runs = blocks.filter((b) => b.part === "tracks").length;
       const marks: number[] = [];
       for (let i = 0; i < sink.vertexCount; i++) {
@@ -356,7 +358,7 @@ describe("the marks of a worn wall", () => {
     expect(stucco).toBeGreaterThan(100);
     const alphas = Array.from({ length: sink.vertexCount }, (_, i) => sink.colors[4 * i + 3]!);
     expect(alphas).not.toContain(TRACKS);
-    const codes = new Set(clinicCell().fronts.map(({ f, d }) => wallAlpha({ state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((v) => wallGrid(f, v)?.rows ?? 0)), tracks: true })));
+    const codes = new Set(clinicCell().fronts.map(({ f, d }) => wallAlpha({ state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((v) => wallGrid(f, v)?.rows ?? 0)), tracks: true, ...(STORY[d.id]?.goat ? { under: true } : {}) })));
     const runs = built().all.flatMap((b) => b.blocks.filter((x) => x.part === "tracks")).length;
     expect(runs).toBeGreaterThan(8);
     expect(alphas.filter((a) => codes.has(a))).toHaveLength(4 * runs);

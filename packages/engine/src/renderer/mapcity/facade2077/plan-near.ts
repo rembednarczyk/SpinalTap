@@ -175,7 +175,8 @@ const hangOrGuard = (k: Work, bay: number, row: number, look: BalconyLook, bays 
   const { fr } = k;
   const [first, last] = [bay, bay + bays - 1].map((c) => fr.upper.find((x) => x.bay === c && x.row === row));
   if (!first || !last) return;
-  const g = { u0: first.u0, u1: last.u1, y0: first.y0 };
+  // The clinic's a hand's breadth higher: under it a pier has a whole field, its tracks and their panel.
+  const g = { u0: first.u0, u1: last.u1, y0: first.y0 + (look.band ? 0.04 : 0) };
   const b = guardBounds(g);
   if (b.u0 < 0.1 || b.u1 > fr.w.length - 0.1 || !fr.taken.free(b.u0, b.u1, b.y0, b.y1, GUARD.out)) return;
   guard(fr, g, look, k.colors, k.d.layout * 977 + bay * 31 + row * 7 + fr.f.b.look, k.lite);
@@ -296,7 +297,7 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
   const openings = openingsOn(fr, doors);
   for (const o of openings) {
     if (story?.goat) portico(fr, o, colors, lite);
-    else crestOver(fr, { u0: o.u0, u1: o.u1, over: doorOver(d.family, o.top) }, colors, lite);
+    else crestOver(fr, { u0: o.u0, u1: o.u1, over: doorOver(d.family, o.top), cut: o.cut }, colors, lite);
   }
   if (story?.goat) lightbox(fr, colors, lite);
   BUILD[d.family](k);

@@ -213,6 +213,8 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   float rows = mod(places, ${f(WALL_CODE.rows)});
   bool under2 = mod(floor(places / ${f(WALL_CODE.rows)}), 2.0) > 0.5;
   bool tracks = mod(floor(places / ${f(2 * WALL_CODE.rows)}), 2.0) > 0.5;
+  bool whole2 = tracks && under2;
+  under2 = under2 && !tracks;
   float floors = floor(places / ${f(4 * WALL_CODE.rows)});
   float kept = clamp(1.0 - state, 0.0, 1.0);
   float calm = 1.0 - smoothstep(${two(W.calm.from)}, hue.b / max(hue.r, 0.001));
@@ -344,14 +346,14 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
 
   // The net, in whole fields between the windows or under them.
   vec2 fp; vec2 fs; vec2 way;
-  float motif = windows && bays > 0.5 && rows > 0.5 && !${muralPlain("vWorldPos")} ? wearField(q, pane, bay, bays, storey, ground, rows, under2, tracks, fp, fs, way) : 0.0;
+  float motif = windows && bays > 0.5 && rows > 0.5 && !${muralPlain("vWorldPos")} ? wearField(q, pane, bay, bays, storey, ground, rows, under2, tracks && !whole2, fp, fs, way) : 0.0;
   vec2 field = motif > 0.0 ? netField(fp, fs, motif, way, lamp, px, qx, qy) : vec2(1.0, 0.0);
   float off2 = motif > 0.0 ? max(abs(fp.x) - fs.x, abs(fp.y) - fs.y) : 9.0;
   wearWall = 1.0;
   wearDeep = laid.y;
   if (field.y > 0.0) {
     // On one even tone of the coat, seen through the power the night takes off a drawing.
-    float drawn2 = mix(1.0, field.x, mix(1.0, ${f(WALL_NET.calm)}, calm));
+    float drawn2 = mix(1.0, field.x, max(mix(1.0, ${f(WALL_NET.calm)}, calm), mix(1.0, ${f(WALL_NET.warm)}, wearWarm * night * smoothstep(${two(WALL_NET.fine)}, max(px.x, px.y)))));
     k = mix(k, vec3(plain * dusky * pow(drawn2, ${f(FILM.gamma)} / power)), field.y);
     wearDeep = mix(wearDeep, clamp(1.35 - drawn2, 0.0, 1.0), field.y);
   }

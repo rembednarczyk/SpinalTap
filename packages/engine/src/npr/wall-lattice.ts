@@ -12,14 +12,17 @@ export const LATTICE = {
   /** The share of a tile the thread covers. */
   share: 0.062,
   /** How high the sheet is, its rails with it (m). */
-  high: 1.27,
-  /** The rail round it and the thread in it (m). */
-  rail: 0.06,
+  high: 1.15,
+  /** The rail round it, how far in from the edge the thread in it lies, for the ink takes the edge itself, and that thread (m). */
+  rail: 0.1,
+  core: 0.062,
   line: 0.026,
-  /** The lacquer's light by night and by day, of the thread's; the ground's hue and how much of the light hangs before it. */
-  lacquer: [0.46, 0.62],
+  /** The lacquer's light by night and by day, of the thread's, and how much paler than it; the ground's hue by day, and by night how much of the light is on it and how little of the street's own: the lamps made it as light as the ribs. */
+  lacquer: [0.56, 0.62],
+  pale: 0.3,
   ground: "#26384a",
-  breath: [0.16, 0.05],
+  haze: 0.22,
+  breath: [0.82, 0.05],
   /** How dark a rib's shade on the ground is and how far it falls (m). */
   shade: 0.45,
   fall: 0.05,
@@ -49,13 +52,13 @@ vec3 wearLattice(vec2 p, vec2 hs, vec3 c, vec2 lamp, float px, vec2 qx, vec2 qy,
   float thread = smoothstep(${f(L.thread)} - soft, ${f(L.thread)} + min(soft, 0.05), rib) * seen;
   float edge = min(hs.x - abs(p.x), hs.y - abs(p.y));
   float rail = 1.0 - smoothstep(-s, s, edge - ${f(L.rail)});
-  float core = 1.0 - smoothstep(-s, s, abs(hs.y - abs(p.y) - ${f(L.rail / 2)}) - ${f(L.line / 2)});
+  float core = 1.0 - smoothstep(-s, s, abs(hs.y - abs(p.y) - ${f(L.core)}) - ${f(L.line / 2)});
   band = max(band, rail);
   thread = mix(thread, core, rail);
   float lacquer = mix(${f(L.lacquer[1])}, ${f(L.lacquer[0])}, night);
-  vec3 lit = mix(c * vec3(0.86, 1.0, 1.04) * lacquer, mix(c, vec3(1.0), 0.18), thread);
+  vec3 lit = mix(mix(c, vec3(1.0), ${f(L.pale)}) * lacquer, mix(c, vec3(1.0), 0.18), thread);
   float breath = mix(${f(L.breath[1])}, ${f(L.breath[0])}, night);
-  wearGlow = vec4(mix(c * 0.55, lit, band), max(band, breath));
+  wearGlow = vec4(mix(c * ${f(L.haze)}, lit, band), max(band, breath));
   return vec3(${ground}) * (1.0 - ${f(L.shade)} * smoothstep(${f(L.band)} - soft, ${f(L.band)} + soft, over));
 }
 

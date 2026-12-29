@@ -76,8 +76,8 @@ describe("the frames round the windows (ADR-0143, P3a)", () => {
         if (b.to > 0.3 || b.part === "capsule" || b.part === "glow" || b.part === "balcony" || b.part === "guard") continue;
         for (const [k, i] of [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0.5]] as const) {
           const p = { x: b.u0 + 0.002 + (b.u1 - b.u0 - 0.004) * k, y: b.y0 + 0.002 + (b.y1 - b.y0 - 0.004) * i };
-          // A doorway's portal alone lies on panes, on those the doorway cuts, and the net's frieze on its head.
-          if (p.y > f.ground || !((b.part === "portal" || b.part === "transom" || b.part === "frieze") && doorwaysOn(w, f.b.doorways ?? []).length > 0)) expect(shaderGlass(p, meta), say({ f, d }, b)).toBeNull();
+          // A doorway's portal alone lies on panes, on those the doorway cuts, and the net's frieze on its head; a cartouche on the plate over those panes.
+          if (p.y > f.ground || !((b.part === "portal" || b.part === "transom" || b.part === "frieze" || (b.part === "crest" && blocks.some((t) => t.part === "transom" && t.u0 <= b.u0 && t.u1 >= b.u1))) && doorwaysOn(w, f.b.doorways ?? []).length > 0)) expect(shaderGlass(p, meta), say({ f, d }, b)).toBeNull();
         }
       }
     });

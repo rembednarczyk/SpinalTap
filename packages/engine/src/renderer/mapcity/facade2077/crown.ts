@@ -105,7 +105,7 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
 };
 
 /** The net of light all along the clinic's comb, before its posts, the pattern its walls have, drawn by the shader (P3a-3): how far out it hangs and from where over the comb's foot (m). */
-export const NET = { out: 0.415, foot: 0.1 } as const;
+export const NET = { out: 0.415, foot: 0.22 } as const;
 /** Half the clinic's cross and half its arm, and half the board it is lit on (m). */
 export const CROSS = { half: 0.51, arm: 0.12, board: 0.63 } as const;
 /** The clinic's sign: a lit cross on a dark board in a frame, on two legs before the fins, as high as the comb's posts let it; the board keeps it off the lights of the towers behind. */
