@@ -67,11 +67,11 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)", 
     expect([1.8, 1.9].map((x) => turned([her(-x, 35)]) !== null)).toEqual([true, false]);
   });
 
-  it("as it comes within 12 m and its braking way of the point, and where it can stop no more too, backing up to it (G-2235)", () => {
+  it("as it comes within 12 m and its braking way of the point, and not where it can stop no more, or turns there already", () => {
     const at = (s: number, v = 0): number | null => turned([her(0, 43.3)], { s, v });
-    expect([at(27.9), at(28.1), at(39.4), at(39.6)]).toEqual([null, 39.5, 39.5, 39.5]);
+    expect([at(27.9), at(28.1), at(39.4), at(39.6)]).toEqual([null, 39.5, 39.5, null]);
     // 11.2 m to stop from 8 m/s.
-    expect([at(16.7, 8), at(16.9, 8), at(28.2, 8), at(28.4, 8)]).toEqual([null, 39.5, 39.5, 39.5]);
+    expect([at(16.7, 8), at(16.9, 8), at(28.2, 8), at(28.4, 8)]).toEqual([null, 39.5, 39.5, null]);
   });
 
   it("where its car swings clear of what the map has, a hand's breadth off it, and of the cars parked there, and so its way across", () => {

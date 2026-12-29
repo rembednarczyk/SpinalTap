@@ -1,3 +1,4 @@
+import { plantFull } from "./clips/full-lean";
 import { keepHands, poseDown } from "./clips/hands-over-ground";
 import { poseBodyFromClips } from "./clips/body-pose";
 import { type FootfallCount, footfallsOf } from "./footfalls";
@@ -101,6 +102,8 @@ export interface CharacterViewsDeps {
   readonly ragdolls?: Omit<RagdollsDeps, "wall">;
   /** The followed figure goes in and out of this kind of cover on a loop (ADR-0129 stage 1, `cover-preview.ts`). */
   readonly coverPreview?: CoverPreview;
+  /** False: the heroine does not show every bone of the clips that have them (`CharacterRig.full`, G-2252), to compare with (`?ruch=dawny`). */
+  readonly fullMotion?: boolean;
 }
 
 /** What the loading screen waits for and what loads after it (ADR-0057, ADR-0076 stage 4a). */
@@ -250,6 +253,7 @@ export class CharacterViews implements FxActors {
     if (view.kind === "enemy" && view.enforcer) markEnforcer(this.deps.scene, this.deps.materials, rig, name);
     const model = modelChoiceOf(view);
     const lift = (this.deps.lift ?? groundLift)(t.position.x, t.position.y, t.position.z);
+    if (view.kind === "heroine" && this.deps.fullMotion !== false) rig.full = true;
     this.views.set(id, { rig, transform: t, model, name, scan: scanClassOfView(view), lift });
     applyTransform(rig, t, lift);
     const shoulder = carriedShoulder(id, t, this.deps.cameraTarget(), this.views);
@@ -393,7 +397,7 @@ export class CharacterViews implements FxActors {
       // In cover (ADR-0129): its clips over the rig, crouched under them behind a low one.
       v.rig.cover = t.cover ?? null;
       const down = !!t.unconscious || t.grab !== undefined || t.struck !== undefined;
-      const crouch = stepCover(v.rig, rollCrouch(t.crouch ?? 0, v.rig.roll), clock, down);
+      const crouch = stepCover(v.rig, rollCrouch(t.crouch ?? 0, v.rig.roll, v.rig.full), clock, down);
       animateRig(v.rig, t.speed, dt, crouch, { aim: t.aim ?? 0, guard: t.guard ?? 0 }, motion);
       // The legs from the locomotion clips, by the way it moves against its facing (ADR-0090).
       poseLegsFromClips(v.rig, t.position, t.speed, dt, crouch);
@@ -409,6 +413,7 @@ export class CharacterViews implements FxActors {
       animateGrab(v.rig, dt, t, id === followed ? "holder" : "held");
       // Knocked down by a blow (ADR-0125 etap 3b): the fall and the getting up over all of it; the hands out of the ground.
       poseDown(v.rig);
+      if (v.rig.full) plantFull(v.rig, dt);
       // At a car (ADR-0097): seated at the wheel, or getting in or out, from the user's clips.
       if (t.car) poseAtCar(v.rig, t.car);
       else leaveCar(v.rig);

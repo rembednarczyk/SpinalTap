@@ -29,13 +29,17 @@ export interface Cell {
   readonly camera:
     | { readonly from: Place; readonly to: Place; readonly fov?: number }
     /** On a face: so far from the head bone, turned by so many degrees from its front. */
-    | { readonly headOf: Actor; readonly distance: number; readonly angle: number; readonly fov: number };
+    | { readonly headOf: Actor; readonly distance: number; readonly angle: number; readonly fov: number }
+    /** No perspective, from the front: `height` metres in the picture, the floor 5 cm over its lower edge. */
+    | { readonly ortho: true; readonly height: number };
   readonly who: Partial<Readonly<Record<Actor, Stance>>>;
   /** Steps of 1/30 s before the picture: the clip's phase. */
   readonly steps: number;
   readonly face?: Partial<Readonly<Record<Mouth, number>>>;
   /** The figures stay as the last cell left them (a turn round one pose). */
   readonly keep?: boolean;
+  /** The file's own bind pose with the arms let down by so many degrees, in place of the game's clip. */
+  readonly bindArms?: number;
 }
 
 export interface Sheet {
@@ -92,6 +96,22 @@ const turn: Sheet = {
   columns: 4,
   daylight: 1,
   cells: [0, 45, 90, 135, 180, 225, 270, 315].map((a) => ({ ...body(`obrót ${a}°`, a, TALK, a === 0 ? 30 : 0), keep: a > 0 })),
+};
+
+/** Reference views without perspective: sizes read off one view hold in the others. */
+const orthographic: Sheet = {
+  width: 640,
+  height: 1200,
+  columns: 5,
+  daylight: 1,
+  cells: ([["przód", 0], ["trzy czwarte", 45], ["bok prawy", 90], ["tył", 180], ["bok lewy", 270]] as const).map(([label, turned]) => ({
+    label,
+    // The figure turns, not the camera: the light falls the same in every view.
+    camera: { ortho: true, height: 1.85 },
+    who: { badany: { yaw: -turned * DEG } },
+    steps: 30,
+    bindArms: 58,
+  })),
 };
 
 const poses: Sheet = {
@@ -246,6 +266,7 @@ export const bodiesSheet = (count: number): Sheet => {
 export const SHEETS = {
   szybki: [quick],
   obrot: [turn],
+  orto: [orthographic],
   pozy: [poses],
   miny: [faces],
   glowa: [head],

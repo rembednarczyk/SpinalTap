@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2041 Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
+- Ważność: S4 · Zasięg: menu, pamięć karty graficznej
+- Opis: Znalezione w próbie KTX2: scena i podgląd w menu wczytują osobne tekstury Seki; 33,3 MiB dziś, 8,3 MiB z KTX2.
+- Status: naprawione (29.12, 2201 scalony); wcześniej: w PR #2201; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-2246 Lista siatek warstwy blasku rośnie po każdym zdjęciu szyldu
 - Ważność: S4 · Zasięg: nowa gra i wczytanie, wszystkie szyldy
 - Opis: PropViews.despawn nie wywołuje removeIncludedOnlyMesh; na main lista ma 29, 30, 31, 32, 33 wpisy po pięciu cyklach clear(). Zmierzone przez kontrolę #2186, usterka sprzed niej.
