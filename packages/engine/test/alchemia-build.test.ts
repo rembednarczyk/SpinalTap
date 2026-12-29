@@ -10,9 +10,11 @@ import { ALCHEMIA_DRAW, ALCHEMIA_LAMP_KEY, AlchemiaView, BUILD_AHEAD, EYE_JUMP, 
 import { CityKit } from "../src/renderer/city-kit";
 import { GeometrySink, type KitModel, parseCityKit } from "../src/renderer/city-kit-data";
 import { type CityProps, parseCityProps } from "../src/renderer/city-props";
+import { frameSlice } from "../src/renderer/mapcity/frame-slice";
 import { toWorld } from "../src/renderer/mapcity/prop-batch";
 import { bakeRoomDetail } from "../src/renderer/mapcity/room-detail-models";
 import { MeshSink } from "../src/renderer/mesh-sink";
+import { nullRenderer } from "./fixtures/null-renderer";
 
 /**
  * Alchemia built over the frames of a game ahead of the eye (G-2265), not in one of some 400 ms: a slice of work a
@@ -53,13 +55,13 @@ describe("Alchemia built over frames (G-2265)", () => {
 
   /** South of the hall on its axis, `d` m from its middle: the Arkady stands on the other side. */
   const south = (d: number) => ({ x: ALCHEMIA_CENTRE.x, y: 1.6, z: ALCHEMIA_CENTRE.z - d });
-  const setup = (withProps = false) => {
+  const setup = (withProps = false, now: (() => number) | null = () => work / PER_MS) => {
     const scene = new Scene(new NullEngine());
     const materials = new ToonMaterials(scene);
     const kit = new CityKit(scene, materials, null, data, { labels: false });
     const eye = south(1000);
     const box = { kit: kit as CityKit | null, city: true, props: withProps ? props : null };
-    const view = new AlchemiaView({ scene, materials, kit: () => box.kit, city: () => box.city, eye: () => eye, props: () => box.props, now: () => work / PER_MS });
+    const view = new AlchemiaView({ scene, materials, kit: () => box.kit, city: () => box.city, eye: () => eye, props: () => box.props, ...(now ? { now } : {}) });
     const meshes = () => scene.meshes.filter((m) => m.name.startsWith("alchemia"));
     /** A frame of play with the eye at `d` m; the work it did. */
     const frame = (d: number, slice = SLICE): number => {
@@ -138,7 +140,7 @@ describe("Alchemia built over frames (G-2265)", () => {
     expect(meshes()).toHaveLength(3);
   });
 
-  it("is there at once in the first frame, after a jump and in a game stepped by hand, as it was", () => {
+  it("is there at once in the first frame and after a jump, as it was", () => {
     const first = setup();
     first.frame(0);
     expect(first.view.stats.meshes).toBe(3);
@@ -162,7 +164,9 @@ describe("Alchemia built over frames (G-2265)", () => {
     late.box.kit = setup().box.kit;
     late.frame(ALCHEMIA_DRAW - 5);
     expect(late.view.stats.insideTriangles).toBeGreaterThan(0);
-    // By hand nothing is built before it is drawn, then all of it.
+  });
+
+  it("is built by hand's steps only when it is drawn, then all of it", () => {
     const hand = setup();
     hand.frame(NEAR, Infinity);
     hand.frame(NEAR, Infinity);
@@ -255,6 +259,23 @@ describe("Alchemia built over frames (G-2265)", () => {
     box.props = { ...props, models: new Map() };
     frame(0);
     expect([meshes().length, view.goods.shown]).toEqual([3, false]);
+  });
+
+  it("takes the frame's slice from the renderer, all at once in a game stepped by hand, and times it by the machine's clock", () => {
+    const r = nullRenderer();
+    const { alchemia, loading } = r as unknown as { alchemia: AlchemiaView; loading: { stepped: boolean } };
+    const update = vi.spyOn(alchemia, "update");
+    r.frame(1 / 60);
+    r.frame(1);
+    loading.stepped = true;
+    r.frame(1 / 60);
+    expect(update.mock.calls.map(([slice]) => slice)).toEqual([frameSlice(1000 / 60), frameSlice(1000), Infinity]);
+    const { view, frame, meshes } = setup(false, null);
+    frame(NEAR);
+    frame(NEAR, 0);
+    expect(meshes()).toHaveLength(0);
+    frame(NEAR, 1e6);
+    expect([meshes().length, view.stats.meshes]).toEqual([3, 0]);
   });
 
   it("starts anew on a new kit", () => {
