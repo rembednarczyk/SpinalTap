@@ -6324,6 +6324,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
 
+### G-2245 Rozjaśnione łuski karpia Neon Koi po przeskoku zegara
+- Ważność: S4 · Zasięg: ?look=full, najwyżej ok. 17 s
+- Opis: wave() w koi-carp.ts wraca przed przemalowaniem blachy, gdy f.t > 0,5. Skok z trwającej fali prosto w lot (przycięcie klatki, powrót gracza z ponad 170 m) zostawia blask do końca lotu. Zmierzone przez kontrolę #2186. Przy okazji test „goes through no house” w koi-carp-flight.test.ts niczego nie mierzy, bo ryba płynie nad okapami; prawdziwy odstęp 1,06 m od ścian.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2246 Lista siatek warstwy blasku rośnie po każdym zdjęciu szyldu
+- Ważność: S4 · Zasięg: nowa gra i wczytanie, wszystkie szyldy
+- Opis: PropViews.despawn nie wywołuje removeIncludedOnlyMesh; na main lista ma 29, 30, 31, 32, 33 wpisy po pięciu cyklach clear(). Zmierzone przez kontrolę #2186, usterka sprzed niej.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
