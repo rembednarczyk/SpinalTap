@@ -1,0 +1,170 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "3742cf6b79963922cc1248ada39fd84d62f4b58b",
+ "baseline": {
+  "files": 5,
+  "tests": 77,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "WALL_STATE chopina ×3",
+   "file": "packages/sim/src/content/lublin/wall-state.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lublin-wall-state.test.ts > the state of the walls by the district is half the vision's in the middle of the city, the vision's below the Old Town and more in the quarters less looked after: AssertionError: expected { 'shinsekai-7': 0.5, …(7) } to deeply equal { 'shinsekai-7': 0.5, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "4c0c61b33b15bf2e"
+  },
+  {
+   "name": "WALL_STATE targ ×3",
+   "file": "packages/sim/src/content/lublin/wall-state.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lublin-wall-state.test.ts > the state of the walls by the district is half the vision's in the middle of the city, the vision's below the Old Town and more in the quarters less looked after: AssertionError: expected { 'shinsekai-7': 0.5, …(7) } to deeply equal { 'shinsekai-7': 0.5, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "f05429cef95323a8"
+  },
+  {
+   "name": "STATE_EASE ×3",
+   "file": "packages/sim/src/content/lublin/wall-state.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lublin-wall-state.test.ts > the state of the walls by the district is half the vision's in the middle of the city, the vision's below the Old Town and more in the quarters less looked after: AssertionError: kanal: expected undefined to be defined"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "181a90d5c761e345"
+  },
+  {
+   "name": "wall-state.ts:27 argument",
+   "file": "packages/sim/src/content/lublin/wall-state.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 55,
+    "failedFiles": [
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lublin-wall-state.test.ts > the state of the walls by the district is half the vision's in the middle of the city, the vision's below the Old Town and more in the quarters less looked after: AssertionError: niecala: expected +0 to be 0.5 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "6b7d35d8b9faecf0"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0143 P3a-3, ściany mniej zadbanych dzielnic: progi shadera i stanu z obu stron, podłączenia, zabytki",
+  "mutacje": [
+   {
+    "nazwa": "WALL_STATE chopina ×3",
+    "plik": "packages/sim/src/content/lublin/wall-state.ts",
+    "tekst": "  chopina: 0.5,",
+    "zamiana": "  chopina: 1.5,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ]
+   },
+   {
+    "nazwa": "WALL_STATE targ ×3",
+    "plik": "packages/sim/src/content/lublin/wall-state.ts",
+    "tekst": "  targ: 1.3,",
+    "zamiana": "  targ: 3.9,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ]
+   },
+   {
+    "nazwa": "STATE_EASE ×3",
+    "plik": "packages/sim/src/content/lublin/wall-state.ts",
+    "tekst": "STATE_EASE = 30;",
+    "zamiana": "STATE_EASE = 90;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wall-state.ts:27 argument",
+    "plik": "packages/sim/src/content/lublin/wall-state.ts",
+    "tekst": "  for (const { district, bounds: b } of MAP_REACH.near({ minX: x, maxX: x, minZ: z, maxZ: z }, STATE_EASE)) {",
+    "zamiana": "  for (const { district, bounds: b } of MAP_REACH.near({ minX: 0, maxX: x, minZ: z, maxZ: z }, STATE_EASE)) {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/wall-state.ts:27 x → 0",
+     "symbol": "wallStateAt"
+    }
+   }
+  ]
+ }
+}
