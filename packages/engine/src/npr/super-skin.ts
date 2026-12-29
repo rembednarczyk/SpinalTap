@@ -24,9 +24,9 @@ export const SUPER_SKIN = {
   colors: ["#3c4668", "#6a3a4c", "#36585c"],
   /** The rust, and what is oldest of it. */
   rust: "#7a4436",
-  old: 0.6,
-  /** The vision's noise of it: metres of a tile of the streaks and of the patches, their weights; from which sum on it is rust, and old; under a seam so much more, under the wall's top edge, and over so many metres down at the least and at the most. */
-  streak: { size: [1.2, 8], weight: 0.7, patch: 4, patchWeight: 0.35, from: 0.66, old: 0.74, seam: 0.12, top: 0.2, low: -0.06, run: [0.25, 1.3] },
+  old: 0.72,
+  /** The vision's noise of it: metres of a tile of the streaks and of the patches, their weights; from which sum on it is rust, and old; under a seam so much more, under the wall's top edge, over so many metres down at the least and at the most; a plate it runs the least on has `kept` less. */
+  streak: { size: [1.2, 8], weight: 0.7, patch: 4, patchWeight: 0.35, from: 0.66, old: 0.8, seam: 0.05, top: 0.09, low: -0.25, run: [0.25, 1.5], kept: 0.13 },
   /** The night pulls every paint from its grey (`PANE_LOOK.rich`): the rust is so much nearer its own, or it glowed. */
   calm: 0.76,
   /** A cabinet: on one plate in how many, its halves (m), its light over the wall's. */
@@ -89,10 +89,11 @@ vec3 superSkin(vec3 paint, vec2 q, vec2 meta, float dist) {
 #ifdef WORN
   // Rust, thickest under the wall's top edge, then under a seam; how far it runs is each plate's own.
   float eave = step(top - 1.5, row);
-  float run = mix(${f(S.run[0])}, ${f(S.run[1])}, hash(own + 29.0));
-  vec2 p = q + vec2(house * 0.37, house * 0.61);
+  float ran = hash(own + 29.0);
+  float run = mix(${f(S.run[0])}, ${f(S.run[1])}, ran);
+  vec2 p = q + vec2(house * 0.37 + ran * 7.0, house * 0.61 + ran * 13.0);
   float sum = ${f(S.weight)} * texture2D(${WEAR_SAMPLER}, p / vec2(${f(S.size[0])}, ${f(S.size[1])})).g + ${f(S.patchWeight)} * texture2D(${WEAR_SAMPLER}, p / ${f(S.patch)}).r
-    + mix(${f(S.low)}, mix(${f(S.seam)}, ${f(S.top)}, eave), 1.0 - smoothstep(0.0, run, down));
+    + mix(${f(S.low)}, mix(${f(S.seam)}, ${f(S.top)}, eave) - ${f(S.kept)} * (1.0 - ran), 1.0 - smoothstep(0.0, run, down));
   float soft = 0.006 + 0.4 * px;
   float rust = cut(${f(S.from)}, sum, soft);
   skin = mix(skin, ${vec(RUST)} * mix(1.0, ${f(K.old)}, cut(${f(S.old)}, sum, soft)), rust * near);
