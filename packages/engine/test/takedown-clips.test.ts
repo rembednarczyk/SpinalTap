@@ -129,6 +129,22 @@ describe("the takedown from the clips (ADR-0125 etap 3c)", () => {
     expect(r.body.rotation.x).toBeLessThan(0.3);
   });
 
+  it("woken, its hands go under it over a quarter of a second, not at once", () => {
+    const views = setup();
+    const r = rigOf(views, GUARD);
+    views.move(GUARD, at(0.3, 1.2, { unconscious: true }));
+    play(views, 3);
+    views.move(GUARD, at(0.3, 1.2));
+    let [was, most] = [world(r.wristR), 0];
+    play(views, 0.5, () => {
+      const now = world(r.wristR);
+      most = Math.max(most, Vector3.Distance(now, was));
+      was = now;
+    });
+    // In a sixtieth of a second.
+    expect(most).toBeLessThan(0.1);
+  });
+
   it("knocked out again while getting up, it goes down again", () => {
     const views = setup();
     const r = rigOf(views, GUARD);

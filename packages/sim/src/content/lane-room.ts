@@ -8,9 +8,7 @@ import { surfaceY } from "./lublin/terrain";
  * The room a lane's line keeps from the map's solids (G-2163, G-2168). The furniture, the trees and the walls stand where
  * OSM, the orthophoto and the surface model have them; a lane's line and a link between two lanes are the
  * game's own, so they give way: a lane edges towards its street's axis past a trunk at the kerb (`laneLine`), a link takes
- * another of its arcs (`linkArc`). A parked car is the game's too and keeps off the lanes itself (`fits`). So do the walls,
- * fences and hedges (`nearCarLane`, `barrier-room.ts`): they are laid by the lanes, so the lanes cannot read them here, and
- * `lane-clear.test.ts` holds the two apart (G-2204).
+ * another of its arcs (`linkArc`). A parked car is the game's too and keeps off the lanes itself (`fits`).
  */
 
 /** Half the widest car that drives a lane's line, Tessen's patrol car (m). */

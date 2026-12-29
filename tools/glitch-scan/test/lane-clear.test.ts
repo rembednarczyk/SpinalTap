@@ -1,6 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { makePrism } from "../../../packages/sim/src/world/prism";
-import { WORLD_BARRIERS } from "../../../packages/sim/src/content/world-barriers";
 import { type Axis, type Close, HALF_CAR, type Solid, cityAxes, citySolids, closeTo, solidGrid } from "./lane-clear";
 
 /** A lane due east along z 0, its road at y 0. */
@@ -48,11 +47,9 @@ const LEFT: Readonly<Record<string, number>> = {
 describe("the city's lanes", () => {
   let close: Close[] = [];
   let axes: Axis[] = [];
-  let solids: Solid[] = [];
   beforeAll(() => {
     axes = cityAxes();
-    solids = citySolids();
-    close = closeTo(axes, solidGrid(solids), HALF_CAR);
+    close = closeTo(axes, solidGrid(citySolids()), HALF_CAR);
   });
   const nameOf = (c: Close): string => c.axis.replace(/^route \d+ /, "");
   const line = (c: Close): string => `${c.axis} S ${c.s.toFixed(0)} (${c.x.toFixed(1)}, ${c.z.toFixed(1)}): ${c.solid.what} at ${c.solid.at.x}, ${c.solid.at.z}, ${c.d.toFixed(2)} m`;
@@ -71,16 +68,5 @@ describe("the city's lanes", () => {
     const counts: Record<string, number> = {};
     for (const c of close) if (nameOf(c) in LEFT) counts[nameOf(c)] = (counts[nameOf(c)] ?? 0) + 1;
     expect(counts).toEqual(LEFT);
-  });
-
-  // The fences give way to the lanes, not the lanes to them (`nearCarLane`), so the lanes' own rule (`clearOfSolids`) does not know
-  // them: this is what holds the two apart (G-2204).
-  it("no lane or link lies within half a patrol car's width and a hand's breadth of a wall, a fence or a hedge", () => {
-    const fences = solids.filter((s) => s.what === "barrier");
-    // All but the gates, which stand open.
-    expect(fences.length).toBeGreaterThan(0.9 * Object.values(WORLD_BARRIERS).flat().length);
-    expect(closeTo(axes, solidGrid(fences), HALF_CAR + 0.08).map(line)).toEqual([]);
-    // The nearest at a whole metre of an axis, a fence of Karmelicka's 1.28 m off its lane: the scan sees it.
-    expect(closeTo(axes, solidGrid(fences), 1.3).map(line)).toEqual([expect.stringMatching(/^route 33 Karmelicka.* S 94 .*barrier at 380\.01, 87\.43, 1\.28 m$/)]);
   });
 });

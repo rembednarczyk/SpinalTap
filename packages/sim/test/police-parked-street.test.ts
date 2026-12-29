@@ -22,7 +22,7 @@ const CALLS = [
 
 /**
  * Turning faster than this (rad/s) it does not stand behind one: where its way turns back at a point it turns on the spot (G-2186), by
- * 0.53 rad/s, some 135 degrees in 4.6 s on Plac Zamkowy. Held up by one its car turns by 0.12 rad/s at most and comes to rest.
+ * 0.53 rad/s, half round in 4.6 s on Plac Zamkowy. Held up by one its car turns by 0.12 rad/s at most and comes to rest.
  */
 const TURNS = 0.3;
 

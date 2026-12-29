@@ -1,7 +1,8 @@
 import { Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
-import { turnToes } from "../toes-up";
-import { hipsAt, legOver, levelToes, moveAnkle } from "./ground";
+import { toesUp, turnToes } from "../toes-up";
+import { footUnder, hipsAt, legOver, levelToes, moveAnkle } from "./ground";
+import { smooth } from "./lay-frame";
 
 /*
  * The legs of a figure in a death clip (ADR-0090) against the ground. The clip's own legs are thin
@@ -14,14 +15,29 @@ const CALF = 0.07;
 /** The feet are flat to the ground while the hips are over the first share of their standing height, stiff on the shins under the second. */
 const FEET = { flat: 0.75, stiff: 0.45 } as const;
 
-/** Brings each shin and boot up out of the ground, as far as it has to. */
-export const legsOnGround = (rig: CharacterRig): void => {
-  const upright = Math.min(1, Math.max(0, (hipsAt(rig) / rig.legL.position.y - FEET.stiff) / (FEET.flat - FEET.stiff)));
+const uprightOf = (rig: CharacterRig): number => Math.min(1, Math.max(0, (hipsAt(rig) / rig.legL.position.y - FEET.stiff) / (FEET.flat - FEET.stiff)));
+
+/** Brings each shin and boot up out of the ground, as far as it has to; `w` of the way from how the poses under the clip had the feet. */
+export const legsOnGround = (rig: CharacterRig, w = 1): void => {
+  const upright = uprightOf(rig);
+  const [left, right] = toesUp(rig);
   turnToes(rig, 0, 0);
   levelToes(rig, upright);
+  const [l, r] = toesUp(rig);
+  turnToes(rig, left + (l - left) * w, right + (r - right) * w);
   for (const side of [0, 1] as const) {
     const { ankle, boot, lies } = legOver(rig, side);
     const under = Math.max(CALF * lies - ankle, -boot);
-    if (under > 0) moveAnkle(rig, side, new Vector3(0, under, 0));
+    if (under > 0) moveAnkle(rig, side, new Vector3(0, under * w, 0));
   }
+};
+
+/** Getting up, the hands hold the figure while its hips are under the first share of their standing height, and the feet alone over the second. */
+const CARRIED = { hands: 0.7, feet: 0.9 } as const;
+
+/** Getting up, a clip `w` of the way over the figure: as far as its feet carry it the lower one is down on the ground, and neither is ever in it (G-2211). */
+export const riseOnFeet = (rig: CharacterRig, w: number): void => {
+  const carry = smooth((hipsAt(rig) / rig.legL.position.y - CARRIED.hands) / (CARRIED.feet - CARRIED.hands));
+  rig.body.position.y -= Math.max(0, -footUnder(rig)) * carry * w;
+  legsOnGround(rig, w);
 };
