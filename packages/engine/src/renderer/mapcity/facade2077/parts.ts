@@ -68,6 +68,16 @@ export const hood = (fr: Front, kind: Hood, u0: number, u1: number, y: number, c
   fr.keep("hood", u0, u1, foot, foot + HOOD.rise + 0.09, 0, HOOD.out);
 };
 
+/** A phone's hood: its slab's face and the gable's or the segment's over it. */
+export const hoodFace = (fr: Front, kind: Hood, u0: number, u1: number, y: number, color: Rgba): void => {
+  const [out, foot, mid] = [HOOD.out - 0.1, y + HOOD.slab, (u0 + u1) / 2];
+  fr.box("hood", u0, u1, y, foot, out, color, { faces: "" });
+  if (kind === "flat") return;
+  const top = foot + HOOD.rise + 0.06;
+  const w = kind === "arch" ? (u1 - u0) * 0.24 : 0;
+  fr.face([[u0, foot, out], [u1, foot, out], [mid + w, top, out], [mid - w, top, out]], [0, 0, 1], scaled(color, STONE));
+};
+
 /** The bounds of a hood over a frame, for the asking. */
 export const hoodTop = (kind: Hood): number => HOOD.slab + (kind === "flat" ? 0 : HOOD.rise + 0.09);
 

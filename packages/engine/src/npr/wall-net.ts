@@ -25,7 +25,7 @@ export const WALL_NET = {
   /** The belt over the shop fronts, by metres to a pixel of its middle, all of it at once: until when its ribs are whole and when they are gone, and the same of its frame, which is no thinner than so many pixels; and from where to where its drawing gets how much bolder, for the pixels wash it out. */
   belt: { sight: [0.062, 0.085], frame: [0.07, 0.1], least: 1.3, from: [0.02, 0.042], bold: 2.1 },
   /** How much of all of it the calm houses have. */
-  calm: 1.2,
+  calm: 1.75,
   /** The tracks: their steel, how bright, a node's ring (m). */
   steel: [0.72, 0.8, 0.9],
   track: 2.4,

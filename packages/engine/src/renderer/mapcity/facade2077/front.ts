@@ -1,5 +1,5 @@
 import { WALL_DETAIL } from "../../../npr/detail-layers";
-import { WORN_MARK } from "../../../npr/worn-mark";
+import { INSERT_MARK, WORN_MARK } from "../../../npr/worn-mark";
 import type { MeshSink, Rgba } from "../../mesh-sink";
 import { type FacadeFrame, type Wall, frameWallMeta, trimMeta, wallMeta } from "../facade-frame";
 import { type Uv, face } from "../sink-ops";
@@ -51,8 +51,8 @@ export class Front {
   private readonly dz: number;
   /** The surface of all that is built: smooth, stucco and metal told apart by their colour. Corrugated iron on a narrow piece read as old boards. */
   private readonly smooth: Uv;
-  /** A smooth surface the wear leaves in its own colour, without the stucco's grey and streaks: carving and gilding (`WORN_MARK`'s 4). */
-  readonly carved: Uv;
+  /** Gilding: its own colour on whatever house, no stucco on it (`INSERT_MARK.gilt`). */
+  readonly gilded: Uv;
   /** The grooves of sheet metal, for the big plates (`face`'s `paint`). */
   readonly grooved: Uv;
   /** The wall's own, for a stretch of it drawn again. */
@@ -67,7 +67,7 @@ export class Front {
     this.dx = (w.b.x - w.a.x) / w.length;
     this.dz = (w.b.z - w.a.z) / w.length;
     this.smooth = trimMeta(f.style.seed);
-    this.carved = [this.smooth[0], this.smooth[1] + WORN_MARK * 4];
+    this.gilded = [this.smooth[0], this.smooth[1] + WORN_MARK * INSERT_MARK.gilt];
     this.grooved = wallMeta(0, 0, 0, f.style.seed, WALL_DETAIL.metal);
     this.wallMeta = frameWallMeta(f, w);
     this.upper = upperGlass(f, w);

@@ -4,6 +4,7 @@ import type { FacadeDesign, Family, FrontColors, FrontDoor } from "./family";
 import { type Front, shaded } from "./front";
 import { BELTED } from "./inserts";
 import { FRAME_GAP, HOOD, REACH, hood, hoodTop, ribs } from "./parts";
+import { bracket } from "./ornament";
 import { CLEAR } from "./taken";
 
 /** The ground floor of a front of 2077 (ADR-0143, P3a), what a player passes at arm's length: portals round the doors, frames round the shop windows, what fills the strip over them. */
@@ -117,6 +118,9 @@ const risers = (fr: Front): void => {
 /** The least share of a window an arch over it spans. */
 export const ARCH_SHARE = 0.7;
 
+/** How far in from the ends of its stretch an arch has its feet (m): half of what is left between two. */
+const ARCH_FOOT = 0.09;
+
 /** An arch over a shop window in the strip under the cornice, a wave's: as deep as a window's hood, all of it over people's heads. */
 const arch = (fr: Front, u0: number, u1: number, y0: number, y1: number, color: Rgba): void => {
   const n = 10;
@@ -185,7 +189,12 @@ const fascia = (fr: Front, family: Family, colors: FrontColors, cloth: Rgba, bel
       }
     }
     // Also over what a board leaves of a window, where it is most of it: the row of arches goes on past the board.
-    if (family === "wave" && row) for (const [a, b] of spare) if (b - a > ARCH_SHARE * (u1 - u0)) arch(fr, a, b, foot - 0.02, top - 0.1, colors.stucco);
+    if (family === "wave" && row) for (const [a, b] of spare) if (b - a > ARCH_SHARE * (u1 - u0)) {
+      // Off its neighbours, each foot on a console.
+      const [p, q] = [a + ARCH_FOOT, b - ARCH_FOOT];
+      arch(fr, p, q, foot - 0.02, top - 0.1, colors.stucco);
+      for (const u of [p + 0.08, q - 0.08]) bracket(fr, u, 0.17, foot - 0.02, 0.13, foot - 0.02 >= REACH.under ? HOOD.out : REACH.low, colors.stucco);
+    }
     if (family === "order" && whole && row) for (const [a, b] of spare) fr.box("panel", a + 0.1, b - 0.1, foot + 0.06, top - 0.08, 0.05, colors.stucco);
   }
 };
@@ -210,7 +219,7 @@ export const openingsOn = (fr: Front, doors: readonly FrontDoor[]): Opening[] =>
 };
 
 /** How high over a door its own hood or canopy ends (m over its top), as `groundFloor` makes them. */
-export const doorOver = (family: Family, top: number, goat: boolean): number => (goat ? top + 0.17 : family === "order" || family === "comb" ? top + 0.18 + hoodTop("arch") : Math.max(top + 0.28, REACH.under + 0.14) + 0.1);
+export const doorOver = (family: Family, top: number): number => (family === "order" || family === "comb" ? top + 0.18 + hoodTop("arch") : Math.max(top + 0.28, REACH.under + 0.14) + 0.1);
 
 /** Everything on the ground floor but the cornice over it. */
 export const groundFloor = (fr: Front, d: FacadeDesign, bay: number, colors: FrontColors, cloth: Rgba, doors: readonly FrontDoor[]): void => {

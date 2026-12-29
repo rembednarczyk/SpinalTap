@@ -9,11 +9,12 @@ import { crownOutline } from "./crown-outline";
 import { type FacadeDesign, type FrontColors, frontColors } from "./family";
 import { type Block, Front } from "./front";
 import { crestOver } from "./cartouche";
-import { belts, frieze, inserts } from "./inserts";
+import { portico } from "./portal";
+import { belts, inserts } from "./inserts";
 import { mural } from "./mural";
 import { doorOver, groundFloor, openingsOn } from "./openings";
 import { keystone } from "./ornament";
-import { type FrameSize, type Hood, conduit, cornerPilaster, frameBounds, hood, hoodTop, junction, pilaster, ribs, windowFrame } from "./parts";
+import { type FrameSize, type Hood, conduit, cornerPilaster, frameBounds, hood, hoodFace, hoodTop, junction, pilaster, ribs, windowFrame } from "./parts";
 import { STORY } from "./story";
 import { flue, openPane } from "./story-parts";
 import { NO_FRONT, type Overhead, Taken } from "./taken";
@@ -46,7 +47,15 @@ interface Work {
 /** The window's frame, its storey's hood and where they are left out: behind a bay, or cut by what hangs there. */
 const frames = (k: Work, size: FrameSize, hoods: (g: UpperGlass) => Hood | null, metal = false): void => {
   const { fr, colors } = k;
-  if (k.lite) return;
+  if (k.lite) {
+    // A phone's hoods are their faces alone, on the two fronts the story goes to.
+    if (STORY[k.d.id]?.hoods) for (const g of fr.upper) {
+      const b = frameBounds(g, size);
+      const kind = hoods(g);
+      if (kind && fr.taken.free(b.u0, b.u1, b.y1, b.y1 + hoodTop(kind), 0.24)) hoodFace(fr, kind, Math.max(b.u0 - 0.1, 0.02), Math.min(b.u1 + 0.1, fr.w.length - 0.02), b.y1 + 0.04, colors.stucco);
+    }
+    return;
+  }
   const color = metal ? colors.light : colors.stucco;
   for (const g of fr.upper) {
     const b = frameBounds(g, size);
@@ -94,7 +103,7 @@ const middle = (bays: number, wide: number): number => Math.floor((bays - wide) 
 
 const HOODS: readonly (readonly [Hood, Hood])[] = [["triangle", "arch"], ["arch", "triangle"], ["triangle", "triangle"], ["arch", "arch"]];
 /** The first storey's hoods, two by turns, by the layout's ornament. */
-const firstFloor = (d: FacadeDesign) => (g: UpperGlass): Hood | null => (g.row === 1 ? HOODS[d.layout % 4]![g.bay % 2]! : null);
+const firstFloor = (d: FacadeDesign) => (g: UpperGlass): Hood | null => (g.row === 1 ? (STORY[d.id]?.hoods ?? HOODS[d.layout % 4]!)[g.bay % 2]! : null);
 
 /** The comb: fins under the eave, posts with spikes on the ledge, a balcony over the middle. */
 const comb = (k: Work): void => {
@@ -102,7 +111,7 @@ const comb = (k: Work): void => {
   const iron: BalconyLook = { out: 0.85, bars: 0.24 };
   const comp = d.layout % 3;
   const own = STORY[d.id]?.balcony;
-  if (own) hangOrGuard(k, own.bay, own.row, iron);
+  if (own) hangOrGuard(k, own.bay, own.row, { ...iron, bars: 0.12, band: true }, own.bays);
   else if (comp === 0) hang(k, middle(k.bays, 1), 1, 1, iron);
   else if (comp === 1) hang(k, middle(k.bays, 2), 2, 1, iron);
   else {
@@ -159,11 +168,12 @@ const VINES: Readonly<Record<string, readonly string[]>> = { green: ["#2f6b3a", 
 const CLOTHS: readonly string[] = ["#8e2f3c", "#2f5d62", "#5a3f7a", "#7a5a2a"];
 
 /** Hangs a lace's balcony on a bay, as deep as it has room for; where a cable leaves none, a guard over the window's foot, so the rhythm goes on. */
-const hangOrGuard = (k: Work, bay: number, row: number, look: BalconyLook): void => {
-  if ([look.out, SHALLOW].some((out) => hang(k, bay, 1, row, { ...look, out }))) return;
+const hangOrGuard = (k: Work, bay: number, row: number, look: BalconyLook, bays = 1): void => {
+  if ([look.out, SHALLOW].some((out) => hang(k, bay, bays, row, { ...look, out }))) return;
   const { fr } = k;
-  const g = fr.upper.find((x) => x.bay === bay && x.row === row);
-  if (!g) return;
+  const [first, last] = [bay, bay + bays - 1].map((c) => fr.upper.find((x) => x.bay === c && x.row === row));
+  if (!first || !last) return;
+  const g = { u0: first.u0, u1: last.u1, y0: first.y0 };
   const b = guardBounds(g);
   if (b.u0 < 0.1 || b.u1 > fr.w.length - 0.1 || !fr.taken.free(b.u0, b.u1, b.y0, b.y1, GUARD.out)) return;
   guard(fr, g, look, k.colors, k.d.layout * 977 + bay * 31 + row * 7 + fr.f.b.look, k.lite);
@@ -238,10 +248,11 @@ const capsuleFront = (k: Work): void => {
 
 /** The wave: round arches over the shop windows (`openings.ts`), a plain hood over each window of the first storey, a balcony by each end; its crest comes with the roof (P3a-2). */
 const waveFront = (k: Work): void => {
+  const own = STORY[k.d.id]?.hoods;
   const iron: BalconyLook = { out: 0.8, bars: 0.24 };
   for (const bay of [0, k.bays - 1]) hang(k, bay, 1, 1, iron);
   if (k.bays > 5) hang(k, middle(k.bays, 2), 2, 2, { ...iron, out: 0.7 });
-  frames(k, { side: 0.15, head: 0.16, out: 0.08, sill: 0.17 }, (g) => (g.row === 1 ? "flat" : null));
+  frames(k, { side: 0.15, head: 0.16, out: 0.08, sill: 0.17 }, (g) => (g.row === 1 ? (own && g.bay > 0 && g.bay < k.bays - 1 ? own[g.bay % 2]! : "flat") : null));
 };
 
 const CORNICES: Readonly<Record<FacadeDesign["family"], CorniceLook>> = {
@@ -261,6 +272,15 @@ const eaveLine = (fr: Front, colors: FrontColors): void => {
   for (const [a, b] of fr.taken.stretches(0.1, fr.w.length - 0.1, y - 0.08, y, 0.6, 1)) fr.box("glow", a, b, y - 0.07, y - 0.02, 0.26, colors.glow, { from: 0.24, faces: "b" });
 };
 
+/** The body of the clinic's sign, from the wall under the ledge to its plate: a plate so far out hung in the air. */
+const lightbox = (fr: Front, colors: FrontColors, lite: boolean): void => {
+  for (const h of fr.taken.all) if (h.what === "neon") {
+    fr.box("backing", h.u0 + 0.05, h.u1 - 0.05, h.y0 + 0.05, fr.f.ground - 0.04, h.from - 0.005, colors.dark, { faces: lite ? "b" : "lrb" });
+    fr.taken.hold({ what: "sign-box", u0: h.u0, u1: h.u1, y0: h.y0, y1: fr.f.ground - 0.04, from: 0, to: h.from });
+    return;
+  }
+};
+
 const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, index: number, lite: boolean, taken: Taken): Block[] => {
   const g = wallGrid(f, w);
   if (!g) return [];
@@ -272,7 +292,11 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
   // The balconies and the bay first, then the windows' frames round them: the big pieces choose their place.
   // The cartouche over the door before them all: they and the ledge keep off it.
   const openings = openingsOn(fr, doors);
-  const crowned = openings.filter((o) => crestOver(fr, { u0: o.u0, u1: o.u1, over: doorOver(d.family, o.top, story?.goat === true) }, colors, story?.goat === true, lite));
+  for (const o of openings) {
+    if (story?.goat) portico(fr, o, colors, lite);
+    else crestOver(fr, { u0: o.u0, u1: o.u1, over: doorOver(d.family, o.top) }, colors, lite);
+  }
+  if (story?.goat) lightbox(fr, colors, lite);
   BUILD[d.family](k);
   // The arches over a wave's shop windows go on under a neon that breaks the ledge: no console through them.
   ledge(fr, colors, lite, d.family !== "wave");
@@ -284,7 +308,6 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
   if (story?.open) openPane(fr, story.open.u);
   if (d.mural) mural(fr, colors, lite);
   belts(fr, d);
-  for (const o of crowned) if (story?.goat) frieze(fr, o.u0 - 0.1, o.u1 + 0.1, o.top + 0.008, o.top + 0.158, 0.125);
   if (!lite) inserts(fr, g, d, colors);
   (lite ? crownOutline : crown)(fr, f, d, colors, g.bay);
   return fr.blocks;

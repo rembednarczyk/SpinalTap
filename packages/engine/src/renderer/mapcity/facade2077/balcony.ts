@@ -14,6 +14,8 @@ export interface BalconyLook {
   readonly bars: number;
   /** The leaves hung over it, their colours; none without. */
   readonly leaves?: readonly string[];
+  /** A second rail a hand over the floor, rings between it and the bars' feet: wrought, not welded. */
+  readonly band?: true;
   /** A strip of light on the wall over its floor, behind the leaves. */
   readonly lamp?: boolean;
 }
@@ -97,6 +99,15 @@ export const balcony = (fr: Front, u0: number, u1: number, y: number, look: Balc
       fr.face([[u, y, o], [u, y, o + 0.06], [u, y + RAIL, o + 0.06], [u, y + RAIL, o]], [s, 0, 0], colors.metal);
     }
   }
+  if (look.band) {
+    fr.box("balcony", u0, u1, y + 0.3, y + 0.34, out, colors.metal, { from: out - 0.05, faces: "" });
+    const m = Math.round(wide / 0.36);
+    // Lozenges over it, one to every third bar.
+    for (let k = 0; k < m; k++) {
+      const u = u0 + ((k + 0.5) * wide) / m;
+      fr.face([[u - 0.13, y + 0.62, out], [u, y + 0.42, out], [u + 0.13, y + 0.62, out], [u, y + 0.82, out]], [0, 0, 1], colors.metal);
+    }
+  }
   if (look.lamp) fr.box("glow", u0 + 0.2, u1 - 0.2, y + 0.02, y + 0.07, 0.05, colors.glow, { faces: "t" });
   if (look.leaves) leaves(fr, u0, u1, y, out, look.leaves, seed);
 };
@@ -120,6 +131,11 @@ export const guard = (fr: Front, g: { readonly u0: number; readonly u1: number; 
   for (let k = 1; k < bars; k++) {
     const u = u0 + ((u1 - u0) * k) / bars;
     fr.box("guard", u - 0.03, u + 0.03, y0 + 0.07, y1 - 0.06, out - 0.01, colors.metal, { from: out - 0.05, faces: "" });
+  }
+  if (look.band) {
+    fr.box("guard", u0, u1, y0 + 0.3, y0 + 0.34, out, colors.metal, { from: out - 0.05, faces: "" });
+    const n = Math.max(2, Math.round((u1 - u0) / 1.4) + 1);
+    for (let k = 0; k < n; k++) scrolled(fr, u0 + 0.12 + ((u1 - u0 - 0.24) * k) / (n - 1), 0.17, y0, 0.3, out * 0.9, colors.stucco);
   }
   if (look.leaves) leaves(fr, u0, u1, y1 - RAIL, out, look.leaves, seed);
 };

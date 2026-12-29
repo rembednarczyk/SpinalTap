@@ -18,7 +18,7 @@ export const keystone = (fr: Front, u: number, y0: number, y1: number, out: numb
 };
 
 /** A console's side from its top to its foot, in shares of how far out and how high it is: the S of a volute over a small one. */
-const SIDE = [[1, 0], [0.96, 0.24], [0.5, 0.56], [0.38, 0.84], [0.14, 1]] as const;
+const SIDE = [[1, 0], [1, 0.4], [0.6, 0.56], [0.4, 0.84], [0.14, 1]] as const;
 
 /** A stone console under a balcony that stands out `out` at `y`, `wide` across and `high`: within the bounds the balcony keeps. */
 export const scrolled = (fr: Front, u: number, wide: number, y: number, high: number, out: number, color: Rgba): void => {
@@ -47,11 +47,16 @@ export const volutes = (fr: Front, u0: number, u1: number, y: number, out: numbe
   fr.keep("volute", u0 - r * 0.2, u1 + r * 0.2, y - r, y + r, 0, out + 0.04);
 };
 
+/** How wide a lit outline is to the pale threads: as wide, the front had more light than its fiftieth. */
+const LIT_THREAD = 0.56;
+
 /** The net of Lublin as a lattice of light over the clinic's roof: a star, hearts and a ring by turns, one to a square: their outlines lit in `color`, the spokes and the inner rings and the two lines the squares hang between of metal in its colour (`thin`). `lite`: half the corners, no spokes. */
 export const lattice = (fr: Front, part: string, u0: number, u1: number, y0: number, y1: number, out: number, thread: number, color: Rgba, thin: Rgba, first: number, lite: boolean): void => {
   const n = Math.max(1, Math.round((u1 - u0) / (y1 - y0)));
   const [hu, hy] = [(u1 - u0) / (2 * n), (y1 - y0) / 2];
-  for (const y of [y0 + 0.02, y1 - 0.02]) fr.ribbon([[[u0, y - 0.016, out], [u0, y + 0.016, out]], [[u1, y - 0.016, out], [u1, y + 0.016, out]]], thin);
+  // A frame all round, of the threads' pale metal.
+  const rim = (o: number): [number, number, number][] => [[u0 - o, y0 - o, out], [u1 + o, y0 - o, out], [u1 + o, y1 + o, out], [u0 - o, y1 + o, out]];
+  fr.ribbon(rim(-0.028).map((p, i) => [p, rim(0.028)[i]!] as const), thin, true);
   for (let k = 0; k < n; k++) {
     const [cu, cy] = [u0 + (2 * k + 1) * hu, y0 + hy];
     let lit = 0;
@@ -60,7 +65,8 @@ export const lattice = (fr: Front, part: string, u0: number, u1: number, y0: num
       if (lite && l.p.length < 5) continue;
       const p = l.p.filter((_, i) => i % step === 0).map(([x, y]): readonly [number, number] => [cu + x * hu, cy + y * hy]);
       const m = p.length;
-      const half = (thread * l.wide) / 2;
+      const outline = l.closed && l.wide === 1;
+      const half = (thread * l.wide * (outline ? LIT_THREAD : 1)) / 2;
       fr.ribbon(p.map(([x, y], i) => {
         const [a, b] = l.closed ? [p[(i + m - 1) % m]!, p[(i + 1) % m]!] : [p[Math.max(i - 1, 0)]!, p[Math.min(i + 1, m - 1)]!];
         const [q, r] = [[x - a[0], y - a[1]], [b[0] - x, b[1] - y]] as const;
@@ -68,9 +74,9 @@ export const lattice = (fr: Front, part: string, u0: number, u1: number, y0: num
         const [nu, ny] = [-(b[1] - a[1]) / d, (b[0] - a[0]) / d];
         const e = Math.hypot(...r) > 1e-9 ? r : q;
         const w = half * Math.min(1.7, 1 / Math.max(Math.abs((-e[1] * nu + e[0] * ny) / (Math.hypot(...e) || 1)), 0.4));
-        if (l.closed && l.wide === 1) lit += Math.hypot(...r) * 2 * half;
+        if (outline) lit += Math.hypot(...r) * 2 * half;
         return [[x - nu * w, y - ny * w, out], [x + nu * w, y + ny * w, out]] as const;
-      }), l.closed && l.wide === 1 ? color : thin, l.closed);
+      }), outline ? color : thin, l.closed);
     }
     fr.keep(part, cu - hu, cu + hu, y0, y1, out - 0.005, out);
     // As much light as its threads cover, no more.

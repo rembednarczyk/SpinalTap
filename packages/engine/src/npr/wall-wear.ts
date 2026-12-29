@@ -61,6 +61,8 @@ export const WALL_WEAR = {
   beltAt: 3.8,
   /** And its hue by night, turned by what those windows spill on the blocks round it: without it it was bluer than its house; the silver one has its own. */
   beltHue: [1.2, 0.95, 1],
+  /** Gilding: how much of its colour it keeps, and how much more by night. */
+  gilt: [0.9, 1.7],
   /** The stucco: how much of a grey as bright as the house is in it, how much of the noise, and how much lighter it is by night; the plinth band by `band`. On a phone a frame is only painted round a window, by the neons: the wear keeps so far off the pane (m), and by night the frame has this light in place of the coat (`phone`), and under the cornice so much of the dark strokes (`eaves`). */
   stucco: { grey: 0.35, from: 0.82, more: 0.36, size: 6, night: 1.55, phone: 1.65, eaves: 0.72, band: 1.2, keep: 0.19 },
   /** By day the sun burns plaster and stucco to one white: the plaster a tone down, the stucco less; and what brings a stucco darker than its wall back over it; the brick a tone down too. In the shade the plaster keeps its tone, and the stucco and the brick are lighter: a brick so much of the plaster at the least, `warm` of a warm one, its joints lighter by as much as the brick is. */
@@ -225,6 +227,12 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   if (storey < 0.05 && more > ${f(INSERT_MARK.belt - 0.5)}) {
     // The belt of the net over the shop fronts, on the wall's own even tone.
     vec2 at = q - vec2(${f(INSERT_UV.step)} * (floor(q.x / ${f(INSERT_UV.step)}) + 0.5), ${f(INSERT_UV.high)});
+    if (more > ${f(INSERT_MARK.gilt - 0.5)}) {
+      // Gilding keeps its own hue under the neons, as the brick does.
+      wearBare = 1.0;
+      wearBrick = albedo;
+      return wearLight(vec3(${f(W.gilt[0])}) * mix(1.0, ${f(W.gilt[1])}, night), power, night) * albedo;
+    }
     if (more > ${f(INSERT_MARK.teeth - 0.5)}) {
       // The teeth under a cornice: a lit face over a dark gap, from afar their mean.
       float gapT = abs(fract(q.x / ${f(TEETH.step)}) - 0.5) - ${f(TEETH.share / 2)};
