@@ -8,12 +8,11 @@ import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterModels } from "../src/renderer/character-models";
 import { CharacterViews } from "../src/renderer/character-views";
 import { buildCivilian } from "../src/renderer/characters";
-import { crowdLook } from "../src/renderer/crowd-look";
 import { Loadouts } from "../src/renderer/loadout";
 import { BONE_OF } from "../src/renderer/model-accessories";
 import { skinMultiplier } from "../src/renderer/model-dress";
 import { type CharacterModelManifest, ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
-import { BACKGROUND_VARIANTS, type ModelVariant, OWN_LOOK, VARIANTS_PER_FILE, VariantBudget, backgroundLookOf, backgroundVariantOf, type VariantDress, variantOf, variantText } from "../src/renderer/model-variant";
+import { BACKGROUND_VARIANTS, OWN_LOOK, VARIANTS_PER_FILE, VariantBudget, backgroundLookOf, backgroundVariantOf, variantOf, variantText } from "../src/renderer/model-variant";
 import { WeaponMounts } from "../src/renderer/weapon-mount";
 import { readModelFile, serveModels } from "./game-models";
 
@@ -332,15 +331,6 @@ describe("background looks of fighters (user notes of 25.11, the gangs' groups)"
     expect(bags(true)).toEqual([]);
   });
 
-  it("nor a backpack on the body of mori.vrm, whose sleeve goes through it as she turns; the rest of her look stays (G-2149)", () => {
-    for (const id of ids) {
-      const [on, other] = [backgroundLookOf(id, "civilian", false, "./models/mori.vrm"), backgroundLookOf(id, "civilian", false, "./models/memori.vrm")];
-      expect(on).toEqual({ ...other, accessories: other.accessories.filter((a) => a.id !== "bag") });
-      expect(backgroundLookOf(id, "civilian", false, "mori.vrm")).toEqual(on);
-      expect(other).toEqual(variantOf(id));
-    }
-  });
-
   it("keeps a fighter's other accessories, colours and figure as the variant's", () => {
     for (const id of ids) {
       const armed = backgroundLookOf(id, "ganger", true);
@@ -353,23 +343,5 @@ describe("background looks of fighters (user notes of 25.11, the gangs' groups)"
   it("ages only the street's people, never a fighter", () => {
     expect(ids.some((id) => backgroundLookOf(id, "civilian", false).figure.stoop > 0)).toBe(true);
     for (const id of ids) expect(backgroundLookOf(id, "civilian", true).figure.stoop).toBe(0);
-  });
-});
-
-describe("the backpack's fifth colour (G-2149)", () => {
-  const cast = (GAME as unknown as { cast: Record<string, { variant?: number; dress?: VariantDress }> }).cast;
-  const looks = [...Object.values(cast).map((c) => variantOf(c.variant ?? 0, c.dress)), ...Array.from({ length: BACKGROUND_VARIANTS + 1 }, (_, i) => variantOf(i))];
-  const hashOf = (v: unknown): number => [...JSON.stringify(v)].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0, 0x811c9dc5);
-
-  it("rolls nothing else of anyone anew: the cast, the street's looks and the crowd are as with four, but for the pack's colour", () => {
-    // Worked out on the code before it.
-    expect(hashOf(looks.map((v) => ({ ...v, accessories: v.accessories.map((a) => (a.id === "bag" ? a.id : a)) })))).toBe(2025411947);
-    expect(hashOf(Array.from({ length: 300 }, (_, i) => crowdLook(i * 7919)).map((l) => ({ ...l, colors: { ...l.colors, bag: "" } })))).toBe(3054377666);
-  });
-
-  it("the same people wear a pack as before: Hina in cherry, Nao in graphite, three looks of the street", () => {
-    const colour = (v: ModelVariant): string | undefined => v.accessories.find((a) => a.id === "bag")?.color;
-    expect(Object.entries(cast).flatMap(([who, c]) => colour(variantOf(c.variant ?? 0, c.dress)) ? [[who, colour(variantOf(c.variant ?? 0, c.dress))]] : [])).toEqual([["hina", "#5a1f2a"], ["nao", "#45474d"]]);
-    expect(Array.from({ length: BACKGROUND_VARIANTS + 1 }, (_, i) => i).filter((i) => colour(variantOf(i)))).toEqual([4, 6, 14]);
   });
 });

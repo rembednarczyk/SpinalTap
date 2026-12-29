@@ -56,7 +56,7 @@ export interface SessionHooks {
   askStart(): () => boolean;
   /** For work of the running game that ends later: the answer tells whether that game still runs (`SessionFlow.thisGame`). */
   thisGame(): () => boolean;
-  /** An error cut a step of the running game or a command to it short (`SessionLoop.broken`, G-2180). */
+  /** An error cut a step of the running game short (`SessionLoop.broken`, G-2180). */
   broken(): boolean;
 }
 
@@ -244,9 +244,8 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
     thisGame: s.thisGame,
     enabled: () => ui.getState().settings.autosave,
     // In control (no panel, menu, breach or kiosk) or paused from there, out of combat, alive,
-    // the story not over. A phone player often pauses before switching apps. Nor over the last good save once
-    // no picture gets through and that stopped the game: a load would end the same (G-2190).
-    safe: () => ui.getState().stopped === null && (s.inControl() || s.screen() === "paused") && canSave() && !hud.inCombat && !sim().session.gameOver && (sim().player()?.health?.current ?? 0) > 0,
+    // the story not over. A phone player often pauses before switching apps.
+    safe: () => (s.inControl() || s.screen() === "paused") && canSave() && !hud.inCombat && !sim().session.gameOver && (sim().player()?.health?.current ?? 0) > 0,
     airborne,
     broken: s.broken,
     write: (slot) => saves.write(slot),

@@ -4,18 +4,16 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { Worker } from "node:worker_threads";
 import { DECODER_DIR, buildDecoder } from "./decoder.ts";
-import type { EncodeJob, Encoded } from "./encode.ts";
-import { type Glb, keptImages, mipmapped, readGlb, viewOf, withKtx2, writeGlb } from "./glb.ts";
-import { type Format, encodingSha } from "./options.ts";
+import type { EncodeJob, Encoded, Format } from "./encode.ts";
+import { type Glb, keptImages, readGlb, viewOf, withKtx2, writeGlb } from "./glb.ts";
 
 const HELP = `Wypiek tekstur postaci do KTX2 (UASTC) obok plików gry: siatki, morphy, materiały i rozszerzenia VRM bez zmian (ADR-0076).
 Użycie: pnpm wypiek:ktx2 [plik.vrm…] [--out <katalog>] [--etc1s-ubrania] [--watki N]
         pnpm wypiek:ktx2 --dekoder
-Wejście: bez plików wszystkie packages/app/public/models/*.vrm; plecak osobno: packages/app/public/garments/backpack.glb
-  --out packages/app/public/garments/ktx2; --etc1s-ubrania koduje ubrania w ETC1S (tylko do porównania:
+Wejście: bez plików wszystkie packages/app/public/models/*.vrm; --etc1s-ubrania koduje ubrania w ETC1S (tylko do porównania:
   gra nie ma jego transkodera).
 Wyjście: <katalog>/<plik>.vrm (domyślnie packages/app/public/models/ktx2, w repozytorium) i raport.json: skrót pliku źródłowego
-  oraz opcji i wersji kodera (test w CI pada, gdy plik albo kodowanie zmieni się bez wypieku), bajty, MiB w karcie, PSNR;
+  (test w CI pada, gdy plik zmieni się bez wypieku), bajty, MiB w karcie, PSNR;
   --dekoder odtwarza dekoder gry w packages/app/public/ktx2 z przypiętego @babylonjs/ktx2decoder.
 Kody: 0 w porządku, 2 zły argument albo plik.`;
 
@@ -65,7 +63,7 @@ export const bakeModels = async (files: readonly string[], out: string, clothFor
   const glbs = new Map(files.map((f) => [f, readGlb(readFileSync(f))]));
   const tasks = [...glbs].flatMap(([file, glb]) => {
     const cloth = clothImages(glb);
-    return keptImages(glb.gltf).map((image): Task => ({ file, image, job: { png: new Uint8Array(viewOf(glb, glb.gltf.images![image]!.bufferView!)), format: cloth.has(image) ? clothFormat : "uastc", mipmaps: mipmapped(glb.gltf, image) } }));
+    return keptImages(glb.gltf).map((image): Task => ({ file, image, job: { png: new Uint8Array(viewOf(glb, glb.gltf.images![image]!.bufferView!)), format: cloth.has(image) ? clothFormat : "uastc" } }));
   });
   const encoded = await encodeAll(tasks, threads);
   mkdirSync(out, { recursive: true });
@@ -80,7 +78,7 @@ export const bakeModels = async (files: readonly string[], out: string, clothFor
     });
     const mib = (bytes: (t: (typeof textures)[number]) => number): number => Number((textures.reduce((s, t) => s + bytes(t), 0) / 2 ** 20).toFixed(2));
     const source = readFileSync(file);
-    const row = { file: basename(file), sha256: sha256(source), encoding: encodingSha(textures.map((t) => t.format)), before: source.length, after: baked.length, rgbaMiB: mib((t) => t.width * t.height * 4), blockMiB: mib((t) => blockBytes(t.width, t.height)), textures };
+    const row = { file: basename(file), sha256: sha256(source), before: source.length, after: baked.length, rgbaMiB: mib((t) => t.width * t.height * 4), blockMiB: mib((t) => blockBytes(t.width, t.height)), textures };
     report.push(row);
     const worst = textures.filter((t) => t.psnr !== null).sort((a, b) => a.psnr! - b.psnr!)[0];
     console.log(`${row.file}: ${(row.before / 1e6).toFixed(2)} -> ${(row.after / 1e6).toFixed(2)} MB, w karcie ${row.rgbaMiB} -> ${row.blockMiB} MiB, najniższy PSNR ${worst?.psnr ?? "-"} dB (${worst?.name ?? "-"})`);

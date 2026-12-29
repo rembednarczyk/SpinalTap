@@ -34,7 +34,7 @@ Najpierw idzie bieg bazowy wszystkich testów pliku bez mutacji. Test, który ju
 ```
 
 - `plik` i `testy` to ścieżki od katalogu głównego (pliki albo katalogi Vitesta). `testy` mutacji nadpisują `testy` pliku.
-- Bez `testy` (ani w mutacji, ani w pliku) narzędzie bierze testy powiązane z mutowanym plikiem, wybrane jak `pnpm test:related --max 40` w kopii commitu (ADR-0122 P21). Postęp wypisuje ich liczbę (`testy powiązane: n`), a `mutate.json` ich listę w `tests` wiersza. Plik bez testów powiązanych daje `brak-testów`: podaj wtedy `testy`. Przykład: `docs/mutacje/adr0122-e13.json`.
+- Bez `testy` (ani w mutacji, ani w pliku) narzędzie bierze testy powiązane z mutowanym plikiem, wybrane jak `pnpm test:related` w kopii commitu (ADR-0122 P21). Postęp wypisuje ich liczbę (`testy powiązane: n`), a `mutate.json` ich listę w `tests` wiersza. Plik bez testów powiązanych daje `brak-testów`: podaj wtedy `testy`. Przykład: `docs/mutacje/adr0122-e13.json`.
 - `tekst` musi wystąpić w pliku dokładnie raz, z wcięciem i `\n` w JSON-ie. Inaczej narzędzie nic nie uruchamia i wypisuje, ile razy go znalazło.
 - `oczekiwanie` przyjmuje `pada` (domyślnie) albo `przechodzi` (mutacja równoważna, której testy nie mają widzieć).
 - Przykład z prawdziwą mutacją ADR-0120 E2 i mutacjami miary samego narzędzia: `docs/mutacje/adr0122-e3.json`.

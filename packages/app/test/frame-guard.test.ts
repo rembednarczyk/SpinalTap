@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CRASH_NOTICE_MS, throwLater } from "../src/crash-watch";
-import { STOP_AFTER_FRAMES, STOP_AFTER_MS, guardFrames } from "../src/frame-guard";
+import { CRASH_NOTICE_MS } from "../src/crash-watch";
+import { STOP_AFTER_FRAMES, STOP_AFTER_MS, guardFrames, throwLater } from "../src/frame-guard";
 
 /** The page's frames past an error (G-2180): the clock and what each frame does by hand. */
 const guarded = () => {

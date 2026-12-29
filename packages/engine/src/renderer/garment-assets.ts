@@ -73,7 +73,7 @@ const translationOf = (inverseBind: Matrix): [number, number, number] => {
 };
 
 /** The garment file's geometry, read off the mesh the glTF loader made. */
-export const readTemplate = (mesh: Mesh, skeleton: Skeleton): GarmentGeometry => {
+const readTemplate = (mesh: Mesh, skeleton: Skeleton): GarmentGeometry => {
   const read = (kind: string) => Float32Array.from(mesh.getVerticesData(kind) ?? []);
   const bones = skeleton.bones;
   return {
