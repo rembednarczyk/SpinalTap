@@ -97,20 +97,25 @@ const okno = async (nazwa, sekundyGry) => {
   console.log(nazwa, JSON.stringify({ ...W[nazwa], post: W[nazwa].post.length })); zapis();
 };
 await na(531, -53, -Math.PI / 2);
-await sterta('sterta-rynek');
+if (process.env.STERTA) await sterta('sterta-rynek');
 if (tryb === 'zywe') { const { profile } = await cdp.send('HeapProfiler.stopSampling'); writeFileSync(join(out, 'zywe.heapprofile'), JSON.stringify(profile));
   writeFileSync(join(out, 'bufory.json'), JSON.stringify(await page.evaluate(() => __buf.filter((x) => x[0].deref()).map((x) => [x[1], x[2]])))); await b.close(); s.close(); process.exit(0); }
 if (tryb === 'zrzut') await zrzut('rynek.heapsnapshot');
-else await okno('postoj', 20);
+const OKNA = (process.env.OKNA ?? 'marsz').split(','); if (OKNA.includes('postoj')) await okno('postoj', 20);
+if (OKNA.includes('marsz')) {
 await na(270, -81, Math.PI / 2);
 await page.evaluate(() => { window.__trasa = { i: 0, pkt: [[330, -83], [360, -85], [372, -86], [412, -100], [430, -100], [448, -96], [466, -92], [484, -92], [502, -78], [520, -64], [538, -64], [556, -64], [538, -64], [520, -64], [502, -78], [484, -92], [466, -92], [448, -96], [430, -100], [412, -100], [372, -86], [360, -85], [330, -83], [270, -81]] }; });
 await okno('marsz', +czas);
 await page.evaluate(() => { window.__trasa = null; });
+}
+if (OKNA.includes('jazda')) {
 await na(150, -96, Math.PI / 2);
 await page.evaluate(() => { window.__jazda = { v: 14, i: 0, pkt: [[270, -81], [330, -83], [400, -88], [470, -88], [530, -64], [600, -64], [530, -64], [470, -88], [400, -88], [330, -83], [270, -81], [150, -96]] }; });
 await okno('jazda', +(process.env.JAZDA ?? 40));
 await page.evaluate(() => { window.__jazda = null; });
+}
+
 await page.evaluate(() => { window.__trasa = null; });
-await sterta('sterta-po-marszu');
+if (process.env.STERTA) await sterta('sterta-po-marszu');
 if (tryb === 'zrzut') await zrzut('marsz.heapsnapshot');
 await b.close(); s.close();

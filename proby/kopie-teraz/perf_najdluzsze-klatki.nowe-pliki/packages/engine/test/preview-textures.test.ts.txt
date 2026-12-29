@@ -1,0 +1,61 @@
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { type BaseTexture, Scene } from "../src/babylon";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { modelBytesOf } from "../src/renderer/model-bytes";
+import { ModelLibrary } from "../src/renderer/model-library";
+import { serveModels } from "./game-models";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+const SEKI = { url: "seki.vrm" };
+
+/**
+ * The game's scene and the menu's preview both dress Seki on one engine (ADR-0015); her textures lay in the card twice, 33 MiB
+ * each time (G-2041).
+ */
+const twoScenes = () => {
+  serveModels();
+  const engine = new NullEngine();
+  modelBytesOf(engine).share([SEKI.url]);
+  const library = () => {
+    const scene = new Scene(engine);
+    return { scene, library: new ModelLibrary(scene, new ToonMaterials(scene), modelBytesOf(engine)) };
+  };
+  return { engine, game: library(), menu: library() };
+};
+const inCard = (textures: readonly BaseTexture[]) => textures.map((t) => t.getInternalTexture());
+
+describe("Seki's textures in the game and in the menu (G-2041)", () => {
+  it.each([
+    ["asked for at once", false],
+    ["the menu's after the game's are in", true],
+  ])("are in the card once, %s", async (_, later) => {
+    const { engine, game, menu } = twoScenes();
+    const first = game.library.texturesOf(SEKI);
+    if (later) await first;
+    const [a, b] = await Promise.all([first, menu.library.texturesOf(SEKI)]);
+    expect(a.length).toBeGreaterThan(5);
+    expect(inCard(b)).toEqual(inCard(a));
+    expect(new Set(inCard(a)).size).toBe(a.length);
+    const kept = new Set(inCard(a));
+    expect(engine.getLoadedTexturesCache().filter((t) => t.url.startsWith("data:") && !kept.has(t))).toEqual([]);
+    engine.dispose();
+  });
+
+  it.each(["game", "menu"] as const)("stay for the other scene when the %s's goes", async (goes) => {
+    const s = twoScenes();
+    const [a, b] = await Promise.all([s.game.library.texturesOf(SEKI), s.menu.library.texturesOf(SEKI)]);
+    const cards = inCard(a);
+    const held = () => cards.filter((t) => s.engine.getLoadedTexturesCache().includes(t!)).length;
+    s[goes].scene.dispose();
+    expect(held()).toBe(cards.length);
+    expect(inCard(goes === "game" ? b : a)).toEqual(cards);
+    s[goes === "game" ? "menu" : "game"].scene.dispose();
+    expect(held(), "and go with it").toBe(0);
+    s.engine.dispose();
+  });
+});

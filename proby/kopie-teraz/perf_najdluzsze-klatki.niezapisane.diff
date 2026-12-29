@@ -1,0 +1,98 @@
+diff --git a/packages/engine/src/renderer/model-bounds.ts b/packages/engine/src/renderer/model-bounds.ts
+index 875cbe466..cddce631f 100644
+--- a/packages/engine/src/renderer/model-bounds.ts
++++ b/packages/engine/src/renderer/model-bounds.ts
+@@ -1,4 +1,5 @@
+ import { type AbstractMesh, type AssetContainer, LoadAssetContainerAsync, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
++import { fileNumberOf } from "./model-bytes";
+ import { roomAsOf, roomToMove } from "./pose-room";
+ 
+ /**
+@@ -9,14 +10,33 @@ import { roomAsOf, roomToMove } from "./pose-room";
+ 
+ const refreshOf = (): Mesh["refreshBoundingInfo"] => MeshClass.prototype.refreshBoundingInfo;
+ 
+-let filesOfBytes = 0;
+-
+ /**
+  * Where a file's textures are kept in Babylon's cache, which a file given as bytes has no address for. Babylon makes one up
+  * by `Math.random`, and a page that starts its chance over (the character preview, the arena) got the last file's textures
+- * for the next one's (G-2123); so the files are counted.
++ * for the next one's (G-2123); so the files are counted. The cache is the engine's: a file two of its scenes read (Seki in
++ * the game and in the menu) has one address, and its textures are in the card once (G-2041).
++ */
++const addressOf = (source: Uint8Array): string => `bytes-${fileNumberOf(source.buffer)}/`;
++
++/** The last load of each address under way on an engine. */
++const UNDER_WAY = new WeakMap<object, Map<string, Promise<unknown>>>();
++
++/**
++ * One load of an address at a time: the second finds the first's textures whole. Babylon would hang it on a texture still on
++ * its way for good, should that one fail.
+  */
+-const addressOf = (source: string | Uint8Array): { rootUrl?: string } => (typeof source === "string" ? {} : { rootUrl: `bytes-${++filesOfBytes}/` });
++const inTurn = async <T>(engine: object, address: string, load: () => Promise<T>): Promise<T> => {
++  let loads = UNDER_WAY.get(engine);
++  if (!loads) UNDER_WAY.set(engine, (loads = new Map()));
++  const before = loads.get(address);
++  const mine = before ? before.then(load, load) : load();
++  loads.set(address, mine);
++  try {
++    return await mine;
++  } finally {
++    if (loads.get(address) === mine) loads.delete(address);
++  }
++};
+ 
+ /** Loads a glTF file without the boxes of its skinned meshes: `boxSkinnedMeshes` measures them when they are wanted. */
+ export const loadUnboxed = async (source: string | Uint8Array, scene: Scene, pluginExtension: string | undefined): Promise<AssetContainer> => {
+@@ -27,7 +47,10 @@ export const loadUnboxed = async (source: string | Uint8Array, scene: Scene, plu
+       return this.skeleton ? this : refreshOf().apply(this, of);
+     };
+   };
+-  const container = await LoadAssetContainerAsync(source, scene, { ...addressOf(source), pluginExtension, pluginOptions: { gltf: { onMeshLoaded: hold } } });
++  const options = { pluginExtension, pluginOptions: { gltf: { onMeshLoaded: hold } } };
++  const rootUrl = typeof source === "string" ? null : addressOf(source);
++  const load = (): Promise<AssetContainer> => LoadAssetContainerAsync(source, scene, { ...(rootUrl ? { rootUrl } : {}), ...options });
++  const container = await (rootUrl ? inTurn(scene.getEngine(), rootUrl, load) : load());
+   for (const mesh of held) Reflect.deleteProperty(mesh, "refreshBoundingInfo");
+   return container;
+ };
+diff --git a/packages/engine/src/renderer/model-bytes.ts b/packages/engine/src/renderer/model-bytes.ts
+index 929a31c87..bb9a935d1 100644
+--- a/packages/engine/src/renderer/model-bytes.ts
++++ b/packages/engine/src/renderer/model-bytes.ts
+@@ -8,6 +8,21 @@ interface Download {
+   settled: boolean;
+ }
+ 
++let files = 0;
++const FILE_OF = new WeakMap<ArrayBufferLike, number>();
++
++/**
++ * The number of the file these bytes are: one for all copies `ModelBytes` gives of a download, so two scenes that read it
++ * keep one set of its textures in the card (G-2041); any other bytes are a file of their own.
++ */
++export const fileNumberOf = (bytes: ArrayBufferLike): number => FILE_OF.get(bytes) ?? ++files;
++
++/** `bytes`, known as the file `of` is. */
++const numbered = (bytes: ArrayBuffer, of: ArrayBuffer = bytes): ArrayBuffer => {
++  FILE_OF.set(bytes, fileNumberOf(of));
++  return bytes;
++};
++
+ /**
+  * The model files' bytes on their way, one download per file for every `ModelLibrary` on an engine
+  * (G-808): the game's scene and the menu's preview (ADR-0015) both dress Seki and hold the same
+@@ -35,9 +50,9 @@ export class ModelBytes {
+     if (known) {
+       known.readers++;
+       this.forgetIfDone(url, known);
+-      return known.bytes.then((b) => b.slice(0));
++      return known.bytes.then((b) => numbered(b.slice(0), b));
+     }
+-    const download: Download = { bytes: source(url), readers: 1, shared: this.owed.delete(url), settled: false };
++    const download: Download = { bytes: source(url).then((b) => numbered(b)), readers: 1, shared: this.owed.delete(url), settled: false };
+     this.downloads.set(url, download);
+     download.bytes.then(
+       () => {
