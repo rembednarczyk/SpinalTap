@@ -9,9 +9,9 @@ export const KOI_GLOW = {
   /** The define of the programs that show it: the looks with the neons and with the carp. */
   define: "KOI_GLOW",
   uniforms: ["koiGlowFrom", "koiGlowTo"],
-  /** How far it reaches a wall and the street (m), and how strong it is there next to the grid's. */
-  wall: { reach: 11, power: 1.6 },
-  street: { reach: 11, power: 2.6 },
+  /** How far it reaches a wall and the street (m), and how strong it is there: on a wall in the grid's light, on the stone in the picture's. */
+  wall: { reach: 14, power: 2.4 },
+  street: { reach: 9, power: 0.17 },
   /** Its red and its ice together, linear: the sculpture's coral with some of the ice in it. */
   color: { wall: [1, 0.26, 0.2], street: [1, 0.24, 0.2], ice: [0.25, 0.75, 1] },
 } as const;
@@ -31,7 +31,7 @@ vec4 koiGlowBy(vec3 off, vec3 line, float reach, float power, vec3 near) {
   float k = max(0.0, 1.0 - length(off - line * along) / reach);
   float l = k * k * power * koiGlowFrom.w;
   // Ice at its head, coral at its tail, as its skin is.
-  return vec4(mix(${vec(G.color.ice)}, near, smoothstep(0.05, 0.5, along)) * l, l);
+  return vec4(mix(${vec(G.color.ice)}, near, smoothstep(-0.25, 0.35, along)) * l, l);
 }
 vec4 koiGlowOnWall(vec3 p) {
   if (koiGlowFrom.w <= 0.0) return vec4(0.0);

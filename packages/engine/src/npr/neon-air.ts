@@ -70,11 +70,7 @@ uniform sampler2D ${NEON_STREET_SAMPLER};
 /** The light on the street at a place of it, linear. */
 vec4 neonOnGround(vec2 at) {
   vec4 l = texture2D(${NEON_STREET_SAMPLER}, at * ${f(1 / F.size)});
-#ifdef KOI_GLOW
-  return l * l * ${f(F.most)} + koiGlowOnStreet(at);
-#else
   return l * l * ${f(F.most)};
-#endif
 }
 
 /** The slabs and joints \`groundPaint\` drew, as a factor: the light lies under them. */
@@ -177,6 +173,10 @@ export const NEON_GLINT_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROU
 /** The street in the neons' light, before the haze. */
 export const NEON_STREET_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROUND)
   color = neonStreet(color, neonOnGround(vWorldPos.xz), neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
+#ifdef KOI_GLOW
+  // The fish of light shines on the wet stone past the grid, whose steps would show only the hue of it.
+  color += koiGlowOnStreet(vWorldPos.xz).rgb * streetDrawn * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
+#endif
 #endif
 `;
 

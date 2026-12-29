@@ -23,7 +23,7 @@ export const FLIGHT = {
 } as const;
 
 /** Where it swims after the sculpture's nose (world m): out past the gable, round over the paving and west along it, over the lanterns' strings (their highest is at 8.5 m) and under the eaves' eye level of the terrace. */
-const WAY: readonly P3[] = [[321.8, 14.9, -91.8], [323.3, 14.2, -89.2], [323, 13.2, -85.6], [320.2, 12.4, -82.8], [315.5, 12, -81.6], [309.5, 12, -81.9], [303, 12.4, -83], [296, 13.2, -84.2], [288, 14.2, -85]];
+const WAY: readonly P3[] = [[320.8, 15.8, -91.6], [322, 16, -88.6], [322.2, 14.9, -85.2], [320.2, 13.1, -82.8], [315.5, 12.8, -81.6], [309.5, 12.8, -81.9], [303, 13, -83], [296, 13.6, -84.2], [288, 14.4, -85]];
 
 /** Its way from the sculpture's tail on: the first `LONG` metres are the sculpture's own spine. */
 export const SWIM = new Line([...spinePoints().reverse().filter((_, i) => i % 4 === 0), ...curve(WAY, 12)]);
