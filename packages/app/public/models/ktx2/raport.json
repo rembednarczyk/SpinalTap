@@ -860,12 +860,22 @@
  {
   "file": "ripperdoc.vrm",
   "sha256": "7362b62ce0992880dd606452a15ba1f231e9eb50274925b219f2b662598af2e4",
-  "encoding": "8c3934e62aca260e651fdc3ef9cc34d50da7a9bfac7950b3238aac8101ae2e50",
+  "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",
   "before": 1521120,
-  "after": 1521064,
-  "rgbaMiB": 0,
-  "blockMiB": 0,
-  "textures": []
+  "after": 2524356,
+  "rgbaMiB": 16,
+  "blockMiB": 4,
+  "textures": [
+   {
+    "name": "atlas",
+    "format": "uastc",
+    "width": 2048,
+    "height": 2048,
+    "png": 1431844,
+    "ktx2": 1785602,
+    "psnr": 57
+   }
+  ]
  },
  {
   "file": "seki.vrm",
