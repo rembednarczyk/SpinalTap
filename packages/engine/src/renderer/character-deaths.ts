@@ -38,9 +38,7 @@ const slackOf = (dying: number): number => Math.min(1, dying / SLACK_SECONDS);
 interface Place {
   readonly at: Transform;
   readonly from: number;
-  drop: number;
-  /** How high the simulation has a kept body now, as the picture lifts it (G-2195); null for one it removed. */
-  body: number | null;
+  readonly drop: number;
   /** It has looked for the walls round it. */
   looked: boolean;
 }
@@ -56,8 +54,7 @@ interface Place {
  * view is there (hold last frame); nothing sinks and nothing is disposed here. A view made dead
  * (a load, a chunk back) lies in that last pose from the start (`lay`, G-1169).
  *
- * One killed in the air or on a ladder falls to the ground under it as it goes down (G-481); one
- * the simulation keeps, to where it has the body, never under it (G-2195).
+ * One killed in the air or on a ladder falls to the ground under it as it goes down (G-481).
  * Once the simulation clears a corpse away (E2), its rig sinks into the ground and then goes.
  */
 export class CharacterDeaths {
@@ -114,7 +111,6 @@ export class CharacterDeaths {
     const was = this.corpses.recall(rig, t);
     startDeath(rig);
     this.fallTo(rig, false);
-    this.follow(rig, t);
     this.looks = 1;
     if (was) {
       layCorpse(rig, was);
@@ -122,20 +118,6 @@ export class CharacterDeaths {
       laidAt(rig, { turn: wrap(rig.root.rotation.y - t.yaw), x: rig.root.position.x - t.position.x, z: rig.root.position.z - t.position.z });
     } else this.play(rig, this.restOf(rig), false);
     this.kept.set(rig, true);
-  }
-
-  /**
-   * The simulation's body falls by itself, onto what stops its feet: a bench too, which the rays for walls pass (G-2195).
-   * The picture comes down after it as a thing falls, and once it lies there goes where it goes.
-   */
-  follow(rig: CharacterRig, t: Transform): void {
-    const place = this.places.get(rig);
-    if (!place || this.lying.has(rig)) return;
-    const { x, y, z } = t.position;
-    const body = y + this.lift(x, y, z);
-    if (this.kept.get(rig)) rig.root.position.y += body - (place.body ?? body);
-    place.body = body;
-    place.drop = Math.max(0, place.from - body);
   }
 
   /** A kept body still falling with the clip is down at once. */
@@ -170,7 +152,7 @@ export class CharacterDeaths {
     const ground = y + over - down;
     const drop = y - ground - this.lift(x, ground, z);
     const falls = drop > (loose ? 0 : ON_STEP);
-    this.places.set(rig, { at: { position: { x, y: falls ? ground : y, z }, yaw: rig.root.rotation.y, pitch: 0, speed: 0, unconscious: true, dead: true }, from: y, drop: falls ? drop : 0, body: null, looked: false });
+    this.places.set(rig, { at: { position: { x, y: falls ? ground : y, z }, yaw: rig.root.rotation.y, pitch: 0, speed: 0, unconscious: true, dead: true }, from: y, drop: falls ? drop : 0, looked: false });
   }
 
   /** The ragdoll has the body from now on: a knockdown it was in does not come back when she picks it up (G-1366). */

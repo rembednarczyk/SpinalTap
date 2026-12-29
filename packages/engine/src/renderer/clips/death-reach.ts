@@ -2,14 +2,12 @@ import type { Reach, Side } from "../body-lay";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { fallClipOf, layDeathClip } from "./death-clips";
-import { diedDown, layDiedDown, poseKnockdown } from "./knockdown-clips";
 import { blankShown, jointsIn, keep, skeletonOf } from "./shown-pose";
 
 /*
  * The room a fall of the death clips takes round the figure (G-1152): how far any of it comes, every
  * way and at three heights, from the clip's own frames on its build. Reckoned once for a clip and a
- * build; `layBody` turns the falling body by it off the walls. One killed while knocked down (G-2194)
- * takes the room of settling onto its back from wherever that had it: reckoned once for each.
+ * build; `layBody` turns the falling body by it off the walls.
  */
 
 /** Ways round the figure, and so the turns tried. */
@@ -26,15 +24,13 @@ const HIPS_WITHIN = 0.6;
 const THICK = [0, 0.28, 0.14, 0.14, 0.12, 0.12, 0.14, 0.14, 0.1, 0.1, 0.19, 0.19, NaN, 0.22, 0.22] as const;
 
 const reaches = new WeakMap<BodyClip, Map<number, Reach>>();
-const downs = new WeakMap<CharacterRig, Reach>();
 
-/** `lay` poses the figure as it is a share of the way through its fall. */
-const reckon = (rig: CharacterRig, lay: (share: number) => void): Reach => {
+const reckon = (rig: CharacterRig, clip: BodyClip): Reach => {
   const skeleton = skeletonOf([rig.body, rig.head, rig.legL, rig.legR, rig.kneeL, rig.kneeR, rig.armL, rig.armR, rig.elbowL, rig.elbowR, rig.wristL, rig.wristR, rig.gunHold]);
   const [shown, joints] = [blankShown(13), new Float64Array(THICK.length * 3)];
   const need = HEIGHTS.map(() => new Float64Array(WAYS));
   for (let i = 0; i <= FRAMES; i++) {
-    lay(FROM + ((1 - FROM) * i) / FRAMES);
+    layDeathClip(rig, clip, clip.cycle * (FROM + ((1 - FROM) * i) / FRAMES));
     keep(rig, skeleton, shown);
     jointsIn(skeleton, shown, joints);
     THICK.forEach((thick, j) => {
@@ -49,29 +45,17 @@ const reckon = (rig: CharacterRig, lay: (share: number) => void): Reach => {
   const sides: Side[] = need.flatMap((over, h) => [...over].map((n, k) => ({ way: k * WAY, need: n, high: HEIGHTS[h]![0] }))).filter((s) => s.need > 0);
   const turns = Array.from({ length: WAYS }, (_, k) => (k % 2 ? 1 : -1) * Math.ceil(k / 2) * WAY + 0);
   // The last frame's hips: the legs hang on them.
-  const [x, z] = [(joints[6]! + joints[9]!) / 2, (joints[8]! + joints[11]!) / 2];
-  // A knockdown carries them further than that already: moved off a wall, no further yet.
-  return { sides, turns, hips: { x, z, far: Math.max(HIPS_WITHIN, Math.hypot(x, z)) } };
+  return { sides, turns, hips: { x: (joints[6]! + joints[9]!) / 2, z: (joints[8]! + joints[11]!) / 2, far: HIPS_WITHIN } };
 };
 
-/** The room one killed while down takes; it stays posed as it was. */
-const downReach = (rig: CharacterRig): Reach => {
-  let reach = downs.get(rig);
-  if (reach) return reach;
-  downs.set(rig, (reach = reckon(rig, (share) => layDiedDown(rig, share))));
-  poseKnockdown(rig);
-  return reach;
-};
-
-/** The room the fall of a dying figure takes, null for one not dying. Poses one falling with a clip: ask before it is posed for the frame. */
+/** The room the fall of a dying figure takes, null when it does not fall with a clip. Poses the figure: ask before it is posed for the frame. */
 export const deathReach = (rig: CharacterRig): Reach | null => {
-  if (diedDown(rig)) return downReach(rig);
   const clip = fallClipOf(rig);
   if (!clip) return null;
   let builds = reaches.get(clip);
   if (!builds) reaches.set(clip, (builds = new Map()));
   const build = Math.round(rig.legL.position.y * 1000);
   let reach = builds.get(build);
-  if (!reach) builds.set(build, (reach = reckon(rig, (share) => layDeathClip(rig, clip, clip.cycle * share))));
+  if (!reach) builds.set(build, (reach = reckon(rig, clip)));
   return reach;
 };

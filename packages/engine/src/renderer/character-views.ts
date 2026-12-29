@@ -270,16 +270,12 @@ export class CharacterViews implements FxActors {
     const was = v.transform;
     v.transform = t;
     // A body the deaths hold lies where its fall or its ragdoll put it.
-    if (this.deaths.holds(v.rig)) {
-      this.deaths.follow(v.rig, t);
-      return true;
-    }
+    if (this.deaths.holds(v.rig)) return true;
     applyTransform(v.rig, t, v.lift);
     if (t.dead && !was.dead) {
       // Knocked out first: no weapon falls (G-918, ADR-0119 E3), its bag took it or it keeps it; none lies only drawn.
       if (!was.unconscious) letFall(v.rig, t, this.kit, this.dropped);
       dieInView(v.rig, was, this.deaths, this.ragdolls);
-      this.deaths.follow(v.rig, t);
     }
     return true;
   }
