@@ -15,7 +15,7 @@ export const rgb = (hex: string): Rgb => {
 const [NAVY, PLUM, TEAL] = SUPER_SKIN.colors;
 /** The type's own: none of the hue of the houses it stands on, by night nor by day, and no two neighbours alike. */
 const TONE: Readonly<Record<SuperType, string>> = {
-  arkada: TEAL, golebnik: TEAL, warsztat: NAVY, kapsuly: PLUM, nawis: PLUM, jarzmo: PLUM, akwedukt: NAVY, wodociag: NAVY,
+  arkada: TEAL, golebnik: TEAL, warsztat: NAVY, kapsuly: PLUM, nawis: NAVY, jarzmo: PLUM, akwedukt: NAVY, wodociag: NAVY,
 };
 /** How much of a wall's colour is its type's; the rest is its plaster's, by half its light. */
 const WEIGHT = 0.85;

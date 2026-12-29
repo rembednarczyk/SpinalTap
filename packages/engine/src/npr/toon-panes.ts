@@ -116,6 +116,8 @@ export const PANE_LOOK = {
   rich: 1.7,
   /** How much of a room's lamps is left by day. */
   day: 0.1,
+  /** What the grey day gives the glass in a wall: a little blue; the greenhouse has its sky. */
+  noonGlass: [0.97, 1, 1.1],
   /** A step between two people of a hall, and how many of the places are taken. */
   crowd: [1.5, 0.4],
 } as const;
@@ -424,6 +426,7 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
       if (green) mirror *= mix(vec3(1.0), vec3(1.25, 1.45, 1.6), day);
       seen = mix(seen, glazed(room, mirror, pow(1.0 - facing, 3.0), cut(-0.18, -open, px) * step(face.y, -0.5), lamp, day) + vec3(0.085, 0.095, 0.14) * rise * rise * (1.0 - lamp), show);
     }
+    if (!green) seen *= mix(vec3(1.0), vec3(${L.noonGlass.map(f).join(", ")}), day);
     // The bars stand out of the glass: their front, and behind it their dark side.
     float rim = green ? ${f(L.lead)} : ${f(L.frame)};
     float edge = cut(-rim, -open, px);
@@ -481,7 +484,7 @@ export const PANES_PAINT_GLSL = /* glsl */ `#ifdef PANES
     albedo = vec3(${L.steel.map(f).join(", ")});
     own2077 = superNight(albedo, n);
   } else if (vColor.a > ${f(SUPER_MARK - 0.05)} && vColor.a < ${f(SUPER_MARK + 0.05)}) {
-    vec3 skin = abs(n.y) < 0.5 ? superSkin(vColor.rgb, vUV, vUV2, dist, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0)) : vColor.rgb;
+    vec3 skin = abs(n.y) < 0.5 ? superSkin(vColor.rgb, vUV, vUV2, dist, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), dot(n, normalize(sunDir))) : vColor.rgb;
     albedo *= skin / max(vColor.rgb, vec3(0.01));
     own2077 = superNight(skin, n);
   }

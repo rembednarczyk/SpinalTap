@@ -138,7 +138,7 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
   });
 
   it("take their walls' colours from the sketch of the look, and a seventh of them from the house's own plaster by half its light", () => {
-    const [r] = superColors("nawis", "#ffffff", "#ff3d8b", "#ffcf90").skin;
+    const [r] = superColors("kapsuly", "#ffffff", "#ff3d8b", "#ffcf90").skin;
     expect(r).toBeCloseTo(0.5 * 0.15 + rgb("#6a3a4c")[0] * 0.85, 3);
     // No wall is of rust: it was the brick of the house under it.
     for (const type of ["warsztat", "wodociag"] as const) superColors(type, "#000000", "#ff3d8b", "#ffcf90").skin.forEach((x, k) => expect(x, type).toBeCloseTo(0.85 * rgb("#3c4668")[k]!, 3));

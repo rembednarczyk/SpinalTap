@@ -358,7 +358,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     expect(far(green(0.67), vault)).toBeGreaterThan(0.005);
     // Far off by day a pane is a flat light: a tenth of its lamp over the sky's grey.
     const r = 1.2 / HOME.high;
-    const flat = (0.03 + 0.14 * r * r) * 2.6 * 0.9 + (0.62 + 0.33 * r) * 0.1;
+    const flat = ((0.03 + 0.14 * r * r) * 2.6 * 0.9 + (0.62 + 0.33 * r) * 0.1) * 0.97;
     expect(seen(HOME, [0.3, 1.2], { eye: [0.3, 1.2, 120], night: 0 })[0]!).toBeCloseTo(flat, 2);
     // A place each metre and a half, two in five of them taken; a person may reach a hand into the next one, not its middle.
     let taken = 0;
