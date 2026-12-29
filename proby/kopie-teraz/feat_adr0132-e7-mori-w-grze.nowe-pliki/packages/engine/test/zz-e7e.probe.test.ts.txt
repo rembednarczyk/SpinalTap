@@ -1,0 +1,16 @@
+import { it } from "vitest";
+import { footUnder, seatFeet } from "../src/renderer/clips/ground";
+import { figure } from "./stance-rig";
+it("tucks", () => {
+  for (const lean of [-0.6, -0.3, 0, 0.2, 0.3, 0.34, 0.4, 0.7, 1.1]) for (const deep of [0.02, 0.05, 0.09, 0.13, 0.18]) {
+    const { rig } = figure("man", 0, "nothing", 0.1);
+    rig.body.rotationQuaternion = null; rig.body.rotation.setAll(0); rig.body.position.setAll(0);
+    for (const n of [rig.legL, rig.legR, rig.kneeL, rig.kneeR]) n.rotationQuaternion = null;
+    for (const l of [rig.legL, rig.legR]) l.rotation.set(-Math.PI / 2, 0, 0);
+    for (const k of [rig.kneeL, rig.kneeR]) k.rotation.set(Math.PI / 2 - lean, 0, 0);
+    rig.body.position.y += footUnder(rig) - deep;
+    const y = rig.body.position.y;
+    seatFeet(rig, 0, 1);
+    console.warn("TUCK", lean, deep, "hips", ((rig.body.position.y - y) * 1000).toFixed(2), "under", (footUnder(rig) * 1000).toFixed(2));
+  }
+});

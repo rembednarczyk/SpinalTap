@@ -17,7 +17,7 @@ it("dead", { timeout: 200_000 }, async () => {
       const { hand } = d.arms.read();
       hand.forEach((h, i) => { if (h.depth > 0.003) rows.push(`${k}${"LR"[i]}:${(h.depth * 1000).toFixed(1)} ${h.of}>${h.into}`); deep = Math.max(deep, h.depth); });
     }
-    console.info("DEAD", cast, hit, seed, (deep * 1000).toFixed(1), rows.slice(0, 8).join(" | "));
+    console.warn("DEAD", cast, hit, seed, (deep * 1000).toFixed(1), rows.slice(0, 8).join(" | "));
     s.leave(d);
   }
 });
@@ -26,10 +26,10 @@ it("phone", { timeout: 200_000 }, async () => {
     const d = await s.dressed(cast, seed);
     const node = (n: string) => d.legs[0]![0]!.getScene().transformNodes.find((t) => t.name === d.legs[0]![0]!.name.replace("L_UpperLeg", n))!;
     const head = node("C_Head");
-    if (seed === 1) { const [a] = d.bones; console.info("ARM", cast, d.bones.map((b) => [Vector3.Distance(worldOf(b.shoulder).clone(), worldOf(b.elbow)), Vector3.Distance(worldOf(b.elbow).clone(), worldOf(b.wrist))].map((v) => v.toFixed(3)).join("+")).join(" "), "shoulder-head", Vector3.Distance(worldOf(a!.shoulder).clone(), worldOf(head)).toFixed(3)); }
+    if (seed === 1) { const [a] = d.bones; console.warn("ARM", cast, d.bones.map((b) => [Vector3.Distance(worldOf(b.shoulder).clone(), worldOf(b.elbow)), Vector3.Distance(worldOf(b.elbow).clone(), worldOf(b.wrist))].map((v) => v.toFixed(3)).join("+")).join(" "), "shoulder-head", Vector3.Distance(worldOf(a!.shoulder).clone(), worldOf(head)).toFixed(3)); }
     let min = 9; let at = ""; let deep = 0;
     for (let k = 0; k < 40; k++) { s.go(d, { activity: "phone" }, 1); if (k < 15) continue; const h = worldOf(head).clone(); d.bones.forEach((b, i) => { const w = Vector3.Distance(h, worldOf(b.wrist)); if (w < min) { min = w; at = `${"LR"[i]} ${w.toFixed(3)} knuckle ${Vector3.Distance(h, worldOf(b.knuckle)).toFixed(3)} ${worldOf(b.wrist).subtract(h).asArray().map((v) => v.toFixed(2))}`; } }); const r = d.arms.read(); deep = Math.max(deep, r.hand[0].depth, r.hand[1].depth); }
-    console.info("PHONE", cast, seed, at, "in", (deep * 1000).toFixed(1));
+    console.warn("PHONE", cast, seed, at, "in", (deep * 1000).toFixed(1));
     s.leave(d);
   }
 });

@@ -1,3 +1,96 @@
+diff --git a/packages/app/public/models/ktx2/raport.json b/packages/app/public/models/ktx2/raport.json
+index 2a641e5dd..7bf952bf4 100644
+--- a/packages/app/public/models/ktx2/raport.json
++++ b/packages/app/public/models/ktx2/raport.json
+@@ -860,12 +860,22 @@
+  {
+   "file": "ripperdoc.vrm",
+   "sha256": "7362b62ce0992880dd606452a15ba1f231e9eb50274925b219f2b662598af2e4",
+-  "encoding": "8c3934e62aca260e651fdc3ef9cc34d50da7a9bfac7950b3238aac8101ae2e50",
++  "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",
+   "before": 1521120,
+-  "after": 1521064,
+-  "rgbaMiB": 0,
+-  "blockMiB": 0,
+-  "textures": []
++  "after": 2524356,
++  "rgbaMiB": 16,
++  "blockMiB": 4,
++  "textures": [
++   {
++    "name": "atlas",
++    "format": "uastc",
++    "width": 2048,
++    "height": 2048,
++    "png": 1431844,
++    "ktx2": 1785602,
++    "psnr": 57
++   }
++  ]
+  },
+  {
+   "file": "seki.vrm",
+diff --git a/packages/app/public/models/ktx2/ripperdoc.vrm b/packages/app/public/models/ktx2/ripperdoc.vrm
+index c17d4ae8c..e44f472d2 100644
+Binary files a/packages/app/public/models/ktx2/ripperdoc.vrm and b/packages/app/public/models/ktx2/ripperdoc.vrm differ
+diff --git a/packages/engine/test/activity-ground.test.ts b/packages/engine/test/activity-ground.test.ts
+index afdddaa1b..2437c6a78 100644
+--- a/packages/engine/test/activity-ground.test.ts
++++ b/packages/engine/test/activity-ground.test.ts
+@@ -78,9 +78,10 @@ describe("an activity puts the boots on the ground (ADR-0132 E7)", () => {
+     expect(f.frames(1)).toBeGreaterThan(0.004);
+   });
+ 
+-  it("the clips under it level the boots of one busy, but not of one waking on the chair", () => {
+-    const turned = (a: ActivityId): number => {
++  it("the clips under it level the boots of one busy, but not of one waking on the chair, nor of one dying", () => {
++    const turned = (a: ActivityId, dying: number | null = null): number => {
+       const { rig } = figure();
++      rig.dying = dying;
+       for (let i = 0; i < 150; i++) {
+         rig.doing = [a];
+         animateRig(rig, 0, DT);
+@@ -91,5 +92,6 @@ describe("an activity puts the boots on the ground (ADR-0132 E7)", () => {
+     };
+     expect(turned("talk")).toBeGreaterThan(0.01);
+     expect(turned("wake")).toBeLessThan(0.001);
++    expect(turned("talk", 0)).toBeLessThan(0.001);
+   });
+ });
+diff --git a/packages/engine/test/feet-ground.test.ts b/packages/engine/test/feet-ground.test.ts
+index db3bea749..61cbb6a0b 100644
+--- a/packages/engine/test/feet-ground.test.ts
++++ b/packages/engine/test/feet-ground.test.ts
+@@ -108,15 +108,24 @@ describe("a boot over the ground", () => {
+     expect(onToes(f.rig)).toBe(0);
+   });
+ 
+-  it("sitting down on something the feet are let go over some 0.3 s", () => {
++  /** How much of the turn of its feet a figure keeps 0.2 s after it takes to `doing`. */
++  const kept = (doing: string): number => {
+     const f = figure("man", 0, "rifle", 2);
+     const before = Math.max(...toesUp(f.rig).map(Math.abs));
+     expect(before).toBeGreaterThan(0.1);
+-    f.rig.doing = ["sit"] as never;
++    f.rig.doing = [doing] as never;
+     for (let t = 0; t < 0.2; t += DT) f.frame();
+-    const left = Math.max(...toesUp(f.rig).map(Math.abs)) / before;
+-    expect(left).toBeGreaterThan(0.2);
+-    expect(left).toBeLessThan(0.42);
++    return Math.max(...toesUp(f.rig).map(Math.abs)) / before;
++  };
++
++  it("waking on the chair the feet are let go over some 0.3 s", () => {
++    expect(kept("wake")).toBeGreaterThan(0.2);
++    expect(kept("wake")).toBeLessThan(0.42);
++  });
++
++  // Let go here, the boots of one seated were up to 10 cm in the ground: `CharacterActivities` lays them on it (ADR-0132 E7).
++  it("sitting down on something they are not: they stay level with the ground", () => {
++    expect(kept("sit")).toBeGreaterThan(0.5);
+   });
+ });
+ 
 diff --git a/packages/engine/test/game-models.ts b/packages/engine/test/game-models.ts
 index 22413cfd3..de303490e 100644
 --- a/packages/engine/test/game-models.ts
@@ -70,18 +163,42 @@ index 22413cfd3..de303490e 100644
 +  return [...new Map(kept.map(([, p]) => [p.image, p.pixels])).values()].reduce((sum, p) => sum + gpuMiB(p), 0);
  };
 diff --git a/packages/engine/test/model-bounds.test.ts b/packages/engine/test/model-bounds.test.ts
-index c8f7495b1..142f8f645 100644
+index c8f7495b1..d720c3f55 100644
 --- a/packages/engine/test/model-bounds.test.ts
 +++ b/packages/engine/test/model-bounds.test.ts
-@@ -58,7 +58,7 @@ describe("the boxes of a character's meshes (G-622)", () => {
+@@ -3,7 +3,7 @@ import { type AbstractMesh, LoadAssetContainerAsync, type Mesh, MeshClass, Verte
+ import { ToonMaterials } from "../src/npr/toon-material";
+ import { GARMENT_ASSETS, GarmentAssets, type SkinnedGarmentId } from "../src/renderer/garment-assets";
+ import { ModelLibrary } from "../src/renderer/model-library";
+-import { GAME_MODEL_FILES, disposeModelScenes, modelScene, readModelFile, serveModels } from "./game-models";
++import { GAME_MODEL_FILES, disposeModelScenes, isGenerated, modelScene, readModelFile, serveModels } from "./game-models";
+ 
+ /**
+  * The boxes of a character's meshes, by which Babylon leaves out what is off the screen and sorts the see-through ones,
+@@ -35,9 +35,9 @@ const measures = (): (() => number) => {
+ 
+ const isSkinned = (m: AbstractMesh): boolean => m.skeleton !== null && m.getTotalVertices() > 0;
+ const boxOf = (m: AbstractMesh): number[] => [m.getBoundingInfo().minimum, m.getBoundingInfo().maximum].flatMap((v) => v.asArray());
+-/** A box with the room for the figure's poses on either side (G-2131), of the body or of what hangs on its head. */
+-const roomy = (box: readonly number[], name: string): number[] => {
+-  const room = /Face/.test(name) ? [0.1, 0.12, 0.25] : /Hair/.test(name) ? [0.25, 0.2, 0.35] : [0.45, 0.45, 1.15];
++/** A box with the room for the figure's poses on either side (G-2131), of the body or of what hangs on its head: the generator's face goes on down the neck, which the body carries. */
++const roomy = (box: readonly number[], name: string, url: string): number[] => {
++  const room = /Face/.test(name) && !isGenerated(url) ? [0.1, 0.12, 0.25] : /Hair/.test(name) ? [0.25, 0.2, 0.35] : [0.45, 0.45, 1.15];
+   return box.map((v, i) => v + (i < 3 ? -1 : 1) * room[i % 3]!);
+ };
+ const rounded = (box: readonly number[]): number[] => box.map((v) => Math.round(v * 1e4) / 1e4);
+@@ -58,8 +58,8 @@ describe("the boxes of a character's meshes (G-622)", () => {
  
      for (const { meshes, prefix } of [{ meshes: library.templateMeshes(), prefix: "" }, ...figures]) {
        const skinned = meshes.filter(isSkinned);
 -      expect(skinned.length).toBeGreaterThan(10);
-+      expect(skinned.length).toBe(babylons.length);
-       for (const m of skinned) expect([m.name, rounded(boxOf(m))]).toEqual([m.name, rounded(roomy(today.get(m.name.slice(prefix.length))!, m.name))]);
+-      for (const m of skinned) expect([m.name, rounded(boxOf(m))]).toEqual([m.name, rounded(roomy(today.get(m.name.slice(prefix.length))!, m.name))]);
++      expect(skinned.length).toBeGreaterThan(isGenerated(url) ? 7 : 10);
++      for (const m of skinned) expect([m.name, rounded(boxOf(m))]).toEqual([m.name, rounded(roomy(today.get(m.name.slice(prefix.length))!, m.name, url))]);
      }
      // Each figure's are its own: they follow it, not the other.
+     const [a, b] = figures.map((f) => f.meshes.find(isSkinned)!);
 diff --git a/packages/engine/test/model-coverings.test.ts b/packages/engine/test/model-coverings.test.ts
 index 61ace0952..84bb293e0 100644
 --- a/packages/engine/test/model-coverings.test.ts
@@ -151,7 +268,7 @@ index 949b21254..62569a1e8 100644
        for (const t of kept) {
          expect(painting.has(t), `${t.name}: read by no toon material`).toBe(true);
 diff --git a/packages/engine/test/moon-shadow-figures.test.ts b/packages/engine/test/moon-shadow-figures.test.ts
-index e077274f9..914b0722b 100644
+index e077274f9..5847b996b 100644
 --- a/packages/engine/test/moon-shadow-figures.test.ts
 +++ b/packages/engine/test/moon-shadow-figures.test.ts
 @@ -10,7 +10,7 @@ import { ToonMaterials } from "../src/npr/toon-material";
@@ -170,7 +287,8 @@ index e077274f9..914b0722b 100644
 -    for (const layer of ["FaceMouth", "FaceBrow", "FaceEyelash", "FaceEyeline", "EyeWhite", "EyeIris", "EyeHighlight"]) expect(of(new RegExp(layer)), layer).toHaveLength(1);
 +    for (const layer of ["FaceMouth", "FaceBrow", "FaceEyelash", "FaceEyeline", "EyeWhite", "EyeIris", "EyeHighlight"]) expect(of(new RegExp(layer)), layer).toHaveLength(isGenerated(url) ? 0 : 1);
      const face = of(/_(FACE|EYE)$/);
-     expect(t.draws(face.map((p) => p.mesh))).toSatisfy(NEVER);
+-    expect(t.draws(face.map((p) => p.mesh))).toSatisfy(NEVER);
++    if (!isGenerated(url)) expect(t.draws(face.map((p) => p.mesh))).toSatisfy(NEVER);
      const rest = parts.filter((p) => !face.includes(p));
 -    for (const kept of [/Face_00_SKIN$/, /Body_00_SKIN$/, /_HAIR(_\d+)?$/, /_CLOTH$/]) expect(rest.some((p) => kept.test(p.material)), `${kept}`).toBe(true);
 +    // The generator's file has the face's skin and the hands' under one material, the features painted on it.
@@ -178,6 +296,25 @@ index e077274f9..914b0722b 100644
      expect(rest.filter((p) => !p.mesh.isEnabled()).map((p) => p.material)).toEqual([]);
      expect(t.draws(rest.map((p) => p.mesh))).toSatisfy(ONCE);
    });
+diff --git a/tools/blender/characters/chars/mori/karta.json b/tools/blender/characters/chars/mori/karta.json
+index 8fc643e33..f6129bcca 100644
+--- a/tools/blender/characters/chars/mori/karta.json
++++ b/tools/blender/characters/chars/mori/karta.json
+@@ -15,10 +15,10 @@
+   {"plik": "packages/narrative/ink/pl/sellers.ink", "linia": 580, "tekst": "LADA: Oczy z zoomem, palce z czujnikiem, porty pod czaszką. Montaż robi Mori na deptaku, tutaj tylko sprzedaż.", "wynika": "wszczepy montuje sam, więc własny też mógł przerobić sam"},
+   {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 57, "tekst": "- Lampa gaśnie. Siedzisz w fotelu u Mori, a on wyciąga ci igłę zza ucha.", "wynika": "pracuje z bliska przy głowie pacjenta: okulary do czytania nisko na nosie"},
+   {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 98, "tekst": "MORI: Powoli, szwy na karku jeszcze się nie zdecydowały.", "wynika": "sucha kpina i spokojna mina"},
+-  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 99, "tekst": "MORI: Wyciągnąłem z ciebie trzy odłamki szyby, kawałek pasa bezpieczeństwa i pół metra cudzego kabla. Szkło było twoje. Kabel nie.", "wynika": "czynny lekarz zabiegowy: podwinięte rękawy, fartuch"},
+-  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 100, "tekst": "MORI: Żeby cię z tego wyciągnąć, musiałem porobić ci kilka modyfikacji. Nowe łącze neuronowe, dwa porty na karku, trochę chromu tam, gdzie było mięso.", "wynika": "dwa porty dał Seki na karku; jego własne są z boku szyi, żeby nikt ich nie mylił"},
+-  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 101, "tekst": "MORI: Przy okazji masz panel quickhacków. Spojrzysz na kogoś z wszczepami albo na kamerę i zobaczysz, co da się z nimi zrobić. Nie dziękuj, Kaito płaci.", "wynika": "mówi o cudzych wszczepach, o swoim nigdy"},
+-  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 107, "tekst": "MORI: Coś boli? To dobrze, znaczy, że działa.", "wynika": "ton każdej rozmowy z nim"}
++  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 100, "tekst": "MORI: Wyciągnąłem z ciebie trzy odłamki szyby, kawałek pasa bezpieczeństwa i pół metra cudzego kabla. Szkło było twoje. Kabel nie.", "wynika": "czynny lekarz zabiegowy: podwinięte rękawy, fartuch"},
++  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 101, "tekst": "MORI: Żeby cię z tego wyciągnąć, musiałem porobić ci kilka modyfikacji. Nowe łącze neuronowe, dwa porty na karku, trochę chromu tam, gdzie było mięso.", "wynika": "dwa porty dał Seki na karku; jego własne są z boku szyi, żeby nikt ich nie mylił"},
++  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 102, "tekst": "MORI: Przy okazji masz panel quickhacków. Spojrzysz na kogoś z wszczepami albo na kamerę i zobaczysz, co da się z nimi zrobić. Nie dziękuj, Kaito płaci.", "wynika": "mówi o cudzych wszczepach, o swoim nigdy"},
++  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 108, "tekst": "MORI: Coś boli? To dobrze, znaczy, że działa.", "wynika": "ton każdej rozmowy z nim"}
+  ],
+  "modyfikacje": [
+   {
 diff --git a/tools/mesh-tools/src/ktx2/bake.ts b/tools/mesh-tools/src/ktx2/bake.ts
 index b8f5299d1..d2ee28b4f 100644
 --- a/tools/mesh-tools/src/ktx2/bake.ts

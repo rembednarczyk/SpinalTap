@@ -1,0 +1,925 @@
+diff --git a/packages/engine/test/arm-clearance.ts b/packages/engine/test/arm-clearance.ts
+index 87d7a0b32..e4479f07c 100644
+--- a/packages/engine/test/arm-clearance.ts
++++ b/packages/engine/test/arm-clearance.ts
+@@ -21,8 +21,8 @@ export interface Reading {
+ }
+ 
+ interface Corner { readonly bones: readonly TransformNode[]; readonly inv: readonly Matrix[]; readonly weights: readonly number[]; readonly at: Vector3; /** How far it may give way under an arm (m), written into its weights. */ readonly room: number }
+-interface Piece { readonly mesh: AbstractMesh; readonly name: string; readonly corners: readonly Corner[]; readonly indices: Uint32Array; /** Its triangles go round the front (b - a) x (c - a) as the file has them, 1, or the other way, -1. */ readonly turn: number }
+-interface Arm { readonly side: 0 | 1; readonly part: ArmPart; readonly points: readonly (readonly [Piece, number])[]; /** Pairs of `points`, the arm's edges. */ readonly edges: readonly (readonly [number, number])[] }
++interface Piece { readonly mesh: AbstractMesh; readonly name: string; readonly corners: readonly Corner[]; readonly indices: Uint32Array; /** The corners its body triangles use, each once. */ readonly used: readonly number[]; /** Its triangles go round the front (b - a) x (c - a) as the file has them, 1, or the other way, -1. */ readonly turn: number }
++interface Arm { readonly side: 0 | 1; readonly part: ArmPart; readonly points: readonly (readonly [Piece, number])[]; /** Pairs of `points`, the arm's edges. */ readonly edges: readonly (readonly [number, number])[]; /** By piece of the body, the triangle each of `points` was the nearest to when last looked at. */ readonly near: Map<string, Int32Array> }
+ 
+ /** Moves a point of the mesh with so much room (m) as the clothes give way to the arms. */
+ export type Pressed = (mesh: AbstractMesh, at: Vector3, room: number) => Vector3;
+@@ -37,9 +37,12 @@ const kindOf = (bone: string): { side: 0 | 1; part: ArmPart } | "none" | "body"
+   return /upperarm|shoulder|head|neck|hair|eye|face|sleeve/.test(bone) ? "none" : "body";
+ };
+ 
+-const fresh = (n: TransformNode): Matrix => {
+-  if (n.parent) fresh(n.parent as TransformNode);
+-  return n.computeWorldMatrix(true);
++/** Works out a node and all it hangs on anew, but for those `done` in this pose. */
++const fresh = (n: TransformNode, done: Set<TransformNode>): void => {
++  if (done.has(n)) return;
++  if (n.parent) fresh(n.parent as TransformNode, done);
++  n.computeWorldMatrix(true);
++  done.add(n);
+ };
+ 
+ /** Which way its triangles go round, by its normals. */
+@@ -105,7 +108,7 @@ export class ArmClearance {
+   /** `meshes`: what is drawn of the figure; `skip`: what of it is not looked at (a gun in the hand); `pressed`: the clothes give way to the arms (`dented.ts`). */
+   static of(meshes: readonly AbstractMesh[], prefix: string, skip: (mesh: AbstractMesh) => boolean = () => false, pressed?: Pressed): ArmClearance {
+     const body: Piece[] = [];
+-    const arms = ([0, 1] as const).flatMap((side) => (["hand", "fore"] as const).map((part) => ({ side, part, points: [] as [Piece, number][], edges: [] as [number, number][] })));
++    const arms = ([0, 1] as const).flatMap((side) => (["hand", "fore"] as const).map((part) => ({ side, part, points: [] as [Piece, number][], edges: [] as [number, number][], near: new Map<string, Int32Array>() })));
+     const nodes = new Set<TransformNode>();
+     for (const mesh of meshes) {
+       const triangles = mesh.getIndices();
+@@ -119,21 +122,35 @@ export class ArmClearance {
+         const t = [0, 1, 2].map((k) => to.get(triangles[i + k]!)!);
+         if (t.every((v) => kinds[v] === "body")) kept.push(...t);
+       }
+-      const piece: Piece = { mesh, name: mesh.name, corners, indices: Uint32Array.from(kept), turn: turnOf(mesh) };
++      const piece: Piece = { mesh, name: mesh.name, corners, indices: Uint32Array.from(kept), used: [...new Set(kept)], turn: turnOf(mesh) };
+       if (kept.length > 0) body.push(piece);
+       const placed = new Map<number, number>();
+       const armOf = (i: number) => {
+         const k = kinds[i]!;
+         return typeof k === "string" ? undefined : arms.find((a) => a.side === k.side && a.part === k.part);
+       };
++      // The file has a point twice at a seam of the texture: one of them is where both are.
++      const twins = new Map<string, number>();
++      const boneIds = new Map<TransformNode, number>();
++      const idOf = (b: TransformNode): number => boneIds.get(b) ?? boneIds.set(b, boneIds.size).get(b)!;
+       kinds.forEach((_, i) => {
+         const arm = armOf(i);
+-        if (arm) placed.set(i, arm.points.push([piece, i]) - 1);
++        if (!arm) return;
++        const { at, bones, weights, room } = corners[i]!;
++        const key = [at.x, at.y, at.z, room, ...bones.map(idOf), ...weights].join();
++        const known = twins.get(key);
++        placed.set(i, known ?? arm.points.push([piece, i]) - 1);
++        if (known === undefined) twins.set(key, placed.get(i)!);
+       });
++      const drawn = new Set<string>();
+       for (let i = 0; i < triangles.length; i++) {
+         const [a, b] = [to.get(triangles[i]!)!, to.get(triangles[i % 3 === 2 ? i - 2 : i + 1]!)!];
+         const arm = armOf(a);
+-        if (a < b && arm && arm === armOf(b)) arm.edges.push([placed.get(a)!, placed.get(b)!]);
++        if (a >= b || !arm || arm !== armOf(b)) continue;
++        const edge = [placed.get(a)!, placed.get(b)!] as [number, number];
++        const key = `${arm.side} ${arm.part} ${edge.join()}`;
++        if (!drawn.has(key)) arm.edges.push(edge);
++        drawn.add(key);
+       }
+       for (const c of corners) for (const b of c.bones) nodes.add(b);
+       nodes.add(mesh);
+@@ -167,13 +184,14 @@ export class ArmClearance {
+     return out;
+   }
+ 
+-  private place(piece: Piece, i: number): Vector3 {
++  private place(piece: Piece, i: number, out = new Vector3()): Vector3 {
+     const c = piece.corners[i]!;
+-    if (c.bones.length === 0) return Vector3.TransformCoordinates(c.at, piece.mesh.getWorldMatrix());
++    if (c.bones.length === 0) return Vector3.TransformCoordinatesToRef(c.at, piece.mesh.getWorldMatrix(), out);
+     const { x, y, z } = c.at;
+-    const out = Vector3.Zero();
++    out.setAll(0);
+     for (let k = 0; k < c.bones.length; k++) {
+-      const [m, w] = [this.skinOf(c.inv[k]!, c.bones[k]!), c.weights[k]!];
++      const m = this.skinOf(c.inv[k]!, c.bones[k]!);
++      const w = c.weights[k]!;
+       out.x += (x * m[0]! + y * m[3]! + z * m[6]! + m[9]!) * w;
+       out.y += (x * m[1]! + y * m[4]! + z * m[7]! + m[10]!) * w;
+       out.z += (x * m[2]! + y * m[5]! + z * m[8]! + m[11]!) * w;
+@@ -183,61 +201,88 @@ export class ArmClearance {
+ 
+   /** The figure as posed now; each side's hand and forearm. */
+   read(): Record<ArmPart, readonly [Reading, Reading]> {
+-    for (const n of this.nodes) fresh(n);
++    const surfaces = this.surfaces();
++    const [left, leftFore, right, rightFore] = this.arms.map((a) => this.reading(a, surfaces)) as [Reading, Reading, Reading, Reading];
++    return { hand: [left, right], fore: [leftFore, rightFore] };
++  }
++
++  /** `read`'s hands alone, for a test that asks for nothing else: the forearms are most of an arm's points. */
++  hands(): readonly [Reading, Reading] {
++    const surfaces = this.surfaces();
++    const [left, right] = this.arms.filter((a) => a.part === "hand").map((a) => this.reading(a, surfaces)) as [Reading, Reading];
++    return [left, right];
++  }
++
++  /** The body's pieces as posed now. */
++  private surfaces(): Posed[] {
++    const done = new Set<TransformNode>();
++    for (const n of this.nodes) fresh(n, done);
+     this.posed.clear();
+     const mirrored = (p: Piece): boolean => p.turn * (p.corners[0]!.bones[0] ? mirrorOf(p) : p.mesh.getWorldMatrix().determinant()) < 0;
+-    const surfaces = this.body.map((p) => {
+-      const used = [...new Set(p.indices)];
++    const at = new Vector3();
++    return this.body.map((p, i) => {
+       const positions = new Float32Array(p.corners.length * 3);
+       const box = [new Vector3(Infinity, Infinity, Infinity), new Vector3(-Infinity, -Infinity, -Infinity)] as const;
+-      for (const i of used) {
+-        const at = this.place(p, i);
+-        box[0].minimizeInPlace(at);
+-        box[1].maximizeInPlace(at);
+-        positions.set(at.asArray(), i * 3);
++      for (const v of p.used) {
++        const point = this.place(p, v, at);
++        box[0].minimizeInPlace(point);
++        box[1].maximizeInPlace(point);
++        positions[v * 3] = point.x;
++        positions[v * 3 + 1] = point.y;
++        positions[v * 3 + 2] = point.z;
+       }
+-      // Mirrored into the scene, the triangles are turned back so the front stays the front.
+-      const indices = p.indices.slice();
+-      if (mirrored(p)) for (let i = 0; i < indices.length; i += 3) [indices[i + 1], indices[i + 2]] = [indices[i + 2]!, indices[i + 1]!];
+-      const surface = new Surface({ positions, indices }, this.last.get(p));
+-      this.last.set(p, surface);
+-      return { name: p.name, surface, box, shell: !p.mesh.skeleton || SHELL.test(p.name) };
++      let built: Surface | undefined;
++      const build = (): Surface => {
++        // Mirrored into the scene, the triangles are turned back so the front stays the front.
++        const indices = mirrored(p) ? p.indices.slice() : p.indices;
++        if (indices !== p.indices) for (let k = 0; k < indices.length; k += 3) [indices[k + 1], indices[k + 2]] = [indices[k + 2]!, indices[k + 1]!];
++        built = new Surface({ positions, indices }, this.last.get(p));
++        this.last.set(p, built);
++        return built;
++      };
++      // Made when it is first asked: a piece no arm comes near is only its box.
++      return { id: `${i}`, name: p.name, surface: () => built ?? build(), box, shell: !p.mesh.skeleton || SHELL.test(p.name) };
+     });
+-    const readings = this.arms.map((a): Reading => {
+-      let [depth, into, of, gap] = [0, "", "", Infinity];
+-      const at = a.points.map(([piece, i]) => this.place(piece, i));
+-      if (a.part === "fore") pressSleeve(at, this.joints[a.side]);
+-      for (const { name, surface } of surfaces.filter((s) => s.shell))
+-        for (const [i, j] of a.edges) {
+-          const [p, q] = [at[i]!, at[j]!];
+-          const d = q.subtract(p);
+-          const hit = surface.cast([p.x, p.y, p.z], [d.x, d.y, d.z]);
+-          if (!hit || hit.t > 1) continue;
+-          const deep = Math.min(surface.nearest(p.x, p.y, p.z)!.distance, surface.nearest(q.x, q.y, q.z)!.distance);
++  }
++
++  private reading(a: Arm, surfaces: readonly Posed[]): Reading {
++    let [depth, into, of, gap] = [0, "", "", Infinity];
++    const at = a.points.map(([piece, i]) => this.place(piece, i));
++    if (a.part === "fore") pressSleeve(at, this.joints[a.side]);
++    for (const { name, surface } of surfaces.filter((s) => s.shell))
++      for (const [i, j] of a.edges) {
++        const [p, q] = [at[i]!, at[j]!];
++        const d = q.subtract(p);
++        const hit = surface().cast([p.x, p.y, p.z], [d.x, d.y, d.z]);
++        if (!hit || hit.t > 1) continue;
++        const deep = Math.min(surface().nearest(p.x, p.y, p.z)!.distance, surface().nearest(q.x, q.y, q.z)!.distance);
++        gap = 0;
++        if (deep >= depth) [depth, into, of] = [Math.max(deep, 1e-4), name, a.points[i]![0].name];
++      }
++    const lastNear = surfaces.map((s) => a.near.get(s.id) ?? a.near.set(s.id, new Int32Array(at.length).fill(-1)).get(s.id)!);
++    for (const [k, p] of at.entries()) {
++      for (const [i, s] of surfaces.entries()) {
++        // No nearer than its box, and in nothing outside it.
++        const off = offBox(p, s.box);
++        if (off > 0 && off >= gap) continue;
++        const near = s.surface().nearest(p.x, p.y, p.z, lastNear[i]![k]!)!;
++        lastNear[i]![k] = near.triangle;
++        if (s.shell) gap = Math.min(gap, near.distance);
++        // Behind the nearest cloth, and out through it on the way aside: over a waistband only the first holds.
++        else if (near.outside || near.rim || s.surface().cast([p.x, p.y, p.z], [a.side === 0 ? -1 : 1, 0, 0])?.front !== false) gap = Math.min(gap, near.distance);
++        else {
+           gap = 0;
+-          if (deep >= depth) [depth, into, of] = [Math.max(deep, 1e-4), name, a.points[i]![0].name];
+-        }
+-      for (const [k, p] of at.entries()) {
+-        for (const s of surfaces) {
+-          // No nearer than its box, and in nothing outside it.
+-          const off = offBox(p, s.box);
+-          if (off > 0 && off >= gap) continue;
+-          const near = s.surface.nearest(p.x, p.y, p.z)!;
+-          if (s.shell) gap = Math.min(gap, near.distance);
+-          // Behind the nearest cloth, and out through it on the way aside: over a waistband only the first holds.
+-          else if (near.outside || near.rim || s.surface.cast([p.x, p.y, p.z], [a.side === 0 ? -1 : 1, 0, 0])?.front !== false) gap = Math.min(gap, near.distance);
+-          else {
+-            gap = 0;
+-            if (near.distance > depth) [depth, into, of] = [near.distance, s.name, a.points[k]![0].name];
+-          }
++          if (near.distance > depth) [depth, into, of] = [near.distance, s.name, a.points[k]![0].name];
+         }
+       }
+-      return { depth, into, of, gap };
+-    });
+-    return { hand: [readings[0]!, readings[2]!], fore: [readings[1]!, readings[3]!] };
++    }
++    return { depth, into, of, gap };
+   }
+ }
+ 
++/** A piece of the body as it stands in a pose, and the box round it. */
++interface Posed { readonly id: string; readonly name: string; readonly surface: () => Surface; readonly box: readonly [Vector3, Vector3]; readonly shell: boolean }
++
+ /** The sign of the skinning of a piece: the file's mirror is on the bones' nodes. */
+ const mirrorOf = (p: Piece): number => {
+   const c = p.corners[0]!;
+diff --git a/tools/character-preview/src/measure/surface.ts b/tools/character-preview/src/measure/surface.ts
+index ce5321466..9a0b8333c 100644
+--- a/tools/character-preview/src/measure/surface.ts
++++ b/tools/character-preview/src/measure/surface.ts
+@@ -16,6 +16,8 @@ export interface Nearest {
+   readonly outside: boolean;
+   /** On an open edge of the surface (a hem, a cuff), where it has no side. */
+   readonly rim: boolean;
++  /** The triangle it is on. */
++  readonly triangle: number;
+ }
+ 
+ export interface Hit {
+@@ -48,10 +50,22 @@ interface Net {
+   /** The corner and the edge (from corner k to k + 1) of each triangle's corner k, counted from 0. */
+   readonly corner: Uint32Array;
+   readonly edge: Uint32Array;
+-  readonly corners: number;
+-  readonly edges: number;
++  /** The triangles' corners (3 t + k) at each corner of the net and at each edge, the lowest first: `at[from[c]]` to `at[from[c + 1]]`. */
++  readonly atCorner: Groups;
++  readonly atEdge: Groups;
+ }
+ 
++interface Groups { readonly from: Uint32Array; readonly at: Uint32Array }
++
++const groupsOf = (of: Uint32Array, count: number): Groups => {
++  const from = new Uint32Array(count + 1);
++  for (const c of of) from[c + 1]!++;
++  for (let c = 0; c < count; c++) from[c + 1]! += from[c]!;
++  const [next, at] = [from.slice(), new Uint32Array(of.length)];
++  for (let i = 0; i < of.length; i++) at[next[of[i]!]!++] = i;
++  return { from, at };
++};
++
+ const netOf = ({ positions, indices }: Triangles): Net => {
+   const same = weld(positions);
+   const corner = new Uint32Array(indices.length);
+@@ -69,216 +83,267 @@ const netOf = ({ positions, indices }: Triangles): Net => {
+     corner[i] = idOf(corners, a);
+     edge[i] = idOf(edges, Math.min(a, b) * same.length + Math.max(a, b));
+   }
+-  return { corner, edge, corners: corners.size, edges: edges.size };
++  return { corner, edge, atCorner: groupsOf(corner, corners.size), atEdge: groupsOf(edge, edges.size) };
++};
++
++/** What `closest` found: the point and the part of the triangle it is on. */
++const found = { x: 0, y: 0, z: 0, part: 0 };
++/** Sets it. */
++const to = (x: number, y: number, z: number, part: number): void => {
++  found.x = x;
++  found.y = y;
++  found.z = z;
++  found.part = part;
+ };
+ 
++/** The boxes still to look into and how far each is, one list for every search: a search ends before the next begins. */
++const stack = new Int32Array(256);
++const off = new Float64Array(256);
++
+ export class Surface {
+   readonly count: number;
+   /** Corners of the triangles, nine numbers each. */
+   private readonly corners: Float64Array;
+-  /** Unit normals of the triangles. */
+-  private readonly faces: Float64Array;
+-  /** Normal of each corner and of each edge of the net, three numbers. */
+-  private readonly atCorner: Float64Array;
+-  private readonly atEdge: Float64Array;
+-  /** Is the net's corner on an open edge, and is the net's edge open. */
+-  private readonly rimCorner: Uint8Array;
+-  private readonly openEdge: Uint8Array;
+   private readonly net: Net;
+   private readonly order: Uint32Array;
+-  /** Six numbers a box, then its children (or the range of `order`). */
+-  private readonly boxes: number[] = [];
+-  private readonly nodes: { readonly from: number; readonly to: number; left: number; right: number }[];
++  /** Six numbers a box, then its children (or the range of `order`), four numbers a node. */
++  private readonly boxes: Float64Array;
++  private readonly nodes: Int32Array;
+ 
+   /** `posed`: the same triangles as they stood before (a figure measured frame after frame): what a pose leaves alone is taken from it, not worked out again. */
+   constructor({ positions, indices }: Triangles, posed?: Surface) {
+     this.count = indices.length / 3;
+-    this.corners = new Float64Array(indices.length * 3);
+-    for (let i = 0; i < indices.length; i++) for (let k = 0; k < 3; k++) this.corners[i * 3 + k] = positions[indices[i]! * 3 + k]!;
++    const c = new Float64Array(indices.length * 3);
++    for (let i = 0, o = 0; i < indices.length; i++) {
++      const v = indices[i]! * 3;
++      c[o++] = positions[v]!;
++      c[o++] = positions[v + 1]!;
++      c[o++] = positions[v + 2]!;
++    }
++    this.corners = c;
+     this.net = posed?.net ?? netOf({ positions, indices });
+-    this.faces = new Float64Array(this.count * 3);
+-    this.atCorner = new Float64Array(this.net.corners * 3);
+-    this.atEdge = new Float64Array(this.net.edges * 3);
+-    this.rimCorner = new Uint8Array(this.net.corners);
+-    this.openEdge = new Uint8Array(this.net.edges);
+-    this.normals();
+     this.order = posed?.order ?? Uint32Array.from({ length: this.count }, (_, i) => i);
+-    this.nodes = posed?.nodes ?? [];
+-    if (posed) this.refit();
+-    else if (this.count > 0) this.split(0, this.count);
++    if (posed) this.nodes = posed.nodes;
++    else {
++      const nodes: number[] = [];
++      if (this.count > 0) this.split(0, this.count, nodes);
++      this.nodes = Int32Array.from(nodes);
++    }
++    this.boxes = new Float64Array((this.nodes.length / 4) * 6);
++    this.fit();
+   }
+ 
+-  private normals(): void {
+-    const { corner, edge } = this.net;
+-    const c = this.corners;
+-    const sides = new Uint32Array(this.net.edges);
+-    for (let t = 0; t < this.count; t++) {
+-      const o = t * 9;
+-      const [ux, uy, uz] = [c[o + 3]! - c[o]!, c[o + 4]! - c[o + 1]!, c[o + 5]! - c[o + 2]!];
+-      const [vx, vy, vz] = [c[o + 6]! - c[o]!, c[o + 7]! - c[o + 1]!, c[o + 8]! - c[o + 2]!];
+-      const [nx, ny, nz] = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+-      const len = Math.sqrt(nx * nx + ny * ny + nz * nz);
+-      if (len < EPS) continue; // a triangle without an area has no side
+-      this.faces[t * 3] = nx / len;
+-      this.faces[t * 3 + 1] = ny / len;
+-      this.faces[t * 3 + 2] = nz / len;
+-      for (let k = 0; k < 3; k++) {
+-        const angle = this.angleAt(t, k);
+-        const [at, e] = [corner[t * 3 + k]!, edge[t * 3 + k]!];
+-        for (let x = 0; x < 3; x++) {
+-          this.atCorner[at * 3 + x]! += this.faces[t * 3 + x]! * angle;
+-          this.atEdge[e * 3 + x]! += this.faces[t * 3 + x]!;
+-        }
+-        sides[e]!++;
+-      }
+-    }
+-    for (let i = 0; i < edge.length; i++) {
+-      if (sides[edge[i]!] !== 1) continue;
+-      this.openEdge[edge[i]!] = 1;
+-      this.rimCorner[corner[i]!] = this.rimCorner[corner[i % 3 === 2 ? i - 2 : i + 1]!] = 1;
++  /** The unit normal of a triangle into `out`; false for one without an area, which has no side. */
++  private face(t: number, out: number[]): boolean {
++    const [c, o] = [this.corners, t * 9];
++    const ux = c[o + 3]! - c[o]!, uy = c[o + 4]! - c[o + 1]!, uz = c[o + 5]! - c[o + 2]!;
++    const vx = c[o + 6]! - c[o]!, vy = c[o + 7]! - c[o + 1]!, vz = c[o + 8]! - c[o + 2]!;
++    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
++    const len = Math.sqrt(nx * nx + ny * ny + nz * nz);
++    const none = len < EPS;
++    out[0] = none ? 0 : nx / len;
++    out[1] = none ? 0 : ny / len;
++    out[2] = none ? 0 : nz / len;
++    return !none;
++  }
++
++  /**
++   * The normal of a corner (its triangles', by their angles there) or of an edge of the net, and is it on an open edge.
++   * Worked out where a search ends, not for the whole surface in every pose: a search asks for one of thousands.
++   */
++  private side(groups: Groups, id: number, byAngle: boolean): { readonly n: readonly number[]; readonly rim: boolean } {
++    const [n, f] = [[0, 0, 0], [0, 0, 0]];
++    let rim = false;
++    for (let g = groups.from[id]!; g < groups.from[id + 1]!; g++) {
++      const i = groups.at[g]!;
++      const t = Math.floor(i / 3);
++      // Both edges of the triangle's at a corner.
++      if (byAngle) rim ||= this.open(this.net.edge[i]!) || this.open(this.net.edge[i % 3 === 0 ? i + 2 : i - 1]!);
++      if (!this.face(t, f)) continue;
++      const by = byAngle ? this.angleAt(t, i % 3) : 1;
++      for (let x = 0; x < 3; x++) n[x]! += f[x]! * by;
+     }
++    return { n, rim: byAngle ? rim : this.open(id) };
++  }
++
++  /** Is an edge of the net of one triangle alone (of those with an area). */
++  private open(edge: number): boolean {
++    const { from, at } = this.net.atEdge;
++    const f = [0, 0, 0];
++    let sides = 0;
++    for (let g = from[edge]!; g < from[edge + 1]!; g++) if (this.face(Math.floor(at[g]! / 3), f)) sides++;
++    return sides === 1;
+   }
+ 
+   private angleAt(t: number, k: number): number {
+     const c = this.corners;
+-    const [p, q, r] = [t * 9 + k * 3, t * 9 + ((k + 1) % 3) * 3, t * 9 + ((k + 2) % 3) * 3];
+-    const [ux, uy, uz] = [c[q]! - c[p]!, c[q + 1]! - c[p + 1]!, c[q + 2]! - c[p + 2]!];
+-    const [vx, vy, vz] = [c[r]! - c[p]!, c[r + 1]! - c[p + 1]!, c[r + 2]! - c[p + 2]!];
++    const p = t * 9 + k * 3, q = t * 9 + ((k + 1) % 3) * 3, r = t * 9 + ((k + 2) % 3) * 3;
++    const ux = c[q]! - c[p]!, uy = c[q + 1]! - c[p + 1]!, uz = c[q + 2]! - c[p + 2]!;
++    const vx = c[r]! - c[p]!, vy = c[r + 1]! - c[p + 1]!, vz = c[r + 2]! - c[p + 2]!;
+     const d = (ux * vx + uy * vy + uz * vz) / (Math.sqrt(ux * ux + uy * uy + uz * uz) * Math.sqrt(vx * vx + vy * vy + vz * vz) || 1);
+     return Math.acos(Math.max(-1, Math.min(1, d)));
+   }
+ 
+-  private split(from: number, to: number): number {
+-    const id = this.nodes.length;
+-    const node = { from, to, left: -1, right: -1 };
+-    this.nodes.push(node);
+-    const [lo, hi] = this.boxOf(from, to);
+-    this.boxes.push(...lo, ...hi);
+-    if (to - from <= LEAF) return id;
+-    const size = hi.map((h, k) => h - lo[k]!);
++  private split(from: number, to: number, nodes: number[]): number {
++    const id = nodes.length;
++    nodes.push(from, to, -1, -1);
++    if (to - from <= LEAF) return id / 4;
++    const box = new Float64Array(6);
++    this.boxOf(from, to, box, 0);
++    const size = [0, 1, 2].map((k) => box[3 + k]! - box[k]!);
+     const axis = size.indexOf(Math.max(...size));
+     const middle = (t: number): number => this.corners[t * 9 + axis]! + this.corners[t * 9 + 3 + axis]! + this.corners[t * 9 + 6 + axis]!;
+     this.order.subarray(from, to).sort((a, b) => middle(a) - middle(b) || a - b);
+     const half = (from + to) >> 1;
+-    node.left = this.split(from, half);
+-    node.right = this.split(half, to);
+-    return id;
++    nodes[id + 2] = this.split(from, half, nodes);
++    nodes[id + 3] = this.split(half, to, nodes);
++    return id / 4;
+   }
+ 
+-  private boxOf(from: number, to: number): readonly [number[], number[]] {
+-    const lo = [Infinity, Infinity, Infinity];
+-    const hi = [-Infinity, -Infinity, -Infinity];
++  /** The box of a range of `order` into `out` at `o`. */
++  private boxOf(from: number, to: number, out: Float64Array, o: number): void {
++    const c = this.corners;
++    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+     for (let i = from; i < to; i++)
+-      for (let k = 0; k < 9; k++) {
+-        const x = this.corners[this.order[i]! * 9 + k]!;
+-        if (x < lo[k % 3]!) lo[k % 3] = x;
+-        if (x > hi[k % 3]!) hi[k % 3] = x;
++      for (let v = this.order[i]! * 9, end = v + 9; v < end; v += 3) {
++        const x = c[v]!, y = c[v + 1]!, z = c[v + 2]!;
++        if (x < x0) x0 = x;
++        if (x > x1) x1 = x;
++        if (y < y0) y0 = y;
++        if (y > y1) y1 = y;
++        if (z < z0) z0 = z;
++        if (z > z1) z1 = z;
+       }
+-    return [lo, hi];
++    out[o] = x0;
++    out[o + 1] = y0;
++    out[o + 2] = z0;
++    out[o + 3] = x1;
++    out[o + 4] = y1;
++    out[o + 5] = z1;
+   }
+ 
+-  /** The boxes of a tree taken over, the leaves' first: a child comes after its parent. */
+-  private refit(): void {
+-    this.boxes.length = this.nodes.length * 6;
+-    for (let id = this.nodes.length - 1; id >= 0; id--) {
+-      const { from, to, left, right } = this.nodes[id]!;
+-      if (left < 0) {
+-        const [lo, hi] = this.boxOf(from, to);
+-        for (let k = 0; k < 3; k++) [this.boxes[id * 6 + k], this.boxes[id * 6 + 3 + k]] = [lo[k]!, hi[k]!];
+-      } else
++  /** The boxes of the tree, the leaves' first: a child comes after its parent. */
++  private fit(): void {
++    const [b, nodes] = [this.boxes, this.nodes];
++    for (let id = nodes.length / 4 - 1; id >= 0; id--) {
++      const l = nodes[id * 4 + 2]! * 6, r = nodes[id * 4 + 3]! * 6;
++      if (l < 0) this.boxOf(nodes[id * 4]!, nodes[id * 4 + 1]!, b, id * 6);
++      else
+         for (let k = 0; k < 3; k++) {
+-          this.boxes[id * 6 + k] = Math.min(this.boxes[left * 6 + k]!, this.boxes[right * 6 + k]!);
+-          this.boxes[id * 6 + 3 + k] = Math.max(this.boxes[left * 6 + 3 + k]!, this.boxes[right * 6 + 3 + k]!);
++          b[id * 6 + k] = Math.min(b[l + k]!, b[r + k]!);
++          b[id * 6 + 3 + k] = Math.max(b[l + 3 + k]!, b[r + 3 + k]!);
+         }
+     }
+   }
+ 
+-  private boxDistance(id: number, p: readonly number[]): number {
+-    let d = 0;
+-    for (let k = 0; k < 3; k++) {
+-      const x = p[k]!;
+-      const out = Math.max(this.boxes[id * 6 + k]! - x, 0, x - this.boxes[id * 6 + 3 + k]!);
+-      d += out * out;
+-    }
+-    return d;
++  /** How far a point is from a box, squared. */
++  private boxDistance(id: number, x: number, y: number, z: number): number {
++    const [b, o] = [this.boxes, id * 6];
++    const dx = Math.max(b[o]! - x, 0, x - b[o + 3]!);
++    const dy = Math.max(b[o + 1]! - y, 0, y - b[o + 4]!);
++    const dz = Math.max(b[o + 2]! - z, 0, z - b[o + 5]!);
++    return dx * dx + dy * dy + dz * dz;
+   }
+ 
+   /** Low and high corner of the whole surface. */
+   get bounds(): readonly number[] {
+-    return this.boxes.slice(0, 6);
++    return [...this.boxes.subarray(0, 6)];
+   }
+ 
+-  /** The nearest point of the surface; null when it is empty. */
+-  nearest(x: number, y: number, z: number): Nearest | null {
++  /**
++   * The nearest point of the surface; null when it is empty. `near`: a triangle thought to be near it (the last answer's, the same point a frame
++   * ago), which only tells where not to look: what is found is the same.
++   */
++  nearest(x: number, y: number, z: number, near = -1): Nearest | null {
+     if (this.count === 0) return null;
+-    const p = [x, y, z];
++    const { corners, nodes, order } = this;
+     let best = Infinity;
+-    const near = { x: 0, y: 0, z: 0, part: 0 };
+-    const at = { t: -1, x: 0, y: 0, z: 0, part: 0 };
+-    const stack = [0];
+-    while (stack.length > 0) {
+-      const id = stack.pop()!;
+-      if (this.boxDistance(id, p) >= best) continue;
+-      const node = this.nodes[id]!;
+-      if (node.left >= 0) {
+-        const [l, r] = [this.boxDistance(node.left, p), this.boxDistance(node.right, p)];
+-        if (l < r) stack.push(node.right, node.left);
+-        else stack.push(node.left, node.right);
++    if (near >= 0) {
++      closest(corners, near * 9, x, y, z);
++      // A hair over it: the first of the nearest triangles in the tree's order is still found below, this one or another.
++      best = ((found.x - x) * (found.x - x) + (found.y - y) * (found.y - y) + (found.z - z) * (found.z - z)) * (1 + 1e-9) + 1e-18;
++    }
++    let t = -1, ax = 0, ay = 0, az = 0, part = 0;
++    let top = 1;
++    stack[0] = 0;
++    off[0] = this.boxDistance(0, x, y, z);
++    while (top > 0) {
++      const id = stack[--top]!;
++      if (off[top]! >= best) continue;
++      const left = nodes[id * 4 + 2]!;
++      if (left >= 0) {
++        const right = nodes[id * 4 + 3]!;
++        const l = this.boxDistance(left, x, y, z), r = this.boxDistance(right, x, y, z);
++        // The nearer one on top.
++        const first = l < r;
++        stack[top] = first ? right : left;
++        off[top++] = first ? r : l;
++        stack[top] = first ? left : right;
++        off[top++] = first ? l : r;
+         continue;
+       }
+-      for (let i = node.from; i < node.to; i++) {
+-        const t = this.order[i]!;
+-        closest(this.corners, t * 9, x, y, z, near);
+-        const d = (near.x - x) * (near.x - x) + (near.y - y) * (near.y - y) + (near.z - z) * (near.z - z);
++      for (let i = nodes[id * 4]!, to = nodes[id * 4 + 1]!; i < to; i++) {
++        const at = order[i]!;
++        closest(corners, at * 9, x, y, z);
++        const d = (found.x - x) * (found.x - x) + (found.y - y) * (found.y - y) + (found.z - z) * (found.z - z);
+         if (d < best) {
+           best = d;
+-          [at.t, at.x, at.y, at.z, at.part] = [t, near.x, near.y, near.z, near.part];
++          t = at;
++          ax = found.x;
++          ay = found.y;
++          az = found.z;
++          part = found.part;
+         }
+       }
+     }
+-    if (at.t < 0) return null;
++    if (t < 0) return null;
+     // 0-2 the corner, 3-5 the edge from corner k, 6 the face.
+-    const { t, part } = at;
+-    const c = part < 3 ? this.net.corner[t * 3 + part]! : part < 6 ? this.net.edge[t * 3 + part - 3]! : t;
+-    const table = part < 3 ? this.atCorner : part < 6 ? this.atEdge : this.faces;
+-    const side = (x - at.x) * table[c * 3]! + (y - at.y) * table[c * 3 + 1]! + (z - at.z) * table[c * 3 + 2]!;
+-    const rim = part < 3 ? this.rimCorner[c] === 1 : part < 6 && this.openEdge[c] === 1;
+-    return { distance: Math.sqrt(best), outside: side >= 0, rim };
++    const { net } = this;
++    let n: readonly number[] = [0, 0, 0];
++    let rim = false;
++    if (part < 3) ({ n, rim } = this.side(net.atCorner, net.corner[t * 3 + part]!, true));
++    else if (part < 6) ({ n, rim } = this.side(net.atEdge, net.edge[t * 3 + part - 3]!, false));
++    else this.face(t, n as number[]);
++    const side = (x - ax) * n[0]! + (y - ay) * n[1]! + (z - az) * n[2]!;
++    return { distance: Math.sqrt(best), outside: side >= 0, rim, triangle: t };
+   }
+ 
+   /** The first triangle on a ray, or null. */
+   cast(o: readonly [number, number, number], d: readonly [number, number, number]): Hit | null {
+     if (this.count === 0) return null;
+-    let hit: Hit | null = null;
+-    const stack = [0];
+-    while (stack.length > 0) {
+-      const id = stack.pop()!;
+-      if (!this.crosses(id, o, d, hit?.t ?? Infinity)) continue;
+-      const node = this.nodes[id]!;
+-      if (node.left >= 0) {
+-        stack.push(node.left, node.right);
++    const { nodes, order } = this;
++    let [t, triangle] = [Infinity, -1];
++    let top = 1;
++    stack[0] = 0;
++    while (top > 0) {
++      const id = stack[--top]!;
++      if (!this.crosses(id, o, d, t)) continue;
++      const left = nodes[id * 4 + 2]!;
++      if (left >= 0) {
++        stack[top++] = left;
++        stack[top++] = nodes[id * 4 + 3]!;
+         continue;
+       }
+-      for (let i = node.from; i < node.to; i++) {
+-        const t = this.order[i]!;
+-        const at = meet(this.corners, t * 9, o, d);
+-        if (at === null || at >= (hit?.t ?? Infinity)) continue;
+-        const f = this.faces;
+-        hit = { t: at, triangle: t, front: d[0] * f[t * 3]! + d[1] * f[t * 3 + 1]! + d[2] * f[t * 3 + 2]! < 0 };
++      for (let i = nodes[id * 4]!, to = nodes[id * 4 + 1]!; i < to; i++) {
++        const at = meet(this.corners, order[i]! * 9, o, d);
++        if (at < t) [t, triangle] = [at, order[i]!];
+       }
+     }
+-    return hit;
++    if (triangle < 0) return null;
++    const f = [0, 0, 0];
++    this.face(triangle, f);
++    return { t, triangle, front: d[0] * f[0]! + d[1] * f[1]! + d[2] * f[2]! < 0 };
+   }
+ 
+   private crosses(id: number, o: readonly number[], d: readonly number[], max: number): boolean {
+-    let [near, far] = [0, max];
++    let near = 0, far = max;
+     for (let k = 0; k < 3; k++) {
+-      const [lo, hi] = [this.boxes[id * 6 + k]!, this.boxes[id * 6 + 3 + k]!];
++      const lo = this.boxes[id * 6 + k]!, hi = this.boxes[id * 6 + 3 + k]!;
+       if (Math.abs(d[k]!) < EPS) {
+         if (o[k]! < lo || o[k]! > hi) return false;
+         continue;
+       }
+-      const [a, b] = [(lo - o[k]!) / d[k]!, (hi - o[k]!) / d[k]!];
++      const a = (lo - o[k]!) / d[k]!, b = (hi - o[k]!) / d[k]!;
+       near = Math.max(near, Math.min(a, b));
+       far = Math.min(far, Math.max(a, b));
+     }
+@@ -286,36 +351,30 @@ export class Surface {
+   }
+ }
+ 
+-/** Möller and Trumbore's meeting of a ray and a triangle; null when they miss. */
+-const meet = (c: Float64Array, i: number, o: readonly number[], d: readonly number[]): number | null => {
+-  const [ux, uy, uz] = [c[i + 3]! - c[i]!, c[i + 4]! - c[i + 1]!, c[i + 5]! - c[i + 2]!];
+-  const [vx, vy, vz] = [c[i + 6]! - c[i]!, c[i + 7]! - c[i + 1]!, c[i + 8]! - c[i + 2]!];
+-  const [px, py, pz] = [d[1]! * vz - d[2]! * vy, d[2]! * vx - d[0]! * vz, d[0]! * vy - d[1]! * vx];
++/** Möller and Trumbore's meeting of a ray and a triangle; Infinity when they miss. */
++const meet = (c: Float64Array, i: number, o: readonly number[], d: readonly number[]): number => {
++  const ux = c[i + 3]! - c[i]!, uy = c[i + 4]! - c[i + 1]!, uz = c[i + 5]! - c[i + 2]!;
++  const vx = c[i + 6]! - c[i]!, vy = c[i + 7]! - c[i + 1]!, vz = c[i + 8]! - c[i + 2]!;
++  const px = d[1]! * vz - d[2]! * vy, py = d[2]! * vx - d[0]! * vz, pz = d[0]! * vy - d[1]! * vx;
+   const det = ux * px + uy * py + uz * pz;
+-  if (Math.abs(det) < EPS) return null;
+-  const [sx, sy, sz] = [o[0]! - c[i]!, o[1]! - c[i + 1]!, o[2]! - c[i + 2]!];
++  if (Math.abs(det) < EPS) return Infinity;
++  const sx = o[0]! - c[i]!, sy = o[1]! - c[i + 1]!, sz = o[2]! - c[i + 2]!;
+   const u = (sx * px + sy * py + sz * pz) / det;
+-  if (u < 0 || u > 1) return null;
+-  const [qx, qy, qz] = [sy * uz - sz * uy, sz * ux - sx * uz, sx * uy - sy * ux];
++  if (u < 0 || u > 1) return Infinity;
++  const qx = sy * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - sy * ux;
+   const v = (d[0]! * qx + d[1]! * qy + d[2]! * qz) / det;
+-  if (v < 0 || u + v > 1) return null;
++  if (v < 0 || u + v > 1) return Infinity;
+   const t = (vx * qx + vy * qy + vz * qz) / det;
+-  return t > 0 ? t : null;
++  return t > 0 ? t : Infinity;
+ };
+ 
+-/** The point of a triangle nearest to (x, y, z) and the part it lies on, into `out` (Ericson, Real-Time Collision Detection, 5.1.5). */
+-const closest = (c: Float64Array, i: number, x: number, y: number, z: number, out: { x: number; y: number; z: number; part: number }): void => {
++/** The point of a triangle nearest to (x, y, z) and the part it lies on, into `found` (Ericson, Real-Time Collision Detection, 5.1.5). */
++const closest = (c: Float64Array, i: number, x: number, y: number, z: number): void => {
+   const ax = c[i]!, ay = c[i + 1]!, az = c[i + 2]!;
+   const bx = c[i + 3]!, by = c[i + 4]!, bz = c[i + 5]!;
+   const ex = c[i + 6]!, ey = c[i + 7]!, ez = c[i + 8]!;
+   const abx = bx - ax, aby = by - ay, abz = bz - az;
+   const acx = ex - ax, acy = ey - ay, acz = ez - az;
+-  const to = (px: number, py: number, pz: number, part: number): void => {
+-    out.x = px;
+-    out.y = py;
+-    out.z = pz;
+-    out.part = part;
+-  };
+   const apx = x - ax, apy = y - ay, apz = z - az;
+   const d1 = abx * apx + aby * apy + abz * apz;
+   const d2 = acx * apx + acy * apy + acz * apz;
+diff --git a/tools/test-time/src/sequencer.ts b/tools/test-time/src/sequencer.ts
+index 9aa70f53e..4715b7b19 100644
+--- a/tools/test-time/src/sequencer.ts
++++ b/tools/test-time/src/sequencer.ts
+@@ -3,12 +3,12 @@ import { relative, resolve } from "node:path";
+ import { BaseSequencer, type TestSpecification } from "vitest/node";
+ import { type Known, estimateFile } from "./estimate.ts";
+ import { type Fresh, unpackFresh } from "./fresh.ts";
+-import { type SplitTimes, SPLIT_TIMES_PATH, evenOut, readSplitTimes, splitByTime } from "./split.ts";
++import { type SplitTimes, SPLIT_TIMES_PATH, WORKERS, evenOut, readSplitTimes, splitByTime, wallOf } from "./split.ts";
+ 
+ /**
+  * Sequencer of the unit tests (ADR-0109): `--shard=i/n` takes the files of shard i from a split by
+  * the recorded times (`split.ts`, LPT) instead of Vitest's hash of the path. The order inside the
+- * shard is Vitest's but for its longest file, which starts first (`sort`).
++ * shard is Vitest's but for the longest file of each project, which starts first (`sort`).
+  *
+  * The times: `tools/test-time/data/file-times.json`, committed and refreshed from the green runs of
+  * main by `pnpm test-time:refresh`; `TEST_TIME_SPLIT` names another file, `off` turns the split off.
+@@ -84,14 +84,15 @@ export default class TimeSequencer extends BaseSequencer {
+   }
+ 
+   /**
+-   * Vitest's order (projects, then failed and longest from its cache, without one the larger files
+-   * first), with the shard's one longest file by the recorded times first of its project. Left where
+-   * its size put it, `traffic-junction-drive.test.ts` (8.5 min on an EPYC 7763) started 10 min into
+-   * its shard and ran on alone after the others: 19.6 min of the job's 20, and over it on 22.12.
++   * The projects as blocks, the one with the longest file by the recorded times first, and in each its
++   * longest file first; the rest as Vitest has it (failed and longest from its cache, without one the
++   * larger files first). A long file started late runs on alone after the others: `traffic-junction-drive`
++   * began 10 min into its shard (22.12, 19.6 min of the job's 20), and with the block of the engine's
++   * tests last (their names after the simulation's) its arms' files would (G-2248).
+    *
+-   * Only the one: longest first throughout started the heaviest files of a shard together on its
+-   * three workers: on #1109 they ran 10-15% slower than the rest of the shard and `props-build.test.ts`
+-   * 30%, over its limit of 240 s, with no shorter shard to show for it (ADR-0109).
++   * Only the one of a project: longest first throughout started the heaviest files of a shard together
++   * on its three workers: on #1109 they ran 10-15% slower than the rest of the shard and
++   * `props-build.test.ts` 30%, over its limit of 240 s, with no shorter shard to show for it (ADR-0109).
+    */
+   override async sort(files: TestSpecification[]): Promise<TestSpecification[]> {
+     const sorted = await super.sort(files);
+@@ -99,11 +100,13 @@ export default class TimeSequencer extends BaseSequencer {
+     if (!times) return sorted;
+     const newest = { ...times, ...this.fresh()?.files };
+     const ms = (spec: TestSpecification): number => newest[this.path(spec)] ?? 0;
+-    const longest = sorted.reduce<TestSpecification | undefined>((a, b) => (ms(b) > (a ? ms(a) : 0) ? b : a), undefined);
+-    if (!longest) return sorted;
+-    const rest = sorted.filter((spec) => spec !== longest);
+-    const at = rest.findIndex((spec) => spec.project.name === longest.project.name);
+-    rest.splice(at < 0 ? sorted.indexOf(longest) : Math.min(at, sorted.indexOf(longest)), 0, longest);
+-    return rest;
++    const blocks = [...new Set(sorted.map((spec) => spec.project.name))].map((name) => {
++      const block = sorted.filter((spec) => spec.project.name === name);
++      const longest = block.reduce((a, b) => (ms(b) > ms(a) ? b : a));
++      return { longest: ms(longest), files: [longest, ...block.filter((spec) => spec !== longest)] };
++    });
++    const order = blocks.sort((a, b) => b.longest - a.longest).flatMap((block) => block.files);
++    this.ctx.logger.log(`About ${(wallOf(order.map(ms)) / 60_000).toFixed(1)} min of tests on ${WORKERS} workers by the recorded times.`);
++    return order;
+   }
+ }
+diff --git a/tools/test-time/src/split.ts b/tools/test-time/src/split.ts
+index bd9ad59bf..be15ea180 100644
+--- a/tools/test-time/src/split.ts
++++ b/tools/test-time/src/split.ts
+@@ -114,6 +114,31 @@ export const splitByTime = (
+   return { shardOf, loads, unknown, gone: ghosts.length, estimateMs: estimate };
+ };
+ 
++/** The longest recorded time of a test file (ms): on the slowest runners, 1.6 times as long, over six minutes of a shard's 20 (G-2248). */
++export const FILE_MAX_MS = 240_000;
++
++/** Files let over `FILE_MAX_MS`. The list only gets shorter: speed the file up or cut it in two. */
++export const LONG_FILES: readonly string[] = [];
++
++/** What is wrong with the recorded times: a file over the limit that is not let through, and one let through that no longer needs it. */
++export const longFiles = (times: Readonly<Record<string, number>>, allowed: readonly string[] = LONG_FILES): string[] => [
++  ...Object.entries(times).flatMap(([path, ms]) => (ms > FILE_MAX_MS && !allowed.includes(path) ? [`${path}: ${Math.round(ms / 1000)} s`] : [])),
++  ...allowed.filter((path) => !((times[path] ?? 0) > FILE_MAX_MS)).map((path) => `${path}: no longer over, take it off the list`),
++];
++
++/** Vitest's workers in a shard: the runner's four cores but one. */
++export const WORKERS = 3;
++
++/**
++ * How long files run in this order on `workers` (each takes the next when it is done): the wall time of
++ * a shard. A third of the sum only when no long file is left alone at the end (G-2248: 5-12% over it).
++ */
++export const wallOf = (ms: readonly number[], workers = WORKERS): number => {
++  const busy = new Array<number>(workers).fill(0);
++  for (const t of ms) busy[busy.indexOf(Math.min(...busy))]! += t;
++  return Math.max(...busy);
++};
++
+ /** The heaviest shard may stand over the lightest by this share of the mean before files move. */
+ export const EVEN_SHARE = 0.05;
+ 
+diff --git a/tools/test-time/test/sequencer.test.ts b/tools/test-time/test/sequencer.test.ts
+index 689f04f1d..bdd44b641 100644
+--- a/tools/test-time/test/sequencer.test.ts
++++ b/tools/test-time/test/sequencer.test.ts
+@@ -4,7 +4,7 @@ import { join } from "node:path";
+ import { afterEach, beforeEach, describe, expect, it } from "vitest";
+ import { BaseSequencer, type TestSpecification, type Vitest } from "vitest/node";
+ import TimeSequencer from "../src/sequencer.ts";
+-import { splitByHash } from "../src/split.ts";
++import { splitByHash, wallOf } from "../src/split.ts";
+ 
+ /**
+  * The sequencer of the unit shards (ADR-0109) on a fake Vitest: what `--shard=i/n` hands it and
+@@ -112,19 +112,27 @@ describe("TimeSequencer", () => {
+     }
+   });
+ 
+-  it("starts the shard's longest file first of its project, the others in Vitest's order", async () => {
+-    process.env.TEST_TIME_SPLIT = timesFile(TIMES);
+-    const specs = [...PATHS, "packages/sim/test/new-a.test.ts"].map((p) => spec(p));
+-    const vitest = paths(await new BaseSequencer(sorting()).sort([...specs]));
+-    const mine = paths(await new TimeSequencer(sorting()).sort([...specs]));
+-    const longest = PATHS[3]!;
+-    const shared = (ps: readonly string[]): string[] => ps.filter((p) => !p.includes("/ui/"));
+-    expect(shared(vitest)[0]).not.toBe(longest);
+-    expect(shared(mine)[0]).toBe(longest);
+-    expect(mine.filter((p) => p !== longest)).toEqual(vitest.filter((p) => p !== longest));
+-    // The projects keep their blocks: the longest does not run among another project's files.
+-    const blocks = (ps: readonly string[]): number => ps.filter((p, i) => i > 0 && p.includes("/ui/") !== ps[i - 1]!.includes("/ui/")).length;
+-    expect(blocks(mine)).toBe(blocks(vitest));
++  it("starts with the project of the longest file, each project by its own longest, the others in Vitest's order", async () => {
++    const ui = (p: string): boolean => p.includes("/ui/");
++    const LONG_UI = PATHS[8]!;
++    // The longest of all in the block Vitest has last, then in the one it has first.
++    for (const [times, first] of [[{ ...TIMES, [LONG_UI]: 80_000 }, PATHS[3]!], [{ ...TIMES, [LONG_UI]: 100_000 }, LONG_UI]] as const) {
++      process.env.TEST_TIME_SPLIT = timesFile(times);
++      logged = [];
++      const specs = [...PATHS, "packages/sim/test/new-a.test.ts"].map((p) => spec(p));
++      const vitest = paths(await new BaseSequencer(sorting()).sort([...specs]));
++      const mine = paths(await new TimeSequencer(sorting()).sort([...specs]));
++      expect(mine[0]).toBe(first);
++      expect([mine.filter(ui)[0], mine.filter((p) => !ui(p))[0]]).toEqual([LONG_UI, PATHS[3]]);
++      expect([vitest.filter(ui)[0], vitest.filter((p) => !ui(p))[0]]).not.toContain(LONG_UI);
++      for (const block of [ui, (p: string) => !ui(p)]) {
++        const rest = (ps: readonly string[]): string[] => ps.filter((p) => block(p) && p !== LONG_UI && p !== PATHS[3]);
++        expect(rest(mine)).toEqual(rest(vitest));
++      }
++      // The projects keep their blocks: a worker of one is not made anew among another's files.
++      expect(mine.filter((p, i) => i > 0 && ui(p) !== ui(mine[i - 1]!)).length).toBe(1);
++      expect(logged).toEqual([`About ${(wallOf(mine.map((p) => (times as Record<string, number>)[p] ?? 0)) / 60_000).toFixed(1)} min of tests on 3 workers by the recorded times.`]);
++    }
+   });
+ 
+   it("without times sorts as Vitest does", async () => {
+diff --git a/tools/test-time/test/split.test.ts b/tools/test-time/test/split.test.ts
+index bb7f61a5f..727ce5830 100644
+--- a/tools/test-time/test/split.test.ts
++++ b/tools/test-time/test/split.test.ts
+@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
+ import { join } from "node:path";
+ import { afterEach, describe, expect, it } from "vitest";
+ import { formatSplitTimes, loads, medianTimes } from "../src/refresh.ts";
+-import { SPLIT_TIMES_PATH, estimateMs, readSplitTimes, splitByHash, splitByTime } from "../src/split.ts";
++import { FILE_MAX_MS, SPLIT_TIMES_PATH, estimateMs, longFiles, readSplitTimes, splitByHash, splitByTime, wallOf } from "../src/split.ts";
+ import type { Times } from "../src/times.ts";
+ 
+ /** The split of the unit shards by recorded times (ADR-0109): LPT, the same on every shard. */
+@@ -126,6 +126,17 @@ describe("split by time (LPT)", () => {
+   });
+ });
+ 
++describe("the wall time of a shard", () => {
++  it("is what its workers take in the files' order, a long file at the end alone after the others", () => {
++    const short = [10, 10, 10, 10, 10, 10];
++    expect(wallOf([...short, 60])).toBe(80);
++    expect(wallOf([60, ...short])).toBe(60);
++    expect(wallOf([60, ...short], 1)).toBe(120);
++    expect(wallOf([5, 1, 1, 1])).toBe(5);
++    expect(wallOf([])).toBe(0);
++  });
++});
++
+ describe("split by Vitest's hash (the split before ADR-0109, for the measurement)", () => {
+   it("cuts slices whose sizes differ by at most one", () => {
+     const paths = Array.from({ length: 10 }, (_, i) => `f${i}.test.ts`);
+@@ -152,6 +163,18 @@ describe("the committed times", () => {
+     expect(Math.max(...split.loads) - Math.min(...split.loads)).toBeLessThanOrEqual(largest);
+   });
+ 
++  it("have no file over 240 s, but for the list that only gets shorter (G-2248)", () => {
++    const read = readSplitTimes(SPLIT_TIMES_PATH);
++    expect("times" in read && longFiles(read.times.files)).toEqual([]);
++  });
++
++  it("a file over 240 s is told, one at it is not, and one let through only while it is over", () => {
++    expect(FILE_MAX_MS).toBe(240_000);
++    const times = { a: 240_000, b: 240_001, c: 300_000 };
++    expect(longFiles(times, ["c"])).toEqual(["b: 240 s"]);
++    expect(longFiles(times, ["a", "b", "c", "gone"])).toEqual(["a: no longer over, take it off the list", "gone: no longer over, take it off the list"]);
++  });
++
+   it("missing, broken or empty: no times, with the reason (the sequencer then splits as Vitest does)", () => {
+     const dir = mkdtempSync(join(tmpdir(), "split-times-"));
+     dirs.push(dir);
