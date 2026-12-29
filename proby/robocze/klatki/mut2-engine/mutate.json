@@ -1,0 +1,1051 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/klatki/mut-engine.json",
+ "ref": "HEAD",
+ "sha": "2ea1199e450ed2c203c9896d4afddcd89b3214a8",
+ "baseline": {
+  "files": 2,
+  "tests": 14,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "babylon.ts:64 wywołanie",
+   "file": "packages/engine/src/babylon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/preview-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-textures.test.ts > Seki's textures in the game and in the menu (G-2041) are in the card once, asked for at once: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "key": "4903e2c96c0b6681"
+  },
+  {
+   "name": "babylon.ts:79 warunek",
+   "file": "packages/engine/src/babylon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/preview-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-textures.test.ts > Seki's textures in the game and in the menu (G-2041) are in the card once, asked for at once: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "key": "249a092078dd61de"
+  },
+  {
+   "name": "babylon.ts:79 warunek 2",
+   "file": "packages/engine/src/babylon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/preview-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-textures.test.ts > Seki's textures in the game and in the menu (G-2041) two files one folder is named for keep their own textures: AssertionError: expected [ Array(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "key": "97a603edf2283a0f"
+  },
+  {
+   "name": "babylon.ts:81 wywołanie",
+   "file": "packages/engine/src/babylon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/preview-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-textures.test.ts > Seki's textures in the game and in the menu (G-2041) are in the card once, asked for at once: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "key": "17309f9424ea5e85"
+  },
+  {
+   "name": "babylon.ts:81 argument",
+   "file": "packages/engine/src/babylon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/preview-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-textures.test.ts > Seki's textures in the game and in the menu (G-2041) are in the card once, asked for at once: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "key": "c284cf428caab038"
+  },
+  {
+   "name": "babylon.ts:83 warunek",
+   "file": "packages/engine/src/babylon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/preview-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-textures.test.ts > Seki's textures in the game and in the menu (G-2041) two files one folder is named for keep their own textures: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "key": "3d93d55e4f17f024"
+  },
+  {
+   "name": "babylon.ts:83 warunek 2",
+   "file": "packages/engine/src/babylon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/preview-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-textures.test.ts > Seki's textures in the game and in the menu (G-2041) are in the card once, asked for at once: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "key": "c2641656f3b7cf64"
+  },
+  {
+   "name": "sliced-bake.ts:32 warunek",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) keeps a UV of -1 as it is, in two bytes where they hold it (G-2249): AssertionError: expected Uint16Array[ 0, 0, 0, 0, 0, 0, 0, …(129) ] to be an instance of Float32Array"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "key": "43917776e1bac155",
+   "from": "9e09fa4b00d2b51638ac42680731c49e2e733b14"
+  },
+  {
+   "name": "sliced-bake.ts:32 warunek 2",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) keeps a UV of 65536 as it is, in two bytes where they hold it (G-2249): AssertionError: expected Uint16Array[ 0, 0, 0, 0, 0, 0, 0, …(129) ] to be an instance of Float32Array"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "key": "fe6a9c263f0d8a90",
+   "from": "9e09fa4b00d2b51638ac42680731c49e2e733b14"
+  },
+  {
+   "name": "sliced-bake.ts:118 warunek",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) keeps a UV of 65536 as it is, in two bytes where they hold it (G-2249): AssertionError: expected Uint16Array[ 0, 0, 0, 0, 0, 0, 0, …(129) ] to be an instance of Float32Array"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "key": "6da35132668479af",
+   "from": "9e09fa4b00d2b51638ac42680731c49e2e733b14"
+  },
+  {
+   "name": "sliced-bake.ts:118 argument",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) packs the same vertices and triangles as the parts baked into one sink, in float32: RangeError: offset is out of bounds"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "key": "8725fdd7db6729d4",
+   "from": "9e09fa4b00d2b51638ac42680731c49e2e733b14"
+  },
+  {
+   "name": "sliced-bake.ts:120 argument",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) packs the same vertices and triangles as the parts baked into one sink, in float32: RangeError: offset is out of bounds"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "key": "a1280f3c5e85d746",
+   "from": "9e09fa4b00d2b51638ac42680731c49e2e733b14"
+  },
+  {
+   "name": "sliced-bake.ts:120 działanie",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) packs the same vertices and triangles as the parts baked into one sink, in float32: RangeError: offset is out of bounds"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "key": "891cc2623351bcb5",
+   "from": "9e09fa4b00d2b51638ac42680731c49e2e733b14"
+  },
+  {
+   "name": "sliced-bake.ts:121 argument",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) packs the same vertices and triangles as the parts baked into one sink, in float32: RangeError: offset is out of bounds"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "key": "9a8c1683044a9904",
+   "from": "9e09fa4b00d2b51638ac42680731c49e2e733b14"
+  },
+  {
+   "name": "sliced-bake.ts:121 działanie",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) packs the same vertices and triangles as the parts baked into one sink, in float32: RangeError: offset is out of bounds"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "key": "f6085c1882f6ea3e",
+   "from": "9e09fa4b00d2b51638ac42680731c49e2e733b14"
+  },
+  {
+   "name": "sliced-bake.ts:122 argument",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) packs the same vertices and triangles as the parts baked into one sink, in float32: RangeError: offset is out of bounds"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "key": "7b1fc97b5604259a",
+   "from": "9e09fa4b00d2b51638ac42680731c49e2e733b14"
+  },
+  {
+   "name": "sliced-bake.ts:122 działanie",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) packs the same vertices and triangles as the parts baked into one sink, in float32: RangeError: offset is out of bounds"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "key": "26d9f83e2237f3f4",
+   "from": "9e09fa4b00d2b51638ac42680731c49e2e733b14"
+  },
+  {
+   "name": "sliced-bake.ts:143 warunek",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) keeps a UV of 65536 as it is, in two bytes where they hold it (G-2249): TypeError: Cannot read properties of undefined (reading 'getSize')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "key": "0e2eff23370bc4b0",
+   "from": "9e09fa4b00d2b51638ac42680731c49e2e733b14"
+  },
+  {
+   "name": "sliced-bake.ts:147 warunek",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) keeps a UV of 65536 as it is, in two bytes where they hold it (G-2249): AssertionError: expected [ 2, false, 4, +0, false, false ] to deeply equal [ 2, false, 8, +0, false, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "key": "c0e41ddb41139893",
+   "from": "9e09fa4b00d2b51638ac42680731c49e2e733b14"
+  },
+  {
+   "name": "sliced-bake.ts:147 argument",
+   "file": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-bake.test.ts > a mesh baked over frames (ADR-0050) keeps a UV of 0 as it is, in two bytes where they hold it (G-2249): AssertionError: expected [ 2, false, 4, +0, true, false ] to deeply equal [ 2, false, 4, +0, false, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "key": "6423fc792fea9684",
+   "from": "9e09fa4b00d2b51638ac42680731c49e2e733b14"
+  },
+  {
+   "name": "model-bounds.ts:30 wywołanie",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/preview-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-textures.test.ts > Seki's textures in the game and in the menu (G-2041) a texture that fails for the game's leaves the menu to load its own, not waiting for ever: AssertionError: expected 'waits for ever' to be 'loaded' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "key": "cc846515ef5cc8d7"
+  },
+  {
+   "name": "model-bounds.ts:33 wywołanie",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/preview-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-textures.test.ts > Seki's textures in the game and in the menu (G-2041) a texture that fails for the game's leaves the menu to load its own, not waiting for ever: AssertionError: expected 'waits for ever' to be 'loaded' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "key": "35d35966c29c8275"
+  },
+  {
+   "name": "model-bounds.ts:51 warunek",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/preview-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-textures.test.ts > Seki's textures in the game and in the menu (G-2041) are in the card once, asked for at once: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "key": "7334b2d15bfaae14"
+  },
+  {
+   "name": "model-bytes.ts:22 wywołanie",
+   "file": "packages/engine/src/renderer/model-bytes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/preview-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-textures.test.ts > Seki's textures in the game and in the menu (G-2041) are in the card once, asked for at once: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "key": "d95671317662cd50"
+  },
+  {
+   "name": "model-bytes.ts:22 argument",
+   "file": "packages/engine/src/renderer/model-bytes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/preview-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-textures.test.ts > Seki's textures in the game and in the menu (G-2041) another download of the file, or bytes from elsewhere, are a file of their own: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "key": "a7088c8d1d36824e"
+  },
+  {
+   "name": "model-bytes.ts:53 argument",
+   "file": "packages/engine/src/renderer/model-bytes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/model-bytes.test.ts",
+     "packages/engine/test/preview-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bytes.test.ts > model bytes shared by the game and the preview fetches seki.vrm once when the preview and the game load her at the same time: RuntimeError: Unable to load from binary data: RuntimeError: Unexpected magic: 38163564",
+     "packages/engine/test/preview-textures.test.ts > Seki's textures in the game and in the menu (G-2041) are in the card once, asked for at once: RuntimeError: Unable to load from binary data: RuntimeError: Unexpected magic: 38163564"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "key": "fc19640697f806eb"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "klatki engine",
+  "mutacje": [
+   {
+    "nazwa": "babylon.ts:64 wywołanie",
+    "plik": "packages/engine/src/babylon.ts",
+    "tekst": "keepFileAddress(registerGLTFExtension);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-textures.test.ts",
+     "packages/engine/test/model-bytes.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/babylon.ts:64 keepFileAddress(registerGLTFExtension); → (usunięte)",
+     "symbol": "loadGltfPlugin"
+    }
+   },
+   {
+    "nazwa": "babylon.ts:79 warunek",
+    "plik": "packages/engine/src/babylon.ts",
+    "tekst": "  if (addressKept) return;",
+    "zamiana": "  if (true) return;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-textures.test.ts",
+     "packages/engine/test/model-bytes.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/babylon.ts:79 addressKept → true",
+     "symbol": "keepFileAddress"
+    }
+   },
+   {
+    "nazwa": "babylon.ts:79 warunek 2",
+    "plik": "packages/engine/src/babylon.ts",
+    "tekst": "  if (addressKept) return;",
+    "zamiana": "  if (false) return;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-textures.test.ts",
+     "packages/engine/test/model-bytes.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/babylon.ts:79 addressKept → false",
+     "symbol": "keepFileAddress"
+    }
+   },
+   {
+    "nazwa": "babylon.ts:81 wywołanie",
+    "plik": "packages/engine/src/babylon.ts",
+    "tekst": "register(FILE_ADDRESS, false, (loader) => {\n    const file = loader as unknown as { _rootUrl: string; _fileName: string };\n    if (file._rootUrl.startsWith(BYTES_ADDRESS)) file._fileName = \"\";\n    return { name: FILE_ADDRESS, enabled: false, dispose: () => undefined };\n  });",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-textures.test.ts",
+     "packages/engine/test/model-bytes.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/babylon.ts:81 register(FILE_ADDRESS, false, (loader) => { const file = loader as unk… → (usunięte)",
+     "symbol": "keepFileAddress"
+    }
+   },
+   {
+    "nazwa": "babylon.ts:81 argument",
+    "plik": "packages/engine/src/babylon.ts",
+    "tekst": "  register(FILE_ADDRESS, false, (loader) => {",
+    "zamiana": "  register(FILE_ADDRESS, true, (loader) => {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-textures.test.ts",
+     "packages/engine/test/model-bytes.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/babylon.ts:81 false → true",
+     "symbol": "keepFileAddress"
+    }
+   },
+   {
+    "nazwa": "babylon.ts:83 warunek",
+    "plik": "packages/engine/src/babylon.ts",
+    "tekst": "file._rootUrl.startsWith(BYTES_ADDRESS)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-textures.test.ts",
+     "packages/engine/test/model-bytes.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/babylon.ts:83 file._rootUrl.startsWith(BYTES_ADDRESS) → true",
+     "symbol": "keepFileAddress"
+    }
+   },
+   {
+    "nazwa": "babylon.ts:83 warunek 2",
+    "plik": "packages/engine/src/babylon.ts",
+    "tekst": "file._rootUrl.startsWith(BYTES_ADDRESS)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-textures.test.ts",
+     "packages/engine/test/model-bytes.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/babylon.ts:83 file._rootUrl.startsWith(BYTES_ADDRESS) → false",
+     "symbol": "keepFileAddress"
+    }
+   },
+   {
+    "nazwa": "sliced-bake.ts:32 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+    "tekst": "v >= 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:32 v >= 0 → true",
+     "symbol": "isWhole"
+    }
+   },
+   {
+    "nazwa": "sliced-bake.ts:32 warunek 2",
+    "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+    "tekst": "v <= 65535",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:32 v <= 65535 → true",
+     "symbol": "isWhole"
+    }
+   },
+   {
+    "nazwa": "sliced-bake.ts:118 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+    "tekst": "this.chunks.every((c) => isWhole(c.uvs))",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:118 this.chunks.every((c) => isWhole(c.uvs)) → true",
+     "symbol": "SlicedBake"
+    }
+   },
+   {
+    "nazwa": "sliced-bake.ts:118 argument",
+    "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+    "tekst": "    const uvs = this.chunks.every((c) => isWhole(c.uvs)) ? new Uint16Array(vertices * 2) : new Float32Array(vertices * 2);",
+    "zamiana": "    const uvs = this.chunks.every((c) => isWhole(c.uvs)) ? new Uint16Array(0) : new Float32Array(vertices * 2);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:118 vertices * 2 → 0",
+     "symbol": "SlicedBake"
+    }
+   },
+   {
+    "nazwa": "sliced-bake.ts:120 argument",
+    "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+    "tekst": "      positions: join(\"positions\", new Float32Array(vertices * 3)),",
+    "zamiana": "      positions: join(\"positions\", new Float32Array(0)),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:120 vertices * 3 → 0",
+     "symbol": "SlicedBake"
+    }
+   },
+   {
+    "nazwa": "sliced-bake.ts:120 działanie",
+    "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+    "tekst": "      positions: join(\"positions\", new Float32Array(vertices * 3)),",
+    "zamiana": "      positions: join(\"positions\", new Float32Array(vertices / 3)),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:120 * → /",
+     "symbol": "SlicedBake"
+    }
+   },
+   {
+    "nazwa": "sliced-bake.ts:121 argument",
+    "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+    "tekst": "      normals: join(\"normals\", new Float32Array(vertices * 3)),",
+    "zamiana": "      normals: join(\"normals\", new Float32Array(0)),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:121 vertices * 3 → 0",
+     "symbol": "SlicedBake"
+    }
+   },
+   {
+    "nazwa": "sliced-bake.ts:121 działanie",
+    "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+    "tekst": "      normals: join(\"normals\", new Float32Array(vertices * 3)),",
+    "zamiana": "      normals: join(\"normals\", new Float32Array(vertices / 3)),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:121 * → /",
+     "symbol": "SlicedBake"
+    }
+   },
+   {
+    "nazwa": "sliced-bake.ts:122 argument",
+    "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+    "tekst": "vertices * 4",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:122 vertices * 4 → 0",
+     "symbol": "SlicedBake"
+    }
+   },
+   {
+    "nazwa": "sliced-bake.ts:122 działanie",
+    "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+    "tekst": "      colors: join(\"colors\", new Float32Array(vertices * 4)),",
+    "zamiana": "      colors: join(\"colors\", new Float32Array(vertices / 4)),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:122 * → /",
+     "symbol": "SlicedBake"
+    }
+   },
+   {
+    "nazwa": "sliced-bake.ts:143 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+    "tekst": "p.uvs instanceof Float32Array",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:143 p.uvs instanceof Float32Array → false",
+     "symbol": "packedToMesh"
+    }
+   },
+   {
+    "nazwa": "sliced-bake.ts:147 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+    "tekst": "p.uvs instanceof Uint16Array",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:147 p.uvs instanceof Uint16Array → true",
+     "symbol": "packedToMesh"
+    }
+   },
+   {
+    "nazwa": "sliced-bake.ts:147 argument",
+    "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+    "tekst": "  if (p.uvs instanceof Uint16Array) mesh.setVerticesBuffer(new VertexBuffer(scene.getEngine(), p.uvs, VertexBuffer.UVKind, false, false, 2, false, 0, 2, VertexBuffer.UNSIGNED_SHORT, false));",
+    "zamiana": "  if (p.uvs instanceof Uint16Array) mesh.setVerticesBuffer(new VertexBuffer(scene.getEngine(), p.uvs, VertexBuffer.UVKind, true, false, 2, false, 0, 2, VertexBuffer.UNSIGNED_SHORT, false));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sliced-bake.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:147 false → true",
+     "symbol": "packedToMesh"
+    }
+   },
+   {
+    "nazwa": "model-bounds.ts:30 wywołanie",
+    "plik": "packages/engine/src/renderer/model-bounds.ts",
+    "tekst": "OVER.set(engine, over);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-textures.test.ts",
+     "packages/engine/test/model-bytes.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/model-bounds.ts:30 OVER.set(engine, over); → (usunięte)",
+     "symbol": "inTurn"
+    }
+   },
+   {
+    "nazwa": "model-bounds.ts:33 wywołanie",
+    "plik": "packages/engine/src/renderer/model-bounds.ts",
+    "tekst": "over.set(address, mine.then(nothing, nothing));",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-textures.test.ts",
+     "packages/engine/test/model-bytes.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/model-bounds.ts:33 over.set(address, mine.then(nothing, nothing)); → (usunięte)",
+     "symbol": "inTurn"
+    }
+   },
+   {
+    "nazwa": "model-bounds.ts:51 warunek",
+    "plik": "packages/engine/src/renderer/model-bounds.ts",
+    "tekst": "typeof source === \"string\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-textures.test.ts",
+     "packages/engine/test/model-bytes.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/model-bounds.ts:51 typeof source === \"string\" → true",
+     "symbol": "loadUnboxed"
+    }
+   },
+   {
+    "nazwa": "model-bytes.ts:22 wywołanie",
+    "plik": "packages/engine/src/renderer/model-bytes.ts",
+    "tekst": "FILE_OF.set(bytes, fileNumberOf(of));",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-textures.test.ts",
+     "packages/engine/test/model-bytes.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/model-bytes.ts:22 FILE_OF.set(bytes, fileNumberOf(of)); → (usunięte)",
+     "symbol": "numbered"
+    }
+   },
+   {
+    "nazwa": "model-bytes.ts:22 argument",
+    "plik": "packages/engine/src/renderer/model-bytes.ts",
+    "tekst": "fileNumberOf(of)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-textures.test.ts",
+     "packages/engine/test/model-bytes.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/model-bytes.ts:22 fileNumberOf(of) → 0",
+     "symbol": "numbered"
+    }
+   },
+   {
+    "nazwa": "model-bytes.ts:53 argument",
+    "plik": "packages/engine/src/renderer/model-bytes.ts",
+    "tekst": "      return known.bytes.then((b) => numbered(b.slice(0), b));",
+    "zamiana": "      return known.bytes.then((b) => numbered(b.slice(1), b));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-textures.test.ts",
+     "packages/engine/test/model-bytes.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/model-bytes.ts:53 0 → 1",
+     "symbol": "ModelBytes"
+    }
+   }
+  ]
+ }
+}

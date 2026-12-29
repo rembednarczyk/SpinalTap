@@ -1,0 +1,272 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "fcf036bae150185f2038fdc4ee410ab926ff0f51",
+ "baseline": {
+  "files": 3,
+  "tests": 52,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "karp zasłonięty, gdy zasłonięty choć jeden punkt",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/prop-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/prop-glow.test.ts > the glow of Neon Koi's carp is judged by itself: the sign under the eaves may be hidden and the carp over them not, and the other way round: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/prop-glow.test.ts"
+   ],
+   "key": "dddb97f57b57399e"
+  },
+  {
+   "name": "DAY ×3",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > the hours of the hologram fades from a daylight of a quarter to nothing at a half, at dusk and at dawn alike, its light on the street with it: AssertionError: expected [ [ 1, 1 ], [ 1, 1 ], [ 1, 1 ], …(2) ] to deeply equal [ [ …(2) ], [ …(2) ], [ …(2) ], …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts"
+   ],
+   "key": "cd6431dd01405e66",
+   "auto": {
+    "constant": "DAY",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "carp-sculpture.ts:291 działanie",
+   "file": "packages/engine/src/renderer/koi-carp/carp-sculpture.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/prop-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/prop-glow.test.ts > the glow of Neon Koi's carp does not come through the ceiling of the bar, and is there again out on the deptak: AssertionError: expected [ false, true ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts"
+   ],
+   "key": "081ed5f4a4e68212"
+  },
+  {
+   "name": "koi-carp.ts:172 działanie 2",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > the wave in the neon lights the scales it goes by, the tail first, and not after it nor by day: AssertionError: expected [ 2.0200514793395996, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts"
+   ],
+   "key": "b3cc5e5538232356"
+  },
+  {
+   "name": "prop-views.ts:210 warunek",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/prop-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > its place in the game comes with Neon Koi's sign in the full look alone, with another sign never: AssertionError: expected null not to be null",
+     "packages/engine/test/prop-glow.test.ts > the glow of Neon Koi's carp does not come through the ceiling of the bar, and is there again out on the deptak: TypeError: Cannot read properties of null (reading 'uniqueId')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts"
+   ],
+   "key": "a9452220d6520191"
+  },
+  {
+   "name": "prop-views.ts:284 warunek",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/prop-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/prop-glow.test.ts > the glow of Neon Koi's carp does not come through the ceiling of the bar, and is there again out on the deptak: AssertionError: 308.54 -103.07000000000001: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts"
+   ],
+   "key": "5001c5a149af4b76"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Blask Neon Koi i szyldów (G-2244, G-2245, G-2246): lista warstwy blasku, zasłonięcie karpia, łuski po przeskoku zegara, odstęp toru od domów",
+  "mutacje": [
+   {
+    "nazwa": "karp zasłonięty, gdy zasłonięty choć jeden punkt",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "const show = g.at.some(",
+    "zamiana": "const show = g.at.every(",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/prop-glow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "DAY ×3",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "const DAY = 0.5;",
+    "zamiana": "const DAY = 1.5;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/prop-glow.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts"
+    ],
+    "auto": {
+     "constant": "DAY",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "carp-sculpture.ts:291 działanie",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-sculpture.ts",
+    "tekst": "    return [p[far]!, p[far + 1]!, p[far + 2]!];",
+    "zamiana": "    return [p[far]!, p[far - 1]!, p[far + 2]!];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/prop-glow.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/koi-carp/carp-sculpture.ts:291 + → -",
+     "symbol": "outline"
+    }
+   },
+   {
+    "nazwa": "koi-carp.ts:172 działanie 2",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "      for (const c of [0, 1, 2] as const) metal[4 * v + c] = metal[4 * v + c]! * (1 + WAVE_LIGHT[c] * k) + WAVE_GLOW[c] * k;",
+    "zamiana": "      for (const c of [0, 1, 2] as const) metal[4 * v - c] = metal[4 * v + c]! * (1 + WAVE_LIGHT[c] * k) + WAVE_GLOW[c] * k;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/prop-glow.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/koi-carp/koi-carp.ts:172 + → -",
+     "symbol": "KoiCarp"
+    }
+   },
+   {
+    "nazwa": "prop-views.ts:210 warunek",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "view.kind === \"neon\" && materials.cityLook.rooms && isKoiSign(view)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/prop-glow.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/prop-views.ts:210 view.kind === \"neon\" && materials.cityLook.rooms && isKoiSign(view) → false",
+     "symbol": "PropViews"
+    }
+   },
+   {
+    "nazwa": "prop-views.ts:284 warunek",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "show === g.shown",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/prop-glow.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/prop-views.ts:284 show === g.shown → true",
+     "symbol": "PropViews"
+    }
+   }
+  ]
+ }
+}

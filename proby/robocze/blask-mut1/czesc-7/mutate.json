@@ -1,0 +1,216 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "fcf036bae150185f2038fdc4ee410ab926ff0f51",
+ "baseline": {
+  "files": 3,
+  "tests": 52,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "tor w domu po północnej stronie",
+   "file": "packages/engine/src/renderer/koi-carp/carp-flight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-flight.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-flight.test.ts > its way is the one the user saw: over the gable, across the street in a bow, round before the clinic and back over the middle: Error: Snapshot `its way > is the one the user saw: over the gable, across the street in a bow, round before the clinic and back over the middle 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts"
+   ],
+   "key": "b49c80158c8d9600"
+  },
+  {
+   "name": "carp-sculpture.ts:288 działanie 2",
+   "file": "packages/engine/src/renderer/koi-carp/carp-sculpture.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/prop-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/prop-glow.test.ts > the glow of Neon Koi's carp is not judged from more than 120 m, like a sign's: the fog has it there: AssertionError: expected [ true, false ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts"
+   ],
+   "key": "07b04aa07874f191"
+  },
+  {
+   "name": "koi-carp.ts:170 warunek",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > the wave in the neon lights the scales it goes by, the tail first, and not after it nor by day: AssertionError: expected 0 to be greater than 0.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts"
+   ],
+   "key": "9bd66c217e2fef46"
+  },
+  {
+   "name": "prop-views.ts:177 argument",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 52,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts"
+   ],
+   "key": "8dfd39eff329b6bb"
+  },
+  {
+   "name": "prop-views.ts:282 warunek 2",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 52,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts"
+   ],
+   "key": "0a79f290be8d1246"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Blask Neon Koi i szyldów (G-2244, G-2245, G-2246): lista warstwy blasku, zasłonięcie karpia, łuski po przeskoku zegara, odstęp toru od domów",
+  "mutacje": [
+   {
+    "nazwa": "tor w domu po północnej stronie",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-flight.ts",
+    "tekst": "[302.2, 15.1, -87.3], [298, 15.4, -88.4]",
+    "zamiana": "[302.2, 15.1, -91.3], [298, 15.4, -95.4]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts"
+    ]
+   },
+   {
+    "nazwa": "carp-sculpture.ts:288 działanie 2",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-sculpture.ts",
+    "tekst": "    const [x, y] = [Math.cos((Math.PI * i) / 6), Math.sin((Math.PI * i) / 6)];",
+    "zamiana": "    const [x, y] = [Math.cos((Math.PI * i) * 6), Math.sin((Math.PI * i) / 6)];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/prop-glow.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/koi-carp/carp-sculpture.ts:288 / → *",
+     "symbol": "outline"
+    }
+   },
+   {
+    "nazwa": "koi-carp.ts:170 warunek",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "k <= 0.01",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/prop-glow.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/koi-carp/koi-carp.ts:170 k <= 0.01 → true",
+     "symbol": "KoiCarp"
+    }
+   },
+   {
+    "nazwa": "prop-views.ts:177 argument",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "        this.props.set(id, { prop, lightKey: null, decor: { meshes: [], flicker: null }, glows: [this.light(prop.glowing, [at])] });",
+    "zamiana": "        this.props.set(0, { prop, lightKey: null, decor: { meshes: [], flicker: null }, glows: [this.light(prop.glowing, [at])] });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/prop-glow.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/prop-views.ts:177 id → 0",
+     "symbol": "PropViews"
+    }
+   },
+   {
+    "nazwa": "prop-views.ts:282 warunek 2",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "g.meshes.length === 0",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/prop-glow.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/prop-views.ts:282 g.meshes.length === 0 → false",
+     "symbol": "PropViews"
+    }
+   }
+  ]
+ }
+}

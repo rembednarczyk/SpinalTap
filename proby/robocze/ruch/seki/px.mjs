@@ -1,0 +1,3 @@
+// px.mjs <pomiar> : głowa w pikselach filmu (kamera jedzie z postacią) na klatkę filmu (1/60 s), dziś i nowe
+import fs from "fs";const d=JSON.parse(fs.readFileSync(process.argv[2]));const K=720/(2*3.6*Math.tan(.31))/100;
+for(const w of ["dzis","nowe"]){const r=d["przewrot|"+w]?.rows;if(!r)continue;console.log(w,"maks",Math.max(...r.map((x,i)=>i&&x.t>.5?Math.hypot(x.head-r[i-1].head,(x.at.L_UpperArm[2]+x.at.R_UpperArm[2]-r[i-1].at.L_UpperArm[2]-r[i-1].at.R_UpperArm[2])/2-500/30)*K/2:0)).toFixed(0),"|",r.map((x,i)=>i&&x.t>.5?`${x.t.toFixed(2)}:${(Math.abs(x.head-r[i-1].head)*K/2).toFixed(0)}/${x.head.toFixed(0)}/${x.hips.toFixed(0)}/${Math.min(...x.feet.map(q=>q[1])).toFixed(0)}`:"").filter(Boolean).join(" "))}

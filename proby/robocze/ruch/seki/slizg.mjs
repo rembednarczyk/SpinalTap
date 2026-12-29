@@ -1,0 +1,3 @@
+// slizg.mjs <pomiar.json> <ruch> <strona L|R>: przesunięcie nadgarstka po ziemi (cm) i wysokość opuszków klatka po klatce
+import fs from "fs";const [f,t,k,a,b]=process.argv.slice(2);const r=JSON.parse(fs.readFileSync(f))[t+"|nowe"].rows;const j=k==="L"?0:1;let sum=0;const o=[];
+r.forEach((x,i)=>{if(!i||x.t<a||x.t>b)return;const p=r[i-1].at[k+"_Hand"],q=x.at[k+"_Hand"];const s=Math.hypot(p[0]-q[0],p[2]-q[2]);const y=x.hands[j][1];if(y<2.5&&x.palm[j]<16)sum+=s;else if(sum){o.push("SUMA "+sum.toFixed(1));sum=0}o.push(`${x.t.toFixed(2)}:${s.toFixed(1)}/${y}/n${x.wrist[j]}`)});console.log(t,k,o.join(" "),"SUMA",sum.toFixed(1));

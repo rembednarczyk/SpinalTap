@@ -1,0 +1,1072 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/klatki/mut-sim.json",
+ "ref": "HEAD",
+ "sha": "2ea1199e450ed2c203c9896d4afddcd89b3214a8",
+ "baseline": {
+  "files": 1,
+  "tests": 13,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ARRIVALS_A_PICTURE ×0,5",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) are built one a picture, the nearest first, each in a few pictures: AssertionError: expected [ [], [], [], [], [] ] to deeply equal [ [ 11 ], [ 13 ], [ 12 ], [ 10 ], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "1fd3b067cef475f6",
+   "auto": {
+    "constant": "ARRIVALS_A_PICTURE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "ARRIVALS_A_PICTURE ×3",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) are built one a picture, the nearest first, each in a few pictures: AssertionError: expected [ [ 13, 12, 11 ], [ 10 ], [], [], [] ] to deeply equal [ [ 11 ], [ 13 ], [ 12 ], [ 10 ], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "7bed898079b12b1c",
+   "auto": {
+    "constant": "ARRIVALS_A_PICTURE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "ARRIVALS_NEAR ×0,5",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) wait only past 40 m, and no more once they are nearer: AssertionError: expected [ 11 ] to deeply equal [ 10, 11 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "cfa515677e6c2d08",
+   "auto": {
+    "constant": "ARRIVALS_NEAR",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "ARRIVALS_NEAR ×3",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) are built one a picture, the nearest first, each in a few pictures: AssertionError: expected [ [ 13, 12, 11, 10 ], [], [], [], [] ] to deeply equal [ [ 11 ], [ 13 ], [ 12 ], [ 10 ], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "0e9dbd82d5ef0ef1",
+   "auto": {
+    "constant": "ARRIVALS_NEAR",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "ARRIVALS_JUMP ×0,5",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) after the player went 29.5 m between two pictures, 1 of 3 are built in it: AssertionError: expected [ 12, 11, 10 ] to have a length of 1 but got 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "eb145fb7cd466b1f",
+   "auto": {
+    "constant": "ARRIVALS_JUMP",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "ARRIVALS_JUMP ×3",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) after the player went 30.5 m between two pictures, 3 of 3 are built in it: AssertionError: expected [ 10 ] to have a length of 3 but got 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "731ffb09dc672348",
+   "auto": {
+    "constant": "ARRIVALS_JUMP",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "arrivals.ts:14 warunek",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) are built one a picture, the nearest first, each in a few pictures: AssertionError: expected [ [ 13, 12, 11, 10 ], [], [], [], [] ] to deeply equal [ [ 11 ], [ 13 ], [ 12 ], [ 10 ], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "79191c0ec6ef6129"
+  },
+  {
+   "name": "arrivals.ts:14 warunek 2",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) an enemy roused is there at once, however far: AssertionError: expected [ 11, 10 ] to deeply equal [ 11 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "0f9deb775555c88c"
+  },
+  {
+   "name": "arrivals.ts:30 warunek",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) are built one a picture, the nearest first, each in a few pictures: AssertionError: expected [ [ 13, 12, 11, 10 ], [], [], [], [] ] to deeply equal [ [ 11 ], [ 13 ], [ 12 ], [ 10 ], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "809116a07f2df020"
+  },
+  {
+   "name": "arrivals.ts:30 warunek 2",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) after the player went 30.5 m between two pictures, 3 of 3 are built in it: AssertionError: expected [ 10 ] to have a length of 3 but got 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "7b0c98f9d9da35e6"
+  },
+  {
+   "name": "arrivals.ts:34 warunek",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) a seller drawn as one of the crowd from afar, and all else that is no character, are there at once: AssertionError: expected 2 to be 7 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "2430d345ab358684"
+  },
+  {
+   "name": "arrivals.ts:34 argument",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) are built one a picture, the nearest first, each in a few pictures: AssertionError: expected [ [ 11 ], [], [], [], [] ] to deeply equal [ [ 11 ], [ 13 ], [ 12 ], [ 10 ], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "d50528e2b9db39f1"
+  },
+  {
+   "name": "arrivals.ts:35 działanie",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) near is near the player, wherever she is: AssertionError: expected [ 12 ] to deeply equal [ 10, 11 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "6578178e1968d1ee"
+  },
+  {
+   "name": "arrivals.ts:35 działanie 2",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) near is near the player, wherever she is: AssertionError: expected [ 13 ] to deeply equal [ 10, 11 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "6c7aece4aad66076"
+  },
+  {
+   "name": "arrivals.ts:36 warunek",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) wait only past 40 m, and no more once they are nearer: AssertionError: expected [ 11 ] to deeply equal [ 10, 11 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "e04b9b6cb9c0bfd3"
+  },
+  {
+   "name": "arrivals.ts:36 warunek 2",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) an enemy roused is there at once, however far: AssertionError: expected [ 10 ] to deeply equal [ 11 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "cf743e1bd9cd5f06"
+  },
+  {
+   "name": "arrivals.ts:37 wywołanie",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) are built one a picture, the nearest first, each in a few pictures: AssertionError: expected [ [ 13, 12, 11, 10 ], [], [], [], [] ] to deeply equal [ [ 11 ], [ 13 ], [ 12 ], [ 10 ], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "9e44459285c3fefc"
+  },
+  {
+   "name": "arrivals.ts:37 argument",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) are built one a picture, the nearest first, each in a few pictures: AssertionError: expected [ [ 13, 12, 11, 10 ], [], [], [], [] ] to deeply equal [ [ 11 ], [ 13 ], [ 12 ], [ 10 ], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "0eda3014005be09d"
+  },
+  {
+   "name": "arrivals.ts:39 wywołanie",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) are built one a picture, the nearest first, each in a few pictures: AssertionError: expected [ [ 13 ], [ 12 ], [ 11 ], [ 10 ], [] ] to deeply equal [ [ 11 ], [ 13 ], [ 12 ], [ 10 ], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "bebfef67caaa8d35"
+  },
+  {
+   "name": "arrivals.ts:39 warunek",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) are built one a picture, the nearest first, each in a few pictures: AssertionError: expected [ [ 10 ], [ 11 ], [ 12 ], [ 13 ], [] ] to deeply equal [ [ 11 ], [ 13 ], [ 12 ], [ 10 ], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "d4ceebbf419abec0"
+  },
+  {
+   "name": "arrivals.ts:40 argument",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) are built one a picture, the nearest first, each in a few pictures: AssertionError: expected [ [], [], [], [], [] ] to deeply equal [ [ 11 ], [ 13 ], [ 12 ], [ 10 ], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "f3ba061d975720ff"
+  },
+  {
+   "name": "arrivals.ts:40 działanie",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) wait only past 40 m, and no more once they are nearer: AssertionError: expected [ 10, 11, 12, 13 ] to deeply equal [ 10, 11 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "ca75a77c42db2506"
+  },
+  {
+   "name": "render-sync.ts:150 wynik",
+   "file": "packages/sim/src/presentation/render-sync.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) are built one a picture, the nearest first, each in a few pictures: AssertionError: expected [ [ 13, 12, 11, 10 ], [], …(3) ] to deeply equal [ [ 11 ], [ 13 ], [ 12 ], [ 10 ], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "4f3279940706ccd3"
+  },
+  {
+   "name": "render-sync.ts:150 argument",
+   "file": "packages/sim/src/presentation/render-sync.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) are built one a picture, the nearest first, each in a few pictures: AssertionError: expected [ [ 11 ], [], [], [], [] ] to deeply equal [ [ 11 ], [ 13 ], [ 12 ], [ 10 ], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "2387db5a7f28a82c"
+  },
+  {
+   "name": "render-sync.ts:152 warunek",
+   "file": "packages/sim/src/presentation/render-sync.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) are built one a picture, the nearest first, each in a few pictures: AssertionError: expected [ [], [], [], [], [] ] to deeply equal [ [ 11 ], [ 13 ], [ 12 ], [ 10 ], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "fbb91ec30516c449"
+  },
+  {
+   "name": "render-sync.ts:152 argument",
+   "file": "packages/sim/src/presentation/render-sync.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) are built one a picture, the nearest first, each in a few pictures: AssertionError: expected [ [ 13, 12, 11, 10 ], [], [], [], [] ] to deeply equal [ [ 11 ], [ 13 ], [ 12 ], [ 10 ], [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "e79d51f012439774"
+  },
+  {
+   "name": "render-sync.ts:252 wywołanie",
+   "file": "packages/sim/src/presentation/render-sync.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) all stand there in the first picture of a game, and in the first after a load: AssertionError: expected [ 10 ] to have a length of 3 but got 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "408d04a1915fd876"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "klatki sim",
+  "mutacje": [
+   {
+    "nazwa": "ARRIVALS_A_PICTURE ×0,5",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "const ARRIVALS_A_PICTURE = 1;",
+    "zamiana": "const ARRIVALS_A_PICTURE = 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "auto": {
+     "constant": "ARRIVALS_A_PICTURE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "ARRIVALS_A_PICTURE ×3",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "const ARRIVALS_A_PICTURE = 1;",
+    "zamiana": "const ARRIVALS_A_PICTURE = 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "auto": {
+     "constant": "ARRIVALS_A_PICTURE",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "ARRIVALS_NEAR ×0,5",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "const ARRIVALS_NEAR = 40;",
+    "zamiana": "const ARRIVALS_NEAR = 20;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "auto": {
+     "constant": "ARRIVALS_NEAR",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "ARRIVALS_NEAR ×3",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "const ARRIVALS_NEAR = 40;",
+    "zamiana": "const ARRIVALS_NEAR = 120;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "auto": {
+     "constant": "ARRIVALS_NEAR",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "ARRIVALS_JUMP ×0,5",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "const ARRIVALS_JUMP = 30;",
+    "zamiana": "const ARRIVALS_JUMP = 15;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "auto": {
+     "constant": "ARRIVALS_JUMP",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "ARRIVALS_JUMP ×3",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "const ARRIVALS_JUMP = 30;",
+    "zamiana": "const ARRIVALS_JUMP = 90;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "auto": {
+     "constant": "ARRIVALS_JUMP",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "arrivals.ts:14 warunek",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "e.view?.kind === \"npc\"",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/arrivals.ts:14 e.view?.kind === \"npc\" → false",
+     "symbol": "costly"
+    }
+   },
+   {
+    "nazwa": "arrivals.ts:14 warunek 2",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "e.view?.kind === \"enemy\"",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/arrivals.ts:14 e.view?.kind === \"enemy\" → false",
+     "symbol": "costly"
+    }
+   },
+   {
+    "nazwa": "arrivals.ts:30 warunek",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "!at || !was || Math.hypot(at.x - was.x, at.z - was.z) > ARRIVALS_JUMP",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/arrivals.ts:30 !at || !was || Math.hypot(at.x - was.x, at.z - was.z) > ARRIVALS_JUMP → true",
+     "symbol": "Arrivals"
+    }
+   },
+   {
+    "nazwa": "arrivals.ts:30 warunek 2",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "Math.hypot(at.x - was.x, at.z - was.z) > ARRIVALS_JUMP",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/arrivals.ts:30 Math.hypot(at.x - was.x, at.z - was.z) > ARRIVALS_JUMP → false",
+     "symbol": "Arrivals"
+    }
+   },
+   {
+    "nazwa": "arrivals.ts:34 warunek",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "!costly(e)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/arrivals.ts:34 !costly(e) → false",
+     "symbol": "Arrivals"
+    }
+   },
+   {
+    "nazwa": "arrivals.ts:34 argument",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "      if (!costly(e) || drawn(e.id)) continue;",
+    "zamiana": "      if (!costly(e) || drawn(0)) continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/arrivals.ts:34 e.id → 0",
+     "symbol": "Arrivals"
+    }
+   },
+   {
+    "nazwa": "arrivals.ts:35 działanie",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "      const d = Math.hypot(e.position.x - at.x, e.position.z - at.z);",
+    "zamiana": "      const d = Math.hypot(e.position.x + at.x, e.position.z - at.z);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/arrivals.ts:35 - → +",
+     "symbol": "Arrivals"
+    }
+   },
+   {
+    "nazwa": "arrivals.ts:35 działanie 2",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "      const d = Math.hypot(e.position.x - at.x, e.position.z - at.z);",
+    "zamiana": "      const d = Math.hypot(e.position.x - at.x, e.position.z + at.z);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/arrivals.ts:35 - → +",
+     "symbol": "Arrivals"
+    }
+   },
+   {
+    "nazwa": "arrivals.ts:36 warunek",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "d <= ARRIVALS_NEAR",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/arrivals.ts:36 d <= ARRIVALS_NEAR → false",
+     "symbol": "Arrivals"
+    }
+   },
+   {
+    "nazwa": "arrivals.ts:36 warunek 2",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "e.ai?.alerted",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/arrivals.ts:36 e.ai?.alerted → false",
+     "symbol": "Arrivals"
+    }
+   },
+   {
+    "nazwa": "arrivals.ts:37 wywołanie",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "far.push({ id: e.id, d });",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/arrivals.ts:37 far.push({ id: e.id, d }); → (usunięte)",
+     "symbol": "Arrivals"
+    }
+   },
+   {
+    "nazwa": "arrivals.ts:37 argument",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "      else far.push({ id: e.id, d });",
+    "zamiana": "      else far.push({ id: 0, d });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/arrivals.ts:37 e.id → 0",
+     "symbol": "Arrivals"
+    }
+   },
+   {
+    "nazwa": "arrivals.ts:39 wywołanie",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "far.sort((a, b) => a.d - b.d || a.id - b.id);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/arrivals.ts:39 far.sort((a, b) => a.d - b.d || a.id - b.id); → (usunięte)",
+     "symbol": "Arrivals"
+    }
+   },
+   {
+    "nazwa": "arrivals.ts:39 warunek",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "a.d - b.d",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/arrivals.ts:39 a.d - b.d → false",
+     "symbol": "Arrivals"
+    }
+   },
+   {
+    "nazwa": "arrivals.ts:40 argument",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "Math.max(0, ARRIVALS_A_PICTURE - near)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/arrivals.ts:40 Math.max(0, ARRIVALS_A_PICTURE - near) → 0",
+     "symbol": "Arrivals"
+    }
+   },
+   {
+    "nazwa": "arrivals.ts:40 działanie",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "    return new Set(far.slice(Math.max(0, ARRIVALS_A_PICTURE - near)).map(({ id }) => id));",
+    "zamiana": "    return new Set(far.slice(Math.max(0, ARRIVALS_A_PICTURE + near)).map(({ id }) => id));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/arrivals.ts:40 - → +",
+     "symbol": "Arrivals"
+    }
+   },
+   {
+    "nazwa": "render-sync.ts:150 wynik",
+    "plik": "packages/sim/src/presentation/render-sync.ts",
+    "tekst": "this.spawned.has(id)",
+    "zamiana": "!this.spawned.has(id)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/render-sync.ts:150 this.spawned.has(id) → !this.spawned.has(id)",
+     "symbol": "RenderSync"
+    }
+   },
+   {
+    "nazwa": "render-sync.ts:150 argument",
+    "plik": "packages/sim/src/presentation/render-sync.ts",
+    "tekst": "    const waiting = this.arrivals.waiting(world.with(\"view\"), player, (id) => this.spawned.has(id));",
+    "zamiana": "    const waiting = this.arrivals.waiting(world.with(\"view\"), player, (id) => this.spawned.has(0));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/render-sync.ts:150 id → 0",
+     "symbol": "RenderSync"
+    }
+   },
+   {
+    "nazwa": "render-sync.ts:152 warunek",
+    "plik": "packages/sim/src/presentation/render-sync.ts",
+    "tekst": "waiting.has(e.id)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/render-sync.ts:152 waiting.has(e.id) → true",
+     "symbol": "RenderSync"
+    }
+   },
+   {
+    "nazwa": "render-sync.ts:152 argument",
+    "plik": "packages/sim/src/presentation/render-sync.ts",
+    "tekst": "      if (waiting.has(e.id)) continue;",
+    "zamiana": "      if (waiting.has(0)) continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/render-sync.ts:152 e.id → 0",
+     "symbol": "RenderSync"
+    }
+   },
+   {
+    "nazwa": "render-sync.ts:252 wywołanie",
+    "plik": "packages/sim/src/presentation/render-sync.ts",
+    "tekst": "this.arrivals.clear();",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/presentation/render-sync.ts:252 this.arrivals.clear(); → (usunięte)",
+     "symbol": "RenderSync"
+    }
+   }
+  ]
+ }
+}
