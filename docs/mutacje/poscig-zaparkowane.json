@@ -1,0 +1,9 @@
+{
+  "opis": "G-2225, G-2235: pościg Tessen widzi zaparkowane auta; radiowóz cofa i zawraca obok osoby, która staje przy punkcie zawracania",
+  "testy": ["packages/sim/test/police-turn-by-her.test.ts", "packages/sim/test/police-turn-short.test.ts", "packages/sim/test/tessen-hunt-parked.test.ts"],
+  "mutacje": [
+    { "nazwa": "pościg nie czyta zaparkowanych", "plik": "packages/sim/src/systems/police-stages.ts", "tekst": "const parked = u.aside === 0 ?", "zamiana": "const parked = call ?", "oczekiwanie": "pada" },
+    { "nazwa": "cofanie niepodłączone", "plik": "packages/sim/src/systems/police-stages.ts", "tekst": "const back = hunt ? null", "zamiana": "const back = true ? null", "oczekiwanie": "pada" },
+    { "nazwa": "wstrzymanie obrotu niepodłączone", "plik": "packages/sim/src/systems/police-stages.ts", "tekst": "(hunt ? input : sweepClear(", "zamiana": "(true ? input : sweepClear(", "oczekiwanie": "pada" }
+  ]
+}
