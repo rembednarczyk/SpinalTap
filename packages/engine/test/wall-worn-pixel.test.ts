@@ -30,6 +30,16 @@ describe("a worn wall in the picture", () => {
     }
   });
 
+  it("takes a house without a front of 2077 by its own wear: a patch of its brick, fading with the distance", () => {
+    for (const defines of [[], [NEON]]) {
+      // A wall of three bays: in state 1 one of its two piers is bare, in state 0.5 none, and at 160 m neither.
+      const at = (x: number, state: number, far = 6) => ratio(pixel([WORN, ...defines], { with: { vUV: [x, 5.29], vWorldPos: [x, 5.29, 0], cameraPosition: [x, 5.29, far], vColor: [0.75, 0.6, 0.75, townAlpha(state, "plaster", 1)] } }));
+      const redder = (far?: number) => [3, 6].map((x) => at(x, 1, far) / at(x, 0.5, far)).sort((p, q) => p - q);
+      expect(redder(), defines.join(" ")).toEqual([expect.closeTo(1, 1), expect.toSatisfy((r: number) => r > 1.3)]);
+      expect(redder(160)).toEqual([expect.closeTo(1, 6), expect.closeTo(1, 6)]);
+    }
+  });
+
   it("keeps its plaster its own hue under the neons, and has its brick rusty in the sun, neither pink nor crimson", () => {
     // Without the wear's own light the violet plaster would be half as blue, and the brick in the sun without a red of its own.
     for (const defines of [[NEON], [DUSK, NEON]]) expect(1 / ratio(pixel([WORN, ...defines])), defines.join(" ")).toBeGreaterThan(3);
