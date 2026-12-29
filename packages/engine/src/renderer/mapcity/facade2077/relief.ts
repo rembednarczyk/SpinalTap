@@ -14,7 +14,7 @@ export const limb = (fr: Front, joints: readonly Joint[], foot: number, color: R
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     const [su, sy] = [(-(b[1] - a[1]) / l) * r, ((b[0] - a[0]) / l) * r];
     return [[u + su, y + sy, foot + Math.max(0, z)], [u, y, foot + Math.max(0, z) + high * r], [u - su, y - sy, foot + Math.max(0, z)]];
-  }), color);
+  }), color, false, fr.carved);
 };
 
 /** A curl's turns and how small it ends, in shares of its first radius. */
@@ -47,4 +47,4 @@ export const cushion = (fr: Front, u: number, y: number, a: number, b: number, f
   fr.shell(Array.from({ length: rings }, (_, j) => {
     const q = 1 - j / (rings - 1);
     return Array.from({ length: sides }, (_, i): Corner => [u + a * q * Math.cos((2 * Math.PI * i) / sides), y + b * q * Math.sin((2 * Math.PI * i) / sides), foot + high * Math.sqrt(1 - 0.98 * q * q)]);
-  }), color, true);
+  }), color, true, fr.carved);

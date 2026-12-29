@@ -81,7 +81,7 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
     const [u0, u1] = [posts[k]! + COMB.post, posts[k + 1]! - COMB.post];
     fr.box("crown-curb", u0, u1, foot, curb, EMBER.out + 0.02, colors.metal, { from: 0, faces: "tk" });
     if (c.net !== undefined && k <= c.net) {
-      lattice(fr, "crown-net", u0, u1, curb, rail, EMBER.out + LIFT, NET.thread, colors.glow, colors.light, k, false);
+      lattice(fr, "crown-net", u0, u1, curb, rail, EMBER.out + LIFT, NET.thread, colors.glow, [colors.glow[0], colors.glow[1], colors.glow[2], 1], k, false);
       fr.box("crown-rail", u0, u1, rail, rail + 0.1, COMB.out + 0.03, colors.light, { from: EMBER.out - 0.02, faces: "tbk" });
       continue;
     }

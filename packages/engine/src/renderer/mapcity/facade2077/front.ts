@@ -1,4 +1,5 @@
 import { WALL_DETAIL } from "../../../npr/detail-layers";
+import { WORN_MARK } from "../../../npr/worn-mark";
 import type { MeshSink, Rgba } from "../../mesh-sink";
 import { type FacadeFrame, type Wall, frameWallMeta, trimMeta, wallMeta } from "../facade-frame";
 import { type Uv, face } from "../sink-ops";
@@ -50,6 +51,8 @@ export class Front {
   private readonly dz: number;
   /** The surface of all that is built: smooth, stucco and metal told apart by their colour. Corrugated iron on a narrow piece read as old boards. */
   private readonly smooth: Uv;
+  /** A smooth surface the wear leaves in its own colour, without the stucco's grey and streaks: carving and gilding (`WORN_MARK`'s 4). */
+  readonly carved: Uv;
   /** The grooves of sheet metal, for the big plates (`face`'s `paint`). */
   readonly grooved: Uv;
   /** The wall's own, for a stretch of it drawn again. */
@@ -64,6 +67,7 @@ export class Front {
     this.dx = (w.b.x - w.a.x) / w.length;
     this.dz = (w.b.z - w.a.z) / w.length;
     this.smooth = trimMeta(f.style.seed);
+    this.carved = [this.smooth[0], this.smooth[1] + WORN_MARK * 4];
     this.grooved = wallMeta(0, 0, 0, f.style.seed, WALL_DETAIL.metal);
     this.wallMeta = frameWallMeta(f, w);
     this.upper = upperGlass(f, w);
@@ -106,7 +110,7 @@ export class Front {
   }
 
   /** A flat ribbon facing the street through its pairs of corners; the pieces on both sides of a pair share its vertices. `closed`: back to the first. */
-  ribbon(pairs: readonly (readonly [Corner, Corner])[], color: Rgba, closed = false): void {
+  ribbon(pairs: readonly (readonly [Corner, Corner])[], color: Rgba, closed = false, meta: Uv = this.smooth): void {
     const { w, sink: s, dx, dz } = this;
     const [first, n] = [s.vertexCount, { x: w.nx, y: 0, z: w.nz }];
     for (const pair of pairs) for (const [u, y, out] of pair) {
@@ -114,7 +118,7 @@ export class Front {
       s.normals.push(n.x, n.y, n.z);
       s.colors.push(...color);
       s.uvs.push(u, y);
-      s.uvs2.push(...this.smooth);
+      s.uvs2.push(...meta);
     }
     for (let k = closed ? 0 : 1; k < pairs.length; k++) {
       const [a, b] = [first + 2 * ((k + pairs.length - 1) % pairs.length), first + 2 * k];
@@ -123,8 +127,8 @@ export class Front {
     }
   }
 
-  /** A rounded sheet through its rows of corners, as many in each; its normals are its own at every corner, so the light turns on it. `closed`: each row back to its first. */
-  shell(rows: readonly (readonly Corner[])[], color: Rgba, closed = false): void {
+  /** A rounded sheet through its rows of corners, as many in each; its normals are its own at every corner, so the light turns on it. `closed`: each row back to its first. `meta`: another surface than the smooth one. */
+  shell(rows: readonly (readonly Corner[])[], color: Rgba, closed = false, meta: Uv = this.smooth): void {
     const { w, sink: s, dx, dz } = this;
     const [first, m, last] = [s.vertexCount, rows[0]!.length, rows.length - 1];
     const normals: { x: number; y: number; z: number }[] = [];
@@ -141,7 +145,7 @@ export class Front {
       s.normals.push(n.x, n.y, n.z);
       s.colors.push(...color);
       s.uvs.push(u, y);
-      s.uvs2.push(...this.smooth);
+      s.uvs2.push(...meta);
     }
     for (let j = 0; j < last; j++) for (let i = 0; i < (closed ? m : m - 1); i++) {
       const e = (i + 1) % m;

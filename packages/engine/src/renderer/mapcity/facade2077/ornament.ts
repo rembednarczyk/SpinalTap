@@ -47,10 +47,11 @@ export const volutes = (fr: Front, u0: number, u1: number, y: number, out: numbe
   fr.keep("volute", u0 - r * 0.2, u1 + r * 0.2, y - r, y + r, 0, out + 0.04);
 };
 
-/** The net of Lublin as a lattice of light over the clinic's roof: a star, hearts and a ring by turns, one to a square: their outlines lit in `color`, the spokes and the inner rings of metal (`thin`). `lite`: half the corners, no spokes. */
+/** The net of Lublin as a lattice of light over the clinic's roof: a star, hearts and a ring by turns, one to a square: their outlines lit in `color`, the spokes and the inner rings and the two lines the squares hang between of metal in its colour (`thin`). `lite`: half the corners, no spokes. */
 export const lattice = (fr: Front, part: string, u0: number, u1: number, y0: number, y1: number, out: number, thread: number, color: Rgba, thin: Rgba, first: number, lite: boolean): void => {
   const n = Math.max(1, Math.round((u1 - u0) / (y1 - y0)));
   const [hu, hy] = [(u1 - u0) / (2 * n), (y1 - y0) / 2];
+  for (const y of [y0 + 0.02, y1 - 0.02]) fr.ribbon([[[u0, y - 0.016, out], [u0, y + 0.016, out]], [[u1, y - 0.016, out], [u1, y + 0.016, out]]], thin);
   for (let k = 0; k < n; k++) {
     const [cu, cy] = [u0 + (2 * k + 1) * hu, y0 + hy];
     let lit = 0;
