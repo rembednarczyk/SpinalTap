@@ -5691,7 +5691,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2041 Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
 - Ważność: S4 · Zasięg: menu, pamięć karty graficznej
 - Opis: Znalezione w próbie KTX2: scena i podgląd w menu wczytują osobne tekstury Seki; 33,3 MiB dziś, 8,3 MiB z KTX2.
-- Status: w PR #2201; wcześniej: zgłoszone
+- Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
 ### G-2042 Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
@@ -6201,7 +6201,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2225 Pościg Tessen nie widzi zaparkowanych aut
 - Ważność: S3 · Zasięg: auta korporacji w pościgu; radiowóz ma omijanie od #2165 i #2175
 - Opis: Omijanie stojących aut dostał tylko radiowóz. Zgłoszone przez autora paczki radiowozu 28.12, bez pomiaru.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2226 Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
@@ -6261,7 +6261,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2235 Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
 - Ważność: S3 · Zasięg: Seki 1,5-2 m od punktu; dojazd na Karłowicza (-304;-226), Plac Zamkowy (678;160)
 - Opis: Kontrola 2 #2181: pchnięcie ponad 0,3 m w 55 z 104 ustawień (przed zmianą 49), potem uderzenie do 29,9 kJ (przed 41,6). Na Karłowicza pcha stojącą do 2,3 m w 5 z 12 (przed 7 z 12). Bez obrażeń Seki.
-- Status: w naprawie; wcześniej: potwierdzone
+- Status: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-2239 Duszenie: ciało 5-6 cm nad ziemią, przy upadku na twarz dłoń 20-33 cm w ziemi
@@ -6295,6 +6295,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: tools/blender
 
+### G-2244 Blask rurek karpia Neon Koi widać przez sufit baru
+- Ważność: S4 · Zasięg: wnętrze baru Neon Koi, tylko z ?look=full
+- Opis: buildCarp() w prop-views.ts dodaje rurki do warstwy blasku na stałe, a updateGlow() ocenia zasłonięcie tylko dla szyldu (ta sama klasa co G-100). Kontrola #2186 zmierzyła do 17 poziomów z 255 na suficie.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2245 Rozjaśnione łuski karpia Neon Koi po przeskoku zegara
+- Ważność: S4 · Zasięg: ?look=full, najwyżej ok. 17 s
+- Opis: wave() w koi-carp.ts wraca przed przemalowaniem blachy, gdy f.t > 0,5. Skok z trwającej fali prosto w lot (przycięcie klatki, powrót gracza z ponad 170 m) zostawia blask do końca lotu. Zmierzone przez kontrolę #2186. Przy okazji test „goes through no house” w koi-carp-flight.test.ts niczego nie mierzy, bo ryba płynie nad okapami; prawdziwy odstęp 1,06 m od ścian.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2246 Lista siatek warstwy blasku rośnie po każdym zdjęciu szyldu
+- Ważność: S4 · Zasięg: nowa gra i wczytanie, wszystkie szyldy
+- Opis: PropViews.despawn nie wywołuje removeIncludedOnlyMesh; na main lista ma 29, 30, 31, 32, 33 wpisy po pięciu cyklach clear(). Zmierzone przez kontrolę #2186, usterka sprzed niej.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
 ### G-2247 Ogłuszony znowu tuż po obudzeniu przeskakuje przy drugim obudzeniu
 - Ważność: S4 · Zasięg: ogłuszony ok. 1 s po obudzeniu i obudzony po 0,4-0,5 s, rzadkie
 - Opis: Biodra 33-51 cm w jednej klatce: poseRise w takedown-clips.ts liczy czas wstawania od pierwszego obudzenia, a zegar biegnie dalej, gdy postać leży. Zmierzone przez obie kontrole #2187; w symulacji wstającego nie da się obezwładnić, więc droga w grze nieznaleziona. Zlecone razem z G-2193.
@@ -6305,9 +6323,8 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2249 Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
 - Ważność: S3 · Zasięg: marsz i jazda po Krakowskim, najdłuższe klatki po #2189 (201 ms pracy na maszynie bez karty)
 - Opis: Po #2189 najdłuższą klatkę daje tworzenie kilku postaci naraz (buildCivilian, buildGanger, skinCharacter): rozłożyć na klatki. Zostają też bufory mebli ulic 381 MB. Bez testu: zapas miejsc w FleetBuffers liczony z największego auta (z średniego tylko częstszy układ od nowa).
-- Status: w PR #2201; wcześniej: potwierdzone
+- Status: potwierdzone
 - Pakiet właściciela: packages/engine
-- #2201 to część: postacie nowego kawałka po jednej na klatkę, UV mebli w dwóch bajtach; marsz 176 -> 100 ms. Zostaje jazda (wnętrze Alchemii, osobny wpis, i odśmiecanie).
 
 ### G-2250 Długa spódnica i laska Ume wracają, gdy wstająca jest jeszcze na czworakach
 - Ważność: S4 · Zasięg: Ume wstaje po ogłuszeniu, ok. 1 s
@@ -6339,10 +6356,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2254 Mori ma łokieć zgięty w spoczynku o 26°, więc jego ręce są źle ułożone, gdy leży
 - Ważność: S3 · Zasięg: Doktor Mori z modelem z generatora: ogłuszony, martwy, trafiony od tyłu
 - Opis: Plik ripperdoc.vrm ma łokieć zgięty w spoczynku o ok. 26° (inni mężczyźni ok. 3°), a gra dodaje ten kąt do każdej pozy. Ogłuszony: dłoń 5 cm nad ziemią (próg 2,5). Martwy na plecach: lewa do 7 cm w ziemi (próg 3). Trafiony od tyłu: prawa 7 mm w fartuchu przez dwie klatki (próg 5 mm). Telefon: 22,4 cm od głowy (próg 22), w grze nie dzwoni. Cztery testy (lying-hands, lying-skin, death-hands-model, idle-hands-model) mają za zgodą użytkownika z 29.12 tymczasowy wyjątek tylko dla Moriego. Naprawa po próbie pełnego ruchu (G-2252): jeśli nowe przenoszenie klipu usuwa przyczynę, wyjątki znikają razem z nim; inaczej prosty łokieć w pliku generatora i nowe zdjęcia. Próba tylko w model-rig.ts: ogłuszony 1,8 cm nad ziemią, ale 12 innych testów pada (S/0132-e7/lokiec-proba.patch).
-- Status: potwierdzone; nowy Mori jest w grze (#2195) z pięcioma wyjątkami testów dłoni, zdjąć je z poprawką łokcia po pełnym ruchu; wcześniej: zgłoszone
+- Status: zgłoszone
 - Pakiet właściciela: engine + tools/blender
 - 29.12: piąty test, dead-hands (z #2196): Mori zabity po obezwładnieniu ma dłoń 4,8 cm nad ziemią (próg 2,5), zabity w chwycie 3,2 cm w ziemi (próg 1,5). W grze nieosiągalne: Mori prowadzi sklep (interactable), a takedownDistance pomija takie osoby. Wyjątek czeka na zgodę użytkownika.
-- 29.12: zgoda użytkownika na piąty wyjątek (dead-hands), wszedł do #2195.
 
 ### G-2255 Klękająca kobieta z bronią ma but 14 mm w ziemi przy niektórych chwytach broni
 - Ważność: S4 · Zasięg: mieszkańcy na base-female.vrm, wzrost 0,87
@@ -6391,48 +6407,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Z #2195: zmiana tych liczb nie psuje żadnego testu. Razem z G-2213 i G-2240.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2263 Blask neonów słabo prześwituje przez koronę drzewa
-- Ważność: S4 · Zasięg: deptak przed Neon Koi, oko (317, 1,6, -78); karp przy look=full, szyld także bez
-- Opis: Raport autora #2200: ocena zasłonięcia blasku zna tylko domy i teren, więc liście go nie zasłaniają. Tak było przed zmianą.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer
-
-### G-2264 Blask torby z łupem i środka szyldu bez testu
-- Ważność: S4 · Zasięg: packages/engine/src/renderer/prop-views.ts, linie light(glow, …)
-- Opis: Kontrola #2200: przeżywają mutacje [at] na [] (torba traci blask na stałe) i [glowCentre(prop, at)] na [at]. Kod działa dobrze. Test do prop-glow.test.ts: torba widoczna jest na liście, zasłonięta nie, po odsłonięciu znów jest, a blocked pyta o jej miejsce.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer
-
-### G-2265 Wnętrze Alchemii powstaje w jednej klatce, ok. 400 ms
-- Ważność: S3 · Zasięg: przejazd obok Alchemii; najdłuższa klatka jazdy
-- Opis: Pomiar autora #2201 (bez karty, 3 pary): alchemia-view.ts:164, build, ok. 400 ms w profilu. Najdłuższa klatka jazdy 507 ms, w tym odśmiecanie. Naprawa: budowa po kawałku na klatkę albo wcześniej, z daleka. Wydzielone z G-2249.
-- Status: w naprawie; wcześniej: potwierdzone
-- Pakiet właściciela: packages/engine/src/renderer
-
-### G-2266 Skok gracza ponad 30 m sprawdzony testem tylko wzdłuż jednej osi
-- Ważność: S4 · Zasięg: packages/sim/src/presentation/arrivals.ts
-- Opis: Kontrola #2201: mutacja pomijająca oś x przeżywa. Kod działa. Test do arrivals.test.ts: teleport wzdłuż x też buduje wszystkich od razu.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim
-
-### G-2267 Testowy fetch zostaje w procesie dla następnych plików testów
-- Ważność: S4 · Zasięg: packages/engine/test, tylko CI, zależnie od kolejności plików
-- Opis: Dwa przebiegi CI #2201 (52583939038, 52589047478): serveModels z innego pliku działa w fpp-sight-clear, cover-boots i forearm-rings mimo vi.unstubAllGlobals w free-engines.ts i mimo przywracania fetch przed plikiem. U mnie grupa 4 (76 plików silnika, 3 procesy) zielona, podmiany nie widać. Skutek zdjęty w #2201 (adresy data: czytane wprost). Sprawca nieznany: szukać w dzienniku CI linii [game-models] … reads its models through the fetch … left.
-- Status: potwierdzone
-- Pakiet właściciela: packages/engine (testy)
-
-### G-2268 Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa z 5 m
-- Ważność: S4 · Zasięg: ?look=full,elewacje, nadbudowy p3a3-b
-- Opis: Ocena obrazu p3a3-b 29.12: ośmiokątna czarna kreska wokół tarczy Koi, ukośna rysa na Akwedukcie z 5 m, kanciaste obręcze zbiorników. Do porządków przy zdobieniach (p3a3-c).
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine (npr)
-
-### G-2269 Prawa dłoń do 2,4 cm w ubraniu na początku wstawania po powaleniu
-- Ważność: S4 · Zasięg: Kurosawa, archiwista
-- Opis: Zmierzone 29.12 przy pracy nad dłońmi. Czeka na wynik pełnego ruchu szkieletu (G-2252).
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine (clips)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

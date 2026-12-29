@@ -2,24 +2,6 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
-### G-2246 Lista siatek warstwy blasku rośnie po każdym zdjęciu szyldu
-- Ważność: S4 · Zasięg: nowa gra i wczytanie, wszystkie szyldy
-- Opis: PropViews.despawn nie wywołuje removeIncludedOnlyMesh; na main lista ma 29, 30, 31, 32, 33 wpisy po pięciu cyklach clear(). Zmierzone przez kontrolę #2186, usterka sprzed niej.
-- Status: naprawione (29.12, 2200 scalony); wcześniej: w PR #2200; wcześniej: potwierdzone
-- Pakiet właściciela: packages/engine
-
-### G-2245 Rozjaśnione łuski karpia Neon Koi po przeskoku zegara
-- Ważność: S4 · Zasięg: ?look=full, najwyżej ok. 17 s
-- Opis: wave() w koi-carp.ts wraca przed przemalowaniem blachy, gdy f.t > 0,5. Skok z trwającej fali prosto w lot (przycięcie klatki, powrót gracza z ponad 170 m) zostawia blask do końca lotu. Zmierzone przez kontrolę #2186. Przy okazji test „goes through no house” w koi-carp-flight.test.ts niczego nie mierzy, bo ryba płynie nad okapami; prawdziwy odstęp 1,06 m od ścian.
-- Status: naprawione (29.12, 2200 scalony); wcześniej: w PR #2200; wcześniej: potwierdzone
-- Pakiet właściciela: packages/engine
-
-### G-2244 Blask rurek karpia Neon Koi widać przez sufit baru
-- Ważność: S4 · Zasięg: wnętrze baru Neon Koi, tylko z ?look=full
-- Opis: buildCarp() w prop-views.ts dodaje rurki do warstwy blasku na stałe, a updateGlow() ocenia zasłonięcie tylko dla szyldu (ta sama klasa co G-100). Kontrola #2186 zmierzyła do 17 poziomów z 255 na suficie.
-- Status: naprawione (29.12, 2200 scalony); wcześniej: w PR #2200; wcześniej: potwierdzone
-- Pakiet właściciela: packages/engine
-
 ### G-2248 Część testów na GitHubie kończy się tuż przed limitem 20 minut
 - Ważność: S3 · Zasięg: CI, część 6 z 8 (packages/engine/test/arm-clip.test.ts 377-643 s w jednym pliku)
 - Opis: 29.12: #2189 przerwany po 20 min 18 s, brakowało 3 z 257 plików; ten sam zestaw na main trwał 18,5 min, zwykle 9-15. Maszyny GitHuba różnią się ok. 1,6 raza. Podzielić arm-clip na kilka plików i skrócić go bez utraty przypadków; sprawdzić, czy najdłuższe pliki startują pierwsze.

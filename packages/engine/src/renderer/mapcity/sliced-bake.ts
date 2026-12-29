@@ -1,4 +1,4 @@
-import { type Mesh, MeshClass, type Scene, VertexBuffer, VertexData } from "../../babylon";
+import { type Mesh, MeshClass, type Scene, VertexData } from "../../babylon";
 import { MeshSink } from "../mesh-sink";
 import { type PackedMesh, type WorldProp, placeModel } from "./prop-batch";
 
@@ -11,7 +11,7 @@ import { type PackedMesh, type WorldProp, placeModel } from "./prop-batch";
  * plain array as it uploads it) and not for its bounds over a plain array. After the parts come the
  * models put in place whole (the trees, nearly all the vertices), whose sizes are known: the packed
  * mesh is made with room for them and they are written straight into it (G-2132). The same vertices
- * as all of it baked into one `MeshSink`, in float32 as Babylon uploads them, the UVs in two bytes where that holds them.
+ * as all of it baked into one `MeshSink`, in float32 as Babylon uploads them.
  */
 
 /** A part of the mesh, written into the sink it is given (its indices from that sink's start). */
@@ -27,9 +27,6 @@ export interface Placement {
 const CHUNK = 8192;
 
 type Key = "positions" | "normals" | "colors" | "uvs";
-
-/** Whether two bytes hold each of `values` as it is. */
-const isWhole = (values: ArrayLike<number>): boolean => Array.prototype.every.call(values, (v: number) => v >= 0 && v <= 65535 && Number.isInteger(v));
 
 export class SlicedBake {
   private next = 0;
@@ -101,7 +98,8 @@ export class SlicedBake {
       vertices += model().vertexCount;
       count += model().indices.length;
     }
-    const join = <T extends Float32Array | Uint16Array>(key: Key, out: T): T => {
+    const join = (key: Key, size: number): Float32Array => {
+      const out = new Float32Array(vertices * size);
       let at = 0;
       for (const c of this.chunks) {
         out.set(c[key], at);
@@ -115,14 +113,7 @@ export class SlicedBake {
       indices.set(c.indices, at);
       at += c.indices.length;
     }
-    const uvs = this.chunks.every((c) => isWhole(c.uvs)) ? new Uint16Array(vertices * 2) : new Float32Array(vertices * 2);
-    this.packedMesh = {
-      positions: join("positions", new Float32Array(vertices * 3)),
-      normals: join("normals", new Float32Array(vertices * 3)),
-      colors: join("colors", new Float32Array(vertices * 4)),
-      uvs: join("uvs", uvs),
-      indices,
-    };
+    this.packedMesh = { positions: join("positions", 3), normals: join("normals", 3), colors: join("colors", 4), uvs: join("uvs", 2), indices };
     this.chunks.length = 0;
   }
 
@@ -140,11 +131,10 @@ export const packedToMesh = (scene: Scene, name: string, p: PackedMesh): Mesh | 
   data.positions = p.positions;
   data.normals = p.normals;
   data.colors = p.colors;
-  if (p.uvs instanceof Float32Array) data.uvs = p.uvs;
+  data.uvs = p.uvs;
   data.indices = p.indices;
   const mesh = new MeshClass(name, scene);
   data.applyToMesh(mesh, false);
-  if (p.uvs instanceof Uint16Array) mesh.setVerticesBuffer(new VertexBuffer(scene.getEngine(), p.uvs, VertexBuffer.UVKind, false, false, 2, false, 0, 2, VertexBuffer.UNSIGNED_SHORT, false));
   mesh.isPickable = false;
   mesh.freezeWorldMatrix();
   return mesh;

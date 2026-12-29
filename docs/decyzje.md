@@ -844,8 +844,6 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 
 **Pełny ruch i lżejsza kreska (użytkownik, 29.12):** „Tak, zgoda na obydwa: pełny ruch z poprawkami i lżejsza kreska”. Ruch (G-2252): najpierw trzy poprawki z filmu (łokieć i biodra przy wstawaniu po ogłuszeniu, poślizg dłoni po powaleniu, wyjście z przewrotu), potem włączenie u Seki po testach i kontroli, potem reszta postaci z filmem przed scaleniem. Kreska: odczyt bufora geometrii z podanym poziomem (`textureLod`), zmienia 0,7–1,8 % pikseli, osobna zmiana po #2198.
 
-**Piąty wyjątek dla dłoni Moriego (użytkownik, 29.12):** „Tak” na pytanie, czy dodać piąty tymczasowy wyjątek w teście dłoni (`dead-hands`, z #2196), tylko dla Moriego, i scalić go po zielonych testach. Zabity po obezwładnieniu: dłoń 4,8 cm nad ziemią, w chwycie 3,2 cm w ziemi. W grze nieosiągalne, bo osoby ze sklepem lub rozmową nie da się obezwładnić. Wszystkie pięć wyjątków schodzi z poprawką łokcia po pełnym ruchu (G-2254).
-
 **Patronka na klinice (użytkownik, 28.12):** „Patronka - do przerobienia na mniej bajkową (bardziej jak postać z gry) i z modyfikacjami w ciele”, po pierwszych szkicach (płaskorzeźba i hologram). Nowe szkice bierze się z postaci i modyfikacji generatora (ADR-0132, katalog K1), w proporcjach i kresce postaci gry; budowa po wyborze użytkownika.
 
 **Akwarium i szyld Neon Koi (użytkownik, 28.12):** „Akwarium jaśniejsze, oraz trzeba podnieść szyld "Neon Koi" i najlepiej dopasować go wizualnie”, po szkicu akwarium. Akwarium w trzech oknach wchodzi do budowy, jaśniejsze niż na szkicu i z turkusowym odbiciem na mokrym bruku. Szyld ma wisieć nad oknami, żeby nie zasłaniał akwarium, i pasować do karpia z blachy i neonu (ADR-0143 P4).
