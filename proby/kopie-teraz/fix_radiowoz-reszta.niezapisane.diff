@@ -1,0 +1,68 @@
+diff --git a/packages/sim/src/world/police-turn.ts b/packages/sim/src/world/police-turn.ts
+index bc1382911..1445bbc56 100644
+--- a/packages/sim/src/world/police-turn.ts
++++ b/packages/sim/src/world/police-turn.ts
+@@ -90,7 +90,9 @@ const pointed = (path: LanePath, along: number, ahead: number, swing: number, cl
+   if (top === null || top - ROUND.before < along || top + ROUND.past > path.length) return path;
+   const [p, m, q] = [poseOn(path, top - ROUND.before), poseOn(path, top), poseOn(path, top + ROUND.past)];
+   if (!clear(m.x, m.z, swing + SWING_CLEAR)) return path;
+-  return across(path, top - ROUND.before, [[p.x, p.z], [m.x, m.z], [q.x, q.z]], top + ROUND.past);
++  const to = across(path, top - ROUND.before, [[p.x, p.z], [m.x, m.z], [q.x, q.z]], top + ROUND.past);
++  // A wider arc's top turns it by less than a point it turns back at: it would read as an arc again and be cut short again, step after step.
++  return foldNear(to, top - ROUND.before, ROUND.before + STEP) === null ? path : to;
+ };
+ 
+ /**
+diff --git a/packages/sim/test/police-turn-short.test.ts b/packages/sim/test/police-turn-short.test.ts
+index 6e0edd0a2..ebb48075f 100644
+--- a/packages/sim/test/police-turn-short.test.ts
++++ b/packages/sim/test/police-turn-short.test.ts
+@@ -79,6 +79,10 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)",
+     expect([3.5, 3.6].map((x) => turned([her(0, 43.3)], { parked: [parked(x)] }) === 39.5)).toEqual([false, true]);
+   });
+ 
++  it("not across to the other lane where a second one stands in the arc of that: sooner still", () => {
++    expect([her(3, 32), her(1.6, 35)].map((o) => turned([her(0, 43.3), o]))).toEqual([]);
++  });
++
+   it("only into a lane beside its own, with 8 m of its way left there", () => {
+     expect([3.5, 3.7].map((apart) => turned([her(0, 34)], { path: back({ apart }), s: 28.5 }))).toEqual([30.5, null]);
+     // From 39.5 m it is in the other lane 1.8 m down it.
+@@ -168,7 +172,36 @@ describe("a lane that turns round in an arc tighter than a unit's car turns (G-2
+ 
+   it("only one of a lane's end: 120 degrees within 4 m, not a wider one, nor a corner", () => {
+     expect([1.8, 2].map((r) => top(round(r)) !== null)).toEqual([true, false]);
+-    expect([110, 135].map((deg) => top(round(1.2, deg)) !== null)).toEqual([false, true]);
++    expect([110, 135, 150, 165].map((deg) => top(round(1.2, deg)) !== null)).toEqual([false, false, false, false]);
++  });
++
++  it("with 5 m of its way left past the arc's top", () => {
++    const path = round(1.55);
++    const cut = (past: number) => lanePath(path.points.slice(0, past), path.points.slice(0, past).map(() => 12));
++    expect([1, 2, 3, 4, 5, 6].map((n) => [cut(80 + n).length, top(cut(80 + n)) !== null])).toEqual([]);
++  });
++
++  /** Its way as a car drives it, read each 0.1 m: how often it changes, and how much shorter it is at the end (m). */
++  const driven = (way: ReturnType<typeof lanePath>): { times: number; shorter: number } => {
++    let [path, times] = [way, 0];
++    for (let s = 0; s < path.length - 1; s += 0.1) {
++      const to = turnShort(carOn(path, s, 0), path, s, [], () => [], all);
++      if (to !== path) [path, times] = [to, times + 1];
++    }
++    return { times, shorter: way.length - path.length };
++  };
++
++  // The top of a wider arc turns it by less than a point it turns back at: its way was cut short there again and again, and on Bajkowskiego
++  // it turned back in the middle of the street, 13 m short of its end, the second car of a squad behind it.
++  it.each([
++    { on: "an arc of 1.55 m", way: () => round(1.55), times: 1 },
++    { on: "one of 135 degrees", way: () => round(1.2, 135), times: 0 },
++    // Out of the street's far end and round its near one, (459, -154) and (442, -22).
++    { on: "both ends of Bajkowskiego", way: () => laneRoute({ route: 32, s: 196 }, { route: 32, s: 176 })!, times: 0 },
++  ])("its way changes once at most as it comes there: $on", ({ way, times }) => {
++    const out = driven(way());
++    expect(out.times).toBe(times);
++    expect(out.shorter).toBeLessThan(1.5);
+   });
+ 
+   it("with all of it within 12 m, till 4 m short of its top, where its car swings clear there", () => {

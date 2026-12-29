@@ -1,0 +1,366 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f8c27a5194f83857461c8af542c4682a4fce1660",
+ "baseline": {
+  "files": 2,
+  "tests": 77,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2211: biodra od stawu rigu, nie modelu",
+   "file": "packages/engine/src/renderer/clips/lay-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "packages/engine/test/rise-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rise-skin.test.ts > the skin of one getting up is on the ground (G-2211) tomo, woken: AssertionError: any of it: expected -0.0761894110920035 to be greater than -0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "3b178a1255765715"
+  },
+  {
+   "name": "G-2211: ręce puszczają za wcześnie",
+   "file": "packages/engine/src/renderer/clips/death-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "packages/engine/test/rise-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rise-skin.test.ts > the skin of one getting up is on the ground (G-2211) seki, woken: AssertionError: any of it: expected -0.055193008716630576 to be greater than -0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "f666d17606e48f1c"
+  },
+  {
+   "name": "REACHES ×3",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "fe6a716fccdca550",
+   "auto": {
+    "constant": "REACHES",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "FADE_OUT ×3",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "packages/engine/test/rise-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rise-skin.test.ts > the skin of one getting up is on the ground (G-2211) tomo, knocked: AssertionError: the hips in a frame: expected 0.07339447736740112 to be less than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "c1ecd88d973e143f",
+   "auto": {
+    "constant": "FADE_OUT",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "body-pose.ts:393 argument",
+   "file": "packages/engine/src/renderer/clips/body-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "c991ae0dbd2e383d"
+  },
+  {
+   "name": "ground.ts:230 warunek",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "packages/engine/test/rise-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rise-skin.test.ts > the skin of one getting up is on the ground (G-2211) tomo, woken: AssertionError: into it, J_Bip_L_Foot, frame 90: expected -0.06550439384924145 to be greater than -0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "77482f6c31465232"
+  },
+  {
+   "name": "knockdown-clips.ts:102 warunek",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "46244dab9542eedf"
+  },
+  {
+   "name": "takedown-clips.ts:74 argument",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "c57bcd2fc21b4cc5"
+  },
+  {
+   "name": "model-rig.ts:420 argument",
+   "file": "packages/engine/src/renderer/model-rig.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "packages/engine/test/rise-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rise-skin.test.ts > the skin of one getting up is on the ground (G-2211) tomo, woken: AssertionError: over it, standing: expected 0.036095552892969174 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "9f633cc73f93065e"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Stopy na ziemi (G-2056, G-2211, płoza): postawa z bronią białą, wstawanie po ogłuszeniu i po powaleniu, noga z płozą",
+  "mutacje": [
+   {
+    "nazwa": "G-2211: biodra od stawu rigu, nie modelu",
+    "plik": "packages/engine/src/renderer/clips/lay-frame.ts",
+    "tekst": "const own = solesOf(rig).feet[0].hip.y;",
+    "zamiana": "const own = stand;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2211: ręce puszczają za wcześnie",
+    "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+    "tekst": "hands: 0.7, feet: 0.9",
+    "zamiana": "hands: 0.35, feet: 0.45",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "REACHES ×3",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "const REACHES = 4;",
+    "zamiana": "const REACHES = 12;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "auto": {
+     "constant": "REACHES",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "FADE_OUT ×3",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "const FADE_OUT = 0.3;",
+    "zamiana": "const FADE_OUT = 0.9;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "auto": {
+     "constant": "FADE_OUT",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "body-pose.ts:393 argument",
+    "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+    "tekst": "  if (alive) treadGround(rig, s.run, s.onFeet * feet * (1 - crouchShown(rig)));",
+    "zamiana": "  if (alive) treadGround(rig, 0, s.onFeet * feet * (1 - crouchShown(rig)));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/body-pose.ts:393 s.run → 0",
+     "symbol": "poseBodyFromClips"
+    }
+   },
+   {
+    "nazwa": "ground.ts:230 warunek",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "  const left = soles.feet[0].boot ? 0 : w * turnOff(soles.feet[0]);",
+    "zamiana": "  const left = true ? 0 : w * turnOff(soles.feet[0]);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/ground.ts:230 soles.feet[0].boot → true",
+     "symbol": "levelToes"
+    }
+   },
+   {
+    "nazwa": "knockdown-clips.ts:102 warunek",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "  return { frame, w: (rising ? 1 : rig.knockout) * (1 - rig.carried), lies };",
+    "zamiana": "  return { frame, w: (true ? 1 : rig.knockout) * (1 - rig.carried), lies };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/knockdown-clips.ts:102 rising → true",
+     "symbol": "heldFrame"
+    }
+   },
+   {
+    "nazwa": "takedown-clips.ts:74 argument",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "rig.legL.position.y",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/takedown-clips.ts:74 rig.legL.position.y → 0",
+     "symbol": "heldFrame"
+    }
+   },
+   {
+    "nazwa": "model-rig.ts:420 argument",
+    "plik": "packages/engine/src/renderer/model-rig.ts",
+    "tekst": "file?.blade",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/model-rig.ts:420 file?.blade → 0",
+     "symbol": "HumanoidRetarget"
+    }
+   }
+  ]
+ }
+}

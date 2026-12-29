@@ -1,0 +1,370 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f8c27a5194f83857461c8af542c4682a4fce1660",
+ "baseline": {
+  "files": 2,
+  "tests": 77,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2211: powalony i zabity bez swojego podniesienia",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-skin.test.ts > the skin of one lying is on the ground (G-2193) mori, down: AssertionError: the trunk over it: expected 0.05912074049087135 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "46ead791abc1f05f"
+  },
+  {
+   "name": "IDLE_EASE ×0,5",
+   "file": "packages/engine/src/renderer/clips/body-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "9d16939dd7077d6e",
+   "auto": {
+    "constant": "IDLE_EASE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "FADE_IN ×0,5",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "64f9f1ad9fd509c6",
+   "auto": {
+    "constant": "FADE_IN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "RISE_OUT ×0,5",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "packages/engine/test/rise-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rise-skin.test.ts > the skin of one getting up is on the ground (G-2211) tomo, woken: AssertionError: the hips in a frame: expected 0.0723389983177185 to be less than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "d473bac34bab105a",
+   "auto": {
+    "constant": "RISE_OUT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "death-feet.ts:40 argument",
+   "file": "packages/engine/src/renderer/clips/death-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "packages/engine/test/rise-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rise-skin.test.ts > the skin of one getting up is on the ground (G-2211) seki, woken: AssertionError: over it, standing: expected 0.09019377457507338 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "feac664514ab984b"
+  },
+  {
+   "name": "knockdown-clips.ts:96 argument",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "a69bbbecd00c8c07"
+  },
+  {
+   "name": "lay-frame.ts:55 wywołanie",
+   "file": "packages/engine/src/renderer/clips/lay-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "f36e5d1d6ee480b5"
+  },
+  {
+   "name": "takedown-clips.ts:136 wywołanie",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "packages/engine/test/rise-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rise-skin.test.ts > the skin of one getting up is on the ground (G-2211) goro, woken: AssertionError: into it, J_Bip_L_Middle3, frame 8: expected -0.07500987723750019 to be greater than -0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "85ae76ca7aa02977"
+  },
+  {
+   "name": "soles.ts:114 warunek",
+   "file": "packages/engine/src/renderer/soles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "a27e0db9b45b6e48"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Stopy na ziemi (G-2056, G-2211, płoza): postawa z bronią białą, wstawanie po ogłuszeniu i po powaleniu, noga z płozą",
+  "mutacje": [
+   {
+    "nazwa": "G-2211: powalony i zabity bez swojego podniesienia",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "  raiseLying(rig, \"down\", k.w * k.lies);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "IDLE_EASE ×0,5",
+    "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+    "tekst": "const IDLE_EASE = 3;",
+    "zamiana": "const IDLE_EASE = 2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "auto": {
+     "constant": "IDLE_EASE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "FADE_IN ×0,5",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "const FADE_IN = 0.12;",
+    "zamiana": "const FADE_IN = 0.06;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "auto": {
+     "constant": "FADE_IN",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "RISE_OUT ×0,5",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "const RISE_OUT = 0.3;",
+    "zamiana": "const RISE_OUT = 0.15;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "auto": {
+     "constant": "RISE_OUT",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "death-feet.ts:40 argument",
+    "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+    "tekst": "(hipsAt(rig) / rig.legL.position.y - CARRIED.hands) / (CARRIED.feet - CARRIED.hands)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/death-feet.ts:40 (hipsAt(rig) / rig.legL.position.y - CARRIED.hands) / (CARRIED.feet - … → 0",
+     "symbol": "riseOnFeet"
+    }
+   },
+   {
+    "nazwa": "knockdown-clips.ts:96 argument",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "(rig.time - h.at) / SETTLE",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/knockdown-clips.ts:96 (rig.time - h.at) / SETTLE → 0",
+     "symbol": "heldFrame"
+    }
+   },
+   {
+    "nazwa": "lay-frame.ts:55 wywołanie",
+    "plik": "packages/engine/src/renderer/clips/lay-frame.ts",
+    "tekst": "by.addInPlaceFromFloats(f.hips.x * leg, 0, f.hips.z * leg);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/lay-frame.ts:55 by.addInPlaceFromFloats(f.hips.x * leg, 0, f.hips.z * leg); → (usunięte)",
+     "symbol": "bodyAt"
+    }
+   },
+   {
+    "nazwa": "takedown-clips.ts:136 wywołanie",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "raiseLying(rig, \"woken\", w);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/takedown-clips.ts:136 raiseLying(rig, \"woken\", w); → (usunięte)",
+     "symbol": "poseRise"
+    }
+   },
+   {
+    "nazwa": "soles.ts:114 warunek",
+    "plik": "packages/engine/src/renderer/soles.ts",
+    "tekst": "  const [other, at] = [soles[1 - blade], soles[1 - blade] && read(blade, true)];",
+    "zamiana": "  const [other, at] = [soles[1 - blade], true && read(blade, true)];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/soles.ts:114 soles[1 - blade] → true",
+     "symbol": "readSoles"
+    }
+   }
+  ]
+ }
+}

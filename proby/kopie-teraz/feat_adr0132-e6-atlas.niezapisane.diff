@@ -1,3 +1,24 @@
+diff --git a/tools/blender/characters/collar.py b/tools/blender/characters/collar.py
+index bbade00b2..222f10bc9 100644
+--- a/tools/blender/characters/collar.py
++++ b/tools/blender/characters/collar.py
+@@ -21,6 +21,7 @@ BASE = -14.0  # the height where the drop starts
+ FOLD = (((0, -6.8), (12, -6.6), (45, -4.9), (90, -2.7), (135, -.9), (180, -.2)), ((0, -6.8), (12, -6.7), (60, -6.75), (102, -6.75), (125, -4.9), (152, -1.4), (180, -.2)))
+ # How far the skin comes out of its place when the clips turn the head, by the height of the place.
+ ROOM_Y, ROOM = (-7, -5.5, -4.5, -3.5, -2.5, -1.5, -.5, .5), (.15, .18, .25, .5, .8, 1.2, 1.4, 1.6)
++FRONT = .7  # and how much further in front, where the chest moves it: 1.6 left a dark slit round the throat
+ OPEN, COLUMNS, LIFT = .17, 52, .30  # radians to the collar's front edges, its columns, cm it lies over the shirt
+ CORE = AXIS + [0, -16, 0]  # the middle of the chest, from which the cloth is looked at
+ AROUND = 48  # points of the yoke's rings
+@@ -142,7 +143,7 @@ class Fason:
+ 
+ def room(a, y):
+     """How far the collar stands off the skin at rest: as far as the clips move the neck; in front, as far as the chest does."""
+-    return np.interp(y, ROOM_Y, ROOM) + 1.6 * ss(.35, 1, np.cos(a))
++    return np.interp(y, ROOM_Y, ROOM) + FRONT * ss(.35, 1, np.cos(a))
+ 
+ 
+ def inner_at(neck, a, y):
 diff --git a/tools/blender/characters/face.py b/tools/blender/characters/face.py
 index a94f5116d..8e4eb8c1a 100644
 --- a/tools/blender/characters/face.py
@@ -12,7 +33,7 @@ index a94f5116d..8e4eb8c1a 100644
  
  
 diff --git a/tools/blender/garments/atlas.py b/tools/blender/garments/atlas.py
-index 0d013cece..6d6ce9363 100644
+index 0d013cece..61b120a6e 100644
 --- a/tools/blender/garments/atlas.py
 +++ b/tools/blender/garments/atlas.py
 @@ -25,7 +25,9 @@ FINE = 2  # samples a texel along each side
@@ -20,7 +41,7 @@ index 0d013cece..6d6ce9363 100644
  SMALL = 6  # triangles below which a chart joins a neighbour
  SIDES = np.array([[0, 0, -1], [0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]], float)
 -GLARE = 216, 214, 208  # the light on the lenses, which is all of them that is drawn: no material of the five is transparent
-+CLOSE = {'szelka_L': 1.85, 'szelka_R': 1.85, 'kolnierz': 1.85}  # how many times as fine as the rest the elements beside the face lie: over 1000 texels a metre, or their seams break into beads from 0.6 m
++CLOSE = {'szelka_L': 1.95, 'szelka_R': 1.95, 'kolnierz': 1.95, 'podeszwa_L': .6, 'podeszwa_R': .6}  # how many times as fine as the rest an element lies: beside the face over 1000 texels a metre, or the seams break into beads from 0.6 m; a sole has none
 +STRAIGHT = .8  # a chart is turned to lie along the picture when its box then takes less than this share: a strap across the back
 +GLARE = 140, 139, 135  # the light on the lenses, which is all of them that is drawn: no material of the five is transparent
  
@@ -66,6 +87,39 @@ index 0d013cece..6d6ce9363 100644
          if g['klucz'] not in seen:
              seen[g['klucz']] = drawing.Views(who, g, [x for h, x in every if h is g])
          out[here] = base * (tone * (1 - layers.DARK * dark.clip(0, 1)) * seen[g['klucz']].detail(mix(e.p), mix(e.n)))[:, None]
+diff --git a/tools/blender/garments/chains.py b/tools/blender/garments/chains.py
+index 0016016f1..16a033aaf 100644
+--- a/tools/blender/garments/chains.py
++++ b/tools/blender/garments/chains.py
+@@ -164,21 +164,24 @@ def hung(who, sewn, places, material):
+     """(the sheet's entry for `extras.sheets`, [(node's name, its place)] of the new bones, {element's number: its points' weights over the new bones}, copies first)
+     for the apron among `sewn` = [(garment, {name: Element})]; `places`: of the skeleton's bones."""
+     made = next(made for g, made in sewn if g['klucz'] == 'fartuch')
+-    sheet = made['przod']
++    sheet, pocket = made['przod'], made['kieszen']
++    was = sheet.p.copy()
+     even(sheet)
+     flat(sheet)
++    pocket.p += (sheet.p - was)[pocket.on]  # the sheet has a hole behind it: where the two part, the trousers show
++    under = {'przod': lambda: sheet.p, 'kieszen': lambda: sheet.p[pocket.on]}
+     pins = pinned(sheet)
+     at = pins['at']
+     denser(sheet)
+-    held = np.flatnonzero(sum(np.abs(made[n].w[loose(at, made[n].p)]).sum(0) for n in ('przod', 'kieszen')) > 0)
++    held = np.flatnonzero(sum(np.abs(made[n].w[loose(at, under[n]())]).sum(0) for n in ('przod', 'kieszen')) > 0)
+     copies = [(f'J_Sheet_przod_{who.names[b]}', who.names[b]) for b in held]
+     joints = [[f'J_Sheet_przod_{c}_{r}' for r in range(at.shape[1] - HELD)] for c in range(len(at))]
+     weights = {}
+     for name in ('przod', 'kieszen'):
+         e = made[name]
+-        own = loose(at, e.p)
++        own = loose(at, under[name]())
+         two = np.zeros((len(e.p), len(held) + sum(map(len, joints))))
+-        two[own] = np.hstack([e.w[own][:, held], shares(at, e.p[own])]) / 2
++        two[own] = np.hstack([e.w[own][:, held], shares(at, under[name]()[own])]) / 2
+         weights[id(e)] = own, two
+     hold = [[[{'bone': who.names[b], 'share': rounded(w[b]), 'at': rounded(q - places[b])} for b in np.flatnonzero(w)] for q, w in zip(*rows)] for rows in zip(at, pins['w'])]
+     sizes = [*leg_sizes(who, 'L'), *leg_sizes(who, 'R'), *belly(who)]
 diff --git a/tools/blender/garments/drawing.py b/tools/blender/garments/drawing.py
 index 1ae559d56..0e5802d56 100644
 --- a/tools/blender/garments/drawing.py
@@ -145,6 +199,35 @@ index 16bfe37ac..6cf2e20fd 100644
 +    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[-1.62, 0.28], [-1.41, 0.17], [-1.05, 0.13]], "sila": 0.7}
    ]
  }
+diff --git a/tools/blender/garments/pieces.py b/tools/blender/garments/pieces.py
+index aa376ad94..9d22c94d1 100644
+--- a/tools/blender/garments/pieces.py
++++ b/tools/blender/garments/pieces.py
+@@ -12,6 +12,7 @@ from wearcut import cleared
+ 
+ LIFT = .006  # metres a strap or a pocket is raised at most over a bulge between its points
+ HANG = .005  # metres the edge of a strip reaches down at most to the cloth under a hollow it runs over
++POCKET = .002  # metres the edge of a pocket stands off the sheet it is part of
+ UNDER = .0015  # metres an edge that lies on other cloth is sunk into it, so nothing gapes there
+ 
+ 
+@@ -211,7 +212,15 @@ def on_net(name, role, sheet, rows, cols, card):
+     under[(np.arange(i0, i1 + 1)[:, None] * cols + np.arange(j0, j1 + 1)).ravel()] = True
+     sheet.t = sheet.t[~under[sheet.t].all(1)]  # what the pocket hides of the sheet goes: in the fold of a lap it would come through
+     at, up, own = (a[i0:i1 + 1, j0:j1 + 1].reshape(-1, a.shape[2]) for a in (p, n, sets))
+-    return raised(name, role, at, up, card['grubosc_mm'] / 1000 + card['luz_mm'] / 1000 * np.outer(np.sin(np.linspace(0, np.pi, i1 - i0 + 1)), np.sin(np.linspace(0, np.pi, j1 - j0 + 1))).ravel(), i1 - i0 + 1, j1 - j0 + 1, lambda _, walk: np.concatenate([own, own[walk]]))
++    high = min(card['grubosc_mm'] / 1000, POCKET) + card['luz_mm'] / 1000 * np.outer(np.sin(np.linspace(0, np.pi, i1 - i0 + 1)), np.sin(np.linspace(0, np.pi, j1 - j0 + 1))).ravel()
++    below = []  # of each of the pocket's points the sheet's point it lies on
++
++    def weights(_, walk):
++        below[:] = [*range(len(at)), *walk]
++        return own[below]
++    e = raised(name, role, at, up, high, i1 - i0 + 1, j1 - j0 + 1, weights)
++    e.on = np.flatnonzero(under)[below]
++    return e
+ 
+ 
+ def pocket(name, role, pod, card):
 diff --git a/tools/blender/garments/shoes.py b/tools/blender/garments/shoes.py
 index 086cb8b29..f1440a6f1 100644
 --- a/tools/blender/garments/shoes.py
@@ -212,3 +295,17 @@ index 086cb8b29..f1440a6f1 100644
      block = np.concatenate([np.column_stack([walk[:, 0], np.full(c, ground + heel - .0025), walk[:, 1]]), np.column_stack([walk[:, 0], np.full(c, ground), walk[:, 1]])])
      wall = net(2, c, True)
      floor = np.array([[0, i, i + 1] for i in range(1, c - 1)]) + c
+diff --git a/tools/character-preview/src/measure/report.ts b/tools/character-preview/src/measure/report.ts
+index 810bb468f..86e3faa30 100644
+--- a/tools/character-preview/src/measure/report.ts
++++ b/tools/character-preview/src/measure/report.ts
+@@ -66,7 +66,8 @@ export const figureReport = (
+       .filter((b) => b.mm > limits.breachMm)
+       .map((b) => ({ ...b, part: label(b.part), into: label(b.into), bone: shape.boneNames[b.bone] ?? "?" }));
+     for (const b of deep) faults.push(`${name}: ${b.part} wchodzi w ${b.into} na ${b.mm.toFixed(1)} mm przy kości ${b.bone}`);
+-    return { name, standing, feetCm, breaches: deep };
++    const lr = ['_L_', '_R_'].map((k) => { let low = Infinity; for (const { positions, bones } of shape.parts) bones.forEach((b, v) => { if (b >= 0 && /Foot|Toe/.test(shape.boneNames[b]!) && shape.boneNames[b]!.includes(k)) low = Math.min(low, positions[v * 3 + 1]!); }); return low * 100; });
++    return { name, standing, feetCm, lr, breaches: deep } as never;
+   });
+   return { facts, size: bodySize(bind), facing: turned, poses: reported, faults };
+ };

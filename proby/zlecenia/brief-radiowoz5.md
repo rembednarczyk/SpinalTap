@@ -15,3 +15,9 @@ Test każdego wpisu pada bez poprawki. Mutacje docs/mutacje/radiowoz-reszta.json
 
 ## Kolizje
 `ciala2` (#2177) zmienia `packages/sim/src/systems/death-system.ts` i `world/body-loot.ts`; `wybor` (#2178) zmienia `tools/test-related`; `patronka` i `karp` nie ruszają `sim`. Rejestru nie edytujesz; znaleziska poboczne w raporcie.
+
+## Dopisek orkiestratora 29.12 06:35 (blokujące, naprawiasz w rundzie 2 niezależnie od uwag kontroli)
+CI #2181 na 8bb2523c5 czerwone, odtworzone lokalnie na gałęzi za każdym razem; na main (69bae3b83) zielone. Oba testy to ten sam przypadek, pościg Tessen w dwóch autach, drugie z jedną osobą nie dowozi załogi w 30 s (`most` 2 zamiast 3, `crews` [2, 0] zamiast [2, 1]):
+- `packages/sim/test/tessen-hunt-seats.test.ts:78` „a squad of three on its way in a save loads as two cars of two and one”
+- `packages/sim/test/tessen-hunt-trail.test.ts:143` „a squad of three comes in two cars, crews of two and one (stage 6h)”
+Nowe zachowania miały dotyczyć radiowozu na wezwaniu, a zmieniają też auto korporacji. Ustal, która reguła (mijanie czekającego auta, wcześniejsze zawracanie czy obrót w miejscu) i w którym kroku je zatrzymuje, napraw przyczynę, testów i ich limitów nie zmieniaj. Puść wszystkie `packages/sim/test/{tessen,police,traffic}*.test.ts` lokalnie przed oddaniem: `pnpm gates` tych dwóch nie wybrał, więc napisz w raporcie, dlaczego (reguła doboru testów, #2178).
