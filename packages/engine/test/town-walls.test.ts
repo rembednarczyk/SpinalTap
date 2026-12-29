@@ -2,15 +2,15 @@ import { MAP_CHUNKS, rawHeight } from "@seki/sim";
 import { type LublinBuildingData, buildingView, keptWalls, wallStateAt } from "@seki/sim/lublin";
 import { describe, expect, it } from "vitest";
 import { TOWN_CODE, townAlpha } from "../src/npr/town-mark";
-import { WORN_MARK } from "../src/npr/worn-mark";
-import { type FacadeFrame, PLINTH_BAND, facadeFrame, plinthBand } from "../src/renderer/mapcity/facade-frame";
+import { WORN_MARK, WORN_TOP } from "../src/npr/worn-mark";
+import { type FacadeFrame, PLINTH_BAND, type Wall, facadeFrame, plinthBand } from "../src/renderer/mapcity/facade-frame";
 import { planNearBuilding } from "../src/renderer/mapcity/facade-plan";
 import { WINDOW_STYLE } from "../src/renderer/mapcity/facade-style";
 import { mapBuilding } from "../src/renderer/mapcity/map-building";
 import { centroid } from "../src/renderer/mapcity/polygon";
 import { townState, townWalls } from "../src/renderer/mapcity/town-walls";
 import { drainpipes } from "../src/renderer/mapcity/wall-clutter";
-import { MeshSink } from "../src/renderer/mesh-sink";
+import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
 
 /** The marks of the worn walls on the houses without a front of 2077 (`town-walls.ts`, ADR-0143 P3a-3). */
 
@@ -113,6 +113,51 @@ describe("the marks on the walls", () => {
     expect(marked(f, [{ wall: w, u: w.length - 0.25 }]).codes).toContain(3);
   });
 
+  /** One face of the house's own paint before a wall of it, `out` metres off its plane, from `u0` to `u1` along it: the mark on each of its corners. */
+  const faceOn = (f: FacadeFrame, w: Wall, o: { out?: number; u0?: number; u1?: number; pipes?: Parameters<typeof townWalls>[4] } = {}): number[] => {
+    const sink = new MeshSink();
+    const at = (u: number, y: number) => ({ x: w.a.x + ((w.b.x - w.a.x) * u) / w.length + w.nx * (o.out ?? 0), y, z: w.a.z + ((w.b.z - w.a.z) * u) / w.length + w.nz * (o.out ?? 0) });
+    const [u0, u1] = [o.u0 ?? 0, o.u1 ?? w.length];
+    sink.quad([at(u0, 5), at(u1, 5), at(u1, 9), at(u0, 9)], { x: w.nx, y: 0, z: w.nz }, hexColor(f.style.plaster));
+    townWalls(sink, 0, 4, f, o.pipes ?? []);
+    return [0, 1, 2, 3].map((i) => sink.uvs2[2 * i + 1]! / WORN_MARK);
+  };
+  const LONG = HOUSE.walls.reduce((p, w) => (w.length > p.length ? w : p));
+  /** The house with its longest wall so many bays long. */
+  const baysLong = (bays: number) => { const w = { ...LONG, bay: LONG.length / bays }; return { w, f: { ...HOUSE, walls: HOUSE.walls.map((v) => (v === LONG ? w : v)) } }; };
+
+  it("tell the length of a wall of up to twenty bays, and of a longer one only that it is worn: past that begin the panes", () => {
+    const mark = (bays: number) => { const { w, f } = baysLong(bays); return faceOn(f, w, { pipes: [{ wall: w, u: w.length }] }); };
+    expect([mark(2), mark(19), mark(20)]).toEqual([9, 60, 63].map((m) => [m, m, m, m]));
+    expect([mark(21), mark(60)]).toEqual([[1, 1, 1, 1], [1, 1, 1, 1]]);
+    expect(WORN_MARK * (mark(20)[0]! + 1)).toBe(WORN_TOP);
+  });
+
+  it("are on a face within three centimetres of a wall's plane, whichever side of it, and between its ends", () => {
+    const { w, f } = baysLong(5);
+    expect([0.028, -0.028].map((out) => faceOn(f, w, { out })[0])).toEqual([16, 16]);
+    expect([0.032, -0.032, 0.5].map((out) => faceOn(f, w, { out })[0])).toEqual([0, 0, 0]);
+    // By its middle: it may reach past an end.
+    const L = w.length;
+    expect([[-1, 1.1], [L - 1.1, L + 1]].map(([u0, u1]) => faceOn(f, w, { u0: u0!, u1: u1! }))).toEqual([[16, 16, 16, 16], [16, 16, 16, 16]]);
+    expect([[-1.1, 1], [L - 1, L + 1.1]].map(([u0, u1]) => faceOn(f, w, { u0: u0!, u1: u1! }))).toEqual([[0, 0, 0, 0], [0, 0, 0, 0]]);
+  });
+
+  it("are one on a face whose corner lies on the next wall too, nearly in line with it", () => {
+    const { w, f } = baysLong(5);
+    const next = { ...w, a: { x: w.a.x - (w.b.x - w.a.x), z: w.a.z - (w.b.z - w.a.z) }, b: w.a, bay: w.length / 3 };
+    const both = { ...f, walls: [next, ...f.walls] };
+    expect([faceOn(both, w), faceOn(both, next)]).toEqual([[16, 16, 16, 16], [10, 10, 10, 10]]);
+  });
+
+  it("leave the houses before and after it in the sink alone", () => {
+    const sink = new MeshSink();
+    const ranges = [0, 1, 2].map(() => { const from = sink.vertexCount; planNearBuilding(sink, HOUSE, false); return [from, sink.vertexCount] as const; });
+    townWalls(sink, ...ranges[1]!, HOUSE);
+    const on = ([from, to]: readonly [number, number]) => Array.from({ length: to - from }, (_, i) => sink.colors[4 * (from + i) + 3]!).filter(worn).length;
+    expect(ranges.map(on)).toEqual([0, marked(HOUSE, []).at.length, 0]);
+  });
+
   it("go by the walls the map gives a house: its bare brick is left alone", () => {
     const brick = all.filter(({ b }) => b.material !== undefined);
     expect(brick.length).toBeGreaterThan(3);
@@ -128,6 +173,18 @@ describe("the marks on the walls", () => {
     expect(plinth(withB(HOUSE, { look: turn(1.06) << 9 }))).toBeGreaterThan(0);
     const calm = all.find(({ f }) => townState(f) > 0.7 && townState(f) < 0.99 && f.style.wallDetail === "plaster" && plinthBand(f.b) && f.b.levels <= 5 && marked(f).at.length > 0)!.f;
     expect(plinth(calm)).toBe(0);
+  });
+
+  it("are on a face of the plinth's paint only if all of it is under the plinth's edge", () => {
+    const f = withB(HOUSE, { look: 255 << 9 });
+    const mark = (top: number) => {
+      const sink = new MeshSink();
+      sink.quad([[0, -1], [3, -1], [3, top], [0, top]].map(([x, y]) => ({ x: x!, y: f.b.base + y!, z: 0 })) as never, { x: 0, y: 0, z: 1 }, hexColor(f.style.plinth));
+      townWalls(sink, 0, 4, f);
+      return [0, 1, 2, 3].map((i) => [sink.uvs2[2 * i + 1]! / WORN_MARK, worn(sink.colors[4 * i + 3]!)]);
+    };
+    expect(mark(PLINTH_BAND.above)).toEqual([[1, true], [1, true], [1, true], [1, true]]);
+    for (const top of [PLINTH_BAND.above + 0.02, 3]) expect(mark(top), String(top)).toEqual([[0, false], [0, false], [0, false], [0, false]]);
   });
 
   it("are on plaster up to six storeys and on the slabs of a block or a garage, and on nothing else", () => {
