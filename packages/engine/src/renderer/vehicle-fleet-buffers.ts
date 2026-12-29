@@ -26,6 +26,15 @@ export interface Laid {
  */
 export const SPARE = { cars: 8, share: 0.5 } as const;
 
+/** Where the camera is (ground plane). */
+export interface Eye {
+  readonly x: number;
+  readonly z: number;
+}
+
+/** Whether a car is near enough to be drawn: only those have a place in the buffers (G-2042). */
+const inReach = ({ transform: { position: p } }: Laid, eye: Eye, reach: number): boolean => Math.hypot(p.x - eye.x, p.z - eye.z) <= reach;
+
 const sizeOf = (p: Pair): number => p.near.vertexCount + p.far.vertexCount;
 
 /** The vertices of a car's near or far version, laid out from `offset`: the first and how many. */
@@ -51,8 +60,8 @@ export class FleetBuffers {
    */
   readonly owed = { vertices: new VertexRanges(), colors: new VertexRanges(), uvs: new VertexRanges(), triangles: new ShownTriangles() };
 
-  /** Lays out the buffers for `cars` anew, on the mesh `meshOf` gives; not asked for with nothing to lay out. */
-  lay(cars: readonly Laid[], meshOf: () => Mesh): void {
+  /** Lays out the buffers anew for those of `cars` within `reach` of `eye`, on the mesh `meshOf` gives; not asked for with nothing to lay out. */
+  lay(cars: readonly Laid[], eye: Eye, reach: number, meshOf: () => Mesh): void {
     this.owed.vertices.clear();
     this.owed.colors.clear();
     this.owed.uvs.clear();
@@ -60,9 +69,10 @@ export class FleetBuffers {
     let largest = 0;
     let count = 0;
     for (const m of cars) {
-      m.offset = m.pair ? used : null;
+      m.offset = null;
       m.shown = "none";
-      if (!m.pair) continue;
+      if (!m.pair || !inReach(m, eye, reach)) continue;
+      m.offset = used;
       used += sizeOf(m.pair);
       largest = Math.max(largest, sizeOf(m.pair));
       count++;
@@ -84,8 +94,25 @@ export class FleetBuffers {
     mesh.setVerticesData(VertexBuffer.ColorKind, this.colors, true, 4);
   }
 
+  /**
+   * Gives the cars that came within `reach` of `eye` places among the others; false when there is none for one (then all are
+   * to be laid out). A car that went out of it keeps its own till another needs it, so one on the edge is not written each time.
+   */
+  seat(cars: ReadonlyMap<unknown, Laid>, eye: Eye, reach: number): boolean {
+    for (const m of cars.values()) {
+      if (m.offset !== null || !inReach(m, eye, reach) || this.fit(m)) continue;
+      for (const far of cars.values()) {
+        if (inReach(far, eye, reach)) continue;
+        this.leave(far);
+        far.shown = "none";
+      }
+      if (!this.fit(m)) return false;
+    }
+    return true;
+  }
+
   /** Gives a car that came a place among the others; false where none is left for it. One without a look waits for it without a place. */
-  fit(m: Laid): boolean {
+  private fit(m: Laid): boolean {
     if (!m.pair) return true;
     const count = sizeOf(m.pair);
     const at = this.room.take(count);

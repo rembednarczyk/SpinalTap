@@ -58,51 +58,51 @@
   },
   {
    "nazwa": "bufory floty dla wszystkich aut miasta",
-   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
-   "tekst": "      if (this.inReach(m, eye)) cars.push(m);",
-   "zamiana": "      cars.push(m);"
+   "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "tekst": "if (!m.pair || !inReach(m, eye, reach)) continue;",
+   "zamiana": "if (!m.pair) continue;"
   },
   {
    "nazwa": "auto spoza zasięgu dostaje miejsce",
-   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
-   "tekst": "      if (m.offset !== null || !this.inReach(m, eye) ||",
-   "zamiana": "      if (m.offset !== null ||"
+   "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "tekst": "if (m.offset !== null || !inReach(m, eye, reach) ||",
+   "zamiana": "if (m.offset !== null ||"
   },
   {
    "nazwa": "brak miejsca od razu układa flotę od nowa",
-   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
-   "tekst": "      this.freeFar(eye);\n",
+   "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "tekst": "        this.leave(far);\n        far.shown = \"none\";\n",
    "zamiana": ""
   },
   {
    "nazwa": "auto poza zasięgiem traci miejsce, ale dalej uchodzi za pokazane",
-   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
-   "tekst": "      this.buffers.leave(m);\n      m.shown = \"none\";",
-   "zamiana": "      this.buffers.leave(m);"
+   "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "tekst": "        far.shown = \"none\";\n",
+   "zamiana": ""
   },
   {
    "nazwa": "po ułożeniu od nowa auto poza zasięgiem trzyma stare miejsce",
-   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
    "tekst": "      m.offset = null;\n      m.shown = \"none\";\n      if",
    "zamiana": "      m.shown = \"none\";\n      if"
   },
   {
    "nazwa": "miejsce oddają też auta w zasięgu",
-   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
-   "tekst": "      if (this.inReach(m, eye)) continue;\n      this.buffers.leave",
-   "zamiana": "      this.buffers.leave"
+   "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "tekst": "        if (inReach(far, eye, reach)) continue;\n",
+   "zamiana": ""
   },
   {
    "nazwa": "miejsca o pół zasięgu",
    "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
-   "tekst": "<= VEHICLE_LOD[this.deps.quality].draw;",
-   "zamiana": "<= VEHICLE_LOD[this.deps.quality].draw * 0.5;"
+   "tekst": "this.draws = VEHICLE_LOD[deps.quality].draw;",
+   "zamiana": "this.draws = VEHICLE_LOD[deps.quality].draw * 0.5;"
   },
   {
    "nazwa": "miejsca o trzy zasięgi",
    "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
-   "tekst": "<= VEHICLE_LOD[this.deps.quality].draw;",
-   "zamiana": "<= VEHICLE_LOD[this.deps.quality].draw * 3;"
+   "tekst": "this.draws = VEHICLE_LOD[deps.quality].draw;",
+   "zamiana": "this.draws = VEHICLE_LOD[deps.quality].draw * 3;"
   },
   {
    "nazwa": "zapas 4 aut",
@@ -131,8 +131,8 @@
   {
    "nazwa": "nowe wyglądy nie układają floty od nowa",
    "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
-   "tekst": "    if (this.dirty) this.rebuild(kit, eye);\n    else this.seat(kit, eye);",
-   "zamiana": "    this.seat(kit, eye);"
+   "tekst": "if (this.dirty || !this.seat(kit, eye))",
+   "zamiana": "if (!this.seat(kit, eye))"
   }
  ]
 }

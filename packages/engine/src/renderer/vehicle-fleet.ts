@@ -2,7 +2,7 @@ import { type EntityId, type Transform, VEHICLE_SIZE, vehicleSpec } from "@seki/
 import { type GlowLayer, type Mesh, MeshClass, type Plane, type Scene, type ShaderMaterial, Vector3 } from "../babylon";
 import type { RenderQuality } from "../npr/quality";
 import type { CityKit } from "./city-kit";
-import { FleetBuffers, type Laid, placeOf } from "./vehicle-fleet-buffers";
+import { type Eye, FleetBuffers, type Laid, placeOf } from "./vehicle-fleet-buffers";
 import { FleetTemplates, type VehicleDescriptor } from "./vehicle-fleet-templates";
 import { hoverFx } from "./vehicle-hover-fx";
 import type { CarAt } from "./alchemia/parking-traffic";
@@ -123,6 +123,8 @@ export class Fleet {
   /** Came since the last frame, their geometry not looked up yet. */
   private readonly arrived = new Set<Member>();
   private readonly buffers = new FleetBuffers();
+  /** How far its vehicles are drawn (m): those further have no place in the buffers (G-2042). */
+  private readonly draws: number;
   /** Each car's rear lamps now (`update`'s), as built without. */
   private rear: ((id: EntityId) => RearLamps) | null = null;
   private readonly min = new Vector3();
@@ -145,6 +147,7 @@ export class Fleet {
     this.closeUps = new CloseUpPools<Member>(deps.scene, name, deps.glow, (planes) => this.inView(planes), undefined, deps.glass ?? null);
     this.closeUps.places = VEHICLE_LOD[deps.quality][pool];
     this.moving = pool === "driving";
+    this.draws = VEHICLE_LOD[deps.quality].draw;
     this.looks = new FleetLooks(deps.closeUps, this);
     this.templates = deps.templates ?? new FleetTemplates(deps.quality === "low");
   }
@@ -249,8 +252,7 @@ export class Fleet {
         this.dirty = true;
       }
     }
-    if (this.dirty) this.rebuild(kit, eye);
-    else this.seat(kit, eye);
+    if (this.dirty || !this.seat(kit, eye)) this.rebuild(kit, eye);
     this.clock += dt;
     this.draw(kit, eye);
     this.closeUps.tick(dt);
@@ -389,48 +391,21 @@ export class Fleet {
     return gave;
   }
 
-  /** Whether a car is near enough to be drawn: only those have a place in the buffers (G-2042). */
-  private inReach({ transform: { position: p } }: Member, eye: { x: number; z: number }): boolean {
-    return Math.hypot(p.x - eye.x, p.z - eye.z) <= VEHICLE_LOD[this.deps.quality].draw;
-  }
-
-  /** Lays out the shared buffers for the vehicles in reach now. */
-  private rebuild(kit: CityKit, eye: { x: number; z: number }): void {
+  /** Lays out the shared buffers for the vehicles near enough to be drawn now. */
+  private rebuild(kit: CityKit, eye: Eye): void {
     this.dirty = false;
     this.arrived.clear();
     this.closeUps.releaseAll();
-    const cars: Member[] = [];
-    for (const m of this.members.values()) {
-      m.pair = this.templates.of(kit, m.view);
-      m.offset = null;
-      m.shown = "none";
-      if (this.inReach(m, eye)) cars.push(m);
-    }
-    this.buffers.lay(cars, () => this.mesh ?? this.createMesh(kit));
+    const cars = [...this.members.values()];
+    for (const m of cars) m.pair = this.templates.of(kit, m.view);
+    this.buffers.lay(cars, eye, this.draws, () => this.mesh ?? this.createMesh(kit));
   }
 
-  /**
-   * The cars that came into reach since the last frame take places among the others (G-2148). One that went out of it keeps
-   * its own till another needs it, so a car on the edge is not written each time; all in reach are laid out again only when
-   * there is none even then.
-   */
-  private seat(kit: CityKit, eye: { x: number; z: number }): void {
+  /** The cars that came into reach since the last frame take places among the others (G-2148); false when there is none for one. */
+  private seat(kit: CityKit, eye: Eye): boolean {
     for (const m of this.arrived) m.pair = this.templates.of(kit, m.view);
     this.arrived.clear();
-    for (const m of this.members.values()) {
-      if (m.offset !== null || !this.inReach(m, eye) || this.buffers.fit(m)) continue;
-      this.freeFar(eye);
-      if (!this.buffers.fit(m)) return this.rebuild(kit, eye);
-    }
-  }
-
-  /** The places of the cars out of reach are free again. */
-  private freeFar(eye: { x: number; z: number }): void {
-    for (const m of this.members.values()) {
-      if (this.inReach(m, eye)) continue;
-      this.buffers.leave(m);
-      m.shown = "none";
-    }
+    return this.buffers.seat(this.members, eye, this.draws);
   }
 
   private createMesh(kit: CityKit): Mesh {
