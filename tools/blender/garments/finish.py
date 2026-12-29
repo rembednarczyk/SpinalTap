@@ -12,15 +12,13 @@ def face_of(glb):
 
 
 def head(blob, glb, sewn):
-    """The head's rows under the yoke written where `neckseam.sewn` put them."""
+    """The head's rows under the yoke written where `neckseam.sewn` put them; `whole.py` writes the mesh anew, and its exact limits."""
     at, (p, n, w), low = face_of(glb)['attributes'], sewn['head'], np.flatnonzero(sewn['low'])
     own = np.arange(len(p))
     basewear.put(blob, glb, at['POSITION'], own, p)
     basewear.put(blob, glb, at['NORMAL'], own, n)
     for name, rows in zip(('JOINTS_0', 'WEIGHTS_0'), basewear.four(w[low])):
         basewear.put(blob, glb, at[name], low, rows)
-    glb.bin = bytes(blob)
-    glb.limit(at['POSITION'])
 
 
 def skin(glb, body, skins, left, sewn):

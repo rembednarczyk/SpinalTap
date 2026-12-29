@@ -3,17 +3,19 @@
     python3 -I tools/blender/garments/test/test_whole.py [Numbers|Steps|Files|Poses] [--zapisz]
 
 `Numbers` in a second; `Steps`, the parts made in this process, in ten or so (four with SEKI_GLOWA=<file>, a head `head.py --hair A` has written);
-`Files`, two whole builds, in a minute; `Poses`, the game's clips, in some three. The engine's own test (`packages/engine/test/whole-figure.test.ts`) takes
-`whole-figure.glb`: `Steps` and `Files` say when it is no longer what is built here, and `--zapisz` writes it anew. What a build refuses: `test_built.py`.
+`Files`, two whole builds, in a minute; `Poses`, the game's clips, in some three. The engine's own tests (`packages/engine/test/whole-figure*.test.ts`) take the
+file as it is built, `whole-figure.glb`: `Steps` and `Files` say when it is no longer what is built here, and `--zapisz` writes it anew. What a build refuses: `test_built.py`.
 """
 import copy
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import types
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHARACTERS = os.path.join(HERE, '..', '..', 'characters')
@@ -22,7 +24,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, '..'), CHARACTERS, os.path.join(CHARACT
 import numpy as np  # noqa: E402
 from scipy.spatial import cKDTree  # noqa: E402
 
-import engine_file  # noqa: E402
+import collar  # noqa: E402
 import finish  # noqa: E402
 import garmentbuild  # noqa: E402
 import garmentcheck as gc  # noqa: E402
@@ -235,6 +237,52 @@ class Numbers(unittest.TestCase):
                 self.assertIn('--cale: cała postać', done.stdout + done.stderr)
 
 
+class Seen(unittest.TestCase):
+    """What an eye sees of the figure's numbers (E6), the limits from both sides."""
+
+    def test_the_toe_is_round_and_the_boot_as_long_as_the_card_says(self):
+        x, z = shoes.outline(22, .27)
+        self.assertEqual((len(x), z.min(), round(z.max(), 9)), (22, 0, .27))
+        way = np.unwrap(np.arctan2(*np.diff(np.column_stack([x, z])[np.r_[16:22, 0:7]], axis=0).T))  # round the tip, to 84 mm on both sides
+        turns = np.degrees(np.abs(np.diff(way)))
+        self.assertTrue(12 < turns.max() < 20, turns)
+        self.assertTrue(.70 < (np.interp(.02, z[:6], x[:6]) + np.interp(.02, z[:16:-1], -x[:16:-1])) / (np.ptp(x)) < .78)  # 2 cm from the tip: half a circle has .71 of its width there
+        np.testing.assert_allclose(shoes.outline(22, .30)[1], z / .9)
+        for columns in (20, 24):
+            with self.assertRaises(ValueError):
+                shoes.outline(columns, .27)
+
+    def test_the_shaft_ends_where_the_card_of_the_boot_has_its_edge(self):
+        at = {'Foot': np.array([.1, .08, .05]), 'ToeBase': np.array([.1, .02, -.09])}
+        grid = shoes.last(at, {**gcard.read('elements')['przyszwa']['kroj'], 'kolumny': 22}, .003)[0]
+        np.testing.assert_allclose(grid[-1, :, 1], .166, atol=1e-9)
+        self.assertEqual(gcard.read('garments')['buty']['miejsce'], 'nogi')
+
+    def test_the_heels_breast_is_cut_straight_across(self):
+        x, along_ = shoes.outline(22, .27)
+        e = shoes.sole('podeszwa', gcard.read('elements')['podeszwa'], x, along_ - .2, 0 * x, along_ / .27, {'Foot': np.array([0, .1, 0]), 'ToeBase': np.array([0, .03, -.15])}, np.eye(3))
+        low = e.p[np.abs(e.p[:, 1] - .003) < 1e-6]
+        breast = low[np.abs(low[:, 2] - (.68 * .27 - .2)) < .001]
+        self.assertGreaterEqual(len(breast), 2)
+        self.assertGreater(np.ptp(breast[:, 0]), .07)
+
+    def test_a_picture_only_a_shadow_uses_stays_in_the_file_and_one_nobody_uses_goes(self):
+        tree = {'meshes': [], 'skins': [], 'accessors': [], 'buffers': [{}], 'bufferViews': [{'byteOffset': 4 * i, 'byteLength': 3} for i in range(4)],
+                'images': [{'bufferView': i} for i in range(4)], 'textures': [{'source': 0}, {'source': 1}, {'source': 2}, {'extensions': {'EXT_texture_webp': {'source': 3}}}],
+                'materials': [{'pbrMetallicRoughness': {'baseColorTexture': {'index': 3}}, 'occlusionTexture': {'index': 1}}, {'pbrMetallicRoughness': {}, 'emissiveTexture': {'index': 2}}],
+                'extensions': {'VRM': {'materialProperties': [], 'meta': {'texture': -1}}}}
+        out, blob = finish.compacted(tree, b'aaa bbb ccc ddd ')
+        self.assertEqual((blob, len(out['images'])), (b'bbb\0ccc\0ddd\0', 3))
+        self.assertEqual([out['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index'], out['materials'][0]['occlusionTexture']['index'], out['materials'][1]['emissiveTexture']['index']], [2, 0, 1])
+        self.assertEqual(out['textures'][2]['extensions']['EXT_texture_webp']['source'], 2)
+
+    def test_the_collar_stands_off_the_throat_a_centimetre_on_mori_and_more_on_others(self):
+        for front, want in ((collar.FRONT_MORI, 1.0), (collar.FRONT, 1.6)):
+            for y in (-4, -1):
+                self.assertAlmostEqual(float(collar.room(0, y, front) - collar.room(np.pi, y, front)), want, 9)
+        self.assertEqual(collar.Fason().front, collar.FRONT_MORI)
+
+
 class Steps(unittest.TestCase):
     """The neck, the hands and the boots of Mori's card, made in this process without the apron."""
 
@@ -323,6 +371,35 @@ class Steps(unittest.TestCase):
             self.assertTrue((self.boots[f'gumka_{side}'].edge == .02).all())
             self.assertLess(self.boots[f'przyszwa_{side}'].edge.min(), .001)
 
+    def leaf(self):
+        """(the leaf of the collar, the row of its net each point is in by its way down, the shirt under it: points, triangles)."""
+        made = self.sewn[0][1]
+        under = [e for n, e in made.items() if n in ('przod', 'plecy', 'karczek')]
+        at = np.cumsum([0] + [len(e.p) for e in under])
+        return made['kolnierz'], np.concatenate([e.p for e in under]), np.concatenate([e.t + o for e, o in zip(under, at)])
+
+    def test_no_point_of_the_shirt_comes_through_the_collars_leaf(self):
+        e, p, t = self.leaf()
+        front = (np.abs(e.p[:, 0]) > .03) & (np.abs(e.p[:, 0]) < .08) & (e.p[:, 2] < -.02)
+        own = e.t[front[e.t].all(1)]
+        self.assertGreater(len(own), 100)
+        q = np.unique(t)
+        at, n = on_mesh(p[q], e.p, own)
+        way = p[q] - at
+        side, far = (way * n).sum(1), np.linalg.norm(way, axis=1)
+        under = (far < .006) & (np.abs(side) > .8 * far)  # right under it, not beside its edge
+        self.assertGreater(under.sum(), 10)
+        print('koszula pod liściem, mm:', (side[under] * 1000).round(1).tolist(), file=sys.stderr)
+
+    def test_the_mouths_of_the_collar_belong_to_mori_alone(self):
+        fasons = []
+        real = collar.leaf
+        with mock.patch.object(collar, 'leaf', lambda *a: (fasons.append(a[-1]), real(*a))[1]):
+            card, (elements, garments, materials) = self.who.card, (gcard.read(k) for k in ('elements', 'garments', 'materials'))
+            plain = {**card, 'ubranie': {**card['ubranie'], 'kroj': {}}} if isinstance(card.get('ubranie'), dict) else card
+            tailor.dress(self.who, garments['koszula'], elements, materials, plain, [])
+        self.assertEqual([f.front for f in fasons], [collar.FRONT])
+
     def test_no_skin_is_left_in_the_boots(self):
         top = max(e.p[:, 1].max() for e in self.boots.values())
         legs = self.body.points[self.skin][:, :, 1]
@@ -377,8 +454,8 @@ class Files(unittest.TestCase):
             self.assertEqual(a.read(), b.read())
 
     def test_the_engines_test_has_this_figure(self):
-        with open(ENGINES, 'rb') as fh:
-            self.assertTrue(fh.read() == engine_file.cut_down(self.path), 'po zmianie, którą widać: test_whole.py --zapisz')
+        with open(ENGINES, 'rb') as a, open(self.path, 'rb') as b:
+            self.assertTrue(a.read() == b.read(), 'po zmianie, którą widać: test_whole.py --zapisz')
 
     def test_nothing_of_the_donors_clothes_is_left(self):
         tree = self.body.glb.json
@@ -465,7 +542,6 @@ if __name__ == '__main__':
     if '--zapisz' in sys.argv:
         with tempfile.TemporaryDirectory() as tmp:
             run(order(os.path.join(tmp, 'a.vrm'), head_in(tmp)))
-            with open(ENGINES, 'wb') as f:
-                f.write(engine_file.cut_down(os.path.join(tmp, 'a.vrm')))
+            shutil.copyfile(os.path.join(tmp, 'a.vrm'), ENGINES)
     else:
         unittest.main()
