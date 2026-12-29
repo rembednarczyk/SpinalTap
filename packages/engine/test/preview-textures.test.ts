@@ -1,4 +1,5 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { Logger } from "@babylonjs/core/Misc/logger";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type BaseTexture, LoadAssetContainerAsync, Scene, loadGltfPlugin } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
@@ -80,8 +81,12 @@ describe("Seki's textures in the game and in the menu (G-2041)", () => {
       }, 20);
       return texture;
     });
-    const [a, b] = await Promise.allSettled([game.library.texturesOf(SEKI), menu.library.texturesOf(SEKI)]);
-    expect([a.status, b.status]).toEqual(["rejected", "fulfilled"]);
+    const first = game.library.texturesOf(SEKI);
+    const second = menu.library.texturesOf(SEKI).then(() => "loaded");
+    await expect(first).rejects.toThrow();
+    // Its own load, once it has its turn, is a fraction of this.
+    const waits = new Promise((r) => setTimeout(r, 8_000, "waits for ever"));
+    expect(await Promise.race([second, waits])).toBe("loaded");
     engine.dispose();
   });
 
@@ -99,7 +104,7 @@ describe("Seki's textures in the game and in the menu (G-2041)", () => {
     serveModels();
     const scene = new Scene(new NullEngine());
     await loadGltfPlugin();
-    const warned = vi.spyOn(console, "warn");
+    const warned = vi.spyOn(Logger, "Warn");
     await loadGltfPlugin();
     const read = async (url: string) => (await LoadAssetContainerAsync(new Uint8Array(await fetchModelBytes(url)), scene, { rootUrl: "models/", pluginExtension: ".glb" })).textures;
     const [a, b] = [await read("seki.vrm"), await read("mori.vrm")];
