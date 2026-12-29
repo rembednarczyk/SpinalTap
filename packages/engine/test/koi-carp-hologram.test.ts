@@ -49,6 +49,16 @@ describe("the hologram's shape", () => {
     }
   });
 
+  it("lights a fin's plate as it lies at its first corner, bent as it is", () => {
+    const plates = Array.from({ length: COUNT }, (_, i) => i).filter((i) => i >= 4 * 22 * 14 && kind(i) === 0 && plan.color[4 * i + 2]! < 0.5);
+    expect([plates.length > 100, plates.length % 4]).toEqual([true, 0]);
+    for (let k = 0; k < plates.length; k += 4) {
+      const [a, b, , d] = plates.slice(k, k + 4).map(at) as [P3, P3, P3, P3];
+      const n = cross(sub(b, a), sub(d, a));
+      if (Math.hypot(...n) > 1e-7) expect(Math.abs(dot(unit(n), normal(plates[k]!)))).toBeCloseTo(1, 6);
+    }
+  });
+
   it("faces outwards once the shader has laid it out: its winding goes with its normal", () => {
     for (let t = 0; t < plan.index.length; t += 3) {
       const [a, b, c] = [0, 1, 2].map((k) => plan.index[t + k]!) as [number, number, number];
