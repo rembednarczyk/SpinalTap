@@ -1,9 +1,13 @@
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
 import { WAKE_SCENE } from "@seki/core";
 import { CLINIC_MATTRESS_GAP, CLINIC_MATTRESS_TOP } from "@seki/sim";
+import { Scene, Vector3 } from "../src/babylon";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { buildHeroine } from "../src/renderer/characters";
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { RIG_LEG } from "../src/renderer/clips/leg-pose";
-import { WAKE_SINK, wakeBlur, wakeClipTime, wakeEyeWeight, wakeLift } from "../src/renderer/clips/wake-clip";
+import { WAKE_SINK, poseWake, wakeBlur, wakeClipTime, wakeEyeWeight, wakeLift } from "../src/renderer/clips/wake-clip";
 
 /** The clip's hips and a leg joint (0 hip, 1 knee, 2 ankle, 3 toe; +4 the right leg) at `t` s, from where she stands at its end (m, z forward). */
 const clip = BODY_CLIPS.standUp;
@@ -40,5 +44,16 @@ describe("the first waking's clip (17.12)", () => {
     expect(wakeBlur(WAKE_SCENE.blur)).toBe(0);
     expect(wakeEyeWeight(WAKE_SCENE.total - 1)).toBe(1);
     expect(wakeEyeWeight(WAKE_SCENE.total)).toBe(0);
+  });
+
+  it("lays her on her back and stands her up by the scene's time", () => {
+    const scene = new Scene(new NullEngine());
+    const upright = (t: number): number => {
+      const rig = buildHeroine(scene, new ToonMaterials(scene), `wake-${t}`);
+      poseWake(rig, t);
+      return Vector3.TransformNormal(Vector3.Up(), rig.body.computeWorldMatrix(true)).normalize().y;
+    };
+    expect(upright(WAKE_SCENE.lie)).toBeLessThan(0.3);
+    expect(upright(WAKE_SCENE.total)).toBeGreaterThan(0.95);
   });
 });

@@ -47,6 +47,10 @@ const IN_FIST = { side: -0.018, ahead: 0.035, up: 0.01 };
  */
 const BLADE_ON_BACK = { z: -0.035, turn: -1.4, lift: 0.12 } as const;
 
+/** The plain gun's own boxes in a figure's hand and on its hip, which a weapon's model takes the place of. */
+export const gunBoxesOf = (rig: CharacterRig): readonly TransformNode[] =>
+  [rig.gunHand, rig.gunHip].flatMap((n) => n?.getChildren((c): c is TransformNode => /gun(Hand|Hip)Box$/.test(c.name)) ?? []);
+
 export interface Mounted {
   readonly look: WeaponLook;
   readonly node: TransformNode;
@@ -185,7 +189,7 @@ export class Loadouts {
       if (waiting) s.model = this.onModel(rig, waiting, name);
     }
     s.look = look;
-    for (const box of rig.gunBoxes) box.scaling.setAll(0);
+    for (const box of gunBoxesOf(rig)) box.scaling.setAll(0);
     this.arm(rig, s);
     this.tint(s);
     this.tintRig(rig, s);
