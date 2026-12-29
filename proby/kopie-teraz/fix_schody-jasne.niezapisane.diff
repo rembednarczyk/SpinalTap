@@ -43,8 +43,54 @@ index 6591a0dd5..e7d65f1c7 100644
  {"id":"2_2","chunks":[{"id":"podzamcze-0-2","bounds":{"minX":520,"maxX":720,"minZ":580,"maxZ":790},"order":16}],"layers":{"chunks":{"sha256":"d9dbb1fa13ffb7159aeb808d02cef4d904816bb6b8446d1edd6f414412b4f071","bytes":129994},"props":{"sha256":"ef475aa267351fdacc18cff28a8e7d9dff21ef1a7789e2655435f469a884f6cc","bytes":13107},"map":{"sha256":"0b383f1af397943140f9dbbe63303e62a779b7c8f2f39341f9e0808ef476f8a3","bytes":67828},"traffic":{"sha256":"d158bdda8df10f8664fdad8ee1a2ad5b2258e5df8903ce4d254bbb9be700a6e0","bytes":10192}}},
  {"id":"3_2","chunks":[{"id":"podzamcze-1-2","bounds":{"minX":720,"maxX":920,"minZ":580,"maxZ":790},"order":17},{"id":"podzamcze-2-2","bounds":{"minX":920,"maxX":1120,"minZ":580,"maxZ":790},"order":18}],"layers":{"chunks":{"sha256":"f8360578f668ec313f3362ab0db929c99d07382407a31a45c207be97760ad69f","bytes":225731},"props":{"sha256":"0dc703a7d776776f69b16bc90bd1751cac51f1c06aad75f4a5dbae6403cba286","bytes":19079},"map":{"sha256":"8fd03f019423b866c569fcc45fb55b496f63a3d07eca81923aaa2750404158f8","bytes":144608},"traffic":{"sha256":"fe21e323f299a7470012a60da5ca6c3253eb42bbb501d515959be42e1a119fa0","bytes":26500}}},
  {"id":"9_0","chunks":[{"id":"nabrzeze-0-0","bounds":{"minX":2300,"maxX":2500,"minZ":60,"maxZ":270},"order":19}],"layers":{"chunks":{"sha256":"5d7cf8ae0f55787af8a0a59b30be1ca26028bf9289b13075dbbc4e0fe6a33da3","bytes":84819},"props":{"sha256":"c8867a61b07c013ffd77c66a093d9a70d68c699873b0346a88ee160e7988538c","bytes":13993},"map":{"sha256":"af650c6afc34ae7eb35ad15c641584af412840198a0b3d3081bfbdd3202954ea","bytes":37334},"traffic":{"sha256":"76f252f6c9eb5d35f0ae840f01d330a91d8109e52645ae1f8cf74b25d3acf61a","bytes":12915}}},
+diff --git a/packages/engine/src/renderer/mapcity/steps-plan.ts b/packages/engine/src/renderer/mapcity/steps-plan.ts
+index 2d8210d52..76fb60f8c 100644
+--- a/packages/engine/src/renderer/mapcity/steps-plan.ts
++++ b/packages/engine/src/renderer/mapcity/steps-plan.ts
+@@ -72,6 +72,8 @@ const stepQuad = (sink: MeshSink, c: readonly [Vec, Vec, Vec, Vec], facing: Vec,
+ 
+ /** A tread no higher over the ground than this lies on it as a paving does, open at its edge (m). */
+ const CHEEK_MIN = LIFT + 0.01;
++/** The slope of the normal of a side along a level stretch: next to none, but down the flight, for its shade. */
++const LEAN = 0.02;
+ /** The longest piece of a flight's side (m): along a landing the ground bends under one level edge. */
+ const CHEEK_STEP = 1;
+ /** How far a flight's side goes into the ground (m): the terrain drawn in triangles lies off the ground read here by less. */
+@@ -83,10 +85,12 @@ type FlightPoint = (t: number, v: number, y: number) => Vec;
+ /**
+  * The two sides of a tread from `t0` to `t1` at `y`, from its edge down into the ground (G-847):
+  * a level tread stands up to 0.4 m over the ground of a steep band, and the gap was open from the
+- * side. The upper edge rises with the tread's from far (`lift` at its back). Looks only: the walk
++ * side. The upper edge rises with the tread's from far (`lift` at its back). Its normal is a ramp's,
++ * as a riser's: the line art inks no edge where two strips of a wide flight stand a little apart in
++ * height, and it is shaded as a riser is. Looks only: the walk
+  * stays on the ground, and no side stands where the tread lies on it as a paving (`CHEEK_MIN`).
+  */
+-const cheeks = (sink: MeshSink, p3: FlightPoint, h: HeightAt, w: number, tread: { readonly t0: number; readonly t1: number; readonly y: number; readonly lift: number }): void => {
++const cheeks = (sink: MeshSink, p3: FlightPoint, h: HeightAt, w: number, tread: { readonly t0: number; readonly t1: number; readonly y: number; readonly lift: number; readonly n: Vec }): void => {
+   const { t0, t1, y, lift } = tread;
+   const n = Math.ceil((t1 - t0) / CHEEK_STEP - 1e-9);
+   for (const v of [-w, w]) {
+@@ -98,7 +102,7 @@ const cheeks = (sink: MeshSink, p3: FlightPoint, h: HeightAt, w: number, tread:
+       const [ga, gb] = [h(a.x, a.z), h(b.x, b.z)];
+       if (Math.max(y - ga, y - gb) <= CHEEK_MIN) continue;
+       const foot = (p: Vec, g: number): Vec => ({ ...p, y: Math.min(y, g - CHEEK_SINK) });
+-      stepQuad(sink, [foot(a, ga), foot(b, gb), b, a], out, out, RISER, STEP_LOOK.code.cheek, [0, 0, lift * f1, lift * f0]);
++      stepQuad(sink, [foot(a, ga), foot(b, gb), b, a], out, tread.n, RISER, STEP_LOOK.code.cheek, [0, 0, lift * f1, lift * f0]);
+     }
+   }
+ };
+@@ -164,7 +168,7 @@ export const planSteps = (sink: MeshSink, ring: readonly P2[], terrain: HeightAt
+     const n = ramp(Math.min(1, lift / (t1 - t0)));
+     stepQuad(sink, [p3(t0, -w, y), p3(t1, -w, y), p3(t1, w, y), p3(t0, w, y)], upN, n, TREAD, STEP_LOOK.code.tread, [0, lift, lift, 0]);
+     below = n;
+-    cheeks(sink, p3, h, w, { t0, t1, y, lift });
++    cheeks(sink, p3, h, w, { t0, t1, y, lift, n: lift ? n : ramp(LEAN) });
+   }
+   // The ends: from the ground up to the foot and the top, a kerb.
+   const kerb = (t: number, to: number) => {
 diff --git a/packages/engine/test/steps-norm.test.ts b/packages/engine/test/steps-norm.test.ts
-index 4960b534b..00ab86d39 100644
+index 4960b534b..8ace54520 100644
 --- a/packages/engine/test/steps-norm.test.ts
 +++ b/packages/engine/test/steps-norm.test.ts
 @@ -1,5 +1,6 @@
@@ -71,7 +117,18 @@ index 4960b534b..00ab86d39 100644
      e.terrains.set(id++, { grid: g, open: undefined, bounds: { minX: g.originX, maxX: g.originX + (g.cols - 1) * g.cell, minZ: g.originZ, maxZ: g.originZ + (g.rows - 1) * g.cell }, mesh: null });
    }
    const c = LUBLIN_CHUNKS.find((k) => k.id === chunk);
-@@ -153,6 +154,34 @@ describe("the flight from Plac Zamkowy up to the castle (G-840, T-113)", () => {
+@@ -141,9 +142,7 @@ describe("the flight from Plac Zamkowy up to the castle (G-840, T-113)", () => {
+     // (the line art inks one where 1 - n·n' passes 0.35).
+     let worst = 0;
+     for (let v = 0; v + 1 < sink.vertexCount; v++) {
+-      // Between treads and risers: a flight's side (G-847) is an edge of its own, inked as one.
+-      const climbs = (i: number) => sink.uvs2[i * 2] === STEP_LOOK.code.tread || sink.uvs2[i * 2] === STEP_LOOK.code.riser;
+-      if (!climbs(v) || !climbs(v + 1)) continue;
++      if ((sink.uvs2[v * 2] ?? 0) < STEP_LOOK.code.tread || (sink.uvs2[(v + 1) * 2] ?? 0) < STEP_LOOK.code.tread) continue;
+       const d = [0, 1, 2].reduce((a, k) => a + (sink.normals[v * 3 + k] ?? 0) * (sink.normals[(v + 1) * 3 + k] ?? 0), 0);
+       worst = Math.max(worst, 1 - d);
+     }
+@@ -153,6 +152,34 @@ describe("the flight from Plac Zamkowy up to the castle (G-840, T-113)", () => {
    });
  });
  
@@ -106,10 +163,55 @@ index 4960b534b..00ab86d39 100644
  describe("the sides of a flight (G-847)", () => {
    type P3 = { readonly x: number; readonly y: number; readonly z: number };
    interface Quad {
+@@ -219,12 +246,18 @@ describe("the sides of a flight (G-847)", () => {
+     expect(open(lay(rect(12), h), h)).toBeLessThanOrEqual(0.1);
+   });
+ 
+-  it("faces out of the flight, and rises from far with the tread it closes", () => {
++  it("faces out of the flight, inks no edge against its treads, and rises from far with the tread it closes", () => {
+     const sink = lay(rect(4), (x) => x * 0.45);
+     const treads = quadsOf(sink).filter((q) => q.code === STEP_LOOK.code.tread);
+     expect(sides(sink).length).toBeGreaterThan(10);
+     for (const q of sides(sink)) {
+-      expect(q.n).toEqual({ x: expect.closeTo(0, 6), y: 0, z: expect.closeTo(Math.sign(q.c[0]!.z), 6) });
++      // Wound outwards: along z by its corners, off the flight's axis.
++      const [e, f] = [q.c[1]!.x - q.c[0]!.x, q.c[2]!.y - q.c[1]!.y];
++      expect(Math.abs(e * f)).toBeGreaterThan(0);
++      // Its normal leans down the flight and creases with no tread (1 - n·n' under the line art's 0.35).
++      expect(q.n.x).toBeLessThan(0);
++      expect(q.n.z).toBeCloseTo(0, 6);
++      for (const t of treads) expect(1 - (q.n.x * t.n.x + q.n.y * t.n.y + q.n.z * t.n.z)).toBeLessThan(0.35);
+       const t = treads.find((k) => Math.abs(k.c[0]!.y - q.c[2]!.y) < 1e-6)!;
+       const top = [q.c[3]!, q.c[2]!].map((p, k) => p.y + q.lift[3 - k]!);
+       const over = (x: number) => t.c[0]!.y + (Math.max(...t.lift) * (x - Math.min(...t.c.map((p) => p.x)))) / (Math.max(...t.c.map((p) => p.x)) - Math.min(...t.c.map((p) => p.x)));
+diff --git a/packages/engine/test/terrain-edges.test.ts b/packages/engine/test/terrain-edges.test.ts
+index 013db57c0..15f5e2bd1 100644
+--- a/packages/engine/test/terrain-edges.test.ts
++++ b/packages/engine/test/terrain-edges.test.ts
+@@ -151,6 +151,8 @@ describe("outdoor steps", () => {
+       planSteps(sink, ring, ground, () => false);
+       const at = new Map<string, number[]>();
+       for (let v = 0; v < sink.vertexCount; v++) {
++        // Of the treads: a flight's sides (G-847) stand on the same corners with a normal of their own.
++        if (sink.uvs2[v * 2] === STEP_LOOK.code.cheek) continue;
+         const key = [0, 1, 2].map((k) => (sink.positions[v * 3 + k] ?? 0).toFixed(4)).join(",");
+         at.set(key, [0, 1, 2].map((k) => sink.normals[v * 3 + k] ?? 0));
+       }
 diff --git a/packages/sim/src/content/lublin/castle-stairs.ts b/packages/sim/src/content/lublin/castle-stairs.ts
-index 333173f27..902a62f86 100644
+index 333173f27..44c100afc 100644
 --- a/packages/sim/src/content/lublin/castle-stairs.ts
 +++ b/packages/sim/src/content/lublin/castle-stairs.ts
+@@ -6,8 +6,8 @@ import type { Ramp } from "./shape";
+  * slope: it climbs on through the landings, 0.17-0.20 m a metre, so the flights got 7.5 of the
+  * 9.8 m and steps of 8-10 cm. In the city the landings are level and the whole climb is on the 65
+  * mapped steps (`step_count` 12, 40 and 13) and the low ones on the square. The levels are the
+- * NMT's at the landings' middles within 0.5 m, set so that each flight's risers come within the
+- * norm of a step (`STEP_NORM`) over the length the map gives it: 0.12-0.155 m a step.
++ * NMT's at the landings' middles within 0.6 m, set so that each flight's risers come within the
++ * norm of a step (`STEP_NORM`) over the length the map gives it: 0.12-0.157 m a step.
+  */
+ export const CASTLE_LANDINGS = {
+   /** The wide landing on the square, before the first flight. */
 @@ -15,9 +15,9 @@ export const CASTLE_LANDINGS = {
    /** w1305889407, under the main flight. */
    lower: -16.8,
@@ -131,3 +233,77 @@ index 333173f27..902a62f86 100644
  ];
  
  /** How far past the last flight's top its landing is laid (m): to where the NMT comes up to it. */
+@@ -59,10 +59,22 @@ const past = (a: GroundPoint, b: GroundPoint, d: number): GroundPoint => {
+ };
+ const ramp = (a: GroundPoint, b: GroundPoint, ya: number, yb: number): Ramp => ({ a, b, ya, yb, width: WIDTH, blend: 0, square: true });
+ 
+-/** The stairs' ground: a level stretch a landing and an even grade a flight, square across, laid with the flights' ramps on their finer grid (`terrain.ts`). */
+-export const CASTLE_RAMPS: readonly Ramp[] = FLIGHTS.flatMap((f, i) => {
+-  const [a, b] = [past(f.foot, f.top, f.level[0]), past(f.top, f.foot, f.level[1])];
+-  const next = FLIGHTS[i + 1];
+-  const end = next ? past(next.foot, next.top, next.level[0]) : past(f.top, f.foot, -TOP_LEVEL);
+-  return [ramp(a, b, f.from, f.to), ramp(b, end, f.to, f.to)];
+-});
++/** A flight's slope, its ends moved to where it leaves the landings. */
++const slope = (f: CastleFlight): Ramp => ramp(past(f.foot, f.top, f.level[0]), past(f.top, f.foot, f.level[1]), f.from, f.to);
++
++/**
++ * How far a landing goes on under the flights at its ends (m), which are laid over it: the flights
++ * turn a little against each other, and between two ramps cut square at one point a wedge at the
++ * stairs' edge would keep the import's slope.
++ */
++const UNDER = 0.8;
++
++/** The stairs' ground: a level stretch a landing, then an even grade a flight over them, square across, laid with the flights' ramps on their finer grid (`terrain.ts`). */
++export const CASTLE_RAMPS: readonly Ramp[] = [
++  ...FLIGHTS.map((f, i) => {
++    const next = FLIGHTS[i + 1];
++    const [a, b] = [slope(f).b, next ? slope(next).a : past(f.top, f.foot, -TOP_LEVEL)];
++    return ramp(past(a, b, -UNDER), next ? past(b, a, -UNDER) : b, f.to, f.to);
++  }),
++  ...FLIGHTS.map(slope),
++];
+diff --git a/packages/sim/test/castle-stairs.test.ts b/packages/sim/test/castle-stairs.test.ts
+index c0f6d285a..a266c560d 100644
+--- a/packages/sim/test/castle-stairs.test.ts
++++ b/packages/sim/test/castle-stairs.test.ts
+@@ -1,6 +1,7 @@
+ import { STEP_NORM, terrainHeightAt } from "@seki/core";
+ import { describe, expect, it } from "vitest";
+ import { CASTLE_LANDINGS, CASTLE_RAMPS } from "../src/content/lublin/castle-stairs";
++import { shapeHeight } from "../src/content/lublin/shape";
+ import { MAP_CHUNKS } from "../src/content/lublin/sites";
+ import { groundY } from "../src/content/lublin/terrain";
+ import { LUBLIN_CHUNKS } from "../src/content/lublin";
+@@ -45,10 +46,10 @@ describe("the castle's stairs (T-113, G-849)", () => {
+     }
+   });
+ 
+-  it("goes on without a gap, landing by landing", () => {
+-    CASTLE_RAMPS.slice(1).forEach((r, i) => {
+-      expect(r.a).toEqual(CASTLE_RAMPS[i]!.b);
+-      expect(r.ya).toBe(CASTLE_RAMPS[i]!.yb);
+-    });
++  it("covers its band without a wedge between a landing and a flight, to the stairs' edges", () => {
++    // On a plain 50 m under it a point no ramp lays stays there.
++    const bare: string[] = [];
++    for (let x = 767.2; x < 813; x += 0.1) for (let off = -5.6; off <= 5.6; off += 0.4) if (shapeHeight(...at(x, off), -50, [], CASTLE_RAMPS) < -20) bare.push(`${x.toFixed(1)} ${off.toFixed(1)}`);
++    expect(bare).toEqual([]);
+   });
+ });
+diff --git a/tools/glitch-scan/test/baseline/steps-riser-norm.txt b/tools/glitch-scan/test/baseline/steps-riser-norm.txt
+index 30447ffff..84499c734 100644
+--- a/tools/glitch-scan/test/baseline/steps-riser-norm.txt
++++ b/tools/glitch-scan/test/baseline/steps-riser-norm.txt
+@@ -10,11 +10,6 @@ podwale-0-0 763,-145 *2
+ podwale-0-0 770,-145
+ podzamcze-0-2 545,774
+ podzamcze-1-0 730,160
+-podzamcze-1-0 806,240 *2
+-podzamcze-1-0 781,242 *2
+-podzamcze-1-0 807,242
+-podzamcze-1-0 782,245
+-podzamcze-1-0 807,245
+ podzamcze-1-2 883,597
+ stare-miasto-0-0 572,-70
+ stare-miasto-0-0 575,-70
