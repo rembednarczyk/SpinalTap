@@ -5,6 +5,7 @@ import TimeSequencer from "./tools/test-time/src/sequencer.ts";
 // on the merged coverage (`--merge-reports`). A shard covers only part of the code, so it
 // skips the thresholds; locally and in the merge they apply as before.
 const shard = process.env.VITEST_COVERAGE_SHARD === "1";
+const merge = process.argv.some((arg) => arg.startsWith("--merge-reports"));
 
 // Without isolation a worker keeps its module cache from file to file: the city tables
 // (`content/lublin/*.generated.ts`) are evaluated once a worker, not again for every file, which
@@ -15,7 +16,20 @@ const shard = process.env.VITEST_COVERAGE_SHARD === "1";
 // ADR-0114 E1a: Lublin's map tiles from the disk before any file loads the city (`tile-slot.ts`).
 const TILES = "tools/osm-import/src/tiles-install.ts";
 
-const SHARED = ["core", "sim", "engine", "persistence"].map((p) => `packages/${p}/test/**/*.test.{ts,tsx}`);
+const testsOf = (...packages: string[]): string[] => packages.map((p) => `packages/${p}/test/**/*.test.{ts,tsx}`);
+
+// G-2248: the coverage counts what the tests of the measured packages run (core, sim, persistence, ui,
+// narrative and any new one). The engine's, the app's and the tools' own code is not in the report, and
+// V8's coverage doubles the time of a test, so their projects run without it (`tools/test-time/src/coverage.ts`).
+const SHARED = testsOf("core", "sim", "persistence");
+const SHARED_PLAIN = testsOf("engine");
+const APP = testsOf("app");
+const PLAIN = { SEKI_COVERAGE: "off" };
+const SHARED_SETUP = {
+  isolate: false,
+  setupFiles: [TILES, "tools/city-cache/src/setup.ts", "packages/engine/test/free-engines.ts"],
+  globalSetup: ["tools/city-cache/src/warm-city.ts"],
+};
 
 export default defineConfig({
   test: {
@@ -25,12 +39,14 @@ export default defineConfig({
       // here: an isolated file would load the simulation for it alone (ui), and keep it to itself.
       // A shared worker also keeps what a file leaves in Babylon's EngineStore: freed after each file (G-865).
       // The generated city's cache made before the tests (`warm-city.ts`, 26.11): no test pays its cold build to the time gate.
-      { extends: true, test: { name: "shared", include: [...SHARED, "tools/*/test/**/*.test.ts"], isolate: false, setupFiles: [TILES, "tools/city-cache/src/setup.ts", "packages/engine/test/free-engines.ts"], globalSetup: ["tools/city-cache/src/warm-city.ts"] } },
-      { extends: true, test: { name: "isolated", setupFiles: [TILES], include: ["packages/*/test/**/*.test.{ts,tsx}"], exclude: [...configDefaults.exclude, ...SHARED] } },
+      { extends: true, test: { name: "shared", include: SHARED, ...SHARED_SETUP } },
+      { extends: true, test: { name: "shared-plain", include: [...SHARED_PLAIN, "tools/*/test/**/*.test.ts"], env: PLAIN, ...SHARED_SETUP } },
+      { extends: true, test: { name: "isolated", setupFiles: [TILES], include: ["packages/*/test/**/*.test.{ts,tsx}"], exclude: [...configDefaults.exclude, ...SHARED, ...SHARED_PLAIN, ...APP] } },
+      { extends: true, test: { name: "isolated-plain", setupFiles: [TILES], include: APP, env: PLAIN } },
     ],
     environment: "node",
     // ADR-0109: `--shard` splits the files by their recorded times (LPT, `tools/test-time/data/file-times.json`,
-    // `pnpm test-time:refresh`), not by a hash of the path; the order inside a shard stays Vitest's.
+    // `pnpm test-time:refresh`), not by a hash of the path; inside a shard each project starts with its longest file (G-2248), the rest stay in Vitest's order.
     // No times file: Vitest's own split.
     sequence: { sequencer: TimeSequencer },
     // The app and sim loop tests play whole acts and contracts: well under a second on a free
@@ -39,7 +55,9 @@ export default defineConfig({
     // Workers: Vitest's default, unless `VITEST_MAX_WORKERS` caps them (an agent on a shared
     // machine; Vitest reads it itself, over `--maxWorkers`). CI leaves it unset. tools/test-rerun.
     coverage: {
-      provider: "v8",
+      // Merging runs no test, and the reports leave Vitest an empty copy of every module they name, our provider too
+      // (`deserializeEnvironmentModuleGraph`: "was not the default export"): the plain one reads the same coverage (G-2248).
+      ...(merge ? { provider: "v8" as const } : { provider: "custom" as const, customProviderModule: "tools/test-time/src/coverage.ts" }),
       include: ["packages/*/src/**/*.{ts,tsx}"],
       exclude: ["packages/engine/**", "packages/app/**", "**/index.ts"],
       reporter: ["text-summary", "json-summary", "html"],
