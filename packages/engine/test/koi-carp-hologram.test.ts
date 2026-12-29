@@ -38,6 +38,17 @@ describe("the hologram's shape", () => {
     expect(Math.min(...open)).toBeGreaterThan(0.1 * LONG);
   });
 
+  it("has red patches and fins on its ice, and knows the middle of each of its scales", () => {
+    const color = (i: number): string => plan.color.slice(4 * i, 4 * i + 3).map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
+    const skins = Array.from({ length: COUNT }, (_, i) => i).filter((i) => kind(i) === 0);
+    expect(new Set(skins.map(color))).toEqual(new Set(["ff5a2a", "8fe8ff", "ff9a4a"]));
+    // The four corners of a scale of its body lie round its middle.
+    for (const i of skins.filter((k) => k % 4 === 0).slice(0, 22 * 14)) {
+      const mean = [0, 1, 2].map((c) => [0, 1, 2, 3].reduce((s, k) => s + at(i + k)[c]! / 4, 0));
+      expect(plan.mid.slice(4 * i, 4 * i + 3)).toEqual(mean.map((v) => near(v, 6)));
+    }
+  });
+
   it("faces outwards once the shader has laid it out: its winding goes with its normal", () => {
     for (let t = 0; t < plan.index.length; t += 3) {
       const [a, b, c] = [0, 1, 2].map((k) => plan.index[t + k]!) as [number, number, number];
@@ -209,6 +220,8 @@ describe("what it paints", () => {
     expect(wide).toBeGreaterThan(0.66);
     expect(wide).toBeLessThan(0.78);
     const dark = along[l.indexOf(Math.min(...l))]!;
+    // One dark line in a step, not two: half a step on it is light.
+    expect([strength({ along: 4, far: 10 }), strength({ along: 4.085, far: 10 })]).toEqual([near(0.09), near(0.36)]);
     // From 25 m on they give way to their mean, 0.7 of the way light.
     expect([strength({ along: dark, far: 24 }), strength({ along: dark, far: 40 })]).toEqual([near(0.09), near(0.179, 3)]);
     expect(strength({ along: 4.25, far: 58 })).toBeCloseTo(strength({ along: dark, far: 58 }), 6);
@@ -238,8 +251,21 @@ describe("what it paints", () => {
     // Halfway its back has gone over and its flanks have not.
     expect([hue({ far: 57, high: 0.75 }) > 1.5, hue({ far: 57, high: 0 }) < 0.55]).toEqual([true, true]);
     expect([hue({ far: 70, high: 0 }) > 1.5, hue({ far: 70, high: -0.15 }) > 1.5, hue({ far: 70, high: -0.65 }) < 0.55, hue({ far: 70, high: -1 }) < 0.55]).toEqual([true, true, true, true]);
+    // Its coral ends over 0.4 of how far up the skin looks, 0.4 below its flanks: a sixth of it there halfway to the end.
+    const ends = [-0.6, -0.5, -0.4, -0.3, -0.2].map((high) => paint({ far: 90, high, over: 0, power: [0.1, 0, 0] })[2]!);
+    const share = ends.map((v) => (ends[0]! - v) / (ends[0]! - ends[4]!));
+    const blue = (k: number): number => {
+      const [c, a] = [1 + (0.42 - 1) * k, 0.1 * 1.9 * 0.61 * 0.775];
+      return c * c * a * 1.25 + c * a * 0.12;
+    };
+    expect(share).toEqual([0, 0.15625, 0.5, 0.84375, 1].map((k) => near((blue(0) - blue(k)) / (blue(0) - blue(1)), 3)));
     // The red of its patches and fins is red everywhere.
     for (const far of [20, 57, 90]) expect(hue({ far, color: RED, high: 1 })).toBeGreaterThan(3);
+  });
+
+  it("has a weaker edge far away than close by: half as much again as its skin, not nearly thrice", () => {
+    const edge = (far: number): number => strength({ far, facing: 0.12, along: 0.1, power: [0.1, 0, 0] }) - strength({ far, facing: 1, along: 0.1, power: [0.1, 0, 0] });
+    expect([edge(20), edge(90)]).toEqual([near(0.095, 4), near(0.1 * 1.9 * 0.5, 4)]);
   });
 
   it("is never pale from 50 m on: no layer of its skin lights all three colours", () => {

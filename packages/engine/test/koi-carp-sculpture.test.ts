@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hexColor } from "../src/renderer/mesh-sink";
 import { type CarpPlan, FLOODS, type Part, SHOWN, beat, planCarp } from "../src/renderer/koi-carp/carp-sculpture";
 import { BEAT, FACES, LONG, type P3, REST, TIP, dot, fins, half, patched, skin, sub, swayAt, unit } from "../src/renderer/koi-carp/carp-shape";
+import { plainMeta } from "../src/renderer/mapcity/facade-frame";
 import { planKoiSign } from "../src/renderer/koi-sign-plan";
 import { find, front } from "./facade2077-mesh";
 
@@ -245,6 +246,12 @@ describe("the sculpture", () => {
     for (const f of front) if (f.paint !== PAINT["ink"]) expect([PAINT["bone"], PAINT["shade"]]).toContain(f.paint);
   });
 
+  it("is plain metal for the fronts' paint: no windows, no plaster and no roof of theirs on it", () => {
+    const { uvs2 } = plan.metal.sink;
+    expect(uvs2).toHaveLength(2 * plan.metal.sink.vertexCount);
+    expect(new Set(uvs2)).toEqual(new Set(plainMeta(0.3)));
+  });
+
   it("costs under 2000 triangles, in meshes of its own", () => {
     expect((plan.metal.sink.indices.length + plan.tubes.sink.indices.length) / 3).toBeLessThan(1600);
   });
@@ -332,6 +339,12 @@ describe("its beat", () => {
     expect(swayAt(1 * LONG)).toBeCloseTo(0.264, 2);
     const p = moved(plan.metal, 1.75);
     METAL.filter((f) => f.paint === PAINT["steel"]).forEach((f) => f.at.forEach((q, k) => expect(p[3 * (f.first + k) + 1]).toBeCloseTo(q[1], 4)));
+  });
+
+  it("bends the skin of its tail's root with the fin on it", () => {
+    const root = plan.metal.joints.filter((j, i) => j && hex(plan.metal.paint[i]!.c) === PAINT["ink"]).map((j) => j!.sway);
+    expect(Math.max(...root)).toBeCloseTo(swayAt(LONG), 6);
+    expect(root.length).toBeGreaterThan(50);
   });
 
   it("carries the tubes on its fins with them", () => {
