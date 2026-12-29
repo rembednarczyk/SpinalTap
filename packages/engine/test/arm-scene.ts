@@ -1,7 +1,7 @@
 import type { ActivityId, EntityId, Transform } from "@seki/core";
 import { type TransformNode, Vector3 } from "../src/babylon";
 import type { CharacterDescriptor } from "../src/renderer/character-views";
-import { ArmClearance, type Reading } from "./arm-clearance";
+import { ArmClearance, type Reading, fresh } from "./arm-clearance";
 import { STAND, fingerStage } from "./finger-measure";
 import { serveModels } from "./game-models";
 
@@ -57,10 +57,10 @@ export interface Seen {
 
 const NOWHERE: Front = { ahead: -Infinity, hand: 0, elbow: 0 };
 
-/** Where a node is, all it hangs on worked out anew. */
-export const worldOf = (n: TransformNode): Vector3 => {
-  if (n.parent) worldOf(n.parent as TransformNode);
-  return n.computeWorldMatrix(true).getTranslation();
+/** Where a node is, all it hangs on worked out anew; `done`: but for those worked out already in this pose, for one who asks of many. */
+export const worldOf = (n: TransformNode, done = new Set<TransformNode>()): Vector3 => {
+  fresh(n, done);
+  return n.getWorldMatrix().getTranslation();
 };
 
 export const armScene = () => {
