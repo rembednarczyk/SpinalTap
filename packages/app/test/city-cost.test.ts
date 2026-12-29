@@ -114,7 +114,10 @@ describe("the run", () => {
     run.tick(12_000, true);
     expect(run.leftOfAll(13_000)).toBe(41_000);
     run.tick(27_000, true);
-    expect([run.phase, run.leftOfAll(27_000)]).toEqual(["done", 27_000]);
+    expect([run.phase, run.leftOfAll(27_000), run.leftOfAll(27_000, 5000)]).toEqual(["done", 27_000, 32_000]);
+    // Three windows on this page, one on the next.
+    const several = runOf(["base", "ink", "base", "shadow"], 0, 3).run;
+    expect(several.leftOfAll(0, 5000)).toBe(4 * 27_000 + 5000);
   });
 
   it("waits for the city and the cast to load, a minute at most", () => {
