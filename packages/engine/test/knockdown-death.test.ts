@@ -138,6 +138,21 @@ describe("killed by the blow that knocks down (G-1366 point 4)", () => {
     expect(apart(again(true), again(false))).toBeLessThan(0.02);
   });
 
+  it("knocked out, woken and up again, it falls by the death clip too, not as one still getting up (G-2237)", () => {
+    const later = (out: boolean): Vector3[] => {
+      const v = views();
+      v.move(NPC, { ...STANDING, unconscious: out });
+      for (let i = 0; i < 45; i++) v.update(DT);
+      v.move(NPC, STANDING);
+      // Up in 3 s and settled in its stance.
+      for (let i = 0; i < 180; i++) v.update(DT);
+      v.move(NPC, { ...STANDING, dead: true });
+      for (let i = 0; i < 12; i++) v.update(DT);
+      return placesOf(v.rigOf(NPC)!);
+    };
+    expect(apart(later(true), later(false))).toBeLessThan(0.02);
+  });
+
   it("seen in the knockdown under 0.12 s it dies by the clip, past it it settles from where it was", () => {
     // Down only just: the clip begins from the stance, whose hands the stagger moved a little.
     expect(apart(died(true, 0.1, 0.1), died(false, 0.1, 0.1))).toBeLessThan(0.1);
