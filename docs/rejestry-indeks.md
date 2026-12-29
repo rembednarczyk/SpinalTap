@@ -1342,7 +1342,7 @@ Decyzje z 7 dni do 20.12 (76):
 - ? · Wzrok policji (G-1390)
 - ? · Cel paranoid (G-1851)
 
-## Topografia (443: ID · miejsce · status)
+## Topografia (445: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1787,3 +1787,5 @@ Decyzje z 7 dni do 20.12 (76):
 - T-445 · Stare Miasto, Brama Krakowska r7224409 (472,6; −91,2), w617597406, w617597407,… · do poprawy
 - T-446 · Osie pasów: Niecała przy drzewie (63,5; 313,5), Dolna Panny Marii przy słupkach… · celowe
 - T-447 · Cicha (x −184…−175, z 203…230) i Dolna Panny Marii (330…335; −199…−194) · do poprawy
+- T-448 · Krakowskie, Stare Miasto, Podzamcze, Nabrzeże: 143 domy z rejestru NID bez znac… · poprawione
+- T-449 · Krakowskie Przedmieście, 11 z 14 frontów 2077 · celowe do decyzji użytkownika
