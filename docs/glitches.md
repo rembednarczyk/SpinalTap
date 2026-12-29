@@ -5688,12 +5688,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-2041 Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
-- Ważność: S4 · Zasięg: menu, pamięć karty graficznej
-- Opis: Znalezione w próbie KTX2: scena i podgląd w menu wczytują osobne tekstury Seki; 33,3 MiB dziś, 8,3 MiB z KTX2.
-- Status: w PR #2201; wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine
-
 ### G-2042 Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
 - Ważność: S2 · Zasięg: telefon użytkownika, jakość high, Rynek 20:00: obrót postaci od Trybunału w stronę Bramy Krakowskiej
 - Opis: Pomiar użytkownika 23.12 (?quality=high&tlum=panel&tekstury=ktx2): najdłuższa klatka 850 ms w oknie 952 klatek o średniej 31,5 ms. Kawałki miasta wczytują się według odległości od kamery (cell-stream.ts), a kierunek patrzenia nie ma na nie wpływu, więc podejrzenie pada na pierwsze rysowanie siatek i materiałów, których kamera na starcie nie widziała: ładowanie do karty graficznej albo kompilacja. Rozgrzewka startu (start-prep.ts) rysuje klatki tylko z jednego kierunku. Przyczyna niepotwierdzona. Pokrewne: G-793 (zmiana dzielnicy). Test przyjęcia: pełny obrót na Rynku zaraz po starcie bez klatki ponad 100 ms na telefonie, a w teście silnika brak nowych kompilacji i buforów przy obrocie.
@@ -5781,7 +5775,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2087 Drobne wady nadbudów 2077 przy klinice po drugiej ocenie
 - Ważność: S4 · Zasięg: Hotel Vanilla, Jarzmo, Gołębnik, tylko za ?look=elewacje
 - Opis: Oceny P3b, 24.12 (#2072): pomarańczowa kapsuła świeci zza wazonu attyki (kapsuly.ts, lodger); kratownica Jarzma ginie na tle nieba, brak rąbka; lampa pod Jarzmem czyta się jak kostka w powietrzu, wysięgnik kończy się 25 cm pod blokiem (jarzmo.ts:203); szyby serc brązowe w dzień (shader, P3a-3); skarpa i drabina Gołębnika przecinają bryłę sąsiada; w Kapsułach z 2 piętrami zbiornik nad pustą komórką wisi (poza dzisiejszą mapą). Nad dachami za mało tablic wobec wzoru. Testy: 6 z 27 mutacji kontroli przechodzi (jasność i kierunek ścian Akweduktu, plama lampy, kolory prętów, szyb Jarzma).
-- Status: częściowo (P3b-2: kapsuła zza wazonu, lampa pod Jarzmem, rąbek kratownicy i sześć mutacji testów zrobione; reszta w P3a-3); wcześniej: potwierdzone
+- Status: częściowo (#2204: szyby serc w dzień, kolory i płyty ścian; zostają bryły: skarpa i drabina Gołębnika, zbiornik nad pustą komórką Kapsuł); wcześniej: częściowo (P3b-2: kapsuła zza wazonu, lampa pod Jarzmem, rąbek kratownicy i sześć mutacji testów zrobione; reszta w P3a-3); wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 
 ### G-2099 Blokada policji liczy w zwolnieniu dojazd bez skali czasu
@@ -6182,7 +6176,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2222 Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - Ważność: S4 · Zasięg: facade2077, 35 979 z 36 000 wierzchołków, telefon 2477 z 2500 trójkątów
 - Opis: Po #2173 i #2180. Następna porcja z bryłami (ozdoby P3a3-c) musi najpierw odchudzić istniejące.
-- Status: potwierdzone
+- Status: w naprawie (29.12, p3a3-c); wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 - 29.12, decyzja użytkownika: „zwiększyć limit siatki, aby przeszły”. Bez odchudzania; limit podnosi porcja p3a3-c po pomiarze, granice w decyzje.md.
 
@@ -6305,7 +6299,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2249 Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
 - Ważność: S3 · Zasięg: marsz i jazda po Krakowskim, najdłuższe klatki po #2189 (201 ms pracy na maszynie bez karty)
 - Opis: Po #2189 najdłuższą klatkę daje tworzenie kilku postaci naraz (buildCivilian, buildGanger, skinCharacter): rozłożyć na klatki. Zostają też bufory mebli ulic 381 MB. Bez testu: zapas miejsc w FleetBuffers liczony z największego auta (z średniego tylko częstszy układ od nowa).
-- Status: w PR #2201; wcześniej: potwierdzone
+- Status: częściowo (29.12, #2201): postacie po jednej na klatkę, mniejsze bufory mebli; zostaje jazda (wnętrze Alchemii, G-2265) i odśmiecanie; wcześniej: w PR #2201; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 - #2201 to część: postacie nowego kawałka po jednej na klatkę, UV mebli w dwóch bajtach; marsz 176 -> 100 ms. Zostaje jazda (wnętrze Alchemii, osobny wpis, i odśmiecanie).
 
@@ -6419,13 +6413,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2267 Testowy fetch zostaje w procesie dla następnych plików testów
 - Ważność: S4 · Zasięg: packages/engine/test, tylko CI, zależnie od kolejności plików
 - Opis: Dwa przebiegi CI #2201 (52583939038, 52589047478): serveModels z innego pliku działa w fpp-sight-clear, cover-boots i forearm-rings mimo vi.unstubAllGlobals w free-engines.ts i mimo przywracania fetch przed plikiem. U mnie grupa 4 (76 plików silnika, 3 procesy) zielona, podmiany nie widać. Skutek zdjęty w #2201 (adresy data: czytane wprost). Sprawca nieznany: szukać w dzienniku CI linii [game-models] … reads its models through the fetch … left.
-- Status: potwierdzone
+- Status: w PR #2205 (przyczyna: vitest related uruchamiał pliki setup tylko przed pierwszym plikiem procesu); wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine (testy)
+- Bieg CI #2201 po poprawce: podmianę zostawiają backpack-fit, shadow-figure-reach i lying-jump, czyli pliki, które same nie wołają vi.unstubAllGlobals i liczą na afterAll z free-engines.ts. U mnie to samo sześć plików z poleceniem CI sprząta poprawnie.
 
 ### G-2268 Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa z 5 m
 - Ważność: S4 · Zasięg: ?look=full,elewacje, nadbudowy p3a3-b
 - Opis: Ocena obrazu p3a3-b 29.12: ośmiokątna czarna kreska wokół tarczy Koi, ukośna rysa na Akwedukcie z 5 m, kanciaste obręcze zbiorników. Do porządków przy zdobieniach (p3a3-c).
-- Status: zgłoszone
+- Status: w naprawie (29.12, p3a3-c); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine (npr)
 
 ### G-2269 Prawa dłoń do 2,4 cm w ubraniu na początku wstawania po powaleniu
