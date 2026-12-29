@@ -123,8 +123,6 @@ export class Fleet {
   /** Came since the last frame, their geometry not looked up yet. */
   private readonly arrived = new Set<Member>();
   private readonly buffers = new FleetBuffers();
-  /** How far its vehicles are drawn (m): those further have no place in the buffers (G-2042). */
-  private readonly draws: number;
   /** Each car's rear lamps now (`update`'s), as built without. */
   private rear: ((id: EntityId) => RearLamps) | null = null;
   private readonly min = new Vector3();
@@ -147,7 +145,6 @@ export class Fleet {
     this.closeUps = new CloseUpPools<Member>(deps.scene, name, deps.glow, (planes) => this.inView(planes), undefined, deps.glass ?? null);
     this.closeUps.places = VEHICLE_LOD[deps.quality][pool];
     this.moving = pool === "driving";
-    this.draws = VEHICLE_LOD[deps.quality].draw;
     this.looks = new FleetLooks(deps.closeUps, this);
     this.templates = deps.templates ?? new FleetTemplates(deps.quality === "low");
   }
@@ -398,14 +395,14 @@ export class Fleet {
     this.closeUps.releaseAll();
     const cars = [...this.members.values()];
     for (const m of cars) m.pair = this.templates.of(kit, m.view);
-    this.buffers.lay(cars, eye, this.draws, () => this.mesh ?? this.createMesh(kit));
+    this.buffers.lay(cars, eye, VEHICLE_LOD[this.deps.quality].draw, () => this.mesh ?? this.createMesh(kit));
   }
 
   /** The cars that came into reach since the last frame take places among the others (G-2148); false when there is none for one. */
   private seat(kit: CityKit, eye: Eye): boolean {
     for (const m of this.arrived) m.pair = this.templates.of(kit, m.view);
     this.arrived.clear();
-    return this.buffers.seat(this.members, eye, this.draws);
+    return this.buffers.seat(this.members, eye, VEHICLE_LOD[this.deps.quality].draw);
   }
 
   private createMesh(kit: CityKit): Mesh {
