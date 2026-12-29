@@ -30,6 +30,9 @@ describe("somebody come up to where a unit turns back, its car there already (G-
   it("it turns back behind it, at the first place its car swings clear of them, and no farther back than it may", () => {
     // She stands 1.6 m to the left of its lane, clear of its side: 3.36 m off her middle.
     expect([41.5, 40, 37.1, 37].map((z) => turned([one(-1.6, z)]))).toEqual([38.5, 37, 34, null]);
+    // 6 m behind where it is, at 33 m, a wall by its lane from there on.
+    const wall = (from: number) => (_x: number, z: number, r: number): boolean => r < 2 || z < 4000 + from;
+    expect([33.1, 32.9].map((from) => turned([one(0, 40)], { clear: wall(from) }))).toEqual([33, null]);
   });
 
   it("only while its car faces the way it came", () => {

@@ -30,8 +30,8 @@ const APART = 3.6;
  * clear: turning where it stood its nose or its tail swept them along. From this far past that place on it backs up, and while it faces the way it came (cosine).
  */
 const BACK_UP = { most: 6, speed: 1.5, from: 0.5, facing: 0.5 } as const;
-/** Turning on the spot it leaves those standing there this much (m), or as much as they have by it, reading its turn by steps of this (rad); of one it touches already it may come this much nearer (m). */
-const SWEEP = { room: 0.1, step: 0.1, slack: 0.02 } as const;
+/** Turning on the spot it leaves those standing there this much (m), or with less between them now none, reading its turn by steps of this (rad). */
+const SWEEP = { room: 0.1, step: 0.1 } as const;
 /** It looks for a place by steps of this (m), and reads the way across by as much. */
 const STEP = 0.5;
 
@@ -197,10 +197,10 @@ export const sweepClear = (car: CarState, path: LanePath, along: number, input: 
   const out = poseOn(path, fold + STEP);
   // Turning to its left lowers its heading.
   const left = (((yaw - Math.atan2(out.tx, out.tz)) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-  /** Does it turn by `angle` with nobody nearer to it than `SWEEP.room`, or than they stand by it now? */
+  /** Does it turn by `angle` with nobody nearer to it than `SWEEP.room`, one nearer than that already not touched? */
   const clears = (side: number, angle: number): boolean =>
     there.every((o) => {
-      const room = touches(car.pos, yaw, half, o, SWEEP.room) ? -SWEEP.slack : SWEEP.room;
+      const room = touches(car.pos, yaw, half, o, SWEEP.room) ? 0 : SWEEP.room;
       for (let a = SWEEP.step; a < angle + SWEEP.step; a += SWEEP.step) if (touches(car.pos, yaw - side * Math.min(a, angle), half, o, room)) return false;
       return true;
     });
