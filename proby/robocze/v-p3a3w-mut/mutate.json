@@ -1,0 +1,206 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-p3a3w-mut.json",
+ "ref": "HEAD",
+ "sha": "3742cf6b79963922cc1248ada39fd84d62f4b58b",
+ "baseline": {
+  "files": 4,
+  "tests": 73,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "za długa ściana bez śladu",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "7890995358f0e84b"
+  },
+  {
+   "name": "za długa ściana ze swoją długością",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "af755ed994caae34"
+  },
+  {
+   "name": "cokół bez granicy wysokości",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "7508faf58d5be65b"
+  },
+  {
+   "name": "znak bez odległości od ściany",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "582ca325759b409a"
+  },
+  {
+   "name": "losowanie domu z innych bitów look",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the state of a house is its district's at its middle, a quarter more or less by its look: AssertionError: expected [ Array(4) ] to deeply equal [ NumberCloseTo 1.05 (9 digits), …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "8514433a5d7fb2e6"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "v-p3a3w",
+  "mutacje": [
+   {
+    "nazwa": "za długa ściana bez śladu",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "if (bays > WORN_BAYS) return 1;",
+    "zamiana": "if (bays > WORN_BAYS) return 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "za długa ściana ze swoją długością",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "if (bays > WORN_BAYS) return 1;",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cokół bez granicy wysokości",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": " && sink.positions[3 * i + 1]! < foot",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "znak bez odległości od ściany",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": " && Math.abs((x - v.a.x) * v.nx + (z - v.a.z) * v.nz) < 0.03",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "losowanie domu z innych bitów look",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "b.look >>> 9",
+    "zamiana": "b.look >>> 10",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   }
+  ]
+ }
+}

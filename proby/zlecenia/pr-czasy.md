@@ -12,9 +12,11 @@ Dla gracza nic się nie zmienia.
 
 - Składanie wyników bierze zwykłego dostawcę pokrycia, bo Vitest odtwarza tam nasz moduł pusty. Bramka czasu liczy tempo maszyny osobno dla testów z pokryciem i bez, bo szybsze testy silnika ukrywały wolną maszynę.
 
-**Zmierzone na GitHubie** (pierwszy przebieg tego PR-a): osiem części po 6,4-12,1 min, najdłuższa na wolnej maszynie. Limit to 20 min, a 29.12 jedna część na main go przekroczyła. Pokrycie z tego przebiegu: 98,1% instrukcji, 93,2% gałęzi, 98,0% funkcji, 99,1% linii, wszystkie progi spełnione.
+- Najdłuższe testy pościgu i syreny (`police-chase`, `police-unit-golden`, `police-siren`) podzielone na krótsze: te same przebiegi, sprawdzenia i ślady. Zwalniały o połowę, gdy obok ruszały testy silnika.
 
-**Nie sprawdzono:** powtarzalności czasów, to jeden przebieg. Czasy sześciu zmienionych plików w `file-times.json` to szacunki; odświeżyć po kilku przebiegach main.
+**Zmierzone na GitHubie** (dwa przebiegi tego PR-a): części po 6,4-12,1 i 7,2-11,4 min. Limit to 20 min, a 29.12 jedna część na main go przekroczyła. Pokrycie: 98,1% instrukcji, 93,2% gałęzi, 98,0% funkcji, 99,1% linii, wszystkie progi spełnione.
+
+**Nie sprawdzono:** powtarzalności na większej liczbie przebiegów. Czasy sześciu zmienionych plików w `file-times.json` to szacunki; odświeżyć po kilku przebiegach main.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

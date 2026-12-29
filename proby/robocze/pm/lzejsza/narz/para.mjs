@@ -1,0 +1,4 @@
+// para.mjs <distA> <distB> <out> "<params>" <godz> <w> <h> <n1,n2>: te same kadry z dwóch buildów i różnica pikseli
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'; import { gra, kadr, KADRY } from '../../lib.mjs';
+const [a, b, out, par, godz, w, h, lista] = process.argv.slice(2), W = JSON.parse(readFileSync(new URL('./kadry.json', import.meta.url)));
+for (const [d, k] of [[a, 'przed'], [b, 'po']]) { if (d === '-') continue; const g = await gra(d, par, { godzina: +godz, w: +w, h: +h }); g.page.on('console', (m) => /error|fail/i.test(m.text()) && console.log(k, m.text().slice(0, 400))); try { for (const n of lista.split(',')) { const t = Date.now(); await kadr(g.page, W[n] ?? KADRY[n], `${out}/${n}-${k}.png`); console.log(k, n, ((Date.now() - t) / 1000).toFixed(0)); } } finally { await g.stop(); } }
