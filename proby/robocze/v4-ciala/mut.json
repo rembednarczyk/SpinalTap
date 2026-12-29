@@ -1,0 +1,10 @@
+{"opis":"kontrola v4 ciala: wlasne miejsca","testy":["packages/sim/test/corpse-in-air.test.ts","packages/sim/test/fallen-weapon.test.ts","packages/engine/test/death-drop.test.ts","packages/engine/test/death-walls.test.ts","packages/engine/test/lying-skin.test.ts"],"mutacje":[
+{"nazwa":"v4 podniesienie genzo na plecach zepsute w pliku generowanym","plik":"packages/engine/src/renderer/clips/lying-lift.generated.ts","tekst":"genzo: [0, 63, 0, 45, 107]","zamiana":"genzo: [0, 63, 0, 45, 0]","oczekiwanie":"pada"},
+{"nazwa":"v4 brak wiersza sachiko","plik":"packages/engine/src/renderer/clips/lying-lift.generated.ts","tekst":"  sachiko: [0, 0, 0, 59, 76],\n","zamiana":"","oczekiwanie":"pada"},
+{"nazwa":"v4 kolana leżącego","plik":"packages/engine/src/renderer/knockout-pose.ts","tekst":"kneeL: 0.28,","zamiana":"kneeL: 0.1,","oczekiwanie":"pada"},
+{"nazwa":"v4 rysunek pod ziemią ciala bez granicy 0","plik":"packages/engine/src/renderer/character-deaths.ts","tekst":"place.drop = Math.max(0, place.from - body);","zamiana":"place.drop = place.from - body;","oczekiwanie":"pada"},
+{"nazwa":"v4 bron liczona od 0","plik":"packages/sim/src/systems/death-system.ts","tekst":"x, z, e.position.y);","zamiana":"x, z, 0);","oczekiwanie":"pada"},
+{"nazwa":"v4 lup schodzi tylko w gore","plik":"packages/sim/src/world/body-loot.ts","tekst":"Math.abs(b.position.y - c.position.y) > FOLLOW_DOWN","zamiana":"c.position.y - b.position.y > 0.45","oczekiwanie":"pada"},
+{"nazwa":"v4 podnoszenie LOW.up","plik":"packages/engine/src/renderer/clips/lying-lift.ts","tekst":"up: 0.55","zamiana":"up: 0.8","oczekiwanie":"pada"},
+{"nazwa":"v4 lift bez progu smooth","plik":"packages/engine/src/renderer/clips/lying-lift.ts","tekst":"smooth((LOW.up - high) / (LOW.up - LOW.lying))","zamiana":"1","oczekiwanie":"pada"}
+]}

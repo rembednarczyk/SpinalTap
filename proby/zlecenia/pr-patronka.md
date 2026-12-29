@@ -17,7 +17,7 @@ Na ścianie kliniki jest mural jej patronki, „Bronki od szwów”: kobieta z s
 
 Zapas jest mały: 88 wierzchołków i 2 trójkąty na telefonie. #2173 zmienia front obok i liczy się do tych samych limitów, więc po scaleniu jednego trzeba puścić `facade2077.test.ts` na drugim.
 
-KOSZT_KLATKI
+Czas klatki w SwiftShaderze (bez karty graficznej) nie wyszedł poza szum: z 10 m 2280 ms na main i 2360 ms teraz, z bliska 2437 i 2289 (mediana z 24 klatek, `pm/patronka/koszt.log`). Tekstura: 1024 px z mipmapami, na telefonie 512 px, w plikach 541 i 191 kB.
 
 **Dowód:** `wall-mural`, `mural-texture`, `facade2077-mural`, `facade2077-crown`. MUTACJE
 
