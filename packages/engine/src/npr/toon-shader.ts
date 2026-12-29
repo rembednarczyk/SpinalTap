@@ -11,6 +11,7 @@ import { NEON_AIR_GLSL, NEON_GLINT_GLSL, NEON_MIST_GLSL, NEON_STREET_GLSL, NEON_
 import { NEON_GLSL, NEON_MAIN_GLSL, NEON_PAINT_GLSL } from "./neon-look";
 import { SURFACE_GLSL } from "./toon-surface";
 import { WALL_COAT_GLSL, WALL_HAZE_GLSL, WALL_PAINT, WALL_PAINT_GLSL, WALL_SHADE_GLSL, WALL_SUN_GLSL } from "./wall-paint";
+import { WALL_WEAR_GLSL, WALL_WORN_AIR_GLSL, WALL_WORN_DAY_GLSL, WALL_WORN_GLSL, WALL_WORN_LOW_GLSL } from "./wall-wear";
 import { PAINT_MARKS_GLSL } from "./paint-look";
 import { INK_MARK_GLSL } from "./painted-ink";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
@@ -218,7 +219,7 @@ float gridLine(float x, float period, float w) {
   float d = abs(fract(x / period + 0.5) - 0.5) * period;
   return 1.0 - step(w, d);
 }
-${DETAIL_GLSL}${KIT_DETAIL_GLSL}${DUSK_GLSL}${FACADE_GLSL}${NEON_GLSL}${NEON_AIR_GLSL}${DUSK_WALL_GLSL}${ROOMS_GLSL}${PANES_GLSL}${GROUND_GLSL}
+${DETAIL_GLSL}${KIT_DETAIL_GLSL}${DUSK_GLSL}${FACADE_GLSL}${WALL_WEAR_GLSL}${NEON_GLSL}${NEON_AIR_GLSL}${DUSK_WALL_GLSL}${ROOMS_GLSL}${PANES_GLSL}${GROUND_GLSL}
 ${WATER_GLSL}${WET_REFLECTION_GLSL}
 #ifdef WATER_MASK
 ${SETT_JOINT_GLSL}
@@ -277,7 +278,7 @@ ${DUSK_KEPT_GLSL}${PANES_KEPT_GLSL}#ifdef FACADE
 ${NEON_PAINT_GLSL.before}#ifdef DUSK
   albedo = mix(duskPaint(albedo), albedo, kept * duskNow.x);
 #endif
-${NEON_PAINT_GLSL.after}${WALL_COAT_GLSL}${PANES_PAINT_GLSL}#endif
+${NEON_PAINT_GLSL.after}${WALL_WORN_GLSL}${WALL_COAT_GLSL}${PANES_PAINT_GLSL}#endif
 #ifdef MAP_GROUND
   albedo = groundPaint(albedo, vUV, vUV2, vWorldPos, dist);
 #endif
@@ -314,7 +315,7 @@ ${NEON_PAINT_GLSL.after}${WALL_COAT_GLSL}${PANES_PAINT_GLSL}#endif
 #endif
 
 ${WALL_SUN_GLSL}  float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
-#if defined(PAINTED) && defined(FACADE)
+${WALL_WORN_DAY_GLSL}#if defined(PAINTED) && defined(FACADE)
   brushEdge = strokes;
 #endif
   vec3 lit = ambientColor * (1.0 + fill) + sunColor * moon;
@@ -467,7 +468,7 @@ ${ROOMS_MAIN_GLSL}${PANES_MAIN_GLSL}#ifdef DUSK
 #ifdef PAINTED
   lightAt = brushedAt(vUV);
 #endif
-  if (abs(n.y) < 0.5) color += albedo * mix(mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, lightAt.y)) * 0.22, shopSpill(lightAt, vUV2), duskNow.x) * night * (1.0 - glass.a);
+${WALL_WORN_LOW_GLSL}  if (abs(n.y) < 0.5) color += albedo * mix(mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, lightAt.y)) * 0.22, shopSpill(lightAt, vUV2), duskNow.x) * night * (1.0 - glass.a);
 #else
   if (abs(n.y) < 0.5) color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22 * night * (1.0 - glass.a);
 #endif
@@ -487,7 +488,7 @@ ${NEON_STREET_GLSL}${WET_LITE_MAIN_GLSL}  float fog = 1.0 - exp(-pow(dist * fogD
 #endif
   fog *= 1.0 - 0.35 * litFlag;
 #endif
-${WALL_HAZE_GLSL}${NEON_MIST_GLSL}#if defined(ALPHABLEND) && defined(TEXTURE)
+${WALL_HAZE_GLSL}${NEON_MIST_GLSL}${WALL_WORN_AIR_GLSL}#if defined(ALPHABLEND) && defined(TEXTURE)
   gl_FragColor = vec4(color, texel.a);
 ${INK_MARK_GLSL}#else
   gl_FragColor = vec4(color, 1.0);

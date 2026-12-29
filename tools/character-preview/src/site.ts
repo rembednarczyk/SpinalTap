@@ -58,7 +58,7 @@ export interface Server {
   close(): void;
 }
 
-/** The page at `/`, the game's public files at `/gra/`, `/map/` and `/garments/`, the given files at `/plik/<n>/` and their compressed twins at `/plik/<n>/ktx2/`. */
+/** The page at `/`, the game's public files at `/gra/` and `/map/`, the given files at `/plik/<n>/` and their compressed twins at `/plik/<n>/ktx2/`. */
 export const serve = async (page: string, files: readonly string[]): Promise<Server> => {
   const under = (dir: string, path: string): string | null => {
     const f = resolve(dir, `.${sep}${path}`);
@@ -68,7 +68,7 @@ export const serve = async (page: string, files: readonly string[]): Promise<Ser
   const server = createServer((ask, answer) => {
     const path = decodeURIComponent(new URL(ask.url ?? "/", "http://x").pathname);
     const given = /^\/plik\/(\d+)\/(ktx2\/)?/.exec(path);
-    const file = given ? givenFile(files[Number(given[1])], given[2] !== undefined) : path.startsWith("/gra/") ? under(PUBLIC, path.slice(5)) : /^\/(map|garments)\//.test(path) ? under(PUBLIC, path) : under(page, path === "/" ? "index.html" : path);
+    const file = given ? givenFile(files[Number(given[1])], given[2] !== undefined) : path.startsWith("/gra/") ? under(PUBLIC, path.slice(5)) : path.startsWith("/map/") ? under(PUBLIC, path) : under(page, path === "/" ? "index.html" : path);
     if (!file || !existsSync(file) || !statSync(file).isFile()) {
       answer.writeHead(404).end();
       return;

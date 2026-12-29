@@ -9,11 +9,11 @@ import type { Accessory, Worn } from "./model-variant";
  * before the size fit. Every accessory of one bone is merged into one mesh painted by vertex
  * colours, so a character pays one draw call per bone, not per shape.
  */
-export const BONE_OF: Readonly<Record<Accessory, AnchorBone | "hand" | "waist" | "back">> = {
+export const BONE_OF: Readonly<Record<Accessory, AnchorBone | "hand" | "waist">> = {
   glasses: "head",
   cap: "head",
   mask: "head",
-  bag: "back",
+  bag: "chest",
   apron: "chest",
   shawl: "chest",
   headscarf: "head",
@@ -77,6 +77,16 @@ const mask: Part = (scene, name) => {
   return at(m, 0, 0.026, 0.004, 0, -Math.PI / 2 - Math.PI * sweep);
 };
 
+/** A small backpack on two straps. */
+const bag: Part = (scene, name) => {
+  const parts = [
+    at(box(scene, `${name}-p`, 0.24, 0.3, 0.11), 0, -0.14, -0.18),
+    at(box(scene, `${name}-l`, 0.035, 0.012, 0.22), -0.085, 0.04, -0.06),
+    at(box(scene, `${name}-r`, 0.035, 0.012, 0.22), 0.085, 0.04, -0.06),
+  ];
+  return MeshClass.MergeMeshes(parts, true, true)!;
+};
+
 /**
  * A shawl round the shoulders (ADR-0076 decision 7): a cone from the neck over the shoulders,
  * open at the front, and its two ends hanging down the chest.
@@ -124,9 +134,9 @@ export const buildSkirt = (scene: Scene, name: string, height: number, build: nu
 
 /**
  * The apron and the vest are no shapes on a bone but shells of the model's cloth
- * (`model-apron.ts`); the walking stick is held in the hand (`model-dress.ts`) and the backpack is a file (`backpack.ts`).
+ * (`model-apron.ts`); the walking stick is held in the hand (`model-dress.ts`).
  */
-const PARTS: Readonly<Partial<Record<Accessory, Part>>> = { glasses, cap, mask, shawl, headscarf };
+const PARTS: Readonly<Partial<Record<Accessory, Part>>> = { glasses, cap, mask, bag, shawl, headscarf };
 
 /** A walking stick of `length` metres, in the rig forearm's axes: from the palm down along -Y, the crook ahead. */
 export const buildCane = (scene: Scene, name: string, length: number, colour: string): Mesh => {
