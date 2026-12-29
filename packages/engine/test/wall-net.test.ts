@@ -189,10 +189,10 @@ describe("where the fields are", () => {
     expect([depth(first, { code: { rows: 1 } }) > 0.1, depth(third, { code: { rows: 1 } }) > 0.1]).toEqual([true, false]);
     expect([depth(first, { code: { rows: 4 } }) > 0.1, depth(third, { code: { rows: 4 } }) > 0.1]).toEqual([false, true]);
     expect(depth(first, { code: { rows: 7 }, bays: 0 })).toBeCloseTo(0, 6);
-    // Its ground is 0.7 of the plaster as it is seen, a fifth stronger on an ochre house, and no brick is bare near it.
+    // Its ground is 0.7 of the plaster as it is seen, three quarters stronger on an ochre house, and no brick is bare near it.
     const g = (o: Partial<WallAt>) => wall({ q: [3, first], code: { rows: 1 }, ...o }).paint[0]! / wall({ q: [3, first], ...o }).paint[0]!;
     expect(g({})).toBeCloseTo(0.7, 3);
-    expect(g({ hue: [0.5, 0.49, 0.2] })).toBeCloseTo(0.64, 3);
+    expect(g({ hue: [0.5, 0.49, 0.2] })).toBeCloseTo(0.475, 3);
     const edge = 3 + 0.486;
     const bare = (off: number) => wall({ q: [edge + off, first], code: { rows: 1 }, drawn: { coarse: 1.2 } }).bare;
     expect([bare(0.09), bare(0.17)]).toEqual([0, 1]);
