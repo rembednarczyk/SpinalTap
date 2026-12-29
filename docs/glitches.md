@@ -6151,6 +6151,30 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: tools
 
+### G-2207 Okno, które pada przy otwieraniu z przechwyconą myszą, zostawia menu pauzy zamiast gry
+- Ważność: S4 · Zasięg: komputer, tylko gdy okno zgłosi błąd już przy otwarciu
+- Opis: Okno po błędzie się zamyka (G-2190), ale przeglądarka zwalnia mysz i gra pokazuje pauzę. Znalezione w kontroli #2171.
+- Status: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2208 Stale padające menu pauzy jest nieosiągalne
+- Ważność: S4 · Zasięg: tylko przy powtarzalnym błędzie samego menu pauzy
+- Opis: Po błędzie menu się zamyka i przy każdej próbie pada znowu, więc nie da się wejść do ustawień ani zapisu z menu; gra i autozapis działają. Znalezione w kontroli #2171.
+- Status: zgłoszone
+- Pakiet właściciela: packages/ui
+
+### G-2209 Karta zlecenia w oknie 1024 x 501 pokazuje mniej treści niż w oknie o wysokości 500
+- Ważność: S4 · Zasięg: komputer z niskim oknem
+- Opis: Próg układu przy 500 px: tuż nad nim karta dostaje mniej miejsca. Znalezione w kontroli #2171.
+- Status: zgłoszone
+- Pakiet właściciela: packages/ui
+
+### G-2210 Granice błędu metra i komunikatu o mapie nie mają własnego testu
+- Ważność: S4 · Zasięg: MetroRide, MapUpdatedNotice
+- Opis: Część Part wokół tych dwóch elementów można wyjąć i testy tego nie zauważą. Znalezione w kontroli #2171.
+- Status: zgłoszone
+- Pakiet właściciela: packages/ui
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

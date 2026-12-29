@@ -5,12 +5,10 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (5):
+Glitche w naprawie i w PR (3):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2190 · S2 · w naprawie · packages/ui, packages/app · Błąd w rysowaniu interfejsu usuwa cały HUD, menu i komunikaty, a gra idzie dalej
-- G-2191 · S4 · w naprawie · packages/ui · Strzałki i pad nie dochodzą do komunikatu o nowej mapie z rozmowy, metra, czeka…
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
@@ -103,7 +101,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (931: ID · ważność · status · pakiet · tytuł)
+## Glitche (933: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1020,8 +1018,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2184 · S4 · zgłoszone · tools/osm-import, tools/orto (szerokośc… · Jezdnia Cichej i Dolnej Panny Marii szersza niż w Lublinie: ściana i słupki sto…
 - G-2187 · S4 · zgłoszone · packages/sim · Zwykły ruch zahacza nadwoziem o bryły na Dolnej Panny Marii i Cichej
 - G-2189 · S4 · zgłoszone · packages/engine · Figury z oplotem ubrań wczytują się dłużej: pomiar ubrania przy każdym pliku
-- G-2190 · S2 · w naprawie · packages/ui, packages/app · Błąd w rysowaniu interfejsu usuwa cały HUD, menu i komunikaty, a gra idzie dalej
-- G-2191 · S4 · w naprawie · packages/ui · Strzałki i pad nie dochodzą do komunikatu o nowej mapie z rozmowy, metra, czeka…
 - G-2192 · S4 · zgłoszone · packages/sim · Seki przesunięta obok końca cienkiej ściany, gdy środek mija go o 2,5 cm
 - G-2193 · S3 · zgłoszone · packages/engine · Skóra leżącego po upadku na twarz do 8,8 cm w ziemi
 - G-2194 · S3 · zgłoszone · packages/engine · Zabity po powaleniu nie omija ścian
@@ -1035,6 +1031,10 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2204 · S3 · potwierdzone · packages/sim · Strażnik miejsca przy pasach nie zna płotów; trasa 128 Bajkowskiego S 0-6 obrys…
 - G-2205 · S4 · potwierdzone · packages/engine · Długość upadku stojącego po strzale z tyłu skacze o 0,8 s przy milimetrach różn…
 - G-2206 · S3 · potwierdzone · tools · test:related pomija test, który pada, gdy zmiana dotyka szeroko używanego pliku
+- G-2207 · S4 · zgłoszone · packages/app · Okno, które pada przy otwieraniu z przechwyconą myszą, zostawia menu pauzy zami…
+- G-2208 · S4 · zgłoszone · packages/ui · Stale padające menu pauzy jest nieosiągalne
+- G-2209 · S4 · zgłoszone · packages/ui · Karta zlecenia w oknie 1024 x 501 pokazuje mniej treści niż w oknie o wysokości…
+- G-2210 · S4 · zgłoszone · packages/ui · Granice błędu metra i komunikatu o mapie nie mają własnego testu
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
