@@ -1,5 +1,5 @@
-- fix/ciala-reszta: b2f042156d0a63a4edeb9fdfef3d4c4c5341e76a, worktree ciala2, odtworzenie: git fetch <plik> fix/ciala-reszta:fix/ciala-reszta
-- feat/adr0143-p4-koi-karp: 7ebc4618ecf4b32e1c8425afbb4f402baf30e900, worktree karp, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-karp:feat/adr0143-p4-koi-karp
+- fix/ciala-reszta: 02326098cc17fd0f243b4f06c22d8e5a34738b2a, worktree ciala2, odtworzenie: git fetch <plik> fix/ciala-reszta:fix/ciala-reszta
+- feat/adr0143-p4-koi-karp: f6b2ff99de12ad755e41e728112730bbe74d96c4, worktree karp, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-karp:feat/adr0143-p4-koi-karp
 - feat/adr0143-p4-koi-witryna: 6e2dcc51e74516ec98deacd2e037630ea47c7f33, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
 - feat/adr0143-p4-patronka: c14805046b498ff1c1c152a1aea0b4aa182e8666, worktree patronka, odtworzenie: git fetch <plik> feat/adr0143-p4-patronka:feat/adr0143-p4-patronka
-- fix/wybor-testow: 4bd15ee5b19ce2682061188fbc72afcbb12fae21, worktree wybor, odtworzenie: git fetch <plik> fix/wybor-testow:fix/wybor-testow
+- fix/wybor-testow: fea4125eded2feb8b67aa12efb78625a55f5c515, worktree wybor, odtworzenie: git fetch <plik> fix/wybor-testow:fix/wybor-testow
