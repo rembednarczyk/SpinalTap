@@ -59,7 +59,7 @@ export type { MetroRideView } from "./metro-ride";
 export interface RendererOptions {
   /** The followed figure goes in and out of cover on a loop (ADR-0129 stage 1: `?cover=low|high`, nothing in the game sets it yet). */
   readonly coverPreview?: CoverPreview;
-  /** The heroine moves by every bone of her clips (`?ruch=pelny`, G-2252): a trial, off in the game. */
+  /** False: the heroine moves as before every bone of her clips showed (`?ruch=dawny`, for a while; G-2252). */
   readonly fullMotion?: boolean;
   /** False: no clothes give way under an arm, to measure what that costs (`?ubranie=sztywne`, for a while; G-2110). */
   readonly clothGives?: boolean;
@@ -123,7 +123,7 @@ const closeUpsIn = (at: string | null | undefined) => (at ? { url: (name: string
  */
 const charactersOf = (tier: QualityTier, map: MapCitySlot, { coverPreview, clothGives = true, fullMotion }: Pick<RendererOptions, "coverPreview" | "clothGives" | "fullMotion">) => ({
   ...(coverPreview ? { coverPreview } : {}),
-  ...(fullMotion ? { fullMotion } : {}),
+  ...(fullMotion === false ? { fullMotion } : {}),
   modelFiles: tier.modelFiles, sheetReach: tier.sheetReach, dentReach: clothGives ? tier.dentReach : 0,
   ragdolls: {
     budget: tier.ragdolls,

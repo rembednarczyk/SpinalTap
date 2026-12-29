@@ -70,7 +70,7 @@ it("porownaj", { timeout: 900_000 }, async () => {
 
 const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full: boolean, file: string) => {
   const rig = stage.views.rigOf(id)!;
-  if (full) rig.full = true;
+  rig.full = full;
   // Only the figure the camera follows has an empty hand; any other keeps its arms as with a drawn gun.
   if (!take.fists) setWeaponDrawn(rig, false, true);
   const bone = (b: string): TransformNode => stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_${b}`)!;

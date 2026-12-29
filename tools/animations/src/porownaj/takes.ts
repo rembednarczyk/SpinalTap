@@ -65,8 +65,8 @@ export const TAKES: readonly Take[] = [
   blow("cios", "punch", 0, 0.16, 0.3),
   blow("cios-mocny", "punchCross", 2, 0.24, 0.5),
   {
-    name: "przewrot", before: 1.5, seconds: ROLL_TIME, doing: (t) => (t < 0 ? { speed: 5 } : { speed: 5, crouch: 1, moves: { roll: Math.min(t, ROLL_TIME - 1e-3) } as NonNullable<Transform["moves"]> }),
-    source: (t) => ({ clip: "dodgeRoll", t: (t / ROLL_TIME) * BODY.dodgeRoll!.cycle, frame: sampleBody(BODY.dodgeRoll!, (t / ROLL_TIME) * BODY.dodgeRoll!.cycle, false) }),
+    name: "przewrot", before: 1.5, seconds: ROLL_TIME + 0.3, doing: (t) => (t < 0 || t >= ROLL_TIME ? { speed: 5 } : { speed: 5, crouch: 1, moves: { roll: Math.min(t, ROLL_TIME - 1e-3) } as NonNullable<Transform["moves"]> }),
+    source: (t) => (t >= ROLL_TIME ? null : { clip: "dodgeRoll", t: (t / ROLL_TIME) * BODY.dodgeRoll!.cycle, frame: sampleBody(BODY.dodgeRoll!, (t / ROLL_TIME) * BODY.dodgeRoll!.cycle, false) }),
   },
   {
     name: "wstawanie-ogluszony", before: 4, seconds: 3, doing: (t) => (t < -3.5 ? {} : t < 0 ? { unconscious: true } : {}),
@@ -74,9 +74,9 @@ export const TAKES: readonly Take[] = [
   },
   {
     name: "wstawanie-powalony", before: 2, seconds: MELEE_KNOCKDOWN, doing: () => ({}), start: (rig) => startStagger(rig, MELEE_KNOCKDOWN),
-    source: (t) => {
+    source: (t, rig) => {
       const at = upClipTime(t);
-      const down = knockdownFrame(t);
+      const down = knockdownFrame(t, undefined, rig.full);
       return at === null || !down ? null : { clip: "standUp", t: at, frame: down.frame };
     },
   },

@@ -3,7 +3,7 @@ import type { CharacterRig } from "../character-rig";
 import { layFingers } from "../finger-pose";
 import { sampleFingers } from "./finger-sample";
 import { fullLeg, layFeet } from "./full-pose";
-import { gaitFull } from "./gait-uppers";
+import { gaitFull, stepsWhole } from "./gait-uppers";
 import type { LegClip } from "./leg-clip";
 import { LEG_CLIPS } from "./leg-clips.generated";
 
@@ -208,6 +208,7 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
     s.heading += d * Math.min(1, TURN * dt);
   }
   const w = clipShare(rig, speed);
+  const by = stepsWhole(rig, limpOf(rig.hurt ?? 0), dt);
   if (w <= 0) return;
   const mix = legWeights(s.heading, runOf(speed), crouch, rig.masculine ?? false, rig.hurt ?? 0);
   const scale = Math.abs(rig.root.scaling.y) || 1;
@@ -217,7 +218,8 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
   const b = rig.body;
   const unlean = Quaternion.Inverse(b.rotationQuaternion ?? Quaternion.FromEulerAngles(b.rotation.x, b.rotation.y, b.rotation.z));
   // An older figure's shorter stride swings between standing and the clip: its bones have no turn of their own there.
-  const full = rig.full && pace === 1 ? gaitFull(mix, s.phase) : null;
+  const all = by > 0 && pace === 1 ? gaitFull(mix, s.phase) : null;
+  const full = all && { chest: all.chest, turns: { ...all.turns, share: all.turns.share * by } };
   layFeet(rig, full && full.turns, w);
   const turn = full && unlean.multiply(full.chest);
   const whole = (side: 0 | 1): Parameters<typeof poseLeg>[7] => (full ? (along) => fullLeg(full.turns, side, turn!, along) : undefined);

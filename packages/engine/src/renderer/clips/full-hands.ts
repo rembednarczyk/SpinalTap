@@ -17,8 +17,8 @@ import { rotationOf } from "./pose-lay";
 const PRESSED = 0.003;
 /** A wrist higher than this has nothing on the ground (m). */
 export const HIGH = 0.3;
-/** An arm goes no straighter than this of its length. */
-const REACH = 0.99;
+/** An arm goes no straighter than this of its length: its elbow stays some 23° bent under weight. */
+const REACH = 0.98;
 /** The wrist bends no further than this, and the elbow comes no nearer to the ground (radians, m). */
 const [BEND, ELBOW] = [(75 * Math.PI) / 180, 0.06];
 /** An elbow comes no nearer than this to the line of a thigh, whose skirt is about it, nor to the middle of the pelvis (m). */
@@ -28,7 +28,7 @@ const [ROUND, STEP] = [(130 * Math.PI) / 180, (5 * Math.PI) / 180];
 /** The forearm's share of the turn a hand is laid down by. */
 const FORE = 0.6;
 /** The heel of a hand that carries weight comes up so far as the arm gets too short, or its wrist bends more than `WRIST` (radians). */
-const HEEL = (14 * Math.PI) / 180;
+const HEEL = (17 * Math.PI) / 180;
 const WRIST = (76 * Math.PI) / 180;
 /** A hand coming down goes so much nearer to under the shoulder to lie flat, one that lies so much (m). */
 const NEARER = [0.12, 0.02] as const;
@@ -62,6 +62,12 @@ export interface Leaning {
   readonly at: Vector3;
   readonly flat: Quaternion;
   lies: boolean;
+  /** It was put down anew once: a hand is not picked up again and again. */
+  moved: boolean;
+  /** Put down anew: how far it is on its way there (0..1), and where it came from; null: it stays. */
+  step: number | null;
+  readonly from: Vector3;
+  readonly fromFlat: Quaternion;
   /** How far round the elbow has gone, and how far the hand is wound against the arm (radians); null: from anywhere. */
   round: number | null;
   wound: number | null;
@@ -156,10 +162,29 @@ export const shortOf = (rig: CharacterRig, side: 0 | 1, shoulder: Vector3, on: L
   return { short, heel: highOf(rig, side, heelUp(on.flat, HEEL)) - flat, slide: short - over(rig, shoulder, on, flat, NEARER[0]) };
 };
 
+/** With the clip's hand so far from where hers lies (m) hers is put down anew towards it, no further than so (m: the wrist would bend too far), over so many seconds and so high over the ground at the most (m). */
+const [AWAY, REACHES, STEPS, OVER] = [0.045, 0.16, 0.42, 0.035];
+/** Takes a hand that lies on to where its clip has it by now (`at`, `flat`), when that is too far off: the original slides on its fingertips, a flat hand is picked up and put down. */
+export const stepHand = (on: Leaning, at: Vector3, flat: Quaternion, dt: number, may: boolean): void => {
+  if (on.step === null) {
+    if (!may || on.moved || on.k < 1 || Math.hypot(at.x - on.at.x, at.z - on.at.z) < AWAY) return;
+    on.step = 0;
+    on.moved = true;
+    on.from.copyFrom(on.at);
+    on.fromFlat.copyFrom(on.flat);
+  }
+  on.step = Math.min(1, on.step + dt / STEPS);
+  const k = smooth(on.step);
+  Vector3.LerpToRef(on.from, at, k * Math.min(1, REACHES / Math.max(1e-6, Math.hypot(at.x - on.from.x, at.z - on.from.z))), on.at);
+  Quaternion.SlerpToRef(on.fromFlat, flat, k, on.flat);
+  if (on.step >= 1) on.step = null;
+};
+const overOf = (on: Leaning): number => (on.step === null ? 0 : OVER * Math.sin(Math.PI * on.step) ** 2);
+
 /** Where the wrist of a hand `w` of the way down with its heel `up` is, and how the hand is turned. */
 const wristFor = (rig: CharacterRig, { side, handTurn, shoulder, wrist }: Hand, on: Leaning, w: number, up: number): { readonly to: Vector3; readonly turn: Quaternion } => {
   const turn = w > 0 ? Quaternion.Slerp(handTurn, heelUp(on.flat, up), w) : handTurn;
-  const under = highOf(rig, side, turn);
+  const under = highOf(rig, side, turn) + w * overOf(on);
   const to = new Vector3(wrist.x + (on.at.x - wrist.x) * w, Math.max(wrist.y + (under - wrist.y) * w, under), wrist.z + (on.at.z - wrist.z) * w);
   if (w <= 0 && to.y - wrist.y < 1e-4) return { to, turn };
   // Too far for the arm all the same: nearer to under the shoulder.
@@ -199,7 +224,7 @@ export const layHand = (rig: CharacterRig, hold: Hand, on: Leaning, seat: Seat, 
   const { to, turn } = laid;
   on.lies ||= on.k >= 1;
   // It slides there as the arm draws it, and does not go back.
-  if (on.lies && on.k >= 1) on.at.copyFrom(to);
+  if (on.lies && on.k >= 1 && on.step === null) on.at.copyFrom(to);
   const bent = bends.at(on.round * w);
   const upperTo = between(elbow.subtract(shoulder), bent.subtract(shoulder)).multiply(upperTurn);
   const carried = between(wrist.subtract(elbow), to.subtract(bent)).multiply(foreTurn);

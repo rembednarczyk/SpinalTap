@@ -1,5 +1,5 @@
 /**
- * The page of the film of the trial (G-2252): the game's renderer plays the takes, as today or with every bone (`?ruch=pelny`), or
+ * The page of the film of the trial (G-2252): the game's renderer plays the takes, as today or with every bone (as today `?ruch=dawny`), or
  * three.js the original, X Bot under the same clip at the same moment (`?oryginal`). `film.ts` drives it through `window.ruch`.
  */
 import * as THREE from "three";
@@ -32,7 +32,7 @@ const patiently = async (what: string, ready: () => boolean): Promise<void> => {
 
 const game = async (heroine: { readonly url: string }) => {
   const stage = new Stage(canvas, { reference: false, quality: (params.get("quality") ?? "high") as "high" });
-  const renderer = new BabylonRenderer(stage, { world: [], farCity: false, fogScale: 0.35, cityKit: null, cityProps: null, detailTextures: null, fullMotion: params.get("ruch") === "pelny" });
+  const renderer = new BabylonRenderer(stage, { world: [], farCity: false, fogScale: 0.35, cityKit: null, cityProps: null, detailTextures: null, fullMotion: params.get("ruch") !== "dawny" });
   for (const m of renderer.farCity.meshes) m.setEnabled(false);
   renderer.setWeather({ id: "clear", rain: 0, wetness: 0, cloud: 0.4, fog: 0, smog: 0 });
   renderer.loading.stepped = true;

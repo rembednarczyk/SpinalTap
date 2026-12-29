@@ -94,17 +94,29 @@ export const sinkHips = (rig: CharacterRig, shown: FullShown, by: number): void 
 const ROLLED = [0.42, 0.52, ROLL_TIME - 0.05, ROLL_TIME] as const;
 /** How thick she is about the knees, and from the middle of the pelvis down (m). */
 const [KNEE, SEAT] = [0.055, 0.11];
-/** Coming up from a roll the pelvis is no higher than from the first to the second (m) over these seconds: the run's legs under the clip's push it up at once. */
-const [RISES, UP_FROM, UP_BY] = [[0.2, 0.86], 0.6, ROLL_TIME] as const;
+/** Coming up from a roll the pelvis is no higher than from the first to the second (m) over these seconds, a little into the run after it: the run's legs under the clip's push it up at once. */
+const [RISES, UP_FROM, UP_BY] = [[0.2, 0.95], 0.6, ROLL_TIME + 0.12] as const;
+/** Seconds since a figure's roll began, kept until it is all up. */
+const rolled = new WeakMap<CharacterRig, number>();
+const rolledFor = (rig: CharacterRig, dt: number): number | null => {
+  const last = rolled.get(rig);
+  // One that ended before its time ends there.
+  const t = rig.roll ?? (last !== undefined && last > ROLL_TIME - 0.1 ? Math.max(last, ROLL_TIME) + dt : null);
+  if (t === null || t >= UP_BY || rig.dying !== null) rolled.delete(rig);
+  else rolled.set(rig, t);
+  return rolled.get(rig) ?? null;
+};
 /** Coming up from a roll she is on the ground by the lowest of her, a boot, a knee or the seat, and goes up evenly, over bent knees. */
-export const rollOnGround = (rig: CharacterRig): void => {
+export const rollOnGround = (rig: CharacterRig, dt: number): void => {
   const shown = fullShown(rig);
   const body = fullBodyOf(rig);
-  if (!shown || !body || rig.roll === null || rig.dying !== null) return;
-  const w = smooth(rig.roll, [ROLLED[0], ROLLED[1]]) * (1 - smooth(rig.roll, [ROLLED[2], ROLLED[3]]));
-  if (w <= 0) return;
+  const t = rolledFor(rig, dt);
+  if (!shown || !body || t === null) return;
+  const down = smooth(t, [ROLLED[0], ROLLED[1]]);
+  const w = down * (1 - smooth(t, [ROLLED[2], ROLLED[3]]));
+  if (down <= 0) return;
   const high = (): number => body.hips.applyRotationQuaternion(rotationOf(rig.body)).y + rig.body.position.y;
-  sinkHips(rig, shown, w * Math.max(0, high() - RISES[0] - (RISES[1] - RISES[0]) * smooth(rig.roll, [UP_FROM, UP_BY])));
+  sinkHips(rig, shown, down * Math.max(0, high() - RISES[0] - (RISES[1] - RISES[0]) * smooth(t, [UP_FROM, UP_BY])));
   const seat = high() - SEAT;
   const low = Math.min(seat, ...([0, 1] as const).flatMap((side) => [kneeOf(rig, body, side).y - KNEE, legAt(rig, body, shown, side).low]));
   rig.body.position.y -= w * low;

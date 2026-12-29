@@ -51,10 +51,14 @@ const carried = (f: BodyFrame, share: number): BodyFrame => ({ ...f, hips: new V
 /** Seconds of the getting up's clip `e` s into the knockdown, once it has begun; null before. */
 export const upClipTime = (e: number): number | null => (e > FALL - MIX ? Math.min(UP.cycle, UP_FROM + (e - FALL + MIX) * UP_SPEED) : null);
 
-/** The getting up `rise` seconds in: turned from lying along the fall to standing facing +Z, the hips from the fall's end back over the root. */
-const riseFrame = (rise: number): BodyFrame => {
+/** When of the clip she sits leant on a hand (s), and how much of the way back over the root is done by then: the seat and the hand stay where they are on the ground (G-2252). */
+const [SITS, LEAVES, SAT] = [2.35, 4.35, 0.45];
+const seated = (t: number): number => SAT * smooth((t - UP_FROM) / (SITS - UP_FROM)) + (1 - SAT) * smooth((t - LEAVES) / (UP.cycle - LEAVES));
+
+/** The getting up `rise` seconds in: turned from lying along the fall to standing facing +Z, the hips from the fall's end back over the root, all along or, for a figure that shows every bone of the clip (`full`), not while it sits. */
+const riseFrame = (rise: number, full: boolean): BodyFrame => {
   const t = Math.min(UP.cycle, UP_FROM + rise * UP_SPEED);
-  const p = smooth((t - UP_FROM) / (UP.cycle - UP_FROM));
+  const p = full ? seated(t) : smooth((t - UP_FROM) / (UP.cycle - UP_FROM));
   const f = fightFrame(UP, t, false, UP_YAW_LIE + wrap(UP_YAW_STAND - UP_YAW_LIE) * p);
   const start = fightFrame(UP, UP_FROM, false, UP_YAW_LIE);
   const lie = carried(KO_END, KO_SHARE);
@@ -76,11 +80,11 @@ const LYING = carried(KO_END, KO_SHARE);
 /** Seconds it takes to, from where the knockdown had it. */
 const SETTLE = 0.8;
 /** The knockdown `e` seconds in; null outside one. `was`: knocked down again, how the one before had it then: it goes back down from there, not up onto its feet to fall anew (G-2237). */
-export const knockdownFrame = (e: number, was?: Down): Down | null => {
+export const knockdownFrame = (e: number, was?: Down, full = false): Down | null => {
   if (e < 0 || e >= MELEE_KNOCKDOWN) return null;
   const fall = was ? mixFrames(was.frame, LYING, smooth(e / SETTLE)) : carried(fightFrame(KO, Math.min(KO.cycle, KO_FROM + e), false, KO_YAW), KO_SHARE);
   const k = smooth((e - FALL + MIX) / MIX);
-  const frame = k <= 0 ? fall : mixFrames(fall, riseFrame(Math.max(0, e - FALL + MIX)), k);
+  const frame = k <= 0 ? fall : mixFrames(fall, riseFrame(Math.max(0, e - FALL + MIX), full), k);
   return { frame, w: Math.min(was ? 1 : smooth(e / FADE_IN), smooth((MELEE_KNOCKDOWN - e) / FADE_OUT)), lies: 0, footing: was ? 1 : smooth((e - FADE_IN) / FOOTING) };
 };
 
@@ -116,7 +120,7 @@ const heldFrame = (rig: CharacterRig, e: number): Down | null => {
     // Killed by the very blow (still fading in when last seen alive, however long the frame since, G-1366): the death clip plays as from standing.
     const last = shown.get(rig);
     if (!last || last.from !== rig.knockedAt || (last.e < FADE_IN && !last.was) || e >= MELEE_KNOCKDOWN) return null;
-    held.set(rig, (h = { down: knockdownFrame(e, last.was)!, at: rig.time, k: rig.knockout, w: 1 }));
+    held.set(rig, (h = { down: knockdownFrame(e, last.was, rig.full)!, at: rig.time, k: rig.knockout, w: 1 }));
   }
   const lies = smooth((rig.time - h.at) / SETTLE);
   const frame = mixFrames(h.down.frame, LYING, lies);
@@ -162,7 +166,7 @@ export const poseKnockdown = (rig: CharacterRig): void => {
   const e = rig.time - rig.knockedAt;
   const down = rig.dying !== null || rig.knockout > 0 || held.has(rig);
   const was = down ? undefined : wasDown(rig);
-  const k = down ? heldFrame(rig, e) : knockdownFrame(e, was);
+  const k = down ? heldFrame(rig, e) : knockdownFrame(e, was, rig.full);
   if (!k || (held.has(rig) && rig.dying === null && rig.knockout <= 0)) {
     endKnockdown(rig);
     return;

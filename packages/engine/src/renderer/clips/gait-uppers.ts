@@ -1,4 +1,6 @@
 import { Quaternion } from "../../babylon";
+import type { CharacterRig } from "../character-rig";
+import { armsFree } from "./arms-free";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type FullTurns, blendFull, fullAt, fullTurns } from "./full-clip";
@@ -16,6 +18,19 @@ export const UPPERS: ReadonlyMap<LegClip, BodyClip> = new Map<LegClip, BodyClip>
   [LEG_CLIPS.walkM, BODY_CLIPS.walkMUpper],
   [LEG_CLIPS.runM, BODY_CLIPS.runMUpper],
 ]);
+
+/** The legs go over to every bone of their gait, and back, so fast (of the way a second). */
+const EASE = 4;
+const wholes = new WeakMap<CharacterRig, number>();
+/** How far a figure's legs step by every bone of their gait (0..1), eased: not with a gun or a load in the hands, in cover or limping, which the clips are not of. A blow, a hit and a roll leave it as it was. */
+export const stepsWhole = (rig: CharacterRig, limp: number, dt: number): number => {
+  if (!rig.full) return 0;
+  const last = wholes.get(rig);
+  const to = rig.swing || rig.stagger > 0 || rig.roll !== null ? (last ?? 1) : armsFree(rig) * (1 - limp);
+  const now = last === undefined ? to : last + Math.min(EASE * dt, Math.max(-EASE * dt, to - last));
+  wholes.set(rig, now);
+  return now;
+};
 
 /** Every bone of a gait at `phase` (0..1), its clips mixed by the legs' weights, and the chest they are told against (`sampleUpper`); null: none of them has any. */
 export const gaitFull = (mix: readonly (readonly [LegClip, number])[], phase: number): { readonly turns: FullTurns; readonly chest: Quaternion } | null => {

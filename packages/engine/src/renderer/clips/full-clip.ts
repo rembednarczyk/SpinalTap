@@ -4,7 +4,7 @@ import { BODY_CLIPS } from "./body-clips.generated";
 import { FULL_CLIPS } from "./full-clips.generated";
 
 /*
- * Every bone's turn of a clip (G-2252, `?ruch=pelny`). A body clip keeps where the limbs point; how far a hand, a forearm or
+ * Every bone's turn of a clip (G-2252). A body clip keeps where the limbs point; how far a hand, a forearm or
  * a thigh is turned about itself, and what the shoulders, the back, the feet and the toes do, is here, as
  * `tools/animations/src/full.ts` makes it. For a clip that has it, a figure with `rig.full` takes its turns from this table.
  */

@@ -3,7 +3,7 @@ import type { CharacterRig } from "../character-rig";
 import { layFingers } from "../finger-pose";
 import { type FullBody, fullBodyOf, hipJoint, shoulderJoint } from "./full-body";
 import { fullFeet, kneeOf, rollOnGround, sinkHips } from "./full-feet";
-import { type Hand, HIGH, type Leaning, by, flatOf, handAt, layHand, shortOf, smooth } from "./full-hands";
+import { type Hand, HIGH, type Leaning, by, flatOf, handAt, layHand, shortOf, smooth, stepHand } from "./full-hands";
 import { EXTRA, type FullShown, fullShown } from "./full-pose";
 import { rotationOf } from "./pose-lay";
 
@@ -21,14 +21,18 @@ const [EASES, LETS, BACK, ROUND] = [5, 4, 2.6, 5];
 const [SINK, KNEE, HIP] = [0.12, 0.08, 0.165];
 /** With the back level a hand comes down so far in to between the shoulders (of the way): her shorter arms reach it there the whole time. */
 const IN = 0.18;
-/** How far each of `EXTRA` goes with a bow: the pelvis and the neck stay, the collar bones go with the upper chest. */
-const BOWS = [0, 0.4, 0.7, 1, 0, 1, 1] as const;
+/** How far each of `EXTRA` goes with a bow, the back level and sitting up: the pelvis stays, the collar bones go with the upper chest. Level it bends low down and the neck goes the other way, so the head stays up. */
+const BOWS = [[0, 0.8, 1, 0.3, -2, 0.3, 0.3], [0, 0.4, 0.7, 1, 0, 1, 1]] as const;
 /** The furthest bow with the back level and sitting up (radians), the one tried to see how fast the shoulders come down, the least they do for it (m a radian), and how often it is gone over. */
 const [BOW, TRY, LEVER, TIMES] = [[(10 * Math.PI) / 180, (30 * Math.PI) / 180], 0.05, 0.1, 3] as const;
+/** So much of what the heel of a hand can come up does it before the body goes down. */
+const HEELS = 0.8;
 /** An arm so much too short after all that (m) has let go. */
 const LOSES = 0.04;
 /** A shoulder under weight stays this near to how it is bound on the chest (radians), or the vest gapes off the sleeve. */
 const SHRUG = (13 * Math.PI) / 180;
+/** ... and this near with the chest let down between the shoulder blades. */
+const BLADE = (20 * Math.PI) / 180;
 /** The fingers of a hand that is leant on: a little bent, and spread. */
 const LEANT = [0.3, 0.15, 0.14, 0.14, 0.15, 0.17];
 const [UPPER, CLAVICLE] = [EXTRA.indexOf("upperChest"), EXTRA.indexOf("clavicleL")];
@@ -39,21 +43,34 @@ interface Lean {
   /** How far the body is there for each hand (0..1), eased slower than the hand. */
   readonly body: [number, number];
 }
+const [spot, flat] = [new Vector3(), new Quaternion()];
 const leans = new WeakMap<CharacterRig, Lean>();
-const free = (): Leaning => ({ k: 0, gone: false, at: new Vector3(), flat: new Quaternion(), lies: false, round: null, wound: null });
+const free = (): Leaning => ({ k: 0, gone: false, at: new Vector3(), flat: new Quaternion(), lies: false, moved: false, step: null, from: new Vector3(), fromFlat: new Quaternion(), round: null, wound: null });
 const goTo = (now: number, to: number, most: number): number => now + Math.min(most, Math.max(-most, to - now));
 
-/** Turns the back on over the hips by `turn` radians about `axis` of the body's frame. */
-const bow = ({ turns }: FullShown, axis: Vector3, turn: number): void =>
-  BOWS.forEach((share, i) => share && Quaternion.RotationAxis(axis, turn * share).multiplyToRef(turns[i]!, turns[i]!));
+/** Turns the back on over the hips by `turn` radians about `axis` of the body's frame, `up` of the way from level to sitting. */
+const bow = ({ turns }: FullShown, axis: Vector3, turn: number, up: number): void =>
+  BOWS[0].forEach((level, i) => Quaternion.RotationAxis(axis, turn * (level + (BOWS[1][i]! - level) * up)).multiplyToRef(turns[i]!, turns[i]!));
 
-/** Takes the collar bones `w` of the way back to within `SHRUG` of the chest: the arm keeps its turn. */
-const settle = ({ turns }: FullShown, side: 0 | 1, w: number): void => {
+/** Takes the collar bones `w` of the way back to within `most` of the chest: the arm keeps its turn. */
+const settle = ({ turns }: FullShown, side: 0 | 1, w: number, most = SHRUG): void => {
   if (w <= 0) return;
   const at = turns[CLAVICLE + side]!;
   const own = Quaternion.Inverse(turns[UPPER]!).multiply(at);
   const angle = 2 * Math.acos(Math.min(1, Math.abs(own.w)));
-  if (angle > SHRUG) turns[UPPER]!.multiplyToRef(Quaternion.Slerp(Quaternion.Identity(), own, 1 + (SHRUG / angle - 1) * w), at);
+  if (angle > most) turns[UPPER]!.multiplyToRef(Quaternion.Slerp(Quaternion.Identity(), own, 1 + (most / angle - 1) * w), at);
+};
+
+/** Lets the chest down between the shoulder blades, `by` metres and as far as `BLADE` lets it: the arm's joint goes to the ground under a chest and a head that stay up. */
+const blade = (rig: CharacterRig, shown: FullShown, body: FullBody, side: 0 | 1, by: number): void => {
+  if (by <= 1e-4) return;
+  const at = shown.turns[CLAVICLE + side]!;
+  const arm = body.arm[side].applyRotationQuaternion(at);
+  const down = new Vector3(0, -1, 0).applyRotationQuaternion(Quaternion.Inverse(rotationOf(rig.body)));
+  const axis = Vector3.Cross(arm, down);
+  if (axis.lengthSquared() < 1e-8) return;
+  Quaternion.RotationAxis(axis.normalize(), Math.min(2 * BLADE, by / arm.length())).multiplyToRef(at, at);
+  settle(shown, side, 1, BLADE);
 };
 
 /** How far the back is up (0 level .. 1 sitting). */
@@ -62,18 +79,24 @@ const uprightOf = (rig: CharacterRig, { turns }: FullShown): number => smooth((V
 /** The body down to the hands, `ready` of the way for each; how much too short each arm is after all it can do (m). */
 const reachDown = (rig: CharacterRig, shown: FullShown, body: FullBody, arms: readonly Leaning[], ready: readonly number[]): number[] => {
   const shoulder = (side: 0 | 1): Vector3 => handAt(rig, side, shoulderJoint(rig, body, side)).shoulder;
-  const lacks = SIDES.map((side) => shortOf(rig, side, shoulder(side), arms[side]!));
+  const lackOf = (side: 0 | 1, at = shoulder(side)): ReturnType<typeof shortOf> => {
+    const l = shortOf(rig, side, at, arms[side]!);
+    return { ...l, short: l.short - HEELS * l.heel, heel: (1 - HEELS) * l.heel };
+  };
+  const lacks = SIDES.map((side) => lackOf(side));
   const room = Math.min(SINK, rig.body.position.y + by(body.hips, rotationOf(rig.body)).y - HIP, ...SIDES.map((side) => kneeOf(rig, body, side).y - KNEE));
   const sinks = lacks.map(({ short }) => Math.max(0, Math.min(short, room)));
   const sunk = Math.max(...sinks.map((s, i) => s * ready[i]!));
   sinkHips(rig, shown, sunk);
-  const rest = lacks.map(({ short }, i) => Math.max(0, short - sinks[i]!));
+  for (const side of SIDES) blade(rig, shown, body, side, (lacks[side]!.short - sinks[side]!) * ready[side]!);
+  const rest = SIDES.map((side) => Math.max(0, lackOf(side).short - sinks[side]! + sunk));
 
   // The way of the bow is the one that takes the shoulders down.
   const turned = rotationOf(rig.body);
   const hips = by(body.hips, turned).addInPlace(rig.body.position);
   const was = SIDES.map(shoulder);
-  const most = BOW[0] + (BOW[1] - BOW[0]) * uprightOf(rig, shown);
+  const up = uprightOf(rig, shown);
+  const most = BOW[0] + (BOW[1] - BOW[0]) * up;
   const to = was.reduce((sum, s, i) => sum.addInPlace(s.subtract(hips).scaleInPlace(rest[i]! * ready[i]!)), new Vector3());
   const axis = Vector3.Cross(Vector3.UpReadOnly, to);
   let lost = rest;
@@ -83,18 +106,18 @@ const reachDown = (rig: CharacterRig, shown: FullShown, body: FullBody, arms: re
     let [on, bows]: [number, number[]] = [0, [0, 0]];
     for (let i = 0; i < TIMES; i++) {
       const before = SIDES.map(shoulder);
-      bow(shown, axis, TRY);
+      bow(shown, axis, TRY, up);
       const falls = SIDES.map((side) => (before[side]!.y - shoulder(side).y) / TRY);
       const at = on;
       bows = SIDES.map((side) => {
-        const lacking = rest[side]! > 0 ? shortOf(rig, side, before[side]!, arms[side]!).short - sinks[side]! + sunk : 0;
+        const lacking = rest[side]! > 0 ? lackOf(side, before[side]!).short - sinks[side]! + sunk : 0;
         return rest[side]! > 0 ? Math.min(most, Math.max(0, at + (lacking / Math.max(LEVER, falls[side]!)) * smooth(falls[side]! / LEVER - 0.5))) : 0;
       });
       on = Math.max(...bows);
-      bow(shown, axis, on - at - TRY);
+      bow(shown, axis, on - at - TRY, up);
     }
-    lost = SIDES.map((side) => (rest[side]! > 0 ? shortOf(rig, side, shoulder(side), arms[side]!).short - sinks[side]! + sunk : 0));
-    bow(shown, axis, Math.max(...bows.map((b, i) => b * ready[i]!)) - on);
+    lost = SIDES.map((side) => (rest[side]! > 0 ? lackOf(side).short - sinks[side]! + sunk : 0));
+    bow(shown, axis, Math.max(...bows.map((b, i) => b * ready[i]!)) - on, up);
   }
   return lost.map((r, i) => r - lacks[i]!.heel - lacks[i]!.slide);
 };
@@ -117,9 +140,15 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
     const arm = arms[side];
     if (holds[side]! <= 0) arm.gone = false;
     if (arm.k <= 0) arm.lies = false;
-    if (!arm.lies) {
-      Vector3.LerpToRef(clip[side].wrist, clip[0].shoulder.add(clip[1].shoulder).scaleInPlace(0.5), inward, arm.at);
-      flatOf(clip[side], arm.flat);
+    Vector3.LerpToRef(clip[side].wrist, clip[0].shoulder.add(clip[1].shoulder).scaleInPlace(0.5), inward, spot);
+    flatOf(clip[side], flat);
+    // On all fours it slides along with the body, sitting it is picked up.
+    if (arm.lies) stepHand(arm, spot, flat, dt, uprightOf(rig, shown) > 0.5);
+    else {
+      arm.at.copyFrom(spot);
+      arm.flat.copyFrom(flat);
+      arm.step = null;
+      arm.moved = false;
     }
     some ||= holds[side]! > 0 || arm.k > 0 || lean.body[side] > 0;
   }
@@ -147,6 +176,6 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
 /** The feet and then the hands of a figure that shows every bone of its clip on the ground, after every pose of the frame. */
 export const plantFull = (rig: CharacterRig, dt: number): void => {
   fullFeet(rig);
-  rollOnGround(rig);
+  rollOnGround(rig, dt);
   fullHands(rig, dt);
 };

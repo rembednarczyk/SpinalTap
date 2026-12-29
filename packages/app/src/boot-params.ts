@@ -38,7 +38,7 @@ export interface BootParams {
   readonly city: boolean;
   /** `?cover=low|high`: the cover preview (ADR-0129 stage 1), the heroine goes in and out of cover on a loop. */
   readonly cover: "low" | "high" | null;
-  /** `?ruch=pelny`: the heroine moves by every bone of her clips (G-2252), a trial. */
+  /** False with `?ruch=dawny`: the heroine moves as before every bone of her clips showed (G-2252), to compare with, for a while. */
   readonly fullMotion: boolean;
   /** False with `?ubranie=sztywne`: no clothes give way under an arm, for a while, to measure on a phone or a computer what that costs (G-2110). */
   readonly clothGives: boolean;
@@ -166,7 +166,7 @@ export const bootParams = (search: string): BootParams => {
     weather: weatherIdOf(params.get("weather")) ?? (reference || cost ? "rain" : null),
     city: params.get("city") !== "off",
     cover: oneOf(["low", "high"], params.get("cover")),
-    fullMotion: params.get("ruch") === "pelny",
+    fullMotion: params.get("ruch") !== "dawny",
     clothGives: params.get("ubranie") !== "sztywne",
     telemetry: params.get("telemetry") === "1",
     models: models !== "off" && (models || !reference) ? (models ?? MODELS_MANIFEST) : null,
@@ -179,8 +179,8 @@ export const bootParams = (search: string): BootParams => {
 };
 
 /** What of the renderer's options the address tries out, each left out where the address does not name it. */
-export const tryOuts = ({ cover, look, fullMotion }: Pick<BootParams, "cover" | "look"> & Partial<Pick<BootParams, "fullMotion">>): { coverPreview?: NonNullable<BootParams["cover"]>; fullMotion?: true; look?: NonNullable<BootParams["look"]> } => ({
+export const tryOuts = ({ cover, look, fullMotion }: Pick<BootParams, "cover" | "look"> & Partial<Pick<BootParams, "fullMotion">>): { coverPreview?: NonNullable<BootParams["cover"]>; fullMotion?: false; look?: NonNullable<BootParams["look"]> } => ({
   ...(cover ? { coverPreview: cover } : {}),
-  ...(fullMotion ? { fullMotion } : {}),
+  ...(fullMotion === false ? { fullMotion } : {}),
   ...(look ? { look } : {}),
 });
