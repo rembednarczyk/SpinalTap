@@ -71,8 +71,8 @@ def kept_file():
     glb, out = Glb(ENGINES), {}
     for m in glb.json['meshes']:
         for q in m['primitives']:
-            name = glb.json['materials'][q['material']]['name']
-            key = 'buty' if 'Shoes' in name else 'skora' if 'Body' in name else 'glowa' if 'Face' in name else None
+            skin = '_Face_' in glb.json['materials'][q['material']]['name']  # the head's material is the skin's too (E6)
+            key = 'buty' if m['name'].endswith('_buty') else {'Body': 'skora', 'Face': 'glowa'}.get(m['name']) if skin else None
             if key:
                 out[key] = glb.array(q['attributes']['POSITION']), glb.array(q['attributes']['NORMAL']), glb.json['accessors'][q['indices']]['count'] // 3
     return out
