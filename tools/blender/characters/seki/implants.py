@@ -14,7 +14,7 @@ METAL, LIGHT, SHADE, INK, GLASS = '#77777f', '#95959e', '#55555e', '#232329', '#
 NAPE = ((.0215, 1.386, .0112), (.0170, 1.356, .0088), (.0230, 1.328, .0102))
 SIDE = (.031, 1.3475, .0088)
 THROAT = ([1.352, 1.342, 1.330, 1.315, 1.300, 1.288, 1.277, 1.272], [.030, .029, .023, .0185, .0165, .0150, .0120, .0060])
-SPINE = ([1.3230, 1.3190, 1.3080, 1.2990, 1.2930, 1.2800, 1.2640, 1.2560], [.0095, .0140, .0185, .0170, .0230, .0290, .0270, .0180])
+SPINE = ([1.3230, 1.3190, 1.3100, 1.3030, 1.2985, 1.2920, 1.2840, 1.2780], [.0095, .0140, .0185, .0170, .0230, .0290, .0270, .0180])
 
 
 def rings(a, b, s, t):
@@ -107,7 +107,7 @@ def shield(skin, axis, table, back, lifts, cols=9):
     return np.array(rows)
 
 
-def nape_skirt(skin, axis):
+def nape_skirt(skin, axis, jacket):
     """Skin from the neck out under the lowered collar: the old one ended where the high collar hid it."""
     a = np.radians(np.linspace(70, 290, 17))
     way = np.stack([np.sin(a), 0 * a, -np.cos(a)], 1)
@@ -116,7 +116,13 @@ def nape_skirt(skin, axis):
         d = kneepads.hit(np.array([axis[0], 1.304, axis[2]]) + w * .3, -w, skin.p, skin.t)
         far.append(.3 - d if np.isfinite(d) else .055)
     far = np.array(far)
-    return np.array([np.array([axis[0], y, axis[2]]) + way * (far + (out - far).clip(0) * k)[:, None] for y, out, k in ((1.306, 0, 0), (1.297, .078, .45), (1.287, .086, .9), (1.270, .094, 1))])
+    rows = []
+    for y, out, k in ((1.306, 0, 0), (1.297, .078, .5), (1.287, .086, .95), (1.274, .094, 1)):
+        middle = np.array([axis[0], y, axis[2]])
+        room = np.array([min(kneepads.hit(middle, w, jacket.p, jacket.t), .1) - .006 for w in way])  # it stays inside the jacket
+        r = far + (out - far).clip(0) * k
+        rows.append(middle + way * np.where(room > .03, np.minimum(r, np.maximum(room, far - .004)), r)[:, None])
+    return np.array(rows)
 
 
 def made(figure):
@@ -156,8 +162,10 @@ def made(figure):
             row.append(q)
         head.append(sheets.Sheet(np.array(row), strip, 'listwa', 2.0))
     stem.append(sheets.Sheet(shield(neck, axis, THROAT, False, [.0065, .0055, .0040, -.001]), throat, 'krtan', 1.3))
-    stem.append(sheets.Sheet(shield(neck, axis, SPINE, True, [.0095, .0085, .0060, -.001]), spine, 'kregoslup', 1.3))
-    stem.append(sheets.Sheet(nape_skirt(neck, axis), lambda a, b, s, t: np.broadcast_to(np.array([244., 209, 186]), (*a.shape, 3)).copy(), 'kark', .3))
+    cape = sheets.Sheet(nape_skirt(neck, axis, figure.part('Tops')), lambda a, b, s, t: np.broadcast_to(np.array([244., 209, 186]), (*a.shape, 3)).copy(), 'kark', .3)
+    under = Part(np.concatenate([neck.p, cape.p.reshape(-1, 3)]), None, None, None, None, np.concatenate([neck.t, cape.triangles() + len(neck.p)]))
+    stem.append(sheets.Sheet(shield(under, axis, SPINE, True, [.0095, .0085, .0060, -.001]), spine, 'kregoslup', 1.3))
+    stem.append(cape)
     # The clip: a leaning open link on the fringe, her left.
     corners = np.array([[.004, .0165], [.0085, .0110], [.0035, -.0150], [-.0045, -.0165], [-.0085, -.0110], [-.0035, .0150], [.004, .0165]])
     middle, way = np.array([-.0745, 1.5075, -.0705]), unit(np.array([-.75, .10, -.66]))
