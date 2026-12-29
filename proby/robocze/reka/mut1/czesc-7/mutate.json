@@ -1,0 +1,506 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "6780b589a9a6ca68db44f411d530fe3408b4bfa4",
+ "baseline": {
+  "files": 3,
+  "tests": 230,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "łokieć w drugą stronę",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/lift-wrist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lift-wrist.test.ts > an arm lifted off the ground (G-2193) straight down, it bends in the elbow, the elbow's way, and the wrist comes straight up: AssertionError: expected -0.15000000000000008 to be greater than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/lift-wrist.test.ts"
+   ],
+   "key": "479b8707d9a62197"
+  },
+  {
+   "name": "wraca do wstawania w klatce",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 166,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > knocked out again on the way up and woken before it lies, it gets up on from there (G-2237) seki, 0.8 s into getting up, for 0.3 s: AssertionError: in a frame: expected 0.1696736134240287 to be less than 0.075"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "a66467d29bd0418f"
+  },
+  {
+   "name": "RISE_IN ×3",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 230,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lift-wrist.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "60c770b036fe0eab",
+   "auto": {
+    "constant": "RISE_IN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "hands-over-ground.ts:46 działanie",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 230,
+    "failedFiles": [
+     "packages/engine/test/lift-wrist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lift-wrist.test.ts > an arm lifted off the ground (G-2193) lying off to the side, comes up 0.02 m about the shoulder and its elbow stays straight: AssertionError: expected 0.07999999999999999 to be close to 0.02, received difference is 0.059999999999999984, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lift-wrist.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "40109acb17f90207"
+  },
+  {
+   "name": "hands-over-ground.ts:54 argument",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 230,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lift-wrist.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "339ac8bbee1411a5"
+  },
+  {
+   "name": "hands-over-ground.ts:65 warunek 2",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 230,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) seki: on the ground lying, never in it falling or getting up: AssertionError: falling: expected -0.019967370453390698 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lift-wrist.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "0d30f76ceedec8ec"
+  },
+  {
+   "name": "hands-over-ground.ts:72 działanie",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 230,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) goro: on the ground lying, never in it falling or getting up: AssertionError: getting up: expected -0.027608840229980558 to be greater than -0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lift-wrist.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "e1a948244d3303ca"
+  },
+  {
+   "name": "hands-over-ground.ts:82 argument 2",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 230,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) seki: on the ground lying, never in it falling or getting up: AssertionError: falling: expected -0.019967370453390698 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lift-wrist.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "83f82ca600519683"
+  },
+  {
+   "name": "hands-over-ground.ts:91 działanie 2",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 230,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > the hands of one knocked out (G-2193) genzo: on the ground lying, never in it falling or getting up: AssertionError: falling: expected -0.018139415403582576 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lift-wrist.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "4dc7f0313fc47ee5"
+  },
+  {
+   "name": "hands-over-ground.ts:108 warunek",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 230,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > whose hands are left as they are (G-2193) one killed as he gets up slumps with the hands as deep as his fall has them: AssertionError: expected 0.00009734469269381818 to be less than -0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lift-wrist.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "0655a835819105a0"
+  },
+  {
+   "name": "hands-over-ground.ts:112 wywołanie",
+   "file": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 230,
+    "failedFiles": [
+     "packages/engine/test/lying-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-hands.test.ts > whose hands are left as they are (G-2193) one killed lying lets go of them in 0.3 s, not in a frame: AssertionError: expected -0.08549609787713902 to be greater than -0.055"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lift-wrist.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "8a8e6294644962ac"
+  },
+  {
+   "name": "takedown-clips.ts:125 argument 2",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 230,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > cut short on the ground or on the way up, it goes on from there (G-2237) seki, killed 0.4 s into getting up off its chest: AssertionError: in a frame: expected 0.1970330997395333 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lift-wrist.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "7ad3b71b0cbefb73"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2193: dłoń ogłuszonego i wstającego na ziemi, zabici i powaleni pierwszy raz bez zmian; ogłuszony znowu przy wstawaniu wstaje dalej z miejsca",
+  "mutacje": [
+   {
+    "nazwa": "łokieć w drugą stronę",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "flex.scale(FLEX * (bend - was))",
+    "zamiana": "flex.scale(-FLEX * (bend - was))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lift-wrist.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wraca do wstawania w klatce",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "rise.w = rise.out ? rise.out.w + (w - rise.out.w) * smooth((rig.time - rise.out.at) / AGAIN) : w;",
+    "zamiana": "rise.w = w;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ]
+   },
+   {
+    "nazwa": "RISE_IN ×3",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "const RISE_IN = 0.25;",
+    "zamiana": "const RISE_IN = 0.75;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lift-wrist.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "auto": {
+     "constant": "RISE_IN",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "hands-over-ground.ts:46 działanie",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "  const swung = Math.sqrt(Math.max(0, far * far - (high + by) ** 2));",
+    "zamiana": "  const swung = Math.sqrt(Math.max(0, far / far - (high + by) ** 2));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lift-wrist.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/hands-over-ground.ts:46 * → /",
+     "symbol": "liftWrist"
+    }
+   },
+   {
+    "nazwa": "hands-over-ground.ts:54 argument",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "Vector3.Dot(fore, along)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lift-wrist.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/hands-over-ground.ts:54 Vector3.Dot(fore, along) → 0",
+     "symbol": "liftWrist"
+    }
+   },
+   {
+    "nazwa": "hands-over-ground.ts:65 warunek 2",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "  const [arm, fore, hand] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];",
+    "zamiana": "  const [arm, fore, hand] = false ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lift-wrist.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/hands-over-ground.ts:65 side === 0 → false",
+     "symbol": "raiseHand"
+    }
+   },
+   {
+    "nazwa": "hands-over-ground.ts:72 działanie",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "  const shoulder = body.position.y + up.x * at.x + up.y * (at.y - down) + up.z * (at.z + ahead);",
+    "zamiana": "  const shoulder = body.position.y - up.x * at.x + up.y * (at.y - down) + up.z * (at.z + ahead);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lift-wrist.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/hands-over-ground.ts:72 + → -",
+     "symbol": "raiseHand"
+    }
+   },
+   {
+    "nazwa": "hands-over-ground.ts:82 argument 2",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "room.arm.hand",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lift-wrist.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/hands-over-ground.ts:82 room.arm.hand → 0",
+     "symbol": "raiseHand"
+    }
+   },
+   {
+    "nazwa": "hands-over-ground.ts:91 działanie 2",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "    by = Math.max(0, by + lack / steep);",
+    "zamiana": "    by = Math.max(0, by + lack * steep);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lift-wrist.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/hands-over-ground.ts:91 / → *",
+     "symbol": "raiseHand"
+    }
+   },
+   {
+    "nazwa": "hands-over-ground.ts:108 warunek",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "  const on = alive && (rig.knockout > 0 || downAgain(rig));",
+    "zamiana": "  const on = true && (rig.knockout > 0 || downAgain(rig));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lift-wrist.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/hands-over-ground.ts:108 alive → true",
+     "symbol": "handsOverGround"
+    }
+   },
+   {
+    "nazwa": "hands-over-ground.ts:112 wywołanie",
+    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+    "tekst": "shown.set(rig, w);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lift-wrist.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/hands-over-ground.ts:112 shown.set(rig, w); → (usunięte)",
+     "symbol": "handsOverGround"
+    }
+   },
+   {
+    "nazwa": "takedown-clips.ts:125 argument 2",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "    rise.w = 1 - withKnockout(1 - rise.w, before, rig.knockout);",
+    "zamiana": "    rise.w = 1 - withKnockout(1 - rise.w, 0, rig.knockout);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lift-wrist.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/takedown-clips.ts:125 before → 0",
+     "symbol": "poseRise"
+    }
+   }
+  ]
+ }
+}

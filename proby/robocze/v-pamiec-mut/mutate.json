@@ -1,0 +1,350 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-pamiec-mut.json",
+ "ref": "HEAD",
+ "sha": "5fe6755b5a778ab6c7ca3a65d47d5af02ce968af",
+ "baseline": {
+  "files": 5,
+  "tests": 42,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "nazwy wysyłane po klatce zamiast przed",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 42,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "f67f2f4ffee0164e"
+  },
+  {
+   "name": "indeksy zwykłą tablicą",
+   "file": "packages/engine/src/renderer/dressing.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/sink-data.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sink-data.test.ts > a sink's data in typed arrays (G-2042) is what the sink holds as the card takes it, 16-bit indices for up to 65535 vertices: AssertionError: expected [ +0, 1, 65534 ] to deeply equal Uint16Array[ 0, 1, 65534 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "f40142f39cc08bfd"
+  },
+  {
+   "name": "kolory zwykłą tablicą",
+   "file": "packages/engine/src/renderer/dressing.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/sink-data.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sink-data.test.ts > a sink's data in typed arrays (G-2042) is what the sink holds as the card takes it, 16-bit indices for up to 65535 vertices: AssertionError: colors: expected [ 0.2, 0.4, 0.6, 0.66, 0.2, …(262135) ] to deeply equal Float32Array[ …(262140.79999999702) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "0cc44880c353173d"
+  },
+  {
+   "name": "miejsce po odległym aucie bez skasowania poziomu lamp",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) those that came with one too many go to the card once, with all the others: AssertionError: expected 225536 to be 234984 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "13fd8e7d0d87e533"
+  },
+  {
+   "name": "oddane miejsce nie odświeża trójkątów",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) the last to go leaves no picture, and the next to come has one: AssertionError: expected [ …(2032) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "1317ac9125d1871d"
+  },
+  {
+   "name": "kolory auta w nowym miejscu nie idą do karty",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) leaves the picture of the same cars laid out at once, whoever came, went and came back in whose place: AssertionError: expected [ …(1066) ] to deeply equal [ …(1066) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "2d07cf822c9fdf35"
+  },
+  {
+   "name": "zapas liczony ze średniego auta zamiast z największego",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 42,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "1bdb441b9076dc00"
+  },
+  {
+   "name": "tekst shadera trzymany na zawsze",
+   "file": "packages/engine/src/npr/cloth-dent.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 42,
+    "failedFiles": [
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-dent.test.ts > the light on the edges of a dent is written into the shader's text once for all the materials that hold it (G-2042): AssertionError: expected '\\nprecision highp float;\\n#if NUM_BON…' to be '\\nprecision highp float;\\n#if NUM_BON…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "a9accd1da75fbfb0"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola G-2042: miejsca nieobjęte przez autora",
+  "mutacje": [
+   {
+    "nazwa": "nazwy wysyłane po klatce zamiast przed",
+    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+    "tekst": "scene.onBeforeRenderObservable.add(() => this.sendNames());",
+    "zamiana": "scene.onAfterRenderObservable.add(() => this.sendNames());",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "indeksy zwykłą tablicą",
+    "plik": "packages/engine/src/renderer/dressing.ts",
+    "tekst": "data.indices = sink.vertexCount > 65535 ? new Uint32Array(sink.indices) : new Uint16Array(sink.indices);",
+    "zamiana": "data.indices = sink.indices;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kolory zwykłą tablicą",
+    "plik": "packages/engine/src/renderer/dressing.ts",
+    "tekst": "data.colors = new Float32Array(sink.colors);",
+    "zamiana": "data.colors = sink.colors;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "miejsce po odległym aucie bez skasowania poziomu lamp",
+    "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+    "tekst": "    m.tail = 1;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "oddane miejsce nie odświeża trójkątów",
+    "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+    "tekst": "    m.offset = null;\n    this.owed.triangles.due = true;",
+    "zamiana": "    m.offset = null;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kolory auta w nowym miejscu nie idą do karty",
+    "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+    "tekst": "[this.owed.vertices, this.owed.colors, this.owed.uvs]) owed.add",
+    "zamiana": "[this.owed.vertices, this.owed.uvs]) owed.add",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zapas liczony ze średniego auta zamiast z największego",
+    "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+    "tekst": "Math.ceil(count * SPARE.share)) * largest",
+    "zamiana": "Math.ceil(count * SPARE.share)) * Math.round(used / Math.max(1, count))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tekst shadera trzymany na zawsze",
+    "plik": "packages/engine/src/npr/cloth-dent.ts",
+    "tekst": "if (dented?.source !== source) dented",
+    "zamiana": "if (!dented) dented",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   }
+  ]
+ }
+}
