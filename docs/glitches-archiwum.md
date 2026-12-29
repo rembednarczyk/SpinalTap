@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2253 Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
+- Ważność: S3 · Zasięg: Grodzka, Rynek, Rybna, Krakowskie Przedmieście, tylko ?look=elewacje
+- Opis: Reguła P3a-3 mówi: na zabytkach stan ściany 0, bez wyjątków. Znacznik zabytku w danych mapy ma tylko część domów, a ok. 70 innych ma adres w rejestrze NID (dopasowanie skryptem autora #2194, przybliżone). Rynek 8 i Archidiakońska 3 są już poprawione w #2194. Naprawa: kurator potwierdza listę adresów, znacznik trafia do danych, test listy. Dwa domy do sprawdzenia: w66286367 (kamienica cukierników) i w66335142 (Dom Słów).
+- Status: naprawione (29.12, 2212 scalony); wcześniej: w PR #2212; wcześniej: w naprawie (29.12); wcześniej: zgłoszone
+- Pakiet właściciela: map + engine
+
 ### G-2225 Pościg Tessen nie widzi zaparkowanych aut
 - Ważność: S3 · Zasięg: auta korporacji w pościgu; radiowóz ma omijanie od #2165 i #2175
 - Opis: Omijanie stojących aut dostał tylko radiowóz. Zgłoszone przez autora paczki radiowozu 28.12, bez pomiaru.
