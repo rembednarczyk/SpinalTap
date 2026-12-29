@@ -161,7 +161,7 @@ class Paint(unittest.TestCase):
                 self.assertAlmostEqual(texels(e) / texels(plain), cuts[e.name], 1)
 
     def test_the_shadow_of_a_higher_piece(self):
-        asked = ('przod', 1, .6), ('przod', .5, .8), ('gumka_L', .11, 1), ('gumka_L', 1, .6), ('gumka_L', .05, 1)
+        asked = ('przod', 1, .6), ('przod', .5, .8), ('gumka_L', .11, 1), ('gumka_L', 1, .6), ('gumka_L', .05, 1), ('gumka_L', .4, .870)
         made = [sheet(name, .4, .4) for name, _, _ in asked]
         for e, (_, shade, _) in zip(made, asked):
             e.shade[:] = shade
