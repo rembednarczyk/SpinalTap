@@ -139,6 +139,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
         ...(look.paint && p.city ? [PAINTED] : []),
         ...(look.dusk ? [DUSK] : []),
         ...(look.neons && p.city ? [NEON] : []),
+        ...(look.neons && look.rooms && p.city ? [KOI_GLOW.define] : []),
         ...(misty(p, look) ? [NEON_AIR] : []),
         ...(figured(p, look) ? [FIGURE_NEON, ...(p.vertexFlags ? [FIGURE_NEON_CROWD] : [])] : []),
         ...(look.wet ? [WET_MIRROR, ...(lite ? [WET_MIRROR_LITE] : [])] : []),

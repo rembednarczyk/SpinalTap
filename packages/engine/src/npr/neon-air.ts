@@ -70,7 +70,11 @@ uniform sampler2D ${NEON_STREET_SAMPLER};
 /** The light on the street at a place of it, linear. */
 vec4 neonOnGround(vec2 at) {
   vec4 l = texture2D(${NEON_STREET_SAMPLER}, at * ${f(1 / F.size)});
+#ifdef KOI_GLOW
   return l * l * ${f(F.most)} + koiGlowOnStreet(at);
+#else
+  return l * l * ${f(F.most)};
+#endif
 }
 
 /** The slabs and joints \`groundPaint\` drew, as a factor: the light lies under them. */

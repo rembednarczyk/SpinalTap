@@ -3,7 +3,7 @@ import { FIGURE_NEON, FIGURE_NEON_CROWD, FigureNeon } from "./figure-neon";
 import { FILM } from "./film-curve";
 import { NEON_FIELD, NeonField, type NeonSolid, within } from "./neon-field";
 import { NEON_AIR, NEON_AIR_LOOK, NEON_AIR_SAMPLER, NEON_STREET_SAMPLER } from "./neon-air";
-import { KoiGlow } from "./koi-glow";
+import { KOI_GLOW, KoiGlow } from "./koi-glow";
 import { NEON, NEON_SAMPLER } from "./neon-look";
 
 /** What of the graphics card writes a block of a texture, which Babylon only takes whole (the tools' types know no WebGL). */
@@ -89,7 +89,7 @@ export class ToonNeon {
       if (gl && m.options.samplers.includes(NEON_SAMPLER)) m.setTexture(NEON_SAMPLER, this.grid!);
       if (gl && m.options.samplers.includes(NEON_STREET_SAMPLER)) m.setTexture(NEON_STREET_SAMPLER, (this.street ??= this.flat("neon-street", field.street, field.cells)));
       m.setVector4("neonAt", this.at);
-      this.koi.apply(m);
+      if (defines.includes(KOI_GLOW.define)) this.koi.apply(m);
     }
     if (!defines.includes(NEON_AIR)) return;
     const per = NEON_FIELD.mist;

@@ -96,7 +96,11 @@ ${KOI_GLOW_GLSL}
 /** The light in the air at a place, linear: its colour times its strength, and its strength. */
 vec4 neonAround(vec3 p) {
   vec4 l = texture(${NEON_SAMPLER}, p * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)}));
+#ifdef KOI_GLOW
   return l * l * ${f(F.most)} + koiGlowOnWall(p);
+#else
+  return l * l * ${f(F.most)};
+#endif
 }
 
 #ifdef FACADE

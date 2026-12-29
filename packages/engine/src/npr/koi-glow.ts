@@ -6,10 +6,12 @@ import type { ShaderMaterial } from "../babylon";
  * in the grid's own terms, so it ends where the neons' light ends and there is no lamp of the scene for it.
  */
 export const KOI_GLOW = {
+  /** The define of the programs that show it: the looks with the neons and with the carp. */
+  define: "KOI_GLOW",
   uniforms: ["koiGlowFrom", "koiGlowTo"],
   /** How far it reaches a wall and the street (m), and how strong it is there next to the grid's. */
-  wall: { reach: 11, power: 0.95 },
-  street: { reach: 9.5, power: 0.95 },
+  wall: { reach: 11, power: 1.6 },
+  street: { reach: 11, power: 2.6 },
   /** Its red and its ice together, linear: the sculpture's coral with some of the ice in it. */
   color: { wall: [1, 0.26, 0.2], street: [1, 0.24, 0.2], ice: [0.25, 0.75, 1] },
 } as const;
@@ -19,6 +21,7 @@ const vec = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
 const G = KOI_GLOW;
 
 export const KOI_GLOW_GLSL = /* glsl */ `
+#ifdef KOI_GLOW
 /** The fish of light: a place by its nose and its strength, one by its tail. */
 uniform vec4 koiGlowFrom;
 uniform vec4 koiGlowTo;
@@ -40,6 +43,7 @@ vec4 koiGlowOnStreet(vec2 at) {
   vec2 line = koiGlowTo.xz - koiGlowFrom.xz;
   return koiGlowBy(vec3(at.x - koiGlowFrom.x, 0.0, at.y - koiGlowFrom.z), vec3(line.x, 0.0, line.y), ${f(G.street.reach)}, ${f(G.street.power)}, ${vec(G.color.street)});
 }
+#endif
 `;
 
 type Three = readonly [number, number, number];
