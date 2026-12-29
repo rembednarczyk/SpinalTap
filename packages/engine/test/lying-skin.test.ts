@@ -52,8 +52,7 @@ describe("the skin of one lying is on the ground (G-2193)", () => {
     const d = await lying(cast, way);
     const { low, rest, trunk, boot, of } = lowest(d);
     expect(rest, `into it, ${of}`).toBeGreaterThan(-0.03);
-    // Knocked out, the left hand by the hip of a broad figure is still in it by the thumb: the arms' poses stay as they were.
-    expect(low, `the left hand into it, ${of}`).toBeGreaterThan(way === "prone" ? -0.055 : -0.03);
+    expect(low, `the left hand into it, ${of}`).toBeGreaterThan(-0.03);
     expect(low, "over it").toBeLessThan(0.03);
     // Not held up by its hands or its boots.
     expect(trunk, "the trunk over it").toBeLessThan(0.05);
