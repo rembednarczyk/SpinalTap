@@ -50,6 +50,16 @@ describe("the glow layer's list", () => {
     expect(long[0]![0]).toBeGreaterThan(0);
     expect(long).toEqual(Array.from({ length: 5 }, () => [long[0]![0], 0]));
   });
+
+  it.each<[string, PropDescriptor]>([["bag", { kind: "loot", style: "bag", best: null }], ["pool", { kind: "water", size: { x: 4, y: 0.1, z: 4 } }]])("loses only the one of two that is taken: a %s", (_, view) => {
+    const { r, stage, listed } = world();
+    const [bare, meshes] = [listed().length, stage.scene.meshes.length];
+    for (const id of [7, 8]) r.spawn(id as EntityId, view, at(koi.center));
+    const [both, drawn] = [listed().length - bare, stage.scene.meshes.length - meshes];
+    expect(drawn).toBeGreaterThan(0);
+    const left = [7, 8].map((id) => (r.despawn(id as EntityId), [listed().length - bare, stage.scene.meshes.length - meshes]));
+    expect(left).toEqual([[both / 2, drawn / 2], [0, 0]]);
+  });
 });
 
 /** Is there a house or the ground at the place, as the game asks (`MapCitySlot.sight`)? */
@@ -81,6 +91,26 @@ describe("the glow of Neon Koi's carp", () => {
       expect(from(x, room.bottom + 1.6, z)[0], `${x} ${z}`).toBe(false);
     }
     expect(from(315, 1.6, -80)).toEqual(deptak);
+  });
+
+  it("is touched only when what is seen changes, and a prop that does not glow is not asked about", () => {
+    const { r, stage, from } = hung();
+    r.spawn(8 as EntityId, { kind: "block", size: { x: 1, y: 1, z: 1 }, material: "concrete" }, at({ x: 315, y: 0.5, z: -84 }));
+    from(315, 1.6, -80);
+    let [touched, asked] = [0, 0];
+    for (const f of ["addIncludedOnlyMesh", "removeIncludedOnlyMesh"] as const) {
+      const own = stage.glow[f].bind(stage.glow);
+      stage.glow[f] = (m) => (touched++, own(m));
+    }
+    const look = (seen: boolean) => (_: Vector3, to: Vector3): boolean => {
+      if (to.y < 1) asked++;
+      return !seen;
+    };
+    expect(from(317, 1.6, -80, look(true))).toEqual([true, true]);
+    expect(touched).toBe(0);
+    expect(from(315, 1.6, -80, look(false))).toEqual([false, false]);
+    expect(touched).toBeGreaterThan(0);
+    expect(asked).toBe(0);
   });
 
   it("is judged by itself: the sign under the eaves may be hidden and the carp over them not, and the other way round", () => {
