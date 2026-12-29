@@ -1,0 +1,354 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/lzejsza-r2.json",
+ "ref": "HEAD",
+ "sha": "62a0c54f48d264c9e1d4100f97b068b18fdb780d",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "kreska: pyta zły kafel",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the whole painted line art over its tiles leaves the ink out in the very pixels of a tile on one plane, the shade in those of one with no floor, and draws the rest as without tiles: AssertionError: 4, 4, step 1: expected 0.04223225815062853 to be close to 0.35208000000000006, received difference is 0.3098477418493715, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "1b61a1da9196f7e1"
+  },
+  {
+   "name": "kreska: kafel bez podłogi zamiast płaskiego",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the whole painted line art over its tiles leaves the ink out in the very pixels of a tile on one plane, the shade in those of one with no floor, and draws the rest as without tiles: AssertionError: 4, 4, step 1: expected 0.04223225815062853 to be close to 0.35208000000000006, received difference is 0.3098477418493715, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "5fcfa59a18c7ed96"
+  },
+  {
+   "name": "kreska: każdy kafel płaski",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the whole painted line art over its tiles leaves the ink out in the very pixels of a tile on one plane, the shade in those of one with no floor, and draws the rest as without tiles: AssertionError: 24, 0, step 1: expected 0.48247999999999996 to be close to 0.05585878966485547, received difference is 0.4266212103351445, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "7d1b9fb47435ff06"
+  },
+  {
+   "name": "kreska: nie pyta kafla",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the whole painted line art over its tiles leaves the ink out in the very pixels of a tile on one plane, the shade in those of one with no floor, and draws the rest as without tiles: AssertionError: 4, 4, step 1: expected 0.04223225815062853 to be close to 0.35208000000000006, received difference is 0.3098477418493715, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "81a5b8acc1d097fb"
+  },
+  {
+   "name": "kreska: normalna sąsiedniego piksela",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the whole painted line art over its tiles leaves the ink out in the very pixels of a tile on one plane, the shade in those of one with no floor, and draws the rest as without tiles: AssertionError: 26, 0, step 1: expected 0.49552 to be close to 0.05722144281627811, received difference is 0.4382985571837219, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "64d6c0558602bc82"
+  },
+  {
+   "name": "kreska: na scenie bez cienia",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the whole painted line art over its tiles leaves the ink out in the very pixels of a tile on one plane, the shade in those of one with no floor, and draws the rest as without tiles: AssertionError: 0, 0, step 1: expected 0.5 to be close to 0.326, received difference is 0.174, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "d7c676e2077319d3"
+  },
+  {
+   "name": "kreska: znak postaci i światła nieważny",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the whole painted line art over its tiles leaves the ink out in the very pixels of a tile on one plane, the shade in those of one with no floor, and draws the rest as without tiles: AssertionError: 18, 0, step 1: expected 0.05177083021058737 to be close to 0.44336, received difference is 0.3915891697894126, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "934d2338ab1bb6ef"
+  },
+  {
+   "name": "cień: kafel płaski zamiast bez podłogi",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the hard step of the shade in the line art is the same under the painted ink, and reads nothing where its tile says no floor is near: AssertionError: expected { share: 0.9999750006249845, …(2) } to deeply equal { share: +0, reads: {}, plain: +0 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "bd937d049592d884"
+  },
+  {
+   "name": "kreska: pierścienie średniej ręki zamiast najcięższej",
+   "file": "packages/engine/src/npr/painted-ink.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/painted-ink.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/painted-ink.test.ts > the painted ink (ADR-0143) asks no ring where all of the heaviest hand's lie on one plane, and all of them where one does not (ADR-0079): AssertionError: expected [ true, true, false, +0 ] to deeply equal [ true, true, true, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "e8d5053f8a8330aa"
+  },
+  {
+   "name": "koszt=moc: długie okna",
+   "file": "packages/app/src/city-cost.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/app/test/city-cost-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-start.test.ts > the run of the full look's parts on its pages measures the ink without a loading, then a page a look, and tells what each part costs: AssertionError: expected 308780 to be less than 192940"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/city-cost-start.test.ts"
+   ],
+   "key": "7757088deb5d6f0c"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Kreska malowana pyta kafel (ADR-0079): shadery kafli i ich podłączenie",
+  "mutacje": [
+   {
+    "nazwa": "kreska: pyta zły kafel",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "reach = reachHere(texel);",
+    "zamiana": "reach = reachHere(texel * 2.0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reads.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kreska: kafel bez podłogi zamiast płaskiego",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "paintedInk(shaded, base.a, normalAt(vUV), d, reach.x)",
+    "zamiana": "paintedInk(shaded, base.a, normalAt(vUV), d, reach.y * 9.0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reads.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kreska: każdy kafel płaski",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "paintedInk(shaded, base.a, normalAt(vUV), d, reach.x)",
+    "zamiana": "paintedInk(shaded, base.a, normalAt(vUV), d, 9.0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reads.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kreska: nie pyta kafla",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "reach = reachHere(texel);",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reads.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kreska: normalna sąsiedniego piksela",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "paintedInk(shaded, base.a, normalAt(vUV), d, reach.x)",
+    "zamiana": "paintedInk(shaded, base.a, normalAt(vUV + texel), d, reach.x)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reads.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kreska: na scenie bez cienia",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "paintedInk(shaded, base.a, normalAt(vUV), d, reach.x)",
+    "zamiana": "paintedInk(base.rgb, base.a, normalAt(vUV), d, reach.x)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reads.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kreska: znak postaci i światła nieważny",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "paintedInk(shaded, base.a, normalAt(vUV), d, reach.x)",
+    "zamiana": "paintedInk(shaded, 1.0, normalAt(vUV), d, reach.x)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reads.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cień: kafel płaski zamiast bez podłogi",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "if (reach.y > 0.0) return 0.0;",
+    "zamiana": "if (reach.x > 0.0) return 0.0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reads.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kreska: pierścienie średniej ręki zamiast najcięższej",
+    "plik": "packages/engine/src/npr/painted-ink.ts",
+    "tekst": "inkWeight(d, 1.0)",
+    "zamiana": "inkWeight(d, 0.5)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/painted-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "koszt=moc: długie okna",
+    "plik": "packages/app/src/city-cost.ts",
+    "tekst": "params.run === \"card\" || params.run === \"power\" ? CARD_TIMES",
+    "zamiana": "params.run === \"card\" ? CARD_TIMES",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/city-cost-start.test.ts"
+    ]
+   }
+  ]
+ }
+}
