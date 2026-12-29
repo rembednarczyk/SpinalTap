@@ -5,7 +5,6 @@ import { createReputation } from "@seki/core";
 import { GameUi, type TradeItemVm, type TradeVm, type UiIntents, type UiState, createUiStore } from "../src";
 
 const intents = (): UiIntents => ({
-  partFailed: vi.fn(),
   newGame: vi.fn(),
   retryLoading: vi.fn(),
   resume: vi.fn(),

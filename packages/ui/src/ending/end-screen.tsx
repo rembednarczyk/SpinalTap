@@ -3,7 +3,6 @@ import { isMessageKey } from "../i18n/t";
 import { useT } from "../i18n/use-t";
 import type { EndScreenIntents } from "../intents";
 import { TrapWindow } from "../menus/focus-trap";
-import { toNotice } from "../menus/use-screen-nav";
 import type { EndScreenVm } from "../store/end-screen-vm";
 import { useEndScreenIntents, useUi } from "../use-ui";
 import "./end-screen.css";
@@ -13,7 +12,6 @@ const useCloseKeys = (open: boolean, intents: EndScreenIntents) => {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === "ArrowUp" && toNotice()) e.preventDefault();
       if (e.code !== "Escape" && e.code !== "Enter" && e.code !== "NumpadEnter") return;
       // A focused button would click on Enter too, and close twice.
       e.preventDefault();

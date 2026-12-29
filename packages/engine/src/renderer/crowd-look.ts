@@ -47,7 +47,10 @@ export const BOTTOMS = ["#15171c", "#23262d", "#33302b", "#2a3340", "#4a4e57", "
 const SHOES = ["#0e0f12", "#2a2522", "#d8d8d8", "#5a2a22", "#1a1f2a"] as const;
 export const ACCENTS = ["#ff3d8b", "#5ff2ff", "#ffbf4a", "#9a7dff", "#59ff9b", "#ff6a3d"] as const;
 const UMBRELLAS = ["#d9e3ea", "#d9e3ea", "#c23b4f", "#15171d", "#2f5f8a", "#e0b24a", "#5a2a6a", "#1f4a3a"] as const;
-export const BAGS = ["#1a1c21", "#3b2f25", "#5a1f2a", "#2a3a4a"] as const;
+/** The backpack's colours, in the order of the rows of its picture (`tools/blender/garments/plecak/palety.json`): black, brown, cherry, navy, graphite, cognac. */
+export const PACK_COLOURS = ["#1a1c21", "#3b2f25", "#5a1f2a", "#2a3a4a", "#45474d", "#7a4a2a"] as const;
+/** Those the city's people carry: the graphite is Nao's alone. */
+export const BAGS = PACK_COLOURS.filter((c) => c !== "#45474d");
 
 /**
  * A small, fast generator over the seed (mulberry32 from `@seki/core`): looks never touch any other randomness.

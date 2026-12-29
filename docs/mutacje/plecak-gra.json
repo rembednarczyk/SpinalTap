@@ -1,0 +1,846 @@
+{
+  "opis": "Plecak z generatora w grze (G-2149): progi wersji z obu stron, kolory i ciała, plik i jego zegar, wspólne bufory, miejsca podłączenia (cień, skaner, pula, start gry) i mniejsze kopie obrazka.",
+  "testy": [
+    "packages/engine/test/backpack.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "próg 14 -> 7 m",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "export const PACK_LEVELS = [14, 32, 63] as const;",
+      "zamiana": "export const PACK_LEVELS = [7, 32, 63] as const;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "próg 14 -> 28 m",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "export const PACK_LEVELS = [14, 32, 63] as const;",
+      "zamiana": "export const PACK_LEVELS = [28, 32, 63] as const;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "próg 32 -> 16 m",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "export const PACK_LEVELS = [14, 32, 63] as const;",
+      "zamiana": "export const PACK_LEVELS = [14, 16, 63] as const;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "próg 32 -> 60 m",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "export const PACK_LEVELS = [14, 32, 63] as const;",
+      "zamiana": "export const PACK_LEVELS = [14, 60, 63] as const;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "próg 63 -> 40 m",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "export const PACK_LEVELS = [14, 32, 63] as const;",
+      "zamiana": "export const PACK_LEVELS = [14, 32, 40] as const;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "próg 63 -> 189 m",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "export const PACK_LEVELS = [14, 32, 63] as const;",
+      "zamiana": "export const PACK_LEVELS = [14, 32, 189] as const;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "próg od, nie po",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "metres >= from",
+      "zamiana": "metres > from",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "rząd obrazka x0,5",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "const ROW = 80 / 512;",
+      "zamiana": "const ROW = 40 / 512;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "rząd obrazka x3",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "const ROW = 80 / 512;",
+      "zamiana": "const ROW = 240 / 512;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "dziecko z krojem dorosłego",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "  if (child) return \"child\";\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts",
+        "packages/engine/test/backpack-wear.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ganger i kaito bez swojego kroju",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "if (file === \"ganger\" || file === \"kaito\") return file;",
+      "zamiana": "if (file === \"ganger\") return file;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kobieta bez kroju mori",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "\"mori\", ",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kobieta bez kroju base-female",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "\"base-female\", ",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "seki z krojem mężczyzny",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "\"base-female\", \"seki\"]",
+      "zamiana": "\"base-female\"]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "plik z parametrem adresu",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "\\.\\w+(?:[?#].*)?$/",
+      "zamiana": "\\.\\w+$/",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "najdalszy kolor zamiast najbliższego",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "Math.min(...off)",
+      "zamiana": "Math.max(...off)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kolor bez kwadratu",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "(v - own[i]!) ** 2",
+      "zamiana": "(v - own[i]!)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez zegara pliku",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "if (this.file || this.retries.waits(PACK_URL))",
+      "zamiana": "if (this.file)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zegar pliku nie wie, że przyszedł",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "        this.retries.loaded(PACK_URL);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "drugie pobranie w trakcie pierwszego",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "this.coming ??= this.read()",
+      "zamiana": "this.coming = this.read()",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odległość bez miejsca kamery",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "mesh.getAbsolutePosition().subtract(camera.globalPosition).length()",
+      "zamiana": "mesh.getAbsolutePosition().length()",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "przybliżenie celownika bez wpływu",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": " * lookScaleFor(camera.fov)",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez kamery najdalsza wersja",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "lookScaleFor(camera.fov)) : 0;",
+      "zamiana": "lookScaleFor(camera.fov)) : 3;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wersja przeliczana co klatkę zawsze ta sama",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "      if (now === level) return;",
+      "zamiana": "      return;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts",
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "na skórze innej niż ciało",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": " && /body/i.test(m.name)",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "dwie kości na punkt",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "mesh.numBoneInfluencers = 4;",
+      "zamiana": "mesh.numBoneInfluencers = 2;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "strona trójkątów",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "      mesh.sideOrientation = body.sideOrientation;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez rodzica",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "      mesh.parent = body.parent;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez położenia",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "      mesh.position.copyFrom(body.position);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez obrotu z pliku",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "body.rotationQuaternion?.clone() ?? null",
+      "zamiana": "null",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez obrotu",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "      mesh.rotation.copyFrom(body.rotation);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez skali",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "      mesh.scaling.copyFrom(body.scaling);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "klikalny",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "mesh.isPickable = false;",
+      "zamiana": "mesh.isPickable = true;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "materiał postaci",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "this.file.texture, \"pack\"",
+      "zamiana": "this.file.texture, \"importedCharacter\"",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bryła bez zapasu na ruch",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "      roomToMove(mesh);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez zgłoszenia siatki",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "      on.onMesh(mesh);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "z bliska przez pierwszą klatkę",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "      on.onMesh(mesh);\n      show();",
+      "zamiana": "      on.onMesh(mesh);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "plik przychodzi do tego, kto zdjął",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "if (!off) put();",
+      "zamiana": "put();",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zakładanie nie próbuje drugi raz",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "while (!this.file && !off)",
+      "zamiana": "if (!this.file && !off)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zdjęty plecak zostaje",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "        mesh?.dispose();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zdjęty plecak wciąż widać w wyniku",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "        mesh?.dispose();\n        mesh = null;",
+      "zamiana": "        mesh?.dispose();",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zakres rysowania z poprzedniej wersji",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "    mesh.releaseSubMeshes();\n    new SubMesh(0, 0, mesh.getTotalVertices(), 0, mesh.getTotalIndices(), mesh);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bryła liczona od nowa przy wersji",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "if (boxed) mesh",
+      "zamiana": "if (!boxed) mesh",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bufory z innego koloru",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "`${on.body}-L${level}-${row}`",
+      "zamiana": "`${on.body}-L${level}`",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bufory z innego ciała",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "`${on.body}-L${level}-${row}`",
+      "zamiana": "`L${level}-${row}`",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "każdy ma własne bufory",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "    known.set(key, geometry);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bufory zwolnione użyte drugi raz",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "had && !had.isDisposed()",
+      "zamiana": "had",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "normalne nie z pliku",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "VertexBuffer.NormalKind, piece.normals",
+      "zamiana": "VertexBuffer.NormalKind, piece.positions",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez wersji w pliku",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "pieces.get(`${on.body}-L${level}`)",
+      "zamiana": "pieces.get(`${on.body}-L0`)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts",
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kość bez odpowiednika na biodrach",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "names.indexOf(\"J_Bip_C_UpperChest\")",
+      "zamiana": "0",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "obce ciało bez przesunięcia",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "positions[Math.floor(i / 4) * 3 + k]! += by[k]! * piece.weights[i]!;",
+      "zamiana": "positions[Math.floor(i / 4) * 3 + k]! += 0;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "obrazek znika z plikiem",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "      container.textures.splice(0, container.textures.length, ...container.textures.filter((t) => t !== texture));\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "plik zostaje w scenie",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "      container.dispose();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "półka na każde pytanie",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "shelves.set(scene, (shelf = new PackShelf(scene)))",
+      "zamiana": "(shelf = new PackShelf(scene))",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts",
+        "packages/engine/test/backpack-wear.test.ts"
+      ]
+    },
+    {
+      "nazwa": "skaner bez plecaka",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": ", ...(pack ? [pack] : [])]",
+      "zamiana": "]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack-wear.test.ts"
+      ]
+    },
+    {
+      "nazwa": "plecak nie ze startem gry",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "    if (files.length > 0) void packShelfOf(this.deps.scene).load();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/model-background-load.test.ts",
+        "packages/engine/test/backpack-wear.test.ts"
+      ]
+    },
+    {
+      "nazwa": "plecak ze startem bez postaci",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "if (files.length > 0) void",
+      "zamiana": "void",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack-wear.test.ts"
+      ]
+    },
+    {
+      "nazwa": "model z puli nie czeka",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": " && packs?.ready !== false",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack-wear.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nowy model nie czeka",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "NO_DONORS, packs?.load()]",
+      "zamiana": "NO_DONORS]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack-wear.test.ts"
+      ]
+    },
+    {
+      "nazwa": "każdy czeka na plecak",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "wearing.look.accessories.some((a) => a.id === \"bag\") ? packShelfOf(this.deps.scene) : null",
+      "zamiana": "packShelfOf(this.deps.scene)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack-wear.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wygląd bez pliku",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "choice.pool, armed, spec.url)",
+      "zamiana": "choice.pool, armed)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack-wear.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ubranie bez pliku",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": ", rig, model, url: at.url }",
+      "zamiana": ", rig, model }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack-wear.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez cienia i zanikania",
+      "plik": "packages/engine/src/renderer/model-dress.ts",
+      "tekst": "onMesh: (m) => ctx.addCaster?.(m)",
+      "zamiana": "onMesh: () => undefined",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack-wear.test.ts"
+      ]
+    },
+    {
+      "nazwa": "dziecko nierozpoznane",
+      "plik": "packages/engine/src/renderer/model-dress.ts",
+      "tekst": "v.leggings !== null",
+      "zamiana": "false",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack-wear.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kolor nie z wyglądu",
+      "plik": "packages/engine/src/renderer/model-dress.ts",
+      "tekst": "color: bag.color",
+      "zamiana": "color: \"#1a1c21\"",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack-wear.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wersja nie idzie za kamerą",
+      "plik": "packages/engine/src/renderer/model-dress.ts",
+      "tekst": "    pack?.follow();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez klatek dla samego plecaka",
+      "plik": "packages/engine/src/renderer/model-dress.ts",
+      "tekst": "cane || skirt || pack ?",
+      "zamiana": "cane || skirt ?",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "po zdjęciu wyglądu zostaje",
+      "plik": "packages/engine/src/renderer/model-dress.ts",
+      "tekst": "      pack?.takeOff();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts",
+        "packages/engine/test/backpack-wear.test.ts"
+      ]
+    },
+    {
+      "nazwa": "mori z plecakiem",
+      "plik": "packages/engine/src/renderer/model-variant.ts",
+      "tekst": "armed || /(^|\\/)mori\\.\\w+$/.test(url)",
+      "zamiana": "armed",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/model-variants.test.ts",
+        "packages/engine/test/backpack-wear.test.ts"
+      ]
+    },
+    {
+      "nazwa": "memori jak mori",
+      "plik": "packages/engine/src/renderer/model-variant.ts",
+      "tekst": "/(^|\\/)mori",
+      "zamiana": "/mori",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/model-variants.test.ts"
+      ]
+    },
+    {
+      "nazwa": "uzbrojony z plecakiem",
+      "plik": "packages/engine/src/renderer/model-variant.ts",
+      "tekst": "armed || /(^|",
+      "zamiana": "/(^|",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/model-variants.test.ts"
+      ]
+    },
+    {
+      "nazwa": "grafit w mieście",
+      "plik": "packages/engine/src/renderer/crowd-look.ts",
+      "tekst": "PACK_COLOURS.filter((c) => c !== \"#45474d\")",
+      "zamiana": "PACK_COLOURS",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kolory w innej kolejności niż rzędy",
+      "plik": "packages/engine/src/renderer/crowd-look.ts",
+      "tekst": "\"#45474d\", \"#7a4a2a\"] as const",
+      "zamiana": "\"#7a4a2a\", \"#45474d\"] as const",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts",
+        "packages/engine/test/backpack-wear.test.ts"
+      ]
+    },
+    {
+      "nazwa": "plecak bez pliku KTX2",
+      "plik": "packages/engine/src/renderer/model-ktx2.ts",
+      "tekst": "(\\.vrm|\\/garments\\/backpack\\.glb)",
+      "zamiana": "(\\.vrm)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/model-ktx2.test.ts"
+      ]
+    },
+    {
+      "nazwa": "każdy backpack.glb w KTX2",
+      "plik": "packages/engine/src/renderer/model-ktx2.ts",
+      "tekst": "\\/garments\\/backpack",
+      "zamiana": "backpack",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/model-ktx2.test.ts"
+      ]
+    },
+    {
+      "nazwa": "światło brzegu 0,05 -> 0,025",
+      "plik": "packages/engine/src/npr/presets.ts",
+      "tekst": "pack: { base: \"#ffffff\", ...CHAR, rimStrength: 0.05 }",
+      "zamiana": "pack: { base: \"#ffffff\", ...CHAR, rimStrength: 0.025 }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "światło brzegu 0,05 -> 0,15",
+      "plik": "packages/engine/src/npr/presets.ts",
+      "tekst": "pack: { base: \"#ffffff\", ...CHAR, rimStrength: 0.05 }",
+      "zamiana": "pack: { base: \"#ffffff\", ...CHAR, rimStrength: 0.15 }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "mipmapy w KTX2 wyłączone",
+      "plik": "tools/mesh-tools/src/ktx2/encode.ts",
+      "tekst": "generateMipmap: mipmaps",
+      "zamiana": "generateMipmap: false",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/mesh-tools/test/ktx2.test.ts"
+      ]
+    },
+    {
+      "nazwa": "mipmapy zawsze",
+      "plik": "tools/mesh-tools/src/ktx2/encode.ts",
+      "tekst": "format, mipmaps = false }",
+      "zamiana": "format, mipmaps = true }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/mesh-tools/test/ktx2.test.ts"
+      ]
+    },
+    {
+      "nazwa": "filtr 9984 -> 9985",
+      "plik": "tools/mesh-tools/src/ktx2/glb.ts",
+      "tekst": ">= 9984",
+      "zamiana": ">= 9985",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/mesh-tools/test/ktx2.test.ts"
+      ]
+    },
+    {
+      "nazwa": "filtr 9984 -> 9983",
+      "plik": "tools/mesh-tools/src/ktx2/glb.ts",
+      "tekst": ">= 9984",
+      "zamiana": ">= 9983",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/mesh-tools/test/ktx2.test.ts"
+      ]
+    },
+    {
+      "nazwa": "obrazek innej tekstury",
+      "plik": "tools/mesh-tools/src/ktx2/glb.ts",
+      "tekst": "t.source === image && ",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/mesh-tools/test/ktx2.test.ts"
+      ]
+    },
+    {
+      "nazwa": "podgląd bez ubrań",
+      "plik": "tools/character-preview/src/site.ts",
+      "tekst": "(map|garments)",
+      "zamiana": "(map)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/site.test.ts"
+      ]
+    }
+  ]
+}

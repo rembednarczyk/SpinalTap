@@ -1,5 +1,4 @@
 import type { AttributeId, BreachDaemonId, CyberwareId, CyberwareSlot, DifficultyProfile, EquipSlot, ItemRef, MetroStationId, ModSlot, PerkId, QuickhackSlotInput, ShopItemId } from "@seki/core";
-import type { UiPartId } from "./parts/part-ids";
 import type { CharacterTab, GraphicsEffectId, RadioStationId, SettingsVm } from "./store/ui-store";
 
 /** Where the 3D preview of the character screen is drawn, in CSS pixels of the page. */
@@ -27,12 +26,6 @@ export interface SessionIntents {
   /** The list of saves could not be read: read it again (G-1878). */
   refreshSlots(): void;
   quitToTitle(): void;
-}
-
-/** The parts of the page, each behind its own error boundary (G-2190). */
-export interface PartIntents {
-  /** An error took `part` off the page: what it showed closes, so nothing out of sight keeps the controls or the clock. */
-  partFailed(part: UiPartId): void;
 }
 
 /** The start saves of the new game's setup (ADR-0082): a game begun further on than a new one. */
@@ -188,7 +181,6 @@ export interface HackIntents {
  * Implemented by the app composition root; components take only their part (ADR-0031).
  */
 export type UiIntents = SessionIntents &
-  PartIntents &
   StartSaveIntents &
   DialogueIntents &
   ShopIntents &

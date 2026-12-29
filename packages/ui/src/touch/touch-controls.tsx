@@ -84,6 +84,7 @@ const toCorner = (spread: number, origin: string) => (spread < 1 ? { transform: 
 const TopBar = ({ spread }: { spread: number }) => {
   const t = useT();
   const phone = usePhoneIntents();
+  const session = useSessionIntents();
   const toggleCharacter = useUi((s) => s.toggleCharacter);
   const unread = useUi((s) => s.phone.unread);
   // Points left to spend (ADR-0059, stage 7) wear a badge, like the phone's unread messages, and
@@ -103,29 +104,12 @@ const TopBar = ({ spread }: { spread: number }) => {
       <button type="button" className="touch__btn touch__btn--small touch__btn--phone" aria-label={t("touch.phone")} data-testid="touch-phone" onClick={() => phone.openPhone()}>
         ☏{unread > 0 && <span className="touch__badge">{unread}</span>}
       </button>
-      <PauseButton />
+      <button type="button" className="touch__btn touch__btn--small" aria-label={t("touch.pause")} onClick={() => session.pause()}>
+        II
+      </button>
     </div>
   );
 };
-
-const PauseButton = () => {
-  const t = useT();
-  const session = useSessionIntents();
-  return (
-    <button type="button" className="touch__btn touch__btn--small" aria-label={t("touch.pause")} data-testid="touch-pause" onClick={() => session.pause()}>
-      II
-    </button>
-  );
-};
-
-/** In place of a pad that will not draw (G-2190): the pause, a phone's only way to the save and out of the game. */
-export const TouchPause = () => (
-  <div className="touch ui-layer ui-layer--touch">
-    <div className="touch__top">
-      <PauseButton />
-    </div>
-  </div>
-);
 
 /**
  * On-screen gamepad for phones and tablets (ADR-0035): floating move stick on the left,
