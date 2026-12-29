@@ -28,6 +28,8 @@ for (let n = 1; n <= 3; n++) {
   if (n === 3) return { stan: 'obraz nieprzyjęty po trzech ocenach, rozstrzyga użytkownik', r, o }
   r = await szkic(n + 1, `Obraz istnieje; popraw to, co wskazała ocena, nic ponad to: ${JSON.stringify(o)}.`)
 }
+// Próba do pokazania użytkownikowi: domknięcie dopiero po jego decyzji.
+if (a.tylko_obraz) return { id: a.id, stan: 'obraz przyjęty, film do użytkownika', r, o }
 log('Obraz przyjęty, teraz testy raz')
 const domknij = (x) => praca(`Etap DOMKNIĘCIE. ${ZAKRES} Worktree ${W}. ${RES} Obraz jest przyjęty. ${x} Zrób raz: testy progów z obu stron i miejsc podłączenia, plik mutacji docs/mutacje/${a.mutacje}.json, mutacje według ${S}/mutacje-ci.md (przeczytaj najpierw), pnpm gates, pomiary kosztu z briefu, opis ${S}/${a.opis}, wiersz w ADR-ze, changelog.d. Nie kończ, dopóki każda bramka nie da wyniku.`, { label: 'domknięcie', phase: 'Domknięcie', agentType: autor })
 // Uwagi przyjętej oceny idą do domknięcia (29.12): bez tego drobne wady zostawały w obrazie.

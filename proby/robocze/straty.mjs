@@ -9,7 +9,7 @@ const pct = (a, k) => { a = [...a].sort((x, y) => x - y); return a.length ? a[Ma
 const all = {};
 for (const dirn of ["Action Adventure Pack", "Female Locomotion Pack"]) for (const f of readdirSync(`/root/mixamo/${dirn}`)) {
   if (f.startsWith("X Bot")) continue;
-  const buf = readFileSync(`/root/mixamo/${dirn}/${f}`); const g = new FBXLoader().parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), "");
+  const buf = readFileSync(`/root/mixamo/${dirn}/${f}`); let g; try { g = new FBXLoader().parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), ""); } catch (e) { console.log(f, "NIECZYTELNY", buf.length); continue; }
   const N = {}; g.traverse((o) => { const n = o.name.replace(/^mixamorig/, ""); N[n] ??= o; }); g.updateMatrixWorld(true);
   const B = {}; for (const k in N) B[k] = { w: wq(N[k]), l: N[k].quaternion.clone() };
   const rest = {}; for (const s of ["Left", "Right"]) { const T = new Q().setFromUnitVectors(dir(N[s + "Arm"], N[s + "ForeArm"]), down); rest[s] = T.multiply(B[s + "Hand"].w); }
