@@ -1,3 +1,300 @@
+diff --git a/docs/mutacje/interfejs-po-bledzie.json b/docs/mutacje/interfejs-po-bledzie.json
+index bd981cb1e..30389a792 100644
+--- a/docs/mutacje/interfejs-po-bledzie.json
++++ b/docs/mutacje/interfejs-po-bledzie.json
+@@ -199,33 +199,6 @@
+     "packages/app/test/broken-step-session.test.ts"
+    ]
+   },
+-  {
+-   "nazwa": "G-2190: autozapis bez całej klatki",
+-   "plik": "packages/app/src/controllers/compose.ts",
+-   "tekst": "!s.pictureLost() && ",
+-   "zamiana": "",
+-   "testy": [
+-    "packages/app/test/broken-step-session.test.ts"
+-   ]
+-  },
+-  {
+-   "nazwa": "G-2190: klatka, która padła, nie jest zgłoszona",
+-   "plik": "packages/app/src/game-stop.ts",
+-   "tekst": "    session.pictureLost = true;\n",
+-   "zamiana": "",
+-   "testy": [
+-    "packages/app/test/game-stop.test.tsx"
+-   ]
+-  },
+-  {
+-   "nazwa": "G-2190: cała klatka nie zwalnia autozapisu",
+-   "plik": "packages/app/src/game-stop.ts",
+-   "tekst": "    session.pictureLost = false;\n",
+-   "zamiana": "",
+-   "testy": [
+-    "packages/app/test/game-stop.test.tsx"
+-   ]
+-  },
+   {
+    "nazwa": "G-2190: polecenia bez pilnowania",
+    "plik": "packages/app/src/intents.ts",
+@@ -405,6 +378,258 @@
+    "testy": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ]
++  },
++  {
++   "nazwa": "G-2190: zapis w kroku, przed obrazem",
++   "plik": "packages/app/src/session-loop.ts",
++   "tekst": "    c.autosave.step();\n",
++   "zamiana": "    c.autosave.step();\n    c.autosave.drawn(true);\n",
++   "testy": [
++    "packages/app/test/game-stop.test.tsx"
++   ]
++  },
++  {
++   "nazwa": "G-2190: obraz zgłoszony przed narysowaniem",
++   "plik": "packages/app/src/game-frame.ts",
++   "tekst": "  scene.render();\n",
++   "zamiana": "  session.pictureDrawn();\n  scene.render();\n",
++   "testy": [
++    "packages/app/test/game-stop.test.tsx"
++   ]
++  },
++  {
++   "nazwa": "G-2190: narysowany obraz bez zgłoszenia",
++   "plik": "packages/app/src/game-frame.ts",
++   "tekst": "  session.pictureDrawn();\n",
++   "zamiana": "",
++   "testy": [
++    "packages/app/test/game-stop.test.tsx"
++   ]
++  },
++  {
++   "nazwa": "G-2190: klatka bez miejsca na karcie i tak rysowana",
++   "plik": "packages/app/src/game-frame.ts",
++   "tekst": "  if (paced && !pacer.canDraw) return false;\n",
++   "zamiana": "",
++   "testy": [
++    "packages/app/test/game-stop.test.tsx"
++   ]
++  },
++  {
++   "nazwa": "G-2190: kadr wzorcowy czeka na kartę",
++   "plik": "packages/app/src/game-frame.ts",
++   "tekst": "if (paced && !pacer.canDraw)",
++   "zamiana": "if (!pacer.canDraw)",
++   "testy": [
++    "packages/app/test/game-stop.test.tsx"
++   ]
++  },
++  {
++   "nazwa": "G-2190: karta nie wie o klatce",
++   "plik": "packages/app/src/game-frame.ts",
++   "tekst": "  if (paced) pacer.drawn();\n",
++   "zamiana": "",
++   "testy": [
++    "packages/app/test/game-stop.test.tsx"
++   ]
++  },
++  {
++   "nazwa": "G-2190: kadr wzorcowy liczony na karcie",
++   "plik": "packages/app/src/game-frame.ts",
++   "tekst": "  if (paced) pacer.drawn();\n",
++   "zamiana": "  pacer.drawn();\n",
++   "testy": [
++    "packages/app/test/game-stop.test.tsx"
++   ]
++  },
++  {
++   "nazwa": "G-2190: klatka, która padła, nie jest zgłoszona",
++   "plik": "packages/app/src/game-stop.ts",
++   "tekst": "    session.pictureLost();\n",
++   "zamiana": "",
++   "testy": [
++    "packages/app/test/game-stop.test.tsx"
++   ]
++  },
++  {
++   "nazwa": "G-2190: klatka, która padła, nic nie zmienia w autozapisie",
++   "plik": "packages/app/src/game-session.ts",
++   "tekst": "    this.c.autosave.undrawn();\n",
++   "zamiana": "",
++   "testy": [
++    "packages/app/test/broken-step-session.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2190: ukrycie przed obrazem zapisuje",
++   "plik": "packages/app/src/controllers/autosave-controller.ts",
++   "tekst": "this.deps.airborne() || !this.seen",
++   "zamiana": "this.deps.airborne()",
++   "testy": [
++    "packages/app/test/broken-step-session.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2190: ukrycie nigdy nie zapisuje od razu",
++   "plik": "packages/app/src/controllers/autosave-controller.ts",
++   "tekst": "    this.seen = true;\n",
++   "zamiana": "",
++   "testy": [
++    "packages/app/test/broken-step-session.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2190: wejście do wnętrza bez czekania na obraz",
++   "plik": "packages/app/src/controllers/autosave-controller.ts",
++   "tekst": "      this.seen = false;\n      if (INTERIORS",
++   "zamiana": "      if (INTERIORS",
++   "testy": [
++    "packages/app/test/broken-step-session.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2190: wyjście z wnętrza bez czekania na obraz",
++   "plik": "packages/app/src/controllers/autosave-controller.ts",
++   "tekst": "void (this.seen = false)",
++   "zamiana": "undefined",
++   "testy": [
++    "packages/app/test/broken-step-session.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2190: prośba o zapis bez czekania na obraz",
++   "plik": "packages/app/src/controllers/autosave-controller.ts",
++   "tekst": "    if (trigger !== \"interval\" && trigger !== \"hidden\") this.seen = false;\n",
++   "zamiana": "",
++   "testy": [
++    "packages/app/test/autosave-retry.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2190: odstęp czasu też czeka na obraz",
++   "plik": "packages/app/src/controllers/autosave-controller.ts",
++   "tekst": "trigger !== \"interval\" && trigger !== \"hidden\"",
++   "zamiana": "trigger !== \"hidden\"",
++   "testy": [
++    "packages/app/test/autosave-retry.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2190: nowa gra bez obrazu zapisuje",
++   "plik": "packages/app/src/controllers/autosave-controller.ts",
++   "tekst": "    this.seen = false;\n    this.savedTick",
++   "zamiana": "    this.savedTick",
++   "testy": [
++    "packages/app/test/broken-step-session.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2190: zapis w pauzie",
++   "plik": "packages/app/src/controllers/autosave-controller.ts",
++   "tekst": "    if (!stepping) return;\n",
++   "zamiana": "",
++   "testy": [
++    "packages/app/test/broken-step-session.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2190: pauza zgłoszona jako gra",
++   "plik": "packages/app/src/session-loop.ts",
++   "tekst": "autosave.drawn(this.running)",
++   "zamiana": "autosave.drawn(true)",
++   "testy": [
++    "packages/app/test/broken-step-session.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2190: obraz wstrzymany liczony jak nowy",
++   "plik": "packages/app/src/session-loop.ts",
++   "tekst": "    if (this.current) this.deps",
++   "zamiana": "    this.deps",
++   "testy": [
++    "packages/app/test/broken-step-session.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2190: dotyk bez pauzy po próbach",
++   "plik": "packages/ui/src/game-ui.tsx",
++   "tekst": "<Part id=\"touch\" instead={() => <TouchPause />}>",
++   "zamiana": "<Part id=\"touch\">",
++   "testy": [
++    "packages/app/test/ui-part-session.test.tsx"
++   ]
++  },
++  {
++   "nazwa": "G-2190: pauza dotyku poza swoim miejscem",
++   "plik": "packages/ui/src/touch/touch-controls.tsx",
++   "tekst": "    <div className=\"touch__top\">\n",
++   "zamiana": "    <div>\n",
++   "testy": [
++    "packages/app/test/ui-part-session.test.tsx"
++   ]
++  },
++  {
++   "nazwa": "G-2190: błąd zamykania rzucony z granicy",
++   "plik": "packages/ui/src/parts/part.tsx",
++   "tekst": "      queueMicrotask(() => {\n        throw error;\n      });\n",
++   "zamiana": "      throw error;\n",
++   "testy": [
++    "packages/app/test/ui-part-session.test.tsx"
++   ]
++  },
++  {
++   "nazwa": "G-2190: błąd zamykania przemilczany",
++   "plik": "packages/ui/src/parts/part.tsx",
++   "tekst": "        throw error;\n",
++   "zamiana": "",
++   "testy": [
++    "packages/app/test/ui-part-session.test.tsx"
++   ]
++  },
++  {
++   "nazwa": "G-2190: rozmowa, która padła, bez cofnięcia",
++   "plik": "packages/app/src/controllers/dialogue-controller.ts",
++   "tekst": "    this.interrupt();\n    this.end();",
++   "zamiana": "    this.end();",
++   "testy": [
++    "packages/app/test/ui-part-session.test.tsx"
++   ]
++  },
++  {
++   "nazwa": "G-2190: ekran końca, który padł, obejrzany",
++   "plik": "packages/app/src/session-screen.ts",
++   "tekst": "c.endScreen.closeFailed()",
++   "zamiana": "c.endScreen.closeEndScreen()",
++   "testy": [
++    "packages/app/test/end-screen-load-session.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2190: ekran końca wraca przy każdym kroku",
++   "plik": "packages/app/src/controllers/end-screen-controller.ts",
++   "tekst": "this.undrawn === sim || ",
++   "zamiana": "",
++   "testy": [
++    "packages/app/test/end-screen-load-session.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2190: ekran końca bez oddania sterowania",
++   "plik": "packages/app/src/controllers/end-screen-controller.ts",
++   "tekst": "    this.undrawn = this.deps.sim();\n    this.closeSilently();\n    this.deps.focus.settle();",
++   "zamiana": "    this.undrawn = this.deps.sim();\n    this.closeSilently();",
++   "testy": [
++    "packages/app/test/ui-part-session.test.tsx"
++   ]
++  },
++  {
++   "nazwa": "G-2191: powrót z komunikatu bez fokusu",
++   "plik": "packages/ui/src/menus/use-screen-nav.ts",
++   "tekst": "cameFrom !== document.body) cameFrom.focus();",
++   "zamiana": "cameFrom !== document.body) notice.blur();",
++   "testy": [
++    "packages/app/test/panel-keys-ui.test.tsx"
++   ]
+   }
+  ]
+ }
 diff --git a/packages/app/src/controllers/autosave-controller.ts b/packages/app/src/controllers/autosave-controller.ts
 index 9b16a78ce..1cc17021b 100644
 --- a/packages/app/src/controllers/autosave-controller.ts
@@ -342,7 +639,7 @@ index c7c4c8469..bbf11ff17 100644
    toasts: (_c, ui) => patchUi(ui, { toasts: [] }),
    // Back to the game, from where the next press opens it anew.
 diff --git a/packages/app/test/autosave-retry.test.ts b/packages/app/test/autosave-retry.test.ts
-index 5449aadad..84fb25ddd 100644
+index 5449aadad..d3dca8862 100644
 --- a/packages/app/test/autosave-retry.test.ts
 +++ b/packages/app/test/autosave-retry.test.ts
 @@ -30,6 +30,7 @@ const make = (write: () => Promise<void>) => {
@@ -353,18 +650,74 @@ index 5449aadad..84fb25ddd 100644
      await settle();
    };
    /** Another game under the same controller: a load or a new game. */
+@@ -46,6 +47,29 @@ const maybe = () => (broken ? Promise.reject(FULL) : Promise.resolve());
+ beforeEach(() => void (broken = true));
+ afterEach(() => vi.restoreAllMocks());
+ 
++describe("the page hidden before the picture of what asked for the save (G-2190)", () => {
++  it.each(["quest-step", "quest", "contract", "district", "interior"] as const)("%s: written at that picture", async (trigger) => {
++    broken = false;
++    const g = make(maybe);
++    g.autosave.drawn(true);
++    g.autosave.request(trigger);
++    await g.hide();
++    expect(g.writes).toHaveBeenCalledTimes(0);
++    g.autosave.drawn(true);
++    await settle();
++    expect(g.writes).toHaveBeenCalledTimes(1);
++  });
++
++  it("the interval changes nothing in the picture: the page hiding writes at once", async () => {
++    broken = false;
++    const g = make(maybe);
++    g.autosave.drawn(true);
++    g.autosave.request("interval");
++    await g.hide();
++    expect(g.writes).toHaveBeenCalledTimes(1);
++  });
++});
++
+ describe("an autosave that failed (G-1881)", () => {
+   it("keeps its trigger and tries again after the retry time, not before; one that worked is not repeated", async () => {
+     const g = make(maybe);
 diff --git a/packages/app/test/broken-step-session.test.ts b/packages/app/test/broken-step-session.test.ts
-index ebca9f111..c58ad1e83 100644
+index ebca9f111..d20a905ce 100644
 --- a/packages/app/test/broken-step-session.test.ts
 +++ b/packages/app/test/broken-step-session.test.ts
-@@ -134,6 +134,77 @@ describe("with autosave off (G-2190)", () => {
+@@ -1,10 +1,11 @@
+ import { beforeAll, describe, expect, it } from "vitest";
+ import { STORY_SOURCE } from "@seki/narrative";
+ import { MemorySaveStore, SavePersistence } from "@seki/persistence";
+-import { SIM_HZ } from "@seki/sim";
++import { INTERIORS, SIM_HZ } from "@seki/sim";
+ import { createUiStore, patchUi, translate } from "@seki/ui";
+ import { AUTOSAVE_SLOT } from "../src/controllers/autosave-controller";
+ import { GameSession } from "../src/game-session";
++import type { SessionTiles } from "../src/session-deps";
+ import { CITY_BUILD_MS, FakeRender, buildCity, frame, steps } from "./story-helpers";
+ 
+ /*
+@@ -24,10 +25,10 @@ class CountingStore extends MemorySaveStore {
+ 
+ const flush = () => new Promise((r) => setTimeout(r, 0));
+ 
+-const playing = async () => {
++const playing = async (tiles?: SessionTiles) => {
+   const store = new CountingStore();
+   const ui = createUiStore();
+-  const session = new GameSession({ render: new FakeRender(), audio: { play() {}, stopAll() {} }, persistence: new SavePersistence(store), ui, story: STORY_SOURCE, seed: () => 77, now: () => new Date(2026, 9, 27), autosaveIntervalTicks: INTERVAL });
++  const session = new GameSession({ render: new FakeRender(), audio: { play() {}, stopAll() {} }, persistence: new SavePersistence(store), ui, story: STORY_SOURCE, seed: () => 77, now: () => new Date(2026, 9, 27), autosaveIntervalTicks: INTERVAL, ...(tiles ? { tiles } : {}) });
+   session.newGame();
+   steps(session, 2);
+   session.pageHidden();
+@@ -134,6 +135,95 @@ describe("with autosave off (G-2190)", () => {
  });
  
  describe("the autosave once no picture gets through (G-2190)", () => {
 +  /** A step whose event asks for an autosave, the frame it falls in not drawn yet. */
-+  const ask = (g: Awaited<ReturnType<typeof playing>>, event: "InteriorEntered" | "InteriorLeft") => {
++  const ask = (g: Awaited<ReturnType<typeof playing>>, event: "InteriorEntered" | "InteriorLeft", interiorId = "clinic") => {
 +    g.session.step(frame());
-+    g.session.bus.emit(event, { interiorId: "clinic" });
++    g.session.bus.emit(event, { interiorId });
 +    g.session.step(frame());
 +    g.session.render(0);
 +  };
@@ -386,12 +739,14 @@ index ebca9f111..c58ad1e83 100644
 +    g.session.pictureDrawn();
 +    await flush();
 +    expect(g.store.autos).toBe(2);
-+    expect(JSON.parse((await g.store.get(AUTOSAVE_SLOT))!)).toMatchObject({ tick });
++    const { payload } = JSON.parse((await g.store.get(AUTOSAVE_SLOT))!) as { payload: string };
++    expect(JSON.parse(payload)).toMatchObject({ tick });
 +  });
 +
-+  it.each(["InteriorEntered", "InteriorLeft"] as const)("the page hidden between %s and its first picture: written at that picture, also within the cooldown of places", async (event) => {
++  const SAVELESS = INTERIORS.find((i) => i.autosave === false)!.id;
++  it.each([["InteriorEntered", "clinic"], ["InteriorEntered", SAVELESS], ["InteriorLeft", "clinic"]] as const)("the page hidden between %s (%s) and its first picture: written at that picture, also within the cooldown of places", async (event, interior) => {
 +    const g = await playing();
-+    ask(g, event);
++    ask(g, event, interior);
 +    g.session.pageHidden();
 +    await flush();
 +    expect(g.store.autos).toBe(1);
@@ -419,6 +774,22 @@ index ebca9f111..c58ad1e83 100644
 +    expect(g.store.autos).toBe(2);
 +  });
 +
++  it("the picture held for tiles on their way shows the place before: the save waits for the new one", async () => {
++    const round = { in: true };
++    const g = await playing({ ready: () => round.in, pump: () => {}, stuck: () => [], holds: () => true } as unknown as SessionTiles);
++    g.session.step(frame());
++    g.session.bus.emit("InteriorLeft", { interiorId: "clinic" });
++    round.in = false;
++    g.session.render(0);
++    g.session.pictureDrawn();
++    g.session.pageHidden();
++    await flush();
++    expect(g.store.autos).toBe(1);
++    round.in = true;
++    await g.play(1);
++    expect(g.store.autos).toBe(2);
++  });
++
 +  it("paused, the pictures go on and nothing is written till the game does", async () => {
 +    const g = await playing();
 +    ask(g, "InteriorLeft");
@@ -435,7 +806,7 @@ index ebca9f111..c58ad1e83 100644
    it("the stopped game leaves the last good save as it is, as the page hides or is loaded anew", async () => {
      const g = await playing();
      const good = await g.store.get(AUTOSAVE_SLOT);
-@@ -147,13 +218,15 @@ describe("the autosave once no picture gets through (G-2190)", () => {
+@@ -147,13 +237,15 @@ describe("the autosave once no picture gets through (G-2190)", () => {
  
    it("before it stops too: while the frames throw nothing is written, and what was due goes out after the first whole one", async () => {
      const g = await playing();
@@ -645,7 +1016,7 @@ index 3944cf75a..389759629 100644
    const stopped = (touch = false, before: (p: ReturnType<typeof page>) => void = () => {}) => {
      const p = page(touch);
 diff --git a/packages/app/test/panel-keys-ui.test.tsx b/packages/app/test/panel-keys-ui.test.tsx
-index 085034a4c..10d9360c2 100644
+index 085034a4c..a8e51ab9f 100644
 --- a/packages/app/test/panel-keys-ui.test.tsx
 +++ b/packages/app/test/panel-keys-ui.test.tsx
 @@ -260,6 +260,18 @@ describe("the arrows and the pad come to what stands beside the windows (G-2182)
@@ -656,7 +1027,7 @@ index 085034a4c..10d9360c2 100644
 +    const game = start();
 +    run(() => game.session.intents.openWait());
 +    run(() => patchUi(game.ui, { mapUpdated: true }));
-+    const stop = screen.getByTestId("wait-window").querySelector("button")!;
++    const stop = screen.getByTestId("wait-window").querySelector<HTMLElement>("button:not([disabled])")!;
 +    stop.focus();
 +    pad("ArrowUp");
 +    expect(document.activeElement).toBe(reload());
@@ -667,6 +1038,54 @@ index 085034a4c..10d9360c2 100644
    it("the answers keep up and down, round both ends, with the notice up (G-2191)", () => {
      const game = start();
      run(() => patchUi(game.ui, { mapUpdated: true }));
+diff --git a/packages/app/test/save-refused-session.test.ts b/packages/app/test/save-refused-session.test.ts
+index 3bd146752..15cf6cfbd 100644
+--- a/packages/app/test/save-refused-session.test.ts
++++ b/packages/app/test/save-refused-session.test.ts
+@@ -13,6 +13,11 @@ import { CITY_BUILD_MS, buildCity, setup, steps } from "./story-helpers";
+ 
+ /** The game's autosave, which its session keeps to itself. */
+ const autosaveOf = ({ session }: Game): AutosaveController => (session as unknown as { c: { autosave: AutosaveController } }).c.autosave;
++/** The autosave's part in a frame of play: after its step, and once the picture of it is drawn. */
++const frameOf = (game: Game): void => {
++  autosaveOf(game).step();
++  autosaveOf(game).drawn(true);
++};
+ const flush = () => new Promise((r) => setTimeout(r, 0));
+ const REFUSED = "The game could not be written correctly. Your earlier save is unchanged; try again in a moment.";
+ 
+@@ -71,7 +76,7 @@ describe("a save that would not load (G-1874)", () => {
+     expect(before).toBeDefined();
+     const mend = breakState(game);
+     autosaveOf(game).request("quest");
+-    autosaveOf(game).step();
++    frameOf(game);
+     await flush();
+     mend();
+     expect(game.store.data.get(AUTOSAVE_SLOT)).toBe(before);
+@@ -86,11 +91,11 @@ describe("a save that would not load (G-1874)", () => {
+     await flush();
+     expect(game.store.data.has(AUTOSAVE_SLOT)).toBe(false);
+     expect(toasts(game, "Save failed")).toHaveLength(0);
+-    autosaveOf(game).step();
++    frameOf(game);
+     await flush();
+     expect(toasts(game, "Save failed")).toEqual([REFUSED]);
+     // Told once: not at each step.
+-    autosaveOf(game).step();
++    frameOf(game);
+     await flush();
+     expect(toasts(game, "Save failed")).toHaveLength(1);
+     // Hidden again, still refused; mended by the time she is back: saved, and told so.
+@@ -98,7 +103,7 @@ describe("a save that would not load (G-1874)", () => {
+     game.session.pageHidden();
+     await flush();
+     mend();
+-    autosaveOf(game).step();
++    frameOf(game);
+     await flush();
+     expect(game.store.data.has(AUTOSAVE_SLOT)).toBe(true);
+     expect(toasts(game, "Autosaved")).toHaveLength(1);
 diff --git a/packages/app/test/story-helpers.ts b/packages/app/test/story-helpers.ts
 index 0f7f25c3e..7d2d25e42 100644
 --- a/packages/app/test/story-helpers.ts

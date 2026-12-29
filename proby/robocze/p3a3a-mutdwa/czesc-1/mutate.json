@@ -1,0 +1,89 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "905a1f685d72c7d2cdc0678ff540b9b52055c7d8",
+ "baseline": {
+  "files": 2,
+  "tests": 40,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "pole sieci z daleka zostawia ramkę",
+   "file": "packages/engine/src/npr/wall-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/wall-net.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-net.test.ts > a field of the net goes out with its frame, which stays longer than the ribs on the belt alone: AssertionError: 0.346, 0: expected 1.1836183508611493 to be close to 1, received difference is 0.1836183508611493, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-net.test.ts"
+   ],
+   "key": "22cb5263a8029d8a"
+  },
+  {
+   "name": "brzeg miejsca do cegły bez szerokości piksela",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall goes from plaster to brick over a pixel and a fifth, not at a step: AssertionError: 0.015 out: expected 0 to be greater than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "1ed0cdc306779502"
+  },
+  {
+   "name": "brzeg miejsca do cegły dwa razy ostrzejszy",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/wall-spots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-spots.test.ts > the edge of a place on a kept wall goes from plaster to brick over a pixel and a fifth, not at a step: AssertionError: 0.015 out: expected 0.019675925925921215 to be greater than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-spots.test.ts"
+   ],
+   "key": "7bd92f0505e2ea19"
+  }
+ ],
+ "stopped": null
+}

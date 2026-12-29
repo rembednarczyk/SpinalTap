@@ -1,0 +1,553 @@
+diff --git a/packages/engine/src/npr/koi-pond.ts b/packages/engine/src/npr/koi-pond.ts
+index c457517ad..38671ecec 100644
+--- a/packages/engine/src/npr/koi-pond.ts
++++ b/packages/engine/src/npr/koi-pond.ts
+@@ -19,6 +19,10 @@ export const POND = {
+   carp: [1.65, 0.9],
+   /** How far past the pane's edge a carp's middle goes before it comes in at the other one (m): out of sight, tail and all. */
+   past: 0.8,
++  /** The bar's door between its windows, in the wall's own metres: its middle along it, its frame's half width and its frame's top. The frame has no underside, so the wall in it shows as a slit over the door: dark, not water. */
++  door: { u: 10.8, half: 1.24, top: 1.76 },
++  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; and how much more light its water gives there: the panes seen edge on are darker than the bar's light was. */
++  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gain: 0.45 },
+ } as const;
+ 
+ /** The seconds the fish swim by. */
+@@ -34,13 +38,16 @@ bool pondPane(vec2 meta, float c) {
+   return c < ${f(POND.panes - 0.5)} && fract(fract(meta.y) * 256.0) < ${f((POND.spot + 0.5) / 2)};
+ }
+ 
++/** Is this place of the wall in the frame of the bar's door? */
++bool pondDoor(vec2 q) { return abs(q.x - ${f(POND.door.u)}) < ${f(POND.door.half)} && q.y < ${f(POND.door.top)}; }
++
+ /** How far a point is out of a carp's outline, about; p from its middle, its nose at +x, beat = its tail's. */
+ float pondCarp(vec2 p, float beat) {
+   p.y += sin(p.x * 7.0 - beat * 5.0) * 0.02;
+   float body = length(p * vec2(1.0, 2.5)) - 0.17;
+   vec2 q = p + vec2(0.23, 0.0);
+   float tail = max(abs(q.y) * 1.2 - (0.10 - q.x * 0.9) * 0.5, abs(q.x) - 0.085);
+-  float fin = max(abs(p.x + 0.02) - 0.07, abs(p.y - 0.075 + p.x * 0.25) - 0.03);
++  float fin = max(abs(p.x - 0.011 + p.y * 0.6) - (0.105 - p.y) * 1.1, 0.03 - p.y) * 0.6;
+   return min(min(body, tail), fin);
+ }
+ 
+@@ -90,7 +97,7 @@ vec3 pondWater(vec2 q, vec2 s, vec2 size, float id, float px, float dist, float
+   vec2 r = vec2(q.x / 0.12, q.y / 0.22 - t * 1.4);
+   float string2 = hash(vec2(floor(r.x), 5.0 + id));
+   vec2 one = vec2(fract(r.x) - 0.5, fract(r.y + string2 * 7.0) - 0.5) * vec2(0.12, 0.22);
+-  col += step(0.86, string2) * cut(-0.006, -abs(length(one) - 0.022), px) * vec3(0.4, 0.9, 1.0);
++  col += step(0.86, string2) * cut(-0.006, -abs(length(one) - 0.029), px) * vec3(0.4, 0.9, 1.0);
+   return mix(flat2, col, show);
+ }
+ `;
+diff --git a/packages/engine/src/npr/toon-rooms.ts b/packages/engine/src/npr/toon-rooms.ts
+index 661e54e88..97ffa510c 100644
+--- a/packages/engine/src/npr/toon-rooms.ts
++++ b/packages/engine/src/npr/toon-rooms.ts
+@@ -210,6 +210,10 @@ vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 a
+   float wide = front && fract(seed * 3.1) <= 0.5 ? bay * 2.0 : bay;
+   float c = floor(q.x / wide);
+   bool pond = front && pondPane(meta, c);
++  if (pond && pondDoor(q)) {
++    glow = 0.0;
++    return wall * 0.1 + vec3(0.008, 0.008, 0.014);
++  }
+   float show = pond ? 1.0 - smoothstep(${f(POND.near)}, ${f(POND.far)}, dist) : 1.0 - smoothstep(${f(L.near)}, ${f(L.far)}, dist);
+   if (show <= 0.0 && !pond) return glass.rgb;
+   float row = q.y < ground ? 0.0 : floor((q.y - ground) / storey) + 1.0;
+diff --git a/packages/engine/src/npr/wet-mirror.ts b/packages/engine/src/npr/wet-mirror.ts
+index ebae688f1..9626a4790 100644
+--- a/packages/engine/src/npr/wet-mirror.ts
++++ b/packages/engine/src/npr/wet-mirror.ts
+@@ -1,6 +1,7 @@
+ import { FILM, SEEN } from "./film-curve";
+ import { MAX_LAMP_STREAKS } from "./lamp-streaks";
+ import { NEON_FIELD } from "./neon-field";
++import { POND } from "./koi-pond";
+ import { NEON_AIR_SAMPLER } from "./neon-air";
+ import { NEON_SAMPLER } from "./neon-look";
+ import { WATER_NEVER } from "./water-mask";
+@@ -185,6 +186,14 @@ vec3 wetLit(vec3 c, float on) {
+   return mix(c + lamp * ${f(L.circle.more)} * on, lamp * (its + ${f(L.circle.more)} * on), min(on * 1.3, 1.0) * ${f(L.circle.own)} * (1.0 - smoothstep(0.2, 0.5, its)));
+ }
+ `;
++/** How much more the street takes of the water in Neon Koi's windows (`POND.street`) at `at`: of what is turquoise there, not of the lantern before them. */
++const POND_GLSL = /* glsl */ `
++float pondGain(vec3 at, vec3 c) {
++  vec2 off = abs(at.xy - vec2(${f((POND.street.x[0] + POND.street.x[1]) / 2)}, ${f((POND.street.y[0] + POND.street.y[1]) / 2)})) - vec2(${f((POND.street.x[1] - POND.street.x[0]) / 2)}, ${f((POND.street.y[1] - POND.street.y[0]) / 2)});
++  float on = step(max(off.x, off.y), 0.0) * step(abs(at.z - ${f(POND.street.z)}), 0.8);
++  return ${f(POND.street.gain)} * on * smoothstep(0.2, 0.6, 1.0 - c.r / max(min(c.g, c.b), 0.0001));
++}
++`;
+ /** A light in eight bits, up to seven times white. */
+ const PACK_GLSL = /* glsl */ `
+ vec3 wetPack(vec3 c) { return pow(c / 7.0, vec3(1.0 / 3.0)); }
+@@ -311,7 +320,7 @@ uniform vec2 size;
+ uniform mat4 view;
+ /** The sky's own light, and by night 1. */
+ uniform vec4 sky;
+-${PLACE_GLSL}${BANDS_GLSL}${LIGHT_GLSL}${GLOW_GLSL}${PACK_GLSL}
++${PLACE_GLSL}${BANDS_GLSL}${LIGHT_GLSL}${GLOW_GLSL}${PACK_GLSL}${POND_GLSL}
+ ${grid ? gridGlsl(L.grid.at) : ""}
+ vec2 texelOf(vec2 uv) { return (floor(uv * size) + 0.5) / size; }
+ float depthAt(vec2 uv) { return texture2D(depthSampler, texelOf(uv)).r; }
+@@ -405,7 +414,9 @@ void main(void) {
+       all += g;
+     }
+     // The brush's bands lie on what is seen; on the grid's soft light they would be blots with a rim.
+-    light = mix(none, sum / all * (${f(L.bands.dark)} + ${f(L.bands.more)} * step(${f(L.bands.from)}, roll)), held);
++    vec3 seen = sum / all;
++    seen *= 1.0 + pondGain(p + r * hit, seen) * sky.a;
++    light = mix(none, seen * (${f(L.bands.dark)} + ${f(L.bands.more)} * step(${f(L.bands.from)}, roll)), held);
+   }
+   gl_FragColor = vec4(wetPack(min(light, vec3(7.0))), 1.0);
+ }
+diff --git a/packages/engine/src/renderer/koi-sign-plan.ts b/packages/engine/src/renderer/koi-sign-plan.ts
+index c82602bdf..4321589a6 100644
+--- a/packages/engine/src/renderer/koi-sign-plan.ts
++++ b/packages/engine/src/renderer/koi-sign-plan.ts
+@@ -4,12 +4,9 @@ import { MeshSink, type Rgba, type Vec, hexColor } from "./mesh-sink";
+ 
+ /**
+  * Neon Koi's sign over its aquarium (ADR-0143 P4), of one family with the carp over the roof: letters bent of neon tubes in
+- * the carp's coral and pink on dark sheet metal cut into scales. Two versions wait for the user's choice: "scales", a board
+- * of scales the whole way with a small carp before the name, and "wave", taller letters over a crest of scales with the
+- * carp leaping at its end. Metres from the plate's middle on the wall: u to the reader's right, y up, w out from the wall.
++ * the carp's pink on a crest of dark scales, with the carp itself leaping at its end. The user chose this wave over a board
++ * of scales. Metres from the plate's middle on the wall: u to the reader's right, y up, w out from the wall.
+  */
+-export type KoiSignLook = "scales" | "wave";
+-
+ type P3 = readonly [u: number, y: number, w: number];
+ type P2 = readonly [u: number, y: number];
+ type Tube = "coral" | "pink";
+@@ -33,7 +30,7 @@ const META = plainMeta(0.3);
+ /** The alpha of the superstructures' steel, and the carp's. */
+ const STEEL = SUPER_MARK;
+ const DARK = hexColor("#100d18", STEEL);
+-const SCALES: readonly Rgba[] = ["#343a52", "#2b3046", "#3d3850", "#2a2f44", "#4a2f45"].map((c) => hexColor(c, STEEL));
++const SCALES: readonly Rgba[] = ["#20243a", "#1a1e30", "#262338", "#191c2c", "#2e1d2e"].map((c) => hexColor(c, STEEL));
+ 
+ const arc = (cu: number, cy: number, ru: number, ry: number, from: number, to: number, n: number): P2[] =>
+   Array.from({ length: n + 1 }, (_, i) => {
+@@ -104,7 +101,7 @@ class Bench {
+ 
+   /** Scales in rows under `top(u)` as far down as `low(u)`, each lifting at its tip over the next row; `w` the sheet behind them. */
+   scales(from: number, to: number, top: (u: number) => number, low: (u: number) => number, w: number): void {
+-    const [wide, high] = [0.21, 0.17];
++    const [wide, high] = [0.21, 0.13];
+     const count = Math.round((to - from) / wide);
+     const step = (to - from) / count;
+     const rows = Math.ceil(Math.max(...Array.from({ length: count }, (_, k) => top(from + (k + 0.5) * step) - low(from + (k + 0.5) * step))) / high);
+@@ -135,62 +132,72 @@ class Bench {
+     for (const [u, s] of [[from, -1], [to, 1]] as const) this.plate([[u, low(u), back], [u, low(u), w], [u, top(u), w], [u, top(u), back]], [s, 0, 0], DARK);
+   }
+ 
+-  /** The name from `u` on: each letter a thick tube with a thin one of the other colour beside it; returns where it ends. */
+-  name(u: number, foot: (u: number) => number, high: number, w: number, colors: readonly [Tube, Tube], gap: number): number {
++  /** A band of dark metal behind a tube, `half` its half, no higher than `HIGH`: the tube stands off the wall's light by it. */
++  back(line: readonly P2[], w: number, half: number): void {
++    for (let i = 0; i + 1 < line.length; i++) {
++      const [a, b] = [line[i]!, line[i + 1]!];
++      const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
++      const [du, dy] = [((b[0] - a[0]) / l) * half, ((b[1] - a[1]) / l) * half];
++      const at = (p: P2, along: number, across: number): P3 => [p[0] + du * along - dy * across, Math.min(HIGH, p[1] + dy * along + du * across), w];
++      // Half its width past its ends, so the bends close.
++      this.plate([at(a, -0.7, -1), at(b, 0.7, -1), at(b, 0.7, 1), at(a, -0.7, 1)], [0, 0, 1], DARK);
++    }
++  }
++
++  /** The name from `u` on, each letter a tube on its dark band; returns where it ends. */
++  name(u: number, foot: (u: number) => number, high: number, w: number): number {
+     let x = u;
+     for (const ch of "NEON KOI") {
+       const l = LETTERS[ch];
+       if (!l) {
+-        x += 0.5 * high;
++        x += WORDS - GAP;
+         continue;
+       }
+       const y = foot(x + (l.wide * high) / 2);
+       for (const stroke of l.strokes) {
+-        this.tube(stroke.map(([a, b]) => [x + a * high, y + b * high]), w, 0.04, colors[0]);
+-        this.tube(stroke.map(([a, b]) => [x + a * high + 0.06, y + b * high - 0.05]), w - 0.03, 0.011, colors[1]);
++        const line = stroke.map(([a, b]): P2 => [x + a * high, y + b * high]);
++        this.tube(line, w, TUBE.letter, "pink");
++        this.back(line, w - 0.015, BAND.letter);
+       }
+-      x += l.wide * high + gap;
++      x += l.wide * high + GAP;
+     }
+-    return x - gap;
++    return x - GAP;
+   }
+ 
+   carp(u: number, y: number, long: number, tilt: number, w: number): void {
+     const [c, s] = [Math.cos(tilt) * long, Math.sin(tilt) * long];
+     const place = ([a, b]: P2): P2 => [u + a * c - b * s, y + a * s + b * c];
+-    for (const line of CARP.back) this.tube(line.map(place), w, 0.028, "coral");
+-    for (const line of CARP.belly) this.tube(line.map(place), w, 0.021, "pink");
++    for (const [lines, r, color] of [[CARP.back, TUBE.back, "coral"], [CARP.belly, TUBE.belly, "pink"]] as const)
++      for (const line of lines.map((l) => l.map(place))) {
++        this.tube(line, w, r, color);
++        this.back(line, w - 0.015, BAND.carp);
++      }
+   }
+ }
+ 
+-/** The plate is 7 m long (`interiors.ts`); the sheet metal hangs a hand lower and higher than it, under the sills and over the arches of the windows. */
++/** The plate is 7 m long (`interiors.ts`); the sign hangs between the arches of the windows under it and the sills over it. */
+ const HALF = 3.5;
+-
+-const scalesSign = (b: Bench): void => {
+-  const top = (): number => 0.41;
+-  const low = (): number => -0.3;
+-  b.sheet(-HALF, HALF, top, low, 0, 0.26);
+-  b.scales(-HALF, HALF, () => 0.37, () => -0.39, 0.26);
+-  const w = 0.36;
+-  b.carp(-3.3, 0.02, 1.2, 0, w);
+-  b.name(-1.82, () => -0.28, 0.61, w, ["coral", "pink"], 0.22);
+-};
+-
+-const waveSign = (b: Bench): void => {
++/** The highest anything of it reaches: 3 cm under the first floor's sills. */
++const HIGH = 0.395;
++/** The halves of the tubes (m): the letters', the crest's line, the carp's back and its belly. With the carp over the roof they keep to 1.9 hundredths of the wall. */
++const TUBE = { letter: 0.037, crest: 0.014, back: 0.019, belly: 0.014 } as const;
++/** The halves of the dark bands behind them. */
++const BAND = { letter: 0.085, carp: 0.05 } as const;
++/** Between two letters, and between the two words (m). */
++const GAP = 0.26;
++const WORDS = 0.68;
++
++export const planKoiSign = (frame: SignFrame): KoiSignPlan => {
++  const b = new Bench(frame);
+   // One long crest: high at the left end, low under the name, up again under the leaping carp.
+-  const crest = (u: number): number => -0.17 + 0.07 * Math.cos(((u + HALF) / (2 * HALF)) * 2 * Math.PI * 1.5);
+-  b.sheet(-HALF, HALF, crest, () => -0.37, 0, 0.24);
+-  b.scales(-HALF, HALF, (u) => crest(u) - 0.04, () => -0.45, 0.24);
+-  const line = (dy: number, amp: number): P2[] => Array.from({ length: 43 }, (_, i) => {
++  const crest = (u: number): number => -0.255 + 0.045 * Math.cos(((u + HALF) / (2 * HALF)) * 2 * Math.PI * 1.5);
++  b.sheet(-HALF, HALF, crest, () => -0.42, 0, 0.24);
++  b.scales(-HALF, HALF, (u) => crest(u) - 0.03, () => -0.47, 0.24);
++  b.tube(Array.from({ length: 43 }, (_, i): P2 => {
+     const u = -HALF + 0.06 + ((2 * HALF - 0.12) * i) / 42;
+-    return [u, crest(u) + dy + amp * Math.sin(u * 5.2)];
+-  });
+-  b.tube(line(-0.02, 0.015), 0.33, 0.026, "coral");
+-  b.name(-3.15, (u) => crest(u) + 0.07, 0.56, 0.36, ["pink", "coral"], 0.24);
+-  b.carp(1.9, 0.02, 1.35, 0.14, 0.36);
+-};
+-
+-export const planKoiSign = (look: KoiSignLook, frame: SignFrame): KoiSignPlan => {
+-  const bench = new Bench(frame);
+-  (look === "scales" ? scalesSign : waveSign)(bench);
+-  return bench;
++    return [u, crest(u) - 0.02 + 0.015 * Math.sin(u * 5.2)];
++  }), 0.33, TUBE.crest, "coral");
++  b.name(-3.2, (u) => crest(u) + 0.046, 0.505, 0.36);
++  b.carp(1.9, -0.03, 1.2, 0.1, 0.36);
++  return b;
+ };
+diff --git a/packages/engine/src/renderer/koi-sign.ts b/packages/engine/src/renderer/koi-sign.ts
+index 3cc3fb5e4..a14d72ca7 100644
+--- a/packages/engine/src/renderer/koi-sign.ts
++++ b/packages/engine/src/renderer/koi-sign.ts
+@@ -4,22 +4,22 @@ import { marksScene } from "../npr/city-look";
+ import { LightMark } from "../npr/light-mark";
+ import type { ToonMaterials } from "../npr/toon-material";
+ import { sinkToMesh } from "./dressing";
+-import { type KoiSignLook, planKoiSign } from "./koi-sign-plan";
++import { planKoiSign } from "./koi-sign-plan";
+ import type { PropView } from "./props";
+ 
+ type Neon = Extract<ViewDescriptor, { kind: "neon" }>;
+ 
+-/** Which of the two versions the game hangs until the user has chosen one. */
+-const KOI_SIGN: KoiSignLook = "scales";
+-
+ /** How far off the wall the game's data hang the plate (m, `interiors.ts`); the sign is built from the wall out. */
+ const PLATE_OUT = 0.06;
+ 
+ /** Neon Koi's sign over the street, not the neons in the bar. */
+ export const isKoiSign = (v: Neon): boolean => v.label === "NEON KOI" && v.facing === "z+";
+ 
++/** How much more it lights the wall right by it: half of what a plate does, or the letters drown in their own pink. */
++const CLOSE = 0.9;
++
+ /** The tubes' colours across them, from the edge to the core: the carp's coral and its pink. */
+-const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff2f86", "#ff6fae", "#ffe2f0"] } as const;
++const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff4c9a", "#ff8cc4", "#fff0f8"] } as const;
+ 
+ const tubeTexture = (scene: Scene, name: string): DynamicTexture => {
+   const [w, h] = [32, 32];
+@@ -42,7 +42,7 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
+   const root = new TransformNode(name, scene);
+   root.position.copyFrom(at);
+   // The front looks to +z over the deptak, so the reader's right is -x.
+-  const plan = planKoiSign(KOI_SIGN, ([u, y, w]) => ({ x: -u, y, z: w }));
++  const plan = planKoiSign(([u, y, w]) => ({ x: -u, y, z: w }));
+   const metal = sinkToMesh(scene, `${name}-metal`, plan.metal, true);
+   metal.material = materials.get("facade");
+   const tubes = sinkToMesh(scene, `${name}-tubes`, plan.tubes);
+@@ -65,6 +65,6 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
+     glowing: [tubes],
+     blockers: [],
+     casters: [],
+-    light: { position: { x: at.x, y: at.y, z: at.z + 1.2 }, color: v.color, range: 11, intensity: 0.55 },
++    light: { position: { x: at.x, y: at.y, z: at.z + 1.2 }, color: v.color, range: 11, intensity: 0.55, close: CLOSE },
+   };
+ };
+diff --git a/packages/engine/src/renderer/mapcity/neon-sources.ts b/packages/engine/src/renderer/mapcity/neon-sources.ts
+index 5ead422fa..a916ce28d 100644
+--- a/packages/engine/src/renderer/mapcity/neon-sources.ts
++++ b/packages/engine/src/renderer/mapcity/neon-sources.ts
+@@ -216,7 +216,7 @@ export const shopPanes = (frames: readonly FacadeFrame[], countsOn: CountsOn): W
+   });
+ 
+ /** A sign or a lamp of the game's own on a wall ("RAMEN", "KLINIKA", "NEON KOI"): a board's sources along it, or a lamp's one; `light` is what it has for the point lights. */
+-export const propSources = (view: { readonly kind: string; readonly size?: { readonly x: number; readonly y: number; readonly z: number } }, light: { readonly position: { readonly x: number; readonly y: number; readonly z: number }; readonly color: string }, at: { readonly x: number; readonly z: number }): NeonSource[] => {
++export const propSources = (view: { readonly kind: string; readonly size?: { readonly x: number; readonly y: number; readonly z: number } }, light: { readonly position: { readonly x: number; readonly y: number; readonly z: number }; readonly color: string; readonly close?: number }, at: { readonly x: number; readonly z: number }): NeonSource[] => {
+   const color = [1, 3, 5].map((i) => parseInt(light.color.slice(i, i + 2), 16) / 255) as unknown as Colour;
+   const { x, y, z } = light.position;
+   if (view.kind !== "neon" || !view.size) return lampSources([{ x, y, z, color }]);
+@@ -231,7 +231,7 @@ export const propSources = (view: { readonly kind: string; readonly size?: { rea
+     const along = (((i % nu) + 0.5) / nu - 0.5) * wide;
+     const up = ((Math.floor(i / nu) + 0.5) / nv - 0.5) * view.size!.y;
+     const board: NeonSource = { x: at.x + n[0] * S.out - n[2] * along, y: y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power, reach: P.own.reach, n, by: "own" };
+-    return [board, { ...board, power: power * P.close.own, reach: P.close.reach }];
++    return [board, { ...board, power: power * (light.close ?? P.close.own), reach: P.close.reach }];
+   }).flat();
+ };
+ 
+diff --git a/packages/engine/src/renderer/prop-views.ts b/packages/engine/src/renderer/prop-views.ts
+index 708298e56..b2fe38a2d 100644
+--- a/packages/engine/src/renderer/prop-views.ts
++++ b/packages/engine/src/renderer/prop-views.ts
+@@ -335,7 +335,7 @@ export class PropViews {
+   }
+ 
+   /** A sign's or a lamp's light to the light in the air, and its board to the street that mirrors it (ADR-0143 P1d-2, P1c). */
+-  private giveLight(name: string, view: PropDescriptor, light: PointLightDef, at: Vector3): void {
++  private giveLight(name: string, view: PropDescriptor, light: PointLightDef & { readonly close?: number }, at: Vector3): void {
+     const { neon, wet, cityLook } = this.deps.materials;
+     neon.field?.give(name, propSources(view as Parameters<typeof propSources>[0], light, at));
+     const pane = cityLook.wet ? signPane(view as Parameters<typeof signPane>[0], light, at) : null;
+diff --git a/packages/engine/src/renderer/props.ts b/packages/engine/src/renderer/props.ts
+index 83b40fa88..f87962111 100644
+--- a/packages/engine/src/renderer/props.ts
++++ b/packages/engine/src/renderer/props.ts
+@@ -14,7 +14,7 @@ export interface PropView {
+   readonly blockers: Mesh[];
+   /** Meshes that cast the moon shadow. */
+   readonly casters: Mesh[];
+-  readonly light: { position: { x: number; y: number; z: number }; color: string; range: number; intensity: number } | null;
++  readonly light: { position: { x: number; y: number; z: number }; color: string; range: number; intensity: number; /** Of a sign: how many times its strength more it lights the wall right by it (`NEON_POWER.close.own` when left out). */ close?: number } | null;
+ }
+ 
+ export type Block = Extract<ViewDescriptor, { kind: "block" }>;
+diff --git a/packages/engine/test/koi-pond.test.ts b/packages/engine/test/koi-pond.test.ts
+index f2c85f8e1..bce4dc345 100644
+--- a/packages/engine/test/koi-pond.test.ts
++++ b/packages/engine/test/koi-pond.test.ts
+@@ -51,10 +51,12 @@ const at = (q: readonly [number, number], { meta = WATER, dist = 6, night = 1, t
+ };
+ const luma = (c: readonly number[]): number => 0.299 * c[0]! + 0.587 * c[1]! + 0.114 * c[2]!;
+ const mean = (list: readonly (readonly number[])[]): number[] => [0, 1, 2].map((i) => list.reduce((s, c) => s + c[i]!, 0) / list.length);
+-/** The glass of the shop front `c`, on a grid. */
++/** Is this place in the frame of the bar's door, dark whatever stands behind it? */
++const inDoor = (x: number, y: number): boolean => Math.abs(x - POND.door.u) < POND.door.half && y < POND.door.top;
++/** The glass of the shop front `c` beside the door, on a grid. */
+ const pane = (c: number, from: From = {}, grain = 0.4): Seen[] => {
+   const out: Seen[] = [];
+-  for (let x = 0.15; x < WIDE; x += grain) for (let y = 0.55; y < 3.4; y += grain) out.push(at([c * WIDE + x, y], from));
++  for (let x = 0.15; x < WIDE; x += grain) for (let y = 0.55; y < 3.4; y += grain) if (!inDoor(c * WIDE + x, y)) out.push(at([c * WIDE + x, y], from));
+   return out.filter((s) => s.mask > 0.5);
+ };
+ /** How much the picture of the middle window changes in four seconds, seen from `dist`. */
+@@ -158,7 +160,7 @@ describe("the water behind the panes", () => {
+         const q = [(c + 0.3) * wide, 1.7] as const;
+         if (at(q, { meta: off! }).glow > 0) continue;
+         dark++;
+-        const seen = [0.2, 0.3, 0.4, 0.6, 0.7, 0.8].flatMap((x) => [1.2, 2.1].map((y) => at([(c + x) * wide, y], { meta: on! })));
++        const seen = [0.2, 0.3, 0.4, 0.6, 0.7, 0.8].flatMap((x) => [1.2, 2.1].flatMap((y) => (inDoor((c + x) * wide, y) ? [] : [at([(c + x) * wide, y], { meta: on! })])));
+         expect(seen.every((s) => s.mask > 0.5 && s.glow === 1), `${bin} ${c}`).toBe(true);
+         expect(luma(mean(seen.map((s) => s.now))), `${bin} ${c}`).toBeGreaterThan(0.35);
+       }
+diff --git a/packages/engine/test/koi-sign.test.ts b/packages/engine/test/koi-sign.test.ts
+index a7cb3579b..d65d164aa 100644
+--- a/packages/engine/test/koi-sign.test.ts
++++ b/packages/engine/test/koi-sign.test.ts
+@@ -7,19 +7,19 @@ import type { ToonMaterials } from "../src/npr/toon-material";
+ import { SUPER_MARK } from "../src/npr/toon-panes";
+ import type { RendererOptions } from "../src/renderer/babylon-renderer";
+ import { buildKoiSign, isKoiSign } from "../src/renderer/koi-sign";
+-import { type KoiSignLook, type KoiSignPlan, TUBE_ROW, planKoiSign } from "../src/renderer/koi-sign-plan";
+-import { buildNeon } from "../src/renderer/props";
++import { TUBE_ROW, planKoiSign } from "../src/renderer/koi-sign-plan";
++import { propSources } from "../src/renderer/mapcity/neon-sources";
++import { type PropView, buildNeon } from "../src/renderer/props";
+ import type { Stage } from "../src/renderer/stage";
+ import { find, front, near } from "./facade2077-mesh";
+ import { nullRenderer } from "./fixtures/null-renderer";
+ 
+-/** Neon Koi's sign over its aquarium (ADR-0143 P4): its place on the front, its two versions, and when the game hangs it. */
++/** Neon Koi's sign over its aquarium (ADR-0143 P4): its place on the front, its tubes and its sheet metal, and when the game hangs it. */
+ 
+ type Neon = Extract<ViewDescriptor, { kind: "neon" }>;
+ const prop = GAME_PROPS.find((p) => p.view.kind === "neon" && isKoiSign(p.view))!;
+ const plate = prop.view as Neon;
+-const LOOKS: readonly KoiSignLook[] = ["scales", "wave"];
+-const plans = Object.fromEntries(LOOKS.map((l) => [l, planKoiSign(l, ([u, y, w]) => ({ x: u, y, z: w }))])) as Record<KoiSignLook, KoiSignPlan>;
++const plan = planKoiSign(([u, y, w]) => ({ x: u, y, z: w }));
+ 
+ const koi = find("w66330644");
+ const wall = front(koi.f);
+@@ -33,13 +33,13 @@ const span = (list: readonly number[], axis: 0 | 1 | 2): [number, number] => {
+   return [Math.min(...v), Math.max(...v)];
+ };
+ /** The stretches along the sign that tubes of one row cover, wider than a hair apart. */
+-const runs = (p: KoiSignPlan, thick: boolean): [number, number][] => {
+-  const pos = p.tubes.positions;
++const runs = (): [number, number][] => {
++  const pos = plan.tubes.positions;
+   const found: [number, number][] = [];
+   for (let q = 0; q < pos.length / 12; q++) {
+     const at = [0, 1, 2, 3].map((k) => [pos[(q * 4 + k) * 3]!, pos[(q * 4 + k) * 3 + 1]!, pos[(q * 4 + k) * 3 + 2]!] as const);
+     // The thick tubes' faces reach the furthest out; the thin ones run behind them.
+-    if (thick && Math.max(...at.map((c) => c[2])) < 0.37) continue;
++    if (Math.max(...at.map((c) => c[2])) < 0.37) continue;
+     const us = at.map((c) => c[0]);
+     found.push([Math.min(...us), Math.max(...us)]);
+   }
+@@ -62,14 +62,15 @@ describe("the place of Neon Koi's sign", () => {
+     expect(Math.abs(u - (Math.min(...door.map((b) => b.u0)) + Math.max(...door.map((b) => b.u1))) / 2)).toBeLessThan(0.05);
+     expect(u + plate.size.x / 2).toBeLessThan(15.6);
+     expect(plate.size.x).toBeGreaterThan(6.5);
+-    const [foot, head] = span(plans.scales.metal.positions, 1);
++    const foot = span(plan.metal.positions, 1)[0];
+     // The three arches stand whole under it; a lower sign would take the middle one off the wall.
+     expect(blocks.filter((b) => b.part === "arch")).toHaveLength(3);
+     expect(MID + foot).toBeGreaterThan(top("arch"));
+     expect(MID + foot).toBeGreaterThan(top("shop-frame"));
+     const sills = blocks.filter((b) => b.part === "sill" && b.u1 > u - 3.5 && b.u0 < u + 3.5 && b.y0 < 6);
+     expect(sills.length).toBeGreaterThan(2);
+-    for (const s of sills) expect(MID + head).toBeLessThan(s.y0);
++    // The tubes and the metal behind them, three centimetres under the sills.
++    for (const sink of [plan.metal, plan.tubes]) for (const s of sills) expect(MID + span(sink.positions, 1)[1]).toBeLessThan(s.y0 - 0.03 + 1e-6);
+   });
+ 
+   it("breaks the ledge by its own length and leaves no console in the arches", () => {
+@@ -85,8 +86,7 @@ describe("the place of Neon Koi's sign", () => {
+   });
+ });
+ 
+-describe.each(LOOKS)("the sign's version \"%s\"", (look) => {
+-  const plan = plans[look];
++describe("the sign", () => {
+   const { metal, tubes } = plan;
+ 
+   it("fills the plate the game's data hang there, from the wall out, its tubes before the sheet metal", () => {
+@@ -97,7 +97,10 @@ describe.each(LOOKS)("the sign's version \"%s\"", (look) => {
+     expect(t1).toBeLessThan(u1);
+     expect(t1 - t0).toBeGreaterThan(0.85 * plate.size.x);
+     expect(span(metal.positions, 2)[0]).toBe(0);
+-    expect(span(tubes.positions, 2)[0]).toBeGreaterThan(span(metal.positions, 2)[1]);
++    // The crest's line runs before its scales, the letters and the carp before their bands.
++    const bands = Math.max(...metal.positions.filter((_, i) => i % 3 === 2));
++    expect(span(tubes.positions, 2)[0]).toBeGreaterThan(Math.max(...metal.positions.filter((w, i) => i % 3 === 2 && w < bands - 1e-6)));
++    expect(span(tubes.positions.slice(-12), 2)[0]).toBeGreaterThan(bands);
+     expect(span(tubes.positions, 2)[1]).toBeLessThan(0.45);
+     // No lower than a hand under the plate: the arches are there.
+     expect(span(metal.positions, 1)[0]).toBeGreaterThan(-0.52);
+@@ -110,9 +113,9 @@ describe.each(LOOKS)("the sign's version \"%s\"", (look) => {
+   });
+ 
+   it("shines no more than the carp leaves it of two hundredths of the wall, and enough to be read from 40 m", () => {
+-    // The wall's 270 m², the carp's 3.6 m² of tubes (the sketch A).
+-    expect(plan.light + 3.6).toBeLessThan(0.02 * 270);
+-    expect(plan.light).toBeGreaterThan(1.3);
++    // The wall's 247 m² without its gables, the carp's 3.6 m² of tubes (the sketch A), a tenth of a hundredth to spare.
++    expect(plan.light + 3.6).toBeLessThan(0.019 * 247);
++    expect(plan.light).toBeGreaterThan(0.9);
+     // The light is the tubes as they are seen from in front.
+     let seen = 0;
+     const p = tubes.positions;
+@@ -125,9 +128,9 @@ describe.each(LOOKS)("the sign's version \"%s\"", (look) => {
+   });
+ 
+   it("has the seven letters of the name apart from each other, the two words further, and a carp beside them", () => {
+-    const all = runs(plan, true);
+-    // The carp comes first over the scales and last over the wave.
+-    const letters = look === "scales" ? all.slice(-7) : all.slice(0, 7);
++    const all = runs();
++    // The carp comes last.
++    const letters = all.slice(0, 7);
+     expect(all.length).toBeGreaterThanOrEqual(8);
+     const gaps = letters.slice(1).map((l, i) => l[0] - letters[i]![1]);
+     for (const g of gaps) expect(g).toBeGreaterThan(0.08);
+@@ -136,7 +139,7 @@ describe.each(LOOKS)("the sign's version \"%s\"", (look) => {
+     expect(gaps[3]!).toBeGreaterThan(1.7 * Math.max(...gaps.filter((_, i) => i !== 3)));
+     // N as wide as it is, I a bare tube.
+     expect(letters[0]![1] - letters[0]![0]).toBeGreaterThan(0.45);
+-    expect(letters[6]![1] - letters[6]![0]).toBeCloseTo(0.08, 2);
++    expect(letters[6]![1] - letters[6]![0]).toBeCloseTo(0.074, 2);
+   });
+ 
+   it("is painted as the superstructures' steel, in both colours of the carp's tubes", () => {
+@@ -148,14 +151,14 @@ describe.each(LOOKS)("the sign's version \"%s\"", (look) => {
+ describe("a tube's bend", () => {
+   it("keeps the tube's width in an arc and is cut off at 1.8 of its half in the sharp corners of the N", () => {
+     // How far each corner of the tubes stands off its line's bend, in the tube's half widths: 1 where it runs straight.
+-    const p = plans.scales.tubes.positions;
++    const p = plan.tubes.positions;
+     const wide: number[] = [];
+     for (let v = 0; v < p.length / 3; v += 12) {
+       // A piece's three faces: the first's first corner is one edge, the last's last one the other.
+       const [a, b] = [v * 3, (v + 11) * 3];
+       // The letters' thick tubes reach out the furthest; the carp's and the thin ones are of other widths.
+-      if (Math.max(...Array.from({ length: 12 }, (_, k) => p[(v + k) * 3 + 2]!)) < 0.39) continue;
+-      wide.push(Math.hypot(p[a]! - p[b]!, p[a + 1]! - p[b + 1]!) / 0.08);
++      if (Math.max(...Array.from({ length: 12 }, (_, k) => p[(v + k) * 3 + 2]!)) < 0.385) continue;
++      wide.push(Math.hypot(p[a]! - p[b]!, p[a + 1]! - p[b + 1]!) / 0.074);
+     }
+     expect(Math.min(...wide)).toBeCloseTo(1, 2);
+     expect(Math.max(...wide)).toBeCloseTo(1.8, 2);
+@@ -207,20 +210,24 @@ describe("the sign in the game", () => {
+     expect(z(tubes!)[0]).toBeGreaterThan(KOI_SITE.front + 0.3);
+   });
+ 
+-  it("reads from the deptak: its left end, the carp's nose, is the reader's left", () => {
++  it("reads from the deptak: the plan's left is the reader's left", () => {
+     const { tubes } = hung(FULL);
+     const p = tubes!.getVerticesData("position")!;
+-    const own = plans.scales.tubes.positions;
++    const own = plan.tubes.positions;
+     expect(p[0]).toBeCloseTo(-own[0]!, 5);
+     expect(p[2]).toBeCloseTo(own[2]!, 5);
+   });
+ 
+-  it("lights the street as the plate did", () => {
++  it("lights the street as the plate did, and the wall right by it half as much", () => {
+     const r = nullRenderer({ look: FULL });
+     const { stage, materials } = r as unknown as { stage: Stage; materials: never };
+     const at = new Vector3(prop.center.x, prop.center.y, prop.center.z);
+     const sign = buildKoiSign(stage.scene, materials, "sign", plate, at);
+-    expect(sign.light).toEqual(buildNeon(stage.scene, "plate", plate, at).light);
++    expect(sign.light).toEqual({ ...buildNeon(stage.scene, "plate", plate, at).light, close: 0.9 });
++    const close = (light: PropView["light"]): number[] => propSources(plate, light!, at).filter((s) => s.reach < 5).map((s) => s.power);
++    const plain = close({ ...sign.light!, close: undefined });
++    expect(plain.length).toBeGreaterThan(2);
++    close(sign.light).forEach((power, i) => expect(power / plain[i]!).toBeCloseTo(0.5, 6));
+     expect(sign.glowing.map((m) => m.name)).toEqual(["sign-tubes"]);
+   });
+ 
+@@ -250,7 +257,7 @@ describe("the sign in the game", () => {
+       expect(share(2), row).toBeLessThan(0.38);
+       expect(share(0), row).toBeGreaterThan(0.3);
+       expect(share(0), row).toBeLessThan(0.45);
+-      expect(band[0]!.color, row).toBe(row === "coral" ? "#ff3b14" : "#ff2f86");
++      expect(band[0]!.color, row).toBe(row === "coral" ? "#ff3b14" : "#ff4c9a");
+     }
+   });
+ });

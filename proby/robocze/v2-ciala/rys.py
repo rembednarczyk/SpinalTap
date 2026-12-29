@@ -1,7 +1,7 @@
 import json,sys,numpy as np
 from PIL import Image,ImageDraw
 # rysuje siatki: z-bufor, cieniowanie płaskie, dwa widoki (bok, przód/3/4), siatka podłogi; część pod ziemią zasłania podłoga
-def draw(tri,col,view,W=330,H=300,c=(0,.75,0),scale=135):
+def draw(tri,col,view,W=330,H=300,c=(0,.75,0),scale=210):
     ang,el=view; ca,sa=np.cos(ang),np.sin(ang); ce,se=np.cos(el),np.sin(el)
     R=np.array([[ca,0,-sa],[0,1,0],[sa,0,ca]]); X=np.array([[1,0,0],[0,ce,se],[0,-se,ce]])
     M=X@R
@@ -29,7 +29,7 @@ PAL={"skin":(235,190,160),"face":(240,200,170),"hair":(70,50,40),"legs":(60,70,1
 def arkusz(f,out,every=1,sel=None):
     d=json.load(open(f)); rows=[]
     sel=sel or range(len(d["times"]))
-    for v in [(1.2,.15),(-2.2,.5)]:
+    for v in [(0,.15),(3.1,.15)]:
         r=[]
         for t in sel:
             T=[];C=[]
@@ -37,7 +37,7 @@ def arkusz(f,out,every=1,sel=None):
                 P=np.array(q).reshape(-1,3); I=np.array(p["idx"]).reshape(-1,3); tr=P[I]; n=np.cross(tr[:,1]-tr[:,0],tr[:,2]-tr[:,0]); n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
                 sh=.55+.45*np.abs(n@np.array([.4,.8,.45])); b=np.array(PAL.get(p["part"],[(180,120,120),(120,160,120),(170,160,110),(130,130,180)][hash(p["name"])%4]))
                 T.append(tr); C.append((sh[:,None]*b).astype(np.uint8))
-            T=np.concatenate(T); C=np.concatenate(C); m=T[...,::2].reshape(-1,2); c=(float((m[:,0].min()+m[:,0].max())/2),.6,float((m[:,1].min()+m[:,1].max())/2))
+            T=np.concatenate(T); C=np.concatenate(C); m=T[...,::2].reshape(-1,2); c=(float((m[:,0].min()+m[:,0].max())/2),.45,float((m[:,1].min()+m[:,1].max())/2))
             im=Image.fromarray(draw(T,C,v,c=c)); ImageDraw.Draw(im).text((4,4),f"{d['times'][t]} kl. ({d['times'][t]/60:.2f}s)",fill=(0,0,0)); r.append(np.array(im))
         rows.append(np.concatenate(r,1))
     Image.fromarray(np.concatenate(rows,0)).save(out)
