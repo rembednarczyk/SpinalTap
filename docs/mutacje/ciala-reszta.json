@@ -1,0 +1,132 @@
+{
+ "opis": "Reszta po ciałach: G-2195 (łup, broń i rysunek idą za ciałem zabitego w locie), G-2194 (zabity po powaleniu poza ścianą), G-2193 (skóra leżącego na ziemi)",
+ "testy": [
+  "packages/sim/test/corpse-in-air.test.ts",
+  "packages/sim/test/fallen-weapon.test.ts",
+  "packages/engine/test/death-drop.test.ts",
+  "packages/engine/test/death-walls.test.ts",
+  "packages/engine/test/lying-skin.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "łup nie schodzi za ciałem",
+   "plik": "packages/sim/src/world/body-loot.ts",
+   "tekst": "const FOLLOW_DOWN = 0.1;",
+   "zamiana": "const FOLLOW_DOWN = 100;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/corpse-in-air.test.ts"
+   ]
+  },
+  {
+   "nazwa": "broń zabitego w locie zostaje w powietrzu",
+   "plik": "packages/sim/src/systems/death-system.ts",
+   "tekst": "e.fall === undefined ? e.position.y :",
+   "zamiana": "e.fall !== null ? e.position.y :",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/corpse-in-air.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rysunek nie idzie za ciałem symulacji",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "      this.deaths.follow(v.rig, t);\n      return true;",
+   "zamiana": "      return true;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/death-drop.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wczytany nie leży na wysokości ciała",
+   "plik": "packages/engine/src/renderer/character-deaths.ts",
+   "tekst": "    this.follow(rig, t);\n    this.looks = 1;",
+   "zamiana": "    this.looks = 1;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/death-drop.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zabity po powaleniu bez miejsca na upadek",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "if (diedDown(rig)) return downReach(rig);",
+   "zamiana": "if (diedDown(rig)) return null;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "po liczeniu miejsca poza nie wraca",
+   "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+   "tekst": "  poseKnockdown(rig);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/death-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "leżący bez podniesienia",
+   "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
+   "tekst": "(lift / 1000) * w",
+   "zamiana": "0 * w",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-skin.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ogłuszony bez podniesienia",
+   "plik": "packages/engine/src/renderer/knockout-pose.ts",
+   "tekst": "raiseLying(rig, \"prone\", lies);",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-skin.test.ts"
+   ]
+  },
+  {
+   "nazwa": "buty ogłuszonego na palcach",
+   "plik": "packages/engine/src/renderer/knockout-pose.ts",
+   "tekst": "const TOES = -1;",
+   "zamiana": "const TOES = 0;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-skin.test.ts"
+   ]
+  },
+  {
+   "nazwa": "powalony bez podniesienia",
+   "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "tekst": "  raiseLying(rig, \"down\", k.w);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-skin.test.ts"
+   ]
+  },
+  {
+   "nazwa": "na twarzy z miarą upadku na plecy",
+   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+   "tekst": "clip === BODY_CLIPS.deathBack ? \"back\"",
+   "zamiana": "clip === BODY_CLIPS.deathBack ? \"front\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-skin.test.ts"
+   ]
+  },
+  {
+   "nazwa": "model nie mówi, kim jest",
+   "plik": "packages/engine/src/renderer/character-models.ts",
+   "tekst": "    wearLying(rig, at.who);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-skin.test.ts"
+   ]
+  }
+ ]
+}
