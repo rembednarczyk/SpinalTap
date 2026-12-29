@@ -10,7 +10,7 @@ feat: Seki rusza całym ciałem w chodzie, biegu, ciosach, przewrocie i wstawani
 
 **Domknięcie znalazło i poprawiło:** przy 45 kl./s i więcej dłoń po powaleniu odrywała się od razu (testy grały 30 kl./s); po ogłuszeniu miednica skakała 6,3 cm na klatkę przy progu 6; scena pierwszego wybudzenia brała pełny ruch, choć nikt jej z nim nie oglądał, więc wraca do dawnego.
 
-**Dowód:** test reszty obsady (Kaito, Mei: chód, bieg, cios, powalenie) przechodzi tak samo na plikach z main (`ruch/seki/dowod-reszta.log`). Koszt `views.update` na jedną Seki, mediana: bieg 345 na 550 µs, chód 466 na 647 µs (`ruch/seki/koszt.json`, maszyna obciążona). Klipy: 51,5 kB. Mutacje i bramki: MUTACJE.
+**Dowód:** test reszty obsady (Kaito, Mei: chód, bieg, cios, powalenie) przechodzi tak samo na plikach z main (`ruch/seki/dowod-reszta.log`). Koszt `views.update` na jedną Seki, mediana: bieg 345 na 550 µs, chód 466 na 647 µs (`ruch/seki/koszt.json`, maszyna obciążona). Klipy: 51,5 kB. Mutacje i bramki: DO UZUPEŁNIENIA z `ruch/seki/mut2` i `ruch-gates2`.
 
 **Nie sprawdzono:** telefon; powalenie w zwykłej grze (gracz nie jest powalany ciosem). Zasięg ciosu bez zmian (G-2116).
 

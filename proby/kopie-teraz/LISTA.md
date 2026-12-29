@@ -1,4 +1,3 @@
-- perf/alchemia-po-kawalku: 0388ce0b23d481ff7bbdfc5c2fc883c1ba0eed18, worktree alchemia, odtworzenie: git fetch <plik> perf/alchemia-po-kawalku:perf/alchemia-po-kawalku
-- fix/poscig-parkujace: a17897c33fb008d147b1a8485d564267d568e54e, worktree poscig, odtworzenie: git fetch <plik> fix/poscig-parkujace:fix/poscig-parkujace
-- feat/pelny-ruch-szkieletu: 9a585c442a36bdd94f3733f6c72f21c3cbe0788a, worktree ruch, odtworzenie: git fetch <plik> feat/pelny-ruch-szkieletu:feat/pelny-ruch-szkieletu
+- fix/poscig-parkujace: e35092b86ada0110f197dbd28451821b41ad3651, worktree poscig, odtworzenie: git fetch <plik> fix/poscig-parkujace:fix/poscig-parkujace
+- feat/pelny-ruch-szkieletu: 6e52e5c47cd114c45a99e0a8d75e18fdd25f0485, worktree ruch, odtworzenie: git fetch <plik> feat/pelny-ruch-szkieletu:feat/pelny-ruch-szkieletu
 - feat/adr0143-p3a3-zdobienia: 22ded4880d13f3e4fb84ccbeba688caffa2bc221, worktree zdobienia, odtworzenie: git fetch <plik> feat/adr0143-p3a3-zdobienia:feat/adr0143-p3a3-zdobienia

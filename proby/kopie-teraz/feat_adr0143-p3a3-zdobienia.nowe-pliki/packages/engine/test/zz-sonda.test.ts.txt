@@ -1,0 +1,33 @@
+import { it } from "vitest";
+import { Front } from "../src/renderer/mapcity/facade2077/front";
+import { writeFileSync } from "node:fs";
+import { MeshSink } from "../src/renderer/mesh-sink";
+import { planFacade2077 } from "../src/renderer/mapcity/facade2077/plan-near";
+import { isFront } from "../src/renderer/mapcity/facade2077/assigned";
+import { wallGrid } from "../src/renderer/mapcity/facade2077/window-grid";
+import { Taken } from "../src/renderer/mapcity/facade2077/taken";
+import { clinicCell } from "./facade2077-fixture";
+it("sonda", () => {
+  const n = (x: number) => x.toFixed(2);
+  const out: string[] = [];
+  let [T, V, L, B] = [0, 0, 0, 0];
+  for (const c of clinicCell().fronts) {
+    const s = new MeshSink(); const l = new MeshSink();
+    const built = planFacade2077(s, c.f, false, clinicCell().over)!; planFacade2077(l, c.f, true, clinicCell().over);
+    const t = s.indices.length / 3; T += t; V += s.vertexCount; L += l.indices.length / 3; B = Math.max(B, t);
+    out.push(`## ${c.d.id} ${c.d.family} ${c.d.layout} tri=${t} v=${s.vertexCount} lite=${l.indices.length / 3} eave=${n(c.f.eave - c.f.b.base)} ground=${n(c.f.ground)}`);
+    let i = 0;
+    for (const w of c.f.walls) if (isFront(c.f, w)) {
+      const g = wallGrid(c.f, w); const held = Taken.on(c.f, w, c.d, i++, clinicCell().over).all.filter((h) => !["cable", "billboard", "pipe"].includes(h.what));
+      const bl = built.get(w)!;
+      const parts: Record<string, number> = {}; for (const b of bl) parts[b.part] = (parts[b.part] ?? 0) + 1;
+      out.push(` len=${n(w.length)} bay=${g && n(g.bay)}x${g?.bays} storey=${g && n(g.storey)}x${g?.rows} ` + Object.entries(parts).map(([k, v]) => k + v).join(" "));
+      out.push("  held " + held.map((h) => `${h.what}[${n(h.u0)}..${n(h.u1)} ${n(h.y0)}..${n(h.y1)} o${n(h.from)}..${n(h.to)}]`).join(" "));
+      if (process.env.DOM === c.d.id) out.push("  bl " + bl.filter((b) => b.y0 < c.f.ground + 1 && !["fin", "post", "riser", "ledge", "mural-line"].includes(b.part)).map((b) => `${b.part}[${n(b.u0)}..${n(b.u1)} ${n(b.y0)}..${n(b.y1)} o${n(b.to)}]`).join(" "));
+    }
+  }
+  for (const c of clinicCell().fronts) { const b = [...planFacade2077(new MeshSink(), c.f, false, clinicCell().over)!.values()].flat().filter((x) => x.part === "crest" || x.part === "crown-net" || x.part === "frieze"); if (b.length) out.push(c.d.id + " " + b.map((x) => `${x.part}[${n(x.u0)}..${n(x.u1)} ${n(x.y0)}..${n(x.y1)}]`).join(" ")); }
+  out.push(`RAZEM tri=${T} v=${V} lite=${L} max=${B}`);
+  for (const id of ["w67499277", "w66330644", "w67499280"]) { const c = clinicCell().fronts.find((x) => x.d.id === id)!; const s2 = new MeshSink(); let last = 0; const by: Record<string, number> = {}; const ok = Front.prototype.keep; Front.prototype.keep = function (part: string, ...r: never[]) { by[part] = (by[part] ?? 0) + s2.indices.length / 3 - last; last = s2.indices.length / 3; return (ok as never as (...a: unknown[]) => void).call(this, part, ...r); } as never; const b2 = planFacade2077(s2, c.f, false, clinicCell().over)!; Front.prototype.keep = ok; const lit: Record<string, number> = {}; for (const b of [...b2.values()].flat()) if (b.lit) lit[b.part] = (lit[b.part] ?? 0) + (b.u1 - b.u0) * (b.y1 - b.y0); out.push(id + " TRI " + Object.entries(by).filter(([, v]) => v > 7).map(([k, v]) => k + v).join(" ") + " LIT " + Object.entries(lit).map(([k, v]) => k + n(v)).join(" ")); }
+  writeFileSync(process.env.SONDA!, out.join("\n"));
+}, 60000);
