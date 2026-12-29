@@ -1,8 +1,5 @@
 {
   "opis": "Leżący i wstający bez przeskoków, skóra nóg pod spodniami, kopnięcie bez szarych plam (G-2236, G-2237, G-2238, G-2020)",
-  "testy": [
-    "packages/engine/test/lying-jump.test.ts"
-  ],
   "mutacje": [
     {
       "nazwa": "ON_FEET ×0,5",
