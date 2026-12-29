@@ -6,6 +6,7 @@ export const enArena = {
   "arena.stop": "Stopping",
   "arena.chod": "Gaits",
   "arena.cios": "Fist fight",
+  "arena.powalony": "Knocked down",
   "arena.oslona": "Cover",
   "arena.oslona-ranny": "Cover, wounded",
   "arena.auto": "Car",
