@@ -13,7 +13,7 @@ LID = 11  # points of a lid
 LIP = 15  # points of a lip
 SHUT, LASH = .55, .13  # a shut eye: where the lids meet, of the lower lid's depth; height of the lash band, cm
 # (jaw's turn in degrees, corners out, lips ahead, lower lip down, corners down in cm, how much of the smile goes) of the visemes
-VOWELS = {'a': (9.5, -.07, 0, 0, 0, 0), 'i': (2.2, .07, 0, .10, 0, 0), 'u': (1.85, -.27, .52, 0, .05, 1), 'e': (5.9, .03, 0, .06, 0, 0), 'o': (7.3, -.24, .22, 0, .22, 1)}
+VOWELS = {'a': (9.5, -.07, 0, 0, 0, 0), 'i': (2.2, .07, 0, .10, 0, 0), 'u': (1.85, -.27, .52, 0, .05, 1), 'e': (5.9, .03, 0, .06, 0, 0), 'o': (7.3, -.22, .22, 0, .18, 1)}
 SHAPES = ('blink', *VOWELS)
 
 

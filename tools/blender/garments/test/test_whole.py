@@ -276,6 +276,28 @@ class Seen(unittest.TestCase):
         self.assertEqual([out['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index'], out['materials'][0]['occlusionTexture']['index'], out['materials'][1]['emissiveTexture']['index']], [2, 0, 1])
         self.assertEqual(out['textures'][2]['extensions']['EXT_texture_webp']['source'], 2)
 
+    def test_a_leaf_of_a_collar_lies_three_millimetres_over_the_shirt_and_its_hem_is_lit_as_its_edge(self):
+        rows, cols = 12, 9
+        plane = lambda y, z: np.column_stack([np.tile(np.arange(cols) * .01, rows), np.repeat(y, cols), np.repeat(z, cols)])
+        level = np.r_[np.full(10, .001), .0004, .0002]  # the fall a millimetre over the shirt; the last two rows are the hem turned in under it
+        on = plane(level, np.r_[np.arange(10) * .005, .044, .038])
+        t = np.concatenate([[[r * cols + c, (r + 1) * cols + c, r * cols + c + 1], [r * cols + c + 1, (r + 1) * cols + c, (r + 1) * cols + c + 1]] for r in range(rows - 1) for c in range(cols - 1)])
+        row = np.repeat(np.arange(rows), cols)
+        x, z = np.meshgrid(np.arange(-.01, .1, .004), np.arange(-.01, .06, .004))
+        shirt = np.column_stack([x.ravel(), 0 * x.ravel(), z.ravel()])
+        wide = x.shape[1]
+        st = np.array([[r * wide + c, (r + 1) * wide + c, r * wide + c + 1] for r in range(len(x) - 1) for c in range(wide - 1)])
+        for deep, moved in ((0, True), (-.0049, False), (.0015, False)):  # the shirt a millimetre under the leaf, 5.9 mm under it, and half a millimetre through it
+            shirt[:, 1] = deep
+            p, n = tailor.smoothed_leaf(on, t, row, shirt, st)
+            fall, hem = p[(row > 4) & (row < 10), 1], np.flatnonzero(row >= 10)
+            with self.subTest(deep=deep):
+                np.testing.assert_allclose(np.median(fall), .003 if moved else .001, atol=.0004)
+                np.testing.assert_allclose(n[hem], n[np.tile(np.arange(9 * cols, 10 * cols), 2)], atol=1e-12)
+                np.testing.assert_allclose((p - on)[hem], np.tile((p - on)[9 * cols:10 * cols], (2, 1)), atol=1e-12)
+        shirt[:, 1] = -.0025  # three and a half: far enough
+        np.testing.assert_allclose(tailor.smoothed_leaf(on, t, row, shirt, st)[0], on, atol=1e-9)
+
     def test_the_collar_stands_off_the_throat_a_centimetre_on_mori_and_more_on_others(self):
         for front, want in ((collar.FRONT_MORI, 1.0), (collar.FRONT, 1.6)):
             for y in (-4, -1):
@@ -371,34 +393,14 @@ class Steps(unittest.TestCase):
             self.assertTrue((self.boots[f'gumka_{side}'].edge == .02).all())
             self.assertLess(self.boots[f'przyszwa_{side}'].edge.min(), .001)
 
-    def leaf(self):
-        """(the leaf of the collar, the row of its net each point is in by its way down, the shirt under it: points, triangles)."""
-        made = self.sewn[0][1]
-        under = [e for n, e in made.items() if n in ('przod', 'plecy', 'karczek')]
-        at = np.cumsum([0] + [len(e.p) for e in under])
-        return made['kolnierz'], np.concatenate([e.p for e in under]), np.concatenate([e.t + o for e, o in zip(under, at)])
-
-    def test_no_point_of_the_shirt_comes_through_the_collars_leaf(self):
-        e, p, t = self.leaf()
-        front = (np.abs(e.p[:, 0]) > .03) & (np.abs(e.p[:, 0]) < .08) & (e.p[:, 2] < -.02)
-        own = e.t[front[e.t].all(1)]
-        self.assertGreater(len(own), 100)
-        q = np.unique(t)
-        at, n = on_mesh(p[q], e.p, own)
-        way = p[q] - at
-        side, far = (way * n).sum(1), np.linalg.norm(way, axis=1)
-        under = (far < .006) & (np.abs(side) > .8 * far)  # right under it, not beside its edge
-        self.assertGreater(under.sum(), 10)
-        print('koszula pod liściem, mm:', (side[under] * 1000).round(1).tolist(), file=sys.stderr)
-
-    def test_the_mouths_of_the_collar_belong_to_mori_alone(self):
+    def test_the_collar_close_to_the_throat_is_moris_alone(self):
         fasons = []
         real = collar.leaf
         with mock.patch.object(collar, 'leaf', lambda *a: (fasons.append(a[-1]), real(*a))[1]):
-            card, (elements, garments, materials) = self.who.card, (gcard.read(k) for k in ('elements', 'garments', 'materials'))
-            plain = {**card, 'ubranie': {**card['ubranie'], 'kroj': {}}} if isinstance(card.get('ubranie'), dict) else card
-            tailor.dress(self.who, garments['koszula'], elements, materials, plain, [])
-        self.assertEqual([f.front for f in fasons], [collar.FRONT])
+            elements, garments, materials = (gcard.read(k) for k in ('elements', 'garments', 'materials'))
+            for card in (self.who.card, {**self.who.card, 'kroj': {}}):
+                tailor.dress(self.who, garments['koszula'], elements, materials, card, [])
+        self.assertEqual([f.front for f in fasons], [collar.FRONT_MORI, collar.FRONT])
 
     def test_no_skin_is_left_in_the_boots(self):
         top = max(e.p[:, 1].max() for e in self.boots.values())

@@ -18,6 +18,7 @@ from PIL import Image  # noqa: E402
 
 import atlas  # noqa: E402
 import drawing  # noqa: E402
+import gcard  # noqa: E402
 import whole  # noqa: E402
 from glb import Glb  # noqa: E402
 from headmesh import grid  # noqa: E402
@@ -222,6 +223,13 @@ class Lines(unittest.TestCase):
         got = place([[0, 0], [1, 1], [-1, 2], [.5, 3], [1, 4], [2, 5], [-1, 6], [3, 5], [.5, 2.5]])
         want = [[0, .08], [-.1, .5], [.09, .95], [-.1, 1.0], [-.2, 1.365], [-.45, 1.45], [.2, 1.55], [-.7, 1.45], [-.045, .975]]
         np.testing.assert_allclose(got, want, atol=1e-9)
+
+    def test_the_cards_draw_lines_the_views_know(self):
+        lines = [x for g in gcard.read('garments').values() for x in g.get('rysunek', ())]
+        self.assertGreater(len(lines), 25)
+        for x in lines:
+            self.assertIn(x['widok'], drawing.VIEWS)
+            self.assertIn(x['rodzaj'], (*drawing.KINDS, 'nit'))
 
     def test_a_smooth_line_has_a_point_every_four_millimetres_through_its_own(self):
         q = np.array([[0, 0], [.1, .05], [.2, 0]])

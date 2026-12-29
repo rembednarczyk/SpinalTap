@@ -49,6 +49,17 @@ describe("the file of a whole figure of the generator (ADR-0132 E6)", () => {
     expect(tree.meshes.flatMap((m) => m.primitives).filter((q) => "COLOR_0" in q.attributes)).toEqual([]);
   });
 
+  it("says of every mesh how far it reaches: the face once told 48 mm wrong", () => {
+    for (const q of tree.meshes.flatMap((m) => m.primitives)) {
+      const a = tree.accessors[q.attributes.POSITION!] as unknown as { bufferView: number; count: number; min: number[]; max: number[] };
+      const points = Array.from({ length: a.count }, (_, i) => pointOf(a.bufferView, i));
+      for (const c of [0, 1, 2]) {
+        const own = points.map((p) => p[c]!);
+        expect([a.min[c], a.max[c]]).toEqual([Math.min(...own), Math.max(...own)]);
+      }
+    }
+  });
+
   it("gives the game the blink and the five vowels, each a movement of its own on the face", () => {
     const found = readVrmExpressions(tree as unknown as Parameters<typeof readVrmExpressions>[0])!;
     expect(Object.keys(found).sort()).toEqual(["a", "blink", "e", "i", "o", "u"]);
