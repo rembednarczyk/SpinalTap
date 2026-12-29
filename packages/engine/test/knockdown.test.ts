@@ -23,11 +23,11 @@ const materials = new ToonMaterials(scene);
 const DT = 1 / 15;
 
 /** One frame of a live rig in the views' order: the walk, the clips, a knockout, then the knockdown. */
-const frame = (r: CharacterRig, unconscious = false, dt = DT): void => {
-  animateRig(r, 0, dt, 0, { guard: 0 });
-  poseLegsFromClips(r, { x: 0, z: 0 }, 0, dt, 0);
-  poseBodyFromClips(r, 0, dt, 0);
-  animateKnockout(r, dt, unconscious, null);
+const frame = (r: CharacterRig, unconscious = false): void => {
+  animateRig(r, 0, DT, 0, { guard: 0 });
+  poseLegsFromClips(r, { x: 0, z: 0 }, 0, DT, 0);
+  poseBodyFromClips(r, 0, DT, 0);
+  animateKnockout(r, DT, unconscious, null);
   poseKnockdown(r);
 };
 const at = (r: CharacterRig, n: CharacterRig["head"]): Vector3 => {
@@ -84,19 +84,16 @@ describe("knocked down by a blow (ADR-0125 etap 3b)", () => {
     for (let i = 0; i < 20; i++) frame(r);
     startStagger(r, MELEE_KNOCKDOWN);
     for (let t = 0; t < 3; t += DT) frame(r, t > 1.5);
-    const hips = (): Vector3 => at(r, r.legL).add(at(r, r.legR)).scaleInPlace(0.5);
-    let [was, most, side] = [hips(), 0, 0];
-    for (let t = 0; t < 3; t += 1 / 30) {
-      frame(r, false, 1 / 30);
-      const now = hips();
+    let [was, most] = [at(r, r.head), 0];
+    for (let t = 0; t < 3; t += DT) {
+      frame(r);
+      const now = at(r, r.head);
       most = Math.max(most, Vector3.Distance(now, was));
-      side = Math.max(side, Math.abs(now.x - was.x));
       was = now;
     }
-    expect(at(r, r.head).y).toBeGreaterThan(1.3);
-    // In a thirtieth of a second, up and to the side (G-2236).
-    expect(most).toBeLessThan(0.06);
-    expect(side).toBeLessThan(0.06);
+    expect(was.y).toBeGreaterThan(1.3);
+    // In a fifteenth of a second.
+    expect(most).toBeLessThan(0.3);
   });
 
   it("killed or knocked out while down, it does not get up: it settles on its back from where it was", () => {

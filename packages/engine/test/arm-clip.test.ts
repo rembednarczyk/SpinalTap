@@ -1,8 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { type Mesh, Vector3 } from "../src/babylon";
+import { Vector3 } from "../src/babylon";
 import type { CharacterRig } from "../src/renderer/characters";
 import { upperShown } from "../src/renderer/clips/upper-clips";
-import { filedOf } from "../src/renderer/filed-mesh";
 import { toonSourceOf } from "../src/renderer/model-library";
 import { ArmClearance } from "./arm-clearance";
 import { FRAME, RUN, STRIDES, WALK, WHO, inRig, unarmed } from "./arm-clip-cast";
@@ -27,11 +26,7 @@ describe("the cast by the gait's clip", () => {
   /** The deepest a hand goes into the skin (m) over two strides of each of these gaits. */
   const deepest = async (who: string, gaits: readonly (readonly [number, number])[]): Promise<number[]> => {
     const d = await unarmed(scene, who);
-    // The body as its file has it: under trousers the thighs are not drawn, and a hand in them is in the body all the same.
-    const body = (d.meshes as Mesh[]).filter((m) => toonSourceOf(m)?.source.part === "skin").map((m) => [m, m.getIndices()!] as const);
-    for (const [m] of body) m.setIndices(filedOf(m).triangles as number[], m.getTotalVertices());
-    const skin = ArmClearance.of(body.map(([m]) => m), d.bones[0].wrist.name.replace("J_Bip_L_Hand", ""));
-    for (const [m, drawn] of body) m.setIndices(drawn, m.getTotalVertices());
+    const skin = ArmClearance.of(d.meshes.filter((m) => toonSourceOf(m)?.source.part === "skin"), d.bones[0].wrist.name.replace("J_Bip_L_Hand", ""));
     const into = gaits.map(([speed, stride]) => {
       scene.go(d, { speed }, 33);
       let most = 0;

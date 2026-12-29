@@ -1,7 +1,9 @@
 import { bodySpec } from "@seki/core";
-import { BRAKE, LOOK_ON, type Obstacle, PASS_SPEED, STOP_GAP, meets, offWay, poseOn } from "./police-driver";
+import { BRAKE, BRAKE_LAG, LOOK_ON, type Obstacle, PASS_SPEED, SIDE_ROOM, STOP_GAP, gapAhead, meets, offWay, poseOn, standing } from "./police-driver";
 import type { LanePath } from "./police-lanes";
+import { clearOfThem } from "./police-parked";
 import { offIts } from "./police-round";
+import { overIsClear } from "./police-solids";
 import { type CarState, forwardSpeed } from "./vehicle/state";
 
 /*
@@ -39,6 +41,47 @@ export const besideSpeed = (car: CarState, path: LanePath, along: number, aside:
     }
   }
   return gap === Infinity ? Infinity : Math.max(PASS_SPEED, Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
+};
+
+/** Past one that waits by its way it goes slowly with this much beside it (m), the first where it may: more than `TOUCH`, by what its car runs off its line at `PASS_SPEED`. */
+const BY_ROOMS = [0.25, 0.17] as const;
+/** It keeps over in its lane for it by as much as this at most, by steps of this (m), as for a parked car. */
+const BY_OVER = 0.3;
+const BY_STEP = 0.1;
+
+/** How a unit goes by those that wait by its way: how far aside of it (m), the most it may drive (m/s), and the obstacles it is held by yet: without those. */
+export interface GoingBy {
+  readonly over: number;
+  readonly most: number;
+  readonly near: readonly Obstacle[];
+}
+
+/**
+ * How `car`, kept `over` m aside of its way, goes by the vehicles of the traffic waiting beside it nearer than `SIDE_ROOM` (G-2203): slowly, where it leaves
+ * them `BY_ROOMS`, the `parked` ones and the map's solids theirs. Where Słowikowskiego turns back into Szkolna one waited for it to
+ * drive off, 0.36 m beside its way, and it for that one: both stood for good. Nearer yet, or in its way, it stops short of it, as ever.
+ */
+export const goBy = (car: CarState, path: LanePath, along: number, over: number, near: readonly Obstacle[], parked: readonly Obstacle[]): GoingBy => {
+  const waits = (o: Obstacle): boolean => !o.pass && standing(o) && !clearOfThem(car, path, along, [o], over);
+  const them = near.filter(waits);
+  if (them.length === 0) return { over, most: Infinity, near };
+  const { x, z } = bodySpec(car.model).half;
+  const v = Math.max(0, forwardSpeed(car));
+  // The map's solids up to where the last of them is beside it: past it, it is over for those as ever.
+  let to = z + LOOK_ON + (v * v) / (2 * BRAKE);
+  while (to > 0 && !them.some((o) => meets(o, offWay(path, along + to, over), 0, x + SIDE_ROOM))) to -= 0.5;
+  const steps = Math.round(BY_OVER / BY_STEP);
+  const overs = [over, ...Array.from({ length: 2 * steps + 1 }, (_, k) => (k - steps) * BY_STEP).sort((a, b) => Math.abs(a - over) - Math.abs(b - over))];
+  for (const beside of BY_ROOMS) {
+    const by = them.map((o) => ({ ...o, beside }));
+    // On the place it keeps already, by the rest as ever.
+    const at = overs.find((o) => clearOfThem(car, path, along, by, o) && (o === over || (clearOfThem(car, path, along, parked, o) && overIsClear(path, along, to, o))));
+    if (at === undefined) continue;
+    const gap = gapAhead(car, path, along, them, at, BRAKE_LAG);
+    const most = gap === Infinity ? PASS_SPEED : Math.max(PASS_SPEED, Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
+    return { over: at, most, near: near.filter((o) => !them.includes(o)) };
+  }
+  return { over, most: Infinity, near };
 };
 
 /** A vehicle this far off the way (m) is in the lane beside it: nearer it is on its own, farther two lanes off. */
