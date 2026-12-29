@@ -1,4 +1,3 @@
-import { MURAL_MARK } from "./worn-mark";
 import { FILM, SEEN } from "./film-curve";
 import { NEON_LOOK } from "./neon-look";
 import { PAINT_SAMPLER, WALL_PAINT } from "./wall-paint";
@@ -9,7 +8,7 @@ import { WALL_COAT, wallCoatGlsl } from "./wall-coat";
 import { WALL_NET, wallNetGlsl } from "./wall-net";
 import { WALL_PHONE_GLSL } from "./wall-phone";
 import { WALL_SPOTS_GLSL } from "./wall-spots";
-import { EAVES, INSERT, INSERT_MARK, INSERT_UV, WALL_CODE, WORN_MARK, WORN_SPOTS, WORN_TOP } from "./worn-mark";
+import { EAVES, INSERT, INSERT_MARK, INSERT_UV, MURAL_MARK, WALL_CODE, WORN_MARK, WORN_SPOTS, WORN_TOP, muralPlain } from "./worn-mark";
 
 /**
  * The worn walls of the houses with a front of 2077 (ADR-0143 P3a-3, `?look=elewacje`): the plaster fallen off down to the
@@ -312,7 +311,7 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
 
   // The net, in whole fields between the windows or under them.
   vec2 fp; vec2 fs; vec2 way;
-  float motif = windows && bays > 0.5 && rows > 0.5 ? wearField(q, pane, bay, bays, storey, ground, rows, under2, tracks, fp, fs, way) : 0.0;
+  float motif = windows && bays > 0.5 && rows > 0.5 && !${muralPlain("vWorldPos")} ? wearField(q, pane, bay, bays, storey, ground, rows, under2, tracks, fp, fs, way) : 0.0;
   vec2 field = motif > 0.0 ? netField(fp, fs, motif, way, lamp, px, qx, qy) : vec2(1.0, 0.0);
   float off2 = motif > 0.0 ? max(abs(fp.x) - fs.x, abs(fp.y) - fs.y) : 9.0;
   wearWall = 1.0;

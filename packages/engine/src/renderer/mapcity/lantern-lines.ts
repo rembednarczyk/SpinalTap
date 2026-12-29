@@ -76,10 +76,10 @@ export const LANTERN_FANS: readonly { readonly x: number; readonly cables: reado
   ] },
   // This fan and the next hang below and beside the patron saint on the clinic's wall (`facade2077/mural.ts`): none before her face, her lens or her arm from ten metres, from the pavement or from forty.
   { x: 323, cables: [
-    [322.95, 6.2, -72.5, 320.8, 7.62, -94, 3, -90, 90],
-    [323.4, 6, -72.5, 324.55, 8.62, -94, 1, -90, 90],
-    [325.95, 6.3, -72.5, 329.08, 5.39, -94.97, 0, -90, 80.2],
-    [326.1, 6.2, -72.5, 333.51, 8.47, -95.73, null, -90, 80.2],
+    [322.79, 6.3, -72.5, 320.8, 7.62, -94, 3, -90, 90],
+    [323, 5.85, -72.5, 324.55, 8.62, -94, 1, -90, 90],
+    [325.83, 6.3, -72.5, 329.08, 5.39, -94.97, 0, -90, 80.2],
+    [325.98, 6.2, -72.5, 333.51, 8.47, -95.73, null, -90, 80.2],
   ] },
   { x: 333, cables: [
     [331.99, 6.44, -71.92, 329.08, 6.2, -94.97, 0, -86.8, 80.2],

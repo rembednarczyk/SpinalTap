@@ -5,6 +5,6 @@
 2. `poza1.py mural` (z `postac.py`, `buduj.py`): ciało i koszula, włosy, fartuch, soczewka, proteza; wskazujący i kciuk trzymają igłę.
 3. `mural.py` (`bl.py`): Blender rzutuje postać na płaszczyznę muru (barwa, światło, głębia, normalne, numery części).
 4. `maluj.py`: farba: dwa tony, kontur, granatowe tło, brzeg starej farby, pęknięcie tynku. Kropki rastra tylko na fartuchu i tle.
-5. `linie.py`, `wydaj.py`: kontury światła z masek, poświata pod nimi, wycięte okna; pliki `packages/app/public/textures/mural-bronka.png` (1024 px), `mural-bronka-low.png` (512 px na telefon, światło w obrazie) i `mural-lines.generated.ts`. Układ igły i nici w obrazie na telefon powtarza `facade2077/mural.ts`: zmiana w jednym miejscu wymaga drugiej.
+5. `linie.py`, `wydaj.py`: kontury światła z masek, poświata pod nimi, wycięte okna; ta sama lista linii idzie do gry i na telefon. Pliki `packages/app/public/textures/mural-bronka.png` (1024 px), `mural-bronka-low.png` (512 px na telefon, światło w obrazie) i `mural-lines.generated.ts`.
 
 `cialo.npz` to wycinek ciała i koszuli (powyżej bioder) z generatora postaci tego repozytorium; całość to praca własna, bez cudzych materiałów.

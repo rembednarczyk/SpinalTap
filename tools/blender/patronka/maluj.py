@@ -33,13 +33,13 @@ chron=bd(np.isin(G,('glowa','wszczep','proteza'))|((G=='wlosy')),iterations=10)
 odp=(sz(15,21)+.35*s9+.12*s4>1.75+1.1*np.clip(brz/.6,0,1))&~chron; m&=~odp
 o[m&~chron&(dt(m)*WOR[0]/W<.012)]*=.62   # cień brzegu łuszczącej się farby
 # pęknięcie tynku: od miejsca pod dłonią w dół, przez brzeg farby na goły mur; odpryski do cegły przy załamaniach
-PK=np.array([(323.55,7.42),(323.70,7.16),(323.60,6.92),(323.86,6.66),(323.74,6.38),(323.95,6.10),(323.84,5.82),(323.97,5.60)])
+PK=np.array([(323.40,7.00),(323.62,6.86),(323.86,6.66),(323.74,6.38),(323.95,6.10),(323.84,5.82),(323.97,5.60)])
 def odl(P):
     e=np.full((H,W),9.); par=np.zeros((H,W)); L=0
     for a,k in zip(P[:-1],P[1:]):
         w=k-a; n=np.hypot(*w); s=((swx-a[0])*w[0]+(swy-a[1])*w[1])/n**2; s=s.clip(0,1); q=np.hypot(swx-a[0]-s*w[0],swy-a[1]-s*w[1]); par=np.where(q<e,L+s*n,par); e=np.minimum(e,q); L+=n
     return e,par,L
-e,par,L=odl(PK); e+=.010*s4; sr=np.interp(par,[0,.25,L*.6,L],[.004,.030,.036,.004]); odl2=[odl(np.array(q))[0]+.006*s4 for q in([(323.60,6.92),(323.38,6.78),(323.30,6.60)],[(323.95,6.10),(324.16,6.02),(324.22,5.84)],[(323.86,6.66),(324.06,6.74),(324.16,6.90)])]
+e,par,L=odl(PK); e+=.010*s4; sr=np.interp(par,[0,.25,L*.6,L],[.004,.030,.036,.004]); odl2=[odl(np.array(q))[0]+.006*s4 for q in([(323.62,6.86),(323.40,6.74),(323.31,6.58)],[(323.95,6.10),(324.16,6.02),(324.22,5.84)],[(323.86,6.66),(324.06,6.74),(324.16,6.90)])]
 rysa=e<sr
 for q in odl2: rysa|=q<.011
 cegla=np.zeros((H,W),bool)
@@ -48,8 +48,13 @@ brzeg=bd(cegla|(e<sr+.018),iterations=2)&~cegla&~rysa&(swy<7.35)
 ry=(swy/.082).astype(int); fug=((swy/.082)%1<.16)|(((swx+.125*(ry%2))/.25)%1<.05)
 o[brzeg]=np.where(m[brzeg][:,None],o[brzeg]*.55,(.52,.48,.56)); o[cegla]=(.46,.20,.17); o[cegla&(((ry*7+((swx+.125*(ry%2))/.25).astype(int)*3)%5)<2)]=(.36,.15,.15); o[cegla&fug]=(.20,.17,.21); o[rysa]=(.03,.025,.045)
 m=m|cegla|rysa|brzeg
+# pięć różowych ściegów na styku skóry i protezy przy barku, malowanych: bez światła
+prot=np.isin(G,('proteza',)); sb=np.zeros((H,W),bool); sc_=sb.copy()
+for y in np.linspace(8.88,9.24,5):
+    r=int((Y0+WOR[1]-y)/WOR[1]*H); x=swx[r][prot[r]&(swx[r]>324.62)].min(); a,k=np.array([x-.095,y+.02]),np.array([x+.055,y-.02]); w=k-a; s=(((swx-a[0])*w[0]+(swy-a[1])*w[1])/(w@w)).clip(0,1); q=np.hypot(swx-a[0]-s*w[0],swy-a[1]-s*w[1]); sb|=q<.0105; sc_|=q<.0185
+o[sc_]=(.05,.045,.085); o[sb]=(.93,.27,.45)
 # farbę pod maską rozlać, żeby mipmapy nie brały czerni
 ix=dt(~m,return_distances=False,return_indices=True); o=o[ix[0],ix[1]]
 Image.fromarray(np.dstack([(o*255).clip(0,255),np.where(m,255,0)]).astype(np.uint8)).save('g/mural-tex-pelny.png')
-np.savez_compressed('g/maski.npz',proteza=np.isin(G,('proteza',)),wlosy=G=='wlosy',glowa=np.isin(G,('glowa','wlosy','wszczep')),fig=fig); json.dump(dict(pk=PK.tolist(),x0=X0,y0=Y0,w=WOR[0],h=WOR[1],punkty=pk),open('g/maluj.json','w'))
+np.savez_compressed('g/maski.npz',proteza=np.isin(G,('proteza',)),wlosy=G=='wlosy',glowa=np.isin(G,('glowa','wlosy','wszczep')),fig=fig,szwy=sc_); json.dump(dict(pk=PK.tolist(),x0=X0,y0=Y0,w=WOR[0],h=WOR[1],punkty=pk),open('g/maluj.json','w'))
 a=Image.new('RGB',(1390,1100),(74,70,110)); f=Image.open('g/mural-tex-pelny.png'); p=f.resize((760,1092)); a.paste(p,(0,0),p); p=f.crop((330,170,700,690)).resize((390,548)); a.paste(p,(770,0),p); p=f.crop((0,800,720,1500)).resize((610,593)); a.paste(p,(770,555),p); a.save('g/pod.png')

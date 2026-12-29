@@ -99,7 +99,7 @@ def warp(p):
     # drobniejszy nos
     n=np.exp(-((y-8.0)/2.0)**2)*ss(2.6,1.2,a)*ss(8.3,9.3,z); x=x*(1-.16*n); z=z-(z-9.0)*.20*n*(z>9)
     # węższa broda i żuchwa
-    k=1-.15*ss(8.5,2.0,y)*ss(-2.0,-.6,y); x=x*k
+    k=1-.15*ss(8.5,2.0,y)*ss(-2.0,-.6,y); k*=1-.035*ss(8.0,4.75,y)*ss(-2.0,-.6,y); x=x*k
     # większe oczy
     for sg in (1,-1):
         d=np.hypot(x-sg*3.0,(y-11.75)*1.15); w=.13*np.exp(-(d/1.9)**4)*(z>3); x=x+(x-sg*3.0)*w; y2=y2+(y-11.75)*w*1.2
