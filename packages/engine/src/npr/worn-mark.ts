@@ -67,3 +67,6 @@ export const INSERT = {
   sensor: { half: 0.09, high: 0.065, out: 0.11, lead: 0.012 },
   tracks: { out: 0.014, line: 0.0125, apart: 0.075, least: 0.62, most: 1.3, from: 0.2, to: -0.1, at: 0.24 },
 } as const;
+
+/** The mark of the patron saint's picture on the clinic (`wall-mural.ts`), past the electronics'. */
+export const MURAL_MARK = 9;
