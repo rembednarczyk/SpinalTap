@@ -3,6 +3,7 @@ import { type CityLook, shownLook } from "./city-look";
 import { letClothGive } from "./cloth-dent";
 import { mayCut } from "./cut-outs";
 import { DetailTextures } from "./detail-textures";
+import { PondClock } from "./koi-pond";
 import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
 import { PRESETS, type PresetName, type ToonPreset } from "./presets";
 import { ToonEnvironment, WET_PROBE_STRENGTH } from "./toon-environment";
@@ -13,6 +14,7 @@ import { ToonDusk } from "./toon-dusk";
 import { ToonNeon } from "./toon-neon";
 import { ToonWetGround } from "./toon-wet-ground";
 import { PAINT_SAMPLER, paintTexture } from "./wall-paint";
+import { MURAL_SAMPLER, muralTexture, noMural } from "./wall-mural";
 import { WEAR_SAMPLER } from "./wall-wear";
 import { wearTexture } from "./wall-wear-pattern";
 
@@ -68,6 +70,8 @@ export class ToonMaterials {
   readonly dusk: ToonDusk;
   /** The light of the neons on the walls (ADR-0143 P1d-2). */
   readonly neon: ToonNeon;
+  /** The clock of the aquarium in Neon Koi's windows (ADR-0143 P4). */
+  readonly pond = new PondClock(() => (this.cityLook.rooms ? (this.materials.get("facade") ?? null) : null));
   /** The detail layers of the city's facades and ground (ADR-0092). */
   readonly detail: DetailTextures;
   private readonly detailed = new Set<ShaderMaterial>();
@@ -80,7 +84,7 @@ export class ToonMaterials {
     private readonly scene: Scene,
     rig: LightingRig = NIGHT_RIG,
     /** The folder of the detail textures (ADR-0092); without it they stay grey. */
-    detailFolder: string | null = null,
+    private readonly folder: string | null = null,
     /** The parts of the trial look of the city compiled in (ADR-0143); without it today's. */
     look?: CityLook,
     /** The line-art pass draws over the materials, so the look's ink has who draws it. */
@@ -97,7 +101,7 @@ export class ToonMaterials {
     this.detail.setSwap((sampler, tex) => {
       for (const m of this.detailed) m.setTexture(sampler, tex);
     });
-    if (detailFolder) this.detail.load(detailFolder);
+    if (folder) this.detail.load(folder);
   }
 
   /** The light rig pushed into every material now (fog and colours of the look on screen). */
@@ -111,9 +115,10 @@ export class ToonMaterials {
       const city = p.city !== undefined;
       const paint = city && (this.cityLook.paint || (this.cityLook.facades && p.city === "facade")) ? [[PAINT_SAMPLER, (this.patterns ??= paintTexture(this.scene))] as const] : [];
       // The wear of the fronts of 2077 (P3a-3): one material has it, so its texture is made with it.
-      const wear = this.cityLook.facades && p.city === "facade" ? [[WEAR_SAMPLER, wearTexture(this.scene, this.mirrorsItself)] as const] : [];
+      const wear = this.cityLook.facades && p.city === "facade" ? [[WEAR_SAMPLER, wearTexture(this.scene, this.mirrorsItself)] as const, [MURAL_SAMPLER, noMural(this.scene)] as const] : [];
       const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint, ...wear] : null, look: this.cityLook, mirrorsItself: this.mirrorsItself });
       if (city) this.detailed.add(m);
+      if (wear.length > 0 && this.folder) muralTexture(this.scene, this.folder, this.mirrorsItself, (tex) => m.setTexture(MURAL_SAMPLER, tex));
       return m;
     });
   }
@@ -227,6 +232,7 @@ export class ToonMaterials {
       this.wet.apply(key, m);
       this.dusk.apply(m);
       this.neon.apply(m);
+      if (key === "facade" && this.cityLook.rooms) this.pond.apply(m);
     }
     return m;
   }

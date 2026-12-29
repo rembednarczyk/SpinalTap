@@ -9,6 +9,7 @@ import { ARCH, patina } from "../src/renderer/mapcity/facade2077/crown-iron";
 import { RIM, RIM_LIGHT, washed } from "../src/renderer/mapcity/facade2077/crown-parts";
 import { STONE, frontColors } from "../src/renderer/mapcity/facade2077/family";
 import type { Block } from "../src/renderer/mapcity/facade2077/front";
+import { planFacade2077 } from "../src/renderer/mapcity/facade2077/plan-near";
 import { ARCH_SHARE } from "../src/renderer/mapcity/facade2077/openings";
 import { planFarFacade2077 } from "../src/renderer/mapcity/facade2077/plan-far";
 import { FLUE_TOP, STORY } from "../src/renderer/mapcity/facade2077/story";
@@ -58,8 +59,8 @@ const HIGH: Readonly<Record<string, readonly [number, number]>> = {
   w67499295: [3.4, 4], w67499280: [1.9, 2.4], w67499283: [1.5, 1.9], w67499274: [1.3, 1.8], w67499276: [1.2, 1.5], w67499277: [0.8, 0.95], w67499278: [2, 2.6],
   w67498732: [1.9, 2.4], w67504364: [1.1, 1.5], w66330642: [2.1, 2.6], w66330644: [3.1, 3.7], w66330638: [2.8, 3.3], w67498760: [2.3, 2.8], r1156579: [0.8, 0.95],
 };
-/** Whose light is wider than the others'. */
-const BOLD: ReadonlySet<string> = new Set(["w67499277", "w66330644"]);
+/** Whose light is wider than the others': not the clinic's, whose wall has the light of its patron saint (P4). */
+const BOLD: ReadonlySet<string> = new Set(["w66330644"]);
 const apart = (a: readonly number[], b: readonly number[]): number => a.reduce((s, y, i) => s + Math.abs(y - (b[i] ?? 0)), 0) / a.length;
 
 describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
@@ -189,7 +190,7 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
           expect(b.to - b.from, b.part).toBeLessThan(0.04);
         }
         for (const b of lines) {
-          // Wider on the clinic's and Neon Koi's, which are to be told from fifty metres.
+          // Wider on Neon Koi's, which is to be told from fifty metres.
           const [least, most] = BOLD.has(c.d.id) ? [0.08, 0.13] : [0.04, 0.08];
           expect(b.y1 - b.y0, c.d.id).toBeGreaterThanOrEqual(least);
           expect(b.y1 - b.y0, c.d.id).toBeLessThanOrEqual(most);
@@ -422,12 +423,32 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
 });
 
 describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
-  it("keep the clinic's third bay over the ledge bare for the patroness of P4", () => {
+  it("keep the clinic's third bay over the ledge for its patron saint (P4): her picture, its light and the windows' frames", () => {
     const c = find("w67499277");
     const { bay } = front(c.f);
     const seen = near(c).blocks.filter((b) => b.u1 > 2 * bay + 0.1 && b.u0 < 3 * bay - 0.35 && b.y1 > c.f.ground + 1.1 * c.f.storey && b.y0 < c.f.ground + 2.8 * c.f.storey);
     expect(seen.length).toBeGreaterThan(4);
-    for (const b of seen) expect(["frame", "sill"], `${b.part} ${b.y0}`).toContain(b.part);
+    for (const b of seen) expect(["frame", "sill", "mural", "mural-line", "flood"], `${b.part} ${b.y0}`).toContain(b.part);
+    expect(seen.filter((b) => b.part === "mural")).toHaveLength(3);
+  });
+
+  it("glow lower and thinner on the clinic, whose wall has the light of its patron saint (P4), and as ever from the far plan", () => {
+    const c = find("w67499277");
+    const tall = (blocks: readonly Block[], part: string) => [...new Set(blocks.filter((b) => b.part === part).map((b) => Number(Math.min(b.y1 - b.y0, b.u1 - b.u0).toFixed(3))))].sort();
+    const lite = [...planFacade2077(new MeshSink(), c.f, true, clinicCell().over)!.values()].flat();
+    expect([tall(near(c).blocks, "ember"), tall(lite, "ember"), tall(far(c.f).blocks, "ember")]).toEqual([[0.07, 0.08], [0.07], [0.1]]);
+    // The thread round its sign; and no embers behind that on a phone, but a stretch on either side.
+    expect(tall(near(c).blocks, "rim").filter((h) => h < 0.03)).toEqual([0.022]);
+    const [sign] = lite.filter((b) => b.part === "cross").sort((a, b) => b.u1 - b.u0 - (a.u1 - a.u0));
+    const embers = lite.filter((b) => b.part === "ember").sort((a, b) => a.u0 - b.u0);
+    expect(embers).toHaveLength(2);
+    expect([embers[0]!.u1, embers[1]!.u0]).toEqual([expect.closeTo(sign!.u0, 6), expect.closeTo(sign!.u1, 6)]);
+    const afar = far(c.f).blocks.filter((b) => b.part === "ember");
+    expect(afar.map((b) => [b.u0, b.u1])).toEqual([[embers[0]!.u0, embers[1]!.u1]]);
+    // The light along the rail: in each of its three fields, over the net too, as on a phone.
+    const rails = (blocks: readonly Block[]) => blocks.filter((b) => b.part === "line").map((b) => [b.u0, b.u1].map((u) => Number(u.toFixed(2)))).sort((a, b) => a[0]! - b[0]!);
+    expect(rails(near(c).blocks)).toHaveLength(3);
+    expect(rails(near(c).blocks)).toEqual(rails(lite));
   });
 
   it("lead the ramen's flue up before the wall and over its roof", () => {
@@ -600,7 +621,7 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
     within(at.slice(1).map((u, i) => u - at[i]!), 0.35, 0.8, "the way from baluster to baluster");
   });
 
-  it("carry Neon Koi's row of arches on over the last window, past the bank's board", () => {
+  it("carry Neon Koi's row of arches over the aquarium's three windows, under the sign, up to the bank's board", () => {
     const c = find("w66330644");
     const arches = near(c).blocks.filter((b) => b.part === "arch");
     expect(arches).toHaveLength(3);
@@ -608,7 +629,9 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
     expect(ARCH_SHARE).toBeGreaterThanOrEqual(0.6);
     expect(ARCH_SHARE).toBeLessThanOrEqual(0.8);
     const last = arches.reduce((a, b) => (b.u0 > a.u0 ? b : a));
-    expect(last.u1).toBeGreaterThan(20.5);
-    expect(last.u1 - last.u0).toBeGreaterThan(3.5);
+    // The bank's board hangs over its own window, the fourth (ADR-0143 P4); the arches are whole ones.
+    expect(last.u1).toBeGreaterThan(15.5);
+    expect(last.u1).toBeLessThan(16);
+    for (const a of arches) expect(a.u1 - a.u0).toBeGreaterThan(4.5);
   });
 });

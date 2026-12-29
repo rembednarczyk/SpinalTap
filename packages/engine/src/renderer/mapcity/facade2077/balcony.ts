@@ -59,9 +59,9 @@ export const balcony = (fr: Front, u0: number, u1: number, y: number, look: Balc
   fr.box("balcony", u0, u1, y - SLAB, y, out, colors.stucco);
   fr.keep("balcony", u0, u1, b.y0, b.y1, 0, out);
   if (lite) {
-    // A low dark panel and the rail over it: a full one hid the window and read as an empty board.
+    // A low dark panel and the rail over it: a full one hid the window and read as an empty board. The rail has no top: a line 3 cm wide, for whoever looks down on it.
     fr.box("balcony", u0, u1, y + 0.06, y + 0.6, out - 0.02, colors.dark, { from: out - 0.05, faces: "" });
-    fr.box("balcony", u0, u1, y + RAIL - 0.06, y + RAIL + 0.04, out - 0.02, colors.light, { from: out - 0.05, faces: "t" });
+    fr.box("balcony", u0, u1, y + RAIL - 0.06, y + RAIL + 0.04, out - 0.02, colors.light, { from: out - 0.05, faces: "" });
     return;
   }
   const wide = u1 - u0;

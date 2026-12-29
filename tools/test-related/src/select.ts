@@ -1,26 +1,35 @@
 /**
- * The choice of `pnpm test:related` as a function, for the tools that run tests of a file of their
- * own (`pnpm mutate` on a mutation without `testy`, ADR-0122 P21): the test files near `changed` in
- * the checkout `root` (its tracked `packages` and `tools` sources), nearest first, at most `max` and
- * the golden tests the change reaches.
+ * The choice of `pnpm test:related` as a function: the test files near `changed` in the checkout `root`
+ * (its tracked `packages` and `tools` sources), nearest first. The gate takes them by time, with the
+ * tests that read a directory (`GATE_DEFAULTS`, G-2206, G-1888); the tools that run tests of a file of
+ * their own (`pnpm mutate` on a mutation without `testy`, ADR-0122 P21) at most `max` and the golden
+ * tests the change reaches.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { bakeTests, bakedTests, rootScripts } from "./bake.ts";
+import { msOf, withinMs } from "./budget.ts";
 import { EVENTS_FILE, changedEvents, emittedEvents, eventDependents } from "./events.ts";
 import { namedImporters } from "./names.ts";
 import { assetReaders, farTests, goldenTests, importers, isAsset, isFrozen, isGolden, isPartOf, isTest, ownerOf, relatedTests, standInsOf } from "./graph.ts";
+import { readersOf, readingTests } from "./readers.ts";
 
 export interface SelectOptions {
   readonly depth: number;
   readonly hub: number;
   readonly max: number;
+  /** The seconds of recorded time the rest takes instead of `max` files; also turns on the tests of `readers.json` and the quick ones past the hubs. */
+  readonly seconds?: number;
   /** The branch the change is against: a changed `DomainEvents` entry is one that differs from its merge base. */
   readonly base?: string;
 }
 
 export const SELECT_DEFAULTS: SelectOptions = { depth: 3, hub: 20, max: 40 };
+/** The gate's choice: with 250 s it takes as long as the 40 nearest files did on the last five branches of 29.12 (+2 % of recorded time). */
+export const GATE_DEFAULTS: SelectOptions = { ...SELECT_DEFAULTS, seconds: 250 };
+/** A test past the hubs runs when it takes at most `each` ms, the quickest first, up to `all` ms together: a save's frozen fixture takes 0.1 s. */
+export const QUICK = { each: 300, all: 30_000 };
 
 /** `file` at the merge base of `base` and HEAD: null when it is not there, undefined when there is no base. */
 const atBase = (root: string, base: string, file: string): string | null | undefined => {
@@ -63,13 +72,32 @@ export interface Selection {
   readonly assets: readonly string[];
   /** Every test file near them, nearest first. */
   readonly tests: readonly string[];
-  /** The first `max` of `tests` that are not golden and every golden one: what is run. */
+  /** What is run: every golden, frozen and baked test of `tests` and the first `max` of the rest, or the gate's choice by time. */
   readonly chosen: readonly string[];
   /** The hubs the walk did not pass through. */
   readonly hubs: readonly string[];
   /** The tests of the baked tables (`pnpm map:bake`) the change's map data reaches, all of them in `chosen` (G-1862). */
   readonly baked: readonly string[];
+  /** The tests of `chosen` that read a directory of the change (`readers.json`); none in a choice by count. */
+  readonly reading: readonly string[];
 }
+
+/**
+ * The gate's choice (`seconds`): the changed tests, those that always run (`must`), those that read a changed directory,
+ * the guards the walk reached, the rest by time (`withinMs`), and the quick ones that reach the change past the hubs.
+ */
+const byTime = (root: string, changed: readonly string[], near: ReadonlyMap<string, number>, reached: readonly string[], must: ReadonlySet<string>, seconds: number) => {
+  const time = msOf(root);
+  if (time === null) return null;
+  const readers = readersOf(root);
+  const reading = readingTests(root, readers, changed);
+  const sure = new Set([...must, ...reading, ...readers.guards.filter((t) => near.has(t)), ...[...near].filter(([, d]) => d === 0).map(([t]) => t)]);
+  const rest = withinMs(new Map([...near].filter(([t]) => !sure.has(t))), time, seconds * 1000);
+  const taken = new Set([...sure, ...rest]);
+  // The quickest first whatever the steps: past a hub a step says little.
+  const quick = withinMs(new Map(reached.filter((t) => !taken.has(t) && time(t) <= QUICK.each).map((t) => [t, 0])), time, QUICK.all);
+  return { reading, chosen: new Set([...taken, ...quick]) };
+};
 
 export const selectRelated = (root: string, changed: readonly string[], o: SelectOptions = SELECT_DEFAULTS): Selection => {
   // The index names a tracked file the change removed from the working tree too (G-1733): it is gone.
@@ -89,7 +117,10 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   const assets = [...new Set(changed.filter(isAsset))];
   const readers = assetReaders(sources, assets);
   const start = [...new Set([...code, ...readers])];
-  if (start.length === 0) return { code, assets, tests: [], chosen: [], hubs: [], baked: [] };
+  if (start.length === 0) {
+    const reading = o.seconds === undefined ? [] : readingTests(root, readersOf(root), changed);
+    return { code, assets, tests: reading, chosen: reading, hubs: [], baked: [], reading };
+  }
   // Before the edges by name: a table's data is what its test's own imports reach.
   const baked = new Set(bakedTests(rev, sources, bakeTests(rootScripts(root)), changed).tests);
   // A changed module reaches the files that take its names through a package's index (G-1854: m1-loop,
@@ -152,7 +183,14 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   const frozen = new Set(tests.filter((t) => (near.tests.get(t) ?? Infinity) <= 1 && isFrozen(t, sources.get(t) ?? "", files)));
   // The limit caps only the rest: a hub like the core's index has more tests of rank 1 than it (G-1533),
   // and a baked table goes stale by data the walk does not see as near (G-1862).
+  const must = new Set(tests.filter((t) => golden.has(t) || frozen.has(t) || baked.has(t)));
+  const inReach = goldenTests(rev, start, new Set([...sources.keys()].filter(isTest)));
+  const gate = o.seconds === undefined ? null : byTime(root, changed, new Map(tests.map((t) => [t, near.tests.get(t)!])), inReach, must, o.seconds);
+  if (gate !== null) {
+    const all = [...new Set([...tests, ...[...gate.chosen].sort()])];
+    return { code, assets, tests: all, chosen: all.filter((t) => gate.chosen.has(t)), hubs, baked: [...baked].sort(), reading: gate.reading };
+  }
   let rest = 0;
-  const chosen = tests.filter((t) => golden.has(t) || frozen.has(t) || baked.has(t) || rest++ < o.max);
-  return { code, assets, tests, chosen, hubs, baked: [...baked].sort() };
+  const chosen = tests.filter((t) => must.has(t) || rest++ < o.max);
+  return { code, assets, tests, chosen, hubs, baked: [...baked].sort(), reading: [] };
 };

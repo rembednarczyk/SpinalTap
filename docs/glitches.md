@@ -5315,12 +5315,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1888 test:related nie wybiera testów, które składają nazwę pliku w czasie działania albo czytają katalog
-- Ważność: S3 · Zasięg: pnpm gates; skan aut (vehicles/${name}.glb) i python-selftests (readdirSync tools/*.py)
-- Opis: Wybór testu wymaga dosłownej ścieżki zmienionego pliku w teście, więc oba testy, które oblały #1991 w CI, nie ruszyły lokalnie. Pokrewne: G-1862, G-1871. Źródło: autor ADR-0131 3b r4, 22.12.
-- Status: zgłoszone
-- Pakiet właściciela: tools
-
 ### G-1894 Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalniają
 - Ważność: S4 · Zasięg: poszukiwanie przez policję ze skanerem; szukanie mija ok. 1,7 raza szybciej
 - Opis: crime-system.ts: tickHeat i runReinforcements dostają ctx.dt, reszta czas świata. Ta sama rozbieżność w routePose (ganger-ai), window-gunner, police-armed, police-stop. Klasa G-1863. Źródło: audyt kodu 22.12 (A6, docs/plany/audyt-kodu-22-12-ai-policja.md).
@@ -5660,6 +5654,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools, .github
 - 28.12, #2143: pierwszy przebieg z nowym podziałem: części 13, 14, 17, 11, 10 i 10 min z 20. Część 3 nadal sięga 85% limitu; sprawdzić po kilku przebiegach main i odświeżyć file-times.
 - 28.12: arm-clip (492 s, bez zapisanego czasu) przerywał część 1 w #2166 po 20 minutach; podzielony na trzy pliki, czasy nowych plików dopisane ręcznie z przebiegu #2165. Po kilku pełnych przebiegach main odświeżyć test-time:refresh; traffic-junction-drive (460-661 s) to następny kandydat do podziału.
+- 29.12 (#2179): osiem części testów jednostkowych, bo z siedmiu na wolnych maszynach trwały 18,4-19,1 z 20 min.
 
 ### G-2004 „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak śladu po kolejnej porażce
 - Ważność: S4 · Zasięg: telefon; nieodczytana lista zapisów
@@ -5674,12 +5669,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/app (controllers)
 - 22.12, weryfikator H1 P1: to samo przy uszkodzonym zapisie z dociąganymi kaflami: ekran błędu daje ponowienie i tytuł, bez powrotu do trwającej gry.
 - 28.12: druga część (surowy angielski błąd) w naprawie na fix/okna-strzalki.
-
-### G-2013 Miernik pól klas nie liczy pól odziedziczonych
-- Ważność: S4 · Zasięg: strażnik kodu tools/code-health, bez wpływu na gracza
-- Opis: Interfejs, który przenosi pola do typu bazowego (extends), mieści się w limicie bez zmniejszenia. Znalezione w PR #2028: Transform ma w mierniku 26 pól, a naprawdę 28. Naprawa: licz pola razem z odziedziczonymi z tego samego repozytorium, z testem i nową linią bazową tam, gdzie liczby wzrosną.
-- Status: zgłoszone
-- Pakiet właściciela: tools
 
 ### G-2020 Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - Ważność: S3 · Zasięg: postacie na kaito.vrm przy kopnięciu, dziś głównie napastnicy
@@ -5739,18 +5728,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Ogłuszony z wolnymi rękami, bez trwającego ciosu: nadgarstek skacze o 22-32 cm na klatkę (ranny 40 cm). Drugie ogłuszenie w trakcie pierwszego, 9 klatek po nim, przesuwa staw o ok. 46 cm (w bazie 27-40). G-2052 naprawia tylko cios ucięty ogłuszeniem. Miara: skok stawu najwyżej 15 cm na klatkę, jak w G-2052.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2056 Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
-- Ważność: S3 · Zasięg: przeciwnicy z pałką albo ostrzem w walce
-- Opis: Ta sama przyczyna co G-2035 i G-2051 (biodra klipu nie od pozy stojącej), ale dla broni białej. Zmierzone przy naprawie postaw walki 23.12, potwierdzone przez weryfikatora.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2067 Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
-- Ważność: S4 · Zasięg: wszystkie postacie z plikami KTX2
-- Opis: Test wypieku porównuje sumy plików, a opcji kodowania z OPTIONS w tools/mesh-tools/src/ktx2/encode.ts nie zapisuje w manifeście. Po zmianie jakości pliki w repozytorium zostają stare, a test przechodzi. Znalezione przy odczycie kodu 24.12, bez próby mutacją. Propozycja: suma opcji i wersji kodera w manifeście wypieku, test porównuje ją z kodem.
-- Status: zgłoszone
-- Pakiet właściciela: Infra / Build
 
 ### G-2073 Przechodnie w czynnościach mają buty 2-6 cm w podłodze
 - Ważność: S3 · Zasięg: palenie, telefon, rozmowa, picie, sprzedaż
@@ -6084,18 +6061,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Pomiar kontroli paczki ciał (28.12): Mori i Tetsu po ruchu 8,5–8,8 cm, Kurosawa 10,8, spódnica Hany 15 cm. Przed paczką ciał było 14–20 cm. Golenie i buty są już na ziemi (G-2155).
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
-
-### G-2194 Zabity po powaleniu nie omija ścian
-- Ważność: S3 · Zasięg: śmierć w trakcie wstawania albo leżenia po powaleniu
-- Opis: Upadek z miejsca omija ściany (G-1152), a śmierć leżącego po powaleniu idzie bez tej sondy (autor paczki ciał, 28.12).
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-
-### G-2195 Ciało zabitego w skoku zostaje w symulacji w powietrzu
-- Ważność: S3 · Zasięg: NPC zabity w locie
-- Opis: Rysunek ciała spada na ziemię (G-481), ale byt w symulacji zostaje na wysokości trafienia, więc podniesienie i przeszukanie liczą od złego miejsca (autor paczki ciał, 28.12).
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim
+- 29.12 (#2177): skóra leżących 39 postaci z nazwą -3 do +2 cm. Zostają: dłonie ogłuszonych (12 postaci lewa, Goro i Sabu prawa, wymaga zgody użytkownika), przechodnie bez własnego podniesienia (do 11 cm po powaleniu), spódnice i włosy, plecak leżącego na plecach (Hina, do 12 cm), but Kiku i Sachiko 4 cm nad ziemią.
 
 ### G-2196 Skóra Moriego przebija spodnie na kolanie leżącego
 - Ważność: S4 · Zasięg: Mori po upadku
@@ -6145,12 +6111,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
 
-### G-2206 test:related pomija test, który pada, gdy zmiana dotyka szeroko używanego pliku
-- Ważność: S3 · Zasięg: pnpm gates; #2173: facade2077.test.ts poza 40 najbliższymi testami
-- Opis: Zmiana frontu Neon Koi przekroczyła limit trójkątów (2503 z 2500), pilnowany przez packages/engine/test/facade2077.test.ts. Bramka autora była zielona, bo bierze najbliższe 40 plików testów, a ten do nich nie wszedł. Padł dopiero w CI. Pokrewne: G-1888.
-- Status: potwierdzone
-- Pakiet właściciela: tools
-
 ### G-2207 Okno, które pada przy otwieraniu z przechwyconą myszą, zostawia menu pauzy zamiast gry
 - Ważność: S4 · Zasięg: komputer, tylko gdy okno zgłosi błąd już przy otwarciu
 - Opis: Okno po błędzie się zamyka (G-2190), ale przeglądarka zwalnia mysz i gra pokazuje pauzę. Znalezione w kontroli #2171.
@@ -6174,6 +6134,180 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Część Part wokół tych dwóch elementów można wyjąć i testy tego nie zauważą. Znalezione w kontroli #2171.
 - Status: zgłoszone
 - Pakiet właściciela: packages/ui
+
+### G-2212 Głowa zabitego od tyłu leży głębiej po powrocie kafla niż przed zniknięciem widoku
+- Ważność: S4 · Zasięg: Kiku 1,3 do 7,4 cm, Sachiko 2,1 do 6,3 cm
+- Opis: Widok odtworzony po powrocie kafla układa ciało inaczej niż upadek. Tak samo przed #2177.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2213 Luki w testach leżącego ciała
+- Ważność: S4 · Zasięg: lying-lift.generated.ts, character-deaths.ts, death-clips.ts
+- Opis: Bez testu: każdy klucz manifest.cast ma wiersz w LYING_LIFTS (dziś komplet jest pełny), Math.max(0, …) w place.drop, sposób leżenia „head” w wayOf. Znalezione w kontroli #2177.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2214 Koniec kabla z lampionami zaczepia o róg szyldu NEON KOI
+- Ważność: S4 · Zasięg: zwykły wygląd i look=full bez elewacji, high; x 318,0-318,5, y od 5,04
+- Opis: Napisu nie zasłania; pod elewacje i na low kabel szyldu nie dotyka. Znalezione w kontroli #2173.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2215 Migawka przechodnia z torbą przekracza czasem 90 s w CI
+- Ważność: S4 · Zasięg: e2e npr-perf, „a shopper with her bag matches the approved snapshot”
+- Opis: Dwa razy pierwsza próba nie zdążyła, ponowienie zielone (ostatnio #2173, ba2e4d285).
+- Status: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-2216 Szczelina między ościeżnicą a drzwiami Neon Koi widoczna z boku
+- Ważność: S4 · Zasięg: z ok. 2 m
+- Opis: Starsza niż #2173, znaleziona przy jego kontroli.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2217 Znacznik akwarium blisko progu precyzji
+- Ważność: S4 · Zasięg: uv2.y 1673,03, cztery kroki float32 od progu; Neon Koi, telefon
+- Opis: Na telefonie z niższą precyzją okno może migotać między akwarium a zwykłą szybą. Sprawdzić na urządzeniu, w razie potrzeby odsunąć próg.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2218 Plecak odstaje od talii w szybkim biegu mężczyzn
+- Ważność: S4 · Zasięg: pojedyncze klatki 26-42 mm przy 5,2-7 m/s
+- Opis: Znalezione w kontroli #2174. Razem z luką w testach: osobna półka plików przy wczytywaniu z wyprzedzeniem i wersje dalekie L1-L3.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2219 Test dostaje stary wynik modułu z node_modules/.vitest-cache po podmianie pliku wtyczką
+- Ważność: S4 · Zasięg: kontrole, które podstawiają starą wersję pliku
+- Opis: Jeden bieg kontroli #2179 padł fałszywie; usunięcie wpisu z pamięci pomogło. Zapisać w instrukcji kontroli albo wyłączać pamięć w pnpm dowod.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2220 Generator muralu patronki nie ma strażnika w testach
+- Ważność: S4 · Zasięg: tools/blender/patronka/zrob.sh, mural-lines.generated.ts
+- Opis: Rozjazdu obrazu z listą świecących linii nic nie wykryje. Uruchomiony ręcznie daje te same bajty (kontrola #2180). Wzór: odcisk opcji w raport.json z #2178.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2221 pnpm mutate pokazał „przechodzi” dla mutacji credits.ts, która ręcznie daje dwa czerwone testy
+- Ważność: S3 · Zasięg: tools/dowod, listy z plikiem packages/ui/src/credits/credits.ts
+- Opis: Kontrola #2180, log scratchpad v-patronka-r2mut/m09.log; przyczyny nie ustalono. Podejrzenie: pamięć modułów Vitest, jak w G-2219.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2222 Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
+- Ważność: S4 · Zasięg: facade2077, 35 979 z 36 000 wierzchołków, telefon 2477 z 2500 trójkątów
+- Opis: Po #2173 i #2180. Następna porcja z bryłami (ozdoby P3a3-c) musi najpierw odchudzić istniejące.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2223 Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
+- Ważność: S4 · Zasięg: look=full,elewacje; oko 333,5; 0,95; -84,3
+- Opis: Twarz zostaje czysta. Z 10 m, z chodnika i z 40 m czysto. Znane z opisu #2180.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2224 Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
+- Ważność: S3 · Zasięg: lista LEFT w tools/glitch-scan/test/lane-clear.test.ts
+- Opis: Pasy, którymi nie jeździ radiowóz, zostały poza porządkami #2165; bryły stoją w obrysie pasa. Do rozstrzygnięcia: przesunąć pas albo bryłę, z kuratorem.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2225 Pościg Tessen nie widzi zaparkowanych aut
+- Ważność: S3 · Zasięg: auta korporacji w pościgu; radiowóz ma omijanie od #2165 i #2175
+- Opis: Omijanie stojących aut dostał tylko radiowóz. Zgłoszone przez autora paczki radiowozu 28.12, bez pomiaru.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2226 Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
+- Ważność: S4 · Zasięg: wejście w klip potrącenia z biegu
+- Opis: Zauważone przy kontroli tułowia z klipów (#2162); bez osobnego pomiaru na innych postaciach.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2227 Włosy Tomo wystają pod daszkiem czapki
+- Ważność: S4 · Zasięg: postać Tomo, czapka z daszkiem
+- Opis: Zauważone na arkuszach przy paczce plecaka i ubrań 28.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2228 Dłoń w kurtce wchodzi do 57 mm w ubranie na low i dalej niż 16 m
+- Ważność: S4 · Zasięg: postacie w kurtkach bez oplotu ubrań
+- Opis: Oplot (G-2110) działa blisko i na wyższej jakości; dalej zostaje sam arkusz. Zmiana ruchu rąk wymaga zgody użytkownika, ubranie nie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2229 Podgląd postaci w menu nie odsuwa rąk od ciała
+- Ważność: S4 · Zasięg: menu, podgląd postaci
+- Opis: clearArms woła tylko character-views.ts; podgląd w menu rysuje pozę z klipu bez tej poprawki.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2230 Luki w testach po paczkach tułowia, ciał i pasów: mutacje bez testu
+- Ważność: S4 · Zasięg: upper-fit.ts, spine-bend.ts, model-apron.ts, arms-free.ts, death-reach.ts, vehicle-fleet.ts
+- Opis: Przeżywają: zerowanie wgniecenia po zatrzymaniu, odepchnięcie dłoni bez wagi w, pamięć kości, zapas brzegu fartucha, progi WAYS/FROM/FRAMES, powtórny spawn z tym samym id, !inBuilding w roomBeside, zakres LINE_ROOM w cornersOffLanes. hasBag w arms-free.ts prawdopodobnie zbędne.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine, packages/sim
+
+### G-2231 Tablica NEON KOI w zwykłym wyglądzie to prawie pusta czarna płyta
+- Ważność: S4 · Zasięg: wygląd bez ?look=full, front Neon Koi
+- Opis: Zauważone przy #2173; nowy szyld „fala” i karpie są tylko pod look=full. Zniknie, gdy nowy wygląd stanie się domyślny.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2232 Radiowóz mijający stojące auto nie liczy odsunięcia przy autach z naprzeciwka
+- Ważność: S4 · Zasięg: police-beside.ts goBy, sąsiedni pas bliżej niż 2,7 m od osi
+- Opis: Kontrola #2181: goBy odsuwa wóz do 0,3 m w bok, a gapRound czyta auta z naprzeciwka bez tego odsunięcia. Sonda na Grafa: pas z naprzeciwka 2,45 m od osi daje uderzenie 19,8 kJ, 2,7 m luz 0,16 m. Pasy leżą zwykle od 2,6 m. Bez testu: warunek o === over w goBy i besideSpeed bez mijanego auta.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2233 Kapucyńska S 20: zawracający radiowóz zahacza słupek, gdy Seki stoi przy punkcie
+- Ważność: S4 · Zasięg: słupek (161;-194), Seki 1,6-2,4 m od punktu, kąty 200-232 stopni
+- Opis: Kontrola #2181: 10 z 27 ustawień, 1,9-2,1 kJ. Przed #2181 wóz pchał tam Seki albo nie dojeżdżał.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2234 Radiowóz objeżdża Seki u zbiegu Słowikowskiego i Szkolnej i wjeżdża w bryłę
+- Ważność: S3 · Zasięg: (996;591), Seki przy zawracającym wozie
+- Opis: Kontrola #2181: 2 z 32 ustawień, 47,8 i 50,6 kJ (przed zmianą 9 z 32, 51-59 kJ); nie dojeżdża 5 z 32 (przed 13).
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2235 Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
+- Ważność: S3 · Zasięg: Seki 1,5-2 m od punktu; dojazd na Karłowicza (-304;-226), Plac Zamkowy (678;160)
+- Opis: Kontrola 2 #2181: pchnięcie ponad 0,3 m w 55 z 104 ustawień (przed zmianą 49), potem uderzenie do 29,9 kJ (przed 41,6). Na Karłowicza pcha stojącą do 2,3 m w 5 z 12 (przed 7 z 12). Bez obrażeń Seki.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2236 Wróg ogłuszony na ziemi po powaleniu i obudzony sunie bokiem ok. 1 m
+- Ważność: S3 · Zasięg: poseKnockdown (knockdown-clips.ts:141), Hebi, korpo, Seki
+- Opis: Kontrola #2183: 25 cm na klatkę przez ok. 0,5 s (przed #2183 30-34). laidX odejmuje się dwa razy, bo applyPose w animateKnockout wyzerował już body.x; unlayTakedown robi to przed pozą. Test dopuszcza 30 cm i mierzy samą głowę.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2237 Zabity w pierwszej sekundzie wstawania przeskakuje biodrami w jednej klatce
+- Ważność: S3 · Zasięg: wstawanie po ogłuszeniu, drugie powalenie w 2,5-3,3 s leżenia
+- Opis: Kontrola #2183: 0,4 s wstawania Seki 74 cm, Hebi 86 (przed 82); drugie powalenie 86 i 66 cm (przed 81 i 63). Późno we wstawaniu 17-22 cm.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2238 Skóra przebija przez spodnie Hebi: pomarańczowe plamki
+- Ważność: S3 · Zasięg: gangerzy Hebi w ruchu, widoczne z kilku metrów
+- Opis: Kontrola #2183: 1786 pikseli w 26 klatkach, tak samo przed zmianą (1771). Dziury w teksturze spodni to 0,4 % powierzchni; podobne do G-2196 i może do G-2020.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2239 Duszenie: ciało 5-6 cm nad ziemią, przy upadku na twarz dłoń 20-33 cm w ziemi
+- Ważność: S4 · Zasięg: chwyt i duszenie z tyłu
+- Opis: Kontrola #2183; istniało przed zmianą (7,8 cm u Hebi). Poza dłoni wymaga zgody użytkownika.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2240 Płoza: brak testu kucania i wstania z ziemi, LYING_LIFTS Goro 7 mm obok
+- Ważność: S4 · Zasięg: treadGround w body-pose.ts, lying-lift.generated.ts
+- Opis: Kontrola #2183: usunięcie (1 - crouchShown) i s.onFeet z wagi nie psuje testów; dopisać, zanim płoza wejdzie do gry. Generator podniesień dodaje poprawkę do poprzedniej wartości i u Goro (woken) nie dochodzi do końca: 65 zamiast 72 mm.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer/clips
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

@@ -8,6 +8,7 @@ import { CharacterDeaths } from "../src/renderer/character-deaths";
 import { type CharacterRig, animateRig, buildHeroine, startStagger } from "../src/renderer/characters";
 import { animateKnockout } from "../src/renderer/knockout-pose";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
+import { hipsAt } from "../src/renderer/clips/ground";
 import { knockdownFrame, poseKnockdown } from "../src/renderer/clips/knockdown-clips";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
 
@@ -73,6 +74,28 @@ describe("knocked down by a blow (ADR-0125 etap 3b)", () => {
     expect(knockdownFrame(MELEE_KNOCKDOWN)).toBeNull();
   });
 
+  it("gives way to the stance over its last 0.3 s", () => {
+    expect(knockdownFrame(MELEE_KNOCKDOWN - 0.31)!.w).toBe(1);
+    expect(knockdownFrame(MELEE_KNOCKDOWN - 0.15)!.w).toBeCloseTo(0.5, 6);
+  });
+
+  it("knocked out while down and woken, it gives way to the getting up as the knockout does, without a jump at its end", () => {
+    const r = buildHeroine(scene, materials, "down-woken");
+    for (let i = 0; i < 20; i++) frame(r);
+    startStagger(r, MELEE_KNOCKDOWN);
+    for (let t = 0; t < 3; t += DT) frame(r, t > 1.5);
+    let [was, most] = [at(r, r.head), 0];
+    for (let t = 0; t < 3; t += DT) {
+      frame(r);
+      const now = at(r, r.head);
+      most = Math.max(most, Vector3.Distance(now, was));
+      was = now;
+    }
+    expect(was.y).toBeGreaterThan(1.3);
+    // In a fifteenth of a second.
+    expect(most).toBeLessThan(0.3);
+  });
+
   it("killed or knocked out while down, it does not get up: it settles on its back from where it was", () => {
     for (const how of ["killed", "knocked out"] as const)
       for (const when of [1.5, 3]) {
@@ -94,6 +117,24 @@ describe("knocked down by a blow (ADR-0125 etap 3b)", () => {
         expect(Math.max(...after), `${how} at ${when} s`).toBeLessThan(Math.max(0.5, then + 0.03));
         expect(after.at(-1)!, `${how} at ${when} s`).toBeLessThan(0.5);
       }
+  });
+
+  it.each(["killed", "knocked out"])("%s a fifth of a second in, as its feet come down to the ground, it does not drop onto them", (how) => {
+    const r = buildHeroine(scene, materials, `reeling-${how}`);
+    for (let i = 0; i < 20; i++) frame(r);
+    startStagger(r, MELEE_KNOCKDOWN);
+    for (let i = 0; i < 3; i++) frame(r);
+    const hips = hipsAt(r);
+    const deaths = new CharacterDeaths(() => {});
+    if (how === "killed") {
+      deaths.keep(r, false);
+      deaths.update(1 / 60);
+    } else {
+      r.knockout = 1e-3;
+      r.time += 1 / 60;
+      poseKnockdown(r);
+    }
+    expect(Math.abs(hipsAt(r) - hips)).toBeLessThan(0.03);
   });
 
   it("knocked out while down, it is carried over the shoulder as any knocked out body", () => {
