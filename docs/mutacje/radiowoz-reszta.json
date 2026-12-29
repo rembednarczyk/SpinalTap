@@ -454,11 +454,11 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "besideSpeed nie widzi mijanego",
+      "nazwa": "równoważna: besideSpeed bez mijanego, bo goBy czyta to samo auto z większym zapasem i zwalnia przed nim co najmniej tyle samo",
       "plik": "packages/sim/src/systems/police-stages.ts",
       "tekst": "besideSpeed(car, u.path, u.along, aside, [...near, ...parked])",
       "zamiana": "besideSpeed(car, u.path, u.along, aside, [...by.near, ...parked])",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "przechodzi"
     },
     {
       "nazwa": "dojazd czytany od miejsca wozu",
