@@ -1,0 +1,152 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v2-p3a3w-mut2.json",
+ "ref": "HEAD",
+ "sha": "63d3a56153f36b50cf4a7168699a4a8508b7b157",
+ "baseline": {
+  "files": 7,
+  "tests": 121,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kolor ściany z mapy przepada",
+   "file": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 121,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-materials.test.ts",
+    "packages/engine/test/map-reach-readers.test.ts"
+   ],
+   "key": "63438ec534e69abc"
+  },
+  {
+   "name": "czerwona cegła także na frontach",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/wall-stucco.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-stucco.test.ts > the colour of a wall under the neons is a brick's own where it is bare: four fifths of its hue, a hair of the light's, a quarter lighter: AssertionError: expected 0.30954432161618894 to be close to 0.6190886432323782, received difference is 0.3095443216161893, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-materials.test.ts",
+    "packages/engine/test/map-reach-readers.test.ts"
+   ],
+   "key": "424a3faca67a838c"
+  },
+  {
+   "name": "światło czerwonej cegły",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 121,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-stucco.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/wall-materials.test.ts",
+    "packages/engine/test/map-reach-readers.test.ts"
+   ],
+   "key": "a0c72d7e7411e163"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "v2-p3a3w",
+  "mutacje": [
+   {
+    "nazwa": "kolor ściany z mapy przepada",
+    "plik": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+    "tekst": "...(b.mapped?.wallColour ? { colour: b.mapped.wallColour } : {})",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-net.test.ts",
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-stucco.test.ts",
+     "packages/engine/test/wall-wear.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/wall-materials.test.ts",
+     "packages/engine/test/map-reach-readers.test.ts"
+    ]
+   },
+   {
+    "nazwa": "czerwona cegła także na frontach",
+    "plik": "packages/engine/src/npr/wall-wear.ts",
+    "tekst": "step(0.001, wearEmber.a) * ",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-net.test.ts",
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-stucco.test.ts",
+     "packages/engine/test/wall-wear.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/wall-materials.test.ts",
+     "packages/engine/test/map-reach-readers.test.ts"
+    ]
+   },
+   {
+    "nazwa": "światło czerwonej cegły",
+    "plik": "packages/engine/src/npr/wall-wear.ts",
+    "tekst": "mix(wearKiln, wearEmber.a, ember)",
+    "zamiana": "wearKiln",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-net.test.ts",
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-stucco.test.ts",
+     "packages/engine/test/wall-wear.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/wall-materials.test.ts",
+     "packages/engine/test/map-reach-readers.test.ts"
+    ]
+   }
+  ]
+ }
+}

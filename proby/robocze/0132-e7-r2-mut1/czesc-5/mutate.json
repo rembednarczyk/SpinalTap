@@ -1,0 +1,166 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "42082a744fe83029232cb6d5fbb0dd1f08c5dd83",
+ "baseline": {
+  "files": 2,
+  "tests": 52,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "włosy też w pudle ciała",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds.test.ts > the boxes of a character's meshes (G-622) ripperdoc.vrm: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them, with room for its poses: AssertionError: expected [ 'Body_primitive1', …(1) ] to deeply equal [ 'Body_primitive1', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "39c677ef3ec3c0ec"
+  },
+  {
+   "name": "siatka wspólnych punktów bez pudła",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds.test.ts > the boxes of a character's meshes (G-622) base-female.vrm: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them, with room for its poses: AssertionError: expected [ 'Face_primitive1', …(1) ] to deeply equal [ 'Face_primitive1', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "0f1e634b9555a7ed"
+  },
+  {
+   "name": "model-bounds.ts:70 wywołanie",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 52,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 72,
+   "tests": [
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "3bf0bbabac382ad6"
+  },
+  {
+   "name": "pose-room.ts:86 warunek 2",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds.test.ts > the boxes of a character's meshes (G-622) ripperdoc.vrm: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them, with room for its poses: AssertionError: expected [ 'Face_primitive0', …(1) ] to deeply equal [ 'Face_primitive0', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "56c67cacd24d8a78"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E7, runda 2: wspólne pudło ciała i ubrań z pliku generatora, zapas głowy w bok",
+  "mutacje": [
+   {
+    "nazwa": "włosy też w pudle ciała",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "const box = of === \"body\" ? bodies.get(mesh.skeleton!) : null;",
+    "zamiana": "const box = bodies.get(mesh.skeleton!);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds.test.ts"
+    ]
+   },
+   {
+    "nazwa": "siatka wspólnych punktów bez pudła",
+    "plik": "packages/engine/src/renderer/model-bounds.ts",
+    "tekst": "    mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);\n    roomAsOf(mesh, same);",
+    "zamiana": "    roomAsOf(mesh, same);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds.test.ts"
+    ]
+   },
+   {
+    "nazwa": "model-bounds.ts:70 wywołanie",
+    "plik": "packages/engine/src/renderer/model-bounds.ts",
+    "tekst": "roomAsOf(mesh, same);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/model-bounds.ts:70 roomAsOf(mesh, same); → (usunięte)",
+     "symbol": "boxSkinnedMeshes"
+    }
+   },
+   {
+    "nazwa": "pose-room.ts:86 warunek 2",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "of === \"body\"",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/pose-room.ts:86 of === \"body\" → false",
+     "symbol": "roomForFile"
+    }
+   }
+  ]
+ }
+}

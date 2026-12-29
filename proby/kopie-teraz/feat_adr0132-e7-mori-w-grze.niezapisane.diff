@@ -1,0 +1,301 @@
+diff --git a/docs/mutacje/adr0132-e7-r2.json b/docs/mutacje/adr0132-e7-r2.json
+index 8e63e1363..82ec5a861 100644
+--- a/docs/mutacje/adr0132-e7-r2.json
++++ b/docs/mutacje/adr0132-e7-r2.json
+@@ -1,8 +1,9 @@
+ {
+  "opis": "ADR-0132 E7, runda 2: wspólne pudło ciała i ubrań z pliku generatora, zapas głowy w bok",
+  "testy": [
+-  "packages/engine/test/model-bounds-poses.test.ts",
+-  "packages/engine/test/model-bounds.test.ts"
++  "packages/engine/test/model-bounds-parts.test.ts",
++  "packages/engine/test/model-bounds.test.ts",
++  "packages/engine/test/model-bounds-poses.test.ts"
+  ],
+  "mutacje": [
+   {
+@@ -25,95 +26,58 @@
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ]
+   },
+-  {
+-   "nazwa": "buty i spodnie dalej we własnych pudłach (miary)",
+-   "plik": "packages/engine/src/renderer/pose-room.ts",
+-   "tekst": "const box = of === \"body\" ? bodies.get(mesh.skeleton!) : null;",
+-   "zamiana": "const box = null as null | { lo: Vector3; hi: Vector3 };",
+-   "oczekiwanie": "pada",
+-   "testy": [
+-    "packages/engine/test/model-bounds.test.ts"
+-   ]
+-  },
+   {
+    "nazwa": "buty i spodnie dalej we własnych pudłach (pozy)",
+-   "plik": "packages/engine/src/renderer/pose-room.ts",
+-   "tekst": "const box = of === \"body\" ? bodies.get(mesh.skeleton!) : null;",
+-   "zamiana": "const box = null as null | { lo: Vector3; hi: Vector3 };",
++   "plik": "packages/engine/src/renderer/model-library.ts",
++   "tekst": "        shareBodyBox(container.meshes);\n",
++   "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ]
+   },
+   {
+-   "nazwa": "włosy też w pudle ciała",
+-   "plik": "packages/engine/src/renderer/pose-room.ts",
+-   "tekst": "const box = of === \"body\" ? bodies.get(mesh.skeleton!) : null;",
+-   "zamiana": "const box = bodies.get(mesh.skeleton!);",
++   "nazwa": "buty i spodnie dalej we własnych pudłach (miary)",
++   "plik": "packages/engine/src/renderer/model-library.ts",
++   "tekst": "        shareBodyBox(container.meshes);\n",
++   "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds.test.ts"
+    ]
+   },
+   {
+-   "nazwa": "włosy wliczone do pudła ciała",
++   "nazwa": "włosy też w pudle ciała",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+-   "tekst": "    if (of !== \"body\") continue;\n",
+-   "zamiana": "",
++   "tekst": "of === \"body\" ? mesh : []",
++   "zamiana": "mesh",
+    "oczekiwanie": "pada",
+    "testy": [
++    "packages/engine/test/model-bounds-parts.test.ts",
+     "packages/engine/test/model-bounds.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pudło bez dołu",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+-   "tekst": "lo: Vector3.Minimize(lo, minimum)",
+-   "zamiana": "lo",
++   "tekst": "Vector3.Minimize(least, minimum)",
++   "zamiana": "least",
+    "oczekiwanie": "pada",
+    "testy": [
++    "packages/engine/test/model-bounds-parts.test.ts",
+     "packages/engine/test/model-bounds.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pudło bez góry",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+-   "tekst": "hi: Vector3.Maximize(hi, maximum)",
+-   "zamiana": "hi",
+-   "oczekiwanie": "pada",
+-   "testy": [
+-    "packages/engine/test/model-bounds.test.ts"
+-   ]
+-  },
+-  {
+-   "nazwa": "plik bez zapasu na pozy",
+-   "plik": "packages/engine/src/renderer/pose-room.ts",
+-   "tekst": "    roomToMove(mesh, of);\n",
+-   "zamiana": "",
+-   "oczekiwanie": "pada",
+-   "testy": [
+-    "packages/engine/test/model-bounds.test.ts"
+-   ]
+-  },
+-  {
+-   "nazwa": "siatka wspólnych punktów bez pudła",
+-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+-   "tekst": "    mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);\n    roomAsOf(mesh, same);",
+-   "zamiana": "    roomAsOf(mesh, same);",
++   "tekst": "Vector3.Maximize(most, maximum)",
++   "zamiana": "most",
+    "oczekiwanie": "pada",
+    "testy": [
++    "packages/engine/test/model-bounds-parts.test.ts",
+     "packages/engine/test/model-bounds.test.ts"
+    ]
+-  },
+-  {
+-   "nazwa": "siatka wspólnych punktów poza zmianą zapasu",
+-   "plik": "packages/engine/src/renderer/model-bounds.ts",
+-   "tekst": "    mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);\n    roomAsOf(mesh, same);",
+-   "zamiana": "    mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);",
+-   "oczekiwanie": "pada",
+-   "testy": [
+-    "packages/engine/test/model-bounds-poses.test.ts"
+-   ]
+   }
+  ]
+ }
+diff --git a/packages/engine/src/renderer/model-bounds.ts b/packages/engine/src/renderer/model-bounds.ts
+index 7cf4668a2..875cbe466 100644
+--- a/packages/engine/src/renderer/model-bounds.ts
++++ b/packages/engine/src/renderer/model-bounds.ts
+@@ -1,5 +1,5 @@
+ import { type AbstractMesh, type AssetContainer, LoadAssetContainerAsync, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
+-import { roomAsOf, roomForFile } from "./pose-room";
++import { roomAsOf, roomToMove } from "./pose-room";
+ 
+ /**
+  * The boxes round the meshes of a skinned file (G-622). Babylon measures one by skinning every vertex on the processor,
+@@ -50,25 +50,22 @@ export const boxSkinnedMeshes = (meshes: readonly AbstractMesh[]): void => {
+   const ids = new Map<unknown, number>();
+   const idOf = (of: unknown): number => ids.get(of) ?? (ids.set(of, ids.size), ids.size - 1);
+   const measured = new Map<string, AbstractMesh>();
+-  const copies: (readonly [AbstractMesh, AbstractMesh])[] = [];
+   for (const mesh of meshes) {
+     if (!mesh.skeleton || mesh.getTotalVertices() === 0) continue;
+     // A mesh with a blend shape on stands by itself: the shapes are each mesh's own.
+     const key = [mesh.skeleton, isMorphed(mesh) ? mesh : null, ...SKINNED_BY.map((kind) => (mesh as Mesh).getVertexBuffer(kind))].map(idOf).join();
+     const same = measured.get(key);
+-    if (same) copies.push([mesh, same]);
+-    else {
++    if (same) {
++      const { minimum, maximum } = same.getBoundingInfo();
++      mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);
++      roomAsOf(mesh, same);
++    } else {
+       // Without the vertices kept as vectors, which only picking reads.
+       mesh.refreshBoundingInfo({ applySkeleton: true, applyMorph: true, updatePositionsArray: false });
++      roomToMove(mesh);
+       measured.set(key, mesh);
+     }
+   }
+-  roomForFile([...measured.values()]);
+-  for (const [mesh, same] of copies) {
+-    const { minimum, maximum } = same.getBoundingInfo();
+-    mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);
+-    roomAsOf(mesh, same);
+-  }
+ };
+ 
+ /**
+diff --git a/packages/engine/src/renderer/model-library.ts b/packages/engine/src/renderer/model-library.ts
+index d810f094c..1d9eef4bd 100644
+--- a/packages/engine/src/renderer/model-library.ts
++++ b/packages/engine/src/renderer/model-library.ts
+@@ -21,6 +21,7 @@ import type { PresetName } from "../npr/presets";
+ import { importedWith, type ToonMaterials } from "../npr/toon-material";
+ import { FaceRig } from "./face";
+ import { boxSkinnedMeshes, cloneBoxed, loadUnboxed } from "./model-bounds";
++import { shareBodyBox } from "./pose-room";
+ import { ModelBytes } from "./model-bytes";
+ import { mayHaveHoles } from "./model-holes";
+ import { readOrToday, reportTextures } from "./model-ktx2";
+@@ -471,6 +472,7 @@ export class ModelLibrary {
+         }
+         convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !parts.vrm, parts.hung);
+         boxSkinnedMeshes(container.meshes);
++        shareBodyBox(container.meshes);
+         reportTextures(spec.url, container.textures);
+         const loaded = { container, ...parts, soles: readSoles(container.meshes, isFootBone), armsOut: readArmsOut(container.meshes, { armBoneOf, isHeadBone }) };
+         this.ready.set(spec.url, loaded);
+diff --git a/packages/engine/src/renderer/pose-room.ts b/packages/engine/src/renderer/pose-room.ts
+index 524d506bb..823ccc70d 100644
+--- a/packages/engine/src/renderer/pose-room.ts
++++ b/packages/engine/src/renderer/pose-room.ts
+@@ -68,27 +68,6 @@ export const roomToMove = (mesh: AbstractMesh, of: RoomOf = roomOf(mesh)): void
+   widen(mesh, ROOM[of][hang(mesh, of).easy ? "easy" : "wide"]);
+ };
+ 
+-/**
+- * Gives a file's meshes room, the body and its clothes one box for all of them first: the room is measured on a body of one
+- * mesh, whose box has the whole figure in it, and boots or trousers in a box of their own left it at a step aside (ADR-0132
+- * E7). A VRoid file's body is one mesh already, so nothing of it changes.
+- */
+-export const roomForFile = (meshes: readonly AbstractMesh[]): void => {
+-  const rooms = meshes.map((mesh) => [mesh, roomOf(mesh)] as const);
+-  const bodies = new Map<Skeleton, { lo: Vector3; hi: Vector3 }>();
+-  for (const [mesh, of] of rooms) {
+-    if (of !== "body") continue;
+-    const { minimum, maximum } = mesh.getBoundingInfo();
+-    const { lo, hi } = bodies.get(mesh.skeleton!) ?? { lo: minimum, hi: maximum };
+-    bodies.set(mesh.skeleton!, { lo: Vector3.Minimize(lo, minimum), hi: Vector3.Maximize(hi, maximum) });
+-  }
+-  for (const [mesh, of] of rooms) {
+-    const box = of === "body" ? bodies.get(mesh.skeleton!) : null;
+-    if (box) mesh.buildBoundingInfo(box.lo, box.hi, mesh.worldMatrixFromCache);
+-    roomToMove(mesh, of);
+-  }
+-};
+-
+ /** A copy of a mesh with room, whose box it has taken over, has the same on its own skeleton. */
+ export const roomAsOf = (copy: AbstractMesh, from: AbstractMesh): void => {
+   const of = hung.get(from.skeleton!)?.meshes.get(from);
+@@ -105,3 +84,20 @@ export const setRoom = (skeleton: Skeleton, easy: boolean): void => {
+ 
+ /** The skeletons a figure's meshes hang on, each once. */
+ export const skeletonsOf = (meshes: readonly AbstractMesh[]): Skeleton[] => [...new Set(meshes.flatMap((m) => m.skeleton ?? []))];
++
++/**
++ * One box, room and all, for the body of a loaded file and its clothes: the room is measured on a body of one mesh, whose
++ * box has the whole figure in it, and boots or trousers in a box of their own left it at a step aside (ADR-0132 E7). A VRoid
++ * file's body is one mesh already, so nothing of it changes.
++ */
++export const shareBodyBox = (meshes: readonly AbstractMesh[]): void => {
++  for (const skeleton of skeletonsOf(meshes)) {
++    const body = [...(hung.get(skeleton)?.meshes ?? [])].flatMap(([mesh, of]) => (of === "body" ? mesh : []));
++    const boxes = body.map((mesh) => mesh.getBoundingInfo());
++    for (const mesh of body) {
++      const lo = boxes.reduce((least, { minimum }) => Vector3.Minimize(least, minimum), boxes[0]!.minimum);
++      const hi = boxes.reduce((most, { maximum }) => Vector3.Maximize(most, maximum), boxes[0]!.maximum);
++      mesh.buildBoundingInfo(lo, hi, mesh.worldMatrixFromCache);
++    }
++  }
++};
+diff --git a/packages/engine/test/model-bounds-parts.test.ts b/packages/engine/test/model-bounds-parts.test.ts
+index 8e0c21356..f337b95dc 100644
+--- a/packages/engine/test/model-bounds-parts.test.ts
++++ b/packages/engine/test/model-bounds-parts.test.ts
+@@ -3,7 +3,7 @@ import { type AbstractMesh, type AssetContainer, Bone, LoadAssetContainerAsync,
+ import { MorphTarget } from "@babylonjs/core/Morph/morphTarget";
+ import { MorphTargetManager } from "@babylonjs/core/Morph/morphTargetManager";
+ import { boxSkinnedMeshes, cloneBoxed, loadUnboxed } from "../src/renderer/model-bounds";
+-import { roomToMove, setRoom } from "../src/renderer/pose-room";
++import { roomToMove, setRoom, shareBodyBox } from "../src/renderer/pose-room";
+ import { disposeModelScenes, modelScene, readModelFile } from "./game-models";
+ 
+ /** The measuring of a file's boxes by itself (G-622): which meshes share one, and what is left to Babylon. */
+@@ -143,7 +143,7 @@ describe("boxSkinnedMeshes", () => {
+     const meshes = [body, face, lock, collar, fringe];
+     boxSkinnedMeshes(meshes);
+     const wide = [[0.45, 0.45, 1.15], [0.1, 0.12, 0.25], [0.25, 0.2, 0.35], [0.45, 0.45, 1.15], [0.25, 0.2, 0.35]];
+-    const easy = [[0.05, 0.1, 0.85], [0.05, 0.08, 0.165], [0.25, 0.2, 0.35], [0.05, 0.1, 0.85], [0.25, 0.2, 0.35]];
++    const easy = [[0.05, 0.1, 0.85], [0.07, 0.08, 0.165], [0.25, 0.2, 0.35], [0.05, 0.1, 0.85], [0.25, 0.2, 0.35]];
+     expect(meshes.map(roomOf)).toEqual(wide);
+     for (let i = 0; i < 3; i++) {
+       setRoom(skeleton, true);
+@@ -155,6 +155,20 @@ describe("boxSkinnedMeshes", () => {
+     }
+   });
+ 
++  it("gives the body and its clothes one box for all of them, the head's and another figure's their own, in the smaller room too (ADR-0132 E7)", () => {
++    const scene = modelScene();
++    const { skeleton, body, face } = figure(scene);
++    const [boots, other] = [triangle(scene, skeleton, 0), triangle(scene, skeletonOf(scene), 0)];
++    boots.setVerticesData(VertexBuffer.PositionKind, [0, -3, 0, 5, 0, 0, 0, 0, 2]);
++    boxSkinnedMeshes([body, face, boots, other]);
++    shareBodyBox([body, face, boots, other]);
++    const box = (m: Mesh): number[] => [m.getBoundingInfo().minimum, m.getBoundingInfo().maximum].flatMap((v) => v.asArray()).map((v) => Math.round(v * 1e3) / 1e3);
++    const [mine, theirs] = [[-0.1, -0.12, -0.25, 1.1, 1.12, 0.25], [-0.45, -0.45, -1.15, 1.45, 1.45, 1.15]];
++    expect([body, boots, face, other].map(box)).toEqual([[-0.45, -3.45, -1.15, 5.45, 1.45, 3.15], [-0.45, -3.45, -1.15, 5.45, 1.45, 3.15], mine, theirs]);
++    setRoom(skeleton, true);
++    expect([body, boots].map(box)).toEqual([[-0.05, -3.1, -0.85, 5.05, 1.1, 2.85], [-0.05, -3.1, -0.85, 5.05, 1.1, 2.85]]);
++  });
++
+   it("gives the figure built of parts its own, and a garment put on meanwhile what the figure has", () => {
+     const scene = modelScene();
+     const { skeleton } = figure(scene);
+diff --git a/packages/engine/test/model-bounds-poses.test.ts b/packages/engine/test/model-bounds-poses.test.ts
+index 5080dde5d..4861270dd 100644
+--- a/packages/engine/test/model-bounds-poses.test.ts
++++ b/packages/engine/test/model-bounds-poses.test.ts
+@@ -281,7 +281,7 @@ it.each(Object.entries(WEARERS))("%s: %s is drawn at the edges of the screen, ea
+         return own ? [{ m, own: new BoundingInfo(own.minimum, own.maximum, m.getWorldMatrix()), points: outermost(posed(m).map((p) => Vector3.TransformCoordinates(p, m.getWorldMatrix()))) }] : [];
+       });
+       expect(pairs.length).toBeGreaterThan(drawsOver(cast, 10));
+-      // Only see-through meshes are sorted: the generator's files have none, and their body and clothes share a box (`roomForFile`).
++      // Only see-through meshes are sorted: the generator's files have none, and their body and clothes share a box (`shareBodyBox`).
+       expect(pairs.some(({ m }) => m.material!.needAlphaBlending())).toBe(!isGenerated(url));
+       const at = d.rig.root.getAbsolutePosition().add(new Vector3(0, 0.9, 0));
+       let [some, none] = [0, 0];

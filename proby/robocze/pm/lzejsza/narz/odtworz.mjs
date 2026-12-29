@@ -5,8 +5,9 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 import { zrodlo } from './zrodlo.mjs';
 const { chromium } = createRequire(join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright');
 const [wej, lista, opt = '{}'] = process.argv.slice(2), O = { etap: 'kreska', ...JSON.parse(opt) };
-const PLIK = { kreska: ['npr/line-art.ts', 'LINE_ART_FRAGMENT'], 'cien-rozmycie': ['npr/contact-shade.ts', 'CONTACT_BLUR_FRAGMENT'] }[O.etap];
-const src = async (d) => (await zrodlo(d, PLIK[0], [PLIK[1]]))[PLIK[1]];
+const PLIK = { kreska: ['npr/line-art.ts', 'LINE_ART_FRAGMENT'], 'cien-rozmycie': ['npr/contact-shade.ts', 'CONTACT_BLUR_FRAGMENT'], 'mokro-slad': ['npr/wet-mirror.ts', 'wetTraceFragment'], 'mokro-mix': ['npr/wet-mirror.ts', 'WET_MIX_FRAGMENT'] }[O.etap];
+const MOKRO = O.etap.startsWith('mokro'); const siatka = (s) => s.replace(/uniform highp sampler3D neonField;/, 'vec4 SIATKA(vec3 v) { return vec4(fract(v * 7.0), 0.5); }').replace(/texture\(neonField,/g, 'SIATKA(').replace('precision highp sampler3D;', '');
+const src = async (d) => { const x = (await zrodlo(d, PLIK[0], [PLIK[1]]))[PLIK[1]]; return typeof x === 'function' ? siatka(x('high', true)) : x; };
 const A = await src(O.A), B = O.B ? await src(O.B) : null;
 const maska = async (d) => { try { const m = await zrodlo(d, 'npr/ink-reach.ts', ['INK_FLAT_FRAGMENT', 'INK_REACH_FRAGMENT', 'INK_TILE']); return [m.INK_FLAT_FRAGMENT, m.INK_REACH_FRAGMENT, m.INK_TILE]; } catch { return null; } };
 const M = { A: await maska(O.A), B: O.B ? await maska(O.B) : null };
@@ -64,11 +65,12 @@ await page.evaluate(() => {
 });
 const licz = (s) => {
   // every texture read goes through a counting wrapper
-  const names = ['depthSampler', 'normalSampler', 'colorSampler', 'textureSampler', 'reachSampler'].filter((n) => new RegExp(`uniform sampler2D ${n};`).test(s));
+  const names = ['depthSampler', 'normalSampler', 'colorSampler', 'textureSampler', 'reachSampler', 'sceneSampler', 'smallSampler'].filter((n) => new RegExp(`uniform sampler2D ${n};`).test(s));
   const kan = { depthSampler: 0, normalSampler: 1 };
   let t = s.replace(/void main\(void\)/, 'void main0(void)').replace(/uniform sampler2D \w+;/g, '');
   for (const n of names) t = t.replaceAll(`textureLod(${n},`, `L_${n}(`).replaceAll(`texelFetch(${n},`, `F_${n}(`).replaceAll(`textureGrad(${n},`, `G_${n}(`).replaceAll(`texture(${n},`, `T_${n}(`);
   const decl = 'vec4 LICZ = vec4(0.0);\n' + names.map((n) => { const c = `LICZ[${kan[n] ?? 2}] += 1.0;`; return `uniform sampler2D ${n};\nvec4 T_${n}(vec2 uv) { ${c} return texture(${n}, uv); }\nvec4 L_${n}(vec2 uv, float l) { ${c} return textureLod(${n}, uv, l); }\nvec4 G_${n}(vec2 uv, vec2 a, vec2 b) { ${c} return textureGrad(${n}, uv, a, b); }\nvec4 F_${n}(ivec2 uv, int l) { ${c} return texelFetch(${n}, uv, l); }\n`; }).join('');
+  t = t.replace('vec4 SIATKA(vec3 v) {', 'vec4 SIATKA(vec3 v) { LICZ[1] += 1.0;');
   return t.replace('in vec2 vUV;', `in vec2 vUV;\n${decl}`) + '\nvoid main(void) { main0(); glFragColor = LICZ / 255.0; }\n';
 };
 // 0 niebo, 1 świat bez kreski, 2 świat z kreską, 3 postać, 4 światło
@@ -80,17 +82,18 @@ for (const n of lista.split(',')) {
   const f = (x) => `${wej}/${n}/${O.etap}.${x}`; if (!existsSync(f('json'))) { console.log('brak', n); continue; }
   const rec = JSON.parse(readFileSync(f('json'))); for (const t of Object.keys(rec.textures)) rec.textures[t].data = gunzipSync(readFileSync(f(`${t}.gz`))).toString('base64'); rec.out = gunzipSync(readFileSync(f('out.gz'))).toString('base64'); rec.pol = !!O.pol;
   let reach0 = null;
-  if (O.etap !== 'kreska') { const g = (x) => `${wej}/${n}/kreska.${x}`, k = JSON.parse(readFileSync(g('json'))); for (const t of Object.keys(k.textures)) k.textures[t].data = gunzipSync(readFileSync(g(`${t}.gz`))).toString('base64'); k.out = gunzipSync(readFileSync(g('out.gz'))).toString('base64'); const m = M.B, h = k.src.slice(0, k.src.indexOf('in vec2 vUV')); await page.evaluate((r) => nowy(r), k); await page.evaluate(([m]) => { maska(m); globalThis.RR = TEX.reachSampler; delete TEX.reachSampler; }, [[conv(m[0], h), conv(m[1], h), m[2]]]); }
+  if (O.etap === 'cien-rozmycie') { const g = (x) => `${wej}/${n}/kreska.${x}`, k = JSON.parse(readFileSync(g('json'))); for (const t of Object.keys(k.textures)) k.textures[t].data = gunzipSync(readFileSync(g(`${t}.gz`))).toString('base64'); k.out = gunzipSync(readFileSync(g('out.gz'))).toString('base64'); const m = M.B, h = k.src.slice(0, k.src.indexOf('in vec2 vUV')); await page.evaluate((r) => nowy(r), k); await page.evaluate(([m]) => { maska(m); globalThis.RR = TEX.reachSampler; delete TEX.reachSampler; }, [[conv(m[0], h), conv(m[1], h), m[2]]]); }
   await page.evaluate((r) => nowy(r), rec);
-  if (O.etap !== 'kreska') await page.evaluate(() => { TEX.reachSampler = RR; });
-  const head = rec.src.slice(0, rec.src.indexOf('in vec2 vUV')) + (O.etap !== 'kreska' ? '#define PAINTED_INK\n' : ''), W = { zapis: rec.src, A: conv(A, head), ...(B ? { B: conv(B, head) } : {}) };
+  if (O.etap === 'cien-rozmycie') await page.evaluate(() => { TEX.reachSampler = RR; });
+  const head = rec.src.slice(0, rec.src.indexOf('in vec2 vUV')) + (O.etap === 'cien-rozmycie' ? '#define PAINTED_INK\n' : ''), W = { ...(O.etap === 'mokro-slad' ? {} : { zapis: rec.src }), A: conv(A, head), ...(B ? { B: conv(B, head) } : {}) };
   const mk = M.B ?? M.A; if (mk && O.etap === 'kreska') console.log(n, 'maska', JSON.stringify(await page.evaluate(([m, c]) => maska(m, c), [[conv(mk[0], head0(rec.src)), conv(mk[1], head0(rec.src)), mk[2], ...(O.licz ? [licz(conv(mk[0], head0(rec.src))), licz(conv(mk[1], head0(rec.src)))] : [])], O.czas ?? 1])));
   const r = await page.evaluate(([W, czas]) => { const o = {}; PIX = {}; for (const [k, s] of Object.entries(W)) { const x = puść(s, k === 'zapis' ? 1 : czas); PIX[k] = x.o; o[k] = { ms: +x.ms.toFixed(1), odZapisu: roz(OUT, x.o) }; } if (PIX.B) o.BdoA = roz(PIX.A, PIX.B); return o; }, [W, O.czas ?? 1]);
   console.log(n, JSON.stringify(r));
   if (O.mapa) { const q = await page.evaluate(() => { const [w, h] = [FL.w, FL.h], c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), o = new Uint8Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, FL.b); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, o); for (let y = 0; y < h; y++) for (let x = 0; x < w * 4; x++) im.data[(h - 1 - y) * w * 4 + x] = x % 4 === 3 ? 255 : o[y * w * 4 + x]; g.putImageData(im, 0, 0); return c.toDataURL(); }); writeFileSync(`${O.mapa}/${n}.png`, Buffer.from(q.split(',')[1], 'base64')); }
   if (O.zrzut) for (const k of ['A', 'B']) { const q = await page.evaluate((k) => { const c = document.createElement('canvas'); c.width = FB.w; c.height = FB.h; const g = c.getContext('2d'), im = g.createImageData(FB.w, FB.h), o = PIX[k]; for (let y = 0; y < FB.h; y++) for (let x = 0; x < FB.w * 4; x++) im.data[(FB.h - 1 - y) * FB.w * 4 + x] = x % 4 === 3 ? 255 : o[y * FB.w * 4 + x]; g.putImageData(im, 0, 0); return c.toDataURL(); }, k); writeFileSync(`${O.zrzut}/${n}-${k}.png`, Buffer.from(q.split(',')[1], 'base64')); }
   if (O.klasy) console.log('   klasy', JSON.stringify(await page.evaluate(([R, L]) => { const k = puść(R).o, p = puść(L).o, t = {}; for (let y = 0; y < FB.h; y++) for (let x = 0; x < FB.w; x++) { const i = 4 * (y * FB.w + x), q = k[i], tx = Math.min(KL.w - 1, x >> 2), ty = Math.min(KL.h - 1, y >> 2), j = 4 * (ty * KL.w + tx); const c = q === 0 ? 'niebo' : q > 2 ? 'postać/światło' : (KL.p2[j] === 255 ? 'zas8' : KL.p2[j] > 100 ? 'zas4' : KL.p1[j] === 255 ? 'płaski' : KL.p1[j + 2] === 255 ? 'spokojny' : 'inny') + (q === 2 ? ' kreska' : ''); const e = (t[c] ??= [0, 0]); e[0]++; e[1] += p[i] + p[i + 1] + p[i + 2]; } const n = FB.w * FB.h; return Object.fromEntries(Object.entries(t).sort((a, b) => b[1][1] - a[1][1]).map(([c, [a, b]]) => [c, `${(100 * a / n).toFixed(1)}% x${(b / a).toFixed(0)} = ${(b / n).toFixed(1)}`])); }, [rodzaj(W.A), licz(W.B)])));
-  if (O.licz) {
+  if (O.licz && MOKRO) for (const k of B ? ['A', 'B'] : ['A']) console.log('  ', k, JSON.stringify(await page.evaluate((l) => { const p = puść(l).o, n = p.length / 4; let [u, g, m, b, w] = [0, 0, 0, 0, 0]; for (let i = 0; i < p.length; i += 4) { const x = p[i] + p[i + 1] + p[i + 2]; w += x; if (x > 3) { u++; g += p[i]; m += p[i + 1]; b += p[i + 2]; } } return { ulica: +(100 * u / n).toFixed(1), naPikselPrzebiegu: +(w / n).toFixed(1), naPikselUlicy: [g, m, b].map((x) => +(x / u).toFixed(1)).join(' / ') }; }, licz(W[k]))));
+  else if (O.licz) {
     const c = await page.evaluate(([W, R]) => { const k = puść(R).o, NAZ = ['niebo', 'środek', 'kreska', 'postać', 'światło'], o = {}; for (const [n, s] of Object.entries(W)) { const p = puść(s).o, t = NAZ.map(() => ({ n: 0, d: 0, nr: 0, s: 0, c: 0 })); for (let i = 0; i < p.length; i += 4) { const q = t[k[i]]; q.n++; q.d += p[i]; q.nr += p[i + 1]; q.s += p[i + 2] + p[i + 3]; } const all = t.reduce((a, q) => ({ n: a.n + q.n, d: a.d + q.d, nr: a.nr + q.nr, s: a.s + q.s }), { n: 0, d: 0, nr: 0, s: 0 }); o[n] = Object.fromEntries([...NAZ.map((z, i) => [z, t[i]]), ['razem', all]].map(([z, q]) => [z, `${(100 * q.n / (p.length / 4)).toFixed(1)}%: ${((q.d + q.nr + q.s) / (q.n || 1)).toFixed(1)} = g ${(q.d / (q.n || 1)).toFixed(1)} n ${(q.nr / (q.n || 1)).toFixed(1)} b ${(q.s / (q.n || 1)).toFixed(1)}`])); } return o; }, [Object.fromEntries(Object.entries(W).filter(([k]) => k !== 'zapis').map(([k, s]) => [k, licz(s)])), O.etap === 'kreska' ? rodzaj(W.A) : head + 'in vec2 vUV; out vec4 glFragColor; void main(void) { glFragColor = vec4(1.0 / 255.0); }']);
     for (const [k, v] of Object.entries(c)) console.log('  ', k, JSON.stringify(v));
   }

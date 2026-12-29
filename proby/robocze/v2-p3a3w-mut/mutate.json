@@ -1,0 +1,494 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v2-p3a3w-mut.json",
+ "ref": "HEAD",
+ "sha": "63d3a56153f36b50cf4a7168699a4a8508b7b157",
+ "baseline": {
+  "files": 9,
+  "tests": 141,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "stan z rogu domu",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 141,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts",
+    "packages/engine/test/wall-materials.test.ts"
+   ],
+   "key": "79445ffa451a97d5"
+  },
+  {
+   "name": "kolor ściany z mapy przepada",
+   "file": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 141,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts",
+    "packages/engine/test/wall-materials.test.ts"
+   ],
+   "key": "00c044d042a22e9c"
+  },
+  {
+   "name": "ściany z mapy nie dochodzą do domu",
+   "file": "packages/engine/src/renderer/mapcity/map-building.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 133,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls go by the walls the map gives a house: its bare brick is left alone: AssertionError: w66286376: expected undefined to be 'brick' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts",
+    "packages/engine/test/wall-materials.test.ts"
+   ],
+   "key": "c6b8c1f39a6dc114"
+  },
+  {
+   "name": "fronty jako ściany miasta",
+   "file": "packages/engine/src/npr/town-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 115,
+    "failedFiles": [
+     "packages/engine/test/wall-worn-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-worn-pixel.test.ts > a worn wall in the picture shows its brick, by night and by day, under the neons, in the dusk and on a phone: AssertionError:  1: expected 1.0000000000000002 to be greater than 1.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts",
+    "packages/engine/test/wall-materials.test.ts"
+   ],
+   "key": "1a0a7242044d2b90"
+  },
+  {
+   "name": "czysta ściana jako ściana miasta",
+   "file": "packages/engine/src/npr/town-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 115,
+    "failedFiles": [
+     "packages/engine/test/town-walls-city.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls-city.test.ts > the marks on the whole city are the picture's on the clinic alone: near: AssertionError: expected 0 to be greater than 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts",
+    "packages/engine/test/wall-materials.test.ts"
+   ],
+   "key": "157902f019c9e2a4"
+  },
+  {
+   "name": "czerwona cegła także na frontach",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 141,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts",
+    "packages/engine/test/wall-materials.test.ts"
+   ],
+   "key": "2176261b588faa14"
+  },
+  {
+   "name": "światło czerwonej cegły",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 141,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts",
+    "packages/engine/test/wall-materials.test.ts"
+   ],
+   "key": "bdbb1adb350fb036"
+  },
+  {
+   "name": "odległość dzielnicy z ostatniego kafla",
+   "file": "packages/sim/src/content/lublin/wall-state.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 141,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts",
+    "packages/engine/test/wall-materials.test.ts"
+   ],
+   "key": "19826d4536a2c6d0"
+  },
+  {
+   "name": "miejsce pamięci tylko przy rogu domu",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 141,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts",
+    "packages/engine/test/wall-materials.test.ts"
+   ],
+   "key": "46b990d0de3132fb"
+  },
+  {
+   "name": "piętra bez zapasu na zaokrąglenie",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 141,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/wall-town.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/sim/test/lublin-wall-state.test.ts",
+    "packages/engine/test/wall-materials.test.ts"
+   ],
+   "key": "dc99653165e3817b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "v2-p3a3w",
+  "mutacje": [
+   {
+    "nazwa": "stan z rogu domu",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "const c = centroid(b.ring);\n  const state",
+    "zamiana": "const c = b.ring[0]!;\n  const state",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts",
+     "packages/engine/test/wall-materials.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kolor ściany z mapy przepada",
+    "plik": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+    "tekst": "...(b.mapped?.wallColour ? { colour: b.mapped.wallColour } : {})",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts",
+     "packages/engine/test/wall-materials.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ściany z mapy nie dochodzą do domu",
+    "plik": "packages/engine/src/renderer/mapcity/map-building.ts",
+    "tekst": "mapped: { ...wallAt(e.at.x, e.at.z, v.outline.length), ",
+    "zamiana": "mapped: { ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts",
+     "packages/engine/test/wall-materials.test.ts"
+    ]
+   },
+   {
+    "nazwa": "fronty jako ściany miasta",
+    "plik": "packages/engine/src/npr/town-mark.ts",
+    "tekst": "(vColor.a > 0.9865 &&",
+    "zamiana": "(vColor.a > 0.88 &&",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts",
+     "packages/engine/test/wall-materials.test.ts"
+    ]
+   },
+   {
+    "nazwa": "czysta ściana jako ściana miasta",
+    "plik": "packages/engine/src/npr/town-mark.ts",
+    "tekst": "vColor.a < 0.9995)",
+    "zamiana": "vColor.a < 1.1)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts",
+     "packages/engine/test/wall-materials.test.ts"
+    ]
+   },
+   {
+    "nazwa": "czerwona cegła także na frontach",
+    "plik": "packages/engine/src/npr/wall-wear.ts",
+    "tekst": "step(0.001, wearEmber.a) * ",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts",
+     "packages/engine/test/wall-materials.test.ts"
+    ]
+   },
+   {
+    "nazwa": "światło czerwonej cegły",
+    "plik": "packages/engine/src/npr/wall-wear.ts",
+    "tekst": "mix(wearKiln, wearEmber.a, ember)",
+    "zamiana": "wearKiln",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts",
+     "packages/engine/test/wall-materials.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odległość dzielnicy z ostatniego kafla",
+    "plik": "packages/sim/src/content/lublin/wall-state.ts",
+    "tekst": "Math.min(off.get(district) ?? STATE_EASE, d)",
+    "zamiana": "d",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts",
+     "packages/engine/test/wall-materials.test.ts"
+    ]
+   },
+   {
+    "nazwa": "miejsce pamięci tylko przy rogu domu",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "const q = b.ring[(i + 1) % b.ring.length]!;",
+    "zamiana": "const q = p;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts",
+     "packages/engine/test/wall-materials.test.ts"
+    ]
+   },
+   {
+    "nazwa": "piętra bez zapasu na zaokrąglenie",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "/ f.storey + 0.05)",
+    "zamiana": "/ f.storey - 0.05)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/wall-town.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/sim/test/lublin-wall-state.test.ts",
+     "packages/engine/test/wall-materials.test.ts"
+    ]
+   }
+  ]
+ }
+}

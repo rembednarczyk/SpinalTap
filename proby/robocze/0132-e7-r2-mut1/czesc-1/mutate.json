@@ -1,0 +1,200 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "42082a744fe83029232cb6d5fbb0dd1f08c5dd83",
+ "baseline": {
+  "files": 2,
+  "tests": 52,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "głowa w bok ×0,5",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-poses.test.ts > kaito stands, walks, runs, turns and goes about its day within the smaller boxes (G-2131): AssertionError: expected [ 'turning', …(1) ] to deeply equal [ 'turning', [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 46,
+   "tests": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "1250cb3b3d10ad5f"
+  },
+  {
+   "name": "włosy wliczone do pudła ciała",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds.test.ts > the boxes of a character's meshes (G-622) ripperdoc.vrm: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them, with room for its poses: AssertionError: expected [ 'Face_primitive0', …(1) ] to deeply equal [ 'Face_primitive0', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "973140a95d94e519"
+  },
+  {
+   "name": "siatka wspólnych punktów poza zmianą zapasu",
+   "file": "packages/engine/src/renderer/model-bounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 70,
+   "tests": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "30dae0df659fa712"
+  },
+  {
+   "name": "pose-room.ts:80 warunek",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds.test.ts > the boxes of a character's meshes (G-622) ripperdoc.vrm: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them, with room for its poses: AssertionError: expected [ 'Face_primitive0', …(1) ] to deeply equal [ 'Face_primitive0', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "7d49933dcc8d8b4f"
+  },
+  {
+   "name": "pose-room.ts:87 warunek",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds.test.ts > the boxes of a character's meshes (G-622) ripperdoc.vrm: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them, with room for its poses: AssertionError: expected [ 'Face_primitive0', …(1) ] to deeply equal [ 'Face_primitive0', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "257bfd19653d1640"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E7, runda 2: wspólne pudło ciała i ubrań z pliku generatora, zapas głowy w bok",
+  "mutacje": [
+   {
+    "nazwa": "głowa w bok ×0,5",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "easy: new Vector3(0.07, 0.08, 0.165)",
+    "zamiana": "easy: new Vector3(0.035, 0.08, 0.165)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ]
+   },
+   {
+    "nazwa": "włosy wliczone do pudła ciała",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "    if (of !== \"body\") continue;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds.test.ts"
+    ]
+   },
+   {
+    "nazwa": "siatka wspólnych punktów poza zmianą zapasu",
+    "plik": "packages/engine/src/renderer/model-bounds.ts",
+    "tekst": "    mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);\n    roomAsOf(mesh, same);",
+    "zamiana": "    mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pose-room.ts:80 warunek",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "of !== \"body\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/pose-room.ts:80 of !== \"body\" → true",
+     "symbol": "roomForFile"
+    }
+   },
+   {
+    "nazwa": "pose-room.ts:87 warunek",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "    if (box) mesh.buildBoundingInfo(box.lo, box.hi, mesh.worldMatrixFromCache);",
+    "zamiana": "    if (false) mesh.buildBoundingInfo(box.lo, box.hi, mesh.worldMatrixFromCache);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/pose-room.ts:87 box → false",
+     "symbol": "roomForFile"
+    }
+   }
+  ]
+ }
+}

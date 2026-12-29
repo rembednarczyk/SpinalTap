@@ -1,0 +1,434 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b0399a475c8403087bb87699de274860230c3c0c",
+ "baseline": {
+  "files": 4,
+  "tests": 46,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kafel: podłoga nieważna",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) finds a floor where the contact shade's own pixels do, corners too, and none on walls and under ceilings: AssertionError: expected [ 1, 1, 1, 1, 1 ] to deeply equal [ 1, 1, 1, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts"
+   ],
+   "key": "ebc535510c49d6d9"
+  },
+  {
+   "name": "kreska: pomija o pierścień za dużo",
+   "file": "packages/engine/src/npr/painted-ink.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/engine/test/painted-ink.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/painted-ink.test.ts > the painted ink (ADR-0143) asks no ring where all of the heaviest hand's lie on one plane, and all of them where one does not (ADR-0079): AssertionError: 10 m, a ring short: expected +0 to be 0.977 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "94fa5af6048b279c"
+  },
+  {
+   "name": "DEPTH_INDEX ×3",
+   "file": "packages/engine/src/npr/gbuffer-formats.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/ink-reach-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach-pass.test.ts > the passes of the painted ink's tiles are told the buffer, the lens and the limits, and all that their programs ask for: TypeError: Cannot read properties of undefined (reading 'textureType')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "60e6de2d6300ee30",
+   "auto": {
+    "constant": "DEPTH_INDEX",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "KEEPS_UP_MS ×3",
+   "file": "packages/engine/src/renderer/third-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "669fa5cd8f70a1bc",
+   "auto": {
+    "constant": "KEEPS_UP_MS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "WORTH ×3",
+   "file": "packages/engine/src/renderer/third-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "a397d0a6c69969cd",
+   "auto": {
+    "constant": "WORTH",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "city-cost-run.ts:80 warunek",
+   "file": "packages/app/src/city-cost-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "bfffbc2b2b81aa80"
+  },
+  {
+   "name": "contact-shade-pass.ts:63 wywołanie",
+   "file": "packages/engine/src/npr/contact-shade-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/ink-reach-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach-pass.test.ts > the passes of the painted ink's tiles hand the tiles to the blur and to the ink, whose program asks for no more than it is given: AssertionError: expected { depthSampler: 'the depths', …(1) } to match object { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "f48a1577666bdd64"
+  },
+  {
+   "name": "ink-reach-pass.ts:49 wywołanie",
+   "file": "packages/engine/src/npr/ink-reach-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 39,
+    "failedFiles": [
+     "packages/engine/test/ink-reach-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach-pass.test.ts > the passes of the painted ink's tiles are told the buffer, the lens and the limits, and all that their programs ask for: AssertionError: expected { normalSampler: 'the normals', …(7) } to match object { depthSampler: 'the depths', …(6) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "f42e301e7148f242"
+  },
+  {
+   "name": "line-art.ts:204 argument",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "bc901b5445813f84"
+  },
+  {
+   "name": "third-frame.ts:46 warunek",
+   "file": "packages/engine/src/renderer/third-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "f3c57e472d20759f"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Kreska malowana pyta kafel (ADR-0079): shadery kafli i ich podłączenie",
+  "mutacje": [
+   {
+    "nazwa": "kafel: podłoga nieważna",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "> ${f(NO_FLOOR)}) gl_FragColor.y = 0.0;",
+    "zamiana": "> 2.0) gl_FragColor.y = 0.0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kreska: pomija o pierścień za dużo",
+    "plik": "packages/engine/src/npr/painted-ink.ts",
+    "tekst": "<= floor(clear / lineParams.x)",
+    "zamiana": "<= floor(clear / lineParams.x) + 1.0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/painted-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "DEPTH_INDEX ×3",
+    "plik": "packages/engine/src/npr/gbuffer-formats.ts",
+    "tekst": "const DEPTH_INDEX = 0;",
+    "zamiana": "const DEPTH_INDEX = 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ],
+    "auto": {
+     "constant": "DEPTH_INDEX",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "KEEPS_UP_MS ×3",
+    "plik": "packages/engine/src/renderer/third-frame.ts",
+    "tekst": "const KEEPS_UP_MS = 300;",
+    "zamiana": "const KEEPS_UP_MS = 900;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ],
+    "auto": {
+     "constant": "KEEPS_UP_MS",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "WORTH ×3",
+    "plik": "packages/engine/src/renderer/third-frame.ts",
+    "tekst": "const WORTH = 0.9;",
+    "zamiana": "const WORTH = 2.7;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ],
+    "auto": {
+     "constant": "WORTH",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "city-cost-run.ts:80 warunek",
+    "plik": "packages/app/src/city-cost-run.ts",
+    "tekst": "run === \"power\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ],
+    "linia": {
+     "text": "packages/app/src/city-cost-run.ts:80 run === \"power\" → true",
+     "symbol": "lookPage"
+    }
+   },
+   {
+    "nazwa": "contact-shade-pass.ts:63 wywołanie",
+    "plik": "packages/engine/src/npr/contact-shade-pass.ts",
+    "tekst": "reach?.apply(effect);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/contact-shade-pass.ts:63 reach?.apply(effect); → (usunięte)",
+     "symbol": "ContactShadePass"
+    }
+   },
+   {
+    "nazwa": "ink-reach-pass.ts:49 wywołanie",
+    "plik": "packages/engine/src/npr/ink-reach-pass.ts",
+    "tekst": "effect.setTexture(\"depthSampler\", of(GeometryBufferRenderer.DEPTH_TEXTURE_TYPE));",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/ink-reach-pass.ts:49 effect.setTexture(\"depthSampler\", of(GeometryBufferRenderer.DEPTH_TEXT… → (usunięte)",
+     "symbol": "InkReachPass"
+    }
+   },
+   {
+    "nazwa": "line-art.ts:204 argument",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "    const reach = painted ? new InkReachPass(scene, camera, gbuffer, { encodedNormals: encoded, halfDepth: halfDepth(lite ? formats : {}, caps), step: stepOf }) : null;",
+    "zamiana": "    const reach = painted ? new InkReachPass(scene, camera, gbuffer, { encodedNormals: !encoded, halfDepth: halfDepth(lite ? formats : {}, caps), step: stepOf }) : null;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/line-art.ts:204 encoded → !encoded",
+     "symbol": "LineArt"
+    }
+   },
+   {
+    "nazwa": "third-frame.ts:46 warunek",
+    "plik": "packages/engine/src/renderer/third-frame.ts",
+    "tekst": "ms <= KEEPS_UP_MS",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/third-frame.ts:46 ms <= KEEPS_UP_MS → true",
+     "symbol": "ThirdFrame"
+    }
+   }
+  ]
+ }
+}

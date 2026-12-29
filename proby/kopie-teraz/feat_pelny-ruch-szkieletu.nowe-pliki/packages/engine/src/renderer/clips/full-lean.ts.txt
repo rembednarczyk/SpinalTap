@@ -18,11 +18,11 @@ const DOWN_BY = 0.6;
 /** A hand comes down and lets go so fast (of its weight a second), the body goes down for it and comes back so fast, and the elbow goes round so fast (radians a second). */
 const [EASES, BACK, ROUND] = [5, 2.6, 5];
 /** The deepest the hips sink, and how high the knees and the hips stay (m). */
-const [SINK, KNEE, HIP] = [0.12, 0.08, 0.2];
+const [SINK, KNEE, HIP] = [0.12, 0.08, 0.165];
 /** How far each of `EXTRA` goes with a bow: the pelvis and the neck stay, the collar bones go with the upper chest. */
 const BOWS = [0, 0.4, 0.7, 1, 0, 1, 1] as const;
-/** The furthest bow (radians), the one tried to see how fast the shoulders come down, and the least they do for it (m a radian). */
-const [BOW, TRY, LEVER] = [(10 * Math.PI) / 180, 0.05, 0.1];
+/** The furthest bow with the back level and sitting up (radians), the one tried to see how fast the shoulders come down, the least they do for it (m a radian), and how often it is gone over. */
+const [BOW, TRY, LEVER, TIMES] = [[(10 * Math.PI) / 180, (30 * Math.PI) / 180], 0.05, 0.1, 3] as const;
 /** An arm so much too short after all that (m) has let go. */
 const LOSES = 0.04;
 /** A shoulder under weight stays this near to how it is bound on the chest (radians), or the vest gapes off the sleeve. */
@@ -60,24 +60,39 @@ const reachDown = (rig: CharacterRig, shown: FullShown, body: FullBody, arms: re
   const lacks = SIDES.map((side) => shortOf(rig, side, shoulder(side), arms[side]!));
   const room = Math.min(SINK, rig.body.position.y + by(body.hips, rotationOf(rig.body)).y - HIP, ...SIDES.map((side) => kneeOf(rig, body, side).y - KNEE));
   const sinks = lacks.map(({ short }) => Math.max(0, Math.min(short, room)));
-  sinkHips(rig, shown, Math.max(...sinks.map((s, i) => s * ready[i]!)));
+  const sunk = Math.max(...sinks.map((s, i) => s * ready[i]!));
+  sinkHips(rig, shown, sunk);
   const rest = lacks.map(({ short }, i) => Math.max(0, short - sinks[i]!));
 
   // The way of the bow is the one that takes the shoulders down.
   const turned = rotationOf(rig.body);
   const hips = by(body.hips, turned).addInPlace(rig.body.position);
   const was = SIDES.map(shoulder);
+  const up = Vector3.UpReadOnly.applyRotationQuaternion(turned.multiply(shown.turns[UPPER]!)).y;
+  const most = BOW[0] + (BOW[1] - BOW[0]) * smooth((up - 0.3) / 0.4);
   const to = was.reduce((sum, s, i) => sum.addInPlace(s.subtract(hips).scaleInPlace(rest[i]! * ready[i]!)), new Vector3());
   const axis = Vector3.Cross(Vector3.UpReadOnly, to);
-  let falls = [0, 0];
+  let lost = rest;
   if (axis.length() > 1e-6) {
     by(axis.normalize(), Quaternion.Inverse(turned)).normalizeToRef(axis);
-    bow(shown, axis, TRY);
-    falls = SIDES.map((side) => ((was[side]!.y - shoulder(side).y) / TRY) * smooth((was[side]!.y - shoulder(side).y) / TRY / LEVER - 0.5));
-    const on = rest.map((r, i) => (falls[i]! > 1e-3 ? Math.min(BOW, r / falls[i]!) * ready[i]! : 0));
-    bow(shown, axis, Math.max(...on) - TRY);
+    // The further it bows the faster the shoulders come down, so what it lacks is looked at again after each go.
+    let [on, bows]: [number, number[]] = [0, [0, 0]];
+    for (let i = 0; i < TIMES; i++) {
+      const before = SIDES.map(shoulder);
+      bow(shown, axis, TRY);
+      const falls = SIDES.map((side) => (before[side]!.y - shoulder(side).y) / TRY);
+      const at = on;
+      bows = SIDES.map((side) => {
+        const lacking = rest[side]! > 0 ? shortOf(rig, side, before[side]!, arms[side]!).short - sinks[side]! + sunk : 0;
+        return rest[side]! > 0 ? Math.min(most, Math.max(0, at + (lacking / Math.max(LEVER, falls[side]!)) * smooth(falls[side]! / LEVER - 0.5))) : 0;
+      });
+      on = Math.max(...bows);
+      bow(shown, axis, on - at - TRY);
+    }
+    lost = SIDES.map((side) => (rest[side]! > 0 ? shortOf(rig, side, shoulder(side), arms[side]!).short - sinks[side]! + sunk : 0));
+    bow(shown, axis, Math.max(...bows.map((b, i) => b * ready[i]!)) - on);
   }
-  return rest.map((r, i) => r - Math.min(r, BOW * falls[i]!) - lacks[i]!.heel - lacks[i]!.slide);
+  return lost.map((r, i) => r - lacks[i]!.heel - lacks[i]!.slide);
 };
 
 /** Lays down the hands that carry weight and takes the others out of the ground, after the feet (`fullFeet`), which move the body. */
