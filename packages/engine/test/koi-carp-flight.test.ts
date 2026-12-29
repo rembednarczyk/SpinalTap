@@ -10,7 +10,11 @@ import { cityPatrolWorld } from "../src/renderer/drones/patrol-world";
 import { FLIGHT, type Flight, NODES, NODE_STEP, SWIM, coversAt, flightAt, neonAt, spineAt, startAt, waveAt } from "../src/renderer/koi-carp/carp-flight";
 import { planHologram } from "../src/renderer/koi-carp/carp-hologram";
 import { FACES, LONG, type P3, REST, dot } from "../src/renderer/koi-carp/carp-shape";
+import { planFarSolids } from "../src/renderer/mapcity/cell-plan";
+import type { Tri } from "../src/renderer/mapcity/superstructure/load";
+import { MeshSink } from "../src/renderer/mesh-sink";
 import { clinicCell } from "./facade2077-fixture";
+import { toTriangle } from "./superstructure-load";
 
 /** When the hologram swims out of the carp over Neon Koi, and where it goes (ADR-0143 P4). */
 
@@ -220,6 +224,31 @@ describe("its way", () => {
   });
 });
 
+interface Face {
+  readonly tri: Tri;
+  readonly lo: P3;
+  readonly hi: P3;
+}
+/** What is built round its way in the look it swims in, with the crowns and the superstructures over the eaves: every triangle near it. */
+const housesRound = (): Face[] => {
+  const sink = new MeshSink();
+  planFarSolids(sink, clinicCell().frames.filter((f) => f.b.ring.some((p) => p.x > 275 && p.x < 340 && p.z > -115 && p.z < -55)), true, true, true);
+  const corner = (i: number): P3 => [sink.positions[3 * i]!, sink.positions[3 * i + 1]!, sink.positions[3 * i + 2]!];
+  const end = (tri: Tri, of: (...v: number[]) => number): P3 => [0, 1, 2].map((c) => of(...tri.map((p) => p[c]!))) as unknown as P3;
+  return Array.from({ length: sink.indices.length / 3 }, (_, i): Tri => [corner(sink.indices[3 * i]!), corner(sink.indices[3 * i + 1]!), corner(sink.indices[3 * i + 2]!)])
+    .map((tri) => ({ tri, lo: end(tri, Math.min), hi: end(tri, Math.max) }))
+    .filter(({ lo, hi }) => hi[0] > 285 && lo[0] < 330 && hi[1] > 9 && lo[1] < 24 && hi[2] > -104 && lo[2] < -66);
+};
+/** How near the fish comes to the nearest of them (m). */
+const roomOf = (fish: readonly P3[], built: readonly Face[]): number => {
+  let best = Infinity;
+  for (const p of fish) for (const { tri, lo, hi } of built) {
+    if (p[0] < lo[0] - best || p[0] > hi[0] + best || p[1] < lo[1] - best || p[1] > hi[1] + best || p[2] < lo[2] - best || p[2] > hi[2] + best) continue;
+    best = Math.min(best, toTriangle(p, tri));
+  }
+  return best;
+};
+
 describe("the room round its way", () => {
   it("is over the heads and the street's lamps, inside the box the camera is told of", () => {
     const all = SWUM.flatMap((s) => s.at);
@@ -230,15 +259,15 @@ describe("the room round its way", () => {
     expect([x[0]! > 281, x[1]! < 329, y[0]! > 9, y[1]! < 21, z[0]! > -99, z[1]! < -73]).toEqual([true, true, true, true, true, true]);
   });
 
-  it("goes through no house: over the street it keeps 1.5 m from every front", () => {
-    const fronts = clinicCell().fronts.map((c) => c.f);
-    const gap = (p: P3): number => Math.min(...fronts.flatMap((f) => f.walls.map((w) => {
-      if (p[1] > f.eave + 0.5) return Infinity;
-      const [dx, dz] = [w.b.x - w.a.x, w.b.z - w.a.z];
-      const k = Math.max(0, Math.min(1, ((p[0] - w.a.x) * dx + (p[2] - w.a.z) * dz) / (dx * dx + dz * dz)));
-      return Math.hypot(p[0] - w.a.x - k * dx, p[2] - w.a.z - k * dz);
-    })));
-    for (const { t, at: fish } of SWUM) if (t > 3) expect(Math.min(...fish.map(gap)), String(t)).toBeGreaterThan(1.5);
+  it("goes through no house: a metre from everything built as it leaves its own roof, 1.5 m once it is off it", () => {
+    const built = housesRound();
+    const kept = SWUM.map(({ t, at: fish }) => ({ t, room: roomOf(fish, built) }));
+    for (const { t, room } of kept) expect(room, String(t)).toBeGreaterThan(t > 3 ? 1.5 : 1);
+    // The nearest of all: its fin over the ledge of its own house.
+    expect(Math.min(...kept.map((k) => k.room))).toBeCloseTo(1.06, 1);
+    // The measure knows a house: the same way 3 m lower, and 6 m nearer to the clinic's side, goes into one.
+    const moved = (y: number, z: number): number => Math.min(...SWUM.filter((s) => s.t > 3).map((s) => roomOf(s.at.map((p): P3 => [p[0], p[1] + y, p[2] + z]), built)));
+    expect([moved(-3, 0) < 0.5, moved(0, 6) < 0.5]).toEqual([true, true]);
   });
 
   it("keeps 2.5 m from each low patrol, in its columns up to the sky too, and 20 m from the drones over the roofs", () => {

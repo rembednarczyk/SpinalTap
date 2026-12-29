@@ -6,7 +6,7 @@ import { CUT_EDGE, mayCut } from "../src/npr/cut-outs";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { mayHaveHoles } from "../src/renderer/model-holes";
 import { ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
-import { GAME_MODEL_FILES, disposeModelScenes, modelScene, readModelFile, serveModels } from "./game-models";
+import { GAME_MODEL_FILES, disposeModelScenes, isGenerated, modelScene, readModelFile, serveModels } from "./game-models";
 import { decodePng } from "./png-rgba";
 
 /**
@@ -46,7 +46,7 @@ const alphasOf = (file: string): Map<string, number> => {
 describe("the holes in the character files' textures (ADR-0132 E0)", () => {
   // Every material the engine would cut by the file's word (the back of the hair too, which is BLEND
   // there), loaded as the game loads it, against the lowest alpha of its texture.
-  it.each(GAME_MODEL_FILES)("%s: cut are the materials with texels under the edge, and no other", { timeout: 60_000 }, async (file) => {
+  it.each(GAME_MODEL_FILES.filter((file) => !isGenerated(file)))("%s: cut are the materials with texels under the edge, and no other", { timeout: 60_000 }, async (file) => {
     const alphas = alphasOf(file);
     serveModels();
     const scene = modelScene();
@@ -62,6 +62,16 @@ describe("the holes in the character files' textures (ADR-0132 E0)", () => {
     expect(Object.fromEntries(cut)).toEqual(Object.fromEntries([...cut.keys()].map((name) => [name, alphas.get(name)! < CUT_EDGE])));
     expect([...cut.values()]).toContain(true);
     expect([...cut.values()]).toContain(false);
+  });
+
+  it.each(GAME_MODEL_FILES.filter(isGenerated))("%s of the generator: nothing in it is cut out or blended, so nothing is cut", async (file) => {
+    expect([...alphasOf(file)]).toEqual([]);
+    serveModels();
+    const scene = modelScene();
+    const { meshes } = await new ModelLibrary(scene, new ToonMaterials(scene)).instantiate({ url: file }, "one");
+    const drawn = meshes.filter((m) => toonSourceOf(m));
+    expect(drawn.length).toBeGreaterThan(7);
+    expect(drawn.filter((m) => m.material!.getAlphaTestTexture() !== null || m.material!.needAlphaBlending()).map((m) => m.name)).toEqual([]);
   });
 
   it("knows a file by its name, and takes a file or a texture nobody measured for one with holes", () => {

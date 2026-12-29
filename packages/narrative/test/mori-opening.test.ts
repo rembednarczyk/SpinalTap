@@ -35,4 +35,12 @@ describe("Mori explains the quickhack panel on waking", () => {
   it("says it only once, not in the small talk later", () => {
     expect(moriSays("pl", atStep(1))).not.toContain("panel quickhacków");
   });
+
+  it.each([
+    ["pl", "Mów do tej strony. Po drugiej słyszę już tylko to, co przepuści maszyna."],
+    ["en", "Talk to this side. On the other I only hear what the machine lets through."],
+  ] as const)("in %s, tells her once which of his ears is his own (ADR-0132 E7)", (locale, line) => {
+    expect(moriSays(locale, atStep(0)).split(line)).toHaveLength(2);
+    expect(moriSays(locale, atStep(1))).not.toContain(line);
+  });
 });

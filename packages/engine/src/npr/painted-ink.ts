@@ -277,7 +277,8 @@ float lightLine(vec3 n, float d, float light) {
   return line;
 }
 
-vec2 paintedLine(vec3 n, float d, float facing, float weight, float stepPx) {
+/** clear: so many pixels to the right, to the left, up and down are one plane with this one (ink-reach.ts), and a ring within them has no line there. */
+vec2 paintedLine(vec3 n, float d, float facing, float weight, float stepPx, vec4 clear) {
   float line = 0.0;
   float crowd = 0.0;
   float k0 = dot(n, inkSide);
@@ -286,6 +287,7 @@ vec2 paintedLine(vec3 n, float d, float facing, float weight, float stepPx) {
   float flat1 = smoothstep(0.7, 0.85, k0);
   float edge = mix(max(0.014, 0.12 / d), max(0.03, 0.3 / d), flat1) / mix(1.0, max(facing, ${f(INK.slant)}), flat1);
   float whole = edge * mix(2.0, 1.3, flat1);
+  float most = 0.08 * d + 0.05;
   for (int i = 0; i < 5; i++) {
     float r = float(i) + 1.0;
     float cover = inkRing(weight, r);
@@ -295,8 +297,11 @@ vec2 paintedLine(vec3 n, float d, float facing, float weight, float stepPx) {
     float hits = 0.0;
     for (int axis = 0; axis < 2; axis++) {
       vec2 a = axis == 0 ? vec2(o.x, 0.0) : vec2(0.0, o.y);
-      float da = depthAt(vUV + a);
-      float db = depthAt(vUV - a);
+      vec2 free = axis == 0 ? clear.xy : clear.zw;
+      if (r * stepPx <= min(free.x, free.y)) continue;
+      // The finer rings are a crease's alone, which asks for a depth only where a face turns.
+      float da = cover > 0.0 ? depthAt(vUV + a) : d;
+      float db = cover > 0.0 ? depthAt(vUV - a) : d;
       float s = cover > 0.0 ? smoothstep(edge, whole, inkDrop(d, da, db)) : 0.0;
       if (s > 0.0) {
         bool over = da <= 0.0 || (db > 0.0 && da > db);
@@ -309,15 +314,18 @@ vec2 paintedLine(vec3 n, float d, float facing, float weight, float stepPx) {
       line = max(line, s * cover);
       hits += s * (step(d * 1.01, da) + step(d * 1.01, db) + step(da, 0.0) + step(db, 0.0));
       for (int side = 0; side < 2; side++) {
+        if (r * stepPx <= (side == 0 ? free.x : free.y)) continue;
         float dn = side == 0 ? da : db;
         // Across a step in depth the crease is the nearer surface's silhouette, drawn above.
-        float gap = abs(dn - d);
-        if (gap > 0.08 * d + 0.05) continue;
+        if (abs(dn - d) > most) continue;
         vec2 to = side == 0 ? a : -a;
         vec3 m = normalAt(vUV + to);
         float c = smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, m));
         // A character before the wall draws its own outline, however near the wall it stands.
         if (c <= 0.0 || abs(inkKind(markAt(vUV + to)) - 1.0) < 0.5) continue;
+        if (cover <= 0.0) dn = depthAt(vUV + to);
+        float gap = abs(dn - d);
+        if (gap > most) continue;
         float km = dot(m, inkSide);
         float level2 = smoothstep(0.75, 0.86, max(abs(k0), abs(km)));
         float carries = step(k0, km);
@@ -345,8 +353,8 @@ vec2 paintedLine(vec3 n, float d, float facing, float weight, float stepPx) {
   return vec2(line, crowd);
 }
 
-/** The painted pixel: ink of the haze's colour over the shaded scene. clear: so many pixels each way are one plane with this one (ink-reach.ts). */
-vec3 paintedInk(vec3 shaded, float alpha, vec3 n, float d, float clear) {
+/** The painted pixel: ink of the haze's colour over the shaded scene. clear: as in paintedLine. */
+vec3 paintedInk(vec3 shaded, float alpha, vec3 n, float d, vec4 clear) {
   float kind = inkKind(alpha);
   vec3 dark = inkColor * shaded + inkColor * 0.15;
   float air = inkAir(d);
@@ -359,8 +367,8 @@ vec3 paintedInk(vec3 shaded, float alpha, vec3 n, float d, float clear) {
     vec3 ink = mix(mix(dark, max(shaded, inkRim.rgb), inkLift(line, d)), airColor, air * off);
     return mix(shaded, ink, line.x * (1.0 - 0.5 * off) * inkStrength);
   }
-  // All rings of the heaviest hand on one plane: no line. Some of them alone are not left out: that moved a pixel or two (ADR-0079).
-  if (min(5.0, inkWeight(d, 1.0) * ${f(INK.crease[1])}) <= floor(clear / lineParams.x)) return beside > 0.0 ? mix(shaded, mix(dark, airColor, air), beside * (1.0 - ${f(INK.haze)} * air) * inkStrength) : shaded;
+  // All rings of the heaviest hand on one plane, whichever way: no line.
+  if (min(5.0, inkWeight(d, 1.0) * ${f(INK.crease[1])}) <= floor(min(min(clear.x, clear.y), min(clear.z, clear.w)) / lineParams.x)) return beside > 0.0 ? mix(shaded, mix(dark, airColor, air), beside * (1.0 - ${f(INK.haze)} * air) * inkStrength) : shaded;
   vec2 at = vUV * 2.0 - 1.0;
   vec3 p = inkEye + (inkMiddle + inkAcross * at.x + inkUp * at.y) * d;
   float weight = inkWeight(d, inkNoise(p * ${f(INK.grain)}));
@@ -369,7 +377,7 @@ vec3 paintedInk(vec3 shaded, float alpha, vec3 n, float d, float clear) {
   vec3 up = normalize(inkUp);
   vec3 ray = normalize(inkMiddle + inkAcross * at.x + inkUp * at.y);
   float facing = abs(dot(n, vec3(dot(ray, right), dot(ray, up), dot(ray, cross(right, up)))));
-  vec2 l = paintedLine(n, d, facing, weight, lineParams.x);
+  vec2 l = paintedLine(n, d, facing, weight, lineParams.x, clear);
   // Lines on every side of a pixel (cables, far street furniture) would run together into a blot.
   float line = l.x * mix(1.0, 0.45, smoothstep(1.5, 3.0, l.y) * smoothstep(4.0, 16.0, d));
   line = max(line, beside) * (1.0 - ${f(INK.haze)} * air);
