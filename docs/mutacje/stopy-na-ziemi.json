@@ -59,13 +59,19 @@
     {
       "nazwa": "G-2211: nogi powalonego w ziemi",
       "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
-      "tekst": "  legsOnGround(rig, k.w);\n",
+      "tekst": "  riseOnFeet(rig, k.w, k.w * k.footing);\n",
       "zamiana": ""
+    },
+    {
+      "nazwa": "G-2211: padający wisi nad ziemią",
+      "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+      "tekst": "  riseOnFeet(rig, k.w, k.w * k.footing);",
+      "zamiana": "  legsOnGround(rig, k.w);"
     },
     {
       "nazwa": "G-2211: niższy but nie schodzi na ziemię",
       "plik": "packages/engine/src/renderer/clips/death-feet.ts",
-      "tekst": "* carry * w;",
+      "tekst": "* carry * down;",
       "zamiana": "* 0;"
     },
     {

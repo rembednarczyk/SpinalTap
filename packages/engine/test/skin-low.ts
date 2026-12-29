@@ -52,6 +52,10 @@ export interface Risen {
   readonly over: number;
   /** The most the hips went up or down in a frame (m). */
   readonly jump: number;
+  /** The highest the lowest point of it was over the ground still on its feet, knocked off them (a third of a second to 0.9 s after the blow). */
+  readonly hang: number;
+  /** The most its hips went up or down in a frame of the first third of a second after the blow (m). */
+  readonly reel: number;
   readonly said: string;
 }
 /** `cast` getting up `way`, looked at every `every` frames. */
@@ -59,10 +63,20 @@ export const rising = async (s: Scene, cast: string, way: Rise, every = 2): Prom
   const d = await s.dressed(cast);
   s.go(d, {}, 10);
   const [from, to] = FRAMES[way];
+  let [hang, reel] = [-Infinity, 0];
   if (way === "woken") s.go(d, { with: { unconscious: true } }, 80);
   else {
     startStagger(d.rig, MELEE_KNOCKDOWN);
-    s.go(d, {}, from);
+    for (let i = 0, was = pelvis(d); i < 10; i++) {
+      s.go(d, {}, 1);
+      reel = Math.max(reel, Math.abs(pelvis(d) - was));
+      was = pelvis(d);
+    }
+    for (let i = 10; i < 30; i += 3) {
+      hang = Math.max(hang, lowest(d).low);
+      s.go(d, {}, 3);
+    }
+    s.go(d, {}, from - 31);
   }
   let [rest, all, over, jump, was, said] = [Infinity, Infinity, -Infinity, 0, pelvis(d), ""];
   for (let i = from; i < to; i++) {
@@ -77,5 +91,5 @@ export const rising = async (s: Scene, cast: string, way: Rise, every = 2): Prom
     if (i >= to - 30) over = Math.max(over, l.low);
   }
   s.leave(d);
-  return { rest, all, over, jump, said };
+  return { rest, all, over, jump, hang, reel, said };
 };

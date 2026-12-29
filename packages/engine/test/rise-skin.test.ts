@@ -21,10 +21,12 @@ const CAST = ["seki", "tomo", "goro", "kurosawa", "genzo", "ganger", "fixer", "h
 
 describe("the skin of one getting up is on the ground (G-2211)", () => {
   it.each(CAST.flatMap((cast) => RISES.map((way) => [cast, way] as const)))("%s, %s", async (cast, way) => {
-    const { rest, all, over, jump, said } = await rising(s, cast, way);
+    const { rest, all, over, jump, hang, reel, said } = await rising(s, cast, way);
     // Lying knocked out, before the clip has the arms, the left hand of a broad figure is in it by the thumb (`lying-skin.test.ts`).
     expect(rest, `into it, ${said}`).toBeGreaterThan(-0.05);
     expect(all, "any of it").toBeGreaterThan(-0.05);
+    expect(hang, "over it, staggering back before it falls").toBeLessThan(0.02);
+    expect(reel, "the hips in a frame as its feet come down").toBeLessThan(0.04);
     expect(over, "over it, standing").toBeLessThan(0.02);
     expect(jump, "the hips in a frame").toBeLessThan(0.06);
   });

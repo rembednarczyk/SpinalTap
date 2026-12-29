@@ -32,12 +32,12 @@ export const legsOnGround = (rig: CharacterRig, w = 1): void => {
   }
 };
 
-/** Getting up, the hands hold the figure while its hips are under the first share of their standing height, and the feet alone over the second. */
+/** Getting up or falling, the hands or the back hold the figure while its hips are under the first share of their standing height, and the feet alone over the second. */
 const CARRIED = { hands: 0.7, feet: 0.9 } as const;
 
-/** Getting up, a clip `w` of the way over the figure: as far as its feet carry it the lower one is down on the ground, and neither is ever in it (G-2211). */
-export const riseOnFeet = (rig: CharacterRig, w: number): void => {
+/** Getting up or knocked off its feet, a clip `w` of the way over the figure: as far as its feet carry it the lower one is down on the ground, and neither is ever in it (G-2211); `down`: as far as that one comes down. */
+export const riseOnFeet = (rig: CharacterRig, w: number, down = w): void => {
   const carry = smooth((hipsAt(rig) / rig.legL.position.y - CARRIED.hands) / (CARRIED.feet - CARRIED.hands));
-  rig.body.position.y -= Math.max(0, -footUnder(rig)) * carry * w;
+  rig.body.position.y -= Math.max(0, -footUnder(rig)) * carry * down;
   legsOnGround(rig, w);
 };
