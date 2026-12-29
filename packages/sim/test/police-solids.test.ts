@@ -5,7 +5,7 @@ import { barrierPiecesNear } from "../src/content/barrier-index";
 import { poseOn } from "../src/world/police-driver";
 import { type LanePath, lanePath, laneRoute } from "../src/world/police-lanes";
 import { patrolBeats } from "../src/world/police-patrol";
-import { clearOfMap, overAt, overForSolids } from "../src/world/police-solids";
+import { type clearOfMap, overAt, overForSolids } from "../src/world/police-solids";
 import { hitsOf } from "./crash-pace-scene";
 import { corner } from "./police-corner-scene";
 import { morningOnGrafa, unitOf } from "./police-way-scene";
