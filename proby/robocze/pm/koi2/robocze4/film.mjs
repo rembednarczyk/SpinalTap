@@ -3,7 +3,7 @@ import { gra, kadr } from "../../p4/robocze/lib.mjs";
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { C } from './kam.mjs';
 const [dist, look, kat, k, od, n, w, h] = process.argv.slice(2); mkdirSync(kat, { recursive: true });
-const g = await gra(dist, `weather=rain&look=${look}&crowd=off&traffic=off`, { godzina: +od / 60, w: +w, h: +h });
+const g = await gra(dist, `weather=rain&look=${look}&crowd=off&traffic=off${process.argv[10] === "low" ? "&quality=low" : ""}`, { godzina: +od / 60, w: +w, h: +h });
 try {
   await kadr(g.page, C[k], `${kat}/start.png`);
   const t = Date.now(), nazwa = (i) => `${kat}/${String(i).padStart(3, '0')}.png`;
