@@ -830,6 +830,8 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 
 **Zdobienia i limit siatki (użytkownik, 29.12):** „3. Zdobienia: zwiększyć limit siatki, aby przeszły”. Pola sieci, kartusz z koziołkiem i sztuki detalu wchodzą w porcji p3a3-c, kartusz nie idzie do P4, istniejących frontów nie odchudza się przed nią (G-2222). Limit 14 frontów w `facade2077.test.ts` podnosi autor porcji po pomiarze: zmierzona wartość plus najwyżej 5 %, bez pytania do 45 000 wierzchołków (dziś 36 000), 22 500 trójkątów (18 000), 3200 w wersji telefonu i na dom (2500). Limit miasta 2,5 mln wierzchołków i 2 % światła na froncie bez zmian.
 
+**Ręka ogłuszonego po filmie i dłoń zabitego (użytkownik, 29.12):** „Tak” na pytanie, czy scalić rękę ogłuszonego (#2190) po zielonej kontroli i testach oraz czy tak samo unieść dłoń zabitego, który osuwa się jak ogłuszony (do 8,8 cm w ziemi). Druga część osobną zmianą. Pozostałe śmierci i prawa dłoń przy zwykłym wstawaniu (do 4,5 cm) bez zgody na zmianę (G-2193).
+
 **Patronka na klinice (użytkownik, 28.12):** „Patronka - do przerobienia na mniej bajkową (bardziej jak postać z gry) i z modyfikacjami w ciele”, po pierwszych szkicach (płaskorzeźba i hologram). Nowe szkice bierze się z postaci i modyfikacji generatora (ADR-0132, katalog K1), w proporcjach i kresce postaci gry; budowa po wyborze użytkownika.
 
 **Akwarium i szyld Neon Koi (użytkownik, 28.12):** „Akwarium jaśniejsze, oraz trzeba podnieść szyld "Neon Koi" i najlepiej dopasować go wizualnie”, po szkicu akwarium. Akwarium w trzech oknach wchodzi do budowy, jaśniejsze niż na szkicu i z turkusowym odbiciem na mokrym bruku. Szyld ma wisieć nad oknami, żeby nie zasłaniał akwarium, i pasować do karpia z blachy i neonu (ADR-0143 P4).
