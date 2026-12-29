@@ -6324,6 +6324,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: tools, packages/engine
 - Test przyjęcia: najdłuższy plik testów najwyżej 180 s na GitHubie, żadna część ponad 15 min na wolnej maszynie
+- 29.12: kontrola #2189 ustaliła, że brakowało jednego pliku, traffic-junction-drive.test.ts (207 s na main), nie trzech.
+
+### G-2249 Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
+- Ważność: S3 · Zasięg: marsz i jazda po Krakowskim, najdłuższe klatki po #2189 (201 ms pracy na maszynie bez karty)
+- Opis: Po #2189 najdłuższą klatkę daje tworzenie kilku postaci naraz (buildCivilian, buildGanger, skinCharacter): rozłożyć na klatki. Zostają też bufory mebli ulic 381 MB. Bez testu: zapas miejsc w FleetBuffers liczony z największego auta (z średniego tylko częstszy układ od nowa).
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
