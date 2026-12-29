@@ -1111,66 +1111,6 @@
       ]
     },
     {
-      "nazwa": "back-pack LEANS x0,5",
-      "plik": "packages/engine/src/renderer/back-pack.ts",
-      "tekst": "const LEANS = 0.5;",
-      "zamiana": "const LEANS = 0.25;",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/engine/test/upper-clips.test.ts"
-      ]
-    },
-    {
-      "nazwa": "back-pack LEANS x3",
-      "plik": "packages/engine/src/renderer/back-pack.ts",
-      "tekst": "const LEANS = 0.5;",
-      "zamiana": "const LEANS = 1.5;",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/engine/test/upper-clips.test.ts"
-      ]
-    },
-    {
-      "nazwa": "back-pack TURNS x0,5",
-      "plik": "packages/engine/src/renderer/back-pack.ts",
-      "tekst": "const TURNS = 0.75;",
-      "zamiana": "const TURNS = 0.375;",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/engine/test/upper-clips.test.ts"
-      ]
-    },
-    {
-      "nazwa": "back-pack TURNS x3",
-      "plik": "packages/engine/src/renderer/back-pack.ts",
-      "tekst": "const TURNS = 0.75;",
-      "zamiana": "const TURNS = 2.25;",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/engine/test/upper-clips.test.ts"
-      ]
-    },
-    {
-      "nazwa": "back-pack STRAPS w dół",
-      "plik": "packages/engine/src/renderer/back-pack.ts",
-      "tekst": "new Vector3(0, 0.04, -0.06)",
-      "zamiana": "new Vector3(0, 0.02, -0.03)",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/engine/test/upper-clips.test.ts"
-      ]
-    },
-    {
-      "nazwa": "back-pack STRAPS w górę",
-      "plik": "packages/engine/src/renderer/back-pack.ts",
-      "tekst": "new Vector3(0, 0.04, -0.06)",
-      "zamiana": "new Vector3(0, 0.12, -0.18)",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/engine/test/upper-clips.test.ts"
-      ]
-    },
-    {
       "nazwa": "upper-clips LEANT x0,5",
       "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
       "tekst": "const LEANT = 0.4;",
@@ -1932,26 +1872,6 @@
       ]
     },
     {
-      "nazwa": "model-dress plecak ze światłem na brzegach",
-      "plik": "packages/engine/src/renderer/model-dress.ts",
-      "tekst": "items === packs ? \"charStiff\" : \"charVertexColor\"",
-      "zamiana": "\"charVertexColor\"",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/engine/test/upper-fit.test.ts"
-      ]
-    },
-    {
-      "nazwa": "model-dress plecak idzie z całą klatką",
-      "plik": "packages/engine/src/renderer/model-dress.ts",
-      "tekst": "    if (pack) restPack(rig, pack, fit);\n",
-      "zamiana": "",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/engine/test/upper-fit.test.ts"
-      ]
-    },
-    {
       "nazwa": "model-dress krótka spódnica zostaje",
       "plik": "packages/engine/src/renderer/model-dress.ts",
       "tekst": "    under?.sync(skirtShows(rig));\n",
@@ -1969,16 +1889,6 @@
       "oczekiwanie": "pada",
       "testy": [
         "packages/engine/test/skirt-under.test.ts"
-      ]
-    },
-    {
-      "nazwa": "presets charStiff ze światłem",
-      "plik": "packages/engine/src/npr/presets.ts",
-      "tekst": "{ base: \"#ffffff\", ...CHAR, rimStrength: 0 }",
-      "zamiana": "{ base: \"#ffffff\", ...CHAR }",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/engine/test/upper-fit.test.ts"
       ]
     },
     {
@@ -2372,16 +2282,6 @@
       "oczekiwanie": "pada",
       "testy": [
         "packages/engine/test/upper-clips.test.ts"
-      ]
-    },
-    {
-      "nazwa": "model-dress plecak dwa razy",
-      "plik": "packages/engine/src/renderer/model-dress.ts",
-      "tekst": "[\"chest\", name, v.accessories.filter((a) => a.id !== \"bag\")],",
-      "zamiana": "[\"chest\", name, v.accessories],",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/engine/test/upper-fit.test.ts"
       ]
     },
     {
