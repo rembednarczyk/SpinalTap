@@ -13,6 +13,7 @@ import { paceOf } from "../world/police-siren";
 import { PARKED_INPUT, type PoliceStage, type PoliceUnit } from "../world/police-unit";
 import { joinedUnits, keptOnHunt, seenAway, tessenHunts } from "../world/police-chase";
 import { inWorldTime, realVelocity } from "../world/vehicle/car-pace";
+import { attitude } from "../world/vehicle/frame";
 import { forwardSpeed } from "../world/vehicle/state";
 import { type UnitCar, carOf, giveUpBody, parkedOf, spotOf, standsParked } from "./police-unit-body";
 import { type Flat, flat, watched } from "./police-answer";
@@ -130,7 +131,7 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
     return u.along >= place - ARRIVED.gap;
   }
   const car = body.car;
-  u.along = progressOn(u.path, car.pos.x, car.pos.z, u.along);
+  u.along = progressOn(u.path, car.pos.x, car.pos.z, u.along, undefined, undefined, tessenHunts(ctx.state.domain.heat) ? null : attitude(car.q).yaw);
   const near = mayRound(u.path, u.along, bodySpec(car.model).half, obstacles(ctx, u.id));
   const most = goRound(u, car, u.path, u.along, near, dt);
   // In the line it stops at its place: `pursue` stops `STOP_GAP` short of the gap it is given (Gipps).
