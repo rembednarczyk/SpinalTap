@@ -10,7 +10,7 @@ import { CharacterViews } from "../src/renderer/character-views";
 import { donorFiles } from "../src/renderer/model-cast";
 import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
 import { MODEL_LINGER_S } from "../src/renderer/model-memory";
-import { disposeModelScenes, fileGpuMiB, modelScene, readModelFile } from "./game-models";
+import { GAME_MODEL_FILES, disposeModelScenes, fileGpuMiB, modelScene, readModelFile } from "./game-models";
 
 /**
  * Letting go of character model files (ADR-0076 stage 4b): a file only named characters wear goes
@@ -144,6 +144,12 @@ describe("letting go of character model files (ADR-0076 stage 4b)", () => {
     await settled(views);
     expect(times("kurosawa.vrm")).toBe(2);
     expect(views.modelCounts.dressed).toBe(3);
+  });
+
+  it("the files that stay and any one that comes and goes, Mori's too (ADR-0132 E7), are within the 300 MiB agreed on for the cast", () => {
+    const others = GAME_MODEL_FILES.filter((url) => !DONORS.includes(url));
+    expect(others).toEqual(["kurosawa.vrm", "ripperdoc.vrm"]);
+    for (const url of others) expect(memoryOf([...DONORS, url]), url).toBeLessThan(300);
   });
 
   it("never lets go of Seki's file or the donors', not on a phone over its limit, nor behind a new scene", async () => {
