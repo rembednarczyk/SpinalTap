@@ -708,7 +708,7 @@
    "nazwa": "słońce bez normalizacji",
    "plik": "packages/engine/src/npr/toon-panes.ts",
    "tekst": "dot(n, normalize(sunDir))",
-   "zamiana": "dot(n, sunDir) - 1.0",
+   "zamiana": "dot(n, sunDir)",
    "oczekiwanie": "pada"
   },
   {

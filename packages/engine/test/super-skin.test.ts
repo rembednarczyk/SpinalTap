@@ -132,6 +132,15 @@ describe("the plates", () => {
     }
   });
 
+  it("put in from another house are as much lighter by day as the wall round them", () => {
+    const at = find((c, r) => own(c, r, 17) < 0.13);
+    for (const sun of [1, -1]) {
+      const [day, night] = [0, 1].map((n) => luma(skin(plate(...at, 0.6, 0.8), { night: n, sun })));
+      const tone = own(...at, 3) < 0.3 ? 0.8 : own(...at, 3) < 0.74 ? 1 : 1.22;
+      expect(day! / tone / (night! / tone ** 1.7), `${sun}`).toBeCloseTo(sun > 0 ? 1.45 : 1.75, 3);
+    }
+  });
+
   it("have a dark seam 2.8 cm wide, a lit edge over it and rivets every 28 cm by an upright one", () => {
     const at = even(0.5);
     const k = (x: number, y: number) => luma(skin(plate(...at, x, y), { dist: 0.5, night: 0 })) / luma(skin(plate(...at, 0.6, 0.8), { dist: 0.5, night: 0 }));
@@ -353,8 +362,8 @@ describe("in the program", () => {
   it("the day is the light's own, and a wall turned from the sun is the lighter by a fifth", () => {
     // Half of the light of itself is noon, all of it the night; a wall that is no superstructure's has neither.
     const lift = (o: Record<string, Value>) => luma(wall({ vUV2: [0, SEED], ...o })) / luma(wall({ vUV2: [0, SEED], ...o, vColor: [0.3, 0.3, 0.3, 1] }));
-    const turned = lift({ selfLit: 0.5, sunDir: [0, 0, -1] });
-    const towards = lift({ selfLit: 0.5, sunDir: [0, 0, 2] });
+    const turned = lift({ selfLit: 0.5, sunDir: [0, 0, -0.1] });
+    const towards = lift({ selfLit: 0.5, sunDir: [0, 0, 0.1] });
     expect(turned / towards).toBeCloseTo(1.75 / 1.45, 1);
     expect(turned).toBeGreaterThan(1.2);
   });
@@ -425,6 +434,7 @@ describe("the plates on a body", () => {
       fr.part("roof").box(1, 7, 1, 6, -5, -1, paint, "f");
     });
     expect(solid.uvs2[1]).toBe(solid.uvs2[9]);
+    for (let v = 0; v < 8; v++) paint.forEach((x, k) => expect(solid.colors[4 * v + k]!).toBeCloseTo(x, 5));
     expect(fract(solid.uvs2[1]!)).toBeGreaterThan(0);
   });
 
@@ -444,6 +454,8 @@ describe("the plates on a body", () => {
     for (let i = 0; i < 8; i++) {
       const n = [0, 1, 2].map((k) => [0, 1, 2].map((c) => s.normals[3 * (3 * i + k) + c]!));
       for (const x of n) expect(x[1]!).toBeCloseTo(Math.SQRT1_2, 5);
+      const p = [0, 1, 2].map((k) => [0, 2].map((c) => s.positions[3 * (3 * i + k) + c]!));
+      for (const k of [0, 1]) expect(Math.hypot(p[k]![0]! - p[2]![0]!, p[k]![1]! - p[2]![1]!)).toBeCloseTo(2, 4);
       // The tip's looks between the foot's two.
       const between = [0, 2].map((c) => n[0]![c]! + n[1]![c]!);
       const l = Math.hypot(...between);
