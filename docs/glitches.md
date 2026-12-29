@@ -6292,6 +6292,36 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/sim
 
+### G-2236 Wróg ogłuszony na ziemi po powaleniu i obudzony sunie bokiem ok. 1 m
+- Ważność: S3 · Zasięg: poseKnockdown (knockdown-clips.ts:141), Hebi, korpo, Seki
+- Opis: Kontrola #2183: 25 cm na klatkę przez ok. 0,5 s (przed #2183 30-34). laidX odejmuje się dwa razy, bo applyPose w animateKnockout wyzerował już body.x; unlayTakedown robi to przed pozą. Test dopuszcza 30 cm i mierzy samą głowę.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2237 Zabity w pierwszej sekundzie wstawania przeskakuje biodrami w jednej klatce
+- Ważność: S3 · Zasięg: wstawanie po ogłuszeniu, drugie powalenie w 2,5-3,3 s leżenia
+- Opis: Kontrola #2183: 0,4 s wstawania Seki 74 cm, Hebi 86 (przed 82); drugie powalenie 86 i 66 cm (przed 81 i 63). Późno we wstawaniu 17-22 cm.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2238 Skóra przebija przez spodnie Hebi: pomarańczowe plamki
+- Ważność: S3 · Zasięg: gangerzy Hebi w ruchu, widoczne z kilku metrów
+- Opis: Kontrola #2183: 1786 pikseli w 26 klatkach, tak samo przed zmianą (1771). Dziury w teksturze spodni to 0,4 % powierzchni; podobne do G-2196 i może do G-2020.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2239 Duszenie: ciało 5-6 cm nad ziemią, przy upadku na twarz dłoń 20-33 cm w ziemi
+- Ważność: S4 · Zasięg: chwyt i duszenie z tyłu
+- Opis: Kontrola #2183; istniało przed zmianą (7,8 cm u Hebi). Poza dłoni wymaga zgody użytkownika.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2240 Płoza: brak testu kucania i wstania z ziemi, LYING_LIFTS Goro 7 mm obok
+- Ważność: S4 · Zasięg: treadGround w body-pose.ts, lying-lift.generated.ts
+- Opis: Kontrola #2183: usunięcie (1 - crouchShown) i s.onFeet z wagi nie psuje testów; dopisać, zanim płoza wejdzie do gry. Generator podniesień dodaje poprawkę do poprzedniej wartości i u Goro (woken) nie dochodzi do końca: 65 zamiast 72 mm.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
