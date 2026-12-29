@@ -7,7 +7,7 @@ import { BONE, FULL_BONES, type FullBone, fullTurns } from "../../../../packages
 import { ArmClearance } from "../../../../packages/engine/test/arm-clearance.ts";
 import { STAND, fingerStage } from "../../../../packages/engine/test/finger-measure.ts";
 import { readModelFile } from "../../../../packages/engine/test/game-models.ts";
-import { FISTS, TAKES, type Take } from "./takes.ts";
+import { FISTS, TAKES, UNARMED, type Take } from "./takes.ts";
 
 /*
  * How far each bone of a figure is turned off its clip's (G-2252), picture by picture in the game's renderer without a picture:
@@ -52,7 +52,7 @@ it("porownaj", { timeout: 900_000 }, async () => {
     for (const [i, take] of TAKES.entries()) {
       const id = (i + 1) as Id;
       stage.views.spawn(id, (preset ? { kind: "npc", preset } : { kind: "heroine" }) as never, STAND);
-      if (take.fists) stage.views.setAppearance(id, FISTS);
+      stage.views.setAppearance(id, take.fists ? FISTS : UNARMED);
     }
     await stage.ready();
     for (const [i, take] of TAKES.entries()) out[`${take.name}|${full ? "nowe" : "dzis"}`] = measure(stage, (i + 1) as Id, take, full, file);

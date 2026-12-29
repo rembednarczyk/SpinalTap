@@ -202,6 +202,8 @@ export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number
   return x * still;
 };
 
+/** A figure that shows every bone of its clips throws a blow as its clip does: laid on the stance's turn, the chest came round by both, some 45° too far (G-2252). */
+const OWN_TURN: FightLay = { over: UPRIGHT };
 /** The fists' layers each go on over the body as the ones before left it: a blow is thrown from the body as it is. */
 const OVER_STANCE: FightLay = { blow: Quaternion.Identity() };
 
@@ -230,7 +232,7 @@ export const poseFists = (rig: CharacterRig, still: number, down: number, dt = 0
     const end = swingEnd(sw.windup, sw.recovery);
     const ease = Math.min(1, sw.elapsed / EASE, (end - sw.elapsed) / EASE);
     const clip = strikeClipOf(sw.strike);
-    x += layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w * smooth(Math.max(0, ease)), still, 1, false, 1, undefined, OVER_STANCE);
+    x += layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w * smooth(Math.max(0, ease)), still, 1, false, 1, undefined, rig.full && still > 1 - 1e-3 ? OWN_TURN : OVER_STANCE);
   }
   // The clips' hips are told from their mean, the knees bent as in a boxer's crouch: standing, the feet
   // go down to the ground (G-2051); on the move the lower one stays as high as the walk had it.

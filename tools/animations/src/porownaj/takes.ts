@@ -18,6 +18,9 @@ import { riseClipTime, riseFrame } from "../../../../packages/engine/src/rendere
 
 export const FISTS: AppearanceDescriptor = { weapons: { primary: null, secondary: null, melee: null, active: "melee" }, garments: {}, implants: [] };
 
+/** Nothing in her hands: with a gun the arms and the back are the gun's. */
+export const UNARMED: AppearanceDescriptor = { ...FISTS, weapons: { ...FISTS.weapons, active: "primary" } };
+
 /** What the original does at a picture of the game: its clip, the second of it and which way the game turned it. */
 export interface Source {
   readonly clip: string;
