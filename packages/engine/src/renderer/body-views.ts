@@ -5,6 +5,7 @@ import { setWeaponDrawn } from "./character-animation";
 import type { CharacterKit } from "./character-kit";
 import type { CharacterModels } from "./character-models";
 import type { CharacterRig } from "./character-rig";
+import { getsUp } from "./clips/takedown-clips";
 import type { Corpse } from "./corpse-memory";
 import { type DroppedWeapons, pushOf } from "./dropped-weapons";
 import { inGrab, placeHeld } from "./grab-clip";
@@ -26,7 +27,7 @@ export const disposeRig = (rig: CharacterRig, kit: CharacterKit, models: Charact
  * then the pose held. Down already (shot while knocked out, killed in a grab): the knockout's way.
  */
 export const dieInView = (rig: CharacterRig, was: Transform, deaths: CharacterDeaths, ragdolls: Ragdolls): void => {
-  if (was.unconscious || was.grab !== undefined || inGrab(rig) || rig.knockout > 0) return;
+  if (was.unconscious || was.grab !== undefined || inGrab(rig) || rig.knockout > 0 || (getsUp(rig) && !was.struck)) return;
   deaths.keep(rig, ragdolls.keep(rig, was));
 };
 

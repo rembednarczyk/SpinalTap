@@ -18,6 +18,11 @@ export const smooth = (t: number): number => {
   const k = Math.min(1, Math.max(0, t));
   return k * k * (3 - 2 * k);
 };
+/** `w` of a pose on a figure whose knockout went from `was` to `now`: it goes with it, all of it once that is whole and none once that is gone, from however much there was (G-2237). */
+export const withKnockout = (w: number, was: number, now: number): number => {
+  if (now < was) return (w * now) / was;
+  return now >= 1 ? 1 : w + ((1 - w) * (now - was)) / (1 - was);
+};
 export const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 
 /** The way along the ground (radians from +Z towards +X) a frame's `axis` of the chest (or of the head with it) points. */

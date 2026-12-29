@@ -55,3 +55,23 @@ describe("knocked out while down and woken (G-2236)", () => {
     expect(Math.abs(end.x - stood.x), "from where it stood").toBeLessThan(0.15);
   });
 });
+
+/** What cuts it short, and how it goes on: how long, and that the hips are down at the end or up where they were. */
+const CUTS: readonly (readonly [string, (d: Dressed) => void, Parameters<typeof s.go>[1], number])[] = [
+  ...[0.4, 0.8, 1.3, 1.8, 2.6].map((t) => [`killed ${t} s into getting up off its chest`, (d: Dressed) => (s.go(d, OUT, 45), s.go(d, {}, Math.round(t * 30))), DEAD, 1.2] as const),
+  ...[0.4, 1.2].map((t) => [`killed ${t} s into getting up, knocked out on its back`, (d: Dressed) => (down(d, 1.5), s.go(d, OUT, 45), s.go(d, {}, Math.round(t * 30))), DEAD, 1.2] as const),
+  ...[1.5, 2.5, 3.3].map((t) => [`knocked down again ${t} s into it`, (d: Dressed) => (down(d, t), startStagger(d.rig, MELEE_KNOCKDOWN)), {}, MELEE_KNOCKDOWN + 0.5] as const),
+];
+
+describe("cut short on the ground or on the way up, it goes on from there (G-2237)", () => {
+  it.each(CUTS.flatMap(([what, to, doing, seconds]) => CAST.map((cast) => [cast, what, to, doing, seconds] as const)))("%s, %s", async (cast, _, to, doing, seconds) => {
+    const d = await figure(cast);
+    const stood = hips(d).y;
+    to(d);
+    const { any, end } = most(d, doing, seconds);
+    s.leave(d);
+    expect(any, "in a frame").toBeLessThan(0.1);
+    if (doing === DEAD) expect(end.y, "lying").toBeLessThan(0.2);
+    else expect(Math.abs(end.y - stood), "on its feet").toBeLessThan(0.1);
+  });
+});
