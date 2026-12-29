@@ -1,0 +1,396 @@
+{
+ "spec": "/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v-p3a3b-mut.json",
+ "ref": "HEAD",
+ "sha": "d25ee1f04111422e3923146aecc40b66a0aa2873",
+ "baseline": {
+  "files": 5,
+  "tests": 145,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kiln bez podziału",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 71,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the hue of the rust is its own under the neons, which paint a wall in the one hue of its house, and a little lighter than their knee leaves it: AssertionError: expected 1.426 to be close to 1.15, received difference is 0.276, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 50,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "475c99dc1acfa6db"
+  },
+  {
+   "name": "albedo bez skóry",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 71,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > in the program the day is the light's own, and a wall turned from the sun is the lighter by a fifth: AssertionError: expected 1 to be close to 1.206896551724138, received difference is 0.2068965517241379, but expected 0.05",
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) goes through the program: a pane shows its room, a wall's plates its seams, and today's lit face stays as it is: AssertionError: expected 0.15825 to be less than 0.13861597356939068"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 66,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "key": "8f95b7bb8e08f1d7"
+  },
+  {
+   "name": "noc bez skóry",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 71,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > in the program the roof's own faces have no plates: AssertionError: expected 0.10799999999999998 to be less than 0.08321855232525249"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 45,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "key": "0e973938bb2b6a57"
+  },
+  {
+   "name": "malunek także na zużytych ścianach",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 121,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "9b1b2b8c795b1ed3"
+  },
+  {
+   "name": "skrzynka bez cienia",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 71,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the cabinets hang on the walls marked for them, not on a phone, 46 cm by 66: AssertionError: expected 1 to be close to 0.45, received difference is 0.55, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 33,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "key": "41dfc4292d4799e1"
+  },
+  {
+   "name": "skrzynka gładka",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 95,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 35,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "key": "e406988240dbea17"
+  },
+  {
+   "name": "rząd piętra okien ×2",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 71,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > a wall of windows has its seams between two windows, a bay apart, and none of the storeys' plates half a plate off: AssertionError: expected 0.5159928524199999 to be less than 0.38699463931499994"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 35,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "key": "1ac30239e64c18c4"
+  },
+  {
+   "name": "obca płyta nie gaśnie w dali",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 95,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) plates the walls: seams a metre and fifteen apart, whole tones and rust between them, and an even wall from afar: AssertionError: expected 0.05952117689792935 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "key": "baa0158b1c77867b"
+  },
+  {
+   "name": "skrzynki nie gasną",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 95,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 35,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "key": "48c9eb138eeeac99"
+  },
+  {
+   "name": "rdza ścian w kolorze zależna od dnia",
+   "file": "packages/engine/src/npr/super-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 71,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the rust is the card's brown, its oldest darker, warm by night, a fifth lighter over a plum wall, and lighter by day: AssertionError: expected 1.4301522 to be close to 1.1917948235294118, received difference is 0.2383573764705882, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "key": "a61ab5be571078b1"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikacja p3a3b",
+  "mutacje": [
+   {
+    "nazwa": "kiln bez podziału",
+    "plik": "packages/engine/src/npr/wall-wear.ts",
+    "tekst": "wearKiln = light / ${f(W.brick.night)};",
+    "zamiana": "wearKiln = light;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/wall-wear.test.ts",
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "albedo bez skóry",
+    "plik": "packages/engine/src/npr/toon-panes.ts",
+    "tekst": "albedo *= skin / max(vColor.rgb, vec3(0.01));",
+    "zamiana": "albedo *= 1.0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/superstructure-light.test.ts"
+    ]
+   },
+   {
+    "nazwa": "noc bez skóry",
+    "plik": "packages/engine/src/npr/toon-panes.ts",
+    "tekst": "own2077 = superNight(skin, n);",
+    "zamiana": "own2077 = superNight(vColor.rgb, n);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/superstructure-light.test.ts"
+    ]
+   },
+   {
+    "nazwa": "malunek także na zużytych ścianach",
+    "plik": "packages/engine/src/npr/toon-panes.ts",
+    "tekst": "vColor.a < ${f(SUPER_MARK + 0.05)}",
+    "zamiana": "vColor.a < ${f(SUPER_MARK + 0.13)}",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/wall-wear.test.ts",
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skrzynka bez cienia",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "1.0 - 0.55 * cut",
+    "zamiana": "1.0 - 0.0 * cut",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/superstructure-light.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skrzynka gładka",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "(1.0 - 0.6 * max(line",
+    "zamiana": "(1.0 - 0.0 * max(line",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/superstructure-light.test.ts"
+    ]
+   },
+   {
+    "nazwa": "rząd piętra okien ×2",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "storey * 0.625",
+    "zamiana": "storey * 1.25",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/superstructure-light.test.ts"
+    ]
+   },
+   {
+    "nazwa": "obca płyta nie gaśnie w dali",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "? a : b) * noon, seen)",
+    "zamiana": "? a : b) * noon, 1.0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/superstructure-light.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skrzynki nie gasną",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "float show = near * clear(0.2 / px);",
+    "zamiana": "float show = 1.0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/superstructure-light.test.ts"
+    ]
+   },
+   {
+    "nazwa": "rdza ścian w kolorze zależna od dnia",
+    "plik": "packages/engine/src/npr/super-skin.ts",
+    "tekst": "(paint.r > paint.b ?",
+    "zamiana": "(paint.r < paint.b ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/superstructure-light.test.ts"
+    ]
+   }
+  ]
+ }
+}

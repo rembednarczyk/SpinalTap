@@ -1,0 +1,524 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b3b7a1f14bad8aea81624e3bb7ba9a23be663317",
+ "baseline": {
+  "files": 10,
+  "tests": 45,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "skok nie buduje od razu",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) is there at once in the first frame and after a jump, as it was: AssertionError: expected 0 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts",
+    "packages/engine/test/sliced-mesh.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/alchemia-shops.test.ts",
+    "packages/engine/test/alchemia-mall.test.ts",
+    "packages/engine/test/alchemia-plaza.test.ts",
+    "packages/engine/test/alchemia-front-rooms.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-skylight.test.ts",
+    "packages/engine/test/alchemia-slab-ceiling.test.ts"
+   ],
+   "key": "1e6de701857e478e"
+  },
+  {
+   "name": "stare siatki zostają przy nowym zestawie",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-build.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) starts anew on a new kit: AssertionError: expected [ …(6) ] to have a length of 3 but got 6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts",
+    "packages/engine/test/sliced-mesh.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/alchemia-shops.test.ts",
+    "packages/engine/test/alchemia-mall.test.ts",
+    "packages/engine/test/alchemia-plaza.test.ts",
+    "packages/engine/test/alchemia-front-rooms.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-skylight.test.ts",
+    "packages/engine/test/alchemia-slab-ceiling.test.ts"
+   ],
+   "key": "196499ce9f1ae710"
+  },
+  {
+   "name": "GRILLE_EVERY ×3",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 45,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts",
+    "packages/engine/test/sliced-mesh.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/alchemia-shops.test.ts",
+    "packages/engine/test/alchemia-mall.test.ts",
+    "packages/engine/test/alchemia-plaza.test.ts",
+    "packages/engine/test/alchemia-front-rooms.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-skylight.test.ts",
+    "packages/engine/test/alchemia-slab-ceiling.test.ts"
+   ],
+   "key": "4353b37425b8179d",
+   "auto": {
+    "constant": "GRILLE_EVERY",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "CHUNK ×3",
+   "file": "packages/engine/src/renderer/alchemia/sliced-mesh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/sliced-mesh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sliced-mesh.test.ts > SlicedMesh packs a sink once it holds 4096 vertices, not before: AssertionError: expected [ true, true, true ] to deeply equal [ true, false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts",
+    "packages/engine/test/sliced-mesh.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/alchemia-shops.test.ts",
+    "packages/engine/test/alchemia-mall.test.ts",
+    "packages/engine/test/alchemia-plaza.test.ts",
+    "packages/engine/test/alchemia-front-rooms.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-skylight.test.ts",
+    "packages/engine/test/alchemia-slab-ceiling.test.ts"
+   ],
+   "key": "b96406b5ffd68a7c",
+   "auto": {
+    "constant": "CHUNK",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "alchemia-geometry.ts:255 warunek",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/alchemia-plaza.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-plaza.test.ts > the square before Alchemia's front in the engine (ADR-0074 C5) draws the square in the tiers' mesh, within its budget: AssertionError: expected 0 to be greater than 1000"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts",
+    "packages/engine/test/sliced-mesh.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/alchemia-shops.test.ts",
+    "packages/engine/test/alchemia-mall.test.ts",
+    "packages/engine/test/alchemia-plaza.test.ts",
+    "packages/engine/test/alchemia-front-rooms.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-skylight.test.ts",
+    "packages/engine/test/alchemia-slab-ceiling.test.ts"
+   ],
+   "key": "9286e07b1d3b255c"
+  },
+  {
+   "name": "alchemia-view.ts:186 wywołanie",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 30,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) does a slice of the work a frame, none before it is near, and is whole before it is drawn: AssertionError: expected 200 to be less than 200"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts",
+    "packages/engine/test/sliced-mesh.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/alchemia-shops.test.ts",
+    "packages/engine/test/alchemia-mall.test.ts",
+    "packages/engine/test/alchemia-plaza.test.ts",
+    "packages/engine/test/alchemia-front-rooms.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-skylight.test.ts",
+    "packages/engine/test/alchemia-slab-ceiling.test.ts"
+   ],
+   "key": "fcda3b314e5c1258"
+  },
+  {
+   "name": "gallery-detail-view.ts:68 wywołanie",
+   "file": "packages/engine/src/renderer/alchemia/gallery-detail-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) lets go of all it has under way or made, and can start anew: AssertionError: expected [ 1, 1, undefined ] to deeply equal [ +0, +0, undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts",
+    "packages/engine/test/sliced-mesh.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/alchemia-shops.test.ts",
+    "packages/engine/test/alchemia-mall.test.ts",
+    "packages/engine/test/alchemia-plaza.test.ts",
+    "packages/engine/test/alchemia-front-rooms.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-skylight.test.ts",
+    "packages/engine/test/alchemia-slab-ceiling.test.ts"
+   ],
+   "key": "b4ebc9dfa322791f"
+  },
+  {
+   "name": "sliced-mesh.ts:67 warunek",
+   "file": "packages/engine/src/renderer/alchemia/sliced-mesh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/alchemia.test.ts",
+     "packages/engine/test/sliced-mesh.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia.test.ts > Alchemia's food hall in the engine (ADR-0074 stage 1) draws the outside from afar, the inside and its lamp only near the hall, none without the map city: AssertionError: expected +0 to be 3 // Object.is equality",
+     "packages/engine/test/sliced-mesh.test.ts > SlicedMesh packs a sink once it holds 4096 vertices, not before: AssertionError: expected [ false, false, true ] to deeply equal [ true, false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts",
+    "packages/engine/test/sliced-mesh.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/alchemia-shops.test.ts",
+    "packages/engine/test/alchemia-mall.test.ts",
+    "packages/engine/test/alchemia-plaza.test.ts",
+    "packages/engine/test/alchemia-front-rooms.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-skylight.test.ts",
+    "packages/engine/test/alchemia-slab-ceiling.test.ts"
+   ],
+   "key": "fd3e0e912dc18b2d"
+  },
+  {
+   "name": "babylon-renderer.ts:506 argument",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) takes the frame's slice from the renderer, all at once in a game stepped by hand, and times it by the machine's clock: AssertionError: expected [ +0, +0, +0 ] to deeply equal [ 8, 100, Infinity ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts",
+    "packages/engine/test/sliced-mesh.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/alchemia-shops.test.ts",
+    "packages/engine/test/alchemia-mall.test.ts",
+    "packages/engine/test/alchemia-plaza.test.ts",
+    "packages/engine/test/alchemia-front-rooms.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-skylight.test.ts",
+    "packages/engine/test/alchemia-slab-ceiling.test.ts"
+   ],
+   "key": "c046bcf21173c85b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Alchemia budowana po kawałku (G-2265): zasięgi i skok z obu stron, podłączenie do klatki, dokończenie, gdy ją widać, dispose i nowy zestaw miasta",
+  "mutacje": [
+   {
+    "nazwa": "skok nie buduje od razu",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+    "tekst": "if (slice === Infinity || jumped) {",
+    "zamiana": "if (slice === Infinity) {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts",
+     "packages/engine/test/sliced-mesh.test.ts",
+     "packages/engine/test/alchemia.test.ts",
+     "packages/engine/test/alchemia-shops.test.ts",
+     "packages/engine/test/alchemia-mall.test.ts",
+     "packages/engine/test/alchemia-plaza.test.ts",
+     "packages/engine/test/alchemia-front-rooms.test.ts",
+     "packages/engine/test/alchemia-front-signs.test.ts",
+     "packages/engine/test/alchemia-skylight.test.ts",
+     "packages/engine/test/alchemia-slab-ceiling.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stare siatki zostają przy nowym zestawie",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-build.ts",
+    "tekst": "    this.dispose();\n    this.kit = kit;",
+    "zamiana": "    this.kit = kit;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts",
+     "packages/engine/test/sliced-mesh.test.ts",
+     "packages/engine/test/alchemia.test.ts",
+     "packages/engine/test/alchemia-shops.test.ts",
+     "packages/engine/test/alchemia-mall.test.ts",
+     "packages/engine/test/alchemia-plaza.test.ts",
+     "packages/engine/test/alchemia-front-rooms.test.ts",
+     "packages/engine/test/alchemia-front-signs.test.ts",
+     "packages/engine/test/alchemia-skylight.test.ts",
+     "packages/engine/test/alchemia-slab-ceiling.test.ts"
+    ]
+   },
+   {
+    "nazwa": "GRILLE_EVERY ×3",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+    "tekst": "const GRILLE_EVERY = 0.2;",
+    "zamiana": "const GRILLE_EVERY = 0.6;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts",
+     "packages/engine/test/sliced-mesh.test.ts",
+     "packages/engine/test/alchemia.test.ts",
+     "packages/engine/test/alchemia-shops.test.ts",
+     "packages/engine/test/alchemia-mall.test.ts",
+     "packages/engine/test/alchemia-plaza.test.ts",
+     "packages/engine/test/alchemia-front-rooms.test.ts",
+     "packages/engine/test/alchemia-front-signs.test.ts",
+     "packages/engine/test/alchemia-skylight.test.ts",
+     "packages/engine/test/alchemia-slab-ceiling.test.ts"
+    ],
+    "auto": {
+     "constant": "GRILLE_EVERY",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "CHUNK ×3",
+    "plik": "packages/engine/src/renderer/alchemia/sliced-mesh.ts",
+    "tekst": "const CHUNK = 4096;",
+    "zamiana": "const CHUNK = 12288;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts",
+     "packages/engine/test/sliced-mesh.test.ts",
+     "packages/engine/test/alchemia.test.ts",
+     "packages/engine/test/alchemia-shops.test.ts",
+     "packages/engine/test/alchemia-mall.test.ts",
+     "packages/engine/test/alchemia-plaza.test.ts",
+     "packages/engine/test/alchemia-front-rooms.test.ts",
+     "packages/engine/test/alchemia-front-signs.test.ts",
+     "packages/engine/test/alchemia-skylight.test.ts",
+     "packages/engine/test/alchemia-slab-ceiling.test.ts"
+    ],
+    "auto": {
+     "constant": "CHUNK",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "alchemia-geometry.ts:255 warunek",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+    "tekst": "deptakNightPiece(sink, data, p)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts",
+     "packages/engine/test/sliced-mesh.test.ts",
+     "packages/engine/test/alchemia.test.ts",
+     "packages/engine/test/alchemia-shops.test.ts",
+     "packages/engine/test/alchemia-mall.test.ts",
+     "packages/engine/test/alchemia-plaza.test.ts",
+     "packages/engine/test/alchemia-front-rooms.test.ts",
+     "packages/engine/test/alchemia-front-signs.test.ts",
+     "packages/engine/test/alchemia-skylight.test.ts",
+     "packages/engine/test/alchemia-slab-ceiling.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts:255 deptakNightPiece(sink, data, p) → true",
+     "symbol": "addPiece"
+    }
+   },
+   {
+    "nazwa": "alchemia-view.ts:186 wywołanie",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+    "tekst": "this.buildAhead(kit, slice, { out, inn, near: far < ALCHEMIA_DRAW + BUILD_AHEAD, goods: near < INSIDE_DRAW + GOODS_AHEAD || toRect(FRONT_BOX, e) < FRONT_INSIDE_DRAW + GOODS_AHEAD });",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts",
+     "packages/engine/test/sliced-mesh.test.ts",
+     "packages/engine/test/alchemia.test.ts",
+     "packages/engine/test/alchemia-shops.test.ts",
+     "packages/engine/test/alchemia-mall.test.ts",
+     "packages/engine/test/alchemia-plaza.test.ts",
+     "packages/engine/test/alchemia-front-rooms.test.ts",
+     "packages/engine/test/alchemia-front-signs.test.ts",
+     "packages/engine/test/alchemia-skylight.test.ts",
+     "packages/engine/test/alchemia-slab-ceiling.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/alchemia/alchemia-view.ts:186 this.buildAhead(kit, slice, { out, inn, near: far < ALCHEMIA_DRAW + BU… → (usunięte)",
+     "symbol": "AlchemiaView"
+    }
+   },
+   {
+    "nazwa": "gallery-detail-view.ts:68 wywołanie",
+    "plik": "packages/engine/src/renderer/alchemia/gallery-detail-view.ts",
+    "tekst": "this.bake?.dispose();",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts",
+     "packages/engine/test/sliced-mesh.test.ts",
+     "packages/engine/test/alchemia.test.ts",
+     "packages/engine/test/alchemia-shops.test.ts",
+     "packages/engine/test/alchemia-mall.test.ts",
+     "packages/engine/test/alchemia-plaza.test.ts",
+     "packages/engine/test/alchemia-front-rooms.test.ts",
+     "packages/engine/test/alchemia-front-signs.test.ts",
+     "packages/engine/test/alchemia-skylight.test.ts",
+     "packages/engine/test/alchemia-slab-ceiling.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/alchemia/gallery-detail-view.ts:68 this.bake?.dispose(); → (usunięte)",
+     "symbol": "GalleryDetailView"
+    }
+   },
+   {
+    "nazwa": "sliced-mesh.ts:67 warunek",
+    "plik": "packages/engine/src/renderer/alchemia/sliced-mesh.ts",
+    "tekst": "      if (stop()) break;",
+    "zamiana": "      if (true) break;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts",
+     "packages/engine/test/sliced-mesh.test.ts",
+     "packages/engine/test/alchemia.test.ts",
+     "packages/engine/test/alchemia-shops.test.ts",
+     "packages/engine/test/alchemia-mall.test.ts",
+     "packages/engine/test/alchemia-plaza.test.ts",
+     "packages/engine/test/alchemia-front-rooms.test.ts",
+     "packages/engine/test/alchemia-front-signs.test.ts",
+     "packages/engine/test/alchemia-skylight.test.ts",
+     "packages/engine/test/alchemia-slab-ceiling.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/alchemia/sliced-mesh.ts:67 stop() → true",
+     "symbol": "SlicedMesh"
+    }
+   },
+   {
+    "nazwa": "babylon-renderer.ts:506 argument",
+    "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+    "tekst": "    this.alchemia.update(build.slice);",
+    "zamiana": "    this.alchemia.update(0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts",
+     "packages/engine/test/sliced-mesh.test.ts",
+     "packages/engine/test/alchemia.test.ts",
+     "packages/engine/test/alchemia-shops.test.ts",
+     "packages/engine/test/alchemia-mall.test.ts",
+     "packages/engine/test/alchemia-plaza.test.ts",
+     "packages/engine/test/alchemia-front-rooms.test.ts",
+     "packages/engine/test/alchemia-front-signs.test.ts",
+     "packages/engine/test/alchemia-skylight.test.ts",
+     "packages/engine/test/alchemia-slab-ceiling.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/babylon-renderer.ts:506 build.slice → 0",
+     "symbol": "BabylonRenderer"
+    }
+   }
+  ]
+ }
+}

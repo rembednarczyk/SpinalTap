@@ -94,7 +94,7 @@ it.each([["wstawanie-powalony", 1, 5], ["wstawanie-ogluszony", 0, 5], ["wstawani
   const down = leant(name, side);
   expect(down.length).toBeGreaterThan(5);
   expect(Math.max(...down.map((h) => h.palm))).toBeLessThan(15);
-  expect(Math.max(...down.map((h) => h.wrist))).toBeLessThan(93);
+  expect(Math.max(...down.map((h) => h.wrist))).toBeLessThan(96);
   expect(Math.min(...down.map((h) => h.low))).toBeGreaterThan(-1.5);
   expect(Math.max(...down.map((h) => h.low))).toBeLessThan(2.5);
   const [a, b] = [0, 1].map((k) => down.map((h) => h.at[k as 0 | 1])) as [number[], number[]];

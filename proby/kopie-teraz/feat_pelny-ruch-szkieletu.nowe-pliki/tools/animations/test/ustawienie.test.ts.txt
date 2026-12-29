@@ -13,7 +13,7 @@ import table from "./ustawienie.json" with { type: "json" };
  * A change that is meant: `USTAWIENIE=1` writes the table anew, and the film is looked at (`src/porownaj/film/film.ts`).
  */
 const NEAR = 3;
-const JOINTS = ["C_Hips", "C_Head", "L_LowerArm", "R_LowerArm", "L_Hand", "R_Hand", "L_LowerLeg", "R_LowerLeg", "L_ToeBase", "R_ToeBase", "L_Middle2", "R_Shoulder"] as const;
+const JOINTS = ["C_Hips", "C_Head", "L_LowerArm", "R_LowerArm", "L_Hand", "R_Hand", "L_LowerLeg", "R_LowerLeg", "L_ToeBase", "R_ToeBase", "L_Little3", "R_Shoulder"] as const;
 const [FPS, EVERY] = [30, 5];
 const DONE: readonly Go[] = [...TAKES, ...GOES.filter((g) => /postoj|przewrot|chod$/.test(g.name))];
 const LIMITS = table as unknown as Readonly<Record<string, readonly number[]>>;
