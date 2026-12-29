@@ -100,7 +100,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (965: ID · ważność · status · pakiet · tytuł)
+## Glitche (961: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1057,15 +1057,11 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2245 · S4 · potwierdzone · packages/engine · Rozjaśnione łuski karpia Neon Koi po przeskoku zegara
 - G-2246 · S4 · potwierdzone · packages/engine · Lista siatek warstwy blasku rośnie po każdym zdjęciu szyldu
 - G-2247 · S4 · zgłoszone · packages/engine · Ogłuszony znowu tuż po obudzeniu przeskakuje przy drugim obudzeniu
+- G-2248 · S3 · potwierdzone · tools, packages/engine · Część testów na GitHubie kończy się tuż przed limitem 20 minut
 - G-2249 · S3 · potwierdzone · packages/engine · Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
 - G-2250 · S4 · potwierdzone · packages/engine · Długa spódnica i laska Ume wracają, gdy wstająca jest jeszcze na czworakach
 - G-2251 · S4 · potwierdzone · packages/engine · Ogłuszony po powaleniu leży na plecach z dłońmi wysoko nad ziemią
-- G-2252 · S3 · zgłoszone · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
-- G-2253 · S3 · zgłoszone · map + engine · Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
-- G-2254 · S3 · zgłoszone · engine + tools/blender · Mori ma łokieć zgięty w spoczynku o 26°, więc jego ręce są źle ułożone, gdy leży
-- G-2255 · S4 · zgłoszone · engine · Klękająca kobieta z bronią ma but 14 mm w ziemi przy niektórych chwytach broni
-- G-2256 · S4 · zgłoszone · sim + engine · Siedzący, który traci przytomność, leżałby ze stopami 25 cm nad ziemią
-- G-2257 · S4 · zablokowane · engine · Zabity na stojąco, podniesiony i odłożony, ma dłonie do 8,5 cm w ziemi
+- G-2252 · S3 · zablokowane · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

@@ -4,9 +4,8 @@ import { translator } from "@seki/ui";
 import type { CityCostParams } from "./boot-params";
 import { browserName } from "./browser-name";
 import { CostMeter, LONG_KEPT, type LongFrame } from "./city-cost-meter";
-import { powerRows } from "./city-cost-power";
 import { type CostHitches, type CostMachine, type CostWindow, costLine, costRows, hitchRows, manualText, partName, spreadRow, workRows } from "./city-cost-report";
-import { CARD_RUN, CARD_TIMES, CITY_RUN, CostRun, type CostVariant, LOOK_RUN, POWER_RUN, type PagedRun, drawsPage, isPaged, loadedBy, lookPage, pageEnd } from "./city-cost-run";
+import { CARD_RUN, CARD_TIMES, CITY_RUN, CostRun, type CostVariant, LOOK_RUN, drawsPage, loadedBy, lookPage } from "./city-cost-run";
 import { savingRows, verdictRows } from "./city-cost-verdict";
 import { HudSync } from "./controllers/hud-sync";
 import { type CrowdTrialHost, playOnSpot } from "./crowd-trial";
@@ -19,7 +18,7 @@ import { restPeriod } from "./screen-period";
 export type CityCostHost = Omit<CrowdTrialHost, "params"> & { readonly params: CityCostParams };
 
 /** The windows of each run that is not by hand. */
-const RUNS = { city: CITY_RUN, card: CARD_RUN, look: LOOK_RUN, power: POWER_RUN } as const;
+const RUNS = { city: CITY_RUN, card: CARD_RUN, look: LOOK_RUN } as const;
 
 /** The screen's beat the running turn began on (ms): the time `requestAnimationFrame` hands all of its calls. */
 const beatNow = (): number => Number(document.timeline.currentTime);
@@ -27,8 +26,8 @@ const beatNow = (): number => Number(document.timeline.currentTime);
 /** `,ulica`: on Krakowskie Przedmieście, looking east between the tenements, the heaviest of the perf scenes (`krakowskie-tpp`), with parked cars within the draw distance. */
 const STREET = { x: 274, z: -81, yaw: Math.PI / 2 } as const;
 
-/** What the pages of a run hand on, each run its own. */
-const KEPT = { look: "seki-koszt", power: "seki-koszt-moc" } as const;
+/** What the pages of the run of looks hand on. */
+const KEPT = "seki-koszt";
 
 interface Kept {
   readonly windows: readonly CostWindow[];
@@ -69,9 +68,9 @@ const holdScreen = (): void => {
   ask();
 };
 
-const readKept = (run: PagedRun): Kept => {
+const readKept = (): Kept => {
   try {
-    return (JSON.parse(sessionStorage.getItem(KEPT[run]) ?? "null") as Kept | null) ?? NOTHING;
+    return (JSON.parse(sessionStorage.getItem(KEPT) ?? "null") as Kept | null) ?? NOTHING;
   } catch {
     return NOTHING;
   }
@@ -91,11 +90,11 @@ export const restForWindow = async (engine: Parameters<typeof restPeriod>[0], me
 /** What the city costs on this machine (ADR-0079 E3b, `?koszt=`): the crowd trial's place, one part or look out at a time. */
 export const startCityCost = async (host: CityCostHost): Promise<void> => {
   const { params, stage, renderer, session } = host;
-  const paged = isPaged(params.run) ? params.run : null;
-  const kept = paged ? readKept(paged) : NOTHING;
+  const look = params.run === "look";
+  const kept = look ? readKept() : NOTHING;
   // A page past the run's end, or one whose pages before it are not measured, starts the run again.
-  const page = paged && params.step < RUNS[paged].length && params.step <= kept.windows.length ? params.step : 0;
-  if (paged && !(page === params.step && drawsPage(location.href, page, paged))) return location.replace(lookPage(location.href, page, paged));
+  const page = look && params.step < LOOK_RUN.length && params.step <= kept.windows.length ? params.step : 0;
+  if (look && !(page === params.step && drawsPage(location.href, page))) return location.replace(lookPage(location.href, page));
   await playOnSpot(host, params.off.includes("street") ? STREET : undefined);
   // The wait for the hour is a command: done in this step, before the clock is held.
   host.debug.step(1);
@@ -119,7 +118,6 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
   const variants = RUNS[params.run];
   const before = page > 0 ? kept : NOTHING;
   const windows = before.windows.slice(0, page);
-  const end = paged ? pageEnd(paged, page) : variants.length;
   let pace: number | null = null;
   const paced = () => paceNow(() => performance.now());
   const run = new CostRun(variants, {
@@ -142,13 +140,13 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
     stop: () => {
       tag.now = null;
     },
-  }, page, end, params.run === "card" || params.run === "power" ? CARD_TIMES : undefined);
+  }, page, look ? page + 1 : variants.length, params.run === "card" ? CARD_TIMES : undefined);
   const hitches = (): CostHitches => ({ count: before.count + meter.longCount, long: [...before.long, ...meter.long].slice(-LONG_KEPT) });
-  showRun(host, { run, of: variants.length, windows, hitches, gpuTime: gl.gpuAvailable, between: paged ? loaded : 0 }, () => {
+  showRun(host, { run, of: variants.length, windows, hitches, gpuTime: gl.gpuAvailable, between: look ? loaded : 0 }, () => {
     apply([]);
-    if (!paged || end === variants.length) return;
-    sessionStorage.setItem(KEPT[paged], JSON.stringify({ windows, ...hitches() } satisfies Kept));
-    location.replace(lookPage(location.href, end, paged));
+    if (!look || page + 1 === LOOK_RUN.length) return;
+    sessionStorage.setItem(KEPT, JSON.stringify({ windows, ...hitches() } satisfies Kept));
+    location.replace(lookPage(location.href, page + 1));
   });
 };
 
@@ -235,7 +233,7 @@ const showRun = (host: CityCostHost, { run, of, windows, hitches, gpuTime, betwe
     // and one picture of the screen has them.
     if (run.phase === "done") {
       const verdict = verdictRows(windows, t);
-      return [t("cityCost.done"), ...verdict.slice(-1), ...savingRows(windows, t), ...powerRows(windows, t), ...verdict.slice(0, -1), ...costRows(windows, t), ...workRows(windows, t), spreadRow(windows, t), hitchRows(hitches(), t)[0]!].join("\n");
+      return [t("cityCost.done"), ...verdict.slice(-1), ...savingRows(windows, t), ...verdict.slice(0, -1), ...costRows(windows, t), ...workRows(windows, t), spreadRow(windows, t), hitchRows(hitches(), t)[0]!].join("\n");
     }
     const where = { at: run.at, of, name: partName(run.variant, t), left: Math.ceil(run.left(now) / 1000) };
     return [t("cityCost.hold"), t(`cityCost.${run.phase}`, where), t("cityCost.left", { time: minutes(run.leftOfAll(now, between)) })].join("\n");

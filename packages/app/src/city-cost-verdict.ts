@@ -42,11 +42,11 @@ export interface CardEvidence {
 
 export type Holder = "nothing" | "screen" | "card" | "both" | "pacer" | "unknown";
 
-export const meanOf = (all: readonly number[]): number => all.reduce((a, b) => a + b, 0) / all.length;
+const meanOf = (all: readonly number[]): number => all.reduce((a, b) => a + b, 0) / all.length;
 
-/** The furthest a base (`of`: the windows others are held against) stands from the line between the two round it, each at its place in the run: the same line the parts are held against. */
-export const noiseOf = (windows: readonly { readonly variant: CostVariant; readonly mean: number }[], of: CostVariant = "base"): number => {
-  const bases = windows.flatMap(({ variant, mean }, at) => (variant === of ? [{ at, mean }] : []));
+/** The furthest a base stands from the line between the two round it, each at its place in the run: the same line the parts are held against. */
+const noiseOf = (windows: readonly { readonly variant: CostVariant; readonly mean: number }[]): number => {
+  const bases = windows.flatMap(({ variant, mean }, at) => (variant === "base" ? [{ at, mean }] : []));
   return Math.max(0, ...bases.slice(1, -1).map(({ at, mean }, i) => {
     const [from, to] = [bases[i]!, bases[i + 2]!];
     return Math.abs(mean - from.mean - ((to.mean - from.mean) * (at - from.at)) / (to.at - from.at));

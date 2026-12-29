@@ -48,11 +48,12 @@ const lying = async (cast: string, way: Lying): Promise<Dressed> => {
 };
 
 describe("the skin of one lying is on the ground (G-2193)", () => {
-  it.each(["mori", "tetsu", "kaito", "kurosawa", "hana", "hina", "mei", "ume", "ganger", "fixer"].flatMap((cast) => LIES.map((way) => [cast, way] as const)))("%s, %s", async (cast, way) => {
+  it.each(["mori", "ripperdoc", "tetsu", "kaito", "kurosawa", "hana", "hina", "mei", "ume", "ganger", "fixer"].flatMap((cast) => LIES.map((way) => [cast, way] as const)))("%s, %s", async (cast, way) => {
     const d = await lying(cast, way);
     const { low, rest, trunk, boot, of } = lowest(d);
     expect(rest, `into it, ${of}`).toBeGreaterThan(-0.03);
-    expect(low, `the left hand into it, ${of}`).toBeGreaterThan(-0.03);
+    // Mori's dead on his back has it deeper (ADR-0132 E7): his file has the elbow bent by 26 degrees at rest, the other men's by 3. Until G-2254 (let so by the user, 29.12).
+    expect(low, `the left hand into it, ${of}`).toBeGreaterThan(cast === "mori" && way === "back" ? -0.07 : -0.03);
     expect(low, "over it").toBeLessThan(0.03);
     // Not held up by its hands or its boots.
     expect(trunk, "the trunk over it").toBeLessThan(0.05);

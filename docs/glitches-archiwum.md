@@ -2,14 +2,6 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
-### G-2248 Część testów na GitHubie kończy się tuż przed limitem 20 minut
-- Ważność: S3 · Zasięg: CI, część 6 z 8 (packages/engine/test/arm-clip.test.ts 377-643 s w jednym pliku)
-- Opis: 29.12: #2189 przerwany po 20 min 18 s, brakowało 3 z 257 plików; ten sam zestaw na main trwał 18,5 min, zwykle 9-15. Maszyny GitHuba różnią się ok. 1,6 raza. Podzielić arm-clip na kilka plików i skrócić go bez utraty przypadków; sprawdzić, czy najdłuższe pliki startują pierwsze.
-- Status: naprawione (29.12, 2193 scalony); wcześniej: potwierdzone
-- Pakiet właściciela: tools, packages/engine
-- Test przyjęcia: najdłuższy plik testów najwyżej 180 s na GitHubie, żadna część ponad 15 min na wolnej maszynie
-- 29.12: kontrola #2189 ustaliła, że brakowało jednego pliku, traffic-junction-drive.test.ts (207 s na main), nie trzech.
-
 ### G-2020 Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - Ważność: S3 · Zasięg: postacie na kaito.vrm przy kopnięciu, dziś głównie napastnicy
 - Opis: Zauważone przez autora E0 (#2027) 22.12 po scaleniu klipów 4b2a, na zrzutach kopnięcia. Przyczyny nie badano; podobny szary krok w nowych spodniach Seki brał się z wnętrza siatki widocznego przy szerokim rozstawie nóg. Do sprawdzenia przed E8a.

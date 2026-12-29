@@ -12,6 +12,7 @@ i użycie komercyjne dozwolone, bez wymogu atrybucji); `ganger.vrm` (Base_Male),
 | `ganger.vrm` | Base_Male | CC0 | gangerzy Hebi |
 | `civilian.vrm` | Sendagaya Shino (千駄ヶ谷篠) | VRoid Hub 1.0 | cywile |
 | `mori.vrm` | AvatarSample_F (ヴィータ) | VRoid Hub 1.0 | Hana i inne |
+| `ripperdoc.vrm` | generator postaci (`tools/blender`, ADR-0132) na szablonie Base_Male z [VRoid Studio CC0 models](https://opengameart.org/content/vroid-studio-cc0-models); głowa, ubrania i tekstura własne | CC0 (metadane VRM: `licenseName` CC0) | Doktor Mori; ten sam plik co `packages/engine/test/whole-figure.glb` |
 | `base-female.vrm` | [Base_Female](https://opengameart.org/content/vroid-studio-cc0-models) (VRoidプロジェクト, `base_female.zip`, sha256 w `tools/assets/sources.json`) | CC0 (metadane VRM: `licenseName` CC0, `allowedUserName` Everyone, `commercialUssageName` Allow) | starsze kobiety: Ume, Kiku, Sachiko (ADR-0076, decyzja 7) |
 | `kurosawa.vrm` | [HairSample_Male](https://opengameart.org/content/vroid-studio-cc0-models) (VRoidプロジェクト, `hairsample_male.zip`, sha256 w `tools/assets/sources.json`) | CC0 (metadane VRM: `licenseName` CC0, `allowedUserName` Everyone, `commercialUssageName` Allow) | Kurosawa (ADR-0076, decyzja 4) |
 

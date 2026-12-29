@@ -6,7 +6,7 @@ export const LYING_LIFTS: Readonly<Record<string, readonly number[]>> = {
   ripperdoc: [0, 16, 0, 30, -29, 0, 6],
   kaito: [0, 36, 0, 0, -37, 0, 0],
   kurosawa: [19, 38, 0, 33, 17, 0, 31],
-  mori: [0, 40, 0, 28, -29, 0, 6],
+  mori: [0, 85, 0, 43, -29, 29, 29],
   ume: [0, -13, 0, 44, -23, 0, 0],
   hana: [8, 0, 0, 6, -5, 0, 12],
   genzo: [0, 63, 0, 45, -3, 48, 14],
