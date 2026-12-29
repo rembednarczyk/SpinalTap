@@ -19,8 +19,8 @@ export const SUPER_SKIN = {
   /** The three tones of a wall's plates, and up to which share of them the first and the second go. */
   tones: [0.8, 1, 1.22],
   shares: [0.3, 0.74],
-  /** By night the dark flattens a drawing: the power of the tones and of the seams, and the light of the rust, which the violet night left a grey lilac, over a plum wall so much more, or it was red on dark red, and by day, or it was black in the shade. By day how much lighter a wall is, in the sun and turned from it, between which cosines, and how much further from its grey: under the grey sky all nine were one dark grey. */
-  night: { power: 1.7, rust: [2.7, 1.9, 0.25], onPlum: 1.2, rustDay: 1.8 },
+  /** By night the dark flattens a drawing: the power of the tones and of the seams, and the light of the rust, which the violet night left a grey lilac, over a plum wall so much more, or it was red on dark red, once more as it keeps its hue under the neons, whose knee flattens it, and by day, or it was black in the shade. By day how much lighter a wall is, in the sun and turned from it, between which cosines, and how much further from its grey: under the grey sky all nine were one dark grey. */
+  night: { power: 1.7, rust: [2.7, 1.9, 0.25], onPlum: 1.2, kept: 1.15, rustDay: 1.8 },
   day: { sun: 1.45, shade: 1.75, turn: [-0.2, 0.2], rich: 1.35 },
   /** One plate in how many came from another house, in one of the vision's three colours. */
   other: 0.14,
@@ -107,7 +107,7 @@ vec3 superSkin(vec3 paint, vec2 q, vec2 meta, float dist, float night, float sun
   if (rust * near > 0.0) {
     wearBare = rust * near;
     wearBrick = ${vec(rgbOf(K.rust))};
-    wearKiln = ${f(1 / WALL_WEAR.brick.night)};
+    wearKiln = ${f(K.night.kept / WALL_WEAR.brick.night)};
   }
 #endif
   skin *= mix(1.0, pow(plateDrawn(in2, off, px), power), near);

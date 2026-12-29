@@ -270,7 +270,7 @@ describe("the rust", () => {
 });
 
 describe("the hue of the rust", () => {
-  it("is its own under the neons, which paint a wall in the one hue of its house, and as light as it was painted", () => {
+  it("is its own under the neons, which paint a wall in the one hue of its house, and a little lighter than their knee leaves it", () => {
     const at = plate(...even(0.5), 0.6, 0.8);
     const share = (o: At) => run("keepsShare", at, { dist: 0.5, ...o }) as number;
     expect(share({ noise: [0, 1.8] })).toBeCloseTo(1, 6);
@@ -279,7 +279,7 @@ describe("the hue of the rust", () => {
     expect(share({ noise: [0, 1.8], dist: 120 })).toBeCloseTo(0.5, 6);
     const [r, g, b, light] = run("keepsHue", at, { noise: [0, 1.8] }) as number[];
     [r!, g!, b!].forEach((x, k) => expect(x).toBeCloseTo(rgb("#7a4436")[k]!, 5));
-    expect(light! * WALL_WEAR.brick.night).toBeCloseTo(1, 5);
+    expect(light! * WALL_WEAR.brick.night).toBeCloseTo(1.15, 5);
     expect((run("keepsHue", at, {}) as number[])[3]).toBe(1);
     // Under a cabinet none is left.
     const box = find((c, r2) => own(c, r2, 41) < 0.12);
