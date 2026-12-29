@@ -114,6 +114,31 @@ export const splitByTime = (
   return { shardOf, loads, unknown, gone: ghosts.length, estimateMs: estimate };
 };
 
+/** The longest recorded time of a test file (ms): on the slowest runners, 1.6 times as long, over six minutes of a shard's 20 (G-2248). */
+export const FILE_MAX_MS = 240_000;
+
+/** Files let over `FILE_MAX_MS`. The list only gets shorter: speed the file up or cut it in two. */
+export const LONG_FILES: readonly string[] = [];
+
+/** What is wrong with the recorded times: a file over the limit that is not let through, and one let through that no longer needs it. */
+export const longFiles = (times: Readonly<Record<string, number>>, allowed: readonly string[] = LONG_FILES): string[] => [
+  ...Object.entries(times).flatMap(([path, ms]) => (ms > FILE_MAX_MS && !allowed.includes(path) ? [`${path}: ${Math.round(ms / 1000)} s`] : [])),
+  ...allowed.filter((path) => !((times[path] ?? 0) > FILE_MAX_MS)).map((path) => `${path}: no longer over, take it off the list`),
+];
+
+/** Vitest's workers in a shard: the runner's four cores but one. */
+export const WORKERS = 3;
+
+/**
+ * How long files run in this order on `workers` (each takes the next when it is done): the wall time of
+ * a shard. A third of the sum only when no long file is left alone at the end (G-2248: 5-12% over it).
+ */
+export const wallOf = (ms: readonly number[], workers = WORKERS): number => {
+  const busy = new Array<number>(workers).fill(0);
+  for (const t of ms) busy[busy.indexOf(Math.min(...busy))]! += t;
+  return Math.max(...busy);
+};
+
 /** The heaviest shard may stand over the lightest by this share of the mean before files move. */
 export const EVEN_SHARE = 0.05;
 
