@@ -18,9 +18,11 @@ export const MURAL = {
   /** The floodlight's glass (world m), its colour, strength, reach and how much of it falls whatever the wall's turn to it. */
   lamp: { at: [324.02, 11.5, -73.5], color: [1, 0.86, 0.68], power: 0.7, reach: 10, even: 0.45 },
   /** The share of the haze that lies before it. */
-  haze: 0.6,
+  haze: 0.3,
   /** How light its paint is under the lamps: whole, the white arm and the sleeve burnt out by night. */
-  paint: 0.68,
+  paint: 0.78,
+  /** And from afar, where it is a few pixels in the haze: how light, from how far to how far (m). */
+  far: [1.05, 18, 38],
   /** On the phone: from where to where a colour turns from paint to light, and the share its paint was darkened by for it (`wydaj.py`). */
   glow: [0.86, 0.98], low: 0.82,
 } as const;
@@ -54,11 +56,12 @@ export const muralPaint = (neon: string): string => /* glsl */ `${HAS}
     vec4 picture = textureGrad(${MURAL_SAMPLER}, vUV - vec2(0.0, ${f(MURAL_HIGH)}), muralX, muralY);
     if (picture.a < 0.5) discard;
     mural = true;
+    float muralFar = mix(${f(MURAL.paint)}, ${f(MURAL.far[0])}, smoothstep(${f(MURAL.far[1])}, ${f(MURAL.far[2])}, dist));
 #ifdef ${WORN_LITE}
-    albedo = picture.rgb * ${f(MURAL.paint / MURAL.low)};
+    albedo = picture.rgb * muralFar * ${f(1 / MURAL.low)};
     muralLight = vec4(picture.rgb, smoothstep(${f(MURAL.glow[0])}, ${f(MURAL.glow[1])}, max(picture.r, max(picture.g, picture.b))));
 #else
-    albedo = picture.rgb * ${f(MURAL.paint)};
+    albedo = picture.rgb * muralFar;
 #endif
 #ifdef ${neon}
     neonHue = albedo;

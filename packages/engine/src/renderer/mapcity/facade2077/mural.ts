@@ -55,8 +55,8 @@ export const mural = (fr: Front, colors: FrontColors, lite: boolean): void => {
     }
   };
   const arc = (c: P, r: number, from: number, to: number, n: number): P[] => Array.from({ length: n + 1 }, (_, i) => { const a = ((from + ((to - from) * i) / n) * Math.PI) / 180; return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]; });
-  // The arm's outline, but where a window with its frame cuts the picture.
-  const seen = ([x, y]: P): boolean => MURAL_PATCHES.some(([x0, x1, y0, y1]) => x > x0 - 0.02 && x < x1 + 0.02 && y > y0 + 0.02 && y < y1 - 0.02);
+  // The arm's outline, but where a window with its frame cuts the picture, and by the needle, which it would blur.
+  const seen = ([x, y]: P): boolean => !(x < 323.5 && y > 7.8 && y < 8.4) && MURAL_PATCHES.some(([x0, x1, y0, y1]) => x > x0 - 0.02 && x < x1 + 0.02 && y > y0 + 0.02 && y < y1 - 0.02);
   const first = MURAL_ARM.findIndex((q) => !seen(q));
   const round = [...MURAL_ARM.slice(first + 1), ...MURAL_ARM.slice(0, first + 1)];
   for (let i = 0, run: P[] = []; i < round.length; i++) {
@@ -67,11 +67,11 @@ export const mural = (fr: Front, colors: FrontColors, lite: boolean): void => {
   line(MURAL_HAIR, () => LINE.hair, LIGHT.hair);
   line(arc([LENS.x, LENS.y], (LENS.r[0] + LENS.r[1]) / 2, 0, 330, 11), () => LENS.r[1] - LENS.r[0], LIGHT.lens, true);
   // The needle through the grip, its point by the crack's head; the thread from its eye to the crack and over it, stitch by stitch.
-  const heart: P = [MURAL_GRIP[0] + 0.36, MURAL_GRIP[1] - 0.12];
-  const needle = arc(heart, 0.38, 105, 262, 8);
-  line(needle, (t) => 0.05 * Math.min(1, 1.15 - t), LIGHT.needle);
+  const heart: P = [MURAL_GRIP[0] + 0.344, MURAL_GRIP[1] - 0.32];
+  const needle = arc(heart, 0.47, 112, 246, 8);
+  line(needle, (t) => 0.052 * Math.min(1, 1.2 - t), LIGHT.needle);
   const head = MURAL_CRACK[0]!;
-  line([needle[0]!, [heart[0] + 0.2, heart[1] + 0.25], [heart[0] + 0.3, heart[1] - 0.1], [heart[0] + 0.22, heart[1] - 0.45], [head[0] + 0.04, head[1]]], () => LINE.thread, LIGHT.thread);
+  line([needle[0]!, [heart[0] + 0.1, heart[1] + 0.26], [heart[0] + 0.12, heart[1] - 0.1], [heart[0] + 0.02, heart[1] - 0.4], [head[0] + 0.04, head[1]]], () => LINE.thread, LIGHT.thread);
   for (let i = 0; i < MURAL_CRACK.length - 1; i++) for (const t of [0.25, 0.75]) {
     const [a, b] = [MURAL_CRACK[i]!, MURAL_CRACK[i + 1]!];
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]);

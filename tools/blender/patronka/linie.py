@@ -23,7 +23,7 @@ def kontur(m,od,e):
 pro=kontur(M['proteza'],7,.034); g=sw(obrys(bd(fh(bc(M['glowa'],iterations=8)),iterations=8))); g=np.stack([g1(g[:,i],7,mode='wrap') for i in(0,1)],1)
 socz=pt('soczewka') if 'soczewka' in pk else None; top=g[:,1].argmax(); g=np.roll(g,-top,0); y=g[:,1]; dol=y.max()-1.02
 i=int(np.argmax(y<dol)); j=len(g)-int(np.argmax(y[::-1]<y.max()-.80)); gl=np.vstack([g[j:],g[:i]]) ; gl=gl if gl[0,0]<gl[-1,0] else gl[::-1]
-wl=dp(gl,.03); ch=pt('chwyt'); PK=np.array(q['pk'])
+wl=dp(gl,.013); ch=pt('chwyt'); PK=np.array(q['pk'])
 json.dump(dict(proteza=pro.round(3).tolist(),wlosy=wl.round(3).tolist(),chwyt=ch.round(3).tolist(),pekniecie=PK.tolist()),open('g/linie.json','w'))
 from PIL import Image,ImageDraw
 im=Image.open('g/mural-tex-pelny.png'); f=Image.new('RGB',im.size,(74,70,110)); f.paste(im,(0,0),im); d=ImageDraw.Draw(f); px=lambda P:[((x-q['x0'])/k,(q['y0']+q['h']-y)/k) for x,y in P]
