@@ -2,19 +2,6 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
-### G-2056 Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
-- Ważność: S3 · Zasięg: przeciwnicy z pałką albo ostrzem w walce
-- Opis: Ta sama przyczyna co G-2035 i G-2051 (biodra klipu nie od pozy stojącej), ale dla broni białej. Zmierzone przy naprawie postaw walki 23.12, potwierdzone przez weryfikatora.
-- Status: naprawione (29.12, 2183 scalony); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer/clips
-- 29.12 (autor paczki stóp): na main już się nie odtwarza, naprawił to #2136 (G-2072); niższy but 0,0 cm na 12 postaciach. Test na 27 modelach dochodzi z paczką stóp, potem archiwum.
-
-### G-2211 Wstający po ogłuszeniu przechodzi skórą pod ziemię
-- Ważność: S3 · Zasięg: Tomo do 34 cm, Goro 24, Kurosawa 17; przejściowo, w trakcie wstawania
-- Opis: Zmierzone w kontroli #2177, przed zmianą i po niej tak samo. Do obejrzenia na filmie przed poprawką.
-- Status: naprawione (29.12, 2183 scalony); wcześniej: potwierdzone
-- Pakiet właściciela: packages/engine
-
 ### G-2013 Miernik pól klas nie liczy pól odziedziczonych
 - Ważność: S4 · Zasięg: strażnik kodu tools/code-health, bez wpływu na gracza
 - Opis: Interfejs, który przenosi pola do typu bazowego (extends), mieści się w limicie bez zmniejszenia. Znalezione w PR #2028: Transform ma w mierniku 26 pól, a naprawdę 28. Naprawa: licz pola razem z odziedziczonymi z tego samego repozytorium, z testem i nową linią bazową tam, gdzie liczby wzrosną.

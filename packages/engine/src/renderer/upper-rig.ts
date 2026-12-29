@@ -10,7 +10,7 @@ export interface DentArm {
 
 /** What gives way to the arms (`DentRows`, `SkirtCloth`): `strength` how far (0..1), `turned` how far the chest is the clip's. */
 export interface GivingCloth {
-  set(arms: readonly [DentArm, DentArm], strength: number, turned: number): void;
+  set(arms: readonly [DentArm, DentArm], strength: number, turned: number, kicked?: number): void;
 }
 
 /** What a rig keeps for the clips' torso and arms of the model it wears (`upper-fit.ts`, G-2110). */

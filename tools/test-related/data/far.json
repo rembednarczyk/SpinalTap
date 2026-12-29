@@ -34,29 +34,5 @@
   ],
   "tools/osm-import/src/tile-tables.ts": [
     "tools/orto/test/sections.test.ts"
-  ],
-  "packages/sim/src/world/police-turn.ts": [
-    "packages/sim/test/tessen-hunt-seats.test.ts",
-    "packages/sim/test/tessen-hunt-trail.test.ts"
-  ],
-  "packages/sim/src/world/police-beside.ts": [
-    "packages/sim/test/tessen-hunt-seats.test.ts",
-    "packages/sim/test/tessen-hunt-trail.test.ts"
-  ],
-  "packages/sim/src/world/police-parked.ts": [
-    "packages/sim/test/tessen-hunt-seats.test.ts",
-    "packages/sim/test/tessen-hunt-trail.test.ts"
-  ],
-  "packages/sim/src/world/police-driver.ts": [
-    "packages/sim/test/tessen-hunt-seats.test.ts",
-    "packages/sim/test/tessen-hunt-trail.test.ts"
-  ],
-  "packages/sim/src/world/police-kerb.ts": [
-    "packages/sim/test/tessen-hunt-seats.test.ts",
-    "packages/sim/test/tessen-hunt-trail.test.ts"
-  ],
-  "packages/sim/src/systems/police-stages.ts": [
-    "packages/sim/test/tessen-hunt-seats.test.ts",
-    "packages/sim/test/tessen-hunt-trail.test.ts"
   ]
 }

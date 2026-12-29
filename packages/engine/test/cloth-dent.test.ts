@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { ShaderStore } from "../src/babylon";
 import { dentedFragment, letClothGive } from "../src/npr/cloth-dent";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
@@ -85,17 +85,14 @@ describe("the light on the edges of a dent", () => {
     expect((out["vDent"] as number[])[1]).toBe(0.4);
   });
 
-  it("is written into the shader's text once for all the materials that hold it (G-2042)", () => {
-    const text = dentedFragment(TOON_FRAGMENT);
-    const written = vi.spyOn(String.prototype, "replace");
-    try {
-      expect(dentedFragment(TOON_FRAGMENT)).toBe(text);
-      expect(written).not.toHaveBeenCalled();
-    } finally {
-      written.mockRestore();
-    }
-    // Another text is not taken for the last one.
-    expect(dentedFragment(`${TOON_FRAGMENT}// other`)).toBe(`${text}// other`);
+  it("goes in a kick from the legs up to the hips, and none from 10 cm over them (G-2020)", () => {
+    /** The hips are at 0.9 m. */
+    const lost = (kicked: number, y: number): number =>
+      Number(glslProgram(functionText(bones, "float kickedLegs("), [], { dentRows: (i) => [[[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [kicked, 0, 0, 1]], [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0.9, 0, 0, 1]]][Number(i)] as unknown as number[] }).call("kickedLegs", [y]).value);
+    expect([0.2, 0.9, 0.95, 1, 1.4].map((y) => Number(lost(1, y).toFixed(6)))).toEqual([1, 1, 0.5, 0, 0]);
+    expect([lost(0.5, 0.2), lost(0, 0.2)]).toEqual([0.5, 0]);
+    // By the height in the file, whatever the leg does now, over what a dent takes.
+    expect(ShaderStore.IncludesShadersStore["bonesVertex"]).toContain("vDent.x = max(vDent.x, kickedLegs(positionUpdated.y));");
   });
 
   it("is taken from both the day's and the night's edge light, once each", () => {

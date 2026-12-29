@@ -45,11 +45,15 @@ const placesOf = (r: CharacterRig): Vector3[] => {
 const apart = (a: readonly Vector3[], b: readonly Vector3[]): number => Math.max(...a.map((p, i) => Vector3.Distance(p, b[i]!)));
 
 describe("killed by a car while knocked down (G-1366 point 3)", () => {
-  /** Thrown and killed `after` seconds into the knockdown (null: standing), then lying for 4 s. */
-  const killed = (plan: Plan, after: number | null): { readonly v: CharacterViews; readonly rig: CharacterRig; readonly heads: number[]; readonly at: Transform } => {
+  /** Thrown and killed `after` seconds into the knockdown (null: standing) or `up`, into getting up woken, then lying for 4 s. */
+  const killed = (plan: Plan, after: number | null, up = false): { readonly v: CharacterViews; readonly rig: CharacterRig; readonly heads: number[]; readonly at: Transform } => {
     const v = views();
     const rig = v.rigOf(NPC)!;
-    if (after !== null) startStagger(rig, MELEE_KNOCKDOWN);
+    if (up) {
+      v.move(NPC, { ...STANDING, unconscious: true });
+      for (let i = 0; i < 45; i++) v.update(DT);
+      v.move(NPC, STANDING);
+    } else if (after !== null) startStagger(rig, MELEE_KNOCKDOWN);
     for (let t = 0; t < (after ?? 0.5); t += DT) v.update(DT);
     let t = 0;
     for (; t < 0.3; t += DT) {
@@ -72,6 +76,18 @@ describe("killed by a car while knocked down (G-1366 point 3)", () => {
     const lying = placesOf(rig);
     for (let i = 0; i < 90; i++) v.update(DT);
     expect(apart(placesOf(rig), lying)).toBeLessThan(0.02);
+  });
+
+  it("woken and almost up, it lies on its ragdoll as one killed standing, and does not sink back to its knees (G-2237)", () => {
+    const plan = planThrow({ speed: 14 });
+    const [up, stood] = [killed(plan, 2, true), killed(plan, null)];
+    expect(apart(placesOf(up.rig), placesOf(stood.rig))).toBeLessThan(0.2);
+    // The throw is over and told of no more: it stays on its ragdoll.
+    const { struck: _struck, car: _car, ...rest } = up.at;
+    const lying = placesOf(up.rig);
+    up.v.move(NPC, rest);
+    for (let i = 0; i < 45; i++) up.v.update(DT);
+    expect(apart(placesOf(up.rig), lying)).toBeLessThan(0.02);
   });
 
   it("picked up after, it goes onto her shoulder as one killed standing: no pose of the knockdown comes back", () => {

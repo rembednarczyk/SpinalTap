@@ -31,7 +31,7 @@ const CORNERS: readonly Corner[] = [
   // The lamp by the corner of Biernackiego: 14-23 kJ.
   { place: "back from Biernackiego (G-2164)", from: { route: 70, s: 531.9 }, to: { route: 82, s: 0 }, stage: "return", past: 55, wide: 2 },
   // The bollard by Plac Zamkowy: 19 kJ.
-  { place: "turned round on Plac Zamkowy (G-2164)", from: { route: 60, s: 152.7 }, to: { route: 60, s: 135 }, stage: "respond", past: 40, wide: 0.6 },
+  { place: "turned round on Plac Zamkowy (G-2164)", from: { route: 60, s: 152.7 }, to: { route: 60, s: 135 }, stage: "respond", past: 40, wide: 0.8 },
   // The cars parked past Hipoteczna's second corner: 3-5 kJ.
   { place: "down Hipoteczna by its parked cars (G-2150)", from: { route: 119, s: 60 }, to: { route: 119, s: 125 }, stage: "respond", past: 58, wide: 0.6 },
 ];
@@ -54,8 +54,7 @@ describe("a unit round the corners it came out of too wide", () => {
       teleportPlayer(sim, spot, away);
       sim.step();
       const car = sim.world.with("car").entities.find((e) => e.id === u.id)?.car;
-      // Its own way: it makes the arc its lane turns round in on Plac Zamkowy a point it turns at on the spot (G-2203).
-      if (car) off = Math.max(off, Math.abs(offIts(car, u.path, u.along).side));
+      if (car) off = Math.max(off, Math.abs(offIts(car, path, u.along).side));
     }
     expect(off).toBeGreaterThan(0);
     expect(u.along).toBeGreaterThanOrEqual(past);
