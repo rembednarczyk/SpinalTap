@@ -5775,7 +5775,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2087 Drobne wady nadbudów 2077 przy klinice po drugiej ocenie
 - Ważność: S4 · Zasięg: Hotel Vanilla, Jarzmo, Gołębnik, tylko za ?look=elewacje
 - Opis: Oceny P3b, 24.12 (#2072): pomarańczowa kapsuła świeci zza wazonu attyki (kapsuly.ts, lodger); kratownica Jarzma ginie na tle nieba, brak rąbka; lampa pod Jarzmem czyta się jak kostka w powietrzu, wysięgnik kończy się 25 cm pod blokiem (jarzmo.ts:203); szyby serc brązowe w dzień (shader, P3a-3); skarpa i drabina Gołębnika przecinają bryłę sąsiada; w Kapsułach z 2 piętrami zbiornik nad pustą komórką wisi (poza dzisiejszą mapą). Nad dachami za mało tablic wobec wzoru. Testy: 6 z 27 mutacji kontroli przechodzi (jasność i kierunek ścian Akweduktu, plama lampy, kolory prętów, szyb Jarzma).
-- Status: częściowo (P3b-2: kapsuła zza wazonu, lampa pod Jarzmem, rąbek kratownicy i sześć mutacji testów zrobione; reszta w P3a-3); wcześniej: potwierdzone
+- Status: częściowo (#2204: szyby serc w dzień, kolory i płyty ścian; zostają bryły: skarpa i drabina Gołębnika, zbiornik nad pustą komórką Kapsuł); wcześniej: częściowo (P3b-2: kapsuła zza wazonu, lampa pod Jarzmem, rąbek kratownicy i sześć mutacji testów zrobione; reszta w P3a-3); wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 
 ### G-2099 Blokada policji liczy w zwolnieniu dojazd bez skali czasu
@@ -6176,7 +6176,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2222 Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - Ważność: S4 · Zasięg: facade2077, 35 979 z 36 000 wierzchołków, telefon 2477 z 2500 trójkątów
 - Opis: Po #2173 i #2180. Następna porcja z bryłami (ozdoby P3a3-c) musi najpierw odchudzić istniejące.
-- Status: potwierdzone
+- Status: w naprawie (29.12, p3a3-c); wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 - 29.12, decyzja użytkownika: „zwiększyć limit siatki, aby przeszły”. Bez odchudzania; limit podnosi porcja p3a3-c po pomiarze, granice w decyzje.md.
 
@@ -6420,7 +6420,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2268 Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa z 5 m
 - Ważność: S4 · Zasięg: ?look=full,elewacje, nadbudowy p3a3-b
 - Opis: Ocena obrazu p3a3-b 29.12: ośmiokątna czarna kreska wokół tarczy Koi, ukośna rysa na Akwedukcie z 5 m, kanciaste obręcze zbiorników. Do porządków przy zdobieniach (p3a3-c).
-- Status: zgłoszone
+- Status: w naprawie (29.12, p3a3-c); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine (npr)
 
 ### G-2269 Prawa dłoń do 2,4 cm w ubraniu na początku wstawania po powaleniu
