@@ -3,6 +3,8 @@ name: lublin-rozrost
 description: Stały agent rozrostu Lublina (decyzja użytkownika 4.12, ADR-0114). Prowadzi skalowanie mapy (kafle danych, id i zapis per kafel, dane poza gitem, skan per kafel) i potem surowy import kolejnych dzielnic ze szkicem karty, bez sprawdzeń krawędzi do scalenia całości. Pracuje w osobnym worktree, jeden etap na zlecenie, małymi commitami. Nie pushuje. Uruchamiaj z isolation "worktree".
 tools: Read, Grep, Glob, Bash, Edit, Write, Skill
 model: inherit
+experimental:
+  cacheTtl: 1h
 ---
 
 ## Wejścia (ADR-0121, kontrakt kroku)

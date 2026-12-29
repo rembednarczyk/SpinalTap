@@ -3,6 +3,8 @@ name: topography-curator
 description: Kurator topografii Lublina. Pilnuje, żeby miasto w grze zgadzało się z prawdziwym Lublinem (OSM, NMT, rzeczywisty układ ulic, placów, zabytków i rzeki). Prowadzi rejestr odstępstw (docs/topografia.md), robi przegląd każdej zmiany dotykającej mapy i przeprowadza okresowe audyty wierności. Zgłasza odstępstwa niezamierzone jako glitche. Nie edytuje kodu produkcyjnego.
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 model: inherit
+experimental:
+  cacheTtl: 1h
 ---
 
 ## Wejścia (ADR-0121, kontrakt kroku)

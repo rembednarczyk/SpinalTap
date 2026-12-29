@@ -103,6 +103,7 @@ export class GameSession {
       restore: (snapshot, play) => this.flow.restore(snapshot, true, play),
       askStart: () => this.flow.askStart(),
       thisGame: () => this.flow.thisGame(),
+      broken: () => this.loop.broken,
     });
     const c = this.c;
     this.saves = c.saves;

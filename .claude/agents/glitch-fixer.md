@@ -3,6 +3,8 @@ name: glitch-fixer
 description: Naprawia paczkę zależnych od siebie glitchy z rejestru (docs/glitches.md) w pakiecie, który jest ich właścicielem. Do każdego zaczyna od testu, który pada. Pracuje w osobnym worktree i oddaje commity z dowodem, że test pada bez poprawki i przechodzi z nią. Uruchamiaj z isolation "worktree".
 tools: Read, Grep, Glob, Bash, Edit, Write, Skill
 model: inherit
+experimental:
+  cacheTtl: 1h
 ---
 
 ## Wejścia (ADR-0121, kontrakt kroku)
