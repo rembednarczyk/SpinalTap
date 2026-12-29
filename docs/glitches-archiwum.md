@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2197 Bramka czasu testów porównuje z main sprzed wielu scaleń
+- Ważność: S3 · Zasięg: job Unit test time w ci.yml
+- Opis: 29.12: wśród 100 przebiegów main tylko 5 ma czasy, najnowszy ed805b2 (#2150). Przebieg main po scaleniu nie liczy testów od nowa i nie zostawia unit-times-*, więc test z późniejszych PR-ów uchodzi za nowy (próg 50%). Skutek: przypadek z #2162 zatrzymał #2169. Czasy są w przebiegu PR-a, z którego main bierze wynik. Dotyczy też fresh.ts z #2170.
+- Status: naprawione (29.12, 2170 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
 ### G-2181 Auto z fizyką przepycha Seki przez cienką ścianę: partFrom sprawdza tylko koniec drogi
 - Ważność: S4 · Zasięg: push-player.ts, auta z fizyką
 - Opis: Z kodu, przy G-2172 (28.12), bez próby w grze. Pokrewne: slides w beside-car.ts przesuwa Seki obok końca cienkiej ściany, gdy środek mija go o 2,5 cm (1 z 238 układów).

@@ -6170,12 +6170,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-2197 Bramka czasu testów porównuje z main sprzed wielu scaleń
-- Ważność: S3 · Zasięg: job Unit test time w ci.yml
-- Opis: 29.12: wśród 100 przebiegów main tylko 5 ma czasy, najnowszy ed805b2 (#2150). Przebieg main po scaleniu nie liczy testów od nowa i nie zostawia unit-times-*, więc test z późniejszych PR-ów uchodzi za nowy (próg 50%). Skutek: przypadek z #2162 zatrzymał #2169. Czasy są w przebiegu PR-a, z którego main bierze wynik. Dotyczy też fresh.ts z #2170.
-- Status: zgłoszone
-- Pakiet właściciela: tools
-
 ### G-2198 Plecak grafitowy Nao w słońcu wygląda na jasnoszary
 - Ważność: S4 · Zasięg: Nao w dzień, z 4–8 m
 - Opis: Ocena obrazu plecaka (29.12): na plecaku ok. (105, 111, 131) wobec (60, 64, 84) na przyjętym arkuszu; to światło sceny. Propozycja: ciemniejszy grafit o 15–20%.
