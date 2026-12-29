@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { PLATE_MARK, SUPER_SKIN, SUPER_SKIN_GLSL, plateMark } from "../src/npr/super-skin";
-import { PANES, SUPER_MARK } from "../src/npr/toon-panes";
+import { PANES, PANE_MARK, SUPER_MARK } from "../src/npr/toon-panes";
 import { ROOMS_GLSL } from "../src/npr/toon-rooms";
 import { WALL_WEAR, WORN, WORN_LITE } from "../src/npr/wall-wear";
 import { type SuperType, rgb, superColors } from "../src/renderer/mapcity/superstructure/colors";
 import { type Value, functionText, glslProgram } from "./glsl-functions";
+import { built, houses } from "./superstructure-kinds";
 import { drawn } from "./superstructure-load";
 import { toonPixel } from "./toon-pixel";
 
@@ -402,6 +403,15 @@ describe("the plates on a body", () => {
 
   it("are asked for: cabinets on a front too, or on none", () => {
     for (const gear of [true, false]) for (const f of plated("wall", (fr) => fr.box(1, 7, 1, 6, -5, -1, paint, "fb", { gear }))) expect(f.code >= PLATE_MARK.gear).toBe(gear);
+  });
+
+  it("hang their cabinets on the yoke's block on all sides, its back as its front", () => {
+    const { solid: s } = built(houses().find(({ d }) => d.type === "jarzmo")!, "full");
+    const walls = Array.from({ length: s.vertexCount }, (_, v) => v).filter((v) => s.uvs2[2 * v]! > 0.25 && s.uvs2[2 * v]! < 0.75 && s.uvs2[2 * v + 1]! < PANE_MARK && Math.abs(s.colors[4 * v + 3]! - SUPER_MARK) < 0.05 && Math.abs(s.normals[3 * v + 1]!) < 0.5);
+    const gear = walls.filter((v) => s.uvs2[2 * v]! > PLATE_MARK.from + (PLATE_MARK.gear - 0.5) * PLATE_MARK.step);
+    const ways = new Set(gear.map((v) => Math.sign(Math.round(s.normals[3 * v + 2]! * 2))));
+    expect(gear.length).toBeGreaterThan(8);
+    expect(ways.has(1) && ways.has(-1)).toBe(true);
   });
 
   it("have a scale of their own from 0.9 m of height on; a lower face goes on in metres, with no top edge", () => {
