@@ -1,3 +1,4 @@
 - feat/adr0143-p4-koi-karp: 09e775d3e6eabcbd0e01888309b25fe4c532dd48, worktree karp, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-karp:feat/adr0143-p4-koi-karp
-- feat/adr0132-e6-atlas: 8cbec85e0e25a3519a3bf5367c7873b7ffcc68ba, worktree mori-atlas, odtworzenie: git fetch <plik> feat/adr0132-e6-atlas:feat/adr0132-e6-atlas
+- fix/lezacy-przeskoki: 726c0b5a32f2d37231bb64cd378b5f856de071ce, worktree lezacy2, odtworzenie: git fetch <plik> fix/lezacy-przeskoki:fix/lezacy-przeskoki
+- feat/adr0132-e6-atlas: b200ab4be3f7cfea6b83290e4973c5ec7fa89195, worktree mori-atlas, odtworzenie: git fetch <plik> feat/adr0132-e6-atlas:feat/adr0132-e6-atlas
 - fix/radiowoz-reszta: 2234a1887c16de7bad46852395e43899251ba2b8, worktree radiowoz5, odtworzenie: git fetch <plik> fix/radiowoz-reszta:fix/radiowoz-reszta

@@ -1,9 +1,0 @@
-import { writeFileSync } from "node:fs";
-import { runPreview } from "./run.ts";
-import { builtPage } from "./site.ts";
-// node zoom.ts plik.vrm out.png '[[label,from,to,fov,who?,steps?],...]' [w h kolumny]
-const [file, out, spec, w = "530", h = "480", k = "3"] = process.argv.slice(2) as string[];
-const cells = (JSON.parse(spec!) as any[]).map(([label, from, to, fov, who, steps]) => typeof from === "number" ? ({ label, camera: { headOf: "badany", distance: from, angle: to, fov }, who: { badany: who ?? {} }, steps: steps ?? 30 }) : ({ label, camera: { from, to, fov }, who: { badany: who ?? {} }, steps: steps ?? 40 }));
-const r = await runPreview({ page: await builtPage(), figures: { badany: { path: file!, spec: {} } }, pictures: [{ file: "a.png", sheet: { width: +w, height: +h, columns: +k, daylight: 1, cells } }], reports: [], shading: "gra", quality: "high", captions: true, ktx2: null } as never);
-for (const l of [...r.refused, ...r.warnings]) console.error(l);
-writeFileSync(out!, r.pictures.get("a.png")!);

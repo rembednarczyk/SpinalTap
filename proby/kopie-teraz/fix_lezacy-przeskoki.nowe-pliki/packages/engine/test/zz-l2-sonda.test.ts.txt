@@ -1,0 +1,46 @@
+import { MELEE_KNOCKDOWN } from "@seki/core";
+import { beforeAll, it } from "vitest";
+import { startStagger } from "../src/renderer/characters";
+import { armScene, worldOf } from "./arm-scene";
+const s = armScene();
+beforeAll(s.warm, 60_000);
+const CAST = (process.env.CASTS ?? "seki,ganger,fixer").split(",");
+const hips = (d: any) => worldOf(d.legs[0][0]).add(worldOf(d.legs[1][0])).scale(0.5);
+const run = (d: any, n: number, w: any, out: any, from = 0) => {
+  let was = hips(d);
+  for (let i = 0; i < n; i++) {
+    s.go(d, w, 1);
+    const p = hips(d);
+    const all = p.subtract(was).length(), side = Math.abs(p.x - was.x);
+    if (i >= from) { if (all > out.all) { out.all = all; out.at = i; } out.side = Math.max(out.side, side); }
+    was = p;
+  }
+  out.end = [was.x, was.y, was.z].map((v) => +v.toFixed(3)).join(" ");
+};
+const fresh = () => ({ all: 0, side: 0, at: 0, end: "" });
+const say = (n: string, o: any) => console.log(`${n} all ${(o.all * 100).toFixed(1)}@${o.at} bok ${(o.side * 100).toFixed(1)} end ${o.end}`);
+const D = MELEE_KNOCKDOWN;
+it("sonda", async () => {
+  for (const c of CAST) {
+    for (const [a, b] of [[1.5, 1.5], [1.5, 0.5], [3, 1.5], [0.6, 1.5]] as const) {
+      const d = await s.dressed(c); s.go(d, {}, 10); startStagger(d.rig, D);
+      s.go(d, {}, a * 30); const o = fresh(), p = fresh();
+      run(d, b * 30, { with: { unconscious: true } }, o); run(d, 105, {}, p);
+      say(`${c} KO@${a} wake+${b}: KO`, o); say(`   wake`, p); s.leave(d);
+    }
+    for (const t of [0.1, 0.4, 0.7, 1, 1.3, 1.6, 2, 2.6]) {
+      const d = await s.dressed(c); s.go(d, {}, 10); s.go(d, { with: { unconscious: true } }, 80); s.go(d, {}, t * 30);
+      const o = fresh(); run(d, 60, { with: { unconscious: true, dead: true } }, o); say(`${c} woken, dead@${t}`, o); s.leave(d);
+    }
+    for (const t of [0.1, 0.4, 0.7, 1.2, 1.6]) {
+      const d = await s.dressed(c); s.go(d, {}, 10); startStagger(d.rig, D); s.go(d, {}, 45); s.go(d, { with: { unconscious: true } }, 45); s.go(d, {}, t * 30);
+      const o = fresh(); run(d, 60, { with: { unconscious: true, dead: true } }, o); say(`${c} down, KO, woken, dead@${t}`, o); s.leave(d);
+    }
+    for (const t of [0.5, 1.5, 2.5, 3.3, 4, 4.4, 4.8, 4.95]) {
+      const d = await s.dressed(c); s.go(d, {}, 10); startStagger(d.rig, D); s.go(d, {}, t * 30); startStagger(d.rig, D);
+      const o = fresh(); run(d, 170, {}, o); say(`${c} down again@${t}`, o); s.leave(d);
+      const e = await s.dressed(c); s.go(e, {}, 10); startStagger(e.rig, D); s.go(e, {}, t * 30);
+      const q = fresh(); run(e, 60, { with: { unconscious: true, dead: true } }, q); say(`${c} down, dead@${t}`, q); s.leave(e);
+    }
+  }
+}, 600_000);
