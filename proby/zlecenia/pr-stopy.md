@@ -11,6 +11,6 @@ Najgłębsza skóra przed: Tomo 34,0 cm, Goro 23,7, Hina 24,1 (po powaleniu). Po
 
 **Arena.** Nowa sytuacja `powalony` (parowanie, cios, leżenie, wstawanie).
 
-Czas wstawania i symulacja bez zmian. Mutacje: MUTACJE.
+Czas wstawania i symulacja bez zmian. Mutacje: 82 z 83 wykryte (`stopy-mut4`); ostatnią, w `podglad.ts`, łapie `podglad.test.ts`, spoza listy.
 
 **Zostaje:** przez pierwsze 0,25 s wstawania po ogłuszeniu lewa dłoń wchodzi w ziemię: Goro i Sabu 8 cm, Genzo 6 (poza rąk z G-2193, zmiana wymaga zgody); test tę dłoń w tym czasie pomija. **Nie sprawdzono:** spódnic, rękawów i włosów, chwytu na obrazie; w arenie obejrzano jedną postać.
