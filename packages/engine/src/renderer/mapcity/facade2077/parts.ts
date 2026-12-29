@@ -1,6 +1,7 @@
 import type { Rgba } from "../../mesh-sink";
 import { type FrontColors, STONE, scaled } from "./family";
 import { type Front, shaded } from "./front";
+import { bracket, volutes } from "./ornament";
 import type { UpperGlass } from "./window-grid";
 
 /** What is built round the windows and along the wall of a front of 2077 (ADR-0143, P3a): frames, hoods, sills, pilasters, ribs and conduits. */
@@ -52,6 +53,7 @@ const crest = (kind: Hood, u0: number, u1: number): readonly (readonly [number, 
 export const hood = (fr: Front, kind: Hood, u0: number, u1: number, y: number, color: Rgba): void => {
   fr.box("hood", u0, u1, y, y + HOOD.slab, HOOD.out, color, { faces: "lrtb" });
   if (kind === "flat") return;
+  for (const u of [u0 + 0.13, u1 - 0.13]) if (fr.taken.free(u - 0.06, u + 0.06, y - 0.24, y, 0.18)) bracket(fr, u, 0.11, y, 0.24, 0.18, color);
   const foot = y + HOOD.slab;
   const pts = crest(kind, u0, u1);
   const back = HOOD.out - 0.1;
@@ -76,6 +78,7 @@ export const pilaster = (fr: Front, u0: number, u1: number, y0: number, y1: numb
   fr.box("pilaster", u0 + inset, u1 - inset, y0 + 0.34, y1 - 0.4, 0.14, color, { faces: "lr" });
   fr.box("pilaster", u0 + inset - 0.02, u1 - inset + 0.02, y1 - 0.4, y1 - 0.2, 0.18, color, { faces: "lrb" });
   fr.box("pilaster", u0 - 0.04, u1 + 0.04, y1 - 0.2, y1, 0.21, color, { faces: "lrb" });
+  volutes(fr, u0, u1, y1 - 0.24, 0.2, color);
   if (u1 - u0 < 0.36) return;
   // One flute, wide enough to hold still as the view moves: a dark strip a centimetre before the shaft, so they do not fight.
   const mid = (u0 + u1) / 2;

@@ -1,3 +1,4 @@
+import { lattice } from "./ornament";
 import { DRESS_FLAG, hexColor } from "../../mesh-sink";
 import type { FacadeFrame } from "../facade-frame";
 import { iron } from "./crown-iron";
@@ -53,9 +54,10 @@ export const combLayout = (e: Edge, c: Crown & { kind: "comb" }) => {
   const fields = shares.length - 1;
   const tip = e.foot + c.high;
   const cap = tip - (c.cross === undefined ? COMB.spike : COMB.low);
+  const netted = (k: number): boolean => c.net !== undefined && k <= c.net;
   return {
     posts: shares.map((s) => COMB.post + 0.06 + (long - 2 * COMB.post - 0.12) * s),
-    rails: Array.from({ length: fields }, (_, k) => cap - (Math.min(k, fields - 1 - k) % 2 ? 0.42 : 0.1) - COMB.tooth),
+    rails: Array.from({ length: fields }, (_, k) => netted(k) ? cap - 0.14 : cap - (Math.min(k, fields - 1 - k) % 2 ? 0.42 : 0.1) - COMB.tooth),
     curb: e.foot + COMB.curb,
     cap,
     tip,
@@ -78,10 +80,9 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
   for (const [k, rail] of rails.entries()) {
     const [u0, u1] = [posts[k]! + COMB.post, posts[k + 1]! - COMB.post];
     fr.box("crown-curb", u0, u1, foot, curb, EMBER.out + 0.02, colors.metal, { from: 0, faces: "tk" });
-    if (k === c.net) {
-      net(e, u0, u1, curb, rail);
+    if (c.net !== undefined && k <= c.net) {
+      lattice(fr, "crown-net", u0, u1, curb, rail, EMBER.out + LIFT, NET.thread, colors.glow, colors.light, k, false);
       fr.box("crown-rail", u0, u1, rail, rail + 0.1, COMB.out + 0.03, colors.light, { from: EMBER.out - 0.02, faces: "tbk" });
-      edgeLine(fr, u0, u1, rail + 0.1, COMB.out + 0.03, colors.glow);
       continue;
     }
     const glow = c.soft ? SOFT : EMBER;
@@ -103,22 +104,8 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
   if (sign !== null) cross(e, sign, curb, tip);
 };
 
-/** The clinic's net in the middle of its comb, the pattern its walls take up in the shader (P3a-3): the way from one crossing to the next, and a thread's width (m). */
-export const NET = { step: 0.46, thread: 0.032 } as const;
-/** Lit threads crossing on a dark plate under the rail. */
-const net = (e: Edge, u0: number, u1: number, y0: number, y1: number): void => {
-  const { fr, colors } = e;
-  fr.box("crown-plate", u0, u1, y0, y1, EMBER.out, dim(colors.dark, 0.6), { from: 0, faces: "" });
-  const n = Math.round((u1 - u0) / NET.step);
-  const step = (u1 - u0) / n;
-  const w = NET.thread;
-  for (let k = 0; k < n; k++) {
-    const [a, b] = [u0 + k * step, u0 + (k + 1) * step];
-    for (const [p, q, out] of [[a, b - w, EMBER.out + LIFT], [b - w, a, EMBER.out + 2 * LIFT]] as const) fr.face([[p, y0, out], [p + w, y0, out], [q + w, y1, out], [q, y1, out]], [0, 0, 1], colors.glow);
-  }
-  fr.keep("crown-net", u0, u1, y0, y1, EMBER.out, EMBER.out + 2 * LIFT);
-};
-
+/** The net of light in the first fields of the clinic's comb, the pattern its walls have in the shader (P3a-3): a thread's width (m). */
+export const NET = { thread: 0.032 } as const;
 /** Half the clinic's cross and half its arm, and half the board it is lit on (m). */
 export const CROSS = { half: 0.56, arm: 0.16, board: 0.7 } as const;
 /** The clinic's sign: a lit cross on a dark board in a frame, on two legs before the fins, as high as the comb's posts let it; the board keeps it off the lights of the towers behind. */

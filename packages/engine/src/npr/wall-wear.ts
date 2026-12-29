@@ -9,7 +9,7 @@ import { WALL_COAT, wallCoatGlsl } from "./wall-coat";
 import { WALL_NET, wallNetGlsl } from "./wall-net";
 import { WALL_PHONE_GLSL } from "./wall-phone";
 import { WALL_SPOTS_GLSL } from "./wall-spots";
-import { EAVES, INSERT, INSERT_MARK, INSERT_UV, MURAL_MARK, WALL_CODE, WEAR_SAMPLER, WORN_MARK, WORN_SPOTS, WORN_TOP, muralPlain } from "./worn-mark";
+import { EAVES, INSERT, INSERT_MARK, INSERT_UV, MURAL_MARK, TEETH, WALL_CODE, WEAR_SAMPLER, WORN_MARK, WORN_SPOTS, WORN_TOP, muralPlain } from "./worn-mark";
 
 /**
  * The worn walls of the houses with a front of 2077 (ADR-0143 P3a-3, `?look=elewacje`): the plaster fallen off down to the
@@ -225,6 +225,15 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   if (storey < 0.05 && more > ${f(INSERT_MARK.belt - 0.5)}) {
     // The belt of the net over the shop fronts, on the wall's own even tone.
     vec2 at = q - vec2(${f(INSERT_UV.step)} * (floor(q.x / ${f(INSERT_UV.step)}) + 0.5), ${f(INSERT_UV.high)});
+    if (more > ${f(INSERT_MARK.teeth - 0.5)}) {
+      // The teeth under a cornice: a lit face over a dark gap, from afar their mean.
+      float gapT = abs(fract(q.x / ${f(TEETH.step)}) - 0.5) - ${f(TEETH.share / 2)};
+      float softT = 0.6 * max(px.x, 0.0005) / ${f(TEETH.step)};
+      float toothT = (1.0 - smoothstep(-softT, softT, gapT)) * step(${f(-TEETH.high / 2 + 0.02)}, at.y);
+      float toneT = mix(${f(0.42)}, mix(1.05, 1.35, smoothstep(-0.2, 0.2, at.y / ${f(TEETH.high)})), toothT);
+      toneT = mix(0.8, toneT, smoothstep(1.6, 3.2, ${f(TEETH.step)} / px.x));
+      return wearLight(vec3(toneT), power, night) * wearStucco(albedo);
+    }
     // How big a pixel is at its middle: it fades all at once.
     vec3 mid = vWorldPos - vec3(-n.z, 0.0, n.x) * at.x - vec3(0.0, at.y, 0.0);
     float px0 = px.y * length(cameraPosition - mid) / max(length(cameraPosition - vWorldPos), 0.01);

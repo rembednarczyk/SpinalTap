@@ -321,6 +321,8 @@ describe("the belt from afar", () => {
       met.add(m0);
       const [here, there] = [v3(s.positions, i), v3(s.positions, j)];
       const along = here.map((x, k) => (x - there[k]!) / (2 * ax));
+      // The frieze over the clinic's door is the same drawing made smaller.
+      if (Math.abs(Math.hypot(...along) - 1) > 0.01) continue;
       const mid = here.map((x, k) => x - along[k]! * ax - (k === 1 ? ay : 0));
       for (const side of [14, -14]) {
         const eye = mid.map((x, k) => x + 6 * n[k]! + side * along[k]! - (k === 1 ? 2.5 : 0));

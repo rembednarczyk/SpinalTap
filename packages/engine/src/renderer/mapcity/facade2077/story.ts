@@ -20,6 +20,10 @@ export type Crown =
 export const FLUE_TOP = { x: 310.7, y: 15, z: -72.7 } as const;
 
 export interface StoryDesign {
+  /** Where the balcony of a comb of one hangs: its bay (from 0) and storey (from 1), if not over the door. */
+  readonly balcony?: { readonly bay: number; readonly row: number };
+  /** The goat of the city's arms in the cartouche over the door (`cartouche.ts`). */
+  readonly goat?: true;
   readonly crown?: Crown;
   /** The foot of a grand order's pilasters, one line along the front (m over the ground floor); without it each starts over the ledge or what hangs there. */
   readonly pilasters?: number;
@@ -36,7 +40,7 @@ export interface StoryDesign {
  */
 export const STORY: Readonly<Record<string, StoryDesign>> = {
   // The clinic: the comb in turquoise under its cross; its middle posts stand clear of the city's sign on the tower behind.
-  w67499277: { crown: { kind: "comb", high: 1.98, posts: [0, 0.2, 0.69, 1], cross: 2, net: 1, soft: true } },
+  w67499277: { crown: { kind: "comb", high: 1.98, posts: [0, 0.2, 0.69, 1], cross: 2, net: 1, soft: true }, balcony: { bay: 1, row: 2 }, goat: true },
   // Neon Koi: two gables of a wave, unequal, the carp's room between them; the last window by its corner lit again.
   w66330644: { crown: { kind: "gable", gables: [{ at: 0.128, wide: 4.9, high: 3.4 }, { at: 0.892, wide: 3.9, high: 2.7 }], bold: true }, open: { u: 20 } },
   // Ramen: the kitchen's flue up the front.

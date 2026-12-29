@@ -217,6 +217,19 @@ export const belts = (fr: Front, d: FacadeDesign): void => {
   }
 };
 
+/** The net's frieze on a portal's head: the belt's drawing made as small as the head is high. */
+export const frieze = (fr: Front, u0: number, u1: number, y0: number, y1: number, out: number): void => {
+  const { frame, gap } = NET_FIELD;
+  const k = (y1 - y0) / (NET_BELT.motif + 2 * (frame + gap));
+  const count = Math.floor(((u1 - u0) / k - 2 * (frame + gap)) / NET_BELT.motif);
+  const long = (count * NET_BELT.motif) / 2 + frame + gap;
+  const [mid, y] = [(u0 + u1) / 2, (y0 + y1) / 2];
+  const [, seed] = plainMeta(fr.f.style.seed);
+  const uv = (s: number, v: number): Uv => [INSERT_UV.step * (Math.floor(mid) + 0.5) + s * long, INSERT_UV.high + (v - y) / k];
+  fr.face([[mid - long * k, y0, out], [mid + long * k, y0, out], [mid + long * k, y1, out], [mid - long * k, y1, out]], [0, 0, 1], hexColor(fr.f.style.plaster), { meta: [Math.round((count / 4) * 100) / 1000, seed + WORN_MARK * INSERT_MARK.belt], uv: [uv(-1, y0), uv(1, y0), uv(1, y1), uv(-1, y1)] });
+  fr.keep("frieze", mid - long * k, mid + long * k, y0, y1, 0, out);
+};
+
 /** The electronics of a front, after all else on it. */
 export const inserts = (fr: Front, g: WallGrid, d: FacadeDesign, colors: FrontColors): void => {
   const pane = WINDOW_RECT[fr.f.style.window];

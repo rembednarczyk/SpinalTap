@@ -2,6 +2,7 @@ import { prng } from "../../city-kit-data";
 import { type Rgba, hexColor } from "../../mesh-sink";
 import type { FrontColors } from "./family";
 import type { Front } from "./front";
+import { scrolled } from "./ornament";
 import { OVERHEAD } from "./parts";
 
 /** The balconies of a front of 2077 (ADR-0143, P3a): a slab on brackets, iron bars, a rail, and what grows on it. */
@@ -68,6 +69,10 @@ export const balcony = (fr: Front, u0: number, u1: number, y: number, look: Balc
   const n = Math.max(2, Math.round(wide / 1.3) + 1);
   for (let k = 0; k < n; k++) {
     const u = u0 + 0.12 + ((wide - 0.24) * k) / (n - 1);
+    if (!look.leaves) {
+      scrolled(fr, Math.min(Math.max(u, u0 + 0.1), u1 - 0.1), 0.17, y - SLAB, BRACKET, out * 0.8, colors.stucco);
+      continue;
+    }
     // A bracket: deep under the slab, thin at the wall's foot of it.
     fr.face([[u - 0.06, y - SLAB - BRACKET, 0.02], [u + 0.06, y - SLAB - BRACKET, 0.02], [u + 0.06, y - SLAB, out * 0.8], [u - 0.06, y - SLAB, out * 0.8]], [0, -out, BRACKET], colors.metal);
     for (const s of [-1, 1]) fr.face([[u + s * 0.06, y - SLAB - BRACKET, 0], [u + s * 0.06, y - SLAB, out * 0.8], [u + s * 0.06, y - SLAB, 0], [u + s * 0.06, y - SLAB, 0]], [s, 0, 0], colors.metal);

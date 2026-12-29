@@ -1,3 +1,4 @@
+import { lattice } from "./ornament";
 import type { Rgba } from "../../mesh-sink";
 import type { FacadeFrame } from "../facade-frame";
 import { BALL, BALLS, BALUSTRADE, COMB, CROSS, EMBER, FAN, RAMP, SOFT, VASE, combLayout, copingOf, crossAt, crownOf, edgeOf, gableSpan, raisedOn } from "./crown";
@@ -41,6 +42,12 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }, far: boolean): void => {
     fr.keep("crown-post", u - COMB.post, u + COMB.post, cap, tip, FACE, FACE);
   }
   for (const [k, rail] of rails.entries()) {
+    if (c.net !== undefined && k <= c.net && !far) {
+      block(fr, "crown-rib", posts[k]!, posts[k + 1]!, foot, curb, 0, EMBER.out, colors.metal);
+      lattice(fr, "crown-net", posts[k]! + COMB.post, posts[k + 1]! - COMB.post, curb, rail, EMBER.out + LIFT, 0.04, colors.glow, colors.light, k, true);
+      fr.box("crown-rail", posts[k]! + COMB.post, posts[k + 1]! - COMB.post, rail, rail + 0.1, EMBER.out, colors.light, { faces: "" });
+      continue;
+    }
     block(fr, "crown-rib", posts[k]!, posts[k + 1]!, foot, rail + 0.1, 0, EMBER.out, colors.metal);
     if (!far) edgeLine(fr, posts[k]! + COMB.post, posts[k + 1]! - COMB.post, rail + 0.1, EMBER.out, colors.glow);
   }
@@ -50,7 +57,7 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }, far: boolean): void => {
   if (c.cross === undefined) return;
   const [u, y, { half, arm, board }] = [crossAt(posts, c.cross), tip - CROSS.board, CROSS];
   // None behind the sign, where no one sees them.
-  if (!far) for (const [a, b] of [[u0, u - board], [u + board, u1]] as const) embers(a, b);
+  if (!far) for (const [a, b] of [[c.net === undefined ? u0 : posts[c.net + 1]!, u - board], [u + board, u1]] as const) embers(a, b);
   block(fr, "cross", u - board, u + board, curb + 0.3, tip, COMB.out, COMB.out + 0.06, dim(colors.dark, 0.5));
   for (const [w, h] of [[arm, half], [half, arm]] as const) fr.box("cross", u - w, u + w, y - h, y + h, COMB.out + 0.06 + LIFT, colors.glow, { from: COMB.out + 0.06, faces: "" });
 };

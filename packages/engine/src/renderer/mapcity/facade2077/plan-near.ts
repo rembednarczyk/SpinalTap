@@ -8,9 +8,11 @@ import { crown } from "./crown";
 import { crownOutline } from "./crown-outline";
 import { type FacadeDesign, type FrontColors, frontColors } from "./family";
 import { type Block, Front } from "./front";
-import { belts, inserts } from "./inserts";
+import { crestOver } from "./cartouche";
+import { belts, frieze, inserts } from "./inserts";
 import { mural } from "./mural";
-import { groundFloor } from "./openings";
+import { doorOver, groundFloor, openingsOn } from "./openings";
+import { keystone } from "./ornament";
 import { type FrameSize, type Hood, conduit, cornerPilaster, frameBounds, hood, hoodTop, junction, pilaster, ribs, windowFrame } from "./parts";
 import { STORY } from "./story";
 import { flue, openPane } from "./story-parts";
@@ -51,7 +53,12 @@ const frames = (k: Work, size: FrameSize, hoods: (g: UpperGlass) => Hood | null,
     if (!fr.taken.free(b.u0, b.u1, b.y0, b.y1, size.out) || b.u0 < 0 || b.u1 > fr.w.length) continue;
     windowFrame(fr, g, size, color);
     const kind = hoods(g);
-    if (!kind) continue;
+    if (!kind) {
+      // Its stone where no hood goes, on a frame of stucco.
+      const saint = k.d.clear;
+      if (!metal && g.row > 1 && !(saint && g.bay === saint.bay && g.row >= saint.rows[0] && g.row <= saint.rows[1])) keystone(fr, (g.u0 + g.u1) / 2, g.y1 + 0.01, b.y1, size.out, colors.stucco, k.d.family === "comb" ? 0.03 : undefined);
+      continue;
+    }
     const y = b.y1 + 0.04;
     const [u0, u1] = [b.u0 - 0.1, b.u1 + 0.1];
     const fit = [kind, "flat" as const].find((h) => u0 > 0.02 && u1 < fr.w.length - 0.02 && y + hoodTop(h) < fr.f.eave - fr.f.b.base - TUBE_CLEAR && fr.taken.free(u0, u1, y, y + hoodTop(h), 0.24));
@@ -94,7 +101,9 @@ const comb = (k: Work): void => {
   const { fr, d, colors } = k;
   const iron: BalconyLook = { out: 0.85, bars: 0.24 };
   const comp = d.layout % 3;
-  if (comp === 0) hang(k, middle(k.bays, 1), 1, 1, iron);
+  const own = STORY[d.id]?.balcony;
+  if (own) hangOrGuard(k, own.bay, own.row, iron);
+  else if (comp === 0) hang(k, middle(k.bays, 1), 1, 1, iron);
   else if (comp === 1) hang(k, middle(k.bays, 2), 2, 1, iron);
   else {
     hang(k, middle(k.bays, 2), 2, 2, iron);
@@ -109,6 +118,7 @@ const comb = (k: Work): void => {
   if (eave - TUBE_CLEAR - foot > 0.12) ribs(fr, "fin", 0.45, fr.w.length - 0.45, foot, eave - TUBE_CLEAR, 0.13, 0.6, colors.metal);
   // And between the first storey's windows, a radiator on a pier with a line of its heat at the foot: none beside a balcony's bay, where it read as the end of its rail.
   const balconies = fr.taken.all.filter((h) => h.what === "balcony");
+  if (own) return;
   for (let c = 1; c < k.bays; c++) {
     const [u0, u1] = [c * k.bay - 0.3, c * k.bay + 0.3];
     const [y0, y1] = [k.floor(1) + 0.3 * k.storey, k.floor(1) + 0.74 * k.storey];
@@ -260,6 +270,9 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
   const k: Work = { fr, d, colors, bay: g.bay, bays: g.bays, rows: g.rows, storey: g.storey, lite, floor: (row) => g.ground + (row - 1) * g.storey };
   const story = index === 0 ? STORY[d.id] : undefined;
   // The balconies and the bay first, then the windows' frames round them: the big pieces choose their place.
+  // The cartouche over the door before them all: they and the ledge keep off it.
+  const openings = openingsOn(fr, doors);
+  const crowned = openings.filter((o) => crestOver(fr, { u0: o.u0, u1: o.u1, over: doorOver(d.family, o.top, story?.goat === true) }, colors, story?.goat === true, lite));
   BUILD[d.family](k);
   // The arches over a wave's shop windows go on under a neon that breaks the ledge: no console through them.
   ledge(fr, colors, lite, d.family !== "wave");
@@ -271,6 +284,7 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
   if (story?.open) openPane(fr, story.open.u);
   if (d.mural) mural(fr, colors, lite);
   belts(fr, d);
+  for (const o of crowned) if (story?.goat) frieze(fr, o.u0 - 0.1, o.u1 + 0.1, o.top + 0.008, o.top + 0.158, 0.125);
   if (!lite) inserts(fr, g, d, colors);
   (lite ? crownOutline : crown)(fr, f, d, colors, g.bay);
   return fr.blocks;

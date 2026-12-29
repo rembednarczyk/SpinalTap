@@ -45,20 +45,20 @@ describe("the electronics let into the fronts", () => {
     // Which, its middle along the wall, its foot and its head over the ground floor's foot.
     const rows = built().all.filter((b) => b.own.length > 0).map(({ c, own }) => `${c.d.id} ${own.filter((b) => b.part !== "lead").map((b) => `${b.part} ${cm((b.u0 + b.u1) / 2)}:${cm(b.y0)}-${cm(b.y1)}`).join(", ")}`);
     expect(rows).toEqual([
-      "w67499295 service 2.84:5.64-6.04, tracks 2.89:4.49-5.64, sensor 1.42:5.51-5.64",
+      "w67499295 service 5.68:5.64-6.04, tracks 5.73:4.49-5.64, sensor 4.26:5.51-5.64",
       "w67499280 service 16.32:7.33-7.73, tracks 16.37:6.03-7.33, sensor 4.08:6.95-7.08",
       "w67499283 service 6.18:7.2-7.6, tracks 6.23:7.6-8.9",
       "w67499274 service 1.21:5.6-6.2, sensor 6.05:5.59-5.72",
       "w67499276 service 2.54:5.64-6.04, tracks 2.59:4.49-5.64, sensor 1.27:5.51-5.64",
-      "w67499277 belt 6.19:2.95-3.39, service 3.1:6.19-6.79, tracks 3.15:5.02-6.19, channel 0.25:3.76-11.92",
+      "w67499277 belt 6.99:2.95-3.39, service 3.1:6.19-6.79, tracks 3.15:5.02-6.19, channel 0.25:3.76-11.92",
       "w67499278 belt 4.27:3.9-4.34, service 8.04:7.25-7.85, tracks 8.09:6.59-7.25, channel 0.25:4.71-8.08, sensor 1.34:7.56-7.69",
       "w67498732 sensor 1.28:6.95-7.08",
       "w67498732 service 3.59:6.64-7.04, tracks 3.64:6.03-6.64, sensor 1.8:6.95-7.08",
       "w67498732 service 6.5:6.64-7.04, tracks 6.55:6.03-6.64, sensor 1.63:6.95-7.08",
-      "w67504364 service 4.04:8.53-9.13, sensor 14.8:8.49-8.62",
+      "w67504364 service 4.04:8.53-9.13, sensor 14.8:8.62-8.75",
       "w66330642 service 2.86:9.87-10.27, tracks 2.91:9.23-9.87, sensor 10.01:6.95-7.08",
       "w66330644 service 13.3:6.7-7.1, tracks 13.35:7.1-8.4, channel 21.05:4.48-11.02, sensor 1.33:7.36-7.49",
-      "w66330638 service 1.47:7.98-8.38, sensor 4.41:7.88-8.01",
+      "w66330638 service 1.47:7.98-8.38, sensor 4.41:8.01-8.14",
       "w67498760 service 12:6.75-7.35, tracks 12.05:7.35-8.15",
       "r1156579 service 3.08:7.43-8.03, tracks 3.13:6.22-7.43, sensor 7.7:7.15-7.28",
     ]);

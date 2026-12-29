@@ -38,6 +38,8 @@ const HEARTS: Tile = { lines: [...four((a) => heart(0.2, 0.7, 0.74, a)), oval(0,
 const RING: Tile = { lines: [oval(0, 0, 0.84), line(round(4, (a) => [Math.cos(a) * 0.84, Math.sin(a) * 0.84]), true, 0.72), oval(0, 0, 0.3, 0.3, true), ...four((a) => spoke(a, 0.3, 0.84, 0.6)), ...four((a) => spoke(a, 0.84, 1)), ...four((a) => spoke(a + TURN / 8, 0.84, DIAGONAL, 0.8))], bosses: [{ x: 0, y: 0, r: 0.19, kind: 0 }, ...four((a) => boss(a, 0.84, 0.085))] };
 /** Two by two tiles to the pattern, as the vision lays them: by the diagonal. */
 const TILES = [STAR, HEARTS, RING] as const;
+/** The same, for the lattice of light over the clinic (`facade2077/ornament.ts`). */
+export const NET_TILES: readonly Tile[] = TILES;
 
 const smooth = (from: number, to: number, x: number): number => {
   const t = Math.max(0, Math.min(1, (x - from) / (to - from)));

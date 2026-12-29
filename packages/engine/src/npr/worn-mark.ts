@@ -14,8 +14,11 @@ export const WORN_MARK = 64;
 export const WORN_BAYS = 20;
 /** What is over the marks is a pane of the superstructures (`toon-panes.ts`). */
 export const WORN_TOP = 4096;
-/** The marks of the electronics (`facade2077/inserts.ts`): a service panel, a conduit's channel, a sensor's face; and the belt of the net over the shop fronts, whose storey is how many motifs long it is, in tenths. Their uv are metres from their own middle (`INSERT_UV`). */
-export const INSERT_MARK = { panel: 5, channel: 6, sensor: 7, belt: 8 } as const;
+/** The row of little teeth painted under a cornice (m): from one to the next, how much of that a tooth is, how high the row. */
+export const TEETH = { step: 0.2, share: 0.58, high: 0.13 } as const;
+
+/** The marks of the electronics (`facade2077/inserts.ts`): a service panel, a conduit's channel, a sensor's face; and the belt of the net over the shop fronts, whose storey is how many motifs long it is, in tenths; and the teeth under a cornice. Their uv are metres from their own middle (`INSERT_UV`). */
+export const INSERT_MARK = { panel: 5, channel: 6, sensor: 7, belt: 8, teeth: 10 } as const;
 /** The corner of an insert's own metres in its uv: whole steps of it along the wall, and high enough up for no damp of the street; a panel laid across is `wide` higher yet. */
 export const INSERT_UV = { step: 16, high: 40, wide: 20 } as const;
 

@@ -35,7 +35,7 @@ const jambRoom = (fr: Front, u: number, side: -1 | 1, y0: number, y1: number, mo
 const under = (fr: Front, u0: number, u1: number, top: number): number => Math.min(top, ...fr.taken.hits(u0, u1, 0.2, top, REACH.low).flatMap((h) => (h.y0 > 1 ? [h.y0 - 0.06] : [])));
 
 /** An opening in the wall the portal goes round; `cut` through the panes, as the game's doorways are. */
-interface Opening {
+export interface Opening {
   readonly u0: number;
   readonly u1: number;
   readonly foot: number;
@@ -199,16 +199,24 @@ const ironBrackets = (fr: Front, bay: number, colors: FrontColors): void => {
   }
 };
 
-/** Everything on the ground floor but the cornice over it. */
-export const groundFloor = (fr: Front, d: FacadeDesign, bay: number, colors: FrontColors, cloth: Rgba, doors: readonly FrontDoor[]): void => {
-  const { family } = d;
-  const color = family === "capsule" ? colors.light : colors.stone;
+/** The doors of a front. */
+export const openingsOn = (fr: Front, doors: readonly FrontDoor[]): Opening[] => {
   const base = fr.f.b.base;
-  const openings: Opening[] = [
+  return [
     // The game's doorway wears its own frame, 14 cm round the opening (`DOORWAY_FRAME`): the portal stands outside it.
     ...doorwaysOn(fr.w, fr.f.b.doorways ?? []).map((o) => ({ u0: o.u0 - 0.14, u1: o.u1 + 0.14, foot: o.bottom - base, top: o.top - base + 0.14, cut: true })),
     ...doors.map((o) => ({ u0: o.u - o.width / 2, u1: o.u + o.width / 2, foot: o.foot, top: o.foot + o.height, cut: false })),
   ];
+};
+
+/** How high over a door its own hood or canopy ends (m over its top), as `groundFloor` makes them. */
+export const doorOver = (family: Family, top: number, goat: boolean): number => (goat ? top + 0.17 : family === "order" || family === "comb" ? top + 0.18 + hoodTop("arch") : Math.max(top + 0.28, REACH.under + 0.14) + 0.1);
+
+/** Everything on the ground floor but the cornice over it. */
+export const groundFloor = (fr: Front, d: FacadeDesign, bay: number, colors: FrontColors, cloth: Rgba, doors: readonly FrontDoor[]): void => {
+  const { family } = d;
+  const color = family === "capsule" ? colors.light : colors.stone;
+  const openings = openingsOn(fr, doors);
   // The wave's doors wear metal: in stucco they were lost between its plates of stucco under the windows.
   for (const o of openings) portal(fr, o, family === "wave" ? colors.metal : color, color);
   groundFrames(fr, color);
