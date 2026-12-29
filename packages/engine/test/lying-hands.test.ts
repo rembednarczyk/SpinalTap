@@ -110,6 +110,17 @@ describe("whose hands are left as they are (G-2193)", () => {
     s.leave(d);
   });
 
+  it("one knocked down again gets up from that as from the first time", async () => {
+    const d = await down("goro", 99);
+    startStagger(d.rig, MELEE_KNOCKDOWN);
+    s.go(d, {}, 88);
+    const left = armsOf(d.rig);
+    s.leave(d);
+    const first = await down("goro", 88);
+    armsOf(first.rig).forEach((q, i) => q.forEach((x, k) => expect(left[i]![k]).toBeCloseTo(x, 6)));
+    s.leave(first);
+  });
+
   it("one killed as he gets up slumps with the hands as deep as his fall has them", async () => {
     const d = await out("sabu");
     s.go(d, {}, 60);

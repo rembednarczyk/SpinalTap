@@ -99,8 +99,18 @@
   {
    "nazwa": "pierwsze powalenie też",
    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
-   "tekst": "shown.get(rig)?.was !== undefined;",
-   "zamiana": "shown.has(rig);",
+   "tekst": "last?.was !== undefined && last.e < SETTLE",
+   "zamiana": "last !== undefined && last.e < SETTLE",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "drugie powalenie do końca wstawania",
+   "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "tekst": " && last.e < SETTLE",
+   "zamiana": "",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/lying-hands.test.ts"

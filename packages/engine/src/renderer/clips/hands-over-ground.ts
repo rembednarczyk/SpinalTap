@@ -9,8 +9,8 @@ import { rotationOf } from "./pose-lay";
 /*
  * The hands of one knocked out, of one getting up again and of one knocked down anew on the way (G-2193): the poses lay the
  * arms of a slight figure, so a broad one's went by the thumb up to 9 cm into the ground. An arm whose hand is in it comes
- * up as little as gets the hand out. The dead keep the arms their fall gives them, and one on its feet or knocked down the
- * first time its own.
+ * up as little as gets the hand out. The dead keep the arms their fall gives them, and one on its feet, knocked down the first
+ * time or getting up from that its own.
  */
 
 /** The lowest of the hand comes to lie so high over the ground (m). */
