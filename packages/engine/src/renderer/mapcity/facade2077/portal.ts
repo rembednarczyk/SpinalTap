@@ -1,6 +1,6 @@
 import type { Rgba } from "../../mesh-sink";
 import { CREST, cartouche } from "./cartouche";
-import { type FrontColors, STONE, scaled } from "./family";
+import { type FrontColors, scaled } from "./family";
 import type { Corner, Front } from "./front";
 import { frieze } from "./inserts";
 import type { Opening } from "./openings";
