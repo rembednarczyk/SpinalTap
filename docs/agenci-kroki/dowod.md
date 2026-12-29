@@ -68,6 +68,6 @@ Bez mutacji zostają teksty, słowa błędów, logowanie, importy, typy i stałe
 - Mutacja, której nie przepuszcza kontrola typów, nie rusza i jest policzona osobno: taki błąd zatrzymają bramki.
 - **Shader (GLSL w tekstach) nie ma mutacji.** Narzędzie wypisuje `UWAGA: zmienione linie shadera …` z liczbą; sprawdzasz je obrazem albo własnym plikiem mutacji.
 - Wynik: `plik:linia <było> → <jest> przeżywa` (kod 1). `nierozstrzygnięta` to limit czasu, błąd albo plik testu, który się nie załadował: nie licz jej jako wykrytej.
-- Mutację równoważną wpisz do własnego pliku z `"oczekiwanie": "przechodzi"` (`tekst` i `zamiana` jak w `mutate.json`); narzędzie jej nie powtórzy.
+- Mutację równoważną wpisz do własnego pliku z `"oczekiwanie": "przechodzi"` (gotowy wpis jest w `mutate.json`, pole `lista`); narzędzie jej nie powtórzy.
 - Testy: jak w `--auto-progi`, z testami plików, które importują deklarację z mutacją. Plik wejściowy (`main.tsx`) uruchamia tylko przeglądarka, więc jego mutacje przeżywają testy jednostkowe.
 - `--ci`, `--po`, `--lista` i `--auto-progi` działają razem z nim. `--lista` trwa ok. pół minuty (typy).
