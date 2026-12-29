@@ -38,8 +38,8 @@ NEAR = {'dekolt': (('J_Bip_C_Neck', 0, .16), (10, 35, 60), 120), 'mankiet': (('J
 SEAM_CM = .001
 LINING_CM2, LINING_HALF = 3.7, 2.4  # the trousers' inner side seen in a gap at their fork in a crouch: of any figure, and of half of them
 SKIRT_CM = 3.8  # how far an apron's skirt hangs off the thighs at rest, half of its points: measured 2.8, with three times the room in the canvas card 5.4
-PLACED = {'kieszen': .985, 'listwa': .985, 'guziki': .9, 'klamra': .9, 'przod': .975}  # the least share of its own outline an element is seen in before
-# the cloth meant to lie under it: measured .993, .997, .908, .963 and .983, the apron's sheet with its straps sewn on; with a strap 1 cm before it .974
+PLACED = {'kieszen': .985, 'listwa': .985, 'guziki': .9, 'klamra': .9, 'przod': .985}  # the least share of its own outline an element is seen in before
+# the cloth meant to lie under it: measured .993, .997, .908, .963 and .991, the apron's sheet; with its waist strap 2 cm before it .982, with the shoulder straps .975
 BELT, ROUND = .85, range(0, 360, 45)  # the same of the belt from every side: measured .909 to .986, with the shirt 4 mm before it instead of 7 behind .753, 6 mm before it .28
 STRAPS, AHEAD = {'szelka_L': .895, 'szelka_R': .81, 'troczek': .975}, (0, 45, 315)  # the same of the apron's straps, their front half from the front: measured .947, .869 and .994, 3 mm deeper .865, .783 and .959;
 # aslant one looks at a strap past the shirt's chest and pocket
@@ -138,10 +138,13 @@ class Sewn(Built):
             with self.subTest(name):
                 self.assertLess(np.abs(body.w[cloth].sum(1) - 1).max(), 1e-5)
                 self.assertLess(np.abs(np.linalg.norm(body.n[cloth], axis=1) - 1).max(), 1e-5)
-                t = body.t[np.isin(body.layer, ('koszula', 'spodnie', 'fartuch'))]
-                face = np.cross(body.p[t[:, 1]] - body.p[t[:, 0]], body.p[t[:, 2]] - body.p[t[:, 0]])
-                own = (face * body.n[t].mean(1)).sum(1)
-                self.assertGreater(face[own > 0].shape[0] / len(t), .993)  # the triangles look the way their normals do: measured .996 to 1; with a cuff's rim turned in .985 to .989
+                collar = body.piece == 'kolnierz'
+                worn = np.isin(body.layer, ('koszula', 'spodnie', 'fartuch'))
+                facing = lambda t: ((np.cross(body.p[t[:, 1]] - body.p[t[:, 0]], body.p[t[:, 2]] - body.p[t[:, 0]]) * body.n[t].mean(1)).sum(1) > 0).mean()
+                if name == 'mori':  # the hem turned in under his collar's leaf is lit as the leaf's edge (`tailor.smoothed_leaf`): 105 of the collar's 1160 triangles
+                    self.assertGreater(facing(body.t[collar]), .9)
+                    worn &= ~collar
+                self.assertGreater(facing(body.t[worn]), .993)  # the triangles look the way their normals do: measured .996 to 1; with a cuff's rim turned in .985 to .989
 
     def test_the_cloth_has_no_burst_place(self):
         for name, path in self.whole.items():

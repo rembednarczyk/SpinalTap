@@ -192,7 +192,7 @@ class Paint(unittest.TestCase):
         rng = np.random.default_rng(3)
         picture = rng.integers(0, 255, (1024, 1024, 3), np.uint8)
         box = lambda x, y, w, h: np.array([[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) / 1024
-        uv = np.concatenate([box(10, 10, 40, 60), box(100, 10, 40, 60), box(143, 20, 20, 20), box(300, 200, 400, 100), box(200, 400, 95, 20), box(200, 500, 98, 20)])
+        uv = np.concatenate([box(10, 10, 40, 60), box(100, 10, 40, 60), box(143, 20, 20, 20), box(300, 200, 400, 100), box(200, 400, 96, 20), box(200, 500, 97, 20)])
         t = np.concatenate([np.array([[0, 1, 2], [1, 3, 2]]) + 4 * i for i in range(6)])
         rooms, px = atlas.islands(uv, t, picture)
         self.assertEqual([r for r, _ in rooms], [atlas.SKIN, atlas.WIDE])

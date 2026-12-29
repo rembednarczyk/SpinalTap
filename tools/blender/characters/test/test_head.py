@@ -161,7 +161,7 @@ class Built(unittest.TestCase):
         self.assertTrue(wide['o'] < .80 and wide['u'] < .76 and min(wide[k] for k in 'aie') > .9, wide)
         smile = lambda q: q[upper[[0, -1]], 1].mean() - q[upper[middle], 1]
         drop = {k: smile(self.skin.morphs[k]) - smile(p) for k in SHAPES[1:]}
-        self.assertTrue(-.45 < drop['o'] < drop['u'] < -.1 and max(abs(drop[k]) for k in 'aie') < .02, drop)  # round lips do not smile
+        self.assertTrue(-.45 < drop['o'] < -.3 < drop['u'] < -.2 and max(abs(drop[k]) for k in 'aie') < .02, drop)  # round lips do not smile
 
     def test_the_file_keeps_the_way_every_triangle_is_turned(self):
         """Mirrored only: turned by its normals, which look ahead, a wall of the mouth would show its back."""
