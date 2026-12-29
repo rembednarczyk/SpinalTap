@@ -20,7 +20,7 @@ index a0390d603..9cc013d91 100644
    - Pomiary i testy są w opisie PR. Telefon i prawdziwa karta graficzna nie były mierzone.
  - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
 diff --git a/packages/engine/src/renderer/koi-sign.ts b/packages/engine/src/renderer/koi-sign.ts
-index 2e87b58dd..5bb54a7ce 100644
+index 2e87b58dd..9e315b3e0 100644
 --- a/packages/engine/src/renderer/koi-sign.ts
 +++ b/packages/engine/src/renderer/koi-sign.ts
 @@ -16,12 +16,12 @@ const PLATE_OUT = 0.06;
@@ -34,7 +34,7 @@ index 2e87b58dd..5bb54a7ce 100644
  
  /** The tubes' colours across them, from the edge to the core: the carp's coral and its pink. */
 -const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff66ac", "#ffb0da", "#ffeef7"] } as const;
-+const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff66ac", "#ffa0d2", "#ffd0ea"] } as const;
++const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff66ac", "#ff98cc", "#ffc4e4"] } as const;
  
  /** A colour without the halo's share: the material's own `HALO` goes over the texture on the picture, and through it into the glow layer. */
  const paint = (hex: string): string => `#${[1, 3, 5].map((i) => Math.max(0, parseInt(hex.slice(i, i + 2), 16) - Math.round(255 * HALO)).toString(16).padStart(2, "0")).join("")}`;

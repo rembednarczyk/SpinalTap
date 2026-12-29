@@ -1,0 +1,875 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b2f1256c4bf23ddc708d0680cc7ca25d5567789f",
+ "baseline": {
+  "files": 2,
+  "tests": 45,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "znak akwarium w binie ×0,5",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the wall of the aquarium tells the shader of it in the seed's own bin, well apart from the other walls' marks and from the next bin: AssertionError: expected 0.125 to be greater than 0.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "d6eda40efdc2c347"
+  },
+  {
+   "name": "ruch cały do ×3",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water behind the panes moves whole up to 70 m, half of it halfway to 120, and is flat water from there on, still turquoise: AssertionError: expected 0 to be greater than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "060d4afc7b42d73c"
+  },
+  {
+   "name": "najmniejszy karp ×0,5",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water behind the panes has carp in it, coral and pale, that turn back out of sight past the pane's edge: AssertionError: expected [ false, false ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "8788bfab77e1d5c4"
+  },
+  {
+   "name": "karp poza kadr ×3",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water behind the panes has carp in it, coral and pale, that turn back out of sight past the pane's edge: AssertionError: expected 2.4 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "5def94ac39b11cfc"
+  },
+  {
+   "name": "zegar nie podłączony",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the aquarium's clock goes by the figures' clock, so it stands in a pause and in a frozen game, and in a reference still: AssertionError: expected 7.3 to be close to 7.3999999999999995, received difference is 0.09999999999999964, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "3c0bea0f308bb7eb"
+  },
+  {
+   "name": "z daleka zwykłe okno",
+   "file": "packages/engine/src/npr/toon-rooms.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water behind the panes moves whole up to 70 m, half of it halfway to 120, and is flat water from there on, still turquoise: AssertionError: expected 0.3804347826086956 to be less than 0.28"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "14f5305ce17b7b15"
+  },
+  {
+   "name": "ściana dłuższa niż ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/koi-wall.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the wall of the aquarium looks north, straight at the deptak, and is over twenty metres long: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "94f6d28d1e11f503"
+  },
+  {
+   "name": "tablica banku nad akwarium",
+   "file": "packages/engine/src/renderer/mapcity/venue-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the wall of the aquarium sends the bank's board off its windows, over the bank's own: AssertionError: expected 12.199999999999955 to be greater than 15.708749999999968"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "f0522d34da0192b4"
+  },
+  {
+   "name": "ścięcie zagięcia rurki ×0,5",
+   "file": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign has letters, a crest and a carp of their own tubes: 78, 24, 38 and 28 mm across, up to 7 cm deep: AssertionError: expected [ 0.07019999999999979, …(3) ] to deeply equal [ Array(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "912e788bb9451768"
+  },
+  {
+   "name": "rząd różu w teksturze ×3",
+   "file": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game has a hot core in its tubes, a third of their width, the coral on the coral's row: TypeError: Cannot read properties of undefined (reading 'y')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "7c5495ec6da4ccaf"
+  },
+  {
+   "name": "rdzeń rurki ×3",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game has a hot core in its tubes, a third of their width, the coral on the coral's row: AssertionError: coral: expected 0 to be greater than 0.25"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "193a1c56db902abc"
+  },
+  {
+   "name": "światło szyldu ×3",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game lights the street and the wall in the plate's colour and place, 0.55 of it, and 0.3 of the more right by it: AssertionError: expected { position: { x: 315, …(2) }, …(3) } to deeply equal { position: { x: 315, …(2) }, …(3) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "8a1d6d102c0bc783"
+  },
+  {
+   "name": "bez szyldu z rurek",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game is built of tubes in the full look alone, a phone's too; the player's game has the plate with the name: AssertionError: expected [ false, false, Mesh{ …(119) } ] to deeply equal [ true, true, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "5af90fd6b54d21b7"
+  },
+  {
+   "name": "woda też w oknach pięter",
+   "file": "packages/engine/src/npr/toon-rooms.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the wall of the aquarium leaves the windows over it to the rooms: the upper floors' first three are what they are on any other wall: AssertionError: expected [ …(36) ] to deeply equal [ { mask: 1, …(2) }, …(35) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "6afd347d5285e2f6"
+  },
+  {
+   "name": "najwolniejszy karp ×3",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water behind the panes has its carp swim nose first, both ways, at 0.18 to 0.38 metres a second: AssertionError: expected 0.5401814087765516 to be less than 0.23"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "8aa58c180fb4d4cc"
+  },
+  {
+   "name": "rurki oświetlane sceną",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game wears the walls' own material on its sheet metal, and on its tubes the colours painted for them, by their own light: AssertionError: expected [ false, false, [ 0.16, 0.16, 0.16 ] ] to deeply equal [ true, false, [ 0.16, 0.16, 0.16 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "683a9edb40cbb0e2"
+  },
+  {
+   "name": "drzwi baru: połowa szerokości ×3",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the frame of the bar's door is as wide as between the door's jambs and as high as they stand: AssertionError: expected [ 7.08, 14.520000000000001 ] to deeply equal [ NumberCloseTo{…}, NumberCloseTo{…} ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "c863b1f95971acfa"
+  },
+  {
+   "name": "bez ciemnej futryny",
+   "file": "packages/engine/src/npr/toon-rooms.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the frame of the bar's door is dark up to its edges, day and night, and the water starts a centimetre past them: AssertionError: expected [ 1, 1 ] to deeply equal [ +0, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "09527d74c92783dc"
+  },
+  {
+   "name": "odbicie wody: lewy kraniec",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water in the wet street is told from the rest by the place of the three windows on their wall: AssertionError: expected 310.4 to be less than 310.125"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "42f7a59f2c454945"
+  },
+  {
+   "name": "odbicie wody: grubość ściany ×0,5",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water in the wet street is told from the rest by the place of the three windows on their wall: AssertionError: expected [ +0, +0, +0, +0 ] to deeply equal [ NumberCloseTo 0 (6 digits), …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "abdcc3afd6106108"
+  },
+  {
+   "name": "odbicie wody: turkus cały od ×3",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water in the wet street is told from the rest by the place of the three windows on their wall: AssertionError: expected [ +0, 0.23790187757201642, …(2) ] to deeply equal [ NumberCloseTo 0 (6 digits), …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "ecd2a54336e96801"
+  },
+  {
+   "name": "płetwa: czubek ×3",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water behind the panes is turquoise and about 0.6 bright at night, two thirds of it by day, in each of the three windows: AssertionError: expected [ false, true ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "18100c740282552c"
+  },
+  {
+   "name": "bąble ×0,8 (dawne 0,022 m)",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water behind the panes has bubbles 5.6 to 6 cm across: AssertionError: expected 0.04400000000000001 to be greater than 0.0555"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "2b3be497cc88d027"
+  },
+  {
+   "name": "rurka liter ×0,5",
+   "file": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign has letters, a crest and a carp of their own tubes: 78, 24, 38 and 28 mm across, up to 7 cm deep: AssertionError: expected [ 0.0389999999999997, …(3) ] to deeply equal [ Array(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "4f84fad3e7bd0cdb"
+  },
+  {
+   "name": "rurka grzbietu karpia ×3",
+   "file": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the place of Neon Koi's sign is over the middle of the aquarium's windows, above their arches and under the first floor's sills: AssertionError: expected 4.990085222821612 to be less than 4.936001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "e2c530bdcc6b2451"
+  },
+  {
+   "name": "opaska karpia ×0,5",
+   "file": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign has a dark band behind each tube of the letters and the carp, 4 to 5 cm past the letters' and 2 to 4 past the carp's: AssertionError: expected 0.0060000000000002066 to be greater than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "ae024a17654991a0"
+  },
+  {
+   "name": "odstęp liter ×3",
+   "file": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign fills the plate the game's data hang there, from the wall out, its tubes before the sheet metal: AssertionError: expected [ -3.5, 4.0506 ] to deeply equal [ -3.5, 3.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "eb606e55bddcdfcc"
+  },
+  {
+   "name": "wysokość liter ×3",
+   "file": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the place of Neon Koi's sign is over the middle of the aquarium's windows, above their arches and under the first floor's sills: AssertionError: expected 5.925614856959117 to be less than 4.936001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "890b74e96a70b3a9"
+  },
+  {
+   "name": "głębokość rurek ×0,5",
+   "file": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign has letters, a crest and a carp of their own tubes: 78, 24, 38 and 28 mm across, up to 7 cm deep: AssertionError: expected 0.05070000000000002 to be close to 0.06825, received difference is 0.017549999999999982, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "b6efdfb8e2e67a45"
+  },
+  {
+   "name": "litery bez opaski",
+   "file": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign has a dark band behind each tube of the letters and the carp, 4 to 5 cm past the letters' and 2 to 4 past the carp's: AssertionError: expected [ …(27) ] to have a length of 87 but got 27"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "f2d619d33557a886"
+  },
+  {
+   "name": "światło na ulicę ×3",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game lights the street and the wall in the plate's colour and place, 0.55 of it, and 0.3 of the more right by it: AssertionError: expected { x: 317.625, y: 5.14, …(6) } to deeply equal { x: 317.625, y: 5.14, …(6) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "73dc309843b9dc67"
+  },
+  {
+   "name": "rdzeń różu jak dawniej",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game has a hot core in its tubes, a third of their width, the coral on the coral's row: AssertionError: pink: expected [ '#d63d83', '#d687b1', '#d6a7bf' ] to deeply equal [ '#d63d83', '#d687b1', '#d6c5ce' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "e98ae37c4c2bdf4a"
+  },
+  {
+   "name": "HALF ×0,5",
+   "file": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign fills the plate the game's data hang there, from the wall out, its tubes before the sheet metal: AssertionError: expected [ -3.303242078181762, …(1) ] to deeply equal [ -3.5, 3.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "223284c8d340308a",
+   "auto": {
+    "constant": "HALF",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "PLAIN_WALL ×3",
+   "file": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the wall of the aquarium tells the shader of it in the seed's own bin, well apart from the other walls' marks and from the next bin: AssertionError: expected 0.40000000000009095 to be close to 0.8, received difference is 0.3999999999999091, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "0342506bc336a7f7",
+   "auto": {
+    "constant": "PLAIN_WALL",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,108 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2f3a91b991b415a94c1b5e1ac19c52e6f8217593",
+ "baseline": {
+  "files": 4,
+  "tests": 58,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kolor podstawowy nie z pliku",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 53,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "8dcfb9cd88d376cc"
+  },
+  {
+   "name": "zdjęcie zabiera wspólny materiał",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 53,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "3964ab7002e66baa"
+  },
+  {
+   "name": "dalsze wersje z kroju mężczyzny",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 58,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/backpack-fit.test.ts"
+   ],
+   "key": "e135f91180892f75"
+  },
+  {
+   "name": "skaner tylko ze zdjętym modelem",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/backpack-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack-wear.test.ts > a character with the backpack (G-2149) casts a shadow, fades and lights up in the scanner with the rest of the figure, once each: AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/backpack-wear.test.ts"
+   ],
+   "key": "87522f7bac4ef9b2"
+  }
+ ],
+ "stopped": null
+}

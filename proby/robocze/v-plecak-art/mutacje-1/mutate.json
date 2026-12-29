@@ -1,0 +1,132 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2f3a91b991b415a94c1b5e1ac19c52e6f8217593",
+ "baseline": {
+  "files": 5,
+  "tests": 90,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wadliwy plik KTX2 bez powrotu do zwykłego",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 45,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts"
+   ],
+   "key": "8e8d5983b7f5a22a"
+  },
+  {
+   "name": "plik bez obrazka przyjęty",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 27,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts"
+   ],
+   "key": "43205d9c8b2c8adb"
+  },
+  {
+   "name": "odległość od środka świata",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 42,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > how far off it is seen from counts from the camera to the pack, nearer through a sight's narrow field, and starts on the right level: AssertionError: expected 32 to be greater than 32"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "7685bf8fc5bd6f85"
+  },
+  {
+   "name": "plecak znów na kości klatki",
+   "file": "packages/engine/src/renderer/model-accessories.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 56,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/model-variants.test.ts"
+   ],
+   "key": "b44540161998a79a"
+  },
+  {
+   "name": "Nao bez grafitu",
+   "file": "packages/app/public/models/manifest.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 30,
+    "failedFiles": [
+     "packages/engine/test/backpack-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack-wear.test.ts > a character with the backpack (G-2149) Nao, a child, in graphite, has that of their own body and colour: AssertionError: expected 'backpack-child-L0-3-1' to match /^backpack-child-L\\d-4-/"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-variants.test.ts"
+   ],
+   "key": "1395e43bfb432d24"
+  }
+ ],
+ "stopped": null
+}

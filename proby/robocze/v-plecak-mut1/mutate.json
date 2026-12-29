@@ -1,0 +1,415 @@
+{
+ "spec": "/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v-plecak-mut.json",
+ "ref": "HEAD",
+ "sha": "2f3a91b991b415a94c1b5e1ac19c52e6f8217593",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "wadliwy plik KTX2 bez powrotu do zwykłego",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 45,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts"
+   ],
+   "key": "8e8d5983b7f5a22a"
+  },
+  {
+   "name": "bez obrazka na plecaku",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 53,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "db76039c7e2f06ff"
+  },
+  {
+   "name": "kolor podstawowy nie z pliku",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 53,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "8dcfb9cd88d376cc"
+  },
+  {
+   "name": "bez cech materiału z pliku",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 53,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "fb0f584042af472a"
+  },
+  {
+   "name": "plik bez obrazka przyjęty",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 27,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts"
+   ],
+   "key": "43205d9c8b2c8adb"
+  },
+  {
+   "name": "po nieudanym pobraniu nie pyta nigdy",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "błąd",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "przerwany po 900 s (limit --timeout)"
+   },
+   "baselineFails": [],
+   "seconds": 900,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts"
+   ],
+   "key": "7a595aa7455357ac"
+  },
+  {
+   "name": "zdjęcie zabiera wspólny materiał",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 53,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "3964ab7002e66baa"
+  },
+  {
+   "name": "bryła pierwszej wersji ze starej siatki",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 53,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "dfe438523236cfd1"
+  },
+  {
+   "name": "odległość od środka świata",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 42,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > how far off it is seen from counts from the camera to the pack, nearer through a sight's narrow field, and starts on the right level: AssertionError: expected 32 to be greater than 32"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "7685bf8fc5bd6f85"
+  },
+  {
+   "name": "kolory dalszych wersji z pierwszego rzędu",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 53,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "35008a7c91724d27"
+  },
+  {
+   "name": "dalsze wersje z kroju mężczyzny",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 58,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/backpack-fit.test.ts"
+   ],
+   "key": "e135f91180892f75"
+  },
+  {
+   "name": "wagi dalszych wersji ucięte do jednej kości",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 58,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/backpack-fit.test.ts"
+   ],
+   "key": "36dfe7e4fc492e77"
+  },
+  {
+   "name": "plecak znów na kości klatki",
+   "file": "packages/engine/src/renderer/model-accessories.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 56,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/model-variants.test.ts"
+   ],
+   "key": "b44540161998a79a"
+  },
+  {
+   "name": "dziecko z puli bez legginsów, krój dorosłego",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 38,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/model-cast.test.ts"
+   ],
+   "key": "91486e6f3cdafdfe"
+  },
+  {
+   "name": "skaner tylko ze zdjętym modelem",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/backpack-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack-wear.test.ts > a character with the backpack (G-2149) casts a shadow, fades and lights up in the scanner with the rest of the figure, once each: AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/backpack-wear.test.ts"
+   ],
+   "key": "87522f7bac4ef9b2"
+  },
+  {
+   "name": "nieudany plik zatrzymuje ubieranie",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack's file lost twice: its wearer stands without it, then wears it; whoever else comes meanwhile asks for nothing: AssertionError: expected '' to contain './garments/backpack.glb'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts"
+   ],
+   "key": "41f0f341df0ba374"
+  },
+  {
+   "name": "Nao bez grafitu",
+   "file": "packages/app/public/models/manifest.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 30,
+    "failedFiles": [
+     "packages/engine/test/backpack-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack-wear.test.ts > a character with the backpack (G-2149) Nao, a child, in graphite, has that of their own body and colour: AssertionError: expected 'backpack-child-L0-3-1' to match /^backpack-child-L\\d-4-/"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-variants.test.ts"
+   ],
+   "key": "1395e43bfb432d24"
+  },
+  {
+   "name": "wypiek bez mniejszych kopii",
+   "file": "tools/mesh-tools/src/ktx2/bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/mesh-tools/test/ktx2.test.ts",
+    "packages/app/test/ktx2-models.test.ts"
+   ],
+   "key": "d20aa32826dd3959"
+  }
+ ],
+ "stopped": null
+}
