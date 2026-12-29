@@ -17,9 +17,10 @@ export const LATTICE = {
   rail: 0.1,
   core: 0.062,
   line: 0.026,
-  /** The lacquer's light by night and by day, of the thread's, and how much paler than it; the ground's hue by day, and by night how much of the light is on it and how little of the street's own: the lamps made it as light as the ribs. */
-  lacquer: [0.56, 0.62],
-  pale: 0.3,
+  /** The lacquer's light by night and by day, of the thread's, as the screen has it: half of its luminance; and how much of the paler hue is in it, the vision's icy one; the ground's hue by day, and by night how much of the light is on it and how little of the street's own: the lamps made it as light as the ribs. */
+  lacquer: [0.72, 0.72],
+  pale: 0.45,
+  ice: [0.8, 1, 1.02],
   ground: "#26384a",
   haze: 0.22,
   breath: [0.82, 0.05],
@@ -56,7 +57,7 @@ vec3 wearLattice(vec2 p, vec2 hs, vec3 c, vec2 lamp, float px, vec2 qx, vec2 qy,
   band = max(band, rail);
   thread = mix(thread, core, rail);
   float lacquer = mix(${f(L.lacquer[1])}, ${f(L.lacquer[0])}, night);
-  vec3 lit = mix(mix(c, vec3(1.0), ${f(L.pale)}) * lacquer, mix(c, vec3(1.0), 0.18), thread);
+  vec3 lit = mix(mix(c, vec3(${L.ice.map(f).join(", ")}), ${f(L.pale)}) * lacquer, mix(c, vec3(1.0), 0.18), thread);
   float breath = mix(${f(L.breath[1])}, ${f(L.breath[0])}, night);
   wearGlow = vec4(mix(c * ${f(L.haze)}, lit, band), max(band, breath));
   return vec3(${ground}) * (1.0 - ${f(L.shade)} * smoothstep(${f(L.band)} - soft, ${f(L.band)} + soft, over));

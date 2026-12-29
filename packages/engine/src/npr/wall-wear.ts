@@ -353,7 +353,7 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   wearDeep = laid.y;
   if (field.y > 0.0) {
     // On one even tone of the coat, seen through the power the night takes off a drawing.
-    float drawn2 = mix(1.0, field.x, max(mix(1.0, ${f(WALL_NET.calm)}, calm), mix(1.0, ${f(WALL_NET.warm)}, wearWarm * night * smoothstep(${two(WALL_NET.fine)}, max(px.x, px.y)))));
+    float drawn2 = mix(1.0, field.x, mix(1.0, mix(${f(WALL_NET.calm)}, ${f(WALL_NET.calmFar)}, night * smoothstep(${two(WALL_NET.fine)}, max(px.x, px.y))), calm));
     k = mix(k, vec3(plain * dusky * pow(drawn2, ${f(FILM.gamma)} / power)), field.y);
     wearDeep = mix(wearDeep, clamp(1.35 - drawn2, 0.0, 1.0), field.y);
   }

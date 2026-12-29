@@ -26,8 +26,8 @@ export const WALL_NET = {
   belt: { sight: [0.062, 0.085], frame: [0.07, 0.1], least: 1.3, from: [0.02, 0.042], bold: 2.1 },
   /** How much of all of it the calm houses have. */
   calm: 1.75,
-  /** And a warm house from where its ribs lose their edges: red on red by night, they were lost from across the square. */
-  warm: 1.55,
+  /** And by night from where its ribs lose their edges: red on red, they were lost from across the square. */
+  calmFar: 2.5,
   /** The tracks: their steel, how bright, a node's ring (m). */
   steel: [0.72, 0.8, 0.9],
   track: 2.4,
