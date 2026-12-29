@@ -12,7 +12,7 @@ feat: Seki rusza całym ciałem w chodzie, biegu, ciosach, przewrocie i wstawani
 
 **Koszt** na Seki, mediana, obciążona maszyna: bieg 345 na 550 µs, chód 466 na 647 µs (`ruch/seki/koszt.json`). Klipy 51,5 kB.
 
-**Sprawdzone:** @@
+**Sprawdzone:** `pnpm gates` zielone (`ruch-gates4`). Mutacje: 100 ze 117 wykrytych (`ruch/seki/mut4`). Z 17 pozostałych 13 to narzędzia filmu i pomiaru, 3 to kod przeniesiony bez zmian z `model-rig.ts`, 1 nic nie zmienia.
 
 **Nie sprawdzono:** telefon; pozostałe migawki (sprawdzi je CI). Zasięg ciosu bez zmian (G-2116).
 
