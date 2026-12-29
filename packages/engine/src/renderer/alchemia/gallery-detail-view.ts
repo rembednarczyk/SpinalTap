@@ -3,10 +3,9 @@ import type { Mesh, Scene } from "../../babylon";
 import type { RenderQuality } from "../../npr/quality";
 import type { ToonMaterials } from "../../npr/toon-material";
 import type { CityProps } from "../city-props";
-import { sinkToMesh } from "../dressing";
-import { MeshSink } from "../mesh-sink";
 import { toWorld } from "../mapcity/prop-batch";
 import { bakeRoomDetail } from "../mapcity/room-detail-models";
+import { SlicedBake, packedToMesh } from "../mapcity/sliced-bake";
 
 export interface GalleryDetailDeps {
   readonly scene: Scene;
@@ -21,11 +20,14 @@ export interface GalleryDetailDeps {
  * in their cases and on their rails, the windows' mannequins, baked into one mesh on the street props' material and drawn
  * with the hall's inside only, as the boxes of goods they stand for were (`AlchemiaView`). Some two thousand models: in
  * the city's furniture block they would be drawn whenever the block is near (from 170 m, Neon Koi's street included), the
- * hall's walls between. Built once the props have loaded, on the phone with their simpler models.
+ * hall's walls between. Built once the props have loaded, over the frames before it is shown (`prepare`, G-2265), on the
+ * phone with their simpler models.
  */
 export class GalleryDetailView {
   private mesh: Mesh | null = null;
   private seen: CityProps | null = null;
+  /** Its bake while it is under way. */
+  private job: SlicedBake | null = null;
 
   constructor(private readonly deps: GalleryDetailDeps) {}
 
@@ -38,25 +40,40 @@ export class GalleryDetailView {
     return this.mesh?.isEnabled(false) ?? false;
   }
 
-  /** Shown with the hall's inside, built the first time it is shown after the props have loaded. */
+  /** Shown with the hall's inside; what of it is not built yet, once the props have loaded, is built at once. */
   show(on: boolean): void {
-    const props = this.deps.props();
-    if (on && props && props !== this.seen) this.build(props);
+    if (on) this.prepare(() => false);
     if (this.mesh && this.mesh.isEnabled(false) !== on) this.mesh.setEnabled(on);
   }
 
-  private build(props: CityProps): void {
-    this.seen = props;
-    const sink = new MeshSink();
-    for (const p of toWorld([...GALLERY_DETAIL, ...FRONT_SHOP_DETAIL], { x: 0, y: 0, z: 0 })) bakeRoomDetail(sink, props, p, this.deps.quality);
-    this.mesh?.dispose(false, false);
-    this.mesh = null;
-    if (sink.empty) return;
-    const m = sinkToMesh(this.deps.scene, "alchemia-goods", sink);
+  /** Bakes it on until `stop()`, asked after each model; nothing before the props have loaded or once it is made. */
+  prepare(stop: () => boolean): void {
+    const props = this.deps.props();
+    if (!props) return;
+    if (props !== this.seen) {
+      this.dispose();
+      this.seen = props;
+      this.job = new SlicedBake(toWorld([...GALLERY_DETAIL, ...FRONT_SHOP_DETAIL], { x: 0, y: 0, z: 0 }).map((p) => (sink) => bakeRoomDetail(sink, props, p, this.deps.quality)));
+    }
+    if (!this.job) return;
+    if (!this.job.ready) {
+      this.job.run(stop);
+      // The mesh of it in a frame of its own.
+      if (!this.job.ready || stop()) return;
+    }
+    const m = packedToMesh(this.deps.scene, "alchemia-goods", this.job.packed!);
+    this.job = null;
+    if (!m) return;
     m.material = this.deps.materials.get("streetProp");
-    m.isPickable = false;
-    m.freezeWorldMatrix();
     m.setEnabled(false);
     this.mesh = m;
+  }
+
+  /** Its mesh and its bake under way go; `prepare` starts anew. */
+  dispose(): void {
+    this.mesh?.dispose(false, false);
+    this.mesh = null;
+    this.job = null;
+    this.seen = null;
   }
 }

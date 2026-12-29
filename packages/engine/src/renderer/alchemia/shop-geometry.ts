@@ -2,6 +2,7 @@ import type { Vec3 } from "@seki/core";
 import { ALL_SHOP_BUILDS, type AlchemiaBox, type AlchemiaPiece, type GalleryShopDef, type GalleryShopTrade, type ShopBuild, galleryShopCeiling, galleryShopFloor, galleryShopFrame, galleryShopHead } from "@seki/sim";
 import { type BoxFace, type CityKitData, type GeometrySink, hexRgb, swatchUv } from "../city-kit-data";
 import { neonText, neonWidth } from "./neon-letters";
+import type { KitPart } from "./sliced-kit-mesh";
 
 /*
  * The gallery's shops (ADR-0093 O2) and the front's (O5) on the city kit's texture, in Alchemia's inside mesh (no mesh or
@@ -155,26 +156,32 @@ const SMALL: Readonly<Partial<Record<AlchemiaPiece["kind"], string>>> = {
 const frameOut = (s: GalleryShopDef): { x: number; z: number } => ({ x: s.front === "e" ? 1 : s.front === "w" ? -1 : 0, z: s.front === "n" ? 1 : s.front === "s" ? -1 : 0 });
 
 /**
- * The shops' names on their fascias in neon tubes, centred over their windows, as high as the fascia
+ * A shop's name on its fascia in neon tubes, centred over its window, as high as the fascia
  * allows and no wider than the window: a shut shop's sign off, a dead letter in some of the rest (§3).
  */
-export const shopSigns = (sink: GeometrySink, data: CityKitData): void => {
-  for (const { shop } of ALL_SHOP_BUILDS) {
-    if (shop.state === "vacant" || shop.sign === "") continue;
-    // The sign reads left to right for one facing the shop, whichever side its door is on.
-    const f = galleryShopFrame({ ...shop, door: undefined } as GalleryShopDef);
-    const win = shop.window ?? { u0: 0, u1: f.w };
-    const y = galleryShopFloor(shop);
-    const head = galleryShopHead(shop);
-    const band = galleryShopCeiling(shop) - (y + head);
-    const height = Math.min(band * 0.55, 0.5, (win.u1 - win.u0 - 0.5) / Math.max(0.1, neonWidth(shop.sign, 1)));
-    const foot = y + head + (band - height) / 2;
-    const mid = (win.u0 + win.u1) / 2;
-    const letters = [...shop.sign].filter((c) => c !== " ").length;
-    const dead = shop.state === "shut" ? -2 : Math.floor(placeHash({ x0: mid, x1: 0, z0: letters, z1: 0, y0: y, y1: 0 }) * letters * 3);
-    for (const s of neonText(shop.sign, height)) {
-      const off = shop.state === "shut" || s.letter === dead;
-      boxOf(sink, data, f.box(mid + s.x0, mid + s.x1, -0.06, 0, foot + s.y0, foot + s.y1), off ? "trim" : LOOK[shop.trade].sign);
-    }
+const shopSign = (sink: GeometrySink, data: CityKitData, shop: ShopBuild["shop"]): void => {
+  if (shop.state === "vacant" || shop.sign === "") return;
+  // The sign reads left to right for one facing the shop, whichever side its door is on.
+  const f = galleryShopFrame({ ...shop, door: undefined } as GalleryShopDef);
+  const win = shop.window ?? { u0: 0, u1: f.w };
+  const y = galleryShopFloor(shop);
+  const head = galleryShopHead(shop);
+  const band = galleryShopCeiling(shop) - (y + head);
+  const height = Math.min(band * 0.55, 0.5, (win.u1 - win.u0 - 0.5) / Math.max(0.1, neonWidth(shop.sign, 1)));
+  const foot = y + head + (band - height) / 2;
+  const mid = (win.u0 + win.u1) / 2;
+  const letters = [...shop.sign].filter((c) => c !== " ").length;
+  const dead = shop.state === "shut" ? -2 : Math.floor(placeHash({ x0: mid, x1: 0, z0: letters, z1: 0, y0: y, y1: 0 }) * letters * 3);
+  for (const s of neonText(shop.sign, height)) {
+    const off = shop.state === "shut" || s.letter === dead;
+    boxOf(sink, data, f.box(mid + s.x0, mid + s.x1, -0.06, 0, foot + s.y0, foot + s.y1), off ? "trim" : LOOK[shop.trade].sign);
   }
+};
+
+/** The shops' names, a part of the inside each (all in one are the biggest of them by far, G-2265). */
+export const shopSignParts = (data: CityKitData): KitPart[] => ALL_SHOP_BUILDS.map(({ shop }) => (sink) => shopSign(sink, data, shop));
+
+/** All the shops' names. */
+export const shopSigns = (sink: GeometrySink, data: CityKitData): void => {
+  for (const part of shopSignParts(data)) part(sink);
 };
