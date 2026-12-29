@@ -107,8 +107,8 @@ const boxInView = (planes: readonly Plane[], x: number, y: number, z: number): b
 };
 
 /**
- * Vehicles sharing one mesh: each is a slot of its buffers (its near and its far geometry), the
- * buffers laid out again only when their looks change or no place is left for one that comes (G-2148);
+ * Vehicles sharing one mesh: each near enough to be drawn is a slot of its buffers (its near and its far geometry), the
+ * buffers laid out again only when their looks change or no place is left for one that comes into reach (G-2148, G-2042);
  * only the versions shown are drawn. A parked car is written only when its level of detail changes. The nearest few wear their look's close-up in that look's pool.
  */
 export class Fleet {
@@ -120,7 +120,7 @@ export class Fleet {
   private readonly looks: FleetLooks;
   private mesh: Mesh | null = null;
   private dirty = false;
-  /** Came since the last frame, no place in the buffers yet. */
+  /** Came since the last frame, their geometry not looked up yet. */
   private readonly arrived = new Set<Member>();
   private readonly buffers = new FleetBuffers();
   /** Each car's rear lamps now (`update`'s), as built without. */
@@ -249,8 +249,8 @@ export class Fleet {
         this.dirty = true;
       }
     }
-    if (this.dirty) this.rebuild(kit);
-    else if (this.arrived.size > 0) this.seat(kit);
+    if (this.dirty) this.rebuild(kit, eye);
+    else this.seat(kit, eye);
     this.clock += dt;
     this.draw(kit, eye);
     this.closeUps.tick(dt);
@@ -389,23 +389,51 @@ export class Fleet {
     return gave;
   }
 
-  /** Lays out the shared buffers for the vehicles there are now. */
-  private rebuild(kit: CityKit): void {
+  /** Whether a car is near enough to be drawn: only those have a place in the buffers (G-2042). */
+  private inReach({ transform: { position: p } }: Member, eye: { x: number; z: number }): boolean {
+    return Math.hypot(p.x - eye.x, p.z - eye.z) <= VEHICLE_LOD[this.deps.quality].draw;
+  }
+
+  /** Lays out the shared buffers for the vehicles in reach now. */
+  private rebuild(kit: CityKit, eye: { x: number; z: number }): void {
     this.dirty = false;
     this.arrived.clear();
     this.closeUps.releaseAll();
-    const cars = [...this.members.values()];
-    for (const m of cars) m.pair = this.templates.of(kit, m.view);
+    const cars: Member[] = [];
+    for (const m of this.members.values()) {
+      m.pair = this.templates.of(kit, m.view);
+      m.offset = null;
+      m.shown = "none";
+      if (this.inReach(m, eye)) cars.push(m);
+    }
     this.buffers.lay(cars, () => this.mesh ?? this.createMesh(kit));
   }
 
-  /** The cars that came since the last frame take places among the others (G-2148); all are laid out again when there is none for one. */
-  private seat(kit: CityKit): void {
-    for (const m of this.arrived) {
-      m.pair = this.templates.of(kit, m.view);
-      if (!this.mesh || !this.buffers.fit(m)) return this.rebuild(kit);
-    }
+  /**
+   * The cars that came into reach since the last frame take places among the others (G-2148). One that went out of it keeps
+   * its own till another needs it, so a car on the edge is not written each time; all in reach are laid out again only when
+   * there is none even then.
+   */
+  private seat(kit: CityKit, eye: { x: number; z: number }): void {
+    for (const m of this.arrived) m.pair = this.templates.of(kit, m.view);
     this.arrived.clear();
+    for (const m of this.members.values()) {
+      if (!m.pair || m.offset !== null || !this.inReach(m, eye)) continue;
+      if (this.mesh && (this.buffers.fit(m) || (this.freeFar(eye) && this.buffers.fit(m)))) continue;
+      return this.rebuild(kit, eye);
+    }
+  }
+
+  /** The places of the cars out of reach are free again; whether there was one. */
+  private freeFar(eye: { x: number; z: number }): boolean {
+    let freed = false;
+    for (const m of this.members.values()) {
+      if (m.offset === null || this.inReach(m, eye)) continue;
+      this.buffers.leave(m);
+      m.shown = "none";
+      freed = true;
+    }
+    return freed;
   }
 
   private createMesh(kit: CityKit): Mesh {
