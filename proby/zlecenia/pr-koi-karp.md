@@ -1,6 +1,6 @@
 Pod `?look=full` nad szyldem Neon Koi wisi karp z blachy i neonowych rurek, który powoli rusza ogonem i płetwami. Od zmierzchu do świtu, co 45 do 75 s, wypływa z niego hologramowa ryba. Przez 14 s płynie nad deptak, zawraca przed kliniką i rozsypuje się w łuski światła, a jej poświata idzie po ścianach i mokrym bruku. W pauzie ryba stoi. W dzień jest sama rzeźba. ADR-0143 P4, porcja koi-karp; zwykła gra bez zmian. Dźwięku nie ma.
 
-**Przelot przyjęty przez użytkownika 29.12** po filmach z deptaka i z dachu; wersja po drobnych poprawkach wysłana przed scaleniem.
+**Przelot przyjęty przez użytkownika 29.12** po filmach z deptaka i z dachu.
 
 **Dowód**
 - Mutacje na GitHubie: 202 z 203 zgodne, ostatnią zamknął potem test sprawdzony lokalnie (`S/karp-mut3/mutate.txt`). Po kontroli: zdjęcie szyldu (nowa gra) nie zabiera ścianom wspólnego materiału, 4 z 4 (`S/karp-r2-mut/`).

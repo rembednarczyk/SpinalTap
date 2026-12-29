@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/wall-town.ts b/packages/engine/src/npr/wall-town.ts
-index d8e19d59e..7c1da1804 100644
+index d8e19d59e..adb0e8505 100644
 --- a/packages/engine/src/npr/wall-town.ts
 +++ b/packages/engine/src/npr/wall-town.ts
 @@ -14,7 +14,7 @@ export const TOWN_WEAR = {
@@ -11,9 +11,14 @@ index d8e19d59e..7c1da1804 100644
    /** The weights of the noises of 11 m, of 2.7 m and of 0.9 m: the last one frays the edge. */
    weight: [0.66, 0.28, 0.06],
    /** Where it goes first (m from the wall's end, from the drainpipe, under the cornice, up from the foot), and how much a corner of a sill counts. */
-@@ -33,11 +33,11 @@ export const TOWN_WEAR = {
-   /** The runs of water under the cornice: how much of them, on a phone, how far down (m, and more by the noise). */
-   runs: { much: 0.42, phone: 0.3, long: [0.9, 1.6] },
+@@ -30,14 +30,14 @@ export const TOWN_WEAR = {
+   crack: { dark: 0.5, from: [-0.17, -0.07] },
+   /** The damp: at state 0, more of it for a whole of the state, and at the most. */
+   damp: [0.16, 0.2, 0.5],
+-  /** The runs of water under the cornice: how much of them, on a phone, how far down (m, and more by the noise). */
+-  runs: { much: 0.42, phone: 0.3, long: [0.9, 1.6] },
++  /** The runs of water under the cornice: how much of them, how far down (m, and more by the noise); none on a phone. */
++  runs: { much: 0.42, long: [0.9, 1.6] },
    /** Rubbed paint: how light, its share on the open wall and more of it at the corners and the foot. */
 -  rub: [0.32, 0.08, 0.34],
 +  rub: [0.26, 0.06, 0.34],
@@ -26,7 +31,20 @@ index d8e19d59e..7c1da1804 100644
  } as const;
  
  const T = TOWN_WEAR;
-@@ -100,7 +100,7 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+@@ -75,7 +75,12 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+   float fine = max(px.x, px.y);
+   vec4 s1 = ${tex(`q / ${f(W.brick.size[0])}`)};
+   vec4 s2 = ${tex(`q / ${f(W.brick.size[1])}`)};
++#ifdef ${WORN_LITE}
++  // A phone has the foot's damp and what is bare, no runs of water: a third of the reads less.
++  float runs = 0.5;
++#else
+   float runs = ${tex(`q / vec2(${two(W.streak.size)})`)}.g;
++#endif
+ 
+   // Where on the wall: from its end, its pipe, the cornice, the glass (m).
+   float ground = storey * 1.25;
+@@ -100,7 +105,7 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
    float eaves = 1.0 - smoothstep(${two(T.eaves)}, top);
    float foot = 1.0 - smoothstep(${two(T.foot)}, q.y);
    float sill = under > 0.0 && under < 0.7 ? (1.0 - smoothstep(0.1, 0.45, abs(side))) * (1.0 - smoothstep(0.2, 0.7, under)) : 0.0;
@@ -35,7 +53,26 @@ index d8e19d59e..7c1da1804 100644
    if (low && shop > 0.5) place *= ${f(T.loss.shop)};
  
    float noise = ${f(T.weight[0])} * s1.r + ${f(T.weight[1])} * s2.g;
-@@ -156,7 +156,7 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+@@ -129,15 +134,15 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+   float damp = 0.35 * (1.0 - smoothstep(0.0, ${f(W.damp.haze)}, level)) + 0.65 * (1.0 - smoothstep(${two(W.damp.edge)}, level));
+   float by = beside + (s2.g - 0.5) * 0.35;
+   damp = max(damp, 0.4 * (1.0 - smoothstep(0.1, ${f(W.damp.pipeHaze)}, by)) + 0.6 * (1.0 - smoothstep(${two(W.damp.pipeEdge)}, by)));
++#ifndef ${WORN_LITE}
+   float past = side - ${f(W.damp.sillOff)} + (0.6 * s2.g + 0.4 * runs - 0.5) * ${f(2 * W.damp.sillWander)};
+   damp = max(damp, 0.7 * smoothstep(0.0, 0.1, under) * (1.0 - smoothstep(0.2, ${f(W.damp.sillLong[1])}, under + 0.8 * (s2.r - 0.5))) * (1.0 - smoothstep(0.03, ${f(W.damp.sillWide)}, abs(past))) * step(under, 3.0));
++#endif
+   damp *= wet;
+   vec3 k = 1.0 - damp * vec3(${two(W.damp.tint)});
++#ifndef ${WORN_LITE}
+   // The runs of water under the cornice.
+   float drip = smoothstep(${f(W.streak.from)}, ${f(W.streak.to)}, runs) * (1.0 - smoothstep(0.35 * ${f(T.runs.long[0])}, ${f(T.runs.long[0])} + ${f(T.runs.long[1])} * s2.r, top)) * min(state, 1.5);
+-#ifdef ${WORN_LITE}
+-  k *= mix(vec3(1.0), vec3(${two(W.streak.tint)}), ${f(T.runs.phone)} * drip);
+-#else
+   k *= mix(vec3(1.0), vec3(${two(W.streak.tint)}), ${f(T.runs.much)} * drip);
+   // The paint rubbed off in strokes, by the corners and the foot.
+   float rubbed = coatLaid(coatRead(q / 3.7 + 1.7 * house + 0.37), clamp((${f(T.rub[1])} + ${f(T.rub[2])} * max(max(corner, foot), sill)) * min(state, 1.5), 0.0, 0.9));
+@@ -156,7 +161,7 @@ vec3 townWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
      k = mix(k, vec3(chip), off);
      float rod = abs(fract(q.y / ${f(T.slab.rod)} + house) - 0.5) * ${f(T.slab.rod)};
      rust = off * smoothstep(0.012, 0.03, inside) * (1.0 - smoothstep(0.011, 0.011 + fine, rod));
@@ -44,3 +81,110 @@ index d8e19d59e..7c1da1804 100644
      run = max(run, smoothstep(0.62 - 0.07 * state, 0.75, s2.r) * (1.0 - smoothstep(0.03, 0.1, upright)));
      rust = max(rust, ${f(T.slab.cover)} * run * step(0.02, open)) * seen;
    }
+diff --git a/packages/engine/test/facade2077-inserts.test.ts b/packages/engine/test/facade2077-inserts.test.ts
+index 7f16d8295..7f9e80372 100644
+--- a/packages/engine/test/facade2077-inserts.test.ts
++++ b/packages/engine/test/facade2077-inserts.test.ts
+@@ -362,7 +362,7 @@ describe("the marks of a worn wall", () => {
+     expect(alphas.filter((a) => codes.has(a))).toHaveLength(4 * runs);
+   });
+ 
+-  it("are on no house off the table and on no monument, and on none without the fronts", () => {
++  it("off the table are the city's own alone, none on a monument, and none without the fronts", () => {
+     const { frames } = clinicCell();
+     const others = frames.filter((f) => !designOf(f));
+     const [sink, far, plain] = [new MeshSink(), new MeshSink(), new MeshSink()];
+@@ -371,7 +371,7 @@ describe("the marks of a worn wall", () => {
+     planFarSolids(plain, frames, false);
+     for (const s of [sink, far, plain]) {
+       expect(s.vertexCount).toBeGreaterThan(500);
+-      for (let i = 0; i < s.vertexCount; i++) expect(s.uvs2[2 * i + 1]!).toBeLessThan(WORN_MARK);
++      for (let i = 0; i < s.vertexCount; i++) if (s === plain || !(s.colors[4 * i + 3]! > 0.9865 && s.colors[4 * i + 3]! < 0.9995)) expect(s.uvs2[2 * i + 1]!).toBeLessThan(WORN_MARK);
+     }
+     const before = [...sink.uvs2];
+     wornWalls(sink, 0, others[0]!);
+diff --git a/packages/engine/test/facade2077.test.ts b/packages/engine/test/facade2077.test.ts
+index 9ee720242..c5f229ebd 100644
+--- a/packages/engine/test/facade2077.test.ts
++++ b/packages/engine/test/facade2077.test.ts
+@@ -461,6 +461,17 @@ describe("the fronts' share of the mesh and the light (ADR-0143, P3a)", () => {
+ /** Everything a mesh holds, as text: two meshes are the same or not. */
+ const meshText = (s: MeshSink): string => JSON.stringify([s.positions, s.normals, s.colors, s.uvs, s.uvs2, s.indices]);
+ 
++/** The same without the marks of the city's worn walls (`town-walls.ts`): over the style, and in the alpha. */
++const unworn = (s: MeshSink): string => {
++  const out = new MeshSink(s);
++  for (let i = 0; i < out.vertexCount; i++) if (out.colors[4 * i + 3]! > 0.9865 && out.colors[4 * i + 3]! < 0.9995) {
++    out.colors[4 * i + 3] = 1;
++    out.uvs2[2 * i + 1] = s.uvs2[2 * i + 1]! % WORN_MARK;
++  }
++  out.uvs2.forEach((x, i) => (out.uvs2[i] = Math.round(x * 1e6) / 1e6));
++  return meshText(out);
++};
++
+ describe("the fronts in their cell (ADR-0143, P3a)", () => {
+   const plan = (frames: readonly FacadeFrame[], over: Overhead | null) => {
+     const slots: PropSlot[] = [];
+@@ -470,22 +481,22 @@ describe("the fronts in their cell (ADR-0143, P3a)", () => {
+     return { sink: near, slots };
+   };
+ 
+-  it("are off unless asked for, and change no building off their table", () => {
++  it("are off unless asked for, and change no building off their table but the marks of its wear", () => {
+     const { frames, over } = clinicCell();
+     const others = frames.filter((f) => !designOf(f));
+     expect(others.length).toBeGreaterThan(15);
+-    expect(meshText(plan(others, over).sink)).toBe(meshText(plan(others, null).sink));
++    expect(unworn(plan(others, over).sink)).toBe(unworn(plan(others, null).sink));
+     const far = (fs: readonly FacadeFrame[], on?: boolean) => {
+       const sink = new MeshSink();
+       planFarSolids(sink, fs, on);
+-      return meshText(sink);
++      return unworn(sink);
+     };
+     expect(far(others, true)).toBe(far(others));
+     // A building with a doorway of the game off the table: its windows start at the doorway, near and far, as before.
+     const clinic = clinicCell().fronts.find((x) => x.d.id === "w67499277")!.f;
+     const stranger = [{ ...clinic, b: { ...clinic.b, look: clinic.b.look ^ 1 } }];
+     expect(designOf(stranger[0]!)).toBeNull();
+-    expect(meshText(plan(stranger, over).sink)).toBe(meshText(plan(stranger, null).sink));
++    expect(unworn(plan(stranger, over).sink)).toBe(unworn(plan(stranger, null).sink));
+     expect(far(stranger, true)).toBe(far(stranger));
+     // The far block keeps the near one's windows: they run on past the doorways of the clinic and Neon Koi.
+     expect(far(frames, true)).not.toBe(far(frames));
+diff --git a/packages/engine/test/wall-worn-pixel.test.ts b/packages/engine/test/wall-worn-pixel.test.ts
+index 7f7708115..15a6a836b 100644
+--- a/packages/engine/test/wall-worn-pixel.test.ts
++++ b/packages/engine/test/wall-worn-pixel.test.ts
+@@ -4,6 +4,7 @@ import { NEON, NEON_GLSL } from "../src/npr/neon-look";
+ import { FACADE_GLSL } from "../src/npr/toon-city";
+ import { TOON_FRAGMENT } from "../src/npr/toon-shader";
+ import { WORN, WORN_LITE } from "../src/npr/wall-wear";
++import { townAlpha } from "../src/npr/town-mark";
+ import { WORN_MARK, wallAlpha } from "../src/npr/worn-mark";
+ import { trimMeta, wallMeta } from "../src/renderer/mapcity/facade-frame";
+ import { type Value, functionText, glslProgram } from "./glsl-functions";
+@@ -75,9 +76,11 @@ describe("a worn wall in the picture", () => {
+ 
+   it("keeps the city's streaks, sills and patches off a worn wall, for it has its own", () => {
+     const paint = glslProgram([/* the noise it reads */ "float vnoise(vec2 p) {\n  return 1.0;\n}\nfloat hash(vec2 p) {\n  return 0.5;\n}\n", ...["float facadeMaterial(", "void facadeDecode(", "float facadeWindow(", "vec3 facadePaint("].map((s) => functionText(FACADE_GLSL, s))].join("\n"), ["FACADE", WORN]);
+-    const at = (meta: readonly number[], y: number) => (paint.call("facadePaint", [[0.5, 0.5, 0.5], [3, y], [...meta], [0, 0, 1], [3, y, 0], 5]).value as number[])[0]!;
++    const at = (meta: readonly number[], y: number, alpha = 0.93) => (paint.call("facadePaint", [[0.5, 0.5, 0.5], [3, y], [...meta], [0, 0, 1], [3, y, 0], 5], { vColor: [1, 1, 1, alpha] }).value as number[])[0]!;
+     expect(at(WORN_META, 7)).toBe(0.5);
+     expect(at([X, Y], 7)).toBeLessThan(0.5);
++    // A house without such a front keeps the city's own under its wear.
++    expect(at(WORN_META, 7, townAlpha(1, "plaster", 3))).toBe(at([X, Y], 7));
+     // The dark of the plinth stays; a pane of the superstructures is none of them.
+     expect(at(WORN_META, 0.5)).toBeCloseTo(0.35, 6);
+     expect(at([X, Y + 4096], 7)).toBeLessThan(0.5);
+@@ -109,8 +112,8 @@ describe("what goes by the marks of a wall", () => {
+     const program = (defines: readonly string[]) => glslProgram(parts + NEON_GLSL, [NEON, "FACADE", WORN, ...defines], { texture: (): Value => [0, 0, 0, 0] });
+     const [full, lite] = [program([]), program([WORN_LITE])];
+     // Beside a window's jamb: 6 cm off the pane, which ends at 0.7 of a bay of 3 m.
+-    const at = (p: typeof full, meta: readonly number[], dist: number) => p.call("neonStucco", [[2.16, 5.3], [...meta], [0, 0, 1], dist], { neonField: 0, neonAt: [0, 12, 0, 1] }).value as number;
++    const at = (p: typeof full, meta: readonly number[], dist: number, alpha = 0.93) => p.call("neonStucco", [[2.16, 5.3], [...meta], [0, 0, 1], dist], { neonField: 0, neonAt: [0, 12, 0, 1], vColor: [1, 1, 1, alpha] }).value as number;
+     expect([at(full, WORN_META, 17), at(full, WORN_META, 29), at(full, WORN_META, 41)]).toEqual([0, expect.closeTo(0.5, 6), 1]);
+-    expect([at(full, [X, Y], 5), at(lite, WORN_META, 5)]).toEqual([1, 1]);
++    expect([at(full, [X, Y], 5), at(lite, WORN_META, 5), at(full, WORN_META, 5, townAlpha(1, "plaster", 3))]).toEqual([1, 1, 1]);
+   });
+ });

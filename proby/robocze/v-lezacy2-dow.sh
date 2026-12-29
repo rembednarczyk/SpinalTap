@@ -1,0 +1,2 @@
+export VITEST_MAX_WORKERS=2
+cd /tmp/claude-0/s/999399459739/scratchpad/v-lezacy2-base && cp ../v-lezacy2-wt/packages/engine/test/{lying-jump,leg-skin,boots-cast}.test.ts packages/engine/test/ && timeout 400 pnpm exec vitest run packages/engine/test/lying-jump.test.ts packages/engine/test/leg-skin.test.ts packages/engine/test/boots-cast.test.ts --reporter=json --outputFile=/tmp/claude-0/s/999399459739/scratchpad/v-lezacy2-dow-przed.json > /tmp/claude-0/s/999399459739/scratchpad/v-lezacy2-dow1.log 2>&1

@@ -1,0 +1,328 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "44a80f1d6b585d208b2506b91ea553fbbababc43",
+ "baseline": {
+  "files": 5,
+  "tests": 40,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "16 bitów także dla 65536 wierzchołków",
+   "file": "packages/engine/src/renderer/dressing.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/sink-data.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sink-data.test.ts > a sink's data in typed arrays (G-2042) is what the sink holds as the card takes it, 16-bit indices for up to 65535 vertices: AssertionError: expected Uint16Array[ 0, 1, 65535 ] to deeply equal Uint32Array[ 0, 1, 65535 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "559b4eeba8f4d8f1"
+  },
+  {
+   "name": "brak miejsca od razu układa flotę od nowa",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a fleet far longer than she sees (G-2042) walked along, takes its cars in turn into the buffers that are there, and shows what one laid out there shows: AssertionError: the buffers that were there: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "7902242164951ac8"
+  },
+  {
+   "name": "zapas ćwierci floty",
+   "file": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 30,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) a fleet of 1 has room to spare for 8 of its largest: AssertionError: expected { cars: 8, share: 0.25 } to deeply equal { cars: 8, share: 0.5 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "61d0bf9e77187219"
+  },
+  {
+   "name": "dressing.ts:26 warunek 2",
+   "file": "packages/engine/src/renderer/dressing.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/sink-data.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sink-data.test.ts > a sink's data in typed arrays (G-2042) is what the sink holds as the card takes it, 16-bit indices for up to 65535 vertices: AssertionError: expected Uint16Array[ 0, 1, 65535 ] to deeply equal Uint32Array[ 0, 1, 65535 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "9edc65354235f1cd"
+  },
+  {
+   "name": "spring-bones.ts:310 działanie",
+   "file": "packages/engine/src/renderer/spring-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 30,
+    "failedFiles": [
+     "packages/engine/test/spring-bones-same.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/spring-bones-same.test.ts > SpringBones: shared collider centres give the old turns (ADR-0079 E3b) to the bit over 300 steps, through a teleport and with spheres on the plait itself: AssertionError: expected 1 to be -1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "cfd21b67a7999e2c"
+  },
+  {
+   "name": "vehicle-fleet.ts:394 wynik",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 30,
+    "failedFiles": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-fleet-rooms.test.ts > a car that comes to a fleet or goes from it (G-2148) sends its own geometry and no other's, into the buffers that are there: TypeError: Cannot read properties of null (reading 'getVertexBuffer')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "e1ec0bbca1df674e"
+  },
+  {
+   "name": "vehicle-fleet.ts:431 warunek",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 40,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/vehicle-fleet-rooms.test.ts"
+   ],
+   "key": "55fe6a2b83a87414"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2042: dane siatek miasta w tablicach typowanych, atlas nazw raz na klatkę, sprężyny bez tablicy na kulę, jeden tekst shadera, bufory floty tylko dla aut w zasięgu",
+  "mutacje": [
+   {
+    "nazwa": "16 bitów także dla 65536 wierzchołków",
+    "plik": "packages/engine/src/renderer/dressing.ts",
+    "tekst": "sink.vertexCount > 65535 ?",
+    "zamiana": "sink.vertexCount > 65536 ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "brak miejsca od razu układa flotę od nowa",
+    "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+    "tekst": "(this.buffers.fit(m) || (this.freeFar(eye) && this.buffers.fit(m)))",
+    "zamiana": "this.buffers.fit(m)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zapas ćwierci floty",
+    "plik": "packages/engine/src/renderer/vehicle-fleet-buffers.ts",
+    "tekst": "cars: 8, share: 0.5",
+    "zamiana": "cars: 8, share: 0.25",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dressing.ts:26 warunek 2",
+    "plik": "packages/engine/src/renderer/dressing.ts",
+    "tekst": "sink.vertexCount > 65535",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/dressing.ts:26 sink.vertexCount > 65535 → false",
+     "symbol": "sinkData"
+    }
+   },
+   {
+    "nazwa": "spring-bones.ts:310 działanie",
+    "plik": "packages/engine/src/renderer/spring-bones.ts",
+    "tekst": "      const x = end.x - centre.x;",
+    "zamiana": "      const x = end.x + centre.x;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/spring-bones.ts:310 - → +",
+     "symbol": "SpringBones"
+    }
+   },
+   {
+    "nazwa": "vehicle-fleet.ts:394 wynik",
+    "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+    "tekst": "Math.hypot(p.x - eye.x, p.z - eye.z) <= VEHICLE_LOD[this.deps.quality].draw",
+    "zamiana": "!(Math.hypot(p.x - eye.x, p.z - eye.z) <= VEHICLE_LOD[this.deps.quality].draw)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/vehicle-fleet.ts:394 Math.hypot(p.x - eye.x, p.z - eye.z) <= VEHICLE_LOD[this.deps.quality]… → !(Math.hypot(p.x - eye.x, p.z - eye.z) <= VEHICLE_LOD[this.deps.qualit…",
+     "symbol": "Fleet"
+    }
+   },
+   {
+    "nazwa": "vehicle-fleet.ts:431 warunek",
+    "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+    "tekst": "      if (m.offset === null || this.inReach(m, eye)) continue;",
+    "zamiana": "      if (false || this.inReach(m, eye)) continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/vehicle-fleet-rooms.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/vehicle-fleet.ts:431 m.offset === null → false",
+     "symbol": "Fleet"
+    }
+   }
+  ]
+ }
+}
