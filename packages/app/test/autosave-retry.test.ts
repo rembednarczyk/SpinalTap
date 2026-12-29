@@ -18,17 +18,19 @@ const make = (write: () => Promise<void>) => {
   let sim = { tick: 1000, district: "targ" } as unknown as Simulation;
   const bus = new EventBus<DomainEvents>();
   const writes = vi.fn(write);
-  const view = { saved: vi.fn(), failed: vi.fn(), held: vi.fn() };
+  const view = { saved: vi.fn(), failed: vi.fn(), held: vi.fn(), damaged: vi.fn() };
+  const state = { broken: false, enabled: true };
   const thisGame = () => {
     const was = sim;
     return () => sim === was;
   };
-  const autosave = new AutosaveController({ bus, sim: () => sim, thisGame, enabled: () => true, safe: () => true, airborne: () => false, broken: () => false, write: writes, view });
+  const autosave = new AutosaveController({ bus, sim: () => sim, thisGame, enabled: () => state.enabled, safe: () => true, airborne: () => false, broken: () => state.broken, write: writes, view });
   autosave.reset();
   /** Steps the game on by `ticks` at once, as a step loop reaching that tick would. */
   const play = async (ticks: number) => {
     (sim as { tick: number }).tick += ticks;
     autosave.step();
+    autosave.drawn(true);
     await settle();
   };
   /** Another game under the same controller: a load or a new game. */
@@ -36,7 +38,7 @@ const make = (write: () => Promise<void>) => {
     sim = { tick, district: "targ" } as unknown as Simulation;
     autosave.reset();
   };
-  return { autosave, bus, writes, view, play, newGame, hide: async () => (autosave.hidden(), settle()) };
+  return { autosave, state, bus, writes, view, play, newGame, hide: async () => (autosave.hidden(), settle()) };
 };
 
 const FULL = new Error("quota exceeded");
@@ -44,6 +46,29 @@ let broken = false;
 const maybe = () => (broken ? Promise.reject(FULL) : Promise.resolve());
 beforeEach(() => void (broken = true));
 afterEach(() => vi.restoreAllMocks());
+
+describe("the page hidden before the picture of what asked for the save (G-2190)", () => {
+  it.each(["quest-step", "quest", "contract", "district", "interior"] as const)("%s: written at that picture", async (trigger) => {
+    broken = false;
+    const g = make(maybe);
+    g.autosave.drawn(true);
+    g.autosave.request(trigger);
+    await g.hide();
+    expect(g.writes).toHaveBeenCalledTimes(0);
+    g.autosave.drawn(true);
+    await settle();
+    expect(g.writes).toHaveBeenCalledTimes(1);
+  });
+
+  it("the interval changes nothing in the picture: the page hiding writes at once", async () => {
+    broken = false;
+    const g = make(maybe);
+    g.autosave.drawn(true);
+    g.autosave.request("interval");
+    await g.hide();
+    expect(g.writes).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe("an autosave that failed (G-1881)", () => {
   it("keeps its trigger and tries again after the retry time, not before; one that worked is not repeated", async () => {
@@ -184,6 +209,48 @@ describe("an autosave that failed (G-1881)", () => {
     await g.play(1);
     expect(g.writes).toHaveBeenCalledTimes(2);
     expect(g.view.failed).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("a game an error may have damaged (G-2180, G-2190)", () => {
+  it("held back: told once per interval, and at once in another game that is damaged too", async () => {
+    const g = make(() => Promise.resolve());
+    g.state.broken = true;
+    g.autosave.request("quest");
+    await g.play(1);
+    expect(g.view.held).toHaveBeenCalledTimes(1);
+    await g.play(AUTOSAVE_INTERVAL_TICKS - 1);
+    expect(g.view.held).toHaveBeenCalledTimes(1);
+    g.newGame(5000);
+    g.autosave.request("quest");
+    await g.play(1);
+    expect(g.view.held).toHaveBeenCalledTimes(2);
+    expect(g.writes).not.toHaveBeenCalled();
+  });
+
+  it("with autosave off: told once in the game, at the first step after, and never of a hold", async () => {
+    const g = make(() => Promise.resolve());
+    g.state.enabled = false;
+    await g.play(1);
+    expect(g.view.damaged).not.toHaveBeenCalled();
+    g.state.broken = true;
+    await g.play(1);
+    expect(g.view.damaged).toHaveBeenCalledTimes(1);
+    await g.play(AUTOSAVE_INTERVAL_TICKS * 2);
+    expect(g.view.damaged).toHaveBeenCalledTimes(1);
+    expect(g.view.held).not.toHaveBeenCalled();
+    g.newGame(5000);
+    await g.play(1);
+    expect(g.view.damaged).toHaveBeenCalledTimes(2);
+  });
+
+  it("with autosave on: only of the hold", async () => {
+    const g = make(() => Promise.resolve());
+    g.state.broken = true;
+    g.autosave.request("quest");
+    await g.play(1);
+    expect(g.view.damaged).not.toHaveBeenCalled();
+    expect(g.view.held).toHaveBeenCalledTimes(1);
   });
 });
 

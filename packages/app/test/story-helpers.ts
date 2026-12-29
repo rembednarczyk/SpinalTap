@@ -108,6 +108,7 @@ export const withKaitoPistol = (d: DomainState): DomainState => {
 export const steps = (s: GameSession, n: number, input: InputFrame = EMPTY_INPUT) => {
   for (let i = 0; i < n; i++) s.step(input);
   s.render(0);
+  s.pictureDrawn();
 };
 
 /**

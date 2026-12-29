@@ -125,3 +125,23 @@ describe("the job's card over the conversation (G-1116)", () => {
     expect(dismissDebrief).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("the card's text longer than the card (G-2182)", () => {
+  /** jsdom has no layout: the text's height and what of it is in view. */
+  const long = (body: HTMLElement) => {
+    Object.defineProperties(body, { scrollHeight: { value: 300 }, clientHeight: { value: 100 } });
+    return body;
+  };
+
+  it("takes the focus and is read by the arrows, a pad's too", () => {
+    const { store } = mount();
+    act(() => patchUi(store, { controlBlocked: true }));
+    const body = long(screen.getByTestId("debrief").querySelector<HTMLElement>(".debrief__body")!);
+    fireEvent.keyDown(window, { key: "ArrowDown", code: "ArrowDown" });
+    expect(document.activeElement).toBe(body);
+    expect(body.scrollTop).toBeGreaterThan(0);
+    const { scrollTop } = body;
+    fireEvent.keyDown(body, { key: "ArrowDown", code: "ArrowDown" });
+    expect(body.scrollTop).toBeGreaterThan(scrollTop);
+  });
+});

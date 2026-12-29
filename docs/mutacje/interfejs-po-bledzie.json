@@ -1,0 +1,635 @@
+{
+ "opis": "Granice błędu interfejsu, autozapis po błędzie obrazu i polecenia (G-2190), strzałki do komunikatu z okien z własnymi klawiszami (G-2191)",
+ "testy": [
+  "packages/app/test/ui-part-session.test.tsx",
+  "packages/app/test/panel-keys-ui.test.tsx",
+  "packages/app/test/broken-command-session.test.ts",
+  "packages/app/test/broken-step-session.test.ts",
+  "packages/app/test/autosave-retry.test.ts",
+  "packages/app/test/game-stop.test.tsx",
+  "packages/ui/test/debrief-over-dialogue.test.tsx"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "G-2190: próby części: 2",
+   "plik": "packages/ui/src/parts/part.tsx",
+   "tekst": "PART_RETRIES = 3;",
+   "zamiana": "PART_RETRIES = 2;",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: próby części: 9",
+   "plik": "packages/ui/src/parts/part.tsx",
+   "tekst": "PART_RETRIES = 3;",
+   "zamiana": "PART_RETRIES = 9;",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: odstęp prób ×0,5",
+   "plik": "packages/ui/src/parts/part.tsx",
+   "tekst": "PART_RETRY_MS = 1000;",
+   "zamiana": "PART_RETRY_MS = 500;",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: odstęp prób ×3",
+   "plik": "packages/ui/src/parts/part.tsx",
+   "tekst": "PART_RETRY_MS = 1000;",
+   "zamiana": "PART_RETRY_MS = 3000;",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: okno, które padło, się nie zamyka",
+   "plik": "packages/ui/src/parts/part.tsx",
+   "tekst": "      onFail();\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: okno nie wraca po zamknięciu",
+   "plik": "packages/ui/src/parts/part.tsx",
+   "tekst": "(another || up !== this.failedUp)",
+   "zamiana": "another",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: nowa gra nie oddaje prób",
+   "plik": "packages/ui/src/parts/part.tsx",
+   "tekst": "    if (another) this.retries = 0;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: nowa gra nie rysuje części od nowa",
+   "plik": "packages/ui/src/parts/part.tsx",
+   "tekst": "(another || up !== this.failedUp)",
+   "zamiana": "(up !== this.failedUp)",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: okno liczy próby",
+   "plik": "packages/ui/src/parts/part.tsx",
+   "tekst": "    if (up) return;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: przeładowanie zamiast ekranu od razu",
+   "plik": "packages/ui/src/parts/part.tsx",
+   "tekst": "return over && children ?",
+   "zamiana": "return children ?",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: przeładowanie zostaje po ekranie",
+   "plik": "packages/ui/src/parts/part.tsx",
+   "tekst": "return over && children ?",
+   "zamiana": "return over ?",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: tytuł bez przeładowania",
+   "plik": "packages/ui/src/game-ui.tsx",
+   "tekst": "<Part id=\"title\" instead={stopped}>",
+   "zamiana": "<Part id=\"title\">",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: ekwipunek: karta w magazynie zostaje",
+   "plik": "packages/app/src/session-screen.ts",
+   "tekst": "    patchUi(ui, characterTabState(null));\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: komunikaty zostają",
+   "plik": "packages/app/src/session-screen.ts",
+   "tekst": "toasts: (_c, ui) => patchUi(ui, { toasts: [] }),",
+   "zamiana": "toasts: null,",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: pauza nie wraca do gry",
+   "plik": "packages/app/src/session-screen.ts",
+   "tekst": "pause: (_c, _ui, resume) => resume(),",
+   "zamiana": "pause: null,",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: włamanie bez oddania sterowania",
+   "plik": "packages/app/src/session-screen.ts",
+   "tekst": "    c.hack.closeSilently();\n    c.focus.settle();",
+   "zamiana": "    c.hack.closeSilently();",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: scena wraca przy każdym kroku",
+   "plik": "packages/app/src/session-loop.ts",
+   "tekst": "this.deps.controllers().dialogue.isUndrawn(scene) || ",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: rozmowa pod kartą nie zamyka się",
+   "plik": "packages/app/src/controllers/dialogue-controller.ts",
+   "tekst": "    this.interrupt();\n    this.end();",
+   "zamiana": "    this.closeDialogue();",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: wpis w konsoli ×0,5",
+   "plik": "packages/app/src/crash-watch.ts",
+   "tekst": "if (at - last < CRASH_NOTICE_MS) return;\n    last = at;",
+   "zamiana": "if (at - last < CRASH_NOTICE_MS / 2) return;\n    last = at;",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: wpis w konsoli ×3",
+   "plik": "packages/app/src/crash-watch.ts",
+   "tekst": "if (at - last < CRASH_NOTICE_MS) return;\n    last = at;",
+   "zamiana": "if (at - last < CRASH_NOTICE_MS * 3) return;\n    last = at;",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: zatrzymana gra zapisuje",
+   "plik": "packages/app/src/controllers/compose.ts",
+   "tekst": "ui.getState().stopped === null && ",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/broken-step-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: polecenia bez pilnowania",
+   "plik": "packages/app/src/intents.ts",
+   "tekst": "...commands(run, { ...part<PartIntents>(parts, PARTS), ...gameIntents(c, sim) }),",
+   "zamiana": "...part<PartIntents>(parts, PARTS), ...gameIntents(c, sim),",
+   "testy": [
+    "packages/app/test/broken-command-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: podgląd liczony jako polecenie",
+   "plik": "packages/app/src/intents.ts",
+   "tekst": "  ...pageIntents(c),\n",
+   "zamiana": "  ...commands(run, pageIntents(c)),\n",
+   "testy": [
+    "packages/app/test/broken-command-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: przerwana gra liczona po podmianie",
+   "plik": "packages/app/src/session-loop.ts",
+   "tekst": "this.failed = simulation;",
+   "zamiana": "this.failed = this.deps.sim();",
+   "testy": [
+    "packages/app/test/broken-step-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: komunikat bez autozapisu przy każdym kroku",
+   "plik": "packages/app/src/controllers/autosave-controller.ts",
+   "tekst": "if (this.heldTick === null && !this.deps.enabled()",
+   "zamiana": "if (!this.deps.enabled()",
+   "testy": [
+    "packages/app/test/autosave-retry.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: komunikat bez autozapisu także z autozapisem",
+   "plik": "packages/app/src/controllers/autosave-controller.ts",
+   "tekst": "if (this.heldTick === null && !this.deps.enabled() && this.deps.broken())",
+   "zamiana": "if (this.heldTick === null && this.deps.broken())",
+   "testy": [
+    "packages/app/test/autosave-retry.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: komunikat bez autozapisu bez błędu",
+   "plik": "packages/app/src/controllers/autosave-controller.ts",
+   "tekst": "!this.deps.enabled() && this.deps.broken()",
+   "zamiana": "!this.deps.enabled()",
+   "testy": [
+    "packages/app/test/autosave-retry.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: odstęp komunikatów przechodzi do nowej gry",
+   "plik": "packages/app/src/controllers/autosave-controller.ts",
+   "tekst": "    this.heldTick = null;\n    this.district",
+   "zamiana": "    this.district",
+   "testy": [
+    "packages/app/test/autosave-retry.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: treść karty nie przewija się",
+   "plik": "packages/ui/src/hud/contract-card.tsx",
+   "tekst": " data-pad-scroll tabIndex={-1}",
+   "zamiana": "",
+   "testy": [
+    "packages/ui/test/debrief-over-dialogue.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2191: komunikat nie bierze Enter",
+   "plik": "packages/ui/src/menus/use-screen-nav.ts",
+   "tekst": "  if (PRESS.has(e.code)) {",
+   "zamiana": "  if (false as boolean) {",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2191: strzałki pod komunikatem idą do okna",
+   "plik": "packages/ui/src/menus/use-screen-nav.ts",
+   "tekst": "  } else if (taken && DIRECTIONS[e.code] && !activeRegion()) {",
+   "zamiana": "  } else if (false as boolean) {",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2191: strzałki w grze biorą komunikat",
+   "plik": "packages/ui/src/menus/use-screen-nav.ts",
+   "tekst": "  } else if (taken && DIRECTIONS[e.code]",
+   "zamiana": "  } else if (DIRECTIONS[e.code]",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2191: czekanie nie oddaje strzałki",
+   "plik": "packages/ui/src/wait/wait-panel.tsx",
+   "tekst": "if (e.code === \"ArrowUp\" && toNotice()) {",
+   "zamiana": "if (false as boolean) {",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2191: ekran końca nie oddaje strzałki",
+   "plik": "packages/ui/src/ending/end-screen.tsx",
+   "tekst": "if (e.code === \"ArrowUp\" && toNotice()) e.preventDefault();",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2191: kiosk nie oddaje strzałki",
+   "plik": "packages/ui/src/metro/use-metro-kiosk.ts",
+   "tekst": "  if (dir === \"up\" && (!el || !scrollsOn(el, \"up\")) && toNotice()) return;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2191: kiosk oddaje strzałkę przed przewinięciem",
+   "plik": "packages/ui/src/metro/use-metro-kiosk.ts",
+   "tekst": "(!el || !scrollsOn(el, \"up\")) && ",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2191: przejazd bez strzałek",
+   "plik": "packages/ui/src/metro/metro-panel.tsx",
+   "tekst": "data-pad-nav={card ? undefined : \"\"}",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2191: przejazd zabiera strzałki karcie",
+   "plik": "packages/ui/src/metro/metro-panel.tsx",
+   "tekst": "data-pad-nav={card ? undefined : \"\"}",
+   "zamiana": "data-pad-nav=\"\"",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2191: rozmowa bez strzałek w bok",
+   "plik": "packages/ui/src/dialogue/dialogue-panel.tsx",
+   "tekst": "(e.code === \"ArrowLeft\" || e.code === \"ArrowRight\") && toNotice()",
+   "zamiana": "e.code === \"KeyQ\" && toNotice()",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2191: rozmowa oddaje górę",
+   "plik": "packages/ui/src/dialogue/dialogue-panel.tsx",
+   "tekst": "e.code === \"ArrowLeft\" ||",
+   "zamiana": "e.code === \"ArrowLeft\" || e.code === \"ArrowUp\" ||",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2191: klawisz pada wprost na window",
+   "plik": "packages/app/src/pad-menu-feed.ts",
+   "tekst": "void document.dispatchEvent(",
+   "zamiana": "void window.dispatchEvent(",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: zapis w kroku, przed obrazem",
+   "plik": "packages/app/src/session-loop.ts",
+   "tekst": "    c.autosave.step();\n",
+   "zamiana": "    c.autosave.step();\n    c.autosave.drawn(true);\n",
+   "testy": [
+    "packages/app/test/game-stop.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: obraz zgłoszony przed narysowaniem",
+   "plik": "packages/app/src/game-frame.ts",
+   "tekst": "  scene.render();\n",
+   "zamiana": "  session.pictureDrawn();\n  scene.render();\n",
+   "testy": [
+    "packages/app/test/game-stop.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: narysowany obraz bez zgłoszenia",
+   "plik": "packages/app/src/game-frame.ts",
+   "tekst": "  session.pictureDrawn();\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/game-stop.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: klatka bez miejsca na karcie i tak rysowana",
+   "plik": "packages/app/src/game-frame.ts",
+   "tekst": "  if (paced && !pacer.canDraw) return false;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/game-stop.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: kadr wzorcowy czeka na kartę",
+   "plik": "packages/app/src/game-frame.ts",
+   "tekst": "if (paced && !pacer.canDraw)",
+   "zamiana": "if (!pacer.canDraw)",
+   "testy": [
+    "packages/app/test/game-stop.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: karta nie wie o klatce",
+   "plik": "packages/app/src/game-frame.ts",
+   "tekst": "  if (paced) pacer.drawn();\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/game-stop.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: kadr wzorcowy liczony na karcie",
+   "plik": "packages/app/src/game-frame.ts",
+   "tekst": "  if (paced) pacer.drawn();\n",
+   "zamiana": "  pacer.drawn();\n",
+   "testy": [
+    "packages/app/test/game-stop.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: klatka, która padła, nie jest zgłoszona",
+   "plik": "packages/app/src/game-stop.ts",
+   "tekst": "    session.pictureLost();\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/game-stop.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: klatka, która padła, nic nie zmienia w autozapisie",
+   "plik": "packages/app/src/game-session.ts",
+   "tekst": "    this.c.autosave.undrawn();\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/broken-step-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: ukrycie przed obrazem zapisuje",
+   "plik": "packages/app/src/controllers/autosave-controller.ts",
+   "tekst": "this.deps.airborne() || !this.seen",
+   "zamiana": "this.deps.airborne()",
+   "testy": [
+    "packages/app/test/broken-step-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: ukrycie nigdy nie zapisuje od razu",
+   "plik": "packages/app/src/controllers/autosave-controller.ts",
+   "tekst": "    this.seen = true;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/broken-step-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: wejście do wnętrza bez czekania na obraz",
+   "plik": "packages/app/src/controllers/autosave-controller.ts",
+   "tekst": "      this.seen = false;\n      if (INTERIORS",
+   "zamiana": "      if (INTERIORS",
+   "testy": [
+    "packages/app/test/broken-step-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: wyjście z wnętrza bez czekania na obraz",
+   "plik": "packages/app/src/controllers/autosave-controller.ts",
+   "tekst": "void (this.seen = false)",
+   "zamiana": "undefined",
+   "testy": [
+    "packages/app/test/broken-step-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: prośba o zapis bez czekania na obraz",
+   "plik": "packages/app/src/controllers/autosave-controller.ts",
+   "tekst": "    if (trigger !== \"interval\" && trigger !== \"hidden\") this.seen = false;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/autosave-retry.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: odstęp czasu też czeka na obraz",
+   "plik": "packages/app/src/controllers/autosave-controller.ts",
+   "tekst": "trigger !== \"interval\" && trigger !== \"hidden\"",
+   "zamiana": "trigger !== \"hidden\"",
+   "testy": [
+    "packages/app/test/autosave-retry.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: nowa gra bez obrazu zapisuje",
+   "plik": "packages/app/src/controllers/autosave-controller.ts",
+   "tekst": "    this.seen = false;\n    this.savedTick",
+   "zamiana": "    this.savedTick",
+   "testy": [
+    "packages/app/test/broken-step-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: zapis w pauzie",
+   "plik": "packages/app/src/controllers/autosave-controller.ts",
+   "tekst": "    if (!stepping) return;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/broken-step-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: pauza zgłoszona jako gra",
+   "plik": "packages/app/src/session-loop.ts",
+   "tekst": "autosave.drawn(this.running)",
+   "zamiana": "autosave.drawn(true)",
+   "testy": [
+    "packages/app/test/broken-step-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: obraz wstrzymany liczony jak nowy",
+   "plik": "packages/app/src/session-loop.ts",
+   "tekst": "    if (this.current) this.deps",
+   "zamiana": "    this.deps",
+   "testy": [
+    "packages/app/test/broken-step-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: dotyk bez pauzy po próbach",
+   "plik": "packages/ui/src/game-ui.tsx",
+   "tekst": "<Part id=\"touch\" instead={() => <TouchPause />}>",
+   "zamiana": "<Part id=\"touch\">",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: pauza dotyku poza swoim miejscem",
+   "plik": "packages/ui/src/touch/touch-controls.tsx",
+   "tekst": "    <div className=\"touch__top\">\n",
+   "zamiana": "    <div>\n",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: błąd zamykania rzucony z granicy",
+   "plik": "packages/ui/src/parts/part.tsx",
+   "tekst": "      queueMicrotask(() => {\n        throw error;\n      });\n",
+   "zamiana": "      throw error;\n",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: błąd zamykania przemilczany",
+   "plik": "packages/ui/src/parts/part.tsx",
+   "tekst": "        throw error;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: rozmowa, która padła, bez cofnięcia",
+   "plik": "packages/app/src/controllers/dialogue-controller.ts",
+   "tekst": "    this.interrupt();\n    this.end();",
+   "zamiana": "    this.end();",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2190: ekran końca, który padł, obejrzany",
+   "plik": "packages/app/src/session-screen.ts",
+   "tekst": "c.endScreen.closeFailed()",
+   "zamiana": "c.endScreen.closeEndScreen()",
+   "testy": [
+    "packages/app/test/end-screen-load-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: ekran końca wraca przy każdym kroku",
+   "plik": "packages/app/src/controllers/end-screen-controller.ts",
+   "tekst": "this.undrawn === sim || ",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/end-screen-load-session.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2190: ekran końca bez oddania sterowania",
+   "plik": "packages/app/src/controllers/end-screen-controller.ts",
+   "tekst": "    this.undrawn = this.deps.sim();\n    this.closeSilently();\n    this.deps.focus.settle();",
+   "zamiana": "    this.undrawn = this.deps.sim();\n    this.closeSilently();",
+   "testy": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ]
+  },
+  {
+   "nazwa": "G-2191: powrót z komunikatu bez fokusu",
+   "plik": "packages/ui/src/menus/use-screen-nav.ts",
+   "tekst": "cameFrom !== document.body) cameFrom.focus();",
+   "zamiana": "cameFrom !== document.body) notice.blur();",
+   "testy": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ]
+  }
+ ]
+}
