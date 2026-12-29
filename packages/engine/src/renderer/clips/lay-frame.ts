@@ -18,6 +18,11 @@ export const smooth = (t: number): number => {
   const k = Math.min(1, Math.max(0, t));
   return k * k * (3 - 2 * k);
 };
+/** `w` of a pose on a figure whose knockout went from `was` to `now`: it goes with it, all of it once that is whole and none once that is gone, from however much there was (G-2237). */
+export const withKnockout = (w: number, was: number, now: number): number => {
+  if (now < was) return (w * now) / was;
+  return now >= 1 ? 1 : w + ((1 - w) * (now - was)) / (1 - was);
+};
 export const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 
 /** The way along the ground (radians from +Z towards +X) a frame's `axis` of the chest (or of the head with it) points. */
@@ -78,4 +83,19 @@ export const layFrame = (rig: CharacterRig, f: BodyFrame, w: number, mode: LayMo
   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w, unlean, 1);
   poseArms(rig, f, w, w);
   return b.position.x - x0;
+};
+
+/** The body's sideways shift the frames of `layOver` laid on last frame (nothing else sets the body's x). */
+const laidX = new WeakMap<CharacterRig, number>();
+
+/** Takes last frame's sideways shift off the body: call before the knockout's pose, which gives the body its own place (off after it, the shift went twice, G-2236). */
+export const unlay = (rig: CharacterRig): void => {
+  rig.body.position.x -= laidX.get(rig) ?? 0;
+  laidX.delete(rig);
+};
+
+/** Lays a frame over the poses under it (a knockout's, the stance), `w` of the way. */
+export const layOver = (rig: CharacterRig, f: BodyFrame, w: number): void => {
+  if (w <= 0) return;
+  laidX.set(rig, (laidX.get(rig) ?? 0) + layFrame(rig, f, w, "mix"));
 };
