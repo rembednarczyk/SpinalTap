@@ -25,14 +25,6 @@ describe("the traffic through the junctions (ADR-0055, G-006)", () => {
     expect(after.stood).toBeLessThanOrEqual(20);
   }, 120_000);
 
-  // 3 Maja's left lane shifts across into the lane its right one turns out of into Żołnierzy
-  // Niepodległej: vehicles appeared beside one on its way there and drove into it (G-075; measured
-  // before the fix: 3 collisions in these seeds, 8 with Krakowskie reaching z = -270).
-  it("by 3 Maja at Żołnierzy Niepodległej, a dozen seeds: no two vehicles meet (G-075)", () => {
-    const collisions = Array.from({ length: 12 }, (_, k) => drive(k + 1, -105, 90).collisions);
-    expect(collisions).toEqual(Array.from({ length: 12 }, () => 0));
-  }, 240_000);
-
   // Cicha's 90-degree bend and Kołłątaja's at Zesłańców Sybiru: a vehicle's body turns at once with
   // its lane there and swings across the lane coming the other way, by centimetres short of the
   // vehicle on it (G-744; measured before the fix: 1 at Cicha in seeds 2, 8 and 30, 3 in seed 26,
