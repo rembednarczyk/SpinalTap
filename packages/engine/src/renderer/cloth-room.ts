@@ -83,11 +83,10 @@ export class Skin {
   }
 }
 
-const hipsOf = (skeleton: Skeleton): Vector3 | undefined => skeleton.bones.find((b) => /_C_Hips$/.test(b.name))?.getAbsoluteInverseBindMatrix().clone().invert().getTranslation();
-
 /** The middle of the body the cloth goes in to, level with the hips (the file's metres). */
 export const middleOf = (skeleton: Skeleton): readonly [number, number] => {
-  const at = hipsOf(skeleton);
+  const hips = skeleton.bones.find((b) => /_C_Hips$/.test(b.name));
+  const at = hips?.getAbsoluteInverseBindMatrix().clone().invert().getTranslation();
   return at ? [at.x, at.z] : [0, 0];
 };
 
@@ -212,23 +211,19 @@ export const clothSkeletons = (meshes: readonly AbstractMesh[]): Skeleton[] => [
 /** The two rows of numbers after the bones of the clothes' skeletons the dent reads the arms from. */
 export class DentRows implements GivingCloth {
   private readonly rows: readonly (readonly [Bone, Bone])[];
-  /** How high the hips are (the file's metres). */
-  private readonly hips: number;
 
   constructor(
     skeletons: readonly Skeleton[],
     private readonly middle: readonly [number, number],
   ) {
     const rowOf = (skeleton: Skeleton, name: string): Bone => skeleton.bones.find((b) => b.name === name) ?? new Bone(name, skeleton);
-    this.hips = (skeletons[0] && hipsOf(skeletons[0])?.y) ?? 0;
     this.rows = skeletons.map((s) => [rowOf(s, DENTS[0]), rowOf(s, DENTS[1])]);
   }
 
-  /** `kicked`: how far the figure is in a kick, 0..1. */
-  set(arms: readonly [DentArm, DentArm], strength: number, turned: number, kicked = 0): void {
+  set(arms: readonly [DentArm, DentArm], strength: number, turned: number): void {
     for (const side of [0, 1] as const) {
       const { points: p, fore, hand } = arms[side];
-      Matrix.FromValuesToRef(p[0]!, p[1]!, p[2]!, fore, p[3]!, p[4]!, p[5]!, hand, p[6]!, p[7]!, p[8]!, this.middle[side]!, side === 0 ? kicked : this.hips, 0, 0, side === 0 ? strength : turned, row);
+      Matrix.FromValuesToRef(p[0]!, p[1]!, p[2]!, fore, p[3]!, p[4]!, p[5]!, hand, p[6]!, p[7]!, p[8]!, this.middle[side]!, 0, 0, 0, side === 0 ? strength : turned, row);
       for (const bones of this.rows) bones[side].getLocalMatrix().copyFrom(row);
     }
   }

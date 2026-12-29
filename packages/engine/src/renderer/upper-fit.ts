@@ -10,10 +10,9 @@ import { leanOf, sampleUpper, upperShown } from "./clips/upper-clips";
 import { keepFiled } from "./filed-mesh";
 import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
 import { type HumanoidRetarget, armBoneOf, isHeadBone } from "./model-rig";
-import { npcBlowEase } from "./melee-timing";
 import { toonSourceOf } from "./model-library";
 import type { ModelVariant } from "./model-variant";
-import { hideSkinOfBack, hideSkinOfLegs, hideSkinUnder } from "./skin-under";
+import { hideSkinOfBack, hideSkinUnder } from "./skin-under";
 import { SkirtCloth } from "./skirt-cloth";
 import { hideSkinUnderTucked, tuckUnderTop } from "./cloth-under";
 import { DentRows, type Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf, topOf } from "./cloth-room";
@@ -176,7 +175,6 @@ export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null =
   hideSkinUnderTucked(meshes);
   hideSkinUnder(meshes);
   hideSkinOfBack(meshes);
-  hideSkinOfLegs(meshes);
   return read;
 };
 
@@ -264,21 +262,19 @@ const FADES = 0.25;
 export const givesAt = (off: number, reach: number): number => (reach <= 0 ? 0 : Math.max(0, Math.min(1, (reach - off) / (reach * FADES))));
 
 const pressed = new WeakMap<CharacterRig, number>();
-/** The clothes give way to the arms of a gait's clip as they are now, `gives` of the way (`givesAt`), and are told of a kick. */
+/** The clothes give way to the arms of a gait's clip as they are now, `gives` of the way (`givesAt`). */
 export const pressCloth = (rig: CharacterRig, retarget: HumanoidRetarget, gives: number): void => {
   if (!rig.upper || !rig.reach) return;
   const turned = upperShown(rig);
   const { bare: room, spine, look, cloth } = rig.upper;
   const w = turned * gives;
-  const kicked = rig.swing?.move === "kick" ? npcBlowEase(rig.swing.elapsed, rig.swing.windup, rig.swing.recovery) : 0;
-  const written = Math.max(turned, kicked);
   const arm = (points: readonly [Float32Array, Float32Array], size: number): [DentArm, DentArm] => [
     { points: points[0], fore: cloth.fore * size, hand: cloth.hand * size },
     { points: points[1], fore: cloth.fore * size, hand: cloth.hand * size },
   ];
   // Still and written so already.
-  if (written <= 0 && pressed.get(rig) === 0) return;
-  pressed.set(rig, written);
+  if (turned <= 0 && pressed.get(rig) === 0) return;
+  pressed.set(rig, turned);
   const size = room.arm.upper / rig.reach.upper;
   Vector3.CenterToRef(rig.reach.shoulderL, rig.reach.shoulderR, middle);
   if (w > 0)
@@ -296,6 +292,6 @@ export const pressCloth = (rig: CharacterRig, retarget: HumanoidRetarget, gives:
         retarget.toModel(at.set(at.x / look.build, at.y, at.z / look.build), at).toArray(arms[side], i * 3);
       });
     }
-  cloth.rows.set(arm(arms, 1), w, turned, kicked);
+  cloth.rows.set(arm(arms, 1), w, turned);
   cloth.skirt?.set(arm(own, 1 / size), w, turned);
 };

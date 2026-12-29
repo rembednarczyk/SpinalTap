@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type AbstractMesh, type Mesh, Vector3, VertexBuffer } from "../src/babylon";
 import { buildCivilian } from "../src/renderer/characters";
 import { Skin, middleOf } from "../src/renderer/cloth-room";
-import { filedOf } from "../src/renderer/filed-mesh";
 import { type CharacterModelSpec, toonSourceOf } from "../src/renderer/model-library";
 import { worldOf } from "./arm-scene";
 import { GAME, dressed } from "./boots-cast";
@@ -67,21 +66,16 @@ describe("the skin right under the top's hem", () => {
     const middle = middleOf(legs[0]!.skeleton!);
     const own = (m: Mesh): ArrayLike<number> => m.getVerticesData(VertexBuffer.PositionKind)!;
     const [below, over] = [clothOf(legs, own), clothOf(tops, own)];
-    // The file's own skin there, and what of it is drawn: under trousers none of the legs' is (G-2238).
-    const there = skins.map((m) => {
+    const watched = skins.map((m) => {
       const at = own(m);
-      return [m, [...new Set(Array.from(filedOf(m).triangles!))].filter((v) => {
+      return [m, [...new Set(m.getIndices()!)].filter((v) => {
         const [x, y, z] = [at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!];
         const long = Math.hypot(x - middle[0], z - middle[1]) || 1;
         const covers = (cloth: Skin, up: number): boolean => cloth.from(x, y + up, z, (x - middle[0]) / long, (z - middle[1]) / long, 1) < 1;
         return covers(below, 0) && Array.from({ length: UNDER * 100 }, (_, i) => i / 100).some((up) => covers(over, up));
       })] as const;
     });
-    expect(there.reduce((sum, [, vs]) => sum + vs.length, 0)).toBeGreaterThan(50);
-    const watched = there.map(([m, vs]) => {
-      const now = new Set(m.getIndices()!);
-      return [m, vs.filter((v) => now.has(v))] as const;
-    });
+    expect(watched.reduce((sum, [, vs]) => sum + vs.length, 0)).toBeGreaterThan(50);
     const hips = legs[0]!.skeleton!.bones.find((b) => /_C_Hips$/.test(b.name))!.getTransformNode()!;
     for (const speed of [1.4, 3.5, 5.5]) {
       for (let i = 0; i < 30; i++) d.frame(speed);

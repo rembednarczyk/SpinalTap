@@ -5,20 +5,20 @@
  ],
  "mutacje": [
   {
-   "nazwa": "podeszwa nad_podloga_mm 20 -> 10",
+   "nazwa": "podeszwa nad_podloga_mm 3 -> 1.5",
    "plik": "tools/blender/garments/elements/podeszwa.json",
-   "tekst": "    \"nad_podloga_mm\": 20,",
-   "zamiana": "    \"nad_podloga_mm\": 10,",
+   "tekst": "    \"nad_podloga_mm\": 3,",
+   "zamiana": "    \"nad_podloga_mm\": 1.5,",
    "oczekiwanie": "pada",
    "testy": [
     "tools/blender/test/character-card.test.ts"
    ]
   },
   {
-   "nazwa": "podeszwa nad_podloga_mm 20 -> 60",
+   "nazwa": "podeszwa nad_podloga_mm 3 -> 9",
    "plik": "tools/blender/garments/elements/podeszwa.json",
-   "tekst": "    \"nad_podloga_mm\": 20,",
-   "zamiana": "    \"nad_podloga_mm\": 60,",
+   "tekst": "    \"nad_podloga_mm\": 3,",
+   "zamiana": "    \"nad_podloga_mm\": 9,",
    "oczekiwanie": "pada",
    "testy": [
     "tools/blender/test/character-card.test.ts"
@@ -125,20 +125,20 @@
    ]
   },
   {
-   "nazwa": "przyszwa dlugosc_mm 285 -> 142.5",
+   "nazwa": "przyszwa dlugosc_mm 270 -> 135",
    "plik": "tools/blender/garments/elements/przyszwa.json",
-   "tekst": "    \"dlugosc_mm\": 285,",
-   "zamiana": "    \"dlugosc_mm\": 142.5,",
+   "tekst": "    \"dlugosc_mm\": 270,",
+   "zamiana": "    \"dlugosc_mm\": 135,",
    "oczekiwanie": "pada",
    "testy": [
     "tools/blender/test/character-card.test.ts"
    ]
   },
   {
-   "nazwa": "przyszwa dlugosc_mm 285 -> 855",
+   "nazwa": "przyszwa dlugosc_mm 270 -> 810",
    "plik": "tools/blender/garments/elements/przyszwa.json",
-   "tekst": "    \"dlugosc_mm\": 285,",
-   "zamiana": "    \"dlugosc_mm\": 855,",
+   "tekst": "    \"dlugosc_mm\": 270,",
+   "zamiana": "    \"dlugosc_mm\": 810,",
    "oczekiwanie": "pada",
    "testy": [
     "tools/blender/test/character-card.test.ts"
@@ -205,9 +205,9 @@
    ]
   },
   {
-   "nazwa": "przyszwa nosek_rzad 4 -> 2",
+   "nazwa": "przyszwa nosek_rzad 5 -> 2",
    "plik": "tools/blender/garments/elements/przyszwa.json",
-   "tekst": "    \"nosek_rzad\": 4",
+   "tekst": "    \"nosek_rzad\": 5",
    "zamiana": "    \"nosek_rzad\": 2",
    "oczekiwanie": "pada",
    "testy": [
@@ -215,9 +215,9 @@
    ]
   },
   {
-   "nazwa": "przyszwa nosek_rzad 4 -> 12",
+   "nazwa": "przyszwa nosek_rzad 5 -> 12",
    "plik": "tools/blender/garments/elements/przyszwa.json",
-   "tekst": "    \"nosek_rzad\": 4",
+   "tekst": "    \"nosek_rzad\": 5",
    "zamiana": "    \"nosek_rzad\": 12",
    "oczekiwanie": "pada",
    "testy": [
