@@ -22,6 +22,7 @@ class Element:
         self.name, self.role, self.p, self.n, self.w, self.t = name, role, np.asarray(p, float), np.asarray(n, float), np.asarray(w, float), np.asarray(t, int)
         self.edge = np.full(len(self.p), 1.0) if edge is None else np.asarray(edge, float)
         self.shade = np.zeros(len(self.p))  # 1 right under the edge of a higher piece of cloth, 0 in the open
+        self.ahead = 0  # how many of its last triangles lie before the apron's sheet: the squares its waist strap is sewn down with
 
     def turned_out(self):
         """The same piece with fresh normals, one a place."""

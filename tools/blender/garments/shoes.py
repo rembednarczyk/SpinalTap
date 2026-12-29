@@ -11,11 +11,13 @@ from panels import Element, four, from_edges, placed
 from pieces import net, outward
 from wearcut import cleared, rims
 
-# The welt seen from above on a boot from the toe's tip (0) to the heel (1): (along, inner side, outer side) in mm from the line through the ankle's and the toes' joints.
-WELT = ((0, 0, 0), (.018, -18, 21), (.06, -32, 35), (.13, -41, 46), (.24, -45, 53), (.36, -45, 54), (.50, -41, 49), (.64, -38, 44), (.78, -38, 41), (.90, -35, 37), (.97, -22, 23), (1, 0, 0))
+# The welt from above, its points from the toe's middle (0) to the heel's (1), one a column: mm along a boot 270 long, and mm aside from the line through the ankle's and the toes'
+# joints. The toe is close to half a circle, no turn over 20 degrees: flat across the middle it was a blunt box, with a sharper point there a roof. The heel is flat for 21 mm.
+OUTER = (0, 0), (1.8, 11.5), (8.5, 25.0), (20.5, 36.5), (37.5, 44.5), (84, 53.5), (178, 44.5), (243.3, 39.5), (255.7, 33.4), (265.0, 23.3), (270, 10.5), (270, 0)
+INNER = (0, 0), (1.8, -11.5), (7.6, -23.0), (17.5, -32.5), (32.0, -39.0), (84, -45.5), (178, -38), (247.5, -35.0), (257.9, -29.9), (265.8, -21.3), (270, -10.5), (270, 0)
 # A column's way from the welt to the shaft: (row's height over the ground in mm, the share of the way inwards) over the toes and at the heel.
-TOE = ((17, 0), (28, -.008), (35, .04), (41, .14), (47, .32), (56, .53), (68, .72), (84, .87), (110, .96), (136, .99), (146, 1))
-HEEL = ((23, 0), (36, -.08), (50, .01), (64, .16), (78, .36), (92, .54), (104, .68), (116, .80), (128, .90), (138, .97), (146, 1))
+TOE = ((17, 0), (31, -.012), (41, .012), (48, .055), (54, .15), (63, .36), (76, .62), (96, .87), (127, .96), (153, .99), (163, 1))
+HEEL = ((23, 0), (39, -.08), (56, .01), (71, .16), (86, .36), (102, .54), (116, .68), (130, .80), (145, .90), (155, .97), (163, 1))
 SHAFT = -.0385, .0785, .0355  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width
 SIDES = .002  # metres the sole's sides under the ball are off the ground its tip and heel stand on: the clip that sits down leans the boots outwards
 PLAIN = .02  # the elastic's points as far from a seam as this: the leather beside it has the seams' shadow, and on so narrow a piece it would lie on the whole
@@ -25,27 +27,11 @@ WAIST = .42, .64  # the shares of the length between which the slab climbs from 
 
 
 def outline(columns, long):
-    """(x, z) of the welt round the foot, from the toe by the outer side to the heel and back; the points lie closest at the toe and the heel."""
-    a = np.array(WELT, float)
-    along = lambda k: (1 - np.cos(np.pi * k)) / 2
-    half = columns // 2
-    k = along(np.arange(half + 1) / half)
-    dense = np.linspace(0, 1, 400)
-    side = lambda i: np.interp(k, dense, softened(np.interp(dense, a[:, 0], a[:, i]), dense))
-    outer, inner = side(2), side(1)
-    outer[[0, -1]] = inner[[0, -1]] = 0
-    x = np.concatenate([outer, inner[1:-1][::-1]]) / 1000
-    z = np.concatenate([k, k[1:-1][::-1]]) * long
-    return x, z
-
-
-def softened(v, dense):
-    """The welt's straight pieces as a curve, round at both ends."""
-    w = v.copy()
-    for _ in range(60):
-        w[1:-1] = .25 * w[:-2] + .5 * w[1:-1] + .25 * w[2:]
-    end = np.minimum(dense, 1 - dense)
-    return w * np.clip(end / .05, 0, 1) ** .3
+    """(x, z) of the welt round the foot, from the toe by the outer side to the heel and back."""
+    if columns != 2 * (len(OUTER) - 1):
+        raise ValueError(f'rant ma {2 * (len(OUTER) - 1)} punkty, karta chce {columns} kolumn')
+    z, x = np.array([*OUTER, *INNER[-2:0:-1]], float).T / 1000
+    return x, z * long / (OUTER[-1][0] / 1000)
 
 
 def last(at, card, ground):
@@ -164,10 +150,13 @@ def sole(name, element, x, z, lift, along, at, bones):
     n = placed(p, t)
     t = outward(p, t, np.concatenate([(p[:-m] - mean) * [1, 0, 1] + [0, .01, 0], np.tile([0, -1.0, 0], (m, 1))]))
     n = placed(p, t)
-    # the heel's block: the welt's points behind its breast, straight down to the floor, over the slab's wall so that the two are one
+    # the heel's block: the welt behind its breast, straight down to the floor, over the slab's wall so that the two are one
     back = np.flatnonzero(along > 1 - breast)
-    walk = q[back] + side[back] * (out + .0008)
-    c = len(back)
+    walk = q + side * (out + .0008)
+    first, last_ = back[0], back[-1]  # and on both sides the place of the breast itself, between two of the welt's points
+    front = [walk[a] + (walk[b] - walk[a]) * (1 - breast - along[a]) / (along[b] - along[a]) for a, b in ((first - 1, first), ((last_ + 1) % m, last_))]
+    walk = np.array([front[0], *walk[back], front[1]])
+    c = len(walk)
     block = np.concatenate([np.column_stack([walk[:, 0], np.full(c, ground + heel - .0025), walk[:, 1]]), np.column_stack([walk[:, 0], np.full(c, ground), walk[:, 1]])])
     wall = net(2, c, True)
     floor = np.array([[0, i, i + 1] for i in range(1, c - 1)]) + c
