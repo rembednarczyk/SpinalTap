@@ -858,6 +858,16 @@
   ]
  },
  {
+  "file": "ripperdoc.vrm",
+  "sha256": "7362b62ce0992880dd606452a15ba1f231e9eb50274925b219f2b662598af2e4",
+  "encoding": "8c3934e62aca260e651fdc3ef9cc34d50da7a9bfac7950b3238aac8101ae2e50",
+  "before": 1521120,
+  "after": 1521064,
+  "rgbaMiB": 0,
+  "blockMiB": 0,
+  "textures": []
+ },
+ {
   "file": "seki.vrm",
   "sha256": "a08f503ccf1c62bbb28d687a5b39fe1b99e0c8c0076f315897f0f68e11207257",
   "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",

@@ -92,6 +92,8 @@ export const PRESETS = {
   importedCharacter: { base: "#ffffff", ...CHAR },
   // A coat with loose flaps (`SheetLoose.mesh`): whole flaps turn edge-on to the eye, and the characters' light at the outline filled them with grey.
   importedCoat: { base: "#ffffff", ...CHAR, rim: "#a58a74", rimStrength: 0.08 },
+  // An apron on chains (`hungMeshes`): cream already, and the characters' light at the outline made its edge, the seam and the pocket's corner one white patch.
+  importedApron: { base: "#ffffff", ...CHAR, rim: "#a58a74", rimStrength: 0.08 },
   // The backpack (`backpack.ts`): from the front its flap and its trims are edge-on whole, and the characters' light there made them white.
   pack: { base: "#ffffff", ...CHAR, rimStrength: 0.05 },
   // The weapons' models (`weapon-mount.ts`).

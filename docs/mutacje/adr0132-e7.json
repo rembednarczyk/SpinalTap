@@ -1,0 +1,204 @@
+{
+ "opis": "ADR-0132 E7: Mori z generatora w grze, stopy w zajęciach na ziemi, światło krawędzi fartucha, kwestia o module słuchowym",
+ "testy": [
+  "packages/engine/test/activity-feet.test.ts",
+  "packages/engine/test/activity-ground.test.ts",
+  "packages/engine/test/seat-feet.test.ts",
+  "packages/engine/test/coat-look.test.ts",
+  "packages/engine/test/whole-figure-look.test.ts",
+  "packages/app/test/model-manifest.test.ts",
+  "packages/app/test/model-start.test.ts",
+  "packages/narrative/test/mori-opening.test.ts",
+  "packages/app/test/credits.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "ground.ts: const AHEAD = 0.35; -> const AHEAD = 0.17;",
+   "plik": "packages/engine/src/renderer/clips/ground.ts",
+   "tekst": "const AHEAD = 0.35;",
+   "zamiana": "const AHEAD = 0.17;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ground.ts: const AHEAD = 0.35; -> const AHEAD = 1.05;",
+   "plik": "packages/engine/src/renderer/clips/ground.ts",
+   "tekst": "const AHEAD = 0.35;",
+   "zamiana": "const AHEAD = 1.05;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ground.ts: const TUCKS = 3; -> const TUCKS = 1;",
+   "plik": "packages/engine/src/renderer/clips/ground.ts",
+   "tekst": "const TUCKS = 3;",
+   "zamiana": "const TUCKS = 1;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "seatFeet: but nad ziemią też się liczy",
+   "plik": "packages/engine/src/renderer/clips/ground.ts",
+   "tekst": "const under = Math.max(0, before) * (1 - w);",
+   "zamiana": "const under = before * (1 - w);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "seatFeet: biodra też w dół",
+   "plik": "packages/engine/src/renderer/clips/ground.ts",
+   "tekst": "rig.body.position.y += Math.max(0, footUnder(rig) - under);",
+   "zamiana": "rig.body.position.y += footUnder(rig) - under;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "seatFeet: biodra nie wstają",
+   "plik": "packages/engine/src/renderer/clips/ground.ts",
+   "tekst": "rig.body.position.y += Math.max(0, footUnder(rig) - under);",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ładunek w marszu też stawia stopy",
+   "plik": "packages/engine/src/renderer/character-activities.ts",
+   "tekst": "w * (isCarry(b.current) ? 1 - d.stride : 1), w > 0",
+   "zamiana": "w, w > 0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "umierający też",
+   "plik": "packages/engine/src/renderer/character-activities.ts",
+   "tekst": "showing && rig.dying === null",
+   "zamiana": "showing",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "siedzący staje na biodrach",
+   "plik": "packages/engine/src/renderer/character-activities.ts",
+   "tekst": "  if (seated) seatFeet(rig, before, w);\n  else standOn(rig, before, w);",
+   "zamiana": "  standOn(rig, before, w);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "palce nie leżą płasko",
+   "plik": "packages/engine/src/renderer/character-activities.ts",
+   "tekst": "  levelToes(rig, 1);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "before = 0",
+   "plik": "packages/engine/src/renderer/character-activities.ts",
+   "tekst": "    const before = footUnder(rig);",
+   "zamiana": "    const before = 0;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "budzący się też na stopach",
+   "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+   "tekst": ".includes(\"wake\") ? 0 : 1",
+   "zamiana": ".includes(\"wake\") ? 1 : 1",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zajęty bez stóp z klipu",
+   "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+   "tekst": "(rig.doing ?? []).includes(\"wake\")",
+   "zamiana": "(rig.doing ?? []).some((a) => a !== \"idle\")",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "importedApron rimStrength 0.04",
+   "plik": "packages/engine/src/npr/presets.ts",
+   "tekst": "importedApron: { base: \"#ffffff\", ...CHAR, rim: \"#a58a74\", rimStrength: 0.08 }",
+   "zamiana": "importedApron: { base: \"#ffffff\", ...CHAR, rim: \"#a58a74\", rimStrength: 0.04 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "importedApron rimStrength 0.24",
+   "plik": "packages/engine/src/npr/presets.ts",
+   "tekst": "importedApron: { base: \"#ffffff\", ...CHAR, rim: \"#a58a74\", rimStrength: 0.08 }",
+   "zamiana": "importedApron: { base: \"#ffffff\", ...CHAR, rim: \"#a58a74\", rimStrength: 0.24 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "plik bez płacht",
+   "plik": "packages/engine/src/renderer/sheet-file.ts",
+   "tekst": "if (sheets.length === 0) return out;",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "każda siatka ze skórą",
+   "plik": "packages/engine/src/renderer/sheet-file.ts",
+   "tekst": "\"JOINTS_1\" in p.attributes",
+   "zamiana": "\"JOINTS_0\" in p.attributes",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "płaszcz bez swojego światła",
+   "plik": "packages/engine/src/renderer/sheet-file.ts",
+   "tekst": "if (s.loose?.mesh) out.set(s.loose.mesh, \"importedCoat\");",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "preset fartucha niepodłączony",
+   "plik": "packages/engine/src/renderer/model-library.ts",
+   "tekst": "hung.get(mesh.name) ?? preset",
+   "zamiana": "preset",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lista siatek niepodłączona",
+   "plik": "packages/engine/src/renderer/model-library.ts",
+   "tekst": "!parts.vrm, parts.hung)",
+   "zamiana": "!parts.vrm)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "Mori na dawnym modelu",
+   "plik": "packages/app/public/models/manifest.json",
+   "tekst": "\"mori\": { \"url\": \"ripperdoc.vrm\" }",
+   "zamiana": "\"mori\": { \"url\": \"ganger.vrm\", \"variant\": 101 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "Mori leży na plecach  40,",
+   "plik": "packages/engine/src/renderer/clips/lying-lift.generated.ts",
+   "tekst": "mori: [0, 85, 0, 43, -29, 29, 29]",
+   "zamiana": "mori: [0, 40, 0, 43, -29, 29, 29]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-skin.test.ts"
+   ]
+  },
+  {
+   "nazwa": "Mori leży na plecach  130",
+   "plik": "packages/engine/src/renderer/clips/lying-lift.generated.ts",
+   "tekst": "mori: [0, 85, 0, 43, -29, 29, 29]",
+   "zamiana": "mori: [0, 130, 0, 43, -29, 29, 29]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-skin.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kwestia o module słuchowym pl",
+   "plik": "packages/narrative/ink/pl/m3-echo.ink",
+   "tekst": "MORI: Mów do tej strony.",
+   "zamiana": "MORI: ",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kwestia o module słuchowym en",
+   "plik": "packages/narrative/ink/en/m3-echo.ink",
+   "tekst": "MORI: Talk to this side.",
+   "zamiana": "MORI: ",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "plik Moriego bez źródła",
+   "plik": "packages/ui/src/credits/credits.ts",
+   "tekst": "files: [\"models/ripperdoc.vrm\"]",
+   "zamiana": "files: []",
+   "oczekiwanie": "pada"
+  }
+ ]
+}
