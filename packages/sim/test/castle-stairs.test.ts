@@ -1,6 +1,7 @@
 import { STEP_NORM, terrainHeightAt } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { CASTLE_LANDINGS, CASTLE_RAMPS } from "../src/content/lublin/castle-stairs";
+import { shapeHeight } from "../src/content/lublin/shape";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
 import { groundY } from "../src/content/lublin/terrain";
 import { LUBLIN_CHUNKS } from "../src/content/lublin";
@@ -45,10 +46,10 @@ describe("the castle's stairs (T-113, G-849)", () => {
     }
   });
 
-  it("goes on without a gap, landing by landing", () => {
-    CASTLE_RAMPS.slice(1).forEach((r, i) => {
-      expect(r.a).toEqual(CASTLE_RAMPS[i]!.b);
-      expect(r.ya).toBe(CASTLE_RAMPS[i]!.yb);
-    });
+  it("covers its band without a wedge between a landing and a flight, to the stairs' edges", () => {
+    // On a plain 50 m under it a point no ramp lays stays there.
+    const bare: string[] = [];
+    for (let x = 767.2; x < 813; x += 0.1) for (let off = -5.6; off <= 5.6; off += 0.4) if (shapeHeight(...at(x, off), -50, [], CASTLE_RAMPS) < -20) bare.push(`${x.toFixed(1)} ${off.toFixed(1)}`);
+    expect(bare).toEqual([]);
   });
 });

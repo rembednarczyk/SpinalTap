@@ -6,8 +6,8 @@ import type { Ramp } from "./shape";
  * slope: it climbs on through the landings, 0.17-0.20 m a metre, so the flights got 7.5 of the
  * 9.8 m and steps of 8-10 cm. In the city the landings are level and the whole climb is on the 65
  * mapped steps (`step_count` 12, 40 and 13) and the low ones on the square. The levels are the
- * NMT's at the landings' middles within 0.5 m, set so that each flight's risers come within the
- * norm of a step (`STEP_NORM`) over the length the map gives it: 0.12-0.155 m a step.
+ * NMT's at the landings' middles within 0.6 m, set so that each flight's risers come within the
+ * norm of a step (`STEP_NORM`) over the length the map gives it: 0.12-0.157 m a step.
  */
 export const CASTLE_LANDINGS = {
   /** The wide landing on the square, before the first flight. */
@@ -15,9 +15,9 @@ export const CASTLE_LANDINGS = {
   /** w1305889407, under the main flight. */
   lower: -16.8,
   /** w1305940838, over it. */
-  upper: -11.45,
+  upper: -11.5,
   /** w48500135, over the last flight, as far as the NMT's own rise to this level. */
-  top: -9.1,
+  top: -9.05,
 } as const;
 
 /** The square at the foot of the low steps, where the terrain is left as it is (m). */
@@ -47,7 +47,7 @@ const FLIGHTS: readonly CastleFlight[] = [
   // w1305889408, 40 steps.
   { foot: { x: 784.7, z: 243.4 }, top: { x: 800.3, z: 242.5 }, from: CASTLE_LANDINGS.lower, to: CASTLE_LANDINGS.upper, level: [0, 0] },
   // w1305940837, 13 steps in 3.9 m, the shortest treads: its slope ends past the top step, so the ground keeps under every tread.
-  { foot: { x: 802.7, z: 242.4 }, top: { x: 806.6, z: 242.1 }, from: CASTLE_LANDINGS.upper, to: CASTLE_LANDINGS.top, level: [0.2, -0.6] },
+  { foot: { x: 802.7, z: 242.4 }, top: { x: 806.6, z: 242.1 }, from: CASTLE_LANDINGS.upper, to: CASTLE_LANDINGS.top, level: [0.3, -0.7] },
 ];
 
 /** How far past the last flight's top its landing is laid (m): to where the NMT comes up to it. */
@@ -59,10 +59,22 @@ const past = (a: GroundPoint, b: GroundPoint, d: number): GroundPoint => {
 };
 const ramp = (a: GroundPoint, b: GroundPoint, ya: number, yb: number): Ramp => ({ a, b, ya, yb, width: WIDTH, blend: 0, square: true });
 
-/** The stairs' ground: a level stretch a landing and an even grade a flight, square across, laid with the flights' ramps on their finer grid (`terrain.ts`). */
-export const CASTLE_RAMPS: readonly Ramp[] = FLIGHTS.flatMap((f, i) => {
-  const [a, b] = [past(f.foot, f.top, f.level[0]), past(f.top, f.foot, f.level[1])];
-  const next = FLIGHTS[i + 1];
-  const end = next ? past(next.foot, next.top, next.level[0]) : past(f.top, f.foot, -TOP_LEVEL);
-  return [ramp(a, b, f.from, f.to), ramp(b, end, f.to, f.to)];
-});
+/** A flight's slope, its ends moved to where it leaves the landings. */
+const slope = (f: CastleFlight): Ramp => ramp(past(f.foot, f.top, f.level[0]), past(f.top, f.foot, f.level[1]), f.from, f.to);
+
+/**
+ * How far a landing goes on under the flights at its ends (m), which are laid over it: the flights
+ * turn a little against each other, and between two ramps cut square at one point a wedge at the
+ * stairs' edge would keep the import's slope.
+ */
+const UNDER = 0.8;
+
+/** The stairs' ground: a level stretch a landing, then an even grade a flight over them, square across, laid with the flights' ramps on their finer grid (`terrain.ts`). */
+export const CASTLE_RAMPS: readonly Ramp[] = [
+  ...FLIGHTS.map((f, i) => {
+    const next = FLIGHTS[i + 1];
+    const [a, b] = [slope(f).b, next ? slope(next).a : past(f.top, f.foot, -TOP_LEVEL)];
+    return ramp(past(a, b, -UNDER), next ? past(b, a, -UNDER) : b, f.to, f.to);
+  }),
+  ...FLIGHTS.map(slope),
+];
