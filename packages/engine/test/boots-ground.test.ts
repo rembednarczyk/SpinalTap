@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Vector3 } from "../src/babylon";
 import { buildCivilian, buildGanger, buildHeroine } from "../src/renderer/character-builds";
 import { startStagger } from "../src/renderer/characters";
+import { hipsAt } from "../src/renderer/clips/ground";
 import type { CharacterModelSpec } from "../src/renderer/model-library";
 import { type Build, GAME, dressed } from "./boots-cast";
 import { DT, type Held, furthest, joints } from "./stance-rig";
@@ -33,6 +34,29 @@ describe("the boots on the ground (G-2061)", () => {
         expect(low, `idle ${idle}, ${held}, aim ${aim}`).toBeGreaterThan(-0.01);
         expect(low, `idle ${idle}, ${held}, aim ${aim}`).toBeLessThan(0.005);
       }
+    }
+  });
+
+  it.each(CAST)("%s stands on them with a baton and a blade, on guard, drawing it and putting it away (G-2056)", async (name, spec) => {
+    const n = CAST.findIndex(([c]) => c === name);
+    const d = await dressed(spec, buildOf(spec.url), n % (male(spec.url) ? 5 : 2), "baton");
+    d.rig.blade = n % 2 === 1;
+    for (let t = 0; t < 0.5; t += DT) d.frame();
+    d.rig.snapDraw = false;
+    let was = hipsAt(d.rig);
+    // Drawn, on guard, put away and drawn again, half a second each.
+    for (let k = 0; k < 120; k++) {
+      d.rig.guard += ((k >= 30 && k < 60 ? 1 : 0) - d.rig.guard) * 0.2;
+      d.rig.drawTarget = k < 60 || k >= 90;
+      d.frame();
+      const y = hipsAt(d.rig);
+      // Three centimetres in a thirtieth of a second, the guard aside.
+      if (k >= 75) expect(Math.abs(y - was), `frame ${k}: the hips go up or down`).toBeLessThan(0.015);
+      was = y;
+      if (k % 3) continue;
+      const low = Math.min(...d.boots());
+      expect(low, `frame ${k}`).toBeGreaterThan(-0.01);
+      expect(low, `frame ${k}`).toBeLessThan(0.01);
     }
   });
 

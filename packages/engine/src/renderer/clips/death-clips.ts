@@ -11,9 +11,9 @@ import { type Cut, cutHere, stepCut } from "./cut-blow";
 import { legsOnGround } from "./death-feet";
 import { hipsAt } from "./ground";
 import { diedDown } from "./knockdown-clips";
-import { smooth } from "./lay-frame";
+import { hipsOver, legOf, smooth } from "./lay-frame";
 import { type LyingWay, raiseLying } from "./lying-lift";
-import { RIG_LEG, poseLeg } from "./leg-pose";
+import { poseLeg } from "./leg-pose";
 import { poseArms } from "./pose-lay";
 import { dropUpper } from "./upper-clips";
 
@@ -84,13 +84,6 @@ const downTo = (clip: BodyClip, hips: number, stand: number): number => {
   while (f < clip.frames - 1 && hipsOver(clip.hips[f * 3 + 1]!, stand) > hips) f++;
   return (f * clip.cycle) / clip.frames;
 };
-
-/** The hips over the ground (m) of the build the clips are made for (`body-clip.ts`: legs of `RIG_LEG`), standing, and of any build lying: a body is as thick on short legs as on long ones. */
-const [CLIP_STAND, LYING_HIPS] = [0.92, 0.11];
-/** The hips' height a clip's `y` (leg lengths under standing) gives a build that stands `stand` high: as far down for its legs, and lying on the ground, not in it (G-2155). */
-const hipsOver = (y: number, stand: number): number => LYING_HIPS + ((CLIP_STAND + y * RIG_LEG - LYING_HIPS) * (stand - LYING_HIPS)) / (CLIP_STAND - LYING_HIPS);
-/** Metres of one leg length of the clip on a build that stands `stand` high. */
-const legOf = (stand: number): number => (RIG_LEG * stand) / CLIP_STAND;
 
 interface Fall {
   readonly clip: BodyClip;
