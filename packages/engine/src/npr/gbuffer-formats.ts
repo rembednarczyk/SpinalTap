@@ -69,12 +69,6 @@ export const targetBytes = (target: GBufferTarget | undefined, caps: GBufferCaps
   return channel * (target.textureFormat === GB_FORMAT.r ? 1 : 4);
 };
 
-/** Whether the depths of these targets have 16 bits, not 32 (Babylon's default too falls back to them, `targetBytes`). */
-export const halfDepth = (formats: GBufferFormats, caps: GBufferCaps): boolean => {
-  const depth = formats[DEPTH_INDEX];
-  return depth ? depth.textureType !== GB_TYPE.float : !caps.textureFloatLinearFiltering;
-};
-
 /** Bytes per pixel of the depth and normal targets together. */
 export const gbufferBytes = (formats: GBufferFormats, caps: GBufferCaps): number =>
   targetBytes(formats[DEPTH_INDEX], caps) + targetBytes(formats[NORMAL_INDEX], caps);

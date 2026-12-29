@@ -2,7 +2,6 @@ import { DRAW_PARTS, type FrameWork, REST_PARTS, type WorkPart, workOf } from "@
 import type { Translate } from "@seki/ui";
 import type { CityCostParams } from "./boot-params";
 import { type CostSample, type LongFrame, meanWork } from "./city-cost-meter";
-import { powerRows } from "./city-cost-power";
 import { type CostVariant, againstBase, baseSpread, cpuAtFirstPace, signed } from "./city-cost-run";
 import { savingRows, verdictRows } from "./city-cost-verdict";
 import { sameRefresh } from "./screen-period";
@@ -176,6 +175,5 @@ export const costLine = (machine: CostMachine, windows: readonly CostWindow[], h
     ...hitchRows(hitches, t),
     ...verdictRows(windows, t),
     ...savingRows(windows, t),
-    ...powerRows(windows, t),
   ].join(" | ");
 };

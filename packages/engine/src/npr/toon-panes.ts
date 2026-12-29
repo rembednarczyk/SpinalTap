@@ -1,3 +1,4 @@
+import { SUPER_SKIN_GLSL } from "./super-skin";
 import { ROOM_LOOK } from "./toon-rooms";
 
 /**
@@ -115,8 +116,6 @@ export const PANE_LOOK = {
   rich: 1.7,
   /** How much of a room's lamps is left by day. */
   day: 0.3,
-  /** The plates of the walls: how wide and high, half their seam. */
-  plate: [1.15, 1.7, 0.014],
   /** A step between two people of a hall, and how many of the places are taken. */
   crowd: [1.5, 0.4],
 } as const;
@@ -131,22 +130,7 @@ bool isPane(vec2 meta) {
   return meta.y > ${f(PANE_MARK - 32)};
 }
 
-/** The plates of a superstructure's wall: seams dark over a lit edge, no two plates in quite the same tone. */
-float plated(vec2 q, float dist) {
-  float px = max(dist * 0.0016, 0.0015);
-  float row = floor(q.y / ${f(L.plate[1])});
-  vec2 at = vec2(q.x / ${f(L.plate[0])} + 0.5 * mod(row, 2.0), q.y / ${f(L.plate[1])});
-  vec2 cell = floor(at);
-  vec2 in2 = fract(at) * vec2(${f(L.plate[0])}, ${f(L.plate[1])});
-  vec2 off = min(in2, vec2(${f(L.plate[0])}, ${f(L.plate[1])}) - in2);
-  float seam = calm(cut(-${f(L.plate[2])}, -min(off.x, off.y), px), 0.03, 0.03 / px);
-  float lit = calm(span(in2.y, ${f(L.plate[2])}, ${f(3 * L.plate[2])}, px), 0.02, 0.03 / px);
-  float tone = 0.9 + 0.2 * hash(cell + 3.0);
-  // Rivets down both sides of an upright seam.
-  float stud = cut(-0.017, -length(vec2(off.x - 0.075, (fract(in2.y / 0.283) - 0.5) * 0.283)), px) * clear(0.034 / px);
-  return mix(1.0, tone, clear(0.4 / px)) * (1.0 - 0.6 * seam + 0.35 * lit + 0.4 * stud);
-}
-
+${SUPER_SKIN_GLSL}
 /** The step of lamps in a row over a width: whole steps of about \`about\`. A hall's hang in the middle of theirs, a greenhouse's a quarter in, behind the middle of a pane. */
 float lampStep(float wide, float about) {
   return wide / max(floor(wide / about + 0.5), 1.0);
@@ -497,9 +481,9 @@ export const PANES_PAINT_GLSL = /* glsl */ `#ifdef PANES
     albedo = vec3(${L.steel.map(f).join(", ")});
     own2077 = superNight(albedo, n);
   } else if (vColor.a > ${f(SUPER_MARK - 0.05)} && vColor.a < ${f(SUPER_MARK + 0.05)}) {
-    float plates = vUV2.x > 0.25 && vUV2.x < 0.75 && abs(n.y) < 0.5 ? plated(vUV, dist) : 1.0;
-    albedo *= plates;
-    own2077 = superNight(vColor.rgb * plates, n);
+    vec3 skin = abs(n.y) < 0.5 ? superSkin(vColor.rgb, vUV, vUV2, dist) : vColor.rgb;
+    albedo *= skin / max(vColor.rgb, vec3(0.01));
+    own2077 = superNight(skin, n);
   }
 #endif
 `;

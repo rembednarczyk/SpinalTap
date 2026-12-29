@@ -1,8 +1,6 @@
 import { type Camera, CameraClass, GeometryBufferRenderer, PostProcess, type Scene, ShaderStore, Vector3 } from "../babylon";
 import { CONTACT_BLUR_FRAGMENT, CONTACT_OCCLUSION_FRAGMENT, type ContactShade, halfTangents, shareFormat } from "./contact-shade";
 import { normalDefines, webGLVersionOf } from "./gbuffer-formats";
-import { INK_REACH_NAMES, type InkReachPass } from "./ink-reach-pass";
-import { PAINTED_INK } from "./painted-ink";
 
 /**
  * The two passes in front of the line art (graphics backlog 13.11, step 2): occlusion from the
@@ -23,8 +21,6 @@ export class ContactShadePass {
     fadeDistance: number,
     active: () => boolean,
     encodedNormals: boolean,
-    /** The painted ink's tiles, which tell the blur where there is no floor; null with today's line. */
-    reach: InkReachPass | null,
   ) {
     ShaderStore.ShadersStore["seekiContactOcclusionFragmentShader"] = CONTACT_OCCLUSION_FRAGMENT;
     ShaderStore.ShadersStore["seekiContactBlurFragmentShader"] = CONTACT_BLUR_FRAGMENT;
@@ -56,11 +52,10 @@ export class ContactShadePass {
       effect.setFloat3("upView", up.x, up.y, up.z);
       effect.setFloat4("shadeParams", shade.radius, active() ? shade.strength : 0, shade.threshold, fadeDistance);
     };
-    this.blur = new PostProcess("contact-blur", "seekiContactBlur", { uniforms: ["texel", ...(reach ? INK_REACH_NAMES.uniforms : [])], samplers: ["depthSampler", ...(reach ? INK_REACH_NAMES.samplers : [])], defines: reach ? `#define ${PAINTED_INK}` : "", size: 0.5, camera, textureFormat: shareFormat(webGLVersionOf(engine)) });
+    this.blur = new PostProcess("contact-blur", "seekiContactBlur", { uniforms: ["texel"], samplers: ["depthSampler"], size: 0.5, camera, textureFormat: shareFormat(webGLVersionOf(engine)) });
     this.blur.onApply = (effect) => {
       effect.setTexture("depthSampler", depth());
       effect.setFloat2("texel", 2 / engine.getRenderWidth(), 2 / engine.getRenderHeight());
-      reach?.apply(effect);
     };
   }
 

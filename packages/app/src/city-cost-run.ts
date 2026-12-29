@@ -3,11 +3,9 @@ import { sameRefresh } from "./screen-period";
 
 /** A look of `?look=` in its run. */
 export type CostLook = "full-look" | "ink-look" | "rooms-look" | "towers-look";
-/** The full look less a part (`?koszt=moc`); the last two less the wet street as well, which needs them (`shownLook`). */
-export type CostLess = "no-rooms-look" | "dry-look" | "no-dusk-look" | "no-neons-look";
 /** What `?koszt=karta` does to the graphics card and to the pacer. */
 export type CostProbe = "still" | "tiles" | "read" | "two" | "first" | "even";
-export type CostVariant = "base" | CostSwitch | CostLook | CostLess | CostProbe;
+export type CostVariant = "base" | CostSwitch | CostLook | CostProbe;
 
 /** The first frames of a variant are its switch's (programs, targets): the measurement begins this much later. */
 export const SETTLE_MS = 12_000;
@@ -46,54 +44,21 @@ export const CARD_RUN: readonly CostVariant[] = ["base", "tiles", "base", "resol
 /** `?koszt=wyglad`: the looks of ADR-0143, compiled in, so each is a page of its own. 7 windows, 3 min 9 s and the loadings. */
 export const LOOK_RUN: readonly CostVariant[] = ["base", "full-look", "ink-look", "base", "rooms-look", "towers-look", "base"];
 
-/**
- * `?koszt=moc`: what each part of the full look costs, between two windows of the look with it. The ink goes out on its page,
- * the others are compiled in. The dusk and the neons' light are held against the full look without the wet street, for that
- * goes with either. 11 windows, 3 min 2 s, and eight loadings: within five minutes where one takes under 15 s.
- */
-export const POWER_RUN: readonly CostVariant[] = ["base", "ink", "base", "no-rooms-look", "base", "dry-look", "no-dusk-look", "dry-look", "no-neons-look", "dry-look", "base"];
+const LOOK_WORD: Readonly<Record<CostLook, string>> = { "full-look": "full", "ink-look": "kreska", "rooms-look": "okna", "towers-look": "wieze" };
 
-/** The runs that load a page for a look, with the word of each window's look; without one it is today's. */
-const PAGED = {
-  look: { variants: LOOK_RUN, words: { "full-look": "full", "ink-look": "kreska", "rooms-look": "okna", "towers-look": "wieze" } },
-  power: {
-    variants: POWER_RUN,
-    words: {
-      base: "full", ink: "full", "no-rooms-look": "kreska,wieze,mrok,neony,mokro", "dry-look": "kreska,okna,wieze,mrok,neony",
-      "no-dusk-look": "kreska,okna,wieze,neony", "no-neons-look": "kreska,okna,wieze,mrok",
-    },
-  },
-} as const satisfies Record<string, { readonly variants: readonly CostVariant[]; readonly words: Partial<Record<CostVariant, string>> }>;
-export type PagedRun = keyof typeof PAGED;
-
-export const isPaged = (run: string): run is PagedRun => run in PAGED;
-
-const wordOf = (run: PagedRun, step: number): string | undefined => {
-  const { variants, words }: { readonly variants: readonly CostVariant[]; readonly words: Partial<Record<CostVariant, string>> } = PAGED[run];
-  return words[variants[step]!];
-};
-
-/** The address of the page that window `step` of a run is measured on; the painted fronts, no part of any look, stay with `moc`. */
-export const lookPage = (href: string, step: number, run: PagedRun = "look"): string => {
+/** The address of page `step` of the run of looks. */
+export const lookPage = (href: string, step: number): string => {
   const url = new URL(href);
-  const look = wordOf(run, step);
-  const fronts = run === "power" && url.searchParams.get("look")?.split(",").includes("elewacje") ? ",elewacje" : "";
+  const look = LOOK_WORD[LOOK_RUN[step] as CostLook];
   url.searchParams.set("krok", String(step));
-  if (look) url.searchParams.set("look", look + fronts);
+  if (look) url.searchParams.set("look", look);
   else url.searchParams.delete("look");
   return url.href;
 };
 
-/** The page at `href` draws the look of window `step`: a mistyped one must not be measured under another's name. */
-export const drawsPage = (href: string, step: number, run: PagedRun = "look"): boolean =>
-  new URL(href).searchParams.get("look") === new URL(lookPage(href, step, run)).searchParams.get("look");
-
-/** The first window after `step` that needs another page, or the run's length. */
-export const pageEnd = (run: PagedRun, step: number): number => {
-  let end = step + 1;
-  while (end < PAGED[run].variants.length && wordOf(run, end) === wordOf(run, step)) end++;
-  return end;
-};
+/** The page at `href` draws the look of page `step`: a mistyped one must not be measured under another's name. */
+export const drawsPage = (href: string, step: number): boolean =>
+  new URL(href).searchParams.get("look") === new URL(lookPage(href, step)).searchParams.get("look");
 
 /** A download that never ends must not hold the run for ever. */
 export const LOAD_MS = 60_000;
@@ -152,9 +117,8 @@ export class CostRun {
   leftOfAll(now: number, between = 0): number {
     const { settle, measure } = this.times;
     const whole = settle + measure;
-    const loadings = (this.variants.length - this.to) * between;
-    if (this.phase === "done") return (this.variants.length - this.to) * whole + loadings;
-    const after = (this.variants.length - this.index - 1) * whole + loadings;
+    const after = (this.variants.length - this.index - 1) * (whole + between);
+    if (this.phase === "done") return (this.variants.length - this.to) * (whole + between);
     return after + (this.phase === "waiting" ? whole : this.left(now) + (this.phase === "settle" ? measure : 0));
   }
 
@@ -200,9 +164,6 @@ export class CostRun {
   }
 }
 
-/** What a window is held against where that is not the whole frame. */
-const AGAINST: Partial<Record<CostVariant, CostVariant>> = { "no-dusk-look": "dry-look", "no-neons-look": "dry-look" };
-
 /**
  * Each measured window's mean against the whole frame's at its place in the run, drawn straight between the bases round it; null
  * of a base, "refresh" where one of them was measured on another refresh rate: the difference would be the screen's.
@@ -211,9 +172,8 @@ export const againstBase = (windows: readonly { readonly variant: CostVariant; r
   windows.map(({ variant, mean, period }, i) => {
     if (variant === "base") return null;
     const order = windows.map((w) => w.variant);
-    const like = AGAINST[variant] ?? "base";
-    const before = order.lastIndexOf(like, i);
-    const after = order.indexOf(like, i);
+    const before = order.lastIndexOf("base", i);
+    const after = order.indexOf("base", i);
     if (before < 0) return null;
     if (![before, after].every((b) => sameRefresh(windows[b]?.period ?? null, period))) return "refresh";
     const from = windows[before]!.mean;

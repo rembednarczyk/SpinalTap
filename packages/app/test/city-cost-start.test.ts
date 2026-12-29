@@ -2,17 +2,15 @@
 import { FixedStepLoop } from "@seki/sim";
 import { GpuPacer } from "@seki/engine";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bootParams } from "../src/boot-params";
 import { type CityCostHost, startCityCost } from "../src/city-cost";
 import { playOnSpot } from "../src/crowd-trial";
-import { CARD_RUN, CARD_TIMES, POWER_RUN } from "../src/city-cost-run";
+import { CARD_RUN, CARD_TIMES } from "../src/city-cost-run";
 import { PANEL_MS } from "../src/measure-panel";
 
 /** `?koszt=karta` from its start to the line to copy: the trial's own wiring, on a page, a clock and a card of the test's. */
 
 vi.mock("../src/crowd-trial", () => ({ playOnSpot: vi.fn(async () => {}) }));
-const pace = vi.hoisted(() => ({ ms: 2 }));
-vi.mock("../src/pace", () => ({ paceNow: () => pace.ms }));
+vi.mock("../src/pace", () => ({ paceNow: () => 2 }));
 
 const PERIOD = 16;
 const [STEP, PREPARE, DRAW] = [1, 3, 8];
@@ -25,8 +23,6 @@ const observable = () => {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  sessionStorage.clear();
-  pace.ms = 2;
   document.body.replaceChildren();
 });
 
@@ -58,7 +54,7 @@ const page = (period = PERIOD) => {
 };
 
 /** A game whose card needs `card` ms a frame, whatever its pixels. */
-const game = ({ at }: ReturnType<typeof page>, card: number | (() => number), period = PERIOD) => {
+const game = ({ at }: ReturnType<typeof page>, card: number, period = PERIOD) => {
   let cardFree = 0;
   const fences = new Map<object, number>();
   const pacer = new GpuPacer({
@@ -91,7 +87,7 @@ const game = ({ at }: ReturnType<typeof page>, card: number | (() => number), pe
       if (!pacer.canDraw) return;
       before.run();
       at.now += DRAW;
-      cardFree = Math.max(cardFree, at.now) + (typeof card === "number" ? card : card());
+      cardFree = Math.max(cardFree, at.now) + card;
       after.run();
       pacer.drawn();
     },
@@ -159,66 +155,5 @@ describe("the run of the card on the page", () => {
   it("draws 30 even frames a second on a faster screen, too: the gate is told its period", async () => {
     const { of } = await runWith(6, 7);
     expect(of("równe 30 kl./s")).toMatch(/^równe 30 kl\.\/s 35\.0 /);
-  });
-});
-
-describe("the run of the full look's parts on its pages", () => {
-  /** Follows the run from page to page, each a new game on `address`; the card's work is the sum of the look's parts. */
-  const runPages = async (search: string, slower = 0) => {
-    const pages: string[] = [];
-    let next: string | null = `https://x.test/${search}`;
-    let shown: string[] = [];
-    let line: string[] = [];
-    let took = 0;
-    while (next !== null && pages.length < 20) {
-      const href: string = next;
-      next = null;
-      vi.restoreAllMocks();
-      document.body.replaceChildren();
-      const p = page();
-      vi.stubGlobal("location", { href, replace: (to: string) => void (next = to) });
-      const { cost, look } = bootParams(new URL(href).search);
-      const panel = () => document.querySelector<HTMLElement>('[data-testid="city-cost"]');
-      const works = () => 20 + (look?.rooms ? 2 : 0) + (look?.dusk ? 3 : 0) + (look?.neons ? 4 : 0) + (look?.wet ? 5 : 0) + (panel()?.textContent?.includes("bez kreski") ? 0 : 12);
-      const { host, draw } = game(p, works);
-      await startCityCost({ ...host, params: cost } as CityCostHost);
-      if (next !== null) continue;
-      pages.push(`${cost!.step} ${new URL(href).searchParams.get("look")}`);
-      while (p.timers.size > 0 && p.at.now < 100_000) {
-        await p.turn();
-        draw();
-        await Promise.resolve();
-      }
-      pace.ms += slower;
-      took += p.at.now;
-      shown = panel()!.querySelector("pre")!.textContent!.split("\n");
-      line = panel()!.dataset.line!.split(" | ");
-    }
-    return { pages, shown, line, took };
-  };
-
-  it("measures the ink without a loading, then a page a look, and tells what each part costs", async () => {
-    const { pages, shown, line, took } = await runPages("?koszt=moc");
-    const dry = "kreska,okna,wieze,mrok,neony";
-    expect(pages).toEqual(["0 full", "3 kreska,wieze,mrok,neony,mokro", "4 full", `5 ${dry}`, "6 kreska,okna,wieze,neony", `7 ${dry}`, "8 kreska,okna,wieze,mrok", `9 ${dry}`, "10 full"]);
-    expect(shown[1]).toBe("W pełnej mocy kosztują: kreska 12.0 ms, mokra ulica 5.0 (5.0 / 5.0 / 5.0), światło neonów 4.0, mrok 3.0, okna 2.0 (szum 1.6); neony i mrok liczone bez mokrej ulicy.");
-    expect(shown[2]).toBe(`tempo pętli przed oknami: ${POWER_RUN.map(() => "2.00").join(" / ")}`);
-    expect(line.slice(-2)).toEqual(shown.slice(1, 3));
-    expect(line[1]).toMatch(/^baza ×4 46\.0 /);
-    // The short windows of the card's run, each phase half a second over at most.
-    expect(took).toBeGreaterThan(POWER_RUN.length * (CARD_TIMES.settle + CARD_TIMES.measure));
-    expect(took).toBeLessThan(POWER_RUN.length * (CARD_TIMES.settle + CARD_TIMES.measure + 2 * 520));
-  });
-
-  it("warns at the top of a phone that slows down on the way", async () => {
-    const { shown } = await runPages("?koszt=moc&look=full,elewacje", 0.05);
-    expect(shown[2]).toBe("tempo pętli przed oknami: 2.00 / 2.00 / 2.00 / 2.05 / 2.10 / 2.15 / 2.20 / 2.25 / 2.30 / 2.35 / 2.40");
-    expect(shown[3]).toMatch(/^Uwaga: telefon zwolnił w trakcie o 20%/);
-  });
-
-  it("begins again where the windows before a page are not kept, those of the looks' run too", async () => {
-    sessionStorage.setItem("seki-koszt", JSON.stringify({ windows: Array(7).fill({}), long: [], count: 0 }));
-    const { pages } = await runPages("?koszt=moc&krok=9&look=full");
-    expect([pages[0], pages.length]).toEqual(["0 full", 9]);
   });
 });
