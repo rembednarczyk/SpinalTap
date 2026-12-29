@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Constants } from "../src/babylon";
 import { CONTACT_OCCLUSION_FRAGMENT } from "../src/npr/contact-shade";
-import { GB_FORMAT, GB_TYPE, type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, normalDefines } from "../src/npr/gbuffer-formats";
+import { GB_FORMAT, GB_TYPE, type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, halfDepth, normalDefines } from "../src/npr/gbuffer-formats";
 import { LINE_ART_FRAGMENT } from "../src/npr/line-art";
 
 const DESKTOP: GBufferCaps = {
@@ -45,6 +45,10 @@ describe("geometry buffer formats (frame profile 14.11)", () => {
     const f = gbufferFormats({ ...PHONE, textureFloatRender: false, textureHalfFloatRender: false });
     expect(f[0]).toBeUndefined();
     expect(f[1]?.textureType).toBe(GB_TYPE.rgb10a2);
+  });
+
+  it("tells depths of 16 bits from those of 32, also on Babylon's own targets", () => {
+    for (const [caps, half] of [[DESKTOP, false], [PHONE, true]] as const) expect([halfDepth(gbufferFormats(caps), caps), halfDepth({}, caps)]).toEqual([half, half]);
   });
 
   it("changes nothing on WebGL1 or WebGPU", () => {
