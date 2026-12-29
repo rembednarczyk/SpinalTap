@@ -200,6 +200,72 @@
       "testy": [
         "tools/test-related/test/budget.test.ts"
       ]
+    },
+    {
+      "nazwa": "lista: linia o hubach zawsze",
+      "plik": "tools/test-related/src/related.ts",
+      "tekst": "if (hubs.length > 0)",
+      "zamiana": "if (true)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/test-related/test/budget.test.ts",
+        "tools/test-related/test/bake.test.ts"
+      ]
+    },
+    {
+      "nazwa": "lista: bez linii o hubach",
+      "plik": "tools/test-related/src/related.ts",
+      "tekst": "if (hubs.length > 0)",
+      "zamiana": "if (false)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/test-related/test/budget.test.ts",
+        "tools/test-related/test/bake.test.ts"
+      ]
+    },
+    {
+      "nazwa": "lista: bez wybranych testów",
+      "plik": "tools/test-related/src/related.ts",
+      "tekst": "lines.push(...chosen.map((t) => `  ${t}`));",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/test-related/test/budget.test.ts",
+        "tools/test-related/test/bake.test.ts"
+      ]
+    },
+    {
+      "nazwa": "lista: wskazówka map:bake zawsze",
+      "plik": "tools/test-related/src/related.ts",
+      "tekst": "if (baked.length > 0)",
+      "zamiana": "if (true)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/test-related/test/budget.test.ts",
+        "tools/test-related/test/bake.test.ts"
+      ]
+    },
+    {
+      "nazwa": "lista: bez wskazówki map:bake",
+      "plik": "tools/test-related/src/related.ts",
+      "tekst": "if (baked.length > 0)",
+      "zamiana": "if (false)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/test-related/test/budget.test.ts",
+        "tools/test-related/test/bake.test.ts"
+      ]
+    },
+    {
+      "nazwa": "lista: pusty wybór puszcza wszystkie testy",
+      "plik": "tools/test-related/src/related.ts",
+      "tekst": "!list && chosen.length > 0",
+      "zamiana": "!list",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/test-related/test/budget.test.ts",
+        "tools/test-related/test/bake.test.ts"
+      ]
     }
   ]
 }

@@ -107,10 +107,20 @@ describe("the misses of 20-29.12 in this checkout (test:related, G-2206, G-1888)
 
   it("chooses by time in the gate and by count with --max", () => {
     const list = (file: string, ...args: string[]): string => execFileSync("node", [join(root, "tools/test-related/src/related.ts"), file, "--list", ...args], { cwd: root, encoding: "utf8" });
-    expect(list("tools/crowd_trial.py")).toContain("python-selftests.test.ts");
+    const [tool, hub] = [list("tools/crowd_trial.py"), list("packages/sim/src/index.ts")];
+    expect(tool).toContain("python-selftests.test.ts");
+    expect([tool, hub].map((text) => text.includes("  not walked through (hubs): "))).toEqual([false, true]);
     expect(list("tools/crowd_trial.py", "--max", "0")).not.toContain("python-selftests.test.ts");
-    expect(list("packages/sim/src/index.ts")).toContain("run (the nearest and quickest up to 250 s,");
+    expect(hub).toContain("run (the nearest and quickest up to 250 s,");
     expect([GATE_DEFAULTS.max, SELECT_DEFAULTS.seconds]).toEqual([40, undefined]);
+  });
+
+  it("runs nothing when it chose nothing, not every test", () => {
+    withCheckout({ "packages/p/src/a.ts": "", "packages/p/test/a.test.ts": `import "../src/a";` }, (dir) => {
+      // Vitest is not there: starting it would end in an error.
+      const text = execFileSync("node", [join(root, "tools/test-related/src/related.ts"), "packages/p/src/a.ts", "--max", "0"], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+      expect(text).toContain("1 test file(s), 0 run (");
+    });
   });
 
   it("gives a reader that waits the whole list", async () => {
