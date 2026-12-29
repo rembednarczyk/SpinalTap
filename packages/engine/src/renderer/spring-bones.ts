@@ -306,7 +306,10 @@ export class SpringBones {
         head.addToRef(end, end);
         moved = false;
       }
-      const [x, y, z] = [end.x - centre.x, end.y - centre.y, end.z - centre.z];
+      // Three numbers, not an array of them: some thousands of pairs a frame, and it was the most the game made in one (G-2042).
+      const x = end.x - centre.x;
+      const y = end.y - centre.y;
+      const z = end.z - centre.z;
       const d = Math.sqrt(x * x + y * y + z * z);
       const reach = c.radius + radius;
       if (d >= reach || d < 1e-6) continue;
