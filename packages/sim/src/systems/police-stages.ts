@@ -2,7 +2,7 @@ import { type EntityId, PATROL_SIGHT, bodySpec } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
 import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, gapAhead, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
-import { besideSpeed, takenBeside } from "../world/police-beside";
+import { besideSpeed, goBy, takenBeside } from "../world/police-beside";
 import { KEEPS_ON, keepsLine } from "../world/police-one-way";
 import { overForSolids } from "../world/police-solids";
 import { overForParked, parkedAhead } from "../world/police-parked";
@@ -144,8 +144,11 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   const call = !hunt && u.aside === 0;
   const parked = call ? parkedAhead(ctx, car) : [];
   // And over, as little, for what the map has by a bend of its way, where its nose sweeps wider than its side (G-2188).
-  const aside = u.aside + (overForParked(car, u.path, u.along, parked) || (call ? overForSolids(u.path, u.along) : 0));
-  const ahead = Math.min(gapRound(u, car, u.path, u.along, near, BRAKE_LAG), gapAhead(car, u.path, u.along, parked, aside, BRAKE_LAG));
+  const over = overForParked(car, u.path, u.along, parked) || (call ? overForSolids(u.path, u.along) : 0);
+  // By one that waits beside its way it goes slowly with less room (G-2203).
+  const by = call ? goBy(car, u.path, u.along, over, near, parked) : { over, most: Infinity, near };
+  const aside = u.aside + by.over;
+  const ahead = Math.min(gapRound(u, car, u.path, u.along, by.near, BRAKE_LAG), gapAhead(car, u.path, u.along, parked, aside, BRAKE_LAG));
   const gap = Math.min(ahead, line - u.along + STOP_GAP - short);
   // On Tessen's hunt after her at the wheel, out of its crew's range of sight, it cuts the lane's corners as its pursuit
   // steers to close in on her car (G-1588); within it, and on a call, it keeps to them (the column of stage 6c; a call's
@@ -154,7 +157,7 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   const chord = far && ctx.session.driving !== null && hunt ? CHASE_CHORD : undefined;
   // It slows down for what stands beside it (G-1803) and keeps to its line where they come the other way there (G-2137) or one is there.
   const beside = call ? besideSpeed(car, u.path, u.along, aside, [...near, ...parked]) : Infinity;
-  u.input = pursue(car, u.path, u.along, Math.min(most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)), call);
+  u.input = pursue(car, u.path, u.along, Math.min(most, by.most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)), call);
   if (place < u.path.length && place - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
   const v = forwardSpeed(car);
   // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).
