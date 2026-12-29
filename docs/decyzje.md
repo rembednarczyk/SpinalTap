@@ -827,7 +827,3 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 **Patronka na klinice (użytkownik, 28.12):** „Patronka - do przerobienia na mniej bajkową (bardziej jak postać z gry) i z modyfikacjami w ciele”, po pierwszych szkicach (płaskorzeźba i hologram). Nowe szkice bierze się z postaci i modyfikacji generatora (ADR-0132, katalog K1), w proporcjach i kresce postaci gry; budowa po wyborze użytkownika.
 
 **Akwarium i szyld Neon Koi (użytkownik, 28.12):** „Akwarium jaśniejsze, oraz trzeba podnieść szyld "Neon Koi" i najlepiej dopasować go wizualnie”, po szkicu akwarium. Akwarium w trzech oknach wchodzi do budowy, jaśniejsze niż na szkicu i z turkusowym odbiciem na mokrym bruku. Szyld ma wisieć nad oknami, żeby nie zasłaniał akwarium, i pasować do karpia z blachy i neonu (ADR-0143 P4).
-
-**Ruch rąk w kurtce Hebi (użytkownik, 28.12):** „2. Scalamy”, po filmie „dziś | po zmianie” (Seki i gangster, chód i bieg). Ręce w kurtce z szafy idą z klipu, trochę dalej od ciała niż bez niej; tułów (#2162, G-2110) scala się po zielonych testach.
-
-**Ściany w centrum (użytkownik, 28.12):** „Ściany wariant 2 z wąską poprawką z Twoimi uwagami”, po arkuszu dwóch wariantów. Wariant 2 to ślady wieku (stan ok. 0,5). Poprawka przed scaleniem: pociągnięcia pędzla bez „sopli”, cegła w dzień ceglasta zamiast różowej, pas wzoru na Plastrze gaśnie równo, po 2-3 wyraźne miejsca do cegły na klinice, Plastrze i Ramen.

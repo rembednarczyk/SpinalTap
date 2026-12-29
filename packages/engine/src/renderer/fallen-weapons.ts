@@ -33,7 +33,6 @@ export interface FallenWeaponsDeps {
 
 interface Fallen {
   readonly node: TransformNode;
-  readonly look: WeaponLook;
   readonly from: Vector3;
   readonly to: Vector3;
   readonly turn: { readonly from: Quaternion; readonly to: Quaternion };
@@ -73,7 +72,7 @@ export class FallenWeapons {
     const node = loose?.node ?? this.deps.build(view.look, `fallen-weapon-${id}`);
     if (!loose) {
       place(node, to, rest);
-      this.weapons.set(id, { node, look: view.look, from: to, to, turn: { from: rest, to: rest }, rise: 0, over: 0, t: 0 });
+      this.weapons.set(id, { node, from: to, to, turn: { from: rest, to: rest }, rise: 0, over: 0, t: 0 });
       return;
     }
     const scale = new Vector3();
@@ -85,12 +84,7 @@ export class FallenWeapons {
     place(node, from, rot);
     const over = Math.min(DROP.max, Math.max(DROP.min, Math.sqrt((2 * Math.max(0, from.y - to.y)) / GRAVITY)));
     const rise = (to.y - from.y + (GRAVITY * over * over) / 2) / over;
-    this.weapons.set(id, { node, look: view.look, from, to, turn: { from: rot, to: rest }, rise, over, t: 0 });
-  }
-
-  /** `dress` puts the model on every one: those let fall before the models were known are plain shapes (G-1301). */
-  redress(dress: (holder: TransformNode, look: WeaponLook) => void): void {
-    for (const w of this.weapons.values()) dress(w.node, w.look);
+    this.weapons.set(id, { node, from, to, turn: { from: rot, to: rest }, rise, over, t: 0 });
   }
 
   /** Picked up or expired: it goes. */

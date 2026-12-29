@@ -2,7 +2,6 @@
 import { readFileSync } from "node:fs";
 import { type AbstractMesh, Matrix, type Mesh, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
 import { worldMatrixOf } from "./t-pose";
-import { weightsOf } from "./weights-of";
 
 /** A character model of `packages/app/public/models` as a data URL, as the game would load it. */
 export const characterUrl = (file: string): string => {
@@ -38,7 +37,7 @@ const skinSet = (mesh: AbstractMesh, bones: RegExp): SkinSet | null => {
   const skeleton = mesh.skeleton;
   const positions = mesh.getVerticesData(VertexBuffer.PositionKind);
   const index = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind);
-  const weight = weightsOf(mesh);
+  const weight = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind);
   const indices = mesh.getIndices();
   if (!skeleton || !positions || !index || !weight || !indices) return null;
   const used = [...new Set(indices)].sort((a, b) => a - b);

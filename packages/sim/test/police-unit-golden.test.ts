@@ -18,6 +18,7 @@ const SCENES: Readonly<Record<string, (seed: number) => Scene>> = {
   "a call's unit stuck before her eyes": (seed) => stuckScene(seed, true),
   "a call with no way back from it": noWayBackScene,
   "a call's unit with its crew gone on its way": desertedScene,
+  "the hunt on foot, sent on and called off": huntScene,
   "the road block": roadBlockScene,
   "the PIT": pitScene,
   ...Object.fromEntries(TAKES.map((take) => [`a patrol taken off its beat: ${take}`, (seed: number) => takeScene(seed, take)])),
@@ -28,20 +29,8 @@ beforeAll(() => void tenOClock());
 
 describe("the traces of Tessen's units on calls (ADR-0116, H4)", () => {
   for (const [name, scene] of Object.entries(SCENES))
-    it(`${name} (seed 1)`, () => {
-      expect(scene(1)).toMatchSnapshot();
-    });
-
-  // The longest scene, played in two cases: whole, it overran CI's 20 s on a slow runner (G-2183).
-  describe.each([1, 2])("the hunt of seed %i", (seed) => {
-    const hunt = huntScene(seed);
-    it("brings both units to the place", () => {
-      expect(hunt.next()).toEqual({ value: "engaged", done: false });
-    });
-    it("goes on where she is seen next, and is called off", () => {
-      let at = hunt.next();
-      while (!at.done) at = hunt.next();
-      expect(at.value).toMatchSnapshot();
-    });
-  });
+    for (const seed of scene === huntScene ? [1, 2] : [1])
+      it(`${name} (seed ${seed})`, () => {
+        expect(scene(seed)).toMatchSnapshot();
+      });
 });

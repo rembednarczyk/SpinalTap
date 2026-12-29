@@ -188,10 +188,6 @@ jobs:
   # shard cancelled at 20 min, all three on 7763s, #2085's with all its 373 files done; the other
   # full shards on 7763s took 17-19 min, on the 9V45s 10-12. The tests had grown and the times were
   # of 22.12, without the longest new file (arm-room, 200 s); both refreshed here.
-  # Seven since 28.12: the body from the clips (#2162) measures the clothes of every file it loads, some
-  # 500 s more of file time (12700 to 13200 on mixed runners); its shard 1 was cancelled at 20 min on a
-  # 7763 and shards 3 and 6 took 18.5-19 min there. The times were those of #2143, with model-bounds-poses
-  # at 22 s for 190; refreshed here.
   unit:
     # No matrix value in the name, as with the e2e shards.
     name: Unit tests
@@ -202,7 +198,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

@@ -10,7 +10,6 @@ import { type CharacterDescriptor, CharacterViews } from "../src/renderer/charac
 import { buildPlate } from "../src/renderer/model-apron";
 import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
 import { readModelFile, serveModels } from "./game-models";
-import { weightsOf } from "./weights-of";
 
 const GAME = JSON.parse(new TextDecoder().decode(readModelFile("manifest.json"))) as CharacterModelManifest;
 
@@ -105,9 +104,8 @@ const piercing = (scene: Scene, id: EntityId, views: CharacterViews): { count: n
     const pos = skinned(m);
     const bones = m.skeleton!.bones;
     const mi = m.getVerticesData(VertexBuffer.MatricesIndicesKind)!;
-    const mw = weightsOf(m)!;
-    // The skin not drawn under the clothes too (`skin-under.ts`).
-    for (let i = 0; i < pos.length; i++) {
+    const mw = m.getVerticesData(VertexBuffer.MatricesWeightsKind)!;
+    for (const i of new Set(m.getIndices() ?? [])) {
       let top = 0;
       for (let k = 1; k < 4; k++) if (mw[i * 4 + k]! > mw[i * 4 + top]!) top = k;
       if (!TRUNK.test(bones[mi[i * 4 + top]!]?.name ?? "")) continue;

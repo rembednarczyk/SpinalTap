@@ -1,6 +1,7 @@
 import { FILM, SEEN } from "./film-curve";
 import { MAX_LAMP_STREAKS } from "./lamp-streaks";
 import { NEON_FIELD } from "./neon-field";
+import { POND } from "./koi-pond";
 import { NEON_AIR_SAMPLER } from "./neon-air";
 import { NEON_SAMPLER } from "./neon-look";
 import { WATER_NEVER } from "./water-mask";
@@ -185,6 +186,14 @@ vec3 wetLit(vec3 c, float on) {
   return mix(c + lamp * ${f(L.circle.more)} * on, lamp * (its + ${f(L.circle.more)} * on), min(on * 1.3, 1.0) * ${f(L.circle.own)} * (1.0 - smoothstep(0.2, 0.5, its)));
 }
 `;
+/** How much more the street takes of the water in Neon Koi's windows (`POND.street`) at `at`: of what is turquoise there, not of the lantern before them. */
+const POND_GLSL = /* glsl */ `
+float pondGain(vec3 at, vec3 c) {
+  vec2 off = abs(at.xy - vec2(${f((POND.street.x[0] + POND.street.x[1]) / 2)}, ${f((POND.street.y[0] + POND.street.y[1]) / 2)})) - vec2(${f((POND.street.x[1] - POND.street.x[0]) / 2)}, ${f((POND.street.y[1] - POND.street.y[0]) / 2)});
+  float on = step(max(off.x, off.y), 0.0) * step(abs(at.z - ${f(POND.street.z)}), 0.8);
+  return ${f(POND.street.gain)} * on * smoothstep(0.2, 0.6, 1.0 - c.r / max(min(c.g, c.b), 0.0001));
+}
+`;
 /** A light in eight bits, up to seven times white. */
 const PACK_GLSL = /* glsl */ `
 vec3 wetPack(vec3 c) { return pow(c / 7.0, vec3(1.0 / 3.0)); }
@@ -311,7 +320,7 @@ uniform vec2 size;
 uniform mat4 view;
 /** The sky's own light, and by night 1. */
 uniform vec4 sky;
-${PLACE_GLSL}${BANDS_GLSL}${LIGHT_GLSL}${GLOW_GLSL}${PACK_GLSL}
+${PLACE_GLSL}${BANDS_GLSL}${LIGHT_GLSL}${GLOW_GLSL}${PACK_GLSL}${POND_GLSL}
 ${grid ? gridGlsl(L.grid.at) : ""}
 vec2 texelOf(vec2 uv) { return (floor(uv * size) + 0.5) / size; }
 float depthAt(vec2 uv) { return texture2D(depthSampler, texelOf(uv)).r; }
@@ -405,7 +414,9 @@ void main(void) {
       all += g;
     }
     // The brush's bands lie on what is seen; on the grid's soft light they would be blots with a rim.
-    light = mix(none, sum / all * (${f(L.bands.dark)} + ${f(L.bands.more)} * step(${f(L.bands.from)}, roll)), held);
+    vec3 seen = sum / all;
+    seen *= 1.0 + pondGain(p + r * hit, seen) * sky.a;
+    light = mix(none, seen * (${f(L.bands.dark)} + ${f(L.bands.more)} * step(${f(L.bands.from)}, roll)), held);
   }
   gl_FragColor = vec4(wetPack(min(light, vec3(7.0))), 1.0);
 }

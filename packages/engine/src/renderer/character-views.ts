@@ -14,7 +14,7 @@ import { CharacterDeaths } from "./character-deaths";
 import { CharacterKit } from "./character-kit";
 import { withinDrawDistance } from "./character-lod";
 import { CharacterModels, roomFor, scannedMeshes } from "./character-models";
-import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag, keepOffBody } from "./characters";
+import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag } from "./characters";
 import { markEnforcer } from "./enforcer-mark";
 import { easeLift, groundLift } from "./ground-lift";
 import type { LadderRungs } from "./ladder-hands";
@@ -22,10 +22,9 @@ import { modelBytesOf } from "./model-bytes";
 import { type CharacterModelManifest, ModelLibrary, toonSourceOf } from "./model-library";
 import { type CharacterDescriptor, type ModelChoice, modelChoiceOf } from "./model-cast";
 import { type WallProbe, layBody, placeLaid } from "./body-lay";
-import { dieInView, disposeRig, layWeapon, letFall, placeBody } from "./body-views";
-import { DroppedWeapons } from "./dropped-weapons";
+import { DroppedWeapons, pushOf } from "./dropped-weapons";
 import { FallenWeapons, type FallenWeaponView, isFallenWeapon } from "./fallen-weapons";
-import { animateGrab, inGrab, reachForNeck } from "./grab-clip";
+import { animateGrab, inGrab, placeHeld, reachForNeck } from "./grab-clip";
 import { leaveCar, poseAtCar } from "./clips/car-clips";
 import { carriedShoulder } from "./knockout-carry";
 import { animateKnockout, settleKnockout } from "./knockout-pose";
@@ -71,6 +70,14 @@ const applyTransform = (rig: CharacterRig, t: Transform, lift: number): void => 
   rig.root.rotation.y = t.yaw;
 };
 
+/** First off the model's bones (gun, add-ons) and its own colours back, then into the pool; the weapon it let fall goes too. */
+const disposeRig = (rig: CharacterRig, kit: CharacterKit, models: CharacterModels, dropped: DroppedWeapons): void => {
+  dropped.forget(rig);
+  kit.loadouts.dispose(rig);
+  models.release(rig);
+  rig.root.dispose(false, false);
+};
+
 export interface CharacterViewsDeps {
   /** Where the followed figure's footfalls go, for the footsteps' sound (user notes of 18.11). */
   readonly footfalls?: FootfallCount;
@@ -92,8 +99,6 @@ export interface CharacterViewsDeps {
   readonly modelFiles?: number;
   /** Metres within which a loose sheet moves as cloth (`QualityTier.sheetReach`, ADR-0132 E3f). */
   readonly sheetReach?: number;
-  /** Metres within which the clothes give way under an arm (`QualityTier.dentReach`). */
-  readonly dentReach?: number;
   /**
    * The struck's ragdolls (ADR-0118 stage 2): how many run at once (`QualityTier.ragdolls`, ADR-0075
    * §4; default a computer's) and the drawn ground they lie on; the walls are `wall`'s.
@@ -126,6 +131,29 @@ const carrying = (views: ReadonlyMap<EntityId, CharacterView>, followed: EntityI
 };
 
 /**
+ * Dead now and kept in the simulation (ADR-0119 E0, `Transform.dead`), the view standing a moment
+ * ago (`was`): the fall of the death clips, or on a car's throw the ragdoll to its rest (ADR-0118),
+ * then the pose held. Down already (shot while knocked out, killed in a grab): the knockout's way.
+ */
+const dieInView = (rig: CharacterRig, was: Transform, deaths: CharacterDeaths, ragdolls: Ragdolls): void => {
+  if (was.unconscious || was.grab !== undefined || inGrab(rig) || rig.knockout > 0) return;
+  deaths.keep(rig, ragdolls.keep(rig, was));
+};
+
+/** Dying (`t`: its transform at the death): the weapon in its hand falls from it (the user 13.12), let go or thrown the way it was hit. */
+const letFall = (rig: CharacterRig, t: Transform, kit: CharacterKit, dropped: DroppedWeapons): void => {
+  const loose = kit.loadouts.letGo(rig);
+  if (loose) dropped.drop(rig, loose, pushOf(rig, t));
+};
+
+/** The root of a body lying turned away from a wall (G-458) or held in a grab (ADR-0075), over the simulation's place. */
+const placeBody = (v: CharacterView, dt: number, carried: boolean, holder: CharacterRig | null, wall: WallProbe | undefined): void => {
+  const t = v.transform;
+  const lay = layBody(v.rig, dt, t, carried, wall);
+  if (!placeHeld(v.rig, t, v.lift, holder, lay) && lay) placeLaid(v.rig, t, v.lift, lay);
+};
+
+/**
  * Views of the characters: procedural rigs, their transforms, draw distance and animation. A
  * facade (ADR-0031) over `CharacterModels` (imported models dressed over the rigs, pooled for
  * reuse), `CharacterKit` (weapons and garment add-ons), `CharacterDeaths` (the death fall
@@ -152,8 +180,6 @@ export class CharacterViews implements FxActors {
     },
     (rig, dt) => this.ragdolls.hold(rig, dt),
     (rig) => this.ragdolls.modeOf(rig) !== "live",
-    (from, way, most) => this.deps.wall?.(from, way, most) ?? null,
-    (x, y, z) => (this.deps.lift ?? groundLift)(x, y, z),
   );
   /** The character the followed one holds in a takedown grab, kept while her clip eases out. */
   private held: EntityId | null = null;
@@ -176,9 +202,7 @@ export class CharacterViews implements FxActors {
     this.fallen = new FallenWeapons({
       release: (holder) => {
         const rig = this.views.get(holder)?.rig;
-        const loose = rig && (this.dropped.take(rig) ?? this.kit.loadouts.letGo(rig, true));
-        if (rig && loose) this.deaths.corpses.disarmed(rig);
-        return loose ?? null;
+        return rig ? (this.dropped.take(rig) ?? this.kit.loadouts.letGo(rig, true)) : null;
       },
       build: (look, name) => this.kit.looseWeapon(look, name),
       ...(deps.ragdolls?.ground ? { ground: deps.ragdolls.ground } : {}),
@@ -188,7 +212,7 @@ export class CharacterViews implements FxActors {
       // The mouth, brows, lashes and eyes fade with the face but cast nothing past its skin (ADR-0079 E3b, stage 2).
       if (toonSourceOf(m)?.source.castsShadow !== false) deps.shadow.addCaster(m);
     };
-    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}), sheetReach: deps.sheetReach ?? 0, dentReach: deps.dentReach ?? 0 });
+    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}), sheetReach: deps.sheetReach ?? 0 });
   }
 
   has(id: EntityId): boolean {
@@ -253,13 +277,11 @@ export class CharacterViews implements FxActors {
     this.views.set(id, { rig, transform: t, model, name, scan: scanClassOfView(view), lift });
     applyTransform(rig, t, lift);
     const shoulder = carriedShoulder(id, t, this.deps.cameraTarget(), this.views);
-    // Made dead (a load, a chunk back): it lies as it lay when its view went, else as the death leaves one (G-1169).
-    if (t.dead && !shoulder) this.deaths.lay(rig, t);
-    else {
-      settleKnockout(rig, !!t.unconscious, shoulder);
-      const lay = layBody(rig, 0, t, shoulder !== null, this.deps.wall, true);
-      if (lay) placeLaid(rig, t, lift, lay);
-    }
+    // Made dead too (a load, a chunk back): today only the corpses of a grab or of one shot knocked
+    // out, lying in the knockout's pose turned off the walls as in play (ADR-0119 §4, G-458).
+    settleKnockout(rig, !!t.unconscious, shoulder);
+    const lay = layBody(rig, 0, t, shoulder !== null, this.deps.wall, true);
+    if (lay) placeLaid(rig, t, lift, lay);
     this.models.dress(rig, model, name);
   }
 
@@ -293,15 +315,8 @@ export class CharacterViews implements FxActors {
     this.kit.forget(id);
     // A pooled model must not come back faded on someone else.
     fadeFigure(v.rig.root, 0);
-    const lies = !!v.transform.dead && carriedShoulder(id, v.transform, this.deps.cameraTarget(), this.views) === null;
-    if (lies && !fall) {
-      this.deaths.settle(v.rig);
-      this.deaths.corpses.keep(v.rig, v.transform, this.dropped.of(v.rig));
-    }
     this.deaths.release(v.rig);
-    // Carried off into a hiding place, it does not take the weapon that lies where it fell (G-1301).
-    if (v.transform.dead && !lies) this.dropped.leave(v.rig);
-    if (fall && lies) {
+    if (fall && v.transform.dead && carriedShoulder(id, v.transform, this.deps.cameraTarget(), this.views) === null) {
       this.ragdolls.drop(v.rig);
       this.deaths.sink(v.rig);
       return;
@@ -324,7 +339,6 @@ export class CharacterViews implements FxActors {
   clear(): void {
     for (const id of this.ids()) this.despawn(id, false);
     this.deaths.clear();
-    this.dropped.clear();
   }
 
   /**
@@ -398,7 +412,6 @@ export class CharacterViews implements FxActors {
       if (id === followed) this.deps.footfalls?.add(footfallsOf(v.rig, t.speed));
       this.deps.pose?.(id, v.rig, t.speed, dt, this.models.of(v.rig)?.retarget ?? null, clock);
       clearArms(v.rig, t.speed, dt);
-      keepOffBody(v.rig, dt);
       hangBag(v.rig);
       animateKnockout(v.rig, dt, !!t.unconscious, shoulder);
       animateGrab(v.rig, dt, t, id === followed ? "holder" : "held");
@@ -444,7 +457,6 @@ export class CharacterViews implements FxActors {
    */
   setWeaponModels(manifest: WeaponManifest): void {
     this.kit.setWeaponModels(manifest);
-    for (const lying of [this.dropped, this.fallen]) lying.redress((holder, look) => this.kit.redress(holder, look));
   }
 
   /** What a character wears and carries (ADR-0015): weapons in hand, holster and on the back, garment add-ons. */
@@ -453,7 +465,8 @@ export class CharacterViews implements FxActors {
     if (!v || !v.rig.aiming) return;
     this.kit.arm(id, v.rig, v.name, appearance);
     // Made dead (a load, a chunk back): no weapon in the dead hand, it lies beside the body.
-    if (v.transform.dead) layWeapon(v.rig, this.deaths.corpses.of(v.rig), this.kit, this.dropped);
+    const loose = v.transform.dead ? this.kit.loadouts.letGo(v.rig, true) : null;
+    if (loose) this.dropped.lay(v.rig, loose);
   }
 
   /** Imported character models (models/manifest.json); characters on screen are dressed too. */

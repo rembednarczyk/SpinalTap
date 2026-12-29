@@ -2,7 +2,6 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { Vector3 } from "../src/babylon";
 import { setWeaponDrawn, startStagger, startSwing } from "../src/renderer/characters";
 import { type Doing, CAST, armScene, worldOf } from "./arm-scene";
-import { ownArms } from "./own-arms";
 
 /* Arms a blow or a jump flings out, and ones that come down from a phone: out of the body, not into it. */
 
@@ -63,7 +62,7 @@ describe("from the phone into a walk (G-2096)", () => {
   /** The most a wrist goes in a frame (m): some 2 cm in a walk, 8 in a jog. It jumped 19 to 25. */
   const JUMP = 0.04;
   it.each(["mei", "seki", "kurosawa"])("%s: the hand comes down by the body in one move", async (who) => {
-    const d = ownArms(await scene.dressed(who));
+    const d = await scene.dressed(who);
     if (who === "seki") setWeaponDrawn(d.rig, false, true);
     const call: Doing = { activity: "phone" };
     scene.go(d, call);

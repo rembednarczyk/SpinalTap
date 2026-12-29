@@ -1,7 +1,6 @@
 import { type AbstractMesh, Color3, Matrix, type Mesh, type Scene, type Texture, type TransformNode, Vector3 } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { ActivityId } from "@seki/core";
-import { restPack } from "./back-pack";
 import type { CharacterRig } from "./character-rig";
 import { CAP, SCARF, buildAccessories, buildCane, buildSkirt, isHat } from "./model-accessories";
 import { HairUnderHats } from "./hair-under";
@@ -12,7 +11,6 @@ import { leggingsOn } from "./model-coverings";
 import { type ModelCloth, type ModelPart, toonSourceOf } from "./model-library";
 import { type AnchorBone, type HumanoidRetarget, normaliseBoneName } from "./model-rig";
 import type { ModelVariant, Worn } from "./model-variant";
-import { UnderSkirt } from "./skirt-under";
 
 /**
  * Puts a variant (ADR-0076 §3) on an instance of an imported model: other materials for its
@@ -49,10 +47,6 @@ export interface WornVariant {
   readonly hat: VariantHat | null;
   /** Accessory meshes on the model's bones. */
   readonly meshes: readonly Mesh[];
-  /** The long skirt among them. */
-  readonly skirt: Mesh | null;
-  /** What of them is cut of the file's top and worn over it: an apron, a vest. */
-  readonly shells: readonly Mesh[];
   undo(): void;
 }
 
@@ -141,17 +135,13 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
     mesh.material = material;
   }
   const worn: Mesh[] = [];
-  const shells: Mesh[] = [];
   const anchors: TransformNode[] = [];
   const hair = new HairUnderHats(ctx.scene);
   let hat: VariantHat | null = null;
   const hats = v.accessories.filter(isHat);
-  const packs = v.accessories.filter((a) => a.id === "bag");
-  let pack: Mesh | null = null;
   for (const [bone, part, items] of [
     ["head", name, v.accessories.filter((a) => !isHat(a))],
-    ["chest", name, v.accessories.filter((a) => a.id !== "bag")],
-    ["chest", `${name}-pack`, packs],
+    ["chest", name, v.accessories],
     ["head", `${name}-hat`, hats],
   ] as const satisfies readonly (readonly [AnchorBone, string, readonly Worn[]])[]) {
     const mesh = buildAccessories(ctx.scene, part, items, bone);
@@ -165,10 +155,8 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
     mesh.parent = anchor;
     mesh.position.setAll(0);
     mesh.scaling.setAll(fit);
-    // A pack's flat sides turn edge-on whole: with the characters' light on edges its back flashed white in a run (G-2110).
-    mesh.material = ctx.materials.get(items === packs ? "charStiff" : "charVertexColor");
+    mesh.material = ctx.materials.get("charVertexColor");
     worn.push(mesh);
-    if (items === packs) pack = mesh;
     if (items === hats) {
       const head = fitHat(anchor, hats.some((a) => a.id === "headscarf") ? SCARF : CAP, meshes, fit);
       mesh.scaling.setAll(head.size);
@@ -191,20 +179,16 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
     if (!shell) continue;
     shell.material = ctx.materials.get("charVertexColor");
     worn.push(shell);
-    shells.push(shell);
   }
   const cane = holdCane(ctx, name, on, v);
   if (cane) worn.push(cane.mesh);
   const long = v.accessories.find((a) => a.id === "skirt");
   let skirt: Mesh | null = null;
-  let under: UnderSkirt | null = null;
   if (long && on.rig) {
     skirt = buildSkirt(ctx.scene, `${name}-skirt`, on.retarget.headHeight / HEAD_OF_HEIGHT, v.figure.build, long.color);
     skirt.material = ctx.materials.get("charVertexColor");
     skirt.parent = on.rig.body;
     worn.push(skirt);
-    const { minimum, maximum } = skirt.getBoundingInfo();
-    under = new UnderSkirt(meshes, { waist: maximum.y, hem: minimum.y, head: on.retarget.headHeight });
   }
   const rig = on.rig;
   const follow = () => {
@@ -212,11 +196,9 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
     cane?.mesh.setEnabled(caneShows(rig));
     if (cane?.mesh.isEnabled(false)) cane.place();
     skirt?.setEnabled(skirtShows(rig));
-    under?.sync(skirtShows(rig));
-    if (pack) restPack(rig, pack, fit);
   };
   follow();
-  const observer = cane || skirt || pack ? ctx.scene.onBeforeRenderObservable.add(follow) : null;
+  const observer = cane || skirt ? ctx.scene.onBeforeRenderObservable.add(follow) : null;
   // The figure last: the accessories' anchors are sized by the model's scale before it widens.
   // An armed character stays upright: its two-handed hold is solved from the shoulders and arm
   // lengths the retarget measured at rest (G-282), which a bent back or a new width would move.
@@ -225,14 +207,11 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
   if (on.rig) on.rig.pace = shape.pace;
   return {
     meshes: worn,
-    skirt,
-    shells,
     hat,
     undo: () => {
       for (const [mesh, material] of own) mesh.material = material;
       for (const m of worn) hair.drop(m);
       if (observer) ctx.scene.onBeforeRenderObservable.remove(observer);
-      under?.undo();
       for (const m of worn) m.dispose();
       for (const a of anchors) a.dispose();
       figure?.undo();

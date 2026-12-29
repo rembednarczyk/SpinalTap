@@ -12,7 +12,6 @@ import { LONG_GUN, WeaponMounts } from "../src/renderer/weapon-mount";
 import { modelScene, readModelFile, serveModels } from "./game-models";
 import { DT, type Held } from "./stance-rig";
 import { until } from "./two-hand-cast";
-import { weightsOf } from "./weights-of";
 
 /* The game's cast dressed in their models, and where their boots are over the floor, measured on the skinned mesh. */
 
@@ -63,7 +62,7 @@ const solePoints = (meshes: readonly AbstractMesh[], side: "L" | "R"): Point[] =
     if (!sk || !mesh.isEnabled() || !mesh.getTotalVertices()) continue;
     const pos = mesh.getVerticesData(VertexBuffer.PositionKind)!;
     const ix = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind)!;
-    const ws = weightsOf(mesh)!;
+    const ws = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind)!;
     const feet = new Set(sk.bones.flatMap((b, i) => (new RegExp(`J_Bip_${side}_(Foot|ToeBase)`).test(b.name) ? [i] : [])));
     mesh.computeWorldMatrix(true);
     for (const v of new Set(mesh.getIndices()!)) {

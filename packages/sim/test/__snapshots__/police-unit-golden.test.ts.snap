@@ -282,7 +282,7 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the PIT (seed 1)
 }
 `;
 
-exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the hunt of seed 1 > goes on where she is seen next, and is called off 1`] = `
+exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the hunt on foot, sent on and called off (seed 1) 1`] = `
 {
   "loaded": {
     "leaving": {
@@ -307,7 +307,7 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the hunt of seed
 }
 `;
 
-exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the hunt of seed 2 > goes on where she is seen next, and is called off 1`] = `
+exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the hunt on foot, sent on and called off (seed 2) 1`] = `
 {
   "loaded": {
     "leaving": {

@@ -1,11 +1,11 @@
 import { type BaseTexture, BindBonesParameters, Color3, type Scene, ShaderMaterial, type Texture } from "../babylon";
 import type { ToonPreset } from "./presets";
 import { ditherOf } from "./body-dither";
-import { dentedFragment } from "./cloth-dent";
 import { CUT_EDGE } from "./cut-outs";
 import type { DetailBinding } from "./detail-textures";
 import { DUSK } from "./dusk-look";
 import { FIGURE_NEON, FIGURE_NEON_CROWD, FIGURE_NEON_UNIFORMS } from "./figure-neon";
+import { POND_CLOCK } from "./koi-pond";
 import { NEON_AIR, NEON_AIR_SAMPLER, NEON_STREET_SAMPLER } from "./neon-air";
 import { NEON, NEON_SAMPLER } from "./neon-look";
 import { type CityLook, TODAY_LOOK, marksScene } from "./city-look";
@@ -117,10 +117,10 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
   const m = new ShaderMaterial(
     `toon-${name}`,
     scene,
-    { vertexSource: TOON_VERTEX, fragmentSource: dentedFragment(TOON_FRAGMENT) },
+    { vertexSource: TOON_VERTEX, fragmentSource: TOON_FRAGMENT },
     {
       attributes: texture ? ["position", "normal", "uv"] : p.city ? ["position", "normal", "uv", "uv2", ...(p.water ? ["uv3"] : [])] : ["position", "normal"],
-      uniforms: [...UNIFORMS, ...(figured(p, look) ? FIGURE_NEON_UNIFORMS : [])],
+      uniforms: [...UNIFORMS, ...(look.rooms && p.city === "facade" ? [POND_CLOCK] : []), ...(figured(p, look) ? FIGURE_NEON_UNIFORMS : [])],
       samplers: [...SAMPLERS, ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : []), ...(look.neons && p.city ? [p.city === "facade" ? NEON_SAMPLER : NEON_STREET_SAMPLER] : []), ...(misty(p, look) ? [NEON_AIR_SAMPLER] : [])],
       defines: [
         ...(texture ? ["UV1", "TEXTURE", ...(alpha ? [alpha] : []), ...(tint ? ["TINT"] : []), ...(lining ? ["LINING"] : []), ...(leggings ? ["LEGGINGS"] : [])] : []),

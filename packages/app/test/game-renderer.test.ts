@@ -30,11 +30,6 @@ describe("the renderer's options in the game (ADR-0144)", () => {
     expect(gameRendererOptions(boot, BASE)).toStrictEqual({ ...GAME, look: boot.look, coverPreview: "low", crowdDistance: 0 });
   });
 
-  it("with ?ubranie=sztywne: no clothes give way under an arm (G-2110)", () => {
-    expect(optionsAt("?ubranie=sztywne")).toStrictEqual({ ...GAME, clothGives: false });
-    expect(optionsAt("?ubranie=miekkie")).toStrictEqual(GAME);
-  });
-
   it("with the crowd trial's panel alone: today's crowd is what it measures, so it stays", () => {
     const boot = bootParams("?tlum=panel");
     expect(boot.crowdTrial?.panel).toBe(true);
