@@ -5518,12 +5518,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Decyzja użytkownika 22.12: Lekko śliska jezdnia: 10–20% mniej przyczepności w deszczu, tylko auto Seki, wartość z pomiaru. Złoty hash tylko za osobną zgodą.
 
-### G-1941 W pauzie obraz drży, a kroki dalej są odmierzane
-- Ważność: S3 · Zasięg: pauza w ruchu; sprint 4–5 cm na klatkę przy 90 i 144 Hz, auto do 23 cm z wyliczenia; z kodu: wygasają też ostrzegawcze lasery snajperów
-- Opis: SessionLoop.render miesza pozycje zmienną alpha także bez kroków symulacji. Poprawka: w pauzie stała alpha, dt 0 dla postaci i efektów walki, prędkość słuchacza 0. Źródło: audyt kodu 22.12 (K3, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
-- Status: w naprawie (28.12, fix/pauza); wcześniej: zgłoszone
-- Pakiet właściciela: app, engine
-
 ### G-1942 Przycisk „Użyj” na dotyku zostaje wciśnięty, gdy zniknie pod palcem
 - Ważność: S4 · Zasięg: telefon; następne stuknięcie nic nie daje
 - Opis: UseButton jest odmontowany przed pointerup, więc VirtualPad trzyma interact. Źródło: audyt kodu 22.12 (K4, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
@@ -5681,6 +5675,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: częściowo (28.12, #2143); wcześniej: w naprawie (27.12); wcześniej: potwierdzone
 - Pakiet właściciela: tools, .github
 - 28.12, #2143: pierwszy przebieg z nowym podziałem: części 13, 14, 17, 11, 10 i 10 min z 20. Część 3 nadal sięga 85% limitu; sprawdzić po kilku przebiegach main i odświeżyć file-times.
+- 28.12: arm-clip (492 s, bez zapisanego czasu) przerywał część 1 w #2166 po 20 minutach; podzielony na trzy pliki, czasy nowych plików dopisane ręcznie z przebiegu #2165. Po kilku pełnych przebiegach main odświeżyć test-time:refresh; traffic-junction-drive (460-661 s) to następny kandydat do podziału.
 
 ### G-2004 „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak śladu po kolejnej porażce
 - Ważność: S4 · Zasięg: telefon; nieodczytana lista zapisów
@@ -5691,7 +5686,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2008 Po braku kafli ekran ładowania ma tylko Przeładuj
 - Ważność: S4 · Zasięg: wczytanie po aktualizacji mapy, gdy kafle nie przyjdą
 - Opis: Ekran ładowania nie daje wtedy powrotu do tytułu; pilnuje tego test do decyzji B3c8d4. Druga część: uszkodzony stan ink przy gotowych kaflach pokazuje toast z surowym angielskim błędem (loadAsync w save-controller.ts). Znalezione przy H1 P1 (22.12).
-- Status: zgłoszone (22.12, autor H1 P1)
+- Status: częściowo (28.12, #2163; zostaje powrót do tytułu z ekranu ładowania, czeka na decyzję); wcześniej: zgłoszone (22.12, autor H1 P1)
 - Pakiet właściciela: packages/app (controllers)
 - 22.12, weryfikator H1 P1: to samo przy uszkodzonym zapisie z dociąganymi kaflami: ekran błędu daje ponowienie i tytuł, bez powrotu do trwającej gry.
 - 28.12: druga część (surowy angielski błąd) w naprawie na fix/okna-strzalki.
@@ -5713,18 +5708,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Uwagi weryfikatora paczki G-1982 (22.12): przytrzymany Enter zamyka okno czekania, a powtórzenie klawisza kartę pod nim (contract-card.tsx:109, brak e.repeat); lista sterowania nie ma klaksonu; telefon pokazuje N, choć pod otwartym telefonem N nie działa; stare B w komentarzach radio-controller.ts:27, ui/src/intents.ts:216, wave2.test.ts:226; akcja, której klawisz domyślny jest zajęty, zostaje pusta bez komunikatu; brak testu karty pojawiającej się już pod oknem.
 - Status: zgłoszone
 - Pakiet właściciela: ui
-
-### G-2036 Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu paniki w zwolnionym świecie
-- Ważność: S4 · Zasięg: testy packages/sim, ruch uliczny
-- Opis: Weryfikacja H5: usunięcie wreckBefore z admit (traffic-spawn.ts) oraz st.panic.left liczone ctx.dt zamiast dt (traffic-drive.ts) przechodzą przez siatkę ruchu, traffic-wreck, vehicle-traffic-struck, kairos-traffic, traffic-own-speed i traffic.test. Kod działa dobrze, brakuje dwóch scen: wrak przy miejscu pojawiania i strzał w zwolnionym świecie.
-- Status: w naprawie (28.12, fix/pauza); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-
-### G-2037 test:related nie wybiera traffic.test ani vehicle-traffic-struck przy zmianie modułów ruchu
-- Ważność: S4 · Zasięg: narzędzia, lokalne bramki
-- Opis: Z raportu H5, pokrewne G-1650: zmiana w traffic-system, traffic-yield, traffic-spawn i traffic-clock nie uruchamia lokalnie traffic.test ani vehicle-traffic-struck. Zostają siatka ruchu i pełne testy w CI.
-- Status: w naprawie (28.12, fix/pauza); wcześniej: zgłoszone
-- Pakiet właściciela: tools
 
 ### G-2039 Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
 - Ważność: S3 · Zasięg: wszystkie postacie z plików VRoid
@@ -5846,12 +5829,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: częściowo (P3b-2: kapsuła zza wazonu, lampa pod Jarzmem, rąbek kratownicy i sześć mutacji testów zrobione; reszta w P3a-3); wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 
-### G-2091 Światło reflektora drona zostaje w scenie po ukryciu dronów
-- Ważność: S4 · Zasięg: DroneViews.hide(), wejście do wnętrza albo teleport przy patrolu z reflektorem
-- Opis: Kontrola etapu 4 odchudzania (#2075): DroneViews.hide() nie gasi światła reflektora sceny, bo searchlight() nie jest wtedy wołane. Znalezione w kodzie, w grze nie obejrzane; wada sprzed #2075. Przy okazji brakujące testy z tej kontroli: kadr drona ciaśniejszy o 0,3 m przechodzi testy, plama na stopniu i czyszczenie zakresów w Fleet.rebuild bez testu.
-- Status: w naprawie (28.12, fix/pauza); wcześniej: zgłoszone
-- Pakiet właściciela: Rendering / NPR
-
 ### G-2099 Blokada policji liczy w zwolnieniu dojazd bez skali czasu
 - Ważność: S4 · Zasięg: pościg 3+ gwiazdek przy skanerze i przyspieszeniu
 - Opis: police-block.ts, beforeHer porównuje czas dojazdu radiowozu z jej czasem bez worldTimeScale, więc blokada może zostać wybrana, choć jednostka nie zdąży. Kontrola ADR-0136 4a, z kodu, 25.12. Naprawa razem z tempem pościgu (ADR-0116 6i).
@@ -5894,14 +5871,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola domknięcia #2094 (26.12): opaski dniem nadal za liliowe (nadmiar błękitu spadł o jedną trzecią, cel połowa); cienkie pionowe smugi żeber tylnej ściany w skrajnych szybach oranżerii z 9 i 12 m; warunki lz < hit.x (lampa) i z0 > rows[0] (bliższa osoba) w greenRoom, packages/engine/src/npr/toon-panes.ts, bez testu. Bliższa osoba widziana stromo z góry może zniknąć w połowie szyby (z kodu, nie obejrzane). Do P3a-3.
 - Status: zgłoszone
 - Pakiet właściciela: Rendering / NPR
-
-### G-2110 W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu wyprostowany, ręce jak w chodzie
-- Ważność: S3 · Zasięg: wszystkie zdrowe postacie w chodzie i biegu, Seki przy 3,5 m/s
-- Opis: ADR-0090 pkt 4 (17.11) zostawił górę ciała proceduralną. poseBody nie skręca tułowia, a pochylenie i ręce biegu zaczynają się od 5 m/s (nogi biegną od 2-4 m/s); retarget nie rusza kręgosłupa ani klatki. W klipach biegu pochylenie 5-14 stopni, skręt barków wobec bioder do 29, łokieć 76-121; w chodzie skręt do 22, łokieć 25-66. Uwaga użytkownika 26.12.
-- Status: w naprawie (27.12), cała obsada; wcześniej: w naprawie (27.12); wcześniej: zgłoszone (brief gotowy, start po scaleniu paczki rąk G-2104)
-- Pakiet właściciela: engine (renderer/clips, model-rig), tools/animations
-- 27.12, użytkownik: ręce zostają w naturalnym położeniu dla modelu, a ubranie ugina się pod nimi. Próba razem z tułowiem na Seki, Hanie i Kurosawie; zapis w docs/decyzje.md.
-- 28.12: wąska runda ubrań usunęła oba przebicia (Kurosawa bieg, przechodząca chód od tyłu) i klin skóry przy obojczyku Hany; 15 z 17 postaci czystych. Zostaje Sachiko i słabiej Ume od tyłu: krótka spódnica z pliku wychodzi przez długą, u Sachiko w 60 z 63 klatek chodu (dziś 22), do 47 px. Czeka na decyzję użytkownika.
 
 ### G-2111 Testy generatora fartucha (test_chains.py, test_garments.py) nie są w bramkach ani w CI
 - Ważność: S3 · Zasięg: tools/blender/garments/test
@@ -6073,48 +6042,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-2163 Radiowóz na Niecałej uderza w przeszkodę mapy na własnej linii
-- Ważność: S3 · Zasięg: Niecała, trasa 28, S 372 (62; 315,3), wezwanie S 300, 7 z 8 ziaren
-- Opis: Radiowóz jadący po swojej linii uderza w przeszkodę mapy z energią 12,6 do 20,4 kJ. Tak samo na main przed poprawką G-2150. Sonda niezależnej kontroli paczki radiowozów (28.12), ziarna 731-738.
-- Status: potwierdzone (28.12, wymaga poprawki mapy z kuratorem); wcześniej: w naprawie (28.12, fix/radiowoz-zakrety); wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
-- 28.12, kontrole #2158: właściwe miejsce to trasa 29 (Niecała), S ok. 111. Oś pasa mija środek pnia drzewa (63,5; 313,5) o 1,26 m, zostaje 0,94 m przy połowie wozu 1,12 m. Tak samo za blisko osi pasa: Dolna Panny Marii S 70-76, Bajkowskiego S 0-3, Szkolna S 138.
-
-### G-2166 Wyjście do tytułu z ekranu brakujących kafli może zostawić tło tytułu bez miasta
-- Ważność: S4 · Zasięg: awaria sieci przy wczytywaniu kafli mapy
-- Opis: Z kodu, nieuruchomione (kontrola #2148, 28.12): od G-2043 droga do tytułu czyści renderer, a dopóki brakuje kafla, SessionLoop.render nie woła drawWorld, więc widoki miasta nie wracają. Wcześniej zostawał stary obraz.
-- Status: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
-- Pakiet właściciela: packages/app
-
-### G-2168 Łącznik tras przy Kalinowszczyźnie przechodzi przez zaparkowane auto
-- Ważność: S4 · Zasięg: łącznik z trasy 101 na 96, hatchback w (2381, 422)
-- Opis: Znalezione przy G-2150 (28.12). Żaden patrol z dojazdem do 400 m tamtędy nie jechał; gdyby jechał, stanąłby przed autem. Do poprawy w danych mapy.
-- Status: zgłoszone
-- Pakiet właściciela: dane mapy
-
 ### G-2169 Drugi radiowóz pojawia się tuż przy autobusie trasy 13 i w niego uderza
 - Ważność: S4 · Zasięg: wezwanie na trasie 70, ziarno 11, mały ruch; S 1627
 - Opis: Kontrola #2149 (28.12): jedna scena z 93, 13,2 kJ, na bazie jej nie ma.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
-
-### G-2170 Telefon, kiosk metra oraz mapa, dziennik, karta i postępy nie mają nawigacji strzałkami ani padem
-- Ważność: S3 · Zasięg: gra na padzie i klawiaturze
-- Opis: W oknach brakuje data-pad-nav i własnej obsługi strzałek (wniosek z kodu dwóch weryfikacji PR #2151, bez próby w przeglądarce). Reszta okien ma wspólną nawigację rzędami (G-2048).
-- Status: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
-- Pakiet właściciela: packages/ui (phone, metro, menus)
-
-### G-2171 Podpowiedź o braku miejsca do wysiadania ma przed sobą klawisz: „[E] Brak miejsca, by wysiąść”
-- Ważność: S4 · Zasięg: auto zastawione z każdej strony, klawiatura
-- Opis: hud.tsx dokłada klawisz do każdej podpowiedzi, także do odmowy z G-2049 (PR #2151).
-- Status: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
-- Pakiet właściciela: packages/ui (hud)
-
-### G-2172 Dosunięcie Seki spod auta może przenieść ją przez cienką ścianę
-- Ważność: S3 · Zasięg: Seki głęboko w obrysie pojazdu przy ścianie
-- Opis: pushPlayerOut (packages/sim/src/systems/traffic-push.ts) sprawdza tylko koniec odsunięcia: przy 0,7 m w obrysie auta Seki przeszła przez ścianę 5 cm (sonda przy G-2050, PR #2151).
-- Status: w naprawie (28.12, fix/okna-strzalki); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim (traffic)
 
 ### G-2173 Ruch tkanek dorosłych ciał z generatora szarpie przy przestawieniu postaci o mniej niż 0,4 m
 - Ważność: S4 · Zasięg: postacie z generatora, jeszcze nie w grze
@@ -6151,6 +6083,68 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po #2158 kierowca na pustym pasie przejeżdża rondo o 2,7-3,7 s wolniej (11,4 na 14,1 s i 10,9 na 14,6 s), bo trzyma linię na łukach 3-5 m. W grze na trasie 80 mediana 21,0 na 22,3 s, bez uderzeń. Znalazła druga kontrola #2158.
 - Status: później
 - Pakiet właściciela: sim
+
+### G-2179 Dłoń wroga Hebi, fixera i felczera wchodzi w chodzie do 6 mm w udo
+- Ważność: S4 · Zasięg: ganger, fixer i ripperdoc w chodzie po wejściu tułowia z klipów; w biegu 0
+- Opis: Kontrola G-2110 (28.12): 3,3-5,8 mm w 2-7 klatkach na 60-70. To samo u wszystkich 12 zmierzonych wrogów z męskim rigiem (Hebi z puli, Tessen), do 5,9 mm; przechodnie 0. Przyczyna sprawdzona próbą: rig tej grupy jest męski już przy budowie, więc fitUpper dopasowuje ręce na klipie mężczyzn, a resztę obsady na klipie kobiet, gdzie wychodzi 0 mm. Pod spodniami raczej niewidoczne. Poprawka zmienia kąty rąk o ok. 1,5 stopnia, więc potrzebuje zgody użytkownika na ruch.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2184 Jezdnia Cichej i Dolnej Panny Marii szersza niż w Lublinie: ściana i słupki stoją w asfalcie
+- Ważność: S4 · Zasięg: Cicha (x −184…−175, z 203…230), Dolna Panny Marii (z −199…−194); T-447
+- Opis: Cicha: gra rysuje 6,0 m (po 3,0 m od osi OSM), a ściana w55897112 stoi 2,1-2,2 m od osi, więc budynek zachodzi na jezdnię o ok. 0,8 m. BDOT10k ma tu 3 m z osią ok. 0,5-0,9 m na zachód od osi OSM, a asfalt w klasach ortofoto przy z 211-227 kończy się ok. 0,2-1,2 m na wschód od osi. OSM ma lanes=2 bez szerokości, a pomiar w300663409 jest wstrzymany (HELD w tools/orto/src/widths-city.ts, G-802), więc 6 m nie pochodzi z pomiaru. Dolna Panny Marii: gra rysuje 7,2 m jak BDOT10k, do 3,6 m od osi, a słupki OSM n12997741709 i n12997741710 stoją 2,6 i 2,5 m od osi, ok. 1 m w asfalcie. Na ortofoto 2025-04 asfalt kończy się ok. 2,3 m na wschód od osi, zgodnie ze słupkami. Tak było przed G-2163; pasy ruchu omijają te bryły od G-2163 (T-446).
+- Status: zgłoszone (28.12, kontrola G-2163)
+- Pakiet właściciela: tools/osm-import, tools/orto (szerokości ulic), z kuratorem
+- Test przyjęcia: przekrój jezdni gry przy z 205, 217 i 226 (Cicha) nie wchodzi w obrys w55897112, a przy z −197,5 i −194,6 (Dolna Panny Marii) oba słupki stoją poza jezdnią
+
+### G-2185 Radiowóz zjeżdżający do krawężnika na wezwaniu uderza w drzewo
+- Ważność: S3 · Zasięg: wezwanie do ok. 10 m od drzewa przy krawężniku: Szkolna, trasa 74, S 138-147, pień (859,5; 602,5); Niecała, trasa 29, S 112-116, pień (63,5; 313,5)
+- Opis: pullOver w packages/sim/src/world/police-kerb.ts zsuwa ostatnie 14 m drogi do krawężnika i sprawdza tylko jezdnię, ściany budynków i zaparkowane auta, nie drzewa ani słupki. Po G-2163: Szkolna S 140, ziarna 911-913: 16,0, 13,7 i 16,1 kJ; S 142, ziarna 941 i 957: 23,3 i 33,1 kJ (przed G-2163 19,3 i 26,8); S 145, ziarno 921: 9,0 kJ; S 147, ziarno 957: 3,9 kJ. Niecała S 112: 2,4 i 2,3 kJ, S 116: 5,9 i 5,9 kJ (ziarna 941 i 957). Bez zjazdu (MOST = 0) uderzenia w oba pnie znikają we wszystkich 18 przejazdach sondy.
+- Status: potwierdzone (28.12, kontrola G-2163)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: radiowóz na wezwaniu na Szkolnej S 142 i Niecałej S 116 (ziarna 941 i 957) staje przy krawężniku bez uderzenia w pień; pullOver z pniem przy końcu drogi zsuwa się tylko tyle, ile pień zostawia miejsca
+
+### G-2186 Radiowóz na wezwaniu na Cichej uderza w bryłę przy zakręcie
+- Ważność: S4 · Zasięg: Cicha, trasa 27, wezwanie S 185-192, bryły przy (-108,5; 147,5) i (-110,3; 146,3)
+- Opis: Kontrola G-2163 (28.12), ziarna 941 i 957: 1,5-3,2 kJ przed zmianą i 1,5-8,8 kJ po niej.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2187 Zwykły ruch zahacza nadwoziem o bryły na Dolnej Panny Marii i Cichej
+- Ważność: S4 · Zasięg: Dolna Panny Marii przy (327,0; -171,2) i (329,0; -171,7); Cicha przy ścianie w55897112
+- Opis: Dolna: 0,08-0,15 m w bryle, tak samo przed G-2163 i po nim. Cicha: hatchback 0,43-0,51 m w ścianie (przed G-2163 0,98-0,99). Przyczyna na Cichej pokrewna G-2184 (za szeroka jezdnia).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2188 Radiowóz na trzech ciasnych skrętach zjeżdża z osi łuku i ociera się o latarnię
+- Ważność: S4 · Zasięg: Łączniki 51 na 104 przy (522,3; 390,9), 81 na 84 przy (583,0; 645,8), 74 na 82 przy (875,9; 631,5) i (883,0; 628,2)
+- Opis: Oś ma 1,12-1,20 m odstępu, ale wóz odchodzi od niej o 0,9-1,0 m. Energie po G-2168: 1,1 i 2,1 kJ (przed 3,1 i 3,3), 2,2 i 0,9 (bez zmian), 1,3-2,0 (bez zmian).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2189 Figury z oplotem ubrań wczytują się dłużej: pomiar ubrania przy każdym pliku
+- Ważność: S4 · Zasięg: cloth-room.ts, skin-under.ts; pierwsze pojawienie się postaci
+- Opis: Po G-2110 każde wczytanie pliku postaci mierzy ubranie 0,1-0,25 s (bez GPU). Kandydat: zapamiętać wynik na plik albo policzyć go w narzędziu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2190 Błąd w rysowaniu interfejsu usuwa cały HUD, menu i komunikaty, a gra idzie dalej
+- Ważność: S2 · Zasięg: każdy wyjątek w renderowaniu Reacta; zwykłej drogi gracza dziś nie znamy
+- Opis: Kontrola G-2180 (28.12), Chromium: toasts=null opróżnia #ui-root, gra idzie bez interfejsu; gdy dojdzie stały błąd rysowania, okna zatrzymania też nie widać. Nie ma error boundary w packages/ui ani packages/app. Pokrewne: ukrycie strony po zatrzymaniu nadpisuje autozapis stanem z błędu; wyjątek w poleceniu z interfejsu nie wstrzymuje autozapisu.
+- Status: w naprawie (fix/interfejs-po-bledzie)
+- Pakiet właściciela: packages/ui, packages/app
+
+### G-2191 Strzałki i pad nie dochodzą do komunikatu o nowej mapie z rozmowy, metra, czekania i ekranu końca; karta rozliczenia bez miejsca na treść w niskim oknie z myszą
+- Ważność: S4 · Zasięg: układ z myszą, okno do 390 px wysokości: treść karty 0 px, przycisk obcięty; w swobodnej grze pad nie zamyka karty
+- Opis: Reszta po G-2182 (28.12).
+- Status: w naprawie (fix/interfejs-po-bledzie)
+- Pakiet właściciela: packages/ui
+
+### G-2192 Seki przesunięta obok końca cienkiej ściany, gdy środek mija go o 2,5 cm
+- Ważność: S4 · Zasięg: slides w beside-car.ts, 1 z 238 układów
+- Opis: Reszta po G-2181 (28.12). Ta sama reguła przepuszcza ją obok słupka, więc poprawka wymaga nowego progu w regułach ruchu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

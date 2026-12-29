@@ -79,6 +79,8 @@ export const PRESETS = {
   moriHair: { base: "#e8e6dc", ...CHAR },
   // Merged procedural characters: colour per vertex, baked from the part presets above.
   charVertexColor: { base: "#ffffff", ...CHAR },
+  // Hard things worn, with broad flat sides: no light on their edges.
+  charStiff: { base: "#ffffff", ...CHAR, rimStrength: 0 },
   charVertexColorFlat: { base: "#ffffff", rimStrength: 0, outline: false, fill: 0.45 },
   // The crowd of residents (ADR-0041): colour per vertex, the alpha flags self-lit trims as the dressing's.
   crowd: { base: "#ffffff", ...CHAR, vertexFlags: true },

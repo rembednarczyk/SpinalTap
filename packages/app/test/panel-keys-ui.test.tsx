@@ -195,3 +195,65 @@ describe("the touch pad under every panel (G-1978)", () => {
     expect(pad()).toBe(true);
   });
 });
+
+describe("the arrows and the pad come to what stands beside the windows (G-2182)", () => {
+  /** A key as the app sends the pad's: untrusted, on the window. */
+  const pad = (code: string) => run(() => void window.dispatchEvent(new KeyboardEvent("keydown", { key: code, code, bubbles: true, cancelable: true })));
+  /** Presses `code` till the focus is on `to`, over every button there may be. */
+  const comes = (code: string, to: () => Element | null): boolean => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    for (let i = 0; i < 80 && document.activeElement !== to(); i++) pad(code);
+    return to() !== null && document.activeElement === to();
+  };
+  const reload = () => screen.getByTestId("map-updated").querySelector("button");
+  const next = () => screen.queryByTestId("debrief")?.querySelector("button") ?? null;
+
+  it("the notice of a new map: from every window the arrows walk, back into it, and A reloads", () => {
+    const game = start();
+    run(() => patchUi(game.ui, { mapUpdated: true }));
+    const reached = overEach(game, () => comes("ArrowUp", reload));
+    // A talk and the ride have the stick or no keys at all; the kiosk, the wait and the end have arrows of their own. Tab and a click go there.
+    expect(reached).toEqual(answers((p) => !["ride", "dialogue", "metro", "wait", "endScreen"].includes(p)));
+    run(() => game.session.intents.openPhone());
+    // Down ends at the window's last button.
+    expect(comes("ArrowDown", reload)).toBe(false);
+    expect(comes("ArrowUp", reload)).toBe(true);
+    for (const code of ["ArrowUp", "ArrowLeft", "ArrowRight"]) pad(code);
+    expect(document.activeElement).toBe(reload());
+    pad("ArrowDown");
+    expect(screen.getByTestId("phone").contains(document.activeElement)).toBe(true);
+  });
+
+  it("the notice on every screen, the one with nothing else to press too", () => {
+    const game = start();
+    run(() => patchUi(game.ui, { mapUpdated: true }));
+    const reloads: string[] = [];
+    game.session.intents.reload = () => void reloads.push(game.session.screen);
+    const screens = ["title", "paused", "dead", "loading"] as const;
+    for (const at of screens) {
+      run(() => patchUi(game.ui, { screen: at }));
+      expect(comes("ArrowUp", reload), at).toBe(true);
+      pad("Enter");
+    }
+    expect(reloads).toEqual(screens);
+  });
+
+  it("the card of a paid job: over a talk and on the metro, where A closes it; under a window the arrows are the window's", () => {
+    const game = start();
+    const put = () => run(() => patchUi(game.ui, { debrief: JOB_CARD }));
+    const reached = overEach(game, () => {
+      put();
+      const there = comes("ArrowDown", next);
+      if (there) pad("Enter");
+      return there && game.ui.getState().debrief === null;
+    });
+    expect(reached).toEqual(answers((p) => p === "dialogue" || p === "ride"));
+  });
+
+  it("with the controls hers the arrows walk her: neither the card nor the notice takes the focus", () => {
+    const game = start();
+    run(() => patchUi(game.ui, { debrief: JOB_CARD, mapUpdated: true }));
+    for (const code of ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]) pad(code);
+    expect(document.activeElement).toBe(document.body);
+  });
+});
