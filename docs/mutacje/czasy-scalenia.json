@@ -1,0 +1,8 @@
+{"opis":"Czasy scalenia z przebiegu jego PR-a (G-2197)","testy":["tools/test-time/test/tested.test.ts"],"mutacje":[
+{"nazwa":"lekki przebieg liczy się jak pełny","plik":"tools/test-time/src/tested.ts","tekst":"\".total_count\")) > 0)","zamiana":"\".total_count\")) >= 0)","oczekiwanie":"pada"},
+{"nazwa":"dowolna baza","plik":"tools/test-time/src/tested.ts","tekst":"r.title.endsWith(` on base ${base}`)","zamiana":"r.title.includes(` on base ${base}`)","oczekiwanie":"pada"},
+{"nazwa":"pusta baza","plik":"tools/test-time/src/tested.ts","tekst":"(base ? runs","zamiana":"(true ? runs","oczekiwanie":"pada"},
+{"nazwa":"bez rodzica pyta dalej","plik":"tools/test-time/src/tested.ts","tekst":"if (!head || !base) return null;","zamiana":"if (!head) return null;","oczekiwanie":"pada"},
+{"nazwa":"nocny przebieg szuka PR-a","plik":"tools/test-time/src/tested.ts","tekst":"own !== null || run.event !== \"push\"","zamiana":"own !== null","oczekiwanie":"pada"},
+{"nazwa":"własne czasy pominięte","plik":"tools/test-time/src/tested.ts","tekst":"own !== null || run.event","zamiana":"run.event","oczekiwanie":"pada"},
+{"nazwa":"błąd API przerywa","plik":"tools/test-time/src/tested.ts","tekst":"await tested(run.sha).catch(() => null)","zamiana":"await tested(run.sha)","oczekiwanie":"pada"}]}

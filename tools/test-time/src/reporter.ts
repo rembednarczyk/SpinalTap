@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { dirname, resolve } from "node:path";
 import type { Reporter, TestModule, Vitest } from "vitest/node";
@@ -17,6 +17,9 @@ import type { FileTime, TimesFile } from "./times.ts";
  * under a `timeout` of 120 s was 42% of its limit and passed the gate, so a higher limit hid a
  * slow test instead of a faster set-up taking it under (decision of the user, 16.11). A test that
  * has to take long goes in the list of exceptions with its reason (`exceptions.ts`).
+ *
+ * Written after every file, not only at the end: a shard cancelled at the job's limit leaves the times
+ * of the files it finished, and the next run splits by them (`fresh.ts`, 28.12).
  *
  * And the runner's CPU model: the runners differ up to 1.72 times (G-1782), so the summary of the
  * gate names the machine beside each shard's pace against main.
@@ -42,13 +45,20 @@ export default class TestTimeReporter implements Reporter {
       if ((state !== "passed" && state !== "failed") || !diagnostic) continue;
       this.tests[testId(module.relativeModuleId, test.fullName)] = { ms: Math.round(diagnostic.duration), limitMs: this.defaultLimitMs };
     }
+    this.write();
   }
 
   onTestRunEnd(): void {
+    this.write();
+  }
+
+  private write(): void {
     const out = resolve(process.env.TEST_TIME_OUTPUT ?? "reports/unit-times.json");
     mkdirSync(dirname(out), { recursive: true });
     const cpu = cpus()[0]?.model.trim();
     const data: TimesFile = { files: this.files, tests: this.tests, ...(cpu ? { cpu } : {}) };
-    writeFileSync(out, `${JSON.stringify(data, null, 1)}\n`);
+    // Renamed into place: a kill in the middle of writing leaves the file before it whole.
+    writeFileSync(`${out}.part`, `${JSON.stringify(data, null, 1)}\n`);
+    renameSync(`${out}.part`, out);
   }
 }
