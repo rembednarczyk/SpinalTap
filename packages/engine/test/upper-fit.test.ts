@@ -231,8 +231,8 @@ describe("the arms of a figure", () => {
 });
 
 describe("the skin under a file's clothes", () => {
-  /** The triangles of the skin drawn round the shoulders, on the back and right under the top's hem (of the man in trousers only the hips' there, not the thighs', G-2020). */
-  it.each([["mei", 61, 0, 50, 557], ["kaito", 24, 0, 41, 1496], ["hana", 49, 2, 433, 0]] as const)("%s has %i triangles of it left round the shoulders, %i on the back, %i at the waist, and %i of what is worn under the top", async (who, shoulders, back, waist, belt) => {
+  /** The triangles of the skin drawn round the shoulders, on the back and right under the top's hem: next to none on a man in trousers (G-2238). */
+  it.each([["mei", 61, 0, 50, 557], ["kaito", 24, 0, 11, 1496], ["hana", 49, 2, 433, 0]] as const)("%s has %i triangles of it left round the shoulders, %i on the back, %i at the waist, and %i of what is worn under the top", async (who, shoulders, back, waist, belt) => {
     const d = await scene.dressed(who);
     const skins = d.meshes.filter((m) => toonSourceOf(m)?.source.part === "skin");
     const joint = (name: string): Vector3 => skins[0]!.skeleton!.bones.find((b) => b.name.endsWith(name))!.getAbsoluteInverseBindMatrix().clone().invert().getTranslation();
