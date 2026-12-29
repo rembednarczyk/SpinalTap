@@ -34,16 +34,51 @@ index a71d150cb..c627389b8 100644
    /** She parries the baton of a Hebi and hits him while he is stunned: he goes down on his back and gets up. */
    powalony: {
      seed: 7,
+diff --git a/packages/engine/src/npr/cloth-dent.ts b/packages/engine/src/npr/cloth-dent.ts
+index 591bde702..5caa9d7f0 100644
+--- a/packages/engine/src/npr/cloth-dent.ts
++++ b/packages/engine/src/npr/cloth-dent.ts
+@@ -41,6 +41,13 @@ const EDGE_BESIDE = [0.12, 0.26] as const;
+  * on it in a patch 10 cm wide: there is so much less of it.
+  */
+ const TURNED_LESS = 0.5;
++/**
++ * Cloth at a joint bent hard goes by two bones that point apart: it is drawn in there and its normals are of neither. In a
++ * kick the light on edges lay in a grey patch on the inside of the thigh (G-2020). Told by how much of its volume is gone,
++ * none of the light lost up to the first and as much as in a dent from the second on: a walk takes a tenth, a leg held
++ * level a half.
++ */
++const BENT = [0.15, 0.35] as const;
+ /** An arm this far through the cloth and further is less and less beside it, and at last on the body's other side (m); a skirt's hem stands out some 15 cm past the hand. */
+ const REACH = [0.16, 0.24] as const;
+ /** The layer under, next to the skin, goes this much further, so that two pressed layers do not meet (m); `MOST_ROOM`: the most a layer over it gives way. */
+@@ -82,6 +89,9 @@ vec2 dentUnder(vec3 p, vec3 inward, float loose, vec3 a, vec3 b, float r) {
+   float dark = smoothstep(${f(EDGE[0])}, ${f(EDGE[1])}, e) * (1.0 - smoothstep(${f(EDGE_BESIDE[0])}, ${f(EDGE_BESIDE[1])}, off));
+   return vec2(min(max(e, 0.0) + h * h * ${f(SOFT / 4)}, most) * here, dark) * smoothstep(-r - ${f(REACH[1])}, -r - ${f(REACH[0])}, u);
+ }
++float clothBent(vec3 x, vec3 y, vec3 z) {
++  return smoothstep(${f(BENT[0])}, ${f(BENT[1])}, 1.0 - dot(cross(x, y), z));
++}
+ vec3 dentOf(vec3 p, float room) {
+   mat4 l = dentRows(0);
+   mat4 r = dentRows(1);
+@@ -109,6 +119,7 @@ if (influence[3][3] > ${f(DENT_FLAG - 0.5)}) {
+   float dentRoom = (influence[3][3] - ${f(DENT_FLAG)}) / ${f(DENT_SCALE)};
+   influence /= influence[3][3];
+   influence[3].xyz += dentOf((influence * vec4(positionUpdated, 1.0)).xyz, dentRoom);
++  vDent.x = max(vDent.x, clothBent(influence[0].xyz, influence[1].xyz, influence[2].xyz));
+ }
+ ${LAST}`;
+ 
 diff --git a/packages/engine/src/npr/toon-shader.ts b/packages/engine/src/npr/toon-shader.ts
-index a4861b1ec..82b6648a4 100644
+index a4861b1ec..506e55e88 100644
 --- a/packages/engine/src/npr/toon-shader.ts
 +++ b/packages/engine/src/npr/toon-shader.ts
-@@ -424,7 +424,7 @@ ${FIGURE_NEON_CLOTH_GLSL}  float fres = 1.0 - max(dot(n, v), 0.0);
-   // In the dark a character's rim is painted, below, not added: added, it turns white on a light cloth.
+@@ -425,6 +425,7 @@ ${FIGURE_NEON_CLOTH_GLSL}  float fres = 1.0 - max(dot(n, v), 0.0);
    if (fill > 0.0) fres *= 1.0 - duskNow.x;
  #endif
--  color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * (0.35 + 0.65 * moon);
-+  color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * 0.0 * (0.35 + 0.65 * moon);
+   color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * (0.35 + 0.65 * moon);
++  if (rimStrength > 0.001 && fres > 0.68) { float nv = dot(n, v); color = nv < -0.3 ? vec3(1.0,0.0,0.0) : nv < -0.15 ? vec3(1.0,1.0,0.0) : nv < 0.0 ? vec3(0.0,1.0,0.0) : nv < 0.15 ? vec3(0.0,1.0,1.0) : vec3(0.0,0.0,1.0); }
  #ifdef DUSK
    // What the city's surfaces mirror keeps its colour.
    color = fill > 0.0 ? duskRim(color, rimTint.rgb, dot(n, v), dist) : duskCold(color - spec, fogColor) + spec;

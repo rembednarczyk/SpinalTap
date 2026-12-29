@@ -1,0 +1,538 @@
+{
+ "spec": "docs/mutacje/adr0132-e6-kroje.json",
+ "ref": "HEAD",
+ "sha": "aad7266bacac75bc47de8aa0c2f0b1c5970bc4d2",
+ "baseline": {
+  "files": 3,
+  "tests": 18,
+  "failedFiles": [
+   "tools/blender/test/whole-figure.test.ts"
+  ],
+  "note": "",
+  "result": "limit",
+  "loadOnly": false,
+  "failed": [
+   "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) a build that is refused writes nothing, and the boots have the card's colours in the file: Error: Test timed out in 20000ms."
+  ]
+ },
+ "rows": [
+  {
+   "name": "atlas.py: GAP, BLEED = 3, 8 -> GAP, BLEED = 3, 24",
+   "file": "tools/blender/garments/atlas.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Paint: AssertionError: ..F...."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "0a39280e2d42e48a"
+  },
+  {
+   "name": "atlas.py: 'kolnierz': 1.95 -> 'kolnierz': 3.0",
+   "file": "tools/blender/garments/atlas.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Paint: AssertionError: FF....."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "1ce723840b858ba0"
+  },
+  {
+   "name": "atlas.py: FAINT = {'gumka_L': .11 -> FAINT = {'gumka_L': .33",
+   "file": "tools/blender/garments/atlas.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "760c65a2458ea1c2"
+  },
+  {
+   "name": "atlas.py: STRAIGHT = .8 -> STRAIGHT = .9",
+   "file": "tools/blender/garments/atlas.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Charts: AssertionError: F...."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "2bad141a1410ed3d"
+  },
+  {
+   "name": "atlas.py: tone = 1 - .38 -> tone = 1 - .60",
+   "file": "tools/blender/garments/atlas.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Paint: AssertionError: .FF....."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "13007c89d69618f4"
+  },
+  {
+   "name": "atlas.py: a, b = np.floor(a).astype(int) - 2, np.ceil(b).astype(int) + 2 -> a, b = np.floor(a).astype(int) - 1",
+   "file": "tools/blender/garments/atlas.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Paint: AssertionError: ......FF"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "04ee92f5f9b0b3ed"
+  },
+  {
+   "name": "drawing.py: BEHIND = .008 -> BEHIND = .024",
+   "file": "tools/blender/garments/drawing.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Lines: AssertionError: ........F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "639c385972b79238"
+  },
+  {
+   "name": "drawing.py: w = np.maximum(0, n @ toward) ** 4 -> w = np.maximum(0, n @ toward) ** 8",
+   "file": "tools/blender/garments/drawing.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Lines: AssertionError: ....FF...."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "53be9df071e4b923"
+  },
+  {
+   "name": "drawing.py: def dense(q, step=.004) -> def dense(q, step=.002)",
+   "file": "tools/blender/garments/drawing.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Lines: AssertionError: F..F....."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "f814a0ef77207f1d"
+  },
+  {
+   "name": "whole.py: STILL = 2e-6 -> STILL = 6e-6",
+   "file": "tools/blender/garments/whole.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Numbers: AssertionError: ..F..."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "b6608ac3044b1539"
+  },
+  {
+   "name": "whole.py: m['uv'].clip(0, 1) * 65535 -> m['uv'].clip(0, 1) * 32767",
+   "file": "tools/blender/garments/whole.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/figure-atlas.test.ts > the picture of a whole figure as it is made (Python with scipy and Pillow) Numbers: AssertionError: ..F..."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "tools/blender/test/figure-atlas.test.ts"
+   ],
+   "key": "f22ca22fb4835722"
+  },
+  {
+   "name": "shoes.py: (153, .99), (163, 1)) -> (153, .99), (180, 1))",
+   "file": "tools/blender/garments/shoes.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) the toe, the shaft, the collar and what a file keeps, from both sides (E6): AssertionError: ....F."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "f096a3abf62dc5ef"
+  },
+  {
+   "name": "kołnierz innych postaci z luzem Moriego",
+   "file": "tools/blender/garments/tailor.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) the hands, the neck and the boots on Mori's card, as in the engine's file: AssertionError: ....F....."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "seconds": 9,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "c40e54a8c2074802"
+  },
+  {
+   "name": "finish.py: get('EXT_texture_webp', x), 'source') -> get('EXT', x), 'source')",
+   "file": "tools/blender/garments/finish.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "tools/blender/test/whole-figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/whole-figure.test.ts > a whole figure of the generator (Python with scipy and Pillow) the toe, the shaft, the collar and what a file keeps, from both sides (E6): AssertionError: .E...."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/whole-figure.test.ts"
+   ],
+   "key": "ffa9ca6211a318fa"
+  },
+  {
+   "name": "face.py: 'o': (7.3, -.22, .22, 0, .18, 1) -> 'o': (7.3, -.22, .22, 0, .54, 1)",
+   "file": "tools/blender/characters/face.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "tools/blender/test/characters.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/characters.test.ts > the head built from the card (ADR-0132 E3b, Python with scipy and Pillow) limits, the cable's measures, the shared hash, nothing drawn at random; the shapes of the lips: AssertionError: .......F."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "tools/blender/test/characters.test.ts"
+   ],
+   "key": "a746125d02ca4815"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E6: atlas, rysunek na ubraniu, liczby pliku, nosek, kołnierz i miny (Python z scipy), progi w obie strony i miejsca podłączenia. Lokalnie, bo maszyny GitHuba nie mają scipy: SEKI_GLOWA=<plik z head.py --hair A> pnpm mutate <ten plik> --czesc k/n",
+  "mutacje": [
+   {
+    "nazwa": "atlas.py: GAP, BLEED = 3, 8 -> GAP, BLEED = 3, 24",
+    "plik": "tools/blender/garments/atlas.py",
+    "tekst": "GAP, BLEED = 3, 8  # texels between two charts and round each that take its colour",
+    "zamiana": "GAP, BLEED = 3, 24  # texels between two charts and round each that take its colour",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "atlas.py: 'kolnierz': 1.95 -> 'kolnierz': 3.0",
+    "plik": "tools/blender/garments/atlas.py",
+    "tekst": "CLOSE = {'szelka_L': 1.95, 'szelka_R': 1.95, 'kolnierz': 1.95, 'podeszwa_L': .6, 'podeszwa_R': .6, 'gumka_L': 1.3, 'gumka_R': 1.3}  # how many times as fine as the rest an element lies: beside the face over 1000 texels a metre, or the seams break into beads from 0.6 m; a sole has none",
+    "zamiana": "CLOSE = {'szelka_L': 1.95, 'szelka_R': 1.95, 'kolnierz': 3.0, 'podeszwa_L': .6, 'podeszwa_R': .6, 'gumka_L': 1.3, 'gumka_R': 1.3}  # how many times as fine as the rest an element lies: beside the face over 1000 texels a metre, or the seams break into beads from 0.6 m; a sole has none",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "atlas.py: FAINT = {'gumka_L': .11 -> FAINT = {'gumka_L': .33",
+    "plik": "tools/blender/garments/atlas.py",
+    "tekst": "FAINT = {'gumka_L': .11, 'gumka_R': .11}  # an element's shadow weaker than this is left out: on so narrow a piece a single point was free of the hem's, and its own colour nowhere to be seen",
+    "zamiana": "FAINT = {'gumka_L': .33, 'gumka_R': .11}  # an element's shadow weaker than this is left out: on so narrow a piece a single point was free of the hem's, and its own colour nowhere to be seen",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "atlas.py: STRAIGHT = .8 -> STRAIGHT = .9",
+    "plik": "tools/blender/garments/atlas.py",
+    "tekst": "STRAIGHT = .8  # a chart is turned to lie along the picture when its box then takes less than this share: a strap across the back",
+    "zamiana": "STRAIGHT = .9  # a chart is turned to lie along the picture when its box then takes less than this share: a strap across the back",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "atlas.py: tone = 1 - .38 -> tone = 1 - .60",
+    "plik": "tools/blender/garments/atlas.py",
+    "tekst": "        tone = 1 - .38 * np.clip(1.5 - deep / layers.SEAM, 0, 1)",
+    "zamiana": "        tone = 1 - .60 * np.clip(1.5 - deep / layers.SEAM, 0, 1)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "atlas.py: a, b = np.floor(a).astype(int) - 2, np.ceil(b).astype(int) + 2 -> a, b = np.floor(a).astype(int) - 1",
+    "plik": "tools/blender/garments/atlas.py",
+    "tekst": "        a, b = np.floor(a).astype(int) - 2, np.ceil(b).astype(int) + 2",
+    "zamiana": "        a, b = np.floor(a).astype(int) - 1, np.ceil(b).astype(int) + 1",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drawing.py: BEHIND = .008 -> BEHIND = .024",
+    "plik": "tools/blender/garments/drawing.py",
+    "tekst": "BEHIND = .008  # metres under the nearest cloth at which a texel still counts as seen",
+    "zamiana": "BEHIND = .024  # metres under the nearest cloth at which a texel still counts as seen",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drawing.py: w = np.maximum(0, n @ toward) ** 4 -> w = np.maximum(0, n @ toward) ** 8",
+    "plik": "tools/blender/garments/drawing.py",
+    "tekst": "            w = np.maximum(0, n @ toward) ** 4",
+    "zamiana": "            w = np.maximum(0, n @ toward) ** 8",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drawing.py: def dense(q, step=.004) -> def dense(q, step=.002)",
+    "plik": "tools/blender/garments/drawing.py",
+    "tekst": "def dense(q, step=.004):",
+    "zamiana": "def dense(q, step=.002):",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "whole.py: STILL = 2e-6 -> STILL = 6e-6",
+    "plik": "tools/blender/garments/whole.py",
+    "tekst": "STILL = 2e-6  # metres a point of an expression moves at the least to be written down",
+    "zamiana": "STILL = 6e-6  # metres a point of an expression moves at the least to be written down",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "whole.py: m['uv'].clip(0, 1) * 65535 -> m['uv'].clip(0, 1) * 32767",
+    "plik": "tools/blender/garments/whole.py",
+    "tekst": "              'TEXCOORD_0': self.array((m['uv'].clip(0, 1) * 65535).round().astype('<u2'), 'VEC2', True), 'JOINTS_0': self.array(m['j'].astype('u1'), 'VEC4')}",
+    "zamiana": "              'TEXCOORD_0': self.array((m['uv'].clip(0, 1) * 32767).round().astype('<u2'), 'VEC2', True), 'JOINTS_0': self.array(m['j'].astype('u1'), 'VEC4')}",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/figure-atlas.test.ts"
+    ]
+   },
+   {
+    "nazwa": "shoes.py: (153, .99), (163, 1)) -> (153, .99), (180, 1))",
+    "plik": "tools/blender/garments/shoes.py",
+    "tekst": "TOE = ((17, 0), (31, -.012), (41, .012), (48, .055), (54, .15), (63, .36), (76, .62), (96, .87), (127, .96), (153, .99), (163, 1))",
+    "zamiana": "TOE = ((17, 0), (31, -.012), (41, .012), (48, .055), (54, .15), (63, .36), (76, .62), (96, .87), (127, .96), (153, .99), (180, 1))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/whole-figure.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kołnierz innych postaci z luzem Moriego",
+    "plik": "tools/blender/garments/tailor.py",
+    "tekst": "        shape = collar.Fason(lambda b: level(b) + front + (back - front) * collar.ss(.3, 2.2, np.abs((np.asarray(b) + np.pi) % (2 * np.pi) - np.pi)), level, collar.FRONT)",
+    "zamiana": "        shape = collar.Fason(lambda b: level(b) + front + (back - front) * collar.ss(.3, 2.2, np.abs((np.asarray(b) + np.pi) % (2 * np.pi) - np.pi)), level)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/whole-figure.test.ts"
+    ]
+   },
+   {
+    "nazwa": "finish.py: get('EXT_texture_webp', x), 'source') -> get('EXT', x), 'source')",
+    "plik": "tools/blender/garments/finish.py",
+    "tekst": "    renumber(tree, 'images', [(x.get('extensions', {}).get('EXT_texture_webp', x), 'source') for x in tree['textures']])",
+    "zamiana": "    renumber(tree, 'images', [(x.get('extensions', {}).get('EXT', x), 'source') for x in tree['textures']])",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/whole-figure.test.ts"
+    ]
+   },
+   {
+    "nazwa": "face.py: 'o': (7.3, -.22, .22, 0, .18, 1) -> 'o': (7.3, -.22, .22, 0, .54, 1)",
+    "plik": "tools/blender/characters/face.py",
+    "tekst": "VOWELS = {'a': (9.5, -.07, 0, 0, 0, 0), 'i': (2.2, .07, 0, .10, 0, 0), 'u': (1.85, -.27, .52, 0, .05, 1), 'e': (5.9, .03, 0, .06, 0, 0), 'o': (7.3, -.22, .22, 0, .18, 1)}",
+    "zamiana": "VOWELS = {'a': (9.5, -.07, 0, 0, 0, 0), 'i': (2.2, .07, 0, .10, 0, 0), 'u': (1.85, -.27, .52, 0, .05, 1), 'e': (5.9, .03, 0, .06, 0, 0), 'o': (7.3, -.22, .22, 0, .54, 1)}",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/characters.test.ts"
+    ]
+   }
+  ]
+ }
+}

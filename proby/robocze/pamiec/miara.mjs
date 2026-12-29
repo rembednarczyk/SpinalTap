@@ -17,6 +17,8 @@ const { chromium } = createRequire(join(execSync('npm root -g').toString().trim(
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--disable-gpu-watchdog', '--enable-precise-memory-info'] });
 const page = await b.newPage({ viewport: { width: 480, height: 270 } });
 page.on('pageerror', (e) => console.log('[błąd strony]', e.message));
+// Karta nic nie rysuje (na maszynie bez karty program SwiftShader zjadałby cały czas): praca strony zostaje ta sama.
+if (!process.env.RYSUJ) await page.addInitScript(() => { for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) WebGL2RenderingContext.prototype[n] = () => {}; });
 const cdp = await page.context().newCDPSession(page);
 const t0 = Date.now(), W = { look, tryb, dist };
 const zapis = () => writeFileSync(join(out, 'wynik.json'), JSON.stringify(W, null, 1));
