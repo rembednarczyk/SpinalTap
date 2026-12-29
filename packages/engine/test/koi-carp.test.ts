@@ -316,7 +316,7 @@ describe("its place in the game", () => {
     r.spawn(8 as EntityId, sign, { position: { ...prop.center }, yaw: 0, pitch: 0, speed: 0 });
     expect(scene.meshes.filter((m) => m.name === "koi-carp-metal")).toHaveLength(1);
     const place = new KoiCarpPlace();
-    expect(place.drop()).toEqual([]);
+    expect(() => place.drop()).not.toThrow();
     expect(() => place.update(HERE)).not.toThrow();
   });
 });

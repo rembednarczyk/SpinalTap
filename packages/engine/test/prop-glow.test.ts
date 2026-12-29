@@ -1,11 +1,15 @@
 import type { EntityId, Transform, ViewDescriptor } from "@seki/core";
+import { groundY, INTERIORS } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { GAME_PROPS } from "../../sim/src/content/street-props";
-import type { AbstractMesh } from "../src/babylon";
+import { type AbstractMesh, Vector3 } from "../src/babylon";
 import type { RendererOptions } from "../src/renderer/babylon-renderer";
+import { outline, planCarp } from "../src/renderer/koi-carp/carp-sculpture";
 import { isKoiSign } from "../src/renderer/koi-sign";
+import { sightBlocked } from "../src/renderer/mapcity/sight";
 import type { PropDescriptor } from "../src/renderer/prop-views";
 import type { Stage } from "../src/renderer/stage";
+import { clinicCell } from "./facade2077-fixture";
 import { nullRenderer } from "./fixtures/null-renderer";
 
 /** What of the props is in the glow layer: the signs, the lamps, the bags and Neon Koi's carp. */
@@ -45,5 +49,101 @@ describe("the glow layer's list", () => {
     });
     expect(long[0]![0]).toBeGreaterThan(0);
     expect(long).toEqual(Array.from({ length: 5 }, () => [long[0]![0], 0]));
+  });
+});
+
+/** Is there a house or the ground at the place, as the game asks (`MapCitySlot.sight`)? */
+const solid = (x: number, y: number, z: number): boolean => {
+  const { entries } = clinicCell();
+  return entries.roofOver(x, y, z) || y < (entries.heightAt(x, z) ?? -Infinity) - 0.3;
+};
+const sight = (from: Vector3, to: Vector3): boolean => sightBlocked(solid, from, to);
+const TUBES = planCarp().tubes;
+const bar = INTERIORS.find((i) => i.id === "neon-koi")!;
+
+describe("the glow of Neon Koi's carp", () => {
+  const hung = () => {
+    const w = world();
+    w.r.spawn(7 as EntityId, sign, at(koi.center));
+    const from = (x: number, y: number, z: number, blocked = sight): [carp: boolean, sign: boolean] => {
+      w.r.props.updateGlow(new Vector3(x, y, z), blocked);
+      return [w.glows("koi-carp-tubes"), w.glows("e7-tubes")];
+    };
+    return { ...w, from };
+  };
+
+  it("does not come through the ceiling of the bar, and is there again out on the deptak", () => {
+    const { from } = hung();
+    const deptak = from(315, 1.6, -80);
+    expect(deptak).toEqual([true, true]);
+    for (const room of bar.rooms) for (const kx of [0.1, 0.5, 0.9]) for (const kz of [0.1, 0.5, 0.9]) {
+      const [x, z] = [room.minX + (room.maxX - room.minX) * kx, room.minZ + (room.maxZ - room.minZ) * kz];
+      expect(from(x, room.bottom + 1.6, z)[0], `${x} ${z}`).toBe(false);
+    }
+    expect(from(315, 1.6, -80)).toEqual(deptak);
+  });
+
+  it("is judged by itself: the sign under the eaves may be hidden and the carp over them not, and the other way round", () => {
+    const { from } = hung();
+    expect(from(315, 1.6, -80, (_, to) => to.y < 10)).toEqual([true, false]);
+    expect(from(300, 1.6, -80, (_, to) => to.y > 10)).toEqual([false, true]);
+    // Seen as long as one place of its outline is.
+    const tail = Math.min(...outline(TUBES).map((p) => p[0]));
+    expect(from(315, 1.6, -80, (_, to) => to.x > tail + 0.01)[0]).toBe(true);
+  });
+
+  it("is not judged from more than 120 m, like a sign's: the fog has it there", () => {
+    const { from } = hung();
+    const ends = outline(TUBES).map((p) => p[0]);
+    const all = (): boolean => true;
+    expect(from(Math.max(...ends) - 119, 15.5, -93, all)).toEqual([false, false]);
+    expect(from(Math.min(...ends) - 121, 15.5, -93, all)).toEqual([true, true]);
+  });
+
+  it("is in the layer again when the sign is hung again after it was hidden", () => {
+    const { r, from, glows } = hung();
+    expect(from(315, 1.6, -80, () => true)).toEqual([false, false]);
+    r.despawn(7 as EntityId);
+    r.spawn(7 as EntityId, sign, at(koi.center));
+    expect([glows("koi-carp-tubes"), glows("e7-tubes")]).toEqual([true, true]);
+    // And judged from where the eye still stands.
+    expect(from(315, 1.6, -80, () => true)).toEqual([false, false]);
+  });
+
+  it("stays wherever on the streets round it a tube of it is seen", () => {
+    const at7 = outline(TUBES).map(([x, y, z]) => ({ x, y, z }));
+    const p = TUBES.sink.positions;
+    const tubes = Array.from({ length: 60 }, (_, i) => 3 * Math.floor((i * p.length) / 180)).map((i) => ({ x: p[i]!, y: p[i + 1]!, z: p[i + 2]! }));
+    /** Nothing at all before it, looked at every 0.3 m. */
+    const free = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }): boolean => {
+      const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) / 0.3);
+      return !Array.from({ length: n - 1 }, (_, i) => (i + 1) / n).some((k) => solid(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k));
+    };
+    let [shown, hidden] = [0, 0];
+    const lost: string[] = [];
+    for (let x = 240; x <= 392; x += 4) for (let z = -160; z <= 8; z += 4) {
+      const eye = { x, y: groundY(x, z) + 1.6, z };
+      if (solid(eye.x, eye.y, eye.z)) continue;
+      if (at7.some((to) => !sightBlocked(solid, eye, to))) {
+        shown++;
+        continue;
+      }
+      hidden++;
+      if (tubes.some((to) => free(eye, to))) lost.push(`${x} ${z}`);
+    }
+    expect(lost).toEqual([]);
+    // Both are there: the open deptak and the yards behind the houses.
+    expect([shown > 150, hidden > 150]).toEqual([true, true]);
+  });
+});
+
+describe("the outline the carp is judged at", () => {
+  it("is the ends and the crest of its tubes, from the nose to the tail", () => {
+    const p = TUBES.sink.positions;
+    const all = (c: 0 | 1): number[] => Array.from({ length: p.length / 3 }, (_, i) => p[3 * i + c]!);
+    const o = outline(TUBES);
+    expect(o).toHaveLength(7);
+    expect([o[0]![0], o[3]![1], o[6]![0]]).toEqual([Math.max(...all(0)), Math.max(...all(1)), Math.min(...all(0))]);
+    o.slice(1).forEach((q, i) => expect(q[0]).toBeLessThan(o[i]![0]));
   });
 });

@@ -7,7 +7,7 @@ import { sinkToMesh } from "../dressing";
 import { HALO, tubeTexture } from "../koi-sign";
 import { type Flight, FLIGHT, coversAt, flightAt, neonAt, spineAt, startAt, waveAt } from "./carp-flight";
 import { HOLO_VERTEX, holoFragment, planHologram } from "./carp-hologram";
-import { type CarpPlan, SHOWN, type Part, beat, planCarp } from "./carp-sculpture";
+import { type CarpPlan, SHOWN, type Part, beat, outline, planCarp } from "./carp-sculpture";
 import { LONG, REST } from "./carp-shape";
 
 /** From how far its fins are moved (m), and the least share of the daylight that is day for its paint. */
@@ -71,6 +71,11 @@ export class KoiCarp {
   /** The glowing mesh, for the glow layer. */
   get glowing(): Mesh[] {
     return [this.tubes];
+  }
+
+  /** Where that glow is judged from (`PropViews.updateGlow`). */
+  get seenAt(): Vector3[] {
+    return outline(this.plan.tubes).map((p) => new Vector3(...p));
   }
 
   get casters(): Mesh[] {
@@ -210,11 +215,9 @@ export class KoiCarpPlace {
     return this.carp;
   }
 
-  drop(): Mesh[] {
-    const was = this.carp;
+  drop(): void {
+    this.carp?.dispose();
     this.carp = null;
-    was?.dispose();
-    return was?.glowing ?? [];
   }
 
   setDaylight(daylight: number): void {
