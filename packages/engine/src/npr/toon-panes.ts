@@ -115,7 +115,7 @@ export const PANE_LOOK = {
   /** How far that light pulls a paint from its grey: the night's own blue-grey over it eats a third of its colour. */
   rich: 1.7,
   /** How much of a room's lamps is left by day. */
-  day: 0.3,
+  day: 0.1,
   /** A step between two people of a hall, and how many of the places are taken. */
   crowd: [1.5, 0.4],
 } as const;
@@ -401,7 +401,7 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
     float id = seed * 7.0 + 3.0;
     // From afar a flat light, a little less of it by the floor, or the sky in a dark pane.
     float rise = clamp(in2.y / max(high, 0.1), 0.0, 1.0);
-    vec3 flat2 = mix(mix(vec3(0.03, 0.034, 0.055), vec3(0.17, 0.19, 0.28), rise * rise) * mix(1.0, 1.8, day), light * mix(0.62, 0.95, rise), lamp);
+    vec3 flat2 = mix(mix(vec3(0.03, 0.034, 0.055), vec3(0.17, 0.19, 0.28), rise * rise) * mix(1.0, 2.6, day), light * mix(0.62, 0.95, rise), lamp);
     vec3 seen = flat2;
     vec3 stain = vec3(1.0);
     if (rose) {
@@ -481,7 +481,7 @@ export const PANES_PAINT_GLSL = /* glsl */ `#ifdef PANES
     albedo = vec3(${L.steel.map(f).join(", ")});
     own2077 = superNight(albedo, n);
   } else if (vColor.a > ${f(SUPER_MARK - 0.05)} && vColor.a < ${f(SUPER_MARK + 0.05)}) {
-    vec3 skin = abs(n.y) < 0.5 ? superSkin(vColor.rgb, vUV, vUV2, dist) : vColor.rgb;
+    vec3 skin = abs(n.y) < 0.5 ? superSkin(vColor.rgb, vUV, vUV2, dist, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0)) : vColor.rgb;
     albedo *= skin / max(vColor.rgb, vec3(0.01));
     own2077 = superNight(skin, n);
   }
