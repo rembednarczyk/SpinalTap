@@ -6298,6 +6298,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
+### G-2241 Hologram karpia przyspiesza skokiem przy oderwaniu od rzeźby
+- Ważność: S4 · Zasięg: goneBy w renderer/koi-carp/carp-flight.ts, 2,6 s przelotu
+- Opis: Prędkość zmienia się z 1,65 na 3,3 m/s w jednej chwili. q*q/2 zamiast q*q*(1-q/2) usuwa skok przy tej samej drodze, ale zmienia przelot, który użytkownik przyjął 29.12, więc tylko z filmem.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

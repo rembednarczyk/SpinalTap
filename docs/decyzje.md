@@ -823,6 +823,7 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 **Plecak z generatora wchodzi do gry (użytkownik, 28.12):** „Plecak bardzo dobry, wpinamy”, po arkuszach i filmie wersji 2 (worek ściągany sznurkiem, klapa i kieszenie z plecionką). Wchodzi zaraz po tułowiu (G-2110) w miejsce dodatku `bag`, z propozycją z tego samego pytania: Nao grafitowy, koniak jako piąty kolor mieszkańców. Mori na razie bez plecaka. Przy wpięciu do poprawy: jasny wierzch klapy od przodu w ciemnych kolorach i jasna nitka na lewej kieszeni (G-2149).
 
 **Karp nad Neon Koi (użytkownik, 28.12):** „Ryba neon koi: wariant A, a z niego co jakiś czas "wypływa" w stronę deptaku hologramowa ryba”, po trzech szkicach w scenie gry. Wariant A to rzeźba z blachy i neonu; hologram odrywa się od niej, płynie nad deptak i rozprasza się (ADR-0143 P4). Patronka i akwarium czekają na osobną odpowiedź.
+
 **Przelot karpia przyjęty (użytkownik, 29.12):** „Tak, scalamy karpia po tych poprawkach”, po filmach z deptaka i z dachu kliniki (ocena obrazu 8/8/8/7/8). Poprawki przed scaleniem: blada głowa przy zwrocie, wyraźniejsze linie na ciele, domknięty koniec pyska rzeźby.
 
 **Patronka na klinice (użytkownik, 28.12):** „Patronka - do przerobienia na mniej bajkową (bardziej jak postać z gry) i z modyfikacjami w ciele”, po pierwszych szkicach (płaskorzeźba i hologram). Nowe szkice bierze się z postaci i modyfikacji generatora (ADR-0132, katalog K1), w proporcjach i kresce postaci gry; budowa po wyborze użytkownika.
