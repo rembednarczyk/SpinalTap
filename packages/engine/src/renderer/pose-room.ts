@@ -4,7 +4,7 @@ import { isHeadBone } from "./bone-names";
 /**
  * How far past its box at rest a mesh gets, across, up and ahead or behind (m in the file's own size, G-2131), the same on
  * either side, so the see-through ones are sorted as they were. `easy`: while its figure stands, walks, runs and goes about
- * its day, as nearly all on a street do (measured 0.03, 0.02 and 0.82 m for the body, 0.06, 0.06 and 0.16 for the head, 0.19,
+ * its day, as nearly all on a street do (measured 0.03, 0.02 and 0.82 m for the body, 0.03, 0.06 and 0.16 for the head, 0.19,
  * 0.08 and 0.27 for hair on its springs). `wide`: in anything else it does (`figure-room.ts`), a kick, a fall or a car's
  * throw, which turns it about its hips (0.40, 0.32 and 1.04 m for the body, 0.05, 0.07 and 0.16 for the head). `parts` is the figure built of parts, which
  * stands in while its file is on the way and swings its umbrella, its bag and its gun with it (1.05, 0.82 and 1.22 m, and
@@ -12,7 +12,7 @@ import { isHeadBone } from "./bone-names";
  */
 const ROOM = {
   body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },
-  head: { easy: new Vector3(0.07, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },
+  head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },
   hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },
   parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },
 } as const;
@@ -66,27 +66,6 @@ const widen = (mesh: AbstractMesh, by: Vector3): void => {
 /** Widens the box of a skinned mesh, as it is at rest, by what its figure's poses take. Once, as it is made: nothing measures it again. */
 export const roomToMove = (mesh: AbstractMesh, of: RoomOf = roomOf(mesh)): void => {
   widen(mesh, ROOM[of][hang(mesh, of).easy ? "easy" : "wide"]);
-};
-
-/**
- * Gives a file's meshes room, the body and its clothes one box for all of them first: the room is measured on a body of one
- * mesh, whose box has the whole figure in it, and boots or trousers in a box of their own left it at a step aside (ADR-0132
- * E7). A VRoid file's body is one mesh already, so nothing of it changes.
- */
-export const roomForFile = (meshes: readonly AbstractMesh[]): void => {
-  const rooms = meshes.map((mesh) => [mesh, roomOf(mesh)] as const);
-  const bodies = new Map<Skeleton, { lo: Vector3; hi: Vector3 }>();
-  for (const [mesh, of] of rooms) {
-    if (of !== "body") continue;
-    const { minimum, maximum } = mesh.getBoundingInfo();
-    const { lo, hi } = bodies.get(mesh.skeleton!) ?? { lo: minimum, hi: maximum };
-    bodies.set(mesh.skeleton!, { lo: Vector3.Minimize(lo, minimum), hi: Vector3.Maximize(hi, maximum) });
-  }
-  for (const [mesh, of] of rooms) {
-    const box = of === "body" ? bodies.get(mesh.skeleton!) : null;
-    if (box) mesh.buildBoundingInfo(box.lo, box.hi, mesh.worldMatrixFromCache);
-    roomToMove(mesh, of);
-  }
 };
 
 /** A copy of a mesh with room, whose box it has taken over, has the same on its own skeleton. */

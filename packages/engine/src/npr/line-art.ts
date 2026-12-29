@@ -3,8 +3,10 @@ import { CONTACT_SHADE_TINT, type ContactShade, SHADE_STEP } from "./contact-sha
 import { ContactShadePass } from "./contact-shade-pass";
 import { filmedHex } from "./film-curve";
 import { keepCutOutDepth } from "./gbuffer-cut-outs";
-import { DEPTH_TEXEL_GLSL, type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, normalDefines, webGLVersionOf } from "./gbuffer-formats";
+import { DEPTH_TEXEL_GLSL, type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, halfDepth, normalDefines, webGLVersionOf } from "./gbuffer-formats";
 import { type InkLight, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_INK_UNIFORMS, PAINTED_LINE_GLSL, PaintedInk } from "./painted-ink";
+import { INK_REACH_GLSL } from "./ink-reach";
+import { INK_REACH_NAMES, InkReachPass } from "./ink-reach-pass";
 import type { LightingRig } from "./lighting";
 import type { ToonMaterials } from "./toon-material";
 
@@ -12,30 +14,25 @@ import type { ToonMaterials } from "./toon-material";
  * Joint bilateral upsampling of the half-resolution shade: four neighbours weighed by how close
  * their depth is to this pixel's, so the shade's edge follows the silhouettes at full resolution.
  *
- * The painted ink keeps the step without the short cut: it reads the buffer behind branches of its own, where the level is
- * undefined, and the short cut in front of it moved up to 9 of its pixels in SwiftShader (ADR-0079).
+ * With the painted ink its tiles (`ink-reach.ts`) say first where no floor is near, so no shade.
  */
 const UPSAMPLE_GLSL = /* glsl */ `
 uniform sampler2D colorSampler;
 ${DEPTH_TEXEL_GLSL}
 float shareAt(vec2 to) { return texture2D(textureSampler, vUV + to * texel).r; }
 float upsampledShade(float d) {
-#ifndef PAINTED_INK
+#ifdef PAINTED_INK
+  if (reach.y > 0.0) return 0.0;
+#endif
   vec4 shares = vec4(shareAt(vec2(-1.0, -1.0)), shareAt(vec2(1.0, -1.0)), shareAt(vec2(-1.0, 1.0)), shareAt(vec2(1.0, 1.0)));
   // Their mean is under the hard step too, whatever the depths say (ADR-0079).
   if (max(max(shares.x, shares.y), max(shares.z, shares.w)) <= shadeParams.z - ${SHADE_STEP}) return 0.0;
-#endif
   float sum = 0.0;
   float wsum = 1e-4;
   for (int i = 0; i < 4; i++) {
     vec2 o = vec2(i == 0 || i == 2 ? -1.0 : 1.0, i < 2 ? -1.0 : 1.0) * texel;
-#ifdef PAINTED_INK
-    float w = exp(-abs(depthAt(vUV + o) - d) / (0.02 * d + 1e-3));
-    sum += texture2D(textureSampler, vUV + o).r * w;
-#else
     float w = exp(-abs(depthTexel(vUV + o) - d) / (0.02 * d + 1e-3));
     sum += shares[i] * w;
-#endif
     wsum += w;
   }
   return sum / wsum;
@@ -63,6 +60,10 @@ uniform float inkStrength;
 float depthAt(vec2 uv) { return texture2D(depthSampler, uv).r; }
 ${NORMAL_DECODE_GLSL}
 vec3 normalAt(vec2 uv) { return decodeNormal(texture2D(normalSampler, uv)); }
+#ifdef PAINTED_INK
+${INK_REACH_GLSL}
+vec2 reach = vec2(0.0);
+#endif
 uniform vec3 shadeTint;
 /** x: unused, y: strength (0 off), z: step threshold. */
 uniform vec4 shadeParams;
@@ -93,7 +94,9 @@ void main(void) {
   base.a = d <= 0.0 ? 1.0 : base.a;
 #endif
   if (d <= 0.0) { gl_FragColor = base; return; }
-#ifndef PAINTED_INK
+#ifdef PAINTED_INK
+  reach = reachHere(texel);
+#else
   vec2 o = texel * lineParams.x;
   vec2 offs[4];
   offs[0] = vec2(o.x, 0.0);
@@ -122,7 +125,7 @@ void main(void) {
   float shade = shadeParams.y * smoothstep(shadeParams.z - ${SHADE_STEP}, shadeParams.z + ${SHADE_STEP}, occ);
   vec3 shaded = mix(base.rgb, base.rgb * shadeTint, shade);
 #ifdef PAINTED_INK
-  gl_FragColor = vec4(paintedInk(shaded, base.a, normalAt(vUV), d), 1.0);
+  gl_FragColor = vec4(paintedInk(shaded, base.a, normalAt(vUV), d, reach.x), 1.0);
 #else
   gl_FragColor = vec4(mix(shaded, inkColor * shaded + inkColor * 0.15, line * inkStrength), base.a);
 #endif
@@ -197,15 +200,17 @@ export class LineArt {
     const engine = scene.getEngine();
     const painted = options.painted ? new PaintedInk(camera, options.painted) : null;
     this.painted = painted;
+    const stepOf = (height: number): number => Math.max(1, (thickness * height) / 720);
+    const reach = painted ? new InkReachPass(scene, camera, gbuffer, { encodedNormals: encoded, halfDepth: halfDepth(lite ? formats : {}, caps), step: stepOf }) : null;
     // In front of the line art on the camera, so it is built first.
-    const shadePass = shade ? new ContactShadePass(scene, camera, gbuffer, shade, params[3], () => this.enabled, encoded) : null;
+    const shadePass = shade ? new ContactShadePass(scene, camera, gbuffer, shade, params[3], () => this.enabled, encoded, reach) : null;
     this.shadePass = shadePass;
     this.shadeOn = shadePass !== null;
     this.postProcess = new PostProcess(
       "line-art",
       "seekiLineArt",
-      ["texel", "lineParams", "inkColor", "inkStrength", "shadeParams", "shadeTint", ...(painted ? PAINTED_INK_UNIFORMS : [])],
-      shade ? ["depthSampler", "normalSampler", "colorSampler"] : ["depthSampler", "normalSampler"],
+      ["texel", "lineParams", "inkColor", "inkStrength", "shadeParams", "shadeTint", ...(painted ? [...PAINTED_INK_UNIFORMS, ...INK_REACH_NAMES.uniforms] : [])],
+      ["depthSampler", "normalSampler", ...(shade ? ["colorSampler"] : []), ...(painted ? INK_REACH_NAMES.samplers : [])],
       1,
       camera,
       undefined,
@@ -220,13 +225,14 @@ export class LineArt {
       effect.setTexture("depthSampler", g.textures[gbuffer.getTextureIndex(GeometryBufferRenderer.DEPTH_TEXTURE_TYPE)] ?? null);
       effect.setTexture("normalSampler", g.textures[gbuffer.getTextureIndex(GeometryBufferRenderer.NORMAL_TEXTURE_TYPE)] ?? null);
       effect.setFloat2("texel", 1 / w, 1 / h);
-      effect.setFloat4("lineParams", Math.max(1, (params[0] * h) / 720), params[1], params[2], params[3]);
+      effect.setFloat4("lineParams", stepOf(h), params[1], params[2], params[3]);
       effect.setColor3("inkColor", ink);
       effect.setFloat("inkStrength", this.enabled ? strength : 0);
       if (shadePass && this.shadeOn) effect.setTextureFromPostProcess("colorSampler", shadePass.colourSource);
       effect.setFloat4("shadeParams", 0, this.enabled && shade && this.shadeOn ? shade.strength : 0, shade?.threshold ?? 1, 0);
       effect.setFloat3("shadeTint", ...CONTACT_SHADE_TINT);
       painted?.apply(effect);
+      reach?.apply(effect);
     };
   }
 
