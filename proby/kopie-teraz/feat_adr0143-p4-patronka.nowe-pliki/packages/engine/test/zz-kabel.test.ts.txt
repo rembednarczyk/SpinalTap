@@ -1,0 +1,24 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import { cablePoint } from "../src/renderer/mapcity/canyon-plan";
+import { STREET_CABLES, lanternSpots } from "../src/renderer/mapcity/lantern-lines";
+import { MURAL_ARM } from "../src/renderer/mapcity/facade2077/mural-lines.generated";
+type P = readonly [number, number];
+const inside = (p: P, poly: readonly P[]) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [a, b] = [poly[i]!, poly[j]!]; if (a[1] > p[1] !== b[1] > p[1] && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+const eyes = { m10: [326.6, 0.95, -82.6], chodnik: [325.6, 0.95, -77.2], m40: [364, 0.95, -90], zachod: [312, 0.95, -82] } as const;
+it("k", () => {
+  const out: string[] = [];
+  for (const [n, e] of Object.entries(eyes)) STREET_CABLES.forEach((c, i) => {
+    const hit = new Set<string>();
+    const see = (q: { x: number; y: number; z: number }, what: string) => {
+      const t = (-72.5 - e[2]!) / (q.z - e[2]!); if (!(t >= 0.99) || q.z < e[2]!) return;
+      const p: P = [e[0]! + (q.x - e[0]!) * t, e[1]! + (q.y - e[1]!) * t];
+      if (p[0] > 323.5 && p[0] < 324.6 && p[1] > 9.45 && p[1] < 11) hit.add(what + (Math.hypot(p[0] - 324.435, p[1] - 10.07) < 0.15 ? " soczewka" : " twarz"));
+      if (inside(p, MURAL_ARM)) hit.add(what + (p[0] < 324.5 ? " dlon" : " ramie"));
+    };
+    for (let k = 0; k <= 3000; k++) see(cablePoint(c, k / 3000), "kabel");
+    for (const s of lanternSpots(c)) for (const dx of [-0.11, 0, 0.11]) for (const dy of [-0.15, 0, 0.15]) see({ x: s.x + dx, y: s.y + dy, z: s.z }, "lampion");
+    if (hit.size) out.push(`${n} #${i} hak ${c.hooks[0].at.x},${c.hooks[0].at.y} -> ${c.hooks[1].at.x},${c.hooks[1].at.y}: ${[...hit].join(", ")}`);
+  });
+  appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/pm/patronka/kable.txt", out.join("\n") + "\n---\n");
+});

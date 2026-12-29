@@ -1,0 +1,298 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-kraw-mut.json",
+ "ref": "HEAD",
+ "sha": "756f62bfa6d8cee8402afd0e95f911b789b5342c",
+ "baseline": {
+  "files": 5,
+  "tests": 43,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "postoj: odstep od zaparkowanych 0.05 na 0.4",
+   "file": "packages/sim/src/world/police-parked.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/police-parked-street.test.ts"
+   ],
+   "key": "e65538d4888f4ac4"
+  },
+  {
+   "name": "postoj: bez odsuwania od zaparkowanych",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 16,
+    "failedFiles": [
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-parked-cars.test.ts > a unit on its call by a street of parked cars (G-2150) steers over for one 4 cm into its car on its line, at the pace it had: AssertionError: expected [ +0, +0 ] to deeply equal [ 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/police-parked-street.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "fe50b4dee08af8a8"
+  },
+  {
+   "name": "obrot w przeciwna strone",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/sim/test/police-turn-back.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-back.test.ts > a unit on a call where its way turns back at a point (G-2186) turns on the spot, within 2 m of its lane and of its end, and drives on, 20 m in and out in 18 s: AssertionError: expected 39.73621668092648 to be greater than or equal to 60"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn-back.test.ts"
+   ],
+   "key": "e878760a208fbb33"
+  },
+  {
+   "name": "bryly wazniejsze niz zaparkowane auto",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "572bbe99676b862f"
+  },
+  {
+   "name": "odstep przed autem bez przesuniecia",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/sim/test/police-parked-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-parked-cars.test.ts > a unit on its call by a street of parked cars (G-2150) steers over for one 4 cm into its car on its line, at the pace it had: AssertionError: expected [ +0, +0 ] to deeply equal [ 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "b8eac4c7954ddd67"
+  },
+  {
+   "name": "zjazd czyta tylko ostatnie 8 m",
+   "file": "packages/sim/src/world/police-kerb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 19,
+    "failedFiles": [
+     "packages/sim/test/police-kerb-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-kerb-solids.test.ts > a unit pulling over by what the map has at the kerb (G-2185) reads one it goes by on its way there and one before its nose, not one behind where it starts to move over: AssertionError: expected 2.3999999999999986 to be less than 2.3999999999999986"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/police-kerb-solids.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "662f997c4c16e2ce"
+  },
+  {
+   "name": "zjazd co 3 m zamiast co 0.5",
+   "file": "packages/sim/src/world/police-kerb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 19,
+    "failedFiles": [
+     "packages/sim/test/police-kerb-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-kerb-solids.test.ts > a unit pulling over by what the map has at the kerb (G-2185) moves over as far as leaves it the room its lane's line keeps, none with none: AssertionError: expected 2.3999999999999986 to be close to 2.1999999999999984, received difference is 0.20000000000000018, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/police-kerb-solids.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "ab55044b11e5445f"
+  },
+  {
+   "name": "odsuniecie bez cofniecia do TOUCH",
+   "file": "packages/sim/src/world/police-solids.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/sim/test/police-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-solids.test.ts > the room a unit's car keeps from what stands by its way (G-2188) over by 0.7 m at most, with less room where 0.3 m are not to be had, on its line where nothing does: AssertionError: expected +0 to be close to -0.6, received difference is 0.6, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+   ],
+   "key": "2eeda709bb88413e"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola kraweznik",
+  "mutacje": [
+   {
+    "nazwa": "postoj: odstep od zaparkowanych 0.05 na 0.4",
+    "plik": "packages/sim/src/world/police-parked.ts",
+    "tekst": "export const PARKED_ROOM = 0.05;",
+    "zamiana": "export const PARKED_ROOM = 0.4;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-parked-street.test.ts"
+    ]
+   },
+   {
+    "nazwa": "postoj: bez odsuwania od zaparkowanych",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "(overForParked(car, u.path, u.along, parked) || (call",
+    "zamiana": "(0 || (call",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-parked-street.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "obrot w przeciwna strone",
+    "plik": "packages/sim/src/world/police-driver.ts",
+    "tekst": "? -Math.sign(alpha) : at.steer",
+    "zamiana": "? Math.sign(alpha) : at.steer",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-back.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bryly wazniejsze niz zaparkowane auto",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "(overForParked(car, u.path, u.along, parked) || (call ? overForSolids(u.path, u.along) : 0))",
+    "zamiana": "((call ? overForSolids(u.path, u.along) : 0) || overForParked(car, u.path, u.along, parked))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-solids.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odstep przed autem bez przesuniecia",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "gapAhead(car, u.path, u.along, parked, aside, BRAKE_LAG)",
+    "zamiana": "gapAhead(car, u.path, u.along, parked, u.aside, BRAKE_LAG)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-solids.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zjazd czyta tylko ostatnie 8 m",
+    "plik": "packages/sim/src/world/police-kerb.ts",
+    "tekst": "d >= -STRETCH; d -= 0.5",
+    "zamiana": "d >= -8; d -= 0.5",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-kerb-solids.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zjazd co 3 m zamiast co 0.5",
+    "plik": "packages/sim/src/world/police-kerb.ts",
+    "tekst": "d >= -STRETCH; d -= 0.5",
+    "zamiana": "d >= -STRETCH; d -= 3",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-kerb-solids.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odsuniecie bez cofniecia do TOUCH",
+    "plik": "packages/sim/src/world/police-solids.ts",
+    "tekst": "for (const room of [WANTED, TOUCH])",
+    "zamiana": "for (const room of [WANTED])",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-solids.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts"
+    ]
+   }
+  ]
+ }
+}

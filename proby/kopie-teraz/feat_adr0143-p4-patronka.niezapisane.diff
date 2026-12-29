@@ -1,0 +1,250 @@
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/crown-outline.ts b/packages/engine/src/renderer/mapcity/facade2077/crown-outline.ts
+index 5d5ea612d..0e40cfa2a 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/crown-outline.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/crown-outline.ts
+@@ -1,6 +1,6 @@
+ import type { Rgba } from "../../mesh-sink";
+ import type { FacadeFrame } from "../facade-frame";
+-import { BALL, BALLS, BALUSTRADE, COMB, CROSS, EMBER, FAN, RAMP, VASE, combLayout, copingOf, crossAt, crownOf, edgeOf, gableSpan, raisedOn } from "./crown";
++import { BALL, BALLS, BALUSTRADE, COMB, CROSS, EMBER, FAN, RAMP, SOFT, VASE, combLayout, copingOf, crossAt, crownOf, edgeOf, gableSpan, raisedOn } from "./crown";
+ import { arcades, patina } from "./crown-iron";
+ import { BACK, BOLD_LINE, type Edge, FACE, LIFT, LINE, dim, edgeLine, ring, tube, washed } from "./crown-parts";
+ import { TANK, TURBINE, plantLayout, tints } from "./crown-plant";
+@@ -42,12 +42,15 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }, far: boolean): void => {
+   }
+   for (const [k, rail] of rails.entries()) {
+     block(fr, "crown-rib", posts[k]!, posts[k + 1]!, foot, rail + 0.1, 0, EMBER.out, colors.metal);
+-    if (!far) edgeLine(fr, posts[k]! + COMB.post, posts[k + 1]! - COMB.post, rail + 0.1, EMBER.out, colors.glow, c.bold ? BOLD_LINE : LINE);
++    if (!far) edgeLine(fr, posts[k]! + COMB.post, posts[k + 1]! - COMB.post, rail + 0.1, EMBER.out, colors.glow);
+   }
+   const [u0, u1] = [posts[0]!, posts[posts.length - 1]!];
+-  fr.box("ember", u0, u1, curb + EMBER.low, curb + EMBER.core, EMBER.out + LIFT, colors.glow, { from: EMBER.out, faces: "" });
++  const embers = (a: number, b: number): void => fr.box("ember", a, b, curb + EMBER.low, curb + (c.soft && !far ? SOFT : EMBER).core, EMBER.out + LIFT, colors.glow, { from: EMBER.out, faces: "" });
++  if (c.cross === undefined || far) embers(u0, u1);
+   if (c.cross === undefined) return;
+   const [u, y, { half, arm, board }] = [crossAt(posts, c.cross), tip - CROSS.board, CROSS];
++  // None behind the sign, where no one sees them.
++  if (!far) for (const [a, b] of [[u0, u - board], [u + board, u1]] as const) embers(a, b);
+   block(fr, "cross", u - board, u + board, curb + 0.3, tip, COMB.out, COMB.out + 0.06, dim(colors.dark, 0.5));
+   for (const [w, h] of [[arm, half], [half, arm]] as const) fr.box("cross", u - w, u + w, y - h, y + h, COMB.out + 0.06 + LIFT, colors.glow, { from: COMB.out + 0.06, faces: "" });
+ };
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/crown.ts b/packages/engine/src/renderer/mapcity/facade2077/crown.ts
+index 2a8515cb6..c12cc8cf0 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/crown.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/crown.ts
+@@ -32,6 +32,8 @@ export const COMB = { tooth: 0.26, spike: 0.78, low: 0.6, post: 0.2, field: 3.1,
+  * how far out the plate is they glow on. The cornice hides what is lower or deeper in from the pavement below.
+  */
+ export const EMBER = { low: 0.07, core: 0.17, high: 0.27, out: 0.24 } as const;
++/** As far up as they glow on a `soft` crown. */
++export const SOFT = { core: 0.14, high: 0.22 } as const;
+ 
+ /** A fin of a comb with its pointed tooth. Open at the back: the plate and the rail stand there, and no one sees these roofs from behind. */
+ const fin = (e: Edge, u: number, y0: number, y1: number, tip: number, from: number): void => {
+@@ -75,14 +77,14 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
+   }
+   for (const [k, rail] of rails.entries()) {
+     const [u0, u1] = [posts[k]! + COMB.post, posts[k + 1]! - COMB.post];
+-    const high = c.bold ? BOLD_LINE : LINE;
+     fr.box("crown-curb", u0, u1, foot, curb, EMBER.out + 0.02, colors.metal, { from: 0, faces: "tk" });
+     if (k === c.net) {
+       net(e, u0, u1, curb, rail);
+       fr.box("crown-rail", u0, u1, rail, rail + 0.1, COMB.out + 0.03, colors.light, { from: EMBER.out - 0.02, faces: "tbk" });
+-      edgeLine(fr, u0, u1, rail + 0.1, COMB.out + 0.03, colors.glow, high);
++      edgeLine(fr, u0, u1, rail + 0.1, COMB.out + 0.03, colors.glow);
+       continue;
+     }
++    const glow = c.soft ? SOFT : EMBER;
+     // The embers glow on a plate behind the fins; over it, on a low roof, the sky shows between them.
+     fr.box("crown-plate", u0, u1, curb, curb + EMBER.high + 0.08, EMBER.out, colors.dark, { from: 0, faces: "tk" });
+     const n = Math.max(2, Math.round((u1 - u0) / COMB.step));
+@@ -91,18 +93,18 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
+       const [a, b] = [at(i) + (i ? COMB.fin : 0), at(i + 1) - (i + 1 < n ? COMB.fin : 0)];
+       // Not behind the clinic's sign, where no one sees them.
+       if (sign !== null && a > sign - CROSS.board && b < sign + CROSS.board) continue;
+-      fr.box("ember", a, b, curb + EMBER.low, curb + EMBER.core, EMBER.out + LIFT, colors.glow, { from: EMBER.out, faces: "" });
+-      fr.box("ember", a, b, curb + EMBER.core, curb + EMBER.high, EMBER.out + LIFT, dim(colors.glow, 0.45), { from: EMBER.out, faces: "" });
++      fr.box("ember", a, b, curb + EMBER.low, curb + glow.core, EMBER.out + LIFT, colors.glow, { from: EMBER.out, faces: "" });
++      fr.box("ember", a, b, curb + glow.core, curb + glow.high, EMBER.out + LIFT, dim(colors.glow, 0.45), { from: EMBER.out, faces: "" });
+     }
+     for (let i = 1; i < n; i++) if (sign === null || Math.abs(at(i) - sign) > CROSS.board - COMB.fin) fin(e, at(i), curb, rail + 0.1, rail + 0.1 + COMB.tooth, EMBER.out + 0.01);
+     fr.box("crown-rail", u0, u1, rail, rail + 0.1, COMB.out + 0.03, colors.light, { from: EMBER.out - 0.02, faces: "tbk" });
+-    edgeLine(fr, u0, u1, rail + 0.1, COMB.out + 0.03, colors.glow, high);
++    edgeLine(fr, u0, u1, rail + 0.1, COMB.out + 0.03, colors.glow);
+   }
+   if (sign !== null) cross(e, sign, curb, tip);
+ };
+ 
+ /** The clinic's net in the middle of its comb, the pattern its walls take up in the shader (P3a-3): the way from one crossing to the next, and a thread's width (m). */
+-export const NET = { step: 0.46, thread: 0.04 } as const;
++export const NET = { step: 0.46, thread: 0.032 } as const;
+ /** Lit threads crossing on a dark plate under the rail. */
+ const net = (e: Edge, u0: number, u1: number, y0: number, y1: number): void => {
+   const { fr, colors } = e;
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/mural.ts b/packages/engine/src/renderer/mapcity/facade2077/mural.ts
+index b368d0baf..63cf4b183 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/mural.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/mural.ts
+@@ -14,7 +14,8 @@ const PATCHES: readonly (readonly [number, number, number, number])[] = [
+   [322.45, 323.17, 8.44, 9.3], [322.45, 323.17, 11.22, 11.5], [323.17, 324.6, 5.5, 11.5],
+   [324.6, 326.3, 8.44, 9.3], [324.6, 326.3, 11.22, 11.5], [326.3, 326.62, 6.6, 11.5],
+ ];
+-const LINE = { arm: 0.05, hair: 0.05, thread: 0.032, out: 0.03 } as const;
++/** The lines' widths (m): the arm's outline, thinner round the hand (world x under, y under), the hair's, the thread's; and how far out they lie. */
++const LINE = { arm: 0.04, hand: 0.026, by: [324.5, 8.75], hair: 0.032, thread: 0.024, out: 0.03 } as const;
+ const glow = (hex: string, k = 1): Rgba => { const c = hexColor(hex); return [c[0] * k, c[1] * k, c[2] * k, 0]; };
+ const LIGHT = { arm: glow("#57f0c0"), hair: glow("#d9c8ff"), thread: glow("#ff3d6e", 1.2), lens: glow("#7dffe0", 1.2), needle: glow("#eafff8", 0.85), lamp: glow("#fff3d0") } as const;
+ const LENS = { x: 324.435, y: 10.07, r: [0.066, 0.118] } as const;
+@@ -31,7 +32,7 @@ export const mural = (fr: Front, colors: FrontColors): void => {
+     fr.keep("mural", u0, u1, v0, v1, 0, 0.013);
+   }
+   /** A flat line of light through the points, mitred; `wide` by its share of the length. */
+-  const line = (points: readonly P[], wide: (t: number) => number, color: Rgba, closed = false): void => {
++  const line = (points: readonly P[], wide: (t: number, i: number) => number, color: Rgba, closed = false): void => {
+     const p = points.map(at);
+     const n = p.length;
+     const side = p.map((q, i): P => {
+@@ -40,14 +41,18 @@ export const mural = (fr: Front, colors: FrontColors): void => {
+       const [s, t] = [unit([q[0] - a[0], q[1] - a[1]]), unit([b[0] - q[0], b[1] - q[1]])];
+       const m = unit([-(s[1] + t[1]), s[0] + t[0]]);
+       const d = !closed && i === n - 1 ? s : t;
+-      const k = (wide(i / (n - 1)) / 2) * Math.min(1.6, 1 / Math.max(m[1] * d[0] - m[0] * d[1], 0.4));
++      const k = (wide(i / (n - 1), i) / 2) * Math.min(1.6, 1 / Math.max(m[1] * d[0] - m[0] * d[1], 0.4));
+       return [m[0] * k, m[1] * k];
+     });
+     for (let i = 0; i < (closed ? n : n - 1); i++) {
+       const j = (i + 1) % n;
+       const [a, b, c, d] = [p[i]!, p[j]!, side[i]!, side[j]!];
+       fr.face([[a[0] - c[0], a[1] - c[1], LINE.out], [b[0] - d[0], b[1] - d[1], LINE.out], [b[0] + d[0], b[1] + d[1], LINE.out], [a[0] + c[0], a[1] + c[1], LINE.out]], [0, 0, 1], color);
+-      fr.keep("mural-line", Math.min(a[0], b[0]) - 0.03, Math.max(a[0], b[0]) + 0.03, Math.min(a[1], b[1]) - 0.03, Math.max(a[1], b[1]) + 0.03, 0, LINE.out, true);
++      const [u, y, w] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(c[0], c[1]) + Math.hypot(d[0], d[1])];
++      fr.keep("mural-line", Math.min(a[0], b[0]) - w / 2, Math.max(a[0], b[0]) + w / 2, Math.min(a[1], b[1]) - w / 2, Math.max(a[1], b[1]) + w / 2, 0, LINE.out);
++      // Its light is as much as it covers, and no more: a square of the same size in its middle.
++      const half = Math.sqrt(w * Math.hypot(b[0] - a[0], b[1] - a[1])) / 2;
++      fr.keep("mural-light", u - half, u + half, y - half, y + half, 0, LINE.out, true);
+     }
+   };
+   const arc = (c: P, r: number, from: number, to: number, n: number): P[] => Array.from({ length: n + 1 }, (_, i) => { const a = ((from + ((to - from) * i) / n) * Math.PI) / 180; return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]; });
+@@ -57,15 +62,15 @@ export const mural = (fr: Front, colors: FrontColors): void => {
+   const round = [...MURAL_ARM.slice(first + 1), ...MURAL_ARM.slice(0, first + 1)];
+   for (let i = 0, run: P[] = []; i < round.length; i++) {
+     if (seen(round[i]!)) { run.push(round[i]!); continue; }
+-    if (run.length > 1) line(run, () => LINE.arm, LIGHT.arm);
++    if (run.length > 1) { const own = run; line(own, (_, k) => (own[k]![0] < LINE.by[0] && own[k]![1] < LINE.by[1] ? LINE.hand : LINE.arm), LIGHT.arm); }
+     run = [];
+   }
+   line(MURAL_HAIR, () => LINE.hair, LIGHT.hair);
+-  line(arc([LENS.x, LENS.y], (LENS.r[0] + LENS.r[1]) / 2, 0, 337.5, 15), () => LENS.r[1] - LENS.r[0], LIGHT.lens, true);
++  line(arc([LENS.x, LENS.y], (LENS.r[0] + LENS.r[1]) / 2, 0, 330, 11), () => LENS.r[1] - LENS.r[0], LIGHT.lens, true);
+   // The needle through the grip, its point by the crack's head; the thread from its eye to the crack and over it, stitch by stitch.
+   const heart: P = [MURAL_GRIP[0] + 0.36, MURAL_GRIP[1] - 0.12];
+-  const needle = arc(heart, 0.38, 105, 262, 10);
+-  line(needle, (t) => 0.062 * Math.min(1, 1.15 - t), LIGHT.needle);
++  const needle = arc(heart, 0.38, 105, 262, 8);
++  line(needle, (t) => 0.05 * Math.min(1, 1.15 - t), LIGHT.needle);
+   const head = MURAL_CRACK[0]!;
+   line([needle[0]!, [heart[0] + 0.2, heart[1] + 0.25], [heart[0] + 0.3, heart[1] - 0.1], [heart[0] + 0.22, heart[1] - 0.45], [head[0] + 0.04, head[1]]], () => LINE.thread, LIGHT.thread);
+   for (let i = 0; i < MURAL_CRACK.length - 1; i++) for (const t of [0.25, 0.75]) {
+@@ -76,7 +81,7 @@ export const mural = (fr: Front, colors: FrontColors): void => {
+   }
+   const [u, y] = at([324.02, 11.5]);
+   fr.box("flood", u - 0.07, u + 0.07, y - 0.05, y + 0.09, 0.03, colors.metal);
+-  fr.box("flood", u - 0.02, u + 0.02, y + 0.02, y + 0.06, 0.92, colors.metal);
+-  fr.box("flood", u - 0.14, u + 0.14, y - 0.02, y + 0.1, 1.06, colors.dark, { from: 0.86 });
+-  fr.face([[u - 0.12, y - 0.025, 0.88], [u + 0.12, y - 0.025, 0.88], [u + 0.12, y - 0.025, 1.04], [u - 0.12, y - 0.025, 1.04]], [0, -1, 0], LIGHT.lamp);
++  fr.box("flood", u - 0.02, u + 0.02, y + 0.02, y + 0.06, 0.8, colors.metal, { faces: "lrtb" });
++  fr.box("flood", u - 0.14, u + 0.14, y - 0.02, y + 0.1, 0.94, colors.dark, { from: 0.74 });
++  fr.face([[u - 0.1, y - 0.025, 0.78], [u + 0.1, y - 0.025, 0.78], [u + 0.1, y - 0.025, 0.9], [u - 0.1, y - 0.025, 0.9]], [0, -1, 0], LIGHT.lamp);
+ };
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/story.ts b/packages/engine/src/renderer/mapcity/facade2077/story.ts
+index 62598097b..6f7bc27b4 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/story.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/story.ts
+@@ -5,8 +5,8 @@
+ 
+ /** What stands on a roof's edge (`crown.ts`); its heights in metres over the cornice (a comb, a gable, iron) or the roof (an attic). */
+ export type Crown =
+-  /** Fins between posts with spikes; `posts`: where they stand (shares of the front) if not evenly; `cross`: a lit one over this field between two posts, from 0; `net`: lit threads in this one for its fins; `bold`: its light wider, to tell from afar. */
+-  | { readonly kind: "comb"; readonly high: number; readonly posts?: readonly number[]; readonly cross?: number; readonly net?: number; readonly bold?: true }
++  /** Fins between posts with spikes; `posts`: where they stand (shares of the front) if not evenly; `cross`: a lit one over this field between two posts, from 0; `net`: lit threads in this one for its fins; `soft`: its light lower and thinner, for the wall under it has light of its own. */
++  | { readonly kind: "comb"; readonly high: number; readonly posts?: readonly number[]; readonly cross?: number; readonly net?: number; readonly soft?: true }
+   /** A heavy coping with its middle or its ends raised, or three balls on it. */
+   | { readonly kind: "attic"; readonly raised: "middle" | "ends" | "balls"; readonly high: number }
+   /** Iron arches over a share of the bays, in the middle or at both `ends`; `herbs` dry in them where vines grow on others. */
+@@ -36,7 +36,7 @@ export interface StoryDesign {
+  */
+ export const STORY: Readonly<Record<string, StoryDesign>> = {
+   // The clinic: the comb in turquoise under its cross; its middle posts stand clear of the city's sign on the tower behind.
+-  w67499277: { crown: { kind: "comb", high: 1.98, posts: [0, 0.2, 0.69, 1], cross: 2, net: 1, bold: true } },
++  w67499277: { crown: { kind: "comb", high: 1.98, posts: [0, 0.2, 0.69, 1], cross: 2, net: 1, soft: true } },
+   // Neon Koi: two gables of a wave, unequal, the carp's room between them; the last window by its corner lit again.
+   w66330644: { crown: { kind: "gable", gables: [{ at: 0.128, wide: 4.9, high: 3.4 }, { at: 0.892, wide: 3.9, high: 2.7 }], bold: true }, open: { u: 20 } },
+   // Ramen: the kitchen's flue up the front.
+diff --git a/packages/engine/src/renderer/mapcity/lantern-lines.ts b/packages/engine/src/renderer/mapcity/lantern-lines.ts
+index 0c3a5c5cb..d36a8d0f3 100644
+--- a/packages/engine/src/renderer/mapcity/lantern-lines.ts
++++ b/packages/engine/src/renderer/mapcity/lantern-lines.ts
+@@ -74,17 +74,18 @@ export const LANTERN_FANS: readonly { readonly x: number; readonly cables: reado
+     [314.84, 8.72, -72.25, 324.3, 8.42, -94, 3, -93, 90],
+     [312.85, 7.57, -72.14, 306.8, 7.62, -94, null, -93, 90],
+   ] },
++  // This fan and the next hang below and beside the patron saint on the clinic's wall (`facade2077/mural.ts`): none before her face, her lens or her arm from ten metres, from the pavement or from forty.
+   { x: 323, cables: [
+-    [323.95, 8.5, -72.5, 320.8, 7.62, -94, 3, -90, 90],
+-    [324.45, 7.7, -72.5, 324.55, 8.62, -94, 1, -90, 90],
++    [322.95, 6.2, -72.5, 320.8, 7.62, -94, 3, -90, 90],
++    [323.4, 6, -72.5, 324.55, 8.62, -94, 1, -90, 90],
+     [325.95, 6.3, -72.5, 329.08, 5.39, -94.97, 0, -90, 80.2],
+-    [324.45, 7.9, -72.5, 333.51, 8.47, -95.73, null, -90, 80.2],
++    [326.1, 6.2, -72.5, 333.51, 8.47, -95.73, null, -90, 80.2],
+   ] },
+   { x: 333, cables: [
+     [331.99, 6.44, -71.92, 329.08, 6.2, -94.97, 0, -86.8, 80.2],
+-    [331.99, 7.44, -71.92, 332.28, 6.31, -95.52, 3, -86.8, 80.2],
++    [332.4, 6.3, -71.9, 332.28, 6.31, -95.52, 3, -86.8, 80.2],
+     [332.24, 5.64, -71.91, 343.31, 6.23, -98.52, 2, -86.8, 76.2],
+-    [332.49, 6.64, -71.89, 346.22, 5.46, -99.24, null, -86.8, 76.2],
++    [332.75, 5.8, -71.88, 346.22, 5.46, -99.24, null, -86.8, 76.2],
+   ] },
+   { x: 346, cables: [
+     [352.79, 6.56, -79.58, 349.13, 6.28, -99.96, 2, -98.8, 76.2],
+diff --git a/packages/engine/test/facade2077-crown.test.ts b/packages/engine/test/facade2077-crown.test.ts
+index 5f9646992..bdec4a655 100644
+--- a/packages/engine/test/facade2077-crown.test.ts
++++ b/packages/engine/test/facade2077-crown.test.ts
+@@ -58,8 +58,8 @@ const HIGH: Readonly<Record<string, readonly [number, number]>> = {
+   w67499295: [3.4, 4], w67499280: [1.9, 2.4], w67499283: [1.5, 1.9], w67499274: [1.3, 1.8], w67499276: [1.2, 1.5], w67499277: [0.8, 0.95], w67499278: [2, 2.6],
+   w67498732: [1.9, 2.4], w67504364: [1.1, 1.5], w66330642: [2.1, 2.6], w66330644: [3.1, 3.7], w66330638: [2.8, 3.3], w67498760: [2.3, 2.8], r1156579: [0.8, 0.95],
+ };
+-/** Whose light is wider than the others'. */
+-const BOLD: ReadonlySet<string> = new Set(["w67499277", "w66330644"]);
++/** Whose light is wider than the others': not the clinic's, whose wall has the light of its patron saint (P4). */
++const BOLD: ReadonlySet<string> = new Set(["w66330644"]);
+ const apart = (a: readonly number[], b: readonly number[]): number => a.reduce((s, y, i) => s + Math.abs(y - (b[i] ?? 0)), 0) / a.length;
+ 
+ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
+@@ -189,7 +189,7 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
+           expect(b.to - b.from, b.part).toBeLessThan(0.04);
+         }
+         for (const b of lines) {
+-          // Wider on the clinic's and Neon Koi's, which are to be told from fifty metres.
++          // Wider on Neon Koi's, which is to be told from fifty metres.
+           const [least, most] = BOLD.has(c.d.id) ? [0.08, 0.13] : [0.04, 0.08];
+           expect(b.y1 - b.y0, c.d.id).toBeGreaterThanOrEqual(least);
+           expect(b.y1 - b.y0, c.d.id).toBeLessThanOrEqual(most);
+@@ -422,12 +422,13 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
+ });
+ 
+ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
+-  it("keep the clinic's third bay over the ledge bare for the patroness of P4", () => {
++  it("keep the clinic's third bay over the ledge for its patron saint (P4): her picture, its light and the windows' frames", () => {
+     const c = find("w67499277");
+     const { bay } = front(c.f);
+     const seen = near(c).blocks.filter((b) => b.u1 > 2 * bay + 0.1 && b.u0 < 3 * bay - 0.35 && b.y1 > c.f.ground + 1.1 * c.f.storey && b.y0 < c.f.ground + 2.8 * c.f.storey);
+     expect(seen.length).toBeGreaterThan(4);
+-    for (const b of seen) expect(["frame", "sill"], `${b.part} ${b.y0}`).toContain(b.part);
++    for (const b of seen) expect(["frame", "sill", "mural", "mural-line", "mural-light", "flood"], `${b.part} ${b.y0}`).toContain(b.part);
++    expect(seen.filter((b) => b.part === "mural")).toHaveLength(6);
+   });
+ 
+   it("lead the ramen's flue up before the wall and over its roof", () => {
