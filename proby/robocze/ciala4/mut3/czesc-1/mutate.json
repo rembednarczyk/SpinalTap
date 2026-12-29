@@ -1,0 +1,520 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0f4eb719576c3578bcf9ceef8f91b9913febc295",
+ "baseline": {
+  "files": 5,
+  "tests": 122,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rysunek nie idzie za ciałem symulacji",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/death-drop.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-drop.test.ts > killed off the ground (G-481) in a jump it comes down to the street as a thing falls, and lies there; loaded, it lies there at once: AssertionError: expected 2 to be close to 0.12, received difference is 1.88, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/death-drop.test.ts"
+   ],
+   "key": "e8c5287ff6c87b80"
+  },
+  {
+   "name": "FROM ×0,5",
+   "file": "packages/engine/src/renderer/clips/death-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 122,
+    "failedFiles": [
+     "packages/engine/test/death-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-walls.test.ts > a figure shot down by a wall (G-1152) a wall at its back or its face: falls clear of it, and lies clear: AssertionError: hit front, facing 0.1: lying: expected 0.02381010580832965 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "102acd242a3b4429",
+   "auto": {
+    "constant": "FROM",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "CHEST_DEPTH ×0,5",
+   "file": "packages/engine/src/renderer/knockout-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 122,
+    "failedFiles": [
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-skin.test.ts > the skin of one lying is on the ground (G-2193) mori, prone: AssertionError: into it, J_Bip_L_Thumb3: expected -0.037538661155808825 to be greater than -0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "3455be1fa7aa7604",
+   "auto": {
+    "constant": "CHEST_DEPTH",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "FOLLOW_STEP ×0,5",
+   "file": "packages/sim/src/world/body-loot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 122,
+    "failedFiles": [
+     "packages/sim/test/corpse-in-air.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/corpse-in-air.test.ts > killed in the air (G-2195) its loot's place follows a body moved over half a metre along the ground, not one moved less: AssertionError: expected 0.45000000000000284 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "0aed1495efb7d9ae",
+   "auto": {
+    "constant": "FOLLOW_STEP",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "character-deaths.ts:136 działanie 2",
+   "file": "packages/engine/src/renderer/character-deaths.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 122,
+    "failedFiles": [
+     "packages/engine/test/death-drop.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-drop.test.ts > killed off the ground (G-481) in a jump it comes down to the street as a thing falls, and lies there; loaded, it lies there at once: AssertionError: expected 32.27999999999991 to be close to 0.12, received difference is 32.15999999999991, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "4b8ddd1d307cf965"
+  },
+  {
+   "name": "character-views.ts:275 wynik",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 122,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "213cd8001a5b500e"
+  },
+  {
+   "name": "death-reach.ts:52 działanie 2",
+   "file": "packages/engine/src/renderer/clips/death-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 112,
+    "failedFiles": [
+     "packages/engine/test/death-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-walls.test.ts > a figure shot down by a wall (G-1152) a wall at its back or its face: falls clear of it, and lies clear: AssertionError: hit head, facing 4.81: hit: expected 0.3985682643386825 to be less than 0.35"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "271d5c19ed887df4"
+  },
+  {
+   "name": "knockdown-clips.ts:77 argument",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 122,
+    "failedFiles": [
+     "packages/engine/test/death-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-walls.test.ts > killed while knocked down by a wall (G-2194) 1.2 s into it, he goes on from the pose he was in, and so does the room looked over for him: AssertionError: expected 1.4471663944675526 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "92e9c78cfea0e4a1"
+  },
+  {
+   "name": "lying-lift.ts:27 działanie",
+   "file": "packages/engine/src/renderer/clips/lying-lift.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 122,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "1d50e8d5f7a41276"
+  },
+  {
+   "name": "knockout-pose.ts:148 argument",
+   "file": "packages/engine/src/renderer/knockout-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 122,
+    "failedFiles": [
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-skin.test.ts > the skin of one lying is on the ground (G-2193) hana, prone: AssertionError: the left boot over it: expected 0.05575023770433536 to be less than 0.035"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "8efe1de1e0f43e24"
+  },
+  {
+   "name": "body-loot.ts:60 warunek 2",
+   "file": "packages/sim/src/world/body-loot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 112,
+    "failedFiles": [
+     "packages/sim/test/corpse-in-air.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/corpse-in-air.test.ts > killed in the air (G-2195) the body comes down on the street and stays there, its loot in it and its weapon beside it: AssertionError: expected 3.1144444444444446 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "23feddc985c08060"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Reszta po ciałach: G-2195 (łup, broń i rysunek idą za ciałem zabitego w locie), G-2194 (zabity po powaleniu poza ścianą), G-2193 (skóra leżącego na ziemi)",
+  "mutacje": [
+   {
+    "nazwa": "rysunek nie idzie za ciałem symulacji",
+    "plik": "packages/engine/src/renderer/character-views.ts",
+    "tekst": "      this.deaths.follow(v.rig, t);\n      return true;",
+    "zamiana": "      return true;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/death-drop.test.ts"
+    ]
+   },
+   {
+    "nazwa": "FROM ×0,5",
+    "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+    "tekst": "const FROM = 0.05;",
+    "zamiana": "const FROM = 0.025;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "auto": {
+     "constant": "FROM",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "CHEST_DEPTH ×0,5",
+    "plik": "packages/engine/src/renderer/knockout-pose.ts",
+    "tekst": "const CHEST_DEPTH = 0.06;",
+    "zamiana": "const CHEST_DEPTH = 0.03;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "auto": {
+     "constant": "CHEST_DEPTH",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "FOLLOW_STEP ×0,5",
+    "plik": "packages/sim/src/world/body-loot.ts",
+    "tekst": "const FOLLOW_STEP = 0.5;",
+    "zamiana": "const FOLLOW_STEP = 0.25;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "auto": {
+     "constant": "FOLLOW_STEP",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "character-deaths.ts:136 działanie 2",
+    "plik": "packages/engine/src/renderer/character-deaths.ts",
+    "tekst": "    rig.root.position.y += body - (place.body ?? body);",
+    "zamiana": "    rig.root.position.y += body + (place.body ?? body);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/character-deaths.ts:136 - → +",
+     "symbol": "CharacterDeaths"
+    }
+   },
+   {
+    "nazwa": "character-views.ts:275 wynik",
+    "plik": "packages/engine/src/renderer/character-views.ts",
+    "tekst": "      return true;",
+    "zamiana": "      return false;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/character-views.ts:275 true → false",
+     "symbol": "CharacterViews"
+    }
+   },
+   {
+    "nazwa": "death-reach.ts:52 działanie 2",
+    "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+    "tekst": "  const [x, z] = [(joints[6]! + joints[9]!) / 2, (joints[8]! + joints[11]!) / 2];",
+    "zamiana": "  const [x, z] = [(joints[6]! + joints[9]!) * 2, (joints[8]! + joints[11]!) / 2];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/death-reach.ts:52 / → *",
+     "symbol": "reckon"
+    }
+   },
+   {
+    "nazwa": "knockdown-clips.ts:77 argument",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "const settling = (e: number, k: number): BodyFrame => mixFrames(knockdownFrame(e)!.frame, LYING, smooth(k));",
+    "zamiana": "const settling = (e: number, k: number): BodyFrame => mixFrames(knockdownFrame(0)!.frame, LYING, smooth(k));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/knockdown-clips.ts:77 e → 0",
+     "symbol": "settling"
+    }
+   },
+   {
+    "nazwa": "lying-lift.ts:27 działanie",
+    "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
+    "tekst": "  const high = hipsAt(rig) / rig.legL.position.y;",
+    "zamiana": "  const high = hipsAt(rig) * rig.legL.position.y;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/lying-lift.ts:27 / → *",
+     "symbol": "raiseLying"
+    }
+   },
+   {
+    "nazwa": "knockout-pose.ts:148 argument",
+    "plik": "packages/engine/src/renderer/knockout-pose.ts",
+    "tekst": "    turnToes(rig, TOES * lies, TOES * lies);",
+    "zamiana": "    turnToes(rig, 0, TOES * lies);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/knockout-pose.ts:148 TOES * lies → 0",
+     "symbol": "animateKnockout"
+    }
+   },
+   {
+    "nazwa": "body-loot.ts:60 warunek 2",
+    "plik": "packages/sim/src/world/body-loot.ts",
+    "tekst": "Math.abs(b.position.y - c.position.y) > FOLLOW_DOWN",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/body-loot.ts:60 Math.abs(b.position.y - c.position.y) > FOLLOW_DOWN → false",
+     "symbol": "followBodyLoot"
+    }
+   }
+  ]
+ }
+}
