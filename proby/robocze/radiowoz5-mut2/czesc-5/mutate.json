@@ -1,0 +1,578 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "72a59ba0a4df3cfba6f1cd20727b750ad7255ef8",
+ "baseline": {
+  "files": 6,
+  "tests": 75,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "BY_ROOMS 0.3",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 56,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) 0.26 m beside it on its line it goes by 0 m over, slowly: AssertionError: expected [ 0.1, -0.1 ] to deeply equal [ NumberCloseTo 0 (6 digits), …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "tools/glitch-scan/test/lane-clear.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "c8c9b934233e15eb"
+  },
+  {
+   "name": "turnShort niepodłączone",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 43,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) on Plac Zamkowy it gets to its call by her standing 2 m off its point at 72 degrees, touching nobody: AssertionError: expected -1 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "tools/glitch-scan/test/lane-clear.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "f4b34731719b40a3"
+  },
+  {
+   "name": "BACK_ON 24",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 43,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) nearer than 0.5 m to its car's swing it turns back sooner, half a metre each, and back into its lane 8 m on: AssertionError: expected -Infinity to be close to 32.20820393249937, received difference is Infinity, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "tools/glitch-scan/test/lane-clear.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "6df3f65141a9061b"
+  },
+  {
+   "name": "ROUND.cos -0.95",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 75,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > a lane that turns round in an arc tighter than a unit's car turns (G-2203) it drives straight to the arc's top, turns there on the spot and drives on in the lane back from 5 m past it: AssertionError: expected null to match object { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "tools/glitch-scan/test/lane-clear.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "a3821d06c591a388"
+  },
+  {
+   "name": "bez sprawdzenia mapy przy obrocie na łuku",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 75,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > a lane that turns round in an arc tighter than a unit's car turns (G-2203) with all of it within 12 m, till 4 m short of its top, where its car swings clear there: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "tools/glitch-scan/test/lane-clear.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "974a4f2c7a120378"
+  },
+  {
+   "name": "gapRound od początku drogi",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 43,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) on a call it steps so, slowly, and stops short of one on its way; on Tessen's hunt it stops short of the one beside it too: AssertionError: expected [ true, true, true ] to deeply equal [ true, false, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "tools/glitch-scan/test/lane-clear.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "761bdf7118fb574e"
+  },
+  {
+   "name": "TOUCH ×3 (packages/sim/src/world/police-solids.ts)",
+   "file": "packages/sim/src/world/police-solids.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 43,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) the map's solids their room too: at Słowikowskiego's lamp it goes 0.1 m over to its left between the lamp and the one waiting: AssertionError: expected { over: -0.3, most: Infinity, …(1) } to match object { over: NumberCloseTo{…}, most: 2 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "tools/glitch-scan/test/lane-clear.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "cce7dc73360b2c37",
+   "auto": {
+    "constant": "TOUCH",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "police-beside.ts:65 warunek",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 43,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) as ever past one 0.4 m off or driving, and short of one in its way or nearer, or one it may go round: AssertionError: expected [ true, true, true, true, false, true ] to deeply equal [ true, true, true, true, true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "tools/glitch-scan/test/lane-clear.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "7f8f38256e482c92"
+  },
+  {
+   "name": "police-beside.ts:81 warunek",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 43,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) slows down for it to 2 m/s by 2.5 m short of it, and drives so till its tail is past it: AssertionError: expected [ false, 2, 2, 2 ] to deeply equal [ true, 2, 2, 2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "tools/glitch-scan/test/lane-clear.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "c9525d8d7be6d58e"
+  },
+  {
+   "name": "police-turn.ts:52 argument",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 43,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) nearer than 0.5 m to its car's swing it turns back sooner, half a metre each, and back into its lane 8 m on: AssertionError: expected [ null, null, null, null ] to deeply equal [ null, 39.5, 38.5, 36.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "tools/glitch-scan/test/lane-clear.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "1e7228d7e2585d20"
+  },
+  {
+   "name": "police-turn.ts:79 argument",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 43,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) nearer than 0.5 m to its car's swing it turns back sooner, half a metre each, and back into its lane 8 m on: AssertionError: expected [ +0, 90, 39, 40 ] to deeply equal [ 7, 90, 39, 40 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "tools/glitch-scan/test/lane-clear.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "141313587bc70e60"
+  },
+  {
+   "name": "police-turn.ts:107 argument",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 43,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) nearer than 0.5 m to its car's swing it turns back sooner, half a metre each, and back into its lane 8 m on: AssertionError: expected [ null, null, null, null ] to deeply equal [ null, 39.5, 38.5, 36.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "tools/glitch-scan/test/lane-clear.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "126be2414d07fb61"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2203, G-2202, G-2204: radiowóz mija powoli auto, które czeka tuż obok jego drogi, i obraca się w miejscu tam, gdzie pas zawraca ciaśniej, niż on skręca; zawraca wcześniej, gdy przy punkcie zawracania ktoś stoi; skan osi pasów pilnuje płotów",
+  "mutacje": [
+   {
+    "nazwa": "BY_ROOMS 0.3",
+    "plik": "packages/sim/src/world/police-beside.ts",
+    "tekst": "BY_ROOMS = [0.25, 0.17]",
+    "zamiana": "BY_ROOMS = [0.3, 0.17]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "tools/glitch-scan/test/lane-clear.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-solids.test.ts"
+    ]
+   },
+   {
+    "nazwa": "turnShort niepodłączone",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "if (!tessenHunts(ctx.state.domain.heat)) u.path = turnShort(",
+    "zamiana": "if (false) u.path = turnShort(",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "tools/glitch-scan/test/lane-clear.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-solids.test.ts"
+    ]
+   },
+   {
+    "nazwa": "BACK_ON 24",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "const BACK_ON = 8;",
+    "zamiana": "const BACK_ON = 24;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "tools/glitch-scan/test/lane-clear.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-solids.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ROUND.cos -0.95",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "const ROUND = { cos: -0.5, within: 4, before: 4, past: 5 } as const;",
+    "zamiana": "const ROUND = { cos: -0.95, within: 4, before: 4, past: 5 } as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "tools/glitch-scan/test/lane-clear.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-solids.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez sprawdzenia mapy przy obrocie na łuku",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "if (!clear(m.x, m.z, swing + SWING_CLEAR)) return path;",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "tools/glitch-scan/test/lane-clear.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-solids.test.ts"
+    ]
+   },
+   {
+    "nazwa": "gapRound od początku drogi",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "gapRound(u, car, u.path, u.along, by.near, BRAKE_LAG)",
+    "zamiana": "gapRound(u, car, u.path, 0, by.near, BRAKE_LAG)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "tools/glitch-scan/test/lane-clear.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-solids.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOUCH ×3 (packages/sim/src/world/police-solids.ts)",
+    "plik": "packages/sim/src/world/police-solids.ts",
+    "tekst": "const TOUCH = 0.15;",
+    "zamiana": "const TOUCH = 0.45;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "tools/glitch-scan/test/lane-clear.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-solids.test.ts"
+    ],
+    "auto": {
+     "constant": "TOUCH",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "police-beside.ts:65 warunek",
+    "plik": "packages/sim/src/world/police-beside.ts",
+    "tekst": "!o.pass",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "tools/glitch-scan/test/lane-clear.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-solids.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-beside.ts:65 !o.pass → true",
+     "symbol": "goBy"
+    }
+   },
+   {
+    "nazwa": "police-beside.ts:81 warunek",
+    "plik": "packages/sim/src/world/police-beside.ts",
+    "tekst": "    const most = gap === Infinity ? PASS_SPEED : Math.max(PASS_SPEED, Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));",
+    "zamiana": "    const most = true ? PASS_SPEED : Math.max(PASS_SPEED, Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "tools/glitch-scan/test/lane-clear.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-solids.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-beside.ts:81 gap === Infinity → true",
+     "symbol": "goBy"
+    }
+   },
+   {
+    "nazwa": "police-turn.ts:52 argument",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "    const q = poseOn(path, s);",
+    "zamiana": "    const q = poseOn(path, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "tools/glitch-scan/test/lane-clear.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-solids.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-turn.ts:52 s → 0",
+     "symbol": "besideBack"
+    }
+   },
+   {
+    "nazwa": "police-turn.ts:79 argument",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "path.cost",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "tools/glitch-scan/test/lane-clear.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-solids.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-turn.ts:79 path.cost → 0",
+     "symbol": "across"
+    }
+   },
+   {
+    "nazwa": "police-turn.ts:107 argument",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  const fold = foldNear(path, along, ahead);",
+    "zamiana": "  const fold = foldNear(path, 0, ahead);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "tools/glitch-scan/test/lane-clear.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-solids.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-turn.ts:107 along → 0",
+     "symbol": "turnShort"
+    }
+   }
+  ]
+ }
+}

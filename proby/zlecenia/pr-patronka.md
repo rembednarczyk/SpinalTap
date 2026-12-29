@@ -17,6 +17,6 @@ Na ścianie kliniki jest mural jej patronki, „Bronki od szwów”: kobieta z s
 
 #2173 liczy się do tych samych limitów i zmienia Neon Koi: po scaleniu jednego PR-a puścić na drugim `facade2077.test.ts` i tę migawkę.
 
-**Dowód:** `wall-mural`, `mural-texture`, `facade2077-mural`, `facade2077-crown`. Mutacje: zostały tylko równoważne i jedna bez wyniku (`mural.ts:24`, limit 900 s).
+**Dowód:** `wall-mural`, `mural-texture`, `facade2077-mural`, `facade2077-crown`. Mutacje: poza równoważnymi zostały dwie bez testu (słabszy żar korony mógłby trafić też na sąsiedni dom w67499283, 3 do 5 cm wysokości) i jedna bez wyniku (`mural.ts:24`, limit 900 s).
 
-**Nie sprawdzono:** telefonu i karty graficznej. Generator obrazu nie ma własnego testu.
+**Nie sprawdzono:** telefonu i karty graficznej. Generator obrazu nie ma własnego testu; uruchomiony ręcznie przy kontroli dał te same bajty obu obrazów i pliku linii.

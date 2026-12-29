@@ -12,7 +12,7 @@ export const C = {
   l80g: { oko: v(238, 1.6, -67), cel: v(312, 11, -85), fov: 50 },
   pod: { oko: v(309, 1.7, -76.5), cel: v(320, 1.5, -89), fov: 70 },
   // filmy drugiej rundy: z deptaka 35 m na zachód i z dachu kliniki
-  f3: { oko: v(280, 1.7, -81), cel: v(312, 12, -86), fov: 62 },
+  f3: { oko: v(280, 1.7, -81), cel: v(311, 13.6, -86), fov: 52 },
   f4: { oko: v(300, 19.5, -69.5), cel: v(310, 12, -87), fov: 72 },
   l10r: { oko: v(311, .95, -80), cel: v(298, 12.5, -84), fov: 76 },
   ld: { oko: v(309, 21, -66), cel: v(316, 11.5, -86), fov: 62 },
