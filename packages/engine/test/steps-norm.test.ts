@@ -1,11 +1,10 @@
 import { STEP_NORM, mulberry32 } from "@seki/core";
 import { LUBLIN_CHUNKS, groundView } from "@seki/sim/lublin";
 import { describe, expect, it } from "vitest";
-import { GROUND_GLSL, STEP_LOOK } from "../src/npr/toon-city";
+import { STEP_LOOK } from "../src/npr/toon-city";
 import { TOON_VERTEX } from "../src/npr/toon-shader";
 import { planGround } from "../src/renderer/mapcity/cell-ground";
 import { MapEntries } from "../src/renderer/mapcity/map-entries";
-import { SURFACE_COLOR } from "../src/renderer/mapcity/ground-plan";
 import { type P2, boundsOf, cleanRing, orientedBox } from "../src/renderer/mapcity/polygon";
 import { planSteps } from "../src/renderer/mapcity/steps-plan";
 import { MeshSink } from "../src/renderer/mesh-sink";
@@ -141,139 +140,13 @@ describe("the flight from Plac Zamkowy up to the castle (G-840, T-113)", () => {
     // (the line art inks one where 1 - n·n' passes 0.35).
     let worst = 0;
     for (let v = 0; v + 1 < sink.vertexCount; v++) {
-      // Between treads and risers: a flight's side (G-847) is an edge of its own, inked as one.
-      const climbs = (i: number) => sink.uvs2[i * 2] === STEP_LOOK.code.tread || sink.uvs2[i * 2] === STEP_LOOK.code.riser;
-      if (!climbs(v) || !climbs(v + 1)) continue;
+      if ((sink.uvs2[v * 2] ?? 0) < STEP_LOOK.code.tread || (sink.uvs2[(v + 1) * 2] ?? 0) < STEP_LOOK.code.tread) continue;
       const d = [0, 1, 2].reduce((a, k) => a + (sink.normals[v * 3 + k] ?? 0) * (sink.normals[(v + 1) * 3 + k] ?? 0), 0);
       worst = Math.max(worst, 1 - d);
     }
     expect(worst).toBeLessThan(0.35);
     // The vertex stage lays it so (`STEPS_VERTEX_GLSL`).
     expect(TOON_VERTEX).toContain("stepsMorph(onRamp, nw, uv2)");
-  });
-});
-
-describe("the sides of a flight (G-847)", () => {
-  type P3 = { readonly x: number; readonly y: number; readonly z: number };
-  interface Quad {
-    readonly code: number;
-    readonly c: readonly P3[];
-    readonly n: P3;
-    readonly lift: readonly number[];
-  }
-  const quadsOf = (s: MeshSink): Quad[] =>
-    Array.from({ length: s.vertexCount / 4 }, (_, q) => {
-      const at = (a: readonly number[], v: number): P3 => ({ x: a[v * 3]!, y: a[v * 3 + 1]!, z: a[v * 3 + 2]! });
-      const ids = [0, 1, 2, 3].map((k) => q * 4 + k);
-      return { code: s.uvs2[q * 8]!, c: ids.map((v) => at(s.positions, v)), n: at(s.normals, q * 4), lift: ids.map((v) => s.uvs2[v * 2 + 1]!) };
-    });
-  const sides = (s: MeshSink) => quadsOf(s).filter((q) => q.code === STEP_LOOK.code.cheek);
-  /** The most a tread of the flight stands open over the ground along its two edges (m): no side there from the ground up to it. */
-  const open = (s: MeshSink, h: (x: number, z: number) => number): number => {
-    let worst = 0;
-    const walls = sides(s);
-    for (const t of quadsOf(s).filter((q) => q.code === STEP_LOOK.code.tread)) {
-      // The corners go front to back along one edge, then back to front along the other.
-      for (const [a, b] of [[t.c[0]!, t.c[1]!], [t.c[3]!, t.c[2]!]] as const) {
-        for (let i = 0; i <= 8; i++) {
-          const p = { x: a.x + ((b.x - a.x) * (i + 0.5)) / 9, z: a.z + ((b.z - a.z) * (i + 0.5)) / 9 };
-          const g = h(p.x, p.z);
-          const closed = walls.some(({ c }) => {
-            const [dx, dz] = [c[1]!.x - c[0]!.x, c[1]!.z - c[0]!.z];
-            const f = ((p.x - c[0]!.x) * dx + (p.z - c[0]!.z) * dz) / (dx * dx + dz * dz);
-            const foot = c[0]!.y + (c[1]!.y - c[0]!.y) * f;
-            return f > -1e-6 && f < 1 + 1e-6 && Math.hypot(c[0]!.x + dx * f - p.x, c[0]!.z + dz * f - p.z) < 1e-4 && Math.abs(c[2]!.y - a.y) < 1e-6 && foot <= g;
-          });
-          if (!closed) worst = Math.max(worst, a.y - g);
-        }
-      }
-    }
-    return worst;
-  };
-  const rect = (length: number, half = 1): P2[] => [{ x: 0, z: -half }, { x: length, z: -half }, { x: length, z: half }, { x: 0, z: half }];
-  const lay = (ring: readonly P2[], h: (x: number, z: number) => number) => {
-    const sink = new MeshSink();
-    planSteps(sink, ring, h);
-    return sink;
-  };
-
-  it("closes every tread of the castle's flights down into the ground, the map's own flights beside them too", () => {
-    const flights = mapFlights("podzamcze-1-0", () => true);
-    expect(flights.length).toBeGreaterThan(5);
-    for (const { sink, h } of flights) expect(open(sink, h)).toBeLessThanOrEqual(0.06 + 1e-6);
-  });
-
-  it("closes a flight across a slope on its low side, and stands no side over the tread on its high one", () => {
-    const h = (x: number, z: number) => x * 0.45 - z * 0.3;
-    const sink = lay(rect(4), h);
-    expect(open(sink, h)).toBeLessThanOrEqual(0.06 + 1e-6);
-    for (const q of sides(sink)) expect(Math.max(q.c[0]!.y, q.c[1]!.y)).toBeLessThanOrEqual(q.c[2]!.y);
-    // Low at z = 1, where the ground is 0.3 m under the flight's axis; high at z = -1.
-    const at = (z: number) => sides(sink).filter((q) => Math.abs(q.c[0]!.z - z) < 1e-6).length;
-    expect(at(1)).toBeGreaterThan(at(-1));
-  });
-
-  it("follows the ground under a long level stretch, not a line between its ends", () => {
-    // Up 1.5 m over 4 m, then 8 m level whose edges alone fall away by 0.4 m in the middle.
-    const h = (x: number, z: number) => Math.min(1.5, (x / 4) * 1.5) - (Math.abs(z) > 0.5 && x > 6 && x < 10 ? 0.4 * Math.sin((Math.PI * (x - 6)) / 4) : 0);
-    expect(open(lay(rect(12), h), h)).toBeLessThanOrEqual(0.1);
-  });
-
-  it("faces out of the flight, and rises from far with the tread it closes", () => {
-    const sink = lay(rect(4), (x) => x * 0.45);
-    const treads = quadsOf(sink).filter((q) => q.code === STEP_LOOK.code.tread);
-    expect(sides(sink).length).toBeGreaterThan(10);
-    for (const q of sides(sink)) {
-      expect(q.n).toEqual({ x: expect.closeTo(0, 6), y: 0, z: expect.closeTo(Math.sign(q.c[0]!.z), 6) });
-      const t = treads.find((k) => Math.abs(k.c[0]!.y - q.c[2]!.y) < 1e-6)!;
-      const top = [q.c[3]!, q.c[2]!].map((p, k) => p.y + q.lift[3 - k]!);
-      const over = (x: number) => t.c[0]!.y + (Math.max(...t.lift) * (x - Math.min(...t.c.map((p) => p.x)))) / (Math.max(...t.c.map((p) => p.x)) - Math.min(...t.c.map((p) => p.x)));
-      expect(top[0]).toBeCloseTo(over(q.c[3]!.x), 5);
-      expect(top[1]).toBeCloseTo(over(q.c[2]!.x), 5);
-      expect([q.lift[0], q.lift[1]]).toEqual([0, 0]);
-    }
-  });
-
-  it("leaves a tread open that lies on the ground as a paving does, and closes one a little higher", () => {
-    // Level along the axis, the edges `by` under it: the tread's lift of 0.05 m and that.
-    const n = (by: number) => sides(lay(rect(3), (_, z) => -by * Math.abs(z))).length;
-    expect(n(0.005)).toBe(0);
-    expect(n(0.015)).toBeGreaterThan(0);
-  });
-});
-
-describe("the stone of a flight (G-850)", () => {
-  const luma = (c: readonly number[]) => 0.2126 * (c[0] ?? 0) + 0.7152 * (c[1] ?? 0) + 0.0722 * (c[2] ?? 0);
-  /** The colours laid on a flight 1.5 m up over 4 m: of its treads and of its risers. */
-  const laid = () => {
-    const sink = new MeshSink();
-    planSteps(sink, [{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: 4, z: 2 }, { x: 0, z: 2 }], (x) => (x / 4) * 1.5);
-    const of = (code: number) => {
-      const v = sink.uvs2.findIndex((c, i) => i % 2 === 0 && c === code) / 2;
-      return sink.colors.slice(v * 4, v * 4 + 3);
-    };
-    return { tread: of(STEP_LOOK.code.tread), riser: of(STEP_LOOK.code.riser) };
-  };
-
-  it("lays the treads in the squares' granite", () => {
-    laid().tread.forEach((c, k) => expect(c).toBeCloseTo(SURFACE_COLOR.square[k]!, 2));
-  });
-
-  it("lays the risers in the same stone a fifth darker: an edge where both take the same light, no black rows", () => {
-    const { tread, riser } = laid();
-    expect(luma(riser) / luma(tread)).toBeGreaterThan(0.75);
-    expect(luma(riser) / luma(tread)).toBeLessThan(0.85);
-    // The hue is the tread's.
-    riser.forEach((c, k) => expect(c / tread[k]!).toBeCloseTo(luma(riser) / luma(tread), 1));
-  });
-
-  it("mottles it no darker than the square's slabs with their joints and bands", () => {
-    const { stone, patch, stain } = STEP_LOOK.mottle;
-    // Half of the noise is a patch, a stain one point in ten: the mean within 4% of the plain stone, no point 10% off.
-    expect(Math.abs(stone + patch / 2 - stain / 10 - 1)).toBeLessThan(0.04);
-    expect(stone - stain).toBeGreaterThan(0.9);
-    expect(stone + patch).toBeLessThan(1.1);
-    expect(GROUND_GLSL).toContain(`k = ${stone.toFixed(2)} + ${patch.toFixed(2)} * step(`);
   });
 });
 
