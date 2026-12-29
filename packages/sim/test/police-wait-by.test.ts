@@ -3,10 +3,13 @@ import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { goBy } from "../src/world/police-beside";
 import { type Obstacle, foldNear, poseOn } from "../src/world/police-driver";
 import { laneRoute, lanePath } from "../src/world/police-lanes";
+import { embody } from "../src/systems/police-unit-body";
+import { stepStage } from "../src/systems/police-stages";
 import { overIsClear } from "../src/world/police-solids";
 import { lanePose } from "../src/world/traffic";
 import { carOn } from "./police-corner-scene";
-import { HALF_W, SEDAN, driveWay, vehicleOn } from "./police-way-scene";
+import { ctxOf, hunted } from "./police-crew-scene";
+import { HALF_W, SEDAN, driveWay, morningOnGrafa, unitOf, vehicleOn, way } from "./police-way-scene";
 
 /*
  * A unit on a call and one of the traffic waiting beside its way (G-2203): where Słowikowskiego turns back into Szkolna one stood at the lane's
@@ -41,7 +44,7 @@ describe("one waiting beside a unit's way (G-2203)", () => {
       const b = by(near);
       return b.over === 0 && b.most === Infinity && b.near === near;
     };
-    expect([waiting(0.42), waiting(-0.15), waiting(-1.5), { ...waiting(0.3), vz: -1.1 }, { ...waiting(0.3), pass: true }].map(asEver)).toEqual(Array(5).fill(true));
+    expect([waiting(0.42), waiting(-0.15), waiting(-1.5), { ...waiting(0.3), vz: -1.1 }, { ...waiting(0.3), pass: true }, { ...waiting(0.42), vx: 0.1 }].map(asEver)).toEqual(Array(6).fill(true));
     expect(asEver({ ...waiting(0.3), vz: -0.9 })).toBe(false);
   });
 
@@ -58,6 +61,8 @@ describe("one waiting beside a unit's way (G-2203)", () => {
     const most = (s: number, v: number): number => by([waiting(0.3)], { s, v }).most;
     expect([most(15, 10) > 5, most(23.5, 2), most(29, 2), most(33, 2)]).toEqual([true, 2, 2, 2]);
     expect(most(36.5, 2)).toBe(Infinity);
+    // 4 m/s² down to a stop 2.5 m short of where its nose would be beside it.
+    expect(most(15, 10)).toBeCloseTo(5.8, 1);
   });
 
   it("the map's solids their room too: at Słowikowskiego's lamp it goes 0.1 m over to its left between the lamp and the one waiting", () => {
@@ -70,6 +75,30 @@ describe("one waiting beside a unit's way (G-2203)", () => {
     expect(at(5, -0.3)).toMatchObject({ over: expect.closeTo(-0.1, 6), most: 2 });
     expect([overIsClear(path, fold + 8, 2, 0), overIsClear(path, fold + 8, 2, -0.1), overIsClear(path, fold + 4, 2, 0)]).toEqual([false, true, true]);
     expect(poseOn(path, fold).x).toBeCloseTo(874.9, 1);
+    // One waiting by the lamp on the other side, it reads the lamp there from 5 m short of it: not 0.2 m over into it.
+    const by = poseOn(path, fold + 8);
+    const off = HALF_W + SEDAN.w + 0.1;
+    const across: Obstacle = { x: by.x - by.tz * off, z: by.z + by.tx * off, vx: 0, vz: 0, ...SEDAN, yaw: Math.atan2(by.tx, by.tz) };
+    expect(goBy(carOn(path, fold + 3, 1), path, fold + 3, 0, [across], [])).toMatchObject({ over: 0, most: Infinity });
+  });
+
+  it("on a call it steps so, slowly, and stops short of one on its way; on Tessen's hunt it stops short of the one beside it too", () => {
+    /** Its throttle and brake 20 m along Grafa's lane at `v` m/s, one waiting 5 m on, `room` m beside its line. */
+    const step = (room: number, v: number, hunt = false): { throttle: number; brake: number } => {
+      const sim = morningOnGrafa();
+      vehicleOn(sim, 190, { at: 27, lat: -(HALF_W + SEDAN.w + room), yaw: Math.PI });
+      if (hunt) hunted(sim, { x: 0, y: 0, z: 0 });
+      const ctx = ctxOf(sim);
+      const path = way(190);
+      const u = unitOf(0, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", 20, path);
+      const body = embody(ctx, u, 0);
+      const { pos, q, vel } = carOn(path, 20, v);
+      Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
+      stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
+      return u.input;
+    };
+    expect([step(0.3, 1.5), step(0.3, 1.5, true), step(-1.5, 1.5)].map((i) => i.throttle > 0)).toEqual([true, false, false]);
+    expect([step(0.3, 5), step(0.6, 5)].map((i) => i.brake > 0)).toEqual([true, false]);
   });
 
   it.each([{ room: 0.3 }, { room: 0.05 }, { room: -0.1 }])("on Grafa it drives by one $room m beside its line without touching it", ({ room }) => {

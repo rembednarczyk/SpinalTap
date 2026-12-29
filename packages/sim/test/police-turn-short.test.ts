@@ -3,7 +3,9 @@ import { Simulation, ground } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import type { Entity } from "../src/world/components";
 import { type Obstacle, foldNear, poseOn, progressOn, pursue } from "../src/world/police-driver";
-import { lanePath } from "../src/world/police-lanes";
+import { laneRoute, lanePath } from "../src/world/police-lanes";
+import { embody } from "../src/systems/police-unit-body";
+import { stepStage } from "../src/systems/police-stages";
 import { turnShort } from "../src/world/police-turn";
 import { lanePose } from "../src/world/traffic";
 import { attitude } from "../src/world/vehicle/frame";
@@ -12,18 +14,18 @@ import { driveCar } from "../src/world/vehicle/step";
 import { hitsOf } from "./crash-pace-scene";
 import { teleportPlayer } from "./helpers";
 import { FLAT, carOn } from "./police-corner-scene";
-import { carOf, tenOClock, unitOf } from "./police-crew-scene";
-import { SEDAN } from "./police-way-scene";
+import { carOf, ctxOf, hunted, tenOClock, unitOf } from "./police-crew-scene";
+import { SEDAN, unitOf as sent } from "./police-way-scene";
 
 /*
  * Somebody standing where a unit's way turns back at a point (G-2202): its nose swept into her as it turned on the spot, or it stood
  * against her for as long as she did. It turns back sooner, where its car swings clear.
  */
 
-/** North from (4000, 4000), off the map, 40 m; back down a lane `apart` m to the right of it from 6 m short of its end, `out` m of it. */
+/** North from (4000, 4000), off the map, 40 m at 12 m/s; back down a lane `apart` m to the right of it from 6 m short of its end, `out` m of it, at 9. */
 const back = ({ apart = 3, out = 34 } = {}) => {
   const points = [...Array.from({ length: 41 }, (_, k): [number, number] => [0, k]), ...Array.from({ length: out + 1 }, (_, k): [number, number] => [apart, 34 - k])].map(([x, z]): [number, number] => [4000 + x, 4000 + z]);
-  return lanePath(points, points.map(() => 12));
+  return lanePath(points, points.map((_, k) => (k <= 40 ? 12 : 9)), 7);
 };
 const PATH = back();
 /** Her standing at (x, z) from the lane's start. */
@@ -43,7 +45,8 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)", 
     expect(Math.max(...lane)).toBeCloseTo(34 - (8.5 - Math.hypot(3, 6)), 6);
     expect(to.points.slice(0, 40)).toEqual(PATH.points.slice(0, 40));
     expect(to.points.slice(-31)).toEqual(PATH.points.slice(-31));
-    expect([to.cost, new Set(to.speeds).size, to.speeds.length]).toEqual([PATH.cost, 1, to.points.length]);
+    // At the lane's speed out to where it turns, from there at the other's.
+    expect([to.cost, to.speeds.length, to.speeds.lastIndexOf(12), to.speeds.indexOf(9)]).toEqual([7, to.points.length, 39, 40]);
   });
 
   it("only for one standing there for good, not one walking by or a car that waits", () => {
@@ -191,5 +194,21 @@ describe("a lane that turns round in an arc tighter than a unit's car turns (G-2
     };
     expect(wide(false)).toBeGreaterThan(1.4);
     expect(wide(true)).toBeLessThan(0.5);
+  });
+
+  it("on a call, not on Tessen's hunt: Kapucyńska's far end is a point it turns at on a call alone", () => {
+    const path = laneRoute({ route: 9, s: 95 }, { route: 9, s: 145 })!;
+    const kept = (hunt: boolean): boolean => {
+      const sim = Simulation.fromSnapshot(tenOClock(), undefined, "off", "off");
+      if (hunt) hunted(sim, { x: 0, y: 0, z: 0 });
+      const ctx = ctxOf(sim);
+      const u = sent(0, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", 14, path);
+      const body = embody(ctx, u, 0);
+      const { pos, q, vel } = carOn(path, 14, 4);
+      Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
+      stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
+      return u.path === path;
+    };
+    expect([kept(false), kept(true)]).toEqual([false, true]);
   });
 });
