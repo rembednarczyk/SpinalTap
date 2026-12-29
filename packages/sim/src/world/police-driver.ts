@@ -190,14 +190,8 @@ export const speedOn = (path: LanePath, s: number): number => {
   return path.speeds[k < 0 ? path.speeds.length - 1 : k] ?? 0;
 };
 
-/** A piece of the way running back the way the car came is read as this much farther off than it lies (m): two of a street's lanes. */
-const FACED = 5;
-
-/**
- * How far along the way (x, z) is: the nearest point of the way within `back` behind and `ahead` past `from` (m). For a car heading `yaw` its
- * way in and out of a turn back at a point, one line, are told apart by which it faces (G-2186).
- */
-export const progressOn = (path: LanePath, x: number, z: number, from: number, back = 5, ahead = 30, yaw: number | null = null): number => {
+/** How far along the way (x, z) is: the nearest point of the way within `back` behind and `ahead` past `from` (m). */
+export const progressOn = (path: LanePath, x: number, z: number, from: number, back = 5, ahead = 30): number => {
   const { points, cum } = path;
   let best = { s: from, d: Infinity };
   for (let k = 1; k < points.length; k++) {
@@ -207,8 +201,7 @@ export const progressOn = (path: LanePath, x: number, z: number, from: number, b
     const [dx, dz] = [b[0] - a[0], b[1] - a[1]];
     const len2 = dx * dx + dz * dz;
     const t = len2 > 1e-12 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / len2)) : 0;
-    const against = yaw !== null && Math.sin(yaw) * dx + Math.cos(yaw) * dz < 0;
-    const d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) + (against ? FACED : 0);
+    const d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
     if (d < best.d) best = { s: cum[k - 1]! + t * (cum[k]! - cum[k - 1]!), d };
   }
   return best.s;
@@ -361,25 +354,6 @@ export const speedTo = (v: number, goal: number, steer: number): DriveInput => {
   };
 };
 
-/** Its way turns back at a point where two pieces of it meet at more than this (cosine, 120 degrees); its car is there from `at` short of it to `past` it (m). */
-const FOLD = { cos: -0.5, at: 0.5, past: 2 } as const;
-/** There it turns on the spot till its point on the way is within this off its nose (rad). */
-const TURNED = 0.3;
-
-/**
- * Where its way next turns back at a point, a lane's end into its start (G-2186), within `ahead` of `along` it or `FOLD.past` behind; null with none.
- * A corner of one route into another is an arc and turns by degrees.
- */
-export const foldNear = ({ points, cum }: LanePath, along: number, ahead: number): number | null => {
-  for (let k = 1; k < points.length - 1 && cum[k]! < along + ahead; k++) {
-    if (cum[k]! < along - FOLD.past) continue;
-    const [a, b, c] = [points[k - 1]!, points[k]!, points[k + 1]!];
-    const [ux, uz, vx, vz] = [b[0] - a[0], b[1] - a[1], c[0] - b[0], c[1] - b[1]];
-    if (ux * vx + uz * vz < FOLD.cos * Math.hypot(ux, uz) * Math.hypot(vx, vz)) return cum[k]!;
-  }
-  return null;
-};
-
 /**
  * The driver's controls this step: the wheel by pure pursuit of the point `LOOK` ahead on the way, as
  * the turn rate the steering assist holds (`hover.ts`: the stick asks for `rate·authority` at most); the
@@ -393,25 +367,14 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
   const speed = Math.abs(v);
   // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
   const look = cruise <= PASS_SPEED ? PASS_LOOK : call ? lookOn(car, path, along) : lookAhead(speed);
-  // Where its way turns back at a point it aims at that point till it is there: the one `look` ahead lies by its car or behind it then,
-  // its way in and out being one line. Nor is there a curve to steer by.
-  const fold = call ? foldNear(path, along, look) : null;
-  const there = fold !== null && fold - along <= FOLD.at;
-  const aim = fold === null || there ? along + look : fold;
-  const end = offWay(path, aim, aside);
+  const end = offWay(path, along + look, aside);
   // On a call it aims on past its way's end the way it runs there, to come to rest straight in its lane, not turned at that point.
-  const past = call ? Math.max(0, aim - path.length) : 0;
+  const past = call ? Math.max(0, along + look - path.length) : 0;
   const to = { ...end, x: end.x + end.tx * past, z: end.z + end.tz * past };
-  const at = steerAt(car, to, exact && fold === null ? curveAt(path, along) : null);
-  const { alpha } = at;
-  // It turns there on the spot, its car turning as fast standing as driving slowly (`TURN.still`), with all its stick to a point straight
-  // behind it: driving round at 1.3 m/s it ran 4 m wide of its lane, into the bollards by Cicha's end (G-2186).
-  const turning = there && Math.abs(alpha) > TURNED;
-  const steer = turning && Math.abs(alpha) > Math.PI / 2 ? -Math.sign(alpha) : at.steer;
+  const { steer, alpha } = steerAt(car, to, exact ? curveAt(path, along) : null);
   let goal = Math.min(cruise, bendSpeed(path, along, speed, chord, call), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
   // Facing away from its way (a sharp turn from a standstill): round slowly.
   if (Math.abs(alpha) > 1.2) goal = Math.min(goal, 3);
-  if (turning) goal = 0;
   // Nor, on a call, faster than the arc back onto its way and the one it straightens out on there (regulated pure pursuit,
   // Macenski et al. 2023; G-2137): out of a corner, still turned, it read the straight ahead and drove off across the road into the
   // wall there (87 kJ, 3 Maja), and back over its lane into the one on its right.

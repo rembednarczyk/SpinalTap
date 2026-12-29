@@ -4,7 +4,6 @@ import type { SimContext } from "../world/context";
 import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, gapAhead, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { besideSpeed, takenBeside } from "../world/police-beside";
 import { KEEPS_ON, keepsLine } from "../world/police-one-way";
-import { overForSolids } from "../world/police-solids";
 import { overForParked, parkedAhead } from "../world/police-parked";
 import { gapRound, goRound, mayRound } from "../world/police-round";
 import { oneCall, rowPlace } from "../world/police-row";
@@ -14,7 +13,6 @@ import { paceOf } from "../world/police-siren";
 import { PARKED_INPUT, type PoliceStage, type PoliceUnit } from "../world/police-unit";
 import { joinedUnits, keptOnHunt, seenAway, tessenHunts } from "../world/police-chase";
 import { inWorldTime, realVelocity } from "../world/vehicle/car-pace";
-import { attitude } from "../world/vehicle/frame";
 import { forwardSpeed } from "../world/vehicle/state";
 import { type UnitCar, carOf, giveUpBody, parkedOf, spotOf, standsParked } from "./police-unit-body";
 import { type Flat, flat, watched } from "./police-answer";
@@ -132,7 +130,7 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
     return u.along >= place - ARRIVED.gap;
   }
   const car = body.car;
-  u.along = progressOn(u.path, car.pos.x, car.pos.z, u.along, undefined, undefined, tessenHunts(ctx.state.domain.heat) ? null : attitude(car.q).yaw);
+  u.along = progressOn(u.path, car.pos.x, car.pos.z, u.along);
   const near = mayRound(u.path, u.along, bodySpec(car.model).half, obstacles(ctx, u.id));
   const most = goRound(u, car, u.path, u.along, near, dt);
   // In the line it stops at its place: `pursue` stops `STOP_GAP` short of the gap it is given (Gipps).
@@ -143,8 +141,7 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   const hunt = tessenHunts(ctx.state.domain.heat);
   const call = !hunt && u.aside === 0;
   const parked = call ? parkedAhead(ctx, car) : [];
-  // And over, as little, for what the map has by a bend of its way, where its nose sweeps wider than its side (G-2188).
-  const aside = u.aside + (overForParked(car, u.path, u.along, parked) || (call ? overForSolids(u.path, u.along) : 0));
+  const aside = u.aside + overForParked(car, u.path, u.along, parked);
   const ahead = Math.min(gapRound(u, car, u.path, u.along, near, BRAKE_LAG), gapAhead(car, u.path, u.along, parked, aside, BRAKE_LAG));
   const gap = Math.min(ahead, line - u.along + STOP_GAP - short);
   // On Tessen's hunt after her at the wheel, out of its crew's range of sight, it cuts the lane's corners as its pursuit

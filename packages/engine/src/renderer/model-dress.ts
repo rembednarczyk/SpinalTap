@@ -1,7 +1,7 @@
 import { type AbstractMesh, Color3, Matrix, type Mesh, type Scene, type Texture, type TransformNode, Vector3 } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { ActivityId } from "@seki/core";
-import { restPack } from "./back-pack";
+import { type WornPack, packBodyOf, packShelfOf } from "./backpack";
 import type { CharacterRig } from "./character-rig";
 import { CAP, SCARF, buildAccessories, buildCane, buildSkirt, isHat } from "./model-accessories";
 import { HairUnderHats } from "./hair-under";
@@ -53,12 +53,16 @@ export interface WornVariant {
   readonly skirt: Mesh | null;
   /** What of them is cut of the file's top and worn over it: an apron, a vest. */
   readonly shells: readonly Mesh[];
+  /** The backpack, once its file has come. */
+  readonly pack: WornPack | null;
   undo(): void;
 }
 
 export interface DressContext {
   readonly scene: Scene;
   readonly materials: ToonMaterials;
+  /** Shadow and fade for what is put on the model by itself, the backpack. */
+  readonly addCaster?: (mesh: AbstractMesh) => void;
 }
 
 /** Of the donors' textures, the one a fraction picks; null for none. */
@@ -112,6 +116,8 @@ export interface DressedOn {
   /** The rig, whose stride the figure shortens, and the model's root and bone prefix, whose back it bends (ADR-0076 decision 7). */
   readonly rig?: CharacterRig;
   readonly model?: { readonly root: TransformNode; readonly prefix: string };
+  /** The model's file, whose body the backpack is fitted to. */
+  readonly url?: string;
 }
 
 /** A walking stick reaches from the palm to the ground: about half the height of the head bone. */
@@ -146,12 +152,9 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
   const hair = new HairUnderHats(ctx.scene);
   let hat: VariantHat | null = null;
   const hats = v.accessories.filter(isHat);
-  const packs = v.accessories.filter((a) => a.id === "bag");
-  let pack: Mesh | null = null;
   for (const [bone, part, items] of [
     ["head", name, v.accessories.filter((a) => !isHat(a))],
-    ["chest", name, v.accessories.filter((a) => a.id !== "bag")],
-    ["chest", `${name}-pack`, packs],
+    ["chest", name, v.accessories],
     ["head", `${name}-hat`, hats],
   ] as const satisfies readonly (readonly [AnchorBone, string, readonly Worn[]])[]) {
     const mesh = buildAccessories(ctx.scene, part, items, bone);
@@ -165,10 +168,8 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
     mesh.parent = anchor;
     mesh.position.setAll(0);
     mesh.scaling.setAll(fit);
-    // A pack's flat sides turn edge-on whole: with the characters' light on edges its back flashed white in a run (G-2110).
-    mesh.material = ctx.materials.get(items === packs ? "charStiff" : "charVertexColor");
+    mesh.material = ctx.materials.get("charVertexColor");
     worn.push(mesh);
-    if (items === packs) pack = mesh;
     if (items === hats) {
       const head = fitHat(anchor, hats.some((a) => a.id === "headscarf") ? SCARF : CAP, meshes, fit);
       mesh.scaling.setAll(head.size);
@@ -206,6 +207,9 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
     const { minimum, maximum } = skirt.getBoundingInfo();
     under = new UnderSkirt(meshes, { waist: maximum.y, hem: minimum.y, head: on.retarget.headHeight });
   }
+  const bag = v.accessories.find((a) => a.id === "bag");
+  // A child wears leggings with every outfit (`childLookOf`).
+  const pack = bag ? packShelfOf(ctx.scene).wear(ctx.materials, { name: `${name}-pack`, meshes, body: packBodyOf(on.url ?? "", v.leggings !== null), color: bag.color, onMesh: (m) => ctx.addCaster?.(m) }) : null;
   const rig = on.rig;
   const follow = () => {
     if (!rig) return;
@@ -213,7 +217,7 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
     if (cane?.mesh.isEnabled(false)) cane.place();
     skirt?.setEnabled(skirtShows(rig));
     under?.sync(skirtShows(rig));
-    if (pack) restPack(rig, pack, fit);
+    pack?.follow();
   };
   follow();
   const observer = cane || skirt || pack ? ctx.scene.onBeforeRenderObservable.add(follow) : null;
@@ -227,12 +231,14 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
     meshes: worn,
     skirt,
     shells,
+    pack,
     hat,
     undo: () => {
       for (const [mesh, material] of own) mesh.material = material;
       for (const m of worn) hair.drop(m);
       if (observer) ctx.scene.onBeforeRenderObservable.remove(observer);
       under?.undo();
+      pack?.takeOff();
       for (const m of worn) m.dispose();
       for (const a of anchors) a.dispose();
       figure?.undo();
