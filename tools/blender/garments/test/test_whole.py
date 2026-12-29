@@ -182,7 +182,7 @@ class Numbers(unittest.TestCase):
         at = {'Foot': np.array([.05, .12, .03]), 'ToeBase': np.array([.05, .045, -.10])}
         card = gcard.read('elements')['przyszwa']['kroj']
         grid, (_, z, lift, along) = shoes.last(at, card, .02)
-        self.assertAlmostEqual(np.ptp(z), .285, 6)
+        self.assertAlmostEqual(np.ptp(z), .270, 6)
         self.assertAlmostEqual(z.max(), .03 + .048, 6)
         top = grid[-1]
         np.testing.assert_allclose([top[:, 2].min(), top[:, 2].max(), np.ptp(top[:, 0]) / 2], [.03 - .0385, .0785, .0355], atol=5e-4)
@@ -385,7 +385,7 @@ class Files(unittest.TestCase):
         self.assertEqual([m['name'] for m in tree['meshes']], ['Face', 'Body', 'Ubranie_10_koszula', 'Ubranie_15_buty', 'Ubranie_20_spodnie', 'Ubranie_30_fartuch'])
         own = [tree['materials'][q['material']]['name'] for q in tree['meshes'][1]['primitives']]
         self.assertEqual([k for k in own if 'CLOTH' in k], [])
-        self.assertEqual(self.said['materialy'], 8)  # until E6
+        self.assertEqual(self.said['materialy'], 5)
 
     def test_the_triangles_stay_in_the_cards_limits(self):
         total = self.said['trojkaty']
@@ -421,7 +421,7 @@ class Files(unittest.TestCase):
         self.assertAlmostEqual(boots[:, 1].min(), .02, 4)  # the file's floor: the engine sets a figure on its soles
         for side in (1, -1):
             own = boots[boots[:, 0] * side > 0]
-            self.assertAlmostEqual(np.ptp(own[:, 2]), .294, 3)
+            self.assertAlmostEqual(np.ptp(own[:, 2]), .279, 3)
             self.assertTrue(.10 < np.ptp(own[:, 0]) < .11)
 
 

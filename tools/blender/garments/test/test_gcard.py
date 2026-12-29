@@ -61,7 +61,7 @@ class Cards(unittest.TestCase):
         """E4: the numbers `shoes.py` cuts them by, in millimetres, points of the net and shares of the length; the picture was accepted with these."""
         self.assertEqual({k: ELEMENTS[k]['kroj'] for k in ('podeszwa', 'przyszwa', 'cholewka', 'gumka')}, {
             'podeszwa': {'nad_podloga_mm': 20, 'rant_mm': 4, 'grubosc_mm': 20, 'obcas_mm': 25, 'nad_obcasem_mm': 9, 'obcas_od_piety': .32},
-            'przyszwa': {'dlugosc_mm': 285, 'pieta_za_kostka_mm': 48, 'kolumny': 22, 'kolumn_od_nosa': 6, 'nosek_rzad': 4},
+            'przyszwa': {'dlugosc_mm': 270, 'pieta_za_kostka_mm': 48, 'kolumny': 22, 'kolumn_od_nosa': 6, 'nosek_rzad': 5},
             'cholewka': {}, 'gumka': {'od_rzedu': 3, 'kolumn': 2}})
         sole, vamp, gore = (ELEMENTS[k]['kroj'] for k in ('podeszwa', 'przyszwa', 'gumka'))
         self.assertGreater(sole['obcas_mm'], sole['grubosc_mm'])  # a heel under the slab, not in it

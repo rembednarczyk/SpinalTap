@@ -1,7 +1,7 @@
 """A whole figure's meshes written anew for one picture and five materials (ADR-0132 E6), in the smallest numbers that draw the same.
 
-The roles the game reads from the names: `_SKIN` (the face's and the body's), `_HAIR`, `Tops` (the shirt, which `dress.top` dyes), `Bottoms` (the trousers) and one
-without a role: the eyes, the mechanics, the glasses, the boots, the belt and the apron keep their colours whatever the figure is dressed in.
+The roles the game reads from the names: `_SKIN` (the face's and the body's), `_HAIR`, `Tops` (the shirt, which `dress.top` dyes), `Bottoms` (the trousers with their belt) and one
+without a role: the eyes, the mechanics, the glasses, the boots and the apron keep their colours whatever the figure is dressed in.
 """
 import io
 
@@ -22,7 +22,7 @@ class Out:
     """Writes compact accessors at the buffer's end."""
 
     def __init__(self, tree, blob):
-        self.tree, self.blob = tree, blob
+        self.tree, self.blob, self.wrong = tree, blob, []
 
     def array(self, x, kind, normalized=False, limits=False, target=True):
         x = np.ascontiguousarray(x)
@@ -50,11 +50,13 @@ class Out:
                                        'sparse': {'count': len(on), 'indices': {'bufferView': rows, 'componentType': 5123}, 'values': {'bufferView': values}}})
         return len(self.tree['accessors']) - 1
 
-    def primitive(self, m, material, extras=None):
+    def primitive(self, name, m, material, extras=None):
         """`m`: {'p', 'n', 'uv' in shares, 'j', 'w', 't'} and, where there are, 'more' (four further bones, weights) and 'moves' [steps]."""
         at = {'POSITION': self.array(m['p'].astype('<f4'), 'VEC3', limits=True), 'NORMAL': self.array(unit(m['n']).astype('<f4'), 'VEC3'),
               'TEXCOORD_0': self.array((m['uv'].clip(0, 1) * 65535).round().astype('<u2'), 'VEC2', True), 'JOINTS_0': self.array(m['j'].astype('u1'), 'VEC4')}
         w = np.column_stack([m['w'], m['more'][1]]) if 'more' in m else m['w']
+        if np.abs(w.sum(1) - 1).max() > 1e-4:  # the bytes would hide it
+            self.wrong.append(f'{name}: suma wag {w.sum(1).min():.4f} do {w.sum(1).max():.4f}')
         w = bytes_of(w)
         at['WEIGHTS_0'] = self.array(w[:, :4], 'VEC4', True)
         if 'more' in m:
@@ -167,17 +169,17 @@ def written(tree, blob, array, who, sewn, stitches, layer_name, loose, joints):
     vrm['materialProperties'] = [{**vrm['materialProperties'][0], 'name': n, 'textureProperties': {}} for n, _ in MATERIALS.values()]
     vrm['meta']['texture'] = -1
     number = {k_: i for i, k_ in enumerate(MATERIALS)}
-    tree['meshes'][0]['primitives'] = [out.primitive(meshes['face'], number['skora']), out.primitive(meshes['mech'], number['reszta'])]
-    tree['meshes'][1]['primitives'] = [out.primitive(meshes['skin'], number['skora']), out.primitive(meshes['hair'], number['wlosy'])]
+    tree['meshes'][0]['primitives'] = [out.primitive('Face', meshes['face'], number['skora']), out.primitive('Face', meshes['mech'], number['reszta'])]
+    tree['meshes'][1]['primitives'] = [out.primitive('Body', meshes['skin'], number['skora']), out.primitive('Body', meshes['hair'], number['wlosy'])]
     layers = []
     for g, made in sewn:
         groups = {}
         for n, e in made.items():
             if len(e.t):
-                groups.setdefault('gora' if g['klucz'] == 'koszula' else 'dol' if e.role == 'bottom' else 'reszta', []).append((n, e))
-        prims = [out.primitive(cloth(own, loose if g['klucz'] == 'fartuch' else None, joints), number[role], {'elementy': [[n, len(e.t)] for n, e in own]}) for role, own in groups.items()]
+                groups.setdefault('gora' if g['klucz'] == 'koszula' else 'dol' if g['klucz'] == 'spodnie' else 'reszta', []).append((n, e))
+        prims = [out.primitive(layer_name(g), cloth(own, loose if g['klucz'] == 'fartuch' else None, joints), number[role], {'elementy': [[n, len(e.t)] for n, e in own]}) for role, own in groups.items()]
         layers.append((layer_name(g), prims))
-    return layers, {'tekseli_na_metr': round(k), 'obraz_bajty': len(data)}
+    return layers, {'tekseli_na_metr': round(k), 'obraz_bajty': len(data)}, out.wrong
 
 
 def cloth(own, loose, joints):

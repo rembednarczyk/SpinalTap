@@ -85,7 +85,6 @@ def faults(tree, array, limits):
     for m in tree['meshes']:
         for q in m['primitives']:
             w = array(q['attributes']['WEIGHTS_0']).astype(float)
-            w = w / 255 if tree['accessors'][q['attributes']['WEIGHTS_0']].get('normalized') else w
             if 'WEIGHTS_1' not in q['attributes'] and np.abs(w.sum(1) - 1).max() > 1e-4:
                 out.append(f"{m['name']}: suma wag {w.sum(1).min():.4f} do {w.sum(1).max():.4f}")
             sums[m['name']] = sums.get(m['name'], 0) + tree['accessors'][q['indices']]['count'] // 3

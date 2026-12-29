@@ -314,7 +314,7 @@ def dressed(card, garments, elements, materials, base=None, every=False, one=Fal
 
 def written_whole(blob, glb, who, sewn, stitch, loose, joints, said):
     """The figure in one picture (`whole.py`): [(a layer's name, its primitives)]."""
-    rows, said['atlas'] = whole.written(glb.json, blob, glb_reader(glb.json, blob), who, sewn, stitch, layer_name, loose, joints)
+    rows, said['atlas'], said['zle_wagi'] = whole.written(glb.json, blob, glb_reader(glb.json, blob), who, sewn, stitch, layer_name, loose, joints)
     return rows
 
 
@@ -327,6 +327,7 @@ def closed(tree, blob, who, sewn, said, count, entire=True):
     said['pasek_m'] = round(float(who.belt), 4)
     if entire:
         wrong, said['trojkaty'] = finish.faults(tree, glb_reader(tree, blob), WHOLE)
+        wrong = said.pop('zle_wagi') + wrong
         if wrong:
             raise ValueError('; '.join(wrong))
         return pack(*finish.compacted(tree, bytes(blob))), said
