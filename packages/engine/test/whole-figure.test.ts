@@ -12,8 +12,8 @@ import { weightsOf as plain } from "./weights-of";
 
 /*
  * A whole figure of the generator in the game's renderer (ADR-0132 E4): Mori's skin sewn to his head, his hands, shirt, boots, trousers and apron on chains.
- * `whole-figure.glb` is his file without pictures, UVs and the face's movements, written by `tools/blender/garments/test/test_whole.py --zapisz`; the same
- * test, run by hand, says when it is no longer what the generator builds.
+ * `whole-figure.glb` is his file as it is built, written by `tools/blender/garments/test/test_whole.py --zapisz`; the same test, run by hand, says when it
+ * is no longer what the generator builds. What the game reads of its look: `whole-figure-look.test.ts`.
  */
 
 const FILE = (readFileSync as (u: URL) => Uint8Array<ArrayBuffer>)(new URL("./whole-figure.glb", import.meta.url));

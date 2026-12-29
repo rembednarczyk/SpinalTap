@@ -16,6 +16,8 @@ python3 -I tools/blender/garments/test/test_chains.py [Numbers|Files]   # pierws
 python3 -I tools/blender/garments/test/test_coat.py [--zapisz]   # próbny płaszcz na dwóch ciałach, pół minuty; --zapisz odnawia dane pół dla testów silnika
 python3 -I tools/blender/garments/test/test_whole.py [Numbers|Steps|Files|Poses] [--zapisz]   # cała postać; pierwsza klasa w sekundę, razem ok. 3 min; --zapisz odnawia plik testu silnika
 python3 -I tools/blender/garments/test/test_built.py   # czego budowa całej postaci odmawia i jaki obrazek mają buty
+python3 -I tools/blender/garments/test/test_atlas.py   # atlas, rysunek na ubraniu i zwarte liczby pliku (E6), pół minuty
+python3 -I tools/blender/garments/test/test_colours.py   # barwy na pliku z repo, bez scipy, także w CI
 python3 -I tools/blender/garments/ruch.py wzor|miara …   # łańcuszki w ruchu gry wobec tkaniny z Blendera, niżej
 ```
 
@@ -44,7 +46,13 @@ Jeden plik bez ubrania i butów dawcy: skóra zszyta z głową E3b, dłonie, kos
 3. **Szyja** (`characters/neckseam.py`): dolne rzędy szyi rozchodzą się pod karczkiem koszuli do otworu w skórze barków, a pas trójkątów łączy je z ciałem. Punkty na granicy głowy i ciała mają to samo miejsce, normalną i wagi, więc szew nie otwiera się w żadnej pozie. Porty i kabel się nie ruszają.
 4. **Plik** (`finish.py`): bez siatek, tekstur i liczb dawcy, których nic nie używa; odmowa, gdy trójkątów jest ponad 20 000 (`garmentbuild.WHOLE`) albo wagi punktu nie sumują się do 1.
 
-Po zmianie, którą widać, `test_whole.py` powie, że `packages/engine/test/whole-figure.glb` jest nieaktualny; `--zapisz` pisze go od nowa. To plik Moriego bez obrazków, UV i mimiki (`test/engine_file.py`, 0,72 MB), na którym test silnika sprawdza w CI kości, wagi, trójkąty i ręce w klipach. Progi szyi, dłoni i butów pilnuje `docs/mutacje/adr0132-e4-kroje.json`, puszczane lokalnie, bo maszyny GitHuba nie mają scipy: `SEKI_GLOWA=<plik z head.py --hair A> pnpm mutate docs/mutacje/adr0132-e4-kroje.json --czesc 1/3`.
+Po zmianie, którą widać, `test_whole.py` powie, że `packages/engine/test/whole-figure.glb` jest nieaktualny; `--zapisz` pisze go od nowa. To cały plik Moriego, na którym testy silnika sprawdzają w CI kości, wagi, trójkąty, ręce w klipach, materiały, miny i kolor góry, a `test_colours.py` (numpy i Pillow) barwy obrazka. Progi szyi, dłoni i butów pilnuje `docs/mutacje/adr0132-e4-kroje.json`, puszczane lokalnie, bo maszyny GitHuba nie mają scipy: `SEKI_GLOWA=<plik z head.py --hair A> pnpm mutate docs/mutacje/adr0132-e4-kroje.json --czesc 1/3`.
+
+## Atlas i rysunek (E6)
+
+Cała postać ma jeden obrazek 2048 × 2048 (WebP bez strat) i pięć materiałów (`whole.MATERIALS`): `dress.top` barwi `Tops`, czyli samą koszulę. U góry leżą bez zmian obrazki głowy i wyspy skóry, na dole `atlas.py` rozkłada ubrania na kawałki i maluje je na nowo: szew, ścieg, cień wyższej warstwy i rysunek z karty.
+
+Pole `rysunek` w karcie ubrania to linie na sześciu widokach: `{"widok": "przod", "rodzaj": "szew|panel|zagniecenie|kant|nit", "punkty": [[w poprzek, poziom], …]}`, do tego `oba`, `sila` i `szer`. Miary i progi opisuje nagłówek `drawing.py`. Progi pilnuje `docs/mutacje/adr0132-e6-kroje.json` (lokalnie), a karty `adr0132-e6.json` (`--ci`).
 
 ## Miary
 

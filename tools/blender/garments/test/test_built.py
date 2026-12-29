@@ -18,12 +18,14 @@ sys.path[:0] = [HERE, os.path.join(HERE, '..'), os.path.join(HERE, '..', '..', '
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
+import atlas  # noqa: E402
 import garmentbuild  # noqa: E402
 import gcard  # noqa: E402
-import layers  # noqa: E402
 from glb import Glb  # noqa: E402
-from panels import rims  # noqa: E402
+from panels import places, rims  # noqa: E402
 from test_whole import head_in, order  # noqa: E402
+
+INSIDE = np.array([(a, b, 1 - a - b) for a in np.linspace(.02, .96, 24) for b in np.linspace(.02, .96, 24) if a + b < .98])  # shares of the places looked at in a triangle
 
 
 class Built(unittest.TestCase):
@@ -34,7 +36,13 @@ class Built(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         cls.addClassCleanup(folder.cleanup)
         cls.path, cls.head = os.path.join(folder.name, 'mori.vrm'), head_in(folder.name)
-        cls.code, cls.printed = cls.build(cls.path)
+        real = atlas.cloth
+
+        def cloth(*given):
+            cls.laid = given
+            return real(*given)
+        with mock.patch.object(atlas, 'cloth', cloth):
+            cls.code, cls.printed = cls.build(cls.path)
 
     @classmethod
     def build(cls, out):
@@ -59,42 +67,49 @@ class Built(unittest.TestCase):
         self.assertFalse(os.path.exists(out))
 
     def boots(self):
-        """(the picture on the boots, {an element's id: (its points' UVs, its triangles)}) as the file has them."""
+        """(the figure's picture, {an element's id: (its points' UVs, its triangles)}) of the boots as the file has them."""
         glb = Glb(self.path)
         tree = glb.json
         prim = next(m for m in tree['meshes'] if m['name'] == 'Ubranie_15_buty')['primitives']
         self.assertEqual(len(prim), 1)
         q = prim[0]
         texture = tree['materials'][q['material']]['pbrMetallicRoughness']['baseColorTexture']['index']
-        view = tree['bufferViews'][tree['images'][tree['textures'][texture]['source']]['bufferView']]
+        view = tree['bufferViews'][tree['images'][tree['textures'][texture]['extensions']['EXT_texture_webp']['source']]['bufferView']]
         picture = np.array(Image.open(io.BytesIO(bytes(glb.bin[view['byteOffset']:view['byteOffset'] + view['byteLength']]))).convert('RGB')).astype(int)
         uv, t = glb.array(q['attributes']['TEXCOORD_0']).astype(float), glb.array(q['indices']).reshape(-1, 3).astype(int)
         ends = np.cumsum([0] + [n for _, n in q['extras']['elementy']])
-        return picture, {name: (uv[np.unique(t[a:b])], t[a:b]) for (name, _), a, b in zip(q['extras']['elementy'], ends, ends[1:])}
+        return picture, {name: (uv, t[a:b]) for (name, _), a, b in zip(q['extras']['elementy'], ends, ends[1:])}
 
     def test_each_part_of_a_boot_is_drawn_in_its_own_colour_of_the_card(self):
         picture, parts = self.boots()
         colours, elements = gcard.read('garments')['buty']['kolory'], gcard.read('elements')
         self.assertEqual(set(parts), {f'{k}_{s}' for k in ('podeszwa', 'przyszwa', 'cholewka', 'gumka') for s in 'LR'})
-        for name, (uv, _) in parts.items():
+        for name, (uv, t) in parts.items():
+            x, y = (np.einsum('sk,tkd->tsd', INSIDE, uv[t]).reshape(-1, 2) * atlas.SIZE).astype(int).T
+            seen = picture[y, x]
+            want = [int(colours[elements[name[:-2]]['rola']][k:k + 2], 16) for k in (1, 3, 5)]
             with self.subTest(name):
-                column = np.unique((uv[:, 0] * layers.SIZE).astype(int) // layers.WIDE)
-                self.assertEqual(len(column), 1)
-                want = [int(colours[elements[name[:-2]]['rola']][k:k + 2], 16) for k in (1, 3, 5)]
-                self.assertEqual(picture[-1, column[0] * layers.WIDE].tolist(), want)  # five centimetres from a seam, out of every shadow
+                self.assertEqual(seen[seen.sum(1).argmax()].tolist(), want)  # nothing on a boot is lighter than its own colour, away from seams and shadows
 
     def test_the_leather_is_stitched_along_its_edges_and_over_the_toe(self):
-        picture, parts = self.boots()
-        line = round(.003 / layers.DEEP * layers.SIZE - .5)  # the row of the picture 3 mm from an edge
-        for name, (uv, _) in parts.items():
-            x = int(uv[0, 0] * layers.SIZE) // layers.WIDE * layers.WIDE
+        who, sewn, stitches = self.laid
+        boots = [(g, made) for g, made in sewn if g['klucz'] == 'buty']
+        plain, stitched = (atlas.cloth(who, boots, s)[0].astype(int) for s in ({}, stitches))
+        elements = boots[0][1]
+        self.assertEqual(len(elements), 8)
+        for name, e in elements.items():
+            x, y = (np.einsum('sk,tkd->tsd', INSIDE, e.uv[e.t]).reshape(-1, 2) * atlas.SIZE).astype(int).T
+            deep = np.einsum('sk,tk->ts', INSIDE, e.edge[e.t].reshape(-1, 3)).ravel()
+            less = plain[y - atlas.TOP, x, 0] - stitched[y - atlas.TOP, x, 0]
+            leather = name.startswith(('przyszwa', 'cholewka'))
             with self.subTest(name):
-                self.assertEqual(picture[line, x, 0] < .85 * picture[line + 6, x, 0], name.startswith(('przyszwa', 'cholewka')))
+                self.assertEqual(less.max() > 10, leather)
+                if leather:
+                    self.assertAlmostEqual(np.median(deep[less > 10]), .003, delta=.0005)
             if name.startswith('przyszwa'):
-                own = parts[name][1]
-                inside = np.setdiff1d(own, rims(own))
-                on_seam = uv[np.searchsorted(np.unique(own), inside), 1] < 1 / layers.SIZE
-                self.assertEqual(on_seam.sum(), 11)  # the toe cap's seam between its two ends, six columns to each side of the tip
+                at = places(e.p)  # the picture's charts cut the leather, so a place may have several points
+                inside = np.setdiff1d(at[e.t], rims(at[e.t]))
+                self.assertEqual(len(np.intersect1d(at[e.edge.reshape(-1) < .0001], inside)), 11)  # the toe cap's seam between its two ends, six columns to each side of the tip
 
 
 if __name__ == '__main__':
