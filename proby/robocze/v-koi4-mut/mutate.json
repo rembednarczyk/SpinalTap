@@ -1,0 +1,282 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-koi4-mut.json",
+ "ref": "HEAD",
+ "sha": "9f6ab7a9ecc7e9da2854df2f5536e9669caf7b39",
+ "baseline": {
+  "files": 6,
+  "tests": 140,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "światło ulicy z okien Koi liczone od nowa za drzwiami",
+   "file": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 64,
+    "failedFiles": [
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-wiring.test.ts > the city under the wet look lights the street before a house with a doorway by the fronts as they are drawn, and without the look as ever: AssertionError: expected [ 21.444444444444443, …(7) ] to not deeply equal [ 21.444444444444443, …(7) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "tools/glitch-scan/test/sign-cornice.test.ts"
+   ],
+   "key": "b0a557ead61cfd9b"
+  },
+  {
+   "name": "tablica banku nie omija drzwi",
+   "file": "packages/engine/src/renderer/mapcity/venue-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 140,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "tools/glitch-scan/test/sign-cornice.test.ts"
+   ],
+   "key": "59f0253490f8267a"
+  },
+  {
+   "name": "rurki poza poświatą i zwalnianiem",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game lights the street in the plate's colour as strongly as a plate, from where the old one hung, and the wall right by it with 0.15 of a plate's: AssertionError: expected [] to deeply equal [ 'sign-tubes' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "tools/glitch-scan/test/sign-cornice.test.ts"
+   ],
+   "key": "c91a50dac102c8ee"
+  },
+  {
+   "name": "szyld 1 m w bok",
+   "file": "packages/sim/src/content/interiors.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the place of Neon Koi's sign is over the middle of the aquarium's windows, above their arches and under the first floor's sills: AssertionError: expected 1 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "tools/glitch-scan/test/sign-cornice.test.ts"
+   ],
+   "key": "d4a38bd06bc9f23b"
+  },
+  {
+   "name": "opaski wchodzą w parapety",
+   "file": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the place of Neon Koi's sign is over the middle of the aquarium's windows, above their arches and under the first floor's sills: AssertionError: expected 4.969390981902774 to be less than 4.936001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "tools/glitch-scan/test/sign-cornice.test.ts"
+   ],
+   "key": "884fe0dc4da0df88"
+  },
+  {
+   "name": "łuski schodzą na łuki okien",
+   "file": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 46,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the place of Neon Koi's sign is over the middle of the aquarium's windows, above their arches and under the first floor's sills: AssertionError: expected 3.9049580351153574 to be greater than 4.022307692307693"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "tools/glitch-scan/test/sign-cornice.test.ts"
+   ],
+   "key": "a15a26d4cfb6397e"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "koi-witryna runda 2, kontrola",
+  "mutacje": [
+   {
+    "nazwa": "światło ulicy z okien Koi liczone od nowa za drzwiami",
+    "plik": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+    "tekst": "cityLook.wet ? countsOn : null",
+    "zamiana": "null",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "tools/glitch-scan/test/sign-cornice.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tablica banku nie omija drzwi",
+    "plik": "packages/engine/src/renderer/mapcity/venue-plan.ts",
+    "tekst": "pond === null ? doors : [...doors, [0, pond]]",
+    "zamiana": "pond === null ? doors : [[0, pond]]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "tools/glitch-scan/test/sign-cornice.test.ts"
+    ]
+   },
+   {
+    "nazwa": "rurki poza poświatą i zwalnianiem",
+    "plik": "packages/engine/src/renderer/koi-sign.ts",
+    "tekst": "glowing: [tubes],",
+    "zamiana": "glowing: [],",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "tools/glitch-scan/test/sign-cornice.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyld 1 m w bok",
+    "plik": "packages/sim/src/content/interiors.ts",
+    "tekst": "neon(6.9, 5.52, 1.5,",
+    "zamiana": "neon(6.9, 5.52, 2.5,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "tools/glitch-scan/test/sign-cornice.test.ts"
+    ]
+   },
+   {
+    "nazwa": "opaski wchodzą w parapety",
+    "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+    "tekst": "Math.min(HIGH, p[1] + dy * along + du * across)",
+    "zamiana": "p[1] + dy * along + du * across",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "tools/glitch-scan/test/sign-cornice.test.ts"
+    ]
+   },
+   {
+    "nazwa": "łuski schodzą na łuki okien",
+    "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+    "tekst": "      if (y - high < low(u) - 0.02) continue;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "tools/glitch-scan/test/sign-cornice.test.ts"
+    ]
+   }
+  ]
+ }
+}

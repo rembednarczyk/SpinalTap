@@ -1,0 +1,324 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "55eb87641d683251aca80180c6449ac2a6c14970",
+ "baseline": {
+  "files": 35,
+  "tests": 380,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "KTX2: jakość UASTC 2 -> 1 bez wypieku",
+   "file": "tools/mesh-tools/src/ktx2/options.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/app/test/ktx2-models.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ktx2-models.test.ts > the baked character files (ADR-0076) base-female.vrm: baked with today's options and version of the encoder: AssertionError: the encoding changed: run pnpm wypiek:ktx2: expected 'f3e5ffdd68d656a941b3ed32864c5649360ea…' to be '474d67e14d5b078a6a0e3a341ab03f5bf0d74…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/ktx2-models.test.ts"
+   ],
+   "key": "afd549c145770232"
+  },
+  {
+   "name": "wybór: strażnik skanu znika z listy",
+   "file": "tools/test-related/data/readers.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "tools/test-related/test/budget.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/budget.test.ts > the misses of 20-29.12 in this checkout (test:related, G-2206, G-1888) runs the limit of the fronts' mesh for the front of Neon Koi: AssertionError: expected [ …(205) ] to deeply equal ArrayContaining{…}"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-related/test/budget.test.ts"
+   ],
+   "key": "15ba94d7946586d2"
+  },
+  {
+   "name": "inherited.ts:78 warunek",
+   "file": "tools/code-health/src/inherited.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 69,
+    "failedFiles": [
+     "tools/code-health/test/god-measures.test.ts",
+     "tools/code-health/test/inherited-fields.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/code-health/test/god-measures.test.ts > god measures of the source packages/ui/src is within the limits or as in the baseline, which only falls: TypeError: Cannot read properties of null (reading 'startsWith')",
+     "tools/code-health/test/inherited-fields.test.ts > inherited fields (G-2013) follows a base's name to its file, through renames, stars and a package's index: AssertionError: expected 1 to be 3 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/code-health/test/inherited-fields.test.ts",
+    "tools/code-health/test/god-measures.test.ts"
+   ],
+   "key": "4ac1be2f85e1890a"
+  },
+  {
+   "name": "inherited.ts:106 warunek",
+   "file": "tools/code-health/src/inherited.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 69,
+    "failedFiles": [
+     "tools/code-health/test/god-measures.test.ts",
+     "tools/code-health/test/inherited-fields.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/code-health/test/god-measures.test.ts > god measures of the source packages/engine/src is within the limits or as in the baseline, which only falls: AssertionError: packages/engine/src/renderer/character-rig.ts#CharacterRig: interfaceFields 68, baseline 70; it fell, lower the baseline (GOD_BASELINE=update, README): expected [ Array(1) ] to deeply equal []",
+     "tools/code-health/test/inherited-fields.test.ts > inherited fields (G-2013) follows a base's name to its file, through renames, stars and a package's index: AssertionError: expected 1 to be 3 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/code-health/test/inherited-fields.test.ts",
+    "tools/code-health/test/god-measures.test.ts"
+   ],
+   "key": "0598eccf3cb316cd"
+  },
+  {
+   "name": "bake.ts:83 argument",
+   "file": "tools/mesh-tools/src/ktx2/bake.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "b486f7b7c3d53d23"
+  },
+  {
+   "name": "readers.ts:19 warunek",
+   "file": "tools/test-related/src/readers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 29,
+    "tests": 35,
+    "failedFiles": [
+     "tools/test-related/test/budget.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/budget.test.ts > the choice by time (test:related, G-2206) takes the quick tests past the hubs up to 30 s together, the quickest first: Error: ENOENT: no such file or directory, open '/tmp/test-related-pQf0Gr/tools/test-related/data/readers.json'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-related/test/readers.test.ts",
+    "tools/test-related/test/bake.test.ts",
+    "tools/test-related/test/budget.test.ts",
+    "tools/test-related/test/names.test.ts",
+    "tools/test-related/test/select.test.ts",
+    "tools/dowod/test/users.test.ts",
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/ci.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts",
+    "packages/app/test/vehicle-crash-audio.test.ts",
+    "packages/sim/test/car-pair-hit.test.ts",
+    "packages/sim/test/car-pair-world.test.ts",
+    "packages/sim/test/crash-acceptance.test.ts",
+    "packages/sim/test/crash-deeds.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/hover-world.test.ts",
+    "packages/sim/test/parked-crash-wedge.test.ts",
+    "packages/sim/test/parked-crash.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-ram-contact.test.ts",
+    "packages/sim/test/police-ram-floor.test.ts",
+    "packages/sim/test/police-ram.test.ts",
+    "packages/sim/test/police-siren.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts",
+    "packages/sim/test/vehicle-traffic-crash.test.ts",
+    "packages/sim/test/vehicle-traffic-struck.test.ts",
+    "packages/sim/test/vehicle-wall-crash.test.ts"
+   ],
+   "key": "4e038c9701d41078"
+  },
+  {
+   "name": "select.ts:120 warunek",
+   "file": "tools/test-related/src/select.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 30,
+    "tests": 35,
+    "failedFiles": [
+     "tools/test-related/test/budget.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/budget.test.ts > the choice by time (test:related, G-2206) runs the changed, golden and guarding tests and those reading the directory over the budget, and the quick ones past a hub: AssertionError: expected { code: [ …(2) ], assets: [], …(5) } to match object { chosen: [ …(7) ], …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-related/test/bake.test.ts",
+    "tools/test-related/test/budget.test.ts",
+    "tools/test-related/test/names.test.ts",
+    "tools/test-related/test/select.test.ts",
+    "tools/dowod/test/users.test.ts",
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/ci.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "tools/zdjecia/test/zdjecia.test.ts",
+    "packages/app/test/vehicle-crash-audio.test.ts",
+    "packages/sim/test/car-pair-hit.test.ts",
+    "packages/sim/test/car-pair-world.test.ts",
+    "packages/sim/test/crash-acceptance.test.ts",
+    "packages/sim/test/crash-deeds.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/hover-world.test.ts",
+    "packages/sim/test/parked-crash-wedge.test.ts",
+    "packages/sim/test/parked-crash.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-ram-contact.test.ts",
+    "packages/sim/test/police-ram-floor.test.ts",
+    "packages/sim/test/police-ram.test.ts",
+    "packages/sim/test/police-siren.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts",
+    "packages/sim/test/vehicle-traffic-crash.test.ts",
+    "packages/sim/test/vehicle-traffic-struck.test.ts",
+    "packages/sim/test/vehicle-wall-crash.test.ts"
+   ],
+   "key": "2cc208f3c943005c"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2206, G-1888: wybór testów według czasu, czytający katalog i strażnicy; G-2067: odcisk kodowania KTX2; G-2013: pola odziedziczone.",
+  "mutacje": [
+   {
+    "nazwa": "KTX2: jakość UASTC 2 -> 1 bez wypieku",
+    "plik": "tools/mesh-tools/src/ktx2/options.ts",
+    "tekst": "uastcLDRQualityLevel: 2",
+    "zamiana": "uastcLDRQualityLevel: 1",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/ktx2-models.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wybór: strażnik skanu znika z listy",
+    "plik": "tools/test-related/data/readers.json",
+    "tekst": "\"guards\": [\"tools/glitch-scan/test/glitch-scan.test.ts\"]",
+    "zamiana": "\"guards\": []",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/test-related/test/budget.test.ts"
+    ]
+   },
+   {
+    "nazwa": "inherited.ts:78 warunek",
+    "plik": "tools/code-health/src/inherited.ts",
+    "tekst": "!s.exportClause",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/code-health/src/inherited.ts:78 !s.exportClause → true",
+     "symbol": "moduleOf"
+    }
+   },
+   {
+    "nazwa": "inherited.ts:106 warunek",
+    "plik": "tools/code-health/src/inherited.ts",
+    "tekst": "  const from = outside ? undefined : imported.get(name);",
+    "zamiana": "  const from = true ? undefined : imported.get(name);",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/code-health/src/inherited.ts:106 outside → true",
+     "symbol": "find"
+    }
+   },
+   {
+    "nazwa": "bake.ts:83 argument",
+    "plik": "tools/mesh-tools/src/ktx2/bake.ts",
+    "tekst": "    const row = { file: basename(file), sha256: sha256(source), encoding: encodingSha(textures.map((t) => t.format)), before: source.length, after: baked.length, rgbaMiB: mib((t) => t.width * t.height * 4), blockMiB: mib((t) => blockBytes(t.width, t.height)), textures };",
+    "zamiana": "    const row = { file: basename(file), sha256: sha256(source), encoding: encodingSha(textures.map((t) => t.format)), before: source.length, after: baked.length, rgbaMiB: mib((t) => t.width * t.height * 4), blockMiB: mib((t) => blockBytes(0, t.height)), textures };",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/mesh-tools/src/ktx2/bake.ts:83 t.width → 0",
+     "symbol": "bakeModels"
+    }
+   },
+   {
+    "nazwa": "readers.ts:19 warunek",
+    "plik": "tools/test-related/src/readers.ts",
+    "tekst": "existsSync(path)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-related/src/readers.ts:19 existsSync(path) → true",
+     "symbol": "readersOf"
+    }
+   },
+   {
+    "nazwa": "select.ts:120 warunek",
+    "plik": "tools/test-related/src/select.ts",
+    "tekst": "start.length === 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-related/src/select.ts:120 start.length === 0 → true",
+     "symbol": "selectRelated"
+    }
+   }
+  ]
+ }
+}

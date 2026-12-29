@@ -95,9 +95,9 @@ describe("the picture on the wall", () => {
 
 describe("the light of the picture's paint", () => {
   /** The picture's albedo and light, from `dist` metres. */
-  const painted = (defines: readonly string[], dist: number, picture: readonly number[] = SKIN) => {
-    const text = `vec4 muralLight = vec4(0.0);\nbool mural = false;\nbool isMural(vec2 meta) {\n  return true;\n}\nvec3 own(vec3 albedo, vec2 vUV, vec2 vUV2, float dist) {\n${muralPaint(NEON)}  return albedo;\n}\n`;
-    const { value, out } = glslProgram(text, [WORN, "FACADE", ...defines], { textureGrad: () => [...picture], dFdx: () => [0, 0], dFdy: () => [0, 0] }).call("own", [[0, 0, 0], [0.5, 40.5], OWN, dist], { muralSampler: 1, albedo: [0, 0, 0] });
+  const painted = (defines: readonly string[], dist: number, picture: readonly number[] = SKIN, selfLit = 1) => {
+    const text = `vec4 muralLight = vec4(0.0);\nbool mural = false;\nbool isMural(vec2 meta) {\n  return true;\n}\nvec3 own(vec3 albedo, vec2 vUV, vec2 vUV2, float dist, float selfLit) {\n${muralPaint(NEON)}  return albedo;\n}\n`;
+    const { value, out } = glslProgram(text, [WORN, "FACADE", ...defines], { textureGrad: () => [...picture], dFdx: () => [0, 0], dFdy: () => [0, 0] }).call("own", [[0, 0, 0], [0.5, 40.5], OWN, dist, selfLit], { muralSampler: 1, albedo: [0, 0, 0] });
     return { albedo: value as number[], light: (Object.getPrototypeOf(out) as { muralLight: number[] }).muralLight };
   };
   it("is three quarters by night near, and its own from forty metres, evenly between", () => {
@@ -107,6 +107,15 @@ describe("the light of the picture's paint", () => {
     expect([share(38.1), share(90)]).toEqual([expect.closeTo(1.05, 6), expect.closeTo(1.05, 6)]);
     expect(share(19)).toBeGreaterThan(0.78);
     expect(share(37)).toBeLessThan(1.05);
+  });
+
+  it("is by day a sixth to a fifth lighter than by night, near and from afar, as the sun goes between", () => {
+    const at = (selfLit: number, dist: number, defines: readonly string[] = []) => painted(defines, dist, SKIN, selfLit).albedo[0]! / painted(defines, dist, SKIN, 1).albedo[0]!;
+    for (const dist of [5, 60]) for (const defines of [[], [WORN_LITE]]) {
+      expect(at(0.5, dist, defines)).toBeCloseTo(1.18, 6);
+      expect(at(0.3, dist, defines)).toBeCloseTo(1.18, 6);
+      expect(at(0.75, dist, defines)).toBeCloseTo(1.09, 6);
+    }
   });
 
   it("is as light on a phone, whose paint was darkened by a fifth for the lines of light in it", () => {

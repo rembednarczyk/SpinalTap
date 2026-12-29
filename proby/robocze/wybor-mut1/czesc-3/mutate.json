@@ -1,0 +1,287 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "55eb87641d683251aca80180c6449ac2a6c14970",
+ "baseline": {
+  "files": 34,
+  "tests": 377,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "KTX2: nowsza wersja kodera bez wypieku",
+   "file": "tools/mesh-tools/package.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/app/test/ktx2-models.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ktx2-models.test.ts > the baked character files (ADR-0076) base-female.vrm: baked with today's options and version of the encoder: AssertionError: the encoding changed: run pnpm wypiek:ktx2: expected 'f3e5ffdd68d656a941b3ed32864c5649360ea…' to be '77d7fcd647630703c1f7d960a4e6a71f858ee…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/ktx2-models.test.ts"
+   ],
+   "key": "28c15c1f7cfdd665"
+  },
+  {
+   "name": "wybór: mapa systemów znika z listy",
+   "file": "tools/test-related/data/readers.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "tools/test-related/test/budget.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/budget.test.ts > the misses of 20-29.12 in this checkout (test:related, G-2206, G-1888) runs the tests that list the Python tools and scan the tree: AssertionError: expected [ …(7) ] to deeply equal ArrayContaining{…}"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-related/test/budget.test.ts"
+   ],
+   "key": "22fbf9977d0dcf43"
+  },
+  {
+   "name": "inherited.ts:83 wywołanie",
+   "file": "tools/code-health/src/inherited.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 69,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/code-health/test/inherited-fields.test.ts",
+    "tools/code-health/test/god-measures.test.ts"
+   ],
+   "key": "51664da8c49a74a1"
+  },
+  {
+   "name": "inherited.ts:110 warunek",
+   "file": "tools/code-health/src/inherited.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 69,
+    "failedFiles": [
+     "tools/code-health/test/inherited-fields.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/code-health/test/inherited-fields.test.ts > inherited fields (G-2013) follows a base's name to its file, through renames, stars and a package's index: AssertionError: expected 1 to be 3 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/code-health/test/inherited-fields.test.ts",
+    "tools/code-health/test/god-measures.test.ts"
+   ],
+   "key": "fded189b1b314042"
+  },
+  {
+   "name": "options.ts:31 warunek",
+   "file": "tools/mesh-tools/src/ktx2/options.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 32,
+    "failedFiles": [
+     "packages/app/test/ktx2-models.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ktx2-models.test.ts > the baked character files (ADR-0076) base-female.vrm: baked with today's options and version of the encoder: AssertionError: the encoding changed: run pnpm wypiek:ktx2: expected 'f3e5ffdd68d656a941b3ed32864c5649360ea…' to be '6ec4a9304a015e68edd0bc365e1632966a9f0…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/ktx2-models.test.ts",
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "84f854e004931ab5"
+  },
+  {
+   "name": "related.ts:60 argument",
+   "file": "tools/test-related/src/related.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/test-related/src/related.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [],
+   "key": "2f2d7aa557676b64"
+  },
+  {
+   "name": "select.ts:186 warunek",
+   "file": "tools/test-related/src/select.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 30,
+    "tests": 35,
+    "failedFiles": [
+     "tools/test-related/test/budget.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/budget.test.ts > the choice by time (test:related, G-2206) runs the changed, golden and guarding tests and those reading the directory over the budget, and the quick ones past a hub: AssertionError: expected { code: [ …(2) ], assets: [], …(5) } to match object { chosen: [ …(7) ], …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/test-related/test/bake.test.ts",
+    "tools/test-related/test/budget.test.ts",
+    "tools/test-related/test/names.test.ts",
+    "tools/test-related/test/select.test.ts",
+    "tools/dowod/test/users.test.ts",
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/ci.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "tools/zdjecia/test/zdjecia.test.ts",
+    "packages/app/test/vehicle-crash-audio.test.ts",
+    "packages/sim/test/car-pair-hit.test.ts",
+    "packages/sim/test/car-pair-world.test.ts",
+    "packages/sim/test/crash-acceptance.test.ts",
+    "packages/sim/test/crash-deeds.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/hover-world.test.ts",
+    "packages/sim/test/parked-crash-wedge.test.ts",
+    "packages/sim/test/parked-crash.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-ram-contact.test.ts",
+    "packages/sim/test/police-ram-floor.test.ts",
+    "packages/sim/test/police-ram.test.ts",
+    "packages/sim/test/police-siren.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts",
+    "packages/sim/test/vehicle-traffic-crash.test.ts",
+    "packages/sim/test/vehicle-traffic-struck.test.ts",
+    "packages/sim/test/vehicle-wall-crash.test.ts"
+   ],
+   "key": "512d2d178eab78e5"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2206, G-1888: wybór testów według czasu, czytający katalog i strażnicy; G-2067: odcisk kodowania KTX2; G-2013: pola odziedziczone.",
+  "mutacje": [
+   {
+    "nazwa": "KTX2: nowsza wersja kodera bez wypieku",
+    "plik": "tools/mesh-tools/package.json",
+    "tekst": "\"ktx2-encoder\": \"0.6.0\"",
+    "zamiana": "\"ktx2-encoder\": \"0.6.1\"",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/ktx2-models.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wybór: mapa systemów znika z listy",
+    "plik": "tools/test-related/data/readers.json",
+    "tekst": "\"tools/mapa/test/mapa.test.ts\", ",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/test-related/test/budget.test.ts"
+    ]
+   },
+   {
+    "nazwa": "inherited.ts:83 wywołanie",
+    "plik": "tools/code-health/src/inherited.ts",
+    "tekst": "repo.modules.set(path, module);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/code-health/src/inherited.ts:83 repo.modules.set(path, module); → (usunięte)",
+     "symbol": "moduleOf"
+    }
+   },
+   {
+    "nazwa": "inherited.ts:110 warunek",
+    "plik": "tools/code-health/src/inherited.ts",
+    "tekst": "    if (found) return found;",
+    "zamiana": "    if (true) return found;",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/code-health/src/inherited.ts:110 found → true",
+     "symbol": "find"
+    }
+   },
+   {
+    "nazwa": "options.ts:31 warunek",
+    "plik": "tools/mesh-tools/src/ktx2/options.ts",
+    "tekst": "a < b",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/mesh-tools/src/ktx2/options.ts:31 a < b → true",
+     "symbol": "encodingSha"
+    }
+   },
+   {
+    "nazwa": "related.ts:60 argument",
+    "plik": "tools/test-related/src/related.ts",
+    "tekst": "GATE_DEFAULTS.seconds!",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-related/src/related.ts:60 GATE_DEFAULTS.seconds! → 0",
+     "symbol": "seconds"
+    }
+   },
+   {
+    "nazwa": "select.ts:186 warunek",
+    "plik": "tools/test-related/src/select.ts",
+    "tekst": "golden.has(t)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-related/src/select.ts:186 golden.has(t) → false",
+     "symbol": "selectRelated"
+    }
+   }
+  ]
+ }
+}

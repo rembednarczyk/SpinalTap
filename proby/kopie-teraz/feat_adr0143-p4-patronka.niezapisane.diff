@@ -1,3 +1,260 @@
+diff --git a/packages/app/public/textures/mural-bronka-low.png b/packages/app/public/textures/mural-bronka-low.png
+index 797b44225..be59571ce 100644
+Binary files a/packages/app/public/textures/mural-bronka-low.png and b/packages/app/public/textures/mural-bronka-low.png differ
+diff --git a/packages/app/public/textures/mural-bronka.png b/packages/app/public/textures/mural-bronka.png
+index 7688ab95e..675c382e9 100644
+Binary files a/packages/app/public/textures/mural-bronka.png and b/packages/app/public/textures/mural-bronka.png differ
+diff --git a/packages/engine/src/npr/wall-mural.ts b/packages/engine/src/npr/wall-mural.ts
+index 90a01f2a2..76c1214a6 100644
+--- a/packages/engine/src/npr/wall-mural.ts
++++ b/packages/engine/src/npr/wall-mural.ts
+@@ -21,6 +21,8 @@ export const MURAL = {
+   haze: 0.3,
+   /** How light its paint is under the lamps: whole, the white arm and the sleeve burnt out by night. */
+   paint: 0.78,
++  /** How much lighter that is by day, beside the sunlit frames. */
++  noon: 1.18,
+   /** And from afar, where it is a few pixels in the haze: how light, from how far to how far (m). */
+   far: [1.05, 18, 38],
+   /** On the phone: from where to where a colour turns from paint to light, and the share its paint was darkened by for it (`wydaj.py`). */
+@@ -56,7 +58,7 @@ export const muralPaint = (neon: string): string => /* glsl */ `${HAS}
+     vec4 picture = textureGrad(${MURAL_SAMPLER}, vUV - vec2(0.0, ${f(MURAL_HIGH)}), muralX, muralY);
+     if (picture.a < 0.5) discard;
+     mural = true;
+-    float muralFar = mix(${f(MURAL.paint)}, ${f(MURAL.far[0])}, smoothstep(${f(MURAL.far[1])}, ${f(MURAL.far[2])}, dist));
++    float muralFar = mix(${f(MURAL.paint)}, ${f(MURAL.far[0])}, smoothstep(${f(MURAL.far[1])}, ${f(MURAL.far[2])}, dist)) * mix(${f(MURAL.noon)}, 1.0, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
+ #ifdef ${WORN_LITE}
+     albedo = picture.rgb * muralFar * ${f(1 / MURAL.low)};
+     muralLight = vec4(picture.rgb, smoothstep(${f(MURAL.glow[0])}, ${f(MURAL.glow[1])}, max(picture.r, max(picture.g, picture.b))));
+diff --git a/packages/engine/src/npr/wall-wear.ts b/packages/engine/src/npr/wall-wear.ts
+index d1128648b..c2e470a1b 100644
+--- a/packages/engine/src/npr/wall-wear.ts
++++ b/packages/engine/src/npr/wall-wear.ts
+@@ -1,4 +1,3 @@
+-import { MURAL_MARK } from "./worn-mark";
+ import { FILM, SEEN } from "./film-curve";
+ import { NEON_LOOK } from "./neon-look";
+ import { PAINT_SAMPLER, WALL_PAINT } from "./wall-paint";
+@@ -9,7 +8,7 @@ import { WALL_COAT, wallCoatGlsl } from "./wall-coat";
+ import { WALL_NET, wallNetGlsl } from "./wall-net";
+ import { WALL_PHONE_GLSL } from "./wall-phone";
+ import { WALL_SPOTS_GLSL } from "./wall-spots";
+-import { EAVES, INSERT, INSERT_MARK, INSERT_UV, WALL_CODE, WORN_MARK, WORN_SPOTS, WORN_TOP } from "./worn-mark";
++import { EAVES, INSERT, INSERT_MARK, INSERT_UV, MURAL_MARK, WALL_CODE, WORN_MARK, WORN_SPOTS, WORN_TOP, muralPlain } from "./worn-mark";
+ 
+ /**
+  * The worn walls of the houses with a front of 2077 (ADR-0143 P3a-3, `?look=elewacje`): the plaster fallen off down to the
+@@ -312,7 +311,7 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+ 
+   // The net, in whole fields between the windows or under them.
+   vec2 fp; vec2 fs; vec2 way;
+-  float motif = windows && bays > 0.5 && rows > 0.5 ? wearField(q, pane, bay, bays, storey, ground, rows, under2, tracks, fp, fs, way) : 0.0;
++  float motif = windows && bays > 0.5 && rows > 0.5 && !${muralPlain("vWorldPos")} ? wearField(q, pane, bay, bays, storey, ground, rows, under2, tracks, fp, fs, way) : 0.0;
+   vec2 field = motif > 0.0 ? netField(fp, fs, motif, way, lamp, px, qx, qy) : vec2(1.0, 0.0);
+   float off2 = motif > 0.0 ? max(abs(fp.x) - fs.x, abs(fp.y) - fs.y) : 9.0;
+   wearWall = 1.0;
+diff --git a/packages/engine/src/npr/worn-mark.ts b/packages/engine/src/npr/worn-mark.ts
+index 31994f484..46315db29 100644
+--- a/packages/engine/src/npr/worn-mark.ts
++++ b/packages/engine/src/npr/worn-mark.ts
+@@ -72,3 +72,8 @@ export const INSERT = {
+ export const MURAL_MARK = 9;
+ /** In GLSL: whether this uv2 is the picture's. */
+ export const muralMark = (meta: string): string => `(${meta}.x < 0.5 && abs(${meta}.y - ${(WORN_MARK * MURAL_MARK + 0.5).toFixed(1)}) < 0.5)`;
++/** Under her apron, where a field of the net stood between the windows: plain plaster (world m: the middle, the halves). */
++export const MURAL_PLAIN = { at: [323.885, 7, -72.6], half: [0.715, 1.5, 0.6] } as const;
++/** In GLSL: whether this place of the wall is there. */
++export const muralPlain = (pos: string): string =>
++  `(${(["x", "y", "z"] as const).map((k, i) => `abs(${pos}.${k} - ${MURAL_PLAIN.at[i]!.toFixed(3)}`.replace("- -", "+ ") + `) < ${MURAL_PLAIN.half[i]!.toFixed(3)}`).join(" && ")})`;
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/front.ts b/packages/engine/src/renderer/mapcity/facade2077/front.ts
+index 8af1c9d39..99c7d1597 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/front.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/front.ts
+@@ -105,6 +105,24 @@ export class Front {
+     face(s, i, i + 2, i + 3, normal);
+   }
+ 
++  /** A flat ribbon facing the street through its pairs of corners; the pieces on both sides of a pair share its vertices. `closed`: back to the first. */
++  ribbon(pairs: readonly (readonly [Corner, Corner])[], color: Rgba, closed = false): void {
++    const { w, sink: s, dx, dz } = this;
++    const [first, n] = [s.vertexCount, { x: w.nx, y: 0, z: w.nz }];
++    for (const pair of pairs) for (const [u, y, out] of pair) {
++      s.positions.push(w.a.x + dx * u + w.nx * out, this.f.b.base + y, w.a.z + dz * u + w.nz * out);
++      s.normals.push(n.x, n.y, n.z);
++      s.colors.push(...color);
++      s.uvs.push(u, y);
++      s.uvs2.push(...this.smooth);
++    }
++    for (let k = closed ? 0 : 1; k < pairs.length; k++) {
++      const [a, b] = [first + 2 * ((k + pairs.length - 1) % pairs.length), first + 2 * k];
++      face(s, a, b, b + 1, n);
++      face(s, a, b + 1, a + 1, n);
++    }
++  }
++
+   /** A block on the wall out to `to`, its back left out; kept under `part`. */
+   box(part: string, u0: number, u1: number, y0: number, y1: number, to: number, color: Rgba, { from = 0, faces = "lrtb", ends = [0, 0] }: BoxOptions = {}): void {
+     const [v0, v1] = [u0 - ends[0], u1 + ends[1]];
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/mural-lines.generated.ts b/packages/engine/src/renderer/mapcity/facade2077/mural-lines.generated.ts
+index 1a28445c2..fa817fcd1 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/mural-lines.generated.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/mural-lines.generated.ts
+@@ -2,10 +2,42 @@
+ export const MURAL_PICTURE = { x: 322.520, y: 5.400, wide: 4.26, high: 6.12 } as const;
+ /** The wall between the windows' frames the picture is on (x from and to, y from and to). */
+ export const MURAL_PATCHES: readonly (readonly [number, number, number, number])[] = [[322.52, 323.17, 8.44, 9.3], [322.52, 323.17, 11.22, 11.5], [323.17, 324.6, 5.5, 11.5], [324.6, 326.3, 8.44, 9.3], [324.6, 326.3, 11.22, 11.5], [326.3, 326.62, 6.6, 11.5]];
+-export const MURAL_ARM: readonly (readonly [number, number])[] = [[325.17, 9.49], [325.36, 9.41], [325.50, 9.24], [325.82, 9.03], [326.13, 8.94], [326.19, 8.54], [326.17, 8.36], [325.97, 8.25], [325.51, 8.20], [324.53, 8.23], [324.27, 7.94], [324.11, 7.19], [324.05, 7.23], [324.07, 7.80], [323.85, 7.29], [323.70, 7.35], [323.84, 7.78], [323.57, 7.33], [323.42, 7.17], [323.38, 7.21], [323.42, 7.39], [323.70, 7.92], [323.66, 7.96], [323.45, 7.90], [323.31, 8.10], [323.46, 8.49], [323.77, 8.66], [324.11, 8.69], [324.24, 8.59], [324.36, 8.59], [324.81, 8.81], [324.69, 9.01], [324.71, 9.17], [324.84, 9.34], [325.16, 9.49]];
+-export const MURAL_HAIR: readonly (readonly [number, number])[] = [[323.54, 10.21], [323.52, 10.37], [323.53, 10.58], [323.56, 10.70], [323.62, 10.80], [323.76, 10.92], [323.95, 11.00], [324.20, 10.99], [324.29, 10.95], [324.43, 10.84], [324.58, 10.61], [324.60, 10.53], [324.57, 10.09], [324.52, 9.99]];
+-export const MURAL_CRACK: readonly (readonly [number, number])[] = [[323.55, 7.42], [323.70, 7.16], [323.60, 6.92], [323.86, 6.66], [323.74, 6.38], [323.95, 6.10], [323.84, 5.82], [323.97, 5.60]];
+-/** Where the finger and the thumb hold the needle. */
+-export const MURAL_GRIP = [323.380, 8.218] as const;
++/** A line of light: its points with its width at each (m). */
++export type MuralLine = readonly (readonly [x: number, y: number, wide: number])[];
++/** The arm's outline, widest at the shoulder and the elbow; none by the needle nor between the fingers. */
++export const MURAL_ARM: readonly MuralLine[] = [
++  [[325.48, 9.28, 0.060], [325.82, 9.03, 0.060], [326.03, 9.00, 0.060], [326.13, 8.94, 0.060], [326.17, 8.85, 0.060], [326.20, 8.46, 0.060]],
++  [[324.62, 8.22, 0.040], [324.50, 8.21, 0.040]],
++  [[324.50, 8.21, 0.026], [324.27, 7.94, 0.026], [324.11, 7.20, 0.026], [324.05, 7.21, 0.026], [324.06, 7.43, 0.026]],
++  [[323.88, 7.43, 0.026], [323.87, 7.31, 0.026], [323.82, 7.28, 0.026], [323.70, 7.33, 0.026], [323.73, 7.43, 0.026]],
++  [[323.61, 7.43, 0.026], [323.45, 7.18, 0.026], [323.40, 7.18, 0.026], [323.38, 7.24, 0.026], [323.42, 7.39, 0.026], [323.69, 7.91, 0.026]],
++  [[323.44, 8.40, 0.026], [323.48, 8.51, 0.026], [323.76, 8.66, 0.026], [323.89, 8.65, 0.026], [324.11, 8.69, 0.026], [324.25, 8.58, 0.026], [324.50, 8.66, 0.026]],
++  [[324.50, 8.66, 0.040], [324.82, 8.82, 0.040], [324.69, 9.02, 0.040], [324.71, 9.15, 0.040], [324.78, 9.28, 0.040]],
++];
++/** The hair's, from nothing by her temple to the lens. */
++export const MURAL_HAIR: readonly MuralLine[] = [
++  [[323.558, 10.084, 0.002], [323.567, 10.162, 0.009], [323.544, 10.231, 0.017], [323.529, 10.359, 0.032], [323.529, 10.449, 0.032], [323.539, 10.575, 0.032], [323.568, 10.694, 0.032], [323.622, 10.790, 0.032], [323.730, 10.898, 0.032], [323.762, 10.922, 0.032], [323.827, 10.952, 0.032], [323.896, 10.973, 0.032], [323.959, 11.000, 0.032], [324.085, 10.999, 0.032], [324.201, 10.984, 0.032], [324.243, 10.971, 0.032], [324.288, 10.947, 0.032], [324.428, 10.840, 0.032], [324.469, 10.793, 0.032], [324.568, 10.634, 0.032], [324.585, 10.581, 0.032], [324.590, 10.527, 0.032], [324.585, 10.410, 0.032], [324.569, 10.341, 0.032], [324.562, 10.126, 0.032]],
++];
++/** The needle, from its eye to its point by the crack's head. */
++export const MURAL_NEEDLE: readonly MuralLine[] = [
++  [[323.47, 8.34, 0.052], [323.38, 8.21, 0.052], [323.30, 8.07, 0.049], [323.25, 7.93, 0.043], [323.22, 7.77, 0.036], [323.21, 7.61, 0.030], [323.23, 7.46, 0.023], [323.28, 7.31, 0.017], [323.35, 7.17, 0.010]],
++];
++/** The thread where the hand does not hide it, then the stitches over the crack. */
++export const MURAL_THREAD: readonly MuralLine[] = [
++  [[323.57, 8.31, 0.024], [323.64, 8.27, 0.024], [323.70, 8.18, 0.024]],
++  [[323.77, 7.58, 0.024], [323.57, 7.20, 0.024], [323.50, 7.09, 0.024], [323.40, 7.00, 0.024]],
++  [[323.41, 6.87, 0.024], [323.50, 7.06, 0.024]],
++  [[323.52, 6.80, 0.024], [323.61, 6.99, 0.024]],
++  [[323.62, 6.72, 0.024], [323.74, 6.90, 0.024]],
++  [[323.74, 6.62, 0.024], [323.86, 6.80, 0.024]],
++  [[323.75, 6.61, 0.024], [323.91, 6.58, 0.024]],
++  [[323.69, 6.46, 0.024], [323.85, 6.43, 0.024]],
++  [[323.72, 6.24, 0.024], [323.86, 6.38, 0.024]],
++  [[323.83, 6.10, 0.024], [323.97, 6.24, 0.024]],
++  [[323.84, 6.04, 0.024], [324.01, 6.02, 0.024]],
++  [[323.78, 5.90, 0.024], [323.95, 5.88, 0.024]],
++  [[323.80, 5.70, 0.024], [323.95, 5.83, 0.024]],
++  [[323.86, 5.59, 0.024], [324.01, 5.72, 0.024]],
++];
+ /** The lit ring of her lens: its middle, its radii. */
+ export const MURAL_LENS = { x: 324.435, y: 10.07, r: [0.066, 0.118] } as const;
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/mural.ts b/packages/engine/src/renderer/mapcity/facade2077/mural.ts
+index 6a72f0e73..85a5ecab0 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/mural.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/mural.ts
+@@ -5,12 +5,12 @@ import { trimMeta } from "../facade-frame";
+ import type { Uv } from "../sink-ops";
+ import type { FrontColors } from "./family";
+ import type { Front } from "./front";
+-import { MURAL_ARM, MURAL_CRACK, MURAL_GRIP, MURAL_HAIR, MURAL_LENS as LENS, MURAL_PATCHES, MURAL_PICTURE } from "./mural-lines.generated";
++import { MURAL_ARM, MURAL_HAIR, MURAL_LENS as LENS, MURAL_NEEDLE, MURAL_PATCHES, MURAL_PICTURE, MURAL_THREAD, type MuralLine } from "./mural-lines.generated";
+ 
+ /** The patron saint of the clinic (ADR-0143 P4): her picture between the windows of its third bay, the lines of light on it, her needle and thread that sew the wall's crack, and a floodlight on an arm. */
+ type P = readonly [number, number];
+-/** The lines' widths (m): the arm's outline, thinner round the hand (world x under, y under), the hair's, the thread's; and how far out they lie. */
+-const LINE = { arm: 0.04, hand: 0.026, by: [324.5, 8.75], hair: 0.032, thread: 0.024, out: 0.03 } as const;
++/** How far out the lines lie (m). */
++const OUT = 0.03;
+ const glow = (hex: string, k = 1): Rgba => { const c = hexColor(hex); return [c[0] * k, c[1] * k, c[2] * k, 0]; };
+ const LIGHT = { arm: glow("#57f0c0"), hair: glow("#d9c8ff"), thread: glow("#ff3d6e", 1.2), lens: glow("#7dffe0", 1.2), needle: glow("#eafff8", 0.85), lamp: glow("#fff3d0") } as const;
+ 
+@@ -30,9 +30,9 @@ export const mural = (fr: Front, colors: FrontColors, lite: boolean): void => {
+   }
+   // The phone has its light in the picture (`MURAL_LOW_FILE`), and no lamp's arm.
+   if (lite) return;
+-  /** A flat line of light through the points, mitred; `wide` by its share of the length. */
+-  const line = (points: readonly P[], wide: (t: number, i: number) => number, color: Rgba, closed = false): void => {
+-    const p = points.map(at);
++  /** A flat line of light through the points, mitred. */
++  const line = (points: MuralLine, color: Rgba, closed = false): void => {
++    const p = points.map(([x, y]) => at([x, y]));
+     const n = p.length;
+     const side = p.map((q, i): P => {
+       const [a, b] = [p[closed ? (i + n - 1) % n : Math.max(i - 1, 0)]!, p[closed ? (i + 1) % n : Math.min(i + 1, n - 1)]!];
+@@ -40,44 +40,27 @@ export const mural = (fr: Front, colors: FrontColors, lite: boolean): void => {
+       const [s, t] = [unit([q[0] - a[0], q[1] - a[1]]), unit([b[0] - q[0], b[1] - q[1]])];
+       const m = unit([-(s[1] + t[1]), s[0] + t[0]]);
+       const d = !closed && i === n - 1 ? s : t;
+-      const k = (wide(i / (n - 1), i) / 2) * Math.min(1.6, 1 / Math.max(m[1] * d[0] - m[0] * d[1], 0.4));
++      const k = (points[i]![2] / 2) * Math.min(1.6, 1 / Math.max(m[1] * d[0] - m[0] * d[1], 0.4));
+       return [m[0] * k, m[1] * k];
+     });
++    fr.ribbon(p.map((q, i) => [[q[0] - side[i]![0], q[1] - side[i]![1], OUT], [q[0] + side[i]![0], q[1] + side[i]![1], OUT]] as const), color, closed);
+     for (let i = 0; i < (closed ? n : n - 1); i++) {
+       const j = (i + 1) % n;
+       const [a, b, c, d] = [p[i]!, p[j]!, side[i]!, side[j]!];
+-      fr.face([[a[0] - c[0], a[1] - c[1], LINE.out], [b[0] - d[0], b[1] - d[1], LINE.out], [b[0] + d[0], b[1] + d[1], LINE.out], [a[0] + c[0], a[1] + c[1], LINE.out]], [0, 0, 1], color);
+       const [u, y, w] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(c[0], c[1]) + Math.hypot(d[0], d[1])];
+-      fr.keep("mural-line", Math.min(a[0], b[0]) - w / 2, Math.max(a[0], b[0]) + w / 2, Math.min(a[1], b[1]) - w / 2, Math.max(a[1], b[1]) + w / 2, 0, LINE.out);
++      fr.keep("mural-line", Math.min(a[0], b[0]) - w / 2, Math.max(a[0], b[0]) + w / 2, Math.min(a[1], b[1]) - w / 2, Math.max(a[1], b[1]) + w / 2, 0, OUT);
+       // Its light is as much as it covers, and no more: a square of the same size in its middle.
+       const half = Math.sqrt(w * Math.hypot(b[0] - a[0], b[1] - a[1])) / 2;
+-      fr.keep("mural-line", u - half, u + half, y - half, y + half, 0, LINE.out, true);
++      fr.keep("mural-line", u - half, u + half, y - half, y + half, 0, OUT, true);
+     }
+   };
+-  const arc = (c: P, r: number, from: number, to: number, n: number): P[] => Array.from({ length: n + 1 }, (_, i) => { const a = ((from + ((to - from) * i) / n) * Math.PI) / 180; return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]; });
+-  // The arm's outline, but where a window with its frame cuts the picture, and by the needle, which it would blur.
+-  const seen = ([x, y]: P): boolean => !(x < 323.5 && y > 7.8 && y < 8.4) && MURAL_PATCHES.some(([x0, x1, y0, y1]) => x > x0 - 0.02 && x < x1 + 0.02 && y > y0 + 0.02 && y < y1 - 0.02);
+-  const first = MURAL_ARM.findIndex((q) => !seen(q));
+-  const round = [...MURAL_ARM.slice(first + 1), ...MURAL_ARM.slice(0, first + 1)];
+-  for (let i = 0, run: P[] = []; i < round.length; i++) {
+-    if (seen(round[i]!)) { run.push(round[i]!); continue; }
+-    if (run.length > 1) { const own = run; line(own, (_, k) => (own[k]![0] < LINE.by[0] && own[k]![1] < LINE.by[1] ? LINE.hand : LINE.arm), LIGHT.arm); }
+-    run = [];
+-  }
+-  line(MURAL_HAIR, () => LINE.hair, LIGHT.hair);
+-  line(arc([LENS.x, LENS.y], (LENS.r[0] + LENS.r[1]) / 2, 0, 330, 11), () => LENS.r[1] - LENS.r[0], LIGHT.lens, true);
+-  // The needle through the grip, its point by the crack's head; the thread from its eye to the crack and over it, stitch by stitch.
+-  const heart: P = [MURAL_GRIP[0] + 0.344, MURAL_GRIP[1] - 0.32];
+-  const needle = arc(heart, 0.47, 112, 246, 8);
+-  line(needle, (t) => 0.052 * Math.min(1, 1.2 - t), LIGHT.needle);
+-  const head = MURAL_CRACK[0]!;
+-  line([needle[0]!, [heart[0] + 0.1, heart[1] + 0.26], [heart[0] + 0.12, heart[1] - 0.1], [heart[0] + 0.02, heart[1] - 0.4], [head[0] + 0.04, head[1]]], () => LINE.thread, LIGHT.thread);
+-  for (let i = 0; i < MURAL_CRACK.length - 1; i++) for (const t of [0.25, 0.75]) {
+-    const [a, b] = [MURAL_CRACK[i]!, MURAL_CRACK[i + 1]!];
+-    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+-    const [x, y, nx, ny] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, -(b[1] - a[1]) / l, (b[0] - a[0]) / l];
+-    line([[x - nx * 0.09, y - ny * 0.09 - 0.02], [x + nx * 0.09, y + ny * 0.09 + 0.02]], () => LINE.thread, LIGHT.thread);
+-  }
++  for (const own of MURAL_ARM) line(own, LIGHT.arm);
++  for (const own of MURAL_HAIR) line(own, LIGHT.hair);
++  for (const own of MURAL_NEEDLE) line(own, LIGHT.needle);
++  for (const own of MURAL_THREAD) line(own, LIGHT.thread);
++  // The lens's ring, in twelve steps.
++  const [inner, outer] = LENS.r;
++  line(Array.from({ length: 12 }, (_, i) => [LENS.x + ((inner + outer) / 2) * Math.cos((i * Math.PI) / 6), LENS.y + ((inner + outer) / 2) * Math.sin((i * Math.PI) / 6), outer - inner] as const), LIGHT.lens, true);
+   const [u, y] = at([324.02, 11.5]);
+   fr.box("flood", u - 0.07, u + 0.07, y - 0.05, y + 0.09, 0.03, colors.metal);
+   fr.box("flood", u - 0.02, u + 0.02, y + 0.02, y + 0.06, 0.8, colors.metal, { faces: "lrtb" });
+diff --git a/packages/engine/src/renderer/mapcity/lantern-lines.ts b/packages/engine/src/renderer/mapcity/lantern-lines.ts
+index d36a8d0f3..1fb53edc9 100644
+--- a/packages/engine/src/renderer/mapcity/lantern-lines.ts
++++ b/packages/engine/src/renderer/mapcity/lantern-lines.ts
+@@ -76,10 +76,10 @@ export const LANTERN_FANS: readonly { readonly x: number; readonly cables: reado
+   ] },
+   // This fan and the next hang below and beside the patron saint on the clinic's wall (`facade2077/mural.ts`): none before her face, her lens or her arm from ten metres, from the pavement or from forty.
+   { x: 323, cables: [
+-    [322.95, 6.2, -72.5, 320.8, 7.62, -94, 3, -90, 90],
+-    [323.4, 6, -72.5, 324.55, 8.62, -94, 1, -90, 90],
+-    [325.95, 6.3, -72.5, 329.08, 5.39, -94.97, 0, -90, 80.2],
+-    [326.1, 6.2, -72.5, 333.51, 8.47, -95.73, null, -90, 80.2],
++    [322.79, 6.3, -72.5, 320.8, 7.62, -94, 3, -90, 90],
++    [323, 5.85, -72.5, 324.55, 8.62, -94, 1, -90, 90],
++    [325.83, 6.3, -72.5, 329.08, 5.39, -94.97, 0, -90, 80.2],
++    [325.98, 6.2, -72.5, 333.51, 8.47, -95.73, null, -90, 80.2],
+   ] },
+   { x: 333, cables: [
+     [331.99, 6.44, -71.92, 329.08, 6.2, -94.97, 0, -86.8, 80.2],
 diff --git a/packages/engine/test/toon-pixel.ts b/packages/engine/test/toon-pixel.ts
 index cfdb90211..2baba5462 100644
 --- a/packages/engine/test/toon-pixel.ts
@@ -50,3 +307,216 @@ index cfdb90211..2baba5462 100644
    const globals = structuredClone({ ...PLAIN, ...p.with }) as Record<string, Value>;
    return program.call("main", [], globals).out["gl_FragColor"] as number[];
  };
+diff --git a/tools/blender/patronka/README.md b/tools/blender/patronka/README.md
+index b9350f886..7fb723dc6 100644
+--- a/tools/blender/patronka/README.md
++++ b/tools/blender/patronka/README.md
+@@ -5,6 +5,6 @@
+ 2. `poza1.py mural` (z `postac.py`, `buduj.py`): ciało i koszula, włosy, fartuch, soczewka, proteza; wskazujący i kciuk trzymają igłę.
+ 3. `mural.py` (`bl.py`): Blender rzutuje postać na płaszczyznę muru (barwa, światło, głębia, normalne, numery części).
+ 4. `maluj.py`: farba: dwa tony, kontur, granatowe tło, brzeg starej farby, pęknięcie tynku. Kropki rastra tylko na fartuchu i tle.
+-5. `linie.py`, `wydaj.py`: kontury światła z masek, poświata pod nimi, wycięte okna; pliki `packages/app/public/textures/mural-bronka.png` (1024 px), `mural-bronka-low.png` (512 px na telefon, światło w obrazie) i `mural-lines.generated.ts`. Układ igły i nici w obrazie na telefon powtarza `facade2077/mural.ts`: zmiana w jednym miejscu wymaga drugiej.
++5. `linie.py`, `wydaj.py`: kontury światła z masek, poświata pod nimi, wycięte okna; ta sama lista linii idzie do gry i na telefon. Pliki `packages/app/public/textures/mural-bronka.png` (1024 px), `mural-bronka-low.png` (512 px na telefon, światło w obrazie) i `mural-lines.generated.ts`.
+ 
+ `cialo.npz` to wycinek ciała i koszuli (powyżej bioder) z generatora postaci tego repozytorium; całość to praca własna, bez cudzych materiałów.
+diff --git a/tools/blender/patronka/glowa_b.py b/tools/blender/patronka/glowa_b.py
+index a3d560fa4..0d27c4d02 100644
+--- a/tools/blender/patronka/glowa_b.py
++++ b/tools/blender/patronka/glowa_b.py
+@@ -99,7 +99,7 @@ def warp(p):
+     # drobniejszy nos
+     n=np.exp(-((y-8.0)/2.0)**2)*ss(2.6,1.2,a)*ss(8.3,9.3,z); x=x*(1-.16*n); z=z-(z-9.0)*.20*n*(z>9)
+     # węższa broda i żuchwa
+-    k=1-.15*ss(8.5,2.0,y)*ss(-2.0,-.6,y); x=x*k
++    k=1-.15*ss(8.5,2.0,y)*ss(-2.0,-.6,y); k*=1-.035*ss(8.0,4.75,y)*ss(-2.0,-.6,y); x=x*k
+     # większe oczy
+     for sg in (1,-1):
+         d=np.hypot(x-sg*3.0,(y-11.75)*1.15); w=.13*np.exp(-(d/1.9)**4)*(z>3); x=x+(x-sg*3.0)*w; y2=y2+(y-11.75)*w*1.2
+diff --git a/tools/blender/patronka/linie.py b/tools/blender/patronka/linie.py
+index 00cba7183..7c0adee7c 100644
+--- a/tools/blender/patronka/linie.py
++++ b/tools/blender/patronka/linie.py
+@@ -1,8 +1,12 @@
+-"""Z masek obrazu: świecący kontur protezy i linii włosów, igła, nić, szwy i środek soczewki w metrach świata -> g/linie.json."""
+-import json, numpy as np
++"""Z masek obrazu: świecący kontur protezy i linii włosów, igła, nić i szwy w metrach świata, każdy punkt z szerokością linii (x, y, m) -> g/linie.json. Z tych samych linii powstają gra i obraz na telefon."""
++import json, math, numpy as np
+ from scipy.ndimage import binary_closing as bc, binary_dilation as bd, binary_fill_holes as fh, label, gaussian_filter1d as g1
++PLATY=[(322.52,323.17,8.44,9.3),(322.52,323.17,11.22,11.5),(323.17,324.6,5.5,11.5),(324.6,326.3,8.44,9.3),(324.6,326.3,11.22,11.5),(326.3,326.62,6.6,11.5)]   # x od, do, y od, do: mur między ramami okien
++SOCZ=(324.435,10.07,.066,.118)
++SZER=dict(bark=.06,ramie=.04,dlon=.026,wlosy=.032,nic=.024,igla=.052); ZWEZENIE=.28   # m; włosy zaczynają się od zera na tylu metrach
+ q=json.load(open('g/maluj.json')); M=np.load('g/maski.npz'); H,W=M['fig'].shape; k=q['w']/W; pk=q['punkty']; SK=6.
+ sw=lambda p:np.stack([q['x0']+p[:,1]*k,q['y0']+q['h']-p[:,0]*k],1); pt=lambda n:np.array([q['x0']+(pk[n][0]+.25)*SK,q['y0']+(pk[n][1]-.735)*SK])
++wm=lambda m,x,y:m[min(max(int((q['y0']+q['h']-y)/k),0),H-1),min(max(int((x-q['x0'])/k),0),W-1)]
+ def obrys(m):
+     """Najdłuższy zewnętrzny brzeg maski (śledzenie Moore'a)."""
+     a,n=label(np.pad(m,2)); a=a==np.bincount(a.ravel())[1:].argmax()+1; r0,c0=np.argwhere(a)[0]; D=[(0,-1),(-1,-1),(-1,0),(-1,1),(0,1),(1,1),(1,0),(1,-1)]; p=(r0,c0); b=0; out=[]
+@@ -15,16 +19,50 @@ def obrys(m):
+     return np.array(out)-2
+ def dp(P,e):
+     if len(P)<3: return P
+-    a,b=P[0],P[-1]; w=b-a; n=np.hypot(*w); d=np.abs((P[:,0]-a[0])*w[1]-(P[:,1]-a[1])*w[0])/n if n>1e-9 else np.hypot(*(P-a).T); i=d.argmax()
++    a,b=P[0],P[-1]; w=b[:2]-a[:2]; n=np.hypot(*w); d=np.abs((P[:,0]-a[0])*w[1]-(P[:,1]-a[1])*w[0])/n if n>1e-9 else np.hypot(*(P-a).T[:2]); i=d.argmax()
+     return np.array([a,b]) if d[i]<e else np.vstack([dp(P[:i+1],e)[:-1],dp(P[i:],e)])
+-def kontur(m,od,e):
+-    o=obrys(bd(fh(bc(m,iterations=10)),iterations=od)); s=sw(o); return dp(np.stack([g1(s[:,i],7,mode='wrap') for i in(0,1)],1),e)
+-# proteza: cały obrys ręki; włosy: obrys głowy od lewej skroni przez czubek do soczewki
+-pro=kontur(M['proteza'],7,.034); g=sw(obrys(bd(fh(bc(M['glowa'],iterations=8)),iterations=8))); g=np.stack([g1(g[:,i],7,mode='wrap') for i in(0,1)],1)
+-socz=pt('soczewka') if 'soczewka' in pk else None; top=g[:,1].argmax(); g=np.roll(g,-top,0); y=g[:,1]; dol=y.max()-1.02
+-i=int(np.argmax(y<dol)); j=len(g)-int(np.argmax(y[::-1]<y.max()-.80)); gl=np.vstack([g[j:],g[:i]]) ; gl=gl if gl[0,0]<gl[-1,0] else gl[::-1]
+-wl=dp(gl,.013); ch=pt('chwyt'); PK=np.array(q['pk'])
+-json.dump(dict(proteza=pro.round(3).tolist(),wlosy=wl.round(3).tolist(),chwyt=ch.round(3).tolist(),pekniecie=PK.tolist()),open('g/linie.json','w'))
++gladki=lambda s,w:np.stack([g1(s[:,i],w,mode='wrap') for i in(0,1)],1)
++kontur=lambda m,z,od:gladki(sw(obrys(bd(fh(bc(m,iterations=z)),iterations=od))),7)
++def odcinki(P,ok,w,e):
++    """Ciągi punktów z ok, od miejsca przerwy; osobno na każdą szerokość, sąsiednie mają wspólny punkt."""
++    s=next(i for i in range(len(P)) if not ok[i]); P,ok,w=(np.roll(a,-s,0) for a in(P,ok,w)); out=[]; r=[]
++    for i in range(len(P)):
++        if ok[i] and r and w[i]!=w[r[0]]: out.append(r+[i]); r=[i]
++        elif ok[i]: r.append(i)
++        else: out.append(r); r=[]
++    out.append(r); return [np.column_stack([dp(P[r],e),np.full(len(dp(P[r],e)),w[r[0]])]) for r in out if len(r)>1 and np.hypot(*np.diff(P[r],axis=0).T).sum()>.05]
++# proteza: obrys ręki tam, gdzie nie tną go okna z ramami, bez miejsca przy igle i bez wnętrza między palcami (z palców zostają boki dłoni i końce)
++pro=kontur(M['proteza'],10,7); x,y=pro.T; pa=M['proteza']; kol=lambda y:np.flatnonzero(pa[min(max(int((q['y0']+q['h']-y)/k),0),H-1)])*k+q['x0']
++widac=np.array([any(a-.02<u<b+.02 and c+.02<v<d-.02 for a,b,c,d in PLATY) for u,v in pro]); igla=(x<323.5)&(y>7.8)&(y<8.4)
++miedzy=np.array([v>7.43 and v<8.0 and u<324.4 and (lambda r:len(r)>0 and r.min()<u<r[r<324.5].max())(kol(v)) for u,v in pro])
++szer=np.where((x>324.95),SZER['bark'],np.where((x<324.5)&(y<8.75),SZER['dlon'],SZER['ramie'])); ramie=odcinki(pro,widac&~igla&~miedzy,szer,.026)
++dl=lambda m:sum(np.hypot(*(pro[(i+1)%len(pro)]-pro[i])) for i in np.flatnonzero(m)); palce=(x<324.5)&(y<8.0)&~igla; print('kontur palców: ucięte',round(dl(palce&miedzy)/dl(palce),2))
++# włosy: od lewej skroni przez czubek do soczewki, tuż przy włosach, z lewej od zera
++g=kontur(M['glowa'],4,6); g=np.roll(g,-g[:,1].argmax(),0); v=g[:,1]; j=len(g)-int(np.argmax(v[::-1]<v.max()-.92)); i=int(np.argmax(v<v.max()-1.02)); a,b=g[j:],g[:i]; gl=np.vstack([a,b]); gl=gl if gl[0,0]<gl[-1,0] else gl[::-1]
++r=np.hypot(gl[:,0]-SOCZ[0],gl[:,1]-SOCZ[1])<SOCZ[3]+.02; gl=gl[:int(np.argmax(r))] if r.any() else gl
++s=np.r_[0,np.cumsum(np.hypot(*np.diff(gl,axis=0).T))]; z=int(np.argmax(s>=ZWEZENIE)); e=.02
++while True:
++    wl=np.vstack([dp(gl[:z+1],e)[:-1],dp(gl[z:],e)])
++    if len(wl)>=25: break
++    e*=.93
++s=np.r_[0,np.cumsum(np.hypot(*np.diff(wl,axis=0).T))]; wl=np.column_stack([wl,np.maximum(SZER['wlosy']*np.minimum(1,s/ZWEZENIE),.002)])
++# igła: łuk przez chwyt, ostrze przy początku pęknięcia i 7 cm od najbliższego palca; oczko 15 cm nad chwytem
++ch=pt('chwyt'); PK=np.array(q['pk']); T=np.array([323.345,7.165]); c_=ch-T; L=np.hypot(*c_); ws=.15; R=(L*L/4+ws*ws)/(2*ws); C=(ch+T)/2+np.array([c_[1],-c_[0]])/L*(R-ws); k0=math.atan2(*(ch-C)[::-1]); k1=math.atan2(*(T-C)[::-1])%(2*math.pi)
++n=9; al=np.linspace(k0-.15/R,k1,n); ig=np.column_stack([C[0]+R*np.cos(al),C[1]+R*np.sin(al),[SZER['igla']*min(1,1.2-i/(n-1)) for i in range(n)]])
++# nić: z oczka za dłonią do pęknięcia; widać ją tylko poza palcami
++P=np.array([ig[0,:2],(323.60,8.30),(323.74,8.06),(323.80,7.74),(323.66,7.36),(323.52,7.12),PK[0]]); t=np.linspace(0,1,400)
++from scipy.interpolate import PchipInterpolator as pc
++u=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]; P=pc(u/u[-1],P)(t); reka=bd(pa,iterations=9); wolna=np.array([not wm(reka,*p) for p in P]); wolna[0]=False
++nic=[np.column_stack([a[:,:2],np.full(len(a),SZER['nic'])]) for a in odcinki(P,wolna,np.ones(len(P)),.008) if np.hypot(*(a[-1]-a[0])[:2])>.1]
++# szwy: po dwa na odcinek pęknięcia, w poprzek
++for a,b in zip(PK,PK[1:]):
++    d=(b-a)/np.hypot(*(b-a)); m=np.array([-d[1],d[0]])*.09+[0,.02]
++    for f in(.25,.75): p=a+(b-a)*f; nic.append(np.column_stack([[p-m,p+m],[SZER['nic']]*2]))
++LI=dict(ramie=ramie,wlosy=[wl],igla=[ig],nic=nic); json.dump(dict(platy=PLATY,socz=SOCZ,pekniecie=PK.tolist(),**{a:[np.round(p,3).tolist() for p in b] for a,b in LI.items()}),open('g/linie.json','w'))
+ from PIL import Image,ImageDraw
+-im=Image.open('g/mural-tex-pelny.png'); f=Image.new('RGB',im.size,(74,70,110)); f.paste(im,(0,0),im); d=ImageDraw.Draw(f); px=lambda P:[((x-q['x0'])/k,(q['y0']+q['h']-y)/k) for x,y in P]
+-d.line(px(pro)+px(pro[:1]),fill=(87,240,192),width=15); d.line(px(wl),fill=(217,200,255),width=15); f.resize((500,718)).save('g/linie.png'); print(len(pro),len(wl),ch,np.hypot(*np.diff(pro,axis=0).T).sum(),np.hypot(*np.diff(wl,axis=0).T).sum())
++im=Image.open('g/mural-tex-pelny.png'); f=Image.new('RGB',im.size,(74,70,110)); f.paste(im,(0,0),im); d=ImageDraw.Draw(f)
++for a,c in dict(ramie=(87,240,192),wlosy=(217,200,255),igla=(234,255,248),nic=(255,61,110)).items():
++    for p in LI[a]:
++        for u,v in zip(p,p[1:]): d.line([((o[0]-q['x0'])/k,(q['y0']+q['h']-o[1])/k) for o in(u,v)],fill=c,width=max(1,round((u[2]+v[2])/2/k)))
++f.resize((1000,1437)).save('g/linie.png'); m2=lambda P:sum(np.hypot(*(v-u)[:2])*(u[2]+v[2])/2 for p in P for u,v in zip(p,p[1:]))
++print({a:(len(b),sum(len(p)-1 for p in b),round(m2(b),3)) for a,b in LI.items()},'ostrze od palca',round(float(min(np.hypot(*(sw(np.argwhere(pa))-ig[-1,:2]).T))),3),'najniższy palec',round(q['y0']+q['h']-np.argwhere(pa[:, :int(1.8/k)])[:,0].max()*k,3),'pierwszy ścieg',nic[-2*(len(PK)-1)][:,1].max())
+diff --git a/tools/blender/patronka/maluj.py b/tools/blender/patronka/maluj.py
+index b3a7656e4..a95f0bc58 100644
+--- a/tools/blender/patronka/maluj.py
++++ b/tools/blender/patronka/maluj.py
+@@ -33,13 +33,13 @@ chron=bd(np.isin(G,('glowa','wszczep','proteza'))|((G=='wlosy')),iterations=10)
+ odp=(sz(15,21)+.35*s9+.12*s4>1.75+1.1*np.clip(brz/.6,0,1))&~chron; m&=~odp
+ o[m&~chron&(dt(m)*WOR[0]/W<.012)]*=.62   # cień brzegu łuszczącej się farby
+ # pęknięcie tynku: od miejsca pod dłonią w dół, przez brzeg farby na goły mur; odpryski do cegły przy załamaniach
+-PK=np.array([(323.55,7.42),(323.70,7.16),(323.60,6.92),(323.86,6.66),(323.74,6.38),(323.95,6.10),(323.84,5.82),(323.97,5.60)])
++PK=np.array([(323.40,7.00),(323.62,6.86),(323.86,6.66),(323.74,6.38),(323.95,6.10),(323.84,5.82),(323.97,5.60)])
+ def odl(P):
+     e=np.full((H,W),9.); par=np.zeros((H,W)); L=0
+     for a,k in zip(P[:-1],P[1:]):
+         w=k-a; n=np.hypot(*w); s=((swx-a[0])*w[0]+(swy-a[1])*w[1])/n**2; s=s.clip(0,1); q=np.hypot(swx-a[0]-s*w[0],swy-a[1]-s*w[1]); par=np.where(q<e,L+s*n,par); e=np.minimum(e,q); L+=n
+     return e,par,L
+-e,par,L=odl(PK); e+=.010*s4; sr=np.interp(par,[0,.25,L*.6,L],[.004,.030,.036,.004]); odl2=[odl(np.array(q))[0]+.006*s4 for q in([(323.60,6.92),(323.38,6.78),(323.30,6.60)],[(323.95,6.10),(324.16,6.02),(324.22,5.84)],[(323.86,6.66),(324.06,6.74),(324.16,6.90)])]
++e,par,L=odl(PK); e+=.010*s4; sr=np.interp(par,[0,.25,L*.6,L],[.004,.030,.036,.004]); odl2=[odl(np.array(q))[0]+.006*s4 for q in([(323.62,6.86),(323.40,6.74),(323.31,6.58)],[(323.95,6.10),(324.16,6.02),(324.22,5.84)],[(323.86,6.66),(324.06,6.74),(324.16,6.90)])]
+ rysa=e<sr
+ for q in odl2: rysa|=q<.011
+ cegla=np.zeros((H,W),bool)
+@@ -48,8 +48,13 @@ brzeg=bd(cegla|(e<sr+.018),iterations=2)&~cegla&~rysa&(swy<7.35)
+ ry=(swy/.082).astype(int); fug=((swy/.082)%1<.16)|(((swx+.125*(ry%2))/.25)%1<.05)
+ o[brzeg]=np.where(m[brzeg][:,None],o[brzeg]*.55,(.52,.48,.56)); o[cegla]=(.46,.20,.17); o[cegla&(((ry*7+((swx+.125*(ry%2))/.25).astype(int)*3)%5)<2)]=(.36,.15,.15); o[cegla&fug]=(.20,.17,.21); o[rysa]=(.03,.025,.045)
+ m=m|cegla|rysa|brzeg
++# pięć różowych ściegów na styku skóry i protezy przy barku, malowanych: bez światła
++prot=np.isin(G,('proteza',)); sb=np.zeros((H,W),bool); sc_=sb.copy()
++for y in np.linspace(8.88,9.24,5):
++    r=int((Y0+WOR[1]-y)/WOR[1]*H); x=swx[r][prot[r]&(swx[r]>324.62)].min(); a,k=np.array([x-.095,y+.02]),np.array([x+.055,y-.02]); w=k-a; s=(((swx-a[0])*w[0]+(swy-a[1])*w[1])/(w@w)).clip(0,1); q=np.hypot(swx-a[0]-s*w[0],swy-a[1]-s*w[1]); sb|=q<.0105; sc_|=q<.0185
++o[sc_]=(.05,.045,.085); o[sb]=(.93,.27,.45)
+ # farbę pod maską rozlać, żeby mipmapy nie brały czerni
+ ix=dt(~m,return_distances=False,return_indices=True); o=o[ix[0],ix[1]]
+ Image.fromarray(np.dstack([(o*255).clip(0,255),np.where(m,255,0)]).astype(np.uint8)).save('g/mural-tex-pelny.png')
+-np.savez_compressed('g/maski.npz',proteza=np.isin(G,('proteza',)),wlosy=G=='wlosy',glowa=np.isin(G,('glowa','wlosy','wszczep')),fig=fig); json.dump(dict(pk=PK.tolist(),x0=X0,y0=Y0,w=WOR[0],h=WOR[1],punkty=pk),open('g/maluj.json','w'))
++np.savez_compressed('g/maski.npz',proteza=np.isin(G,('proteza',)),wlosy=G=='wlosy',glowa=np.isin(G,('glowa','wlosy','wszczep')),fig=fig,szwy=sc_); json.dump(dict(pk=PK.tolist(),x0=X0,y0=Y0,w=WOR[0],h=WOR[1],punkty=pk),open('g/maluj.json','w'))
+ a=Image.new('RGB',(1390,1100),(74,70,110)); f=Image.open('g/mural-tex-pelny.png'); p=f.resize((760,1092)); a.paste(p,(0,0),p); p=f.crop((330,170,700,690)).resize((390,548)); a.paste(p,(770,0),p); p=f.crop((0,800,720,1500)).resize((610,593)); a.paste(p,(770,555),p); a.save('g/pod.png')
+diff --git a/tools/blender/patronka/wydaj.py b/tools/blender/patronka/wydaj.py
+index d2837a67f..cb275582e 100644
+--- a/tools/blender/patronka/wydaj.py
++++ b/tools/blender/patronka/wydaj.py
+@@ -2,44 +2,41 @@
+ import json, math, numpy as np
+ from PIL import Image, ImageDraw
+ from scipy.ndimage import binary_dilation
+-R='../../../packages'; q=json.load(open('g/maluj.json')); l=json.load(open('g/linie.json')); X,Y,WD,HG=q['x0'],q['y0'],q['w'],q['h']; f=lambda P:'['+', '.join(f'[{x:.2f}, {y:.2f}]' for x,y in P)+']'
+-PLATY=[(322.52,323.17,8.44,9.3),(322.52,323.17,11.22,11.5),(323.17,324.6,5.5,11.5),(324.6,326.3,8.44,9.3),(324.6,326.3,11.22,11.5),(326.3,326.62,6.6,11.5)]   # x od, do, y od, do: mur między ramami okien
+-SOCZ=(324.435,10.07,.066,.118)
+-p=Image.open('g/mural-tex-pelny.png'); W,H=p.size; px=lambda P:[((x-X)/WD*W,(Y+HG-y)/HG*H) for x,y in P]
++R='../../../packages'; q=json.load(open('g/maluj.json')); l=json.load(open('g/linie.json')); X,Y,WD,HG=q['x0'],q['y0'],q['w'],q['h']; PLATY,SOCZ=l['platy'],l['socz']
++p=Image.open('g/mural-tex-pelny.png'); W,H=p.size; s=W/WD; px=lambda P:[((v[0]-X)/WD*W,(Y+HG-v[1])/HG*H) for v in P]
+ m=Image.new('L',p.size,0); d=ImageDraw.Draw(m)
+ for a,b,c,e in PLATY: d.rectangle([*px([(a,e)])[0],*px([(b,c)])[0]],fill=255)
+ al=np.minimum(np.asarray(p)[...,3],np.asarray(m)); p.putalpha(Image.fromarray(al))
+-# poświata wokół linii światła, wmalowana farbą pod nie, żeby kontur było widać z 40 m
+-s=W/WD; A=l['proteza']; IG=lambda x,y:x<323.5 and 7.8<y<8.4   # przy igle bez konturu
+-OB=[A[k:]+A[:k] for k in [next(i for i,v in enumerate(A) if IG(*v))]][0]; OB=[v for v in OB if not IG(*v)]
+-h=Image.new('L',p.size,0); d=ImageDraw.Draw(h); d.line(px(OB),fill=215,width=round(.105*s),joint='curve'); a=np.asarray(p).astype(float).copy()
+-g=Image.new('L',p.size,0); d=ImageDraw.Draw(g); d.line(px(l['wlosy']),fill=200,width=round(.085*s),joint='curve')
+-M=np.load('g/maski.npz'); za=lambda b:~binary_dilation(b,iterations=3)   # poświata tylko na tle, nie na postaci
+-for k,c,b in((h,(70,205,165),M['proteza']),(g,(178,165,215),M['glowa'])): t=(np.asarray(k)*za(b))[...,None]/255.; a[...,:3]=a[...,:3]*(1-t)+np.array(c)*t
++def linia(d,P,barwa,razy=1.,plus=0.):
++    """Linia o szerokości z punktów (m), razy i plus, z okrągłymi złączami; od zera, gdy punkt ją ma od zera."""
++    r=[(v[2]*razy+plus*min(1,v[2]/.02))*s/2 for v in P]; Q=px(P)
++    for i,(u,v) in enumerate(zip(Q,Q[1:])):
++        n=max(2,int(math.hypot(v[0]-u[0],v[1]-u[1])/2))
++        for k in range(n+1): t=k/n; x,y,h=u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t,r[i]+(r[i+1]-r[i])*t; d.ellipse([x-h,y-h,x+h,y+h],fill=barwa)
++# poświata wokół linii światła, wmalowana farbą pod nie, żeby kontur było widać z 40 m; tylko na tle, nie na postaci ani na ściegach
++M=np.load('g/maski.npz'); a=np.asarray(p).astype(float).copy()
++for ln,plus,moc,c,b in((l['ramie'],.065,215,(70,205,165),M['proteza']|M['szwy']),(l['wlosy'],.045,200,(178,165,215),M['glowa'])):
++    h=Image.new('L',p.size,0); d=ImageDraw.Draw(h)
++    for P in ln: linia(d,P,moc,plus=plus)
++    t=(np.asarray(h)*~binary_dilation(b,iterations=3))[...,None]/255.; a[...,:3]=a[...,:3]*(1-t)+np.array(c)*t
+ p=Image.fromarray(a.astype(np.uint8))
+ p.resize((1024,1024),Image.LANCZOS).save(f'{R}/app/public/textures/mural-bronka.png',optimize=True)
+-# telefon: farba przyciemniona do 0,82, światło jaśniejsze od każdej farby; układ jak w facade2077/mural.ts
++# telefon: farba przyciemniona do 0,82, światło jaśniejsze od każdej farby, te same linie
+ a=np.asarray(p).copy(); a[...,:3]=np.minimum(a[...,:3]*.82,209); n=Image.fromarray(a); d=ImageDraw.Draw(n)
+ hexa=lambda h:tuple(int(int(h[i:i+2],16)*255/max(int(h[j:j+2],16) for j in(0,2,4))) for i in(0,2,4))+(255,)
+-lin=lambda P,w,h:d.line(px(P),fill=hexa(h),width=round(w*s),joint='curve')
+-luk=lambda c,r,o,k,n:[(c[0]+r*math.cos(math.radians(o+(k-o)*i/n)),c[1]+r*math.sin(math.radians(o+(k-o)*i/n))) for i in range(n+1)]
+-lin(OB,.04,'57f0c0'); lin(l['wlosy'],.032,'d9c8ff')
++for k,barwa,razy in(('ramie','57f0c0',1),('wlosy','d9c8ff',1),('igla','eafff8',.9),('nic','ff3d6e',1.17)):
++    for P in l[k]: linia(d,P,hexa(barwa),razy)
+ x,y,r0,r1=SOCZ; d.ellipse([*px([(x-r1,y+r1)])[0],*px([(x+r1,y-r1)])[0]],outline=hexa('7dffe0'),width=round((r1-r0)*s))
+-c=(l['chwyt'][0]+.344,l['chwyt'][1]-.32); ig=luk(c,.47,112,246,24); lin(ig,.045,'eafff8'); K=l['pekniecie']
+-lin([ig[0],(c[0]+.1,c[1]+.26),(c[0]+.12,c[1]-.1),(c[0]+.02,c[1]-.4),(K[0][0]+.04,K[0][1])],.028,'ff3d6e')
+-for u,v in zip(K,K[1:]):
+-    t=math.hypot(v[0]-u[0],v[1]-u[1]); nx,ny=-(v[1]-u[1])/t*.09,(v[0]-u[0])/t*.09
+-    for k in(.25,.75): x,y=u[0]+(v[0]-u[0])*k,u[1]+(v[1]-u[1])*k; lin([(x-nx,y-ny-.02),(x+nx,y+ny+.02)],.028,'ff3d6e')
+ b=np.asarray(n).copy(); b[...,3]=al; Image.fromarray(b).resize((512,512),Image.LANCZOS).save(f'{R}/app/public/textures/mural-bronka-low.png',optimize=True)
++f=lambda L:'[\n'+''.join('  ['+', '.join(f'[{x:.2f}, {y:.2f}, {w:.3f}]' if k!='wlosy' else f'[{x:.3f}, {y:.3f}, {w:.3f}]' for x,y,w in P)+'],\n' for P in L)+']'
++def dane(nazwa,co,klucz):
++    global k; k=klucz; return f'/** {co} */\nexport const {nazwa}: readonly MuralLine[] = {f(l[klucz])};\n'
+ open(f'{R}/engine/src/renderer/mapcity/facade2077/mural-lines.generated.ts','w').write(f"""/** Written by `tools/blender/patronka/zrob.sh`: the patron saint's picture on the clinic (ADR-0143 P4), in world metres (x, y). */
+ export const MURAL_PICTURE = {{ x: {X:.3f}, y: {Y:.3f}, wide: {WD}, high: {HG} }} as const;
+ /** The wall between the windows' frames the picture is on (x from and to, y from and to). */
+ export const MURAL_PATCHES: readonly (readonly [number, number, number, number])[] = {json.dumps(PLATY)};
+-export const MURAL_ARM: readonly (readonly [number, number])[] = {f(l['proteza'])};
+-export const MURAL_HAIR: readonly (readonly [number, number])[] = {f(l['wlosy'])};
+-export const MURAL_CRACK: readonly (readonly [number, number])[] = {f(l['pekniecie'])};
+-/** Where the finger and the thumb hold the needle. */
+-export const MURAL_GRIP = [{l['chwyt'][0]:.3f}, {l['chwyt'][1]:.3f}] as const;
+-/** The lit ring of her lens: its middle, its radii. */
++/** A line of light: its points with its width at each (m). */
++export type MuralLine = readonly (readonly [x: number, y: number, wide: number])[];
++"""+dane('MURAL_ARM',"The arm's outline, widest at the shoulder and the elbow; none by the needle nor between the fingers.",'ramie')+dane('MURAL_HAIR',"The hair's, from nothing by her temple to the lens.",'wlosy')+dane('MURAL_NEEDLE',"The needle, from its eye to its point by the crack's head.",'igla')+dane('MURAL_THREAD','The thread where the hand does not hide it, then the stitches over the crack.','nic')+f"""/** The lit ring of her lens: its middle, its radii. */
+ export const MURAL_LENS = {{ x: {SOCZ[0]}, y: {SOCZ[1]}, r: [{SOCZ[2]}, {SOCZ[3]}] }} as const;
+ """)
