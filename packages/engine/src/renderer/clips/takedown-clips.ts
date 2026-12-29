@@ -5,10 +5,11 @@ import type { CharacterRig } from "../character-rig";
 import { CHOKE_TIME, SNAP, SNAP_TURN } from "../grab-pose";
 import { BODY_CLIPS } from "./body-clips.generated";
 import type { BodyFrame } from "./body-sample";
+import { riseOnFeet } from "./death-feet";
 import { fightFrame } from "./fist-clips";
 import { lyingFromKnockdown } from "./knockdown-clips";
-import { bodyAt, layFrame, smooth, wrap, yawFor } from "./lay-frame";
-import { RIG_LEG } from "./leg-pose";
+import { bodyAt, layFrame, legOf, smooth, wrap, yawFor } from "./lay-frame";
+import { raiseLying } from "./lying-lift";
 
 /*
  * The takedown from the clips (ADR-0125 etap 3c). The one held in the grab (ADR-0075, role `held`)
@@ -70,7 +71,8 @@ export const heldFrame = (rig: CharacterRig, c: number, snap: number): BodyFrame
   const head = rig.head.position;
   const neck = bodyAt(rig, f).add(head.applyRotationQuaternion(f.chest));
   const keep = 1 - p;
-  const hips = new Vector3((f.hips.x - (neck.x - head.x) / RIG_LEG) * keep, f.hips.y, (f.hips.z - (neck.z - head.z) / RIG_LEG) * keep);
+  const leg = legOf(rig.legL.position.y);
+  const hips = new Vector3((f.hips.x - (neck.x - head.x) / leg) * keep, f.hips.y, (f.hips.z - (neck.z - head.z) / leg) * keep);
   return { ...f, hips, head: snap > 0 ? Quaternion.RotationAxis(Vector3.Up(), SNAP_YAW * snap).multiply(f.head) : f.head };
 };
 
@@ -129,5 +131,8 @@ export const poseRise = (rig: CharacterRig, unconscious: boolean, before: number
   }
   const e = rig.time - at;
   if (e >= WAKE_RISE) return stopRise(rig);
-  layTakedown(rig, riseFrame(e), smooth(Math.min(e / RISE_IN, (WAKE_RISE - e) / RISE_OUT)));
+  const w = smooth(Math.min(e / RISE_IN, (WAKE_RISE - e) / RISE_OUT));
+  layTakedown(rig, riseFrame(e), w);
+  raiseLying(rig, "woken", w);
+  riseOnFeet(rig, w);
 };
