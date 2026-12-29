@@ -1,0 +1,402 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-karp-mut.json",
+ "ref": "HEAD",
+ "sha": "61c42623fec19fee3bfb934ab65e94d913bc9a17",
+ "baseline": {
+  "files": 4,
+  "tests": 74,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "bez uniformu stage",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 74,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "46142e8a9cdb250c"
+  },
+  {
+   "name": "bez atrybutu mid",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 74,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "3cb2ff96fcb5d7a0"
+  },
+  {
+   "name": "fala kumuluje się w farbie",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 74,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > the wave in the neon lights the scales it goes by, the tail first, and not after it nor by day: AssertionError: expected 1.0738781690597534 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "7750ce511384e50b"
+  },
+  {
+   "name": "metal bez programu frontów",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 74,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "9ef25d476181f86e"
+  },
+  {
+   "name": "pudło liczone od nowa",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 74,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > the fish of light in the scene is one mesh of light: over what is behind it and never in its way, seen wherever it swims, on a phone without its lines: AssertionError: expected [ [ 306, 14, -96 ], [ 330, 23, -84 ] ] to deeply equal [ [ 280, 8, -100 ], [ 330, 23, -72 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "c834c708eea6a051"
+  },
+  {
+   "name": "stary karp zostaje przy nowym",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 74,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > its place in the game is one: a sign hung again takes the old carp's place: AssertionError: expected [ …(2) ] to have a length of 1 but got 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "100ff61f1d885709"
+  },
+  {
+   "name": "wspólny materiał frontów zwalniany z karpiem",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 74,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "96e21e136c8b71ce"
+  },
+  {
+   "name": "zmiana dnia w pauzie nieprzemalowana",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 54,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > the hours of the hologram fades from a daylight of a quarter to nothing at a half, at dusk and at dawn alike, its light on the street with it: AssertionError: expected [ [ 1, 1 ], [ 1, 1 ], [ 1, 1 ], …(2) ] to deeply equal [ [ …(2) ], [ …(2) ], [ …(2) ], …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "b5449f14deaa5e7f"
+  },
+  {
+   "name": "nowy karp nie zna godziny",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 74,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > its place in the game knows the hour it comes at, takes the game's clock from the renderer and is moved in its frame: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "c238dd434a866cfc"
+  },
+  {
+   "name": "zegar dnia zamiast świata",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 4,
+    "tests": 74,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts"
+   ],
+   "key": "2772b034cba7cfc6"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikator: miejsca bez mutacji autora",
+  "mutacje": [
+   {
+    "nazwa": "bez uniformu stage",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "\"spineOut\", \"stage\", \"power\"]",
+    "zamiana": "\"spineOut\", \"power\"]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez atrybutu mid",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "\"color\", \"mid\"],",
+    "zamiana": "\"color\"],",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "fala kumuluje się w farbie",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "const metal = Float32Array.from(this.painted);",
+    "zamiana": "const metal = this.painted;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "metal bez programu frontów",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "materials.get(\"facade\")",
+    "zamiana": "materials.get(\"dressing\")",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pudło liczone od nowa",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "new Vector3(280, 8, -100), new Vector3(330, 23, -72)",
+    "zamiana": "new Vector3(306, 14, -96), new Vector3(330, 23, -84)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stary karp zostaje przy nowym",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "    this.drop();\n    this.carp = make();",
+    "zamiana": "    this.carp = make();",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wspólny materiał frontów zwalniany z karpiem",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "m.dispose(false, false);",
+    "zamiana": "m.dispose(false, true);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zmiana dnia w pauzie nieprzemalowana",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "    this.drawn = NaN;\n  }",
+    "zamiana": "  }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nowy karp nie zna godziny",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "    this.carp.setClock(this.seconds);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zegar dnia zamiast świata",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "this.seconds = seconds / PER_SECOND;",
+    "zamiana": "this.seconds = (seconds % 86400) / PER_SECOND;",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ]
+   }
+  ]
+ }
+}
