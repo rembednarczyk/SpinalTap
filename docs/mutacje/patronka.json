@@ -1,0 +1,531 @@
+{
+  "opis": "Mural patronki na klinice (ADR-0143 P4): farba, światło, reflektorek, plik, znak w shaderze, linie, tynk pod fartuchem, przyciszona korona, lampiony, podłączenia",
+  "testy": [
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "reflektorek: moc w dół",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "power: 0.7,",
+      "zamiana": "power: 0.35,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "reflektorek: moc w górę",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "power: 0.7,",
+      "zamiana": "power: 2.1,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "reflektorek: zasięg w dół",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "reach: 10,",
+      "zamiana": "reach: 5,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "reflektorek: zasięg w górę",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "reach: 10,",
+      "zamiana": "reach: 30,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "reflektorek: ile bez zwrotu w dół",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "even: 0.45 }",
+      "zamiana": "even: 0.2 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "reflektorek: ile bez zwrotu w górę",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "even: 0.45 }",
+      "zamiana": "even: 0.9 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "mgła przed muralem w dół",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "haze: 0.3,",
+      "zamiana": "haze: 0.15,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "mgła przed muralem w górę",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "haze: 0.3,",
+      "zamiana": "haze: 0.9,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jasność farby w dół",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "paint: 0.78,",
+      "zamiana": "paint: 0.39,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jasność farby w górę",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "paint: 0.78,",
+      "zamiana": "paint: 1.5,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jasność w dzień w dół",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "noon: 1.18,",
+      "zamiana": "noon: 1.0,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jasność w dzień w górę",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "noon: 1.18,",
+      "zamiana": "noon: 1.5,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jasność z daleka w dół",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "far: [1.05, 18, 38]",
+      "zamiana": "far: [0.8, 18, 38]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jasność z daleka w górę",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "far: [1.05, 18, 38]",
+      "zamiana": "far: [2, 18, 38]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "od ilu metrów jaśnieje w dół",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "far: [1.05, 18, 38]",
+      "zamiana": "far: [1.05, 9, 38]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "od ilu metrów jaśnieje w górę",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "far: [1.05, 18, 38]",
+      "zamiana": "far: [1.05, 30, 38]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "do ilu metrów jaśnieje w dół",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "far: [1.05, 18, 38]",
+      "zamiana": "far: [1.05, 18, 25]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "do ilu metrów jaśnieje w górę",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "far: [1.05, 18, 38]",
+      "zamiana": "far: [1.05, 18, 76]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "telefon: skąd światło w dół",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "glow: [0.86, 0.98]",
+      "zamiana": "glow: [0.7, 0.98]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "telefon: skąd światło w górę",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "glow: [0.86, 0.98]",
+      "zamiana": "glow: [0.95, 0.98]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "telefon: dokąd światło w dół",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "glow: [0.86, 0.98]",
+      "zamiana": "glow: [0.86, 0.88]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "telefon: dokąd światło w górę",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "glow: [0.86, 0.98]",
+      "zamiana": "glow: [0.86, 1.4]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "telefon: przyciemnienie farby w dół",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "low: 0.82,",
+      "zamiana": "low: 0.41,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "telefon: przyciemnienie farby w górę",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "low: 0.82,",
+      "zamiana": "low: 1,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dziura w farbie w dół",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "if (picture.a < 0.5) discard;",
+      "zamiana": "if (picture.a < 0.25) discard;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dziura w farbie w górę",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "if (picture.a < 0.5) discard;",
+      "zamiana": "if (picture.a < 0.9) discard;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wiersze obrazu od zera",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "export const MURAL_HIGH = 40;",
+      "zamiana": "export const MURAL_HIGH = 39.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pędzel maluje po muralu",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "    brushEdge = 0.0;\n    hazeWash = 1.0;\n",
+      "zamiana": "    hazeWash = 1.0;\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "światło telefonu przepada",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "color = mix(color, muralLight.rgb * selfLit, muralLight.a);",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "reflektorek w dzień",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": " * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);\n  }",
+      "zamiana": ";\n  }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "telefon dostaje duży plik",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "low ? MURAL_LOW_FILE : MURAL_FILE",
+      "zamiana": "MURAL_FILE",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez mipmap",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "noMipmap: false",
+      "zamiana": "noMipmap: true",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nieudany plik nie wraca",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "void retries.again(url, load, () => !scene.isDisposed);",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "po zamknięciu sceny wciąż pyta",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "() => !scene.isDisposed",
+      "zamiana": "() => true",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "znak muralu w dół",
+      "plik": "packages/engine/src/npr/worn-mark.ts",
+      "tekst": "export const MURAL_MARK = 9;",
+      "zamiana": "export const MURAL_MARK = 8;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "znak muralu w górę",
+      "plik": "packages/engine/src/npr/worn-mark.ts",
+      "tekst": "export const MURAL_MARK = 9;",
+      "zamiana": "export const MURAL_MARK = 10;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "znak muralu bez warunku na x",
+      "plik": "packages/engine/src/npr/worn-mark.ts",
+      "tekst": "${meta}.x < 0.5 && ",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "gładki tynk: szerokość w dół",
+      "plik": "packages/engine/src/npr/worn-mark.ts",
+      "tekst": "half: [0.715, 1.5, 0.6]",
+      "zamiana": "half: [0.35, 1.5, 0.6]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "gładki tynk: szerokość w górę",
+      "plik": "packages/engine/src/npr/worn-mark.ts",
+      "tekst": "half: [0.715, 1.5, 0.6]",
+      "zamiana": "half: [2.1, 1.5, 0.6]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "gładki tynk: wysokość w dół",
+      "plik": "packages/engine/src/npr/worn-mark.ts",
+      "tekst": "half: [0.715, 1.5, 0.6]",
+      "zamiana": "half: [0.715, 0.75, 0.6]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "gładki tynk: wysokość w górę",
+      "plik": "packages/engine/src/npr/worn-mark.ts",
+      "tekst": "half: [0.715, 1.5, 0.6]",
+      "zamiana": "half: [0.715, 4.5, 0.6]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pole sieci pod fartuchem wraca",
+      "plik": "packages/engine/src/npr/wall-wear.ts",
+      "tekst": " && !${muralPlain(\"vWorldPos\")}",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ślady wieku na muralu",
+      "plik": "packages/engine/src/npr/wall-wear.ts",
+      "tekst": " && meta.x < 0.5) return albedo;",
+      "zamiana": " && meta.x < -0.5) return albedo;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "mrok gasi mural",
+      "plik": "packages/engine/src/npr/dusk-look.ts",
+      "tekst": "return 1.0;\n  if (meta.y >",
+      "zamiana": "return 0.0;\n  if (meta.y >",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pędzel całego obrazu maluje po muralu",
+      "plik": "packages/engine/src/npr/paint-look.ts",
+      "tekst": "  if (mural) gl_FragColor.a = min(gl_FragColor.a, ${PAINT_MARK.clean.toFixed(5)});\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cień ściany na muralu",
+      "plik": "packages/engine/src/npr/wall-paint.ts",
+      "tekst": "color = mural ? color : mix(",
+      "zamiana": "color = mix(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "plik nie dochodzi do materiału",
+      "plik": "packages/engine/src/npr/toon-material.ts",
+      "tekst": "(tex) => m.setTexture(MURAL_SAMPLER, tex)",
+      "zamiana": "() => undefined",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "materiał bez muralu",
+      "plik": "packages/engine/src/npr/toon-material.ts",
+      "tekst": ", [MURAL_SAMPLER, noMural(this.scene)] as const]",
+      "zamiana": "]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "shader bez malunku",
+      "plik": "packages/engine/src/npr/toon-shader.ts",
+      "tekst": "${muralPaint(\"NEON\")}",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "shader bez reflektorka",
+      "plik": "packages/engine/src/npr/toon-shader.ts",
+      "tekst": "${MURAL_LAMP_GLSL}",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "shader bez mgły muralu",
+      "plik": "packages/engine/src/npr/toon-shader.ts",
+      "tekst": "${MURAL_AIR_GLSL}",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "telefon ma linie i lampę",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+      "tekst": "  if (lite) return;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jak daleko linie od ściany w dół",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+      "tekst": "const OUT = 0.03;",
+      "zamiana": "const OUT = 0.015;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jak daleko linie od ściany w górę",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+      "tekst": "const OUT = 0.03;",
+      "zamiana": "const OUT = 0.09;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "mural bez miejsca na ścianie",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+      "tekst": "fr.keep(\"mural\", u0",
+      "zamiana": "fr.keep(\"sill\", u0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wysokość reflektorka w dół",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+      "tekst": "at([324.02, 11.5])",
+      "zamiana": "at([324.02, 11.2])",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wysokość reflektorka w górę",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+      "tekst": "at([324.02, 11.5])",
+      "zamiana": "at([324.02, 11.8])",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez linii ARM",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+      "tekst": "  for (const own of MURAL_ARM) ",
+      "zamiana": "  for (const own of MURAL_ARM.slice(1)) ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez linii HAIR",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+      "tekst": "  for (const own of MURAL_HAIR) ",
+      "zamiana": "  for (const own of MURAL_HAIR.slice(1)) ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez linii NEEDLE",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+      "tekst": "  for (const own of MURAL_NEEDLE) ",
+      "zamiana": "  for (const own of MURAL_NEEDLE.slice(1)) ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez linii THREAD",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+      "tekst": "  for (const own of MURAL_THREAD) ",
+      "zamiana": "  for (const own of MURAL_THREAD.slice(1)) ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "klinika bez muralu",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/assigned.ts",
+      "tekst": ", mural: true }",
+      "zamiana": " }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "plan nie rysuje muralu",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/plan-near.ts",
+      "tekst": "  if (d.mural) mural(fr, colors, lite);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "mural na każdym froncie",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/plan-near.ts",
+      "tekst": "if (d.mural) mural",
+      "zamiana": "if (true) mural",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wstążka tyłem do ulicy",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/front.ts",
+      "tekst": "{ x: w.nx, y: 0, z: w.nz }]",
+      "zamiana": "{ x: -w.nx, y: 0, z: -w.nz }]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wstążka zawsze zamknięta",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/front.ts",
+      "tekst": "k = closed ? 0 : 1",
+      "zamiana": "k = 0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przyciszony żar: rdzeń w dół",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+      "tekst": "SOFT = { core: 0.14, high: 0.22 }",
+      "zamiana": "SOFT = { core: 0.1, high: 0.22 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przyciszony żar: rdzeń w górę",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+      "tekst": "SOFT = { core: 0.14, high: 0.22 }",
+      "zamiana": "SOFT = { core: 0.2, high: 0.22 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przyciszony żar: brzeg w dół",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+      "tekst": "SOFT = { core: 0.14, high: 0.22 }",
+      "zamiana": "SOFT = { core: 0.14, high: 0.16 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przyciszony żar: brzeg w górę",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+      "tekst": "SOFT = { core: 0.14, high: 0.22 }",
+      "zamiana": "SOFT = { core: 0.14, high: 0.4 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "korona kliniki znów pełna",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+      "tekst": ", net: 1, soft: true }",
+      "zamiana": ", net: 1 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "żar za znakiem na telefonie",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-outline.ts",
+      "tekst": "if (c.cross === undefined || far) embers",
+      "zamiana": "if (true) embers",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "różowy lampion znów przy dłoni",
+      "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+      "tekst": "[323, 5.85, -72.5,",
+      "zamiana": "[323.4, 6, -72.5,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stary hak przed twarzą",
+      "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+      "tekst": "[322.79, 6.3, -72.5,",
+      "zamiana": "[323.95, 8.5, -72.5,",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
