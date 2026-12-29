@@ -41,6 +41,11 @@ const EDGE_BESIDE = [0.12, 0.26] as const;
  * on it in a patch 10 cm wide: there is so much less of it.
  */
 const TURNED_LESS = 0.5;
+/**
+ * A leg thrown up in a kick has the inside of its thigh broad to the eye at a flat angle, and there it lay in a grey patch
+ * (G-2020): the clothes lose as much of it as a dent's, whole up to the hips and not at all from so far over them (m).
+ */
+const KICKED = 0.1;
 /** An arm this far through the cloth and further is less and less beside it, and at last on the body's other side (m); a skirt's hem stands out some 15 cm past the hand. */
 const REACH = [0.16, 0.24] as const;
 /** The layer under, next to the skin, goes this much further, so that two pressed layers do not meet (m); `MOST_ROOM`: the most a layer over it gives way. */
@@ -82,6 +87,10 @@ vec2 dentUnder(vec3 p, vec3 inward, float loose, vec3 a, vec3 b, float r) {
   float dark = smoothstep(${f(EDGE[0])}, ${f(EDGE[1])}, e) * (1.0 - smoothstep(${f(EDGE_BESIDE[0])}, ${f(EDGE_BESIDE[1])}, off));
   return vec2(min(max(e, 0.0) + h * h * ${f(SOFT / 4)}, most) * here, dark) * smoothstep(-r - ${f(REACH[1])}, -r - ${f(REACH[0])}, u);
 }
+float kickedLegs(float y) {
+  float hips = dentRows(1)[3].x;
+  return dentRows(0)[3].x * (1.0 - smoothstep(hips, hips + ${f(KICKED)}, y));
+}
 vec3 dentOf(vec3 p, float room) {
   mat4 l = dentRows(0);
   mat4 r = dentRows(1);
@@ -109,21 +118,14 @@ if (influence[3][3] > ${f(DENT_FLAG - 0.5)}) {
   float dentRoom = (influence[3][3] - ${f(DENT_FLAG)}) / ${f(DENT_SCALE)};
   influence /= influence[3][3];
   influence[3].xyz += dentOf((influence * vec4(positionUpdated, 1.0)).xyz, dentRoom);
+  vDent.x = max(vDent.x, kickedLegs(positionUpdated.y));
 }
 ${LAST}`;
 
 const RIM = "* rimStrength *";
 const NIGHT_RIM = "duskRim(color, rimTint.rgb, dot(n, v), dist)";
-/** The last shader dented and what came of it: one text for the hundreds of materials that hold it, not a copy each (G-2042). */
-let dented: { readonly source: string; readonly out: string } | null = null;
-
 /** The toon shader's fragment, a dent's edges and the broad sides of a turned chest with less of the light on edges. */
 export const dentedFragment = (source: string): string => {
-  if (dented?.source !== source) dented = { source, out: dent(source) };
-  return dented.out;
-};
-
-const dent = (source: string): string => {
   if (!source.includes(RIM) || !source.includes(NIGHT_RIM)) throw new Error("the toon shader's edge light is not the one the dent is written for");
   return source
     .replace("precision highp float;", `precision highp float;${VARYING}`)
