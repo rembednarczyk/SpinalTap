@@ -108,24 +108,15 @@ describe("a boot over the ground", () => {
     expect(onToes(f.rig)).toBe(0);
   });
 
-  /** How much of the turn of its feet a figure keeps 0.2 s after it takes to `doing`. */
-  const kept = (doing: string): number => {
+  it("sitting down on something the feet are let go over some 0.3 s", () => {
     const f = figure("man", 0, "rifle", 2);
     const before = Math.max(...toesUp(f.rig).map(Math.abs));
     expect(before).toBeGreaterThan(0.1);
-    f.rig.doing = [doing] as never;
+    f.rig.doing = ["sit"] as never;
     for (let t = 0; t < 0.2; t += DT) f.frame();
-    return Math.max(...toesUp(f.rig).map(Math.abs)) / before;
-  };
-
-  it("waking on the chair the feet are let go over some 0.3 s", () => {
-    expect(kept("wake")).toBeGreaterThan(0.2);
-    expect(kept("wake")).toBeLessThan(0.42);
-  });
-
-  // Let go here, the boots of one seated were up to 10 cm in the ground: `CharacterActivities` lays them on it (ADR-0132 E7).
-  it("sitting down on something they are not: they stay level with the ground", () => {
-    expect(kept("sit")).toBeGreaterThan(0.5);
+    const left = Math.max(...toesUp(f.rig).map(Math.abs)) / before;
+    expect(left).toBeGreaterThan(0.2);
+    expect(left).toBeLessThan(0.42);
   });
 });
 

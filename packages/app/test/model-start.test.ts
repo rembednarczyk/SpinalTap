@@ -74,7 +74,7 @@ describe("the models a start loads (ADR-0076 stage 4a)", () => {
     expect(session.screen).toBe("playing");
     const [start] = render.starts;
     // The gangers' looks may borrow cloth, so the donors' files (mori.vrm for the pools) come too.
-    expect(start!.files).toEqual(["base-female.vrm", "civilian.vrm", "ganger.vrm", "kaito.vrm", "mori.vrm", "ripperdoc.vrm", "seki.vrm"]);
+    expect(start!.files).toEqual(["base-female.vrm", "civilian.vrm", "ganger.vrm", "kaito.vrm", "mori.vrm", "seki.vrm"]);
     expect(start!.files).not.toContain("kurosawa.vrm");
     const all = manifestFiles(GAME).map((s) => nameOf(s.url));
     // Before: every file of the manifest (42.5 MiB); now all but Kurosawa's (36.5 MiB).

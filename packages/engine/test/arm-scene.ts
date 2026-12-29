@@ -75,22 +75,22 @@ export const armScene = () => {
     const held = (n: { name: string; parent: unknown } | null): boolean => !!n && n !== (rig.root as unknown) && (/_Hand$/.test(n.name) || held(n.parent as never));
     const meshes = stage.scene.meshes.filter((m) => under(m) && !own.has(m) && m.isEnabled() && !held(m.parent as never) && !m.name.endsWith("-cane"));
     // A model back from the pool keeps the names it was made with.
-    const hips = stage.scene.transformNodes.find((n) => under(n) && n.name.endsWith("-J_Bip_C_Hips"))!;
+    const hips = stage.scene.transformNodes.find((n) => under(n) && n.name.endsWith("J_Bip_C_Hips"))!;
     const bone = (name: string): TransformNode => stage.scene.transformNodes.find((n) => under(n) && n.name === hips.name.replace("C_Hips", name))!;
     const bones = (["L", "R"] as const).map((s) => ({ shoulder: bone(`${s}_UpperArm`), elbow: bone(`${s}_LowerArm`), wrist: bone(`${s}_Hand`), knuckle: bone(`${s}_Middle1`) }));
     const legs = (["L", "R"] as const).map((s) => [bone(`${s}_UpperLeg`), bone(`${s}_LowerLeg`), bone(`${s}_Foot`)]);
     return { id, rig, legs, meshes, bones: [bones[0]!, bones[1]!] as const, arms: ArmClearance.of(meshes, hips.name.replace("J_Bip_C_Hips", "")) };
   };
 
-  /** `cast` in its model, by an id of its own choosing: the id seeds the clips and the sway, so a test measures the same whatever ran before it. */
-  const dressed = async (cast: string, seed: number = 1) => {
+  /** `cast` in its model, by an id of its own choosing: the id seeds the clips and the sway, so a test measures the same whatever ran before it. `fights`: as an enemy, only those kick. */
+  const dressed = async (cast: string, seed: number = 1, fights = false) => {
     serveModels();
     const id = seed as EntityId;
     // One a failed test left.
     stage.views.despawn(id, false);
     stage.acts.forget(id);
     [x, z, yaw] = [0, 0, 0];
-    stage.views.spawn(id, viewOf(cast), STAND);
+    stage.views.spawn(id, fights && cast !== "ganger" ? ({ kind: "enemy", preset: "ganger", cast } as CharacterDescriptor) : viewOf(cast), STAND);
     await stage.ready();
     return look(id);
   };

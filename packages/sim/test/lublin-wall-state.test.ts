@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { LISTED_WALLS, LUBLIN_CHUNKS, STATE_EASE, WALL_STATE, isLandmark, keptWalls, wallStateAt } from "../src/content/lublin";
+
+/** How worn the walls of the districts are (ADR-0143 P3a-3, the user on 28.12: fewer marks in the middle of the city, more in the quarters less looked after). */
+
+const all = LUBLIN_CHUNKS.flatMap((c) => c.buildings.map((b) => ({ district: c.district, b })));
+type District = (typeof LUBLIN_CHUNKS)[number]["district"];
+/** The middle of a chunk of a district with none of another one by it. */
+const deepIn = (district: District): { x: number; z: number } | undefined =>
+  LUBLIN_CHUNKS.filter((c) => c.district === district).map(({ bounds: b }) => ({ x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 }))
+    .find((p) => LUBLIN_CHUNKS.every(({ district: d, bounds: b }) => d === district || Math.hypot(Math.max(b.minX - p.x, 0, p.x - b.maxX), Math.max(b.minZ - p.z, 0, p.z - b.maxZ)) > STATE_EASE));
+
+describe("the state of the walls by the district", () => {
+  it("is half the vision's in the middle of the city, the vision's below the Old Town and more in the quarters less looked after", () => {
+    expect(WALL_STATE).toEqual({ "shinsekai-7": 0.5, niecala: 0.5, chopina: 0.5, kanal: 0.5, podwale: 1, targ: 1.3, czechowka: 1.5, doki: 1.75 });
+    for (const district of Object.keys(WALL_STATE) as District[]) {
+      const p = deepIn(district);
+      expect(p, district).toBeDefined();
+      expect(wallStateAt(p!.x, p!.z), district).toBe(WALL_STATE[district]);
+    }
+    expect(wallStateAt(99999, 99999)).toBe(0);
+  });
+
+  it("goes over from one district to the next in 60 m round their border", () => {
+    // Krakowskie and Podzamcze or the Old Town: a border along z between two chunks whose states differ.
+    const border = LUBLIN_CHUNKS.flatMap((a) => LUBLIN_CHUNKS.filter((b) => WALL_STATE[a.district] !== WALL_STATE[b.district] && a.bounds.maxX === b.bounds.minX && Math.min(a.bounds.maxZ, b.bounds.maxZ) - Math.max(a.bounds.minZ, b.bounds.minZ) > 80).map((b) => ({ a, b })))
+      .map(({ a, b }) => ({ a: WALL_STATE[a.district], b: WALL_STATE[b.district], x: a.bounds.maxX, z: (Math.max(a.bounds.minZ, b.bounds.minZ) + Math.min(a.bounds.maxZ, b.bounds.maxZ)) / 2 }))
+      .find(({ a, b, x, z }) => wallStateAt(x - 31, z) === a && wallStateAt(x + 31, z) === b);
+    expect(border).toBeDefined();
+    const { a, b, x, z } = border!;
+    expect(wallStateAt(x, z)).toBeCloseTo((a + b) / 2, 6);
+    // 15 m in, the next one's half a share to a whole one.
+    expect(wallStateAt(x - 15, z)).toBeCloseTo((a + b / 2) / 1.5, 6);
+    expect(wallStateAt(x + 15, z)).toBeCloseTo((b + a / 2) / 1.5, 6);
+    expect(wallStateAt(x - 29, z)).not.toBe(a);
+  });
+});
+
+describe("the walls that are kept", () => {
+  it("are of every landmark, church, public and listed house of the city, and no other", () => {
+    const kept = all.filter(({ b }) => keptWalls(b)).map(({ b }) => b.id);
+    const due = all.filter(({ b }) => isLandmark(b) || b.heritage || LISTED_WALLS.has(b.id)).map(({ b }) => b.id);
+    expect(kept).toEqual(due);
+    expect(kept.length).toBeGreaterThan(150);
+    expect(kept.length).toBeLessThan(all.length / 2);
+    const plain = { id: "w1", use: "residential" } as const;
+    expect([keptWalls(plain), keptWalls({ ...plain, heritage: true }), keptWalls({ ...plain, use: "church" }), keptWalls({ ...plain, name: "Pałac Parysów" })]).toEqual([false, true, true, true]);
+  });
+
+  it("are of the tenements of the register the map does not mark, each of them on the map", () => {
+    expect([...LISTED_WALLS.keys()]).toEqual(["r18246399", "w66293636"]);
+    for (const [id, entry] of LISTED_WALLS) {
+      const hit = all.find(({ b }) => b.id === id);
+      expect(hit, entry).toBeDefined();
+      expect(isLandmark(hit!.b) || hit!.b.heritage === true, `${entry} is marked by the map now: take it off the table`).toBe(false);
+      expect(keptWalls(hit!.b), entry).toBe(true);
+    }
+  });
+});
