@@ -5,13 +5,12 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (7):
+Glitche w naprawie i w PR (6):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2222 · S4 · w naprawie · packages/engine · Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
-- G-2253 · S3 · w PR #2212 · map + engine · Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
 - G-2268 · S4 · w naprawie · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
@@ -104,7 +103,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (974: ID · ważność · status · pakiet · tytuł)
+## Glitche (973: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1060,7 +1059,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2250 · S4 · potwierdzone · packages/engine · Długa spódnica i laska Ume wracają, gdy wstająca jest jeszcze na czworakach
 - G-2251 · S4 · potwierdzone · packages/engine · Ogłuszony po powaleniu leży na plecach z dłońmi wysoko nad ziemią
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
-- G-2253 · S3 · w PR #2212 · map + engine · Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
 - G-2254 · S3 · potwierdzone · engine + tools/blender · Mori ma łokieć zgięty w spoczynku o 26°, więc jego ręce są źle ułożone, gdy leży
 - G-2255 · S4 · zgłoszone · engine · Klękająca kobieta z bronią ma but 14 mm w ziemi przy niektórych chwytach broni
 - G-2256 · S4 · zgłoszone · sim + engine · Siedzący, który traci przytomność, leżałby ze stopami 25 cm nad ziemią
