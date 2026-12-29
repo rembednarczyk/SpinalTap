@@ -1,0 +1,233 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "82da0289a5f19cfc98cb71d6f7966b16b38458cf",
+ "baseline": {
+  "files": 5,
+  "tests": 99,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2190: próby części: 2",
+   "file": "packages/ui/src/parts/part.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > a part of the UI that throws as it draws (G-2190) the HUD: comes back once it can be drawn, and after a few tries only with another game: AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ],
+   "key": "f97b821eb5a43c91"
+  },
+  {
+   "name": "G-2190: okno liczy próby",
+   "file": "packages/ui/src/parts/part.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > a part of the UI that throws as it draws (G-2190) the bag that will not draw at all: every opening is a new try, and none holds the game: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ],
+   "key": "1ce418ce568328a9"
+  },
+  {
+   "name": "G-2190: scena wraca przy każdym kroku",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > a part of the UI that throws as it draws (G-2190) a scene that opens by itself and will not draw does not take the controls again and again: AssertionError: expected [ 'recall_courier_case', …(4) ] to deeply equal [ 'recall_courier_case' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ],
+   "key": "534b0f3d9536cf34"
+  },
+  {
+   "name": "G-2190: komunikat bez autozapisu przy każdym kroku",
+   "file": "packages/app/src/controllers/autosave-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/app/test/autosave-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/autosave-retry.test.ts > a game an error may have damaged (G-2180, G-2190) with autosave off: told once in the game, at the first step after, and never of a hold: AssertionError: expected \"vi.fn()\" to be called 1 times, but got 2 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/autosave-retry.test.ts"
+   ],
+   "key": "3fa91f928457314e"
+  },
+  {
+   "name": "G-2191: czekanie nie oddaje strzałki",
+   "file": "packages/ui/src/wait/wait-panel.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the notice of a new map: from every window the arrows walk, back into it, and A reloads: AssertionError: expected { metro: true, ride: true, …(8) } to deeply equal { metro: true, ride: true, …(8) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "e260a8bb3d27a14b"
+  },
+  {
+   "name": "G-2191: klawisz pada wprost na window",
+   "file": "packages/app/src/pad-menu-feed.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) the pad's press goes down through the window, so what keeps a key for itself hears it first (G-2191): AssertionError: expected [ 2, 2 ] to deeply equal [ 1, 3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/app/test/panel-keys-ui.test.tsx"
+   ],
+   "key": "7836713a8d133445"
+  },
+  {
+   "name": "G-2190: klatka, która padła, nie jest zgłoszona",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > the autosave asked for by a place no picture can show (G-2190) an error with nothing asked: hidden before the next whole picture, the page writes nothing: AssertionError: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "d77ad363dc9df7bf"
+  },
+  {
+   "name": "G-2190: nowa gra bez obrazu zapisuje",
+   "file": "packages/app/src/controllers/autosave-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/app/test/broken-step-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/broken-step-session.test.ts > the autosave once no picture gets through (G-2190) the page hidden before a new game's first picture leaves the last game's save: AssertionError: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/broken-step-session.test.ts"
+   ],
+   "key": "0c4a4035c1fad7d9"
+  },
+  {
+   "name": "G-2190: rozmowa, która padła, bez cofnięcia",
+   "file": "packages/app/src/controllers/dialogue-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > a part of the UI that throws as it draws (G-2190) a talk that will not draw half way through it starts over with the next one: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx"
+   ],
+   "key": "3211c5532a2f43b1"
+  }
+ ],
+ "stopped": null
+}

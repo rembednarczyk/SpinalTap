@@ -1,0 +1,449 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8ea14899e40718cd6a73b54f959e4896ffc12545",
+ "baseline": {
+  "files": 47,
+  "tests": 398,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "autosave-controller.ts:139 warunek",
+   "file": "packages/app/src/controllers/autosave-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 38,
+    "tests": 31,
+    "failedFiles": [
+     "packages/app/test/interior-autosave.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/interior-autosave.test.ts > autosave on entering an interior (ADR-0061) saves nothing for waking up in the clinic, once for leaving and coming back in: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/app/test/autosave-retry.test.ts",
+    "packages/app/test/save-refused-session.test.ts",
+    "packages/app/test/autosave.test.ts",
+    "packages/app/test/broken-step-session.test.ts",
+    "packages/app/test/capsule-room.test.ts",
+    "packages/app/test/death-save.test.ts",
+    "packages/app/test/interior-autosave.test.ts",
+    "packages/app/test/save-crowd-calm.test.ts",
+    "packages/app/test/save-midair.test.ts",
+    "packages/app/test/save-takedown.test.ts",
+    "packages/app/test/w3-hall-session.test.ts",
+    "packages/app/test/session-parts.test.ts",
+    "packages/app/test/controllers.test.ts",
+    "packages/app/test/hints.test.ts",
+    "packages/app/test/prompt-refusal-ui.test.tsx",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "packages/app/test/wave2-session.test.ts",
+    "packages/sim/test/contract-hooks.test.ts",
+    "packages/sim/test/corpse-loot.test.ts",
+    "packages/sim/test/doors.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/loot.test.ts",
+    "packages/sim/test/m1.test.ts",
+    "packages/sim/test/m4-contracts.test.ts",
+    "packages/sim/test/metro-platform.test.ts",
+    "packages/sim/test/metro.test.ts",
+    "packages/sim/test/reputation-tiers.test.ts",
+    "packages/sim/test/reputation.test.ts",
+    "packages/sim/test/schedule.test.ts",
+    "packages/sim/test/simulation.test.ts",
+    "packages/sim/test/takedown-grab.test.ts",
+    "packages/sim/test/takedown.test.ts",
+    "packages/sim/test/trade.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/sim/test/w5-street-life.test.ts"
+   ],
+   "key": "1115688f1dac54f2",
+   "auto": {
+    "constant": "AutosaveController",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "crash-watch.ts:63 argument",
+   "file": "packages/app/src/crash-watch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 35,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/crash-watch.test.ts",
+    "packages/app/test/frame-guard.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/frame-mend.test.ts",
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "82b4409f448e2c6b",
+   "auto": {
+    "constant": "crashNotice",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "frame-guard.ts:49 wywołanie",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 30,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames mends the picture after a frame that threw, and after no other; one that will not be mended is told of too: AssertionError: expected { at: 1000112, error: null, …(5) } to match object { mended: 2, drawn: 5, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts",
+    "packages/app/test/frame-mend.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "8231adc8e7e8550c",
+   "auto": {
+    "constant": "guardFrames",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "frame-guard.ts:60 argument",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 29,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames tells each kind of error once per notice window, whatever its numbers, and another one at once: AssertionError: expected [ Error: boom ] to have a length of 2 but got 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts",
+    "packages/app/test/frame-mend.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "029284586d581d00",
+   "auto": {
+    "constant": "guardFrames",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "frame-mend.ts:23 wywołanie",
+   "file": "packages/app/src/frame-mend.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/frame-mend.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-mend.test.ts > the picture after an error in the middle of it is drawn from her camera again, with the scene's own uniforms, tone, pass and target: AssertionError: expected { camera: 'eye', …(4) } to deeply equal { camera: 'eye', …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/frame-mend.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "c57ebc829a7db9a3",
+   "auto": {
+    "constant": "pictureKeeper",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "game-stop.ts:30 wywołanie",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame the pad: an arrow comes to the button and A presses it, what was pressed in play does not: AssertionError: expected <body><div>…(1)</div></body> to be <button type=\"button\" …(1)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/frame-mend.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "d16a9bed06517041",
+   "auto": {
+    "constant": "padOnWindow",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "game-stop.ts:56 wywołanie",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame stops the game with its window, silent, the pointer free, and tries no more: AssertionError: expected [ 'stick true', 'silence' ] to deeply equal [ 'stick true', 'release', 'silence' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/frame-mend.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "fc53a887e9d15b04",
+   "auto": {
+    "constant": "runFrames",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "hotkeys.ts:61 warunek",
+   "file": "packages/app/src/hotkeys.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 36,
+    "failedFiles": [
+     "packages/app/test/hotkeys.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/hotkeys.test.ts > bindHotkeys starts the sound and takes the pointer on a click in play: AssertionError: expected [] to deeply equal [ 'unlock', 'ambience', 'lock', …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/app/test/breach-keys-session.test.tsx",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/hotkeys.test.ts",
+    "packages/app/test/key-conflicts-ui.test.tsx",
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "e6de5b8b96f11575",
+   "auto": {
+    "constant": "bindHotkeys",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "main.tsx:292 warunek 2",
+   "file": "packages/app/src/main.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "021ebd25c1b12982"
+  },
+  {
+   "name": "push-player.ts:118 warunek",
+   "file": "packages/sim/src/world/vehicle/push-player.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 28,
+    "tests": 122,
+    "failedFiles": [
+     "packages/sim/test/vehicle-push-player.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/vehicle-push-player.test.ts > a car driving into her on foot (G-1088) sliding into her with its side, moves her aside on her side; pressed to a wall she is not put on its other side nor in the wall, and it stops: AssertionError: expected 0.2827310175125374 to be greater than 1.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/vehicle-wedge.test.ts",
+    "packages/app/test/vehicle-crash-audio.test.ts",
+    "packages/sim/test/car-pair-hit.test.ts",
+    "packages/sim/test/car-pair-world.test.ts",
+    "packages/sim/test/crash-acceptance.test.ts",
+    "packages/sim/test/crash-deeds.test.ts",
+    "packages/sim/test/hover-world.test.ts",
+    "packages/sim/test/parked-crash-wedge.test.ts",
+    "packages/sim/test/parked-crash.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-ram-contact.test.ts",
+    "packages/sim/test/police-ram-floor.test.ts",
+    "packages/sim/test/police-ram.test.ts",
+    "packages/sim/test/police-siren.test.ts",
+    "packages/sim/test/strike-wreck.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts",
+    "packages/sim/test/vehicle-traffic-crash.test.ts",
+    "packages/sim/test/vehicle-traffic-struck.test.ts",
+    "packages/sim/test/vehicle-wall-crash.test.ts"
+   ],
+   "key": "c54637fd8ef874fb",
+   "auto": {
+    "constant": "partFrom",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "use-screen-nav.ts:101 warunek",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 46,
+    "failedFiles": [
+     "packages/ui/test/pad-rows.test.tsx",
+     "packages/ui/test/sheet-focus.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-rows.test.tsx > Breach on a desktop, 1280 × 720 (G-2165) down from any cell of the top row goes to the buttons under the matrix, and up comes back: AssertionError: breach-cell-0-0: expected <button type=\"button\" …(5)></button> to be <button type=\"button\" …(2)></button> // Object.is equality",
+     "packages/ui/test/sheet-focus.test.tsx > closing an inventory sheet with the pad's B gives the focus back to the drop button, and A opens the sheet again at once: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/ui/test/pad-menu-nav.test.tsx",
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-scroll.test.ts",
+    "packages/ui/test/breach.test.tsx",
+    "packages/ui/test/i18n-world.test.tsx",
+    "packages/ui/test/number-locale.test.tsx",
+    "packages/ui/test/sheet-focus.test.tsx",
+    "packages/ui/test/shop-quantity.test.ts",
+    "packages/ui/test/crime-markers.test.tsx",
+    "packages/ui/test/metro-layer-place.test.tsx",
+    "packages/ui/test/metro-map.test.tsx",
+    "packages/ui/test/wave2-hud.test.tsx"
+   ],
+   "key": "40a3a6377b6ed9b6",
+   "auto": {
+    "constant": "inReach",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "use-screen-nav.ts:202 wynik",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 117,
+    "failedFiles": [
+     "packages/ui/test/pad-scroll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/ui/test/pad-scroll.test.ts > text that scrolls, on the way of the arrows (G-2170) is where a window of text alone starts, and the first arrow reads on at once: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/ui/test/pad-menu-nav.test.tsx",
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-scroll.test.ts",
+    "packages/ui/test/breach.test.tsx",
+    "packages/ui/test/i18n-world.test.tsx",
+    "packages/ui/test/number-locale.test.tsx",
+    "packages/ui/test/shop-quantity.test.ts",
+    "packages/ui/test/sheet-focus.test.tsx",
+    "packages/ui/test/crime-markers.test.tsx",
+    "packages/ui/test/metro-layer-place.test.tsx",
+    "packages/ui/test/metro-map.test.tsx",
+    "packages/ui/test/wave2-hud.test.tsx"
+   ],
+   "key": "fcc24c4e738da42c",
+   "auto": {
+    "constant": "moveFocus",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

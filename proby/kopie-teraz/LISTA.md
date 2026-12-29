@@ -3,4 +3,4 @@
 - feat/adr0143-p4-koi-witryna: 60d845cc88c8ec15246a946fdd2b171bad900c9c, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
 - feat/adr0143-p3a3-malunek: 905a1f685d72c7d2cdc0678ff540b9b52055c7d8, worktree malunek, odtworzenie: git fetch <plik> feat/adr0143-p3a3-malunek:feat/adr0143-p3a3-malunek
 - feat/plecak-z-generatora: 18da3cce098056321be2543726ee040e60f52f4f, worktree plecak, odtworzenie: git fetch <plik> feat/plecak-z-generatora:feat/plecak-z-generatora
-- feat/narzedzia-tempo: 19a94036f71782a1f66f136f21fc824a3d013748, worktree tempo, odtworzenie: git fetch <plik> feat/narzedzia-tempo:feat/narzedzia-tempo
+- feat/narzedzia-tempo: 24af73337db864cea4fed35de1c23f4d92d90403, worktree tempo, odtworzenie: git fetch <plik> feat/narzedzia-tempo:feat/narzedzia-tempo

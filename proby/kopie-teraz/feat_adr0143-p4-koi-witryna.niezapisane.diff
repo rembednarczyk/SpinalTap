@@ -103,7 +103,7 @@ index ebae688f1..9626a4790 100644
    gl_FragColor = vec4(wetPack(min(light, vec3(7.0))), 1.0);
  }
 diff --git a/packages/engine/src/renderer/koi-sign-plan.ts b/packages/engine/src/renderer/koi-sign-plan.ts
-index c82602bdf..76c3e0dc2 100644
+index c82602bdf..c9ce06fc0 100644
 --- a/packages/engine/src/renderer/koi-sign-plan.ts
 +++ b/packages/engine/src/renderer/koi-sign-plan.ts
 @@ -4,12 +4,9 @@ import { MeshSink, type Rgba, type Vec, hexColor } from "./mesh-sink";
@@ -135,7 +135,7 @@ index c82602bdf..76c3e0dc2 100644
  const MITRE = 1.8;
  
 +/** A tube across, in its halves: to the side, out from the metal, and where in the texture. As deep as round glass is, so the letters keep their width as one walks up along the wall. */
-+const PROFILE: readonly (readonly [side: number, out: number, tex: number])[] = [[-1, 0, 0.06], [-0.7, 1.3, 0.32], [0, 1.75, 0.5], [0.7, 1.3, 0.68], [1, 0, 0.94]];
++const PROFILE: readonly (readonly [side: number, out: number, tex: number])[] = [[-1, 0, 0.06], [-0.7, 1.3, 0.3], [0, 1.75, 0.5], [0.7, 1.3, 0.7], [1, 0, 0.94]];
 +
  class Bench {
    readonly metal = new MeshSink();
@@ -285,7 +285,7 @@ index c82602bdf..76c3e0dc2 100644
 +  return b;
  };
 diff --git a/packages/engine/src/renderer/koi-sign.ts b/packages/engine/src/renderer/koi-sign.ts
-index 3cc3fb5e4..21166e3ab 100644
+index 3cc3fb5e4..d6a78c333 100644
 --- a/packages/engine/src/renderer/koi-sign.ts
 +++ b/packages/engine/src/renderer/koi-sign.ts
 @@ -4,22 +4,24 @@ import { marksScene } from "../npr/city-look";
@@ -307,14 +307,14 @@ index 3cc3fb5e4..21166e3ab 100644
  /** Neon Koi's sign over the street, not the neons in the bar. */
  export const isKoiSign = (v: Neon): boolean => v.label === "NEON KOI" && v.facing === "z+";
  
-+/** How much more it lights the wall right by it: far less than a plate does, or the letters drown in their own pink. */
-+const CLOSE = 0.5;
++/** Of what a plate of its size throws on the street and the wall, and of the more of it right by the plate: less, or the letters drown in their own pink. */
++const THROWN = { board: 0.65, close: 0.3 } as const;
 +/** How strong the halo round its tubes is (a plate's: 1): from 40 m the whole one lay over the wall between the letters. */
-+const HALO = 0.6;
++const HALO = 0.4;
 +
  /** The tubes' colours across them, from the edge to the core: the carp's coral and its pink. */
 -const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff2f86", "#ff6fae", "#ffe2f0"] } as const;
-+const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff4c9a", "#ffa0d0", "#fff0f8"] } as const;
++const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff4c9a", "#ffa4d2", "#ffe8f4"] } as const;
  
  const tubeTexture = (scene: Scene, name: string): DynamicTexture => {
    const [w, h] = [32, 32];
@@ -342,11 +342,11 @@ index 3cc3fb5e4..21166e3ab 100644
      blockers: [],
      casters: [],
 -    light: { position: { x: at.x, y: at.y, z: at.z + 1.2 }, color: v.color, range: 11, intensity: 0.55 },
-+    light: { position: { x: at.x, y: at.y, z: at.z + 1.2 }, color: v.color, range: 11, intensity: 0.55, close: CLOSE },
++    light: { position: { x: at.x, y: at.y, z: at.z + 1.2 }, color: v.color, range: 11, intensity: 0.55, thrown: THROWN },
    };
  };
 diff --git a/packages/engine/src/renderer/mapcity/neon-sources.ts b/packages/engine/src/renderer/mapcity/neon-sources.ts
-index 5ead422fa..a916ce28d 100644
+index 5ead422fa..690dd88b7 100644
 --- a/packages/engine/src/renderer/mapcity/neon-sources.ts
 +++ b/packages/engine/src/renderer/mapcity/neon-sources.ts
 @@ -216,7 +216,7 @@ export const shopPanes = (frames: readonly FacadeFrame[], countsOn: CountsOn): W
@@ -354,21 +354,23 @@ index 5ead422fa..a916ce28d 100644
  
  /** A sign or a lamp of the game's own on a wall ("RAMEN", "KLINIKA", "NEON KOI"): a board's sources along it, or a lamp's one; `light` is what it has for the point lights. */
 -export const propSources = (view: { readonly kind: string; readonly size?: { readonly x: number; readonly y: number; readonly z: number } }, light: { readonly position: { readonly x: number; readonly y: number; readonly z: number }; readonly color: string }, at: { readonly x: number; readonly z: number }): NeonSource[] => {
-+export const propSources = (view: { readonly kind: string; readonly size?: { readonly x: number; readonly y: number; readonly z: number } }, light: { readonly position: { readonly x: number; readonly y: number; readonly z: number }; readonly color: string; readonly close?: number }, at: { readonly x: number; readonly z: number }): NeonSource[] => {
++export const propSources = (view: { readonly kind: string; readonly size?: { readonly x: number; readonly y: number; readonly z: number } }, light: { readonly position: { readonly x: number; readonly y: number; readonly z: number }; readonly color: string; readonly thrown?: { readonly board: number; readonly close: number } }, at: { readonly x: number; readonly z: number }): NeonSource[] => {
    const color = [1, 3, 5].map((i) => parseInt(light.color.slice(i, i + 2), 16) / 255) as unknown as Colour;
    const { x, y, z } = light.position;
    if (view.kind !== "neon" || !view.size) return lampSources([{ x, y, z, color }]);
-@@ -231,7 +231,7 @@ export const propSources = (view: { readonly kind: string; readonly size?: { rea
+@@ -230,8 +230,8 @@ export const propSources = (view: { readonly kind: string; readonly size?: { rea
+   return Array.from({ length: nu * nv }, (_, i): NeonSource[] => {
      const along = (((i % nu) + 0.5) / nu - 0.5) * wide;
      const up = ((Math.floor(i / nu) + 0.5) / nv - 0.5) * view.size!.y;
-     const board: NeonSource = { x: at.x + n[0] * S.out - n[2] * along, y: y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power, reach: P.own.reach, n, by: "own" };
+-    const board: NeonSource = { x: at.x + n[0] * S.out - n[2] * along, y: y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power, reach: P.own.reach, n, by: "own" };
 -    return [board, { ...board, power: power * P.close.own, reach: P.close.reach }];
-+    return [board, { ...board, power: power * (light.close ?? P.close.own), reach: P.close.reach }];
++    const board: NeonSource = { x: at.x + n[0] * S.out - n[2] * along, y: y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power: power * (light.thrown?.board ?? 1), reach: P.own.reach, n, by: "own" };
++    return [board, { ...board, power: power * P.close.own * (light.thrown?.close ?? 1), reach: P.close.reach }];
    }).flat();
  };
  
 diff --git a/packages/engine/src/renderer/prop-views.ts b/packages/engine/src/renderer/prop-views.ts
-index 708298e56..b2fe38a2d 100644
+index 708298e56..a872dafc2 100644
 --- a/packages/engine/src/renderer/prop-views.ts
 +++ b/packages/engine/src/renderer/prop-views.ts
 @@ -335,7 +335,7 @@ export class PropViews {
@@ -376,12 +378,12 @@ index 708298e56..b2fe38a2d 100644
  
    /** A sign's or a lamp's light to the light in the air, and its board to the street that mirrors it (ADR-0143 P1d-2, P1c). */
 -  private giveLight(name: string, view: PropDescriptor, light: PointLightDef, at: Vector3): void {
-+  private giveLight(name: string, view: PropDescriptor, light: PointLightDef & { readonly close?: number }, at: Vector3): void {
++  private giveLight(name: string, view: PropDescriptor, light: NonNullable<PropView["light"]>, at: Vector3): void {
      const { neon, wet, cityLook } = this.deps.materials;
      neon.field?.give(name, propSources(view as Parameters<typeof propSources>[0], light, at));
      const pane = cityLook.wet ? signPane(view as Parameters<typeof signPane>[0], light, at) : null;
 diff --git a/packages/engine/src/renderer/props.ts b/packages/engine/src/renderer/props.ts
-index 83b40fa88..f87962111 100644
+index 83b40fa88..08e0de3bf 100644
 --- a/packages/engine/src/renderer/props.ts
 +++ b/packages/engine/src/renderer/props.ts
 @@ -14,7 +14,7 @@ export interface PropView {
@@ -389,7 +391,7 @@ index 83b40fa88..f87962111 100644
    /** Meshes that cast the moon shadow. */
    readonly casters: Mesh[];
 -  readonly light: { position: { x: number; y: number; z: number }; color: string; range: number; intensity: number } | null;
-+  readonly light: { position: { x: number; y: number; z: number }; color: string; range: number; intensity: number; /** Of a sign: how many times its strength more it lights the wall right by it (`NEON_POWER.close.own` when left out). */ close?: number } | null;
++  readonly light: { position: { x: number; y: number; z: number }; color: string; range: number; intensity: number; /** Of a sign: the shares it throws of a plate's light, over the street and right by it on the wall (all of both when left out). */ thrown?: { readonly board: number; readonly close: number } } | null;
  }
  
  export type Block = Extract<ViewDescriptor, { kind: "block" }>;
@@ -422,7 +424,7 @@ index f2c85f8e1..bce4dc345 100644
          expect(luma(mean(seen.map((s) => s.now))), `${bin} ${c}`).toBeGreaterThan(0.35);
        }
 diff --git a/packages/engine/test/koi-sign.test.ts b/packages/engine/test/koi-sign.test.ts
-index a7cb3579b..69f69205e 100644
+index a7cb3579b..719ac33b6 100644
 --- a/packages/engine/test/koi-sign.test.ts
 +++ b/packages/engine/test/koi-sign.test.ts
 @@ -7,19 +7,19 @@ import type { ToonMaterials } from "../src/npr/toon-material";
@@ -430,10 +432,9 @@ index a7cb3579b..69f69205e 100644
  import type { RendererOptions } from "../src/renderer/babylon-renderer";
  import { buildKoiSign, isKoiSign } from "../src/renderer/koi-sign";
 -import { type KoiSignLook, type KoiSignPlan, TUBE_ROW, planKoiSign } from "../src/renderer/koi-sign-plan";
--import { buildNeon } from "../src/renderer/props";
 +import { TUBE_ROW, planKoiSign } from "../src/renderer/koi-sign-plan";
 +import { propSources } from "../src/renderer/mapcity/neon-sources";
-+import { type PropView, buildNeon } from "../src/renderer/props";
+ import { buildNeon } from "../src/renderer/props";
  import type { Stage } from "../src/renderer/stage";
  import { find, front, near } from "./facade2077-mesh";
  import { nullRenderer } from "./fixtures/null-renderer";
@@ -563,7 +564,16 @@ index a7cb3579b..69f69205e 100644
      }
      expect(Math.min(...wide)).toBeCloseTo(1, 2);
      expect(Math.max(...wide)).toBeCloseTo(1.8, 2);
-@@ -207,20 +210,24 @@ describe("the sign in the game", () => {
+@@ -189,7 +192,7 @@ describe("the sign in the game", () => {
+     const paint = scene.getTextureByName("e7-tex");
+     expect(paint).not.toBeNull();
+     expect([mat.emissiveTexture, mat.diffuseTexture]).toEqual([paint, paint]);
+-    expect([mat.disableLighting, mat.backFaceCulling, mat.emissiveColor.asArray()]).toEqual([true, false, [1, 1, 1]]);
++    expect([mat.disableLighting, mat.backFaceCulling, mat.emissiveColor.asArray()]).toEqual([true, false, [0.4, 0.4, 0.4]]);
+   });
+ 
+   it("is Neon Koi's over the street, not the bar's own neon nor another's sign", () => {
+@@ -207,20 +210,25 @@ describe("the sign in the game", () => {
      expect(z(tubes!)[0]).toBeGreaterThan(KOI_SITE.front + 0.3);
    });
  
@@ -578,21 +588,22 @@ index a7cb3579b..69f69205e 100644
    });
  
 -  it("lights the street as the plate did", () => {
-+  it("lights the street as the plate did, and the wall right by it half as much", () => {
++  it("lights the street and the wall in the plate's colour and place, 0.65 of it, and 0.3 of the more right by it", () => {
      const r = nullRenderer({ look: FULL });
      const { stage, materials } = r as unknown as { stage: Stage; materials: never };
      const at = new Vector3(prop.center.x, prop.center.y, prop.center.z);
      const sign = buildKoiSign(stage.scene, materials, "sign", plate, at);
 -    expect(sign.light).toEqual(buildNeon(stage.scene, "plate", plate, at).light);
-+    expect(sign.light).toEqual({ ...buildNeon(stage.scene, "plate", plate, at).light, close: 0.9 });
-+    const close = (light: PropView["light"]): number[] => propSources(plate, light!, at).filter((s) => s.reach < 5).map((s) => s.power);
-+    const plain = close({ ...sign.light!, close: undefined });
-+    expect(plain.length).toBeGreaterThan(2);
-+    close(sign.light).forEach((power, i) => expect(power / plain[i]!).toBeCloseTo(0.5, 6));
++    const { thrown, ...light } = sign.light!;
++    expect(light).toEqual(buildNeon(stage.scene, "plate", plate, at).light);
++    const [own, whole] = [propSources(plate, sign.light!, at), propSources(plate, light, at)];
++    expect(whole.length).toBeGreaterThan(5);
++    own.forEach((s, i) => expect({ ...s, power: s.power / whole[i]!.power }).toEqual({ ...whole[i]!, power: expect.closeTo(s.reach < 5 ? 0.3 : 0.65, 6) }));
++    expect(thrown).toBeDefined();
      expect(sign.glowing.map((m) => m.name)).toEqual(["sign-tubes"]);
    });
  
-@@ -250,7 +257,7 @@ describe("the sign in the game", () => {
+@@ -250,7 +258,7 @@ describe("the sign in the game", () => {
        expect(share(2), row).toBeLessThan(0.38);
        expect(share(0), row).toBeGreaterThan(0.3);
        expect(share(0), row).toBeLessThan(0.45);

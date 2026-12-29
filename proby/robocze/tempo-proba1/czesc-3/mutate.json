@@ -1,0 +1,482 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8ea14899e40718cd6a73b54f959e4896ffc12545",
+ "baseline": {
+  "files": 40,
+  "tests": 289,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "autosave-controller.ts:140 warunek",
+   "file": "packages/app/src/controllers/autosave-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 38,
+    "tests": 111,
+    "failedFiles": [
+     "packages/app/test/broken-step-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/broken-step-session.test.ts > the autosave after a step cut short writes nothing over the last whole game, by the interval nor as the page hides, and says so once per interval: AssertionError: expected 293 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 111,
+   "tests": [
+    "packages/app/test/autosave-retry.test.ts",
+    "packages/app/test/save-refused-session.test.ts",
+    "packages/app/test/autosave.test.ts",
+    "packages/app/test/broken-step-session.test.ts",
+    "packages/app/test/capsule-room.test.ts",
+    "packages/app/test/death-save.test.ts",
+    "packages/app/test/interior-autosave.test.ts",
+    "packages/app/test/save-crowd-calm.test.ts",
+    "packages/app/test/save-midair.test.ts",
+    "packages/app/test/save-takedown.test.ts",
+    "packages/app/test/w3-hall-session.test.ts",
+    "packages/app/test/session-parts.test.ts",
+    "packages/app/test/controllers.test.ts",
+    "packages/app/test/hints.test.ts",
+    "packages/app/test/prompt-refusal-ui.test.tsx",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "packages/app/test/wave2-session.test.ts",
+    "packages/sim/test/contract-hooks.test.ts",
+    "packages/sim/test/corpse-loot.test.ts",
+    "packages/sim/test/doors.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/loot.test.ts",
+    "packages/sim/test/m1.test.ts",
+    "packages/sim/test/m4-contracts.test.ts",
+    "packages/sim/test/metro-platform.test.ts",
+    "packages/sim/test/metro.test.ts",
+    "packages/sim/test/reputation-tiers.test.ts",
+    "packages/sim/test/reputation.test.ts",
+    "packages/sim/test/schedule.test.ts",
+    "packages/sim/test/simulation.test.ts",
+    "packages/sim/test/takedown-grab.test.ts",
+    "packages/sim/test/takedown.test.ts",
+    "packages/sim/test/trade.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/sim/test/w5-street-life.test.ts"
+   ],
+   "key": "8ca6d0f08de131bd",
+   "auto": {
+    "constant": "AutosaveController",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "crash-watch.ts:64 argument",
+   "file": "packages/app/src/crash-watch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 35,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/app/test/crash-watch.test.ts",
+    "packages/app/test/frame-guard.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/frame-mend.test.ts",
+    "packages/app/test/game-stop.test.tsx"
+   ],
+   "key": "28e1997ceba15953",
+   "auto": {
+    "constant": "crashNotice",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "frame-guard.ts:53 warunek",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/frame-mend.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-mend.test.ts > the picture after an error in the middle of it is drawn from her camera again, with the scene's own uniforms, tone, pass and target: AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts",
+    "packages/app/test/frame-mend.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "5effb4054b770b59",
+   "auto": {
+    "constant": "guardFrames",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "frame-guard.ts:64 wywołanie",
+   "file": "packages/app/src/frame-guard.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 30,
+    "failedFiles": [
+     "packages/app/test/frame-guard.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-guard.test.ts > guardFrames mends the picture after a frame that threw, and after no other; one that will not be mended is told of too: AssertionError: expected { at: 1000112, error: null, …(5) } to match object { mended: 2, drawn: 5, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/frame-guard.test.ts",
+    "packages/app/test/frame-mend.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "1fa8b05452cfa0fe",
+   "auto": {
+    "constant": "guardFrames",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "frame-mend.ts:27 wywołanie",
+   "file": "packages/app/src/frame-mend.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/frame-mend.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-mend.test.ts > the picture after an error in the middle of it is drawn from her camera again, with the scene's own uniforms, tone, pass and target: AssertionError: expected { camera: 'lamp', …(4) } to deeply equal { camera: 'eye', …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/frame-mend.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "b64da4b488f58d73",
+   "auto": {
+    "constant": "pictureKeeper",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "game-stop.ts:43 wywołanie",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/frame-mend.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-mend.test.ts > the picture after an error in the middle of it is drawn from her camera again, with the scene's own uniforms, tone, pass and target: AssertionError: expected { camera: 'lamp', …(4) } to deeply equal { camera: 'eye', …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/frame-mend.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "190c23ae3963af80",
+   "auto": {
+    "constant": "runFrames",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "game-stop.ts:59 wywołanie",
+   "file": "packages/app/src/game-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 21,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > an error in every frame the pad: an arrow comes to the button and A presses it, what was pressed in play does not: AssertionError: expected <body><div>…(1)</div></body> to be <button type=\"button\" …(1)></button> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/app/test/frame-mend.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "d1bd52a59c527301",
+   "auto": {
+    "constant": "runFrames",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "hotkeys.ts:67 warunek",
+   "file": "packages/app/src/hotkeys.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 36,
+    "failedFiles": [
+     "packages/app/test/hotkeys.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/hotkeys.test.ts > bindHotkeys pauses when the pointer is lost in play, not when it is taken, out of play or in the reference frame: AssertionError: expected [ 'pause', 'pause' ] to deeply equal [ 'pause' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/app/test/breach-keys-session.test.tsx",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/hotkeys.test.ts",
+    "packages/app/test/key-conflicts-ui.test.tsx",
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "60c76c2cec4ec1ed",
+   "auto": {
+    "constant": "bindHotkeys",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "autosave.ts:22 wywołanie",
+   "file": "packages/app/src/presenters/autosave.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 28,
+    "tests": 36,
+    "failedFiles": [
+     "packages/app/test/broken-step-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/broken-step-session.test.ts > the autosave after a step cut short writes nothing over the last whole game, by the interval nor as the page hides, and says so once per interval: AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/app/test/session-parts.test.ts",
+    "packages/app/test/broken-step-session.test.ts",
+    "packages/app/test/controllers.test.ts",
+    "packages/app/test/hints.test.ts",
+    "packages/app/test/prompt-refusal-ui.test.tsx",
+    "packages/app/test/recall-partner.test.ts",
+    "packages/app/test/wake-session.test.ts",
+    "packages/app/test/wave2-session.test.ts",
+    "packages/sim/test/contract-hooks.test.ts",
+    "packages/sim/test/corpse-loot.test.ts",
+    "packages/sim/test/doors.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/interrupted-scene.test.ts",
+    "packages/sim/test/loot.test.ts",
+    "packages/sim/test/m1.test.ts",
+    "packages/sim/test/m4-contracts.test.ts",
+    "packages/sim/test/metro-platform.test.ts",
+    "packages/sim/test/metro.test.ts",
+    "packages/sim/test/reputation-tiers.test.ts",
+    "packages/sim/test/reputation.test.ts",
+    "packages/sim/test/schedule.test.ts",
+    "packages/sim/test/simulation.test.ts",
+    "packages/sim/test/takedown-grab.test.ts",
+    "packages/sim/test/takedown.test.ts",
+    "packages/sim/test/trade.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/sim/test/w5-street-life.test.ts"
+   ],
+   "key": "deb138328ddfa0ca",
+   "auto": {
+    "constant": "autosaveView",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "contract-card.tsx:165 warunek 2",
+   "file": "packages/ui/src/hud/contract-card.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 40,
+    "tests": 299,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 50,
+   "tests": [
+    "packages/app/test/key-conflicts-ui.test.tsx",
+    "packages/app/test/prompt-refusal-ui.test.tsx",
+    "packages/ui/test/attributes-sheet.test.tsx",
+    "packages/ui/test/body-hold-prompt.test.tsx",
+    "packages/ui/test/character-screen-fit.test.tsx",
+    "packages/ui/test/character-screen.test.tsx",
+    "packages/ui/test/character-textures.test.tsx",
+    "packages/ui/test/credits.test.tsx",
+    "packages/ui/test/cyberdeck.test.tsx",
+    "packages/ui/test/debrief-over-dialogue.test.tsx",
+    "packages/ui/test/debrief-time.test.tsx",
+    "packages/ui/test/debrief-zone.test.tsx",
+    "packages/ui/test/dialogue-lines.test.tsx",
+    "packages/ui/test/dialogue-wheel.test.tsx",
+    "packages/ui/test/difficulty.test.tsx",
+    "packages/ui/test/end-screen.test.tsx",
+    "packages/ui/test/focus-trap.test.tsx",
+    "packages/ui/test/ghost-click.test.tsx",
+    "packages/ui/test/gps-map.test.tsx",
+    "packages/ui/test/graphics-effects.test.tsx",
+    "packages/ui/test/hud-key-locale.test.tsx",
+    "packages/ui/test/i18n-domain.test.tsx",
+    "packages/ui/test/i18n-trade.test.tsx",
+    "packages/ui/test/i18n.test.tsx",
+    "packages/ui/test/inventory-health.test.tsx",
+    "packages/ui/test/inventory-key-items.test.tsx",
+    "packages/ui/test/item-icons.test.tsx",
+    "packages/ui/test/item-level.test.tsx",
+    "packages/ui/test/journal-map-settings.test.tsx",
+    "packages/ui/test/loading-screen.test.tsx",
+    "packages/ui/test/minimap-floors.test.tsx",
+    "packages/ui/test/over-pool-hud.test.tsx",
+    "packages/ui/test/pad-breach.test.tsx",
+    "packages/ui/test/pad-dialogue-wheel.test.tsx",
+    "packages/ui/test/pad-menu-nav.test.tsx",
+    "packages/ui/test/pad-panels.test.tsx",
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-settings.test.tsx",
+    "packages/ui/test/pad-windows.test.tsx",
+    "packages/ui/test/perks-path.test.tsx"
+   ],
+   "key": "e716ea298a985ea2",
+   "auto": {
+    "constant": "DebriefCard",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "use-screen-nav.ts:195 warunek",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 117,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/ui/test/pad-menu-nav.test.tsx",
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-scroll.test.ts",
+    "packages/ui/test/breach.test.tsx",
+    "packages/ui/test/i18n-world.test.tsx",
+    "packages/ui/test/number-locale.test.tsx",
+    "packages/ui/test/shop-quantity.test.ts",
+    "packages/ui/test/sheet-focus.test.tsx",
+    "packages/ui/test/crime-markers.test.tsx",
+    "packages/ui/test/metro-layer-place.test.tsx",
+    "packages/ui/test/metro-map.test.tsx",
+    "packages/ui/test/wave2-hud.test.tsx"
+   ],
+   "key": "67e3cc8a755d21a7",
+   "auto": {
+    "constant": "moveFocus",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "use-screen-nav.ts:210 warunek",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 117,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/ui/test/pad-menu-nav.test.tsx",
+    "packages/ui/test/pad-rows.test.tsx",
+    "packages/ui/test/pad-scroll.test.ts",
+    "packages/ui/test/breach.test.tsx",
+    "packages/ui/test/i18n-world.test.tsx",
+    "packages/ui/test/number-locale.test.tsx",
+    "packages/ui/test/shop-quantity.test.ts",
+    "packages/ui/test/sheet-focus.test.tsx",
+    "packages/ui/test/crime-markers.test.tsx",
+    "packages/ui/test/metro-layer-place.test.tsx",
+    "packages/ui/test/metro-map.test.tsx",
+    "packages/ui/test/wave2-hud.test.tsx"
+   ],
+   "key": "ac1007851bd4512d",
+   "auto": {
+    "constant": "moveFocus",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}
