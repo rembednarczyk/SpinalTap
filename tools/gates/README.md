@@ -14,7 +14,7 @@ pnpm gates --wait <katalog> [--timeout <s>]
 | `lint` | `eslint .` jak `pnpm lint`, z pamięcią ESLint (`checker-cli.ts lint`, niżej) | nie |
 | `depcheck` | `pnpm depcheck` | nie |
 | `code-health` | `pnpm exec vitest run tools/code-health` | nie |
-| `test:related` | `pnpm test:related` (testy zależne od zmiany wobec `origin/main`) | nie |
+| `test:related` | `pnpm test:related` (testy zależne od zmiany wobec `origin/main`, według zapisanego czasu, z testami czytającymi zmieniony katalog) | nie |
 | `test:rerun` | `pnpm test:rerun <pakiety>`, tylko z `--pelne` albo `--only test:rerun` (ADR-0122 P20: pełne testy pakietów idą w CI) | tak |
 | `hashes:check` | `pnpm hashes:check` | sam, tylko gdy uruchamia testy (drzewo spoza pamięci) |
 | `build` | `pnpm build --outDir <out>/dist --emptyOutDir`, potem usuwa ten katalog (zasady agentów). `packages/app/dist` zostaje nietknięty, bo z niego serwuje podgląd e2e puszczone obok (G-1535). `--keep-dist` buduje do `packages/app/dist` jak CI i go zostawia dla e2e autora | tak |
