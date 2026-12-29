@@ -1,0 +1,105 @@
+{
+ "spec": "docs/mutacje/plecak-gra.json",
+ "ref": "HEAD",
+ "sha": "c261c895d754c5b314c88822ee442d6a8c1ab763",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "materiał postaci",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure hangs on the skeleton and at the place of the skin, by four bones a point, not to be clicked: AssertionError: expected [ 'toon-imp', …(3) ] to deeply equal [ 'toon-imp', 'pack', '#FFFFFF', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "c253d90ce0423cc1"
+  },
+  {
+   "name": "bez obrazka na plecaku",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure hangs on the skeleton and at the place of the skin, by four bones a point, not to be clicked: AssertionError: expected [ 'toon-imp', 'pack', '#FFFFFF', '-' ] to deeply equal [ 'toon-imp', 'pack', '#FFFFFF', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "4950ff1d88165c73"
+  },
+  {
+   "name": "kolor podstawowy nie z pliku",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure hangs on the skeleton and at the place of the skin, by four bones a point, not to be clicked: AssertionError: expected [ 'toon-imp', 'pack', '#808080', …(1) ] to deeply equal [ 'toon-imp', 'pack', '#FFFFFF', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts"
+   ],
+   "key": "b49ccfcbaa910922"
+  },
+  {
+   "name": "wadliwy plik KTX2 bez powrotu do zwykłego",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "failedFiles": [
+     "packages/engine/test/model-ktx2.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-ktx2.test.ts > the backpack from the compressed file (G-2149) is today's, picture and all, when the loader refuses the compressed one: AssertionError: expected [ './garments/ktx2/backpack.glb' ] to deeply equal [ Array(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/model-ktx2.test.ts"
+   ],
+   "key": "d662bcdc09c28184"
+  }
+ ],
+ "stopped": null
+}

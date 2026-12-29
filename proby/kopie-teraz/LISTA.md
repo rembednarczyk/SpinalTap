@@ -2,5 +2,5 @@
 - fix/interfejs-po-bledzie: 8a157079b487d7c5ad03c451594a77e602640852, worktree interfejs, odtworzenie: git fetch <plik> fix/interfejs-po-bledzie:fix/interfejs-po-bledzie
 - feat/adr0143-p4-koi-witryna: ba2e4d2850f2a7e94c160116ed4d9e253462e559, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
 - fix/radiowoz-kraweznik: d6b7c426ba42368ca7466c5b873914dbc314155f, worktree kraweznik, odtworzenie: git fetch <plik> fix/radiowoz-kraweznik:fix/radiowoz-kraweznik
-- feat/plecak-z-generatora: 2f3a91b991b415a94c1b5e1ac19c52e6f8217593, worktree plecak, odtworzenie: git fetch <plik> feat/plecak-z-generatora:feat/plecak-z-generatora
+- feat/plecak-z-generatora: c261c895d754c5b314c88822ee442d6a8c1ab763, worktree plecak, odtworzenie: git fetch <plik> feat/plecak-z-generatora:feat/plecak-z-generatora
 - feat/narzedzia-tempo: ccc80c8d84e1c5908d71b6d585c2b6211ba09dff, worktree tempo, odtworzenie: git fetch <plik> feat/narzedzia-tempo:feat/narzedzia-tempo

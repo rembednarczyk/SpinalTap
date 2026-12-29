@@ -31,7 +31,7 @@ Celem nocą było 1,6. Z różem w docelowym zakresie (0,22-0,25) się nie da: �
 - `koi-pond.test.ts` i `koi-sign.test.ts`: 45 testów, zielone po scaleniu z main.
 - Mutacje `docs/mutacje/koi-witryna.json` z `--auto-progi`, maszyny GitHuba: 171 z 171 zgodnych (`/tmp/claude-0/s/999399459739/scratchpad/koi-kol-mut1/mutate.txt`). Powrót do jasnego rdzenia albo środka liter pada w teście.
 - Zamknięte luki z kontroli kodu: rozstaw karpi, ich głębia przy skosie, karp na szyldzie zwrócony nosem do napisu, łuski przed blachą, zegar akwarium.
-- @@BRAMKI@@
+- `pnpm gates` po scaleniu: hashe i build zielone na 47e6266ba, typecheck, lint, depcheck, code-health i testy powiązane na ba2e4d285. Między nimi zmieniła się tylko jedna linia testu, bo lint wskazał w niej zbędną wartość.
 
 ## Nie sprawdzone
 - telefon i komputer z prawdziwą kartą graficzną

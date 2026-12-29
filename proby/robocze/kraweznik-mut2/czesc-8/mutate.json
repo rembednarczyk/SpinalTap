@@ -1,0 +1,153 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "d6b7c426ba42368ca7466c5b873914dbc314155f",
+ "baseline": {
+  "files": 2,
+  "tests": 21,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2186: FOLD.past 2 na 6",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/sim/test/police-turn-back.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-back.test.ts > a unit on a call where its way turns back at a point (G-2186) only there: 0.5 m short of it to 2 m past it, and at a point it turns back at by more than 120 degrees: AssertionError: expected [ true, true ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/police-turn-back.test.ts"
+   ],
+   "key": "9f15edc455ae8e6d"
+  },
+  {
+   "name": "G-2186: cel w punkcie także na nim",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/sim/test/police-turn-back.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-back.test.ts > a unit on a call where its way turns back at a point (G-2186) turns on the spot, within 2 m of its lane and of its end, and drives on, 20 m in and out in 18 s: AssertionError: expected 40 to be greater than or equal to 60"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn-back.test.ts"
+   ],
+   "key": "c41c6a7d00394f82"
+  },
+  {
+   "name": "G-2188: TOUCH 0.15 na 0.45",
+   "file": "packages/sim/src/world/police-solids.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/police-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-solids.test.ts > the room a unit's car keeps from what stands by its way (G-2188) goes by one 0.15 m off its side on its line, keeps over for one nearer: as little as leaves it 0.3 m: AssertionError: expected -0.2 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "b2a5ddf616927b0a"
+  },
+  {
+   "name": "G-2188: APART 0.2 na 0.6",
+   "file": "packages/sim/src/world/police-solids.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/sim/test/police-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-solids.test.ts > the room a unit's car keeps from what stands by its way (G-2188) reads the whole of its outline: a post before its nose or by its tail, none past them: AssertionError: expected +0 not to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "4626f66680168589"
+  },
+  {
+   "name": "G-2188: bez szybkiej drogi (równoważna, tylko koszt)",
+   "file": "packages/sim/src/world/police-solids.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "843f5c871ef740cb"
+  },
+  {
+   "name": "G-2188: REACH 3.5 na 10.5 (więcej płotów w komórce, tylko koszt)",
+   "file": "packages/sim/src/content/barrier-index.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "dadbcf28139fbb48"
+  }
+ ],
+ "stopped": null
+}
