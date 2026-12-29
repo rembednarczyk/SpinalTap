@@ -87,6 +87,18 @@ describe("characters that come into the streets (G-2249)", () => {
     expect(draw()).toEqual([13]);
   });
 
+  it("near is near the player, wherever she is", () => {
+    const { add, draw, player } = street();
+    player.position = player.prevPosition = { x: 300, y: 0, z: -90 };
+    draw();
+    add(10, 270, place(270, -90));
+    add(11, 300, place(300, -60));
+    add(12, 0);
+    add(13, 300, place(300, -40));
+    expect(draw().sort()).toEqual([10, 11]);
+    expect([draw(), draw()]).toEqual([[13], [12]]);
+  });
+
   it.each([
     ["roused", { ai: { alerted: true } }],
     ["in a fight", { combatant: { engaged: true, holstered: false } }],
