@@ -1,0 +1,35 @@
+diff --git a/packages/sim/src/content/lublin/terrain.ts b/packages/sim/src/content/lublin/terrain.ts
+index 9984ca946..3e390999f 100644
+--- a/packages/sim/src/content/lublin/terrain.ts
++++ b/packages/sim/src/content/lublin/terrain.ts
+@@ -2,6 +2,7 @@ import { type BlockStyle, type TerrainGrid, type Vec3, terrainHeightAt } from "@
+ import type { StaticProp } from "../builders";
+ import { lazyArray, lazyHeight, lazyMap } from "../lazy";
+ import { breakGrid } from "./breaklines";
++import { CASTLE_RAMPS } from "./castle-stairs";
+ import { chunkTerrain } from "./chunk-terrain";
+ import { FLIGHT_CELL, type GroundRect, type Pad, type Ramp, STEPS_CELL, flightGrid, refineGrid, shapeGrid } from "./shape";
+ import { bridgeDeckAt, deckGroundAt } from "./decks";
+@@ -46,7 +47,8 @@ export const siteGrid = (g: TerrainGrid, pads: readonly Pad[] = DIG_PADS): Terra
+  * stitched (G-748): each grid's points by a coarser neighbour take its surface, so the chunks'
+  * terrain meets there. The building sites' digs are laid with the flights' ramps, on a grid
+  * refined under them (`siteGrid`). The steps under retaining walls (`breaklines.ts`, T-351) are
+- * laid after them, on a grid refined to `BREAK_CELL`, with the flights between the walls.
++ * laid after them, on a grid refined to `BREAK_CELL`, with the flights between the walls. The castle's
++ * stairs (`CASTLE_RAMPS`, G-849) go with the flights' ramps: level landings and even flights.
+  */
+ export const laidGrid = (c: { readonly terrain: TerrainGrid; readonly bounds: GroundRect }): TerrainGrid => laidWith(c, rampsNear(c.bounds), flightRampsNear(c.bounds));
+ 
+@@ -54,8 +56,10 @@ export const laidGrid = (c: { readonly terrain: TerrainGrid; readonly bounds: Gr
+  * `laidGrid` with the ramps given (`RAMPS` and `FLIGHT_RAMPS` over the whole map, the pass before
+  * ADR-0115 B3b; the chunk's own take those of the items near it, the same at every point).
+  */
+-export const laidWith = (c: { readonly terrain: TerrainGrid }, ramps: readonly Ramp[], flights: readonly Ramp[]): TerrainGrid =>
+-  breakGrid(shapeGrid(flightGrid(siteGrid(shapeGrid(w3Grid(c.terrain), PADS, ramps)), flights, STEPS_CELL), DIG_PADS, flights));
++export const laidWith = (c: { readonly terrain: TerrainGrid }, ramps: readonly Ramp[], flights: readonly Ramp[]): TerrainGrid => {
++  const onSteps = [...flights, ...CASTLE_RAMPS];
++  return breakGrid(shapeGrid(flightGrid(siteGrid(shapeGrid(w3Grid(c.terrain), PADS, ramps)), onSteps, STEPS_CELL), DIG_PADS, onSteps));
++};
+ 
+ /** A steep way laid at the heights baked with it (ADR-0115 B3c6d1e), or null where the terrain lets a walker up it. */
+ const bakedWay = (w: SteepWay): WayRamp | null => {

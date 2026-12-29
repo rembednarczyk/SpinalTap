@@ -1,0 +1,32 @@
+diff --git a/tools/animations/src/porownaj/film/film.ts b/tools/animations/src/porownaj/film/film.ts
+index 5d3b344fd..1987030df 100644
+--- a/tools/animations/src/porownaj/film/film.ts
++++ b/tools/animations/src/porownaj/film/film.ts
+@@ -37,7 +37,7 @@ const shoot = async (column: string): Promise<void> => {
+     const page = await browser.newPage({ viewport: { width: 800, height: 760 } });
+     page.on("pageerror", (e) => console.error(`błąd strony: ${e.message}`));
+     page.on("console", (m) => m.type() === "error" && console.error(m.text().slice(0, 300)));
+-    await page.goto(`${server.url}/?quality=${values.jakosc}${column === "dzis" ? "&ruch=dawny" : ""}`);
++    await page.goto(`${server.url}/?quality=${values.jakosc}${column === "dzis" ? "&ruch=dawny" : ""}${process.env.UBIOR ? `&ubior=${process.env.UBIOR}` : ""}`);
+     await page.waitForFunction(() => window.ruch !== undefined, null, { timeout: 90_000 });
+     const url = (i: number): string => `${server.url}/plik/${i}/x.fbx`;
+     const { heroine } = JSON.parse(readFileSync(join(PUBLIC, "models/manifest.json"), "utf8")) as { heroine: { url: string } };
+diff --git a/tools/animations/src/porownaj/film/page/main.ts b/tools/animations/src/porownaj/film/page/main.ts
+index 62910925e..57008e636 100644
+--- a/tools/animations/src/porownaj/film/page/main.ts
++++ b/tools/animations/src/porownaj/film/page/main.ts
+@@ -1,3 +1,4 @@
++import { GARMENT_CATALOG } from "../../../../../../packages/core/src/index.ts";
+ /**
+  * The page of the film of the trial (G-2252): the game's renderer plays the takes, as today or with every bone (as today `?ruch=dawny`), or
+  * three.js the original, X Bot under the same clip at the same moment (`?oryginal`). `film.ts` drives it through `window.ruch`.
+@@ -52,7 +53,8 @@ const game = async (heroine: { readonly url: string }) => {
+     let z = -(take.before + shot.from) * (take.doing(-1).speed ?? 0);
+     const at = (t: number): Transform => ({ position: { x: 0, y: 0, z }, yaw: 0, pitch: 0, speed: 0, ...take.doing(t, rigOf(id)) }) as Transform;
+     renderer.spawn(id, { kind: "heroine" }, at(-take.before));
+-    renderer.setAppearance(id, take.fists ? FISTS : UNARMED);
++    const wear = (GARMENT_CATALOG as unknown as Record<string, { look: never }>)[new URLSearchParams(location.search).get("ubior") ?? ""];
++    renderer.setAppearance(id, take.fists ? FISTS : wear ? { ...UNARMED, garments: { torso: wear.look } } : UNARMED);
+     await patiently("model", () => renderer.stats.modelsLoading === 0);
+     const rig = rigOf(id);
+     if (!take.fists) setWeaponDrawn(rig, false, true);

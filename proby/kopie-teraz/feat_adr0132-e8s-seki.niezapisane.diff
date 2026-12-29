@@ -1,0 +1,197 @@
+diff --git a/tools/blender/characters/chars/seki/seki-obraz.vrm b/tools/blender/characters/chars/seki/seki-obraz.vrm
+index be5d8df91..4248203c5 100644
+Binary files a/tools/blender/characters/chars/seki/seki-obraz.vrm and b/tools/blender/characters/chars/seki/seki-obraz.vrm differ
+diff --git a/tools/blender/characters/seki/build.py b/tools/blender/characters/seki/build.py
+index e42c8c0da..7e51a618d 100644
+--- a/tools/blender/characters/seki/build.py
++++ b/tools/blender/characters/seki/build.py
+@@ -16,6 +16,7 @@ import hairdo  # noqa: E402
+ import implants  # noqa: E402
+ import legs  # noqa: E402
+ import lighter  # noqa: E402
++import merged  # noqa: E402
+ import shape  # noqa: E402
+ 
+ BASE = os.path.join(HERE, '..', 'chars', 'seki', 'baza.vrm')
+@@ -44,10 +45,11 @@ def main():
+     figure = built()
+     colours.cloth(figure)
+     lighter.lighter(figure)
++    merged.merged(figure)
+     if not a.surowe:
+         colours.filmed(figure)
+     size = figure.save(a.out)
+-    print(f'{a.out}: {size / 2 ** 20:.2f} MiB, {sum(figure.triangles().values())} trójkątów, {len(figure.parts)} materiałów', figure.triangles())
++    print(f'{a.out}: {size / 2 ** 20:.2f} MiB, {sum(figure.triangles().values())} trójkątów, {len({p.name for p in figure.parts.values()})} materiałów', figure.triangles())
+ 
+ 
+ if __name__ == '__main__':
+diff --git a/tools/blender/characters/seki/colours.py b/tools/blender/characters/seki/colours.py
+index 4f8300b12..cd06fbdbb 100644
+--- a/tools/blender/characters/seki/colours.py
++++ b/tools/blender/characters/seki/colours.py
+@@ -7,16 +7,24 @@ import paint
+ # The jacket's old blue by its brightness, and the drawing's violet for it.
+ BLUE = (0, 30, 45, 70, 100, 160)
+ VIOLET = ((20, 48, 58, 102, 140, 190), (19, 46, 54, 92, 130, 182), (26, 60, 72, 120, 162, 205))
++SHADED = 1.14  # the player looks at her back in the shade more often than in the sun: the drawing's colours there
+ 
+ 
+ def cloth(figure):
+     for name, part in figure.parts.items():
++        if 'Shoes' in name:  # its picture is the knee pads' too
++            a = np.asarray(part.image).astype(float)
++            lit = Image.fromarray(np.concatenate([a[..., :3] * SHADED, a[..., 3:]], -1).clip(0, 255).round().astype(np.uint8), 'RGBA' if a.shape[2] == 4 else 'RGB')
++            for other in figure.parts.values():
++                if other.image is part.image and other is not part:
++                    other.image = lit
++            part.image = lit
+         if 'Tops' not in name and 'Accessory_01' not in name and 'Bottoms' not in name:
+             continue
+         a = np.asarray(part.image).astype(float)
+         c = a[..., :3]
+         if 'Bottoms' in name:
+-            c = c * (1.10, 1.13, 1.10)
++            c = c * (1.25, 1.28, 1.25)
+         else:
+             blue = ((c[..., 2] - c[..., 0]) / 14).clip(0, 1)[..., None]
+             grey = c.mean(-1)
+diff --git a/tools/blender/characters/seki/facework.py b/tools/blender/characters/seki/facework.py
+index 2f2095636..fe0e173a8 100644
+--- a/tools/blender/characters/seki/facework.py
++++ b/tools/blender/characters/seki/facework.py
+@@ -13,6 +13,7 @@ IRIS, IRIS_AT = .0096, np.array([.0388, 1.4515])
+ BROW = ([.010, .016, .030, .046, .060, .070, .078], [1.4612, 1.4630, 1.4692, 1.4748, 1.4768, 1.4748, 1.4710])
+ BROW_THICK = ([.010, .015, .020, .034, .050, .064, .070], [.0003, .0024, .0034, .0034, .0026, .0009, .0001])
+ SKIN = np.array([243, 203, 174]) / np.array([248, 224, 208])
++INSIDE = .50, .46, .46
+ INK, LASH, LIP, LIP_DARK = '#20253a', '#1d1a22', '#dba692', '#a8685c'
+ 
+ 
+@@ -73,6 +74,7 @@ def painted(figure):
+         c = over.Canvas(q)
+         c.a[..., :3] *= SKIN
+         if q is face:
++            c.a[:int(.17 * len(c.a)), int(.859 * len(c.a)):, :3] *= INSIDE  # teeth and tongue: no shadow reaches them in the game
+             x, y, front = np.abs(c.p[:, 0]), c.p[:, 1], c.p[:, 2] < -.05
+             lip = front & (x < .023) & (y > 1.372) & (y < 1.396) & (c.colour[:, 0] - c.colour[:, 1] > 66)
+             c.lay(lip, rgb(LIP))
+diff --git a/tools/blender/characters/seki/hairdo.py b/tools/blender/characters/seki/hairdo.py
+index c75b414d1..b2b554e91 100644
+--- a/tools/blender/characters/seki/hairdo.py
++++ b/tools/blender/characters/seki/hairdo.py
+@@ -51,7 +51,8 @@ def path(angle, end, lift=0., flick=0., rows=ROWS, start=.03, tuck=0., full=0.):
+ 
+ 
+ def lock(angle, wide, end, lift, flick=0., point=.35, lean=0., tuck=0., start=.03, bulge=.0035, full=0., seed=0):
+-    """`wide`: metres across at its widest; `point`: the share of its length that narrows to the tip; `lean`: degrees the tip drifts."""
++    """`wide`: metres across at its widest; `point`: the share of its length that narrows to the tip; `lean`: degrees the tip drifts;
++    `bulge`: how thick the tip is, so that it is no line seen from its edge."""
+     mid, way = path(angle, end, lift, flick, start=start, tuck=tuck, full=full)
+     t = np.linspace(0, 1, ROWS)
+     if lean:
+@@ -63,7 +64,7 @@ def lock(angle, wide, end, lift, flick=0., point=.35, lean=0., tuck=0., start=.0
+     half = wide / 2 * np.minimum(np.interp(t, [0, .25, 1], [.35, 1, 1]), np.clip((1 - t) / point, 0, 1) ** .75)
+     half[-1] = .0004
+     u = np.linspace(-1, 1, COLS)
+-    p = mid[:, None] + side[:, None] * (half[:, None] * u)[..., None] + way[:, None] * (bulge * (1 - u ** 2) * np.minimum(1, half / wide * 3)[:, None] - .10 * half[:, None] * u ** 2)[..., None]
++    p = mid[:, None] + side[:, None] * (half[:, None] * u)[..., None] + way[:, None] * (np.interp(t, [.6, .85], [.0035, bulge])[:, None] * (1 - u ** 2) * np.minimum(1, half / wide * 3)[:, None] - .10 * half[:, None] * u ** 2)[..., None]
+     n = unit(way[:, None] + side[:, None] * (.35 * u)[None, :, None])
+     return p, n
+ 
+@@ -111,14 +112,14 @@ def locks():
+     # Behind the ear and over it.
+     for sign in (1, -1):
+         for a, end, wide, flick, lean in ((96, 1.388, .036, .020, 7), (104, 1.374, .034, .014, 4)):
+-            add(sign * a, wide, end, .003, flick=flick * 1.25, lean=sign * lean, point=.24, full=.006)
++            add(sign * a, wide, end, .003, flick=flick * 1.25, lean=sign * lean, point=.30, full=.006, bulge=.015)
+         for a, lean in ((79, 17), (86, 13)):
+             add(sign * a, .030, 1.440, .0015, lean=sign * lean, point=.30, tuck=-.004)
+         # The long locks before the ear, to the neck.
+         for a, end, wide, lean, lift in ((59, 1.348, .034, -4, .001), (66, 1.333, .040, -10, .004), (53, 1.372, .026, 0, .0055), (74, 1.385, .034, -5, .003)):
+             add(sign * a, wide, end, lift, lean=sign * lean, point=.25, tuck=.004, flick=-.004, full=.004)
+         # A wisp that stands out at the jaw.
+-        add(sign * 90, .024, 1.402, .004, flick=.022, lean=sign * 14, point=.34, full=.006)
++        add(sign * 90, .024, 1.402, .004, flick=.022, lean=sign * 14, point=.34, full=.006, bulge=.012)
+     # The fringe: teeth of uneven length over the brows, open where the clip holds it.
+     fringe = ((-46, 1.440, .024, 3), (-38, 1.452, .023, 2), (-30, 1.462, .022, -2), (-22, 1.457, .021, 2), (-14, 1.468, .021, -2), (-7, 1.455, .020, 2), (1, 1.461, .020, -2), (8, 1.453, .021, 1), (15, 1.467, .021, 3), (23, 1.456, .022, -2),
+               (31, 1.466, .022, 3), (39, 1.452, .024, -3), (47, 1.440, .024, -4))
+diff --git a/tools/blender/characters/seki/implants.py b/tools/blender/characters/seki/implants.py
+index 13dd8f9e2..52b59d20b 100644
+--- a/tools/blender/characters/seki/implants.py
++++ b/tools/blender/characters/seki/implants.py
+@@ -12,6 +12,7 @@ SIZE = 1024
+ METAL, LIGHT, SHADE, INK, GLASS = '#77777f', '#95959e', '#55555e', '#232329', '#3b3b44'
+ # (|x|, height, radius)
+ NAPE = ((.0215, 1.386, .0112), (.0170, 1.356, .0088), (.0230, 1.328, .0102))
++NAPE_SHADE = np.array([.14, .27, .24])
+ SIDE = (.031, 1.3475, .0088)
+ THROAT = ([1.352, 1.342, 1.330, 1.315, 1.300, 1.288, 1.277, 1.272], [.030, .029, .023, .0185, .0165, .0150, .0120, .0060])
+ SPINE = ([1.3230, 1.3190, 1.3100, 1.3030, 1.2985, 1.2920, 1.2840, 1.2780], [.0095, .0140, .0185, .0170, .0230, .0290, .0270, .0180])
+@@ -162,7 +163,7 @@ def made(figure):
+             row.append(q)
+         head.append(sheets.Sheet(np.array(row), strip, 'listwa', 2.0))
+     stem.append(sheets.Sheet(shield(neck, axis, THROAT, False, [.0065, .0055, .0040, -.001]), throat, 'krtan', 1.3))
+-    cape = sheets.Sheet(nape_skirt(neck, axis, figure.part('Tops')), lambda a, b, s, t: np.broadcast_to(np.array([243., 203, 174]), (*a.shape, 3)).copy(), 'kark', .3)
++    cape = sheets.Sheet(nape_skirt(neck, axis, figure.part('Tops')), lambda a, b, s, t: np.broadcast_to(np.array([243., 203, 174]) * (1 - NAPE_SHADE), (*a.shape, 3)).copy(), 'kark', .3)
+     under = Part(np.concatenate([neck.p, cape.p.reshape(-1, 3)]), None, None, None, None, np.concatenate([neck.t, cape.triangles() + len(neck.p)]))
+     stem.append(sheets.Sheet(shield(under, axis, SPINE, True, [.0095, .0085, .0060, -.001]), spine, 'kregoslup', 1.3))
+     stem.append(cape)
+@@ -210,4 +211,7 @@ def paths(figure):
+     draw(front, ((.0385, 1.340), (.0420, 1.322), (.060, 1.300)), .0008, '#7a5046')
+     for r, colour in ((.0075, INK), (.0062, METAL), (.0035, INK), (.0022, LIGHT)):
+         c.lay(on & front & (np.hypot(x - .055, y - 1.285) < r), rgb(colour))
++    # The hair's shadow on the nape: in the sun the bare neck was white in the game.
++    shade = np.interp(y, (1.30, 1.34, 1.40), (1, .6, 1.)) * np.clip((c.p[:, 2] + .005) / .02, 0, 1) * (np.abs(c.p[:, 0]) < .075) * (y > 1.27)
++    c.lay(on, c.colour[on] * (1 - shade[on, None] * NAPE_SHADE))
+     c.done()
+diff --git a/tools/blender/characters/seki/model.py b/tools/blender/characters/seki/model.py
+index 02e274471..cdd234c77 100644
+--- a/tools/blender/characters/seki/model.py
++++ b/tools/blender/characters/seki/model.py
+@@ -132,15 +132,16 @@ class Figure:
+             skin['inverseBindMatrices'] = out.array(back.reshape(-1, 16), 'MAT4')
+         out.json['samplers'] = [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}]
+         old = [m['name'] for m in tree['meshes']]
+-        meshes, pictures = {name: [] for name in old}, {}
++        meshes, pictures, numbers = {name: [] for name in old}, {}, {}
+         for part in self.parts.values():
+             key = id(part.image)
+             if key not in pictures:
+                 pictures[key] = out.texture(part.name, png(part.image if part.alpha != 'OPAQUE' else part.image.convert('RGB')))
+-            number = out.material(part.name, pictures[key], None, part.alpha, part.two)
++            if part.name not in numbers:
++                numbers[part.name] = out.material(part.name, pictures[key], None, part.alpha, part.two)
+             q = {'attributes': {'POSITION': out.array(part.p.astype('<f4'), 'VEC3'), 'NORMAL': out.array(unit(part.n).astype('<f4'), 'VEC3'), 'TEXCOORD_0': out.array(part.uv.astype('<f4'), 'VEC2'),
+                                 'JOINTS_0': out.array(part.j.astype('<u2'), 'VEC4'), 'WEIGHTS_0': out.array((part.w / part.w.sum(1, keepdims=True)).astype('<f4'), 'VEC4')},
+-                 'indices': out.array(part.t.ravel().astype('<u4'), 'SCALAR'), 'material': number}
++                 'indices': out.array(part.t.ravel().astype('<u4'), 'SCALAR'), 'material': numbers[part.name]}
+             if part.targets:
+                 q['targets'] = [{'POSITION': out.array(d.astype('<f4'), 'VEC3')} for d in part.targets]
+                 q['extras'] = {'targetNames': self.expressions}
+diff --git a/tools/character-preview/src/page/main.ts b/tools/character-preview/src/page/main.ts
+index 8d69ff342..8b93c8f5b 100644
+--- a/tools/character-preview/src/page/main.ts
++++ b/tools/character-preview/src/page/main.ts
+@@ -49,7 +49,10 @@ for (const m of renderer.farCity.meshes) m.setEnabled(false);
+ renderer.setWeather({ id: "clear", rain: 0, wetness: 0, cloud: 0.4, fog: 0, smog: 0 });
+ renderer.loading.stepped = true;
+ if (params.get("tekstury") === "ktx2") renderer.loading.compressTextures({ decoder: new URL("gra/ktx2/", document.baseURI).href });
+-renderer.spawn(FLOOR, { kind: "block", size: { x: 80, y: 0.2, z: 80 }, material: "asphalt" }, { position: { x: 0, y: -0.1, z: 0 }, yaw: 0, pitch: 0, speed: 0 });
++const layFloor = (): void => {
++  renderer.spawn(FLOOR, { kind: "block", size: { x: 80, y: 0.2, z: 80 }, material: "asphalt" }, { position: { x: 0, y: -0.1, z: 0 }, yaw: 0, pitch: 0, speed: 0 });
++};
++layFloor();
+ 
+ /**
+  * The entities of the cell. An id is the place in the cell, never the role: the phase of standing and the choice of
+@@ -139,6 +142,9 @@ const aim = (camera: Cell["camera"]): void => {
+ const light = (daylight: 0 | 1): void => renderer.playEffect({ kind: "time-of-day", daylight, hour: daylight === 1 ? 13 : 22 });
+ 
+ const draw = async (cell: Cell): Promise<void> => {
++  // From below the floor would be all of the picture.
++  renderer.despawn(FLOOR, "unloaded");
++  if (!("ortho" in cell.camera && cell.camera.from === "below")) layFloor();
+   if (!cell.keep) await place(cell.who);
+   // The camera first: the clips' springs and the shadows settle under the one of the picture.
+   aim(cell.camera);

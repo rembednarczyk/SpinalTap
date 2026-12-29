@@ -1,0 +1,12 @@
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/portal.ts b/packages/engine/src/renderer/mapcity/facade2077/portal.ts
+index d26a79e0e..65a8e198f 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/portal.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/portal.ts
+@@ -1,6 +1,6 @@
+ import type { Rgba } from "../../mesh-sink";
+ import { CREST, cartouche } from "./cartouche";
+-import { type FrontColors, STONE, scaled } from "./family";
++import { type FrontColors, scaled } from "./family";
+ import type { Corner, Front } from "./front";
+ import { frieze } from "./inserts";
+ import type { Opening } from "./openings";

@@ -1,0 +1,78 @@
+import { type AppearanceDescriptor, MELEE_KNOCKDOWN, type Transform } from "@seki/core";
+import { afterAll, beforeAll, expect, it } from "vitest";
+import { Quaternion, type TransformNode } from "../src/babylon";
+import type { CharacterRig } from "../src/renderer/character-rig";
+import { setWeaponDrawn } from "../src/renderer/character-animation";
+import { startStagger, startSwing } from "../src/renderer/characters";
+import { FULL_BONES, type FullTurns } from "../src/renderer/clips/full-clip";
+import { clearFull, fullShown, layFeet } from "../src/renderer/clips/full-pose";
+import { armScene, worldOf } from "./arm-scene";
+import { disposeModelScenes } from "./game-models";
+
+/* What every bone of a clip does when the movement is cut short or goes over another one (G-2252). */
+
+let s: ReturnType<typeof armScene>;
+type Dressed = Awaited<ReturnType<ReturnType<typeof armScene>["dressed"]>>;
+beforeAll(async () => {
+  s = armScene();
+  await s.warm();
+}, 20_000);
+afterAll(() => {
+  s.stage.scene.getEngine().dispose();
+  disposeModelScenes();
+});
+const FISTS: AppearanceDescriptor = { weapons: { primary: null, secondary: null, melee: null, active: "melee" }, garments: {}, implants: [] };
+const bone = (d: Dressed, name: string): TransformNode => d.rig.root.getDescendants(false).find((n): n is TransformNode => n.name.endsWith(`J_Bip_${name}`))!;
+
+it("a blow on the move turns the chest over her stance as it stands", async () => {
+  const d = await s.dressed("seki");
+  s.stage.views.setAppearance(d.id, FISTS);
+  const doing = { speed: 3.5 };
+  s.go(d, doing, 25);
+  startSwing(d.rig, 0, 0.16, 0.3, { own: true });
+  let most = 0;
+  for (let i = 0; i < 13; i++) {
+    s.go(d, doing, 1);
+    const [l, r] = [worldOf(bone(d, "L_UpperArm")), worldOf(bone(d, "R_UpperArm"))];
+    most = Math.max(most, Math.abs(Math.atan2(r.z - l.z, r.x - l.x)));
+  }
+  s.leave(d);
+  console.log("A", most * 57.3);
+});
+
+it("a roll cut short in its middle is no getting up", async () => {
+  const d = await s.dressed("seki");
+  setWeaponDrawn(d.rig, false, true);
+  s.go(d, { speed: 5 }, 25);
+  for (let t = 0; t < 0.45; t += 1 / 30) s.go(d, { speed: 5, with: { crouch: 1, moves: { roll: t } } as Partial<Transform> }, 1);
+  const at: number[] = [];
+  for (let i = 0; i < 6; i++) at.push((s.go(d, { speed: 5 }, 1), worldOf(bone(d, "C_Hips")).y));
+  s.leave(d);
+  console.log("B", at.map((v) => v.toFixed(3)).join(" "));
+});
+
+it("knocked out as she leans on a hand, it goes with the clip", async () => {
+  const d = await s.dressed("seki");
+  setWeaponDrawn(d.rig, false, true);
+  s.go(d, {}, 5);
+  startStagger(d.rig, MELEE_KNOCKDOWN);
+  s.go(d, {}, Math.round(2.6 * 30));
+  const line: string[] = [];
+  for (let i = 0; i < 12; i++) {
+    s.go(d, { with: { unconscious: true } }, 1);
+    const f = fullShown(d.rig)!;
+    line.push(`${f.w[5]!.toFixed(2)}/${f.w[6]!.toFixed(2)} ${f.spread.map((x) => x.toFixed(2))} ${(["L_Hand", "R_Hand"] as const).map((n) => worldOf(bone(d, n)).y.toFixed(3))}`);
+  }
+  s.leave(d);
+  console.log("C", line.join("\n"));
+});
+
+it("a gait half shown has the hips half as high as its clip, however long it goes on", () => {
+  const rig = { full: true } as CharacterRig;
+  const turns = { turns: FULL_BONES.map(() => new Quaternion()), share: 1, low: [0, 0], holds: [0, 0] } as unknown as FullTurns;
+  for (let i = 0; i < 3; i++) {
+    clearFull(rig);
+    layFeet(rig, turns, 0.5, 0.04);
+    expect(fullShown(rig)!.rise).toBeCloseTo(0.02, 9);
+  }
+});
