@@ -6053,7 +6053,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2193 Skóra leżącego po upadku na twarz do 8,8 cm w ziemi
 - Ważność: S3 · Zasięg: zabici i ogłuszeni po upadku do przodu
 - Opis: Pomiar kontroli paczki ciał (28.12): Mori i Tetsu po ruchu 8,5–8,8 cm, Kurosawa 10,8, spódnica Hany 15 cm. Przed paczką ciał było 14–20 cm. Golenie i buty są już na ziemi (G-2155).
-- Status: częściowo (29.12, #2190): ogłuszony padający na brzuch ma dłonie najwyżej 0,3 cm w ziemi w leżeniu i wstawaniu, 1,2 cm po drugim powaleniu. W naprawie: zabity osuwający się jak ogłuszony i zabity w chwycie. Bez zgody: prawa dłoń przy zwykłym wstawaniu po powaleniu, do 4,5 cm; wcześniej: zgłoszone
+- Status: częściowo (29.12, #2196): ogłuszony (#2190), zabity w chwycie i osuwający się jak ogłuszony mają dłonie na ziemi; zostaje G-2257 i leżący na plecach G-2251, oba za zgodą; wcześniej: częściowo (29.12, #2190): ogłuszony padający na brzuch ma dłonie najwyżej 0,3 cm w ziemi w leżeniu i wstawaniu, 1,2 cm po drugim powaleniu. W naprawie: zabity osuwający się jak ogłuszony i zabity w chwycie. Bez zgody: prawa dłoń przy zwykłym wstawaniu po powaleniu, do 4,5 cm; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 - 29.12 (#2177): skóra leżących 39 postaci z nazwą -3 do +2 cm. Zostają: dłonie ogłuszonych (12 postaci lewa, Goro i Sabu prawa, wymaga zgody użytkownika), przechodnie bez własnego podniesienia (do 11 cm po powaleniu), spódnice i włosy, plecak leżącego na plecach (Hina, do 12 cm), but Kiku i Sachiko 4 cm nad ziemią.
 - 29.12: użytkownik zgodził się unieść rękę w leżeniu po ogłuszeniu i na początku wstawania („Tak unieś rękę”); film przed scaleniem.
@@ -6341,10 +6341,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2252 Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
 - Ważność: S3 · Zasięg: wstawanie po ogłuszeniu (klip gettingUp) i po powaleniu (standUp), wszystkie postacie
 - Opis: Pytanie użytkownika 29.12. Palce działają: klip gettingUp ma w fazie podparcia palce na 0 % (proste, jak przy dłoni płasko na ziemi), ale nadgarstek zgięty tylko 1-49 stopni zamiast ok. 90, więc dłoń zwisa w dół. Import zgięcie nadgarstka przenosi (hardLanding do 89, dodgeRoll do 93 stopni), czyli brak jest najpewniej w samym klipie; pliku źródłowego nie sprawdzono, bo nie ma go w kontenerze. standUp: najwyżej 56 stopni. Kierunek: gdy dłoń niesie ciężar na ziemi, kładzie się płasko, nadgarstek się zgina, palce lekko ugięte. Ten sam ruch powinien zdjąć 4,5 cm prawej dłoni w ziemi przy zwykłym wstawaniu (G-2193). Zmienia ruch rąk: zgoda użytkownika i film przed scaleniem.
-- Status: zgłoszone, zgoda użytkownika 29.12 na próbę na Seki; wcześniej: zablokowane
+- Status: w naprawie (29.12: zgoda użytkownika na wdrożenie; Seki z trzema poprawkami, potem reszta postaci); wcześniej: zgłoszone, zgoda użytkownika 29.12 na próbę na Seki; wcześniej: zablokowane
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: dłoń niosąca ciężar leży płasko do 15 stopni od gruntu, nadgarstek do 90 stopni, bez skoku, 39 postaci
 - Źródło sprawdzone 29.12 (Getting Up.fbx z Dysku): w samej animacji lewa dłoń przy podparciu stoi 75-78 stopni od płaskiej, prawa 38-48, więc wierny przekaz jej nie poprawi i płaską dłoń trzeba dodać w grze. W Stand Up leżące dłonie są w źródle 41-65 stopni od płaskiej, a po naszym zapisie 84-90: klip trzyma tylko kierunki ramienia, przedramienia i dłoni, bez obrotu dłoni wokół własnej osi. Obliczenie na 31 klipach Mixamo według wzorów gry: błąd obrotu dłoni mediana 21, co dziesiąta próbka ponad 74, najwyżej 134 stopnie; obojczyki (gra ich nie rusza) mediana 14, najwyżej 46; palce stóp najwyżej 63. Modele mają wszystkie te kości (54, sprawdzone 7 plików vrm). Propozycja pełnego przekazu kości czeka na decyzję użytkownika.
+- 29.12: próba na Seki przyjęta przez niezależnego recenzenta (7, 7, 8, 7, 7), film u użytkownika, decyzja czeka. Średnie odchylenie dłoni od animacji: chód 34 → 5 stopni, bieg 20 → 11, ciosy ok. 50 → 4, przewrót 73 → 4, wstawanie 32 → 3 i 58 → 5 (pomiar sprzed ostatnich poprawek). Do poprawy: prosty łokieć i niskie biodra przy wstawaniu po ogłuszeniu, poślizg dłoni 19 cm po powaleniu, za szybkie wyjście z przewrotu.
 
 ### G-2253 Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
 - Ważność: S3 · Zasięg: Grodzka, Rynek, Rybna, Krakowskie Przedmieście, tylko ?look=elewacje
@@ -6357,6 +6358,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Plik ripperdoc.vrm ma łokieć zgięty w spoczynku o ok. 26° (inni mężczyźni ok. 3°), a gra dodaje ten kąt do każdej pozy. Ogłuszony: dłoń 5 cm nad ziemią (próg 2,5). Martwy na plecach: lewa do 7 cm w ziemi (próg 3). Trafiony od tyłu: prawa 7 mm w fartuchu przez dwie klatki (próg 5 mm). Telefon: 22,4 cm od głowy (próg 22), w grze nie dzwoni. Cztery testy (lying-hands, lying-skin, death-hands-model, idle-hands-model) mają za zgodą użytkownika z 29.12 tymczasowy wyjątek tylko dla Moriego. Naprawa po próbie pełnego ruchu (G-2252): jeśli nowe przenoszenie klipu usuwa przyczynę, wyjątki znikają razem z nim; inaczej prosty łokieć w pliku generatora i nowe zdjęcia. Próba tylko w model-rig.ts: ogłuszony 1,8 cm nad ziemią, ale 12 innych testów pada (S/0132-e7/lokiec-proba.patch).
 - Status: zgłoszone
 - Pakiet właściciela: engine + tools/blender
+- 29.12: piąty test, dead-hands (z #2196): Mori zabity po obezwładnieniu ma dłoń 4,8 cm nad ziemią (próg 2,5), zabity w chwycie 3,2 cm w ziemi (próg 1,5). W grze nieosiągalne: Mori prowadzi sklep (interactable), a takedownDistance pomija takie osoby. Wyjątek czeka na zgodę użytkownika.
 
 ### G-2255 Klękająca kobieta z bronią ma but 14 mm w ziemi przy niektórych chwytach broni
 - Ważność: S4 · Zasięg: mieszkańcy na base-female.vrm, wzrost 0,87
@@ -6375,6 +6377,36 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Zmierzone w #2196 na 39 postaciach. Zgody z 29.12 objęły tylko osuwającego się jak ogłuszony i zabitego w chwycie. Naprawa tą samą regułą hands-over-ground po odłożeniu ciała.
 - Status: zablokowane: wymaga zgody użytkownika na zmianę rąk
 - Pakiet właściciela: engine
+
+### G-2258 Ściany dzielnic: pięć miejsc w kodzie bez testu, który by je pilnował
+- Ważność: S4 · Zasięg: tylko wygląd pod ?look=elewacje
+- Opis: Z drugiej kontroli #2194; kod jest dziś poprawny. wall-wear.ts:153 (jasność cegły na czerwonych domach nocą, bez niej 2,6 raza jaśniej); wall-state.ts, Math.min przy odległości od dzielnicy z kilku kafli; town-walls.ts, środek domu zamiast pierwszego rogu (do 0,32 stanu); town-walls.ts, zapas +0,05 przy liczbie pięter (43 domy); facade-frame.ts, b.mapped?.wallColour (kolor ściany z mapy). Test na każde.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2259 Pełna moc nie ma żadnego kadru w testach w przeglądarce
+- Ważność: S3 · Zasięg: ?look=full, kreska, elewacje; e2e/npr-perf.spec.ts
+- Opis: Z kontroli #2198: zepsuty shader pełnej mocy wykryją tylko testy na procesorze. Dodać jeden kadr z ?look=full,elewacje, najlepiej ten sam, co w porównaniu z wizją; koszt czasu CI policzyć przed dodaniem.
+- Status: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-2260 Brak pliku postaci z własnym wpisem: figura z brył zamiast postaci zapasowej
+- Ważność: S4 · Zasięg: każda postać z wpisem cast.<imię>, np. Mori; tylko przy błędzie wczytania pliku
+- Opis: Kontrola #2195: przy 404 albo zerwanym połączeniu resolveModel (model-cast.ts:82) zostaje przy cast.mori, a dress() w character-models.ts tylko ponawia prośbę. Zapas roli działa jedynie, gdy manifest nie ma wpisu. Tak samo na main. Naprawa: po drugim błędzie weź wpis roli.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2261 Stopy przeskakują 2-3 cm przy przejściu z siadu do innego zajęcia
+- Ważność: S4 · Zasięg: np. Ren: siad, potem papieros; ok. 0,3 s po zmianie; od #2195
+- Opis: Kontrola #2195: groundFeet przełącza się z seatFeet na standOn w jednej klatce, przeskok nie maleje przy 240 kl./s (Mori 3,2 cm, na main 0,8). Mutacja seatedShare(b) > 0 na > 0.5 przeżywa. Obok: przy wstawaniu do rozmowy albo papierosa stopy Kaito, Rena i Hideo idą ok. 3 razy szybciej niż na main, do 10 cm na klatkę przy 60 kl./s.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer/character-activities.ts
+
+### G-2262 Mutacja podniesienia Moriego przy leżeniu przeżywa
+- Ważność: S4 · Zasięg: lying-lift.generated.ts, wiersze woken i knocked Moriego
+- Opis: Z #2195: zmiana tych liczb nie psuje żadnego testu. Razem z G-2213 i G-2240.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

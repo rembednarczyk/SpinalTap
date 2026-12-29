@@ -840,6 +840,10 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 
 **Nowy Mori w grze (użytkownik, 29.12):** „Tak” na pytanie, czy scalić go po kontroli i zielonych testach, po filmie rozmowy i arkuszu „wzór, dziś, nowy”. Cztery testy rąk mają tymczasowy wyjątek tylko dla Moriego (łokieć pliku zgięty w spoczynku o 26°, G-2254); poprawka w osobnej zmianie po próbie pełnego ruchu na Seki.
 
+**Dłonie zabitych po filmie (użytkownik, 29.12):** „Tak możesz scalić dłonie”, po filmie „przed, po” (#2196), po niezależnej kontroli. Użytkownik spodziewa się, że ostateczną wersję da pełny ruch kości (G-2252): po jego wdrożeniu na całej obsadzie sprawdza się, czy reguła dłoni nad ziemią jest jeszcze potrzebna.
+
+**Pełny ruch i lżejsza kreska (użytkownik, 29.12):** „Tak, zgoda na obydwa: pełny ruch z poprawkami i lżejsza kreska”. Ruch (G-2252): najpierw trzy poprawki z filmu (łokieć i biodra przy wstawaniu po ogłuszeniu, poślizg dłoni po powaleniu, wyjście z przewrotu), potem włączenie u Seki po testach i kontroli, potem reszta postaci z filmem przed scaleniem. Kreska: odczyt bufora geometrii z podanym poziomem (`textureLod`), zmienia 0,7–1,8 % pikseli, osobna zmiana po #2198.
+
 **Patronka na klinice (użytkownik, 28.12):** „Patronka - do przerobienia na mniej bajkową (bardziej jak postać z gry) i z modyfikacjami w ciele”, po pierwszych szkicach (płaskorzeźba i hologram). Nowe szkice bierze się z postaci i modyfikacji generatora (ADR-0132, katalog K1), w proporcjach i kresce postaci gry; budowa po wyborze użytkownika.
 
 **Akwarium i szyld Neon Koi (użytkownik, 28.12):** „Akwarium jaśniejsze, oraz trzeba podnieść szyld "Neon Koi" i najlepiej dopasować go wizualnie”, po szkicu akwarium. Akwarium w trzech oknach wchodzi do budowy, jaśniejsze niż na szkicu i z turkusowym odbiciem na mokrym bruku. Szyld ma wisieć nad oknami, żeby nie zasłaniał akwarium, i pasować do karpia z blachy i neonu (ADR-0143 P4).
