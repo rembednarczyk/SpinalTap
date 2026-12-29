@@ -205,7 +205,7 @@ export const layHand = (rig: CharacterRig, hold: Hand, on: Leaning, seat: Seat, 
   const { reach } = rig;
   const { side, chest, upperTurn, foreTurn, shoulder, elbow, wrist } = hold;
   const [arm, fore, hand] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
-  const w = on.shows * smooth(on.k);
+  const w = smooth(Math.min(on.k, on.shows));
   if (w <= 0) on.round = on.wound = null;
   if (w <= 0 && wrist.y > HIGH) return;
   // The heel comes up for a short arm, then for a wrist that bends too far all the same.

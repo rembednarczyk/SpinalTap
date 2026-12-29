@@ -137,11 +137,12 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
   if (shows < 1e-3) return void leans.delete(rig);
   const lean = leans.get(rig) ?? { arms: [free(), free()] as const, body: [0, 0] as [number, number] };
   const { arms } = lean;
-  for (const side of SIDES) settle(shown, side, shows * smooth(Math.max(...lean.body)));
+  for (const side of SIDES) settle(shown, side, smooth(Math.min(shows, Math.max(...lean.body))));
   const clip = SIDES.map((side) => handAt(rig, side, shoulderJoint(rig, body, side))) as [Hand, Hand];
-  /** What of the weight the clip has on each hand, however much of the clip shows. */
-  const weight = SIDES.map((side) => shown.holds[side] / Math.max(1e-3, shown.w[CLAVICLE + side]!));
-  const holds = clip.map(({ wrist }, i) => (wrist.y > HIGH && shows > 1 - 1e-3 ? 0 : Math.min(1, weight[i]! / DOWN_BY)));
+  /** What of the weight the clip has on each hand; once held back on the way up however much of the clip shows. */
+  const cut = heldBack(rig) !== null;
+  const weight = SIDES.map((side) => shown.holds[side] / (cut ? Math.max(1e-3, shown.w[CLAVICLE + side]!) : 1));
+  const holds = clip.map(({ wrist }, i) => (wrist.y > HIGH && !cut ? 0 : Math.min(1, weight[i]! / DOWN_BY)));
   const inward = IN * (1 - uprightOf(rig, shown));
   let some = false;
   for (const side of SIDES) {
@@ -170,7 +171,7 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
       const peels = arm.bore ? smooth((PEEL[0] - weight[side]!) / (PEEL[0] - PEEL[1])) : 0;
       arm.heel = HEEL + (PEELS - HEEL) * peels;
     }
-    reachDown(rig, shown, body, arms, lean.body.map((k) => shows * smooth(k)));
+    reachDown(rig, shown, body, arms, lean.body.map((k) => smooth(Math.min(k, shows))));
     for (const side of SIDES) {
       const arm = arms[side];
       const leaves = arm.bore && weight[side]! < LEAVES;
@@ -179,7 +180,7 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
       arm.k = goTo(arm.k, to, (to > arm.k ? EASES : leaves ? OFF : LETS) * dt);
       lean.body[side] = goTo(lean.body[side], to, (to > lean.body[side] ? EASES : leaves ? UP : BACK) * dt);
     }
-    const [left, right] = arms.map((a) => shows * smooth(a.k)) as [number, number];
+    const [left, right] = arms.map((a) => smooth(Math.min(a.k, shows))) as [number, number];
     layFingers(rig, [...LEANT, ...LEANT], left, right);
     [shown.spread[0], shown.spread[1]] = [SPREAD * left, SPREAD * right];
   } else leans.delete(rig);
@@ -195,5 +196,5 @@ export const plantFull = (rig: CharacterRig, dt: number): void => {
   fullFeet(rig, dt);
   rollOnGround(rig, dt);
   // Its getting up stands still, and so do the hands and the body on them: woken, they go on from there with it (G-2237).
-  fullHands(rig, heldBack(rig) ? 0 : dt);
+  fullHands(rig, heldBack(rig) === "now" ? 0 : dt);
 };
