@@ -1,5 +1,8 @@
-import { NET_TILES } from "../../../npr/wall-wear-pattern";
+import { LATTICE } from "../../../npr/wall-lattice";
+import { INSERT_MARK, INSERT_UV, WORN_MARK } from "../../../npr/worn-mark";
 import type { Rgba } from "../../mesh-sink";
+import { trimMeta } from "../facade-frame";
+import type { Uv } from "../sink-ops";
 import type { Corner, Front } from "./front";
 import { cushion } from "./relief";
 
@@ -47,34 +50,20 @@ export const volutes = (fr: Front, u0: number, u1: number, y: number, out: numbe
   fr.keep("volute", u0 - r * 0.2, u1 + r * 0.2, y - r, y + r, 0, out + 0.04);
 };
 
-/** The net of Lublin as a lattice of light over the clinic's roof: a star, hearts and a ring by turns, one to a square, between a lit rail and one of metal, its outlines lit in `color`. Its spokes and inner rings are left out: of metal they were black on the night sky, and lit they took more than the front's fiftieth of light. `lite`: half the corners. */
-export const lattice = (fr: Front, part: string, u0: number, u1: number, y0: number, y1: number, out: number, thread: number, rail: number, color: Rgba, metal: Rgba, lite: boolean): void => {
+/** The net of Lublin as a lattice of light over the clinic's roof, one sheet from `u0` to `u1` up from `y0`: the shader draws it (`npr/wall-lattice.ts`). Its light is kept as its threads and its rails' cover, no more. */
+export const lattice = (fr: Front, part: string, u0: number, u1: number, y0: number, out: number, color: Rgba): void => {
+  const [half, mid, y1] = [(u1 - u0) / 2, (u0 + u1) / 2, y0 + LATTICE.high];
+  const uv = (s: number, t: number): Uv => [INSERT_UV.step * (Math.floor(mid) + 0.5) + s * half, INSERT_UV.high + (t * LATTICE.high) / 2];
+  const [, seed] = trimMeta(fr.f.style.seed);
+  fr.face([[u0, y0, out], [u1, y0, out], [u1, y1, out], [u0, y1, out]], [0, 0, 1], [color[0], color[1], color[2], 1], { meta: [Math.round(half * 100) / 1000, seed + WORN_MARK * INSERT_MARK.lattice], uv: [uv(-1, -1), uv(1, -1), uv(1, 1), uv(-1, 1)] });
   const n = Math.max(1, Math.floor((u1 - u0) / (y1 - y0)));
-  const [hu, hy] = [(u1 - u0) / (2 * n), (y1 - y0) / 2];
-  fr.box("line", u0, u1, y1, y1 + rail, out, color, { from: out - 0.012, faces: "" });
-  fr.box("crown-rail", u0, u1, y0 - 0.06, y0, out, metal, { from: out - 0.012, faces: "" });
+  const wide = (u1 - u0) / n;
   for (let k = 0; k < n; k++) {
-    const [cu, cy] = [u0 + (2 * k + 1) * hu, y0 + hy];
-    let lit = 0;
-    for (const l of NET_TILES[k % 3]!.lines) {
-      if (!l.closed || l.wide < 1) continue;
-      const step = l.p.length > 16 ? (lite ? 7 : 4) : 1;
-      const p = l.p.filter((_, i) => i % step === 0).map(([x, y]): readonly [number, number] => [cu + x * hu * 1.06, cy + y * hy * 1.06]);
-      const m = p.length;
-      const half = thread / 2;
-      fr.ribbon(p.map(([x, y], i) => {
-        const [a, b] = [p[(i + m - 1) % m]!, p[(i + 1) % m]!];
-        const r = [b[0] - x, b[1] - y] as const;
-        const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-        const [nu, ny] = [-(b[1] - a[1]) / d, (b[0] - a[0]) / d];
-        const w = half * Math.min(1.7, 1 / Math.max(Math.abs((-r[1] * nu + r[0] * ny) / (Math.hypot(...r) || 1)), 0.4));
-        lit += Math.hypot(...r) * 2 * half;
-        return [[x - nu * w, y - ny * w, out], [x + nu * w, y + ny * w, out]] as const;
-      }), color, true);
-    }
-    fr.keep(part, cu - hu, cu + hu, y0, y1, out - 0.005, out);
-    // As much light as its threads cover, no more.
-    const s = Math.sqrt(lit) / 2;
+    fr.keep(part, u0 + k * wide, u0 + (k + 1) * wide, y0, y1, out - 0.005, out);
+    const [cu, cy, s] = [u0 + (k + 0.5) * wide, (y0 + y1) / 2, Math.sqrt(LATTICE.share * wide * LATTICE.high) / 2];
     fr.keep("glow", cu - s, cu + s, cy - s, cy + s, out - 0.005, out, true);
   }
+  // Its upper rail is the light along the crown's top.
+  fr.keep("line", u0, u1, y1 - LATTICE.rail, y1, out - 0.012, out);
+  for (const y of [y0, y1 - LATTICE.rail]) fr.keep("glow", u0, u1, y + (LATTICE.rail - LATTICE.line) / 2, y + (LATTICE.rail + LATTICE.line) / 2, out - 0.005, out, true);
 };

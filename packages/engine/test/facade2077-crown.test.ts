@@ -229,9 +229,9 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
     const all = faces(c, sink);
     for (const n of nets) {
       expect(n.y1 - n.y0).toBeGreaterThan(0.8);
-      const own = all.filter((f) => f.corners.every((p) => Math.abs(p.out - n.to) < 1e-6 && p.u > n.u0 - 0.03 && p.u < n.u1 + 0.03 && p.y > n.y0 - eave - 0.03 && p.y < n.y1 - eave + 0.03));
-      expect(own.filter((f) => f.color[3] === 0).length).toBeGreaterThan(7);
-      expect(own.every((f) => f.color[3] === 0)).toBe(true);
+      // One sheet for all seven, the shader's to draw; as much of each lit as its thread covers.
+      expect(all.filter((f) => f.corners.every((p) => Math.abs(p.out - n.to) < 1e-6 && p.y > n.y0 - eave - 0.03 && p.y < n.y1 - eave + 0.03))).toHaveLength(2);
+      expect(blocks.filter((b) => b.lit && b.to === n.to && b.u0 >= n.u0 && b.u1 <= n.u1 && b.y0 >= n.y0 && b.y1 <= n.y1)).toHaveLength(1);
     }
     expect(blocks.filter((x) => ["crown-rib", "ember"].includes(x.part))).toEqual([]);
   });
@@ -279,7 +279,7 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
       // The round pieces of a cartouche turn the light themselves.
       const { blocks, sink } = near(c);
       const eave = c.f.eave - c.f.b.base;
-      const round = (p: { u: number; y: number }) => blocks.some((b) => b.part === "crest" && p.u > b.u0 - 0.05 && p.u < b.u1 + 0.05 && p.y > b.y0 - eave - 0.05 && p.y < b.y1 - eave + 0.05);
+      const round = (p: { u: number; y: number }) => blocks.some((b) => (b.part === "crest" || (b.part === "gable" && c.d.id === "w67499277")) && p.u > b.u0 - 0.05 && p.u < b.u1 + 0.05 && p.y > b.y0 - eave - 0.05 && p.y < b.y1 - eave + 0.05);
       const under = faces(c, sink).filter((f) => f.up < -0.99 && f.color[3] !== 0 && !f.corners.every(round));
       expect(under.length, c.d.id).toBeGreaterThan(5);
       expect(Math.max(...under.map((f) => luma(f.color))), c.d.id).toBeLessThan(0.75);

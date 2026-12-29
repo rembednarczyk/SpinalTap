@@ -33,17 +33,20 @@ const GOAT_GILT: readonly (readonly Joint[])[] = [
   ...([[0.132, 0.03, 0.128, -0.005, 0.03], [0.264, 0.03, 0.259, -0.005, 0.01], [-0.305, 0.601, -0.335, 0.592, 0.03], [-0.236, 0.4, -0.24, 0.372, 0.01]] as const).map(([a, b, c, d, z]): Joint[] => [[a, b, z, 0.019], [c, d, z, 0.026]]),
 ];
 
-/** How much thicker his limbs are than the skeleton's: his shins were a pixel wide from the street. */
-const THICK = 0.006;
+/** The goat's own old gold in the clinic's light field: dark on it, or by night he was lost in its grey. */
+const BRONZE: Rgba = hexColor("#7d4f17");
 
-const goat = (fr: Front, u: number, y: number, h: number, foot: number, color: Rgba): void => {
+/** How much thicker his limbs are than the skeleton's: his shins were a pixel wide from the street. */
+const THICK = 0.009;
+
+const goat = (fr: Front, u: number, y: number, h: number, foot: number, color: Rgba, vine: Rgba): void => {
   const at = (l: readonly Joint[]): Joint[] => l.map(([x, v, z, r]) => [u + (x + 0.035) * h, y + v * h, z * h, (r + (r > 0.01 ? THICK : 0)) * h]);
-  for (const l of GOAT) limb(fr, at(l), foot, color);
+  for (const l of GOAT) limb(fr, at(l), foot, color, 0.8, fr.gilded);
   for (const l of GOAT_GILT) limb(fr, at(l), foot + 0.01 * h, GILT, 0.8, fr.gilded);
   // The vine he climbs, its leaves by turns.
   const stem = [[-0.3, -0.03], [-0.37, 0.2], [-0.33, 0.42], [-0.38, 0.62], [-0.32, 0.86]] as const;
-  limb(fr, at(stem.map(([x, v]) => [x, v, 0, 0.013])), foot, color);
-  for (const [k, [x, v]] of stem.entries()) if (k > 0) leaf(fr, u + (x + 0.035) * h, y + v * h, (k % 2 ? 1 : -1) * 0.8 + 1.57, 0.13 * h, foot, color);
+  limb(fr, at(stem.map(([x, v]) => [x, v, 0, 0.013])), foot, vine);
+  for (const [k, [x, v]] of stem.entries()) if (k > 0) leaf(fr, u + (x + 0.035) * h, y + v * h, (k % 2 ? 1 : -1) * 0.8 + 1.57, 0.13 * h, foot, vine);
 };
 
 /** A vine's leaf from its stalk, `long` along the angle `turn`: a keel between two halves. */
@@ -52,19 +55,29 @@ const leaf = (fr: Front, u: number, y: number, turn: number, long: number, foot:
   limb(fr, [[u, y, 0.01, 0.003], [u + 0.45 * c, y + 0.45 * s, 0.012, 0.42 * long], [u + c, y + s, 0, 0.003]], foot, color, 0.35);
 };
 
+/** Leaves out from under the cartouche's edge, four to a side and one at its foot: each one's place round it (an angle from the right, up), its lean off that way and its length (of h / 2). */
+const LEAVES = [[0.95, 0.35, 0.36], [0.4, -0.3, 0.36], [-0.12, 0.3, 0.33], [-0.72, -0.35, 0.4]] as const;
+const garland = (fr: Front, u: number, y: number, s: number, foot: number, color: Rgba): void => {
+  for (const side of [-1, 1] as const) for (const [t, lean, long] of LEAVES) {
+    const turn = side > 0 ? t + lean : Math.PI - t - lean;
+    leaf(fr, u + side * Math.cos(t) * 0.56 * s, y + Math.sin(t) * 0.7 * s, turn, long * s, foot, color);
+  }
+  leaf(fr, u, y - 0.68 * s, -Math.PI / 2, 0.28 * s, foot, color);
+};
+
 const dimmed = (c: Rgba, k: number): Rgba => [Math.min(c[0] * k, 1), Math.min(c[1] * k, 1), Math.min(c[2] * k, 1), c[3]];
 /** How much of the stucco's light its ground and the shield's field have: the vision tells them from the carving by its shades and its pen, here a relief of one tone was lost on the wall. */
-const DEPTH = { ground: 0.8, field: 0.13 } as const;
+const DEPTH = { ground: 0.8, rich: 0.62, field: 0.13, stone: 1.08 } as const;
 
 /** The cartouche with its middle at (u, y), as high as the vision's `h`. */
-export const cartouche = (fr: Front, u: number, y: number, h: number, colors: FrontColors, rich: boolean, lite = false): void => {
+export const cartouche = (fr: Front, u: number, y: number, h: number, colors: FrontColors, rich: boolean, lite = false, before = 0): void => {
   const s = h / 2;
   const [a, b] = [0.4 * s, 0.52 * s];
   const color = colors.stucco;
-  const [ground, field] = [dimmed(colors.stucco, DEPTH.ground), dimmed(colors.stucco, DEPTH.field)];
+  const [ground, field] = [dimmed(colors.stucco, rich ? DEPTH.rich : DEPTH.ground), dimmed(colors.stucco, rich ? DEPTH.stone : DEPTH.field)];
   // The ground: the skin's wavy edge, its rim rounded over; before the old string course, which cut it in two.
   const n = lite ? (rich ? 14 : 8) : rich ? 20 : 16;
-  const base = CREST.stand;
+  const base = CREST.stand + before;
   const edge = (k: number, out: number): Corner[] => Array.from({ length: n }, (_, i) => {
     const t = (2 * Math.PI * i) / n;
     const [c, q, f] = [Math.cos(t), Math.sin(t), 1 + 0.05 * Math.cos(4 * t)];
@@ -74,15 +87,16 @@ export const cartouche = (fr: Front, u: number, y: number, h: number, colors: Fr
   const foot = base + 0.11 * s;
   if (lite) {
     cushion(fr, u, y, a * 1.12, b * 1.12, foot, 0.04 * s, GILT, n, 2, fr.gilded);
-    cushion(fr, u, y, a, b, foot + 0.05 * s, 0.05 * s, field, n, 2);
-    if (rich) for (const l of [GOAT[2]!, GOAT[3]!, GOAT[6]!, GOAT[7]!, GOAT_GILT[0]!]) fr.ribbon(l.filter((_, i) => i % 2 === 0 || i === l.length - 1).map(([x, v, , r]) => [[u + (x + 0.035 - r - 0.012) * 1.72 * b, y + (v - 0.5) * 1.72 * b, foot + 0.14 * s], [u + (x + 0.035 + r + 0.012) * 1.72 * b, y + (v - 0.5) * 1.72 * b, foot + 0.14 * s]] as const), l === GOAT_GILT[0] ? GILT : color, false, l === GOAT_GILT[0] ? fr.gilded : undefined);
+    cushion(fr, u, y, a, b, foot + 0.05 * s, 0.05 * s, field, n, 2, fr.clean);
+    if (rich) garland(fr, u, y, s, base + 0.12 * s, color);
+    if (rich) for (const l of [GOAT[2]!, GOAT[3]!, GOAT[6]!, GOAT[7]!, GOAT_GILT[0]!]) fr.ribbon(l.filter((_, i) => i % 2 === 0 || i === l.length - 1).map(([x, v, , r]) => [[u + (x + 0.035 - r - 0.012) * 1.72 * b, y + (v - 0.5) * 1.72 * b, foot + 0.14 * s], [u + (x + 0.035 + r + 0.012) * 1.72 * b, y + (v - 0.5) * 1.72 * b, foot + 0.14 * s]] as const), l === GOAT_GILT[0] ? GILT : BRONZE, false, fr.gilded);
     fr.keep("crest", u - 0.66 * s, u + 0.66 * s, y - 0.8 * s, y + 0.8 * s, 0, base + CREST.out * s);
     return;
   }
   const [sides, steps] = rich ? [20, 5] : [12, 3];
-  cushion(fr, u, y, a * 0.97, b * 0.97, foot, 0.05 * s, field, sides, 3);
+  cushion(fr, u, y, a * 0.97, b * 0.97, foot, 0.05 * s, field, sides, rich ? 2 : 3, rich ? fr.clean : undefined);
   const ring = (k: number, out: number): Corner[] => Array.from({ length: sides }, (_, i) => [u + a * k * Math.cos((2 * i * Math.PI) / sides), y + b * k * Math.sin((2 * i * Math.PI) / sides), out]);
-  fr.shell([ring(1.1, foot), ring(1.04, foot + 0.08 * s), ring(0.97, foot + 0.02 * s)], GILT, true, fr.gilded);
+  fr.shell([ring(rich ? 1.15 : 1.1, foot), ring(1.04, foot + 0.08 * s), ring(0.97, foot + 0.02 * s)], GILT, true, fr.gilded);
   for (const l of [-1, 1] as const) {
     const p = (x: number, v: number): readonly [number, number] => [u + l * x * s, y + v * s];
     scroll(fr, p(0.52, 0.5), p(0.52, -0.46), { side: l < 0 ? 1 : -1, curl: 0.12 * s, bulge: 0.1 * s, wide: 0.085 * s, foot: foot - 0.02 * s, steps }, color);
@@ -94,7 +108,10 @@ export const cartouche = (fr: Front, u: number, y: number, h: number, colors: Fr
   });
   fr.shell([fan(0.05, 0.02), fan(0.2, 0.09), fan(0.26, 0.03)], color);
   cushion(fr, u, y + 0.69 * s, 0.055 * s, 0.055 * s, base + 0.14 * s, 0.05 * s, GILT, 8, 2, fr.gilded);
-  if (rich) goat(fr, u, y - 0.86 * b, 1.72 * b, foot + 0.05 * s, color);
+  if (rich) {
+    goat(fr, u, y - 0.82 * b, 1.6 * b, foot + 0.05 * s, BRONZE, dimmed(color, 0.6));
+    garland(fr, u, y, s, base + 0.06 * s, color);
+  }
   else {
     // A rose of eight petals.
     fr.shell([0.37, 0.18].map((r, j) => Array.from({ length: 16 }, (_, i): Corner => [u + Math.cos((i * Math.PI) / 8) * r * s * (j || i % 2 ? 1 : 0.68), y + Math.sin((i * Math.PI) / 8) * r * s * (j || i % 2 ? 1 : 0.68), foot + (j ? 0.13 : 0.075) * s])), GILT, true, fr.gilded);

@@ -100,12 +100,12 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
     fr.box("crown-rail", u0, u1, rail, rail + 0.1, COMB.out + 0.03, colors.light, { from: EMBER.out - 0.02, faces: "tbk" });
     edgeLine(fr, u0, u1, rail + 0.1, COMB.out + 0.03, colors.glow);
   }
-  if (c.net !== undefined) lattice(fr, "crown-net", posts[0]! - COMB.post, posts[Math.min(c.net + 1, rails.length)]! + COMB.post, foot + NET.foot, cap + NET.over, NET.out, NET.thread, NET.rail, colors.glow, colors.light, false);
+  if (c.net !== undefined) lattice(fr, "crown-net", posts[0]! - COMB.post, posts[Math.min(c.net + 1, rails.length)]! + COMB.post, foot + NET.foot, NET.out, colors.glow);
   if (sign !== null) cross(e, sign, curb, tip);
 };
 
-/** The net of light all along the clinic's comb, before its posts, the pattern its walls have in the shader (P3a-3): a thread's width and its upper rail's, how far out it hangs, from where over the comb's foot and to where over its caps (m). */
-export const NET = { thread: 0.026, rail: 0.042, out: 0.415, foot: 0.1, over: -0.03 } as const;
+/** The net of light all along the clinic's comb, before its posts, the pattern its walls have, drawn by the shader (P3a-3): how far out it hangs and from where over the comb's foot (m). */
+export const NET = { out: 0.415, foot: 0.1 } as const;
 /** Half the clinic's cross and half its arm, and half the board it is lit on (m). */
 export const CROSS = { half: 0.51, arm: 0.12, board: 0.63 } as const;
 /** The clinic's sign: a lit cross on a dark board in a frame, on two legs before the fins, as high as the comb's posts let it; the board keeps it off the lights of the towers behind. */

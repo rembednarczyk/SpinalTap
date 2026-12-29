@@ -51,7 +51,7 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }, far: boolean): void => {
     if (!far) edgeLine(fr, posts[k]! + COMB.post, posts[k + 1]! - COMB.post, rail + 0.1, EMBER.out, colors.glow);
   }
   const [u0, u1] = [posts[0]!, posts[posts.length - 1]!];
-  if (c.net !== undefined && !far) lattice(fr, "crown-net", u0 - COMB.post, posts[Math.min(c.net + 1, rails.length)]! + COMB.post, foot + NET.foot, cap + NET.over, NET.out, 0.03, NET.rail, colors.glow, colors.light, true);
+  if (c.net !== undefined && !far) lattice(fr, "crown-net", u0 - COMB.post, posts[Math.min(c.net + 1, rails.length)]! + COMB.post, foot + NET.foot, NET.out, colors.glow);
   const embers = (a: number, b: number): void => fr.box("ember", a, b, curb + EMBER.low, curb + (c.soft && !far ? SOFT : EMBER).core, EMBER.out + LIFT, colors.glow, { from: EMBER.out, faces: "" });
   if (c.cross === undefined || far) embers(u0, u1);
   if (c.cross === undefined) return;

@@ -6,10 +6,11 @@ import { wallBlockGlsl } from "./wall-block";
 import { wallBrickGlsl } from "./wall-brick";
 import { WALL_INSERTS, wallInsertsGlsl } from "./wall-inserts";
 import { WALL_COAT, wallCoatGlsl } from "./wall-coat";
+import { LATTICE, wallLatticeGlsl } from "./wall-lattice";
 import { WALL_NET, wallNetGlsl } from "./wall-net";
 import { WALL_PHONE_GLSL } from "./wall-phone";
 import { WALL_SPOTS_GLSL } from "./wall-spots";
-import { EAVES, INSERT, INSERT_MARK, INSERT_UV, MURAL_MARK, TEETH, WALL_CODE, WEAR_SAMPLER, WORN_MARK, WORN_SPOTS, WORN_TOP, muralPlain } from "./worn-mark";
+import { EAVES, INSERT, INSERT_MARK, INSERT_UV, MURAL_MARK, WALL_CODE, WEAR_SAMPLER, WORN_MARK, WORN_SPOTS, WORN_TOP, muralPlain } from "./worn-mark";
 
 /**
  * The worn walls of the houses with a front of 2077 (ADR-0143 P3a-3, `?look=elewacje`): the plaster fallen off down to the
@@ -168,7 +169,7 @@ vec3 wearStucco(vec3 c) {
   return mix(c, max(c.r, max(c.g, c.b)) * vec3(1.0, 0.95, 1.02), ${f(W.stucco.grey)});
 }
 
-${wallNetGlsl(WEAR_SAMPLER, WORN_LITE)}${wallInsertsGlsl(WORN_LITE)}${WALL_PHONE_GLSL}${wallCoatGlsl(PAINT_SAMPLER)}${WALL_SPOTS_GLSL}
+${wallNetGlsl(WEAR_SAMPLER, WORN_LITE)}${wallInsertsGlsl(WORN_LITE)}${wallLatticeGlsl(WEAR_SAMPLER)}${WALL_PHONE_GLSL}${wallCoatGlsl(PAINT_SAMPLER)}${WALL_SPOTS_GLSL}
 ${wallBlockGlsl(W.block)}/** The tones of a wall by day, in the shade and in the sun, linear; by night 1. */
 vec2 wearSunned(float shade, float sun, float night) {
   return mix(pow(vec2(shade, sun), vec2(${GAMMA})), vec2(1.0), night);
@@ -226,7 +227,9 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
   vec3 streaked = mix(vec3(1.0), vec3(${W.streak.tint.map(f).join(", ")}), streak);
   if (storey < 0.05 && more > ${f(INSERT_MARK.belt - 0.5)}) {
     // The belt of the net over the shop fronts, on the wall's own even tone.
-    vec2 at = q - vec2(${f(INSERT_UV.step)} * (floor(q.x / ${f(INSERT_UV.step)}) + 0.5), ${f(INSERT_UV.high)});
+    vec2 at = wearOwnAt(q);
+    if (more > ${f(INSERT_MARK.lattice - 0.5)}) return wearLattice(at, vec2(bay, ${f(LATTICE.high / 2)}), vColor.rgb, lamp, max(px.x, px.y), qx, qy, night);
+    if (more > ${f(INSERT_MARK.clean - 0.5)}) return wearLight(vec3(mix(1.0, ${f(W.stucco.night)}, night)), power, night) * wearStucco(albedo);
     if (more > ${f(INSERT_MARK.gilt - 0.5)}) {
       // Gilding keeps its own hue under the neons, as the brick does.
       wearBare = 1.0;
@@ -234,12 +237,7 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
       return wearLight(vec3(${f(W.gilt[0])}) * mix(1.0, ${f(W.gilt[1])}, night), power, night) * albedo;
     }
     if (more > ${f(INSERT_MARK.teeth - 0.5)}) {
-      // The teeth under a cornice: a lit face over a dark gap, from afar their mean.
-      float gapT = abs(fract(q.x / ${f(TEETH.step)}) - 0.5) - ${f(TEETH.share / 2)};
-      float softT = 0.6 * max(px.x, 0.0005) / ${f(TEETH.step)};
-      float toothT = (1.0 - smoothstep(-softT, softT, gapT)) * step(${f(-TEETH.high / 2 + 0.02)}, at.y);
-      float toneT = mix(${f(0.42)}, mix(1.05, 1.35, smoothstep(-0.2, 0.2, at.y / ${f(TEETH.high)})), toothT);
-      toneT = mix(0.8, toneT, smoothstep(1.6, 3.2, ${f(TEETH.step)} / px.x));
+      float toneT = wearTeeth(q.x, at.y, px.x);
       return wearLight(vec3(toneT), power, night) * wearStucco(albedo);
     }
     // How big a pixel is at its middle: it fades all at once.

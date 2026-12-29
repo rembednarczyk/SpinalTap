@@ -1,6 +1,6 @@
 import { prng } from "../../city-kit-data";
 import { type Rgba, hexColor } from "../../mesh-sink";
-import type { FrontColors } from "./family";
+import { type FrontColors, scaled } from "./family";
 import type { Front } from "./front";
 import { scrolled } from "./ornament";
 import { OVERHEAD } from "./parts";
@@ -68,11 +68,13 @@ export const balcony = (fr: Front, u0: number, u1: number, y: number, look: Balc
     return;
   }
   const wide = u1 - u0;
-  const n = Math.max(2, Math.round(wide / 1.3) + 1);
+  // Wrought iron is near black; three broad consoles carry a long one.
+  const iron = look.band ? scaled(colors.metal, 0.42) : colors.metal;
+  const n = look.band ? 3 : Math.max(2, Math.round(wide / 1.3) + 1);
   for (let k = 0; k < n; k++) {
     const u = u0 + 0.12 + ((wide - 0.24) * k) / (n - 1);
     if (!look.leaves) {
-      scrolled(fr, Math.min(Math.max(u, u0 + 0.1), u1 - 0.1), 0.17, y - SLAB, BRACKET, out * 0.8, colors.stucco);
+      scrolled(fr, Math.min(Math.max(u, u0 + 0.1), u1 - 0.1), look.band ? 0.3 : 0.17, y - SLAB, BRACKET, out * 0.8, colors.stucco);
       continue;
     }
     // A bracket: deep under the slab, thin at the wall's foot of it.
@@ -81,8 +83,8 @@ export const balcony = (fr: Front, u0: number, u1: number, y: number, look: Balc
   }
   // The rails, round the three sides.
   for (const [v0, v1] of [[y + 0.06, y + 0.11], [y + RAIL, y + RAIL + 0.06]] as const) {
-    fr.box("balcony", u0, u1, v0, v1, out, colors.metal, { from: out - 0.05, faces: "tb" });
-    for (const [u, s] of [[u0, 1], [u1, -1]] as const) fr.box("balcony", Math.min(u, u + s * 0.04), Math.max(u, u + s * 0.04), v0, v1, out - 0.05, colors.metal, { faces: "lrt" });
+    fr.box("balcony", u0, u1, v0, v1, out, iron, { from: out - 0.05, faces: "tb" });
+    for (const [u, s] of [[u0, 1], [u1, -1]] as const) fr.box("balcony", Math.min(u, u + s * 0.04), Math.max(u, u + s * 0.04), v0, v1, out - 0.05, iron, { faces: "lrt" });
   }
   const bars = Math.round(wide / look.bars);
   for (let k = 0; k <= bars; k++) {
@@ -90,22 +92,23 @@ export const balcony = (fr: Front, u0: number, u1: number, y: number, look: Balc
     const o = out - 0.015;
     // Every fourth bar is a post, wider than the others.
     const half = k % 4 === 0 ? 0.045 : 0.03;
-    fr.face([[u - half, y, o], [u + half, y, o], [u + half, y + RAIL, o], [u - half, y + RAIL, o]], [0, 0, 1], colors.metal);
+    fr.face([[u - half, y, o], [u + half, y, o], [u + half, y + RAIL, o], [u - half, y + RAIL, o]], [0, 0, 1], iron);
   }
   const deep = Math.max(2, Math.round(out / look.bars));
   for (const [u, s] of [[u0 + 0.01, -1], [u1 - 0.01, 1]] as const) {
     for (let k = 0; k < deep; k++) {
       const o = 0.05 + ((out - 0.1) * k) / deep;
-      fr.face([[u, y, o], [u, y, o + 0.06], [u, y + RAIL, o + 0.06], [u, y + RAIL, o]], [s, 0, 0], colors.metal);
+      fr.face([[u, y, o], [u, y, o + 0.06], [u, y + RAIL, o + 0.06], [u, y + RAIL, o]], [s, 0, 0], iron);
     }
   }
   if (look.band) {
-    fr.box("balcony", u0, u1, y + 0.3, y + 0.34, out, colors.metal, { from: out - 0.05, faces: "" });
-    const m = Math.round(wide / 0.36);
-    // Lozenges over it, one to every third bar.
+    fr.box("balcony", u0, u1, y + 0.3, y + 0.34, out, iron, { from: out - 0.05, faces: "" });
+    // A curl of iron to every second bar's gap, one up and the next down: two bent bands.
+    const m = Math.round(wide / 0.4);
     for (let k = 0; k < m; k++) {
-      const u = u0 + ((k + 0.5) * wide) / m;
-      fr.face([[u - 0.13, y + 0.62, out], [u, y + 0.42, out], [u + 0.13, y + 0.62, out], [u, y + 0.82, out]], [0, 0, 1], colors.metal);
+      const [u, up] = [u0 + ((k + 0.5) * wide) / m, k % 2 ? 1 : -1];
+      const curl = [[-0.17, -0.2, 0.024], [-0.13, 0.12, 0.026], [0.02, 0.2, 0.028], [0.12, 0.06, 0.026], [0.03, -0.04, 0.024]] as const;
+      fr.ribbon(curl.map(([x, v, r], i) => { const e = i === 0 || i === 1 || i === 3; return [[u + x - (e ? r : 0), y + 0.62 + up * (v - (e ? 0 : r)), out + 0.004], [u + x + (e ? r : 0), y + 0.62 + up * (v + (e ? 0 : r)), out + 0.004]] as const; }), iron);
     }
   }
   if (look.lamp) fr.box("glow", u0 + 0.2, u1 - 0.2, y + 0.02, y + 0.07, 0.05, colors.glow, { faces: "t" });

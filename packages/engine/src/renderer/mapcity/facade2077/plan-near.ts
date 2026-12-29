@@ -111,7 +111,7 @@ const comb = (k: Work): void => {
   const iron: BalconyLook = { out: 0.85, bars: 0.24 };
   const comp = d.layout % 3;
   const own = STORY[d.id]?.balcony;
-  if (own) hangOrGuard(k, own.bay, own.row, { ...iron, bars: 0.12, band: true }, own.bays);
+  if (own) hangOrGuard(k, own.bay, own.row, { ...iron, bars: 0.2, band: true }, own.bays);
   else if (comp === 0) hang(k, middle(k.bays, 1), 1, 1, iron);
   else if (comp === 1) hang(k, middle(k.bays, 2), 2, 1, iron);
   else {
@@ -125,7 +125,8 @@ const comb = (k: Work): void => {
   // The radiator under the cornice: between the windows' heads and the frieze.
   const eave = fr.f.eave - fr.f.b.base;
   const foot = Math.max(k.floor(k.rows) + 0.8 * k.storey + 0.2, eave - 1.25);
-  if (eave - TUBE_CLEAR - foot > 0.12) ribs(fr, "fin", 0.45, fr.w.length - 0.45, foot, eave - TUBE_CLEAR, 0.13, 0.6, colors.metal);
+  // The clinic has the teeth and its consoles there alone: two rows of pegs were in each other's way.
+  if (!own && eave - TUBE_CLEAR - foot > 0.12) ribs(fr, "fin", 0.45, fr.w.length - 0.45, foot, eave - TUBE_CLEAR, 0.13, 0.6, colors.metal);
   // And between the first storey's windows, a radiator on a pier with a line of its heat at the foot: none beside a balcony's bay, where it read as the end of its rail.
   const balconies = fr.taken.all.filter((h) => h.what === "balcony");
   if (own) return;
@@ -301,7 +302,7 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
   BUILD[d.family](k);
   // The arches over a wave's shop windows go on under a neon that breaks the ledge: no console through them.
   ledge(fr, colors, lite, d.family !== "wave");
-  cornice(fr, CORNICES[d.family], colors, lite);
+  cornice(fr, story?.goat ? { ...CORNICES.comb, under: "consoles", step: 0.7 } : CORNICES[d.family], colors, lite);
   if (d.family === "order" && !lite) eaveLine(fr, colors);
   const cloth: Rgba = hexColor(CLOTHS[d.layout % CLOTHS.length]!);
   if (!lite) groundFloor(fr, d, g.bay, colors, cloth, doors);

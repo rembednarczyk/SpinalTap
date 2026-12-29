@@ -1,6 +1,6 @@
 import { type Rgba, hexColor } from "../../mesh-sink";
 import { doorwaysOn } from "../facade-plan";
-import type { FacadeDesign, Family, FrontColors, FrontDoor } from "./family";
+import { type FacadeDesign, type Family, type FrontColors, type FrontDoor, scaled } from "./family";
 import { type Front, shaded } from "./front";
 import { BELTED } from "./inserts";
 import { FRAME_GAP, HOOD, REACH, hood, hoodTop, ribs } from "./parts";
@@ -119,21 +119,26 @@ const risers = (fr: Front): void => {
 export const ARCH_SHARE = 0.7;
 
 /** How far in from the ends of its stretch an arch has its feet (m): half of what is left between two. */
-const ARCH_FOOT = 0.09;
+const ARCH_FOOT = 0.04;
 
-/** An arch over a shop window in the strip under the cornice, a wave's: as deep as a window's hood, all of it over people's heads. */
-const arch = (fr: Front, u0: number, u1: number, y0: number, y1: number, color: Rgba): void => {
-  const n = 10;
+/** An arch over a shop window in the strip under the cornice, a wave's: as deep as a window's hood, all of it over people's heads. Wedges by turns light and dark fill it down to the window's head, a keystone in the middle. */
+const arch = (fr: Front, u0: number, u1: number, y0: number, y1: number, foot: number, color: Rgba): void => {
+  const n = 9;
   const out = y0 >= REACH.under ? HOOD.out : REACH.low;
   const at = (k: number): [number, number] => [u0 + ((u1 - u0) * k) / n, y0 + (y1 - y0 - 0.14) * Math.sin((Math.PI * k) / n) ** 0.6];
+  const mid = (u0 + u1) / 2;
   for (let k = 0; k < n; k++) {
     const [[a, ya], [b, yb]] = [at(k), at(k + 1)];
     const s = (yb - ya) / (b - a);
     fr.face([[a, ya, out], [b, yb, out], [b, yb + 0.14, out], [a, ya + 0.14, out]], [0, 0, 1], color);
     fr.face([[a, ya, 0], [b, yb, 0], [b, yb, out], [a, ya, out]], [s, -1, 0], shaded(color));
-    fr.face([[a, ya + 0.14, 0], [b, yb + 0.14, 0], [b, yb + 0.14, out], [a, ya + 0.14, out]], [-s, 1, 0], color);
+    // The wedge under it, narrower at its foot. None sees the arch's back from the street.
+    const [p, q] = [a, b].map((u) => mid + (u - mid) * 0.9) as [number, number];
+    fr.face([[p, foot, 0.05], [q, foot, 0.05], [b, yb, 0.05], [a, ya, 0.05]], [0, 0, 1], scaled(color, k % 2 ? 0.78 : 0.56));
   }
-  fr.keep("arch", u0, u1, y0, y1, 0, out);
+  fr.face([[mid - 0.09, y1 - 0.33, out + 0.05], [mid + 0.09, y1 - 0.33, out + 0.05], [mid + 0.125, y1 + 0.02, out + 0.05], [mid - 0.125, y1 + 0.02, out + 0.05]], [0, 0, 1], color);
+  for (const s of [-1, 1]) fr.face([[mid + s * 0.09, y1 - 0.33, 0.05], [mid + s * 0.09, y1 - 0.33, out + 0.05], [mid + s * 0.125, y1 + 0.02, out + 0.05], [mid + s * 0.125, y1 + 0.02, 0.05]], [s, 0, 0], color);
+  fr.keep("arch", u0, u1, y0, y1 + 0.02, 0, out + 0.05);
 };
 
 const CLOTH = { depth: 0.9, drop: 0.55, valance: 0.18 } as const;
@@ -188,11 +193,13 @@ const fascia = (fr: Front, family: Family, colors: FrontColors, cloth: Rgba, bel
         fr.box("sheet", a, b, top - 0.14, top - 0.06, 0.1, colors.dark, { from: 0.07 });
       }
     }
-    // Also over what a board leaves of a window, where it is most of it: the row of arches goes on past the board.
-    if (family === "wave" && row) for (const [a, b] of spare) if (b - a > ARCH_SHARE * (u1 - u0)) {
-      // Off its neighbours, each foot on a console.
-      const [p, q] = [a + ARCH_FOOT, b - ARCH_FOOT];
-      arch(fr, p, q, foot - 0.02, top - 0.1, colors.stucco);
+    // Also over what a board leaves of a window, where it is most of it: the row of arches goes on past the board. Each on its own window's axis, as wide as what is free on both sides of it.
+    if (family === "wave" && row) for (const [a, b] of spare) {
+      const mid = (u0 + u1) / 2;
+      const half = Math.min(mid - a, b - mid) - ARCH_FOOT;
+      if (2 * half < ARCH_SHARE * (u1 - u0)) continue;
+      const [p, q] = [mid - half, mid + half];
+      arch(fr, p, q, foot - 0.02, top - 0.1, foot - 0.02, colors.stucco);
       for (const u of [p + 0.08, q - 0.08]) bracket(fr, u, 0.17, foot - 0.02, 0.13, foot - 0.02 >= REACH.under ? HOOD.out : REACH.low, colors.stucco);
     }
     if (family === "order" && whole && row) for (const [a, b] of spare) fr.box("panel", a + 0.1, b - 0.1, foot + 0.06, top - 0.08, 0.05, colors.stucco);
