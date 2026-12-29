@@ -301,12 +301,31 @@ describe("the sign in the game", () => {
     const at = new Vector3(prop.center.x, prop.center.y, prop.center.z);
     const sign = buildKoiSign(stage.scene, materials, "sign", plate, at);
     const { thrown, ...light } = sign.light!;
-    expect(light).toEqual(buildNeon(stage.scene, "plate", plate, at).light);
+    expect(light).toEqual(buildNeon(stage.scene, "plate", plate, at, false, 2.02).light);
     const [own, whole] = [propSources(plate, sign.light!, at), propSources(plate, light, at)];
     expect(whole.length).toBeGreaterThan(5);
     own.forEach((s, i) => expect({ ...s, power: s.power / whole[i]!.power }).toEqual({ ...whole[i]!, power: expect.closeTo(s.reach < 5 ? 0.15 : 0.55, 6) }));
     expect(thrown).toBeDefined();
+    // The board's own light stays by the board, over and under its middle alike, wherever its point light hangs.
+    expect([Math.min, Math.max].map((of) => of(...own.map((s) => s.y))).reduce((a, b) => a + b) / 2).toBeCloseTo(at.y, 6);
     expect(sign.glowing.map((m) => m.name)).toEqual(["sign-tubes"]);
+  });
+
+  it("keeps the pink pool on the paving before the bar as it was under the old plate, in the player's game and in the full look alike; the clinic's light stays by its sign", () => {
+    const lit = (look: RendererOptions["look"], view: Neon, y: number) => {
+      const r = nullRenderer(look ? { look } : {});
+      r.spawn(7 as EntityId, view, { position: { ...prop.center, y }, yaw: 0, pitch: 0, speed: 0 });
+      return (r as unknown as { materials: ToonMaterials }).materials.light("e7")!;
+    };
+    // The old plate hung 3.5 m over the bar's floor, the new one 5.52 m.
+    const floor = prop.center.y - 5.52;
+    for (const look of [undefined, { ...FULL!, rooms: false }, FULL, { ...FULL!, facades: false }]) {
+      const light = lit(look, plate, prop.center.y);
+      expect(light.position.y - floor).toBeGreaterThan(3.45);
+      expect(light.position.y - floor).toBeLessThan(3.55);
+      expect([light.position.x, light.position.z - prop.center.z, light.range, light.intensity]).toEqual([prop.center.x, expect.closeTo(1.2, 6), 11, 0.55]);
+      expect(lit(look, { ...plate, label: "KLINIKA" }, floor + 3.4).position.y - floor).toBeCloseTo(3.4, 6);
+    }
   });
 
   it("has a hot core in its tubes, a third of their width and pink in the letters, not white, the coral on the coral's row", () => {

@@ -15,6 +15,9 @@ const PLATE_OUT = 0.06;
 /** Neon Koi's sign over the street, not the neons in the bar. */
 export const isKoiSign = (v: Neon): boolean => v.label === "NEON KOI" && v.facing === "z+";
 
+/** How far under the plate its light hangs (m): the plate went up over the windows from 3.50 to 5.52 m, and from there its light no longer reached the paving before the bar with its bright pool. */
+export const KOI_LIGHT_DOWN = 2.02;
+
 /** Of what a plate of its size throws on the street and the wall, and of the more of it right by the plate: less, or the letters drown in their own pink. */
 const THROWN = { board: 0.55, close: 0.15 } as const;
 /** How strong the halo round its tubes is (a plate's: 1): from 40 m the whole one lay over the wall between the letters. */
@@ -69,6 +72,6 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
     glowing: [tubes],
     blockers: [],
     casters: [],
-    light: { position: { x: at.x, y: at.y, z: at.z + 1.2 }, color: v.color, range: 11, intensity: 0.55, thrown: THROWN },
+    light: { position: { x: at.x, y: at.y - KOI_LIGHT_DOWN, z: at.z + 1.2 }, color: v.color, range: 11, intensity: 0.55, thrown: THROWN },
   };
 };
