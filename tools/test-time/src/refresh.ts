@@ -65,9 +65,9 @@ const arg = (name: string): string | undefined => {
   return i >= 0 ? process.argv[i + 1] : undefined;
 };
 
-const download = (repo: string, dir: string, count: number): void => {
+const download = async (repo: string, dir: string, count: number): Promise<void> => {
   // The same runs as the time gate's reference (`reference.ts`): any run of main with unit times.
-  for (const run of downloadReference(repo, count, (r, n) => join(dir, `${n}-${r.id}-${r.sha.slice(0, 7)}`)))
+  for (const run of await downloadReference(repo, count, (r, n) => join(dir, `${n}-${r.id}-${r.sha.slice(0, 7)}`)))
     console.log(`run ${run.id} (main ${run.sha.slice(0, 7)}, ${run.conclusion}): unit times downloaded`);
 };
 
@@ -97,7 +97,7 @@ const report = (runs: readonly Run[], data: SplitTimes): void => {
   }
 };
 
-const main = (): void => {
+const main = async (): Promise<void> => {
   if (process.argv.includes("--help")) {
     console.log(HELP);
     process.exit(0);
@@ -107,7 +107,7 @@ const main = (): void => {
   const dir = from ?? arg("--dir") ?? mkdtempSync(join(tmpdir(), "unit-times-"));
   if (!from) {
     mkdirSync(dir, { recursive: true });
-    download(repo, dir, Number(arg("--runs") ?? REFRESH_RUNS));
+    await download(repo, dir, Number(arg("--runs") ?? REFRESH_RUNS));
   }
   const runs = readRuns(dir);
   if (runs.length === 0) {
@@ -125,4 +125,4 @@ const main = (): void => {
   report(runs, data);
 };
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) await main();
