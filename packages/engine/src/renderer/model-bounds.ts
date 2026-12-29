@@ -1,4 +1,5 @@
-import { type AbstractMesh, type AssetContainer, LoadAssetContainerAsync, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
+import { type AbstractMesh, type AssetContainer, BYTES_ADDRESS, LoadAssetContainerAsync, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
+import { fileNumberOf } from "./model-bytes";
 import { roomAsOf, roomToMove } from "./pose-room";
 
 /**
@@ -9,14 +10,29 @@ import { roomAsOf, roomToMove } from "./pose-room";
 
 const refreshOf = (): Mesh["refreshBoundingInfo"] => MeshClass.prototype.refreshBoundingInfo;
 
-let filesOfBytes = 0;
-
 /**
  * Where a file's textures are kept in Babylon's cache, which a file given as bytes has no address for. Babylon makes one up
  * by `Math.random`, and a page that starts its chance over (the character preview, the arena) got the last file's textures
- * for the next one's (G-2123); so the files are counted.
+ * for the next one's (G-2123); so the files are counted. The cache is the engine's: a file two of its scenes read (Seki in
+ * the game and in the menu) has one address, and its textures are in the card once (G-2041).
  */
-const addressOf = (source: string | Uint8Array): { rootUrl?: string } => (typeof source === "string" ? {} : { rootUrl: `bytes-${++filesOfBytes}/` });
+const addressOf = (source: Uint8Array): string => `${BYTES_ADDRESS}${fileNumberOf(source.buffer)}/`;
+
+/** When the last load of each address on an engine is over. */
+const OVER = new WeakMap<object, Map<string, Promise<void>>>();
+
+/**
+ * One load of an address at a time: the second finds the first's textures whole. Babylon would hang it on a texture still on
+ * its way for good, should that one fail.
+ */
+const inTurn = <T>(engine: object, address: string, load: () => Promise<T>): Promise<T> => {
+  const over = OVER.get(engine) ?? new Map<string, Promise<void>>();
+  OVER.set(engine, over);
+  const mine = (over.get(address) ?? Promise.resolve()).then(load);
+  const nothing = (): void => undefined;
+  over.set(address, mine.then(nothing, nothing));
+  return mine;
+};
 
 /** Loads a glTF file without the boxes of its skinned meshes: `boxSkinnedMeshes` measures them when they are wanted. */
 export const loadUnboxed = async (source: string | Uint8Array, scene: Scene, pluginExtension: string | undefined): Promise<AssetContainer> => {
@@ -27,7 +43,12 @@ export const loadUnboxed = async (source: string | Uint8Array, scene: Scene, plu
       return this.skeleton ? this : refreshOf().apply(this, of);
     };
   };
-  const container = await LoadAssetContainerAsync(source, scene, { ...addressOf(source), pluginExtension, pluginOptions: { gltf: { onMeshLoaded: hold } } });
+  const load = (at: { rootUrl?: string }): Promise<AssetContainer> => LoadAssetContainerAsync(source, scene, { ...at, pluginExtension, pluginOptions: { gltf: { onMeshLoaded: hold } } });
+  const read = (bytes: Uint8Array): Promise<AssetContainer> => {
+    const rootUrl = addressOf(bytes);
+    return inTurn(scene.getEngine(), rootUrl, () => load({ rootUrl }));
+  };
+  const container = await (typeof source === "string" ? load({}) : read(source));
   for (const mesh of held) Reflect.deleteProperty(mesh, "refreshBoundingInfo");
   return container;
 };

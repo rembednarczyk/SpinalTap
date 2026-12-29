@@ -5,6 +5,7 @@ import type { World } from "miniplex";
 import type { Entity } from "../world/components";
 import type { SceneryItem } from "../content/lublin/city";
 import { activitySeatOf } from "../world/activity";
+import { Arrivals } from "./arrivals";
 import { StandIns } from "./stand-in";
 import { type SceneryCatalog, sceneryCatalog } from "./scenery-catalog";
 import { type ContentIn, ScenerySync } from "./scenery-sync";
@@ -112,6 +113,8 @@ export class RenderSync {
   private playerLook: { inv: unknown; eq: unknown; cyber: unknown; look: AppearanceDescriptor } | null = null;
   /** Who is drawn near as a full character and far as one of the crowd (ADR-0101). */
   private readonly standIns = new StandIns();
+  /** Who of those that came is drawn in a later picture (G-2249). */
+  private readonly arrivals = new Arrivals();
 
   /** The scenery round the player (ADR-0115): the map's terrain, surfaces, buildings and furniture. */
   private readonly scenery: ScenerySync;
@@ -144,7 +147,9 @@ export class RenderSync {
     this.scenery.sync(player ?? rider?.position ?? null, domain?.flags, parkedDamage, contentIn);
     const seen = new Set<EntityId>();
     const phase = takedown ? grabPhaseOf(takedown) : null;
+    const waiting = this.arrivals.waiting(world.with("view"), player, (id) => this.spawned.has(id));
     for (const e of world.with("view")) {
+      if (waiting.has(e.id)) continue;
       seen.add(e.id);
       const grab = phase !== null && (e.player || e.id === takedown?.target) ? phase : null;
       // A grab's start and end go out to a still entity too (a sniper at its post).
@@ -244,6 +249,7 @@ export class RenderSync {
     this.grabbed.clear();
     this.thugsUp.clear();
     this.standIns.clear();
+    this.arrivals.clear();
     this.playerLook = null;
     this.fists = null;
     this.cameraTarget = null;
