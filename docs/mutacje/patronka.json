@@ -200,11 +200,18 @@
       "oczekiwanie": "przechodzi"
     },
     {
-      "nazwa": "pędzel maluje po muralu",
+      "nazwa": "chmury pędzla w mgle przed muralem",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "    brushEdge = 0.0;\n    hazeWash = 1.0;\n",
+      "zamiana": "    brushEdge = 0.0;\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kreski pędzla na muralu (równoważna: na detalu ściany i tak są zerem)",
       "plik": "packages/engine/src/npr/wall-mural.ts",
       "tekst": "    brushEdge = 0.0;\n    hazeWash = 1.0;\n",
       "zamiana": "    hazeWash = 1.0;\n",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "przechodzi"
     },
     {
       "nazwa": "światło telefonu przepada",
