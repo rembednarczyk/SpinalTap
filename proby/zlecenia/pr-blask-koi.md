@@ -13,11 +13,11 @@ fix(engine): blask karpia Neon Koi i lista warstwy blasku (G-2244, G-2245, G-224
 **Dowód**
 - `pnpm dowod`: testy padają bez zmiany, przechodzą z nią (`S/blask-dowod`).
 - Mutacje z `--auto-progi --auto-linie`: 44/44 zgodne (`S/blask-mut2/mutate.txt`).
-- `pnpm gates`: 7 z 7 zielone, złote hashe bez zmian (`S/blask-gates2`).
-- Zdjęcia przed i po (`S/blask-zdj1/arkusz.png`): w barze znika sam obrys karpia; z ulicy karp jest taki sam.
+- `pnpm gates`: 7 z 7 zielone, złote hashe bez zmian (`S/blask-gates2`; po dopisaniu testów cztery bramki jeszcze raz, `S/blask-gates3`).
+- Zdjęcia przed i po (`S/blask-zdj2/arkusz.png`): w barze znika sam obrys karpia; z deptaka karp jest taki sam.
 
 **Nie sprawdzono**
-- Pełne e2e i pełne testy pakietów (CI), prawdziwy telefon.
+- Pełne e2e i pełne testy pakietów (CI), prawdziwy telefon, wspólny bieg z #2198.
 - Skok zegara tylko w teście jednostkowym, bez filmu.
 
 Naprawia: G-2244, G-2245, G-2246

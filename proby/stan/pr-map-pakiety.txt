@@ -1,1 +1,2 @@
 2195|/home/user/SpinalTap/.claude/worktrees/mori-gra
+2200|/home/user/SpinalTap/.claude/worktrees/blask

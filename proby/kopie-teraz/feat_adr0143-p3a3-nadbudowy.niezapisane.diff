@@ -1,0 +1,44 @@
+diff --git a/packages/engine/src/npr/super-skin.ts b/packages/engine/src/npr/super-skin.ts
+index f0f88d998..84f317ab8 100644
+--- a/packages/engine/src/npr/super-skin.ts
++++ b/packages/engine/src/npr/super-skin.ts
+@@ -1,4 +1,4 @@
+-import { WEAR_SAMPLER } from "./wall-wear";
++import { WALL_WEAR, WEAR_SAMPLER } from "./wall-wear";
+ 
+ /**
+  * The walls of the superstructures of 2077 (ADR-0143 P3a-3, `?look=elewacje`): sheet metal and concrete in plates, their seams and
+@@ -103,6 +103,12 @@ vec3 superSkin(vec3 paint, vec2 q, vec2 meta, float dist, float night, float sun
+   float soft = 0.006 + 0.4 * px;
+   float rust = cut(${f(S.from)}, sum, soft);
+   skin = mix(skin, ${vec(RUST)} * mix(vec3(${f(K.night.rustDay)}), ${vec(K.night.rust)} * (paint.r > paint.b ? ${f(K.night.onPlum)} : 1.0), night) * mix(1.0, ${f(K.old)}, cut(${f(S.old)}, sum, soft)), rust * near);
++  // The neons paint a wall in the one hue of its house, a rust on a navy one lilac: it keeps its own, as the bare brick does (\`wearLit\`).
++  if (rust * near > 0.0) {
++    wearBare = rust * near;
++    wearBrick = ${vec(rgbOf(K.rust))};
++    wearKiln = ${f(1 / WALL_WEAR.brick.night)};
++  }
+ #endif
+   skin *= mix(1.0, pow(plateDrawn(in2, off, px), power), near);
+ #if defined(WORN) && !defined(WORN_LITE)
+@@ -118,6 +124,7 @@ vec3 superSkin(vec3 paint, vec2 q, vec2 meta, float dist, float night, float sun
+     float slits = step(c.x, 0.03) * step(-0.17, c.x) * step(0.05, c.y) * step(c.y, 0.25) * calm(cut(0.5, fract(c.y / 0.05), px / 0.05), 0.5, 0.025 / px);
+     vec3 box = mix(vec3(dot(paint, vec3(0.3, 0.59, 0.11))), paint, 0.55) * ${f(K.cabinet.light)} * (1.0 - 0.6 * max(line * clear(0.03 / px), 0.7 * slits)) * (1.0 + 0.5 * cut(half2.y - 0.045, c.y, px));
+     skin = mix(skin, box, body * show);
++    wearBare *= 1.0 - body * show;
+   }
+ #endif
+   return skin;
+diff --git a/packages/engine/test/super-skin.test.ts b/packages/engine/test/super-skin.test.ts
+index c215d8e43..983f99ded 100644
+--- a/packages/engine/test/super-skin.test.ts
++++ b/packages/engine/test/super-skin.test.ts
+@@ -19,7 +19,7 @@ const extern = {
+     return [noise[0], noise[1], 0, 0];
+   },
+ };
+-const HELPERS = `float hash(vec2 p) {\n  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);\n}\n${["float cut(", "float span(", "float clear(", "float calm("].map((s) => functionText(ROOMS_GLSL, s)).join("\n")}\n`;
++const HELPERS = `float wearBare = 0.0;\nvec3 wearBrick = vec3(1.0);\nfloat wearKiln = 1.0;\nfloat hash(vec2 p) {\n  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);\n}\n${["float cut(", "float span(", "float clear(", "float calm("].map((s) => functionText(ROOMS_GLSL, s)).join("\n")}\n`;
+ const programs = { plain: [], worn: [WORN], lite: [WORN, WORN_LITE] } as const;
+ const ran = Object.fromEntries(Object.entries(programs).map(([name, defines]) => [name, glslProgram(HELPERS + SUPER_SKIN_GLSL, defines, extern)]));
+ 
