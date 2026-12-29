@@ -3,6 +3,7 @@ import { FIGURE_NEON, FIGURE_NEON_CROWD, FigureNeon } from "./figure-neon";
 import { FILM } from "./film-curve";
 import { NEON_FIELD, NeonField, type NeonSolid, within } from "./neon-field";
 import { NEON_AIR, NEON_AIR_LOOK, NEON_AIR_SAMPLER, NEON_STREET_SAMPLER } from "./neon-air";
+import { KoiGlow } from "./koi-glow";
 import { NEON, NEON_SAMPLER } from "./neon-look";
 
 /** What of the graphics card writes a block of a texture, which Babylon only takes whole (the tools' types know no WebGL). */
@@ -43,6 +44,8 @@ export class ToonNeon {
   readonly field: NeonField | null;
   /** The light on the people, when the look has it. */
   readonly figures: FigureNeon | null;
+  /** The light of the carp of light over Krakowskie. */
+  readonly koi = new KoiGlow();
   private readonly at = { x: 0, y: 0, z: 0, w: 0 };
   private readonly air: { x: number; y: number; z: number; w: number };
   private texture: RawTexture3D | null = null;
@@ -86,6 +89,7 @@ export class ToonNeon {
       if (gl && m.options.samplers.includes(NEON_SAMPLER)) m.setTexture(NEON_SAMPLER, this.grid!);
       if (gl && m.options.samplers.includes(NEON_STREET_SAMPLER)) m.setTexture(NEON_STREET_SAMPLER, (this.street ??= this.flat("neon-street", field.street, field.cells)));
       m.setVector4("neonAt", this.at);
+      this.koi.apply(m);
     }
     if (!defines.includes(NEON_AIR)) return;
     const per = NEON_FIELD.mist;

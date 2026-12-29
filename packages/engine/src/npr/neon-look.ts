@@ -1,5 +1,6 @@
 import { WORN_MARK } from "./worn-mark";
 import { FILM, SEEN } from "./film-curve";
+import { KOI_GLOW_GLSL } from "./koi-glow";
 import { NEON_FIELD } from "./neon-field";
 
 /**
@@ -91,10 +92,11 @@ float neonKnown(vec3 p) {
   return (1.0 - smoothstep(far - ${f(F.fade[1] - F.fade[0])}, far, max(d.x, d.z))) * (1.0 - smoothstep(${f(F.tall / 2 - 5)}, ${f(F.tall / 2 - 1)}, d.y));
 }
 
+${KOI_GLOW_GLSL}
 /** The light in the air at a place, linear: its colour times its strength, and its strength. */
 vec4 neonAround(vec3 p) {
   vec4 l = texture(${NEON_SAMPLER}, p * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)}));
-  return l * l * ${f(F.most)};
+  return l * l * ${f(F.most)} + koiGlowOnWall(p);
 }
 
 #ifdef FACADE
