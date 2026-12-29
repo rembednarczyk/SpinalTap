@@ -6295,24 +6295,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: tools/blender
 
-### G-2244 Blask rurek karpia Neon Koi widać przez sufit baru
-- Ważność: S4 · Zasięg: wnętrze baru Neon Koi, tylko z ?look=full
-- Opis: buildCarp() w prop-views.ts dodaje rurki do warstwy blasku na stałe, a updateGlow() ocenia zasłonięcie tylko dla szyldu (ta sama klasa co G-100). Kontrola #2186 zmierzyła do 17 poziomów z 255 na suficie.
-- Status: w PR #2200; wcześniej: potwierdzone
-- Pakiet właściciela: packages/engine
-
-### G-2245 Rozjaśnione łuski karpia Neon Koi po przeskoku zegara
-- Ważność: S4 · Zasięg: ?look=full, najwyżej ok. 17 s
-- Opis: wave() w koi-carp.ts wraca przed przemalowaniem blachy, gdy f.t > 0,5. Skok z trwającej fali prosto w lot (przycięcie klatki, powrót gracza z ponad 170 m) zostawia blask do końca lotu. Zmierzone przez kontrolę #2186. Przy okazji test „goes through no house” w koi-carp-flight.test.ts niczego nie mierzy, bo ryba płynie nad okapami; prawdziwy odstęp 1,06 m od ścian.
-- Status: w PR #2200; wcześniej: potwierdzone
-- Pakiet właściciela: packages/engine
-
-### G-2246 Lista siatek warstwy blasku rośnie po każdym zdjęciu szyldu
-- Ważność: S4 · Zasięg: nowa gra i wczytanie, wszystkie szyldy
-- Opis: PropViews.despawn nie wywołuje removeIncludedOnlyMesh; na main lista ma 29, 30, 31, 32, 33 wpisy po pięciu cyklach clear(). Zmierzone przez kontrolę #2186, usterka sprzed niej.
-- Status: w PR #2200; wcześniej: potwierdzone
-- Pakiet właściciela: packages/engine
-
 ### G-2247 Ogłuszony znowu tuż po obudzeniu przeskakuje przy drugim obudzeniu
 - Ważność: S4 · Zasięg: ogłuszony ok. 1 s po obudzeniu i obudzony po 0,4-0,5 s, rzadkie
 - Opis: Biodra 33-51 cm w jednej klatce: poseRise w takedown-clips.ts liczy czas wstawania od pierwszego obudzenia, a zegar biegnie dalej, gdy postać leży. Zmierzone przez obie kontrole #2187; w symulacji wstającego nie da się obezwładnić, więc droga w grze nieznaleziona. Zlecone razem z G-2193.
