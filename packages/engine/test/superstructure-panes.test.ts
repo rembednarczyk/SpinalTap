@@ -360,6 +360,15 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const r = 1.2 / HOME.high;
     const flat = ((0.03 + 0.14 * r * r) * 2.6 * 0.9 + (0.62 + 0.33 * r) * 0.1) * 0.97;
     expect(seen(HOME, [0.3, 1.2], { eye: [0.3, 1.2, 120], night: 0 })[0]!).toBeCloseTo(flat, 2);
+    // The glass of a wall is a little blue by day, or it was grey: a tenth more of blue and three hundredths less of red. By night it is its lamp's.
+    const noon = seen(HOME, [0.3, 1.2], { eye: [0.3, 1.2, 120], night: 0 });
+    expect(noon[1]!).toBeCloseTo((0.034 + 0.156 * r * r) * 2.6 * 0.9 + (0.62 + 0.33 * r) * 0.1 * LAMP[1], 2);
+    expect(noon[2]!).toBeCloseTo(((0.055 + 0.225 * r * r) * 2.6 * 0.9 + (0.62 + 0.33 * r) * 0.1 * LAMP[2]) * 1.1, 2);
+    // Not a greenhouse's, which has its sky, nor any by night.
+    const vaulted = seen({ ...HOME, room: "green", left: 2.1, right: 3.5, under: 0, behind: 0.6 }, [0.3, 1.2], { eye: [0.3, 1.2, 120], night: 0 });
+    expect(vaulted[2]!).toBeCloseTo(noon[2]! / 1.1, 3);
+    expect(vaulted[0]!).toBeCloseTo(noon[0]! / 0.97, 3);
+    seen(HOME, [0.3, 1.2], { eye: [0.3, 1.2, 120] }).forEach((x, k) => expect(x).toBeCloseTo((0.62 + 0.33 * r) * LAMP[k]!, 2));
     // A place each metre and a half, two in five of them taken; a person may reach a hand into the next one, not its middle.
     let taken = 0;
     for (let id = 0; id < 10; id++) for (let n = 0; n < 30; n++) {
