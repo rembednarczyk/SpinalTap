@@ -1,0 +1,827 @@
+{
+ "opis": "G-2203 runda 2: police-turn",
+ "testy": [
+  "packages/sim/test/police-turn-short.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "STANDS 0.15",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const STANDS = 0.3;",
+   "zamiana": "const STANDS = 0.15;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "STANDS 0.9",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const STANDS = 0.3;",
+   "zamiana": "const STANDS = 0.9;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SWING_ROOM 0.25",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const SWING_ROOM = 0.5;",
+   "zamiana": "const SWING_ROOM = 0.25;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SWING_ROOM 1.5",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const SWING_ROOM = 0.5;",
+   "zamiana": "const SWING_ROOM = 1.5;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SWING_CLEAR 0.05",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const SWING_CLEAR = 0.1;",
+   "zamiana": "const SWING_CLEAR = 0.05;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SWING_CLEAR 0.3",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const SWING_CLEAR = 0.1;",
+   "zamiana": "const SWING_CLEAR = 0.3;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "BACK_ON 4",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const BACK_ON = 8;",
+   "zamiana": "const BACK_ON = 4;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "BACK_ON 24",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const BACK_ON = 8;",
+   "zamiana": "const BACK_ON = 24;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "NEAR 4",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const NEAR = 8;",
+   "zamiana": "const NEAR = 4;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "NEAR 24",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const NEAR = 8;",
+   "zamiana": "const NEAR = 24;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "APART 1.8",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const APART = 3.6;",
+   "zamiana": "const APART = 1.8;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "APART 10.8",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const APART = 3.6;",
+   "zamiana": "const APART = 10.8;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "STEP 0.25",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const STEP = 0.5;",
+   "zamiana": "const STEP = 0.25;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "STEP 1.5",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const STEP = 0.5;",
+   "zamiana": "const STEP = 1.5;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ROUND.cos -0.25",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const ROUND = { cos: -0.5, within: 4, before: 4, past: 5 } as const;",
+   "zamiana": "const ROUND = { cos: -0.25, within: 4, before: 4, past: 5 } as const;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ROUND.cos -0.95",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const ROUND = { cos: -0.5, within: 4, before: 4, past: 5 } as const;",
+   "zamiana": "const ROUND = { cos: -0.95, within: 4, before: 4, past: 5 } as const;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ROUND.within 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const ROUND = { cos: -0.5, within: 4, before: 4, past: 5 } as const;",
+   "zamiana": "const ROUND = { cos: -0.5, within: 2, before: 4, past: 5 } as const;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ROUND.within 12",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const ROUND = { cos: -0.5, within: 4, before: 4, past: 5 } as const;",
+   "zamiana": "const ROUND = { cos: -0.5, within: 12, before: 4, past: 5 } as const;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ROUND.before 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const ROUND = { cos: -0.5, within: 4, before: 4, past: 5 } as const;",
+   "zamiana": "const ROUND = { cos: -0.5, within: 4, before: 2, past: 5 } as const;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ROUND.before 12",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const ROUND = { cos: -0.5, within: 4, before: 4, past: 5 } as const;",
+   "zamiana": "const ROUND = { cos: -0.5, within: 4, before: 12, past: 5 } as const;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ROUND.past 2.5",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const ROUND = { cos: -0.5, within: 4, before: 4, past: 5 } as const;",
+   "zamiana": "const ROUND = { cos: -0.5, within: 4, before: 4, past: 2.5 } as const;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ROUND.past 15",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const ROUND = { cos: -0.5, within: 4, before: 4, past: 5 } as const;",
+   "zamiana": "const ROUND = { cos: -0.5, within: 4, before: 4, past: 15 } as const;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pointed niepodłączone",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "const path = pointed(lane, along, ahead, swing, clear);",
+   "zamiana": "const path = lane;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez sprawdzenia mapy przy obrocie na łuku",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "if (!clear(m.x, m.z, swing + SWING_CLEAR)) return path;",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez zaparkowanych",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": " && !cars.some((o) => meets(o, p, 0, room))",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "łuk nie sprawdzany",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "if (!arc.every(([x, z]) => free({ x, z }, half.x + SIDE_ROOM) && off({ x, z }, LINE_ROOM))) continue;",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez kąta zawrócenia",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "if (foldNear(turned, s, STEP) !== null) return turned;",
+   "zamiana": "return turned;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "łuk, który od czubka skręca za mało, też ucięty",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "=== null ? path : to;",
+   "zamiana": "=== null ? to : to;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "punkt zawracania szukany tylko do pół metra",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "foldNear(to, top - ROUND.before, ROUND.before + STEP)",
+   "zamiana": "foldNear(to, top - ROUND.before, STEP)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez drogi za łukiem",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": " || top + ROUND.past > path.length",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "łuk powrotny bez sprawdzenia osób",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "free({ x, z }, half.x + SIDE_ROOM) && off({ x, z }, LINE_ROOM)",
+   "zamiana": "off({ x, z }, LINE_ROOM)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:40 działanie",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  for (let s = along + STEP; s <= Math.min(path.length, along + ahead); s += STEP / 2) {",
+   "zamiana": "  for (let s = along - STEP; s <= Math.min(path.length, along + ahead); s += STEP / 2) {",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:40 granica",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  for (let s = along + STEP; s <= Math.min(path.length, along + ahead); s += STEP / 2) {",
+   "zamiana": "  for (let s = along + STEP; s < Math.min(path.length, along + ahead); s += STEP / 2) {",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:41 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "s - ROUND.within / 2",
+   "zamiana": "0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:41 argument 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "s + ROUND.within / 2",
+   "zamiana": "0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:42 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "a.tx * b.tx + a.tz * b.tz < ROUND.cos",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:42 warunek 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "a.tx * b.tx + a.tz * b.tz < ROUND.cos",
+   "zamiana": "false",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:43 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "n > 0",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:43 warunek 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "n > 0",
+   "zamiana": "false",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:51 działanie",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  for (let s = fold + STEP; s <= Math.min(path.length, fold + back + 2 * BACK_ON); s += STEP) {",
+   "zamiana": "  for (let s = fold - STEP; s <= Math.min(path.length, fold + back + 2 * BACK_ON); s += STEP) {",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:51 granica",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  for (let s = fold + STEP; s <= Math.min(path.length, fold + back + 2 * BACK_ON); s += STEP) {",
+   "zamiana": "  for (let s = fold + STEP; s < Math.min(path.length, fold + back + 2 * BACK_ON); s += STEP) {",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:52 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    const q = poseOn(path, s);",
+   "zamiana": "    const q = poseOn(path, 0);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:53 działanie",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    const d = Math.hypot(q.x - p.x, q.z - p.z);",
+   "zamiana": "    const d = Math.hypot(q.x + p.x, q.z - p.z);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:53 działanie 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    const d = Math.hypot(q.x - p.x, q.z - p.z);",
+   "zamiana": "    const d = Math.hypot(q.x - p.x, q.z + p.z);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:54 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "d < best.d",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:54 warunek 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "d < best.d",
+   "zamiana": "false",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:56 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "best.d <= APART",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:56 warunek 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "best.d <= APART",
+   "zamiana": "false",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:61 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const q = poseOn(path, to);",
+   "zamiana": "  const q = poseOn(path, 0);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:62 działanie",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const c = { x: q.x - (q.tx * BACK_ON) / 2, z: q.z - (q.tz * BACK_ON) / 2 };",
+   "zamiana": "  const c = { x: q.x + (q.tx * BACK_ON) / 2, z: q.z - (q.tz * BACK_ON) / 2 };",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:62 działanie 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const c = { x: q.x - (q.tx * BACK_ON) / 2, z: q.z - (q.tz * BACK_ON) / 2 };",
+   "zamiana": "  const c = { x: q.x - (q.tx / BACK_ON) / 2, z: q.z - (q.tz * BACK_ON) / 2 };",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:63 działanie",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const n = Math.ceil(Math.hypot(q.x - p.x, q.z - p.z) / STEP);",
+   "zamiana": "  const n = Math.ceil(Math.hypot(q.x + p.x, q.z - p.z) / STEP);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:63 działanie 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const n = Math.ceil(Math.hypot(q.x - p.x, q.z - p.z) / STEP);",
+   "zamiana": "  const n = Math.ceil(Math.hypot(q.x - p.x, q.z + p.z) / STEP);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:64 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  return Array.from({ length: n + 1 }, (_, k): Pt => {",
+   "zamiana": "  return Array.from({ length: 0 }, (_, k): Pt => {",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:64 działanie",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  return Array.from({ length: n + 1 }, (_, k): Pt => {",
+   "zamiana": "  return Array.from({ length: n - 1 }, (_, k): Pt => {",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:65 działanie",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    const t = k / n;",
+   "zamiana": "    const t = k * n;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:66 działanie",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    const [a, b, d] = [(1 - t) * (1 - t), 2 * t * (1 - t), t * t];",
+   "zamiana": "    const [a, b, d] = [(1 + t) * (1 - t), 2 * t * (1 - t), t * t];",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:66 działanie 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    const [a, b, d] = [(1 - t) * (1 - t), 2 * t * (1 - t), t * t];",
+   "zamiana": "    const [a, b, d] = [(1 - t) / (1 - t), 2 * t * (1 - t), t * t];",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:67 działanie",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    return [a * p.x + b * c.x + d * q.x, a * p.z + b * c.z + d * q.z];",
+   "zamiana": "    return [a / p.x + b * c.x + d * q.x, a * p.z + b * c.z + d * q.z];",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:67 działanie 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    return [a * p.x + b * c.x + d * q.x, a * p.z + b * c.z + d * q.z];",
+   "zamiana": "    return [a * p.x - b * c.x + d * q.x, a * p.z + b * c.z + d * q.z];",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:73 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "is(s)",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:73 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const kept = (is: (s: number) => boolean): number[] => path.cum.flatMap((s, k) => (is(s) ? [k] : []));",
+   "zamiana": "  const kept = (is: (s: number) => boolean): number[] => path.cum.flatMap((s, k) => (is(0) ? [k] : []));",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:74 wynik",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "s < at - 1e-6",
+   "zamiana": "!(s < at - 1e-6)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:74 granica",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const [there, back] = [kept((s) => s < at - 1e-6), kept((s) => s > to + 1e-6)];",
+   "zamiana": "  const [there, back] = [kept((s) => s <= at - 1e-6), kept((s) => s > to + 1e-6)];",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:75 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const speed = speedOn(path, to);",
+   "zamiana": "  const speed = speedOn(path, 0);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:79 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "path.cost",
+   "zamiana": "0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:89 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "foldNear(path, along, ahead + ROUND.within) === null",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:89 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const top = foldNear(path, along, ahead + ROUND.within) === null ? topNear(path, along, ahead) : null;",
+   "zamiana": "  const top = foldNear(path, 0, ahead + ROUND.within) === null ? topNear(path, along, ahead) : null;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:90 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "top === null || top - ROUND.before < along || top + ROUND.past > path.length",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:90 warunek 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "top - ROUND.before < along",
+   "zamiana": "false",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:91 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const [p, m, q] = [poseOn(path, top - ROUND.before), poseOn(path, top), poseOn(path, top + ROUND.past)];",
+   "zamiana": "  const [p, m, q] = [poseOn(path, 0), poseOn(path, top), poseOn(path, top + ROUND.past)];",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:91 argument 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const [p, m, q] = [poseOn(path, top - ROUND.before), poseOn(path, top), poseOn(path, top + ROUND.past)];",
+   "zamiana": "  const [p, m, q] = [poseOn(path, top - ROUND.before), poseOn(path, 0), poseOn(path, top + ROUND.past)];",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:92 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "!clear(m.x, m.z, swing + SWING_CLEAR)",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:92 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  if (!clear(m.x, m.z, swing + SWING_CLEAR)) return path;",
+   "zamiana": "  if (!clear(0, m.z, swing + SWING_CLEAR)) return path;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:93 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const to = across(path, top - ROUND.before, [[p.x, p.z], [m.x, m.z], [q.x, q.z]], top + ROUND.past);",
+   "zamiana": "  const to = across(path, 0, [[p.x, p.z], [m.x, m.z], [q.x, q.z]], top + ROUND.past);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:93 argument 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const to = across(path, top - ROUND.before, [[p.x, p.z], [m.x, m.z], [q.x, q.z]], top + ROUND.past);",
+   "zamiana": "  const to = across(path, top - ROUND.before, [[p.x, p.z], [m.x, m.z], [q.x, q.z]], 0);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:95 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "foldNear(to, top - ROUND.before, ROUND.before + STEP) === null",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:95 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  return foldNear(to, top - ROUND.before, ROUND.before + STEP) === null ? path : to;",
+   "zamiana": "  return foldNear(to, 0, ROUND.before + STEP) === null ? path : to;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:104 działanie",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const brakes = (v * v) / (2 * BRAKE) + BRAKE_LAG * v;",
+   "zamiana": "  const brakes = (v / v) / (2 * BRAKE) + BRAKE_LAG * v;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:104 działanie 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const brakes = (v * v) / (2 * BRAKE) + BRAKE_LAG * v;",
+   "zamiana": "  const brakes = (v * v) * (2 * BRAKE) + BRAKE_LAG * v;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:107 działanie",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const ahead = brakes + 2 * LOOK_ON;",
+   "zamiana": "  const ahead = brakes - 2 * LOOK_ON;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:107 działanie 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const ahead = brakes + 2 * LOOK_ON;",
+   "zamiana": "  const ahead = brakes + 2 / LOOK_ON;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:108 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const path = pointed(lane, along, ahead, swing, clear);",
+   "zamiana": "  const path = pointed(lane, 0, ahead, swing, clear);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:108 argument 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const path = pointed(lane, along, ahead, swing, clear);",
+   "zamiana": "  const path = pointed(lane, along, 0, swing, clear);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:109 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const fold = foldNear(path, along, ahead);",
+   "zamiana": "  const fold = foldNear(path, 0, ahead);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:109 argument 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const fold = foldNear(path, along, ahead);",
+   "zamiana": "  const fold = foldNear(path, along, 0);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:110 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "fold === null",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:111 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "o.pass",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:111 warunek 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "Math.hypot(o.vx, o.vz) < STANDS",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:112 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const free = (p: { x: number; z: number }, room: number): boolean => !there.some((o) => meets(o, p, 0, room));",
+   "zamiana": "  const free = (p: { x: number; z: number }, room: number): boolean => !there.some((o) => meets(o, p, 1, room));",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:112 argument 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const free = (p: { x: number; z: number }, room: number): boolean => !there.some((o) => meets(o, p, 0, room));",
+   "zamiana": "  const free = (p: { x: number; z: number }, room: number): boolean => !there.some((o) => meets(o, p, 0, 0));",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:115 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "!free(poseOn(path, s), half.x + SIDE_ROOM)",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:115 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    for (let s = from; s <= Math.min(path.length, to); s += STEP) if (!free(poseOn(path, s), half.x + SIDE_ROOM)) return false;",
+   "zamiana": "    for (let s = from; s <= Math.min(path.length, to); s += STEP) if (!free(poseOn(path, 0), half.x + SIDE_ROOM)) return false;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:116 wynik",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "true",
+   "zamiana": "false",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:118 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "free(poseOn(path, fold), swing + SWING_ROOM)",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:118 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  if (free(poseOn(path, fold), swing + SWING_ROOM) && open(Math.max(along, fold - NEAR), fold + NEAR)) return path;",
+   "zamiana": "  if (free(poseOn(path, 0), swing + SWING_ROOM) && open(Math.max(along, fold - NEAR), fold + NEAR)) return path;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:121 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "clear(p.x, p.z, room)",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:121 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  const off = (p: { x: number; z: number }, room: number): boolean => clear(p.x, p.z, room) && !cars.some((o) => meets(o, p, 0, room));",
+   "zamiana": "  const off = (p: { x: number; z: number }, room: number): boolean => clear(0, p.z, room) && !cars.some((o) => meets(o, p, 0, room));",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:122 działanie",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "  for (let s = fold - STEP; s >= along + brakes; s -= STEP) {",
+   "zamiana": "  for (let s = fold + STEP; s >= along + brakes; s -= STEP) {",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:122 granica",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": ">=",
+   "zamiana": ">",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:123 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    const p = poseOn(path, s);",
+   "zamiana": "    const p = poseOn(path, 0);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:124 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "!free(p, swing + SWING_ROOM)",
+   "zamiana": "false",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:124 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    if (!free(p, swing + SWING_ROOM) || !off(p, swing + SWING_CLEAR)) continue;",
+   "zamiana": "    if (!free(p, 0) || !off(p, swing + SWING_CLEAR)) continue;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:125 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "!open(along, s)",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:125 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    if (!open(along, s)) continue;",
+   "zamiana": "    if (!open(0, s)) continue;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:126 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    const beside = besideBack(path, fold, fold - s, p);",
+   "zamiana": "    const beside = besideBack(path, 0, fold - s, p);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:126 argument 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "fold - s",
+   "zamiana": "0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:127 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "beside === null || beside + BACK_ON > path.length",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:127 warunek 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "beside + BACK_ON > path.length",
+   "zamiana": "false",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:128 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    const arc = arcTo(path, p, beside + BACK_ON);",
+   "zamiana": "    const arc = arcTo(path, p, 0);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:128 działanie",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    const arc = arcTo(path, p, beside + BACK_ON);",
+   "zamiana": "    const arc = arcTo(path, p, beside - BACK_ON);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:129 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "!arc.every(([x, z]) => free({ x, z }, half.x + SIDE_ROOM) && off({ x, z }, LINE_ROOM))",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:129 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    if (!arc.every(([x, z]) => free({ x, z }, half.x + SIDE_ROOM) && off({ x, z }, LINE_ROOM))) continue;",
+   "zamiana": "    if (!arc.every(([x, z]) => free({ x, z }, 0) && off({ x, z }, LINE_ROOM))) continue;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:130 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    const turned = across(path, s, arc, beside + BACK_ON);",
+   "zamiana": "    const turned = across(path, 0, arc, beside + BACK_ON);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:130 argument 2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    const turned = across(path, s, arc, beside + BACK_ON);",
+   "zamiana": "    const turned = across(path, s, arc, 0);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:132 warunek",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "foldNear(turned, s, STEP) !== null",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "police-turn.ts:132 argument",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "    if (foldNear(turned, s, STEP) !== null) return turned;",
+   "zamiana": "    if (foldNear(turned, 0, STEP) !== null) return turned;",
+   "oczekiwanie": "pada"
+  }
+ ]
+}

@@ -1,2 +1,1 @@
-2180|patronka|pr-patronka.md
 2181|radiowoz5|pr-radiowoz5.md
