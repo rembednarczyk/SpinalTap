@@ -2843,6 +2843,36 @@
    "testy": [
     "packages/engine/test/town-walls-city.test.ts"
    ]
+  },
+  {
+   "nazwa": "powierzchnia odwrócona od ściany",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": "sink.normals[3 * first + 2]! > 0.999 &&",
+   "zamiana": "sink.normals[3 * first + 2]! > -2 &&",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "powierzchnia skręcona, próg w dół",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": "sink.normals[3 * first + 2]! > 0.999 &&",
+   "zamiana": "sink.normals[3 * first + 2]! > 0.99 &&",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  },
+  {
+   "nazwa": "powierzchnia skręcona, próg w górę",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": "sink.normals[3 * first + 2]! > 0.999 &&",
+   "zamiana": "sink.normals[3 * first + 2]! > 0.9999 &&",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
   }
  ]
 }

@@ -113,12 +113,13 @@ describe("the marks on the walls", () => {
     expect(marked(f, [{ wall: w, u: w.length - 0.25 }]).codes).toContain(3);
   });
 
-  /** One face of the house's own paint before a wall of it, `out` metres off its plane, from `u0` to `u1` along it: the mark on each of its corners. */
-  const faceOn = (f: FacadeFrame, w: Wall, o: { out?: number; u0?: number; u1?: number; pipes?: Parameters<typeof townWalls>[4] } = {}): number[] => {
+  /** One face of the house's own paint before a wall of it, `out` metres off its plane, from `u0` to `u1` along it, facing `turn` degrees off it: the mark on each of its corners. */
+  const faceOn = (f: FacadeFrame, w: Wall, o: { out?: number; u0?: number; u1?: number; turn?: number; pipes?: Parameters<typeof townWalls>[4] } = {}): number[] => {
     const sink = new MeshSink();
     const at = (u: number, y: number) => ({ x: w.a.x + ((w.b.x - w.a.x) * u) / w.length + w.nx * (o.out ?? 0), y, z: w.a.z + ((w.b.z - w.a.z) * u) / w.length + w.nz * (o.out ?? 0) });
     const [u0, u1] = [o.u0 ?? 0, o.u1 ?? w.length];
-    sink.quad([at(u0, 5), at(u1, 5), at(u1, 9), at(u0, 9)], { x: w.nx, y: 0, z: w.nz }, hexColor(f.style.plaster));
+    const [cos, sin] = [Math.cos(((o.turn ?? 0) * Math.PI) / 180), Math.sin(((o.turn ?? 0) * Math.PI) / 180)];
+    sink.quad([at(u0, 5), at(u1, 5), at(u1, 9), at(u0, 9)], { x: w.nx * cos - w.nz * sin, y: 0, z: w.nx * sin + w.nz * cos }, hexColor(f.style.plaster));
     townWalls(sink, 0, 4, f, o.pipes ?? []);
     return [0, 1, 2, 3].map((i) => sink.uvs2[2 * i + 1]! / WORN_MARK);
   };
@@ -141,6 +142,12 @@ describe("the marks on the walls", () => {
     const L = w.length;
     expect([[-1, 1.1], [L - 1.1, L + 1]].map(([u0, u1]) => faceOn(f, w, { u0: u0!, u1: u1! }))).toEqual([[16, 16, 16, 16], [16, 16, 16, 16]]);
     expect([[-1.1, 1], [L - 1, L + 1.1]].map(([u0, u1]) => faceOn(f, w, { u0: u0!, u1: u1! }))).toEqual([[0, 0, 0, 0], [0, 0, 0, 0]]);
+  });
+
+  it("are on a face that looks the wall's way, to two degrees, and not on its back or across it", () => {
+    const { w, f } = baysLong(5);
+    expect([2, -2].map((turn) => faceOn(f, w, { turn })[0])).toEqual([16, 16]);
+    expect([3, -3, 90, 180].map((turn) => faceOn(f, w, { turn })[0])).toEqual([0, 0, 0, 0]);
   });
 
   it("are one on a face whose corner lies on the next wall too, nearly in line with it", () => {
