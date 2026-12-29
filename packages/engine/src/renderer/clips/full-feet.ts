@@ -153,7 +153,7 @@ const FLIES = [0.01, 0.04] as const;
 const [EVENS, RUNS] = [0.5, 0.4];
 /** How high the feet have the body over the way its clip goes up and down (m), and how much of a run it is (0..1): none for one who walks, whose boots never both leave the ground. */
 const strides = new WeakMap<CharacterRig, { by: number; run: number }>();
-/** How high the body of one who steps goes for its feet, `want` where they ask it at once, `rise` how high the clip has it, `flies` how much of a flight it is, `w` how much of the clip shows: at the feet's word alone the head nodded once more in every flight, and one who goes down into a crouch is held up only as far as it still runs. */
+/** How high the body of one who steps goes for its feet, `want` where they ask it at once, `rise` how high the clip has it over a crouch or a landing, `flies` how much of a flight it is, `w` how much of the clip shows: at the feet's word alone the head nodded once more in every flight, and one who goes down into a crouch is held up only as far as it still runs. */
 const evenly = (rig: CharacterRig, want: number, rise: number, flies: number, w: number, dt: number): number => {
   const s = strides.get(rig) ?? { by: want - rise, run: 0 };
   strides.set(rig, s);
@@ -191,7 +191,7 @@ const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: numb
   const flies = steps ? w * smooth(Math.min(want[0], want[1]), FLIES) : 0;
   if (!steps) strides.delete(rig);
   const { y } = rig.body.position;
-  rig.body.position.y = steps ? evenly(rig, y + asked, shown.rise * (feet[0]!.thigh + feet[0]!.shin.length()), flies, w, dt) : y + asked;
+  rig.body.position.y = steps ? evenly(rig, y + asked, shown.dips + shown.rise * (feet[0]!.thigh + feet[0]!.shin.length()), flies, w, dt) : y + asked;
   for (let i = 0; i < TIMES; i++) {
     let short = 0;
     for (const side of [0, 1] as const) {

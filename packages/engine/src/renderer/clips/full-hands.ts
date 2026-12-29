@@ -56,6 +56,8 @@ const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export interface Leaning {
   /** How much of the hand lies down (0..1), as it goes there evenly in time. */
   k: number;
+  /** How much of the clip shows (0..1): no more of the hand lies down. */
+  shows: number;
   /** It has let go: off the ground until the clip has no weight on the hand either. */
   gone: boolean;
   /** Where the wrist is on the ground and how the hand is turned lying flat there; it stays so once the hand is all down (`lies`). */
@@ -203,7 +205,7 @@ export const layHand = (rig: CharacterRig, hold: Hand, on: Leaning, seat: Seat, 
   const { reach } = rig;
   const { side, chest, upperTurn, foreTurn, shoulder, elbow, wrist } = hold;
   const [arm, fore, hand] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
-  const w = smooth(on.k);
+  const w = on.shows * smooth(on.k);
   if (w <= 0) on.round = on.wound = null;
   if (w <= 0 && wrist.y > HIGH) return;
   // The heel comes up for a short arm, then for a wrist that bends too far all the same.
@@ -228,7 +230,7 @@ export const layHand = (rig: CharacterRig, hold: Hand, on: Leaning, seat: Seat, 
   const { to, turn } = laid;
   on.lies ||= on.k >= 1;
   // It slides there as the arm draws it, and does not go back.
-  if (on.lies && on.k >= 1 && on.step === null) on.at.copyFrom(to);
+  if (on.lies && w >= 1 && on.step === null) on.at.copyFrom(to);
   const bent = bends.at(on.round * w);
   const upperTo = between(elbow.subtract(shoulder), bent.subtract(shoulder)).multiply(upperTurn);
   const carried = between(wrist.subtract(elbow), to.subtract(bent)).multiply(foreTurn);

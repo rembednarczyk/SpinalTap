@@ -59,6 +59,37 @@ it("the legs go over to them and back a quarter of a second long, and a blow lea
   s.leave(d);
 });
 
+/*
+ * G-2252: the hips stood where they were until she was all down, then fell 13 to 21 cm in a picture. As before every bone showed they went
+ * 41 to 54 mm at most in a sixtieth of a second.
+ */
+it.each([0, 0.1, 0.2, 0.3, 0.4, 0.5])("crouching at a jog, %s s further in her stride, the hips go down evenly", async (on) => {
+  const d = await s.dressed("seki");
+  setWeaponDrawn(d.rig, false, true);
+  const dt = 1 / 60;
+  s.go(d, { speed: 3.5, dt }, Math.round((1 + on) * 60));
+  const hips = d.rig.root.getDescendants(false).find((n): n is TransformNode => n.name.endsWith("J_Bip_C_Hips"))!;
+  const at = [heightOf(hips)];
+  for (let i = 1; i <= 24; i++) {
+    const crouch = Math.min(1, (i * dt) / 0.22);
+    s.go(d, { speed: 3.5 * (1 - crouch / 2), dt, with: { crouch } }, 1);
+    at.push(heightOf(hips));
+  }
+  s.leave(d);
+  expect(at[0]! - at[24]!).toBeGreaterThan(0.12);
+  expect(Math.max(...at.slice(1).map((y, i) => Math.abs(y - at[i]!)))).toBeLessThan(0.06);
+});
+
+it("without the clip's torso the legs step as before every bone showed", async () => {
+  const d = await s.dressed("seki");
+  setWeaponDrawn(d.rig, false, true);
+  s.go(d, { speed: 1.4 }, 20);
+  expect(stepsWhole(d.rig, 0, 0)).toBe(1);
+  d.rig.upper = undefined;
+  expect(stepsWhole(d.rig, 0, 0)).toBe(0);
+  s.leave(d);
+});
+
 it("a fall goes over into the getting up's bones evenly", () => {
   const from = Array.from({ length: 300 }, (_, i) => i / 100).find((e) => upClipTime(e) !== null)!;
   expect(from).toBeGreaterThan(1);

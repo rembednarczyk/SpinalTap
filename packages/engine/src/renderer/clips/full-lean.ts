@@ -6,6 +6,7 @@ import { fullFeet, kneeOf, rollOnGround, sinkHips } from "./full-feet";
 import { type Hand, HEEL, HIGH, type Leaning, by, flatOf, handAt, layHand, shortOf, smooth, stepHand } from "./full-hands";
 import { EXTRA, type FullShown, fullShown } from "./full-pose";
 import { rotationOf } from "./pose-lay";
+import { heldBack } from "./takedown-clips";
 
 /*
  * What the body does for the hands that carry weight (G-2252): the original gets up on straight arms and its fingertips, and
@@ -51,7 +52,7 @@ interface Lean {
 }
 const [spot, flat] = [new Vector3(), new Quaternion()];
 const leans = new WeakMap<CharacterRig, Lean>();
-const free = (): Leaning => ({ k: 0, gone: false, at: new Vector3(), flat: new Quaternion(), lies: false, bore: false, moved: false, step: null, from: new Vector3(), fromFlat: new Quaternion(), heel: HEEL, round: null, wound: null });
+const free = (): Leaning => ({ k: 0, shows: 1, gone: false, at: new Vector3(), flat: new Quaternion(), lies: false, bore: false, moved: false, step: null, from: new Vector3(), fromFlat: new Quaternion(), heel: HEEL, round: null, wound: null });
 const goTo = (now: number, to: number, most: number): number => now + Math.min(most, Math.max(-most, to - now));
 
 /** Turns the back on over the hips by `turn` radians about `axis` of the body's frame, `up` of the way from level to sitting. */
@@ -136,19 +137,20 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
   if (shows < 1e-3) return void leans.delete(rig);
   const lean = leans.get(rig) ?? { arms: [free(), free()] as const, body: [0, 0] as [number, number] };
   const { arms } = lean;
-  for (const side of SIDES) settle(shown, side, smooth(Math.max(...lean.body)));
+  for (const side of SIDES) settle(shown, side, shows * smooth(Math.max(...lean.body)));
   const clip = SIDES.map((side) => handAt(rig, side, shoulderJoint(rig, body, side))) as [Hand, Hand];
-  const holds = clip.map(({ wrist }, i) => (wrist.y > HIGH ? 0 : Math.min(1, shown.holds[i]! / DOWN_BY)));
+  /** What of the weight the clip has on each hand, however much of the clip shows. */
+  const weight = SIDES.map((side) => shown.holds[side] / Math.max(1e-3, shown.w[CLAVICLE + side]!));
+  const holds = clip.map(({ wrist }, i) => (wrist.y > HIGH && shows > 1 - 1e-3 ? 0 : Math.min(1, weight[i]! / DOWN_BY)));
   const inward = IN * (1 - uprightOf(rig, shown));
   let some = false;
   for (const side of SIDES) {
     const arm = arms[side];
-    // Killed or knocked out as it leans the clip goes sooner than a hand lets go: the hand and the body go with it.
-    arm.k = Math.min(arm.k, shows);
-    lean.body[side] = Math.min(lean.body[side], shows);
+    // Knocked out as it leans the clip goes sooner than a hand lets go: the hand and the body go with it, and are where they were once it is back.
+    arm.shows = shows;
     if (holds[side]! <= 0) arm.gone = false;
     if (arm.k <= 0) arm.lies = arm.bore = false;
-    else if (arm.lies && arms[side === 0 ? 1 : 0].k <= 0 && shown.holds[side]! >= PEEL[0]) arm.bore = true;
+    else if (arm.lies && arms[side === 0 ? 1 : 0].k <= 0 && weight[side]! >= PEEL[0]) arm.bore = true;
     Vector3.LerpToRef(clip[side].wrist, clip[0].shoulder.add(clip[1].shoulder).scaleInPlace(0.5), inward, spot);
     flatOf(clip[side], flat);
     // On all fours it slides along with the body, sitting it is picked up.
@@ -165,19 +167,19 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
     leans.set(rig, lean);
     for (const side of SIDES) {
       const arm = arms[side];
-      const peels = arm.bore ? smooth((PEEL[0] - shown.holds[side]!) / (PEEL[0] - PEEL[1])) : 0;
+      const peels = arm.bore ? smooth((PEEL[0] - weight[side]!) / (PEEL[0] - PEEL[1])) : 0;
       arm.heel = HEEL + (PEELS - HEEL) * peels;
     }
-    reachDown(rig, shown, body, arms, lean.body.map(smooth));
+    reachDown(rig, shown, body, arms, lean.body.map((k) => shows * smooth(k)));
     for (const side of SIDES) {
       const arm = arms[side];
-      const leaves = arm.bore && shown.holds[side]! < LEAVES;
+      const leaves = arm.bore && weight[side]! < LEAVES;
       if (leaves) arm.gone = true;
       const to = arm.gone ? 0 : holds[side]!;
       arm.k = goTo(arm.k, to, (to > arm.k ? EASES : leaves ? OFF : LETS) * dt);
       lean.body[side] = goTo(lean.body[side], to, (to > lean.body[side] ? EASES : leaves ? UP : BACK) * dt);
     }
-    const [left, right] = arms.map((a) => smooth(a.k)) as [number, number];
+    const [left, right] = arms.map((a) => shows * smooth(a.k)) as [number, number];
     layFingers(rig, [...LEANT, ...LEANT], left, right);
     [shown.spread[0], shown.spread[1]] = [SPREAD * left, SPREAD * right];
   } else leans.delete(rig);
@@ -192,5 +194,6 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
 export const plantFull = (rig: CharacterRig, dt: number): void => {
   fullFeet(rig, dt);
   rollOnGround(rig, dt);
-  fullHands(rig, dt);
+  // Its getting up stands still, and so do the hands and the body on them: woken, they go on from there with it (G-2237).
+  fullHands(rig, heldBack(rig) ? 0 : dt);
 };

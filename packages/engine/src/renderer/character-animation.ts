@@ -9,7 +9,7 @@ import { AIM_HOLD, applyStagger, pointPistol, poseWeaponArms, smooth } from "./c
 import { turnToes } from "./toes-up";
 import { beginReload, hurryReload, reloadDown, reloadReach } from "./reload-motion";
 import { applySwingBody, poseMeleeArms, stepSwing } from "./melee-poses";
-import { clearFull } from "./clips/full-pose";
+import { clearFull, dipFull } from "./clips/full-pose";
 import { limpOf } from "./clips/leg-pose";
 import { bladeOf, holdLongGun, holdWeight } from "./two-hand-hold";
 
@@ -361,6 +361,7 @@ const poseBody = (rig: CharacterRig, { c, thigh, knee, lean, run, amount }: Gait
   // Bob: a soft dip at a walk, a push-off and flight at a run.
   const bob = Math.abs(Math.cos(rig.phase)) * (0.04 + 0.05 * run) * amount * (1 - 0.5 * c) - 0.03 * run;
   rig.body.position.y = bob + breathe + offset.y;
+  dipFull(rig, offset.y);
   rig.body.position.z = offset.z;
   rig.body.rotation.x = rig.stoop + lean;
   // A hit's jolt is the hit reaction clip's, laid on after (`clips/body-pose.ts`); here it only fades.

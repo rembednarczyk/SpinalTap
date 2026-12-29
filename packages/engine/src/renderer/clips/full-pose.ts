@@ -20,6 +20,8 @@ export interface FullShown {
   readonly low: [number, number];
   /** How high the hips of a gait go over their mean (leg lengths). */
   rise: number;
+  /** How far down the pose under the clip has the hips, a crouch or a landing (m, down negative). */
+  dips: number;
   /** Per side, how much of the body's weight the clip has on the hand (0..1). */
   readonly holds: [number, number];
   /** Per side, how far its fingers are spread (0..1): a hand that is leant on. */
@@ -38,9 +40,15 @@ export const clearFull = (rig: CharacterRig): void => {
   s.holds[0] = s.holds[1] = s.spread[0] = s.spread[1] = 0;
 };
 
+/** The pose the clips are laid on has the hips `by` metres down (negative). */
+export const dipFull = (rig: CharacterRig, by: number): void => {
+  const s = shown.get(rig);
+  if (s) s.dips = by;
+};
+
 const stateOf = (rig: CharacterRig): FullShown => {
   let s = shown.get(rig);
-  if (!s) shown.set(rig, (s = { turns: EXTRA.map(() => new Quaternion()), w: EXTRA.map(() => 0), low: [0, 0], rise: 0, holds: [0, 0], spread: [0, 0] }));
+  if (!s) shown.set(rig, (s = { turns: EXTRA.map(() => new Quaternion()), w: EXTRA.map(() => 0), low: [0, 0], rise: 0, dips: 0, holds: [0, 0], spread: [0, 0] }));
   return s;
 };
 

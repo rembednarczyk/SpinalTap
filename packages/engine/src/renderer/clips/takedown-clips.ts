@@ -105,6 +105,9 @@ const rises = new WeakMap<CharacterRig, { at: number; e: number; w: number; out:
 /** Getting up off its chest, not on its feet yet. */
 export const getsUp = (rig: CharacterRig): boolean => rises.has(rig);
 
+/** Knocked out again on the way up: it gets no further this frame. */
+export const heldBack = (rig: CharacterRig): boolean => rises.get(rig)?.out?.at === rig.time;
+
 /** Lying no more (carried off, streamed in or out): no getting up under way. */
 export const stopRise = (rig: CharacterRig): void => {
   rises.delete(rig);
