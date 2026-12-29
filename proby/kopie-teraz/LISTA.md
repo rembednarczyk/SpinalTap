@@ -1,4 +1,4 @@
 - feat/adr0143-p3a3-dzielnice: 1a6d381410055dda8c90280ea9bf07785442a994, worktree dzielnice, odtworzenie: git fetch <plik> feat/adr0143-p3a3-dzielnice:feat/adr0143-p3a3-dzielnice
-- feat/adr0143-p4-koi-karp: faa97cfa2b36f12f2c01576853a9b50292661e4e, worktree karp, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-karp:feat/adr0143-p4-koi-karp
 - fix/lezacy-przeskoki: 7a7e365fa3810670897a3aaa62a5540cf3910bbf, worktree lezacy2, odtworzenie: git fetch <plik> fix/lezacy-przeskoki:fix/lezacy-przeskoki
-- perf/pamiec-miasta: 99535d772442e514c867740f51f1d9cce7e0f192, worktree pamiec, odtworzenie: git fetch <plik> perf/pamiec-miasta:perf/pamiec-miasta
+- feat/adr0132-e7-mori-w-grze: e61b1a5cc6c7a1da16022f00065efdcb7de7da48, worktree mori-gra, odtworzenie: git fetch <plik> feat/adr0132-e7-mori-w-grze:feat/adr0132-e7-mori-w-grze
+- perf/pamiec-miasta: 266f386ea15f20f28c1576d3468eca6476dafd31, worktree pamiec, odtworzenie: git fetch <plik> perf/pamiec-miasta:perf/pamiec-miasta

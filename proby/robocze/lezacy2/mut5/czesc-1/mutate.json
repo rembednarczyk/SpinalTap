@@ -1,0 +1,158 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "7a7e365fa3810670897a3aaa62a5540cf3910bbf",
+ "baseline": {
+  "files": 3,
+  "tests": 142,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zabity przez auto przy wstawaniu osuwa się",
+   "file": "packages/engine/src/renderer/body-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/knockdown-death.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/knockdown-death.test.ts > killed by a car while knocked down (G-1366 point 3) woken and almost up, it lies on its ragdoll as one killed standing, and does not sink back to its knees (G-2237): AssertionError: expected 1.3208521346992832 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/knockdown-death.test.ts"
+   ],
+   "key": "32164a25425276bb"
+  },
+  {
+   "name": "ogłuszony nie zaczyna wstawać: mówi to już miara ogłuszenia",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 2,
+    "tests": 131,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "74f3d8b6b99cc2e6"
+  },
+  {
+   "name": "dwie warstwy w klatce: zdjęta tylko ostatnia",
+   "file": "packages/engine/src/renderer/clips/lay-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/takedown-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/takedown-clips.test.ts > the takedown from the clips (ADR-0125 etap 3c) grabbed while knocked down and let go, it gets up over its place: both shifts of a frame come off (G-2236): AssertionError: expected 0.24033421789856677 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/takedown-clips.test.ts"
+   ],
+   "key": "8c7eb0c6b9398046"
+  },
+  {
+   "name": "powalenie nie zapisuje przesunięcia w bok",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 131,
+    "failedFiles": [
+     "packages/engine/test/takedown-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/takedown-clips.test.ts > the takedown from the clips (ADR-0125 etap 3c) grabbed while knocked down and let go, it gets up over its place: both shifts of a frame come off (G-2236): AssertionError: expected 0.07455870080468541 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "3509e8c1b9966f6b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Leżący i wstający bez przeskoków, skóra nóg pod spodniami, kopnięcie bez szarych plam (G-2236, G-2237, G-2238, G-2020)",
+  "mutacje": [
+   {
+    "nazwa": "zabity przez auto przy wstawaniu osuwa się",
+    "plik": "packages/engine/src/renderer/body-views.ts",
+    "tekst": "(getsUp(rig) && !was.struck)",
+    "zamiana": "getsUp(rig)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/knockdown-death.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ogłuszony nie zaczyna wstawać: mówi to już miara ogłuszenia",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "if (unconscious || before",
+    "zamiana": "if (false || before",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dwie warstwy w klatce: zdjęta tylko ostatnia",
+    "plik": "packages/engine/src/renderer/clips/lay-frame.ts",
+    "tekst": "(laidX.get(rig) ?? 0) + layFrame(",
+    "zamiana": "layFrame(",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/takedown-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "powalenie nie zapisuje przesunięcia w bok",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "else layOver(rig, k.frame, k.w);",
+    "zamiana": "else layFrame(rig, k.frame, k.w, \"mix\");",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ]
+   }
+  ]
+ }
+}

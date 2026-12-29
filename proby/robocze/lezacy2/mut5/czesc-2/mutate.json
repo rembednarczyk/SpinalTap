@@ -1,0 +1,120 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "7a7e365fa3810670897a3aaa62a5540cf3910bbf",
+ "baseline": {
+  "files": 3,
+  "tests": 22,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ogłuszony ma już ogłuszenie w pozie",
+   "file": "packages/engine/src/renderer/body-views.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 3,
+    "tests": 22,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockout-pose.test.ts",
+    "packages/engine/test/takedown-clips.test.ts"
+   ],
+   "key": "a90f80e9885ca9c9"
+  },
+  {
+   "name": "poza o wadze 0 niczego nie kładzie",
+   "file": "packages/engine/src/renderer/grab-clip.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/takedown-clips.test.ts"
+   ],
+   "key": "8b46ab9639ee5723"
+  },
+  {
+   "name": "zdjęte przesunięcie zdejmowane znowu",
+   "file": "packages/engine/src/renderer/clips/lay-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/takedown-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/takedown-clips.test.ts > the takedown from the clips (ADR-0125 etap 3c) held, it struggles bent forward in her arms, goes down onto its knees and falls on its face, without a jump: AssertionError: expected 0.06360959325175826 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/takedown-clips.test.ts"
+   ],
+   "key": "cc15c1dcbe697528"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Leżący i wstający bez przeskoków, skóra nóg pod spodniami, kopnięcie bez szarych plam (G-2236, G-2237, G-2238, G-2020)",
+  "mutacje": [
+   {
+    "nazwa": "ogłuszony ma już ogłuszenie w pozie",
+    "plik": "packages/engine/src/renderer/body-views.ts",
+    "tekst": "if (was.unconscious || ",
+    "zamiana": "if (false || ",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockout-pose.test.ts",
+     "packages/engine/test/takedown-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poza o wadze 0 niczego nie kładzie",
+    "plik": "packages/engine/src/renderer/grab-clip.ts",
+    "tekst": "if (c.weight > 0) layOver",
+    "zamiana": "if (true) layOver",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/engine/test/takedown-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zdjęte przesunięcie zdejmowane znowu",
+    "plik": "packages/engine/src/renderer/clips/lay-frame.ts",
+    "tekst": "  laidX.delete(rig);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/takedown-clips.test.ts"
+    ]
+   }
+  ]
+ }
+}
