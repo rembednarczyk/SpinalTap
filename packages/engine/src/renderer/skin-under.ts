@@ -178,7 +178,7 @@ export const hideSkinOfBack = (meshes: readonly AbstractMesh[]): void => hideSki
 
 /**
  * The legs in trousers: bent in a kick, a kneel or lying, the skin came out through the cloth at the knees and the thighs,
- * orange on the dark (G-2238, G-2020). A skirt or shorts, which leave the knees bare, hide none: they are lifted off the thighs.
+ * orange on the dark (G-2238). A skirt or shorts, which leave the knees bare, hide none: they are lifted off the thighs.
  */
 export const hideSkinOfLegs = (meshes: readonly AbstractMesh[]): void =>
   hideSkinLaidOn(meshes, {

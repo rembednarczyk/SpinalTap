@@ -9,7 +9,7 @@ import { weightsOf } from "./weights-of";
 
 /*
  * The skin of the legs does not come out through the trousers in a kick, down on the ground and on the way up off it
- * (G-2238, G-2020): told at the trousers' points, on the drawn skin right over them.
+ * (G-2238): told at the trousers' points, on the drawn skin right over them.
  */
 
 const s = armScene();
@@ -87,7 +87,7 @@ const outOf = (d: Dressed): number => {
 /** The bent crotch is out by a corner or two, between the thighs; before it was at up to 29 points of the trousers. */
 const FEW = 4;
 
-describe("the skin of the legs under the trousers (G-2238, G-2020)", () => {
+describe("the skin of the legs under the trousers (G-2238)", () => {
   it.each(["ganger", "kaito", "kurosawa", "goro"])("%s: in a kick none of it is out through them, down and getting up next to none", async (cast) => {
     const d = await s.dressed(cast);
     s.go(d, {}, 10);

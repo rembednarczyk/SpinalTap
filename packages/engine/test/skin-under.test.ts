@@ -79,7 +79,7 @@ describe("the skin of the back under the top", () => {
   });
 });
 
-describe("the skin of the legs in trousers (G-2238, G-2020)", () => {
+describe("the skin of the legs in trousers (G-2238)", () => {
   /** The knee is at 0.5 m, 5 cm either way on both bones; under it the calf's has `calf` of the skin, and over 0.8 m, where the back's begins, `hips` has `share` of it. */
   const leg = ({ calf = 1, share = 0, hips = "J_Bip_C_Hips" as "J_Bip_C_Hips" | "J_Bip_L_UpperLeg" } = {}) => ([, y]: readonly [number, number, number]): On => {
     if (y > 0.805) return { [hips]: share, J_Bip_C_Head: 1 - share };

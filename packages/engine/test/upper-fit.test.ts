@@ -8,6 +8,7 @@ import { buildPlate, buildVest } from "../src/renderer/model-apron";
 import type { ModelVariant } from "../src/renderer/model-variant";
 import { toonSourceOf } from "../src/renderer/model-library";
 import { fitUpper, givesAt, keepOffBody, keptOff, pressCloth, readFigure, wearOver } from "../src/renderer/upper-fit";
+import { startSwing } from "../src/renderer/characters";
 import type { DentArm } from "../src/renderer/upper-rig";
 import { upperShown } from "../src/renderer/clips/upper-clips";
 import { armScene } from "./arm-scene";
@@ -160,6 +161,31 @@ describe("the arms of a figure", () => {
     seen.length = 0;
     pressCloth(rig, retarget, 1);
     expect(seen).toEqual([]);
+    scene.leave(d);
+  });
+
+  it("are told of a kick, in and out of it, and of no other blow (G-2020)", async () => {
+    const d = await scene.dressed("ganger");
+    const { rig } = d;
+    const seen: number[] = [];
+    rig.upper = { ...rig.upper!, cloth: { ...rig.upper!.cloth, rows: { set: (_arms, _strength, _turned, kicked) => void seen.push(kicked ?? -1) }, skirt: null } };
+    const told = (move?: "kick" | "heavy"): number[] => {
+      scene.go(d, {}, 30);
+      seen.length = 0;
+      startSwing(rig, 1, 0.3, 0.3, move ? { move } : {});
+      scene.go(d, {}, 30);
+      return [...seen];
+    };
+    const kick = told("kick");
+    // Within a tenth of a second whole, over the last 0.22 s back, and at the end told that it is over.
+    expect(Math.max(...kick)).toBe(1);
+    expect(kick[0]).toBeLessThan(0.5);
+    expect(kick[4]).toBe(1);
+    expect(kick.at(-1)).toBe(0);
+    expect(kick.slice(1).every((v, i) => Math.abs(v - kick[i]!) < 0.55)).toBe(true);
+    // ... and not again in every frame after it.
+    expect(kick.filter((v) => v === 0)).toHaveLength(1);
+    expect([Math.max(0, ...told("heavy")), Math.max(0, ...told())]).toEqual([0, 0]);
     scene.leave(d);
   });
 
