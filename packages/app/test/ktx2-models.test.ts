@@ -38,3 +38,22 @@ describe("the baked character files (ADR-0076)", () => {
     expect(Buffer.compare(writeGlb(withKtx2(before, images)), twin), AGAIN).toBe(0);
   });
 });
+
+describe("the baked backpack (G-2149)", () => {
+  const GARMENTS = new URL("../public/garments/", import.meta.url);
+
+  it("is baked from today's file, with the smaller copies of its picture, nothing but it changed", () => {
+    const [source, twin] = ["backpack.glb", "ktx2/backpack.glb"].map((f) => readFileSync(new URL(f, GARMENTS))) as [Buffer, Buffer];
+    const [row] = JSON.parse(readFileSync(new URL("ktx2/raport.json", GARMENTS), "utf8")) as typeof report;
+    const again = `${AGAIN} packages/app/public/garments/backpack.glb --out packages/app/public/garments/ktx2`;
+    expect([row!.file, row!.sha256], again).toEqual(["backpack.glb", createHash("sha256").update(source).digest("hex")]);
+    const before = readGlb(source);
+    const images = imagesOf(readGlb(twin), keptImages(before.gltf));
+    expect(images.size).toBe(1);
+    const [picture] = images.values();
+    expect(transferOf(picture!)).toBe(2);
+    // 512 pixels, halved to one: ten levels (KTX 2.0 header, at 40).
+    expect(new DataView(picture!.buffer, picture!.byteOffset).getUint32(40, true)).toBe(10);
+    expect(Buffer.compare(writeGlb(withKtx2(before, images)), twin), again).toBe(0);
+  });
+});

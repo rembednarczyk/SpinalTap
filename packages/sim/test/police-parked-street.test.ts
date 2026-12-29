@@ -20,6 +20,12 @@ const CALLS = [
   { street: "Plac Zamkowy", route: 60, s: 90, back: 40, lat: 5, seed: 739, seconds: 24 },
 ] as const;
 
+/**
+ * Turning faster than this (rad/s) it does not stand behind one: where its way turns back at a point it turns on the spot (G-2186), by
+ * 0.53 rad/s, half round in 4.6 s on Plac Zamkowy. Held up by one its car turns by 0.12 rad/s at most and comes to rest.
+ */
+const TURNS = 0.3;
+
 describe("a unit on a call by the parked cars of a street (G-2150)", () => {
   it.each(CALLS)("$street: it touches none, nor stands behind one", ({ route, s, back, lat, seed, seconds }) => {
     const lane = TRAFFIC_ROUTES[route]!;
@@ -31,15 +37,18 @@ describe("a unit on a call by the parked cars of a street (G-2150)", () => {
     const hits = hitsOf(sim);
     const at = lanePose(lane, s, 6);
     sim.session.police.calls.push({ at: { x: at.x, y: 0, z: at.z }, kind: "secure", seconds: 90 });
-    let [drove, stood, longest] = [0, 0, 0];
+    let [drove, stood, longest, yaw] = [0, 0, 0, 0];
     for (let i = 0; i < seconds * 60; i++) {
       const p = carOf(sim)?.position;
       teleportPlayer(sim, spot, p ? Math.atan2(p.x - spot.x, p.z - spot.z) : 0);
       sim.step();
-      const car = carOf(sim)?.car;
-      if (!car) continue;
+      const e = carOf(sim);
+      if (!e?.car) continue;
+      const { car } = e;
+      const turns = Math.abs(Math.sin(e.yaw - yaw)) * 60 > TURNS;
+      yaw = e.yaw;
       drove += 1 / 60;
-      stood = unitOf(sim)!.stage === "respond" && Math.hypot(car.vel.x, car.vel.z) < 0.5 ? stood + 1 / 60 : 0;
+      stood = unitOf(sim)!.stage === "respond" && Math.hypot(car.vel.x, car.vel.z) < 0.5 && !turns ? stood + 1 / 60 : 0;
       longest = Math.max(longest, stood);
     }
     const { id } = unitOf(sim)!;
