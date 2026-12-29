@@ -9,8 +9,9 @@ import table from "./wiernosc.json" with { type: "json" };
 
 /*
  * How far the heroine's bones are off her clips' (G-2252): per movement and bone the 90th percentile of its pictures, no more
- * than `wiernosc.json` has it (degrees), which is what was measured and 2 over. Measured anew: `WIERNOSC=1` writes the numbers into the failure.
+ * than `wiernosc.json` has it (degrees), which is what was measured and 2 over. `WIERNOSC=1 pnpm exec vitest run <this file> --update=all` measures it anew.
  */
+const WRITES = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env.WIERNOSC !== undefined;
 const LIMITS = table as unknown as Readonly<Record<string, readonly number[]>>;
 
 it("shows the bones of her clips", async () => {
@@ -41,6 +42,7 @@ it("shows the bones of her clips", async () => {
     }
     return [take.name, off.map((d) => d.sort((a, b) => a - b)[Math.floor(0.9 * d.length)]!)];
   }));
+  if (WRITES) return void (await expect(`{\n${Object.entries(got).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v.map((x) => Math.ceil(x * 10 + 20) / 10))}`).join(",\n")}\n}\n`).toMatchFileSnapshot("./wiernosc.json"));
   const over = TAKES.flatMap(({ name }) => FULL_BONES.flatMap((b, i) => (got[name]![i]! > (LIMITS[name]?.[i] ?? 0) ? [`${name} ${b} ${got[name]![i]!.toFixed(1)}`] : [])));
   expect(over).toEqual([]);
 });

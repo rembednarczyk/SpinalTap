@@ -44,8 +44,6 @@ export interface CharacterRig extends UpperRig {
   /** Pistol in the hand and in the holster; the one not in use is scaled to zero. */
   readonly gunHand: TransformNode | null;
   readonly gunHip: TransformNode | null;
-  /** The placeholder box pistols under hand and holster; scaled to zero once a weapon model is mounted. */
-  readonly gunBoxes: readonly TransformNode[];
   /** 0 holstered .. 1 drawn, eased towards `drawTarget` over DRAW_SECONDS. */
   drawn: number;
   drawTarget: boolean;

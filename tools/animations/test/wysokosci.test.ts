@@ -2,7 +2,7 @@ import { beforeAll, expect, it } from "vitest";
 import type { EntityId } from "../../../packages/core/src/index.ts";
 import { fingerStage } from "../../../packages/engine/test/finger-measure.ts";
 import { type Picture, dressHer, playTake } from "../src/porownaj/granie.ts";
-import { TAKES } from "../src/porownaj/takes.ts";
+import { TAKES, type Take } from "../src/porownaj/takes.ts";
 
 /*
  * How high the heroine's head, hips and boots are and how her hands lie in the movements that show every bone of their clips
@@ -24,22 +24,36 @@ const originalHead = (name: keyof typeof HEADS, at: number): number | null => {
 
 /** The same at 60 pictures a second: the hand is down before it has its weight, and that let it go at once. */
 const QUICK = "wstawanie-powalony, 60 kl./s";
-const seen: Record<string, Picture[]> = {};
 /** The roll at three moments of the step before it: which foot she runs on decides which boot comes down first. */
 const ROLLS = [0, 0.26, 0.44];
+const rolls = Object.fromEntries(ROLLS.map((by) => [`przewrot ${by}`, { ...take("przewrot"), before: take("przewrot").before + by }]));
+/** Each take: itself, pictures a second, whose corners, from when and how long (s). */
+const PLAYED: Readonly<Record<string, readonly [Take, number, "boots" | "hands" | "none", number, number]>> = {
+  "bieg": [take("bieg"), 60, "none", 0, 1.5],
+  "wstawanie-powalony": [take("wstawanie-powalony"), 30, "hands", 2.6, 3.9],
+  [QUICK]: [take("wstawanie-powalony"), 60, "hands", 2.58, 3.4],
+  "wstawanie-ogluszony": [take("wstawanie-ogluszony"), 30, "hands", 0, 2.3],
+  ...Object.fromEntries(Object.entries(rolls).map(([name, t]) => [name, [t, 60, "boots", 0.7, 0.9] as const])),
+};
+let stage: ReturnType<typeof fingerStage>;
 beforeAll(async () => {
-  const stage = fingerStage(() => 1 as EntityId);
-  const asked = [take("bieg"), take("wstawanie-powalony"), take("wstawanie-ogluszony"), ...ROLLS.map((by) => ({ ...take("przewrot"), name: `przewrot ${by}`, before: take("przewrot").before + by }))];
-  asked.forEach((t, i) => dressHer(stage, (i + 1) as EntityId, t));
-  const quick = { ...take("wstawanie-powalony"), name: QUICK };
-  dressHer(stage, (asked.length + 1) as EntityId, quick);
+  stage = fingerStage(() => 1 as EntityId);
+  dressHer(stage, 1 as EntityId, take("bieg"));
   await stage.ready();
-  seen[QUICK] = playTake(stage, (asked.length + 1) as EntityId, quick, 60, "hands", 2.58, 3.4);
-  asked.forEach((t, i) => {
-    const up = t.name.startsWith("wstawanie");
-    seen[t.name] = playTake(stage, (i + 1) as EntityId, t, up ? 30 : 60, up ? "hands" : t.name === "bieg" ? "none" : "boots", t.name.startsWith("przewrot") ? 0.7 : t.name === "wstawanie-powalony" ? 2.6 : 0, up ? (t.name === "wstawanie-powalony" ? 3.9 : 2.3) : t.name === "bieg" ? 1.5 : 0.9);
-  });
 }, 20_000);
+const seen = new Map<string, Picture[]>();
+/** A take's pictures, played for the first who asks. */
+const see = async (name: string): Promise<Picture[]> => {
+  const known = seen.get(name);
+  if (known) return known;
+  const id = (Object.keys(PLAYED).indexOf(name) + 2) as EntityId;
+  const [t, fps, corners, from, seconds] = PLAYED[name]!;
+  dressHer(stage, id, t);
+  await stage.ready();
+  const all = playTake(stage, id, t, fps, corners, from, seconds);
+  seen.set(name, all);
+  return all;
+};
 
 const steps = (v: readonly number[]): number[] => v.slice(1).map((x, i) => x - v[i]!);
 /** The ways up and down between one turn and the next. */
@@ -52,8 +66,8 @@ const ways = (v: readonly number[]): number[] => {
   return out;
 };
 
-it("her head goes up and down once a step of the run, as high as the original's", () => {
-  const head = seen["bieg"]!.map((p) => p.head);
+it("her head goes up and down once a step of the run, as high as the original's", async () => {
+  const head = (await see("bieg")).map((p) => p.head);
   // The first and the last way are cut off by the take.
   const nods = ways(head).slice(1, -1).map(Math.abs);
   expect(nods.filter((by) => by > 0.5 && by < 5)).toEqual([]);
@@ -61,20 +75,20 @@ it("her head goes up and down once a step of the run, as high as the original's"
   expect(Math.max(...head) - Math.min(...head)).toBeLessThan(9.5);
 });
 
-it("her hips go no faster than 2 cm a picture at a run", () => {
-  expect(Math.max(...steps(seen["bieg"]!.map((p) => p.hips)).map(Math.abs))).toBeLessThan(2);
+it("her hips go no faster than 2 cm a picture at a run", async () => {
+  expect(Math.max(...steps((await see("bieg")).map((p) => p.hips)).map(Math.abs))).toBeLessThan(2);
 });
 
-it.each(ROLLS)("comes up from a roll on a boot (%s s into the step)", (by) => {
-  const up = seen[`przewrot ${by}`]!;
+it.each(ROLLS)("comes up from a roll on a boot (%s s into the step)", async (by) => {
+  const up = await see(`przewrot ${by}`);
   expect(Math.max(...up.map((p) => Math.min(...p.boots)))).toBeLessThan(2);
   expect(Math.min(...up.map((p) => Math.min(...p.boots)))).toBeGreaterThan(-2);
   // No faster than she came up before, some 9 cm a picture at 60 a second.
   expect(Math.max(...steps(up.map((p) => p.head)))).toBeLessThan(9);
 });
 
-it.each(["wstawanie-powalony", "wstawanie-ogluszony"] as const)("%s: her head is no more than 10 cm under the original's", (name) => {
-  const under = seen[name]!.flatMap((p) => {
+it.each(["wstawanie-powalony", "wstawanie-ogluszony"] as const)("%s: her head is no more than 10 cm under the original's", async (name) => {
+  const under = (await see(name)).flatMap((p) => {
     const was = p.clip === null ? null : originalHead(name, p.clip);
     return was === null ? [] : [was - p.head];
   });
@@ -82,8 +96,8 @@ it.each(["wstawanie-powalony", "wstawanie-ogluszony"] as const)("%s: her head is
   expect(Math.max(...under)).toBeLessThan(10.5);
 });
 
-it.each(["wstawanie-powalony", QUICK])("%s: lets go of the ground as the original does, and does not go back down", (name) => {
-  const all = seen[name]!;
+it.each(["wstawanie-powalony", QUICK])("%s: lets go of the ground as the original does, and does not go back down", async (name) => {
+  const all = (await see(name));
   const off = all.find((p) => p.t > 2.5 && p.hands![1].low > 2)!;
   expect(off.t).toBeGreaterThan(3.17);
   expect(off.t).toBeLessThan(3.34);
@@ -92,8 +106,8 @@ it.each(["wstawanie-powalony", QUICK])("%s: lets go of the ground as the origina
 
 /** While a hand is leant on (s), and the furthest it moves over the ground then (cm): she is drawn up over the hand that is under her, as in the film that was taken. */
 const LEANT = [["wstawanie-powalony", 1, 2.6, 3.05, 7], [QUICK, 1, 2.6, 3.05, 9], ["wstawanie-ogluszony", 0, 0.29, 1.01, 2], ["wstawanie-ogluszony", 1, 0.29, 1.31, 11]] as const;
-it.each(LEANT)("%s, hand %i: lies flat from %d to %d s and goes no further than %d cm", (name, side, from, to, slides) => {
-  const down = seen[name]!.filter((p) => p.t > from && p.t < to).map((p) => p.hands![side]);
+it.each(LEANT)("%s, hand %i: lies flat from %d to %d s and goes no further than %d cm", async (name, side, from, to, slides) => {
+  const down = (await see(name)).filter((p) => p.t > from && p.t < to).map((p) => p.hands![side]);
   expect(down.length).toBeGreaterThan(11);
   expect(Math.max(...down.map((h) => h.palm))).toBeLessThan(15);
   expect(Math.max(...down.map((h) => h.wrist))).toBeLessThan(96);
@@ -103,8 +117,8 @@ it.each(LEANT)("%s, hand %i: lies flat from %d to %d s and goes no further than 
   expect(Math.hypot(Math.max(...a) - Math.min(...a), Math.max(...b) - Math.min(...b))).toBeLessThan(slides);
 });
 
-it("stands on hands as far apart as her arms let her, getting up off her chest", () => {
-  const apart = seen["wstawanie-ogluszony"]!.filter((p) => p.t > 0.3 && p.t < 0.6).map(({ hands }) => Math.hypot(hands![0].at[0] - hands![1].at[0], hands![0].at[1] - hands![1].at[1]));
+it("stands on hands as far apart as her arms let her, getting up off her chest", async () => {
+  const apart = (await see("wstawanie-ogluszony")).filter((p) => p.t > 0.3 && p.t < 0.6).map(({ hands }) => Math.hypot(hands![0].at[0] - hands![1].at[0], hands![0].at[1] - hands![1].at[1]));
   expect(Math.min(...apart)).toBeGreaterThan(38.5);
   expect(Math.max(...apart)).toBeLessThan(44);
 });
