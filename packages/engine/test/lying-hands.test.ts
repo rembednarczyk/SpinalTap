@@ -60,6 +60,30 @@ describe("the hands of one knocked out (G-2193)", () => {
     expect(rises.fast, "a wrist in a frame, getting up").toBeLessThan(0.13);
   });
 
+  it("one still upright, his back bent: the hand comes up from where his shoulders are, 5 cm more with them 5 cm lower", async () => {
+    const d = await s.dressed("sabu");
+    s.go(d, {}, 10);
+    const { rig } = d;
+    const read = handsOf(d);
+    // Sunk until the lower hand is 5 cm in the ground.
+    rig.body.position.y -= Math.min(...read()) + 0.05;
+    rig.knockout = 0.1;
+    const [nodes, { armsOut }] = [[rig.armL, rig.elbowL], rig];
+    const pose = nodes.map((n) => rotationOf(n).clone());
+    const height = (lower: number): number => {
+      nodes.forEach((n, i) => setTurn(n, pose[i]!));
+      rig.armsOut = { ...armsOut, figure: { ...armsOut.figure!, down: armsOut.figure!.down + lower } };
+      handsOverGround(rig);
+      s.stage.views.models.of(rig)!.retarget.update();
+      return read()[0];
+    };
+    const [as, bent] = [height(0), height(0.05)];
+    s.leave(d);
+    expect(Math.abs(as)).toBeLessThan(0.015);
+    expect(bent - as).toBeGreaterThan(0.045);
+    expect(bent - as).toBeLessThan(0.055);
+  });
+
   it.each(["goro", "sabu"])("%s, whose arm is lifted the most: the hand lies on the ground to 4 mm", async (cast) => {
     const d = await out(cast);
     expect(Math.abs(handsOf(d)()[0])).toBeLessThan(0.004);
@@ -113,6 +137,10 @@ describe("picked up knocked out (G-2193)", () => {
       return read();
     };
     const [lying, half, late, up] = [at(0), at(0.5), at(0.98), at(1)];
+    // On her shoulder not even reckoned.
+    const left = armsOf(d.rig);
+    handsOverGround(d.rig);
+    expect(armsOf(d.rig)).toEqual(left);
     s.leave(d);
     for (const k of [0, 1] as const) {
       expect(up[k], "deep enough to tell").toBeLessThan(-0.03);

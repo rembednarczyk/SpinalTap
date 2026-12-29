@@ -52,17 +52,16 @@
    "zamiana": "at.y",
    "oczekiwanie": "pada",
    "testy": [
-    "packages/engine/test/dead-hands.test.ts"
+    "packages/engine/test/lying-hands.test.ts"
    ]
   },
   {
-   "nazwa": "równoważna: na ramieniu liczy obrót o zero",
+   "nazwa": "na ramieniu liczy obrót o zero",
    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
    "tekst": " || rig.carried >= 1",
    "zamiana": "",
-   "oczekiwanie": "przechodzi",
+   "oczekiwanie": "pada",
    "testy": [
-    "packages/engine/test/dead-hands.test.ts",
     "packages/engine/test/lying-hands.test.ts"
    ]
   }
