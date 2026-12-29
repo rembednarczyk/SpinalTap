@@ -86,14 +86,3 @@ Różnice od wzorca:
 ## Dopisek 22.12: najdłuższy plik sharda startuje pierwszy
 
 Kolejność w shardzie zostaje taka, jaką układa Vitest, z jednym wyjątkiem: najdłuższy plik według zapisanych czasów startuje pierwszy w swoim projekcie (`sort` w `sequencer.ts`). `traffic-junction-drive.test.ts` trwa do 8,5 min i startował po 10 minutach, więc na wolnym runnerze (EPYC 7763) shard 2 dobijał do 19,6 min z 20 i dwa razy został przerwany (main 96e2a422, #2028). Pełnej kolejności od najdłuższego nadal nie ma z powodu z decyzji: ciężkie pliki startują wtedy razem i zwalniają. Czasy plików odświeżone z 5 przebiegów main; po 11 dniach największy shard miał 42 min czasu plików zamiast 35.
-
-## Dopisek 28.12: czasy odświeżają się same (decyzja użytkownika)
-
-Powód: 9 z 33 nieudanych przebiegów PR to limit 20 min sharda albo bramka czasu, a plik czasów w repo odświeża się ręcznie. Wzorzec: CircleCI i Knapsack Pro biorą czasy z poprzednich przebiegów przy każdym podziale; poprawka małą liczbą przeniesień to „bounded-move rebalancing” (Aggarwal, Motwani, Zhu, 2003).
-
-1. Job „What changed” (`tools/test-time/src/fresh.ts`, ok. 10 s, najwyżej 1 min) bierze medianę 3 najnowszych przebiegów main z czasami i czasy wcześniejszych przebiegów tego samego PR-a. Czas z PR-a liczy się dla pliku, którego main nie ma, który PR zmienia albo który PR spowalnia (`isSlower`). Każdy shard przelicza się wcześniej na tempo main (`filePace`).
-2. Wynik idzie jako jedno wyjście joba (`times`, ok. 25 tys. znaków), więc każdy shard czyta te same bajty. To usuwa powód odrzucenia z „Decyzji” 3 (osobne pobieranie w każdym shardzie). Gdy krok się nie uda, wyjście jest puste i wszystkie shardy dzielą według pliku z repo jak dotąd. Bez commitów robota i bez uprawnień zapisu.
-3. Podział startuje od pliku z repo, a nowe czasy tylko go poprawiają (`evenOut`): dopóki najcięższy shard jest ponad najlżejszym o więcej niż 5% średniej, jeden plik o czasie najbliższym połowie różnicy przechodzi do najlżejszego. Nowe LPT przy każdym przebiegu przestawiałoby większość plików, a przestawiony plik płaci zimny start, który bramka czasu czyta jako wolniejszy test (#1577).
-4. Plik bez żadnego czasu ma szacunek z rozmiaru i tempa co najmniej 3 plików o tym samym początku nazwy, inaczej z całego pakietu (`estimate.ts`). Średni błąd na czasach z repo 5,2 s wobec 6,4 s dla mediany; z 95 plików od 30 s rozpoznaje 39, mediana żadnego.
-5. Reporter zapisuje czasy po każdym pliku, a czerwony albo przerwany shard oddaje je jako `split-times-*` (3 dni). Bramka czasu czyta dalej tylko `unit-times-*`.
-6. 29.12 (G-2197): scalenie, którego PR przeszedł pełne CI na tej samej bazie, nie liczy testów drugi raz, więc jego przebieg na main nie ma czasów. Bramka czasu (ADR-0083), podział i `test-time:refresh` biorą wtedy czasy z przebiegu tego PR-a (`tested.ts`). Artefakty `unit-times-*` z PR-ów zostają przez 30 dni zamiast 3.

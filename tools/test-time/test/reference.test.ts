@@ -121,11 +121,11 @@ const hasTimes = (r: MainRun): boolean => (RUNS.find((x) => x.id === r.id)?.time
 const shas = (runs: readonly MainRun[]): string[] => runs.map((r) => r.sha);
 
 describe("the runs of main the time gate compares with (ADR-0083, 6.12)", () => {
-  it("finds five runs with times before 8e40ed0d, where the green runs among the last 30 had none", async () => {
+  it("finds five runs with times before 8e40ed0d, where the green runs among the last 30 had none", () => {
     // The rule until 6.12 (`ci.yml`: `gh run list --event push --status success --limit 30`).
     const green = RUNS.filter((r) => r.event === "push" && r.conclusion === "success").slice(0, 30);
-    expect(await pickRuns(green, hasTimes, REFERENCE_RUNS)).toEqual([]);
-    const found = await pickRuns(candidates(RUNS, 47624110744), hasTimes, REFERENCE_RUNS);
+    expect(pickRuns(green, hasTimes, REFERENCE_RUNS)).toEqual([]);
+    const found = pickRuns(candidates(RUNS, 47624110744), hasTimes, REFERENCE_RUNS);
     expect(shas(found)).toEqual(["13fcc62", "843234e", "e02fc64", "836fb28", "4ce11a0"]);
     // Enough for the shards' pace, which the limits are scaled by (`gate.ts`).
     expect(found.length).toBeGreaterThanOrEqual(MIN_GROWTH_RUNS);
@@ -137,10 +137,10 @@ describe("the runs of main the time gate compares with (ADR-0083, 6.12)", () => 
     expect(candidates(runs, 8).map((r) => r.id)).toEqual([5, 4, 3]);
   });
 
-  it("numbers the runs it found, not the runs it tried, and stops at the count", async () => {
+  it("numbers the runs it found, not the runs it tried, and stops at the count", () => {
     const tried: [number, number][] = [];
     const runs = [1, 2, 3, 4, 5, 6].map((id): MainRun => ({ id, sha: `s${id}`, event: "push", status: "completed", conclusion: "success" }));
-    const found = await pickRuns(
+    const found = pickRuns(
       runs,
       (r, n) => {
         tried.push([r.id, n]);

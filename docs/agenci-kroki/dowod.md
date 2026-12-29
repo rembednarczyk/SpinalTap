@@ -5,7 +5,6 @@ Sekcja kroku zasad agentów (ADR-0122 P3, P4, `tools/dowod`). Czytasz ją, gdy p
 ## Kiedy co
 - **`pnpm dowod`**: autor przed oddaniem i weryfikator, gdy wątpi w dowód autora. Czy test zmiany pada z plikami z bazy?
 - **`pnpm mutate --auto-progi --base origin/main`**: autor przed oddaniem, zawsze, gdy zmiana dotyka stałych liczbowych albo ich użyć. Weryfikator czyta wynik z raportu.
-- **`pnpm mutate --auto-progi --auto-linie --base origin/main --ci`**: autor przed oddaniem, gdy zmiana dotyka logiki (warunki, wywołania, argumenty). Każda linia „przeżywa” dostaje test albo jedno zdanie, czemu ta mutacja nic nie zmienia.
 - **`pnpm mutate`**: każda nowa stała progowa, granica albo strażnik warunku (przesunięcie w stronę, która przepuszcza więcej; usunięty strażnik) i mutacje, które weryfikator chce sprawdzić. Plik mutacji idzie do PR-a (`docs/mutacje/<gałąź>.json`) albo do scratchpadu, a tabela do raportu.
 - **Gdzie (decyzja użytkownika 26.12):** lista dłuższa niż kilka mutacji idzie na maszyny GitHuba (`--ci`, niżej). Lokalnie zostaje kilka mutacji przy szukaniu przyczyny.
 - **Kiedy przy zmianie, którą widać:** raz, po przyjęciu obrazu.
@@ -56,18 +55,3 @@ Każdy kandydat daje dwie mutacje z oczekiwaniem `pada`: `NAZWA ×0,5` i `NAZWA 
 
 - `--lista` tylko wypisuje kandydatów z wartościami i powodem oraz testy, które ich mutacje uruchomią (z użyciami po nazwie), w kilka sekund, bez zamka i kopii. Testy powiązane wybiera z drzewa roboczego, więc przy `--ref` innym niż `HEAD` wypisuje uwagę. Listę można wkleić do briefu.
 - W tabeli wiersze automatyczne mają znacznik `(auto)`. Mutacja automatyczna, która przechodzi, daje kod 1 i linię `próg NAZWA (plik) bez testu z jednej strony: ×3` (albo `z obu stron`). Zamykasz ją testem tuż poniżej i tuż powyżej progu. Gdy mutacja jest naprawdę równoważna (stała nie jest progiem), wpisz ją do własnego pliku z `"oczekiwanie": "przechodzi"`, a `--auto-progi` jej nie powtórzy.
-
-## `pnpm mutate [<plik.json>] --auto-linie [--base origin/main] [--testy <ścieżki…>] [--lista] [--max 40]`
-Logika zmienionych linii bez pisania mutacji (decyzja 28.12; `tools/dowod/src/logic.ts`, `mutators.ts`; mutatory jak w Strykerze). Czyta drzewo TypeScript plików z `git diff <base>...<ref>` (bez testów, `*.d.ts` i `*.generated.*`) i mutuje tylko zmienione linie:
-- warunek `if`, `?:`, `&&`, `||`: każdy człon osobno prawda albo fałsz (usunięty strażnik), pojedynczy warunek w obie strony; pętla tylko na fałsz;
-- samodzielne wywołanie usunięte, argument liczbowy na 0 (0 na 1), logiczny zanegowany, także pole obiektu w argumencie i atrybut JSX;
-- `<` i `<=`, `>` i `>=`, `===` i `!==`, zanegowany wynik logiczny, `+` i `-`, `*` i `/`.
-
-Bez mutacji zostają teksty, słowa błędów, logowanie, importy, typy i stałe `NAZWA = liczba` (te ma `--auto-progi`). Najwyżej 2 mutacje na linię i `--max` w całości (domyślnie 40): najpierw podłączenia, potem granice i wyniki, na końcu arytmetyka, pliki na zmianę. Linia `pominięte:` mówi, ile czego odpadło.
-
-- Mutacja, której nie przepuszcza kontrola typów, nie rusza i jest policzona osobno: taki błąd zatrzymają bramki.
-- **Shader (GLSL w tekstach) nie ma mutacji.** Narzędzie wypisuje `UWAGA: zmienione linie shadera …` z liczbą; sprawdzasz je obrazem albo własnym plikiem mutacji.
-- Wynik: `plik:linia <było> → <jest> przeżywa` (kod 1). `nierozstrzygnięta` to limit czasu, błąd albo plik testu, który się nie załadował: nie licz jej jako wykrytej.
-- Mutację równoważną wpisz do własnego pliku z `"oczekiwanie": "przechodzi"` (gotowy wpis jest w `mutate.json`, pole `lista`); narzędzie jej nie powtórzy.
-- Testy: jak w `--auto-progi`, z testami plików, które importują deklarację z mutacją. Plik wejściowy (`main.tsx`) uruchamia tylko przeglądarka, więc jego mutacje przeżywają testy jednostkowe.
-- `--ci`, `--po`, `--lista` i `--auto-progi` działają razem z nim. `--lista` trwa ok. pół minuty (typy).
