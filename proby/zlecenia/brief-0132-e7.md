@@ -21,3 +21,6 @@ Wywołania i siatki `models.spec` bez podnoszenia limitów, pamięć, bajty star
 
 ## Kolizje
 Zmiana `reka` (G-2193, dłoń leżącego) i `lezacy2` dotykają `renderer/clips`; `pamiec` ładowania i geometrii. Rejestru nie edytujesz.
+
+## Z kontroli E6 (29.12)
+Przed budową: `test_built.py` trwa ok. minuty i przez vitest z `SEKI_GLOWA` przekracza limit 20 s (rozbij albo podaj gotowy plik), a `Out.moved` w `whole.py` bez zabezpieczenia `on if len(on) else np.array([0])` nie ma testu (mina, która nic nie rusza). Osobny commit „test”.

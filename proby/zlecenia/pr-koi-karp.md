@@ -4,10 +4,10 @@ Pod `?look=full` nad szyldem Neon Koi wisi karp z blachy i neonowych rurek, któ
 
 **Dowód**
 - Mutacje na GitHubie: @MUT@ (`S/karp-mut2/mutate.txt`).
-- Testy karpia, frontów, szyldu, muralu i lampionów: 311 zielonych. Migawka `nadbudowy-2077` bez zmian. @GATES@
+- Testy karpia, frontów, szyldu, muralu i lampionów: 311 zielonych. Migawka `nadbudowy-2077` bez zmian. `pnpm gates` na 39a8d8be4: wszystkie zielone.
 - Rurki z szyldem: 1,88% ściany (limit 2%). Rzeźba 1494 trójkąty, hologram 1358.
 - Tor: 0,71 m od ścian, ponad 2,5 m od patroli dronów.
-- Czas klatki wobec main (`S/karp-koszt/`, maszyny bez karty graficznej): w locie `high` +2,0%, `medium` +1,7%, `low` -0,4% (najkrótsza klatka). Bez lotu `medium` +1,3%, `low` +1,0%; na `high` maszyna zwolniła w połowie pomiaru, więc liczby nie ma. Rzeźba dodaje 5 wywołań rysowania (3 na `low`), hologram jedno, tylko w locie.
+- Czas klatki wobec main (`S/karp-koszt/`, maszyny bez karty graficznej, najkrótsza klatka): w locie `high` +2,0%, `medium` +1,7%, `low` -0,4%. Bez lotu `medium` +1,3%, `low` +1,0%; na `high` maszyna zwolniła w połowie pomiaru i liczby nie ma. Rzeźba dodaje 5 wywołań rysowania (3 na `low`), hologram jedno, tylko w locie.
 
 **Nie sprawdzono**
 - telefon i prawdziwa karta graficzna

@@ -1,0 +1,382 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "29f5fe57a54c5778b124e3c7a1259d290d33f911",
+ "baseline": {
+  "files": 4,
+  "tests": 165,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zdjęcie w bok po pozie ogłuszenia",
+   "file": "packages/engine/src/renderer/knockout-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 124,
+    "failedFiles": [
+     "packages/engine/test/knockdown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/knockdown.test.ts > knocked down by a blow (ADR-0125 etap 3b) falls on its back, gets up within the knockdown and stands as before: AssertionError: expected 0.2882793826104675 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/knockdown.test.ts"
+   ],
+   "key": "13dda3c3a995778c"
+  },
+  {
+   "name": "skóra szukana w jednym plastrze",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the skin under a file's clothes mei has 61 triangles of it left round the shoulders, 0 on the back, 50 at the waist, and 557 of what is worn under the top: AssertionError: expected [ 145, 152, 61, 557 ] to deeply equal [ 61, +0, 50, 557 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "b41eb4ff86ab4746"
+  },
+  {
+   "name": "KO_FROM ×0,5",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "80df6b1e9b86df91",
+   "auto": {
+    "constant": "KO_FROM",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "RISE_IN ×0,5",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "149bea5285db0cf8",
+   "auto": {
+    "constant": "RISE_IN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "OFF ×0,5",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "2ecf3d2452e5c0aa",
+   "auto": {
+    "constant": "OFF",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "body-views.ts:30 warunek",
+   "file": "packages/engine/src/renderer/body-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "718ef051ea8f8b0a"
+  },
+  {
+   "name": "lay-frame.ts:23 warunek",
+   "file": "packages/engine/src/renderer/clips/lay-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > knocked out while down and woken (G-2236) seki gets up over where it stands, not a metre to the side and back: AssertionError: to the side in a frame: expected 0.9802738428115845 to be less than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "336ad81b3c722aa3"
+  },
+  {
+   "name": "takedown-clips.ts:118 warunek",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "09fdf2dc9f41bdde"
+  },
+  {
+   "name": "knockout-pose.ts:136 wywołanie",
+   "file": "packages/engine/src/renderer/knockout-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "b2b6261af97f52ef"
+  },
+  {
+   "name": "skin-under.ts:153 warunek",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "84ff623bfc5398d3"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Leżący i wstający bez przeskoków, skóra nóg pod spodniami, kopnięcie bez szarych plam (G-2236, G-2237, G-2238, G-2020)",
+  "mutacje": [
+   {
+    "nazwa": "zdjęcie w bok po pozie ogłuszenia",
+    "plik": "packages/engine/src/renderer/knockout-pose.ts",
+    "tekst": "  unlay(rig);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/knockdown.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skóra szukana w jednym plastrze",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "from.y + within * way.y]",
+    "zamiana": "from.y]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ]
+   },
+   {
+    "nazwa": "KO_FROM ×0,5",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "const KO_FROM = 0.2;",
+    "zamiana": "const KO_FROM = 0.1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "auto": {
+     "constant": "KO_FROM",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "RISE_IN ×0,5",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "const RISE_IN = 0.25;",
+    "zamiana": "const RISE_IN = 0.125;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "auto": {
+     "constant": "RISE_IN",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "OFF ×0,5",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "const OFF = 0.18;",
+    "zamiana": "const OFF = 0.09;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "auto": {
+     "constant": "OFF",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "body-views.ts:30 warunek",
+    "plik": "packages/engine/src/renderer/body-views.ts",
+    "tekst": "was.unconscious",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/body-views.ts:30 was.unconscious → false",
+     "symbol": "dieInView"
+    }
+   },
+   {
+    "nazwa": "lay-frame.ts:23 warunek",
+    "plik": "packages/engine/src/renderer/clips/lay-frame.ts",
+    "tekst": "now < was",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/lay-frame.ts:23 now < was → true",
+     "symbol": "withKnockout"
+    }
+   },
+   {
+    "nazwa": "takedown-clips.ts:118 warunek",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "    if (unconscious || before < 1 - 1e-6 || rig.knockout >= before || lyingFromKnockdown(rig)) return;",
+    "zamiana": "    if (false || before < 1 - 1e-6 || rig.knockout >= before || lyingFromKnockdown(rig)) return;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/takedown-clips.ts:118 unconscious → false",
+     "symbol": "poseRise"
+    }
+   },
+   {
+    "nazwa": "knockout-pose.ts:136 wywołanie",
+    "plik": "packages/engine/src/renderer/knockout-pose.ts",
+    "tekst": "unlay(rig);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/knockout-pose.ts:136 unlay(rig); → (usunięte)",
+     "symbol": "animateKnockout"
+    }
+   },
+   {
+    "nazwa": "skin-under.ts:153 warunek",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "of.test(names[bones[v * 4 + k]!]!)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/skin-under.ts:153 of.test(names[bones[v * 4 + k]!]!) → true",
+     "symbol": "hideSkinLaidOn"
+    }
+   }
+  ]
+ }
+}

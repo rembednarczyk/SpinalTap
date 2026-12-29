@@ -1,0 +1,416 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "29f5fe57a54c5778b124e3c7a1259d290d33f911",
+ "baseline": {
+  "files": 2,
+  "tests": 126,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ON_FEET ×0,5",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "3f2faa7baa377307"
+  },
+  {
+   "name": "zabity przy wstawaniu: stopy nie na ziemi",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > cut short, it goes no deeper into the ground than it did (G-2237) seki, killed 1.8 s into getting up, slumps on its boots, not 10 to 18 cm under them: AssertionError: expected -0.07847514495146854 to be greater than -0.045"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "c75877e301702e65"
+  },
+  {
+   "name": "KICKED ×0,5",
+   "file": "packages/engine/src/npr/cloth-dent.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-dent.test.ts > the light on the edges of a dent goes in a kick from the legs up to the hips, and none from 10 cm over them (G-2020): AssertionError: expected [ 1, 1, +0, +0, +0 ] to deeply equal [ 1, 1, 0.5, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "94ce29a99a80e6df"
+  },
+  {
+   "name": "KO_FROM ×3",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > cut short on the ground or on the way up, it goes on from there (G-2237) seki, knocked down again 3.75 s into it: AssertionError: in a frame: expected 0.1727207567927515 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "2654cd1ed48639b8",
+   "auto": {
+    "constant": "KO_FROM",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "RISE_IN ×3",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "894d5f8b7039eb9e",
+   "auto": {
+    "constant": "RISE_IN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "OFF ×3",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "b5d0504428fed14e",
+   "auto": {
+    "constant": "OFF",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "knockdown-clips.ts:72 argument",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > cut short on the ground or on the way up, it goes on from there (G-2237) fixer, killed 0.4 s into getting up, knocked out on its back: AssertionError: in a frame: expected 0.1002774431934552 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "9b715ef39db12b23"
+  },
+  {
+   "name": "lay-frame.ts:24 warunek",
+   "file": "packages/engine/src/renderer/clips/lay-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-jump.test.ts > cut short on the ground or on the way up, it goes on from there (G-2237) seki, killed 0.4 s into getting up off its chest: AssertionError: in a frame: expected 0.25650929428556707 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "f8f2e5a918206a64"
+  },
+  {
+   "name": "takedown-clips.ts:121 warunek",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "db9e5278da4df024"
+  },
+  {
+   "name": "skin-under.ts:127 argument",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "415b75b5e3012c8b"
+  },
+  {
+   "name": "upper-fit.ts:179 wywołanie",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 116,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "77713671993047d0"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Leżący i wstający bez przeskoków, skóra nóg pod spodniami, kopnięcie bez szarych plam (G-2236, G-2237, G-2238, G-2020)",
+  "mutacje": [
+   {
+    "nazwa": "ON_FEET ×0,5",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "const ON_FEET = 0.1;",
+    "zamiana": "const ON_FEET = 0.05;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zabity przy wstawaniu: stopy nie na ziemi",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "  if (unconscious) legsOnGround(rig);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ]
+   },
+   {
+    "nazwa": "KICKED ×0,5",
+    "plik": "packages/engine/src/npr/cloth-dent.ts",
+    "tekst": "const KICKED = 0.1;",
+    "zamiana": "const KICKED = 0.05;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/cloth-dent.test.ts"
+    ]
+   },
+   {
+    "nazwa": "KO_FROM ×3",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "const KO_FROM = 0.2;",
+    "zamiana": "const KO_FROM = 0.6;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "auto": {
+     "constant": "KO_FROM",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "RISE_IN ×3",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "const RISE_IN = 0.25;",
+    "zamiana": "const RISE_IN = 0.75;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "auto": {
+     "constant": "RISE_IN",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "OFF ×3",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "const OFF = 0.18;",
+    "zamiana": "const OFF = 0.54;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "auto": {
+     "constant": "OFF",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "knockdown-clips.ts:72 argument",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "const LYING = carried(KO_END, KO_SHARE);",
+    "zamiana": "const LYING = carried(KO_END, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/knockdown-clips.ts:72 KO_SHARE → 0",
+     "symbol": "LYING"
+    }
+   },
+   {
+    "nazwa": "lay-frame.ts:24 warunek",
+    "plik": "packages/engine/src/renderer/clips/lay-frame.ts",
+    "tekst": "now >= 1",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/lay-frame.ts:24 now >= 1 → true",
+     "symbol": "withKnockout"
+    }
+   },
+   {
+    "nazwa": "takedown-clips.ts:121 warunek",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "  if (unconscious) rise.w = 1 - withKnockout(1 - rise.w, before, rig.knockout);",
+    "zamiana": "  if (true) rise.w = 1 - withKnockout(1 - rise.w, before, rig.knockout);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/takedown-clips.ts:121 unconscious → true",
+     "symbol": "poseRise"
+    }
+   },
+   {
+    "nazwa": "skin-under.ts:127 argument",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "  const slice = slices.get(key);",
+    "zamiana": "  const slice = slices.get(0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/skin-under.ts:127 key → 0",
+     "symbol": "put"
+    }
+   },
+   {
+    "nazwa": "upper-fit.ts:179 wywołanie",
+    "plik": "packages/engine/src/renderer/upper-fit.ts",
+    "tekst": "hideSkinOfLegs(meshes);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-jump.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/upper-fit.ts:179 hideSkinOfLegs(meshes); → (usunięte)",
+     "symbol": "readFigure"
+    }
+   }
+  ]
+ }
+}

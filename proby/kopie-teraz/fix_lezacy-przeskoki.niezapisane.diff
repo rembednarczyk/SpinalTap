@@ -1,27 +1,50 @@
-diff --git a/packages/engine/test/arm-clip.test.ts b/packages/engine/test/arm-clip.test.ts
-index e8243f0bc..aa522e439 100644
---- a/packages/engine/test/arm-clip.test.ts
-+++ b/packages/engine/test/arm-clip.test.ts
-@@ -1,7 +1,8 @@
- import { afterAll, beforeAll, describe, expect, it } from "vitest";
--import { Vector3 } from "../src/babylon";
-+import { type Mesh, Vector3 } from "../src/babylon";
- import type { CharacterRig } from "../src/renderer/characters";
- import { upperShown } from "../src/renderer/clips/upper-clips";
-+import { filedOf } from "../src/renderer/filed-mesh";
- import { toonSourceOf } from "../src/renderer/model-library";
- import { ArmClearance } from "./arm-clearance";
- import { FRAME, RUN, STRIDES, WALK, WHO, inRig, unarmed } from "./arm-clip-cast";
-@@ -26,7 +27,11 @@ describe("the cast by the gait's clip", () => {
-   /** The deepest a hand goes into the skin (m) over two strides of each of these gaits. */
-   const deepest = async (who: string, gaits: readonly (readonly [number, number])[]): Promise<number[]> => {
-     const d = await unarmed(scene, who);
--    const skin = ArmClearance.of(d.meshes.filter((m) => toonSourceOf(m)?.source.part === "skin"), d.bones[0].wrist.name.replace("J_Bip_L_Hand", ""));
-+    // The body as its file has it: under trousers the thighs are not drawn, and a hand in them is in the body all the same.
-+    const body = (d.meshes as Mesh[]).filter((m) => toonSourceOf(m)?.source.part === "skin").map((m) => [m, m.getIndices()!] as const);
-+    for (const [m] of body) m.setIndices(filedOf(m).triangles as number[], m.getTotalVertices());
-+    const skin = ArmClearance.of(body.map(([m]) => m), d.bones[0].wrist.name.replace("J_Bip_L_Hand", ""));
-+    for (const [m, drawn] of body) m.setIndices(drawn, m.getTotalVertices());
-     const into = gaits.map(([speed, stride]) => {
-       scene.go(d, { speed }, 33);
-       let most = 0;
+diff --git a/packages/engine/src/renderer/clips/knockdown-clips.ts b/packages/engine/src/renderer/clips/knockdown-clips.ts
+index 406f1f7d7..548d2459a 100644
+--- a/packages/engine/src/renderer/clips/knockdown-clips.ts
++++ b/packages/engine/src/renderer/clips/knockdown-clips.ts
+@@ -71,7 +71,7 @@ interface Down {
+ /** On its back at the fall's end: where a figure killed, knocked out or knocked down again while down settles. */
+ const LYING = carried(KO_END, KO_SHARE);
+ /** Seconds it takes to, from where the knockdown had it. */
+-const SETTLE = 0.8;
++const SETTLE = 2.4;
+ /** The knockdown `e` seconds in; null outside one. `was`: knocked down again, how the one before had it then: it goes back down from there, not up onto its feet to fall anew (G-2237). */
+ export const knockdownFrame = (e: number, was?: Down): Down | null => {
+   if (e < 0 || e >= MELEE_KNOCKDOWN) return null;
+diff --git a/packages/engine/test/knockdown-death.test.ts b/packages/engine/test/knockdown-death.test.ts
+index 81b902ba3..ccb229eb2 100644
+--- a/packages/engine/test/knockdown-death.test.ts
++++ b/packages/engine/test/knockdown-death.test.ts
+@@ -82,6 +82,12 @@ describe("killed by a car while knocked down (G-1366 point 3)", () => {
+     const plan = planThrow({ speed: 14 });
+     const [up, stood] = [killed(plan, 2, true), killed(plan, null)];
+     expect(apart(placesOf(up.rig), placesOf(stood.rig))).toBeLessThan(0.2);
++    // The throw is over and told of no more: it stays on its ragdoll.
++    const { struck: _struck, car: _car, ...rest } = up.at;
++    const lying = placesOf(up.rig);
++    up.v.move(NPC, rest);
++    for (let i = 0; i < 45; i++) up.v.update(DT);
++    expect(apart(placesOf(up.rig), lying)).toBeLessThan(0.02);
+   });
+ 
+   it("picked up after, it goes onto her shoulder as one killed standing: no pose of the knockdown comes back", () => {
+diff --git a/packages/engine/test/lying-jump.test.ts b/packages/engine/test/lying-jump.test.ts
+index 474819ba2..0ff889e90 100644
+--- a/packages/engine/test/lying-jump.test.ts
++++ b/packages/engine/test/lying-jump.test.ts
+@@ -61,6 +61,7 @@ describe("knocked out while down and woken (G-2236)", () => {
+ const CUTS: readonly (readonly [string, (d: Dressed) => void, Parameters<typeof s.go>[1], number])[] = [
+   ...[0.4, 0.8, 1.3, 1.8, 2.6].map((t) => [`killed ${t} s into getting up off its chest`, (d: Dressed) => (s.go(d, OUT, 45), s.go(d, {}, Math.round(t * 30))), DEAD, 1.2] as const),
+   ...[0.4, 1.2].map((t) => [`killed ${t} s into getting up, knocked out on its back`, (d: Dressed) => (down(d, 1.5), s.go(d, OUT, 45), s.go(d, {}, Math.round(t * 30))), DEAD, 1.2] as const),
++  ["killed 3.5 s into the knockdown, half up", (d) => down(d, 3.5), DEAD, 1.2],
+   ["killed 0.07 s into the second knockdown", (d) => (down(d, 2), down(d, 0.07)), DEAD, 1.2],
+   ...[1.5, 2.5, 3.3, 3.75].map((t) => [`knocked down again ${t} s into it`, (d: Dressed) => (down(d, t), startStagger(d.rig, MELEE_KNOCKDOWN)), {}, MELEE_KNOCKDOWN + 0.5] as const),
+ ];
+@@ -105,6 +106,7 @@ describe("knocked down again when it is back on its feet (G-2237)", () => {
+   };
+   it.each([
+     ["3.9 s into the first one, as the first time", (d: Dressed) => down(d, 3.9), true],
++    ["3.87 s into the first one, its hips 6 cm down yet, as the first time", (d: Dressed) => down(d, 3.87), true],
+     ["3.75 s into the first one, from where it is", (d: Dressed) => down(d, 3.75), false],
+     ["knocked out in the first one, woken and up again, as the first time", (d: Dressed) => (down(d, 1.5), s.go(d, OUT, 40), s.go(d, {}, 45)), true],
+   ] as const)("%s", async (_, before, same) => {
