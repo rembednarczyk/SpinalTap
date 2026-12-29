@@ -2,7 +2,7 @@ import { type EntityId, type Transform, VEHICLE_SIZE, vehicleSpec } from "@seki/
 import { type GlowLayer, type Mesh, MeshClass, type Plane, type Scene, type ShaderMaterial, Vector3 } from "../babylon";
 import type { RenderQuality } from "../npr/quality";
 import type { CityKit } from "./city-kit";
-import { type Eye, FleetBuffers, type Laid, placeOf } from "./vehicle-fleet-buffers";
+import { FleetBuffers, type Laid, placeOf } from "./vehicle-fleet-buffers";
 import { FleetTemplates, type VehicleDescriptor } from "./vehicle-fleet-templates";
 import { hoverFx } from "./vehicle-hover-fx";
 import type { CarAt } from "./alchemia/parking-traffic";
@@ -107,8 +107,8 @@ const boxInView = (planes: readonly Plane[], x: number, y: number, z: number): b
 };
 
 /**
- * Vehicles sharing one mesh: each near enough to be drawn is a slot of its buffers (its near and its far geometry), the
- * buffers laid out again only when their looks change or no place is left for one that comes into reach (G-2148, G-2042);
+ * Vehicles sharing one mesh: each is a slot of its buffers (its near and its far geometry), the
+ * buffers laid out again only when their looks change or no place is left for one that comes (G-2148);
  * only the versions shown are drawn. A parked car is written only when its level of detail changes. The nearest few wear their look's close-up in that look's pool.
  */
 export class Fleet {
@@ -120,11 +120,9 @@ export class Fleet {
   private readonly looks: FleetLooks;
   private mesh: Mesh | null = null;
   private dirty = false;
-  /** Came since the last frame, their geometry not looked up yet. */
+  /** Came since the last frame, no place in the buffers yet. */
   private readonly arrived = new Set<Member>();
   private readonly buffers = new FleetBuffers();
-  /** How far its vehicles are drawn (m): those further have no place in the buffers (G-2042). */
-  private readonly draws: number;
   /** Each car's rear lamps now (`update`'s), as built without. */
   private rear: ((id: EntityId) => RearLamps) | null = null;
   private readonly min = new Vector3();
@@ -147,7 +145,6 @@ export class Fleet {
     this.closeUps = new CloseUpPools<Member>(deps.scene, name, deps.glow, (planes) => this.inView(planes), undefined, deps.glass ?? null);
     this.closeUps.places = VEHICLE_LOD[deps.quality][pool];
     this.moving = pool === "driving";
-    this.draws = VEHICLE_LOD[deps.quality].draw;
     this.looks = new FleetLooks(deps.closeUps, this);
     this.templates = deps.templates ?? new FleetTemplates(deps.quality === "low");
   }
@@ -252,7 +249,8 @@ export class Fleet {
         this.dirty = true;
       }
     }
-    if (this.dirty || !this.seat(kit, eye)) this.rebuild(kit, eye);
+    if (this.dirty) this.rebuild(kit);
+    else if (this.arrived.size > 0) this.seat(kit);
     this.clock += dt;
     this.draw(kit, eye);
     this.closeUps.tick(dt);
@@ -391,21 +389,23 @@ export class Fleet {
     return gave;
   }
 
-  /** Lays out the shared buffers for the vehicles near enough to be drawn now. */
-  private rebuild(kit: CityKit, eye: Eye): void {
+  /** Lays out the shared buffers for the vehicles there are now. */
+  private rebuild(kit: CityKit): void {
     this.dirty = false;
     this.arrived.clear();
     this.closeUps.releaseAll();
     const cars = [...this.members.values()];
     for (const m of cars) m.pair = this.templates.of(kit, m.view);
-    this.buffers.lay(cars, eye, this.draws, () => this.mesh ?? this.createMesh(kit));
+    this.buffers.lay(cars, () => this.mesh ?? this.createMesh(kit));
   }
 
-  /** The cars that came into reach since the last frame take places among the others (G-2148); false when there is none for one. */
-  private seat(kit: CityKit, eye: Eye): boolean {
-    for (const m of this.arrived) m.pair = this.templates.of(kit, m.view);
+  /** The cars that came since the last frame take places among the others (G-2148); all are laid out again when there is none for one. */
+  private seat(kit: CityKit): void {
+    for (const m of this.arrived) {
+      m.pair = this.templates.of(kit, m.view);
+      if (!this.mesh || !this.buffers.fit(m)) return this.rebuild(kit);
+    }
     this.arrived.clear();
-    return this.buffers.seat(this.members, eye, this.draws);
   }
 
   private createMesh(kit: CityKit): Mesh {

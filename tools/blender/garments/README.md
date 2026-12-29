@@ -39,7 +39,7 @@ python3 -I tools/blender/garments/ruch.py wzor|miara …   # łańcuszki w ruchu
 
 ## Cała postać (`--cale`, E4)
 
-Jeden plik bez ubrania i butów dawcy: skóra zszyta z głową E3b, dłonie, koszula, buty, spodnie i fartuch. Na razie tylko Mori, bo tylko on ma głowę z generatora. `--cale` wymaga `--baza` z `head.py`, koszuli (chowa szew szyi) i butów (skóry stóp w pliku nie ma). Bez `--cale` wszystkie pliki są bajt w bajt takie jak przedtem.
+Jeden plik bez ubrania i butów dawcy: skóra zszyta z głową E3b, dłonie, koszula, buty, spodnie i fartuch. Na razie tylko Mori, bo tylko on ma głowę z generatora. `--cale` wymaga `--baza` z `head.py`, koszuli (chowa szew szyi) i butów (skóry stóp w pliku nie ma). Bez `--cale` pliki obsady w koszuli i spodniach są bajt w bajt takie jak przedtem; u Moriego E6 zmieniło kołnierz, kieszeń i troczek fartucha także w tym trybie.
 
 1. **Dłonie** (`characters/hands.py`): dłonie szablonu w rozmiarze mężczyzny z karty. Długość i szerokość to udziały wzrostu (`LENGTH`, `BREADTH`), a nadgarstek pasuje do przedramienia. Palce są w spoczynku lekko zgięte, najmocniej mały. Mocniej nie wolno: gra sama zgina palce i liczy od pozy pliku.
 2. **Buty** (`shoes.py`): kopyto rysowane od stawów kostki i palców. Podeszwa z obcasem, przyszwa, cholewka i gumka z boków leżą na jednej siatce, więc schodzą się punkt w punkt. But zgina się w śródstopiu, a góra cholewki idzie z golenią.
