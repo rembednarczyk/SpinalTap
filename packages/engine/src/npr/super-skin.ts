@@ -19,14 +19,17 @@ export const SUPER_SKIN = {
   /** The three tones of a wall's plates, and up to which share of them the first and the second go. */
   tones: [0.8, 1, 1.22],
   shares: [0.3, 0.74],
+  /** By night the dark flattens a drawing: the power of the tones and of the seams, and the light of the rust, which the violet night left a grey lilac, and by day, or it was black in the shade. By day how much lighter a wall is and how much further from its grey: under the grey sky all nine were one dark grey. */
+  night: { power: 1.7, rust: [2.7, 1.75, 0.45], rustDay: 1.8 },
+  day: [1.45, 1.35],
   /** One plate in how many came from another house, in one of the vision's three colours. */
-  other: 0.1,
+  other: 0.14,
   colors: ["#3c4668", "#6a3a4c", "#36585c"],
   /** The rust, and what is oldest of it. */
   rust: "#7a4436",
-  old: 0.6,
-  /** The vision's noise of it: metres of a tile of the streaks and of the patches, their weights; from which sum on it is rust, and old; under a seam so much more, under the wall's top edge, and over so many metres down at the least and at the most. */
-  streak: { size: [1.2, 8], weight: 0.7, patch: 4, patchWeight: 0.35, from: 0.66, old: 0.74, seam: 0.12, top: 0.2, low: -0.06, run: [0.25, 1.3] },
+  old: 0.72,
+  /** The vision's noise of it: metres of a tile of the streaks and of the patches, their weights; from which sum on it is rust, and old; under a seam so much more, under the wall's top edge, over so many metres down at the least and at the most; a plate it runs the least on has `kept` less. */
+  streak: { size: [1.2, 8], weight: 0.7, patch: 4, patchWeight: 0.35, from: 0.66, old: 0.8, seam: 0.05, top: 0.09, low: -0.25, run: [0.25, 1.5], kept: 0.13 },
   /** The night pulls every paint from its grey (`PANE_LOOK.rich`): the rust is so much nearer its own, or it glowed. */
   calm: 0.76,
   /** A cabinet: on one plate in how many, its halves (m), its light over the wall's. */
@@ -53,10 +56,12 @@ float plateDrawn(vec2 in2, vec2 off, float px) {
 }
 
 /** A superstructure's wall as it is painted: its own paint in, the plates, the odd ones and the rust out. The windows' walls (a storey in meta.x) have a seam between two windows and none through one. */
-vec3 superSkin(vec3 paint, vec2 q, vec2 meta, float dist) {
+vec3 superSkin(vec3 paint, vec2 q, vec2 meta, float dist, float night) {
   float storey = floor(meta.x + 0.0005) / 10.0;
   bool windows = storey > 0.05;
+  paint = max(mix(vec3(dot(paint, vec3(0.3, 0.59, 0.11))), paint, mix(${f(K.day[1])}, 1.0, night)), 0.0) * mix(${f(K.day[0])}, 1.0, night);
   if (!windows && (meta.x < 0.25 || meta.x > 0.75)) return paint;
+  float power = mix(1.0, ${f(K.night.power)}, night);
   float px = max(dist * 0.0016, 0.0015);
   float house = floor(fract(meta.y) * 256.0);
   float code = floor((meta.x - ${f(PLATE_MARK.from)}) / ${f(PLATE_MARK.step)} + 0.5);
@@ -80,24 +85,25 @@ vec3 superSkin(vec3 paint, vec2 q, vec2 meta, float dist) {
   if (o < 1.0) {
     vec3 a = o < 0.333 ? ${vec(rgbOf(K.colors[0]))} : o < 0.667 ? ${vec(rgbOf(K.colors[1]))} : ${vec(rgbOf(K.colors[2]))};
     vec3 b = o < 0.333 ? ${vec(rgbOf(K.colors[1]))} : o < 0.667 ? ${vec(rgbOf(K.colors[2]))} : ${vec(rgbOf(K.colors[0]))};
-    skin = mix(paint, distance(a, paint) > 0.12 ? a : b, seen);
+    skin = mix(paint, (distance(normalize(a), normalize(paint)) > 0.15 ? a : b) * mix(${f(K.day[0])}, 1.0, night), seen);
   }
-  skin *= mix(1.0, tone, seen);
+  skin *= mix(1.0, pow(tone, power), seen);
 
   float down = size.y - in2.y;
   float near = 1.0 - smoothstep(${f(K.gone[0])}, ${f(K.gone[1])}, dist);
 #ifdef WORN
   // Rust, thickest under the wall's top edge, then under a seam; how far it runs is each plate's own.
   float eave = step(top - 1.5, row);
-  float run = mix(${f(S.run[0])}, ${f(S.run[1])}, hash(own + 29.0));
-  vec2 p = q + vec2(house * 0.37, house * 0.61);
+  float ran = hash(own + 29.0);
+  float run = mix(${f(S.run[0])}, ${f(S.run[1])}, ran);
+  vec2 p = q + vec2(house * 0.37 + ran * 7.0, house * 0.61 + ran * 13.0);
   float sum = ${f(S.weight)} * texture2D(${WEAR_SAMPLER}, p / vec2(${f(S.size[0])}, ${f(S.size[1])})).g + ${f(S.patchWeight)} * texture2D(${WEAR_SAMPLER}, p / ${f(S.patch)}).r
-    + mix(${f(S.low)}, mix(${f(S.seam)}, ${f(S.top)}, eave), 1.0 - smoothstep(0.0, run, down));
+    + mix(${f(S.low)}, mix(${f(S.seam)}, ${f(S.top)}, eave) - ${f(S.kept)} * (1.0 - ran), 1.0 - smoothstep(0.0, run, down));
   float soft = 0.006 + 0.4 * px;
   float rust = cut(${f(S.from)}, sum, soft);
-  skin = mix(skin, ${vec(RUST)} * mix(1.0, ${f(K.old)}, cut(${f(S.old)}, sum, soft)), rust * near);
+  skin = mix(skin, ${vec(RUST)} * mix(vec3(${f(K.night.rustDay)}), ${vec(K.night.rust)}, night) * mix(1.0, ${f(K.old)}, cut(${f(S.old)}, sum, soft)), rust * near);
 #endif
-  skin *= mix(1.0, plateDrawn(in2, off, px), near);
+  skin *= mix(1.0, pow(plateDrawn(in2, off, px), power), near);
 #if defined(WORN) && !defined(WORN_LITE)
   if (gear > 0.5 && hash(own + 41.0) < ${f(K.cabinet.share)}) {
     vec2 half2 = vec2(${f(K.cabinet.half[0])}, ${f(K.cabinet.half[1])});
