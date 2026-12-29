@@ -1,0 +1,131 @@
+{
+  "opis": "G-850, G-847, G-849: stopnie w granicie placu, boki biegów do gruntu, poziome podesty schodów zamkowych",
+  "testy": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "boki niepodłączone",
+      "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+      "tekst": "    cheeks(sink, p3, h, w, { t0, t1, y, lift });\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stopnica ciemna",
+      "plik": "packages/engine/src/npr/toon-city.ts",
+      "tekst": "tread: \"#8f8d83\"",
+      "zamiana": "tread: \"#77736c\"",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "podstopień jak stopnica",
+      "plik": "packages/engine/src/npr/toon-city.ts",
+      "tekst": "riser: \"#727169\"",
+      "zamiana": "riser: \"#8f8d83\"",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "podstopień prawie czarny",
+      "plik": "packages/engine/src/npr/toon-city.ts",
+      "tekst": "riser: \"#727169\"",
+      "zamiana": "riser: \"#4f4b46\"",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "plamy jak na gołej ziemi",
+      "plik": "packages/engine/src/npr/toon-city.ts",
+      "tekst": "stone: 0.96, patch: 0.06",
+      "zamiana": "stone: 0.82, patch: 0.18",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bok czytany jak podstopień",
+      "plik": "tools/glitch-scan/test/steps-faces.ts",
+      "tekst": "if (up || !isSide(corners, drawn, run))",
+      "zamiana": "if (true)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "schody zamkowe niepodłączone",
+      "plik": "packages/sim/src/content/lublin/terrain.ts",
+      "tekst": "[...flights, ...CASTLE_RAMPS]",
+      "zamiana": "[...flights]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wąski grunt schodów",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "const WIDTH = 12.8",
+      "zamiana": "const WIDTH = 6.4",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szeroki grunt schodów",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "const WIDTH = 12.8",
+      "zamiana": "const WIDTH = 25.6",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "podest dolny wyżej",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "lower: -16.8",
+      "zamiana": "lower: -16.2",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "podest górny niżej",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "upper: -11.5",
+      "zamiana": "upper: -12.05",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szczyt niżej",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "top: -9.05",
+      "zamiana": "top: -9.5",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szczyt poziomy za krótko",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "const TOP_LEVEL = 7.4",
+      "zamiana": "const TOP_LEVEL = 3.7",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szczyt poziomy za daleko",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "const TOP_LEVEL = 7.4",
+      "zamiana": "const TOP_LEVEL = 14.8",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "niskie stopnie bez przedłużenia",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "level: [-0.35, -0.9]",
+      "zamiana": "level: [0, 0]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bieg 2 bez wyrównania końców",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "level: [0.3, 0.3]",
+      "zamiana": "level: [-0.9, -0.9]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bieg 4 bez przedłużenia",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "level: [0.3, -0.7]",
+      "zamiana": "level: [0.2, 0.2]",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

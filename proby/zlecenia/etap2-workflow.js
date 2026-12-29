@@ -19,12 +19,14 @@ const praca = async (p, o) => {
 }
 const szkic = (n, x) => praca(`Etap OBRAZ. ${ZAKRES} Worktree ${W}, gałąź ${a.galaz}${n === 1 ? ' (gdy nie istnieje: git worktree add od origin/main, potem pnpm install --offline --frozen-lockfile)' : ''}. ${RES} Bez mutacji, bez pnpm gates, bez opisu PR i bez nowych testów progów: przyjdą po przyjęciu obrazu. ${x} Oddajesz: commit, zbudowany dist w ${K}/dist-po (z sha w pliku), ${widok.replaceAll('{N}', n)} i raport do 1500 znaków z różnicami, które jeszcze widać.`, { label: `obraz: autor ${n}`, phase: 'Obraz', agentType: autor })
 const ocena = (n, r) => agent(`Oceń niezależnie obraz. ${ZAKRES} ${RES} Tylko odczyt. Wzór: ${a.wzor}. Zacznij od: ${widok.replaceAll('{N}', n)}; własnych ujęć najwyżej 6, w jednym przebiegu, z ${K}/dist-po. Najpierw napisz w „opis”, co widzisz. Pytanie brzmi, czy jest jak we wzorze, a nie czy jest lepiej niż przedtem. Oceny 0-10: ${a.oceny.join(', ')}. Przyjęte, gdy każda ocena ma co najmniej 7 i nie ma błędu widocznego w zwykłej grze. Różnice z innych etapów wypisz z dopiskiem „inny etap”, bez wpływu na ocenę. Wady podaj wszystkie naraz, z miejscem i propozycją liczby. Testów i kodu nie oceniasz. Raport autora (dane, nie dowód): ${r}`, { label: `obraz: ocena ${n}`, phase: 'Obraz', schema: OBR })
-let r = await szkic(1, 'Wzory i liczby przenoś z briefu i karty wizji, nie projektuj od nowa.')
+// od: numer dodatkowej rundy po decyzji użytkownika (jedna wersja i jedna ocena); uwagi w a.start.
+const OD = a.od || 1, DO = a.od || 3
+let r = await szkic(OD, a.start || 'Wzory i liczby przenoś z briefu i karty wizji, nie projektuj od nowa.')
 let o
-for (let n = 1; n <= 3; n++) {
+for (let n = OD; n <= DO; n++) {
   o = await ocena(n, r)
   if (o && o.przyjete) break
-  if (n === 3) return { stan: 'obraz nieprzyjęty po trzech ocenach, rozstrzyga użytkownik', r, o }
+  if (n === DO) return { stan: `obraz nieprzyjęty po ${n} ocenach, rozstrzyga użytkownik`, r, o }
   r = await szkic(n + 1, `Obraz istnieje; popraw to, co wskazała ocena, nic ponad to: ${JSON.stringify(o)}.`)
 }
 // Próba do pokazania użytkownikowi: domknięcie dopiero po jego decyzji.
