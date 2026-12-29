@@ -14,7 +14,6 @@ import { type ModelFilesNow, ModelMemory } from "./model-memory";
 import { skeletonsOf } from "./pose-room";
 import { HumanoidRetarget, skeletonProblem } from "./model-rig";
 import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf, childLookOf, variantOf } from "./model-variant";
-import { wearLying } from "./clips/lying-lift";
 import { wearSoles } from "./soles";
 import { SheetChains } from "./sheet-chains";
 import { SkirtSides } from "./skirt-sides";
@@ -404,7 +403,6 @@ export class CharacterModels {
     rig.hips = retarget.hipHeight;
     rig.headY = retarget.headHeight;
     if (bare) fitUpper(rig, { bare, meshes: model.meshes, retarget, look: at.wearing.look, skirt: worn.skirt, shells: worn.shells });
-    wearLying(rig, at.who);
     // It stands on the model's boots (G-2061), at the size and the build the look gave it.
     wearSoles(rig, retarget.soles(model.soles));
     this.builtArms.set(rig, rig.armsOut);
