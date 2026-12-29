@@ -7,6 +7,7 @@ import type { BodyFrame } from "./body-sample";
 import { fightFrame } from "./fist-clips";
 import { layFrame, mixFrames, smooth, wayOf, wrap, yawFor } from "./lay-frame";
 import { RIG_LEG } from "./leg-pose";
+import { raiseLying } from "./lying-lift";
 
 /*
  * Knocked down (ADR-0125 etap 3b): a blow on a fighter a parry stunned lays him on the ground for
@@ -135,6 +136,7 @@ export const poseKnockdown = (rig: CharacterRig): void => {
   // In the place of the pose under it: the stance's bent knees have the hips down already.
   // Dead, nothing sets the body anew each frame (`animateRig` stops at the procedural fall): laid whole, as the death clips do.
   const dx = layFrame(rig, k.frame, k.w, rig.dying !== null ? "set" : "mix");
+  raiseLying(rig, "down", k.w);
   looseToes(rig, k.w);
   if (rig.dying === null) laidX.set(rig, dx);
 };
