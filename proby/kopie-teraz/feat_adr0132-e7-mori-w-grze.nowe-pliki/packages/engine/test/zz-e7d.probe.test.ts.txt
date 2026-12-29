@@ -1,0 +1,35 @@
+import { beforeAll, it } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { noteHit } from "../src/renderer/clips/death-clips";
+import { armScene, worldOf } from "./arm-scene";
+const s = armScene();
+beforeAll(s.warm, 60_000);
+const HITS = { front: [1.2, 0.3, false], back: [1.2, -0.3, false], head: [1.6, 0.2, true] } as const;
+it("dead", { timeout: 200_000 }, async () => {
+  for (const cast of ["mori", "ripperdoc", "genzo"]) for (const hit of ["front", "back", "head"] as const) for (const seed of [2, 5, 8, 11]) {
+    const d = await s.dressed(cast, seed);
+    s.go(d, { speed: 0 }, 30); s.go(d, { speed: 0, dt: 1 / 30 }, 2);
+    const { x, z } = d.rig.root.position; const [y, ahead, head] = HITS[hit];
+    noteHit(d.rig, { x, y, z: z + ahead }, head);
+    const rows: string[] = []; let deep = 0;
+    for (let k = 0; k < 60; k++) {
+      s.go(d, { dt: 1 / 30, with: { unconscious: true, dead: true } }, 1);
+      const { hand } = d.arms.read();
+      hand.forEach((h, i) => { if (h.depth > 0.003) rows.push(`${k}${"LR"[i]}:${(h.depth * 1000).toFixed(1)} ${h.of}>${h.into}`); deep = Math.max(deep, h.depth); });
+    }
+    console.info("DEAD", cast, hit, seed, (deep * 1000).toFixed(1), rows.slice(0, 8).join(" | "));
+    s.leave(d);
+  }
+});
+it("phone", { timeout: 200_000 }, async () => {
+  for (const cast of ["mori", "ripperdoc", "genzo", "kaito", "kurosawa"]) for (const seed of [1, 3, 4, 8]) {
+    const d = await s.dressed(cast, seed);
+    const node = (n: string) => d.legs[0]![0]!.getScene().transformNodes.find((t) => t.name === d.legs[0]![0]!.name.replace("L_UpperLeg", n))!;
+    const head = node("C_Head");
+    if (seed === 1) { const [a] = d.bones; console.info("ARM", cast, d.bones.map((b) => [Vector3.Distance(worldOf(b.shoulder).clone(), worldOf(b.elbow)), Vector3.Distance(worldOf(b.elbow).clone(), worldOf(b.wrist))].map((v) => v.toFixed(3)).join("+")).join(" "), "shoulder-head", Vector3.Distance(worldOf(a!.shoulder).clone(), worldOf(head)).toFixed(3)); }
+    let min = 9; let at = ""; let deep = 0;
+    for (let k = 0; k < 40; k++) { s.go(d, { activity: "phone" }, 1); if (k < 15) continue; const h = worldOf(head).clone(); d.bones.forEach((b, i) => { const w = Vector3.Distance(h, worldOf(b.wrist)); if (w < min) { min = w; at = `${"LR"[i]} ${w.toFixed(3)} knuckle ${Vector3.Distance(h, worldOf(b.knuckle)).toFixed(3)} ${worldOf(b.wrist).subtract(h).asArray().map((v) => v.toFixed(2))}`; } }); const r = d.arms.read(); deep = Math.max(deep, r.hand[0].depth, r.hand[1].depth); }
+    console.info("PHONE", cast, seed, at, "in", (deep * 1000).toFixed(1));
+    s.leave(d);
+  }
+});

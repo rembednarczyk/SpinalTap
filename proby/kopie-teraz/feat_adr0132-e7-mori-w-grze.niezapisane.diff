@@ -1,0 +1,329 @@
+diff --git a/packages/engine/test/game-models.ts b/packages/engine/test/game-models.ts
+index 22413cfd3..de303490e 100644
+--- a/packages/engine/test/game-models.ts
++++ b/packages/engine/test/game-models.ts
+@@ -47,29 +47,45 @@ export const serveModels = (): void => {
+ 
+ interface Gltf {
+   readonly materials: { readonly name: string; readonly pbrMetallicRoughness?: { readonly baseColorTexture?: { readonly index: number } } }[];
+-  readonly textures: { readonly source: number }[];
++  readonly textures: { readonly source?: number; readonly extensions?: { readonly EXT_texture_webp?: { readonly source: number } } }[];
+   readonly images: { readonly bufferView: number }[];
+   readonly bufferViews: { readonly byteOffset?: number }[];
+ }
+ 
++/** The JSON of a model file and the first byte of its data. */
++const gltfOf = (b: Uint8Array): { gltf: Gltf; bin: number } => {
++  const length = new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(12, true);
++  return { gltf: JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + length))) as Gltf, bin: 20 + length + 8 };
++};
++
++/** Whether a file is one of the generator's (ADR-0132): one picture under all of a named character, the face's features painted on its skin, no layers of VRoid's. */
++export const isGenerated = (url: string): boolean => gltfOf(readModelFile(url)).gltf.images.length === 1;
++
++/** Pixels of a picture by its header: a PNG's IHDR follows the 8-byte signature and the chunk's own; a WebP is the generator's, lossy (VP8) or not (VP8L). */
++const pixelsAt = (view: DataView, at: number): number => {
++  if (view.getUint32(at) !== 0x52494646) return view.getUint32(at + 16) * view.getUint32(at + 20);
++  const kind = view.getUint32(at + 12);
++  if (kind === 0x56503820) return (view.getUint16(at + 26, true) & 0x3fff) * (view.getUint16(at + 28, true) & 0x3fff);
++  const bits = view.getUint32(at + 21, true);
++  if (kind !== 0x5650384c || view.getUint8(at + 20) !== 0x2f) throw new Error("a WebP of a kind the tests do not read");
++  return ((bits & 0x3fff) + 1) * (((bits >> 14) & 0x3fff) + 1);
++};
++
+ /**
+- * Pixels of each material's base texture, read from the PNG headers in the file: the null engine
+- * reports no real sizes. Babylon names a glTF base texture "<material> (Base Color)".
++ * Pixels of each material's base texture, read from the pictures' headers in the file: the null engine
++ * reports no real sizes. Babylon names a glTF base texture "<material> (Base Color)". `image`: which picture it is, as several may share one.
+  */
+-export const basePixelsOf = (url: string): Map<string, number> => {
++export const basePixelsOf = (url: string): Map<string, { readonly pixels: number; readonly image: number }> => {
+   const b = readModelFile(url);
+   const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+-  const length = view.getUint32(12, true);
+-  const gltf = JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + length))) as Gltf;
+-  const bin = 20 + length + 8;
+-  const out = new Map<string, number>();
++  const { gltf, bin } = gltfOf(b);
++  const out = new Map<string, { pixels: number; image: number }>();
+   for (const m of gltf.materials) {
+     const tex = m.pbrMetallicRoughness?.baseColorTexture;
+     if (!tex) continue;
+-    const image = gltf.images[gltf.textures[tex.index]!.source]!;
+-    const at = bin + (gltf.bufferViews[image.bufferView]!.byteOffset ?? 0);
+-    // PNG: the IHDR chunk's width and height follow the 8-byte signature and the chunk header.
+-    out.set(`${m.name} (Base Color)`, view.getUint32(at + 16) * view.getUint32(at + 20));
++    const { source, extensions } = gltf.textures[tex.index]!;
++    const image = (extensions?.EXT_texture_webp?.source ?? source)!;
++    out.set(`${m.name} (Base Color)`, { image, pixels: pixelsAt(view, bin + (gltf.bufferViews[gltf.images[image]!.bufferView]!.byteOffset ?? 0)) });
+   }
+   return out;
+ };
+@@ -82,6 +98,6 @@ export const gpuMiB = (pixels: number): number => (pixels * 4 * 4) / 3 / 2 ** 20
+  * "EyeExtra" layer's, which the loader frees (`model-textures.test.ts` measures the same per file).
+  */
+ export const fileGpuMiB = (url: string): number => {
+-  const pixels = basePixelsOf(url);
+-  return [...pixels].filter(([name]) => !/eyeextra/i.test(name)).reduce((sum, [, p]) => sum + gpuMiB(p), 0);
++  const kept = [...basePixelsOf(url)].filter(([name]) => !/eyeextra/i.test(name));
++  return [...new Map(kept.map(([, p]) => [p.image, p.pixels])).values()].reduce((sum, p) => sum + gpuMiB(p), 0);
+ };
+diff --git a/packages/engine/test/model-bounds.test.ts b/packages/engine/test/model-bounds.test.ts
+index c8f7495b1..142f8f645 100644
+--- a/packages/engine/test/model-bounds.test.ts
++++ b/packages/engine/test/model-bounds.test.ts
+@@ -58,7 +58,7 @@ describe("the boxes of a character's meshes (G-622)", () => {
+ 
+     for (const { meshes, prefix } of [{ meshes: library.templateMeshes(), prefix: "" }, ...figures]) {
+       const skinned = meshes.filter(isSkinned);
+-      expect(skinned.length).toBeGreaterThan(10);
++      expect(skinned.length).toBe(babylons.length);
+       for (const m of skinned) expect([m.name, rounded(boxOf(m))]).toEqual([m.name, rounded(roomy(today.get(m.name.slice(prefix.length))!, m.name))]);
+     }
+     // Each figure's are its own: they follow it, not the other.
+diff --git a/packages/engine/test/model-coverings.test.ts b/packages/engine/test/model-coverings.test.ts
+index 61ace0952..84bb293e0 100644
+--- a/packages/engine/test/model-coverings.test.ts
++++ b/packages/engine/test/model-coverings.test.ts
+@@ -11,7 +11,7 @@ import type { CharacterModels } from "../src/renderer/character-models";
+ import { CharacterViews } from "../src/renderer/character-views";
+ import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
+ import { childLookOf, variantOf, variantText } from "../src/renderer/model-variant";
+-import { GAME_MODEL_FILES, disposeModelScenes, modelScene, readModelFile, serveModels } from "./game-models";
++import { GAME_MODEL_FILES, disposeModelScenes, isGenerated, modelScene, readModelFile, serveModels } from "./game-models";
+ import { type Rgba, decodePng } from "./png-rgba";
+ import { restHeightRule, texelRule } from "./toon-rules";
+ 
+@@ -175,7 +175,13 @@ const expectDarkLeggings = (meshes: readonly Mesh[], who: string): void => {
+ };
+ 
+ describe("the cloth on the legs (ADR-0132 E0)", () => {
+-  it.each(GAME_MODEL_FILES)("covers a child put on %s, by its entry or by the pool, and leaves the grown as they were", { timeout: 60_000 }, async (url) => {
++  it("has no child and no passer-by on a file of the generator, a named grown one's own (ADR-0132 E7)", () => {
++    const { cast: named = {}, ...others } = GAME;
++    expect(Object.entries(named).filter(([, s]) => isGenerated(s.url)).map(([key, s]) => [key, s.child ?? false])).toEqual([["mori", false]]);
++    expect(GAME_MODEL_FILES.filter((url) => isGenerated(url) && JSON.stringify(others).includes(url))).toEqual([]);
++  });
++
++  it.each(GAME_MODEL_FILES.filter((url) => !isGenerated(url)))("covers a child put on %s, by its entry or by the pool, and leaves the grown as they were", { timeout: 60_000 }, async (url) => {
+     // Scales the game's manifest gives nobody on that file, so the later tests get models of their own.
+     const manifest: CharacterModelManifest = { cast: { nao: { url, scale: 0.76, child: true }, mei: { url, scale: 0.97 } }, pools: { child: [{ url, scale: 0.73 }] } };
+     const [nao, pooled, mei] = await dressed(manifest, [cast("nao"), passerBy(3, "child"), cast("mei")]);
+diff --git a/packages/engine/test/model-depth-write.test.ts b/packages/engine/test/model-depth-write.test.ts
+index 1c1397311..d905970c1 100644
+--- a/packages/engine/test/model-depth-write.test.ts
++++ b/packages/engine/test/model-depth-write.test.ts
+@@ -1,7 +1,7 @@
+ import { afterEach, describe, expect, it, vi } from "vitest";
+ import { ToonMaterials } from "../src/npr/toon-material";
+ import { ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
+-import { GAME_MODEL_FILES, disposeModelScenes, modelScene, serveModels } from "./game-models";
++import { GAME_MODEL_FILES, disposeModelScenes, isGenerated, modelScene, serveModels } from "./game-models";
+ 
+ /**
+  * Every solid or cut-out part of a character is drawn with its depth (G-2006): the loader took
+@@ -25,7 +25,8 @@ describe("the depth of the characters' materials (G-2006)", () => {
+       expect(m.material!.needAlphaBlendingForMesh(m), `${m.name} (${m.material!.name})`).toBe(source.alphaBlend && source.texture !== null);
+       expect(m.material!.disableDepthWrite, m.name).toBe(false);
+     }
+-    // The hair and the irises, which vanished, are among the solid ones.
+-    expect(drawn.some((m) => toonSourceOf(m)!.source.layer === 3 && !m.material!.needAlphaBlendingForMesh(m))).toBe(true);
++    // The hair and the irises, which vanished, are among the solid ones; the generator's file has nothing else.
++    if (isGenerated(url)) expect(drawn.filter((m) => m.material!.needAlphaBlendingForMesh(m)).map((m) => m.name)).toEqual([]);
++    else expect(drawn.some((m) => toonSourceOf(m)!.source.layer === 3 && !m.material!.needAlphaBlendingForMesh(m))).toBe(true);
+   });
+ });
+diff --git a/packages/engine/test/model-textures.test.ts b/packages/engine/test/model-textures.test.ts
+index 949b21254..62569a1e8 100644
+--- a/packages/engine/test/model-textures.test.ts
++++ b/packages/engine/test/model-textures.test.ts
+@@ -26,7 +26,10 @@ describe("the cast's models keep only the textures the toon shader reads (ADR-00
+       const kept = await library.texturesOf({ url });
+       const painting = new Set<unknown>(model.meshes.map((m) => toonSourceOf(m)?.source.texture).filter((t) => t));
+       const pixels = basePixelsOf(url);
+-      const mib = kept.reduce((sum, t) => sum + gpuMiB(pixels.get(t.name) ?? 0), 0);
++      // Five materials of the generator's file read one picture, which the card has once.
++      const cards = new Map(kept.map((t) => [t.getInternalTexture(), pixels.get(t.name)]));
++      expect(cards.size).toBe(new Set(kept.map((t) => pixels.get(t.name)?.image)).size);
++      const mib = [...cards.values()].reduce((sum, p) => sum + gpuMiB(p?.pixels ?? 0), 0);
+       console.info(`[textures] ${url}: ${kept.length} textures, ${mib.toFixed(1)} MiB (RGBA8 + mips)`);
+       for (const t of kept) {
+         expect(painting.has(t), `${t.name}: read by no toon material`).toBe(true);
+diff --git a/packages/engine/test/moon-shadow-figures.test.ts b/packages/engine/test/moon-shadow-figures.test.ts
+index e077274f9..914b0722b 100644
+--- a/packages/engine/test/moon-shadow-figures.test.ts
++++ b/packages/engine/test/moon-shadow-figures.test.ts
+@@ -10,7 +10,7 @@ import { ToonMaterials } from "../src/npr/toon-material";
+ import { setWeaponDrawn } from "../src/renderer/character-animation";
+ import { CharacterViews } from "../src/renderer/character-views";
+ import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
+-import { GAME_MODEL_FILES, disposeModelScenes, modelScene, serveModels } from "./game-models";
++import { GAME_MODEL_FILES, disposeModelScenes, isGenerated, modelScene, serveModels } from "./game-models";
+ import { planThrow, struckTransform } from "./struck-plan";
+ 
+ /**
+@@ -269,11 +269,12 @@ describe("the models' shadows", () => {
+     await loaded(t.views);
+     const parts = modelOf(t, NPC);
+     const of = (re: RegExp) => parts.filter((p) => re.test(p.material));
+-    for (const layer of ["FaceMouth", "FaceBrow", "FaceEyelash", "FaceEyeline", "EyeWhite", "EyeIris", "EyeHighlight"]) expect(of(new RegExp(layer)), layer).toHaveLength(1);
++    for (const layer of ["FaceMouth", "FaceBrow", "FaceEyelash", "FaceEyeline", "EyeWhite", "EyeIris", "EyeHighlight"]) expect(of(new RegExp(layer)), layer).toHaveLength(isGenerated(url) ? 0 : 1);
+     const face = of(/_(FACE|EYE)$/);
+     expect(t.draws(face.map((p) => p.mesh))).toSatisfy(NEVER);
+     const rest = parts.filter((p) => !face.includes(p));
+-    for (const kept of [/Face_00_SKIN$/, /Body_00_SKIN$/, /_HAIR(_\d+)?$/, /_CLOTH$/]) expect(rest.some((p) => kept.test(p.material)), `${kept}`).toBe(true);
++    // The generator's file has the face's skin and the hands' under one material, the features painted on it.
++    for (const kept of [/Face_00_SKIN$/, ...(isGenerated(url) ? [] : [/Body_00_SKIN$/]), /_HAIR(_\d+)?$/, /_CLOTH$/]) expect(rest.some((p) => kept.test(p.material)), `${kept}`).toBe(true);
+     expect(rest.filter((p) => !p.mesh.isEnabled()).map((p) => p.material)).toEqual([]);
+     expect(t.draws(rest.map((p) => p.mesh))).toSatisfy(ONCE);
+   });
+diff --git a/tools/mesh-tools/src/ktx2/bake.ts b/tools/mesh-tools/src/ktx2/bake.ts
+index b8f5299d1..d2ee28b4f 100644
+--- a/tools/mesh-tools/src/ktx2/bake.ts
++++ b/tools/mesh-tools/src/ktx2/bake.ts
+@@ -1,11 +1,12 @@
+ /** `pnpm wypiek:ktx2`: the character files with their textures compressed for the graphics card (ADR-0076, before 5b). */
++import { execFileSync } from "node:child_process";
+ import { createHash } from "node:crypto";
+ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+ import { basename, join, resolve } from "node:path";
+ import { Worker } from "node:worker_threads";
+ import { DECODER_DIR, buildDecoder } from "./decoder.ts";
+ import type { EncodeJob, Encoded } from "./encode.ts";
+-import { type Glb, keptImages, mipmapped, readGlb, viewOf, withKtx2, writeGlb } from "./glb.ts";
++import { type Glb, imageOf, keptImages, mipmapped, readGlb, viewOf, withKtx2, writeGlb } from "./glb.ts";
+ import { type Format, encodingSha } from "./options.ts";
+ 
+ const HELP = `Wypiek tekstur postaci do KTX2 (UASTC) obok plików gry: siatki, morphy, materiały i rozszerzenia VRM bez zmian (ADR-0076).
+@@ -34,7 +35,12 @@ interface Task {
+ }
+ 
+ const clothImages = ({ gltf }: Glb): Set<number> =>
+-  new Set((gltf.materials ?? []).filter((m) => CLOTH.test(m.name ?? "")).map((m) => gltf.textures![m.pbrMetallicRoughness!.baseColorTexture!.index]!.source!));
++  new Set((gltf.materials ?? []).filter((m) => CLOTH.test(m.name ?? "")).map((m) => imageOf(gltf.textures![m.pbrMetallicRoughness!.baseColorTexture!.index])!));
++
++/** The generator's pictures are WebP, which nothing here reads but the Pillow it wrote them with (`tools/blender/garments/atlas.py`). */
++const TO_PNG = "import io,sys;from PIL import Image;o=io.BytesIO();Image.open(sys.stdin.buffer).convert('RGBA').save(o,'PNG');sys.stdout.buffer.write(o.getvalue())";
++export const pngOf = (bytes: Uint8Array, mimeType: string | undefined): Uint8Array =>
++  mimeType === "image/webp" ? new Uint8Array(execFileSync("python3", ["-I", "-c", TO_PNG], { input: bytes, maxBuffer: 2 ** 28 })) : new Uint8Array(bytes);
+ 
+ const encodeAll = async (tasks: readonly Task[], threads: number): Promise<Map<Task, Encoded>> => {
+   const queue = [...tasks];
+@@ -65,7 +71,7 @@ export const bakeModels = async (files: readonly string[], out: string, clothFor
+   const glbs = new Map(files.map((f) => [f, readGlb(readFileSync(f))]));
+   const tasks = [...glbs].flatMap(([file, glb]) => {
+     const cloth = clothImages(glb);
+-    return keptImages(glb.gltf).map((image): Task => ({ file, image, job: { png: new Uint8Array(viewOf(glb, glb.gltf.images![image]!.bufferView!)), format: cloth.has(image) ? clothFormat : "uastc", mipmaps: mipmapped(glb.gltf, image) } }));
++    return keptImages(glb.gltf).map((image): Task => ({ file, image, job: { png: pngOf(viewOf(glb, glb.gltf.images![image]!.bufferView!), glb.gltf.images![image]!.mimeType), format: cloth.has(image) ? clothFormat : "uastc", mipmaps: mipmapped(glb.gltf, image) } }));
+   });
+   const encoded = await encodeAll(tasks, threads);
+   mkdirSync(out, { recursive: true });
+diff --git a/tools/mesh-tools/src/ktx2/glb.ts b/tools/mesh-tools/src/ktx2/glb.ts
+index 6d0ee6bf4..409d03931 100644
+--- a/tools/mesh-tools/src/ktx2/glb.ts
++++ b/tools/mesh-tools/src/ktx2/glb.ts
+@@ -7,6 +7,7 @@ const GLB = 0x46546c67;
+ const JSON_CHUNK = 0x4e4f534a;
+ const BIN_CHUNK = 0x004e4942;
+ export const BASISU = "KHR_texture_basisu";
++const WEBP = "EXT_texture_webp";
+ 
+ export interface Gltf {
+   readonly asset: object;
+@@ -55,6 +56,10 @@ export const viewOf = ({ gltf, bin }: Glb, index: number): Uint8Array => {
+   return bin.subarray(byteOffset, byteOffset + byteLength);
+ };
+ 
++type Texture = NonNullable<Gltf["textures"]>[number];
++/** The image of a texture: a PNG, or the WebP of the generator's characters (ADR-0132), which hangs on an extension. */
++export const imageOf = (t: Texture | undefined): number | undefined => (t?.extensions?.[WEBP] as { readonly source?: number } | undefined)?.source ?? t?.source;
++
+ /**
+  * The images the game keeps in the card's memory (ADR-0076 §4): the base colours, without the hidden "EyeExtra" layer
+  * the loader frees. The normal maps, matcaps and the thumbnail are never decoded, so they stay as they are.
+@@ -63,7 +68,7 @@ export const keptImages = (gltf: Gltf): number[] => {
+   const kept = new Set<number>();
+   for (const m of gltf.materials ?? []) {
+     const texture = m.pbrMetallicRoughness?.baseColorTexture;
+-    const image = texture && gltf.textures?.[texture.index]?.source;
++    const image = texture && imageOf(gltf.textures?.[texture.index]);
+     if (image !== undefined && !/eyeextra/i.test(m.name ?? "")) kept.add(image);
+   }
+   return [...kept].sort((a, b) => a - b);
+@@ -71,9 +76,9 @@ export const keptImages = (gltf: Gltf): number[] => {
+ 
+ /** Whether a texture of the image is drawn with mipmaps: its sampler asks for them (from NEAREST_MIPMAP_NEAREST up). */
+ export const mipmapped = (gltf: Gltf, image: number): boolean =>
+-  (gltf.textures ?? []).some((t) => t.source === image && t.sampler !== undefined && (gltf.samplers?.[t.sampler]?.minFilter ?? 0) >= 9984);
++  (gltf.textures ?? []).some((t) => imageOf(t) === image && t.sampler !== undefined && (gltf.samplers?.[t.sampler]?.minFilter ?? 0) >= 9984);
+ 
+-/** The file with the given images (by index) as KTX2: required, as no PNG of them stays beside. */
++/** The file with the given images (by index) as KTX2: required, as no PNG or WebP of them stays beside. */
+ export const withKtx2 = (glb: Glb, encoded: ReadonlyMap<number, Uint8Array>): Glb => {
+   const { gltf } = glb;
+   const swapped = new Map([...encoded].map(([image, bytes]) => [gltf.images![image]!.bufferView!, bytes]));
+@@ -86,17 +91,22 @@ export const withKtx2 = (glb: Glb, encoded: ReadonlyMap<number, Uint8Array>): Gl
+   });
+   const bin = new Uint8Array(at);
+   views.forEach((v, i) => bin.set(parts[i]!, v.byteOffset));
+-  const withName = (list: readonly string[] | undefined): string[] => [...new Set([...(list ?? []), BASISU])];
++  const images = gltf.images!.map((image, i) => (encoded.has(i) ? { ...image, mimeType: "image/ktx2" } : image));
++  const webp = images.some((image) => image.mimeType === "image/webp");
++  const withName = (list: readonly string[] | undefined): string[] => [...new Set([...(list ?? []).filter((name) => webp || name !== WEBP), BASISU])];
+   return {
+     bin,
+     gltf: {
+       ...gltf,
+       extensionsUsed: withName(gltf.extensionsUsed),
+       extensionsRequired: withName(gltf.extensionsRequired),
+-      images: gltf.images!.map((image, i) => (encoded.has(i) ? { ...image, mimeType: "image/ktx2" } : image)),
+-      textures: gltf.textures!.map(({ source, ...t }) =>
+-        source !== undefined && encoded.has(source) ? { ...t, extensions: { ...t.extensions, [BASISU]: { source } } } : { ...t, ...(source === undefined ? {} : { source }) },
+-      ),
++      images,
++      textures: gltf.textures!.map((t) => {
++        const image = imageOf(t);
++        if (image === undefined || !encoded.has(image)) return t;
++        const { source: _, extensions: { [WEBP]: _webp, ...extensions } = {}, ...own } = t;
++        return { ...own, extensions: { ...extensions, [BASISU]: { source: image } } };
++      }),
+       bufferViews: views,
+       buffers: [{ ...gltf.buffers![0]!, byteLength: at }],
+     },
+diff --git a/tools/mesh-tools/test/ktx2.test.ts b/tools/mesh-tools/test/ktx2.test.ts
+index e301f32ca..9966c05d3 100644
+--- a/tools/mesh-tools/test/ktx2.test.ts
++++ b/tools/mesh-tools/test/ktx2.test.ts
+@@ -26,12 +26,15 @@ describe("the character files with KTX2 textures (ADR-0076)", () => {
+   it.each(files)("%s: only the kept images change, the rest is the same JSON and the same bytes", (file) => {
+     const before = readGlb(readFileSync(new URL(file, MODELS)));
+     const kept = keptImages(before.gltf);
+-    expect(kept.length).toBeGreaterThan(8);
++    // One picture under the whole of the generator's file (ADR-0132), a WebP that hangs on its extension.
++    const webp = before.gltf.images!.some((image) => image.mimeType === "image/webp");
++    if (webp) expect(kept).toEqual([0]);
++    else expect(kept.length).toBeGreaterThan(8);
+     // Lengths off the multiple of 4, so a view after them must move and stay aligned.
+     const after = readGlb(writeGlb(withKtx2(before, new Map(kept.map((image, i) => [image, new Uint8Array(101 + i).fill(i + 1)])))));
+     const plain = ({ images: _i, textures: _t, bufferViews: _v, buffers: _b, extensionsUsed: _u, extensionsRequired: _r, ...rest }: Gltf) => rest;
+     expect(plain(after.gltf)).toEqual(plain(before.gltf));
+-    expect(after.gltf.extensionsUsed).toEqual([...before.gltf.extensionsUsed!, "KHR_texture_basisu"]);
++    expect(after.gltf.extensionsUsed).toEqual([...before.gltf.extensionsUsed!.filter((name) => name !== "EXT_texture_webp"), "KHR_texture_basisu"]);
+     expect(after.gltf.extensionsRequired).toEqual(["KHR_texture_basisu"]);
+     const views = new Map(kept.map((image, i) => [before.gltf.images![image]!.bufferView!, i]));
+     before.gltf.bufferViews!.forEach((view, i) => {
+@@ -42,9 +45,10 @@ describe("the character files with KTX2 textures (ADR-0076)", () => {
+       if (n === undefined) expect(Buffer.compare(viewOf(after, i), viewOf(before, i)), `view ${i}`).toBe(0);
+       else expect([byteLength, viewOf(after, i)[0]]).toEqual([101 + n, n + 1]);
+     });
+-    before.gltf.textures!.forEach(({ source, ...t }, i) =>
+-      expect(after.gltf.textures![i]).toEqual(kept.includes(source!) ? { ...t, extensions: { KHR_texture_basisu: { source } } } : { ...t, source }),
+-    );
++    before.gltf.textures!.forEach(({ source: png, extensions, ...t }, i) => {
++      const source = webp ? (extensions!.EXT_texture_webp as { source: number }).source : png!;
++      expect(after.gltf.textures![i]).toEqual(kept.includes(source) ? { ...t, extensions: { KHR_texture_basisu: { source } } } : { ...t, source });
++    });
+     before.gltf.images!.forEach((image, i) => expect(after.gltf.images![i]).toEqual({ ...image, mimeType: kept.includes(i) ? "image/ktx2" : "image/png" }));
+   });
+ 
