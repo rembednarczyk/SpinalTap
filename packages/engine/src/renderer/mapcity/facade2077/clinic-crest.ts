@@ -44,14 +44,14 @@ const goat = (fr: Front, u: number, y: number, h: number, foot: number, color: R
 /** The parts of the kit's cartouche in shares of s, half its height: the shield's halves; how wide the skin's edge goes; the shell. */
 export const CLINIC_CREST = { shield: [0.4, 0.52], skin: [0.66, 0.8], shell: { at: 0.7, r: 0.26 }} as const;
 /** Its own pale stone, by the kit's shades: the carving, the skin under it, the shield's field, the vine. It keeps its colour as the gilding does (`INSERT_MARK.gilt`): in the light the neons leave the stucco it was as grey as the wall. */
-const STONES = { carved: hexColor("#ece3ea"), skin: hexColor("#b3a7ba"), field: hexColor("#978ca6"), vine: hexColor("#c4b7c8") } as const;
+const STONES = { carved: hexColor("#ebe2f4"), skin: hexColor("#9b90b0"), field: hexColor("#8f86a8"), vine: hexColor("#c4b9d2") } as const;
 const GOLD: Rgba = dimmed(GILT, 0.92);
 
 /** The scrolls on the right side, from and to: a C down the shield's side, an S over its shoulder, one under it. */
 const SCROLLS = [
-  { a: [0.55, 0.5], b: [0.55, -0.46], s: false, turn: 1, curl: 0.13, bulge: 0.1, wide: 0.085, up: 0.07 },
-  { a: [0.17, 0.83], b: [0.5, 0.72], s: true, turn: -1, curl: 0.09, bulge: 0.05, wide: 0.066, up: 0.09 },
-  { a: [0.12, -0.82], b: [0.5, -0.7], s: true, turn: 1, curl: 0.1, bulge: 0.05, wide: 0.07, up: 0.08 },
+  { a: [0.55, 0.5], b: [0.55, -0.46], s: false, turn: 1, curl: 0.13, bulge: 0.1, wide: 0.1, up: 0.08 },
+  { a: [0.17, 0.83], b: [0.5, 0.72], s: true, turn: -1, curl: 0.09, bulge: 0.05, wide: 0.078, up: 0.09 },
+  { a: [0.12, -0.82], b: [0.5, -0.7], s: true, turn: 1, curl: 0.1, bulge: 0.05, wide: 0.082, up: 0.08 },
 ] as const;
 
 /** The cartouche with its middle at (u, y), 2 `s` high, on a stone `base` out from the wall. */

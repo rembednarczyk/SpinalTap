@@ -19,7 +19,7 @@ export const CLINIC_DOOR = { x: 321.4, z: -72.35, wide: 1.6, high: 2.6 } as cons
 export const isClinicDoor = (v: Block, at: { readonly x: number; readonly z: number }): boolean =>
   v.material === "glass" && Math.abs(v.size.x - CLINIC_DOOR.wide) < 0.01 && Math.abs(v.size.y - CLINIC_DOOR.high) < 0.01 && Math.abs(at.x - CLINIC_DOOR.x) < 2 && Math.abs(at.z - CLINIC_DOOR.z) < 0.5;
 
-const STEEL = hexColor("#2a435c");
+const STEEL = hexColor("#20354a");
 const DARK = hexColor("#17273a");
 const BRASS = hexColor("#c39a55");
 const [PANE, LOW, CROSS] = ["#f04fb6", "#b93592", "#fff4ff"].map((c) => hexColor(c, DRESS_FLAG.lit)) as [Rgba, Rgba, Rgba];
