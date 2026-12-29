@@ -12,7 +12,8 @@
  * The caller's checkout is never written; its uncommitted changes are not in the copies.
  * `--auto-progi` (decision 20.12, `auto.ts`) adds two mutations of each numeric constant of the
  * change (×0,5 and ×3, `pada` expected) after the file's own; the file is then optional, `--lista`
- * only prints the candidates and their tests (no lock, no copy).
+ * only prints the candidates and their tests (no lock, no copy). `--auto-linie` (28.12, `logic.ts`)
+ * adds mutations of the changed lines' logic: conditions, calls, arguments, comparisons, arithmetic.
  */
 import { fileURLToPath } from "node:url";
 import { MUTATE_USAGE, parseMutateArgs, type MutateArgs } from "./args.ts";
@@ -23,8 +24,9 @@ import { dirtyIn, repoRoot, shaOf, underLock } from "./copies.ts";
 import { agrees, mutationTable, resultText, type MutationRow, type Outcome } from "./outcome.ts";
 import { workOf, type Work } from "./plan.ts";
 import { runMutations } from "./runs.ts";
+import { survivorLines } from "./logic.ts";
 import { inOrder } from "./since.ts";
-import type { Spec } from "./spec.ts";
+import { specJson, type Spec } from "./spec.ts";
 
 /** The longest wait for GitHub: a machine's own limit is 45 min, plus a queue behind other runs. */
 const CI_LIMIT_S = 4500;
@@ -32,15 +34,17 @@ const CI_LIMIT_S = 4500;
 // ADR-0122 P11: --help before any work.
 const HELP = `Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich testy (ADR-0122 P3).
 Użycie: pnpm mutate <plik-mutacji.json> [--ci [--maszyny 8]] [--po <mutate.json,…>] [--out <katalog>] [--only <nazwa,…>] [--ref HEAD]
-  [--no-baseline] [--timeout 900] [--no-lock] [--czesc k/n] [--auto-progi [--base origin/main] [--testy <ścieżki…>] [--lista] [--max 20]]
-  --ci: liczą maszyny GitHuba, a nie ta (26.12); tak puszczasz każdą listę dłuższą niż kilka mutacji, w tle, bez kolejki seki-heavy.
+  [--no-baseline] [--timeout 900] [--no-lock] [--czesc k/n] [--auto-progi] [--auto-linie] [--base origin/main] [--testy <ścieżki…>] [--lista] [--max <n>]
+  --ci: liczą maszyny GitHuba (każda lista dłuższa niż kilka mutacji), w tle, bez kolejki seki-heavy.
   --po: mutacja zgodna w podanym wyniku nie rusza drugi raz, gdy ona, jej plik i testy są takie same („z <sha>” zamiast czasu).
-  --auto-progi: dokłada stałe NAZWA = liczba z diffu --base...--ref, zmienione albo użyte w zmienionej linii, ×0,5 i ×3 („pada”);
-  plik mutacji jest wtedy zbędny, a --lista tylko wypisuje stałe i ich testy.
+  --auto-progi: stałe NAZWA = liczba z diffu --base...--ref, zmienione albo użyte w zmienionej linii, ×0,5 i ×3 („pada”), --max 20.
+  --auto-linie: logika zmienionych linii (warunki, wywołania, argumenty, granice, działania), najwyżej 2 na linię, --max 40, podłączenia
+    najpierw; bez tego, co odrzuca kontrola typów; linie shadera (GLSL) tylko policzone. Oba bez pliku mutacji, --lista tylko wypisuje.
 Wejście: {"opis", "testy", "mutacje": [{"nazwa", "plik", "tekst", "zamiana", "testy", "oczekiwanie": "pada|przechodzi"}]}
   (docs/agenci-kroki/dowod.md); bez testy: testy powiązane z plikiem; liczy commit --ref, niezatwierdzone zmiany nie wchodzą.
 Wyjście: przebieg bez mutacji (baza), potem tabela pada/przechodzi wobec oczekiwania; mutate.json, mutate.txt i logi w --out
-  (domyślnie reports/mutate). Automatyczna, która przechodzi: „próg NAZWA (plik) bez testu z jednej strony: ×0,5|×3”.
+  (domyślnie reports/mutate). Automatyczna, która przechodzi: „próg NAZWA (plik) bez testu z jednej strony: ×0,5|×3”
+  albo „plik:linia <było> → <jest> przeżywa”.
 Kody: 0 każdy wiersz zgodny (także brak kandydatów i --lista), 1 wiersz niezgodny, 2 zły argument, plik mutacji albo baza lub pierwsza
   mutacja bez wyniku testów (przerwanie z powodem).`;
 if (process.argv.includes("--help")) {
@@ -78,22 +82,22 @@ const mutate = async (a: MutateArgs, root: string): Promise<void> => {
   if (Array.isArray(work)) return fail(work as string[]);
   const { whole, now, kept, lines: made } = work as Work;
   if (whole.mutations.length === 0) {
-    console.log([...made, "mutate: brak mutacji do uruchomienia (żadna stała liczbowa w zmianie)"].join("\n"));
+    console.log([...made, "mutate: brak mutacji do uruchomienia (nic do mutowania w zmianie)"].join("\n"));
     return;
   }
   const problems = specProblems(root, sha, now);
   if (problems.length > 0) return fail(["mutate: plik nie pasuje do commitu, nic nie uruchomione:", ...problems]);
   const t0 = Date.now();
   const dirs = directories(root, a.out, "mutate");
-  const head = `mutate: ${a.spec ?? "--auto-progi"}, ${a.ref} ${sha.slice(0, 8)}, mutacje: ${whole.mutations.length}${whole.description ? `; ${whole.description}` : ""}`;
+  const head = `mutate: ${a.spec ?? [a.auto ? "--auto-progi" : "", a.lines ? "--auto-linie" : ""].filter(Boolean).join(" ")}, ${a.ref} ${sha.slice(0, 8)}, mutacje: ${whole.mutations.length}${whole.description ? `; ${whole.description}` : ""}`;
   console.log([head, ...made, `logi i raporty: ${dirs.out}`].join("\n"));
   const dirty = dirtyIn(root, [...new Set(now.mutations.flatMap((m) => [m.file, ...m.tests]))]);
   if (dirty.length > 0) console.log(`uwaga: niezatwierdzone zmiany poza kopiami (liczy commit ${sha.slice(0, 8)}): ${dirty.join(", ")}`);
   const r = now.mutations.length > 0 ? await runNow(a, root, sha, now, dirs) : { rows: [], baseline: null, stopped: null, how: "baza: niepotrzebna (nic nowego)" };
   const rows = inOrder(whole, r.rows, kept);
   const stop = r.stopped ? [`PRZERWANE: ${r.stopped}; pozostałe mutacje nie ruszyły (popraw plik mutacji, ścieżki testów albo konfigurację)`] : [];
-  const lines = [head, ...made, r.how, ...stop, ...mutationTable(rows), ...thresholdLines(rows), `czas: ${Math.round((Date.now() - t0) / 1000)} s`];
-  writeResult(dirs.out, "mutate", { spec: a.spec, ref: a.ref, sha, baseline: r.baseline, rows, stopped: r.stopped }, lines);
+  const lines = [head, ...made, r.how, ...stop, ...mutationTable(rows), ...thresholdLines(rows), ...survivorLines(rows, whole.mutations), `czas: ${Math.round((Date.now() - t0) / 1000)} s`];
+  writeResult(dirs.out, "mutate", { spec: a.spec, ref: a.ref, sha, baseline: r.baseline, rows, stopped: r.stopped, lista: specJson(whole) }, lines);
   console.log(lines.slice(1 + made.length).join("\n"));
   process.exitCode = r.stopped ? 2 : rows.every(agrees) ? 0 : 1;
 };
@@ -107,7 +111,7 @@ const main = async (): Promise<void> => {
     return fail([(e as Error).message, MUTATE_USAGE]);
   }
   // `--lista` runs no test here, nor does `--ci`: no slot of the lock.
-  const locked = a.auto?.list || a.ci ? null : underLock(fileURLToPath(import.meta.url), argv, a.noLock);
+  const locked = (a.auto ?? a.lines)?.list || a.ci ? null : underLock(fileURLToPath(import.meta.url), argv, a.noLock);
   if (locked !== null) {
     process.exitCode = locked;
     return;
