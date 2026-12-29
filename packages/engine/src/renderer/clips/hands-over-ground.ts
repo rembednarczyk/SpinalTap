@@ -111,5 +111,5 @@ export const handsOverGround = (rig: CharacterRig, dt: number, lies: boolean, al
   const w = on ? Math.min(1, was + dt / EASE) : Math.max(0, was - dt / EASE);
   if (w <= 0) return void shown.delete(rig);
   shown.set(rig, w);
-  for (const side of [0, 1] as const) raiseHand(rig, side, w * (1 - rig.carried));
+  if (rig.carried < 1) for (const side of [0, 1] as const) raiseHand(rig, side, w * (1 - rig.carried));
 };
