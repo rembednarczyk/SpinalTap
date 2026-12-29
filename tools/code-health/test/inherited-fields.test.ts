@@ -68,6 +68,8 @@ describe("inherited fields (G-2013)", () => {
     expect(count({ "types.ts": "interface Base { b: X; c: X } export { Base as B };", "a.ts": `import { B } from "./types"; ${own}` })).toBe(3);
     expect(count({ ...base, "more.ts": `import { B } from "./types"; export { B };`, "a.ts": `import { B } from "./more"; ${own}` })).toBe(3);
     expect(count({ "packages/core/src/index.ts": `export * from "./b";`, "packages/core/src/b.ts": "export interface B { b: X; c: X }", "a.ts": `import type { B } from "@seki/core"; ${own}` })).toBe(3);
+    // What a file only passes on is no name in it.
+    expect(count({ ...base, "a.ts": `export * from "./types"; ${own}` })).toBe(1);
     // A star back to the file itself ends.
     expect(count({ "more.ts": `export * from "./less";`, "less.ts": `export * from "./more";`, "a.ts": `import { B } from "./more"; ${own}` })).toBe(1);
   });

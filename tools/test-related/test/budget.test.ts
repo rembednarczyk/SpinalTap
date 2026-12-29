@@ -70,11 +70,11 @@ describe("the choice by time (test:related, G-2206)", () => {
 
   it("takes the quick tests past the hubs up to 30 s together, the quickest first", () => {
     const quick = Array.from({ length: 120 }, (_, i) => `q${100 + i}`);
-    const many = { "packages/p/src/a.ts": "", "packages/p/src/index.ts": `import "./a";`, ...Object.fromEntries(quick.map((q) => [t(q), `import "../src";`])), [TIMES]: times(Object.fromEntries(quick.map((q, i) => [q, i < 60 ? 0.3 : 0.25]))) };
+    const many = { "packages/p/src/a.ts": "", "packages/p/src/index.ts": `import "./a";`, [t("near")]: importing, ...Object.fromEntries(quick.map((q) => [t(q), `import "../src";`])), [TIMES]: times({ near: 0.25, ...Object.fromEntries(quick.map((q, i) => [q, i < 60 ? 0.3 : 0.25])) }) };
     withCheckout(many, (dir) => {
       const { chosen } = selectRelated(dir, ["packages/p/src/a.ts"], gate);
-      // Sixty of 0.25 s are 15 s, then fifty of 0.3 s.
-      expect(chosen).toHaveLength(110);
+      // Sixty of 0.25 s are 15 s, then fifty of 0.3 s; the near one runs anyway and takes none of the 30 s.
+      expect(chosen).toHaveLength(111);
       expect(chosen).toContain(t("q219"));
       expect(chosen).not.toContain(t("q155"));
     });
@@ -104,9 +104,10 @@ describe("the misses of 20-29.12 in this checkout (test:related, G-2206, G-1888)
   });
 
   it("chooses by time in the gate and by count with --max", () => {
-    const list = (...args: string[]): string => execFileSync("node", [join(root, "tools/test-related/src/related.ts"), "tools/crowd_trial.py", "--list", ...args], { cwd: root, encoding: "utf8" });
-    expect(list()).toContain("python-selftests.test.ts");
-    expect(list("--max", "40")).not.toContain("python-selftests.test.ts");
+    const list = (file: string, ...args: string[]): string => execFileSync("node", [join(root, "tools/test-related/src/related.ts"), file, "--list", ...args], { cwd: root, encoding: "utf8" });
+    expect(list("tools/crowd_trial.py")).toContain("python-selftests.test.ts");
+    expect(list("tools/crowd_trial.py", "--max", "40")).not.toContain("python-selftests.test.ts");
+    expect(list("packages/engine/src/renderer/props.ts")).toContain("run (the nearest and quickest up to 250 s,");
     expect([GATE_DEFAULTS.max, SELECT_DEFAULTS.seconds]).toEqual([40, undefined]);
   });
 });

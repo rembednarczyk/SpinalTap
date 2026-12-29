@@ -140,6 +140,36 @@
       "testy": [
         "tools/code-health/test/inherited-fields.test.ts"
       ]
+    },
+    {
+      "nazwa": "wybór: bramka bez --max liczy zero plików",
+      "plik": "tools/test-related/src/related.ts",
+      "tekst": "option(\"--max\", -1)",
+      "zamiana": "option(\"--max\", 0)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/test-related/test/budget.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wybór: bramka domyślnie ma 0 s",
+      "plik": "tools/test-related/src/related.ts",
+      "tekst": "option(\"--seconds\", GATE_DEFAULTS.seconds!)",
+      "zamiana": "option(\"--seconds\", 0)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/test-related/test/budget.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wybór: --max nie przełącza na liczbę plików",
+      "plik": "tools/test-related/src/related.ts",
+      "tekst": "max < 0 ? { ...GATE_DEFAULTS",
+      "zamiana": "true ? { ...GATE_DEFAULTS",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/test-related/test/budget.test.ts"
+      ]
     }
   ]
 }
