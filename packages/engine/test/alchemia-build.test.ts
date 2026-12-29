@@ -85,15 +85,15 @@ describe("Alchemia built over frames (G-2265)", () => {
     indices: Uint32Array.from(m.getIndices()!),
   });
   const same = (a: ArrayLike<number>, b: ArrayLike<number>): boolean => a.length === b.length && Array.prototype.every.call(a, (v: number, i: number) => v === b[i]);
-  /** Just within the reach the outside is built from: 80 m before it is drawn. */
-  const NEAR = ALCHEMIA_DRAW + 79;
+  /** Just within the reach the outside is built from: 120 m before it is drawn. */
+  const NEAR = ALCHEMIA_DRAW + 119;
   /** The longest move that is no jump, and the shortest that is (m). */
   const [STEP, JUMP] = [29, 31];
 
   it("does a slice of the work a frame, none before it is near, and is whole before it is drawn", () => {
     count();
     const { view, meshes, frame, walkTo } = setup();
-    expect(walkTo(ALCHEMIA_DRAW + 81)).toBe(0);
+    expect(walkTo(ALCHEMIA_DRAW + 121)).toBe(0);
     const frames: number[] = [];
     while (meshes().length < 3 || meshes().some((m) => m.getTotalIndices() === 0)) {
       frames.push(frame(NEAR));
@@ -200,10 +200,10 @@ describe("Alchemia built over frames (G-2265)", () => {
     walkTo(NEAR);
     for (let k = 0; k < 9; k++) frame(NEAR);
     const begun = work;
-    for (let d = NEAR + 10; d < 260; d += STEP) frame(d);
+    for (let d = NEAR + 10; d < 300; d += STEP) frame(d);
     expect(work).toBe(begun);
     expect(view.stats.meshes).toBe(0);
-    walkTo(NEAR, 260);
+    walkTo(NEAR, 300);
     settle(frame, NEAR);
     const built = work - before;
     const at = alchemiaGeometry(data);

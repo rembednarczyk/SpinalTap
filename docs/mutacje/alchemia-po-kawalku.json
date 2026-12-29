@@ -14,17 +14,17 @@
  ],
  "mutacje": [
   {
-   "nazwa": "BUILD_AHEAD 40",
+   "nazwa": "BUILD_AHEAD 60",
    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
-   "tekst": "BUILD_AHEAD = 80;",
-   "zamiana": "BUILD_AHEAD = 40;",
+   "tekst": "BUILD_AHEAD = 120;",
+   "zamiana": "BUILD_AHEAD = 60;",
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "BUILD_AHEAD 240",
+   "nazwa": "BUILD_AHEAD 360",
    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
-   "tekst": "BUILD_AHEAD = 80;",
-   "zamiana": "BUILD_AHEAD = 240;",
+   "tekst": "BUILD_AHEAD = 120;",
+   "zamiana": "BUILD_AHEAD = 360;",
    "oczekiwanie": "pada"
   },
   {
