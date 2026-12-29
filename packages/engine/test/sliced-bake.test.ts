@@ -1,7 +1,9 @@
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it, vi } from "vitest";
+import { Scene } from "../src/babylon";
 import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
 import { type WorldProp, bake } from "../src/renderer/mapcity/prop-batch";
-import { type BakePart, type Placement, SlicedBake } from "../src/renderer/mapcity/sliced-bake";
+import { type BakePart, type Placement, SlicedBake, packedToMesh } from "../src/renderer/mapcity/sliced-bake";
 
 /** Parts of some 1 000 to 40 000 vertices: a chunk (8 192) takes several small ones or one large. */
 const parts: BakePart[] = Array.from({ length: 12 }, (_, k) => (sink: MeshSink) => {
@@ -40,7 +42,7 @@ describe("a mesh baked over frames (ADR-0050)", () => {
     expect(same(packed.positions, Float32Array.from(whole.positions))).toBe(true);
     expect(same(packed.normals, Float32Array.from(whole.normals))).toBe(true);
     expect(same(packed.colors, Float32Array.from(whole.colors))).toBe(true);
-    expect(same(packed.uvs, Float32Array.from(whole.uvs))).toBe(true);
+    expect(same(packed.uvs, Uint16Array.from(whole.uvs))).toBe(true);
     expect(packed.indices).toBeInstanceOf(Uint32Array);
     expect(same(packed.indices, Uint32Array.from(whole.indices))).toBe(true);
   });
@@ -81,7 +83,8 @@ describe("a mesh baked over frames (ADR-0050)", () => {
     expect(calls).toBe(some.length + 1 + placements.length);
     expect(job.ownIndices).toBe(own);
     const packed = job.packed!;
-    for (const key of ["positions", "normals", "colors", "uvs"] as const) expect(same(packed[key], Float32Array.from(whole[key])), key).toBe(true);
+    for (const key of ["positions", "normals", "colors"] as const) expect(same(packed[key], Float32Array.from(whole[key])), key).toBe(true);
+    expect(same(packed.uvs, Uint16Array.from(whole.uvs))).toBe(true);
     expect(same(packed.indices, Uint16Array.from(whole.indices))).toBe(true);
   });
 
@@ -122,5 +125,32 @@ describe("a mesh baked over frames (ADR-0050)", () => {
     expect(under.indices).toBeInstanceOf(Uint16Array);
     expect(over.indices).toBeInstanceOf(Uint32Array);
     expect(over.indices.at(-2)).toBe(65535);
+  });
+
+  /** Two parts, the second with the UV `v`, and a model after them. */
+  const withUv = (v: number) => {
+    const [plain, own] = [model(30), model(4)];
+    own.uvs[3] = v;
+    return new SlicedBake([(sink) => sink.append(plain), (sink) => sink.append(own)], [{ model: () => plain, at: tree(1, 0, 1) }]).finish();
+  };
+
+  it.each([
+    [0, Uint16Array],
+    [1, Uint16Array],
+    [65535, Uint16Array],
+    [65536, Float32Array],
+    [-1, Float32Array],
+    [0.5, Float32Array],
+  ])("keeps a UV of %d as it is, in two bytes where they hold it (G-2249)", (v, kind) => {
+    const packed = withUv(v);
+    expect(packed.uvs).toBeInstanceOf(kind);
+    expect(Array.from(packed.uvs)).toEqual(Array.from({ length: 128 }, (_, i) => (i === 63 ? v : 0)));
+    const scene = new Scene(new NullEngine());
+    const mesh = packedToMesh(scene, "furniture", packed)!;
+    const uv = mesh.getVertexBuffer("uv")!;
+    // What the card reads of it: two numbers a vertex, as they are, not scaled to 0..1.
+    expect([uv.getSize(), uv.normalized, uv.byteStride, uv.byteOffset]).toEqual([2, false, kind === Uint16Array ? 4 : 8, 0]);
+    expect(Array.from(mesh.getVerticesData("uv")!)).toEqual(Array.from(packed.uvs));
+    scene.getEngine().dispose();
   });
 });
