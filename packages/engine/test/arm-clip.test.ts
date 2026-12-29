@@ -37,7 +37,7 @@ describe("the cast by the gait's clip", () => {
       let most = 0;
       for (let i = 0; i < 2 * stride; i++) {
         scene.go(d, { speed, dt: FRAME }, 1);
-        most = Math.max(most, ...skin.hands().map((hand) => hand.depth));
+        most = Math.max(most, ...skin.read().hand.map((hand) => hand.depth));
       }
       return most;
     });

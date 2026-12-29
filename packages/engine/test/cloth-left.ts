@@ -1,4 +1,4 @@
-import { type AbstractMesh, type Matrix, type Skeleton, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
+import { type AbstractMesh, type Matrix, type Skeleton, Vector3, VertexBuffer } from "../src/babylon";
 import { worldOf } from "./arm-scene";
 
 /*
@@ -11,15 +11,15 @@ const PLAY = 0.01;
 /** Cloth further through the arm than this is on its other side (m). */
 const ACROSS = 0.11;
 
-/** The matrices of a skeleton's bones in the space of its mesh; `done`: the nodes worked out in this pose already. */
-export const posesOf = (mesh: AbstractMesh, skeleton: Skeleton, done = new Set<TransformNode>()): (Matrix | null)[] => {
-  worldOf(mesh as never, done);
+/** The matrices of a skeleton's bones in the space of its mesh. */
+export const posesOf = (mesh: AbstractMesh, skeleton: Skeleton): (Matrix | null)[] => {
+  worldOf(mesh as never);
   const back = mesh.getWorldMatrix().clone().invert();
   return skeleton.bones.map((b) => {
     if (b.name === "skirt") return b.getLocalMatrix();
     const node = b.getTransformNode();
     if (!node) return null;
-    worldOf(node, done);
+    worldOf(node);
     return b.getAbsoluteInverseBindMatrix().multiply(node.getWorldMatrix()).multiply(back);
   });
 };
@@ -27,37 +27,22 @@ export const posesOf = (mesh: AbstractMesh, skeleton: Skeleton, done = new Set<T
 /** An arm this deep in the cloth is in it (m). */
 const IN = 0.005;
 
-interface Cloth { readonly weights: ArrayLike<number>; readonly indices: ArrayLike<number>; readonly give: readonly (readonly [v: number, sum: number, room: number])[] }
-
-/** The points of a mesh with room to give way, picked once for as long as it keeps its triangles and its weights: a figure is looked at frame after frame. */
-const cloths = new WeakMap<AbstractMesh, Cloth>();
-const givingWay = (m: AbstractMesh, weights: ArrayLike<number>): Cloth["give"] => {
-  const indices = m.getIndices()!;
-  const known = cloths.get(m);
-  if (known?.weights === weights && known.indices === indices) return known.give;
-  const give = [...new Set(indices)].flatMap((v) => {
-    const sum = weights[v * 4]! + weights[v * 4 + 1]! + weights[v * 4 + 2]! + weights[v * 4 + 3]!;
-    const room = (sum - 2) / 10;
-    return room > 0.001 ? [[v, sum, room] as const] : [];
-  });
-  cloths.set(m, { weights, indices, give });
-  return give;
-};
-
 /** `need`: how far (m) the clothes must give way to the arms now; `left`: how far an arm is in them all the same, in which, and at how many of their points. */
 export const clothLeft = (meshes: readonly AbstractMesh[]): { need: number; left: number; into: string; points: number } => {
   const out = { need: 0, left: 0, into: "", points: 0 };
   const [p, own, at, inward, w] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
-  const done = new Set<TransformNode>();
   for (const m of meshes) {
     const rows = ["dent-left", "dent-right"].map((name) => m.skeleton?.bones.find((b) => b.name === name)?.getLocalMatrix().m);
     const weights = m.getVerticesData(VertexBuffer.MatricesWeightsKind);
     const [left, right] = rows;
     if (!left || !right || !weights || !m.skeleton) continue;
     const [points, bones] = [m.getVerticesData(VertexBuffer.PositionKind)!, m.getVerticesData(VertexBuffer.MatricesIndicesKind)!];
-    const poses = posesOf(m, m.skeleton, done);
+    const poses = posesOf(m, m.skeleton);
     const limbs = [left, right].flatMap((r) => ([[0, 4, r[3]!], [4, 8, r[7]! - PLAY]] as const).map(([a, b, thick]) => ({ from: new Vector3(r[a], r[a + 1], r[a + 2]), along: new Vector3(r[b]! - r[a]!, r[b + 1]! - r[a + 1]!, r[b + 2]! - r[a + 2]!), thick })));
-    for (const [v, sum, room] of givingWay(m, weights)) {
+    for (const v of new Set(m.getIndices()!)) {
+      const sum = weights[v * 4]! + weights[v * 4 + 1]! + weights[v * 4 + 2]! + weights[v * 4 + 3]!;
+      const room = (sum - 2) / 10;
+      if (room <= 0.001) continue;
       p.set(points[v * 3]!, points[v * 3 + 1]!, points[v * 3 + 2]!);
       at.setAll(0);
       for (let k = v * 4; k < v * 4 + 4; k++) {

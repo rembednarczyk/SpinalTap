@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { formatSplitTimes, loads, medianTimes } from "../src/refresh.ts";
-import { FILE_MAX_MS, SPLIT_TIMES_PATH, estimateMs, longFiles, readSplitTimes, splitByHash, splitByTime, wallOf } from "../src/split.ts";
+import { SPLIT_TIMES_PATH, estimateMs, readSplitTimes, splitByHash, splitByTime } from "../src/split.ts";
 import type { Times } from "../src/times.ts";
 
 /** The split of the unit shards by recorded times (ADR-0109): LPT, the same on every shard. */
@@ -126,17 +126,6 @@ describe("split by time (LPT)", () => {
   });
 });
 
-describe("the wall time of a shard", () => {
-  it("is what its workers take in the files' order, a long file at the end alone after the others", () => {
-    const short = [10, 10, 10, 10, 10, 10];
-    expect(wallOf([...short, 60])).toBe(80);
-    expect(wallOf([60, ...short])).toBe(60);
-    expect(wallOf([60, ...short], 1)).toBe(120);
-    expect(wallOf([5, 1, 1, 1])).toBe(5);
-    expect(wallOf([])).toBe(0);
-  });
-});
-
 describe("split by Vitest's hash (the split before ADR-0109, for the measurement)", () => {
   it("cuts slices whose sizes differ by at most one", () => {
     const paths = Array.from({ length: 10 }, (_, i) => `f${i}.test.ts`);
@@ -161,18 +150,6 @@ describe("the committed times", () => {
     // LPT: the last file of the heaviest shard went to the then lightest, so the gap is at most the largest file.
     const largest = Math.max(...paths.map((p) => read.times.files[p] ?? split.estimateMs));
     expect(Math.max(...split.loads) - Math.min(...split.loads)).toBeLessThanOrEqual(largest);
-  });
-
-  it("have no file over 240 s, but for the list that only gets shorter (G-2248)", () => {
-    const read = readSplitTimes(SPLIT_TIMES_PATH);
-    expect("times" in read && longFiles(read.times.files)).toEqual([]);
-  });
-
-  it("a file over 240 s is told, one at it is not, and one let through only while it is over", () => {
-    expect(FILE_MAX_MS).toBe(240_000);
-    const times = { a: 240_000, b: 240_001, c: 300_000 };
-    expect(longFiles(times, ["c"])).toEqual(["b: 240 s"]);
-    expect(longFiles(times, ["a", "b", "c", "gone"])).toEqual(["a: no longer over, take it off the list", "gone: no longer over, take it off the list"]);
   });
 
   it("missing, broken or empty: no times, with the reason (the sequencer then splits as Vitest does)", () => {

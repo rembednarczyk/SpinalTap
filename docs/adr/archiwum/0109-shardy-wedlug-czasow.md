@@ -97,11 +97,3 @@ Powód: 9 z 33 nieudanych przebiegów PR to limit 20 min sharda albo bramka czas
 4. Plik bez żadnego czasu ma szacunek z rozmiaru i tempa co najmniej 3 plików o tym samym początku nazwy, inaczej z całego pakietu (`estimate.ts`). Średni błąd na czasach z repo 5,2 s wobec 6,4 s dla mediany; z 95 plików od 30 s rozpoznaje 39, mediana żadnego.
 5. Reporter zapisuje czasy po każdym pliku, a czerwony albo przerwany shard oddaje je jako `split-times-*` (3 dni). Bramka czasu czyta dalej tylko `unit-times-*`.
 6. 29.12 (G-2197): scalenie, którego PR przeszedł pełne CI na tej samej bazie, nie liczy testów drugi raz, więc jego przebieg na main nie ma czasów. Bramka czasu (ADR-0083), podział i `test-time:refresh` biorą wtedy czasy z przebiegu tego PR-a (`tested.ts`). Artefakty `unit-times-*` z PR-ów zostają przez 30 dni zamiast 3.
-
-## Dopisek 29.12: pokrycie tylko tam, gdzie jest raport, i długie pliki z przodu (G-2248)
-
-Powód: część 6 z 8 w #2189 przerwana po 20 min 18 s. Pomiar na jednej maszynie: `arm-clip.test.ts` trwa 124 s bez pokrycia i 260 s z nim (pokrycie V8 liczy każdy blok i wyłącza wklejanie funkcji).
-
-1. Pokrycie liczą tylko testy pakietów, które są w raporcie: core, sim, persistence, ui, narrative i każdy nowy. Testy engine, app i tools biegną w osobnych projektach Vitest bez pokrycia (`vitest.config.ts`, `tools/test-time/src/coverage.ts`). Progi zostają; spełniają je teraz same testy mierzonych pakietów, więc warunek jest ostrzejszy. Przypadki i klatki bez zmian.
-2. Projekty w części idą blokami od tego, który ma najdłuższy plik, a w każdym bloku najdłuższy plik jest pierwszy. Pełnej kolejności od najdłuższego nadal nie ma (powód wyżej). Log części podaje czas ściany przy trzech robotnikach zamiast samej sumy (`wallOf`).
-3. Strażnik: test pada, gdy zapisany czas pliku przekracza 240 s (`FILE_MAX_MS`); lista wyjątków `LONG_FILES` jest pusta i może tylko maleć.

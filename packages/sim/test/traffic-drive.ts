@@ -50,11 +50,8 @@ const rushAt = (seed: number, player: { readonly x: number; readonly z: number }
  * The morning rush as `drive` drives it, played on in pieces: `to(seconds)` steps it on to that
  * many seconds from the start and gives what `drive` gives for the run so far. Tests split one
  * run over several (G-1816) and keep it in memory between them.
- *
- * `held`: the same of the vehicles alone seen on a route whose id `of` picks, on whatever route they drive on from there and on
- * a lane's last 40 m too (a lane ending in view is where they stood, G-1597), and `longest` the most one stood at a stretch.
  */
-export const driving = (seed: number, x: number, z: number, player: { readonly x: number; readonly z: number } = { x, z: z - 25 }, of?: (route: string) => boolean) => {
+export const driving = (seed: number, x: number, z: number, player: { readonly x: number; readonly z: number } = { x, z: z - 25 }) => {
   const sim = rushAt(seed, player);
   const pairs = new Set<string>();
   let collisions = 0;
@@ -62,17 +59,6 @@ export const driving = (seed: number, x: number, z: number, player: { readonly x
   let stood = 0;
   let t = 0;
   const each = new Map<V["id"], number>();
-  const picked = new Set<V["id"]>();
-  const run = new Map<V["id"], number>();
-  const held = { stood: 0, longest: 0 };
-  const hold = (v: V): void => {
-    if (of!(TRAFFIC_ROWS[v.vehicle.route]!.id)) picked.add(v.id);
-    const still = picked.has(v.id) && Math.abs(v.vehicle.v) < 0.1 && Math.hypot(v.position.x - x, v.position.z - z) <= 60;
-    const n = still ? (run.get(v.id) ?? 0) + 1 : 0;
-    run.set(v.id, n);
-    held.stood += still ? 1 : 0;
-    held.longest = Math.max(held.longest, n);
-  };
   const to = (seconds: number) => {
     for (; t < seconds * 60; t++) {
       sim.step();
@@ -91,7 +77,6 @@ export const driving = (seed: number, x: number, z: number, player: { readonly x
         }
       pairs.clear();
       for (const k of now) pairs.add(k);
-      if (of) vs.forEach(hold);
       for (const v of vs) {
         if (Math.hypot(v.position.x - x, v.position.z - z) > 60 || Math.abs(v.vehicle.v) >= 0.1) continue;
         if (v.vehicle.s >= TRAFFIC_ROUTES[v.vehicle.route]!.length - 40) continue;
@@ -99,7 +84,7 @@ export const driving = (seed: number, x: number, z: number, player: { readonly x
         each.set(v.id, (each.get(v.id) ?? 0) + 1);
       }
     }
-    return { collisions, stacked, stood: stood / 60, longest: Math.max(0, ...each.values()) / 60, held: { stood: held.stood / 60, longest: held.longest / 60 } };
+    return { collisions, stacked, stood: stood / 60, longest: Math.max(0, ...each.values()) / 60 };
   };
   return { to };
 };
@@ -133,16 +118,26 @@ export const drive = (seed: number, x: number, z: number, player: { readonly x: 
   driving(seed, x, z, player).to(seconds);
 
 /**
- * What `run`, made once a seed, gives at each of `stops` (seconds, the shorter first) it is asked for: tests of one seed at one
- * place read one minute of the simulation, whichever of them comes first and however few of them run.
+ * The morning rush by a junction as `drive` drives it, the player 25 m south of it: the vehicle-seconds stood within 60 m
+ * of it by the vehicles seen on a route whose id `of` picks, on whatever route they drive on from there and on a lane's
+ * last 40 m too (a lane ending in view is where they stood, G-1597), and the most one of them stood there at a stretch (s).
  */
-export const readAt = <T>(run: (seed: number) => { to(seconds: number): T }, stops: readonly number[]) => {
-  const runs = new Map<number, { going: { to(seconds: number): T } | null; readonly read: Map<number, T> }>();
-  return (seed: number, seconds: number): T => {
-    const of = runs.get(seed) ?? runs.set(seed, { going: run(seed), read: new Map() }).get(seed)!;
-    for (const stop of stops) if (stop <= seconds && !of.read.has(stop)) of.read.set(stop, of.going!.to(stop));
-    // The last stop: the city goes, what it gave stays.
-    if (of.read.size === stops.length) of.going = null;
-    return of.read.get(seconds)!;
-  };
+export const standing = (seed: number, x: number, z: number, of: (route: string) => boolean, seconds = 60) => {
+  const sim = rushAt(seed, { x, z: z - 25 });
+  const picked = new Set<V["id"]>();
+  const run = new Map<V["id"], number>();
+  let stood = 0;
+  let longest = 0;
+  for (let t = 0; t < seconds * 60; t++) {
+    sim.step();
+    for (const v of vehicles(sim)) {
+      if (of(TRAFFIC_ROWS[v.vehicle.route]!.id)) picked.add(v.id);
+      const still = picked.has(v.id) && Math.abs(v.vehicle.v) < 0.1 && Math.hypot(v.position.x - x, v.position.z - z) <= 60;
+      const n = still ? (run.get(v.id) ?? 0) + 1 : 0;
+      run.set(v.id, n);
+      stood += still ? 1 : 0;
+      longest = Math.max(longest, n);
+    }
+  }
+  return { stood: stood / 60, longest: longest / 60 };
 };

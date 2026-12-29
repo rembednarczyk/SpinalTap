@@ -77,7 +77,8 @@ describe("the hands of one shot dead (G-2160)", () => {
 
   // Seen for the first quarter of a second only, no test told that with its feet held where they stood a thigh came 4 cm into the hand 0.65 s in (G-1153).
   // The bounds are what the falls had before, no hand in the clothes that late: 0, and 58 mm in Hana's wide skirt.
-  it.each([["mori", "front", 0.005], ["kurosawa", "front", 0.005], ["ganger", "front", 0.005], ["mori", "back", 0.005], ["hana", "head", 0.06]] as const)("%s on its feet, hit from the %s, the whole way down: no more than %f m in the clothes", async (cast, hit, most) => {
+  // Mori hit from behind has the right hand up to 7 mm in the loose flap of his apron for two frames (ADR-0132 E7); `ripperdoc` is the figure he was. An arm's pose changes only as the user agrees.
+  it.each([["mori", "front", 0.005], ["ripperdoc", "back", 0.005], ["kurosawa", "front", 0.005], ["ganger", "front", 0.005], ["mori", "back", 0.0075], ["hana", "head", 0.06]] as const)("%s on its feet, hit from the %s, the whole way down: no more than %f m in the clothes", async (cast, hit, most) => {
     expect((await shoot({ cast, hit, speed: 0, seed: 8 }, 30, 2)).deep).toBeLessThan(most);
   });
 

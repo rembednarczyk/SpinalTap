@@ -1,11 +1,12 @@
 /** `pnpm wypiek:ktx2`: the character files with their textures compressed for the graphics card (ADR-0076, before 5b). */
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { Worker } from "node:worker_threads";
 import { DECODER_DIR, buildDecoder } from "./decoder.ts";
 import type { EncodeJob, Encoded } from "./encode.ts";
-import { type Glb, keptImages, mipmapped, readGlb, viewOf, withKtx2, writeGlb } from "./glb.ts";
+import { type Glb, imageOf, keptImages, mipmapped, readGlb, viewOf, withKtx2, writeGlb } from "./glb.ts";
 import { type Format, encodingSha } from "./options.ts";
 
 const HELP = `Wypiek tekstur postaci do KTX2 (UASTC) obok plików gry: siatki, morphy, materiały i rozszerzenia VRM bez zmian (ADR-0076).
@@ -34,7 +35,12 @@ interface Task {
 }
 
 const clothImages = ({ gltf }: Glb): Set<number> =>
-  new Set((gltf.materials ?? []).filter((m) => CLOTH.test(m.name ?? "")).map((m) => gltf.textures![m.pbrMetallicRoughness!.baseColorTexture!.index]!.source!));
+  new Set((gltf.materials ?? []).filter((m) => CLOTH.test(m.name ?? "")).map((m) => imageOf(gltf.textures![m.pbrMetallicRoughness!.baseColorTexture!.index])!));
+
+/** The generator's pictures are WebP, which nothing here reads but the Pillow it wrote them with (`tools/blender/garments/atlas.py`). */
+const TO_PNG = "import io,sys;from PIL import Image;o=io.BytesIO();Image.open(sys.stdin.buffer).convert('RGBA').save(o,'PNG');sys.stdout.buffer.write(o.getvalue())";
+export const pngOf = (bytes: Uint8Array, mimeType: string | undefined): Uint8Array =>
+  mimeType === "image/webp" ? new Uint8Array(execFileSync("python3", ["-I", "-c", TO_PNG], { input: bytes, maxBuffer: 2 ** 28 })) : new Uint8Array(bytes);
 
 const encodeAll = async (tasks: readonly Task[], threads: number): Promise<Map<Task, Encoded>> => {
   const queue = [...tasks];
@@ -65,7 +71,7 @@ export const bakeModels = async (files: readonly string[], out: string, clothFor
   const glbs = new Map(files.map((f) => [f, readGlb(readFileSync(f))]));
   const tasks = [...glbs].flatMap(([file, glb]) => {
     const cloth = clothImages(glb);
-    return keptImages(glb.gltf).map((image): Task => ({ file, image, job: { png: new Uint8Array(viewOf(glb, glb.gltf.images![image]!.bufferView!)), format: cloth.has(image) ? clothFormat : "uastc", mipmaps: mipmapped(glb.gltf, image) } }));
+    return keptImages(glb.gltf).map((image): Task => ({ file, image, job: { png: pngOf(viewOf(glb, glb.gltf.images![image]!.bufferView!), glb.gltf.images![image]!.mimeType), format: cloth.has(image) ? clothFormat : "uastc", mipmaps: mipmapped(glb.gltf, image) } }));
   });
   const encoded = await encodeAll(tasks, threads);
   mkdirSync(out, { recursive: true });

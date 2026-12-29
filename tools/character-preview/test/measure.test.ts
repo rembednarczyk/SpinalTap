@@ -44,23 +44,6 @@ describe("the nearest point of a surface", () => {
     }
   });
 
-  it("is the same whatever triangle the search starts from, and in a tree taken over from another pose (G-2248)", () => {
-    const [bound, bent] = [tube("r", 0, [0, 1, 0], 0.5, 0.07), tube("r", 0, [0.03, 1.02, -0.05], 0.4, 0.06)];
-    const [fresh, posed] = [new Surface(bent), new Surface(bent, new Surface(bound))];
-    let kinds = 0;
-    for (let i = 0; i < 80; i++) {
-      const p = [Math.sin(i) * 0.4 + 0.25, 1 + Math.sin(i * 2.3) * 0.2, Math.cos(i * 1.7) * 0.2] as const;
-      const [far, own] = [fresh.nearest(...p)!, fresh.triangle];
-      for (const start of [own, 0, (own * 7 + i) % fresh.count, fresh.count - 1]) expect([fresh.nearest(...p, start), fresh.triangle]).toEqual([far, own]);
-      const taken = posed.nearest(...p)!;
-      expect([taken.outside, taken.rim]).toEqual([far.outside, far.rim]);
-      expect(taken.distance).toBeCloseTo(far.distance, 12);
-      kinds |= far.outside ? 1 : 2;
-      expect(posed.cast(p, [0, -1, 0])?.t ?? -1).toBeCloseTo(fresh.cast(p, [0, -1, 0])?.t ?? -1, 12);
-    }
-    expect(kinds).toBe(3);
-  });
-
   it("has no side past an open edge", () => {
     const sleeve = new Surface(tube("r", 0, [0, 1, 0], 0.5, 0.07));
     expect(sleeve.nearest(-0.05, 1.07, 0)!.rim).toBe(true);
