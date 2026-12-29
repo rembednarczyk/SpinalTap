@@ -37,5 +37,16 @@ export const wallStateAt = (x: number, z: number): number => {
   return all > 0 ? sum / all : 0;
 };
 
+/**
+ * Tenements of the register of monuments that the map does not mark as such, by their element of the map and their entry in it
+ * (National Institute of Cultural Heritage, "Rejestr zabytków nieruchomych, woj. lubelskie", 13.08.2026, looked up by address).
+ */
+export const LISTED_WALLS: ReadonlyMap<string, string> = new Map([
+  // The Lubomelskis' tenement, Rynek 8.
+  ["r18246399", "A/267"],
+  // Archidiakońska 3.
+  ["w66293636", "A/526"],
+]);
+
 /** Whether a building's walls are kept whatever its district: a landmark, a church, a public or a listed house. */
-export const keptWalls = (b: Pick<LublinBuildingData, "use" | "name" | "heritage" | "listed">): boolean => isLandmark(b) || b.heritage === true || b.listed === true;
+export const keptWalls = (b: Pick<LublinBuildingData, "id" | "use" | "name" | "heritage">): boolean => isLandmark(b) || b.heritage === true || LISTED_WALLS.has(b.id);

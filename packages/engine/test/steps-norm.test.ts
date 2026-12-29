@@ -1,10 +1,11 @@
 import { STEP_NORM, mulberry32 } from "@seki/core";
 import { LUBLIN_CHUNKS, groundView } from "@seki/sim/lublin";
 import { describe, expect, it } from "vitest";
-import { STEP_LOOK } from "../src/npr/toon-city";
+import { GROUND_GLSL, STEP_LOOK } from "../src/npr/toon-city";
 import { TOON_VERTEX } from "../src/npr/toon-shader";
 import { planGround } from "../src/renderer/mapcity/cell-ground";
 import { MapEntries } from "../src/renderer/mapcity/map-entries";
+import { SURFACE_COLOR } from "../src/renderer/mapcity/ground-plan";
 import { type P2, boundsOf, cleanRing, orientedBox } from "../src/renderer/mapcity/polygon";
 import { planSteps } from "../src/renderer/mapcity/steps-plan";
 import { MeshSink } from "../src/renderer/mesh-sink";
@@ -147,6 +148,41 @@ describe("the flight from Plac Zamkowy up to the castle (G-840, T-113)", () => {
     expect(worst).toBeLessThan(0.35);
     // The vertex stage lays it so (`STEPS_VERTEX_GLSL`).
     expect(TOON_VERTEX).toContain("stepsMorph(onRamp, nw, uv2)");
+  });
+});
+
+describe("the stone of a flight (G-850)", () => {
+  const luma = (c: readonly number[]) => 0.2126 * (c[0] ?? 0) + 0.7152 * (c[1] ?? 0) + 0.0722 * (c[2] ?? 0);
+  /** The colours laid on a flight 1.5 m up over 4 m: of its treads and of its risers. */
+  const laid = () => {
+    const sink = new MeshSink();
+    planSteps(sink, [{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: 4, z: 2 }, { x: 0, z: 2 }], (x) => (x / 4) * 1.5);
+    const of = (code: number) => {
+      const v = sink.uvs2.findIndex((c, i) => i % 2 === 0 && c === code) / 2;
+      return sink.colors.slice(v * 4, v * 4 + 3);
+    };
+    return { tread: of(STEP_LOOK.code.tread), riser: of(STEP_LOOK.code.riser) };
+  };
+
+  it("lays the treads in the squares' granite", () => {
+    laid().tread.forEach((c, k) => expect(c).toBeCloseTo(SURFACE_COLOR.square[k]!, 2));
+  });
+
+  it("lays the risers in the same stone a fifth darker: an edge where both take the same light, no black rows", () => {
+    const { tread, riser } = laid();
+    expect(luma(riser) / luma(tread)).toBeGreaterThan(0.75);
+    expect(luma(riser) / luma(tread)).toBeLessThan(0.85);
+    // The hue is the tread's.
+    riser.forEach((c, k) => expect(c / tread[k]!).toBeCloseTo(luma(riser) / luma(tread), 1));
+  });
+
+  it("mottles it no darker than the square's slabs with their joints and bands", () => {
+    const { stone, patch, stain } = STEP_LOOK.mottle;
+    // Half of the noise is a patch, a stain one point in ten: the mean within 4% of the plain stone, no point 10% off.
+    expect(Math.abs(stone + patch / 2 - stain / 10 - 1)).toBeLessThan(0.04);
+    expect(stone - stain).toBeGreaterThan(0.9);
+    expect(stone + patch).toBeLessThan(1.1);
+    expect(GROUND_GLSL).toContain(`k = ${stone.toFixed(2)} + ${patch.toFixed(2)} * step(`);
   });
 });
 
