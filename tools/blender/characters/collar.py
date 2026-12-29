@@ -21,7 +21,7 @@ BASE = -14.0  # the height where the drop starts
 FOLD = (((0, -6.8), (12, -6.6), (45, -4.9), (90, -2.7), (135, -.9), (180, -.2)), ((0, -6.8), (12, -6.7), (60, -6.75), (102, -6.75), (125, -4.9), (152, -1.4), (180, -.2)))
 # How far the skin comes out of its place when the clips turn the head, by the height of the place.
 ROOM_Y, ROOM = (-7, -5.5, -4.5, -3.5, -2.5, -1.5, -.5, .5), (.15, .18, .25, .5, .8, 1.2, 1.4, 1.6)
-FRONT, FRONT_MORI = 1.6, .8  # and how much further in front, where the chest moves it: on Mori's long neck the whole left a dark slit round the throat
+FRONT, FRONT_MORI = 1.6, 1.0  # and how much further in front, where the chest moves it: on Mori's long neck the whole left a dark slit round the throat
 OPEN, COLUMNS, LIFT = .17, 52, .30  # radians to the collar's front edges, its columns, cm it lies over the shirt
 CORE = AXIS + [0, -16, 0]  # the middle of the chest, from which the cloth is looked at
 AROUND = 48  # points of the yoke's rings
