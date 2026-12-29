@@ -13,7 +13,7 @@ SIZE = 1024
 MID, CROWN = np.array([0, 1.474, .016]), 1.602
 WIDE, AHEAD, BEHIND = .1035, .1155, .1190    # the skull with hair on it: to the side, to the face, to the nape
 BASE, DARK, DEEP, SHINE, SHINE_LOW = '#2a3247', '#1f2639', '#151a29', '#6c8aa6', '#46597a'
-ROWS, COLS = 11, 5
+ROWS, COLS = 9, 4
 
 
 def noise(k, seed=0):

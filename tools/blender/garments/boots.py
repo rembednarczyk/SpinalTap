@@ -8,7 +8,7 @@ import numpy as np
 import sheets
 from sheets import flat, lay, line
 
-AROUND = 25
+AROUND = 21
 BACK, FRONT = .058, -.177          # the sole's ends against the ankle
 SOLE = .031
 # height, half width, back, front (against the ankle): the leather from the welt to the cuff

@@ -15,6 +15,7 @@ import facework  # noqa: E402
 import hairdo  # noqa: E402
 import implants  # noqa: E402
 import legs  # noqa: E402
+import lighter  # noqa: E402
 import shape  # noqa: E402
 
 BASE = os.path.join(HERE, '..', 'chars', 'seki', 'baza.vrm')
@@ -42,6 +43,7 @@ def main():
     a = ask.parse_args()
     figure = built()
     colours.cloth(figure)
+    lighter.lighter(figure)
     if not a.surowe:
         colours.filmed(figure)
     size = figure.save(a.out)
