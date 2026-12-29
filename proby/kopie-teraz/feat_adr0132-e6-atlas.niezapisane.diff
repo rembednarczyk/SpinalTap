@@ -1,119 +1,214 @@
-diff --git a/tools/blender/garments/test/test_built.py b/tools/blender/garments/test/test_built.py
-index 96389f417..0e9d5f01d 100644
---- a/tools/blender/garments/test/test_built.py
-+++ b/tools/blender/garments/test/test_built.py
-@@ -18,13 +18,15 @@ sys.path[:0] = [HERE, os.path.join(HERE, '..'), os.path.join(HERE, '..', '..', '
- import numpy as np  # noqa: E402
- from PIL import Image  # noqa: E402
+diff --git a/tools/blender/characters/face.py b/tools/blender/characters/face.py
+index a94f5116d..8e4eb8c1a 100644
+--- a/tools/blender/characters/face.py
++++ b/tools/blender/characters/face.py
+@@ -13,7 +13,7 @@ LID = 11  # points of a lid
+ LIP = 15  # points of a lip
+ SHUT, LASH = .55, .13  # a shut eye: where the lids meet, of the lower lid's depth; height of the lash band, cm
+ # (jaw's turn in degrees, corners out, lips ahead, lower lip down) of the visemes
+-VOWELS = {'a': (9.5, -.07, 0, 0), 'i': (2.2, .07, 0, .10), 'u': (2.6, -.24, .30, 0), 'e': (4.6, .03, 0, .06), 'o': (6.0, -.18, .22, 0)}
++VOWELS = {'a': (9.5, -.07, 0, 0), 'i': (2.2, .07, 0, .10), 'u': (2.6, -.38, .30, 0), 'e': (4.6, .03, 0, .06), 'o': (6.0, -.28, .22, 0)}
+ SHAPES = ('blink', *VOWELS)
  
-+import atlas  # noqa: E402
- import garmentbuild  # noqa: E402
- import gcard  # noqa: E402
--import layers  # noqa: E402
- from glb import Glb  # noqa: E402
--from panels import rims  # noqa: E402
-+from panels import places, rims  # noqa: E402
- from test_whole import head_in, order  # noqa: E402
  
-+INSIDE = np.array([(a, b, 1 - a - b) for a in np.linspace(.02, .96, 24) for b in np.linspace(.02, .96, 24) if a + b < .98])  # shares of the places looked at in a triangle
+diff --git a/tools/blender/garments/atlas.py b/tools/blender/garments/atlas.py
+index 0d013cece..6d6ce9363 100644
+--- a/tools/blender/garments/atlas.py
++++ b/tools/blender/garments/atlas.py
+@@ -25,7 +25,9 @@ FINE = 2  # samples a texel along each side
+ LEAST, ROUNDS = .34, 6  # the cosine a triangle keeps to its chart's side when its neighbours pull it over, and how often they do
+ SMALL = 6  # triangles below which a chart joins a neighbour
+ SIDES = np.array([[0, 0, -1], [0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]], float)
+-GLARE = 216, 214, 208  # the light on the lenses, which is all of them that is drawn: no material of the five is transparent
++CLOSE = {'szelka_L': 1.85, 'szelka_R': 1.85, 'kolnierz': 1.85}  # how many times as fine as the rest the elements beside the face lie: over 1000 texels a metre, or their seams break into beads from 0.6 m
++STRAIGHT = .8  # a chart is turned to lie along the picture when its box then takes less than this share: a strap across the back
++GLARE = 140, 139, 135  # the light on the lenses, which is all of them that is drawn: no material of the five is transparent
+ 
+ 
+ def sided(p, t):
+@@ -79,7 +81,19 @@ def charted(e):
+     look[part] = side
+     axis = look[chart] // 2  # 0: seen along z, 1: along x, 2: along y
+     flat = np.where((axis == 0)[:, None], e.p[:, [0, 1]], np.where((axis == 1)[:, None], e.p[:, [2, 1]], e.p[:, [0, 2]]))
+-    return chart, flat * [1, -1]
++    flat = flat * [1, -1]
++    for c in range(len(look)):
++        flat[chart == c] = straight(flat[chart == c])
++    return chart, flat
 +
- 
- class Built(unittest.TestCase):
-     """A build through `garmentbuild.main` in this process."""
-@@ -34,7 +36,13 @@ class Built(unittest.TestCase):
-         folder = tempfile.TemporaryDirectory()
-         cls.addClassCleanup(folder.cleanup)
-         cls.path, cls.head = os.path.join(folder.name, 'mori.vrm'), head_in(folder.name)
--        cls.code, cls.printed = cls.build(cls.path)
-+        real = atlas.cloth
 +
-+        def cloth(*given):
-+            cls.laid = given
-+            return real(*given)
-+        with mock.patch.object(atlas, 'cloth', cloth):
-+            cls.code, cls.printed = cls.build(cls.path)
- 
-     @classmethod
-     def build(cls, out):
-@@ -59,42 +67,49 @@ class Built(unittest.TestCase):
-         self.assertFalse(os.path.exists(out))
- 
-     def boots(self):
--        """(the picture on the boots, {an element's id: (its points' UVs, its triangles)}) as the file has them."""
-+        """(the figure's picture, {an element's id: (its points' UVs, its triangles)}) of the boots as the file has them."""
-         glb = Glb(self.path)
-         tree = glb.json
-         prim = next(m for m in tree['meshes'] if m['name'] == 'Ubranie_15_buty')['primitives']
-         self.assertEqual(len(prim), 1)
-         q = prim[0]
-         texture = tree['materials'][q['material']]['pbrMetallicRoughness']['baseColorTexture']['index']
--        view = tree['bufferViews'][tree['images'][tree['textures'][texture]['source']]['bufferView']]
-+        view = tree['bufferViews'][tree['images'][tree['textures'][texture]['extensions']['EXT_texture_webp']['source']]['bufferView']]
-         picture = np.array(Image.open(io.BytesIO(bytes(glb.bin[view['byteOffset']:view['byteOffset'] + view['byteLength']]))).convert('RGB')).astype(int)
-         uv, t = glb.array(q['attributes']['TEXCOORD_0']).astype(float), glb.array(q['indices']).reshape(-1, 3).astype(int)
-         ends = np.cumsum([0] + [n for _, n in q['extras']['elementy']])
--        return picture, {name: (uv[np.unique(t[a:b])], t[a:b]) for (name, _), a, b in zip(q['extras']['elementy'], ends, ends[1:])}
-+        return picture, {name: (uv, t[a:b]) for (name, _), a, b in zip(q['extras']['elementy'], ends, ends[1:])}
- 
-     def test_each_part_of_a_boot_is_drawn_in_its_own_colour_of_the_card(self):
-         picture, parts = self.boots()
-         colours, elements = gcard.read('garments')['buty']['kolory'], gcard.read('elements')
-         self.assertEqual(set(parts), {f'{k}_{s}' for k in ('podeszwa', 'przyszwa', 'cholewka', 'gumka') for s in 'LR'})
--        for name, (uv, _) in parts.items():
-+        for name, (uv, t) in parts.items():
-+            x, y = (np.einsum('sk,tkd->tsd', INSIDE, uv[t]).reshape(-1, 2) * atlas.SIZE).astype(int).T
-+            seen = picture[y, x]
-+            want = [int(colours[elements[name[:-2]]['rola']][k:k + 2], 16) for k in (1, 3, 5)]
-             with self.subTest(name):
--                column = np.unique((uv[:, 0] * layers.SIZE).astype(int) // layers.WIDE)
--                self.assertEqual(len(column), 1)
--                want = [int(colours[elements[name[:-2]]['rola']][k:k + 2], 16) for k in (1, 3, 5)]
--                self.assertEqual(picture[-1, column[0] * layers.WIDE].tolist(), want)  # five centimetres from a seam, out of every shadow
-+                self.assertEqual(seen[seen.sum(1).argmax()].tolist(), want)  # nothing on a boot is lighter than its own colour, away from seams and shadows
- 
-     def test_the_leather_is_stitched_along_its_edges_and_over_the_toe(self):
--        picture, parts = self.boots()
--        line = round(.003 / layers.DEEP * layers.SIZE - .5)  # the row of the picture 3 mm from an edge
--        for name, (uv, _) in parts.items():
--            x = int(uv[0, 0] * layers.SIZE) // layers.WIDE * layers.WIDE
-+        who, sewn, stitches = self.laid
-+        boots = [(g, made) for g, made in sewn if g['klucz'] == 'buty']
-+        plain, stitched = (atlas.cloth(who, boots, s)[0].astype(int) for s in ({}, stitches))
-+        elements = boots[0][1]
-+        self.assertEqual(len(elements), 8)
-+        for name, e in elements.items():
-+            x, y = (np.einsum('sk,tkd->tsd', INSIDE, e.uv[e.t]).reshape(-1, 2) * atlas.SIZE).astype(int).T
-+            deep = np.einsum('sk,tk->ts', INSIDE, e.edge[e.t].reshape(-1, 3)).ravel()
-+            less = plain[y - atlas.TOP, x, 0] - stitched[y - atlas.TOP, x, 0]
-+            leather = name.startswith(('przyszwa', 'cholewka'))
-             with self.subTest(name):
--                self.assertEqual(picture[line, x, 0] < .85 * picture[line + 6, x, 0], name.startswith(('przyszwa', 'cholewka')))
-+                self.assertEqual(less.max() > 10, leather)
-+                if leather:
-+                    self.assertAlmostEqual(np.median(deep[less > 10]), .003, delta=.0005)
-             if name.startswith('przyszwa'):
--                own = parts[name][1]
--                inside = np.setdiff1d(own, rims(own))
--                on_seam = uv[np.searchsorted(np.unique(own), inside), 1] < 1 / layers.SIZE
--                self.assertEqual(on_seam.sum(), 11)  # the toe cap's seam between its two ends, six columns to each side of the tip
-+                at = places(e.p)  # the picture's charts cut the leather, so a place may have several points
-+                inside = np.setdiff1d(at[e.t], rims(at[e.t]))
-+                self.assertEqual(len(np.intersect1d(at[e.edge.reshape(-1) < .0001], inside)), 11)  # the toe cap's seam between its two ends, six columns to each side of the tip
++def straight(q):
++    """The chart's points turned so that their box is the smallest, when that is worth it."""
++    a = np.radians(np.arange(0, 90))
++    x, y = q @ np.stack([np.cos(a), np.sin(a)]), q @ np.stack([-np.sin(a), np.cos(a)])
++    box = np.ptp(x, axis=0) * np.ptp(y, axis=0)
++    k = int(box.argmin())
++    return np.column_stack([x[:, k], y[:, k]]) if box[k] < STRAIGHT * box[0] else q
  
  
- if __name__ == '__main__':
-diff --git a/tools/blender/garments/test/test_whole.py b/tools/blender/garments/test/test_whole.py
-index 61e5b2c12..1a3249fb0 100644
---- a/tools/blender/garments/test/test_whole.py
-+++ b/tools/blender/garments/test/test_whole.py
-@@ -71,8 +71,8 @@ def kept_file():
-     glb, out = Glb(ENGINES), {}
-     for m in glb.json['meshes']:
-         for q in m['primitives']:
--            name = glb.json['materials'][q['material']]['name']
--            key = 'buty' if 'Shoes' in name else 'skora' if 'Body' in name else 'glowa' if 'Face' in name else None
-+            skin = '_Face_' in glb.json['materials'][q['material']]['name']  # the head's material is the skin's too (E6)
-+            key = 'buty' if m['name'].endswith('_buty') else {'Body': 'skora', 'Face': 'glowa'}.get(m['name']) if skin else None
-             if key:
-                 out[key] = glb.array(q['attributes']['POSITION']), glb.array(q['attributes']['NORMAL']), glb.json['accessors'][q['indices']]['count'] // 3
-     return out
+ def packed(boxes, width, height, taken=None):
+@@ -144,7 +158,7 @@ def cloth(who, sewn, stitches):
+     """Lays the clothes `sewn` = [(garment, {name: Element})] out and paints them: (rows from `TOP` down as uint8, texels a metre). Each element gets `uv`."""
+     every = [(g, e) for g, made in sewn for e in made.values() if len(e.t)]
+     room = (0, TOP, SIZE, SIZE - TOP)
+-    k, px = laid([(*charted(e), 1.0) for _, e in every], room)
++    k, px = laid([(*charted(e), CLOSE.get(e.name, 1.0)) for _, e in every], room)
+     at = np.cumsum([0] + [len(e.p) for _, e in every])
+     tri, share = filled(np.concatenate(px), np.concatenate([e.t + o for (_, e), o in zip(every, at)]), room)
+     owner = np.repeat(np.arange(len(every)), [len(e.t) for _, e in every])
+@@ -161,7 +175,8 @@ def cloth(who, sewn, stitches):
+         deep, dark = mix(e.edge)[:, 0], mix(e.shade)[:, 0]
+         tone = 1 - .38 * np.clip(1.5 - deep / layers.SEAM, 0, 1)
+         if stitches.get(e.role):
+-            tone = tone - .30 * np.clip(1.5 - np.abs(deep - stitches[e.role] / 1000) / layers.STITCH * 2, 0, 1)
++            wide = max(layers.STITCH, 2 / (k * CLOSE.get(e.name, 1.0)))  # two texels at least
++            tone = tone - .30 * np.clip(1.5 - np.abs(deep - stitches[e.role] / 1000) / wide * 2, 0, 1)
+         if g['klucz'] not in seen:
+             seen[g['klucz']] = drawing.Views(who, g, [x for h, x in every if h is g])
+         out[here] = base * (tone * (1 - layers.DARK * dark.clip(0, 1)) * seen[g['klucz']].detail(mix(e.p), mix(e.n)))[:, None]
+diff --git a/tools/blender/garments/drawing.py b/tools/blender/garments/drawing.py
+index 1ae559d56..0e5802d56 100644
+--- a/tools/blender/garments/drawing.py
++++ b/tools/blender/garments/drawing.py
+@@ -2,7 +2,8 @@
+ 
+ A garment's card says them under `rysunek`: `{"widok", "rodzaj", "punkty": [[across, level], …]}`. Across: 0 the figure's middle, ±1 the shoulder's
+ joint (over the belt) or the leg's axis (under it), ±2 the elbow, + his left as one looks at him from the front. Level: 0 the ankle, 1 the knee, 2 the hip's
+-joint, 3 the belt, 4 the armpit, 5 the shoulder's joint, so the drawing fits any card's body. `"oba": true` draws the line on both sides of the middle.
++joint, 3 the belt, 4 the armpit, 5 the shoulder's joint, so the drawing fits any card's body. `"oba": true` draws the line on both sides of the middle, `"sila"` (1) is how
++strong it is and `"szer"` (1) how wide.
+ 
+ A view holds one number a pixel, the detail: 1 is the role's own colour, less is a line or a fold's shadow, more its lit edge. Every texel of the cloth takes the
+ views that see it with the weight `max(0, n · d) ** 4`, and only where nothing of the garment stands in front.
+@@ -88,6 +89,7 @@ class Views:
+                     draw.ellipse([x - r, y - r, x + r, y + r], fill=detail)
+             return
+         core, lit, stitch = KINDS[line['rodzaj']]
++        core, lit = ((wide * line.get('szer', 1), 1 + (detail - 1) * line.get('sila', 1)) for wide, detail in (core, lit))
+         way = px(dense(flat))
+         along = np.linspace(0, 1, len(way))
+         step = np.gradient(way, axis=0)
+diff --git a/tools/blender/garments/garments/fartuch.json b/tools/blender/garments/garments/fartuch.json
+index 9553fbd3e..1d1420003 100644
+--- a/tools/blender/garments/garments/fartuch.json
++++ b/tools/blender/garments/garments/fartuch.json
+@@ -116,12 +116,9 @@
+   "limit_trojkatow": 1700,
+   "zrodlo": "`fartuch_mm` i `fartuch_luz_mm` z karty Moriego; reszta: propozycja E3e",
+   "rysunek": [
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[0.72, 3.02], [0.45, 2.86], [0.2, 2.88]], "oba": true},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[1.5, 2.75], [1.35, 2.2], [1.42, 1.75]]},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[-1.35, 2.6], [-1.45, 2.05], [-1.3, 1.6]]},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[0.35, 1.95], [0.42, 1.65], [0.36, 1.35]]},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[-0.62, 1.9], [-0.55, 1.6], [-0.62, 1.36]]},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[-0.5, 4.35], [-0.3, 4.0], [-0.34, 3.6]]},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[0.72, 3.02], [0.45, 2.86], [0.2, 2.88]], "oba": true, "sila": 0.55},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[1.5, 2.75], [1.35, 2.2], [1.42, 1.75]], "sila": 0.55},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[-1.35, 2.6], [-1.45, 2.05], [-1.3, 1.6]], "sila": 0.55},
+     {"widok": "przod", "rodzaj": "nit", "punkty": [[0.6, 4.62], [0.6, 4.5]], "oba": true}
+   ]
+ }
+diff --git a/tools/blender/garments/garments/spodnie.json b/tools/blender/garments/garments/spodnie.json
+index 16bfe37ac..6cf2e20fd 100644
+--- a/tools/blender/garments/garments/spodnie.json
++++ b/tools/blender/garments/garments/spodnie.json
+@@ -64,14 +64,23 @@
+     {"widok": "tyl", "rodzaj": "szew", "punkty": [[1.36, 1.92], [0.97, 1.8]], "oba": true},
+     {"widok": "tyl", "rodzaj": "nit", "punkty": [[0.6, 2.51], [1.33, 2.555]], "oba": true},
+     {"widok": "przod", "rodzaj": "nit", "punkty": [[1.1, 2.9], [1.56, 2.3]], "oba": true},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[0.35, 1.16], [0.7, 1.02], [1.15, 0.99]], "oba": true},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[1.7, 1.04], [1.38, 0.9], [0.95, 0.87]], "oba": true},
+-    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[1.7, 1.16], [1.35, 1.04], [0.9, 1.02]], "oba": true},
+-    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[0.35, 1.02], [0.7, 0.91], [1.1, 0.9]], "oba": true},
+-    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[0.35, 1.86], [0.7, 1.72], [1.1, 1.7]], "oba": true},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[0.35, 0.27], [0.7, 0.16], [1.15, 0.15]], "oba": true},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[1.7, 0.2], [1.38, 0.1], [1.0, 0.08]], "oba": true},
+-    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[0.35, 0.27], [0.7, 0.16], [1.15, 0.15]], "oba": true},
+-    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[1.7, 0.2], [1.38, 0.1], [1.0, 0.08]], "oba": true}
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[0.35, 1.16], [0.7, 1.02], [1.15, 0.99]], "sila": 0.7},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[-0.26, 1.22], [-0.74, 1.1], [-1.21, 1.09]], "sila": 0.7},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[1.7, 1.04], [1.38, 0.9], [0.95, 0.87]], "sila": 0.7},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[-1.8, 0.95], [-1.34, 0.83], [-0.89, 0.82]], "sila": 0.7},
++    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[1.7, 1.16], [1.35, 1.04], [0.9, 1.02]], "sila": 0.7},
++    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[-1.61, 1.09], [-1.38, 0.95], [-0.96, 0.91]], "sila": 0.7},
++    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[0.35, 1.02], [0.7, 0.91], [1.1, 0.9]], "sila": 0.7},
++    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[-0.43, 1.11], [-0.67, 0.99], [-1.05, 0.96]], "sila": 0.7},
++    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[0.35, 1.86], [0.7, 1.72], [1.1, 1.7]], "sila": 0.7},
++    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[-0.27, 1.9], [-0.73, 1.78], [-1.14, 1.78]], "sila": 0.7},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[0.35, 0.27], [0.7, 0.16], [1.15, 0.15]], "sila": 0.7},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[-0.27, 0.34], [-0.74, 0.25], [-1.19, 0.26]], "sila": 0.7},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[1.7, 0.2], [1.38, 0.1], [1.0, 0.08]], "sila": 0.7},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[-1.76, 0.28], [-1.35, 0.2], [-0.96, 0.2]], "sila": 0.7},
++    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[0.35, 0.27], [0.7, 0.16], [1.15, 0.15]], "sila": 0.7},
++    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[-0.44, 0.39], [-0.67, 0.26], [-1.09, 0.23]], "sila": 0.7},
++    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[1.7, 0.2], [1.38, 0.1], [1.0, 0.08]], "sila": 0.7},
++    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[-1.62, 0.28], [-1.41, 0.17], [-1.05, 0.13]], "sila": 0.7}
+   ]
+ }
+diff --git a/tools/blender/garments/shoes.py b/tools/blender/garments/shoes.py
+index 086cb8b29..f1440a6f1 100644
+--- a/tools/blender/garments/shoes.py
++++ b/tools/blender/garments/shoes.py
+@@ -11,9 +11,10 @@ from panels import Element, four, from_edges, placed
+ from pieces import net, outward
+ from wearcut import cleared, rims
+ 
+-# The welt seen from above on a boot from the toe's tip (0) to the heel (1): (along, inner side, outer side) in mm from the line through the ankle's and the toes' joints.
+-WELT = ((0, 0, 0), (.012, -14, 16), (.045, -26, 29), (.10, -36, 40), (.18, -43, 49), (.27, -45, 53), (.36, -45, 54), (.50, -41, 49), (.64, -38, 44), (.78, -38, 41), (.90, -35, 37), (.97, -22, 23), (1, 0, 0))
+-ALONG = 0, .009, .045, .10, .18, .32, .56, .70, .82, .93, .985, 1  # how far along the boot the columns stand: round the toe each turns by the same angle, or its tip looks cut off
++# The welt from above, its points from the toe's middle (0) to the heel's (1), one a column: mm along a boot 270 long, and mm aside from the line through the ankle's and the toes'
++# joints. Both ends are flat for 21 mm and turn into the sides in four steps of about 20 degrees: with a point in the middle the toe looked like a roof.
++OUTER = (0, 0), (0, 10.5), (5.2, 24.9), (15.0, 36.6), (28.3, 44.2), (84, 53.5), (178, 44.5), (243.3, 39.5), (255.7, 33.4), (265.0, 23.3), (270, 10.5), (270, 0)
++INNER = (0, 0), (0, -10.5), (4.2, -22.1), (12.2, -31.6), (22.9, -37.8), (84, -45.5), (178, -38), (247.5, -35.0), (257.9, -29.9), (265.8, -21.3), (270, -10.5), (270, 0)
+ # A column's way from the welt to the shaft: (row's height over the ground in mm, the share of the way inwards) over the toes and at the heel.
+ TOE = ((17, 0), (29, -.012), (38, .012), (44, .055), (49, .15), (56, .36), (67, .62), (84, .87), (110, .96), (136, .99), (146, 1))
+ HEEL = ((23, 0), (36, -.08), (50, .01), (64, .16), (78, .36), (92, .54), (104, .68), (116, .80), (128, .90), (138, .97), (146, 1))
+@@ -26,26 +27,11 @@ WAIST = .42, .64  # the shares of the length between which the slab climbs from
+ 
+ 
+ def outline(columns, long):
+-    """(x, z) of the welt round the foot, from the toe by the outer side to the heel and back; the points lie closest at the toe and the heel."""
+-    a = np.array(WELT, float)
+-    half = columns // 2
+-    k = np.interp(np.arange(half + 1) / half, np.linspace(0, 1, len(ALONG)), ALONG)
+-    dense = np.linspace(0, 1, 400)
+-    side = lambda i: np.interp(k, dense, softened(np.interp(dense, a[:, 0], a[:, i]), dense))
+-    outer, inner = side(2), side(1)
+-    outer[[0, -1]] = inner[[0, -1]] = 0
+-    x = np.concatenate([outer, inner[1:-1][::-1]]) / 1000
+-    z = np.concatenate([k, k[1:-1][::-1]]) * long
+-    return x, z
+-
+-
+-def softened(v, dense):
+-    """The welt's straight pieces as a curve, round at both ends."""
+-    w = v.copy()
+-    for _ in range(60):
+-        w[1:-1] = .25 * w[:-2] + .5 * w[1:-1] + .25 * w[2:]
+-    end = np.minimum(dense, 1 - dense)
+-    return w * np.clip(end / .05, 0, 1) ** .3
++    """(x, z) of the welt round the foot, from the toe by the outer side to the heel and back."""
++    if columns != 2 * (len(OUTER) - 1):
++        raise ValueError(f'rant ma {2 * (len(OUTER) - 1)} punkty, karta chce {columns} kolumn')
++    z, x = np.array([*OUTER, *INNER[-2:0:-1]], float).T / 1000
++    return x, z * long / (OUTER[-1][0] / 1000)
+ 
+ 
+ def last(at, card, ground):
+@@ -164,10 +150,13 @@ def sole(name, element, x, z, lift, along, at, bones):
+     n = placed(p, t)
+     t = outward(p, t, np.concatenate([(p[:-m] - mean) * [1, 0, 1] + [0, .01, 0], np.tile([0, -1.0, 0], (m, 1))]))
+     n = placed(p, t)
+-    # the heel's block: the welt's points behind its breast, straight down to the floor, over the slab's wall so that the two are one
++    # the heel's block: the welt behind its breast, straight down to the floor, over the slab's wall so that the two are one
+     back = np.flatnonzero(along > 1 - breast)
+-    walk = q[back] + side[back] * (out + .0008)
+-    c = len(back)
++    walk = q + side * (out + .0008)
++    first, last_ = back[0], back[-1]  # and on both sides the place of the breast itself, between two of the welt's points
++    front = [walk[a] + (walk[b] - walk[a]) * (1 - breast - along[a]) / (along[b] - along[a]) for a, b in ((first - 1, first), ((last_ + 1) % m, last_))]
++    walk = np.array([front[0], *walk[back], front[1]])
++    c = len(walk)
+     block = np.concatenate([np.column_stack([walk[:, 0], np.full(c, ground + heel - .0025), walk[:, 1]]), np.column_stack([walk[:, 0], np.full(c, ground), walk[:, 1]])])
+     wall = net(2, c, True)
+     floor = np.array([[0, i, i + 1] for i in range(1, c - 1)]) + c
