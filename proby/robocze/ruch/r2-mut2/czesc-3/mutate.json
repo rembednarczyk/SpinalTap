@@ -1,0 +1,868 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "6c3b769680dff74878027036cba220d7054a3def",
+ "baseline": {
+  "files": 12,
+  "tests": 430,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "DOWN_BY ×0,5",
+   "file": "packages/engine/src/renderer/clips/full-lean.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 414,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > wstawanie-ogluszony: every joint where it was looked over: AssertionError: R_Hand, picture 50: expected 80 to be less than or equal to 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 53,
+   "tests": [
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts"
+   ],
+   "key": "b1a97201768a9f1d",
+   "auto": {
+    "constant": "DOWN_BY",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "body-now.ts:123 działanie",
+   "file": "packages/engine/src/renderer/body-now.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 137,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > chod: every joint where it was looked over: AssertionError: L_Little3, picture 50: expected 358 to be less than or equal to 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts"
+   ],
+   "key": "0821b57757173c3a"
+  },
+  {
+   "name": "body-now.ts:154 argument",
+   "file": "packages/engine/src/renderer/body-now.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 137,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > bieg: every joint where it was looked over: AssertionError: L_Little3, picture 15: expected 4 to be less than or equal to 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts"
+   ],
+   "key": "57a315e503a0a2d0"
+  },
+  {
+   "name": "full-feet.ts:162 działanie",
+   "file": "packages/engine/src/renderer/clips/full-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 137,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > bieg: every joint where it was looked over: AssertionError: R_LowerLeg, picture 35: expected 34 to be less than or equal to 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts"
+   ],
+   "key": "664cb82d7a5bbc33"
+  },
+  {
+   "name": "full-lean.ts:140 argument",
+   "file": "packages/engine/src/renderer/clips/full-lean.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 137,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > wstawanie-ogluszony: every joint where it was looked over: AssertionError: R_Hand, picture 45: expected 79 to be less than or equal to 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts"
+   ],
+   "key": "2bf4cc95f979ff86"
+  },
+  {
+   "name": "full-lean.ts:171 warunek",
+   "file": "packages/engine/src/renderer/clips/full-lean.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 137,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > wstawanie-ogluszony: every joint where it was looked over: AssertionError: R_LowerArm, picture 40: expected 45 to be less than or equal to 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts"
+   ],
+   "key": "bed6e27a85f370f1"
+  },
+  {
+   "name": "full-lean.ts:199 warunek",
+   "file": "packages/engine/src/renderer/clips/full-lean.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 137,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > wstawanie-ogluszony: every joint where it was looked over: AssertionError: L_LowerLeg, picture 30: expected 197 to be less than or equal to 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts"
+   ],
+   "key": "c80d3080eaa3699d"
+  },
+  {
+   "name": "gait-uppers.ts:27 warunek",
+   "file": "packages/engine/src/renderer/clips/gait-uppers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 303,
+    "failedFiles": [
+     "packages/engine/test/arm-clip.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-clip.test.ts > the cast by the gait's clip ganger: no hand is in the body in any sixtieth of a second of a stride of the walk: AssertionError: expected 0.003990349726491383 to be less than 0.001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts"
+   ],
+   "key": "48777d6523242e46"
+  },
+  {
+   "name": "upper-clips.ts:83 warunek",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 137,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > chod: every joint where it was looked over: AssertionError: L_Little3, picture 45: expected 45 to be less than or equal to 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts"
+   ],
+   "key": "bda97582f3ff7a83"
+  },
+  {
+   "name": "model-apron.ts:125 warunek 2",
+   "file": "packages/engine/src/renderer/model-apron.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 361,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the clothes of a look a vest and an apron give way as the top they are cut of, a long skirt too: AssertionError: sachiko: expected 0.999999962747097 to be greater than or equal to 1.999"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 47,
+   "tests": [
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts"
+   ],
+   "key": "d9c968b63c402b10"
+  },
+  {
+   "name": "upper-fit.ts:90 warunek",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 123,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts",
+     "packages/engine/test/arm-clip.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > chod: every joint where it was looked over: AssertionError: L_Little3, picture 10: expected 16 to be less than or equal to 3",
+     "packages/engine/test/arm-clip.test.ts > the cast by the gait's clip seki: no hand is in the body in any sixtieth of a second of a stride of the walk: AssertionError: expected 0.005180180182635121 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts"
+   ],
+   "key": "3edcc70b8942d94f"
+  },
+  {
+   "name": "upper-fit.ts:110 warunek",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 123,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > chod: every joint where it was looked over: AssertionError: L_Little3, picture 20: expected 6 to be less than or equal to 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts"
+   ],
+   "key": "212858040cf70a35"
+  },
+  {
+   "name": "upper-fit.ts:142 argument 2",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 164,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure ume holds them out by 4 degrees in a walk and -2.9 in a run: AssertionError: expected [ 4, -2.3 ] to deeply equal [ 4, -2.9 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts"
+   ],
+   "key": "ff862950b38814b9"
+  },
+  {
+   "name": "upper-fit.ts:215 warunek 2",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 123,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > chod: every joint where it was looked over: AssertionError: L_Little3, picture 10: expected 11 to be less than or equal to 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts"
+   ],
+   "key": "983e9aa8a5453db9"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "",
+  "mutacje": [
+   {
+    "nazwa": "DOWN_BY ×0,5",
+    "plik": "packages/engine/src/renderer/clips/full-lean.ts",
+    "tekst": "const DOWN_BY = 0.6;",
+    "zamiana": "const DOWN_BY = 0.3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/arm-load.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts"
+    ],
+    "auto": {
+     "constant": "DOWN_BY",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "body-now.ts:123 działanie",
+    "plik": "packages/engine/src/renderer/body-now.ts",
+    "tekst": "  q[1] = w * p.y - x * p.z + y * p.w + z * p.x;",
+    "zamiana": "  q[1] = w / p.y - x * p.z + y * p.w + z * p.x;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/arm-load.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/body-now.ts:123 * → /",
+     "symbol": "underPelvis"
+    }
+   },
+   {
+    "nazwa": "body-now.ts:154 argument",
+    "plik": "packages/engine/src/renderer/body-now.ts",
+    "tekst": "  readLeg(legs[0], rig.legL, skirt?.[0], long, size, pelvis);",
+    "zamiana": "  readLeg(legs[0], rig.legL, skirt?.[0], 0, size, pelvis);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/arm-load.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/body-now.ts:154 long → 0",
+     "symbol": "readBody"
+    }
+   },
+   {
+    "nazwa": "full-feet.ts:162 działanie",
+    "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+    "tekst": "  return want + w * (s.by + rise - want);",
+    "zamiana": "  return want - w * (s.by + rise - want);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/arm-load.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/full-feet.ts:162 + → -",
+     "symbol": "evenly"
+    }
+   },
+   {
+    "nazwa": "full-lean.ts:140 argument",
+    "plik": "packages/engine/src/renderer/clips/full-lean.ts",
+    "tekst": "  for (const side of SIDES) settle(shown, side, smooth(Math.min(shows, Math.max(...lean.body))));",
+    "zamiana": "  for (const side of SIDES) settle(shown, 0, smooth(Math.min(shows, Math.max(...lean.body))));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/arm-load.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/full-lean.ts:140 side → 0",
+     "symbol": "fullHands"
+    }
+   },
+   {
+    "nazwa": "full-lean.ts:171 warunek",
+    "plik": "packages/engine/src/renderer/clips/full-lean.ts",
+    "tekst": "      const peels = arm.bore ? smooth((PEEL[0] - weight[side]!) / (PEEL[0] - PEEL[1])) : 0;",
+    "zamiana": "      const peels = true ? smooth((PEEL[0] - weight[side]!) / (PEEL[0] - PEEL[1])) : 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/arm-load.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/full-lean.ts:171 arm.bore → true",
+     "symbol": "fullHands"
+    }
+   },
+   {
+    "nazwa": "full-lean.ts:199 warunek",
+    "plik": "packages/engine/src/renderer/clips/full-lean.ts",
+    "tekst": "heldBack(rig) === \"now\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/arm-load.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/full-lean.ts:199 heldBack(rig) === \"now\" → true",
+     "symbol": "plantFull"
+    }
+   },
+   {
+    "nazwa": "gait-uppers.ts:27 warunek",
+    "plik": "packages/engine/src/renderer/clips/gait-uppers.ts",
+    "tekst": "!rig.full",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/arm-load.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/gait-uppers.ts:27 !rig.full → false",
+     "symbol": "stepsWhole"
+    }
+   },
+   {
+    "nazwa": "upper-clips.ts:83 warunek",
+    "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+    "tekst": "  return full ? fullArm(full, side, along) : along;",
+    "zamiana": "  return false ? fullArm(full, side, along) : along;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/arm-load.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/upper-clips.ts:83 full → false",
+     "symbol": "gaitArm"
+    }
+   },
+   {
+    "nazwa": "model-apron.ts:125 warunek 2",
+    "plik": "packages/engine/src/renderer/model-apron.ts",
+    "tekst": "    if (!data || gives) return [k, data] as const;",
+    "zamiana": "    if (!data || false) return [k, data] as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/arm-load.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/model-apron.ts:125 gives → false",
+     "symbol": "writerOf"
+    }
+   },
+   {
+    "nazwa": "upper-fit.ts:90 warunek",
+    "plik": "packages/engine/src/renderer/upper-fit.ts",
+    "tekst": "  if (whole) shoulder.copyFrom(shoulderJoint(rig, whole, side, chest));",
+    "zamiana": "  if (false) shoulder.copyFrom(shoulderJoint(rig, whole, side, chest));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/arm-load.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/upper-fit.ts:90 whole → false",
+     "symbol": "placeArm"
+    }
+   },
+   {
+    "nazwa": "upper-fit.ts:110 warunek",
+    "plik": "packages/engine/src/renderer/upper-fit.ts",
+    "tekst": "    if (trunk) p.subtractInPlace(seat).applyRotationQuaternionInPlace(Quaternion.InverseToRef(trunk.pelvis, undo)).addInPlace(seat);",
+    "zamiana": "    if (false) p.subtractInPlace(seat).applyRotationQuaternionInPlace(Quaternion.InverseToRef(trunk.pelvis, undo)).addInPlace(seat);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/arm-load.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/upper-fit.ts:110 trunk → false",
+     "symbol": "lackOf"
+    }
+   },
+   {
+    "nazwa": "upper-fit.ts:142 argument 2",
+    "plik": "packages/engine/src/renderer/upper-fit.ts",
+    "tekst": "body.look.stoop",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/arm-load.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/upper-fit.ts:142 body.look.stoop → 0",
+     "symbol": "fitOf"
+    }
+   },
+   {
+    "nazwa": "upper-fit.ts:215 warunek 2",
+    "plik": "packages/engine/src/renderer/upper-fit.ts",
+    "tekst": "  if (rig.full) retarget.readWhole();",
+    "zamiana": "  if (false) retarget.readWhole();",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/arm-load.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/upper-fit.ts:215 rig.full → false",
+     "symbol": "fitUpper"
+    }
+   }
+  ]
+ }
+}

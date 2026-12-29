@@ -1,17 +1,19 @@
 **Co widać:** barki, plecy, dłonie i stopy Seki idą jak w oryginalnych animacjach. Głębiej ugina kolana, więc głowa jest średnio o 11,5 cm niżej w biegu i 6 cm niżej w chodzie (`ruch/seki/obsada-seki.json`). Wstając, opiera się na płaskiej dłoni. `?ruch=dawny` pokazuje stary ruch.
 
-**Bez zmian:** reszta ruchów Seki bit w bit (`full-motion.test.ts`); Kaito i Mei do 2 mm, ten sam test przechodzi na plikach z main (`ruch/seki/dowod-reszta2.log`).
+**Bez zmian:** reszta ruchów Seki bit w bit (`full-motion.test.ts`), Kaito i Mei do 2 mm.
 
-**Poprawki po ocenie obrazu:** jedno wzniesienie głowy na krok biegu; po powaleniu głowa najwyżej ok. 10 cm niżej niż w oryginale zamiast 21; po ogłuszeniu dłonie szerzej.
+**Poprawione po kontroli:**
+- kucnięcie w marszu 3,5 m/s: biodra do 5,5 cm na klatkę przy 60 kl./s zamiast skoku o 13-21 cm (dawny ruch 5,4; `ruch/r2-kuc2.json`);
+- ręce nie wchodzą w kurtki i kamizelki: odstawienie liczone z prawdziwego barku i miednicy;
+- płyta kamizelki kuloodpornej wisi na klatce, nie na obojczykach; w biegu klatka przebijała ją do 8,5 mm, teraz wcale;
+- drugie ogłuszenie w trakcie wstawania nie przesuwa bioder (G-2237).
 
-**Naprawione w domknięciu:** dłoń po powaleniu odrywała się od razu przy 45 kl./s i więcej; po ogłuszeniu miednica skakała o 6,3 cm na klatkę; dwa cykle importów.
+Progów nie zmieniono. Przeliczone są trzy zapisy pomiarów Seki, w których ręce stoją teraz inaczej: `ustawienie.json` (do 21 mm), `wiernosc.json` (do 2,1 stopnia), `upper-fit.test.ts`.
 
-**Migawka:** `rynek-marsz.png` podmieniona i obejrzana, zmieniła się tylko Seki.
+**Koszt** na Seki, mediana: bieg 152 na 328 µs, chód 240 na 467 µs (`ruch/r2-koszt.json`).
 
-**Koszt** na Seki, mediana, obciążona maszyna: bieg 345 na 550 µs, chód 466 na 647 µs (`ruch/seki/koszt.json`). Klipy 51,5 kB.
+**Sprawdzone:** @@
 
-**Sprawdzone:** `pnpm gates` zielone (`ruch-gates4`). Mutacje: 100 ze 117 wykrytych (`ruch/seki/mut4`). Z 17 pozostałych 13 to narzędzia filmu i pomiaru, 3 to kod przeniesiony bez zmian z `model-rig.ts`, 1 nic nie zmienia.
+**Nie sprawdzono:** telefon, pozostałe migawki (sprawdzi je CI). Zostaje: śmierć w podparciu obraca dłoń o ok. 91 stopni w jednej klatce, trafienie w połowie przewrotu szyję o 54-63.
 
-**Nie sprawdzono:** telefon; pozostałe migawki (sprawdzi je CI). Zasięg ciosu bez zmian (G-2116).
-
-Zrzuty: `ruch/seki/ark-koniec.png`, film: `ruch/seki/film-koniec.mp4`.
+Arkusz: `ruch/r2-ark.png`, film: `ruch/seki/film-koniec.mp4`.
