@@ -52,7 +52,7 @@ describe("the pull request's run that stands for a merge", () => {
   });
 
   it("is told by the whole base at the end of the title", () => {
-    expect(onBase([{ id: 1, title: `on base ${BASE} of old (#1) on base abc` }, { id: 2, title: `x on base ${BASE}` }], BASE)).toEqual([2]);
+    expect(onBase([{ id: 1, title: `fix on base ${BASE} of old (#1) on base abc` }, { id: 2, title: `x on base ${BASE}` }], BASE)).toEqual([2]);
     expect(onBase([{ id: 1, title: "x on base " }], "")).toEqual([]);
   });
 });
