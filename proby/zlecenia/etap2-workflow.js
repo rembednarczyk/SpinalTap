@@ -28,7 +28,9 @@ for (let n = 1; n <= 3; n++) {
   r = await szkic(n + 1, `Obraz istnieje; popraw to, co wskazała ocena, nic ponad to: ${JSON.stringify(o)}.`)
 }
 log('Obraz przyjęty, teraz testy raz')
-const domknij = (x) => praca(`Etap DOMKNIĘCIE. ${ZAKRES} Worktree ${W}. ${RES} Obraz jest przyjęty i ma się nie zmienić. ${x} Zrób raz: testy progów z obu stron i miejsc podłączenia, plik mutacji docs/mutacje/${a.mutacje}.json, mutacje według ${S}/mutacje-ci.md (przeczytaj najpierw), pnpm gates, pomiary kosztu z briefu, opis ${S}/${a.opis}, wiersz w ADR-ze, changelog.d. Nie kończ, dopóki każda bramka nie da wyniku.`, { label: 'domknięcie', phase: 'Domknięcie', agentType: autor })
-let d = await domknij('')
+const domknij = (x) => praca(`Etap DOMKNIĘCIE. ${ZAKRES} Worktree ${W}. ${RES} Obraz jest przyjęty. ${x} Zrób raz: testy progów z obu stron i miejsc podłączenia, plik mutacji docs/mutacje/${a.mutacje}.json, mutacje według ${S}/mutacje-ci.md (przeczytaj najpierw), pnpm gates, pomiary kosztu z briefu, opis ${S}/${a.opis}, wiersz w ADR-ze, changelog.d. Nie kończ, dopóki każda bramka nie da wyniku.`, { label: 'domknięcie', phase: 'Domknięcie', agentType: autor })
+// Uwagi przyjętej oceny idą do domknięcia (29.12): bez tego drobne wady zostawały w obrazie.
+const uwagi = `Najpierw, w jednym podejściu i przed testami, popraw uwagi oceny, które mają propozycję poprawki w zakresie tej porcji (bez „inny etap”, „bez poprawki”, „bez wpływu”); trzymaj limity światła, trójkątów i pamięci. Zrób jeden przebieg zdjęć tych samych kadrów, obejrzyj je i zapisz ${K}/ark-koniec.png (wzór | przyjęty | po poprawkach). Gdy poprawka pogarsza obraz albo nie mieści się w limicie, cofnij ją i napisz to w raporcie. Uwagi: ${JSON.stringify(o.wady)}${a.dodatek ? ` Od orkiestratora: ${a.dodatek}` : ''} Poza tymi uwagami obraz ma się nie zmienić.`
+let d = await domknij(uwagi)
 // Kontrola kodu: osobny przebieg paczka-workflow.js krok „kontrola”, równolegle z CI (decyzja 28.12).
 return { id: a.id, r, o, d }

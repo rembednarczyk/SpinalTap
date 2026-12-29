@@ -1,0 +1,196 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "ecd9108558dc02c2ffebfa17dd270e2d9c84796f",
+ "baseline": {
+  "files": 7,
+  "tests": 159,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zwykła tablica bez światła przy ścianie",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 110,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game lights the street in the plate's colour as strongly as a plate, from where the old one hung, and the wall right by it with 0.15 of a plate's: AssertionError: expected { x: 317.625, y: 5.14, …(6) } to deeply equal { x: 317.625, y: 5.14, …(6) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "04cc6ec95e0edab3"
+  },
+  {
+   "name": "światło okien każdego domu liczone dalej",
+   "file": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 110,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the bar's front as the city draws it lights the street from the windows where they are drawn, counted on past the door with the aquarium as with the fronts of 2077: AssertionError: expected [ { x: 305.7, …(8) }, …(7) ] to deeply equal [ { x: 305.7, …(8) }, …(7) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "637bf40dc1766cf1"
+  },
+  {
+   "name": "światło każdej tablicy opuszczone",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 110,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game keeps the pink pool on the paving before the bar as it was under the old plate, in the player's game and in the full look alike; the clinic's light stays by its sign: AssertionError: expected 1.38 to be close to 3.4, received difference is 2.02, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "48e43f20800914be"
+  },
+  {
+   "name": "światło tablicy bliżej ściany",
+   "file": "packages/engine/src/renderer/props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/neon-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sign.test.ts > a neon sign with a label (G-979) has its light 1.2 m before its face, whichever way it looks, as high as its middle or as far under it as asked: AssertionError: expected [ [ 10.833333, 3, 20 ], …(3) ] to deeply equal [ [ 11.2, 3, 20 ], …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "ac26ac75a43c4cd8"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Neon Koi (ADR-0143 P4): ściana i okna akwarium, futryna drzwi, jasność w nocy i w dzień, odbicie wody na bruku, ruch i głębia karpi, zegar, tablica banku, szyld z falą: litery, opaski, karp, światło i miejsce, warunki wyglądu, okna na siatce miasta z elewacjami i bez, wysokość światła szyldu",
+  "mutacje": [
+   {
+    "nazwa": "zwykła tablica bez światła przy ścianie",
+    "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+    "tekst": "light.close ?? 1",
+    "zamiana": "light.close ?? 0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "światło okien każdego domu liczone dalej",
+    "plik": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+    "tekst": "(cityLook.rooms && pondHouse(f))",
+    "zamiana": "cityLook.rooms",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "światło każdej tablicy opuszczone",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "isKoiSign(view) ? KOI_LIGHT_DOWN : 0",
+    "zamiana": "KOI_LIGHT_DOWN",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "światło tablicy bliżej ściany",
+    "plik": "packages/engine/src/renderer/props.ts",
+    "tekst": "x: at.x + out.x * 1.2, y: at.y - lightDown",
+    "zamiana": "x: at.x + out.x / 1.2, y: at.y - lightDown",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/koi-sign.test.ts"
+    ]
+   }
+  ]
+ }
+}

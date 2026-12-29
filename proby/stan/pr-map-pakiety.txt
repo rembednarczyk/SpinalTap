@@ -1,2 +1,1 @@
-2171|interfejs|pr-interfejs.md
 2173|koi|pr-koi-witryna.md

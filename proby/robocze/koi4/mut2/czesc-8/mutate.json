@@ -1,0 +1,198 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "ecd9108558dc02c2ffebfa17dd270e2d9c84796f",
+ "baseline": {
+  "files": 7,
+  "tests": 159,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "miasto z bliska nie mówi, że okna pokazują wnętrza",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the bar's front as the city draws it has water in the bar's three windows alone, none in the bank's, and a dark frame over the door: okna, high, map-near: AssertionError: expected [ +0, +0, +0, +0, +0, +0, +0, …(55) ] to deeply equal [ +0, +0, +0, +0, +0, +0, +0, …(55) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "b3d4ad1c340db6c7"
+  },
+  {
+   "name": "siatka bez znaku akwarium",
+   "file": "packages/engine/src/renderer/mapcity/facade-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the bar's front as the city draws it has water in the bar's three windows alone, none in the bank's, and a dark frame over the door: okna, high, map-far: AssertionError: expected [ 'pane', 'pane', 'pane', …(59) ] to deeply equal [ +0, +0, +0, +0, +0, +0, +0, …(55) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "fb2c3c2618cd0c00"
+  },
+  {
+   "name": "poręcz balkonu na telefonie z wierzchem",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 30,
+    "failedFiles": [
+     "packages/engine/test/facade2077.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077.test.ts > the fronts' share of the mesh and the light (ADR-0143, P3a) keeps a building to 2 500 triangles, the fourteen to 18 000 and 36 000 vertices, the phone's to 2 500: AssertionError: expected 2503 to be less than 2500"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/facade2077.test.ts"
+   ],
+   "key": "69e2f3636db8d37f"
+  },
+  {
+   "name": "koi-sign.ts:75 działanie 2",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 159,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game lights the street in the plate's colour as strongly as a plate, from where the old one hung, and the wall right by it with 0.15 of a plate's: AssertionError: expected { position: { x: 315, …(2) }, …(3) } to deeply equal { position: { x: 315, …(2) }, …(3) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "474ffb0cce61a1d3"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Neon Koi (ADR-0143 P4): ściana i okna akwarium, futryna drzwi, jasność w nocy i w dzień, odbicie wody na bruku, ruch i głębia karpi, zegar, tablica banku, szyld z falą: litery, opaski, karp, światło i miejsce, warunki wyglądu, okna na siatce miasta z elewacjami i bez, wysokość światła szyldu",
+  "mutacje": [
+   {
+    "nazwa": "miasto z bliska nie mówi, że okna pokazują wnętrza",
+    "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+    "tekst": "cell.fronts?.built, neons, rooms);",
+    "zamiana": "cell.fronts?.built, neons);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "siatka bez znaku akwarium",
+    "plik": "packages/engine/src/renderer/mapcity/facade-plan.ts",
+    "tekst": "const meta = frameWallMeta(f, w);",
+    "zamiana": "const meta = frameWallMeta(f, w, false);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poręcz balkonu na telefonie z wierzchem",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts",
+    "tekst": "out - 0.02, colors.light, { from: out - 0.05, faces: \"\" }",
+    "zamiana": "out - 0.02, colors.light, { from: out - 0.05, faces: \"t\" }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077.test.ts"
+    ]
+   },
+   {
+    "nazwa": "koi-sign.ts:75 działanie 2",
+    "plik": "packages/engine/src/renderer/koi-sign.ts",
+    "tekst": "    light: { position: { x: at.x, y: at.y - KOI_LIGHT_DOWN, z: at.z + 1.2 }, color: v.color, range: 11, intensity: 0.55, close: CLOSE },",
+    "zamiana": "    light: { position: { x: at.x, y: at.y - KOI_LIGHT_DOWN, z: at.z - 1.2 }, color: v.color, range: 11, intensity: 0.55, close: CLOSE },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/koi-sign.ts:75 + → -",
+     "symbol": "buildKoiSign"
+    }
+   }
+  ]
+ }
+}
