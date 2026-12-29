@@ -1,0 +1,230 @@
+{
+ "opis": "G-2248: krótsze testy dalej łapią to, co łapały (mutacje z tulow-z-klipow.json z testami arm-clip*), i podział części",
+ "testy": [],
+ "mutacje": [
+  {
+   "nazwa": "upper-clips ręce mimo zajętych",
+   "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "tekst": "const free = armsFree(rig);",
+   "zamiana": "const free = 1;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/arm-clip.test.ts"
+   ]
+  },
+  {
+   "nazwa": "upper-clips ręce mimo rany",
+   "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "tekst": " * (1 - limpOf(rig.hurt ?? 0))",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/arm-clip.test.ts"
+   ]
+  },
+  {
+   "nazwa": "upper-clips tyłem klip",
+   "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "tekst": " * free * (1 - limpOf(rig.hurt ?? 0)) * f.share",
+   "zamiana": " * free * (1 - limpOf(rig.hurt ?? 0))",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/arm-clip.test.ts"
+   ]
+  },
+  {
+   "nazwa": "arm-clear stary kod mimo klipu",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const left = 1 - upperShown(rig);",
+   "zamiana": "const left = 1;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/arm-clip.test.ts"
+   ]
+  },
+  {
+   "nazwa": "death-clips tułów zostaje skręcony po śmierci w biegu",
+   "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+   "tekst": "  dropUpper(rig, dt);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/arm-clip.test.ts"
+   ]
+  },
+  {
+   "nazwa": "upper-clips puszczenie przy śmierci w dół",
+   "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "tekst": "follow(s.chest, 0, dt * EASE)]",
+   "zamiana": "follow(s.chest, 0, dt * EASE * 0.5)]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/arm-clip.test.ts"
+   ]
+  },
+  {
+   "nazwa": "upper-clips puszczenie przy śmierci w górę",
+   "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "tekst": "follow(s.chest, 0, dt * EASE)]",
+   "zamiana": "follow(s.chest, 0, dt * EASE * 3)]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/arm-clip.test.ts"
+   ]
+  },
+  {
+   "nazwa": "upper-clips ręce zostają klipem po śmierci",
+   "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "tekst": "[follow(s.w, 0, dt * EASE), ",
+   "zamiana": "[s.w, ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/arm-clip.test.ts"
+   ]
+  },
+  {
+   "nazwa": "upper-fit ręce wszystkich dopasowane na klipie mężczyzn",
+   "plik": "packages/engine/src/renderer/upper-fit.ts",
+   "tekst": "const mix = legWeights(0, run, 0, rig.masculine ?? false);",
+   "zamiana": "const mix = legWeights(0, run, 0, true);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/arm-clip.test.ts"
+   ]
+  },
+  {
+   "nazwa": "upper-fit ręce wszystkich dopasowane na klipie kobiet: znana wada trójki znika",
+   "plik": "packages/engine/src/renderer/upper-fit.ts",
+   "tekst": "const mix = legWeights(0, run, 0, rig.masculine ?? false);",
+   "zamiana": "const mix = legWeights(0, run, 0, false);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/arm-clip.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bloki w kolejności Vitest",
+   "plik": "tools/test-time/src/sequencer.ts",
+   "tekst": "blocks.sort((a, b) => b.longest - a.longest)",
+   "zamiana": "blocks",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/test-time/test/sequencer.test.ts"
+   ]
+  },
+  {
+   "nazwa": "najdłuższy nie z przodu",
+   "plik": "tools/test-time/src/sequencer.ts",
+   "tekst": "[longest, ...block.filter((spec) => spec !== longest)]",
+   "zamiana": "block",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/test-time/test/sequencer.test.ts"
+   ]
+  },
+  {
+   "nazwa": "limit pliku w dół",
+   "plik": "tools/test-time/src/split.ts",
+   "tekst": "FILE_MAX_MS = 240_000",
+   "zamiana": "FILE_MAX_MS = 120_000",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/test-time/test/split.test.ts"
+   ]
+  },
+  {
+   "nazwa": "limit pliku w górę",
+   "plik": "tools/test-time/src/split.ts",
+   "tekst": "FILE_MAX_MS = 240_000",
+   "zamiana": "FILE_MAX_MS = 720_000",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/test-time/test/split.test.ts"
+   ]
+  },
+  {
+   "nazwa": "robotników mniej",
+   "plik": "tools/test-time/src/split.ts",
+   "tekst": "WORKERS = 3",
+   "zamiana": "WORKERS = 2",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/split.test.ts"
+   ]
+  },
+  {
+   "nazwa": "robotników więcej",
+   "plik": "tools/test-time/src/split.ts",
+   "tekst": "WORKERS = 3",
+   "zamiana": "WORKERS = 4",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/split.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pokrycie zawsze",
+   "plik": "tools/test-time/src/coverage.ts",
+   "tekst": "!== \"off\"",
+   "zamiana": "!== \"nigdy\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/test-time/test/coverage.test.ts"
+   ]
+  },
+  {
+   "nazwa": "engine z pokryciem",
+   "plik": "vitest.config.ts",
+   "tekst": "PLAIN = { SEKI_COVERAGE: \"off\" }",
+   "zamiana": "PLAIN = { SEKI_COVERAGE: \"on\" }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/test-time/test/coverage.test.ts"
+   ]
+  },
+  {
+   "nazwa": "sim bez pokrycia",
+   "plik": "vitest.config.ts",
+   "tekst": "name: \"shared\", include: SHARED,",
+   "zamiana": "name: \"shared\", include: SHARED, env: PLAIN,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/test-time/test/coverage.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szukanie nie dalej niż od trójkąta startu",
+   "plik": "tools/character-preview/src/measure/surface.ts",
+   "tekst": "* (1 + 1e-9) + 1e-18",
+   "zamiana": "* 0.999",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/character-preview/test/measure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krawędź otwarta przy dwóch bokach",
+   "plik": "tools/character-preview/src/measure/surface.ts",
+   "tekst": "return sides === 1;",
+   "zamiana": "return sides === 2;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/character-preview/test/measure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "róg bez kątów",
+   "plik": "tools/character-preview/src/measure/surface.ts",
+   "tekst": "byAngle ? this.angleAt(t, i % 3) : 1",
+   "zamiana": "1",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/arm-clip.test.ts",
+    "tools/character-preview/test/measure.test.ts"
+   ]
+  }
+ ]
+}
