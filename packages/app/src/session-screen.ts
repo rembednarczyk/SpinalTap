@@ -23,7 +23,7 @@ const CLOSE: Readonly<Record<UiPartId, Shown>> = {
   },
   metro: (c) => c.metro.closeMetro(),
   wait: (c) => c.wait.closeWait(),
-  endScreen: (c) => c.endScreen.closeEndScreen(),
+  endScreen: (c) => c.endScreen.closeFailed(),
   // The one that broke the column goes, so the notice of the error is seen in it.
   toasts: (_c, ui) => patchUi(ui, { toasts: [] }),
   // Back to the game, from where the next press opens it anew.

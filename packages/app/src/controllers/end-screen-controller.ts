@@ -1,5 +1,6 @@
 import { END_SCREEN, endScreenDue, seenFlag } from "@seki/core";
 import { type EndScreenIntents, type UiStore, patchUi } from "@seki/ui";
+import type { Simulation } from "@seki/sim";
 import { endScreenVm } from "../presenters/end-screen";
 import type { Focus, SimRef } from "./shared";
 
@@ -17,6 +18,8 @@ export interface EndScreenControllerDeps {
  */
 export class EndScreenController implements EndScreenIntents {
   private open = false;
+  /** The game whose screen would not draw (`closeFailed`). */
+  private undrawn: Simulation | null = null;
 
   constructor(private readonly deps: EndScreenControllerDeps) {}
 
@@ -27,7 +30,7 @@ export class EndScreenController implements EndScreenIntents {
   /** Opens the screen when the epilogue has played and the screen has not been seen yet. */
   showIfDue(): void {
     const sim = this.deps.sim();
-    if (this.open || sim.session.dialogueActive || !endScreenDue(sim.domain)) return;
+    if (this.open || this.undrawn === sim || sim.session.dialogueActive || !endScreenDue(sim.domain)) return;
     this.open = true;
     patchUi(this.deps.ui, { endScreen: endScreenVm(sim.domain), prompt: null });
     this.deps.focus.panel();
@@ -41,6 +44,13 @@ export class EndScreenController implements EndScreenIntents {
     sim.applyPendingCommands();
     this.open = false;
     patchUi(this.deps.ui, { endScreen: null });
+    this.deps.focus.settle();
+  }
+
+  /** The screen would not draw (G-2190): not seen, so a load brings it up again, and this game goes on without it. */
+  closeFailed(): void {
+    this.undrawn = this.deps.sim();
+    this.closeSilently();
     this.deps.focus.settle();
   }
 
