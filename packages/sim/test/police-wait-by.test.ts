@@ -1,8 +1,13 @@
+import { VEHICLE_SIZE } from "@seki/core";
 import { describe, expect, it } from "vitest";
+import { type Entity, type Simulation, ground } from "../src";
+import { parkedProp } from "../src/content/parked-cars";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { goBy } from "../src/world/police-beside";
-import { type Obstacle, foldNear, poseOn } from "../src/world/police-driver";
-import { laneRoute, lanePath } from "../src/world/police-lanes";
+import { driveHeightAt } from "../src/world/drive-surface";
+import { propEntity } from "../src/world/factory";
+import { type Obstacle, foldNear, offWay, poseOn } from "../src/world/police-driver";
+import { type LanePath, laneRoute, lanePath } from "../src/world/police-lanes";
 import { embody } from "../src/systems/police-unit-body";
 import { stepStage } from "../src/systems/police-stages";
 import { overIsClear } from "../src/world/police-solids";
@@ -82,23 +87,87 @@ describe("one waiting beside a unit's way (G-2203)", () => {
     expect(goBy(carOn(path, fold + 3, 1), path, fold + 3, 0, [across], [])).toMatchObject({ over: 0, most: Infinity });
   });
 
+  it("the rest hold it as ever: one farther on driving, somebody on foot, and a parked one farther on its way", () => {
+    const her: Obstacle = { x: 4000, z: 4036, vx: 0, vz: 0, w: 0.3, l: 0.3, pass: true };
+    const driving: Obstacle = { ...waiting(-HALF_W - SEDAN.w, 38), vz: 3, yaw: 0 };
+    const wreck = { ...waiting(0.3, 33, true), pass: true };
+    for (const o of [her, driving, wreck]) expect(by([o, waiting(0.3)])).toEqual({ over: 0, most: 2, near: [o] });
+    // On the place it keeps it goes by the one waiting, up to the parked one: `gapAhead` stops it short of that.
+    expect(by([waiting(0.3)], { parked: [{ ...waiting(-1, 34), beside: 0.05 }] })).toMatchObject({ over: 0, near: [] });
+  });
+
+  /** Its controls `s` m along `path` at `v` m/s after a step of its call, `put` there what `put` puts. */
+  const stepped = (path: LanePath, s: number, v: number, put: (sim: Simulation) => void, side = 0, yaw = 0) => {
+    const sim = morningOnGrafa();
+    put(sim);
+    const ctx = ctxOf(sim);
+    const u = unitOf(0, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", s, path);
+    const body = embody(ctx, u, 0);
+    const { pos, q, vel } = carOn(path, s, v, side, yaw);
+    Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
+    stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
+    return u.input;
+  };
+  /** One waiting 5 m on along Grafa's lane, `room` m beside the unit's line. */
+  const besideGrafa = (sim: Simulation, room: number) => vehicleOn(sim, 190, { at: 27, lat: -(HALF_W + SEDAN.w + room), yaw: Math.PI });
+  /** A sedan of the map parked beside `path`, `at` m along it, `edge` m between its side and the way's line: right of it, left with `edge` < 0. */
+  const park = (sim: Simulation, path: LanePath, at: number, edge: number): void => {
+    const p = offWay(path, at, Math.sign(edge) * (Math.abs(edge) + VEHICLE_SIZE.sedan.width / 2));
+    const y = driveHeightAt(ctxOf(sim).streamer.ground, p.x, p.z);
+    sim.world.add(propEntity(990_000, parkedProp({ chunk: "test", x: p.x, y, z: p.z, yaw: Math.atan2(p.tx, p.tz), model: "sedan", tint: 0 }, y, true), "test"));
+  };
+
   it("on a call it steps so, slowly, and stops short of one on its way; on Tessen's hunt it stops short of the one beside it too", () => {
-    /** Its throttle and brake 20 m along Grafa's lane at `v` m/s, one waiting 5 m on, `room` m beside its line. */
-    const step = (room: number, v: number, hunt = false): { throttle: number; brake: number } => {
-      const sim = morningOnGrafa();
-      vehicleOn(sim, 190, { at: 27, lat: -(HALF_W + SEDAN.w + room), yaw: Math.PI });
-      if (hunt) hunted(sim, { x: 0, y: 0, z: 0 });
-      const ctx = ctxOf(sim);
-      const path = way(190);
-      const u = unitOf(0, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", 20, path);
-      const body = embody(ctx, u, 0);
-      const { pos, q, vel } = carOn(path, 20, v);
-      Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
-      stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
-      return u.input;
-    };
+    const step = (room: number, v: number, hunt = false) =>
+      stepped(way(190), 20, v, (sim) => {
+        besideGrafa(sim, room);
+        if (hunt) hunted(sim, { x: 0, y: 0, z: 0 });
+      });
     expect([step(0.3, 1.5), step(0.3, 1.5, true), step(-1.5, 1.5)].map((i) => i.throttle > 0)).toEqual([true, false, false]);
     expect([step(0.3, 5), step(0.6, 5)].map((i) => i.brake > 0)).toEqual([true, false]);
+  });
+
+  it("going by it, it stops short of somebody on foot behind it on its way, and of one driving on there", () => {
+    const on = (put?: (sim: Simulation) => void) => stepped(way(190), 20, 1.5, (sim) => {
+      besideGrafa(sim, 0.3);
+      put?.(sim);
+    });
+    const walker = (sim: Simulation): void => {
+      const p = poseOn(way(190), 25.2);
+      const g = ground(p.x, p.z, 0.05);
+      sim.world.add({ id: 9_990_002, position: { ...g }, prevPosition: { ...g }, yaw: 1, prevYaw: 1, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, body: { radius: 0.3, height: 1.7 }, health: { current: 100, max: 100 }, faction: "civilians" } as Entity);
+    };
+    const driving = (sim: Simulation): void => {
+      vehicleOn(sim, 190, { at: 27, lat: 0 }).vehicle!.v = 1.2;
+    };
+    expect([on(), on(walker), on(driving)].map((i) => i.throttle > 0)).toEqual([true, false, false]);
+  });
+
+  it("turned towards it yet, off its line, it slows down for it sooner than its way says", () => {
+    const at = (side: number, yaw: number) => stepped(way(190), 20, 3.2, (sim) => void vehicleOn(sim, 190, { at: 29, lat: -(HALF_W + SEDAN.w + 0.3), yaw: Math.PI }), side, yaw);
+    expect([at(0, 0), at(-0.5, -0.3)].map((i) => i.brake > 0)).toEqual([false, true]);
+  });
+
+  it("a parked one on the other side keeps its room as it steps by: 0.1 m over for the one waiting, not 0.2 m into the parked one", () => {
+    const at = (edge: number) => stepped(way(190), 20, 1.5, (sim) => {
+      besideGrafa(sim, 0.1);
+      park(sim, way(190), 27, edge);
+    });
+    // 0.2 m beside its line; nearer it has no room between the two.
+    expect([HALF_W + 0.2, HALF_W + 0.1].map((edge) => at(edge).throttle > 0)).toEqual([true, false]);
+  });
+
+  it("the parked ones ahead are read from the place it goes by at: by Słowikowskiego's lamp 0.1 m to its left, not 0.3 m", () => {
+    const lane = TRAFFIC_ROUTES[82]!;
+    const path = laneRoute({ route: 82, s: 200 }, { route: 82, s: 25 })!;
+    const s = foldNear(path, 0, path.length)! + 5;
+    const p = lanePose(lane, lane.length);
+    const i = stepped(path, s, 1, (sim) => {
+      const taxi = vehicleOn(sim, 190, { at: 0 });
+      Object.assign(taxi, { position: { ...taxi.position, x: p.x, z: p.z }, yaw: p.yaw });
+      park(sim, path, s + 7, -HALF_W - 0.2);
+    });
+    expect(i.throttle).toBeGreaterThan(0);
   });
 
   it.each([{ room: 0.3 }, { room: 0.05 }, { room: -0.1 }])("on Grafa it drives by one $room m beside its line without touching it", ({ room }) => {

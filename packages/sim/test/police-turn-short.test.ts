@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { Simulation, ground } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { parkedProp } from "../src/content/parked-cars";
 import type { Entity } from "../src/world/components";
+import { driveHeightAt } from "../src/world/drive-surface";
+import { propEntity } from "../src/world/factory";
 import { type Obstacle, foldNear, poseOn, progressOn, pursue } from "../src/world/police-driver";
 import { laneRoute, lanePath } from "../src/world/police-lanes";
 import { embody } from "../src/systems/police-unit-body";
@@ -56,6 +59,8 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)", 
   it("for one on its way there too, up to 8 m from the point: on its way in short of her, on its way out where the way across is clear of her", () => {
     // 1.82 m it keeps from her middle, along its way in and out.
     expect([turned([her(0, 34)]), turned([her(0, 30)], { s: 20 })]).toEqual([30.5, null]);
+    // Beside her at 1.8 m its way in is read from 8 m short of the point, not from where it is: 8.5 m short she is not by its turn yet.
+    expect([32, 31.5].map((z) => turned([her(-1.8, z)], { s: 28.1 }))).toEqual([29, null]);
     // 6.7 m across to the other lane from the point, then 8 m from it 1.3 m on down that.
     expect([31.2, 30.5].map((z) => turned([her(4, z)]) !== null)).toEqual([true, false]);
     // 1.82 m beside its way in: 1.8 m off it she is in its way, 1.9 m not.
@@ -97,6 +102,25 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)", 
     expect([3.5, 3.7].map((apart) => turned([her(0, 34)], { path: back({ apart }), s: 28.5 }))).toEqual([30.5, null]);
     // From 39.5 m it is in the other lane 1.8 m down it.
     expect([1, 2].map((out) => turned([her(0, 43.3)], { path: back({ out }) }))).toEqual([null, 39.5]);
+  });
+
+  it("on a call its car keeps clear of the cars parked there as it turns back sooner, and so its way across", () => {
+    const at = (x: number | null): number | null => {
+      const sim = Simulation.fromSnapshot(tenOClock(), undefined, "off", "off");
+      teleportPlayer(sim, ground(4000, 4043.3, 0.05), Math.PI);
+      const ctx = ctxOf(sim);
+      if (x !== null) {
+        const y = driveHeightAt(ctx.streamer.ground, 4000 - x, 4039.5);
+        sim.world.add(propEntity(990_000, parkedProp({ chunk: "test", x: 4000 - x, y, z: 4039.5, yaw: 0, model: "sedan", tint: 0 }, y, true), "test"));
+      }
+      const u = sent(0, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", 29, PATH);
+      const body = embody(ctx, u, 0);
+      const { pos, q, vel } = carOn(PATH, 29, 0);
+      Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
+      stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
+      return u.path === PATH ? null : foldNear(u.path, 29, 40);
+    };
+    expect([at(null), at(3.8), at(3.4)]).toEqual([39.5, 39.5, 36]);
   });
 
   /** A call round a lane's end, `who` standing `d` m off the point at `deg`: when the unit is there (s, -1 never in 34 s), how far it pushed them (m) and its hits. */
