@@ -160,7 +160,10 @@ describe("the pack on a figure", () => {
     expect([mesh.skeleton, mesh.parent, mesh.numBoneInfluencers, mesh.isPickable, mesh.sideOrientation]).toEqual([body.skeleton, body.parent, 4, false, (body as Mesh).sideOrientation]);
     for (const k of ["position", "rotation", "scaling"] as const) expect(mesh[k].asArray(), k).toEqual(body[k].asArray());
     expect(mesh.rotationQuaternion?.asArray()).toEqual(body.rotationQuaternion?.asArray());
-    expect(mesh.material!.name).toMatch(/pack/);
+    // Painted with the file's picture, whose rows are the colours, over white: another base would tint them all.
+    const { texture } = (s.shelf as unknown as { file: { texture: Texture } }).file;
+    expect(mesh.material!.name.split(":").slice(0, 4)).toEqual(["toon-imp", "pack", "#FFFFFF", String(texture.uniqueId)]);
+    expect(mesh.material!.getActiveTextures()).toContain(texture);
     // The figure's light on edges, a tenth or so of it: from the front the flap is edge-on whole, and was white (G-2149).
     expect(PRESETS.pack).toEqual({ ...PRESETS.importedCharacter, rimStrength: 0.05 });
     // As the loader leaves it, turned by a quaternion.

@@ -1,4 +1,4 @@
-import { PACK_URL } from "../src/renderer/backpack";
+import { PACK_URL, PackShelf } from "../src/renderer/backpack";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { keptImages, readGlb, withKtx2, writeGlb } from "../../../tools/mesh-tools/src/ktx2/glb";
@@ -171,6 +171,27 @@ describe("a model from the compressed file", () => {
     const after = await look(buffer(writeGlb(broken)));
     expect(after).toEqual(before);
     expect(warned.join("\n")).toMatch(/\[ktx2\] models\/seki\.vrm: .*; today's file instead/);
+  });
+});
+
+describe("the backpack from the compressed file (G-2149)", () => {
+  it("is today's, picture and all, when the loader refuses the compressed one", async () => {
+    const TWIN = "./garments/ktx2/backpack.glb";
+    const glb = readGlb(readModelFile("../garments/ktx2/backpack.glb"));
+    const broken = { ...glb, gltf: { ...glb.gltf, textures: glb.gltf.textures!.map((t) => ({ ...t, extensions: { KHR_texture_basisu: { source: 999 } } })) } };
+    const asked = serve({ ...decoder, ...today, [TWIN]: buffer(writeGlb(broken)), [PACK_URL]: buffer(readModelFile("../garments/backpack.glb")) });
+    const engine = card({ astc: {} });
+    modelBytesOf(engine).source = compressedModelBytes(engine, { decoder: DECODER });
+    const scene = new Scene(engine);
+    const materials = new ToonMaterials(scene);
+    const shelf = new PackShelf(scene);
+    await shelf.load();
+    expect(asked.filter((url) => url.endsWith("backpack.glb"))).toEqual([TWIN, PACK_URL]);
+    expect(warned.join("\n")).toMatch(/\[ktx2\] \.\/garments\/backpack\.glb: .*; today's file instead/);
+    const on = await new ModelLibrary(scene, materials, modelBytesOf(engine)).instantiate({ url: "models/seki.vrm" }, "m");
+    const { mesh } = shelf.wear(materials, { name: "p", meshes: on.meshes, body: "civilian", color: "#5a1f2a", onMesh: () => undefined });
+    expect(mesh!.getTotalIndices()).toBeGreaterThan(0);
+    expect(mesh!.material!.name).toMatch(/^toon-imp:pack:#FFFFFF:\d+/);
   });
 });
 

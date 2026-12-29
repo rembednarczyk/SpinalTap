@@ -841,6 +841,36 @@
       "testy": [
         "tools/character-preview/test/site.test.ts"
       ]
+    },
+    {
+      "nazwa": "bez obrazka na plecaku",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "materials.forImported(this.file.source.base, this.file.texture, \"pack\", this.file.source)",
+      "zamiana": "materials.forImported(this.file.source.base, null, \"pack\", this.file.source)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kolor podstawowy nie z pliku",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "materials.forImported(this.file.source.base, this.file.texture, \"pack\", this.file.source)",
+      "zamiana": "materials.forImported(\"#808080\", this.file.texture, \"pack\", this.file.source)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/backpack.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wadliwy plik KTX2 bez powrotu do zwykłego",
+      "plik": "packages/engine/src/renderer/backpack.ts",
+      "tekst": "await readOrToday(PACK_URL, bytes, (b) => loadUnboxed(new Uint8Array(b), this.scene, \".glb\"))",
+      "zamiana": "await loadUnboxed(new Uint8Array(bytes), this.scene, \".glb\")",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/model-ktx2.test.ts"
+      ]
     }
   ]
 }
