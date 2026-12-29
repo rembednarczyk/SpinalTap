@@ -6,7 +6,6 @@ import { CUT_EDGE } from "./cut-outs";
 import type { DetailBinding } from "./detail-textures";
 import { DUSK } from "./dusk-look";
 import { FIGURE_NEON, FIGURE_NEON_CROWD, FIGURE_NEON_UNIFORMS } from "./figure-neon";
-import { KOI_GLOW } from "./koi-glow";
 import { POND_CLOCK } from "./koi-pond";
 import { NEON_AIR, NEON_AIR_SAMPLER, NEON_STREET_SAMPLER } from "./neon-air";
 import { NEON, NEON_SAMPLER } from "./neon-look";
@@ -64,7 +63,6 @@ const UNIFORMS = [
   "duskNow",
   "neonAt",
   "neonAir",
-  ...KOI_GLOW.uniforms,
   ...WET_PANE_UNIFORMS,
 ];
 
@@ -139,7 +137,6 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
         ...(look.paint && p.city ? [PAINTED] : []),
         ...(look.dusk ? [DUSK] : []),
         ...(look.neons && p.city ? [NEON] : []),
-        ...(look.neons && look.rooms && p.city ? [KOI_GLOW.define] : []),
         ...(misty(p, look) ? [NEON_AIR] : []),
         ...(figured(p, look) ? [FIGURE_NEON, ...(p.vertexFlags ? [FIGURE_NEON_CROWD] : [])] : []),
         ...(look.wet ? [WET_MIRROR, ...(lite ? [WET_MIRROR_LITE] : [])] : []),
