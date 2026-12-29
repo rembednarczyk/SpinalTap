@@ -36,6 +36,15 @@ describe("the feet of one seated", () => {
     expect(rig.body.position.y - y).toBeLessThan(0.0015);
   });
 
+  it("a boot deep in it comes all the way up, though the sole turns with the shin", () => {
+    const rig = seated(0.3, 0.09);
+    const { y } = rig.body.position;
+    seatFeet(rig, 0, 1);
+    expect(rig.body.position.y - y).toBeLessThan(0.002);
+    expect(footUnder(rig)).toBeLessThan(0.0015);
+    expect(bent(rig, -THIGH - 0.3)).toBeGreaterThan(0.5);
+  });
+
   it("a boot over the ground or just on it stays as it is, and so do the hips", () => {
     for (const deep of [-0.05, 0]) {
       const rig = seated(0.1, deep);

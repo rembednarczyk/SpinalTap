@@ -74,6 +74,15 @@ describe("the boots of one busy with something (ADR-0132 E7)", () => {
     });
   });
 
+  it("seated on what his legs are short for, Kaito stays on it, his boots over the ground", async () => {
+    const d = await s.dressed("kaito");
+    s.go(d, {}, 5);
+    s.go(d, { activity: "sit" }, 60);
+    const low = Math.min(...boots(d));
+    s.leave(d);
+    expect(low).toBeGreaterThan(0.015);
+  });
+
   it("seated, Mori has both boots down", async () => {
     const d = await s.dressed("mori");
     s.go(d, {}, 5);
