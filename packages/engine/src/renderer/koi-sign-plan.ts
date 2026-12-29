@@ -4,12 +4,9 @@ import { MeshSink, type Rgba, type Vec, hexColor } from "./mesh-sink";
 
 /**
  * Neon Koi's sign over its aquarium (ADR-0143 P4), of one family with the carp over the roof: letters bent of neon tubes in
- * the carp's coral and pink on dark sheet metal cut into scales. Two versions wait for the user's choice: "scales", a board
- * of scales the whole way with a small carp before the name, and "wave", taller letters over a crest of scales with the
- * carp leaping at its end. Metres from the plate's middle on the wall: u to the reader's right, y up, w out from the wall.
+ * the carp's pink on a crest of dark scales, with the carp itself leaping at its end. The user chose this wave over a board
+ * of scales. Metres from the plate's middle on the wall: u to the reader's right, y up, w out from the wall.
  */
-export type KoiSignLook = "scales" | "wave";
-
 type P3 = readonly [u: number, y: number, w: number];
 type P2 = readonly [u: number, y: number];
 type Tube = "coral" | "pink";
@@ -33,7 +30,7 @@ const META = plainMeta(0.3);
 /** The alpha of the superstructures' steel, and the carp's. */
 const STEEL = SUPER_MARK;
 const DARK = hexColor("#100d18", STEEL);
-const SCALES: readonly Rgba[] = ["#343a52", "#2b3046", "#3d3850", "#2a2f44", "#4a2f45"].map((c) => hexColor(c, STEEL));
+const SCALES: readonly Rgba[] = ["#20243a", "#1a1e30", "#262338", "#191c2c", "#2e1d2e"].map((c) => hexColor(c, STEEL));
 
 const arc = (cu: number, cy: number, ru: number, ry: number, from: number, to: number, n: number): P2[] =>
   Array.from({ length: n + 1 }, (_, i) => {
@@ -62,6 +59,9 @@ const CARP: { readonly back: readonly (readonly P2[])[]; readonly belly: readonl
 /** How far a tube's corner reaches at most, in its own half widths: a sharper bend is cut off, not drawn to a spike. */
 const MITRE = 1.8;
 
+/** A tube across, in its halves: to the side, out from the metal, and where in the texture. As deep as round glass is, so the letters keep their width as one walks up along the wall. */
+const PROFILE: readonly (readonly [side: number, out: number, tex: number])[] = [[-1, 0, 0.06], [-0.7, 1.3, 0.3], [0, 1.75, 0.5], [0.7, 1.3, 0.7], [1, 0, 0.94]];
+
 class Bench {
   readonly metal = new MeshSink();
   readonly tubes = new MeshSink();
@@ -74,7 +74,7 @@ class Bench {
     this.metal.quad([this.at(c[0]), this.at(c[1]), this.at(c[2]), this.at(c[3])], this.at(n), color, undefined, META);
   }
 
-  /** A tube bent along `line`: three faces with a hot core, `r` its half. */
+  /** A tube bent along `line`: four faces with a hot core, `r` its half. */
   tube(line: readonly P2[], w: number, r: number, color: Tube): void {
     const row = TUBE_ROW[color];
     const n = line.length;
@@ -91,12 +91,11 @@ class Bench {
       const k = Math.min(MITRE, l / (mx * d0[0] + my * d0[1]));
       return [(-my / l) * r * k, (mx / l) * r * k];
     });
-    const profile: readonly P2[] = [[-1, 0], [-0.5, 0.87], [0.5, 0.87], [1, 0]];
-    const point = (i: number, k: number): P3 => [line[i]![0] + side[i]![0] * profile[k]![0], line[i]![1] + side[i]![1] * profile[k]![0], w + r * profile[k]![1]];
+    const point = (i: number, k: number): P3 => [line[i]![0] + side[i]![0] * PROFILE[k]![0], line[i]![1] + side[i]![1] * PROFILE[k]![0], w + r * PROFILE[k]![1]];
     for (let i = 0; i + 1 < n; i++) {
       this.light += 2 * r * Math.hypot(line[i + 1]![0] - line[i]![0], line[i + 1]![1] - line[i]![1]);
-      for (let k = 0; k < 3; k++) {
-        const [a, b] = [0.5 + 0.5 * profile[k]![0], 0.5 + 0.5 * profile[k + 1]![0]];
+      for (let k = 0; k + 1 < PROFILE.length; k++) {
+        const [a, b] = [PROFILE[k]![2], PROFILE[k + 1]![2]];
         this.tubes.quad([this.at(point(i, k)), this.at(point(i + 1, k)), this.at(point(i + 1, k + 1)), this.at(point(i, k + 1))], this.at([0, 0, 1]), [1, 1, 1, 1], [[a, row], [a, row], [b, row], [b, row]]);
       }
     }
@@ -104,7 +103,7 @@ class Bench {
 
   /** Scales in rows under `top(u)` as far down as `low(u)`, each lifting at its tip over the next row; `w` the sheet behind them. */
   scales(from: number, to: number, top: (u: number) => number, low: (u: number) => number, w: number): void {
-    const [wide, high] = [0.21, 0.17];
+    const [wide, high] = [0.21, 0.13];
     const count = Math.round((to - from) / wide);
     const step = (to - from) / count;
     const rows = Math.ceil(Math.max(...Array.from({ length: count }, (_, k) => top(from + (k + 0.5) * step) - low(from + (k + 0.5) * step))) / high);
@@ -135,62 +134,72 @@ class Bench {
     for (const [u, s] of [[from, -1], [to, 1]] as const) this.plate([[u, low(u), back], [u, low(u), w], [u, top(u), w], [u, top(u), back]], [s, 0, 0], DARK);
   }
 
-  /** The name from `u` on: each letter a thick tube with a thin one of the other colour beside it; returns where it ends. */
-  name(u: number, foot: (u: number) => number, high: number, w: number, colors: readonly [Tube, Tube], gap: number): number {
+  /** A band of dark metal behind a tube, `half` its half, no higher than `HIGH`: the tube stands off the wall's light by it. */
+  back(line: readonly P2[], w: number, half: number): void {
+    for (let i = 0; i + 1 < line.length; i++) {
+      const [a, b] = [line[i]!, line[i + 1]!];
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const [du, dy] = [((b[0] - a[0]) / l) * half, ((b[1] - a[1]) / l) * half];
+      const at = (p: P2, along: number, across: number): P3 => [p[0] + du * along - dy * across, Math.min(HIGH, p[1] + dy * along + du * across), w];
+      // Half its width past its ends, so the bends close.
+      this.plate([at(a, -0.7, -1), at(b, 0.7, -1), at(b, 0.7, 1), at(a, -0.7, 1)], [0, 0, 1], DARK);
+    }
+  }
+
+  /** The name from `u` on, each letter a tube on its dark band; returns where it ends. */
+  name(u: number, foot: (u: number) => number, high: number, w: number): number {
     let x = u;
     for (const ch of "NEON KOI") {
       const l = LETTERS[ch];
       if (!l) {
-        x += 0.5 * high;
+        x += WORDS - GAP;
         continue;
       }
       const y = foot(x + (l.wide * high) / 2);
       for (const stroke of l.strokes) {
-        this.tube(stroke.map(([a, b]) => [x + a * high, y + b * high]), w, 0.04, colors[0]);
-        this.tube(stroke.map(([a, b]) => [x + a * high + 0.06, y + b * high - 0.05]), w - 0.03, 0.011, colors[1]);
+        const line = stroke.map(([a, b]): P2 => [x + a * high, y + b * high]);
+        this.tube(line, w, TUBE.letter, "pink");
+        this.back(line, w - 0.015, BAND.letter);
       }
-      x += l.wide * high + gap;
+      x += l.wide * high + GAP;
     }
-    return x - gap;
+    return x - GAP;
   }
 
   carp(u: number, y: number, long: number, tilt: number, w: number): void {
     const [c, s] = [Math.cos(tilt) * long, Math.sin(tilt) * long];
     const place = ([a, b]: P2): P2 => [u + a * c - b * s, y + a * s + b * c];
-    for (const line of CARP.back) this.tube(line.map(place), w, 0.028, "coral");
-    for (const line of CARP.belly) this.tube(line.map(place), w, 0.021, "pink");
+    for (const [lines, r, color] of [[CARP.back, TUBE.back, "coral"], [CARP.belly, TUBE.belly, "pink"]] as const)
+      for (const line of lines.map((l) => l.map(place))) {
+        this.tube(line, w, r, color);
+        this.back(line, w - 0.015, BAND.carp);
+      }
   }
 }
 
-/** The plate is 7 m long (`interiors.ts`); the sheet metal hangs a hand lower and higher than it, under the sills and over the arches of the windows. */
+/** The plate is 7 m long (`interiors.ts`); the sign hangs between the arches of the windows under it and the sills over it. */
 const HALF = 3.5;
+/** The highest anything of it reaches: 3 cm under the first floor's sills. */
+const HIGH = 0.395;
+/** The halves of the tubes (m): the letters', the crest's line, the carp's back and its belly. With the carp over the roof they keep to 1.9 hundredths of the wall. */
+const TUBE = { letter: 0.039, crest: 0.012, back: 0.019, belly: 0.014 } as const;
+/** The halves of the dark bands behind them. */
+const BAND = { letter: 0.085, carp: 0.05 } as const;
+/** Between two letters, and between the two words (m). */
+const GAP = 0.26;
+const WORDS = 0.68;
 
-const scalesSign = (b: Bench): void => {
-  const top = (): number => 0.41;
-  const low = (): number => -0.3;
-  b.sheet(-HALF, HALF, top, low, 0, 0.26);
-  b.scales(-HALF, HALF, () => 0.37, () => -0.39, 0.26);
-  const w = 0.36;
-  b.carp(-3.3, 0.02, 1.2, 0, w);
-  b.name(-1.82, () => -0.28, 0.61, w, ["coral", "pink"], 0.22);
-};
-
-const waveSign = (b: Bench): void => {
+export const planKoiSign = (frame: SignFrame): KoiSignPlan => {
+  const b = new Bench(frame);
   // One long crest: high at the left end, low under the name, up again under the leaping carp.
-  const crest = (u: number): number => -0.17 + 0.07 * Math.cos(((u + HALF) / (2 * HALF)) * 2 * Math.PI * 1.5);
-  b.sheet(-HALF, HALF, crest, () => -0.37, 0, 0.24);
-  b.scales(-HALF, HALF, (u) => crest(u) - 0.04, () => -0.45, 0.24);
-  const line = (dy: number, amp: number): P2[] => Array.from({ length: 43 }, (_, i) => {
+  const crest = (u: number): number => -0.255 + 0.045 * Math.cos(((u + HALF) / (2 * HALF)) * 2 * Math.PI * 1.5);
+  b.sheet(-HALF, HALF, crest, () => -0.42, 0, 0.24);
+  b.scales(-HALF, HALF, (u) => crest(u) - 0.03, () => -0.47, 0.24);
+  b.tube(Array.from({ length: 43 }, (_, i): P2 => {
     const u = -HALF + 0.06 + ((2 * HALF - 0.12) * i) / 42;
-    return [u, crest(u) + dy + amp * Math.sin(u * 5.2)];
-  });
-  b.tube(line(-0.02, 0.015), 0.33, 0.026, "coral");
-  b.name(-3.15, (u) => crest(u) + 0.07, 0.56, 0.36, ["pink", "coral"], 0.24);
-  b.carp(1.9, 0.02, 1.35, 0.14, 0.36);
-};
-
-export const planKoiSign = (look: KoiSignLook, frame: SignFrame): KoiSignPlan => {
-  const bench = new Bench(frame);
-  (look === "scales" ? scalesSign : waveSign)(bench);
-  return bench;
+    return [u, crest(u) - 0.02 + 0.015 * Math.sin(u * 5.2)];
+  }), 0.33, TUBE.crest, "coral");
+  b.name(-3.2, (u) => crest(u) + 0.043, 0.505, 0.36);
+  b.carp(1.9, -0.03, 1.2, 0.1, 0.36);
+  return b;
 };

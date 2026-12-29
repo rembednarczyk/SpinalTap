@@ -7,19 +7,19 @@ import type { ToonMaterials } from "../src/npr/toon-material";
 import { SUPER_MARK } from "../src/npr/toon-panes";
 import type { RendererOptions } from "../src/renderer/babylon-renderer";
 import { buildKoiSign, isKoiSign } from "../src/renderer/koi-sign";
-import { type KoiSignLook, type KoiSignPlan, TUBE_ROW, planKoiSign } from "../src/renderer/koi-sign-plan";
+import { TUBE_ROW, planKoiSign } from "../src/renderer/koi-sign-plan";
+import { propSources } from "../src/renderer/mapcity/neon-sources";
 import { buildNeon } from "../src/renderer/props";
 import type { Stage } from "../src/renderer/stage";
 import { find, front, near } from "./facade2077-mesh";
 import { nullRenderer } from "./fixtures/null-renderer";
 
-/** Neon Koi's sign over its aquarium (ADR-0143 P4): its place on the front, its two versions, and when the game hangs it. */
+/** Neon Koi's sign over its aquarium (ADR-0143 P4): its place on the front, its tubes and its sheet metal, and when the game hangs it. */
 
 type Neon = Extract<ViewDescriptor, { kind: "neon" }>;
 const prop = GAME_PROPS.find((p) => p.view.kind === "neon" && isKoiSign(p.view))!;
 const plate = prop.view as Neon;
-const LOOKS: readonly KoiSignLook[] = ["scales", "wave"];
-const plans = Object.fromEntries(LOOKS.map((l) => [l, planKoiSign(l, ([u, y, w]) => ({ x: u, y, z: w }))])) as Record<KoiSignLook, KoiSignPlan>;
+const plan = planKoiSign(([u, y, w]) => ({ x: u, y, z: w }));
 
 const koi = find("w66330644");
 const wall = front(koi.f);
@@ -33,13 +33,13 @@ const span = (list: readonly number[], axis: 0 | 1 | 2): [number, number] => {
   return [Math.min(...v), Math.max(...v)];
 };
 /** The stretches along the sign that tubes of one row cover, wider than a hair apart. */
-const runs = (p: KoiSignPlan, thick: boolean): [number, number][] => {
-  const pos = p.tubes.positions;
+const runs = (): [number, number][] => {
+  const pos = plan.tubes.positions;
   const found: [number, number][] = [];
   for (let q = 0; q < pos.length / 12; q++) {
     const at = [0, 1, 2, 3].map((k) => [pos[(q * 4 + k) * 3]!, pos[(q * 4 + k) * 3 + 1]!, pos[(q * 4 + k) * 3 + 2]!] as const);
     // The thick tubes' faces reach the furthest out; the thin ones run behind them.
-    if (thick && Math.max(...at.map((c) => c[2])) < 0.37) continue;
+    if (Math.max(...at.map((c) => c[2])) < 0.37) continue;
     const us = at.map((c) => c[0]);
     found.push([Math.min(...us), Math.max(...us)]);
   }
@@ -62,14 +62,15 @@ describe("the place of Neon Koi's sign", () => {
     expect(Math.abs(u - (Math.min(...door.map((b) => b.u0)) + Math.max(...door.map((b) => b.u1))) / 2)).toBeLessThan(0.05);
     expect(u + plate.size.x / 2).toBeLessThan(15.6);
     expect(plate.size.x).toBeGreaterThan(6.5);
-    const [foot, head] = span(plans.scales.metal.positions, 1);
+    const foot = span(plan.metal.positions, 1)[0];
     // The three arches stand whole under it; a lower sign would take the middle one off the wall.
     expect(blocks.filter((b) => b.part === "arch")).toHaveLength(3);
     expect(MID + foot).toBeGreaterThan(top("arch"));
     expect(MID + foot).toBeGreaterThan(top("shop-frame"));
     const sills = blocks.filter((b) => b.part === "sill" && b.u1 > u - 3.5 && b.u0 < u + 3.5 && b.y0 < 6);
     expect(sills.length).toBeGreaterThan(2);
-    for (const s of sills) expect(MID + head).toBeLessThan(s.y0);
+    // The tubes and the metal behind them, three centimetres under the sills.
+    for (const sink of [plan.metal, plan.tubes]) for (const s of sills) expect(MID + span(sink.positions, 1)[1]).toBeLessThan(s.y0 - 0.03 + 1e-6);
   });
 
   it("breaks the ledge by its own length and leaves no console in the arches", () => {
@@ -85,8 +86,7 @@ describe("the place of Neon Koi's sign", () => {
   });
 });
 
-describe.each(LOOKS)("the sign's version \"%s\"", (look) => {
-  const plan = plans[look];
+describe("the sign", () => {
   const { metal, tubes } = plan;
 
   it("fills the plate the game's data hang there, from the wall out, its tubes before the sheet metal", () => {
@@ -97,7 +97,10 @@ describe.each(LOOKS)("the sign's version \"%s\"", (look) => {
     expect(t1).toBeLessThan(u1);
     expect(t1 - t0).toBeGreaterThan(0.85 * plate.size.x);
     expect(span(metal.positions, 2)[0]).toBe(0);
-    expect(span(tubes.positions, 2)[0]).toBeGreaterThan(span(metal.positions, 2)[1]);
+    // The crest's line runs before its scales, the letters and the carp before their bands.
+    const bands = Math.max(...metal.positions.filter((_, i) => i % 3 === 2));
+    expect(span(tubes.positions, 2)[0]).toBeGreaterThan(Math.max(...metal.positions.filter((w, i) => i % 3 === 2 && w < bands - 1e-6)));
+    expect(span(tubes.positions.slice(-12), 2)[0]).toBeGreaterThan(bands);
     expect(span(tubes.positions, 2)[1]).toBeLessThan(0.45);
     // No lower than a hand under the plate: the arches are there.
     expect(span(metal.positions, 1)[0]).toBeGreaterThan(-0.52);
@@ -110,9 +113,9 @@ describe.each(LOOKS)("the sign's version \"%s\"", (look) => {
   });
 
   it("shines no more than the carp leaves it of two hundredths of the wall, and enough to be read from 40 m", () => {
-    // The wall's 270 m², the carp's 3.6 m² of tubes (the sketch A).
-    expect(plan.light + 3.6).toBeLessThan(0.02 * 270);
-    expect(plan.light).toBeGreaterThan(1.3);
+    // The wall's 247 m² without its gables, the carp's 3.6 m² of tubes (the sketch A), a tenth of a hundredth to spare.
+    expect(plan.light + 3.6).toBeLessThan(0.019 * 247);
+    expect(plan.light).toBeGreaterThan(0.9);
     // The light is the tubes as they are seen from in front.
     let seen = 0;
     const p = tubes.positions;
@@ -125,9 +128,9 @@ describe.each(LOOKS)("the sign's version \"%s\"", (look) => {
   });
 
   it("has the seven letters of the name apart from each other, the two words further, and a carp beside them", () => {
-    const all = runs(plan, true);
-    // The carp comes first over the scales and last over the wave.
-    const letters = look === "scales" ? all.slice(-7) : all.slice(0, 7);
+    const all = runs();
+    // The carp comes last.
+    const letters = all.slice(0, 7);
     expect(all.length).toBeGreaterThanOrEqual(8);
     const gaps = letters.slice(1).map((l, i) => l[0] - letters[i]![1]);
     for (const g of gaps) expect(g).toBeGreaterThan(0.08);
@@ -136,7 +139,7 @@ describe.each(LOOKS)("the sign's version \"%s\"", (look) => {
     expect(gaps[3]!).toBeGreaterThan(1.7 * Math.max(...gaps.filter((_, i) => i !== 3)));
     // N as wide as it is, I a bare tube.
     expect(letters[0]![1] - letters[0]![0]).toBeGreaterThan(0.45);
-    expect(letters[6]![1] - letters[6]![0]).toBeCloseTo(0.08, 2);
+    expect(letters[6]![1] - letters[6]![0]).toBeCloseTo(0.078, 2);
   });
 
   it("is painted as the superstructures' steel, in both colours of the carp's tubes", () => {
@@ -148,14 +151,14 @@ describe.each(LOOKS)("the sign's version \"%s\"", (look) => {
 describe("a tube's bend", () => {
   it("keeps the tube's width in an arc and is cut off at 1.8 of its half in the sharp corners of the N", () => {
     // How far each corner of the tubes stands off its line's bend, in the tube's half widths: 1 where it runs straight.
-    const p = plans.scales.tubes.positions;
+    const p = plan.tubes.positions;
     const wide: number[] = [];
-    for (let v = 0; v < p.length / 3; v += 12) {
-      // A piece's three faces: the first's first corner is one edge, the last's last one the other.
-      const [a, b] = [v * 3, (v + 11) * 3];
+    for (let v = 0; v < p.length / 3; v += 16) {
+      // A piece's four faces: the first's first corner is one edge, the last's last one the other.
+      const [a, b] = [v * 3, (v + 15) * 3];
       // The letters' thick tubes reach out the furthest; the carp's and the thin ones are of other widths.
-      if (Math.max(...Array.from({ length: 12 }, (_, k) => p[(v + k) * 3 + 2]!)) < 0.39) continue;
-      wide.push(Math.hypot(p[a]! - p[b]!, p[a + 1]! - p[b + 1]!) / 0.08);
+      if (Math.max(...Array.from({ length: 16 }, (_, k) => p[(v + k) * 3 + 2]!)) < 0.4) continue;
+      wide.push(Math.hypot(p[a]! - p[b]!, p[a + 1]! - p[b + 1]!) / 0.078);
     }
     expect(Math.min(...wide)).toBeCloseTo(1, 2);
     expect(Math.max(...wide)).toBeCloseTo(1.8, 2);
@@ -188,8 +191,8 @@ describe("the sign in the game", () => {
     const mat = tubes!.material as StandardMaterial;
     const paint = scene.getTextureByName("e7-tex");
     expect(paint).not.toBeNull();
-    expect([mat.emissiveTexture, mat.diffuseTexture]).toEqual([paint, paint]);
-    expect([mat.disableLighting, mat.backFaceCulling, mat.emissiveColor.asArray()]).toEqual([true, false, [1, 1, 1]]);
+    expect([mat.emissiveTexture, mat.diffuseTexture]).toEqual([paint, null]);
+    expect([mat.disableLighting, mat.backFaceCulling, mat.emissiveColor.asArray()]).toEqual([true, false, [0.16, 0.16, 0.16]]);
   });
 
   it("is Neon Koi's over the street, not the bar's own neon nor another's sign", () => {
@@ -207,20 +210,25 @@ describe("the sign in the game", () => {
     expect(z(tubes!)[0]).toBeGreaterThan(KOI_SITE.front + 0.3);
   });
 
-  it("reads from the deptak: its left end, the carp's nose, is the reader's left", () => {
+  it("reads from the deptak: the plan's left is the reader's left", () => {
     const { tubes } = hung(FULL);
     const p = tubes!.getVerticesData("position")!;
-    const own = plans.scales.tubes.positions;
+    const own = plan.tubes.positions;
     expect(p[0]).toBeCloseTo(-own[0]!, 5);
     expect(p[2]).toBeCloseTo(own[2]!, 5);
   });
 
-  it("lights the street as the plate did", () => {
+  it("lights the street and the wall in the plate's colour and place, 0.55 of it, and 0.3 of the more right by it", () => {
     const r = nullRenderer({ look: FULL });
     const { stage, materials } = r as unknown as { stage: Stage; materials: never };
     const at = new Vector3(prop.center.x, prop.center.y, prop.center.z);
     const sign = buildKoiSign(stage.scene, materials, "sign", plate, at);
-    expect(sign.light).toEqual(buildNeon(stage.scene, "plate", plate, at).light);
+    const { thrown, ...light } = sign.light!;
+    expect(light).toEqual(buildNeon(stage.scene, "plate", plate, at).light);
+    const [own, whole] = [propSources(plate, sign.light!, at), propSources(plate, light, at)];
+    expect(whole.length).toBeGreaterThan(5);
+    own.forEach((s, i) => expect({ ...s, power: s.power / whole[i]!.power }).toEqual({ ...whole[i]!, power: expect.closeTo(s.reach < 5 ? 0.3 : 0.55, 6) }));
+    expect(thrown).toBeDefined();
     expect(sign.glowing.map((m) => m.name)).toEqual(["sign-tubes"]);
   });
 
@@ -250,7 +258,7 @@ describe("the sign in the game", () => {
       expect(share(2), row).toBeLessThan(0.38);
       expect(share(0), row).toBeGreaterThan(0.3);
       expect(share(0), row).toBeLessThan(0.45);
-      expect(band[0]!.color, row).toBe(row === "coral" ? "#ff3b14" : "#ff2f86");
+      expect(band[0]!.color, row).toBe(row === "coral" ? "#d61200" : "#d63d83");
     }
   });
 });
