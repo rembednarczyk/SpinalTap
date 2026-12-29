@@ -8,21 +8,6 @@ interface Download {
   settled: boolean;
 }
 
-let files = 0;
-const FILE_OF = new WeakMap<ArrayBufferLike, number>();
-
-/**
- * The number of the file these bytes are: one for all copies `ModelBytes` gives of a download, so two scenes that read it
- * keep one set of its textures in the card (G-2041); any other bytes are a file of their own.
- */
-export const fileNumberOf = (bytes: ArrayBufferLike): number => FILE_OF.get(bytes) ?? ++files;
-
-/** `bytes`, known as the file `of` is. */
-const numbered = (bytes: ArrayBuffer, of: ArrayBuffer = bytes): ArrayBuffer => {
-  FILE_OF.set(bytes, fileNumberOf(of));
-  return bytes;
-};
-
 /**
  * The model files' bytes on their way, one download per file for every `ModelLibrary` on an engine
  * (G-808): the game's scene and the menu's preview (ADR-0015) both dress Seki and hold the same
@@ -50,9 +35,9 @@ export class ModelBytes {
     if (known) {
       known.readers++;
       this.forgetIfDone(url, known);
-      return known.bytes.then((b) => numbered(b.slice(0), b));
+      return known.bytes.then((b) => b.slice(0));
     }
-    const download: Download = { bytes: source(url).then((b) => numbered(b)), readers: 1, shared: this.owed.delete(url), settled: false };
+    const download: Download = { bytes: source(url), readers: 1, shared: this.owed.delete(url), settled: false };
     this.downloads.set(url, download);
     download.bytes.then(
       () => {

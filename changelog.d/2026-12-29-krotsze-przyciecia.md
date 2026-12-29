@@ -1,1 +1,0 @@
-Gdy w marszu po mieście przybywa na ulicy kilka osób naraz, gra krócej się przycina: powstają po kolei, daleko od Seki (G-2249). Menu postaci nie trzyma już w pamięci karty drugiej kopii jej tekstur (G-2041).
