@@ -1,0 +1,234 @@
+diff --git a/tools/blender/characters/face.py b/tools/blender/characters/face.py
+index 9d6f74c25..864017c5c 100644
+--- a/tools/blender/characters/face.py
++++ b/tools/blender/characters/face.py
+@@ -12,8 +12,8 @@ UPWARD = ([0, .20, .40, .84, 1.], [1, .94, .80, .07, 0])
+ LID = 11  # points of a lid
+ LIP = 15  # points of a lip
+ SHUT, LASH = .55, .13  # a shut eye: where the lids meet, of the lower lid's depth; height of the lash band, cm
+-# (jaw's turn in degrees, corners out, lips ahead, lower lip down) of the visemes; with the corners drawn in the mouth loses its smile
+-VOWELS = {'a': (9.5, -.07, 0, 0), 'i': (2.2, .07, 0, .10), 'u': (2.6, -.29, .30, 0), 'e': (4.6, .03, 0, .06), 'o': (6.0, -.24, .22, 0)}
++# (jaw's turn in degrees, corners out, lips ahead, lower lip down, corners down in cm, how much of the smile goes) of the visemes
++VOWELS = {'a': (9.5, -.07, 0, 0, 0, 0), 'i': (2.2, .07, 0, .10, 0, 0), 'u': (1.85, -.29, .52, 0, .05, 1), 'e': (5.9, .03, 0, .06, 0, 0), 'o': (7.3, -.24, .22, 0, .22, 1)}
+ SHAPES = ('blink', *VOWELS)
+ 
+ 
+@@ -147,7 +147,7 @@ class Face:
+                 out[i] = q
+         return out
+ 
+-    def _vowel(self, turn, wide, ahead, lower):
++    def _vowel(self, turn, wide, ahead, lower, corners, calm):
+         """The jaw turned about its joint, the lips narrowed and pushed; the upper lip and the corners stay whole."""
+         x, y, z = self.p.T
+         c = np.clip(x / self.mw, -1, 1)
+@@ -166,7 +166,7 @@ class Face:
+         out[:, 2] += w * (dy * np.sin(t) * .6 + dz * np.cos(t) - dz)
+         near = np.exp(-((y - self.my) / 1.6) ** 2) * (z > 4) * ss(4.6, 2.2, np.abs(x))
+         out[:, 0] *= 1 + wide * near
+-        out[:, 1] -= .6 * (lip_line(c, .34) - lip_line(0, .34)) * near * ss(-.10, -.20, wide)
++        out[:, 1] -= (calm * (lip_line(c, .34) - lip_line(0, .34)) + corners * c ** 2) * near
+         out[:, 2] += ahead * near * ss(2.6, .6, np.abs(x))
+         return out
+ 
+diff --git a/tools/blender/characters/openings.py b/tools/blender/characters/openings.py
+index 0db5807b6..a3a9ba286 100644
+--- a/tools/blender/characters/openings.py
++++ b/tools/blender/characters/openings.py
+@@ -14,6 +14,8 @@ WALL, SUNK = .88, .05
+ # The mouth's rings behind the lips: (cm back, share of the width, share of the opening, cm added above and below)
+ MOUTH = ((.45, 1.05, 1., .10), (1.7, .98, 1., .30), (3.0, .72, .8, .25))
+ TEETH = .27  # cm behind the upper lip
++COVERED = 'u', 'o'  # vowels whose round lips cover the teeth
++UP = .5  # cm: how far the teeth go up behind the lip then
+ 
+ 
+ def _strip(name, a, b, uv, inward, morphs_a, morphs_b, closed=True):
+@@ -114,5 +116,5 @@ def teeth(face, skin):
+         return np.concatenate([at + np.stack([0 * c, .14 - .14 * c ** 2, 0 * c], 1), at - np.stack([0 * c, .36 - .30 * c ** 2, 0 * c], 1)])
+     n = len(upper)
+     piece = Piece('zeby', 'detal', arch(skin.p[upper]), grid(2, n), face.atlas.flat('zeby'), np.tile([0., 0., 1.], (2 * n, 1)))
+-    piece.morphs = {k: arch(skin.morphs[k][upper]) for k in SHAPES[1:]}
++    piece.morphs = {k: arch(skin.morphs[k][upper]) + [0, UP * (k in COVERED), 0] for k in SHAPES[1:]}
+     return piece
+diff --git a/tools/blender/garments/apron.py b/tools/blender/garments/apron.py
+index 08694eaad..7bdb56736 100644
+--- a/tools/blender/garments/apron.py
++++ b/tools/blender/garments/apron.py
+@@ -13,6 +13,7 @@ from wearcut import Obrys, evened
+ STRAP_ROOM = .004  # metres between a strap and what it crosses
+ HOLLOW = .012  # metres a shoulder strap stands off at most over a hollow: over the back's, without it, 5 cm, and one saw between the two from the side
+ TACK, CROSSED = .020, .085  # metres from the sheet's edge to the middle of a strap's stitched end, and from the back's middle to where the straps meet the waist's
++UNDER_SIDE = .03  # radians the waist strap runs in under the sheet's sides: with twice as much its ends came through the sheet of one who talks
+ UNDER_SHEET = .0015  # metres the turned-in hem's inner edge lies behind the sheet
+ BIB, RING = (16, 13), .012  # rows and columns of the sheet's net, and metres from its edge to the ring of points inside it: the seams are drawn between the two
+ APRON_ACROSS, THIGH_FROM = .10, .07  # metres each side of the middle over which the skirt passes from one thigh to the other, and from the middle to where a thigh's own cloth is asked
+@@ -160,7 +161,7 @@ def waist_strap(who, name, role, y, k, pod, sheet):
+     cloth = Obrys(pod.p, pod.t, y - wide, y + wide, None, lambda *_: STRAP_ROOM, lambda way: 0 * way)
+     row = sheet.p[:face()]
+     row = row[np.abs(row[:, 1] - y) < .03]
+-    end = np.abs(cloth.way(row)).min() + .06
++    end = np.abs(cloth.way(row)).min() + UNDER_SIDE
+     ways = np.linspace(-end, end, 25)
+     path = cloth.on(ways, np.full(25, y))
+     return pieces.ribbon(name, role, path, pieces.unit((path - path.mean(0)) * [1, 0, 1]), wide, k['grubosc_mm'] / 1000, pod)
+diff --git a/tools/blender/garments/atlas.py b/tools/blender/garments/atlas.py
+index fe4d86994..929932329 100644
+--- a/tools/blender/garments/atlas.py
++++ b/tools/blender/garments/atlas.py
+@@ -11,10 +11,12 @@ from PIL import Image
+ from scipy.ndimage import distance_transform_edt
+ from scipy.sparse import coo_matrix
+ from scipy.sparse.csgraph import connected_components
++from scipy.spatial import cKDTree
+ 
+ import drawing
+ import layers
+ import raster
++from bodywarp import ss
+ from panels import places
+ 
+ SIZE, TOP = 2048, 1024  # texels of the picture's side; from which row on down the clothes lie
+@@ -27,6 +29,7 @@ SMALL = 6  # triangles below which a chart joins a neighbour
+ SIDES = np.array([[0, 0, -1], [0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]], float)
+ CLOSE = {'szelka_L': 1.95, 'szelka_R': 1.95, 'kolnierz': 1.95, 'podeszwa_L': .6, 'podeszwa_R': .6, 'gumka_L': 1.3, 'gumka_R': 1.3}  # how many times as fine as the rest an element lies: beside the face over 1000 texels a metre, or the seams break into beads from 0.6 m; a sole has none
+ FAINT = {'gumka_L': .11, 'gumka_R': .11}  # an element's shadow weaker than this is left out: on so narrow a piece a single point was free of the hem's, and its own colour nowhere to be seen
++SOFT = {('fartuch', 'przod'): ('kieszen', .315, .060)}  # a sheet whose only shadow is of that piece on it, how much of a whole one and how many metres wide: asked at every texel, for between the points of so wide a net it broke off in a straight line
+ PLACES = np.array([(a, b, 1 - a - b) for a in np.linspace(.02, .96, 13) for b in np.linspace(.02, .96, 13) if a + b < .99])  # shares of the places of a triangle that are sure to have their own colour
+ STRAIGHT = .8  # a chart is turned to lie along the picture when its box then takes less than this share: a strap across the back
+ GLARE = 140, 139, 135  # the light on the lenses, which is all of them that is drawn: no material of the five is transparent
+@@ -175,6 +178,8 @@ def cloth(who, sewn, stitches):
+         base = np.array([int(g['kolory'][e.role][j:j + 2], 16) for j in (1, 3, 5)], float)
+         faint = FAINT.get(e.name, 0)
+         deep, dark = mix(e.edge)[:, 0], (mix(e.shade)[:, 0] - faint) / (1 - faint)
++        if (g['klucz'], e.name) in SOFT:
++            dark = beside(mix(e.p), *SOFT[g['klucz'], e.name], g, every)
+         tone = 1 - .38 * np.clip(1.5 - deep / layers.SEAM, 0, 1)
+         if stitches.get(e.role):
+             much = CLOSE.get(e.name, 1.0)
+@@ -199,6 +204,13 @@ def cloth(who, sewn, stitches):
+     return spread(total / np.maximum(count, 1)[..., None], count > 0), k
+ 
+ 
++def beside(p, name, much, wide, garment, every):
++    """The shadow at the points `p` of the piece `name` of the garment, `much` of a whole one at its edge and none `wide` metres away."""
++    lid = next(e for g, e in every if g is garment and e.name == name)
++    far = cKDTree((lid.p[lid.t][:, None] * PLACES[None, ..., None]).sum(2).reshape(-1, 3)).query(p, distance_upper_bound=wide)[0]
++    return much * ss(wide, layers.NEAR, np.minimum(far, wide))
++
++
+ def spread(a, on):
+     """The colours carried `BLEED` texels out of the charts; farther out one plain colour, the mean."""
+     far, near = distance_transform_edt(~on, return_indices=True)
+diff --git a/tools/blender/garments/garments/spodnie.json b/tools/blender/garments/garments/spodnie.json
+index 6cf2e20fd..95fca46ce 100644
+--- a/tools/blender/garments/garments/spodnie.json
++++ b/tools/blender/garments/garments/spodnie.json
+@@ -64,20 +64,20 @@
+     {"widok": "tyl", "rodzaj": "szew", "punkty": [[1.36, 1.92], [0.97, 1.8]], "oba": true},
+     {"widok": "tyl", "rodzaj": "nit", "punkty": [[0.6, 2.51], [1.33, 2.555]], "oba": true},
+     {"widok": "przod", "rodzaj": "nit", "punkty": [[1.1, 2.9], [1.56, 2.3]], "oba": true},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[0.35, 1.16], [0.7, 1.02], [1.15, 0.99]], "sila": 0.7},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[-0.26, 1.22], [-0.74, 1.1], [-1.21, 1.09]], "sila": 0.7},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[1.7, 1.04], [1.38, 0.9], [0.95, 0.87]], "sila": 0.7},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[-1.8, 0.95], [-1.34, 0.83], [-0.89, 0.82]], "sila": 0.7},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[0.35, 1.16], [0.7, 1.02], [1.15, 0.99]], "sila": 0.42},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[-0.26, 1.22], [-0.74, 1.1], [-1.21, 1.09]], "sila": 0.42},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[1.7, 1.04], [1.38, 0.9], [0.95, 0.87]], "sila": 0.42},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[-1.8, 0.95], [-1.34, 0.83], [-0.89, 0.82]], "sila": 0.42},
+     {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[1.7, 1.16], [1.35, 1.04], [0.9, 1.02]], "sila": 0.7},
+     {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[-1.61, 1.09], [-1.38, 0.95], [-0.96, 0.91]], "sila": 0.7},
+     {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[0.35, 1.02], [0.7, 0.91], [1.1, 0.9]], "sila": 0.7},
+     {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[-0.43, 1.11], [-0.67, 0.99], [-1.05, 0.96]], "sila": 0.7},
+     {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[0.35, 1.86], [0.7, 1.72], [1.1, 1.7]], "sila": 0.7},
+     {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[-0.27, 1.9], [-0.73, 1.78], [-1.14, 1.78]], "sila": 0.7},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[0.35, 0.27], [0.7, 0.16], [1.15, 0.15]], "sila": 0.7},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[-0.27, 0.34], [-0.74, 0.25], [-1.19, 0.26]], "sila": 0.7},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[1.7, 0.2], [1.38, 0.1], [1.0, 0.08]], "sila": 0.7},
+-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[-1.76, 0.28], [-1.35, 0.2], [-0.96, 0.2]], "sila": 0.7},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[0.35, 0.27], [0.7, 0.16], [1.15, 0.15]], "sila": 0.42},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[-0.27, 0.34], [-0.74, 0.25], [-1.19, 0.26]], "sila": 0.42},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[1.7, 0.2], [1.38, 0.1], [1.0, 0.08]], "sila": 0.42},
++    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[-1.76, 0.28], [-1.35, 0.2], [-0.96, 0.2]], "sila": 0.42},
+     {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[0.35, 0.27], [0.7, 0.16], [1.15, 0.15]], "sila": 0.7},
+     {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[-0.44, 0.39], [-0.67, 0.26], [-1.09, 0.23]], "sila": 0.7},
+     {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[1.7, 0.2], [1.38, 0.1], [1.0, 0.08]], "sila": 0.7},
+diff --git a/tools/blender/garments/shoes.py b/tools/blender/garments/shoes.py
+index 87b775038..c8396715d 100644
+--- a/tools/blender/garments/shoes.py
++++ b/tools/blender/garments/shoes.py
+@@ -12,9 +12,9 @@ from pieces import net, outward
+ from wearcut import cleared, rims
+ 
+ # The welt from above, its points from the toe's middle (0) to the heel's (1), one a column: mm along a boot 270 long, and mm aside from the line through the ankle's and the toes'
+-# joints. Both ends are flat for 21 mm and turn into the sides in four steps of about 20 degrees: with a point in the middle the toe looked like a roof.
+-OUTER = (0, 0), (0, 10.5), (5.2, 24.9), (15.0, 36.6), (28.3, 44.2), (84, 53.5), (178, 44.5), (243.3, 39.5), (255.7, 33.4), (265.0, 23.3), (270, 10.5), (270, 0)
+-INNER = (0, 0), (0, -10.5), (4.2, -22.1), (12.2, -31.6), (22.9, -37.8), (84, -45.5), (178, -38), (247.5, -35.0), (257.9, -29.9), (265.8, -21.3), (270, -10.5), (270, 0)
++# joints. The toe is close to half a circle, no turn over 20 degrees: flat across the middle it was a blunt box, with a sharper point there a roof. The heel is flat for 21 mm.
++OUTER = (0, 0), (1.8, 11.5), (8.5, 25.0), (20.5, 36.5), (37.5, 44.5), (84, 53.5), (178, 44.5), (243.3, 39.5), (255.7, 33.4), (265.0, 23.3), (270, 10.5), (270, 0)
++INNER = (0, 0), (1.8, -11.5), (7.6, -23.0), (17.5, -32.5), (32.0, -39.0), (84, -45.5), (178, -38), (247.5, -35.0), (257.9, -29.9), (265.8, -21.3), (270, -10.5), (270, 0)
+ # A column's way from the welt to the shaft: (row's height over the ground in mm, the share of the way inwards) over the toes and at the heel.
+ TOE = ((17, 0), (31, -.012), (41, .012), (48, .055), (54, .15), (63, .36), (76, .62), (96, .87), (127, .96), (153, .99), (163, 1))
+ HEEL = ((23, 0), (39, -.08), (56, .01), (71, .16), (86, .36), (102, .54), (116, .68), (130, .80), (145, .90), (155, .97), (163, 1))
+diff --git a/tools/blender/garments/tailor.py b/tools/blender/garments/tailor.py
+index e5320ae22..4e42afc03 100644
+--- a/tools/blender/garments/tailor.py
++++ b/tools/blender/garments/tailor.py
+@@ -7,6 +7,7 @@ along the seams, tucked in, and get the collar of E3b.
+ import copy
+ 
+ import numpy as np
++from scipy.spatial import cKDTree
+ 
+ import gcard
+ import pieces
+@@ -24,6 +25,7 @@ FORK_HELD, FORK_WIDE = .35, .10  # the hips' share in the middle of the trousers
+ LEVEL = 30  # rounds that even the collar round the neck, or its lower edge copies every crease of the shirt
+ FALL = 4, 10, 12  # the rows of the collar's leaf: its fall starts at the fold, ends at the edge, the hem turned in follows
+ OFF_SHIRT = .003  # metres the fall of a plain collar lies over the shirt
++OVER_SHIRT = .003  # and the leaf of Mori's collar, which copies the shirt: nearer, a point of the shirt came through it when he talks
+ ARMHOLE = .012  # metres the sleeve's seam lies out from the shoulder's joint
+ NECK_CM = 9.0  # the furthest skin round the neck's axis that is still a neck, in the collar's centimetres
+ 
+@@ -44,7 +46,6 @@ class Postac:
+     def taken(self, q, near, out, w):
+         """Points `q` of the collar's centimetres on the finished body: moved by the field, and with the shirt under them (`near` its points
+         there, `out` where they came to hang)."""
+-        from scipy.spatial import cKDTree
+         world = self.place.world
+         far, k = cKDTree(near).query(q, k=6)
+         share = 1 / (far + .3) ** 2
+@@ -248,6 +249,20 @@ def lying(who, on, at, used, count, out, t, w, tri):
+     return net[row, col]
+ 
+ 
++def smoothed_leaf(on, tri, row, out, t):
++    """(points, normals) of the leaf `on` of Mori's collar, `row`: of its net each point is in: clear of the shirt (out, t), and its hem turned in lit as the leaf's
++    edge it hangs from. With normals of its own the hem looked aside, and the engine's rim light made a bright splinter of it."""
++    fall = tri[(row[tri] > FALL[0]).all(1) & (row[tri] < FALL[1]).all(1)]
++    near = t[(np.abs(out[t].mean(1) - on[fall].reshape(-1, 3).mean(0)) < np.ptp(on[fall].reshape(-1, 3), axis=0) / 2 + .03).all(1)]
++    clear = basewear.cleared(on, fall, out, near, OVER_SHIRT)
++    n = placed(clear, tri[(row[tri] < FALL[1]).all(1)])
++    hem, edge = np.flatnonzero(row >= FALL[1]), np.flatnonzero(row == FALL[1] - 1)
++    above = edge[cKDTree(on[edge]).query(on[hem])[1]]
++    clear[hem] += (clear - on)[above]
++    n[hem] = n[above]
++    return clear, n
++
++
+ def neck(who, cut, out, w, t, loop, name, element):
+     """The collar of E3b over the shirt: cut on the template, where its numbers are, and taken to the body by the field."""
+     n = evened(cut.p, t, normals(cut.p, t), 3)
+@@ -284,8 +299,11 @@ def neck(who, cut, out, w, t, loop, name, element):
+     on = who.taken(p[used], q, out, w)
+     if loop is None:
+         on = lying(who, on, at, used, len(p), out, t, w, tri)
++    n = placed(on, tri)
++    if loop is not None:
++        on, n = smoothed_leaf(on, tri, used // (len(p) // FALL[2]), out, t)
+     down = (uv[used, 1] * 1024 - collar.SWATCH[1] - 6) / (collar.SWATCH[3] - collar.SWATCH[1] - 12)
+-    made[name] = Element(name, element['rola'], on, placed(on, tri), four(lw[used]), tri, np.abs(1 - down) * .05)
++    made[name] = Element(name, element['rola'], on, n, four(lw[used]), tri, np.abs(1 - down) * .05)
+     return made
+ 
+ 

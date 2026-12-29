@@ -1,0 +1,166 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2234a1887c16de7bad46852395e43899251ba2b8",
+ "baseline": {
+  "files": 2,
+  "tests": 42,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "goBy gubi także te, których nie mija",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 42,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) the rest hold it as ever: one farther on driving, somebody on foot, and a parked one farther on its way: AssertionError: expected { over: +0, most: 2, near: [] } to deeply equal { over: +0, most: 2, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "b974910e76a992c4"
+  },
+  {
+   "name": "turnShort bez zaparkowanych",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 42,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) on a call its car keeps clear of the cars parked there as it turns back sooner, and so its way across: AssertionError: expected [ 39.5, 39.5, 39.5 ] to deeply equal [ 39.5, 39.5, 36 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "4f9f832ea83871c2"
+  },
+  {
+   "name": "miejsce, które już trzyma, też sprawdzane",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 42,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) the rest hold it as ever: one farther on driving, somebody on foot, and a parked one farther on its way: AssertionError: expected { over: +0, most: Infinity, …(1) } to match object { over: +0, near: [] }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "a6ace2bcf7612c5f"
+  },
+  {
+   "name": "dojazd czytany od miejsca wozu",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 42,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) for one on its way there too, up to 8 m from the point: on its way in short of her, on its way out where the way across is clear of her: AssertionError: expected [ 29, 28.5 ] to deeply equal [ 29, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "5a8e1a6d2cb37f69"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "r3 podłączenia",
+  "mutacje": [
+   {
+    "nazwa": "goBy gubi także te, których nie mija",
+    "plik": "packages/sim/src/world/police-beside.ts",
+    "tekst": "near: near.filter((o) => !them.includes(o)) };",
+    "zamiana": "near: [] };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "turnShort bez zaparkowanych",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "() => parkedAhead(ctx, car));\n",
+    "zamiana": "() => []);\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "miejsce, które już trzyma, też sprawdzane",
+    "plik": "packages/sim/src/world/police-beside.ts",
+    "tekst": "(o === over || (",
+    "zamiana": "(false || (",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dojazd czytany od miejsca wozu",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "open(Math.max(along, fold - NEAR), fold + NEAR)",
+    "zamiana": "open(along, fold + NEAR)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   }
+  ]
+ }
+}

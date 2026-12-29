@@ -11,16 +11,15 @@ import { carOn, corner } from "./police-corner-scene";
 import { HALF_W, SEDAN, way } from "./police-way-scene";
 const out = (s: string) => appendFileSync(process.env.V_OUT!, s + "\n");
 it("d", () => {
-  let n = 0, all = 0; const res: [number, string][] = [];
-  for (const [name, PATH, s0] of [["grafa", way(190), 20], ["n", lanePath(Array.from({ length: 61 }, (_, k): [number, number] => [4000, 4000 + k]), Array(61).fill(12)), 20], ["luk", corner(8), 38], ["luk4", corner(4), 38], ["luk4b", corner(4), 34]] as const)
-  for (const v of [1, 2, 4]) for (const side of [-0.5, 0]) for (const cy of [-0.3, 0]) for (const at of [4, 7, 9]) for (const room of [0.1, 0.3, 0.6]) for (const lr of [-1]) for (const yaw of [0, 0.4, -0.4, 1.2]) {
-    const p = poseOn(PATH, s0 + at); const lat = lr * (HALF_W + SEDAN.w + room);
+  const PATH = way(190); const res: [number, string][] = [];
+  for (const v of [1.5, 2, 2.2, 2.5, 3, 3.3]) for (const side of [-0.5, -0.3, 0]) for (const cy of [-0.3, -0.15, 0]) for (const at of [7, 8, 9, 10]) for (const room of [0.1, 0.3, 0.6]) for (const yaw of [Math.PI, 0.4]) {
+    const p = poseOn(PATH, 20 + at); const lat = -(HALF_W + SEDAN.w + room);
     const o: Obstacle = { x: p.x + p.tz * lat, z: p.z - p.tx * lat, vx: 0, vz: 0, ...SEDAN, yaw: Math.atan2(p.tx, p.tz) + yaw };
-    const car = carOn(PATH, s0, v, side, cy); const b = goBy(car, PATH, s0, 0, [o], []);
-    if (b.near.length) continue; all++; const s = besideSpeed(car, PATH, s0, b.over, [o]);
-    if (s < b.most - 0.05) { n++; res.push([b.most - s, `${name} v ${v} side ${side} cy ${cy} at ${at} lr ${lr} room ${room} yaw ${yaw}: over ${b.over.toFixed(1)} by ${b.most.toFixed(2)} beside ${s.toFixed(2)}`]); }
+    const car = carOn(PATH, 20, v, side, cy); const b = goBy(car, PATH, 20, 0, [o], []);
+    if (b.near.length) continue; const s = besideSpeed(car, PATH, 20, b.over, [o]);
+    if (s < v && b.most > v) res.push([Math.min(b.most - v, v - s), `v ${v} side ${side} cy ${cy} at ${at} room ${room} yaw ${yaw}: over ${b.over.toFixed(1)} by ${b.most.toFixed(2)} beside ${s.toFixed(2)}`]);
   }
-  res.sort((a, b) => b[0] - a[0]); for (const r of res.slice(0, 12)) out(r[1]); out(`n ${n} z ${all}`);
+  res.sort((a, b) => b[0] - a[0]); for (const r of res.slice(0, 12)) out(r[1]); out(`n ${res.length}`);
 }, 100000);
 it("c", () => {
   const lane = TRAFFIC_ROUTES[82]!; const path = laneRoute({ route: 82, s: 200 }, { route: 82, s: 25 })!;

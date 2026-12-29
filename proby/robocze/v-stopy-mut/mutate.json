@@ -1,0 +1,288 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-stopy-w/mut.json",
+ "ref": "HEAD",
+ "sha": "291ecb8e9c3f9e8f74962f66d439aa13e18e2332",
+ "baseline": {
+  "files": 4,
+  "tests": 112,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kucanie nie wyłącza płozy",
+   "file": "packages/engine/src/renderer/clips/body-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/blade-ground.test.ts"
+   ],
+   "key": "ae9294961b970485"
+  },
+  {
+   "name": "płoza bez wygładzenia onFeet",
+   "file": "packages/engine/src/renderer/clips/body-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/blade-ground.test.ts"
+   ],
+   "key": "a7e34dcf09674b24"
+  },
+  {
+   "name": "ugięcie bioder bez sumy",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/blade-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blade-ground.test.ts > a figure with a blade under way knees bent 0.05, the leg -0.9 behind: the hips give way for a leg too short, 8 cm at the most: AssertionError: expected 0.0821695558891104 to be less than 0.081"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/blade-ground.test.ts"
+   ],
+   "key": "45e260b4fc794dc0"
+  },
+  {
+   "name": "płoza według siebie, nie według buta",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/blade-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blade-ground.test.ts > a figure with a blade under way walking, the blade behind (0.3 rad), the ankle going up (0.05 m), comes down to within 2 cm of the ground, where it hung over it: AssertionError: expected 0.021742546162728527 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/blade-ground.test.ts"
+   ],
+   "key": "ebddfc8520b41956"
+  },
+  {
+   "name": "noga prostsza niż klip skracana",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/blade-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blade-ground.test.ts > a figure with a blade under way knees bent 0.4, the leg 0.8 behind: the hips give way for a leg too short, 8 cm at the most: AssertionError: expected 0.030802058849383807 to be less than 0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/blade-ground.test.ts"
+   ],
+   "key": "bd632f8d713fe102"
+  },
+  {
+   "name": "biodra leżącego 16 cm",
+   "file": "packages/engine/src/renderer/clips/lay-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 81,
+    "failedFiles": [
+     "packages/engine/test/rise-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rise-skin.test.ts > the skin of one getting up is on the ground (G-2211) tomo, woken: AssertionError: any of it: expected -0.05720629722149606 to be greater than -0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "9952a56460cc4565"
+  },
+  {
+   "name": "tabela: genzo woken 0",
+   "file": "packages/engine/src/renderer/clips/lying-lift.generated.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/rise-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rise-skin.test.ts > the skin of one getting up is on the ground (G-2211) genzo, woken: AssertionError: into it, J_Bip_L_Middle3, frame 8: expected -0.06509447538627122 to be greater than -0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts"
+   ],
+   "key": "c67091bc26f12f9a"
+  },
+  {
+   "name": "zabity w trakcie: stopy na ziemię od razu",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/engine/test/knockdown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/knockdown.test.ts > knocked down by a blow (ADR-0125 etap 3b) killed a fifth of a second in, as its feet come down to the ground, it does not drop onto them: AssertionError: expected 0.07863177742860561 to be less than 0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/knockdown.test.ts"
+   ],
+   "key": "a54177713e3ed33c"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikacja stopy: miejsca spoza listy autora",
+  "mutacje": [
+   {
+    "nazwa": "kucanie nie wyłącza płozy",
+    "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+    "tekst": "s.onFeet * feet * (1 - crouchShown(rig))",
+    "zamiana": "s.onFeet * feet",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/blade-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "płoza bez wygładzenia onFeet",
+    "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+    "tekst": "s.onFeet * feet * (1 - crouchShown(rig))",
+    "zamiana": "feet * (1 - crouchShown(rig))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/blade-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ugięcie bioder bez sumy",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "    left -= dip;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/blade-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "płoza według siebie, nie według buta",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "  if (!s.boot) return lowest(s);\n",
+    "zamiana": "  if (s) return lowest(s);\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/blade-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "noga prostsza niż klip skracana",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "Math.max(leg.length(), REACH * (long + hangs.length()))",
+    "zamiana": "REACH * (long + hangs.length())",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/blade-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "biodra leżącego 16 cm",
+    "plik": "packages/engine/src/renderer/clips/lay-frame.ts",
+    "tekst": "[0.92, 0.11]",
+    "zamiana": "[0.92, 0.16]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tabela: genzo woken 0",
+    "plik": "packages/engine/src/renderer/clips/lying-lift.generated.ts",
+    "tekst": "genzo: [0, 63, 0, 45, -3, 48, 14]",
+    "zamiana": "genzo: [0, 63, 0, 45, -3, 0, 14]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zabity w trakcie: stopy na ziemię od razu",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "return { frame, w: 1, lies, footing };",
+    "zamiana": "return { frame, w: 1, lies, footing: 1 };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/knockdown.test.ts"
+    ]
+   }
+  ]
+ }
+}

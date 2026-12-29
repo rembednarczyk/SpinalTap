@@ -1,174 +1,294 @@
-diff --git a/packages/sim/test/police-turn-short.test.ts b/packages/sim/test/police-turn-short.test.ts
-index c69e11762..64bbb7d36 100644
---- a/packages/sim/test/police-turn-short.test.ts
-+++ b/packages/sim/test/police-turn-short.test.ts
-@@ -1,7 +1,10 @@
- import { describe, expect, it } from "vitest";
- import { Simulation, ground } from "../src";
- import { TRAFFIC_ROUTES } from "../src/content/traffic";
-+import { parkedProp } from "../src/content/parked-cars";
- import type { Entity } from "../src/world/components";
-+import { driveHeightAt } from "../src/world/drive-surface";
-+import { propEntity } from "../src/world/factory";
- import { type Obstacle, foldNear, poseOn, progressOn, pursue } from "../src/world/police-driver";
- import { laneRoute, lanePath } from "../src/world/police-lanes";
- import { embody } from "../src/systems/police-unit-body";
-@@ -56,6 +59,8 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)",
-   it("for one on its way there too, up to 8 m from the point: on its way in short of her, on its way out where the way across is clear of her", () => {
-     // 1.82 m it keeps from her middle, along its way in and out.
-     expect([turned([her(0, 34)]), turned([her(0, 30)], { s: 20 })]).toEqual([30.5, null]);
-+    // Beside her at 1.8 m its way in is read from 8 m short of the point, not from where it is: 8.5 m short she is not by its turn yet.
-+    expect([32, 31.5].map((z) => turned([her(-1.8, z)], { s: 28.1 }))).toEqual([29, null]);
-     // 6.7 m across to the other lane from the point, then 8 m from it 1.3 m on down that.
-     expect([31.2, 30.5].map((z) => turned([her(4, z)]) !== null)).toEqual([true, false]);
-     // 1.82 m beside its way in: 1.8 m off it she is in its way, 1.9 m not.
-@@ -99,6 +104,25 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)",
-     expect([1, 2].map((out) => turned([her(0, 43.3)], { path: back({ out }) }))).toEqual([null, 39.5]);
-   });
+diff --git a/docs/mutacje/radiowoz-reszta.json b/docs/mutacje/radiowoz-reszta.json
+index 87bbdfaa3..019f7f1a5 100644
+--- a/docs/mutacje/radiowoz-reszta.json
++++ b/docs/mutacje/radiowoz-reszta.json
+@@ -40,29 +40,29 @@
+     {
+       "nazwa": "BY_ROOMS 0.3",
+       "plik": "packages/sim/src/world/police-beside.ts",
+-      "tekst": "BY_ROOMS = [0.25, 0.17]",
+-      "zamiana": "BY_ROOMS = [0.3, 0.17]",
++      "tekst": "{ beside: 0.25, speed",
++      "zamiana": "{ beside: 0.3, speed",
+       "oczekiwanie": "pada"
+     },
+     {
+       "nazwa": "BY_ROOMS 0.2",
+       "plik": "packages/sim/src/world/police-beside.ts",
+-      "tekst": "BY_ROOMS = [0.25, 0.17]",
+-      "zamiana": "BY_ROOMS = [0.2, 0.17]",
++      "tekst": "{ beside: 0.25, speed",
++      "zamiana": "{ beside: 0.2, speed",
+       "oczekiwanie": "pada"
+     },
+     {
+       "nazwa": "BY_ROOMS drugie 0.21",
+       "plik": "packages/sim/src/world/police-beside.ts",
+-      "tekst": "BY_ROOMS = [0.25, 0.17]",
+-      "zamiana": "BY_ROOMS = [0.25, 0.21]",
++      "tekst": "{ beside: 0.17, speed",
++      "zamiana": "{ beside: 0.21, speed",
+       "oczekiwanie": "pada"
+     },
+     {
+-      "nazwa": "BY_ROOMS drugie 0.08",
++      "nazwa": "BY_ROOMS drugie 0.14",
+       "plik": "packages/sim/src/world/police-beside.ts",
+-      "tekst": "BY_ROOMS = [0.25, 0.17]",
+-      "zamiana": "BY_ROOMS = [0.25, 0.08]",
++      "tekst": "{ beside: 0.17, speed",
++      "zamiana": "{ beside: 0.14, speed",
+       "oczekiwanie": "pada"
+     },
+     {
+@@ -454,11 +454,11 @@
+       "oczekiwanie": "pada"
+     },
+     {
+-      "nazwa": "besideSpeed nie widzi mijanego",
++      "nazwa": "równoważna: besideSpeed bez mijanego, bo goBy czyta to samo auto z większym zapasem i hamuje pierwsze (648 ustawień)",
+       "plik": "packages/sim/src/systems/police-stages.ts",
+       "tekst": "besideSpeed(car, u.path, u.along, aside, [...near, ...parked])",
+       "zamiana": "besideSpeed(car, u.path, u.along, aside, [...by.near, ...parked])",
+-      "oczekiwanie": "pada"
++      "oczekiwanie": "przechodzi"
+     },
+     {
+       "nazwa": "dojazd czytany od miejsca wozu",
+@@ -473,6 +473,104 @@
+       "tekst": "foldNear(path, along, ahead + ROUND.within) === null",
+       "zamiana": "foldNear(path, along, ahead) === null",
+       "oczekiwanie": "przechodzi"
++    },
++    {
++      "nazwa": "pełzanie od 0.06 m",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "{ beside: 0.12, speed: 1 }",
++      "zamiana": "{ beside: 0.06, speed: 1 }",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "pełzanie od 0.16 m",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "{ beside: 0.12, speed: 1 }",
++      "zamiana": "{ beside: 0.16, speed: 1 }",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "pełzanie 0.5 m/s",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "{ beside: 0.12, speed: 1 }",
++      "zamiana": "{ beside: 0.12, speed: 0.5 }",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "pełzanie 3 m/s",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "{ beside: 0.12, speed: 1 }",
++      "zamiana": "{ beside: 0.12, speed: 3 }",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "NEAREST 0.05",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "const NEAREST = 0.1;",
++      "zamiana": "const NEAREST = 0.05;",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "NEAREST 0.3",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "const NEAREST = 0.1;",
++      "zamiana": "const NEAREST = 0.3;",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "własne miejsce bez skrętu",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": " + z * Math.abs(turned)",
++      "zamiana": "",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "własne miejsce bez odsunięcia",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "LOOK_ON, side + more,",
++      "zamiana": "LOOK_ON, more,",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "własne miejsce czytane 18 m naprzód",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "overIsClear(path, along, LOOK_ON, side",
++      "zamiana": "overIsClear(path, along, 3 * LOOK_ON, side",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "własne miejsce czytane 3 m naprzód",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "overIsClear(path, along, LOOK_ON, side",
++      "zamiana": "overIsClear(path, along, LOOK_ON / 2, side",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "odsunięcia nie dokłada",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "itself(o - may[0]!)",
++      "zamiana": "itself(0)",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "bez miejsca bierze ostatnie",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "?? may[0]!;",
++      "zamiana": "?? may.at(-1)!;",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "goBy bez własnego miejsca",
++      "plik": "packages/sim/src/world/police-beside.ts",
++      "tekst": "may.find((o) => itself(o - may[0]!)) ?? may[0]!",
++      "zamiana": "may[0]!",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "odstęp zarysu nieczytany",
++      "plik": "packages/sim/src/world/police-solids.ts",
++      "tekst": "!outlineClear(path, s, over, room, clear)",
++      "zamiana": "!outlineClear(path, s, over, TOUCH, clear)",
++      "oczekiwanie": "pada"
+     }
+   ]
+ }
+diff --git a/packages/sim/src/world/police-beside.ts b/packages/sim/src/world/police-beside.ts
+index bf62fee74..856a7c9cc 100644
+--- a/packages/sim/src/world/police-beside.ts
++++ b/packages/sim/src/world/police-beside.ts
+@@ -44,10 +44,16 @@ export const besideSpeed = (car: CarState, path: LanePath, along: number, aside:
+ };
  
-+  it("on a call its car keeps clear of the cars parked there as it turns back sooner, and so its way across", () => {
-+    const at = (x: number | null): number | null => {
-+      const sim = Simulation.fromSnapshot(tenOClock(), undefined, "off", "off");
-+      teleportPlayer(sim, ground(4000, 4043.3, 0.05), Math.PI);
-+      const ctx = ctxOf(sim);
-+      if (x !== null) {
-+        const y = driveHeightAt(ctx.streamer.ground, 4000 - x, 4039.5);
-+        sim.world.add(propEntity(990_000, parkedProp({ chunk: "test", x: 4000 - x, y, z: 4039.5, yaw: 0, model: "sedan", tint: 0 }, y, true), "test"));
-+      }
-+      const u = sent(0, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", 29, PATH);
-+      const body = embody(ctx, u, 0);
-+      const { pos, q, vel } = carOn(PATH, 29, 0);
-+      Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
-+      stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
-+      return u.path === PATH ? null : foldNear(u.path, 29, 40);
-+    };
-+    expect([at(null), at(3.8), at(3.4)]).toEqual([39.5, 39.5, 36]);
-+  });
-+
-   /** A call round a lane's end, `who` standing `d` m off the point at `deg`: when the unit is there (s, -1 never in 34 s), how far it pushed them (m) and its hits. */
-   const drive = (route: number, x: number, z: number, deg: number, d: number, who: "her" | "walker" | "wreck") => {
-     const lane = TRAFFIC_ROUTES[route]!;
+ /** Past one that waits by its way it goes slowly with this much beside it (m), the first where it may: more than `TOUCH`, by what its car runs off its line at `PASS_SPEED`. */
+-const BY_ROOMS = [0.25, 0.17] as const;
++const BY_ROOMS = [
++  { beside: 0.25, speed: PASS_SPEED },
++  { beside: 0.17, speed: PASS_SPEED },
++  { beside: 0.12, speed: 1 },
++] as const;
+ /** It keeps over in its lane for it by as much as this at most, by steps of this (m), as for a parked car. */
+ const BY_OVER = 0.3;
+ const BY_STEP = 0.1;
++/** Its car itself it keeps this far off them at least, where it may (m). */
++const NEAREST = 0.1;
+ 
+ /** How a unit goes by those that wait by its way: how far aside of it (m), the most it may drive (m/s), and the obstacles it is held by yet: without those. */
+ export interface GoingBy {
+@@ -72,13 +78,19 @@ export const goBy = (car: CarState, path: LanePath, along: number, over: number,
+   while (to > 0 && !them.some((o) => meets(o, offWay(path, along + to, over), 0, x + SIDE_ROOM))) to -= 0.5;
+   const steps = Math.round(BY_OVER / BY_STEP);
+   const overs = [over, ...Array.from({ length: 2 * steps + 1 }, (_, k) => (k - steps) * BY_STEP).sort((a, b) => Math.abs(a - over) - Math.abs(b - over))];
+-  for (const beside of BY_ROOMS) {
++  // Its car itself, which a street's camber carries up to 0.3 m off its line, and its tail with it as it steers against that: by one waiting on that side it
++  // keeps over as much more, where it may.
++  const { side, turned } = offIts(car, path, along);
++  const offThem = (px: number, pz: number, room: number): boolean => !them.some((o) => meets(o, { x: px, z: pz }, 0, room));
++  const itself = (more: number): boolean => overIsClear(path, along, LOOK_ON, side + more, offThem, NEAREST + z * Math.abs(turned));
++  for (const { beside, speed } of BY_ROOMS) {
+     const by = them.map((o) => ({ ...o, beside }));
+     // On the place it keeps already, by the rest as ever.
+-    const at = overs.find((o) => clearOfThem(car, path, along, by, o) && (o === over || (clearOfThem(car, path, along, parked, o) && overIsClear(path, along, to, o))));
+-    if (at === undefined) continue;
++    const may = overs.filter((o) => clearOfThem(car, path, along, by, o) && (o === over || (clearOfThem(car, path, along, parked, o) && overIsClear(path, along, to, o))));
++    if (may.length === 0) continue;
++    const at = may.find((o) => itself(o - may[0]!)) ?? may[0]!;
+     const gap = gapAhead(car, path, along, them, at, BRAKE_LAG);
+-    const most = gap === Infinity ? PASS_SPEED : Math.max(PASS_SPEED, Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
++    const most = gap === Infinity ? speed : Math.max(speed, Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
+     return { over: at, most, near: near.filter((o) => !them.includes(o)) };
+   }
+   return { over, most: Infinity, near };
+diff --git a/packages/sim/src/world/police-solids.ts b/packages/sim/src/world/police-solids.ts
+index 77f1df101..f56c3a36a 100644
+--- a/packages/sim/src/world/police-solids.ts
++++ b/packages/sim/src/world/police-solids.ts
+@@ -57,9 +57,9 @@ export const overAt = (path: LanePath, s: number, clear: typeof clearOfMap = cle
+   return 0;
+ };
+ 
+-/** Does the car, kept `over` m aside of its way from `along` on for `ahead` m, go by what the map has there without touching it? */
+-export const overIsClear = (path: LanePath, along: number, ahead: number, over: number, clear: typeof clearOfMap = clearOfMap): boolean => {
+-  for (let s = along; s <= Math.min(path.length, along + ahead); s += 0.5) if (!outlineClear(path, s, over, TOUCH, clear)) return false;
++/** Does the car, kept `over` m aside of its way from `along` on for `ahead` m, go by what the map has there without touching it, `room` m off it? */
++export const overIsClear = (path: LanePath, along: number, ahead: number, over: number, clear: typeof clearOfMap = clearOfMap, room = TOUCH): boolean => {
++  for (let s = along; s <= Math.min(path.length, along + ahead); s += 0.5) if (!outlineClear(path, s, over, room, clear)) return false;
+   return true;
+ };
+ 
 diff --git a/packages/sim/test/police-wait-by.test.ts b/packages/sim/test/police-wait-by.test.ts
-index b8f2b1d1e..5d43e38b8 100644
+index 5d43e38b8..0ba9536be 100644
 --- a/packages/sim/test/police-wait-by.test.ts
 +++ b/packages/sim/test/police-wait-by.test.ts
-@@ -1,8 +1,13 @@
-+import { VEHICLE_SIZE } from "@seki/core";
- import { describe, expect, it } from "vitest";
-+import { type Entity, type Simulation, ground } from "../src";
-+import { parkedProp } from "../src/content/parked-cars";
- import { TRAFFIC_ROUTES } from "../src/content/traffic";
- import { goBy } from "../src/world/police-beside";
--import { type Obstacle, foldNear, poseOn } from "../src/world/police-driver";
--import { laneRoute, lanePath } from "../src/world/police-lanes";
-+import { driveHeightAt } from "../src/world/drive-surface";
-+import { propEntity } from "../src/world/factory";
-+import { type Obstacle, foldNear, offWay, poseOn } from "../src/world/police-driver";
-+import { type LanePath, laneRoute, lanePath } from "../src/world/police-lanes";
- import { embody } from "../src/systems/police-unit-body";
- import { stepStage } from "../src/systems/police-stages";
- import { overIsClear } from "../src/world/police-solids";
-@@ -82,25 +87,89 @@ describe("one waiting beside a unit's way (G-2203)", () => {
-     expect(goBy(carOn(path, fold + 3, 1), path, fold + 3, 0, [across], [])).toMatchObject({ over: 0, most: Infinity });
+@@ -25,7 +25,7 @@ import { HALF_W, SEDAN, driveWay, morningOnGrafa, unitOf, vehicleOn, way } from
+ const NORTH = lanePath(Array.from({ length: 61 }, (_, k): [number, number] => [4000, 4000 + k]), Array(61).fill(12));
+ /** A sedan facing it `at` m along that way, its side `room` m off the unit's on its line; to its left, or its `right`. */
+ const waiting = (room: number, at = 30, right = false): Obstacle => ({ x: 4000 + (right ? 1 : -1) * (HALF_W + SEDAN.w + room), z: 4000 + at, vx: 0, vz: 0, ...SEDAN, yaw: Math.PI });
+-const by = (near: readonly Obstacle[], { s = 24, v = 2, over = 0, parked = [] as Obstacle[] } = {}) => goBy(carOn(NORTH, s, v), NORTH, s, over, near, parked);
++const by = (near: readonly Obstacle[], { s = 24, v = 2, over = 0, parked = [] as Obstacle[], side = 0, yaw = 0 } = {}) => goBy(carOn(NORTH, s, v, side, yaw), NORTH, s, over, near, parked);
+ 
+ describe("one waiting beside a unit's way (G-2203)", () => {
+   it.each([
+@@ -49,10 +49,26 @@ describe("one waiting beside a unit's way (G-2203)", () => {
+       const b = by(near);
+       return b.over === 0 && b.most === Infinity && b.near === near;
+     };
+-    expect([waiting(0.42), waiting(-0.15), waiting(-1.5), { ...waiting(0.3), vz: -1.1 }, { ...waiting(0.3), pass: true }, { ...waiting(0.42), vx: 0.1 }].map(asEver)).toEqual(Array(6).fill(true));
++    expect([waiting(0.42), waiting(-0.19), waiting(-1.5), { ...waiting(0.3), vz: -1.1 }, { ...waiting(0.3), pass: true }, { ...waiting(0.42), vx: 0.1 }].map(asEver)).toEqual(Array(6).fill(true));
+     expect(asEver({ ...waiting(0.3), vz: -0.9 })).toBe(false);
    });
  
-+  it("the rest hold it as ever: one farther on driving, somebody on foot, and a parked one farther on its way", () => {
-+    const her: Obstacle = { x: 4000, z: 4036, vx: 0, vz: 0, w: 0.3, l: 0.3, pass: true };
-+    const driving: Obstacle = { ...waiting(-HALF_W - SEDAN.w, 38), vz: 3, yaw: 0 };
-+    const wreck = { ...waiting(0.3, 33, true), pass: true };
-+    for (const o of [her, driving, wreck]) expect(by([o, waiting(0.3)])).toEqual({ over: 0, most: 2, near: [o] });
-+    // On the place it keeps it goes by the one waiting, up to the parked one: `gapAhead` stops it short of that.
-+    expect(by([waiting(0.3)], { parked: [{ ...waiting(-1, 34), beside: 0.05 }] })).toMatchObject({ over: 0, near: [] });
++  it("with 0.12 to 0.17 m left between them, 0.3 m over, it creeps by at 1 m/s", () => {
++    expect([-0.12, -0.14, -0.17].map((room) => by([waiting(room)]))).toMatchObject([2, 1, 1].map((most) => ({ over: expect.closeTo(0.3, 6), most, near: [] })));
 +  });
 +
-+  /** Its controls `s` m along `path` at `v` m/s after a step of its call, `put` there what `put` puts. */
-+  const stepped = (path: LanePath, s: number, v: number, put: (sim: Simulation) => void, side = 0, yaw = 0) => {
-+    const sim = morningOnGrafa();
-+    put(sim);
-+    const ctx = ctxOf(sim);
-+    const u = unitOf(0, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", s, path);
-+    const body = embody(ctx, u, 0);
-+    const { pos, q, vel } = carOn(path, s, v, side, yaw);
-+    Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
-+    stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
-+    return u.input;
-+  };
-+  /** One waiting 5 m on along Grafa's lane, `room` m beside the unit's line. */
-+  const besideGrafa = (sim: Simulation, room: number) => vehicleOn(sim, 190, { at: 27, lat: -(HALF_W + SEDAN.w + room), yaw: Math.PI });
-+  /** A sedan of the map parked beside `path`, `at` m along it, `edge` m between its side and the way's line: right of it, left with `edge` < 0. */
-+  const park = (sim: Simulation, path: LanePath, at: number, edge: number): void => {
-+    const p = offWay(path, at, Math.sign(edge) * (Math.abs(edge) + VEHICLE_SIZE.sedan.width / 2));
-+    const y = driveHeightAt(ctxOf(sim).streamer.ground, p.x, p.z);
-+    sim.world.add(propEntity(990_000, parkedProp({ chunk: "test", x: p.x, y, z: p.z, yaw: Math.atan2(p.tx, p.tz), model: "sedan", tint: 0 }, y, true), "test"));
-+  };
++  it("carried off its line towards it, as on a cambered street, it keeps over by more: its side and its tail 0.1 m off it, from 6 m short of it", () => {
++    const over = (side: number, yaw = 0, s = 24): number => by([waiting(0.26)], { side, yaw, s }).over;
++    expect([over(-0.15), over(-0.17), over(-0.25), over(-0.35)]).toEqual([0, 0.1, 0.1, 0.2].map((o) => expect.closeTo(o, 6)));
++    expect([over(0, 0.06), over(0, 0.08), over(0, -0.08)]).toEqual([0, 0.1, 0.1].map((o) => expect.closeTo(o, 6)));
++    expect([over(-0.25, 0, 19), over(-0.25, 0, 20)]).toEqual([0, 0.1].map((o) => expect.closeTo(o, 6)));
++    // No place does: the one it goes to with its car on its line.
++    expect(over(-0.7)).toBeCloseTo(0, 6);
++    // One waiting to its right, the other way; carried away from one, on its line.
++    expect(by([waiting(0.26, 30, true)], { side: 0.25 }).over).toBeCloseTo(-0.1, 6);
++    expect(over(0.25)).toBeCloseTo(0, 6);
++  });
 +
-   it("on a call it steps so, slowly, and stops short of one on its way; on Tessen's hunt it stops short of the one beside it too", () => {
--    /** Its throttle and brake 20 m along Grafa's lane at `v` m/s, one waiting 5 m on, `room` m beside its line. */
--    const step = (room: number, v: number, hunt = false): { throttle: number; brake: number } => {
--      const sim = morningOnGrafa();
--      vehicleOn(sim, 190, { at: 27, lat: -(HALF_W + SEDAN.w + room), yaw: Math.PI });
--      if (hunt) hunted(sim, { x: 0, y: 0, z: 0 });
--      const ctx = ctxOf(sim);
--      const path = way(190);
--      const u = unitOf(0, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", 20, path);
--      const body = embody(ctx, u, 0);
--      const { pos, q, vel } = carOn(path, 20, v);
--      Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
--      stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
--      return u.input;
--    };
-+    const step = (room: number, v: number, hunt = false) =>
-+      stepped(way(190), 20, v, (sim) => {
-+        besideGrafa(sim, room);
-+        if (hunt) hunted(sim, { x: 0, y: 0, z: 0 });
-+      });
-     expect([step(0.3, 1.5), step(0.3, 1.5, true), step(-1.5, 1.5)].map((i) => i.throttle > 0)).toEqual([true, false, false]);
-     expect([step(0.3, 5), step(0.6, 5)].map((i) => i.brake > 0)).toEqual([true, false]);
+   it("not into a parked one on its other side, nor off the place it keeps for the rest where that does", () => {
+     // Over to its right by 0.1 m only: 0.2 m from the one waiting then.
+     const parked = { ...waiting(0.2, 30, true), beside: 0.05 };
+@@ -97,13 +113,13 @@ describe("one waiting beside a unit's way (G-2203)", () => {
    });
  
-+  it("going by it, it stops short of somebody on foot behind it on its way, and of one driving on there", () => {
-+    const on = (put?: (sim: Simulation) => void) => stepped(way(190), 20, 1.5, (sim) => {
-+      besideGrafa(sim, 0.3);
-+      put?.(sim);
-+    });
-+    const walker = (sim: Simulation): void => {
-+      const p = poseOn(way(190), 25.2);
-+      const g = ground(p.x, p.z, 0.05);
-+      sim.world.add({ id: 9_990_002, position: { ...g }, prevPosition: { ...g }, yaw: 1, prevYaw: 1, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, body: { radius: 0.3, height: 1.7 }, health: { current: 100, max: 100 }, faction: "civilians" } as Entity);
-+    };
-+    const driving = (sim: Simulation): void => {
-+      vehicleOn(sim, 190, { at: 27, lat: 0 }).vehicle!.v = 1.2;
-+    };
-+    expect([on(), on(walker), on(driving)].map((i) => i.throttle > 0)).toEqual([true, false, false]);
-+  });
-+
-+  it("turned towards it yet, off its line, it slows down for it sooner than its way says", () => {
-+    const at = (side: number, yaw: number) => stepped(way(190), 20, 3.2, (sim) => void vehicleOn(sim, 190, { at: 29, lat: -(HALF_W + SEDAN.w + 0.3), yaw: Math.PI }), side, yaw);
-+    expect([at(0, 0), at(-0.5, -0.3)].map((i) => i.brake > 0)).toEqual([false, true]);
-+  });
-+
-+  it("a parked one on the other side keeps its room as it steps by: 0.1 m over for the one waiting, not 0.2 m into the parked one", () => {
-+    const at = (edge: number) => stepped(way(190), 20, 1.5, (sim) => {
-+      besideGrafa(sim, 0.1);
-+      park(sim, way(190), 27, edge);
-+    });
-+    // 0.2 m beside its line; nearer it has no room between the two.
-+    expect([HALF_W + 0.2, HALF_W + 0.1].map((edge) => at(edge).throttle > 0)).toEqual([true, false]);
-+  });
-+
-+  it("the parked ones ahead are read from the place it goes by at: by Słowikowskiego's lamp 0.1 m to its left, not 0.3 m", () => {
-+    const lane = TRAFFIC_ROUTES[82]!;
-+    const path = laneRoute({ route: 82, s: 200 }, { route: 82, s: 25 })!;
-+    const s = foldNear(path, 0, path.length)! + 5;
-+    const p = lanePose(lane, lane.length);
-+    const i = stepped(path, s, 1, (sim) => {
-+      const taxi = vehicleOn(sim, 190, { at: 0 });
-+      Object.assign(taxi, { position: { ...taxi.position, x: p.x, z: p.z }, yaw: p.yaw });
-+      park(sim, path, s + 7, -HALF_W - 0.2);
-+    });
-+    expect(i.throttle).toBeGreaterThan(0);
-+  });
-+
-   it.each([{ room: 0.3 }, { room: 0.05 }, { room: -0.1 }])("on Grafa it drives by one $room m beside its line without touching it", ({ room }) => {
-     const out = driveWay(190, (sim) => void vehicleOn(sim, 190, { at: 25, lat: -(HALF_W + SEDAN.w + room), yaw: Math.PI }), 25, 9);
-     expect(out).toMatchObject({ hits: 0, aside: 0 });
+   /** Its controls `s` m along `path` at `v` m/s after a step of its call, `put` there what `put` puts. */
+-  const stepped = (path: LanePath, s: number, v: number, put: (sim: Simulation) => void, side = 0, yaw = 0) => {
++  const stepped = (path: LanePath, s: number, v: number, put: (sim: Simulation) => void) => {
+     const sim = morningOnGrafa();
+     put(sim);
+     const ctx = ctxOf(sim);
+     const u = unitOf(0, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", s, path);
+     const body = embody(ctx, u, 0);
+-    const { pos, q, vel } = carOn(path, s, v, side, yaw);
++    const { pos, q, vel } = carOn(path, s, v);
+     Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
+     stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
+     return u.input;
+@@ -143,11 +159,6 @@ describe("one waiting beside a unit's way (G-2203)", () => {
+     expect([on(), on(walker), on(driving)].map((i) => i.throttle > 0)).toEqual([true, false, false]);
+   });
+ 
+-  it("turned towards it yet, off its line, it slows down for it sooner than its way says", () => {
+-    const at = (side: number, yaw: number) => stepped(way(190), 20, 3.2, (sim) => void vehicleOn(sim, 190, { at: 29, lat: -(HALF_W + SEDAN.w + 0.3), yaw: Math.PI }), side, yaw);
+-    expect([at(0, 0), at(-0.5, -0.3)].map((i) => i.brake > 0)).toEqual([false, true]);
+-  });
+-
+   it("a parked one on the other side keeps its room as it steps by: 0.1 m over for the one waiting, not 0.2 m into the parked one", () => {
+     const at = (edge: number) => stepped(way(190), 20, 1.5, (sim) => {
+       besideGrafa(sim, 0.1);

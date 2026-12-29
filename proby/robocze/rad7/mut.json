@@ -1,0 +1,10 @@
+{"opis":"r3 podłączenia","testy":["packages/sim/test/police-wait-by.test.ts","packages/sim/test/police-turn-short.test.ts"],"mutacje":[
+{"nazwa":"goBy gubi także te, których nie mija","plik":"packages/sim/src/world/police-beside.ts","tekst":"near: near.filter((o) => !them.includes(o)) };","zamiana":"near: [] };","oczekiwanie":"pada"},
+{"nazwa":"goBy bez zaparkowanych","plik":"packages/sim/src/systems/police-stages.ts","tekst":"goBy(car, u.path, u.along, over, near, parked)","zamiana":"goBy(car, u.path, u.along, over, near, [])","oczekiwanie":"pada"},
+{"nazwa":"turnShort bez zaparkowanych","plik":"packages/sim/src/systems/police-stages.ts","tekst":"() => parkedAhead(ctx, car));\n","zamiana":"() => []);\n","oczekiwanie":"pada"},
+{"nazwa":"odstęp od zaparkowanych bez odsunięcia goBy","plik":"packages/sim/src/systems/police-stages.ts","tekst":"gapAhead(car, u.path, u.along, parked, aside, BRAKE_LAG)","zamiana":"gapAhead(car, u.path, u.along, parked, u.aside + over, BRAKE_LAG)","oczekiwanie":"pada"},
+{"nazwa":"miejsce, które już trzyma, też sprawdzane","plik":"packages/sim/src/world/police-beside.ts","tekst":"(o === over || (","zamiana":"(false || (","oczekiwanie":"pada"},
+{"nazwa":"besideSpeed nie widzi mijanego","plik":"packages/sim/src/systems/police-stages.ts","tekst":"besideSpeed(car, u.path, u.along, aside, [...near, ...parked])","zamiana":"besideSpeed(car, u.path, u.along, aside, [...by.near, ...parked])","oczekiwanie":"pada"},
+{"nazwa":"dojazd czytany od miejsca wozu","plik":"packages/sim/src/world/police-turn.ts","tekst":"open(Math.max(along, fold - NEAR), fold + NEAR)","zamiana":"open(along, fold + NEAR)","oczekiwanie":"pada"},
+{"nazwa":"równoważna: punkt zawracania szukany tylko do ahead, bo łuk liczy się dopiero, gdy cały leży w ahead, a wtedy punkt też","plik":"packages/sim/src/world/police-turn.ts","tekst":"foldNear(path, along, ahead + ROUND.within) === null","zamiana":"foldNear(path, along, ahead) === null","oczekiwanie":"przechodzi"}
+]}

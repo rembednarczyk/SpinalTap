@@ -4,9 +4,17 @@ import { Simulation, ground } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { lanePose } from "../src/world/traffic";
 import { clearOfMap } from "../src/world/police-solids";
+import { poseOn } from "../src/world/police-driver";
+import { goBy } from "../src/world/police-beside";
+import { obstacles } from "../src/systems/police-stages";
+import { offIts } from "../src/world/police-round";
+import { overForSolids } from "../src/world/police-solids";
+import { parkedAhead, overForParked } from "../src/world/police-parked";
+import { ctxOf } from "./police-crew-scene";
 import { hitsOf } from "./crash-pace-scene";
 import { carOf, tenOClock, unitOf } from "./police-crew-scene";
 import { teleportPlayer } from "./helpers";
+const dbg = (sim: any, u: any, c: any) => { const ctx = ctxOf(sim); const near = obstacles(ctx, u.id).filter((o) => Math.hypot(o.x - c.position.x, o.z - c.position.z) < 12); const pk = parkedAhead(ctx, c.car); const ov = overForParked(c.car, u.path, u.along, pk) || overForSolids(u.path, u.along); const b = goBy(c.car, u.path, u.along, ov, near, pk); const { side, turned } = offIts(c.car, u.path, u.along); return `| bok od drogi ${side.toFixed(2)} skret ${turned.toFixed(2)} over ${ov.toFixed(1)} -> ${b.over.toFixed(2)} most ${b.most.toFixed(1)} near ${near.length}->${b.near.length} pk ${pk.length} st ${u.stage} luk ${[0, 2, 4, 6, 8].map((k) => { const [a, e] = [poseOn(u.path, u.along + k), poseOn(u.path, u.along + k + 4)]; return ((Math.atan2(a.tx * e.tz - a.tz * e.tx, a.tx * e.tx + a.tz * e.tz)) * 57.3).toFixed(0); }).join(",")}`; };
 // [trasa, S wezwania, S gracza, bok gracza, okrazenie: 1 = z konca pasa]
 type C = [number, number, number, number];
 const seeds = process.env.V_SEEDS!.split(",").map(Number);
@@ -18,10 +26,11 @@ for (const [route, S0, H, side] of JSON.parse(process.env.V_CASES!) as C[]) for 
   const hits = hitsOf(sim); const at = lanePose(lane, k(S0), 6);
   sim.session.police.calls.push({ at: { x: at.x, y: 0, z: at.z }, kind: "secure", seconds: 60 });
   const hs: string[] = [], turns: string[] = []; let n = 0, arrive = -1, crew = 0, id: any, yaw = 0, stood = 0, most = 0, way = 0, gave = 0, had = false; let t: any = null;
-  for (let i = 0; i < 3300; i++) {
+  for (let i = 0; i < Number(process.env.V_STEPS ?? 3300); i++) {
     const c0 = carOf(sim)?.position; teleportPlayer(sim, spot, c0 ? Math.atan2(c0.x - spot.x, c0.z - spot.z) : 0); sim.step();
     const u = unitOf(sim); if (u) id = u.id; else if (id) break; if (!u) continue; way ||= u.path.length;
     if (u.stage !== "respond" && arrive < 0) arrive = i; crew = Math.max(crew, u.crew.length);
+    if (process.env.V_TR && i >= Number(process.env.V_FROM) && i < Number(process.env.V_TO) && i % 10 === 0) { const c: any = carOf(sim); if (c) { const o: string[] = []; for (const e of sim.world as any) { const [dx, dz] = [e.position?.x - c.position.x, e.position?.z - c.position.z]; if (e.vehicle && Math.hypot(dx, dz) < 9) { const [s, q] = [Math.sin(c.yaw), Math.cos(c.yaw)]; o.push(`[${e.id} r${e.vehicle.route} s${e.vehicle.s.toFixed(1)} v${e.vehicle.v.toFixed(2)} as${e.vehicle.aside.toFixed(2)} w${e.vehicle.half.w} l${e.vehicle.half.l} przod ${(dx * s + dz * q).toFixed(2)} bok ${(dx * q - dz * s).toFixed(2)} yaw ${(Math.atan2(Math.sin(e.yaw - c.yaw), Math.cos(e.yaw - c.yaw))).toFixed(2)}]`); } } appendFileSync(process.env.V_TR, `${seed} t${i} v ${Math.hypot(c.car.vel.x, c.car.vel.z).toFixed(2)} al ${u.along.toFixed(1)} as ${u.aside.toFixed(2)} in ${u.input.throttle.toFixed(2)}/${u.input.brake.toFixed(2)}/${u.input.steer.toFixed(2)} (${c.position.x.toFixed(1)},${c.position.z.toFixed(1)}) ${o.join("")} ${dbg(sim, u, c)}\n`); } }
     const c: any = carOf(sim); if (had && !c) gave++; had = !!c;
     if (c) { const rate = Math.abs(Math.atan2(Math.sin(c.yaw - yaw), Math.cos(c.yaw - yaw))) * 60; const v = Math.hypot(c.car.vel.x, c.car.vel.z); yaw = c.yaw;
       if (u.stage === "respond" || u.stage === "return") {
