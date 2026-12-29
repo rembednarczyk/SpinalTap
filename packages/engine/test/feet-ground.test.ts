@@ -143,4 +143,35 @@ describe("the boots of a file (`readSoles`)", () => {
     mesh.setVerticesData("matricesWeights", rows.flatMap(() => [0.8, 0.2, 0, 0]));
     expect(lowest()).toBeCloseTo(-0.13, 5);
   });
+
+  /** Two shins with a foot each; what is skinned to a foot is a sole 10 cm under it, to a shin a blade 12 cm under the foot. */
+  const legs = (skinned: readonly string[]) => {
+    const scene = new Scene(new NullEngine());
+    const skeleton = new Skeleton("s", "s", scene);
+    for (const [side, x] of [["L", 0.1], ["R", -0.1]] as const) {
+      const shin = new Bone(`${side}_Shin`, skeleton, null, Matrix.Translation(x, 0.5, 0));
+      new Bone(`${side}_Foot`, skeleton, shin, Matrix.Translation(0, -0.4, 0));
+    }
+    const mesh = new Mesh("m", scene);
+    const data = new VertexData();
+    data.positions = skinned.flatMap((name) => [0, 0.05, -0.05].flatMap((z) => [name.startsWith("L") ? 0.1 : -0.1, name.endsWith("Foot") ? 0 : -0.02, z]));
+    data.indices = skinned.flatMap((_, i) => [3 * i, 3 * i + 1, 3 * i + 2]);
+    data.matricesIndices = skinned.flatMap((name) => Array<number[]>(3).fill([skeleton.bones.findIndex((b) => b.name === name), 0, 0, 0]).flat());
+    data.matricesWeights = skinned.flatMap(() => Array<number[]>(3).fill([1, 0, 0, 0]).flat());
+    data.applyToMesh(mesh);
+    mesh.skeleton = skeleton;
+    return readSoles([mesh], (name, side) => name === `${side === 0 ? "L" : "R"}_Foot`);
+  };
+  const low = (points: Float32Array): number => Math.min(...points.filter((_, i) => i % 3 === 1));
+
+  it.each([[["L_Shin", "R_Foot"], 0, [-0.12, -0.1]], [["L_Foot", "R_Shin"], 1, [-0.1, -0.12]], [["L_Foot", "R_Foot"], undefined, [-0.1, -0.1]]] as const)("%s: a shin without a foot stands on the blade of its own mesh (side %s)", (skinned, side, lows) => {
+    const soles = legs(skinned)!;
+    expect(soles.blade).toBe(side);
+    expect(low(soles[0])).toBeCloseTo(lows[0], 5);
+    expect(low(soles[1])).toBeCloseTo(lows[1], 5);
+  });
+
+  it.each([[["L_Shin", "R_Shin"]], [["L_Foot"]], [["R_Foot"]]])("%s: without a boot, or with nothing on the other leg, there is nothing to stand on", (skinned) => {
+    expect(legs(skinned)).toBeNull();
+  });
 });

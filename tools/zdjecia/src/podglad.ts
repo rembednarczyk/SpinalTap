@@ -37,7 +37,7 @@ export const parsePodgladArgs = (argv: readonly string[]): Args => {
   });
   const order = (plan: unknown, arena: StripOrder | null = null): Args => ({ stop: v.stop, order: { plan, arena, out: resolve(v.out), textsOnly: v["sam-shader"] } });
   if (v.stop) return order(null);
-  if (positionals.length === 0) throw new Error(v.arena ? "podaj sytuację areny: stop, chod, cios, oslona, oslona-ranny, auto" : "podaj kadr albo listę zdjęć");
+  if (positionals.length === 0) throw new Error(v.arena ? "podaj sytuację areny: stop, chod, cios, powalony, oslona, oslona-ranny, auto" : "podaj kadr albo listę zdjęć");
   if (v.arena) {
     const hour = Number(v.godzina ?? 13);
     if (!(hour >= 0 && hour < 24)) throw new Error("--godzina: od 0 do 24");
