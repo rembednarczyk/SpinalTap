@@ -238,7 +238,7 @@ export const WALL_SUN_GLSL = /* glsl */ `#if defined(PAINTED) && defined(FACADE)
 
 /** After the light of the lamps and of the shop fronts, before the haze: the shade of a wall, not of its panes nor of a roof. */
 export const WALL_SHADE_GLSL = /* glsl */ `#ifdef PAINTED
-  if (abs(n.y) < 0.5) color = mural ? color : mix(wallShade(color), color, glass.a);
+  if (abs(n.y) < 0.5) color = mix(wallShade(color), color, glass.a);
   // The top of a sill or of a cornice is a trim as its front is.
   else if (mod(floor(vUV2.y + 0.0005), ${MONUMENT_MARK}.0) > 0.5) color = roofShade(color, vWorldPos);
 #endif

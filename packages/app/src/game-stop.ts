@@ -1,7 +1,6 @@
 import type { BrowserInput, MenuKey, Stage, SynthAudio } from "@seki/engine";
 import { type UiStore, patchUi } from "@seki/ui";
-import { throwLater } from "./crash-watch";
-import { guardFrames } from "./frame-guard";
+import { guardFrames, throwLater } from "./frame-guard";
 import { pictureKeeper } from "./frame-mend";
 import { type PadMenuTarget, feedPadMenu } from "./pad-menu-feed";
 import { errorWords } from "./presenters/save-error";
@@ -12,8 +11,6 @@ export interface FrameParts {
   readonly ui: UiStore;
   readonly input: Pick<BrowserInput, "enabled" | "releasePointerLock" | "poll" | "stickAsMenuKeys"> & { takeMenuKeys(): MenuKey[] };
   readonly audio: Pick<SynthAudio, "stopAll">;
-  /** The game in the frames: told of one that threw, as its autosave waits for a picture that got through. */
-  readonly session: { pictureLost(): void };
   readonly press: PadMenuTarget["press"];
   readonly now: () => number;
   /** The page's next turn (`requestAnimationFrame`). */
@@ -40,19 +37,15 @@ const padOnWindow = ({ input, press, next }: FrameParts): void => {
  * the sound off, the pointer free and the window that tells the player and offers to load the page anew.
  */
 export const runFrames = (frame: () => void, parts: FrameParts): void => {
-  const { engine, ui, input, audio, session, now, report = throwLater } = parts;
+  const { engine, ui, input, audio, now, report = throwLater } = parts;
   const picture = pictureKeeper(engine);
   const whole = (): void => {
     picture.keep();
     frame();
   };
-  const mend = (): void => {
-    session.pictureLost();
-    picture.mend();
-  };
   const guarded = guardFrames(whole, {
     now,
-    mend,
+    mend: picture.mend,
     report,
     stop: (error) => {
       engine.stopRenderLoop(guarded);

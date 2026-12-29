@@ -185,11 +185,11 @@ export const variantOf = (id: number, dress?: VariantDress, elders = true): Mode
  * A background character's look: older looks only for the street's people (ADR-0076 decision 7),
  * and no backpack on a fighter, who carries a long gun across the back and a jacket over it: the
  * bag's box stood out behind the Hebi jacket and through the gun (user notes of 25.11, the gangs'
- * groups), nor on the body of mori.vrm, whose narrow shoulders put the sleeve through it as they turn (G-2149).
+ * groups).
  */
-export const backgroundLookOf = (id: number, pool: string | undefined, armed: boolean, url = ""): ModelVariant => {
+export const backgroundLookOf = (id: number, pool: string | undefined, armed: boolean): ModelVariant => {
   const look = variantOf(id, undefined, !armed && (pool === "civilian" || pool === "vendor" || pool === "driver"));
-  return armed || /(^|\/)mori\.\w+$/.test(url) ? { ...look, accessories: look.accessories.filter((a) => a.id !== "bag") } : look;
+  return armed ? { ...look, accessories: look.accessories.filter((a) => a.id !== "bag") } : look;
 };
 
 /** The brightest channel of a child's leggings, and their colour where the outfit names none. */

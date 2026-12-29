@@ -12,7 +12,7 @@ import { browserClock } from "./browser-clock";
 import type { DebugApi } from "./debug-api";
 import { createFrameLog, wireDebug } from "./debug-wiring";
 import { GameSession } from "./game-session";
-import { drawPicture, gameLoop, hearWorld, moveWorld } from "./game-frame";
+import { gameLoop, hearWorld, moveWorld } from "./game-frame";
 import { runFrames } from "./game-stop";
 import { CarAudio } from "./presenters/car-audio";
 import { feedOwnCarLamps } from "./presenters/car-lamps";
@@ -20,7 +20,7 @@ import { bindGameplayFx } from "./presenters/gameplay-fx";
 import { hearHovers } from "./presenters/hover-audio";
 import { buttonModesFor, keymapFor } from "./controls";
 import { bindAudioMix } from "./controllers/audio-mix";
-import { bindCrashWatch, crashNotice, uiErrors } from "./crash-watch";
+import { bindCrashWatch, crashNotice } from "./crash-watch";
 import { gameRendererOptions } from "./game-renderer";
 import { bindHotkeys } from "./hotkeys";
 import { bindPageHidden } from "./page-lifecycle";
@@ -33,7 +33,7 @@ import { feedTelemetry } from "./telemetry-feed";
 import { feedLookTuning, viewLook } from "./look-tuning";
 import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defaultRenderResolution, loadHintsSeen, loadSettings, saveHintsSeen, saveSettings, settingsInForce, settingsToSave } from "./settings";
 import { webHaptics } from "./haptics";
-import { type PadMenuTarget, createPadAimFeed, feedPadMenu, pressPadKey } from "./pad-menu-feed";
+import { type PadMenuTarget, createPadAimFeed, feedPadMenu } from "./pad-menu-feed";
 import { bindBackdrop, startReference } from "./reference-mode";
 import { bootParams } from "./boot-params";
 import { bootMapUpdated, bootTiles } from "./boot-tiles";
@@ -178,7 +178,7 @@ const padMenu: PadMenuTarget = {
   paused: () => session.screen === "paused",
   pause: () => session.pause(),
   resume: () => session.resume(),
-  press: pressPadKey,
+  press: (key, code) => window.dispatchEvent(new KeyboardEvent("keydown", { key, code, bubbles: true, cancelable: true })),
 };
 /** The stick's angle for the dialogue wheel (ADR-0107 stage 2), as an event on the window. */
 const padAim = createPadAimFeed((angle) => window.dispatchEvent(new CustomEvent(PAD_AIM_EVENT, { detail: angle })));
@@ -237,8 +237,11 @@ const loop = gameLoop(browserClock, session, {
     if (session.running) hearWorld(audio, session, renderer);
     // The driven car's telemetry, a developer's mode (ADR-0097 §3), with the frame drawn.
     if (telemetry) feedTelemetry(telemetry, session.sim);
+    // A frame waits for the GPU to catch up (G-029); the reference still is drawn as it comes.
     // Behind the loading screen the preparation draws its own warm-up frames (ADR-0057).
-    if (!drawScene || session.preparing || !drawPicture(stage, session, !reference)) return;
+    if (!drawScene || session.preparing || (!reference && !stage.pacer.canDraw)) return;
+    stage.scene.render();
+    if (!reference) stage.pacer.drawn();
     frames.drawn++;
     frames.viewAim = renderer.rig.viewAim;
   },
@@ -256,7 +259,7 @@ if (!reference) bindPageHidden(document, window, () => session.pageHidden());
 // A broken frame or a lost GPU context gets a notice instead of a silent black screen (gap audit).
 bindCrashWatch(window, canvas, () => performance.now(), crashNotice(ui, __APP_VERSION__));
 
-createRoot(uiRoot, { onCaughtError: uiErrors(() => performance.now()) }).render(<GameUi store={ui} intents={session.intents} touch={touchDevice ? input.virtualPad : undefined} version={__APP_VERSION__} />);
+createRoot(uiRoot).render(<GameUi store={ui} intents={session.intents} touch={touchDevice ? input.virtualPad : undefined} version={__APP_VERSION__} />);
 
 const debug = wireDebug({ session, ui, loop, stage, renderer, preview, probe, frames, reference });
 window.__seki = debug;
@@ -287,7 +290,7 @@ const pageFrame = () => {
 };
 // The still ends with its first error, as the snapshot must; the game goes on past one (G-2180).
 if (reference) stage.engine.runRenderLoop(pageFrame);
-else runFrames(pageFrame, { engine: stage.engine, ui, input, audio, session, press: padMenu.press, now: () => performance.now(), next: requestAnimationFrame });
+else runFrames(pageFrame, { engine: stage.engine, ui, input, audio, press: padMenu.press, now: () => performance.now(), next: requestAnimationFrame });
 // The title's Lublin loaded and compiled; on a slow machine that may take minutes (G-1595).
 whenSceneReady(stage.scene, () => {
   debug.ready = true;

@@ -39,24 +39,6 @@ export const moveWorld = (renderer: WorldRenderer, session: Pick<FrameSession, "
   renderer.frame(dt, stepped ?? world, world);
 };
 
-/** What draws the scene, and tells when the card has room for a frame (`Stage`). */
-export interface PictureStage {
-  readonly scene: { render(): void };
-  readonly pacer: { readonly canDraw: boolean; drawn(): void };
-}
-
-/**
- * Draws the game and tells the session once the picture is whole: only then is what it shows worth an autosave (G-2190).
- * False when the card has no room for a frame (G-029); not `paced`, the reference still, is drawn as it comes.
- */
-export const drawPicture = ({ scene, pacer }: PictureStage, session: { pictureDrawn(): void }, paced: boolean): boolean => {
-  if (paced && !pacer.canDraw) return false;
-  scene.render();
-  if (paced) pacer.drawn();
-  session.pictureDrawn();
-  return true;
-};
-
 /** The audio's part in a frame (`SynthAudio`). */
 export interface WorldAudio {
   setListener(pose: AudioListenerPose): void;

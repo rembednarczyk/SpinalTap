@@ -1,4 +1,3 @@
-import { MURAL_MARK } from "./worn-mark";
 import { FILM, SEEN } from "./film-curve";
 import { NEON_LOOK } from "./neon-look";
 import { PAINT_SAMPLER, WALL_PAINT } from "./wall-paint";
@@ -174,8 +173,6 @@ vec3 wearLight(vec3 k, float power, float night) {
 vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, vec3 hue, inout float dim) {
   float code = floor(meta.y + 0.0005);
   if (code < ${f(WORN_MARK - 0.5)} || code > ${f(WORN_TOP)} || abs(n.y) > 0.5) return albedo;
-  // The patron saint's picture has its own paint (wall-mural.ts).
-  if (code > ${f(WORN_MARK * MURAL_MARK - 0.5)} && code < ${f(WORN_MARK * MURAL_MARK + 0.5)} && meta.x < 0.5) return albedo;
   float more = floor(code / ${f(WORN_MARK)});
   float storey; float bay; float style; float shop; float seed;
   facadeDecode(meta, storey, bay, style, shop, seed);

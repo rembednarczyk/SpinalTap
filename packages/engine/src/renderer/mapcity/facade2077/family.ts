@@ -39,10 +39,8 @@ export interface FacadeDesign {
   readonly doors: readonly (FrontDoor & { readonly front: number })[];
   /** The street furniture on its fronts (house plates, a room's detail stood against them): their stretch of the wall, metres along it and over the ground floor. */
   readonly fixtures?: readonly { readonly front: number; readonly u0: number; readonly u1: number; readonly y0: number; readonly y1: number }[];
-  /** Bays (from 0) and storeys (from 1) kept clear of all but the windows' frames. */
+  /** Bays (from 0) and storeys (from 1) kept clear of all but the windows' frames: the hologram of P4 hangs there. */
   readonly clear?: { readonly bay: number; readonly rows: readonly [number, number] };
-  /** The patron saint's picture there (`mural.ts`). */
-  readonly mural?: true;
 }
 
 /** How much lighter the stucco is than the plaster it lies on: darker, it was lost on the wall at night. */

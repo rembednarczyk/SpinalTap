@@ -147,8 +147,6 @@ export const enWorld = {
   "save.autosaved": "Autosaved",
   "save.autosaveHeld": "Autosave on hold",
   "save.autosaveHeldText": "After an error the state of the game may be damaged. Save to a different slot than before, or load an earlier save.",
-  "save.damaged": "Save to a different slot",
-  "save.damagedText": "The state of the game may be damaged after the error. Keep your earlier save.",
   "save.failed": "Save failed",
   "save.refused": "The game could not be written correctly. Your earlier save is unchanged; try again in a moment.",
   "save.exported": "Save exported",
