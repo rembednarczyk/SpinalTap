@@ -1,7 +1,7 @@
 import { bodySpec } from "@seki/core";
 import type { Pt } from "../content/lublin/roads";
 import { LINE_ROOM } from "../content/lane-room";
-import { BRAKE, BRAKE_LAG, FOLD, LOOK_ON, type Obstacle, SIDE_ROOM, foldNear, meets, poseOn, speedOn } from "./police-driver";
+import { BRAKE, BRAKE_LAG, LOOK_ON, type Obstacle, SIDE_ROOM, foldNear, meets, poseOn, speedOn } from "./police-driver";
 import { type LanePath, lanePath } from "./police-lanes";
 import { clearOfMap } from "./police-solids";
 import { type CarState, forwardSpeed } from "./vehicle/state";
@@ -95,7 +95,7 @@ const pointed = (path: LanePath, along: number, ahead: number, swing: number, cl
 
 /**
  * The way of `car`, `along` it, as it drives it past those standing where it turns back next: turned back sooner, else as it is, with none
- * of them there, with no room for that either, or turning there already. `obstacles`: all on foot or wheels round it; `parked`: the cars parked there.
+ * of them there or no room for that, short of there or already there. `obstacles`: all on foot or wheels round it; `parked`: the cars parked there.
  */
 export const turnShort = (car: CarState, lane: LanePath, along: number, obstacles: readonly Obstacle[], parked: () => readonly Obstacle[] = () => [], clear: typeof clearOfMap = clearOfMap): LanePath => {
   const v = Math.max(0, forwardSpeed(car));
@@ -105,7 +105,7 @@ export const turnShort = (car: CarState, lane: LanePath, along: number, obstacle
   const ahead = brakes + 2 * LOOK_ON;
   const path = pointed(lane, along, ahead, swing, clear);
   const fold = foldNear(path, along, ahead);
-  if (fold === null || fold - along <= FOLD.at) return path;
+  if (fold === null) return path;
   const there = obstacles.filter((o) => o.pass && Math.hypot(o.vx, o.vz) < STANDS);
   const free = (p: { x: number; z: number }, room: number): boolean => !there.some((o) => meets(o, p, 0, room));
   /** Is the way itself free of them from `from` to `to`? */

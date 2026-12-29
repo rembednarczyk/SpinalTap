@@ -3,7 +3,10 @@
   "testy": [
     "packages/sim/test/police-wait-by.test.ts",
     "packages/sim/test/police-turn-short.test.ts",
-    "tools/glitch-scan/test/lane-clear.test.ts"
+    "tools/glitch-scan/test/lane-clear.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-solids.test.ts"
   ],
   "mutacje": [
     {
@@ -287,13 +290,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "także już przy punkcie",
-      "plik": "packages/sim/src/world/police-turn.ts",
-      "tekst": "if (fold === null || fold - along <= FOLD.at) return path;",
-      "zamiana": "if (fold === null) return path;",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "płoty nie ustępują niczemu",
       "plik": "packages/sim/src/content/world-barriers.ts",
       "tekst": "out.push(k % 2 === 1);",
@@ -305,6 +301,44 @@
       "plik": "tools/glitch-scan/test/lane-clear.ts",
       "tekst": ", ...Object.values(WORLD_BARRIERS)].flat()",
       "zamiana": "].flat()",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "turnShort także w pościgu",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "if (!tessenHunts(ctx.state.domain.heat)) u.path = turnShort(",
+      "zamiana": "if (true) u.path = turnShort(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "goBy także w pościgu",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "const by = call ? goBy(",
+      "zamiana": "const by = true ? goBy(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "gapRound od początku drogi",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "gapRound(u, car, u.path, u.along, by.near, BRAKE_LAG)",
+      "zamiana": "gapRound(u, car, u.path, 0, by.near, BRAKE_LAG)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "mayRound od początku drogi",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "mayRound(u.path, u.along,",
+      "zamiana": "mayRound(u.path, 0,",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-round-wreck.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bryły nie czytane przed czekającym",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "offWay(path, along + to, over)",
+      "zamiana": "offWay(path, 0, over)",
       "oczekiwanie": "pada"
     }
   ]
