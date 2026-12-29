@@ -5,12 +5,12 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 import { zrodlo } from './zrodlo.mjs';
 const { chromium } = createRequire(join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright');
 const [wej, lista, opt = '{}'] = process.argv.slice(2), O = { etap: 'kreska', ...JSON.parse(opt) };
-const PLIK = { kreska: ['npr/line-art.ts', 'LINE_ART_FRAGMENT'] }[O.etap];
+const PLIK = { kreska: ['npr/line-art.ts', 'LINE_ART_FRAGMENT'], 'cien-rozmycie': ['npr/contact-shade.ts', 'CONTACT_BLUR_FRAGMENT'] }[O.etap];
 const src = async (d) => (await zrodlo(d, PLIK[0], [PLIK[1]]))[PLIK[1]];
 const A = await src(O.A), B = O.B ? await src(O.B) : null;
 const maska = async (d) => { try { const m = await zrodlo(d, 'npr/ink-reach.ts', ['INK_FLAT_FRAGMENT', 'INK_REACH_FRAGMENT', 'INK_TILE']); return [m.INK_FLAT_FRAGMENT, m.INK_REACH_FRAGMENT, m.INK_TILE]; } catch { return null; } };
 const M = { A: await maska(O.A), B: O.B ? await maska(O.B) : null };
-const conv = (s, head) => head + 'out highp vec4 glFragColor;\n' + s.replace(/precision highp float;/, '').replace(/texture2D\(/g, 'texture(').replace(/varying /g, 'in ').replace(/gl_FragColor/g, 'glFragColor');
+const conv = (s, head) => head + (O.lod ? "#define texture(s, u) textureLod(s, u, 0.0)\n" : "") + 'out highp vec4 glFragColor;\n' + s.replace(/precision highp float;/, '').replace(/texture2D\(/g, 'texture(').replace(/varying /g, 'in ').replace(/gl_FragColor/g, 'glFragColor');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-watchdog'] });
 const page = await b.newPage(); page.on('console', (m) => /GPU stall/.test(m.text()) || console.log(m.text())); page.on('pageerror', (e) => console.log('ERR', e.message));
 await page.evaluate(() => {
@@ -40,13 +40,13 @@ await page.evaluate(() => {
     const [a, u, m] = [U.inkAcross.v, U.inkUp.v, U.inkMiddle.v], au = a.map((x) => x / len(a)), uu = u.map((x) => x / len(u)), sx = 1 / len(a), sy = 1 / len(u);
     const fwd = m.map((x, i) => x - dot(m, au) * au[i] - dot(m, uu) * uu[i]);
     const [w, h] = [Math.floor(FB.w / kafel), Math.floor(FB.h / kafel)];
-    globalThis.EXTRA = { lens: [sx, sy, -dot(m, au) * sx, -dot(m, uu) * sy], upView: [au[1], uu[1], fwd[1]], tiles: [w, h] };
+    globalThis.EXTRA = { lens: [sx, sy, -dot(m, au) * sx, -dot(m, uu) * sy], upView: [au[1], uu[1], fwd[1]], tiles: [w, h], wide: [REC.uniforms.lineParams.v[0] > 1 ? 1 : 0], limits: ((w, p) => { const s = w ? 6 : 4, o = p ? 1 / 14 : 1 / (4 * s); return [0.0576 / s, o, 27.8 * (w ? 24 : 10) / (1 - 2 * s * o)]; })(REC.uniforms.lineParams.v[0] > 1, REC.pol) };
     const full = FB, cel = (f) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); for (const [q, v] of [[gl.TEXTURE_MIN_FILTER, f], [gl.TEXTURE_MAG_FILTER, f], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, q, v); const b = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, w, h, b }; };
     const old = gl.getParameter(gl.FRAMEBUFFER_BINDING), input = TEX.textureSampler;
-    const F = cel(gl.LINEAR); globalThis.FL = F; globalThis.FB = F; gl.viewport(0, 0, w, h); const r1 = puść(flat, razy), p1 = r1.o; TEX.textureSampler = F.t; const Rr = cel(gl.NEAREST); globalThis.FB = Rr; const r2 = puść(reach, razy), p2 = r2.o;
+    const F = cel(gl.LINEAR); globalThis.FL = F; globalThis.FB = F; gl.viewport(0, 0, w, h); const r1 = puść(flat, razy), p1 = r1.o; TEX.textureSampler = F.t; const Rr = cel(gl.NEAREST); globalThis.FB = Rr; const r2 = puść(reach, razy), p2 = r2.o; globalThis.KL = { w, h, p1, p2, kafel };
     TEX.textureSampler = input; TEX.reachSampler = Rr.t; globalThis.FB = full; gl.bindFramebuffer(gl.FRAMEBUFFER, old); gl.viewport(0, 0, full.w, full.h);
     const ile = (p, c, v) => { let n = 0; for (let i = c; i < p.length; i += 4) if (p[i] >= v) n++; return +(400 * n / p.length).toFixed(1); };
-    return { ms: +(r1.ms + r2.ms).toFixed(1), plaskie: ile(p1, 0, 255), sciany: ile(p1, 1, 255), zasieg4: ile(p2, 0, 127), zasieg8: ile(p2, 0, 255), scian4: ile(p2, 1, 127), scian8: ile(p2, 1, 255) };
+    return { ms: +(r1.ms + r2.ms).toFixed(1), plaskie: ile(p1, 0, 255), sciany: ile(p1, 1, 255), zasieg4: ile(p2, 0, 127), zasieg8: ile(p2, 0, 255), scian4: ile(p2, 1, 127), scian: ile(p2, 1, 255), spokoj: ile(p1, 2, 255), spok8: ile(p2, 2, 255) };
   };
   const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([1, 1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1]), gl.STATIC_DRAW);
   globalThis.puść = (fs, razy = 1) => {
@@ -79,13 +79,18 @@ const head0 = (s) => s.slice(0, s.indexOf('in vec2 vUV'));
 for (const n of lista.split(',')) {
   const f = (x) => `${wej}/${n}/${O.etap}.${x}`; if (!existsSync(f('json'))) { console.log('brak', n); continue; }
   const rec = JSON.parse(readFileSync(f('json'))); for (const t of Object.keys(rec.textures)) rec.textures[t].data = gunzipSync(readFileSync(f(`${t}.gz`))).toString('base64'); rec.out = gunzipSync(readFileSync(f('out.gz'))).toString('base64');
+  let reach0 = null;
+  if (O.etap !== 'kreska') { const g = (x) => `${wej}/${n}/kreska.${x}`, k = JSON.parse(readFileSync(g('json'))); for (const t of Object.keys(k.textures)) k.textures[t].data = gunzipSync(readFileSync(g(`${t}.gz`))).toString('base64'); k.out = gunzipSync(readFileSync(g('out.gz'))).toString('base64'); const m = M.B, h = k.src.slice(0, k.src.indexOf('in vec2 vUV')); await page.evaluate((r) => nowy(r), k); await page.evaluate(([m]) => { maska(m); globalThis.RR = TEX.reachSampler; delete TEX.reachSampler; }, [[conv(m[0], h), conv(m[1], h), m[2]]]); }
   await page.evaluate((r) => nowy(r), rec);
-  const head = rec.src.slice(0, rec.src.indexOf('in vec2 vUV')), W = { zapis: rec.src, A: conv(A, head), ...(B ? { B: conv(B, head) } : {}) };
-  const mk = M.B ?? M.A; if (mk) console.log(n, 'maska', JSON.stringify(await page.evaluate(([m, c]) => maska(m, c), [[conv(mk[0], head0(rec.src)), conv(mk[1], head0(rec.src)), mk[2]], O.czas ?? 1])));
+  if (O.etap !== 'kreska') await page.evaluate(() => { TEX.reachSampler = RR; });
+  const head = rec.src.slice(0, rec.src.indexOf('in vec2 vUV')) + (O.etap !== 'kreska' ? '#define PAINTED_INK\n' : ''), W = { zapis: rec.src, A: conv(A, head), ...(B ? { B: conv(B, head) } : {}) };
+  const mk = M.B ?? M.A; if (mk && O.etap === 'kreska') console.log(n, 'maska', JSON.stringify(await page.evaluate(([m, c]) => maska(m, c), [[conv(mk[0], head0(rec.src)), conv(mk[1], head0(rec.src)), mk[2]], O.czas ?? 1])));
   const r = await page.evaluate(([W, czas]) => { const o = {}; PIX = {}; for (const [k, s] of Object.entries(W)) { const x = puść(s, k === 'zapis' ? 1 : czas); PIX[k] = x.o; o[k] = { ms: +x.ms.toFixed(1), odZapisu: roz(OUT, x.o) }; } if (PIX.B) o.BdoA = roz(PIX.A, PIX.B); return o; }, [W, O.czas ?? 1]);
   console.log(n, JSON.stringify(r));
+  if (O.mapa) { const q = await page.evaluate(() => { const [w, h] = [FL.w, FL.h], c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), o = new Uint8Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, FL.b); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, o); for (let y = 0; y < h; y++) for (let x = 0; x < w * 4; x++) im.data[(h - 1 - y) * w * 4 + x] = x % 4 === 3 ? 255 : o[y * w * 4 + x]; g.putImageData(im, 0, 0); return c.toDataURL(); }); writeFileSync(`${O.mapa}/${n}.png`, Buffer.from(q.split(',')[1], 'base64')); }
+  if (O.klasy) console.log('   klasy', JSON.stringify(await page.evaluate(([R, L]) => { const k = puść(R).o, p = puść(L).o, t = {}; for (let y = 0; y < FB.h; y++) for (let x = 0; x < FB.w; x++) { const i = 4 * (y * FB.w + x), q = k[i], tx = Math.min(KL.w - 1, x >> 2), ty = Math.min(KL.h - 1, y >> 2), j = 4 * (ty * KL.w + tx); const c = q === 0 ? 'niebo' : q > 2 ? 'postać/światło' : (KL.p2[j] === 255 ? 'zas8' : KL.p2[j] > 100 ? 'zas4' : KL.p1[j] === 255 ? 'płaski' : KL.p1[j + 2] === 255 ? 'spokojny' : 'inny') + (q === 2 ? ' kreska' : ''); const e = (t[c] ??= [0, 0]); e[0]++; e[1] += p[i] + p[i + 1] + p[i + 2]; } const n = FB.w * FB.h; return Object.fromEntries(Object.entries(t).sort((a, b) => b[1][1] - a[1][1]).map(([c, [a, b]]) => [c, `${(100 * a / n).toFixed(1)}% x${(b / a).toFixed(0)} = ${(b / n).toFixed(1)}`])); }, [rodzaj(W.A), licz(W.B)])));
   if (O.licz) {
-    const c = await page.evaluate(([W, R]) => { const k = puść(R).o, NAZ = ['niebo', 'środek', 'kreska', 'postać', 'światło'], o = {}; for (const [n, s] of Object.entries(W)) { const p = puść(s).o, t = NAZ.map(() => ({ n: 0, d: 0, nr: 0, s: 0, c: 0 })); for (let i = 0; i < p.length; i += 4) { const q = t[k[i]]; q.n++; q.d += p[i]; q.nr += p[i + 1]; q.s += p[i + 2] + p[i + 3]; } const all = t.reduce((a, q) => ({ n: a.n + q.n, d: a.d + q.d, nr: a.nr + q.nr, s: a.s + q.s }), { n: 0, d: 0, nr: 0, s: 0 }); o[n] = Object.fromEntries([...NAZ.map((z, i) => [z, t[i]]), ['razem', all]].map(([z, q]) => [z, `${(100 * q.n / (p.length / 4)).toFixed(1)}%: ${((q.d + q.nr + q.s) / (q.n || 1)).toFixed(1)} = g ${(q.d / (q.n || 1)).toFixed(1)} n ${(q.nr / (q.n || 1)).toFixed(1)} b ${(q.s / (q.n || 1)).toFixed(1)}`])); } return o; }, [Object.fromEntries(Object.entries(W).filter(([k]) => k !== 'zapis').map(([k, s]) => [k, licz(s)])), rodzaj(W.A)]);
+    const c = await page.evaluate(([W, R]) => { const k = puść(R).o, NAZ = ['niebo', 'środek', 'kreska', 'postać', 'światło'], o = {}; for (const [n, s] of Object.entries(W)) { const p = puść(s).o, t = NAZ.map(() => ({ n: 0, d: 0, nr: 0, s: 0, c: 0 })); for (let i = 0; i < p.length; i += 4) { const q = t[k[i]]; q.n++; q.d += p[i]; q.nr += p[i + 1]; q.s += p[i + 2] + p[i + 3]; } const all = t.reduce((a, q) => ({ n: a.n + q.n, d: a.d + q.d, nr: a.nr + q.nr, s: a.s + q.s }), { n: 0, d: 0, nr: 0, s: 0 }); o[n] = Object.fromEntries([...NAZ.map((z, i) => [z, t[i]]), ['razem', all]].map(([z, q]) => [z, `${(100 * q.n / (p.length / 4)).toFixed(1)}%: ${((q.d + q.nr + q.s) / (q.n || 1)).toFixed(1)} = g ${(q.d / (q.n || 1)).toFixed(1)} n ${(q.nr / (q.n || 1)).toFixed(1)} b ${(q.s / (q.n || 1)).toFixed(1)}`])); } return o; }, [Object.fromEntries(Object.entries(W).filter(([k]) => k !== 'zapis').map(([k, s]) => [k, licz(s)])), O.etap === 'kreska' ? rodzaj(W.A) : head + 'in vec2 vUV; out vec4 glFragColor; void main(void) { glFragColor = vec4(1.0 / 255.0); }']);
     for (const [k, v] of Object.entries(c)) console.log('  ', k, JSON.stringify(v));
   }
 }
