@@ -8,12 +8,13 @@ import { VRM, apart, bindOf, linear } from "./kosci.ts";
 import { ArmClearance } from "../../../../packages/engine/test/arm-clearance.ts";
 import { STAND, fingerStage } from "../../../../packages/engine/test/finger-measure.ts";
 import { setWeaponDrawn } from "../../../../packages/engine/src/renderer/character-animation.ts";
+import { lowest } from "./stopy.ts";
 import { FISTS, TAKES, UNARMED, type Take } from "./takes.ts";
 
 /*
  * How far each bone of a figure is turned off its clip's (G-2252), picture by picture in the game's renderer without a picture:
  *
- *   PORO_OUT=<file.json> [PORO_KTO=fixer] [PORO_PLIK=kaito.vrm] pnpm exec vitest run --config tools/animations/src/porownaj/vitest.config.ts
+ *   PORO_OUT=<file.json> [PORO_KTO=fixer] [PORO_PLIK=kaito.vrm] [PORO_FPS=60] pnpm exec vitest run --config tools/animations/src/porownaj/vitest.config.ts
  *
  * Both turns are told from the bind pose, in the figure's frame. The bind poses are not quite one: Mixamo's limbs and VRoid's point a few
  * degrees apart in theirs. That constant is taken off: a limb is compared as if the model's were bound along the clip figure's, by the
@@ -23,6 +24,8 @@ type Id = EntityId;
 const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
 const DOWN = new Vector3(0, -1, 0);
 const D = 180 / Math.PI;
+/** Pictures a second (`PORO_FPS`). */
+const FPS = Number(env.PORO_FPS ?? 30);
 /** A boot of the clip's under this stands on the ground (cm); the model's leg (m). */
 const [BALL, LEG] = [1, 0.82];
 /** One out cold near the followed figure is on her shoulder (m). */
@@ -54,7 +57,7 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
   const bone = (b: string): TransformNode => stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_${b}`)!;
   let z = 0;
   let cost = 0;
-  const step = (t: number, dt = 1 / 30): void => {
+  const step = (t: number, dt = 1 / FPS): void => {
     const doing = take.doing(t);
     z += (doing.speed ?? 0) * dt;
     stage.cam.set(id * APART, 1.6, z - 4);
@@ -78,13 +81,13 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
   const slides: number[] = [];
   let jointsAt: { joints: Vector3[][]; boots: number[] } | null = null;
   const deep = { hand: 0, fore: 0 };
-  const steps = Math.round(take.before * 30);
-  for (let i = 1; i < steps; i++) step(-take.before + i / 30);
+  const steps = Math.round(take.before * FPS);
+  for (let i = 1; i < steps; i++) step(-take.before + i / FPS);
   take.start?.(rig);
   cost = 0;
-  const frames = Math.round(take.seconds * 30);
+  const frames = Math.round(take.seconds * FPS);
   for (let i = 0; i < frames; i++) {
-    const t = i / 30;
+    const t = i / FPS;
     step(t);
     const frame = rig.root.computeWorldMatrix(true);
     const turns = FULL_BONES.map((b) => Quaternion.FromRotationMatrix(Matrix.Invert(bound.get(b)!).multiply(linear(bone(VRM[b]), frame))));
@@ -107,12 +110,11 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
     const near = arms.read();
     { const r = near; for (const k of ["hand", "fore"] as const) for (const x of r[k]) deep[k] = Math.max(deep[k], x.depth * 1000); }
     // The palms against the ground, the wrists' bend, and the lowest points of the hands and the boots.
-    const low = (names: RegExp, part?: readonly [string, "L" | "R"]): [number, number, number] => lowest(meshes, names, part);
-    const dirs = (["handL", "handR"] as const).map((b, k) => [new Vector3(k ? 1 : -1, 0, 0).applyRotationQuaternion(turns[BONE[b]]!), of && s ? DOWN.applyRotationQuaternion(s.frame.chest.multiply(of.turns[BONE[b]]!)) : null] as const);
+      const dirs = (["handL", "handR"] as const).map((b, k) => [new Vector3(k ? 1 : -1, 0, 0).applyRotationQuaternion(turns[BONE[b]]!), of && s ? DOWN.applyRotationQuaternion(s.frame.chest.multiply(of.turns[BONE[b]]!)) : null] as const);
     const rel = (k: 0 | 1): number => Math.round(apart(turns[BONE.upperChest]!, turns[k ? BONE.clavicleR : BONE.clavicleL]!));
     const y = (b: string): number => Math.round(bone(b).computeWorldMatrix(true).getTranslation().y * 1000) / 10;
     const spot = (b: string): number[] => { const v = bone(b).computeWorldMatrix(true).getTranslation(); return [v.x - id * APART, v.y, v.z].map((n) => Math.round(n * 1000) / 10); };
-    rows.push({ at: Object.fromEntries(["C_Hips", "L_UpperLeg", "R_UpperLeg", "L_LowerLeg", "R_LowerLeg", "L_UpperArm", "R_UpperArm", "L_Hand", "R_Hand"].map((b) => [b, spot(b)])), head: y("C_Head"), elbows: (["L", "R"] as const).map((k) => { const v = bone(`${k}_LowerArm`).computeWorldMatrix(true).getTranslation(); return [v.x - id * APART, v.y, v.z].map((n) => Math.round(n * 1000) / 10); }), fingers: dirs.map(([a, b]) => ({ yaw: Math.round(Math.atan2(a.x, a.z) * D), want: b && Math.round(Math.atan2(b.x, b.z) * D), flat: b && Math.round(Math.hypot(b.x, b.z) * 100) / 100 })), clav: [rel(0), rel(1)], gapFore: near.fore.map((r) => [Math.round(r.gap * 1000) / 10, Math.round(r.depth * 1000) / 10, r.into]), gapHand: near.hand.map((r) => [Math.round(r.gap * 1000) / 10, Math.round(r.depth * 1000) / 10]), all: lowestAll(meshes), t, clip: s?.t ?? null, low: of?.low.map((v) => Math.round(v * LEG * 1000) / 10), hips: Math.round(bone("C_Hips").computeWorldMatrix(true).getTranslation().y * 1000) / 10, holds: of?.holds, want: of && s ? (["handL", "handR"] as const).map((b) => tilt(s.frame.chest.multiply(of.turns[BONE[b]]!).multiply(fit.get(b)!))) : null, palm: (["handL", "handR"] as const).map((b) => tilt(turns[BONE[b]]!)), wrist: (["L", "R"] as const).map((k) => bend(bone(`${k}_LowerArm`), bone(`${k}_Hand`), bone(`${k}_Middle1`))), hands: (["L", "R"] as const).map((k) => low(/./, ["hand", k])), feet: (["L", "R"] as const).map((k) => low(/./, ["foot", k])) });
+    rows.push({ at: Object.fromEntries(["C_Hips", "L_UpperLeg", "R_UpperLeg", "L_LowerLeg", "R_LowerLeg", "L_UpperArm", "R_UpperArm", "L_Hand", "R_Hand"].map((b) => [b, spot(b)])), head: y("C_Head"), elbows: (["L", "R"] as const).map((k) => { const v = bone(`${k}_LowerArm`).computeWorldMatrix(true).getTranslation(); return [v.x - id * APART, v.y, v.z].map((n) => Math.round(n * 1000) / 10); }), fingers: dirs.map(([a, b]) => ({ yaw: Math.round(Math.atan2(a.x, a.z) * D), want: b && Math.round(Math.atan2(b.x, b.z) * D), flat: b && Math.round(Math.hypot(b.x, b.z) * 100) / 100 })), clav: [rel(0), rel(1)], gapFore: near.fore.map((r) => [Math.round(r.gap * 1000) / 10, Math.round(r.depth * 1000) / 10, r.into]), gapHand: near.hand.map((r) => [Math.round(r.gap * 1000) / 10, Math.round(r.depth * 1000) / 10]), all: lowestAll(meshes), t, clip: s?.t ?? null, low: of?.low.map((v) => Math.round(v * LEG * 1000) / 10), hips: Math.round(bone("C_Hips").computeWorldMatrix(true).getTranslation().y * 1000) / 10, holds: of?.holds, want: of && s ? (["handL", "handR"] as const).map((b) => tilt(s.frame.chest.multiply(of.turns[BONE[b]]!).multiply(fit.get(b)!))) : null, palm: (["handL", "handR"] as const).map((b) => tilt(turns[BONE[b]]!)), wrist: (["L", "R"] as const).map((k) => bend(bone(`${k}_LowerArm`), bone(`${k}_Hand`), bone(`${k}_Middle1`))), hands: (["L", "R"] as const).map((k) => lowest(meshes, "hand", k)), feet: (["L", "R"] as const).map((k) => lowest(meshes, "foot", k)) });
   }
   return { kosci: Object.fromEntries(FULL_BONES.map((b) => [b, [pct(off[b], 0.5), pct(off[b], 0.9), pct(off[b], 1)]])), skok: Math.round(jump * 10) / 10, skokGdzie: jumpAt, skokOryginalu: Math.round(jumpWant * 10) / 10, slizg: [pct(slides, 0.5), pct(slides, 0.9), pct(slides, 1)], us: Math.round((cost / frames) * 1000), deep, rows };
 };
@@ -121,33 +123,6 @@ const tilt = (q: Quaternion): number => Math.round(Math.acos(Math.min(1, Math.ma
 const bend = (a: TransformNode, b: TransformNode, c: TransformNode): number => {
   const [x, y, w] = [a, b, c].map((n) => n.computeWorldMatrix(true).getTranslation()) as [Vector3, Vector3, Vector3];
   return Math.round(Math.acos(Math.min(1, Math.max(-1, Vector3.Dot(y.subtract(x).normalize(), w.subtract(y).normalize())))) * D);
-};
-const skins = new WeakMap<AbstractMesh, Map<string, number[]>>();
-/** Corners held for more than half by the hand or the foot of a side. */
-const cornersOf = (m: AbstractMesh, part: string): number[] => {
-  let of = skins.get(m);
-  if (!of) skins.set(m, (of = new Map()));
-  let list = of.get(part);
-  if (list) return list;
-  const [j, w] = [m.getVerticesData("matricesIndices"), m.getVerticesData("matricesWeights")];
-  const [kind, side] = part.split("|") as ["hand" | "foot", string];
-  const names = kind === "hand" ? new RegExp(`_${side}_(Hand|Thumb|Index|Middle|Ring|Little)`) : new RegExp(`_${side}_(Foot|ToeBase)`);
-  list = [];
-  if (j && w && m.skeleton) for (let v = 0; v < m.getTotalVertices(); v++) if ([0, 1, 2, 3].reduce((s, k) => s + (names.test(m.skeleton!.bones[j[v * 4 + k]!]!.name) ? w[v * 4 + k]! : 0), 0) > 0.5) list.push(v);
-  of.set(part, list);
-  return list;
-};
-const lowest = (meshes: readonly AbstractMesh[], _: RegExp, part?: readonly [string, "L" | "R"]): [number, number, number] => {
-  const best = new Vector3(0, Infinity, 0);
-  for (const m of meshes) {
-    const list = cornersOf(m, `${part![0]}|${part![1]}`);
-    if (list.length === 0) continue;
-    m.computeWorldMatrix(true);
-    m.skeleton!.prepare(true);
-    const at = m.getPositionData(true, true)!;
-    for (const v of list) { const p = Vector3.TransformCoordinates(new Vector3(at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!), m.getWorldMatrix()); if (p.y < best.y) best.copyFrom(p); }
-  }
-  return [best.x, best.y, best.z].map((v) => Math.round(v * 1000) / 10) as [number, number, number];
 };
 /** The lowest point of the whole figure over the ground (cm). */
 const lowestAll = (meshes: readonly AbstractMesh[]): number => {
