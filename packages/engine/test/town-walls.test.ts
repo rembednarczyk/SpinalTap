@@ -1,3 +1,4 @@
+// @ts-expect-error The engine is typed for the browser; the test reads the packed files off disk.
 import { readFileSync } from "node:fs";
 import { MAP_CHUNKS, rawHeight } from "@seki/sim";
 import { type LublinBuildingData, buildingView, keptWalls, wallStateAt } from "@seki/sim/lublin";

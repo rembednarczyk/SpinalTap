@@ -38,6 +38,7 @@ describe("the mark of a house", () => {
     expect(of("w66293636", { building: "yes" })).toEqual([undefined, true]);
     expect(of("w1", { building: "yes" })).toEqual([undefined, undefined]);
     for (const tag of ["historic", "heritage"]) expect(of("w66293636", { building: "apartments", [tag]: "yes" }), tag).toEqual([true, undefined]);
-    for (const tags of [{ building: "church" }, { building: "yes", amenity: "townhall" }]) expect(of("w66293636", tags), JSON.stringify(tags)).toEqual([undefined, undefined]);
+    const landmarks: Area["tags"][] = [{ building: "church" }, { building: "yes", amenity: "townhall" }, { building: "yes", historic: "castle" }];
+    for (const tags of landmarks) expect(of("w66293636", tags), JSON.stringify(tags)).toEqual([undefined, undefined]);
   });
 });
