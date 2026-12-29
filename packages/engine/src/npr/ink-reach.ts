@@ -29,7 +29,7 @@ export const inkLimits = (wide: boolean, half: boolean): readonly [number, numbe
 };
 /** Under this a face takes no contact shade: a little less than where its pass begins to see a floor (`smoothstep(0.6, ...)`). */
 export const NO_FLOOR = 0.58;
-/** Pixels each way that are as the tile where its neighbours are flat too, and where theirs are: a tile or two and the ring. */
+/** Pixels in a direction that are as the tile where its neighbour there is flat too, and where the next one is: a tile or two and the ring. */
 export const INK_CLEAR = [INK_TILE + 1, 2 * INK_TILE + 1] as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
@@ -100,8 +100,9 @@ void main(void) {
 `;
 
 /**
- * Pass 2, as large: x how many tiles each way along the picture's axes round this one are flat, 0, 1 or 2 in halves, and y 1
- * where none next to it, corners too, has a floor. Nothing at the picture's edge, where a read past it gets the last pixel again.
+ * Pass 2, as large: how many tiles next to a flat one are flat too, 0, 1 or 2, to the right and to the left in x and up and down
+ * in y, a pair in one number as in base 3, over 8; z 1 where none next to it, corners too, has a floor. Nothing at the picture's
+ * edge, where a read past it gets the last pixel again.
  */
 export const INK_REACH_FRAGMENT = /* glsl */ `
 precision highp float;
@@ -113,29 +114,41 @@ uniform vec2 tiles;
 /** Whether the ink's rings go farther than one tile. */
 uniform float wide;
 vec2 flatAt(float x, float y) { return texture2D(textureSampler, vUV + vec2(x, y) / tiles).xy; }
-/** The least of the four tiles, or pairs of them, so far off along the axes. */
-vec2 round4(float far) { return min(min(flatAt(-far, 0.0), flatAt(far, 0.0)), min(flatAt(0.0, -far), flatAt(0.0, far))); }
 void main(void) {
   gl_FragColor = vec4(0.0);
   vec2 here = floor(vUV * tiles);
   vec2 rim = min(here, tiles - 1.0 - here);
   float room = min(rim.x, rim.y);
   if (room < 2.0) return;
-  vec2 one = min(flatAt(0.0, 0.0), round4(1.0));
-  if (one.y > 0.0) one.y = min(one.y, min(min(flatAt(-1.0, -1.0).y, flatAt(1.0, -1.0).y), min(flatAt(-1.0, 1.0).y, flatAt(1.0, 1.0).y)));
-  one = step(1.0, one);
-  float two = wide > 0.0 && room >= 3.0 && one.x > 0.0 ? step(1.0, round4(1.5).x) : 0.0;
-  gl_FragColor = vec4(0.5 * (one.x + two), one.y, 0.0, 1.0);
+  vec2 mid = flatAt(0.0, 0.0);
+  vec2 right = flatAt(1.0, 0.0);
+  vec2 left = flatAt(-1.0, 0.0);
+  vec2 up = flatAt(0.0, 1.0);
+  vec2 down = flatAt(0.0, -1.0);
+  float bare = min(mid.y, min(min(right.y, left.y), min(up.y, down.y)));
+  if (bare > 0.0) bare = min(bare, min(min(flatAt(-1.0, -1.0).y, flatAt(1.0, -1.0).y), min(flatAt(-1.0, 1.0).y, flatAt(1.0, 1.0).y)));
+  vec4 far = step(1.0, vec4(right.x, left.x, up.x, down.x)) * step(1.0, mid.x);
+  if (wide > 0.0 && room >= 3.0 && mid.x > 0.0) far += far * step(1.0, vec4(flatAt(1.5, 0.0).x, flatAt(-1.5, 0.0).x, flatAt(0.0, 1.5).x, flatAt(0.0, -1.5).x));
+  gl_FragColor = vec4((far.xz * 3.0 + far.yw) / 8.0, step(1.0, bare), 1.0);
 }
 `;
 
-/** For a pass that asks, with the size of a pixel of the picture: x how many of them each way of this one are one plane, y 1 where nothing near it is a floor. */
+/**
+ * For a pass that asks. `reachHere`: this pixel's tile, with the size of a pixel of the picture; its z is 1 where nothing near is a
+ * floor. `inkClear`: from that, how many pixels to the right, to the left, up and down of this one are one plane with it.
+ */
 export const INK_REACH_GLSL = /* glsl */ `
 uniform sampler2D reachSampler;
 /** How many tiles there are. */
 uniform vec2 tiles;
-vec2 reachHere(vec2 pixel) {
-  vec2 r = texture2D(reachSampler, (floor(vUV / (pixel * ${f(INK_TILE)})) + 0.5) / tiles).xy;
-  return vec2(r.x > 0.75 ? ${f(INK_CLEAR[1])} : r.x > 0.25 ? ${f(INK_CLEAR[0])} : 0.0, step(0.5, r.y));
+vec4 reachHere(vec2 pixel) {
+  return texture2D(reachSampler, (floor(vUV / (pixel * ${f(INK_TILE)})) + 0.5) / tiles);
+}
+vec4 inkClear(vec4 told) {
+  vec2 pair = floor(told.xy * 8.0 + 0.5);
+  vec2 first = floor((pair + 0.5) / 3.0);
+  vec2 second = pair - first * 3.0;
+  vec4 far = vec4(first.x, second.x, first.y, second.y);
+  return step(0.5, far) * ${f(INK_CLEAR[0])} + step(1.5, far) * ${f(INK_CLEAR[1] - INK_CLEAR[0])};
 }
 `;
