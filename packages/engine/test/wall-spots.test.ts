@@ -99,6 +99,15 @@ describe("the edge of a place on a kept wall", () => {
     expect(at(-0.034, { px: 0.04 }).k[0]! / at(-0.06, { px: 0.04 }).k[0]!).toBeCloseTo(1.6, 2);
   });
 
+  it("goes from plaster to brick over a pixel and a fifth, not at a step", () => {
+    const bare = (d: number, px: number) => at(d, { px }).bare;
+    for (const px of [0.015, 0.03]) {
+      expect(bare(-0.25 * px, px), `${px} out`).toBeGreaterThan(0.15);
+      expect(bare(0.25 * px, px), `${px} in`).toBeLessThan(0.85);
+      expect([bare(-0.65 * px, px), bare(0.65 * px, px)], String(px)).toEqual([0, 1]);
+    }
+  });
+
   it("wanders by three noises: half of it by that of 67 cm, a quarter by that of 19 and by that of 6", () => {
     // How high over its middle it ends, by a noise at its most.
     const top = (drawn: WallAt["drawn"]) => {

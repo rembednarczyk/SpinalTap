@@ -77,6 +77,11 @@ describe("a field of the net", () => {
     expect(left(0.8)).toBeGreaterThan(0);
   });
 
+  it("goes out with its frame, which stays longer than the ribs on the belt alone", () => {
+    // 9 cm to a pixel: the frame's side, a rib and the ground are all the wall.
+    for (const [x, y] of [[HALF - 0.02, 0], [0, HALF - 0.02], [0, 0]] as const) expect(field(x, y, { px: 0.09, net: 1 })[0], `${x}, ${y}`).toBeCloseTo(1, 3);
+  });
+
   it("reads two motifs to its texture and cuts a rib where the texture is a half", () => {
     const at = (net: number) => field(0.1, 0, { net, lamp: [0, 0] as never })[0]!;
     expect([at(0.44), at(0.56)].map((x) => x > 1)).toEqual([false, true]);

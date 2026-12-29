@@ -12079,6 +12079,9 @@
    "testy": [
     "packages/engine/test/wall-worn-pixel.test.ts"
    ]
-  }
- ]
+  },
+    {"nazwa": "pole sieci z daleka zostawia ramkę", "plik": "packages/engine/src/npr/wall-net.ts", "tekst": "0.085 * motif / px), 0.0);", "zamiana": "0.085 * motif / px), 1.0);", "oczekiwanie": "pada", "testy": ["packages/engine/test/wall-net.test.ts"]},
+    {"nazwa": "brzeg miejsca do cegły bez szerokości piksela", "plik": "packages/engine/src/npr/wall-wear.ts", "tekst": "few ? max(${f(0.6 * W.kept.rise)} * max(px.x, px.y), 0.001) :", "zamiana": "few ? 0.001 :", "oczekiwanie": "pada", "testy": ["packages/engine/test/wall-spots.test.ts"]},
+    {"nazwa": "brzeg miejsca do cegły dwa razy ostrzejszy", "plik": "packages/engine/src/npr/wall-wear.ts", "tekst": "${f(0.6 * W.kept.rise)} * max(px.x, px.y), 0.001)", "zamiana": "${f(0.3 * W.kept.rise)} * max(px.x, px.y), 0.001)", "oczekiwanie": "pada", "testy": ["packages/engine/test/wall-spots.test.ts"]}
+  ]
 }
