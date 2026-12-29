@@ -1,0 +1,340 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "ef3776fb3b8deac2574b2b4d6b516b4e8b175c69",
+ "baseline": {
+  "files": 5,
+  "tests": 128,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "death-clips tułów zostaje skręcony po śmierci w biegu",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 81,
+    "failedFiles": [
+     "packages/engine/test/arm-clip.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-clip.test.ts > the clip's arms, by what the figure does goes with one killed in a run in a quarter of a second: he falls with a straight back: AssertionError: expected [ false, 1 ] to deeply equal [ true, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts"
+   ],
+   "key": "9db447fb32f949af"
+  },
+  {
+   "name": "limit pliku w dół",
+   "file": "tools/test-time/src/split.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "tools/test-time/test/split.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/split.test.ts > the committed times have no file over 240 s, but for the list that only gets shorter (G-2248): AssertionError: expected [ …(9) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/test-time/test/split.test.ts"
+   ],
+   "key": "098e08814e05f842"
+  },
+  {
+   "name": "krawędź otwarta przy dwóch bokach",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "tools/character-preview/test/measure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/character-preview/test/measure.test.ts > the nearest point of a surface tells outside from inside at faces, edges and corners: AssertionError: expected { distance: 0.25, outside: true, …(1) } to deeply equal { distance: 0.25, outside: true, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts"
+   ],
+   "key": "ce1da653a6c3a6e9"
+  },
+  {
+   "name": "surface.ts:84 argument",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 47,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "9817160e5fc0e878"
+  },
+  {
+   "name": "surface.ts:146 warunek",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 39,
+    "failedFiles": [
+     "tools/character-preview/test/measure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/character-preview/test/measure.test.ts > the nearest point of a surface tells outside from inside at faces, edges and corners: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "335365971c751427"
+  },
+  {
+   "name": "surface.ts:166 argument",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 39,
+    "failedFiles": [
+     "tools/character-preview/test/measure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/character-preview/test/measure.test.ts > the nearest point of a surface has no side past an open edge: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "38f2bbbcaab0c2f0"
+  },
+  {
+   "name": "surface.ts:198 argument",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 47,
+    "failedFiles": [
+     "tools/character-preview/test/measure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/character-preview/test/measure.test.ts > the nearest point of a surface agrees with a search of every triangle: RangeError: Invalid array length"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "4519dec23c261b38"
+  },
+  {
+   "name": "coverage.ts:18 warunek",
+   "file": "tools/test-time/src/coverage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 39,
+    "failedFiles": [
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/coverage.test.ts > the coverage's workers count in a measured project and in no other, and every process has the report's provider: AssertionError: expected [ undefined, 'file.json', …(2) ] to deeply equal [ undefined, undefined, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "2732fbe76dca22ec"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2248: krótsze testy dalej łapią to, co łapały (mutacje z tulow-z-klipow.json z testami arm-clip*), i podział części",
+  "mutacje": [
+   {
+    "nazwa": "death-clips tułów zostaje skręcony po śmierci w biegu",
+    "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+    "tekst": "  dropUpper(rig, dt);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-clip.test.ts"
+    ]
+   },
+   {
+    "nazwa": "limit pliku w dół",
+    "plik": "tools/test-time/src/split.ts",
+    "tekst": "FILE_MAX_MS = 240_000",
+    "zamiana": "FILE_MAX_MS = 120_000",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/test-time/test/split.test.ts"
+    ]
+   },
+   {
+    "nazwa": "krawędź otwarta przy dwóch bokach",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "return sides === 1;",
+    "zamiana": "return sides === 2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts"
+    ]
+   },
+   {
+    "nazwa": "surface.ts:84 argument",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "corners.size",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/measure/surface.ts:84 corners.size → 0",
+     "symbol": "netOf"
+    }
+   },
+   {
+    "nazwa": "surface.ts:146 warunek",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "    out[2] = none ? 0 : nz / len;",
+    "zamiana": "    out[2] = true ? 0 : nz / len;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/measure/surface.ts:146 none → true",
+     "symbol": "Surface"
+    }
+   },
+   {
+    "nazwa": "surface.ts:166 argument",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "    return { n, rim: byAngle ? rim : this.open(id) };",
+    "zamiana": "    return { n, rim: byAngle ? rim : this.open(0) };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/measure/surface.ts:166 id → 0",
+     "symbol": "Surface"
+    }
+   },
+   {
+    "nazwa": "surface.ts:198 argument",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "    nodes[id + 2] = this.split(from, half, nodes);",
+    "zamiana": "    nodes[id + 2] = this.split(0, half, nodes);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/measure/surface.ts:198 from → 0",
+     "symbol": "Surface"
+    }
+   },
+   {
+    "nazwa": "coverage.ts:18 warunek",
+    "plik": "tools/test-time/src/coverage.ts",
+    "tekst": "  takeCoverage: async (options) => (on() ? module.takeCoverage?.(options) : undefined),",
+    "zamiana": "  takeCoverage: async (options) => (true ? module.takeCoverage?.(options) : undefined),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/test-time/src/coverage.ts:18 on() → true",
+     "symbol": "onlyMeasured"
+    }
+   }
+  ]
+ }
+}

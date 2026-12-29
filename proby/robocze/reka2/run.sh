@@ -7,7 +7,7 @@ A=seki,ganger,fixer,ripperdoc,kaito,kurosawa,mori,ume,hana,genzo,ren,fumiko,kent
 B=goro,oyaji,sachiko,tetsu,hideo,mei,sabu,hina,takumi,shiro,tomo,nobu,koji
 C=daigo,riko,kiku,akane,barman,koi-regular-1,koi-regular-2,salaryman,gull-guard,mika,setsuko,nao,archivist
 for x in $3; do
-  case $x in a) W=$SL K=$A D=3;; b) W=$SL K=$B D=3;; c) W=$SL K=$C D=3;; rs) W=$RS K=${RC:-goro,sabu,seki,kurosawa,archivist,ume,mei,genzo,mori,hana} D=0;; esac
+  case $x in a) W=$SL K=$A D=3;; b) W=$SL K=$B D=3;; c) W=$SL K=$C D=3;; rs) W=$RS K=${RC:-goro,sabu,seki,kurosawa,archivist,ume,mei,genzo,mori,hana} D=0;; al) W=${AL:-prone,back0,twice75,twice90,twice105,twice120,again25,again35,carryout} K=$A,$B,$C D=0;; esac
   F=packages/engine/test/reka2-probe-$1-$x.test.ts; cp $R/P.ts $F; rm -f $R/$1-$x.json.prog
   PROBE_WAYS=$W PROBE_CAST=$K PROBE_DEEP=$D PROBE_OUT=$R/$1-$x.json /home/user/bin/seki-heavy timeout 900 pnpm exec vitest run $F 2>&1 | tail -12
   rm $F

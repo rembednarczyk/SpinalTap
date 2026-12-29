@@ -1,0 +1,344 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "ef3776fb3b8deac2574b2b4d6b516b4e8b175c69",
+ "baseline": {
+  "files": 5,
+  "tests": 128,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "upper-clips puszczenie przy śmierci w górę",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 81,
+    "failedFiles": [
+     "packages/engine/test/arm-clip.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-clip.test.ts > the clip's arms, by what the figure does goes with one killed in a run in a quarter of a second: he falls with a straight back: AssertionError: expected 0 to be greater than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts"
+   ],
+   "key": "0fbcb819e4ba7a8c"
+  },
+  {
+   "name": "robotników mniej",
+   "file": "tools/test-time/src/split.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "tools/test-time/test/split.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/split.test.ts > the wall time of a shard is what its workers take in the files' order, a long file at the end alone after the others: AssertionError: expected 90 to be 80 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/split.test.ts"
+   ],
+   "key": "aa016a1afce8f660"
+  },
+  {
+   "name": "LEAF ×0,5",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 47,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "947edcbcd474bbe9",
+   "auto": {
+    "constant": "LEAF",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "surface.ts:129 warunek",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 47,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "130dcfd52c0e9cef"
+  },
+  {
+   "name": "surface.ts:161 argument",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 47,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "f0f680d6855dd5a8"
+  },
+  {
+   "name": "surface.ts:174 argument",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 47,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "f3007ceb6c289bbc"
+  },
+  {
+   "name": "surface.ts:210 warunek",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 39,
+    "failedFiles": [
+     "tools/character-preview/test/measure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/character-preview/test/measure.test.ts > the nearest point of a surface agrees with a search of every triangle: AssertionError: expected 0.024607539674824062 to be close to 0.021592683524714343, received difference is 0.0030148561501097196, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "216fe388b92ed38e"
+  },
+  {
+   "name": "sequencer.ts:105 warunek",
+   "file": "tools/test-time/src/sequencer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 44,
+    "failedFiles": [
+     "tools/test-time/test/sequencer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/sequencer.test.ts > TimeSequencer starts with the project of the longest file, each project by its own longest, the others in Vitest's order: AssertionError: expected 'packages/ui/test/f00.test.ts' to be 'packages/sim/test/f03.test.ts' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "945740f137f566f2"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2248: krótsze testy dalej łapią to, co łapały (mutacje z tulow-z-klipow.json z testami arm-clip*), i podział części",
+  "mutacje": [
+   {
+    "nazwa": "upper-clips puszczenie przy śmierci w górę",
+    "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+    "tekst": "follow(s.chest, 0, dt * EASE)]",
+    "zamiana": "follow(s.chest, 0, dt * EASE * 3)]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-clip.test.ts"
+    ]
+   },
+   {
+    "nazwa": "robotników mniej",
+    "plik": "tools/test-time/src/split.ts",
+    "tekst": "WORKERS = 3",
+    "zamiana": "WORKERS = 2",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/split.test.ts"
+    ]
+   },
+   {
+    "nazwa": "LEAF ×0,5",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "const LEAF = 6;",
+    "zamiana": "const LEAF = 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "auto": {
+     "constant": "LEAF",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "surface.ts:129 warunek",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "this.count > 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/measure/surface.ts:129 this.count > 0 → true",
+     "symbol": "Surface"
+    }
+   },
+   {
+    "nazwa": "surface.ts:161 argument",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "this.net.edge[i]!",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/measure/surface.ts:161 this.net.edge[i]! → 0",
+     "symbol": "Surface"
+    }
+   },
+   {
+    "nazwa": "surface.ts:174 argument",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "Math.floor(at[g]! / 3)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/measure/surface.ts:174 Math.floor(at[g]! / 3) → 0",
+     "symbol": "Surface"
+    }
+   },
+   {
+    "nazwa": "surface.ts:210 warunek",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "x < x0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/measure/surface.ts:210 x < x0 → true",
+     "symbol": "Surface"
+    }
+   },
+   {
+    "nazwa": "sequencer.ts:105 warunek",
+    "plik": "tools/test-time/src/sequencer.ts",
+    "tekst": "ms(b) > ms(a)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/test-time/src/sequencer.ts:105 ms(b) > ms(a) → true",
+     "symbol": "TimeSequencer"
+    }
+   }
+  ]
+ }
+}

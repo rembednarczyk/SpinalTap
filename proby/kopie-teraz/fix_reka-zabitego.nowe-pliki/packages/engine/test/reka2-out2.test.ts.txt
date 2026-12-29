@@ -40,7 +40,7 @@ const REST = {
 };
 Object.assign(W, REST);
 for (let k = 1; k <= 13; k += 1) W["out" + k] = [[0, OUT, 45], [0, {}, k], [0, OUT, 25]];
-for (let k = 40; k <= 124; k += 7) W["late" + k] = [[down, {}, k], [0, OUT, 25]];
+for (let k = 40; k <= 124; k += 1) W["late" + k] = [[down, {}, k], [0, OUT, 25]];
 const ways = (process.env.PROBE_WAYS || Object.keys(W).join()).split(",");
 it("probe", async () => {
   const out = {};

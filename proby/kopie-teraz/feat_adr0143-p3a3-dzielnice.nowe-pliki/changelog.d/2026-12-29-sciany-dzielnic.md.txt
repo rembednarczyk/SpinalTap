@@ -1,1 +1,0 @@
-Pod ?look=elewacje zwykłe kamienice i bloki poza centrum mają odpadający tynk z cegłą pod spodem, spękania, zacieki i rdzę, tym więcej, im mniej zadbana dzielnica (najwięcej na Nabrzeżu Bystrzycy i w Dolinie Czechówki); zabytki zostają bez zmian (ADR-0143 P3a-3).

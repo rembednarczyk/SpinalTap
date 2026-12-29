@@ -1,0 +1,504 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "9a94d098afb42dbf1a0056c3aeae6fdb9a2e4176",
+ "baseline": {
+  "files": 13,
+  "tests": 161,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "seatFeet: biodra też w dół",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 161,
+    "failedFiles": [
+     "packages/engine/test/seat-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/seat-feet.test.ts > the feet of one seated a boot over the ground or just on it stays as it is, and so do the hips: AssertionError: expected -0.45734301807594485 to be close to -0.4073430180759449, received difference is 0.04999999999999993, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/model-start.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/app/test/credits.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/model-cast-colours.test.ts",
+    "packages/app/test/ktx2-models.test.ts",
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "04a4fa39a79bfa36"
+  },
+  {
+   "name": "zajęty bez stóp z klipu",
+   "file": "packages/engine/src/renderer/clips/body-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 149,
+    "failedFiles": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/feet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/activity-feet.test.ts > the boots of one busy with something (ADR-0132 E7) at 0.03333333333333333 s a frame mori, terminal: on the ground as it begins, goes on and ends: AssertionError: expected -0.03753565008332918 to be greater than -0.003",
+     "packages/engine/test/feet-ground.test.ts > a boot over the ground sitting down on something they are not: they stay level with the ground: AssertionError: expected 0.3097718252915767 to be greater than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/model-start.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/app/test/credits.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/model-cast-colours.test.ts",
+    "packages/app/test/ktx2-models.test.ts",
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "6825605b3403ca5b"
+  },
+  {
+   "name": "Mori na dawnym modelu",
+   "file": "packages/app/public/models/manifest.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 69,
+    "failedFiles": [
+     "packages/app/test/model-manifest.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/model-manifest.test.ts > the game's cast (ADR-0076) puts Mori on the generator's file of his own, his apron and glasses in it (ADR-0132 E7), and Kurosawa on a file of his own (decisions 3 and 4): AssertionError: expected { …(2) } to deeply equal { url: StringMatching{…} }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/model-start.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/app/test/credits.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/model-cast-colours.test.ts",
+    "packages/app/test/ktx2-models.test.ts",
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "23497a93a5edf786"
+  },
+  {
+   "name": "character-activities.ts:172 warunek",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 161,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/model-start.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/app/test/credits.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/model-cast-colours.test.ts",
+    "packages/app/test/ktx2-models.test.ts",
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "44729140791a400a"
+  },
+  {
+   "name": "character-activities.ts:250 wywołanie",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 79,
+    "failedFiles": [
+     "packages/engine/test/activity-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/activity-feet.test.ts > the boots of one busy with something (ADR-0132 E7) at 0.03333333333333333 s a frame mori, terminal: on the ground as it begins, goes on and ends: AssertionError: expected -0.019797749851950902 to be greater than -0.003"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/model-start.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/app/test/credits.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/model-cast-colours.test.ts",
+    "packages/app/test/ktx2-models.test.ts",
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "831f07034a3b3139"
+  },
+  {
+   "name": "ground.ts:127 warunek",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 161,
+    "failedFiles": [
+     "packages/engine/test/seat-feet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/seat-feet.test.ts > the feet of one seated a shin leant 0 rad ahead gives way 1, back or further ahead, and the hips stay on the seat: AssertionError: expected 0.030000000000000082 to be less than 0.0015"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/model-start.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/app/test/credits.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/model-cast-colours.test.ts",
+    "packages/app/test/ktx2-models.test.ts",
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "d36818c751cd8d31"
+  },
+  {
+   "name": "sheet-file.ts:133 warunek 2",
+   "file": "packages/engine/src/renderer/sheet-file.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 161,
+    "failedFiles": [
+     "packages/engine/test/coat-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-look.test.ts > which meshes hang (`hungMeshes`) the one of eight bones to a point in a file with an apron; the coat by its own name, even so: AssertionError: expected [ [ 'Ubranie_40_plaszcz', …(1) ] ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/model-start.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/app/test/credits.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/model-cast-colours.test.ts",
+    "packages/app/test/ktx2-models.test.ts",
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "215eb0efe63cc044"
+  },
+  {
+   "name": "glb.ts:79 warunek",
+   "file": "tools/mesh-tools/src/ktx2/glb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 149,
+    "failedFiles": [
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/mesh-tools/test/ktx2.test.ts > the character files with KTX2 textures (ADR-0076) encodes the smaller copies down to a pixel for a picture whose file asks for them, and for no other (G-2149): AssertionError: expected [ true, true, true, true, true, …(2) ] to deeply equal [ false, false, true, true, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/activity-feet.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/seat-feet.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/model-start.test.ts",
+    "packages/narrative/test/mori-opening.test.ts",
+    "packages/app/test/credits.test.ts",
+    "packages/engine/test/feet-ground.test.ts",
+    "packages/engine/test/model-cast-colours.test.ts",
+    "packages/app/test/ktx2-models.test.ts",
+    "tools/mesh-tools/test/ktx2.test.ts"
+   ],
+   "key": "cc5c8bc8fc7dba9b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E7: Mori z generatora w grze, stopy w zajęciach na ziemi, światło krawędzi fartucha, kwestia o module słuchowym",
+  "mutacje": [
+   {
+    "nazwa": "seatFeet: biodra też w dół",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "rig.body.position.y += Math.max(0, footUnder(rig) - under);",
+    "zamiana": "rig.body.position.y += footUnder(rig) - under;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/model-start.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/app/test/credits.test.ts",
+     "packages/engine/test/feet-ground.test.ts",
+     "packages/engine/test/model-cast-colours.test.ts",
+     "packages/app/test/ktx2-models.test.ts",
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zajęty bez stóp z klipu",
+    "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+    "tekst": "(rig.doing ?? []).includes(\"wake\")",
+    "zamiana": "(rig.doing ?? []).some((a) => a !== \"idle\")",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/model-start.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/app/test/credits.test.ts",
+     "packages/engine/test/feet-ground.test.ts",
+     "packages/engine/test/model-cast-colours.test.ts",
+     "packages/app/test/ktx2-models.test.ts",
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ]
+   },
+   {
+    "nazwa": "Mori na dawnym modelu",
+    "plik": "packages/app/public/models/manifest.json",
+    "tekst": "\"mori\": { \"url\": \"ripperdoc.vrm\" }",
+    "zamiana": "\"mori\": { \"url\": \"ganger.vrm\", \"variant\": 101 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/model-start.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/app/test/credits.test.ts",
+     "packages/engine/test/feet-ground.test.ts",
+     "packages/engine/test/model-cast-colours.test.ts",
+     "packages/app/test/ktx2-models.test.ts",
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ]
+   },
+   {
+    "nazwa": "character-activities.ts:172 warunek",
+    "plik": "packages/engine/src/renderer/character-activities.ts",
+    "tekst": "    if (showing && rig.dying === null) groundFeet(rig, before, w * (isCarry(b.current) ? 1 - d.stride : 1), w > 0 && seatedShare(b) > 0);",
+    "zamiana": "    if (true && rig.dying === null) groundFeet(rig, before, w * (isCarry(b.current) ? 1 - d.stride : 1), w > 0 && seatedShare(b) > 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/model-start.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/app/test/credits.test.ts",
+     "packages/engine/test/feet-ground.test.ts",
+     "packages/engine/test/model-cast-colours.test.ts",
+     "packages/app/test/ktx2-models.test.ts",
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/character-activities.ts:172 showing → true",
+     "symbol": "CharacterActivities"
+    }
+   },
+   {
+    "nazwa": "character-activities.ts:250 wywołanie",
+    "plik": "packages/engine/src/renderer/character-activities.ts",
+    "tekst": "levelToes(rig, 1);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/model-start.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/app/test/credits.test.ts",
+     "packages/engine/test/feet-ground.test.ts",
+     "packages/engine/test/model-cast-colours.test.ts",
+     "packages/app/test/ktx2-models.test.ts",
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/character-activities.ts:250 levelToes(rig, 1); → (usunięte)",
+     "symbol": "groundFeet"
+    }
+   },
+   {
+    "nazwa": "ground.ts:127 warunek",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "    const knee = side === 0 ? rig.kneeL : rig.kneeR;",
+    "zamiana": "    const knee = true ? rig.kneeL : rig.kneeR;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/model-start.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/app/test/credits.test.ts",
+     "packages/engine/test/feet-ground.test.ts",
+     "packages/engine/test/model-cast-colours.test.ts",
+     "packages/app/test/ktx2-models.test.ts",
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/ground.ts:127 side === 0 → true",
+     "symbol": "seatFeet"
+    }
+   },
+   {
+    "nazwa": "sheet-file.ts:133 warunek 2",
+    "plik": "packages/engine/src/renderer/sheet-file.ts",
+    "tekst": "sheets.length === 0",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/model-start.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/app/test/credits.test.ts",
+     "packages/engine/test/feet-ground.test.ts",
+     "packages/engine/test/model-cast-colours.test.ts",
+     "packages/app/test/ktx2-models.test.ts",
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/sheet-file.ts:133 sheets.length === 0 → false",
+     "symbol": "hungMeshes"
+    }
+   },
+   {
+    "nazwa": "glb.ts:79 warunek",
+    "plik": "tools/mesh-tools/src/ktx2/glb.ts",
+    "tekst": "imageOf(t) === image",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/activity-feet.test.ts",
+     "packages/engine/test/activity-ground.test.ts",
+     "packages/engine/test/seat-feet.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/whole-figure-look.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/model-start.test.ts",
+     "packages/narrative/test/mori-opening.test.ts",
+     "packages/app/test/credits.test.ts",
+     "packages/engine/test/feet-ground.test.ts",
+     "packages/engine/test/model-cast-colours.test.ts",
+     "packages/app/test/ktx2-models.test.ts",
+     "tools/mesh-tools/test/ktx2.test.ts"
+    ],
+    "linia": {
+     "text": "tools/mesh-tools/src/ktx2/glb.ts:79 imageOf(t) === image → true",
+     "symbol": "mipmapped"
+    }
+   }
+  ]
+ }
+}

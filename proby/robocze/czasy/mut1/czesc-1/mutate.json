@@ -1,0 +1,391 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "ef3776fb3b8deac2574b2b4d6b516b4e8b175c69",
+ "baseline": {
+  "files": 6,
+  "tests": 140,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "upper-clips ręce mimo zajętych",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 93,
+    "failedFiles": [
+     "packages/engine/test/upper-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-clips.test.ts > the clip's torso and arms come over the chest slower, in two thirds of a second, and leave it with the arms when those are taken: AssertionError: expected 1 to be close to 0.5, received difference is 0.5, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/arm-clip.test.ts"
+   ],
+   "key": "fde24eeb4d3d9bd6"
+  },
+  {
+   "name": "upper-fit ręce wszystkich dopasowane na klipie mężczyzn",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 81,
+    "failedFiles": [
+     "packages/engine/test/arm-clip.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-clip.test.ts > the cast by the gait's clip kaito: no hand is in the body in any sixtieth of a second of a stride of the walk: AssertionError: expected 0.005569013431344767 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts"
+   ],
+   "key": "51825b462cb11847"
+  },
+  {
+   "name": "pokrycie zawsze",
+   "file": "tools/test-time/src/coverage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/coverage.test.ts > the coverage's workers are all but those with SEKI_COVERAGE=off: AssertionError: expected [ true, true, true ] to deeply equal [ true, true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "43d86242ad8447ea"
+  },
+  {
+   "name": "EPS ×0,5",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 47,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "67a355d621dbc088",
+   "auto": {
+    "constant": "EPS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "surface.ts:132 argument",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 39,
+    "failedFiles": [
+     "tools/character-preview/test/measure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/character-preview/test/measure.test.ts > the nearest point of a surface finds the first triangle on a ray and its side: AssertionError: expected null to match object { t: 4, front: true }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "2f0125ce151ba344"
+  },
+  {
+   "name": "surface.ts:162 argument",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 39,
+    "failedFiles": [
+     "tools/character-preview/test/measure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/character-preview/test/measure.test.ts > the nearest point of a surface tells outside from inside at faces, edges and corners: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "a38d0a201d70f16a"
+  },
+  {
+   "name": "surface.ts:189 argument",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 47,
+    "failedFiles": [
+     "tools/character-preview/test/measure.test.ts"
+    ],
+    "note": "",
+    "result": "limit",
+    "loadOnly": false,
+    "failed": [
+     "tools/character-preview/test/measure.test.ts > parts that go into each other leave out points past a cuff's edge: Error: Test timed out in 20000ms.",
+     "tools/character-preview/test/measure.test.ts > the report's limits let through what is under them and name what is over: Error: Test timed out in 20000ms."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 864,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "dd96bf92eedbc8fa"
+  },
+  {
+   "name": "surface.ts:212 warunek",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 39,
+    "failedFiles": [
+     "tools/character-preview/test/measure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/character-preview/test/measure.test.ts > the nearest point of a surface tells outside from inside at faces, edges and corners: AssertionError: expected { distance: 0.34359214028688834, …(2) } to deeply equal { distance: 0.25, outside: true, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "b081516aa671e5dd"
+  },
+  {
+   "name": "split.ts:137 argument",
+   "file": "tools/test-time/src/split.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 39,
+    "failedFiles": [
+     "tools/test-time/test/split.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/split.test.ts > the wall time of a shard is what its workers take in the files' order, a long file at the end alone after the others: AssertionError: expected -Infinity to be 80 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "3714b8791f045af8"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2248: krótsze testy dalej łapią to, co łapały (mutacje z tulow-z-klipow.json z testami arm-clip*), i podział części",
+  "mutacje": [
+   {
+    "nazwa": "upper-clips ręce mimo zajętych",
+    "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+    "tekst": "const free = armsFree(rig);",
+    "zamiana": "const free = 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/upper-clips.test.ts",
+     "packages/engine/test/arm-clip.test.ts"
+    ]
+   },
+   {
+    "nazwa": "upper-fit ręce wszystkich dopasowane na klipie mężczyzn",
+    "plik": "packages/engine/src/renderer/upper-fit.ts",
+    "tekst": "const mix = legWeights(0, run, 0, rig.masculine ?? false);",
+    "zamiana": "const mix = legWeights(0, run, 0, true);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-clip.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pokrycie zawsze",
+    "plik": "tools/test-time/src/coverage.ts",
+    "tekst": "!== \"off\"",
+    "zamiana": "!== \"nigdy\"",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/test-time/test/coverage.test.ts"
+    ]
+   },
+   {
+    "nazwa": "EPS ×0,5",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "const EPS = 1e-12;",
+    "zamiana": "const EPS = 5e-13;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "auto": {
+     "constant": "EPS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "surface.ts:132 argument",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "(this.nodes.length / 4) * 6",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/measure/surface.ts:132 (this.nodes.length / 4) * 6 → 0",
+     "symbol": "Surface"
+    }
+   },
+   {
+    "nazwa": "surface.ts:162 argument",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "      if (!this.face(t, f)) continue;",
+    "zamiana": "      if (!this.face(0, f)) continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/measure/surface.ts:162 t → 0",
+     "symbol": "Surface"
+    }
+   },
+   {
+    "nazwa": "surface.ts:189 argument",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "    nodes.push(from, to, -1, -1);",
+    "zamiana": "    nodes.push(0, to, -1, -1);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/measure/surface.ts:189 from → 0",
+     "symbol": "Surface"
+    }
+   },
+   {
+    "nazwa": "surface.ts:212 warunek",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "y < y0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/measure/surface.ts:212 y < y0 → true",
+     "symbol": "Surface"
+    }
+   },
+   {
+    "nazwa": "split.ts:137 argument",
+    "plik": "tools/test-time/src/split.ts",
+    "tekst": "  const busy = new Array<number>(workers).fill(0);",
+    "zamiana": "  const busy = new Array<number>(0).fill(0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/test-time/src/split.ts:137 workers → 0",
+     "symbol": "wallOf"
+    }
+   }
+  ]
+ }
+}

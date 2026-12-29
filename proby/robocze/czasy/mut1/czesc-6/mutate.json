@@ -1,0 +1,334 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "ef3776fb3b8deac2574b2b4d6b516b4e8b175c69",
+ "baseline": {
+  "files": 5,
+  "tests": 128,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "upper-clips puszczenie przy śmierci w dół",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 81,
+    "failedFiles": [
+     "packages/engine/test/arm-clip.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-clip.test.ts > the clip's arms, by what the figure does goes with one killed in a run in a quarter of a second: he falls with a straight back: AssertionError: expected [ false, +0 ] to deeply equal [ true, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 48,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts"
+   ],
+   "key": "e74e5aa602d58ccb"
+  },
+  {
+   "name": "limit pliku w górę",
+   "file": "tools/test-time/src/split.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "tools/test-time/test/split.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/split.test.ts > the committed times a file over 240 s is told, one at it is not, and one let through only while it is over: AssertionError: expected 720000 to be 240000 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-time/test/split.test.ts"
+   ],
+   "key": "d5dd5a7e4c8a86ae"
+  },
+  {
+   "name": "róg bez kątów",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 99,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 47,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "tools/character-preview/test/measure.test.ts"
+   ],
+   "key": "3509e676cfdbce85"
+  },
+  {
+   "name": "surface.ts:116 argument",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 39,
+    "failedFiles": [
+     "tools/character-preview/test/measure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/character-preview/test/measure.test.ts > the nearest point of a surface tells outside from inside at faces, edges and corners: AssertionError: expected null to deeply equal { distance: 0.25, outside: true, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "95491340c6bbd8eb"
+  },
+  {
+   "name": "surface.ts:161 warunek",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 47,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "5259abdcf8817763"
+  },
+  {
+   "name": "surface.ts:174 warunek",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 47,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "2c203b12b124af38"
+  },
+  {
+   "name": "surface.ts:199 argument",
+   "file": "tools/character-preview/src/measure/surface.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 29,
+    "failedFiles": [
+     "tools/character-preview/test/measure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "tools/character-preview/test/measure.test.ts > (file): Maximum call stack size exceeded"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "ec5e5bd35897fc0e"
+  },
+  {
+   "name": "coverage.ts:19 warunek",
+   "file": "tools/test-time/src/coverage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 39,
+    "failedFiles": [
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-time/test/coverage.test.ts > the coverage's workers count in a measured project and in no other, and every process has the report's provider: AssertionError: expected [ 'stop' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/character-preview/test/measure.test.ts",
+    "tools/test-time/test/split.test.ts",
+    "tools/test-time/test/sequencer.test.ts",
+    "tools/test-time/test/coverage.test.ts"
+   ],
+   "key": "719d46a91f66e430"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2248: krótsze testy dalej łapią to, co łapały (mutacje z tulow-z-klipow.json z testami arm-clip*), i podział części",
+  "mutacje": [
+   {
+    "nazwa": "upper-clips puszczenie przy śmierci w dół",
+    "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+    "tekst": "follow(s.chest, 0, dt * EASE)]",
+    "zamiana": "follow(s.chest, 0, dt * EASE * 0.5)]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-clip.test.ts"
+    ]
+   },
+   {
+    "nazwa": "limit pliku w górę",
+    "plik": "tools/test-time/src/split.ts",
+    "tekst": "FILE_MAX_MS = 240_000",
+    "zamiana": "FILE_MAX_MS = 720_000",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/test-time/test/split.test.ts"
+    ]
+   },
+   {
+    "nazwa": "róg bez kątów",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "byAngle ? this.angleAt(t, i % 3) : 1",
+    "zamiana": "1",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-clip.test.ts",
+     "tools/character-preview/test/measure.test.ts"
+    ]
+   },
+   {
+    "nazwa": "surface.ts:116 argument",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "indices.length * 3",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/measure/surface.ts:116 indices.length * 3 → 0",
+     "symbol": "Surface"
+    }
+   },
+   {
+    "nazwa": "surface.ts:161 warunek",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "      if (byAngle) rim ||= this.open(this.net.edge[i]!) || this.open(this.net.edge[i % 3 === 0 ? i + 2 : i - 1]!);",
+    "zamiana": "      if (true) rim ||= this.open(this.net.edge[i]!) || this.open(this.net.edge[i % 3 === 0 ? i + 2 : i - 1]!);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/measure/surface.ts:161 byAngle → true",
+     "symbol": "Surface"
+    }
+   },
+   {
+    "nazwa": "surface.ts:174 warunek",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "this.face(Math.floor(at[g]! / 3), f)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/measure/surface.ts:174 this.face(Math.floor(at[g]! / 3), f) → true",
+     "symbol": "Surface"
+    }
+   },
+   {
+    "nazwa": "surface.ts:199 argument",
+    "plik": "tools/character-preview/src/measure/surface.ts",
+    "tekst": "    nodes[id + 3] = this.split(half, to, nodes);",
+    "zamiana": "    nodes[id + 3] = this.split(0, to, nodes);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/measure/surface.ts:199 half → 0",
+     "symbol": "Surface"
+    }
+   },
+   {
+    "nazwa": "coverage.ts:19 warunek",
+    "plik": "tools/test-time/src/coverage.ts",
+    "tekst": "  stopCoverage: async (options) => (on() ? module.stopCoverage?.(options) : undefined),",
+    "zamiana": "  stopCoverage: async (options) => (true ? module.stopCoverage?.(options) : undefined),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/character-preview/test/measure.test.ts",
+     "tools/test-time/test/split.test.ts",
+     "tools/test-time/test/sequencer.test.ts",
+     "tools/test-time/test/coverage.test.ts"
+    ],
+    "linia": {
+     "text": "tools/test-time/src/coverage.ts:19 on() → true",
+     "symbol": "onlyMeasured"
+    }
+   }
+  ]
+ }
+}
