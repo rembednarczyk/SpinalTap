@@ -115,23 +115,22 @@ describe("the tiles that tell the painted ink where there is nothing to draw (AD
   })();
   const roof: Picture = { ...SIZE, at: (x, y) => (y > 24 ? { d: 0, n: [-1, -1, -1] } : wall([0.2, 0.1, -1]).at(x, y)) };
 
-  it("clears only pixels whose rings, looked at after all, have no line and no crowd, and leaves the lines alone", () => {
-    for (const [name, p] of Object.entries({ thin: post(1, 0.3), broad: post(9, 0.3), shallow: post(9, 0.12), corner, foot, roof })) {
-      const told = reachOf(p);
-      let [clear, inked] = [0, 0];
-      for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
-        const far = told(x, y)[0];
-        if (p.at(x, y).d <= 0) continue;
-        const [line, crowd] = lineAt(p, x, y);
-        if (line! > 0) inked++;
-        if (far === 0) continue;
-        expect(far).toBe(INK_CLEAR[0]);
-        clear++;
-        expect([line, crowd], `${name} ${x}, ${y}`).toEqual([0, 0]);
-      }
-      expect(inked, name).toBeGreaterThan(20);
-      expect(clear, name).toBeGreaterThan(150);
+  // One picture a test: all six in one took 15 s on CI (ADR-0083).
+  it.each(Object.entries({ thin: post(1, 0.3), broad: post(9, 0.3), shallow: post(9, 0.12), corner, foot, roof }))("clears only pixels whose rings, looked at after all, have no line and no crowd, and leaves the lines alone: %s", (name, p) => {
+    const told = reachOf(p);
+    let [clear, inked] = [0, 0];
+    for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+      const far = told(x, y)[0];
+      if (p.at(x, y).d <= 0) continue;
+      const [line, crowd] = lineAt(p, x, y);
+      if (line! > 0) inked++;
+      if (far === 0) continue;
+      expect(far).toBe(INK_CLEAR[0]);
+      clear++;
+      expect([line, crowd], `${name} ${x}, ${y}`).toEqual([0, 0]);
     }
+    expect(inked, name).toBeGreaterThan(20);
+    expect(clear, name).toBeGreaterThan(150);
   });
 
   it("clears all of a bare wall but the two outer tiles, which look past the picture, however it is turned", () => {

@@ -1,1 +1,1 @@
-Pełny nowy wygląd (`?look=full`) rysuje się lżej przy tym samym obrazie, a gdy klatkę trzyma karta graficzna, sterowanie nie czeka już na dodatkową klatkę (ADR-0079).
+Pełny nowy wygląd (`?look=full`) rysuje się lżej przy tym samym obrazie, a gdy karta graficzna jest wyraźnie wolniejsza od procesora, sterowanie poza krótkimi próbami nie czeka już na dodatkową klatkę (ADR-0079).
