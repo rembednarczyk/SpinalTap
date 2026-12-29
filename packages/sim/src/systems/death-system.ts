@@ -4,14 +4,11 @@ import type { Entity } from "../world/components";
 import type { System } from "../world/context";
 import { applyReputationCause, clearContract, dropLoot, lowerFlag, raiseFlag } from "../world/domain-ops";
 import { type Body, corpseOf, freshDowned } from "../world/bodies";
-import { groundOf } from "../world/ground";
 import { inCreationOrder } from "../world/ordering";
 import { grantXp, noteFight } from "../world/progression-ops";
 import { disturb, isContractTarget, noteTally, offend } from "../world/street";
 import { contractTargetKey } from "../world/neutralize";
 import { sceneKeyOf } from "../world/street-scenes";
-import { solidIndexOf } from "../world/solid-index";
-import { groundAt } from "./movement-system";
 import { perksOf } from "./perk-system";
 
 /** A body is noticed this far (ADR-0029). */
@@ -69,17 +66,14 @@ export const WEAPON_BESIDE_BODY = 0.6;
  * The weapon in a dead enemy's hand falls beside its body (ADR-0119 E3, the user 13.12): a
  * container of its own ("weapon:<key>"), picked up like a bag, for as long as one. `piece` is
  * the one its bag gave up at its death (`dropEnemyLoot`); none after a knock-out, whose bag holds
- * it. To its side, across the way she saw it die, so not under the body it is searched on; killed in
- * the air, on the floor under that spot, as the body falls to its own (G-2195).
+ * it. To its side, across the way she saw it die, so not under the body it is searched on.
  */
 export const dropHandWeapon = (ctx: Ctx, e: Entity, piece: LootLine | null, from: Entity["position"]): void => {
   if (!piece || !e.key) return;
   const dx = e.position.x - from.x;
   const dz = e.position.z - from.z;
   const d = Math.hypot(dx, dz) || 1;
-  const [x, z] = [e.position.x - (dz / d) * WEAPON_BESIDE_BODY, e.position.z + (dx / d) * WEAPON_BESIDE_BODY];
-  const y = e.fall === undefined ? e.position.y : groundAt(solidIndexOf(ctx.world).collidersNear(x, z, x, z), groundOf(ctx.world), x, z, e.position.y);
-  const at = { x, y, z };
+  const at = { x: e.position.x - (dz / d) * WEAPON_BESIDE_BODY, y: e.position.y, z: e.position.z + (dx / d) * WEAPON_BESIDE_BODY };
   dropLoot(ctx, `weapon:${e.key}`, at, [piece], "weapon");
 };
 

@@ -32,7 +32,7 @@ type DecoderFile = keyof typeof DECODER_FILES;
 /** The transcoder of the format Babylon picks for UASTC (ASTC first); null for a card with neither, which would get RGBA8. */
 export const transcoderFor = (caps: { readonly astc?: unknown; readonly bptc?: unknown }): DecoderFile | null => (caps.astc ? "wasmUASTCToASTC" : caps.bptc ? "wasmUASTCToBC7" : null);
 
-export const ktx2UrlOf = (url: string): string | null => (/^data:|\/ktx2\/[^/]*$/.test(url) ? null : /\.vrm(\?|#|$)/i.test(url) ? url.replace(/([^/]*)$/, "ktx2/$1") : null);
+export const ktx2UrlOf = (url: string): string | null => (/^data:|\/ktx2\/[^/]*$/.test(url) ? null : /(\.vrm|\/garments\/backpack\.glb)(\?|#|$)/i.test(url) ? url.replace(/([^/]*)$/, "ktx2/$1") : null);
 
 const isCompressed = (bytes: ArrayBuffer): boolean => {
   const json = readGlbJson(bytes) as { extensionsRequired?: readonly string[] } | null;

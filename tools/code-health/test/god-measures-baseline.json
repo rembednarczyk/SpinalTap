@@ -9,9 +9,11 @@
     "packages/engine/src/renderer/vehicle-fleet.ts#Fleet": 23
   },
   "interfaceFields": {
+    "packages/ui/src/store/ui-store.ts#UiState": 113,
     "packages/sim/src/world/components/entity.ts#Entity": 78,
-    "packages/engine/src/renderer/character-rig.ts#CharacterRig": 68,
-    "packages/ui/src/store/ui-vm.ts#SettingsVm": 43,
+    "packages/engine/src/renderer/character-rig.ts#CharacterRig": 70,
+    "packages/ui/src/intents.ts#UiIntents": 70,
+    "packages/ui/src/store/ui-vm.ts#SettingsVm": 48,
     "packages/app/src/debug-api.ts#DebugApi": 36,
     "packages/engine/src/renderer/mapcity/facade-frame.ts#MapBuilding": 30,
     "packages/app/src/controllers/compose.ts#Controllers": 29,
@@ -20,7 +22,7 @@
     "packages/sim/src/world/vehicle/state.ts#CarState": 26
   },
   "moduleLines": {
-    "packages/app/src/main.tsx": 133
+    "packages/app/src/main.tsx": 131
   },
   "imports": {
     "tools/osm-import/src/generate.ts": 57,
