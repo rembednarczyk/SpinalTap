@@ -14,6 +14,7 @@ import { chromium } from "@playwright/test";
 import { PUBLIC, builtPage, serve } from "../../../../character-preview/src/site.ts";
 import type {} from "./page/main.ts";
 import { type Mark, SHOTS, picturesOf } from "./shots.ts";
+import { xBot } from "./xbot.ts";
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { kolumna: { type: "string" }, ujecia: { type: "string" }, out: { type: "string" }, ark: { type: "string" }, jakosc: { type: "string", default: "high" } } });
 const [mixamo, folder] = positionals.map((p) => resolve(p)) as [string, string];
@@ -29,7 +30,7 @@ const asked = values.ujecia ? values.ujecia.split(",").map(Number) : [...SHOTS.k
 const shoot = async (column: string): Promise<void> => {
   const manifest = JSON.parse(readFileSync(new URL("../../../manifest.json", import.meta.url), "utf8")) as { body: Record<string, { file: string; window?: [number, number] }> };
   const names = ["walkUpper", "runUpper", "punch", "punchCross", "dodgeRoll", "gettingUp", "standUp"];
-  const files = [join(mixamo, "Female Locomotion Pack/X Bot.fbx"), ...names.map((n) => join(mixamo, manifest.body[n]!.file))];
+  const files = names.map((n) => join(mixamo, manifest.body[n]!.file));
   const server = await serve(await builtPage(join(import.meta.dirname, "page")), files);
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   try {
@@ -40,7 +41,7 @@ const shoot = async (column: string): Promise<void> => {
     await page.waitForFunction(() => window.ruch !== undefined, null, { timeout: 90_000 });
     const url = (i: number): string => `${server.url}/plik/${i}/x.fbx`;
     const { heroine } = JSON.parse(readFileSync(join(PUBLIC, "models/manifest.json"), "utf8")) as { heroine: { url: string } };
-    if (column === "oryginal") await page.evaluate(([bot, clips]) => window.ruch!.loadOriginal(bot, clips), [url(0), Object.fromEntries(names.map((n, i) => [n, { url: url(i + 1), from: manifest.body[n]!.window?.[0] ?? 0 }]))] as const);
+    if (column === "oryginal") await page.evaluate(([bot, clips]) => window.ruch!.loadOriginal(bot, clips), [xBot(join(mixamo, "Female Locomotion Pack/X Bot.fbx")), Object.fromEntries(names.map((n, i) => [n, { url: url(i), from: manifest.body[n]!.window?.[0] ?? 0 }]))] as const);
     else await page.evaluate((h) => window.ruch!.load(h), { ...heroine, url: `${server.url}/gra/models/${heroine.url}` });
     for (const n of asked) {
       const from = performance.now();

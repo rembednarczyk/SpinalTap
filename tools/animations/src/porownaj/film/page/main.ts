@@ -13,6 +13,7 @@ import { BODY_CLIPS } from "../../../../../../packages/engine/src/renderer/clips
 import type { BodyClip } from "../../../../../../packages/engine/src/renderer/clips/body-clip.ts";
 import { sampleBody } from "../../../../../../packages/engine/src/renderer/clips/body-sample.ts";
 import { FISTS, TAKES, UNARMED } from "../../takes.ts";
+import type { Skin } from "../xbot.ts";
 import { type Mark, type Place, SIZE, type Shot, picturesOf } from "../shots.ts";
 
 let random = 1;
@@ -96,7 +97,7 @@ const game = async (heroine: { readonly url: string }) => {
 
 /** The leg of the game's heroine, hip to ankle (m): the original is as tall for it. */
 const LEG = 0.82;
-const original = async (bot: string, clips: Readonly<Record<string, { readonly url: string; readonly from: number }>>) => {
+const original = async (skins: readonly Skin[], clips: Readonly<Record<string, { readonly url: string; readonly from: number }>>) => {
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   gl.setSize(SIZE.width, SIZE.height, false);
   gl.shadowMap.enabled = true;
@@ -112,28 +113,43 @@ const original = async (bot: string, clips: Readonly<Record<string, { readonly u
   floor.receiveShadow = true;
   scene.add(floor);
   const loader = new FBXLoader();
-  const figure = await loader.loadAsync(bot);
-  figure.traverse((n) => {
-    n.castShadow = true;
-    n.frustumCulled = false;
-  });
+  const shown: THREE.SkinnedMesh[] = [];
+  // The clips' files carry the bones alone, all the same: those of one, with X Bot's skin on them.
+  const files = new Map<string, THREE.Group>();
+  for (const [name, { url }] of Object.entries(clips)) files.set(name, await loader.loadAsync(url));
+  const figure = [...files.values()][0]!;
+  const bone = (name: string): THREE.Object3D => figure.getObjectByName(`mixamorig${name}`)!;
+  for (const [i, skin] of skins.entries()) {
+    const shape = new THREE.BufferGeometry();
+    shape.setAttribute("position", new THREE.Float32BufferAttribute(skin.at, 3));
+    shape.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(skin.index, 4));
+    shape.setAttribute("skinWeight", new THREE.Float32BufferAttribute(skin.weight, 4));
+    shape.setIndex([...skin.faces]);
+    shape.computeVertexNormals();
+    const mesh = new THREE.SkinnedMesh(shape, new THREE.MeshStandardMaterial({ color: i === 0 ? 0xb9c4cc : 0x3c5a78, roughness: 0.7 }));
+    mesh.bindMode = THREE.DetachedBindMode;
+    mesh.bind(new THREE.Skeleton(skin.bones.map((b) => bone(b.name) as THREE.Bone), skin.bones.map((b) => new THREE.Matrix4().fromArray(b.inverse))), new THREE.Matrix4());
+    mesh.castShadow = true;
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    shown.push(mesh);
+  }
   const holder = new THREE.Group();
   holder.add(figure);
   scene.add(holder);
   figure.updateMatrixWorld(true);
-  const bone = (name: string): THREE.Object3D => figure.getObjectByName(`mixamorig${name}`)!;
   const place = (name: string): THREE.Vector3 => bone(name).getWorldPosition(new THREE.Vector3());
   holder.scale.setScalar(LEG / (place("LeftUpLeg").distanceTo(place("LeftLeg")) + place("LeftLeg").distanceTo(place("LeftFoot"))));
   const mixer = new THREE.AnimationMixer(figure);
   const actions = new Map<string, THREE.AnimationAction>();
-  for (const [name, { url }] of Object.entries(clips)) actions.set(name, mixer.clipAction((await loader.loadAsync(url)).animations[0]!));
+  for (const [name, file] of files) actions.set(name, mixer.clipAction(file.animations[0]!));
   /** One picture for each mark: the rig's left is -X and three's is +X, so x and the turn go over. */
   return (shot: Shot, marks: readonly (Mark | null)[]): string[] => {
     const camera = new THREE.PerspectiveCamera((shot.camera.fov * 180) / Math.PI, SIZE.width / SIZE.height, 0.05, 100);
     camera.position.set(-shot.camera.from[0], shot.camera.from[1], shot.camera.from[2]);
     camera.lookAt(-shot.camera.to[0], shot.camera.to[1], shot.camera.to[2]);
     return marks.map((m) => {
-      holder.visible = m !== null;
+      for (const mesh of shown) mesh.visible = m !== null;
       if (m) {
         for (const [name, a] of actions) if (name !== m.clip) a.stop();
         actions.get(m.clip)!.play();
@@ -143,6 +159,7 @@ const original = async (bot: string, clips: Readonly<Record<string, { readonly u
         holder.updateMatrixWorld(true);
         const hips = place("Hips");
         holder.position.set(-m.x - hips.x, 0, m.z - hips.z);
+        scene.updateMatrixWorld(true);
       }
       gl.render(scene, camera);
       return canvas.toDataURL("image/jpeg", 0.92);
