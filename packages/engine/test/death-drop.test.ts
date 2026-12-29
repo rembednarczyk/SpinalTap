@@ -5,8 +5,10 @@ import { Scene, Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
+import { CharacterDeaths } from "../src/renderer/character-deaths";
 import { CharacterViews } from "../src/renderer/character-views";
 import { type Box, GROUND, box, boxProbe } from "./box-world";
+import { figure } from "./stance-rig";
 
 /*
  * G-481: the picture left the body of one killed in a jump or on a ladder lying in the air. It falls to the first ground
@@ -102,5 +104,45 @@ describe("killed off the ground (G-481)", () => {
     const { rests, loaded } = killed(high, more, [GROUND], floor);
     expect(rests).toBeCloseTo(floor, 4);
     expect(loaded).toBeCloseTo(floor, 4);
+  });
+});
+
+describe("a body and its picture (G-2195)", () => {
+  const at = (x: number, y: number, z = 0): Transform => ({ position: { x, y, z }, yaw: 0, pitch: 0, speed: 0, unconscious: true, dead: true });
+  /** A man at (3, 1, 2) on a floor at 0.83 m, his ragdoll holding him or not; the sidewalk lifts feet on the street where `x` is over 2 and `z` over 1. */
+  const dead = (ragdoll: boolean) => {
+    const { rig } = figure("man", 0, "nothing", 0.1);
+    rig.root.position.set(3, 1, 2);
+    const deaths = new CharacterDeaths(() => undefined, () => ragdoll, () => true, boxProbe([GROUND, box(-9, 9, 0, 0.83, -9, 9)]), (x, y, z) => (x > 2 && z > 1 && y < 0.3 ? LIFT : 0));
+    return { rig, deaths };
+  };
+  const run = (deaths: CharacterDeaths, seconds: number): void => {
+    for (let t = 0; t < seconds; t += DT) deaths.update(DT);
+  };
+
+  it("lying still it goes where the body goes, as the sidewalk lifts it there", () => {
+    const { rig, deaths } = dead(false);
+    deaths.keep(rig, false);
+    deaths.follow(rig, at(3, 1, 2));
+    run(deaths, 5);
+    expect(rig.root.position.y).toBeCloseTo(1, 4);
+    deaths.follow(rig, at(3, 0.1, 2));
+    expect(rig.root.position.y).toBeCloseTo(0.1 + LIFT, 4);
+  });
+
+  it("on its ragdoll it stays where that has it", () => {
+    const { rig, deaths } = dead(true);
+    deaths.keep(rig, true);
+    deaths.follow(rig, at(3, 1, 2));
+    run(deaths, 1);
+    deaths.follow(rig, at(3, 0, 2));
+    expect(rig.root.position.y).toBeCloseTo(1, 4);
+  });
+
+  it("one the simulation removed lies on the step of 0.17 m its feet were on", () => {
+    const { rig, deaths } = dead(false);
+    deaths.fall(rig);
+    run(deaths, 1.5);
+    expect(rig.root.position.y).toBeCloseTo(1, 4);
   });
 });

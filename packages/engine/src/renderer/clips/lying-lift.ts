@@ -15,12 +15,8 @@ export const LYING_WAYS = ["front", "back", "head", "prone", "down"] as const;
 export type LyingWay = (typeof LYING_WAYS)[number];
 
 const worn = new WeakMap<CharacterRig, readonly number[]>();
-/** The figure of the manifest over the rig, null for the rig's own shapes: they lie as the pose has them. */
-export const wearLying = (rig: CharacterRig, who: string | null): void => {
-  const lifts = who === null ? undefined : LYING_LIFTS[who];
-  if (lifts) worn.set(rig, lifts);
-  else worn.delete(rig);
-};
+/** The figure of the manifest over the rig; without one, the rig's own shapes lie as the pose has them. */
+export const wearLying = (rig: CharacterRig, who: string): void => void worn.set(rig, LYING_LIFTS[who] ?? []);
 
 /** The hips lie under the first share of their standing height, and are over the second as long as the feet carry the figure. */
 const LOW = { lying: 0.25, up: 0.55 } as const;

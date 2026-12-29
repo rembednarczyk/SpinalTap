@@ -14,9 +14,10 @@ const KEY = `corpse-${ID}`;
 /** The scene's bench, roof or footbridge, 4 m across: its underside and its top over her level. */
 type Slab = readonly [under: number, top: number];
 
-/** A ganger killed `high` over her level, `slabs` under him; one step after the death. */
-const killedAt = (high: number, slabs: readonly Slab[] = []): { sim: Simulation; at: Vec3 } => {
+/** A ganger killed `high` over her level, `slabs` under him; one step after the death. `x`: where she stands, if not where the scene has her. */
+const killedAt = (high: number, slabs: readonly Slab[] = [], x?: number): { sim: Simulation; at: Vec3 } => {
   const sim = plac();
+  if (x !== undefined) teleportPlayer(sim, { ...sim.player()!.position, x }, 0);
   sim.step();
   const at = besideHer(sim, 3, 3);
   slabs.forEach(([under, top], i) =>
@@ -57,6 +58,26 @@ describe("killed in the air (G-2195)", () => {
     expect(Math.abs(container(sim, "weapon").position.y - rests)).toBeLessThan(0.1);
     run(sim, 30);
     expect(heightOf(sim)).toBeCloseTo(rests, 6);
+  });
+
+  it("west of the map's middle the weapon finds the roof too", () => {
+    const { sim, at } = killedAt(5, [[0, 2]], -60);
+    expect(at.x).toBeLessThan(-50);
+    run(sim, 90);
+    expect(container(sim, "weapon").position.y).toBeCloseTo(at.y + 2, 6);
+  });
+
+  it("its loot's place follows a body moved over half a metre along the ground, not one moved less", () => {
+    const { sim } = killedAt(0);
+    run(sim, 2);
+    const from = { ...container(sim, "loot").position };
+    const moved = (dx: number): number => {
+      corpse(sim, ID)!.position = { ...from, x: from.x + dx };
+      run(sim, 1);
+      return container(sim, "loot").position.x - from.x;
+    };
+    expect(moved(0.45)).toBe(0);
+    expect(moved(0.55)).toBeCloseTo(0.55, 6);
   });
 
   it("saved as it falls, it falls on after the load, to the same floor", () => {

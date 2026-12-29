@@ -25,10 +25,11 @@ beforeAll(s.warm, 20_000);
 type Dressed = Awaited<ReturnType<typeof s.dressed>>;
 const HANGS = /skirt|sleeve|hair|coat|tie/i;
 const TRUNK = /Hips|Spine|Chest|UpperLeg/;
+const LEFT_BOOT = /L_(Foot|Toe)/;
 const LEFT_HAND = /L_(Hand|Thumb|Index|Middle|Ring|Little)/;
-/** The lowest point of the skin and the clothes on it, of all but the left hand, and of the trunk and the thighs (m). */
-const lowest = (d: Dressed): { low: number; rest: number; trunk: number; of: string } => {
-  let [low, rest, trunk, name] = [Infinity, Infinity, Infinity, ""];
+/** The lowest point of the skin and the clothes on it, of all but the left hand, of the trunk and the thighs, and of the left boot (m). */
+const lowest = (d: Dressed): { low: number; rest: number; trunk: number; boot: number; of: string } => {
+  let [low, rest, trunk, boot, name] = [Infinity, Infinity, Infinity, Infinity, ""];
   const p = new Vector3();
   for (const m of d.meshes as AbstractMesh[]) {
     const bones = m.skeleton?.bones;
@@ -44,9 +45,10 @@ const lowest = (d: Dressed): { low: number; rest: number; trunk: number; of: str
       if (y < low) [low, name] = [y, bone];
       if (!LEFT_HAND.test(bone)) rest = Math.min(rest, y);
       if (TRUNK.test(bone)) trunk = Math.min(trunk, y);
+      if (LEFT_BOOT.test(bone)) boot = Math.min(boot, y);
     }
   }
-  return { low, rest, trunk, of: name };
+  return { low, rest, trunk, boot, of: name };
 };
 
 const HITS = { front: [0.3, false], back: [-0.3, false], head: [0.3, true] } as const;
@@ -69,13 +71,15 @@ const lying = async (cast: string, way: LyingWay): Promise<Dressed> => {
 describe("the skin of one lying is on the ground (G-2193)", () => {
   it.each(["mori", "tetsu", "kaito", "kurosawa", "hana", "hina", "mei", "ume", "ganger", "fixer"].flatMap((cast) => LYING_WAYS.map((way) => [cast, way] as const)))("%s, %s", async (cast, way) => {
     const d = await lying(cast, way);
-    const { low, rest, trunk, of } = lowest(d);
+    const { low, rest, trunk, boot, of } = lowest(d);
     expect(rest, `into it, ${of}`).toBeGreaterThan(-0.03);
     // Knocked out, the left hand by the hip of a broad figure is still in it by the thumb: the arms' poses stay as they were.
     expect(low, `the left hand into it, ${of}`).toBeGreaterThan(way === "prone" ? -0.055 : -0.03);
     expect(low, "over it").toBeLessThan(0.03);
     // Not held up by its hands or its boots.
     expect(trunk, "the trunk over it").toBeLessThan(0.05);
+    // Knocked out, the boot of the leg that lies straighter is down along the ground, not stood on its toes over it.
+    if (way === "prone") expect(boot, "the left boot over it").toBeLessThan(0.035);
     s.leave(d);
   });
 

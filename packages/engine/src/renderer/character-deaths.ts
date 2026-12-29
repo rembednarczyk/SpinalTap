@@ -126,14 +126,14 @@ export class CharacterDeaths {
 
   /**
    * The simulation's body falls by itself, onto what stops its feet: a bench too, which the rays for walls pass (G-2195).
-   * The picture comes down after it as a thing falls, and once it lies there goes where it goes.
+   * The picture comes down after it as a thing falls (`play` has it by the time since the death), and once it lies there goes where it goes.
    */
   follow(rig: CharacterRig, t: Transform): void {
     const place = this.places.get(rig);
     if (!place || this.lying.has(rig)) return;
     const { x, y, z } = t.position;
     const body = y + this.lift(x, y, z);
-    if (this.kept.get(rig)) rig.root.position.y += body - (place.body ?? body);
+    rig.root.position.y += body - (place.body ?? body);
     place.body = body;
     place.drop = Math.max(0, place.from - body);
   }

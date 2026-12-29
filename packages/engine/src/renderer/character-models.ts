@@ -285,7 +285,6 @@ export class CharacterModels {
     delete rig.chest;
     delete rig.headY;
     wearSoles(rig, null);
-    wearLying(rig, null);
     rig.armsOut = this.builtArms.get(rig) ?? rig.armsOut;
     if (this.builtMasculine.has(rig)) rig.masculine = this.builtMasculine.get(rig);
     if (this.builtLeftHold.has(rig)) rig.leftHold = this.builtLeftHold.get(rig) ?? null;

@@ -1,1 +1,1 @@
-Zabici i ogłuszeni leżą na ziemi, a nie w niej ani nad nią, zabity w skoku zostawia łup i broń tam, gdzie spadł, a zabity po powaleniu nie leży w ścianie (G-2195, G-2194, G-2193).
+Ciała zabitych i ogłuszonych leżą na ziemi, a nie kilka centymetrów w niej albo nad nią (u części ogłuszonych lewa dłoń dalej w nią wchodzi), zabity w skoku zostawia łup i broń tam, gdzie spadł, a zabity po powaleniu nie leży w ścianie (G-2195, G-2194, G-2193).

@@ -2,6 +2,7 @@
  "opis": "Reszta po ciałach: G-2195 (łup, broń i rysunek idą za ciałem zabitego w locie), G-2194 (zabity po powaleniu poza ścianą), G-2193 (skóra leżącego na ziemi)",
  "testy": [
   "packages/sim/test/corpse-in-air.test.ts",
+  "packages/sim/test/fallen-weapon.test.ts",
   "packages/engine/test/death-drop.test.ts",
   "packages/engine/test/death-walls.test.ts",
   "packages/engine/test/lying-skin.test.ts"

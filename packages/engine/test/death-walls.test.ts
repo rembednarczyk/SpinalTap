@@ -1,13 +1,14 @@
 import { MELEE_KNOCKDOWN, type Vec3 } from "@seki/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { type TransformNode, Vector3 } from "../src/babylon";
 import { type Reach, layOffset } from "../src/renderer/body-lay";
 import { CharacterDeaths } from "../src/renderer/character-deaths";
 import { startStagger } from "../src/renderer/characters";
-import { deathClipEnd, noteHit } from "../src/renderer/clips/death-clips";
-import { poseKnockdown } from "../src/renderer/clips/knockdown-clips";
+import { deathClipEnd, fallClipOf, layDeathClip, noteHit } from "../src/renderer/clips/death-clips";
+import { deathReach } from "../src/renderer/clips/death-reach";
+import { layDiedDown, poseKnockdown } from "../src/renderer/clips/knockdown-clips";
 import { type Box, GROUND, box, boxProbe, pastWall } from "./box-world";
-import { DT, figure } from "./stance-rig";
+import { DT, figure, furthest, joints } from "./stance-rig";
 
 /*
  * G-1152: a fall of the death clips took no notice of walls, and the corpse kept in its last frame (ADR-0119 E0) lay with
@@ -118,6 +119,67 @@ describe("killed while knocked down by a wall (G-2194)", () => {
   it.each(DOWN)("in the open, %s s into it, he settles where the knockdown had him", (down) => {
     const { turn, off } = fall([], "front", 0.7, [GROUND], down);
     expect(Math.abs(turn) + off).toBe(0);
+  });
+
+  /** Killed `down` seconds into it, in the open: where his joints were alive, and the deaths that have him. */
+  const killed = (down: number) => {
+    const { rig, frame } = figure("man", 0, "fists", 0.5);
+    startStagger(rig, MELEE_KNOCKDOWN);
+    for (let t = 0; t < down; t += DT) {
+      frame();
+      poseKnockdown(rig);
+    }
+    const alive = joints(rig);
+    const deaths = new CharacterDeaths(() => undefined);
+    deaths.keep(rig, false);
+    deaths.update(1e-6);
+    return { rig, alive, deaths };
+  };
+
+  it.each(DOWN)("%s s into it, he goes on from the pose he was in, and so does the room looked over for him", (down) => {
+    const { rig, alive } = killed(down);
+    expect(furthest(joints(rig), alive)).toBeLessThan(0.02);
+    layDiedDown(rig, 0);
+    expect(furthest(joints(rig), alive)).toBeLessThan(0.02);
+  });
+
+  it("he is half way onto his back after 0.4 s and lies still after 0.8", () => {
+    const { rig, deaths } = killed(2.4);
+    const at = (s: number): ReturnType<typeof joints> => {
+      while ((rig.dying ?? 0) < s - DT / 2) deaths.update(DT);
+      return joints(rig);
+    };
+    const [start, half, still, rests] = [at(0), at(0.4), at(0.84), at(3)];
+    expect(furthest(half, rests) / furthest(start, rests)).toBeGreaterThan(0.3);
+    expect(furthest(half, rests) / furthest(start, rests)).toBeLessThan(0.7);
+    expect(furthest(still, rests)).toBeLessThan(0.01);
+  });
+});
+
+describe("the room a fall takes", () => {
+  /** Dying of a shot from the front, on legs `long` of a man's. */
+  const dying = (long: number) => {
+    const { rig } = figure("man", 0, "pistol", 0.5);
+    noteHit(rig, HITS.front[0], false);
+    new CharacterDeaths(() => undefined).keep(rig, false);
+    rig.legL.position.y *= long;
+    return rig;
+  };
+
+  it("is reckoned once for a clip and a build", () => {
+    const reach = deathReach(dying(1.02));
+    expect(deathReach(dying(1.02))).toBe(reach);
+    expect(deathReach(dying(1.04))).not.toBe(reach);
+  });
+
+  it("is looked over in a dozen poses, from a twentieth of the fall on: before it he is on his feet, and the frame he dies in waits for it", () => {
+    const rig = dying(1.06);
+    const laid = vi.spyOn(rig.body.position, "copyFrom");
+    deathReach(rig);
+    expect(laid).toHaveBeenCalledTimes(12);
+    const first = laid.mock.calls[0]![0].clone();
+    layDeathClip(rig, fallClipOf(rig)!, fallClipOf(rig)!.cycle * 0.05);
+    expect(Vector3.Distance(first, laid.mock.calls.at(-1)![0])).toBeLessThan(1e-6);
   });
 });
 
