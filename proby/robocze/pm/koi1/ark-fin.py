@@ -22,7 +22,7 @@ def rzad(ks,skala=3):
         dol=max(dol,tekst(k[1],18,1,(110,230,240),x,w,y+h+5))
     y=dol+10
 y=tekst('Neon Koi, finisz: szyld „fala”, odbicie akwarium, drzwi, ryby',34,1,(240,238,245),M,W-2*M,y)
-y=tekst('Zdjęcia z gry (?look=full,elewacje). „Przed” to przyjęta wersja B z szyldem „fala”. Rzeźba karpia nad dachem jest wstawiona tylko na zdjęciach.',18,0,(196,190,210),M,W-2*M,y)
+y=tekst('Zdjęcia z gry (?look=full,elewacje). „Przed” to wybrana przez użytkownika wersja B z szyldem „fala”. Rzeźba karpia nad dachem jest wstawiona tylko na zdjęciach.',18,0,(196,190,210),M,W-2*M,y)
 nag('10 m, 22:00 w deszczu')
 rzad([('wzor/okna','wzór: wizja „pełna moc”'),('fin-przed/a10-22','przed'),('fin/a10-22','po')])
 nag('Szyld z ok. 10 m')
@@ -41,7 +41,7 @@ rzad([('wzor/blisko','wzór: wizja „pełna moc”'),('po/a4-22','przed'),('fin
 nag('Skosem z deptaka, 22:00 w deszczu')
 rzad([('fin-przed/skos-22','przed'),('fin/skos-22','po')])
 nag('Bruk pod oknami, 22:00 w deszczu')
-rzad([('po/bruk-22','przed: jasność odbicia 0,15 pod środkowym oknem, 0,20 pod prawym'),('fin/bruk-22','po: @S i @P')])
+rzad([('po/bruk-22','przed: jasność odbicia 0,15 pod środkowym oknem, 0,20 pod prawym'),('fin/bruk-22','po: 0,17 i 0,23')])
 nag('Drzwi z 4 m, 22:00')
 rzad([('fin-przed/d4-22','przed: pasek wody nad drzwiami'),('fin/d4-22','po')])
 nag('Dzień i telefon, 10 m')

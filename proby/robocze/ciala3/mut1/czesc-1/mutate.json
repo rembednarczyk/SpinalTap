@@ -1,0 +1,67 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "5b0192dc1478697906930a232d56f21000d18fa0",
+ "baseline": {
+  "files": 2,
+  "tests": 40,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-1169 trzecie wczytane ciało nie szuka ścian",
+   "file": "packages/engine/src/renderer/character-deaths.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/corpse-hold.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/corpse-hold.test.ts > corpses made dead (a load, a chunk back; G-1169) five made in one frame all lie off the wall: a load does not wait its turn as those shot do: AssertionError: 32: expected 1.5365445613861084 to be less than 0.6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/corpse-hold.test.ts"
+   ],
+   "key": "33ad2f1713cdcb17"
+  },
+  {
+   "name": "G-1301b broń po ukrytym ciele wisi w locie",
+   "file": "packages/engine/src/renderer/dropped-weapons.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/dropped-weapons-place.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dropped-weapons-place.test.ts > the weapon of a dead one (G-1301) (b) hidden before its weapon is down, the weapon flies on and lands: AssertionError: expected 14.514393340555827 to be close to 0.014, received difference is 14.500393340555828, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/corpse-hold.test.ts"
+   ],
+   "key": "a6aae219796fee02"
+  }
+ ],
+ "stopped": null
+}
