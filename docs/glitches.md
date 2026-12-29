@@ -6053,7 +6053,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2193 Skóra leżącego po upadku na twarz do 8,8 cm w ziemi
 - Ważność: S3 · Zasięg: zabici i ogłuszeni po upadku do przodu
 - Opis: Pomiar kontroli paczki ciał (28.12): Mori i Tetsu po ruchu 8,5–8,8 cm, Kurosawa 10,8, spódnica Hany 15 cm. Przed paczką ciał było 14–20 cm. Golenie i buty są już na ziemi (G-2155).
-- Status: częściowo (29.12, #2190): ogłuszony padający na brzuch ma dłonie najwyżej 0,3 cm w ziemi w leżeniu i wstawaniu, 1,2 cm po drugim powaleniu. W naprawie: zabity osuwający się jak ogłuszony i zabity w chwycie. Bez zgody: prawa dłoń przy zwykłym wstawaniu po powaleniu, do 4,5 cm; wcześniej: zgłoszone
+- Status: częściowo (29.12, #2196): ogłuszony (#2190), zabity w chwycie i osuwający się jak ogłuszony mają dłonie na ziemi; zostaje G-2257 i leżący na plecach G-2251, oba za zgodą; wcześniej: częściowo (29.12, #2190): ogłuszony padający na brzuch ma dłonie najwyżej 0,3 cm w ziemi w leżeniu i wstawaniu, 1,2 cm po drugim powaleniu. W naprawie: zabity osuwający się jak ogłuszony i zabity w chwycie. Bez zgody: prawa dłoń przy zwykłym wstawaniu po powaleniu, do 4,5 cm; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 - 29.12 (#2177): skóra leżących 39 postaci z nazwą -3 do +2 cm. Zostają: dłonie ogłuszonych (12 postaci lewa, Goro i Sabu prawa, wymaga zgody użytkownika), przechodnie bez własnego podniesienia (do 11 cm po powaleniu), spódnice i włosy, plecak leżącego na plecach (Hina, do 12 cm), but Kiku i Sachiko 4 cm nad ziemią.
 - 29.12: użytkownik zgodził się unieść rękę w leżeniu po ogłuszeniu i na początku wstawania („Tak unieś rękę”); film przed scaleniem.
