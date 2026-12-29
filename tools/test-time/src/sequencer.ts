@@ -3,12 +3,12 @@ import { relative, resolve } from "node:path";
 import { BaseSequencer, type TestSpecification } from "vitest/node";
 import { type Known, estimateFile } from "./estimate.ts";
 import { type Fresh, unpackFresh } from "./fresh.ts";
-import { type SplitTimes, SPLIT_TIMES_PATH, evenOut, readSplitTimes, splitByTime } from "./split.ts";
+import { type SplitTimes, SPLIT_TIMES_PATH, WORKERS, evenOut, readSplitTimes, splitByTime, wallOf } from "./split.ts";
 
 /**
  * Sequencer of the unit tests (ADR-0109): `--shard=i/n` takes the files of shard i from a split by
  * the recorded times (`split.ts`, LPT) instead of Vitest's hash of the path. The order inside the
- * shard is Vitest's but for its longest file, which starts first (`sort`).
+ * shard is Vitest's but for the longest file of each project, which starts first (`sort`).
  *
  * The times: `tools/test-time/data/file-times.json`, committed and refreshed from the green runs of
  * main by `pnpm test-time:refresh`; `TEST_TIME_SPLIT` names another file, `off` turns the split off.
@@ -84,14 +84,15 @@ export default class TimeSequencer extends BaseSequencer {
   }
 
   /**
-   * Vitest's order (projects, then failed and longest from its cache, without one the larger files
-   * first), with the shard's one longest file by the recorded times first of its project. Left where
-   * its size put it, `traffic-junction-drive.test.ts` (8.5 min on an EPYC 7763) started 10 min into
-   * its shard and ran on alone after the others: 19.6 min of the job's 20, and over it on 22.12.
+   * The projects as blocks, the one with the longest file by the recorded times first, and in each its
+   * longest file first; the rest as Vitest has it (failed and longest from its cache, without one the
+   * larger files first). A long file started late runs on alone after the others: `traffic-junction-drive`
+   * began 10 min into its shard (22.12, 19.6 min of the job's 20), and with the block of the engine's
+   * tests last (their names after the simulation's) its arms' files would (G-2248).
    *
-   * Only the one: longest first throughout started the heaviest files of a shard together on its
-   * three workers: on #1109 they ran 10-15% slower than the rest of the shard and `props-build.test.ts`
-   * 30%, over its limit of 240 s, with no shorter shard to show for it (ADR-0109).
+   * Only the one of a project: longest first throughout started the heaviest files of a shard together
+   * on its three workers: on #1109 they ran 10-15% slower than the rest of the shard and
+   * `props-build.test.ts` 30%, over its limit of 240 s, with no shorter shard to show for it (ADR-0109).
    */
   override async sort(files: TestSpecification[]): Promise<TestSpecification[]> {
     const sorted = await super.sort(files);
@@ -99,11 +100,13 @@ export default class TimeSequencer extends BaseSequencer {
     if (!times) return sorted;
     const newest = { ...times, ...this.fresh()?.files };
     const ms = (spec: TestSpecification): number => newest[this.path(spec)] ?? 0;
-    const longest = sorted.reduce<TestSpecification | undefined>((a, b) => (ms(b) > (a ? ms(a) : 0) ? b : a), undefined);
-    if (!longest) return sorted;
-    const rest = sorted.filter((spec) => spec !== longest);
-    const at = rest.findIndex((spec) => spec.project.name === longest.project.name);
-    rest.splice(at < 0 ? sorted.indexOf(longest) : Math.min(at, sorted.indexOf(longest)), 0, longest);
-    return rest;
+    const blocks = [...new Set(sorted.map((spec) => spec.project.name))].map((name) => {
+      const block = sorted.filter((spec) => spec.project.name === name);
+      const longest = block.reduce((a, b) => (ms(b) > ms(a) ? b : a));
+      return { longest: ms(longest), files: [longest, ...block.filter((spec) => spec !== longest)] };
+    });
+    const order = blocks.sort((a, b) => b.longest - a.longest).flatMap((block) => block.files);
+    this.ctx.logger.log(`About ${(wallOf(order.map(ms)) / 60_000).toFixed(1)} min of tests on ${WORKERS} workers by the recorded times.`);
+    return order;
   }
 }

@@ -285,46 +285,82 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
     expect(crew).toBe(0);
   });
 
-  /** The hunt's cars of `level` to her place on Grafa (seed `seed`): all at it within 60 s, never one through another; the hunt over, all of them off it `CHASE_SECONDS` after, and (`home`) back to their beats once she is gone. */
-  const toOnePlace = (seed: number, level: 2 | 3, home: boolean): void => {
-    const name = `seed ${seed}, heat ${level}`;
-    // She at the wheel 60 m on: the cars and their places are this test's, not their crews (none gets out).
-    const sim = game(seed);
-    atTheWheel(sim, 300, 7);
-    let worst = Infinity;
-    const all = () => units(sim).length === CHASE_UNITS[level] && units(sim).every((u) => u.stage === "engage");
-    const steps = held(sim, tessen(level, onGrafa(240)), 75 * 60, () => {
-      worst = Math.min(worst, closest(sim));
-      return all();
+  /** The games of the hunts below by seed: on their way to the place (`steps` of the hunt played, the least gap so far), at it, and off it. */
+  const coming = new Map<number, { readonly sim: Simulation; steps: number; worst: number }>();
+  const [placed, left] = [new Map<number, Simulation>(), new Map<number, Simulation>()];
+  const allAt = (sim: Simulation, level: 2 | 3): boolean => units(sim).length === CHASE_UNITS[level] && units(sim).every((u) => u.stage === "engage");
+  /** The hunt's cars of `level` on their way to her place on Grafa (seed `seed`), till `seconds` of it or all are at it. */
+  const drive = (seed: number, level: 2 | 3, seconds: number) => {
+    let way = coming.get(seed);
+    if (!way) {
+      // She at the wheel 60 m on: the cars and their places are this test's, not their crews (none gets out).
+      const sim = game(seed);
+      atTheWheel(sim, 300, 7);
+      coming.set(seed, (way = { sim, steps: 0, worst: Infinity }));
+    }
+    const { sim } = way;
+    const now = way;
+    now.steps += held(sim, tessen(level, onGrafa(240)), seconds * 60 - now.steps, () => {
+      now.worst = Math.min(now.worst, closest(sim));
+      return allAt(sim, level);
     });
-    expect(all(), name).toBe(true);
+    return now;
+  };
+  /** All at it within 60 s, never one through another. */
+  const drivenTo = (seed: number, level: 2 | 3): void => {
+    const name = `seed ${seed}, heat ${level}`;
+    const { sim, steps, worst } = drive(seed, level, 75);
+    coming.delete(seed);
+    expect(allAt(sim, level), name).toBe(true);
     expect(steps * STEP, name).toBeLessThan(60);
     // No two bodies overlap (their boxes' gap below 0): parked in a row, metres apart (before: 0.00 m, on one spot).
     // Stage 6c: one stops `SEPARATION` (6 m) behind another of Tessen's, so none comes within 5 m (before: 3.26 m with seeds 1 and 3).
     expect(worst, name).toBeGreaterThan(5);
     // None on the crossing with Mełgiewska 8 m short of the place (before: the second at 232-233 m, its lanes 0.8-1.6 m off).
     expect(crossings(sim), name).toEqual([]);
+    placed.set(seed, sim);
+  };
+  /** The hunt over, all of them off the place `CHASE_SECONDS` after. */
+  const leave = (seed: number, level: 2 | 3): void => {
+    if (!placed.has(seed)) drivenTo(seed, level);
+    const sim = placed.get(seed)!;
+    placed.delete(seed);
     holder(sim).domain = { ...holder(sim).domain, heat: NO_HEAT };
     run(sim, (CHASE_SECONDS + 1) * 60);
-    expect(units(sim).map((u) => u.stage), name).toEqual(units(sim).map(() => "remount"));
-    if (!home) return;
+    expect(units(sim)).toHaveLength(CHASE_UNITS[level]);
+    expect(units(sim).map((u) => u.stage), `seed ${seed}, heat ${level}`).toEqual(units(sim).map(() => "remount"));
+    left.set(seed, sim);
+  };
+  /** And back to their beats once she is gone. */
+  const goHome = (seed: number, level: 2 | 3): void => {
+    if (!left.has(seed)) leave(seed, level);
+    const sim = left.get(seed)!;
+    left.delete(seed);
     // She gone two kilometres off: none of them left out.
     sim.session.driving = null;
     const far = TRAFFIC_ROUTES[patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Plac Zamkowy")!.route]!;
     const p = lanePose(far, 30, 6);
     teleportPlayer(sim, ground(p.x, p.z, 0.05), p.yaw);
     for (let t = 0; t < 90 * 60 && units(sim).length > 0; t++) sim.step();
-    expect(units(sim), name).toHaveLength(0);
+    expect(units(sim), `seed ${seed}, heat ${level}`).toHaveLength(0);
   };
 
-  it("two cars at heat 2 get to the place apart and leave it after the hunt (seed 1)", () => toOnePlace(1, 2, false));
-  it("three cars at heat 3 get to the place apart, and all go back to their beats after the hunt (seed 2)", () => toOnePlace(2, 3, true));
-  it("three cars at heat 3 get to the place apart and leave it after the hunt (seed 3)", () => toOnePlace(3, 3, false));
+  // One run a seed over three or four tests, the next going on with the simulation of the one before, or playing it from the
+  // start when it runs alone (G-2248: whole, seed 2's took 15 s of 20 on CI).
+  describe.each([[1, 2], [2, 3], [3, 3]] as const)("with her in a car, seed %i, heat %i", (seed, level) => {
+    it("for its first 20 s its cars keep apart, not all at the place yet", () => {
+      expect(drive(seed, level, 20).worst).toBeGreaterThan(5);
+      expect(coming.get(seed)!.steps).toBe(20 * 60);
+    });
+    it("they get to the place apart", () => drivenTo(seed, level));
+    it("they leave it after the hunt", () => leave(seed, level));
+    if (seed === 2) it("and all go back to their beats", () => goHome(seed, level));
+  });
 
   /**
    * On foot at the end of Grafa (seed `seed`, heat 3), she 57 m short of where she was seen, facing the place: the
    * three on their way, held at heat 3 till all are at it, at most a minute, the least gap between two of them so
-   * far. Played on to `seconds` and kept in memory (G-1816): seed 3's run is split over two tests, the second going
+   * far. Played on to `seconds` and kept in memory (G-1816): each run is split over two tests, the second going
    * on with the first's simulation, or playing it from the start when it runs alone; the steps are the run's.
    */
   const ends = new Map<number, { sim: Simulation; seen: number; steps: number; worst: number; done: boolean }>();
@@ -358,13 +394,12 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
     expect(crossings(sim), `seed ${seed}`).toEqual([]);
   };
 
-  it("on foot at the end of Grafa, three cars at heat 3 park in a row in the order they come (seed 2)", () => atTheEnd(2));
   // Seed 3 comes in about 41 s (2486 steps): its first 25 s apart (G-1816: the whole went past 75% of the limit on CI;
   // the steps grow dearer as the cars come in, so 25 s is about half the time).
-  it("on foot at the end of Grafa, seed 3, its first 25 s: none of the three through another", () => {
-    expect(toTheEnd(3, 25).worst).toBeGreaterThan(0.5);
+  it.each([2, 3])("on foot at the end of Grafa, seed %i, its first 25 s: none of the three through another", (seed) => {
+    expect(toTheEnd(seed, 25).worst).toBeGreaterThan(0.5);
   });
-  it("on foot at the end of Grafa, the same with seed 3", () => atTheEnd(3));
+  it.each([2, 3])("on foot at the end of Grafa, three cars at heat 3 park in a row in the order they come (seed %i)", (seed) => atTheEnd(seed));
 
   it("heat 3 dropped to 1: of the three cars at the place the one of the lowest id keeps it and goes after her, the other two go back", () => {
     // She at the wheel 90 m on (within the call's reach): no crew gets out, so none is waited for at `remount`.

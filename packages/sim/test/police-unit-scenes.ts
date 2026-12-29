@@ -146,7 +146,7 @@ export const noWayBackScene = (seed: number): Scene => {
 };
 
 /** Tessen hunting her on foot at level 2: its cars come, their crews get out; she is seen 120 m on and they go after her; then the hunt is over and they go back. */
-export function* huntScene(seed: number): Generator<"engaged", Scene> {
+export function* huntScene(seed: number): Generator<"engaged" | "called off", Scene> {
   const sim = load({ ...tenOClock(), seed });
   stand(sim, ROUTE, 240, 7);
   sim.step();
@@ -158,7 +158,7 @@ export function* huntScene(seed: number): Generator<"engaged", Scene> {
   const loaded: Record<string, Golden> = {};
   const units = () => sim.session.police.units;
   // Each phase from when the one before is done: all at their places, one of them on its way again.
-  let [engaged, sentOn] = [0, 0];
+  let [engaged, sentOn, calmed] = [0, 0, 0];
   for (let i = 0; i < 80 * 60 && (i < 60 || units().length > 0); i++) {
     if (sentOn > 2 * 60) calm(sim);
     else hunted(sim, at(engaged > 60 ? 360 : 240), 2);
@@ -171,6 +171,7 @@ export function* huntScene(seed: number): Generator<"engaged", Scene> {
       yield "engaged";
     }
     if (sentOn === 60) loaded.sentOn = loadedTrace(sim, 60);
+    if (sentOn > 2 * 60 && ++calmed === 25 * 60) yield "called off";
   }
   return { played: t.end(), loaded };
 }
