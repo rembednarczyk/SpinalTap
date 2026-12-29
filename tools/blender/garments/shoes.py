@@ -12,9 +12,10 @@ from pieces import net, outward
 from wearcut import cleared, rims
 
 # The welt seen from above on a boot from the toe's tip (0) to the heel (1): (along, inner side, outer side) in mm from the line through the ankle's and the toes' joints.
-WELT = ((0, 0, 0), (.018, -18, 21), (.06, -32, 35), (.13, -41, 46), (.24, -45, 53), (.36, -45, 54), (.50, -41, 49), (.64, -38, 44), (.78, -38, 41), (.90, -35, 37), (.97, -22, 23), (1, 0, 0))
+WELT = ((0, 0, 0), (.012, -14, 16), (.045, -26, 29), (.10, -36, 40), (.18, -43, 49), (.27, -45, 53), (.36, -45, 54), (.50, -41, 49), (.64, -38, 44), (.78, -38, 41), (.90, -35, 37), (.97, -22, 23), (1, 0, 0))
+ALONG = 0, .009, .045, .10, .18, .32, .56, .70, .82, .93, .985, 1  # how far along the boot the columns stand: round the toe each turns by the same angle, or its tip looks cut off
 # A column's way from the welt to the shaft: (row's height over the ground in mm, the share of the way inwards) over the toes and at the heel.
-TOE = ((17, 0), (28, -.008), (35, .04), (41, .14), (47, .32), (56, .53), (68, .72), (84, .87), (110, .96), (136, .99), (146, 1))
+TOE = ((17, 0), (29, -.012), (38, .012), (44, .055), (49, .15), (56, .36), (67, .62), (84, .87), (110, .96), (136, .99), (146, 1))
 HEEL = ((23, 0), (36, -.08), (50, .01), (64, .16), (78, .36), (92, .54), (104, .68), (116, .80), (128, .90), (138, .97), (146, 1))
 SHAFT = -.0385, .0785, .0355  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width
 SIDES = .002  # metres the sole's sides under the ball are off the ground its tip and heel stand on: the clip that sits down leans the boots outwards
@@ -27,9 +28,8 @@ WAIST = .42, .64  # the shares of the length between which the slab climbs from 
 def outline(columns, long):
     """(x, z) of the welt round the foot, from the toe by the outer side to the heel and back; the points lie closest at the toe and the heel."""
     a = np.array(WELT, float)
-    along = lambda k: (1 - np.cos(np.pi * k)) / 2
     half = columns // 2
-    k = along(np.arange(half + 1) / half)
+    k = np.interp(np.arange(half + 1) / half, np.linspace(0, 1, len(ALONG)), ALONG)
     dense = np.linspace(0, 1, 400)
     side = lambda i: np.interp(k, dense, softened(np.interp(dense, a[:, 0], a[:, i]), dense))
     outer, inner = side(2), side(1)

@@ -19,6 +19,8 @@ def head(blob, glb, sewn):
     basewear.put(blob, glb, at['NORMAL'], own, n)
     for name, rows in zip(('JOINTS_0', 'WEIGHTS_0'), basewear.four(w[low])):
         basewear.put(blob, glb, at[name], low, rows)
+    glb.bin = bytes(blob)
+    glb.limit(at['POSITION'])
 
 
 def skin(glb, body, skins, left, sewn):
@@ -53,7 +55,7 @@ def compacted(tree, blob):
     slots += [(m['textureProperties'], k) for m in vrm['materialProperties'] for k in m['textureProperties']]
     slots += [(vrm['meta'], 'texture')] if vrm['meta'].get('texture', -1) >= 0 else []
     renumber(tree, 'textures', slots)
-    renumber(tree, 'images', [(x, 'source') for x in tree['textures']])
+    renumber(tree, 'images', [(x.get('extensions', {}).get('EXT_texture_webp', x), 'source') for x in tree['textures']])
     views = [(x, 'bufferView') for x in (*tree['accessors'], *tree['images']) if 'bufferView' in x]
     views += [(x['sparse'][k], 'bufferView') for x in tree['accessors'] if 'sparse' in x for k in ('indices', 'values')]
     renumber(tree, 'bufferViews', views)
@@ -83,6 +85,7 @@ def faults(tree, array, limits):
     for m in tree['meshes']:
         for q in m['primitives']:
             w = array(q['attributes']['WEIGHTS_0']).astype(float)
+            w = w / 255 if tree['accessors'][q['attributes']['WEIGHTS_0']].get('normalized') else w
             if 'WEIGHTS_1' not in q['attributes'] and np.abs(w.sum(1) - 1).max() > 1e-4:
                 out.append(f"{m['name']}: suma wag {w.sum(1).min():.4f} do {w.sum(1).max():.4f}")
             sums[m['name']] = sums.get(m['name'], 0) + tree['accessors'][q['indices']]['count'] // 3

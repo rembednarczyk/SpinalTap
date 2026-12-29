@@ -48,5 +48,30 @@
   },
   "podtrzymanie": 0.6,
   "limit_trojkatow": 1000,
-  "zrodlo": "nogawki z E3c; pasek i klamra: propozycja E3e"
+  "zrodlo": "nogawki z E3c; pasek i klamra: propozycja E3e",
+  "rysunek": [
+    {"widok": "przod", "rodzaj": "szew", "punkty": [[0.02, 3.0], [0.0, 2.5], [0.0, 2.05]]},
+    {"widok": "przod", "rodzaj": "szew", "punkty": [[-0.32, 3.0], [-0.33, 2.5], [-0.22, 2.2], [-0.02, 2.08]]},
+    {"widok": "przod", "rodzaj": "szew", "punkty": [[1.05, 2.98], [1.35, 2.55], [1.62, 2.25]], "oba": true},
+    {"widok": "przod", "rodzaj": "kant", "punkty": [[1.0, 1.9], [1.0, 1.0], [1.0, 0.05]], "oba": true},
+    {"widok": "tyl", "rodzaj": "kant", "punkty": [[1.0, 1.7], [1.0, 1.0], [1.0, 0.05]], "oba": true},
+    {"widok": "tyl", "rodzaj": "szew", "punkty": [[0, 2.62], [0.7, 2.72], [1.65, 2.86]], "oba": true},
+    {"widok": "tyl", "rodzaj": "szew", "punkty": [[0, 3.0], [0, 2.4], [0, 1.95]]},
+    {"widok": "tyl", "rodzaj": "szew", "punkty": [[0.55, 2.55], [1.38, 2.6]], "oba": true},
+    {"widok": "tyl", "rodzaj": "szew", "punkty": [[0.55, 2.55], [0.58, 1.92]], "oba": true},
+    {"widok": "tyl", "rodzaj": "szew", "punkty": [[1.38, 2.6], [1.36, 1.92]], "oba": true},
+    {"widok": "tyl", "rodzaj": "szew", "punkty": [[0.58, 1.92], [0.97, 1.8]], "oba": true},
+    {"widok": "tyl", "rodzaj": "szew", "punkty": [[1.36, 1.92], [0.97, 1.8]], "oba": true},
+    {"widok": "tyl", "rodzaj": "nit", "punkty": [[0.6, 2.51], [1.33, 2.555]], "oba": true},
+    {"widok": "przod", "rodzaj": "nit", "punkty": [[1.1, 2.9], [1.56, 2.3]], "oba": true},
+    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[0.35, 1.16], [0.7, 1.02], [1.15, 0.99]], "oba": true},
+    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[1.7, 1.04], [1.38, 0.9], [0.95, 0.87]], "oba": true},
+    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[1.7, 1.16], [1.35, 1.04], [0.9, 1.02]], "oba": true},
+    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[0.35, 1.02], [0.7, 0.91], [1.1, 0.9]], "oba": true},
+    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[0.35, 1.86], [0.7, 1.72], [1.1, 1.7]], "oba": true},
+    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[0.35, 0.27], [0.7, 0.16], [1.15, 0.15]], "oba": true},
+    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[1.7, 0.2], [1.38, 0.1], [1.0, 0.08]], "oba": true},
+    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[0.35, 0.27], [0.7, 0.16], [1.15, 0.15]], "oba": true},
+    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[1.7, 0.2], [1.38, 0.1], [1.0, 0.08]], "oba": true}
+  ]
 }
