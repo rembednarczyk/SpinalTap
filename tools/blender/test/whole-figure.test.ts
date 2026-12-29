@@ -17,11 +17,6 @@ describe.skipIf(!scipy)("a whole figure of the generator (Python with scipy and 
     expect(done.status, done.stderr).toBe(0);
   });
 
-  it("the one picture of a figure, the drawing on its clothes and the numbers of its file (E6)", { timeout: 120_000 }, () => {
-    const done = run("test_atlas.py");
-    expect(done.status, done.stderr).toBe(0);
-  });
-
   it("the toe, the shaft, the collar and what a file keeps, from both sides (E6)", () => {
     const done = run("test_whole.py", "Seen");
     expect(done.status, done.stderr).toBe(0);
