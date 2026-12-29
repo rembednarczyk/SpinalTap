@@ -11,7 +11,7 @@ import { VertexRoom } from "./vertex-room";
 export interface Laid {
   readonly transform: Transform;
   pair: Pair | null;
-  /** First vertex of its near geometry in the shared buffers, the far one follows it; null without a place in them (out of reach). */
+  /** First vertex of its near geometry in the shared buffers, the far one follows it; null without a place in them. */
   offset: number | null;
   /** What was drawn last frame; a parked car is written only when this changes. */
   shown: "high" | "near" | "far" | "none";
@@ -20,11 +20,10 @@ export interface Laid {
 }
 
 /**
- * A fleet is laid out with room for so many more of its largest, or for this share of what it holds when that is more
- * (G-2148): one that comes into reach is written into it. The share is for a walk from an open place into a street parked
- * full (58 to 77 cars in reach, G-2042).
+ * A fleet of this many cars or more is laid out with room for so many more of its largest (G-2148): one that comes is
+ * written into it. A smaller one is laid out again faster than a frame notices.
  */
-export const SPARE = { cars: 8, share: 0.5 } as const;
+export const SPARE = { from: 16, cars: 8 } as const;
 
 const sizeOf = (p: Pair): number => p.near.vertexCount + p.far.vertexCount;
 
@@ -33,10 +32,9 @@ export const placeOf = (offset: number, pair: Pair, shown: "near" | "far"): read
   shown === "near" ? [offset, pair.near.vertexCount] : [offset + pair.near.vertexCount, pair.far.vertexCount];
 
 /**
- * The buffers of a fleet's shared mesh: every car near enough to be drawn a place in them, its near and its far geometry
- * (the whole city's 680 held some 200 MB, G-2042). A car that comes takes a free place and one that goes gives its back
- * (G-2148: all were laid out again each time, 0.3 to 1 s of one frame); they are laid out anew only when their looks change
- * or no place is left.
+ * The buffers of a fleet's shared mesh: every car a place in them, its near and its far geometry. A car that comes takes a
+ * free place and one that goes gives its back (G-2148: the whole city's 680 were laid out again each time, 0.3 to 1 s of
+ * one frame); all are laid out anew only when their looks change or no place is left.
  */
 export class FleetBuffers {
   positions = new Float32Array(0);
@@ -67,7 +65,7 @@ export class FleetBuffers {
       largest = Math.max(largest, sizeOf(m.pair));
       count++;
     }
-    const spare = Math.max(SPARE.cars, Math.ceil(count * SPARE.share)) * largest;
+    const spare = count >= SPARE.from ? SPARE.cars * largest : 0;
     const total = used + spare;
     this.room.reset(used, spare);
     this.owed.triangles.relay(total);

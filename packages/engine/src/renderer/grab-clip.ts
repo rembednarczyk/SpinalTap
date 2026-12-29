@@ -3,7 +3,8 @@ import { type Matrix, type TransformNode, Vector3 } from "../babylon";
 import type { LayOffset } from "./body-lay";
 import type { CharacterRig } from "./character-rig";
 import { smooth } from "./character-poses";
-import { FALL_FADE, FALL_LAID, fallClipTime, heldClipTime, heldFrame, layTakedown, snapOf } from "./clips/takedown-clips";
+import { layOver } from "./clips/lay-frame";
+import { FALL_FADE, FALL_LAID, fallClipTime, heldClipTime, heldFrame, snapOf } from "./clips/takedown-clips";
 import { GRAB_PULL, holderPose } from "./grab-pose";
 import { applyPose } from "./joint-pose";
 import { KNOCKOUT_FALL, KNOCKOUT_HANDOFF } from "./knockout-pose";
@@ -83,7 +84,7 @@ const layHeld = (rig: CharacterRig, c: Clip, dt: number): void => {
     c.clip = fallClipTime(c.fall);
     c.weight = Math.min(c.weight, 1 - smooth(Math.min(1, Math.max(0, (c.fall - FALL_LAID) / FALL_FADE))));
   } else if (c.phase !== null) c.clip = heldClipTime(c.phase, c.time, c.from);
-  if (c.weight > 0) layTakedown(rig, heldFrame(rig, c.clip, c.last === "kill" ? snapOf(c.time) : 0), smooth(c.weight));
+  if (c.weight > 0) layOver(rig, heldFrame(rig, c.clip, c.last === "kill" ? snapOf(c.time) : 0), smooth(c.weight));
 };
 
 /**

@@ -9,27 +9,16 @@ import { planSidewalks } from "./sidewalk-plan";
 type BlockView = Extract<ViewDescriptor, { kind: "block" }>;
 type NeonView = Extract<ViewDescriptor, { kind: "neon" }>;
 
-/**
- * What a sink holds, in typed arrays (G-2042): Babylon keeps what a mesh is made of for as long as the mesh (a lost WebGL
- * context comes back from it). Of the sink's plain arrays that was most of the game's heap, every number an object of its
- * own once the engine had read them, and a full collection walked them all; a typed array lies outside the heap in half the bytes.
- */
-export const sinkData = (sink: MeshSink, uv2 = false): VertexData => {
-  const data = new VertexData();
-  data.positions = new Float32Array(sink.positions);
-  data.normals = new Float32Array(sink.normals);
-  data.colors = new Float32Array(sink.colors);
-  data.uvs = new Float32Array(sink.uvs);
-  if (uv2) data.uvs2 = new Float32Array(sink.uvs2);
-  if (sink.uvs3.length > 0 && sink.uvs3.length === sink.vertexCount * 2) data.uvs3 = new Float32Array(sink.uvs3);
-  // The card reads index 65535 as the end of a strip, so 16 bits do for up to 65535 vertices.
-  data.indices = sink.vertexCount > 65535 ? new Uint32Array(sink.indices) : new Uint16Array(sink.indices);
-  return data;
-};
-
 /** Bakes a sink into a frozen, unpickable mesh with colours per vertex. */
 export const sinkToMesh = (scene: Scene, name: string, sink: MeshSink, uv2 = false): Mesh => {
-  const data = sinkData(sink, uv2);
+  const data = new VertexData();
+  data.positions = sink.positions;
+  data.normals = sink.normals;
+  data.colors = sink.colors;
+  data.uvs = sink.uvs;
+  if (uv2) data.uvs2 = sink.uvs2;
+  if (sink.uvs3.length > 0 && sink.uvs3.length === sink.vertexCount * 2) data.uvs3 = sink.uvs3;
+  data.indices = sink.indices;
   const mesh = new MeshClass(name, scene);
   data.applyToMesh(mesh, false);
   mesh.isPickable = false;

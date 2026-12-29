@@ -6,6 +6,7 @@ import { type AbstractMesh, type Color3, type Mesh, type Scene, type ShaderMater
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
+import { filedOf } from "../src/renderer/filed-mesh";
 import type { CharacterModels } from "../src/renderer/character-models";
 import { CharacterViews } from "../src/renderer/character-views";
 import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
@@ -114,8 +115,9 @@ const bareLegs = ({ url, meshes }: { url: string; meshes: Mesh[] }): { bare: num
   let samples = 0;
   for (const m of meshes) {
     if (toonSourceOf(m)?.source.part !== "skin" || !/body/i.test(m.name)) continue;
+    // All of it the file has: under trousers the legs are not drawn (G-2238).
     const skin = bodySkinOf(url);
-    const [pos, uv, idx] = [m.getVerticesData(VertexBuffer.PositionKind)!, m.getVerticesData(VertexBuffer.UVKind)!, m.getIndices()!];
+    const [pos, uv, idx] = [m.getVerticesData(VertexBuffer.PositionKind)!, m.getVerticesData(VertexBuffer.UVKind)!, filedOf(m).triangles!];
     const { _floats: f, _colors3: c } = uniformsOf(m);
     const legs = definesOf(m).includes("LEGGINGS");
     const rest = legs ? restHeightRule(definesOf(m)) : () => 0;
