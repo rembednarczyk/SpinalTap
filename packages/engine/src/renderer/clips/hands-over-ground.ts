@@ -1,8 +1,9 @@
 import { Quaternion, Vector3 } from "../../babylon";
+import { setTurn } from "../arm-clear";
 import type { ArmSpot } from "../body-room";
 import type { CharacterRig } from "../character-rig";
 import { HAND_THICK, handSpots } from "../hand-spots";
-import { downAgain } from "./knockdown-clips";
+import { downAgain, poseKnockdown } from "./knockdown-clips";
 import { smooth } from "./lay-frame";
 import { rotationOf } from "./pose-lay";
 
@@ -51,7 +52,7 @@ export const liftWrist = ({ elbow, wrist, flex, up }: Arm, by: number): { readon
   const bendAt = (d: number): number => Math.acos(Math.min(1, Math.max(-1, (d * d - a * a - b * b) / (2 * a * b))));
   const was = bendAt(far);
   const bend = bendAt(Math.min(far, to.length()));
-  const side = fore.subtract(along.scale(Vector3.Dot(fore, along))).scale(1 / b).addInPlace(flex.scale(FLEX * (bend - was)));
+  const side = fore.scale(1 / b).addInPlace(flex.scale(FLEX * (bend - was)));
   side.subtractInPlace(along.scale(Vector3.Dot(side, along))).normalize();
   const bent = along.scale(b * Math.cos(bend)).addInPlace(side.scale(b * Math.sin(bend)));
   return { arm: between(elbow.add(bent), to), fore: between(fore, bent) };
@@ -86,7 +87,8 @@ const raiseHand = (rig: CharacterRig, side: 0 | 1, w: number): void => {
   const lacks = (to: Vector3, by: Quaternion): number => OVER + HAND_THICK - shoulder - steep * (Vector3.Dot(to, up) + Math.min(...points.map((p) => Vector3.Dot(turned(p, by), up))));
   let lack = lacks(wrist, Quaternion.Identity());
   if (lack <= 0) return;
-  let [by, turns] = [0, liftWrist(of, 0)];
+  let by = 0;
+  let turns = liftWrist(of, by);
   for (let step = 0; step < STEPS; step++) {
     by = Math.max(0, by + lack / steep);
     turns = liftWrist(of, by);
@@ -94,13 +96,9 @@ const raiseHand = (rig: CharacterRig, side: 0 | 1, w: number): void => {
     lack = lacks(turned(elbow, turns.arm).add(turned(wrist.subtract(elbow), whole)), whole);
   }
   if (w < 1) turns = liftWrist(of, by * w);
-  const lay = (node: CharacterRig["armL"], q: Quaternion): void => {
-    if (node.rotationQuaternion) node.rotationQuaternion.copyFrom(q);
-    else q.toEulerAnglesToRef(node.rotation);
-  };
   // The forearm's turn is on the upper arm.
-  lay(fore, own.conjugate().multiply(turns.fore).multiply(bent));
-  lay(arm, turns.arm.multiply(own));
+  setTurn(fore, own.conjugate().multiply(turns.fore).multiply(bent));
+  setTurn(arm, turns.arm.multiply(own));
 };
 
 /** Lays the hands of one knocked out or getting up over the ground, after all its poses; `alive`: not killed. */
@@ -111,4 +109,10 @@ export const handsOverGround = (rig: CharacterRig, dt: number, alive: boolean): 
   if (w <= 0) return void shown.delete(rig);
   shown.set(rig, w);
   if (rig.carried < 1) for (const side of [0, 1] as const) raiseHand(rig, side, w * (1 - rig.carried));
+};
+
+/** Knocked down by a blow (ADR-0125 etap 3b): the fall and the getting up over all of its poses, and the hands over the ground after them. */
+export const poseDown = (rig: CharacterRig, dt: number, alive: boolean): void => {
+  poseKnockdown(rig);
+  handsOverGround(rig, dt, alive);
 };

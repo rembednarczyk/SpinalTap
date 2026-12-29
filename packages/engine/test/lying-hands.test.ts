@@ -1,6 +1,7 @@
 import { MELEE_KNOCKDOWN } from "@seki/core";
 import { beforeAll, describe, expect, it } from "vitest";
-import { Vector3 } from "../src/babylon";
+import { Quaternion, Vector3 } from "../src/babylon";
+import { setTurn } from "../src/renderer/arm-clear";
 import type { CharacterRig } from "../src/renderer/character-rig";
 import { startStagger } from "../src/renderer/characters";
 import { handsOverGround } from "../src/renderer/clips/hands-over-ground";
@@ -92,6 +93,27 @@ describe("the hands of one knocked out (G-2193)", () => {
   });
 });
 
+describe("a hand comes up as it is held (G-2193)", () => {
+  // Turned about its length, and open or a fist, another side of it is the lowest: off its middle line by up to 5 cm.
+  it.each([[90, "open"], [135, "open"], [225, "open"], [270, "open"], [90, "a fist"]] as const)("rolled %s degrees, the right one %s: each lies on the ground", async (roll, right) => {
+    const d = await out("seki");
+    const { armL, armR, wristL, wristR, hands } = d.rig;
+    for (const arm of [armL, armR]) setTurn(arm, rotationOf(arm).multiply(Quaternion.RotationAxis(Vector3.Right(), -0.2)));
+    for (const wrist of [wristL, wristR]) setTurn(wrist, rotationOf(wrist).multiply(Quaternion.RotationAxis(Vector3.Up(), (roll * Math.PI) / 180)));
+    for (let i = 0; i < 12; i++) hands.fingers[i] = i < 6 || right === "open" ? 0.28 : 1;
+    const read = handsOf(d);
+    const show = (): [number, number] => (s.stage.views.models.of(d.rig)!.retarget.update(), read());
+    expect(Math.max(...show()), "before").toBeLessThan(-0.02);
+    handsOverGround(d.rig, 1 / 30, true);
+    const lie = show();
+    s.leave(d);
+    for (const hand of lie) {
+      expect(hand, "into it").toBeGreaterThan(-0.005);
+      expect(hand, "over it").toBeLessThan(0.03);
+    }
+  });
+});
+
 describe("whose hands are left as they are (G-2193)", () => {
   /** Whether the arms are turned from how they are. */
   const turned = (d: Dressed, alive: boolean): boolean => {
@@ -108,6 +130,15 @@ describe("whose hands are left as they are (G-2193)", () => {
     d.rig.knockout = 0.1;
     expect(turned(d, true)).toBe(true);
     s.leave(d);
+  });
+
+  it("one knocked out on the way up from there has its hand out of the ground at once, 4 cm up", async () => {
+    const d = await down("goro", 88);
+    const { low, fast } = watch(d, OUT, 10);
+    s.leave(d);
+    // Eased up over 0.3 s it was over 3 cm in for four frames more.
+    expect(low).toBeGreaterThan(DEEP);
+    expect(fast, "a wrist in a frame").toBeLessThan(0.12);
   });
 
   it("one knocked down again gets up from that as from the first time", async () => {
