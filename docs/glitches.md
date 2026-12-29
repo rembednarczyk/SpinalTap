@@ -6286,6 +6286,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/sim
 
+### G-2235 Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
+- Ważność: S3 · Zasięg: Seki 1,5-2 m od punktu; dojazd na Karłowicza (-304;-226), Plac Zamkowy (678;160)
+- Opis: Kontrola 2 #2181: pchnięcie ponad 0,3 m w 55 z 104 ustawień (przed zmianą 49), potem uderzenie do 29,9 kJ (przed 41,6). Na Karłowicza pcha stojącą do 2,3 m w 5 z 12 (przed 7 z 12). Bez obrażeń Seki.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
