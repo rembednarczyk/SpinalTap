@@ -48,6 +48,6 @@ export const openPane = (fr: Front, u: number): void => {
   const wide = fr.ground[1]!.u0 - fr.ground[0]!.u0;
   const shift = (openBay(seed) - Math.floor(u / wide)) * wide;
   const [a, b] = [g.u0 + shift, g.u1 + shift];
-  fr.face([[g.u0, g.y0, PANE_OUT], [g.u1, g.y0, PANE_OUT], [g.u1, g.y1, PANE_OUT], [g.u0, g.y1, PANE_OUT]], [0, 0, 1], hexColor(fr.f.style.plaster), { uv: [[a, g.y0], [b, g.y0], [b, g.y1], [a, g.y1]], meta: frameWallMeta(fr.f, fr.w) });
+  fr.face([[g.u0, g.y0, PANE_OUT], [g.u1, g.y0, PANE_OUT], [g.u1, g.y1, PANE_OUT], [g.u0, g.y1, PANE_OUT]], [0, 0, 1], hexColor(fr.f.style.plaster), { uv: [[a, g.y0], [b, g.y0], [b, g.y1], [a, g.y1]], meta: frameWallMeta(fr.f, fr.w, false) });
   fr.keep("pane", g.u0, g.u1, g.y0, g.y1, 0, PANE_OUT);
 };

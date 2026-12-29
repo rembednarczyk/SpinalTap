@@ -14,7 +14,7 @@ export interface PropView {
   readonly blockers: Mesh[];
   /** Meshes that cast the moon shadow. */
   readonly casters: Mesh[];
-  readonly light: { position: { x: number; y: number; z: number }; color: string; range: number; intensity: number } | null;
+  readonly light: { position: { x: number; y: number; z: number }; color: string; range: number; intensity: number; /** Of a sign: the shares it throws of a plate's light, over the street and right by it on the wall (all of both when left out). */ thrown?: { readonly board: number; readonly close: number } } | null;
 }
 
 export type Block = Extract<ViewDescriptor, { kind: "block" }>;

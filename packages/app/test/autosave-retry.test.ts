@@ -18,12 +18,12 @@ const make = (write: () => Promise<void>) => {
   let sim = { tick: 1000, district: "targ" } as unknown as Simulation;
   const bus = new EventBus<DomainEvents>();
   const writes = vi.fn(write);
-  const view = { saved: vi.fn(), failed: vi.fn() };
+  const view = { saved: vi.fn(), failed: vi.fn(), held: vi.fn() };
   const thisGame = () => {
     const was = sim;
     return () => sim === was;
   };
-  const autosave = new AutosaveController({ bus, sim: () => sim, thisGame, enabled: () => true, safe: () => true, airborne: () => false, write: writes, view });
+  const autosave = new AutosaveController({ bus, sim: () => sim, thisGame, enabled: () => true, safe: () => true, airborne: () => false, broken: () => false, write: writes, view });
   autosave.reset();
   /** Steps the game on by `ticks` at once, as a step loop reaching that tick would. */
   const play = async (ticks: number) => {

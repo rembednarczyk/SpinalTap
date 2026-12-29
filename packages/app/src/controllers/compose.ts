@@ -56,6 +56,8 @@ export interface SessionHooks {
   askStart(): () => boolean;
   /** For work of the running game that ends later: the answer tells whether that game still runs (`SessionFlow.thisGame`). */
   thisGame(): () => boolean;
+  /** An error cut a step of the running game short (`SessionLoop.broken`, G-2180). */
+  broken(): boolean;
 }
 
 /** The controllers of one game session (ADR-0031). */
@@ -245,6 +247,7 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
     // the story not over. A phone player often pauses before switching apps.
     safe: () => (s.inControl() || s.screen() === "paused") && canSave() && !hud.inCombat && !sim().session.gameOver && (sim().player()?.health?.current ?? 0) > 0,
     airborne,
+    broken: s.broken,
     write: (slot) => saves.write(slot),
     view: autosaveView(ui, audio),
     ...(deps.autosaveIntervalTicks ? { intervalTicks: deps.autosaveIntervalTicks } : {}),
