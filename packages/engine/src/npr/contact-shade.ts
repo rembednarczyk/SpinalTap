@@ -1,4 +1,5 @@
 import { DEPTH_TEXEL_GLSL, GB_FORMAT, NORMAL_DECODE_GLSL } from "./gbuffer-formats";
+import { INK_REACH_GLSL } from "./ink-reach";
 
 /**
  * Contact shade in the cel style (graphics backlog 13.11, step 2): corners, the feet of walls,
@@ -134,6 +135,8 @@ void main(void) {
  * Most of the picture has no shade under any of the sixteen samples, and their mean is 0 then whatever the depths say, so the
  * shares come first and the depths only where one of them is there (ADR-0079). The shares stay plain reads of an unfiltered
  * target: on odd sizes the samples lie on the edge of two texels, and picking the texel in the shader picks another one.
+ *
+ * With `PAINTED_INK` the ink's tiles (`ink-reach.ts`) say where nothing under the sixteen is a floor: no share there.
  */
 export const CONTACT_BLUR_FRAGMENT = /* glsl */ `
 precision highp float;
@@ -144,11 +147,17 @@ uniform vec2 texel;
 ${DEPTH_TEXEL_GLSL}
 vec2 sampleAt(float x, float y) { return vUV + (vec2(x, y) - 1.5) * texel; }
 float shareAt(float x, float y) { return texture2D(textureSampler, sampleAt(x, y)).r; }
+#ifdef PAINTED_INK
+${INK_REACH_GLSL}
+#endif
 vec4 shareRow(float y) { return vec4(shareAt(0.0, y), shareAt(1.0, y), shareAt(2.0, y), shareAt(3.0, y)); }
 
 void main(void) {
   float d = depthTexel(vUV);
   if (d <= 0.0) { gl_FragColor = vec4(0.0); return; }
+#ifdef PAINTED_INK
+  if (reachHere(texel * 0.5).z > 0.0) { gl_FragColor = vec4(0.0); return; }
+#endif
   mat4 shares = mat4(shareRow(0.0), shareRow(1.0), shareRow(2.0), shareRow(3.0));
   if (dot(shares[0] + shares[1] + shares[2] + shares[3], vec4(1.0)) <= 0.0) { gl_FragColor = vec4(0.0); return; }
   float sum = 0.0;
