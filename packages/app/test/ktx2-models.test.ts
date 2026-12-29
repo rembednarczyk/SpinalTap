@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { type Glb, keptImages, readGlb, viewOf, withKtx2, writeGlb } from "../../../tools/mesh-tools/src/ktx2/glb";
+import { encodingSha } from "../../../tools/mesh-tools/src/ktx2/options";
 
 /**
  * The baked twins of the character files (`?tekstury=ktx2`, ADR-0076) lie in the repository, and nothing bakes them in
@@ -11,7 +12,7 @@ import { type Glb, keptImages, readGlb, viewOf, withKtx2, writeGlb } from "../..
 const MODELS = new URL("../public/models/", import.meta.url);
 const BAKED = new URL("ktx2/", MODELS);
 const files = readdirSync(MODELS).filter((f) => f.endsWith(".vrm"));
-const report = JSON.parse(readFileSync(new URL("raport.json", BAKED), "utf8")) as readonly { readonly file: string; readonly sha256: string }[];
+const report = JSON.parse(readFileSync(new URL("raport.json", BAKED), "utf8")) as readonly { readonly file: string; readonly sha256: string; readonly encoding: string; readonly textures: readonly { readonly format: string }[] }[];
 const AGAIN = "run pnpm wypiek:ktx2";
 
 const imagesOf = (glb: Glb, kept: readonly number[]) => new Map(kept.map((i) => [i, viewOf(glb, glb.gltf.images![i]!.bufferView!)]));
@@ -25,6 +26,11 @@ describe("the baked character files (ADR-0076)", () => {
   it("are one for each model and no more", () => {
     expect(readdirSync(BAKED).filter((f) => f !== "raport.json").sort()).toEqual([...files].sort());
     expect(report.map((r) => r.file).sort()).toEqual([...files].sort());
+  });
+
+  // An option of the encoder leaves the source file as it was, so the twins stay the old ones unseen (G-2067).
+  it.each(report)("$file: baked with today's options and version of the encoder", ({ encoding, textures }) => {
+    expect(encoding, `the encoding changed: ${AGAIN}`).toBe(encodingSha(textures.map((t) => t.format)));
   });
 
   it.each(files)("%s: baked from today's file, in sRGB, nothing but its images changed", (file) => {

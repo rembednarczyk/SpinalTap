@@ -8,6 +8,7 @@ import { decodeRgba } from "../src/ktx2/decode.ts";
 import { DECODER_DIR, DECODER_WASM, buildDecoder } from "../src/ktx2/decoder.ts";
 import { encodeTexture, psnrOf } from "../src/ktx2/encode.ts";
 import { type Gltf, keptImages, readGlb, viewOf, withKtx2, writeGlb } from "../src/ktx2/glb.ts";
+import { OPTIONS, encoderVersion, encodingSha } from "../src/ktx2/options.ts";
 
 const MODELS = new URL("../../../packages/app/public/models/", import.meta.url);
 const files = readdirSync(MODELS).filter((f) => f.endsWith(".vrm"));
@@ -68,6 +69,26 @@ describe("the character files with KTX2 textures (ADR-0076)", () => {
     expect(view.getUint8(view.getUint32(48, true) + 14)).toBe(2);
     expect(psnr).toBeGreaterThan(38);
     expect((await decodeRgba(ktx2)).data.length).toBe(64 * 64 * 4);
+  });
+
+  it("fingerprints the options of the formats used and the encoder's version, not their order (G-2067)", () => {
+    const now = encodingSha(["uastc"]);
+    expect(now).toMatch(/^[0-9a-f]{64}$/);
+    for (const [name, value] of Object.entries(OPTIONS.uastc)) {
+      const { [name]: _, ...without } = OPTIONS.uastc as Record<string, unknown>;
+      expect(encodingSha(["uastc"], { ...OPTIONS, uastc: { ...without, [name]: value } }), name).toBe(now);
+      expect(encodingSha(["uastc"], { ...OPTIONS, uastc: { ...without, [name]: typeof value === "number" ? value + 1 : !value } }), name).not.toBe(now);
+    }
+    expect(encodingSha(["uastc"], OPTIONS, `${encoderVersion()}-next`)).not.toBe(now);
+    // A format no texture of the file has does not count, and each counts once.
+    expect(encodingSha(["uastc", "uastc"], { ...OPTIONS, etc1s: {} })).toBe(now);
+    expect(encodingSha(["etc1s", "uastc"])).not.toBe(now);
+    expect(encodingSha(["etc1s", "uastc"])).toBe(encodingSha(["uastc", "etc1s"]));
+  });
+
+  it("takes the encoder's version from the package that is installed", () => {
+    const installed = readFileSync(new URL("../node_modules/ktx2-encoder/package.json", import.meta.url), "utf8");
+    expect(encoderVersion()).toBe((JSON.parse(installed) as { version: string }).version);
   });
 
   it("counts the noise only where the texture shows", () => {
