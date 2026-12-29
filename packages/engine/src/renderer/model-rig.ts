@@ -7,7 +7,7 @@ import { FingersShown } from "./finger-pose";
 
 /** Shoulders this many times as broad as the hips and more: a man's build. */
 const MASCULINE_RATIO = 1.58;
-import { type FileSoles, type Sole, type Soles, withBlade } from "./soles";
+import type { FileSoles, Sole, Soles } from "./soles";
 import { SpineBend } from "./spine-bend";
 import { toesUp } from "./toes-up";
 import type { ArmReach } from "./two-hand-grip";
@@ -415,9 +415,9 @@ export class HumanoidRetarget {
         [points[i], points[i + 1], points[i + 2]] = [p.x * scale, p.y * scale, p.z * scale];
         [toe, heel, ankle] = [Math.max(toe, p.z * scale), Math.max(heel, -p.z * scale), Math.max(ankle, -(p.y * c + p.z * n) * scale)];
       }
-      return { hip: f.leg.hip.scale(scale), thigh: f.leg.thigh * scale, shin: f.leg.shin.scale(scale), flat: f.leg.flat, points, toe, heel, ankle, boot: null };
+      return { hip: f.leg.hip.scale(scale), thigh: f.leg.thigh * scale, shin: f.leg.shin.scale(scale), flat: f.leg.flat, points, toe, heel, ankle };
     }) as [Sole | null, Sole | null];
-    return left && right ? { feet: withBlade([left, right], file?.blade), wide: Math.abs(this.root.scaling.x) / scale } : null;
+    return left && right ? { feet: [left, right], wide: Math.abs(this.root.scaling.x) / scale } : null;
   }
 
   /** A point of the rig body's frame in the model's own (the skeleton's), both in the file's metres. */

@@ -3,7 +3,6 @@ import type { CharacterRig } from "../character-rig";
 import { mixFingers } from "../finger-pose";
 import type { BodyClip } from "./body-clip";
 import type { BodyFrame } from "./body-sample";
-import { solesOf } from "../soles";
 import { fightFrame } from "./fist-clips";
 import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
 import { poseArms, rotationOf } from "./pose-lay";
@@ -40,22 +39,10 @@ export const mixFrames = (a: BodyFrame, b: BodyFrame, k: number): BodyFrame => {
   return { ...b, chest: Quaternion.Slerp(a.chest, b.chest, k), head: Quaternion.Slerp(a.head, b.head, k), hips: Vector3.Lerp(a.hips, b.hips, k), arms: lerp(a.arms, b.arms), legs: lerp(a.legs, b.legs), fingers: mixFingers(a.fingers, b.fingers, k) };
 };
 
-/** The hips over the ground (m) of the build the clips are made for (`body-clip.ts`: legs of `RIG_LEG`), standing, and of any build lying: a body is as thick on short legs as on long ones. */
-const [CLIP_STAND, LYING_HIPS] = [0.92, 0.11];
-/** The hips' height a clip's `y` (leg lengths under standing) gives a build that stands `stand` high: as far down for its legs, and lying on the ground, not in it (G-2155). */
-export const hipsOver = (y: number, stand: number): number => LYING_HIPS + ((CLIP_STAND + y * RIG_LEG - LYING_HIPS) * (stand - LYING_HIPS)) / (CLIP_STAND - LYING_HIPS);
-/** Metres of one leg length of the clip on a build that stands `stand` high. */
-export const legOf = (stand: number): number => (RIG_LEG * stand) / CLIP_STAND;
-
-/** Where a frame puts the body node: the torso turned about the hips, the hips where the clip has them, as high as the dressed model's own are (its legs may be a third longer than the rig's, G-2211). */
+/** Where a frame puts the body node: the torso turned about the hips, the hips where the clip has them. */
 export const bodyAt = (rig: CharacterRig, f: BodyFrame): Vector3 => {
-  const stand = rig.legL.position.y;
-  const leg = legOf(stand);
-  const by = new Vector3(0, stand, 0).applyRotationQuaternion(f.chest).scaleInPlace(-1);
-  by.addInPlaceFromFloats(f.hips.x * leg, 0, f.hips.z * leg);
-  const own = solesOf(rig).feet[0].hip.y;
-  by.y = hipsOver(f.hips.y, own) - new Vector3(0, own, 0).applyRotationQuaternion(f.chest).y;
-  return by;
+  const hip = new Vector3(0, rig.legL.position.y, 0);
+  return hip.subtract(hip.applyRotationQuaternion(f.chest)).add(f.hips.scale(RIG_LEG));
 };
 
 /**
