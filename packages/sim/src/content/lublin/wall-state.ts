@@ -42,8 +42,10 @@ export const wallStateAt = (x: number, z: number): number => {
  * (National Institute of Cultural Heritage, "Rejestr zabytków nieruchomych, woj. lubelskie", 13.08.2026, looked up by address).
  */
 export const LISTED_WALLS: ReadonlyMap<string, string> = new Map([
-  ["r18246399", "A/267, kamienica Lubomelskich, Rynek 8"],
-  ["w66293636", "A/526, Archidiakońska 3"],
+  // The Lubomelskis' tenement, Rynek 8.
+  ["r18246399", "A/267"],
+  // Archidiakońska 3.
+  ["w66293636", "A/526"],
 ]);
 
 /** Whether a building's walls are kept whatever its district: a landmark, a church, a public or a listed house. */
