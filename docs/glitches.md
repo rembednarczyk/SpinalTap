@@ -6402,7 +6402,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2265 Wnętrze Alchemii powstaje w jednej klatce, ok. 400 ms
 - Ważność: S3 · Zasięg: przejazd obok Alchemii; najdłuższa klatka jazdy
 - Opis: Pomiar autora #2201 (bez karty, 3 pary): alchemia-view.ts:164, build, ok. 400 ms w profilu. Najdłuższa klatka jazdy 507 ms, w tym odśmiecanie. Naprawa: budowa po kawałku na klatkę albo wcześniej, z daleka. Wydzielone z G-2249.
-- Status: w naprawie; wcześniej: potwierdzone
+- Status: w PR #2210; wcześniej: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine/src/renderer
 
 ### G-2266 Skok gracza ponad 30 m sprawdzony testem tylko wzdłuż jednej osi
