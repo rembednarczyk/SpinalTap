@@ -5670,12 +5670,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 22.12, weryfikator H1 P1: to samo przy uszkodzonym zapisie z dociąganymi kaflami: ekran błędu daje ponowienie i tytuł, bez powrotu do trwającej gry.
 - 28.12: druga część (surowy angielski błąd) w naprawie na fix/okna-strzalki.
 
-### G-2020 Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
-- Ważność: S3 · Zasięg: postacie na kaito.vrm przy kopnięciu, dziś głównie napastnicy
-- Opis: Zauważone przez autora E0 (#2027) 22.12 po scaleniu klipów 4b2a, na zrzutach kopnięcia. Przyczyny nie badano; podobny szary krok w nowych spodniach Seki brał się z wnętrza siatki widocznego przy szerokim rozstawie nóg. Do sprawdzenia przed E8a.
-- Status: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-2021 Drobiazgi po zmianie klawisza radia i Entera w oknach
 - Ważność: S4 · Zasięg: radio, lista sterowania, okno czekania z klawiatury
 - Opis: Uwagi weryfikatora paczki G-1982 (22.12): przytrzymany Enter zamyka okno czekania, a powtórzenie klawisza kartę pod nim (contract-card.tsx:109, brak e.repeat); lista sterowania nie ma klaksonu; telefon pokazuje N, choć pod otwartym telefonem N nie działa; stare B w komentarzach radio-controller.ts:27, ui/src/intents.ts:216, wave2.test.ts:226; akcja, której klawisz domyślny jest zajęty, zostaje pusta bez komunikatu; brak testu karty pojawiającej się już pod oknem.
@@ -5703,7 +5697,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2042 Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
 - Ważność: S2 · Zasięg: telefon użytkownika, jakość high, Rynek 20:00: obrót postaci od Trybunału w stronę Bramy Krakowskiej
 - Opis: Pomiar użytkownika 23.12 (?quality=high&tlum=panel&tekstury=ktx2): najdłuższa klatka 850 ms w oknie 952 klatek o średniej 31,5 ms. Kawałki miasta wczytują się według odległości od kamery (cell-stream.ts), a kierunek patrzenia nie ma na nie wpływu, więc podejrzenie pada na pierwsze rysowanie siatek i materiałów, których kamera na starcie nie widziała: ładowanie do karty graficznej albo kompilacja. Rozgrzewka startu (start-prep.ts) rysuje klatki tylko z jednego kierunku. Przyczyna niepotwierdzona. Pokrewne: G-793 (zmiana dzielnicy). Test przyjęcia: pełny obrót na Rynku zaraz po starcie bez klatki ponad 100 ms na telefonie, a w teście silnika brak nowych kompilacji i buforów przy obrocie.
-- Status: zgłoszone
+- Status: częściowo (29.12, #2189): miasto trzyma mniej danych i bufory aut mają tylko auta w zasięgu; najdłuższa praca w klatce w marszu 693 → 201 ms bez karty graficznej. Zostają: kilka nowych postaci w jednej klatce (G-2249), pierwszy obrót na Rynku i pomiar na telefonie
 - Pakiet właściciela: packages/engine (renderer)
 - Próba ?tlum= przenosi postać na Rynek dopiero po starcie gry (crowd-trial.ts), więc rozgrzewka startu odbyła się w innym miejscu; w zwykłej grze zacięcie może być mniejsze albo wypaść gdzie indziej. Do sprawdzenia także dojście na Rynek pieszo i szybka podróż.
 - Pomiar 23.12 ze 128 osobami próby: klatka 468 ms przy nieruchomej kamerze (użytkownik potwierdza), więc sam obrót nie tłumaczy wszystkich zacięć. W wariantach bez tłumu, z 46 osobami i z KTX2 najdłuższa klatka w oknie to 52, 65 i 54 ms, z dzisiejszym tłumem 141 ms.
@@ -6059,9 +6053,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2193 Skóra leżącego po upadku na twarz do 8,8 cm w ziemi
 - Ważność: S3 · Zasięg: zabici i ogłuszeni po upadku do przodu
 - Opis: Pomiar kontroli paczki ciał (28.12): Mori i Tetsu po ruchu 8,5–8,8 cm, Kurosawa 10,8, spódnica Hany 15 cm. Przed paczką ciał było 14–20 cm. Golenie i buty są już na ziemi (G-2155).
-- Status: zgłoszone
+- Status: częściowo (29.12, #2190): ogłuszony padający na brzuch ma dłonie najwyżej 0,3 cm w ziemi w leżeniu i wstawaniu, 1,2 cm po drugim powaleniu. W naprawie: zabity osuwający się jak ogłuszony i zabity w chwycie. Bez zgody: prawa dłoń przy zwykłym wstawaniu po powaleniu, do 4,5 cm; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 - 29.12 (#2177): skóra leżących 39 postaci z nazwą -3 do +2 cm. Zostają: dłonie ogłuszonych (12 postaci lewa, Goro i Sabu prawa, wymaga zgody użytkownika), przechodnie bez własnego podniesienia (do 11 cm po powaleniu), spódnice i włosy, plecak leżącego na plecach (Hina, do 12 cm), but Kiku i Sachiko 4 cm nad ziemią.
+- 29.12: użytkownik zgodził się unieść rękę w leżeniu po ogłuszeniu i na początku wstawania („Tak unieś rękę”); film przed scaleniem.
 
 ### G-2196 Skóra Moriego przebija spodnie na kolanie leżącego
 - Ważność: S4 · Zasięg: Mori po upadku
@@ -6087,23 +6082,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-2202 Radiowóz na punkcie zawracania opiera się o stojącą Seki i czeka, aż odejdzie
-- Ważność: S3 · Zasięg: Plac Zamkowy i Szewska, 2 z 30 ustawień, do 47 s, bez obrażeń
-- Opis: Gdy Seki stoi nieruchomo ok. 2 m od punktu zawracania na wprost wozu, wóz pcha ją z gazem 0,5 i nie dojeżdża do miejsca obrotu. Warunek FOLD.at w packages/sim/src/world/police-driver.ts liczy środek wozu, a nos wystaje 2,3 m. Znalezione w kontroli #2175.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
 ### G-2203 Radiowóz nie dojeżdża na wezwanie na Słowikowskiego (trasa 82, S 20)
 - Ważność: S3 · Zasięg: 3 z 3 ziaren w 55 s, wóz stoi 14-17 s
 - Opis: Tak samo na main przed #2175. Znalezione w kontroli #2175.
-- Status: potwierdzone
+- Status: częściowo (29.12, #2181): osobówkę na końcu pasa wóz mija; szersze auto (połowa szerokości od 0,975 m) nadal go blokuje, także przy powrocie (896;625); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
-
-### G-2204 Strażnik miejsca przy pasach nie zna płotów; trasa 128 Bajkowskiego S 0-6 obrys auta wchodzi w bryłę
-- Ważność: S3 · Zasięg: clearOfSolids z #2165; Bajkowskiego
-- Opis: Zgłosił autor #2175. Zjazd do krawężnika zna już płoty, oś pasa nie.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
+- 29.12: z 8 wezwań na Słowikowskiego dojeżdża 6 (przedtem 2), w 2 wóz ociera czekające auto 0,5-0,9 kJ: pochyła jezdnia znosi go ok. 0,25 m, a goBy czyta linię, nie wóz. Próba pełzania 1 m/s przy 0,12 m dała 2 zderzenia w 117 ustawieniach i została wycofana. Przy okazji w docs/mutacje/radiowoz-reszta.json opis „równoważna” przy besideSpeed poprawić na „prawie równoważna”.
 
 ### G-2205 Długość upadku stojącego po strzale z tyłu skacze o 0,8 s przy milimetrach różnicy
 - Ważność: S4 · Zasięg: stojąca Mei i postacie podobnego wzrostu
@@ -6200,6 +6184,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po #2173 i #2180. Następna porcja z bryłami (ozdoby P3a3-c) musi najpierw odchudzić istniejące.
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
+- 29.12, decyzja użytkownika: „zwiększyć limit siatki, aby przeszły”. Bez odchudzania; limit podnosi porcja p3a3-c po pomiarze, granice w decyzje.md.
 
 ### G-2223 Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
 - Ważność: S4 · Zasięg: look=full,elewacje; oko 333,5; 0,95; -84,3
@@ -6279,24 +6264,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/sim
 
-### G-2236 Wróg ogłuszony na ziemi po powaleniu i obudzony sunie bokiem ok. 1 m
-- Ważność: S3 · Zasięg: poseKnockdown (knockdown-clips.ts:141), Hebi, korpo, Seki
-- Opis: Kontrola #2183: 25 cm na klatkę przez ok. 0,5 s (przed #2183 30-34). laidX odejmuje się dwa razy, bo applyPose w animateKnockout wyzerował już body.x; unlayTakedown robi to przed pozą. Test dopuszcza 30 cm i mierzy samą głowę.
-- Status: potwierdzone
-- Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2237 Zabity w pierwszej sekundzie wstawania przeskakuje biodrami w jednej klatce
-- Ważność: S3 · Zasięg: wstawanie po ogłuszeniu, drugie powalenie w 2,5-3,3 s leżenia
-- Opis: Kontrola #2183: 0,4 s wstawania Seki 74 cm, Hebi 86 (przed 82); drugie powalenie 86 i 66 cm (przed 81 i 63). Późno we wstawaniu 17-22 cm.
-- Status: potwierdzone
-- Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2238 Skóra przebija przez spodnie Hebi: pomarańczowe plamki
-- Ważność: S3 · Zasięg: gangerzy Hebi w ruchu, widoczne z kilku metrów
-- Opis: Kontrola #2183: 1786 pikseli w 26 klatkach, tak samo przed zmianą (1771). Dziury w teksturze spodni to 0,4 % powierzchni; podobne do G-2196 i może do G-2020.
-- Status: potwierdzone
-- Pakiet właściciela: packages/engine/src/renderer
-
 ### G-2239 Duszenie: ciało 5-6 cm nad ziemią, przy upadku na twarz dłoń 20-33 cm w ziemi
 - Ważność: S4 · Zasięg: chwyt i duszenie z tyłu
 - Opis: Kontrola #2183; istniało przed zmianą (7,8 cm u Hebi). Poza dłoni wymaga zgody użytkownika.
@@ -6308,6 +6275,83 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola #2183: usunięcie (1 - crouchShown) i s.onFeet z wagi nie psuje testów; dopisać, zanim płoza wejdzie do gry. Generator podniesień dodaje poprawkę do poprzedniej wartości i u Goro (woken) nie dochodzi do końca: 65 zamiast 72 mm.
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2241 Hologram karpia przyspiesza skokiem przy oderwaniu od rzeźby
+- Ważność: S4 · Zasięg: goneBy w renderer/koi-carp/carp-flight.ts, 2,6 s przelotu
+- Opis: Prędkość zmienia się z 1,65 na 3,3 m/s w jednej chwili. q*q/2 zamiast q*q*(1-q/2) usuwa skok przy tej samej drodze, ale zmienia przelot, który użytkownik przyjął 29.12, więc tylko z filmem.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2242 Koszule i spodnie trzech postaci z generatora przenikają w biegu ponad limit
+- Ważność: S4 · Zasięg: Oyaji 0,94 cm, przechodzień tlum-tega 1,0 cm i 6,84 cm2, Sachiko 4,05 cm2 widocznej skóry; ubrania z generatora, jeszcze nie w grze
+- Opis: Cztery porażki tools/blender/garments/test/test_garments.py na main (831e46873), odtworzone przez kontrolę #2185. Test nie działa w CI, bo wymaga scipy (G-2111). Od kiedy pada, nie ustalono.
+- Status: potwierdzone
+- Pakiet właściciela: tools/blender
+- Test przyjęcia: test_garments.py zielony na main
+
+### G-2243 Test budowy ubrań trwa minutę i psuje bazę mutacji
+- Ważność: S4 · Zasięg: tools/blender/garments/test/test_built.py, whole-figure.test.ts z SEKI_GLOWA, listy adr0132-e4-kroje i adr0132-e6-kroje
+- Opis: Po E6 trwa 54-64 s zamiast 8-10 s, więc przez vitest przekracza limit 20 s, a lokalne mutacje kończą bazę wynikiem limit. Rozbić test albo podać mu gotowy plik. Przy okazji testy cząstkowe dla: ROUNDS, LEAST, FINE, barwy odblasku okularów, ahead w apron.py, dopisywania barwy drzazg w atlas.py, przesunięcia kieszeni w chains.py i pustej miny w whole.py (Out.moved).
+- Status: potwierdzone
+- Pakiet właściciela: tools/blender
+
+### G-2244 Blask rurek karpia Neon Koi widać przez sufit baru
+- Ważność: S4 · Zasięg: wnętrze baru Neon Koi, tylko z ?look=full
+- Opis: buildCarp() w prop-views.ts dodaje rurki do warstwy blasku na stałe, a updateGlow() ocenia zasłonięcie tylko dla szyldu (ta sama klasa co G-100). Kontrola #2186 zmierzyła do 17 poziomów z 255 na suficie.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2245 Rozjaśnione łuski karpia Neon Koi po przeskoku zegara
+- Ważność: S4 · Zasięg: ?look=full, najwyżej ok. 17 s
+- Opis: wave() w koi-carp.ts wraca przed przemalowaniem blachy, gdy f.t > 0,5. Skok z trwającej fali prosto w lot (przycięcie klatki, powrót gracza z ponad 170 m) zostawia blask do końca lotu. Zmierzone przez kontrolę #2186. Przy okazji test „goes through no house” w koi-carp-flight.test.ts niczego nie mierzy, bo ryba płynie nad okapami; prawdziwy odstęp 1,06 m od ścian.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2246 Lista siatek warstwy blasku rośnie po każdym zdjęciu szyldu
+- Ważność: S4 · Zasięg: nowa gra i wczytanie, wszystkie szyldy
+- Opis: PropViews.despawn nie wywołuje removeIncludedOnlyMesh; na main lista ma 29, 30, 31, 32, 33 wpisy po pięciu cyklach clear(). Zmierzone przez kontrolę #2186, usterka sprzed niej.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2247 Ogłuszony znowu tuż po obudzeniu przeskakuje przy drugim obudzeniu
+- Ważność: S4 · Zasięg: ogłuszony ok. 1 s po obudzeniu i obudzony po 0,4-0,5 s, rzadkie
+- Opis: Biodra 33-51 cm w jednej klatce: poseRise w takedown-clips.ts liczy czas wstawania od pierwszego obudzenia, a zegar biegnie dalej, gdy postać leży. Zmierzone przez obie kontrole #2187; w symulacji wstającego nie da się obezwładnić, więc droga w grze nieznaleziona. Zlecone razem z G-2193.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- 29.12, #2190: biodra po ponownym obudzeniu do 70 cm w klatce przed zmianą, do 7,8 cm po niej (pomiar autora); test lying-jump pilnuje 7,5 cm na swojej obsadzie.
+
+### G-2248 Część testów na GitHubie kończy się tuż przed limitem 20 minut
+- Ważność: S3 · Zasięg: CI, część 6 z 8 (packages/engine/test/arm-clip.test.ts 377-643 s w jednym pliku)
+- Opis: 29.12: #2189 przerwany po 20 min 18 s, brakowało 3 z 257 plików; ten sam zestaw na main trwał 18,5 min, zwykle 9-15. Maszyny GitHuba różnią się ok. 1,6 raza. Podzielić arm-clip na kilka plików i skrócić go bez utraty przypadków; sprawdzić, czy najdłuższe pliki startują pierwsze.
+- Status: potwierdzone
+- Pakiet właściciela: tools, packages/engine
+- Test przyjęcia: najdłuższy plik testów najwyżej 180 s na GitHubie, żadna część ponad 15 min na wolnej maszynie
+- 29.12: kontrola #2189 ustaliła, że brakowało jednego pliku, traffic-junction-drive.test.ts (207 s na main), nie trzech.
+
+### G-2249 Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
+- Ważność: S3 · Zasięg: marsz i jazda po Krakowskim, najdłuższe klatki po #2189 (201 ms pracy na maszynie bez karty)
+- Opis: Po #2189 najdłuższą klatkę daje tworzenie kilku postaci naraz (buildCivilian, buildGanger, skinCharacter): rozłożyć na klatki. Zostają też bufory mebli ulic 381 MB. Bez testu: zapas miejsc w FleetBuffers liczony z największego auta (z średniego tylko częstszy układ od nowa).
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2250 Długa spódnica i laska Ume wracają, gdy wstająca jest jeszcze na czworakach
+- Ważność: S4 · Zasięg: Ume wstaje po ogłuszeniu, ok. 1 s
+- Opis: Spódnica sterczy wtedy poziomo za nią, a laska stoi obok ręki (offFeet w model-dress.ts). Widać w filmie do G-2193, tak samo przed poprawką ręki.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2251 Ogłuszony po powaleniu leży na plecach z dłońmi wysoko nad ziemią
+- Ważność: S4 · Zasięg: ogłuszenie osoby już powalonej na plecy
+- Opis: Dłonie wiszą 21-51 cm nad ziemią (Goro 51 i 39, Seki 40 i 31, Hina 29 i 23). Znalezione w kontroli #2190, sprzed tej zmiany. Zmiana pozy rąk wymaga zgody użytkownika.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2252 Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
+- Ważność: S3 · Zasięg: wstawanie po ogłuszeniu (klip gettingUp) i po powaleniu (standUp), wszystkie postacie
+- Opis: Pytanie użytkownika 29.12. Palce działają: klip gettingUp ma w fazie podparcia palce na 0 % (proste, jak przy dłoni płasko na ziemi), ale nadgarstek zgięty tylko 1-49 stopni zamiast ok. 90, więc dłoń zwisa w dół. Import zgięcie nadgarstka przenosi (hardLanding do 89, dodgeRoll do 93 stopni), czyli brak jest najpewniej w samym klipie; pliku źródłowego nie sprawdzono, bo nie ma go w kontenerze. standUp: najwyżej 56 stopni. Kierunek: gdy dłoń niesie ciężar na ziemi, kładzie się płasko, nadgarstek się zgina, palce lekko ugięte. Ten sam ruch powinien zdjąć 4,5 cm prawej dłoni w ziemi przy zwykłym wstawaniu (G-2193). Zmienia ruch rąk: zgoda użytkownika i film przed scaleniem.
+- Status: zablokowane
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: dłoń niosąca ciężar leży płasko do 15 stopni od gruntu, nadgarstek do 90 stopni, bez skoku, 39 postaci
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

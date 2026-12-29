@@ -62,7 +62,7 @@ Płaszcz (`--ubrania koszula,spodnie,plaszcz`) jest próbny i zamknięty decyzj�
 ## Cała postać (E4)
 1. `head.py --card … --hair A --out glowa.vrm`, potem `garmentbuild.py --ubrania koszula,buty,spodnie,fartuch --baza glowa.vrm --cale --out postac.vrm` (razem ok. 30 s). Kroki i moduły: `tools/blender/garments/README.md`, „Cała postać”.
 2. Obejrzyj w podglądzie szyję od przodu i od tyłu, dłoń z boku i z telefonem, buty od spodu i w siadzie. Porównuj z dzisiejszym plikiem (`--dzis`).
-3. `python3 -I tools/blender/garments/test/test_whole.py` (ok. 3 min) i `test_built.py` obok. Gdy zmienił się kształt, `--zapisz` odnawia mały plik testu silnika, potem `pnpm exec vitest run packages/engine/test/whole-figure.test.ts`.
+3. `python3 -I tools/blender/garments/test/test_whole.py` (ok. 3 min) i `test_built.py` obok. Gdy zmienił się kształt, `--zapisz` odnawia plik testu silnika (cały Mori z obrazkiem, 1,45 MiB), potem `pnpm exec vitest run packages/engine/test/whole-figure.test.ts packages/engine/test/whole-figure-look.test.ts`.
 
 ## Podgląd w stylu gry i raport liczbowy (E2b)
 1. `pnpm podglad:postac <plik.vrm|klucz obsady> --out <scratchpad>/<zadanie>-podglad` (ok. 10–20 s): sześć ujęć w prawdziwym rendererze gry i `raport.json`. Pozostałe arkusze: `--arkusze obrot,pozy,miny,rozmowa,odleglosci,szereg`, dziś i nowy obok siebie `--dzis mori`, do ośmiu ciał w jednej skali `--ciala a.vrm,b.vrm`. Opis: `tools/character-preview/README.md`.

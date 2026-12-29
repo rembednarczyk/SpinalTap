@@ -11,7 +11,7 @@ import { VertexRoom } from "./vertex-room";
 export interface Laid {
   readonly transform: Transform;
   pair: Pair | null;
-  /** First vertex of its near geometry in the shared buffers, the far one follows it; null without a place in them. */
+  /** First vertex of its near geometry in the shared buffers, the far one follows it; null without a place in them (out of reach). */
   offset: number | null;
   /** What was drawn last frame; a parked car is written only when this changes. */
   shown: "high" | "near" | "far" | "none";
@@ -20,10 +20,20 @@ export interface Laid {
 }
 
 /**
- * A fleet of this many cars or more is laid out with room for so many more of its largest (G-2148): one that comes is
- * written into it. A smaller one is laid out again faster than a frame notices.
+ * A fleet is laid out with room for so many more of its largest, or for this share of what it holds when that is more
+ * (G-2148): one that comes into reach is written into it. The share is for a walk from an open place into a street parked
+ * full (58 to 77 cars in reach, G-2042).
  */
-export const SPARE = { from: 16, cars: 8 } as const;
+export const SPARE = { cars: 8, share: 0.5 } as const;
+
+/** Where the camera is (ground plane). */
+export interface Eye {
+  readonly x: number;
+  readonly z: number;
+}
+
+/** Whether a car is near enough to be drawn: only those have a place in the buffers (G-2042). */
+const inReach = ({ transform: { position: p } }: Laid, eye: Eye, reach: number): boolean => Math.hypot(p.x - eye.x, p.z - eye.z) <= reach;
 
 const sizeOf = (p: Pair): number => p.near.vertexCount + p.far.vertexCount;
 
@@ -32,9 +42,10 @@ export const placeOf = (offset: number, pair: Pair, shown: "near" | "far"): read
   shown === "near" ? [offset, pair.near.vertexCount] : [offset + pair.near.vertexCount, pair.far.vertexCount];
 
 /**
- * The buffers of a fleet's shared mesh: every car a place in them, its near and its far geometry. A car that comes takes a
- * free place and one that goes gives its back (G-2148: the whole city's 680 were laid out again each time, 0.3 to 1 s of
- * one frame); all are laid out anew only when their looks change or no place is left.
+ * The buffers of a fleet's shared mesh: every car near enough to be drawn a place in them, its near and its far geometry
+ * (the whole city's 680 held some 200 MB, G-2042). A car that comes takes a free place and one that goes gives its back
+ * (G-2148: all were laid out again each time, 0.3 to 1 s of one frame); they are laid out anew only when their looks change
+ * or no place is left.
  */
 export class FleetBuffers {
   positions = new Float32Array(0);
@@ -49,8 +60,8 @@ export class FleetBuffers {
    */
   readonly owed = { vertices: new VertexRanges(), colors: new VertexRanges(), uvs: new VertexRanges(), triangles: new ShownTriangles() };
 
-  /** Lays out the buffers for `cars` anew, on the mesh `meshOf` gives; not asked for with nothing to lay out. */
-  lay(cars: readonly Laid[], meshOf: () => Mesh): void {
+  /** Lays out the buffers anew for those of `cars` within `reach` of `eye`, on the mesh `meshOf` gives; not asked for with nothing to lay out. */
+  lay(cars: readonly Laid[], eye: Eye, reach: number, meshOf: () => Mesh): void {
     this.owed.vertices.clear();
     this.owed.colors.clear();
     this.owed.uvs.clear();
@@ -58,14 +69,15 @@ export class FleetBuffers {
     let largest = 0;
     let count = 0;
     for (const m of cars) {
-      m.offset = m.pair ? used : null;
+      m.offset = null;
       m.shown = "none";
-      if (!m.pair) continue;
+      if (!m.pair || !inReach(m, eye, reach)) continue;
+      m.offset = used;
       used += sizeOf(m.pair);
       largest = Math.max(largest, sizeOf(m.pair));
       count++;
     }
-    const spare = count >= SPARE.from ? SPARE.cars * largest : 0;
+    const spare = Math.max(SPARE.cars, Math.ceil(count * SPARE.share)) * largest;
     const total = used + spare;
     this.room.reset(used, spare);
     this.owed.triangles.relay(total);
@@ -82,8 +94,25 @@ export class FleetBuffers {
     mesh.setVerticesData(VertexBuffer.ColorKind, this.colors, true, 4);
   }
 
+  /**
+   * Gives the cars that came within `reach` of `eye` places among the others; false when there is none for one (then all are
+   * to be laid out). A car that went out of it keeps its own till another needs it, so one on the edge is not written each time.
+   */
+  seat(cars: ReadonlyMap<unknown, Laid>, eye: Eye, reach: number): boolean {
+    for (const m of cars.values()) {
+      if (m.offset !== null || !inReach(m, eye, reach) || this.fit(m)) continue;
+      for (const far of cars.values()) {
+        if (inReach(far, eye, reach)) continue;
+        this.leave(far);
+        far.shown = "none";
+      }
+      if (!this.fit(m)) return false;
+    }
+    return true;
+  }
+
   /** Gives a car that came a place among the others; false where none is left for it. One without a look waits for it without a place. */
-  fit(m: Laid): boolean {
+  private fit(m: Laid): boolean {
     if (!m.pair) return true;
     const count = sizeOf(m.pair);
     const at = this.room.take(count);

@@ -10,8 +10,7 @@ Glitche w naprawie i w PR (3):
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 
-Glitche S1–S2 zgłoszone i potwierdzone (2):
-- G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
+Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
 
 Backlog „Następne”:
@@ -101,7 +100,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (955: ID · ważność · status · pakiet · tytuł)
+## Glitche (961: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -954,12 +953,11 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2002 · S3 · częściowo · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
 - G-2004 · S4 · potwierdzone · ui, app · „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak ś…
 - G-2008 · S4 · częściowo · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
-- G-2020 · S3 · zgłoszone · engine · Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - G-2021 · S4 · zgłoszone · ui · Drobiazgi po zmianie klawisza radia i Entera w oknach
 - G-2039 · S3 · zgłoszone · packages/engine · Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
 - G-2040 · S4 · zgłoszone · packages/engine · Test pamięci tekstur i limity ADR-0076 liczą mipmapy, których gra nie tworzy
 - G-2041 · S4 · zgłoszone · packages/engine · Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
-- G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
+- G-2042 · S2 · częściowo · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
 - G-2053 · S4 · częściowo · tools/test-time, packages/sim (testy) · Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
 - G-2054 · S3 · zgłoszone · packages/engine/src/renderer/clips · Klip postoju idleM3 zgina postać i odwraca głowę
 - G-2055 · S3 · zgłoszone · packages/engine/src/renderer/clips · Ogłuszenie bez ciosu w toku szarpie stawami
@@ -1015,14 +1013,12 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2187 · S4 · zgłoszone · packages/sim · Zwykły ruch zahacza nadwoziem o bryły na Dolnej Panny Marii i Cichej
 - G-2189 · S4 · zgłoszone · packages/engine · Figury z oplotem ubrań wczytują się dłużej: pomiar ubrania przy każdym pliku
 - G-2192 · S4 · zgłoszone · packages/sim · Seki przesunięta obok końca cienkiej ściany, gdy środek mija go o 2,5 cm
-- G-2193 · S3 · zgłoszone · packages/engine · Skóra leżącego po upadku na twarz do 8,8 cm w ziemi
+- G-2193 · S3 · częściowo · packages/engine · Skóra leżącego po upadku na twarz do 8,8 cm w ziemi
 - G-2196 · S4 · zgłoszone · packages/engine · Skóra Moriego przebija spodnie na kolanie leżącego
 - G-2198 · S4 · zgłoszone · packages/engine · Plecak grafitowy Nao w słońcu wygląda na jasnoszary
 - G-2199 · S4 · zgłoszone · packages/engine · Włosy w biegu chowają się pod plecak
 - G-2201 · S4 · zgłoszone · engine · Bufory nienoszonych wersji plecaka zostają do końca sceny
-- G-2202 · S3 · potwierdzone · packages/sim · Radiowóz na punkcie zawracania opiera się o stojącą Seki i czeka, aż odejdzie
-- G-2203 · S3 · potwierdzone · packages/sim · Radiowóz nie dojeżdża na wezwanie na Słowikowskiego (trasa 82, S 20)
-- G-2204 · S3 · potwierdzone · packages/sim · Strażnik miejsca przy pasach nie zna płotów; trasa 128 Bajkowskiego S 0-6 obrys…
+- G-2203 · S3 · częściowo · packages/sim · Radiowóz nie dojeżdża na wezwanie na Słowikowskiego (trasa 82, S 20)
 - G-2205 · S4 · potwierdzone · packages/engine · Długość upadku stojącego po strzale z tyłu skacze o 0,8 s przy milimetrach różn…
 - G-2207 · S4 · zgłoszone · packages/app · Okno, które pada przy otwieraniu z przechwyconą myszą, zostawia menu pauzy zami…
 - G-2208 · S4 · zgłoszone · packages/ui · Stale padające menu pauzy jest nieosiągalne
@@ -1052,11 +1048,20 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2233 · S4 · potwierdzone · packages/sim · Kapucyńska S 20: zawracający radiowóz zahacza słupek, gdy Seki stoi przy punkcie
 - G-2234 · S3 · potwierdzone · packages/sim · Radiowóz objeżdża Seki u zbiegu Słowikowskiego i Szkolnej i wjeżdża w bryłę
 - G-2235 · S3 · potwierdzone · packages/sim · Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
-- G-2236 · S3 · potwierdzone · packages/engine/src/renderer/clips · Wróg ogłuszony na ziemi po powaleniu i obudzony sunie bokiem ok. 1 m
-- G-2237 · S3 · potwierdzone · packages/engine/src/renderer/clips · Zabity w pierwszej sekundzie wstawania przeskakuje biodrami w jednej klatce
-- G-2238 · S3 · potwierdzone · packages/engine/src/renderer · Skóra przebija przez spodnie Hebi: pomarańczowe plamki
 - G-2239 · S4 · potwierdzone · packages/engine/src/renderer/clips · Duszenie: ciało 5-6 cm nad ziemią, przy upadku na twarz dłoń 20-33 cm w ziemi
 - G-2240 · S4 · potwierdzone · packages/engine/src/renderer/clips · Płoza: brak testu kucania i wstania z ziemi, LYING_LIFTS Goro 7 mm obok
+- G-2241 · S4 · zgłoszone · packages/engine · Hologram karpia przyspiesza skokiem przy oderwaniu od rzeźby
+- G-2242 · S4 · potwierdzone · tools/blender · Koszule i spodnie trzech postaci z generatora przenikają w biegu ponad limit
+- G-2243 · S4 · potwierdzone · tools/blender · Test budowy ubrań trwa minutę i psuje bazę mutacji
+- G-2244 · S4 · potwierdzone · packages/engine · Blask rurek karpia Neon Koi widać przez sufit baru
+- G-2245 · S4 · potwierdzone · packages/engine · Rozjaśnione łuski karpia Neon Koi po przeskoku zegara
+- G-2246 · S4 · potwierdzone · packages/engine · Lista siatek warstwy blasku rośnie po każdym zdjęciu szyldu
+- G-2247 · S4 · zgłoszone · packages/engine · Ogłuszony znowu tuż po obudzeniu przeskakuje przy drugim obudzeniu
+- G-2248 · S3 · potwierdzone · tools, packages/engine · Część testów na GitHubie kończy się tuż przed limitem 20 minut
+- G-2249 · S3 · potwierdzone · packages/engine · Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
+- G-2250 · S4 · potwierdzone · packages/engine · Długa spódnica i laska Ume wracają, gdy wstająca jest jeszcze na czworakach
+- G-2251 · S4 · potwierdzone · packages/engine · Ogłuszony po powaleniu leży na plecach z dłońmi wysoko nad ziemią
+- G-2252 · S3 · zablokowane · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

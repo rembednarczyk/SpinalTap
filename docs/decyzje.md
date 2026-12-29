@@ -824,6 +824,18 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 
 **Karp nad Neon Koi (użytkownik, 28.12):** „Ryba neon koi: wariant A, a z niego co jakiś czas "wypływa" w stronę deptaku hologramowa ryba”, po trzech szkicach w scenie gry. Wariant A to rzeźba z blachy i neonu; hologram odrywa się od niej, płynie nad deptak i rozprasza się (ADR-0143 P4). Patronka i akwarium czekają na osobną odpowiedź.
 
+**Przelot karpia przyjęty (użytkownik, 29.12):** „Tak, scalamy karpia po tych poprawkach”, po filmach z deptaka i z dachu kliniki (ocena obrazu 8/8/8/7/8). Poprawki przed scaleniem: blada głowa przy zwrocie, wyraźniejsze linie na ciele, domknięty koniec pyska rzeźby.
+
+**Ręka leżącego po ogłuszeniu (użytkownik, 29.12):** „Tak unieś rękę”, na propozycję, by unieść rękę tylko w leżeniu po ogłuszeniu i na początku wstawania, tak żeby dłoń nie wchodziła w ziemię (G-2193). Chód, bieg i walka bez zmian; film przed scaleniem. Zgoda nie obejmuje innych póz rąk (G-2054, G-2055, G-2174, G-2179).
+
+**Zdobienia i limit siatki (użytkownik, 29.12):** „3. Zdobienia: zwiększyć limit siatki, aby przeszły”. Pola sieci, kartusz z koziołkiem i sztuki detalu wchodzą w porcji p3a3-c, kartusz nie idzie do P4, istniejących frontów nie odchudza się przed nią (G-2222). Limit 14 frontów w `facade2077.test.ts` podnosi autor porcji po pomiarze: zmierzona wartość plus najwyżej 5 %, bez pytania do 45 000 wierzchołków (dziś 36 000), 22 500 trójkątów (18 000), 3200 w wersji telefonu i na dom (2500). Limit miasta 2,5 mln wierzchołków i 2 % światła na froncie bez zmian.
+
+**Ręka ogłuszonego po filmie i dłoń zabitego (użytkownik, 29.12):** „Tak” na pytanie, czy scalić rękę ogłuszonego (#2190) po zielonej kontroli i testach oraz czy tak samo unieść dłoń zabitego, który osuwa się jak ogłuszony (do 8,8 cm w ziemi). Druga część osobną zmianą. Pozostałe śmierci i prawa dłoń przy zwykłym wstawaniu (do 4,5 cm) bez zgody na zmianę (G-2193).
+
+**Dłonie zabitego w chwycie (użytkownik, 29.12):** „Tak” na pytanie, czy poprawić je tak samo, razem z dłonią zabitego osuwającego się jak ogłuszony (dziś w upadku do 33 cm w ziemi). Sam chwyt i cios bez zmian (G-2193).
+
+**Plan po pomiarze pełnej mocy na telefonie (użytkownik, 29.12):** „Zgoda, dobry plan”. Rynek z `look=full`: 46,4 ms na klatkę, cel 33. Najpierw kreska malowana taniej z tym samym obrazem, trzecia klatka w locie tylko tam, gdzie pomaga, i pomiar części wyglądu; ta praca idzie przed ścianami nadbudów. Mniej pikseli z wyostrzaniem zmienia obraz, więc wraca do użytkownika ze zdjęciami. Do tego czasu nowy wygląd nie wchodzi domyślnie (ADR-0079, siódmy pomiar).
+
 **Patronka na klinice (użytkownik, 28.12):** „Patronka - do przerobienia na mniej bajkową (bardziej jak postać z gry) i z modyfikacjami w ciele”, po pierwszych szkicach (płaskorzeźba i hologram). Nowe szkice bierze się z postaci i modyfikacji generatora (ADR-0132, katalog K1), w proporcjach i kresce postaci gry; budowa po wyborze użytkownika.
 
 **Akwarium i szyld Neon Koi (użytkownik, 28.12):** „Akwarium jaśniejsze, oraz trzeba podnieść szyld "Neon Koi" i najlepiej dopasować go wizualnie”, po szkicu akwarium. Akwarium w trzech oknach wchodzi do budowy, jaśniejsze niż na szkicu i z turkusowym odbiciem na mokrym bruku. Szyld ma wisieć nad oknami, żeby nie zasłaniał akwarium, i pasować do karpia z blachy i neonu (ADR-0143 P4).

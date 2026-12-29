@@ -1,6 +1,7 @@
 import type { CharacterRig } from "./character-rig";
 import { crouchOffset } from "./character-animation";
-import { poseRise, stopRise, unlayTakedown } from "./clips/takedown-clips";
+import { unlay } from "./clips/lay-frame";
+import { poseRise, stopRise } from "./clips/takedown-clips";
 import { smooth } from "./character-poses";
 import { raiseLying } from "./clips/lying-lift";
 import { turnToes } from "./toes-up";
@@ -132,7 +133,7 @@ export const settleKnockout = (rig: CharacterRig, unconscious: boolean, shoulder
  * Nothing happens to a conscious rig at rest.
  */
 export const animateKnockout = (rig: CharacterRig, dt: number, unconscious: boolean, shoulder: Shoulder | null): void => {
-  unlayTakedown(rig);
+  unlay(rig);
   const before = rig.knockout;
   const k = unconscious ? Math.min(1, rig.knockout + dt / KNOCKOUT_FALL) : Math.max(0, rig.knockout - dt / KNOCKOUT_RISE);
   rig.knockout = k;

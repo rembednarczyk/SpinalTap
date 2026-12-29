@@ -1,7 +1,9 @@
 import { MELEE_KNOCKDOWN } from "@seki/core";
-import { type AbstractMesh, Vector3 } from "../src/babylon";
+import { type AbstractMesh, Vector3, VertexBuffer } from "../src/babylon";
 import { startStagger } from "../src/renderer/characters";
 import { type armScene, worldOf } from "./arm-scene";
+import { posesOf } from "./cloth-left";
+import { weightsOf } from "./weights-of";
 
 /* Where the skin of a figure on the ground and getting up off it is, told on the skinned meshes (G-2193, G-2211). */
 
@@ -36,6 +38,37 @@ export const lowest = (d: Dressed): { low: number; rest: number; trunk: number; 
   return { low, rest, trunk, boot, of: name };
 };
 
+const HANDS = [LEFT_HAND, /R_(Hand|Thumb|Index|Middle|Ring|Little)/] as const;
+/** Reads how high the lowest of the skin of each hand is now, left and right (m): only the hands are bent, so every frame may be looked at. */
+export const handsOf = (d: Dressed): (() => [number, number]) => {
+  const parts = (d.meshes as AbstractMesh[]).flatMap((m) => {
+    const weights = weightsOf(m);
+    if (!m.skeleton || !weights || m.name.endsWith("-pack")) return [];
+    const [bones, at] = [m.getVerticesData(VertexBuffer.MatricesIndicesKind)!, m.getVerticesData(VertexBuffer.PositionKind)!];
+    const most = (v: number): string => m.skeleton!.bones[bones[[0, 1, 2, 3].reduce((a, k) => (weights[v * 4 + k]! > weights[v * 4 + a]! ? k : a), 0) + v * 4]!]!.name;
+    const of = HANDS.map((hand) => [...new Set(m.getIndices()!)].filter((v) => hand.test(most(v)) && !HANGS.test(most(v))));
+    return of.some((vs) => vs.length > 0) ? [{ m, weights, bones, at, of }] : [];
+  });
+  const [p, q, sum] = [new Vector3(), new Vector3(), new Vector3()];
+  return () => {
+    const low: [number, number] = [Infinity, Infinity];
+    for (const { m, weights, bones, at, of } of parts) {
+      const [poses, world] = [posesOf(m, m.skeleton!), m.computeWorldMatrix(true)];
+      for (const side of [0, 1] as const)
+        for (const v of of[side]!) {
+          p.set(at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!);
+          sum.setAll(0);
+          for (let k = v * 4; k < v * 4 + 4; k++) {
+            const pose = poses[bones[k]!];
+            if (weights[k]! > 0 && pose) sum.addInPlace(Vector3.TransformCoordinatesToRef(p, pose, q).scaleInPlace(weights[k]!));
+          }
+          low[side] = Math.min(low[side], Vector3.TransformCoordinatesToRef(sum, world, q).y);
+        }
+    }
+    return low;
+  };
+};
+
 /** The two ways up: woken after a takedown, off its chest, and after a knockdown, off its back. */
 export const RISES = ["woken", "knocked"] as const;
 export type Rise = (typeof RISES)[number];
@@ -45,7 +78,7 @@ const FRAMES = { woken: [0, 92], knocked: [42, 154] } as const;
 const pelvis = (d: Dressed): number => (worldOf(d.legs[0]![0]!).y + worldOf(d.legs[1]![0]!).y) / 2;
 
 export interface Risen {
-  /** The deepest the skin was in the ground (m, negative in it), all but the left hand and all of it once the clip has the arms (0.25 s in). */
+  /** The deepest the skin was in the ground (m, negative in it), all but the left hand and all of it. */
   readonly rest: number;
   readonly all: number;
   /** The highest the lowest point of it was over the ground once it stands (its last second). */
@@ -87,7 +120,7 @@ export const rising = async (s: Scene, cast: string, way: Rise, every = 2): Prom
     if ((i - from) % every > 0) continue;
     const l = lowest(d);
     if (l.rest < rest) [rest, said] = [l.rest, `${l.of}, frame ${i}`];
-    if (i >= from + 8 && l.low < all) all = l.low;
+    all = Math.min(all, l.low);
     if (i >= to - 30) over = Math.max(over, l.low);
   }
   s.leave(d);
