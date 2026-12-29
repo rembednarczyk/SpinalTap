@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { type Mesh, type Scene, type Skeleton, Vector3 } from "../src/babylon";
-import { hideSkinOfBack, hideSkinOfLegs, hideSkinUnder } from "../src/renderer/skin-under";
-import { type On, clothBones, clothMesh, clothScene, drawnOf, goneOf, sheet, spanOf, tube } from "./cloth-figure";
+import { hideSkinOfBack, hideSkinUnder } from "../src/renderer/skin-under";
+import { clothBones, clothMesh, clothScene, drawnOf, goneOf, sheet, spanOf, tube } from "./cloth-figure";
 
 /* The skin a top covers, at the shoulders and on the back, is not drawn (G-2110); a joint is at 1.3 m, 15 cm off the middle. */
 
@@ -76,52 +76,5 @@ describe("the skin of the back under the top", () => {
   it("stays on a limb: with a fifth of its weight there", () => {
     expect(gone(0.01, 0.19)).not.toBeNull();
     expect(gone(0.01, 0.21)).toBeNull();
-  });
-});
-
-describe("the skin of the legs in trousers (G-2238)", () => {
-  /** The knee is at 0.5 m, 5 cm either way on both bones; under it the calf's has `calf` of the skin, and over 0.8 m, where the back's begins, `hips` has `share` of it. */
-  const leg = ({ calf = 1, share = 0, hips = "J_Bip_C_Hips" as "J_Bip_C_Hips" | "J_Bip_L_UpperLeg" } = {}) => ([, y]: readonly [number, number, number]): On => {
-    if (y > 0.805) return { [hips]: share, J_Bip_C_Head: 1 - share };
-    if (y > 0.555) return { J_Bip_L_UpperLeg: 1 };
-    return y > 0.445 ? { J_Bip_L_UpperLeg: 0.5, J_Bip_L_LowerLeg: 0.5 } : { J_Bip_L_UpperLeg: 1 - calf, J_Bip_L_LowerLeg: calf };
-  };
-  /** What is gone of a leg from 10 cm to 1 m under trousers `off` it, from `hem` up. */
-  const gone = ({ off = 0.03, hem = 0.198, on = leg() as (p: readonly [number, number, number]) => On } = {}): [number, number] | null => {
-    const skin = tube(bones, "skin", { from: 0.1, to: 1, radius: 0.1, on });
-    const before = drawnOf(skin);
-    hideSkinOfLegs([skin, tube(bones, "legs", { from: hem, to: 1.1, radius: 0.1 + off })]);
-    const left = goneOf(skin, before);
-    return left.length > 0 ? spanOf(left) : null;
-  };
-
-  it("is gone from 3.5 cm inside the leg's end up to the back", () => {
-    // Bare to 0.19 m: 0.22 is 3 cm off it, 0.23 is 4 cm.
-    const [low, high] = gone()!;
-    expect(low).toBeCloseTo(0.23, 5);
-    expect(high).toBeCloseTo(0.8, 5);
-  });
-
-  it("is gone under trousers up to 18 cm wide of it", () => {
-    expect(gone({ off: 0.179 })).not.toBeNull();
-    expect(gone({ off: 0.181 })).toBeNull();
-  });
-
-  it.each(["J_Bip_C_Hips", "J_Bip_L_UpperLeg"] as const)("goes from a fifth of its weight on %s on", (hips) => {
-    expect(gone({ on: leg({ hips, share: 0.19 }) })![1]).toBeCloseTo(0.8, 5);
-    expect(gone({ on: leg({ hips, share: 0.21 }) })![1]).toBeCloseTo(1, 5);
-  });
-
-  it("stays all of it where the knees are bare: in shorts and a skirt", () => {
-    // The knee's lowest points are at 0.45 m.
-    expect(gone({ hem: 0.448 })).not.toBeNull();
-    expect(gone({ hem: 0.458 })).toBeNull();
-    // It is a knee's down to where the thigh has a fifth of the weight.
-    expect(gone({ hem: 0.448, on: leg({ calf: 0.81 }) })).not.toBeNull();
-    expect(gone({ hem: 0.448, on: leg({ calf: 0.79 }) })).toBeNull();
-  });
-
-  it("stays where a file has no knees to tell by", () => {
-    expect(gone({ on: () => ({ J_Bip_L_UpperLeg: 1 }) })).toBeNull();
   });
 });

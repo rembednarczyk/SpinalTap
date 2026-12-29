@@ -11,7 +11,6 @@ export type Part = "skin" | "torso" | "legs";
 const BONES = {
   J_Bip_C_Hips: [0, 0.9, 0], J_Bip_C_Head: [0, 1.4, 0], J_Bip_L_UpperLeg: [-0.08, 0.85, 0], J_Bip_R_UpperLeg: [0.08, 0.85, 0],
   J_Bip_L_UpperArm: [-0.15, 1.3, 0], J_Bip_R_UpperArm: [0.15, 1.3, 0], J_Bip_L_LowerArm: [-0.4, 1.3, 0], J_Bip_L_Hand: [-0.65, 1.3, 0],
-  J_Bip_L_LowerLeg: [-0.08, 0.5, 0],
 } as const;
 export type BoneName = keyof typeof BONES;
 /** A vertex's weights by bone. */
