@@ -1,0 +1,1136 @@
+{
+ "opis": "Neon Koi (ADR-0143 P4): ściana i okna akwarium, futryna drzwi, jasność w nocy i w dzień, odbicie wody na bruku, ruch i głębia karpi, zegar, tablica banku, szyld z falą: litery, opaski, karp, światło i miejsce, warunki wyglądu",
+ "testy": [
+  "packages/engine/test/koi-pond.test.ts",
+  "packages/engine/test/koi-sign.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "znak akwarium w binie ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "spot: 0.25,",
+   "zamiana": "spot: 0.125,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "znak akwarium w binie ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "spot: 0.25,",
+   "zamiana": "spot: 0.75,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "okna akwarium ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "panes: 3,",
+   "zamiana": "panes: 2,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "okna akwarium ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "panes: 3,",
+   "zamiana": "panes: 9,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ruch cały do ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "near: 70,",
+   "zamiana": "near: 35,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ruch cały do ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "near: 70,",
+   "zamiana": "near: 210,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "płaska woda od ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "far: 120,",
+   "zamiana": "far: 60,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "płaska woda od ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "far: 120,",
+   "zamiana": "far: 360,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dzień wobec nocy ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "day: 0.65,",
+   "zamiana": "day: 0.325,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dzień wobec nocy ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "day: 0.65,",
+   "zamiana": "day: 1.95,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "najmniejszy karp ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "carp: [1.65, 0.9]",
+   "zamiana": "carp: [0.825, 0.9]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "najmniejszy karp ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "carp: [1.65, 0.9]",
+   "zamiana": "carp: [4.95, 0.9]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rozrzut karpi ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "carp: [1.65, 0.9]",
+   "zamiana": "carp: [1.65, 0.45]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rozrzut karpi ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "carp: [1.65, 0.9]",
+   "zamiana": "carp: [1.65, 2.7]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "karp poza kadr ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "past: 0.8,",
+   "zamiana": "past: 0.4,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "karp poza kadr ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "past: 0.8,",
+   "zamiana": "past: 2.4,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zegar stoi",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "this.seconds += dt;",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zegar idzie bez czasu",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "dt > 0 ? this.facades() : null",
+   "zamiana": "this.facades()",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zegar w kadrze wzorcowym",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "if (!this.stage.options.reference) this.materials.pond.update(figures);",
+   "zamiana": "this.materials.pond.update(figures);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zegar klatek zamiast postaci",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "this.materials.pond.update(figures);",
+   "zamiana": "this.materials.pond.update(dt);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zegar nie podłączony",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "if (!this.stage.options.reference) this.materials.pond.update(figures);",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "nowy materiał bez zegara",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "if (key === \"facade\" && this.cityLook.rooms) this.pond.apply(m);",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "uniform bez warunku wnętrz",
+   "plik": "packages/engine/src/npr/toon-material-factory.ts",
+   "tekst": "look.rooms && p.city === \"facade\" ? [POND_CLOCK]",
+   "zamiana": "p.city === \"facade\" ? [POND_CLOCK]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium pod roletą",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "    closed = false;\n    glow = 1.0;",
+   "zamiana": "    glow = 1.0;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "okno akwarium bez światła w dzień",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "    closed = false;\n    glow = 1.0;",
+   "zamiana": "    closed = false;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "z daleka zwykłe okno",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "if (show <= 0.0 && !pond) return glass.rgb;",
+   "zamiana": "if (show <= 0.0) return glass.rgb;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przejście w zwykłe okno",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "  if (pond) show = 1.0;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez wody w oknie",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "bool pond = front && pondPane(meta, c);",
+   "zamiana": "bool pond = false;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ściana na północ ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/koi-wall.ts",
+   "tekst": "w.nz > 0.9",
+   "zamiana": "w.nz > 0.45",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ściana na północ ×3",
+   "plik": "packages/engine/src/renderer/mapcity/koi-wall.ts",
+   "tekst": "w.nz > 0.9",
+   "zamiana": "w.nz > 2.7",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ściana dłuższa niż ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/koi-wall.ts",
+   "tekst": "w.length > 20;",
+   "zamiana": "w.length > 10;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ściana dłuższa niż ×3",
+   "plik": "packages/engine/src/renderer/mapcity/koi-wall.ts",
+   "tekst": "w.length > 20;",
+   "zamiana": "w.length > 60;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium na każdym domu",
+   "plik": "packages/engine/src/renderer/mapcity/koi-wall.ts",
+   "tekst": "f.b.look >>> 0 === KOI_LOOK && ",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zasięg akwarium dla tablic ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/koi-wall.ts",
+   "tekst": "(POND.panes - 0.1)",
+   "zamiana": "(POND.panes - 0.05)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zasięg akwarium dla tablic ×3",
+   "plik": "packages/engine/src/renderer/mapcity/koi-wall.ts",
+   "tekst": "(POND.panes - 0.1)",
+   "zamiana": "(POND.panes - 0.3)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "tablica banku nad akwarium",
+   "plik": "packages/engine/src/renderer/mapcity/venue-plan.ts",
+   "tekst": "[...doors, [0, pond]]",
+   "zamiana": "doors",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "znak akwarium na każdej ścianie",
+   "plik": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+   "tekst": "pond ? y + (POND.spot",
+   "zamiana": "true ? y + (POND.spot",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "okno banku jako woda",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story-parts.ts",
+   "tekst": "frameWallMeta(fr.f, fr.w, false)",
+   "zamiana": "frameWallMeta(fr.f, fr.w, true)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wsporniki w łukach",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/plan-near.ts",
+   "tekst": "d.family !== \"wave\"",
+   "zamiana": "true",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez wsporników u innych",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/plan-near.ts",
+   "tekst": "d.family !== \"wave\"",
+   "zamiana": "false",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ścięcie zagięcia rurki ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "const MITRE = 1.8;",
+   "zamiana": "const MITRE = 0.9;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ścięcie zagięcia rurki ×3",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "const MITRE = 1.8;",
+   "zamiana": "const MITRE = 5.4;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rząd koralu w teksturze ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "coral: 0.25",
+   "zamiana": "coral: 0.125",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rząd koralu w teksturze ×3",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "coral: 0.25",
+   "zamiana": "coral: 0.75",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rząd różu w teksturze ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "pink: 0.75",
+   "zamiana": "pink: 0.375",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rząd różu w teksturze ×3",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "pink: 0.75",
+   "zamiana": "pink: 2.25",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "znak stali",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "const STEEL = SUPER_MARK;",
+   "zamiana": "const STEEL = 1;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "brzeg rurki ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "off > 0.62",
+   "zamiana": "off > 0.31",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "brzeg rurki ×3",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "off > 0.62",
+   "zamiana": "off > 1.86",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rdzeń rurki ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "off > 0.3 ?",
+   "zamiana": "off > 0.15 ?",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rdzeń rurki ×3",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "off > 0.3 ?",
+   "zamiana": "off > 0.9 ?",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyld na każdym neonie na północ",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "v.label === \"NEON KOI\" && ",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyld też w barze",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": " && v.facing === \"z+\"",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyld lustrzany",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "x: -u, y, z: w",
+   "zamiana": "x: u, y, z: w",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło szyldu ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "range: 11",
+   "zamiana": "range: 5.5",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło szyldu ×3",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "range: 11",
+   "zamiana": "range: 33",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "siła światła szyldu ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "intensity: 0.55",
+   "zamiana": "intensity: 0.275",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "siła światła szyldu ×3",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "intensity: 0.55",
+   "zamiana": "intensity: 1.65",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyld bez znaku światła",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "if (marksScene(materials.cityLook)) new LightMark(mat);",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyld w zwykłym wyglądzie",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "materials.cityLook.rooms && isKoiSign(view)",
+   "zamiana": "isKoiSign(view)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez szyldu z rurek",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "materials.cityLook.rooms && isKoiSign(view)",
+   "zamiana": "false",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyld 30 cm niżej",
+   "plik": "packages/sim/src/content/interiors.ts",
+   "tekst": "neon(6.9, 5.52, 1.5",
+   "zamiana": "neon(6.9, 5.22, 1.5",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyld 15 cm wyżej",
+   "plik": "packages/sim/src/content/interiors.ts",
+   "tekst": "neon(6.9, 5.52, 1.5",
+   "zamiana": "neon(6.9, 5.67, 1.5",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "długość szyldu ×0,5",
+   "plik": "packages/sim/src/content/interiors.ts",
+   "tekst": "v(0.15, 0.72, 7)",
+   "zamiana": "v(0.15, 0.72, 3.5)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "długość szyldu ×3",
+   "plik": "packages/sim/src/content/interiors.ts",
+   "tekst": "v(0.15, 0.72, 7)",
+   "zamiana": "v(0.15, 0.72, 21)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "woda też w oknach pięter",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "bool pond = front && pondPane(meta, c);",
+   "zamiana": "bool pond = pondPane(meta, c);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "karpie stoją",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "mod(t * (0.18 + 0.2 * roll) * way +",
+   "zamiana": "mod(0.0 * (0.18 + 0.2 * roll) * way +",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "karpie płyną wstecz",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "mod(t * (0.18 + 0.2 * roll) * way +",
+   "zamiana": "mod(-t * (0.18 + 0.2 * roll) * way +",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "karpie zwrócone ogonem do przodu",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "* vec2(way, 1.0) / big",
+   "zamiana": "* vec2(-way, 1.0) / big",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "najwolniejszy karp ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "mod(t * (0.18 + 0.2 * roll) * way +",
+   "zamiana": "mod(t * (0.09 + 0.2 * roll) * way +",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "najwolniejszy karp ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "mod(t * (0.18 + 0.2 * roll) * way +",
+   "zamiana": "mod(t * (0.54 + 0.2 * roll) * way +",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rozrzut prędkości karpi ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "mod(t * (0.18 + 0.2 * roll) * way +",
+   "zamiana": "mod(t * (0.18 + 0.1 * roll) * way +",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rozrzut prędkości karpi ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "mod(t * (0.18 + 0.2 * roll) * way +",
+   "zamiana": "mod(t * (0.18 + 0.6 * roll) * way +",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "blacha bez materiału fasady",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "  metal.material = materials.get(\"facade\");\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rurki bez barw w świeceniu",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "  mat.emissiveTexture = tex;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rurki oświetlane sceną",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "  mat.disableLighting = true;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rurki z odrzucaniem tyłu",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "  mat.backFaceCulling = false;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi baru: środek ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "door: { u: 10.8",
+   "zamiana": "door: { u: 5.4",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi baru: środek ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "door: { u: 10.8",
+   "zamiana": "door: { u: 32.4",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi baru: połowa szerokości ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "half: 1.24",
+   "zamiana": "half: 0.62",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi baru: połowa szerokości ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "half: 1.24",
+   "zamiana": "half: 3.72",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi baru: góra ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "top: 1.76",
+   "zamiana": "top: 0.88",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi baru: góra ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "top: 1.76",
+   "zamiana": "top: 5.28",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi baru: środek 2 cm w bok",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "door: { u: 10.8",
+   "zamiana": "door: { u: 10.82",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi baru: góra 2 cm niżej",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "top: 1.76",
+   "zamiana": "top: 1.74",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez ciemnej futryny",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "if (pond && pondDoor(q)) {",
+   "zamiana": "if (false) {",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ciemna futryna na każdej ścianie",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "if (pond && pondDoor(q)) {",
+   "zamiana": "if (pondDoor(q)) {",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "futryna świeci",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "    glow = 0.0;\n    return wall * 0.1",
+   "zamiana": "    return wall * 0.1",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odbicie wody mocniejsze o ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "gain: 0.6",
+   "zamiana": "gain: 0.3",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odbicie wody mocniejsze o ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "gain: 0.6",
+   "zamiana": "gain: 1.8",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odbicie wody: lewy kraniec",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "x: [309.9,",
+   "zamiana": "x: [310.4,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odbicie wody: prawy kraniec",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "325.7]",
+   "zamiana": "325.2]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odbicie wody: dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "y: [1,",
+   "zamiana": "y: [1.3,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odbicie wody: góra",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "4.1], gain",
+   "zamiana": "3.8], gain",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odbicie wody: płaszczyzna ściany",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "z: -94, y",
+   "zamiana": "z: -93, y",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odbicie wody: grubość ściany ×0,5",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "), 0.8);",
+   "zamiana": "), 0.4);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odbicie wody: grubość ściany ×3",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "), 0.8);",
+   "zamiana": "), 2.4);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odbicie wody: turkus od ×0,5",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "smoothstep(0.2, 0.6, 1.0 - c.r",
+   "zamiana": "smoothstep(0.1, 0.6, 1.0 - c.r",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odbicie wody: turkus od ×3",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "smoothstep(0.2, 0.6, 1.0 - c.r",
+   "zamiana": "smoothstep(0.6, 0.6, 1.0 - c.r",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odbicie wody: turkus cały od ×0,5",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "0.6, 1.0 - c.r",
+   "zamiana": "0.3, 1.0 - c.r",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odbicie wody: turkus cały od ×3",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "0.6, 1.0 - c.r",
+   "zamiana": "1.8, 1.0 - c.r",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odbicie wody nie podłączone",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "    seen *= 1.0 + pondGain(p + r * hit, seen) * sky.a;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odbicie wody w miejscu bruku, nie okna",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "pondGain(p + r * hit, seen)",
+   "zamiana": "pondGain(p, seen)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odbicie wody mocniejsze też w dzień",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "pondGain(p + r * hit, seen) * sky.a",
+   "zamiana": "pondGain(p + r * hit, seen)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "płetwa: czubek ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "(0.105 - p.y) * 1.1",
+   "zamiana": "(0.0525 - p.y) * 1.1",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "płetwa: czubek ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "(0.105 - p.y) * 1.1",
+   "zamiana": "(0.315 - p.y) * 1.1",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "płetwa: rozwarcie ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "(0.105 - p.y) * 1.1",
+   "zamiana": "(0.105 - p.y) * 0.55",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "płetwa: rozwarcie ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "(0.105 - p.y) * 1.1",
+   "zamiana": "(0.105 - p.y) * 3.3",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bąble ×0,5",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "length(one) - 0.029",
+   "zamiana": "length(one) - 0.0145",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bąble ×3",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "length(one) - 0.029",
+   "zamiana": "length(one) - 0.087",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bąble ×0,8 (dawne 0,022 m)",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "length(one) - 0.029",
+   "zamiana": "length(one) - 0.022",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "karpie bez rozstawu",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "(n + 0.35 * roll) * lap / 7.0",
+   "zamiana": "(0.35 * roll) * lap / 7.0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ryby bez głębi przy skosie",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "q + s * z - vec2(x, y)",
+   "zamiana": "q - vec2(x, y)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "woda bez skosu patrzenia",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "0.5 * (pane.xy + pane.zw), s, pane.zw - pane.xy",
+   "zamiana": "0.5 * (pane.xy + pane.zw), vec2(0.0), pane.zw - pane.xy",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zegar akwarium bez wnętrz",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "new PondClock(() => (this.cityLook.rooms ? (this.materials.get(\"facade\") ?? null) : null))",
+   "zamiana": "new PondClock(() => this.materials.get(\"facade\") ?? null)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rurka liter ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "letter: 0.039",
+   "zamiana": "letter: 0.0195",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rurka liter ×3",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "letter: 0.039",
+   "zamiana": "letter: 0.117",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rurka fali ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "crest: 0.012",
+   "zamiana": "crest: 0.006",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rurka fali ×3",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "crest: 0.012",
+   "zamiana": "crest: 0.036",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rurka grzbietu karpia ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "back: 0.019",
+   "zamiana": "back: 0.0095",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rurka grzbietu karpia ×3",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "back: 0.019",
+   "zamiana": "back: 0.057",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rurka brzucha karpia ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "belly: 0.014",
+   "zamiana": "belly: 0.007",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rurka brzucha karpia ×3",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "belly: 0.014",
+   "zamiana": "belly: 0.042",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "opaska liter ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "letter: 0.085",
+   "zamiana": "letter: 0.0425",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "opaska liter ×3",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "letter: 0.085",
+   "zamiana": "letter: 0.255",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "opaska karpia ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "carp: 0.05",
+   "zamiana": "carp: 0.025",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "opaska karpia ×3",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "carp: 0.05",
+   "zamiana": "carp: 0.15",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "najwyżej ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "const HIGH = 0.395;",
+   "zamiana": "const HIGH = 0.1975;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "najwyżej ×3",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "const HIGH = 0.395;",
+   "zamiana": "const HIGH = 1.185;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odstęp liter ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "const GAP = 0.26;",
+   "zamiana": "const GAP = 0.13;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odstęp liter ×3",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "const GAP = 0.26;",
+   "zamiana": "const GAP = 0.78;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odstęp słów ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "const WORDS = 0.68;",
+   "zamiana": "const WORDS = 0.34;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odstęp słów ×3",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "const WORDS = 0.68;",
+   "zamiana": "const WORDS = 2.04;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odstęp słów jak dawniej",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "const WORDS = 0.68;",
+   "zamiana": "const WORDS = 0.52;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wysokość liter ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "+ 0.043, 0.505, 0.36",
+   "zamiana": "+ 0.043, 0.2525, 0.36",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wysokość liter ×3",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "+ 0.043, 0.505, 0.36",
+   "zamiana": "+ 0.043, 1.515, 0.36",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "fala: wysokość ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "0.045 * Math.cos",
+   "zamiana": "0.0225 * Math.cos",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "fala: wysokość ×3",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "0.045 * Math.cos",
+   "zamiana": "0.135 * Math.cos",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "fala: ile grzbietów ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "* Math.PI * 1.5)",
+   "zamiana": "* Math.PI * 0.75)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "fala: ile grzbietów ×3",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "* Math.PI * 1.5)",
+   "zamiana": "* Math.PI * 4.5)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "głębokość rurek ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "[0, 1.75, 0.5]",
+   "zamiana": "[0, 0.875, 0.5]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "głębokość rurek ×3",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "[0, 1.75, 0.5]",
+   "zamiana": "[0, 5.25, 0.5]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "litery w grzbiecie",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "crest(u) + 0.043",
+   "zamiana": "crest(u) - 0.043",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "karp ogonem do napisu",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "[u + a * c - b * s, y + a * s + b * c]",
+   "zamiana": "[u + (1 - a) * c - b * s, y + a * s + b * c]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "łuski za blachą",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "[w + 0.045, w + 0.055]",
+   "zamiana": "[w - 0.045, w - 0.055]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "litery bez opaski",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "        this.back(line, w - 0.015, BAND.letter);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "karp bez opaski",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "        this.back(line, w - 0.015, BAND.carp);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "opaska przed rurką",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "this.back(line, w - 0.015, BAND.letter)",
+   "zamiana": "this.back(line, w + 0.09, BAND.letter)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "opaska jasna",
+   "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "tekst": "const DARK = hexColor(\"#100d18\"",
+   "zamiana": "const DARK = hexColor(\"#807d88\"",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło na ulicę ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "board: 0.55",
+   "zamiana": "board: 0.275",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło na ulicę ×3",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "board: 0.55",
+   "zamiana": "board: 1.65",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło przy ścianie ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "close: 0.15",
+   "zamiana": "close: 0.075",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło przy ścianie ×3",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "close: 0.15",
+   "zamiana": "close: 0.45",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "poświata rurek ×0,5",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "const HALO = 0.16;",
+   "zamiana": "const HALO = 0.08;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "poświata rurek ×3",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "const HALO = 0.16;",
+   "zamiana": "const HALO = 0.48;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rdzeń różu prawie biały jak przed poprawką koloru",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "\"#ffc4e4\"",
+   "zamiana": "\"#ffeef7\"",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "środek różu jaśniejszy jak przed poprawką koloru",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "\"#ff98cc\"",
+   "zamiana": "\"#ffb0da\"",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło szyldu bez udziału",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": ", thrown: THROWN",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "udział światła ulicy pominięty",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "power * (light.thrown?.board ?? 1)",
+   "zamiana": "power",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "udział światła przy ścianie pominięty",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "P.close.own * (light.thrown?.close ?? 1)",
+   "zamiana": "P.close.own",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zwykła tablica bez światła",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "light.thrown?.board ?? 1",
+   "zamiana": "light.thrown?.board ?? 0",
+   "oczekiwanie": "pada"
+  }
+ ]
+}

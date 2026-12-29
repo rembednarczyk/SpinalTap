@@ -1,0 +1,1 @@
+Pod ?look=elewacje czternaście kamienic Krakowskiego ma tynk malowany pędzlem, wypukłą sieć między oknami, ubytki do starej cegły (najwyraźniejsze na klinice, aptece obok i Ramen) i elektronikę wpuszczoną w ścianę (ADR-0143 P3a-3).
