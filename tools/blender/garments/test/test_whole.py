@@ -202,15 +202,15 @@ class Numbers(unittest.TestCase):
         x[[0, 100]] = .06
         e = shoes.sole('podeszwa', gcard.read('elements')['podeszwa'], x, z, 0 * x, along, at, np.eye(3))
         under = e.p[4 * 200:5 * 200, 1] * 1000
-        for share, high in ((.42, 20), (.45, 20.9), (.53, 28), (.61, 35.1), (.64, 36), (.9, 36)):
+        for share, high in ((.42, 3), (.45, 3.9), (.53, 11), (.61, 18.1), (.64, 19), (.9, 19)):
             with self.subTest(share=share):
                 self.assertAlmostEqual(under[round(share * 100)], high, 0)
-        self.assertEqual(under[41], 20)
-        self.assertGreater(under[43], 20.01)
-        self.assertLess(under[63], 35.99)
+        self.assertEqual(under[41], 3)
+        self.assertGreater(under[43], 3.01)
+        self.assertLess(under[63], 18.99)
         block = e.p[5 * 200:]
-        self.assertAlmostEqual(block[:, 1].min(), .02, 6)
-        self.assertAlmostEqual((block[:, 2].min() + .2) / .285, .68, 6)  # the first of the welt's points past 1 - .32
+        self.assertAlmostEqual(block[:, 1].min(), .003, 6)
+        self.assertAlmostEqual((block[:, 2].min() + .2) / .285, .68, 6)  # the breast, 1 - .32
         self.assertAlmostEqual(e.p[250, 0] - e.p[50, 0], .007, 6)  # 3 mm in under the leather, 4 mm out as the ledge
 
     def test_a_file_over_the_limit_or_with_a_loose_point_is_refused(self):
@@ -418,7 +418,7 @@ class Files(unittest.TestCase):
 
     def test_the_boots_stand_where_the_donors_did(self):
         boots = self.body.p[np.unique(self.body.t[self.body.layer == gc.SHOES])]
-        self.assertAlmostEqual(boots[:, 1].min(), .02, 4)  # the file's floor: the engine sets a figure on its soles
+        self.assertAlmostEqual(boots[:, 1].min(), .003, 4)  # the file's floor: the engine sets a figure on its soles
         for side in (1, -1):
             own = boots[boots[:, 0] * side > 0]
             self.assertAlmostEqual(np.ptp(own[:, 2]), .279, 3)

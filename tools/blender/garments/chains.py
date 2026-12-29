@@ -164,21 +164,24 @@ def hung(who, sewn, places, material):
     """(the sheet's entry for `extras.sheets`, [(node's name, its place)] of the new bones, {element's number: its points' weights over the new bones}, copies first)
     for the apron among `sewn` = [(garment, {name: Element})]; `places`: of the skeleton's bones."""
     made = next(made for g, made in sewn if g['klucz'] == 'fartuch')
-    sheet = made['przod']
+    sheet, pocket = made['przod'], made['kieszen']
+    was = sheet.p.copy()
     even(sheet)
     flat(sheet)
+    pocket.p += (sheet.p - was)[pocket.on]  # the sheet has a hole behind it: where the two part, the trousers show
+    under = {'przod': lambda: sheet.p, 'kieszen': lambda: sheet.p[pocket.on]}
     pins = pinned(sheet)
     at = pins['at']
     denser(sheet)
-    held = np.flatnonzero(sum(np.abs(made[n].w[loose(at, made[n].p)]).sum(0) for n in ('przod', 'kieszen')) > 0)
+    held = np.flatnonzero(sum(np.abs(made[n].w[loose(at, under[n]())]).sum(0) for n in ('przod', 'kieszen')) > 0)
     copies = [(f'J_Sheet_przod_{who.names[b]}', who.names[b]) for b in held]
     joints = [[f'J_Sheet_przod_{c}_{r}' for r in range(at.shape[1] - HELD)] for c in range(len(at))]
     weights = {}
     for name in ('przod', 'kieszen'):
         e = made[name]
-        own = loose(at, e.p)
+        own = loose(at, under[name]())
         two = np.zeros((len(e.p), len(held) + sum(map(len, joints))))
-        two[own] = np.hstack([e.w[own][:, held], shares(at, e.p[own])]) / 2
+        two[own] = np.hstack([e.w[own][:, held], shares(at, under[name]()[own])]) / 2
         weights[id(e)] = own, two
     hold = [[[{'bone': who.names[b], 'share': rounded(w[b]), 'at': rounded(q - places[b])} for b in np.flatnonzero(w)] for q, w in zip(*rows)] for rows in zip(at, pins['w'])]
     sizes = [*leg_sizes(who, 'L'), *leg_sizes(who, 'R'), *belly(who)]

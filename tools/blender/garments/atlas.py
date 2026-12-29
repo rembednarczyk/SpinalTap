@@ -25,7 +25,9 @@ FINE = 2  # samples a texel along each side
 LEAST, ROUNDS = .34, 6  # the cosine a triangle keeps to its chart's side when its neighbours pull it over, and how often they do
 SMALL = 6  # triangles below which a chart joins a neighbour
 SIDES = np.array([[0, 0, -1], [0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]], float)
-GLARE = 216, 214, 208  # the light on the lenses, which is all of them that is drawn: no material of the five is transparent
+CLOSE = {'szelka_L': 1.95, 'szelka_R': 1.95, 'kolnierz': 1.95, 'podeszwa_L': .6, 'podeszwa_R': .6}  # how many times as fine as the rest an element lies: beside the face over 1000 texels a metre, or the seams break into beads from 0.6 m; a sole has none
+STRAIGHT = .8  # a chart is turned to lie along the picture when its box then takes less than this share: a strap across the back
+GLARE = 140, 139, 135  # the light on the lenses, which is all of them that is drawn: no material of the five is transparent
 
 
 def sided(p, t):
@@ -79,7 +81,19 @@ def charted(e):
     look[part] = side
     axis = look[chart] // 2  # 0: seen along z, 1: along x, 2: along y
     flat = np.where((axis == 0)[:, None], e.p[:, [0, 1]], np.where((axis == 1)[:, None], e.p[:, [2, 1]], e.p[:, [0, 2]]))
-    return chart, flat * [1, -1]
+    flat = flat * [1, -1]
+    for c in range(len(look)):
+        flat[chart == c] = straight(flat[chart == c])
+    return chart, flat
+
+
+def straight(q):
+    """The chart's points turned so that their box is the smallest, when that is worth it."""
+    a = np.radians(np.arange(0, 90))
+    x, y = q @ np.stack([np.cos(a), np.sin(a)]), q @ np.stack([-np.sin(a), np.cos(a)])
+    box = np.ptp(x, axis=0) * np.ptp(y, axis=0)
+    k = int(box.argmin())
+    return np.column_stack([x[:, k], y[:, k]]) if box[k] < STRAIGHT * box[0] else q
 
 
 def packed(boxes, width, height, taken=None):
@@ -144,7 +158,7 @@ def cloth(who, sewn, stitches):
     """Lays the clothes `sewn` = [(garment, {name: Element})] out and paints them: (rows from `TOP` down as uint8, texels a metre). Each element gets `uv`."""
     every = [(g, e) for g, made in sewn for e in made.values() if len(e.t)]
     room = (0, TOP, SIZE, SIZE - TOP)
-    k, px = laid([(*charted(e), 1.0) for _, e in every], room)
+    k, px = laid([(*charted(e), CLOSE.get(e.name, 1.0)) for _, e in every], room)
     at = np.cumsum([0] + [len(e.p) for _, e in every])
     tri, share = filled(np.concatenate(px), np.concatenate([e.t + o for (_, e), o in zip(every, at)]), room)
     owner = np.repeat(np.arange(len(every)), [len(e.t) for _, e in every])
@@ -161,7 +175,9 @@ def cloth(who, sewn, stitches):
         deep, dark = mix(e.edge)[:, 0], mix(e.shade)[:, 0]
         tone = 1 - .38 * np.clip(1.5 - deep / layers.SEAM, 0, 1)
         if stitches.get(e.role):
-            tone = tone - .30 * np.clip(1.5 - np.abs(deep - stitches[e.role] / 1000) / layers.STITCH * 2, 0, 1)
+            much = CLOSE.get(e.name, 1.0)
+            wide = max(layers.STITCH, 2 / (k * much)) if much > 1 else layers.STITCH  # two texels at least on what is seen from near
+            tone = tone - .30 * np.clip(1.5 - np.abs(deep - stitches[e.role] / 1000) / wide * 2, 0, 1)
         if g['klucz'] not in seen:
             seen[g['klucz']] = drawing.Views(who, g, [x for h, x in every if h is g])
         out[here] = base * (tone * (1 - layers.DARK * dark.clip(0, 1)) * seen[g['klucz']].detail(mix(e.p), mix(e.n)))[:, None]

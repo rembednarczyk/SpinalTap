@@ -12,8 +12,8 @@ UPWARD = ([0, .20, .40, .84, 1.], [1, .94, .80, .07, 0])
 LID = 11  # points of a lid
 LIP = 15  # points of a lip
 SHUT, LASH = .55, .13  # a shut eye: where the lids meet, of the lower lid's depth; height of the lash band, cm
-# (jaw's turn in degrees, corners out, lips ahead, lower lip down) of the visemes
-VOWELS = {'a': (9.5, -.07, 0, 0), 'i': (2.2, .07, 0, .10), 'u': (2.6, -.24, .30, 0), 'e': (4.6, .03, 0, .06), 'o': (6.0, -.18, .22, 0)}
+# (jaw's turn in degrees, corners out, lips ahead, lower lip down) of the visemes; with the corners drawn in the mouth loses its smile
+VOWELS = {'a': (9.5, -.07, 0, 0), 'i': (2.2, .07, 0, .10), 'u': (2.6, -.29, .30, 0), 'e': (4.6, .03, 0, .06), 'o': (6.0, -.24, .22, 0)}
 SHAPES = ('blink', *VOWELS)
 
 
@@ -166,6 +166,7 @@ class Face:
         out[:, 2] += w * (dy * np.sin(t) * .6 + dz * np.cos(t) - dz)
         near = np.exp(-((y - self.my) / 1.6) ** 2) * (z > 4) * ss(4.6, 2.2, np.abs(x))
         out[:, 0] *= 1 + wide * near
+        out[:, 1] -= .6 * (lip_line(c, .34) - lip_line(0, .34)) * near * ss(-.10, -.20, wide)
         out[:, 2] += ahead * near * ss(2.6, .6, np.abs(x))
         return out
 

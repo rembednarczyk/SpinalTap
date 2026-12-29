@@ -2,7 +2,8 @@
 
 A garment's card says them under `rysunek`: `{"widok", "rodzaj", "punkty": [[across, level], …]}`. Across: 0 the figure's middle, ±1 the shoulder's
 joint (over the belt) or the leg's axis (under it), ±2 the elbow, + his left as one looks at him from the front. Level: 0 the ankle, 1 the knee, 2 the hip's
-joint, 3 the belt, 4 the armpit, 5 the shoulder's joint, so the drawing fits any card's body. `"oba": true` draws the line on both sides of the middle.
+joint, 3 the belt, 4 the armpit, 5 the shoulder's joint, so the drawing fits any card's body. `"oba": true` draws the line on both sides of the middle, `"sila"` (1) is how
+strong it is and `"szer"` (1) how wide.
 
 A view holds one number a pixel, the detail: 1 is the role's own colour, less is a line or a fold's shadow, more its lit edge. Every texel of the cloth takes the
 views that see it with the weight `max(0, n · d) ** 4`, and only where nothing of the garment stands in front.
@@ -88,6 +89,7 @@ class Views:
                     draw.ellipse([x - r, y - r, x + r, y + r], fill=detail)
             return
         core, lit, stitch = KINDS[line['rodzaj']]
+        core, lit = ((wide * line.get('szer', 1), 1 + (detail - 1) * line.get('sila', 1)) for wide, detail in (core, lit))
         way = px(dense(flat))
         along = np.linspace(0, 1, len(way))
         step = np.gradient(way, axis=0)
