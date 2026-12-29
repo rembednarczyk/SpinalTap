@@ -114,6 +114,42 @@ export const splitByTime = (
   return { shardOf, loads, unknown, gone: ghosts.length, estimateMs: estimate };
 };
 
+/** The heaviest shard may stand over the lightest by this share of the mean before files move. */
+export const EVEN_SHARE = 0.05;
+
+/**
+ * The split corrected by newer times (decision of the user 28.12) with as few moves as it takes: while
+ * the heaviest shard is over the lightest by more than `EVEN_SHARE` of the mean, the file of the
+ * heaviest whose time is nearest half the gap goes to the lightest. A new LPT over the newer times
+ * would move most files at every run of main, and a moved file's first test pays a cold worker (B3c6a,
+ * #1577), which the time gate reads as a slower test. Bounded-move rebalancing (Aggarwal, Motwani and
+ * Zhu, 2003). Each move takes less than the gap, so the shards only come closer and it ends.
+ */
+export const evenOut = (shardOf: readonly number[], items: readonly { readonly key: string; readonly ms: number }[], count: number): { shardOf: number[]; loads: number[]; moved: number[] } => {
+  const out = [...shardOf];
+  const loads = new Array<number>(count).fill(0);
+  items.forEach((item, i) => (loads[out[i]!]! += item.ms));
+  const slack = (EVEN_SHARE * loads.reduce((s, l) => s + l, 0)) / count;
+  const moved = new Set<number>();
+  for (;;) {
+    const [from, to] = [loads.indexOf(Math.max(...loads)), loads.indexOf(Math.min(...loads))];
+    const gap = loads[from]! - loads[to]!;
+    if (gap <= slack) break;
+    let best = -1;
+    const off = (i: number): number => Math.abs(items[i]!.ms - gap / 2);
+    for (let i = 0; i < items.length; i++) {
+      if (out[i] !== from || items[i]!.ms <= 0 || items[i]!.ms >= gap) continue;
+      if (best < 0 || off(i) < off(best) || (off(i) === off(best) && items[i]!.key < items[best]!.key)) best = i;
+    }
+    if (best < 0) break;
+    out[best] = to;
+    loads[from]! -= items[best]!.ms;
+    loads[to]! += items[best]!.ms;
+    moved.add(best);
+  }
+  return { shardOf: out, loads, moved: [...moved].filter((i) => out[i] !== shardOf[i]) };
+};
+
 /**
  * Vitest's own split (`BaseSequencer.shard`, Vitest 5): the files sorted by the SHA-1 of their path
  * from the root (with the leading slash), cut into `count` slices whose sizes differ by at most one.

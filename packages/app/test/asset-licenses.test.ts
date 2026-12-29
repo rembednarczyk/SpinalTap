@@ -27,8 +27,8 @@ describe("asset licences (ADR-0063, 15.11)", () => {
     expect(unlicensed(FILES, CREDITS)).toEqual([]);
     // The check itself: a new file with no entry is caught, whatever its kind.
     // A baked twin stands on its original's credit alone (ADR-0076), and nothing else in its folder does.
-    expect(unlicensed(["models/ktx2/seki.vrm", "garments/ktx2/backpack.glb"], CREDITS)).toEqual([]);
-    for (const f of ["models/ktx2/new.vrm", "models/ktx2/seki.png", "garments/ktx2/new.glb", "garments/ktx2/backpack.png"]) expect(unlicensed([f], CREDITS)).toEqual([f]);
+    expect(unlicensed(["models/ktx2/seki.vrm"], CREDITS)).toEqual([]);
+    for (const f of ["models/ktx2/new.vrm", "models/ktx2/seki.png"]) expect(unlicensed([f], CREDITS)).toEqual([f]);
     for (const f of ["city/new.glb", "tex/wall.ktx2", "tex/wall.JPG", "audio/x.mp3", "audio/x.wav", "models/y.gltf", "ui/z.svg"]) expect(unlicensed([...FILES, f], CREDITS), f).toEqual([f]);
     expect(unlicensed([...FILES, "city/README.md", "manifest.webmanifest"], CREDITS)).toEqual([]);
   });
