@@ -219,7 +219,7 @@ const rgb = (hex: string): readonly [number, number, number] => {
 export const STEP_LOOK = {
   tread: "#8f8d83",
   riser: "#727169",
-  code: { tread: 9, riser: 10 },
+  code: { tread: 9, riser: 10, cheek: 11 },
   far: [65, 75],
   /** The stone's shade, its lighter patches and its stains: fainter than the bare ground's, so a flight is as light as the square it goes down to (G-850). */
   mottle: { stone: 0.96, patch: 0.06, stain: 0.04 },
@@ -283,7 +283,7 @@ float groundDetail(float code, vec2 q, vec2 w, float dist) {
 /**
  * Ground surfaces: uv = metres in the surface's box (along, across), uv2.x = surface code
  * (0 terrain, 1 road, 2 sidewalk, 3 square, 4 cobble, 5 footway, 6 grass, 7 rail, 8 kerb, 9 a
- * step's tread, 10 its riser), uv2.y = width of a long strip (a railway's sleepers) or 0, on a
+ * step's tread, 10 its riser, 11 a flight's side), uv2.y = width of a long strip (a railway's sleepers) or 0, on a
  * step its lift onto the flight's ramp (`STEP_LOOK`); road markings are geometry (ADR-0052).
  */
 export const GROUND_GLSL = `${GROUND_DETAIL_GLSL}
