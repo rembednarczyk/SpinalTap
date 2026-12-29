@@ -25,6 +25,9 @@ class Picture extends FakeRender {
   her: EntityId | null = null;
   clocks: { dt: number; figures: number; world: number }[] = [];
   readonly ckStage = { set: () => {} };
+  /** The game's clock as the carp over Neon Koi is told it (ADR-0143 P4). */
+  carp: number[] = [];
+  readonly props = { koi: { setClock: (seconds: number) => void this.carp.push(seconds) } };
   footfalls = { take: () => 0 };
   override attachCamera(id?: EntityId) {
     this.her = id ?? null;
@@ -93,6 +96,20 @@ const STANDS: Record<string, { stand(g: Game): void; go(g: Game): void }> = {
 beforeAll(buildCity, CITY_BUILD_MS);
 
 describe("the picture while the simulation stands (G-1941)", () => {
+  it("has the carp over Neon Koi and its hologram by the game's clock: they go with it and stand in a pause", () => {
+    const g = sprinting();
+    const { session, render } = g;
+    render.carp = [];
+    g.run(20);
+    expect(render.carp).toHaveLength(20);
+    expect(render.carp.at(-1)).toBe(session.sim.clock.seconds);
+    expect(render.carp.at(-1)!).toBeGreaterThan(render.carp[0]!);
+    session.pause();
+    render.carp = [];
+    g.run(20);
+    expect(new Set(render.carp)).toEqual(new Set([session.sim.clock.seconds]));
+  });
+
   it("is asked in every panel that stands the clock", () => {
     const panels = (Object.keys(PANEL_TRAITS) as PanelId[]).filter((id) => PANEL_TRAITS[id].stopsTime);
     expect(Object.keys(STANDS).slice(2)).toEqual(panels.map((id) => `the panel ${id}`));

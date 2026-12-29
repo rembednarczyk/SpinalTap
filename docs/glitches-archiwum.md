@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2204 Strażnik miejsca przy pasach nie zna płotów; trasa 128 Bajkowskiego S 0-6 obrys auta wchodzi w bryłę
+- Ważność: S3 · Zasięg: clearOfSolids z #2165; Bajkowskiego
+- Opis: Zgłosił autor #2175. Zjazd do krawężnika zna już płoty, oś pasa nie.
+- Status: naprawione (29.12, 2181 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2202 Radiowóz na punkcie zawracania opiera się o stojącą Seki i czeka, aż odejdzie
+- Ważność: S3 · Zasięg: Plac Zamkowy i Szewska, 2 z 30 ustawień, do 47 s, bez obrażeń
+- Opis: Gdy Seki stoi nieruchomo ok. 2 m od punktu zawracania na wprost wozu, wóz pcha ją z gazem 0,5 i nie dojeżdża do miejsca obrotu. Warunek FOLD.at w packages/sim/src/world/police-driver.ts liczy środek wozu, a nos wystaje 2,3 m. Znalezione w kontroli #2175.
+- Status: naprawione (29.12, 2181 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
 ### G-2056 Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
 - Ważność: S3 · Zasięg: przeciwnicy z pałką albo ostrzem w walce
 - Opis: Ta sama przyczyna co G-2035 i G-2051 (biodra klipu nie od pozy stojącej), ale dla broni białej. Zmierzone przy naprawie postaw walki 23.12, potwierdzone przez weryfikatora.

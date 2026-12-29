@@ -173,6 +173,10 @@ export const NEON_GLINT_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROU
 /** The street in the neons' light, before the haze. */
 export const NEON_STREET_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROUND)
   color = neonStreet(color, neonOnGround(vWorldPos.xz), neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
+#ifdef KOI_GLOW
+  // The fish of light shines on the wet stone past the grid, whose steps would show only the hue of it.
+  color += koiGlowOnStreet(vWorldPos.xz).rgb * streetDrawn * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
+#endif
 #endif
 `;
 
