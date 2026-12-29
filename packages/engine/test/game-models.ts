@@ -60,29 +60,45 @@ export const serveModels = (): void => {
 
 interface Gltf {
   readonly materials: { readonly name: string; readonly pbrMetallicRoughness?: { readonly baseColorTexture?: { readonly index: number } } }[];
-  readonly textures: { readonly source: number }[];
+  readonly textures: { readonly source?: number; readonly extensions?: { readonly EXT_texture_webp?: { readonly source: number } } }[];
   readonly images: { readonly bufferView: number }[];
   readonly bufferViews: { readonly byteOffset?: number }[];
 }
 
+/** The JSON of a model file and the first byte of its data. */
+const gltfOf = (b: Uint8Array): { gltf: Gltf; bin: number } => {
+  const length = new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(12, true);
+  return { gltf: JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + length))) as Gltf, bin: 20 + length + 8 };
+};
+
+/** Whether a file is one of the generator's (ADR-0132): one picture under all of a named character, the face's features painted on its skin, no layers of VRoid's. */
+export const isGenerated = (url: string): boolean => gltfOf(readModelFile(url)).gltf.images.length === 1;
+
+/** Pixels of a picture by its header: a PNG's IHDR follows the 8-byte signature and the chunk's own; a WebP is the generator's, lossy (VP8) or not (VP8L). */
+const pixelsAt = (view: DataView, at: number): number => {
+  if (view.getUint32(at) !== 0x52494646) return view.getUint32(at + 16) * view.getUint32(at + 20);
+  const kind = view.getUint32(at + 12);
+  if (kind === 0x56503820) return (view.getUint16(at + 26, true) & 0x3fff) * (view.getUint16(at + 28, true) & 0x3fff);
+  const bits = view.getUint32(at + 21, true);
+  if (kind !== 0x5650384c || view.getUint8(at + 20) !== 0x2f) throw new Error("a WebP of a kind the tests do not read");
+  return ((bits & 0x3fff) + 1) * (((bits >> 14) & 0x3fff) + 1);
+};
+
 /**
- * Pixels of each material's base texture, read from the PNG headers in the file: the null engine
- * reports no real sizes. Babylon names a glTF base texture "<material> (Base Color)".
+ * Pixels of each material's base texture, read from the pictures' headers in the file: the null engine
+ * reports no real sizes. Babylon names a glTF base texture "<material> (Base Color)". `image`: which picture it is, as several may share one.
  */
-export const basePixelsOf = (url: string): Map<string, number> => {
+export const basePixelsOf = (url: string): Map<string, { readonly pixels: number; readonly image: number }> => {
   const b = readModelFile(url);
   const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
-  const length = view.getUint32(12, true);
-  const gltf = JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + length))) as Gltf;
-  const bin = 20 + length + 8;
-  const out = new Map<string, number>();
+  const { gltf, bin } = gltfOf(b);
+  const out = new Map<string, { pixels: number; image: number }>();
   for (const m of gltf.materials) {
     const tex = m.pbrMetallicRoughness?.baseColorTexture;
     if (!tex) continue;
-    const image = gltf.images[gltf.textures[tex.index]!.source]!;
-    const at = bin + (gltf.bufferViews[image.bufferView]!.byteOffset ?? 0);
-    // PNG: the IHDR chunk's width and height follow the 8-byte signature and the chunk header.
-    out.set(`${m.name} (Base Color)`, view.getUint32(at + 16) * view.getUint32(at + 20));
+    const { source, extensions } = gltf.textures[tex.index]!;
+    const image = (extensions?.EXT_texture_webp?.source ?? source)!;
+    out.set(`${m.name} (Base Color)`, { image, pixels: pixelsAt(view, bin + (gltf.bufferViews[gltf.images[image]!.bufferView]!.byteOffset ?? 0)) });
   }
   return out;
 };
@@ -95,6 +111,6 @@ export const gpuMiB = (pixels: number): number => (pixels * 4 * 4) / 3 / 2 ** 20
  * "EyeExtra" layer's, which the loader frees (`model-textures.test.ts` measures the same per file).
  */
 export const fileGpuMiB = (url: string): number => {
-  const pixels = basePixelsOf(url);
-  return [...pixels].filter(([name]) => !/eyeextra/i.test(name)).reduce((sum, [, p]) => sum + gpuMiB(p), 0);
+  const kept = [...basePixelsOf(url)].filter(([name]) => !/eyeextra/i.test(name));
+  return [...new Map(kept.map(([, p]) => [p.image, p.pixels])).values()].reduce((sum, p) => sum + gpuMiB(p), 0);
 };
