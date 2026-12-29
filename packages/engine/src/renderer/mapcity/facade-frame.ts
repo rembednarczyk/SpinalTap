@@ -52,6 +52,8 @@ export interface MapBuilding {
   /** The walls' material and `#rrggbb` colour from the map (G-244): bare brick, not the use's plaster. */
   readonly material?: WallMaterial;
   readonly wallColour?: string;
+  /** A landmark, a church, a public or a listed house: its walls are kept, whatever its district (ADR-0143 P3a-3). */
+  readonly kept?: true;
   /** Shop signs hang from wrought-iron brackets (the Old Town, ADR-0048). */
   readonly bracketSigns?: boolean;
   /** Metres of Lublin 2077's superstructure over `top` (ADR-0051). */

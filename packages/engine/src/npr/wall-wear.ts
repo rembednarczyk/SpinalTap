@@ -1,5 +1,6 @@
 import { FILM, SEEN } from "./film-curve";
 import { NEON_LOOK } from "./neon-look";
+import { TOWN_WALL } from "./town-mark";
 import { PAINT_SAMPLER, WALL_PAINT } from "./wall-paint";
 import { wallBlockGlsl } from "./wall-block";
 import { wallBrickGlsl } from "./wall-brick";
@@ -440,10 +441,10 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
 /** After the dusk's paint of a wall and before the brush's coat. */
 export const WALL_WORN_GLSL = /* glsl */ `#ifdef ${WORN}
 #ifdef NEON
-  albedo = wallWear(albedo, vUV, vUV2, vColor.a, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), neonHue, neonDim);
+  albedo = ${TOWN_WALL} ? townWear(albedo, vUV, vUV2, vColor.a, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), neonHue, dist, neonDim) : wallWear(albedo, vUV, vUV2, vColor.a, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), neonHue, neonDim);
 #else
   float wornDim = 1.0;
-  albedo = wallWear(albedo, vUV, vUV2, vColor.a, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), albedo, wornDim);
+  albedo = ${TOWN_WALL} ? townWear(albedo, vUV, vUV2, vColor.a, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), albedo, dist, wornDim) : wallWear(albedo, vUV, vUV2, vColor.a, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), albedo, wornDim);
 #endif
 #endif
 `;

@@ -1,4 +1,4 @@
-import { BUILDING_OVERHANG, CANOPY_POST, type LublinBuildingData, type LublinChunkData, canopyPosts } from "@seki/sim/lublin";
+import { BUILDING_OVERHANG, CANOPY_POST, type LublinBuildingData, type LublinChunkData, canopyPosts, keptWalls } from "@seki/sim/lublin";
 import type { WallMaterial } from "../facade-style";
 import { chunksNearBox, keyedAt } from "../map-reach";
 import { BELL_TOWERS, type BellTower } from "./bell-towers";
@@ -78,6 +78,11 @@ const towers = keyedAt((c) => new Map(c.buildings.flatMap((b): [string, true][] 
 
 /** Whether the map building standing at (x, z) with an outline of `corners` points is a tower of the map (`tower`, G-232). */
 export const towerAt = (x: number, z: number, corners: number): boolean => towers(x, z, keyOf(x, z, corners)) ?? false;
+
+const kept = keyedAt((c) => new Map(c.buildings.flatMap((b): [string, true][] => (keptWalls(b) ? [[buildingKey(b), true]] : []))));
+
+/** Whether the walls of the map building standing at (x, z) are kept: a landmark, a church, a public or a listed house (`keptWalls`). */
+export const keptAt = (x: number, z: number, corners: number): boolean => kept(x, z, keyOf(x, z, corners)) ?? false;
 
 /** The walls the map gives a building (G-244): `building:material` and `building:colour`. */
 export interface MappedWall {
