@@ -107,7 +107,7 @@ describe("the misses of 20-29.12 in this checkout (test:related, G-2206, G-1888)
     const list = (file: string, ...args: string[]): string => execFileSync("node", [join(root, "tools/test-related/src/related.ts"), file, "--list", ...args], { cwd: root, encoding: "utf8" });
     expect(list("tools/crowd_trial.py")).toContain("python-selftests.test.ts");
     expect(list("tools/crowd_trial.py", "--max", "40")).not.toContain("python-selftests.test.ts");
-    expect(list("packages/engine/src/renderer/props.ts")).toContain("run (the nearest and quickest up to 250 s,");
+    expect(list("packages/sim/src/index.ts")).toContain("run (the nearest and quickest up to 250 s,");
     expect([GATE_DEFAULTS.max, SELECT_DEFAULTS.seconds]).toEqual([40, undefined]);
   });
 });
