@@ -1,0 +1,26 @@
+diff --git a/packages/sim/src/systems/police-stages.ts b/packages/sim/src/systems/police-stages.ts
+index 93609cf8d..fa2f97103 100644
+--- a/packages/sim/src/systems/police-stages.ts
++++ b/packages/sim/src/systems/police-stages.ts
+@@ -150,7 +150,8 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
+   // It neither goes round them nor keeps to its line for them: a row stands by most kerbs.
+   const hunt = tessenHunts(ctx.state.domain.heat);
+   const call = !hunt && u.aside === 0;
+-  const parked = call ? parkedAhead(ctx, car) : [];
++  // On the hunt too (G-2225): it drove into them at up to 11 m/s.
++  const parked = u.aside === 0 ? parkedAhead(ctx, car) : [];
+   // And over, as little, for what the map has by a bend of its way, where its nose sweeps wider than its side (G-2188).
+   const over = overForParked(car, u.path, u.along, parked) || (call ? overForSolids(u.path, u.along) : 0);
+   // By one that waits beside its way it goes slowly with less room (G-2203).
+@@ -164,9 +165,9 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
+   const far = player !== null && flat(car.pos, player.position) > PATROL_SIGHT;
+   const chord = far && ctx.session.driving !== null && hunt ? CHASE_CHORD : undefined;
+   // It slows down for what stands beside it (G-1803) and keeps to its line where they come the other way there (G-2137) or one is there.
+-  const beside = call ? besideSpeed(car, u.path, u.along, aside, [...near, ...parked]) : Infinity;
++  const beside = besideSpeed(car, u.path, u.along, aside, call ? [...near, ...parked] : parked);
+   const back = hunt ? null : backUp(car, u.path, u.along, [...round, ...parked]);
+-  const input = pursue(car, u.path, u.along, Math.min(most, by.most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)), call);
++  const input = pursue(car, u.path, u.along, Math.min(most, by.most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)), call || beside < Infinity);
+   u.input = back ?? (hunt ? input : sweepClear(car, u.path, u.along, input, round));
+   if (place < u.path.length && place - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
+   const v = forwardSpeed(car);

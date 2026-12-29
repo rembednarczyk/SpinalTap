@@ -1,1 +1,2 @@
 2204|/home/user/SpinalTap/.claude/worktrees/malunek-nadbudow
+2205|/home/user/SpinalTap/.claude/worktrees/fetch
