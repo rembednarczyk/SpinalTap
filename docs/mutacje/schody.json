@@ -11,7 +11,7 @@
     {
       "nazwa": "boki niepodłączone",
       "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
-      "tekst": "    cheeks(sink, p3, h, w, { t0, t1, y, lift });\n",
+      "tekst": "    cheeks(sink, p3, h, w, { t0, t1, y, lift, n: lift ? n : ramp(LEAN) });\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },
