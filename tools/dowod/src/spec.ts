@@ -23,6 +23,12 @@ export interface AutoMark {
   readonly side: Side;
 }
 
+/** A mutation made by `--auto-linie` (`logic.ts`): its line for the report, and the declaration it is in. */
+export interface LineMark {
+  readonly text: string;
+  readonly symbol: string | null;
+}
+
 export interface Mutation {
   readonly name: string;
   readonly file: string;
@@ -33,6 +39,8 @@ export interface Mutation {
   readonly expected: Expected;
   /** Set on a mutation `--auto-progi` made (not read from the file). */
   readonly auto?: AutoMark;
+  /** Set on a mutation `--auto-linie` made. */
+  readonly line?: LineMark;
 }
 
 export interface Spec {
@@ -57,13 +65,16 @@ export const specJson = (s: Spec): unknown => ({
   opis: s.description,
   mutacje: s.mutations.map((m) => ({
     nazwa: m.name, plik: m.file, tekst: m.text, zamiana: m.replacement, oczekiwanie: m.expected,
-    ...(m.tests.length > 0 ? { testy: m.tests } : {}), ...(m.auto ? { auto: m.auto } : {}),
+    ...(m.tests.length > 0 ? { testy: m.tests } : {}), ...(m.auto ? { auto: m.auto } : {}), ...(m.line ? { linia: m.line } : {}),
   })),
 });
 
 /** The mark of an automatic mutation in a file `specJson` wrote; anything else is no mark. */
 const autoOf = (v: unknown): AutoMark | null =>
   isRecord(v) && typeof v.constant === "string" && (v.side === "×0,5" || v.side === "×3") ? { constant: v.constant, side: v.side } : null;
+
+const lineOf = (v: unknown): LineMark | null =>
+  isRecord(v) && typeof v.text === "string" && (v.symbol === null || typeof v.symbol === "string") ? { text: v.text, symbol: v.symbol } : null;
 
 /** One mutation of the file's list, or the reasons it is wrong. */
 const mutationOf = (m: unknown, i: number, shared: readonly string[] | null): Mutation | string[] => {
@@ -83,8 +94,8 @@ const mutationOf = (m: unknown, i: number, shared: readonly string[] | null): Mu
   const expected = m.oczekiwanie ?? "pada";
   if (expected !== "pada" && expected !== "przechodzi") errors.push(`${at}.oczekiwanie: "pada" albo "przechodzi"`);
   if (errors.length > 0) return errors;
-  const auto = autoOf(m.auto);
-  return { name: name as string, file: m.plik as string, text: m.tekst as string, replacement: m.zamiana as string, tests: tests!, expected: expected as Expected, ...(auto ? { auto } : {}) };
+  const [auto, line] = [autoOf(m.auto), lineOf(m.linia)];
+  return { name: name as string, file: m.plik as string, text: m.tekst as string, replacement: m.zamiana as string, tests: tests!, expected: expected as Expected, ...(auto ? { auto } : {}), ...(line ? { line } : {}) };
 };
 
 /** The parsed file, or every reason it is wrong (all at once, so one edit fixes them). */
