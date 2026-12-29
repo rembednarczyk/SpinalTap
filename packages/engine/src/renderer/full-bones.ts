@@ -1,5 +1,6 @@
 import { Matrix, Quaternion, type TransformNode, Vector3 } from "../babylon";
 import { normaliseBoneName } from "./bone-names";
+import type { FullBody } from "./clips/full-body";
 import { EXTRA, type FullShown } from "./clips/full-pose";
 import type { ModelSpace } from "./spine-bend";
 
@@ -24,6 +25,7 @@ const NAMES: Readonly<Record<(typeof EXTRA)[number], readonly string[]>> = {
   toesL: ["ltoebase", "lefttoebase"],
   toesR: ["rtoebase", "righttoebase"],
 };
+const [ARM, THIGH] = [["lupperarm", "leftarm", "leftupperarm", "rupperarm", "rightarm", "rightupperarm"], ["lupperleg", "leftupleg", "leftupperleg", "rupperleg", "rightupleg", "rightupperleg"]] as const;
 /** The feet and the toes come after the legs. */
 const LEGS = EXTRA.indexOf("footL");
 
@@ -41,10 +43,13 @@ export class FullBones {
   /** The back and the shoulders turned last frame: they go back before anything else turns them. */
   private turned = false;
   private readonly foot = new Quaternion();
+  /** Its joints from one to the next as bound (m); null for a file without all of them. */
+  readonly body: FullBody | null;
 
   constructor(
     nodes: readonly TransformNode[],
     prefix: string,
+    scale: number,
     private readonly space: ModelSpace,
     /** The feet's turns in the model's space as bound: they are read with the legs posed already. */
     flat: ReadonlyMap<TransformNode, Matrix>,
@@ -58,6 +63,24 @@ export class FullBones {
       const base = foot ? Matrix.FromQuaternionToRef(own, new Matrix()).multiply(foot) : (flat.get(node) ?? space.turnOf(node)).clone();
       return { node, base, own: own.clone() };
     });
+    this.body = this.measure(nodes, (n) => normaliseBoneName(n.name, prefix), scale);
+  }
+
+  private measure(nodes: readonly TransformNode[], nameOf: (n: TransformNode) => string, scale: number): FullBody | null {
+    const { toBody } = this.space;
+    /** A joint from the one it hangs from, `EXTRA`'s bone `i`. */
+    const from = (i: number, node: TransformNode | undefined): Vector3 | null => {
+      const b = this.bones[i];
+      return b && node && node.parent === b.node ? Vector3.TransformNormal(Vector3.TransformNormal(node.position, b.base), toBody).scaleInPlace(scale) : null;
+    };
+    const under = (i: number, names: readonly string[]): Vector3 | null => from(i, nodes.find((n) => n.parent === this.bones[i]?.node && names.includes(nameOf(n))));
+    const own = (i: number, b: (typeof EXTRA)[number]): Vector3 | null => from(i, this.bones[EXTRA.indexOf(b)]?.node);
+    const of = (b: (typeof EXTRA)[number]): number => EXTRA.indexOf(b);
+    const all = [own(0, "spine"), own(1, "chest"), own(2, "upperChest"), own(3, "clavicleL"), own(3, "clavicleR"), under(of("clavicleL"), ARM), under(of("clavicleR"), ARM), under(0, THIGH.slice(0, 3)), under(0, THIGH.slice(3)), own(of("footL"), "toesL"), own(of("footR"), "toesR")];
+    const hips = this.bones[0]?.node;
+    if (!hips || all.some((v) => !v)) return null;
+    const [spine, chest, upper, clavicleL, clavicleR, armL, armR, thighL, thighR, ballL, ballR] = all as Vector3[];
+    return { hips: this.space.at(hips).scale(scale), back: [spine!, chest!, upper!], clavicle: [clavicleL!, clavicleR!], arm: [armL!, armR!], thigh: [thighL!, thighR!], ball: [ballL!, ballR!] };
   }
 
   private lay(i: number, delta: Quaternion, w: number): void {

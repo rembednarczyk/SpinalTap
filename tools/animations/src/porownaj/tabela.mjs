@@ -7,6 +7,10 @@ console.log("| kość | " + takes.join(" | ") + " |\n|---|" + takes.map(() => "-
 for (const b of bones) console.log(`| ${b} | ` + takes.map((t) => ["dzis", "nowe"].map((w) => { const [m, p] = d[`${t}|${w}`].kosci[b]; return `${Math.round(m)}/${Math.round(p)}`; }).join(" > ")).join(" | ") + " |");
 const line = (name, of) => console.log(`| ${name} | ` + takes.map((t) => ["dzis", "nowe"].map((w) => of(d[`${t}|${w}`])).join(" > ")).join(" | ") + " |");
 line("skok °/kl.", (x) => x.skok);
+line("skok oryginału", (x) => x.skokOryginalu);
+line("skok gdzie", (x) => x.skokGdzie);
+line("ślizg cm/kl. p50/p90/max", (x) => x.slizg?.join("/"));
+line("stopa od wysokości w klipie cm (p90, najw.)", (x) => { const l = x.rows.flatMap((r) => (r.low ? r.feet.map((f, i) => (r.low[i] < 12 ? Math.abs(f[1] - r.low[i]) : 0)) : [])).sort((a, b) => a - b); return l.length ? `${l[Math.floor(l.length * 0.9)]}/${l.at(-1)}`.replace(/(\.\d)\d+/g, "$1") : "-"; });
 line("µs", (x) => x.us);
 line("dłoń w ubraniu mm", (x) => x.deep.hand.toFixed(0));
 line("przedramię w ubraniu mm", (x) => x.deep.fore.toFixed(0));

@@ -4,6 +4,7 @@ import { HEAD, normaliseBoneName } from "./bone-names";
 import { FingerCurl } from "./finger-curl";
 import { BENDS_OF_HAND } from "./clips/finger-table";
 import { FingersShown } from "./finger-pose";
+import { wearFullBody } from "./clips/full-body";
 import { fullShown } from "./clips/full-pose";
 import { rotationOf } from "./clips/pose-lay";
 import { FullBones } from "./full-bones";
@@ -361,8 +362,9 @@ export class HumanoidRetarget {
     if (bent) this.spine?.bend(Quaternion.Identity());
     this.memo.clear();
     const nodes = this.root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n);
-    const out = new FullBones(nodes, this.prefix, { toBody: this.toBody, turnOf: (n) => this.modelRotation(n), forget: (n) => this.memo.delete(n), at: (n) => this.bodyPosition(n) }, new Map(this.feet.map((f) => [f.node, f.flat])));
+    const out = new FullBones(nodes, this.prefix, Math.abs(this.root.scaling.y) || 1, { toBody: this.toBody, turnOf: (n) => this.modelRotation(n), forget: (n) => this.memo.delete(n), at: (n) => this.bodyPosition(n) }, new Map(this.feet.map((f) => [f.node, f.flat])));
     if (bent) this.spine?.bend(bent);
+    if (out.body) wearFullBody(this.rig, out.body);
     return out;
   }
 

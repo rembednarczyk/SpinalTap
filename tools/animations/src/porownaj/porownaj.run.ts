@@ -30,6 +30,9 @@ const NEXT: Partial<Record<FullBone, FullBone>> = { upperL: "foreL", foreL: "han
 const DOWN = new Vector3(0, -1, 0);
 const swing = (a: Vector3, b: Vector3): Quaternion => Quaternion.FromUnitVectorsToRef(a, b, new Quaternion());
 const D = 180 / Math.PI;
+/** A boot of the clip's under this stands on the ground (cm); the model's leg (m). */
+const [BALL, LEG] = [1, 0.82];
+const apart = (a: Quaternion, b: Quaternion): number => 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(a, b)))) * D;
 const pct = (a: readonly number[], k: number): number => { const s = [...a].sort((x, y) => x - y); return s.length ? Math.round(s[Math.min(s.length - 1, Math.floor(k * s.length))]! * 10) / 10 : 0; };
 /** The bones' own turns in the file, by name. */
 const fileTurns = (url: string): Map<string, Quaternion> => {
@@ -48,7 +51,7 @@ const linear = (n: TransformNode, frame: Matrix): Matrix => {
 it("porownaj", { timeout: 900_000 }, async () => {
   const [preset, file] = [env.PORO_KTO, env.PORO_PLIK ?? "seki.vrm"];
   const out: Record<string, unknown> = {};
-  const asked = env.PORO_RUCHY?.split(",");
+  const asked = (env.PORO_RUCHY || undefined)?.split(",");
   for (const full of env.PORO_TYLKO === "nowe" ? [true] : [false, true]) {
     const stage = fingerStage(() => 1 as Id);
     for (const [i, take] of TAKES.entries()) {
@@ -102,6 +105,12 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
   const rows: unknown[] = [];
   let last: Quaternion[] | null = null;
   let jump = 0;
+  // The most the clip itself turns a bone in a frame, and which bone the figure's most is of.
+  let lastWant: Quaternion[] | null = null;
+  let jumpWant = 0;
+  let jumpAt = "";
+  const slides: number[] = [];
+  let jointsAt: { joints: Vector3[][]; boots: number[] } | null = null;
   const deep = { hand: 0, fore: 0 };
   const steps = Math.round(take.before * 30);
   for (let i = 1; i < steps; i++) step(-take.before + i / 30);
@@ -113,10 +122,18 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
     step(t);
     const frame = rig.root.computeWorldMatrix(true);
     const turns = FULL_BONES.map((b) => Quaternion.FromRotationMatrix(Matrix.Invert(bound.get(b)!).multiply(linear(bone(VRM[b]), frame))));
-    if (last) jump = Math.max(jump, ...turns.map((q, k) => 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(q, last![k]!)))) * D));
+    if (last) turns.forEach((q, k) => { const by = apart(q, last![k]!); if (by > jump) [jump, jumpAt] = [by, `${FULL_BONES[k]} ${t.toFixed(2)}`]; });
     last = turns;
     const s = take.source(t, rig);
     const of = s?.frame.full && fullTurns(s.frame.full);
+    // How far a foot the clip has on the ground goes over it (cm a frame): the ball or the ankle, whichever goes less, for it rolls about one of them.
+    const joints = (["L", "R"] as const).map((k) => ["Foot", "ToeBase"].map((b) => bone(`${k}_${b}`).computeWorldMatrix(true).getTranslation()));
+    const boots = of ? of.low.map((v) => v * LEG * 100) : [Infinity, Infinity];
+    boots.forEach((y, k) => { if (jointsAt && Math.max(y, jointsAt.boots[k]!) < BALL) slides.push(Math.min(...joints[k]!.map((b, n) => Math.hypot(b.x - jointsAt!.joints[k]![n]!.x, b.z - jointsAt!.joints[k]![n]!.z) * 100))); });
+    jointsAt = { joints, boots };
+    const wants = s && of ? of.turns.map((q) => s.frame.chest.multiply(q)) : null;
+    if (wants && lastWant) wants.forEach((q, k) => (jumpWant = Math.max(jumpWant, apart(q, lastWant![k]!))));
+    lastWant = wants;
     if (s && of) for (const b of FULL_BONES) {
       const want = s.frame.chest.multiply(of.turns[BONE[b]]!).multiply(fit.get(b)!);
       off[b].push(2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(want, turns[BONE[b]]!)))) * D);
@@ -124,9 +141,9 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
     if (i % 3 === 0) { const r = arms.read(); for (const k of ["hand", "fore"] as const) for (const x of r[k]) deep[k] = Math.max(deep[k], x.depth * 1000); }
     // The palms against the ground, the wrists' bend, and the lowest points of the hands and the boots.
     const low = (names: RegExp, part?: readonly [string, "L" | "R"]): number => lowest(meshes, names, part);
-    rows.push({ t, clip: s?.t ?? null, holds: of?.holds, want: of && s ? (["handL", "handR"] as const).map((b) => tilt(s.frame.chest.multiply(of.turns[BONE[b]]!).multiply(fit.get(b)!))) : null, palm: (["handL", "handR"] as const).map((b) => tilt(turns[BONE[b]]!)), wrist: (["L", "R"] as const).map((k) => bend(bone(`${k}_LowerArm`), bone(`${k}_Hand`), bone(`${k}_Middle1`))), hands: (["L", "R"] as const).map((k) => low(/./, ["hand", k])), feet: (["L", "R"] as const).map((k) => low(/./, ["foot", k])) });
+    rows.push({ t, clip: s?.t ?? null, low: of?.low.map((v) => Math.round(v * LEG * 1000) / 10), hips: Math.round(bone("C_Hips").computeWorldMatrix(true).getTranslation().y * 1000) / 10, holds: of?.holds, want: of && s ? (["handL", "handR"] as const).map((b) => tilt(s.frame.chest.multiply(of.turns[BONE[b]]!).multiply(fit.get(b)!))) : null, palm: (["handL", "handR"] as const).map((b) => tilt(turns[BONE[b]]!)), wrist: (["L", "R"] as const).map((k) => bend(bone(`${k}_LowerArm`), bone(`${k}_Hand`), bone(`${k}_Middle1`))), hands: (["L", "R"] as const).map((k) => low(/./, ["hand", k])), feet: (["L", "R"] as const).map((k) => low(/./, ["foot", k])) });
   }
-  return { kosci: Object.fromEntries(FULL_BONES.map((b) => [b, [pct(off[b], 0.5), pct(off[b], 0.9), pct(off[b], 1)]])), skok: Math.round(jump * 10) / 10, us: Math.round((cost / frames) * 1000), deep, rows };
+  return { kosci: Object.fromEntries(FULL_BONES.map((b) => [b, [pct(off[b], 0.5), pct(off[b], 0.9), pct(off[b], 1)]])), skok: Math.round(jump * 10) / 10, skokGdzie: jumpAt, skokOryginalu: Math.round(jumpWant * 10) / 10, slizg: [pct(slides, 0.5), pct(slides, 0.9), pct(slides, 1)], us: Math.round((cost / frames) * 1000), deep, rows };
 };
 /** How far a palm, down in the bind pose, is off the ground's level (degrees). */
 const tilt = (q: Quaternion): number => Math.round(Math.acos(Math.min(1, Math.max(-1, new Vector3(0, 1, 0).applyRotationQuaternion(q).y))) * D);
