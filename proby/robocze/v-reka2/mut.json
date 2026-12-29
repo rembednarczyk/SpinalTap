@@ -1,0 +1,9 @@
+{"opis":"kontrola reka2","testy":["packages/engine/test/dead-hands.test.ts","packages/engine/test/lying-hands.test.ts"],"mutacje":[
+{"nazwa":"kazdy niesiony traktowany jak zabity na stojaco","plik":"packages/engine/src/renderer/character-views.ts","tekst":"if (shoulder !== null && this.deaths.release(v.rig)) {","zamiana":"if (shoulder !== null) keepHands(v.rig);\n      if (shoulder !== null && this.deaths.release(v.rig)) {","oczekiwanie":"pada"},
+{"nazwa":"dopiero gdy lezy, nie w upadku","plik":"packages/engine/src/renderer/clips/hands-over-ground.ts","tekst":"rig.knockout <= 0 &&","zamiana":"rig.knockout < 1 &&","oczekiwanie":"pada"},
+{"nazwa":"tylko lewa dlon","plik":"packages/engine/src/renderer/clips/hands-over-ground.ts","tekst":"for (const side of [0, 1] as const) raiseHand(","zamiana":"for (const side of [0] as const) raiseHand(","oczekiwanie":"pada"},
+{"nazwa":"tylko prawa dlon","plik":"packages/engine/src/renderer/clips/hands-over-ground.ts","tekst":"for (const side of [0, 1] as const) raiseHand(","zamiana":"for (const side of [1] as const) raiseHand(","oczekiwanie":"pada"},
+{"nazwa":"bez grubosci dloni","plik":"packages/engine/src/renderer/clips/hands-over-ground.ts","tekst":"OVER + HAND_THICK - shoulder","zamiana":"OVER - shoulder","oczekiwanie":"pada"},
+{"nazwa":"bez szerokosci postaci","plik":"packages/engine/src/renderer/clips/hands-over-ground.ts","tekst":".multiplyByFloats(build, 1, build)","zamiana":".multiplyByFloats(1, 1, 1)","oczekiwanie":"pada"},
+{"nazwa":"bark bez przesuniecia do przodu","plik":"packages/engine/src/renderer/clips/hands-over-ground.ts","tekst":"(at.z + ahead)","zamiana":"at.z","oczekiwanie":"pada"}
+]}

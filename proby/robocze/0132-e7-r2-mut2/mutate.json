@@ -1,0 +1,426 @@
+{
+ "spec": "docs/mutacje/adr0132-e7-r2.json",
+ "ref": "HEAD",
+ "sha": "bae7960208c7e80dc473ac2f767644512107a83c",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "głowa w bok ×0,5",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-poses.test.ts > kaito stands, walks, runs, turns and goes about its day within the smaller boxes (G-2131): AssertionError: expected [ 'turning', …(1) ] to deeply equal [ 'turning', [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "1250cb3b3d10ad5f"
+  },
+  {
+   "name": "głowa w bok ×3",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-poses.test.ts > a head has no more room aside than its figure's day takes (G-2131): AssertionError: expected 0.1571384160714513 to be less than 0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 44,
+   "tests": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "8c85207177844cbe"
+  },
+  {
+   "name": "buty i spodnie dalej we własnych pudłach (pozy)",
+   "file": "packages/engine/src/renderer/model-library.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-poses.test.ts > mori keeps within its meshes' boxes struck, thrown and lying, and back on its feet in the smaller ones again (G-2131): AssertionError: expected [ 'struck, and up again', [ …(3) ] ] to deeply equal [ 'struck, and up again', [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "e7ee9cd14b893328"
+  },
+  {
+   "name": "buty i spodnie dalej we własnych pudłach (miary)",
+   "file": "packages/engine/src/renderer/model-library.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds.test.ts > the boxes of a character's meshes (G-622) ripperdoc.vrm: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them, with room for its poses: AssertionError: expected [ 'Face_primitive0', …(1) ] to deeply equal [ 'Face_primitive0', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "957dbbe658ff3176"
+  },
+  {
+   "name": "włosy też w pudle ciała",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives the body and its clothes one box for all of them, the head's and another figure's their own, in the smaller room too (ADR-0132 E7): AssertionError: expected [ [ -0.45, -3.45, -1.15, …(3) ], …(3) ] to deeply equal [ [ -0.45, -3.45, -1.15, …(3) ], …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "f0e17a431da1d95f"
+  },
+  {
+   "name": "pudło bez dołu",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives the body and its clothes one box for all of them, the head's and another figure's their own, in the smaller room too (ADR-0132 E7): AssertionError: expected [ [ -0.45, -0.45, -1.15, …(3) ], …(3) ] to deeply equal [ [ -0.45, -3.45, -1.15, …(3) ], …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "f0d66d2ac5fade3f"
+  },
+  {
+   "name": "pudło bez góry",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives the body and its clothes one box for all of them, the head's and another figure's their own, in the smaller room too (ADR-0132 E7): AssertionError: expected [ [ -0.45, -3.45, -1.15, …(3) ], …(3) ] to deeply equal [ [ -0.45, -3.45, -1.15, …(3) ], …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "38ae243d21cc7a8c"
+  },
+  {
+   "name": "model-library.ts:475 wywołanie",
+   "file": "packages/engine/src/renderer/model-library.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 65,
+    "failedFiles": [
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds.test.ts > the boxes of a character's meshes (G-622) ripperdoc.vrm: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them, with room for its poses: AssertionError: expected [ 'Face_primitive0', …(1) ] to deeply equal [ 'Face_primitive0', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "df8133795ff56d0a"
+  },
+  {
+   "name": "pose-room.ts:95 warunek",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 65,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives the body and its clothes one box for all of them, the head's and another figure's their own, in the smaller room too (ADR-0132 E7): AssertionError: expected [ [ -0.45, -3.45, -1.15, …(3) ], …(3) ] to deeply equal [ [ -0.45, -3.45, -1.15, …(3) ], …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "429986b319e90967"
+  },
+  {
+   "name": "pose-room.ts:95 warunek 2",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 65,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives the body and its clothes one box for all of them, the head's and another figure's their own, in the smaller room too (ADR-0132 E7): AssertionError: expected [ [ -0.45, -0.45, -1.15, …(3) ], …(3) ] to deeply equal [ [ -0.45, -3.45, -1.15, …(3) ], …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "97ed2cc1d706abdf"
+  },
+  {
+   "name": "pose-room.ts:100 wywołanie",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 65,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-parts.test.ts > boxSkinnedMeshes gives the body and its clothes one box for all of them, the head's and another figure's their own, in the smaller room too (ADR-0132 E7): AssertionError: expected [ [ -0.45, -0.45, -1.15, …(3) ], …(3) ] to deeply equal [ [ -0.45, -3.45, -1.15, …(3) ], …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts"
+   ],
+   "key": "0cecc235a5be99cd"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E7, runda 2: wspólne pudło ciała i ubrań z pliku generatora, zapas głowy w bok",
+  "mutacje": [
+   {
+    "nazwa": "głowa w bok ×0,5",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "easy: new Vector3(0.07, 0.08, 0.165)",
+    "zamiana": "easy: new Vector3(0.035, 0.08, 0.165)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ]
+   },
+   {
+    "nazwa": "głowa w bok ×3",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "easy: new Vector3(0.07, 0.08, 0.165)",
+    "zamiana": "easy: new Vector3(0.21, 0.08, 0.165)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ]
+   },
+   {
+    "nazwa": "buty i spodnie dalej we własnych pudłach (pozy)",
+    "plik": "packages/engine/src/renderer/model-library.ts",
+    "tekst": "        shareBodyBox(container.meshes);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ]
+   },
+   {
+    "nazwa": "buty i spodnie dalej we własnych pudłach (miary)",
+    "plik": "packages/engine/src/renderer/model-library.ts",
+    "tekst": "        shareBodyBox(container.meshes);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds.test.ts"
+    ]
+   },
+   {
+    "nazwa": "włosy też w pudle ciała",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "of === \"body\" ? mesh : []",
+    "zamiana": "mesh",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-parts.test.ts",
+     "packages/engine/test/model-bounds.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pudło bez dołu",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "Vector3.Minimize(least, minimum)",
+    "zamiana": "least",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-parts.test.ts",
+     "packages/engine/test/model-bounds.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pudło bez góry",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "Vector3.Maximize(most, maximum)",
+    "zamiana": "most",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-parts.test.ts",
+     "packages/engine/test/model-bounds.test.ts"
+    ]
+   },
+   {
+    "nazwa": "model-library.ts:475 wywołanie",
+    "plik": "packages/engine/src/renderer/model-library.ts",
+    "tekst": "shareBodyBox(container.meshes);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-parts.test.ts",
+     "packages/engine/test/model-bounds.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/model-library.ts:475 shareBodyBox(container.meshes); → (usunięte)",
+     "symbol": "ModelLibrary"
+    }
+   },
+   {
+    "nazwa": "pose-room.ts:95 warunek",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "of === \"body\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-parts.test.ts",
+     "packages/engine/test/model-bounds.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/pose-room.ts:95 of === \"body\" → true",
+     "symbol": "shareBodyBox"
+    }
+   },
+   {
+    "nazwa": "pose-room.ts:95 warunek 2",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "of === \"body\"",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-parts.test.ts",
+     "packages/engine/test/model-bounds.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/pose-room.ts:95 of === \"body\" → false",
+     "symbol": "shareBodyBox"
+    }
+   },
+   {
+    "nazwa": "pose-room.ts:100 wywołanie",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "mesh.buildBoundingInfo(lo, hi, mesh.worldMatrixFromCache);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-parts.test.ts",
+     "packages/engine/test/model-bounds.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/pose-room.ts:100 mesh.buildBoundingInfo(lo, hi, mesh.worldMatrixFromCache); → (usunięte)",
+     "symbol": "shareBodyBox"
+    }
+   }
+  ]
+ }
+}
