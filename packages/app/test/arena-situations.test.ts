@@ -1,4 +1,4 @@
-import { type Vec3, WEAPON_CATALOG, verticalFov } from "@seki/core";
+import { MELEE_KNOCKDOWN, type Vec3, WEAPON_CATALOG, verticalFov } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { arenaAddress, arenaSearch } from "../src/arena/arena-address";
 import { ARENA_FOV_DEG, ARENA_VIEWS, type ArenaView, arenaEye, arenaFov, situationEye } from "../src/arena/arena-camera";
@@ -91,6 +91,25 @@ describe("the pictures of a situation", () => {
     expect(hits.map((h) => h.by)).toEqual(["her", "her", "him"]);
     const steps = framesOf(cios).map((f) => f.step);
     for (const h of hits) expect(steps).toContain(h.step);
+  });
+});
+
+describe("the knockdown", () => {
+  it("powalony: she parries him and her next blow lays him down for as long as a knockdown takes, each in the step of a picture", () => {
+    const { powalony } = SITUATIONS;
+    const r = run(powalony);
+    const him = [...r.sim.world].find((e) => e.enemy)!.id;
+    const his: { step: number; seconds: number }[] = [];
+    r.bus.on("Staggered", (e) => void (e.entityId === him && his.push({ step: r.steps + 1, seconds: e.duration })));
+    for (const _ of inputsOf(powalony)) r.step();
+    expect(his.map((s) => s.seconds)).toEqual([0.3, 0.9, MELEE_KNOCKDOWN]);
+    const frames = framesOf(powalony);
+    for (const { step } of his.slice(1)) expect(frames.map((f) => f.step)).toContain(step);
+    // He is seen down, getting up and on his feet again.
+    const up = his[2]!.step + MELEE_KNOCKDOWN * 60;
+    expect(frames.filter((f) => f.step > his[2]!.step && f.step < up).length).toBeGreaterThan(7);
+    expect(frames.at(-1)!.step).toBeGreaterThan(up);
+    expect(frames.at(-1)!.act).toBe("stoi");
   });
 });
 
@@ -262,6 +281,8 @@ describe("everyone a view is for stands in it whole at every picture", () => {
     stop: { bok: { her: 0.5 }, przod: { her: 0.5 } },
     chod: { bok: { her: 0.5 }, przod: { her: 0.5 } },
     cios: { bok: { her: 0.7, him: 0.9 }, przod: { her: 0.7, him: 0.9 } },
+    // Lying he reaches some 1.6 m from where he stood.
+    powalony: { bok: { her: 0.7, him: 1.7 }, przod: { her: 0.7, him: 1.7 } },
     oslona: { bok: { her: 0.7, him: 0.7 }, przod: { him: 0.7 } },
     "oslona-ranny": { bok: { him: 0.7 }, przod: { him: 0.7 } },
     auto: { bok: { her: 0.5, car: 2.2 }, przod: { her: 0.5, car: 1.8 } },
@@ -353,7 +374,7 @@ it("the address names the situation and the hour, at one in the afternoon of the
   expect(arenaAddress("?arena=cios&godzina=21&quality=low")).toEqual({ situation: "cios", hour: 21 });
   expect(arenaAddress("?arena=chod&godzina=0")).toEqual({ situation: "chod", hour: 0 });
   expect(arenaAddress("?arena")).toEqual({ situation: "stop", hour: 13 });
-  expect(() => arenaAddress("?arena=cioss")).toThrow("arena: cioss? (stop, chod, cios, oslona, oslona-ranny, auto)");
+  expect(() => arenaAddress("?arena=cioss")).toThrow("arena: cioss? (stop, chod, cios, powalony, oslona, oslona-ranny, auto)");
 });
 
 it("the address keeps up with the page: the situation and the hour of the moment, the rest as it was", () => {

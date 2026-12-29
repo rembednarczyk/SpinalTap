@@ -11,8 +11,9 @@ import { type Cut, cutHere, stepCut } from "./cut-blow";
 import { legsOnGround } from "./death-feet";
 import { hipsAt } from "./ground";
 import { diedDown } from "./knockdown-clips";
-import { smooth } from "./lay-frame";
-import { RIG_LEG, poseLeg } from "./leg-pose";
+import { hipsOver, legOf, smooth } from "./lay-frame";
+import { type LyingWay, raiseLying } from "./lying-lift";
+import { poseLeg } from "./leg-pose";
 import { poseArms } from "./pose-lay";
 import { dropUpper } from "./upper-clips";
 
@@ -84,13 +85,6 @@ const downTo = (clip: BodyClip, hips: number, stand: number): number => {
   return (f * clip.cycle) / clip.frames;
 };
 
-/** The hips over the ground (m) of the build the clips are made for (`body-clip.ts`: legs of `RIG_LEG`), standing, and of any build lying: a body is as thick on short legs as on long ones. */
-const [CLIP_STAND, LYING_HIPS] = [0.92, 0.11];
-/** The hips' height a clip's `y` (leg lengths under standing) gives a build that stands `stand` high: as far down for its legs, and lying on the ground, not in it (G-2155). */
-const hipsOver = (y: number, stand: number): number => LYING_HIPS + ((CLIP_STAND + y * RIG_LEG - LYING_HIPS) * (stand - LYING_HIPS)) / (CLIP_STAND - LYING_HIPS);
-/** Metres of one leg length of the clip on a build that stands `stand` high. */
-const legOf = (stand: number): number => (RIG_LEG * stand) / CLIP_STAND;
-
 interface Fall {
   readonly clip: BodyClip;
   /** Seconds of the clip left out: he is that low already. */
@@ -130,6 +124,8 @@ export const fallClipOf = (rig: CharacterRig): BodyClip | null => {
   return chosen.get(rig)!.clip;
 };
 
+const wayOf = (clip: BodyClip): LyingWay => (clip === BODY_CLIPS.deathBack ? "back" : clip === BODY_CLIPS.deathHead ? "head" : "front");
+
 /** The whole figure as `clip` has it `t` seconds in, for its build: nothing of the pose it died in, the feet with the hips. */
 export const layDeathClip = (rig: CharacterRig, clip: BodyClip, t: number): void => {
   const f = sampleBody(clip, t, false);
@@ -141,6 +137,7 @@ export const layDeathClip = (rig: CharacterRig, clip: BodyClip, t: number): void
   // About the hips, carried as far as the clip carries them.
   const carry = new Vector3(f.hips.x * share * leg, hipsOver(f.hips.y, stand) - stand, f.hips.z * share * leg);
   b.position.copyFrom(hip.subtract(hip.applyRotationQuaternion(f.chest)).add(carry));
+  raiseLying(rig, wayOf(clip));
   rig.head.rotation.copyFrom(f.head.toEulerAngles());
   const unlean = Quaternion.Inverse(f.chest);
   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, 1, unlean, 1);

@@ -2,6 +2,123 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2013 Miernik pól klas nie liczy pól odziedziczonych
+- Ważność: S4 · Zasięg: strażnik kodu tools/code-health, bez wpływu na gracza
+- Opis: Interfejs, który przenosi pola do typu bazowego (extends), mieści się w limicie bez zmniejszenia. Znalezione w PR #2028: Transform ma w mierniku 26 pól, a naprawdę 28. Naprawa: licz pola razem z odziedziczonymi z tego samego repozytorium, z testem i nową linią bazową tam, gdzie liczby wzrosną.
+- Status: naprawione (29.12, 2178 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2067 Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
+- Ważność: S4 · Zasięg: wszystkie postacie z plikami KTX2
+- Opis: Test wypieku porównuje sumy plików, a opcji kodowania z OPTIONS w tools/mesh-tools/src/ktx2/encode.ts nie zapisuje w manifeście. Po zmianie jakości pliki w repozytorium zostają stare, a test przechodzi. Znalezione przy odczycie kodu 24.12, bez próby mutacją. Propozycja: suma opcji i wersji kodera w manifeście wypieku, test porównuje ją z kodem.
+- Status: naprawione (29.12, 2178 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: Infra / Build
+
+### G-1888 test:related nie wybiera testów, które składają nazwę pliku w czasie działania albo czytają katalog
+- Ważność: S3 · Zasięg: pnpm gates; skan aut (vehicles/${name}.glb) i python-selftests (readdirSync tools/*.py)
+- Opis: Wybór testu wymaga dosłownej ścieżki zmienionego pliku w teście, więc oba testy, które oblały #1991 w CI, nie ruszyły lokalnie. Pokrewne: G-1862, G-1871. Źródło: autor ADR-0131 3b r4, 22.12.
+- Status: naprawione (29.12, 2178 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2206 test:related pomija test, który pada, gdy zmiana dotyka szeroko używanego pliku
+- Ważność: S3 · Zasięg: pnpm gates; #2173: facade2077.test.ts poza 40 najbliższymi testami
+- Opis: Zmiana frontu Neon Koi przekroczyła limit trójkątów (2503 z 2500), pilnowany przez packages/engine/test/facade2077.test.ts. Bramka autora była zielona, bo bierze najbliższe 40 plików testów, a ten do nich nie wszedł. Padł dopiero w CI. Pokrewne: G-1888.
+- Status: naprawione (29.12, 2178 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: tools
+
+### G-2194 Zabity po powaleniu nie omija ścian
+- Ważność: S3 · Zasięg: śmierć w trakcie wstawania albo leżenia po powaleniu
+- Opis: Upadek z miejsca omija ściany (G-1152), a śmierć leżącego po powaleniu idzie bez tej sondy (autor paczki ciał, 28.12).
+- Status: naprawione (29.12, 2177 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2195 Ciało zabitego w skoku zostaje w symulacji w powietrzu
+- Ważność: S3 · Zasięg: NPC zabity w locie
+- Opis: Rysunek ciała spada na ziemię (G-481), ale byt w symulacji zostaje na wysokości trafienia, więc podniesienie i przeszukanie liczą od złego miejsca (autor paczki ciał, 28.12).
+- Status: naprawione (29.12, 2177 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2191 Strzałki i pad nie dochodzą do komunikatu o nowej mapie z rozmowy, metra, czekania i ekranu końca; karta rozliczenia bez miejsca na treść w niskim oknie z myszą
+- Ważność: S4 · Zasięg: układ z myszą, okno do 390 px wysokości: treść karty 0 px, przycisk obcięty; w swobodnej grze pad nie zamyka karty
+- Opis: Reszta po G-2182 (28.12).
+- Status: naprawione (29.12, 2171 scalony); wcześniej: w naprawie (fix/interfejs-po-bledzie)
+- Pakiet właściciela: packages/ui
+
+### G-2190 Błąd w rysowaniu interfejsu usuwa cały HUD, menu i komunikaty, a gra idzie dalej
+- Ważność: S2 · Zasięg: każdy wyjątek w renderowaniu Reacta; zwykłej drogi gracza dziś nie znamy
+- Opis: Kontrola G-2180 (28.12), Chromium: toasts=null opróżnia #ui-root, gra idzie bez interfejsu; gdy dojdzie stały błąd rysowania, okna zatrzymania też nie widać. Nie ma error boundary w packages/ui ani packages/app. Pokrewne: ukrycie strony po zatrzymaniu nadpisuje autozapis stanem z błędu; wyjątek w poleceniu z interfejsu nie wstrzymuje autozapisu.
+- Status: naprawione (29.12, 2171 scalony); wcześniej: w naprawie (fix/interfejs-po-bledzie)
+- Pakiet właściciela: packages/ui, packages/app
+
+### G-2200 Lista mutacji tułowia wskazuje pliki, których już nie ma
+- Ważność: S4 · Zasięg: docs/mutacje/tulow-z-klipow.json
+- Opis: Lista ma mutacje back-pack.ts, charStiff i restPack, usuniętych razem z pudełkiem plecaka (#2174). Ponowne puszczenie skończy się błędem. Usunąć te pozycje po scaleniu #2174.
+- Status: naprawione (29.12, 2176 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2188 Radiowóz na trzech ciasnych skrętach zjeżdża z osi łuku i ociera się o latarnię
+- Ważność: S4 · Zasięg: Łączniki 51 na 104 przy (522,3; 390,9), 81 na 84 przy (583,0; 645,8), 74 na 82 przy (875,9; 631,5) i (883,0; 628,2)
+- Opis: Oś ma 1,12-1,20 m odstępu, ale wóz odchodzi od niej o 0,9-1,0 m. Energie po G-2168: 1,1 i 2,1 kJ (przed 3,1 i 3,3), 2,2 i 0,9 (bez zmian), 1,3-2,0 (bez zmian).
+- Status: naprawione (29.12, 2175 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2186 Radiowóz na wezwaniu na Cichej uderza w bryłę przy zakręcie
+- Ważność: S4 · Zasięg: Cicha, trasa 27, wezwanie S 185-192, bryły przy (-108,5; 147,5) i (-110,3; 146,3)
+- Opis: Kontrola G-2163 (28.12), ziarna 941 i 957: 1,5-3,2 kJ przed zmianą i 1,5-8,8 kJ po niej.
+- Status: naprawione (29.12, 2175 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2185 Radiowóz zjeżdżający do krawężnika na wezwaniu uderza w drzewo
+- Ważność: S3 · Zasięg: wezwanie do ok. 10 m od drzewa przy krawężniku: Szkolna, trasa 74, S 138-147, pień (859,5; 602,5); Niecała, trasa 29, S 112-116, pień (63,5; 313,5)
+- Opis: pullOver w packages/sim/src/world/police-kerb.ts zsuwa ostatnie 14 m drogi do krawężnika i sprawdza tylko jezdnię, ściany budynków i zaparkowane auta, nie drzewa ani słupki. Po G-2163: Szkolna S 140, ziarna 911-913: 16,0, 13,7 i 16,1 kJ; S 142, ziarna 941 i 957: 23,3 i 33,1 kJ (przed G-2163 19,3 i 26,8); S 145, ziarno 921: 9,0 kJ; S 147, ziarno 957: 3,9 kJ. Niecała S 112: 2,4 i 2,3 kJ, S 116: 5,9 i 5,9 kJ (ziarna 941 i 957). Bez zjazdu (MOST = 0) uderzenia w oba pnie znikają we wszystkich 18 przejazdach sondy.
+- Status: naprawione (29.12, 2175 scalony); wcześniej: potwierdzone (28.12, kontrola G-2163)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: radiowóz na wezwaniu na Szkolnej S 142 i Niecałej S 116 (ziarna 941 i 957) staje przy krawężniku bez uderzenia w pień; pullOver z pniem przy końcu drogi zsuwa się tylko tyle, ile pień zostawia miejsca
+
+### G-2149 Plecak dzieci i przechodniów to sztywne pudełko: odstaje dołem w biegu, szelki i uchwyt sterczą nad barkami
+- Ważność: S4 · Zasięg: Hina, Nao i przechodnie z dodatkiem bag
+- Opis: Dodatek bag z packages/engine/src/renderer/model-accessories.ts to proste bryły na kości klatki, bez dopasowania do ciała. Przy tułowiu z klipu (G-2110) plecak odchylał się w biegu Hiny ok. 25 stopni (przed zmianą ok. 3) i błyskał jasną ścianką; G-2110 poprawia to doraźnie. Decyzja użytkownika 27.12: zrobić lepszy model generatorem.
+- Status: naprawione (29.12, 2174 scalony); wcześniej: potwierdzone (28.12, wersja 2 z generatora przyjęta przez użytkownika, wchodzi po G-2110); wcześniej: później (nowy model plecak-szkolny w pierwszej partii katalogu generatora, ADR-0132 K1)
+- Pakiet właściciela: tools/blender, engine (renderer/model-accessories)
+- 28.12: nowy plecak z generatora (S/gen22/katalog/partia1, kopia w proby/generator-22-12, proby/gen22-katalog/partia1.tgz) przyjęty przez niezależną ocenę obrazu, 8/10. Do gry po zgodzie użytkownika; przed wejściem: włosy Hiny a klapa, kolor i kadr Nao, dolny róg w pasie do 7,6 mm.
+- 28.12: użytkownik przysłał zdjęcie skórzanego plecaka jako inspirację („kształt i wzory”): worek ściągany sznurkiem, zaokrąglona klapa z ukośną plecionką, jeden pasek ze sprzączką, dwie kieszenie z klapkami w plecionkę. Powstaje druga wersja kształtu na dopasowaniu pierwszej; do gry wchodzi po obejrzeniu przez użytkownika i po scaleniu tułowia (G-2110).
+
+### G-2160 Pierwsza klatka upadku z biegu lub chodu wkłada prawą dłoń w spodnie
+- Ważność: S4 · Zasięg: każda postać, która pada w ruchu; jedna klatka
+- Opis: Przy 60 klatkach/s prawa dłoń wchodzi w spodnie do 23 mm z biegu 5,5 m/s (3 z 24 faz ponad 1 cm) i do 15,2 mm z chodu; przy 120 do 28,3 mm przez dwie klatki, przy 30 najwyżej 8,6 mm. Klatkę wcześniej i później jest 0. Tak samo na ciele dawcy (21,6 mm). Zmierzone na Morim w kontroli E4 (28.12). Testy rąk w klipach chodzą tylko przy 30 klatkach/s, więc tego nie widzą; ta sama luka dotyczy każdej wady trwającej jedną klatkę.
+- Status: naprawione (29.12, 2172 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine (renderer/arm-clear, body-now)
+
+### G-2155 Po upadku z biegu nogawka zwęża się w szpic, a but wygląda na oderwany od nogi
+- Ważność: S3 · Zasięg: Mori, ok. 110 klatek po upadku z biegu; inne postacie niesprawdzone
+- Opis: Znalezione 28.12 w kontroli E4 na starym i nowym pliku Moriego tak samo, więc to klip albo silnik. Możliwe zanurzenie nogi w podłodze, przyczyna nieustalona. Zrzut v-e4-kadry3.png w katalogu roboczym.
+- Status: naprawione (29.12, 2172 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-1301 Broń przy śmierci: po wczytaniu kafla leży z prawej także z kabury, ciało w kryjówce zabiera cudzą broń, broń wisi nad krawędzią dachu, broń zrzucona przed modelem zostaje prostopadłościanem
+- Ważność: S3 · Zasięg: po scaleniu #1731/#1730: broń upuszczana przy śmierci (packages/engine)
+- Opis: Po scaleniu #1731/#1730 (kod broni i E2 jest jeszcze w otwartych PR, nie w main). (a) po wczytaniu albo powrocie kafla broń leży z prawej strony ciała także gdy była w kaburze (character-views.ts:401, letGo(rig,true)); (b) ciało w kryjówce (despawn(false)) zabiera broń leżącą gdzie indziej; (c) broń przy krawędzi dachu może wisieć w powietrzu (dropped-weapons.ts groundAt/REACH); (d) broń zrzucona przed doczytaniem modelu zostaje prostopadłościanem, bo remountAll jej nie podmienia.
+- Status: naprawione (29.12, 2172 scalony); wcześniej: zgłoszone (13.12)
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: cztery sceny (a-d): broń z kabury leży przy kaburze po powrocie kafla; ciało w kryjówce nie zabiera cudzej broni; broń przy krawędzi dachu leży na dachu; po doczytaniu modelu broń ma model
+
+### G-481 Postać zabita w skoku albo na drabinie leży w powietrzu
+- Status: naprawione (29.12, 2172 scalony); wcześniej: zgłoszone (7.11, weryfikator #370)
+- Ważność: S4 · Zasięg: po G-457 zwłoki opadają z wysokości korzenia w chwili śmierci, więc przy śmierci w locie albo na drabinie ciało zostaje na tej wysokości (wcześniej spadało na y = 0); poprawka: grunt z terenu pod postacią bez części lotnej albo ragdoll (ADR-0075 etap 5)
+- Pakiet właściciela: packages/engine (renderer)
+
+### G-1152 Poza śmierci nie omija ścian
+- Ważność: S3 · Zasięg: zwłoki przy ścianie (dziś upadek po despawn i zwłoki po wczytaniu; od ADR-0119 E1 każda śmierć)
+- Opis: Upadek z klipu ADR-0090 i poza zwłok trzymana od ADR-0119 E0 (#1461) nie sprawdzają ścian: głowa leży do ok. 1,2 m od bytu i może wejść w ścianę. G-458 (layBody) obraca tylko ciało ogłuszonego.
+- Status: naprawione (29.12, 2172 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2197 Bramka czasu testów porównuje z main sprzed wielu scaleń
+- Ważność: S3 · Zasięg: job Unit test time w ci.yml
+- Opis: 29.12: wśród 100 przebiegów main tylko 5 ma czasy, najnowszy ed805b2 (#2150). Przebieg main po scaleniu nie liczy testów od nowa i nie zostawia unit-times-*, więc test z późniejszych PR-ów uchodzi za nowy (próg 50%). Skutek: przypadek z #2162 zatrzymał #2169. Czasy są w przebiegu PR-a, z którego main bierze wynik. Dotyczy też fresh.ts z #2170.
+- Status: naprawione (29.12, 2170 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
 ### G-2181 Auto z fizyką przepycha Seki przez cienką ścianę: partFrom sprawdza tylko koniec drogi
 - Ważność: S4 · Zasięg: push-player.ts, auta z fizyką
 - Opis: Z kodu, przy G-2172 (28.12), bez próby w grze. Pokrewne: slides w beside-car.ts przesuwa Seki obok końca cienkiej ściany, gdy środek mija go o 2,5 cm (1 z 238 układów).

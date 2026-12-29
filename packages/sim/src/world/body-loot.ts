@@ -5,6 +5,8 @@ import { lootExpiry } from "./domain-ops";
 
 /** How far a body moves (on her shoulder) before its loot's place follows it, metres on the ground. */
 const FOLLOW_STEP = 0.5;
+/** How far it comes down (killed in the air, G-2195) before its loot's place does, metres: the loot is where the body lies. */
+const FOLLOW_DOWN = 0.1;
 
 /** The loot still in a dead body (ADR-0119 §5, E3 part 2), null when there is none or it is emptied. */
 export const lootInBody = (ctx: SimContext, body: Entity): LootContainer | null => {
@@ -55,7 +57,7 @@ export const followBodyLoot = (ctx: SimContext): void => {
   for (const c of inBodies) {
     const b = bodies.get(c.body!);
     if (b) {
-      if (Math.hypot(b.position.x - c.position.x, b.position.z - c.position.z) > FOLLOW_STEP) loot = moved(loot, c, b.position, ctx.streamer.chunkIdAt(b.position));
+      if (Math.hypot(b.position.x - c.position.x, b.position.z - c.position.z) > FOLLOW_STEP || Math.abs(b.position.y - c.position.y) > FOLLOW_DOWN) loot = moved(loot, c, b.position, ctx.streamer.chunkIdAt(b.position));
       continue;
     }
     asleep ??= new Set(ctx.streamer.dormantSnapshots().flatMap((s) => (s.downed?.dead ? [s.key] : [])));

@@ -32,6 +32,8 @@ export const COMB = { tooth: 0.26, spike: 0.78, low: 0.6, post: 0.2, field: 3.1,
  * how far out the plate is they glow on. The cornice hides what is lower or deeper in from the pavement below.
  */
 export const EMBER = { low: 0.07, core: 0.17, high: 0.27, out: 0.24 } as const;
+/** As far up as they glow on a `soft` crown. */
+export const SOFT = { core: 0.14, high: 0.22 } as const;
 
 /** A fin of a comb with its pointed tooth. Open at the back: the plate and the rail stand there, and no one sees these roofs from behind. */
 const fin = (e: Edge, u: number, y0: number, y1: number, tip: number, from: number): void => {
@@ -75,14 +77,14 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
   }
   for (const [k, rail] of rails.entries()) {
     const [u0, u1] = [posts[k]! + COMB.post, posts[k + 1]! - COMB.post];
-    const high = c.bold ? BOLD_LINE : LINE;
     fr.box("crown-curb", u0, u1, foot, curb, EMBER.out + 0.02, colors.metal, { from: 0, faces: "tk" });
     if (k === c.net) {
       net(e, u0, u1, curb, rail);
       fr.box("crown-rail", u0, u1, rail, rail + 0.1, COMB.out + 0.03, colors.light, { from: EMBER.out - 0.02, faces: "tbk" });
-      edgeLine(fr, u0, u1, rail + 0.1, COMB.out + 0.03, colors.glow, high);
+      edgeLine(fr, u0, u1, rail + 0.1, COMB.out + 0.03, colors.glow);
       continue;
     }
+    const glow = c.soft ? SOFT : EMBER;
     // The embers glow on a plate behind the fins; over it, on a low roof, the sky shows between them.
     fr.box("crown-plate", u0, u1, curb, curb + EMBER.high + 0.08, EMBER.out, colors.dark, { from: 0, faces: "tk" });
     const n = Math.max(2, Math.round((u1 - u0) / COMB.step));
@@ -91,18 +93,18 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
       const [a, b] = [at(i) + (i ? COMB.fin : 0), at(i + 1) - (i + 1 < n ? COMB.fin : 0)];
       // Not behind the clinic's sign, where no one sees them.
       if (sign !== null && a > sign - CROSS.board && b < sign + CROSS.board) continue;
-      fr.box("ember", a, b, curb + EMBER.low, curb + EMBER.core, EMBER.out + LIFT, colors.glow, { from: EMBER.out, faces: "" });
-      fr.box("ember", a, b, curb + EMBER.core, curb + EMBER.high, EMBER.out + LIFT, dim(colors.glow, 0.45), { from: EMBER.out, faces: "" });
+      fr.box("ember", a, b, curb + EMBER.low, curb + glow.core, EMBER.out + LIFT, colors.glow, { from: EMBER.out, faces: "" });
+      fr.box("ember", a, b, curb + glow.core, curb + glow.high, EMBER.out + LIFT, dim(colors.glow, 0.45), { from: EMBER.out, faces: "" });
     }
     for (let i = 1; i < n; i++) if (sign === null || Math.abs(at(i) - sign) > CROSS.board - COMB.fin) fin(e, at(i), curb, rail + 0.1, rail + 0.1 + COMB.tooth, EMBER.out + 0.01);
     fr.box("crown-rail", u0, u1, rail, rail + 0.1, COMB.out + 0.03, colors.light, { from: EMBER.out - 0.02, faces: "tbk" });
-    edgeLine(fr, u0, u1, rail + 0.1, COMB.out + 0.03, colors.glow, high);
+    edgeLine(fr, u0, u1, rail + 0.1, COMB.out + 0.03, colors.glow);
   }
   if (sign !== null) cross(e, sign, curb, tip);
 };
 
 /** The clinic's net in the middle of its comb, the pattern its walls take up in the shader (P3a-3): the way from one crossing to the next, and a thread's width (m). */
-export const NET = { step: 0.46, thread: 0.04 } as const;
+export const NET = { step: 0.46, thread: 0.032 } as const;
 /** Lit threads crossing on a dark plate under the rail. */
 const net = (e: Edge, u0: number, u1: number, y0: number, y1: number): void => {
   const { fr, colors } = e;
@@ -129,10 +131,10 @@ const cross = (e: Edge, u: number, foot: number, tip: number): void => {
   fr.box("cross", u - board + 0.06, u + board - 0.06, tip - 2 * board + 0.06, tip - 0.06, from + 0.08 + LIFT, dim(colors.dark, 0.5), { from: from + 0.08, faces: "" });
   const lit = { from: from + 0.08 + LIFT, faces: "" };
   // A thread of the same light round the board ties it to the comb.
-  const rim = board - 0.02;
+  const [rim, w] = [board - 0.02, 0.011];
   for (const s of [-1, 1]) {
-    fr.box("rim", u + s * rim - 0.015, u + s * rim + 0.015, y - rim, y + rim, from + 0.08 + LIFT, colors.glow, { from: from + 0.08, faces: "" });
-    fr.box("rim", u - rim, u + rim, y + s * rim - 0.015, y + s * rim + 0.015, from + 0.08 + LIFT, colors.glow, { from: from + 0.08, faces: "" });
+    fr.box("rim", u + s * rim - w, u + s * rim + w, y - rim, y + rim, from + 0.08 + LIFT, colors.glow, { from: from + 0.08, faces: "" });
+    fr.box("rim", u - rim, u + rim, y + s * rim - w, y + s * rim + w, from + 0.08 + LIFT, colors.glow, { from: from + 0.08, faces: "" });
   }
   fr.box("cross", u - arm, u + arm, y - half, y + half, from + 0.08 + 2 * LIFT, colors.glow, lit);
   for (const s of [-1, 1]) fr.box("cross", Math.min(u + s * arm, u + s * half), Math.max(u + s * arm, u + s * half), y - arm, y + arm, from + 0.08 + 2 * LIFT, colors.glow, lit);
