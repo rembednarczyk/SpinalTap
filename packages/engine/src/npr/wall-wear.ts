@@ -1,6 +1,5 @@
 import { FILM, SEEN } from "./film-curve";
 import { NEON_LOOK } from "./neon-look";
-import { TOWN_WALL } from "./town-mark";
 import { PAINT_SAMPLER, WALL_PAINT } from "./wall-paint";
 import { wallBlockGlsl } from "./wall-block";
 import { wallBrickGlsl } from "./wall-brick";
@@ -39,8 +38,6 @@ export const WALL_WEAR = {
   kept: { rise: 0.6, ragged: [0.5, 0.25, 0.25], rim: 0.02, bright: 1.6, crack: [-0.3, -0.12], line: 0.45, ink: 0.5, damp: 0.45, off: 0.12 },
   /** A warm plaster (blue over red in its paint, from and from which on not): by night so much of the light of the others, and its hue by lower powers, for the light tone and the dark. Under a green or an amber sign it turned to olive: from how much green over red on it goes back to its own hue, how much of it, and the power of that hue; and how dark its brick is, near its plaster in hue. */
   warm: { from: [0.66, 0.72], tone: 0.68, hue: [1.1, 1.4], olive: [0.62, 0.86], back: 0.92, own: [1.4, 2.1], red: [1.14, 0.93, 0.84], brick: 0.57 },
-  /** From how much red over blue under the neons a house of the city is a red one, and whole. */
-  ember: [0.85, 1.15],
   /** A grey plaster (green over red in its paint, from and whole, and over which it is a bluish one) is the silver house: its hue by night, light and dark, and by day, or by day it was a grey green. By a violet light it was the violet of its neighbour: under so much green over red it goes back to its own by so much. */
   silver: { from: [0.88, 0.93], until: [1.02, 1.06], night: [0.86, 1.07, 1.0], light: "#6e7ab4", dark: "#2d3464", cold: [1, 1.14], back: 0.8, noon: [0.86, 0.98, 1.16] },
   /** The ochre of the deepest houses (blue over red in their paint, from and from which on not), which the neons turn to a dark red: a calm wall, with so much of the coat in its light strokes and in its dark ones, and by night so much darker, so much less of its brick bare, and that brick so dark. */
@@ -93,8 +90,6 @@ float wearSeam = 0.0;
 float wearClay = 0.0;
 /** How dark that brick is on a warm house and on a calm one. */
 float wearKiln = 1.0;
-/** The brick of a wall of the city where the neons turn its house red, and how dark (\`wall-town.ts\`); none on a front of 2077. */
-vec4 wearEmber = vec4(0.0);
 /** What the wear leaves of the light of a wall under the neons, whose knee would flatten it to half: for \`wearLit\`. */
 vec3 wearTone = vec3(1.0);
 /** How deep in the wall's own colour it is, 0 its light tone .. 1 its dark one, on a wall alone. */
@@ -147,10 +142,8 @@ vec3 wearLit(vec3 house, vec3 lit, float night) {
   house = wearTinted(house, vec3(${two(W.beltHue)}), step(1.0, wearLift) * night * (1.0 - wearSilver));
   house *= mix(vec3(1.0), wearTone, night);
   if (wearBare * night <= 0.0) return house;
-  float ember = step(0.001, wearEmber.a) * smoothstep(${two(W.ember)}, house.r / max(house.b, 0.0001));
-  wearBrick = mix(wearBrick, wearEmber.rgb, ember);
   vec3 seen = mix(wearHue(), lit / max(dot(lit, ${EYE}), 0.001), ${f(W.brick.lit)});
-  return mix(house, dot(house, ${EYE}) * ${f(W.brick.night)} * mix(wearKiln, wearEmber.a, ember) * seen, wearBare * night);
+  return mix(house, dot(house, ${EYE}) * ${f(W.brick.night)} * wearKiln * seen, wearBare * night);
 }
 #endif
 
@@ -447,10 +440,10 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
 /** After the dusk's paint of a wall and before the brush's coat. */
 export const WALL_WORN_GLSL = /* glsl */ `#ifdef ${WORN}
 #ifdef NEON
-  albedo = ${TOWN_WALL} ? townWear(albedo, vUV, vUV2, vColor.a, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), neonHue, dist, neonDim) : wallWear(albedo, vUV, vUV2, vColor.a, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), neonHue, neonDim);
+  albedo = wallWear(albedo, vUV, vUV2, vColor.a, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), neonHue, neonDim);
 #else
   float wornDim = 1.0;
-  albedo = ${TOWN_WALL} ? townWear(albedo, vUV, vUV2, vColor.a, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), albedo, dist, wornDim) : wallWear(albedo, vUV, vUV2, vColor.a, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), albedo, wornDim);
+  albedo = wallWear(albedo, vUV, vUV2, vColor.a, n, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0), albedo, wornDim);
 #endif
 #endif
 `;
