@@ -74,11 +74,12 @@ interface Told {
   readonly clear: readonly number[];
   readonly bare: number;
 }
-/** Pass 2 over them. */
-const reachOf = (p: Picture, limits: Limits = {}) => {
+/** Pass 2 over them, by a card whose filter is off by a part of a tile. */
+const reachOf = (p: Picture, limits: Limits = {}, off = 0) => {
   const { tw, th, at } = flats(p, limits);
   const tiles = Array.from({ length: tw * th }, (_, i) => at(i % tw, Math.floor(i / tw)));
-  textures = { textureSampler: sampler(tw, th, (x, y) => tiles[y * tw + x]!, true) };
+  const filtered = sampler(tw, th, (x, y) => tiles[y * tw + x]!, true);
+  textures = { textureSampler: ([u, v]) => filtered([u! + off / tw, v! + off / th]) };
   const told = tiles.map((_, i) => reach.call("main", [], { ...NAMES, tiles: [tw, th], wide: limits.wide ? 1 : 0, vUV: [((i % tw) + 0.5) / tw, (Math.floor(i / tw) + 0.5) / th], gl_FragColor: [0, 0, 0, 0] }).out["gl_FragColor"] as number[]);
   return (x: number, y: number): Told => {
     textures = { reachSampler: sampler(tw, th, (i, j) => told[j * tw + i]!, false) };
@@ -172,7 +173,7 @@ describe("the tiles that tell the painted ink where there is nothing to draw (AD
 
   it("tells each direction by itself: the tile's own neighbours there and nobody else's", () => {
     // One tile of a wall broken, the 5, 5: who asks it, and over how many tiles.
-    const broken = (wide: boolean) => reachOf({ ...SIZE, at: (x, y) => ({ ...wall().at(x, y), ...(x === 22 && y === 22 ? { d: 5 } : {}) }) }, { wide });
+    const broken = (wide: boolean, off = 0) => reachOf({ ...SIZE, at: (x, y) => ({ ...wall().at(x, y), ...(x === 22 && y === 22 ? { d: 5 } : {}) }) }, { wide }, off);
     const by = (told: ReturnType<typeof reachOf>, i: number, j: number) => told(4 * i + 1, 4 * j + 2).clear;
     const near = broken(false);
     expect([by(near, 5, 5), by(near, 4, 5), by(near, 6, 5), by(near, 5, 4), by(near, 5, 6), by(near, 4, 4), by(near, 6, 4), by(near, 3, 5)])
@@ -180,6 +181,11 @@ describe("the tiles that tell the painted ink where there is nothing to draw (AD
     const far = broken(true);
     expect([by(far, 5, 5), by(far, 4, 5), by(far, 3, 5), by(far, 6, 5), by(far, 7, 5), by(far, 5, 4), by(far, 5, 3), by(far, 5, 6), by(far, 4, 4), by(far, 8, 5)])
       .toEqual([[0, 0, 0, 0], [0, 9, 9, 9], [5, 9, 9, 9], [9, 0, 9, 9], [9, 5, 9, 9], [9, 9, 0, 9], [9, 9, 5, 9], [9, 9, 9, 0], [9, 9, 9, 9], [9, 9, 9, 9]]);
+    // A trace of a flat neighbour in the broken tile makes nothing of it flat.
+    for (const wide of [false, true]) for (const off of [-0.01, 0.01]) {
+      const [told, exact] = [broken(wide, off), broken(wide)];
+      for (let j = 2; j < 8; j++) for (let i = 2; i < 10; i++) by(told, i, j).forEach((n, way) => expect(n, `${i}, ${j}, ${way}, off ${off}`).toBeLessThanOrEqual(by(exact, i, j)[way]!));
+    }
   });
 
   it("reads the four directions back from two bytes, whatever each says, and nothing from an empty tile", () => {

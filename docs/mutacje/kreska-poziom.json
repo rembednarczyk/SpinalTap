@@ -39,10 +39,10 @@
    ]
   },
   {
-   "nazwa": "zasięg: drugi kafel bez pytania o własny",
+   "nazwa": "zasięg: ślad sąsiada liczy się za płaski",
    "plik": "packages/engine/src/npr/ink-reach.ts",
-   "tekst": "&& mid.x > 0.0) far",
-   "zamiana": ") far",
+   "tekst": "far += far * step(1.0,",
+   "zamiana": "far += step(1.0,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/ink-reach.test.ts"
@@ -61,7 +61,7 @@
   {
    "nazwa": "zasięg: drugi kafel zawsze czysty",
    "plik": "packages/engine/src/npr/ink-reach.ts",
-   "tekst": "far += step(1.0, vec4(flatAt(1.5, 0.0).x, flatAt(-1.5, 0.0).x, flatAt(0.0, 1.5).x, flatAt(0.0, -1.5).x));",
+   "tekst": "far += far * step(1.0, vec4(flatAt(1.5, 0.0).x, flatAt(-1.5, 0.0).x, flatAt(0.0, 1.5).x, flatAt(0.0, -1.5).x));",
    "zamiana": "far += far;",
    "oczekiwanie": "pada",
    "testy": [

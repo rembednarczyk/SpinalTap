@@ -127,8 +127,9 @@ void main(void) {
   vec2 down = flatAt(0.0, -1.0);
   float bare = min(mid.y, min(min(right.y, left.y), min(up.y, down.y)));
   if (bare > 0.0) bare = min(bare, min(min(flatAt(-1.0, -1.0).y, flatAt(1.0, -1.0).y), min(flatAt(-1.0, 1.0).y, flatAt(1.0, 1.0).y)));
+  // Only a whole one counts: a card's filter lets a trace of the next tile into the middle of one that is not flat.
   vec4 far = step(1.0, vec4(right.x, left.x, up.x, down.x)) * step(1.0, mid.x);
-  if (wide > 0.0 && room >= 3.0 && mid.x > 0.0) far += step(1.0, vec4(flatAt(1.5, 0.0).x, flatAt(-1.5, 0.0).x, flatAt(0.0, 1.5).x, flatAt(0.0, -1.5).x));
+  if (wide > 0.0 && room >= 3.0 && mid.x > 0.0) far += far * step(1.0, vec4(flatAt(1.5, 0.0).x, flatAt(-1.5, 0.0).x, flatAt(0.0, 1.5).x, flatAt(0.0, -1.5).x));
   gl_FragColor = vec4((far.xz * 3.0 + far.yw) / 8.0, step(1.0, bare), 1.0);
 }
 `;
