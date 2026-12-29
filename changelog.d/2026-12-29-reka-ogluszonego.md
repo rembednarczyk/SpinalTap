@@ -1,0 +1,1 @@
+Ogłuszony, który pada na brzuch, kładzie dłonie na ziemi, a nie w niej, także na początku wstawania. Powalony drugi raz, zanim wstanie, nie wbija już palców w ziemię (G-2193). Ogłuszony znowu przy wstawaniu i obudzony wstaje dalej z miejsca, bez przeskoku (G-2237).

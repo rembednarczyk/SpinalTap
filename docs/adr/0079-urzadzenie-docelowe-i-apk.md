@@ -229,6 +229,26 @@ Procesor w ms: krok symulacji 2,3; rysowanie 13,5 (cień 3,18, bufor 1,61, obraz
 
 **Tańsza kreska (#2117, 27.12).** Rozmycie cienia kontaktowego czyta głębokości tylko tam, gdzie jest cień; odczyty kreski z cieniem na `high` spadają o 28–34%, obraz bez zmian (0 innych pikseli w 61 klatkach autora i 19 kontroli). Telefon do zmierzenia. Odrzucone, bo zmieniały obraz przy nieparzystym rozmiarze telefonu: pytanie o cień z filtrem (o połowę mniej odczytów) i rozmycie w połowie rozdzielczości.
 
+**Siódmy pomiar (`?koszt=karta&look=full`, pierwszy raz nowy wygląd, ten sam telefon, Rynek, 29.12).** `high`, 1833 × 616, Chrome 159, 63 Hz, bez tłumu, bez `elewacje`. 377 wywołań, 5,24 mln trójkątów. Pętla wzorcowa 1,60–1,66, czyli telefon ciepły jak w szóstym pomiarze (chłodny 1,39–1,41). Rozrzut baz 2,1 ms, próg szumu 1,6 ms.
+
+| Okno | Klatka | Różnica | p95 | Klatki na 1 / 2 / 3+ odświeżenia |
+|---|---|---|---|---|
+| cała gra, siedem baz | 45,2–47,3, średnio 46,4 | | 93–97 | 6 / 36 / 57% |
+| połowa pikseli | 32,3 | -14,4 | 58,4 | 26 / 52 / 22% |
+| bez kreski i bufora geometrii | 34,7 | -12,2 | 63,3 | 17 / 58 / 25% |
+| bufor geometrii stoi, kreska rysuje | 45,8 | -1,4 | 93,5 | 6 / 39 / 55% |
+| meble tylko w kadrze, trzy razy | 44,6 / 44,3 / 44,1 | -2,0 ±0,5 | 90–94 | ok. 11 / 33 / 56% |
+| 2 klatki w locie | 45,7 | -0,2 | 60,1 | 2 / 24 / 74% |
+| pytanie karty na początku | 47,5 | +1,4 | 93,8 | 1 / 33 / 66% |
+| równe 30 kl./s | 46,9 | +0,6 | 94,4 | 2 / 34 / 64% |
+
+- **Nowy wygląd nie mieści się w 33 ms:** ok. 21,5 kl./s. Dawny miał 29,0 ms przy obrazie większym o 28 % i chłodniejszym telefonie, więc ok. 17 ms różnicy to wygląd razem z ciepłem telefonu, bez podziału.
+- **Klatkę trzyma karta:** procesorowi i ekranowi wystarczy 32,4 ms.
+- **Najdroższa jest kreska malowana:** 12,2 ms, z tego 10,9 to przebiegi na cały obraz (dawna kreska: 4,5). Od niej zaczyna się odchudzanie z tym samym obrazem.
+- **Trzecia klatka w locie tu nie pomaga,** a p95 jest z nią gorsze (jedno okno). Reguła ma ją dawać tylko tam, gdzie klatkę trzyma `GpuPacer`.
+- **Ogranicznik 30 kl./s (E3d) czeka,** aż klatka zejdzie do 33 ms.
+- Nie zmierzono: podziału reszty (mokra ulica, neony, mrok, okna), Krakowskiego z `elewacje`, tłumu i marszu.
+
 - **E3a:** test sesji na atrapie zegara: scenariusz przechodzi 5 scen w podanej kolejności, a raport ma dla każdej medianę, p95, wywołania i trójkąty, do tego model urządzenia i wersję gry. Dwa przebiegi z ziarnem 42 dają te same pozycje kamery. Bez `?bench` gra się nie zmienia.
 - **E3b:** raport z telefonu użytkownika wklejony do tego ADR-u; progi: tabela wyżej.
   Co ile kosztuje na telefonie, mierzą adresy deweloperskie `?koszt=miasto` (sześć części, każda między dwiema bazami, 13 okien, 5 min 51 s; czas procesora rozbity na części i tempo telefonu przed każdym oknem), `?koszt=karta` (co trzyma klatkę: ekran, karta, oboje czy `GpuPacer`, ile kosztuje bufor geometrii, a ile przebiegi kreski, i ile meble spoza kadru; 17 okien, 4 min 41 s, odpowiedzi na górze ekranu; `,ulica` stoi na Krakowskim zamiast na Rynku), `?koszt=wyglad` (wyglądy ADR-0143) i `?koszt=panel[,bez-cienia,…]` (ręcznie, z listą klatek ponad 100 ms): `packages/app/src/city-cost*.ts` (reguła odpowiedzi: `city-cost-verdict.ts`), `packages/app/src/frame-gate.ts`, `packages/engine/src/renderer/trial/city-cost.ts`, `packages/engine/src/perf/{frame-cost,frame-work}.ts`. Zwykła gra nie ma żadnego z tych liczników.

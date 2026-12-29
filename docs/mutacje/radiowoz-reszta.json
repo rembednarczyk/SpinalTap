@@ -454,7 +454,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "równoważna: besideSpeed bez mijanego, bo goBy czyta to samo auto z większym zapasem i zwalnia przed nim co najmniej tyle samo",
+      "nazwa": "prawie równoważna: besideSpeed bez mijanego, bo goBy i tak zwalnia przed tym autem do 2 m/s; besideSpeed czasem hamuje wcześniej, gdy wóz jest poza linią",
       "plik": "packages/sim/src/systems/police-stages.ts",
       "tekst": "besideSpeed(car, u.path, u.along, aside, [...near, ...parked])",
       "zamiana": "besideSpeed(car, u.path, u.along, aside, [...by.near, ...parked])",

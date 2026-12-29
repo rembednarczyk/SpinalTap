@@ -2,6 +2,30 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2020 Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
+- Ważność: S3 · Zasięg: postacie na kaito.vrm przy kopnięciu, dziś głównie napastnicy
+- Opis: Zauważone przez autora E0 (#2027) 22.12 po scaleniu klipów 4b2a, na zrzutach kopnięcia. Przyczyny nie badano; podobny szary krok w nowych spodniach Seki brał się z wnętrza siatki widocznego przy szerokim rozstawie nóg. Do sprawdzenia przed E8a.
+- Status: naprawione (29.12, 2187 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2238 Skóra przebija przez spodnie Hebi: pomarańczowe plamki
+- Ważność: S3 · Zasięg: gangerzy Hebi w ruchu, widoczne z kilku metrów
+- Opis: Kontrola #2183: 1786 pikseli w 26 klatkach, tak samo przed zmianą (1771). Dziury w teksturze spodni to 0,4 % powierzchni; podobne do G-2196 i może do G-2020.
+- Status: naprawione (29.12, 2187 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2237 Zabity w pierwszej sekundzie wstawania przeskakuje biodrami w jednej klatce
+- Ważność: S3 · Zasięg: wstawanie po ogłuszeniu, drugie powalenie w 2,5-3,3 s leżenia
+- Opis: Kontrola #2183: 0,4 s wstawania Seki 74 cm, Hebi 86 (przed 82); drugie powalenie 86 i 66 cm (przed 81 i 63). Późno we wstawaniu 17-22 cm.
+- Status: naprawione (29.12, 2187 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2236 Wróg ogłuszony na ziemi po powaleniu i obudzony sunie bokiem ok. 1 m
+- Ważność: S3 · Zasięg: poseKnockdown (knockdown-clips.ts:141), Hebi, korpo, Seki
+- Opis: Kontrola #2183: 25 cm na klatkę przez ok. 0,5 s (przed #2183 30-34). laidX odejmuje się dwa razy, bo applyPose w animateKnockout wyzerował już body.x; unlayTakedown robi to przed pozą. Test dopuszcza 30 cm i mierzy samą głowę.
+- Status: naprawione (29.12, 2187 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
 ### G-2204 Strażnik miejsca przy pasach nie zna płotów; trasa 128 Bajkowskiego S 0-6 obrys auta wchodzi w bryłę
 - Ważność: S3 · Zasięg: clearOfSolids z #2165; Bajkowskiego
 - Opis: Zgłosił autor #2175. Zjazd do krawężnika zna już płoty, oś pasa nie.
