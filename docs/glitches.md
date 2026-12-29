@@ -6146,6 +6146,48 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
+### G-2193 Skóra leżącego po upadku na twarz do 8,8 cm w ziemi
+- Ważność: S3 · Zasięg: zabici i ogłuszeni po upadku do przodu
+- Opis: Pomiar kontroli paczki ciał (28.12): Mori i Tetsu po ruchu 8,5–8,8 cm, Kurosawa 10,8, spódnica Hany 15 cm. Przed paczką ciał było 14–20 cm. Golenie i buty są już na ziemi (G-2155).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2194 Zabity po powaleniu nie omija ścian
+- Ważność: S3 · Zasięg: śmierć w trakcie wstawania albo leżenia po powaleniu
+- Opis: Upadek z miejsca omija ściany (G-1152), a śmierć leżącego po powaleniu idzie bez tej sondy (autor paczki ciał, 28.12).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2195 Ciało zabitego w skoku zostaje w symulacji w powietrzu
+- Ważność: S3 · Zasięg: NPC zabity w locie
+- Opis: Rysunek ciała spada na ziemię (G-481), ale byt w symulacji zostaje na wysokości trafienia, więc podniesienie i przeszukanie liczą od złego miejsca (autor paczki ciał, 28.12).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2196 Skóra Moriego przebija spodnie na kolanie leżącego
+- Ważność: S4 · Zasięg: Mori po upadku
+- Opis: Widać na klatkach paczki ciał (28.12). Nowe ciało Moriego (ADR-0132 E7) może to usunąć; sprawdzić po nim.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2197 Bramka czasu testów porównuje z main sprzed wielu scaleń
+- Ważność: S3 · Zasięg: job Unit test time w ci.yml
+- Opis: 29.12: wśród 100 przebiegów main tylko 5 ma czasy, najnowszy ed805b2 (#2150). Przebieg main po scaleniu nie liczy testów od nowa i nie zostawia unit-times-*, więc test z późniejszych PR-ów uchodzi za nowy (próg 50%). Skutek: przypadek z #2162 zatrzymał #2169. Czasy są w przebiegu PR-a, z którego main bierze wynik. Dotyczy też fresh.ts z #2170.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2198 Plecak grafitowy Nao w słońcu wygląda na jasnoszary
+- Ważność: S4 · Zasięg: Nao w dzień, z 4–8 m
+- Opis: Ocena obrazu plecaka (29.12): na plecaku ok. (105, 111, 131) wobec (60, 64, 84) na przyjętym arkuszu; to światło sceny. Propozycja: ciemniejszy grafit o 15–20%.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2199 Włosy w biegu chowają się pod plecak
+- Ważność: S4 · Zasięg: Hina, Nao, kobiety z długimi włosami i plecakiem
+- Opis: Ocena obrazu plecaka (29.12): w chodzie końce włosów leżą na klapie, w biegu wchodzą pod plecak, kolejność się odwraca.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

@@ -103,7 +103,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (928: ID · ważność · status · pakiet · tytuł)
+## Glitche (935: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1032,6 +1032,13 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2190 · S2 · w naprawie · packages/ui, packages/app · Błąd w rysowaniu interfejsu usuwa cały HUD, menu i komunikaty, a gra idzie dalej
 - G-2191 · S4 · w naprawie · packages/ui · Strzałki i pad nie dochodzą do komunikatu o nowej mapie z rozmowy, metra, czeka…
 - G-2192 · S4 · zgłoszone · packages/sim · Seki przesunięta obok końca cienkiej ściany, gdy środek mija go o 2,5 cm
+- G-2193 · S3 · zgłoszone · packages/engine · Skóra leżącego po upadku na twarz do 8,8 cm w ziemi
+- G-2194 · S3 · zgłoszone · packages/engine · Zabity po powaleniu nie omija ścian
+- G-2195 · S3 · zgłoszone · packages/sim · Ciało zabitego w skoku zostaje w symulacji w powietrzu
+- G-2196 · S4 · zgłoszone · packages/engine · Skóra Moriego przebija spodnie na kolanie leżącego
+- G-2197 · S3 · zgłoszone · tools · Bramka czasu testów porównuje z main sprzed wielu scaleń
+- G-2198 · S4 · zgłoszone · packages/engine · Plecak grafitowy Nao w słońcu wygląda na jasnoszary
+- G-2199 · S4 · zgłoszone · packages/engine · Włosy w biegu chowają się pod plecak
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
