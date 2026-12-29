@@ -1,0 +1,90 @@
+{
+ "opis": "Blask Neon Koi i szyldów (G-2244, G-2245, G-2246): lista warstwy blasku, zasłonięcie karpia, łuski po przeskoku zegara, odstęp toru od domów",
+ "testy": [
+  "packages/engine/test/prop-glow.test.ts",
+  "packages/engine/test/koi-carp.test.ts",
+  "packages/engine/test/koi-carp-flight.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "karp bez oceny zasłonięcia (G-2244)",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "isKoiSign(view)) glows.push(this.buildCarp(prop));",
+   "zamiana": "isKoiSign(view)) this.buildCarp(prop);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/prop-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "karp zasłonięty, gdy zasłonięty choć jeden punkt",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "const show = g.at.some(",
+   "zamiana": "const show = g.at.every(",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/prop-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "karp oceniany w samym nosie",
+   "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "tekst": "return outline(this.plan.tubes).map(",
+   "zamiana": "return outline(this.plan.tubes).slice(0, 1).map(",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/prop-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łuski nie malowane przy wejściu w lot (G-2245)",
+   "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "tekst": "f.t > 0.5 && !this.lit",
+   "zamiana": "f.t > 0.5",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/koi-carp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łuski malowane przez cały lot",
+   "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "tekst": "    this.lit = false;\n    for",
+   "zamiana": "    for",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/koi-carp.test.ts"
+   ]
+  },
+  {
+   "nazwa": "karp zostaje na liście po zdjęciu",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "for (const g of e.glows) for (const m of g.meshes)",
+   "zamiana": "for (const g of e.glows.slice(0, 1)) for (const m of g.meshes)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/prop-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tor w domu po północnej stronie",
+   "plik": "packages/engine/src/renderer/koi-carp/carp-flight.ts",
+   "tekst": "[302.2, 15.1, -87.3], [298, 15.4, -88.4]",
+   "zamiana": "[302.2, 15.1, -91.3], [298, 15.4, -95.4]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/koi-carp-flight.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tor niżej o 3 m",
+   "plik": "packages/engine/src/renderer/koi-carp/carp-flight.ts",
+   "tekst": "[310.9, 15.9, -79], [307.7, 15.5, -81.2]",
+   "zamiana": "[310.9, 12.9, -79], [307.7, 12.5, -81.2]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/koi-carp-flight.test.ts"
+   ]
+  }
+ ]
+}
