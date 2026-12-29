@@ -88,6 +88,8 @@ const lines = (face: Face, side: (p: P3) => P3): void => {
   const x = unit(cross(n, [0, 1, 0]));
   const y = cross(x, n);
   const ring = (r: number, k: number): P3[] => Array.from({ length: k + 1 }, (_, i) => side(add(add(o, x, Math.cos((i / k) * 6.283) * r), y, Math.sin((i / k) * 6.283) * r)));
+  // The dark of its eye, on the near side of the head alone: without it a head far away was a bare ball of light.
+  face(ring(0.25, 10).slice(0, -1), null, side(n), [0.05, 0.02, 0.08], 1);
   ribbon(face, ring(0.21, 10), 0.035, [1.7, 1.5, 1]);
   ribbon(face, ring(0.08, 6), 0.04, [1.7, 1.5, 1]);
   ribbon(face, Array.from({ length: 9 }, (_, i) => side(skin(0.232 + 0.018 * Math.cos(((-80 + i * 21) * Math.PI) / 180), -80 + i * 21, 0.05))), 0.035, [1, 1.7, 1.8]);
