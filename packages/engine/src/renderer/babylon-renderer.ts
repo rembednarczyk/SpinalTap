@@ -157,8 +157,7 @@ export class BabylonRenderer implements RenderPort {
   readonly footfalls = new FootfallCount();
   /** What the characters do where they stand (ADR-0040). */
   private readonly activities: CharacterActivities;
-  /** The game tells the carp over Neon Koi in it the hour (`moveWorld`). */
-  readonly props: PropViews;
+  private readonly props: PropViews;
   /** The residents of the city, drawn in bulk (ADR-0041). */
   private readonly crowd: CrowdViews;
   /** The street's traffic and parked cars on the city kit (ADR-0050). */
@@ -405,7 +404,6 @@ export class BabylonRenderer implements RenderPort {
       this.cityKit.setDaylight(effect.daylight);
       this.vehicles.setDaylight(effect.daylight);
       this.ckStage.setDaylight(effect.daylight);
-      this.props.koi.setDaylight(effect.daylight);
       this.wet?.invalidate();
     }
   }
