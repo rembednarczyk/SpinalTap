@@ -120,6 +120,13 @@ interface Hiding {
   readonly hides: (covered: ReadonlySet<number>, all: ReadonlySet<number>, share: Share) => ((v: number) => boolean) | null;
 }
 
+/** One more in a slice. */
+const put = <T>(slices: Map<number, T[]>, key: number, one: T): void => {
+  const slice = slices.get(key);
+  if (slice) slice.push(one);
+  else slices.set(key, [one]);
+};
+
 /** Leaves the skin out of the file's own geometry where the part of it, as the file has it, is over it and `hides` tells to, but for its edge; once. */
 const hideSkinLaidOn = (meshes: readonly AbstractMesh[], { part, done: known, within, hides }: Hiding): void => {
   const partOf = (m: AbstractMesh) => toonSourceOf(m)?.source.part;
@@ -131,12 +138,7 @@ const hideSkinLaidOn = (meshes: readonly AbstractMesh[], { part, done: known, wi
       const [a, b, c] = [at(pos, ix[i]!), at(pos, ix[i + 1]!), at(pos, ix[i + 2]!)];
       const [lo, hi] = [Math.min(a.y, b.y, c.y), Math.max(a.y, b.y, c.y)];
       const t: Triangle = { a, ab: b.subtractInPlace(a), ac: c.subtractInPlace(a), reach: Math.max(b.lengthSquared(), c.lengthSquared()) };
-      // Every slice a line of `within` may start in to meet it.
-      for (let s = Math.floor((lo - within) / SLICE); s <= Math.floor((hi + within) / SLICE); s++) {
-        const slice = cloth.get(s);
-        if (slice) slice.push(t);
-        else cloth.set(s, [t]);
-      }
+      for (let s = Math.floor(lo / SLICE); s <= Math.floor(hi / SLICE); s++) put(cloth, s, t);
     }
   }
   for (const m of meshes) {
@@ -148,11 +150,19 @@ const hideSkinLaidOn = (meshes: readonly AbstractMesh[], { part, done: known, wi
     const names = m.skeleton.bones.map((b) => b.name);
     const share: Share = (v, of) => [0, 1, 2, 3].reduce((sum, k) => sum + (of.test(names[bones[v * 4 + k]!]!) ? weights[v * 4 + k]! : 0), 0);
     const all = new Set(ix);
-    const covered = new Set([...all].filter((v) => cloth.get(Math.floor(pos[v * 3 + 1]! / SLICE))?.some((t) => covers(t, at(pos, v), at(out, v), within))));
+    const covered = new Set([...all].filter((v) => {
+      const [from, way] = [at(pos, v), at(out, v)];
+      // The slices the line goes through: level most of the time, one or two of them.
+      const [one, other] = [from.y - UNDER * way.y, from.y + within * way.y];
+      for (let s = Math.floor(Math.min(one, other) / SLICE); s <= Math.floor(Math.max(one, other) / SLICE); s++) if (cloth.get(s)?.some((t) => covers(t, from, way, within))) return true;
+      return false;
+    }));
     const hidden = hides(covered, all, share);
     if (!hidden) continue;
-    const bare = [...all].filter((v) => !covered.has(v)).map((v) => at(pos, v));
-    const gone = new Set([...covered].filter((v) => hidden(v) && !bare.some((b) => Vector3.DistanceSquared(b, at(pos, v)) < EDGE * EDGE)));
+    const bare = new Map<number, Vector3[]>();
+    for (const v of all) if (!covered.has(v)) put(bare, Math.floor(pos[v * 3 + 1]! / EDGE), at(pos, v));
+    const inside = (from: Vector3): boolean => ![-1, 0, 1].some((next) => bare.get(Math.floor(from.y / EDGE) + next)?.some((b) => Vector3.DistanceSquared(b, from) < EDGE * EDGE));
+    const gone = new Set([...covered].filter((v) => hidden(v) && inside(at(pos, v))));
     const left: number[] = [];
     for (let i = 0; i < ix.length; i += 3) if (![0, 1, 2].every((k) => gone.has(ix[i + k]!))) left.push(ix[i]!, ix[i + 1]!, ix[i + 2]!);
     if (left.length > 0 && left.length < ix.length) (m as Mesh).setIndices(left, m.getTotalVertices());
