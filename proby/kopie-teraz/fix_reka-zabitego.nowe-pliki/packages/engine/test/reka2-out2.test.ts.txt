@@ -1,0 +1,70 @@
+// @ts-nocheck
+import { appendFileSync, writeFileSync } from "node:fs";
+import { MELEE_KNOCKDOWN } from "@seki/core";
+import { beforeAll, it, vi } from "vitest";
+import { startStagger } from "../src/renderer/characters";
+import { noteHit } from "../src/renderer/clips/death-clips";
+import { LYING_LIFTS } from "../src/renderer/clips/lying-lift.generated";
+vi.mock("../src/renderer/clips/hands-over-ground", async (orig) => { const m = await orig(); if (!process.env.PROBE_OFF) return m; const { poseKnockdown } = await import("../src/renderer/clips/knockdown-clips"); return { ...m, poseDown: (rig) => poseKnockdown(rig) }; });
+import { armScene, worldOf } from "./arm-scene";
+import { STAND } from "./finger-measure";
+import { handsOf } from "./skin-low";
+const s = armScene();
+beforeAll(s.warm, 60_000);
+const OUT = { with: { unconscious: true } }, DEAD = { with: { unconscious: true, dead: true } };
+const G = (grab) => ({ with: { grab } });
+const down = (d) => startStagger(d.rig, MELEE_KNOCKDOWN);
+const hit = (z, y = 1.2) => (d) => noteHit(d.rig, { x: 0, y, z }, y > 1.4);
+const up999 = () => s.stage.views.spawn(999, { kind: "heroine" }, STAND);
+const off999 = () => s.stage.views.despawn(999, false);
+const W = {
+  killgrab: [[0, G("hold"), 40], [0, G("kill"), 36], [0, DEAD, 90]],
+  killgrab0: [[0, G("hold"), 12], [0, G("kill"), 36], [0, DEAD, 90]],
+  heldshot: [[0, G("hold"), 40], [0, DEAD, 90]],
+  choke: [[0, G("hold"), 40], [0, G("choke"), 36], [0, OUT, 60]],
+  liekill: [[0, OUT, 45], [0, DEAD, 60]],
+  fallkill: [[0, OUT, 12], [0, DEAD, 60]],
+  downoutkill: [[down, {}, 30], [0, OUT, 20], [0, DEAD, 60]],
+};
+for (const k of [2, 8, 25, 40, 60, 80]) W["wake" + k] = [[0, OUT, 45], [0, {}, k], [0, DEAD, 60]];
+const REST = {
+  front: [[hit(0.3), DEAD, 75]], back: [[hit(-0.3), DEAD, 75]], head: [[hit(0.2, 1.6), DEAD, 75]], walkdeath: [[0, { speed: 1.4 }, 20], [hit(0.3), DEAD, 75]],
+  downkill: [[down, {}, 40], [0, DEAD, 60]], twicekill: [[down, {}, 99], [down, {}, 8], [0, DEAD, 60]],
+  carrydead: [[hit(0.3), DEAD, 75], [up999, DEAD, 30], [off999, DEAD, 45]],
+  carryslump: [[0, OUT, 45], [0, DEAD, 20], [up999, DEAD, 30], [off999, DEAD, 45]],
+  carryout: [[0, OUT, 45], [up999, OUT, 30], [off999, OUT, 45]],
+  prone: [[0, OUT, 60], [0, {}, 100]], back0: [[down, {}, 30], [0, OUT, 45], [0, {}, 100]],
+  knocked: [[down, {}, 150]], twice99: [[down, {}, 99], [down, {}, 60]], again25: [[0, OUT, 45], [0, {}, 25], [0, OUT, 45], [0, {}, 60]],
+  out2: [[0, OUT, 45], [0, {}, 2], [0, OUT, 45]],
+  walk: [[0, { speed: 1.4 }, 60]], run: [[0, { speed: 4 }, 60]],
+};
+Object.assign(W, REST);
+for (let k = 1; k <= 13; k += 1) W["out" + k] = [[0, OUT, 45], [0, {}, k], [0, OUT, 25]];
+for (let k = 40; k <= 124; k += 7) W["late" + k] = [[down, {}, k], [0, OUT, 25]];
+const ways = (process.env.PROBE_WAYS || Object.keys(W).join()).split(",");
+it("probe", async () => {
+  const out = {};
+  const all = Object.keys(LYING_LIFTS).map((w) => (w === "heroine" ? "seki" : w));
+  for (const cast of process.env.PROBE_CAST?.split(",") ?? all) for (const way of ways) {
+    const e = await s.dressed(cast);
+    const read = handsOf(e);
+    s.go(e, {}, 10);
+    const rows = [];
+    let seg = 0;
+    for (const [act, doing, n] of W[way]) {
+      if (act) { act(e); if (act === up999) await s.stage.ready(); }
+      for (let i = 0; i < n; i++) {
+        s.go(e, doing, 1);
+        const deep = rows.length % (process.env.PROBE_DEEP ?? 3) === 0;
+        const a = process.env.PROBE_DEEP !== "0" && deep ? e.arms.read() : null;
+        rows.push({ seg, i, low: [...read()], w: e.bones.map((b) => worldOf(b.wrist).asArray()), b: worldOf(e.legs[0][0]).asArray(), k: e.rig.knockout, c: e.rig.carried, d: a && [a.hand[0].depth, a.hand[1].depth, a.fore[0].depth, a.fore[1].depth], j: [e.rig.armL, e.rig.elbowL, e.rig.wristL, e.rig.armR, e.rig.elbowR, e.rig.wristR, e.rig.body, e.rig.head, e.rig.legL, e.rig.legR].flatMap((n) => [...n.position.asArray(), ...n.rotation.asArray(), ...(n.rotationQuaternion?.asArray() ?? [])]) });
+      }
+      seg++;
+    }
+    out[`${cast} ${way}`] = rows;
+    s.leave(e);
+    appendFileSync(process.env.PROBE_OUT + ".prog", `${cast} ${way} ${Math.round(performance.now() / 1000)}\n`);
+    if (way.startsWith("carry")) off999();
+  }
+  writeFileSync(process.env.PROBE_OUT, JSON.stringify(out));
+}, 1_500_000);

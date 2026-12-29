@@ -1,0 +1,119 @@
+diff --git a/packages/engine/test/dead-hands.test.ts b/packages/engine/test/dead-hands.test.ts
+index f7199dd9d..6552d14d3 100644
+--- a/packages/engine/test/dead-hands.test.ts
++++ b/packages/engine/test/dead-hands.test.ts
+@@ -64,3 +64,79 @@ describe("the hands of one dead down the knockout's way (G-2193)", () => {
+     }
+   });
+ });
++
++/** Shot from the front on its feet, lying: the death clip's fall. */
++const shot = async (cast: string): Promise<Dressed> => {
++  const d = await figure(cast);
++  const { x, z } = d.rig.root.position;
++  noteHit(d.rig, { x, y: 1.2, z: z + 0.3 }, false);
++  s.go(d, DEAD, 75);
++  return d;
++};
++/** Carried off on her shoulder and put down again; how high the hands were in the last frame on it. */
++const carriedAndPutDown = async (d: Dressed): Promise<number> => {
++  s.stage.views.spawn(HER, { kind: "heroine" }, STAND);
++  await s.stage.ready();
++  s.go(d, DEAD, 30);
++  const high = Math.min(...handsOf(d)());
++  s.stage.views.despawn(HER, false);
++  s.go(d, DEAD, 45);
++  return high;
++};
++
++describe("where the hands of the dead are left (G-2193)", () => {
++  it.each(["sabu", "goro"])("%s, killed lying: they stay where they lay, to a millimetre", async (cast) => {
++    const d = await killed(cast, "killed lying");
++    const read = handsOf(d);
++    const was = read();
++    for (let i = 0; i < 30; i++) {
++      s.go(d, DEAD, 1);
++      read().forEach((y, k) => expect(Math.abs(y - was[k]!)).toBeLessThan(0.001));
++    }
++    s.leave(d);
++  });
++
++  it("killed lying where the ground is higher: as high over it as on the flat", async () => {
++    const d = await killed("sabu", "killed lying");
++    s.go(d, DEAD, 20);
++    const flat = handsOf(d)();
++    const { x, z } = d.rig.root.position;
++    s.go(d, { with: { ...DEAD.with, position: { x, y: 1.5, z } } }, 20);
++    handsOf(d)().forEach((y, k) => expect(y - 1.5).toBeCloseTo(flat[k]!, 4));
++    s.leave(d);
++  });
++
++  it("gone with its chunk or a load and back: the arms as they were, on the ground", async () => {
++    const d = await killed("goro", "killed in a grab");
++    s.go(d, DEAD, 60);
++    const [arms, hands] = [armsOf(d.rig), handsOf(d)()];
++    const { x, z } = d.rig.root.position;
++    s.leave(d);
++    s.stage.views.spawn(d.id, { kind: "npc", preset: "civilian", cast: "goro" } as never, { ...STAND, position: { x, y: 0, z }, ...DEAD.with });
++    await s.stage.ready();
++    const back = s.look(d);
++    s.go(back, DEAD, 5);
++    armsOf(back.rig).forEach((q, i) => q.forEach((v, k) => expect(v).toBeCloseTo(arms[i]![k]!, 5)));
++    expect(Math.min(...hands)).toBeGreaterThan(-0.015);
++    handsOf(back)().forEach((y, k) => expect(y).toBeCloseTo(hands[k]!, 3));
++    s.leave(back);
++  });
++
++  it("killed lying, carried off and put down: on the ground again, on her shoulder as the carry has them", async () => {
++    const d = await killed("goro", "killed lying");
++    s.go(d, DEAD, 5);
++    expect(await carriedAndPutDown(d)).toBeGreaterThan(0.3);
++    const lies = handsOf(d)();
++    s.leave(d);
++    expect(Math.min(...lies)).toBeGreaterThan(-0.015);
++    expect(Math.max(...lies)).toBeLessThan(0.025);
++  });
++
++  it("shot on its feet, carried off and put down: its arms are left as they are, the hand in the ground", async () => {
++    const d = await shot("goro");
++    await carriedAndPutDown(d);
++    expect(handsOf(d)()[0]).toBeLessThan(-0.04);
++    expect(turned(d)).toBe(false);
++    s.leave(d);
++  });
++});
+diff --git a/packages/engine/test/lying-hands.test.ts b/packages/engine/test/lying-hands.test.ts
+index cf607a1f1..c694ed861 100644
+--- a/packages/engine/test/lying-hands.test.ts
++++ b/packages/engine/test/lying-hands.test.ts
+@@ -98,6 +98,30 @@ describe("a hand comes up as it is held (G-2193)", () => {
+   });
+ });
+ 
++describe("picked up knocked out (G-2193)", () => {
++  it("a hand in the ground is let go of as she swings him up: half of the way up at half of it, none of it on her shoulder", async () => {
++    const d = await out("goro");
++    const { armL, armR, elbowL, elbowR } = d.rig;
++    for (const arm of [armL, armR]) setTurn(arm, rotationOf(arm).multiply(Quaternion.RotationAxis(Vector3.Right(), -0.2)));
++    const nodes = [armL, armR, elbowL, elbowR];
++    const [pose, read] = [nodes.map((n) => rotationOf(n).clone()), handsOf(d)];
++    const at = (carried: number): [number, number] => {
++      nodes.forEach((n, i) => setTurn(n, pose[i]!));
++      d.rig.carried = carried;
++      handsOverGround(d.rig, 1 / 30);
++      s.stage.views.models.of(d.rig)!.retarget.update();
++      return read();
++    };
++    const [lying, half, late, up] = [at(0), at(0.5), at(0.98), at(1)];
++    s.leave(d);
++    for (const k of [0, 1] as const) {
++      expect(up[k], "deep enough to tell").toBeLessThan(-0.03);
++      expect((half[k] - up[k]) / (lying[k] - up[k])).toBeCloseTo(0.5, 1);
++      expect(late[k] - up[k]).toBeLessThan(0.003);
++    }
++  });
++});
++
+ describe("whose hands are left as they are (G-2193)", () => {
+   /** Whether the arms are turned from how they are. */
+   const turned = (d: Dressed): boolean => {
