@@ -15,3 +15,12 @@ Zasady: S/brief-rules.md. S=/tmp/claude-0/s/999399459739/scratchpad. Worktree /h
 `--auto-linie --base origin/main`, `pnpm gates` raz przez seki-heavy (`VITEST_MAX_WORKERS=2 GATES_TSC_JOBS=2 /home/user/bin/seki-heavy timeout 3500 pnpm gates`). Nie kończ, dopóki każda bramka nie da wyniku. Wpis w changelog.d. Opis S/pr-reka2.md, pierwsza linia „Część G-2193 …”, bez słowa „Naprawia”.
 ## Kolizje
 `brief-ciosy` (ciosy, G-2116) zmienia te same klipy: nie idzie równolegle.
+
+## Z kontroli #2190 (29.12)
+- Bez testu: płynne puszczenie rąk przy podnoszeniu ciała na ramię (`w * (1 - rig.carried)` → `w`) i `down` w wysokości barku. Dopisz oba.
+- Ogłuszony 2 klatki po rozpoczęciu wstawania ma przez ok. 0,3 s prawą dłoń do 20 mm głębiej w ubraniu (Kurosawa, archivist). Usuń to, jeśli wystarczy łokieć na zewnątrz; bez nowego ruchu.
+- Nowy Mori, duszenie: prawa dłoń przez ok. 7 klatek 2–3,2 cm w ziemi (cel 2 cm). Sprawdź, gdy jest w main.
+- Ogłuszony na plecach (dłonie 21–51 cm nad ziemią) NIE jest objęty zgodą: nie ruszasz.
+
+## Druga zgoda użytkownika (29.12), WAŻNIEJSZA od zdania „TYLKO tę śmierć” wyżej
+„Tak” na pytanie: „Czy poprawić tak samo dłonie osoby zabitej w chwycie, razem z trwającą zmianą dłoni zabitego?”. Dziś w upadku po zabiciu w chwycie dłonie wchodzą do 33 cm w ziemię (Goro prawa 33,1, lewa 23,4). Zakres to więc dwie śmierci: osunięcie jak przy ogłuszeniu i zabicie w chwycie (upadek i leżenie). Sam chwyt i cios przed upadkiem bez zmian. Wzór: duszenie po #2190, z 33 do 1 cm. Dowód, testy i film obejmują obie śmierci; pozostałe śmierci bajt w bajt jak na main.
