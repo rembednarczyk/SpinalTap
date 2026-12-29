@@ -1,0 +1,83 @@
+{
+ "opis": "weryfikator radiowoz5 r2",
+ "testy": [
+  "packages/sim/test/police-turn-short.test.ts",
+  "packages/sim/test/police-wait-by.test.ts",
+  "packages/sim/test/police-parked-street.test.ts",
+  "packages/sim/test/police-parked-cars.test.ts",
+  "packages/sim/test/police-corner-streets.test.ts",
+  "packages/sim/test/police-unit-golden.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "goBy bez zaparkowanych",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "goBy(car, u.path, u.along, over, near, parked)",
+   "zamiana": "goBy(car, u.path, u.along, over, near, [])",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "goBy od osi zamiast od odsuniecia",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "goBy(car, u.path, u.along, over, near, parked)",
+   "zamiana": "goBy(car, u.path, u.along, 0, near, parked)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "turnShort bez zaparkowanych",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "() => parkedAhead(ctx, car));\n",
+   "zamiana": "() => []);\n",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odstep od zaparkowanych bez odsuniecia goBy",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "gapAhead(car, u.path, u.along, parked, aside, BRAKE_LAG)",
+   "zamiana": "gapAhead(car, u.path, u.along, parked, u.aside + over, BRAKE_LAG)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "goBy gubi takze te, ktorych nie mija",
+   "plik": "packages/sim/src/world/police-beside.ts",
+   "tekst": "near: near.filter((o) => !them.includes(o)) };",
+   "zamiana": "near: [] };",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mijany zapomniany, choc z dala trzeba hamowac",
+   "plik": "packages/sim/src/world/police-beside.ts",
+   "tekst": "const most = gap === Infinity ? PASS_SPEED : Math.max(",
+   "zamiana": "const most = gap === Infinity ? Infinity : Math.max(",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dojazd do punktu czytany od wozu",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "open(Math.max(along, fold - NEAR), fold + NEAR)",
+   "zamiana": "open(along, fold + NEAR)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "punkt za koncem luku nie zatrzymuje pointed",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "foldNear(path, along, ahead + ROUND.within) === null",
+   "zamiana": "foldNear(path, along, ahead) === null",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "luk powrotny przy lampie: ciasniej niz pas",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "off({ x, z }, LINE_ROOM)",
+   "zamiana": "off({ x, z }, half.x)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "miejsce zawrocenia bez zaparkowanych i mapy w promieniu",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "!off(p, swing + SWING_CLEAR)",
+   "zamiana": "false",
+   "oczekiwanie": "pada"
+  }
+ ]
+}

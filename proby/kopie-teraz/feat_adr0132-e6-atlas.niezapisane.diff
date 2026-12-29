@@ -1,123 +1,13 @@
 diff --git a/tools/blender/characters/collar.py b/tools/blender/characters/collar.py
-index f7a3a230f..01f6654df 100644
+index 01f6654df..6bdeeead3 100644
 --- a/tools/blender/characters/collar.py
 +++ b/tools/blender/characters/collar.py
 @@ -21,7 +21,7 @@ BASE = -14.0  # the height where the drop starts
  FOLD = (((0, -6.8), (12, -6.6), (45, -4.9), (90, -2.7), (135, -.9), (180, -.2)), ((0, -6.8), (12, -6.7), (60, -6.75), (102, -6.75), (125, -4.9), (152, -1.4), (180, -.2)))
  # How far the skin comes out of its place when the clips turn the head, by the height of the place.
  ROOM_Y, ROOM = (-7, -5.5, -4.5, -3.5, -2.5, -1.5, -.5, .5), (.15, .18, .25, .5, .8, 1.2, 1.4, 1.6)
--FRONT = .8  # and how much further in front, where the chest moves it: 1.6 left a dark slit round the throat
-+FRONT, FRONT_MORI = 1.6, .8  # and how much further in front, where the chest moves it: on Mori's long neck the whole left a dark slit round the throat
+-FRONT, FRONT_MORI = 1.6, .8  # and how much further in front, where the chest moves it: on Mori's long neck the whole left a dark slit round the throat
++FRONT, FRONT_MORI = 1.6, 1.0  # and how much further in front, where the chest moves it: on Mori's long neck the whole left a dark slit round the throat
  OPEN, COLUMNS, LIFT = .17, 52, .30  # radians to the collar's front edges, its columns, cm it lies over the shirt
  CORE = AXIS + [0, -16, 0]  # the middle of the chest, from which the cloth is looked at
  AROUND = 48  # points of the yoke's rings
-@@ -137,18 +137,18 @@ def seam_y(a):
- class Fason:
-     """A cut of the collar as the element of ADR-0132 E3e takes it: how high it folds and where its foot stands, both by the angle."""
- 
--    def __init__(self, fold=fold_y, seam=seam_y):
--        self.fold, self.seam = fold, seam
-+    def __init__(self, fold=fold_y, seam=seam_y, front=FRONT_MORI):
-+        self.fold, self.seam, self.front = fold, seam, front
- 
- 
--def room(a, y):
-+def room(a, y, front=FRONT_MORI):
-     """How far the collar stands off the skin at rest: as far as the clips move the neck; in front, as far as the chest does."""
--    return np.interp(y, ROOM_Y, ROOM) + FRONT * ss(.35, 1, np.cos(a))
-+    return np.interp(y, ROOM_Y, ROOM) + front * ss(.35, 1, np.cos(a))
- 
- 
--def inner_at(neck, a, y):
-+def inner_at(neck, a, y, front=FRONT_MORI):
-     """The inside of the stand: its distance from the axis."""
--    return neck(a, y) + room(a, y)
-+    return neck(a, y) + room(a, y, front)
- 
- 
- def yoke(p, w, loop, neck, chest, skin):
-@@ -268,7 +268,7 @@ def leaf(p, t, w, neck, chest, cut=Fason()):
-     under_ports = ss(.75, 1.0, a) * ss(2.35, 2.0, a)
-     long = 2.8 - .3 * under_ports + .9 * ss(1.9, 2.9, c) + 4.0 * ((1.2 - c) / (1.2 - OPEN)).clip(0) ** 2.2  # to a sharp point in front
-     foot = cut.seam(a) - .05  # on the yoke: deeper it would hang under it, against the skin
--    inner = lambda h: inner_at(neck, a, h)
-+    inner = lambda h: inner_at(neck, a, h, cut.front)
-     rows = [(point(a, inner(foot) + .12, foot), 0), (point(a, inner((y + foot) / 2), (y + foot) / 2), .17), (point(a, inner(y) + .03, y - .10), .26),
-             (point(a, inner(y) + .20, y), FOLD_AT)]
-     fold = np.stack([inner(y) + .42, y - .10], 1)
-@@ -287,7 +287,7 @@ def leaf(p, t, w, neck, chest, cut=Fason()):
-     out *= np.sign((out * (top - CORE)).sum(-1, keepdims=True))
-     pts[5:] = lift_off(top + out * LIFT * .5, p, t, LIFT * np.array([.4, .8, 1, 1, 1]), (2.2, 1.8, 1.3, .8, .45))
-     b, r = polar(pts[5:])  # and it stays outside its own stand where the fold climbs to the nape
--    least = np.where(pts[5:, :, 1] > cut.seam(b), inner_at(neck, b, pts[5:, :, 1]) + .30, 0)
-+    least = np.where(pts[5:, :, 1] > cut.seam(b), inner_at(neck, b, pts[5:, :, 1], cut.front) + .30, 0)
-     pts[5:] = point(b, np.maximum(r, least), pts[5:, :, 1])
-     edge = pts[-1]
-     beyond = unit(edge - pts[-2])
-diff --git a/tools/blender/garments/atlas.py b/tools/blender/garments/atlas.py
-index 557c4f158..f9c4364f9 100644
---- a/tools/blender/garments/atlas.py
-+++ b/tools/blender/garments/atlas.py
-@@ -25,7 +25,9 @@ FINE = 2  # samples a texel along each side
- LEAST, ROUNDS = .34, 6  # the cosine a triangle keeps to its chart's side when its neighbours pull it over, and how often they do
- SMALL = 6  # triangles below which a chart joins a neighbour
- SIDES = np.array([[0, 0, -1], [0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]], float)
--CLOSE = {'szelka_L': 1.95, 'szelka_R': 1.95, 'kolnierz': 1.95, 'podeszwa_L': .6, 'podeszwa_R': .6}  # how many times as fine as the rest an element lies: beside the face over 1000 texels a metre, or the seams break into beads from 0.6 m; a sole has none
-+CLOSE = {'szelka_L': 1.95, 'szelka_R': 1.95, 'kolnierz': 1.95, 'podeszwa_L': .6, 'podeszwa_R': .6, 'gumka_L': 1.3, 'gumka_R': 1.3}  # how many times as fine as the rest an element lies: beside the face over 1000 texels a metre, or the seams break into beads from 0.6 m; a sole has none
-+EDGE = .62  # the tone of a triangle too thin for a sample: it is all seam
-+ALONG = np.array([(a, b, 1 - a - b) for a in np.linspace(0, 1, 13) for b in np.linspace(0, 1, 13) if a + b < 1.001])  # the shares of the places in it that are painted
- STRAIGHT = .8  # a chart is turned to lie along the picture when its box then takes less than this share: a strap across the back
- GLARE = 140, 139, 135  # the light on the lenses, which is all of them that is drawn: no material of the five is transparent
- 
-@@ -184,6 +186,12 @@ def cloth(who, sewn, stitches):
-     shape = (room[3], FINE, room[2], FINE)
-     count = on.reshape(shape).sum((1, 3))
-     total = out.reshape(*shape, 3).sum((1, 3))
-+    lost = np.setdiff1d(np.arange(first[-1]), tri[on])  # a triangle too thin for a sample would take the colour of the chart beside it
-+    for i, (g, e) in enumerate(every):
-+        thin = e.t[lost[(lost >= first[i]) & (lost < first[i + 1])] - first[i]]
-+        x, y = (np.einsum('sk,tkd->tsd', ALONG, px[i][thin]).reshape(-1, 2) - room[:2]).astype(int).T
-+        free = count[y, x] == 0
-+        total[y[free], x[free]], count[y[free], x[free]] = [int(g['kolory'][e.role][j:j + 2], 16) * EDGE for j in (1, 3, 5)], 1
-     return spread(total / np.maximum(count, 1)[..., None], count > 0), k
- 
- 
-diff --git a/tools/blender/garments/shoes.py b/tools/blender/garments/shoes.py
-index eb7771ca6..87b775038 100644
---- a/tools/blender/garments/shoes.py
-+++ b/tools/blender/garments/shoes.py
-@@ -17,7 +17,7 @@ OUTER = (0, 0), (0, 10.5), (5.2, 24.9), (15.0, 36.6), (28.3, 44.2), (84, 53.5),
- INNER = (0, 0), (0, -10.5), (4.2, -22.1), (12.2, -31.6), (22.9, -37.8), (84, -45.5), (178, -38), (247.5, -35.0), (257.9, -29.9), (265.8, -21.3), (270, -10.5), (270, 0)
- # A column's way from the welt to the shaft: (row's height over the ground in mm, the share of the way inwards) over the toes and at the heel.
- TOE = ((17, 0), (31, -.012), (41, .012), (48, .055), (54, .15), (63, .36), (76, .62), (96, .87), (127, .96), (153, .99), (163, 1))
--HEEL = ((23, 0), (39, -.08), (56, .01), (72, .16), (89, .36), (106, .54), (120, .68), (133, .80), (145, .90), (155, .97), (163, 1))
-+HEEL = ((23, 0), (39, -.08), (56, .01), (71, .16), (86, .36), (102, .54), (116, .68), (130, .80), (145, .90), (155, .97), (163, 1))
- SHAFT = -.0385, .0785, .0355  # metres: the shaft's front edge along z from the ankle's joint, its back edge's place, half its width
- SIDES = .002  # metres the sole's sides under the ball are off the ground its tip and heel stand on: the clip that sits down leans the boots outwards
- PLAIN = .02  # the elastic's points as far from a seam as this: the leather beside it has the seams' shadow, and on so narrow a piece it would lie on the whole
-diff --git a/tools/blender/garments/tailor.py b/tools/blender/garments/tailor.py
-index d52367b49..e5320ae22 100644
---- a/tools/blender/garments/tailor.py
-+++ b/tools/blender/garments/tailor.py
-@@ -273,7 +273,7 @@ def neck(who, cut, out, w, t, loop, name, element):
-         o = np.argsort(a)
-         level = lambda b: np.interp(b, a[o], q[ring][o, 1], period=2 * np.pi) - .3
-         front, back = k['stojka_przod_mm'] / 10, k['stojka_tyl_mm'] / 10
--        shape = collar.Fason(lambda b: level(b) + front + (back - front) * collar.ss(.3, 2.2, np.abs((np.asarray(b) + np.pi) % (2 * np.pi) - np.pi)), level)
-+        shape = collar.Fason(lambda b: level(b) + front + (back - front) * collar.ss(.3, 2.2, np.abs((np.asarray(b) + np.pi) % (2 * np.pi) - np.pi)), level, collar.FRONT)
-     near = lt[(lp[lt][..., 1].max(1) > -20) & (np.abs(lp[lt][..., 0]).max(1) < 22)]
-     p, lw, uv, tri = collar.leaf(lp, near, lw, inside, chest, shape)
-     tri = collar.turned_out(p, tri, collar.AXIS + [0, -9, 0])
-diff --git a/tools/blender/garments/test/test_garments.py b/tools/blender/garments/test/test_garments.py
-index a7029e097..bf014f5a2 100644
---- a/tools/blender/garments/test/test_garments.py
-+++ b/tools/blender/garments/test/test_garments.py
-@@ -46,7 +46,7 @@ STRAPS, AHEAD = {'szelka_L': .895, 'szelka_R': .81, 'troczek': .975}, (0, 45, 31
- CUFF, ACROSS = .9, (0, 180)  # the same of each cuff, across the arm from the front and from behind: measured .977 to .994, 6 mm deeper .831, with its whole band 3 mm under the sleeve .02
- COLLAR_CM = (-.5, 1.5)  # how deep and how far off the shirt a collar's lower rim is: measured -.30 to 1.21
- OFF_CM = {'koszula.kieszen': 1.3, 'koszula.listwa': 1.4, 'koszula.guziki': .6, 'koszula.mankiet_L': 1.1, 'koszula.mankiet_R': 1.1, 'spodnie.pasek': 1.4, 'spodnie.klamra': 2.0,
--          'fartuch.kieszen': 1.6, 'fartuch.szelka_L': 2.5, 'fartuch.szelka_R': 2.5, 'fartuch.troczek': 3.6, 'fartuch.klamra': 1.3}
-+          'fartuch.kieszen': 1.3, 'fartuch.szelka_L': 2.5, 'fartuch.szelka_R': 2.5, 'fartuch.troczek': 3.6, 'fartuch.klamra': 1.3}
- # the most a point of an element stands off the cloth under it: measured .99, 1.09, .41, .8, .8, 1.02, 1.56; 1.11, 1.59, 1.97, 3.04, .89; the shoulder straps over their whole length,
- # before `apron.HOLLOW` 3.80 and 4.96
- TAUT_CM = .95  # and the least half of a shoulder strap's points do over the back's hollow, which it bridges pulled tight: measured 1.17 and 1.30, with half of `apron.HOLLOW` .77 and .79
