@@ -70,7 +70,6 @@ export const UNPAINTED = "UNPAINTED";
 /** At the end of the toon shader, over the ink's marks: what the brush goes over lightly, and what it leaves. */
 export const PAINT_MARKS_GLSL = /* glsl */ `#if defined(PAINTED_INK) && defined(FACADE)
   // A pane with its frame and the room behind it: the brush goes over them lightly.
-  if (mural) gl_FragColor.a = min(gl_FragColor.a, ${PAINT_MARK.clean.toFixed(5)});
   if (glass.a > 0.5 && gl_FragColor.a >= 1.0) gl_FragColor.a = ${PAINT_MARK.thin.toFixed(5)};
 #endif
 #if defined(PAINTED_INK) && defined(PAINTED)

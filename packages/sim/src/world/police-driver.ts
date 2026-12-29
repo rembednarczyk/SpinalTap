@@ -362,7 +362,7 @@ export const speedTo = (v: number, goal: number, steer: number): DriveInput => {
 };
 
 /** Its way turns back at a point where two pieces of it meet at more than this (cosine, 120 degrees); its car is there from `at` short of it to `past` it (m). */
-const FOLD = { cos: -0.5, at: 0.5, past: 2 } as const;
+export const FOLD = { cos: -0.5, at: 0.5, past: 2 } as const;
 /** There it turns on the spot till its point on the way is within this off its nose (rad). */
 const TURNED = 0.3;
 
