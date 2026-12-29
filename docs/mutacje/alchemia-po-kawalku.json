@@ -1,7 +1,16 @@
 {
  "opis": "Alchemia budowana po kawałku (G-2265): zasięgi i skok z obu stron, podłączenie do klatki, dokończenie, gdy ją widać, dispose i nowy zestaw miasta",
  "testy": [
-  "packages/engine/test/alchemia-build.test.ts"
+  "packages/engine/test/alchemia-build.test.ts",
+  "packages/engine/test/sliced-mesh.test.ts",
+  "packages/engine/test/alchemia.test.ts",
+  "packages/engine/test/alchemia-shops.test.ts",
+  "packages/engine/test/alchemia-mall.test.ts",
+  "packages/engine/test/alchemia-plaza.test.ts",
+  "packages/engine/test/alchemia-front-rooms.test.ts",
+  "packages/engine/test/alchemia-front-signs.test.ts",
+  "packages/engine/test/alchemia-skylight.test.ts",
+  "packages/engine/test/alchemia-slab-ceiling.test.ts"
  ],
  "mutacje": [
   {

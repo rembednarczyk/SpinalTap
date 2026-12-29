@@ -198,7 +198,7 @@ export class AlchemiaView {
     if (at.out) this.build.run(kit, ["outside", "tiers"], () => false);
     if (at.inn) this.build.run(kit, ["inside"], () => false);
     const stop = () => now() >= until;
-    if (stop() || !(at.near || at.goods)) return;
+    if (!at.near || stop()) return;
     if (this.build.run(kit, ["outside", "tiers", "inside"], stop) && at.goods && !stop()) this.goods.prepare(stop);
   }
 

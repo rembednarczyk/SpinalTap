@@ -6,7 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { MeshClass, Scene, VertexBuffer } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { alchemiaGeometry } from "../src/renderer/alchemia/alchemia-geometry";
-import { ALCHEMIA_DRAW, ALCHEMIA_LAMP_KEY, AlchemiaView, BUILD_AHEAD, EYE_JUMP, FRONT_INSIDE_DRAW, GOODS_AHEAD } from "../src/renderer/alchemia/alchemia-view";
+import { ALCHEMIA_DRAW, ALCHEMIA_LAMP_KEY, AlchemiaView, FRONT_INSIDE_DRAW } from "../src/renderer/alchemia/alchemia-view";
 import { CityKit } from "../src/renderer/city-kit";
 import { GeometrySink, type KitModel, parseCityKit } from "../src/renderer/city-kit-data";
 import { type CityProps, parseCityProps } from "../src/renderer/city-props";
@@ -72,7 +72,7 @@ describe("Alchemia built over frames (G-2265)", () => {
     };
     /** From afar to `d` m in steps no jump is made of. */
     const walkTo = (d: number, from = 400) => {
-      for (let at = from; at > d; at -= EYE_JUMP - 1) frame(at);
+      for (let at = from; at > d; at -= STEP) frame(at);
       return frame(d);
     };
     return { scene, materials, view, eye, box, meshes, frame, walkTo };
@@ -85,12 +85,15 @@ describe("Alchemia built over frames (G-2265)", () => {
     indices: Uint32Array.from(m.getIndices()!),
   });
   const same = (a: ArrayLike<number>, b: ArrayLike<number>): boolean => a.length === b.length && Array.prototype.every.call(a, (v: number, i: number) => v === b[i]);
-  const NEAR = ALCHEMIA_DRAW + BUILD_AHEAD - 1;
+  /** Just within the reach the outside is built from: 80 m before it is drawn. */
+  const NEAR = ALCHEMIA_DRAW + 79;
+  /** The longest move that is no jump, and the shortest that is (m). */
+  const [STEP, JUMP] = [29, 31];
 
   it("does a slice of the work a frame, none before it is near, and is whole before it is drawn", () => {
     count();
     const { view, meshes, frame, walkTo } = setup();
-    expect(walkTo(ALCHEMIA_DRAW + BUILD_AHEAD + 1)).toBe(0);
+    expect(walkTo(ALCHEMIA_DRAW + 81)).toBe(0);
     const frames: number[] = [];
     while (meshes().length < 3 || meshes().some((m) => m.getTotalIndices() === 0)) {
       frames.push(frame(NEAR));
@@ -147,13 +150,13 @@ describe("Alchemia built over frames (G-2265)", () => {
     expect(first.materials.light(ALCHEMIA_LAMP_KEY)).toBeDefined();
     // The metro and a teleport: all of it, the inside too, though it is not drawn there yet.
     const jump = setup();
-    jump.frame(400);
+    jump.frame(ALCHEMIA_DRAW - 5 + JUMP);
     jump.frame(ALCHEMIA_DRAW - 5);
     expect([jump.view.stats.meshes, jump.view.stats.insideTriangles > 0]).toEqual([2, true]);
     // A move just short of a jump: the outside, as it is drawn; the inside over the next frames.
     count();
     const step = setup();
-    step.frame(ALCHEMIA_DRAW - 6 + EYE_JUMP - 1);
+    step.frame(ALCHEMIA_DRAW - 6 + STEP);
     expect(step.meshes()).toHaveLength(0);
     step.frame(ALCHEMIA_DRAW - 6);
     expect([step.view.stats.meshes, step.view.stats.insideTriangles]).toEqual([2, 0]);
@@ -182,7 +185,7 @@ describe("Alchemia built over frames (G-2265)", () => {
     frame(ALCHEMIA_DRAW - 1);
     expect(view.stats.insideTriangles).toBe(0);
     // Some 50 m in two frames, each short of a jump: the inside is drawn, so it is whole.
-    for (let d = ALCHEMIA_DRAW - 20; d > 40; d -= EYE_JUMP - 1) frame(d);
+    for (let d = ALCHEMIA_DRAW - 20; d > 40; d -= STEP) frame(d);
     frame(40);
     expect(view.stats.meshes).toBe(3);
     const at = alchemiaGeometry(data);
@@ -197,7 +200,7 @@ describe("Alchemia built over frames (G-2265)", () => {
     walkTo(NEAR);
     for (let k = 0; k < 9; k++) frame(NEAR);
     const begun = work;
-    for (let d = NEAR + 10; d < 260; d += EYE_JUMP - 1) frame(d);
+    for (let d = NEAR + 10; d < 260; d += STEP) frame(d);
     expect(work).toBe(begun);
     expect(view.stats.meshes).toBe(0);
     walkTo(NEAR, 260);
@@ -231,7 +234,7 @@ describe("Alchemia built over frames (G-2265)", () => {
     count();
     const { scene, view, frame, walkTo, meshes } = setup(true);
     // The front's storeys' south wall is at z = -2 (`FRONT_BOX`): the goods' reach from it.
-    const reach = ALCHEMIA_CENTRE.z + 2 + FRONT_INSIDE_DRAW + GOODS_AHEAD;
+    const reach = ALCHEMIA_CENTRE.z + 2 + FRONT_INSIDE_DRAW + 80;
     walkTo(reach + 1);
     settle(frame, reach + 1);
     expect(meshes()).toHaveLength(3);
@@ -243,7 +246,7 @@ describe("Alchemia built over frames (G-2265)", () => {
     expect(Math.max(...frames)).toBeLessThan(2 * SLICE * PER_MS);
     expect(frames.length).toBeGreaterThan(10);
     expect(view.goods.shown).toBe(false);
-    for (let d = reach - 1; d > 100; d -= EYE_JUMP - 1) expect(frame(d)).toBe(0);
+    for (let d = reach - 1; d > 100; d -= STEP) expect(frame(d)).toBe(0);
     expect(frame(100)).toBe(0);
     expect(view.goods.shown).toBe(true);
     // The same as all the models put into one sink.
@@ -259,6 +262,12 @@ describe("Alchemia built over frames (G-2265)", () => {
     box.props = { ...props, models: new Map() };
     frame(0);
     expect([meshes().length, view.goods.shown]).toEqual([3, false]);
+    // Other files: their goods in the place of the ones there.
+    for (let k = 0; k < 2; k++) {
+      box.props = { ...props };
+      frame(0);
+      expect([meshes().length, view.goods.shown]).toEqual([4, true]);
+    }
   });
 
   it("takes the frame's slice from the renderer, all at once in a game stepped by hand, and times it by the machine's clock", () => {
