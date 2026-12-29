@@ -172,6 +172,17 @@ describe("what hangs by the picture", () => {
     const out = (lamp.from + lamp.to) / 2;
     const at = [(x0 + x1) / 2 + w.nx * out, y0, w.a.z + ((w.b.z - w.a.z) * (lamp.u0 + lamp.u1)) / 2 / w.length + w.nz * out];
     MURAL.lamp.at.forEach((v, i) => expect(Math.abs(at[i]! - v), String(i)).toBeLessThan(0.2));
+    // The lit pane is under the lamp and faces the street: its normal down, its corners clockwise from below.
+    const { sink } = near;
+    const v = (i: number) => [0, 1, 2].map((k) => sink.positions[3 * i + k]!) as [number, number, number];
+    const pane = Array.from({ length: sink.indices.length / 3 }, (_, t) => [0, 1, 2].map((k) => sink.indices[3 * t + k]!)).filter((t) => t.every((i) => sink.colors[4 * i + 3] === 0 && v(i).every((c, k) => Math.abs(c - MURAL.lamp.at[k]!) < 0.3)));
+    expect(pane).toHaveLength(2);
+    for (const t of pane) {
+      const [a, b, c] = t.map(v) as [number[], number[], number[]];
+      for (const i of t) expect([sink.normals[3 * i + 1], v(i)[1] < y0]).toEqual([-1, true]);
+      // The way the front's own faces are wound: (b - a) x (c - a) against the normal.
+      expect((b[2]! - a[2]!) * (c[0]! - a[0]!) - (b[0]! - a[0]!) * (c[2]! - a[2]!)).toBeGreaterThan(0.001);
+    }
   });
 
   it("is no cable and no lantern before her face, her lens or her arm from ten metres, from the pavement and from forty", () => {

@@ -90,7 +90,10 @@ describe("the picture's file", () => {
     expect(sampler(new ToonMaterials(today.scene, undefined, BASE, TODAY_LOOK).get("facade"))).toBeUndefined();
     await settle();
     expect(today.asked).toEqual([]);
+    // Clear, for the shader cuts out what is: a solid one would stand as a plain board before the wall and its windows.
+    const raw = vi.spyOn(s.engine, "createRawTexture");
     const pixel = noMural(s.scene);
+    expect([...(raw.mock.calls[0]![0] as Uint8Array)]).toEqual([0, 0, 0, 0]);
     expect([pixel.getSize().width, pixel.getInternalTexture()!.generateMipMaps, pixel.getInternalTexture()!.format]).toEqual([1, false, Constants.TEXTUREFORMAT_RGBA]);
     // The phone's, which has no line art.
     const phone = stage(0);

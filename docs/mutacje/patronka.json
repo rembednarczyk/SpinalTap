@@ -534,6 +534,34 @@
       "tekst": "[322.79, 6.3, -72.5,",
       "zamiana": "[323.95, 8.5, -72.5,",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "piksel zastępczy nieprzezroczysty",
+      "plik": "packages/engine/src/npr/wall-mural.ts",
+      "tekst": "new RawTexture(new Uint8Array(4), 1, 1,",
+      "zamiana": "new RawTexture(new Uint8Array(4).fill(255), 1, 1,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szyba reflektorka do góry",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+      "tekst": "[u - 0.1, y - 0.025, 0.9]], [0, -1, 0], LIGHT.lamp",
+      "zamiana": "[u - 0.1, y - 0.025, 0.9]], [0, 1, 0], LIGHT.lamp",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szyba reflektorka ciemna",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+      "tekst": "[0, -1, 0], LIGHT.lamp",
+      "zamiana": "[0, -1, 0], colors.dark",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szyba reflektorka we wnętrzu lampy",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+      "tekst": "[[u - 0.1, y - 0.025, 0.78], [u + 0.1, y - 0.025, 0.78], [u + 0.1, y - 0.025, 0.9], [u - 0.1, y - 0.025, 0.9]]",
+      "zamiana": "[[u - 0.1, y + 0.025, 0.78], [u + 0.1, y + 0.025, 0.78], [u + 0.1, y + 0.025, 0.9], [u - 0.1, y + 0.025, 0.9]]",
+      "oczekiwanie": "pada"
     }
   ]
 }
