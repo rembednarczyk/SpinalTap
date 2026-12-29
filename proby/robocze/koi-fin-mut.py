@@ -1,0 +1,72 @@
+import json
+P='docs/mutacje/koi-witryna.json'
+d=json.load(open(P)); E='packages/engine/src/'
+m=[x for x in d['mutacje'] if open(x['plik']).read().count(x['tekst'])==1]
+print('zostaje',len(m),'z',len(d['mutacje']))
+def a(n,f,t,z): m.append({"nazwa":n,"plik":E+f,"tekst":t,"zamiana":z,"oczekiwanie":"pada"})
+def two(n,f,t,num,pre=None):
+    # ×0,5 i ×3 na liczbie num w tekście t
+    v=float(num)
+    for k,s in ((0.5,'×0,5'),(3,'×3')):
+        a(f"{n} {s}",f,t,t.replace(num,repr(round(v*k,6)) ,1))
+K='npr/koi-pond.ts'; W='npr/wet-mirror.ts'; S='renderer/koi-sign-plan.ts'; G='renderer/koi-sign.ts'
+two('drzwi baru: środek',K,'door: { u: 10.8','10.8')
+two('drzwi baru: połowa szerokości',K,'half: 1.24','1.24')
+two('drzwi baru: góra',K,'top: 1.76','1.76')
+a('drzwi baru: środek 2 cm w bok',K,'door: { u: 10.8','door: { u: 10.82')
+a('drzwi baru: góra 2 cm niżej',K,'top: 1.76','top: 1.74')
+a('bez ciemnej futryny','npr/toon-rooms.ts','if (pond && pondDoor(q)) {','if (false) {')
+a('ciemna futryna na każdej ścianie','npr/toon-rooms.ts','if (pond && pondDoor(q)) {','if (pondDoor(q)) {')
+a('futryna świeci','npr/toon-rooms.ts','    glow = 0.0;\n    return wall * 0.1','    return wall * 0.1')
+two('odbicie wody mocniejsze o',K,'gain: 0.6','0.6')
+for n,t,z in (('lewy kraniec',"x: [309.9,","x: [310.4,"),('prawy kraniec',"325.7]","325.2]"),('dół',"y: [1,","y: [1.3,"),('góra',"4.1], gain","3.8], gain"),('płaszczyzna ściany',"z: -94, y","z: -93, y")):
+    a('odbicie wody: '+n,K,t,z)
+two('odbicie wody: grubość ściany',W,'), 0.8);','0.8')
+two('odbicie wody: turkus od',W,'smoothstep(0.2, 0.6, 1.0 - c.r','0.2')
+two('odbicie wody: turkus cały od',W,'0.6, 1.0 - c.r','0.6')
+a('odbicie wody nie podłączone',W,'    seen *= 1.0 + pondGain(p + r * hit, seen) * sky.a;\n','')
+a('odbicie wody w miejscu bruku, nie okna',W,'pondGain(p + r * hit, seen)','pondGain(p, seen)')
+a('odbicie wody mocniejsze też w dzień',W,'pondGain(p + r * hit, seen) * sky.a','pondGain(p + r * hit, seen)')
+two('płetwa: czubek',K,'(0.105 - p.y) * 1.1','0.105')
+two('płetwa: rozwarcie',K,'(0.105 - p.y) * 1.1','1.1')
+two('bąble',K,'length(one) - 0.029','0.029')
+a('bąble ×0,8 (dawne 0,022 m)',K,'length(one) - 0.029','length(one) - 0.022')
+a('karpie bez rozstawu',K,'(n + 0.35 * roll) * lap / 7.0','(0.35 * roll) * lap / 7.0')
+a('ryby bez głębi przy skosie',K,'q + s * z - vec2(x, y)','q - vec2(x, y)')
+a('woda bez skosu patrzenia','npr/toon-rooms.ts','0.5 * (pane.xy + pane.zw), s, pane.zw - pane.xy','0.5 * (pane.xy + pane.zw), vec2(0.0), pane.zw - pane.xy')
+a('zegar akwarium bez wnętrz','npr/toon-material.ts','new PondClock(() => (this.cityLook.rooms ? (this.materials.get("facade") ?? null) : null))','new PondClock(() => this.materials.get("facade") ?? null)')
+two('rurka liter',S,'letter: 0.039','0.039')
+two('rurka fali',S,'crest: 0.012','0.012')
+two('rurka grzbietu karpia',S,'back: 0.019','0.019')
+two('rurka brzucha karpia',S,'belly: 0.014','0.014')
+two('opaska liter',S,'letter: 0.085','0.085')
+two('opaska karpia',S,'carp: 0.05','0.05')
+two('najwyżej',S,'const HIGH = 0.395;','0.395')
+two('odstęp liter',S,'const GAP = 0.26;','0.26')
+two('odstęp słów',S,'const WORDS = 0.68;','0.68')
+a('odstęp słów jak dawniej',S,'const WORDS = 0.68;','const WORDS = 0.52;')
+two('wysokość liter',S,'+ 0.043, 0.505, 0.36','0.505')
+two('fala: wysokość',S,'0.045 * Math.cos','0.045')
+two('fala: ile grzbietów',S,'* Math.PI * 1.5)','1.5')
+two('głębokość rurek',S,'[0, 1.75, 0.5]','1.75')
+a('litery w grzbiecie',S,'crest(u) + 0.043','crest(u) - 0.043')
+a('karp ogonem do napisu',S,'[u + a * c - b * s, y + a * s + b * c]','[u + (1 - a) * c - b * s, y + a * s + b * c]')
+a('łuski za blachą',S,'[w + 0.045, w + 0.055]','[w - 0.045, w - 0.055]')
+a('litery bez opaski',S,'        this.back(line, w - 0.015, BAND.letter);\n','')
+a('karp bez opaski',S,'        this.back(line, w - 0.015, BAND.carp);\n','')
+a('opaska przed rurką',S,'this.back(line, w - 0.015, BAND.letter)','this.back(line, w + 0.09, BAND.letter)')
+a('opaska jasna',S,'const DARK = hexColor("#100d18"','const DARK = hexColor("#807d88"')
+two('światło na ulicę',G,'board: 0.55','0.55')
+two('światło przy ścianie',G,'close: 0.3','0.3')
+two('poświata rurek',G,'const HALO = 0.16;','0.16')
+a('rdzeń różu jak dawniej',G,'"#ffeef7"','"#ffd0e8"')
+a('światło szyldu bez udziału',G,', thrown: THROWN','')
+N='renderer/mapcity/neon-sources.ts'
+a('udział światła ulicy pominięty',N,'power * (light.thrown?.board ?? 1)','power')
+a('udział światła przy ścianie pominięty',N,'P.close.own * (light.thrown?.close ?? 1)','P.close.own')
+a('zwykła tablica bez światła',N,'light.thrown?.board ?? 1','light.thrown?.board ?? 0')
+bad=[(x['nazwa'],open(x['plik']).read().count(x['tekst'])) for x in m if open(x['plik']).read().count(x['tekst'])!=1 or x['tekst']==x['zamiana']]
+print('złe',bad); print(len(m), len({x['nazwa'] for x in m}))
+d['mutacje']=m
+d['opis']="Neon Koi (ADR-0143 P4): ściana i okna akwarium, futryna drzwi, jasność w nocy i w dzień, odbicie wody na bruku, ruch i głębia karpi, zegar, tablica banku, szyld z falą: litery, opaski, karp, światło i miejsce, warunki wyglądu"
+json.dump(d,open(P,'w'),ensure_ascii=False,indent=1); open(P,'a').write('\n')
