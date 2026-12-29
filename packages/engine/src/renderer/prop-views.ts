@@ -60,6 +60,12 @@ const glowCentre = (prop: PropView, at: Vector3): Vector3 => {
   return m.getBoundingInfo().boundingBox.centerWorld.clone();
 };
 
+/** Puts meshes in the glow layer. */
+const light = (layer: Stage["glow"], meshes: readonly Mesh[], at: readonly Vector3[]): Glow => {
+  for (const m of meshes) layer.addIncludedOnlyMesh(m);
+  return { meshes, at, shown: true };
+};
+
 /** Re-judge which glowing props are hidden after the eye moves this far, metres. */
 const GLOW_RECHECK_MOVE = 0.75;
 /** Lights further than this keep their glow: the fog swallows it, and the test would cost more. */
@@ -149,7 +155,7 @@ export class PropViews {
   }
 
   spawn(id: EntityId, view: PropDescriptor, t: Transform): void {
-    const { scene } = this.deps.stage;
+    const { scene, glow } = this.deps.stage;
     const { materials } = this.deps;
     const name = `e${id}`;
     const at = v3(t.position);
@@ -174,7 +180,7 @@ export class PropViews {
       }
       case "loot": {
         const prop = buildLootBag(scene, materials, name, view, at, this.deps.cityKit.props);
-        this.props.set(id, { prop, lightKey: null, decor: { meshes: [], flicker: null }, glows: [this.light(prop.glowing, [at])] });
+        this.props.set(id, { prop, lightKey: null, decor: { meshes: [], flicker: null }, glows: [light(glow, prop.glowing, [at])] });
         return;
       }
     }
@@ -182,7 +188,7 @@ export class PropViews {
 
   /** Blocks, neon signs and lamps: glow, blockers, shadow casters, decor and lights. */
   private spawnLit(id: EntityId, name: string, view: Extract<PropDescriptor, { kind: "block" | "neon" | "lamp" }>, at: Vector3): void {
-    const { scene } = this.deps.stage;
+    const { scene, glow } = this.deps.stage;
     const { materials, shadow } = this.deps;
     const prop =
       view.kind === "block"
@@ -194,7 +200,7 @@ export class PropViews {
           : buildLamp(scene, materials, name, view.color, at, view.facing);
     const ground = this.deps.groundAt?.(at.x, at.z) ?? null;
     const buried = underStreet(at.y, ground);
-    const glows = [this.light(prop.glowing, [glowCentre(prop, at)])];
+    const glows = [light(glow, prop.glowing, [glowCentre(prop, at)])];
     for (const m of prop.blockers) this.blockers.add(m);
     for (const m of prop.casters) shadow.addStaticCaster(m);
     const decor = this.decorate(name, view, at, prop, buried ? null : (ground ?? 0));
@@ -214,19 +220,13 @@ export class PropViews {
     else if (view.kind === "neon") this.deps.dressing.addSign(id, view, at);
   }
 
-  /** Puts meshes in the glow layer. */
-  private light(meshes: readonly Mesh[], at: readonly Vector3[]): Glow {
-    for (const m of meshes) this.deps.stage.glow.addIncludedOnlyMesh(m);
-    return { meshes, at, shown: true };
-  }
-
   /** The carp comes and goes with its sign; its glow is judged by itself, over the roof, whether the sign under the eaves is seen or not. */
   private buildCarp(sign: PropView): Glow {
     const { stage, materials, shadow } = this.deps;
     const carp = this.koi.build(() => new KoiCarp(stage.scene, materials, stage.options.quality === "low"));
     for (const m of carp.casters) shadow.addStaticCaster(m);
     sign.root.onDisposeObservable.addOnce(() => this.koi.drop());
-    return this.light(carp.glowing, carp.seenAt);
+    return light(stage.glow, carp.glowing, carp.seenAt);
   }
 
   /**
