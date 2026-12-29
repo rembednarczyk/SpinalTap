@@ -1,0 +1,362 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-radiowoz5-mut.json",
+ "ref": "HEAD",
+ "sha": "8bb2523c56e4ea949ce7bac5b9839411d34494c5",
+ "baseline": {
+  "files": 2,
+  "tests": 30,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "droga do miejsca zawrócenia nie sprawdzana",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 30,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) for one on its way there too, up to 8 m from the point: on its way in short of her, on its way out where the way across is clear of her: AssertionError: expected [ 39.5, null ] to deeply equal [ 30.5, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "42758aac08a8639b"
+  },
+  {
+   "name": "bez 8 m drogi za zawróceniem",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 30,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) only into a lane beside its own, with 8 m of its way left there: AssertionError: expected [ 39.5, 39.5 ] to deeply equal [ null, 39.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "7e5dc1955b812025"
+  },
+  {
+   "name": "zawraca tam, gdzie nie zdąży stanąć",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 30,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) as it comes within 12 m and its braking way of the point, and not where it can stop no more, or turns there already: AssertionError: expected [ null, 39.5, 39.5, 39.5 ] to deeply equal [ null, 39.5, 39.5, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "42a9bc93afa0a8c0"
+  },
+  {
+   "name": "koniec łuku za końcem drogi",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 30,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "a9190da23117a80a"
+  },
+  {
+   "name": "łuk powrotny bez osób",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 30,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "d085b5bd81c8a90c"
+  },
+  {
+   "name": "łuk powrotny z innym punktem sterującym",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 30,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) nearer than 0.5 m to its car's swing it turns back sooner, half a metre each, and back into its lane 8 m on: AssertionError: expected [ null, null, null, null ] to deeply equal [ null, 39.5, 38.5, 36.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "bc32a6962d19865a"
+  },
+  {
+   "name": "dojazd czytany od początku drogi",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 30,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "e333b444af911093"
+  },
+  {
+   "name": "odsunięcia bez kolejności od najbliższego",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 30,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) 0.24 m beside it on its line it goes by 0.1 m over, slowly: AssertionError: expected [ 0.1, -0.30000000000000004 ] to deeply equal [ NumberCloseTo 0.1 (6 digits), …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "e91f5117db0aefe3"
+  },
+  {
+   "name": "miejsce, które już trzyma, też sprawdzane",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 30,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "363e07b14373ad1c"
+  },
+  {
+   "name": "besideSpeed nie widzi mijanego",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 30,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "5e9ddf6224d9eeb9"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikator radiowoz5",
+  "mutacje": [
+   {
+    "nazwa": "droga do miejsca zawrócenia nie sprawdzana",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "if (!open(along, s)) continue;",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez 8 m drogi za zawróceniem",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "beside === null || beside + BACK_ON > path.length",
+    "zamiana": "beside === null",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zawraca tam, gdzie nie zdąży stanąć",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "s >= along + brakes; s -= STEP",
+    "zamiana": "s >= along; s -= STEP",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   },
+   {
+    "nazwa": "koniec łuku za końcem drogi",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": " || top + ROUND.past > path.length",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   },
+   {
+    "nazwa": "łuk powrotny bez osób",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "free({ x, z }, half.x + SIDE_ROOM) && off({ x, z }, LINE_ROOM)",
+    "zamiana": "off({ x, z }, LINE_ROOM)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   },
+   {
+    "nazwa": "łuk powrotny z innym punktem sterującym",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "x: q.x - (q.tx * BACK_ON) / 2, z: q.z - (q.tz * BACK_ON) / 2",
+    "zamiana": "x: q.x - q.tx * BACK_ON, z: q.z - q.tz * BACK_ON",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dojazd czytany od początku drogi",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "open(Math.max(along, fold - NEAR), fold + NEAR)",
+    "zamiana": "open(along, fold + NEAR)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odsunięcia bez kolejności od najbliższego",
+    "plik": "packages/sim/src/world/police-beside.ts",
+    "tekst": ".sort((a, b) => Math.abs(a - over) - Math.abs(b - over))",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   },
+   {
+    "nazwa": "miejsce, które już trzyma, też sprawdzane",
+    "plik": "packages/sim/src/world/police-beside.ts",
+    "tekst": "(o === over || (",
+    "zamiana": "(false || (",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   },
+   {
+    "nazwa": "besideSpeed nie widzi mijanego",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "besideSpeed(car, u.path, u.along, aside, [...near, ...parked])",
+    "zamiana": "besideSpeed(car, u.path, u.along, aside, [...by.near, ...parked])",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   }
+  ]
+ }
+}
