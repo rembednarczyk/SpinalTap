@@ -56,6 +56,7 @@ const world = () => {
     furniture: meshes[0]!.getIndices(),
     scaling: stage.engine.getHardwareScalingLevel(),
     inFlight: stage.pacer.maxInFlight,
+    weighsThird: stage.pacer.weighsThird,
     read: (reads.splice(0), stage.scene.onAfterRenderObservable.notifyObservers(stage.scene), reads.splice(0)),
   });
   return { renderer, stage, mesh, hiddenAlready, seen, cost: new CityCost({ stage, renderer: renderer as BabylonRenderer }) };
