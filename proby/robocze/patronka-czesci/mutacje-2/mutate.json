@@ -1,7 +1,7 @@
 {
  "spec": "/home/runner/work/_temp/lista.json",
  "ref": "HEAD",
- "sha": "d60e7dea515b854ec3c166a8707ad3d2f9ed9ecb",
+ "sha": "f9314fe13def2f1de973e2c58e80960c871d5211",
  "baseline": {
   "files": 6,
   "tests": 92,
@@ -30,7 +30,7 @@
     ]
    },
    "baselineFails": [],
-   "seconds": 10,
+   "seconds": 11,
    "tests": [
     "packages/engine/test/wall-mural.test.ts",
     "packages/engine/test/mural-texture.test.ts",

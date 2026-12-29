@@ -1,0 +1,700 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "fea4125eded2feb8b67aa12efb78625a55f5c515",
+ "baseline": {
+  "files": 33,
+  "tests": 356,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wybór: budżet 250 s -> 0",
+   "file": "tools/test-related/src/select.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "tools/test-related/test/budget.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/budget.test.ts > the misses of 20-29.12 in this checkout (test:related, G-2206, G-1888) runs the limit of the fronts' mesh for the front of Neon Koi: AssertionError: expected [ …(151) ] to deeply equal ArrayContaining{…}"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/test-related/test/budget.test.ts"
+   ],
+   "key": "3a36266447fb37e8"
+  },
+  {
+   "name": "pola: extends nie liczy",
+   "file": "tools/code-health/src/inherited.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 25,
+    "failedFiles": [
+     "tools/code-health/test/inherited-fields.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/code-health/test/inherited-fields.test.ts > inherited fields (G-2013) does not let a type under the limit by moving fields to a base: AssertionError: expected [] to deeply equal [ StringMatching{…} ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/code-health/test/inherited-fields.test.ts"
+   ],
+   "key": "cd0362a4483c87b0"
+  },
+  {
+   "name": "inherited.ts:43 warunek",
+   "file": "tools/code-health/src/inherited.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "tools/code-health/test/god-measures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/code-health/test/god-measures.test.ts > god measures (ADR-0031) classFields: at the limit is fine, one more is found and red without a baseline: AssertionError: class A { private x0 = 0;"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/code-health/test/inherited-fields.test.ts",
+    "tools/code-health/test/god-measures.test.ts"
+   ],
+   "key": "c799aea1de4bdb8b"
+  },
+  {
+   "name": "inherited.ts:61 warunek 2",
+   "file": "tools/code-health/src/inherited.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "tools/code-health/test/god-measures.test.ts",
+     "tools/code-health/test/inherited-fields.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/code-health/test/god-measures.test.ts > god measures of the source packages/engine/src is within the limits or as in the baseline, which only falls: AssertionError: packages/engine/src/renderer/character-rig.ts#CharacterRig: interfaceFields 68, baseline 70; it fell, lower the baseline (GOD_BASELINE=update, README): expected [ Array(1) ] to deeply equal []",
+     "tools/code-health/test/inherited-fields.test.ts > inherited fields (G-2013) does not let a type under the limit by moving fields to a base: AssertionError: expected [] to deeply equal [ StringMatching{…} ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/code-health/test/inherited-fields.test.ts",
+    "tools/code-health/test/god-measures.test.ts"
+   ],
+   "key": "72524bf2086b4bf8"
+  },
+  {
+   "name": "inherited.ts:77 warunek",
+   "file": "tools/code-health/src/inherited.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "tools/code-health/test/inherited-fields.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/code-health/test/inherited-fields.test.ts > inherited fields (G-2013) follows a base's name to its file, through renames, stars and a package's index: AssertionError: expected 1 to be 3 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "tools/code-health/test/inherited-fields.test.ts",
+    "tools/code-health/test/god-measures.test.ts"
+   ],
+   "key": "36dedc3c4484d37b"
+  },
+  {
+   "name": "inherited.ts:100 argument",
+   "file": "tools/code-health/src/inherited.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "tools/code-health/test/inherited-fields.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/code-health/test/inherited-fields.test.ts > inherited fields (G-2013) follows a base's name to its file, through renames, stars and a package's index: AssertionError: expected 1 to be 3 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "tools/code-health/test/inherited-fields.test.ts",
+    "tools/code-health/test/god-measures.test.ts"
+   ],
+   "key": "0f01c5f4dc3fb8e9"
+  },
+  {
+   "name": "inherited.ts:107 warunek",
+   "file": "tools/code-health/src/inherited.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "tools/code-health/test/god-measures.test.ts",
+     "tools/code-health/test/inherited-fields.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/code-health/test/god-measures.test.ts > god measures of the source packages/engine/src is within the limits or as in the baseline, which only falls: AssertionError: packages/engine/src/renderer/character-rig.ts#CharacterRig: interfaceFields 68, baseline 70; it fell, lower the baseline (GOD_BASELINE=update, README): expected [ Array(1) ] to deeply equal []",
+     "tools/code-health/test/inherited-fields.test.ts > inherited fields (G-2013) reads a file once, however many names lead to it: AssertionError: expected 1 to be 3 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/code-health/test/inherited-fields.test.ts",
+    "tools/code-health/test/god-measures.test.ts"
+   ],
+   "key": "4021a8e55b74ae18"
+  },
+  {
+   "name": "inherited.ts:124 warunek",
+   "file": "tools/code-health/src/inherited.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "tools/code-health/test/inherited-fields.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/code-health/test/inherited-fields.test.ts > inherited fields (G-2013) brackets and an intersection inside another type: AssertionError: expected 1 to be 3 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "tools/code-health/test/inherited-fields.test.ts",
+    "tools/code-health/test/god-measures.test.ts"
+   ],
+   "key": "aefcb51a64a7bfba"
+  },
+  {
+   "name": "inherited.ts:133 warunek",
+   "file": "tools/code-health/src/inherited.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "tools/code-health/test/inherited-fields.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/code-health/test/inherited-fields.test.ts > inherited fields (G-2013) Omit takes the named fields away: AssertionError: expected 4 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "tools/code-health/test/inherited-fields.test.ts",
+    "tools/code-health/test/god-measures.test.ts"
+   ],
+   "key": "3b9318d3ca704adc"
+  },
+  {
+   "name": "inherited.ts:144 warunek",
+   "file": "tools/code-health/src/inherited.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "tools/code-health/test/god-measures.test.ts",
+     "tools/code-health/test/inherited-fields.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/code-health/test/god-measures.test.ts > god measures of the source packages/ui/src is within the limits or as in the baseline, which only falls: AssertionError: packages/ui/src/store/ui-store.ts#UiState: interfaceFields within 25, baseline 113; it fell, lower the baseline (GOD_BASELINE=update, README)",
+     "tools/code-health/test/inherited-fields.test.ts > inherited fields (G-2013) an intersection, in brackets too: AssertionError: expected 2 to be 4 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/code-health/test/inherited-fields.test.ts",
+    "tools/code-health/test/god-measures.test.ts"
+   ],
+   "key": "e74e7a6ce49cea44"
+  },
+  {
+   "name": "measures.ts:80 działanie",
+   "file": "tools/code-health/src/measures.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 77,
+    "failedFiles": [
+     "tools/code-health/test/god-measures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/code-health/test/god-measures.test.ts > god measures (ADR-0031) classFields: at the limit is fine, one more is found and red without a baseline: AssertionError: class A { private x0 = 0;"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/code-health/test/god-measures.test.ts",
+    "tools/code-health/test/inherited-fields.test.ts"
+   ],
+   "key": "d35aa6049b45b2f8"
+  },
+  {
+   "name": "budget.ts:18 działanie",
+   "file": "tools/test-related/src/budget.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 28,
+    "tests": 35,
+    "failedFiles": [
+     "tools/test-related/test/budget.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/budget.test.ts > the choice by time (test:related, G-2206) gives a test without a recorded time the usual one, and none without the file: AssertionError: expected [ 1000, 30000, 30000 ] to deeply equal [ 1000, 30000, 2000 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/test-related/test/budget.test.ts",
+    "tools/test-related/test/bake.test.ts",
+    "tools/test-related/test/names.test.ts",
+    "tools/test-related/test/select.test.ts",
+    "tools/dowod/test/users.test.ts",
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/ci.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts",
+    "packages/app/test/vehicle-crash-audio.test.ts",
+    "packages/sim/test/car-pair-hit.test.ts",
+    "packages/sim/test/car-pair-world.test.ts",
+    "packages/sim/test/crash-acceptance.test.ts",
+    "packages/sim/test/crash-deeds.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/hover-world.test.ts",
+    "packages/sim/test/parked-crash-wedge.test.ts",
+    "packages/sim/test/parked-crash.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-ram-contact.test.ts",
+    "packages/sim/test/police-ram-floor.test.ts",
+    "packages/sim/test/police-ram.test.ts",
+    "packages/sim/test/police-siren.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts",
+    "packages/sim/test/vehicle-traffic-crash.test.ts",
+    "packages/sim/test/vehicle-traffic-struck.test.ts",
+    "packages/sim/test/vehicle-wall-crash.test.ts"
+   ],
+   "key": "c9fd2936da22bdc0"
+  },
+  {
+   "name": "readers.ts:19 warunek 2",
+   "file": "tools/test-related/src/readers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 29,
+    "tests": 35,
+    "failedFiles": [
+     "tools/test-related/test/budget.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/budget.test.ts > the choice by time (test:related, G-2206) runs the changed, golden and guarding tests and those reading the directory over the budget, and the quick ones past a hub: AssertionError: expected { code: [ …(2) ], assets: [], …(5) } to match object { chosen: [ …(7) ], …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/test-related/test/readers.test.ts",
+    "tools/test-related/test/bake.test.ts",
+    "tools/test-related/test/budget.test.ts",
+    "tools/test-related/test/names.test.ts",
+    "tools/test-related/test/select.test.ts",
+    "tools/dowod/test/users.test.ts",
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/ci.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts",
+    "packages/app/test/vehicle-crash-audio.test.ts",
+    "packages/sim/test/car-pair-hit.test.ts",
+    "packages/sim/test/car-pair-world.test.ts",
+    "packages/sim/test/crash-acceptance.test.ts",
+    "packages/sim/test/crash-deeds.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/hover-world.test.ts",
+    "packages/sim/test/parked-crash-wedge.test.ts",
+    "packages/sim/test/parked-crash.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-ram-contact.test.ts",
+    "packages/sim/test/police-ram-floor.test.ts",
+    "packages/sim/test/police-ram.test.ts",
+    "packages/sim/test/police-siren.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts",
+    "packages/sim/test/vehicle-traffic-crash.test.ts",
+    "packages/sim/test/vehicle-traffic-struck.test.ts",
+    "packages/sim/test/vehicle-wall-crash.test.ts"
+   ],
+   "key": "c64e0c71280a27ed"
+  },
+  {
+   "name": "related.ts:78 warunek",
+   "file": "tools/test-related/src/related.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/test-related/src/related.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [],
+   "key": "4c8370687207fb7d"
+  },
+  {
+   "name": "select.ts:95 argument",
+   "file": "tools/test-related/src/select.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 28,
+    "tests": 35,
+    "failedFiles": [
+     "tools/test-related/test/budget.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/budget.test.ts > the choice by time (test:related, G-2206) runs the changed, golden and guarding tests and those reading the directory over the budget, and the quick ones past a hub: AssertionError: expected { code: [ …(2) ], assets: [], …(5) } to match object { chosen: [ …(7) ], …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/test-related/test/bake.test.ts",
+    "tools/test-related/test/budget.test.ts",
+    "tools/test-related/test/names.test.ts",
+    "tools/test-related/test/select.test.ts",
+    "tools/dowod/test/users.test.ts",
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/ci.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts",
+    "packages/app/test/vehicle-crash-audio.test.ts",
+    "packages/sim/test/car-pair-hit.test.ts",
+    "packages/sim/test/car-pair-world.test.ts",
+    "packages/sim/test/crash-acceptance.test.ts",
+    "packages/sim/test/crash-deeds.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/hover-world.test.ts",
+    "packages/sim/test/parked-crash-wedge.test.ts",
+    "packages/sim/test/parked-crash.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-ram-contact.test.ts",
+    "packages/sim/test/police-ram-floor.test.ts",
+    "packages/sim/test/police-ram.test.ts",
+    "packages/sim/test/police-siren.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts",
+    "packages/sim/test/vehicle-traffic-crash.test.ts",
+    "packages/sim/test/vehicle-traffic-struck.test.ts",
+    "packages/sim/test/vehicle-wall-crash.test.ts"
+   ],
+   "key": "07f570386f753f17"
+  },
+  {
+   "name": "select.ts:186 warunek 2",
+   "file": "tools/test-related/src/select.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 30,
+    "tests": 65,
+    "failedFiles": [
+     "tools/test-related/test/select.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/select.test.ts > the misses of 20.12 in this checkout (test:related, G-1854) runs the save's frozen fixtures and the app's migration steps for the change of the save's schema: AssertionError: expected [ …(48) ] to deeply equal ArrayContaining{…}"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 54,
+   "tests": [
+    "tools/test-related/test/bake.test.ts",
+    "tools/test-related/test/budget.test.ts",
+    "tools/test-related/test/names.test.ts",
+    "tools/test-related/test/select.test.ts",
+    "tools/dowod/test/users.test.ts",
+    "tools/dowod/test/auto.test.ts",
+    "tools/dowod/test/ci.test.ts",
+    "tools/dowod/test/dowod.test.ts",
+    "tools/dowod/test/logic.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "tools/zdjecia/test/zdjecia.test.ts",
+    "packages/app/test/vehicle-crash-audio.test.ts",
+    "packages/sim/test/car-pair-hit.test.ts",
+    "packages/sim/test/car-pair-world.test.ts",
+    "packages/sim/test/crash-acceptance.test.ts",
+    "packages/sim/test/crash-deeds.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/hover-world.test.ts",
+    "packages/sim/test/parked-crash-wedge.test.ts",
+    "packages/sim/test/parked-crash.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-ram-contact.test.ts",
+    "packages/sim/test/police-ram-floor.test.ts",
+    "packages/sim/test/police-ram.test.ts",
+    "packages/sim/test/police-siren.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts",
+    "packages/sim/test/vehicle-traffic-crash.test.ts",
+    "packages/sim/test/vehicle-traffic-struck.test.ts",
+    "packages/sim/test/vehicle-wall-crash.test.ts"
+   ],
+   "key": "b7f523b48f65eeb4"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2206, G-1888: wybór testów według czasu, czytający katalog i strażnicy; G-2067: odcisk kodowania KTX2; G-2013: pola odziedziczone.",
+  "mutacje": [
+   {
+    "nazwa": "wybór: budżet 250 s -> 0",
+    "plik": "tools/test-related/src/select.ts",
+    "tekst": "seconds: 250 }",
+    "zamiana": "seconds: 0 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/test-related/test/budget.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pola: extends nie liczy",
+    "plik": "tools/code-health/src/inherited.ts",
+    "tekst": "c.token === ts.SyntaxKind.ExtendsKeyword",
+    "zamiana": "c.token === ts.SyntaxKind.ImplementsKeyword",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/code-health/test/inherited-fields.test.ts"
+    ]
+   },
+   {
+    "nazwa": "inherited.ts:43 warunek",
+    "plik": "tools/code-health/src/inherited.ts",
+    "tekst": "ts.isArrowFunction(e)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/code-health/src/inherited.ts:43 ts.isArrowFunction(e) → false",
+     "symbol": "isFunction"
+    }
+   },
+   {
+    "nazwa": "inherited.ts:61 warunek 2",
+    "plik": "tools/code-health/src/inherited.ts",
+    "tekst": "  return name && (ts.isIdentifier(name) || ts.isStringLiteralLike(name) || ts.isPrivateIdentifier(name) || ts.isNumericLiteral(name)) ? name.text : `(${m.kind})`;",
+    "zamiana": "  return name && (false || ts.isStringLiteralLike(name) || ts.isPrivateIdentifier(name) || ts.isNumericLiteral(name)) ? name.text : `(${m.kind})`;",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/code-health/src/inherited.ts:61 ts.isIdentifier(name) → false",
+     "symbol": "nameOf"
+    }
+   },
+   {
+    "nazwa": "inherited.ts:77 warunek",
+    "plik": "tools/code-health/src/inherited.ts",
+    "tekst": "ts.isExportDeclaration(s)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/code-health/src/inherited.ts:77 ts.isExportDeclaration(s) → false",
+     "symbol": "moduleOf"
+    }
+   },
+   {
+    "nazwa": "inherited.ts:100 argument",
+    "plik": "tools/code-health/src/inherited.ts",
+    "tekst": "true",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/code-health/src/inherited.ts:100 true → false",
+     "symbol": "find"
+    }
+   },
+   {
+    "nazwa": "inherited.ts:107 warunek",
+    "plik": "tools/code-health/src/inherited.ts",
+    "tekst": "  if (from) return follow(from.spec, from.name);",
+    "zamiana": "  if (false) return follow(from.spec, from.name);",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/code-health/src/inherited.ts:107 from → false",
+     "symbol": "find"
+    }
+   },
+   {
+    "nazwa": "inherited.ts:124 warunek",
+    "plik": "tools/code-health/src/inherited.ts",
+    "tekst": "  if (ts.isIntersectionTypeNode(t)) return new Set(t.types.flatMap((u) => [...fieldsOf(repo, path, u, seen)]));",
+    "zamiana": "  if (false) return new Set(t.types.flatMap((u) => [...fieldsOf(repo, path, u, seen)]));",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/code-health/src/inherited.ts:124 ts.isIntersectionTypeNode(t) → false",
+     "symbol": "fieldsOf"
+    }
+   },
+   {
+    "nazwa": "inherited.ts:133 warunek",
+    "plik": "tools/code-health/src/inherited.ts",
+    "tekst": "[\"Readonly\", \"Partial\", \"Required\"].includes(name.text)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/code-health/src/inherited.ts:133 [\"Readonly\", \"Partial\", \"Required\"].includes(name.text) → true",
+     "symbol": "fieldsOf"
+    }
+   },
+   {
+    "nazwa": "inherited.ts:144 warunek",
+    "plik": "tools/code-health/src/inherited.ts",
+    "tekst": "  return ts.isIntersectionTypeNode(t) ? t.types.flatMap(partsOf) : [t];",
+    "zamiana": "  return false ? t.types.flatMap(partsOf) : [t];",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/code-health/src/inherited.ts:144 ts.isIntersectionTypeNode(t) → false",
+     "symbol": "partsOf"
+    }
+   },
+   {
+    "nazwa": "measures.ts:80 działanie",
+    "plik": "tools/code-health/src/measures.ts",
+    "tekst": "    if (ts.isClassLike(n) && n.name) classes[`${path}#${n.name.text}`] = (classes[`${path}#${n.name.text}`] ?? 0) + classMembers(n).length + inheritedFields(repo, path, [n]).size;",
+    "zamiana": "    if (ts.isClassLike(n) && n.name) classes[`${path}#${n.name.text}`] = (classes[`${path}#${n.name.text}`] ?? 0) - classMembers(n).length + inheritedFields(repo, path, [n]).size;",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/code-health/src/measures.ts:80 + → -",
+     "symbol": "measureFile"
+    }
+   },
+   {
+    "nazwa": "budget.ts:18 działanie",
+    "plik": "tools/test-related/src/budget.ts",
+    "tekst": "  const sorted = Object.values(files).sort((a, b) => a - b);",
+    "zamiana": "  const sorted = Object.values(files).sort((a, b) => a + b);",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-related/src/budget.ts:18 - → +",
+     "symbol": "msOf"
+    }
+   },
+   {
+    "nazwa": "readers.ts:19 warunek 2",
+    "plik": "tools/test-related/src/readers.ts",
+    "tekst": "existsSync(path)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-related/src/readers.ts:19 existsSync(path) → false",
+     "symbol": "readersOf"
+    }
+   },
+   {
+    "nazwa": "related.ts:78 warunek",
+    "plik": "tools/test-related/src/related.ts",
+    "tekst": "baked.length > 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-related/src/related.ts:78 baked.length > 0 → true",
+     "symbol": null
+    }
+   },
+   {
+    "nazwa": "select.ts:95 argument",
+    "plik": "tools/test-related/src/select.ts",
+    "tekst": "seconds * 1000",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-related/src/select.ts:95 seconds * 1000 → 0",
+     "symbol": "byTime"
+    }
+   },
+   {
+    "nazwa": "select.ts:186 warunek 2",
+    "plik": "tools/test-related/src/select.ts",
+    "tekst": "frozen.has(t)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/test-related/src/select.ts:186 frozen.has(t) → false",
+     "symbol": "selectRelated"
+    }
+   }
+  ]
+ }
+}

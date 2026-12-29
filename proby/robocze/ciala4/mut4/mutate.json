@@ -1,0 +1,174 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/ciala4/m4.json",
+ "ref": "HEAD",
+ "sha": "dd1473c099c2561c8b7da36272da47cb68d76cd9",
+ "baseline": {
+  "files": 3,
+  "tests": 112,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "move false",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 112,
+    "failedFiles": [
+     "packages/engine/test/death-drop.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-drop.test.ts > killed off the ground (G-481) in a jump it comes down to the street as a thing falls, and lies there; loaded, it lies there at once: AssertionError: it has a view, dead or alive: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "6d2eae4219f4820f"
+  },
+  {
+   "name": "reach co klatkę",
+   "file": "packages/engine/src/renderer/clips/death-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 112,
+    "failedFiles": [
+     "packages/engine/test/death-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-walls.test.ts > the room a fall takes is reckoned once for a clip and a build: AssertionError: killed while down, once for him: expected { sides: [ { …(3) }, …(33) ], …(2) } to be { sides: [ { …(3) }, …(33) ], …(2) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "a8cf82d9941a2939"
+  },
+  {
+   "name": "hips razy",
+   "file": "packages/engine/src/renderer/clips/lying-lift.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 112,
+    "failedFiles": [
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-skin.test.ts > how far one is raised (G-2193) not at all on his feet, half way at two fifths of his standing hips, all of it lying: AssertionError: expected 0.055165327239729015 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "213c5633a2aa8dad"
+  },
+  {
+   "name": "dzielone przez carried",
+   "file": "packages/engine/src/renderer/knockout-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 112,
+    "failedFiles": [
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-skin.test.ts > how far one is raised (G-2193) picked up knocked out he is let go of as she swings him up: boots and height as he hangs: AssertionError: expected -1.1052631578947367 to be greater than or equal to -1.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "9e2c305b4b831938"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "cztery ocalałe",
+  "mutacje": [
+   {
+    "nazwa": "move false",
+    "plik": "packages/engine/src/renderer/character-views.ts",
+    "tekst": "      this.deaths.follow(v.rig, t);\n      return true;",
+    "zamiana": "      this.deaths.follow(v.rig, t);\n      return false;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "reach co klatkę",
+    "plik": "packages/engine/src/renderer/clips/death-reach.ts",
+    "tekst": "  if (reach) return reach;",
+    "zamiana": "  if (reach && false) return reach;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "hips razy",
+    "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
+    "tekst": "hipsAt(rig) / rig.legL",
+    "zamiana": "hipsAt(rig) * rig.legL",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dzielone przez carried",
+    "plik": "packages/engine/src/renderer/knockout-pose.ts",
+    "tekst": "smooth(k) * (1 - rig.carried)",
+    "zamiana": "smooth(k) / (1 - rig.carried)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   }
+  ]
+ }
+}

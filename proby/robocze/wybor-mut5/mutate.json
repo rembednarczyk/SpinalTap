@@ -1,0 +1,238 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/wybor-mut5.json",
+ "ref": "HEAD",
+ "sha": "14cdeb28b5f9654fb73b1aa0932b8753f8de56e9",
+ "baseline": {
+  "files": 2,
+  "tests": 15,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "lista: linia o hubach zawsze",
+   "file": "tools/test-related/src/related.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 15,
+    "failedFiles": [
+     "tools/test-related/test/budget.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/budget.test.ts > the misses of 20-29.12 in this checkout (test:related, G-2206, G-1888) chooses by time in the gate and by count with --max: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "tools/test-related/test/budget.test.ts",
+    "tools/test-related/test/bake.test.ts"
+   ],
+   "key": "a57c13e20f4e8c9e"
+  },
+  {
+   "name": "lista: bez linii o hubach",
+   "file": "tools/test-related/src/related.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 15,
+    "failedFiles": [
+     "tools/test-related/test/budget.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/budget.test.ts > the misses of 20-29.12 in this checkout (test:related, G-2206, G-1888) chooses by time in the gate and by count with --max: AssertionError: expected [ false, false ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/test-related/test/budget.test.ts",
+    "tools/test-related/test/bake.test.ts"
+   ],
+   "key": "991b9a1d28fe2a2f"
+  },
+  {
+   "name": "lista: bez wybranych testów",
+   "file": "tools/test-related/src/related.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 15,
+    "failedFiles": [
+     "tools/test-related/test/budget.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/budget.test.ts > the misses of 20-29.12 in this checkout (test:related, G-2206, G-1888) chooses by time in the gate and by count with --max: AssertionError: expected 'test:related: 0 changed source file(s…' to contain 'python-selftests.test.ts'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "tools/test-related/test/budget.test.ts",
+    "tools/test-related/test/bake.test.ts"
+   ],
+   "key": "1add91a9e8335cb3"
+  },
+  {
+   "name": "lista: wskazówka map:bake zawsze",
+   "file": "tools/test-related/src/related.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 15,
+    "failedFiles": [
+     "tools/test-related/test/bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/bake.test.ts > the tests of the baked tables (test:related, G-1862) names the bake when it runs a table's test, and not otherwise: AssertionError: expected 'test:related: 1 changed source file(s…' not to contain 'map:bake'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "tools/test-related/test/budget.test.ts",
+    "tools/test-related/test/bake.test.ts"
+   ],
+   "key": "f2fb368254394907"
+  },
+  {
+   "name": "lista: bez wskazówki map:bake",
+   "file": "tools/test-related/src/related.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 15,
+    "failedFiles": [
+     "tools/test-related/test/bake.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/bake.test.ts > the tests of the baked tables (test:related, G-1862) names the bake when it runs a table's test, and not otherwise: AssertionError: expected 'test:related: 2 changed source file(s…' to match /^zmiana danych mapy: pnpm map:bake \\…/m"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "tools/test-related/test/budget.test.ts",
+    "tools/test-related/test/bake.test.ts"
+   ],
+   "key": "91f31206d5744d24"
+  },
+  {
+   "name": "lista: pusty wybór puszcza wszystkie testy",
+   "file": "tools/test-related/src/related.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 15,
+    "failedFiles": [
+     "tools/test-related/test/budget.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/test-related/test/budget.test.ts > the misses of 20-29.12 in this checkout (test:related, G-2206, G-1888) runs nothing when it chose nothing, not every test: Error: Command failed: node /tmp/seki-dowod-Ytkeuz/mutacje-14cdeb28/tools/test-related/src/related.ts packages/p/src/a.ts --max 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "tools/test-related/test/budget.test.ts",
+    "tools/test-related/test/bake.test.ts"
+   ],
+   "key": "c19cc2f4ebfd2eb9"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "lista related.ts",
+  "mutacje": [
+   {
+    "nazwa": "lista: linia o hubach zawsze",
+    "plik": "tools/test-related/src/related.ts",
+    "tekst": "if (hubs.length > 0)",
+    "zamiana": "if (true)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/test-related/test/budget.test.ts",
+     "tools/test-related/test/bake.test.ts"
+    ]
+   },
+   {
+    "nazwa": "lista: bez linii o hubach",
+    "plik": "tools/test-related/src/related.ts",
+    "tekst": "if (hubs.length > 0)",
+    "zamiana": "if (false)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/test-related/test/budget.test.ts",
+     "tools/test-related/test/bake.test.ts"
+    ]
+   },
+   {
+    "nazwa": "lista: bez wybranych testów",
+    "plik": "tools/test-related/src/related.ts",
+    "tekst": "lines.push(...chosen.map((t) => `  ${t}`));",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/test-related/test/budget.test.ts",
+     "tools/test-related/test/bake.test.ts"
+    ]
+   },
+   {
+    "nazwa": "lista: wskazówka map:bake zawsze",
+    "plik": "tools/test-related/src/related.ts",
+    "tekst": "if (baked.length > 0)",
+    "zamiana": "if (true)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/test-related/test/budget.test.ts",
+     "tools/test-related/test/bake.test.ts"
+    ]
+   },
+   {
+    "nazwa": "lista: bez wskazówki map:bake",
+    "plik": "tools/test-related/src/related.ts",
+    "tekst": "if (baked.length > 0)",
+    "zamiana": "if (false)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/test-related/test/budget.test.ts",
+     "tools/test-related/test/bake.test.ts"
+    ]
+   },
+   {
+    "nazwa": "lista: pusty wybór puszcza wszystkie testy",
+    "plik": "tools/test-related/src/related.ts",
+    "tekst": "!list && chosen.length > 0",
+    "zamiana": "!list",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/test-related/test/budget.test.ts",
+     "tools/test-related/test/bake.test.ts"
+    ]
+   }
+  ]
+ }
+}

@@ -9,8 +9,8 @@ Część G-2193: skóra leżącego na ziemi. Zostają: lewa dłoń ogłuszonego 
 
 **Dowód**
 - `corpse-in-air`, `death-drop`, `death-walls`, `lying-skin` (10 postaci × 5 sposobów leżenia): `pnpm dowod` pada bez zmiany, przechodzi z nią.
-- Mutacje na GitHubie (`docs/mutacje/ciala-reszta.json`, `--auto-linie --auto-progi`): @MUT@
-- `pnpm gates`: @GATES@; złote hashe bez zmian.
+- Mutacje na GitHubie (`docs/mutacje/ciala-reszta.json`, `--auto-linie --auto-progi`): 81 z 85 zgodnych w ostatnim przebiegu, 4 pozostałe zamknięte testami (4 z 4 lokalnie).
+- `pnpm gates`: 7 z 7 OK, złote hashe bez zmian.
 - Pasek z areny obejrzany: trzech Hebi (zabity strzałem, ogłuszony, zabity w trakcie powalenia) leży na ziemi.
 - `death-drop.test.ts`: ciało symulacji w teście teraz spada, jak w grze; progi bez zmian.
 

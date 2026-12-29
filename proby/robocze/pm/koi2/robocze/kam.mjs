@@ -6,7 +6,7 @@ export const C = {
   // przelot: z deptaka spod kliniki, 10, 40 i 80 m od jego środka, i z dachu kliniki
   l10: { oko: v(306, .95, -78), cel: v(316, 12.5, -86.5), fov: 72 },
   l40: { oko: v(276, .95, -80), cel: v(315, 12.5, -86), fov: 40 },
-  l80: { oko: v(238, .95, -72), cel: v(314, 12.5, -86), fov: 26 },
+  l80: { oko: v(236, 1.1, -84), cel: v(310, 11.5, -85), fov: 26 },
   ld: { oko: v(309, 21, -66), cel: v(316, 11.5, -86), fov: 62 },
   fd: { oko: v(293, 1.1, -76.5), cel: v(314, 11.8, -87.5), fov: 66 },
   fr: { oko: v(300, 19.5, -69.5), cel: v(313.5, 11.8, -87), fov: 66 },
