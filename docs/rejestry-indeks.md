@@ -101,7 +101,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (954: ID · ważność · status · pakiet · tytuł)
+## Glitche (956: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1056,6 +1056,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2239 · S4 · potwierdzone · packages/engine/src/renderer/clips · Duszenie: ciało 5-6 cm nad ziemią, przy upadku na twarz dłoń 20-33 cm w ziemi
 - G-2240 · S4 · potwierdzone · packages/engine/src/renderer/clips · Płoza: brak testu kucania i wstania z ziemi, LYING_LIFTS Goro 7 mm obok
 - G-2241 · S4 · zgłoszone · packages/engine · Hologram karpia przyspiesza skokiem przy oderwaniu od rzeźby
+- G-2242 · S4 · potwierdzone · tools/blender · Koszule i spodnie trzech postaci z generatora przenikają w biegu ponad limit
+- G-2243 · S4 · potwierdzone · tools/blender · Test budowy ubrań trwa minutę i psuje bazę mutacji
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

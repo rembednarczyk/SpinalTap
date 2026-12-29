@@ -6305,6 +6305,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
+### G-2242 Koszule i spodnie trzech postaci z generatora przenikają w biegu ponad limit
+- Ważność: S4 · Zasięg: Oyaji 0,94 cm, przechodzień tlum-tega 1,0 cm i 6,84 cm2, Sachiko 4,05 cm2 widocznej skóry; ubrania z generatora, jeszcze nie w grze
+- Opis: Cztery porażki tools/blender/garments/test/test_garments.py na main (831e46873), odtworzone przez kontrolę #2185. Test nie działa w CI, bo wymaga scipy (G-2111). Od kiedy pada, nie ustalono.
+- Status: potwierdzone
+- Pakiet właściciela: tools/blender
+- Test przyjęcia: test_garments.py zielony na main
+
+### G-2243 Test budowy ubrań trwa minutę i psuje bazę mutacji
+- Ważność: S4 · Zasięg: tools/blender/garments/test/test_built.py, whole-figure.test.ts z SEKI_GLOWA, listy adr0132-e4-kroje i adr0132-e6-kroje
+- Opis: Po E6 trwa 54-64 s zamiast 8-10 s, więc przez vitest przekracza limit 20 s, a lokalne mutacje kończą bazę wynikiem limit. Rozbić test albo podać mu gotowy plik. Przy okazji testy cząstkowe dla: ROUNDS, LEAST, FINE, barwy odblasku okularów, ahead w apron.py, dopisywania barwy drzazg w atlas.py, przesunięcia kieszeni w chains.py i pustej miny w whole.py (Out.moved).
+- Status: potwierdzone
+- Pakiet właściciela: tools/blender
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
