@@ -1,4 +1,4 @@
-import type { TransformNode, Vector3 } from "../babylon";
+import type { TransformNode } from "../babylon";
 import type { BodyRoom, SkirtPanel, SkirtSide } from "./body-room";
 import type { CharacterRig } from "./character-rig";
 
@@ -134,11 +134,11 @@ export const eased = (t: number): number => {
   return c * c * (3 - 2 * c);
 };
 
-/** Reads how a figure stands: ask `distanceNow` after it. `size`: the file's metres in one of the rig's; `down`: its hips under its shoulders in the file's. */
-export const readBody = (rig: CharacterRig, of: BodyRoom, size: number, down: number): void => {
+/** Reads how a figure stands: ask `distanceNow` after it. `size`: the file's metres in one of the rig's; `down`: its hips under its shoulders in the file's; `bare`: the body alone, no skirt. */
+export const readBody = (rig: CharacterRig, of: BodyRoom, size: number, down: number, bare = false): void => {
   room = of;
   hipY = down;
-  const { skirt } = rig.armsOut;
+  const skirt = bare ? undefined : rig.armsOut.skirt;
   skirted = skirt !== undefined;
   const long = (rig.hips ?? rig.legL.position.y) * size * KNEE;
   readLeg(legs[0], rig.legL, skirt?.[0], long, size);
@@ -230,11 +230,4 @@ export const distanceNow = (side: 0 | 1, x: number, y: number, z: number): numbe
   const d = byCloth(side, x, y, z);
   const leg = legs[side];
   return leg.lifted ? byThigh(leg, x, y, z, d) : d;
-};
-
-/** `distanceNow` of a vector, the way out in `out`. */
-export const distanceFrom = (side: 0 | 1, p: Vector3, out: Vector3): number => {
-  const d = distanceNow(side, p.x, p.y, p.z);
-  out.set(away[0]!, away[1]!, away[2]!);
-  return d;
 };

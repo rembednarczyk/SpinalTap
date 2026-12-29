@@ -4,6 +4,7 @@ import { Scene, VertexBuffer } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { Vector3 } from "../src/babylon";
 import { DRAW_SECONDS, animateRig, crouchOffset, buildCivilian, buildFixer, buildGanger, buildHeroine, buildRipperdoc, deathFinished, raiseWeapon, setWeaponDrawn, startDeath } from "../src/renderer/characters";
+import { weightsOf } from "./weights-of";
 
 const scene = new Scene(new NullEngine());
 const materials = new ToonMaterials(scene);
@@ -27,7 +28,7 @@ describe.each(Object.entries(builders))("character %s", (name, build) => {
     for (const m of rig.meshes) {
       const n = m.getTotalVertices();
       const colors = m.getVerticesData(VertexBuffer.ColorKind)!;
-      const weights = m.getVerticesData(VertexBuffer.MatricesWeightsKind)!;
+      const weights = weightsOf(m)!;
       const indices = m.getVerticesData(VertexBuffer.MatricesIndicesKind)!;
       expect(colors).toHaveLength(n * 4);
       for (let i = 0; i < n; i++) {

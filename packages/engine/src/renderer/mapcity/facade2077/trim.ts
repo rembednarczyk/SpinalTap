@@ -66,13 +66,13 @@ export const LEDGE = { out: 0.32, top: COURSE.height + COVER } as const;
 export const ledgeRuns = (fr: Front): [number, number][] => runs(fr, fr.f.ground - COVER, fr.f.ground + LEDGE.top, LEDGE.out);
 
 /** Over the ground floor: a moulding round the old string course, the slab on it people see from under, and a console where a neon breaks it off. */
-export const ledge = (fr: Front, colors: FrontColors, lite: boolean, consoles = true): void => {
+export const ledge = (fr: Front, colors: FrontColors, lite: boolean): void => {
   const y = fr.f.ground;
   const stretches = ledgeRuns(fr);
   // Two steps deep enough to be drawn as two: shallower ones broke into dashes.
   if (!lite) slab(fr, "ledge", stretches, y - COVER, y + 0.1, COURSE.out + 0.03, colors.stucco, "b");
   slab(fr, "ledge", stretches, lite ? y - COVER : y + 0.1, y + LEDGE.top, LEDGE.out, colors.stone, "tb");
-  if (lite || !consoles) return;
+  if (lite) return;
   for (const [a, b] of stretches) {
     for (const u of [...(a > 0 ? [a + 0.06] : []), ...(b < fr.w.length ? [b - 0.24] : [])]) {
       if (!fr.open(u, u + 0.18, y - 0.34, y - COVER, 0.3)) continue;

@@ -2,12 +2,12 @@ import { type AbstractMesh, type Color3, type Mesh, Vector3 } from "../babylon";
 import type { EntityId, Transform, ViewDescriptor } from "@seki/core";
 import { marksScene } from "../npr/city-look";
 import type { MoonShadow } from "../npr/moon-shadow";
+import type { PointLightDef } from "../npr/lighting";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { Atmosphere } from "./atmosphere";
 import type { BlockView, CityKitLoader } from "./city-kit-loader";
 import type { DressBlock } from "./dressing-plan";
 import type { WorldDressing } from "./dressing";
-import { buildKoiSign, isKoiSign } from "./koi-sign";
 import { propSources, signPane } from "./mapcity/neon-sources";
 import { type PropView, buildBlock, buildLamp, buildLootBag, buildNeon, buildWater } from "./props";
 import type { ScanVisitor } from "./screen-fx";
@@ -179,9 +179,7 @@ export class PropViews {
       view.kind === "block"
         ? buildBlock(scene, materials, name, view, at)
         : view.kind === "neon"
-          ? materials.cityLook.rooms && isKoiSign(view)
-            ? buildKoiSign(scene, materials, name, view, at)
-            : buildNeon(scene, name, view, at, marksScene(materials.cityLook))
+          ? buildNeon(scene, name, view, at, marksScene(materials.cityLook))
           : buildLamp(scene, materials, name, view.color, at, view.facing);
     const ground = this.deps.groundAt?.(at.x, at.z) ?? null;
     const buried = underStreet(at.y, ground);
@@ -334,7 +332,7 @@ export class PropViews {
   }
 
   /** A sign's or a lamp's light to the light in the air, and its board to the street that mirrors it (ADR-0143 P1d-2, P1c). */
-  private giveLight(name: string, view: PropDescriptor, light: NonNullable<PropView["light"]>, at: Vector3): void {
+  private giveLight(name: string, view: PropDescriptor, light: PointLightDef, at: Vector3): void {
     const { neon, wet, cityLook } = this.deps.materials;
     neon.field?.give(name, propSources(view as Parameters<typeof propSources>[0], light, at));
     const pane = cityLook.wet ? signPane(view as Parameters<typeof signPane>[0], light, at) : null;
