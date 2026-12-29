@@ -2,13 +2,16 @@ import { EMPTY_INPUT } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Simulation, ground } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { stepStage } from "../src/systems/police-stages";
+import { embody } from "../src/systems/police-unit-body";
 import { type Obstacle, foldNear, speedTo } from "../src/world/police-driver";
 import { lanePath } from "../src/world/police-lanes";
 import { backUp, sweepClear, turnShort } from "../src/world/police-turn";
 import { lanePose } from "../src/world/traffic";
 import { teleportPlayer } from "./helpers";
 import { carOn } from "./police-corner-scene";
-import { carOf, tenOClock, unitOf } from "./police-crew-scene";
+import { carOf, ctxOf, tenOClock, unitOf } from "./police-crew-scene";
+import { unitOf as sent } from "./police-way-scene";
 
 /*
  * Somebody come up to the point a unit's way turns back at as its car is there already (G-2235): it turned on the spot and swept them
@@ -45,6 +48,8 @@ describe("somebody come up to where a unit turns back, its car there already (G-
     expect([31.2, 31.4].map((z) => turned([one(0, 40)], { parked: [car(0, z)] }))).toEqual([36.5, null]);
     // One before it is none behind it.
     expect(turned([one(0, 40), car(-1.5, 42)])).toBe(36.5);
+    // One driving there is where it is now, up to its tail or off it.
+    expect([car(0, 31.8, { vz: 1 }), car(0, 32.1, { vz: -1 })].map((o) => turned([one(0, 40), o]))).toEqual([36.5, null]);
   });
 
   it("back to that place at 1.5 m/s, its nose out to the side it is off its lane to, and it stands for one behind it", () => {
@@ -73,6 +78,26 @@ describe("somebody come up to where a unit turns back, its car there already (G-
     // Driving on it does not turn on the spot.
     const input = { ...speedTo(0, 3, -1) };
     expect(sweepClear(carOn(PATH, 40, 0), PATH, 40, input, [one(1.6, 42)])).toBe(input);
+  });
+
+  it("so does a unit on its call, somebody before its nose and somebody at its tail", () => {
+    const steer = (...who: readonly (readonly [number, number])[]): number => {
+      const sim = Simulation.fromSnapshot(tenOClock(), undefined, "off", "off");
+      teleportPlayer(sim, ground(4060, 4000, 0.05), 0);
+      const ctx = ctxOf(sim);
+      who.forEach(([x, z], k) => {
+        const at = ground(4000 + x, 4000 + z, 0.05);
+        sim.world.add({ id: 9_990_010 + k, position: at, prevPosition: at, yaw: 0, prevYaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, body: { radius: 0.3, height: 1.7 }, health: { current: 100, max: 100 }, faction: "civilians" } as never);
+      });
+      const u = sent(0, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", 40, PATH);
+      const body = embody(ctx, u, 0);
+      const { pos, q, vel } = carOn(PATH, 40, 0);
+      Object.assign(body.car, { pos: { ...pos, y: body.car.pos.y }, q, vel });
+      stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
+      return u.input.steer;
+    };
+    expect(Math.abs(steer())).toBe(1);
+    expect(steer([0, 42.8], [0, 37.2])).toBe(0);
   });
 
   // The street's lane, the seed, the point its way turns back at, and her by it at `deg`, `d` m off, once its car is within `near` m of it.

@@ -199,6 +199,10 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
   it("on its way round something it drives as ever", () => {
     const put = (sim: Simulation): void => void parkBy(sim, 70, 0.6);
     expect(steps(put, -1, { aside: -1 })).toEqual(steps(() => {}, -1, { aside: -1 }));
+    // Nor for one on the way round: on its line it brakes for that one.
+    const there = (sim: Simulation): void => void parkBy(sim, 70, -0.6);
+    expect(steps(there, -1, { aside: -1 })).toEqual(steps(() => {}, -1, { aside: -1 }));
+    expect(steps(there, -1).brake).toBeGreaterThan(steps(() => {}, -1).brake + 0.3);
   });
 
   it("sent on a call it pulls over clear of one 13.5 m short of its way's end, on Tessen's hunt as ever", () => {
