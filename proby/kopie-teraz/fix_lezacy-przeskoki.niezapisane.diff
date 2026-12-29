@@ -1,147 +1,109 @@
-diff --git a/packages/engine/src/renderer/clips/knockdown-clips.ts b/packages/engine/src/renderer/clips/knockdown-clips.ts
-index 341170d48..4e422a14e 100644
---- a/packages/engine/src/renderer/clips/knockdown-clips.ts
-+++ b/packages/engine/src/renderer/clips/knockdown-clips.ts
-@@ -78,8 +78,7 @@ export const knockdownFrame = (e: number, was?: Down): Down | null => {
-   const fall = was ? mixFrames(was.frame, LYING, smooth(e / SETTLE)) : carried(fightFrame(KO, Math.min(KO.cycle, KO_FROM + e), false, KO_YAW), KO_SHARE);
-   const k = smooth((e - FALL + MIX) / MIX);
-   const frame = k <= 0 ? fall : mixFrames(fall, riseFrame(Math.max(0, e - FALL + MIX)), k);
--  const from = (had: number, k: number): number => had + (1 - had) * smooth(k);
--  return { frame, w: Math.min(from(was?.w ?? 0, e / FADE_IN), smooth((MELEE_KNOCKDOWN - e) / FADE_OUT)), lies: 0, footing: from(was?.footing ?? 0, (e - FADE_IN) / FOOTING) };
-+  return { frame, w: Math.min(was ? 1 : smooth(e / FADE_IN), smooth((MELEE_KNOCKDOWN - e) / FADE_OUT)), lies: 0, footing: was ? 1 : smooth((e - FADE_IN) / FOOTING) };
+diff --git a/packages/engine/src/renderer/skin-under.ts b/packages/engine/src/renderer/skin-under.ts
+index c45283bbe..31c76d181 100644
+--- a/packages/engine/src/renderer/skin-under.ts
++++ b/packages/engine/src/renderer/skin-under.ts
+@@ -92,24 +92,29 @@ export const hideSkinUnder = (meshes: readonly AbstractMesh[]): void => {
+   }
  };
  
- /** How the figure was last shown alive in the knockdown of `rig.knockedAt` (`from`), `e` seconds into it, and how the one before had it when that began (`was`). */
-@@ -93,12 +92,14 @@ const shown = new WeakMap<CharacterRig, Shown>();
- /** Killed or knocked out while down: how the knockdown had it, when, and the knockout's share last frame. */
- const held = new WeakMap<CharacterRig, { readonly down: Down; readonly at: number; k: number; w: number }>();
+-/** Cloth nearer than this over the back's skin lies on it (m): of a wide hood the neck stays, one looks in there. */
++/** Cloth nearer than this over the skin lies on it (m): of a wide hood the neck stays, one looks in there. */
+ const LIES = 0.04;
+-/** The skin of the back is drawn so far from where no cloth lies on it (m). */
++/** The skin is drawn so far from where no cloth lies on it (m). */
+ const EDGE = 0.035;
+ /** Skin with so much of its weight on these is a limb's, not the back's: a skirt is lifted off the thighs, a sleeve is wide. */
+ const LIMB = /_[LR]_((Upper|Lower)(Leg|Arm)|Foot|ToeBase|Hand)$/;
+ const LIMBS = 0.2;
++/** The two of a leg: where both have as much of the skin it is a knee's. */
++const LEG = [/_[LR]_UpperLeg$/, /_[LR]_LowerLeg$/] as const;
+ /** The cloth is told in slices this high (m). */
+ const SLICE = 0.02;
  
-+/** With its hips no lower than this under where they are standing (leg lengths) it is back on its feet: knocked down again, it falls as the first time. */
-+const ON_FEET = 0.1;
- /** How the knockdown before the one of `rig.knockedAt` had the figure when this one began; undefined when it was on its feet. */
- const wasDown = (rig: CharacterRig): Down | undefined => {
-   const last = shown.get(rig);
-   if (!last) return undefined;
-   if (last.from === rig.knockedAt) return last.was;
--  return rig.knockedAt! - last.from < MELEE_KNOCKDOWN ? last.down : undefined;
-+  return rig.knockedAt! - last.from < MELEE_KNOCKDOWN && last.down.frame.hips.y < -ON_FEET ? last.down : undefined;
+-const backDone = new WeakSet<object>();
++/** How much of a corner of the skin goes with the bones `of`. */
++type Share = (v: number, of: RegExp) => number;
++/** Which skin under the cloth that lies on it is not drawn; null: all of it stays. */
++type Hides = (covered: ReadonlySet<number>, all: ReadonlySet<number>, share: Share) => ((v: number) => boolean) | null;
+ 
+-/** Leaves the skin of the back out of the file's own geometry where the top lies on it, once: bent and turned by a gait's clip it came out at the collarbone. */
+-export const hideSkinOfBack = (meshes: readonly AbstractMesh[]): void => {
++/** Leaves the skin out of the file's own geometry where the file's `part` lies on it and `hides` tells to, but for its edge; once, by `known`. */
++const hideSkinLaidOn = (meshes: readonly AbstractMesh[], part: "torso" | "legs", known: WeakSet<object>, hides: Hides): void => {
+   const partOf = (m: AbstractMesh) => toonSourceOf(m)?.source.part;
+   const cloth = new Map<number, Triangle[]>();
+   for (const m of meshes) {
+-    const [pos, ix] = partOf(m) === "torso" && m.skeleton ? [m.getVerticesData(VertexBuffer.PositionKind), m.getIndices()] : [];
++    const [pos, ix] = partOf(m) === part && m.skeleton ? [m.getVerticesData(VertexBuffer.PositionKind), m.getIndices()] : [];
+     if (!pos || !ix) continue;
+     for (let i = 0; i < ix.length; i += 3) {
+       const [a, b, c] = [at(pos, ix[i]!), at(pos, ix[i + 1]!), at(pos, ix[i + 2]!)];
+@@ -125,21 +130,35 @@ export const hideSkinOfBack = (meshes: readonly AbstractMesh[]): void => {
+   }
+   for (const m of meshes) {
+     const geometry = (m as Mesh).geometry;
+-    if (!geometry || !m.skeleton || partOf(m) !== "skin" || backDone.has(geometry)) continue;
++    if (!geometry || !m.skeleton || partOf(m) !== "skin" || known.has(geometry)) continue;
+     const [pos, out, bones, weights, ix] = [m.getVerticesData(VertexBuffer.PositionKind), m.getVerticesData(VertexBuffer.NormalKind), m.getVerticesData(VertexBuffer.MatricesIndicesKind), m.getVerticesData(VertexBuffer.MatricesWeightsKind), m.getIndices()];
+     if (!pos || !out || !bones || !weights || !ix) continue;
+-    backDone.add(geometry);
+-    const limb = m.skeleton.bones.map((b) => LIMB.test(b.name));
+-    const [bare, under] = [[] as Vector3[], [] as (readonly [number, Vector3])[]];
+-    for (const v of new Set(ix)) {
+-      const [from, way] = [at(pos, v), at(out, v)];
+-      const lies = cloth.get(Math.floor(from.y / SLICE))?.some((t) => covers(t, from, way, LIES));
+-      if (!lies) bare.push(from);
+-      else if ([0, 1, 2, 3].reduce((sum, k) => sum + (limb[bones[v * 4 + k]!] ? weights[v * 4 + k]! : 0), 0) < LIMBS) under.push([v, from]);
+-    }
+-    const hidden = new Set(under.flatMap(([v, p]) => (bare.some((b) => Vector3.DistanceSquared(b, p) < EDGE * EDGE) ? [] : [v])));
++    known.add(geometry);
++    const names = m.skeleton.bones.map((b) => b.name);
++    const share: Share = (v, of) => [0, 1, 2, 3].reduce((sum, k) => sum + (of.test(names[bones[v * 4 + k]!]!) ? weights[v * 4 + k]! : 0), 0);
++    const all = new Set(ix);
++    const covered = new Set([...all].filter((v) => cloth.get(Math.floor(pos[v * 3 + 1]! / SLICE))?.some((t) => covers(t, at(pos, v), at(out, v), LIES))));
++    const hidden = hides(covered, all, share);
++    if (!hidden) continue;
++    const bare = [...all].filter((v) => !covered.has(v)).map((v) => at(pos, v));
++    const gone = new Set([...covered].filter((v) => hidden(v) && !bare.some((b) => Vector3.DistanceSquared(b, at(pos, v)) < EDGE * EDGE)));
+     const left: number[] = [];
+-    for (let i = 0; i < ix.length; i += 3) if (![0, 1, 2].every((k) => hidden.has(ix[i + k]!))) left.push(ix[i]!, ix[i + 1]!, ix[i + 2]!);
++    for (let i = 0; i < ix.length; i += 3) if (![0, 1, 2].every((k) => gone.has(ix[i + k]!))) left.push(ix[i]!, ix[i + 1]!, ix[i + 2]!);
+     if (left.length > 0 && left.length < ix.length) (m as Mesh).setIndices(left, m.getTotalVertices());
+   }
+ };
++
++const [backDone, legsDone] = [new WeakSet<object>(), new WeakSet<object>()];
++
++/** The skin of the back where the top lies on it: bent and turned by a gait's clip it came out at the collarbone. */
++export const hideSkinOfBack = (meshes: readonly AbstractMesh[]): void => hideSkinLaidOn(meshes, "torso", backDone, (_covered, _all, share) => (v) => share(v, LIMB) < LIMBS);
++
++/**
++ * The legs in trousers: bent in a kick, a kneel or lying, the skin came out through the cloth at the knees and the thighs,
++ * orange on the dark (G-2238, G-2020). A skirt or shorts, which leave the knees bare, hide none: they are lifted off the thighs.
++ */
++export const hideSkinOfLegs = (meshes: readonly AbstractMesh[]): void =>
++  hideSkinLaidOn(meshes, "legs", legsDone, (covered, all, share) => {
++    const knees = [...all].filter((v) => LEG.every((of) => share(v, of) >= LIMBS));
++    return knees.length > 0 && knees.every((v) => covered.has(v)) ? () => true : null;
++  });
+diff --git a/packages/engine/src/renderer/upper-fit.ts b/packages/engine/src/renderer/upper-fit.ts
+index 286e74939..b7125418c 100644
+--- a/packages/engine/src/renderer/upper-fit.ts
++++ b/packages/engine/src/renderer/upper-fit.ts
+@@ -12,7 +12,7 @@ import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
+ import { type HumanoidRetarget, armBoneOf, isHeadBone } from "./model-rig";
+ import { toonSourceOf } from "./model-library";
+ import type { ModelVariant } from "./model-variant";
+-import { hideSkinOfBack, hideSkinUnder } from "./skin-under";
++import { hideSkinOfBack, hideSkinOfLegs, hideSkinUnder } from "./skin-under";
+ import { SkirtCloth } from "./skirt-cloth";
+ import { hideSkinUnderTucked, tuckUnderTop } from "./cloth-under";
+ import { DentRows, type Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf, topOf } from "./cloth-room";
+@@ -175,6 +175,7 @@ export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null =
+   hideSkinUnderTucked(meshes);
+   hideSkinUnder(meshes);
+   hideSkinOfBack(meshes);
++  hideSkinOfLegs(meshes);
+   return read;
  };
  
- /**
-diff --git a/packages/engine/src/renderer/clips/takedown-clips.ts b/packages/engine/src/renderer/clips/takedown-clips.ts
-index bf5dcb6ef..6c294e2a1 100644
---- a/packages/engine/src/renderer/clips/takedown-clips.ts
-+++ b/packages/engine/src/renderer/clips/takedown-clips.ts
-@@ -5,7 +5,7 @@ import type { CharacterRig } from "../character-rig";
- import { CHOKE_TIME, SNAP, SNAP_TURN } from "../grab-pose";
- import { BODY_CLIPS } from "./body-clips.generated";
- import type { BodyFrame } from "./body-sample";
--import { riseOnFeet } from "./death-feet";
-+import { legsOnGround, riseOnFeet } from "./death-feet";
- import { fightFrame } from "./fist-clips";
- import { lyingFromKnockdown } from "./knockdown-clips";
- import { bodyAt, layOver, legOf, smooth, withKnockout, wrap, yawFor } from "./lay-frame";
-@@ -127,4 +127,6 @@ export const poseRise = (rig: CharacterRig, unconscious: boolean, before: number
-   layOver(rig, riseFrame(rise.e), rise.w);
-   raiseLying(rig, "woken", rise.w);
-   riseOnFeet(rig, rise.w);
-+  // On its feet when it was killed, it slumps to its knees: the knockout's own way there has the boots in the ground.
-+  if (unconscious) legsOnGround(rig);
- };
-diff --git a/packages/engine/test/knockdown-death.test.ts b/packages/engine/test/knockdown-death.test.ts
-index 77dcc7e4a..81b902ba3 100644
---- a/packages/engine/test/knockdown-death.test.ts
-+++ b/packages/engine/test/knockdown-death.test.ts
-@@ -45,11 +45,15 @@ const placesOf = (r: CharacterRig): Vector3[] => {
- const apart = (a: readonly Vector3[], b: readonly Vector3[]): number => Math.max(...a.map((p, i) => Vector3.Distance(p, b[i]!)));
- 
- describe("killed by a car while knocked down (G-1366 point 3)", () => {
--  /** Thrown and killed `after` seconds into the knockdown (null: standing), then lying for 4 s. */
--  const killed = (plan: Plan, after: number | null): { readonly v: CharacterViews; readonly rig: CharacterRig; readonly heads: number[]; readonly at: Transform } => {
-+  /** Thrown and killed `after` seconds into the knockdown (null: standing) or `up`, into getting up woken, then lying for 4 s. */
-+  const killed = (plan: Plan, after: number | null, up = false): { readonly v: CharacterViews; readonly rig: CharacterRig; readonly heads: number[]; readonly at: Transform } => {
-     const v = views();
-     const rig = v.rigOf(NPC)!;
--    if (after !== null) startStagger(rig, MELEE_KNOCKDOWN);
-+    if (up) {
-+      v.move(NPC, { ...STANDING, unconscious: true });
-+      for (let i = 0; i < 45; i++) v.update(DT);
-+      v.move(NPC, STANDING);
-+    } else if (after !== null) startStagger(rig, MELEE_KNOCKDOWN);
-     for (let t = 0; t < (after ?? 0.5); t += DT) v.update(DT);
-     let t = 0;
-     for (; t < 0.3; t += DT) {
-@@ -74,6 +78,12 @@ describe("killed by a car while knocked down (G-1366 point 3)", () => {
-     expect(apart(placesOf(rig), lying)).toBeLessThan(0.02);
-   });
- 
-+  it("woken and almost up, it lies on its ragdoll as one killed standing, and does not sink back to its knees (G-2237)", () => {
-+    const plan = planThrow({ speed: 14 });
-+    const [up, stood] = [killed(plan, 2, true), killed(plan, null)];
-+    expect(apart(placesOf(up.rig), placesOf(stood.rig))).toBeLessThan(0.2);
-+  });
-+
-   it("picked up after, it goes onto her shoulder as one killed standing: no pose of the knockdown comes back", () => {
-     const plan = planThrow({ speed: 14 });
-     const [down, stood] = [killed(plan, 1.2), killed(plan, null)];
-diff --git a/packages/engine/test/lying-jump.test.ts b/packages/engine/test/lying-jump.test.ts
-index 898eb3abc..c2f515899 100644
---- a/packages/engine/test/lying-jump.test.ts
-+++ b/packages/engine/test/lying-jump.test.ts
-@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
- import type { Vector3 } from "../src/babylon";
- import { startStagger } from "../src/renderer/characters";
- import { armScene, worldOf } from "./arm-scene";
-+import { lowest } from "./skin-low";
- 
- /*
-  * The hips of a figure on the ground and getting up off it, frame by frame, when what it does there is cut short: woken,
-@@ -60,7 +61,8 @@ describe("knocked out while down and woken (G-2236)", () => {
- const CUTS: readonly (readonly [string, (d: Dressed) => void, Parameters<typeof s.go>[1], number])[] = [
-   ...[0.4, 0.8, 1.3, 1.8, 2.6].map((t) => [`killed ${t} s into getting up off its chest`, (d: Dressed) => (s.go(d, OUT, 45), s.go(d, {}, Math.round(t * 30))), DEAD, 1.2] as const),
-   ...[0.4, 1.2].map((t) => [`killed ${t} s into getting up, knocked out on its back`, (d: Dressed) => (down(d, 1.5), s.go(d, OUT, 45), s.go(d, {}, Math.round(t * 30))), DEAD, 1.2] as const),
--  ...[1.5, 2.5, 3.3].map((t) => [`knocked down again ${t} s into it`, (d: Dressed) => (down(d, t), startStagger(d.rig, MELEE_KNOCKDOWN)), {}, MELEE_KNOCKDOWN + 0.5] as const),
-+  ["killed 0.07 s into the second knockdown", (d) => (down(d, 2), down(d, 0.07)), DEAD, 1.2],
-+  ...[1.5, 2.5, 3.3, 3.75].map((t) => [`knocked down again ${t} s into it`, (d: Dressed) => (down(d, t), startStagger(d.rig, MELEE_KNOCKDOWN)), {}, MELEE_KNOCKDOWN + 0.5] as const),
- ];
- 
- describe("cut short on the ground or on the way up, it goes on from there (G-2237)", () => {
-@@ -75,3 +77,38 @@ describe("cut short on the ground or on the way up, it goes on from there (G-223
-     else expect(Math.abs(end.y - stood), "on its feet").toBeLessThan(0.1);
-   });
- });
-+
-+describe("cut short, it goes no deeper into the ground than it did (G-2237)", () => {
-+  it.each((["seki", "ganger", "fixer"] as const).flatMap((cast) => [1.3, 1.8, 2.6].map((t) => [cast, t] as const)))("%s, killed %s s into getting up, slumps on its boots, not 10 to 18 cm under them", async (cast, t) => {
-+    const d = await figure(cast);
-+    s.go(d, OUT, 45);
-+    s.go(d, {}, Math.round(t * 30));
-+    let low = Infinity;
-+    for (let i = 0; i < 36; i += 3) {
-+      s.go(d, DEAD, 3);
-+      low = Math.min(low, lowest(d).rest);
-+    }
-+    s.leave(d);
-+    expect(low).toBeGreaterThan(-0.045);
-+  });
-+});
-+
-+describe("knocked down again when it is back on its feet (G-2237)", () => {
-+  /** How high the hips are in every frame of the next second. */
-+  const fall = async (after: number | null): Promise<number[]> => {
-+    const d = await figure("seki");
-+    if (after === null) s.go(d, {}, 15);
-+    else down(d, after);
-+    startStagger(d.rig, MELEE_KNOCKDOWN);
-+    const ys = Array.from({ length: 30 }, () => (s.go(d, {}, 1), hips(d).y));
-+    s.leave(d);
-+    return ys;
-+  };
-+  it.each([[3.9, true], [3.75, false]])("%s s into the first one it falls as the first time: %s", async (after, same) => {
-+    const [first, again] = [await fall(null), await fall(after)];
-+    // From a quarter of a second on: the fade in is over.
-+    const off = Math.max(...first.slice(8).map((y, i) => Math.abs(y - again[i + 8]!)));
-+    if (same) expect(off).toBeLessThan(0.02);
-+    else expect(off).toBeGreaterThan(0.05);
-+  });
-+});

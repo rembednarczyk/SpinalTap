@@ -1,0 +1,281 @@
+diff --git a/packages/engine/src/renderer/koi-carp/carp-flight.ts b/packages/engine/src/renderer/koi-carp/carp-flight.ts
+index 13e222584..d4ed9a925 100644
+--- a/packages/engine/src/renderer/koi-carp/carp-flight.ts
++++ b/packages/engine/src/renderer/koi-carp/carp-flight.ts
+@@ -23,7 +23,7 @@ export const FLIGHT = {
+ } as const;
+ 
+ /** Its way (world m): its first `LONG` metres are where it lies once it has risen off the sculpture, over the gable; then straight across the street, so that who comes along it from 80 m away sees the whole of its side, round before the clinic's roof and back across the middle. */
+-const WAY: readonly P3[] = [[309.8, 15.6, -94.3], [312.6, 16.3, -94.2], [315.6, 16.9, -93.7], [318.2, 17.1, -92.3], [319.9, 17, -89.6], [320.5, 16.8, -86], [319.9, 16.4, -82.4], [317.8, 16, -79.6], [314.6, 15.6, -78.3], [310.9, 15.3, -79], [307.7, 15.1, -81.2], [305.2, 15, -84.4], [302.2, 15.1, -87.3], [298, 15.4, -88.4], [292, 15.8, -88]];
++const WAY: readonly P3[] = [[309.8, 15.6, -94.3], [312.6, 16.3, -94.2], [315.6, 16.9, -93.7], [318.2, 17.6, -92.3], [319.9, 17.9, -89.6], [320.5, 17.7, -86], [319.9, 17.3, -82.4], [317.8, 16.9, -79.6], [314.6, 16.4, -78.3], [310.9, 15.9, -79], [307.7, 15.5, -81.2], [305.2, 15.2, -84.4], [302.2, 15.1, -87.3], [298, 15.4, -88.4], [292, 15.8, -88]];
+ export const SWIM = new Line(curve(WAY, 12));
+ 
+ const ease = (a: number, b: number, x: number): number => {
+diff --git a/packages/engine/src/renderer/koi-carp/carp-hologram.ts b/packages/engine/src/renderer/koi-carp/carp-hologram.ts
+index 07564b12c..e1536998b 100644
+--- a/packages/engine/src/renderer/koi-carp/carp-hologram.ts
++++ b/packages/engine/src/renderer/koi-carp/carp-hologram.ts
+@@ -1,4 +1,4 @@
+-import { LONG, type P3, add, cross, dot, fins, half, mix, patched, skin, sub, unit, whiskers } from "./carp-shape";
++import { LONG, type P3, SNOUT, TIP, add, cross, dot, fins, half, mix, patched, skin, snoutAt, sub, unit, whiskers } from "./carp-shape";
+ import { NODES, NODE_STEP } from "./carp-flight";
+ 
+ /**
+@@ -13,7 +13,7 @@ const COLOR = { red: rgb(0xff5a2a), ice: rgb(0x8fe8ff), gold: rgb(0xff9a4a) } as
+ export interface HoloPlan {
+   readonly position: number[];
+   readonly normal: number[];
+-  /** The colour, and 1 for a line of light, 0 for skin. */
++  /** The colour, and its `Kind`. */
+   readonly color: number[];
+   /** The middle of the vertex's scale, and the scale's own share of chance. */
+   readonly mid: number[];
+@@ -23,7 +23,7 @@ export interface HoloPlan {
+ export const planHologram = (): HoloPlan => {
+   const plan: HoloPlan = { position: [], normal: [], color: [], mid: [], index: [] };
+   let scale = 0;
+-  const face = (pts: readonly P3[], normals: readonly P3[] | null, away: P3, c: Rgb, line: 0 | 1, both = false): void => {
++  const face = (pts: readonly P3[], normals: readonly P3[] | null, away: P3, c: Rgb, line: Kind, both = false): void => {
+     let n: P3 = cross(sub(pts[1]!, pts[0]!), sub(pts[pts.length - 1]!, pts[0]!));
+     if (Math.hypot(...n) < 1e-7) n = cross(sub(pts[2]!, pts[1]!), sub(pts[0]!, pts[1]!));
+     n = unit(n);
+@@ -68,67 +68,76 @@ export const planHologram = (): HoloPlan => {
+   return plan;
+ };
+ 
+-type Face = (pts: readonly P3[], normals: readonly P3[] | null, away: P3, c: Rgb, line: 0 | 1, both?: boolean) => void;
++/** What a face is of: skin, a line of light, or its eye, which grows with the distance. */
++type Kind = 0 | 1 | 2;
++type Face = (pts: readonly P3[], normals: readonly P3[] | null, away: P3, c: Rgb, line: Kind, both?: boolean) => void;
+ 
+ /** A flat line of light, seen from both of its sides; where it goes from side to side of the fish it lies across `over`. */
+-const ribbon = (face: Face, line: readonly P3[], r: number, c: Rgb, over: P3 = [0, 1, 0]): void => {
++const ribbon = (face: Face, line: readonly P3[], r: number, c: Rgb, over: P3 = [0, 1, 0], kind: Kind = 1): void => {
+   for (let i = 0; i + 1 < line.length; i++) {
+     const [a, b] = [line[i]!, line[i + 1]!];
+     const t = unit(sub(b, a));
+     const s = unit(cross(t, Math.abs(t[2]) > 0.9 ? over : [0, 0, 1]));
+-    face([add(a, s, -r), add(b, s, -r), add(b, s, r), add(a, s, r)], null, [0, 0, 1], c, 1, true);
++    face([add(a, s, -r), add(b, s, -r), add(b, s, r), add(a, s, r)], null, [0, 0, 1], c, kind, true);
+   }
+ };
+ 
++/** Where its eye is: the share of its length, the angle, and the middle of it on the street's side. */
++const EYE = [0.105, 14] as const;
++const EYE_AT = skin(...EYE, 0.06);
++
+ /** Its eye, the edge of its gill and its whiskers on one side of it. */
+ const lines = (face: Face, side: (p: P3) => P3): void => {
+-  const [t, f] = [0.105, 14];
+-  const o = skin(t, f, 0.06);
++  const [t, f] = EYE;
++  const o = EYE_AT;
+   const n = unit(sub(skin(t, f, 0.3), skin(t, f)));
+   const x = unit(cross(n, [0, 1, 0]));
+   const y = cross(x, n);
+   const ring = (r: number, k: number): P3[] => Array.from({ length: k + 1 }, (_, i) => side(add(add(o, x, Math.cos((i / k) * 6.283) * r), y, Math.sin((i / k) * 6.283) * r)));
+   // The dark of its eye, on the near side of the head alone: without it a head far away was a bare ball of light.
+-  face(ring(0.25, 10).slice(0, -1), null, side(n), [0.05, 0.02, 0.08], 1);
+-  ribbon(face, ring(0.21, 10), 0.035, [1.7, 1.5, 1]);
+-  ribbon(face, ring(0.08, 6), 0.04, [1.7, 1.5, 1]);
++  face(ring(0.25, 10).slice(0, -1), null, side(n), [0.05, 0.02, 0.08], 2);
++  ribbon(face, ring(0.21, 10), 0.035, [1.7, 1.5, 1], [0, 1, 0], 2);
++  ribbon(face, ring(0.08, 6), 0.04, [1.7, 1.5, 1], [0, 1, 0], 2);
+   ribbon(face, Array.from({ length: 9 }, (_, i) => side(skin(0.232 + 0.018 * Math.cos(((-80 + i * 21) * Math.PI) / 180), -80 + i * 21, 0.05))), 0.035, [1, 1.7, 1.8]);
+   for (const w of whiskers()) ribbon(face, w.map((p, i) => side(i ? p : mix(p, w[1]!, 0.05))), 0.03, [1.7, 0.6, 0.3]);
+ };
+ 
+-/** The rounded end of its snout before the skin's first ring, which is open: metres before it, the share of its radius, and how far the skin looks forward. */
+-const SNOUT = [[0, 1, 0], [0.09, 0.7, 1.3], [0.16, 0.19, 3]] as const;
+-const TIP = 0.178;
++/** How far the skin looks forward on the snout's rings after its first. */
++const FORWARD = [0, 1.3, 3] as const;
+ 
+ /** Closes the head with `m` sides as the skin has them, and draws the mouth across it from side to side, as the sculpture's. */
+ const snout = (face: Face, m: number, first: number): void => {
+-  const at = (i: number, f: number, e = 0): P3 => {
+-    const [before, wide] = SNOUT[i]!;
+-    const [, y, z] = skin(0, f);
+-    const r = Math.hypot(y, z);
+-    return [-before - e, y * wide + (y / r) * e, z * wide + (z / r) * e];
+-  };
+   const looks = (i: number, f: number): P3 => {
+     const a = (f * Math.PI) / 180;
+-    return unit([i ? -SNOUT[i]![2] : first, Math.sin(a), Math.cos(a) / 0.7]);
++    return unit([i ? -FORWARD[i]! : first, Math.sin(a), Math.cos(a) / 0.7]);
+   };
+   const tip: P3 = [-TIP, 0, 0];
+   for (let k = 0; k < m; k++) {
+     const [f, g] = [(k / m) * 360, ((k + 1) / m) * 360];
+     for (let i = 0; i + 1 < SNOUT.length; i++) {
+       const [a, b] = [looks(i, (f + g) / 2), looks(i + 1, (f + g) / 2)];
+-      face([at(i, f), at(i, g), at(i + 1, g), at(i + 1, f)], [looks(i, f), looks(i, g), looks(i + 1, g), looks(i + 1, f)], add(a, b), COLOR.ice, 0);
++      face([snoutAt(i, f), snoutAt(i, g), snoutAt(i + 1, g), snoutAt(i + 1, f)], [looks(i, f), looks(i, g), looks(i + 1, g), looks(i + 1, f)], add(a, b), COLOR.ice, 0);
+     }
+     const last = SNOUT.length - 1;
+-    face([at(last, f), at(last, g), tip], [looks(last, f), looks(last, g), [-1, 0, 0]], [-1, 0, 0], COLOR.ice, 0);
++    face([snoutAt(last, f), snoutAt(last, g), tip], [looks(last, f), looks(last, g), [-1, 0, 0]], [-1, 0, 0], COLOR.ice, 0);
+   }
+-  const side: P3[] = [at(1, -28, 0.02), ...Array.from({ length: 4 }, (_, i) => skin(0.012 + i * 0.02, -22 - i * 7, 0.04))];
++  const side: P3[] = [snoutAt(1, -28, 0.02), ...Array.from({ length: 4 }, (_, i) => skin(0.012 + i * 0.02, -22 - i * 7, 0.04))];
+   const mouth = [...side.map((p): P3 => [p[0], p[1], -p[2]]).reverse(), [-TIP - 0.02, -0.045, 0] as P3, ...side];
+   ribbon(face, mouth, 0.03, [1.7, 0.75, 0.4], [1, 0, 0]);
+ };
+ 
+ const f1 = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+ 
++/**
++ * The coral it goes over to far away, where its ice would pass for the lanterns' and the rods' light: from its back down
++ * (`line`: how far up its skin looks where the coral ends, close by and far away), so its throat and belly stay ice and it
++ * is never the grey between the two. Its edge is weaker there (`rim`), and its eyes larger by `eye`: a few pixels were lost.
++ */
++const FAR = { from: 46, to: 68, coral: [1, 0.56, 0.42], line: [1.25, -0.4], soft: 0.2, more: 0.9, rim: 0.5, eye: 0.4 } as const;
++/** No layer of its skin is lighter than this from `to` metres on, in its coral and in its ice: a head turned to us, all edge and one layer over another, was white. */
++const HELD = { from: 38, to: 50, coral: [1, 0.68, 0.58], ice: [0.4, 0.8, 0.95] } as const;
++const vec = (c: readonly number[]): string => `vec3(${c.map(f1).join(", ")})`;
++
+ export const HOLO_VERTEX = /* glsl */ `precision highp float;
+ attribute vec3 position;
+ attribute vec3 normal;
+@@ -151,6 +160,8 @@ varying float vSpark;
+ varying float vAlong;
+ /** How far it lies along the way one looks, 0..1: 1 where it swims straight at one. */
+ varying float vTurn;
++/** How far up its skin looks, -1..1. */
++varying float vHigh;
+ 
+ void frame(float s, out vec3 p, out vec3 t, out vec3 up, out vec3 side) {
+   float q = s / ${f1(Number(NODE_STEP.toFixed(5)))};
+@@ -168,8 +179,15 @@ void main() {
+   // From its tail on each scale of it leaves its place, shrinks by a half to a spark and slowly rises.
+   float from = 0.36 * (1.0 - share) + 0.16 * mid.w;
+   float apart = clamp((stage.y - from) / 0.48, 0.0, 1.0);
+-  frame(position.x, p, t, up, side);
+-  vec3 at = p + up * position.y + side * position.z;
++  vec3 own = position;
++  if (color.a > 1.5) {
++    vec3 eye = ${vec(EYE_AT)};
++    eye.z *= sign(position.z);
++    frame(eye.x, p, t, up, side);
++    own = eye + (position - eye) * (1.0 + ${f1(FAR.eye)} * smoothstep(${f1(FAR.from)}, ${f1(FAR.to)}, distance(cameraPosition, p)));
++  }
++  frame(own.x, p, t, up, side);
++  vec3 at = p + up * own.y + side * own.z;
+   if (apart > 0.0) {
+     vec3 mp; vec3 mt; vec3 mup; vec3 mside;
+     frame(mid.x, mp, mt, mup, mside);
+@@ -179,7 +197,8 @@ void main() {
+   }
+   vPos = at;
+   vNormal = up * normal.y + side * normal.z + t * normal.x;
+-  vColor = color;
++  vColor = vec4(color.rgb, min(color.a, 1.0));
++  vHigh = normal.y;
+   // Out of the neon it comes as the wave goes, from the tail to the nose.
+   vShare = (1.0 - smoothstep(0.45, 1.0, apart)) * smoothstep(0.0, 0.35, stage.x * 1.35 - (1.0 - share)) * (1.0 + 0.5 * smoothstep(0.0, 0.3, apart));
+   vAlong = position.x;
+@@ -188,20 +207,15 @@ void main() {
+   gl_Position = viewProjection * vec4(at, 1.0);
+ }`;
+ 
+-/**
+- * The coral it goes over to far away, where its ice would pass for the lanterns' and the rods' light. Its edge is weaker
+- * there (`rim`) and no layer of its skin lighter than `most`: a head turned to us, all edge and one layer over another, was white.
+- */
+-const FAR = { from: 46, to: 68, coral: [1, 0.56, 0.42], more: 0.9, rim: 0.5, most: [1, 0.68, 0.58] } as const;
+ /**
+  * How much of what is behind it its light covers: it stands out before a lit wall and is still seen through. `wall`: seen
+  * from its own height or from above, with fronts behind it and not the sky; `edge`: more of it on its edge far away.
+  */
+-const COVERS = { near: 0.25, wall: 0.38, far: 0.62, edge: 0.25 } as const;
++const COVERS = { near: 0.25, wall: 0.5, far: 0.62, edge: 0.25 } as const;
+ /** Where it swims at one or away: the share of `vTurn` this begins and is whole at, the light of its skin there and how much less its edge has. */
+ const TURNED = { from: 0.5, to: 0.9, skin: 0.62, less: 0.75 } as const;
+ /** The lines across it: metres from one to the next, and how much darker they are. */
+-const LINES = { step: 0.17, dark: 0.6 } as const;
++const LINES = { step: 0.17, dark: 0.75 } as const;
+ 
+ /** \`lite\` leaves out the lines across it and the ink of its scales. */
+ export const holoFragment = (lite: boolean): string => /* glsl */ `precision highp float;
+@@ -212,6 +226,7 @@ varying float vShare;
+ varying float vSpark;
+ varying float vAlong;
+ varying float vTurn;
++varying float vHigh;
+ uniform vec3 cameraPosition;
+ /** How strong it is, how thick the haze, and the least it covers. */
+ uniform vec3 power;
+@@ -230,9 +245,11 @@ ${lite ? "  a *= mix(0.78, 1.0, vColor.a);" : `  // Fine lines across the fish,
+   float bar = mix(0.7, smoothstep(0.1, 0.18, abs(fract(vAlong / ${f1(LINES.step)}) - 0.5)), smoothstep(0.09, 0.04, px));
+   a *= 1.0 - ${f1(LINES.dark)} * (1.0 - bar) * smoothstep(0.15, 0.6, vAlong) * (1.0 - max(vColor.a, vSpark));`}
+   a *= power.x * vShare * mix(exp(-power.y * dist * 0.5), 1.0, far) * (1.0 + ${f1(FAR.more)} * far);
+-  vec3 c = mix(vColor.rgb, vec3(${FAR.coral.map(f1).join(", ")}), far * (1.0 - 0.6 * vColor.a) * smoothstep(0.2, 0.6, vColor.b));
++  float coral = smoothstep(${f1(-FAR.soft)}, ${f1(FAR.soft)}, vHigh - mix(${f1(FAR.line[0])}, ${f1(FAR.line[1])}, far));
++  vec3 c = mix(vColor.rgb, ${vec(FAR.coral)}, coral * (1.0 - 0.6 * vColor.a) * smoothstep(0.2, 0.6, vColor.b));
+   vec3 light = c * c * a * 1.25 + c * a * 0.12;
+-  light = mix(light, min(light, vec3(${FAR.most.map(f1).join(", ")})), far * (1.0 - max(vColor.a, vSpark)));
++  float held = smoothstep(${f1(HELD.from)}, ${f1(HELD.to)}, dist) * (1.0 - max(vColor.a, vSpark));
++  light = mix(light, min(light, mix(${vec(HELD.ice)}, ${vec(HELD.coral)}, max(coral, 1.0 - smoothstep(0.2, 0.6, vColor.b)))), held);
+   float near = max(power.z, mix(${f1(COVERS.near)}, ${f1(COVERS.wall)}, smoothstep(-0.2, 0.0, v.y / dist)));
+   float covers = mix(near, ${f1(COVERS.far)} + ${f1(COVERS.edge)} * rim, far);
+   gl_FragColor = vec4(light, min(a, 1.0) * covers * (1.0 - 0.6 * vSpark));
+diff --git a/packages/engine/src/renderer/koi-carp/carp-sculpture.ts b/packages/engine/src/renderer/koi-carp/carp-sculpture.ts
+index 62d737885..1b7f1c5ff 100644
+--- a/packages/engine/src/renderer/koi-carp/carp-sculpture.ts
++++ b/packages/engine/src/renderer/koi-carp/carp-sculpture.ts
+@@ -1,7 +1,7 @@
+ import { TUBE_ROW } from "../koi-sign-plan";
+ import { plainMeta } from "../mapcity/facade-frame";
+ import { MeshSink, hexColor } from "../mesh-sink";
+-import { BEAT, LONG, type Fin, type Motion, type P3, REST, add, cross, dot, finMotion, fins, half, mix, patched, restFrame, skin, sub, swayAt, unit, whiskers } from "./carp-shape";
++import { BEAT, LONG, type Fin, type Motion, type P3, REST, SNOUT, TIP, add, cross, dot, finMotion, fins, half, mix, patched, restFrame, skin, snoutAt, sub, swayAt, unit, whiskers } from "./carp-shape";
+ 
+ /**
+  * The carp of sheet metal and neon on the terrace over Neon Koi (ADR-0143 P4, the user's choice A): scales in rows over a
+@@ -164,10 +164,21 @@ const head = (b: Part): void => {
+     const c = f > 30 && f < 150 && i > 0 ? PAINT.red : seen ? PAINT.bone : PAINT.shade;
+     b.piece([q(rings[i]!, angles[k]!), q(rings[i]!, angles[k + 1]!), q(rings[i + 1]!, angles[k + 1]!), q(rings[i + 1]!, angles[k]!)], outward((rings[i]! + rings[i + 1]!) / 2, f), c, null, false, seen ? 1 : 0.62);
+   }
+-  b.piece(angles.slice(0, -1).map((f) => q(0, f)), REST.along(0).map((x) => -x) as unknown as P3, PAINT.ink);
++  // Its snout is rounded and of bone, as the hologram's: a flat black end was the mouth of a pipe from the clinic's side.
++  const on = (i: number, f: number): P3 => snoutAt(i, f, i ? 0 : 0.03);
++  const front = REST.along(0);
++  for (let k = 0; k + 1 < angles.length; k++) {
++    const [f, g] = [angles[k]!, angles[k + 1]!];
++    const seen = f + g > -80 && f + g < 300;
++    for (let i = 0; i < SNOUT.length; i++) {
++      const pts = i + 1 < SNOUT.length ? [on(i, f), on(i, g), on(i + 1, g), on(i + 1, f)] : [on(i, f), on(i, g), [-TIP, 0, 0] as P3];
++      b.piece(pts, add(outward(0, (f + g) / 2), front, -i), seen ? PAINT.bone : PAINT.shade, null, false, seen ? 1 : 0.62);
++    }
++  }
+   const ink = (line: readonly P3[], r: number): void => tube(b, line, r, (at, n, joints) => b.flat(at, n, PAINT.ink, joints));
+   ink(Array.from({ length: 7 }, (_, i) => skin(0.232 + 0.018 * Math.cos(((-75 + i * 25) * Math.PI) / 180), -75 + i * 25, 0.11)), 0.05);
+-  ink(Array.from({ length: 5 }, (_, i) => skin(0.012 + i * 0.02, -22 - i * 7, 0.05)), 0.045);
++  // Its mouth: up over the snout from its far side.
++  ink([snoutAt(1, 208, 0.01), [-TIP - 0.01, -0.045, 0], snoutAt(1, -28, 0.01), ...Array.from({ length: 5 }, (_, i) => skin(0.012 + i * 0.02, -22 - i * 7, 0.05))], 0.045);
+   // The eye: three flat rounds, one on the other.
+   const [t, f] = [0.105, 14];
+   const o = skin(t, f, 0.06);
+diff --git a/packages/engine/src/renderer/koi-carp/carp-shape.ts b/packages/engine/src/renderer/koi-carp/carp-shape.ts
+index 72b491463..71a9b8f40 100644
+--- a/packages/engine/src/renderer/koi-carp/carp-shape.ts
++++ b/packages/engine/src/renderer/koi-carp/carp-shape.ts
+@@ -106,6 +106,18 @@ export const skin = (t: number, f: number, e = 0): P3 => {
+   return [t * LONG, Math.sin(a) * (r + e), Math.cos(a) * (r * WIDE + e)];
+ };
+ 
++/** The rounded end of its snout before the skin's first ring, which is open: metres before it and the share of its radius; and its tip. */
++export const SNOUT = [[0, 1], [0.09, 0.7], [0.16, 0.19]] as const;
++export const TIP = 0.178;
++
++/** A point of the snout: on its ring `i` at the angle `f`, `e` over it. */
++export const snoutAt = (i: number, f: number, e = 0): P3 => {
++  const [before, wide] = SNOUT[i]!;
++  const [, y, z] = skin(0, f);
++  const r = Math.hypot(y, z);
++  return [-before - e, y * wide + (y / r) * e, z * wide + (z / r) * e];
++};
++
+ /** The red patches of its back and sides. */
+ export const patch = (t: number, f: number): boolean =>
+   ([[0.27, 55, 0.085, 62], [0.5, 75, 0.1, 75], [0.74, 60, 0.075, 95], [0.4, -30, 0.04, 28], [0.96, 0, 0.05, 200]] as const).some(([a, b, c, d]) => ((t - a) / c) ** 2 + ((f - b) / d) ** 2 < 1);

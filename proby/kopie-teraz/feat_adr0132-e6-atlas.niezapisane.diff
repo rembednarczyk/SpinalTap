@@ -1,279 +1,259 @@
+diff --git a/packages/engine/test/whole-figure-look.test.ts b/packages/engine/test/whole-figure-look.test.ts
+index d8201539c..164bb6aa4 100644
+--- a/packages/engine/test/whole-figure-look.test.ts
++++ b/packages/engine/test/whole-figure-look.test.ts
+@@ -49,6 +49,17 @@ describe("the file of a whole figure of the generator (ADR-0132 E6)", () => {
+     expect(tree.meshes.flatMap((m) => m.primitives).filter((q) => "COLOR_0" in q.attributes)).toEqual([]);
+   });
+ 
++  it("says of every mesh how far it reaches: the face once told 48 mm wrong", () => {
++    for (const q of tree.meshes.flatMap((m) => m.primitives)) {
++      const a = tree.accessors[q.attributes.POSITION!] as unknown as { bufferView: number; count: number; min: number[]; max: number[] };
++      const points = Array.from({ length: a.count }, (_, i) => pointOf(a.bufferView, i));
++      for (const c of [0, 1, 2]) {
++        const own = points.map((p) => p[c]!);
++        expect([a.min[c], a.max[c]]).toEqual([Math.min(...own), Math.max(...own)]);
++      }
++    }
++  });
++
+   it("gives the game the blink and the five vowels, each a movement of its own on the face", () => {
+     const found = readVrmExpressions(tree as unknown as Parameters<typeof readVrmExpressions>[0])!;
+     expect(Object.keys(found).sort()).toEqual(["a", "blink", "e", "i", "o", "u"]);
 diff --git a/packages/engine/test/whole-figure.glb b/packages/engine/test/whole-figure.glb
-index 65a58296c..562464821 100644
+index 562464821..85ceeca57 100644
 Binary files a/packages/engine/test/whole-figure.glb and b/packages/engine/test/whole-figure.glb differ
-diff --git a/packages/engine/test/whole-figure.test.ts b/packages/engine/test/whole-figure.test.ts
-index 663a6ff4e..ff64754ed 100644
---- a/packages/engine/test/whole-figure.test.ts
-+++ b/packages/engine/test/whole-figure.test.ts
-@@ -12,8 +12,8 @@ import { weightsOf as plain } from "./weights-of";
- 
- /*
-  * A whole figure of the generator in the game's renderer (ADR-0132 E4): Mori's skin sewn to his head, his hands, shirt, boots, trousers and apron on chains.
-- * `whole-figure.glb` is his file without pictures, UVs and the face's movements, written by `tools/blender/garments/test/test_whole.py --zapisz`; the same
-- * test, run by hand, says when it is no longer what the generator builds.
-+ * `whole-figure.glb` is his file as it is built, written by `tools/blender/garments/test/test_whole.py --zapisz`; the same test, run by hand, says when it
-+ * is no longer what the generator builds. What the game reads of its look: `whole-figure-look.test.ts`.
-  */
- 
- const FILE = (readFileSync as (u: URL) => Uint8Array<ArrayBuffer>)(new URL("./whole-figure.glb", import.meta.url));
 diff --git a/tools/blender/characters/face.py b/tools/blender/characters/face.py
-index 864017c5c..7a077da1d 100644
+index 7a077da1d..47b2c28c0 100644
 --- a/tools/blender/characters/face.py
 +++ b/tools/blender/characters/face.py
 @@ -13,7 +13,7 @@ LID = 11  # points of a lid
  LIP = 15  # points of a lip
  SHUT, LASH = .55, .13  # a shut eye: where the lids meet, of the lower lid's depth; height of the lash band, cm
  # (jaw's turn in degrees, corners out, lips ahead, lower lip down, corners down in cm, how much of the smile goes) of the visemes
--VOWELS = {'a': (9.5, -.07, 0, 0, 0, 0), 'i': (2.2, .07, 0, .10, 0, 0), 'u': (1.85, -.29, .52, 0, .05, 1), 'e': (5.9, .03, 0, .06, 0, 0), 'o': (7.3, -.24, .22, 0, .22, 1)}
-+VOWELS = {'a': (9.5, -.07, 0, 0, 0, 0), 'i': (2.2, .07, 0, .10, 0, 0), 'u': (1.85, -.27, .52, 0, .05, 1), 'e': (5.9, .03, 0, .06, 0, 0), 'o': (7.3, -.24, .22, 0, .22, 1)}
+-VOWELS = {'a': (9.5, -.07, 0, 0, 0, 0), 'i': (2.2, .07, 0, .10, 0, 0), 'u': (1.85, -.27, .52, 0, .05, 1), 'e': (5.9, .03, 0, .06, 0, 0), 'o': (7.3, -.24, .22, 0, .22, 1)}
++VOWELS = {'a': (9.5, -.07, 0, 0, 0, 0), 'i': (2.2, .07, 0, .10, 0, 0), 'u': (1.85, -.27, .52, 0, .05, 1), 'e': (5.9, .03, 0, .06, 0, 0), 'o': (7.3, -.22, .22, 0, .18, 1)}
  SHAPES = ('blink', *VOWELS)
  
  
-diff --git a/tools/blender/characters/hands.py b/tools/blender/characters/hands.py
-index 4b725b04c..ef3e569c0 100644
---- a/tools/blender/characters/hands.py
-+++ b/tools/blender/characters/hands.py
-@@ -128,8 +128,7 @@ def fitted(glb, body):
-     bodybuild.overwrite(blob, glb, body.at['POSITION'], p)
-     bodybuild.overwrite(blob, glb, body.at['NORMAL'], n)
-     bodybuild.move_bones(blob, glb, Joints({names[i]: joints[i] for i in hands}), None)
--    glb.bin = blob.tobytes()
--    glb.limit(body.at['POSITION'])
-+    glb.bin = blob.tobytes()  # the accessor's limits are the donor's still: `whole.py` writes the mesh anew
-     body.points = p
-     body.joints.update({names[i]: joints[i] for i in hands})
-     return {'dlugosc_x': round(float(long), 3), 'szerokosc_x': round(float(broad), 3), 'nadgarstek_x': round(float(thin), 3)}
-diff --git a/tools/blender/characters/test/test_head.py b/tools/blender/characters/test/test_head.py
-index df1b2347b..86f2f640b 100644
---- a/tools/blender/characters/test/test_head.py
-+++ b/tools/blender/characters/test/test_head.py
-@@ -155,6 +155,13 @@ class Built(unittest.TestCase):
-         self.assertGreater(opening['a'], 1.2)
-         self.assertLess(opening['a'], 1.9)  # a word, not a yawn
-         self.assertEqual(max(opening, key=opening.get), 'a')
-+        self.assertGreater(opening['e'], 1.5 * opening['i'])  # and the two do not look the same
-+        self.assertGreater(opening['o'], 2 * opening['u'])
-+        wide = {k: np.ptp(self.skin.morphs[k][upper][:, 0]) / np.ptp(p[upper][:, 0]) for k in SHAPES[1:]}
-+        self.assertTrue(wide['o'] < .80 and wide['u'] < .76 and min(wide[k] for k in 'aie') > .9, wide)
-+        smile = lambda q: q[upper[[0, -1]], 1].mean() - q[upper[middle], 1]
-+        drop = {k: smile(self.skin.morphs[k]) - smile(p) for k in SHAPES[1:]}
-+        self.assertTrue(-.45 < drop['o'] < drop['u'] < -.1 and max(abs(drop[k]) for k in 'aie') < .02, drop)  # round lips do not smile
+diff --git a/tools/blender/garments/README.md b/tools/blender/garments/README.md
+index 8e7f410d7..1d24a2065 100644
+--- a/tools/blender/garments/README.md
++++ b/tools/blender/garments/README.md
+@@ -16,6 +16,8 @@ python3 -I tools/blender/garments/test/test_chains.py [Numbers|Files]   # pierws
+ python3 -I tools/blender/garments/test/test_coat.py [--zapisz]   # próbny płaszcz na dwóch ciałach, pół minuty; --zapisz odnawia dane pół dla testów silnika
+ python3 -I tools/blender/garments/test/test_whole.py [Numbers|Steps|Files|Poses] [--zapisz]   # cała postać; pierwsza klasa w sekundę, razem ok. 3 min; --zapisz odnawia plik testu silnika
+ python3 -I tools/blender/garments/test/test_built.py   # czego budowa całej postaci odmawia i jaki obrazek mają buty
++python3 -I tools/blender/garments/test/test_atlas.py   # atlas, rysunek na ubraniu i zwarte liczby pliku (E6), pół minuty
++python3 -I tools/blender/garments/test/test_colours.py   # barwy na pliku z repo, bez scipy, także w CI
+ python3 -I tools/blender/garments/ruch.py wzor|miara …   # łańcuszki w ruchu gry wobec tkaniny z Blendera, niżej
+ ```
  
-     def test_the_file_keeps_the_way_every_triangle_is_turned(self):
-         """Mirrored only: turned by its normals, which look ahead, a wall of the mouth would show its back."""
-@@ -322,6 +329,8 @@ class Built(unittest.TestCase):
-             back = q[1][lip][:, 2] - q[0][first:first + 2 * len(lip)][:, 2].reshape(2, -1)
-             self.assertGreater(back.min(), .2, name)
-             self.assertLess(back[:, len(lip) // 2].max(), .4, name)
-+            low = (q[1][lip][:, 1] - q[0][first:first + 2 * len(lip)][:, 1].reshape(2, -1)[1])[len(lip) // 2]
-+            self.assertAlmostEqual(low, -.14 if name in ('u', 'o') else .36, 3, name)  # their edge under the lip's; behind round lips over it: they are not seen
+@@ -44,7 +46,13 @@ Jeden plik bez ubrania i butów dawcy: skóra zszyta z głową E3b, dłonie, kos
+ 3. **Szyja** (`characters/neckseam.py`): dolne rzędy szyi rozchodzą się pod karczkiem koszuli do otworu w skórze barków, a pas trójkątów łączy je z ciałem. Punkty na granicy głowy i ciała mają to samo miejsce, normalną i wagi, więc szew nie otwiera się w żadnej pozie. Porty i kabel się nie ruszają.
+ 4. **Plik** (`finish.py`): bez siatek, tekstur i liczb dawcy, których nic nie używa; odmowa, gdy trójkątów jest ponad 20 000 (`garmentbuild.WHOLE`) albo wagi punktu nie sumują się do 1.
  
-     def at(self, piece, shape, k):
-         """The piece's points at `k` of a shape, as the engine blends them."""
-diff --git a/tools/blender/garments/finish.py b/tools/blender/garments/finish.py
-index 9d0d65cbe..26459d381 100644
---- a/tools/blender/garments/finish.py
-+++ b/tools/blender/garments/finish.py
-@@ -12,15 +12,13 @@ def face_of(glb):
+-Po zmianie, którą widać, `test_whole.py` powie, że `packages/engine/test/whole-figure.glb` jest nieaktualny; `--zapisz` pisze go od nowa. To plik Moriego bez obrazków, UV i mimiki (`test/engine_file.py`, 0,72 MB), na którym test silnika sprawdza w CI kości, wagi, trójkąty i ręce w klipach. Progi szyi, dłoni i butów pilnuje `docs/mutacje/adr0132-e4-kroje.json`, puszczane lokalnie, bo maszyny GitHuba nie mają scipy: `SEKI_GLOWA=<plik z head.py --hair A> pnpm mutate docs/mutacje/adr0132-e4-kroje.json --czesc 1/3`.
++Po zmianie, którą widać, `test_whole.py` powie, że `packages/engine/test/whole-figure.glb` jest nieaktualny; `--zapisz` pisze go od nowa. To cały plik Moriego, na którym testy silnika sprawdzają w CI kości, wagi, trójkąty, ręce w klipach, materiały, miny i kolor góry, a `test_colours.py` (numpy i Pillow) barwy obrazka. Progi szyi, dłoni i butów pilnuje `docs/mutacje/adr0132-e4-kroje.json`, puszczane lokalnie, bo maszyny GitHuba nie mają scipy: `SEKI_GLOWA=<plik z head.py --hair A> pnpm mutate docs/mutacje/adr0132-e4-kroje.json --czesc 1/3`.
++
++## Atlas i rysunek (E6)
++
++Cała postać ma jeden obrazek 2048 × 2048 (WebP bez strat) i pięć materiałów (`whole.MATERIALS`): `dress.top` barwi `Tops`, czyli samą koszulę. U góry leżą bez zmian obrazki głowy i wyspy skóry, na dole `atlas.py` rozkłada ubrania na kawałki i maluje je na nowo: szew, ścieg, cień wyższej warstwy i rysunek z karty.
++
++Pole `rysunek` w karcie ubrania to linie na sześciu widokach: `{"widok": "przod", "rodzaj": "szew|panel|zagniecenie|kant|nit", "punkty": [[w poprzek, poziom], …]}`, do tego `oba`, `sila` i `szer`. Miary i progi opisuje nagłówek `drawing.py`. Progi pilnuje `docs/mutacje/adr0132-e6-kroje.json` (lokalnie), a karty `adr0132-e6.json` (`--ci`).
  
+ ## Miary
  
- def head(blob, glb, sewn):
--    """The head's rows under the yoke written where `neckseam.sewn` put them."""
-+    """The head's rows under the yoke written where `neckseam.sewn` put them; `whole.py` writes the mesh anew, and its exact limits."""
-     at, (p, n, w), low = face_of(glb)['attributes'], sewn['head'], np.flatnonzero(sewn['low'])
-     own = np.arange(len(p))
-     basewear.put(blob, glb, at['POSITION'], own, p)
-     basewear.put(blob, glb, at['NORMAL'], own, n)
-     for name, rows in zip(('JOINTS_0', 'WEIGHTS_0'), basewear.four(w[low])):
-         basewear.put(blob, glb, at[name], low, rows)
--    glb.bin = bytes(blob)
--    glb.limit(at['POSITION'])
+diff --git a/tools/blender/garments/test/test_atlas.py b/tools/blender/garments/test/test_atlas.py
+index f641ff6be..811567652 100644
+--- a/tools/blender/garments/test/test_atlas.py
++++ b/tools/blender/garments/test/test_atlas.py
+@@ -18,6 +18,7 @@ from PIL import Image  # noqa: E402
  
+ import atlas  # noqa: E402
+ import drawing  # noqa: E402
++import gcard  # noqa: E402
+ import whole  # noqa: E402
+ from glb import Glb  # noqa: E402
+ from headmesh import grid  # noqa: E402
+@@ -223,6 +224,13 @@ class Lines(unittest.TestCase):
+         want = [[0, .08], [-.1, .5], [.09, .95], [-.1, 1.0], [-.2, 1.365], [-.45, 1.45], [.2, 1.55], [-.7, 1.45], [-.045, .975]]
+         np.testing.assert_allclose(got, want, atol=1e-9)
  
- def skin(glb, body, skins, left, sewn):
-diff --git a/tools/blender/garments/test/engine_file.py b/tools/blender/garments/test/engine_file.py
-deleted file mode 100644
-index f1af38d6c..000000000
---- a/tools/blender/garments/test/engine_file.py
-+++ /dev/null
-@@ -1,36 +0,0 @@
--"""A whole figure's file cut down for the engine's tests (ADR-0132 E4): its points, normals, weights, triangles, bones and chains, without a picture, a UV or
--a movement of the face. `packages/engine/test/whole-figure.glb` is Mori's; `test_whole.py --zapisz` writes it, and that test says when the two have parted."""
--import copy
--import os
--import sys
--
--import numpy as np
--
--sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'characters'))
--from glb import Glb, Writer  # noqa: E402
--
--KEPT = {'POSITION': 'VEC3', 'NORMAL': 'VEC3', 'JOINTS_0': 'VEC4', 'WEIGHTS_0': 'VEC4', 'JOINTS_1': 'VEC4', 'WEIGHTS_1': 'VEC4'}
--
--
--def cut_down(path):
--    """The bytes for the engine's tests."""
--    glb = Glb(path)
--    tree = copy.deepcopy(glb.json)
--    out = Writer({k: v for k, v in tree.items() if k not in ('accessors', 'bufferViews', 'buffers', 'images', 'textures', 'samplers', 'materials')})
--    for m in out.json['meshes']:
--        for q in m['primitives']:
--            used, t = np.unique(glb.array(q['indices']).ravel(), return_inverse=True)
--            rows = {k: glb.array(q['attributes'][k])[used] for k in KEPT if k in q['attributes']}
--            q['attributes'] = {k: out.array(x.astype(np.uint8 if k.startswith('JOINTS') else '<f4'), KEPT[k]) for k, x in rows.items()}
--            q['indices'] = out.array(t.astype('<u2').reshape(-1, 1), 'SCALAR')
--            q.pop('targets', None)
--        m.pop('weights', None)
--        m.pop('extras', None)
--    for s in out.json['skins']:
--        s['inverseBindMatrices'] = out.array(glb.array(s['inverseBindMatrices']).astype('<f4'), 'MAT4')
--    out.json['materials'] = [{'name': m['name'], 'pbrMetallicRoughness': {'metallicFactor': 0.0}} for m in tree['materials']]
--    vrm = out.json['extensions']['VRM']
--    out.json['extensions']['VRM'] = {k: vrm[k] for k in ('specVersion', 'humanoid', 'secondaryAnimation')}
--    for k in ('images', 'textures'):
--        del out.json[k]
--    return out.bytes()
-diff --git a/tools/blender/garments/test/test_whole.py b/tools/blender/garments/test/test_whole.py
-index 06c0792df..e54f9c90e 100644
---- a/tools/blender/garments/test/test_whole.py
-+++ b/tools/blender/garments/test/test_whole.py
-@@ -3,17 +3,19 @@
-     python3 -I tools/blender/garments/test/test_whole.py [Numbers|Steps|Files|Poses] [--zapisz]
- 
- `Numbers` in a second; `Steps`, the parts made in this process, in ten or so (four with SEKI_GLOWA=<file>, a head `head.py --hair A` has written);
--`Files`, two whole builds, in a minute; `Poses`, the game's clips, in some three. The engine's own test (`packages/engine/test/whole-figure.test.ts`) takes
--`whole-figure.glb`: `Steps` and `Files` say when it is no longer what is built here, and `--zapisz` writes it anew. What a build refuses: `test_built.py`.
-+`Files`, two whole builds, in a minute; `Poses`, the game's clips, in some three. The engine's own tests (`packages/engine/test/whole-figure*.test.ts`) take the
-+file as it is built, `whole-figure.glb`: `Steps` and `Files` say when it is no longer what is built here, and `--zapisz` writes it anew. What a build refuses: `test_built.py`.
- """
- import copy
- import json
- import os
-+import shutil
- import subprocess
- import sys
- import tempfile
- import types
- import unittest
-+from unittest import mock
- 
- HERE = os.path.dirname(os.path.abspath(__file__))
- CHARACTERS = os.path.join(HERE, '..', '..', 'characters')
-@@ -22,7 +24,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, '..'), CHARACTERS, os.path.join(CHARACT
- import numpy as np  # noqa: E402
- from scipy.spatial import cKDTree  # noqa: E402
- 
--import engine_file  # noqa: E402
-+import collar  # noqa: E402
- import finish  # noqa: E402
++    def test_the_cards_draw_lines_the_views_know(self):
++        lines = [x for g in gcard.read('garments').values() for x in g.get('rysunek', ())]
++        self.assertGreater(len(lines), 25)
++        for x in lines:
++            self.assertIn(x['widok'], drawing.VIEWS)
++            self.assertIn(x['rodzaj'], (*drawing.KINDS, 'nit'))
++
+     def test_a_smooth_line_has_a_point_every_four_millimetres_through_its_own(self):
+         q = np.array([[0, 0], [.1, .05], [.2, 0]])
+         way = drawing.dense(q)
+diff --git a/tools/blender/garments/test/test_chains.py b/tools/blender/garments/test/test_chains.py
+index c772670e2..c4bcd99d2 100644
+--- a/tools/blender/garments/test/test_chains.py
++++ b/tools/blender/garments/test/test_chains.py
+@@ -26,7 +26,11 @@ import chains  # noqa: E402
  import garmentbuild  # noqa: E402
  import garmentcheck as gc  # noqa: E402
-@@ -235,6 +237,52 @@ class Numbers(unittest.TestCase):
-                 self.assertIn('--cale: cała postać', done.stdout + done.stderr)
+ import gcard  # noqa: E402
++import layers  # noqa: E402
++import pieces  # noqa: E402
+ import ruch  # noqa: E402
++from headmesh import grid  # noqa: E402
++from panels import Element  # noqa: E402
  
+ CARD = os.path.join(CHARACTERS, 'chars', 'mori', 'karta.json')
+ CHAINS, JOINTS = 3, 4
+@@ -133,6 +137,26 @@ class Numbers(unittest.TestCase):
+             e = SimpleNamespace(p=np.column_stack([x, y, 0 * x]), t=t, n=np.tile([0, 0, 1.0], (10, 1)), w=np.eye(10), edge=x.copy(), shade=y.copy())
+             self.assertEqual(len(chains.denser(e).t) > len(t), finer, apart)
  
-+class Seen(unittest.TestCase):
-+    """What an eye sees of the figure's numbers (E6), the limits from both sides."""
++    def test_a_pocket_lies_two_millimetres_at_most_over_the_sheets_own_points(self):
++        x, y = (k.ravel() for k in np.meshgrid(np.linspace(-.2, .2, 9), np.linspace(1.2, .8, 9)))
++        for thick, over in ((1, .001), (1.9, .0019), (2.1, .002), (5, .002)):
++            sheet = Element('przod', 'fartuch', np.column_stack([x, y, 0 * x]), np.tile([0, 0, -1.0], (81, 1)), np.eye(81), grid(9, 9))
++            e = pieces.on_net('kieszen', 'fartuch', sheet, 9, 9, {'srodek_mm': [0, 1000], 'rozmiar_mm': [200, 200], 'grubosc_mm': thick, 'luz_mm': 3})
++            with self.subTest(thick=thick):
++                net = e.p[:25]
++                self.assertAlmostEqual(-net[0, 2], over, 9)
++                self.assertAlmostEqual(-net[12, 2], over + .003, 9)
++                np.testing.assert_allclose(sheet.p[e.on][:, :2], e.p[:, :2], atol=1e-9)
++                np.testing.assert_array_equal(e.w, sheet.w[e.on])
 +
-+    def test_the_toe_is_round_and_the_boot_as_long_as_the_card_says(self):
-+        x, z = shoes.outline(22, .27)
-+        self.assertEqual((len(x), z.min(), round(z.max(), 9)), (22, 0, .27))
-+        way = np.unwrap(np.arctan2(*np.diff(np.column_stack([x, z])[np.r_[16:22, 0:7]], axis=0).T))  # round the tip, to 84 mm on both sides
-+        turns = np.degrees(np.abs(np.diff(way)))
-+        self.assertTrue(12 < turns.max() < 20, turns)
-+        self.assertTrue(.70 < (np.interp(.02, z[:6], x[:6]) + np.interp(.02, z[:16:-1], -x[:16:-1])) / (np.ptp(x)) < .78)  # 2 cm from the tip: half a circle has .71 of its width there
-+        np.testing.assert_allclose(shoes.outline(22, .30)[1], z / .9)
-+        for columns in (20, 24):
-+            with self.assertRaises(ValueError):
-+                shoes.outline(columns, .27)
++    def test_the_triangles_before_the_sheet_are_counted_anew_when_some_are_cut(self):
++        e = Element('troczek', 'pasek', np.zeros((9, 3)), np.zeros((9, 3)), np.ones((9, 1)), grid(3, 3))
++        self.assertEqual(e.ahead, 0)
++        e.ahead = 3
++        gone = np.isin(np.arange(8), (0, 6))
++        self.assertEqual((layers.compact(e, gone).ahead, len(e.t)), (2, 6))
++        self.assertEqual((layers.compact(e, np.arange(6) >= 4).ahead, len(e.t)), (0, 4))
 +
-+    def test_the_shaft_ends_where_the_card_of_the_boot_has_its_edge(self):
-+        at = {'Foot': np.array([.1, .08, .05]), 'ToeBase': np.array([.1, .02, -.09])}
-+        grid = shoes.last(at, {**gcard.read('elements')['przyszwa']['kroj'], 'kolumny': 22}, .003)[0]
-+        np.testing.assert_allclose(grid[-1, :, 1], .166, atol=1e-9)
-+        self.assertEqual(gcard.read('garments')['buty']['miejsce'], 'nogi')
-+
-+    def test_the_heels_breast_is_cut_straight_across(self):
-+        x, along_ = shoes.outline(22, .27)
-+        e = shoes.sole('podeszwa', gcard.read('elements')['podeszwa'], x, along_ - .2, 0 * x, along_ / .27, {'Foot': np.array([0, .1, 0]), 'ToeBase': np.array([0, .03, -.15])}, np.eye(3))
-+        low = e.p[np.abs(e.p[:, 1] - .003) < 1e-6]
-+        breast = low[np.abs(low[:, 2] - (.68 * .27 - .2)) < .001]
-+        self.assertGreaterEqual(len(breast), 2)
-+        self.assertGreater(np.ptp(breast[:, 0]), .07)
-+
-+    def test_a_picture_only_a_shadow_uses_stays_in_the_file_and_one_nobody_uses_goes(self):
-+        tree = {'meshes': [], 'skins': [], 'accessors': [], 'buffers': [{}], 'bufferViews': [{'byteOffset': 4 * i, 'byteLength': 3} for i in range(4)],
-+                'images': [{'bufferView': i} for i in range(4)], 'textures': [{'source': 0}, {'source': 1}, {'source': 2}, {'extensions': {'EXT_texture_webp': {'source': 3}}}],
-+                'materials': [{'pbrMetallicRoughness': {'baseColorTexture': {'index': 3}}, 'occlusionTexture': {'index': 1}}, {'pbrMetallicRoughness': {}, 'emissiveTexture': {'index': 2}}],
-+                'extensions': {'VRM': {'materialProperties': [], 'meta': {'texture': -1}}}}
-+        out, blob = finish.compacted(tree, b'aaa bbb ccc ddd ')
-+        self.assertEqual((blob, len(out['images'])), (b'bbb\0ccc\0ddd\0', 3))
-+        self.assertEqual([out['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index'], out['materials'][0]['occlusionTexture']['index'], out['materials'][1]['emissiveTexture']['index']], [2, 0, 1])
-+        self.assertEqual(out['textures'][2]['extensions']['EXT_texture_webp']['source'], 2)
-+
-+    def test_the_collar_stands_off_the_throat_a_centimetre_on_mori_and_more_on_others(self):
-+        for front, want in ((collar.FRONT_MORI, 1.0), (collar.FRONT, 1.6)):
-+            for y in (-4, -1):
-+                self.assertAlmostEqual(float(collar.room(0, y, front) - collar.room(np.pi, y, front)), want, 9)
-+        self.assertEqual(collar.Fason().front, collar.FRONT_MORI)
-+
-+
- class Steps(unittest.TestCase):
-     """The neck, the hands and the boots of Mori's card, made in this process without the apron."""
+     def test_a_shake_is_a_change_of_the_way_not_the_way(self):
+         even = np.array([[[k * .01, 0, 0]] for k in range(5)])
+         self.assertAlmostEqual(ruch.shaken(even).max(), 0)
+@@ -188,6 +212,11 @@ class Files(unittest.TestCase):
+         self.assertNotIn(b'J_Sheet', blob[garmentbuild.STILL])
+         self.assertNotIn(b'"sheets"', blob[garmentbuild.STILL])
  
-@@ -323,6 +371,35 @@ class Steps(unittest.TestCase):
++    def test_the_waist_straps_stitched_squares_go_where_the_sheet_hangs(self):
++        count = {k: dict(next(q['extras']['elementy'] for m in b.glb.json['meshes'] for q in m['primitives'] if m['name'].endswith('_fartuch') and 'troczek' in dict(q['extras']['elementy']))) for k, b in self.body.items()}
++        self.assertEqual(count[garmentbuild.STILL]['troczek'] - count[garmentbuild.CHAINS]['troczek'], 48)  # two of 24 triangles: a corner of one stood out of the sheet like a tear
++        self.assertEqual(count[garmentbuild.STILL]['szelka_L'], count[garmentbuild.CHAINS]['szelka_L'])
++
+     def test_the_copies_alone_are_the_still_sheet_and_the_joints_as_much_again(self):
+         still, moved = self.body[garmentbuild.STILL], self.body[garmentbuild.CHAINS]
+         # the net's own points; the finer net adds its points after them
+@@ -262,7 +291,7 @@ class Files(unittest.TestCase):
+         count = {k: int((b.layer == 'fartuch').sum()) for k, b in self.body.items()}
+         still, moved = count[garmentbuild.STILL], count[garmentbuild.CHAINS]
+         self.assertEqual([len(ruch.hem(self.body[k])) for k in (garmentbuild.STILL, garmentbuild.CHAINS)], [7, 9])  # two more of the middle than the still one: eleven, with those between columns 11 mm apart, took Mori over the figure's limit
+-        self.assertTrue(still + 40 < moved <= LIMIT, count)
++        self.assertTrue(still + 40 < moved + 48 <= LIMIT, count)  # the net's finer middle, against the strap's two squares left out
+         corner = {k: ruch.corner(b.p[ruch.hem(b)]) for k, b in self.body.items()}
+         self.assertLess(corner[garmentbuild.CHAINS], 5, corner)  # measured 3; with the notch it learnt 27
+         self.assertGreater(corner[garmentbuild.STILL], 20, corner)
+diff --git a/tools/blender/garments/test/test_whole.py b/tools/blender/garments/test/test_whole.py
+index e54f9c90e..39ddd6912 100644
+--- a/tools/blender/garments/test/test_whole.py
++++ b/tools/blender/garments/test/test_whole.py
+@@ -276,6 +276,28 @@ class Seen(unittest.TestCase):
+         self.assertEqual([out['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index'], out['materials'][0]['occlusionTexture']['index'], out['materials'][1]['emissiveTexture']['index']], [2, 0, 1])
+         self.assertEqual(out['textures'][2]['extensions']['EXT_texture_webp']['source'], 2)
+ 
++    def test_a_leaf_of_a_collar_lies_three_millimetres_over_the_shirt_and_its_hem_is_lit_as_its_edge(self):
++        rows, cols = 12, 9
++        plane = lambda y, z: np.column_stack([np.tile(np.arange(cols) * .01, rows), np.repeat(y, cols), np.repeat(z, cols)])
++        level = np.r_[np.full(10, .001), .0004, .0002]  # the fall a millimetre over the shirt; the last two rows are the hem turned in under it
++        on = plane(level, np.r_[np.arange(10) * .005, .044, .038])
++        t = np.concatenate([[[r * cols + c, (r + 1) * cols + c, r * cols + c + 1], [r * cols + c + 1, (r + 1) * cols + c, (r + 1) * cols + c + 1]] for r in range(rows - 1) for c in range(cols - 1)])
++        row = np.repeat(np.arange(rows), cols)
++        x, z = np.meshgrid(np.arange(-.01, .1, .004), np.arange(-.01, .06, .004))
++        shirt = np.column_stack([x.ravel(), 0 * x.ravel(), z.ravel()])
++        wide = x.shape[1]
++        st = np.array([[r * wide + c, (r + 1) * wide + c, r * wide + c + 1] for r in range(len(x) - 1) for c in range(wide - 1)])
++        for deep, moved in ((0, True), (-.0049, False), (.0015, False)):  # the shirt a millimetre under the leaf, 5.9 mm under it, and half a millimetre through it
++            shirt[:, 1] = deep
++            p, n = tailor.smoothed_leaf(on, t, row, shirt, st)
++            fall, hem = p[(row > 4) & (row < 10), 1], np.flatnonzero(row >= 10)
++            with self.subTest(deep=deep):
++                np.testing.assert_allclose(np.median(fall), .003 if moved else .001, atol=.0004)
++                np.testing.assert_allclose(n[hem], n[np.tile(np.arange(9 * cols, 10 * cols), 2)], atol=1e-12)
++                np.testing.assert_allclose((p - on)[hem], np.tile((p - on)[9 * cols:10 * cols], (2, 1)), atol=1e-12)
++        shirt[:, 1] = -.0025  # three and a half: far enough
++        np.testing.assert_allclose(tailor.smoothed_leaf(on, t, row, shirt, st)[0], on, atol=1e-9)
++
+     def test_the_collar_stands_off_the_throat_a_centimetre_on_mori_and_more_on_others(self):
+         for front, want in ((collar.FRONT_MORI, 1.0), (collar.FRONT, 1.6)):
+             for y in (-4, -1):
+@@ -371,34 +393,14 @@ class Steps(unittest.TestCase):
              self.assertTrue((self.boots[f'gumka_{side}'].edge == .02).all())
              self.assertLess(self.boots[f'przyszwa_{side}'].edge.min(), .001)
  
-+    def leaf(self):
-+        """(the leaf of the collar, the row of its net each point is in by its way down, the shirt under it: points, triangles)."""
-+        made = self.sewn[0][1]
-+        under = [e for n, e in made.items() if n in ('przod', 'plecy', 'karczek')]
-+        at = np.cumsum([0] + [len(e.p) for e in under])
-+        return made['kolnierz'], np.concatenate([e.p for e in under]), np.concatenate([e.t + o for e, o in zip(under, at)])
-+
-+    def test_no_point_of_the_shirt_comes_through_the_collars_leaf(self):
-+        e, p, t = self.leaf()
-+        front = (np.abs(e.p[:, 0]) > .03) & (np.abs(e.p[:, 0]) < .08) & (e.p[:, 2] < -.02)
-+        own = e.t[front[e.t].all(1)]
-+        self.assertGreater(len(own), 100)
-+        q = np.unique(t)
-+        at, n = on_mesh(p[q], e.p, own)
-+        way = p[q] - at
-+        side, far = (way * n).sum(1), np.linalg.norm(way, axis=1)
-+        under = (far < .006) & (np.abs(side) > .8 * far)  # right under it, not beside its edge
-+        self.assertGreater(under.sum(), 10)
-+        print('koszula pod liściem, mm:', (side[under] * 1000).round(1).tolist(), file=sys.stderr)
-+
-+    def test_the_mouths_of_the_collar_belong_to_mori_alone(self):
-+        fasons = []
-+        real = collar.leaf
-+        with mock.patch.object(collar, 'leaf', lambda *a: (fasons.append(a[-1]), real(*a))[1]):
-+            card, (elements, garments, materials) = self.who.card, (gcard.read(k) for k in ('elements', 'garments', 'materials'))
-+            plain = {**card, 'ubranie': {**card['ubranie'], 'kroj': {}}} if isinstance(card.get('ubranie'), dict) else card
-+            tailor.dress(self.who, garments['koszula'], elements, materials, plain, [])
-+        self.assertEqual([f.front for f in fasons], [collar.FRONT])
-+
+-    def leaf(self):
+-        """(the leaf of the collar, the row of its net each point is in by its way down, the shirt under it: points, triangles)."""
+-        made = self.sewn[0][1]
+-        under = [e for n, e in made.items() if n in ('przod', 'plecy', 'karczek')]
+-        at = np.cumsum([0] + [len(e.p) for e in under])
+-        return made['kolnierz'], np.concatenate([e.p for e in under]), np.concatenate([e.t + o for e, o in zip(under, at)])
+-
+-    def test_no_point_of_the_shirt_comes_through_the_collars_leaf(self):
+-        e, p, t = self.leaf()
+-        front = (np.abs(e.p[:, 0]) > .03) & (np.abs(e.p[:, 0]) < .08) & (e.p[:, 2] < -.02)
+-        own = e.t[front[e.t].all(1)]
+-        self.assertGreater(len(own), 100)
+-        q = np.unique(t)
+-        at, n = on_mesh(p[q], e.p, own)
+-        way = p[q] - at
+-        side, far = (way * n).sum(1), np.linalg.norm(way, axis=1)
+-        under = (far < .006) & (np.abs(side) > .8 * far)  # right under it, not beside its edge
+-        self.assertGreater(under.sum(), 10)
+-        print('koszula pod liściem, mm:', (side[under] * 1000).round(1).tolist(), file=sys.stderr)
+-
+-    def test_the_mouths_of_the_collar_belong_to_mori_alone(self):
++    def test_the_collar_close_to_the_throat_is_moris_alone(self):
+         fasons = []
+         real = collar.leaf
+         with mock.patch.object(collar, 'leaf', lambda *a: (fasons.append(a[-1]), real(*a))[1]):
+-            card, (elements, garments, materials) = self.who.card, (gcard.read(k) for k in ('elements', 'garments', 'materials'))
+-            plain = {**card, 'ubranie': {**card['ubranie'], 'kroj': {}}} if isinstance(card.get('ubranie'), dict) else card
+-            tailor.dress(self.who, garments['koszula'], elements, materials, plain, [])
+-        self.assertEqual([f.front for f in fasons], [collar.FRONT])
++            elements, garments, materials = (gcard.read(k) for k in ('elements', 'garments', 'materials'))
++            for card in (self.who.card, {**self.who.card, 'kroj': {}}):
++                tailor.dress(self.who, garments['koszula'], elements, materials, card, [])
++        self.assertEqual([f.front for f in fasons], [collar.FRONT_MORI, collar.FRONT])
+ 
      def test_no_skin_is_left_in_the_boots(self):
          top = max(e.p[:, 1].max() for e in self.boots.values())
-         legs = self.body.points[self.skin][:, :, 1]
-@@ -377,8 +454,8 @@ class Files(unittest.TestCase):
-             self.assertEqual(a.read(), b.read())
+diff --git a/tools/blender/test/whole-figure.test.ts b/tools/blender/test/whole-figure.test.ts
+index 2f39e7814..662864e8d 100644
+--- a/tools/blender/test/whole-figure.test.ts
++++ b/tools/blender/test/whole-figure.test.ts
+@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
+ /*
+  * A whole figure of the generator (ADR-0132 E4): the limits of its hands, neck and boots, asked from both sides. CI has no scipy and skips them. The
+  * steps on Mori's own card want his head, which takes ten seconds to make: with SEKI_GLOWA=<file of head.py --hair A> they run here too, for
+- * `pnpm mutate docs/mutacje/adr0132-e4-kroje.json`. The rest by hand: python3 -I tools/blender/garments/test/test_whole.py
++ * `pnpm mutate docs/mutacje/adr0132-e4-kroje.json` and `adr0132-e6-kroje.json`. The rest by hand: python3 -I tools/blender/garments/test/test_whole.py
+  */
+ const TESTS = fileURLToPath(new URL("../garments/test/", import.meta.url));
+ const scipy = spawnSync("python3", ["-I", "-c", "import numpy, scipy, PIL"]).status === 0;
+@@ -17,6 +17,16 @@ describe.skipIf(!scipy)("a whole figure of the generator (Python with scipy and
+     expect(done.status, done.stderr).toBe(0);
+   });
  
-     def test_the_engines_test_has_this_figure(self):
--        with open(ENGINES, 'rb') as fh:
--            self.assertTrue(fh.read() == engine_file.cut_down(self.path), 'po zmianie, którą widać: test_whole.py --zapisz')
-+        with open(ENGINES, 'rb') as a, open(self.path, 'rb') as b:
-+            self.assertTrue(a.read() == b.read(), 'po zmianie, którą widać: test_whole.py --zapisz')
- 
-     def test_nothing_of_the_donors_clothes_is_left(self):
-         tree = self.body.glb.json
-@@ -465,7 +542,6 @@ if __name__ == '__main__':
-     if '--zapisz' in sys.argv:
-         with tempfile.TemporaryDirectory() as tmp:
-             run(order(os.path.join(tmp, 'a.vrm'), head_in(tmp)))
--            with open(ENGINES, 'wb') as f:
--                f.write(engine_file.cut_down(os.path.join(tmp, 'a.vrm')))
-+            shutil.copyfile(os.path.join(tmp, 'a.vrm'), ENGINES)
-     else:
-         unittest.main()
++  it("the one picture of a figure, the drawing on its clothes and the numbers of its file (E6)", { timeout: 120_000 }, () => {
++    const done = run("test_atlas.py");
++    expect(done.status, done.stderr).toBe(0);
++  });
++
++  it("the toe, the shaft, the collar and what a file keeps, from both sides (E6)", () => {
++    const done = run("test_whole.py", "Seen");
++    expect(done.status, done.stderr).toBe(0);
++  });
++
+   it("the weights of the soft tissue's bones (E3d), on points of a made-up body", () => {
+     const done = spawnSync("python3", ["-I", fileURLToPath(new URL("../characters/test/test_tkanki.py", import.meta.url)), "Numbers"], { encoding: "utf8" });
+     expect(done.status, done.stderr).toBe(0);

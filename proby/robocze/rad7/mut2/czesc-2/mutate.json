@@ -1,0 +1,158 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b04e6bb3b761629407703621da0a8617825793ba",
+ "baseline": {
+  "files": 2,
+  "tests": 41,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "goBy bez zaparkowanych",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 41,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) a parked one on the other side keeps its room as it steps by: 0.1 m over for the one waiting, not 0.2 m into the parked one: AssertionError: expected [ false, false ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "bae75d8a34c33d9c"
+  },
+  {
+   "name": "odstęp od zaparkowanych bez odsunięcia goBy",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 41,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) the parked ones ahead are read from the place it goes by at: by Słowikowskiego's lamp 0.1 m to its left, not 0.3 m: AssertionError: expected 0 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "619a43a00bd6cd62"
+  },
+  {
+   "name": "równoważna: besideSpeed bez mijanego, bo goBy czyta to samo auto z większym zapasem i zwalnia przed nim co najmniej tyle samo",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 2,
+    "tests": 41,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "3c5f4152172ba108"
+  },
+  {
+   "name": "równoważna: punkt zawracania szukany tylko do ahead, bo łuk liczy się dopiero, gdy cały leży w ahead, a wtedy punkt też",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 2,
+    "tests": 41,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "544cbb94ad22e96c"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "r3 podłączenia",
+  "mutacje": [
+   {
+    "nazwa": "goBy bez zaparkowanych",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "goBy(car, u.path, u.along, over, near, parked)",
+    "zamiana": "goBy(car, u.path, u.along, over, near, [])",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odstęp od zaparkowanych bez odsunięcia goBy",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "gapAhead(car, u.path, u.along, parked, aside, BRAKE_LAG)",
+    "zamiana": "gapAhead(car, u.path, u.along, parked, u.aside + over, BRAKE_LAG)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "równoważna: besideSpeed bez mijanego, bo goBy czyta to samo auto z większym zapasem i zwalnia przed nim co najmniej tyle samo",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "besideSpeed(car, u.path, u.along, aside, [...near, ...parked])",
+    "zamiana": "besideSpeed(car, u.path, u.along, aside, [...by.near, ...parked])",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "równoważna: punkt zawracania szukany tylko do ahead, bo łuk liczy się dopiero, gdy cały leży w ahead, a wtedy punkt też",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "foldNear(path, along, ahead + ROUND.within) === null",
+    "zamiana": "foldNear(path, along, ahead) === null",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   }
+  ]
+ }
+}
