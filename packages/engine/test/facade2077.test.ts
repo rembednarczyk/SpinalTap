@@ -1,3 +1,4 @@
+import { WORN_MARK } from "../src/npr/worn-mark";
 import { describe, expect, it } from "vitest";
 import { planFarSolids, planNearFrames } from "../src/renderer/mapcity/cell-plan";
 import { type PropSlot, wallOut, wallPoint } from "../src/renderer/mapcity/facade-props";
@@ -7,6 +8,7 @@ import { facade2077Boxes } from "../src/renderer/mapcity/facade2077/boxes";
 import { capsuleSeed, litAtNight } from "../src/renderer/mapcity/facade2077/capsule";
 import { doorwaysOn } from "../src/renderer/mapcity/facade-plan";
 import { groundGlass } from "../src/renderer/mapcity/door-slots";
+import { TRACKS } from "../src/renderer/mapcity/facade2077/inserts";
 import { SHEET, groundFloor } from "../src/renderer/mapcity/facade2077/openings";
 import { frontColors, stuccoOf } from "../src/renderer/mapcity/facade2077/family";
 import { type Block, Front } from "../src/renderer/mapcity/facade2077/front";
@@ -480,7 +482,7 @@ describe("the fronts in their cell (ADR-0143, P3a)", () => {
       const us: number[] = [];
       for (let i = 0; i < sink.vertexCount; i++) {
         const on = Math.abs((sink.positions[3 * i]! - w.a.x) * w.nx + (sink.positions[3 * i + 2]! - w.a.z) * w.nz) < 1e-4;
-        if (on && sink.uvs2[2 * i] === mx && sink.uvs2[2 * i + 1] === my && Math.abs(sink.normals[3 * i]! - w.nx) < 1e-6 && Math.abs(sink.normals[3 * i + 2]! - w.nz) < 1e-6) {
+        if (on && sink.uvs2[2 * i] === mx && sink.uvs2[2 * i + 1]! % WORN_MARK === my && Math.abs(sink.normals[3 * i]! - w.nx) < 1e-6 && Math.abs(sink.normals[3 * i + 2]! - w.nz) < 1e-6) {
           const u = ((sink.positions[3 * i]! - w.a.x) * (w.b.x - w.a.x) + (sink.positions[3 * i + 2]! - w.a.z) * (w.b.z - w.a.z)) / w.length;
           us.push(Math.abs(u - sink.uvs[2 * i]!));
         }
@@ -564,7 +566,8 @@ describe("the capsule (ADR-0143, P3a)", () => {
       const metas = new Set<number>();
       for (let i = 0; i < s.vertexCount; i++) {
         const storey = metaStorey(s.uvs2[2 * i]!);
-        if (storey <= 0) continue;
+        // The tracks to a panel are drawn on a stretch of the wall itself.
+        if (storey <= 0 || s.colors[4 * i + 3] === TRACKS) continue;
         least = Math.min(least, s.uvs[2 * i + 1]! - 1.25 * storey);
         metas.add(s.uvs2[2 * i + 1]!);
       }
