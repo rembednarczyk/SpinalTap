@@ -95,8 +95,11 @@ describe("the names atlas on its way to the card (G-2042)", () => {
     expect(sent).toBe(1);
     for (const name of ["Hotel Europa", "Pałac Parysów", "Hotel Europa"]) signs.slotFor(name);
     expect(sent).toBe(1);
+    // Before the frame is drawn: sent after it, a plaque would show one frame of an empty row or another house's name.
+    let before = 0;
+    scene.onBeforeDrawPhaseObservable.addOnce(() => void (before = sent));
     scene.render();
-    expect(sent).toBe(2);
+    expect([before, sent]).toEqual([2, 2]);
     // A name with a row already: nothing new to send.
     signs.slotFor("Pałac Parysów");
     scene.render();
