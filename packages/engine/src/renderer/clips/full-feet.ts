@@ -147,6 +147,21 @@ const riseSlowly = (rig: CharacterRig, shown: FullShown, body: FullBody, by: num
   }
 };
 
+/** Boots both higher than from the first to the second (m) have nothing to stand on: a run between two steps. */
+const FLIES = [0.01, 0.04] as const;
+/** Running, the body goes after its feet so slowly (s, the time constant), more than a step, and goes up and down as its clip does: the knees take the rest. How long after a flight a step is still a run's (s). */
+const [EVENS, RUNS] = [0.5, 0.4];
+/** How high the feet have the body over the way its clip goes up and down (m), and how much of a run it is (0..1): none for one who walks, whose boots never both leave the ground. */
+const strides = new WeakMap<CharacterRig, { by: number; run: number }>();
+/** How high the body of one who steps goes for its feet, `want` where they ask it at once, `rise` how high the clip has it, `flies` how much of a flight it is: at the feet's word alone the head nodded once more in every flight. */
+const evenly = (rig: CharacterRig, want: number, rise: number, flies: number, dt: number): number => {
+  const s = strides.get(rig) ?? { by: want - rise, run: 0 };
+  strides.set(rig, s);
+  s.run = Math.max(flies, s.run * Math.exp(-dt / RUNS));
+  s.by += (want - rise - s.by) * (s.run < 1e-4 ? 1 : 1 - Math.exp(-dt / (EVENS * s.run)));
+  return s.by + rise;
+};
+
 /** Brings the feet to their clip's heights, after every pose of the frame and before the hands (`full-hands.ts`). */
 export const fullFeet = (rig: CharacterRig, dt: number): void => {
   const shown = fullShown(rig);
@@ -154,11 +169,11 @@ export const fullFeet = (rig: CharacterRig, dt: number): void => {
   if (!shown || !body || rig.dying !== null) return void sunk.delete(rig);
   const high = rig.body.position.y;
   const w = Math.max(shown.w[FOOT]!, shown.w[FOOT + 1]!);
-  feetAsClip(rig, shown, body, w);
+  feetAsClip(rig, shown, body, w, dt);
   riseSlowly(rig, shown, body, rig.body.position.y - high, w, dt);
 };
-const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: number): void => {
-  if (w < 1e-3) return;
+const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: number, dt: number): void => {
+  if (w < 1e-3) return void strides.delete(rig);
   const { feet } = solesOf(rig);
   const legs = [legAt(rig, body, shown, 0), legAt(rig, body, shown, 1)] as const;
   const want = shown.low.map((low, i) => low * (feet[i]!.thigh + feet[i]!.shin.length())) as [number, number];
@@ -170,13 +185,19 @@ const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: numb
   }) as [number, number];
   const stands = smooth(Vector3.Up().applyRotationQuaternion(rotationOf(rig.body)).y, UPRIGHT) * w;
   const both = near[0] ** 2 + near[1] ** 2;
-  if (both > 1e-6) rig.body.position.y += stands * Math.max(near[0], near[1]) * ((near[0] ** 2 * (to[0] - legs[0].low) + near[1] ** 2 * (to[1] - legs[1].low)) / both);
+  const asked = both > 1e-6 ? stands * Math.max(near[0], near[1]) * ((near[0] ** 2 * (to[0] - legs[0].low) + near[1] ** 2 * (to[1] - legs[1].low)) / both) : 0;
+  // A roll and a getting up have the hips their own way.
+  const steps = rig.roll === null && !getsUp(rig) && rig.knockedAt === undefined;
+  const flies = steps ? w * smooth(Math.min(want[0], want[1]), FLIES) : 0;
+  if (!steps) strides.delete(rig);
+  const { y } = rig.body.position;
+  rig.body.position.y = steps ? evenly(rig, y + asked, shown.rise * (feet[0]!.thigh + feet[0]!.shin.length()), flies, dt) : y + asked;
   for (let i = 0; i < TIMES; i++) {
     let short = 0;
     for (const side of [0, 1] as const) {
       const now = legAt(rig, body, shown, side);
       liftAnkle(rig, shown, side, to[side] - now.low);
-      short = Math.max(short, near[side] * (legAt(rig, body, shown, side).low - to[side]));
+      short = Math.max(short, (1 - flies) * near[side] * (legAt(rig, body, shown, side).low - to[side]));
     }
     if (short < 1e-3) return;
     rig.body.position.y -= stands * short;

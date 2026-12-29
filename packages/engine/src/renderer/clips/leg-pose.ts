@@ -220,7 +220,7 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
   // An older figure's shorter stride swings between standing and the clip: its bones have no turn of their own there.
   const all = by > 0 && pace === 1 ? gaitFull(mix, s.phase) : null;
   const full = all && { chest: all.chest, turns: { ...all.turns, share: all.turns.share * by } };
-  layFeet(rig, full && full.turns, w);
+  layFeet(rig, full && full.turns, w, all?.rise);
   const turn = full && unlean.multiply(full.chest);
   const whole = (side: 0 | 1): Parameters<typeof poseLeg>[7] => (full ? (along) => fullLeg(full.turns, side, turn!, along) : undefined);
   poseLeg(rig.legL, rig.kneeL, j, 0, w, unlean, pace, whole(0));

@@ -32,10 +32,11 @@ export const stepsWhole = (rig: CharacterRig, limp: number, dt: number): number 
   return now;
 };
 
-/** Every bone of a gait at `phase` (0..1), its clips mixed by the legs' weights, and the chest they are told against (`sampleUpper`); null: none of them has any. */
-export const gaitFull = (mix: readonly (readonly [LegClip, number])[], phase: number): { readonly turns: FullTurns; readonly chest: Quaternion } | null => {
+/** Every bone of a gait at `phase` (0..1), its clips mixed by the legs' weights, and the chest they are told against (`sampleUpper`), and how high the hips go over their mean (leg lengths); null: none of them has any. */
+export const gaitFull = (mix: readonly (readonly [LegClip, number])[], phase: number): { readonly turns: FullTurns; readonly chest: Quaternion; readonly rise: number } | null => {
   const chest = new Quaternion(0, 0, 0, 0);
   const p = ((phase % 1) + 1) % 1;
+  let rise = 0;
   const at = blendFull(
     mix.map(([legs, w]) => {
       const clip = UPPERS.get(legs);
@@ -45,9 +46,10 @@ export const gaitFull = (mix: readonly (readonly [LegClip, number])[], phase: nu
       const k = x - Math.floor(x);
       const c = Quaternion.Slerp(Quaternion.FromArray(clip.chest, f0 * 4), Quaternion.FromArray(clip.chest, f1 * 4), k).scaleInPlace(w);
       chest.addInPlace(c.w < 0 ? c.scaleInPlace(-1) : c);
+      rise += w * (clip.hips[f0 * 3 + 1]! * (1 - k) + clip.hips[f1 * 3 + 1]! * k);
       return [fullAt(clip, f0, f1, k), w];
     }),
   );
   const turns = at ? fullTurns(at) : null;
-  return turns && { turns, chest: chest.normalize() };
+  return turns && { turns, chest: chest.normalize(), rise };
 };

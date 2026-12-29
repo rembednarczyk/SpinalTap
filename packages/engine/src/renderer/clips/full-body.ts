@@ -1,4 +1,4 @@
-import { Quaternion, Vector3 } from "../../babylon";
+import { Quaternion, type Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { EXTRA, fullShown } from "./full-pose";
 import { rotationOf } from "./pose-lay";

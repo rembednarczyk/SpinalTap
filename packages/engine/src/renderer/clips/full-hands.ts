@@ -28,7 +28,7 @@ const [ROUND, STEP] = [(130 * Math.PI) / 180, (5 * Math.PI) / 180];
 /** The forearm's share of the turn a hand is laid down by. */
 const FORE = 0.6;
 /** The heel of a hand that carries weight comes up so far as the arm gets too short, or its wrist bends more than `WRIST` (radians). */
-const HEEL = (17 * Math.PI) / 180;
+export const HEEL = (17 * Math.PI) / 180;
 const WRIST = (76 * Math.PI) / 180;
 /** A hand coming down goes so much nearer to under the shoulder to lie flat, one that lies so much (m). */
 const NEARER = [0.12, 0.02] as const;
@@ -68,6 +68,8 @@ export interface Leaning {
   step: number | null;
   readonly from: Vector3;
   readonly fromFlat: Quaternion;
+  /** How far its heel may come up (radians): `HEEL`, further as a hand that leans alone gives up its weight. */
+  heel: number;
   /** How far round the elbow has gone, and how far the hand is wound against the arm (radians); null: from anywhere. */
   round: number | null;
   wound: number | null;
@@ -159,7 +161,7 @@ const over = (rig: CharacterRig, shoulder: Vector3, on: Leaning, high: number, n
 export const shortOf = (rig: CharacterRig, side: 0 | 1, shoulder: Vector3, on: Leaning): { readonly short: number; readonly heel: number; readonly slide: number } => {
   const flat = highOf(rig, side, on.flat);
   const short = over(rig, shoulder, on, flat, NEARER[on.lies ? 1 : 0]);
-  return { short, heel: highOf(rig, side, heelUp(on.flat, HEEL)) - flat, slide: short - over(rig, shoulder, on, flat, NEARER[0]) };
+  return { short, heel: highOf(rig, side, heelUp(on.flat, on.heel)) - flat, slide: short - over(rig, shoulder, on, flat, NEARER[0]) };
 };
 
 /** With the clip's hand so far from where hers lies (m) hers is put down anew towards it, no further than so (m: the wrist would bend too far), over so many seconds and so high over the ground at the most (m). */
@@ -197,7 +199,7 @@ const wristFor = (rig: CharacterRig, { side, handTurn, shoulder, wrist }: Hand, 
 /** Lays a hand down as far as `on` has it, and takes one with no weight out of the ground; `fast`: the furthest the elbow goes round this frame (radians). */
 export const layHand = (rig: CharacterRig, hold: Hand, on: Leaning, seat: Seat, fast: number): void => {
   const { reach } = rig;
-  const { side, chest, upperTurn, foreTurn, handTurn, shoulder, elbow, wrist } = hold;
+  const { side, chest, upperTurn, foreTurn, shoulder, elbow, wrist } = hold;
   const [arm, fore, hand] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
   const w = smooth(on.k);
   if (w <= 0) on.round = on.wound = null;
@@ -206,7 +208,7 @@ export const layHand = (rig: CharacterRig, hold: Hand, on: Leaning, seat: Seat, 
   let up = 0;
   if (w > 0) {
     const { short, heel } = shortOf(rig, side, shoulder, on);
-    up = Math.min(HEEL, Math.max(0, (HEEL * short) / Math.max(1e-6, heel)));
+    up = Math.min(on.heel, Math.max(0, (on.heel * short) / Math.max(1e-6, heel)));
   }
   let laid = wristFor(rig, hold, on, w, up);
   if (w <= 0 && laid.to.y - wrist.y < 1e-4) return;
@@ -217,7 +219,7 @@ export const layHand = (rig: CharacterRig, hold: Hand, on: Leaning, seat: Seat, 
     const along = laid.to.subtract(bends.at(on.round * w)).normalize();
     const over = Math.acos(Math.min(1, Math.max(-1, Vector3.Dot(along, by(DOWN, on.flat))))) - up - WRIST;
     if (over > 0) {
-      laid = wristFor(rig, hold, on, w, Math.min(HEEL, up + over));
+      laid = wristFor(rig, hold, on, w, Math.min(on.heel, up + over));
       bends = elbowOf(laid);
     }
   }

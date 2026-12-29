@@ -3,7 +3,7 @@ import type { CharacterRig } from "../character-rig";
 import { layFingers } from "../finger-pose";
 import { type FullBody, fullBodyOf, hipJoint, shoulderJoint } from "./full-body";
 import { fullFeet, kneeOf, rollOnGround, sinkHips } from "./full-feet";
-import { type Hand, HIGH, type Leaning, by, flatOf, handAt, layHand, shortOf, smooth, stepHand } from "./full-hands";
+import { type Hand, HEEL, HIGH, type Leaning, by, flatOf, handAt, layHand, shortOf, smooth, stepHand } from "./full-hands";
 import { EXTRA, type FullShown, fullShown } from "./full-pose";
 import { rotationOf } from "./pose-lay";
 
@@ -20,15 +20,23 @@ const [EASES, LETS, BACK, ROUND] = [5, 4, 2.6, 5];
 /** The deepest the hips sink, and how high the knees and the hips stay (m). */
 const [SINK, KNEE, HIP] = [0.12, 0.08, 0.165];
 /** With the back level a hand comes down so far in to between the shoulders (of the way): her shorter arms reach it there the whole time. */
-const IN = 0.18;
+const IN = 0.11;
 /** How far each of `EXTRA` goes with a bow, the back level and sitting up: the pelvis stays, the collar bones go with the upper chest. Level it bends low down and the neck goes the other way, so the head stays up. */
-const BOWS = [[0, 0.8, 1, 0.3, -2, 0.3, 0.3], [0, 0.4, 0.7, 1, 0, 1, 1]] as const;
+const BOWS = [[0, 0.8, 1, 0.3, -3, 0.3, 0.3], [0, 0.4, 0.7, 1, 0, 1, 1]] as const;
 /** The furthest bow with the back level and sitting up (radians), the one tried to see how fast the shoulders come down, the least they do for it (m a radian), and how often it is gone over. */
 const [BOW, TRY, LEVER, TIMES] = [[(10 * Math.PI) / 180, (30 * Math.PI) / 180], 0.05, 0.1, 3] as const;
 /** So much of what the heel of a hand can come up does it before the body goes down. */
 const HEELS = 0.8;
 /** An arm so much too short after all that (m) has let go. */
 const LOSES = 0.04;
+/** One that leans alone lets go once the clip has less than this of the weight on it (0..1), as the other side of the body comes up: any longer and it held the head down. */
+const LEAVES = 0.7;
+/** It and the body go so fast then (of their way a second), or the shoulder goes down after a hand the hips go away from. */
+const [OFF, UP] = [5.5, 8] as const;
+/** ... its heel coming up so far as that weight goes from the first to the second (radians, 0..1), on to its fingertips as the original, and the hips sink no deeper for it (m). */
+const [PEELS, PEEL, SINK_ALONE] = [(50 * Math.PI) / 180, [0.98, 0.75], 0.08] as const;
+/** The fingers of a hand that is leant on go so far apart (0..1 of `FAN`, `finger-curl.ts`). */
+const SPREAD = 0.6;
 /** A shoulder under weight stays this near to how it is bound on the chest (radians), or the vest gapes off the sleeve. */
 const SHRUG = (13 * Math.PI) / 180;
 /** ... and this near with the chest let down between the shoulder blades. */
@@ -45,7 +53,7 @@ interface Lean {
 }
 const [spot, flat] = [new Vector3(), new Quaternion()];
 const leans = new WeakMap<CharacterRig, Lean>();
-const free = (): Leaning => ({ k: 0, gone: false, at: new Vector3(), flat: new Quaternion(), lies: false, moved: false, step: null, from: new Vector3(), fromFlat: new Quaternion(), round: null, wound: null });
+const free = (): Leaning => ({ k: 0, gone: false, at: new Vector3(), flat: new Quaternion(), lies: false, moved: false, step: null, from: new Vector3(), fromFlat: new Quaternion(), heel: HEEL, round: null, wound: null });
 const goTo = (now: number, to: number, most: number): number => now + Math.min(most, Math.max(-most, to - now));
 
 /** Turns the back on over the hips by `turn` radians about `axis` of the body's frame, `up` of the way from level to sitting. */
@@ -84,7 +92,8 @@ const reachDown = (rig: CharacterRig, shown: FullShown, body: FullBody, arms: re
     return { ...l, short: l.short - HEELS * l.heel, heel: (1 - HEELS) * l.heel };
   };
   const lacks = SIDES.map((side) => lackOf(side));
-  const room = Math.min(SINK, rig.body.position.y + by(body.hips, rotationOf(rig.body)).y - HIP, ...SIDES.map((side) => kneeOf(rig, body, side).y - KNEE));
+  const alone = arms.some((a) => a.k <= 0);
+  const room = Math.min(alone ? SINK_ALONE : SINK, rig.body.position.y + by(body.hips, rotationOf(rig.body)).y - HIP, ...SIDES.map((side) => kneeOf(rig, body, side).y - KNEE));
   const sinks = lacks.map(({ short }) => Math.max(0, Math.min(short, room)));
   const sunk = Math.max(...sinks.map((s, i) => s * ready[i]!));
   sinkHips(rig, shown, sunk);
@@ -158,17 +167,24 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
   }
   if (some) {
     leans.set(rig, lean);
+    for (const side of SIDES) {
+      const arm = arms[side];
+      const peels = arm.lies && arms[side === 0 ? 1 : 0].k <= 0 ? smooth((PEEL[0] - shown.holds[side]!) / (PEEL[0] - PEEL[1])) : 0;
+      arm.heel = HEEL + (PEELS - HEEL) * peels;
+    }
     const lost = reachDown(rig, shown, body, arms, lean.body.map(smooth));
     for (const side of SIDES) {
       const arm = arms[side];
-      if (lost[side]! > LOSES && arm.lies) arm.gone = true;
+      const alone = arms[side === 0 ? 1 : 0].k <= 0;
+      const leaves = alone && arm.lies && shown.holds[side]! < LEAVES;
+      if (leaves || (arm.lies && lost[side]! > LOSES)) arm.gone = true;
       const to = arm.gone ? 0 : holds[side]!;
-      arm.k = goTo(arm.k, to, (to > arm.k ? EASES : LETS) * dt);
-      lean.body[side] = goTo(lean.body[side], to, (to > lean.body[side] ? EASES : BACK) * dt);
+      arm.k = goTo(arm.k, to, (to > arm.k ? EASES : leaves ? OFF : LETS) * dt);
+      lean.body[side] = goTo(lean.body[side], to, (to > lean.body[side] ? EASES : leaves ? UP : BACK) * dt);
     }
     const [left, right] = arms.map((a) => smooth(a.k)) as [number, number];
     layFingers(rig, [...LEANT, ...LEANT], left, right);
-    [shown.spread[0], shown.spread[1]] = [left, right];
+    [shown.spread[0], shown.spread[1]] = [SPREAD * left, SPREAD * right];
   } else leans.delete(rig);
   const hips = by(body.hips, rotationOf(rig.body)).addInPlace(rig.body.position);
   for (const side of SIDES) {

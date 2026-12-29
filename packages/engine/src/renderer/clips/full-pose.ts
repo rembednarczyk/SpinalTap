@@ -18,6 +18,8 @@ export interface FullShown {
   readonly w: number[];
   /** Per side, how high the clip has the foot's lowest point (leg lengths). */
   readonly low: [number, number];
+  /** How high the hips of a gait go over their mean (leg lengths). */
+  rise: number;
   /** Per side, how much of the body's weight the clip has on the hand (0..1). */
   readonly holds: [number, number];
   /** Per side, how far its fingers are spread (0..1): a hand that is leant on. */
@@ -32,12 +34,13 @@ export const clearFull = (rig: CharacterRig): void => {
   const s = shown.get(rig);
   if (!s) return;
   s.w.fill(0);
+  s.rise = 0;
   s.holds[0] = s.holds[1] = s.spread[0] = s.spread[1] = 0;
 };
 
 const stateOf = (rig: CharacterRig): FullShown => {
   let s = shown.get(rig);
-  if (!s) shown.set(rig, (s = { turns: EXTRA.map(() => new Quaternion()), w: EXTRA.map(() => 0), low: [0, 0], holds: [0, 0], spread: [0, 0] }));
+  if (!s) shown.set(rig, (s = { turns: EXTRA.map(() => new Quaternion()), w: EXTRA.map(() => 0), low: [0, 0], rise: 0, holds: [0, 0], spread: [0, 0] }));
   return s;
 };
 
@@ -77,10 +80,11 @@ export const dropFull = (rig: CharacterRig, w = 1): void => {
 
 const between = (from: Quaternion, to: Quaternion): Quaternion => Quaternion.Inverse(from).multiplyInPlace(to);
 
-/** The feet and the toes of a frame's legs. */
-export const layFeet = (rig: CharacterRig, f: FullTurns | null, w: number): void => {
+/** The feet and the toes of a frame's legs, and how high a gait has the hips. */
+export const layFeet = (rig: CharacterRig, f: FullTurns | null, w: number, rise = 0): void => {
   if (!rig.full || w <= 0) return;
   const s = stateOf(rig);
+  s.rise += (rise - s.rise) * w;
   for (const side of [0, 1] as const) {
     const [shin, foot, toes] = side ? [BONE.shinR, BONE.footR, BONE.toesR] : [BONE.shinL, BONE.footL, BONE.toesL];
     const t = f?.turns;
