@@ -1,0 +1,512 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "849b3c848c97155b7889808921f74784feb9cd0b",
+ "baseline": {
+  "files": 8,
+  "tests": 196,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2211: wstający nie staje na nogach",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 139,
+    "failedFiles": [
+     "packages/engine/test/rise-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rise-skin.test.ts > the skin of one getting up is on the ground (G-2211) seki, woken: AssertionError: over it, standing: expected 0.10405119925481043 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/blade-ground.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/feet-ground.test.ts"
+   ],
+   "key": "5dd5b16a24243434"
+  },
+  {
+   "name": "płoza: bez dociągania",
+   "file": "packages/engine/src/renderer/clips/body-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/blade-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blade-ground.test.ts > a figure with a blade walking and running on its clips in a run the blade is down on the ground, where the clip's boot passes 4 cm over it: AssertionError: expected 0.03676708277957186 to be less than 0.006"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/blade-ground.test.ts"
+   ],
+   "key": "40a3bdaf2e1819d1"
+  },
+  {
+   "name": "płoza: wysokość stojącej płozy w górę",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/blade-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blade-ground.test.ts > a figure with a blade under way walking, a blade 0.17 m up comes down where the boot in its place would be, less the higher it swings, not at all over 16 cm: AssertionError: expected 0.027932439736764958 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/blade-ground.test.ts"
+   ],
+   "key": "c0a42f84218b904c"
+  },
+  {
+   "name": "REACH ×3",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 60,
+    "failedFiles": [
+     "packages/engine/test/blade-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blade-ground.test.ts > a figure with a blade under way walking, the blade behind (0.3 rad), the ankle going up (0.05 m), comes down to within 2 cm of the ground, where it hung over it: AssertionError: expected 0.021445710634619863 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/blade-ground.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/feet-ground.test.ts"
+   ],
+   "key": "4de66e1cbfd186a1",
+   "auto": {
+    "constant": "REACH",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "SETTLE ×3",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 113,
+    "failedFiles": [
+     "packages/engine/test/knockdown-death.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/knockdown-death.test.ts > killed by the blow that knocks down (G-1366 point 4) seen in the knockdown under 0.12 s it dies by the clip, past it it settles from where it was: AssertionError: expected 0.261506783147749 to be greater than 0.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/blade-ground.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/feet-ground.test.ts"
+   ],
+   "key": "028d24e66d5348f8",
+   "auto": {
+    "constant": "SETTLE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "death-feet.ts:27 argument",
+   "file": "packages/engine/src/renderer/clips/death-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 162,
+    "failedFiles": [
+     "packages/engine/test/rise-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rise-skin.test.ts > the skin of one getting up is on the ground (G-2211) tomo, woken: AssertionError: into it, J_Bip_L_Foot, frame 90: expected -0.06550439384924145 to be greater than -0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/blade-ground.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/feet-ground.test.ts"
+   ],
+   "key": "9661fa8726f2ad00"
+  },
+  {
+   "name": "ground.ts:232 argument",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 190,
+    "failedFiles": [
+     "packages/engine/test/feet-ground.test.ts",
+     "packages/engine/test/rise-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/feet-ground.test.ts > a boot over the ground on it lies flat whichever way the shin leans (-0.5 rad): AssertionError: expected 0.10348340971716513 to be less than 0.002",
+     "packages/engine/test/rise-skin.test.ts > the skin of one getting up is on the ground (G-2211) tomo, woken: AssertionError: into it, J_Bip_L_Foot, frame 90: expected -0.06550439384924145 to be greater than -0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/blade-ground.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/feet-ground.test.ts"
+   ],
+   "key": "1b3c47bfd09a8f37"
+  },
+  {
+   "name": "knockdown-clips.ts:119 argument",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 185,
+    "failedFiles": [
+     "packages/engine/test/death-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-walls.test.ts > killed while knocked down by a wall (G-2194) 1.2 s into it, he goes on from the pose he was in, and so does the room looked over for him: AssertionError: expected 1.4710723733282784 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/blade-ground.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/feet-ground.test.ts"
+   ],
+   "key": "01a9c60be2d17363"
+  },
+  {
+   "name": "takedown-clips.ts:134 argument",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 185,
+    "failedFiles": [
+     "packages/engine/test/rise-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rise-skin.test.ts > the skin of one getting up is on the ground (G-2211) seki, woken: AssertionError: into it, J_Bip_R_Foot, frame 28: expected -0.11682191207524953 to be greater than -0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/blade-ground.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/feet-ground.test.ts"
+   ],
+   "key": "f42b95b532c7baac"
+  },
+  {
+   "name": "soles.ts:105 wywołanie",
+   "file": "packages/engine/src/renderer/soles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 109,
+    "failedFiles": [
+     "packages/engine/test/feet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/feet-ground.test.ts > the boots of a file (`readSoles`) are the vertices the foot's bones move most: a trouser leg that hangs lower is not one: TypeError: Cannot read properties of null (reading '0')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/blade-ground.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/engine/test/feet-ground.test.ts"
+   ],
+   "key": "c7c7da0afb0ca737"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Stopy na ziemi (G-2056, G-2211, płoza): postawa z bronią białą, wstawanie po ogłuszeniu i po powaleniu, noga z płozą",
+  "mutacje": [
+   {
+    "nazwa": "G-2211: wstający nie staje na nogach",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "  riseOnFeet(rig, w);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "packages/engine/test/blade-ground.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/feet-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "płoza: bez dociągania",
+    "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+    "tekst": "  if (alive) treadGround(rig,",
+    "zamiana": "  if (!alive) treadGround(rig,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/blade-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "płoza: wysokość stojącej płozy w górę",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "const BLADE_STANDS = [0.05, 0.16] as const;",
+    "zamiana": "const BLADE_STANDS = [0.15, 0.48] as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/blade-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "REACH ×3",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "const REACH = 0.985;",
+    "zamiana": "const REACH = 2.955;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "packages/engine/test/blade-ground.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/feet-ground.test.ts"
+    ],
+    "auto": {
+     "constant": "REACH",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "SETTLE ×3",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "const SETTLE = 0.8;",
+    "zamiana": "const SETTLE = 2.4;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "packages/engine/test/blade-ground.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/feet-ground.test.ts"
+    ],
+    "auto": {
+     "constant": "SETTLE",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "death-feet.ts:27 argument",
+    "plik": "packages/engine/src/renderer/clips/death-feet.ts",
+    "tekst": "left + (l - left) * w",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "packages/engine/test/blade-ground.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/feet-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/death-feet.ts:27 left + (l - left) * w → 0",
+     "symbol": "legsOnGround"
+    }
+   },
+   {
+    "nazwa": "ground.ts:232 argument",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "  turnToes(rig, left, soles.feet[1].boot ? 0 : w * turnOff(soles.feet[1]) * (1 - onToes(rig)));",
+    "zamiana": "  turnToes(rig, 0, soles.feet[1].boot ? 0 : w * turnOff(soles.feet[1]) * (1 - onToes(rig)));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "packages/engine/test/blade-ground.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/feet-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/ground.ts:232 left → 0",
+     "symbol": "levelToes"
+    }
+   },
+   {
+    "nazwa": "knockdown-clips.ts:119 argument",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "held.get(rig)!.e",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "packages/engine/test/blade-ground.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/feet-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/knockdown-clips.ts:119 held.get(rig)!.e → 0",
+     "symbol": "layDiedDown"
+    }
+   },
+   {
+    "nazwa": "takedown-clips.ts:134 argument",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "Math.min(e / RISE_IN, (WAKE_RISE - e) / RISE_OUT)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "packages/engine/test/blade-ground.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/feet-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/takedown-clips.ts:134 Math.min(e / RISE_IN, (WAKE_RISE - e) / RISE_OUT) → 0",
+     "symbol": "poseRise"
+    }
+   },
+   {
+    "nazwa": "soles.ts:105 wywołanie",
+    "plik": "packages/engine/src/renderer/soles.ts",
+    "tekst": "bootOf(mesh, foot, bladed && shin ? new Set([bones.indexOf(shin)]) : footBones(bones, foot), boot);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "packages/engine/test/blade-ground.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/knockdown-death.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/engine/test/feet-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/soles.ts:105 bootOf(mesh, foot, bladed && shin ? new Set([bones.indexOf(shin)]) : f… → (usunięte)",
+     "symbol": "readSoles"
+    }
+   }
+  ]
+ }
+}

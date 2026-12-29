@@ -1,0 +1,490 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "271453d7823578c0c48094fca05f8108809c4034",
+ "baseline": {
+  "files": 1,
+  "tests": 22,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "BACK_ON 24",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) nearer than 0.5 m to its car's swing it turns back sooner, half a metre each, and back into its lane 8 m on: AssertionError: expected -Infinity to be close to 32.20820393249937, received difference is Infinity, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "597bc5467aea2197"
+  },
+  {
+   "name": "ROUND.cos -0.95",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > a lane that turns round in an arc tighter than a unit's car turns (G-2203) it drives straight to the arc's top, turns there on the spot and drives on in the lane back from 5 m past it: AssertionError: expected null to match object { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "ccdb1c9d30af0a18"
+  },
+  {
+   "name": "bez sprawdzenia mapy przy obrocie na łuku",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > a lane that turns round in an arc tighter than a unit's car turns (G-2203) with all of it within 12 m, till 4 m short of its top, where its car swings clear there: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "3e6e298faa215572"
+  },
+  {
+   "name": "police-turn.ts:40 działanie",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "90604f8830dbc191"
+  },
+  {
+   "name": "police-turn.ts:51 działanie",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) nearer than 0.5 m to its car's swing it turns back sooner, half a metre each, and back into its lane 8 m on: AssertionError: expected 33.2082039324996 to be close to 32.20820393249937, received difference is 1.0000000000002274, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "c404f875a7c64d35"
+  },
+  {
+   "name": "police-turn.ts:56 warunek 2",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) nearer than 0.5 m to its car's swing it turns back sooner, half a metre each, and back into its lane 8 m on: AssertionError: expected [ null, null, null, null ] to deeply equal [ null, 39.5, 38.5, 36.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "00ed3985b7f57619"
+  },
+  {
+   "name": "police-turn.ts:65 działanie",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) nearer than 0.5 m to its car's swing it turns back sooner, half a metre each, and back into its lane 8 m on: AssertionError: expected [ null, 37.5, 37.5, 36.5 ] to deeply equal [ null, 39.5, 38.5, 36.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "9ba8aff1a88ed266"
+  },
+  {
+   "name": "police-turn.ts:74 granica",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "f67247f844f03e6b"
+  },
+  {
+   "name": "police-turn.ts:91 argument 2",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > a lane that turns round in an arc tighter than a unit's car turns (G-2203) it drives straight to the arc's top, turns there on the spot and drives on in the lane back from 5 m past it: AssertionError: expected { s: 58.375, x: +0, z: 58.375 } to match object { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "2983735f5a88eae9"
+  },
+  {
+   "name": "police-turn.ts:104 działanie 2",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) as it comes within 12 m and its braking way of the point, and not where it can stop no more, or turns there already: AssertionError: expected [ null, null, null, null ] to deeply equal [ null, 39.5, 39.5, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "a26449c5e778e65c"
+  },
+  {
+   "name": "police-turn.ts:111 warunek",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) only for one standing there for good, not one walking by or a car that waits: AssertionError: expected [ 38.5, null, 38.5 ] to deeply equal [ 38.5, null, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "27809e9b9be8a6ad"
+  },
+  {
+   "name": "police-turn.ts:118 argument",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) nearer than 0.5 m to its car's swing it turns back sooner, half a metre each, and back into its lane 8 m on: AssertionError: expected [ null, null, null, 36.5 ] to deeply equal [ null, 39.5, 38.5, 36.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "74f733f1897824e1"
+  },
+  {
+   "name": "police-turn.ts:125 warunek",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) nearer than 0.5 m to its car's swing it turns back sooner, half a metre each, and back into its lane 8 m on: AssertionError: expected [ null, null, null, null ] to deeply equal [ null, 39.5, 38.5, 36.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "46b68df8440d12b7"
+  },
+  {
+   "name": "police-turn.ts:129 warunek",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) nearer than 0.5 m to its car's swing it turns back sooner, half a metre each, and back into its lane 8 m on: AssertionError: expected [ null, null, null, null ] to deeply equal [ null, 39.5, 38.5, 36.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "cce8724e8e4cc050"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2203 runda 2: police-turn",
+  "mutacje": [
+   {
+    "nazwa": "BACK_ON 24",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "const BACK_ON = 8;",
+    "zamiana": "const BACK_ON = 24;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ROUND.cos -0.95",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "const ROUND = { cos: -0.5, within: 4, before: 4, past: 5 } as const;",
+    "zamiana": "const ROUND = { cos: -0.95, within: 4, before: 4, past: 5 } as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez sprawdzenia mapy przy obrocie na łuku",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "if (!clear(m.x, m.z, swing + SWING_CLEAR)) return path;",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "police-turn.ts:40 działanie",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  for (let s = along + STEP; s <= Math.min(path.length, along + ahead); s += STEP / 2) {",
+    "zamiana": "  for (let s = along - STEP; s <= Math.min(path.length, along + ahead); s += STEP / 2) {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "police-turn.ts:51 działanie",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  for (let s = fold + STEP; s <= Math.min(path.length, fold + back + 2 * BACK_ON); s += STEP) {",
+    "zamiana": "  for (let s = fold - STEP; s <= Math.min(path.length, fold + back + 2 * BACK_ON); s += STEP) {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "police-turn.ts:56 warunek 2",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "best.d <= APART",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "police-turn.ts:65 działanie",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "    const t = k / n;",
+    "zamiana": "    const t = k * n;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "police-turn.ts:74 granica",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  const [there, back] = [kept((s) => s < at - 1e-6), kept((s) => s > to + 1e-6)];",
+    "zamiana": "  const [there, back] = [kept((s) => s <= at - 1e-6), kept((s) => s > to + 1e-6)];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "police-turn.ts:91 argument 2",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  const [p, m, q] = [poseOn(path, top - ROUND.before), poseOn(path, top), poseOn(path, top + ROUND.past)];",
+    "zamiana": "  const [p, m, q] = [poseOn(path, top - ROUND.before), poseOn(path, 0), poseOn(path, top + ROUND.past)];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "police-turn.ts:104 działanie 2",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  const brakes = (v * v) / (2 * BRAKE) + BRAKE_LAG * v;",
+    "zamiana": "  const brakes = (v * v) * (2 * BRAKE) + BRAKE_LAG * v;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "police-turn.ts:111 warunek",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "o.pass",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "police-turn.ts:118 argument",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  if (free(poseOn(path, fold), swing + SWING_ROOM) && open(Math.max(along, fold - NEAR), fold + NEAR)) return path;",
+    "zamiana": "  if (free(poseOn(path, 0), swing + SWING_ROOM) && open(Math.max(along, fold - NEAR), fold + NEAR)) return path;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "police-turn.ts:125 warunek",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "!open(along, s)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "police-turn.ts:129 warunek",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "!arc.every(([x, z]) => free({ x, z }, half.x + SIDE_ROOM) && off({ x, z }, LINE_ROOM))",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   }
+  ]
+ }
+}

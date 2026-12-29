@@ -1,0 +1,116 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "fa3869b096ef1db1e0d7098b3d31c85b27d18313",
+ "baseline": {
+  "files": 1,
+  "tests": 23,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "police-turn.ts:62 działanie 2",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) the same on a lane that runs east, and with a second one standing behind it: AssertionError: expected 0.46142578125 to be less than 0.000001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "fe8c3a1097e0f5bc"
+  },
+  {
+   "name": "równoważna: granica skanu łuku równa końcowi drogi",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "defca81d28b624af"
+  },
+  {
+   "name": "równoważna: stojący przesunięty o 1 s swojego ruchu (najwyżej 0 3 m)",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "9a8ed5d7433ae3e8"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "runda 2, po dopisaniu testów",
+  "mutacje": [
+   {
+    "nazwa": "police-turn.ts:62 działanie 2",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  const c = { x: q.x - (q.tx * BACK_ON) / 2, z: q.z - (q.tz * BACK_ON) / 2 };",
+    "zamiana": "  const c = { x: q.x - (q.tx / BACK_ON) / 2, z: q.z - (q.tz * BACK_ON) / 2 };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "równoważna: granica skanu łuku równa końcowi drogi",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  for (let s = along + STEP; s <= Math.min(path.length, along + ahead); s += STEP / 2) {",
+    "zamiana": "  for (let s = along + STEP; s < Math.min(path.length, along + ahead); s += STEP / 2) {",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "równoważna: stojący przesunięty o 1 s swojego ruchu (najwyżej 0 3 m)",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  const free = (p: { x: number; z: number }, room: number): boolean => !there.some((o) => meets(o, p, 0, room));",
+    "zamiana": "  const free = (p: { x: number; z: number }, room: number): boolean => !there.some((o) => meets(o, p, 1, room));",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   }
+  ]
+ }
+}

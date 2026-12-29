@@ -1,0 +1,146 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "fa3869b096ef1db1e0d7098b3d31c85b27d18313",
+ "baseline": {
+  "files": 1,
+  "tests": 23,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "police-turn.ts:62 działanie",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) the same on a lane that runs east, and with a second one standing behind it: AssertionError: expected 0.9375 to be less than 0.000001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "8e33a4017b4a62fb"
+  },
+  {
+   "name": "równoważna: skan łuku od pół metra za wozem (dalej i tak odcina `top - before < along`)",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "c44509c031937c78"
+  },
+  {
+   "name": "równoważna: punkt drogi dokładnie 1e-6 m przed cięciem",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "d205f10168f6684e"
+  },
+  {
+   "name": "równoważna: pas powrotny szukany 16 m za punktem  dalej niż 12 m nie leży",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "c2d298e692adcda3"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "runda 2, po dopisaniu testów",
+  "mutacje": [
+   {
+    "nazwa": "police-turn.ts:62 działanie",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  const c = { x: q.x - (q.tx * BACK_ON) / 2, z: q.z - (q.tz * BACK_ON) / 2 };",
+    "zamiana": "  const c = { x: q.x + (q.tx * BACK_ON) / 2, z: q.z - (q.tz * BACK_ON) / 2 };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "równoważna: skan łuku od pół metra za wozem (dalej i tak odcina `top - before < along`)",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  for (let s = along + STEP; s <= Math.min(path.length, along + ahead); s += STEP / 2) {",
+    "zamiana": "  for (let s = along - STEP; s <= Math.min(path.length, along + ahead); s += STEP / 2) {",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "równoważna: punkt drogi dokładnie 1e-6 m przed cięciem",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  const [there, back] = [kept((s) => s < at - 1e-6), kept((s) => s > to + 1e-6)];",
+    "zamiana": "  const [there, back] = [kept((s) => s <= at - 1e-6), kept((s) => s > to + 1e-6)];",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "równoważna: pas powrotny szukany 16 m za punktem  dalej niż 12 m nie leży",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "fold - s",
+    "zamiana": "0",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   }
+  ]
+ }
+}

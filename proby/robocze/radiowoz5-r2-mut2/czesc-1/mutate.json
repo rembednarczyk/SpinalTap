@@ -1,0 +1,146 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "fa3869b096ef1db1e0d7098b3d31c85b27d18313",
+ "baseline": {
+  "files": 1,
+  "tests": 23,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ROUND.cos -0.25",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "903b38f234c2e5c0"
+  },
+  {
+   "name": "police-turn.ts:125 argument",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-short.test.ts > somebody standing where a unit's way turns back at a point (G-2202) the same on a lane that runs east, and with a second one standing behind it: AssertionError: expected null to be 39.5 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "42aa342db0827c66"
+  },
+  {
+   "name": "równoważna: granica szukania pasa powrotnego równa końcowi",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "c6e7197facfca7d1"
+  },
+  {
+   "name": "równoważna: ostatnie miejsce dokładnie na drodze hamowania",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ],
+   "key": "8e1a2661d820f5b5"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "runda 2, po dopisaniu testów",
+  "mutacje": [
+   {
+    "nazwa": "ROUND.cos -0.25",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "const ROUND = { cos: -0.5, within: 4, before: 4, past: 5 } as const;",
+    "zamiana": "const ROUND = { cos: -0.25, within: 4, before: 4, past: 5 } as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "police-turn.ts:125 argument",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "    if (!open(along, s)) continue;",
+    "zamiana": "    if (!open(0, s)) continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "równoważna: granica szukania pasa powrotnego równa końcowi",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  for (let s = fold + STEP; s <= Math.min(path.length, fold + back + 2 * BACK_ON); s += STEP) {",
+    "zamiana": "  for (let s = fold + STEP; s < Math.min(path.length, fold + back + 2 * BACK_ON); s += STEP) {",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   },
+   {
+    "nazwa": "równoważna: ostatnie miejsce dokładnie na drodze hamowania",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": ">=",
+    "zamiana": ">",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts"
+    ]
+   }
+  ]
+ }
+}
