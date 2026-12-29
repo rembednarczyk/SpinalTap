@@ -17,7 +17,7 @@ import { PLASTER, arcadeFrontGeometry } from "./arcade-front-geometry";
 import { p2Outside } from "./p2-geometry";
 import { parkingOutside } from "./parking-geometry";
 import { roofPaving, roofPiece } from "./roof-geometry";
-import type { KitPart } from "./sliced-kit-mesh";
+import type { MeshPart } from "./sliced-mesh";
 import { deptakNightPiece, deptakNightStrings } from "./deptak-night-geometry";
 import { PAVING, plazaPiece } from "./plaza-geometry";
 
@@ -313,7 +313,7 @@ const addPiece = (sink: GeometrySink, data: CityKitData, p: AlchemiaPiece, { ste
 };
 
 /** Alchemia's three meshes as their parts in order, each writing into the sink it is given (built over frames, G-2265). */
-export type AlchemiaParts = Readonly<Record<keyof AlchemiaSinks, readonly KitPart[]>>;
+export type AlchemiaParts = Readonly<Record<keyof AlchemiaSinks, readonly MeshPart<GeometrySink>[]>>;
 
 /** Alchemia's parts from the simulation's pieces: a piece each, then what only the eye needs. */
 export const alchemiaParts = (data: CityKitData, pieces: readonly AlchemiaPiece[] = ALCHEMIA_PIECES): AlchemiaParts => {
@@ -321,9 +321,9 @@ export const alchemiaParts = (data: CityKitData, pieces: readonly AlchemiaPiece[
   // The storeys' slabs, drawn round-cornered with their strip of light (B4); the simulation's straight strips go.
   const slabs = pieces.filter((p) => tierSet().has(p) && isSlab(p)).map((p) => p.box);
   const shared: PieceContext = { steps, slabs };
-  const parts: Record<keyof AlchemiaSinks, KitPart[]> = { outside: [], inside: [], tiers: [] };
+  const parts: Record<keyof AlchemiaSinks, MeshPart<GeometrySink>[]> = { outside: [], inside: [], tiers: [] };
   for (const p of pieces) parts[tierSet().has(p) ? "tiers" : p.inside ? "inside" : "outside"].push((sink) => addPiece(sink, data, p, shared));
-  const own = (...adds: readonly ((sink: GeometrySink, data: CityKitData) => void)[]): KitPart[] => adds.map((add) => (sink) => add(sink, data));
+  const own = (...adds: readonly ((sink: GeometrySink, data: CityKitData) => void)[]): MeshPart<GeometrySink>[] => adds.map((add) => (sink) => add(sink, data));
   parts.outside.push(...own(frontFrame, arkadyGeometry, pavilionGeometry, parkingOutside, p2Outside, roofPaving));
   parts.tiers.push(...own(frontSignGeometry, deptakSignGeometry, deptakNightStrings, greenSlope, arcadeFrontGeometry));
   parts.inside.push(...own(foodhallGeometry, ceilingLights, escalatorGeometry), ...shopSignParts(data), ...own(venueSigns));
@@ -333,7 +333,7 @@ export const alchemiaParts = (data: CityKitData, pieces: readonly AlchemiaPiece[
 /** Alchemia's sinks, all of it at once. */
 export const alchemiaGeometry = (data: CityKitData, pieces: readonly AlchemiaPiece[] = ALCHEMIA_PIECES): AlchemiaSinks => {
   const parts = alchemiaParts(data, pieces);
-  const bake = (list: readonly KitPart[]): GeometrySink => {
+  const bake = (list: readonly MeshPart<GeometrySink>[]): GeometrySink => {
     const sink = new GeometrySink();
     for (const part of list) part(sink);
     return sink;

@@ -5,7 +5,8 @@ import type { ToonMaterials } from "../../npr/toon-material";
 import type { CityProps } from "../city-props";
 import { toWorld } from "../mapcity/prop-batch";
 import { bakeRoomDetail } from "../mapcity/room-detail-models";
-import { SlicedBake, packedToMesh } from "../mapcity/sliced-bake";
+import { MeshSink } from "../mesh-sink";
+import { SlicedMesh } from "./sliced-mesh";
 
 export interface GalleryDetailDeps {
   readonly scene: Scene;
@@ -24,12 +25,15 @@ export interface GalleryDetailDeps {
  * phone with their simpler models.
  */
 export class GalleryDetailView {
-  private mesh: Mesh | null = null;
   private seen: CityProps | null = null;
-  /** Its bake while it is under way. */
-  private job: SlicedBake | null = null;
+  /** Its mesh, made or under way. */
+  private bake: SlicedMesh<MeshSink> | null = null;
 
   constructor(private readonly deps: GalleryDetailDeps) {}
+
+  private get mesh(): Mesh | null {
+    return this.bake?.mesh ?? null;
+  }
 
   /** Its triangles (debug, tests). */
   get triangles(): number {
@@ -46,34 +50,23 @@ export class GalleryDetailView {
     if (this.mesh && this.mesh.isEnabled(false) !== on) this.mesh.setEnabled(on);
   }
 
-  /** Bakes it on until `stop()`, asked after each model; nothing before the props have loaded or once it is made. */
+  /** Bakes it on until `stop()`, asked after each model; nothing before the props have loaded. */
   prepare(stop: () => boolean): void {
     const props = this.deps.props();
     if (!props) return;
     if (props !== this.seen) {
       this.dispose();
       this.seen = props;
-      this.job = new SlicedBake(toWorld([...GALLERY_DETAIL, ...FRONT_SHOP_DETAIL], { x: 0, y: 0, z: 0 }).map((p) => (sink) => bakeRoomDetail(sink, props, p, this.deps.quality)));
+      const parts = toWorld([...GALLERY_DETAIL, ...FRONT_SHOP_DETAIL], { x: 0, y: 0, z: 0 }).map((p) => (sink: MeshSink) => bakeRoomDetail(sink, props, p, this.deps.quality));
+      this.bake = new SlicedMesh(this.deps.scene, "alchemia-goods", this.deps.materials.get("streetProp"), parts, () => new MeshSink());
     }
-    if (!this.job) return;
-    if (!this.job.ready) {
-      this.job.run(stop);
-      // The mesh of it in a frame of its own.
-      if (!this.job.ready || stop()) return;
-    }
-    const m = packedToMesh(this.deps.scene, "alchemia-goods", this.job.packed!);
-    this.job = null;
-    if (!m) return;
-    m.material = this.deps.materials.get("streetProp");
-    m.setEnabled(false);
-    this.mesh = m;
+    this.bake?.run(stop);
   }
 
-  /** Its mesh and its bake under way go; `prepare` starts anew. */
+  /** Its mesh, made or under way, goes; `prepare` starts anew. */
   dispose(): void {
-    this.mesh?.dispose(false, false);
-    this.mesh = null;
-    this.job = null;
+    this.bake?.dispose();
+    this.bake = null;
     this.seen = null;
   }
 }

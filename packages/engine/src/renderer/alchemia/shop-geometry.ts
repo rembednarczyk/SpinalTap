@@ -2,7 +2,7 @@ import type { Vec3 } from "@seki/core";
 import { ALL_SHOP_BUILDS, type AlchemiaBox, type AlchemiaPiece, type GalleryShopDef, type GalleryShopTrade, type ShopBuild, galleryShopCeiling, galleryShopFloor, galleryShopFrame, galleryShopHead } from "@seki/sim";
 import { type BoxFace, type CityKitData, type GeometrySink, hexRgb, swatchUv } from "../city-kit-data";
 import { neonText, neonWidth } from "./neon-letters";
-import type { KitPart } from "./sliced-kit-mesh";
+import type { MeshPart } from "./sliced-mesh";
 
 /*
  * The gallery's shops (ADR-0093 O2) and the front's (O5) on the city kit's texture, in Alchemia's inside mesh (no mesh or
@@ -179,7 +179,7 @@ const shopSign = (sink: GeometrySink, data: CityKitData, shop: ShopBuild["shop"]
 };
 
 /** The shops' names, a part of the inside each (all in one are the biggest of them by far, G-2265). */
-export const shopSignParts = (data: CityKitData): KitPart[] => ALL_SHOP_BUILDS.map(({ shop }) => (sink) => shopSign(sink, data, shop));
+export const shopSignParts = (data: CityKitData): MeshPart<GeometrySink>[] => ALL_SHOP_BUILDS.map(({ shop }) => (sink) => shopSign(sink, data, shop));
 
 /** All the shops' names. */
 export const shopSigns = (sink: GeometrySink, data: CityKitData): void => {

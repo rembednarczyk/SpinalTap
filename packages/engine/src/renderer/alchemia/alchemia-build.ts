@@ -1,7 +1,8 @@
 import type { Scene } from "../../babylon";
 import type { CityKit } from "../city-kit";
+import { GeometrySink } from "../city-kit-data";
 import { type AlchemiaParts, alchemiaParts } from "./alchemia-geometry";
-import { SlicedKitMesh } from "./sliced-kit-mesh";
+import { SlicedMesh } from "./sliced-mesh";
 
 /** Alchemia's meshes in the order they are built: what the street sees first. */
 const MESHES = [
@@ -13,7 +14,7 @@ const MESHES = [
 /** Alchemia's three meshes under way or made (G-2265): over the frames ahead of the eye, or what is left of them at once. */
 export class AlchemiaBuild {
   private kit: CityKit | null = null;
-  private meshes: Readonly<Record<keyof AlchemiaParts, SlicedKitMesh>> | null = null;
+  private meshes: Readonly<Record<keyof AlchemiaParts, SlicedMesh<GeometrySink>>> | null = null;
 
   constructor(private readonly scene: Scene) {}
 
@@ -31,7 +32,7 @@ export class AlchemiaBuild {
     this.dispose();
     this.kit = kit;
     const parts = alchemiaParts(kit.data);
-    const [outside, tiers, inside] = MESHES.map(([key, name]) => new SlicedKitMesh(this.scene, name, kit.material, parts[key]));
+    const [outside, tiers, inside] = MESHES.map(([key, name]) => new SlicedMesh(this.scene, name, kit.material, parts[key], () => new GeometrySink()));
     this.meshes = { outside: outside!, tiers: tiers!, inside: inside! };
   }
 

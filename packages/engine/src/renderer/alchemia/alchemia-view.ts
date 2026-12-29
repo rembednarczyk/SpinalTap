@@ -25,12 +25,13 @@ export const INSIDE_DRAW = 45;
 const INSIDE_HOLD = 5;
 
 /**
- * How far before it is drawn (m) the game builds Alchemia, in a slice of each frame (G-2265; all at once it took
- * some 400 ms of one frame): the outside before `ALCHEMIA_DRAW`, the inside after it, the shops' goods before the
- * inside is drawn. What is still missing when it is to be drawn is finished in that frame.
+ * How far before it is drawn (m) the game builds Alchemia, in a slice of each frame (G-2265; at once it took some
+ * 400 ms of one frame, its goods as much again): the outside, then the inside, from this before `ALCHEMIA_DRAW`, the
+ * shops' goods after them from this before the inside is drawn. All of it takes some 80 slices: over the 93 m from the
+ * south a car at 250 km/h has 80 frames at 60 a second. What is still missing when it is to be drawn is finished in that frame.
  */
-export const BUILD_AHEAD = 40;
-export const GOODS_AHEAD = 40;
+export const BUILD_AHEAD = 80;
+export const GOODS_AHEAD = 80;
 /** An eye that moved farther than this in a frame (m) jumped (the metro, a teleport): what it sees is built at once. */
 export const EYE_JUMP = 30;
 

@@ -1,15 +1,18 @@
 // @ts-expect-error The engine is typed for the browser; the test reads the files off disk.
 import { readFileSync } from "node:fs";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import { ALCHEMIA_CENTRE, ARKADY_CENTRE, FOODHALL } from "@seki/sim";
+import { ALCHEMIA_CENTRE, FRONT_SHOP_DETAIL, GALLERY_DETAIL } from "@seki/sim";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { MeshClass, Scene, VertexBuffer } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { alchemiaGeometry } from "../src/renderer/alchemia/alchemia-geometry";
-import { ALCHEMIA_DRAW, ALCHEMIA_LAMP_KEY, AlchemiaView, BUILD_AHEAD, EYE_JUMP, GOODS_AHEAD, INSIDE_DRAW } from "../src/renderer/alchemia/alchemia-view";
+import { ALCHEMIA_DRAW, ALCHEMIA_LAMP_KEY, AlchemiaView, BUILD_AHEAD, EYE_JUMP, FRONT_INSIDE_DRAW, GOODS_AHEAD } from "../src/renderer/alchemia/alchemia-view";
 import { CityKit } from "../src/renderer/city-kit";
-import { GeometrySink, parseCityKit } from "../src/renderer/city-kit-data";
+import { GeometrySink, type KitModel, parseCityKit } from "../src/renderer/city-kit-data";
 import { type CityProps, parseCityProps } from "../src/renderer/city-props";
+import { toWorld } from "../src/renderer/mapcity/prop-batch";
+import { bakeRoomDetail } from "../src/renderer/mapcity/room-detail-models";
+import { MeshSink } from "../src/renderer/mesh-sink";
 
 /**
  * Alchemia built over the frames of a game ahead of the eye (G-2265), not in one of some 400 ms: a slice of work a
@@ -22,10 +25,19 @@ describe("Alchemia built over frames (G-2265)", () => {
   let props: CityProps;
   beforeAll(() => {
     data = parseCityKit(buffer("city-kit.glb"));
-    props = parseCityProps(buffer("room-detail-galeria-props.glb"));
+    const files = parseCityProps(buffer("room-detail-galeria-props.glb"));
+    // A model put in place is work too: its vertices as the quads they would be.
+    class Counted extends Map<string, KitModel> {
+      override get(key: string): KitModel | undefined {
+        const m = super.get(key);
+        work += (m?.positions.length ?? 0) / 12;
+        return m;
+      }
+    }
+    props = { ...files, models: new Counted(files.models) };
   });
 
-  /** Work done so far: quads written and vertices sent to the card; the slice's clock counts it, not the machine's time. */
+  /** Work done so far: quads written, the goods' models put in place; the slice's clock counts it, not the machine's time. */
   let work = 0;
   /** Work a millisecond of the test's clock stands for: a slice of 8 is some 4000 quads. */
   const PER_MS = 500;
@@ -209,6 +221,40 @@ describe("Alchemia built over frames (G-2265)", () => {
     expect([view.stats.meshes, view.goods.shown]).toEqual([3, true]);
     view.dispose();
     expect([meshes().length, scene.geometries.length, materials.light(ALCHEMIA_LAMP_KEY)]).toEqual([0, geometries, undefined]);
+  });
+
+  it("bakes the shops' goods after the rest in slices, from their reach on, whole before the inside is drawn", () => {
+    count();
+    const { scene, view, frame, walkTo, meshes } = setup(true);
+    // The front's storeys' south wall is at z = -2 (`FRONT_BOX`): the goods' reach from it.
+    const reach = ALCHEMIA_CENTRE.z + 2 + FRONT_INSIDE_DRAW + GOODS_AHEAD;
+    walkTo(reach + 1);
+    settle(frame, reach + 1);
+    expect(meshes()).toHaveLength(3);
+    const frames: number[] = [];
+    while (!scene.getMeshByName("alchemia-goods")?.getTotalIndices()) {
+      frames.push(frame(reach - 1));
+      expect(frames.length).toBeLessThan(200);
+    }
+    expect(Math.max(...frames)).toBeLessThan(2 * SLICE * PER_MS);
+    expect(frames.length).toBeGreaterThan(10);
+    expect(view.goods.shown).toBe(false);
+    for (let d = reach - 1; d > 100; d -= EYE_JUMP - 1) expect(frame(d)).toBe(0);
+    expect(frame(100)).toBe(0);
+    expect(view.goods.shown).toBe(true);
+    // The same as all the models put into one sink.
+    const sink = new MeshSink();
+    for (const p of toWorld([...GALLERY_DETAIL, ...FRONT_SHOP_DETAIL], { x: 0, y: 0, z: 0 })) bakeRoomDetail(sink, props, p, "high");
+    const got = vertexData(scene.getMeshByName("alchemia-goods") as InstanceType<typeof MeshClass>);
+    for (const key of ["positions", "normals", "uvs", "colors"] as const) expect(same(got[key], Float32Array.from(sink[key])), key).toBe(true);
+    expect(same(got.indices, sink.indices)).toBe(true);
+  });
+
+  it("makes no mesh of goods the props files have no models of", () => {
+    const { view, box, frame, meshes } = setup();
+    box.props = { ...props, models: new Map() };
+    frame(0);
+    expect([meshes().length, view.goods.shown]).toEqual([3, false]);
   });
 
   it("starts anew on a new kit", () => {

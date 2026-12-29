@@ -1,16 +1,25 @@
 import { type Material, type Mesh, MeshClass, type Scene, VertexBuffer } from "../../babylon";
-import { GeometrySink } from "../city-kit-data";
 
 /**
- * A mesh on the city kit's material made over frames (G-2265), as the street furniture's `SlicedBake`:
+ * One of Alchemia's meshes made over frames (G-2265), as the street furniture's blocks are by `SlicedBake`:
  * its parts write into small sinks, each packed into typed arrays once full, and the packed mesh goes to
  * the card one kind of vertex data at a time. `step` is one such piece of work, so whoever runs it can
  * stop after any of them; the mesh stays off, and is not `mesh` yet, until the last. The same vertices,
  * in the same order, as all the parts written into one sink.
  */
 
+/** What a part is written into: the city kit's `GeometrySink` or the props' `MeshSink`. */
+export interface PartSink {
+  readonly positions: number[];
+  readonly normals: number[];
+  readonly uvs: number[];
+  readonly colors: number[];
+  readonly indices: number[];
+  readonly vertexCount: number;
+}
+
 /** A part of the mesh, written into the sink it is given (its indices from that sink's start). */
-export type KitPart = (sink: GeometrySink) => void;
+export type MeshPart<S extends PartSink> = (sink: S) => void;
 
 /** Vertices a sink is packed at. */
 const CHUNK = 4096;
@@ -25,9 +34,9 @@ const KINDS = [
 type Key = (typeof KINDS)[number]["key"];
 type Chunk = Readonly<Record<Key, Float32Array>> & { readonly indices: Uint32Array };
 
-export class SlicedKitMesh {
+export class SlicedMesh<S extends PartSink> {
   private next = 0;
-  private sink = new GeometrySink();
+  private sink: S;
   private chunks: Chunk[] = [];
   private vertices = 0;
   private indices = 0;
@@ -40,10 +49,13 @@ export class SlicedKitMesh {
     private readonly scene: Scene,
     private readonly name: string,
     private readonly material: Material,
-    private readonly parts: readonly KitPart[],
-  ) {}
+    private readonly parts: readonly MeshPart<S>[],
+    private readonly newSink: () => S,
+  ) {
+    this.sink = newSink();
+  }
 
-  /** The mesh once it is whole; null before. */
+  /** The mesh once it is whole; null before, and when its parts drew nothing. */
   get mesh(): Mesh | null {
     return this.done ? this.made : null;
   }
@@ -61,6 +73,9 @@ export class SlicedKitMesh {
     if (this.next < this.parts.length) {
       this.parts[this.next++]!(this.sink);
       if (this.sink.vertexCount >= CHUNK || this.next === this.parts.length) this.pack();
+    } else if (this.indices === 0) {
+      // Nothing to draw: no mesh.
+      this.done = true;
     } else if (this.kinds < KINDS.length) {
       // The positions first: with them the mesh has its bounds.
       const { key, kind, size } = KINDS[this.kinds++]!;
@@ -90,7 +105,7 @@ export class SlicedKitMesh {
     this.chunks.push({ positions: Float32Array.from(s.positions), normals: Float32Array.from(s.normals), uvs: Float32Array.from(s.uvs), colors: Float32Array.from(s.colors), indices });
     this.vertices += s.vertexCount;
     this.indices += indices.length;
-    this.sink = new GeometrySink();
+    this.sink = this.newSink();
   }
 
   private join<T extends Float32Array | Uint32Array>(key: Key | "indices", out: T): T {
