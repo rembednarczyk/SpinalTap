@@ -1,4 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { PLATE_MARK, plateMark } from "../src/npr/super-skin";
+import { PANE_MARK, SUPER_MARK } from "../src/npr/toon-panes";
 import { WORN_MARK, WORN_TOP, muralMark } from "../src/npr/worn-mark";
 import { planFarSolids, planNearFrames } from "../src/renderer/mapcity/cell-plan";
 import { designOf } from "../src/renderer/mapcity/facade2077/assigned";
@@ -57,5 +59,27 @@ describe("the marks on the whole city", () => {
     if (name !== "far") expect(at.length).toBeGreaterThan(3);
     else expect(at).toEqual([]);
     for (const i of at) expect(Math.hypot(s.positions[3 * i]! - 324, s.positions[3 * i + 2]! + 72.6), `${s.positions[3 * i]} ${s.positions[3 * i + 2]}`).toBeLessThan(4);
+  });
+
+  it.each(["near", "phone"])("are one row of plates to a triangle of a superstructure, on the superstructures alone: %s", (name) => {
+    const s = sinks[name]!;
+    const plated = (i: number): boolean => Math.abs(s.colors[4 * i + 3]! - SUPER_MARK) < 0.05 && s.uvs2[2 * i]! > 0.25 && s.uvs2[2 * i]! < 0.75 && s.uvs2[2 * i + 1]! < PANE_MARK;
+    const torn: string[] = [];
+    let [plates, gear] = [0, 0];
+    for (let t = 0; t < s.indices.length; t += 3) {
+      const at = [s.indices[t]!, s.indices[t + 1]!, s.indices[t + 2]!];
+      if (!at.some(plated)) continue;
+      plates++;
+      const marks = at.map((i) => s.uvs2[2 * i]!);
+      const code = (marks[0]! - PLATE_MARK.from) / PLATE_MARK.step;
+      if (code > PLATE_MARK.gear - 0.5) gear++;
+      if (!at.every(plated) || new Set(marks).size > 1 || Math.abs(code - Math.round(code)) > 0.05) torn.push(marks.join());
+      // The row told is over the triangle's own highest corner, or there is none.
+      const top = Math.round(code) % PLATE_MARK.gear;
+      if (marks[0]! !== Math.fround(plateMark()) && top < PLATE_MARK.gear - 1 && Math.max(...at.map((i) => s.uvs[2 * i + 1]!)) > top * 1.7 + 0.01) torn.push(`${top}`);
+    }
+    expect(torn).toEqual([]);
+    expect(plates).toBeGreaterThan(name === "near" ? 200 : 100);
+    expect(gear).toBeGreaterThan(10);
   });
 });

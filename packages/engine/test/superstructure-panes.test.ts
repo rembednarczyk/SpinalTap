@@ -1,6 +1,7 @@
 import { mulberry32 } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { FACADE_GLSL } from "../src/npr/toon-city";
+import { SUPER_SKIN, plateMark } from "../src/npr/super-skin";
 import { GREEN_STEP, PANES, PANES_GLSL, PANE_LOOK, PANE_MARK, PANE_ROOM, PANE_SHAPE, PANE_STEP, type PaneCode, SUPER_MARK, paneMeta } from "../src/npr/toon-panes";
 import { ROOMS, ROOMS_GLSL, ROOM_LOOK } from "../src/npr/toon-rooms";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
@@ -42,7 +43,7 @@ const runsOf = (wide: number, on: (x: number) => boolean, by = 0.02): (readonly 
 
 describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
   it("is in the full look's fronts alone: neither today's program nor the rooms' of the facades has it", () => {
-    for (const defines of [["FACADE"], ["FACADE", "DETAIL", ROOMS]]) expect(preprocess(TOON_FRAGMENT, defines)).not.toMatch(/superPane|plated|pane2077/);
+    for (const defines of [["FACADE"], ["FACADE", "DETAIL", ROOMS]]) expect(preprocess(TOON_FRAGMENT, defines)).not.toMatch(/superPane|superSkin|pane2077/);
     expect(preprocess(TOON_FRAGMENT, ["FACADE", PANES])).toMatch(/superPane\(/);
     // On its own it brings the facades' room with it, the one source of the rays and the homes.
     expect(preprocess(TOON_FRAGMENT, ["FACADE", PANES])).toMatch(/vec2 roomHit\(/);
@@ -341,7 +342,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     for (const y of [0.885, 0.99]) expect(at({ rail: true }, 0.24, y)).toBeCloseTo(at({}, 0.24, y), 2);
   });
 
-  it("has a capsule 1.7 m deep, a greenhouse 5.3 deep and 4.7 high, three tenths of the lamps by day, a hall's people a metre and a half apart", () => {
+  it("has a capsule 1.7 m deep, a greenhouse 5.3 deep and 4.7 high, a tenth of the lamps by day, a hall's people a metre and a half apart", () => {
     const light = [1, 1, 1];
     /** A ray that goes a metre aside for a metre in, from `off` before the side wall. */
     const capsule = (off: number) => glsl.call("capsuleRoom", [[4 - off, 0.75], [1, 0], [4, 2.2], light, 3, 0.002, 4]).value as number[];
@@ -355,10 +356,19 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const vault = green(3);
     expect(far(green(0.72), vault)).toBeLessThan(0.002);
     expect(far(green(0.67), vault)).toBeGreaterThan(0.005);
-    // Far off by day a pane is a flat light: three tenths of its lamp over the sky's grey.
+    // Far off by day a pane is a flat light: a tenth of its lamp over the sky's grey.
     const r = 1.2 / HOME.high;
-    const flat = (0.03 + 0.14 * r * r) * 1.8 * 0.7 + (0.62 + 0.33 * r) * 0.3;
+    const flat = ((0.03 + 0.14 * r * r) * 2.6 * 0.9 + (0.62 + 0.33 * r) * 0.1) * 0.97;
     expect(seen(HOME, [0.3, 1.2], { eye: [0.3, 1.2, 120], night: 0 })[0]!).toBeCloseTo(flat, 2);
+    // The glass of a wall is a little blue by day, or it was grey: a tenth more of blue and three hundredths less of red. By night it is its lamp's.
+    const noon = seen(HOME, [0.3, 1.2], { eye: [0.3, 1.2, 120], night: 0 });
+    expect(noon[1]!).toBeCloseTo((0.034 + 0.156 * r * r) * 2.6 * 0.9 + (0.62 + 0.33 * r) * 0.1 * LAMP[1], 2);
+    expect(noon[2]!).toBeCloseTo(((0.055 + 0.225 * r * r) * 2.6 * 0.9 + (0.62 + 0.33 * r) * 0.1 * LAMP[2]) * 1.1, 2);
+    // Not a greenhouse's, which has its sky, nor any by night.
+    const vaulted = seen({ ...HOME, room: "green", left: 2.1, right: 3.5, under: 0, behind: 0.6 }, [0.3, 1.2], { eye: [0.3, 1.2, 120], night: 0 });
+    expect(vaulted[2]!).toBeCloseTo(noon[2]! / 1.1, 3);
+    expect(vaulted[0]!).toBeCloseTo(noon[0]! / 0.97, 3);
+    seen(HOME, [0.3, 1.2], { eye: [0.3, 1.2, 120] }).forEach((x, k) => expect(x).toBeCloseTo((0.62 + 0.33 * r) * LAMP[k]!, 2));
     // A place each metre and a half, two in five of them taken; a person may reach a hand into the next one, not its middle.
     let taken = 0;
     for (let id = 0; id < 10; id++) for (let n = 0; n < 30; n++) {
@@ -738,35 +748,20 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     expect(depth(1.1)).toBeCloseTo(depth(0), 2);
   });
 
-  it("plates the walls: seams a metre and fifteen apart, a tone to a plate, and the plain wall's light on the whole", () => {
-    const [wide, high, seam] = [1.15, 1.7, 0.014];
-    const k = (x: number, y: number, dist = 2): number => glsl.call("plated", [[x, y], dist]).value as number;
+  it("plates the walls: seams a metre and fifteen apart, whole tones and rust between them, and an even wall from afar", () => {
+    const [wide, high, seam] = SUPER_SKIN.plate;
+    const paint = [0.24, 0.27, 0.4];
+    const k = (x: number, y: number, dist = 2, top = 31): number => luma(glsl.call("superSkin", [paint, [x, y], [plateMark(top), 0.3], dist, 1]).value as number[]) / luma(paint);
     const y = high * 10 + 0.8;
     for (const n of [2, 5, 9]) {
-      expect(k(n * wide, y)).toBeLessThan(0.6);
-      expect(k(n * wide + seam * 2.2, y)).toBeGreaterThan(0.85);
-      expect(k(n * wide + 0.012, y, 1)).toBeLessThan(0.6);
+      expect(k(n * wide, y)).toBeLessThan(0.75 * k(n * wide + seam * 2.2, y));
       // The next row is laid half a plate off.
-      expect(k(n * wide, y + high)).toBeGreaterThan(0.85);
-      expect(k((n + 0.5) * wide, y + high)).toBeLessThan(0.6);
+      expect(k((n + 0.5) * wide, y + high)).toBeLessThan(0.75 * k((n + 0.5) * wide + seam * 2.2, y + high));
     }
-    // Rivets down both sides of a seam, every 28 cm, 7.5 cm off it and three and a half across.
-    const [stud, plain] = [high * 10 + 0.283 * 2.5, high * 10 + 0.283 * 3];
-    for (const s of [-1, 1]) {
-      const by = (v: number, off: number) => k(5 * wide + s * off, v);
-      expect(by(stud, 0.075) / by(plain, 0.075)).toBeGreaterThan(1.25);
-      expect(by(stud + 0.283, 0.075) / by(plain, 0.075)).toBeGreaterThan(1.25);
-      const across = Array.from({ length: 60 }, (_, i) => by(stud, 0.045 + i * 0.001)).filter((x) => x > 1.2 * by(plain, 0.075)).length;
-      expect(across).toBeGreaterThan(26);
-      expect(across).toBeLessThan(42);
-    }
-    let sum = 0;
-    for (let i = 0; i < 4000; i++) sum += k(i * 0.0137, i * 0.0091);
-    expect(sum / 4000).toBeGreaterThan(0.94);
-    expect(sum / 4000).toBeLessThan(1.04);
-    // From afar an even wall: no seam finer than a pixel to flicker.
-    const afar = Array.from({ length: 60 }, (_, i) => k(i * 0.071, y, 400));
+    const afar = Array.from({ length: 60 }, (_, i) => k(i * 0.071, y, 700));
     expect(Math.max(...afar) - Math.min(...afar)).toBeLessThan(0.05);
+    // What is marked as no wall of plates is as it was.
+    expect(glsl.call("superSkin", [paint, [2, y], [0, 0.3], 2, 1]).value).toEqual(paint);
   });
 
   it("goes through the program: a pane shows its room, a wall's plates its seams, and today's lit face stays as it is", () => {
@@ -775,8 +770,8 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const flags = ["FACADE", "UV1", "UV2", "VERTEXCOLOR", "DRESS_FLAGS"];
     expect(luma(toonPixel({ defines: [...flags, PANES], with: pane }))).toBeGreaterThan(0.25);
     for (const more of [[ROOMS], ["DUSK"], ["DUSK", ROOMS]]) expect(far(toonPixel({ defines: [...flags, ...more, PANES], with: { ...pane, duskNow: [1, 0, 0, 0] } }), toonPixel({ defines: [...flags, PANES], with: pane })), more.join()).toBeLessThan(0.05);
-    const wall = (x: number, defines: string[]) => luma(toonPixel({ defines, with: { vUV: [x, 17.8], vUV2: [0.5, 0.3], vColor: [0.5, 0.5, 0.5, SUPER_MARK] } }));
-    const wide = PANE_LOOK.plate[0];
+    const wall = (x: number, defines: string[]) => luma(toonPixel({ defines, with: { vUV: [x, 17.8], vUV2: [plateMark(), 0.3], vColor: [0.5, 0.5, 0.5, SUPER_MARK] } }));
+    const wide = SUPER_SKIN.plate[0];
     expect(wall(3 * wide, [...flags, PANES])).toBeLessThan(wall(3.4 * wide, [...flags, PANES]) * 0.75);
     expect(wall(3 * wide, flags)).toBeCloseTo(wall(3.4 * wide, flags), 6);
     // What is lit and no pane, a neon's line or a lamp, is painted as without the panes.
