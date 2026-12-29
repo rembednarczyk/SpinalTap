@@ -6320,14 +6320,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - 29.12, #2190: biodra po ponownym obudzeniu do 70 cm w klatce przed zmianą, do 7,8 cm po niej (pomiar autora); test lying-jump pilnuje 7,5 cm na swojej obsadzie.
 
-### G-2248 Część testów na GitHubie kończy się tuż przed limitem 20 minut
-- Ważność: S3 · Zasięg: CI, część 6 z 8 (packages/engine/test/arm-clip.test.ts 377-643 s w jednym pliku)
-- Opis: 29.12: #2189 przerwany po 20 min 18 s, brakowało 3 z 257 plików; ten sam zestaw na main trwał 18,5 min, zwykle 9-15. Maszyny GitHuba różnią się ok. 1,6 raza. Podzielić arm-clip na kilka plików i skrócić go bez utraty przypadków; sprawdzić, czy najdłuższe pliki startują pierwsze.
-- Status: potwierdzone
-- Pakiet właściciela: tools, packages/engine
-- Test przyjęcia: najdłuższy plik testów najwyżej 180 s na GitHubie, żadna część ponad 15 min na wolnej maszynie
-- 29.12: kontrola #2189 ustaliła, że brakowało jednego pliku, traffic-junction-drive.test.ts (207 s na main), nie trzech.
-
 ### G-2249 Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
 - Ważność: S3 · Zasięg: marsz i jazda po Krakowskim, najdłuższe klatki po #2189 (201 ms pracy na maszynie bez karty)
 - Opis: Po #2189 najdłuższą klatkę daje tworzenie kilku postaci naraz (buildCivilian, buildGanger, skinCharacter): rozłożyć na klatki. Zostają też bufory mebli ulic 381 MB. Bez testu: zapas miejsc w FleetBuffers liczony z największego auta (z średniego tylko częstszy układ od nowa).
