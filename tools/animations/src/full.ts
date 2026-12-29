@@ -3,7 +3,7 @@ import { join } from "node:path";
 import * as THREE from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { type Quat, type TorsoPoints, inv, mul, torsoAxes } from "./body-math.ts";
-import { FULL_BONES, FULL_NODES, type FullBone, type FullClip, type HandAt, type Vec, footPoints, fullClipsModule, holdOf, inTorso, lowestOf, packFrames, restOf } from "./full-math.ts";
+import { FULL_BONES, FULL_NODES, type FullBone, type FullClip, type HandAt, type Vec, footPoints, fullClipsModule, holdOf, inTorso, lowestOf, packFrames, restOf, steadyHold } from "./full-math.ts";
 
 /*
  * `node tools/animations/src/full.ts <dir>`: the table of every bone's turns (`full-math.ts`) of the clips of `FULL`, the
@@ -62,11 +62,12 @@ const clipOf = (src: Source): FullClip => {
     (["Left", "Right"] as const).forEach((s, i) => hands[i]!.push({ elbow: at(`${s}ForeArm`), wrist: at(`${s}Hand`), knuckle: at(`${s}HandMiddle1`) }));
   }
   const m = (v: Vec): Vec => [v[0] / 100, v[1] / 100, v[2] / 100];
-  const holds = Array.from({ length: frames }, (_, f) => hands.map((h) => {
+  const [left, right] = hands.map((h) => steadyHold(Array.from({ length: frames }, (_, f) => {
     const [a, b] = [h[Math.max(0, f - 1)]!, h[Math.min(frames - 1, f + 1)]!];
     const speed = (dist(m(a.wrist), m(b.wrist)) * (frames / cycle)) / Math.max(1, Math.min(frames - 1, f + 1) - Math.max(0, f - 1));
-    return Math.round(100 * holdOf({ elbow: m(h[f]!.elbow), wrist: m(h[f]!.wrist), knuckle: m(h[f]!.knuckle), speed }));
-  })).flat();
+    return 100 * holdOf({ elbow: m(h[f]!.elbow), wrist: m(h[f]!.wrist), knuckle: m(h[f]!.knuckle), speed });
+  }))) as [number[], number[]];
+  const holds = left.flatMap((v, f) => [Math.round(v), Math.round(right[f]!)]);
   return { frames, turns: packFrames(turns), low: low.map((v) => Math.round(v * 1000)), ...(holds.some((v) => v > 50) ? { holds } : {}) };
 };
 

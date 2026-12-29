@@ -32,6 +32,8 @@ const swing = (a: Vector3, b: Vector3): Quaternion => Quaternion.FromUnitVectors
 const D = 180 / Math.PI;
 /** A boot of the clip's under this stands on the ground (cm); the model's leg (m). */
 const [BALL, LEG] = [1, 0.82];
+/** One out cold near the followed figure is on her shoulder (m). */
+const APART = 10;
 const apart = (a: Quaternion, b: Quaternion): number => 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(a, b)))) * D;
 const pct = (a: readonly number[], k: number): number => { const s = [...a].sort((x, y) => x - y); return s.length ? Math.round(s[Math.min(s.length - 1, Math.floor(k * s.length))]! * 10) / 10 : 0; };
 /** The bones' own turns in the file, by name. */
@@ -56,7 +58,7 @@ it("porownaj", { timeout: 900_000 }, async () => {
     const stage = fingerStage(() => 1 as Id);
     for (const [i, take] of TAKES.entries()) {
       const id = (i + 1) as Id;
-      stage.views.spawn(id, (preset ? { kind: "npc", preset } : { kind: "heroine" }) as never, STAND);
+      stage.views.spawn(id, (preset ? { kind: "npc", preset } : { kind: "heroine" }) as never, { ...STAND, position: { x: id * APART, y: 0, z: 0 } });
       stage.views.setAppearance(id, take.fists ? FISTS : UNARMED);
     }
     await stage.ready();
@@ -77,8 +79,8 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
   const step = (t: number, dt = 1 / 30): void => {
     const doing = take.doing(t);
     z += (doing.speed ?? 0) * dt;
-    stage.cam.set(0, 1.6, z - 4);
-    stage.views.move(id, { ...STAND, position: { x: 0, y: 0, z }, ...doing } as Transform);
+    stage.cam.set(id * APART, 1.6, z - 4);
+    stage.views.move(id, { ...STAND, position: { x: id * APART, y: 0, z }, ...doing } as Transform);
     const at = performance.now();
     stage.views.update(dt);
     cost += performance.now() - at;
@@ -140,7 +142,7 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
     }
     if (i % 3 === 0) { const r = arms.read(); for (const k of ["hand", "fore"] as const) for (const x of r[k]) deep[k] = Math.max(deep[k], x.depth * 1000); }
     // The palms against the ground, the wrists' bend, and the lowest points of the hands and the boots.
-    const low = (names: RegExp, part?: readonly [string, "L" | "R"]): number => lowest(meshes, names, part);
+    const low = (names: RegExp, part?: readonly [string, "L" | "R"]): [number, number, number] => lowest(meshes, names, part);
     rows.push({ t, clip: s?.t ?? null, low: of?.low.map((v) => Math.round(v * LEG * 1000) / 10), hips: Math.round(bone("C_Hips").computeWorldMatrix(true).getTranslation().y * 1000) / 10, holds: of?.holds, want: of && s ? (["handL", "handR"] as const).map((b) => tilt(s.frame.chest.multiply(of.turns[BONE[b]]!).multiply(fit.get(b)!))) : null, palm: (["handL", "handR"] as const).map((b) => tilt(turns[BONE[b]]!)), wrist: (["L", "R"] as const).map((k) => bend(bone(`${k}_LowerArm`), bone(`${k}_Hand`), bone(`${k}_Middle1`))), hands: (["L", "R"] as const).map((k) => low(/./, ["hand", k])), feet: (["L", "R"] as const).map((k) => low(/./, ["foot", k])) });
   }
   return { kosci: Object.fromEntries(FULL_BONES.map((b) => [b, [pct(off[b], 0.5), pct(off[b], 0.9), pct(off[b], 1)]])), skok: Math.round(jump * 10) / 10, skokGdzie: jumpAt, skokOryginalu: Math.round(jumpWant * 10) / 10, slizg: [pct(slides, 0.5), pct(slides, 0.9), pct(slides, 1)], us: Math.round((cost / frames) * 1000), deep, rows };
