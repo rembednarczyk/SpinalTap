@@ -2,16 +2,6 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
-### G-2042 Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
-- Ważność: S2 · Zasięg: telefon użytkownika, jakość high, Rynek 20:00: obrót postaci od Trybunału w stronę Bramy Krakowskiej
-- Opis: Pomiar użytkownika 23.12 (?quality=high&tlum=panel&tekstury=ktx2): najdłuższa klatka 850 ms w oknie 952 klatek o średniej 31,5 ms. Kawałki miasta wczytują się według odległości od kamery (cell-stream.ts), a kierunek patrzenia nie ma na nie wpływu, więc podejrzenie pada na pierwsze rysowanie siatek i materiałów, których kamera na starcie nie widziała: ładowanie do karty graficznej albo kompilacja. Rozgrzewka startu (start-prep.ts) rysuje klatki tylko z jednego kierunku. Przyczyna niepotwierdzona. Pokrewne: G-793 (zmiana dzielnicy). Test przyjęcia: pełny obrót na Rynku zaraz po starcie bez klatki ponad 100 ms na telefonie, a w teście silnika brak nowych kompilacji i buforów przy obrocie.
-- Status: naprawione (29.12, 2189 scalony); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine (renderer)
-- Próba ?tlum= przenosi postać na Rynek dopiero po starcie gry (crowd-trial.ts), więc rozgrzewka startu odbyła się w innym miejscu; w zwykłej grze zacięcie może być mniejsze albo wypaść gdzie indziej. Do sprawdzenia także dojście na Rynek pieszo i szybka podróż.
-- Pomiar 23.12 ze 128 osobami próby: klatka 468 ms przy nieruchomej kamerze (użytkownik potwierdza), więc sam obrót nie tłumaczy wszystkich zacięć. W wariantach bez tłumu, z 46 osobami i z KTX2 najdłuższa klatka w oknie to 52, 65 i 54 ms, z dzisiejszym tłumem 141 ms.
-- Telefon 24.12: trzy klatki 144-219 ms bez nowych programów, buforów i tekstur; w dwóch dłuższych ponad 120 ms leży poza krokiem i rysowaniem (ADR-0079).
-- Analiza 24.12: na maszynie pełne odśmiecanie sterty (1,2-1,8 GB) daje parę długich klatek bez obiektów GL; kierunek: mniej alokacji (sprężyny) i mniejsza sterta (geometria miasta w zwykłych tablicach). Zacięcia przy pierwszym obrocie to nie wyjaśnia.
-
 ### G-2020 Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - Ważność: S3 · Zasięg: postacie na kaito.vrm przy kopnięciu, dziś głównie napastnicy
 - Opis: Zauważone przez autora E0 (#2027) 22.12 po scaleniu klipów 4b2a, na zrzutach kopnięcia. Przyczyny nie badano; podobny szary krok w nowych spodniach Seki brał się z wnętrza siatki widocznego przy szerokim rozstawie nóg. Do sprawdzenia przed E8a.

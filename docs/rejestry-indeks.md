@@ -10,8 +10,7 @@ Glitche w naprawie i w PR (3):
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 
-Glitche S1–S2 zgłoszone i potwierdzone (2):
-- G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
+Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
 
 Backlog „Następne”:
@@ -101,7 +100,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (958: ID · ważność · status · pakiet · tytuł)
+## Glitche (959: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -958,7 +957,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2039 · S3 · zgłoszone · packages/engine · Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
 - G-2040 · S4 · zgłoszone · packages/engine · Test pamięci tekstur i limity ADR-0076 liczą mipmapy, których gra nie tworzy
 - G-2041 · S4 · zgłoszone · packages/engine · Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
-- G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
+- G-2042 · S2 · częściowo · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
 - G-2053 · S4 · częściowo · tools/test-time, packages/sim (testy) · Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
 - G-2054 · S3 · zgłoszone · packages/engine/src/renderer/clips · Klip postoju idleM3 zgina postać i odwraca głowę
 - G-2055 · S3 · zgłoszone · packages/engine/src/renderer/clips · Ogłuszenie bez ciosu w toku szarpie stawami
@@ -1060,6 +1059,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2247 · S4 · zgłoszone · packages/engine · Ogłuszony znowu tuż po obudzeniu przeskakuje przy drugim obudzeniu
 - G-2248 · S3 · potwierdzone · tools, packages/engine · Część testów na GitHubie kończy się tuż przed limitem 20 minut
 - G-2249 · S3 · potwierdzone · packages/engine · Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
+- G-2250 · S4 · potwierdzone · packages/engine · Długa spódnica i laska Ume wracają, gdy wstająca jest jeszcze na czworakach
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
