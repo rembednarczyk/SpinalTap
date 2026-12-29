@@ -1,0 +1,59 @@
+{
+ "opis": "Dłonie zabitego, który osuwa się jak ogłuszony, i zabitego w chwycie (G-2193). Zasada wspólna z reka-lezacego.json.",
+ "testy": [
+  "packages/engine/test/dead-hands.test.ts",
+  "packages/engine/test/lying-hands.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "ciało zabitego na stojąco po odłożeniu też podnosi ręce",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "!fell.has(rig) && ",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dead-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "widok nie mówi, że zabity na stojąco jest podnoszony",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "        keepHands(v.rig);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dead-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zabici zostają z rękami w ziemi",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "poseDown(v.rig, dt);",
+   "zamiana": "poseDown(v.rig, t.dead ? -1 : dt);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dead-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "niesiony do końca z całym podniesieniem",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "w * (1 - rig.carried)",
+   "zamiana": "w",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bark pochylonego liczony jak wyprostowanego",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "(at.y - down)",
+   "zamiana": "at.y",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dead-hands.test.ts"
+   ]
+  }
+ ]
+}

@@ -98,6 +98,30 @@ describe("a hand comes up as it is held (G-2193)", () => {
   });
 });
 
+describe("picked up knocked out (G-2193)", () => {
+  it("a hand in the ground is let go of as she swings him up: half of the way up at half of it, none of it on her shoulder", async () => {
+    const d = await out("goro");
+    const { armL, armR, elbowL, elbowR } = d.rig;
+    for (const arm of [armL, armR]) setTurn(arm, rotationOf(arm).multiply(Quaternion.RotationAxis(Vector3.Right(), -0.2)));
+    const nodes = [armL, armR, elbowL, elbowR];
+    const [pose, read] = [nodes.map((n) => rotationOf(n).clone()), handsOf(d)];
+    const at = (carried: number): [number, number] => {
+      nodes.forEach((n, i) => setTurn(n, pose[i]!));
+      d.rig.carried = carried;
+      handsOverGround(d.rig, 1 / 30);
+      s.stage.views.models.of(d.rig)!.retarget.update();
+      return read();
+    };
+    const [lying, half, late, up] = [at(0), at(0.5), at(0.98), at(1)];
+    s.leave(d);
+    for (const k of [0, 1] as const) {
+      expect(up[k], "deep enough to tell").toBeLessThan(-0.03);
+      expect((half[k] - up[k]) / (lying[k] - up[k])).toBeCloseTo(0.5, 1);
+      expect(late[k] - up[k]).toBeLessThan(0.003);
+    }
+  });
+});
+
 describe("whose hands are left as they are (G-2193)", () => {
   /** Whether the arms are turned from how they are. */
   const turned = (d: Dressed): boolean => {

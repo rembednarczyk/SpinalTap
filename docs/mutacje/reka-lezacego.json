@@ -77,16 +77,6 @@
    ]
   },
   {
-   "nazwa": "zabity też podnosi ręce",
-   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
-   "tekst": "const on = alive && (",
-   "zamiana": "const on = (",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/lying-hands.test.ts"
-   ]
-  },
-  {
    "nazwa": "drugie powalenie bez podniesienia",
    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
    "tekst": " || downAgain(rig)",
@@ -127,19 +117,9 @@
    ]
   },
   {
-   "nazwa": "widok nie mówi, że zabity",
-   "plik": "packages/engine/src/renderer/character-views.ts",
-   "tekst": "poseDown(v.rig, dt, !t.dead);",
-   "zamiana": "poseDown(v.rig, dt, true);",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/lying-hands.test.ts"
-   ]
-  },
-  {
    "nazwa": "bez podniesienia",
    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
-   "tekst": "  handsOverGround(rig, dt, alive);\n",
+   "tekst": "  handsOverGround(rig, dt);\n",
    "zamiana": "",
    "oczekiwanie": "pada",
    "testy": [

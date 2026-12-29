@@ -64,3 +64,79 @@ describe("the hands of one dead down the knockout's way (G-2193)", () => {
     }
   });
 });
+
+/** Shot from the front on its feet, lying: the death clip's fall. */
+const shot = async (cast: string): Promise<Dressed> => {
+  const d = await figure(cast);
+  const { x, z } = d.rig.root.position;
+  noteHit(d.rig, { x, y: 1.2, z: z + 0.3 }, false);
+  s.go(d, DEAD, 75);
+  return d;
+};
+/** Carried off on her shoulder and put down again; how high the hands were in the last frame on it. */
+const carriedAndPutDown = async (d: Dressed): Promise<number> => {
+  s.stage.views.spawn(HER, { kind: "heroine" }, STAND);
+  await s.stage.ready();
+  s.go(d, DEAD, 30);
+  const high = Math.min(...handsOf(d)());
+  s.stage.views.despawn(HER, false);
+  s.go(d, DEAD, 45);
+  return high;
+};
+
+describe("where the hands of the dead are left (G-2193)", () => {
+  it.each(["sabu", "goro"])("%s, killed lying: they stay where they lay, to a millimetre", async (cast) => {
+    const d = await killed(cast, "killed lying");
+    const read = handsOf(d);
+    const was = read();
+    for (let i = 0; i < 30; i++) {
+      s.go(d, DEAD, 1);
+      read().forEach((y, k) => expect(Math.abs(y - was[k]!)).toBeLessThan(0.001));
+    }
+    s.leave(d);
+  });
+
+  it("killed lying where the ground is higher: as high over it as on the flat", async () => {
+    const d = await killed("sabu", "killed lying");
+    s.go(d, DEAD, 20);
+    const flat = handsOf(d)();
+    const { x, z } = d.rig.root.position;
+    s.go(d, { with: { ...DEAD.with, position: { x, y: 1.5, z } } }, 20);
+    handsOf(d)().forEach((y, k) => expect(y - 1.5).toBeCloseTo(flat[k]!, 4));
+    s.leave(d);
+  });
+
+  it("gone with its chunk or a load and back: the arms as they were, on the ground", async () => {
+    const d = await killed("goro", "killed in a grab");
+    s.go(d, DEAD, 60);
+    const [arms, hands] = [armsOf(d.rig), handsOf(d)()];
+    const { x, z } = d.rig.root.position;
+    s.leave(d);
+    s.stage.views.spawn(d.id, { kind: "npc", preset: "civilian", cast: "goro" } as never, { ...STAND, position: { x, y: 0, z }, ...DEAD.with });
+    await s.stage.ready();
+    const back = s.look(d);
+    s.go(back, DEAD, 5);
+    armsOf(back.rig).forEach((q, i) => q.forEach((v, k) => expect(v).toBeCloseTo(arms[i]![k]!, 5)));
+    expect(Math.min(...hands)).toBeGreaterThan(-0.015);
+    handsOf(back)().forEach((y, k) => expect(y).toBeCloseTo(hands[k]!, 3));
+    s.leave(back);
+  });
+
+  it("killed lying, carried off and put down: on the ground again, on her shoulder as the carry has them", async () => {
+    const d = await killed("goro", "killed lying");
+    s.go(d, DEAD, 5);
+    expect(await carriedAndPutDown(d)).toBeGreaterThan(0.3);
+    const lies = handsOf(d)();
+    s.leave(d);
+    expect(Math.min(...lies)).toBeGreaterThan(-0.015);
+    expect(Math.max(...lies)).toBeLessThan(0.025);
+  });
+
+  it("shot on its feet, carried off and put down: its arms are left as they are, the hand in the ground", async () => {
+    const d = await shot("goro");
+    await carriedAndPutDown(d);
+    expect(handsOf(d)()[0]).toBeLessThan(-0.04);
+    expect(turned(d)).toBe(false);
+    s.leave(d);
+  });
+});
