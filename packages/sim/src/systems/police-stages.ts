@@ -4,6 +4,7 @@ import type { SimContext } from "../world/context";
 import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, gapAhead, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { besideSpeed, takenBeside } from "../world/police-beside";
 import { KEEPS_ON, keepsLine } from "../world/police-one-way";
+import { overForSolids } from "../world/police-solids";
 import { overForParked, parkedAhead } from "../world/police-parked";
 import { gapRound, goRound, mayRound } from "../world/police-round";
 import { oneCall, rowPlace } from "../world/police-row";
@@ -142,7 +143,8 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   const hunt = tessenHunts(ctx.state.domain.heat);
   const call = !hunt && u.aside === 0;
   const parked = call ? parkedAhead(ctx, car) : [];
-  const aside = u.aside + overForParked(car, u.path, u.along, parked);
+  // And over, as little, for what the map has by a bend of its way, where its nose sweeps wider than its side (G-2188).
+  const aside = u.aside + (overForParked(car, u.path, u.along, parked) || (call ? overForSolids(u.path, u.along) : 0));
   const ahead = Math.min(gapRound(u, car, u.path, u.along, near, BRAKE_LAG), gapAhead(car, u.path, u.along, parked, aside, BRAKE_LAG));
   const gap = Math.min(ahead, line - u.along + STOP_GAP - short);
   // On Tessen's hunt after her at the wheel, out of its crew's range of sight, it cuts the lane's corners as its pursuit
