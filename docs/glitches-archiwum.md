@@ -2,6 +2,25 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2188 Radiowóz na trzech ciasnych skrętach zjeżdża z osi łuku i ociera się o latarnię
+- Ważność: S4 · Zasięg: Łączniki 51 na 104 przy (522,3; 390,9), 81 na 84 przy (583,0; 645,8), 74 na 82 przy (875,9; 631,5) i (883,0; 628,2)
+- Opis: Oś ma 1,12-1,20 m odstępu, ale wóz odchodzi od niej o 0,9-1,0 m. Energie po G-2168: 1,1 i 2,1 kJ (przed 3,1 i 3,3), 2,2 i 0,9 (bez zmian), 1,3-2,0 (bez zmian).
+- Status: naprawione (29.12, 2175 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2186 Radiowóz na wezwaniu na Cichej uderza w bryłę przy zakręcie
+- Ważność: S4 · Zasięg: Cicha, trasa 27, wezwanie S 185-192, bryły przy (-108,5; 147,5) i (-110,3; 146,3)
+- Opis: Kontrola G-2163 (28.12), ziarna 941 i 957: 1,5-3,2 kJ przed zmianą i 1,5-8,8 kJ po niej.
+- Status: naprawione (29.12, 2175 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2185 Radiowóz zjeżdżający do krawężnika na wezwaniu uderza w drzewo
+- Ważność: S3 · Zasięg: wezwanie do ok. 10 m od drzewa przy krawężniku: Szkolna, trasa 74, S 138-147, pień (859,5; 602,5); Niecała, trasa 29, S 112-116, pień (63,5; 313,5)
+- Opis: pullOver w packages/sim/src/world/police-kerb.ts zsuwa ostatnie 14 m drogi do krawężnika i sprawdza tylko jezdnię, ściany budynków i zaparkowane auta, nie drzewa ani słupki. Po G-2163: Szkolna S 140, ziarna 911-913: 16,0, 13,7 i 16,1 kJ; S 142, ziarna 941 i 957: 23,3 i 33,1 kJ (przed G-2163 19,3 i 26,8); S 145, ziarno 921: 9,0 kJ; S 147, ziarno 957: 3,9 kJ. Niecała S 112: 2,4 i 2,3 kJ, S 116: 5,9 i 5,9 kJ (ziarna 941 i 957). Bez zjazdu (MOST = 0) uderzenia w oba pnie znikają we wszystkich 18 przejazdach sondy.
+- Status: naprawione (29.12, 2175 scalony); wcześniej: potwierdzone (28.12, kontrola G-2163)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: radiowóz na wezwaniu na Szkolnej S 142 i Niecałej S 116 (ziarna 941 i 957) staje przy krawężniku bez uderzenia w pień; pullOver z pniem przy końcu drogi zsuwa się tylko tyle, ile pień zostawia miejsca
+
 ### G-2149 Plecak dzieci i przechodniów to sztywne pudełko: odstaje dołem w biegu, szelki i uchwyt sterczą nad barkami
 - Ważność: S4 · Zasięg: Hina, Nao i przechodnie z dodatkiem bag
 - Opis: Dodatek bag z packages/engine/src/renderer/model-accessories.ts to proste bryły na kości klatki, bez dopasowania do ciała. Przy tułowiu z klipu (G-2110) plecak odchylał się w biegu Hiny ok. 25 stopni (przed zmianą ok. 3) i błyskał jasną ścianką; G-2110 poprawia to doraźnie. Decyzja użytkownika 27.12: zrobić lepszy model generatorem.
