@@ -38,9 +38,9 @@ const line = (x: number, y: number, weight: number): number => {
   return (glsl.call("paintedLine", [[...s.n], s.d, 1, weight, 1], globals(x, y)).value as number[])[0]!;
 };
 /** How dark the pass leaves a white pixel (0 clean .. 1), whatever it is. */
-const inked = (x: number, y: number, air = 0): number => {
+const inked = (x: number, y: number, air = 0, clear = 0): number => {
   const s = picture(x, y);
-  return 1 - (glsl.call("paintedInk", [[1, 1, 1], s.mark ?? 1, [...s.n], s.d], globals(x, y, air)).value as number[])[0]!;
+  return 1 - (glsl.call("paintedInk", [[1, 1, 1], s.mark ?? 1, [...s.n], s.d, clear], globals(x, y, air)).value as number[])[0]!;
 };
 /** Today's line at a pixel, as the player's program draws it: the four taps of `LINE_ART_FRAGMENT`. */
 const todays = (x: number, y: number): number => {
@@ -133,6 +133,32 @@ describe("the painted ink (ADR-0143)", () => {
     // The same shape of the world's own, a crate by the wall, has its line.
     picture = (x) => (Math.abs(x) <= 5 ? { d: 9.6, n: EYEWARD } : { d: 10, n: EYEWARD });
     expect(inked(5, 0)).toBeGreaterThan(0.5);
+  });
+
+  it("asks no ring where all of the heaviest hand's lie on one plane, and all of them where one does not (ADR-0079)", () => {
+    // A wall that turns away `far` pixels to the right: the tiles would never say it is clear that far, so a line shows who looked.
+    const corner = (d: number, far: number) => (picture = (x) => ({ d, n: x >= far ? [1, 0, 0] : EYEWARD }));
+    // Near: five rings. From 60 m the heaviest hand has three (1.2 px, pressed 1.45 times, on a sill 1.7 times).
+    for (const [d, rings] of [[10, 5], [60, 3]] as const) {
+      const weight = f("inkWeight", d, 1) * INK.crease[1];
+      expect([Math.min(5, weight) > rings - 1, Math.min(5, weight) <= rings]).toEqual([true, true]);
+      corner(d, 1);
+      expect(inked(0, 0, 0, 0)).toBeGreaterThan(0.5);
+      expect(inked(0, 0, 0, rings - 1), `${d} m, a ring short`).toBe(inked(0, 0, 0, 0));
+      expect(inked(0, 0, 0, rings), `${d} m`).toBe(0);
+    }
+    // Where a ring is a pixel and a half, five pixels are three of them.
+    const wide = (d: number, clear: number) => 1 - (glsl.call("paintedInk", [[1, 1, 1], 1, [...EYEWARD], d, clear], { ...globals(0, 0), lineParams: [1.5, 0.035, 0.35, 70] }).value as number[])[0]!;
+    corner(60, 1);
+    expect([wide(60, 4) > 0.5, wide(60, 5)]).toEqual([true, 0]);
+    corner(10, 1);
+    expect([wide(10, 5) > 0.5, wide(10, 9)]).toEqual([true, 0]);
+    // A light on the same plane, a lit pane in the wall, keeps its outline on the wall beside it, in the haze's colour too.
+    picture = (x) => ({ d: 10, n: EYEWARD, mark: x > 0 ? INK_MARK.glow : 1 });
+    for (const air of [0, 0.02]) {
+      expect(inked(0, 0, air, 5)).toBeGreaterThan(0.5);
+      expect(inked(0, 0, air, 5)).toBeCloseTo(inked(0, 0, air, 0), 12);
+    }
   });
 
   it("is broad on what is near and a hair far off, never thicker with distance", () => {

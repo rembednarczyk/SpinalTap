@@ -1,1 +1,0 @@
-Doktor Mori ma własną twarz, siwe włosy, moduł słuchowy i fartuch, a w pierwszej rozmowie mówi, po której stronie słyszy; ludzie zajęci rozmową, telefonem i siedzący stoją butami na podłodze, a nie w niej (ADR-0132 E7).

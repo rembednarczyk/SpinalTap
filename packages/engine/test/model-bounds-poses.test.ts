@@ -8,7 +8,7 @@ import { skinParts } from "../src/renderer/character-skin";
 import { startStagger, startSwing } from "../src/renderer/characters";
 import { type Doing, armScene } from "./arm-scene";
 import { GAME, STAND } from "./finger-measure";
-import { GAME_MODEL_FILES, disposeModelScenes, isGenerated, modelScene, readModelFile } from "./game-models";
+import { GAME_MODEL_FILES, disposeModelScenes, modelScene, readModelFile } from "./game-models";
 import { planThrow, struckTransform } from "./struck-plan";
 
 /**
@@ -18,9 +18,7 @@ import { planThrow, struckTransform } from "./struck-plan";
  */
 
 /** Who in the game wears each file. */
-const WEARERS = { "seki.vrm": "seki", "civilian.vrm": "mei", "mori.vrm": "hana", "base-female.vrm": "ume", "ganger.vrm": "tetsu", "kaito.vrm": "kaito", "kurosawa.vrm": "kurosawa", "ripperdoc.vrm": "mori" };
-/** The meshes a figure draws, at the least: the generator's files have eight, a VRoid one a mesh for each of its materials. */
-const drawsOver = (cast: string, vroid: number): number => (Object.entries(WEARERS).some(([url, who]) => who === cast && isGenerated(url)) ? 7 : vroid);
+const WEARERS = { "seki.vrm": "seki", "civilian.vrm": "mei", "mori.vrm": "hana", "base-female.vrm": "ume", "ganger.vrm": "tetsu", "kaito.vrm": "kaito", "kurosawa.vrm": "kurosawa" };
 
 type Dressed = Awaited<ReturnType<ReturnType<typeof armScene>["dressed"]>>;
 interface Play {
@@ -78,8 +76,8 @@ const STEP = 12;
 interface Skin {
   readonly own: readonly number[];
   readonly at: ArrayLike<number>;
-  /** Its bones and their shares, four to a vertex: one set, two for a cloth on chains. */
-  readonly by: readonly (readonly [joints: ArrayLike<number>, weights: ArrayLike<number>])[];
+  readonly joints: ArrayLike<number>;
+  readonly weights: ArrayLike<number>;
 }
 const skins = new WeakMap<AbstractMesh, Skin>();
 /** Read once a mesh: a file's buffers are unpacked at every asking. */
@@ -88,9 +86,8 @@ const skinOf = (m: AbstractMesh): Skin => {
   const skin = skins.get(m) ?? {
     own: [...new Set(m.getIndices()!)].filter((_, i) => i % STEP === 0),
     at: data(VertexBuffer.PositionKind),
-    by: ([[VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind], [VertexBuffer.MatricesIndicesExtraKind, VertexBuffer.MatricesWeightsExtraKind]] as const)
-      .filter(([, weights]) => m.isVerticesDataPresent(weights))
-      .map(([joints, weights]) => [data(joints), data(weights)]),
+    joints: data(VertexBuffer.MatricesIndicesKind),
+    weights: data(VertexBuffer.MatricesWeightsKind),
   };
   skins.set(m, skin);
   return skin;
@@ -98,17 +95,15 @@ const skinOf = (m: AbstractMesh): Skin => {
 
 /** The vertices of a mesh as its bones carry them, in its box's own frame: skinned here, as the card does it. */
 const posed = (m: AbstractMesh): Vector3[] => {
-  const { own, at, by } = skinOf(m);
+  const { own, at, joints, weights } = skinOf(m);
   if (!m.skeleton) return own.map((v) => new Vector3(at[v * 3], at[v * 3 + 1], at[v * 3 + 2]));
   const bones = m.skeleton.getTransformMatrices(m as Mesh);
   return own.map((v) => {
     const out = [0, 0, 0, 0];
-    for (const [joints, weights] of by) {
-      for (let k = v * 4; k < v * 4 + 4; k++) {
-        for (let r = 0; r < 4; r++) {
-          const b = joints[k]! * 16 + r;
-          out[r]! += weights[k]! * (bones[b]! * at[v * 3]! + bones[b + 4]! * at[v * 3 + 1]! + bones[b + 8]! * at[v * 3 + 2]! + bones[b + 12]!);
-        }
+    for (let k = v * 4; k < v * 4 + 4; k++) {
+      for (let r = 0; r < 4; r++) {
+        const b = joints[k]! * 16 + r;
+        out[r]! += weights[k]! * (bones[b]! * at[v * 3]! + bones[b + 4]! * at[v * 3 + 1]! + bones[b + 8]! * at[v * 3 + 2]! + bones[b + 12]!);
       }
     }
     return new Vector3(out[0]! / out[3]!, out[1]! / out[3]!, out[2]! / out[3]!);
@@ -169,7 +164,7 @@ it.each(ROUNDS)("$cast keeps within its meshes' boxes $round, and back on its fe
   const d = await scene.dressed(cast);
   const keeps = (name: string): void => {
     const meshes = drawnNow(d);
-    expect(meshes.length).toBeGreaterThan(drawsOver(cast, 8));
+    expect(meshes.length).toBeGreaterThan(8);
     expect([name, meshes.flatMap((m) => past(m, posed(m)))]).toEqual([name, []]);
   };
   const depth = depthOf(d);
@@ -199,21 +194,6 @@ it.each(Object.values(WEARERS).concat("setsuko"))("%s stands, walks, runs, turns
       expect([name, drawnNow(d).flatMap((m) => past(m, posed(m)))]).toEqual([name, []]);
     });
   }
-  scene.leave(d);
-});
-
-it("a head has no more room aside than its figure's day takes (G-2131)", async () => {
-  const d = await scene.dressed("mori");
-  let left = Infinity;
-  for (const does of Object.values(AFOOT)) {
-    play(d, does, () => {
-      const hair = drawnNow(d).find((m) => /-m-Body_primitive1$/.test(m.name))!;
-      const [{ minimum, maximum }, points] = [hair.getBoundingInfo(), posed(hair).map((p) => p.x)];
-      left = Math.min(left, maximum.x - Math.max(...points), Math.min(...points) - minimum.x);
-    });
-  }
-  expect(left).toBeGreaterThan(0);
-  expect(left).toBeLessThan(0.03);
   scene.leave(d);
 });
 
@@ -280,16 +260,14 @@ it.each(Object.entries(WEARERS))("%s: %s is drawn at the edges of the screen, ea
         const own = babylons.get(m.name.replace(/^e\d+-m-/, ""));
         return own ? [{ m, own: new BoundingInfo(own.minimum, own.maximum, m.getWorldMatrix()), points: outermost(posed(m).map((p) => Vector3.TransformCoordinates(p, m.getWorldMatrix()))) }] : [];
       });
-      expect(pairs.length).toBeGreaterThan(drawsOver(cast, 10));
-      // Only see-through meshes are sorted: the generator's files have none, and their body and clothes share a box (`shareBodyBox`).
-      expect(pairs.some(({ m }) => m.material!.needAlphaBlending())).toBe(!isGenerated(url));
+      expect(pairs.length).toBeGreaterThan(10);
       const at = d.rig.root.getAbsolutePosition().add(new Vector3(0, 0.9, 0));
       let [some, none] = [0, 0];
       for (let side = 0; side < 8; side++) {
         const from = at.add(new Vector3(Math.sin((side * Math.PI) / 4) * 4, 0.4, Math.cos((side * Math.PI) / 4) * 4));
         const order = (of: (p: (typeof pairs)[number]) => BoundingInfo) => pairs.map((p) => Vector3.Distance(of(p).boundingSphere.centerWorld, from));
         const [ours, babylonsOrder] = [order((p) => p.m.getBoundingInfo()), order((p) => p.own)];
-        if (!isGenerated(url)) ours.forEach((x, i) => expect(x).toBeCloseTo(babylonsOrder[i]!, 5));
+        ours.forEach((x, i) => expect(x).toBeCloseTo(babylonsOrder[i]!, 5));
         // The figure over each edge of the screen, a step at a time until it is out of it.
         for (const [across, up] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
           for (let step = 0; step < 8; step++) {

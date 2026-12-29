@@ -105,31 +105,6 @@ export const standOn = (rig: CharacterRig, before: number, w: number): void => {
   rig.body.position.y += footUnder(rig) - before * (1 - w);
 };
 
-/** Only a shin leant ahead by more than this (radians) goes further ahead; the others fold back, which does not flip on the way down. */
-const AHEAD = 0.35;
-/**
- * The feet of one seated, whose hips stay on the seat and whose hands lie on the thighs: a shin whose boot is in the
- * ground folds back about its knee until the boot stands on it. The hips come up for what
- * the shins cannot, on the way down onto the seat. `before` and `w` as in `standOn`.
- */
-export const seatFeet = (rig: CharacterRig, before: number, w: number): void => {
-  const soles = solesOf(rig);
-  const under = Math.max(0, before) * (1 - w);
-  for (const side of [0, 1] as const) {
-    const { y, z } = soles.feet[side].shin;
-    readFoot(rig, soles, side);
-    const rise = -foot.high - under;
-    if (rise <= 1e-4) continue;
-    const [down, across] = [up.y * y + up.z * z, up.z * y - up.y * z];
-    // How far ahead the shin leans; a turn about the knee's x folds it back.
-    const lean = Math.atan2(-across, -down);
-    const to = Math.acos(Math.min(1, Math.max(0, (-down - rise) / Math.hypot(down, across))));
-    const knee = side === 0 ? rig.kneeL : rig.kneeR;
-    turnTowards(knee, rotationOf(knee).multiply(Quaternion.RotationAxis(Vector3.RightReadOnly, lean - (lean > AHEAD ? to : -to))), 1);
-  }
-  rig.body.position.y += Math.max(0, footUnder(rig) - under);
-};
-
 /** Where the hips' middle is over the ground. */
 export const hipsAt = (rig: CharacterRig): number => {
   up.set(0, 1, 0);

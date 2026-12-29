@@ -9,7 +9,7 @@ import { CharacterActivities } from "../src/renderer/character-activities";
 import { type CharacterDescriptor, CharacterViews } from "../src/renderer/character-views";
 import { figureSeed } from "../src/renderer/clips/pose-lay";
 import type { CharacterModelManifest } from "../src/renderer/model-library";
-import { isGenerated, readModelFile, serveModels } from "./game-models";
+import { readModelFile, serveModels } from "./game-models";
 
 /*
  * G-1154: passers-by on the imported models walked and sat on the benches with the left hand up
@@ -28,9 +28,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 /** One civilian on each file of the cast, as the simulation spawns one outdoors (the umbrella not left at home). */
 const castByFile = new Map<string, string>();
-// Mori's own file after the others, who keep their numbers.
-const byFile = Object.entries(GAME.cast ?? {}).sort(([, a], [, b]) => Number(isGenerated(a.url)) - Number(isGenerated(b.url)));
-for (const [key, spec] of byFile) if (!castByFile.has(spec.url)) castByFile.set(spec.url, key);
+for (const [key, spec] of Object.entries(GAME.cast ?? {})) if (!castByFile.has(spec.url)) castByFile.set(spec.url, key);
 
 const stage = () => {
   serveModels();
@@ -91,8 +89,7 @@ describe("hands of the passers-by on the models (G-1154)", () => {
     for (let i = 0; i < 4000 && views.modelCounts.loading > 0; i++) await new Promise((ok) => setTimeout(ok, 0));
     expect(views.modelCounts.dressed).toBe(files.length);
     // A third of the figures on the phone talk into it (the first of its three clips), a third type on it, a third pace as they talk.
-    // Mori's file is his alone, and he is at the clinic's terminal, never on the phone (`actor-activities.ts`): his hand stays 22.4 cm from the head's bone (G-2254).
-    const talkers = files.filter((f) => !isGenerated(f.url)).map((f) => f.n).filter((n) => Math.floor(figureSeed(views.rigOf(n)!) * 3) !== 1);
+    const talkers = files.map((f) => f.n).filter((n) => Math.floor(figureSeed(views.rigOf(n)!) * 3) !== 1);
     expect(talkers.length).toBeGreaterThan(0);
     const ear = new Map<EntityId, number>();
     // Each leg 1.2 s: walking (the phone asked for and held out by the walk), on the phone, walking on, seated on a bench.

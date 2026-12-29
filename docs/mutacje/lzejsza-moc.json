@@ -1,0 +1,151 @@
+{
+ "opis": "Kreska malowana pyta kafel (ADR-0079): shadery kafli i ich podłączenie",
+ "testy": [
+  "packages/engine/test/ink-reach.test.ts",
+  "packages/engine/test/ink-reach-pass.test.ts",
+  "packages/engine/test/ink-reads.test.ts",
+  "packages/engine/test/painted-ink.test.ts",
+  "packages/engine/test/gbuffer-formats.test.ts",
+  "packages/engine/test/third-frame.test.ts",
+  "packages/engine/test/gpu-pacer.test.ts",
+  "packages/engine/test/city-cost.test.ts",
+  "packages/app/test/city-cost-power.test.ts",
+  "packages/app/test/city-cost.test.ts",
+  "packages/app/test/city-cost-start.test.ts",
+  "packages/app/test/boot-params.test.ts",
+  "packages/app/test/frames-in-flight.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "kafel: podłoga nieważna",
+   "plik": "packages/engine/src/npr/ink-reach.ts",
+   "tekst": "> ${f(NO_FLOOR)}) gl_FragColor.y = 0.0;",
+   "zamiana": "> 2.0) gl_FragColor.y = 0.0;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reach.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kafel: zakręt normalnej nieważny",
+   "plik": "packages/engine/src/npr/ink-reach.ts",
+   "tekst": "if (turn > limits.x) return;",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reach.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kafel: głębokości nieważne",
+   "plik": "packages/engine/src/npr/ink-reach.ts",
+   "tekst": "- here) > most) return;",
+   "zamiana": "- here) > 1000.0) return;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reach.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasięg: brzeg obrazu nieważny",
+   "plik": "packages/engine/src/npr/ink-reach.ts",
+   "tekst": "if (room < 2.0) return;",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reach.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasięg: szeroki o kafel za blisko brzegu",
+   "plik": "packages/engine/src/npr/ink-reach.ts",
+   "tekst": "room >= 3.0",
+   "zamiana": "room >= 2.0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reach.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasięg: bez narożnych kafli podłogi",
+   "plik": "packages/engine/src/npr/ink-reach.ts",
+   "tekst": "if (one.y > 0.0) one.y = min",
+   "zamiana": "if (one.y > 2.0) one.y = min",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reach.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasięg: drugi kafel zawsze czysty",
+   "plik": "packages/engine/src/npr/ink-reach.ts",
+   "tekst": "step(1.0, round4(1.5).x)",
+   "zamiana": "1.0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reach.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odczyt: kafel obok",
+   "plik": "packages/engine/src/npr/ink-reach.ts",
+   "tekst": "* ${f(INK_TILE)})) + 0.5) / tiles).xy;",
+   "zamiana": "* ${f(INK_TILE)})) + 1.5) / tiles).xy;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reads.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kreska: pomija o pierścień za dużo",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "<= floor(clear / lineParams.x)",
+   "zamiana": "<= floor(clear / lineParams.x) + 1.0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/painted-ink.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kreska: gubi obwódkę światła na płaskim",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "return beside > 0.0 ? mix(",
+   "zamiana": "return beside > 2.0 ? mix(",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/painted-ink.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kreska: cień bez pytania kafla",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "if (reach.y > 0.0) return 0.0;",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reads.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rozmycie: bez pytania kafla",
+   "plik": "packages/engine/src/npr/contact-shade.ts",
+   "tekst": "reachHere(texel * 0.5).y > 0.0",
+   "zamiana": "reachHere(texel * 0.5).y > 2.0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reads.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przebiegi: trzy rysowane",
+   "plik": "packages/engine/src/npr/ink-reach-pass.ts",
+   "tekst": "null, true, 0, 0, false, 2)",
+   "zamiana": "null, true, 0, 0, false, 3)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/ink-reach-pass.test.ts"
+   ]
+  }
+ ]
+}

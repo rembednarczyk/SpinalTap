@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { type FenceGl, GpuPacer, KEEPS_UP_MS, KEPT_UP_FRAMES } from "../src/renderer/gpu-pacer";
+import { type FenceGl, GpuPacer } from "../src/renderer/gpu-pacer";
 import type { Stage } from "../src/renderer/stage";
 import { sceneStartPrep } from "../src/renderer/start-prep";
+import { KEEPS_UP_MS, KEPT_UP_FRAMES } from "../src/renderer/third-frame";
 
 /** Fences the test finishes by hand, as the GPU would. */
 const fakeGl = () => {
@@ -151,6 +152,50 @@ describe("GPU pacer (G-029)", () => {
     expect(fill()).toBe(2);
     finish(50);
     expect(fill()).toBe(3);
+  });
+
+  it("takes the third frame away where the queue is full again whenever the page is ready, and never tells it where only two are measured", () => {
+    for (const most of [3, 2]) {
+      const { gl, fences } = fakeGl();
+      let now = 0;
+      const pacer = new GpuPacer(gl, most, () => now);
+      let done = 0;
+      const full = () => {
+        let count = fences.length - done;
+        for (; pacer.canDraw && count < 10; count++) pacer.drawn();
+        return count;
+      };
+      const seen = new Set<number>();
+      // The card takes 40 ms a frame, the page is always ready before it.
+      for (let i = 0; i < 4 * KEPT_UP_FRAMES; i++) {
+        seen.add(full());
+        now += 40;
+        fences[done++]!.done = true;
+      }
+      expect([...seen]).toEqual(most === 3 ? [2, 3] : [2]);
+      expect(full()).toBe(2);
+      // As the measurement gives the third back, it is there only if it was not judged by the frames with two.
+      pacer.maxInFlight = 3;
+      fences.slice(done).forEach((f) => (f.done = true));
+      done = fences.length;
+      expect(full()).toBe(most === 3 ? 2 : 3);
+    }
+  });
+
+  it("keeps the third frame on such a card for the measurement, also where it had just gone (`?koszt=`)", () => {
+    const { gl, fences } = fakeGl();
+    let now = 0;
+    const pacer = new GpuPacer(gl, undefined, () => now);
+    const most: number[] = [];
+    let done = 0;
+    for (let i = 0; i < 400; i++) {
+      if (i === 200) pacer.weighsThird = false;
+      while (pacer.canDraw) pacer.drawn();
+      most.push(fences.length - done);
+      now += 40;
+      fences[done++]!.done = true;
+    }
+    expect([most[199], new Set(most.slice(200))]).toEqual([2, new Set([3])]);
   });
 
   it("empties the queue of a page back from the background or from loading a save, and begins again with two", () => {
