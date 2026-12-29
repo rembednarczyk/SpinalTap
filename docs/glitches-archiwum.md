@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2265 Wnętrze Alchemii powstaje w jednej klatce, ok. 400 ms
+- Ważność: S3 · Zasięg: przejazd obok Alchemii; najdłuższa klatka jazdy
+- Opis: Pomiar autora #2201 (bez karty, 3 pary): alchemia-view.ts:164, build, ok. 400 ms w profilu. Najdłuższa klatka jazdy 507 ms, w tym odśmiecanie. Naprawa: budowa po kawałku na klatkę albo wcześniej, z daleka. Wydzielone z G-2249.
+- Status: naprawione (29.12, 2210 scalony); wcześniej: w PR #2210; wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer
+
 ### G-2267 Testowy fetch zostaje w procesie dla następnych plików testów
 - Ważność: S4 · Zasięg: packages/engine/test, tylko CI, zależnie od kolejności plików
 - Opis: Dwa przebiegi CI #2201 (52583939038, 52589047478): serveModels z innego pliku działa w fpp-sight-clear, cover-boots i forearm-rings mimo vi.unstubAllGlobals w free-engines.ts i mimo przywracania fetch przed plikiem. U mnie grupa 4 (76 plików silnika, 3 procesy) zielona, podmiany nie widać. Skutek zdjęty w #2201 (adresy data: czytane wprost). Sprawca nieznany: szukać w dzienniku CI linii [game-models] … reads its models through the fetch … left.
