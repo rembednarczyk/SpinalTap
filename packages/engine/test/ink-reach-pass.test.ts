@@ -57,7 +57,9 @@ describe("the passes of the painted ink's tiles", () => {
     expect(g.drawnAfter).toHaveLength(0);
     for (const pass of g.camera._postProcesses) {
       expect(applied(pass!)).not.toHaveProperty("reachSampler");
-      expect((pass as unknown as { _samplers: string[] })._samplers).not.toContain("reachSampler");
+      const { _samplers, _parameters } = pass as unknown as { _samplers: string[]; _parameters: string[] };
+      expect([..._samplers, ..._parameters].filter((name) => name === "reachSampler" || name === "tiles")).toEqual([]);
+      expect(pass!.getEffect().defines).not.toContain(PAINTED_INK);
     }
   });
 
