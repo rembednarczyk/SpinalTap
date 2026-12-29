@@ -101,7 +101,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (955: ID · ważność · status · pakiet · tytuł)
+## Glitche (953: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1020,9 +1020,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2198 · S4 · zgłoszone · packages/engine · Plecak grafitowy Nao w słońcu wygląda na jasnoszary
 - G-2199 · S4 · zgłoszone · packages/engine · Włosy w biegu chowają się pod plecak
 - G-2201 · S4 · zgłoszone · engine · Bufory nienoszonych wersji plecaka zostają do końca sceny
-- G-2202 · S3 · potwierdzone · packages/sim · Radiowóz na punkcie zawracania opiera się o stojącą Seki i czeka, aż odejdzie
-- G-2203 · S3 · potwierdzone · packages/sim · Radiowóz nie dojeżdża na wezwanie na Słowikowskiego (trasa 82, S 20)
-- G-2204 · S3 · potwierdzone · packages/sim · Strażnik miejsca przy pasach nie zna płotów; trasa 128 Bajkowskiego S 0-6 obrys…
+- G-2203 · S3 · częściowo · packages/sim · Radiowóz nie dojeżdża na wezwanie na Słowikowskiego (trasa 82, S 20)
 - G-2205 · S4 · potwierdzone · packages/engine · Długość upadku stojącego po strzale z tyłu skacze o 0,8 s przy milimetrach różn…
 - G-2207 · S4 · zgłoszone · packages/app · Okno, które pada przy otwieraniu z przechwyconą myszą, zostawia menu pauzy zami…
 - G-2208 · S4 · zgłoszone · packages/ui · Stale padające menu pauzy jest nieosiągalne

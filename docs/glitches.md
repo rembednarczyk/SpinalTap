@@ -6090,8 +6090,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2203 Radiowóz nie dojeżdża na wezwanie na Słowikowskiego (trasa 82, S 20)
 - Ważność: S3 · Zasięg: 3 z 3 ziaren w 55 s, wóz stoi 14-17 s
 - Opis: Tak samo na main przed #2175. Znalezione w kontroli #2175.
-- Status: potwierdzone
+- Status: częściowo (29.12, #2181): osobówkę na końcu pasa wóz mija; szersze auto (połowa szerokości od 0,975 m) nadal go blokuje, także przy powrocie (896;625); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
+- 29.12: z 8 wezwań na Słowikowskiego dojeżdża 6 (przedtem 2), w 2 wóz ociera czekające auto 0,5-0,9 kJ: pochyła jezdnia znosi go ok. 0,25 m, a goBy czyta linię, nie wóz. Próba pełzania 1 m/s przy 0,12 m dała 2 zderzenia w 117 ustawieniach i została wycofana. Przy okazji w docs/mutacje/radiowoz-reszta.json opis „równoważna” przy besideSpeed poprawić na „prawie równoważna”.
 
 ### G-2205 Długość upadku stojącego po strzale z tyłu skacze o 0,8 s przy milimetrach różnicy
 - Ważność: S4 · Zasięg: stojąca Mei i postacie podobnego wzrostu
