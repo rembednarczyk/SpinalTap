@@ -1,8 +1,9 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type BaseTexture, Scene } from "../src/babylon";
+import { type BaseTexture, LoadAssetContainerAsync, Scene, loadGltfPlugin } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { modelBytesOf } from "../src/renderer/model-bytes";
+import { fetchModelBytes } from "../src/renderer/model-fetch";
 import { ModelLibrary } from "../src/renderer/model-library";
 import { serveModels } from "./game-models";
 
@@ -92,5 +93,20 @@ describe("Seki's textures in the game and in the menu (G-2041)", () => {
     expect(own.length).toBe(a.length);
     expect(inCard(own).some((t) => inCard(a).includes(t))).toBe(false);
     engine.dispose();
+  });
+
+  it("two files one folder is named for keep their own textures", async () => {
+    serveModels();
+    const scene = new Scene(new NullEngine());
+    await loadGltfPlugin();
+    const warned = vi.spyOn(console, "warn");
+    await loadGltfPlugin();
+    const read = async (url: string) => (await LoadAssetContainerAsync(new Uint8Array(await fetchModelBytes(url)), scene, { rootUrl: "models/", pluginExtension: ".glb" })).textures;
+    const [a, b] = [await read("seki.vrm"), await read("mori.vrm")];
+    expect(b.length).toBeGreaterThan(5);
+    expect(inCard(b).some((t) => inCard(a).includes(t))).toBe(false);
+    // The loader's part that names files was put in once: Babylon warns of a second.
+    expect(warned.mock.calls.flat().filter((m) => String(m).includes("already"))).toEqual([]);
+    scene.getEngine().dispose();
   });
 });

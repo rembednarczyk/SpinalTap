@@ -10,8 +10,8 @@ export const ARRIVALS_JUMP = 30;
 
 const NOBODY: ReadonlySet<EntityId> = new Set();
 
-/** A character costly to build: not one drawn as one of the crowd from afar (`StandIns`), nor the player. */
-const costly = (e: Entity): boolean => (e.view?.kind === "npc" || e.view?.kind === "enemy") && !e.standIn && !e.player;
+/** A character costly to build, but her own: not one drawn as one of the crowd from afar (`StandIns`). */
+const costly = (e: Entity): boolean => (e.view?.kind === "npc" || e.view?.kind === "enemy") && !e.standIn;
 
 /**
  * Who of the characters that came into the streets waits for a later picture (G-2249): a chunk brought up to fifteen, all
@@ -28,17 +28,16 @@ export class Arrivals {
     const was = this.at;
     this.at = at && { x: at.x, z: at.z };
     if (!at || !was || Math.hypot(at.x - was.x, at.z - was.z) > ARRIVALS_JUMP) return NOBODY;
-    let room = ARRIVALS_A_PICTURE;
+    let near = 0;
     const far: { readonly id: EntityId; readonly d: number }[] = [];
     for (const e of entities) {
       if (!costly(e) || drawn(e.id)) continue;
       const d = Math.hypot(e.position.x - at.x, e.position.z - at.z);
-      if (d <= ARRIVALS_NEAR || e.ai?.alerted || e.combatant?.engaged) room--;
+      if (d <= ARRIVALS_NEAR || e.ai?.alerted || e.combatant?.engaged) near++;
       else far.push({ id: e.id, d });
     }
-    if (far.length <= Math.max(0, room)) return NOBODY;
     far.sort((a, b) => a.d - b.d || a.id - b.id);
-    return new Set(far.slice(Math.max(0, room)).map(({ id }) => id));
+    return new Set(far.slice(Math.max(0, ARRIVALS_A_PICTURE - near)).map(({ id }) => id));
   }
 
   /** The next picture is the first of a game. */

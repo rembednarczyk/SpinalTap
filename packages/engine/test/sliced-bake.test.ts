@@ -149,7 +149,8 @@ describe("a mesh baked over frames (ADR-0050)", () => {
     const mesh = packedToMesh(scene, "furniture", packed)!;
     const uv = mesh.getVertexBuffer("uv")!;
     // What the card reads of it: two numbers a vertex, as they are, not scaled to 0..1.
-    expect([uv.getSize(), uv.normalized, uv.byteStride, uv.byteOffset]).toEqual([2, false, kind === Uint16Array ? 4 : 8, 0]);
+    expect([uv.getSize(), uv.normalized, uv.byteStride, uv.byteOffset, uv.isUpdatable(), uv.getIsInstanced()]).toEqual([2, false, kind === Uint16Array ? 4 : 8, 0, false, false]);
+    expect(uv.getBuffer(), "in the card at once").not.toBeNull();
     expect(Array.from(mesh.getVerticesData("uv")!)).toEqual(Array.from(packed.uvs));
     scene.getEngine().dispose();
   });
