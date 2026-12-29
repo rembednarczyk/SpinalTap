@@ -2,11 +2,15 @@
 import numpy as np
 from PIL import Image
 
+import over
 import paint
 
 # The jacket's old blue by its brightness, and the drawing's violet for it.
 BLUE = (0, 30, 45, 70, 100, 160)
-VIOLET = ((20, 48, 58, 102, 140, 190), (19, 46, 54, 92, 130, 182), (26, 60, 72, 120, 162, 205))
+VIOLET = ((20, 48, 59, 104, 143, 192), (18, 44, 51, 89, 126, 179), (27, 62, 75, 123, 166, 208))
+TROUSERS = 1.06, 1.12, 1.06
+SASH, SASH_WORN, SASH_EDGE = (138, 122, 146), (112, 98, 120), (40, 34, 46)
+SASH_ENDS, SASH_WIDE = ((-.098, 1.262), (.074, .985)), .042  # from her left shoulder to the right hip
 SHADED = 1.14  # the player looks at her back in the shade more often than in the sun: the drawing's colours there
 
 
@@ -24,12 +28,35 @@ def cloth(figure):
         a = np.asarray(part.image).astype(float)
         c = a[..., :3]
         if 'Bottoms' in name:
-            c = c * (1.17, 1.19, 1.18)
+            c = c * TROUSERS
         else:
             blue = ((c[..., 2] - c[..., 0]) / 14).clip(0, 1)[..., None]
             grey = c.mean(-1)
             c = c * (1 - blue) + np.stack([np.interp(grey, BLUE, v) for v in VIOLET], -1) * blue
         part.image = Image.fromarray(np.concatenate([c, a[..., 3:]], -1).clip(0, 255).round().astype(np.uint8), 'RGBA')
+
+
+def sash(figure):
+    """The strap across the breast as one band with two edges, in place of the old smear."""
+    c = over.Canvas(figure.part('Tops'))
+    (ax, ay), (bx, by) = SASH_ENDS
+    x, y, front = c.p[:, 0], c.p[:, 1], c.n[:, 2] < -.1
+    long = np.hypot(bx - ax, by - ay)
+    ux, uy = (bx - ax) / long, (by - ay) / long
+    along, off = (x - ax) * ux + (y - ay) * uy, np.abs((x - ax) * uy - (y - ay) * ux)
+    r, g, b = c.colour.T
+    lapel = (r - b > 90) & (y > 1.165) & (r > 170)
+    shirt = (np.abs(r - b) < 45) & (r > 135) & (y > 1.17) & (x > -.040)
+    here = front & (along > 0) & (along < long) & ~lapel & ~shirt
+    old = here & (off < .060) & ~((b > r + 6) & (r < 125))
+    c.lay(old, [np.interp(100, BLUE, v) for v in VIOLET])
+    band = here & (off < SASH_WIDE / 2)
+    c.lay(band, SASH)
+    grain = np.sin(along * 210 + 2.2 * np.sin(off * 400)) * np.sin(along * 67 + off * 300)
+    c.lay(band & (grain > .72), SASH_WORN)
+    c.lay(band & (np.abs(off - SASH_WIDE / 2 + .0055) < .0006), SASH_WORN)
+    c.lay(here & (np.abs(off - SASH_WIDE / 2) < .0013), SASH_EDGE)
+    c.done()
 
 
 def filmed(figure):

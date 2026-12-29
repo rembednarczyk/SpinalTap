@@ -2,19 +2,20 @@
 import numpy as np
 from PIL import Image
 
-import kneepads
 import over
 from sheets import rgb
 from shape import soft
 
 EYE = np.array([.0395, 1.4505])
-WIDER, LOWER = 1.24, .88
+WIDER, LOWER = 1.24, .97
 IRIS, IRIS_AT = .0096, np.array([.0388, 1.4515])
-BROW = ([.010, .016, .030, .046, .060, .070, .078], [1.4612, 1.4630, 1.4692, 1.4748, 1.4768, 1.4748, 1.4710])
-BROW_THICK = ([.010, .015, .020, .034, .050, .064, .070], [.0003, .0024, .0034, .0034, .0026, .0009, .0001])
-SKIN = np.array([243, 203, 174]) / np.array([248, 224, 208])
+BROW = ([.010, .016, .030, .046, .060, .070, .078], [1.4588, 1.4604, 1.4646, 1.4692, 1.4722, 1.4716, 1.4690])
+BROW_THICK = ([.010, .015, .020, .034, .050, .064, .070], [.0002, .0015, .0022, .0024, .0019, .0008, .0001])
+SKIN = 245., 207., 184.  # one colour for the face, the neck and the hands
+PAINTED = np.array([248, 224, 208])  # the old file's
+HAIR_SHADE = .80, .68, .66  # skin under the hair behind the ear
 INSIDE = .50, .46, .46
-INK, LASH, LIP, LIP_DARK = '#20253a', '#1d1a22', '#dba692', '#a8685c'
+INK, LASH, LIP, LIP_DARK = '#20253a', '#1d1a22', '#d0948a', '#8f5650'
 
 
 def narrowed(part):
@@ -28,34 +29,30 @@ def narrowed(part):
         d[:, 1] *= 1 + (LOWER - 1) * k
 
 
-def brows(part, face):
-    """The brows' strips laid along the drawing's line, on the skin."""
-    p, on = part.p, (part.uv[:, 1] > .48) & (part.uv[:, 1] < .78)
-    x = np.abs(p[on, 0])
-    order = np.interp(x, *BROW)
-    middle = np.polyval(np.polyfit(x, p[on, 1], 2), x)
-    p[on, 1] = order + (p[on, 1] - middle)
-    for i in np.flatnonzero(on):
-        far = kneepads.hit(np.array([p[i, 0], p[i, 1], -.25]), np.array([0, 0, 1.]), face.p, face.t)
-        if np.isfinite(far):
-            p[i, 2] = -.25 + far - .0011
-    for d in part.targets:
-        d[on] = 0
+def still_brows(face):
+    """The brows are painted on the skin: a closing lid pulls nothing at their height."""
+    p = face.p
+    under = np.interp(np.abs(p[:, 0]), *BROW) - p[:, 1]
+    k = np.where(p[:, 2] < 0, soft(under, .003, .0065), 1)
+    for d in face.targets:
+        d *= np.where((p[:, 1] > EYE[1])[:, None], k[:, None], 1)
 
 
 def painted(figure):
     face, line, iris, white = (figure.part(k) for k in ('Face_00_SKIN', 'Eyeline', 'EyeIris', 'EyeWhite'))
     for q in (face, line, iris, white):
         narrowed(q)
-    brows(line, face)
+    still_brows(face)
     c = over.Canvas(line)
     x, y = np.abs(c.p[:, 0]), c.p[:, 1]
     brow = (part_uv(line, c)[:, 1] > .48) & (part_uv(line, c)[:, 1] < .78)
     c.lay(~brow, rgb(LASH))
-    inside = np.abs(y - np.interp(x, *BROW)) < np.interp(x, *BROW_THICK)
-    c.lay(brow, rgb(INK))
-    c.a[c.row[brow], c.col[brow], 3] = np.where(inside[brow], 255, 0)
+    c.a[c.row[brow], c.col[brow], 3] = 0  # the brows are painted on the skin
     c.part.image = Image.fromarray(c.a.clip(0, 255).astype(np.uint8), 'RGBA')
+    c = over.Canvas(white)
+    c.a[..., :3] = rgb('#ece9ec')
+    c.lay(c.p[:, 1] > EYE[1] + .0062, rgb('#b9b6c4'))  # the lid's shade
+    white.image = Image.fromarray(c.a.clip(0, 255).astype(np.uint8), 'RGBA')
     c = over.Canvas(iris)
     dx, dy = np.abs(c.p[:, 0]) - IRIS_AT[0], c.p[:, 1] - IRIS_AT[1]
     r = np.hypot(dx, dy)
@@ -72,17 +69,18 @@ def painted(figure):
     iris.image = Image.fromarray(c.a.clip(0, 255).astype(np.uint8), 'RGBA')
     for q in (face, figure.part('Body_00_SKIN')):
         c = over.Canvas(q)
-        c.a[..., :3] *= SKIN
+        c.a[..., :3] *= np.array(SKIN) / PAINTED
         if q is face:
             c.a[:int(.17 * len(c.a)), int(.859 * len(c.a)):, :3] *= INSIDE  # teeth and tongue: no shadow reaches them in the game
             x, y, front = np.abs(c.p[:, 0]), c.p[:, 1], c.p[:, 2] < -.05
             lip = front & (x < .023) & (y > 1.372) & (y < 1.396) & (c.colour[:, 0] - c.colour[:, 1] > 66)
             c.lay(lip, rgb(LIP))
+            c.lay(front & (np.abs(y - np.interp(x, *BROW)) < np.interp(x, *BROW_THICK)) & (x > BROW[0][0]) & (x < BROW[0][-1]), rgb(INK))
             c.lay(front & (x < .0195) & (np.abs(y - 1.3857 + .35 * (x - .004).clip(0) * .12) < .0006), rgb(LIP_DARK))
-            # A seam from the strip on the cheek to the jaw.
-            for (ax, ay), (bx, by) in (((.0555, 1.4135), (.0525, 1.398)),):
-                k = ((y - ay) / (by - ay)).clip(0, 1)
-                c.lay((np.abs(x - ax - k * (bx - ax)) < .0004) & (y < ay) & (y > by) & (c.p[:, 2] < 0), rgb('#8a5f55'))
+        else:
+            bare = (c.p[:, 1] > 1.24) & (np.abs(c.p[:, 0]) < .2)
+            c.lay(bare, SKIN)  # the old file had a red shade painted on the neck
+            c.lay(bare & (c.p[:, 1] > 1.40) & (c.p[:, 2] > .024), np.array(SKIN) * HAIR_SHADE)
         c.done()
     return face
 

@@ -94,9 +94,29 @@ def shaped(figure):
     return field
 
 
-def open_nape(jacket):
-    """The collar folds down behind, so the ports on the nape are seen from the game's camera; in front it stands as before."""
+def open_nape(jacket, neck):
+    """The collar folds down at the sides and behind and lies nearer the neck, so the ports on the nape are seen from the game's camera."""
     p = jacket.p
-    k = soft(p[:, 2], -.005, .045) * soft(p[:, 1], 1.262, 1.275) * (1 - soft(np.abs(p[:, 0]), .085, .11))
-    p[:, 1] -= (p[:, 1] - 1.266).clip(0) * .52 * k
-    p[:, 2] += .006 * k
+    x, z = p[:, 0], p[:, 2] - neck[2]
+    turn = np.degrees(np.arctan2(np.abs(x), -z))  # 0 over the throat, 180 behind
+    k = soft(p[:, 1], 1.262, 1.275) * (1 - soft(np.abs(x), .085, .11))
+    p[:, 1] -= (p[:, 1] - 1.266).clip(0) * PchipInterpolator([0, 30, 80, 120, 150, 180], [0, 0, .20, .28, .35, .35])(turn) * k
+    r = np.hypot(x, z) + 1e-9
+    nearer = .008 * soft(p[:, 1], 1.272, 1.295) * soft(turn, 40, 80) * k * soft(r, .045, .055)
+    p[:, 0] -= x / r * nearer
+    p[:, 2] -= z / r * nearer
+
+
+NECK_MORE = {1.20: 1, 1.262: 1.04, 1.285: 1.04, 1.305: 1.08, 1.32: 1.14, 1.335: 1.15, 1.36: 1.12, 1.385: 1.06, 1.405: 1}
+
+
+def stronger_neck(skin, neck):
+    """The neck alone, wider and running out to the shoulders; the collar keeps its size, so less air is left between them."""
+    p = skin.p
+    near = 1 - soft(np.hypot(p[:, 0], p[:, 2] - neck[2]), .075, .11)
+    p[:, 0] *= 1 + (np.interp(p[:, 1], list(NECK_MORE), list(NECK_MORE.values())) - 1) * near
+    # The shoulders' skin lies under the jacket all round but for the open front.
+    a = p[skin.t]
+    far = np.hypot(a[..., 0], a[..., 2] - neck[2])
+    skin.t = skin.t[~((far > .064) & (a[..., 1] > 1.20) & (a[..., 1] < 1.335) & (np.abs(a[..., 0]) < .17) & (a[..., 2] > -.03)).all(1)]
+    skin.compact()

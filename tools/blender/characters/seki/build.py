@@ -26,13 +26,14 @@ def built():
     figure = model.Figure(BASE)
     model.without_small(figure.part('Body_00_SKIN'), 1.35, 420)  # the two old ports and the old scar
     field = shape.shaped(figure)
-    shape.open_nape(figure.part('Tops'))
+    shape.open_nape(figure.part('Tops'), figure.where('C_Neck'))
+    shape.stronger_neck(figure.part('Body_00_SKIN'), figure.where('C_Neck'))
     for part in figure.parts.values():
         if part.mesh == model.BODY:
             part.n = model.normals(part.p, part.t)
     legs.dressed(figure, field.axis_now)
     facework.painted(figure)
-    hairdo.grown(figure)
+    hairdo.grown(figure, implants.crown())
     implants.made(figure)
     return figure
 
@@ -44,6 +45,7 @@ def main():
     a = ask.parse_args()
     figure = built()
     colours.cloth(figure)
+    colours.sash(figure)
     lighter.lighter(figure)
     merged.merged(figure)
     if not a.surowe:
