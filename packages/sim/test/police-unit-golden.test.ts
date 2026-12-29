@@ -32,11 +32,15 @@ describe("the traces of Tessen's units on calls (ADR-0116, H4)", () => {
       expect(scene(1)).toMatchSnapshot();
     });
 
-  // The longest scene, played in two cases: whole, it overran CI's 20 s on a slow runner (G-2183).
+  // The longest scene, played in three cases: whole, it overran CI's 20 s on a slow runner (G-2183), and the
+  // second half of two took 15.1 s with the engine's tests beside it (G-2248).
   describe.each([1, 2])("the hunt of seed %i", (seed) => {
     const hunt = huntScene(seed);
     it("brings both units to the place", () => {
       expect(hunt.next()).toEqual({ value: "engaged", done: false });
+    });
+    it("sends one of them on to where she is seen next, and is over for 25 s", () => {
+      expect(hunt.next()).toEqual({ value: "called off", done: false });
     });
     it("goes on where she is seen next, and is called off", () => {
       let at = hunt.next();

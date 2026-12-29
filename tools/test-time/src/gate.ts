@@ -85,6 +85,22 @@ export const LIMIT_PACE_MIN_TESTS = 30;
 
 type Medians = ReadonlyMap<string, { readonly ms: number; readonly runs: number }>;
 
+/**
+ * Tests that a full run times without coverage (`coverage.ts`, `vitest.config.ts`; `coverage.test.ts` holds the two
+ * together). Coverage doubles a test's time, so the two kinds have a pace each (G-2248): when these lost their coverage
+ * they ran at 0.2-0.57 of main's times, the shards' medians went under 1, and on an EPYC 7763 (1.27) police-chase failed
+ * at 15.0 s of 20 (75%) with nothing to scale its limit by. The next change of the kind has no such day.
+ */
+export const isPlain = (test: string): boolean => /^(?:packages\/(?:engine|app)|tools)\//.test(test);
+
+const only = (tests: TestTimes, keep: (id: string) => boolean): TestTimes => Object.fromEntries(Object.entries(tests).filter(([id]) => keep(id)));
+
+/** A shard's tests by whether they are timed with coverage, those that have any: each kind has its own pace. */
+export const byCoverage = (tests: TestTimes): TestTimes[] => {
+  const kinds = [only(tests, (id) => !isPlain(id)), only(tests, isPlain)].filter((kind) => Object.keys(kind).length > 0);
+  return kinds.length > 0 ? kinds : [tests];
+};
+
 /** One shard of a run of main as `reporter.ts` wrote it: its tests and its runner's CPU model (none before G-1782). */
 export interface ShardTimes {
   readonly tests?: TestTimes;
@@ -116,7 +132,8 @@ export const SPEED_ROUNDS = 10;
  * divided by their models' speeds, round after round, and the median shard of main's runs is 1. A
  * median of the shards' paces stays where it starts when one shard drew the model in most runs:
  * there the medians are that model's own times and the pace 1. A run without CPUs (merged, or from
- * before G-1782) is one model, whose speed is 1: the plain medians. Over main's 20 runs of 20.12,
+ * before G-1782) is one model, whose speed is 1: the plain medians. The tests under coverage alone give the speeds,
+ * where a shard has any: they are timed alike in every run of main (`isPlain`, G-2248). Over main's 20 runs of 20.12,
  * each against the 5 before it: police-patrol 64.2% and 64.4% (was 75.3% and 72.0%), a test's share
  * of its limit spread from run to run by 0.357 of its median (was 0.449), 4 red verdicts (was 8).
  */
@@ -127,7 +144,7 @@ export const cpuSpeeds = (base: readonly BaseRun[], rounds = SPEED_ROUNDS): Map<
     const medians = scaledMedians(runs, speeds);
     const paces = new Map<string, number[]>();
     for (const sh of runs.flat()) {
-      const ratios = paceRatios(sh.tests ?? {}, medians);
+      const ratios = paceRatios(byCoverage(sh.tests ?? {})[0]!, medians);
       if (ratios.length > 0) paces.set(sh.cpu ?? "", [...(paces.get(sh.cpu ?? "") ?? []), median(ratios)]);
     }
     for (const [cpu, xs] of paces) speeds.set(cpu, Math.exp(xs.reduce((sum, x) => sum + Math.log(x), 0) / xs.length));
