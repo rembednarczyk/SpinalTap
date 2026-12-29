@@ -97,11 +97,11 @@
    ]
   },
   {
-   "nazwa": "pierwsze powalenie też",
+   "nazwa": "równoważna: pierwsze powalenie też, w 0,8 s od ciosu dłonie są pół metra nad ziemią",
    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
    "tekst": "last?.was !== undefined && last.e < SETTLE",
    "zamiana": "last !== undefined && last.e < SETTLE",
-   "oczekiwanie": "pada",
+   "oczekiwanie": "przechodzi",
    "testy": [
     "packages/engine/test/lying-hands.test.ts"
    ]
@@ -243,6 +243,26 @@
    "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
    "tekst": "if (w < 1) turns",
    "zamiana": "if (true) turns",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "równoważna: przed pierwszą poprawką jest zero",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "let turns = liftWrist(of, by);",
+   "zamiana": "let turns = liftWrist(of, 0);",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "równoważna: dłoń dokładnie na ziemi podnosi się o zero",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "if (lack <= 0) return;",
+   "zamiana": "if (lack < 0) return;",
    "oczekiwanie": "przechodzi",
    "testy": [
     "packages/engine/test/lying-hands.test.ts"
