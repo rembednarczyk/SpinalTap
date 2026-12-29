@@ -2,7 +2,12 @@
   "opis": "Stopy na ziemi (G-2056, G-2211, płoza): postawa z bronią białą, wstawanie po ogłuszeniu i po powaleniu, noga z płozą",
   "testy": [
     "packages/engine/test/rise-skin.test.ts",
-    "packages/engine/test/lying-skin.test.ts"
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/blade-ground.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/takedown-clips.test.ts"
   ],
   "mutacje": [
     {
