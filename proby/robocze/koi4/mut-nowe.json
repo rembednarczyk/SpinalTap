@@ -1,0 +1,153 @@
+{
+ "opis": "Neon Koi (ADR-0143 P4): ściana i okna akwarium, futryna drzwi, jasność w nocy i w dzień, odbicie wody na bruku, ruch i głębia karpi, zegar, tablica banku, szyld z falą: litery, opaski, karp, światło i miejsce, warunki wyglądu, okna na siatce miasta z elewacjami i bez, wysokość światła szyldu",
+ "testy": [
+  "packages/engine/test/koi-pond.test.ts",
+  "packages/engine/test/koi-sign.test.ts",
+  "packages/engine/test/facade2077.test.ts",
+  "packages/engine/test/neon-sign.test.ts",
+  "packages/engine/test/neon-sources.test.ts",
+  "packages/engine/test/light-mark.test.ts",
+  "packages/engine/test/facade2077-cell.test.ts",
+  "packages/engine/test/facade2077-crown.test.ts",
+  "packages/engine/test/neon-wiring.test.ts",
+  "packages/engine/test/wet-wiring.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "akwarium na każdym domu",
+   "plik": "packages/engine/src/renderer/mapcity/koi-wall.ts",
+   "tekst": "pondHouse(f) && w.nz",
+   "zamiana": "w.nz",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "miasto z daleka nie mówi, że okna pokazują wnętrza",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "facades, neons, rooms);\n    planFarCanyon",
+   "zamiana": "facades, neons);\n    planFarCanyon",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "miasto z bliska nie mówi, że okna pokazują wnętrza",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "cell.fronts?.built, neons, rooms);",
+   "zamiana": "cell.fronts?.built, neons);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "okna Koi z daleka od nowa za drzwiami",
+   "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+   "tekst": "planFarBuilding(far, f, (facades && designOf(f) !== null) || (rooms && pondHouse(f)) ||",
+   "zamiana": "planFarBuilding(far, f, (facades && designOf(f) !== null) ||",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "okna Koi z bliska od nowa za drzwiami",
+   "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+   "tekst": "front !== undefined || (rooms && pondHouse(f)) ||",
+   "zamiana": "front !== undefined ||",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "okna Koi z daleka liczone dalej także w zwykłej grze",
+   "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+   "tekst": "planFarBuilding(far, f, (facades && designOf(f) !== null) || (rooms && pondHouse(f)) ||",
+   "zamiana": "planFarBuilding(far, f, (facades && designOf(f) !== null) || pondHouse(f) ||",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "okna Koi z bliska liczone dalej także w zwykłej grze",
+   "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+   "tekst": "front !== undefined || (rooms && pondHouse(f)) ||",
+   "zamiana": "front !== undefined || pondHouse(f) ||",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło okien Koi od nowa za drzwiami",
+   "plik": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "tekst": " || (cityLook.rooms && pondHouse(f));",
+   "zamiana": ";",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło okien każdego domu liczone dalej",
+   "plik": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "tekst": "(cityLook.rooms && pondHouse(f))",
+   "zamiana": "cityLook.rooms",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło okien Koi liczone dalej bez wnętrz",
+   "plik": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "tekst": "(cityLook.rooms && pondHouse(f))",
+   "zamiana": "pondHouse(f)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "siatka bez znaku akwarium",
+   "plik": "packages/engine/src/renderer/mapcity/facade-plan.ts",
+   "tekst": "const meta = frameWallMeta(f, w);",
+   "zamiana": "const meta = frameWallMeta(f, w, false);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło szyldu ×0,5 opuszczenia",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "KOI_LIGHT_DOWN = 2.02",
+   "zamiana": "KOI_LIGHT_DOWN = 1.01",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło szyldu ×3 opuszczenia",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "KOI_LIGHT_DOWN = 2.02",
+   "zamiana": "KOI_LIGHT_DOWN = 6.06",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło szyldu z rurek przy szyldzie",
+   "plik": "packages/engine/src/renderer/koi-sign.ts",
+   "tekst": "y: at.y - KOI_LIGHT_DOWN",
+   "zamiana": "y: at.y",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło zwykłej tablicy przy tablicy",
+   "plik": "packages/engine/src/renderer/props.ts",
+   "tekst": "y: at.y - lightDown",
+   "zamiana": "y: at.y",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło tablicy Koi nie opuszczone",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "isKoiSign(view) ? KOI_LIGHT_DOWN : 0",
+   "zamiana": "0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło każdej tablicy opuszczone",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "isKoiSign(view) ? KOI_LIGHT_DOWN : 0",
+   "zamiana": "KOI_LIGHT_DOWN",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "blask tablicy schodzi za światłem punktowym",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "y: at.y + up, z: at.z + n[2] * S.out",
+   "zamiana": "y: y + up, z: at.z + n[2] * S.out",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "poręcz balkonu na telefonie z wierzchem",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts",
+   "tekst": "out - 0.02, colors.light, { from: out - 0.05, faces: \"\" }",
+   "zamiana": "out - 0.02, colors.light, { from: out - 0.05, faces: \"t\" }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade2077.test.ts"
+   ]
+  }
+ ]
+}
