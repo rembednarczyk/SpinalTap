@@ -10,7 +10,7 @@ Część G-2087 (szyby serc w dzień). ADR-0143, P3a-3 porcja b.
 
 **Obraz:** `S/pm/p3a3b/ark-koniec.png` (wzór, przyjęty, po poprawkach).
 
-**Koszt** (maszyny bez karty graficznej, mediana klatki, z dachu i 4,5 m od zbiorników; `S/pm/p3a3b/ci3`): KOSZT
+**Koszt** (maszyny bez karty graficznej, mediana klatki, z dachu i 4,5 m od zbiorników; `S/pm/p3a3b/ci3`, `ci4`): `high` +1 i +5%, `medium` +1 i +4%, `low` -2 i -7% (szum). Wartość +5% ma jeden bieg „przed” zamiast dwóch.
 
 **Dowód:** testy `super-skin`, `superstructure-panes`, `town-walls-city`; mutacje: 179 z 179 wykrytych (`S/p3a3b-mut3`). Bramki zielone (`S/p3a3b-gates2`).
 

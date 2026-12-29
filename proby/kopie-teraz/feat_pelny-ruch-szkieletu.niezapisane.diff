@@ -1,0 +1,49 @@
+diff --git a/tools/animations/src/porownaj/porownaj.run.ts b/tools/animations/src/porownaj/porownaj.run.ts
+index 79e6700ed..72d5cc3da 100644
+--- a/tools/animations/src/porownaj/porownaj.run.ts
++++ b/tools/animations/src/porownaj/porownaj.run.ts
+@@ -13,7 +13,7 @@ import { FISTS, TAKES, UNARMED, type Take } from "./takes.ts";
+ /*
+  * How far each bone of a figure is turned off its clip's (G-2252), picture by picture in the game's renderer without a picture:
+  *
+- *   PORO_OUT=<file.json> [PORO_KTO=fixer] [PORO_PLIK=kaito.vrm] pnpm exec vitest run --config tools/animations/src/porownaj/vitest.config.ts
++ *   PORO_OUT=<file.json> [PORO_KTO=fixer] [PORO_PLIK=kaito.vrm] [PORO_FPS=60] pnpm exec vitest run --config tools/animations/src/porownaj/vitest.config.ts
+  *
+  * Both turns are told from the bind pose, in the figure's frame. The bind poses are not quite one: Mixamo's limbs and VRoid's point a few
+  * degrees apart in theirs. That constant is taken off: a limb is compared as if the model's were bound along the clip figure's, by the
+@@ -23,6 +23,8 @@ type Id = EntityId;
+ const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
+ const DOWN = new Vector3(0, -1, 0);
+ const D = 180 / Math.PI;
++/** Pictures a second (`PORO_FPS`). */
++const FPS = Number(env.PORO_FPS ?? 30);
+ /** A boot of the clip's under this stands on the ground (cm); the model's leg (m). */
+ const [BALL, LEG] = [1, 0.82];
+ /** One out cold near the followed figure is on her shoulder (m). */
+@@ -54,7 +56,7 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
+   const bone = (b: string): TransformNode => stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_${b}`)!;
+   let z = 0;
+   let cost = 0;
+-  const step = (t: number, dt = 1 / 30): void => {
++  const step = (t: number, dt = 1 / FPS): void => {
+     const doing = take.doing(t);
+     z += (doing.speed ?? 0) * dt;
+     stage.cam.set(id * APART, 1.6, z - 4);
+@@ -78,13 +80,13 @@ const measure = (stage: ReturnType<typeof fingerStage>, id: Id, take: Take, full
+   const slides: number[] = [];
+   let jointsAt: { joints: Vector3[][]; boots: number[] } | null = null;
+   const deep = { hand: 0, fore: 0 };
+-  const steps = Math.round(take.before * 30);
+-  for (let i = 1; i < steps; i++) step(-take.before + i / 30);
++  const steps = Math.round(take.before * FPS);
++  for (let i = 1; i < steps; i++) step(-take.before + i / FPS);
+   take.start?.(rig);
+   cost = 0;
+-  const frames = Math.round(take.seconds * 30);
++  const frames = Math.round(take.seconds * FPS);
+   for (let i = 0; i < frames; i++) {
+-    const t = i / 30;
++    const t = i / FPS;
+     step(t);
+     const frame = rig.root.computeWorldMatrix(true);
+     const turns = FULL_BONES.map((b) => Quaternion.FromRotationMatrix(Matrix.Invert(bound.get(b)!).multiply(linear(bone(VRM[b]), frame))));

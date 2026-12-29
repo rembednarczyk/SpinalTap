@@ -123,9 +123,11 @@ await page.evaluate(() => { window.__trasa = null; });
 }
 if (OKNA.includes('jazda')) {
 await na(150, -96, Math.PI / 2);
+await page.evaluate(() => { window.__alch.length = 0; window.__seki.session.loop.deps.renderSync.port.alchemia.dispose?.(); });
 await page.evaluate(() => { window.__jazda = { v: 14, i: 0, pkt: [[270, -81], [330, -83], [400, -88], [470, -88], [530, -64], [600, -64], [530, -64], [470, -88], [400, -88], [330, -83], [270, -81], [150, -96]] }; });
 await okno('jazda', +(process.env.JAZDA ?? 40));
 await page.evaluate(() => { window.__jazda = null; });
+writeFileSync(join(out, 'jazda.alch.json'), JSON.stringify(await page.evaluate(() => window.__alch.slice())));
 }
 
 for (const nazwa of OKNA.filter((o) => o.startsWith('dojazd'))) { const v = +nazwa.slice(6), D = JSON.parse(process.env.DOJAZD ?? '[[416,-330],[416,-20]]');

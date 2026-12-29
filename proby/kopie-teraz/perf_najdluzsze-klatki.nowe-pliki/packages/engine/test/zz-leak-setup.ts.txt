@@ -1,2 +1,0 @@
-import { serveModels } from "./game-models";
-serveModels();
