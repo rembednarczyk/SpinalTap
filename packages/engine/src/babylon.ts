@@ -57,8 +57,32 @@ export type { AssetContainer } from "@babylonjs/core/assetContainer";
 export type { AnimationGroup } from "@babylonjs/core/Animations/animationGroup";
 
 /** glTF 2.0 support is loaded on demand so the base bundle stays small. */
-export const loadGltfPlugin = async (): Promise<void> => {
-  await import("@babylonjs/loaders/glTF/2.0");
+export const loadGltfPlugin = (): Promise<void> => {
+  gltfPlugin ??= importGltf().catch((err: unknown) => {
+    // Its file did not come: the next model asks for it again.
+    gltfPlugin = null;
+    throw err;
+  });
+  return gltfPlugin;
+};
+let gltfPlugin: Promise<void> | null = null;
+
+/** Name of the loader's part that keeps a file's own address (`BYTES_ADDRESS`). */
+const FILE_ADDRESS = "SEKI_file_address";
+/** How the address of a file given as bytes starts (`loadUnboxed`), its number after it. */
+export const BYTES_ADDRESS = "bytes-";
+
+/**
+ * Babylon names a file given as bytes by a chance of its own, so the texture cache never knew one read twice. With no such
+ * name the file's address alone tells its textures: Seki's of the game and of the menu are one set in the card (G-2041).
+ */
+const importGltf = async (): Promise<void> => {
+  const { registerGLTFExtension } = await import("@babylonjs/loaders/glTF/2.0");
+  registerGLTFExtension(FILE_ADDRESS, false, (loader) => {
+    const file = loader as unknown as { _rootUrl: string; _fileName: string };
+    if (file._rootUrl.startsWith(BYTES_ADDRESS)) file._fileName = "";
+    return { name: FILE_ADDRESS, enabled: false, dispose: () => undefined };
+  });
 };
 
 /** The KTX2 container, whose decoder's addresses the trial of compressed textures sets (ADR-0076); without it nobody loads this. */
