@@ -79,6 +79,38 @@ describe("cut short on the ground or on the way up, it goes on from there (G-223
   });
 });
 
+describe("knocked out again on the way up and woken before it lies, it gets up on from there (G-2237)", () => {
+  const AGAIN = [[0.8, 0.3], [1, 0.1], [1, 0.6], [1.3, 0.9], [1.8, 0.9]] as const;
+  it.each(CAST.flatMap((cast) => AGAIN.map(([up, out]) => [cast, up, out] as const)))("%s, %s s into getting up, for %s s", async (cast, up, out) => {
+    const d = await figure(cast);
+    const stood = hips(d).y;
+    s.go(d, OUT, 45);
+    s.go(d, {}, Math.round(up * 30));
+    const falls = most(d, OUT, out);
+    const { any, end } = most(d, {}, 3.5);
+    s.leave(d);
+    // The hips went 33 to 70 cm in the frame it was woken in.
+    expect(Math.max(falls.any, any), "in a frame").toBeLessThan(0.075);
+    expect(Math.abs(end.y - stood), "on its feet").toBeLessThan(0.1);
+  });
+
+  it("0.6 s on it is as far up as if never knocked out again, and 0.4 s on not yet", async () => {
+    /** How high the hips are 1.4 s and 1.6 s into getting up off the chest, knocked out for `out` frames 1 s into it. */
+    const rise = async (out: number): Promise<number[]> => {
+      const d = await figure("seki");
+      s.go(d, OUT, 45);
+      s.go(d, {}, 30);
+      s.go(d, OUT, out);
+      const ys = [12, 6].map((n) => (s.go(d, {}, n), hips(d).y));
+      s.leave(d);
+      return ys;
+    };
+    const [whole, cut] = [await rise(0), await rise(12)];
+    expect(cut[0]! - whole[0]!).toBeGreaterThan(0.01);
+    expect(cut[1]!).toBeCloseTo(whole[1]!, 3);
+  });
+});
+
 describe("cut short, it goes no deeper into the ground than it did (G-2237)", () => {
   it.each((["seki", "ganger", "fixer"] as const).flatMap((cast) => [1.3, 1.8, 2.6].map((t) => [cast, t] as const)))("%s, killed %s s into getting up, slumps on its boots, not 10 to 18 cm under them", async (cast, t) => {
     const d = await figure(cast);
