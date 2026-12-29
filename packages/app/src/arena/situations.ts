@@ -112,25 +112,6 @@ const TABLE = {
     frames: [0.5, 0.65, 0.75, 0.9, 1.15, 1.35, 2.6, 2.835, 2.95, 3.2],
     camera: { bok: { distance: 6, ahead: 0.95, turn: RIGHT }, przod: { distance: 6, ahead: 0.95, turn: 0.75 }, aspect: 1.25 },
   },
-  /** She parries the baton of a Hebi and hits him while he is stunned: he goes down on his back and gets up. */
-  powalony: {
-    seed: 7,
-    start: { x: 0, z: CLIMB_Z, yaw: EAST },
-    enemies: [{ type: "hebi_brawler", x: 1.3, z: CLIMB_Z, yaw: -EAST }],
-    acts: [
-      { name: "garda", seconds: 0.6, press: { weaponSlot: 3 } },
-      { name: "cios", seconds: 0.1, hold: { fire: true } },
-      { name: "czeka", seconds: 2 },
-      { name: "parowanie", seconds: 0.35, hold: { aim: true } },
-      { name: "cios w ogluszonego", seconds: 0.15, hold: { fire: true } },
-      { name: "pada", seconds: 1.6 },
-      { name: "wstaje", seconds: 3.4 },
-      { name: "stoi", seconds: 0.4 },
-    ],
-    // The parry at 2.833 s and the blow that lays him down at 3.2 s are the steps of their pictures.
-    frames: [2.833, 3.2, 3.5, 3.9, 4.7, 5.2, 5.7, 6.1, 6.5, 6.9, 7.3, 7.8, 8.3],
-    camera: { bok: { distance: 6, ahead: 0, turn: RIGHT, at: { x: 1.2, z: CLIMB_Z }, yaw: EAST }, przod: { distance: 6, ahead: 0, turn: 0.75, at: { x: 1.2, z: CLIMB_Z }, yaw: EAST }, aspect: 1.45 },
-  },
   /** She and a Hebi gunner behind a low wall each: she rises, hits him and ducks; he hides, then rises and hits her. */
   oslona: {
     seed: 7,

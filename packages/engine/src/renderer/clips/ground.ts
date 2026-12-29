@@ -47,12 +47,12 @@ const into = (node: CharacterRig["body"]): void => {
 /** What `readFoot` found: how high over the ground the knee and the ankle are and a boot lying flat at it would be (m), and how far it is turned off that (radians about the knee's x). */
 const foot = { knee: 0, ankle: 0, high: 0, level: 0 };
 /** Where the lowest point of the boot is from the ankle, over the ground (m), turned `by` at it (after `readFoot`). */
-const bootUnder = (s: Sole, by: number, points = s.points): number => {
+const bootUnder = (s: Sole, by: number): number => {
   const over = Math.hypot(up.y, up.z);
   const at = foot.level + s.flat - by;
   const [y, z] = [over * Math.cos(at), over * Math.sin(at)];
   let low = Infinity;
-  for (let i = 0; i < points.length; i += 3) low = Math.min(low, up.x * points[i]! + y * points[i + 1]! + z * points[i + 2]!);
+  for (let i = 0; i < s.points.length; i += 3) low = Math.min(low, up.x * s.points[i]! + y * s.points[i + 1]! + z * s.points[i + 2]!);
   return low;
 };
 /** How far a boot is to be turned at the ankle, only as far as it has to (after `readFoot`, see `levelToes`). */
@@ -64,8 +64,8 @@ const turnOff = ({ toe, heel }: Sole): number => {
 const readBoot = (s: Sole): void => {
   foot.ankle = foot.knee + up.x * s.shin.x + up.y * s.shin.y + up.z * s.shin.z;
   foot.level = Math.atan2(up.z, up.y) - s.flat;
-  // Lying flat, all of the up that is not aside is over the boot as it was over it in its file. A blade never lies flatter than its shin has it.
-  foot.high = foot.ankle + bootUnder(s, s.boot ? 0 : foot.level);
+  // Lying flat, all of the up that is not aside is over the boot as it was over it in its file.
+  foot.high = foot.ankle + bootUnder(s, foot.level);
 };
 const readFoot = (rig: CharacterRig, soles: Soles, side: 0 | 1): void => {
   const s = soles.feet[side];
@@ -227,9 +227,9 @@ export const levelToes = (rig: CharacterRig, w: number): void => {
   if (w < 1e-3) return;
   const soles = solesOf(rig);
   readFoot(rig, soles, 0);
-  const left = soles.feet[0].boot ? 0 : w * turnOff(soles.feet[0]);
+  const left = w * turnOff(soles.feet[0]);
   readFoot(rig, soles, 1);
-  turnToes(rig, left, soles.feet[1].boot ? 0 : w * turnOff(soles.feet[1]) * (1 - onToes(rig)));
+  turnToes(rig, left, w * turnOff(soles.feet[1]) * (1 - onToes(rig)));
 };
 
 /** How often the shin is turned to stand the boot on its toes: the turn at the ankle and the arc of the shin leave a little each time. */
@@ -304,79 +304,4 @@ export const crouchStance = (rig: CharacterRig, c: CrouchUnder, w: number): void
   const lift = new Vector3(0, footUnder(rig) - under, 0);
   moveAnkle(rig, 0, lift);
   moveAnkle(rig, 1, lift);
-};
-
-const smooth = (t: number): number => {
-  const k = Math.min(1, Math.max(0, t));
-  return k * k * (3 - 2 * k);
-};
-/** Over these heights of a foot over the ground (m) it is less and less one that stands: under the first wholly, over the second not at all. */
-const STANDS = [0.045, 0.12] as const;
-/** The same for a blade by the boot in its place: it lets go of the ground sooner, or its leg swung through straight. */
-const BLADE_STANDS = [0.05, 0.16] as const;
-const standing = (high: number, [from, to]: readonly [number, number]): number => 1 - smooth((high - from) / (to - from));
-/** A foot swung this high (m) goes with the hips, not by the ground. */
-const SWINGS = [0.16, 0.35] as const;
-/** The turn of the shin moves the blade's lowest point too, so the way down is taken a few times. */
-const REACHES = 4;
-
-/** How high over the ground the lowest point of what the figure stands on with this foot is, turned as `levelToes` will turn it (after `readFoot`). */
-const lowest = (s: Sole): number => foot.ankle + bootUnder(s, s.boot ? 0 : turnOff(s));
-/** The same of the healthy boot that is, or would be, there. */
-const bootLowest = (s: Sole): number => {
-  if (!s.boot) return lowest(s);
-  const lie = foot.high;
-  foot.high = foot.ankle + bootUnder(s, foot.level, s.boot);
-  const low = foot.ankle + bootUnder(s, turnOff(s), s.boot);
-  foot.high = lie;
-  return low;
-};
-/** As far as a leg is straightened for the ground, a share of its length: the knee stays bent by 20°, as the walk's own does; quite straight, it snapped there within a frame. */
-const REACH = 0.985;
-/** The hips give way no further than this for a leg too short (m). */
-const DIP = 0.08;
-const step = new Vector3();
-const leg = new Vector3();
-/** How far the hips have to come down for this foot to go `by` lower (m, under the ground is negative) with its knee still bent. */
-const tooShort = (rig: CharacterRig, side: 0 | 1, by: number): number => {
-  const { thigh: long, shin: hangs } = solesOf(rig).feet[side];
-  rotationOf(rig.body).multiplyToRef(rotationOf(side === 0 ? rig.legL : rig.legR), upper);
-  upper.multiplyToRef(rotationOf(side === 0 ? rig.kneeL : rig.kneeR), lower);
-  k.set(0, -long, 0).applyRotationQuaternionInPlace(upper);
-  leg.copyFrom(hangs).applyRotationQuaternionInPlace(lower).addInPlace(k);
-  const most = Math.max(leg.length(), REACH * (long + hangs.length()));
-  return Math.max(0, -Math.sqrt(Math.max(0, most ** 2 - leg.x ** 2 - leg.z ** 2)) - (leg.y + by));
-};
-
-/**
- * Brings the feet of a figure with a blade (`Sole.boot`) down to the ground they pass over; one with two boots stays as its clips have it.
- * The blade goes as low as the boot in its place would: its short contact, 6 cm ahead of the ankle, hung 4 cm over the ground as the boot
- * rolled over its toes. In a run (`run`, 0..1) the clip's boots themselves pass 3 to 6 cm over it, so both feet come down, the boot too,
- * or it limped. The hips give way first where a leg would go straight for it, then the thighs and the shins turn (`moveAnkle`).
- */
-export const treadGround = (rig: CharacterRig, run: number, w: number): void => {
-  const soles = solesOf(rig);
-  if (w < 1e-3 || (!soles.feet[0].boot && !soles.feet[1].boot)) return;
-  const by = (side: 0 | 1): number => {
-    readFoot(rig, soles, side);
-    return down[side] - lowest(soles.feet[side]);
-  };
-  const down: [number, number] = [0, 0];
-  // How far each foot swings: that much of the hips' way it goes with them, or its knee folded the more for it.
-  const swings: [number, number] = [0, 0];
-  for (const side of [0, 1] as const) {
-    const s = soles.feet[side];
-    const from = -by(side);
-    const boot = Math.max(0, bootLowest(s));
-    swings[side] = 1 - standing(boot, SWINGS);
-    down[side] = from + (boot * (1 - run * standing(boot, STANDS)) - from) * w * (s.boot ? standing(boot, BLADE_STANDS) : 1);
-  }
-  for (let i = 0, left = DIP; i < REACHES; i++) {
-    const dip = Math.min(left, Math.max(tooShort(rig, 0, by(0)), tooShort(rig, 1, by(1))));
-    rig.body.position.y -= dip;
-    left -= dip;
-    for (const side of [0, 1] as const) down[side] -= dip * swings[side];
-    moveAnkle(rig, 0, step.set(0, by(0), 0));
-    moveAnkle(rig, 1, step.set(0, by(1), 0));
-  }
 };

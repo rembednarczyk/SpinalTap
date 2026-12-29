@@ -7,7 +7,6 @@ export const plArena = {
   "arena.stop": "Zatrzymanie",
   "arena.chod": "Chód i bieg",
   "arena.cios": "Walka na pięści",
-  "arena.powalony": "Powalony",
   "arena.oslona": "Osłona",
   "arena.oslona-ranny": "Osłona, ranny",
   "arena.auto": "Auto",

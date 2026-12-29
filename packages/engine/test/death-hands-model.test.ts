@@ -66,7 +66,7 @@ describe("the hands of one shot dead (G-2160)", () => {
       }
   });
 
-  // One on its feet has a hand beside the thigh too: hit from behind, the thigh came into it.
+  // The feet were put where they stand after the hands were clear, and a thigh came into the hand.
   it.each([["kaito", 60, [4, 7, 10]], ["mori", 30, [2, 5]], ["mori", 60, [2, 5]], ["mori", 120, [2, 5]], ["tetsu", 60, [3, 6]]] as const)("%s on its feet, hit from behind, at %i frames a second: not a centimetre in the clothes", async (cast, fps, seeds) => {
     for (const seed of seeds) expect((await shoot({ cast, hit: "back", speed: 0, seed }, fps, 1 / 15)).deep, `seed ${seed}`).toBeLessThan(0.01);
   });
