@@ -22,6 +22,8 @@ const originalHead = (name: keyof typeof HEADS, at: number): number | null => {
   return a + ((b - a) * (at - t0)) / (t1 - t0);
 };
 
+/** The same at 60 pictures a second: the hand is down before it has its weight, and that let it go at once. */
+const QUICK = "wstawanie-powalony, 60 kl./s";
 const seen: Record<string, Picture[]> = {};
 /** The roll at three moments of the step before it: which foot she runs on decides which boot comes down first. */
 const ROLLS = [0, 0.26, 0.44];
@@ -29,7 +31,10 @@ beforeAll(async () => {
   const stage = fingerStage(() => 1 as EntityId);
   const asked = [take("bieg"), take("wstawanie-powalony"), take("wstawanie-ogluszony"), ...ROLLS.map((by) => ({ ...take("przewrot"), name: `przewrot ${by}`, before: take("przewrot").before + by }))];
   asked.forEach((t, i) => dressHer(stage, (i + 1) as EntityId, t));
+  const quick = { ...take("wstawanie-powalony"), name: QUICK };
+  dressHer(stage, (asked.length + 1) as EntityId, quick);
   await stage.ready();
+  seen[QUICK] = playTake(stage, (asked.length + 1) as EntityId, quick, 60, "hands", 2.58, 3.4);
   asked.forEach((t, i) => {
     const up = t.name.startsWith("wstawanie");
     seen[t.name] = playTake(stage, (i + 1) as EntityId, t, up ? 30 : 60, up ? "hands" : t.name === "bieg" ? "none" : "boots", t.name.startsWith("przewrot") ? 0.7 : t.name === "wstawanie-powalony" ? 2.6 : 0, up ? (t.name === "wstawanie-powalony" ? 3.9 : 2.3) : t.name === "bieg" ? 1.5 : 0.9);
@@ -77,8 +82,8 @@ it.each(["wstawanie-powalony", "wstawanie-ogluszony"] as const)("%s: her head is
   expect(Math.max(...under)).toBeLessThan(10.5);
 });
 
-it("lets go of the ground after a knockdown as the original does, and does not go back down", () => {
-  const all = seen["wstawanie-powalony"]!;
+it.each(["wstawanie-powalony", QUICK])("%s: lets go of the ground as the original does, and does not go back down", (name) => {
+  const all = seen[name]!;
   const off = all.find((p) => p.t > 2.5 && p.hands![1].low > 2)!;
   expect(off.t).toBeGreaterThan(3.17);
   expect(off.t).toBeLessThan(3.34);
@@ -86,7 +91,7 @@ it("lets go of the ground after a knockdown as the original does, and does not g
 });
 
 /** While a hand is leant on (s), and the furthest it moves over the ground then (cm): she is drawn up over the hand that is under her, as in the film that was taken. */
-const LEANT = [["wstawanie-powalony", 1, 2.6, 3.05, 7], ["wstawanie-ogluszony", 0, 0.29, 1.01, 2], ["wstawanie-ogluszony", 1, 0.29, 1.31, 11]] as const;
+const LEANT = [["wstawanie-powalony", 1, 2.6, 3.05, 7], [QUICK, 1, 2.6, 3.05, 9], ["wstawanie-ogluszony", 0, 0.29, 1.01, 2], ["wstawanie-ogluszony", 1, 0.29, 1.31, 11]] as const;
 it.each(LEANT)("%s, hand %i: lies flat from %d to %d s and goes no further than %d cm", (name, side, from, to, slides) => {
   const down = seen[name]!.filter((p) => p.t > from && p.t < to).map((p) => p.hands![side]);
   expect(down.length).toBeGreaterThan(11);

@@ -1,4 +1,4 @@
-import { type AbstractMesh, Vector3 } from "../../../../packages/engine/src/babylon.ts";
+import { type AbstractMesh, Matrix, Vector3 } from "../../../../packages/engine/src/babylon.ts";
 
 /* Where the hands and the boots of a figure are, from its skin (G-2252). */
 
@@ -25,8 +25,14 @@ export const lowest = (meshes: readonly AbstractMesh[], part: "hand" | "foot", s
     if (list.length === 0) continue;
     m.computeWorldMatrix(true);
     m.skeleton!.prepare(true);
-    const at = m.getPositionData(true, true)!;
-    for (const v of list) { const p = Vector3.TransformCoordinates(new Vector3(at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!), m.getWorldMatrix()); if (p.y < best.y) best.copyFrom(p); }
+    // Those corners alone: skinning the whole figure for each hand took ten times as long.
+    const [bones, at, joints, weights] = [m.skeleton!.getTransformMatrices(m), m.getVerticesData("position")!, m.getVerticesData("matricesIndices")!, m.getVerticesData("matricesWeights")!];
+    for (const v of list) {
+      const [bound, p] = [Vector3.FromArray(at, v * 3), new Vector3()];
+      for (let k = 0; k < 4; k++) if (weights[v * 4 + k]! > 0) p.addInPlace(Vector3.TransformCoordinates(bound, Matrix.FromArray(bones, joints[v * 4 + k]! * 16)).scaleInPlace(weights[v * 4 + k]!));
+      Vector3.TransformCoordinatesToRef(p, m.getWorldMatrix(), p);
+      if (p.y < best.y) best.copyFrom(p);
+    }
   }
   return [best.x, best.y, best.z].map((v) => Math.round(v * 1000) / 10) as [number, number, number];
 };

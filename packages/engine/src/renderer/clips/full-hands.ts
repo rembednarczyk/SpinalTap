@@ -62,6 +62,8 @@ export interface Leaning {
   readonly at: Vector3;
   readonly flat: Quaternion;
   lies: boolean;
+  /** Has had all its weight since it came to lie: only then does less of it mean it goes. */
+  bore: boolean;
   /** It was put down anew once: a hand is not picked up again and again. */
   moved: boolean;
   /** Put down anew: how far it is on its way there (0..1), and where it came from; null: it stays. */

@@ -53,7 +53,7 @@ interface Lean {
 }
 const [spot, flat] = [new Vector3(), new Quaternion()];
 const leans = new WeakMap<CharacterRig, Lean>();
-const free = (): Leaning => ({ k: 0, gone: false, at: new Vector3(), flat: new Quaternion(), lies: false, moved: false, step: null, from: new Vector3(), fromFlat: new Quaternion(), heel: HEEL, round: null, wound: null });
+const free = (): Leaning => ({ k: 0, gone: false, at: new Vector3(), flat: new Quaternion(), lies: false, bore: false, moved: false, step: null, from: new Vector3(), fromFlat: new Quaternion(), heel: HEEL, round: null, wound: null });
 const goTo = (now: number, to: number, most: number): number => now + Math.min(most, Math.max(-most, to - now));
 
 /** Turns the back on over the hips by `turn` radians about `axis` of the body's frame, `up` of the way from level to sitting. */
@@ -152,7 +152,8 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
     arm.k = Math.min(arm.k, shows);
     lean.body[side] = Math.min(lean.body[side], shows);
     if (holds[side]! <= 0) arm.gone = false;
-    if (arm.k <= 0) arm.lies = false;
+    if (arm.k <= 0) arm.lies = arm.bore = false;
+    else if (arm.lies && shown.holds[side]! >= PEEL[0]) arm.bore = true;
     Vector3.LerpToRef(clip[side].wrist, clip[0].shoulder.add(clip[1].shoulder).scaleInPlace(0.5), inward, spot);
     flatOf(clip[side], flat);
     // On all fours it slides along with the body, sitting it is picked up.
@@ -169,14 +170,14 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
     leans.set(rig, lean);
     for (const side of SIDES) {
       const arm = arms[side];
-      const peels = arm.lies && arms[side === 0 ? 1 : 0].k <= 0 ? smooth((PEEL[0] - shown.holds[side]!) / (PEEL[0] - PEEL[1])) : 0;
+      const peels = arm.bore && arms[side === 0 ? 1 : 0].k <= 0 ? smooth((PEEL[0] - shown.holds[side]!) / (PEEL[0] - PEEL[1])) : 0;
       arm.heel = HEEL + (PEELS - HEEL) * peels;
     }
     const lost = reachDown(rig, shown, body, arms, lean.body.map(smooth));
     for (const side of SIDES) {
       const arm = arms[side];
       const alone = arms[side === 0 ? 1 : 0].k <= 0;
-      const leaves = alone && arm.lies && shown.holds[side]! < LEAVES;
+      const leaves = alone && arm.bore && shown.holds[side]! < LEAVES;
       if (leaves || (arm.lies && lost[side]! > LOSES)) arm.gone = true;
       const to = arm.gone ? 0 : holds[side]!;
       arm.k = goTo(arm.k, to, (to > arm.k ? EASES : leaves ? OFF : LETS) * dt);
