@@ -6,6 +6,7 @@ import { armScene, worldOf } from "./arm-scene";
 /*
  * Shot down, a dressed figure lies on the ground, its trouser legs and boots too (G-2155): Mori's shins went 9 to 17 cm
  * into it, so his trouser legs thinned to a point and the boots stood apart from them. Told on the skinned meshes.
+ * And one leg does not go through the other on the way down: with a foot held where it stood it did (G-1153).
  */
 
 const s = armScene();
@@ -47,6 +48,38 @@ describe("a dressed figure shot as it runs lies on the ground (G-2155)", () => {
       const low = lowest(d);
       expect(low, hit).toBeGreaterThan(-0.045);
       expect(low, `${hit}: on it`).toBeLessThan(0.05);
+      s.leave(d);
+    }
+  });
+});
+
+/** How near the ways `a` to `b` and `c` to `d` come to each other (m). */
+const between = (a: Vector3, b: Vector3, c: Vector3, d: Vector3): number => {
+  const steps = Array.from({ length: 15 }, (_, i) => i / 14);
+  return Math.min(...steps.flatMap((i) => steps.map((j) => Vector3.Distance(Vector3.Lerp(a, b, i), Vector3.Lerp(c, d, j)))));
+};
+/** How near the legs are to each other, from the middle of a thigh to the ankle (m). */
+const legsApart = (d: Dressed): number => {
+  const [[h0, k0, a0], [h1, k1, a1]] = d.legs.map((l) => l.map((n) => worldOf(n as TransformNode).clone())) as [[Vector3, Vector3, Vector3], [Vector3, Vector3, Vector3]];
+  return Math.min(between(k0, a0, k1, a1), between(Vector3.Center(h0, k0), k0, k1, a1), between(Vector3.Center(h1, k1), k1, k0, a0));
+};
+
+describe("a dressed figure shot as it walks (G-1153)", () => {
+  // Before G-2155 the nearest were 11 cm from behind and 7 in the head.
+  it.each([["mei", 0], ["ume", 42], ["hana", 66], ["seki", 0]] as const)("%s, %i frames on: its legs do not go through each other, the whole way down", async (cast, moment) => {
+    for (const [hit, least] of [["back", 0.09], ["head", 0.075]] as const) {
+      const d = await s.dressed(cast);
+      s.go(d, { speed: 1.4 }, 30);
+      s.go(d, { speed: 1.4, dt: 1 / 60 }, moment);
+      const { x, z } = d.rig.root.position;
+      const [ahead, head] = HITS[hit];
+      noteHit(d.rig, { x, y: head ? 1.6 : 1.2, z: z + ahead }, head);
+      let nearest = Infinity;
+      for (let k = 0; k < 126; k++) {
+        s.go(d, { dt: 1 / 60, with: { unconscious: true, dead: true } }, 1);
+        nearest = Math.min(nearest, legsApart(d));
+      }
+      expect(nearest, hit).toBeGreaterThan(least);
       s.leave(d);
     }
   });

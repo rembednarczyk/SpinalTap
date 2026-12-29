@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { Vector3 } from "../src/babylon";
+import { type TransformNode, Vector3 } from "../src/babylon";
 import { noteHit } from "../src/renderer/clips/death-clips";
 import { armScene, worldOf } from "./arm-scene";
 
@@ -21,7 +21,12 @@ interface Shot {
   readonly moment?: number;
   readonly seed?: number;
 }
-/** Shot dead and watched for `seconds` at `fps`: how deep a hand was in the clothes at the most, how fast a wrist went, and went after the first frame (m/s), and how far aside each came. */
+/** How far an elbow is bent (radians). */
+const bendOf = ({ shoulder, elbow, wrist }: Record<"shoulder" | "elbow" | "wrist", TransformNode>): number => {
+  const at = worldOf(elbow).clone();
+  return Math.acos(Math.min(1, Vector3.Dot(at.subtract(worldOf(shoulder)).normalize(), worldOf(wrist).subtract(at).normalize())));
+};
+/** Shot dead and watched for `seconds` at `fps`: how deep a hand was in the clothes at the most, how fast a wrist went, and went after the first frame (m/s), how fast an elbow bent after it (radians a second), and how far aside each hand came. */
 const shoot = async ({ cast, hit, speed, moment = 0, seed = 1 }: Shot, fps: number, seconds: number) => {
   const dt = 1 / fps;
   const d = await s.dressed(cast, seed);
@@ -31,7 +36,7 @@ const shoot = async ({ cast, hit, speed, moment = 0, seed = 1 }: Shot, fps: numb
   const { x, z } = d.rig.root.position;
   const [y, ahead, head] = HITS[hit];
   noteHit(d.rig, { x, y, z: z + ahead }, head);
-  let [was, deep, fast, later] = [d.bones.map((b) => worldOf(b.wrist).clone()), 0, 0, 0];
+  let [was, bent, deep, fast, later, bends] = [d.bones.map((b) => worldOf(b.wrist).clone()), d.bones.map(bendOf), 0, 0, 0, 0];
   for (let k = 0; k < fps * seconds; k++) {
     s.go(d, { dt, with: { unconscious: true, dead: true } }, 1);
     const { hand } = d.arms.read();
@@ -39,11 +44,12 @@ const shoot = async ({ cast, hit, speed, moment = 0, seed = 1 }: Shot, fps: numb
     const now = d.bones.map((b) => worldOf(b.wrist).clone());
     const went = Math.max(...now.map((p, i) => Vector3.Distance(p, was[i]!) * fps));
     fast = Math.max(fast, went);
-    if (k > 0) later = Math.max(later, went);
-    was = now;
+    const bend = d.bones.map(bendOf);
+    if (k > 0) [later, bends] = [Math.max(later, went), Math.max(bends, ...bend.map((b, i) => Math.abs(b - bent[i]!) * fps))];
+    [was, bent] = [now, bend];
   }
   s.leave(d);
-  return { deep, fast, later, aside: was.map((p) => p.x) };
+  return { deep, fast, later, bends, aside: was.map((p) => p.x) };
 };
 
 /** Moments of a walk when the right hand comes ahead past the thigh. */
@@ -67,6 +73,16 @@ describe("the hands of one shot dead (G-2160)", () => {
 
   it.each([["hana", "head", 14], ["hana", "back", 21], ["kaito", "head", 42], ["mori", "head", 42]] as const)("%s in mid stride, hit %s: not a centimetre in the clothes, a wide skirt's too", async (cast, hit, moment) => {
     expect((await shoot({ cast, hit, speed: 1.4, moment }, 60, 1 / 10)).deep).toBeLessThan(0.01);
+  });
+
+  // Seen for the first quarter of a second only, no test told that with its feet held where they stood a thigh came 4 cm into the hand 0.65 s in (G-1153).
+  // The bounds are what the falls had before, no hand in the clothes that late: 0, and 58 mm in Hana's wide skirt.
+  it.each([["mori", "front", 0.005], ["kurosawa", "front", 0.005], ["ganger", "front", 0.005], ["mori", "back", 0.005], ["hana", "head", 0.06]] as const)("%s on its feet, hit from the %s, the whole way down: no more than %f m in the clothes", async (cast, hit, most) => {
+    expect((await shoot({ cast, hit, speed: 0, seed: 8 }, 30, 2)).deep).toBeLessThan(most);
+  });
+
+  it("a forearm turned out of the clothes comes back by itself, not in a frame", async () => {
+    expect((await shoot({ cast: "kurosawa", hit: "back", speed: 1.4, moment: 49 }, 120, 0.2)).bends).toBeLessThan(15);
   });
 
   it("a wide skirt's own fall leaves a hand room over it", async () => {

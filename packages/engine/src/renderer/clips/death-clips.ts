@@ -8,7 +8,7 @@ import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { sampleBody } from "./body-sample";
 import { type Cut, cutHere, stepCut } from "./cut-blow";
-import { type Feet, type Stands, ankles, legsOnGround, plantDying, standsAt } from "./death-feet";
+import { legsOnGround } from "./death-feet";
 import { hipsAt } from "./ground";
 import { diedDown } from "./knockdown-clips";
 import { smooth } from "./lay-frame";
@@ -64,9 +64,8 @@ export const deathClipOf = (rig: CharacterRig): BodyClip => {
 const FROM_HERE = 0.2;
 /** None of it is left this long after, however far he had to go. */
 const GONE = 0.4;
-/** The pose each figure died in, how high its hips were in it (m) and where it stood: the fall goes on from there. */
-const from = new WeakMap<CharacterRig, { readonly cut: Cut; readonly hips: number; readonly feet: Stands }>();
-const NOWHERE: Stands = [null, null];
+/** The pose each figure died in and how high its hips were in it (m): the fall goes on from there. */
+const from = new WeakMap<CharacterRig, { readonly cut: Cut; readonly hips: number }>();
 /**
  * The figure dies as it is posed now: ask before its death starts. The clips fall from an upright
  * stand; killed as he reeled, he was stood up straight in a frame and fell from there (G-2071).
@@ -74,7 +73,7 @@ const NOWHERE: Stands = [null, null];
 export const dieFromHere = (rig: CharacterRig): void => {
   if (rig.dying !== null || rig.knockout > 0 || rig.carried > 0) return;
   chosen.delete(rig);
-  from.set(rig, { cut: cutHere(rig, FROM_HERE, GONE), hips: hipsAt(rig), feet: standsAt(rig) });
+  from.set(rig, { cut: cutHere(rig, FROM_HERE, GONE), hips: hipsAt(rig) });
 };
 /** He gives further than he was already down by this share of it, in the same fade: from as low as he was the knees took 6 frames to go. */
 const GIVES = 0.5;
@@ -96,7 +95,6 @@ interface Fall {
   readonly clip: BodyClip;
   /** Seconds of the clip left out: he is that low already. */
   readonly skip: number;
-  readonly feet: Feet;
 }
 const chosen = new WeakMap<CharacterRig, Fall>();
 const fallOf = (rig: CharacterRig): Fall => {
@@ -104,7 +102,7 @@ const fallOf = (rig: CharacterRig): Fall => {
   // Killed while knocked down it settles as the knockdown has it, over as long as the whole clip.
   const died = diedDown(rig) ? undefined : from.get(rig);
   const stand = rig.legL.position.y;
-  return { clip, feet: [null, null], skip: died ? downTo(clip, died.hips - GIVES * Math.max(0, stand - died.hips), stand) : 0 };
+  return { clip, skip: died ? downTo(clip, died.hips - GIVES * Math.max(0, stand - died.hips), stand) : 0 };
 };
 
 /** How far `clip` carries the hips along the ground at its end, in leg lengths. */
@@ -163,20 +161,16 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
     return;
   }
   const clip = fallClipOf(rig)!;
-  const { skip, feet } = chosen.get(rig)!;
-  const stand = rig.legL.position.y;
+  const { skip } = chosen.get(rig)!;
   // The root stays upright: the clip turns the body down instead of the procedural tip of the root,
   // and lies on the ground without the lift that tip needed.
   rig.root.rotation.x = 0;
   rig.root.position.y -= deathLift(rig.dying);
   layDeathClip(rig, clip, rig.dying + skip);
-  const own = ankles(rig);
-  const died = from.get(rig);
-  const cut = died?.cut;
+  const cut = from.get(rig)?.cut;
   if (cut && cut.w > 0) stepCut(rig, cut, dt);
-  const lifts = plantDying(rig, { clip, leg: legOf(stand), share: carryShare(clip, stand) }, feet, ((rig.dying + skip) / clip.cycle) * clip.frames, own, died?.feet ?? NOWHERE, cut?.w ?? 0);
-  legsOnGround(rig, lifts);
-  // Last: put where the feet stand, a thigh comes into a hand turned out of it before (G-2160).
+  legsOnGround(rig);
+  // Last: the legs brought up out of the ground, a thigh comes into a hand turned out of it before (G-2160).
   // It has the arms while the pose it died in goes, then lets them go: at once, a hand went 17 cm in a frame.
   if (cut && rig.dying < GONE) clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt);
 };
