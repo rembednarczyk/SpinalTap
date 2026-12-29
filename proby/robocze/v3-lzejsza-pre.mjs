@@ -1,0 +1,5 @@
+import { zrodlo } from '/tmp/claude-0/s/999399459739/scratchpad/pm/lzejsza/narz/zrodlo.mjs';
+const S='/tmp/claude-0/s/999399459739/scratchpad';
+const pre=(s,defs)=>{const st=[];const o=[];for(const l of s.replace(/\/\*[\s\S]*?\*\//g,'').split('\n')){const t=l.trim();let m;if(m=t.match(/^#ifdef (\w+)/)){st.push(defs.includes(m[1]));continue}if(m=t.match(/^#ifndef (\w+)/)){st.push(!defs.includes(m[1]));continue}if(t==='#else'){st.push(!st.pop());continue}if(t==='#endif'){st.pop();continue}const c=t.replace(/\/\/.*$/,'').trim();if(st.every(Boolean)&&c)o.push(c)}return o.join('\n')};
+for(const [f,ns] of [['npr/line-art.ts',['LINE_ART_FRAGMENT']],['npr/contact-shade.ts',['CONTACT_BLUR_FRAGMENT','CONTACT_OCCLUSION_FRAGMENT']]]){const a=await zrodlo(`${S}/pm/lzejsza/przed/packages/engine/src`,f,ns),b=await zrodlo(`${S}/v3-lzejsza-wt/packages/engine/src`,f,ns);
+for(const n of ns)for(const d of [[],['WEBGL2'],['SHADED'],['SHADED','WEBGL2','ENCODED_NORMALS'],['WEBGL2','ENCODED_NORMALS'],['WEBGL2','PAINTED_INK']])console.log(n,d.join('+')||'-',pre(a[n],d)===pre(b[n],d))}

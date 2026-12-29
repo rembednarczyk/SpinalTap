@@ -1,0 +1,2 @@
+cd /tmp/claude-0/s/999399459739/scratchpad
+BSRC=/tmp/claude-0/s/999399459739/scratchpad/v3-lzejsza-wt/packages/engine/src timeout 600 node v-lzejsza-gl.mjs rynek,krakowskie,zdobienia,mega '[{"w":1833,"h":616,"linie":700,"slabe":1,"seed":501},{"w":617,"h":611,"ox":611,"oy":3,"krok":1,"linie":900,"slabe":1,"seed":9001},{"w":1279,"h":599,"ox":301,"oy":9,"krok":1,"pol":1,"linie":900,"seed":9002},{"w":1831,"h":615,"krok":1.51,"linie":900,"slabe":1,"seed":9003},{"w":1829,"h":609,"krok":1.99,"pol":1,"linie":300,"seed":9004}]' > v3-lzejsza-gl.log 2>&1

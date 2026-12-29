@@ -1,0 +1,416 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v3-lzejsza-mut.json",
+ "ref": "HEAD",
+ "sha": "1e0eb6b9576acd1dfa0ef9bb569e61f70aef4a0d",
+ "baseline": {
+  "files": 12,
+  "tests": 156,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kafle zostaja podpiete jako cel",
+   "file": "packages/engine/src/npr/ink-reach-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "failedFiles": [
+     "packages/engine/test/ink-reach-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach-pass.test.ts > the passes of the painted ink's tiles draw after the geometry buffer, two of them into the next one's input, off the camera's chain: AssertionError: expected \"unBindFramebuffer\" to be called 1 times, but got 0 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "54f1832b10007bd7"
+  },
+  {
+   "name": "zewnetrzne wejscie",
+   "file": "packages/engine/src/npr/ink-reach-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/ink-reach-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach-pass.test.ts > the passes of the painted ink's tiles draw after the geometry buffer, two of them into the next one's input, off the camera's chain: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "1f04385737c66ec0"
+  },
+  {
+   "name": "polowki odwrotnie",
+   "file": "packages/engine/src/npr/gbuffer-formats.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/ink-reach-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach-pass.test.ts > the passes of the painted ink's tiles are told the buffer, the lens and the limits, and all that their programs ask for: AssertionError: expected { depthSampler: 'the depths', …(8) } to match object { depthSampler: 'the depths', …(6) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts",
+    "packages/engine/test/gbuffer-formats.test.ts"
+   ],
+   "key": "e0d2b70b3d46727e"
+  },
+  {
+   "name": "gora swiata zla",
+   "file": "packages/engine/src/npr/ink-reach-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/ink-reach-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach-pass.test.ts > the passes of the painted ink's tiles are told the buffer, the lens and the limits, and all that their programs ask for: AssertionError: expected [ 0.12951721172818473, …(2) ] to deeply equal [ NumberCloseTo 0 (6 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "2365c7ca6d8ce3ff"
+  },
+  {
+   "name": "prog podlogi na scianie",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) lets a depth off the plane by its part of the least drop, on either side, less of it over two tiles, more with 16 bits: AssertionError: 16, -1: expected [ 1, 1 ] to deeply equal [ 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "c4cd205d6397f671"
+  },
+  {
+   "name": "skret bez granicy",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) lets a normal off the middle's by its limit, less over two tiles, and less where the turn shows in the depth: AssertionError: expected [ 1, 1 ] to deeply equal [ 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "40fe536bea0cb92f"
+  },
+  {
+   "name": "elewacje gubione",
+   "file": "packages/app/src/city-cost-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 43,
+    "failedFiles": [
+     "packages/app/test/city-cost-power.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-power.test.ts > the run of the full look's parts keeps the painted fronts of the address on all its pages, and knows a page of another look: AssertionError: expected [ 'full', 'full', …(1) ] to deeply equal [ 'full', 'full,elewacje', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/city-cost.test.ts"
+   ],
+   "key": "4c0e99032a32d5b5"
+  },
+  {
+   "name": "mrok wobec pelnej",
+   "file": "packages/app/src/city-cost-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 36,
+    "failedFiles": [
+     "packages/app/test/city-cost-power.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-power.test.ts > what the parts cost holds the dusk and the neons against the look without the wet street, the rest against the whole: AssertionError: expected [ null, -12, null, -1, null, -3, …(5) ] to deeply equal [ null, -12, null, -1, null, -3, …(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/city-cost.test.ts"
+   ],
+   "key": "2850ffac9d515ea8"
+  },
+  {
+   "name": "koszt wazy trzecia",
+   "file": "packages/engine/src/renderer/trial/city-cost.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 46,
+    "failedFiles": [
+     "packages/app/test/city-cost-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-start.test.ts > the run of the card on the page counts what the pacer held back and what the read waited for the card, and asks first in its window: AssertionError: expected 'baza ×7 40.2 / 40.0 / 40.0 / 40.0 / 4…' to match /^baza ×7 .*, opuszczone 363 \\(5\\.9\\), /"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/gpu-pacer.test.ts",
+    "packages/app/test/city-cost-start.test.ts"
+   ],
+   "key": "d7cd6fe1b8652f9f"
+  },
+  {
+   "name": "stara miara dwoch",
+   "file": "packages/engine/src/renderer/third-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/third-frame.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/third-frame.test.ts > the third frame in flight (ADR-0079) measures the pace with two again after 900 frames on a full queue, for the street may have changed: AssertionError: expected [ true, false ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/third-frame.test.ts",
+    "packages/engine/test/gpu-pacer.test.ts",
+    "packages/app/test/frames-in-flight.test.ts"
+   ],
+   "key": "59bc70f9187ee090"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikacja 3",
+  "mutacje": [
+   {
+    "nazwa": "kafle zostaja podpiete jako cel",
+    "plik": "packages/engine/src/npr/ink-reach-pass.ts",
+    "tekst": "      engine.unBindFramebuffer(this.tiles.inputTexture, true);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zewnetrzne wejscie",
+    "plik": "packages/engine/src/npr/ink-reach-pass.ts",
+    "tekst": "flat.externalTextureSamplerBinding = true;",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "polowki odwrotnie",
+    "plik": "packages/engine/src/npr/gbuffer-formats.ts",
+    "tekst": "depth.textureType !== GB_TYPE.float",
+    "zamiana": "depth.textureType === GB_TYPE.float",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts",
+     "packages/engine/test/gbuffer-formats.test.ts"
+    ]
+   },
+   {
+    "nazwa": "gora swiata zla",
+    "plik": "packages/engine/src/npr/ink-reach-pass.ts",
+    "tekst": "Vector3.UpReadOnly, view",
+    "zamiana": "PAINTED_SIDE, view",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "prog podlogi na scianie",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "- 14.0 * turn > 0.851 ?",
+    "zamiana": "- 14.0 * turn > -2.0 ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skret bez granicy",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "> least * abs(here)) return;",
+    "zamiana": "> 1e9) return;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "elewacje gubione",
+    "plik": "packages/app/src/city-cost-run.ts",
+    "tekst": "look + fronts",
+    "zamiana": "look",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/city-cost.test.ts"
+    ]
+   },
+   {
+    "nazwa": "mrok wobec pelnej",
+    "plik": "packages/app/src/city-cost-run.ts",
+    "tekst": "AGAINST[variant] ?? \"base\"",
+    "zamiana": "\"base\" as CostVariant",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/city-cost.test.ts"
+    ]
+   },
+   {
+    "nazwa": "koszt wazy trzecia",
+    "plik": "packages/engine/src/renderer/trial/city-cost.ts",
+    "tekst": "deps.stage.pacer.weighsThird = false;",
+    "zamiana": "deps.stage.pacer.weighsThird = true;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/city-cost.test.ts",
+     "packages/engine/test/gpu-pacer.test.ts",
+     "packages/app/test/city-cost-start.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stara miara dwoch",
+    "plik": "packages/engine/src/renderer/third-frame.ts",
+    "tekst": "if (this.two.age > REST_FRAMES) this.startOver();",
+    "zamiana": "if (this.two.age > 1e9) this.startOver();",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/third-frame.test.ts",
+     "packages/engine/test/gpu-pacer.test.ts",
+     "packages/app/test/frames-in-flight.test.ts"
+    ]
+   }
+  ]
+ }
+}

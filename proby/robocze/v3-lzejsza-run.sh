@@ -1,0 +1,3 @@
+cd /tmp/claude-0/s/999399459739/scratchpad/v3-lzejsza-wt; export VITEST_MAX_WORKERS=2
+timeout 700 pnpm mutate /tmp/claude-0/s/999399459739/scratchpad/v3-lzejsza-mut.json --out /tmp/claude-0/s/999399459739/scratchpad/v3-lzejsza-mut > /tmp/claude-0/s/999399459739/scratchpad/v3-lzejsza-mut.log 2>&1
+timeout 200 pnpm dowod packages/engine/test/ink-reads.test.ts packages/engine/test/painted-ink.test.ts packages/engine/test/ink-reach.test.ts --files packages/engine/src/npr/line-art.ts packages/engine/src/npr/painted-ink.ts packages/engine/src/npr/contact-shade.ts packages/engine/src/npr/contact-shade-pass.ts --base origin/main --out /tmp/claude-0/s/999399459739/scratchpad/v3-lzejsza-dow > /tmp/claude-0/s/999399459739/scratchpad/v3-lzejsza-dow.log 2>&1
