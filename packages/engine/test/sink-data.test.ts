@@ -6,6 +6,8 @@ import { type Mesh, RawTexture, Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { sinkData, sinkToMesh } from "../src/renderer/dressing";
 import { MapCity, isMapView } from "../src/renderer/mapcity/map-city";
+import { MapSkyline } from "../src/renderer/mapcity/skyline";
+import { BODY_GLOW } from "../src/renderer/mapcity/skyline-bodies";
 import { MeshSink } from "../src/renderer/mesh-sink";
 
 /**
@@ -89,5 +91,19 @@ describe("the map city's meshes (G-2042)", () => {
       ...(Array.isArray(m.getIndices()) ? [`${m.name} indices`] : []),
     ]);
     expect(plain).toEqual([]);
+  });
+});
+
+describe("the skyline once the towers' bodies are in (G-2042)", () => {
+  it("is drawn anew in its two meshes, both pairs of coordinates of every vertex with it", () => {
+    const sky = new MapSkyline(new Scene(new NullEngine()), true);
+    const before = sky.meshes.map((m) => m.getTotalVertices());
+    // A lone triangle for every tower: far fewer vertices than the towers planned without bodies.
+    const model = { key: "body", size: { x: 40, y: 100, z: 40 }, roof: 100, styles: [], positions: Float32Array.of(-20, 0, 0, 20, 0, 0, 0, 100, 0), normals: Float32Array.of(0, 0, -1, 0, 0, -1, 0, 0, -1), uvs: new Float32Array(6), indices: Uint32Array.of(0, 1, 2) };
+    sky.setBodies([{ model, colors: [], lit: [true, true, true] }]);
+    const [towers] = sky.meshes;
+    expect(towers!.getTotalVertices()).not.toBe(before[0]);
+    expect(towers!.getVerticesData("uv2")!.length).toBe(towers!.getTotalVertices() * 2);
+    expect(towers!.getVerticesData("uv2")).toContain(Math.fround(BODY_GLOW));
   });
 });
