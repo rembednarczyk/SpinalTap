@@ -11,7 +11,7 @@ import { BUILDING_OVERHANG, MAP_REACH } from "./map-chunks";
 
 export type * from "./types";
 export { RISE_STOREY, isLandmark, nearLandmarks, verticalOf } from "./vertical";
-export { STATE_EASE, WALL_STATE, keptWalls, wallStateAt } from "./wall-state";
+export { LISTED_WALLS, STATE_EASE, WALL_STATE, keptWalls, wallStateAt } from "./wall-state";
 export { COLUMN_TOP, PORTICOES, type Portico, porticoOf } from "./porticoes";
 export { CANOPY_POST, canopyPosts } from "./canopies";
 /** The map tiles' `map` layer (ADR-0115 B3): the city map's light index of every chunk. */
