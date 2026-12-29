@@ -17,6 +17,8 @@ Część G-2042 (domyka ją dopiero pomiar na telefonie).
 
 Gorzej: bufory +9% (dane przeszły ze sterty), pełne odśmiecanie zdarza się też na postoju.
 
-**Dowód.** Testy padają bez zmiany; mutacje: przeżywa 1, równoważna (pusta siatka). Utrata kontekstu, wczytanie w innej dzielnicy i nowa gra obejrzane w przeglądarce; zmiana jakości przeładowuje stronę. Kadry przed i po różnią się w miejscach, które ruszają się też bez zmiany.
+**Dowód.** Testy padają bez zmiany; mutacje: przeżywa 1, równoważna (pusta siatka). Utrata kontekstu, wczytanie w innej dzielnicy i nowa gra obejrzane w przeglądarce; zmiana jakości przeładowuje stronę.
+
+**Obraz:** zgodności co do piksela nie udowodniono, bo hologramy i lampiony ruszają się same. W 16 kadrach poza maską tego ruchu różni się 1-463 pikseli na 518 tys.
 
 **DO DECYZJI: złoty hash gruntu** w `map-ground-golden.test.ts`: `8af61db2` → `31374391`. Siatka trzyma liczby w 32 bitach, jak karta. Kod z main z liczbami zaokrąglonymi do 32 bitów daje ten sam nowy hash. Bez tej zmiany bramki są czerwone.

@@ -5,7 +5,8 @@ import { MELEE_KNOCKDOWN } from "@seki/core";
 import { beforeAll, it, vi } from "vitest";
 vi.mock("../src/renderer/clips/hands-over-ground", async (orig) => (process.env.PROBE_OFF ? { handsOverGround: () => {} } : await orig()));
 import { Vector3, VertexBuffer } from "../src/babylon";
-import { startStagger } from "../src/renderer/characters";
+import { startStagger, startSwing } from "../src/renderer/characters";
+import { noteHit } from "../src/renderer/clips/death-clips";
 import { armScene, worldOf } from "./arm-scene";
 import { posesOf } from "./cloth-left";
 import { weightsOf } from "./weights-of";
@@ -52,9 +53,16 @@ const WAYS = {
   again: [[0, OUT, 45], [0, {}, 30], [0, OUT, 45], [0, {}, 60]],
   dead2: [[0, OUT, 45], [0, {}, 60], [0, DEAD, 60]],
 };
+const swing = (move) => (d) => startSwing(d.rig, 1, 0.3, 0.3, { move });
+const hit = (d) => { const { x, z } = d.rig.root.position; noteHit(d.rig, { x, y: 1.2, z: z + 0.3 }, false); };
+Object.assign(WAYS, {
+  inne: [[0, {}, 40], [0, { speed: 1.4 }, 60], [0, { speed: 3.5 }, 40], [0, { speed: 5.5 }, 40], [0, { with: { crouch: 1 } }, 30], [0, { speed: 1.2, with: { hurt: 1 } }, 40], [swing("kick"), {}, 30], [swing("punch"), {}, 30], [0, { activity: "sit" }, 40], [0, { activity: "talk" }, 40]],
+  smierc: [[0, { speed: 1.4 }, 30], [hit, DEAD, 90]],
+  smiercpow: [[down, {}, 105], [0, DEAD, 60]],
+});
 const manifest = JSON.parse(readFileSync(fileURLToPath(new URL("../../app/public/models/manifest.json", import.meta.url)), "utf8"));
 const casts = process.env.PROBE_CAST?.split(",") ?? ["seki", "ganger", "fixer", "ripperdoc", ...Object.keys(manifest.cast)];
-const ways = process.env.PROBE_WAYS?.split(",") ?? Object.keys(WAYS);
+const ways = process.env.PROBE_WAYS?.split(",") ?? ["prone", "knocked", "twice", "back", "again", "dead2"];
 it("probe", async () => {
   const out = {};
   for (const cast of casts) for (const way of ways) {
