@@ -4,7 +4,6 @@ import { type AbstractMesh, type Scene, type TransformNode, Vector3 } from "../s
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { PACK_URL } from "../src/renderer/backpack";
 import { CharacterViews } from "../src/renderer/character-views";
 import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
 import { findHumanoidBones } from "../src/renderer/model-rig";
@@ -33,20 +32,18 @@ const NEW_GAME: readonly ViewDescriptor[] = [
   { kind: "npc", preset: "civilian", umbrella: false, cast: "koi-regular-2", look: 2558062812 },
 ];
 
-/** Serves the game's files from disk and notes what is asked, the backpack apart from the models; `hold` keeps a file back until released. */
+/** Serves the game's files from disk and notes what is asked; `hold` keeps a file back until released. */
 const serve = (hold: readonly string[] = []) => {
   const fetched: string[] = [];
-  const packs: string[] = [];
   const held = new Map<string, () => void>();
   vi.stubGlobal("fetch", (url: string) => {
-    const pack = url === PACK_URL;
-    (pack ? packs : fetched).push(url);
-    const b = readModelFile(pack ? `../${url}` : url);
+    fetched.push(url);
+    const b = readModelFile(url);
     const answer = { ok: true, arrayBuffer: () => Promise.resolve(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)) };
     if (!hold.includes(url)) return Promise.resolve(answer);
     return new Promise((ok) => held.set(url, () => ok(answer)));
   });
-  return { fetched, packs, release: (url: string) => held.get(url)?.() };
+  return { fetched, release: (url: string) => held.get(url)?.() };
 };
 
 const viewsOn = (scene: Scene) =>
@@ -100,15 +97,13 @@ afterEach(() => {
 
 describe("character models in the background (ADR-0076 stage 4a)", () => {
   it("loads the files of the start's scene and its donors behind the loading screen, not kurosawa.vrm (G-547, G-560)", async () => {
-    const { fetched, packs } = serve();
+    const { fetched } = serve();
     const views = viewsOn(modelScene());
     spawnAll(views, NEW_GAME);
     views.setCharacterModels(GAME);
     await Promise.all(views.modelLoading.start());
     // The gangers' looks may borrow: the donors' mori.vrm comes with the scene's files.
     expect([...new Set(fetched)].sort()).toEqual(["base-female.vrm", "civilian.vrm", "ganger.vrm", "kaito.vrm", "mori.vrm", "seki.vrm"]);
-    // The backpack comes along with them, before anyone wears one: its first wearer would stand as the figure of parts till it came (G-2149).
-    expect(packs).toHaveLength(1);
     await settled(views);
     expect(views.modelCounts.dressed).toBe(NEW_GAME.length);
     // Every file once, though nine characters and their donors asked for them.

@@ -29,6 +29,10 @@ export interface FacadeDesign {
   readonly metal?: string;
   /** A neon burns its wall white at night: its stucco is darker than the plaster (`OVERLIT`), and its shop's board has a dark plate behind it. */
   readonly overlit?: true;
+  /** Its shop's board is of glass over a wall of blocks: it has the dark plate too. */
+  readonly backed?: true;
+  /** Its walls have broad places without plaster, to be read from the street (`npr/wall-spots.ts`). */
+  readonly bare?: true;
   /** Dried herbs hang from its balconies, not vines. */
   readonly herbs?: true;
   /** The doors on its fronts by the front's index among them (in the outline's order). */
