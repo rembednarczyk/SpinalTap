@@ -5,6 +5,7 @@ import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, gapAhead,
 import { besideSpeed, goBy, takenBeside } from "../world/police-beside";
 import { KEEPS_ON, keepsLine } from "../world/police-one-way";
 import { overForSolids } from "../world/police-solids";
+import { turnShort } from "../world/police-turn";
 import { overForParked, parkedAhead } from "../world/police-parked";
 import { gapRound, goRound, mayRound } from "../world/police-round";
 import { oneCall, rowPlace } from "../world/police-row";
@@ -133,7 +134,10 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   }
   const car = body.car;
   u.along = progressOn(u.path, car.pos.x, car.pos.z, u.along, undefined, undefined, tessenHunts(ctx.state.domain.heat) ? null : attitude(car.q).yaw);
-  const near = mayRound(u.path, u.along, bodySpec(car.model).half, obstacles(ctx, u.id));
+  const round = obstacles(ctx, u.id);
+  // Where its way turns back at a point somebody stands at it turns back sooner (G-2202).
+  if (!tessenHunts(ctx.state.domain.heat)) u.path = turnShort(car, u.path, u.along, round, () => parkedAhead(ctx, car));
+  const near = mayRound(u.path, u.along, bodySpec(car.model).half, round);
   const most = goRound(u, car, u.path, u.along, near, dt);
   // In the line it stops at its place: `pursue` stops `STOP_GAP` short of the gap it is given (Gipps).
   const short = PLACE_SHORT + BRAKE_LAG * Math.max(0, forwardSpeed(car));
