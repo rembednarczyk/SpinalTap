@@ -44,6 +44,19 @@ const stateOf = (rig: CharacterRig): FullShown => {
   return s;
 };
 
+/** Whether a clip has the figure's back and shoulders this frame. */
+export const backShown = (rig: CharacterRig): boolean => (shown.get(rig)?.w[1] ?? 0) > 1e-4;
+
+/** What `look` finds with nothing laid but what it lays itself: the frame the figure is in is as it was after it. */
+export const aside = <T>(rig: CharacterRig, look: () => T): T => {
+  const was = shown.get(rig);
+  shown.delete(rig);
+  const found = look();
+  if (was) shown.set(rig, was);
+  else shown.delete(rig);
+  return found;
+};
+
 /** Bone `i` goes `w` of the way over to a layer, `share` of which has a turn for it (`q`). */
 const lay = (s: FullShown, i: number, q: Quaternion | null, w: number, share: number): void => {
   const was = s.w[i]!;

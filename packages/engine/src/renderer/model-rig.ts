@@ -272,6 +272,12 @@ export class HumanoidRetarget {
     }
   }
 
+  /** Finds the bones only a whole clip turns now and not at the first one laid: how a gait has the shoulders is looked at before (`upper-fit.ts`). */
+  readWhole(): void {
+    this.updateFrame();
+    this.full ??= this.allBones();
+  }
+
   /** The bones a clip may turn beside the rig's, read as the model stands on its own: the back is bent by nothing then. */
   private allBones(): FullBones {
     const bent = this.rig.chest?.rotationQuaternion;

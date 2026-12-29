@@ -45,9 +45,14 @@ export const hipJoint = (rig: CharacterRig, body: FullBody, side: 0 | 1): Vector
   return at;
 };
 
-/** Where the shoulder's joint of an arm is, in the body's frame. */
-export const shoulderJoint = (rig: CharacterRig, body: FullBody, side: 0 | 1): Vector3 => {
-  const chest = rig.chest ? rotationOf(rig.chest) : none;
+/** How the pelvis is turned in the body's frame, and the upper chest against the pelvis, the rig's chest turned by `chest`. */
+export const trunkTurns = (rig: CharacterRig, chest: Quaternion): { readonly pelvis: Quaternion; readonly chest: Quaternion } => {
+  const pelvis = turnOf(rig, 0, none);
+  return { pelvis, chest: Quaternion.Inverse(pelvis).multiply(turnOf(rig, 3, chest)) };
+};
+
+/** Where the shoulder's joint of an arm is, in the body's frame; `chest`: how the rig's chest is turned (default: as it is now). */
+export const shoulderJoint = (rig: CharacterRig, body: FullBody, side: 0 | 1, chest = rig.chest ? rotationOf(rig.chest) : none): Vector3 => {
   const back = SHARES.map((share, i) => turnOf(rig, i, share === 0 ? none : Quaternion.Slerp(none, chest, share)));
   const at = body.hips.clone();
   body.back.forEach((by, i) => go(at, by, back[i]!));

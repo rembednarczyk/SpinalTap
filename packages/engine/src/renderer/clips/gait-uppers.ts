@@ -22,9 +22,9 @@ export const UPPERS: ReadonlyMap<LegClip, BodyClip> = new Map<LegClip, BodyClip>
 /** The legs go over to every bone of their gait, and back, so fast (of the way a second). */
 const EASE = 4;
 const wholes = new WeakMap<CharacterRig, number>();
-/** How far a figure's legs step by every bone of their gait (0..1), eased: not with a gun or a load in the hands, in cover or limping, which the clips are not of. A blow, a hit and a roll leave it as it was. */
+/** How far a figure's legs step by every bone of their gait (0..1), eased: not with a gun or a load in the hands, in cover or limping, nor without the clip's torso over them (`rig.upper`), which the clips are not of. A blow, a hit and a roll leave it as it was. */
 export const stepsWhole = (rig: CharacterRig, limp: number, dt: number): number => {
-  if (!rig.full) return 0;
+  if (!rig.full || !rig.upper) return 0;
   const last = wholes.get(rig);
   const to = rig.swing || rig.stagger > 0 || rig.roll !== null ? (last ?? 1) : armsFree(rig) * (1 - limp);
   const now = last === undefined ? to : last + Math.min(EASE * dt, Math.max(-EASE * dt, to - last));

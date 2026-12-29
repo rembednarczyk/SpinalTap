@@ -76,12 +76,17 @@ export const upperShown = (rig: CharacterRig): number => (rig.upper ? smooth(sta
 
 const follow = (from: number, to: number, by: number): number => Math.max(from - by, Math.min(from + by, to));
 
+/** How a gait's clip has an arm's joints turned, its shoulder laid `w` of the way with it for a figure that shows every bone (`full`), its chest turned by `chest`. */
+export const gaitArm = (rig: CharacterRig, side: 0 | 1, arms: readonly number[], full: FullTurns | null, w: number, chest: Quaternion): ReturnType<typeof armTurns> => {
+  const along = armTurns(arms, side * 9);
+  layClavicle(rig, side, full, w, chest);
+  return full ? fullArm(full, side, along) : along;
+};
+
 /** Turns an arm along the clip's, held `out` further from the body, `w` of the way. */
 const layArm = (rig: CharacterRig, side: 0 | 1, arms: readonly number[], out: number, w: number, full: FullTurns | null): void => {
   const [arm, elbow, wrist] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
-  const along = armTurns(arms, side * 9);
-  const t = full ? fullArm(full, side, along) : along;
-  layClavicle(rig, side, full, w, rig.chest!.rotationQuaternion!);
+  const t = gaitArm(rig, side, arms, full, w, rig.chest!.rotationQuaternion!);
   turnTowards(arm, Quaternion.RotationAxis(Vector3.Forward(), outBy(side, out)).multiply(t.upper), w);
   turnTowards(elbow, t.lower, w);
   turnTowards(wrist, t.hand, w);
@@ -89,9 +94,8 @@ const layArm = (rig: CharacterRig, side: 0 | 1, arms: readonly number[], out: nu
 
 /** How much of what a figure leans further on than its clip each bone of the back has, the pelvis to the neck: half of what `SpineBend` shares out, under 5.5° at a run. */
 const LEAN_SHARE = [0, 0.17, 0.35, 0.5, 0.25];
-/** The back of a gait's clip, each bone as it has it; the pelvis goes with the legs, which the body's own lean leaves alone. */
-const layGaitBack = (rig: CharacterRig, full: ReturnType<typeof gaitFull>, lean: Quaternion, w: number): void => {
-  const upright = Quaternion.Inverse(rotationOf(rig.body));
+/** The back of a gait's clip, each bone as it has it; the pelvis goes with the legs, which the body's own lean leaves alone (`upright` undoes it). */
+export const layGaitBack = (rig: CharacterRig, full: ReturnType<typeof gaitFull>, lean: Quaternion, w: number, upright = Quaternion.Inverse(rotationOf(rig.body))): void => {
   const at = (bone: number, q: Quaternion): Quaternion => (bone === 0 ? upright : Quaternion.Slerp(Quaternion.Identity(), lean, LEAN_SHARE[bone]!)).multiply(full!.chest).multiplyInPlace(q);
   layBack(rig, full && full.turns, w, full ? at : undefined);
 };
