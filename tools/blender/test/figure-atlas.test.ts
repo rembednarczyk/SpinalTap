@@ -10,7 +10,7 @@ const TEST = fileURLToPath(new URL("../garments/test/test_atlas.py", import.meta
 const scipy = spawnSync("python3", ["-I", "-c", "import numpy, scipy, PIL"]).status === 0;
 
 describe.skipIf(!scipy)("the picture of a whole figure as it is made (Python with scipy and Pillow)", () => {
-  it.each(["Charts", "Paint", "Lines", "Numbers"])("%s", { timeout: 60_000 }, (part) => {
+  it.each(["Charts", "Paint", "Lines", "Numbers"])("%s", (part) => {
     const done = spawnSync("python3", ["-I", TEST, part], { encoding: "utf8" });
     expect(done.status, done.stderr).toBe(0);
   });

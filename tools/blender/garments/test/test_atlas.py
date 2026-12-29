@@ -10,6 +10,7 @@ import os
 import sys
 import types
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), os.path.join(HERE, '..', '..', 'characters')]
@@ -123,15 +124,20 @@ class Charts(unittest.TestCase):
 class Paint(unittest.TestCase):
     BASE = np.array([100, 200, 50])
 
+    def setUp(self):  # half the picture's side: a quarter of the time
+        small = mock.patch.multiple(atlas, SIZE=1024, TOP=512)
+        small.start()
+        self.addCleanup(small.stop)
+
     def paint(self, *made, lines=(), stitch=None, name='koszula'):
         rows, k = atlas.cloth(WHO, [(garment(name, lines), dict(enumerate(made)))], {'top': stitch})
         return rows, k
 
     def test_the_cloth_has_its_colour_a_dark_seam_and_a_line_of_stitches(self):
-        both = [sheet(name, .4, .4) for name in ('przod', 'kolnierz')]
+        both = [sheet(name, .2, .2) for name in ('przod', 'kolnierz')]
         rows, _ = self.paint(*both, stitch=10)
         for e in both:
-            at = lambda deep: texel(rows, e, -.2 + deep, 1.2) / self.BASE
+            at = lambda deep: texel(rows, e, -.1 + deep, 1.2) / self.BASE
             with self.subTest(e.name):
                 np.testing.assert_allclose(at(.1), 1, atol=.01)
                 np.testing.assert_allclose(at(.0005), .62, atol=.03)  # the seam: whole to .8 mm, gone by 2.4
@@ -140,7 +146,7 @@ class Paint(unittest.TestCase):
                 np.testing.assert_allclose(at(.0118), 1, atol=.03)
                 np.testing.assert_allclose(at(.0082), 1, atol=.03)
         lone = sheet('kolnierz', .4, .4)
-        rows, _ = self.paint(lone, sheet('przod', 2.5, 1), stitch=10)
+        rows, _ = self.paint(lone, sheet('przod', 1.6, .6), stitch=10)
         dark = [(texel(rows, lone, -.2 + d, 1.2) / self.BASE).mean() < .85 for d in np.arange(.007, .013, .0001)]
         self.assertTrue(.0015 < sum(dark) * .0001 < .0042, sum(dark))  # laid coarser, the thread is still two texels wide
 
