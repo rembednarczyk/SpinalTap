@@ -7,7 +7,7 @@ g.page.on('console', (m) => { if (m.type() === 'warning' || m.type() === 'error'
 try {
   const info = await g.page.evaluate(async () => {
     const s = window.__seki, kl = () => new Promise((r) => requestAnimationFrame(() => r()));
-    const q = s.place('clinic', -9.2, 0, 2.9);
+    const q = s.place('clinic', -8.6, 0, 2.2);
     if (s.tilesAt) await s.tilesAt(q.x, q.z);
     s.teleport(q.x, q.z, 0, 0, q.y); s.step(30);
     const od = s.frames(); while (!(s.frames() > od + 3 && s.citySettled() && s.modelsLoading() === 0)) await kl();
@@ -17,7 +17,7 @@ try {
     return { c, q, st: s.state(), e, dressed: s.dressed(), doing: s.doing().filter((d) => Math.hypot(d.x - c.x, d.z - c.z) < 12) };
   });
   console.log(JSON.stringify(info));
-  const A = { k06: [0.6, 20, +gy, +gy - 0.02, 38], k12: [1.2, 20, +gy, +gy - 0.08, 40], k3: [3, 12, 1.5, 0.95, 42], k10: null };
+  const A = { k06: [0.6, 20, +gy, +gy - 0.03, 44], k12: [1.2, 20, +gy, +gy - 0.08, 40], k3: [3, 12, 1.5, 0.95, 42], k10: null };
   for (const k of kadry.split(',')) {
     const png = await g.page.evaluate(async ({ a, c, k }) => {
       const s = window.__seki, kl = () => new Promise((r) => requestAnimationFrame(() => r()));
@@ -25,7 +25,7 @@ try {
       if (a) {
         const [d, kat, y, ty, f] = a, yaw = 2.59 + kat * Math.PI / 180;
         oko = s.place('clinic', -16.2 + Math.sin(yaw) * d, y, 5.2 + Math.cos(yaw) * d); cel = { x: c.x, y: c.y + ty, z: c.z }; fov = f;
-      } else { oko = s.place('clinic', -6.2, 1.5, 5.05); cel = { x: c.x, y: c.y + 1, z: c.z }; fov = 42; }
+      } else { oko = s.place('clinic', -7.6, 1.5, 5.45); cel = { x: c.x, y: c.y + 0.95, z: c.z }; fov = 36; }
       globalThis.__kadr = { fov: fov * Math.PI / 180, przes: 0 };
       s.view(oko, cel);
       const od = s.frames(); while (!(s.frames() > od + 2 && s.citySettled() && s.modelsLoading() === 0)) await kl();

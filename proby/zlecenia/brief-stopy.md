@@ -1,17 +1,16 @@
-# Paczka stóp i przejść: G-2061, G-2057, G-2058, G-2059, G-2060, G-2062, G-2063, G-2065
-Zasady: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-rules.md. Wpisy: python3 -I tools/rejestry/rej.py show G-NNN (na gałęzi rejestr-1374: git show origin/rejestr-1374:docs/glitches.md).
-Gałąź fix/stopy-na-ziemi, worktree /home/user/SpinalTap/.claude/worktrees/stopy od origin/main (ma #2057). Najpierw pnpm install --offline --frozen-lockfile.
-Jeden commit, test i dowód na glitch. Kolejność: G-2061 (gracz widzi go stale), G-2057, G-2058, G-2062, G-2059, G-2060, G-2063, G-2065.
-## G-2061, najważniejszy
-Po #2057 klipy stania mężczyzn stoją na kostce, a sztywny przód buta wchodzi pod podłogę do 9,1 cm (Tetsu z karty E3c), z bronią do 7,9 (ganger), Seki z karabinem 5,3. `levelToes` (toes-up.ts) działa tylko za niską osłoną. Rozciągnij to na stanie, celowanie, postawę pięści, chód i bieg tam, gdzie stopa stoi; w kroku pięta i palce mają nadal pracować.
-Cel mierzony na siatce buta, nie na kostce: w staniu najniższy punkt od -1,0 do +0,5 cm od podłogi dla całej obsady z manifestu i 7 klipów postoju, bez broni, z pistoletem i karabinem, z celowaniem i bez. Podeszwa w pliku modelu może być inna niż stała w kodzie: policz ją z siatki przy wczytaniu, tanio, raz na model. Poza nogami postać się nie zmienia (kolana mogą do 1 cm).
-Ruch bez skoków: staw najwyżej 15 cm na klatkę, stopa w podporze nie ślizga się bardziej niż dziś.
-Koszt: telefon ogranicza procesor (ADR-0079), więc bez nowych przejść po siatce na klatkę i bez alokacji; podaj czas pozowania przed i po (mediana par), najwyżej +2%.
-## Pozostałe
-Miary i granice weź z wpisów. Cele: stopa w podporze -1 do +1,5 cm, przejście bez skoku ponad 15 cm na klatkę, głowa strzelca za wysoką osłoną do 20 stopni od celu, pochylenie głowy za niską z progiem w obie strony.
-Jeśli któryś okaże się nieodtwarzalny albo zahacza o decyzję o wyglądzie, opisz to w raporcie i idź dalej.
-## Bramki i wynik
-pnpm dowod dla paczki, mutacje w docs/mutacje/stopy.json w obie strony, raz pnpm gates. Migawki e2e, które się zmienią (w3-cover i inne z postaciami), obejrzyj i odśwież, próg bez zmian; najwyżej jeden spec e2e naraz. Złoty hash, zapis i symulacja bez zmian.
-Arkusze przed i po w /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/stopy/ (zbliżenia butów z linią podłogi: ganger, kaito, mori, civilian, base-female, Seki; stanie, broń, chód; osobno przejścia). changelog.d po polsku. PR: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/pr-stopy.md, pierwsza linia „Naprawia: …” tylko z naprawionymi ID. Raport do 1500 znaków.
+# G-2056, G-2211, styk stopy z podłogą: stopy na ziemi
+Zasady: S/brief-rules.md, umiejętność glitch-triage. S=/tmp/claude-0/s/999399459739/scratchpad. Worktree /home/user/SpinalTap/.claude/worktrees/stopy, gałąź fix/stopy-na-ziemi z origin/main. Wpisy: `cd /home/user/SpinalTap/.claude/worktrees/rejestr-1374 && python3 -I tools/rejestry/rej.py show G-2056` (tylko odczyt). Kod: `packages/engine/src/renderer/clips/{ground,body-pose,melee-clips,fist-clips,knockdown-clips,wake-clip,lying-lift}.ts`, `renderer/model-rig.ts`. Praca LEKKA.
+
+## Osobny commit i test na wpis, w tej kolejności; najpierw odtwórz na bazie
+1. **G-2056 (S3)** Postawa z pałką i ostrzem: postać wisi 12-14 cm nad ziemią. Ta sama przyczyna co G-2035 i G-2051 (biodra klipu liczone nie od pozy stojącej); użyj istniejącej reguły z `ground.ts` i `fist-clips.ts:237`, bez trzeciej kopii. Cel: niższy but od -2 do +2 cm od ziemi w staniu, w ruchu z bronią białą nie gorzej niż w zwykłym chodzie; bez skoku przy wejściu w postawę i wyjściu (najwyżej 3 cm na klatkę przy 30 kl./s). Ciosy: but nie wchodzi w ziemię głębiej niż przed zmianą.
+2. **G-2211 (S3)** Wstający po ogłuszeniu przechodzi skórą pod ziemię (Tomo do 34 cm, Goro 24, Kurosawa 17). Zmierz całe wstawanie na co najmniej 10 postaciach, pokaż film sprzed poprawki (arena, S/podglad-zywo.md), ustal przyczynę. Cel: skóra najwyżej 5 cm w ziemi w każdej klatce, bez skoku bioder (najwyżej 6 cm na klatkę przy 30 kl./s), czas wstawania i zachowanie w symulacji bez zmian. Punkt wyjścia: tabela LYING_LIFTS z #2177.
+3. **Płoza (przygotowanie, bez widocznej zmiany)** Łatka S/gen22/katalog/partia1/ruch/dociaganie-do-podlogi.patch (opis: raport.md obok, wiersze 5-23) opuszcza nogę z płozą do podłogi, działa tylko u osoby z płozą i ma 5 testów. Przenieś ją na dzisiejszy main (jeden fragment w model-rig.ts nie wchodzi po #2162). Ruch postaci z dwoma butami ma zostać identyczny co do bajtu. Płozy w grze jeszcze nie ma. Jeśli przeniesienie nie wyjdzie w rozsądnym czasie, zostaw i opisz.
+
+## Warunki
+Ruchu rąk i dłoni względem tułowia nie zmieniasz (wymaga zgody użytkownika): opuszczasz całe ciało albo biodra i nogi. Zwykły chód, bieg i stanie bez broni zostają. Symulacja, trafienia i trudność bez zmian, złote ślady bez zmian. Migawki NPR: gdy któraś się zmieni, obejrzyj i opisz. Każdy test do 50 % limitu, pętle jako `it.each`, pierwsza postać w `beforeAll(scene.warm, 20_000)`.
+
+## Dowód
+Test każdego wpisu pada bez poprawki. Tabela przed i po na co najmniej 10 postaciach (kobieta, mężczyzna, dziecko w pkt 2). Film z areny przed i po (`pnpm podglad --arena cios --out …`), obejrzany klatka po klatce. Mutacje docs/mutacje/stopy-na-ziemi.json z `--auto-linie` i `--auto-progi`, `--ci` (S/mutacje-ci.md). Bramki raz: `VITEST_MAX_WORKERS=2 GATES_TSC_JOBS=2 /home/user/bin/seki-heavy timeout 3500 pnpm gates`. Nie kończ, dopóki każda bramka nie da wyniku. Przy okazji komentarz w `packages/engine/test/death-hands-model.test.ts`: „// The feet were put where they stand after the hands were clear, and a thigh came into the hand.” → „// One on its feet has a hand beside the thigh too: hit from behind, the thigh came into it.”. Opis PR S/pr-stopy.md: pierwszy wiersz „Naprawia: G-…” tylko domknięte; plik w changelog.d nie obiecuje więcej, niż zmierzono.
+
 ## Kolizje
-W toku: osiłek i zaczepka „Taunt” (osilek: fist-clips.ts, melee-clips.ts, hebi_thug), cień (odch-cien: npr/moon-shadow.ts, shadow-maps.ts), spring-bones.ts (PR #2061), tools/blender/characters (PR #2059). W plikach walki rób zmiany małe.
+`mori-atlas` zmienia `tools/blender/characters` i może dotknąć `renderer/model-*.ts`; `karp` `renderer/mapcity` i `npr`; `radiowoz5` tylko `sim`. Rejestru nie edytujesz; znaleziska poboczne w raporcie.
