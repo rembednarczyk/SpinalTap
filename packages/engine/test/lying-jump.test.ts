@@ -61,6 +61,7 @@ describe("knocked out while down and woken (G-2236)", () => {
 const CUTS: readonly (readonly [string, (d: Dressed) => void, Parameters<typeof s.go>[1], number])[] = [
   ...[0.4, 0.8, 1.3, 1.8, 2.6].map((t) => [`killed ${t} s into getting up off its chest`, (d: Dressed) => (s.go(d, OUT, 45), s.go(d, {}, Math.round(t * 30))), DEAD, 1.2] as const),
   ...[0.4, 1.2].map((t) => [`killed ${t} s into getting up, knocked out on its back`, (d: Dressed) => (down(d, 1.5), s.go(d, OUT, 45), s.go(d, {}, Math.round(t * 30))), DEAD, 1.2] as const),
+  ["killed 3.5 s into the knockdown, half up", (d) => down(d, 3.5), DEAD, 1.2],
   ["killed 0.07 s into the second knockdown", (d) => (down(d, 2), down(d, 0.07)), DEAD, 1.2],
   ...[1.5, 2.5, 3.3, 3.75].map((t) => [`knocked down again ${t} s into it`, (d: Dressed) => (down(d, t), startStagger(d.rig, MELEE_KNOCKDOWN)), {}, MELEE_KNOCKDOWN + 0.5] as const),
 ];
@@ -105,6 +106,7 @@ describe("knocked down again when it is back on its feet (G-2237)", () => {
   };
   it.each([
     ["3.9 s into the first one, as the first time", (d: Dressed) => down(d, 3.9), true],
+    ["3.87 s into the first one, its hips 6 cm down yet, as the first time", (d: Dressed) => down(d, 3.87), true],
     ["3.75 s into the first one, from where it is", (d: Dressed) => down(d, 3.75), false],
     ["knocked out in the first one, woken and up again, as the first time", (d: Dressed) => (down(d, 1.5), s.go(d, OUT, 40), s.go(d, {}, 45)), true],
   ] as const)("%s", async (_, before, same) => {

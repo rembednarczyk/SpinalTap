@@ -82,6 +82,12 @@ describe("killed by a car while knocked down (G-1366 point 3)", () => {
     const plan = planThrow({ speed: 14 });
     const [up, stood] = [killed(plan, 2, true), killed(plan, null)];
     expect(apart(placesOf(up.rig), placesOf(stood.rig))).toBeLessThan(0.2);
+    // The throw is over and told of no more: it stays on its ragdoll.
+    const { struck: _struck, car: _car, ...rest } = up.at;
+    const lying = placesOf(up.rig);
+    up.v.move(NPC, rest);
+    for (let i = 0; i < 45; i++) up.v.update(DT);
+    expect(apart(placesOf(up.rig), lying)).toBeLessThan(0.02);
   });
 
   it("picked up after, it goes onto her shoulder as one killed standing: no pose of the knockdown comes back", () => {
