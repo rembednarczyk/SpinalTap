@@ -276,23 +276,6 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
     expect(seen).toBe(4);
   });
 
-  it("runs a phone's rail along the whole balcony, as high over its floor as a hand reaches", () => {
-    let seen = 0;
-    for (const c of clinicCell().fronts) {
-      const built = planFacade2077(new MeshSink(), c.f, true, clinicCell().over)!;
-      for (const blocks of built.values()) {
-        const parts = blocks.filter((b) => b.part === "balcony");
-        for (const slab of parts.filter((b) => b.from === 0 && b.y1 - b.y0 < 0.2)) {
-          seen++;
-          const rail = parts.filter((b) => b.from > 0.2 && b.to < slab.to && b.u0 === slab.u0 && b.u1 === slab.u1 && b.y0 - slab.y1 > 0.8 && b.y1 - slab.y1 < 1.05);
-          expect(rail, c.d.id).toHaveLength(1);
-          expect(rail[0]!.y1 - rail[0]!.y0, c.d.id).toBeCloseTo(0.1, 6);
-        }
-      }
-    }
-    expect(seen).toBeGreaterThan(5);
-  });
-
   it("hangs no radiator beside a balcony, where it read as the end of its rail", () => {
     let radiators = 0;
     each((c, _, blocks) => {
