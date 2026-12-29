@@ -60,13 +60,6 @@ Surowe dane, z których `tools/osm-import` generuje Lublin 2077 (ADR-0042). Pobi
   - W grze: `pnpm osm:build` bierze z LoD1 wysokość okapu budynków bez wysokości w OSM (`tools/osm-import/src/lod1-heights.ts`, ADR-0077 krok 3), a z LoD2 okap, kalenicę i kształt dachu budynków bez tagów dachu w OSM (`tools/osm-import/src/lod2-roofs.ts`, krok 4), więc tabele `packages/sim/src/content/lublin/*.generated.ts` są też pochodną LoD1 i LoD2.
   - Przystanki BDOT10k bez słupka OSM w 15 m (ani słupka tej samej nazwy w 60 m) dochodzą do słupków przystanków w kaflach mapy (`busStops`), a słupek OSM na jezdni bierze pozycję z BDOT10k (`tools/osm-import/src/bus-stops.ts`, decyzja 17.12).
 
-## Rejestr zabytków: NID (G-2253)
-
-- **Plik:** `data/nid/register.json`: domy z rejestru zabytków, których OpenStreetMap nie oznacza (`houses`), i wątpliwe (`doubtful`). Zapisany jest identyfikator domu, numer wpisu, numer obiektu, adres i sposób dopasowania, bez obrysów.
-- **Źródło:** Narodowy Instytut Dziedzictwa. Obrysy i numery wpisów z usługi WMS „Rejestrowe Zabytki Nieruchome” (`usluga.zabytek.gov.pl/INSPIRE_IMD`, `GetMap` w SVG i `GetFeatureInfo`, 29.12.2026), adresy z mapy albo, gdy mapa ich nie ma, z „Rejestr zabytków nieruchomych, woj. lubelskie”, stan na 30.06.2026, plik z 13.08.2026 (nid.pl).
-- **Warunki użycia:** usługa WMS nie podaje ograniczeń (puste pole `AccessConstraints` w `GetCapabilities`, 29.12.2026); warunków ponownego użycia na stronie nid.pl nie potwierdzono. Podajemy źródło i datę pobrania.
-- Numer Krakowskiego Przedmieścia 49 różni się między źródłami NID (usługa A/1054, wykaz A/1059, ta sama data 7.02.1992); w pliku jest numer z wykazu.
-
 ## Drzewa 3D: GUGiK (decyzja 18.12)
 
 - **Pliki:** `data/gugik/drzewa/<dystrykt>.json`: drzewa nad prostokątem dystryktu z marginesem 3 m, w wierszu miejsce pnia w układzie gry, wysokość nad terenem i zasięg korony (m, zaokrąglone do 0,1 m). Tworzy je `pnpm gugik:drzewa` (`tools/gugik/src/trees*.ts`) z paczki w pamięci podręcznej poza repo (`${XDG_CACHE_HOME:-~/.cache}/seki-gugik/drzewa/0663.zip`, ok. 1,9 GB). Surowa paczka nie trafia do repo.
