@@ -1,15 +1,28 @@
+import type { ViewDescriptor } from "@seki/core";
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial";
+import { RawTexture } from "@babylonjs/core/Materials/Textures/rawTexture";
+import { Scene } from "@babylonjs/core/scene";
+import { WORLD_SCENERY } from "@seki/sim";
 import { LUBLIN_CHUNKS, buildingView } from "@seki/sim/lublin";
 import { describe, expect, it } from "vitest";
 import { POND, POND_CLOCK, PondClock } from "../src/npr/koi-pond";
+import { type CityLook, TODAY_LOOK } from "../src/npr/city-look";
+import { NIGHT_RIG } from "../src/npr/lighting";
+import { ToonMaterials } from "../src/npr/toon-material";
 import { shopWide } from "../src/npr/shop-fronts";
 import { FACADE_GLSL } from "../src/npr/toon-city";
 import { ROOMS, ROOMS_GLSL } from "../src/npr/toon-rooms";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
+import { WORN } from "../src/npr/wall-wear";
 import { wetTraceFragment } from "../src/npr/wet-mirror";
 import type { BabylonRenderer, RendererOptions } from "../src/renderer/babylon-renderer";
+import { MeshSink } from "../src/renderer/mesh-sink";
+import { giveCellNeon } from "../src/renderer/mapcity/cell-neon";
+import { MapCity, type MapView } from "../src/renderer/mapcity/map-city";
+import { shopPanes } from "../src/renderer/mapcity/neon-sources";
 import { frameWallMeta, seedBin } from "../src/renderer/mapcity/facade-frame";
-import { pondReach, pondWall } from "../src/renderer/mapcity/koi-wall";
+import { pondHouse, pondReach, pondWall } from "../src/renderer/mapcity/koi-wall";
 import type { Stage } from "../src/renderer/stage";
 import { venueBoards } from "../src/renderer/mapcity/venue-plan";
 import { find, front, near } from "./facade2077-mesh";
@@ -138,6 +151,86 @@ describe("the wall of the aquarium", () => {
     expect(Math.abs(board!.u - 3.5 * WIDE)).toBeLessThan(0.45);
     expect(pondReach(koi.f, wall, 5)! / 5).toBeCloseTo(2.9, 6);
     expect(pondReach(koi.f, { nz: 0, length: 21 }, 5)).toBeNull();
+  });
+});
+
+describe("the bar's front as the city draws it", () => {
+  const { door } = POND;
+  const house = WORLD_SCENERY.find(({ view }) => view.kind === "building" && pondHouse({ b: view }))!;
+  /** The front's quads in the cell's far or near mesh: metres along it and up from the ground floor, by how much the shader's metres along are more, and what it is told of the wall. */
+  const drawn = (look: CityLook, quality: "low" | "high", mesh: "map-far" | "map-near") => {
+    const scene = new Scene(new NullEngine());
+    const city = new MapCity({ scene, materials: new ToonMaterials(scene, NIGHT_RIG, null, look), shadow: null, quality, signAtlas: RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, scene) });
+    city.spawn(1, house.view as ViewDescriptor as MapView, house.at);
+    city.flush();
+    city.update(0.016, { x: 315, y: 2, z: -80 }, false);
+    const m = city.meshes.find((x) => x.name.startsWith(mesh))!;
+    const [p, n, uv, uv2] = (["position", "normal", "uv", "uv2"] as const).map((kind): ArrayLike<number> => m.getVerticesData(kind)!) as [ArrayLike<number>, ArrayLike<number>, ArrayLike<number>, ArrayLike<number>];
+    const quads: { readonly u: readonly [number, number]; readonly y: readonly [number, number]; readonly shift: number; readonly meta: readonly number[] }[] = [];
+    for (let v = 0; v + 3 < p.length / 3; v++) {
+      // A quad of the wall: its foot from its start on, then its top.
+      const own = [0, 1, 2, 3].map((k) => v + k);
+      if (!own.every((i) => Math.abs(p[3 * i + 2]! - wall.a.z) < 1e-4 && n[3 * i + 2]! > 0.99 && uv2[2 * i]! > 1)) continue;
+      const [u, y] = [own.map((i) => wall.a.x - p[3 * i]!), own.map((i) => p[3 * i + 1]! - koi.f.b.base)];
+      quads.push({ u: [Math.min(...u), Math.max(...u)], y: [Math.min(...y), Math.max(...y)], shift: uv[2 * own[u.indexOf(Math.min(...u))]!]! - Math.min(...u), meta: [uv2[2 * v]!, uv2[2 * v + 1]!] });
+      v += 3;
+    }
+    scene.dispose();
+    return quads;
+  };
+  /** The facades' program of a look, asked for the number of the window it paints water in. */
+  const program = (look: CityLook) => glslProgram(`${facade}${helpers}${ROOMS_GLSL}\nvec3 pondWater(vec2 q, vec2 s, vec2 size, float id, float px, float dist, float show) { return vec3(told(id)); }`, ["FACADE", "NEON", ROOMS, ...(look.facades ? [WORN] : [])], { told: (id) => ((painted = id as number), 0) });
+  let painted: number | null = null;
+  /** What the wall shows u metres along it and y up: a window's water by its number, the door's dark frame, another pane, or no glass. */
+  const seen = (asked: ReturnType<typeof program>, quads: ReturnType<typeof drawn>, u: number, y: number): number | "dark" | "pane" | "wall" => {
+    const [q, more] = quads.filter((x) => u > x.u[0] && u < x.u[1] && y > x.y[0] && y < x.y[1]);
+    expect([q === undefined, more], `one wall at ${u}, ${y}`).toEqual([false, undefined]);
+    const place = [u + q!.shift, y];
+    const glass = asked.call("facadeGlass", [place, [...q!.meta], [0, 0, 1], [0, 0, 1], 6, 1, 0]);
+    if ((glass.value as number[])[3]! < 0.5) return "wall";
+    painted = null;
+    const room = asked.call("facadeRoom", [glass.value, [0.3, 0.32, 0.36], place, [...q!.meta], [0, 0, 1], [0, 0, 1], [1, 0, 0], 6, 1, glass.out["glow"] as number], { fogColor: [0.1, 0.085, 0.15], [POND_CLOCK]: 7.3 });
+    return painted ?? (room.out["glow"] === 0 && luma(room.value as number[]) < 0.06 ? "dark" : "pane");
+  };
+  const LOOKS: Readonly<Record<string, CityLook>> = {
+    okna: { ...TODAY_LOOK, rooms: true },
+    full: { ink: true, rooms: true, towers: true, facades: false, dusk: true, paint: false, neons: true, wet: true, figures: false },
+    "full,elewacje": { ink: true, rooms: true, towers: true, facades: true, dusk: true, paint: false, neons: true, wet: true, figures: false },
+  };
+
+  for (const [name, look] of Object.entries(LOOKS)) for (const quality of ["high", "low"] as const) for (const mesh of ["map-far", "map-near"] as const) {
+    it(`has water in the bar's three windows alone, none in the bank's, and a dark frame over the door: ${name}, ${quality}, ${mesh}`, () => {
+      const [asked, quads] = [program(look), drawn(look, quality, mesh)];
+      const places = Array.from({ length: 70 }, (_, i) => 0.15 + i * 0.3).filter((u) => Math.abs((u / WIDE) % 1 - 0.5) < 0.44);
+      const number = (u: number) => (u < POND.panes * WIDE ? Math.floor(u / WIDE) : "pane");
+      for (const y of [2.2, 3]) expect(places.map((u) => seen(asked, quads, u, y))).toEqual(places.map(number));
+      // Beside the door too, up to its frame, and no water in the frame, whose slit over the opening the doorway's lintel hides.
+      const beside = places.filter((u) => Math.abs(u - door.u) > door.half + 0.05);
+      expect(beside.map((u) => seen(asked, quads, u, 1))).toEqual(beside.map(number));
+      for (const u of [door.u - 1, door.u + 0.3, door.u + 1]) expect(seen(asked, quads, u, door.top - 0.05), `${u}`).toBe("dark");
+      for (const u of [door.u - door.half + 0.05, door.u + door.half - 0.05]) for (const y of [0.6, 1.5]) expect(seen(asked, quads, u, y), `${u}`).toBe("dark");
+    });
+  }
+
+  it("has the shop fronts beside the door as they were in the player's game, whose windows show nothing behind them", () => {
+    for (const mesh of ["map-far", "map-near"] as const) {
+      const after = drawn(TODAY_LOOK, "high", mesh).find((q) => q.u[0] > door.u && q.y[0] < 0)!;
+      expect(after.shift + after.u[0]).toBeCloseTo(0, 4);
+    }
+  });
+
+  it("lights the street from the windows where they are drawn, counted on past the door with the aquarium as with the fronts of 2077", () => {
+    const given = (look: Partial<CityLook>, f = koi.f) => {
+      let panes: unknown = null;
+      giveCellNeon({ neon: { field: { give: () => undefined } }, dusk: { on: true }, wet: { givePanes: (_: string, p: unknown) => void (panes = p) }, cityLook: { ...TODAY_LOOK, wet: true, ...look } } as unknown as ToonMaterials, { key: "2:-1", bounds: { minX: 256, maxX: 384, minZ: -128, maxZ: 0 }, frames: [f] } as unknown as Parameters<typeof giveCellNeon>[1], new MeshSink());
+      return panes;
+    };
+    const [on, anew] = [true, false].map((v) => shopPanes([koi.f], () => v));
+    expect(on).not.toEqual(anew);
+    expect([given({ rooms: true }), given({ facades: true }), given({ rooms: true, facades: true }), given({})]).toEqual([on, on, on, anew]);
+    // Another house without a front of 2077 counts anew whatever its windows show.
+    const other = { ...koi.f, b: { ...koi.f.b, look: koi.f.b.look ^ 1, id: 1 } };
+    expect(given({ rooms: true }, other)).toEqual(shopPanes([other], () => false));
   });
 });
 
