@@ -6318,6 +6318,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: tools/blender
 
+### G-2244 Blask rurek karpia Neon Koi widać przez sufit baru
+- Ważność: S4 · Zasięg: wnętrze baru Neon Koi, tylko z ?look=full
+- Opis: buildCarp() w prop-views.ts dodaje rurki do warstwy blasku na stałe, a updateGlow() ocenia zasłonięcie tylko dla szyldu (ta sama klasa co G-100). Kontrola #2186 zmierzyła do 17 poziomów z 255 na suficie.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
