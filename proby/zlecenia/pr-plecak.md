@@ -8,12 +8,12 @@ Hina, Nao i część przechodniów noszą miękki plecak z klapą w plecionkę z
 
 **Dopasowanie** (`backpack-fit.test.ts`; stanie, chód, bieg, kucanie; pięć osób): w ubraniu do 1 mm, od pleców do 15,1 mm.
 
-**Koszt** (640×360, GitHub bez karty graficznej, 24 osoby, w tym 10 z plecakiem; `S/plecak-koszt1`):
+**Koszt** (640×360, GitHub bez karty graficznej, 24 osoby, w tym 10 z plecakiem; `/tmp/claude-0/s/999399459739/scratchpad/plecak-koszt1`):
 - jedno rysowanie więcej na plecak: to jego cień, którego pudełko nie miało (high 1107 → 1117);
 - trójkąty high 6,53 → 6,61 mln, low 2,21 → 2,26 mln;
 - mediana klatki high +0,4%, low +2,2%; czas skryptu nie wzrósł;
 - obrazy na karcie +1,4 MB, plik do pobrania 0,77 MB, start gry bez różnicy ponad szum.
 
-**Dowód:** `docs/mutacje/plecak-gra.json`, 83/83 zgodne (`S/plecak-gra-mut2/mutate.txt`), progi 14, 32 i 63 m z obu stron. Wygląd obsady, przechodniów i 300 osób tłumu, poza kolorem plecaka, równy kodowi sprzed zmiany (`model-variants.test.ts`).
+**Dowód:** `docs/mutacje/plecak-gra.json`, 83/83 zgodne (`/tmp/claude-0/s/999399459739/scratchpad/plecak-gra-mut2/mutate.txt`), progi 14, 32 i 63 m z obu stron. Wygląd obsady, przechodniów i 300 osób tłumu, poza kolorem plecaka, równy kodowi sprzed zmiany (`model-variants.test.ts`).
 
 **Nie sprawdzono:** prawdziwego telefonu, czasu klatki na karcie graficznej, siadu i padania w teście dopasowania (tylko na zdjęciach z etapu obrazu).

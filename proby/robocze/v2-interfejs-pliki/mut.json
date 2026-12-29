@@ -1,0 +1,10 @@
+{"opis":"weryfikator, runda 2: miejsca poza mutacjami autora","testy":["packages/app/test/ui-part-session.test.tsx","packages/app/test/panel-keys-ui.test.tsx","packages/app/test/broken-command-session.test.ts","packages/app/test/broken-step-session.test.ts"],"mutacje":[
+{"nazwa":"W1 łup nie zamyka się po błędzie","plik":"packages/app/src/session-screen.ts","tekst":"  loot: (c) => c.loot.closeLoot(),","zamiana":"  loot: null,"},
+{"nazwa":"W2 telefon nie zamyka się po błędzie","plik":"packages/app/src/session-screen.ts","tekst":"  phone: (c) => c.phone.closePhone(),","zamiana":"  phone: null,"},
+{"nazwa":"W3 kiosk nie zamyka się po błędzie","plik":"packages/app/src/session-screen.ts","tekst":"  metro: (c) => c.metro.closeMetro(),","zamiana":"  metro: null,"},
+{"nazwa":"W4 sklep nie zamyka się po błędzie","plik":"packages/app/src/session-screen.ts","tekst":"  shop: (c) => c.shop.closeShop(),","zamiana":"  shop: null,"},
+{"nazwa":"W5 wspomnienie nie wraca także po wczytaniu","plik":"packages/app/src/controllers/dialogue-controller.ts","tekst":"this.undrawn?.knot === dialogueId && this.undrawn.sim === this.deps.sim()","zamiana":"this.undrawn?.knot === dialogueId"},
+{"nazwa":"W6 pusty region: w dół z komunikatu nic nie robi","plik":"packages/ui/src/menus/use-screen-nav.ts","tekst":"    else if (dir === \"down\") notice.blur();\n","zamiana":""},
+{"nazwa":"W7 przejazd bez granicy","plik":"packages/ui/src/game-ui.tsx","tekst":"<Part id=\"ride\">{playing && <MetroRide />}</Part>","zamiana":"{playing && <MetroRide />}"},
+{"nazwa":"W8 komunikat o mapie bez granicy","plik":"packages/ui/src/game-ui.tsx","tekst":"      <Part id=\"notice\">\n        <MapUpdatedNotice />\n      </Part>","zamiana":"      <MapUpdatedNotice />"}
+]}

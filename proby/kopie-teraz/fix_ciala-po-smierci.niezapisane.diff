@@ -1,0 +1,26 @@
+diff --git a/packages/engine/src/renderer/clips/death-feet.ts b/packages/engine/src/renderer/clips/death-feet.ts
+index 52a8aa880..a4ffac953 100644
+--- a/packages/engine/src/renderer/clips/death-feet.ts
++++ b/packages/engine/src/renderer/clips/death-feet.ts
+@@ -21,6 +21,9 @@ const MAKES_UP = 2.5;
+ /** A foot the hips come down on slips out from under them: its ankle is at least this far from its hip joint (leg lengths), if the clip's own is. */
+ const CLEAR = 0.5;
+ 
++/** A foot is held in its place while the hips are no more than `till` under their standing height, and let go of by `gone` (leg lengths). */
++const HOLDS = { till: -0.03, gone: -0.13 } as const;
++
+ /** A foot that goes over the ground by itself, by this share of `MAKES_UP` and faster, is this high over it (m). */
+ const STEPS = { from: 0.5, high: 0.08 } as const;
+ 
+@@ -100,6 +103,11 @@ export const planFoot = ({ clip, leg, share }: Carried, side: 0 | 1, first: numb
+     const over = 1 - most / Math.max(1e-6, Math.hypot(...slip));
+     if (over > 0) put(f - 1, out[f * 2 - 2]! + slip[0] * over, out[f * 2 - 1]! + slip[1] * over);
+   }
++  // Let go before the hips are down on it: held longer it brought the thigh up into a hand and one leg through the other.
++  for (let [f, held] = [0, 1]; f < clip.frames; f++) {
++    held = Math.min(held, smooth((hips(f, 1) - HOLDS.gone) / (HOLDS.till - HOLDS.gone)));
++    for (const all of [out, goes]) for (const i of [0, 1]) all[f * 2 + i] = all[f * 2 + i]! * held;
++  }
+   for (let f = 0; f < first; f++) put(f, out[first * 2]!, out[first * 2 + 1]!);
+   // It goes there off the ground: a step, no slide.
+   const goesOver = Float32Array.from({ length: clip.frames }, (_, f) => (f > first ? Math.min(1, Math.hypot(...[0, 1].map((i) => out[f * 2 + i]! - out[f * 2 - 2 + i]! - goes[f * 2 + i]!)) / (STEPS.from * most)) : 0));

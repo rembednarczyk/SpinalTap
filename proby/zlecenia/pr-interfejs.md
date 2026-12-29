@@ -42,7 +42,7 @@ Zapis ręczny działa jak dotąd.
 - **`e2e/ui-scale.spec.ts`:** 5 z 5, w tym nowy test karty w trzech niskich oknach (przed scaleniem main i przed zmianą klawisza pada).
 - **Mutacje** (`docs/mutacje/interfejs-po-bledzie.json`): 71 z 71 zgodnych, razem z progami zmiany w obie strony.
 - **`pnpm gates`:** jedyne, co padło, to zapadka rozmiaru `main.tsx`: plik zmalał, baza obniżona ze 133 na 131. Po poprawce `code-health`, `typecheck` i `lint` zielone; pozostałych bramek po niej nie powtarzano.
-- **Wszystkie testy `packages/app` i `packages/ui`:** @@TESTY@@
+- **Wszystkie testy `packages/app` i `packages/ui`:** 2286 z 2286 po scaleniu main i po tej poprawce.
 - Złoty hash i schemat zapisu bez zmian.
 
 ## Nie sprawdzono

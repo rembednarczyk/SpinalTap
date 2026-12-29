@@ -8,4 +8,4 @@ Dwa narzędzia, które skracają pracę (decyzja 28.12). Gracz nic nie widzi.
 
 **`traffic-junction-drive`** podzielony na dwa pliki (ok. 161 i 192 s), te same przypadki i limity. Drugi plik ma przepisany wyjątek bramki czasu.
 
-Nie sprawdzono: nowe kroki `ci.yml` ruszą pierwszy raz w tym PR-ze. Zmiana czasów w repo raz przestawia większość plików, więc bramka czasu może pokazać zimne starty.
+Nie sprawdzono: nowe kroki `ci.yml` ruszą pierwszy raz w tym PR-ze. Nowe czasy dwóch plików w repo mogą raz przestawić inne pliki, więc bramka czasu może pokazać zimne starty.

@@ -1,0 +1,121 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8a157079b487d7c5ad03c451594a77e602640852",
+ "baseline": {
+  "files": 4,
+  "tests": 69,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "W2 telefon nie zamyka się po błędzie",
+   "file": "packages/app/src/session-screen.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 69,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > a part of the UI that throws as it draws (G-2190) phone: closes and gives back the controls, the clock and its keys: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 35,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx",
+    "packages/app/test/panel-keys-ui.test.tsx",
+    "packages/app/test/broken-command-session.test.ts",
+    "packages/app/test/broken-step-session.test.ts"
+   ],
+   "key": "c0ed14bffbb4cada"
+  },
+  {
+   "name": "W4 sklep nie zamyka się po błędzie",
+   "file": "packages/app/src/session-screen.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 64,
+    "failedFiles": [
+     "packages/app/test/ui-part-session.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ui-part-session.test.tsx > a part of the UI that throws as it draws (G-2190) shop: closes and gives back the controls, the clock and its keys: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx",
+    "packages/app/test/panel-keys-ui.test.tsx",
+    "packages/app/test/broken-command-session.test.ts",
+    "packages/app/test/broken-step-session.test.ts"
+   ],
+   "key": "d00ccbea98b8eb64"
+  },
+  {
+   "name": "W6 pusty region: w dół z komunikatu nic nie robi",
+   "file": "packages/ui/src/menus/use-screen-nav.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 69,
+    "failedFiles": [
+     "packages/app/test/panel-keys-ui.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/panel-keys-ui.test.tsx > the arrows and the pad come to what stands beside the windows (G-2182) over a window with keys of its own the notice takes the press, and down gives the window its keys back (G-2191): AssertionError: ride: expected <button type=\"button\" …(1)></button> to be <body><div>…(5)</div></body> // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx",
+    "packages/app/test/panel-keys-ui.test.tsx",
+    "packages/app/test/broken-command-session.test.ts",
+    "packages/app/test/broken-step-session.test.ts"
+   ],
+   "key": "724f47a85562f01f"
+  },
+  {
+   "name": "W8 komunikat o mapie bez granicy",
+   "file": "packages/ui/src/game-ui.tsx",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 69,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 39,
+   "tests": [
+    "packages/app/test/ui-part-session.test.tsx",
+    "packages/app/test/panel-keys-ui.test.tsx",
+    "packages/app/test/broken-command-session.test.ts",
+    "packages/app/test/broken-step-session.test.ts"
+   ],
+   "key": "0ebf1fcaa8af107b"
+  }
+ ],
+ "stopped": null
+}
