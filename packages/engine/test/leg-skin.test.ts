@@ -88,7 +88,7 @@ const outOf = (d: Dressed): number => {
 const FEW = 4;
 
 describe("the skin of the legs under the trousers (G-2238)", () => {
-  it.each(["ganger", "kaito", "kurosawa", "goro"])("%s: in a kick none of it is out through them, down and getting up next to none", async (cast) => {
+  it.each(["ganger", "kaito", "kurosawa", "goro", "mori"])("%s: in a kick none of it is out through them, down and getting up next to none", async (cast) => {
     const d = await s.dressed(cast);
     s.go(d, {}, 10);
     startSwing(d.rig, 1, 0.3, 0.3, { move: "kick" });

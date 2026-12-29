@@ -78,9 +78,10 @@ describe("an activity puts the boots on the ground (ADR-0132 E7)", () => {
     expect(f.frames(1)).toBeGreaterThan(0.004);
   });
 
-  it("the clips under it level the boots of one busy, but not of one waking on the chair", () => {
-    const turned = (a: ActivityId): number => {
+  it("the clips under it level the boots of one busy, but not of one waking on the chair, nor of one dying", () => {
+    const turned = (a: ActivityId, dying: number | null = null): number => {
       const { rig } = figure();
+      rig.dying = dying;
       for (let i = 0; i < 150; i++) {
         rig.doing = [a];
         animateRig(rig, 0, DT);
@@ -91,5 +92,6 @@ describe("an activity puts the boots on the ground (ADR-0132 E7)", () => {
     };
     expect(turned("talk")).toBeGreaterThan(0.01);
     expect(turned("wake")).toBeLessThan(0.001);
+    expect(turned("talk", 0)).toBeLessThan(0.001);
   });
 });
