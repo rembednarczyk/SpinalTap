@@ -26,6 +26,7 @@ LEAST, ROUNDS = .34, 6  # the cosine a triangle keeps to its chart's side when i
 SMALL = 6  # triangles below which a chart joins a neighbour
 SIDES = np.array([[0, 0, -1], [0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]], float)
 CLOSE = {'szelka_L': 1.95, 'szelka_R': 1.95, 'kolnierz': 1.95, 'podeszwa_L': .6, 'podeszwa_R': .6, 'gumka_L': 1.3, 'gumka_R': 1.3}  # how many times as fine as the rest an element lies: beside the face over 1000 texels a metre, or the seams break into beads from 0.6 m; a sole has none
+FAINT = {'gumka_L': .11, 'gumka_R': .11}  # an element's shadow weaker than this is left out: on so narrow a piece a single point was free of the hem's, and its own colour nowhere to be seen
 PLACES = np.array([(a, b, 1 - a - b) for a in np.linspace(.02, .96, 13) for b in np.linspace(.02, .96, 13) if a + b < .99])  # shares of the places of a triangle that are sure to have their own colour
 STRAIGHT = .8  # a chart is turned to lie along the picture when its box then takes less than this share: a strap across the back
 GLARE = 140, 139, 135  # the light on the lenses, which is all of them that is drawn: no material of the five is transparent
@@ -172,7 +173,8 @@ def cloth(who, sewn, stitches):
         """The colours of the places of `e` with the shares `s` of the points `q`."""
         mix = lambda v: (v[q].reshape(len(q), 3, -1) * s[..., None]).sum(1)
         base = np.array([int(g['kolory'][e.role][j:j + 2], 16) for j in (1, 3, 5)], float)
-        deep, dark = mix(e.edge)[:, 0], mix(e.shade)[:, 0]
+        faint = FAINT.get(e.name, 0)
+        deep, dark = mix(e.edge)[:, 0], (mix(e.shade)[:, 0] - faint) / (1 - faint)
         tone = 1 - .38 * np.clip(1.5 - deep / layers.SEAM, 0, 1)
         if stitches.get(e.role):
             much = CLOSE.get(e.name, 1.0)

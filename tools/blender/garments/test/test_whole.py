@@ -313,7 +313,7 @@ class Steps(unittest.TestCase):
         self.assertGreater(off.min(), .0045)
         self.assertLess(off.min(), .0055)
         bones = {k: np.abs(self.who.s.at[k]) * [1, 1, 0] + self.who.s.at[k] * [0, 0, 1] for k in ('Foot', 'ToeBase')}
-        grid = shoes.last(bones, gcard.read('elements')['przyszwa']['kroj'], .02)[0].reshape(-1, 3)
+        grid = shoes.last(bones, gcard.read('elements')['przyszwa']['kroj'], gcard.read('elements')['podeszwa']['kroj']['nad_podloga_mm'] / 1000)[0].reshape(-1, 3)
         moved = cKDTree(grid).query(p)[0] > 1e-6
         self.assertTrue(moved.any())
         self.assertGreater(p[moved, 1].min(), .08)  # the foot in the shoe is left out of the file: its toes may not push the leather
