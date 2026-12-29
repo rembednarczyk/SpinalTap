@@ -44,7 +44,7 @@ const made = (quality: "low" | "high" = "high") => {
   last = carp;
   carp.setDaylight(0);
   const own = { metal: mesh(w.scene, "koi-carp-metal"), tubes: mesh(w.scene, "koi-carp-tubes"), holo: mesh(w.scene, "koi-carp-holo") };
-  const light = own.holo.material as ShaderMaterial & { _vectors3: Record<string, Vector3>; _vectors2: Record<string, { x: number; y: number }>; _arrays3?: unknown };
+  const light = own.holo.material as unknown as Pick<ShaderMaterial, keyof ShaderMaterial> & { _vectors3: Record<string, Vector3>; _vectors2: Record<string, { x: number; y: number }>; _arrays3?: unknown };
   const glow = (): { w: number; x: number; y: number; z: number } => (w.materials.neon.koi as unknown as { from: { w: number; x: number; y: number; z: number } }).from;
   const run = (t: number, eye = HERE): void => {
     carp.setClock(clock(t));
@@ -254,7 +254,6 @@ describe("its place in the game", () => {
     w.r.spawn(7 as EntityId, view, { position: { ...prop.center }, yaw: 0, pitch: 0, speed: 0 });
     return w;
   };
-  const props = (r: BabylonRenderer) => (r as unknown as { props: { koi: KoiCarpPlace; update?: unknown } }).props;
 
   it("comes with Neon Koi's sign in the full look alone, with another sign never", () => {
     expect(spawn(FULL).scene.getMeshByName("koi-carp-metal")).not.toBeNull();
@@ -279,7 +278,7 @@ describe("its place in the game", () => {
     const mat = tubes.material as StandardMaterial;
     expect([mat.disableLighting, mat.backFaceCulling, mat.emissiveColor.asArray()]).toEqual([true, false, [0.16, 0.16, 0.16]]);
     // Without the look's marks of light its tubes have none: nothing would read it.
-    const bare = spawn({ rooms: true });
+    const bare = spawn({ ...FULL!, ink: false, paint: false, neons: false, wet: false, figures: false });
     expect(bare.materials.cityLook.neons).toBeFalsy();
     expect(mesh(bare.scene, "koi-carp-tubes").material!.pluginManager?.getPlugin("LightMark") ?? null).toBeNull();
     r.despawn(7 as EntityId);
@@ -291,15 +290,15 @@ describe("its place in the game", () => {
 
   it("knows the hour it comes at, takes the game's clock from the renderer and is moved in its frame", () => {
     const w = world();
-    w.r.koiCarp.setClock(clock(6));
+    w.r.props.koi.setClock(clock(6));
     w.r.playEffect({ kind: "time-of-day", daylight: 0.375 } as Parameters<BabylonRenderer["playEffect"]>[0]);
     w.r.spawn(7 as EntityId, sign, { position: { ...prop.center }, yaw: 0, pitch: 0, speed: 0 });
-    props(w.r).koi.update(HERE);
+    w.r.props.koi.update(HERE);
     const holo = mesh(w.scene, "koi-carp-holo");
     const power = (): number => (holo.material as unknown as { _vectors3: Record<string, Vector3> })._vectors3["power"]!.x;
     expect(holo.isEnabled()).toBe(true);
     expect(power()).toBeCloseTo(0.5, 3);
-    w.r.koiCarp.setClock(clock(20));
+    w.r.props.koi.setClock(clock(20));
     w.r.frame(1 / 60, 1 / 60, 1 / 60);
     expect(holo.isEnabled()).toBe(false);
   });

@@ -1061,7 +1061,7 @@
   {
    "nazwa": "karp bez zegara gry",
    "plik": "packages/app/src/game-frame.ts",
-   "tekst": "  renderer.koiCarp?.setClock(session.sim.clock.seconds);\n",
+   "tekst": "  renderer.props?.koi.setClock(session.sim.clock.seconds);\n",
    "zamiana": "",
    "oczekiwanie": "pada"
   },

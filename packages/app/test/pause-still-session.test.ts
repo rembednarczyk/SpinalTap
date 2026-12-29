@@ -27,7 +27,7 @@ class Picture extends FakeRender {
   readonly ckStage = { set: () => {} };
   /** The game's clock as the carp over Neon Koi is told it (ADR-0143 P4). */
   carp: number[] = [];
-  readonly koiCarp = { setClock: (seconds: number) => void this.carp.push(seconds) };
+  readonly props = { koi: { setClock: (seconds: number) => void this.carp.push(seconds) } };
   footfalls = { take: () => 0 };
   override attachCamera(id?: EntityId) {
     this.her = id ?? null;
