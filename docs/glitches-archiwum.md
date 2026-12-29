@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2191 Strzałki i pad nie dochodzą do komunikatu o nowej mapie z rozmowy, metra, czekania i ekranu końca; karta rozliczenia bez miejsca na treść w niskim oknie z myszą
+- Ważność: S4 · Zasięg: układ z myszą, okno do 390 px wysokości: treść karty 0 px, przycisk obcięty; w swobodnej grze pad nie zamyka karty
+- Opis: Reszta po G-2182 (28.12).
+- Status: naprawione (29.12, 2171 scalony); wcześniej: w naprawie (fix/interfejs-po-bledzie)
+- Pakiet właściciela: packages/ui
+
+### G-2190 Błąd w rysowaniu interfejsu usuwa cały HUD, menu i komunikaty, a gra idzie dalej
+- Ważność: S2 · Zasięg: każdy wyjątek w renderowaniu Reacta; zwykłej drogi gracza dziś nie znamy
+- Opis: Kontrola G-2180 (28.12), Chromium: toasts=null opróżnia #ui-root, gra idzie bez interfejsu; gdy dojdzie stały błąd rysowania, okna zatrzymania też nie widać. Nie ma error boundary w packages/ui ani packages/app. Pokrewne: ukrycie strony po zatrzymaniu nadpisuje autozapis stanem z błędu; wyjątek w poleceniu z interfejsu nie wstrzymuje autozapisu.
+- Status: naprawione (29.12, 2171 scalony); wcześniej: w naprawie (fix/interfejs-po-bledzie)
+- Pakiet właściciela: packages/ui, packages/app
+
 ### G-2200 Lista mutacji tułowia wskazuje pliki, których już nie ma
 - Ważność: S4 · Zasięg: docs/mutacje/tulow-z-klipow.json
 - Opis: Lista ma mutacje back-pack.ts, charStiff i restPack, usuniętych razem z pudełkiem plecaka (#2174). Ponowne puszczenie skończy się błędem. Usunąć te pozycje po scaleniu #2174.
