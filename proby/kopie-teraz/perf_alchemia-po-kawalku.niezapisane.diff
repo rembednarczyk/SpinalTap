@@ -1,0 +1,369 @@
+diff --git a/packages/engine/src/renderer/alchemia/alchemia-build.ts b/packages/engine/src/renderer/alchemia/alchemia-build.ts
+index abbae475e..812d67bc8 100644
+--- a/packages/engine/src/renderer/alchemia/alchemia-build.ts
++++ b/packages/engine/src/renderer/alchemia/alchemia-build.ts
+@@ -1,7 +1,8 @@
+ import type { Scene } from "../../babylon";
+ import type { CityKit } from "../city-kit";
++import { GeometrySink } from "../city-kit-data";
+ import { type AlchemiaParts, alchemiaParts } from "./alchemia-geometry";
+-import { SlicedKitMesh } from "./sliced-kit-mesh";
++import { SlicedMesh } from "./sliced-mesh";
+ 
+ /** Alchemia's meshes in the order they are built: what the street sees first. */
+ const MESHES = [
+@@ -13,7 +14,7 @@ const MESHES = [
+ /** Alchemia's three meshes under way or made (G-2265): over the frames ahead of the eye, or what is left of them at once. */
+ export class AlchemiaBuild {
+   private kit: CityKit | null = null;
+-  private meshes: Readonly<Record<keyof AlchemiaParts, SlicedKitMesh>> | null = null;
++  private meshes: Readonly<Record<keyof AlchemiaParts, SlicedMesh<GeometrySink>>> | null = null;
+ 
+   constructor(private readonly scene: Scene) {}
+ 
+@@ -31,7 +32,7 @@ export class AlchemiaBuild {
+     this.dispose();
+     this.kit = kit;
+     const parts = alchemiaParts(kit.data);
+-    const [outside, tiers, inside] = MESHES.map(([key, name]) => new SlicedKitMesh(this.scene, name, kit.material, parts[key]));
++    const [outside, tiers, inside] = MESHES.map(([key, name]) => new SlicedMesh(this.scene, name, kit.material, parts[key], () => new GeometrySink()));
+     this.meshes = { outside: outside!, tiers: tiers!, inside: inside! };
+   }
+ 
+diff --git a/packages/engine/src/renderer/alchemia/alchemia-geometry.ts b/packages/engine/src/renderer/alchemia/alchemia-geometry.ts
+index a099cc0f6..68630d3ff 100644
+--- a/packages/engine/src/renderer/alchemia/alchemia-geometry.ts
++++ b/packages/engine/src/renderer/alchemia/alchemia-geometry.ts
+@@ -17,7 +17,7 @@ import { PLASTER, arcadeFrontGeometry } from "./arcade-front-geometry";
+ import { p2Outside } from "./p2-geometry";
+ import { parkingOutside } from "./parking-geometry";
+ import { roofPaving, roofPiece } from "./roof-geometry";
+-import type { KitPart } from "./sliced-kit-mesh";
++import type { MeshPart } from "./sliced-mesh";
+ import { deptakNightPiece, deptakNightStrings } from "./deptak-night-geometry";
+ import { PAVING, plazaPiece } from "./plaza-geometry";
+ 
+@@ -313,7 +313,7 @@ const addPiece = (sink: GeometrySink, data: CityKitData, p: AlchemiaPiece, { ste
+ };
+ 
+ /** Alchemia's three meshes as their parts in order, each writing into the sink it is given (built over frames, G-2265). */
+-export type AlchemiaParts = Readonly<Record<keyof AlchemiaSinks, readonly KitPart[]>>;
++export type AlchemiaParts = Readonly<Record<keyof AlchemiaSinks, readonly MeshPart<GeometrySink>[]>>;
+ 
+ /** Alchemia's parts from the simulation's pieces: a piece each, then what only the eye needs. */
+ export const alchemiaParts = (data: CityKitData, pieces: readonly AlchemiaPiece[] = ALCHEMIA_PIECES): AlchemiaParts => {
+@@ -321,9 +321,9 @@ export const alchemiaParts = (data: CityKitData, pieces: readonly AlchemiaPiece[
+   // The storeys' slabs, drawn round-cornered with their strip of light (B4); the simulation's straight strips go.
+   const slabs = pieces.filter((p) => tierSet().has(p) && isSlab(p)).map((p) => p.box);
+   const shared: PieceContext = { steps, slabs };
+-  const parts: Record<keyof AlchemiaSinks, KitPart[]> = { outside: [], inside: [], tiers: [] };
++  const parts: Record<keyof AlchemiaSinks, MeshPart<GeometrySink>[]> = { outside: [], inside: [], tiers: [] };
+   for (const p of pieces) parts[tierSet().has(p) ? "tiers" : p.inside ? "inside" : "outside"].push((sink) => addPiece(sink, data, p, shared));
+-  const own = (...adds: readonly ((sink: GeometrySink, data: CityKitData) => void)[]): KitPart[] => adds.map((add) => (sink) => add(sink, data));
++  const own = (...adds: readonly ((sink: GeometrySink, data: CityKitData) => void)[]): MeshPart<GeometrySink>[] => adds.map((add) => (sink) => add(sink, data));
+   parts.outside.push(...own(frontFrame, arkadyGeometry, pavilionGeometry, parkingOutside, p2Outside, roofPaving));
+   parts.tiers.push(...own(frontSignGeometry, deptakSignGeometry, deptakNightStrings, greenSlope, arcadeFrontGeometry));
+   parts.inside.push(...own(foodhallGeometry, ceilingLights, escalatorGeometry), ...shopSignParts(data), ...own(venueSigns));
+@@ -333,7 +333,7 @@ export const alchemiaParts = (data: CityKitData, pieces: readonly AlchemiaPiece[
+ /** Alchemia's sinks, all of it at once. */
+ export const alchemiaGeometry = (data: CityKitData, pieces: readonly AlchemiaPiece[] = ALCHEMIA_PIECES): AlchemiaSinks => {
+   const parts = alchemiaParts(data, pieces);
+-  const bake = (list: readonly KitPart[]): GeometrySink => {
++  const bake = (list: readonly MeshPart<GeometrySink>[]): GeometrySink => {
+     const sink = new GeometrySink();
+     for (const part of list) part(sink);
+     return sink;
+diff --git a/packages/engine/src/renderer/alchemia/alchemia-view.ts b/packages/engine/src/renderer/alchemia/alchemia-view.ts
+index 2c7f46969..1949c356f 100644
+--- a/packages/engine/src/renderer/alchemia/alchemia-view.ts
++++ b/packages/engine/src/renderer/alchemia/alchemia-view.ts
+@@ -25,12 +25,13 @@ export const INSIDE_DRAW = 45;
+ const INSIDE_HOLD = 5;
+ 
+ /**
+- * How far before it is drawn (m) the game builds Alchemia, in a slice of each frame (G-2265; all at once it took
+- * some 400 ms of one frame): the outside before `ALCHEMIA_DRAW`, the inside after it, the shops' goods before the
+- * inside is drawn. What is still missing when it is to be drawn is finished in that frame.
++ * How far before it is drawn (m) the game builds Alchemia, in a slice of each frame (G-2265; at once it took some
++ * 400 ms of one frame, its goods as much again): the outside, then the inside, from this before `ALCHEMIA_DRAW`, the
++ * shops' goods after them from this before the inside is drawn. All of it takes some 80 slices: over the 93 m from the
++ * south a car at 250 km/h has 80 frames at 60 a second. What is still missing when it is to be drawn is finished in that frame.
+  */
+-export const BUILD_AHEAD = 40;
+-export const GOODS_AHEAD = 40;
++export const BUILD_AHEAD = 80;
++export const GOODS_AHEAD = 80;
+ /** An eye that moved farther than this in a frame (m) jumped (the metro, a teleport): what it sees is built at once. */
+ export const EYE_JUMP = 30;
+ 
+diff --git a/packages/engine/src/renderer/alchemia/gallery-detail-view.ts b/packages/engine/src/renderer/alchemia/gallery-detail-view.ts
+index d8dcfc9b7..a01a176e0 100644
+--- a/packages/engine/src/renderer/alchemia/gallery-detail-view.ts
++++ b/packages/engine/src/renderer/alchemia/gallery-detail-view.ts
+@@ -5,7 +5,8 @@ import type { ToonMaterials } from "../../npr/toon-material";
+ import type { CityProps } from "../city-props";
+ import { toWorld } from "../mapcity/prop-batch";
+ import { bakeRoomDetail } from "../mapcity/room-detail-models";
+-import { SlicedBake, packedToMesh } from "../mapcity/sliced-bake";
++import { MeshSink } from "../mesh-sink";
++import { SlicedMesh } from "./sliced-mesh";
+ 
+ export interface GalleryDetailDeps {
+   readonly scene: Scene;
+@@ -24,13 +25,16 @@ export interface GalleryDetailDeps {
+  * phone with their simpler models.
+  */
+ export class GalleryDetailView {
+-  private mesh: Mesh | null = null;
+   private seen: CityProps | null = null;
+-  /** Its bake while it is under way. */
+-  private job: SlicedBake | null = null;
++  /** Its mesh, made or under way. */
++  private bake: SlicedMesh<MeshSink> | null = null;
+ 
+   constructor(private readonly deps: GalleryDetailDeps) {}
+ 
++  private get mesh(): Mesh | null {
++    return this.bake?.mesh ?? null;
++  }
++
+   /** Its triangles (debug, tests). */
+   get triangles(): number {
+     return this.mesh ? this.mesh.getTotalIndices() / 3 : 0;
+@@ -46,34 +50,23 @@ export class GalleryDetailView {
+     if (this.mesh && this.mesh.isEnabled(false) !== on) this.mesh.setEnabled(on);
+   }
+ 
+-  /** Bakes it on until `stop()`, asked after each model; nothing before the props have loaded or once it is made. */
++  /** Bakes it on until `stop()`, asked after each model; nothing before the props have loaded. */
+   prepare(stop: () => boolean): void {
+     const props = this.deps.props();
+     if (!props) return;
+     if (props !== this.seen) {
+       this.dispose();
+       this.seen = props;
+-      this.job = new SlicedBake(toWorld([...GALLERY_DETAIL, ...FRONT_SHOP_DETAIL], { x: 0, y: 0, z: 0 }).map((p) => (sink) => bakeRoomDetail(sink, props, p, this.deps.quality)));
+-    }
+-    if (!this.job) return;
+-    if (!this.job.ready) {
+-      this.job.run(stop);
+-      // The mesh of it in a frame of its own.
+-      if (!this.job.ready || stop()) return;
++      const parts = toWorld([...GALLERY_DETAIL, ...FRONT_SHOP_DETAIL], { x: 0, y: 0, z: 0 }).map((p) => (sink: MeshSink) => bakeRoomDetail(sink, props, p, this.deps.quality));
++      this.bake = new SlicedMesh(this.deps.scene, "alchemia-goods", this.deps.materials.get("streetProp"), parts, () => new MeshSink());
+     }
+-    const m = packedToMesh(this.deps.scene, "alchemia-goods", this.job.packed!);
+-    this.job = null;
+-    if (!m) return;
+-    m.material = this.deps.materials.get("streetProp");
+-    m.setEnabled(false);
+-    this.mesh = m;
++    this.bake?.run(stop);
+   }
+ 
+-  /** Its mesh and its bake under way go; `prepare` starts anew. */
++  /** Its mesh, made or under way, goes; `prepare` starts anew. */
+   dispose(): void {
+-    this.mesh?.dispose(false, false);
+-    this.mesh = null;
+-    this.job = null;
++    this.bake?.dispose();
++    this.bake = null;
+     this.seen = null;
+   }
+ }
+diff --git a/packages/engine/src/renderer/alchemia/shop-geometry.ts b/packages/engine/src/renderer/alchemia/shop-geometry.ts
+index 9e8713351..9a66900fe 100644
+--- a/packages/engine/src/renderer/alchemia/shop-geometry.ts
++++ b/packages/engine/src/renderer/alchemia/shop-geometry.ts
+@@ -2,7 +2,7 @@ import type { Vec3 } from "@seki/core";
+ import { ALL_SHOP_BUILDS, type AlchemiaBox, type AlchemiaPiece, type GalleryShopDef, type GalleryShopTrade, type ShopBuild, galleryShopCeiling, galleryShopFloor, galleryShopFrame, galleryShopHead } from "@seki/sim";
+ import { type BoxFace, type CityKitData, type GeometrySink, hexRgb, swatchUv } from "../city-kit-data";
+ import { neonText, neonWidth } from "./neon-letters";
+-import type { KitPart } from "./sliced-kit-mesh";
++import type { MeshPart } from "./sliced-mesh";
+ 
+ /*
+  * The gallery's shops (ADR-0093 O2) and the front's (O5) on the city kit's texture, in Alchemia's inside mesh (no mesh or
+@@ -179,7 +179,7 @@ const shopSign = (sink: GeometrySink, data: CityKitData, shop: ShopBuild["shop"]
+ };
+ 
+ /** The shops' names, a part of the inside each (all in one are the biggest of them by far, G-2265). */
+-export const shopSignParts = (data: CityKitData): KitPart[] => ALL_SHOP_BUILDS.map(({ shop }) => (sink) => shopSign(sink, data, shop));
++export const shopSignParts = (data: CityKitData): MeshPart<GeometrySink>[] => ALL_SHOP_BUILDS.map(({ shop }) => (sink) => shopSign(sink, data, shop));
+ 
+ /** All the shops' names. */
+ export const shopSigns = (sink: GeometrySink, data: CityKitData): void => {
+diff --git a/packages/engine/src/renderer/alchemia/sliced-kit-mesh.ts b/packages/engine/src/renderer/alchemia/sliced-mesh.ts
+similarity index 80%
+rename from packages/engine/src/renderer/alchemia/sliced-kit-mesh.ts
+rename to packages/engine/src/renderer/alchemia/sliced-mesh.ts
+index 91a3d4d04..e2c048af3 100644
+--- a/packages/engine/src/renderer/alchemia/sliced-kit-mesh.ts
++++ b/packages/engine/src/renderer/alchemia/sliced-mesh.ts
+@@ -1,16 +1,25 @@
+ import { type Material, type Mesh, MeshClass, type Scene, VertexBuffer } from "../../babylon";
+-import { GeometrySink } from "../city-kit-data";
+ 
+ /**
+- * A mesh on the city kit's material made over frames (G-2265), as the street furniture's `SlicedBake`:
++ * One of Alchemia's meshes made over frames (G-2265), as the street furniture's blocks are by `SlicedBake`:
+  * its parts write into small sinks, each packed into typed arrays once full, and the packed mesh goes to
+  * the card one kind of vertex data at a time. `step` is one such piece of work, so whoever runs it can
+  * stop after any of them; the mesh stays off, and is not `mesh` yet, until the last. The same vertices,
+  * in the same order, as all the parts written into one sink.
+  */
+ 
++/** What a part is written into: the city kit's `GeometrySink` or the props' `MeshSink`. */
++export interface PartSink {
++  readonly positions: number[];
++  readonly normals: number[];
++  readonly uvs: number[];
++  readonly colors: number[];
++  readonly indices: number[];
++  readonly vertexCount: number;
++}
++
+ /** A part of the mesh, written into the sink it is given (its indices from that sink's start). */
+-export type KitPart = (sink: GeometrySink) => void;
++export type MeshPart<S extends PartSink> = (sink: S) => void;
+ 
+ /** Vertices a sink is packed at. */
+ const CHUNK = 4096;
+@@ -25,9 +34,9 @@ const KINDS = [
+ type Key = (typeof KINDS)[number]["key"];
+ type Chunk = Readonly<Record<Key, Float32Array>> & { readonly indices: Uint32Array };
+ 
+-export class SlicedKitMesh {
++export class SlicedMesh<S extends PartSink> {
+   private next = 0;
+-  private sink = new GeometrySink();
++  private sink: S;
+   private chunks: Chunk[] = [];
+   private vertices = 0;
+   private indices = 0;
+@@ -40,10 +49,13 @@ export class SlicedKitMesh {
+     private readonly scene: Scene,
+     private readonly name: string,
+     private readonly material: Material,
+-    private readonly parts: readonly KitPart[],
+-  ) {}
++    private readonly parts: readonly MeshPart<S>[],
++    private readonly newSink: () => S,
++  ) {
++    this.sink = newSink();
++  }
+ 
+-  /** The mesh once it is whole; null before. */
++  /** The mesh once it is whole; null before, and when its parts drew nothing. */
+   get mesh(): Mesh | null {
+     return this.done ? this.made : null;
+   }
+@@ -61,6 +73,9 @@ export class SlicedKitMesh {
+     if (this.next < this.parts.length) {
+       this.parts[this.next++]!(this.sink);
+       if (this.sink.vertexCount >= CHUNK || this.next === this.parts.length) this.pack();
++    } else if (this.indices === 0) {
++      // Nothing to draw: no mesh.
++      this.done = true;
+     } else if (this.kinds < KINDS.length) {
+       // The positions first: with them the mesh has its bounds.
+       const { key, kind, size } = KINDS[this.kinds++]!;
+@@ -90,7 +105,7 @@ export class SlicedKitMesh {
+     this.chunks.push({ positions: Float32Array.from(s.positions), normals: Float32Array.from(s.normals), uvs: Float32Array.from(s.uvs), colors: Float32Array.from(s.colors), indices });
+     this.vertices += s.vertexCount;
+     this.indices += indices.length;
+-    this.sink = new GeometrySink();
++    this.sink = this.newSink();
+   }
+ 
+   private join<T extends Float32Array | Uint32Array>(key: Key | "indices", out: T): T {
+diff --git a/packages/engine/test/alchemia-build.test.ts b/packages/engine/test/alchemia-build.test.ts
+index 5a3478f1c..d2038ce12 100644
+--- a/packages/engine/test/alchemia-build.test.ts
++++ b/packages/engine/test/alchemia-build.test.ts
+@@ -1,15 +1,18 @@
+ // @ts-expect-error The engine is typed for the browser; the test reads the files off disk.
+ import { readFileSync } from "node:fs";
+ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+-import { ALCHEMIA_CENTRE, ARKADY_CENTRE, FOODHALL } from "@seki/sim";
++import { ALCHEMIA_CENTRE, FRONT_SHOP_DETAIL, GALLERY_DETAIL } from "@seki/sim";
+ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+ import { MeshClass, Scene, VertexBuffer } from "../src/babylon";
+ import { ToonMaterials } from "../src/npr/toon-material";
+ import { alchemiaGeometry } from "../src/renderer/alchemia/alchemia-geometry";
+-import { ALCHEMIA_DRAW, ALCHEMIA_LAMP_KEY, AlchemiaView, BUILD_AHEAD, EYE_JUMP, GOODS_AHEAD, INSIDE_DRAW } from "../src/renderer/alchemia/alchemia-view";
++import { ALCHEMIA_DRAW, ALCHEMIA_LAMP_KEY, AlchemiaView, BUILD_AHEAD, EYE_JUMP, FRONT_INSIDE_DRAW, GOODS_AHEAD } from "../src/renderer/alchemia/alchemia-view";
+ import { CityKit } from "../src/renderer/city-kit";
+-import { GeometrySink, parseCityKit } from "../src/renderer/city-kit-data";
++import { GeometrySink, type KitModel, parseCityKit } from "../src/renderer/city-kit-data";
+ import { type CityProps, parseCityProps } from "../src/renderer/city-props";
++import { toWorld } from "../src/renderer/mapcity/prop-batch";
++import { bakeRoomDetail } from "../src/renderer/mapcity/room-detail-models";
++import { MeshSink } from "../src/renderer/mesh-sink";
+ 
+ /**
+  * Alchemia built over the frames of a game ahead of the eye (G-2265), not in one of some 400 ms: a slice of work a
+@@ -22,10 +25,19 @@ describe("Alchemia built over frames (G-2265)", () => {
+   let props: CityProps;
+   beforeAll(() => {
+     data = parseCityKit(buffer("city-kit.glb"));
+-    props = parseCityProps(buffer("room-detail-galeria-props.glb"));
++    const files = parseCityProps(buffer("room-detail-galeria-props.glb"));
++    // A model put in place is work too: its vertices as the quads they would be.
++    class Counted extends Map<string, KitModel> {
++      override get(key: string): KitModel | undefined {
++        const m = super.get(key);
++        work += (m?.positions.length ?? 0) / 12;
++        return m;
++      }
++    }
++    props = { ...files, models: new Counted(files.models) };
+   });
+ 
+-  /** Work done so far: quads written and vertices sent to the card; the slice's clock counts it, not the machine's time. */
++  /** Work done so far: quads written, the goods' models put in place; the slice's clock counts it, not the machine's time. */
+   let work = 0;
+   /** Work a millisecond of the test's clock stands for: a slice of 8 is some 4000 quads. */
+   const PER_MS = 500;
+@@ -211,6 +223,40 @@ describe("Alchemia built over frames (G-2265)", () => {
+     expect([meshes().length, scene.geometries.length, materials.light(ALCHEMIA_LAMP_KEY)]).toEqual([0, geometries, undefined]);
+   });
+ 
++  it("bakes the shops' goods after the rest in slices, from their reach on, whole before the inside is drawn", () => {
++    count();
++    const { scene, view, frame, walkTo, meshes } = setup(true);
++    // The front's storeys' south wall is at z = -2 (`FRONT_BOX`): the goods' reach from it.
++    const reach = ALCHEMIA_CENTRE.z + 2 + FRONT_INSIDE_DRAW + GOODS_AHEAD;
++    walkTo(reach + 1);
++    settle(frame, reach + 1);
++    expect(meshes()).toHaveLength(3);
++    const frames: number[] = [];
++    while (!scene.getMeshByName("alchemia-goods")?.getTotalIndices()) {
++      frames.push(frame(reach - 1));
++      expect(frames.length).toBeLessThan(200);
++    }
++    expect(Math.max(...frames)).toBeLessThan(2 * SLICE * PER_MS);
++    expect(frames.length).toBeGreaterThan(10);
++    expect(view.goods.shown).toBe(false);
++    for (let d = reach - 1; d > 100; d -= EYE_JUMP - 1) expect(frame(d)).toBe(0);
++    expect(frame(100)).toBe(0);
++    expect(view.goods.shown).toBe(true);
++    // The same as all the models put into one sink.
++    const sink = new MeshSink();
++    for (const p of toWorld([...GALLERY_DETAIL, ...FRONT_SHOP_DETAIL], { x: 0, y: 0, z: 0 })) bakeRoomDetail(sink, props, p, "high");
++    const got = vertexData(scene.getMeshByName("alchemia-goods") as InstanceType<typeof MeshClass>);
++    for (const key of ["positions", "normals", "uvs", "colors"] as const) expect(same(got[key], Float32Array.from(sink[key])), key).toBe(true);
++    expect(same(got.indices, sink.indices)).toBe(true);
++  });
++
++  it("makes no mesh of goods the props files have no models of", () => {
++    const { view, box, frame, meshes } = setup();
++    box.props = { ...props, models: new Map() };
++    frame(0);
++    expect([meshes().length, view.goods.shown]).toEqual([3, false]);
++  });
++
+   it("starts anew on a new kit", () => {
+     const { view, box, frame, meshes } = setup();
+     frame(0);

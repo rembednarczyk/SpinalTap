@@ -129,7 +129,7 @@ await page.evaluate(() => { window.__jazda = null; });
 }
 
 for (const nazwa of OKNA.filter((o) => o.startsWith('dojazd'))) { const v = +nazwa.slice(6), D = JSON.parse(process.env.DOJAZD ?? '[[416,-330],[416,-20]]');
-  await na(...D[0], 0); await page.evaluate(({ v, D }) => { window.__alch.length = 0; window.__jazda = { v, i: 0, pkt: [...D.slice(1), [D.at(-1)[0], D.at(-1)[1] + 0.01]] }; }, { v, D });
+  await na(...D[0], 0); await page.evaluate(({ v, D }) => { window.__seki.session.loop.deps.renderSync.port.alchemia.dispose?.(); window.__alch.length = 0; window.__jazda = { v, i: 0, pkt: [...D.slice(1), [D.at(-1)[0], D.at(-1)[1] + 0.01]] }; }, { v, D });
   let dl = 0; for (let k = 1; k < D.length; k++) dl += Math.hypot(D[k][0] - D[k - 1][0], D[k][1] - D[k - 1][1]);
   await okno(nazwa, dl / v + 1); await page.evaluate(() => { window.__jazda = null; });
   const A = await page.evaluate(() => window.__alch.slice()); writeFileSync(join(out, nazwa + '.alch.json'), JSON.stringify(A));

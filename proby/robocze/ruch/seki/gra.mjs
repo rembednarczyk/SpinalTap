@@ -5,10 +5,12 @@ const [dist, kat, par = ''] = process.argv.slice(2); mkdirSync(kat, { recursive:
 const { page, stop } = await gra(dist, `traffic=low&crowd=low&weather=clear&look=full${par}`, { w: 720, h: 720, godzina: 13 });
 try {
   await page.evaluate(() => { const s = window.__seki; s.teleport(330, -80, 0); s.step(5); });
-  const plan = [['chod', [[40, { moveZ: 1 }]]], ['bieg', [[40, { moveZ: 1, sprint: true }]]], ['zatrzymanie', [[7, {}]]], ['przewrot', [[30, { moveZ: 1, sprint: true }], [1, { moveZ: 1, sprint: true, dash: true }], [20, { moveZ: 1, sprint: true }]]], ['po-przewrocie', [[14, { moveZ: 1, sprint: true }]]], ['postoj', [[60, {}]]]];
+  const B = { moveZ: 1, sprint: true };
+  const plan = [['zatrzymanie', [[24, B], [7, {}]]], ['postoj', [[24, B], [40, {}]]], ['przewrot', [[14, B], [1, { ...B, dash: true }], [24, B]]], ['wstaje', [[14, B], [1, { ...B, dash: true }], [42, B]]], ['kucanie', [[20, { moveZ: 1 }], [20, { moveZ: 1, crouch: true }]]]];
   for (const [n, kroki] of plan) {
     const { png, p } = await page.evaluate(async (kroki) => {
       const s = window.__seki, kl = () => new Promise((r) => requestAnimationFrame(() => r()));
+      s.teleport(330, -81, 0); s.step(20);
       // Klatka obrazu po każdym kroku: pozy idą zegarem symulacji.
       for (const [k, we] of kroki) for (let i = 0; i < k; i += 2) { s.step(Math.min(2, k - i), we); if (i % 4 === 0) await kl(); }
       const p = s.state().player, yaw = s.session.sim.player().yaw;
