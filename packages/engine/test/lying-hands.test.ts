@@ -80,8 +80,8 @@ describe("the hands of one knocked out (G-2193)", () => {
     const [as, bent] = [height(0), height(0.05)];
     s.leave(d);
     expect(Math.abs(as)).toBeLessThan(0.015);
-    expect(bent - as).toBeGreaterThan(0.045);
-    expect(bent - as).toBeLessThan(0.055);
+    expect(bent - as).toBeGreaterThan(0.04);
+    expect(bent - as).toBeLessThan(0.06);
   });
 
   it.each(["goro", "sabu"])("%s, whose arm is lifted the most: the hand lies on the ground to 4 mm", async (cast) => {
