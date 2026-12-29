@@ -16,6 +16,7 @@ import hairdo  # noqa: E402
 import implants  # noqa: E402
 import legs  # noqa: E402
 import lighter  # noqa: E402
+import merged  # noqa: E402
 import shape  # noqa: E402
 
 BASE = os.path.join(HERE, '..', 'chars', 'seki', 'baza.vrm')
@@ -44,10 +45,11 @@ def main():
     figure = built()
     colours.cloth(figure)
     lighter.lighter(figure)
+    merged.merged(figure)
     if not a.surowe:
         colours.filmed(figure)
     size = figure.save(a.out)
-    print(f'{a.out}: {size / 2 ** 20:.2f} MiB, {sum(figure.triangles().values())} trójkątów, {len(figure.parts)} materiałów', figure.triangles())
+    print(f'{a.out}: {size / 2 ** 20:.2f} MiB, {sum(figure.triangles().values())} trójkątów, {len({p.name for p in figure.parts.values()})} materiałów', figure.triangles())
 
 
 if __name__ == '__main__':

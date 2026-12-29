@@ -49,7 +49,10 @@ for (const m of renderer.farCity.meshes) m.setEnabled(false);
 renderer.setWeather({ id: "clear", rain: 0, wetness: 0, cloud: 0.4, fog: 0, smog: 0 });
 renderer.loading.stepped = true;
 if (params.get("tekstury") === "ktx2") renderer.loading.compressTextures({ decoder: new URL("gra/ktx2/", document.baseURI).href });
-renderer.spawn(FLOOR, { kind: "block", size: { x: 80, y: 0.2, z: 80 }, material: "asphalt" }, { position: { x: 0, y: -0.1, z: 0 }, yaw: 0, pitch: 0, speed: 0 });
+const layFloor = (): void => {
+  renderer.spawn(FLOOR, { kind: "block", size: { x: 80, y: 0.2, z: 80 }, material: "asphalt" }, { position: { x: 0, y: -0.1, z: 0 }, yaw: 0, pitch: 0, speed: 0 });
+};
+layFloor();
 
 /**
  * The entities of the cell. An id is the place in the cell, never the role: the phase of standing and the choice of
@@ -139,6 +142,9 @@ const aim = (camera: Cell["camera"]): void => {
 const light = (daylight: 0 | 1): void => renderer.playEffect({ kind: "time-of-day", daylight, hour: daylight === 1 ? 13 : 22 });
 
 const draw = async (cell: Cell): Promise<void> => {
+  // From below the floor would be all of the picture.
+  renderer.despawn(FLOOR, "unloaded");
+  if (!("ortho" in cell.camera && cell.camera.from === "below")) layFloor();
   if (!cell.keep) await place(cell.who);
   // The camera first: the clips' springs and the shadows settle under the one of the picture.
   aim(cell.camera);

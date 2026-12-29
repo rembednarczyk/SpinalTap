@@ -132,15 +132,16 @@ class Figure:
             skin['inverseBindMatrices'] = out.array(back.reshape(-1, 16), 'MAT4')
         out.json['samplers'] = [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}]
         old = [m['name'] for m in tree['meshes']]
-        meshes, pictures = {name: [] for name in old}, {}
+        meshes, pictures, numbers = {name: [] for name in old}, {}, {}
         for part in self.parts.values():
             key = id(part.image)
             if key not in pictures:
                 pictures[key] = out.texture(part.name, png(part.image if part.alpha != 'OPAQUE' else part.image.convert('RGB')))
-            number = out.material(part.name, pictures[key], None, part.alpha, part.two)
+            if part.name not in numbers:
+                numbers[part.name] = out.material(part.name, pictures[key], None, part.alpha, part.two)
             q = {'attributes': {'POSITION': out.array(part.p.astype('<f4'), 'VEC3'), 'NORMAL': out.array(unit(part.n).astype('<f4'), 'VEC3'), 'TEXCOORD_0': out.array(part.uv.astype('<f4'), 'VEC2'),
                                 'JOINTS_0': out.array(part.j.astype('<u2'), 'VEC4'), 'WEIGHTS_0': out.array((part.w / part.w.sum(1, keepdims=True)).astype('<f4'), 'VEC4')},
-                 'indices': out.array(part.t.ravel().astype('<u4'), 'SCALAR'), 'material': number}
+                 'indices': out.array(part.t.ravel().astype('<u4'), 'SCALAR'), 'material': numbers[part.name]}
             if part.targets:
                 q['targets'] = [{'POSITION': out.array(d.astype('<f4'), 'VEC3')} for d in part.targets]
                 q['extras'] = {'targetNames': self.expressions}

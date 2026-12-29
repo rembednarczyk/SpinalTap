@@ -51,7 +51,8 @@ def path(angle, end, lift=0., flick=0., rows=ROWS, start=.03, tuck=0., full=0.):
 
 
 def lock(angle, wide, end, lift, flick=0., point=.35, lean=0., tuck=0., start=.03, bulge=.0035, full=0., seed=0):
-    """`wide`: metres across at its widest; `point`: the share of its length that narrows to the tip; `lean`: degrees the tip drifts."""
+    """`wide`: metres across at its widest; `point`: the share of its length that narrows to the tip; `lean`: degrees the tip drifts;
+    `bulge`: how thick the tip is, so that it is no line seen from its edge."""
     mid, way = path(angle, end, lift, flick, start=start, tuck=tuck, full=full)
     t = np.linspace(0, 1, ROWS)
     if lean:
@@ -63,7 +64,7 @@ def lock(angle, wide, end, lift, flick=0., point=.35, lean=0., tuck=0., start=.0
     half = wide / 2 * np.minimum(np.interp(t, [0, .25, 1], [.35, 1, 1]), np.clip((1 - t) / point, 0, 1) ** .75)
     half[-1] = .0004
     u = np.linspace(-1, 1, COLS)
-    p = mid[:, None] + side[:, None] * (half[:, None] * u)[..., None] + way[:, None] * (bulge * (1 - u ** 2) * np.minimum(1, half / wide * 3)[:, None] - .10 * half[:, None] * u ** 2)[..., None]
+    p = mid[:, None] + side[:, None] * (half[:, None] * u)[..., None] + way[:, None] * (np.interp(t, [.6, .85], [.0035, bulge])[:, None] * (1 - u ** 2) * np.minimum(1, half / wide * 3)[:, None] - .10 * half[:, None] * u ** 2)[..., None]
     n = unit(way[:, None] + side[:, None] * (.35 * u)[None, :, None])
     return p, n
 
@@ -111,14 +112,14 @@ def locks():
     # Behind the ear and over it.
     for sign in (1, -1):
         for a, end, wide, flick, lean in ((96, 1.388, .036, .020, 7), (104, 1.374, .034, .014, 4)):
-            add(sign * a, wide, end, .003, flick=flick * 1.25, lean=sign * lean, point=.24, full=.006)
+            add(sign * a, wide, end, .003, flick=flick * 1.25, lean=sign * lean, point=.30, full=.006, bulge=.015)
         for a, lean in ((79, 17), (86, 13)):
             add(sign * a, .030, 1.440, .0015, lean=sign * lean, point=.30, tuck=-.004)
         # The long locks before the ear, to the neck.
         for a, end, wide, lean, lift in ((59, 1.348, .034, -4, .001), (66, 1.333, .040, -10, .004), (53, 1.372, .026, 0, .0055), (74, 1.385, .034, -5, .003)):
             add(sign * a, wide, end, lift, lean=sign * lean, point=.25, tuck=.004, flick=-.004, full=.004)
         # A wisp that stands out at the jaw.
-        add(sign * 90, .024, 1.402, .004, flick=.022, lean=sign * 14, point=.34, full=.006)
+        add(sign * 90, .024, 1.402, .004, flick=.022, lean=sign * 14, point=.34, full=.006, bulge=.012)
     # The fringe: teeth of uneven length over the brows, open where the clip holds it.
     fringe = ((-46, 1.440, .024, 3), (-38, 1.452, .023, 2), (-30, 1.462, .022, -2), (-22, 1.457, .021, 2), (-14, 1.468, .021, -2), (-7, 1.455, .020, 2), (1, 1.461, .020, -2), (8, 1.453, .021, 1), (15, 1.467, .021, 3), (23, 1.456, .022, -2),
               (31, 1.466, .022, 3), (39, 1.452, .024, -3), (47, 1.440, .024, -4))

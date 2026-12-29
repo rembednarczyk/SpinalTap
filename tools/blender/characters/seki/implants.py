@@ -12,6 +12,7 @@ SIZE = 1024
 METAL, LIGHT, SHADE, INK, GLASS = '#77777f', '#95959e', '#55555e', '#232329', '#3b3b44'
 # (|x|, height, radius)
 NAPE = ((.0215, 1.386, .0112), (.0170, 1.356, .0088), (.0230, 1.328, .0102))
+NAPE_SHADE = np.array([.14, .27, .24])
 SIDE = (.031, 1.3475, .0088)
 THROAT = ([1.352, 1.342, 1.330, 1.315, 1.300, 1.288, 1.277, 1.272], [.030, .029, .023, .0185, .0165, .0150, .0120, .0060])
 SPINE = ([1.3230, 1.3190, 1.3100, 1.3030, 1.2985, 1.2920, 1.2840, 1.2780], [.0095, .0140, .0185, .0170, .0230, .0290, .0270, .0180])
@@ -162,7 +163,7 @@ def made(figure):
             row.append(q)
         head.append(sheets.Sheet(np.array(row), strip, 'listwa', 2.0))
     stem.append(sheets.Sheet(shield(neck, axis, THROAT, False, [.0065, .0055, .0040, -.001]), throat, 'krtan', 1.3))
-    cape = sheets.Sheet(nape_skirt(neck, axis, figure.part('Tops')), lambda a, b, s, t: np.broadcast_to(np.array([243., 203, 174]), (*a.shape, 3)).copy(), 'kark', .3)
+    cape = sheets.Sheet(nape_skirt(neck, axis, figure.part('Tops')), lambda a, b, s, t: np.broadcast_to(np.array([243., 203, 174]) * (1 - NAPE_SHADE), (*a.shape, 3)).copy(), 'kark', .3)
     under = Part(np.concatenate([neck.p, cape.p.reshape(-1, 3)]), None, None, None, None, np.concatenate([neck.t, cape.triangles() + len(neck.p)]))
     stem.append(sheets.Sheet(shield(under, axis, SPINE, True, [.0095, .0085, .0060, -.001]), spine, 'kregoslup', 1.3))
     stem.append(cape)
@@ -210,4 +211,7 @@ def paths(figure):
     draw(front, ((.0385, 1.340), (.0420, 1.322), (.060, 1.300)), .0008, '#7a5046')
     for r, colour in ((.0075, INK), (.0062, METAL), (.0035, INK), (.0022, LIGHT)):
         c.lay(on & front & (np.hypot(x - .055, y - 1.285) < r), rgb(colour))
+    # The hair's shadow on the nape: in the sun the bare neck was white in the game.
+    shade = np.interp(y, (1.30, 1.34, 1.40), (1, .6, 1.)) * np.clip((c.p[:, 2] + .005) / .02, 0, 1) * (np.abs(c.p[:, 0]) < .075) * (y > 1.27)
+    c.lay(on, c.colour[on] * (1 - shade[on, None] * NAPE_SHADE))
     c.done()

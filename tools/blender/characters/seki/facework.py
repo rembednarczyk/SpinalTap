@@ -13,6 +13,7 @@ IRIS, IRIS_AT = .0096, np.array([.0388, 1.4515])
 BROW = ([.010, .016, .030, .046, .060, .070, .078], [1.4612, 1.4630, 1.4692, 1.4748, 1.4768, 1.4748, 1.4710])
 BROW_THICK = ([.010, .015, .020, .034, .050, .064, .070], [.0003, .0024, .0034, .0034, .0026, .0009, .0001])
 SKIN = np.array([243, 203, 174]) / np.array([248, 224, 208])
+INSIDE = .50, .46, .46
 INK, LASH, LIP, LIP_DARK = '#20253a', '#1d1a22', '#dba692', '#a8685c'
 
 
@@ -73,6 +74,7 @@ def painted(figure):
         c = over.Canvas(q)
         c.a[..., :3] *= SKIN
         if q is face:
+            c.a[:int(.17 * len(c.a)), int(.859 * len(c.a)):, :3] *= INSIDE  # teeth and tongue: no shadow reaches them in the game
             x, y, front = np.abs(c.p[:, 0]), c.p[:, 1], c.p[:, 2] < -.05
             lip = front & (x < .023) & (y > 1.372) & (y < 1.396) & (c.colour[:, 0] - c.colour[:, 1] > 66)
             c.lay(lip, rgb(LIP))

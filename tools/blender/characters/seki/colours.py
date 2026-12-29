@@ -7,16 +7,24 @@ import paint
 # The jacket's old blue by its brightness, and the drawing's violet for it.
 BLUE = (0, 30, 45, 70, 100, 160)
 VIOLET = ((20, 48, 58, 102, 140, 190), (19, 46, 54, 92, 130, 182), (26, 60, 72, 120, 162, 205))
+SHADED = 1.14  # the player looks at her back in the shade more often than in the sun: the drawing's colours there
 
 
 def cloth(figure):
     for name, part in figure.parts.items():
+        if 'Shoes' in name:  # its picture is the knee pads' too
+            a = np.asarray(part.image).astype(float)
+            lit = Image.fromarray(np.concatenate([a[..., :3] * SHADED, a[..., 3:]], -1).clip(0, 255).round().astype(np.uint8), 'RGBA' if a.shape[2] == 4 else 'RGB')
+            for other in figure.parts.values():
+                if other.image is part.image and other is not part:
+                    other.image = lit
+            part.image = lit
         if 'Tops' not in name and 'Accessory_01' not in name and 'Bottoms' not in name:
             continue
         a = np.asarray(part.image).astype(float)
         c = a[..., :3]
         if 'Bottoms' in name:
-            c = c * (1.10, 1.13, 1.10)
+            c = c * (1.25, 1.28, 1.25)
         else:
             blue = ((c[..., 2] - c[..., 0]) / 14).clip(0, 1)[..., None]
             grey = c.mean(-1)
