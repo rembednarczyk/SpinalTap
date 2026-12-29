@@ -66,15 +66,17 @@ const git = (...a: string[]): string[] =>
     .filter(Boolean);
 
 const changed = args.length > 0 ? args : [...git("diff", "--name-only", "origin/main...HEAD"), ...git("diff", "--name-only", "HEAD")];
-const { code, assets, tests, chosen, hubs, baked } = selectRelated(root, changed, max < 0 ? { ...GATE_DEFAULTS, depth, hub, seconds } : { ...SELECT_DEFAULTS, depth, hub, max });
+const timed = max < 0;
+const { code, assets, tests, chosen, hubs, baked } = selectRelated(root, changed, timed ? { ...GATE_DEFAULTS, depth, hub, seconds } : { ...SELECT_DEFAULTS, depth, hub, max });
 if (tests.length === 0) {
   console.log(`test:related: no test near the ${new Set(changed).size} changed file(s)`);
   process.exit(0);
 }
-console.log(`test:related: ${code.length} changed source file(s), ${assets.length} asset(s), ${tests.length} test file(s)${tests.length > chosen.length ? `, ${chosen.length} run (${max < 0 ? `the nearest and quickest up to ${seconds} s` : `the nearest ${max}`}, the golden, the frozen and the baked ones)` : ""}`);
-if (hubs.length > 0) console.log(`  not walked through (hubs): ${hubs.join(", ")}`);
-for (const t of chosen) console.log(`  ${t}`);
-if (baked.length > 0) console.log(`zmiana danych mapy: pnpm ${BAKE_SCRIPT} (tablice testów ${baked.map((t) => t.slice(t.lastIndexOf("/") + 1)).join(", ")})`);
-if (list || chosen.length === 0) process.exit(0);
-const r = spawnSync("pnpm", ["exec", "vitest", "run", ...chosen, ...vitestOptions], { cwd: root, stdio: "inherit" });
-process.exit(r.status ?? 1);
+const lines = [`test:related: ${code.length} changed source file(s), ${assets.length} asset(s), ${tests.length} test file(s)${tests.length > chosen.length ? `, ${chosen.length} run (${timed ? `the nearest and quickest up to ${seconds} s` : `the nearest ${max}`}, the golden, the frozen and the baked ones)` : ""}`];
+if (hubs.length > 0) lines.push(`  not walked through (hubs): ${hubs.join(", ")}`);
+lines.push(...chosen.map((t) => `  ${t}`));
+if (baked.length > 0) lines.push(`zmiana danych mapy: pnpm ${BAKE_SCRIPT} (tablice testów ${baked.map((t) => t.slice(t.lastIndexOf("/") + 1)).join(", ")})`);
+// In one piece and without `process.exit` after it: a list of some 360 lines, line by line, filled the pipe of a reader
+// that was slow, and the exit dropped the rest of it (GitHub, 29.12).
+console.log(lines.join("\n"));
+if (!list && chosen.length > 0) process.exitCode = spawnSync("pnpm", ["exec", "vitest", "run", ...chosen, ...vitestOptions], { cwd: root, stdio: "inherit" }).status ?? 1;

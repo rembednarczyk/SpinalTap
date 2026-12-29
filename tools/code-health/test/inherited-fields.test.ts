@@ -26,6 +26,7 @@ describe("inherited fields (G-2013)", () => {
     ["both parts of an interface", `interface B { b: X } interface C { c: X } interface A extends B { a: X } interface A extends C { d: X }`, 4],
     ["both parts of a base", `interface B { b: X } interface B { c: X } interface A extends B { a: X }`, 3],
     ["an intersection, in brackets too", `type B = { b: X }; interface C { c: X } type A = B & (C & { d: X }) & { a: X };`, 4],
+    ["an intersection all in brackets", `interface B { b: X } interface C { c: X } type A = (B & C);`, 2],
     ["Omit, Pick, Partial, Readonly", `interface B { b: X; c: X; d: X } interface A extends Omit<B, "b" | "c">, Pick<E, "e" | "f">, Readonly<Partial<G>> { a: X } interface G { g: X }`, 5],
     ["brackets and an intersection inside another type", `interface C { c: X } interface A extends Partial<(C & { b: X })> { a: X }`, 3],
     ["Omit takes the named fields away", `interface B { b: X; c: X; d: X } interface A extends Omit<B, "b" | "c"> { a: X }`, 2],
@@ -38,6 +39,7 @@ describe("inherited fields (G-2013)", () => {
     ["one name alone is another name of the type", `interface B { b: X } type A = B;`, 0],
     // Its one field again: the count stays with the base, where the fields are.
     ["a narrowed base", `interface B { b?: X; c: X } type A = B & { b: X };`, 1],
+    ["a narrowed base in brackets", `interface B { b?: X; c: X } type A = (B & { b: X });`, 1],
     ["a narrowed base and one more field", `interface B { b?: X; c: X } type A = B & { b: X; a: X };`, 3],
     ["two bases that together have every name", `interface B { b: X } interface C { c: X } type A = B & C;`, 2],
   ])("%s", (_, text, n) => {
@@ -70,6 +72,8 @@ describe("inherited fields (G-2013)", () => {
     expect(count({ "types.ts": "interface Base { b: X; c: X } export { Base as B };", "a.ts": `import { B } from "./types"; ${own}` })).toBe(3);
     expect(count({ ...base, "more.ts": `import { B } from "./types"; export { B };`, "a.ts": `import { B } from "./more"; ${own}` })).toBe(3);
     expect(count({ "packages/core/src/index.ts": `export * from "./b";`, "packages/core/src/b.ts": "export interface B { b: X; c: X }", "a.ts": `import type { B } from "@seki/core"; ${own}` })).toBe(3);
+    // What a file only takes from another it does not give on.
+    expect(count({ ...base, "more.ts": `import { B } from "./types";`, "a.ts": `import { B } from "./more"; ${own}` })).toBe(1);
     // What a file only passes on is no name in it.
     expect(count({ ...base, "a.ts": `export * from "./types"; ${own}` })).toBe(1);
     // A star back to the file itself ends.

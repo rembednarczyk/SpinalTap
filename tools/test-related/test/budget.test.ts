@@ -1,4 +1,5 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { msOf, withinMs } from "../src/budget.ts";
@@ -107,8 +108,22 @@ describe("the misses of 20-29.12 in this checkout (test:related, G-2206, G-1888)
   it("chooses by time in the gate and by count with --max", () => {
     const list = (file: string, ...args: string[]): string => execFileSync("node", [join(root, "tools/test-related/src/related.ts"), file, "--list", ...args], { cwd: root, encoding: "utf8" });
     expect(list("tools/crowd_trial.py")).toContain("python-selftests.test.ts");
-    expect(list("tools/crowd_trial.py", "--max", "40")).not.toContain("python-selftests.test.ts");
+    expect(list("tools/crowd_trial.py", "--max", "0")).not.toContain("python-selftests.test.ts");
     expect(list("packages/sim/src/index.ts")).toContain("run (the nearest and quickest up to 250 s,");
     expect([GATE_DEFAULTS.max, SELECT_DEFAULTS.seconds]).toEqual([40, undefined]);
+  });
+
+  it("gives a reader that waits the whole list", async () => {
+    const child = spawn("node", [join(root, "tools/test-related/src/related.ts"), "packages/core/src/index.ts", "--list"], { cwd: root });
+    // Read nothing until the child is done with its list: it ended (Z), or 3 s passed.
+    const ended = (): boolean => readFileSync(`/proc/${child.pid}/stat`, "utf8").includes(") Z ");
+    for (let i = 0; i < 60 && !ended(); i++) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    let text = "";
+    child.stdout.on("data", (d: Buffer) => (text += d.toString()));
+    await new Promise((done) => child.on("close", done));
+    const [head, ...rest] = text.trimEnd().split("\n");
+    const run = Number(/(\d+) run \(/.exec(head!)![1]);
+    expect(run).toBeGreaterThan(400);
+    expect(rest.filter((l) => l.endsWith(".test.ts") || l.endsWith(".test.tsx"))).toHaveLength(run);
   });
 });

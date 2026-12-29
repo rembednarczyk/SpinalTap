@@ -114,8 +114,8 @@
     {
       "nazwa": "wybór: bramka znowu liczy pliki",
       "plik": "tools/test-related/src/related.ts",
-      "tekst": "max < 0 ? { ...GATE_DEFAULTS, depth, hub, seconds }",
-      "zamiana": "max < 0 ? { ...SELECT_DEFAULTS, depth, hub }",
+      "tekst": "timed ? { ...GATE_DEFAULTS, depth, hub, seconds }",
+      "zamiana": "timed ? { ...SELECT_DEFAULTS, depth, hub }",
       "oczekiwanie": "pada",
       "testy": [
         "tools/test-related/test/budget.test.ts"
@@ -164,8 +164,38 @@
     {
       "nazwa": "wybór: --max nie przełącza na liczbę plików",
       "plik": "tools/test-related/src/related.ts",
-      "tekst": "max < 0 ? { ...GATE_DEFAULTS",
+      "tekst": "timed ? { ...GATE_DEFAULTS",
       "zamiana": "true ? { ...GATE_DEFAULTS",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/test-related/test/budget.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wybór: --max 0 liczy czas",
+      "plik": "tools/test-related/src/related.ts",
+      "tekst": "const timed = max < 0",
+      "zamiana": "const timed = max <= 0",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/test-related/test/budget.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wybór: bramka nigdy nie liczy czasu",
+      "plik": "tools/test-related/src/related.ts",
+      "tekst": "const timed = max < 0",
+      "zamiana": "const timed = false",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/test-related/test/budget.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wybór: lista bez końca, gdy czytający czeka",
+      "plik": "tools/test-related/src/related.ts",
+      "tekst": "console.log(lines.join(\"\\n\"));",
+      "zamiana": "for (const l of lines) console.log(l);\nif (list) process.exit(0);",
       "oczekiwanie": "pada",
       "testy": [
         "tools/test-related/test/budget.test.ts"
