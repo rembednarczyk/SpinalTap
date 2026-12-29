@@ -1,0 +1,162 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4eae0ae289bd7c5cb974fe6b2976b3841dca2b99",
+ "baseline": {
+  "files": 2,
+  "tests": 28,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zasięg: drugi kafel bez pytania o własny",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) tells each direction by itself: the tile's own neighbours there and nobody else's: AssertionError: expected [ [ 5, 5, 5, 5 ], …(9) ] to deeply equal [ [ +0, +0, +0, +0 ], …(9) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts"
+   ],
+   "key": "3ccefe71f73bd97e"
+  },
+  {
+   "name": "zasięg: drugi kafel także przy wąskich pierścieniach",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) leaves every line and crowd as it is when each ring is looked at after all, and clears whole pixels and single directions: thin: AssertionError: expected [ +0, 5 ] to include 9"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts"
+   ],
+   "key": "ffe93da4e80cbd33"
+  },
+  {
+   "name": "zasięg: podłoga z prawej nieważna",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) finds a floor where the contact shade's own pixels do, corners too, and none on walls and under ceilings: AssertionError: 20, 16 by 24, 16: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts"
+   ],
+   "key": "d2493ed0787ee76a"
+  },
+  {
+   "name": "odczyt: kafel obok",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) leaves every line and crowd as it is when each ring is looked at after all, and clears whole pixels and single directions: corner: AssertionError: corner 24, 4, 5,0,5,5: expected [ +0, +0 ] to deeply equal [ 1, 1 ]",
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur asks one tile of the painted ink's first and reads no share where no floor is near, all of them where one is: AssertionError: 8, 0: expected +0 to be 0.20000000000000004 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "3df316e4d7ac9992"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Kreska malowana: odczyt z podanym poziomem i pierścienie pominięte w czystym kierunku (ADR-0079)",
+  "mutacje": [
+   {
+    "nazwa": "zasięg: drugi kafel bez pytania o własny",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "&& mid.x > 0.0) far",
+    "zamiana": ") far",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zasięg: drugi kafel także przy wąskich pierścieniach",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "if (wide > 0.0 && room",
+    "zamiana": "if (room",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zasięg: podłoga z prawej nieważna",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "min(min(right.y, left.y), min(up.y, down.y))",
+    "zamiana": "min(left.y, min(up.y, down.y))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odczyt: kafel obok",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "* ${f(INK_TILE)})) + 0.5) / tiles);",
+    "zamiana": "* ${f(INK_TILE)})) + 1.5) / tiles);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reads.test.ts"
+    ]
+   }
+  ]
+ }
+}

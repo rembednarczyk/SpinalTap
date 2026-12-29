@@ -1,0 +1,188 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8167393a722aa2b6366ba1e0095205a06b637892",
+ "baseline": {
+  "files": 3,
+  "tests": 31,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zasięg: drugi kafel bez pytania o pierwszy",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts"
+   ],
+   "key": "eb607795b5bc4285"
+  },
+  {
+   "name": "zasięg: podłoga z prawej nieważna",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) finds a floor where the contact shade's own pixels do, corners too, and none on walls and under ceilings: AssertionError: 20, 16 by 24, 16: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts"
+   ],
+   "key": "d2493ed0787ee76a"
+  },
+  {
+   "name": "kreska: cień według płaskiego",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the hard step of the shade in the line art is the same under the painted ink, and reads nothing where its tile says no floor is near: AssertionError: expected { share: 0.9999750006249845, …(2) } to deeply equal { share: +0, reads: {}, plain: +0 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "9ed965aeb2691bda"
+  },
+  {
+   "name": "pierścień: oś nigdy nie pominięta",
+   "file": "packages/engine/src/npr/painted-ink.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/engine/test/ink-rings.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-rings.test.ts > the rings of the painted ink on a wall with nothing on it read a normal in each direction past what is clear there, and the depths of an axis past what is clear both ways: AssertionError: 5,5,0,0, step 1: expected [ '-1,0', '-2,0', '-3,0', …(17) ] to deeply equal [ Array(10) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-rings.test.ts"
+   ],
+   "key": "94cddb665220b485"
+  },
+  {
+   "name": "pierścień: uskok przed normalną nieważny",
+   "file": "packages/engine/src/npr/painted-ink.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/engine/test/ink-rings.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-rings.test.ts > a crease the painted ink finds ends at the same step in depth on a ring that a silhouette has too and on one of its own: AssertionError: expected [ true, true, true, true ] to deeply equal [ true, false, true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-rings.test.ts"
+   ],
+   "key": "4455fffb5cc0effd"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Kreska malowana: odczyt z podanym poziomem i pierścienie pominięte w czystym kierunku (ADR-0079)",
+  "mutacje": [
+   {
+    "nazwa": "zasięg: drugi kafel bez pytania o pierwszy",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "far += far * step(1.0,",
+    "zamiana": "far += step(1.0,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zasięg: podłoga z prawej nieważna",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "min(min(right.y, left.y), min(up.y, down.y))",
+    "zamiana": "min(left.y, min(up.y, down.y))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kreska: cień według płaskiego",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "if (reach.z > 0.0) return 0.0;",
+    "zamiana": "if (reach.x > 0.0) return 0.0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reads.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pierścień: oś nigdy nie pominięta",
+    "plik": "packages/engine/src/npr/painted-ink.ts",
+    "tekst": "if (r * stepPx <= min(free.x, free.y)) continue;",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-rings.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pierścień: uskok przed normalną nieważny",
+    "plik": "packages/engine/src/npr/painted-ink.ts",
+    "tekst": "if (abs(dn - d) > most) continue;",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-rings.test.ts"
+    ]
+   }
+  ]
+ }
+}

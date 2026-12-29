@@ -1,0 +1,210 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4eae0ae289bd7c5cb974fe6b2976b3841dca2b99",
+ "baseline": {
+  "files": 5,
+  "tests": 60,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zasięg: prawo i lewo zamienione",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) leaves every line and crowd as it is when each ring is looked at after all, and clears whole pixels and single directions: corner: AssertionError: corner 20, 8, 5,0,5,5: expected [ +0, +0 ] to deeply equal [ 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts"
+   ],
+   "key": "97fd7944bf85015e"
+  },
+  {
+   "name": "zasięg: drugi kafel w złą stronę",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) clears a second tile only where the rings go that far, one more tile from the picture's edge: AssertionError: 14 by 8: expected 0.2779343606710576 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts"
+   ],
+   "key": "0721f1202d23324f"
+  },
+  {
+   "name": "zasięg: szeroki o kafel za blisko brzegu",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) clears a second tile only where the rings go that far, one more tile from the picture's edge: AssertionError: expected [ [ +0, +0, +0, +0 ], …(7) ] to deeply equal [ [ +0, +0, +0, +0 ], …(7) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts"
+   ],
+   "key": "a4005ec135b5800a"
+  },
+  {
+   "name": "odczyt: para kierunków na odwrót",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) leaves every line and crowd as it is when each ring is looked at after all, and clears whole pixels and single directions: corner: AssertionError: corner 20, 8, 5,0,5,5: expected [ +0, +0 ] to deeply equal [ 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts"
+   ],
+   "key": "93710ed76e6f1dbe"
+  },
+  {
+   "name": "INK_TILE ×0,5",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 53,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) leaves every line and crowd as it is when each ring is looked at after all, and clears whole pixels and single directions: corner: AssertionError: corner 28, 4: expected [ 1, +0 ] to deeply equal [ +0, +0 ]",
+     "packages/engine/test/ink-reads.test.ts > the contact shade's blur asks one tile of the painted ink's first and reads no share where no floor is near, all of them where one is: AssertionError: 6, 2: expected +0 to be 0.22500000000000003 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts",
+    "packages/engine/test/ink-rings.test.ts",
+    "packages/engine/test/ink-reads.test.ts",
+    "packages/engine/test/painted-ink.test.ts",
+    "packages/engine/test/ink-reach-pass.test.ts"
+   ],
+   "key": "66715e8ba69c7f7e",
+   "auto": {
+    "constant": "INK_TILE",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Kreska malowana: odczyt z podanym poziomem i pierścienie pominięte w czystym kierunku (ADR-0079)",
+  "mutacje": [
+   {
+    "nazwa": "zasięg: prawo i lewo zamienione",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "step(1.0, vec4(right.x, left.x, up.x, down.x))",
+    "zamiana": "step(1.0, vec4(left.x, right.x, up.x, down.x))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zasięg: drugi kafel w złą stronę",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "vec4(flatAt(1.5, 0.0).x, flatAt(-1.5, 0.0).x",
+    "zamiana": "vec4(flatAt(-1.5, 0.0).x, flatAt(1.5, 0.0).x",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zasięg: szeroki o kafel za blisko brzegu",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "room >= 3.0",
+    "zamiana": "room >= 2.0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odczyt: para kierunków na odwrót",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "vec4(first.x, second.x, first.y, second.y)",
+    "zamiana": "vec4(second.x, first.x, first.y, second.y)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts"
+    ]
+   },
+   {
+    "nazwa": "INK_TILE ×0,5",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "const INK_TILE = 4;",
+    "zamiana": "const INK_TILE = 2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts",
+     "packages/engine/test/ink-rings.test.ts",
+     "packages/engine/test/ink-reads.test.ts",
+     "packages/engine/test/painted-ink.test.ts",
+     "packages/engine/test/ink-reach-pass.test.ts"
+    ],
+    "auto": {
+     "constant": "INK_TILE",
+     "side": "×0,5"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,192 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8167393a722aa2b6366ba1e0095205a06b637892",
+ "baseline": {
+  "files": 3,
+  "tests": 31,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zasięg: drugi kafel zawsze czysty",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) clears a second tile only where the rings go that far, one more tile from the picture's edge: AssertionError: 14 by 8: expected 0.2779343606710576 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts"
+   ],
+   "key": "8c2ff8b9a776eb4d"
+  },
+  {
+   "name": "odczyt: dzielenie bez zapasu",
+   "file": "packages/engine/src/npr/ink-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/ink-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reach.test.ts > the tiles that tell the painted ink where there is nothing to draw (ADR-0079) leaves every line and crowd as it is when each ring is looked at after all, and clears whole pixels and single directions: thin: AssertionError: expected [ +0, 5 ] to include 9"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-reach.test.ts"
+   ],
+   "key": "116bd836fae07f75"
+  },
+  {
+   "name": "kreska: kierunki nie dochodzą",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/ink-reads.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-reads.test.ts > the whole painted line art over its tiles leaves the ink out in the very pixels of a tile on one plane, the shade in those of one with no floor, and draws the rest as without tiles: AssertionError: 4, 4, step 1: expected 0.04223225815062853 to be close to 0.35208000000000006, received difference is 0.3098477418493715, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/ink-reads.test.ts"
+   ],
+   "key": "a16b567b5c2b511b"
+  },
+  {
+   "name": "pierścień: strona nigdy nie pominięta",
+   "file": "packages/engine/src/npr/painted-ink.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/engine/test/ink-rings.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-rings.test.ts > the rings of the painted ink on a wall with nothing on it read a normal in each direction past what is clear there, and the depths of an axis past what is clear both ways: AssertionError: 5,0,0,0, step 1: expected [ '-1,0', '-2,0', '-3,0', …(17) ] to deeply equal [ '-1,0', '-2,0', '-3,0', …(12) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-rings.test.ts"
+   ],
+   "key": "c26414b3aa12b7d5"
+  },
+  {
+   "name": "uskok: próg w górę",
+   "file": "packages/engine/src/npr/painted-ink.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/engine/test/ink-rings.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/ink-rings.test.ts > a crease the painted ink finds ends at the same step in depth on a ring that a silhouette has too and on one of its own: AssertionError: expected [ true, true, true, true ] to deeply equal [ true, false, true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/ink-rings.test.ts"
+   ],
+   "key": "ed156c494ced4154"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Kreska malowana: odczyt z podanym poziomem i pierścienie pominięte w czystym kierunku (ADR-0079)",
+  "mutacje": [
+   {
+    "nazwa": "zasięg: drugi kafel zawsze czysty",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "far += far * step(1.0, vec4(flatAt(1.5, 0.0).x, flatAt(-1.5, 0.0).x, flatAt(0.0, 1.5).x, flatAt(0.0, -1.5).x));",
+    "zamiana": "far += far;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odczyt: dzielenie bez zapasu",
+    "plik": "packages/engine/src/npr/ink-reach.ts",
+    "tekst": "floor((pair + 0.5) / 3.0)",
+    "zamiana": "floor((pair - 0.5) / 3.0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reach.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kreska: kierunki nie dochodzą",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "d, inkClear(reach)), 1.0)",
+    "zamiana": "d, vec4(0.0)), 1.0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-reads.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pierścień: strona nigdy nie pominięta",
+    "plik": "packages/engine/src/npr/painted-ink.ts",
+    "tekst": "if (r * stepPx <= (side == 0 ? free.x : free.y)) continue;",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-rings.test.ts"
+    ]
+   },
+   {
+    "nazwa": "uskok: próg w górę",
+    "plik": "packages/engine/src/npr/painted-ink.ts",
+    "tekst": "float most = 0.08 * d + 0.05;",
+    "zamiana": "float most = 0.24 * d + 0.05;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/ink-rings.test.ts"
+    ]
+   }
+  ]
+ }
+}

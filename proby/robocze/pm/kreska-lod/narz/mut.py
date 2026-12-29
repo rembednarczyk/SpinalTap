@@ -6,7 +6,7 @@ M=[
 ('zasięg: prawo i lewo zamienione',r,'step(1.0, vec4(right.x, left.x, up.x, down.x))','step(1.0, vec4(left.x, right.x, up.x, down.x))',[R]),
 ('zasięg: góra i dół zamienione',r,'step(1.0, vec4(right.x, left.x, up.x, down.x))','step(1.0, vec4(right.x, left.x, down.x, up.x))',[R]),
 ('zasięg: własny kafel nieważny',r,'* step(1.0, mid.x);',';',[R]),
-('zasięg: drugi kafel bez pytania o pierwszy',r,'far += far * step(1.0,','far += step(1.0,',[R]),
+('zasięg: ślad sąsiada liczy się za płaski',r,'far += far * step(1.0,','far += step(1.0,',[R]),
 ('zasięg: drugi kafel w złą stronę',r,'vec4(flatAt(1.5, 0.0).x, flatAt(-1.5, 0.0).x','vec4(flatAt(-1.5, 0.0).x, flatAt(1.5, 0.0).x',[R]),
 ('zasięg: drugi kafel zawsze czysty',r,'far += far * step(1.0, vec4(flatAt(1.5, 0.0).x, flatAt(-1.5, 0.0).x, flatAt(0.0, 1.5).x, flatAt(0.0, -1.5).x));','far += far;',[R]),
 ('zasięg: drugi kafel nigdy',r,'if (wide > 0.0 && room','if (wide > 9.0 && room',[R]),
