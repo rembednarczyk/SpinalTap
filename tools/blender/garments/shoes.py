@@ -12,9 +12,9 @@ from pieces import net, outward
 from wearcut import cleared, rims
 
 # The welt from above, its points from the toe's middle (0) to the heel's (1), one a column: mm along a boot 270 long, and mm aside from the line through the ankle's and the toes'
-# joints. Both ends are flat for 21 mm and turn into the sides in four steps of about 20 degrees: with a point in the middle the toe looked like a roof.
-OUTER = (0, 0), (0, 10.5), (5.2, 24.9), (15.0, 36.6), (28.3, 44.2), (84, 53.5), (178, 44.5), (243.3, 39.5), (255.7, 33.4), (265.0, 23.3), (270, 10.5), (270, 0)
-INNER = (0, 0), (0, -10.5), (4.2, -22.1), (12.2, -31.6), (22.9, -37.8), (84, -45.5), (178, -38), (247.5, -35.0), (257.9, -29.9), (265.8, -21.3), (270, -10.5), (270, 0)
+# joints. The toe is close to half a circle, no turn over 20 degrees: flat across the middle it was a blunt box, with a sharper point there a roof. The heel is flat for 21 mm.
+OUTER = (0, 0), (1.8, 11.5), (8.5, 25.0), (20.5, 36.5), (37.5, 44.5), (84, 53.5), (178, 44.5), (243.3, 39.5), (255.7, 33.4), (265.0, 23.3), (270, 10.5), (270, 0)
+INNER = (0, 0), (1.8, -11.5), (7.6, -23.0), (17.5, -32.5), (32.0, -39.0), (84, -45.5), (178, -38), (247.5, -35.0), (257.9, -29.9), (265.8, -21.3), (270, -10.5), (270, 0)
 # A column's way from the welt to the shaft: (row's height over the ground in mm, the share of the way inwards) over the toes and at the heel.
 TOE = ((17, 0), (31, -.012), (41, .012), (48, .055), (54, .15), (63, .36), (76, .62), (96, .87), (127, .96), (153, .99), (163, 1))
 HEEL = ((23, 0), (39, -.08), (56, .01), (71, .16), (86, .36), (102, .54), (116, .68), (130, .80), (145, .90), (155, .97), (163, 1))

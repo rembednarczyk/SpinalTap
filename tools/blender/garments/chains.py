@@ -10,6 +10,7 @@ from scipy.spatial.transform import Rotation
 
 import apron
 import drape
+import layers
 
 COLUMNS, ROWS = (1, 6, 11), (3, 5, 8, 11, 13, 15)  # of the sheet's net (`apron.BIB`): where the chains hang, and their points: one over the belt and one at it, which he holds, and those that hang down to the hem
 ROOM = .006  # metres over the material's own room in movement: with none one who sits showed 0.4 cm2 of the trousers, with 4 mm one on the way down on a knee as much
@@ -173,6 +174,9 @@ def hung(who, sewn, places, material):
     pins = pinned(sheet)
     at = pins['at']
     denser(sheet)
+    strap = made.get('troczek')
+    if strap is not None and strap.ahead:  # the squares have the still sheet's weights: the hanging one covered them but for a corner, which looked like a tear
+        layers.compact(strap, np.arange(len(strap.t)) >= len(strap.t) - strap.ahead)
     held = np.flatnonzero(sum(np.abs(made[n].w[loose(at, under[n]())]).sum(0) for n in ('przod', 'kieszen')) > 0)
     copies = [(f'J_Sheet_przod_{who.names[b]}', who.names[b]) for b in held]
     joints = [[f'J_Sheet_przod_{c}_{r}' for r in range(at.shape[1] - HELD)] for c in range(len(at))]

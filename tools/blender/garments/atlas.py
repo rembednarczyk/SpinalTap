@@ -11,10 +11,12 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 import drawing
 import layers
 import raster
+from bodywarp import ss
 from panels import places
 
 SIZE, TOP = 2048, 1024  # texels of the picture's side; from which row on down the clothes lie
@@ -27,6 +29,7 @@ SMALL = 6  # triangles below which a chart joins a neighbour
 SIDES = np.array([[0, 0, -1], [0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]], float)
 CLOSE = {'szelka_L': 1.95, 'szelka_R': 1.95, 'kolnierz': 1.95, 'podeszwa_L': .6, 'podeszwa_R': .6, 'gumka_L': 1.3, 'gumka_R': 1.3}  # how many times as fine as the rest an element lies: beside the face over 1000 texels a metre, or the seams break into beads from 0.6 m; a sole has none
 FAINT = {'gumka_L': .11, 'gumka_R': .11}  # an element's shadow weaker than this is left out: on so narrow a piece a single point was free of the hem's, and its own colour nowhere to be seen
+SOFT = {('fartuch', 'przod'): ('kieszen', .315, .060)}  # a sheet whose only shadow is of that piece on it, how much of a whole one and how many metres wide: asked at every texel, for between the points of so wide a net it broke off in a straight line
 PLACES = np.array([(a, b, 1 - a - b) for a in np.linspace(.02, .96, 13) for b in np.linspace(.02, .96, 13) if a + b < .99])  # shares of the places of a triangle that are sure to have their own colour
 STRAIGHT = .8  # a chart is turned to lie along the picture when its box then takes less than this share: a strap across the back
 GLARE = 140, 139, 135  # the light on the lenses, which is all of them that is drawn: no material of the five is transparent
@@ -175,6 +178,8 @@ def cloth(who, sewn, stitches):
         base = np.array([int(g['kolory'][e.role][j:j + 2], 16) for j in (1, 3, 5)], float)
         faint = FAINT.get(e.name, 0)
         deep, dark = mix(e.edge)[:, 0], (mix(e.shade)[:, 0] - faint) / (1 - faint)
+        if (g['klucz'], e.name) in SOFT:
+            dark = beside(mix(e.p), *SOFT[g['klucz'], e.name], g, every)
         tone = 1 - .38 * np.clip(1.5 - deep / layers.SEAM, 0, 1)
         if stitches.get(e.role):
             much = CLOSE.get(e.name, 1.0)
@@ -197,6 +202,13 @@ def cloth(who, sewn, stitches):
         if len(free):
             total[y[free], x[free]], count[y[free], x[free]] = tint(g, e, q[free], s[free]), 1
     return spread(total / np.maximum(count, 1)[..., None], count > 0), k
+
+
+def beside(p, name, much, wide, garment, every):
+    """The shadow at the points `p` of the piece `name` of the garment, `much` of a whole one at its edge and none `wide` metres away."""
+    lid = next(e for g, e in every if g is garment and e.name == name)
+    far = cKDTree((lid.p[lid.t][:, None] * PLACES[None, ..., None]).sum(2).reshape(-1, 3)).query(p, distance_upper_bound=wide)[0]
+    return much * ss(wide, layers.NEAR, np.minimum(far, wide))
 
 
 def spread(a, on):

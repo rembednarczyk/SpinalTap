@@ -142,6 +142,7 @@ def covered(x, way, q, qt, reach=LID):
 
 def compact(e, gone):
     """The element without the triangles `gone` and without the points nothing uses then."""
+    e.ahead = int((~gone[len(gone) - e.ahead:]).sum())
     used, t = np.unique(e.t[~gone], return_inverse=True)
     e.p, e.n, e.w, e.edge, e.shade, e.t = e.p[used], e.n[used], e.w[used], e.edge[used], e.shade[used], t.reshape(-1, 3)
     return e
