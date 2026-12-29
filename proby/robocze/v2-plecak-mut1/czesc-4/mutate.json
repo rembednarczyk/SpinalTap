@@ -1,0 +1,153 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c261c895d754c5b314c88822ee442d6a8c1ab763",
+ "baseline": {
+  "files": 5,
+  "tests": 91,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ciało bez sprawdzenia skóry",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 53,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack's file comes to nobody who took it off, or whose body has gone, meanwhile: AssertionError: expected [ null, …(2) ] to deeply equal [ null, null, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "6f962c105dfbfea5"
+  },
+  {
+   "name": "bufory wspólne dla wszystkich plików postaci",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 53,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure shares its buffers with the others of the same file, body and colour, and with no one else: AssertionError: expected Geometry{ delayLoadState: +0, …(17) } not to be Geometry{ delayLoadState: +0, …(17) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "e485972f226e6491"
+  },
+  {
+   "name": "plecak z całym światłem brzegu postaci",
+   "file": "packages/engine/src/npr/presets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 53,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure hangs on the skeleton and at the place of the skin, by four bones a point, not to be clicked: AssertionError: expected { base: '#ffffff', …(4) } to deeply equal { base: '#ffffff', …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "c3eeee7827858036"
+  },
+  {
+   "name": "mori tylko z pełną ścieżką",
+   "file": "packages/engine/src/renderer/model-variant.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 72,
+    "failedFiles": [
+     "packages/engine/test/backpack-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack-wear.test.ts > a character with the backpack (G-2149) nobody of the street has one on the body of mori.vrm: AssertionError: expected [ 'mori.vrm', …(1) ] to deeply equal [ 'mori.vrm', null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/model-variants.test.ts"
+   ],
+   "key": "8b9a4a1fb7013999"
+  },
+  {
+   "name": "nieudany KTX2 bez ponownego odczytu",
+   "file": "packages/engine/src/renderer/model-ktx2.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 72,
+    "failedFiles": [
+     "packages/engine/test/model-ktx2.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-ktx2.test.ts > which file the characters get reads today's file when the decoder refuses a texture, and passes on a failure of today's own: Error: promise rejected \"Error: bad texture\" instead of resolving"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "a463f127afa1cb58"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,149 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c261c895d754c5b314c88822ee442d6a8c1ab763",
+ "baseline": {
+  "files": 5,
+  "tests": 91,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "bryła bez macierzy świata po zmianie wersji",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 72,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "7eb4172f377c4913"
+  },
+  {
+   "name": "plik wprost, z pominięciem ustawienia KTX2",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 72,
+    "failedFiles": [
+     "packages/engine/test/model-ktx2.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-ktx2.test.ts > the backpack from the compressed file (G-2149) is today's, picture and all, when the loader refuses the compressed one: AssertionError: expected [ './garments/backpack.glb' ] to deeply equal [ Array(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "0b7f068ce0a2c5d0"
+  },
+  {
+   "name": "bufory osobne dla każdej postaci",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 72,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure shares its buffers with the others of the same file, body and colour, and with no one else: AssertionError: expected Geometry{ delayLoadState: +0, …(17) } to be Geometry{ delayLoadState: +0, …(17) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "d025aa19e48c2d5a"
+  },
+  {
+   "name": "ubranie nie oddaje plecaka w wyniku",
+   "file": "packages/engine/src/renderer/model-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 72,
+    "failedFiles": [
+     "packages/engine/test/backpack-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack-wear.test.ts > a character with the backpack (G-2149) Hina, a child, has that of their own body and colour: TypeError: Cannot read properties of null (reading 'mesh')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "d941e55693218591"
+  },
+  {
+   "name": "Hina w innym kolorze",
+   "file": "packages/app/public/models/manifest.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 53,
+    "failedFiles": [
+     "packages/engine/test/backpack-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack-wear.test.ts > a character with the backpack (G-2149) Hina, a child, has that of their own body and colour: AssertionError: expected 'backpack-child-L0-3-1' to match /^backpack-child-L\\d-2-/"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/model-variants.test.ts"
+   ],
+   "key": "9649ee842c5e72e9"
+  }
+ ],
+ "stopped": null
+}

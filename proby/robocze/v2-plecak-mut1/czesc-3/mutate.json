@@ -1,0 +1,146 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c261c895d754c5b314c88822ee442d6a8c1ab763",
+ "baseline": {
+  "files": 6,
+  "tests": 85,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "połowa trójkątów wersji",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 72,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the clothes of a look draws the whole of a pack's level, near again after far (G-2149): AssertionError: expected [ 3876 ] to deeply equal [ 7752 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "dcff75f03080155d"
+  },
+  {
+   "name": "zegar pliku własny, nie wspólny",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 53,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack's file lost twice: its wearer stands without it, then wears it; whoever else comes meanwhile asks for nothing: AssertionError: expected 1 to be 3 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "80648864754bc9af"
+  },
+  {
+   "name": "kość bez pary przesuwa punkty",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 53,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > the pack on a figure on a body it is not fitted to, kaito.vrm, goes with the bones it hangs on; one the body has not leaves its points to the chest: AssertionError: expected 0.0010586913995587338 to be less than 0.0001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "d68717667d7831b1"
+  },
+  {
+   "name": "start pobiera plecak także przy samej prośbie o modele, dwa razy",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 72,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "337cb49fdaf292bf"
+  },
+  {
+   "name": "raport wypieku ze starym skrótem pliku",
+   "file": "packages/app/public/garments/ktx2/raport.json",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [
+     "packages/app/test/ktx2-models.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/ktx2-models.test.ts > the baked backpack (G-2149) is baked from today's file, with the smaller copies of its picture, nothing but it changed: AssertionError: run pnpm wypiek:ktx2 packages/app/public/garments/backpack.glb --out packages/app/public/garments/ktx2: expected [ 'backpack.glb', …(1) ] to deeply equal [ 'backpack.glb', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/asset-licenses.test.ts",
+    "packages/app/test/ktx2-models.test.ts"
+   ],
+   "key": "10e9916947229833"
+  }
+ ],
+ "stopped": null
+}

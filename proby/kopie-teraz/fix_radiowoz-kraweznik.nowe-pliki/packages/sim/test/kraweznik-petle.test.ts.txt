@@ -1,9 +1,0 @@
-import { writeFileSync } from "node:fs";
-import { it } from "vitest";
-import { LANE_GRAPH, TRAFFIC_ROUTES, pointAt } from "../src/content/traffic";
-import { slice } from "../src/content/traffic-lane";
-it("petle", () => { const o: string[] = [];
-  for (const i of LANE_GRAPH.routes) { const r = TRAFFIC_ROUTES[i]!; const ids = LANE_GRAPH.along(i); const last = ids[ids.length - 1]!; for (const e of LANE_GRAPH.out(last)) { const b = LANE_GRAPH.node(e.to); if (e.arc) continue; const rb = TRAFFIC_ROUTES[b.route]!; const p = pointAt(r.points, r.length), q = pointAt(rb.points, b.s); const c = p.tx * q.tx + p.tz * q.tz; o.push(`${i} ${r.street} -> ${b.route}@${b.s.toFixed(0)} przerwa ${Math.hypot(p.x - q.x, p.z - q.z).toFixed(2)} cos ${c.toFixed(2)} przy ${p.x.toFixed(0)},${p.z.toFixed(0)}`); }
-    // zawrotki wewnatrz trasy
-    for (let s = 1; s < r.length - 1; s += .5) { const a = pointAt(r.points, s - .6), b = pointAt(r.points, s + .6); if (a.tx * b.tx + a.tz * b.tz < -.5) { o.push(`   w srodku ${i} s${s}`); s += 5; } } }
-  writeFileSync(process.env.V_OUT!, o.join("\n")); });

@@ -1,0 +1,146 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c261c895d754c5b314c88822ee442d6a8c1ab763",
+ "baseline": {
+  "files": 6,
+  "tests": 85,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "stara część rysowana obok nowej",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 72,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the clothes of a look draws the whole of a pack's level, near again after far (G-2149): AssertionError: expected [ 7752, 7752 ] to deeply equal [ 7752 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "af60380f20eff453"
+  },
+  {
+   "name": "zakładanie zawsze po chwili",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 72,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "145f5261fbe80fbb"
+  },
+  {
+   "name": "obrazek wszystkich wersji z rzędu niżej",
+   "file": "packages/engine/src/renderer/backpack.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 53,
+    "failedFiles": [
+     "packages/engine/test/backpack.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack.test.ts > which piece is worn on the picture each colour lies 80 of its 512 rows under the last, within them: AssertionError: expected 159.00120544433594 to be less than or equal to 80"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "41e167c270bdaec9"
+  },
+  {
+   "name": "skaner nie patrzy, czy plecak przyszedł",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 72,
+    "failedFiles": [
+     "packages/engine/test/backpack-wear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/backpack-wear.test.ts > a character with the backpack (G-2149) casts a shadow, fades and lights up in the scanner with the rest of the figure, once each: AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "4007ef56912c3c6f"
+  },
+  {
+   "name": "plecak bez wpisu na liście autorów",
+   "file": "packages/ui/src/credits/credits.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [
+     "packages/app/test/asset-licenses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/asset-licenses.test.ts > asset licences (ADR-0063, 15.11) gives every model, texture, sound and image in public a credit: AssertionError: expected [ 'garments/backpack.glb', …(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/asset-licenses.test.ts",
+    "packages/app/test/ktx2-models.test.ts"
+   ],
+   "key": "1ea2066f83178383"
+  }
+ ],
+ "stopped": null
+}
