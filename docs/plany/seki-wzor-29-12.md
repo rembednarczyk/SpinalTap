@@ -7,6 +7,8 @@ Użytkownik, 29.12: „Przesyłam Ci nowe grafiki referencyjne jak zmienimy wygl
 - Włosy granatowoczarne, bob do żuchwy: postrzępiona grzywka, przednie pasma dłuższe, do szyi, końcówki na bokach lekko wywinięte, równy tył nad karkiem. Pomarańczowa spinka po lewej stronie głowy zostaje.
 - Wszczepy, metal w chłodnej szarości: podłużny czujnik nad każdym uchem; cienka listwa na kości policzkowej przed uchem; płyta krtani od brody do mostka z segmentów; mały port po obu stronach szyi; na karku trzy pary okrągłych portów połączonych ścieżkami i płyta kręgosłupa pod nimi; cienkie szwy na obojczykach z okrągłym węzłem.
 
+**Od początku gry (użytkownik, 29.12):** „Drugi od początku, to modyfikacje po wypadku na samym starcie”. Pełen zestaw z arkusza 2 jest na postaci od przebudzenia u Moriego: to on ją poskładał po wypadku (`m0.ink`, plan §fabuła). Jedna wersja głowy i szyi, bez wariantów. Wszczepy z fabuły są wyglądem i nie zajmują puli cyberware.
+
 ## Strój (arkusz 1)
 Układ „Ostatniego kursu” bez zmian: fioletowa kurtka z pomarańczową podszewką klapy, pas skrosowany przez pierś, naramiennik po prawej, odblask na ramionach i plecach, znak paczki z nadpaleniem, prawy rękaw podwinięty, lewy długi. Różnice wobec naszego modelu:
 - spodnie robocze luźniejsze, z fałdami, ściągnięte nad butem, kieszeń także na lewym udzie;
