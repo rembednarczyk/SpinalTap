@@ -57,14 +57,15 @@ describe("the newest times", () => {
 
   it("look past the runs without times and stop at the count", async () => {
     const asked: number[] = [];
-    const fetch = async (id: number): Promise<TimesFile[]> => {
+    const runs = (...ids: number[]) => ids.map((id) => ({ id }));
+    const fetch = async ({ id }: { readonly id: number }): Promise<TimesFile[]> => {
       asked.push(id);
       return id % 2 === 0 ? [run({ a: id })] : [];
     };
-    expect((await firstWithTimes([1, 2, 3, 4, 5, 7, 8, 9, 10, 12], 3, fetch)).map((r) => r.id)).toEqual([2, 4, 8]);
+    expect((await firstWithTimes(runs(1, 2, 3, 4, 5, 7, 8, 9, 10, 12), 3, fetch)).map((r) => r.id)).toEqual([2, 4, 8]);
     expect(asked).not.toContain(13);
     asked.length = 0;
-    for (const count of [FRESH_MAIN_RUNS, FRESH_OWN_RUNS]) expect((await firstWithTimes([2, 4, 6, 8, 10, 12, 14], count, fetch)).map((r) => r.id)).toEqual([2, 4, 6]);
+    for (const count of [FRESH_MAIN_RUNS, FRESH_OWN_RUNS]) expect((await firstWithTimes(runs(2, 4, 6, 8, 10, 12, 14), count, fetch)).map((r) => r.id)).toEqual([2, 4, 6]);
     expect(asked).not.toContain(14);
   });
 });

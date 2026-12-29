@@ -1,13 +1,12 @@
-import { execFile } from "node:child_process";
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { promisify } from "node:util";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { shards } from "./artifacts.ts";
-import { candidates, REFERENCE_WINDOW, type MainRun } from "./reference.ts";
+import { api, candidates, gh, listMainRuns, listRuns } from "./reference.ts";
 import { medianTimes } from "./refresh.ts";
+import { testedRun, timesOfMain } from "./tested.ts";
 import { type Times, type TimesFile, filePace, isSlower, mergeTimes } from "./times.ts";
 
 /**
@@ -23,7 +22,7 @@ import { type Times, type TimesFile, filePace, isSlower, mergeTimes } from "./ti
 export const FRESH_MAIN_RUNS = 3;
 /** The pull request's earlier runs that are read, newest first. */
 export const FRESH_OWN_RUNS = 3;
-/** Runs asked at once: a docs-only run of main holds no times and costs one question. */
+/** Runs asked at once: a docs-only run of main holds no times and costs a few questions. */
 const AT_ONCE = 6;
 /** An environment value may have 128 KiB on Linux; 2000 files take about 25 KB packed. */
 export const PACKED_MAX = 100_000;
@@ -77,17 +76,11 @@ export const freshTimes = (main: readonly (readonly TimesFile[])[], own: readonl
 /** The job's output: the packed times, or null when there is nothing of main's or it is too long for one value. */
 export const outputOf = (mainRuns: number, f: Fresh, packed = packFresh(f)): string | null => (mainRuns > 0 && Object.keys(f.files).length > 0 && packed.length <= PACKED_MAX ? packed : null);
 
-const run = promisify(execFile);
-const gh = async (...args: string[]): Promise<string> => (await run("gh", args, { encoding: "utf8", maxBuffer: 16 << 20 })).stdout;
-
-const listRuns = async (repo: string, query: string): Promise<MainRun[]> =>
-  JSON.parse(await gh("api", `repos/${repo}/actions/workflows/ci.yml/runs?${query}`, "--jq", "[.workflow_runs[] | {id, sha: .head_sha, event, status, conclusion}]")) as MainRun[];
-
-/** The first `count` of `ids` with times, in their order; `fetch` gives a run's shards, none when it has no times. */
-export const firstWithTimes = async (ids: readonly number[], count: number, fetch: (id: number) => Promise<TimesFile[]>): Promise<{ id: number; shards: TimesFile[] }[]> => {
+/** The first `count` of `runs` with times, in their order; `fetch` gives a run's shards, none when it has no times. */
+export const firstWithTimes = async <R extends { readonly id: number }>(runs: readonly R[], count: number, fetch: (run: R) => Promise<TimesFile[]>): Promise<{ id: number; shards: TimesFile[] }[]> => {
   const found: { id: number; shards: TimesFile[] }[] = [];
-  for (let i = 0; i < ids.length && found.length < count; i += AT_ONCE) {
-    const some = await Promise.all(ids.slice(i, i + AT_ONCE).map(async (id) => ({ id, shards: await fetch(id) })));
+  for (let i = 0; i < runs.length && found.length < count; i += AT_ONCE) {
+    const some = await Promise.all(runs.slice(i, i + AT_ONCE).map(async (r) => ({ id: r.id, shards: await fetch(r) })));
     found.push(...some.filter((r) => r.shards.length > 0));
   }
   return found.slice(0, count);
@@ -96,7 +89,7 @@ export const firstWithTimes = async (ids: readonly number[], count: number, fetc
 const main = async (): Promise<void> => {
   const { GITHUB_REPOSITORY: repo = "rembednarczyk/SpinalTap", GITHUB_RUN_ID: self, GITHUB_OUTPUT: output, GITHUB_SHA: sha, HEAD_BRANCH: head } = process.env;
   const dir = mkdtempSync(join(tmpdir(), "fresh-times-"));
-  const fetch = async (id: number): Promise<TimesFile[]> => {
+  const fetch = async ({ id }: { readonly id: number }): Promise<TimesFile[]> => {
     const to = join(dir, String(id));
     try {
       await gh("run", "download", String(id), "--repo", repo, "--pattern", "unit-times-*", "--pattern", "split-times-*", "--dir", to);
@@ -108,12 +101,18 @@ const main = async (): Promise<void> => {
   // A push to main: the merged pull request timed its new files.
   const ownBranch = async (): Promise<string> => head || (sha ? (await gh("api", `repos/${repo}/commits/${sha}/pulls`, "--jq", ".[0].head.ref // empty").catch(() => "")).trim() : "");
   const ofMain = async (): Promise<{ id: number; shards: TimesFile[] }[]> =>
-    firstWithTimes(candidates(await listRuns(repo, `branch=main&status=completed&per_page=${REFERENCE_WINDOW}`), Number(self)).map((r) => r.id), FRESH_MAIN_RUNS, fetch);
+    firstWithTimes(candidates(await listMainRuns(repo), Number(self)), FRESH_MAIN_RUNS, async (r) => {
+      const some = async (id: number): Promise<TimesFile[] | null> => {
+        const found = await fetch({ id });
+        return found.length > 0 ? found : null;
+      };
+      return (await timesOfMain(r, some, (s) => testedRun(api, repo, s))) ?? [];
+    });
   const ofOwn = async (): Promise<{ id: number; shards: TimesFile[] }[]> => {
     const branch = await ownBranch();
     if (!branch || branch === "main") return [];
     const runs = await listRuns(repo, `branch=${encodeURIComponent(branch)}&event=pull_request&per_page=${AT_ONCE}`);
-    return firstWithTimes(runs.map((r) => r.id).filter((id) => id !== Number(self)), FRESH_OWN_RUNS, fetch);
+    return firstWithTimes(runs.filter((r) => r.id !== Number(self)), FRESH_OWN_RUNS, fetch);
   };
   try {
     const [mains, own] = await Promise.all([ofMain(), ofOwn()]);
