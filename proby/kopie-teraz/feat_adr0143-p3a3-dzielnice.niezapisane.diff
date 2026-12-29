@@ -1,0 +1,25 @@
+diff --git a/packages/engine/src/npr/wall-town.ts b/packages/engine/src/npr/wall-town.ts
+index d8e19d59e..6d56f6f46 100644
+--- a/packages/engine/src/npr/wall-town.ts
++++ b/packages/engine/src/npr/wall-town.ts
+@@ -14,7 +14,7 @@ export const TOWN_WEAR = {
+   far: [95, 150],
+   near: [55, 90],
+   /** The plaster is off where the noise is over \`from\` less \`more\` for a whole of the state; at the places it goes first so much sooner; a shop's ground floor has so much of that. */
+-  loss: { from: 1.0, more: 0.1, place: 0.11, shop: 0.4 },
++  loss: { from: 0.99, more: 0.1, place: 0.14, shop: 0.4 },
+   /** The weights of the noises of 11 m, of 2.7 m and of 0.9 m: the last one frays the edge. */
+   weight: [0.66, 0.28, 0.06],
+   /** Where it goes first (m from the wall's end, from the drainpipe, under the cornice, up from the foot), and how much a corner of a sill counts. */
+@@ -33,9 +33,9 @@ export const TOWN_WEAR = {
+   /** The runs of water under the cornice: how much of them, on a phone, how far down (m, and more by the noise). */
+   runs: { much: 0.42, phone: 0.3, long: [0.9, 1.6] },
+   /** Rubbed paint: how light, its share on the open wall and more of it at the corners and the foot. */
+-  rub: [0.32, 0.08, 0.34],
++  rub: [0.26, 0.06, 0.34],
+   /** How light the brick is over the fronts' own. */
+-  brick: 1.22,
++  brick: 1.4,
+   /** The slabs: from which noise they chip and how much sooner at a joint, how dark a chip is, how far apart its rods are (m), the rust and how much of it covers. */
+   slab: { from: 1.03, joint: 0.15, chip: [0.42, 0.4], rod: 0.21, rust: "#7a4436", cover: 0.62 },
+ } as const;

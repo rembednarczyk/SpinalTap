@@ -1,0 +1,1142 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "39a8d8be442923f1fb4f559e198bc1d83c1d6cd0",
+ "baseline": {
+  "files": 5,
+  "tests": 85,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "co ile lot ×0.5",
+   "file": "packages/engine/src/renderer/koi-carp/carp-flight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-flight.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-flight.test.ts > when it swims leaves once in every minute of the world, 45 to 75 s from one to the next, never twice alike: AssertionError: expected [ Array(120) ] to have a length of 60 but got 120"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "5984cf85066293d8"
+  },
+  {
+   "name": "rozproszenie ×0.5",
+   "file": "packages/engine/src/renderer/koi-carp/carp-flight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-flight.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-flight.test.ts > when it swims comes out of the neon from 1.3 s before it leaves to 0.2 s after, and goes apart over its last 4.4 s: AssertionError: expected [ +0, +0, 2.05895906385029e-14, …(2) ] to deeply equal [ +0, …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "9cb12deaa1a0e7f8"
+  },
+  {
+   "name": "rozpęd ×0.5",
+   "file": "packages/engine/src/renderer/koi-carp/carp-flight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-flight.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-flight.test.ts > when it swims gathers way over 2.6 s and then swims 3.3 m a second: AssertionError: expected 2.1450000000001506 to be close to 1.609, received difference is 0.5360000000001506, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "02a07f03b287a16a"
+  },
+  {
+   "name": "krycie na starcie ×3",
+   "file": "packages/engine/src/renderer/koi-carp/carp-flight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-flight.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-flight.test.ts > its light as it leaves covers the sculpture under it by 0.55, till 1.5 to 3 s: AssertionError: expected [ 1.65, 1.65, 0.8249999999998497, +0 ] to deeply equal [ 0.55, 0.55, NumberCloseTo{…}, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "55c27376e00dec37"
+  },
+  {
+   "name": "kołysanie ogona ×0.5",
+   "file": "packages/engine/src/renderer/koi-carp/carp-flight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-flight.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-flight.test.ts > its way swings its tail from side to side every 2.9 s, more than its head, once it swims: AssertionError: expected 0.4593121086069929 to be close to 0.8692000000000001, received difference is 0.4098878913930072, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "42690ffc27abefdb"
+  },
+  {
+   "name": "koral od ×1.4",
+   "file": "packages/engine/src/renderer/koi-carp/carp-hologram.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-hologram.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-hologram.test.ts > where its shader lays it has eyes larger by 0.4 from 68 m on, as they are to 46 m, and both of them round their own middle: AssertionError: expected [ 1.0000291112446453, …(2) ] to deeply equal [ NumberCloseTo 1 (3 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "2a12de5feedb1ecf"
+  },
+  {
+   "name": "jaśniej w dali ×0.5",
+   "file": "packages/engine/src/renderer/koi-carp/carp-hologram.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 48,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-hologram.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-hologram.test.ts > what it paints is thinned by the haze near by, not where it is made for the distance: AssertionError: expected 1.45 to be close to 1.9, received difference is 0.44999999999999996, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "3ea560e4df36a4d7"
+  },
+  {
+   "name": "limit skóry pełny od 68 m",
+   "file": "packages/engine/src/renderer/koi-carp/carp-hologram.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 48,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-hologram.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-hologram.test.ts > what it paints is never pale from 50 m on: no layer of its skin lights all three colours: AssertionError: 50 -1 0.3: expected [ true, false, false ] to deeply equal [ true, true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "a6574edc3b133fa2"
+  },
+  {
+   "name": "krycie w dali ×0.5",
+   "file": "packages/engine/src/renderer/koi-carp/carp-hologram.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 48,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-hologram.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-hologram.test.ts > what it paints covers a quarter of the sky behind it, half of a wall, 0.62 and more of it at its edge far away; the most while it leaves: AssertionError: expected [ 0.25, 0.27999999999999997, …(2) ] to deeply equal [ NumberCloseTo 0.25 (2 digits), …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "9d7cbbe35b9979c8"
+  },
+  {
+   "name": "skóra głowy ×0.5",
+   "file": "packages/engine/src/renderer/koi-carp/carp-hologram.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 48,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-hologram.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-hologram.test.ts > what it paints has a head that comes at one lit evenly: a bright edge round a dark middle was the mouth of a pipe: AssertionError: expected 1.7661290322580643 to be close to 1.3830645161290323, received difference is 0.38306451612903203, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "bf97e59e14716201"
+  },
+  {
+   "name": "linie na telefonie",
+   "file": "packages/engine/src/renderer/koi-carp/carp-hologram.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 48,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-hologram.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-hologram.test.ts > what it paints is a skin one sees through, brighter at its edge, and lines of light: AssertionError: expected [ 0.2808, 0.2808, …(3) ] to deeply equal [ NumberCloseTo 0.36 (2 digits), …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "78e5d56e1e5cc976"
+  },
+  {
+   "name": "bez kreski pyska na czubku",
+   "file": "packages/engine/src/renderer/koi-carp/carp-sculpture.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-sculpture.test.ts > the sculpture has its paints where the accepted picture has them (faces, and their span in the world): Error: Snapshot `the sculpture > has its paints where the accepted picture has them (faces, and their span in the world) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "16b8976535132831"
+  },
+  {
+   "name": "zasięg reflektora ×3",
+   "file": "packages/engine/src/renderer/koi-carp/carp-sculpture.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-sculpture.test.ts > the sculpture is lit from its foot: brighter below than on its back, never past 1.12, and never under 0.72 by the light alone: Error: Snapshot `the sculpture > is lit from its foot: brighter below than on its back, never past 1.12, and never under 0.72 by the light alone 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "a9f3bd2dc28ca058"
+  },
+  {
+   "name": "ruch ogona, s ×3",
+   "file": "packages/engine/src/renderer/koi-carp/carp-shape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 43,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-sculpture.test.ts > its beat is slow: 7 s to a beat of the tail and 5 to one of the fins, no more than half a metre and a third: AssertionError: expected [ 21, 5 ] to deeply equal [ 7, 5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "b3c0cc2f93097c09"
+  },
+  {
+   "name": "ruch z bliska ×3",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > the carp by the game's clock moves the tail and the fins within 170 m of the eye; from further off the fish of light alone: AssertionError: expected 0.3391265869140625 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "5e39d2454f8241f8"
+  },
+  {
+   "name": "poświata ×3",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > the hours of the hologram fades from a daylight of a quarter to nothing at a half, at dusk and at dawn alike, its light on the street with it: AssertionError: expected [ [ 1, 3 ], [ 1, 3 ], [ 1, 3 ], …(2) ] to deeply equal [ [ …(2) ], [ …(2) ], [ …(2) ], …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "8c9636aa60e22888"
+  },
+  {
+   "name": "poświata nie gaśnie w rozproszeniu",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > the fish of light in the scene lights the street from its gills to its tail's root: up in 1.6 s as it leaves, and less and less as it goes apart: AssertionError: expected [ +0, 0.5000000000001137, 1, 1, 1, 1 ] to deeply equal [ +0, …(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "29f108c752248530"
+  },
+  {
+   "name": "siła na ścianie ×3",
+   "file": "packages/engine/src/npr/koi-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > its light on the walls and the street reaches a wall 15 m from the fish and the street 9.5 m beside it, by the square of how near they are: AssertionError: expected [ 15, 3.75, true, +0, +0 ] to deeply equal [ 5, …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "7feb25ea204a7366"
+  },
+  {
+   "name": "karp bez warstwy blasku",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > its place in the game is in the glow layer and among what throws a shadow, and goes with the sign and all it had: AssertionError: expected [ false, false, true, false, false ] to deeply equal [ true, false, true, false, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "d228d47d0c2aa502"
+  },
+  {
+   "name": "bruk bez poświaty",
+   "file": "packages/engine/src/npr/neon-air.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > its light on the walls and the street is added where the neons' light is read, and in the programs of the look with the neons and the carp alone: AssertionError: expected +0 to be close to 0.21, received difference is 0.21, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "104310a6106e3121"
+  },
+  {
+   "name": "WIDE ×3",
+   "file": "packages/engine/src/renderer/koi-carp/carp-shape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-sculpture.test.ts > the carp's shape is 11 m long, thickest behind its gills and thin at the root of its tail: AssertionError: expected 2.1 to be close to 0.7, received difference is 1.4000000000000001, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "4c2529b894f0637b",
+   "auto": {
+    "constant": "WIDE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "koi-glow.ts:59 wywołanie",
+   "file": "packages/engine/src/npr/koi-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > its light on the walls and the street is written to each program that shows it, to one made while it swims at once, and once more when it is gone: AssertionError: expected [ [ [ 0.7, 1 ], [ +0, 1 ] ], [ +0 ] ] to deeply equal [ …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "bc9cdb0d744a59ef"
+  },
+  {
+   "name": "babylon-renderer.ts:408 argument",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > its place in the game knows the hour it comes at, takes the game's clock from the renderer and is moved in its frame: AssertionError: expected 1 to be close to 0.5, received difference is 0.5, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "cf7b570a5af2703f"
+  },
+  {
+   "name": "carp-sculpture.ts:48 argument",
+   "file": "packages/engine/src/renderer/koi-carp/carp-sculpture.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/koi-carp-sculpture.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp-sculpture.test.ts > the sculpture has its paints where the accepted picture has them (faces, and their span in the world): Error: Snapshot `the sculpture > has its paints where the accepted picture has them (faces, and their span in the world) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "fef11a38a6084e19"
+  },
+  {
+   "name": "koi-carp.ts:59 warunek",
+   "file": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > its place in the game is in the glow layer and among what throws a shadow, and goes with the sign and all it had: AssertionError: expected LightMark{ name: 'LightMark', …(8) } to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "5bf2cb243a87f48e"
+  },
+  {
+   "name": "prop-views.ts:217 wywołanie",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-carp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-carp.test.ts > its place in the game is in the glow layer and among what throws a shadow, and goes with the sign and all it had: AssertionError: expected [ …(3) ] to deeply equal [ null, null, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/koi-carp-sculpture.test.ts",
+    "packages/engine/test/koi-carp-hologram.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "24178e0ba592a89a"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Neon Koi (ADR-0143 P4): karp z blachy i neonu nad szyldem i hologram, który z niego wypływa: rozkład lotów i tor, kształt, pysk, światło i ruch rzeźby, farba hologramu z bliska i z daleka, zegar gry, zmierzch, poświata na ścianach i bruku, podłączenia",
+  "mutacje": [
+   {
+    "nazwa": "co ile lot ×0.5",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-flight.ts",
+    "tekst": "  every: 60,",
+    "zamiana": "  every: 30,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "rozproszenie ×0.5",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-flight.ts",
+    "tekst": "  apart: 4.4,",
+    "zamiana": "  apart: 2.2,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "rozpęd ×0.5",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-flight.ts",
+    "tekst": "  start: 2.6,",
+    "zamiana": "  start: 1.3,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "krycie na starcie ×3",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-flight.ts",
+    "tekst": "0.55 * (1 - ease(1.5, 3, f.t))",
+    "zamiana": "1.65 * (1 - ease(1.5, 3, f.t))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kołysanie ogona ×0.5",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-flight.ts",
+    "tekst": "(0.05 + 0.5 * q * q)",
+    "zamiana": "(0.05 + 0.25 * q * q)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "koral od ×1.4",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-hologram.ts",
+    "tekst": "const FAR = { from: 46,",
+    "zamiana": "const FAR = { from: 64.4,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "jaśniej w dali ×0.5",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-hologram.ts",
+    "tekst": "more: 0.9,",
+    "zamiana": "more: 0.45,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "limit skóry pełny od 68 m",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-hologram.ts",
+    "tekst": "from: 38, to: 50,",
+    "zamiana": "from: 38, to: 68,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "krycie w dali ×0.5",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-hologram.ts",
+    "tekst": "far: 0.62, edge",
+    "zamiana": "far: 0.31, edge",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skóra głowy ×0.5",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-hologram.ts",
+    "tekst": "skin: 0.62,",
+    "zamiana": "skin: 0.31,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "linie na telefonie",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-hologram.ts",
+    "tekst": "${lite ? \"  a *=",
+    "zamiana": "${!lite ? \"  a *=",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez kreski pyska na czubku",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-sculpture.ts",
+    "tekst": "ink([snoutAt(1, 208, 0.01), [-TIP - 0.01, -0.045, 0], snoutAt(1, -28, 0.01), ...",
+    "zamiana": "ink([...",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zasięg reflektora ×3",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-sculpture.ts",
+    "tekst": "reach: 3.2,",
+    "zamiana": "reach: 9.6,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ruch ogona, s ×3",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-shape.ts",
+    "tekst": "tail: 7,",
+    "zamiana": "tail: 21,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ruch z bliska ×3",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "const NEAR = 170;",
+    "zamiana": "const NEAR = 510;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poświata ×3",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "glow: 1,",
+    "zamiana": "glow: 3,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poświata nie gaśnie w rozproszeniu",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": " * (1 - f.apart) ** 0.8",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "siła na ścianie ×3",
+    "plik": "packages/engine/src/npr/koi-glow.ts",
+    "tekst": "reach: 15, power: 5 }",
+    "zamiana": "reach: 15, power: 15 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "karp bez warstwy blasku",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "    for (const m of carp.glowing) stage.glow.addIncludedOnlyMesh(m);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bruk bez poświaty",
+    "plik": "packages/engine/src/npr/neon-air.ts",
+    "tekst": "color += koiGlowOnStreet(vWorldPos.xz).rgb * streetDrawn",
+    "zamiana": "color += 0.0 * streetDrawn",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "WIDE ×3",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-shape.ts",
+    "tekst": "const WIDE = 0.7;",
+    "zamiana": "const WIDE = 2.1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "auto": {
+     "constant": "WIDE",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "koi-glow.ts:59 wywołanie",
+    "plik": "packages/engine/src/npr/koi-glow.ts",
+    "tekst": "    this.write(m);",
+    "zamiana": "    ;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/koi-glow.ts:59 this.write(m); → (usunięte)",
+     "symbol": "KoiGlow"
+    }
+   },
+   {
+    "nazwa": "babylon-renderer.ts:408 argument",
+    "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+    "tekst": "      this.props.koi.setDaylight(effect.daylight);",
+    "zamiana": "      this.props.koi.setDaylight(0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/babylon-renderer.ts:408 effect.daylight → 0",
+     "symbol": "BabylonRenderer"
+    }
+   },
+   {
+    "nazwa": "carp-sculpture.ts:48 argument",
+    "plik": "packages/engine/src/renderer/koi-carp/carp-sculpture.ts",
+    "tekst": "    const frames = pts.map((p) => restFrame(p[0]));",
+    "zamiana": "    const frames = pts.map((p) => restFrame(0));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/koi-carp/carp-sculpture.ts:48 p[0] → 0",
+     "symbol": "Part"
+    }
+   },
+   {
+    "nazwa": "koi-carp.ts:59 warunek",
+    "plik": "packages/engine/src/renderer/koi-carp/koi-carp.ts",
+    "tekst": "marksScene(materials.cityLook)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/koi-carp/koi-carp.ts:59 marksScene(materials.cityLook) → true",
+     "symbol": "KoiCarp"
+    }
+   },
+   {
+    "nazwa": "prop-views.ts:217 wywołanie",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "sign.root.onDisposeObservable.addOnce(() => {\n      for (const m of this.koi.drop()) stage.glow.removeIncludedOnlyMesh(m);\n    });",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-carp-flight.test.ts",
+     "packages/engine/test/koi-carp-sculpture.test.ts",
+     "packages/engine/test/koi-carp-hologram.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/prop-views.ts:217 sign.root.onDisposeObservable.addOnce(() => { for (const m of this.koi… → (usunięte)",
+     "symbol": "PropViews"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,222 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "5ca9ae3db13c09ca70611c353936bf58f838d689",
+ "baseline": {
+  "files": 4,
+  "tests": 23,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "panorama po wczytaniu brył bez drugich współrzędnych",
+   "file": "packages/engine/src/renderer/mapcity/skyline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "5cc501a1603b1de3"
+  },
+  {
+   "name": "tablica na każdą kulę",
+   "file": "packages/engine/src/renderer/spring-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/spring-bones-same.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/spring-bones-same.test.ts > SpringBones: shared collider centres give the old turns (ADR-0079 E3b) makes no array for a sphere a joint is tried against (G-2042): AssertionError: expected 528 to be 124 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "20a0dd42f14f18d0"
+  },
+  {
+   "name": "dressing.ts:24 warunek",
+   "file": "packages/engine/src/renderer/dressing.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "e9e818e7a2700d11"
+  },
+  {
+   "name": "map-signs.ts:511 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/map-names-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/map-names-atlas.test.ts > the names atlas on its way to the card (G-2042) goes once before the next frame with every row written since the last, and not at all without a new one: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "e389c46d14e55a7f"
+  },
+  {
+   "name": "skyline.ts:409 argument",
+   "file": "packages/engine/src/renderer/mapcity/skyline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 23,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "1ae096d896b2f33b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2042: dane siatek miasta w tablicach typowanych, atlas nazw raz na klatkę, sprężyny bez tablicy na kulę, jeden tekst shadera",
+  "mutacje": [
+   {
+    "nazwa": "panorama po wczytaniu brył bez drugich współrzędnych",
+    "plik": "packages/engine/src/renderer/mapcity/skyline.ts",
+    "tekst": "sinkData(sink, true).applyToMesh(mesh, false);",
+    "zamiana": "sinkData(sink).applyToMesh(mesh, false);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tablica na każdą kulę",
+    "plik": "packages/engine/src/renderer/spring-bones.ts",
+    "tekst": "      const x = end.x - centre.x;\n      const y = end.y - centre.y;\n      const z = end.z - centre.z;",
+    "zamiana": "      const [x, y, z] = [end.x - centre.x, end.y - centre.y, end.z - centre.z];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dressing.ts:24 warunek",
+    "plik": "packages/engine/src/renderer/dressing.ts",
+    "tekst": "sink.uvs3.length > 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/dressing.ts:24 sink.uvs3.length > 0 → true",
+     "symbol": "sinkData"
+    }
+   },
+   {
+    "nazwa": "map-signs.ts:511 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+    "tekst": "scene.onBeforeRenderObservable.add(() => this.sendNames());",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/map-signs.ts:511 scene.onBeforeRenderObservable.add(() => this.sendNames()); → (usunięte)",
+     "symbol": "MapSignMaterial"
+    }
+   },
+   {
+    "nazwa": "skyline.ts:409 argument",
+    "plik": "packages/engine/src/renderer/mapcity/skyline.ts",
+    "tekst": "      sinkData(sink, true).applyToMesh(mesh, false);",
+    "zamiana": "      sinkData(sink, false).applyToMesh(mesh, false);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/skyline.ts:409 true → false",
+     "symbol": "MapSkyline"
+    }
+   }
+  ]
+ }
+}

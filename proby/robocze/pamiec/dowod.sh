@@ -1,0 +1,2 @@
+cd /home/user/SpinalTap/.claude/worktrees/pamiec
+pnpm dowod packages/engine/test/sink-data.test.ts packages/engine/test/map-names-atlas.test.ts packages/engine/test/spring-bones-same.test.ts packages/engine/test/cloth-dent.test.ts --files packages/engine/src/renderer/dressing.ts packages/engine/src/renderer/mapcity/skyline.ts packages/engine/src/renderer/mapcity/map-signs.ts packages/engine/src/renderer/spring-bones.ts packages/engine/src/npr/cloth-dent.ts --base origin/main

@@ -1,0 +1,472 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "a8e73bcdbed295cc4392bbb7fde4d4c103fffebc",
+ "baseline": {
+  "files": 40,
+  "tests": 410,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "KO_FROM ×0,5",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 122,
+    "failedFiles": [
+     "packages/engine/test/death-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-walls.test.ts > killed while knocked down by a wall (G-2194) 1.2 s into it, he goes on from the pose he was in, and so does the room looked over for him: AssertionError: expected 0.1286453043596768 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/idle-stance.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/fallen-weapons.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-stands.test.ts",
+    "packages/engine/test/toon-dusk.test.ts"
+   ],
+   "key": "353fd1ad706c4b7e",
+   "auto": {
+    "constant": "KO_FROM",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "RISE_IN ×0,5",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 61,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "027042b73d31ac60",
+   "auto": {
+    "constant": "RISE_IN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "OFF ×0,5",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 124,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the skin under a file's clothes kaito has 24 triangles of it left round the shoulders, 0 on the back, 11 at the waist, and 1496 of what is worn under the top: AssertionError: expected [ 24, +0, 18, 1496 ] to deeply equal [ 24, +0, 11, 1496 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/arm-clip-cloth.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/model-still-body.test.ts",
+    "packages/engine/test/tissue-worn.test.ts"
+   ],
+   "key": "f9e6ad8a6563f35f",
+   "auto": {
+    "constant": "OFF",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "body-views.ts:30 warunek",
+   "file": "packages/engine/src/renderer/body-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 40,
+    "tests": 308,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 66,
+   "tests": [
+    "packages/engine/test/activity-hands-model.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/car-leave-pose.test.ts",
+    "packages/engine/test/car-right-door.test.ts",
+    "packages/engine/test/car-seat-model.test.ts",
+    "packages/engine/test/carry-activity.test.ts",
+    "packages/engine/test/character-clock.test.ts",
+    "packages/engine/test/character-deaths.test.ts",
+    "packages/engine/test/character-dispose.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/fallen-weapons.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts",
+    "packages/engine/test/gait-model.test.ts",
+    "packages/engine/test/grab-pose.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/idle-hands-model.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockout-pose.test.ts",
+    "packages/engine/test/metro-cast.test.ts",
+    "packages/engine/test/metro-riders-unarmed.test.ts",
+    "packages/engine/test/metro-seat-model.test.ts",
+    "packages/engine/test/model-background-load.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/model-donors.test.ts",
+    "packages/engine/test/model-figure-ume.test.ts",
+    "packages/engine/test/model-figure.test.ts",
+    "packages/engine/test/model-kurosawa.test.ts",
+    "packages/engine/test/model-loose-parts.test.ts",
+    "packages/engine/test/model-release.test.ts",
+    "packages/engine/test/model-still-body.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/moon-shadow-figures.test.ts",
+    "packages/engine/test/seki-eyes.test.ts",
+    "packages/engine/test/shadow-figure-reach.test.ts"
+   ],
+   "key": "0374ea1eb8ec02c0"
+  },
+  {
+   "name": "lay-frame.ts:23 warunek",
+   "file": "packages/engine/src/renderer/clips/lay-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 39,
+    "tests": 553,
+    "failedFiles": [
+     "packages/engine/test/knockdown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/knockdown.test.ts > knocked down by a blow (ADR-0125 etap 3b) knocked out while down and woken, it gives way to the getting up as the knockout does, without a jump at its end: AssertionError: expected 12.842328951583488 to be less than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 84,
+   "tests": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/idle-stance.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/cover-boots.test.ts",
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/cover-wounded.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/held-stance.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/fallen-weapons.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/arm-clip-cloth.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/model-still-body.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-stands.test.ts",
+    "packages/engine/test/tissue-worn.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "e759f59eceebc1df"
+  },
+  {
+   "name": "takedown-clips.ts:118 warunek",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 61,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "a0e357039f85154f"
+  },
+  {
+   "name": "knockout-pose.ts:136 wywołanie",
+   "file": "packages/engine/src/renderer/knockout-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 40,
+    "tests": 326,
+    "failedFiles": [
+     "packages/engine/test/knockdown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/knockdown.test.ts > knocked down by a blow (ADR-0125 etap 3b) falls on its back, gets up within the knockdown and stands as before: AssertionError: expected 0.2882793826104675 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 65,
+   "tests": [
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/activity-hands-model.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/car-leave-pose.test.ts",
+    "packages/engine/test/car-right-door.test.ts",
+    "packages/engine/test/car-seat-model.test.ts",
+    "packages/engine/test/carry-activity.test.ts",
+    "packages/engine/test/character-clock.test.ts",
+    "packages/engine/test/character-deaths.test.ts",
+    "packages/engine/test/character-dispose.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/fallen-weapons.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts",
+    "packages/engine/test/gait-model.test.ts",
+    "packages/engine/test/grab-pose.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/idle-hands-model.test.ts",
+    "packages/engine/test/knockdown-death.test.ts",
+    "packages/engine/test/knockout-pose.test.ts",
+    "packages/engine/test/metro-cast.test.ts",
+    "packages/engine/test/metro-riders-unarmed.test.ts",
+    "packages/engine/test/metro-seat-model.test.ts",
+    "packages/engine/test/model-background-load.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/model-donors.test.ts",
+    "packages/engine/test/model-figure-ume.test.ts",
+    "packages/engine/test/model-figure.test.ts",
+    "packages/engine/test/model-kurosawa.test.ts",
+    "packages/engine/test/model-loose-parts.test.ts",
+    "packages/engine/test/model-release.test.ts",
+    "packages/engine/test/model-still-body.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/moon-shadow-figures.test.ts"
+   ],
+   "key": "bff31445bdb2d08b"
+  },
+  {
+   "name": "skin-under.ts:153 warunek",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 111,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the skin under a file's clothes mei has 61 triangles of it left round the shoulders, 0 on the back, 50 at the waist, and 557 of what is worn under the top: AssertionError: expected [ 200, 649, 107, 557 ] to deeply equal [ 61, +0, 50, 557 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/arm-clip-cloth.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/model-still-body.test.ts",
+    "packages/engine/test/tissue-worn.test.ts"
+   ],
+   "key": "0c8bddd17e0982fa"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Leżący i wstający bez przeskoków, skóra nóg pod spodniami, kopnięcie bez szarych plam (G-2236, G-2237, G-2238, G-2020)",
+  "mutacje": [
+   {
+    "nazwa": "KO_FROM ×0,5",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "const KO_FROM = 0.2;",
+    "zamiana": "const KO_FROM = 0.1;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "KO_FROM",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "RISE_IN ×0,5",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "const RISE_IN = 0.25;",
+    "zamiana": "const RISE_IN = 0.125;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "RISE_IN",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "OFF ×0,5",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "const OFF = 0.18;",
+    "zamiana": "const OFF = 0.09;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "OFF",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "body-views.ts:30 warunek",
+    "plik": "packages/engine/src/renderer/body-views.ts",
+    "tekst": "was.unconscious",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/body-views.ts:30 was.unconscious → false",
+     "symbol": "dieInView"
+    }
+   },
+   {
+    "nazwa": "lay-frame.ts:23 warunek",
+    "plik": "packages/engine/src/renderer/clips/lay-frame.ts",
+    "tekst": "now < was",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/lay-frame.ts:23 now < was → true",
+     "symbol": "withKnockout"
+    }
+   },
+   {
+    "nazwa": "takedown-clips.ts:118 warunek",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "    if (unconscious || before < 1 - 1e-6 || rig.knockout >= before || lyingFromKnockdown(rig)) return;",
+    "zamiana": "    if (false || before < 1 - 1e-6 || rig.knockout >= before || lyingFromKnockdown(rig)) return;",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/takedown-clips.ts:118 unconscious → false",
+     "symbol": "poseRise"
+    }
+   },
+   {
+    "nazwa": "knockout-pose.ts:136 wywołanie",
+    "plik": "packages/engine/src/renderer/knockout-pose.ts",
+    "tekst": "unlay(rig);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/knockout-pose.ts:136 unlay(rig); → (usunięte)",
+     "symbol": "animateKnockout"
+    }
+   },
+   {
+    "nazwa": "skin-under.ts:153 warunek",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "of.test(names[bones[v * 4 + k]!]!)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/skin-under.ts:153 of.test(names[bones[v * 4 + k]!]!) → true",
+     "symbol": "hideSkinLaidOn"
+    }
+   }
+  ]
+ }
+}

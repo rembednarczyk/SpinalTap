@@ -1,0 +1,441 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "a8e73bcdbed295cc4392bbb7fde4d4c103fffebc",
+ "baseline": {
+  "files": 40,
+  "tests": 785,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "FADE_IN ×0,5",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 380,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/idle-stance.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/fallen-weapons.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-stands.test.ts",
+    "packages/engine/test/toon-dusk.test.ts"
+   ],
+   "key": "ca8188566cb72a2f",
+   "auto": {
+    "constant": "FADE_IN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "RISE_OUT ×0,5",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 61,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "76281caa9c22b9a4",
+   "auto": {
+    "constant": "RISE_OUT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "EDGE ×0,5",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 111,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the skin under a file's clothes mei has 61 triangles of it left round the shoulders, 0 on the back, 50 at the waist, and 557 of what is worn under the top: AssertionError: expected [ 38, +0, 46, 557 ] to deeply equal [ 61, +0, 50, 557 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/arm-clip-cloth.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/model-still-body.test.ts",
+    "packages/engine/test/tissue-worn.test.ts"
+   ],
+   "key": "58b49543dd7e02e1",
+   "auto": {
+    "constant": "EDGE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "knockdown-clips.ts:78 argument",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 380,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/idle-stance.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/fallen-weapons.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-stands.test.ts",
+    "packages/engine/test/toon-dusk.test.ts"
+   ],
+   "key": "266e4485a833b125"
+  },
+  {
+   "name": "lay-frame.ts:94 wywołanie",
+   "file": "packages/engine/src/renderer/clips/lay-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 39,
+    "tests": 138,
+    "failedFiles": [
+     "packages/engine/test/rise-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rise-skin.test.ts > the skin of one getting up is on the ground (G-2211) seki, knocked: AssertionError: over it, standing: expected Infinity to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/corpse-hold.test.ts",
+    "packages/engine/test/cover-boots.test.ts",
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/cover-wounded.test.ts",
+    "packages/engine/test/death-clips.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-feet.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/death-legs-model.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/dropped-weapons-place.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/held-stance.test.ts",
+    "packages/engine/test/idle-stance.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/fallen-weapons.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/arm-clip-cloth.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/model-still-body.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-stands.test.ts",
+    "packages/engine/test/tissue-worn.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "a26a095e552e69a3"
+  },
+  {
+   "name": "takedown-clips.ts:121 argument",
+   "file": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 61,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "e4dd54acf57c9960"
+  },
+  {
+   "name": "skin-under.ts:129 wywołanie",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 111,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the skin under a file's clothes mei has 61 triangles of it left round the shoulders, 0 on the back, 50 at the waist, and 557 of what is worn under the top: AssertionError: expected [ 200, 649, 107, 557 ] to deeply equal [ 61, +0, 50, 557 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/arm-clip-cloth.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/model-still-body.test.ts",
+    "packages/engine/test/tissue-worn.test.ts"
+   ],
+   "key": "c342b6acb0fe354c"
+  },
+  {
+   "name": "upper-fit.ts:273 argument",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 32,
+    "tests": 144,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the arms of a figure are told of a kick, in and out of it, and of no other blow (G-2020): AssertionError: expected -Infinity to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/arm-clip-cloth.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/model-still-body.test.ts",
+    "packages/engine/test/tissue-worn.test.ts",
+    "packages/engine/test/aim-point.test.ts",
+    "packages/engine/test/boots-ground.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/cover-boots.test.ts",
+    "packages/engine/test/forearm-rings.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/recoil.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/seated-walk.test.ts",
+    "packages/engine/test/skin-through.test.ts",
+    "packages/engine/test/two-hand-hold.test.ts",
+    "packages/engine/test/two-hand-motion.test.ts",
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/melee-weapons.test.ts",
+    "packages/engine/test/model-background-load.test.ts",
+    "packages/engine/test/model-ktx2.test.ts"
+   ],
+   "key": "386a9ea5b9f551a4"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Leżący i wstający bez przeskoków, skóra nóg pod spodniami, kopnięcie bez szarych plam (G-2236, G-2237, G-2238, G-2020)",
+  "mutacje": [
+   {
+    "nazwa": "FADE_IN ×0,5",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "const FADE_IN = 0.12;",
+    "zamiana": "const FADE_IN = 0.06;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "FADE_IN",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "RISE_OUT ×0,5",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "const RISE_OUT = 0.3;",
+    "zamiana": "const RISE_OUT = 0.15;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "RISE_OUT",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "EDGE ×0,5",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "const EDGE = 0.035;",
+    "zamiana": "const EDGE = 0.0175;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "EDGE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "knockdown-clips.ts:78 argument",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "smooth(e / SETTLE)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/knockdown-clips.ts:78 smooth(e / SETTLE) → 0",
+     "symbol": "knockdownFrame"
+    }
+   },
+   {
+    "nazwa": "lay-frame.ts:94 wywołanie",
+    "plik": "packages/engine/src/renderer/clips/lay-frame.ts",
+    "tekst": "laidX.delete(rig);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/lay-frame.ts:94 laidX.delete(rig); → (usunięte)",
+     "symbol": "unlay"
+    }
+   },
+   {
+    "nazwa": "takedown-clips.ts:121 argument",
+    "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+    "tekst": "1 - rise.w",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/takedown-clips.ts:121 1 - rise.w → 0",
+     "symbol": "poseRise"
+    }
+   },
+   {
+    "nazwa": "skin-under.ts:129 wywołanie",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "slices.set(key, [one]);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/skin-under.ts:129 slices.set(key, [one]); → (usunięte)",
+     "symbol": "put"
+    }
+   },
+   {
+    "nazwa": "upper-fit.ts:273 argument",
+    "plik": "packages/engine/src/renderer/upper-fit.ts",
+    "tekst": "rig.swing.elapsed",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/upper-fit.ts:273 rig.swing.elapsed → 0",
+     "symbol": "pressCloth"
+    }
+   }
+  ]
+ }
+}

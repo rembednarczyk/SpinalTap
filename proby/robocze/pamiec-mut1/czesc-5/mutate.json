@@ -1,0 +1,238 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "5ca9ae3db13c09ca70611c353936bf58f838d689",
+ "baseline": {
+  "files": 4,
+  "tests": 23,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "atlas nazw po każdej nazwie",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/map-names-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/map-names-atlas.test.ts > the names atlas on its way to the card (G-2042) goes once before the next frame with every row written since the last, and not at all without a new one: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "fdf352d93296751e"
+  },
+  {
+   "name": "dressing.ts:23 warunek",
+   "file": "packages/engine/src/renderer/dressing.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/sink-data.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sink-data.test.ts > a sink's data in typed arrays (G-2042) holds the second and the third channel only where asked and whole: AssertionError: expected Float32Array[ …(6.699999988079071) ] to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "99fd57be900819d8"
+  },
+  {
+   "name": "dressing.ts:26 warunek 2",
+   "file": "packages/engine/src/renderer/dressing.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/sink-data.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sink-data.test.ts > a sink's data in typed arrays (G-2042) is what the sink holds as the card takes it, 16-bit indices for up to 65535 vertices: AssertionError: expected Uint16Array[ 0, 1, 65535 ] to deeply equal Uint32Array[ 0, 1, 65535 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "e5664f1b61133f6a"
+  },
+  {
+   "name": "map-signs.ts:521 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 23,
+    "failedFiles": [
+     "packages/engine/test/map-names-atlas.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/map-names-atlas.test.ts > the names atlas on its way to the card (G-2042) goes once before the next frame with every row written since the last, and not at all without a new one: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "e3f243335fc36874"
+  },
+  {
+   "name": "spring-bones.ts:312 działanie",
+   "file": "packages/engine/src/renderer/spring-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/spring-bones-same.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/spring-bones-same.test.ts > SpringBones: shared collider centres give the old turns (ADR-0079 E3b) to the bit over 300 steps, through a teleport and with spheres on the plait itself: AssertionError: expected 1 to be -1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts",
+    "packages/engine/test/cloth-dent.test.ts"
+   ],
+   "key": "fac817fff024b382"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2042: dane siatek miasta w tablicach typowanych, atlas nazw raz na klatkę, sprężyny bez tablicy na kulę, jeden tekst shadera",
+  "mutacje": [
+   {
+    "nazwa": "atlas nazw po każdej nazwie",
+    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+    "tekst": "      this.stale = true;",
+    "zamiana": "      this.stale = true;\n      this.sendNames();",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dressing.ts:23 warunek",
+    "plik": "packages/engine/src/renderer/dressing.ts",
+    "tekst": "  if (uv2) data.uvs2 = new Float32Array(sink.uvs2);",
+    "zamiana": "  if (true) data.uvs2 = new Float32Array(sink.uvs2);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/dressing.ts:23 uv2 → true",
+     "symbol": "sinkData"
+    }
+   },
+   {
+    "nazwa": "dressing.ts:26 warunek 2",
+    "plik": "packages/engine/src/renderer/dressing.ts",
+    "tekst": "sink.vertexCount > 65535",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/dressing.ts:26 sink.vertexCount > 65535 → false",
+     "symbol": "sinkData"
+    }
+   },
+   {
+    "nazwa": "map-signs.ts:521 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+    "tekst": "this.names?.update();",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/map-signs.ts:521 this.names?.update(); → (usunięte)",
+     "symbol": "MapSignMaterial"
+    }
+   },
+   {
+    "nazwa": "spring-bones.ts:312 działanie",
+    "plik": "packages/engine/src/renderer/spring-bones.ts",
+    "tekst": "      const z = end.z - centre.z;",
+    "zamiana": "      const z = end.z + centre.z;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sink-data.test.ts",
+     "packages/engine/test/map-names-atlas.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts",
+     "packages/engine/test/cloth-dent.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/spring-bones.ts:312 - → +",
+     "symbol": "SpringBones"
+    }
+   }
+  ]
+ }
+}

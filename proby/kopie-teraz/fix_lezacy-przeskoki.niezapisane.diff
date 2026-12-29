@@ -1,50 +1,60 @@
 diff --git a/packages/engine/src/renderer/clips/knockdown-clips.ts b/packages/engine/src/renderer/clips/knockdown-clips.ts
-index 406f1f7d7..548d2459a 100644
+index 406f1f7d7..1e8215460 100644
 --- a/packages/engine/src/renderer/clips/knockdown-clips.ts
 +++ b/packages/engine/src/renderer/clips/knockdown-clips.ts
-@@ -71,7 +71,7 @@ interface Down {
- /** On its back at the fall's end: where a figure killed, knocked out or knocked down again while down settles. */
- const LYING = carried(KO_END, KO_SHARE);
- /** Seconds it takes to, from where the knockdown had it. */
--const SETTLE = 0.8;
-+const SETTLE = 2.4;
- /** The knockdown `e` seconds in; null outside one. `was`: knocked down again, how the one before had it then: it goes back down from there, not up onto its feet to fall anew (G-2237). */
- export const knockdownFrame = (e: number, was?: Down): Down | null => {
-   if (e < 0 || e >= MELEE_KNOCKDOWN) return null;
-diff --git a/packages/engine/test/knockdown-death.test.ts b/packages/engine/test/knockdown-death.test.ts
-index 81b902ba3..ccb229eb2 100644
---- a/packages/engine/test/knockdown-death.test.ts
-+++ b/packages/engine/test/knockdown-death.test.ts
-@@ -82,6 +82,12 @@ describe("killed by a car while knocked down (G-1366 point 3)", () => {
-     const plan = planThrow({ speed: 14 });
-     const [up, stood] = [killed(plan, 2, true), killed(plan, null)];
-     expect(apart(placesOf(up.rig), placesOf(stood.rig))).toBeLessThan(0.2);
-+    // The throw is over and told of no more: it stays on its ragdoll.
-+    const { struck: _struck, car: _car, ...rest } = up.at;
-+    const lying = placesOf(up.rig);
-+    up.v.move(NPC, rest);
-+    for (let i = 0; i < 45; i++) up.v.update(DT);
-+    expect(apart(placesOf(up.rig), lying)).toBeLessThan(0.02);
+@@ -30,7 +30,7 @@ const MIX = 0.4;
+ const FADE_IN = 0.12;
+ const FADE_OUT = 0.3;
+ /** Seconds past the fade in over which the feet come down to the ground: one killed within the fade falls by the death clip, from as high as he stood. */
+-const FOOTING = 0.2;
++const FOOTING = 0.1;
+ /** Most the fall carries the hips along the ground (m). */
+ const CARRY = 0.9;
+ /** The fall in real time, and the getting up's speed to end with the knockdown. */
+diff --git a/packages/engine/test/knockdown.test.ts b/packages/engine/test/knockdown.test.ts
+index 0e5af5dcd..7005c73d4 100644
+--- a/packages/engine/test/knockdown.test.ts
++++ b/packages/engine/test/knockdown.test.ts
+@@ -79,6 +79,16 @@ describe("knocked down by a blow (ADR-0125 etap 3b)", () => {
+     expect(knockdownFrame(MELEE_KNOCKDOWN - 0.15)!.w).toBeCloseTo(0.5, 6);
    });
  
-   it("picked up after, it goes onto her shoulder as one killed standing: no pose of the knockdown comes back", () => {
-diff --git a/packages/engine/test/lying-jump.test.ts b/packages/engine/test/lying-jump.test.ts
-index 474819ba2..0ff889e90 100644
---- a/packages/engine/test/lying-jump.test.ts
-+++ b/packages/engine/test/lying-jump.test.ts
-@@ -61,6 +61,7 @@ describe("knocked out while down and woken (G-2236)", () => {
- const CUTS: readonly (readonly [string, (d: Dressed) => void, Parameters<typeof s.go>[1], number])[] = [
-   ...[0.4, 0.8, 1.3, 1.8, 2.6].map((t) => [`killed ${t} s into getting up off its chest`, (d: Dressed) => (s.go(d, OUT, 45), s.go(d, {}, Math.round(t * 30))), DEAD, 1.2] as const),
-   ...[0.4, 1.2].map((t) => [`killed ${t} s into getting up, knocked out on its back`, (d: Dressed) => (down(d, 1.5), s.go(d, OUT, 45), s.go(d, {}, Math.round(t * 30))), DEAD, 1.2] as const),
-+  ["killed 3.5 s into the knockdown, half up", (d) => down(d, 3.5), DEAD, 1.2],
-   ["killed 0.07 s into the second knockdown", (d) => (down(d, 2), down(d, 0.07)), DEAD, 1.2],
-   ...[1.5, 2.5, 3.3, 3.75].map((t) => [`knocked down again ${t} s into it`, (d: Dressed) => (down(d, t), startStagger(d.rig, MELEE_KNOCKDOWN)), {}, MELEE_KNOCKDOWN + 0.5] as const),
- ];
-@@ -105,6 +106,7 @@ describe("knocked down again when it is back on its feet (G-2237)", () => {
-   };
-   it.each([
-     ["3.9 s into the first one, as the first time", (d: Dressed) => down(d, 3.9), true],
-+    ["3.87 s into the first one, its hips 6 cm down yet, as the first time", (d: Dressed) => down(d, 3.87), true],
-     ["3.75 s into the first one, from where it is", (d: Dressed) => down(d, 3.75), false],
-     ["knocked out in the first one, woken and up again, as the first time", (d: Dressed) => (down(d, 1.5), s.go(d, OUT, 40), s.go(d, {}, 45)), true],
-   ] as const)("%s", async (_, before, same) => {
++  it("comes over the stance in 0.12 s, and its feet are down on the ground 0.2 s after that", () => {
++    expect([0.06, 0.12].map((e) => knockdownFrame(e)!.w)).toEqual([expect.closeTo(0.5, 6), 1]);
++    expect([0.12, 0.22, 0.33].map((e) => knockdownFrame(e)!.footing)).toEqual([0, expect.closeTo(0.5, 6), 1]);
++  });
++
++  it("knocked down again from the ground, it is there whole at once, its feet down (G-2237)", () => {
++    const again = knockdownFrame(0, knockdownFrame(2)!)!;
++    expect([again.w, again.footing]).toEqual([1, 1]);
++  });
++
+   it("knocked out while down and woken, it gives way to the getting up as the knockout does, without a jump at its end", () => {
+     const r = buildHeroine(scene, materials, "down-woken");
+     for (let i = 0; i < 20; i++) frame(r);
+diff --git a/packages/engine/test/skin-under.test.ts b/packages/engine/test/skin-under.test.ts
+index 06c353ac6..1b6a2bf04 100644
+--- a/packages/engine/test/skin-under.test.ts
++++ b/packages/engine/test/skin-under.test.ts
+@@ -1,4 +1,4 @@
+-import { beforeEach, describe, expect, it } from "vitest";
++import { beforeEach, describe, expect, it, vi } from "vitest";
+ import { type Mesh, type Scene, type Skeleton, Vector3 } from "../src/babylon";
+ import { hideSkinOfBack, hideSkinOfLegs, hideSkinUnder } from "../src/renderer/skin-under";
+ import { type On, clothBones, clothMesh, clothScene, drawnOf, goneOf, sheet, spanOf, tube } from "./cloth-figure";
+@@ -121,6 +121,15 @@ describe("the skin of the legs in trousers (G-2238)", () => {
+     expect(gone({ hem: 0.448, on: leg({ calf: 0.79 }) })).toBeNull();
+   });
+ 
++  it("is looked for once in a file, not again for every figure in it", () => {
++    const skin = tube(bones, "skin", { from: 0.1, to: 1, radius: 0.1, on: leg() });
++    const figure = [skin, tube(bones, "legs", { from: 0.198, to: 1.1, radius: 0.13 })];
++    hideSkinOfLegs(figure);
++    const read = vi.spyOn(skin, "getVerticesData");
++    hideSkinOfLegs(figure);
++    expect(read).not.toHaveBeenCalled();
++  });
++
+   it("stays where a file has no knees to tell by", () => {
+     expect(gone({ on: () => ({ J_Bip_L_UpperLeg: 1 }) })).toBeNull();
+   });
