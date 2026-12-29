@@ -101,7 +101,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (957: ID · ważność · status · pakiet · tytuł)
+## Glitche (955: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -963,7 +963,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2053 · S4 · częściowo · tools/test-time, packages/sim (testy) · Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
 - G-2054 · S3 · zgłoszone · packages/engine/src/renderer/clips · Klip postoju idleM3 zgina postać i odwraca głowę
 - G-2055 · S3 · zgłoszone · packages/engine/src/renderer/clips · Ogłuszenie bez ciosu w toku szarpie stawami
-- G-2056 · S3 · zgłoszone · packages/engine/src/renderer/clips · Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
 - G-2073 · S3 · potwierdzone · Rendering / NPR · Przechodnie w czynnościach mają buty 2-6 cm w podłodze
 - G-2076 · S4 · potwierdzone · Rendering / NPR · W chwycie i w scenie pobudki stopa trzyma skręt ze stania
 - G-2077 · S3 · potwierdzone · Rendering / NPR · But wisi 5-9 cm nad ziemią, gdy w chodzie obie stopy powinny stać
@@ -1029,7 +1028,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2208 · S4 · zgłoszone · packages/ui · Stale padające menu pauzy jest nieosiągalne
 - G-2209 · S4 · zgłoszone · packages/ui · Karta zlecenia w oknie 1024 x 501 pokazuje mniej treści niż w oknie o wysokości…
 - G-2210 · S4 · zgłoszone · packages/ui · Granice błędu metra i komunikatu o mapie nie mają własnego testu
-- G-2211 · S3 · potwierdzone · packages/engine · Wstający po ogłuszeniu przechodzi skórą pod ziemię
 - G-2212 · S4 · potwierdzone · packages/engine · Głowa zabitego od tyłu leży głębiej po powrocie kafla niż przed zniknięciem wid…
 - G-2213 · S4 · zgłoszone · packages/engine · Luki w testach leżącego ciała
 - G-2214 · S4 · potwierdzone · packages/engine · Koniec kabla z lampionami zaczepia o róg szyldu NEON KOI
