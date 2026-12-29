@@ -96,7 +96,6 @@ That was the night. The wreck on Krakowskie, by Plac Litewski. Now you know how 
 = wake_up
 The white lamp on the ceiling shines straight in your eyes. It smells of surgical spirit and burnt chrome.
 MORI: Easy now, the stitches on your neck haven't made up their minds yet.
-MORI: Talk to this side. On the other I only hear what the machine lets through.
 MORI: I pulled three shards of glass out of you, a piece of seat belt and half a meter of someone else's cable. The glass was yours. The cable wasn't.
 MORI: To get you out of that, I had to make a few modifications. A new neural link, two ports in your neck, some chrome where there used to be meat.
 MORI: Side effect: you've got a quickhack panel now. Look at someone with implants, or at a camera, and you'll see what you can do to them. Don't thank me, Kaito's paying.

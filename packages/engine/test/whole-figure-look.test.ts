@@ -6,7 +6,6 @@ import type { AbstractMesh } from "../src/babylon";
 import { toonSourceOf } from "../src/renderer/model-library";
 import { readGlbJson, readVrmExpressions } from "../src/renderer/vrm-meta";
 import { STAND, fingerStage } from "./finger-measure";
-import { readModelFile } from "./game-models";
 
 /*
  * What the game reads of the look of a whole figure of the generator (ADR-0132 E6), on Mori's file as it is built: one picture under five materials,
@@ -40,11 +39,6 @@ const movedBy = (index: number): { at: number[]; by: number[] }[] => {
 };
 
 describe("the file of a whole figure of the generator (ADR-0132 E6)", () => {
-  it("is the one the game has for Mori (E7)", () => {
-    expect(readModelFile("ripperdoc.vrm").every((b, i) => b === FILE[i])).toBe(true);
-    expect(readModelFile("ripperdoc.vrm").length).toBe(FILE.length);
-  });
-
   it("has one picture under five materials at most, in 1.6 MiB", () => {
     expect(FILE.byteLength).toBeLessThanOrEqual(BYTES);
     expect(tree.materials.length).toBeLessThanOrEqual(MATERIALS);

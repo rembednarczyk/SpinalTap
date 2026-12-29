@@ -15,10 +15,10 @@
   {"plik": "packages/narrative/ink/pl/sellers.ink", "linia": 580, "tekst": "LADA: Oczy z zoomem, palce z czujnikiem, porty pod czaszką. Montaż robi Mori na deptaku, tutaj tylko sprzedaż.", "wynika": "wszczepy montuje sam, więc własny też mógł przerobić sam"},
   {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 57, "tekst": "- Lampa gaśnie. Siedzisz w fotelu u Mori, a on wyciąga ci igłę zza ucha.", "wynika": "pracuje z bliska przy głowie pacjenta: okulary do czytania nisko na nosie"},
   {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 98, "tekst": "MORI: Powoli, szwy na karku jeszcze się nie zdecydowały.", "wynika": "sucha kpina i spokojna mina"},
-  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 100, "tekst": "MORI: Wyciągnąłem z ciebie trzy odłamki szyby, kawałek pasa bezpieczeństwa i pół metra cudzego kabla. Szkło było twoje. Kabel nie.", "wynika": "czynny lekarz zabiegowy: podwinięte rękawy, fartuch"},
-  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 101, "tekst": "MORI: Żeby cię z tego wyciągnąć, musiałem porobić ci kilka modyfikacji. Nowe łącze neuronowe, dwa porty na karku, trochę chromu tam, gdzie było mięso.", "wynika": "dwa porty dał Seki na karku; jego własne są z boku szyi, żeby nikt ich nie mylił"},
-  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 102, "tekst": "MORI: Przy okazji masz panel quickhacków. Spojrzysz na kogoś z wszczepami albo na kamerę i zobaczysz, co da się z nimi zrobić. Nie dziękuj, Kaito płaci.", "wynika": "mówi o cudzych wszczepach, o swoim nigdy"},
-  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 108, "tekst": "MORI: Coś boli? To dobrze, znaczy, że działa.", "wynika": "ton każdej rozmowy z nim"}
+  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 99, "tekst": "MORI: Wyciągnąłem z ciebie trzy odłamki szyby, kawałek pasa bezpieczeństwa i pół metra cudzego kabla. Szkło było twoje. Kabel nie.", "wynika": "czynny lekarz zabiegowy: podwinięte rękawy, fartuch"},
+  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 100, "tekst": "MORI: Żeby cię z tego wyciągnąć, musiałem porobić ci kilka modyfikacji. Nowe łącze neuronowe, dwa porty na karku, trochę chromu tam, gdzie było mięso.", "wynika": "dwa porty dał Seki na karku; jego własne są z boku szyi, żeby nikt ich nie mylił"},
+  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 101, "tekst": "MORI: Przy okazji masz panel quickhacków. Spojrzysz na kogoś z wszczepami albo na kamerę i zobaczysz, co da się z nimi zrobić. Nie dziękuj, Kaito płaci.", "wynika": "mówi o cudzych wszczepach, o swoim nigdy"},
+  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 107, "tekst": "MORI: Coś boli? To dobrze, znaczy, że działa.", "wynika": "ton każdej rozmowy z nim"}
  ],
  "modyfikacje": [
   {
