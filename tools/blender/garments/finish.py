@@ -12,7 +12,7 @@ def face_of(glb):
 
 
 def head(blob, glb, sewn):
-    """The head's rows under the yoke written where `neckseam.sewn` put them; `whole.py` writes the mesh anew, and its exact limits."""
+    """The head's rows under the yoke written where `neckseam.sewn` put them."""
     at, (p, n, w), low = face_of(glb)['attributes'], sewn['head'], np.flatnonzero(sewn['low'])
     own = np.arange(len(p))
     basewear.put(blob, glb, at['POSITION'], own, p)
@@ -53,7 +53,7 @@ def compacted(tree, blob):
     slots += [(m['textureProperties'], k) for m in vrm['materialProperties'] for k in m['textureProperties']]
     slots += [(vrm['meta'], 'texture')] if vrm['meta'].get('texture', -1) >= 0 else []
     renumber(tree, 'textures', slots)
-    renumber(tree, 'images', [(x.get('extensions', {}).get('EXT_texture_webp', x), 'source') for x in tree['textures']])
+    renumber(tree, 'images', [(x, 'source') for x in tree['textures']])
     views = [(x, 'bufferView') for x in (*tree['accessors'], *tree['images']) if 'bufferView' in x]
     views += [(x['sparse'][k], 'bufferView') for x in tree['accessors'] if 'sparse' in x for k in ('indices', 'values')]
     renumber(tree, 'bufferViews', views)

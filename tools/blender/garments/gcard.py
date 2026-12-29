@@ -20,7 +20,7 @@ SPAN = {'grubosc_mm': (.1, 4), 'ciezar_g_m2': (30, 2500), 'zgiecie_uNm': (.5, 20
 EDGES = ('wszyty', 'cięty', 'złożony', 'podwinięty', 'podwinięty dwa razy')  # how an edge of cloth is finished; `metal` is no cloth and has a thickness of its own
 MATERIAL = ('klucz', 'opis', *SPAN, 'brzeg_mm', 'zrodlo')
 ELEMENT = ('klucz', 'opis', 'czesc', 'rodzaj', 'kroj', 'brzeg', 'szew', 'rola', 'material')
-GARMENT = ('klucz', 'nazwa', 'miejsce', 'warstwa', 'tkanina', 'kroj', 'elementy', 'polaczenia', 'kolory', 'podtrzymanie', 'limit_trojkatow', 'zrodlo')  # and `rysunek`, the lines of `drawing.py`
+GARMENT = ('klucz', 'nazwa', 'miejsce', 'warstwa', 'tkanina', 'kroj', 'elementy', 'polaczenia', 'kolory', 'podtrzymanie', 'limit_trojkatow', 'zrodlo')
 
 
 def read(folder):

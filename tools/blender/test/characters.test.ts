@@ -58,8 +58,8 @@ describe.skipIf(!numpy)("the view cube's measures (Python, no Blender)", () => {
 describe.skipIf(!pictures)("the head built from the card (ADR-0132 E3b, Python with scipy and Pillow)", () => {
   // Only the quick cases: the whole file (two fresh builds to the same bytes, limits, expressions, the cable in the
   // clips) takes about 100 s, over the test limit. Run it by hand: python3 -I tools/blender/characters/test/test_head.py
-  it("limits, the cable's measures, the shared hash, nothing drawn at random; the shapes of the lips", () => {
-    const run = spawnSync("python3", ["-I", join(DIR, "test", "test_head.py"), "Parts", "Lips"], { encoding: "utf8" });
+  it("limits, the cable's measures, the shared hash, nothing drawn at random", () => {
+    const run = spawnSync("python3", ["-I", join(DIR, "test", "test_head.py"), "Parts"], { encoding: "utf8" });
     expect(run.status, run.stderr).toBe(0);
   });
 });

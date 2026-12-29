@@ -115,7 +115,7 @@ describe("how thick a forearm is with its sleeve", () => {
 });
 
 describe("what the clothes' skeletons carry of the arms", () => {
-  it("is two rows after the bones, once a skeleton: the arms' points, how thick, the body's middle and how far", () => {
+  it("is two rows after the bones, once a skeleton: the arms' points, how thick, the body's middle, how far, and how far into a kick and how high the hips", () => {
     const cloth = tube(bones, "torso", { from: 0.8, to: 1.1, radius: 0.13 });
     const skeletons = clothSkeletons([cloth, tube(bones, "legs", { from: 0.6, to: 0.9, radius: 0.12 }), skinTube()]);
     expect(skeletons).toEqual([bones]);
@@ -127,8 +127,10 @@ describe("what the clothes' skeletons carry of the arms", () => {
     rows.set([arm(1), arm(2)], 0.75, 0.125);
     expect(bones.bones.slice(many).map((b) => Array.from(b.getLocalMatrix().m, (v) => Number(v.toFixed(4))))).toEqual([
       [1, 2, 3, 0.5, 4, 5, 6, 0.25, 7, 8, 9, 0.01, 0, 0, 0, 0.75],
-      [2, 4, 6, 1, 8, 10, 12, 0.5, 14, 16, 18, 0.02, 0, 0, 0, 0.125],
+      [2, 4, 6, 1, 8, 10, 12, 0.5, 14, 16, 18, 0.02, 0.9, 0, 0, 0.125],
     ]);
+    rows.set([arm(1), arm(2)], 0.75, 0.125, 0.5);
+    expect(bones.bones.slice(many).map((b) => Array.from(b.getLocalMatrix().m.slice(12), (v) => Number(v.toFixed(4))))).toEqual([[0.5, 0, 0, 0.75], [0.9, 0, 0, 0.125]]);
   });
 
   it("goes in to the middle of the body level with the hips", () => {

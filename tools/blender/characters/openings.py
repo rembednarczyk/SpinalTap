@@ -14,8 +14,6 @@ WALL, SUNK = .88, .05
 # The mouth's rings behind the lips: (cm back, share of the width, share of the opening, cm added above and below)
 MOUTH = ((.45, 1.05, 1., .10), (1.7, .98, 1., .30), (3.0, .72, .8, .25))
 TEETH = .27  # cm behind the upper lip
-COVERED = 'u', 'o'  # vowels whose round lips cover the teeth
-UP = .5  # cm: how far the teeth go up behind the lip then
 
 
 def _strip(name, a, b, uv, inward, morphs_a, morphs_b, closed=True):
@@ -116,5 +114,5 @@ def teeth(face, skin):
         return np.concatenate([at + np.stack([0 * c, .14 - .14 * c ** 2, 0 * c], 1), at - np.stack([0 * c, .36 - .30 * c ** 2, 0 * c], 1)])
     n = len(upper)
     piece = Piece('zeby', 'detal', arch(skin.p[upper]), grid(2, n), face.atlas.flat('zeby'), np.tile([0., 0., 1.], (2 * n, 1)))
-    piece.morphs = {k: arch(skin.morphs[k][upper]) + [0, UP * (k in COVERED), 0] for k in SHAPES[1:]}
+    piece.morphs = {k: arch(skin.morphs[k][upper]) for k in SHAPES[1:]}
     return piece

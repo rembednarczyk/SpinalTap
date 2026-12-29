@@ -5,10 +5,10 @@ import type { CharacterRig } from "../character-rig";
 import { CHOKE_TIME, SNAP, SNAP_TURN } from "../grab-pose";
 import { BODY_CLIPS } from "./body-clips.generated";
 import type { BodyFrame } from "./body-sample";
-import { riseOnFeet } from "./death-feet";
+import { legsOnGround, riseOnFeet } from "./death-feet";
 import { fightFrame } from "./fist-clips";
 import { lyingFromKnockdown } from "./knockdown-clips";
-import { bodyAt, layFrame, legOf, smooth, wrap, yawFor } from "./lay-frame";
+import { bodyAt, layOver, legOf, smooth, withKnockout, wrap, yawFor } from "./lay-frame";
 import { raiseLying } from "./lying-lift";
 
 /*
@@ -94,25 +94,13 @@ const riseFrame = (e: number): BodyFrame => {
   return { ...f, hips: f.hips.subtract(new Vector3(UP_START.hips.x, 0, UP_START.hips.z).scale(1 - p)) };
 };
 
-/** The body's sideways shift the takedown's clips laid on last frame, taken off first (nothing else sets the body's x). */
-const laidX = new WeakMap<CharacterRig, number>();
+/** The getting up of a woken body: how far into it (s) at `at` (`rig.time`), and how much of it showed last frame. */
+const rises = new WeakMap<CharacterRig, { readonly at: number; e: number; w: number }>();
 
-/** Takes last frame's sideways shift off the body: call before the knockout's pose. */
-export const unlayTakedown = (rig: CharacterRig): void => {
-  rig.body.position.x -= laidX.get(rig) ?? 0;
-  laidX.delete(rig);
-};
+/** Getting up off its chest, not on its feet yet. */
+export const getsUp = (rig: CharacterRig): boolean => rises.has(rig);
 
-/** Lays a frame of the takedown's clips over the poses under it (a knockout's), `w` of the way. */
-export const layTakedown = (rig: CharacterRig, f: BodyFrame, w: number): void => {
-  if (w <= 0) return;
-  laidX.set(rig, (laidX.get(rig) ?? 0) + layFrame(rig, f, w, "mix"));
-};
-
-/** `rig.time` when a woken body began to get up off its chest. */
-const rises = new WeakMap<CharacterRig, number>();
-
-/** Lying no more (carried off, streamed in or out, knocked out again): no getting up under way. */
+/** Lying no more (carried off, streamed in or out): no getting up under way. */
 export const stopRise = (rig: CharacterRig): void => {
   rises.delete(rig);
 };
@@ -120,19 +108,25 @@ export const stopRise = (rig: CharacterRig): void => {
 /**
  * Woken (`unconscious` gone) while lying on its chest: it gets up as in "Getting Up" over the
  * knockout's own getting up. `before`: the knockout's weight before this frame (1 lying). One
- * knocked down on its back first (ADR-0125 etap 3b) gets up the knockdown's way.
+ * knocked down on its back first (ADR-0125 etap 3b) gets up the knockdown's way. Killed or knocked
+ * out again on the way, it gets no further and sinks back with the knockout (G-2237).
  */
 export const poseRise = (rig: CharacterRig, unconscious: boolean, before: number): void => {
-  if (unconscious || rig.carried > 0) return stopRise(rig);
-  let at = rises.get(rig);
-  if (at === undefined) {
-    if (before < 1 - 1e-6 || rig.knockout >= before || lyingFromKnockdown(rig)) return;
-    rises.set(rig, (at = rig.time));
+  if (rig.carried > 0) return stopRise(rig);
+  let rise = rises.get(rig);
+  if (!rise) {
+    if (unconscious || before < 1 - 1e-6 || rig.knockout >= before || lyingFromKnockdown(rig)) return;
+    rises.set(rig, (rise = { at: rig.time, e: 0, w: 0 }));
   }
-  const e = rig.time - at;
-  if (e >= WAKE_RISE) return stopRise(rig);
-  const w = smooth(Math.min(e / RISE_IN, (WAKE_RISE - e) / RISE_OUT));
-  layTakedown(rig, riseFrame(e), w);
-  raiseLying(rig, "woken", w);
-  riseOnFeet(rig, w);
+  if (unconscious) rise.w = 1 - withKnockout(1 - rise.w, before, rig.knockout);
+  else {
+    rise.e = rig.time - rise.at;
+    rise.w = smooth(Math.min(rise.e / RISE_IN, (WAKE_RISE - rise.e) / RISE_OUT));
+  }
+  if (rise.e >= WAKE_RISE || (unconscious && rise.w <= 0)) return stopRise(rig);
+  layOver(rig, riseFrame(rise.e), rise.w);
+  raiseLying(rig, "woken", rise.w);
+  riseOnFeet(rig, rise.w);
+  // On its feet when it was killed, it slumps to its knees: the knockout's own way there has the boots in the ground.
+  if (unconscious) legsOnGround(rig);
 };

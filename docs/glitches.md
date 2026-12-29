@@ -5729,6 +5729,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
+### G-2056 Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
+- Ważność: S3 · Zasięg: przeciwnicy z pałką albo ostrzem w walce
+- Opis: Ta sama przyczyna co G-2035 i G-2051 (biodra klipu nie od pozy stojącej), ale dla broni białej. Zmierzone przy naprawie postaw walki 23.12, potwierdzone przez weryfikatora.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
 ### G-2073 Przechodnie w czynnościach mają buty 2-6 cm w podłodze
 - Ważność: S3 · Zasięg: palenie, telefon, rozmowa, picie, sprzedaż
 - Opis: Na main 5-7 cm, na gałęzi paczki G-2057 2-6 cm: poziomowanie stóp (levelToes) jest w czynnościach wyłączone. Pomiar kontroli paczki, 24.12.
@@ -6135,6 +6141,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/ui
 
+### G-2211 Wstający po ogłuszeniu przechodzi skórą pod ziemię
+- Ważność: S3 · Zasięg: Tomo do 34 cm, Goro 24, Kurosawa 17; przejściowo, w trakcie wstawania
+- Opis: Zmierzone w kontroli #2177, przed zmianą i po niej tak samo. Do obejrzenia na filmie przed poprawką.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
 ### G-2212 Głowa zabitego od tyłu leży głębiej po powrocie kafla niż przed zniknięciem widoku
 - Ważność: S4 · Zasięg: Kiku 1,3 do 7,4 cm, Sachiko 2,1 do 6,3 cm
 - Opis: Widok odtworzony po powrocie kafla układa ciało inaczej niż upadek. Tak samo przed #2177.
@@ -6206,108 +6218,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Twarz zostaje czysta. Z 10 m, z chodnika i z 40 m czysto. Znane z opisu #2180.
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
-
-### G-2224 Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
-- Ważność: S3 · Zasięg: lista LEFT w tools/glitch-scan/test/lane-clear.test.ts
-- Opis: Pasy, którymi nie jeździ radiowóz, zostały poza porządkami #2165; bryły stoją w obrysie pasa. Do rozstrzygnięcia: przesunąć pas albo bryłę, z kuratorem.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
-### G-2225 Pościg Tessen nie widzi zaparkowanych aut
-- Ważność: S3 · Zasięg: auta korporacji w pościgu; radiowóz ma omijanie od #2165 i #2175
-- Opis: Omijanie stojących aut dostał tylko radiowóz. Zgłoszone przez autora paczki radiowozu 28.12, bez pomiaru.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim
-
-### G-2226 Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
-- Ważność: S4 · Zasięg: wejście w klip potrącenia z biegu
-- Opis: Zauważone przy kontroli tułowia z klipów (#2162); bez osobnego pomiaru na innych postaciach.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2227 Włosy Tomo wystają pod daszkiem czapki
-- Ważność: S4 · Zasięg: postać Tomo, czapka z daszkiem
-- Opis: Zauważone na arkuszach przy paczce plecaka i ubrań 28.12.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer
-
-### G-2228 Dłoń w kurtce wchodzi do 57 mm w ubranie na low i dalej niż 16 m
-- Ważność: S4 · Zasięg: postacie w kurtkach bez oplotu ubrań
-- Opis: Oplot (G-2110) działa blisko i na wyższej jakości; dalej zostaje sam arkusz. Zmiana ruchu rąk wymaga zgody użytkownika, ubranie nie.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer
-
-### G-2229 Podgląd postaci w menu nie odsuwa rąk od ciała
-- Ważność: S4 · Zasięg: menu, podgląd postaci
-- Opis: clearArms woła tylko character-views.ts; podgląd w menu rysuje pozę z klipu bez tej poprawki.
-- Status: potwierdzone
-- Pakiet właściciela: packages/engine/src/renderer
-
-### G-2230 Luki w testach po paczkach tułowia, ciał i pasów: mutacje bez testu
-- Ważność: S4 · Zasięg: upper-fit.ts, spine-bend.ts, model-apron.ts, arms-free.ts, death-reach.ts, vehicle-fleet.ts
-- Opis: Przeżywają: zerowanie wgniecenia po zatrzymaniu, odepchnięcie dłoni bez wagi w, pamięć kości, zapas brzegu fartucha, progi WAYS/FROM/FRAMES, powtórny spawn z tym samym id, !inBuilding w roomBeside, zakres LINE_ROOM w cornersOffLanes. hasBag w arms-free.ts prawdopodobnie zbędne.
-- Status: potwierdzone
-- Pakiet właściciela: packages/engine, packages/sim
-
-### G-2231 Tablica NEON KOI w zwykłym wyglądzie to prawie pusta czarna płyta
-- Ważność: S4 · Zasięg: wygląd bez ?look=full, front Neon Koi
-- Opis: Zauważone przy #2173; nowy szyld „fala” i karpie są tylko pod look=full. Zniknie, gdy nowy wygląd stanie się domyślny.
-- Status: potwierdzone
-- Pakiet właściciela: packages/engine
-
-### G-2232 Radiowóz mijający stojące auto nie liczy odsunięcia przy autach z naprzeciwka
-- Ważność: S4 · Zasięg: police-beside.ts goBy, sąsiedni pas bliżej niż 2,7 m od osi
-- Opis: Kontrola #2181: goBy odsuwa wóz do 0,3 m w bok, a gapRound czyta auta z naprzeciwka bez tego odsunięcia. Sonda na Grafa: pas z naprzeciwka 2,45 m od osi daje uderzenie 19,8 kJ, 2,7 m luz 0,16 m. Pasy leżą zwykle od 2,6 m. Bez testu: warunek o === over w goBy i besideSpeed bez mijanego auta.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
-### G-2233 Kapucyńska S 20: zawracający radiowóz zahacza słupek, gdy Seki stoi przy punkcie
-- Ważność: S4 · Zasięg: słupek (161;-194), Seki 1,6-2,4 m od punktu, kąty 200-232 stopni
-- Opis: Kontrola #2181: 10 z 27 ustawień, 1,9-2,1 kJ. Przed #2181 wóz pchał tam Seki albo nie dojeżdżał.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
-### G-2234 Radiowóz objeżdża Seki u zbiegu Słowikowskiego i Szkolnej i wjeżdża w bryłę
-- Ważność: S3 · Zasięg: (996;591), Seki przy zawracającym wozie
-- Opis: Kontrola #2181: 2 z 32 ustawień, 47,8 i 50,6 kJ (przed zmianą 9 z 32, 51-59 kJ); nie dojeżdża 5 z 32 (przed 13).
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
-### G-2235 Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
-- Ważność: S3 · Zasięg: Seki 1,5-2 m od punktu; dojazd na Karłowicza (-304;-226), Plac Zamkowy (678;160)
-- Opis: Kontrola 2 #2181: pchnięcie ponad 0,3 m w 55 z 104 ustawień (przed zmianą 49), potem uderzenie do 29,9 kJ (przed 41,6). Na Karłowicza pcha stojącą do 2,3 m w 5 z 12 (przed 7 z 12). Bez obrażeń Seki.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
-### G-2236 Wróg ogłuszony na ziemi po powaleniu i obudzony sunie bokiem ok. 1 m
-- Ważność: S3 · Zasięg: poseKnockdown (knockdown-clips.ts:141), Hebi, korpo, Seki
-- Opis: Kontrola #2183: 25 cm na klatkę przez ok. 0,5 s (przed #2183 30-34). laidX odejmuje się dwa razy, bo applyPose w animateKnockout wyzerował już body.x; unlayTakedown robi to przed pozą. Test dopuszcza 30 cm i mierzy samą głowę.
-- Status: potwierdzone
-- Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2237 Zabity w pierwszej sekundzie wstawania przeskakuje biodrami w jednej klatce
-- Ważność: S3 · Zasięg: wstawanie po ogłuszeniu, drugie powalenie w 2,5-3,3 s leżenia
-- Opis: Kontrola #2183: 0,4 s wstawania Seki 74 cm, Hebi 86 (przed 82); drugie powalenie 86 i 66 cm (przed 81 i 63). Późno we wstawaniu 17-22 cm.
-- Status: potwierdzone
-- Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2238 Skóra przebija przez spodnie Hebi: pomarańczowe plamki
-- Ważność: S3 · Zasięg: gangerzy Hebi w ruchu, widoczne z kilku metrów
-- Opis: Kontrola #2183: 1786 pikseli w 26 klatkach, tak samo przed zmianą (1771). Dziury w teksturze spodni to 0,4 % powierzchni; podobne do G-2196 i może do G-2020.
-- Status: potwierdzone
-- Pakiet właściciela: packages/engine/src/renderer
-
-### G-2239 Duszenie: ciało 5-6 cm nad ziemią, przy upadku na twarz dłoń 20-33 cm w ziemi
-- Ważność: S4 · Zasięg: chwyt i duszenie z tyłu
-- Opis: Kontrola #2183; istniało przed zmianą (7,8 cm u Hebi). Poza dłoni wymaga zgody użytkownika.
-- Status: potwierdzone
-- Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2240 Płoza: brak testu kucania i wstania z ziemi, LYING_LIFTS Goro 7 mm obok
-- Ważność: S4 · Zasięg: treadGround w body-pose.ts, lying-lift.generated.ts
-- Opis: Kontrola #2183: usunięcie (1 - crouchShown) i s.onFeet z wagi nie psuje testów; dopisać, zanim płoza wejdzie do gry. Generator podniesień dodaje poprawkę do poprzedniej wartości i u Goro (woken) nie dochodzi do końca: 65 zamiast 72 mm.
-- Status: potwierdzone
-- Pakiet właściciela: packages/engine/src/renderer/clips
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

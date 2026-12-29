@@ -12,7 +12,6 @@ from wearcut import cleared
 
 LIFT = .006  # metres a strap or a pocket is raised at most over a bulge between its points
 HANG = .005  # metres the edge of a strip reaches down at most to the cloth under a hollow it runs over
-POCKET = .002  # metres the edge of a pocket stands off the sheet it is part of
 UNDER = .0015  # metres an edge that lies on other cloth is sunk into it, so nothing gapes there
 
 
@@ -212,15 +211,7 @@ def on_net(name, role, sheet, rows, cols, card):
     under[(np.arange(i0, i1 + 1)[:, None] * cols + np.arange(j0, j1 + 1)).ravel()] = True
     sheet.t = sheet.t[~under[sheet.t].all(1)]  # what the pocket hides of the sheet goes: in the fold of a lap it would come through
     at, up, own = (a[i0:i1 + 1, j0:j1 + 1].reshape(-1, a.shape[2]) for a in (p, n, sets))
-    high = min(card['grubosc_mm'] / 1000, POCKET) + card['luz_mm'] / 1000 * np.outer(np.sin(np.linspace(0, np.pi, i1 - i0 + 1)), np.sin(np.linspace(0, np.pi, j1 - j0 + 1))).ravel()
-    below = []  # of each of the pocket's points the sheet's point it lies on
-
-    def weights(_, walk):
-        below[:] = [*range(len(at)), *walk]
-        return own[below]
-    e = raised(name, role, at, up, high, i1 - i0 + 1, j1 - j0 + 1, weights)
-    e.on = np.flatnonzero(under)[below]
-    return e
+    return raised(name, role, at, up, card['grubosc_mm'] / 1000 + card['luz_mm'] / 1000 * np.outer(np.sin(np.linspace(0, np.pi, i1 - i0 + 1)), np.sin(np.linspace(0, np.pi, j1 - j0 + 1))).ravel(), i1 - i0 + 1, j1 - j0 + 1, lambda _, walk: np.concatenate([own, own[walk]]))
 
 
 def pocket(name, role, pod, card):

@@ -41,9 +41,7 @@ def apron(who, card, build, worn):
             tacks = [pieces.tack(under.role, [x, waist], under, k, 1) for x in (-CROSSED, CROSSED)]
             side = sheet.p[:face()].reshape(*BIB, 3)[::-1, -1]
             half = np.abs(np.interp(waist + pieces.TACK_HALF, side[:, 1], side[:, 0]))  # the sheet's edge at the end's upper corner: lower it is wider
-            ahead = [soft_tack(under.role, x, waist, sheet) for x in (-half + TACK, half - TACK)]
-            made[entry['na']] = pieces.joined(under.name, [under, *tacks, *ahead])
-            made[entry['na']].ahead = sum(len(e.t) for e in ahead)
+            made[entry['na']] = pieces.joined(under.name, [under, *tacks, *(soft_tack(under.role, x, waist, sheet) for x in (-half + TACK, half - TACK))])
             made[name] = pieces.buckle(name, role, strap.front([0], [waist], 1)[0], np.array([1.0, 0, 0]), strap, k)
     return made
 

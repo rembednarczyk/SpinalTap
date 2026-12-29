@@ -117,21 +117,5 @@
   },
   "podtrzymanie": 0.2,
   "limit_trojkatow": 4800,
-  "zrodlo": "opis z karty Moriego (`postac.ubranie`); liczby kroju: propozycja E3e",
-  "rysunek": [
-    {"widok": "tyl", "rodzaj": "szew", "punkty": [[-1.02, 4.62], [-0.5, 4.5], [0, 4.47], [0.5, 4.5], [1.02, 4.62]]},
-    {"widok": "tyl", "rodzaj": "panel", "punkty": [[0.1, 4.47], [0.1, 3.0]], "oba": true},
-    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[0.95, 3.9], [0.55, 3.55], [0.42, 3.2]], "oba": true},
-    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[0.75, 3.42], [0.45, 3.22], [0.3, 3.02]], "oba": true},
-    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[1.0, 4.3], [0.72, 4.05], [0.5, 4.0]], "oba": true},
-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[1.0, 4.25], [0.72, 3.95], [0.55, 3.9]], "oba": true},
-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[0.98, 3.75], [0.7, 3.35], [0.6, 3.05]], "oba": true},
-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[0.8, 3.3], [0.55, 3.12], [0.4, 3.02]], "oba": true},
-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[1.22, 4.72], [1.3, 5.0], [1.42, 5.22]], "oba": true},
-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[1.62, 4.7], [1.7, 4.95], [1.76, 5.2]], "oba": true},
-    {"widok": "przod", "rodzaj": "zagniecenie", "punkty": [[1.86, 4.75], [1.92, 5.0], [2.02, 5.15]], "oba": true},
-    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[1.22, 4.72], [1.3, 5.0], [1.42, 5.22]], "oba": true},
-    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[1.62, 4.7], [1.7, 4.95], [1.76, 5.2]], "oba": true},
-    {"widok": "tyl", "rodzaj": "zagniecenie", "punkty": [[1.86, 4.75], [1.92, 5.0], [2.02, 5.15]], "oba": true}
-  ]
+  "zrodlo": "opis z karty Moriego (`postac.ubranie`); liczby kroju: propozycja E3e"
 }

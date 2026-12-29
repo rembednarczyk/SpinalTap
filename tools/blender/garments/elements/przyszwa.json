@@ -4,11 +4,11 @@
   "czesc": "stopa",
   "rodzaj": "przyszwa",
   "kroj": {
-    "dlugosc_mm": 270,
+    "dlugosc_mm": 285,
     "pieta_za_kostka_mm": 48,
     "kolumny": 22,
     "kolumn_od_nosa": 6,
-    "nosek_rzad": 5
+    "nosek_rzad": 4
   },
   "luz_mm": 0,
   "brzeg": "cięty",
