@@ -1,0 +1,186 @@
+diff --git a/tools/test-related/src/related.ts b/tools/test-related/src/related.ts
+index 9edf068ca..d2612fbfb 100644
+--- a/tools/test-related/src/related.ts
++++ b/tools/test-related/src/related.ts
+@@ -1,7 +1,7 @@
+ /**
+  * The tests near a change, before a commit (decision of 30.11):
+  *
+- *   pnpm test:related [<file>...] [--list] [--depth 3] [--hub 20] [--max 40] [-- <vitest options>]
++ *   pnpm test:related [<file>...] [--list] [--depth 3] [--hub 20] [--seconds 250 | --max <n>] [-- <vitest options>]
+  *
+  * With no files, the change against `origin/main` and the work tree (`git diff --name-only`). Runs
+  * `vitest run` with the test files within `--depth` import steps of the changed files, past no hub
+@@ -9,19 +9,22 @@
+  * through hubs too (G-1532) and the files that name a changed file other than a source (G-1556,
+  * G-1566), then the tests that watch for a domain event the change emits or redefines and the tests
+  * of its listeners (G-1721), also for the events of the one source that imports a changed module (G-1744),
+- * alone or with its own parts, and of the parts of a source that emits none itself (G-2037), nearest first, at most `--max` and every golden one (G-1533). A value imported through a package's
++ * alone or with its own parts, and of the parts of a source that emits none itself (G-2037), nearest first and the quickest of the
++ * equally near, up to `--seconds` of recorded time (G-2206; `--max`: a count of files instead) and every golden one (G-1533). A value imported through a package's
+  * index counts as an import of the module that declares it, and a test of frozen data (a save fixture)
+  * that imports a changed module runs past `--max` too (G-1854), and so do the tests of the baked tables
+- * (`pnpm map:bake`) whose data the change touches, with a hint to bake them again (G-1862). `--list` only prints them. A
++ * (`pnpm map:bake`) whose data the change touches, with a hint to bake them again (G-1862). The tests that read
++ * a directory of the change or scan the tree (`data/readers.json`, G-1888), the guards the walk reaches and the quick tests past
++ * the hubs run besides (`GATE_DEFAULTS`). `--list` only prints them. A
+  * quick check: the full suite of the packages (`pnpm test:rerun`) and CI still run after it.
+  */
+ import { execFileSync, spawnSync } from "node:child_process";
+ import { BAKE_SCRIPT } from "./bake.ts";
+-import { selectRelated } from "./select.ts";
++import { GATE_DEFAULTS, SELECT_DEFAULTS, selectRelated } from "./select.ts";
+ 
+ // ADR-0122 P11: --help before any work.
+ const HELP = `Testy blisko zmiany przed commitem: pliki testów w zasięgu importów zmienionych plików (decyzja 30.11).
+-Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40] [-- <opcje vitest>]
++Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--seconds 250 | --max <n>] [-- <opcje vitest>]
+ Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów (także plików z
+   rozszerzeniem: .json, .css, .mjs; G-1559) do --depth kroków z pominięciem hubów, a nazwa importowana przez wejście
+   pakietu (@seki/core, ../src) jak import modułu, który ją deklaruje (test biorący z wejścia tylko przekazane nazwy pół
+@@ -31,8 +34,11 @@ Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --na
+   albo którego wpis w DomainEvents różni się od bazy, testy z jego nazwą w napisie i testy słuchaczy, krok za importerami
+   (G-1721; zdarzenie w ponad --hub testach pominięte), także zdarzenia jedynego źródła, które importuje zmieniony moduł
+   (G-1744), też wspólnie ze swoimi częściami, a za milczące źródło zdarzenia jego części (G-2037); najbliższe najpierw,
+-  do --max, wszystkie złote, testy danych zamrożonych, które importują zmieniony moduł (G-1854), i testy tablic
+-  pnpm map:bake (ze skryptu) przy zmianie ich danych: kafla, .generated.ts lub pliku pomocnika testu (G-1862).
++  a z równie bliskich najszybsze, do --seconds zapisanego czasu (tools/test-time/data/file-times.json; G-2206).
++  Poza tym limitem: testy zmienione, złote, danych zamrożonych, które importują zmieniony moduł (G-1854), i tablic
++  pnpm map:bake (ze skryptu) przy zmianie ich danych: kafla, .generated.ts lub pliku pomocnika testu (G-1862); testy,
++  które czytają katalog zmiany albo całe drzewo, i strażnicy, do których graf dochodzi (data/readers.json; G-1888);
++  za hubami testy do 0,3 s, razem do 30 s. --max <n> liczy pliki zamiast czasu, bez czytających katalog i tych za hubami.
+ Wyjście: lista wybranych testów (przy testach tablic wskazówka pnpm map:bake), potem vitest run (--list: tylko lista).
+ Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.`;
+ if (process.argv.includes("--help")) {
+@@ -55,7 +61,8 @@ const list = args.includes("--list");
+ if (list) args.splice(args.indexOf("--list"), 1);
+ const depth = option("--depth", 3);
+ const hub = option("--hub", 20);
+-const max = option("--max", 40);
++const max = option("--max", -1);
++const seconds = option("--seconds", GATE_DEFAULTS.seconds!);
+ 
+ const git = (...a: string[]): string[] =>
+   execFileSync("git", a, { cwd: root, encoding: "utf8" })
+@@ -64,12 +71,12 @@ const git = (...a: string[]): string[] =>
+     .filter(Boolean);
+ 
+ const changed = args.length > 0 ? args : [...git("diff", "--name-only", "origin/main...HEAD"), ...git("diff", "--name-only", "HEAD")];
+-const { code, assets, tests, chosen, hubs, baked } = selectRelated(root, changed, { depth, hub, max });
++const { code, assets, tests, chosen, hubs, baked } = selectRelated(root, changed, max < 0 ? { ...GATE_DEFAULTS, depth, hub, seconds } : { ...SELECT_DEFAULTS, depth, hub, max });
+ if (tests.length === 0) {
+   console.log(`test:related: no test near the ${new Set(changed).size} changed file(s)`);
+   process.exit(0);
+ }
+-console.log(`test:related: ${code.length} changed source file(s), ${assets.length} asset(s), ${tests.length} test file(s)${tests.length > max ? `, ${chosen.length} run (the nearest ${max}, the golden, the frozen and the baked ones)` : ""}`);
++console.log(`test:related: ${code.length} changed source file(s), ${assets.length} asset(s), ${tests.length} test file(s)${tests.length > chosen.length ? `, ${chosen.length} run (${max < 0 ? `the nearest and quickest up to ${seconds} s` : `the nearest ${max}`}, the golden, the frozen and the baked ones)` : ""}`);
+ if (hubs.length > 0) console.log(`  not walked through (hubs): ${hubs.join(", ")}`);
+ for (const t of chosen) console.log(`  ${t}`);
+ if (baked.length > 0) console.log(`zmiana danych mapy: pnpm ${BAKE_SCRIPT} (tablice testów ${baked.map((t) => t.slice(t.lastIndexOf("/") + 1)).join(", ")})`);
+diff --git a/tools/test-related/src/select.ts b/tools/test-related/src/select.ts
+index 0f8455564..41b21f024 100644
+--- a/tools/test-related/src/select.ts
++++ b/tools/test-related/src/select.ts
+@@ -1,26 +1,35 @@
+ /**
+- * The choice of `pnpm test:related` as a function, for the tools that run tests of a file of their
+- * own (`pnpm mutate` on a mutation without `testy`, ADR-0122 P21): the test files near `changed` in
+- * the checkout `root` (its tracked `packages` and `tools` sources), nearest first, at most `max` and
+- * the golden tests the change reaches.
++ * The choice of `pnpm test:related` as a function: the test files near `changed` in the checkout `root`
++ * (its tracked `packages` and `tools` sources), nearest first. The gate takes them by time, with the
++ * tests that read a directory (`GATE_DEFAULTS`, G-2206, G-1888); the tools that run tests of a file of
++ * their own (`pnpm mutate` on a mutation without `testy`, ADR-0122 P21) at most `max` and the golden
++ * tests the change reaches.
+  */
+ import { execFileSync } from "node:child_process";
+ import { existsSync, readFileSync } from "node:fs";
+ import { join } from "node:path";
+ import { bakeTests, bakedTests, rootScripts } from "./bake.ts";
++import { reachedTests, secondsOf, withinSeconds } from "./budget.ts";
+ import { EVENTS_FILE, changedEvents, emittedEvents, eventDependents } from "./events.ts";
+ import { namedImporters } from "./names.ts";
+ import { assetReaders, farTests, goldenTests, importers, isAsset, isFrozen, isGolden, isPartOf, isTest, ownerOf, relatedTests, standInsOf } from "./graph.ts";
++import { readersOf, readingTests } from "./readers.ts";
+ 
+ export interface SelectOptions {
+   readonly depth: number;
+   readonly hub: number;
+   readonly max: number;
++  /** The seconds of recorded time the rest takes instead of `max` files; also turns on the tests of `readers.json` and the quick ones past the hubs. */
++  readonly seconds?: number;
+   /** The branch the change is against: a changed `DomainEvents` entry is one that differs from its merge base. */
+   readonly base?: string;
+ }
+ 
+ export const SELECT_DEFAULTS: SelectOptions = { depth: 3, hub: 20, max: 40 };
++/** The gate's choice: 40 nearest files took 400 s of recorded time on average, a half of it the changed and the golden ones. */
++export const GATE_DEFAULTS: SelectOptions = { ...SELECT_DEFAULTS, seconds: 250 };
++/** A test past the hubs runs when it takes at most `each` s, the quickest first, up to `all` s together: a save's frozen fixture takes 0.1 s. */
++export const QUICK = { each: 0.3, all: 30 };
+ 
+ /** `file` at the merge base of `base` and HEAD: null when it is not there, undefined when there is no base. */
+ const atBase = (root: string, base: string, file: string): string | null | undefined => {
+@@ -63,14 +72,33 @@ export interface Selection {
+   readonly assets: readonly string[];
+   /** Every test file near them, nearest first. */
+   readonly tests: readonly string[];
+-  /** The first `max` of `tests` that are not golden and every golden one: what is run. */
++  /** What is run: every golden, frozen and baked test of `tests` and the first `max` of the rest, or the gate's choice by time. */
+   readonly chosen: readonly string[];
+   /** The hubs the walk did not pass through. */
+   readonly hubs: readonly string[];
+   /** The tests of the baked tables (`pnpm map:bake`) the change's map data reaches, all of them in `chosen` (G-1862). */
+   readonly baked: readonly string[];
++  /** The tests of `chosen` that read a directory of the change (`readers.json`); none in a choice by count. */
++  readonly reading: readonly string[];
+ }
+ 
++/**
++ * The gate's choice (`seconds`): the changed tests, those that always run (`must`), those that read a changed directory,
++ * the guards the walk reached, the rest by time (`withinSeconds`), and the quick ones that reach the change past the hubs.
++ */
++const byTime = (root: string, changed: readonly string[], near: ReadonlyMap<string, number>, reached: ReadonlyMap<string, number>, must: ReadonlySet<string>, seconds: number) => {
++  const time = secondsOf(root);
++  if (time === null) return null;
++  const readers = readersOf(root);
++  const reading = readingTests(root, readers, changed);
++  const sure = new Set([...must, ...reading, ...readers.guards.filter((t) => near.has(t)), ...[...near].filter(([, d]) => d === 0).map(([t]) => t)]);
++  const rest = withinSeconds(new Map([...near].filter(([t]) => !sure.has(t))), time, seconds);
++  const taken = new Set([...sure, ...rest]);
++  // The quickest first whatever the steps: past a hub a step says little.
++  const quick = withinSeconds(new Map([...reached].filter(([t]) => !taken.has(t) && time(t) <= QUICK.each).map(([t]) => [t, 0])), time, QUICK.all);
++  return { reading, chosen: new Set([...taken, ...quick]) };
++};
++
+ export const selectRelated = (root: string, changed: readonly string[], o: SelectOptions = SELECT_DEFAULTS): Selection => {
+   // The index names a tracked file the change removed from the working tree too (G-1733): it is gone.
+   const files = execFileSync("git", ["ls-files", "packages", "tools"], { cwd: root, encoding: "utf8", maxBuffer: 64 << 20 })
+@@ -89,7 +117,10 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
+   const assets = [...new Set(changed.filter(isAsset))];
+   const readers = assetReaders(sources, assets);
+   const start = [...new Set([...code, ...readers])];
+-  if (start.length === 0) return { code, assets, tests: [], chosen: [], hubs: [], baked: [] };
++  if (start.length === 0) {
++    const reading = o.seconds === undefined ? [] : readingTests(root, readersOf(root), changed);
++    return { code, assets, tests: reading, chosen: reading, hubs: [], baked: [], reading };
++  }
+   // Before the edges by name: a table's data is what its test's own imports reach.
+   const baked = new Set(bakedTests(rev, sources, bakeTests(rootScripts(root)), changed).tests);
+   // A changed module reaches the files that take its names through a package's index (G-1854: m1-loop,
+@@ -152,7 +183,13 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
+   const frozen = new Set(tests.filter((t) => (near.tests.get(t) ?? Infinity) <= 1 && isFrozen(t, sources.get(t) ?? "", files)));
+   // The limit caps only the rest: a hub like the core's index has more tests of rank 1 than it (G-1533),
+   // and a baked table goes stale by data the walk does not see as near (G-1862).
++  const must = new Set(tests.filter((t) => golden.has(t) || frozen.has(t) || baked.has(t)));
++  const gate = o.seconds === undefined ? null : byTime(root, changed, new Map(tests.map((t) => [t, near.tests.get(t)!])), reachedTests(rev, start), must, o.seconds);
++  if (gate !== null) {
++    const all = [...new Set([...tests, ...[...gate.chosen].sort()])];
++    return { code, assets, tests: all, chosen: all.filter((t) => gate.chosen.has(t)), hubs, baked: [...baked].sort(), reading: gate.reading };
++  }
+   let rest = 0;
+-  const chosen = tests.filter((t) => golden.has(t) || frozen.has(t) || baked.has(t) || rest++ < o.max);
+-  return { code, assets, tests, chosen, hubs, baked: [...baked].sort() };
++  const chosen = tests.filter((t) => must.has(t) || rest++ < o.max);
++  return { code, assets, tests, chosen, hubs, baked: [...baked].sort(), reading: [] };
+ };

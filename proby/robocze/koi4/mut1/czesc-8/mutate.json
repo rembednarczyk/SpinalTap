@@ -1,0 +1,294 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8a44b079183729e714c32f8c975ad2a3d99fe8fc",
+ "baseline": {
+  "files": 10,
+  "tests": 194,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "światło okien Koi od nowa za drzwiami",
+   "file": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 110,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the bar's front as the city draws it lights the street from the windows where they are drawn, counted on past the door with the aquarium as with the fronts of 2077: AssertionError: expected [ [ { x: 305.7, …(8) }, …(7) ], …(3) ] to deeply equal [ [ { x: 305.7, …(8) }, …(7) ], …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "5ed412d1a239f80b"
+  },
+  {
+   "name": "światło tablicy Koi nie opuszczone",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 110,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game keeps the pink pool on the paving before the bar as it was under the old plate, in the player's game and in the full look alike; the clinic's light stays by its sign: AssertionError: expected 5.52 to be less than 3.55"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "e25a21dab5b4dba7"
+  },
+  {
+   "name": "koi-sign.ts:75 działanie",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 110,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game lights the street and the wall in the plate's colour and place, 0.55 of it, and 0.15 of the more right by it: AssertionError: expected { position: { x: 315, …(2) }, …(3) } to deeply equal { position: { x: 315, …(2) }, …(3) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "9423f33d01744141"
+  },
+  {
+   "name": "cell-plan.ts:32 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the bar's front as the city draws it has water in the bar's three windows alone, none in the bank's, and a dark frame over the door: okna, high, map-far: AssertionError: one wall at 0.44999999999999996, 2.2: expected [ true, undefined ] to deeply equal [ false, undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "bdf8328c4eebaf81"
+  },
+  {
+   "name": "koi-wall.ts:21 warunek 2",
+   "file": "packages/engine/src/renderer/mapcity/koi-wall.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the wall of the aquarium looks north, straight at the deptak, and is over twenty metres long: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "7fc9d563c1a21484"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Neon Koi (ADR-0143 P4): ściana i okna akwarium, futryna drzwi, jasność w nocy i w dzień, odbicie wody na bruku, ruch i głębia karpi, zegar, tablica banku, szyld z falą: litery, opaski, karp, światło i miejsce, warunki wyglądu, okna na siatce miasta z elewacjami i bez, wysokość światła szyldu",
+  "mutacje": [
+   {
+    "nazwa": "światło okien Koi od nowa za drzwiami",
+    "plik": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+    "tekst": " || (cityLook.rooms && pondHouse(f));",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/light-mark.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "światło tablicy Koi nie opuszczone",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "isKoiSign(view) ? KOI_LIGHT_DOWN : 0",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/light-mark.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "koi-sign.ts:75 działanie",
+    "plik": "packages/engine/src/renderer/koi-sign.ts",
+    "tekst": "    light: { position: { x: at.x, y: at.y - KOI_LIGHT_DOWN, z: at.z + 1.2 }, color: v.color, range: 11, intensity: 0.55, thrown: THROWN },",
+    "zamiana": "    light: { position: { x: at.x, y: at.y + KOI_LIGHT_DOWN, z: at.z + 1.2 }, color: v.color, range: 11, intensity: 0.55, thrown: THROWN },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/light-mark.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/koi-sign.ts:75 - → +",
+     "symbol": "buildKoiSign"
+    }
+   },
+   {
+    "nazwa": "cell-plan.ts:32 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+    "tekst": "planFarBuilding(far, f, (facades && designOf(f) !== null) || (rooms && pondHouse(f)) || (runOn && \"upper\"));",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/light-mark.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/cell-plan.ts:32 planFarBuilding(far, f, (facades && designOf(f) !== null) || (rooms &&… → (usunięte)",
+     "symbol": "planFarSolids"
+    }
+   },
+   {
+    "nazwa": "koi-wall.ts:21 warunek 2",
+    "plik": "packages/engine/src/renderer/mapcity/koi-wall.ts",
+    "tekst": "w.nz > 0.9",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/light-mark.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/koi-wall.ts:21 w.nz > 0.9 → true",
+     "symbol": "pondWall"
+    }
+   }
+  ]
+ }
+}

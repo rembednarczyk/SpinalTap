@@ -1,0 +1,85 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { MELEE_KNOCKDOWN } from "@seki/core";
+import { beforeAll, describe, expect, it } from "vitest";
+import { type AbstractMesh, Vector3 } from "../src/babylon";
+import { startStagger } from "../src/renderer/characters";
+import { noteHit } from "../src/renderer/clips/death-clips";
+import { LYING_LIFTS } from "../src/renderer/clips/lying-lift.generated";
+import { LYING_WAYS, type LyingWay } from "../src/renderer/clips/lying-lift";
+import { armScene } from "./arm-scene";
+
+/*
+ * G-2193: a figure lying dead or knocked out has its skin on the ground: on its face the chest, the thighs and the hands
+ * went 5 to 7 cm into it, knocked out the boots 10, down from a knockdown the back 12, and the thin ones hung 8 over it.
+ * Told on the skinned meshes, but for what hangs by springs of its own (the skirts, the sleeves, the hair).
+ * `LYING_LIFT=write` measures every figure of the manifest and writes `lying-lift.generated.ts`.
+ */
+
+const s = armScene();
+beforeAll(s.warm, 20_000);
+
+type Dressed = Awaited<ReturnType<typeof s.dressed>>;
+const HANGS = /Skirt|Sleeve|Hair|Coat|Tie/;
+/** The lowest point of the skin and the clothes on it (m). */
+const lowest = (d: Dressed): number => {
+  let low = Infinity;
+  const p = new Vector3();
+  for (const m of d.meshes as AbstractMesh[]) {
+    const bones = m.skeleton?.bones;
+    if (!bones || m.metadata?.toonSource?.source?.part === "hair") continue;
+    m.skeleton!.prepare(true);
+    const [at, world, of, share] = [m.getPositionData(true)!, m.computeWorldMatrix(true), m.getVerticesData("matricesIndices")!, m.getVerticesData("matricesWeights")!];
+    for (const i of new Set(m.getIndices()!)) {
+      let most = i * 4;
+      for (let k = most + 1; k < i * 4 + 4; k++) if (share[k]! > share[most]!) most = k;
+      if (HANGS.test(bones[of[most]!]!.name)) continue;
+      low = Math.min(low, Vector3.TransformCoordinatesFromFloatsToRef(at[i * 3]!, at[i * 3 + 1]!, at[i * 3 + 2]!, world, p).y);
+    }
+  }
+  return low;
+};
+
+const HITS = { front: [0.3, false], back: [-0.3, false], head: [0.3, true] } as const;
+/** `cast` lying `way`, once it is still. */
+const lying = async (cast: string, way: LyingWay): Promise<Dressed> => {
+  const d = await s.dressed(cast);
+  s.go(d, {}, 10);
+  if (way === "down") {
+    startStagger(d.rig, MELEE_KNOCKDOWN);
+    s.go(d, {}, 45);
+  } else if (way !== "prone") {
+    const { x, z } = d.rig.root.position;
+    const [ahead, head] = HITS[way];
+    noteHit(d.rig, { x, y: head ? 1.6 : 1.2, z: z + ahead }, head);
+  }
+  s.go(d, { with: { unconscious: true, ...(way === "prone" ? {} : { dead: true }) } }, 80);
+  return d;
+};
+
+describe("the skin of one lying is on the ground (G-2193)", () => {
+  it.each(["mori", "tetsu", "kaito", "kurosawa", "hana", "hina", "mei", "ume", "ganger", "fixer"].flatMap((cast) => LYING_WAYS.map((way) => [cast, way] as const)))("%s, %s", async (cast, way) => {
+    const d = await lying(cast, way);
+    const low = lowest(d);
+    expect(low, "into it").toBeGreaterThan(-0.03);
+    expect(low, "over it").toBeLessThan(0.03);
+    s.leave(d);
+  });
+
+  it.runIf(process.env.LYING_LIFT === "write")("writes the lifts", async () => {
+    const manifest = JSON.parse(readFileSync(fileURLToPath(new URL("../../app/public/models/manifest.json", import.meta.url)), "utf8")) as { cast: object };
+    const rows: string[] = [];
+    for (const cast of ["heroine", "ganger", "fixer", "ripperdoc", ...Object.keys(manifest.cast)]) {
+      const lifts: number[] = [];
+      for (const [i, way] of LYING_WAYS.entries()) {
+        const d = await lying(cast === "heroine" ? "seki" : cast, way);
+        const low = Math.round(lowest(d) * 1000);
+        s.leave(d);
+        lifts.push((LYING_LIFTS[cast]?.[i] ?? 0) + (low < -25 ? -20 - low : low > 25 ? 20 - low : 0));
+      }
+      rows.push(`  ${/^\w+$/.test(cast) ? cast : JSON.stringify(cast)}: [${lifts.join(", ")}],`);
+    }
+    const head = "/** Millimetres each figure of the manifest is raised lying each of `LYING_WAYS`: written by `LYING_LIFT=write pnpm exec vitest run packages/engine/test/lying-skin.test.ts`. */";
+    writeFileSync(fileURLToPath(new URL("../src/renderer/clips/lying-lift.generated.ts", import.meta.url)), `${head}\nexport const LYING_LIFTS: Readonly<Record<string, readonly number[]>> = {\n${rows.join("\n")}\n};\n`);
+  }, 600_000);
+});

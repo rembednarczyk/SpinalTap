@@ -1,0 +1,350 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8a44b079183729e714c32f8c975ad2a3d99fe8fc",
+ "baseline": {
+  "files": 10,
+  "tests": 194,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "okna Koi z daleka od nowa za drzwiami",
+   "file": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the bar's front as the city draws it has water in the bar's three windows alone, none in the bank's, and a dark frame over the door: okna, high, map-far: AssertionError: expected [ +0, +0, +0, +0, +0, +0, +0, …(55) ] to deeply equal [ +0, +0, +0, +0, +0, +0, +0, …(55) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "8d944573afc138f0"
+  },
+  {
+   "name": "światło szyldu ×0,5 opuszczenia",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 120,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game lights the street and the wall in the plate's colour and place, 0.55 of it, and 0.15 of the more right by it: AssertionError: expected { position: { x: 315, …(2) }, …(3) } to deeply equal { position: { x: 315, …(2) }, …(3) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "8554a4c8a203c9d6"
+  },
+  {
+   "name": "RAIL ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 149,
+    "failedFiles": [
+     "packages/engine/test/facade2077.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077.test.ts > the fronts keep off what was there (ADR-0143, P3a) keeps the lace's rhythm: a balcony or a window's guard on every other bay at least: AssertionError: w67499280: expected 1 to be greater than or equal to 3.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "86ae276e71762f78",
+   "auto": {
+    "constant": "RAIL",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "cell-builder.ts:216 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 85,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the bar's front as the city draws it has water in the bar's three windows alone, none in the bank's, and a dark frame over the door: okna, high, map-near: TypeError: Cannot read properties of undefined (reading 'getVerticesData')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "44e6201d8c2d7b85"
+  },
+  {
+   "name": "balcony.ts:64 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 194,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "a64284418185f06c"
+  },
+  {
+   "name": "prop-views.ts:184 warunek",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 120,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game keeps the pink pool on the paving before the bar as it was under the old plate, in the player's game and in the full look alike; the clinic's light stays by its sign: AssertionError: expected 1.38 to be close to 3.4, received difference is 2.02, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "7625933853b09fc7"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Neon Koi (ADR-0143 P4): ściana i okna akwarium, futryna drzwi, jasność w nocy i w dzień, odbicie wody na bruku, ruch i głębia karpi, zegar, tablica banku, szyld z falą: litery, opaski, karp, światło i miejsce, warunki wyglądu, okna na siatce miasta z elewacjami i bez, wysokość światła szyldu",
+  "mutacje": [
+   {
+    "nazwa": "okna Koi z daleka od nowa za drzwiami",
+    "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+    "tekst": "planFarBuilding(far, f, (facades && designOf(f) !== null) || (rooms && pondHouse(f)) ||",
+    "zamiana": "planFarBuilding(far, f, (facades && designOf(f) !== null) ||",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/light-mark.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "światło szyldu ×0,5 opuszczenia",
+    "plik": "packages/engine/src/renderer/koi-sign.ts",
+    "tekst": "KOI_LIGHT_DOWN = 2.02",
+    "zamiana": "KOI_LIGHT_DOWN = 1.01",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/light-mark.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "RAIL ×0,5",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts",
+    "tekst": "const RAIL = 0.95;",
+    "zamiana": "const RAIL = 0.475;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/light-mark.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "auto": {
+     "constant": "RAIL",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "cell-builder.ts:216 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+    "tekst": "planNearFrames(sink, cell.frames, lite, place, obstacles, cell.fronts?.built, neons, rooms);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/light-mark.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/cell-builder.ts:216 planNearFrames(sink, cell.frames, lite, place, obstacles, cell.fronts?… → (usunięte)",
+     "symbol": "CellBuilder"
+    }
+   },
+   {
+    "nazwa": "balcony.ts:64 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts",
+    "tekst": "fr.box(\"balcony\", u0, u1, y + RAIL - 0.06, y + RAIL + 0.04, out - 0.02, colors.light, { from: out - 0.05, faces: \"\" });",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/light-mark.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts:64 fr.box(\"balcony\", u0, u1, y + RAIL - 0.06, y + RAIL + 0.04, out - 0.02… → (usunięte)",
+     "symbol": "balcony"
+    }
+   },
+   {
+    "nazwa": "prop-views.ts:184 warunek",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "            : buildNeon(scene, name, view, at, marksScene(materials.cityLook), isKoiSign(view) ? KOI_LIGHT_DOWN : 0)",
+    "zamiana": "            : buildNeon(scene, name, view, at, marksScene(materials.cityLook), true ? KOI_LIGHT_DOWN : 0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/neon-sign.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/light-mark.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/prop-views.ts:184 isKoiSign(view) → true",
+     "symbol": "PropViews"
+    }
+   }
+  ]
+ }
+}

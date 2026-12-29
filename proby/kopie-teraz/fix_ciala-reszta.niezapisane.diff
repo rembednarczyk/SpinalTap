@@ -1,0 +1,109 @@
+diff --git a/packages/engine/src/renderer/character-models.ts b/packages/engine/src/renderer/character-models.ts
+index a369f3ae1..7490904fd 100644
+--- a/packages/engine/src/renderer/character-models.ts
++++ b/packages/engine/src/renderer/character-models.ts
+@@ -13,6 +13,7 @@ import { type ModelFilesNow, ModelMemory } from "./model-memory";
+ import { skeletonsOf } from "./pose-room";
+ import { HumanoidRetarget, skeletonProblem } from "./model-rig";
+ import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf, childLookOf, variantOf } from "./model-variant";
++import { wearLying } from "./clips/lying-lift";
+ import { wearSoles } from "./soles";
+ import { SheetChains } from "./sheet-chains";
+ import { SkirtSides } from "./skirt-sides";
+@@ -284,6 +285,7 @@ export class CharacterModels {
+     delete rig.chest;
+     delete rig.headY;
+     wearSoles(rig, null);
++    wearLying(rig, null);
+     rig.armsOut = this.builtArms.get(rig) ?? rig.armsOut;
+     if (this.builtMasculine.has(rig)) rig.masculine = this.builtMasculine.get(rig);
+     if (this.builtLeftHold.has(rig)) rig.leftHold = this.builtLeftHold.get(rig) ?? null;
+@@ -398,6 +400,7 @@ export class CharacterModels {
+     rig.hips = retarget.hipHeight;
+     rig.headY = retarget.headHeight;
+     if (bare) fitUpper(rig, { bare, meshes: model.meshes, retarget, look: at.wearing.look, skirt: worn.skirt, shells: worn.shells });
++    wearLying(rig, at.who);
+     // It stands on the model's boots (G-2061), at the size and the build the look gave it.
+     wearSoles(rig, retarget.soles(model.soles));
+     this.builtArms.set(rig, rig.armsOut);
+diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
+index 1090e6234..b660e1e86 100644
+--- a/packages/engine/src/renderer/clips/death-clips.ts
++++ b/packages/engine/src/renderer/clips/death-clips.ts
+@@ -12,6 +12,7 @@ import { legsOnGround } from "./death-feet";
+ import { hipsAt } from "./ground";
+ import { diedDown } from "./knockdown-clips";
+ import { smooth } from "./lay-frame";
++import { type LyingWay, raiseLying } from "./lying-lift";
+ import { RIG_LEG, poseLeg } from "./leg-pose";
+ import { poseArms } from "./pose-lay";
+ import { dropUpper } from "./upper-clips";
+@@ -130,6 +131,8 @@ export const fallClipOf = (rig: CharacterRig): BodyClip | null => {
+   return chosen.get(rig)!.clip;
+ };
+ 
++const wayOf = (clip: BodyClip): LyingWay => (clip === BODY_CLIPS.deathBack ? "back" : clip === BODY_CLIPS.deathHead ? "head" : "front");
++
+ /** The whole figure as `clip` has it `t` seconds in, for its build: nothing of the pose it died in, the feet with the hips. */
+ export const layDeathClip = (rig: CharacterRig, clip: BodyClip, t: number): void => {
+   const f = sampleBody(clip, t, false);
+@@ -141,6 +144,7 @@ export const layDeathClip = (rig: CharacterRig, clip: BodyClip, t: number): void
+   // About the hips, carried as far as the clip carries them.
+   const carry = new Vector3(f.hips.x * share * leg, hipsOver(f.hips.y, stand) - stand, f.hips.z * share * leg);
+   b.position.copyFrom(hip.subtract(hip.applyRotationQuaternion(f.chest)).add(carry));
++  raiseLying(rig, wayOf(clip));
+   rig.head.rotation.copyFrom(f.head.toEulerAngles());
+   const unlean = Quaternion.Inverse(f.chest);
+   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, 1, unlean, 1);
+diff --git a/packages/engine/src/renderer/clips/knockdown-clips.ts b/packages/engine/src/renderer/clips/knockdown-clips.ts
+index 876e7160c..fefc169d4 100644
+--- a/packages/engine/src/renderer/clips/knockdown-clips.ts
++++ b/packages/engine/src/renderer/clips/knockdown-clips.ts
+@@ -7,6 +7,7 @@ import type { BodyFrame } from "./body-sample";
+ import { fightFrame } from "./fist-clips";
+ import { layFrame, mixFrames, smooth, wayOf, wrap, yawFor } from "./lay-frame";
+ import { RIG_LEG } from "./leg-pose";
++import { raiseLying } from "./lying-lift";
+ 
+ /*
+  * Knocked down (ADR-0125 etap 3b): a blow on a fighter a parry stunned lays him on the ground for
+@@ -135,6 +136,7 @@ export const poseKnockdown = (rig: CharacterRig): void => {
+   // In the place of the pose under it: the stance's bent knees have the hips down already.
+   // Dead, nothing sets the body anew each frame (`animateRig` stops at the procedural fall): laid whole, as the death clips do.
+   const dx = layFrame(rig, k.frame, k.w, rig.dying !== null ? "set" : "mix");
++  raiseLying(rig, "down", k.w);
+   looseToes(rig, k.w);
+   if (rig.dying === null) laidX.set(rig, dx);
+ };
+diff --git a/packages/engine/src/renderer/knockout-pose.ts b/packages/engine/src/renderer/knockout-pose.ts
+index 9a859ff05..215baa84a 100644
+--- a/packages/engine/src/renderer/knockout-pose.ts
++++ b/packages/engine/src/renderer/knockout-pose.ts
+@@ -2,6 +2,8 @@ import type { CharacterRig } from "./character-rig";
+ import { crouchOffset } from "./character-animation";
+ import { poseRise, stopRise, unlayTakedown } from "./clips/takedown-clips";
+ import { smooth } from "./character-poses";
++import { raiseLying } from "./clips/lying-lift";
++import { turnToes } from "./toes-up";
+ import { type JointPose, applyPose, blankPose, mixPose } from "./joint-pose";
+ 
+ /**
+@@ -23,6 +25,8 @@ export const KNOCKOUT_HANDOFF = 0.5;
+ const CHEST_DEPTH = 0.06;
+ /** How far the body tips over lying (a little short of flat: the head is turned on its cheek). */
+ const PRONE = 1.5;
++/** Prone, the boots lie along the ground, not on their toes in it (radians off the shin, G-2193). */
++const TOES = -1;
+ /** Torso hanging head down behind the carrier: its axis from the hips, down and back. */
+ const HANG = 2.5;
+ /** Over the shoulder, not through it: the belly rests on top of it. */
+@@ -138,6 +142,9 @@ export const animateKnockout = (rig: CharacterRig, dt: number, unconscious: bool
+     const pose = held && rig.carried > 0 ? mixPose(limpPose(rig, k), overShoulder(rig, held), smooth(rig.carried), CARRY_MIX) : limpPose(rig, k);
+     // The walk gives way within the first half of the fall; the shape of the fall itself is the slump.
+     applyPose(rig, pose, Math.max(smooth(Math.min(1, k / 0.5)), rig.carried));
++    const lies = smooth(k) * (1 - rig.carried);
++    turnToes(rig, TOES * lies, TOES * lies);
++    raiseLying(rig, "prone", lies);
+   }
+   poseRise(rig, unconscious, before);
+ };

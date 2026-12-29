@@ -1,0 +1,2 @@
+cd /home/user/SpinalTap/.claude/worktrees/ciala2; export VITEST_MAX_WORKERS=2
+for i in 1 2 3; do LYING_LIFT=write /home/user/bin/seki-heavy timeout 600 pnpm exec vitest run packages/engine/test/lying-skin.test.ts > /tmp/claude-0/s/999399459739/scratchpad/ciala4/lift$i.log 2>&1; cp packages/engine/src/renderer/clips/lying-lift.generated.ts /tmp/claude-0/s/999399459739/scratchpad/ciala4/lift$i.ts; done; echo KONIEC > /tmp/claude-0/s/999399459739/scratchpad/ciala4/lift.done
