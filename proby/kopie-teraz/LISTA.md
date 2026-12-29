@@ -1,4 +1,4 @@
 - feat/pelny-ruch-szkieletu: cf272d1b06733d8af8468359c96d4fbcd97fc985, worktree ruch, odtworzenie: git fetch <plik> feat/pelny-ruch-szkieletu:feat/pelny-ruch-szkieletu
-- fix/schody-jasne: 034376bf35f1442f4280e61d24b1c75af44505ba, worktree schody, odtworzenie: git fetch <plik> fix/schody-jasne:fix/schody-jasne
-- feat/adr0132-e8s-seki: 01e8d224c89cd3a472b5657a26708b5e502a0366, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
+- fix/schody-jasne: ab00fda81b1cb21dc74413c25ae042e315247f7f, worktree schody, odtworzenie: git fetch <plik> fix/schody-jasne:fix/schody-jasne
+- feat/adr0132-e8s-seki: 1eaaa6b14ebfa8724c99bfba63d8c9eedaee3d85, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
 - feat/adr0143-p3a3-zdobienia: e952c28673de1b9bb93e39ea39790a7cd4aa01a6, worktree zdobienia, odtworzenie: git fetch <plik> feat/adr0143-p3a3-zdobienia:feat/adr0143-p3a3-zdobienia

@@ -1,13 +1,68 @@
-diff --git a/packages/engine/src/renderer/model-holes.ts b/packages/engine/src/renderer/model-holes.ts
-index ce40de26f..0927118cd 100644
---- a/packages/engine/src/renderer/model-holes.ts
-+++ b/packages/engine/src/renderer/model-holes.ts
-@@ -13,7 +13,7 @@ const HOLED: Readonly<Record<string, RegExp>> = {
-   "kaito.vrm": /EyeIris|HairBack|_Body_|_Bottoms_/,
-   "kurosawa.vrm": /EyeIris|HairBack|_Bottoms_/,
-   "mori.vrm": /EyeIris|HairBack|_Onepice_|_Shoes_/,
--  "seki.vrm": /EyeIris|HairBack|_Body_/,
-+  "seki.vrm": /EyeIris|HairBack|_Body_|Eye_Mech/,
- };
+diff --git a/tools/blender/characters/chars/seki/seki-obraz.vrm b/tools/blender/characters/chars/seki/seki-obraz.vrm
+index abe5ebda6..81ec63a70 100644
+Binary files a/tools/blender/characters/chars/seki/seki-obraz.vrm and b/tools/blender/characters/chars/seki/seki-obraz.vrm differ
+diff --git a/tools/blender/characters/seki/facework.py b/tools/blender/characters/seki/facework.py
+index 6e6c11eb1..1e33a3eba 100644
+--- a/tools/blender/characters/seki/facework.py
++++ b/tools/blender/characters/seki/facework.py
+@@ -18,15 +18,22 @@ INSIDE = .50, .46, .46
+ INK, LASH, LIP, LIP_DARK = '#20253a', '#1d1a22', '#d0948a', '#8f5650'
  
- /** Whether a file's cut-out material may have holes; a file not measured always may. */
+ 
+-def narrowed(part):
+-    p = part.p
++def moved(p):
++    """Places through the eye's new shape."""
++    p = p.copy()
+     side = np.where(p[:, 0] < 0, -1., 1.)
+     x, y = np.abs(p[:, 0]) - EYE[0], p[:, 1] - EYE[1]
+     k = 1 - soft(np.hypot(x / 1.5, y), .0135, .028)
+     k = np.where(p[:, 2] < .0, k, 0)
+     p[:, 0], p[:, 1] = side * (EYE[0] + x * (1 + (WIDER - 1) * k)), EYE[1] + y * (1 + (LOWER - 1) * k) + .0035 * k * (x / .02).clip(-1, 1)
+-    for d in part.targets:
+-        d[:, 1] *= 1 + (LOWER - 1) * k
++    return p
++
++
++def narrowed(part):
++    """The lids meet in the new shape where they met in the old one."""
++    now = moved(part.p)
++    part.targets = [moved(part.p + d) - now for d in part.targets]
++    part.p = now
+ 
+ 
+ def still_brows(face):
+@@ -42,6 +49,7 @@ def painted(figure):
+     face, line, iris, white = (figure.part(k) for k in ('Face_00_SKIN', 'Eyeline', 'EyeIris', 'EyeWhite'))
+     for q in (face, line, iris, white):
+         narrowed(q)
++    white.p[:, 2] += .004 * soft(np.abs(white.p[:, 0]), .040, .052)  # behind the closed lid at the outer corner too
+     still_brows(face)
+     c = over.Canvas(line)
+     x, y = np.abs(c.p[:, 0]), c.p[:, 1]
+diff --git a/tools/blender/characters/seki/implants.py b/tools/blender/characters/seki/implants.py
+index 5319ff87d..c30e2eb98 100644
+--- a/tools/blender/characters/seki/implants.py
++++ b/tools/blender/characters/seki/implants.py
+@@ -179,7 +179,7 @@ def made(figure):
+         at, way = on_neck(neck, axis, sign * .031, 1.306, False)
+         stem.append(port(at, way, .0060, .003))
+         # The strip on the cheekbone, down and to the front.
+-        path = np.array([[.0650, 1.4290], [.0620, 1.4195], [.0565, 1.4080], [.0520, 1.4010]])
++        path = np.array([[.0605, 1.4290], [.0578, 1.4195], [.0525, 1.4080], [.0485, 1.4010]])
+         row = []
+         for (x, y), w in zip(path, (.0010, .0024, .0024, .0008)):
+             q = []
+diff --git a/tools/blender/characters/seki/shape.py b/tools/blender/characters/seki/shape.py
+index db439ac2e..b122dc7a7 100644
+--- a/tools/blender/characters/seki/shape.py
++++ b/tools/blender/characters/seki/shape.py
+@@ -107,7 +107,7 @@ def open_nape(jacket, neck):
+     p[:, 2] -= z / r * nearer
+ 
+ 
+-NECK_MORE = {1.20: 1, 1.262: 1.04, 1.285: 1.04, 1.305: 1.08, 1.32: 1.14, 1.335: 1.15, 1.36: 1.12, 1.385: 1.06, 1.405: 1}
++NECK_MORE = {1.20: 1, 1.262: 1.04, 1.285: 1.04, 1.305: 1.03, 1.32: 1.11, 1.335: 1.15, 1.36: 1.12, 1.385: 1.06, 1.405: 1}
+ 
+ 
+ def stronger_neck(skin, neck):
