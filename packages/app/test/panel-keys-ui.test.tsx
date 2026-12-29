@@ -26,10 +26,10 @@ const start = (touch = false): Game => {
 };
 
 /** Each panel up alone in one game, and `ask` asked over it; a frame in between, as in the browser. */
-const overEach = <T,>(game: Game, ask: (panel: PanelId) => T): Partial<Record<PanelId, T>> => {
+const overEach = <T,>(game: Game, ask: (panel: PanelId) => T, panels = PANELS): Partial<Record<PanelId, T>> => {
   const { session } = game;
   const out: Partial<Record<PanelId, T>> = {};
-  for (const panel of PANELS) {
+  for (const panel of panels) {
     run(() => openPanel(session, panel));
     run(() => session.render(0));
     expect(session.inControl, `${panel} is up`).toBe(false);
@@ -45,7 +45,7 @@ const overEach = <T,>(game: Game, ask: (panel: PanelId) => T): Partial<Record<Pa
   return out;
 };
 
-const answers = (of: (panel: PanelId) => boolean): Partial<Record<PanelId, boolean>> => Object.fromEntries(PANELS.map((p) => [p, of(p)]));
+const answers = (of: (panel: PanelId) => boolean, panels = PANELS): Partial<Record<PanelId, boolean>> => Object.fromEntries(panels.map((p) => [p, of(p)]));
 
 beforeAll(buildCity, CITY_BUILD_MS);
 afterEach(unmountGame);
@@ -334,7 +334,9 @@ describe("the arrows and the pad come to what stands beside the windows (G-2182)
     expect(reloads).toEqual(screens);
   });
 
-  it("the card of a paid job: over a talk and on the metro, where A closes it; under a window the arrows are the window's", () => {
+  // A third of the panels a case: over a window the arrows go through every one of its buttons, 80 presses each.
+  it.each([0, 1, 2])("the card of a paid job: over a talk and on the metro, where A closes it; under a window the arrows are the window's (panels %i of 3)", (part) => {
+    const panels = PANELS.filter((_, i) => i % 3 === part);
     const game = start();
     const put = () => run(() => patchUi(game.ui, { debrief: JOB_CARD }));
     const reached = overEach(game, () => {
@@ -342,8 +344,8 @@ describe("the arrows and the pad come to what stands beside the windows (G-2182)
       const there = comes("ArrowDown", next);
       if (there) pad("Enter");
       return there && game.ui.getState().debrief === null;
-    });
-    expect(reached).toEqual(answers((p) => p === "dialogue" || p === "ride"));
+    }, panels);
+    expect(reached).toEqual(answers((p) => p === "dialogue" || p === "ride", panels));
   });
 
   it("with the controls hers the arrows walk her: neither the card nor the notice takes the focus", () => {
