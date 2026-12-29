@@ -259,6 +259,8 @@ describe("the sign in the game", () => {
     for (const look of [undefined, { ...FULL!, rooms: false }]) {
       const plain = hung(look);
       expect([plain.metal, plain.tubes, plain.board !== null]).toEqual([null, null, true]);
+      // The plate too says that it is a light where the painted ink is on, and there alone.
+      expect(!!plain.scene.getMaterialByName("e7-mat")!.pluginManager?.getPlugin("LightMark")).toBe(look !== undefined);
     }
   });
 
@@ -295,19 +297,20 @@ describe("the sign in the game", () => {
     expect(p[2]).toBeCloseTo(own[2]!, 5);
   });
 
-  it("lights the street and the wall in the plate's colour and place, 0.55 of it, and 0.15 of the more right by it", () => {
+  it("lights the street in the plate's colour as strongly as a plate, from where the old one hung, and the wall right by it with 0.15 of a plate's", () => {
     const r = nullRenderer({ look: FULL });
     const { stage, materials } = r as unknown as { stage: Stage; materials: never };
     const at = new Vector3(prop.center.x, prop.center.y, prop.center.z);
     const sign = buildKoiSign(stage.scene, materials, "sign", plate, at);
-    const { thrown, ...light } = sign.light!;
+    const { close, ...light } = sign.light!;
     expect(light).toEqual(buildNeon(stage.scene, "plate", plate, at, false, 2.02).light);
     const [own, whole] = [propSources(plate, sign.light!, at), propSources(plate, light, at)];
     expect(whole.length).toBeGreaterThan(5);
-    own.forEach((s, i) => expect({ ...s, power: s.power / whole[i]!.power }).toEqual({ ...whole[i]!, power: expect.closeTo(s.reach < 5 ? 0.15 : 0.55, 6) }));
-    expect(thrown).toBeDefined();
-    // The board's own light stays by the board, over and under its middle alike, wherever its point light hangs.
-    expect([Math.min, Math.max].map((of) => of(...own.map((s) => s.y))).reduce((a, b) => a + b) / 2).toBeCloseTo(at.y, 6);
+    own.forEach((s, i) => expect({ ...s, power: s.power / whole[i]!.power }).toEqual({ ...whole[i]!, power: expect.closeTo(s.reach < 5 ? 0.15 : 1, 6) }));
+    expect(close).toBeDefined();
+    // The street's sources as low as the point light, 2.02 m under the plate; the wall's by the plate itself.
+    const middle = (street: boolean) => [Math.min, Math.max].map((of) => of(...own.filter((s) => s.reach > 5 === street).map((s) => s.y))).reduce((a, b) => a + b) / 2;
+    expect([middle(true), middle(false)]).toEqual([expect.closeTo(at.y - 2.02, 6), expect.closeTo(at.y, 6)]);
     expect(sign.glowing.map((m) => m.name)).toEqual(["sign-tubes"]);
   });
 

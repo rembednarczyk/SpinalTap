@@ -35,4 +35,12 @@ describe("a neon sign with a label (G-979)", () => {
     expect(plane.material!.backFaceCulling).toBe(false);
     expect(plane.getTotalVertices()).toBe(4);
   });
+
+  it("has its light 1.2 m before its face, whichever way it looks, as high as its middle or as far under it as asked", () => {
+    const light = (facing: "x+" | "x-" | "z+" | "z-", down?: number) => {
+      const { x, y, z } = buildNeon(scene, "lit", { kind: "neon", size: { x: 0.1, y: 1, z: 2 }, color: "#b46cff", facing }, new Vector3(10, 3, 20), false, down).light!.position;
+      return [x, y, z].map((v) => Math.round(v * 1e6) / 1e6);
+    };
+    expect([light("x+"), light("x-"), light("z+"), light("z-", 2)]).toEqual([[11.2, 3, 20], [8.8, 3, 20], [10, 3, 21.2], [10, 1, 18.8]]);
+  });
 });

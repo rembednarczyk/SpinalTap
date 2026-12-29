@@ -1049,31 +1049,17 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "światło na ulicę ×0,5",
-   "plik": "packages/engine/src/renderer/koi-sign.ts",
-   "tekst": "board: 0.55",
-   "zamiana": "board: 0.275",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "światło na ulicę ×3",
-   "plik": "packages/engine/src/renderer/koi-sign.ts",
-   "tekst": "board: 0.55",
-   "zamiana": "board: 1.65",
-   "oczekiwanie": "pada"
-  },
-  {
    "nazwa": "światło przy ścianie ×0,5",
    "plik": "packages/engine/src/renderer/koi-sign.ts",
-   "tekst": "close: 0.15",
-   "zamiana": "close: 0.075",
+   "tekst": "CLOSE = 0.15",
+   "zamiana": "CLOSE = 0.075",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "światło przy ścianie ×3",
    "plik": "packages/engine/src/renderer/koi-sign.ts",
-   "tekst": "close: 0.15",
-   "zamiana": "close: 0.45",
+   "tekst": "CLOSE = 0.15",
+   "zamiana": "CLOSE = 0.45",
    "oczekiwanie": "pada"
   },
   {
@@ -1107,29 +1093,22 @@
   {
    "nazwa": "światło szyldu bez udziału",
    "plik": "packages/engine/src/renderer/koi-sign.ts",
-   "tekst": ", thrown: THROWN",
+   "tekst": ", close: CLOSE",
    "zamiana": "",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "udział światła ulicy pominięty",
-   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
-   "tekst": "power * (light.thrown?.board ?? 1)",
-   "zamiana": "power",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "udział światła przy ścianie pominięty",
    "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
-   "tekst": "P.close.own * (light.thrown?.close ?? 1)",
+   "tekst": "P.close.own * (light.close ?? 1)",
    "zamiana": "P.close.own",
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "zwykła tablica bez światła",
+   "nazwa": "zwykła tablica bez światła przy ścianie",
    "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
-   "tekst": "light.thrown?.board ?? 1",
-   "zamiana": "light.thrown?.board ?? 0",
+   "tekst": "light.close ?? 1",
+   "zamiana": "light.close ?? 0",
    "oczekiwanie": "pada"
   },
   {
@@ -1245,10 +1224,10 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "blask tablicy schodzi za światłem punktowym",
+   "nazwa": "światło na ścianie przy szyldzie schodzi za punktowym",
    "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
-   "tekst": "y: at.y + up, z: at.z + n[2] * S.out",
-   "zamiana": "y: y + up, z: at.z + n[2] * S.out",
+   "tekst": "{ ...board, y: at.y + up, power",
+   "zamiana": "{ ...board, power",
    "oczekiwanie": "pada"
   },
   {
@@ -1259,6 +1238,66 @@
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło ulicy z powrotem przy szyldzie",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "y: y + up, z: at.z + n[2] * S.out",
+   "zamiana": "y: at.y + up, z: at.z + n[2] * S.out",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "balkon na telefonie bez poręczy",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts",
+   "tekst": "fr.box(\"balcony\", u0, u1, y + RAIL - 0.06, y + RAIL + 0.04, out - 0.02, colors.light, { from: out - 0.05, faces: \"\" });",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade2077.test.ts"
+   ]
+  },
+  {
+   "nazwa": "poręcz balkonu na telefonie od początku ściany",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts",
+   "tekst": "fr.box(\"balcony\", u0, u1, y + RAIL - 0.06, y + RAIL + 0.04, out - 0.02, colors.light, { from: out - 0.05, faces: \"\" });",
+   "zamiana": "fr.box(\"balcony\", 0, u1, y + RAIL - 0.06, y + RAIL + 0.04, out - 0.02, colors.light, { from: out - 0.05, faces: \"\" });",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade2077.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tablica nie mówi, że jest światłem",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "view, at, marksScene(materials.cityLook), isKoi",
+   "zamiana": "view, at, false, isKoi",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło tablicy za ścianą",
+   "plik": "packages/engine/src/renderer/props.ts",
+   "tekst": "x: at.x + out.x * 1.2, y: at.y - lightDown",
+   "zamiana": "x: at.x - out.x * 1.2, y: at.y - lightDown",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło tablicy bliżej ściany",
+   "plik": "packages/engine/src/renderer/props.ts",
+   "tekst": "x: at.x + out.x * 1.2, y: at.y - lightDown",
+   "zamiana": "x: at.x + out.x / 1.2, y: at.y - lightDown",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/koi-sign.test.ts"
    ]
   }
  ]
