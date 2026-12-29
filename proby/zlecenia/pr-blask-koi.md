@@ -17,7 +17,7 @@ fix(engine): blask karpia Neon Koi i lista warstwy blasku (G-2244, G-2245, G-224
 - Zdjęcia przed i po (`S/blask-zdj2/arkusz.png`): w barze znika sam obrys karpia; z deptaka karp jest taki sam.
 
 **Nie sprawdzono**
-- Pełne e2e i pełne testy pakietów (CI), prawdziwy telefon, wspólny bieg z #2198.
+- Prawdziwy telefon. Pełne testy pakietów i e2e idą w CI na wersji ze scalonym #2198 (wynik w zakładce Checks).
 - Skok zegara tylko w teście jednostkowym, bez filmu.
 
 Naprawia: G-2244, G-2245, G-2246

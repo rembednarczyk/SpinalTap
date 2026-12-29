@@ -5,4 +5,4 @@ for a in sys.argv[1:]:
     def d(q,n):
         if len(q)<20:return print(f,b,n,'brak')
         m=np.median(q,0)/255;h=colorsys.rgb_to_hsv(*m);print(f,b,n,len(q),(m*255).astype(int).tolist(),'odcień %d nas %.2f jasn %.0f'%(h[0]*360,h[1],255*(m@[.3,.59,.11])))
-    d(p,'całość');r=p[p[:,0]>p[:,2].astype(int)+3];d(r,'cieplejsze (r>b)')
+    d(p,'całość');r=p[p[:,0]>p[:,2].astype(int)+int(__import__("os").environ.get("M","3"))];d(r,'cieplejsze (r>b)')

@@ -14,12 +14,11 @@ Część G-2249
 | | przed | po |
 |---|---|---|
 | marsz, najdłuższa klatka | 176 ms | 100 ms |
-| marsz, mediana | 14,0 ms | 13,1 ms |
 | jazda, najdłuższa | 419 ms | 507 ms |
 | jazda, średnia 10 najdłuższych | 199 ms | 148 ms |
 | pliki tekstur w karcie | 231,2 MiB | 197,9 MiB |
 | UV mebli | 57,5 MB | 29,7 MB |
 
-**Cel 30% spełnia marsz, jazda nie:** jej najdłuższą klatkę daje budowa wnętrza Alchemii za jednym razem i odśmiecanie, osobna sprawa. Mediany biegów różnią się o ok. 10-20%, więc progu 2% nie da się nimi potwierdzić; sama kolejka kosztuje 4 µs na obraz.
+**Cel 30% spełnia marsz, jazda nie:** jej najdłuższą klatkę daje budowa wnętrza Alchemii za jednym razem i odśmiecanie, osobna sprawa. Mediana marszu 14,0 → 13,1 ms, ale biegi różnią się o 10-20%, więc progu 2% nie potwierdzają.
 
-**Dowód.** Testy postaci, tekstur i mebli padają bez zmiany; 53 mutacje z 53 wykryte (`S/klatki/mut2-*`). Menu: szybkie otwieranie i utrata kontekstu obejrzane. `loop-and-render` czeka teraz na dalekie postacie, bo wchodzą po jednej. Złote hashe bez zmian.
+**Dowód.** Testy postaci, tekstur i mebli padają bez zmiany; 53 mutacje z 53 wykryte (`S/klatki/mut2-*`). Menu obejrzane, też po utracie kontekstu. `loop-and-render` czeka na dalekie postacie. Złote hashe bez zmian. Zdjęć ulic przed i po nie porównano.
