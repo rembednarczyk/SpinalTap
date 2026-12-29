@@ -1,4 +1,5 @@
 import { type AbstractMesh, type Mesh, type Skeleton, Vector3, VertexBuffer } from "../babylon";
+import { filedOf } from "./filed-mesh";
 import { toonSourceOf } from "./model-library";
 import { armBoneOf } from "./model-rig";
 
@@ -92,31 +93,46 @@ export const hideSkinUnder = (meshes: readonly AbstractMesh[]): void => {
   }
 };
 
-/** Cloth nearer than this over the back's skin lies on it (m): of a wide hood the neck stays, one looks in there. */
+/** Cloth nearer than this over the skin lies on it (m): of a wide hood the neck stays, one looks in there. */
 const LIES = 0.04;
-/** The skin of the back is drawn so far from where no cloth lies on it (m). */
+/** ... and of trousers so near: round the crotch they are 5 to 9 cm off it. */
+const OFF = 0.1;
+/** The skin is drawn so far from where no cloth lies on it (m). */
 const EDGE = 0.035;
 /** Skin with so much of its weight on these is a limb's, not the back's: a skirt is lifted off the thighs, a sleeve is wide. */
 const LIMB = /_[LR]_((Upper|Lower)(Leg|Arm)|Foot|ToeBase|Hand)$/;
 const LIMBS = 0.2;
+/** The two of a leg: where both have as much of the skin it is a knee's. */
+const LEG = [/_[LR]_UpperLeg$/, /_[LR]_LowerLeg$/] as const;
 /** The cloth is told in slices this high (m). */
 const SLICE = 0.02;
 
-const backDone = new WeakSet<object>();
+/** How much of a corner of the skin goes with the bones `of`. */
+type Share = (v: number, of: RegExp) => number;
+/** Which of a part's skin is not drawn. */
+interface Hiding {
+  readonly part: "torso" | "legs";
+  /** The files' own geometry done. */
+  readonly done: WeakSet<object>;
+  /** Cloth nearer than this over the skin covers it (m). */
+  readonly within: number;
+  /** Of the skin (`all`) and what is `covered` of it, what goes; null: nothing does. */
+  readonly hides: (covered: ReadonlySet<number>, all: ReadonlySet<number>, share: Share) => ((v: number) => boolean) | null;
+}
 
-/** Leaves the skin of the back out of the file's own geometry where the top lies on it, once: bent and turned by a gait's clip it came out at the collarbone. */
-export const hideSkinOfBack = (meshes: readonly AbstractMesh[]): void => {
+/** Leaves the skin out of the file's own geometry where the part of it, as the file has it, is over it and `hides` tells to, but for its edge; once. */
+const hideSkinLaidOn = (meshes: readonly AbstractMesh[], { part, done: known, within, hides }: Hiding): void => {
   const partOf = (m: AbstractMesh) => toonSourceOf(m)?.source.part;
   const cloth = new Map<number, Triangle[]>();
   for (const m of meshes) {
-    const [pos, ix] = partOf(m) === "torso" && m.skeleton ? [m.getVerticesData(VertexBuffer.PositionKind), m.getIndices()] : [];
+    const [pos, ix] = partOf(m) === part && m.skeleton ? [filedOf(m).at, filedOf(m).triangles] : [];
     if (!pos || !ix) continue;
     for (let i = 0; i < ix.length; i += 3) {
       const [a, b, c] = [at(pos, ix[i]!), at(pos, ix[i + 1]!), at(pos, ix[i + 2]!)];
       const [lo, hi] = [Math.min(a.y, b.y, c.y), Math.max(a.y, b.y, c.y)];
       const t: Triangle = { a, ab: b.subtractInPlace(a), ac: c.subtractInPlace(a), reach: Math.max(b.lengthSquared(), c.lengthSquared()) };
-      // Every slice a line of `LIES` may start in to meet it.
-      for (let s = Math.floor((lo - LIES) / SLICE); s <= Math.floor((hi + LIES) / SLICE); s++) {
+      // Every slice a line of `within` may start in to meet it.
+      for (let s = Math.floor((lo - within) / SLICE); s <= Math.floor((hi + within) / SLICE); s++) {
         const slice = cloth.get(s);
         if (slice) slice.push(t);
         else cloth.set(s, [t]);
@@ -125,21 +141,38 @@ export const hideSkinOfBack = (meshes: readonly AbstractMesh[]): void => {
   }
   for (const m of meshes) {
     const geometry = (m as Mesh).geometry;
-    if (!geometry || !m.skeleton || partOf(m) !== "skin" || backDone.has(geometry)) continue;
+    if (!geometry || !m.skeleton || partOf(m) !== "skin" || known.has(geometry)) continue;
     const [pos, out, bones, weights, ix] = [m.getVerticesData(VertexBuffer.PositionKind), m.getVerticesData(VertexBuffer.NormalKind), m.getVerticesData(VertexBuffer.MatricesIndicesKind), m.getVerticesData(VertexBuffer.MatricesWeightsKind), m.getIndices()];
     if (!pos || !out || !bones || !weights || !ix) continue;
-    backDone.add(geometry);
-    const limb = m.skeleton.bones.map((b) => LIMB.test(b.name));
-    const [bare, under] = [[] as Vector3[], [] as (readonly [number, Vector3])[]];
-    for (const v of new Set(ix)) {
-      const [from, way] = [at(pos, v), at(out, v)];
-      const lies = cloth.get(Math.floor(from.y / SLICE))?.some((t) => covers(t, from, way, LIES));
-      if (!lies) bare.push(from);
-      else if ([0, 1, 2, 3].reduce((sum, k) => sum + (limb[bones[v * 4 + k]!] ? weights[v * 4 + k]! : 0), 0) < LIMBS) under.push([v, from]);
-    }
-    const hidden = new Set(under.flatMap(([v, p]) => (bare.some((b) => Vector3.DistanceSquared(b, p) < EDGE * EDGE) ? [] : [v])));
+    known.add(geometry);
+    const names = m.skeleton.bones.map((b) => b.name);
+    const share: Share = (v, of) => [0, 1, 2, 3].reduce((sum, k) => sum + (of.test(names[bones[v * 4 + k]!]!) ? weights[v * 4 + k]! : 0), 0);
+    const all = new Set(ix);
+    const covered = new Set([...all].filter((v) => cloth.get(Math.floor(pos[v * 3 + 1]! / SLICE))?.some((t) => covers(t, at(pos, v), at(out, v), within))));
+    const hidden = hides(covered, all, share);
+    if (!hidden) continue;
+    const bare = [...all].filter((v) => !covered.has(v)).map((v) => at(pos, v));
+    const gone = new Set([...covered].filter((v) => hidden(v) && !bare.some((b) => Vector3.DistanceSquared(b, at(pos, v)) < EDGE * EDGE)));
     const left: number[] = [];
-    for (let i = 0; i < ix.length; i += 3) if (![0, 1, 2].every((k) => hidden.has(ix[i + k]!))) left.push(ix[i]!, ix[i + 1]!, ix[i + 2]!);
+    for (let i = 0; i < ix.length; i += 3) if (![0, 1, 2].every((k) => gone.has(ix[i + k]!))) left.push(ix[i]!, ix[i + 1]!, ix[i + 2]!);
     if (left.length > 0 && left.length < ix.length) (m as Mesh).setIndices(left, m.getTotalVertices());
   }
 };
+
+const [backDone, legsDone] = [new WeakSet<object>(), new WeakSet<object>()];
+
+/** The skin of the back where the top lies on it: bent and turned by a gait's clip it came out at the collarbone. */
+export const hideSkinOfBack = (meshes: readonly AbstractMesh[]): void => hideSkinLaidOn(meshes, { part: "torso", done: backDone, within: LIES, hides: (_covered, _all, share) => (v) => share(v, LIMB) < LIMBS });
+
+/**
+ * The legs in trousers: bent in a kick, a kneel or lying, the skin came out through the cloth at the knees and the thighs,
+ * orange on the dark (G-2238, G-2020). A skirt or shorts, which leave the knees bare, hide none: they are lifted off the thighs.
+ */
+export const hideSkinOfLegs = (meshes: readonly AbstractMesh[]): void =>
+  hideSkinLaidOn(meshes, {
+    part: "legs", done: legsDone, within: OFF,
+    hides: (covered, all, share) => {
+      const knees = [...all].filter((v) => LEG.every((of) => share(v, of) >= LIMBS));
+      return knees.length > 0 && knees.every((v) => covered.has(v)) ? (v) => LEG.some((of) => share(v, of) >= LIMBS) : null;
+    },
+  });

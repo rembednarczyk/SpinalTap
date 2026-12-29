@@ -12,7 +12,7 @@ import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
 import { type HumanoidRetarget, armBoneOf, isHeadBone } from "./model-rig";
 import { toonSourceOf } from "./model-library";
 import type { ModelVariant } from "./model-variant";
-import { hideSkinOfBack, hideSkinUnder } from "./skin-under";
+import { hideSkinOfBack, hideSkinOfLegs, hideSkinUnder } from "./skin-under";
 import { SkirtCloth } from "./skirt-cloth";
 import { hideSkinUnderTucked, tuckUnderTop } from "./cloth-under";
 import { DentRows, type Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf, topOf } from "./cloth-room";
@@ -175,6 +175,7 @@ export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null =
   hideSkinUnderTucked(meshes);
   hideSkinUnder(meshes);
   hideSkinOfBack(meshes);
+  hideSkinOfLegs(meshes);
   return read;
 };
 
