@@ -15,10 +15,12 @@ import { rotationOf } from "./pose-lay";
 
 /** So much of the weight and the hand is all down (0..1). */
 const DOWN_BY = 0.6;
-/** A hand comes down and lets go so fast (of its weight a second), the body goes down for it and comes back so fast, and the elbow goes round so fast (radians a second). */
-const [EASES, BACK, ROUND] = [5, 2.6, 5];
+/** A hand comes down so fast (of its weight a second) and lets go so fast, the body goes down for it and comes back so fast, and the elbow goes round so fast (radians a second). */
+const [EASES, LETS, BACK, ROUND] = [5, 4, 2.6, 5];
 /** The deepest the hips sink, and how high the knees and the hips stay (m). */
 const [SINK, KNEE, HIP] = [0.12, 0.08, 0.165];
+/** With the back level a hand comes down so far in to between the shoulders (of the way): her shorter arms reach it there the whole time. */
+const IN = 0.18;
 /** How far each of `EXTRA` goes with a bow: the pelvis and the neck stay, the collar bones go with the upper chest. */
 const BOWS = [0, 0.4, 0.7, 1, 0, 1, 1] as const;
 /** The furthest bow with the back level and sitting up (radians), the one tried to see how fast the shoulders come down, the least they do for it (m a radian), and how often it is gone over. */
@@ -54,6 +56,9 @@ const settle = ({ turns }: FullShown, side: 0 | 1, w: number): void => {
   if (angle > SHRUG) turns[UPPER]!.multiplyToRef(Quaternion.Slerp(Quaternion.Identity(), own, 1 + (SHRUG / angle - 1) * w), at);
 };
 
+/** How far the back is up (0 level .. 1 sitting). */
+const uprightOf = (rig: CharacterRig, { turns }: FullShown): number => smooth((Vector3.Up().applyRotationQuaternion(rotationOf(rig.body).multiply(turns[UPPER]!)).y - 0.3) / 0.4);
+
 /** The body down to the hands, `ready` of the way for each; how much too short each arm is after all it can do (m). */
 const reachDown = (rig: CharacterRig, shown: FullShown, body: FullBody, arms: readonly Leaning[], ready: readonly number[]): number[] => {
   const shoulder = (side: 0 | 1): Vector3 => handAt(rig, side, shoulderJoint(rig, body, side)).shoulder;
@@ -68,8 +73,7 @@ const reachDown = (rig: CharacterRig, shown: FullShown, body: FullBody, arms: re
   const turned = rotationOf(rig.body);
   const hips = by(body.hips, turned).addInPlace(rig.body.position);
   const was = SIDES.map(shoulder);
-  const up = Vector3.UpReadOnly.applyRotationQuaternion(turned.multiply(shown.turns[UPPER]!)).y;
-  const most = BOW[0] + (BOW[1] - BOW[0]) * smooth((up - 0.3) / 0.4);
+  const most = BOW[0] + (BOW[1] - BOW[0]) * uprightOf(rig, shown);
   const to = was.reduce((sum, s, i) => sum.addInPlace(s.subtract(hips).scaleInPlace(rest[i]! * ready[i]!)), new Vector3());
   const axis = Vector3.Cross(Vector3.UpReadOnly, to);
   let lost = rest;
@@ -107,13 +111,14 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
   for (const side of SIDES) settle(shown, side, smooth(Math.max(...lean.body)));
   const clip = SIDES.map((side) => handAt(rig, side, shoulderJoint(rig, body, side))) as [Hand, Hand];
   const holds = clip.map(({ wrist }, i) => (wrist.y > HIGH ? 0 : Math.min(1, shown.holds[i]! / DOWN_BY)));
+  const inward = IN * (1 - uprightOf(rig, shown));
   let some = false;
   for (const side of SIDES) {
     const arm = arms[side];
     if (holds[side]! <= 0) arm.gone = false;
     if (arm.k <= 0) arm.lies = false;
     if (!arm.lies) {
-      arm.at.copyFrom(clip[side].wrist);
+      Vector3.LerpToRef(clip[side].wrist, clip[0].shoulder.add(clip[1].shoulder).scaleInPlace(0.5), inward, arm.at);
       flatOf(clip[side], arm.flat);
     }
     some ||= holds[side]! > 0 || arm.k > 0 || lean.body[side] > 0;
@@ -125,7 +130,7 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
       const arm = arms[side];
       if (lost[side]! > LOSES && arm.lies) arm.gone = true;
       const to = arm.gone ? 0 : holds[side]!;
-      arm.k = goTo(arm.k, to, EASES * dt);
+      arm.k = goTo(arm.k, to, (to > arm.k ? EASES : LETS) * dt);
       lean.body[side] = goTo(lean.body[side], to, (to > lean.body[side] ? EASES : BACK) * dt);
     }
     const [left, right] = arms.map((a) => smooth(a.k)) as [number, number];

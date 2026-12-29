@@ -27,9 +27,9 @@ const [SKIRT, SEAT] = [0.22, 0.3];
 const [ROUND, STEP] = [(130 * Math.PI) / 180, (5 * Math.PI) / 180];
 /** The forearm's share of the turn a hand is laid down by. */
 const FORE = 0.6;
-/** The heel of a hand that carries weight comes up so far as the arm gets too short, or the wrist of a straight one bends more than `WRIST` (radians). */
+/** The heel of a hand that carries weight comes up so far as the arm gets too short, or its wrist bends more than `WRIST` (radians). */
 const HEEL = (14 * Math.PI) / 180;
-const WRIST = (82 * Math.PI) / 180;
+const WRIST = (76 * Math.PI) / 180;
 /** A hand coming down goes so much nearer to under the shoulder to lie flat, one that lies so much (m). */
 const NEARER = [0.12, 0.02] as const;
 /** Fingers that came down pointing aside go so far to ahead: as far as a hand on the ground may be off the clip's (radians). */
@@ -156,6 +156,19 @@ export const shortOf = (rig: CharacterRig, side: 0 | 1, shoulder: Vector3, on: L
   return { short, heel: highOf(rig, side, heelUp(on.flat, HEEL)) - flat, slide: short - over(rig, shoulder, on, flat, NEARER[0]) };
 };
 
+/** Where the wrist of a hand `w` of the way down with its heel `up` is, and how the hand is turned. */
+const wristFor = (rig: CharacterRig, { side, handTurn, shoulder, wrist }: Hand, on: Leaning, w: number, up: number): { readonly to: Vector3; readonly turn: Quaternion } => {
+  const turn = w > 0 ? Quaternion.Slerp(handTurn, heelUp(on.flat, up), w) : handTurn;
+  const under = highOf(rig, side, turn);
+  const to = new Vector3(wrist.x + (on.at.x - wrist.x) * w, Math.max(wrist.y + (under - wrist.y) * w, under), wrist.z + (on.at.z - wrist.z) * w);
+  if (w <= 0 && to.y - wrist.y < 1e-4) return { to, turn };
+  // Too far for the arm all the same: nearer to under the shoulder.
+  const long = longOf(rig);
+  const [dx, dz, dy] = [to.x - shoulder.x, to.z - shoulder.z, to.y - shoulder.y];
+  const near = Math.min(1, Math.sqrt(Math.max(0, long ** 2 - dy ** 2)) / Math.max(1e-6, Math.hypot(dx, dz)));
+  return { to: to.set(shoulder.x + dx * near, shoulder.y + Math.max(-long, dy), shoulder.z + dz * near), turn };
+};
+
 /** Lays a hand down as far as `on` has it, and takes one with no weight out of the ground; `fast`: the furthest the elbow goes round this frame (radians). */
 export const layHand = (rig: CharacterRig, hold: Hand, on: Leaning, seat: Seat, fast: number): void => {
   const { reach } = rig;
@@ -164,28 +177,30 @@ export const layHand = (rig: CharacterRig, hold: Hand, on: Leaning, seat: Seat, 
   const w = smooth(on.k);
   if (w <= 0) on.round = on.wound = null;
   if (w <= 0 && wrist.y > HIGH) return;
-  let turn = handTurn;
+  // The heel comes up for a short arm, then for a wrist that bends too far all the same.
+  let up = 0;
   if (w > 0) {
     const { short, heel } = shortOf(rig, side, shoulder, on);
-    const bends = Math.acos(Math.min(1, Math.max(-1, Vector3.Dot(new Vector3(on.at.x, 0, on.at.z).subtractInPlace(shoulder).normalize(), by(DOWN, on.flat))))) - WRIST;
-    turn = Quaternion.Slerp(handTurn, heelUp(on.flat, Math.min(HEEL, Math.max(0, bends, (HEEL * short) / Math.max(1e-6, heel)))), w);
+    up = Math.min(HEEL, Math.max(0, (HEEL * short) / Math.max(1e-6, heel)));
   }
-  const under = highOf(rig, side, turn);
-  const high = Math.max(wrist.y + (under - wrist.y) * w, under);
-  if (w <= 0 && high - wrist.y < 1e-4) return;
-  const to = new Vector3(wrist.x + (on.at.x - wrist.x) * w, high, wrist.z + (on.at.z - wrist.z) * w);
-  // Too far for the arm all the same: nearer to under the shoulder.
-  const long = longOf(rig);
-  const [dx, dz, dy] = [to.x - shoulder.x, to.z - shoulder.z, to.y - shoulder.y];
-  const near = Math.min(1, Math.sqrt(Math.max(0, long ** 2 - dy ** 2)) / Math.max(1e-6, Math.hypot(dx, dz)));
-  to.set(shoulder.x + dx * near, shoulder.y + Math.max(-long, dy), shoulder.z + dz * near);
+  let laid = wristFor(rig, hold, on, w, up);
+  if (w <= 0 && laid.to.y - wrist.y < 1e-4) return;
+  const elbowOf = ({ to, turn }: typeof laid): ReturnType<typeof elbowFor> => elbowFor(shoulder, to, elbow, reach!.upper, reach!.fore, by(DOWN, turn), seat);
+  let bends = elbowOf(laid);
+  on.round = on.round === null ? bends.best : on.round + Math.min(fast, Math.max(-fast, bends.best - on.round));
+  if (w > 0) {
+    const along = laid.to.subtract(bends.at(on.round * w)).normalize();
+    const over = Math.acos(Math.min(1, Math.max(-1, Vector3.Dot(along, by(DOWN, on.flat))))) - up - WRIST;
+    if (over > 0) {
+      laid = wristFor(rig, hold, on, w, Math.min(HEEL, up + over));
+      bends = elbowOf(laid);
+    }
+  }
+  const { to, turn } = laid;
   on.lies ||= on.k >= 1;
   // It slides there as the arm draws it, and does not go back.
   if (on.lies && on.k >= 1) on.at.copyFrom(to);
-
-  const { best, at } = elbowFor(shoulder, to, elbow, reach!.upper, reach!.fore, by(DOWN, turn), seat);
-  on.round = on.round === null ? best : on.round + Math.min(fast, Math.max(-fast, best - on.round));
-  const bent = at(on.round * w);
+  const bent = bends.at(on.round * w);
   const upperTo = between(elbow.subtract(shoulder), bent.subtract(shoulder)).multiply(upperTurn);
   const carried = between(wrist.subtract(elbow), to.subtract(bent)).multiply(foreTurn);
   const winds = windOf(Quaternion.Inverse(carried).multiply(turn)) - windOf(rotationOf(hand));
