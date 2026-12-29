@@ -16,6 +16,24 @@
    the wallet, the clock and the messages' newest line from 108 px) and over the bottom band (health
    and the weapon strip, 106 px up). While it is up the messages keep their newest title only. */
 .debrief { top: 156px; max-height: calc(100% - 156px - 116px); }
+/* A low window with a mouse (G-2191) has no height for all that between the bands: 0 px of the text and half the button.
+   The card stands on the left there, under the objective and the metro's strip and clear of the messages, over the
+   minimap for its fifteen seconds, the total and the button in one row. Over a talk the game waits under its veil, so it
+   takes the window's height. */
+@media (max-height: 500px) {
+  :root:not(.touch-mode) .debrief {
+    left: 16px;
+    top: 100px;
+    transform: none;
+    width: min(460px, calc(100% - 312px));
+    max-height: calc(100% - 100px - 92px);
+    grid-template: "head head" auto "body body" minmax(0, 1fr) "sum close" auto / minmax(0, 1fr) auto;
+    column-gap: 12px;
+  }
+  :root:not(.touch-mode) .debrief__sum { align-self: end; }
+  :root:not(.touch-mode) .debrief__badges { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  :root:not(.touch-mode) .debrief-modal .debrief { left: 50%; top: 8px; transform: translateX(-50%); width: 460px; max-height: calc(100% - 16px); }
+}
 /* The buffs lie in the card's zone: in its top-left corner on a phone, and on a low desktop their
    column rises into its lower part. Neither has height to spare for both, so the buffs step aside
    while the card is up and come back when it closes (G-876). */

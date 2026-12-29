@@ -6,6 +6,7 @@ import { NORMAL_DIFFICULTY } from "@seki/core";
 import { HUD_CAMERA_FOV, spreadToScreen } from "../src/hud/hud";
 
 const intents = (): UiIntents => ({
+  partFailed: vi.fn(),
   newGame: vi.fn(),
   retryLoading: vi.fn(),
   resume: vi.fn(),
