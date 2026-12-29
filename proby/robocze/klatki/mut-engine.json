@@ -1,0 +1,382 @@
+{
+ "opis": "klatki engine",
+ "mutacje": [
+  {
+   "nazwa": "babylon.ts:64 wywołanie",
+   "plik": "packages/engine/src/babylon.ts",
+   "tekst": "keepFileAddress(registerGLTFExtension);",
+   "zamiana": ";",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/babylon.ts:64 keepFileAddress(registerGLTFExtension); → (usunięte)",
+    "symbol": "loadGltfPlugin"
+   }
+  },
+  {
+   "nazwa": "babylon.ts:79 warunek",
+   "plik": "packages/engine/src/babylon.ts",
+   "tekst": "  if (addressKept) return;",
+   "zamiana": "  if (true) return;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/babylon.ts:79 addressKept → true",
+    "symbol": "keepFileAddress"
+   }
+  },
+  {
+   "nazwa": "babylon.ts:79 warunek 2",
+   "plik": "packages/engine/src/babylon.ts",
+   "tekst": "  if (addressKept) return;",
+   "zamiana": "  if (false) return;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/babylon.ts:79 addressKept → false",
+    "symbol": "keepFileAddress"
+   }
+  },
+  {
+   "nazwa": "babylon.ts:81 wywołanie",
+   "plik": "packages/engine/src/babylon.ts",
+   "tekst": "register(FILE_ADDRESS, false, (loader) => {\n    const file = loader as unknown as { _rootUrl: string; _fileName: string };\n    if (file._rootUrl.startsWith(BYTES_ADDRESS)) file._fileName = \"\";\n    return { name: FILE_ADDRESS, enabled: false, dispose: () => undefined };\n  });",
+   "zamiana": ";",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/babylon.ts:81 register(FILE_ADDRESS, false, (loader) => { const file = loader as unk… → (usunięte)",
+    "symbol": "keepFileAddress"
+   }
+  },
+  {
+   "nazwa": "babylon.ts:81 argument",
+   "plik": "packages/engine/src/babylon.ts",
+   "tekst": "  register(FILE_ADDRESS, false, (loader) => {",
+   "zamiana": "  register(FILE_ADDRESS, true, (loader) => {",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/babylon.ts:81 false → true",
+    "symbol": "keepFileAddress"
+   }
+  },
+  {
+   "nazwa": "babylon.ts:83 warunek",
+   "plik": "packages/engine/src/babylon.ts",
+   "tekst": "file._rootUrl.startsWith(BYTES_ADDRESS)",
+   "zamiana": "true",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/babylon.ts:83 file._rootUrl.startsWith(BYTES_ADDRESS) → true",
+    "symbol": "keepFileAddress"
+   }
+  },
+  {
+   "nazwa": "babylon.ts:83 warunek 2",
+   "plik": "packages/engine/src/babylon.ts",
+   "tekst": "file._rootUrl.startsWith(BYTES_ADDRESS)",
+   "zamiana": "false",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/babylon.ts:83 file._rootUrl.startsWith(BYTES_ADDRESS) → false",
+    "symbol": "keepFileAddress"
+   }
+  },
+  {
+   "nazwa": "sliced-bake.ts:32 warunek",
+   "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "tekst": "v >= 0",
+   "zamiana": "true",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:32 v >= 0 → true",
+    "symbol": "isWhole"
+   }
+  },
+  {
+   "nazwa": "sliced-bake.ts:32 warunek 2",
+   "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "tekst": "v <= 65535",
+   "zamiana": "true",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:32 v <= 65535 → true",
+    "symbol": "isWhole"
+   }
+  },
+  {
+   "nazwa": "sliced-bake.ts:118 warunek",
+   "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "tekst": "this.chunks.every((c) => isWhole(c.uvs))",
+   "zamiana": "true",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:118 this.chunks.every((c) => isWhole(c.uvs)) → true",
+    "symbol": "SlicedBake"
+   }
+  },
+  {
+   "nazwa": "sliced-bake.ts:118 argument",
+   "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "tekst": "    const uvs = this.chunks.every((c) => isWhole(c.uvs)) ? new Uint16Array(vertices * 2) : new Float32Array(vertices * 2);",
+   "zamiana": "    const uvs = this.chunks.every((c) => isWhole(c.uvs)) ? new Uint16Array(0) : new Float32Array(vertices * 2);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:118 vertices * 2 → 0",
+    "symbol": "SlicedBake"
+   }
+  },
+  {
+   "nazwa": "sliced-bake.ts:120 argument",
+   "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "tekst": "      positions: join(\"positions\", new Float32Array(vertices * 3)),",
+   "zamiana": "      positions: join(\"positions\", new Float32Array(0)),",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:120 vertices * 3 → 0",
+    "symbol": "SlicedBake"
+   }
+  },
+  {
+   "nazwa": "sliced-bake.ts:120 działanie",
+   "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "tekst": "      positions: join(\"positions\", new Float32Array(vertices * 3)),",
+   "zamiana": "      positions: join(\"positions\", new Float32Array(vertices / 3)),",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:120 * → /",
+    "symbol": "SlicedBake"
+   }
+  },
+  {
+   "nazwa": "sliced-bake.ts:121 argument",
+   "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "tekst": "      normals: join(\"normals\", new Float32Array(vertices * 3)),",
+   "zamiana": "      normals: join(\"normals\", new Float32Array(0)),",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:121 vertices * 3 → 0",
+    "symbol": "SlicedBake"
+   }
+  },
+  {
+   "nazwa": "sliced-bake.ts:121 działanie",
+   "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "tekst": "      normals: join(\"normals\", new Float32Array(vertices * 3)),",
+   "zamiana": "      normals: join(\"normals\", new Float32Array(vertices / 3)),",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:121 * → /",
+    "symbol": "SlicedBake"
+   }
+  },
+  {
+   "nazwa": "sliced-bake.ts:122 argument",
+   "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "tekst": "vertices * 4",
+   "zamiana": "0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:122 vertices * 4 → 0",
+    "symbol": "SlicedBake"
+   }
+  },
+  {
+   "nazwa": "sliced-bake.ts:122 działanie",
+   "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "tekst": "      colors: join(\"colors\", new Float32Array(vertices * 4)),",
+   "zamiana": "      colors: join(\"colors\", new Float32Array(vertices / 4)),",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:122 * → /",
+    "symbol": "SlicedBake"
+   }
+  },
+  {
+   "nazwa": "sliced-bake.ts:143 warunek",
+   "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "tekst": "p.uvs instanceof Float32Array",
+   "zamiana": "false",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:143 p.uvs instanceof Float32Array → false",
+    "symbol": "packedToMesh"
+   }
+  },
+  {
+   "nazwa": "sliced-bake.ts:147 warunek",
+   "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "tekst": "p.uvs instanceof Uint16Array",
+   "zamiana": "true",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:147 p.uvs instanceof Uint16Array → true",
+    "symbol": "packedToMesh"
+   }
+  },
+  {
+   "nazwa": "sliced-bake.ts:147 argument",
+   "plik": "packages/engine/src/renderer/mapcity/sliced-bake.ts",
+   "tekst": "  if (p.uvs instanceof Uint16Array) mesh.setVerticesBuffer(new VertexBuffer(scene.getEngine(), p.uvs, VertexBuffer.UVKind, false, false, 2, false, 0, 2, VertexBuffer.UNSIGNED_SHORT, false));",
+   "zamiana": "  if (p.uvs instanceof Uint16Array) mesh.setVerticesBuffer(new VertexBuffer(scene.getEngine(), p.uvs, VertexBuffer.UVKind, true, false, 2, false, 0, 2, VertexBuffer.UNSIGNED_SHORT, false));",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/sliced-bake.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/mapcity/sliced-bake.ts:147 false → true",
+    "symbol": "packedToMesh"
+   }
+  },
+  {
+   "nazwa": "model-bounds.ts:30 wywołanie",
+   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "tekst": "OVER.set(engine, over);",
+   "zamiana": ";",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/model-bounds.ts:30 OVER.set(engine, over); → (usunięte)",
+    "symbol": "inTurn"
+   }
+  },
+  {
+   "nazwa": "model-bounds.ts:33 wywołanie",
+   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "tekst": "over.set(address, mine.then(nothing, nothing));",
+   "zamiana": ";",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/model-bounds.ts:33 over.set(address, mine.then(nothing, nothing)); → (usunięte)",
+    "symbol": "inTurn"
+   }
+  },
+  {
+   "nazwa": "model-bounds.ts:51 warunek",
+   "plik": "packages/engine/src/renderer/model-bounds.ts",
+   "tekst": "typeof source === \"string\"",
+   "zamiana": "true",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/model-bounds.ts:51 typeof source === \"string\" → true",
+    "symbol": "loadUnboxed"
+   }
+  },
+  {
+   "nazwa": "model-bytes.ts:22 wywołanie",
+   "plik": "packages/engine/src/renderer/model-bytes.ts",
+   "tekst": "FILE_OF.set(bytes, fileNumberOf(of));",
+   "zamiana": ";",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/model-bytes.ts:22 FILE_OF.set(bytes, fileNumberOf(of)); → (usunięte)",
+    "symbol": "numbered"
+   }
+  },
+  {
+   "nazwa": "model-bytes.ts:22 argument",
+   "plik": "packages/engine/src/renderer/model-bytes.ts",
+   "tekst": "fileNumberOf(of)",
+   "zamiana": "0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/model-bytes.ts:22 fileNumberOf(of) → 0",
+    "symbol": "numbered"
+   }
+  },
+  {
+   "nazwa": "model-bytes.ts:53 argument",
+   "plik": "packages/engine/src/renderer/model-bytes.ts",
+   "tekst": "      return known.bytes.then((b) => numbered(b.slice(0), b));",
+   "zamiana": "      return known.bytes.then((b) => numbered(b.slice(1), b));",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "linia": {
+    "text": "packages/engine/src/renderer/model-bytes.ts:53 0 → 1",
+    "symbol": "ModelBytes"
+   }
+  }
+ ]
+}
