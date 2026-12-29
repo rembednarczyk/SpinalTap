@@ -295,14 +295,14 @@ describe("the belt from afar", () => {
     for (const px0 of [0.018, 0.022, 0.029, 0.033]) expect(edge(px0), String(px0)).toBeCloseTo(1 - ss(0.019, 0.032, px0), 5);
   });
 
-  it("is drawn bolder from 3 to 5 cm to a pixel, for the pixels wash it out, and by the pixel of its middle", () => {
+  it("is drawn bolder from 2 to 4.2 cm to a pixel, for the pixels wash it out, and by the pixel of its middle", () => {
     const tone = (px: number, more: Partial<WallAt> = {}) => wall({ q: [16 * 3 + 8, 40], meta: [0.125, 0.4 + 0.5 / 256 + 64 * 8], px, ...more }).k[0]! / 1.55 / 1.4;
     const power = (px: number) => Math.log(tone(px)) / Math.log(0.7) / (2.2 / 1.9);
-    for (const px of [0.029, 0.034, 0.046, 0.051]) expect(power(px), String(px)).toBeCloseTo(1 + 0.6 * ss(0.03, 0.05, px), 4);
+    for (const px of [0.019, 0.024, 0.036, 0.043]) expect(power(px), String(px)).toBeCloseTo(1 + 1.1 * ss(0.02, 0.042, px), 4);
     // Twice as far from the eye as its middle is, a point has twice the pixel; the belt fades by its middle's.
-    expect(tone(0.04, { globals: { cameraPosition: [0, 0, 5], vWorldPos: [0, 0, -5] } })).toBeCloseTo(tone(0.04), 6);
+    expect(tone(0.03, { globals: { cameraPosition: [0, 0, 5], vWorldPos: [0, 0, -5] } })).toBeCloseTo(tone(0.03), 6);
     // From a metre under it, 5 cm up from its middle.
-    expect(tone(0.04 * 1.05, { q: [16 * 3 + 8, 40.05], globals: { cameraPosition: [0, -1, 0], vWorldPos: [0, 0.05, 0] } })).toBeCloseTo(tone(0.04), 6);
+    expect(tone(0.03 * 1.05, { q: [16 * 3 + 8, 40.05], globals: { cameraPosition: [0, -1, 0], vWorldPos: [0, 0.05, 0] } })).toBeCloseTo(tone(0.03), 6);
   });
 
   it("fades at one go all along itself, seen aslant from either end, by the metres the plan lays on it", () => {
