@@ -207,6 +207,9 @@ jobs:
   # 500 s more of file time (12700 to 13200 on mixed runners); its shard 1 was cancelled at 20 min on a
   # 7763 and shards 3 and 6 took 18.5-19 min there. The times were those of #2143, with model-bounds-poses
   # at 22 s for 190; refreshed here.
+  # Eight since 29.12: with seven, the shards on the slowest runners took 18.4, 18.5, 18.7 and 19.1 min on
+  # three green or nearly green runs of one night, and shard 1 of #2173 was cancelled at 20 min with every
+  # file 1.9 times as long as on the runner of #2176 (median of 108 files). Eight take an eighth off each.
   # 28.12: the committed times are the start of the split, corrected in every run by the newest ones
   # (job What changed, step "Newest times of the test files"; ADR-0109, addendum of 28.12).
   unit:
@@ -219,7 +222,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
