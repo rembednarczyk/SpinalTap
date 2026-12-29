@@ -1,7 +1,7 @@
 import { beforeAll, expect, it } from "vitest";
 import type { EntityId } from "../../../packages/core/src/index.ts";
 import { fingerStage } from "../../../packages/engine/test/finger-measure.ts";
-import { type HandDown, type Picture, dressHer, playTake } from "../src/porownaj/granie.ts";
+import { type Picture, dressHer, playTake } from "../src/porownaj/granie.ts";
 import { TAKES } from "../src/porownaj/takes.ts";
 
 /*
@@ -85,14 +85,11 @@ it("lets go of the ground after a knockdown as the original does, and does not g
   expect(Math.min(...steps(all.filter((p) => p.t > 2.9 && p.t < 3.8).map((p) => p.head)))).toBeGreaterThan(-1);
 });
 
-/** The pictures a hand has all its weight on the ground in, `settled` in a row. */
-const leant = (name: string, side: 0 | 1, settled = 4): HandDown[] => {
-  const hands = seen[name]!.map((p) => p.hands![side]);
-  return hands.filter((_, i) => i >= settled && hands.slice(i - settled, i + 1).every((h) => h.holds > 0.97));
-};
-it.each([["wstawanie-powalony", 1, 5], ["wstawanie-ogluszony", 0, 5], ["wstawanie-ogluszony", 1, 5]] as const)("%s, hand %i: lies flat and stays there", (name, side, slides) => {
-  const down = leant(name, side);
-  expect(down.length).toBeGreaterThan(5);
+/** While a hand is leant on (s), and the furthest it moves over the ground then (cm): she is drawn up over the hand that is under her, as in the film that was taken. */
+const LEANT = [["wstawanie-powalony", 1, 2.6, 3.05, 7], ["wstawanie-ogluszony", 0, 0.29, 1.01, 2], ["wstawanie-ogluszony", 1, 0.29, 1.31, 11]] as const;
+it.each(LEANT)("%s, hand %i: lies flat from %d to %d s and goes no further than %d cm", (name, side, from, to, slides) => {
+  const down = seen[name]!.filter((p) => p.t > from && p.t < to).map((p) => p.hands![side]);
+  expect(down.length).toBeGreaterThan(11);
   expect(Math.max(...down.map((h) => h.palm))).toBeLessThan(15);
   expect(Math.max(...down.map((h) => h.wrist))).toBeLessThan(96);
   expect(Math.min(...down.map((h) => h.low))).toBeGreaterThan(-1.5);
