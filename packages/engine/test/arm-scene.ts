@@ -82,15 +82,15 @@ export const armScene = () => {
     return { id, rig, legs, meshes, bones: [bones[0]!, bones[1]!] as const, arms: ArmClearance.of(meshes, hips.name.replace("J_Bip_C_Hips", "")) };
   };
 
-  /** `cast` in its model, by an id of its own choosing: the id seeds the clips and the sway, so a test measures the same whatever ran before it. */
-  const dressed = async (cast: string, seed: number = 1) => {
+  /** `cast` in its model, by an id of its own choosing: the id seeds the clips and the sway, so a test measures the same whatever ran before it. `fights`: as an enemy, only those kick. */
+  const dressed = async (cast: string, seed: number = 1, fights = false) => {
     serveModels();
     const id = seed as EntityId;
     // One a failed test left.
     stage.views.despawn(id, false);
     stage.acts.forget(id);
     [x, z, yaw] = [0, 0, 0];
-    stage.views.spawn(id, viewOf(cast), STAND);
+    stage.views.spawn(id, fights && cast !== "ganger" ? ({ kind: "enemy", preset: "ganger", cast } as CharacterDescriptor) : viewOf(cast), STAND);
     await stage.ready();
     return look(id);
   };

@@ -445,6 +445,8 @@ export const drawName = (ctx: CanvasRenderingContext2D, slot: number, name: stri
 export class MapSignMaterial {
   readonly material: ShaderMaterial;
   private readonly names: DynamicTexture | null;
+  /** Rows drawn since the names atlas last went to the card. */
+  private stale = false;
   private readonly slots = new Map<string, number>();
   /** How many cells use each name's row (G-916); the landmarks' texts are not counted, they keep theirs. */
   private readonly users = new Map<string, number>();
@@ -506,6 +508,17 @@ export class MapSignMaterial {
       this.slotFor(text);
       this.pinned.add(text);
     }
+    scene.onBeforeRenderObservable.add(() => this.sendNames());
+  }
+
+  /**
+   * The names atlas goes to the card once before a frame is drawn, with all the rows written since the last one (G-2042):
+   * the canvas goes there whole, and sent for every name a cell of the Old Town coming in took most of a frame of 200 ms.
+   */
+  private sendNames(): void {
+    if (!this.stale) return;
+    this.stale = false;
+    this.names?.update();
   }
 
   /**
@@ -524,7 +537,7 @@ export class MapSignMaterial {
     this.users.set(name, 1);
     if (this.names) {
       drawName(this.names.getContext() as unknown as CanvasRenderingContext2D, slot, name);
-      this.names.update();
+      this.stale = true;
     }
     return slot;
   }
