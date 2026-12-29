@@ -54,9 +54,9 @@ describe("the state of a house", () => {
       const f = by.get(id)?.f;
       expect(f && [townState(f), marked(f).at.length], `${entry} ${address} ${id}`).toEqual([0, 0]);
     }
-    // Not theirs: the house in doubt at Noworybna 3, the confectioners' tenement (Rynek 20) and the House of Words, of no entry; and
+    // Not theirs: the confectioners' tenement (Rynek 20) and the House of Words, of no entry; and
     // the neighbours of the Lubomelskis' tenement and of Lubartowska 27 in no list wear as their district does.
-    for (const id of ["w66293199", "w66286367", "w66335142"]) {
+    for (const id of ["w66286367", "w66335142"]) {
       expect(register.doubtful.map((d) => d.id), id).toContain(id);
       expect(townState(by.get(id)!.f), id).toBeGreaterThan(0);
     }

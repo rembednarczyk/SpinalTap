@@ -145,6 +145,7 @@ pnpm osm:preview <katalog>   # podgląd SVG dystryktów
 
 - Mapa: © OpenStreetMap contributors, licencja [ODbL 1.0](https://www.openstreetmap.org/copyright).
 - Teren: GUGiK (geoportal.gov.pl), NMT 1 m, zapasowo EU-DEM v1.1.
+- Rejestr zabytków: Narodowy Instytut Dziedzictwa (usługa WMS „Rejestrowe Zabytki Nieruchome” i wykaz dla woj. lubelskiego).
 - Szczegóły: [`data/osm/ATTRIBUTION.md`](data/osm/ATTRIBUTION.md).
 - Modele, dźwięki i paczki miasta to wyłącznie zasoby CC0. Źródła i licencje są w README katalogów `packages/app/public/*`.
 

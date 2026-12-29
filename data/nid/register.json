@@ -1,5 +1,5 @@
 {
-"header": {"source": "Narodowy Instytut Dziedzictwa: obrysy i numery wpisów z usługi WMS „Rejestrowe Zabytki Nieruchome” (usluga.zabytek.gov.pl, pobrane 29.12.2026), adresy z „Rejestr zabytków nieruchomych, woj. lubelskie”, stan na 13.08.2026 (nid.pl)", "match": {"outline": "obrys obiektu z rejestru i obrys domu pokrywają się wzajemnie w co najmniej 75%", "part": "dom jest w co najmniej 75% w obrysie obiektu z rejestru i ma w środku jego wpis (oficyna, jeden z domów kamienicy)", "address": "obrys obiektu z rejestru pokrywa ponad połowę domu, a adres domu jest adresem wpisu"}},
+"header": {"source": "Narodowy Instytut Dziedzictwa: obrysy i numery wpisów z usługi WMS „Rejestrowe Zabytki Nieruchome” (usluga.zabytek.gov.pl, pobrane 29.12.2026), adresy z mapy albo z „Rejestr zabytków nieruchomych, woj. lubelskie”, stan na 30.06.2026, plik z 13.08.2026 (nid.pl)", "match": {"outline": "obrys obiektu z rejestru i obrys domu pokrywają się wzajemnie w co najmniej 75%", "part": "dom jest w co najmniej 75% w obrysie obiektu z rejestru i ma w środku jego wpis (oficyna, jeden z domów kamienicy)", "address": "obrys obiektu z rejestru pokrywa ponad połowę domu, a adres domu jest adresem wpisu"}},
 "houses": [
 {"id": "w55897060", "entry": "A/588", "nid": "BK.8808", "address": "3 Maja 8", "match": "outline"},
 {"id": "w55897064", "entry": "A/588", "nid": "BK.8816", "address": "3 Maja 10", "match": "outline"},
@@ -80,7 +80,7 @@
 {"id": "w67504382", "entry": "A/575", "nid": "BK.5694", "address": "Krakowskie Przedmieście 34", "match": "part"},
 {"id": "w67504392", "entry": "A/575", "nid": "BK.5694", "address": "Krakowskie Przedmieście 34", "match": "part"},
 {"id": "w67504393", "entry": "A/575", "nid": "BK.5694", "address": "Krakowskie Przedmieście 34", "match": "part"},
-{"id": "w67504391", "entry": "A/634", "nid": "BK.16868", "address": "Krakowskie Przedmieście 36", "match": "part"},
+{"id": "w67504391", "entry": "A/634", "nid": "BK.16868", "address": "Krakowskie Przedmieście 36", "match": "address"},
 {"id": "w55897040", "entry": "A/996", "nid": "BK.8724", "address": "Krakowskie Przedmieście 37", "match": "address"},
 {"id": "w67504389", "entry": "A/1050", "nid": "BK.5467", "address": "Krakowskie Przedmieście 38", "match": "part"},
 {"id": "w55896996", "entry": "A/629", "nid": "BK.9567", "address": "Krakowskie Przedmieście 47", "match": "outline"},
@@ -99,6 +99,7 @@
 {"id": "w66335179", "entry": "A/1089", "nid": "BK.4623", "address": "Królewska 15", "match": "outline"},
 {"id": "w66335182", "entry": "A/495", "nid": "BK.4634", "address": "Królewska 17", "match": "outline"},
 {"id": "w66286400", "entry": "A/1098", "nid": "BK.8365", "address": "Lubartowska 1", "match": "outline"},
+{"id": "w232464405", "entry": "A/529", "nid": "BK.10654", "address": "Lubartowska 16", "match": "address"},
 {"id": "w66286401", "entry": "A/1060", "nid": "BK.5833", "address": "Lubartowska 3", "match": "outline"},
 {"id": "w66286404", "entry": "A/533", "nid": "BK.5859", "address": "Lubartowska 9", "match": "outline"},
 {"id": "w66286394", "entry": "A/1082", "nid": "BK.5870", "address": "Lubartowska 11", "match": "outline"},
@@ -116,6 +117,7 @@
 {"id": "w67504406", "entry": "A/1081", "nid": "BK.5561", "address": "Narutowicza 13", "match": "part"},
 {"id": "w69661173", "entry": "A/1033", "nid": "BK.10476", "address": "Narutowicza 19", "match": "outline"},
 {"id": "w69661179", "entry": "A/1033", "nid": "BK.10476", "address": "Narutowicza 19", "match": "part"},
+{"id": "w66293199", "entry": "A/550", "nid": "BK.6455", "address": "Noworybna 3", "match": "outline"},
 {"id": "w55897068", "entry": "A/881", "nid": "BK.10621", "address": "Ogrodowa 6", "match": "outline"},
 {"id": "w232362901", "entry": "A/525", "nid": "BK.24988", "address": "Olejna 3", "match": "outline"},
 {"id": "w66293186", "entry": "A/1094", "nid": "BK.6000", "address": "Olejna 7", "match": "part"},
@@ -145,8 +147,6 @@
 ],
 "doubtful": [
 {"id": "w232464401", "entry": "A/1061", "address": "Wodopojna 11", "why": "obrys z rejestru (Lubartowska 14) pokrywa 39% domu, adres jest inny"},
-{"id": "w232464405", "entry": "A/529", "address": "Lubartowska 16", "why": "obrys oficyny bocznej pokrywa 74% domu, mapa nie ma adresu"},
-{"id": "w66293199", "entry": "A/550", "address": "Noworybna 3", "why": "obrysy zgodne w 99%, ale rejestr podaje Olejna 11 / Rybna 8, a mapa Noworybna 3"},
 {"id": "w233257763", "entry": "A/996", "address": "3 Maja 2", "why": "obrys z rejestru (Krakowskie Przedmieście 37) pokrywa 38% domu, adres jest inny"},
 {"id": "w435921316", "entry": "A/551", "address": "Krakowskie Przedmieście 8", "why": "garaż 24 m² w obrysie kamienicy z oficynami"},
 {"id": "w66335251", "entry": "A/494", "address": "Królewska 11", "why": "przybudówka 10 m² przy pałacu Biskupim, w obrysie w 63%"},

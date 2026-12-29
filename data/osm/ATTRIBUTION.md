@@ -63,7 +63,8 @@ Surowe dane, z których `tools/osm-import` generuje Lublin 2077 (ADR-0042). Pobi
 ## Rejestr zabytków: NID (G-2253)
 
 - **Plik:** `data/nid/register.json`: domy z rejestru zabytków, których OpenStreetMap nie oznacza (`houses`), i wątpliwe (`doubtful`). Zapisany jest identyfikator domu, numer wpisu, numer obiektu, adres i sposób dopasowania, bez obrysów.
-- **Źródło:** Narodowy Instytut Dziedzictwa. Obrysy i numery wpisów z usługi WMS „Rejestrowe Zabytki Nieruchome” (`usluga.zabytek.gov.pl/INSPIRE_IMD`, `GetMap` w SVG i `GetFeatureInfo`, 29.12.2026), adresy z „Rejestr zabytków nieruchomych, woj. lubelskie”, stan na 13.08.2026 (nid.pl).
+- **Źródło:** Narodowy Instytut Dziedzictwa. Obrysy i numery wpisów z usługi WMS „Rejestrowe Zabytki Nieruchome” (`usluga.zabytek.gov.pl/INSPIRE_IMD`, `GetMap` w SVG i `GetFeatureInfo`, 29.12.2026), adresy z mapy albo, gdy mapa ich nie ma, z „Rejestr zabytków nieruchomych, woj. lubelskie”, stan na 30.06.2026, plik z 13.08.2026 (nid.pl).
+- **Warunki użycia:** usługa WMS nie podaje ograniczeń (puste pole `AccessConstraints` w `GetCapabilities`, 29.12.2026); warunków ponownego użycia na stronie nid.pl nie potwierdzono. Podajemy źródło i datę pobrania.
 - Numer Krakowskiego Przedmieścia 49 różni się między źródłami NID (usługa A/1054, wykaz A/1059, ta sama data 7.02.1992); w pliku jest numer z wykazu.
 
 ## Drzewa 3D: GUGiK (decyzja 18.12)
