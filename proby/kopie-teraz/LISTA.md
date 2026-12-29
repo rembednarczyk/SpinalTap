@@ -1,5 +1,4 @@
-- fix/poscig-parkujace: 3642796a0466fffa1771df9fe906080e69780e7a, worktree poscig, odtworzenie: git fetch <plik> fix/poscig-parkujace:fix/poscig-parkujace
-- feat/pelny-ruch-szkieletu: 9550e0545b016bea928c439a863e34c8a69cff48, worktree ruch, odtworzenie: git fetch <plik> feat/pelny-ruch-szkieletu:feat/pelny-ruch-szkieletu
-- feat/adr0132-e8s-seki: c9c168cfaab23e4366c28826c3178c2d2c351902, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
+- feat/pelny-ruch-szkieletu: 595eb43ccb79ebefdf16814ae43879ac8278bf86, worktree ruch, odtworzenie: git fetch <plik> feat/pelny-ruch-szkieletu:feat/pelny-ruch-szkieletu
+- feat/adr0132-e8s-seki: 1a79ec339c0a4e66e21ab528e499bf099314716d, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
 - fix/zabytki-bez-zuzycia: f5676a1a0bfac4e8a0e2821d6eeb5511923482e1, worktree zabytki, odtworzenie: git fetch <plik> fix/zabytki-bez-zuzycia:fix/zabytki-bez-zuzycia
-- feat/adr0143-p3a3-zdobienia: b7f06c44831e885c388507cebe8bc8a3af97795b, worktree zdobienia, odtworzenie: git fetch <plik> feat/adr0143-p3a3-zdobienia:feat/adr0143-p3a3-zdobienia
+- feat/adr0143-p3a3-zdobienia: 7988e6f7e05f81445bef91c393c68f092e35ac36, worktree zdobienia, odtworzenie: git fetch <plik> feat/adr0143-p3a3-zdobienia:feat/adr0143-p3a3-zdobienia

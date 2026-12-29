@@ -1,0 +1,98 @@
+// @ts-nocheck
+import { writeFileSync as writeFile } from "node:fs";
+import { it } from "vitest";
+import { MELEE_KNOCKDOWN } from "../../../../packages/core/src/index.ts";
+import { Quaternion, type TransformNode, Vector3 } from "../../../../packages/engine/src/babylon.ts";
+import { STAND, fingerStage } from "../../../../packages/engine/test/finger-measure.ts";
+import { setWeaponDrawn } from "../../../../packages/engine/src/renderer/character-animation.ts";
+import { startStagger, startSwing } from "../../../../packages/engine/src/renderer/characters.ts";
+import { FISTS, UNARMED } from "./takes.ts";
+const env = (globalThis as any).process.env;
+const D = 180 / Math.PI;
+const BONES = /-m-J_Bip_(C|L|R)_(Hips|Spine|Chest|UpperChest|Neck|Head|Shoulder|UpperArm|LowerArm|Hand|UpperLeg|LowerLeg|Foot|ToeBase)$/;
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const from = (t, at, over, a, b) => a + (b - a) * clamp((t - at) / over);
+const strike = (r) => startSwing(r, 0, 0.16, 0.3, { own: true });
+const strong = (r) => startSwing(r, 2, 0.24, 0.5, { own: true });
+const [KUC, BIEG, MARSZ, WOLNO] = (env.STALE ?? '0.22,5.6,3.5,0.5').split(',').map(Number);
+// at: list of [time, act]
+const CASES = {
+  "bieg": { s: 2, doing: () => ({ speed: 5 }) },
+  "cios-postoj": { fists: 1, s: 1, doing: () => ({ speed: 0 }), at: [[0, strike]] },
+  "cios-ruszenie": { fists: 1, s: 1, doing: (t) => ({ speed: from(t, 0.1, 0.15, 0, 3.5) }), at: [[0, strike]] },
+  "cios-ruszenie-pozniej": { fists: 1, s: 1, doing: (t) => ({ speed: from(t, 0.18, 0.15, 0, 3.5) }), at: [[0, strike]] },
+  "mocny-ruszenie": { fists: 1, s: 1.2, doing: (t) => ({ speed: from(t, 0.22, 0.15, 0, 3.5) }), at: [[0, strong]] },
+  "cios-zatrzymanie": { fists: 1, s: 1, doing: (t) => ({ speed: from(t, 0, 0.12, 3.5, 0) }), at: [[0, strike]] },
+  "mocny-zatrzymanie": { fists: 1, s: 1.2, doing: (t) => ({ speed: from(t, 0, 0.12, 3.5, 0) }), at: [[0, strong]] },
+  "bron-w-biegu": { s: 2.4, doing: () => ({ speed: 5 }), each: (t, r) => setWeaponDrawn(r, t >= 0 && t < 1.2) },
+  "trafienie-w-biegu": { s: 1.2, doing: () => ({ speed: 5 }), at: [[0, (r) => startStagger(r, 0.35)]] },
+  "powalenie-w-biegu": { s: MELEE_KNOCKDOWN + 0.6, doing: (t) => ({ speed: t < 0 ? 5 : from(t, MELEE_KNOCKDOWN, 0.25, 0, 1.4) }), at: [[0, (r) => startStagger(r, MELEE_KNOCKDOWN)]] },
+  "powalenie-2x": { s: 3 + MELEE_KNOCKDOWN + 0.6, doing: (t) => ({ speed: 0 }), at: [[0, (r) => startStagger(r, MELEE_KNOCKDOWN)], [3, (r) => startStagger(r, MELEE_KNOCKDOWN)]] },
+  "ogluszenie-2x": { s: 8, doing: (t) => (t < 0 || (t > 0.8 && t < 4) ? { unconscious: true } : {}) },
+  "przewrot-trafiony": { s: 1.4, doing: (t) => ({ speed: 5, ...(t >= 0 && t < 0.55 ? { crouch: 1, moves: { roll: t } } : { crouch: t < 0 ? 0 : from(t, 0.55, 0.22, 1, 0) }) }), at: [[0.55, (r) => startStagger(r, 0.35)]] },
+  "przewrot-przerwany": { s: 1.4, doing: (t) => ({ speed: 5, ...(t >= 0 && t < 0.55 ? { crouch: 1, moves: { roll: t } } : { crouch: t < 0 ? 0 : from(t, 0.55, 0.22, 1, 0) }) }) },
+  "przewrot-bieg": { s: 1.6, doing: (t) => ({ speed: 5, ...(t >= 0 && t < 0.9 ? { crouch: 1, moves: { roll: t } } : { crouch: t < 0 ? 0 : from(t, 0.9, 0.22, 1, 0) }) }) },
+  "przewrot-stoj": { s: 1.6, doing: (t) => ({ speed: t < 0.8 ? 5 : from(t, 0.8, 0.15, 5, 0), ...(t >= 0 && t < 0.9 ? { crouch: 1, moves: { roll: t } } : { crouch: t < 0 ? 0 : from(t, 0.9, 0.22, 1, 0) }) }) },
+  "skok-w-biegu": { s: 1.4, doing: (t) => ({ speed: 5, ...(t >= 0 && t < 0.6 ? { air: 4 - 13 * t } : {}) }) },
+  "drabina": { s: 1.4, doing: (t) => ({ speed: t < 0 ? 1.4 : 0, ...(t >= 0 && t < 0.8 ? { climb: 1 } : {}) }) },
+  "kucanie-w-biegu": { s: 2, doing: (t) => ({ speed: from(t, 0, 0.22, 5, 1.6), crouch: t < 1.2 ? from(t, 0, 0.22, 0, 1) : from(t, 1.2, 0.22, 1, 0) }) },
+  ...Object.fromEntries([0, 0.1, 0.2, 0.3, 0.4, 0.5].map((o) => ["kuc-sprint-" + o, { s: 1.2, before: 2 + o, doing: (t) => { const c = from(t, 0, KUC, 0, 1); return { speed: t < 0 ? BIEG : MARSZ * (1 + (WOLNO - 1) * c), crouch: c }; } }])),
+  ...Object.fromEntries([0, 0.1, 0.2, 0.3, 0.4, 0.5].map((o) => ["kuc-marsz-" + o, { s: 1.2, before: 2 + o, doing: (t) => { const c = from(t, 0, KUC, 0, 1); return { speed: MARSZ * (1 + (WOLNO - 1) * c), crouch: c }; } }])),
+  "marsz-oslona-niska": { s: 1.4, doing: (t) => ({ speed: from(t, 0, 0.15, 3.5, 0), ...(t >= 0 ? { crouch: from(t, 0, 0.22, 0, 1), cover: { amount: from(t, 0, 0.3, 0, 1), lateral: 0, low: true } } : {}) }) },
+  "marsz-stop-kucniecie": { s: 1.4, doing: (t) => ({ speed: from(t, 0, 0.05, 3.5, 0), crouch: from(t, 0, 0.22, 0, 1) }) },
+  "sprint-przewrot-kucanie": { s: 1.8, doing: (t) => (t < 0 ? { speed: 5.95 } : t < 0.9 ? { speed: 5, crouch: clamp(t / 0.12), moves: { roll: t } } : { speed: 1.75, crouch: 1 }) },
+  "marsz-celowanie": { s: 1.2, doing: (t) => ({ speed: t < 0 ? 3.5 : 2 }), at: [[0, (r) => setWeaponDrawn(r, true)]] },
+  "marsz-uderzony-kuca": { s: 1.2, doing: (t) => ({ speed: 2, crouch: from(t, 0, 0.22, 0, 1) }), at: [[0, (r) => startStagger(r, 0.35)]] },
+  ...Object.fromEntries([0, 0.13, 0.26, 0.39].flatMap((o) => [["3.5>5.95+" + o, 3.5, 5.95], ["5.95>3.5+" + o, 5.95, 3.5], ["0>3.5+" + o, 0, 3.5], ["3.5>0+" + o, 3.5, 0], ["3.5>1.75+" + o, 3.5, 1.75]].map(([n, a, b]) => [n, { s: 0.8, before: 2 + o, doing: (t) => ({ speed: t < 0 ? a : b }) }]))),
+  "bok": { s: 2, doing: (t) => ({ speed: 1.4, yaw: from(t, 0, 0.3, 0, Math.PI / 2) }) },
+  "tyl": { s: 2, doing: (t) => ({ speed: 1.4, yaw: from(t, 0, 0.3, 0, Math.PI) }) },
+  "bieg-tyl": { s: 2, doing: (t) => ({ speed: 5, yaw: from(t, 0, 0.3, 0, Math.PI) }) },
+  "smierc-w-podparciu": { s: 4, doing: () => ({}), at: [[0, (r) => startStagger(r, MELEE_KNOCKDOWN)], [2.9, (r) => { r.dying = 0; }]] },
+  "z-auta-w-chod": { s: 2, doing: (t) => (t < 0 ? { car: { act: "exit", t: 1.6 + t * 0.2, yaw: 0, seat: { x: 0.6, y: 0.5, z: 0 }, floor: 0 } } : { speed: from(t, 0, 0.2, 0, 1.4) }), before: 0.5 },
+};
+it("v", { timeout: 900_000 }, async () => {
+  const out = {};
+  const only = env.ONLY?.split(",");
+  const names = Object.keys(CASES).filter((n) => !only || only.includes(n));
+  for (const fps of (env.FPS ?? "20,30,45,60,120").split(",").map(Number)) for (const full of [false, true]) {
+    const stage = fingerStage(() => 1);
+    names.forEach((n, i) => { stage.views.spawn(i + 1, { kind: "heroine" }, { ...STAND, position: { x: i * 10, y: 0, z: 0 } }); stage.views.setAppearance(i + 1, CASES[n].fists ? FISTS : UNARMED); });
+    await stage.ready();
+    names.forEach((n, i) => {
+      const c = CASES[n]; const id = i + 1; const rig = stage.views.rigOf(id);
+      rig.full = full;
+      if (!c.fists) setWeaponDrawn(rig, false, true);
+      const bones = rig.root.getDescendants(false).filter((x) => BONES.test(x.name));
+      let z = 0, last = null; const done = new Set(); const before = c.before ?? 2;
+      const m = {}; const trace = [];
+      const put = (k, v, at) => { if (!(k in m) || v > m[k][0]) m[k] = [+v.toFixed(2), at]; };
+      let low = 9, nan = false;
+      for (let f = -Math.round(before * fps); f < Math.round(c.s * fps); f++) {
+        const t = f / fps; const d = c.doing(t);
+        c.each?.(t, rig);
+        (c.at ?? []).forEach(([a, act], k) => { if (t >= a - 1e-6 && !done.has(k)) { done.add(k); act(rig); } });
+        z += (d.speed ?? 0) / fps;
+        stage.cam.set(i * 10, 1.6, z - 4);
+        stage.views.move(id, { ...STAND, position: { x: i * 10, y: 0, z }, ...d });
+        stage.views.update(1 / fps);
+        rig.root.computeWorldMatrix(true);
+        const root = rig.root.getAbsolutePosition();
+        const inv = Quaternion.Inverse(Quaternion.FromEulerAngles(0, rig.root.rotation.y, 0));
+        const now = bones.map((b) => { const q = new Quaternion(); b.computeWorldMatrix(true).decompose(undefined, q); const at = b.getAbsolutePosition().subtract(root); if (![at.x, at.y, at.z, q.x, q.w].every(Number.isFinite)) nan = true; return { at: at.applyRotationQuaternion(inv), q: inv.multiply(q) }; });
+        if (last && t > -1e-6) now.forEach((b, k) => {
+          const deg = 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(b.q, last[k].q)))) * D; const cm = Vector3.Distance(b.at, last[k].at) * 100;
+          const nm = bones[k].name.split("_").slice(-2).join("_");
+          put("cm", cm, nm + " " + t.toFixed(2));
+          if (!/Toe|Foot/.test(nm)) put("deg", deg, nm + " " + t.toFixed(2)); else put("stopadeg", deg, nm + " " + t.toFixed(2));
+          if (/C_Hips/.test(nm)) put("mied", cm, t.toFixed(2)); if (/C_Head/.test(nm)) put("glowa", cm, t.toFixed(2)); if (/C_UpperChest/.test(nm)) put("klatkadeg", deg, t.toFixed(2));
+        });
+        if (t >= 0) for (const b of now) low = Math.min(low, b.at.y);
+        if (t >= -0.05 && env.TRACE) trace.push([+t.toFixed(3), ...now.filter((_, k) => /C_Hips|C_Head|R_Hand|L_Hand/.test(bones[k].name)).flatMap((b) => [b.at.x, b.at.y, b.at.z].map((v) => Math.round(v * 1000)))]);
+        last = now;
+      }
+      out[n + "|" + fps + "|" + (full ? "nowe" : "dzis")] = { ...m, low: +(low * 100).toFixed(1), ...(nan ? { NaN: true } : {}), ...(env.TRACE ? { trace } : {}) };
+    });
+    stage.scene.getEngine().dispose();
+  }
+  writeFile(env.V_OUT, JSON.stringify(out));
+});
