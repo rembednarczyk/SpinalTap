@@ -6360,6 +6360,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: map + engine
 
+### G-2254 Mori ma łokieć zgięty w spoczynku o 26°, więc jego ręce są źle ułożone, gdy leży
+- Ważność: S3 · Zasięg: Doktor Mori z modelem z generatora: ogłuszony, martwy, trafiony od tyłu
+- Opis: Plik ripperdoc.vrm ma łokieć zgięty w spoczynku o ok. 26° (inni mężczyźni ok. 3°), a gra dodaje ten kąt do każdej pozy. Ogłuszony: dłoń 5 cm nad ziemią (próg 2,5). Martwy na plecach: lewa do 7 cm w ziemi (próg 3). Trafiony od tyłu: prawa 7 mm w fartuchu przez dwie klatki (próg 5 mm). Telefon: 22,4 cm od głowy (próg 22), w grze nie dzwoni. Cztery testy (lying-hands, lying-skin, death-hands-model, idle-hands-model) mają za zgodą użytkownika z 29.12 tymczasowy wyjątek tylko dla Moriego. Naprawa po próbie pełnego ruchu (G-2252): jeśli nowe przenoszenie klipu usuwa przyczynę, wyjątki znikają razem z nim; inaczej prosty łokieć w pliku generatora i nowe zdjęcia. Próba tylko w model-rig.ts: ogłuszony 1,8 cm nad ziemią, ale 12 innych testów pada (S/0132-e7/lokiec-proba.patch).
+- Status: zgłoszone
+- Pakiet właściciela: engine + tools/blender
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
