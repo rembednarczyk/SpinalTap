@@ -2638,6 +2638,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Od ADR-0119 E0 (#1461) poseDeathFromClip skraca poziome niesienie bioder do DEATH_CARRY 0,5 m (współczynnik 0,45 i 0,44), a nogi zostają względem bioder, więc stopy przesuwają się po ziemi do ok. 0,6 m w trakcie upadku. Poprawka: trzymać stopy na miejscu (IK nóg w klipie śmierci) i skracać tylko tułów, albo przesunąć byt w symulacji (ADR-0119, Poza E0). Znalezione przy weryfikacji v1461b.
 - Status: zgłoszone
 - Pakiet właściciela: engine
+- Ustalenia (29.12, gałąź fix/ciala-po-smierci, wyjęte z paczki): stopy trzymane tam, gdzie stoi na nich klip (plan przesunięcia kostki na klatkę, commity 7e2714862, 1db13c0d6, f25069ee9), zmniejszają przesuw z 0,65 do 0,11 m w chodzie, ale skrócone biodra schodzą na stopę: ok. 0,65 s po strzale z przodu udo wchodzi w dłoń (do 41 mm, przed zmianą 0), a ok. 1,35 s po strzale z tyłu w chodzie noga przechodzi przez nogę (osie 0,5-2 cm, przed zmianą co najmniej 11). Puszczanie stopy, gdy biodra zejdą o 3-13% długości nogi (jedna próba, 360 upadków, 60 kl./s), usuwa oba błędy, ale stopy jadą dalej 14-24 cm (test na zastępczej postaci), a nogi Hany w chodzie po strzale w głowę zbliżają się do 8,5 cm (przed zmianą 14,4). Następny krok: przesunąć byt w symulacji razem z biodrami albo klip z krótszym niesieniem, zamiast trzymania stóp przy skróconych biodrach. Pilnują tego testy całego upadku w death-hands-model i death-legs-model.
 
 ### G-1156 Zaparkowane auto PARKED_CARS na pasie łącznicy Ruskiej w216655518
 - Ważność: S4 · Zasięg: Podzamcze, (1065,5; 449,3), jedno auto
@@ -2666,8 +2667,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1169 Zwłoki wczytane albo wracające z chunkiem leżą w pozie ogłuszenia, nie śmierci
 - Ważność: S3 · Zasięg: każde zwłoki po wczytaniu zapisu albo powrocie chunka
 - Opis: Widok z transformacją dead przy spawnie gra pozę obezwładnienia zamiast pozy śmierci (uwaga z E0, ADR-0119). Znalezisko E1.
-- Status: zgłoszone
+- Status: częściowo (#2172); wcześniej: częściowo (29.12, gałąź fix/ciala-po-smierci: po powrocie kawałka mapy i po wczytaniu na tej samej stronie; po otwarciu strony od nowa brak przyczyny śmierci w Transform); wcześniej: zgłoszone
 - Pakiet właściciela: engine
+- Częściowo w #2172: po otwarciu strony od nowa zwłoki leżą w ostatniej klatce klipu Death. Zostaje poza zależna od przyczyny śmierci (wymaga pola w kontrakcie).
 
 ### G-1170 Torba zabitego za ciałem może wpaść w ścianę albo za krawędź
 - Ważność: S4 · Zasięg: zabici przy ścianie, barierce, krawędzi
@@ -6181,6 +6183,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Zgłosił autor #2175. Zjazd do krawężnika zna już płoty, oś pasa nie.
 - Status: potwierdzone
 - Pakiet właściciela: packages/sim
+
+### G-2205 Długość upadku stojącego po strzale z tyłu skacze o 0,8 s przy milimetrach różnicy
+- Ważność: S4 · Zasięg: stojąca Mei i postacie podobnego wzrostu
+- Opis: Próg downTo w death-clips.ts: przy różnicy wysokości bioder rzędu milimetrów upadek trwa 0,4 albo 1,2 s. Tak samo przed #2172. Znalezione w kontroli #2172.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

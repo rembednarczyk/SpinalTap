@@ -103,7 +103,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (939: ID · ważność · status · pakiet · tytuł)
+## Glitche (935: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -258,7 +258,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-476 · S4 · zgłoszone · packages/engine (renderer: modele posta… · Brak stałego testu, że zwykły glTF zachowuje kolory wierzchołków
 - G-478 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Murki `barrier=wall` przy deptakach nie mają bryły (T-234)
 - G-480 · S4 · zgłoszone · packages/engine (renderer) · Po podniesieniu ciała na ziemi zostaje ciemny przedmiot w miejscu głowy
-- G-481 · S4 · zgłoszone · packages/engine (renderer) · Postać zabita w skoku albo na drabinie leży w powietrzu
 - G-482 · S4 · zgłoszone · packages/engine (renderer), packages/co… · Z perkiem Quick Takedown klip duszenia urywa się w 60%
 - G-483 · S4 · odłożone · packages/engine (renderer) · Sonda ścian przy odkładaniu ciała może trafiać w teren na stoku
 - G-486 · S4 · odłożone · packages/sim · Odłożone ciało może spaść przez niską barierkę bez oparcia
@@ -498,13 +497,12 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1149 · S4 · zgłoszone · sim · lazy-hot-readers nie wykrywa rekordu lazyRecord w gorącej pętli
 - G-1150 · S4 · zgłoszone · sim · enterMapTiles: równoległe wywołanie kończy się sukcesem przed wejściem kafli i…
 - G-1151 · S4 · zgłoszone · tools · ci-scope nie puszcza smoke e2e przy zmianie ścieżki rozruchu w sim (@seki/sim/m…
-- G-1152 · S3 · zgłoszone · engine · Poza śmierci nie omija ścian
 - G-1153 · S3 · zgłoszone · engine · Stopy suną po ziemi w upadku z klipu śmierci po skróceniu bioder (DEATH_CARRY)
 - G-1156 · S4 · zgłoszone · sim · Zaparkowane auto PARKED_CARS na pasie łącznicy Ruskiej w216655518
 - G-1159 · S4 · zgłoszone · sim · Trasy patroli Śródmieścia bez połączenia w grafie pasów
 - G-1160 · S4 · zgłoszone · sim · Radiowóz na wezwaniu blokuje pas na wąskiej ulicy
 - G-1161 · S4 · zgłoszone · sim · Przycięcie przy pierwszym wezwaniu Tessenu: budowa grafu pasów
-- G-1169 · S3 · zgłoszone · engine · Zwłoki wczytane albo wracające z chunkiem leżą w pozie ogłuszenia, nie śmierci
+- G-1169 · S3 · częściowo · engine · Zwłoki wczytane albo wracające z chunkiem leżą w pozie ogłuszenia, nie śmierci
 - G-1170 · S4 · odłożone · sim · Torba zabitego za ciałem może wpaść w ścianę albo za krawędź
 - G-1171 · S4 · zgłoszone · sim · Sortowanie w sim przez localeCompare zależy od ustawień regionalnych
 - G-1173 · S4 · zgłoszone · engine · Sonda doorFaults nie sprawdza, czy drzwi niosą panel burty
@@ -564,7 +562,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1296 · S4 · zgłoszone · packages/engine · Radiowóz: drzwi pasażera bez panelu wewnętrznego
 - G-1298 · S4 · zgłoszone · packages/sim · Kroki: armourLoad zależy od stanu przedmiotu, więc tempo i masa kroku zmieniają…
 - G-1300 · S4 · zgłoszone · packages/sim · Śmierć E2: brak testu uśpionych zwłok ze starego zapisu liczonych do puli; kome…
-- G-1301 · S3 · zgłoszone · packages/engine · Broń przy śmierci: po wczytaniu kafla leży z prawej także z kabury, ciało w kry…
 - G-1302 · S4 · zgłoszone · tools/osm-import · Nabrzeże, narożnik Grafa i ronda Cybulskiego: kawałek chodnika ok. 4 m² zamieni…
 - G-1303 · S4 · zgłoszone · tools/osm-import · Nabrzeże, Mełgiewska: pas trawy 0,15 m między ciągiem pieszym a chodnikiem skró…
 - G-1304 · S3 · zgłoszone · packages/sim · Auto bez pedałów pełznie bokiem na zboczu 20–30%
@@ -1007,12 +1004,10 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2149 · S4 · potwierdzone · tools/blender, engine (renderer/model-a… · Plecak dzieci i przechodniów to sztywne pudełko: odstaje dołem w biegu, szelki…
 - G-2152 · S3 · zgłoszone · engine (npr/wet-mirror) · Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22…
 - G-2153 · S4 · później · engine (npr/wet-*, neon-field, neon-air) · Mokra ulica w pełnej mocy: brak różu przed NEON KOI, mało odbić na Rynku, odbic…
-- G-2155 · S3 · zgłoszone · packages/engine/src/renderer · Po upadku z biegu nogawka zwęża się w szpic, a but wygląda na oderwany od nogi
 - G-2156 · S4 · zgłoszone · packages/engine/src/renderer · Przechodzień po ciosie bez pozycji pięści trzyma dłoń w spodniach
 - G-2157 · S3 · potwierdzone · tools/blender · Testy ciał generatora test_body_poses.py i test_body_end_poses.py są czerwone n…
 - G-2158 · S4 · zgłoszone · tools · Skan vehicle-skin-remnant bierze skórkę auta z pamięci po samej nazwie
 - G-2159 · S4 · zgłoszone · packages/sim, packages/app · Luki w testach znalezione przy skracaniu wolnych testów: trzynaście mutacji, kt…
-- G-2160 · S4 · zgłoszone · packages/engine (renderer/arm-clear, bo… · Pierwsza klatka upadku z biegu lub chodu wkłada prawą dłoń w spodnie
 - G-2161 · S4 · potwierdzone · packages/engine · Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na ter…
 - G-2162 · S4 · zgłoszone · packages/engine · Stok może ucinać plamy reflektorów aut prostą linią
 - G-2169 · S4 · zgłoszone · packages/sim · Drugi radiowóz pojawia się tuż przy autobusie trasy 13 i w niego uderza
@@ -1043,6 +1038,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2202 · S3 · potwierdzone · packages/sim · Radiowóz na punkcie zawracania opiera się o stojącą Seki i czeka, aż odejdzie
 - G-2203 · S3 · potwierdzone · packages/sim · Radiowóz nie dojeżdża na wezwanie na Słowikowskiego (trasa 82, S 20)
 - G-2204 · S3 · potwierdzone · packages/sim · Strażnik miejsca przy pasach nie zna płotów; trasa 128 Bajkowskiego S 0-6 obrys…
+- G-2205 · S4 · potwierdzone · packages/engine · Długość upadku stojącego po strzale z tyłu skacze o 0,8 s przy milimetrach różn…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
