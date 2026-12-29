@@ -28,7 +28,10 @@ Celem nocą było 1,6. Z różem w docelowym zakresie (0,22-0,25) się nie da: �
 - Czas klatki finiszu wobec stanu przed nim, maszyny bez karty graficznej: `high` -0,7%, `medium` +0,2%, `low` -2,5% (najkrótsza klatka) i -0,9%, -0,9%, +2,3% (mediana), czyli w granicach szumu. Wywołania i pamięć obrazów bez zmian. Poprawka koloru zmienia tylko trzy barwy i jedną liczbę światła, więc osobno jej nie mierzono. Kosztu samego akwarium wobec main nie mierzono.
 
 ## Testy
-@@TESTY@@
+- `koi-pond.test.ts` i `koi-sign.test.ts`: 45 testów, zielone po scaleniu z main.
+- Mutacje `docs/mutacje/koi-witryna.json` z `--auto-progi`, maszyny GitHuba: 171 z 171 zgodnych (`/tmp/claude-0/s/999399459739/scratchpad/koi-kol-mut1/mutate.txt`). Powrót do jasnego rdzenia albo środka liter pada w teście.
+- Zamknięte luki z kontroli kodu: rozstaw karpi, ich głębia przy skosie, karp na szyldzie zwrócony nosem do napisu, łuski przed blachą, zegar akwarium.
+- @@BRAMKI@@
 
 ## Nie sprawdzone
 - telefon i komputer z prawdziwą kartą graficzną

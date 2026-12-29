@@ -1,0 +1,95 @@
+diff --git a/docs/mutacje/plecak-gra.json b/docs/mutacje/plecak-gra.json
+index 913166485..d6e01e817 100644
+--- a/docs/mutacje/plecak-gra.json
++++ b/docs/mutacje/plecak-gra.json
+@@ -841,6 +841,36 @@
+       "testy": [
+         "tools/character-preview/test/site.test.ts"
+       ]
++    },
++    {
++      "nazwa": "bez obrazka na plecaku",
++      "plik": "packages/engine/src/renderer/backpack.ts",
++      "tekst": "materials.forImported(this.file.source.base, this.file.texture, \"pack\", this.file.source)",
++      "zamiana": "materials.forImported(this.file.source.base, null, \"pack\", this.file.source)",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/engine/test/backpack.test.ts"
++      ]
++    },
++    {
++      "nazwa": "kolor podstawowy nie z pliku",
++      "plik": "packages/engine/src/renderer/backpack.ts",
++      "tekst": "materials.forImported(this.file.source.base, this.file.texture, \"pack\", this.file.source)",
++      "zamiana": "materials.forImported(\"#808080\", this.file.texture, \"pack\", this.file.source)",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/engine/test/backpack.test.ts"
++      ]
++    },
++    {
++      "nazwa": "wadliwy plik KTX2 bez powrotu do zwykłego",
++      "plik": "packages/engine/src/renderer/backpack.ts",
++      "tekst": "await readOrToday(PACK_URL, bytes, (b) => loadUnboxed(new Uint8Array(b), this.scene, \".glb\"))",
++      "zamiana": "await loadUnboxed(new Uint8Array(bytes), this.scene, \".glb\")",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/engine/test/model-ktx2.test.ts"
++      ]
+     }
+   ]
+ }
+diff --git a/packages/engine/test/backpack.test.ts b/packages/engine/test/backpack.test.ts
+index 529c5511e..5edae58f8 100644
+--- a/packages/engine/test/backpack.test.ts
++++ b/packages/engine/test/backpack.test.ts
+@@ -160,7 +160,10 @@ describe("the pack on a figure", () => {
+     expect([mesh.skeleton, mesh.parent, mesh.numBoneInfluencers, mesh.isPickable, mesh.sideOrientation]).toEqual([body.skeleton, body.parent, 4, false, (body as Mesh).sideOrientation]);
+     for (const k of ["position", "rotation", "scaling"] as const) expect(mesh[k].asArray(), k).toEqual(body[k].asArray());
+     expect(mesh.rotationQuaternion?.asArray()).toEqual(body.rotationQuaternion?.asArray());
+-    expect(mesh.material!.name).toMatch(/pack/);
++    // Painted with the file's picture, whose rows are the colours, over white: another base would tint them all.
++    const { texture } = (s.shelf as unknown as { file: { texture: Texture } }).file;
++    expect(mesh.material!.name.split(":").slice(0, 4)).toEqual(["toon-imp", "pack", "#FFFFFF", String(texture.uniqueId)]);
++    expect(mesh.material!.getActiveTextures()).toContain(texture);
+     // The figure's light on edges, a tenth or so of it: from the front the flap is edge-on whole, and was white (G-2149).
+     expect(PRESETS.pack).toEqual({ ...PRESETS.importedCharacter, rimStrength: 0.05 });
+     // As the loader leaves it, turned by a quaternion.
+diff --git a/packages/engine/test/model-ktx2.test.ts b/packages/engine/test/model-ktx2.test.ts
+index b047d400b..f535fe51c 100644
+--- a/packages/engine/test/model-ktx2.test.ts
++++ b/packages/engine/test/model-ktx2.test.ts
+@@ -1,4 +1,4 @@
+-import { PACK_URL } from "../src/renderer/backpack";
++import { PACK_URL, PackShelf } from "../src/renderer/backpack";
+ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ import { keptImages, readGlb, withKtx2, writeGlb } from "../../../tools/mesh-tools/src/ktx2/glb";
+@@ -174,6 +174,27 @@ describe("a model from the compressed file", () => {
+   });
+ });
+ 
++describe("the backpack from the compressed file (G-2149)", () => {
++  it("is today's, picture and all, when the loader refuses the compressed one", async () => {
++    const TWIN = "./garments/ktx2/backpack.glb";
++    const glb = readGlb(readModelFile("../garments/ktx2/backpack.glb"));
++    const broken = { ...glb, gltf: { ...glb.gltf, textures: glb.gltf.textures!.map((t) => ({ ...t, extensions: { KHR_texture_basisu: { source: 999 } } })) } };
++    const asked = serve({ ...decoder, ...today, [TWIN]: buffer(writeGlb(broken)), [PACK_URL]: buffer(readModelFile("../garments/backpack.glb")) });
++    const engine = card({ astc: {} });
++    modelBytesOf(engine).source = compressedModelBytes(engine, { decoder: DECODER });
++    const scene = new Scene(engine);
++    const materials = new ToonMaterials(scene);
++    const shelf = new PackShelf(scene);
++    await shelf.load();
++    expect(asked.filter((url) => url.endsWith("backpack.glb"))).toEqual([TWIN, PACK_URL]);
++    expect(warned.join("\n")).toMatch(/\[ktx2\] \.\/garments\/backpack\.glb: .*; today's file instead/);
++    const on = await new ModelLibrary(scene, materials, modelBytesOf(engine)).instantiate({ url: "models/seki.vrm" }, "m");
++    const { mesh } = shelf.wear(materials, { name: "p", meshes: on.meshes, body: "civilian", color: "#5a1f2a", onMesh: () => undefined });
++    expect(mesh!.getTotalIndices()).toBeGreaterThan(0);
++    expect(mesh!.material!.name).toMatch(/^toon-imp:pack:#FFFFFF:\d+/);
++  });
++});
++
+ describe("where the renderer takes the files from", () => {
+   const heroine = "models/seki.vrm";
+   const loadingOn = (engine: NullEngine) => new RendererLoading({ stage: { engine, scene: new Scene(engine) }, characters: { setCharacterModels: () => undefined } } as unknown as ConstructorParameters<typeof RendererLoading>[0]);

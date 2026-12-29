@@ -2,6 +2,25 @@ import { type Page, expect, test } from "@playwright/test";
 import { freeze, gameState, place, sayAll, step, teleportTo, newGame, waitForGame, waitForPlay } from "./helpers";
 
 /**
+ * The page itself notes the titles of the toasts from now on: one lives 4.5 s of the wall clock (`TOAST_MS`),
+ * and on a busy machine a frame can outlast it between two polls.
+ */
+const noteToasts = (page: Page) =>
+  page.evaluate(() => {
+    const seen: string[] = ((window as unknown as { __toasts: string[] }).__toasts = []);
+    new MutationObserver((records) => {
+      for (const node of records.flatMap((r) => [...r.addedNodes])) {
+        if (!(node instanceof Element)) continue;
+        for (const title of [node, ...node.querySelectorAll("*")]) if (title.matches(".toast__title")) seen.push(title.textContent ?? "");
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+
+/** Waits for a toast of that title, up now or gone, since `noteToasts`. */
+const toast = (page: Page, title: string) =>
+  page.waitForFunction((t) => (window as unknown as { __toasts: string[] }).__toasts.some((s) => s.includes(t)), title, { timeout: 20_000 });
+
+/**
  * M0 in three steps on one page (ADR-0046, as the shared game below): the first cold boot and the
  * new game in `beforeAll`, the dialogue and the quicksave in the first test, the reload and the load
  * from IndexedDB in the second. As one test it had 180 s for two cold boots and three world builds,
@@ -44,21 +63,12 @@ test.describe("M0 smoke", () => {
   });
 
   test("title → new game → dialogue → quicksave/quickload", async () => {
+    test.setTimeout(400_000);
     test.info().annotations.push({ type: "start", description: `new game on screen ${startMs} ms after the click` });
     expect(await page.evaluate(() => (window as unknown as { __loadingSeen: boolean }).__loadingSeen)).toBe(true);
     await expect(page.getByTestId("hud")).toBeVisible();
     await freeze(page);
     expect((await gameState(page)).screen).toBe("playing");
-    await page.evaluate(() => {
-      const raf = window.requestAnimationFrame.bind(window);
-      const w = window as unknown as { __until: number };
-      w.__until = Infinity;
-      window.requestAnimationFrame = (cb) => {
-        const wait = (): void => void (performance.now() < w.__until ? window.setTimeout(wait, 50) : raf(cb));
-        wait();
-        return 0;
-      };
-    });
 
     // Movement goes through the whole loop: from the mattress she wakes by (17.12) she faces Mori, 2 m off the
     // surgery's back wall, so she steps right, east along the surgery past the doorway (ADR-0045).
@@ -84,29 +94,36 @@ test.describe("M0 smoke", () => {
     await sayAll(page);
     await dialogue.getByRole("button", { name: /I'll take it\./ }).click();
     await sayAll(page);
+    await noteToasts(page);
+    const T0 = Date.now();
+    const look = async (tag: string) => {
+      const r = await page.evaluate(() => {
+        const k = window.__seki as unknown as { frames(): number; state?: () => unknown };
+        return { frames: k.frames(), toasts: (window as unknown as { __toasts: string[] }).__toasts, dbg: (window as unknown as { __as?: unknown }).__as };
+      });
+      const g = await gameState(page);
+      console.log("SONDA", tag, Date.now() - T0, JSON.stringify(r), g.screen);
+    };
+    await look("przed");
     await dialogue.getByRole("button", { name: /End conversation/ }).click();
     await expect(dialogue).toBeHidden();
     await step(page, 2);
     await expect(page.getByTestId("objective")).toContainText("Hebi courier");
     expect((await gameState(page)).alias).toBe("Seki Senshi");
 
+    // The conversation asked for an autosave, written once a frame has drawn what came of it (G-2190): under
+    // SwiftShader that one may take longer than all of the below, whose load forgets a save still due.
+    for (let i = 0; i < 12; i++) { await look("po " + i); await page.waitForTimeout(2000); }
+    await step(page, 2);
+    for (let i = 0; i < 4; i++) { await look("po kroku " + i); await page.waitForTimeout(2000); }
+
     // Quicksave, move away, quickload: position and quest state come back.
-    // The toast lives 4.5 s of the wall clock (`TOAST_MS`): on a busy machine a frame can outlast it
-    // between two polls, so the page itself notes it, as with the loading screen above.
-    await page.evaluate(() => {
-      const w = window as unknown as { __savedSeen: boolean };
-      w.__savedSeen = false;
-      new MutationObserver(() => {
-        if ([...document.querySelectorAll(".toast__title")].some((t) => t.textContent?.includes("Game saved"))) w.__savedSeen = true;
-      }).observe(document.body, { childList: true, subtree: true, characterData: true });
-    });
     await page.keyboard.press("F5");
-    await page.waitForFunction(() => (window as unknown as { __savedSeen: boolean }).__savedSeen, undefined, { timeout: 20_000 });
+    await toast(page, "Game saved");
     saved = await gameState(page);
     await step(page, 120, { moveZ: -1 });
     expect((await gameState(page)).player).not.toEqual(saved.player);
     await page.keyboard.press("F9");
-    await page.evaluate(() => { (window as unknown as { __until: number }).__until = 0; });
     // Wait for the loaded state itself: under load the re-dressing hitch can outlast the toast.
     await expect.poll(async () => (await gameState(page)).player, { timeout: 30_000 }).toEqual(saved.player);
     const loaded = await gameState(page);
