@@ -6190,6 +6190,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
 
+### G-2206 test:related pomija test, który pada, gdy zmiana dotyka szeroko używanego pliku
+- Ważność: S3 · Zasięg: pnpm gates; #2173: facade2077.test.ts poza 40 najbliższymi testami
+- Opis: Zmiana frontu Neon Koi przekroczyła limit trójkątów (2503 z 2500), pilnowany przez packages/engine/test/facade2077.test.ts. Bramka autora była zielona, bo bierze najbliższe 40 plików testów, a ten do nich nie wszedł. Padł dopiero w CI. Pokrewne: G-1888.
+- Status: potwierdzone
+- Pakiet właściciela: tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
