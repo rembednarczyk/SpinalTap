@@ -1,0 +1,4 @@
+S=/tmp/claude-0/s/999399459739/scratchpad; cd $S/v-e7-w; export VITEST_MAX_WORKERS=2
+timeout 400 node tools/dowod/src/dowod.ts packages/engine/test/activity-feet.test.ts packages/narrative/test/mori-opening.test.ts --files packages/engine/src/renderer/character-activities.ts packages/engine/src/renderer/clips/body-pose.ts packages/narrative/ink/pl/m3-echo.ink packages/narrative/ink/en/m3-echo.ink --base origin/main --out $S/v-e7-dow1 > $S/v-e7-dow1.log 2>&1
+timeout 400 node tools/dowod/src/dowod.ts packages/engine/test/model-bounds-poses.test.ts packages/engine/test/model-bounds.test.ts --files packages/engine/src/renderer/model-library.ts packages/engine/src/renderer/pose-room.ts packages/engine/src/renderer/file-parts.ts packages/engine/src/renderer/sheet-file.ts --base origin/main --out $S/v-e7-dow2 > $S/v-e7-dow2.log 2>&1
+echo KONIEC >> $S/v-e7-dow2.log
