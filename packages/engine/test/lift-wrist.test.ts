@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Quaternion, Vector3 } from "../src/babylon";
+import { type Quaternion, Vector3 } from "../src/babylon";
 import { liftWrist } from "../src/renderer/clips/hands-over-ground";
 
 /* How an arm comes up out of the ground (G-2193): about the shoulder where it lies off to the side of it, in the elbow under it. */

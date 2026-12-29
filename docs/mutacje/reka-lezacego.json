@@ -99,8 +99,18 @@
   {
    "nazwa": "pierwsze powalenie też",
    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
-   "tekst": "shown.get(rig)?.was !== undefined;",
-   "zamiana": "shown.has(rig);",
+   "tekst": "last?.was !== undefined && last.e < SETTLE",
+   "zamiana": "last !== undefined && last.e < SETTLE",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "drugie powalenie do końca wstawania",
+   "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "tekst": " && last.e < SETTLE",
+   "zamiana": "",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/lying-hands.test.ts"
@@ -119,8 +129,8 @@
   {
    "nazwa": "widok nie mówi, że zabity",
    "plik": "packages/engine/src/renderer/character-views.ts",
-   "tekst": "handsOverGround(v.rig, dt, !t.dead);",
-   "zamiana": "handsOverGround(v.rig, dt, true);",
+   "tekst": "poseDown(v.rig, dt, !t.dead);",
+   "zamiana": "poseDown(v.rig, dt, true);",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/lying-hands.test.ts"
@@ -128,8 +138,8 @@
   },
   {
    "nazwa": "bez podniesienia",
-   "plik": "packages/engine/src/renderer/character-views.ts",
-   "tekst": "      handsOverGround(v.rig, dt, !t.dead);\n",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "  handsOverGround(rig, dt, alive);\n",
    "zamiana": "",
    "oczekiwanie": "pada",
    "testy": [
@@ -154,6 +164,88 @@
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/lying-jump.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ogłuszony przy wstawaniu podnosi dłoń dopiero po chwili",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "shown.get(rig) ?? (on ? 1 : 0);",
+   "zamiana": "shown.get(rig) ?? 0;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RISE_IN ×0,5",
+   "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "tekst": "const RISE_IN = 0.25;",
+   "zamiana": "const RISE_IN = 0.125;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/takedown-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RISE_IN ×3",
+   "plik": "packages/engine/src/renderer/clips/takedown-clips.ts",
+   "tekst": "const RISE_IN = 0.25;",
+   "zamiana": "const RISE_IN = 0.75;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/takedown-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "STEPS w dół",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "const STEPS = 4;",
+   "zamiana": "const STEPS = 2;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "równoważna: STEPS w górę, po czterech poprawkach zostaje ułamek milimetra",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "const STEPS = 4;",
+   "zamiana": "const STEPS = 12;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "równoważna: poprawka więcej",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "step < STEPS",
+   "zamiana": "step <= STEPS",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "równoważna: dłoń nad ziemią i tak podnosi się o zero",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "if (lack <= 0) return;",
+   "zamiana": "if (false) return;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "równoważna: przy pełnej wadze liczy ten sam obrót drugi raz",
+   "plik": "packages/engine/src/renderer/clips/hands-over-ground.ts",
+   "tekst": "if (w < 1) turns",
+   "zamiana": "if (true) turns",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/lying-hands.test.ts"
    ]
   }
  ]

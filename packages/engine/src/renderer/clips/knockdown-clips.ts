@@ -132,8 +132,11 @@ export const endKnockdown = (rig: CharacterRig): void => {
   held.delete(rig);
 };
 
-/** Knocked down again on the way up from the knockdown before, alive (G-2193). */
-export const downAgain = (rig: CharacterRig): boolean => shown.get(rig)?.was !== undefined;
+/** Knocked down again on the way up from the knockdown before, alive, and going back down from there (G-2193). */
+export const downAgain = (rig: CharacterRig): boolean => {
+  const last = shown.get(rig);
+  return last?.was !== undefined && last.e < SETTLE;
+};
 
 /** Down from a knockdown, on its back (killed or knocked out while down): it gets up the knockdown's way, not off its chest. */
 export const lyingFromKnockdown = (rig: CharacterRig): boolean => held.has(rig);

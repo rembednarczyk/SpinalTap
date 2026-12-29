@@ -1,5 +1,4 @@
-import { handsOverGround } from "./clips/hands-over-ground";
-import { poseKnockdown } from "./clips/knockdown-clips";
+import { poseDown } from "./clips/hands-over-ground";
 import { poseBodyFromClips } from "./clips/body-pose";
 import { type FootfallCount, footfallsOf } from "./footfalls";
 import { poseLegsFromClips } from "./clips/leg-pose";
@@ -407,9 +406,8 @@ export class CharacterViews implements FxActors {
       hangBag(v.rig);
       animateKnockout(v.rig, dt, !!t.unconscious, shoulder);
       animateGrab(v.rig, dt, t, id === followed ? "holder" : "held");
-      // Knocked down by a blow (ADR-0125 etap 3b): the fall and the getting up over all of it.
-      poseKnockdown(v.rig);
-      handsOverGround(v.rig, dt, !t.dead);
+      // Knocked down by a blow (ADR-0125 etap 3b): the fall and the getting up over all of it; the hands out of the ground.
+      poseDown(v.rig, dt, !t.dead);
       // At a car (ADR-0097): seated at the wheel, or getting in or out, from the user's clips.
       if (t.car) poseAtCar(v.rig, t.car);
       else leaveCar(v.rig);
