@@ -9,4 +9,3 @@ export async function zrodlo(src, plik, nazwy) {
   const f = join(mkdtempSync('/dev/shm/zr-'), 'a.mjs'); writeFileSync(f, output[0].code);
   return import(pathToFileURL(f).href);
 }
-if (process.argv[2]) { const m = await zrodlo(process.argv[2], 'npr/line-art.ts', ['LINE_ART_FRAGMENT']); console.log(m.LINE_ART_FRAGMENT.length); }

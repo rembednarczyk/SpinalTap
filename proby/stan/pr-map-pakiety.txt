@@ -1,2 +1,3 @@
 2193|/home/user/SpinalTap/.claude/worktrees/czasy
 2194|/home/user/SpinalTap/.claude/worktrees/dzielnice
+2195|/home/user/SpinalTap/.claude/worktrees/mori-gra

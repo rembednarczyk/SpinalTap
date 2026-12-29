@@ -8,9 +8,11 @@ const [wej, lista, opt = '{}'] = process.argv.slice(2), O = { etap: 'kreska', ..
 const PLIK = { kreska: ['npr/line-art.ts', 'LINE_ART_FRAGMENT'] }[O.etap];
 const src = async (d) => (await zrodlo(d, PLIK[0], [PLIK[1]]))[PLIK[1]];
 const A = await src(O.A), B = O.B ? await src(O.B) : null;
-const conv = (s, head) => head + s.replace(/precision highp float;/, '').replace(/texture2D\(/g, 'texture(').replace(/varying /g, 'in ').replace(/gl_FragColor/g, 'glFragColor');
+const maska = async (d) => { try { const m = await zrodlo(d, 'npr/ink-reach.ts', ['INK_FLAT_FRAGMENT', 'INK_REACH_FRAGMENT', 'INK_TILE']); return [m.INK_FLAT_FRAGMENT, m.INK_REACH_FRAGMENT, m.INK_TILE]; } catch { return null; } };
+const M = { A: await maska(O.A), B: O.B ? await maska(O.B) : null };
+const conv = (s, head) => head + 'out highp vec4 glFragColor;\n' + s.replace(/precision highp float;/, '').replace(/texture2D\(/g, 'texture(').replace(/varying /g, 'in ').replace(/gl_FragColor/g, 'glFragColor');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-watchdog'] });
-const page = await b.newPage(); page.on('console', (m) => console.log(m.text())); page.on('pageerror', (e) => console.log('ERR', e.message));
+const page = await b.newPage(); page.on('console', (m) => /GPU stall/.test(m.text()) || console.log(m.text())); page.on('pageerror', (e) => console.log('ERR', e.message));
 await page.evaluate(() => {
   const c = document.createElement('canvas'), gl = (globalThis.gl = c.getContext('webgl2', { antialias: false }));
   gl.getExtension('EXT_color_buffer_float'); gl.getExtension('OES_texture_float_linear'); gl.getExtension('EXT_texture_filter_anisotropic');
@@ -33,6 +35,19 @@ await page.evaluate(() => {
   };
   const PROG = new Map();
   const prog = (fs) => { if (PROG.has(fs)) return PROG.get(fs); const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, REC.vs], [gl.FRAGMENT_SHADER, fs]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.log('COMPILE', gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.log('LINK', gl.getProgramInfoLog(p)); PROG.set(fs, p); return p; };
+  globalThis.maska = ([flat, reach, kafel], razy = 1) => {
+    const U = REC.uniforms, len = (v) => Math.hypot(...v), dot = (a, b) => a.reduce((q, x, i) => q + x * b[i], 0);
+    const [a, u, m] = [U.inkAcross.v, U.inkUp.v, U.inkMiddle.v], au = a.map((x) => x / len(a)), uu = u.map((x) => x / len(u)), sx = 1 / len(a), sy = 1 / len(u);
+    const fwd = m.map((x, i) => x - dot(m, au) * au[i] - dot(m, uu) * uu[i]);
+    const [w, h] = [Math.floor(FB.w / kafel), Math.floor(FB.h / kafel)];
+    globalThis.EXTRA = { lens: [sx, sy, -dot(m, au) * sx, -dot(m, uu) * sy], upView: [au[1], uu[1], fwd[1]], tiles: [w, h] };
+    const full = FB, cel = (f) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); for (const [q, v] of [[gl.TEXTURE_MIN_FILTER, f], [gl.TEXTURE_MAG_FILTER, f], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, q, v); const b = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, w, h, b }; };
+    const old = gl.getParameter(gl.FRAMEBUFFER_BINDING), input = TEX.textureSampler;
+    const F = cel(gl.LINEAR); globalThis.FL = F; globalThis.FB = F; gl.viewport(0, 0, w, h); const r1 = puść(flat, razy), p1 = r1.o; TEX.textureSampler = F.t; const Rr = cel(gl.NEAREST); globalThis.FB = Rr; const r2 = puść(reach, razy), p2 = r2.o;
+    TEX.textureSampler = input; TEX.reachSampler = Rr.t; globalThis.FB = full; gl.bindFramebuffer(gl.FRAMEBUFFER, old); gl.viewport(0, 0, full.w, full.h);
+    const ile = (p, c, v) => { let n = 0; for (let i = c; i < p.length; i += 4) if (p[i] >= v) n++; return +(400 * n / p.length).toFixed(1); };
+    return { ms: +(r1.ms + r2.ms).toFixed(1), plaskie: ile(p1, 0, 255), sciany: ile(p1, 1, 255), zasieg4: ile(p2, 0, 127), zasieg8: ile(p2, 0, 255), scian4: ile(p2, 1, 127), scian8: ile(p2, 1, 255) };
+  };
   const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([1, 1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1]), gl.STATIC_DRAW);
   globalThis.puść = (fs, razy = 1) => {
     const p = prog(fs); gl.useProgram(p); let u = 0; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
@@ -42,32 +57,31 @@ await page.evaluate(() => {
       const w = v ?? globalThis.EXTRA?.[base] ?? [0, 0, 0, 0]; const set = { [gl.FLOAT]: 'uniform1fv', [gl.FLOAT_VEC2]: 'uniform2fv', [gl.FLOAT_VEC3]: 'uniform3fv', [gl.FLOAT_VEC4]: 'uniform4fv' }[a.type]; if (set) gl[set](loc, w); else gl.uniformMatrix4fv(loc, false, w); }
     const at = gl.getAttribLocation(p, 'position'); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
     const o = new Uint8Array(FB.w * FB.h * 4); const ts = [];
-    for (let i = 0; i < razy; i++) { const t0 = performance.now(); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.readPixels(0, 0, FB.w, FB.h, gl.RGBA, gl.UNSIGNED_BYTE, o); ts.push(performance.now() - t0); }
+    for (let i = 0; i < razy; i++) { gl.clearColor(0.3, 0.7, 0.1, 0.2); gl.clear(gl.COLOR_BUFFER_BIT); const t0 = performance.now(); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.readPixels(0, 0, FB.w, FB.h, gl.RGBA, gl.UNSIGNED_BYTE, o); ts.push(performance.now() - t0); }
     ts.sort((a, b) => a - b); return { o, ms: ts[ts.length >> 1] };
   };
   globalThis.roz = (a, b) => { let n = 0, m = 0, n1 = 0; const gdzie = []; for (let i = 0; i < a.length; i += 4) { const d = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]), Math.abs(a[i + 3] - b[i + 3])); if (d) { n++; if (d > 1) n1++; if (d > m) m = d; if (gdzie.length < 12) gdzie.push(`${(i / 4) % FB.w},${(i / 4 / FB.w) | 0}:${d}`); } } return { inne: n, ponad1: n1, najw: m, gdzie: gdzie.join(' ') }; };
 });
 const licz = (s) => {
   // every texture read goes through a counting wrapper
-  const names = ['depthSampler', 'normalSampler', 'colorSampler', 'textureSampler'];
-  let t = s.replace(/void main\(void\)/, 'void main0(void)');
-  t = t.replace(/textureLod\((depthSampler|normalSampler|colorSampler|textureSampler), ?/g, 'L_$1(').replace(/texelFetch\((depthSampler|normalSampler|colorSampler|textureSampler), ?/g, 'F_$1(').replace(/texture\((depthSampler|normalSampler|colorSampler|textureSampler), ?/g, 'T_$1(');
-  const at = t.indexOf('float depthAt(');
-  const decl = 'vec4 LICZ = vec4(0.0);\n' + names.map((n, i) => (new RegExp(`uniform (highp |mediump )?sampler2D ${n}`).test(t.slice(0, at)) ? `vec4 T_${n}(vec2 uv) { LICZ[${i}] += 1.0; return texture(${n}, uv); }\nvec4 L_${n}(vec2 uv, float l) { LICZ[${i}] += 1.0; return textureLod(${n}, uv, l); }\nvec4 F_${n}(ivec2 uv, int l) { LICZ[${i}] += 1.0; return texelFetch(${n}, uv, l); }\n` : '')).join('');
-  t = t.slice(0, at) + (/uniform sampler2D colorSampler/.test(t.slice(at)) ? 'uniform sampler2D colorSampler;\n' : '') + decl.replace('', '') + t.slice(at).replace(/uniform sampler2D colorSampler;/, '');
-  if (/T_colorSampler/.test(t) && !/vec4 T_colorSampler/.test(t)) t = t.replace('vec4 LICZ = vec4(0.0);\n', 'vec4 LICZ = vec4(0.0);\nvec4 T_colorSampler(vec2 uv) { LICZ[2] += 1.0; return texture(colorSampler, uv); }\nvec4 L_colorSampler(vec2 uv, float l) { LICZ[2] += 1.0; return textureLod(colorSampler, uv, l); }\nvec4 F_colorSampler(ivec2 uv, int l) { LICZ[2] += 1.0; return texelFetch(colorSampler, uv, l); }\n');
-  return t + '\nvoid main(void) { main0(); glFragColor = LICZ / 255.0; }\n';
+  const names = ['depthSampler', 'normalSampler', 'colorSampler', 'textureSampler', 'reachSampler'].filter((n) => new RegExp(`uniform sampler2D ${n};`).test(s));
+  const kan = { depthSampler: 0, normalSampler: 1 };
+  let t = s.replace(/void main\(void\)/, 'void main0(void)').replace(/uniform sampler2D \w+;/g, '');
+  for (const n of names) t = t.replaceAll(`textureLod(${n},`, `L_${n}(`).replaceAll(`texelFetch(${n},`, `F_${n}(`).replaceAll(`texture(${n},`, `T_${n}(`);
+  const decl = 'vec4 LICZ = vec4(0.0);\n' + names.map((n) => { const c = `LICZ[${kan[n] ?? 2}] += 1.0;`; return `uniform sampler2D ${n};\nvec4 T_${n}(vec2 uv) { ${c} return texture(${n}, uv); }\nvec4 L_${n}(vec2 uv, float l) { ${c} return textureLod(${n}, uv, l); }\nvec4 F_${n}(ivec2 uv, int l) { ${c} return texelFetch(${n}, uv, l); }\n`; }).join('');
+  return t.replace('in vec2 vUV;', `in vec2 vUV;\n${decl}`) + '\nvoid main(void) { main0(); glFragColor = LICZ / 255.0; }\n';
 };
 // 0 niebo, 1 świat bez kreski, 2 świat z kreską, 3 postać, 4 światło
 const rodzaj = (s) => s.replace(/void main\(void\)/, 'float RODZ = 0.0;\nvoid main0(void)').replace(/vec3 paintedInk\(/, 'float RODZAJ = 0.0;\nvec3 paintedInk(')
   .replace(/float beside = /, 'RODZAJ = kind > 1.5 ? 4.0 : kind > 0.5 ? 3.0 : 1.0;\n  float beside = ').replace(/return mix\(shaded, mix\(dark, airColor, air\), line \* inkStrength\);/, 'if (line > 0.0) RODZAJ = 2.0;\n  return shaded;')
   + '\nvoid main(void) { main0(); glFragColor = vec4(RODZAJ / 255.0, 0.0, 0.0, 1.0); }\n';
-const suma = {};
+const head0 = (s) => s.slice(0, s.indexOf('in vec2 vUV'));
 for (const n of lista.split(',')) {
   const f = (x) => `${wej}/${n}/${O.etap}.${x}`; if (!existsSync(f('json'))) { console.log('brak', n); continue; }
   const rec = JSON.parse(readFileSync(f('json'))); for (const t of Object.keys(rec.textures)) rec.textures[t].data = gunzipSync(readFileSync(f(`${t}.gz`))).toString('base64'); rec.out = gunzipSync(readFileSync(f('out.gz'))).toString('base64');
   await page.evaluate((r) => nowy(r), rec);
   const head = rec.src.slice(0, rec.src.indexOf('in vec2 vUV')), W = { zapis: rec.src, A: conv(A, head), ...(B ? { B: conv(B, head) } : {}) };
+  const mk = M.B ?? M.A; if (mk) console.log(n, 'maska', JSON.stringify(await page.evaluate(([m, c]) => maska(m, c), [[conv(mk[0], head0(rec.src)), conv(mk[1], head0(rec.src)), mk[2]], O.czas ?? 1])));
   const r = await page.evaluate(([W, czas]) => { const o = {}; PIX = {}; for (const [k, s] of Object.entries(W)) { const x = puść(s, k === 'zapis' ? 1 : czas); PIX[k] = x.o; o[k] = { ms: +x.ms.toFixed(1), odZapisu: roz(OUT, x.o) }; } if (PIX.B) o.BdoA = roz(PIX.A, PIX.B); return o; }, [W, O.czas ?? 1]);
   console.log(n, JSON.stringify(r));
   if (O.licz) {
