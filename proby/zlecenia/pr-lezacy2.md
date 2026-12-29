@@ -12,6 +12,7 @@ Naprawia: G-2236, G-2237, G-2238, G-2020
 - Film `powalony`, 26 klatek, skóra na spodniach bez dłoni: 815 → 11 pikseli (`S/lezacy2/plamki4.txt`). Kopnięcie Kaito z 3 m obejrzane przed i po (`S/lezacy2/film-kop2`, `film-kop7`).
 - Mutacje: 90 na GitHubie, 89 zgodnych (`S/lezacy2/mut3/mutate.txt`); ostatnią zamyka nowy test (`mut4`). `pnpm dowod` dla G-2237, G-2238 i G-2020: pada bez zmiany, przechodzi z nią.
 - Bramki: `pnpm gates` po scaleniu main: 0 z 7 padło (`S/lezacy2/gates.log`); później doszły tylko test i dziennik.
+- `boots-cast.test.ts`: `skin-through.test.ts` padał losowo, gdy plik przed nim w tym samym procesie zamknął sceny; pada bez poprawki pomocnika, przechodzi z nią.
 
 ## Znane braki
 - `fixer` obudzony 0,5 s po ogłuszeniu idzie jeszcze 8,1 cm w bok na klatkę (cel 6); testu na to nie ma.

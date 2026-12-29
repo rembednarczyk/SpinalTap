@@ -16,3 +16,6 @@ Tabela 39 postaci przed i po; test pada bez poprawki; pętle jako `it.each`, ka�
 
 ## Kolizje
 `mori-atlas` zmienia `tools/blender` i może dotknąć `renderer/model-*.ts`. Rejestru nie edytujesz.
+
+## Z paczki lezacy2 (29.12)
+Goro powalony drugi raz w 3,3 s (w trakcie wstawania) ma palce 9,6 cm w ziemi (przed paczką 3,8). Należy do tego zlecenia: ten sam cel 2 cm.
