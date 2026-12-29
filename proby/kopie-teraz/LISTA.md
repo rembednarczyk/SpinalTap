@@ -2,6 +2,6 @@
 - feat/adr0143-p4-koi-karp: b65e0b5973893b4ca4376bbd740ef077f8b2bb6b, worktree karp, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-karp:feat/adr0143-p4-koi-karp
 - feat/adr0143-p4-koi-witryna: 5ee4f4c8b111ed370ff9c05fa89ccd363c4b2efb, worktree koi, odtworzenie: git fetch <plik> feat/adr0143-p4-koi-witryna:feat/adr0143-p4-koi-witryna
 - ci/osma-czesc-testow: 1a41d06605b376ef7d55cf980fe1ed5711e08775, worktree osma, odtworzenie: git fetch <plik> ci/osma-czesc-testow:ci/osma-czesc-testow
-- feat/adr0143-p4-patronka: d33c604486d983690efbc1ca651311dc36667259, worktree patronka, odtworzenie: git fetch <plik> feat/adr0143-p4-patronka:feat/adr0143-p4-patronka
+- feat/adr0143-p4-patronka: c51785495a69650726538a6073268afe23f04d0b, worktree patronka, odtworzenie: git fetch <plik> feat/adr0143-p4-patronka:feat/adr0143-p4-patronka
 - fix/radiowoz-reszta: a4e4d115efce42b9963773696ace2a46b7bc6343, worktree radiowoz5, odtworzenie: git fetch <plik> fix/radiowoz-reszta:fix/radiowoz-reszta
 - fix/wybor-testow: c855ef0f675988a6dbfd1fa8fa38fdf21de36cc6, worktree wybor, odtworzenie: git fetch <plik> fix/wybor-testow:fix/wybor-testow

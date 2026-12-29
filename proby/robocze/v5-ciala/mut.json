@@ -1,0 +1,11 @@
+{
+ "opis": "kontrola v5 ciala: miejsca nieobjete przez autora ani v4",
+ "testy": ["packages/sim/test/corpse-in-air.test.ts","packages/engine/test/death-drop.test.ts","packages/engine/test/death-walls.test.ts","packages/engine/test/lying-skin.test.ts","tools/map-przelicz/test/tables.test.ts"],
+ "mutacje": [
+  {"nazwa":"v5 wpis NOT_BAKED z inna nazwa","plik":"tools/map-przelicz/test/tables.test.ts","tekst":"lying-lift.generated.ts\": \"LYING_LIFT","zamiana":"lying-lifts.generated.ts\": \"LYING_LIFT","oczekiwanie":"pada"},
+  {"nazwa":"v5 cialo na ragdollu tez idzie za symulacja","plik":"packages/engine/src/renderer/character-deaths.ts","tekst":"if (!place || this.lying.has(rig)) return;\n    const { x, y, z }","zamiana":"if (!place) return;\n    const { x, y, z }","oczekiwanie":"pada"},
+  {"nazwa":"v5 rysunek bez uniesienia chodnika","plik":"packages/engine/src/renderer/character-deaths.ts","tekst":"const body = y + this.lift(x, y, z);","zamiana":"const body = y;","oczekiwanie":"pada"},
+  {"nazwa":"v5 strzal w glowe z miara upadku od przodu","plik":"packages/engine/src/renderer/clips/death-clips.ts","tekst":"BODY_CLIPS.deathHead ? \"head\" : \"front\"","zamiana":"BODY_CLIPS.deathHead ? \"front\" : \"front\"","oczekiwanie":"pada"},
+  {"nazwa":"v5 bron szuka podlogi od wysokosci 60 m","plik":"packages/sim/src/systems/death-system.ts","tekst":"x, z, e.position.y);\n  const at","zamiana":"x, z, 60);\n  const at","oczekiwanie":"pada"}
+ ]
+}

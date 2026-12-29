@@ -1,0 +1,11 @@
+import { copyFileSync } from 'node:fs';
+import { gra, kadr } from '/tmp/claude-0/s/999399459739/scratchpad/pm/lib.mjs';
+const m10={oko:{x:326.6,y:.95,z:-82.6},cel:{x:324.4,y:8.6,z:-72.6}}, O='/tmp/claude-0/s/999399459739/scratchpad/v-patronka-zdj/plik';
+const g=await gra('/tmp/claude-0/s/999399459739/scratchpad/v-patronka-dist','weather=clear&crowd=off&traffic=off&models=off&look=full,elewacje');
+const ask=[]; g.page.on('response',r=>{if(r.url().includes('mural'))ask.push([r.status(),Math.round(performance.now()/1000)])}); g.page.on('console',m=>{if(m.type()==='error')console.log('konsola',m.text().slice(0,160))});
+await kadr(g.page,m10,O+'/bez.png'); console.log('bez',JSON.stringify(ask));
+copyFileSync('/tmp/claude-0/s/999399459739/scratchpad/pm/patronka/dist-koniec/textures/mural-bronka.png','/tmp/claude-0/s/999399459739/scratchpad/v-patronka-dist/textures/mural-bronka.png');
+const t=Date.now(); while(!ask.some(a=>a[0]===200)&&Date.now()-t<240000) await new Promise(r=>setTimeout(r,1000));
+await new Promise(r=>setTimeout(r,8000)); await kadr(g.page,m10,O+'/wrocil.png'); console.log('wrocil',JSON.stringify(ask));
+const ok=await g.page.evaluate(async()=>{const c=[...document.querySelectorAll('canvas')].find(x=>x.getContext('webgl2')); const e=c.getContext('webgl2').getExtension('WEBGL_lose_context'); if(!e)return 'brak'; e.loseContext(); await new Promise(r=>setTimeout(r,2000)); e.restoreContext(); await new Promise(r=>setTimeout(r,20000)); return c.width+' lost='+c.getContext('webgl2').isContextLost()});
+console.log('kontekst',ok); await kadr(g.page,m10,O+'/kontekst.png'); console.log('po',JSON.stringify(ask)); await g.stop();

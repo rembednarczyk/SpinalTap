@@ -1,16 +1,5 @@
 import { appendFileSync } from "node:fs"; const say = (...a: unknown[]) => appendFileSync(process.env.V_OUT!, a.join(" ") + "\n");
 import { it } from "vitest";
-import { laneRoute } from "../src/world/police-lanes";
-import { TRAFFIC_ROUTES } from "../src/content/traffic";
-import { routeLoops } from "../src/content/traffic-lane";
-import { clearOfMap } from "../src/world/police-solids";
-import { poseOn, foldNear } from "../src/world/police-driver";
-it("geo", () => {
-  TRAFFIC_ROUTES.forEach((L, i) => {
-    const pts = L.points; const lp: any = { points: pts, cum: pts.reduce((a: number[], p, k) => (a.push(k ? a[k - 1]! + Math.hypot(p[0] - pts[k - 1]![0], p[1] - pts[k - 1]![1]) : 0), a), []), length: L.length };
-    let last = -99;
-    for (let s = 0; s < L.length; s += .5) { const a = poseOn(lp, s - 2), b = poseOn(lp, s + 2); if (a.tx * b.tx + a.tz * b.tz < -.5) { if (s - last > 8) { let best = 0; for (let r = .5; r < 6; r += .25) { const m = poseOn(lp, s - 1); if (clearOfMap(m.x, m.z, r)) best = r; else break; } say("U", i, L.street, "s", s, "/", L.length.toFixed(0), b.x.toFixed(1), b.z.toFixed(1), "rozstaw", Math.hypot(a.x - b.x, a.z - b.z).toFixed(1), "wolne", best); } last = s; } }
-    const [a, b] = [pts[0]!, pts[pts.length - 1]!]; const [A, B] = [poseOn(lp, 0), poseOn(lp, L.length)];
-    if (L.ring || routeLoops(L)) { let best = 0; for (let r = .5; r < 6; r += .25) if (clearOfMap(b[0], b[1], r)) best = r; else break; say("PETLA", i, L.street, L.ring ? "ring" : "loop", "gap", Math.hypot(a[0] - b[0], a[1] - b[1]).toFixed(1), "kat", (Math.acos(Math.max(-1, Math.min(1, A.tx * B.tx + A.tz * B.tz))) * 57.3).toFixed(0), "wolne", best); }
-  });
-});
+import { barrierPiecesNear } from "../src/content/barrier-index";
+import { bodyNear } from "../src/content/furniture-index";
+it("geo", () => { for (const [x, z] of [[161.1, -193.7], [24.5, -106], [26.2, -103.1]] as const) for (const p of [...bodyNear(x, z), ...barrierPiecesNear(x, z)]) if (Math.hypot(p.x - x, p.z - z) - p.r < 3.2) say(x, z, "|", (p.item as any).kind ?? (p.item as any).type ?? JSON.stringify(p.item).slice(0, 80), p.x.toFixed(2), p.z.toFixed(2), "r", p.r.toFixed(2)); });

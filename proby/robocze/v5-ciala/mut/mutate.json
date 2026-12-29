@@ -1,0 +1,228 @@
+{
+ "spec": "../mut.json",
+ "ref": "HEAD",
+ "sha": "4d2d0f0e0accea02d21e9fd192d7c949b7f0ab80",
+ "baseline": {
+  "files": 5,
+  "tests": 123,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "v5 wpis NOT_BAKED z inna nazwa",
+   "file": "tools/map-przelicz/test/tables.test.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 56,
+    "failedFiles": [
+     "tools/map-przelicz/test/tables.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/map-przelicz/test/tables.test.ts > the list of the baked tables (G-1906) has every generated module of the repository that the map's recomputing writes: AssertionError: expected [ …(5) ] to deeply equal [ …(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "tools/map-przelicz/test/tables.test.ts"
+   ],
+   "key": "b140248fa9659982"
+  },
+  {
+   "name": "v5 cialo na ragdollu tez idzie za symulacja",
+   "file": "packages/engine/src/renderer/character-deaths.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 123,
+    "failedFiles": [
+     "packages/engine/test/death-drop.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-drop.test.ts > a body and its picture (G-2195) on its ragdoll it stays where that has it: AssertionError: expected 0.12 to be close to 1, received difference is 0.88, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "tools/map-przelicz/test/tables.test.ts"
+   ],
+   "key": "1a29d860735459ef"
+  },
+  {
+   "name": "v5 rysunek bez uniesienia chodnika",
+   "file": "packages/engine/src/renderer/character-deaths.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/death-drop.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-drop.test.ts > killed off the ground (G-481) in a jump it comes down to the street as a thing falls, and lies there; loaded, it lies there at once: AssertionError: expected +0 to be close to 0.12, received difference is 0.12, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "tools/map-przelicz/test/tables.test.ts"
+   ],
+   "key": "a6540fac16b69d89"
+  },
+  {
+   "name": "v5 strzal w glowe z miara upadku od przodu",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 123,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "tools/map-przelicz/test/tables.test.ts"
+   ],
+   "key": "49640016506cab4f"
+  },
+  {
+   "name": "v5 bron szuka podlogi od wysokosci 60 m",
+   "file": "packages/sim/src/systems/death-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 113,
+    "failedFiles": [
+     "packages/sim/test/corpse-in-air.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/corpse-in-air.test.ts > killed in the air (G-2195) the body comes down on the floor under him, not the one over him and stays there, its loot in it and its weapon beside it: AssertionError: expected 4.4 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts",
+    "tools/map-przelicz/test/tables.test.ts"
+   ],
+   "key": "e3f22757a80ad132"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola v5 ciala: miejsca nieobjete przez autora ani v4",
+  "mutacje": [
+   {
+    "nazwa": "v5 wpis NOT_BAKED z inna nazwa",
+    "plik": "tools/map-przelicz/test/tables.test.ts",
+    "tekst": "lying-lift.generated.ts\": \"LYING_LIFT",
+    "zamiana": "lying-lifts.generated.ts\": \"LYING_LIFT",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "tools/map-przelicz/test/tables.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v5 cialo na ragdollu tez idzie za symulacja",
+    "plik": "packages/engine/src/renderer/character-deaths.ts",
+    "tekst": "if (!place || this.lying.has(rig)) return;\n    const { x, y, z }",
+    "zamiana": "if (!place) return;\n    const { x, y, z }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "tools/map-przelicz/test/tables.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v5 rysunek bez uniesienia chodnika",
+    "plik": "packages/engine/src/renderer/character-deaths.ts",
+    "tekst": "const body = y + this.lift(x, y, z);",
+    "zamiana": "const body = y;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "tools/map-przelicz/test/tables.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v5 strzal w glowe z miara upadku od przodu",
+    "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+    "tekst": "BODY_CLIPS.deathHead ? \"head\" : \"front\"",
+    "zamiana": "BODY_CLIPS.deathHead ? \"front\" : \"front\"",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "tools/map-przelicz/test/tables.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v5 bron szuka podlogi od wysokosci 60 m",
+    "plik": "packages/sim/src/systems/death-system.ts",
+    "tekst": "x, z, e.position.y);\n  const at",
+    "zamiana": "x, z, 60);\n  const at",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts",
+     "tools/map-przelicz/test/tables.test.ts"
+    ]
+   }
+  ]
+ }
+}
