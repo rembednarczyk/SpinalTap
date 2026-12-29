@@ -68,7 +68,7 @@ class Cards(unittest.TestCase):
         self.assertLess(sole['nad_obcasem_mm'], sole['grubosc_mm'])
         self.assertLessEqual(vamp['kolumn_od_nosa'] + gore['kolumn'], vamp['kolumny'] // 2)  # the elastic ends before the heel's seam
         boots = GARMENTS['buty']
-        self.assertEqual((boots['limit_trojkatow'], boots['warstwa']), (1400, 15))
+        self.assertEqual((boots['limit_trojkatow'], boots['warstwa'], boots['miejsce']), (1400, 15, 'nogi'))
         self.assertTrue(GARMENTS['koszula']['warstwa'] < boots['warstwa'] < GARMENTS['spodnie']['warstwa'])  # a trouser leg falls over the shaft
         self.assertEqual({e['id'][:-2] for e in boots['elementy']}, set(('podeszwa', 'przyszwa', 'cholewka', 'gumka')))
 
