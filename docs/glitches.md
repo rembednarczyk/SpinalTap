@@ -5729,13 +5729,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
-### G-2056 Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
-- Ważność: S3 · Zasięg: przeciwnicy z pałką albo ostrzem w walce
-- Opis: Ta sama przyczyna co G-2035 i G-2051 (biodra klipu nie od pozy stojącej), ale dla broni białej. Zmierzone przy naprawie postaw walki 23.12, potwierdzone przez weryfikatora.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer/clips
-- 29.12 (autor paczki stóp): na main już się nie odtwarza, naprawił to #2136 (G-2072); niższy but 0,0 cm na 12 postaciach. Test na 27 modelach dochodzi z paczką stóp, potem archiwum.
-
 ### G-2073 Przechodnie w czynnościach mają buty 2-6 cm w podłodze
 - Ważność: S3 · Zasięg: palenie, telefon, rozmowa, picie, sprzedaż
 - Opis: Na main 5-7 cm, na gałęzi paczki G-2057 2-6 cm: poziomowanie stóp (levelToes) jest w czynnościach wyłączone. Pomiar kontroli paczki, 24.12.
@@ -6141,12 +6134,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Część Part wokół tych dwóch elementów można wyjąć i testy tego nie zauważą. Znalezione w kontroli #2171.
 - Status: zgłoszone
 - Pakiet właściciela: packages/ui
-
-### G-2211 Wstający po ogłuszeniu przechodzi skórą pod ziemię
-- Ważność: S3 · Zasięg: Tomo do 34 cm, Goro 24, Kurosawa 17; przejściowo, w trakcie wstawania
-- Opis: Zmierzone w kontroli #2177, przed zmianą i po niej tak samo. Do obejrzenia na filmie przed poprawką.
-- Status: potwierdzone
-- Pakiet właściciela: packages/engine
 
 ### G-2212 Głowa zabitego od tyłu leży głębiej po powrocie kafla niż przed zniknięciem widoku
 - Ważność: S4 · Zasięg: Kiku 1,3 do 7,4 cm, Sachiko 2,1 do 6,3 cm
