@@ -220,7 +220,10 @@ describe("Alchemia built over frames (G-2265)", () => {
     const geometries = scene.geometries.length;
     walkTo(NEAR);
     // Somewhere among the meshes: some of them made.
-    while (meshes().length < 2) frame(NEAR);
+    for (let n = 0; meshes().length < 2; n++) {
+      frame(NEAR);
+      expect(n).toBeLessThan(200);
+    }
     view.dispose();
     expect([meshes().length, scene.geometries.length]).toEqual([0, geometries]);
     Object.assign(eye, south(0));
