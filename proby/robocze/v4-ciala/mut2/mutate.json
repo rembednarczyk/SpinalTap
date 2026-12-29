@@ -1,0 +1,346 @@
+{
+ "spec": "../mut.json",
+ "ref": "HEAD",
+ "sha": "b423dfae08d335022621f6c74a27e0cb6990f85a",
+ "baseline": {
+  "files": 5,
+  "tests": 124,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "v4 podniesienie genzo na plecach zepsute w pliku generowanym",
+   "file": "packages/engine/src/renderer/clips/lying-lift.generated.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 124,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "053b9495a7f4651b"
+  },
+  {
+   "name": "v4 brak wiersza sachiko",
+   "file": "packages/engine/src/renderer/clips/lying-lift.generated.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 124,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "a0fb69a413c9fd89"
+  },
+  {
+   "name": "v4 kolana leżącego",
+   "file": "packages/engine/src/renderer/knockout-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 106,
+    "failedFiles": [
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-skin.test.ts > the skin of one lying is on the ground (G-2193) mori, prone: AssertionError: into it, J_Bip_L_ToeBase: expected -0.07952248945376982 to be greater than -0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "5d261f853be4c169"
+  },
+  {
+   "name": "v4 rysunek pod ziemią ciala bez granicy 0",
+   "file": "packages/engine/src/renderer/character-deaths.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 124,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "47e2ae050416001e"
+  },
+  {
+   "name": "v4 bron liczona od 0",
+   "file": "packages/sim/src/systems/death-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 114,
+    "failedFiles": [
+     "packages/sim/test/corpse-in-air.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/corpse-in-air.test.ts > killed in the air (G-2195) the body comes down on a roof and stays there, its loot in it and its weapon beside it: AssertionError: expected 2.136970562748476 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "af0851c756cbd401"
+  },
+  {
+   "name": "v4 lup schodzi tylko w gore",
+   "file": "packages/sim/src/world/body-loot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 65,
+    "failedFiles": [
+     "packages/sim/test/corpse-in-air.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/corpse-in-air.test.ts > killed in the air (G-2195) the body comes down on a roof and stays there, its loot in it and its weapon beside it: AssertionError: expected 0.41111111111111853 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "f60f85da7c62bf47"
+  },
+  {
+   "name": "v4 podnoszenie LOW.up",
+   "file": "packages/engine/src/renderer/clips/lying-lift.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 124,
+    "failedFiles": [
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-skin.test.ts > how far one is raised (G-2193) not at all on his feet, half way at two fifths of his standing hips, all of it lying: AssertionError: expected 0.405060856498873 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "ed1c45a75a7be84a"
+  },
+  {
+   "name": "v4 lift bez progu smooth",
+   "file": "packages/engine/src/renderer/clips/lying-lift.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 124,
+    "failedFiles": [
+     "packages/engine/test/lying-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-skin.test.ts > how far one is raised (G-2193) not at all on his feet, half way at two fifths of his standing hips, all of it lying: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/corpse-in-air.test.ts",
+    "packages/sim/test/fallen-weapon.test.ts",
+    "packages/engine/test/death-drop.test.ts",
+    "packages/engine/test/death-walls.test.ts",
+    "packages/engine/test/lying-skin.test.ts"
+   ],
+   "key": "98c384444788ad26"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola v4 ciala: wlasne miejsca",
+  "mutacje": [
+   {
+    "nazwa": "v4 podniesienie genzo na plecach zepsute w pliku generowanym",
+    "plik": "packages/engine/src/renderer/clips/lying-lift.generated.ts",
+    "tekst": "genzo: [0, 63, 0, 45, 107]",
+    "zamiana": "genzo: [0, 63, 0, 45, 0]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v4 brak wiersza sachiko",
+    "plik": "packages/engine/src/renderer/clips/lying-lift.generated.ts",
+    "tekst": "  sachiko: [0, 0, 0, 59, 76],\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v4 kolana leżącego",
+    "plik": "packages/engine/src/renderer/knockout-pose.ts",
+    "tekst": "kneeL: 0.28,",
+    "zamiana": "kneeL: 0.1,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v4 rysunek pod ziemią ciala bez granicy 0",
+    "plik": "packages/engine/src/renderer/character-deaths.ts",
+    "tekst": "place.drop = Math.max(0, place.from - body);",
+    "zamiana": "place.drop = place.from - body;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v4 bron liczona od 0",
+    "plik": "packages/sim/src/systems/death-system.ts",
+    "tekst": "x, z, e.position.y);",
+    "zamiana": "x, z, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v4 lup schodzi tylko w gore",
+    "plik": "packages/sim/src/world/body-loot.ts",
+    "tekst": "Math.abs(b.position.y - c.position.y) > FOLLOW_DOWN",
+    "zamiana": "c.position.y - b.position.y > 0.45",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v4 podnoszenie LOW.up",
+    "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
+    "tekst": "up: 0.55",
+    "zamiana": "up: 0.8",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v4 lift bez progu smooth",
+    "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
+    "tekst": "smooth((LOW.up - high) / (LOW.up - LOW.lying))",
+    "zamiana": "1",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/corpse-in-air.test.ts",
+     "packages/sim/test/fallen-weapon.test.ts",
+     "packages/engine/test/death-drop.test.ts",
+     "packages/engine/test/death-walls.test.ts",
+     "packages/engine/test/lying-skin.test.ts"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,12 @@
+diff --git a/tools/map-przelicz/test/tables.test.ts b/tools/map-przelicz/test/tables.test.ts
+index f2fbfd73f..05f3e02f7 100644
+--- a/tools/map-przelicz/test/tables.test.ts
++++ b/tools/map-przelicz/test/tables.test.ts
+@@ -12,6 +12,7 @@ const NOT_BAKED: Readonly<Record<string, string>> = {
+   "packages/engine/src/renderer/clips/body-clips.generated.ts": "tools/animations/src/import.ts",
+   "packages/engine/src/renderer/clips/finger-clips.generated.ts": "tools/animations/src/import.ts",
+   "packages/engine/src/renderer/clips/leg-clips.generated.ts": "tools/animations/src/import.ts",
++  "packages/engine/src/renderer/clips/lying-lift.generated.ts": "LYING_LIFT=write pnpm exec vitest run packages/engine/test/lying-skin.test.ts",
+   "tools/osm-import/src/ortho-widths.generated.ts": "pnpm orto:widths",
+ };
+ 
