@@ -9,7 +9,7 @@ import { WALL_COAT, wallCoatGlsl } from "./wall-coat";
 import { WALL_NET, wallNetGlsl } from "./wall-net";
 import { WALL_PHONE_GLSL } from "./wall-phone";
 import { WALL_SPOTS_GLSL } from "./wall-spots";
-import { EAVES, INSERT, INSERT_MARK, INSERT_UV, MURAL_MARK, WALL_CODE, WEAR_SAMPLER, WORN_MARK, WORN_SPOTS, WORN_TOP, muralPlain } from "./worn-mark";
+import { EAVES, INSERT, INSERT_MARK, INSERT_UV, MURAL_MARK, WALL_CODE, WORN_MARK, WORN_SPOTS, WORN_TOP, muralPlain } from "./worn-mark";
 
 /**
  * The worn walls of the houses with a front of 2077 (ADR-0143 P3a-3, `?look=elewacje`): the plaster fallen off down to the
@@ -24,7 +24,7 @@ export const WORN = "WORN";
 /** And on a phone: the same patterns without their relief. */
 export const WORN_LITE = "WORN_LITE";
 /** The sampler of the patterns: r the vision's noise of 4 cells, g that of 14, b the cracks of the plaster, a how far inside the ribs of the net; tiled. */
-export { WEAR_SAMPLER };
+export const WEAR_SAMPLER = "wearSampler";
 
 export const WALL_WEAR = {
   /** The bare brick: metres of a tile of the two noises, their weights, how much more there is at the foot (to so high), and the edge; before it the plaster darkens from. Under the neons how much of their hue a brick takes, and how much lighter it is than they leave it, how much of its hue is its own; a red house, whose brick is near its plaster, loses more of it by `red`. The mist of an amber lantern over a dark red is olive: a bare brick keeps so much of its own hue through it, up to so far (m); and over the first storey's windows, under their hoods, none is bare so high (m). A joint is `gap` wide each way (m), no less than `thin` of a pixel; every second one is left from `far` courses to a pixel on, and none is at `gone`; by night it is lighter by `seam`, on a warm house by the second. By day all of it is turned by `noon` and keeps so much of that hue in the picture (`noonHue`), or the violet light of a house's shade made it crimson; by night on a warm house it is turned by `warm`, or it was olive. */
@@ -113,13 +113,6 @@ vec2 wearDay = vec2(1.0);
 /** The hue of the bare brick, as bright as 1. */
 vec3 wearHue() {
   return mix(vec3(1.0), wearBrick / max(dot(wearBrick, ${EYE}), 0.001), ${f(W.brick.hue)});
-}
-
-/** A place on a wall in a hue of its own, as the bare brick, by \`share\` of it and \`light\` over what the neons leave of it. */
-void wearKeep(vec3 hue, float share, float light) {
-  wearBare = share;
-  wearBrick = hue;
-  wearKiln = light / ${f(W.brick.night)};
 }
 
 /** How much of the wall has lost its plaster here: over the brick's edge it is bare. */

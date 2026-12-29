@@ -1,1 +1,0 @@
-Pod ?look=elewacje nadbudowy 2077 przy klinice mają ściany z blaszanych płyt w kilku odcieniach, ze szwami, nitami, skrzynkami i zaciekami rdzy, w kolorach innych niż dom pod nimi, a ich szyby w dzień nie są już brązowe (ADR-0143 P3a-3).
