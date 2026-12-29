@@ -3,11 +3,10 @@ import type { ActivityId, MeleeMove } from "@seki/core";
 import type { Mesh, Quaternion, TransformNode } from "../babylon";
 import type { ArmsOut } from "./arm-room";
 import type { LadderRungs } from "./ladder-rungs";
-import type { ReloadMotion } from "./reload-motion";
 import type { ArmReach, TwoHandGrip } from "./two-hand-grip";
 
 /** A procedurally built character with a jointed skeleton for procedural animation. */
-export interface CharacterRig extends UpperRig, ReloadMotion {
+export interface CharacterRig extends UpperRig {
   readonly root: TransformNode;
   /** Everything above the feet; bobs while walking and tips over on death. */
   readonly body: TransformNode;
@@ -45,8 +44,6 @@ export interface CharacterRig extends UpperRig, ReloadMotion {
   /** Pistol in the hand and in the holster; the one not in use is scaled to zero. */
   readonly gunHand: TransformNode | null;
   readonly gunHip: TransformNode | null;
-  /** The placeholder box pistols under hand and holster; scaled to zero once a weapon model is mounted. */
-  readonly gunBoxes: readonly TransformNode[];
   /** 0 holstered .. 1 drawn, eased towards `drawTarget` over DRAW_SECONDS. */
   drawn: number;
   drawTarget: boolean;
@@ -59,6 +56,12 @@ export interface CharacterRig extends UpperRig, ReloadMotion {
   /** 0 low ready (muzzle down, arm loose) .. 1 aimed; raised by a shot, lowered after `aimHold`. */
   aim: number;
   aimHold: number;
+  /** Seconds left of a reload step, and its full length; 0 when not reloading (`reload-motion.ts`). */
+  reload: number;
+  reloadTotal: number;
+  /** The step loads one round of a run, and how far that run holds the weapon down. */
+  reloadRound: boolean;
+  reloadHold: number;
   /** Holds a melee weapon (from the appearance): swings and guards instead of aiming (ADR-0019). */
   melee: boolean;
   /** Bare fists (ADR-0125): the melee slot active with no weapon in it; the fight clips pose the body. */
