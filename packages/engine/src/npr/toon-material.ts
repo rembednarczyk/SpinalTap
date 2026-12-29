@@ -3,6 +3,7 @@ import { type CityLook, shownLook } from "./city-look";
 import { letClothGive } from "./cloth-dent";
 import { mayCut } from "./cut-outs";
 import { DetailTextures } from "./detail-textures";
+import { PondClock } from "./koi-pond";
 import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
 import { PRESETS, type PresetName, type ToonPreset } from "./presets";
 import { ToonEnvironment, WET_PROBE_STRENGTH } from "./toon-environment";
@@ -69,6 +70,8 @@ export class ToonMaterials {
   readonly dusk: ToonDusk;
   /** The light of the neons on the walls (ADR-0143 P1d-2). */
   readonly neon: ToonNeon;
+  /** The clock of the aquarium in Neon Koi's windows (ADR-0143 P4). */
+  readonly pond = new PondClock(() => (this.cityLook.rooms ? (this.materials.get("facade") ?? null) : null));
   /** The detail layers of the city's facades and ground (ADR-0092). */
   readonly detail: DetailTextures;
   private readonly detailed = new Set<ShaderMaterial>();
@@ -229,6 +232,7 @@ export class ToonMaterials {
       this.wet.apply(key, m);
       this.dusk.apply(m);
       this.neon.apply(m);
+      if (key === "facade" && this.cityLook.rooms) this.pond.apply(m);
     }
     return m;
   }

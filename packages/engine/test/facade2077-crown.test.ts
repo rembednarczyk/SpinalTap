@@ -621,7 +621,7 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
     within(at.slice(1).map((u, i) => u - at[i]!), 0.35, 0.8, "the way from baluster to baluster");
   });
 
-  it("carry Neon Koi's row of arches on over the last window, past the bank's board", () => {
+  it("carry Neon Koi's row of arches over the aquarium's three windows, under the sign, up to the bank's board", () => {
     const c = find("w66330644");
     const arches = near(c).blocks.filter((b) => b.part === "arch");
     expect(arches).toHaveLength(3);
@@ -629,7 +629,9 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
     expect(ARCH_SHARE).toBeGreaterThanOrEqual(0.6);
     expect(ARCH_SHARE).toBeLessThanOrEqual(0.8);
     const last = arches.reduce((a, b) => (b.u0 > a.u0 ? b : a));
-    expect(last.u1).toBeGreaterThan(20.5);
-    expect(last.u1 - last.u0).toBeGreaterThan(3.5);
+    // The bank's board hangs over its own window, the fourth (ADR-0143 P4); the arches are whole ones.
+    expect(last.u1).toBeGreaterThan(15.5);
+    expect(last.u1).toBeLessThan(16);
+    for (const a of arches) expect(a.u1 - a.u0).toBeGreaterThan(4.5);
   });
 });
