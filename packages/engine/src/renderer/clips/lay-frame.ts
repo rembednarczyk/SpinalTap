@@ -79,3 +79,18 @@ export const layFrame = (rig: CharacterRig, f: BodyFrame, w: number, mode: LayMo
   poseArms(rig, f, w, w);
   return b.position.x - x0;
 };
+
+/** The body's sideways shift the frames of `layOver` laid on last frame (nothing else sets the body's x). */
+const laidX = new WeakMap<CharacterRig, number>();
+
+/** Takes last frame's sideways shift off the body: call before the knockout's pose, which gives the body its own place (off after it, the shift went twice, G-2236). */
+export const unlay = (rig: CharacterRig): void => {
+  rig.body.position.x -= laidX.get(rig) ?? 0;
+  laidX.delete(rig);
+};
+
+/** Lays a frame over the poses under it (a knockout's, the stance), `w` of the way. */
+export const layOver = (rig: CharacterRig, f: BodyFrame, w: number): void => {
+  if (w <= 0) return;
+  laidX.set(rig, (laidX.get(rig) ?? 0) + layFrame(rig, f, w, "mix"));
+};

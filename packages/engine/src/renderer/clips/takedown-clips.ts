@@ -8,7 +8,7 @@ import type { BodyFrame } from "./body-sample";
 import { riseOnFeet } from "./death-feet";
 import { fightFrame } from "./fist-clips";
 import { lyingFromKnockdown } from "./knockdown-clips";
-import { bodyAt, layFrame, legOf, smooth, wrap, yawFor } from "./lay-frame";
+import { bodyAt, layOver, legOf, smooth, wrap, yawFor } from "./lay-frame";
 import { raiseLying } from "./lying-lift";
 
 /*
@@ -94,21 +94,6 @@ const riseFrame = (e: number): BodyFrame => {
   return { ...f, hips: f.hips.subtract(new Vector3(UP_START.hips.x, 0, UP_START.hips.z).scale(1 - p)) };
 };
 
-/** The body's sideways shift the takedown's clips laid on last frame, taken off first (nothing else sets the body's x). */
-const laidX = new WeakMap<CharacterRig, number>();
-
-/** Takes last frame's sideways shift off the body: call before the knockout's pose. */
-export const unlayTakedown = (rig: CharacterRig): void => {
-  rig.body.position.x -= laidX.get(rig) ?? 0;
-  laidX.delete(rig);
-};
-
-/** Lays a frame of the takedown's clips over the poses under it (a knockout's), `w` of the way. */
-export const layTakedown = (rig: CharacterRig, f: BodyFrame, w: number): void => {
-  if (w <= 0) return;
-  laidX.set(rig, (laidX.get(rig) ?? 0) + layFrame(rig, f, w, "mix"));
-};
-
 /** `rig.time` when a woken body began to get up off its chest. */
 const rises = new WeakMap<CharacterRig, number>();
 
@@ -132,7 +117,7 @@ export const poseRise = (rig: CharacterRig, unconscious: boolean, before: number
   const e = rig.time - at;
   if (e >= WAKE_RISE) return stopRise(rig);
   const w = smooth(Math.min(e / RISE_IN, (WAKE_RISE - e) / RISE_OUT));
-  layTakedown(rig, riseFrame(e), w);
+  layOver(rig, riseFrame(e), w);
   raiseLying(rig, "woken", w);
   riseOnFeet(rig, w);
 };

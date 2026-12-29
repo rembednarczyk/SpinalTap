@@ -5,7 +5,7 @@ import { BODY_CLIPS } from "./body-clips.generated";
 import type { BodyFrame } from "./body-sample";
 import { legsOnGround, riseOnFeet } from "./death-feet";
 import { fightFrame } from "./fist-clips";
-import { layFrame, mixFrames, smooth, wayOf, wrap, yawFor } from "./lay-frame";
+import { layFrame, layOver, mixFrames, smooth, wayOf, wrap, yawFor } from "./lay-frame";
 import { RIG_LEG } from "./leg-pose";
 import { raiseLying } from "./lying-lift";
 
@@ -77,9 +77,6 @@ export const knockdownFrame = (e: number): Down | null => {
   return { frame, w: smooth(Math.min(e / FADE_IN, (MELEE_KNOCKDOWN - e) / FADE_OUT)), lies: 0, footing: smooth((e - FADE_IN) / FOOTING) };
 };
 
-/** The body's sideways shift laid on last frame, taken off first (nothing else sets the body's x). */
-const laidX = new WeakMap<CharacterRig, number>();
-
 /** Seconds a figure killed or knocked out while down takes to settle from where the knockdown had it onto its back. */
 const SETTLE = 0.8;
 /** On its back at the fall's end: where a figure killed or knocked out while down settles. */
@@ -137,9 +134,6 @@ export const layDiedDown = (rig: CharacterRig, k: number): void => {
  * the death clips do: the torso turned about the hips, the hips carried, the head, the legs and the arms.
  */
 export const poseKnockdown = (rig: CharacterRig): void => {
-  const b = rig.body;
-  b.position.x -= laidX.get(rig) ?? 0;
-  laidX.delete(rig);
   if (rig.knockedAt === undefined) return;
   const e = rig.time - rig.knockedAt;
   const down = rig.dying !== null || rig.knockout > 0 || held.has(rig);
@@ -151,9 +145,9 @@ export const poseKnockdown = (rig: CharacterRig): void => {
   if (!down) shown.set(rig, { from: rig.knockedAt, e });
   // In the place of the pose under it: the stance's bent knees have the hips down already.
   // Dead, nothing sets the body anew each frame (`animateRig` stops at the procedural fall): laid whole, as the death clips do.
-  const dx = layFrame(rig, k.frame, k.w, rig.dying !== null ? "set" : "mix");
+  if (rig.dying !== null) layFrame(rig, k.frame, k.w, "set");
+  else layOver(rig, k.frame, k.w);
   raiseLying(rig, "knocked", k.w * (1 - k.lies));
   raiseLying(rig, "down", k.w * k.lies);
   riseOnFeet(rig, k.w, k.w * k.footing);
-  if (rig.dying === null) laidX.set(rig, dx);
 };
