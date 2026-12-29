@@ -41,6 +41,7 @@ import { isMapView } from "./mapcity/map-city";
 import { frameFocus } from "./frame-focus";
 import { MetroRide, type MetroRideView, rideCastOf } from "./metro-ride";
 import { type VehicleViews, streetVehicles } from "./vehicle-views";
+import type { KoiCarpPlace } from "./koi-carp/koi-carp";
 import { rungsNear } from "./ladder-hands";
 import { PropViews } from "./prop-views";
 import { RendererStats } from "./renderer-stats";
@@ -404,8 +405,14 @@ export class BabylonRenderer implements RenderPort {
       this.cityKit.setDaylight(effect.daylight);
       this.vehicles.setDaylight(effect.daylight);
       this.ckStage.setDaylight(effect.daylight);
+      this.props.koi.setDaylight(effect.daylight);
       this.wet?.invalidate();
     }
+  }
+
+  /** The carp over Neon Koi, moved by the game's clock. */
+  get koiCarp(): Pick<KoiCarpPlace, "setClock"> {
+    return this.props.koi;
   }
 
   /** Accessibility (ADR-0028): no aberration, glitch or flicker anywhere; slow fades only. */

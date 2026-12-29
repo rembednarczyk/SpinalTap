@@ -101,7 +101,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (955: ID · ważność · status · pakiet · tytuł)
+## Glitche (940: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -963,6 +963,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2053 · S4 · częściowo · tools/test-time, packages/sim (testy) · Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
 - G-2054 · S3 · zgłoszone · packages/engine/src/renderer/clips · Klip postoju idleM3 zgina postać i odwraca głowę
 - G-2055 · S3 · zgłoszone · packages/engine/src/renderer/clips · Ogłuszenie bez ciosu w toku szarpie stawami
+- G-2056 · S3 · zgłoszone · packages/engine/src/renderer/clips · Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
 - G-2073 · S3 · potwierdzone · Rendering / NPR · Przechodnie w czynnościach mają buty 2-6 cm w podłodze
 - G-2076 · S4 · potwierdzone · Rendering / NPR · W chwycie i w scenie pobudki stopa trzyma skręt ze stania
 - G-2077 · S3 · potwierdzone · Rendering / NPR · But wisi 5-9 cm nad ziemią, gdy w chodzie obie stopy powinny stać
@@ -1028,6 +1029,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2208 · S4 · zgłoszone · packages/ui · Stale padające menu pauzy jest nieosiągalne
 - G-2209 · S4 · zgłoszone · packages/ui · Karta zlecenia w oknie 1024 x 501 pokazuje mniej treści niż w oknie o wysokości…
 - G-2210 · S4 · zgłoszone · packages/ui · Granice błędu metra i komunikatu o mapie nie mają własnego testu
+- G-2211 · S3 · potwierdzone · packages/engine · Wstający po ogłuszeniu przechodzi skórą pod ziemię
 - G-2212 · S4 · potwierdzone · packages/engine · Głowa zabitego od tyłu leży głębiej po powrocie kafla niż przed zniknięciem wid…
 - G-2213 · S4 · zgłoszone · packages/engine · Luki w testach leżącego ciała
 - G-2214 · S4 · potwierdzone · packages/engine · Koniec kabla z lampionami zaczepia o róg szyldu NEON KOI
@@ -1040,23 +1042,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2221 · S3 · zgłoszone · tools · pnpm mutate pokazał „przechodzi” dla mutacji credits.ts, która ręcznie daje dwa…
 - G-2222 · S4 · potwierdzone · packages/engine · Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - G-2223 · S4 · potwierdzone · packages/engine · Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
-- G-2224 · S3 · potwierdzone · packages/sim · Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
-- G-2225 · S3 · zgłoszone · packages/sim · Pościg Tessen nie widzi zaparkowanych aut
-- G-2226 · S4 · zgłoszone · packages/engine/src/renderer/clips · Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
-- G-2227 · S4 · zgłoszone · packages/engine/src/renderer · Włosy Tomo wystają pod daszkiem czapki
-- G-2228 · S4 · zgłoszone · packages/engine/src/renderer · Dłoń w kurtce wchodzi do 57 mm w ubranie na low i dalej niż 16 m
-- G-2229 · S4 · potwierdzone · packages/engine/src/renderer · Podgląd postaci w menu nie odsuwa rąk od ciała
-- G-2230 · S4 · potwierdzone · packages/engine, packages/sim · Luki w testach po paczkach tułowia, ciał i pasów: mutacje bez testu
-- G-2231 · S4 · potwierdzone · packages/engine · Tablica NEON KOI w zwykłym wyglądzie to prawie pusta czarna płyta
-- G-2232 · S4 · potwierdzone · packages/sim · Radiowóz mijający stojące auto nie liczy odsunięcia przy autach z naprzeciwka
-- G-2233 · S4 · potwierdzone · packages/sim · Kapucyńska S 20: zawracający radiowóz zahacza słupek, gdy Seki stoi przy punkcie
-- G-2234 · S3 · potwierdzone · packages/sim · Radiowóz objeżdża Seki u zbiegu Słowikowskiego i Szkolnej i wjeżdża w bryłę
-- G-2235 · S3 · potwierdzone · packages/sim · Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
-- G-2236 · S3 · potwierdzone · packages/engine/src/renderer/clips · Wróg ogłuszony na ziemi po powaleniu i obudzony sunie bokiem ok. 1 m
-- G-2237 · S3 · potwierdzone · packages/engine/src/renderer/clips · Zabity w pierwszej sekundzie wstawania przeskakuje biodrami w jednej klatce
-- G-2238 · S3 · potwierdzone · packages/engine/src/renderer · Skóra przebija przez spodnie Hebi: pomarańczowe plamki
-- G-2239 · S4 · potwierdzone · packages/engine/src/renderer/clips · Duszenie: ciało 5-6 cm nad ziemią, przy upadku na twarz dłoń 20-33 cm w ziemi
-- G-2240 · S4 · potwierdzone · packages/engine/src/renderer/clips · Płoza: brak testu kucania i wstania z ziemi, LYING_LIFTS Goro 7 mm obok
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
