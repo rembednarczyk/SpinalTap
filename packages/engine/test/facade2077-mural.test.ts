@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MURAL, MURAL_HIGH } from "../src/npr/wall-mural";
 import { MURAL_MARK, MURAL_PLAIN, WORN_MARK } from "../src/npr/worn-mark";
 import { cablePoint } from "../src/renderer/mapcity/canyon-plan";
-import type { Wall } from "../src/renderer/mapcity/facade-frame";
+import { type Wall, trimMeta } from "../src/renderer/mapcity/facade-frame";
 import { isFront } from "../src/renderer/mapcity/facade2077/assigned";
 import { Front, type Block } from "../src/renderer/mapcity/facade2077/front";
 import { MURAL_ARM, MURAL_HAIR, MURAL_LENS, MURAL_NEEDLE, MURAL_PATCHES, MURAL_PICTURE, MURAL_THREAD, type MuralLine } from "../src/renderer/mapcity/facade2077/mural-lines.generated";
@@ -24,15 +24,18 @@ const plan = (id: string, lite: boolean) => {
 };
 const clinic = [plan("w67499277", false), plan("w67499277", true)] as const;
 /** The corners of the picture's face: where it is and what it is of. */
-const picture = (s: MeshSink) => Array.from({ length: s.vertexCount }, (_, i) => i).filter((i) => s.uvs2[2 * i]! < 0.5 && Math.floor(s.uvs2[2 * i + 1]!) === WORN_MARK * MURAL_MARK).map((i) => ({ x: s.positions[3 * i]!, y: s.positions[3 * i + 1]!, z: s.positions[3 * i + 2]!, u: s.uvs[2 * i]!, v: s.uvs[2 * i + 1]! }));
+const picture = (s: MeshSink) => Array.from({ length: s.vertexCount }, (_, i) => i).filter((i) => s.uvs2[2 * i]! < 0.5 && Math.floor(s.uvs2[2 * i + 1]!) === WORN_MARK * MURAL_MARK).map((i) => ({ x: s.positions[3 * i]!, y: s.positions[3 * i + 1]!, z: s.positions[3 * i + 2]!, u: s.uvs[2 * i]!, v: s.uvs[2 * i + 1]!, meta: [s.uvs2[2 * i]!, s.uvs2[2 * i + 1]!] }));
 const worldX = (w: Wall, u: number): number => w.a.x + ((w.b.x - w.a.x) * u) / w.length;
 /** A block's bounds in the world: x from and to, y from and to. */
 const inWorld = (c: (typeof clinic)[number], b: Block) => { const [p, q] = [worldX(c.w, b.u0), worldX(c.w, b.u1)]; return [Math.min(p, q), Math.max(p, q), b.y0 + c.f.b.base, b.y1 + c.f.b.base] as const; };
 
 describe("the patron saint's picture on the clinic", () => {
   it("is one face there alone, on a phone too, each corner of the wall with its place in the picture", () => {
-    for (const { sink, w } of clinic) {
+    for (const { sink, w, f } of clinic) {
       const corners = picture(sink);
+      // The house's own seed under the mark.
+      const [m0, m1] = trimMeta(f.style.seed);
+      for (const c of corners) expect(c.meta).toEqual([m0, m1 + WORN_MARK * MURAL_MARK]);
       expect(corners).toHaveLength(4);
       for (const c of corners) {
         expect(c.u).toBeCloseTo((c.x - MURAL_PICTURE.x) / MURAL_PICTURE.wide, 2);
@@ -90,6 +93,10 @@ describe("the lines of light on it", () => {
     const { sink: s, w } = near;
     const out = Array.from({ length: s.vertexCount }, (_, i) => i).filter((i) => s.colors[4 * i + 3] === 0 && Math.abs((s.positions[3 * i]! - w.a.x) * w.nx + (s.positions[3 * i + 2]! - w.a.z) * w.nz - 0.03) < 1e-6 && s.positions[3 * i]! > 322 && s.positions[3 * i]! < 326.7);
     expect(out).toHaveLength(2 * lines.reduce((k, l) => k + l.length, 12));
+    // The lens is the brightest of her, over its paint.
+    const ringed = out.filter((i) => Math.abs(Math.hypot(s.positions[3 * i]! - MURAL_LENS.x, s.positions[3 * i + 1]! - MURAL_LENS.y) - 0.092) < 0.05 && s.colors[4 * i]! > 0.55 && s.colors[4 * i]! < 0.62);
+    expect(ringed).toHaveLength(24);
+    for (const i of ringed) expect(s.colors[4 * i + 1]).toBeCloseTo(1.2, 6);
   });
 
   it("follow the hair from nothing by her temple in at least twenty four pieces, and the arm widest at the shoulder and the elbow", () => {
@@ -135,6 +142,7 @@ describe("a ribbon of a front", () => {
       expect(s.colors.slice(-4)).toEqual([0.1, 0.2, 0.3, 0]);
       expect([s.uvs.length, s.uvs2.length, s.normals.length]).toEqual([20, 20, 30]);
       expect(s.uvs.slice(-2)).toEqual([2.2, 3]);
+      expect(s.normals.slice(-3)).toEqual([w.nx, 0, w.nz]);
       const p = (i: number): Vec => ({ x: s.positions[3 * i]!, y: s.positions[3 * i + 1]!, z: s.positions[3 * i + 2]! });
       expect(p(4).y).toBeCloseTo(f.b.base + 1, 9);
       expect((p(4).x - w.a.x) * w.nx + (p(4).z - w.a.z) * w.nz).toBeCloseTo(0.1, 9);

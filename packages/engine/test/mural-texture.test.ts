@@ -1,6 +1,6 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type BaseTexture, Scene, type ShaderMaterial, Texture } from "../src/babylon";
+import { type BaseTexture, Constants, Scene, type ShaderMaterial, Texture } from "../src/babylon";
 import { fileRetriesOf } from "../src/file-retry";
 import { TODAY_LOOK } from "../src/npr/city-look";
 import { ToonMaterials } from "../src/npr/toon-material";
@@ -91,6 +91,11 @@ describe("the picture's file", () => {
     await settle();
     expect(today.asked).toEqual([]);
     const pixel = noMural(s.scene);
-    expect([pixel.getSize().width, pixel.getInternalTexture()!.generateMipMaps]).toEqual([1, false]);
+    expect([pixel.getSize().width, pixel.getInternalTexture()!.generateMipMaps, pixel.getInternalTexture()!.format]).toEqual([1, false, Constants.TEXTUREFORMAT_RGBA]);
+    // The phone's, which has no line art.
+    const phone = stage(0);
+    new ToonMaterials(phone.scene, undefined, BASE, { ...TODAY_LOOK, facades: true }, false).get("facade");
+    await settle();
+    expect(phone.asked).toEqual([BASE + MURAL_LOW_FILE]);
   });
 });

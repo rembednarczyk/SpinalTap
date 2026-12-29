@@ -443,7 +443,12 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
     const embers = lite.filter((b) => b.part === "ember").sort((a, b) => a.u0 - b.u0);
     expect(embers).toHaveLength(2);
     expect([embers[0]!.u1, embers[1]!.u0]).toEqual([expect.closeTo(sign!.u0, 6), expect.closeTo(sign!.u1, 6)]);
-    expect(far(c.f).blocks.filter((b) => b.part === "ember")).toHaveLength(1);
+    const afar = far(c.f).blocks.filter((b) => b.part === "ember");
+    expect(afar.map((b) => [b.u0, b.u1])).toEqual([[embers[0]!.u0, embers[1]!.u1]]);
+    // The light along the rail: in each of its three fields, over the net too, as on a phone.
+    const rails = (blocks: readonly Block[]) => blocks.filter((b) => b.part === "line").map((b) => [b.u0, b.u1].map((u) => Number(u.toFixed(2)))).sort((a, b) => a[0]! - b[0]!);
+    expect(rails(near(c).blocks)).toHaveLength(3);
+    expect(rails(near(c).blocks)).toEqual(rails(lite));
   });
 
   it("lead the ramen's flue up before the wall and over its roof", () => {

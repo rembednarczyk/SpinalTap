@@ -192,11 +192,11 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "wiersze obrazu od zera",
+      "nazwa": "wiersze obrazu od zera (ta sama stała w planie i w shaderze, nic się nie zmienia)",
       "plik": "packages/engine/src/npr/wall-mural.ts",
       "tekst": "export const MURAL_HIGH = 40;",
       "zamiana": "export const MURAL_HIGH = 39.5;",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "przechodzi"
     },
     {
       "nazwa": "pędzel maluje po muralu",
@@ -255,11 +255,11 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "znak muralu w górę",
+      "nazwa": "znak muralu w górę (ta sama stała w planie i w shaderze, wolny znak)",
       "plik": "packages/engine/src/npr/worn-mark.ts",
       "tekst": "export const MURAL_MARK = 9;",
       "zamiana": "export const MURAL_MARK = 10;",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "przechodzi"
     },
     {
       "nazwa": "znak muralu bez warunku na x",
@@ -304,11 +304,11 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "ślady wieku na muralu",
+      "nazwa": "ślady wieku na muralu (wczesne wyjście oszczędza odczyty; malunek i tak je zastępuje)",
       "plik": "packages/engine/src/npr/wall-wear.ts",
       "tekst": " && meta.x < 0.5) return albedo;",
       "zamiana": " && meta.x < -0.5) return albedo;",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "przechodzi"
     },
     {
       "nazwa": "mrok gasi mural",

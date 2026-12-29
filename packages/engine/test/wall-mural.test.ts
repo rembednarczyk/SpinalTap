@@ -49,6 +49,9 @@ describe("the picture on the wall", () => {
     const own = pixel();
     close(pixel({ pattern: () => [0.05, 0.9, 0.1] }), own);
     close(pixel({ wear: [1.2, 0.5, 0, 0] }), own);
+    // Nor the brush's clouds in the haze before it.
+    const haze = { fogDensity: 0.02, fogColor: [5, 5, 5], cameraPosition: [3, 7, 40] };
+    close(pixel({ pattern: () => [0.05, 0.9, 0.1], with: haze as never }), pixel({ with: haze as never }));
     // The wall beside it knows both.
     const wall = (o: Partial<ToonPixel>) => pixel({ ...o, with: { vUV2: WALL, vUV: [3, 7], vColor: [0.75, 0.6, 0.75, ALPHA] } });
     expect(Math.abs(wall({ pattern: () => [0.05, 0.9, 0.1] })[0]! - wall({})[0]!)).toBeGreaterThan(0.01);
@@ -70,7 +73,7 @@ describe("the picture on the wall", () => {
   });
 
   it("tells the brush of the whole picture to keep off, and leaves the lines' own marks", () => {
-    expect(pixel()[3]).toBeLessThanOrEqual(PAINT_MARK.clean + 1e-5);
+    for (const defines of [FULL, [WORN, PAINTED_INK]]) expect(pixel({}, defines)[3]).toBeCloseTo(PAINT_MARK.clean, 5);
     expect(pixel()[3]).toBeGreaterThan(INK_MARK.glow);
     expect(pixel({ with: { vUV2: WALL, vUV: [3, 7], vColor: [0.75, 0.6, 0.75, ALPHA] } })[3]).toBeGreaterThan(PAINT_MARK.clean + 1e-4);
   });
@@ -119,7 +122,7 @@ describe("the light of the picture's paint", () => {
   });
 
   it("is as light on a phone, whose paint was darkened by a fifth for the lines of light in it", () => {
-    const [phone, desk] = [painted([WORN_LITE], 5, SKIN.map((c, i) => (i < 3 ? c * MURAL.low : c))), painted([], 5)];
+    const [phone, desk] = [painted([WORN_LITE], 5, SKIN.map((c, i) => (i < 3 ? c * 0.82 : c))), painted([], 5)];
     close(phone.albedo, desk.albedo, 6);
     // No paint is as light as to shine: `wydaj.py` stops it at 209 of 255.
     expect(painted([WORN_LITE], 5, [209 / 255, 0.7, 0.1, 1]).light[3]).toBe(0);
