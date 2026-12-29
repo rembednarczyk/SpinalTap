@@ -19,8 +19,7 @@ const OWN: readonly string[] = [
   "tools/test-time/test/attempts.test.ts",
 ];
 
-/** `GAME_MODEL_FILES` (packages/engine/test/game-models.ts) is the list of the character files. */
-const LISTS = /\b(?:readdirSync|globSync)\(|"ls-files"|\bGAME_MODEL_FILES\b/;
+const LISTS = /\b(?:readdirSync|globSync)\(|"ls-files"/;
 
 describe("the tests that read a directory (test:related, G-1888)", () => {
   const tracked = execFileSync("git", ["ls-files", "-co", "--exclude-standard"], { cwd: root, encoding: "utf8", maxBuffer: 64 << 20 }).split("\n");

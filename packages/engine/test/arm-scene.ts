@@ -75,7 +75,7 @@ export const armScene = () => {
     const held = (n: { name: string; parent: unknown } | null): boolean => !!n && n !== (rig.root as unknown) && (/_Hand$/.test(n.name) || held(n.parent as never));
     const meshes = stage.scene.meshes.filter((m) => under(m) && !own.has(m) && m.isEnabled() && !held(m.parent as never) && !m.name.endsWith("-cane"));
     // A model back from the pool keeps the names it was made with.
-    const hips = stage.scene.transformNodes.find((n) => under(n) && n.name.endsWith("-J_Bip_C_Hips"))!;
+    const hips = stage.scene.transformNodes.find((n) => under(n) && n.name.endsWith("J_Bip_C_Hips"))!;
     const bone = (name: string): TransformNode => stage.scene.transformNodes.find((n) => under(n) && n.name === hips.name.replace("C_Hips", name))!;
     const bones = (["L", "R"] as const).map((s) => ({ shoulder: bone(`${s}_UpperArm`), elbow: bone(`${s}_LowerArm`), wrist: bone(`${s}_Hand`), knuckle: bone(`${s}_Middle1`) }));
     const legs = (["L", "R"] as const).map((s) => [bone(`${s}_UpperLeg`), bone(`${s}_LowerLeg`), bone(`${s}_Foot`)]);

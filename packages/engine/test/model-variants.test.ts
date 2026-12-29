@@ -99,7 +99,7 @@ describe("model variants (ADR-0076 §3)", () => {
 });
 
 describe("variants on the game's models (ADR-0076 stage 2)", () => {
-  it("dress Hideo unlike Kaito on Kaito's file, and the ripperdoc's role, which stands in for Mori, as a man in glasses and an apron", async () => {
+  it("dress Hideo unlike Kaito on Kaito's file, and Mori as a man in glasses and an apron", async () => {
     serveModels();
     const scene = new Scene(new NullEngine());
     const views = viewsOn(scene);
@@ -107,14 +107,14 @@ describe("variants on the game's models (ADR-0076 stage 2)", () => {
     views.spawn(2, { kind: "npc", preset: "fixer", cast: "kaito" }, STAND);
     // Kurosawa wore Kaito's file until stage 3 (model-kurosawa.test.ts); Hideo still does.
     views.spawn(3, { kind: "npc", preset: "fixer", cast: "hideo" }, STAND);
-    views.spawn(4, { kind: "npc", preset: "ripperdoc" }, STAND);
+    views.spawn(4, { kind: "npc", preset: "ripperdoc", cast: "mori" }, STAND);
     await settled(views);
     expect(views.modelCounts.dressed).toBe(3);
     for (const part of ["hair", "torso", "legs", "skin"]) expect(materialOf(views, 3, part), part).not.toBe(materialOf(views, 2, part));
     // Kaito wears his file as it is: no accessory.
     expect(scene.meshes.filter((m) => m.name.startsWith("e2-v-"))).toEqual([]);
     expect(scene.getMeshByName("e3-v-head")).not.toBeNull();
-    // The ripperdoc: Base_Male (M00), glasses on the head and the apron over his cloth, nothing hung on the chest.
+    // Mori: Base_Male (M00), glasses on the head and the apron over his cloth, nothing hung on the chest.
     expect(meshesOf(views, 4).some((m) => toonSourceOf(m)?.source.family === "M00")).toBe(true);
     expect(scene.getMeshByName("e4-v-head")?.parent?.name).toBe("e4-v-head-variant");
     expect(scene.getMeshByName("e4-v-chest")).toBeNull();
@@ -126,7 +126,7 @@ describe("variants on the game's models (ADR-0076 stage 2)", () => {
     const scene = new Scene(new NullEngine());
     const views = viewsOn(scene);
     views.setCharacterModels(GAME);
-    views.spawn(4, { kind: "npc", preset: "ripperdoc" }, STAND);
+    views.spawn(4, { kind: "npc", preset: "ripperdoc", cast: "mori" }, STAND);
     views.spawn(5, { kind: "npc", preset: "civilian", cast: "fumiko" }, STAND);
     await settled(views);
     for (const id of [4, 5]) {
@@ -164,8 +164,7 @@ describe("variants on the game's models (ADR-0076 stage 2)", () => {
     serveModels();
     const scene = new Scene(new NullEngine());
     const views = viewsOn(scene);
-    // Mori in the look of the role that stands in for him: his own file has its apron in it.
-    views.setCharacterModels({ ...GAME, cast: { ...GAME.cast, mori: GAME.ripperdoc! } });
+    views.setCharacterModels(GAME);
     const who = [["akane", "apron"], ["mori", "apron"], ["barman", "apron"], ["tomo", "vest"]] as const;
     who.forEach(([key], i) => views.spawn(i + 2, { kind: "npc", preset: "civilian", umbrella: false, cast: key }, STAND));
     await settled(views);
@@ -359,8 +358,7 @@ describe("background looks of fighters (user notes of 25.11, the gangs' groups)"
 
 describe("the backpack's fifth colour (G-2149)", () => {
   const cast = (GAME as unknown as { cast: Record<string, { variant?: number; dress?: VariantDress }> }).cast;
-  // Mori has a file of his own since (ADR-0132 E7); what he wore then is the role's that stands in for him.
-  const looks = [...Object.values({ ...cast, mori: GAME.ripperdoc! }).map((c) => variantOf(c.variant ?? 0, c.dress)), ...Array.from({ length: BACKGROUND_VARIANTS + 1 }, (_, i) => variantOf(i))];
+  const looks = [...Object.values(cast).map((c) => variantOf(c.variant ?? 0, c.dress)), ...Array.from({ length: BACKGROUND_VARIANTS + 1 }, (_, i) => variantOf(i))];
   const hashOf = (v: unknown): number => [...JSON.stringify(v)].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0, 0x811c9dc5);
 
   it("rolls nothing else of anyone anew: the cast, the street's looks and the crowd are as with four, but for the pack's colour", () => {

@@ -13,7 +13,8 @@ import { type Fronts2077, behind } from "./facade2077/plan-near";
 import { wornWalls } from "./facade2077/worn";
 import { planFarSuper, planNearSuper } from "./superstructure";
 import { planFarVertical, planNearVertical } from "./vertical-plan";
-import { planWallClutter } from "./wall-clutter";
+import { townWalls } from "./town-walls";
+import { drainpipes, planWallClutter } from "./wall-clutter";
 
 /**
  * The buildings of a map city cell, planned into its sinks: a landmark from its recipe
@@ -30,6 +31,7 @@ export const planFarSolids = (far: MeshSink, frames: readonly FacadeFrame[], fac
     }
     const from = far.vertexCount;
     planFarBuilding(far, f, (facades && designOf(f) !== null) || (rooms && pondHouse(f)) || (runOn && "upper"));
+    if (facades && !designOf(f)) townWalls(far, from, far.vertexCount, f);
     if (!facades || !planFarSuper(far, f)) planFarVertical(far, f);
     if (facades && designOf(f)) {
       wornWalls(far, from, f);
@@ -72,6 +74,7 @@ export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], l
     const front = fronts?.get(f);
     const from = sink.vertexCount;
     planNearBuilding(sink, f, front !== undefined || (rooms && pondHouse(f)) || (runOn && "upper"));
+    if (fronts && !front) townWalls(sink, from, sink.vertexCount, f, lite ? [] : drainpipes(f));
     doorwayFrames(sink, f);
     if (front) wornWalls(sink, from, f);
     // With a front of 2077 comes its superstructure of 2077 (P3b), on the houses of that table.

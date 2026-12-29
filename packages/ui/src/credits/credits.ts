@@ -145,8 +145,6 @@ export const CREDITS: readonly Credit[] = [
   { id: "vroid-samples", section: "characters", title: "VRoid Studio sample models (AvatarSample_D, AvatarSample_F, Sakurada Fumiriya, Sendagaya Shino, Base_Male)", author: "pixiv / VRoid Project", url: "https://opengameart.org/content/vroid-studio-cc0-models", license: "VRoid-Hub-1.0", files: ["models/seki.vrm", "models/kaito.vrm", "models/ganger.vrm", "models/civilian.vrm", "models/mori.vrm"], changed: true },
   // Ume, Kiku and Sachiko (ADR-0076 decision 7): CC0 in the file's VRM metadata.
   { id: "vroid-base-female", section: "characters", title: "VRoid Studio CC0 models: Base_Female", author: "pixiv / VRoid Project", url: "https://opengameart.org/content/vroid-studio-cc0-models", license: "CC0-1.0", files: ["models/base-female.vrm"], changed: true },
-  // Doktor Mori (ADR-0132 E7): the project's own head, clothes and picture on the CC0 body and skeleton of Base_Male.
-  { id: "vroid-base-male-mori", section: "characters", title: "VRoid Studio CC0 models: Base_Male", author: "pixiv / VRoid Project", url: "https://opengameart.org/content/vroid-studio-cc0-models", license: "CC0-1.0", files: ["models/ripperdoc.vrm"], changed: true },
   // Kurosawa (ADR-0076 decision 4, stage 3): CC0 in the file's VRM metadata.
   { id: "vroid-hairsample-male", section: "characters", title: "VRoid Studio CC0 models: HairSample_Male", author: "pixiv / VRoid Project", url: "https://opengameart.org/content/vroid-studio-cc0-models", license: "CC0-1.0", files: ["models/kurosawa.vrm"], changed: true },
   // VRoid Hub, the author's terms of 15.11 (ADR-0086 stage 1): the techwear jacket cut out of the model, the Hebi jacket on imported models.

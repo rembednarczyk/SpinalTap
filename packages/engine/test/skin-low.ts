@@ -69,6 +69,21 @@ export const handsOf = (d: Dressed): (() => [number, number]) => {
   };
 };
 
+/** The deepest a hand comes in the next `frames`, and the most a wrist goes in one of them (m). */
+export const watchHands = (s: Scene, d: Dressed, doing: Parameters<Scene["go"]>[1], frames: number): { low: number; fast: number } => {
+  const read = handsOf(d);
+  const wrists = (): Vector3[] => d.bones.map((b) => worldOf(b.wrist).clone());
+  let [low, fast, was] = [Infinity, 0, wrists()];
+  for (let i = 0; i < frames; i++) {
+    s.go(d, doing, 1);
+    low = Math.min(low, ...read());
+    const now = wrists();
+    fast = Math.max(fast, ...now.map((p, k) => Vector3.Distance(p, was[k]!)));
+    was = now;
+  }
+  return { low, fast };
+};
+
 /** The two ways up: woken after a takedown, off its chest, and after a knockdown, off its back. */
 export const RISES = ["woken", "knocked"] as const;
 export type Rise = (typeof RISES)[number];

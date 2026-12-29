@@ -11,7 +11,7 @@ import type { CharacterModels } from "../src/renderer/character-models";
 import { CharacterViews } from "../src/renderer/character-views";
 import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
 import { childLookOf, variantOf, variantText } from "../src/renderer/model-variant";
-import { GAME_MODEL_FILES, disposeModelScenes, isGenerated, modelScene, readModelFile, serveModels } from "./game-models";
+import { GAME_MODEL_FILES, disposeModelScenes, modelScene, readModelFile, serveModels } from "./game-models";
 import { type Rgba, decodePng } from "./png-rgba";
 import { restHeightRule, texelRule } from "./toon-rules";
 
@@ -175,13 +175,7 @@ const expectDarkLeggings = (meshes: readonly Mesh[], who: string): void => {
 };
 
 describe("the cloth on the legs (ADR-0132 E0)", () => {
-  it("has no child and no passer-by on a file of the generator, a named grown one's own (ADR-0132 E7)", () => {
-    const { cast: named = {}, ...others } = GAME;
-    expect(Object.entries(named).filter(([, s]) => isGenerated(s.url)).map(([key, s]) => [key, s.child ?? false])).toEqual([["mori", false]]);
-    expect(GAME_MODEL_FILES.filter((url) => isGenerated(url) && JSON.stringify(others).includes(url))).toEqual([]);
-  });
-
-  it.each(GAME_MODEL_FILES.filter((url) => !isGenerated(url)))("covers a child put on %s, by its entry or by the pool, and leaves the grown as they were", { timeout: 60_000 }, async (url) => {
+  it.each(GAME_MODEL_FILES)("covers a child put on %s, by its entry or by the pool, and leaves the grown as they were", { timeout: 60_000 }, async (url) => {
     // Scales the game's manifest gives nobody on that file, so the later tests get models of their own.
     const manifest: CharacterModelManifest = { cast: { nao: { url, scale: 0.76, child: true }, mei: { url, scale: 0.97 } }, pools: { child: [{ url, scale: 0.73 }] } };
     const [nao, pooled, mei] = await dressed(manifest, [cast("nao"), passerBy(3, "child"), cast("mei")]);
