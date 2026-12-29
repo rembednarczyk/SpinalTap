@@ -6182,6 +6182,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
+### G-2200 Lista mutacji tułowia wskazuje pliki, których już nie ma
+- Ważność: S4 · Zasięg: docs/mutacje/tulow-z-klipow.json
+- Opis: Lista ma mutacje back-pack.ts, charStiff i restPack, usuniętych razem z pudełkiem plecaka (#2174). Ponowne puszczenie skończy się błędem. Usunąć te pozycje po scaleniu #2174.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2201 Bufory nienoszonych wersji plecaka zostają do końca sceny
+- Ważność: S4 · Zasięg: packages/engine/src/renderer/backpack.ts
+- Opis: Wersje kroju i odległości, których nikt już nie nosi, zostają w scenie. Liczba jest ograniczona (w sondzie 12 geometrii, 20,9 tys. wierzchołków) i nie rośnie w kolejnych rundach, więc to nie wyciek.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
