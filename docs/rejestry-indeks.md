@@ -1061,7 +1061,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2249 · S3 · potwierdzone · packages/engine · Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
 - G-2250 · S4 · potwierdzone · packages/engine · Długa spódnica i laska Ume wracają, gdy wstająca jest jeszcze na czworakach
 - G-2251 · S4 · potwierdzone · packages/engine · Ogłuszony po powaleniu leży na plecach z dłońmi wysoko nad ziemią
-- G-2252 · S3 · zablokowane · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
+- G-2252 · S3 · zgłoszone · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
