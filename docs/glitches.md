@@ -6256,7 +6256,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2235 Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
 - Ważność: S3 · Zasięg: Seki 1,5-2 m od punktu; dojazd na Karłowicza (-304;-226), Plac Zamkowy (678;160)
 - Opis: Kontrola 2 #2181: pchnięcie ponad 0,3 m w 55 z 104 ustawień (przed zmianą 49), potem uderzenie do 29,9 kJ (przed 41,6). Na Karłowicza pcha stojącą do 2,3 m w 5 z 12 (przed 7 z 12). Bez obrażeń Seki.
-- Status: w PR #2209; wcześniej: w naprawie; wcześniej: potwierdzone
+- Status: częściowo (#2209: pchnięcia ponad 0,3 m 55 → 21 ze 104 ustawień; w 22 sonda stawia Seki w bryle wozu); wcześniej: w PR #2209; wcześniej: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-2239 Duszenie: ciało 5-6 cm nad ziemią, przy upadku na twarz dłoń 20-33 cm w ziemi
@@ -6328,7 +6328,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2253 Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
 - Ważność: S3 · Zasięg: Grodzka, Rynek, Rybna, Krakowskie Przedmieście, tylko ?look=elewacje
 - Opis: Reguła P3a-3 mówi: na zabytkach stan ściany 0, bez wyjątków. Znacznik zabytku w danych mapy ma tylko część domów, a ok. 70 innych ma adres w rejestrze NID (dopasowanie skryptem autora #2194, przybliżone). Rynek 8 i Archidiakońska 3 są już poprawione w #2194. Naprawa: kurator potwierdza listę adresów, znacznik trafia do danych, test listy. Dwa domy do sprawdzenia: w66286367 (kamienica cukierników) i w66335142 (Dom Słów).
-- Status: zgłoszone
+- Status: w naprawie (29.12); wcześniej: zgłoszone
 - Pakiet właściciela: map + engine
 
 ### G-2254 Mori ma łokieć zgięty w spoczynku o 26°, więc jego ręce są źle ułożone, gdy leży
@@ -6422,6 +6422,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola #2210: próg skoku 30 m nie ma testu z górnej strony (90 m przechodzi; naprawa: przenieść count() pod komentarz o metrze i teleporcie), a usunięcie venueSigns (neony lokali) albo roofPaving (nawierzchnia dachu) z części Alchemii przechodzi wszystkie testy.
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
+
+### G-2271 Radiowóz po cofnięciu i zawróceniu ociera auto z naprzeciwka
+- Ważność: S4 · Zasięg: Karłowicza (-304;-226) ziarno 57, (996;591) ziarno 908 kąt 290
+- Opis: Kontrola #2209: przy 1-2 m/s, do 0,6 kJ, potem wóz jedzie dalej; zderzenia z ruchem 2 → 5 z 36 ustawień.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2272 Cofanie radiowozu nie ma łącznej granicy i nie czyta mapy za wozem
+- Ważność: S4 · Zasięg: world/police-turn.ts backUp, blockedBehind; police-stages.ts warunki hunt
+- Opis: Kontrola #2209: gdy ktoś co pół sekundy staje na nowo 1 m przed maską, wóz cofa odcinkami do 29,5 m i dotyka ścian i aut (do 2 kJ). Wyszło tylko przy przestawianiu postaci. Warunki hunt przy backUp i sweepClear nie mają testu.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

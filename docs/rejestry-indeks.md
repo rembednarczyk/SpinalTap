@@ -11,8 +11,8 @@ Glitche w naprawie i w PR (8):
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2222 · S4 · w naprawie · packages/engine · Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - G-2225 · S3 · w PR #2209 · packages/sim · Pościg Tessen nie widzi zaparkowanych aut
-- G-2235 · S3 · w PR #2209 · packages/sim · Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
+- G-2253 · S3 · w naprawie · map + engine · Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
 - G-2268 · S4 · w naprawie · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
@@ -105,7 +105,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (972: ID · ważność · status · pakiet · tytuł)
+## Glitche (974: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1051,7 +1051,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2232 · S4 · potwierdzone · packages/sim · Radiowóz mijający stojące auto nie liczy odsunięcia przy autach z naprzeciwka
 - G-2233 · S4 · potwierdzone · packages/sim · Kapucyńska S 20: zawracający radiowóz zahacza słupek, gdy Seki stoi przy punkcie
 - G-2234 · S3 · potwierdzone · packages/sim · Radiowóz objeżdża Seki u zbiegu Słowikowskiego i Szkolnej i wjeżdża w bryłę
-- G-2235 · S3 · w PR #2209 · packages/sim · Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
+- G-2235 · S3 · częściowo · packages/sim · Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
 - G-2239 · S4 · potwierdzone · packages/engine/src/renderer/clips · Duszenie: ciało 5-6 cm nad ziemią, przy upadku na twarz dłoń 20-33 cm w ziemi
 - G-2240 · S4 · potwierdzone · packages/engine/src/renderer/clips · Płoza: brak testu kucania i wstania z ziemi, LYING_LIFTS Goro 7 mm obok
 - G-2241 · S4 · zgłoszone · packages/engine · Hologram karpia przyspiesza skokiem przy oderwaniu od rzeźby
@@ -1062,7 +1062,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2250 · S4 · potwierdzone · packages/engine · Długa spódnica i laska Ume wracają, gdy wstająca jest jeszcze na czworakach
 - G-2251 · S4 · potwierdzone · packages/engine · Ogłuszony po powaleniu leży na plecach z dłońmi wysoko nad ziemią
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
-- G-2253 · S3 · zgłoszone · map + engine · Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
+- G-2253 · S3 · w naprawie · map + engine · Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
 - G-2254 · S3 · potwierdzone · engine + tools/blender · Mori ma łokieć zgięty w spoczynku o 26°, więc jego ręce są źle ułożone, gdy leży
 - G-2255 · S4 · zgłoszone · engine · Klękająca kobieta z bronią ma but 14 mm w ziemi przy niektórych chwytach broni
 - G-2256 · S4 · zgłoszone · sim + engine · Siedzący, który traci przytomność, leżałby ze stopami 25 cm nad ziemią
@@ -1078,6 +1078,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2268 · S4 · w naprawie · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
 - G-2269 · S4 · zgłoszone · packages/engine (clips) · Prawa dłoń do 2,4 cm w ubraniu na początku wstawania po powaleniu
 - G-2270 · S4 · potwierdzone · packages/engine · Trzy miejsca budowy Alchemii bez testu
+- G-2271 · S4 · potwierdzone · packages/sim · Radiowóz po cofnięciu i zawróceniu ociera auto z naprzeciwka
+- G-2272 · S4 · potwierdzone · packages/sim · Cofanie radiowozu nie ma łącznej granicy i nie czyta mapy za wozem
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
