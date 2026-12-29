@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useUi } from "../use-ui";
 import { SCROLLER, inSight, pastStep, scrollStep, scrollsOn } from "./pad-scroll";
 
 /**
@@ -16,7 +17,8 @@ import { SCROLLER, inSight, pastStep, scrollStep, scrollsOn } from "./pad-scroll
  * (`data-pad-scroll`, `pad-scroll.ts`) is read by up and down on the way to the next button (G-2170).
  * Up and down miss no row (`nextRow`, G-2048, G-2165). A notice drawn over every window (`data-over-windows`, the city's
  * new map) stands over the top of the one the arrows walk, wherever it is drawn: up from its first row comes to the notice,
- * down goes back in. With no window up the arrows are the game's (G-2182).
+ * down goes back in. With no window up the arrows are the game's (G-2182). A window with arrows of its own hands over the
+ * one that has nothing to do there (`toNotice`, G-2191).
  */
 
 const FOCUSABLE = 'button:not([disabled]), [role="tab"], select, input:not([type="hidden"]):not([disabled]), a[href]';
@@ -96,6 +98,49 @@ const focusables = (region: HTMLElement): HTMLElement[] => [...region.querySelec
 
 /** The buttons of the notices over every window. */
 const overWindows = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>("[data-over-windows]")].flatMap(focusables);
+
+/** Where `toNotice` came from. */
+let cameFrom: Element | null = null;
+
+/**
+ * From a window with arrows of its own to the notice over it: by the one with nothing (more) to do there (G-2191).
+ * False with no notice up: the arrow is the window's.
+ */
+export const toNotice = (): boolean => {
+  const notice = overWindows()[0];
+  if (!notice) return false;
+  if (document.activeElement !== notice) cameFrom = document.activeElement;
+  notice.focus();
+  return true;
+};
+
+/** Back into that window, to what had the focus there; with nothing focused its keys are its own again. */
+const fromNotice = (notice: HTMLElement): void => {
+  notice.blur();
+  if (cameFrom instanceof HTMLElement && cameFrom.isConnected && cameFrom !== document.body) cameFrom.focus();
+  cameFrom = null;
+};
+
+const PRESS = new Set(["Enter", "NumpadEnter", "Space"]);
+
+/**
+ * The keys of a focused notice, before any window hears them: it is pressed, not the answer or the wait under it.
+ * With the controls `taken` the arrows are its too, else the next press would be for a button the player has left.
+ */
+const onNoticeKey = (e: KeyboardEvent, taken: boolean): void => {
+  const notice = overWindows().find((el) => el === document.activeElement);
+  if (!notice) return;
+  if (PRESS.has(e.code)) {
+    e.stopImmediatePropagation();
+    if (e.isTrusted) return;
+    e.preventDefault();
+    notice.click();
+  } else if (taken && DIRECTIONS[e.code] && !activeRegion()) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    if (DIRECTIONS[e.code] === "down") fromNotice(notice);
+  }
+};
 
 /** Is `el` in the region, or in a notice over it? */
 const inReach = (region: HTMLElement, el: HTMLElement): boolean => region.contains(el) || overWindows().includes(el);
@@ -193,7 +238,8 @@ export const moveFocus = (region: HTMLElement, focused: HTMLElement | null, dir:
   const items = focusables(region);
   const notice = overWindows()[0];
   if (focused && focused === notice) {
-    if (dir === "down") enter(region, items[0], dir);
+    if (dir === "down" && items[0]) enter(region, items[0], dir);
+    else if (dir === "down") notice.blur();
     return true;
   }
   if (!focused || !region.contains(focused) || focused === region) {
@@ -268,6 +314,12 @@ const stepSlider = (el: HTMLInputElement, dir: "left" | "right"): void => {
 const typing = (el: Element | null): boolean => el instanceof HTMLInputElement && (el.type === "text" || el.type === "search" || el.type === "number");
 
 export const useScreenNav = (): void => {
+  const taken = useUi((s) => s.controlBlocked || s.screen !== "playing");
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => onNoticeKey(e, taken);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [taken]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;

@@ -29,6 +29,8 @@ export interface AutosaveView {
   failed(error: unknown): void;
   /** An autosave is due, but the game may be damaged (`broken`): the last good one is kept instead. */
   held(): void;
+  /** The same with autosave off: there is no save of its own to hold, only the player's to choose well. */
+  damaged(): void;
 }
 
 export interface AutosaveControllerDeps {
@@ -39,7 +41,7 @@ export interface AutosaveControllerDeps {
   /** The player turned autosave on in the settings. */
   readonly enabled: () => boolean;
   /**
-   * A save now could be loaded into: playing, in control (no conversation, shop, bag, breach,
+   * A save now could be loaded into: the game not stopped, playing, in control (no conversation, shop, bag, breach,
    * kiosk or menu), no takedown under way, out of combat, alive. Anything else and the save waits.
    */
   readonly safe: () => boolean;
@@ -49,7 +51,7 @@ export interface AutosaveControllerDeps {
    */
   readonly airborne: () => boolean;
   /**
-   * An error cut a step of this game short (`SessionLoop.broken`, G-2180): nobody knows what of it is half done, and a
+   * An error cut a step of this game or a command to it short (`SessionLoop.broken`, G-2180): nobody knows what of it is half done, and a
    * good step after it mends nothing. The slot keeps the last whole game until a new one or a load.
    */
   readonly broken: () => boolean;
@@ -66,7 +68,7 @@ export interface AutosaveControllerDeps {
 /**
  * Autosave to its own slot (P0 of the gap audit): after a quest step, a quest, a contract, a new
  * district, stepping into an interior (ADR-0061) and every few minutes of play, and when the browser hides the page. Triggers set one
- * pending save, written at the first safe moment the step loop reaches; the page going away is
+ * pending save, written at the first safe moment with its picture drawn (`drawn`); the page going away is
  * written at once, or not at all when the moment is not safe.
  */
 export class AutosaveController {
@@ -76,6 +78,11 @@ export class AutosaveController {
   private sinceTick = 0;
   /** The tick the page was last saved on hiding: `pagehide` after `visibilitychange` writes nothing new. */
   private hiddenTick: number | null = null;
+  /**
+   * A whole picture came after the last thing that changed what there is to draw. What cannot be drawn is no save to
+   * load: it would end the same, over the last good one (G-2190).
+   */
+  private seen = false;
   private district: DistrictId | null = null;
   /** The tick of the last autosave written in this game, null before the first. */
   private savedTick: number | null = null;
@@ -83,7 +90,7 @@ export class AutosaveController {
   private failedTick: number | null = null;
   /** The tick the player was last told that the autosave fails; null once one worked. */
   private toldTick: number | null = null;
-  /** The tick the player was last told that the autosave is held back. */
+  /** The tick the player was last told that the game may be damaged. */
   private heldTick: number | null = null;
 
   constructor(private readonly deps: AutosaveControllerDeps) {
@@ -93,8 +100,10 @@ export class AutosaveController {
     deps.bus.on("ContractCompleted", ask("contract"));
     // Not into one that saves nothing (W-3's hall and basement behind the fence, ADR-0082).
     deps.bus.on("InteriorEntered", (e) => {
+      this.seen = false;
       if (INTERIORS.find((i) => i.id === e.interiorId)?.autosave !== false) this.request("interior");
     });
+    deps.bus.on("InteriorLeft", () => void (this.seen = false));
   }
 
   private get interval(): number {
@@ -107,6 +116,8 @@ export class AutosaveController {
   }
 
   request(trigger: AutosaveTrigger): void {
+    // The interval and the page hiding come of no change in the game.
+    if (trigger !== "interval" && trigger !== "hidden") this.seen = false;
     const saved = this.savedTick;
     if (PLACE_TRIGGERS.has(trigger) && saved !== null && this.deps.sim().tick - saved < AUTOSAVE_PLACE_COOLDOWN_TICKS) return;
     this.pending ??= trigger;
@@ -118,6 +129,7 @@ export class AutosaveController {
     this.pending = null;
     this.sinceTick = sim.tick;
     this.hiddenTick = null;
+    this.seen = false;
     this.savedTick = null;
     this.failedTick = null;
     this.toldTick = null;
@@ -125,7 +137,7 @@ export class AutosaveController {
     this.district = sim.district;
   }
 
-  /** After each simulation step: notice a new district and the interval, then write if it is safe. */
+  /** After each simulation step: notice a new district and the interval. */
   step(): void {
     const sim = this.deps.sim();
     const district = sim.district;
@@ -134,6 +146,25 @@ export class AutosaveController {
       this.district = district;
     }
     if (sim.tick - this.sinceTick >= this.interval) this.request("interval");
+    if (this.heldTick === null && !this.deps.enabled() && this.deps.broken()) {
+      this.heldTick = sim.tick;
+      this.deps.view.damaged();
+    }
+  }
+
+  /** A frame of the game threw: until a whole one there is no telling whether it can be drawn. */
+  undrawn(): void {
+    this.seen = false;
+  }
+
+  /**
+   * The picture of the game as its last step left it is on the screen, whole. While the game goes on (`stepping`) what
+   * is due is written now and not in the step: that one may be the first nothing can draw.
+   */
+  drawn(stepping: boolean): void {
+    this.seen = true;
+    if (!stepping) return;
+    const sim = this.deps.sim();
     if (this.failedTick !== null && sim.tick - this.failedTick < AUTOSAVE_RETRY_TICKS) return;
     if (this.pending === null || this.inFlight || !this.deps.enabled() || !this.deps.safe() || this.deps.airborne()) return;
     if (!this.deps.broken()) void this.flush(true);
@@ -147,12 +178,12 @@ export class AutosaveController {
    * The page was hidden or is going away (`visibilitychange` to hidden, `pagehide`): write now,
    * without a toast nobody sees. On a phone this is the last moment JavaScript reliably runs.
    * In the air it waits for the landing instead: a hidden page steps no further, so the save is
-   * written once the player is back and she is on the floor (G-335).
+   * written once the player is back and she is on the floor (G-335). So does a place no picture has shown yet (G-2190).
    */
   hidden(): void {
     const tick = this.deps.sim().tick;
     if (this.hiddenTick === tick || this.inFlight || !this.deps.enabled() || !this.deps.safe() || this.deps.broken()) return;
-    if (this.deps.airborne()) {
+    if (this.deps.airborne() || !this.seen) {
       this.request("hidden");
       return;
     }
