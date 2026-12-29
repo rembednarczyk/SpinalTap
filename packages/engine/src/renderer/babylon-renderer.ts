@@ -59,8 +59,6 @@ export type { MetroRideView } from "./metro-ride";
 export interface RendererOptions {
   /** The followed figure goes in and out of cover on a loop (ADR-0129 stage 1: `?cover=low|high`, nothing in the game sets it yet). */
   readonly coverPreview?: CoverPreview;
-  /** False: the heroine moves as before every bone of her clips showed (`?ruch=dawny`, for a while; G-2252). */
-  readonly fullMotion?: boolean;
   /** False: no clothes give way under an arm, to measure what that costs (`?ubranie=sztywne`, for a while; G-2110). */
   readonly clothGives?: boolean;
   /**
@@ -121,9 +119,8 @@ const closeUpsIn = (at: string | null | undefined) => (at ? { url: (name: string
  * ragdolls running at once (ADR-0118 stage 2), which lie on the terrain as drawn, its paving included;
  * and the cover preview when asked for (ADR-0129 stage 1).
  */
-const charactersOf = (tier: QualityTier, map: MapCitySlot, { coverPreview, clothGives = true, fullMotion }: Pick<RendererOptions, "coverPreview" | "clothGives" | "fullMotion">) => ({
+const charactersOf = (tier: QualityTier, map: MapCitySlot, coverPreview: CoverPreview | undefined, clothGives = true) => ({
   ...(coverPreview ? { coverPreview } : {}),
-  ...(fullMotion === false ? { fullMotion } : {}),
   modelFiles: tier.modelFiles, sheetReach: tier.sheetReach, dentReach: clothGives ? tier.dentReach : 0,
   ragdolls: {
     budget: tier.ragdolls,
@@ -255,7 +252,7 @@ export class BabylonRenderer implements RenderPort {
       lift: this.map.liftAt,
       rungs: (x, y, z) => rungsNear(this.props.ladderViews(), x, y, z),
       wall: wallProbe(scene, (m) => this.props.isBlocker(m), () => this.wallRay),
-      ...charactersOf(tier, this.map, options),
+      ...charactersOf(tier, this.map, options.coverPreview, options.clothGives),
     });
     const eye = this.rig.camera.position;
     this.crowd = new CrowdViews({ scene, materials: this.materials, eye: () => eye, drawDistance: options.crowdDistance ?? CROWD_DRAW_DISTANCE[stage.options.quality ?? "high"], lift: this.map.liftAt });

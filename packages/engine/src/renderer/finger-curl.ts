@@ -17,23 +17,10 @@ interface Joint {
   /** Axis the joint bends about, in the parent's frame. */
   readonly axis: Vector3;
   readonly bend: number;
-  /** A knuckle's axis across the palm and how far it goes about it with the fingers spread (radians). */
-  readonly fan: { readonly axis: Vector3; readonly turn: number } | null;
 }
-
-/** How far each finger goes aside in a spread hand, away from the middle one or, the ring and the little finger, to the other side (degrees). */
-const FAN: Readonly<Partial<Record<Finger, number>>> = { index: 11, ring: 9, little: 19 };
 
 /** Normalised names of a finger joint in VRoid/VRM ("J_Bip_R_Index1") and Mixamo ("RightHandIndex1") exports. */
 const namesOf = (side: "l" | "r", finger: string, i: number): string[] => [`${side}${finger}${i}`, `${side === "r" ? "right" : "left"}hand${finger}${i}`];
-
-const fanOf = (finger: Finger, node: TransformNode, middle: TransformNode, along: Vector3, down: Vector3, hand: Matrix): Joint["fan"] => {
-  const by = FAN[finger];
-  if (!by) return null;
-  const aside = Vector3.TransformNormal(node.position.subtract(middle.position), hand);
-  const turn = Math.sign(Vector3.Dot(Vector3.Cross(down, along), aside)) * by * (Math.PI / 180);
-  return { axis: Vector3.TransformNormal(down, hand.transpose()).normalize(), turn };
-};
 
 /**
  * Closes an imported model's fingers into a fist (G-282). Each finger joint bends towards the
@@ -50,9 +37,6 @@ export class FingerCurl {
   private last = "";
   /** Each of `BENDS_OF_HAND` as last set by `bend`, in `BEND_STEP`s; -1 after anything else set it. */
   private readonly bent = BENDS_OF_HAND.map(() => -1);
-
-  /** How far the fingers are spread (0..1). */
-  private spread = 0;
 
   private constructor(private readonly joints: readonly Joint[]) {}
 
@@ -81,7 +65,7 @@ export class FingerCurl {
         if (turn.lengthSquared() < 1e-8) continue;
         const axis = Vector3.TransformNormal(turn.normalize(), rotationOf(parent).transpose());
         const bind = node.rotationQuaternion?.clone().normalize() ?? Quaternion.FromEulerAngles(node.rotation.x, node.rotation.y, node.rotation.z);
-        joints.push({ finger, at: i, node, child, bind, axis, bend: FINGER_BEND[finger][i - 1]!, fan: i === 1 && middle && parent === hand ? fanOf(finger, node, middle, along, down, rotationOf(hand)) : null });
+        joints.push({ finger, at: i, node, child, bind, axis, bend: FINGER_BEND[finger][i - 1]! });
       }
     }
     return joints.length > 0 ? new FingerCurl(joints) : null;
@@ -97,7 +81,6 @@ export class FingerCurl {
     const key = `${amount}|${index}|${thumb}|${thumbRoot}`;
     if (key === this.last) return;
     this.last = key;
-    this.spread = 0;
     this.bent.fill(-1);
     for (const j of this.joints) {
       const a = j.finger === "index" ? index : j.finger === "thumb" ? (j.at < 3 ? thumbRoot : thumb) : amount;
@@ -107,14 +90,10 @@ export class FingerCurl {
 
   /**
    * Each finger its own bend (`finger-pose.ts`): `values` from `at` on, a hand's `BENDS_OF_HAND`,
-   * 0 the bind pose .. 1 a fist, all `spread` (0..1) apart. A finger moved by less than a `BEND_STEP` keeps its joints.
+   * 0 the bind pose .. 1 a fist. A finger moved by less than a `BEND_STEP` keeps its joints.
    */
-  bend(values: readonly number[], at = 0, spread = 0): void {
+  bend(values: readonly number[], at = 0): void {
     this.last = "";
-    if (spread !== this.spread) {
-      this.spread = spread;
-      this.bent.fill(-1);
-    }
     let changed = 0;
     for (let i = 0; i < BENDS_OF_HAND.length; i++) {
       const step = Math.round(values[at + i]! / BEND_STEP);
@@ -133,7 +112,6 @@ export class FingerCurl {
     Quaternion.RotationAxisToRef(j.axis, j.bend * share, this.bending);
     j.node.rotationQuaternion ??= new Quaternion();
     this.bending.multiplyToRef(j.bind, j.node.rotationQuaternion);
-    if (j.fan && this.spread > 0) Quaternion.RotationAxisToRef(j.fan.axis, j.fan.turn * this.spread, this.bending).multiplyToRef(j.node.rotationQuaternion, j.node.rotationQuaternion);
   }
 
   /**

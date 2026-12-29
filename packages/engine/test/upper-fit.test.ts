@@ -64,9 +64,9 @@ describe("the clothes give way near the camera", () => {
 });
 
 describe("the arms of a figure", () => {
-  /** One turn for a body: a woman's and a child's files share one, an old one's is bent, a man's is wider; the heroine's collar bones and pelvis go with the clip (G-2252). */
+  /** One turn for a body: a woman's and a child's files share one, an old one's is bent, a man's is wider. */
   it.each([
-    ["seki", 5.2, 2.9],
+    ["seki", 2.9, 5.2],
     ["hina", 2.9, 5.2],
     ["ume", 4, -2.9],
     ["kurosawa", -1.7, -2.3],

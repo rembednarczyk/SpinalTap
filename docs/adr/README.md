@@ -49,6 +49,5 @@ Kolejność wszystkich etapów, które zostały: [`docs/plany/kolejka-adr-22-12.
 | [0142](0142-cieniowanie-arkuszowe-postaci.md) | Cieniowanie arkuszowe wszystkich postaci: poprawne kolory tekstur, twarde progi i kolor cienia według materiału | Przyjęty (22.12), budowa za `?shading=sheet`; włączenie po filmie i zgodzie użytkownika |
 | [0143](0143-pelna-moc-kierunek-obrazu-miasta.md) | „Pełna moc”: kierunek obrazu miasta (kreska o zmiennej grubości, pokoje za oknami, wieże we mgle, elewacje 2077; dalej karp, patronka, światło neonów) | Do wdrożenia (22.12), P1 w budowie |
 | [0144](0144-arena-mechanik.md) | Arena mechanik (decyzja użytkownika 26.12; wzorce: sala prób w grach, Humble Object): osobna strona tej samej gry z małym placem i powtarzalnymi sytuacjami do pracy nad ruchem; wspólne części gry i areny pilnowane testem wywołań `RenderPort`; ostateczna ocena zawsze z pełnej gry | Przyjęty (26.12); krok 1 w kodzie, strona w kroku 2 |
-| [0145](0145-pelny-ruch-kosci-z-klipow.md) | Pełny ruch kości z klipów Mixamo: obroty 22 kości względem pozy wyjściowej, stopy i dłonie dosunięte do gruntu (wzorce: Unity Humanoid, UE IK Retargeter) | Przyjęty (29.12); u Seki na stałe, reszta obsady później |
 
 Nowy ADR: kolejny numer, krótko: kontekst, decyzja, konsekwencje.
