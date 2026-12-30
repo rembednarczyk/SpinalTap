@@ -6429,6 +6429,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
+### G-2274 Trafienie w przewrocie obraca szyję Seki o 57-63 stopnie w jednej klatce
+- Ważność: S4 · Zasięg: Seki, trafienie w 0,55 s przewrotu, pełny ruch kości
+- Opis: Kontrola #2211: dawniej 31-36 stopni. W tej samej rodzinie: śmierć w podparciu (dłoń ok. 91 stopni), wyjęcie broni w podparciu (dłoń 6-10 cm na klatkę, dawniej 2-6), puszczenie sprintu (but 21,5 cm zamiast 14,9). Sprawdzić, które da się zobaczyć w grze.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2275 Trzy miejsca pełnego ruchu Seki bez testu
+- Ważność: S4 · Zasięg: packages/engine/src/renderer/clips
+- Opis: Kontrola #2211, kod poprawny: full-feet.ts, warunek rig.dying !== null; leg-pose.ts:211, limpOf(rig.hurt), brak rannej w tabeli REST w full-motion.test.ts; full-clip.ts, mnożenie holds przez (wa + wb).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

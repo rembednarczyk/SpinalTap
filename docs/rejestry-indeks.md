@@ -103,7 +103,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (973: ID · ważność · status · pakiet · tytuł)
+## Glitche (975: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1077,6 +1077,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2271 · S4 · potwierdzone · packages/sim · Radiowóz po cofnięciu i zawróceniu ociera auto z naprzeciwka
 - G-2272 · S4 · potwierdzone · packages/sim · Cofanie radiowozu nie ma łącznej granicy i nie czyta mapy za wozem
 - G-2273 · S3 · zgłoszone · packages/engine · Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
+- G-2274 · S4 · zgłoszone · packages/engine · Trafienie w przewrocie obraca szyję Seki o 57-63 stopnie w jednej klatce
+- G-2275 · S4 · zgłoszone · packages/engine · Trzy miejsca pełnego ruchu Seki bez testu
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
