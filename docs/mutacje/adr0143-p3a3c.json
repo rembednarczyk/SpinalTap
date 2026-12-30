@@ -4,6 +4,7 @@
     "packages/engine/test/clinic-portal-look.test.ts",
     "packages/engine/test/clinic-door.test.ts",
     "packages/engine/test/clinic-lace.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
     "packages/engine/test/facade2077.test.ts",
     "packages/engine/test/facade2077-crown.test.ts",
     "packages/engine/test/facade2077-crown-look.test.ts",
@@ -651,6 +652,46 @@
       "oczekiwanie": "pada",
       "testy": [
         "packages/engine/test/clinic-lace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "łuki Koi: stopy do końca pola",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/openings.ts",
+      "tekst": "const ARCH_FOOT = 0.04;",
+      "zamiana": "const ARCH_FOOT = 0.02;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/clinic-pieces.test.ts"
+      ]
+    },
+    {
+      "nazwa": "łuki Koi: znów na literach szyldu",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/openings.ts",
+      "tekst": "top - 0.12, foot - 0.02",
+      "zamiana": "top - 0.1, foot - 0.02",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/koi-sign.test.ts"
+      ]
+    },
+    {
+      "nazwa": "opaska zwoju: niższa",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/clinic-crest.ts",
+      "tekst": "const BAND = 0.55;",
+      "zamiana": "const BAND = 0.3;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/clinic-pieces.test.ts"
+      ]
+    },
+    {
+      "nazwa": "opaska zwoju: wyższa",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/clinic-crest.ts",
+      "tekst": "const BAND = 0.55;",
+      "zamiana": "const BAND = 0.9;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/clinic-pieces.test.ts"
       ]
     }
   ]

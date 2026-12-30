@@ -4,16 +4,17 @@ import { FILM } from "../src/npr/film-curve";
 import { SUPER_SKIN_GLSL, plateMark } from "../src/npr/super-skin";
 import { PANES } from "../src/npr/toon-panes";
 import { ROOMS_GLSL } from "../src/npr/toon-rooms";
+import { wallLatticeGlsl } from "../src/npr/wall-lattice";
 import { WALL_WEAR } from "../src/npr/wall-wear";
-import { EAVES, INSERT_MARK, INSERT_UV, TEETH, WORN_MARK } from "../src/npr/worn-mark";
+import { INSERT_MARK, INSERT_UV, WORN_MARK } from "../src/npr/worn-mark";
 import { functionText, glslProgram } from "./glsl-functions";
 import { HOUSE, type Vec, type WallAt, wall, wear } from "./worn-wall";
 
 /** What the shader paints on the ornaments of the fronts of 2077 (ADR-0143 P3a-3 c): the net of the clinic as pale lace on a darker ground, gilding, the clean stucco, the teeth under a cornice, and what is one tone from afar. */
 
 const ss = (from: number, to: number, x: number): number => { const t = Math.min(Math.max((x - from) / (to - from), 0), 1); return t * t * (3 - 2 * t); };
-const ON = { vWorldPos: [322, 8, -72.5], cameraPosition: [322, 8, -82.5] } as const;
-const OFF = { vWorldPos: [300, 8, -72.5], cameraPosition: [300, 8, -82.5] } as const;
+const ON: Record<string, number[]> = { vWorldPos: [322, 8, -72.5], cameraPosition: [322, 8, -82.5] };
+const OFF: Record<string, number[]> = { vWorldPos: [300, 8, -72.5], cameraPosition: [300, 8, -82.5] };
 /** The power a drawing is seen through by night, of the screen's light. */
 const POWER = WALL_WEAR.night / FILM.gamma;
 const ratio = (a: Vec, b: Vec): number[] => a.map((x, i) => x / b[i]!);
@@ -48,7 +49,7 @@ describe("the net's fields on the clinic", () => {
   });
 
   it("have threads a sixth thinner than its neighbours'", () => {
-    const rib = (net: number, globals: Record<string, readonly number[]>): number => wear("netRaised", [[0, 0], [0.5, 0.9], 0.42, [0, 0], 0.001, [0.001, 0], [0, 0.001]], { drawn: { net }, globals: globals as never }).value as number;
+    const rib = (net: number, globals: Record<string, number[]>): number => wear("netRaised", [[0, 0], [0.5, 0.9], 0.42, [0, 0], 0.001, [0.001, 0], [0, 0.001]], { drawn: { net }, globals }).value as number;
     expect([rib(0.46, OFF), rib(0.5, OFF), rib(0.54, OFF)]).toEqual([0, expect.closeTo(0.5, 6), 1]);
     expect([rib(0.545, ON), rib(0.585, ON), rib(0.625, ON)]).toEqual([0, expect.closeTo(0.5, 6), 1]);
   });
@@ -69,7 +70,7 @@ describe("the net of an ochre house from across the square", () => {
 });
 
 describe("the belt on the clinic", () => {
-  const belt = (night: number, globals: Record<string, readonly number[]>, net = 0): number[] => wall({ q: [16 * 3 + 8, 40], meta: [0.125, 0.4 + 0.5 / 256 + WORN_MARK * INSERT_MARK.belt], night, albedo: [0.3, 0.35, 0.5], drawn: { net }, globals: globals as never }).paint;
+  const belt = (night: number, globals: Record<string, number[]>, net = 0): number[] => wall({ q: [16 * 3 + 8, 40], meta: [0.125, 0.4 + 0.5 / 256 + WORN_MARK * INSERT_MARK.belt], night, albedo: [0.3, 0.35, 0.5], drawn: { net }, globals }).paint;
 
   it("is a warmer grey by day and a little warmer by night, its threads the paler", () => {
     const night = ratio(belt(1, ON), belt(1, OFF));
@@ -81,8 +82,7 @@ describe("the belt on the clinic", () => {
     // By day 0.55 of its blue is gone, and the rest is turned to the stone's.
     const [day, off] = [belt(0, ON), belt(0, OFF)];
     const blue = (c: Vec): number => c[2]! / c[0]!;
-    expect(blue(day)).toBeLessThan(0.75 * blue(off));
-    expect(blue(day)).toBeGreaterThan(0.6 * blue(off));
+    expect(blue(day) / blue(off)).toBeCloseTo(0.646, 2);
   });
 });
 
@@ -110,9 +110,9 @@ describe("the ornaments' own marks", () => {
 
   it("have teeth 20 cm apart, 11.6 cm wide, lit over a dark gap, one tone from afar", () => {
     const tooth = (x: number, y: number, px = 0.001): number => wear("wearTeeth", [x, y, px]).value as number;
-    const half = (TEETH.step * TEETH.share) / 2;
+    const half = 0.058;
     for (const n of [0, 1, 7]) {
-      const mid = (n + 0.5) * TEETH.step;
+      const mid = (n + 0.5) * 0.2;
       for (const s of [-1, 1]) {
         expect(tooth(mid + s * (half - 0.004), 0)).toBeGreaterThan(1);
         expect(tooth(mid + s * (half + 0.004), 0)).toBeCloseTo(0.42, 6);
@@ -152,7 +152,7 @@ describe("what is calmer from afar and on a phone", () => {
   it("the strokes under the cornice are 0.72 as thick on a phone", () => {
     const drawn = (u: number, v: number): { coat: number } => ({ coat: 0.5 + 0.5 * Math.sin(40 * u + 9 * v) });
     const house = Math.floor(HOUSE.seed * 256) * 0.137;
-    const top = HOUSE.ground + 3 * HOUSE.storey + EAVES;
+    const top = HOUSE.ground + 3 * HOUSE.storey + 0.1;
     /** The coat x metres along and `down` under the cornice as the wall has it, less the coat of strokes `k` as thick there; the least of it over what the noise of the house may be. */
     const off = (down: number, lite: boolean, k: number): number => {
       let most = 0;
@@ -180,6 +180,11 @@ describe("what is calmer from afar and on a phone", () => {
     expect(skin([0, 1 / 512])[0]).toBeGreaterThan(0.6);
     expect(skin([plateMark(), 0.3])).not.toEqual([0.5, 0.3, 0.2]);
   });
+});
+
+it("the shader's numbers have their point, and the lattice its dark blue ground", () => {
+  for (const g of [DOOR_PANES_GLSL, wallLatticeGlsl("tex")]) expect(g.replace(/\/\*[\s\S]*?\*\/|\/\/.*|int i = 0/g, "").match(/(?:[-+*/(,=]|mix\(|vec\d\() ?\d+(?=[ ,);])(?!\.)/g) ?? []).toEqual([]);
+  expect(wallLatticeGlsl("tex")).toContain("return vec3(0.101961, 0.14902, 0.219608)");
 });
 
 describe("the arms behind the clinic's door", () => {
