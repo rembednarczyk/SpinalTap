@@ -1,7 +1,7 @@
 {
  "spec": "/tmp/claude-0/s/999399459739/scratchpad/p3a3c-nowe.json",
  "ref": "HEAD",
- "sha": "0038649e22d32740cdecf8047097497f6456166d",
+ "sha": "63363ef9f737563bdf4bd92156cba162847f722c",
  "baseline": {
   "files": 1,
   "tests": 4,
@@ -19,14 +19,18 @@
    "outcome": {
     "files": 1,
     "tests": 4,
-    "failedFiles": [],
+    "failedFiles": [
+     "packages/sim/test/clinic-portal.test.ts"
+    ],
     "note": "",
-    "result": "przechodzi",
+    "result": "pada",
     "loadOnly": false,
-    "failed": []
+    "failed": [
+     "packages/sim/test/clinic-portal.test.ts > the pedestals of the clinic's portal stand by both sides of the door, clear of its opening: AssertionError: expected 0.3499999999999659 to be less than 0.02"
+    ]
    },
    "baselineFails": [],
-   "seconds": 6,
+   "seconds": 5,
    "tests": [
     "packages/sim/test/clinic-portal.test.ts"
    ],

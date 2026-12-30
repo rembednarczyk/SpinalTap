@@ -1,0 +1,7 @@
+cd /home/user/SpinalTap/.claude/worktrees/podesty
+M="node tools/dowod/src/mutate.ts"
+$M --auto-linie --base origin/main --testy packages/sim/test/fine-ground.test.ts --only "gentle-ground.ts:15 warunek,gentle-ground.ts:15 warunek 2,gentle-ground.ts:99 warunek,gentle-ground.ts:99 argument,ground-max.ts:80 warunek,ground-max.ts:80 argument,ground-plan.ts:55 argument,ground-plan.ts:55 argument 2,ground-plan.ts:56 argument,ground-ray.ts:61 warunek,ground-ray.ts:61 argument,ground-ray.ts:62 argument,ground-ray.ts:62 argument 2,ground.ts:343 argument,ground.ts:343 argument 2" --out /tmp/claude-0/s/999399459739/scratchpad/podesty-mut5 > /tmp/claude-0/s/999399459739/scratchpad/podesty-mut5.log 2>&1
+$M docs/mutacje/schody.json --only "INTO zero,INTO metr,podest bez zakładki pod biegiem,zakładka o połowę krótsza: grunt ten sam,zakładka trzy razy dłuższa: grunt ten sam" --out /tmp/claude-0/s/999399459739/scratchpad/podesty-mut6 > /tmp/claude-0/s/999399459739/scratchpad/podesty-mut6.log 2>&1
+unset SEKI_CITY_CACHE
+$M --auto-linie --base origin/main --testy packages/sim/test/castle-stairs.test.ts packages/engine/test/steps-norm.test.ts --only "shape.ts:351 warunek 2,shape.ts:360 wywołanie,shape.ts:360 argument,shape.ts:363 warunek,shape.ts:363 argument,shape.ts:366 warunek" --out /tmp/claude-0/s/999399459739/scratchpad/podesty-mut7 > /tmp/claude-0/s/999399459739/scratchpad/podesty-mut7.log 2>&1
+echo KONIEC >> /tmp/claude-0/s/999399459739/scratchpad/podesty-mut7.log
