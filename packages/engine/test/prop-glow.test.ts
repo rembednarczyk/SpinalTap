@@ -62,6 +62,48 @@ describe("the glow layer's list", () => {
   });
 });
 
+describe("the glow of a bag, of a sign and of a lamp", () => {
+  const away = new Vector3(koi.center.x, 1.6, koi.center.z + 20);
+  /** Something in the layer, and what hides it: is it in the layer, and which places the sight was asked about. */
+  const judged = (view: PropDescriptor, p: { x: number; y: number; z: number }) => {
+    const { r, stage, listed } = world();
+    const bare = new Set(listed());
+    r.spawn(7 as EntityId, view, at(p));
+    const own = stage.scene.meshes.filter((m) => listed().includes(m.uniqueId) && !bare.has(m.uniqueId));
+    expect(own.length).toBeGreaterThan(0);
+    let x = 0;
+    /** Every look is from a new place, else nothing is judged again. */
+    return (hidden: boolean): { shown: boolean[]; asked: Vector3[] } => {
+      const asked: Vector3[] = [];
+      r.props.updateGlow(away.add(new Vector3((x += 1), 0, 0)), (_, to) => (asked.push(to.clone()), hidden));
+      return { shown: [...new Set(own.map((m) => listed().includes(m.uniqueId)))], asked };
+    };
+  };
+
+  it("a bag's is out of the layer behind a wall, and in it again once the bag is seen", () => {
+    const p = { x: koi.center.x, y: 0.2, z: koi.center.z };
+    const look = judged({ kind: "loot", style: "bag", best: null }, p);
+    const [seen, hidden, again] = [look(false), look(true), look(false)];
+    expect([seen.shown, hidden.shown, again.shown]).toEqual([[true], [false], [true]]);
+    // The sight is asked about the place the bag lies at.
+    for (const { asked } of [seen, hidden, again]) expect(asked.map(({ x, y, z }) => ({ x, y, z }))).toEqual([p]);
+  });
+
+  it.each<[string, PropDescriptor, string]>([
+    ["a sign's", sign, "e7-tubes"],
+    ["a lamp's", { kind: "lamp", color: "#ffd9a0" }, "e7-bulb"],
+  ])("%s is judged at the middle of its lit part, not at the place it is put at", (_, view, part) => {
+    const { r, stage } = world();
+    r.spawn(7 as EntityId, view, at(koi.center));
+    const lit = (stage.scene.getMeshByName(part) as AbstractMesh).getBoundingInfo().boundingBox.centerWorld;
+    expect(Vector3.Distance(lit, new Vector3(koi.center.x, koi.center.y, koi.center.z)), "the two are apart").toBeGreaterThan(0.05);
+    const asked: Vector3[] = [];
+    r.props.updateGlow(away, (_eye, to) => (asked.push(to.clone()), false));
+    // The carp over Neon Koi's sign is asked about after it.
+    expect(Vector3.Distance(asked[0]!, lit)).toBeLessThan(0.01);
+  });
+});
+
 /** Is there a house or the ground at the place, as the game asks (`MapCitySlot.sight`)? */
 const solid = (x: number, y: number, z: number): boolean => {
   const { entries } = clinicCell();

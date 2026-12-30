@@ -312,6 +312,14 @@ describe("the crowd in the simulation", () => {
       expect(s.activity).toBe(s.passerby!.activity);
     }
     expect(LANE_HALF_GAP).toBeGreaterThan(0.2);
+    // Left 2.5 m behind its place, short of going back to the route (3 m), each hurries after it at 1.6 of its pace, no faster.
+    for (const w of walkers) {
+      const walk = w.passerby!.lane!;
+      const t = laneTarget(CROWD_LANES.find((l) => l.id === walk.lane)!, walk, sim.clock, walk.avoid);
+      w.position = { x: t.x - 2.5 * t.tx, y: w.position.y, z: t.z - 2.5 * t.tz };
+    }
+    sim.step();
+    for (const w of walkers) expect(Math.hypot(w.velocity!.x, w.velocity!.z) / w.passerby!.lane!.speed).toBeCloseTo(1.6, 6);
   });
 
   describe("a shot", () => {
