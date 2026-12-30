@@ -14,7 +14,7 @@ export const DOOR_PANES = {
   /** In the colour's blue: the front whose light it has, and so many times the front whose room. */
   fronts: 16,
   /** The arms of the vision's clinic, one hung behind each leaf: how far off the door's middle and how far in, their top on the wall, how much of the room's light is left on them (m). */
-  arm: { off: 0.35, deep: 0.3, top: 1.5, tone: 0.3 },
+  arm: { off: 0.35, deep: 0.3, top: 1.28, tone: 0.3 },
 } as const;
 
 /** What a pane tells: `zero`, the wall's metre where the world's along it is nought; how far behind the wall's face the glass is (m); its two fronts. */

@@ -65,5 +65,6 @@ export const lattice = (fr: Front, part: string, u0: number, u1: number, y0: num
   }
   // Its upper rail is the light along the crown's top.
   fr.keep("line", u0, u1, y1 - LATTICE.core - LATTICE.line / 2, y1, out - 0.012, out);
-  for (const y of [y0 + LATTICE.core, y1 - LATTICE.core]) fr.keep("glow", u0, u1, y - LATTICE.line / 2, y + LATTICE.line / 2, out - 0.005, out, true);
+  const y = y1 - LATTICE.core;
+  fr.keep("glow", u0, u1, y - LATTICE.line / 2, y + LATTICE.line / 2, out - 0.005, out, true);
 };

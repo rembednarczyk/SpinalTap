@@ -37,9 +37,6 @@ const AT = { panel: [0.14, 0.68], pane: [0.8, 1.8], fan: [1.98, 2.5] } as const;
 /** The outer stiles', the middle ones' and a glazing bar's width; how far out of the plate a stile, a bar and a pane are (m). */
 const BAR = { side: 0.1, mid: 0.075, thin: 0.03, out: 0.035, near: 0.02, pane: 0.004 } as const;
 
-/** How far out of the plate the bead under the lintel is: short of the wall's face (m). */
-const LINTEL = 0.095;
-
 /** Its plan round its own middle, which stands at `at` shut; the street is at -z. */
 export const planClinicDoor = (size: { readonly x: number; readonly y: number; readonly z: number }, at: { readonly x: number; readonly y: number; readonly z: number }): MeshSink => {
   const s = new MeshSink();
@@ -75,7 +72,7 @@ export const planClinicDoor = (size: { readonly x: number; readonly y: number; r
     for (const e of [-1, 1]) bar(e < 0 ? -mid : 0.006, e < 0 ? -0.006 : mid, 0, AT.fan[0] - 0.12, out);
     for (const [a, b, o] of [[0, AT.panel[0], out], [AT.panel[1], AT.pane[0], out], [AT.pane[1], AT.fan[0], out + 0.02], [AT.fan[1], h, out]] as const) bar(-w + side, w - side, a, b, o - 0.002);
     // A bead under the lintel, out to the wall's face: the lintel's underside, in the light of the room, was a bright slit over the door.
-    if (way < 0) bar(-w, w, h - 0.05, h - 0.002, LINTEL);
+    if (way < 0) bar(-w, w, h - 0.05, h - 0.002, at.z - t - CLINIC_WALL.z - 0.003);
     // The leaves: a panel with a raised field, a pane with a bar under its upper light, a cross in that, a handle.
     for (const e of [-1, 1]) {
       const [a, b] = e < 0 ? [-w + side, -mid] : [mid, w - side];

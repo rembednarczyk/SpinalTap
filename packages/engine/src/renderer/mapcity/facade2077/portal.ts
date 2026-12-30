@@ -22,7 +22,7 @@ export const PORTAL = {
   arm: { gap: 0.6, rise: 0.52, drum: { r: 0.15, from: 0.02, to: 0.61 }, finial: { in: 0.27, out: 0.33, high: 0.42 } },
   /** The panel behind the cartouche: how far out, and the vision's height of it to ours; half the cartouche's height (m). */
   panel: { out: 0.11, scale: 0.84 },
-  crest: 0.5,
+  crest: 0.47,
 } as const;
 
 /** The most any of it stands out where people walk (m): a turned column needs more than a flat one, and none walks so near the door's side. */
@@ -48,7 +48,7 @@ const column = (fr: Front, u: number, foot: number, head: number, colors: FrontC
   // The light down its side to the lamps, under the rings and over them: a fifth of its width.
   if (!lite) for (const [a, b] of [[2, 3], [10, 11]] as const) {
     const at = (k: number, t: number): Corner => [u - Math.sin(t) * (rows[k]![0] + 0.004), y + rows[k]![1], axis + Math.cos(t) * (rows[k]![0] + 0.004)];
-    fr.face([at(a, 0.85), at(a, 0.5), at(b, 0.5), at(b, 0.85)], [-0.6, 0, 0.8], dimmed(stone, 1.5), { meta: fr.clean });
+    fr.face([at(a, 0.85), at(a, 0.5), at(b, 0.5), at(b, 0.85)], [-0.6, 0, 0.8], dimmed(stone, 1.9), { meta: fr.clean });
   }
   fr.keep("portal", u - 1.24 * r, u + 1.24 * r, y, head - 0.36, 0, axis + 1.24 * r);
   fr.box("portal", u - p, u + p, head - 0.07, head, 0.34, stone, { faces: lite ? "b" : "lrb" });
@@ -137,7 +137,7 @@ export const portico = (fr: Front, o: Opening, colors: FrontColors, lite: boolea
   const [paler, crest] = [dimmed(colors.stucco, 1.3), PORTAL.crest];
   panel(fr, mid, top, dimmed(paler, 0.85), lite);
   for (const s of [-1, 1] as const) arm(fr, mid, end - 0.02, top, s, paler, lite);
-  clinicCrest(fr, mid, top + 0.95 * crest, crest, PORTAL.panel.out, lite);
+  clinicCrest(fr, mid, top + 0.93 * crest, crest, PORTAL.panel.out, lite);
   fr.keep("gable", mid - end, mid + end, top, top + r.rise + 0.2, 0, r.drum.to);
   fr.taken.hold({ what: "beam", u0: mid - end, u1: mid + end, y0, y1: top, from: 0, to: beam.lip });
   fr.taken.hold({ what: "gable", u0: mid - end, u1: mid + end, y0: top, y1: top + r.rise + 0.32, from: 0, to: 0.62 });

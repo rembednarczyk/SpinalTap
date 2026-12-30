@@ -44,11 +44,11 @@ const goat = (fr: Front, u: number, y: number, h: number, foot: number, color: R
 /** The parts of the kit's cartouche in shares of s, half its height: the shield's halves; how wide the skin's edge goes; the shell. */
 export const CLINIC_CREST = { shield: [0.4, 0.52], skin: [0.6, 0.78], shell: { at: 0.7, r: 0.29 } } as const;
 /** Its own pale stone, by the kit's shades: the scrolls and the carving, the skin under them, the shield's field, the vine. It keeps its colour as the gilding does (`INSERT_MARK.gilt`): in the light the neons leave the stucco it was as grey as the wall. */
-const STONES = { carved: hexColor("#efe4ff"), skin: hexColor("#6d6390"), field: hexColor("#8d82b0"), vine: hexColor("#a9b8a6") } as const;
+const STONES = { carved: hexColor("#cdbaf0"), skin: hexColor("#4b4169"), field: hexColor("#7f73a6"), vine: hexColor("#6c8873") } as const;
 const GOLD: Rgba = dimmed(GILT, 0.92);
 
 /** The big C at each side, its back to the shield and its two coils out past the skin, and the little one at each lower corner: a coil's middle and its radius, how wide its band is, how far over the wall's stone it lies (shares of s). */
-const C = { at: 0.65, up: 0.41, r: 0.145, wide: 0.05, out: 0.12, low: { at: [0.27, -0.83], r: 0.11, wide: 0.042 } } as const;
+const C = { at: 0.63, up: 0.42, r: 0.17, wide: 0.058, out: 0.12, low: { at: [0.33, -0.68], r: 0.12, wide: 0.046 } } as const;
 /** How high a band stands over its foot, of its width: a flatter one than the kit's, or the ink filled the coils. */
 const BAND = 0.55;
 
@@ -60,14 +60,14 @@ const scrolls = (fr: Front, u: number, y: number, s: number, base: number, lite:
     const [top, foot] = [coil(at, up, r, Math.PI, -1.2, wide, n), coil(at, -up, r, Math.PI, 1.2, wide, n)];
     limb(fr, placed([...top.reverse(), [at - r - 0.015, 0, 0, wide * 1.15], ...foot]), base + C.out * s, STONES.carved, BAND, fr.gilded);
     if (lite) continue;
-    limb(fr, placed([[0.03, -0.7, 0, 0.03], ...coil(low.at[0], low.at[1], low.r, Math.PI / 2, -1.1, low.wide, 7)]), base + 0.14 * s, STONES.carved, BAND, fr.gilded);
+    limb(fr, placed([[0.05, -0.64, 0, 0.03], ...coil(low.at[0], low.at[1], low.r, Math.PI / 2, -1.1, low.wide, 7)]), base + 0.14 * s, STONES.carved, BAND, fr.gilded);
     // A gilt knob in the eye of each big coil, and by the lower corner a leaf of the vine.
-    for (const e of [-1, 1]) cushion(fr, u + l * at * s, y + e * up * s, 0.042 * s, 0.042 * s, base + 0.13 * s, 0.06 * s, GOLD, 5, 2, fr.gilded);
-    const [lu, ly, o] = [u + l * 0.45 * s, y - 0.68 * s, base + 0.13 * s];
+    for (const e of [-1, 1]) cushion(fr, u + l * at * s, y + e * up * s, 0.052 * s, 0.052 * s, base + 0.13 * s, 0.06 * s, GOLD, 5, 2, fr.gilded);
+    const [lu, ly, o] = [u + l * 0.62 * s, y - 0.62 * s, base + 0.13 * s];
     const tip: Corner = [lu + l * 0.17 * s, ly - 0.1 * s, o - 0.03 * s];
     for (const [du, dy, k] of [[0.1, 0.04, 1], [0.03, -0.1, 0.72]] as const) fr.face([[lu, ly, o], [lu + l * du * s, ly + dy * s, o + 0.03 * s], tip, tip], [0, 0, 1], dimmed(STONES.vine, k), { meta: fr.gilded });
   }
-  if (!lite) for (const [x, v] of [[0.47, -0.84], [0.54, -0.8], [0.52, -0.91]] as const) cushion(fr, u + x * s, y + v * s, 0.05 * s, 0.05 * s, base + 0.12 * s, 0.05 * s, GOLD, 5, 2, fr.gilded);
+  if (!lite) for (const [x, v] of [[0.52, -0.7], [0.59, -0.68], [0.55, -0.77]] as const) cushion(fr, u + x * s, y + v * s, 0.05 * s, 0.05 * s, base + 0.12 * s, 0.05 * s, GOLD, 5, 2, fr.gilded);
 };
 
 /** The cartouche with its middle at (u, y), 2 `s` high, on a stone `base` out from the wall. */
@@ -88,7 +88,7 @@ export const clinicCrest = (fr: Front, u: number, y: number, s: number, base: nu
   const ring = (k: number, out: number): Corner[] => Array.from({ length: sides }, (_, i) => [u + a * k * Math.cos((2 * i * Math.PI) / sides), y + b * k * Math.sin((2 * i * Math.PI) / sides), out]);
   // A phone's rim is flat, of one tone all round: rounded, its foot and its head were black.
   if (lite) fr.ribbon(ring(1.14, foot + 0.12 * s).map((p, i) => [ring(0.93, foot + 0.12 * s)[i]!, p] as const), GOLD, true, fr.gilded);
-  else fr.shell([ring(1.12, foot), ring(1.03, foot + 0.08 * s), ring(0.94, foot + 0.04 * s)], GOLD, true, fr.gilded);
+  else fr.shell([ring(1.12, foot + 0.035 * s), ring(1.03, foot + 0.075 * s), ring(0.94, foot + 0.05 * s)], GOLD, true, fr.gilded);
   scrolls(fr, u, y, s, base, lite);
   // The shell, its ribs fanned, a gilt bead at their foot.
   const m = lite ? 6 : 10;

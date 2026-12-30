@@ -13,10 +13,10 @@ export const LATTICE = {
   share: 0.081,
   /** How high the sheet is, its rails with it (m). */
   high: 1.15,
-  /** The rail round it, how far in from the edge the thread in it lies, for the ink takes the edge itself, and that thread (m). */
+  /** The rail round it, how far in from the edge the thread in it lies, for the ink takes the edge itself, and that thread along its top, the only one: a front has a fiftieth of its face to light (m). */
   rail: 0.1,
-  core: 0.064,
-  line: 0.052,
+  core: 0.055,
+  line: 0.046,
   /** The lacquer's light by night and by day, of the thread's, as the screen has it: half of its luminance; and how much of the paler hue is in it, the vision's icy one; the ground's hue by day, and by night how much of the light is on it and how little of the street's own: the lamps made it as light as the ribs. */
   lacquer: [0.86, 0.72],
   pale: 0.6,
@@ -55,7 +55,7 @@ vec3 wearLattice(vec2 p, vec2 hs, vec3 c, vec2 lamp, float px, vec2 qx, vec2 qy,
   float thread = smoothstep(${f(L.thread)} - soft, ${f(L.thread)} + min(soft, 0.05), rib) * seen;
   float edge = min(hs.x - abs(p.x), hs.y - abs(p.y));
   float rail = 1.0 - smoothstep(-s, s, edge - ${f(L.rail)});
-  float core = 1.0 - smoothstep(-s, s, abs(hs.y - abs(p.y) - ${f(L.core)}) - ${f(L.line / 2)});
+  float core = 1.0 - smoothstep(-s, s, abs(hs.y - p.y - ${f(L.core)}) - ${f(L.line / 2)});
   band = max(band, rail);
   thread = mix(thread, core, rail);
   float lacquer = mix(${f(L.lacquer[1])}, ${f(L.lacquer[0])}, night);
