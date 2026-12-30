@@ -25,6 +25,9 @@ describe("the pedestals of the clinic's portal", () => {
     expect(boxes).toHaveLength(2);
     expect(boxes[0]!.x1).toBeLessThanOrEqual(door - CLINIC_DOOR.width / 2);
     expect(boxes[1]!.x0).toBeGreaterThanOrEqual(door + CLINIC_DOOR.width / 2);
+    // Under its column, which stands by the opening.
+    expect(door - CLINIC_DOOR.width / 2 - boxes[0]!.x1).toBeLessThan(0.02);
+    expect(boxes[1]!.x0 - door - CLINIC_DOOR.width / 2).toBeLessThan(0.02);
     expect(boxes[0]!.z0).toBeCloseTo(-72.78, 5);
     // From the floor to over her head, half a metre wide, off the wall's own face.
     for (const b of boxes) expect([b.x1 - b.x0, b.z1 - b.z0, b.y0 - clinicPoint(0, 0, 0).y, b.y1 - b.y0]).toEqual([0.5, 0.32, 0, 2.6].map((x) => expect.closeTo(x, 5)));
