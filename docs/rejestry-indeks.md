@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (9):
+Glitche w naprawie i w PR (10):
 - G-849 · S3 · w naprawie · packages/sim/src/content/lublin (sites.… · Schody zamkowe: pochyłe podesty i plac zamiast poziomych
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
@@ -15,6 +15,7 @@ Glitche w naprawie i w PR (9):
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
 - G-2268 · S4 · w naprawie · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
 - G-2276 · S3 · w naprawie · packages/sim · Postać idzie po niektórych schodach zanurzona w stopniach
+- G-2282 · S4 · w naprawie · packages/engine · Wygląd elewacje i farba malują wzory ścian w czasie startu gry
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -1080,7 +1081,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2279 · S4 · zgłoszone · packages/sim (rekwizyty miasta) · Latarnia stoi w pasie schodów i zatrzymuje idącego prosto
 - G-2280 · S3 · potwierdzone · packages/engine (mapcity) · Miasto z fasadami 2077 ma 2 502 381 wierzchołków, ponad limit 2,5 mln, a test l…
 - G-2281 · S4 · później · packages/sim (interiors.ts), packages/e… · Cokoły portalu kliniki zatrzymują postać tam, gdzie kolumn nie widać, a na tele…
-- G-2282 · S4 · potwierdzone · packages/engine · Wygląd elewacje i farba malują wzory ścian w czasie startu gry
+- G-2282 · S4 · w naprawie · packages/engine · Wygląd elewacje i farba malują wzory ścian w czasie startu gry
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

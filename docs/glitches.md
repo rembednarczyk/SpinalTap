@@ -6435,7 +6435,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2282 Wygląd elewacje i farba malują wzory ścian w czasie startu gry
 - Ważność: S4 · Zasięg: packages/engine/src/npr/wall-paint.ts, wall-wear-pattern.ts, wall-coat.ts; ?look=elewacje, farba
 - Opis: Tekstury farby i zużycia powstają z szumu w JS przy tworzeniu pierwszego materiału: ok. 2 s procesora na obciążonej maszynie (profil Czechówki 30.12: octaves 1,8 s, wzory zużycia ok. 0,9 s, całość 6,2 na 11,8 s z profilerem). Na telefonie nie zmierzono. Naprawić, zanim elewacje staną się domyślne: gotowy obraz w plikach (jak mural) albo malowanie w plasterkach.
-- Status: potwierdzone
+- Status: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: Start gry z ?look=full,elewacje bez jednej pracy dłuższej niż 50 ms z tych plików
 
