@@ -79,10 +79,9 @@ try {
     for (let k = 0; k < doo; k++) {
       if (k < od) { await page.evaluate(async () => { const S = window.__seki; window.__rys(false); await window.__idz(2, 2); S.step(2); window.__klatka(); }); continue; }
       const [p, o] = await page.evaluate(async () => { const S = window.__seki; window.__rys(false); await window.__idz(2, 2); S.step(2); window.__rys(true); window.__klatka(); const u = S.capture(); window.__rys(false); return [u, window.__osoby()]; });
-      writeFileSync(join(d, `${String(k).padStart(4, '0')}.png`), Buffer.from(p.slice(p.indexOf(',') + 1), 'base64')); tor.push(o);
-      if (k % 30 === 0) czas(`klatka ${k}`);
+      writeFileSync(join(d, `${String(k).padStart(4, '0')}.png`), Buffer.from(p.slice(p.indexOf(',') + 1), 'base64')); tor.push(o); writeFileSync(join(d, `tor-${od}.json`), JSON.stringify(tor));
+      if (k % 30 === 0 || k === od) czas(`klatka ${k}`);
     }
-    writeFileSync(join(d, `tor-${od}.json`), JSON.stringify(tor));
   } else {
     const r = await page.evaluate(async (U) => {
       const R = window.__R, S = window.__seki, C = R.characters, up = C.update.bind(C); let ms = 0;

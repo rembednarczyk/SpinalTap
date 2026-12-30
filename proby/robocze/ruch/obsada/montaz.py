@@ -2,14 +2,15 @@
 import json, glob, os
 from PIL import Image, ImageDraw, ImageFont
 O = os.path.dirname(os.path.abspath(__file__)); F = lambda n: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf', n)
-tor = {}
-for k in ('dzis', 'nowe'):
-    t = []
-    for f in sorted(glob.glob(f'{O}/ulica/{k}/tor-*.json'), key=lambda f: int(f.split('-')[-1][:-5])): t += json.load(open(f))
-    tor[k] = t
-N = min(len(t) for t in tor.values()); print('klatek', N)
-a, b = tor['dzis'], tor['nowe']
-print('największa różnica położeń osób między przebiegami (m):', max((abs(p[5] - q[5]) + abs(p[6] - q[6])) for x, y in zip(a, b) for p, q in zip(x, y) if p[0] == q[0]))
+tor = {'dzis': {}, 'nowe': {}}
+for k in tor:
+    for f in glob.glob(f'{O}/ulica/{k}/tor-*.json'):
+        for i, t in enumerate(json.load(open(f))): tor[k][int(f.split('-')[-1][:-5]) + i] = t
+N = 300; b = tor['nowe']; assert len(b) == N, len(b)
+wsp = [i for i in range(N) if i in tor['dzis']]
+print('klatek wspólnych', len(wsp), 'największa różnica położeń (m):', max((abs(p[5] - q[5]) + abs(p[6] - q[6])) for i in wsp for p in tor['dzis'][i] for q in b[i] if p[0] == q[0]))
+# Symulacja jest ta sama, więc gdzie dziś nie ma zapisu, położenia są z „nowe”.
+for i in range(N): tor['dzis'][i] = [[*p[:3], 0, *p[4:]] for p in b[i]]
 os.makedirs(f'{O}/ulica/m', exist_ok=True); os.makedirs(f'{O}/ulica/z', exist_ok=True)
 for f in glob.glob(f'{O}/ulica/[mz]/*.jpg'): os.remove(f)
 def tekst(d, xy, s, n, kol='white', srodek=False):
