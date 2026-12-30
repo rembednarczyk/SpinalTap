@@ -5,7 +5,9 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (6):
+Glitche w naprawie i w PR (8):
+- G-847 · S4 · w naprawie · packages/engine/src/renderer/mapcity (s… · Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
+- G-850 · S3 · w naprawie · packages/engine/src/npr (toon-city.ts),… · Schody: stopnice ciemniejsze od granitu na ortofoto
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
@@ -375,10 +377,10 @@ Decyzje z 7 dni do 20.12 (76):
 - G-842 · S4 · zgłoszone · tools/osm-import (props-place) · Sygnalizatory na jezdni wewnątrz dużych skrzyżowań (square na asfalcie)
 - G-843 · S4 · zgłoszone · tools/osm-import · Obrys zebry zachodzi pod chodnik
 - G-845 · S3 · zgłoszone · tools/osm-import · Kliny wypełnień kerbFills na narożnikach dwóch ulic (krawężnik w Y)
-- G-847 · S4 · zgłoszone · packages/engine/src/renderer/mapcity (s… · Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
+- G-847 · S4 · w naprawie · packages/engine/src/renderer/mapcity (s… · Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
 - G-848 · S4 · zgłoszone · packages/sim · Sim STEP_RISE 0,16 poza normą stopnia 0,15
 - G-849 · S3 · zgłoszone · packages/sim/src/content/lublin (sites.… · Schody zamkowe: pochyłe podesty i plac zamiast poziomych
-- G-850 · S3 · zgłoszone · packages/engine/src/npr (toon-city.ts),… · Schody: stopnice ciemniejsze od granitu na ortofoto
+- G-850 · S3 · w naprawie · packages/engine/src/npr (toon-city.ts),… · Schody: stopnice ciemniejsze od granitu na ortofoto
 - G-851 · S4 · zgłoszone · tools/osm-import · Szwy 0,1–0,25 m kerb-gap-bare na końcach pasów square po G-825
 - G-856 · S4 · zgłoszone · packages/sim/src/content/tessen-w3 (sit… · Dołek między końcem muru nabrzeża W-3 a pokładem mostu Lutosławskiego
 - G-857 · S4 · zgłoszone · tools/glitch-scan · crossing-shape-kerb liczy asfalt wlotu skrzyżowania i szwy jako brak krawężnika
