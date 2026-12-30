@@ -1,4 +1,4 @@
-"""The shirt's neckline by the drawing (ADR-0132 E8s): low, round and soft, with the bare chest under it."""
+"""The shirt's neckline by the drawing (ADR-0132 E8s): round and soft, close under the collarbones, with the bare chest over it."""
 import numpy as np
 
 import kneepads
@@ -7,7 +7,7 @@ from model import Part, normals, pieces
 
 FROM = 1.215                     # the shirt under this height stays
 OLD_EDGE = 1.2990
-EDGE = ([0, .015, .030, .045, .060, .080], [1.2590, 1.2602, 1.2650, 1.2760, 1.2950, 1.2990])  # |x| and the height of the new edge
+EDGE = ([0, .015, .030, .045, .060, .080], [1.2895, 1.2898, 1.2910, 1.2935, 1.2970, 1.2990])  # |x| and the height of the new edge
 LIP = .0012                      # how thick the edge is
 ROWS, COLS = 9, 13
 

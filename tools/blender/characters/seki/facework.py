@@ -21,7 +21,7 @@ HAIR_SHADE = .80, .68, .66  # skin under the hair behind the ear
 TEMPLE = .90, .83, .80  # and on the ear itself with the temple
 EAR = 1.28, 1.10  # taller and deeper about its lobe, as in the drawing
 INSIDE = .50, .46, .46
-INK, LASH, LIP, LIP_LOW, LIP_DARK = '#1f2130', '#1d1a22', '#cf8c7e', '#df9f8e', '#8f5148'
+INK, LASH, LIP, LIP_LOW, LIP_DARK = '#1f2130', '#1d1a22', '#de9d89', '#eeb29b', '#98564e'
 
 
 def moved(p):
@@ -68,6 +68,26 @@ def pursed(p):
     return p
 
 
+CLOSED = .0007  # the lower lip's edge goes up by this beside the middle, where the old mouth stood open by half a millimetre
+LINING = .859, .065, .130  # the lining's place in the face's picture: right of the first, between the others
+
+
+def sealed(face):
+    """No black in the mouth: the lips meet, and the outline's hull of the lining goes back into the head.
+
+    The game draws a figure's lines with a copy of its back faces pushed out along the normals; the lining's looked over the lips."""
+    p = face.p
+    edge = (p[:, 2] < -.07) & (np.abs(p[:, 0]) < .0145) & (np.abs(p[:, 1] - 1.3838) < .0014)
+    aside = np.interp(np.abs(p[:, 0]), [.003, .0065, .0118, .0140], [0, 1, 1, 0])
+    p[edge & (face.n[:, 1] > -.29), 1] += (CLOSED * aside)[edge & (face.n[:, 1] > -.29)]
+    inside = (face.uv[:, 0] > LINING[0]) & (face.uv[:, 1] > LINING[1]) & (face.uv[:, 1] < LINING[2])
+    kind = pieces(face)
+    for k in np.unique(kind):
+        on = np.unique(face.t[kind == k])
+        if inside[on].all():
+            face.n[on] = [0, 0, 1.]
+
+
 def heard(face):
     """The two ears, loose pieces of the face, larger."""
     kind = pieces(face)
@@ -100,6 +120,7 @@ def painted(figure):
     white.p[:, 2] += .004 * soft(np.abs(white.p[:, 0]), .040, .052)  # behind the closed lid at the outer corner too
     now = pursed(face.p)
     face.targets, face.p = [pursed(face.p + d) - now for d in face.targets], now
+    sealed(face)
     heard(face)
     still_brows(face)
     downcast(face)
@@ -138,8 +159,8 @@ def painted(figure):
             lip = front & (x < .023) & (y > 1.372) & (y < 1.396) & (c.colour[:, 0] - c.colour[:, 1] > 66)
             c.lay(lip, rgb(LIP))
             under = 1.3857 - y  # the lower lip, fuller than the old file's
-            c.lay(front & (under > 0) & (under < .0082 * (1 - (x / .0135) ** 2).clip(0) ** .6), rgb(LIP_LOW))
-            c.lay(front & (np.abs(under - .0096) < .0007 * (1 - (x / .0065) ** 2)), rgb('#c78f7e'))
+            c.lay(front & (under > 0) & (under < .0076 * (1 - (x / .0130) ** 2).clip(0) ** .5), rgb(LIP_LOW))
+            c.lay(front & (np.abs(under - .0092) < .0008 * (1 - (x / .0068) ** 2)), rgb('#c78f7e'))
             c.lay(front & (np.abs(y - np.interp(x, *BROW)) < np.interp(x, *BROW_THICK)) & (x > BROW[0][0]) & (x < BROW[0][-1]), rgb(INK))
             c.lay(front & (x < .0172) & (np.abs(y - 1.3857 + .042 * (x - .004).clip(0) + CORNER[1] * np.exp(-((x - CORNER[0][0]) / .0075) ** 2)) < .0006), rgb(LIP_DARK))
             near = lambda points, wide: (1 - np.min([np.hypot(x - a - (b_ - a) * k, y - h - (g - h) * k) for (a, h), (b_, g) in zip(points[:-1], points[1:]) for k in np.linspace(0, 1, 12)], 0) / wide).clip(0, 1)
