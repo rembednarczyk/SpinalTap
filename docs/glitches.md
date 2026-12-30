@@ -6424,12 +6424,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine (mapcity)
 - 30.12, użytkownik: limit miasta 3 mln. Zostaje: test liczy miasto z fasadami 2077, wiersz w ADR-0079.
+- 30.12: pomiar z sześciu miejsc, najcięższe (400; -40) 2 689 354 z elewacjami; test liczy stamtąd (gałąź chore/limit-miasta-3mln).
 
 ### G-2281 Cokoły portalu kliniki zatrzymują postać tam, gdzie kolumn nie widać, a na telefonie są płytami bez boków
 - Ważność: S4 · Zasięg: wejście do kliniki, x 319,7 i 323,1
 - Opis: Bez elewacji 2077 przeszkoda działa (28 cm od lica, 50 cm szerokości), a widać tylko ościeże 10 cm. Kto napiera na ścianę pod kątem 30-60 stopni, staje przed drzwiami, na main ześlizgiwał się w otwór. Zniknie, gdy elewacje staną się domyślne. Na low cokoły to płaskie płyty: boki dolnego klocka to ok. 8 trójkątów (3194 z 3200).
 - Status: później
 - Pakiet właściciela: packages/sim (interiors.ts), packages/engine (facade2077)
+
+### G-2282 Wygląd elewacje i farba malują wzory ścian w czasie startu gry
+- Ważność: S4 · Zasięg: packages/engine/src/npr/wall-paint.ts, wall-wear-pattern.ts, wall-coat.ts; ?look=elewacje, farba
+- Opis: Tekstury farby i zużycia powstają z szumu w JS przy tworzeniu pierwszego materiału: ok. 2 s procesora na obciążonej maszynie (profil Czechówki 30.12: octaves 1,8 s, wzory zużycia ok. 0,9 s, całość 6,2 na 11,8 s z profilerem). Na telefonie nie zmierzono. Naprawić, zanim elewacje staną się domyślne: gotowy obraz w plikach (jak mural) albo malowanie w plasterkach.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: Start gry z ?look=full,elewacje bez jednej pracy dłuższej niż 50 ms z tych plików
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
