@@ -25,6 +25,7 @@ describe("the castle's stairs (T-113, G-849)", () => {
   it("leads the top landing on from its level stretch into the NMT's slope, no kerb between them or at its end", () => {
     const nmt = (x: number, off: number) => terrainHeightAt(raw, ...at(x, off));
     for (const off of [-4.5, 0, 4.5]) {
+      expect(Math.abs(y(809.4, off) - CASTLE_LANDINGS.top), `${off}`).toBeLessThan(0.01);
       for (let x = 809.4; x < 817; x += 0.2) expect(Math.abs(y(x + 0.5, off) - y(x, off)) / 0.5, `${x.toFixed(1)} ${off}`).toBeLessThan(0.12);
       expect(Math.abs(y(814, off) - nmt(814, off)), `${off}`).toBeLessThan(0.1);
     }
