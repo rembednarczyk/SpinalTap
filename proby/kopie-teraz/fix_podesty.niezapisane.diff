@@ -1,131 +1,40 @@
-diff --git a/packages/engine/test/steps-norm.test.ts b/packages/engine/test/steps-norm.test.ts
-index e32630152..f0d36d726 100644
---- a/packages/engine/test/steps-norm.test.ts
-+++ b/packages/engine/test/steps-norm.test.ts
-@@ -1,6 +1,7 @@
- import { STEP_NORM, mulberry32 } from "@seki/core";
- import { SHAPED_TERRAIN } from "@seki/sim";
- import { type LublinChunkData, LUBLIN_CHUNKS, groundView } from "@seki/sim/lublin";
-+import { CASTLE_LANDINGS } from "../../sim/src/content/lublin/castle-stairs";
- import { describe, expect, it } from "vitest";
- import { GROUND_GLSL, STEP_LOOK } from "../src/npr/toon-city";
- import { TOON_VERTEX } from "../src/npr/toon-shader";
-@@ -187,6 +188,25 @@ describe("the castle's stairs on the game's ground (G-849)", () => {
-       expect(Math.max(...treads) - Math.min(...treads)).toBeLessThan(0.001);
-     }
-   });
-+
-+  it.each([
-+    ["the low steps on the square", 764, 770, null, CASTLE_LANDINGS.square],
-+    ["w1305940836", 776, 782, CASTLE_LANDINGS.square, CASTLE_LANDINGS.lower],
-+    ["w1305889408", 786, 798, CASTLE_LANDINGS.lower, CASTLE_LANDINGS.upper],
-+    ["w1305940837", 802, 808, CASTLE_LANDINGS.upper, CASTLE_LANDINGS.top],
-+  ])("ends %s on its landing: no slope left past the last step or before the first, over its whole width", (_, x0, x1, from, to) => {
-+    for (const { ring, sink, h } of strips(x0, x1)) {
-+      const { cx, cz, ux, uz, halfLong, halfShort } = orientedBox(ring);
-+      const up = ux > 0 ? 1 : -1;
-+      const last = Math.max(...quads(sink, ring).filter((q) => q.up).flatMap((q) => q.ys));
-+      expect(Math.abs(last - to)).toBeLessThan(0.08);
-+      for (let v = -halfShort; v <= halfShort; v += halfShort / 5) {
-+        const g = (u: number) => h(cx + up * ux * u - uz * v, cz + up * uz * u + ux * v);
-+        for (let past = 0; past < 1.5; past += 0.1) expect(g(halfLong + past) - last, `${cx.toFixed(1)} ${v.toFixed(1)} ${past.toFixed(1)}`).toBeLessThan(0.08);
-+        if (from !== null) expect(g(-halfLong) - from, `${cx.toFixed(1)} ${v.toFixed(1)}`).toBeLessThan(STEP_NORM.riserMin);
-+      }
-+    }
-+  });
- });
- 
- describe("the sides of a flight (G-847)", () => {
-diff --git a/packages/sim/src/content/lublin/castle-stairs.ts b/packages/sim/src/content/lublin/castle-stairs.ts
-index af10cbd1b..8e34535fc 100644
---- a/packages/sim/src/content/lublin/castle-stairs.ts
-+++ b/packages/sim/src/content/lublin/castle-stairs.ts
-@@ -7,17 +7,18 @@ import type { Ramp } from "./shape";
-  * 9.8 m and steps of 8-10 cm. In the city the landings are level and the whole climb is on the 65
-  * mapped steps (`step_count` 12, 40 and 13) and the low ones on the square. The levels are the
-  * NMT's at the landings' middles within 0.6 m, set so that each flight's risers come within the
-- * norm of a step (`STEP_NORM`) over the length the map gives it: 0.12-0.157 m a step.
-+ * norm of a step (`STEP_NORM`) over the length the map gives it, 0.12-0.158 m a step, and its last
-+ * one ends on the landing: no slope is left past it.
-  */
- export const CASTLE_LANDINGS = {
-   /** The wide landing on the square, before the first flight. */
--  square: -18.66,
-+  square: -18.78,
-   /** w1305889407, under the main flight. */
-   lower: -16.8,
-   /** w1305940838, over it. */
-   upper: -11.5,
--  /** w48500135, over the last flight, as far as the NMT's own rise to this level. */
--  top: -9.05,
-+  /** w48500135, over the last flight: the most its 13 steps climb by the norm. */
-+  top: -9.45,
- } as const;
- 
- /** The square at the foot of the low steps, where the terrain is left as it is (m). */
-@@ -40,18 +41,19 @@ interface CastleFlight {
- }
- 
- const FLIGHTS: readonly CastleFlight[] = [
--  // The low steps w1435832499, 1.4 m deep, about a cell of the grid: their slope goes on past them, so their strips, askew to the grid, all climb alike.
--  { foot: { x: 766.95, z: 244.75 }, top: { x: 768.35, z: 244.65 }, from: SQUARE_FOOT, to: CASTLE_LANDINGS.square, level: [-0.35, -0.9] },
-+  // The low steps w1435832499, 1.4 m deep, about a cell of the grid: their slope goes on a little past them, so their strips, askew to the grid, all climb alike.
-+  { foot: { x: 766.95, z: 244.75 }, top: { x: 768.35, z: 244.65 }, from: SQUARE_FOOT, to: CASTLE_LANDINGS.square, level: [-0.35, -0.3] },
-   // w1305940836, 12 steps, shorter than its run: the grid rounds a slope's ends, so they are level with the landings.
-   { foot: { x: 776.8, z: 244 }, top: { x: 781.4, z: 243.6 }, from: CASTLE_LANDINGS.square, to: CASTLE_LANDINGS.lower, level: [0.3, 0.3] },
--  // w1305889408, 40 steps.
--  { foot: { x: 784.7, z: 243.4 }, top: { x: 800.3, z: 242.5 }, from: CASTLE_LANDINGS.lower, to: CASTLE_LANDINGS.upper, level: [0, 0] },
--  // w1305940837, 13 steps in 3.9 m, the shortest treads: its slope ends past the top step, so the ground keeps under every tread.
--  { foot: { x: 802.7, z: 242.4 }, top: { x: 806.6, z: 242.1 }, from: CASTLE_LANDINGS.upper, to: CASTLE_LANDINGS.top, level: [0.3, -0.7] },
-+  // w1305889408, 40 steps: level at the ends as the one under it, as far as the ground keeps under its treads.
-+  { foot: { x: 784.7, z: 243.4 }, top: { x: 800.3, z: 242.5 }, from: CASTLE_LANDINGS.lower, to: CASTLE_LANDINGS.upper, level: [0.15, 0.2] },
-+  // w1305940837, 13 steps in 3.9 m, the shortest treads: its slope ends before the top step, so the grid's rounding of it does too and the landing starts level.
-+  { foot: { x: 802.7, z: 242.4 }, top: { x: 806.6, z: 242.1 }, from: CASTLE_LANDINGS.upper, to: CASTLE_LANDINGS.top, level: [0.3, 0.35] },
- ];
- 
--/** How far past the last flight's top its landing is laid (m): to where the NMT comes up to it. */
--const TOP_LEVEL = 7.4;
-+/** How far past the last flight's top its landing is level (m), and how far from there it climbs evenly to the NMT, which it meets at `y`. */
-+const TOP_LEVEL = 3;
-+const TOP_END = { past: 7.4, y: -9.14 } as const;
- 
- const past = (a: GroundPoint, b: GroundPoint, d: number): GroundPoint => {
-   const l = Math.hypot(b.x - a.x, b.z - a.z);
-@@ -69,8 +71,12 @@ const slope = (f: CastleFlight): Ramp => ramp(past(f.foot, f.top, f.level[0]), p
-  */
- const UNDER = 0.8;
- 
-+/** The last flight's landing's grade up to the NMT: in one piece with it, no kerb at the end of its level stretch. */
-+const topGrade = ({ foot, top, to }: CastleFlight): Ramp => ramp(past(top, foot, -TOP_LEVEL), past(top, foot, -TOP_END.past), to, TOP_END.y);
-+
- /** The stairs' ground: a level stretch a landing, then an even grade a flight over them, square across, laid in finer cells of their own (`fineUnder`, `terrain.ts`). */
- export const CASTLE_RAMPS: readonly Ramp[] = [
-+  topGrade(FLIGHTS[FLIGHTS.length - 1]!),
-   ...FLIGHTS.map((f, i) => {
-     const next = FLIGHTS[i + 1];
-     const [a, b] = [slope(f).b, next ? slope(next).a : past(f.top, f.foot, -TOP_LEVEL)];
-diff --git a/packages/sim/test/castle-stairs.test.ts b/packages/sim/test/castle-stairs.test.ts
-index c6bce07bc..24279a566 100644
---- a/packages/sim/test/castle-stairs.test.ts
-+++ b/packages/sim/test/castle-stairs.test.ts
-@@ -17,11 +17,19 @@ describe("the castle's stairs (T-113, G-849)", () => {
-     ["square", 770, 776.4],
-     ["lower", 782.6, 784.4],
-     ["upper", 801.4, 802.3],
--    ["top", 807.8, 813.4],
-+    ["top", 806.6, 809.4],
-   ] as const)("has its landing %s level across the stairs, x %f..%f", (name, x0, x1) => {
-     for (const off of [-4.5, 0, 4.5]) for (let x = x0; x <= x1; x += 0.2) expect(Math.abs(y(x, off) - CASTLE_LANDINGS[name]), `${x.toFixed(1)} ${off}`).toBeLessThan(0.08);
-   });
- 
-+  it("leads the top landing on from its level stretch into the NMT's slope, no kerb between them or at its end", () => {
-+    const nmt = (x: number, off: number) => terrainHeightAt(raw, ...at(x, off));
-+    for (const off of [-4.5, 0, 4.5]) {
-+      for (let x = 809.4; x < 817; x += 0.2) expect(Math.abs(y(x + 0.5, off) - y(x, off)) / 0.5, `${x.toFixed(1)} ${off}`).toBeLessThan(0.12);
-+      expect(Math.abs(y(814, off) - nmt(814, off)), `${off}`).toBeLessThan(0.1);
-+    }
-+  });
-+
-   it("gives each counted flight a rise of its steps by the norm, across the whole flight", () => {
-     const runs = (LUBLIN_CHUNKS.find((c) => c.id === "podzamcze-1-0")!.stepRuns ?? []).filter((r) => ["w1305940836/0", "w1305889408/0", "w1305940837/0"].includes(r.id));
-     expect(runs.map((r) => r.steps).reduce((a, b) => a + b, 0)).toBe(65);
+diff --git a/packages/app/public/map/3_1.props.json b/packages/app/public/map/3_1.props.json
+index f3f803185..b04334ceb 100644
+--- a/packages/app/public/map/3_1.props.json
++++ b/packages/app/public/map/3_1.props.json
+@@ -105,7 +105,7 @@
+ 773.6,-16.51,211.8,2.03,33066,
+ 775.3,-18.32,233.4,2.03,58702,
+ 792,-14.43,248.5,-3.08,33538,
+-812.2,-9.05,245.5,-3.03,23993,
++812.2,-9.22,245.5,-3.03,23993,
+ 744.2,-20.73,275.6,-1.88,6735,
+ 748.6,-20.26,250.2,-1.64,62338,
+ 745.6,-19.7,224.4,-1.31,33169,
+@@ -130,10 +130,10 @@
+ 775.3,-18.32,233.4,2.03,52007,
+ 784.7,-16.31,234.4,-1.11,51604,
+ 792,-14.43,248.5,-3.08,47171,
+-796.4,-12.62,237.2,0.06,46768,
++796.4,-12.72,237.2,0.06,46768,
+ 802,-11.5,246.4,-3.08,46568,
+-806.1,-9.49,236.6,0.11,46971,
+-812.2,-9.05,245.5,-3.03,47374,
++806.1,-9.39,236.6,0.11,46971,
++812.2,-9.22,245.5,-3.03,47374,
+ 816.3,-8.9,237,0.11,47777,
+ 822.2,-8.62,244.3,-3.03,48180,
+ 826.1,-7.98,234.8,0.11,48583,
+diff --git a/packages/app/public/map/index.json b/packages/app/public/map/index.json
+index ed0755b73..d02c27e3e 100644
+--- a/packages/app/public/map/index.json
++++ b/packages/app/public/map/index.json
+@@ -9,7 +9,7 @@
+ {"id":"2_-1","chunks":[{"id":"stare-miasto-0-0","bounds":{"minX":460,"maxX":610,"minZ":-240,"maxZ":-40},"order":6},{"id":"stare-miasto-1-0","bounds":{"minX":610,"maxX":760,"minZ":-240,"maxZ":-40},"order":7}],"layers":{"chunks":{"sha256":"02dc9c356a41caf51ac97f74abe6b3ba73851d99e7b7ef709e522c1e5b14a250","bytes":190207},"props":{"sha256":"fcb2c428efcee10d5fb16653223e263b80e8ea4f53bec63377cb25091e49ff69","bytes":23294},"map":{"sha256":"448c7ce6521d3d6b97e8180a519c70d17c5ead1165d401d0cf7afb5135b2cec3","bytes":106098},"traffic":{"sha256":"2b9b210beb469fce9f8769e3b43f9c7f45ca5d9f7a38700268ca919f152992fe","bytes":2098}}},
+ {"id":"2_0","chunks":[{"id":"stare-miasto-0-1","bounds":{"minX":460,"maxX":610,"minZ":-40,"maxZ":160},"order":8},{"id":"stare-miasto-1-1","bounds":{"minX":610,"maxX":760,"minZ":-40,"maxZ":160},"order":9}],"layers":{"chunks":{"sha256":"8ab62fb5a2928804e5899954d042d0b915952fc1d48f8c60ade6d64934851d7f","bytes":192200},"props":{"sha256":"67cf2948c42dc2c7e549f82db004e774c418c7e8bdccb11a258214812973184e","bytes":22280},"map":{"sha256":"9dcbfd47176d44cd2c145730169c8f2c86f502b10090befda1d6cab0c8111a30","bytes":85000},"traffic":{"sha256":"d3b12fdeb5a7efe5fddae49f60d0491f55c45e7645481e22ee7e58724ff6eeb6","bytes":2651}}},
+ {"id":"2_1","chunks":[{"id":"podzamcze-0-0","bounds":{"minX":520,"maxX":720,"minZ":160,"maxZ":370},"order":10},{"id":"podzamcze-0-1","bounds":{"minX":520,"maxX":720,"minZ":370,"maxZ":580},"order":13}],"layers":{"chunks":{"sha256":"3a6c1c413f193f0b14e66fe4e67b58ab7dd930ffda3e6e3692dd830af0a2171b","bytes":266464},"props":{"sha256":"42624123f0e963d485c21658cb2a961cbad28405cf7c9b5927611a584e43d148","bytes":30873},"map":{"sha256":"4b182b77f497eac1e2381e6b0d03a7a66a742df8dbf728e7ccb1af00dfa3a916","bytes":188047},"traffic":{"sha256":"76a19c12dc1a1103d36a28e5ec64cb9507ce99ee1f46b97537639baf288571b8","bytes":93271}}},
+-{"id":"3_1","chunks":[{"id":"podzamcze-1-0","bounds":{"minX":720,"maxX":920,"minZ":160,"maxZ":370},"order":11},{"id":"podzamcze-2-0","bounds":{"minX":920,"maxX":1120,"minZ":160,"maxZ":370},"order":12},{"id":"podzamcze-1-1","bounds":{"minX":720,"maxX":920,"minZ":370,"maxZ":580},"order":14},{"id":"podzamcze-2-1","bounds":{"minX":920,"maxX":1120,"minZ":370,"maxZ":580},"order":15}],"layers":{"chunks":{"sha256":"05b8f0cc85d200a82f91b58ca3a5be5184f32219017a4c1bd21091554e132cae","bytes":531436},"props":{"sha256":"ff6be3545973886eedc484142a1dd1d8e43e228691c12609b91412fa39fd226b","bytes":49602},"map":{"sha256":"029b9ae213dc169d57515655e016f573785230ed039338b360363525f7399e7c","bytes":297229},"traffic":{"sha256":"2171e125cc1ac527463d320f309eb4afcd53e82866ad93ad7953f2a8c49831e4","bytes":90632}}},
++{"id":"3_1","chunks":[{"id":"podzamcze-1-0","bounds":{"minX":720,"maxX":920,"minZ":160,"maxZ":370},"order":11},{"id":"podzamcze-2-0","bounds":{"minX":920,"maxX":1120,"minZ":160,"maxZ":370},"order":12},{"id":"podzamcze-1-1","bounds":{"minX":720,"maxX":920,"minZ":370,"maxZ":580},"order":14},{"id":"podzamcze-2-1","bounds":{"minX":920,"maxX":1120,"minZ":370,"maxZ":580},"order":15}],"layers":{"chunks":{"sha256":"05b8f0cc85d200a82f91b58ca3a5be5184f32219017a4c1bd21091554e132cae","bytes":531436},"props":{"sha256":"6c0abc1ca701906501025513689f882f095c2c9755b0a283c4f7b658166eb6a4","bytes":49602},"map":{"sha256":"029b9ae213dc169d57515655e016f573785230ed039338b360363525f7399e7c","bytes":297229},"traffic":{"sha256":"2171e125cc1ac527463d320f309eb4afcd53e82866ad93ad7953f2a8c49831e4","bytes":90632}}},
+ {"id":"2_2","chunks":[{"id":"podzamcze-0-2","bounds":{"minX":520,"maxX":720,"minZ":580,"maxZ":790},"order":16}],"layers":{"chunks":{"sha256":"d9dbb1fa13ffb7159aeb808d02cef4d904816bb6b8446d1edd6f414412b4f071","bytes":129994},"props":{"sha256":"ef475aa267351fdacc18cff28a8e7d9dff21ef1a7789e2655435f469a884f6cc","bytes":13107},"map":{"sha256":"0b383f1af397943140f9dbbe63303e62a779b7c8f2f39341f9e0808ef476f8a3","bytes":67828},"traffic":{"sha256":"d158bdda8df10f8664fdad8ee1a2ad5b2258e5df8903ce4d254bbb9be700a6e0","bytes":10192}}},
+ {"id":"3_2","chunks":[{"id":"podzamcze-1-2","bounds":{"minX":720,"maxX":920,"minZ":580,"maxZ":790},"order":17},{"id":"podzamcze-2-2","bounds":{"minX":920,"maxX":1120,"minZ":580,"maxZ":790},"order":18}],"layers":{"chunks":{"sha256":"f8360578f668ec313f3362ab0db929c99d07382407a31a45c207be97760ad69f","bytes":225731},"props":{"sha256":"0dc703a7d776776f69b16bc90bd1751cac51f1c06aad75f4a5dbae6403cba286","bytes":19079},"map":{"sha256":"8fd03f019423b866c569fcc45fb55b496f63a3d07eca81923aaa2750404158f8","bytes":144608},"traffic":{"sha256":"fe21e323f299a7470012a60da5ca6c3253eb42bbb501d515959be42e1a119fa0","bytes":26500}}},
+ {"id":"9_0","chunks":[{"id":"nabrzeze-0-0","bounds":{"minX":2300,"maxX":2500,"minZ":60,"maxZ":270},"order":19}],"layers":{"chunks":{"sha256":"5d7cf8ae0f55787af8a0a59b30be1ca26028bf9289b13075dbbc4e0fe6a33da3","bytes":84819},"props":{"sha256":"c8867a61b07c013ffd77c66a093d9a70d68c699873b0346a88ee160e7988538c","bytes":13993},"map":{"sha256":"af650c6afc34ae7eb35ad15c641584af412840198a0b3d3081bfbdd3202954ea","bytes":37334},"traffic":{"sha256":"76f252f6c9eb5d35f0ae840f01d330a91d8109e52645ae1f8cf74b25d3acf61a","bytes":12915}}},

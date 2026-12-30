@@ -1,0 +1,307 @@
+diff --git a/docs/mutacje/dostawcze.json b/docs/mutacje/dostawcze.json
+index f3ab838af..a19411553 100644
+--- a/docs/mutacje/dostawcze.json
++++ b/docs/mutacje/dostawcze.json
+@@ -8,8 +8,8 @@
+     {
+       "nazwa": "dostawy po osi, linia niepodłączona",
+       "plik": "packages/sim/src/content/traffic-net.ts",
+-      "tekst": "deadEndsOf(c, k)).map(onTheMap).flatMap(vanWay)",
+-      "zamiana": "deadEndsOf(c, k)).map(onTheMap)",
++      "tekst": "streetPieces().flatMap(vanWay)",
++      "zamiana": "streetPieces()",
+       "oczekiwanie": "pada"
+     },
+     {
+@@ -155,6 +155,66 @@
+         "packages/sim/test/van-line.test.ts"
+       ],
+       "oczekiwanie": "przechodzi"
++    },
++    {
++      "nazwa": "wiersz tabeli mimo innej osi: x",
++      "plik": "packages/sim/src/content/lublin/van-slot.ts",
++      "tekst": "p[0] === axis[i]![0] && ",
++      "zamiana": "",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/van-table.test.ts"
++      ]
++    },
++    {
++      "nazwa": "wiersz tabeli mimo innej osi: z",
++      "plik": "packages/sim/src/content/lublin/van-slot.ts",
++      "tekst": " && p[1] === axis[i]![1]",
++      "zamiana": "",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/van-table.test.ts"
++      ]
++    },
++    {
++      "nazwa": "wiersz tabeli mimo innej długości osi",
++      "plik": "packages/sim/src/content/lublin/van-slot.ts",
++      "tekst": "row.axis.length === axis.length && ",
++      "zamiana": "",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/van-table.test.ts"
++      ]
++    },
++    {
++      "nazwa": "linia dostawy inna niż w tabeli",
++      "plik": "packages/sim/src/content/van-line.ts",
++      "tekst": "const [OFF, BEND, WHEEL] = [1, 300, 10000];",
++      "zamiana": "const [OFF, BEND, WHEEL] = [1, 200, 10000];",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/van-table.test.ts"
++      ]
++    },
++    {
++      "nazwa": "tabela niewgrana w testach",
++      "plik": "tools/osm-import/src/tiles-install.ts",
++      "tekst": "if (!vanTable()) setVanTable(VAN_LINES);",
++      "zamiana": "",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/van-table.test.ts"
++      ]
++    },
++    {
++      "nazwa": "tabela nieczytana (bez skutku: linie liczone od nowa są te same, tylko wolniej)",
++      "plik": "packages/sim/src/content/traffic-net.ts",
++      "tekst": "heldVanRow(r.id, r.points) ?? ",
++      "zamiana": "",
++      "oczekiwanie": "przechodzi",
++      "testy": [
++        "packages/sim/test/van-table.test.ts"
++      ]
+     }
+   ]
+ }
+diff --git a/packages/sim/src/content/traffic-net.ts b/packages/sim/src/content/traffic-net.ts
+index 656c32b9b..b6a7a4cb8 100644
+--- a/packages/sim/src/content/traffic-net.ts
++++ b/packages/sim/src/content/traffic-net.ts
+@@ -16,8 +16,9 @@ import { type Street, reachAt, roadHalfWidth, turnedRound } from "./traffic-reac
+ import { parkingShift } from "./traffic-parking";
+ import { offsetClear } from "./lane-room";
+ import { trolleyLineEnds } from "./traffic-trolley-ends";
+-import { vanLines } from "./van-line";
+-import { VAN_BODY, vanOutlines } from "./van-room";
++import { type VanTable, heldVanRow } from "./lublin/van-slot";
++import type { VanStretch } from "./van-line";
++import { vanRowOf } from "./van-room";
+ import { lazy } from "./lazy";
+ 
+ export { type RouteUse, type TrafficDensity, type TrafficRoute, type TrafficRow, TRAFFIC_RANGE, TURN_SPEED, pointAt, projectOn } from "./traffic-lane";
+@@ -420,10 +421,14 @@ const onTheMap = (p: Piece): Piece => {
+  * A delivery van's piece laid as it drives it (G-2224): between the street's planters, benches and figures, through the
+  * gates (a way under Brama Grodzka is OSM's, 1.4 m off its axis, G-136), and short of what closes the street. Any other as it is.
+  */
+-const vanWay = (p: Piece): Piece[] => (p.route.use === "deliveries" ? vanRoutes(p.route, vanOutlines(p.route.points)).map((route) => ({ ...p, route })) : [p]);
+-/** The routes of a van down the street of `r` between the outlines `near`: one, or one each side of a place too narrow, long enough to drive. */
+-export const vanRoutes = (r: TrafficRoute, near: Parameters<typeof vanLines>[1]): TrafficRoute[] => {
+-  const ways = vanLines(r.points, near, VAN_BODY).filter((w) => w.to - w.from >= MIN_ROUTE);
++const vanWay = (p: Piece): Piece[] => {
++  const r = p.route;
++  if (r.use !== "deliveries") return [p];
++  return vanRoutes(r, (heldVanRow(r.id, r.points) ?? madeVanTable()[r.id]!).ways).map((route) => ({ ...p, route }));
++};
++/** The routes of a van down the street of `r` by its lines there: one, or one each side of a place too narrow, long enough to drive. */
++export const vanRoutes = (r: TrafficRoute, lines: readonly VanStretch[]): TrafficRoute[] => {
++  const ways = lines.filter((w) => w.to - w.from >= MIN_ROUTE);
+   return ways.map((w, n) => routeOf(ways.length > 1 ? `${r.id}/${n}` : r.id, r.street, r.use, w.points, r.speed, r.vehicles));
+ };
+ 
+@@ -494,8 +499,15 @@ const onOwnSides = (pieces: readonly Piece[]): Piece[] => {
+   });
+ };
+ 
++/** The pieces of every street, clear of the game's blocks, on the map: the vans' still down their streets' axes. */
++const streetPieces = lazy((): readonly Piece[] => ROAD_CHAINS.flatMap((c, k) => clearOfBlocks(lanesOf(c, ROAD_CHAINS), deadEndsOf(c, k)).map(onTheMap)));
++/** The pedestrian streets a van drives down, their points the axis. */
++export const vanStreets = (): TrafficRoute[] => streetPieces().flatMap(({ route }) => (route.use === "deliveries" ? [route] : []));
++/** The vans' lines laid now, the whole table: what `pnpm osm:props` writes (`van-slot.ts`). Seconds of work. */
++export const madeVanTable = lazy((): VanTable => Object.fromEntries(vanStreets().map((r) => [r.id, vanRowOf(r.points)])));
++
+ /** Every lane of the city's traffic, in a stable order (the chains' order, then lane by lane), clear of the game's blocks, on the map. */
+-export const trafficLanes = lazy((): readonly TrafficRoute[] => turnRound(onOwnSides(ROAD_CHAINS.flatMap((c, k) => clearOfBlocks(lanesOf(c, ROAD_CHAINS), deadEndsOf(c, k)).map(onTheMap).flatMap(vanWay)))));
++export const trafficLanes = lazy((): readonly TrafficRoute[] => turnRound(onOwnSides(streetPieces().flatMap(vanWay))));
+ 
+ /** The lanes joined at the junctions (ADR-0055): each lane on one route. */
+ export const junctionRoutes = lazy((): readonly TrafficRoute[] => joinAtJunctions(trafficLanes()));
+diff --git a/packages/sim/src/content/van-room.ts b/packages/sim/src/content/van-room.ts
+index bee15511f..7545b2b02 100644
+--- a/packages/sim/src/content/van-room.ts
++++ b/packages/sim/src/content/van-room.ts
+@@ -10,7 +10,8 @@ import { chunkPassages } from "./lublin/sites";
+ import { surfaceY } from "./lublin/terrain";
+ import { GAME_PROPS, streetPropsNear } from "./street-props";
+ import { projectOn } from "./traffic-lane";
+-import type { Outline, VanBody } from "./van-line";
++import type { VanRow } from "./lublin/van-slot";
++import { type Outline, type VanBody, vanLines } from "./van-line";
+ 
+ /*
+  * What a delivery van keeps off on a pedestrian street (G-2224): the solids of the map as the simulation has them (its
+@@ -91,6 +92,9 @@ export const vanOutlines = (axis: readonly Pt[]): ((x: number, z: number) => rea
+   return (x, z) => all.filter((b) => x > b.minX && x < b.maxX && z > b.minZ && z < b.maxZ).map((b) => b.o);
+ };
+ 
++/** The lines of a van down the street along `axis`, laid now: a row of the vans' table. */
++export const vanRowOf = (axis: readonly Pt[]): VanRow => ({ axis, ways: vanLines(axis, vanOutlines(axis), VAN_BODY) });
++
+ const blockOf = (c: { readonly x: number; readonly y: number; readonly z: number }, s: { readonly x: number; readonly y: number; readonly z: number }) => ({
+   points: [{ x: c.x - s.x / 2, z: c.z - s.z / 2 }, { x: c.x + s.x / 2, z: c.z - s.z / 2 }, { x: c.x + s.x / 2, z: c.z + s.z / 2 }, { x: c.x - s.x / 2, z: c.z + s.z / 2 }],
+   bottom: c.y - s.y / 2,
+diff --git a/packages/sim/test/van-line.test.ts b/packages/sim/test/van-line.test.ts
+index 3c68dac12..a3474ad13 100644
+--- a/packages/sim/test/van-line.test.ts
++++ b/packages/sim/test/van-line.test.ts
+@@ -219,14 +219,15 @@ describe("the fences by a lane (G-2224)", () => {
+ describe("the vans' routes of a street with a place too narrow (G-2224)", () => {
+   const street = (len: number) => ({ id: "Wąska#1:d", street: "Wąska", use: "deliveries", points: [[0, 0], [0, len]], speed: 3.5, vehicles: 1 }) as unknown as TrafficRoute;
+   const wall = (z: number) => all(box(0, z, 20, 0.3));
++  const routes = (len: number, near: ReturnType<typeof all>) => vanRoutes(street(len), vanLines(street(len).points, near, VAN_BODY));
+   it("are one each side of it, as long as a route is; one alone keeps the street's name", () => {
+-    const both = vanRoutes(street(120), wall(60));
++    const both = routes(120, wall(60));
+     expect(both.map((r) => r.id)).toEqual(["Wąska#1:d/0", "Wąska#1:d/1"]);
+     expect(both.map((r) => [r.street, r.use, r.speed, r.vehicles])).toEqual([["Wąska", "deliveries", 3.5, 1], ["Wąska", "deliveries", 3.5, 1]]);
+     expect(both[0]!.length).toBeCloseTo(56, 1);
+     // 44 m past it are none, 46 m are one.
+-    expect(vanRoutes(street(108), wall(60)).map((r) => r.id)).toEqual(["Wąska#1:d"]);
+-    expect(vanRoutes(street(110), wall(60)).map((r) => r.id)).toEqual(["Wąska#1:d/0", "Wąska#1:d/1"]);
+-    expect(vanRoutes(street(60), wall(30))).toEqual([]);
++    expect(routes(108, wall(60)).map((r) => r.id)).toEqual(["Wąska#1:d"]);
++    expect(routes(110, wall(60)).map((r) => r.id)).toEqual(["Wąska#1:d/0", "Wąska#1:d/1"]);
++    expect(routes(60, wall(30))).toEqual([]);
+   });
+ });
+diff --git a/tools/osm-import/src/props-build.ts b/tools/osm-import/src/props-build.ts
+index 65db6a040..7d0efa3d6 100644
+--- a/tools/osm-import/src/props-build.ts
++++ b/tools/osm-import/src/props-build.ts
+@@ -38,6 +38,7 @@ import type * as CrowdClear from "./crowd-clear.ts";
+ import { type FiguresOut, addFigures } from "./props-figures.ts";
+ import type * as TrafficBake from "./traffic-bake.ts";
+ import type { TrafficNet } from "./traffic-layer.ts";
++import type { VanTable } from "../../../packages/sim/src/content/lublin/van-slot.ts";
+ 
+ /**
+  * The city's chunks from the tiles, in before the module runner loads any module of the city
+@@ -195,7 +196,10 @@ export const buildProps = async (extra: readonly Plugin[] = []): Promise<BuiltPr
+ /**
+  * The street's traffic net over the furniture of this run (ADR-0115 B3c5b): the game's own code through the module
+  * runner, as the furniture's rules read it (G-745: never the committed table). The net reads the bus stops among the
+- * furniture, so it is baked after it.
++ * furniture, so it is baked after it. With it the delivery vans' lines it was made of (G-2224): laid in this run, for no
++ * table of them is in this process (`van-slot.ts`).
+  */
+-export const trafficOver = async (built: Pick<BuiltProps, "byChunk" | "sitesText">, extra: readonly Plugin[] = []): Promise<TrafficNet> =>
+-  (await runWith<typeof TrafficBake>("tools/osm-import/src/traffic-bake.ts", built.byChunk, built.sitesText, extra)).trafficNet();
++export const trafficOver = async (built: Pick<BuiltProps, "byChunk" | "sitesText">, extra: readonly Plugin[] = []): Promise<{ readonly net: TrafficNet; readonly vans: VanTable }> => {
++  const bake = await runWith<typeof TrafficBake>("tools/osm-import/src/traffic-bake.ts", built.byChunk, built.sitesText, extra);
++  return { net: bake.trafficNet(), vans: bake.vans() };
++};
+diff --git a/tools/osm-import/src/props.ts b/tools/osm-import/src/props.ts
+index f05d24838..b4995dd8f 100644
+--- a/tools/osm-import/src/props.ts
++++ b/tools/osm-import/src/props.ts
+@@ -12,6 +12,7 @@ import { figuresOffChunks } from "./props-figures.ts";
+ import { SITES_OUT } from "./construction-table.ts";
+ import { MAPPED, SKIPPED, SKIPPED_ART } from "./props-kinds.ts";
+ import { endCheck, writeTable } from "./table-write.ts";
++import { VANS_OUT, emitVans } from "./van-table.ts";
+ import { ENTRANCE_SKIP } from "./props-gen.ts";
+ import { INDEX_FILE, emitPropsLayer, emitRouteTable, emitTrafficLayer, indexText, layerFile, readIndex, routesFile, writeTileFile } from "./tile-files.ts";
+ import { bakeTraffic, bakedDiffers } from "./traffic-layer.ts";
+@@ -27,7 +28,7 @@ for (const t of index.tiles) writeTileFile(layerFile(t.id, "props"), emitPropsLa
+ // The street's traffic net over this furniture (ADR-0115 B3c5b), the whole city's by the game's code, cut into the tiles'
+ // `traffic` layer and the table of routes. Joined back from what is written it must be the net to the bit (the curator's
+ // review of #1513), or nothing is written and `pnpm tables:check` fails.
+-const net = await trafficOver(built);
++const { net, vans } = await trafficOver(built);
+ const baked = bakeTraffic(net, index.tiles);
+ const differs = bakedDiffers(net, baked.table, [...baked.layers.values()]);
+ if (differs) throw new Error(`osm:props: the traffic baked into the tiles is not the net made from the whole city: ${differs}`);
+@@ -35,6 +36,7 @@ for (const t of index.tiles) writeTileFile(layerFile(t.id, "traffic"), emitTraff
+ writeTileFile(routesFile(), emitRouteTable(baked.table));
+ writeTileFile(INDEX_FILE, indexText(index.tiles.map(({ id, chunks }) => ({ id, chunks }))));
+ writeTable(SITES_OUT, sitesText);
++writeTable(VANS_OUT, emitVans(vans));
+ endCheck("pnpm osm:props");
+ console.log(
+   `building sites (ADR-0087): ${sites.length}:`,
+diff --git a/tools/osm-import/src/table-inputs.ts b/tools/osm-import/src/table-inputs.ts
+index f6f967456..6a6a138dc 100644
+--- a/tools/osm-import/src/table-inputs.ts
++++ b/tools/osm-import/src/table-inputs.ts
+@@ -39,6 +39,8 @@ export const PROPS_TABLES = tileFiles("props");
+ export const TRAFFIC_TABLES = [...tileFiles("traffic"), `${MAP_TILES}/traffic-routes.json`];
+ /** The building sites' table (ADR-0087), written with the furniture's. */
+ export const SITES_TABLE = `${LUBLIN}/construction.generated.ts`;
++/** The delivery vans' lines the traffic's net is made with (G-2224), written with it. */
++export const VANS_TABLE = `${LUBLIN}/van-lines.generated.ts`;
+ 
+ export const TABLES = {
+   build: {
+@@ -51,7 +53,7 @@ export const TABLES = {
+   props: {
+     command: "pnpm osm:props",
+     // The index too, but it reads the index for the tiles' chunks first: an input as well.
+-    outputs: [...PROPS_TABLES, ...TRAFFIC_TABLES, SITES_TABLE],
++    outputs: [...PROPS_TABLES, ...TRAFFIC_TABLES, SITES_TABLE, VANS_TABLE],
+     entries: [
+       "tools/osm-import/src/props.ts",
+       "tools/osm-import/src/decal-walls.ts",
+diff --git a/tools/osm-import/src/tiles-install.ts b/tools/osm-import/src/tiles-install.ts
+index b29be4401..2f6f6e8f7 100644
+--- a/tools/osm-import/src/tiles-install.ts
++++ b/tools/osm-import/src/tiles-install.ts
+@@ -4,7 +4,8 @@
+  * simulation's city (`scan-make.ts`, `props-build.ts`). Native node, no `@seki/*` import. Once a
+  * process: a tool's own city (`setLublinTables`) stays. The traffic's net the same way (ADR-0115
+  * B3c5c2): the table of routes and every tile's `traffic` layer, the reader made over them by the
+- * simulation on first use (`traffic-source.ts`).
++ * simulation on first use (`traffic-source.ts`). And the delivery vans' lines, which the net made from the whole city is
++ * laid with (`van-slot.ts`, G-2224).
+  *
+  * `SEKI_MAP_TILES=<id>,<id>…` (ADR-0114 E4, `pnpm scan:tiles`): the city's tables of those tiles
+  * alone, for the scan of some tiles; the traffic's net stays whole (its table of routes names every
+@@ -12,6 +13,8 @@
+  */
+ import { hasLublinTables, setLublinTables } from "../../../packages/sim/src/content/lublin/tile-slot.ts";
+ import { hasTrafficSource, setTrafficSource } from "../../../packages/sim/src/content/lublin/traffic-slot.ts";
++import { setVanTable, vanTable } from "../../../packages/sim/src/content/lublin/van-slot.ts";
++import { VAN_LINES } from "../../../packages/sim/src/content/lublin/van-lines.generated.ts";
+ import { readCity, readIndex, readLayer, readRoutes } from "./tile-files.ts";
+ 
+ const onlyTiles = (): ReadonlySet<string> | undefined => {
+@@ -28,3 +31,4 @@ if (!hasTrafficSource()) {
+   const index = readIndex();
+   setTrafficSource({ tiles: { index, table: readRoutes(), layers: new Map(index.tiles.map((t) => [t.id, readLayer(t.id, "traffic")] as const)) } });
+ }
++if (!vanTable()) setVanTable(VAN_LINES);
+diff --git a/tools/osm-import/src/traffic-bake.ts b/tools/osm-import/src/traffic-bake.ts
+index 9988db1ef..9d8f26fac 100644
+--- a/tools/osm-import/src/traffic-bake.ts
++++ b/tools/osm-import/src/traffic-bake.ts
+@@ -11,7 +11,7 @@
+  * tiles', which the test of the bake holds equal to the routes made here.
+  */
+ import { TRAFFIC_ROUTES } from "../../../packages/sim/src/content/traffic";
+-import { pointAt, trafficLanes, trafficRoutes } from "../../../packages/sim/src/content/traffic-net";
++import { madeVanTable, pointAt, trafficLanes, trafficRoutes } from "../../../packages/sim/src/content/traffic-net";
+ import { makeLaneGraph } from "../../../packages/sim/src/content/lane-graph-make";
+ import { clearOfParked } from "../../../packages/sim/src/content/parked-cars";
+ import { routeDistrict, routeLoops } from "../../../packages/sim/src/content/traffic-rows";
+@@ -35,3 +35,6 @@ export const trafficNet = (): TrafficNet => {
+     },
+   };
+ };
++
++/** The delivery vans' lines the net's lanes are laid along, made with it (G-2224). */
++export const vans = madeVanTable;

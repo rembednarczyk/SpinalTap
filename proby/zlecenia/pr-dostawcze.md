@@ -1,22 +1,23 @@
 ## Auta dostawcze omijają ławki, donice, pomniki i ogródki na ulicach pieszych (G-2224)
 
 **Dla gracza**
-- Rano auto dostawcze jedzie po deptaku łukiem między bryłami, zamiast przez nie. Skręca jak prawdziwe: promień co najmniej 6 m, bez skoku kierunku.
+- Rano auto dostawcze jedzie po deptaku łukiem między bryłami, zamiast przez nie. Skręca jak prawdziwe: promień co najmniej 6 m.
 - Meble i pomniki stoją tam, gdzie stały.
 
 **Jak**
-- Linia przejazdu powstaje raz, przy imporcie (`van-line.ts`), z obrysem większego z dwóch aut i 0,25 m odstępu. Za bryły liczą się też ogródki i siedzący ludzie (`van-room.ts`).
-- Gdzie auto się nie zmieści, trasa kończy się prosto przed przewężeniem i zaczyna za nim. Dziś takiego miejsca nie ma: wszystkie 20 tras jest przejezdnych w całości.
-- Płoty przy linii dostaw zostawiają jej ten sam odstęp (zmienione wycięcia dwóch płotów).
+- Linie liczy raz `pnpm osm:props` (`van-line.ts`, `van-room.ts`): obrys większego z dwóch aut i 0,25 m odstępu, także od ogródków i siedzących ludzi. Wynik w `van-lines.generated.ts` czytają testy; gra go nie ładuje.
+- Gdzie auto się nie zmieści, trasa kończy się przed przewężeniem. Dziś takiego miejsca nie ma.
+- Dwa płoty przy linii dostaw mają zmienione wycięcia.
 
 **Dowód**
-- `van-lines.test.ts`: obrys auta z obrotem na każdej trasie, 41 trafień przed, 0 po; `pnpm dowod` pada bez zmiany.
-- Z listy `LEFT` w `lane-clear.test.ts` zeszło 27 brył; zostaje Alchemia P-1.
-- Zdjęcia przed i po: `dostawcze-arkusz-krakowskie.png`, `dostawcze-arkusz-archidiakonska.png`.
+- `van-lines.test.ts`: obrys auta na 20 trasach, 41 trafień przed, 0 po (`dostawcze-dowod`).
+- Z listy `LEFT` zeszło 27 brył; zostaje Alchemia P-1.
+- Zdjęcia: `dostawcze-arkusz-{krakowskie,archidiakonska}.png`.
 
-**Do decyzji: jeden czerwony złoty ślad**
-`traffic-golden`, „she on Alchemia's ramp, then the end of the deptak's ring”: `336 came, 336 went` → `328 came, 328 went`, `12c9b8f9cf6c db0973b402cc` → `d7948a7ad49b c86cbbc03116`. Różnią się tylko dostawy; inne pojazdy w żadnym kroku.
+**Czerwony złoty ślad, wpisuje orkiestrator**
+`traffic-golden`, „she on Alchemia's ramp, then the end of the deptak's ring”: 336 → 328 came i went, `12c9b8f9cf6c db0973b402cc` → `d7948a7ad49b c86cbbc03116`. Różnią się tylko dostawy.
 
 **Znane**
-- Gdy Seki stoi na linii, auto jak dotąd czeka, a potem ją omija. Ten objazd nie zna mebli: w sondzie trafia w bryłę w 7 z 597 ustawień (przed zmianą w 3 z 612).
-- Dla kuratora: Archidiakońska między ogródkiem a płotem ma ok. 0,27 m zapasu na stronę. Czy dostawa tam wjeżdża?
+- Gdy Seki stoi na linii, auto jak dotąd czeka i ją omija. Ten objazd nie zna mebli: w sondzie trafia w bryłę w 7 z 597 ustawień (przed zmianą 3 z 612).
+- Rozstawień zależnych od godziny nie sprawdzono osobno.
+- Dla kuratora: na Archidiakońskiej jest ok. 0,27 m zapasu na stronę. Czy dostawa tam wjeżdża?

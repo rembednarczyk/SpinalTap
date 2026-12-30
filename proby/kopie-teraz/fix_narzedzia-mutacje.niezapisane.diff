@@ -1,0 +1,50 @@
+diff --git a/tools/blender/patronka/README.md b/tools/blender/patronka/README.md
+index 7fb723dc6..febfdc43f 100644
+--- a/tools/blender/patronka/README.md
++++ b/tools/blender/patronka/README.md
+@@ -6,5 +6,6 @@
+ 3. `mural.py` (`bl.py`): Blender rzutuje postać na płaszczyznę muru (barwa, światło, głębia, normalne, numery części).
+ 4. `maluj.py`: farba: dwa tony, kontur, granatowe tło, brzeg starej farby, pęknięcie tynku. Kropki rastra tylko na fartuchu i tle.
+ 5. `linie.py`, `wydaj.py`: kontury światła z masek, poświata pod nimi, wycięte okna; ta sama lista linii idzie do gry i na telefon. Pliki `packages/app/public/textures/mural-bronka.png` (1024 px), `mural-bronka-low.png` (512 px na telefon, światło w obrazie) i `mural-lines.generated.ts`.
++6. `odcisk.py`: skróty plików generatora i trzech plików gry w `raport.json`. `tools/blender/test/patronka-mural.test.ts` pada, gdy ktoś zmieni jedno bez drugiego; po zmianie generatora puść `zrob.sh` (samo `odcisk.py` tylko wtedy, gdy zmiana nie rusza obrazu, np. komentarz).
+ 
+ `cialo.npz` to wycinek ciała i koszuli (powyżej bioder) z generatora postaci tego repozytorium; całość to praca własna, bez cudzych materiałów.
+diff --git a/tools/blender/patronka/zrob.sh b/tools/blender/patronka/zrob.sh
+index 9cc8eded7..8cae0d690 100644
+--- a/tools/blender/patronka/zrob.sh
++++ b/tools/blender/patronka/zrob.sh
+@@ -4,4 +4,4 @@ set -euo pipefail
+ cd "$(dirname "$0")"; mkdir -p g/exr
+ python3 glowa_b.py >/dev/null; python3 poza1.py mural >/dev/null
+ blender -b --factory-startup -P mural.py >g/blender.log 2>&1
+-python3 maluj.py; python3 linie.py; python3 wydaj.py
++python3 maluj.py; python3 linie.py; python3 wydaj.py; python3 odcisk.py
+diff --git a/tools/dowod/src/copies.ts b/tools/dowod/src/copies.ts
+index c4991757d..4800a393e 100644
+--- a/tools/dowod/src/copies.ts
++++ b/tools/dowod/src/copies.ts
+@@ -130,7 +130,7 @@ export const worktreePorts = (o: CopyOptions): Ports & { closeAll(): void } => {
+     async runTests(copy, tests, tag, bail = false) {
+       const report = join(o.out, `${tag}.json`);
+       rmSync(report, { force: true });
+-      const args = ["exec", "vitest", "run", ...tests, "--reporter=default", "--reporter=json", `--outputFile.json=${report}`, ...(bail ? ["--bail=1"] : [])];
++      const args = ["exec", "vitest", "run", ...tests, "--reporter=default", "--reporter=json", `--outputFile.json=${report}`, ...(bail ? ["--bail=1"] : []), process.env.NARZMUT_X ?? "--fsModuleCache=true"];
+       const r = await runLimited("pnpm", args, copy.dir, log(tag), o.timeoutS);
+       const note = r.timedOut ? `przerwany po ${o.timeoutS} s (limit --timeout)` : "";
+       return outcomeOf(r.timedOut ? null : readReport(report), (p) => relative(copy.dir, p), note, r.code);
+diff --git a/tools/test-related/data/readers.json b/tools/test-related/data/readers.json
+index dae107979..b19a25f1d 100644
+--- a/tools/test-related/data/readers.json
++++ b/tools/test-related/data/readers.json
+@@ -54,6 +54,11 @@
+       "why": "runs the self-test of every Python tool"
+     },
+     { "reads": "^tools/blender/", "tests": ["tools/blender/test/character-card.test.ts", "tools/blender/test/characters.test.ts"], "why": "list the characters and run the Python tools" },
++    {
++      "reads": "^tools/blender/patronka/|^packages/app/public/textures/mural-bronka|/mural-lines\\.generated\\.ts$",
++      "tests": ["tools/blender/test/patronka-mural.test.ts"],
++      "why": "compares the mural's files with their generator's fingerprint"
++    },
+     { "reads": "\\.generated\\.ts$", "tests": ["tools/map-przelicz/test/tables.test.ts", "tools/osm-import/test/table-inputs.test.ts"], "why": "list the generated tables" },
+     {
+       "reads": "^data/osm/",
