@@ -1,0 +1,131 @@
+diff --git a/packages/engine/test/steps-norm.test.ts b/packages/engine/test/steps-norm.test.ts
+index e32630152..f0d36d726 100644
+--- a/packages/engine/test/steps-norm.test.ts
++++ b/packages/engine/test/steps-norm.test.ts
+@@ -1,6 +1,7 @@
+ import { STEP_NORM, mulberry32 } from "@seki/core";
+ import { SHAPED_TERRAIN } from "@seki/sim";
+ import { type LublinChunkData, LUBLIN_CHUNKS, groundView } from "@seki/sim/lublin";
++import { CASTLE_LANDINGS } from "../../sim/src/content/lublin/castle-stairs";
+ import { describe, expect, it } from "vitest";
+ import { GROUND_GLSL, STEP_LOOK } from "../src/npr/toon-city";
+ import { TOON_VERTEX } from "../src/npr/toon-shader";
+@@ -187,6 +188,25 @@ describe("the castle's stairs on the game's ground (G-849)", () => {
+       expect(Math.max(...treads) - Math.min(...treads)).toBeLessThan(0.001);
+     }
+   });
++
++  it.each([
++    ["the low steps on the square", 764, 770, null, CASTLE_LANDINGS.square],
++    ["w1305940836", 776, 782, CASTLE_LANDINGS.square, CASTLE_LANDINGS.lower],
++    ["w1305889408", 786, 798, CASTLE_LANDINGS.lower, CASTLE_LANDINGS.upper],
++    ["w1305940837", 802, 808, CASTLE_LANDINGS.upper, CASTLE_LANDINGS.top],
++  ])("ends %s on its landing: no slope left past the last step or before the first, over its whole width", (_, x0, x1, from, to) => {
++    for (const { ring, sink, h } of strips(x0, x1)) {
++      const { cx, cz, ux, uz, halfLong, halfShort } = orientedBox(ring);
++      const up = ux > 0 ? 1 : -1;
++      const last = Math.max(...quads(sink, ring).filter((q) => q.up).flatMap((q) => q.ys));
++      expect(Math.abs(last - to)).toBeLessThan(0.08);
++      for (let v = -halfShort; v <= halfShort; v += halfShort / 5) {
++        const g = (u: number) => h(cx + up * ux * u - uz * v, cz + up * uz * u + ux * v);
++        for (let past = 0; past < 1.5; past += 0.1) expect(g(halfLong + past) - last, `${cx.toFixed(1)} ${v.toFixed(1)} ${past.toFixed(1)}`).toBeLessThan(0.08);
++        if (from !== null) expect(g(-halfLong) - from, `${cx.toFixed(1)} ${v.toFixed(1)}`).toBeLessThan(STEP_NORM.riserMin);
++      }
++    }
++  });
+ });
+ 
+ describe("the sides of a flight (G-847)", () => {
+diff --git a/packages/sim/src/content/lublin/castle-stairs.ts b/packages/sim/src/content/lublin/castle-stairs.ts
+index af10cbd1b..8e34535fc 100644
+--- a/packages/sim/src/content/lublin/castle-stairs.ts
++++ b/packages/sim/src/content/lublin/castle-stairs.ts
+@@ -7,17 +7,18 @@ import type { Ramp } from "./shape";
+  * 9.8 m and steps of 8-10 cm. In the city the landings are level and the whole climb is on the 65
+  * mapped steps (`step_count` 12, 40 and 13) and the low ones on the square. The levels are the
+  * NMT's at the landings' middles within 0.6 m, set so that each flight's risers come within the
+- * norm of a step (`STEP_NORM`) over the length the map gives it: 0.12-0.157 m a step.
++ * norm of a step (`STEP_NORM`) over the length the map gives it, 0.12-0.158 m a step, and its last
++ * one ends on the landing: no slope is left past it.
+  */
+ export const CASTLE_LANDINGS = {
+   /** The wide landing on the square, before the first flight. */
+-  square: -18.66,
++  square: -18.78,
+   /** w1305889407, under the main flight. */
+   lower: -16.8,
+   /** w1305940838, over it. */
+   upper: -11.5,
+-  /** w48500135, over the last flight, as far as the NMT's own rise to this level. */
+-  top: -9.05,
++  /** w48500135, over the last flight: the most its 13 steps climb by the norm. */
++  top: -9.45,
+ } as const;
+ 
+ /** The square at the foot of the low steps, where the terrain is left as it is (m). */
+@@ -40,18 +41,19 @@ interface CastleFlight {
+ }
+ 
+ const FLIGHTS: readonly CastleFlight[] = [
+-  // The low steps w1435832499, 1.4 m deep, about a cell of the grid: their slope goes on past them, so their strips, askew to the grid, all climb alike.
+-  { foot: { x: 766.95, z: 244.75 }, top: { x: 768.35, z: 244.65 }, from: SQUARE_FOOT, to: CASTLE_LANDINGS.square, level: [-0.35, -0.9] },
++  // The low steps w1435832499, 1.4 m deep, about a cell of the grid: their slope goes on a little past them, so their strips, askew to the grid, all climb alike.
++  { foot: { x: 766.95, z: 244.75 }, top: { x: 768.35, z: 244.65 }, from: SQUARE_FOOT, to: CASTLE_LANDINGS.square, level: [-0.35, -0.3] },
+   // w1305940836, 12 steps, shorter than its run: the grid rounds a slope's ends, so they are level with the landings.
+   { foot: { x: 776.8, z: 244 }, top: { x: 781.4, z: 243.6 }, from: CASTLE_LANDINGS.square, to: CASTLE_LANDINGS.lower, level: [0.3, 0.3] },
+-  // w1305889408, 40 steps.
+-  { foot: { x: 784.7, z: 243.4 }, top: { x: 800.3, z: 242.5 }, from: CASTLE_LANDINGS.lower, to: CASTLE_LANDINGS.upper, level: [0, 0] },
+-  // w1305940837, 13 steps in 3.9 m, the shortest treads: its slope ends past the top step, so the ground keeps under every tread.
+-  { foot: { x: 802.7, z: 242.4 }, top: { x: 806.6, z: 242.1 }, from: CASTLE_LANDINGS.upper, to: CASTLE_LANDINGS.top, level: [0.3, -0.7] },
++  // w1305889408, 40 steps: level at the ends as the one under it, as far as the ground keeps under its treads.
++  { foot: { x: 784.7, z: 243.4 }, top: { x: 800.3, z: 242.5 }, from: CASTLE_LANDINGS.lower, to: CASTLE_LANDINGS.upper, level: [0.15, 0.2] },
++  // w1305940837, 13 steps in 3.9 m, the shortest treads: its slope ends before the top step, so the grid's rounding of it does too and the landing starts level.
++  { foot: { x: 802.7, z: 242.4 }, top: { x: 806.6, z: 242.1 }, from: CASTLE_LANDINGS.upper, to: CASTLE_LANDINGS.top, level: [0.3, 0.35] },
+ ];
+ 
+-/** How far past the last flight's top its landing is laid (m): to where the NMT comes up to it. */
+-const TOP_LEVEL = 7.4;
++/** How far past the last flight's top its landing is level (m), and how far from there it climbs evenly to the NMT, which it meets at `y`. */
++const TOP_LEVEL = 3;
++const TOP_END = { past: 7.4, y: -9.14 } as const;
+ 
+ const past = (a: GroundPoint, b: GroundPoint, d: number): GroundPoint => {
+   const l = Math.hypot(b.x - a.x, b.z - a.z);
+@@ -69,8 +71,12 @@ const slope = (f: CastleFlight): Ramp => ramp(past(f.foot, f.top, f.level[0]), p
+  */
+ const UNDER = 0.8;
+ 
++/** The last flight's landing's grade up to the NMT: in one piece with it, no kerb at the end of its level stretch. */
++const topGrade = ({ foot, top, to }: CastleFlight): Ramp => ramp(past(top, foot, -TOP_LEVEL), past(top, foot, -TOP_END.past), to, TOP_END.y);
++
+ /** The stairs' ground: a level stretch a landing, then an even grade a flight over them, square across, laid in finer cells of their own (`fineUnder`, `terrain.ts`). */
+ export const CASTLE_RAMPS: readonly Ramp[] = [
++  topGrade(FLIGHTS[FLIGHTS.length - 1]!),
+   ...FLIGHTS.map((f, i) => {
+     const next = FLIGHTS[i + 1];
+     const [a, b] = [slope(f).b, next ? slope(next).a : past(f.top, f.foot, -TOP_LEVEL)];
+diff --git a/packages/sim/test/castle-stairs.test.ts b/packages/sim/test/castle-stairs.test.ts
+index c6bce07bc..24279a566 100644
+--- a/packages/sim/test/castle-stairs.test.ts
++++ b/packages/sim/test/castle-stairs.test.ts
+@@ -17,11 +17,19 @@ describe("the castle's stairs (T-113, G-849)", () => {
+     ["square", 770, 776.4],
+     ["lower", 782.6, 784.4],
+     ["upper", 801.4, 802.3],
+-    ["top", 807.8, 813.4],
++    ["top", 806.6, 809.4],
+   ] as const)("has its landing %s level across the stairs, x %f..%f", (name, x0, x1) => {
+     for (const off of [-4.5, 0, 4.5]) for (let x = x0; x <= x1; x += 0.2) expect(Math.abs(y(x, off) - CASTLE_LANDINGS[name]), `${x.toFixed(1)} ${off}`).toBeLessThan(0.08);
+   });
+ 
++  it("leads the top landing on from its level stretch into the NMT's slope, no kerb between them or at its end", () => {
++    const nmt = (x: number, off: number) => terrainHeightAt(raw, ...at(x, off));
++    for (const off of [-4.5, 0, 4.5]) {
++      for (let x = 809.4; x < 817; x += 0.2) expect(Math.abs(y(x + 0.5, off) - y(x, off)) / 0.5, `${x.toFixed(1)} ${off}`).toBeLessThan(0.12);
++      expect(Math.abs(y(814, off) - nmt(814, off)), `${off}`).toBeLessThan(0.1);
++    }
++  });
++
+   it("gives each counted flight a rise of its steps by the norm, across the whole flight", () => {
+     const runs = (LUBLIN_CHUNKS.find((c) => c.id === "podzamcze-1-0")!.stepRuns ?? []).filter((r) => ["w1305940836/0", "w1305889408/0", "w1305940837/0"].includes(r.id));
+     expect(runs.map((r) => r.steps).reduce((a, b) => a + b, 0)).toBe(65);

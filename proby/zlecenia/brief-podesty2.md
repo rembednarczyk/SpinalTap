@@ -1,0 +1,16 @@
+# Schody pod Zamkiem: domknięcie po kontroli i kuratorze (G-849, G-2276)
+Zasady: S/brief-rules.md. S=/tmp/claude-0/s/999399459739/scratchpad. Worktree /home/user/SpinalTap/.claude/worktrees/podesty, gałąź fix/podesty, HEAD 01c51fb5a. Pierwotne zlecenie: S/brief-podesty.md (czytaj tylko, gdy czegoś brakuje).
+
+## Stan (30.12, 22:35)
+Kontrola 1 nie przyjęła zmiany, bo ziemia przebijała przez trawnik, ścieżkę i plac przy murach schodów. Poprzedni autor to naprawił w trzech commitach: 4aca6f5f0 (test warunku `one.off <= split.off`), 375e0a317 (nawierzchnie na drobnych komórkach), 01c51fb5a (testy linii jezdni, plam dronów i skanu, mutacje). Dowód: S/podesty-r2dowod.log (pada bez zmiany, przechodzi z nią), mutacje S/podesty-r2mut1.log i S/podesty-r2mut2.log (37 z 40; trzy przeżyły: ground-plan.ts:345, map-entries.ts:146, terrain-index.ts:71). Bramki w S/podesty-gates4 przerwane w trakcie testów (typecheck, lint, depcheck zielone). Tych kroków nie powtarzasz.
+
+## Do zrobienia
+1. **Uwaga kuratora (wiążąca).** Za ostatnim stopniem górnego biegu (x 806,6-807,6, z ok. 242) grunt idzie rampą o ok. 0,4 m, bo w `packages/sim/src/content/lublin/castle-stairs.ts` zbocze ostatniego biegu kończy się 0,7 m za stopniem (`level: [0.3, -0.7]`), a podest `top: -9.05` leży 0,35-0,5 m nad NMT. Test `castle-stairs.test.ts` zaczyna sprawdzać podest dopiero od x 807,8. Cel: podest poziomy od końca ostatniego stopnia, stopnie w normie, żaden punkt gruntu nie wystaje nad stopień. Propozycja: `top` ok. -9,45 (13 stopni po ok. 0,158 m, sprawdź `STEP_NORM`) i łagodne dojście do NMT dalej na podeście (`TOP_LEVEL`). Test podestu od x 806,6; najpierw pokaż, że pada na dzisiejszym kodzie. Sprawdź końce pozostałych biegów pod tym samym kątem: czy za ostatnim albo przed pierwszym stopniem nie zostaje podobna rampa (niskie stopnie na placu też mają `level` poniżej zera).
+2. Po zmianie: ta sama kontrola nawierzchni i terenu co w 375e0a317 dla kafla podzamcze-1-0, chodzenie w sim w górę i w dół przez podest górny, `traffic-golden`, `police-unit-golden`, `abutments`, `ground-cut`. Złotych wartości nie wpisujesz: podaj stare i nowe z przyczyną.
+3. Trzy mutacje, które przeżyły: dopisz przypadek albo jednym zdaniem uzasadnij równoważność. Mutacje tylko dla linii zmienionych w punkcie 1.
+4. Lista 11 biegów, które dostały podesty (id OSM, środek x i z, liczba stopni, liczba podestów): w ADR-0143 nie, tylko w raporcie; wpiszę ją do rejestru topografii.
+5. Bramki do końca i zdjęcia lokalnie: `zbok`, `zdol`, `zgora` z S/podesty/r2-kadry.json (narzędzie `S/pm/zdj.mjs`, wywołanie w S/podesty-zdj2 zaczęte, bez wyniku) i jeden nowy kadr z bliska na koniec górnego biegu z postacią. Obejrzyj je w pełnej rozdzielczości i napisz, co widać przy obu murach, na dolnym podeście i na górnym. Zestaw przed (S/podesty-zdj1/przed) i po na jednym arkuszu S/podesty/ark-koniec.png.
+6. Popraw opis S/pr-podesty.md (jeśli plik nazywa się inaczej, użyj istniejącego opisu PR #2218) i `changelog.d/2026-12-30-podesty-schodow.md`: „a na długich schodach, głównie na Starym Mieście i Podzamczu, między stopniami są podesty i postać nie zapada się już w stopnie (G-849, G-2276).”
+
+## Kolizje
+`obsada` pracuje nad ruchem postaci w engine, `zdobienia` nad fasadami (PR #2219), `dostawcze` nad ruchem dostaw w sim. Rejestru glitchy i topografii nie edytujesz. Bez pusha.

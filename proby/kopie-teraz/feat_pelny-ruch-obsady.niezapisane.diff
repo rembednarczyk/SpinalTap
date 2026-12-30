@@ -1,5 +1,5 @@
 diff --git a/packages/engine/test/idle-hands-model.test.ts b/packages/engine/test/idle-hands-model.test.ts
-index dcbda13cb..54e459f6f 100644
+index dcbda13cb..8b5eb5c85 100644
 --- a/packages/engine/test/idle-hands-model.test.ts
 +++ b/packages/engine/test/idle-hands-model.test.ts
 @@ -92,7 +92,7 @@ describe("hands of the passers-by on the models (G-1154)", () => {
@@ -15,7 +15,7 @@ index dcbda13cb..54e459f6f 100644
          else expectHandsDown(h, `${url} ${leg.what} at ${t.toFixed(2)} s`);
        }
      }
-+    console.log(talkers, files.map((f) => [f.n, f.url]), [...ear]);
++    (globalThis as never as { process: { stderr: { write(t: string): void } } }).process.stderr.write(JSON.stringify([talkers, files.map((f) => [f.n, f.url]), [...ear]]) + "\n");
      for (const n of talkers) expect(ear.get(n), `e${n} ${files.find((f) => f.n === n)!.url}: the right hand on the phone ${ear.get(n)?.toFixed(2)} m from the head`).toBeLessThan(EAR);
      scene.dispose();
    });

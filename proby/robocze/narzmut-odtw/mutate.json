@@ -1,0 +1,310 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/narzmut-credits.json",
+ "ref": "HEAD",
+ "sha": "08ac4edee293819b37a4da81b4d781b3c1195f17",
+ "baseline": {
+  "files": 2,
+  "tests": 8,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "credits bez pliku 1",
+   "file": "packages/ui/src/credits/credits.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "failedFiles": [
+     "packages/app/test/asset-licenses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/asset-licenses.test.ts > asset licences (ADR-0063, 15.11) gives every model, texture, sound and image in public a credit: AssertionError: expected [ 'models/ktx2/ripperdoc.vrm', …(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/credits.test.ts",
+    "packages/app/test/asset-licenses.test.ts"
+   ],
+   "key": "61798690a048512a"
+  },
+  {
+   "name": "credits bez pliku 2",
+   "file": "packages/ui/src/credits/credits.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "failedFiles": [
+     "packages/app/test/asset-licenses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/asset-licenses.test.ts > asset licences (ADR-0063, 15.11) gives every model, texture, sound and image in public a credit: AssertionError: expected [ 'models/ktx2/ripperdoc.vrm', …(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/credits.test.ts",
+    "packages/app/test/asset-licenses.test.ts"
+   ],
+   "key": "61798690a048512a"
+  },
+  {
+   "name": "credits bez pliku 3",
+   "file": "packages/ui/src/credits/credits.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "failedFiles": [
+     "packages/app/test/asset-licenses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/asset-licenses.test.ts > asset licences (ADR-0063, 15.11) gives every model, texture, sound and image in public a credit: AssertionError: expected [ 'models/ktx2/ripperdoc.vrm', …(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/credits.test.ts",
+    "packages/app/test/asset-licenses.test.ts"
+   ],
+   "key": "61798690a048512a"
+  },
+  {
+   "name": "credits bez pliku 4",
+   "file": "packages/ui/src/credits/credits.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "failedFiles": [
+     "packages/app/test/asset-licenses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/asset-licenses.test.ts > asset licences (ADR-0063, 15.11) gives every model, texture, sound and image in public a credit: AssertionError: expected [ 'models/ktx2/ripperdoc.vrm', …(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/credits.test.ts",
+    "packages/app/test/asset-licenses.test.ts"
+   ],
+   "key": "61798690a048512a"
+  },
+  {
+   "name": "credits bez pliku 5",
+   "file": "packages/ui/src/credits/credits.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "failedFiles": [
+     "packages/app/test/asset-licenses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/asset-licenses.test.ts > asset licences (ADR-0063, 15.11) gives every model, texture, sound and image in public a credit: AssertionError: expected [ 'models/ktx2/ripperdoc.vrm', …(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/credits.test.ts",
+    "packages/app/test/asset-licenses.test.ts"
+   ],
+   "key": "61798690a048512a"
+  },
+  {
+   "name": "credits bez pliku 6",
+   "file": "packages/ui/src/credits/credits.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "failedFiles": [
+     "packages/app/test/asset-licenses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/asset-licenses.test.ts > asset licences (ADR-0063, 15.11) gives every model, texture, sound and image in public a credit: AssertionError: expected [ 'models/ktx2/ripperdoc.vrm', …(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/credits.test.ts",
+    "packages/app/test/asset-licenses.test.ts"
+   ],
+   "key": "61798690a048512a"
+  },
+  {
+   "name": "credits bez pliku 7",
+   "file": "packages/ui/src/credits/credits.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "failedFiles": [
+     "packages/app/test/asset-licenses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/asset-licenses.test.ts > asset licences (ADR-0063, 15.11) gives every model, texture, sound and image in public a credit: AssertionError: expected [ 'models/ktx2/ripperdoc.vrm', …(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/credits.test.ts",
+    "packages/app/test/asset-licenses.test.ts"
+   ],
+   "key": "61798690a048512a"
+  },
+  {
+   "name": "credits bez pliku 8",
+   "file": "packages/ui/src/credits/credits.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "failedFiles": [
+     "packages/app/test/credits.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/credits.test.ts > credits (ADR-0063) credits every model, sound and image that ships, and names only files that do: AssertionError: models/ktx2/ripperdoc.vrm has no entry in credits.ts: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/credits.test.ts",
+    "packages/app/test/asset-licenses.test.ts"
+   ],
+   "key": "61798690a048512a"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2221 odtworzenie",
+  "mutacje": [
+   {
+    "nazwa": "credits bez pliku 1",
+    "plik": "packages/ui/src/credits/credits.ts",
+    "tekst": "files: [\"models/ripperdoc.vrm\"]",
+    "zamiana": "files: []",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/credits.test.ts",
+     "packages/app/test/asset-licenses.test.ts"
+    ]
+   },
+   {
+    "nazwa": "credits bez pliku 2",
+    "plik": "packages/ui/src/credits/credits.ts",
+    "tekst": "files: [\"models/ripperdoc.vrm\"]",
+    "zamiana": "files: []",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/credits.test.ts",
+     "packages/app/test/asset-licenses.test.ts"
+    ]
+   },
+   {
+    "nazwa": "credits bez pliku 3",
+    "plik": "packages/ui/src/credits/credits.ts",
+    "tekst": "files: [\"models/ripperdoc.vrm\"]",
+    "zamiana": "files: []",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/credits.test.ts",
+     "packages/app/test/asset-licenses.test.ts"
+    ]
+   },
+   {
+    "nazwa": "credits bez pliku 4",
+    "plik": "packages/ui/src/credits/credits.ts",
+    "tekst": "files: [\"models/ripperdoc.vrm\"]",
+    "zamiana": "files: []",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/credits.test.ts",
+     "packages/app/test/asset-licenses.test.ts"
+    ]
+   },
+   {
+    "nazwa": "credits bez pliku 5",
+    "plik": "packages/ui/src/credits/credits.ts",
+    "tekst": "files: [\"models/ripperdoc.vrm\"]",
+    "zamiana": "files: []",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/credits.test.ts",
+     "packages/app/test/asset-licenses.test.ts"
+    ]
+   },
+   {
+    "nazwa": "credits bez pliku 6",
+    "plik": "packages/ui/src/credits/credits.ts",
+    "tekst": "files: [\"models/ripperdoc.vrm\"]",
+    "zamiana": "files: []",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/credits.test.ts",
+     "packages/app/test/asset-licenses.test.ts"
+    ]
+   },
+   {
+    "nazwa": "credits bez pliku 7",
+    "plik": "packages/ui/src/credits/credits.ts",
+    "tekst": "files: [\"models/ripperdoc.vrm\"]",
+    "zamiana": "files: []",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/credits.test.ts",
+     "packages/app/test/asset-licenses.test.ts"
+    ]
+   },
+   {
+    "nazwa": "credits bez pliku 8",
+    "plik": "packages/ui/src/credits/credits.ts",
+    "tekst": "files: [\"models/ripperdoc.vrm\"]",
+    "zamiana": "files: []",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/credits.test.ts",
+     "packages/app/test/asset-licenses.test.ts"
+    ]
+   }
+  ]
+ }
+}

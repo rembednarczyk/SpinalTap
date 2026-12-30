@@ -1,0 +1,39 @@
+// @ts-nocheck
+import { it } from "vitest";
+import { STAND, fingerStage } from "../../../../packages/engine/test/finger-measure.ts";
+import { mayFull, noFull } from "../../../../packages/engine/src/renderer/full-reach.ts";
+import { UNARMED } from "./takes.ts";
+/* Cały tłum idący przy kamerze: ms na klatkę całego views.update, dziś i nowe na przemian, przy N osobach (z nich pełny ruch ma najwyżej 6). */
+it("tłum", { timeout: 900_000 }, async () => {
+  for (const N of [9, 24, 46]) {
+    const stage = fingerStage(() => 99);
+    for (let id = 1; id <= N; id++) { stage.views.spawn(id, { kind: "npc", preset: "civilian", look: id * 7 }, { ...STAND, position: { x: id % 8, y: 0, z: 0 } }); stage.views.setAppearance(id, UNARMED); }
+    await stage.ready();
+    const rigs = Array.from({ length: N }, (_, i) => stage.views.rigOf(i + 1));
+    let k = 0, full = 0;
+    const run = (on, speed) => {
+      for (const r of rigs) on ? mayFull(r, false) : noFull(r);
+      const ms = [];
+      for (let i = 0; i < 360; i++) {
+        k++;
+        const z = (k * speed) / 60;
+        stage.cam.set(4, 1.6, z - 4);
+        for (let id = 1; id <= N; id++) stage.views.move(id, { ...STAND, position: { x: id % 8, y: 0, z: z + Math.floor(id / 8) * 1.5 }, speed });
+        const at = process.cpuUsage();
+        stage.views.update(1 / 60);
+        const c = process.cpuUsage(at); ms.push((c.user + c.system) / 1000);
+      }
+      full = rigs.filter((r) => r.full && (r.fullShare ?? 1) > 0).length;
+      ms.splice(0, 120); ms.sort((a, b) => a - b);
+      return ms[ms.length >> 1];
+    };
+    run(true, 1.4); run(false, 1.4);
+    for (const [name, v] of [["chód", 1.4], ["bieg", 5]]) {
+      const d = [], n = [];
+      for (let i = 0; i < 10; i++) { d.push(run(false, v)); n.push(run(true, v)); }
+      const m = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+      process.stderr.write(`${N} osób, ${name}: CPU mediana ${m(d).toFixed(2)} → ${m(n).toFixed(2)} (${(m(n) - m(d)).toFixed(2)}), najmniej ${Math.min(...d).toFixed(2)} → ${Math.min(...n).toFixed(2)} (${(Math.min(...n) - Math.min(...d)).toFixed(2)}) ms (pełny ruch ${full}); dziś ${d.map((x) => x.toFixed(2))} nowe ${n.map((x) => x.toFixed(2))}\n`);
+    }
+    stage.scene.getEngine().dispose();
+  }
+});
