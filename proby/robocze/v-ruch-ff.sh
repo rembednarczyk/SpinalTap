@@ -1,0 +1,2 @@
+cd /tmp/claude-0/s/999399459739/scratchpad/v-ruch-wt/tools/animations
+for n in 0.8 1.4 2.5 3.5 5 5.95 bok kuca; do ONLY=f-$n FPS=30,60 V_OUT=/tmp/claude-0/s/999399459739/scratchpad/v-ruch-ff-$n.json VITEST_MAX_WORKERS=1 timeout 300 pnpm exec vitest run --config src/porownaj/vitest.config.ts src/porownaj/v-ruch.run.ts > /tmp/claude-0/s/999399459739/scratchpad/v-ruch-ff.log 2>&1; done; echo koniec >> /tmp/claude-0/s/999399459739/scratchpad/v-ruch-ff.log

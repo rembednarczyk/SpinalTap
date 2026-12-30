@@ -1,0 +1,388 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "7ae6f56b7212b33c3b1a3f748ec91a02dc6df86b",
+ "baseline": {
+  "files": 21,
+  "tests": 446,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "HIGH 0.9",
+   "file": "packages/engine/src/renderer/clips/full-hands.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 333,
+    "failedFiles": [
+     "packages/engine/test/full-motion-cuts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/full-motion-cuts.test.ts > a hand far off the ground carries nothing, whatever weight its clip has on it: AssertionError: expected [ +0, 0.5555555555555555 ] to deeply equal [ +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 57,
+   "tests": [
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts",
+    "tools/animations/test/wiernosc.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/wake-clip.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "tools/animations/test/full-math.test.ts",
+    "packages/engine/test/carried-bags.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "f290ee01fa421389"
+  },
+  {
+   "name": "biodra bez powolnego powrotu",
+   "file": "packages/engine/src/renderer/clips/full-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 319,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > chod-postoj-chod: every joint where it was looked over: AssertionError: L_LowerLeg, picture 5: expected 92 to be less than or equal to 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 55,
+   "tests": [
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts",
+    "tools/animations/test/wiernosc.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/wake-clip.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "tools/animations/test/full-math.test.ts",
+    "packages/engine/test/carried-bags.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "c2344f3f81e4836f"
+  },
+  {
+   "name": "ranna dalej pelnym klipem",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 446,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 61,
+   "tests": [
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts",
+    "tools/animations/test/wiernosc.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/wake-clip.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "tools/animations/test/full-math.test.ts",
+    "packages/engine/test/carried-bags.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "3f58e4b496d9d1bb"
+  },
+  {
+   "name": "kosci bez zwolnienia",
+   "file": "packages/engine/src/renderer/model-rig.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 310,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > cios: every joint where it was looked over: AssertionError: R_Hand, picture 10: expected 9 to be less than or equal to 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 56,
+   "tests": [
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts",
+    "tools/animations/test/wiernosc.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/wake-clip.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "tools/animations/test/full-math.test.ts",
+    "packages/engine/test/carried-bags.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "181f8701203ac94e"
+  },
+  {
+   "name": "siad przy wstawaniu bez rig.full",
+   "file": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 124,
+    "failedFiles": [
+     "tools/animations/test/ustawienie.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/ustawienie.test.ts > wstawanie-powalony: every joint where it was looked over: AssertionError: R_LowerArm, picture 55: expected 279 to be less than or equal to 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "tools/animations/test/ustawienie.test.ts",
+    "tools/animations/test/wysokosci.test.ts",
+    "tools/animations/test/wiernosc.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/engine/test/knockdown.test.ts",
+    "packages/engine/test/wake-clip.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/takedown-clips.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "tools/animations/test/full-math.test.ts",
+    "packages/engine/test/carried-bags.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/lying-jump.test.ts"
+   ],
+   "key": "b096cc5adc263dc6"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola v-ruch",
+  "mutacje": [
+   {
+    "nazwa": "HIGH 0.9",
+    "plik": "packages/engine/src/renderer/clips/full-hands.ts",
+    "tekst": "export const HIGH = 0.3;",
+    "zamiana": "export const HIGH = 0.9;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts",
+     "tools/animations/test/wiernosc.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/wake-clip.test.ts",
+     "packages/engine/test/upper-clips.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "tools/animations/test/full-math.test.ts",
+     "packages/engine/test/carried-bags.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ]
+   },
+   {
+    "nazwa": "biodra bez powolnego powrotu",
+    "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+    "tekst": "  riseSlowly(rig, shown, body, rig.body.position.y - high, w, dt);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts",
+     "tools/animations/test/wiernosc.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/wake-clip.test.ts",
+     "packages/engine/test/upper-clips.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "tools/animations/test/full-math.test.ts",
+     "packages/engine/test/carried-bags.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ranna dalej pelnym klipem",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "limpOf(rig.hurt ?? 0), dt)",
+    "zamiana": "0, dt)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts",
+     "tools/animations/test/wiernosc.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/wake-clip.test.ts",
+     "packages/engine/test/upper-clips.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "tools/animations/test/full-math.test.ts",
+     "packages/engine/test/carried-bags.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kosci bez zwolnienia",
+    "plik": "packages/engine/src/renderer/model-rig.ts",
+    "tekst": "    this.full?.release();\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts",
+     "tools/animations/test/wiernosc.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/wake-clip.test.ts",
+     "packages/engine/test/upper-clips.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "tools/animations/test/full-math.test.ts",
+     "packages/engine/test/carried-bags.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ]
+   },
+   {
+    "nazwa": "siad przy wstawaniu bez rig.full",
+    "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+    "tekst": "knockdownFrame(e, was, rig.full)",
+    "zamiana": "knockdownFrame(e, was)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/ustawienie.test.ts",
+     "tools/animations/test/wysokosci.test.ts",
+     "tools/animations/test/wiernosc.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/fist-clips.test.ts",
+     "packages/engine/test/knockdown.test.ts",
+     "packages/engine/test/wake-clip.test.ts",
+     "packages/engine/test/upper-clips.test.ts",
+     "packages/engine/test/takedown-clips.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "tools/animations/test/full-math.test.ts",
+     "packages/engine/test/carried-bags.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/lying-jump.test.ts"
+    ]
+   }
+  ]
+ }
+}

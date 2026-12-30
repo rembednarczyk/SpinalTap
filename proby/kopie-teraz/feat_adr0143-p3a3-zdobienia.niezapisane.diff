@@ -1,105 +1,133 @@
+diff --git a/packages/engine/src/npr/door-panes.ts b/packages/engine/src/npr/door-panes.ts
+index ba6b3c7e7..d2707ad49 100644
+--- a/packages/engine/src/npr/door-panes.ts
++++ b/packages/engine/src/npr/door-panes.ts
+@@ -14,7 +14,7 @@ export const DOOR_PANES = {
+   /** In the colour's blue: the front whose light it has, and so many times the front whose room. */
+   fronts: 16,
+   /** The arms of the vision's clinic, one hung behind each leaf: how far off the door's middle and how far in, their top on the wall, how much of the room's light is left on them (m). */
+-  arm: { off: 0.35, deep: 0.3, top: 1.5, tone: 0.3 },
++  arm: { off: 0.35, deep: 0.3, top: 1.28, tone: 0.3 },
+ } as const;
+ 
+ /** What a pane tells: `zero`, the wall's metre where the world's along it is nought; how far behind the wall's face the glass is (m); its two fronts. */
 diff --git a/packages/engine/src/npr/wall-lattice.ts b/packages/engine/src/npr/wall-lattice.ts
-index e60cb71aa..ae8f787c0 100644
+index ae8f787c0..954f9ca09 100644
 --- a/packages/engine/src/npr/wall-lattice.ts
 +++ b/packages/engine/src/npr/wall-lattice.ts
-@@ -15,15 +15,17 @@ export const LATTICE = {
+@@ -13,10 +13,10 @@ export const LATTICE = {
+   share: 0.081,
+   /** How high the sheet is, its rails with it (m). */
    high: 1.15,
-   /** The rail round it, how far in from the edge the thread in it lies, for the ink takes the edge itself, and that thread (m). */
+-  /** The rail round it, how far in from the edge the thread in it lies, for the ink takes the edge itself, and that thread (m). */
++  /** The rail round it, how far in from the edge the thread in it lies, for the ink takes the edge itself, and that thread along its top, the only one: a front has a fiftieth of its face to light (m). */
    rail: 0.1,
--  core: 0.062,
--  line: 0.024,
-+  core: 0.064,
-+  line: 0.052,
+   core: 0.064,
+-  line: 0.052,
++  line: 0.048,
    /** The lacquer's light by night and by day, of the thread's, as the screen has it: half of its luminance; and how much of the paler hue is in it, the vision's icy one; the ground's hue by day, and by night how much of the light is on it and how little of the street's own: the lamps made it as light as the ribs. */
    lacquer: [0.86, 0.72],
    pale: 0.6,
-   ice: [0.8, 1, 1.02],
-   ground: "#1a2638",
-   haze: 0.09,
--  breath: [0.82, 0.05],
-+  /** How much of the sky is seen through it, by day and by night, so it is no slab; and how much of that is in its breath by day. */
-+  through: [0.7, 0.62],
-+  breath: [0.82, 0.7],
-   /** How dark a rib's shade on the ground is and how far it falls (m). */
-   shade: 0.45,
-   fall: 0.05,
-@@ -57,9 +59,11 @@ vec3 wearLattice(vec2 p, vec2 hs, vec3 c, vec2 lamp, float px, vec2 qx, vec2 qy,
+@@ -55,7 +55,7 @@ vec3 wearLattice(vec2 p, vec2 hs, vec3 c, vec2 lamp, float px, vec2 qx, vec2 qy,
+   float thread = smoothstep(${f(L.thread)} - soft, ${f(L.thread)} + min(soft, 0.05), rib) * seen;
+   float edge = min(hs.x - abs(p.x), hs.y - abs(p.y));
+   float rail = 1.0 - smoothstep(-s, s, edge - ${f(L.rail)});
+-  float core = 1.0 - smoothstep(-s, s, abs(hs.y - abs(p.y) - ${f(L.core)}) - ${f(L.line / 2)});
++  float core = 1.0 - smoothstep(-s, s, abs(hs.y - p.y - ${f(L.core)}) - ${f(L.line / 2)});
    band = max(band, rail);
    thread = mix(thread, core, rail);
    float lacquer = mix(${f(L.lacquer[1])}, ${f(L.lacquer[0])}, night);
--  vec3 lit = mix(mix(c, vec3(${L.ice.map(f).join(", ")}), ${f(L.pale)}) * lacquer, mix(c, vec3(1.0), 0.18), thread);
-+  vec3 lit = mix(mix(c, vec3(${L.ice.map(f).join(", ")}), ${f(L.pale)}) * lacquer, mix(c, vec3(1.0), 0.36), thread);
-   float breath = mix(${f(L.breath[1])}, ${f(L.breath[0])}, night);
--  wearGlow = vec4(mix(c * ${f(L.haze)}, lit, band), max(band, breath));
-+  vec3 sky = mix(fogColor * 0.95 + vec3(0.08, 0.1, 0.13), fogColor * 1.35 + vec3(0.06, 0.066, 0.11), night);
-+  vec3 air = mix(c * ${f(L.haze)}, sky, mix(${f(L.through[0])}, ${f(L.through[1])}, night));
-+  wearGlow = vec4(mix(air, lit, band), max(band, breath));
-   return vec3(${ground}) * (1.0 - ${f(L.shade)} * smoothstep(${f(L.band)} - soft, ${f(L.band)} + soft, over));
- }
+diff --git a/packages/engine/src/renderer/clinic-door.ts b/packages/engine/src/renderer/clinic-door.ts
+index a9cebac3b..8b6af1fe9 100644
+--- a/packages/engine/src/renderer/clinic-door.ts
++++ b/packages/engine/src/renderer/clinic-door.ts
+@@ -37,9 +37,6 @@ const AT = { panel: [0.14, 0.68], pane: [0.8, 1.8], fan: [1.98, 2.5] } as const;
+ /** The outer stiles', the middle ones' and a glazing bar's width; how far out of the plate a stile, a bar and a pane are (m). */
+ const BAR = { side: 0.1, mid: 0.075, thin: 0.03, out: 0.035, near: 0.02, pane: 0.004 } as const;
  
-diff --git a/packages/engine/src/npr/wall-net.ts b/packages/engine/src/npr/wall-net.ts
-index 5b8a106d2..a9498e7b2 100644
---- a/packages/engine/src/npr/wall-net.ts
-+++ b/packages/engine/src/npr/wall-net.ts
-@@ -1,4 +1,4 @@
--import { INSERT, NET_BELT, NET_FIELD } from "./worn-mark";
-+import { clinicWall, INSERT, NET_BELT, NET_FIELD } from "./worn-mark";
+-/** How far out of the plate the bead under the lintel is: short of the wall's face (m). */
+-const LINTEL = 0.095;
+-
+ /** Its plan round its own middle, which stands at `at` shut; the street is at -z. */
+ export const planClinicDoor = (size: { readonly x: number; readonly y: number; readonly z: number }, at: { readonly x: number; readonly y: number; readonly z: number }): MeshSink => {
+   const s = new MeshSink();
+@@ -75,7 +72,7 @@ export const planClinicDoor = (size: { readonly x: number; readonly y: number; r
+     for (const e of [-1, 1]) bar(e < 0 ? -mid : 0.006, e < 0 ? -0.006 : mid, 0, AT.fan[0] - 0.12, out);
+     for (const [a, b, o] of [[0, AT.panel[0], out], [AT.panel[1], AT.pane[0], out], [AT.pane[1], AT.fan[0], out + 0.02], [AT.fan[1], h, out]] as const) bar(-w + side, w - side, a, b, o - 0.002);
+     // A bead under the lintel, out to the wall's face: the lintel's underside, in the light of the room, was a bright slit over the door.
+-    if (way < 0) bar(-w, w, h - 0.05, h - 0.002, LINTEL);
++    if (way < 0) bar(-w, w, h - 0.05, h - 0.002, at.z - t - CLINIC_WALL.z - 0.003);
+     // The leaves: a panel with a raised field, a pane with a bar under its upper light, a cross in that, a handle.
+     for (const e of [-1, 1]) {
+       const [a, b] = e < 0 ? [-w + side, -mid] : [mid, w - side];
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/clinic-crest.ts b/packages/engine/src/renderer/mapcity/facade2077/clinic-crest.ts
+index d4de93615..c510ae21f 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/clinic-crest.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/clinic-crest.ts
+@@ -44,11 +44,11 @@ const goat = (fr: Front, u: number, y: number, h: number, foot: number, color: R
+ /** The parts of the kit's cartouche in shares of s, half its height: the shield's halves; how wide the skin's edge goes; the shell. */
+ export const CLINIC_CREST = { shield: [0.4, 0.52], skin: [0.6, 0.78], shell: { at: 0.7, r: 0.29 } } as const;
+ /** Its own pale stone, by the kit's shades: the scrolls and the carving, the skin under them, the shield's field, the vine. It keeps its colour as the gilding does (`INSERT_MARK.gilt`): in the light the neons leave the stucco it was as grey as the wall. */
+-const STONES = { carved: hexColor("#efe4ff"), skin: hexColor("#6d6390"), field: hexColor("#8d82b0"), vine: hexColor("#a9b8a6") } as const;
++const STONES = { carved: hexColor("#cdbaf0"), skin: hexColor("#4b4169"), field: hexColor("#7f73a6"), vine: hexColor("#6c8873") } as const;
+ const GOLD: Rgba = dimmed(GILT, 0.92);
  
- /**
-  * Lublin's net in relief on the fronts of 2077 (ADR-0143 P3a-3): whole fields of it in a frame, between the windows or under
-@@ -24,6 +24,8 @@ export const WALL_NET = {
-   mean: 1.0,
-   /** The belt over the shop fronts, by metres to a pixel of its middle, all of it at once: until when its ribs are whole and when they are gone, and the same of its frame, which is no thinner than so many pixels; and from where to where its drawing gets how much bolder, for the pixels wash it out. */
-   belt: { sight: [0.062, 0.085], frame: [0.07, 0.1], least: 1.3, from: [0.02, 0.042], bold: 2.1 },
-+  /** How deep in a rib its edge is on the clinic, 0.5 on the drawing's own, 1 in its middle: its threads are a sixth thinner. */
-+  thin: 0.585,
-   /** How much of all of it the calm houses have. */
-   calm: 1.75,
-   /** And by night from where its ribs lose their edges: red on red, they were lost from across the square. */
-@@ -59,7 +61,8 @@ float netRaised(vec2 p, vec2 hs, float motif, vec2 way, float px, vec2 dx, vec2
-   float inner = d - ${f(F.frame)};
-   float frame = smoothstep(-s, s, d) * (1.0 - smoothstep(-s, s, inner));
-   float soft = clamp(s / (0.085 * motif), 0.03, 0.5);
--  float rib = smoothstep(0.5 - soft, 0.5 + soft, textureGrad(${sampler}, p / (2.0 * motif) + way, dx, dy).a);
-+  float lip = ${clinicWall("vWorldPos")} ? ${f(N.thin)} : 0.5;
-+  float rib = smoothstep(lip - soft, lip + soft, textureGrad(${sampler}, p / (2.0 * motif) + way, dx, dy).a);
-   return max(frame, rib * smoothstep(-s, s, inner - ${f(F.gap)}));
- }
+ /** The big C at each side, its back to the shield and its two coils out past the skin, and the little one at each lower corner: a coil's middle and its radius, how wide its band is, how far over the wall's stone it lies (shares of s). */
+-const C = { at: 0.65, up: 0.41, r: 0.145, wide: 0.05, out: 0.12, low: { at: [0.27, -0.83], r: 0.11, wide: 0.042 } } as const;
++const C = { at: 0.63, up: 0.42, r: 0.17, wide: 0.058, out: 0.12, low: { at: [0.33, -0.68], r: 0.12, wide: 0.046 } } as const;
+ /** How high a band stands over its foot, of its width: a flatter one than the kit's, or the ink filled the coils. */
+ const BAND = 0.55;
  
-diff --git a/packages/engine/src/npr/wall-wear.ts b/packages/engine/src/npr/wall-wear.ts
-index eb9f00559..704189497 100644
---- a/packages/engine/src/npr/wall-wear.ts
-+++ b/packages/engine/src/npr/wall-wear.ts
-@@ -62,8 +62,8 @@ export const WALL_WEAR = {
-   beltAt: 3.8,
-   /** And its hue by night, turned by what those windows spill on the blocks round it: without it it was bluer than its house; the silver one has its own. */
-   beltHue: [1.2, 0.95, 1],
--  /** The net's fields on the clinic: from which of its light to which a thread begins, how much more the ground's is taken down and the thread's up, and what turns the thread by night from the wall's blue to a pale stone. */
--  lace: { from: [0.8, 1.1], ground: 0.84, thread: 1.12, hue: [1.35, 1.06, 0.9] },
-+  /** The net's fields on the clinic: from which of its light to which a thread begins, how much more the ground's is taken down and the thread's up, and what turns the thread by night from the wall's blue to a pale stone; the same for all of its belt, how much of the belt's hue is gone by day, and how dark the dirt on a field is. */
-+  lace: { from: [0.8, 1.1], ground: 0.84, thread: 1.12, hue: [1.35, 1.06, 0.9], belt: [1.22, 1, 0.98], grey: 0.55, dirt: 0.14 },
-   /** Gilding: how much of its colour it keeps, and how much more by night. */
-   gilt: [0.9, 1.7],
-   /** The stucco: how much of a grey as bright as the house is in it, how much of the noise, and how much lighter it is by night; the plinth band by `band`. On a phone a frame is only painted round a window, by the neons: the wear keeps so far off the pane (m), and by night the frame has this light in place of the coat (`phone`), and under the cornice so much of the dark strokes (`eaves`). */
-@@ -253,6 +253,11 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
-     wearDeep = ${f(W.low)};
-     wearDay = wearSunned(${f(W.day.shade.plaster)}, ${f(W.day.plaster)}, night);
-     vec3 lace2 = mix(vec3(1.0), vec3(${two(W.lace.hue)}), smoothstep(${two(W.lace.from)}, belt.x) * night * (${clinicWall("vWorldPos")} ? 1.0 : 0.0));
-+    bool clinic2 = ${clinicWall("vWorldPos")};
-+    if (clinic2) {
-+      lace2 *= mix(vec3(1.0), vec3(${two(W.lace.belt)}), night);
-+      albedo = mix(albedo, vec3(dot(albedo, vec3(0.3, 0.59, 0.11))), ${f(W.lace.grey)} * (1.0 - night));
-+    }
-     return wearStucco(albedo) * wearLight(lace2 * vec3(${f(W.belt)} * plain * dusky * pow(belt.x, ${f(FILM.gamma)} / power * mix(1.0, ${f(WALL_NET.belt.bold)}, smoothstep(${two(WALL_NET.belt.from)}, px0)))), power, night);
+@@ -60,14 +60,14 @@ const scrolls = (fr: Front, u: number, y: number, s: number, base: number, lite:
+     const [top, foot] = [coil(at, up, r, Math.PI, -1.2, wide, n), coil(at, -up, r, Math.PI, 1.2, wide, n)];
+     limb(fr, placed([...top.reverse(), [at - r - 0.015, 0, 0, wide * 1.15], ...foot]), base + C.out * s, STONES.carved, BAND, fr.gilded);
+     if (lite) continue;
+-    limb(fr, placed([[0.03, -0.7, 0, 0.03], ...coil(low.at[0], low.at[1], low.r, Math.PI / 2, -1.1, low.wide, 7)]), base + 0.14 * s, STONES.carved, BAND, fr.gilded);
++    limb(fr, placed([[0.05, -0.64, 0, 0.03], ...coil(low.at[0], low.at[1], low.r, Math.PI / 2, -1.1, low.wide, 7)]), base + 0.14 * s, STONES.carved, BAND, fr.gilded);
+     // A gilt knob in the eye of each big coil, and by the lower corner a leaf of the vine.
+-    for (const e of [-1, 1]) cushion(fr, u + l * at * s, y + e * up * s, 0.042 * s, 0.042 * s, base + 0.13 * s, 0.06 * s, GOLD, 5, 2, fr.gilded);
+-    const [lu, ly, o] = [u + l * 0.45 * s, y - 0.68 * s, base + 0.13 * s];
++    for (const e of [-1, 1]) cushion(fr, u + l * at * s, y + e * up * s, 0.052 * s, 0.052 * s, base + 0.13 * s, 0.06 * s, GOLD, 5, 2, fr.gilded);
++    const [lu, ly, o] = [u + l * 0.62 * s, y - 0.62 * s, base + 0.13 * s];
+     const tip: Corner = [lu + l * 0.17 * s, ly - 0.1 * s, o - 0.03 * s];
+     for (const [du, dy, k] of [[0.1, 0.04, 1], [0.03, -0.1, 0.72]] as const) fr.face([[lu, ly, o], [lu + l * du * s, ly + dy * s, o + 0.03 * s], tip, tip], [0, 0, 1], dimmed(STONES.vine, k), { meta: fr.gilded });
    }
-   if (style + shop < 0.5 && storey < 0.05 && fract(fract(meta.y) * 256.0) < 0.65) {
-@@ -361,7 +366,8 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
-     float laced = ${clinicWall("vWorldPos")} ? 1.0 : 0.0;
-     float thread = smoothstep(${two(W.lace.from)}, field.x);
-     vec3 pale = mix(vec3(1.0), vec3(${two(W.lace.hue)}), thread * night * laced);
--    k = mix(k, vec3(plain * dusky * pow(drawn2 * mix(1.0, mix(${f(W.lace.ground)}, ${f(W.lace.thread)}, thread), laced), ${f(FILM.gamma)} / power)) * pale, field.y);
-+    float dirt = 1.0 - ${f(W.lace.dirt)} * laced * smoothstep(0.35, 0.75, 0.5 + 0.5 * sin(q.x * 5.1 + 2.0 * sin(q.y * 3.7)) * sin(q.y * 6.3 + 1.7 * sin(q.x * 4.3)));
-+    k = mix(k, vec3(dirt * plain * dusky * pow(drawn2 * mix(1.0, mix(${f(W.lace.ground)}, ${f(W.lace.thread)}, thread), laced), ${f(FILM.gamma)} / power)) * pale, field.y);
-     wearDeep = mix(wearDeep, clamp(1.35 - drawn2, 0.0, 1.0), field.y);
+-  if (!lite) for (const [x, v] of [[0.47, -0.84], [0.54, -0.8], [0.52, -0.91]] as const) cushion(fr, u + x * s, y + v * s, 0.05 * s, 0.05 * s, base + 0.12 * s, 0.05 * s, GOLD, 5, 2, fr.gilded);
++  if (!lite) for (const [x, v] of [[0.52, -0.7], [0.59, -0.68], [0.55, -0.77]] as const) cushion(fr, u + x * s, y + v * s, 0.05 * s, 0.05 * s, base + 0.12 * s, 0.05 * s, GOLD, 5, 2, fr.gilded);
+ };
+ 
+ /** The cartouche with its middle at (u, y), 2 `s` high, on a stone `base` out from the wall. */
+@@ -88,7 +88,7 @@ export const clinicCrest = (fr: Front, u: number, y: number, s: number, base: nu
+   const ring = (k: number, out: number): Corner[] => Array.from({ length: sides }, (_, i) => [u + a * k * Math.cos((2 * i * Math.PI) / sides), y + b * k * Math.sin((2 * i * Math.PI) / sides), out]);
+   // A phone's rim is flat, of one tone all round: rounded, its foot and its head were black.
+   if (lite) fr.ribbon(ring(1.14, foot + 0.12 * s).map((p, i) => [ring(0.93, foot + 0.12 * s)[i]!, p] as const), GOLD, true, fr.gilded);
+-  else fr.shell([ring(1.12, foot), ring(1.03, foot + 0.08 * s), ring(0.94, foot + 0.04 * s)], GOLD, true, fr.gilded);
++  else fr.shell([ring(1.12, foot + 0.035 * s), ring(1.03, foot + 0.075 * s), ring(0.94, foot + 0.05 * s)], GOLD, true, fr.gilded);
+   scrolls(fr, u, y, s, base, lite);
+   // The shell, its ribs fanned, a gilt bead at their foot.
+   const m = lite ? 6 : 10;
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/ornament.ts b/packages/engine/src/renderer/mapcity/facade2077/ornament.ts
+index 4bd319c15..748aab5e2 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/ornament.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/ornament.ts
+@@ -65,5 +65,6 @@ export const lattice = (fr: Front, part: string, u0: number, u1: number, y0: num
    }
-   if (tracks) {
+   // Its upper rail is the light along the crown's top.
+   fr.keep("line", u0, u1, y1 - LATTICE.core - LATTICE.line / 2, y1, out - 0.012, out);
+-  for (const y of [y0 + LATTICE.core, y1 - LATTICE.core]) fr.keep("glow", u0, u1, y - LATTICE.line / 2, y + LATTICE.line / 2, out - 0.005, out, true);
++  const y = y1 - LATTICE.core;
++  fr.keep("glow", u0, u1, y - LATTICE.line / 2, y + LATTICE.line / 2, out - 0.005, out, true);
+ };
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/portal.ts b/packages/engine/src/renderer/mapcity/facade2077/portal.ts
+index 89a0d50bb..6213ef0a5 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/portal.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/portal.ts
+@@ -48,7 +48,7 @@ const column = (fr: Front, u: number, foot: number, head: number, colors: FrontC
+   // The light down its side to the lamps, under the rings and over them: a fifth of its width.
+   if (!lite) for (const [a, b] of [[2, 3], [10, 11]] as const) {
+     const at = (k: number, t: number): Corner => [u - Math.sin(t) * (rows[k]![0] + 0.004), y + rows[k]![1], axis + Math.cos(t) * (rows[k]![0] + 0.004)];
+-    fr.face([at(a, 0.85), at(a, 0.5), at(b, 0.5), at(b, 0.85)], [-0.6, 0, 0.8], dimmed(stone, 1.5), { meta: fr.clean });
++    fr.face([at(a, 0.85), at(a, 0.5), at(b, 0.5), at(b, 0.85)], [-0.6, 0, 0.8], dimmed(stone, 1.9), { meta: fr.clean });
+   }
+   fr.keep("portal", u - 1.24 * r, u + 1.24 * r, y, head - 0.36, 0, axis + 1.24 * r);
+   fr.box("portal", u - p, u + p, head - 0.07, head, 0.34, stone, { faces: lite ? "b" : "lrb" });
