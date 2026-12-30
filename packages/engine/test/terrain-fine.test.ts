@@ -1,7 +1,8 @@
-import { type GroundSurface, type TerrainGrid, terrainHeightAt } from "@seki/core";
+import { type GroundSurface, type TerrainGrid, type ViewDescriptor, terrainHeightAt } from "@seki/core";
 import { SHAPED_TERRAIN } from "@seki/sim";
 import { LUBLIN_CHUNKS, groundView } from "@seki/sim/lublin";
 import { describe, expect, it } from "vitest";
+import { drawnPavingOf } from "../src/renderer/drones/patrol-paving";
 import { planGround } from "../src/renderer/mapcity/cell-ground";
 import { DRAPE_GRID, SURFACE_LIFT, drapeHeightAt, finerGround, planTerrain } from "../src/renderer/mapcity/ground-plan";
 import { MapEntries } from "../src/renderer/mapcity/map-entries";
@@ -109,13 +110,27 @@ describe("the paving laid over the terrain's cells with finer heights (G-849)", 
     expect(upTriangles(sink).reduce((s, t) => s + t.area, 0)).toBeCloseTo(area, 6);
   });
 
-  it("reads the same height off the map's entries, for the drones' pools and the scan", () => {
-    const item = { view: { kind: "terrain", grid: g } as const };
+  it("is read at the same height by the drones' pools and the mesh-free query", () => {
+    const ground = (x: number, z: number) => terrainHeightAt(g, x, z);
+    const at = { x: 0, y: 0, z: 0 };
+    const items: { view: ViewDescriptor; at: typeof at }[] = [{ view: { kind: "terrain", grid: g }, at }, { view: { kind: "ground", surface: "grass", outline: lawn }, at }];
     const grass = drawnAt(laid(entriesOn([g], [{ surface: "grass", ring: lawn }])));
-    const h = finerGround([item], (x, z) => terrainHeightAt(g, x, z));
+    const paving = drawnPavingOf(items, ground, () => -5);
     for (const [x, z] of [[3.75, 3.75], [3.4, 3.1], [6.6, 4.2], [1.2, 1.9]] as const) {
-      expect(drapeHeightAt(lawn, triangulate(lawn), h, SURFACE_LIFT.grass, x, z)).toBeCloseTo(grass(x, z)!, 6);
+      expect(drapeHeightAt(lawn, triangulate(lawn), finerGround(items, ground), SURFACE_LIFT.grass, x, z)).toBeCloseTo(grass(x, z)!, 6);
+      expect(paving(x, z)).toBeCloseTo(grass(x, z)!, 6);
     }
+  });
+
+  it("keeps a road's line over the terrain drawn, across a raised cell", () => {
+    const e = entriesOn([g], []);
+    const line = [{ x: 0.5, z: 3.75 }, { x: 9.5, z: 3.75 }];
+    e.addGround(7, { surface: "road", marking: "edge", ring: line, y: 0, bounds: boundsOf(line), cell: "" });
+    const [paint, terrain] = [drawnAt(laid(e)), drawnAt(terrainMesh(g))];
+    const over: number[] = [];
+    for (let x = 0.6; x < 9.5; x += 0.1) over.push(paint(x, 3.75)! - terrain(x, 3.75)!);
+    expect(Math.min(...over)).toBeGreaterThan(0.01);
+    expect(Math.max(...over) - Math.min(...over)).toBeLessThan(1e-6);
   });
 
   it("forgets a terrain's finer cells with the terrain, and takes a new one's", () => {

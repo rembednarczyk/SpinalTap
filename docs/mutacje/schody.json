@@ -371,6 +371,148 @@
       "testy": [
         "packages/sim/test/castle-stairs.test.ts"
       ]
+    },
+    {
+      "nazwa": "nawierzchnia: cięta na całej komórce",
+      "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+      "tekst": "if (parts) eachPart(cell, x0, z0, grid / parts, parts, halve);",
+      "zamiana": "if (parts && grid < 0) eachPart(cell, x0, z0, grid / parts, parts, halve);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: kładziona w siatce 2,5 m",
+      "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+      "tekst": "drapeY(side === DRAPE_GRID ? corners(surface) : surface, p.x, p.z, side)",
+      "zamiana": "drapeY(corners(surface), p.x, p.z)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: rogi części z pamięci siatki 2,5 m",
+      "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+      "tekst": "side === DRAPE_GRID ? corners(surface) : surface",
+      "zamiana": "corners(surface)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: odczyt wysokości w siatce 2,5 m",
+      "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+      "tekst": "drapeY(surface, x, z, sideAt(h, x, z))",
+      "zamiana": "drapeY(surface, x, z)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: przekątna części od rogu komórki",
+      "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+      "tekst": "put(clipConvex(part, (p) => p.x - px - (p.z - pz)));",
+      "zamiana": "put(clipConvex(part, (p) => p.x - x0 - (p.z - z0 + 0.5)));",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: plan bez drobnych komórek",
+      "plik": "packages/engine/src/renderer/mapcity/map-entries.ts",
+      "tekst": ", breaks: terrain.breaks, fine: terrain.fine },\n    );",
+      "zamiana": ", breaks: terrain.breaks },\n    );",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: linia na jezdni bez drobnych komórek",
+      "plik": "packages/engine/src/renderer/mapcity/map-entries.ts",
+      "tekst": "{ surfaceAt: () => surface, breaks: terrain.breaks, fine: terrain.fine }",
+      "zamiana": "{ surfaceAt: () => surface, breaks: terrain.breaks }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: teren bez drobnych komórek",
+      "plik": "packages/engine/src/renderer/mapcity/map-entries.ts",
+      "tekst": ", fine: this.terrains.fine() }",
+      "zamiana": " }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: plamy dronów bez drobnych komórek",
+      "plik": "packages/engine/src/renderer/drones/patrol-paving.ts",
+      "tekst": "finerGround(items, (x, z) => {",
+      "zamiana": "finerGround([], (x, z) => {",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: drobne komórki tylko od 3 części",
+      "plik": "packages/engine/src/renderer/mapcity/terrain-fine.ts",
+      "tekst": "if (parts < 2) continue;",
+      "zamiana": "if (parts < 3) continue;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: drobne komórki od 1 części",
+      "plik": "packages/engine/src/renderer/mapcity/terrain-fine.ts",
+      "tekst": "if (parts < 2) continue;",
+      "zamiana": "if (parts < 1) continue;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: część siatki 5 m jak 2,5 m",
+      "plik": "packages/engine/src/renderer/mapcity/terrain-fine.ts",
+      "tekst": "const across = Math.round(g.cell / cell);",
+      "zamiana": "const across = 1;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "podesty: bieg z podestami także, gdy stoi wyżej (G-2276)",
+      "plik": "packages/engine/src/renderer/mapcity/steps-flight.ts",
+      "tekst": "if (one && (!split || one.off <= split.off)) return one;",
+      "zamiana": "if (one && !split) return one;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/steps-norm.test.ts"
+      ]
     }
   ]
 }
