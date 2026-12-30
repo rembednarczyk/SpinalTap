@@ -1,95 +1,41 @@
-diff --git a/packages/sim/src/systems/ai/civilian-ai-system.ts b/packages/sim/src/systems/ai/civilian-ai-system.ts
-index 9c308dc55..3b1bb9725 100644
---- a/packages/sim/src/systems/ai/civilian-ai-system.ts
-+++ b/packages/sim/src/systems/ai/civilian-ai-system.ts
-@@ -39,7 +39,7 @@ export const FLEE_DEAD_ZONE = 2;
- export const CIVILIAN_FLEE_SPEED = 3.4;
- export const CIVILIAN_WALK_SPEED = 1.4;
- /** Fastest a civilian hurries to catch up with its daily plan (after fleeing, say). */
--const CIVILIAN_SCHEDULE_SPEED = 1.6;
-+const CIVILIAN_SCHEDULE_SPEED = 1.39;
- const HOME_TOLERANCE = 0.3;
- 
- /**
-diff --git a/packages/sim/test/contract-variation.test.ts b/packages/sim/test/contract-variation.test.ts
-index effd24598..76d035b83 100644
---- a/packages/sim/test/contract-variation.test.ts
-+++ b/packages/sim/test/contract-variation.test.ts
-@@ -1,6 +1,6 @@
- import { describe, expect, it } from "vitest";
--import { type Contract, type ContractVariation, type SaveSnapshot, type Vec3, SECONDS_PER_HOUR, contractTag } from "@seki/core";
--import { BAR_SPOT, CONTRACT_SITE_SPAWNS, SITE_PLANS, SIM_HZ, Simulation, drinkerWay, ground, spotNear, stateHash } from "../src";
-+import { type Contract, type ContractVariation, type SaveSnapshot, type Vec3, GAME_SECONDS_PER_REAL_SECOND, SECONDS_PER_HOUR, contractTag } from "@seki/core";
-+import { BAR_SPOT, CONTRACT_SITE_SPAWNS, DRINKER_SITES, SITE_PLANS, SIM_HZ, Simulation, drinkerSchedule, drinkerWay, ground, scheduledPose, spotNear, stateHash } from "../src";
- import { ambushFlag, dayFlag, decoyTag } from "../src/world/contract-plan";
- import { lineOfSight } from "../src/world/hitscan";
- import { straightWalk } from "../src/systems/ai/steering";
-@@ -119,6 +119,20 @@ describe("contract variations in the world (ADR-0034)", () => {
-       run(sim, 90 * SIM_HZ);
-       expect(left()).toBeLessThan(1.5);
-     });
-+
-+    it("begins at 22:00, at a walk of 1.6 m/s, and ends at 2:00 the same way", () => {
-+      const at = (h: number, m: number, seconds = 0) => ({ seconds: h * SECONDS_PER_HOUR + m * 60 + seconds });
-+      for (const site of DRINKER_SITES) {
-+        const way = drinkerWay(site)!;
-+        const plan = drinkerSchedule(site, 0)!;
-+        const from = (p: Vec3, clock: { seconds: number }) => { const { position: q } = scheduledPose(plan, clock); return Math.hypot(q.x - p.x, q.z - p.z); };
-+        const [post, bar] = [way[0], way.at(-1)!];
-+        expect([from(post, at(21, 59)), from(bar, at(1, 59))], site).toEqual([0, 0]);
-+        // A second on, still on the first leg of each way.
-+        expect(from(post, at(22, 0, GAME_SECONDS_PER_REAL_SECOND)), site).toBeCloseTo(1.6, 6);
-+        expect(from(bar, at(2, 0, GAME_SECONDS_PER_REAL_SECOND)), site).toBeCloseTo(1.6, 6);
-+      }
-+    });
-   });
- 
-   it("a night-only target is away by day and back at night", () => {
-diff --git a/packages/sim/test/crowd.test.ts b/packages/sim/test/crowd.test.ts
-index d2cba1baa..304acecff 100644
---- a/packages/sim/test/crowd.test.ts
-+++ b/packages/sim/test/crowd.test.ts
-@@ -312,6 +312,14 @@ describe("the crowd in the simulation", () => {
-       expect(s.activity).toBe(s.passerby!.activity);
-     }
-     expect(LANE_HALF_GAP).toBeGreaterThan(0.2);
-+    // Left 2.5 m behind its place, short of going back to the route (3 m), each hurries after it at 1.6 of its pace, no faster.
-+    for (const w of walkers) {
-+      const walk = w.passerby!.lane!;
-+      const t = laneTarget(CROWD_LANES.find((l) => l.id === walk.lane)!, walk, sim.clock, walk.avoid);
-+      w.position = { x: t.x - 2.5 * t.tx, y: w.position.y, z: t.z - 2.5 * t.tz };
-+    }
-+    sim.step();
-+    for (const w of walkers) expect(Math.hypot(w.velocity!.x, w.velocity!.z) / w.passerby!.lane!.speed).toBeCloseTo(1.6, 6);
-   });
- 
-   describe("a shot", () => {
-diff --git a/packages/sim/test/w5-street-life.test.ts b/packages/sim/test/w5-street-life.test.ts
-index 2d784d1b3..d898ab957 100644
---- a/packages/sim/test/w5-street-life.test.ts
-+++ b/packages/sim/test/w5-street-life.test.ts
-@@ -8,6 +8,7 @@ import {
-   beforeHatch,
-   beforeKeeper,
-   SCHEDULES,
-+  SIM_HZ,
-   STALL_KEEPERS,
-   type ScheduleDef,
-   Simulation,
-@@ -189,7 +190,15 @@ describe("daily plans on the street (ADR-0026)", () => {
-     skipTo(day, hm(12));
-     teleportPlayer(day, spotNear(KANAL_SPOTS.meiKaraoke.x - 3, KANAL_SPOTS.meiKaraoke.z - 3));
-     day.step();
--    expect(byKey(day, "mei")!.position).toMatchObject({ x: KANAL_SPOTS.meiHome.x, z: KANAL_SPOTS.meiHome.z });
-+    const mei = byKey(day, "mei")!;
-+    const off = () => Math.hypot(mei.position.x - KANAL_SPOTS.meiHome.x, mei.position.z - KANAL_SPOTS.meiHome.z);
-+    expect(off()).toBe(0);
-+    // Left 4 m off her place, she goes back to it at 1.6 m/s.
-+    mei.position = { ...mei.position, x: mei.position.x + 4 };
-+    day.step(input({ toggleWeapon: true }));
-+    const from = off();
-+    run(day, SIM_HZ);
-+    expect(from - off()).toBeCloseTo(1.6, 2);
-   });
+diff --git a/e2e/__snapshots__/npr-perf.spec.ts/nadbudowy-2077.png b/e2e/__snapshots__/npr-perf.spec.ts/nadbudowy-2077.png
+index 8a2c9247d..8221f4be8 100644
+Binary files a/e2e/__snapshots__/npr-perf.spec.ts/nadbudowy-2077.png and b/e2e/__snapshots__/npr-perf.spec.ts/nadbudowy-2077.png differ
+diff --git a/e2e/npr-perf.spec.ts b/e2e/npr-perf.spec.ts
+index 280111f70..0996458ce 100644
+--- a/e2e/npr-perf.spec.ts
++++ b/e2e/npr-perf.spec.ts
+@@ -258,16 +258,20 @@ test.describe("the market on Plac Litewski by day, one game", () => {
  });
  
+ /**
+- * The superstructures of 2077 and the fronts under them (ADR-0143, P3a and P3b, `?look=elewacje`) at 22:00 in clear weather,
+- * from a fixed camera on the deptak up at Neon Koi's aqueduct and Hotel Vanilla's capsules. A frozen game of its own, not the
+- * reference still: that one puts its own camera back as its screen changes. The game starts before the test, as for the
+- * scenes above: on CI the title and the new game took 52-63 s of the 90, and the shot did not fit in the rest (#2094).
++ * The superstructures of 2077 and the fronts under them (ADR-0143, P3a and P3b) at 22:00 in clear weather, from a fixed camera
++ * on the deptak up at Neon Koi's aqueduct and Hotel Vanilla's capsules, in the whole of the full look: the only frame whose
++ * shaders of that look a browser compiles (G-2259), so one that does not compile is told by its name, however little of the frame
++ * it draws. A frozen game of its own, not the reference still: that one puts its own camera back as its screen changes. The game
++ * starts before the test, as for the scenes above: on CI the title and the new game took 52-63 s of the 90, and the shot did not
++ * fit in the rest (#2094).
+  */
+ test.describe("the superstructures of 2077, one game", () => {
+   let page: Page;
++  const broken: string[] = [];
+   test.beforeAll(async ({ browser }, info) => {
+     page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: info.project.use.viewport ?? null });
+-    await startTpp(page, "/?seed=3&models=off&look=elewacje&weather=clear");
++    page.on("console", (m) => { if (/unable to compile effect|error compiling effect/i.test(m.text())) broken.push(m.text().slice(0, 500)); });
++    await startTpp(page, "/?seed=3&models=off&look=full,elewacje&weather=clear");
+   });
+   test.afterAll(async () => {
+     await page?.close();
+@@ -287,6 +291,7 @@ test.describe("the superstructures of 2077, one game", () => {
+       while (!(s.frames!() > from && s.citySettled())) await frame();
+       return { png: s.capture!(), camera: s.camera!() };
+     });
++    expect(broken, "every shader compiles").toEqual([]);
+     expect(shot.camera.x, "the camera stands where it was put").toBeCloseTo(330, 1);
+     expect(shot.camera.pitch, "and looks up at the roofs").toBeLessThan(-0.3);
+     expect(Buffer.from(shot.png.slice(shot.png.indexOf(",") + 1), "base64")).toMatchSnapshot("nadbudowy-2077.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });

@@ -1,18 +1,20 @@
-## Schody miasta: jasne stopnie i zakryte boki (G-850, G-847)
+## Schody miasta: jaśniejsze stopnie i zakryte boki (G-850, G-847)
 
 **Dla gracza**
-- Schody w całym mieście są z jasnego granitu, jak plac obok. Krawędzie stopni zostają czytelne w dzień, nocą i w `?look=full`, a nocą schody nie świecą mocniej niż plac.
+- Schody w całym mieście są z tego samego jasnego granitu co plac. Krawędzie stopni zostają czytelne w dzień, nocą i w `?look=full`.
 - Z boku biegu nie widać już przerwy między stopniem a ziemią. To sam rysunek, bez nowych kolizji.
 
 **Dowód**
-- Nowa kontrola skanu `steps-albedo-drift` (baza 0) i testy boków w `steps-norm.test.ts`.
-- Kontrast stopnicy i podstopnia na zdjęciach: w dzień 0,40 → 0,32, nocą 0,38 → 0,33.
+- `pnpm dowod` dla obu glitchy: test pada bez zmiany, przechodzi z nią. Nowa kontrola skanu `steps-albedo-drift` ma bazę 0.
+- Mutacje: zostają dwie równoważne (dzielenie przez 1 oraz punkt odniesienia, który nie zmienia strony ścianki).
+- Kontrast stopnicy i podstopnia na zdjęciach (`schody-zdj4`): dzień 0,40 → 0,32, noc 0,38 → 0,33, noc z `full` 0,20 → 0,18.
+- Jasność biegu wobec placu nocą, widok z dołu: 0,37 → 0,56, z `full` 1,37 → 1,48. Z `full` bieg był jaśniejszy od placu już przed zmianą.
 - Boki to 6918 trójkątów w całym mieście.
 
 **Do decyzji: złoty skrót**
-`map-ground-golden` zmienia się przez barwę i boki schodów. Wartości nie wpisałem; proponowane są w raporcie.
+`map-ground-golden` pada, bo zmieniły się barwa i boki schodów. Proponowane wartości: vertices 4381 → 4485, cut 6428 → 6636, hash 31374391 → 56e1fec4. Do ich wpisania CI jest czerwone.
 
 **Poza tym PR**
-Poziome podesty schodów zamkowych (G-849) są gotowe na gałęzi `fix/schody-podesty`, ale zmieniają złote ślady ruchu i policji, więc czekają na decyzję.
+Poziome podesty schodów zamkowych (G-849) są na gałęzi `fix/schody-podesty`. Zmieniają złote ślady ruchu i policji, więc czekają na decyzję.
 
-Koszt klatki i pełne e2e niesprawdzone.
+E2E_LINIA
