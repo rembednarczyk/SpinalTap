@@ -1,0 +1,81 @@
+{
+ "opis": "v-schody",
+ "testy": [
+  "packages/engine/test/steps-norm.test.ts",
+  "packages/engine/test/terrain-edges.test.ts",
+  "packages/engine/test/steps-map-edge.test.ts",
+  "tools/glitch-scan/test/paving-albedo.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "max→min progu boku",
+   "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "tekst": "if (Math.max(y - ga, y - gb) <= CHEEK_MIN) continue;",
+   "zamiana": "if (Math.min(y - ga, y - gb) <= CHEEK_MIN) continue;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bok tylko z jednej strony",
+   "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "tekst": "for (const v of [-w, w]) {\n    const [o, i]",
+   "zamiana": "for (const v of [w]) {\n    const [o, i]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bok w kolorze stopnicy",
+   "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "tekst": "out, tread.n, RISER, STEP_LOOK.code.cheek",
+   "zamiana": "out, tread.n, TREAD, STEP_LOOK.code.cheek",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kod boku jak stopnica",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "cheek: 11 }",
+   "zamiana": "cheek: 9 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "góra boku nie wznosi się z daleka",
+   "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "tekst": "[0, 0, lift * f1, lift * f0]",
+   "zamiana": "[0, 0, 0, 0]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dół boku wznosi się z daleka",
+   "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "tekst": "[0, 0, lift * f1, lift * f0]",
+   "zamiana": "[lift, lift, lift * f1, lift * f0]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "podest bez pochylenia normalnej",
+   "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "tekst": "n: lift ? n : ramp(LEAN)",
+   "zamiana": "n",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "plamy dodane zamiast odjęte",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "- ${STEP_LOOK.mottle.stain.toFixed(2)}",
+   "zamiana": "+ ${STEP_LOOK.mottle.stain.toFixed(2)}",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "skan tylko za ciemne",
+   "plik": "tools/glitch-scan/test/paving-albedo.ts",
+   "tekst": "(Math.abs(ratio - photo) > ALBEDO_DRIFT ? [{ at: `steps:",
+   "zamiana": "(photo - ratio > ALBEDO_DRIFT ? [{ at: `steps:",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "średnia z daleka to sama stopnica",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "(t * tread + (rgb(STEP_LOOK.riser)[i] as number) * STEP_NORM.riser) / (tread + STEP_NORM.riser)",
+   "zamiana": "t",
+   "oczekiwanie": "pada"
+  }
+ ]
+}
