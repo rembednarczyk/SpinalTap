@@ -67,7 +67,7 @@ describe("a pattern's texture", () => {
     const { scene } = stage();
     const t = wallTexture(scene, BASE, WALL_FILES.paint);
     expect([...bytesOf(t).slice(0, 8)]).toEqual([...WALL_FILES.paint.rest, ...WALL_FILES.paint.rest]);
-    expect(scene.getWaitingItemsCount()).toBe(1);
+    expect([scene.getWaitingItemsCount(), t.getSize()]).toEqual([1, { width: 256, height: 256 }]);
     await settle();
     expect(asked).toEqual([`${BASE}wall-paint.bin`]);
     expect(new Set(bytesOf(t))).toEqual(new Set([7]));
@@ -99,10 +99,10 @@ describe("a pattern's texture", () => {
     expect([asked.length, bytesOf(t)[0], scene.getWaitingItemsCount()]).toEqual([1, WALL_FILES.paint.rest[0], 0]);
   });
 
-  it("is left alone when it was let go of before its file came", async () => {
+  it.each(["texture", "scene"])("is left alone when its %s was let go of before the file came", async (what) => {
     const { scene } = stage();
     const t = wallTexture(scene, BASE, WALL_FILES.paint);
-    t.dispose();
+    (what === "scene" ? scene : t).dispose();
     await settle();
     expect(scene.getWaitingItemsCount()).toBe(0);
     expect(console.warn).not.toHaveBeenCalled();
@@ -114,10 +114,11 @@ describe("a pattern's texture", () => {
   ] as const)("is asked for once by the materials of %s, and never in the player's game", (_, lineArt, files) => {
     const { scene } = stage();
     const m = new ToonMaterials(scene, undefined, BASE, { ...TODAY_LOOK, facades: true, paint: true }, lineArt);
-    const own = (preset: "facade" | "mapGround") => (m.get(preset) as unknown as { _textures: Record<string, RawTexture> })._textures;
+    const own = (preset: "facade" | "mapGround" | "metal") => (m.get(preset) as unknown as { _textures: Record<string, RawTexture> })._textures;
     const facade = own("facade");
     expect(facade[PAINT_SAMPLER]).toBe(own("mapGround")[PAINT_SAMPLER]);
     expect([facade[PAINT_SAMPLER]!.name, facade[WEAR_SAMPLER]!.name]).toEqual(files);
+    expect(own("metal")[PAINT_SAMPLER]).toBeUndefined();
     expect(asked).toEqual(files.map((f) => BASE + f));
     new ToonMaterials(stage().scene, undefined, BASE).get("facade");
     expect(asked).toHaveLength(2);

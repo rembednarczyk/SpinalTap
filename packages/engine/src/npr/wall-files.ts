@@ -37,7 +37,8 @@ export const wallTexture = (scene: Scene, folder: string | null, { file, size, r
 
 const fill = async (scene: Scene, t: RawTexture, url: string, length: number): Promise<void> => {
   const retries = fileRetriesOf(scene.getEngine());
-  const live = (): boolean => !scene.isDisposed && t.getInternalTexture() !== null;
+  // A scene that is let go of lets go of its textures too.
+  const live = (): boolean => t.getInternalTexture() !== null;
   const load = async (): Promise<void> => {
     const got = await fetchFile(url);
     const bytes = readable(() => {
