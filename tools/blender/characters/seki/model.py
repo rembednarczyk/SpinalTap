@@ -68,13 +68,18 @@ def normals(p, t, weld=1e-5):
     return unit(total)[own]
 
 
-def without_small(part, over, least):
-    """Takes away the loose pieces that lie wholly over a height and have at most `least` triangles."""
+def pieces(part):
+    """The number of the loose piece each triangle belongs to."""
     _, own = np.unique(np.round(part.p / 2e-5).astype(np.int64), axis=0, return_inverse=True)
     e = own.ravel()[part.t]
     n = e.max() + 1
     _, label = connected_components(coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 2]])), (n, n)), False)
-    k = label[e[:, 0]]
+    return label[e[:, 0]]
+
+
+def without_small(part, over, least):
+    """Takes away the loose pieces that lie wholly over a height and have at most `least` triangles."""
+    k = pieces(part)
     count = np.bincount(k)
     low = np.full(len(count), np.inf)
     np.minimum.at(low, k, part.p[part.t][:, :, 1].min(1))

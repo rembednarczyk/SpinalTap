@@ -14,6 +14,7 @@ import colours  # noqa: E402
 import facework  # noqa: E402
 import hairdo  # noqa: E402
 import implants  # noqa: E402
+import jacket  # noqa: E402
 import legs  # noqa: E402
 import lighter  # noqa: E402
 import merged  # noqa: E402
@@ -26,7 +27,7 @@ def built():
     figure = model.Figure(BASE)
     model.without_small(figure.part('Body_00_SKIN'), 1.35, 420)  # the two old ports and the old scar
     field = shape.shaped(figure)
-    shape.open_nape(figure.part('Tops'), figure.where('C_Neck'))
+    jacket.cut(figure)
     shape.stronger_neck(figure.part('Body_00_SKIN'), figure.where('C_Neck'))
     for part in figure.parts.values():
         if part.mesh == model.BODY:
@@ -46,7 +47,10 @@ def main():
     figure = built()
     colours.cloth(figure)
     colours.sash(figure)
-    lighter.lighter(figure)
+    jacket.bands(figure)
+    cloth = jacket.copy_of(figure.part('Tops'))
+    if not os.environ.get("BEZL"): lighter.lighter(figure)
+    jacket.collared(figure, cloth)
     merged.merged(figure)
     if not a.surowe:
         colours.filmed(figure)

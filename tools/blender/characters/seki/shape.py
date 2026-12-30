@@ -6,6 +6,8 @@ arm is y and z about its bone.
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 
+import standcollar
+
 ARM_OUT = .014        # the joint of the arm goes out by this
 ARM_THICK = 1.12, 1.07  # the sleeve's girth at the shoulder and the wrist's
 HAND = 1.07           # the hand against the wrist
@@ -94,19 +96,6 @@ def shaped(figure):
     return field
 
 
-def open_nape(jacket, neck):
-    """The collar folds down at the sides and behind and lies nearer the neck, so the ports on the nape are seen from the game's camera."""
-    p = jacket.p
-    x, z = p[:, 0], p[:, 2] - neck[2]
-    turn = np.degrees(np.arctan2(np.abs(x), -z))  # 0 over the throat, 180 behind
-    k = soft(p[:, 1], 1.262, 1.275) * (1 - soft(np.abs(x), .085, .11))
-    p[:, 1] -= (p[:, 1] - 1.266).clip(0) * PchipInterpolator([0, 30, 80, 120, 150, 180], [0, 0, .20, .28, .35, .35])(turn) * k
-    r = np.hypot(x, z) + 1e-9
-    nearer = .008 * soft(p[:, 1], 1.272, 1.295) * soft(turn, 40, 80) * k * soft(r, .045, .055)
-    p[:, 0] -= x / r * nearer
-    p[:, 2] -= z / r * nearer
-
-
 NECK_MORE = {1.20: 1, 1.262: 1.04, 1.285: 1.04, 1.305: 1.03, 1.32: 1.11, 1.335: 1.15, 1.36: 1.12, 1.385: 1.06, 1.405: 1}
 
 
@@ -120,3 +109,10 @@ def stronger_neck(skin, neck):
     far = np.hypot(a[..., 0], a[..., 2] - neck[2])
     skin.t = skin.t[~((far > .064) & (a[..., 1] > 1.20) & (a[..., 1] < 1.335) & (np.abs(a[..., 0]) < .17) & (a[..., 2] > -.03)).all(1)]
     skin.compact()
+    # What is left of it stays inside the stand collar.
+    p = skin.p
+    x, z = p[:, 0], p[:, 2] - neck[2]
+    turn, r = np.degrees(np.arctan2(-x, -z)), np.hypot(x, z) + 1e-9
+    held = (p[:, 1] > 1.20) & (p[:, 1] < 1.345) & (np.abs(x) < .17) & (np.abs(turn) > standcollar.OPEN - 4)
+    k = np.where(held, np.minimum(1, standcollar.inside(turn, p[:, 1]) / r), 1)
+    p[:, 0], p[:, 2] = x * k, neck[2] + z * k

@@ -5,6 +5,7 @@ import numpy as np
 import kneepads
 import over
 import sheets
+import standcollar
 from model import HAIR, Part, normals, unit
 from facework import HAIR_SHADE, SKIN
 from sheets import flat, lay, line, rgb
@@ -16,8 +17,8 @@ NAPE = ((.0215, 1.386, .0112), (.0170, 1.3595, .0088), (.0285, 1.3345, .0102))
 NAPE_SHADE = np.array([.14, .17, .07])
 SIDE = (.0375, 1.3410, .0082)
 THROAT = ([1.3570, 1.3470, 1.3360, 1.3250, 1.3140, 1.3030, 1.2930, 1.2840], [.0320, .0305, .0260, .0215, .0175, .0145, .0125, .0100])
-SPINE = ([1.3450, 1.3405, 1.3320, 1.3250, 1.3195, 1.3110, 1.3020, 1.2900], [.0080, .0130, .0170, .0155, .0200, .0245, .0235, .0170])
-SPINE_SINKS = 1.292, 1.304  # under the collar the plate lies on the skin, so that no jacket is pierced by it
+# Two hexagonal plates one over the other: (heights, half widths), the corners cut at 45 degrees; the lower is 1.4 times as wide.
+SPINE = (((1.3440, 1.3370, 1.3230, 1.3160), (.0085, .0155, .0155, .0085)), ((1.3175, 1.3095, 1.2900, 1.2800), (.0135, .0215, .0215, .0135)))
 
 
 def rings(a, b, s, t):
@@ -53,16 +54,21 @@ def throat(a, b, s, t):
     return im
 
 
-def spine(a, b, s, t):
-    im, u = flat(a, METAL), np.abs(2 * s - 1)
-    lay(im, u > .74, SHADE)
-    lay(im, np.abs(u - .74) < .045, INK)
-    lay(im, (np.abs(t - .40 - .06 * (1 - u)) < .013), INK)
-    lay(im, (u < .42) & (t > .08) & (t < .30), LIGHT)
-    lay(im, (np.abs(u - .42) < .04) & (t > .08) & (t < .30), INK)
-    lay(im, (np.abs(u - .30 - .5 * (t - .55)) < .035) & (t > .52) & (t < .86), INK)
-    lay(im, (u > .93) | (t < .02) | (t > .98), INK)
-    return im
+def spine(low):
+    """One plate of the two: a bevel round a flat face with its own panel."""
+    def colours(a, b, s, t):
+        im, u = flat(a, METAL), np.abs(2 * s - 1)
+        lay(im, (u > .70) | (t < .12) | (t > .88), SHADE)
+        lay(im, (np.abs(u - .70) < .035) & (t > .12) & (t < .88) | (np.abs(np.abs(t - .5) - .38) < .018) & (u < .70), INK)
+        if low:
+            lay(im, (np.abs(u - .30) < .035) & (t > .28) & (t < .72), INK)
+            lay(im, (u < .24) & (t > .34) & (t < .66), LIGHT)
+        else:
+            lay(im, (u < .40) & (t > .26) & (t < .56), LIGHT)
+            lay(im, (np.abs(t - .66) < .022) & (u < .52), INK)
+        lay(im, (u > .955) | (t < .03) | (t > .97), INK)
+        return im
+    return colours
 
 
 def sensor(a, b, s, t):
@@ -74,6 +80,7 @@ def sensor(a, b, s, t):
     lay(im, (np.abs(t - .70) < .012) & (u < .66), INK)
     lay(im, (u < .3) & (np.abs(t - .84) < .06), INK)
     lay(im, (u < .16) & (np.abs(t - .84) < .03), LIGHT)
+    im[t > .93] *= .75  # the end that faces the front
     return im
 
 
@@ -93,15 +100,15 @@ def crown():
     """What is fixed in the hair: the sensors over the ears and the clip on the fringe, her left."""
     held = []
     for sign in (-1, 1):
-        # A short housing whose lower end lies by the face; it stands off the head to the back, so the front sees it beside the fringe.
-        ends = np.array([[.1050, 1.4760, -.018], [.1240, 1.5110, .0450]])
+        # A slim wedge that lies in the hair's own line, thick end at the ear; the front sees no more of it than its edge.
+        ends = np.array([[.1118, 1.4790, .0010], [.1040, 1.5140, .0520]])
         t, ahead = np.linspace(0, 1, 7), unit(ends[0] - ends[1])
-        wide = np.interp(t, [0, .06, .55, .82, .94, 1], [.0022, .0050, .0110, .0150, .0130, .0070])
-        high = np.interp(t, [0, .06, .5, .9, 1], [.001, .004, .008, .011, .004])
+        wide = np.interp(t, [0, .05, .55, .82, .95, 1], [.0025, .0046, .0082, .0105, .0095, .0060])
+        high = np.interp(t, [0, .06, .5, .9, 1], [.0005, .0030, .0040, .0045, .0010])
         across = unit(np.cross(ahead, [1., 0, 0]))
         out = unit(np.cross(across, ahead))
         out = out * np.sign(out[0])
-        body = np.array([[(m + across * w * u + (out * h if abs(u) < .9 else -out * .010)) for u in (-1, -.999, -.66, 0, .66, .999, 1)] for m, w, h in zip(ends[1] + (ends[0] - ends[1]) * t[:, None], wide, high)])
+        body = np.array([[(m + across * w * u + (out * h if abs(u) < .9 else -out * .009)) for u in (-1, -.999, -.66, 0, .66, .999, 1)] for m, w, h in zip(ends[1] + (ends[0] - ends[1]) * t[:, None], wide, high)])
         for c in (1, 5):
             body[:, c] -= out * (high * .55)[:, None]
         body[..., 0] *= sign
@@ -139,29 +146,38 @@ def on_neck(skin, axis, x, y, back):
 
 def shield(skin, axis, table, back, lifts, cols=9):
     y, half = table
+    across = np.linspace(-1, 1, cols)
     rows = []
     for level, h in zip(y, half):
-        row = [on_neck(skin, axis, u * h, level, back) for u in np.linspace(-1, 1, cols)]
-        lift = np.interp(np.abs(np.linspace(-1, 1, cols)), [0, .5, .80, 1], lifts)
-        rows.append([p + way * (v * np.interp(level, SPINE_SINKS, (.12, 1)) if back else v) for (p, way), v in zip(row, lift)])
+        row = [on_neck(skin, axis, u * h, level, back) for u in across]
+        rows.append([p + way * v for (p, way), v in zip(row, np.interp(np.abs(across), [0, .5, .80, 1], lifts))])
     return np.array(rows)
 
 
-def nape_skirt(skin, axis, jacket):
-    """Skin from the neck out under the lowered collar: the old one ended where the high collar hid it."""
-    a = np.radians(np.linspace(98, 262, 13))
-    way = np.stack([np.sin(a), 0 * a, -np.cos(a)], 1)
+def plate(skin, axis, table, high):
+    """A flat plate with a bevel that leans with the nape: stiff, so it does not follow the skin under it."""
+    (top, up, low, end), half = table
+    ends = [on_neck(skin, axis, 0, v, True)[0][2] for v in (top, end)]
+    z = lambda v: np.interp(v, (end, top), ends[::-1])
+    y = np.array([top + .0010, top, up, (up + low) / 2, low, end, end - .0010])
+    wide = np.array([half[0], half[0], half[1], half[1], half[2], half[3], half[3]])
+    lift = np.array([-.004, high - .0025, high, high, high, high - .0025, -.004])
+    u = np.array([-1.03, -1, -.72, 0, .72, 1, 1.03])
+    down = np.array([-.006, -.0030, 0, 0, 0, -.0030, -.006])
+    return np.array([[[axis[0] + w * k, v, z(v) + h + d - 3.2 * (w * k) ** 2] for k, d in zip(u, down)] for v, w, h in zip(y, wide, lift)])
+
+
+def nape_skirt(skin, axis):
+    """Skin from the neck to the stand collar's inner face, under its edge: the old one ended where the high collar hid it."""
+    turn = np.concatenate([np.linspace(standcollar.OPEN - 3, 180, 13), 360 - np.linspace(standcollar.OPEN - 3, 180, 13)[-2::-1]])
+    way, wall, top = standcollar.way(turn), standcollar.inside(turn, 0) + .001, standcollar.at(standcollar.TOP, turn)
     far = []
     for w in way:
-        d = kneepads.hit(np.array([axis[0], 1.304, axis[2]]) + w * .3, -w, skin.p, skin.t)
-        far.append(.3 - d if np.isfinite(d) else .055)
-    far = np.array(far)
-    rows = []
-    for y, out, k in ((1.302, 0, 0), (1.290, .058, .5), (1.279, .063, .95), (1.266, .068, 1)):
-        middle = np.array([axis[0], y, axis[2]])
-        room = np.array([min(kneepads.hit(middle, w, jacket.p, jacket.t), .1) - .006 for w in way])  # it stays inside the jacket
-        r = far + (out - far).clip(0) * k
-        rows.append(middle + way * np.where(room > .03, np.minimum(r, np.maximum(room, far - .004)), r)[:, None])
+        d = kneepads.hit(np.array([axis[0], 1.318, axis[2]]) + w * .29, -w, skin.p, skin.t)
+        far.append(.29 - d if np.isfinite(d) else .045)
+    far = np.minimum(far, wall)
+    low = np.minimum(1.300, top - .008)
+    rows = [np.stack([axis[0] + way[:, 0] * r, y, axis[2] + way[:, 2] * r], 1) for r, y in ((far - .0015, np.full(len(turn), 1.319)), (far * .8 + wall * .2, 1.318 * .55 + low * .45), (wall, low), (wall, low - .012))]
     return np.array(rows)
 
 
@@ -194,9 +210,9 @@ def made(figure):
         rows = [[[sign * x, y, z] for x, z in zip(np.linspace(a, b, 5) - .004, np.linspace(-.022, .040, 5))] for y, a, b in ((1.480, .080, .080), (1.460, .077, .077), (1.440, .070, .073), (1.420, .063, .066), (1.402, .055, .046), (1.390, .046, .030))]
         head.append(sheets.Sheet(np.array(rows), lambda a, b, s, t: np.broadcast_to(np.array(SKIN) * HAIR_SHADE, (*a.shape, 3)).copy(), 'skron', .3))
     stem.append(sheets.Sheet(shield(neck, axis, THROAT, False, [.0065, .0055, .0040, -.001]), throat, 'krtan', 1.3))
-    cape = sheets.Sheet(nape_skirt(neck, axis, figure.part('Tops')), lambda a, b, s, t: np.broadcast_to(np.array(SKIN) * (1 - NAPE_SHADE), (*a.shape, 3)).copy(), 'kark', .3)
+    cape = sheets.Sheet(nape_skirt(neck, axis), lambda a, b, s, t: np.array(SKIN) * (1 - NAPE_SHADE * ((.34 - np.abs(s - .5)) / .08).clip(0, 1)[..., None]), 'kark', .3)
     under = Part(np.concatenate([neck.p, cape.p.reshape(-1, 3)]), None, None, None, None, np.concatenate([neck.t, cape.triangles() + len(neck.p)]))
-    stem.append(sheets.Sheet(shield(under, axis, SPINE, True, [.0095, .0085, .0060, -.001]), spine, 'kregoslup', 1.3))
+    stem += [sheets.Sheet(plate(under, axis, table, .0085 - .0015 * k), spine(k), 'kregoslup', 1.3) for k, table in enumerate(SPINE)]
     stem.append(cape)
     every = head + stem
     for s in every:

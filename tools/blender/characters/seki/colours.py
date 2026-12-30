@@ -11,6 +11,7 @@ VIOLET = ((20, 48, 59, 104, 143, 192), (18, 44, 51, 89, 126, 179), (27, 62, 75, 
 TROUSERS = .99, 1.05, .98
 SASH, SASH_WORN, SASH_EDGE = (138, 122, 146), (112, 98, 120), (40, 34, 46)
 SASH_ENDS, SASH_WIDE = ((-.098, 1.262), (.074, .985)), .042  # from her left shoulder to the right hip
+PATCH_AT, PATCH, PATCH_EDGE, PATCH_LIGHT = .085, (112, 84, 64), (58, 42, 36), (150, 122, 96)  # metres along the strap
 SHADED = 1.14  # the player looks at her back in the shade more often than in the sun: the drawing's colours there
 
 
@@ -37,25 +38,33 @@ def cloth(figure):
 
 
 def sash(figure):
-    """The strap across the breast as one band with two edges, in place of the old smear."""
+    """The strap across the breast: smooth, a seam by each edge, a brown patch under the lapel; the old smear goes."""
     c = over.Canvas(figure.part('Tops'))
     (ax, ay), (bx, by) = SASH_ENDS
     x, y, front = c.p[:, 0], c.p[:, 1], c.n[:, 2] < -.1
     long = np.hypot(bx - ax, by - ay)
     ux, uy = (bx - ax) / long, (by - ay) / long
-    along, off = (x - ax) * ux + (y - ay) * uy, np.abs((x - ax) * uy - (y - ay) * ux)
+    along, side = (x - ax) * ux + (y - ay) * uy, (x - ax) * uy - (y - ay) * ux
+    off = np.abs(side)
     r, g, b = c.colour.T
     lapel = (r - b > 90) & (y > 1.165) & (r > 170)
     shirt = (np.abs(r - b) < 45) & (r > 135) & (y > 1.17) & (x > -.040)
+    violet = np.median(c.colour[front & (y > 1.0) & (b > r + 6) & (r > 80)], axis=0)
+    smear = front & (along > -.035) & (along < long + .05) & (off < .085) & ~lapel & ~shirt & (y > .972) & ((r - violet[0] > 8) & (b - violet[2] > 8) | (r - b > 12))
     here = front & (along > 0) & (along < long) & ~lapel & ~shirt
-    old = here & (off < .060) & ~((b > r + 6) & (r < 125))
-    c.lay(old, [np.interp(100, BLUE, v) for v in VIOLET])
+    c.lay(smear | (here & (off < .060) & ~((b > r + 6) & (r < 125))), violet)
     band = here & (off < SASH_WIDE / 2)
     c.lay(band, SASH)
-    grain = np.sin(along * 210 + 2.2 * np.sin(off * 400)) * np.sin(along * 67 + off * 300)
-    c.lay(band & (grain > .72), SASH_WORN)
-    c.lay(band & (np.abs(off - SASH_WIDE / 2 + .0055) < .0006), SASH_WORN)
+    c.lay(band & (np.abs(off - SASH_WIDE / 2 + .0050) < .0006), SASH_WORN)
     c.lay(here & (np.abs(off - SASH_WIDE / 2) < .0013), SASH_EDGE)
+    # The patch: a brown tag sewn on, with two rows of print.
+    u, v = np.abs(side), np.abs(along - PATCH_AT)
+    c.lay(here & (u < .0155) & (v < .0310), PATCH_EDGE)
+    tag = here & (u < .0143) & (v < .0298)
+    c.lay(tag, PATCH)
+    c.lay(tag & (np.maximum(u - .0118, v - .0273) > -.0004) & (np.maximum(u - .0118, v - .0273) < .0004) & (np.sin(along * 1900 + side * 1900) > -.2), PATCH_LIGHT)
+    for k, wide in ((-.012, .0085), (-.006, .0060), (.010, .0085)):
+        c.lay(tag & (np.abs(along - PATCH_AT - k) < .0013) & (u < wide), PATCH_EDGE)
     c.done()
 
 
