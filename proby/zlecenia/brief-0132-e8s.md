@@ -25,3 +25,10 @@ Bez zmiany poz rąk i klipów: pełny ruch Seki jest świeżo przyjęty. Pokaż 
 
 ## Potem, w osobnej porcji (nie teraz)
 Wejście do gry: `models/seki.vrm`, manifest, `credits.ts`, ikona, ekran nowej gry, tabele dłoni i leżenia przeliczone dla nowego pliku, migawka NPR, testy z listy E7 (S/brief-0132-e7.md, „Dopisane 29.12”), propozycja 1–2 kwestii Moriego o wszczepach (PL i EN) do zgody użytkownika.
+
+## Runda 4 (decyzja użytkownika 30.12: „Seki zgodnie z Twoimi uwagami, z wyjątkiem wszczepów - niech zostaną jak są”)
+- **Wszczepy zostają bez zmian:** czujniki nad uszami, listwy, płyta krtani, porty, ścieżki, płyta kręgosłupa, szwy. Nie zmieniasz ich kształtu, położenia, barwy ani wielkości, nie oceniasz ich i nie poprawiasz „przy okazji”. Odsłonięcie listwy i ucha przez węższe pasmo włosów jest zamierzone. Włosy nie mogą przecinać czujników.
+- **Do zrobienia:** wszystkie uwagi z `/root/wzor-seki/praca/uwagi-runda4.md`: włosy (pasmo, ucho, grzywka, dół boba, barwa i połysk, końce z góry), twarz (brwi, usta, rzęsy i tęczówki, barwa cienia), skóra karku w słońcu, strój (dekolt koszulki, ochraniacze kolan, spodnie, łydki, buty). Sylwetki nie ruszasz poza łydką w nogawce.
+- Arkusz `ark4.png` jak ark3: wzór, dziś, nowa; głowa z pięciu stron obok wzoru w tej samej skali i pod tym samym kątem.
+- main scalony z #2211 (pełny ruch Seki): sprawdź model w chodzie, biegu i przewrocie, kilka klatek na arkuszu; do tego kadr z plecakiem, kapturem i maską.
+- Po tej rundzie użytkownik ogląda arkusz niezależnie od oceny.

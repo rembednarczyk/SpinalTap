@@ -1,0 +1,2 @@
+export VITEST_MAX_WORKERS=2; rm -f /tmp/claude-0/s/999399459739/scratchpad/zapas-*.txt
+for d in /home/user/SpinalTap/.claude/worktrees/zdobienia /tmp/claude-0/s/999399459739/scratchpad/p3a3c-main; do cd $d; for e in 0 1; do n=po; [ $d = /tmp/claude-0/s/999399459739/scratchpad/p3a3c-main ] && n=main; EL=$e ZOUT=/tmp/claude-0/s/999399459739/scratchpad/zapas-$n-$e.txt /home/user/bin/seki-heavy timeout 400 pnpm exec vitest run packages/engine/test/tmp-zapas.test.ts -t "of the generated Lublin" 2>&1 | grep -E 'Tests|Error' ; done; done; echo KONIEC

@@ -1,0 +1,533 @@
+diff --git a/tools/blender/characters/seki/facework.py b/tools/blender/characters/seki/facework.py
+index 258b1ab06..c57ad4d25 100644
+--- a/tools/blender/characters/seki/facework.py
++++ b/tools/blender/characters/seki/facework.py
+@@ -4,21 +4,24 @@ from PIL import Image
+ 
+ import over
+ from sheets import line, rgb
++from model import pieces
+ from shape import soft
+ 
+ EYE = np.array([.0395, 1.4505])
+ WIDER, LOWER = 1.24, .97
+ IRIS, IRIS_AT = .0096, np.array([.0388, 1.4515])
+-BROW = ([.010, .016, .030, .046, .060, .070, .078], [1.4588, 1.4604, 1.4646, 1.4692, 1.4722, 1.4716, 1.4690])
+-BROW_THICK = ([.010, .015, .020, .034, .050, .064, .070], [.0002, .0015, .0022, .0024, .0019, .0008, .0001])
++BROW = ([.0080, .014, .028, .044, .058, .068, .076], [1.4590, 1.4605, 1.4639, 1.4676, 1.4698, 1.4694, 1.4672])
++BROW_THICK = ([.0080, .0095, .014, .022, .034, .050, .064, .071], [.0008, .0019, .0029, .0032, .0031, .0024, .0011, .0001])
+ SKIN = 245., 207., 184.  # one colour for the nape and the hands
+ FACE = 255., 224., 203.  # the face and the throat, lighter: the player sees them in the shade, and there they turned grey
+ SHADOW = .90, .80, .77  # painted shade under the cheekbone and the nose
+-CORNER = np.array([.0185, 1.3857]), .0015  # the mouth's corners go down by this
++CORNER = np.array([.0165, 1.3857]), .0012  # the mouth's corners go down by this
+ PAINTED = np.array([248, 224, 208])  # the old file's
+ HAIR_SHADE = .80, .68, .66  # skin under the hair behind the ear
++TEMPLE = .90, .83, .80  # and on the ear itself with the temple
++EAR = 1.28, 1.10  # taller and deeper about its lobe, as in the drawing
+ INSIDE = .50, .46, .46
+-INK, LASH, LIP, LIP_DARK = '#20253a', '#1d1a22', '#d0948a', '#8f5650'
++INK, LASH, LIP, LIP_LOW, LIP_DARK = '#1f2130', '#1d1a22', '#cf8c7e', '#df9f8e', '#8f5148'
+ 
+ 
+ def moved(p):
+@@ -54,15 +57,37 @@ def downcast(face):
+     p[:, 1] -= down * np.exp(-(((np.abs(p[:, 0]) - at[0]) / .0075) ** 2 + ((p[:, 1] - at[1]) / .008) ** 2)) * (p[:, 2] < -.04)
+ 
+ 
+-LID = ((.0262, 1.4425), (.0300, 1.4410), (.0360, 1.4403), (.0430, 1.4403), (.0490, 1.4411), (.0535, 1.4430), (.0570, 1.4462))
++NARROWER, MOUTH = .89, np.array([0, 1.3850])  # the mouth's width against the old one, about its middle
++
++
++def pursed(p):
++    """Places through the mouth's new width."""
++    p = p.copy()
++    k = (1 - soft(np.hypot(p[:, 0] / 1.5, p[:, 1] - MOUTH[1]), .013, .024)) * (p[:, 2] < -.035)
++    p[:, 0] *= 1 + (NARROWER - 1) * k
++    return p
++
++
++def heard(face):
++    """The two ears, loose pieces of the face, larger."""
++    kind = pieces(face)
++    for k in np.unique(kind):
++        on = np.unique(face.t[kind == k])
++        q = face.p[on]
++        if np.abs(q[:, 0]).min() > .06:
++            low, front = q[:, 1].min(), q[:, 2].min()
++            face.p[on, 1], face.p[on, 2] = low + (q[:, 1] - low) * EAR[0], front + (q[:, 2] - front) * EAR[1]
++
++
++LID = ((.0262, 1.4425), (.0300, 1.4410), (.0360, 1.4403), (.0430, 1.4403), (.0490, 1.4411), (.0535, 1.4430), (.0570, 1.4462), (.0592, 1.4500), (.0600, 1.4545))
+ LASHES = (((.0560, 1.4552), (.0610, 1.4556), .0026), ((.0605, 1.4555), (.0640, 1.4566), .0016), ((.0635, 1.4566), (.0662, 1.4578), .0008),
+-          ((.0585, 1.4562), (.0634, 1.4602), .0006), ((.0555, 1.4570), (.0594, 1.4612), .0006), ((.0590, 1.4462), (.0612, 1.4448), .0005), ((.0560, 1.4445), (.0578, 1.4425), .0005))
++          ((.0585, 1.4562), (.0634, 1.4602), .0006), ((.0555, 1.4570), (.0594, 1.4612), .0006))
+ 
+ 
+ def lashes(c, x, y):
+     """One even line under the eye, and at the outer corner a short wing with a few fine hairs in place of the ragged hook."""
+-    under, corner = (y < 1.4440) & (x < .0590), x > .0595
+-    shown = under & line(x, y, LID, .0010)
++    under, corner = (y < 1.4440) & (x < .0590) | (x > .0545) & (y < 1.4530), x > .0595
++    shown = (under | corner) & line(x, y, LID, .0011)
+     for a, b, wide in LASHES:
+         shown |= (corner | under | (y > 1.4560)) & line(x, y, (a, b), wide)
+     c.a[c.row, c.col, 3] = np.where(shown, 255, np.where(under | corner, 0, c.a[c.row, c.col, 3]))
+@@ -73,6 +98,9 @@ def painted(figure):
+     for q in (face, lash, iris, white):
+         narrowed(q)
+     white.p[:, 2] += .004 * soft(np.abs(white.p[:, 0]), .040, .052)  # behind the closed lid at the outer corner too
++    now = pursed(face.p)
++    face.targets, face.p = [pursed(face.p + d) - now for d in face.targets], now
++    heard(face)
+     still_brows(face)
+     downcast(face)
+     c = over.Canvas(lash)
+@@ -89,12 +117,13 @@ def painted(figure):
+     c = over.Canvas(iris)
+     dx, dy = np.abs(c.p[:, 0]) - IRIS_AT[0], c.p[:, 1] - IRIS_AT[1]
+     r = np.hypot(dx, dy)
+-    c.a[..., 3] = 0
+-    c.a[..., :3] = rgb('#3a3b47')
+-    c.a[c.row, c.col, 3] = np.where(r < IRIS, 255, 0)
+-    c.lay(r < IRIS * .86, rgb('#6d6f7e'))
+-    c.lay((r < IRIS * .80) & (dy < -.0012), rgb('#9a9dab'))
+-    c.lay((r < IRIS * .86) & (dy > .0034), rgb('#474955'))
++    c.a[..., 3] = 255  # round the iris its mesh is the eye's white: nothing lies behind it there
++    c.a[..., :3] = rgb('#ece9ec')
++    c.lay(dy > .0062, rgb('#b9b6c4'))
++    c.lay(r < IRIS, rgb('#3b3a40'))
++    c.lay(r < IRIS * .86, rgb('#737278'))
++    c.lay((r < IRIS * .80) & (dy < -.0012), rgb('#9c9ba1'))
++    c.lay((r < IRIS * .86) & (dy > .0034), rgb('#4a494f'))
+     c.lay(r < IRIS * .40, rgb('#15151c'))
+     left = c.p[:, 0]  # the light comes from one side for both eyes
+     glint = np.hypot(left - np.sign(left) * IRIS_AT[0] - .0026, dy - .0028) < .0017
+@@ -108,15 +137,18 @@ def painted(figure):
+             x, y, front = np.abs(c.p[:, 0]), c.p[:, 1], c.p[:, 2] < -.05
+             lip = front & (x < .023) & (y > 1.372) & (y < 1.396) & (c.colour[:, 0] - c.colour[:, 1] > 66)
+             c.lay(lip, rgb(LIP))
++            under = 1.3857 - y  # the lower lip, fuller than the old file's
++            c.lay(front & (under > 0) & (under < .0082 * (1 - (x / .0135) ** 2).clip(0) ** .6), rgb(LIP_LOW))
++            c.lay(front & (np.abs(under - .0096) < .0007 * (1 - (x / .0065) ** 2)), rgb('#c78f7e'))
+             c.lay(front & (np.abs(y - np.interp(x, *BROW)) < np.interp(x, *BROW_THICK)) & (x > BROW[0][0]) & (x < BROW[0][-1]), rgb(INK))
+-            c.lay(front & (x < .0195) & (np.abs(y - 1.3857 + .042 * (x - .004).clip(0) + CORNER[1] * np.exp(-((x - CORNER[0][0]) / .0075) ** 2)) < .0006), rgb(LIP_DARK))
++            c.lay(front & (x < .0172) & (np.abs(y - 1.3857 + .042 * (x - .004).clip(0) + CORNER[1] * np.exp(-((x - CORNER[0][0]) / .0075) ** 2)) < .0006), rgb(LIP_DARK))
+             near = lambda points, wide: (1 - np.min([np.hypot(x - a - (b_ - a) * k, y - h - (g - h) * k) for (a, h), (b_, g) in zip(points[:-1], points[1:]) for k in np.linspace(0, 1, 12)], 0) / wide).clip(0, 1)
+             shade = soft(near(((.0680, 1.4180), (.0585, 1.4020), (.0490, 1.3850), (.0380, 1.3740)), .0085), 0, .75) * soft(x, .034, .052)
+             shade = np.maximum(shade, soft(1 - np.hypot(x / .0095, (y - 1.4020) / .0030), 0, .45)) * front
+-            c.lay(front, c.colour[front] * (1 - (1 - np.array(SHADOW)) * shade[front, None]))
++            c.lay(front, c.colour[front] * (1 - (1 - np.array(SHADOW)) * .55 * shade[front, None]))
+             # The hair's shade on the temple and the ear, seen from behind between the lock and the mane.
+             deep = soft(c.p[:, 2], -.030, -.004) * soft(x, .045, .058)
+-            c.lay(deep > 0, c.colour[deep > 0] * (1 - (1 - np.array(HAIR_SHADE) * .92) * deep[deep > 0, None]))
++            c.lay(deep > 0, c.colour[deep > 0] * (1 - (1 - np.array(TEMPLE)) * deep[deep > 0, None]))
+             c.lay(front & line(x, y, ((.0468, 1.4062), (.0452, 1.3950), (.0432, 1.3830)), .0008), rgb('#7d5c52'))  # the thin seam down to the jaw
+         else:
+             bare = (c.p[:, 1] > 1.24) & (np.abs(c.p[:, 0]) < .2)
+diff --git a/tools/blender/characters/seki/hairdo.py b/tools/blender/characters/seki/hairdo.py
+index 4d2aa1e8c..6d80c0204 100644
+--- a/tools/blender/characters/seki/hairdo.py
++++ b/tools/blender/characters/seki/hairdo.py
+@@ -12,7 +12,7 @@ from sheets import flat, lay
+ SIZE = 1024
+ MID, CROWN = np.array([0, 1.474, .016]), 1.602
+ WIDE, AHEAD, BEHIND = .1035, .1155, .1190    # the skull with hair on it: to the side, to the face, to the nape
+-BASE, DARK, DEEP, SHINE, SHINE_LOW = '#2a3247', '#1f2639', '#151a29', '#526780', '#3b4966'
++BASE, DARK, DEEP, SHINE, SHINE_LOW = '#272e41', '#1b2131', '#131824', '#4e627a', '#36435c'
+ ROWS, COLS = 9, 4
+ 
+ 
+@@ -76,8 +76,12 @@ def lock(angle, wide, end, lift, flick=0., point=.35, lean=0., tuck=0., start=.0
+     return p, n
+ 
+ 
+-# Where the light lies on the crown: the middle and half the width of each patch, degrees; bare hair at least 2 cm between them.
+-PATCHES = ((-52, 9), (-10, 11), (22, 6), (54, 9), (90, 10), (126, 10), (156, 6), (184, 7), (212, 6), (240, 9), (273, 8))
++# Where the light lies on the crown, one broken band at one height: the middle and half the width of each smear, degrees.
++BAND = 1.5400
++SMEARS = ((-64, 12), (-31, 11), (2, 11), (31, 7), (55, 12), (88, 14), (124, 12), (180, 9), (236, 12), (271, 13))
++STREAKS = ((-47, 14, .5), (-44, 9, .4), (-16, 13, .3), (-13, 8, .3), (17, 11, -.3), (21, 14, -.3), (41, 9, -.4), (71, 13, -.5), (106, 11, -.5), (143, 16, -.6), (150, 12, -.4), (163, 7, -.2), (167, 9, -.2),
++           (193, 9, .2), (197, 7, .2), (209, 14, .4), (216, 16, .5), (252, 12, .5), (290, 13, .5))  # single hairs between them: degrees, millimetres long, lean
++
+ # Arcs at the parting, seen from above: (x, z) of three places each, metres.
+ PARTING = (((.002, .040), (.004, .012), (.013, -.012)), ((-.002, .040), (-.005, .010), (-.016, -.008)), ((.006, .034), (.016, .012), (.032, .006)),
+            ((-.006, .036), (-.019, .018), (-.036, .016)), ((.004, .050), (.018, .040), (.030, .042)), ((-.004, .052), (-.016, .046), (-.030, .052)),
+@@ -98,21 +102,34 @@ def places(p, s, t):
+     return (p[i, j] * (1 - c) + p[i, j + 1] * c) * (1 - r) + (p[i + 1, j] * (1 - c) + p[i + 1, j + 1] * c) * r
+ 
+ 
+-def lit(im, q, shine=True):
+-    """The light on the crown in patches with ragged ends, and the short arcs at the parting."""
++def wave(v, seed):
++    """Uneven teeth, 0 to 1, one for every whole step of `v`."""
++    k = np.floor(v)
++    top = .25 + .5 * noise(k, seed)
++    f = v - k
++    return np.where(f < top, f / top, (1 - f) / (1 - top)) * (.45 + .55 * noise(k, seed + 1))
++
++
++def lit(im, q):
++    """The light on the crown as one broken band of narrow smears with ragged ends, and the short arcs at the parting."""
+     x, z = q[..., 0] - MID[0], q[..., 2] - MID[2]
+-    angle = np.degrees(np.arctan2(-x, -z))
+-    if shine:
+-        for k, (middle, half) in enumerate(PATCHES):
+-            u = ((angle - middle + 180) % 360 - 180) / half
+-            tooth = lambda many, seed: np.abs((u * many + noise(k, seed)) % 1 - .5) * 2
+-            level = 1.5435 + .003 * np.sin(k * 2.1) - .004 * u * (1 if k % 2 else -1)
+-            high = level + .005 + .007 * tooth(1.1 + .5 * (k % 3), 1) ** 2 * (1 - u ** 2).clip(0) ** .5
+-            low = level - .004 - .017 * tooth(.8 + .45 * (k % 4), 2) ** 1.5 * (1 - u ** 2).clip(0) ** .5
+-            y = q[..., 1]
+-            lay(im, (np.abs(u) < 1) & (y < high + .003) & (y > low - .006), SHINE_LOW)
+-            lay(im, (np.abs(u) < .86) & (y < high) & (y > low), SHINE)
+-    top = q[..., 1] > 1.565
++    angle, y = np.degrees(np.arctan2(-x, -z)), q[..., 1]
++    for k, (middle, half) in enumerate(SMEARS):
++        off = (angle - middle + 180) % 360 - 180
++        lean = (y - BAND) * 90 * (1 if k % 2 else -1)  # the hairs in its ends lean with the hair
++        u = off / half
++        far = np.abs(u)
++        ragged = ((far - .35) / .65).clip(0, 1)
++        comb = wave((off + lean) / 2.6 + 50, k + 40)
++        high = BAND + .0010 + .0110 * far ** 1.8 - .0100 * ragged * comb + .0020 * np.sin(k * 2.1)
++        low = BAND - .0075 - .0110 * far ** 2 * wave((off + lean) / 4.1 + 50, k + 60) + .0065 * (1 - far).clip(0) * np.sin(k * 1.3 + 1) + .0020 * np.sin(k * 2.1)
++        lay(im, (far < 1) & (y < high + .0014) & (y > low - .0016), SHINE_LOW)
++        lay(im, (far < .95) & (y < high) & (y > low), SHINE)
++    for middle, long, lean in STREAKS:
++        v = (y - BAND + .001) / (long * .0008)
++        off = (angle - middle + v * lean + 180) % 360 - 180
++        lay(im, np.abs(off) < .95 * (1 - v ** 2).clip(0), SHINE)
++    top = y > 1.565
+     for k, points in enumerate(PARTING):
+         (ax, az), (bx, bz), (cx, cz) = points
+         v = np.linspace(0, 1, 9)
+@@ -123,127 +140,196 @@ def lit(im, q, shine=True):
+     return im
+ 
+ 
+-def paint(p, dark, seed):
+-    """A lock's colours: a dark edge, a few hairs drawn on it, the light of the crown."""
++def wedge(im, across, y, at, low, high, wide, colour):
++    """A drawn line between two strands: `wide` at the height `low`, nothing at `high`."""
++    k = ((high - y) / (high - low)).clip(0, 1)
++    return lay(im, (np.abs(across - at) < wide / 2 * k ** 1.3) & (y < high), colour)
++
++
++def paint(p, seed):
++    """A loose lock's colours: the mane's, darker to its tip."""
+     def colours(a, b, s, t):
+-        im = flat(a, DARK if dark else BASE)
+-        u = 2 * s - 1
+-        if noise(seed, 10) < .5:
+-            lay(im, (np.abs(u - (.5 * noise(seed, 3) - .1)) < .09 * ((t - .4) / .3).clip(0, 1)) & (t > .4), DARK if not dark else DEEP)
+-        if noise(seed, 11) < .3:
+-            lay(im, (np.abs(u + .55) < .07) & (t > .5 + .3 * noise(seed, 5)), DEEP)
+-        lay(im, (np.abs(u) > .92) & (t > .66), DEEP)
+-        lit(im, places(p, s, t), not dark)
++        im = flat(a, BASE)
++        lay(im, t > .55 + .25 * wave(s * 3 + seed, seed), DARK)
++        lay(im, (np.abs(2 * s - 1) > .90) & (t > .5), DEEP)
+         return im
+     return colours
+ 
+ 
++def level(rows):
++    """Heights of a sheet's rows: numbers over 2 are degrees over the crown, others metres over the floor. (height, share of the way out)"""
++    high, k = CROWN - MID[1], np.radians(np.where(np.asarray(rows) > 2, rows, 90))
++    y = np.where(np.asarray(rows) > 2, MID[1] + high * np.cos(k).clip(0) ** .92, rows)
++    return y, np.where(np.asarray(rows) > 2, np.sin(k).clip(0) ** .86, 1.)
++
++
++CROWN_ROWS = 2.01, 14, 26, 38, 49, 60, 70, 79  # degrees from the top
++
++
++def hung(angle, y, share, out_=0.):
++    """Places on the hair's round at an angle and a height, `out_` metres off it, and the way out there."""
++    angle, y, share, out_ = np.broadcast_arrays(np.asarray(angle, float), y, share, out_)
++    r, x, z = out(angle)
++    far = r * share + out_
++    sunk = .0035 * np.exp(-(x * far / .010) ** 2) * (y > CROWN - .022)
++    p = np.stack([MID[0] + x * far, y - sunk, MID[2] + z * far], -1)
++    return p, unit(np.stack([x * far / r ** 2, np.maximum(y - MID[1], 0) / (CROWN - MID[1]) ** 2, z * far / r ** 2], -1))
++
++
+ def hem(angle):
+-    """The height of the mane's end: over the ports behind, falling in an arc to the jaw at the sides."""
+-    return np.interp(np.abs(angle - 180), [0, 20, 40, 60, 80, 92], [1.4040, 1.4025, 1.3970, 1.3870, 1.3775, 1.3740])
++    """The height of the mane's end: over the ports behind, falling in an arc to the jaw under the ears."""
++    return np.interp(np.abs(angle - 180), [0, 24, 42, 60, 80, 92], [1.4060, 1.4050, 1.3990, 1.3890, 1.3790, 1.3750])
+ 
+ 
+-STRANDS = 17
++def teeth(share, deep, gap, seed, tip):
++    """The columns of a sheet that ends in strands: (share of its width, height over the end, number of the strand) for each.
++
++    `share`: the strands' widths; `deep`: metres of each slit; `gap`: share of the width a slit is open at its foot; `tip`: metres a strand's far corner lies over its point, for each."""
++    at = np.concatenate([[0], np.cumsum(share)]) / np.sum(share)
++    out_ = []
++    for k in range(len(share)):
++        point = .5 + .40 * np.sign(noise(k, seed) - .5) * noise(k, seed + 1) ** .5
++        a, b = at[k] + gap / 2, at[k + 1] - gap / 2
++        out_ += [(at[k], deep[k], k), (a, tip[k] * (.15 + point), k), (a + (b - a) * point, 0., k), (b, tip[k] * (1.15 - point), k)]
++    out_.append((1., deep[-1], len(share) - 1))
++    return np.array(out_), at
++
++
++STRANDS = 9
+ 
+ 
+ def mane():
+-    """The hair behind the ears as one cloth from the crown to a hem of pointed strands: (points, normals, painter, angle of each column).
+-
+-    It widens to the height of the mouth, rounds in under it, and the ends of a few strands turn out."""
+-    wide = .55 + .9 * noise(np.arange(STRANDS), 21)
+-    at = np.concatenate([[0], np.cumsum(wide)]) / wide.sum()
+-    columns = []
+-    for k in range(STRANDS):
+-        w, middle = at[k + 1] - at[k], (at[k] + at[k + 1]) / 2
+-        long = .004 + .008 * noise(k, 23) + .005 * min(1, abs(middle - .5) * 2.4)
+-        slant = np.sign(middle - .5) * (.25 + .5 * noise(k, 22))  # a strand's end is cut askew, its point nearer the face
+-        columns += [(at[k], .0060 + .005 * noise(k, 24), 0.), (at[k] + w * .10, -long * (.55 - .45 * slant), .4), (at[k] + w * (.5 + .55 * slant), -long, 1.), (at[k] + w * .94, -long * (.55 + .45 * slant), .4)]
+-    columns.append((1., .008, 0.))
+-    rows = 10
+-    p, n, turn = np.empty((rows, len(columns), 3)), np.empty((rows, len(columns), 3)), np.empty(len(columns))
+-    for c, (share, drop, sharp) in enumerate(columns):
+-        base = 180 + (2 * share - 1) * 90
+-        end = hem(base) + drop
+-        side = np.clip(abs(base - 180) / 90, 0, 1)
+-        strand = min(c // 4, STRANDS - 1)
+-        turned = sharp * (.004 + .010 * (noise(strand, 25) > .55)) * (.25 + .75 * side)
+-        more = dict(rows=rows, start=.0, tuck=.024 - .018 * side, full=.004 + .013 * side ** 1.5, flick=0., cut=max(hem(base) + .016 - end, .002))
+-        level = path(base, end, .002, **more)[0][:, 1]
+-        # The front edge leaves the ear free: it starts further ahead on the crown and swings behind the ear.
+-        spread = np.interp(level, [1.37, 1.41, 1.47, 1.50, 1.56], [88, 85, 80, 90, 104])
+-        for r in range(rows):
+-            q, w = path(180 + (2 * share - 1) * spread[r], end, .002, **more)
+-            p[r, c], n[r, c] = q[r], w[r]
+-        edge = min(share, 1 - share) == 0
+-        low = np.clip((1.50 - level) / .03, 0, 1)
+-        out_ = unit(np.stack([p[:, c, 0] - MID[0], 0 * level, p[:, c, 2] - MID[2]], 1))
+-        p[:, c] -= out_ * (.012 * edge * low)[:, None]
+-        p[-1, c] += out_[-1] * turned
+-        turn[c] = base
+-    slits = np.array([columns[4 * k][0] for k in range(1, STRANDS)])
++    """The hair behind the ears as one cloth from the crown to a smooth hem with small nicks: (points, normals, painter, angle of each column).
++
++    It is widest at the height of the mouth and rolls in to the nape; its front edge goes over the ear and down behind it."""
++    columns, _ = teeth(.75 + .5 * noise(np.arange(STRANDS), 21), .003 + .0025 * noise(np.arange(STRANDS + 1), 22), .010, 23, np.full(STRANDS, .0032))
++    turn = 180 + (2 * columns[:, 0] - 1) * 90
++    crown, down = level(CROWN_ROWS)
++    side = np.abs(turn - 180) / 90
++    end = hem(turn)
++    # Under the widest line the rows share what is left to the hem; the ear's upper edge has two of its own.
++    left = np.array([.0, .13, .38, .60, .80, .93])[:, None]
++    y = np.concatenate([np.repeat(crown[:, None], len(turn), 1), np.array([1.4800, 1.4660])[:, None].repeat(len(turn), 1), 1.4530 - (1.4530 - end) * left[1:], (end + columns[:, 1])[None]])
++    share = np.concatenate([down, np.ones(len(y) - len(down))])[:, None]
++    k = ((1.4660 - y) / (1.4660 - end)).clip(0, 1)
++    back = np.interp(k, [0, .30, .55, .75, .90, 1], [0, .0060, .0060, -.0005, -.0110, -.0190])
++    beside = np.interp(k, [0, .30, .55, .75, .90, 1], [0, .0045, .0065, .0050, .0010, -.0040])
++    off = .002 * share + back * (1 - side ** 1.5) + beside * side ** 1.5
++    spread = np.interp(y, [1.375, 1.385, 1.410, 1.440, 1.464, 1.479, 1.51, 1.56], [94, 92, 85, 81, 80, 96, 106, 122])
++    p, n = hung(180 + (2 * columns[:, 0] - 1) * spread, y, share, off)
++    edge = np.interp(np.minimum(columns[:, 0], 1 - columns[:, 0]), [0, .02], [1, 0]) * (y < 1.47)
++    p -= n * [1, 0, 1] * (.010 * edge)[..., None]
++    n = unit(n - np.array([0, 1., 0]) * (.55 * k ** 2)[..., None])
+ 
+     def colours(a, b, s, t):
+         im = flat(a, BASE)
+         q = places(p, s, t)
+-        along = np.linalg.norm(np.diff(p, axis=1), axis=2).mean(0)
+-        own = np.concatenate([[0], np.cumsum(along)]) / along.sum()
+-        mark = np.interp(slits, [c[0] for c in columns], own)
+-        for k, m in enumerate(mark):
+-            long = .16 + .34 * noise(k, 26)
+-            lay(im, np.abs(s - m - .010 * (1 - t) * np.sign(noise(k, 27) - .5)) < .0062 * ((t - 1 + long) / long).clip(0, 1) ** .8, DARK)
+-            lay(im, np.abs(s - m) < .0034 * ((t - 1 + long * .45) / (long * .45)).clip(0, 1), DEEP)
+-        for k in range(11):  # hairs drawn from under the light
+-            m, top, long = (k + noise(k, 28)) / 11, .50 + .10 * noise(k, 29), .12 + .16 * noise(k, 30)
+-            lay(im, np.abs(s - m) < .0030 * np.sin(np.pi * ((t - top) / long).clip(0, 1)), DARK)
++        x, z, y = q[..., 0] - MID[0], q[..., 2] - MID[2], q[..., 1]
++        angle = np.degrees(np.arctan2(-x, -z)) % 360
++        foot = hem(angle)
++        lay(im, y < foot + .009 + .012 * wave(angle / 23, 35) + .040 * wave(angle / 8.6, 31) ** 3, DARK)  # the roll's shade, with the strands' points in it
++        for k, at in enumerate((104, 129, 158, 191, 224, 252)):
++            wedge(im, angle, y, at, 1.405, 1.462 + .016 * noise(k, 33), 4.6, DARK)
++            wedge(im, angle, y, at, 1.400, 1.440 + .010 * noise(k, 33), 2.4, DEEP)
+         lay(im, np.minimum(s, 1 - s) < .006, DEEP)
+         return lit(im, q)
+     return p, n, colours, turn
+ 
+ 
+-def locks():
+-    """(points, normals, painter, angle) of every lock, the lower layer first."""
+-    out_, n = [], 0
++# The fringe: every strand's width against the others, the height of its point and how far its other corner lies over it (metres); from her right (-) to her left.
++FRINGE = ((1.15, 1.4600, .010), (.90, 1.4670, .014), (1.05, 1.4630, .018), (.65, 1.4720, .012), (1.10, 1.4660, .019), (.60, 1.4710, .011), (1.00, 1.4615, .016), (1.55, 1.4600, .0025), (.65, 1.4700, .013), (.95, 1.4625, .017),
++          (.60, 1.4725, .010), (1.15, 1.4655, .020), (.70, 1.4730, .011), (1.05, 1.4640, .018), (.90, 1.4670, .014), (1.15, 1.4600, .010))
++FRINGE_WIDE = 64  # degrees on each side; what lies past 56 is under the long lock
++
++
++def fringe():
++    """One sheet over the brow with narrow uneven strands and thin slits between them; the same four things as `mane`."""
++    many = len(FRINGE)
++    wide, ends, tips = np.array(FRINGE).T
++    deep = np.maximum(.022 + .016 * noise(np.arange(many + 1), 51), .008 + np.append(tips, 0).clip(np.append(0, tips)))
++    columns, slits = teeth(wide, deep, .0130, 53, tips)
++    turn = (2 * columns[:, 0] - 1) * FRINGE_WIDE
++    end = ends[columns[:, 2].astype(int)]
++    near = np.concatenate([[ends[0]], (ends[1:] + ends[:-1]) / 2, [ends[-1]]])
++    slit = np.arange(len(columns)) % 4 == 0
++    end = np.where(slit, near[(np.arange(len(columns)) + 3) // 4], end)
++    crown, down = level((2.01, 15, 28, 41, 53, 65, 76))
++    y = np.concatenate([np.repeat(crown[:, None], len(turn), 1), (end + columns[:, 1])[None]])
++    share = np.append(down, 1.)[:, None]
++    p, n = hung(turn, y, share, .0030 * share - .0035 * (y < 1.475) + .0012 * ((columns[:, 2] % 2) * 2 - 1) * (share == 1))
+ 
+-    def add(angle, wide, end, lift, dark=False, **more):
+-        nonlocal n
+-        n += 1
+-        p, normal = lock(angle, wide, end, lift, seed=n, **more)
+-        out_.append((p, normal, paint(p, dark, n), angle, dark))
++    def colours(a, b, s, t):
++        im = flat(a, BASE)
++        q = places(p, s, t)
++        y = q[..., 1]
++        for k, m in enumerate(slits[1:-1]):
++            foot = near[k + 1] + deep[k + 1]
++            wedge(im, s, y, m, foot - .004, foot + .020 + .024 * noise(k, 55), .0110, DEEP)
++        lay(im, y < 1.4745 + .010 * wave(s * many * 1.15, 56), DARK)
++        return lit(im, q)
++    return p, n, colours, turn
+ 
+-    for a in (54, 306):
+-        add(a, .030, 1.392, -.004, True, point=.4, tuck=.012)
++
++# The long lock before the ear: height, its back edge, its front edge (metres along the head), how far out its middle and its front edge lie.
++LONG = ((1.585, -.006, -.026, None, None), (1.560, .000, -.036, None, None), (1.530, .004, -.0415, None, None), (1.500, .0045, -.0430, None, None), (1.475, .0045, -.0435, .1035, .0830), (1.450, .0045, -.0435, .1035, .0745), (1.425, .0035, -.0435, .1025, .0695),
++        (1.402, .0010, -.0435, .1000, .0670), (1.385, -.0060, -.0435, .0950, .0640), (1.367, -.0165, -.0440, .0860, .0610), (1.350, -.0290, -.0450, .0735, .0580), (1.331, -.0462, -.0468, .0555, .0553))
++
++
++def long_lock(sign):
++    """A narrow curtain from the crown past the corner of the eye to one sharp point under the jaw."""
++    u = np.array([0, .10, .38, .70, .92, 1.])
++    rows = []
++    for y, behind, ahead, middle, front in LONG:
++        z = behind + (ahead - behind) * u
++        k = np.arccos(np.clip((y - MID[1]) / (CROWN - MID[1]), 0, 1) ** (1 / .92))
++        s = np.sin(k) ** .86
++        deep = np.where(z < MID[2], AHEAD, BEHIND)
++        x = WIDE * np.sqrt((s ** 2 - ((z - MID[2]) / deep) ** 2).clip(.0004))
++        x = x + np.interp(y, [1.53, 1.575], [.0055, -.003]) - .0045 * np.array([1, 0, 0, 0, 0, 1]) * (y < 1.55)
++        if middle:
++            x = np.minimum(x, middle + .0015) if y > 1.47 else np.interp(u, [0, .10, .38, .70, .92, 1], [middle - .004, middle - .0005, middle, middle * .72 + front * .28 + .004, front + .0035, front])
++        rows.append(np.stack([sign * x, np.full(6, y), z], 1))
++    p = np.array(rows)
++    n = unit((p - MID) * [1, 0, 1] / [WIDE ** 2, 1, AHEAD ** 2] + np.array([0, 1., 0]) * ((p[..., 1:2] - MID[1]).clip(0) / (CROWN - MID[1]) ** 2))
++
++    def colours(a, b, s, t):
++        im = flat(a, BASE)
++        q = places(p, s, t)
++        y = q[..., 1]
++        wedge(im, s, y, .34, 1.35, 1.452, .10, DARK)
++        wedge(im, s, y, .70, 1.35, 1.430, .09, DARK)
++        lay(im, y < 1.372 + .020 * wave(s * 3.3, 57 + sign), DARK)
++        lay(im, ((s < .035) | (s > .965)) & (y < 1.545), DEEP)
++        return lit(im, q)
++    return p, n, colours, np.full(6, -sign * 68.)
++
++
++# Loose ends over the mane: angle, height of the point, width, how far the point turns out, the share of the way where they leave it.
++LOOSE = ((112, 1.4240, .034, .0210, .40), (146, 1.4280, .034, .0170, .40), (100, 1.3790, .024, -.004, .45))
++
++
++def locks():
++    """(points, normals, painter, angle) of every loose lock."""
++    made = []
+     for sign in (1, -1):
+-        # Two ends that turn out over the mane at the side and two at the back corner.
+-        for a, end, wide, flick in ((108, 1.428, .028, .014), (126, 1.418, .026, .010), (150, 1.428, .028, .008)):
+-            add(sign * a, wide, end + .004 * (sign > 0), .0045, lean=sign * 3, point=.30, flick=flick, full=.010 if a < 140 else .004, start=.35)
+-        # Over the ear.
+-        for a, lean in ((79, 17), (86, 13)):
+-            add(sign * a, .030, 1.460, .0025, lean=sign * lean, point=.30, tuck=-.003)
+-        # The long locks before the ear: full at the cheek, their points come in to the neck.
+-        for a, end, wide, lean, lift, tuck in ((60, 1.354, .046, -15, .001, .014), (67, 1.343, .060, -20, .004, .016), (54, 1.380, .034, -3, .0055, .008), (75, 1.366, .056, -9, .003, .004)):
+-            add(sign * a, wide, end + .003 * (sign < 0), lift, lean=sign * lean, point=.30, tuck=tuck, full=.010)
+-    # The fringe: teeth of uneven length over the brows, open where the clip holds it.
+-    fringe = ((-46, 1.444, .024, 3), (-38, 1.468, .023, 2), (-30, 1.477, .022, -2), (-22, 1.470, .021, 2), (-14, 1.480, .021, -2), (-7, 1.466, .020, 2), (1, 1.473, .020, -2), (8, 1.464, .021, 1), (15, 1.478, .021, 3), (23, 1.472, .022, -2),
+-              (31, 1.478, .022, 3), (39, 1.466, .024, -3), (47, 1.444, .024, -4))
+-    for i, (a, end, wide, lean) in enumerate(fringe):
+-        add(a, wide + .004, end, .001 + .0025 * (i % 2), lean=lean, point=.19, tuck=.004)
+-    for a, end in ((-34, 1.483), (-18, 1.484), (-3, 1.482), (12, 1.484), (27, 1.484), (43, 1.476)):
+-        add(a, .030, end, -.003, True, point=.35, tuck=.004)
+-    return out_
++        for a, end, wide, flick, start in LOOSE:
++            p, normal = lock(sign * a, wide, end + .003 * (sign > 0), .0035, flick=flick, lean=sign * 4, point=.55, start=start, full=.004, bulge=.002)
++            made.append((p, normal, paint(p, len(made)), sign * a))
++    return made
+ 
+ 
+ def cap():
+     """A closed surface under the hair, so no skin shows between the locks and no sky behind them: the crown and the mane's inside."""
+-    half = np.array([0, 20, 40, 62, 76, 88, 95, 104, 118, 135, 150, 165, 180.])
++    half = np.array([0, 20, 40, 62, 76, 88, 99, 102, 118, 135, 150, 165, 180.])
+     angles = np.concatenate([half, 360 - half[-2::-1]])
+-    end = np.interp(180 - np.abs(angles - 180), [0, 40, 62, 78, 88, 95, 180], [1.505, 1.500, 1.480, 1.474, 1.474, 0, 0])
+-    end = np.where(end < 1.3, hem(angles) + .008, end)
+-    p = np.empty((8, len(angles), 3))
+-    n = np.empty_like(p)
++    turn = 180 - np.abs(angles - 180)
++    end = np.interp(turn, [0, 40, 62, 78, 88, 99, 100, 180], [1.506, 1.504, 1.492, 1.486, 1.486, 1.480, 0, 0])
++    end = np.where(end < 1.3, hem(angles) + .009, end)
++    p, n = np.empty((8, len(angles), 3)), np.empty((8, len(angles), 3))
+     for k, (a, e) in enumerate(zip(angles, end)):
+         side = np.clip(abs(a - 180) / 90, 0, 1)
+-        behind = np.clip((90 - abs(a - 180)) / 10, 0, 1)
+-        p[:, k], n[:, k] = path(a, e, -.007, rows=8, start=.0, tuck=(.032 - .012 * side) * behind, full=.004 * side * behind)
++        behind = np.clip((82 - abs(a - 180)) / 10, 0, 1)
++        p[:, k], n[:, k] = path(a, e, -.007, rows=8, start=.0, tuck=(.027 - .010 * side) * behind, full=.004 * side * behind)
+     return p, n
+ 
+ 
+@@ -281,32 +367,27 @@ def weights(p, angle, chains, head):
+ def grown(figure, held=()):
+     """Puts the new hair in place of the old; returns its part. `held`: sheets fixed in the hair (sensors, clip): a helmet takes them off with it."""
+     chains, head = springs(figure), figure.bone('C_Head')
+-    made = locks()
+-    shown = [sheets.Sheet(p, colour, f'pasmo {k}', .62) for k, (p, _, colour, _, _) in enumerate(made)]
++    made = [*locks(), fringe(), mane(), long_lock(-1), long_lock(1)]  # (points, normals, painter, angle of the whole or of each column)
++    shown = [sheets.Sheet(p, colour, f'pasmo {k}', min(.6 if k < len(made) - 4 else .92, .90 * SIZE / sheets.DENSITY / sheets.Sheet(p, None).size()[0])) for k, (p, _, colour, _) in enumerate(made)]
+     p, n = cap()
+     shown.append(sheets.Sheet(p, lambda a, b, s, t: lay(flat(a, DEEP), t < .22, BASE), 'czepiec', .12))
+-    back, way, colour, turn = mane()
+-    shown.append(sheets.Sheet(back, colour, 'grzywa', .74))
+     shown += held
+     image, _ = sheets.picture(shown, SIZE)
+     points, uv, t, which = sheets.joined(shown, SIZE)
+-    normal = np.concatenate([q[1].reshape(-1, 3) for q in made] + [n.reshape(-1, 3), way.reshape(-1, 3)])
++    normal = np.concatenate([q[1].reshape(-1, 3) for q in made] + [n.reshape(-1, 3)])
+     if held:
+-        hard = which > len(made) + 1
+-        normal = np.concatenate([normal, normals(points, t)[hard]])
++        normal = np.concatenate([normal, normals(points, t)[which > len(made)]])
+     # Every triangle looks the way its normals do.
+     q = points[t]
+     against = (np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) * normal[t].sum(1)).sum(1) < 0
+     t[against] = t[against][:, ::-1]
+     j, w = np.zeros((len(points), 4), int), np.zeros((len(points), 4))
+     for k in range(len(shown)):
+-        on = which == k
++        on = np.nonzero(which == k)[0]
+         if k < len(made):
+-            j[on], w[on] = weights(points[on], made[k][3], chains, head)
+-        elif k == len(made) + 1:
+-            for c, a in enumerate(turn):
+-                own = np.nonzero(on)[0][c::len(turn)]
+-                j[own], w[own] = weights(points[own], a, chains, head)
++            turn = np.broadcast_to(made[k][3], made[k][0].shape[:2]).ravel()
++            for a in np.unique(turn):
++                j[on[turn == a]], w[on[turn == a]] = weights(points[on[turn == a]], a, chains, head)
+         else:
+             j[on], w[on] = [head, 0, 0, 0], [1, 0, 0, 0]
+     old = figure.part('HAIR')
