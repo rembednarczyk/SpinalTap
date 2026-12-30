@@ -21,7 +21,7 @@ import {
   skin,
   v,
 } from "./builders";
-import { BARMAN_SPAWN, CLINIC_WAKE_SPOT, CLINIC_WAKE_YAW, FIXER_BAR_SPAWN, KOI_BACK_ROOM_PROPS, KOI_REGULAR_SPAWNS, MORI_SPAWN, S7_INTERIORS } from "./interiors";
+import { BARMAN_SPAWN, CLINIC_PEDESTALS, CLINIC_WAKE_SPOT, CLINIC_WAKE_YAW, FIXER_BAR_SPAWN, KOI_BACK_ROOM_PROPS, KOI_REGULAR_SPAWNS, MORI_SPAWN, S7_INTERIORS } from "./interiors";
 import { CAR_WASH_PLACE } from "./lublin/sites";
 import { ground, groundY, onPaving, surfaceY } from "./lublin/terrain";
 import { lazyArray, lazyHeight } from "./lazy";
@@ -120,6 +120,8 @@ export const DISTRICT_M0_PROPS: readonly StaticProp[] = lazyArray(() => [
   ...KOI_BACK_PROPS,
   // Plac Litewski's scene (ADR-0102), last so the ids before stay: the wreck's open door and the bent lamp.
   ...wreckNight(),
+  // The clinic's portal, last so the ids before stay.
+  ...CLINIC_PEDESTALS,
 ]);
 
 /** The bay's drain on its wet floor (`rd-cw-bay`), which lies on the drawn paving over the ground (G-1490, G-1494, G-1517). */

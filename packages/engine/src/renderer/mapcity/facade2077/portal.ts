@@ -15,7 +15,7 @@ import { turnedPiece } from "./relief";
  */
 export const PORTAL = {
   /** The columns: how far their middle is out of the opening and from the wall, a shaft's radius, half a pedestal, how far out it stands and its height (m). */
-  column: { off: 0.225, axis: 0.105, r: 0.145, pedestal: 0.25, out: 0.28, foot: 0.86 },
+  column: { off: 0.255, axis: 0.105, r: 0.145, pedestal: 0.25, out: 0.28, foot: 0.86 },
   /** The beam: over the door's top, its height, how far its ends go past the columns' middles, how far out; and the cornice on it. */
   beam: { over: 0.17, high: 0.36, past: 0.13, out: 0.36, slab: 0.09, reach: 0.08, lip: 0.5 },
   /** The gable's arms: how near the axis they end and how high they rise; the drum at the head of each: its radius, from where to where out; the finial: how far in from an arm's foot, how far out, its height. */

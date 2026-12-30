@@ -15,15 +15,17 @@ export const LATTICE = {
   high: 1.15,
   /** The rail round it, how far in from the edge the thread in it lies, for the ink takes the edge itself, and that thread (m). */
   rail: 0.1,
-  core: 0.062,
-  line: 0.024,
+  core: 0.064,
+  line: 0.052,
   /** The lacquer's light by night and by day, of the thread's, as the screen has it: half of its luminance; and how much of the paler hue is in it, the vision's icy one; the ground's hue by day, and by night how much of the light is on it and how little of the street's own: the lamps made it as light as the ribs. */
   lacquer: [0.86, 0.72],
   pale: 0.6,
   ice: [0.8, 1, 1.02],
   ground: "#1a2638",
   haze: 0.09,
-  breath: [0.82, 0.05],
+  /** How much of the sky is seen through it, by day and by night, so it is no slab; and how much of that is in its breath by day. */
+  through: [0.7, 0.62],
+  breath: [0.82, 0.7],
   /** How dark a rib's shade on the ground is and how far it falls (m). */
   shade: 0.45,
   fall: 0.05,
@@ -57,9 +59,11 @@ vec3 wearLattice(vec2 p, vec2 hs, vec3 c, vec2 lamp, float px, vec2 qx, vec2 qy,
   band = max(band, rail);
   thread = mix(thread, core, rail);
   float lacquer = mix(${f(L.lacquer[1])}, ${f(L.lacquer[0])}, night);
-  vec3 lit = mix(mix(c, vec3(${L.ice.map(f).join(", ")}), ${f(L.pale)}) * lacquer, mix(c, vec3(1.0), 0.18), thread);
+  vec3 lit = mix(mix(c, vec3(${L.ice.map(f).join(", ")}), ${f(L.pale)}) * lacquer, mix(c, vec3(1.0), 0.36), thread);
   float breath = mix(${f(L.breath[1])}, ${f(L.breath[0])}, night);
-  wearGlow = vec4(mix(c * ${f(L.haze)}, lit, band), max(band, breath));
+  vec3 sky = mix(fogColor * 0.95 + vec3(0.08, 0.1, 0.13), fogColor * 1.35 + vec3(0.06, 0.066, 0.11), night);
+  vec3 air = mix(c * ${f(L.haze)}, sky, mix(${f(L.through[0])}, ${f(L.through[1])}, night));
+  wearGlow = vec4(mix(air, lit, band), max(band, breath));
   return vec3(${ground}) * (1.0 - ${f(L.shade)} * smoothstep(${f(L.band)} - soft, ${f(L.band)} + soft, over));
 }
 
