@@ -3,6 +3,7 @@ import { mixFingers } from "../finger-pose";
 import type { BodyClip } from "./body-clip";
 import { sampleFingers } from "./finger-sample";
 import { BOTH_HANDS } from "./finger-table";
+import { type FullAt, fullAt, mixFull } from "./full-clip";
 
 /** A body clip at one moment (ADR-0090 stage 2), mixed between its two nearest frames. */
 export interface BodyFrame {
@@ -17,6 +18,8 @@ export interface BodyFrame {
   readonly grip?: readonly number[];
   /** Both hands' fingers, 0 straight .. 1 a fist (`finger-table.ts`); absent for a clip without them: at ease. */
   readonly fingers?: readonly number[] | undefined;
+  /** Every bone of the moment, for a figure that shows them (`CharacterRig.full`). */
+  readonly full?: FullAt | undefined;
 }
 
 const mixRows = (a: readonly number[], f0: number, f1: number, k: number, width: number): number[] => {
@@ -44,6 +47,7 @@ export const sampleBody = (clip: BodyClip, t: number, loop: boolean): BodyFrame 
     gun: clip.gun.length ? mixRows(clip.gun, f0, f1, k, 1)[0]! : 0,
     ...(clip.grip ? { grip: mixRows(clip.grip, f0, f1, k, 3) } : {}),
     fingers: sampleFingers(clip.arms, n, x),
+    full: fullAt(clip, f0, f1, k),
   };
 };
 
@@ -56,6 +60,7 @@ export const mixFrames = (a: BodyFrame, b: BodyFrame, k: number): BodyFrame => (
   legs: a.legs.map((v, i) => v + (b.legs[i]! - v) * k),
   gun: a.gun + (b.gun - a.gun) * k,
   fingers: mixFingers(a.fingers, b.fingers, k),
+  full: mixFull(a.full, b.full, k),
 });
 
 /** Every 3-vector of a limb's rows with its x turned over: `a`'s block of `width` numbers at `from`. */

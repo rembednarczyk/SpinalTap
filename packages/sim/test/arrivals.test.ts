@@ -121,13 +121,15 @@ describe("characters that come into the streets (G-2249)", () => {
   });
 
   it.each([
-    [29.5, 1],
-    [30.5, 3],
-  ])("after the player went %d m between two pictures, %i of 3 are built in it", (gone, count) => {
+    [29.5, "z", 1],
+    [30.5, "z", 3],
+    [29.5, "x", 1],
+    [30.5, "x", 3],
+  ] as const)("after the player went %d m along %s between two pictures, %i of 3 are built in it", (gone, axis, count) => {
     const { add, draw, player } = street();
     draw();
     for (const id of [10, 11, 12]) add(id, 200 + id);
-    player.position = player.prevPosition = { x: 0, y: 0, z: -gone };
+    player.position = player.prevPosition = { x: 0, y: 0, z: 0, [axis]: -gone };
     expect(draw()).toHaveLength(count);
   });
 

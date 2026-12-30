@@ -52,7 +52,6 @@ const finish = (
     meshes,
     gunHand: opts.gun?.hand ?? null,
     gunHip: opts.gun?.hip ?? null,
-    gunBoxes: opts.gun?.boxes ?? [],
     gunHold,
     grip: null,
     reach: null,

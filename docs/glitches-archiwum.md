@@ -2,6 +2,79 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2259 Pełna moc nie ma żadnego kadru w testach w przeglądarce
+- Ważność: S3 · Zasięg: ?look=full, kreska, elewacje; e2e/npr-perf.spec.ts
+- Opis: Z kontroli #2198: zepsuty shader pełnej mocy wykryją tylko testy na procesorze. Dodać jeden kadr z ?look=full,elewacje, najlepiej ten sam, co w porównaniu z wizją; koszt czasu CI policzyć przed dodaniem.
+- Status: naprawione (30.12, 2215 scalony); wcześniej: w PR #2215; wcześniej: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-2159 Luki w testach znalezione przy skracaniu wolnych testów: trzynaście mutacji, których nic nie łapie
+- Ważność: S4 · Zasięg: testy tłumu, targu Alchemii, mostów, planu dnia i kontraktów
+- Opis: Mutacje przechodzące na main i po #2143: dalsze auto z pierwszeństwem na sąsiednich pasach, powrót przechodniów na trasę wolniej, bar Fumiko z towarem Oyajiego, Hideo wychodzący dwie minuty później, wyjście do baru dopiero o 23:30, schody do P-2 na opak, odstęp za autem gracza 40 m za blisko, schody do P-2 metr nad podłogą i trzy razy bardziej strome; z kontroli: doganianie planu dnia 1,39 zamiast 1,6 m/s (w5-street-life), lastKnown wyzerowane przy wczytaniu (m4-contracts, mogła niczego nie zmienić), cel idący do baru 1,2 zamiast 1,6 m/s (contract-variation), błąd kafla bez nazwy chunku (places-ghosts).
+- Status: naprawione (30.12, 2215 scalony); wcześniej: w PR #2215; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim, packages/app
+
+### G-2258 Ściany dzielnic: pięć miejsc w kodzie bez testu, który by je pilnował
+- Ważność: S4 · Zasięg: tylko wygląd pod ?look=elewacje
+- Opis: Z drugiej kontroli #2194; kod jest dziś poprawny. wall-wear.ts:153 (jasność cegły na czerwonych domach nocą, bez niej 2,6 raza jaśniej); wall-state.ts, Math.min przy odległości od dzielnicy z kilku kafli; town-walls.ts, środek domu zamiast pierwszego rogu (do 0,32 stanu); town-walls.ts, zapas +0,05 przy liczbie pięter (43 domy); facade-frame.ts, b.mapped?.wallColour (kolor ściany z mapy). Test na każde.
+- Status: naprawione (30.12, 2215 scalony); wcześniej: w PR #2215; wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2264 Blask torby z łupem i środka szyldu bez testu
+- Ważność: S4 · Zasięg: packages/engine/src/renderer/prop-views.ts, linie light(glow, …)
+- Opis: Kontrola #2200: przeżywają mutacje [at] na [] (torba traci blask na stałe) i [glowCentre(prop, at)] na [at]. Kod działa dobrze. Test do prop-glow.test.ts: torba widoczna jest na liście, zasłonięta nie, po odsłonięciu znów jest, a blocked pyta o jej miejsce.
+- Status: naprawione (30.12, 2215 scalony); wcześniej: w PR #2215; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2266 Skok gracza ponad 30 m sprawdzony testem tylko wzdłuż jednej osi
+- Ważność: S4 · Zasięg: packages/sim/src/presentation/arrivals.ts
+- Opis: Kontrola #2201: mutacja pomijająca oś x przeżywa. Kod działa. Test do arrivals.test.ts: teleport wzdłuż x też buduje wszystkich od razu.
+- Status: naprawione (30.12, 2215 scalony); wcześniej: w PR #2215; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2270 Trzy miejsca budowy Alchemii bez testu
+- Ważność: S4 · Zasięg: packages/engine/test/alchemia-build.test.ts, renderer/alchemia
+- Opis: Kontrola #2210: próg skoku 30 m nie ma testu z górnej strony (90 m przechodzi; naprawa: przenieść count() pod komentarz o metrze i teleporcie), a usunięcie venueSigns (neony lokali) albo roofPaving (nawierzchnia dachu) z części Alchemii przechodzi wszystkie testy.
+- Status: naprawione (30.12, 2215 scalony); wcześniej: w PR #2215; wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-847 Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
+- Ważność: S4 · Zasięg: biegi z mapy, najwięcej strome i ściśnięte (Plac Zamkowy)
+- Opis: Po G-840 stopnice stoją nad terenem do 0,40 m (wcześniej do 1,49), boków brak; przerwa widoczna z boku. Propozycja: policzki w siatce gruntu, z wyłączeniem w kontrolach podstopni
+- Status: naprawione (30.12, 2214 scalony); wcześniej: w PR #2214; wcześniej: w naprawie (fix/schody-jasne); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/mapcity (steps-plan)
+
+### G-850 Schody: stopnice ciemniejsze od granitu na ortofoto
+- Ważność: S3 · Zasięg: wszystkie schody miasta, najbardziej Plac Zamkowy
+- Opis: Stopnica #77736c (do trawy gry 1,39), podstopień #4f4b46 (0,91), z daleka ok. 1,23; ortofoto bieg główny Placu Zamkowego 1,67 (2025-04) / 1,92 (2024-06), plac obok to samo; paleta square 1,7. Oczekiwane: stopnica ≈ square (luminancja ok. 141), podstopień ciemniejszy tylko cieniowaniem. Proponowana kontrola steps-albedo-drift (baza 1). Zgłoszenie użytkownika 15.11: jasny granit na zdjęciu
+- Status: naprawione (30.12, 2214 scalony); wcześniej: w PR #2214; wcześniej: w naprawie (fix/schody-jasne); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/npr (toon-city.ts), steps-plan
+
+### G-2253 Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
+- Ważność: S3 · Zasięg: Grodzka, Rynek, Rybna, Krakowskie Przedmieście, tylko ?look=elewacje
+- Opis: Reguła P3a-3 mówi: na zabytkach stan ściany 0, bez wyjątków. Znacznik zabytku w danych mapy ma tylko część domów, a ok. 70 innych ma adres w rejestrze NID (dopasowanie skryptem autora #2194, przybliżone). Rynek 8 i Archidiakońska 3 są już poprawione w #2194. Naprawa: kurator potwierdza listę adresów, znacznik trafia do danych, test listy. Dwa domy do sprawdzenia: w66286367 (kamienica cukierników) i w66335142 (Dom Słów).
+- Status: naprawione (29.12, 2212 scalony); wcześniej: w PR #2212; wcześniej: w naprawie (29.12); wcześniej: zgłoszone
+- Pakiet właściciela: map + engine
+
+### G-2225 Pościg Tessen nie widzi zaparkowanych aut
+- Ważność: S3 · Zasięg: auta korporacji w pościgu; radiowóz ma omijanie od #2165 i #2175
+- Opis: Omijanie stojących aut dostał tylko radiowóz. Zgłoszone przez autora paczki radiowozu 28.12, bez pomiaru.
+- Status: naprawione (29.12, 2209 scalony); wcześniej: w PR #2209; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2265 Wnętrze Alchemii powstaje w jednej klatce, ok. 400 ms
+- Ważność: S3 · Zasięg: przejazd obok Alchemii; najdłuższa klatka jazdy
+- Opis: Pomiar autora #2201 (bez karty, 3 pary): alchemia-view.ts:164, build, ok. 400 ms w profilu. Najdłuższa klatka jazdy 507 ms, w tym odśmiecanie. Naprawa: budowa po kawałku na klatkę albo wcześniej, z daleka. Wydzielone z G-2249.
+- Status: naprawione (29.12, 2210 scalony); wcześniej: w PR #2210; wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2267 Testowy fetch zostaje w procesie dla następnych plików testów
+- Ważność: S4 · Zasięg: packages/engine/test, tylko CI, zależnie od kolejności plików
+- Opis: Dwa przebiegi CI #2201 (52583939038, 52589047478): serveModels z innego pliku działa w fpp-sight-clear, cover-boots i forearm-rings mimo vi.unstubAllGlobals w free-engines.ts i mimo przywracania fetch przed plikiem. U mnie grupa 4 (76 plików silnika, 3 procesy) zielona, podmiany nie widać. Skutek zdjęty w #2201 (adresy data: czytane wprost). Sprawca nieznany: szukać w dzienniku CI linii [game-models] … reads its models through the fetch … left.
+- Status: naprawione (29.12, 2205 scalony); wcześniej: w PR #2205 (przyczyna: vitest related uruchamiał pliki setup tylko przed pierwszym plikiem procesu); wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine (testy)
+- Bieg CI #2201 po poprawce: podmianę zostawiają backpack-fit, shadow-figure-reach i lying-jump, czyli pliki, które same nie wołają vi.unstubAllGlobals i liczą na afterAll z free-engines.ts. U mnie to samo sześć plików z poleceniem CI sprząta poprawnie.
+
 ### G-2041 Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
 - Ważność: S4 · Zasięg: menu, pamięć karty graficznej
 - Opis: Znalezione w próbie KTX2: scena i podgląd w menu wczytują osobne tekstury Seki; 33,3 MiB dziś, 8,3 MiB z KTX2.

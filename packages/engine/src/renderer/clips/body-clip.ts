@@ -30,3 +30,14 @@ export interface BodyClip {
    */
   readonly grip?: readonly number[];
 }
+
+/** Every bone's turn of a body clip (G-2252), read by `full-clip.ts`. */
+export interface FullClip {
+  readonly frames: number;
+  /** Per frame the turns of `FULL_BONES` in the chest's frame (`BodyClip.chest`), four bytes each, base64. */
+  readonly turns: string;
+  /** Per frame how high the left and the right foot's lowest points are over the ground, in thousandths of a leg. */
+  readonly low: readonly number[];
+  /** Per frame how much of the weight the left and the right hand carry on the ground (0..100). */
+  readonly holds?: readonly number[];
+}

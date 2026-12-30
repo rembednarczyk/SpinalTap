@@ -1,3 +1,5 @@
+// @ts-expect-error The engine is typed for the browser; the test reads the packed files off disk.
+import { readFileSync } from "node:fs";
 import { MAP_CHUNKS, rawHeight } from "@seki/sim";
 import { type LublinBuildingData, buildingView, keptWalls, wallStateAt } from "@seki/sim/lublin";
 import { describe, expect, it } from "vitest";
@@ -42,7 +44,27 @@ describe("the state of a house", () => {
     const kept = all.filter(({ b, f }) => keptWalls(b) || f.b.use === "church");
     expect(kept.length).toBeGreaterThan(150);
     expect(kept.filter(({ f }) => townState(f) !== 0).map(({ b }) => b.id)).toEqual([]);
-    for (const id of ["r18246399", "w66293636"]) expect(marked(kept.find(({ b }) => b.id === id)!.f).at, id).toEqual([]);
+  });
+
+  it("is 0 on every wall of the houses of the register of monuments, and the other houses keep theirs (G-2253)", () => {
+    const register = JSON.parse(readFileSync(new URL("../../../data/nid/register.json", import.meta.url), "utf8")) as Record<"houses" | "doubtful", { id: string; entry?: string; address: string }[]>;
+    const by = new Map(all.map((h) => [h.b.id, h]));
+    expect(register.houses.length).toBeGreaterThan(100);
+    for (const { id, entry, address } of register.houses) {
+      const f = by.get(id)?.f;
+      expect(f && [townState(f), marked(f).at.length], `${entry} ${address} ${id}`).toEqual([0, 0]);
+    }
+    // Not theirs: the confectioners' tenement (Rynek 20) and the House of Words, of no entry; and
+    // the neighbours of the Lubomelskis' tenement and of Lubartowska 27 in no list wear as their district does.
+    for (const id of ["w66286367", "w66335142"]) {
+      expect(register.doubtful.map((d) => d.id), id).toContain(id);
+      expect(townState(by.get(id)!.f), id).toBeGreaterThan(0);
+    }
+    const ids = new Set(register.houses.map((h) => h.id));
+    const plain = all.filter(({ b, f }) => !ids.has(b.id) && !keptWalls(b) && !f.b.remembrance?.length && !f.style.tower && !f.style.freeTower && !f.b.lifted);
+    const middle = (f: FacadeFrame) => { const c = centroid(f.b.ring); return wallStateAt(c.x, c.z); };
+    expect(plain.length).toBeGreaterThan(700);
+    expect(plain.filter(({ f }) => Math.abs(townState(f) - middle(f)) > 0.2501).map(({ b }) => b.id)).toEqual([]);
   });
 
   it("is 0 on a public house as high as a tower, which the frame tells by its height", () => {
@@ -57,6 +79,12 @@ describe("the state of a house", () => {
     const state = wallStateAt(c.x, c.z);
     const of = (look: number) => townState(withB(HOUSE, { look }));
     expect([of(0), of(255 << 9), of(0x1ff), of(256 << 9)]).toEqual([expect.closeTo(state - 0.25, 9), expect.closeTo(state + 0.25, 9), of(0), of(0)]);
+    // At its middle and not at a corner of it: the house by a border whose first corner has the most of another state.
+    const corner = (f: FacadeFrame) => { const m = centroid(f.b.ring); const p = f.b.ring[0]!; return Math.abs(wallStateAt(m.x, m.z) - wallStateAt(p.x, p.z)); };
+    const across = all.filter(({ f }) => townState(f) > 0).reduce((p, h) => (corner(h.f) > corner(p.f) ? h : p)).f;
+    const m = centroid(across.b.ring);
+    expect(corner(across)).toBeGreaterThan(0.2);
+    expect(townState(withB(across, { look: 0 }))).toBeCloseTo(wallStateAt(m.x, m.z) - 0.25, 9);
     // Off the map there is no district, whatever its look.
     expect(townState(withB(HOUSE, { ring: HOUSE.b.ring.map((p) => ({ x: p.x + 90000, z: p.z })), look: 255 << 9 }))).toBe(0);
     // No less than 0 and no more than 2 anywhere, and most houses have some.
@@ -86,6 +114,7 @@ describe("the state of a house", () => {
 });
 
 describe("the marks on the walls", () => {
+  const LONG = HOUSE.walls.reduce((p, w) => (w.length > p.length ? w : p));
   it("say how long the wall is and at which end its pipe runs, on its paint alone", () => {
     const { sink, at, codes } = marked(HOUSE);
     expect(at.length).toBeGreaterThan(20);
@@ -105,10 +134,20 @@ describe("the marks on the walls", () => {
     expect(codes.some((c) => c % 3 !== 1)).toBe(true);
   });
 
+  it("say how many storeys it has, one a twentieth short of whole among them", () => {
+    const floors = (whole: number) => {
+      const f = { ...HOUSE, eave: HOUSE.b.base + HOUSE.ground + whole * HOUSE.storey };
+      const sink = new MeshSink();
+      sink.quad([[0, 5], [1, 5], [1, 6], [0, 6]].map(([u, y]) => ({ x: LONG.a.x + ((LONG.b.x - LONG.a.x) * (1 + u!)) / LONG.length, y: y!, z: LONG.a.z + ((LONG.b.z - LONG.a.z) * (1 + u!)) / LONG.length })) as never, { x: LONG.nx, y: 0, z: LONG.nz }, hexColor(f.style.plaster));
+      townWalls(sink, 0, 4, f);
+      return [0, 1, 2, 3, 4].find((n) => Math.abs(sink.colors[3]! - townAlpha(townState(f), "plaster", n)) < 1e-9);
+    };
+    expect([2, 2.94, 2.96, 3, 3.04].map(floors)).toEqual([2, 2, 3, 3, 3]);
+  });
+
   it("say the end of a pipe on a wall without windows too", () => {
-    const long = HOUSE.walls.reduce((p, w) => (w.length > p.length ? w : p));
-    const w = { ...long, bay: 0 };
-    const f = { ...HOUSE, walls: HOUSE.walls.map((v) => (v === long ? w : v)) };
+    const w = { ...LONG, bay: 0 };
+    const f = { ...HOUSE, walls: HOUSE.walls.map((v) => (v === LONG ? w : v)) };
     expect(marked(f, [{ wall: w, u: 0.25 }]).codes).toContain(2);
     expect(marked(f, [{ wall: w, u: w.length - 0.25 }]).codes).toContain(3);
   });
@@ -123,7 +162,6 @@ describe("the marks on the walls", () => {
     townWalls(sink, 0, 4, f, o.pipes ?? []);
     return [0, 1, 2, 3].map((i) => sink.uvs2[2 * i + 1]! / WORN_MARK);
   };
-  const LONG = HOUSE.walls.reduce((p, w) => (w.length > p.length ? w : p));
   /** The house with its longest wall so many bays long. */
   const baysLong = (bays: number) => { const w = { ...LONG, bay: LONG.length / bays }; return { w, f: { ...HOUSE, walls: HOUSE.walls.map((v) => (v === LONG ? w : v)) } }; };
 
@@ -169,6 +207,16 @@ describe("the marks on the walls", () => {
     const brick = all.filter(({ b }) => b.material !== undefined);
     expect(brick.length).toBeGreaterThan(3);
     for (const { b, f } of brick) expect(f.b.mapped?.material, b.id).toBe(b.material);
+  });
+
+  it("are looked for on the plaster of the colour the map gives a house", () => {
+    const coloured = all.filter(({ b, f }) => b.colour !== undefined && b.material === undefined && f.style.wallDetail === "plaster");
+    expect(coloured.length).toBeGreaterThan(3);
+    for (const { b, f } of coloured) expect(f.b.mapped?.wallColour, b.id).toBe(b.colour);
+    const of = (wallColour: string) => hexColor(facadeFrame({ ...HOUSE.b, mapped: { wallColour } }, () => null).style.plaster);
+    const [red, green] = [of("#c04030"), of("#40a050")];
+    expect(red[0]).toBeGreaterThan(red[1]! * 1.1);
+    expect(green[1]).toBeGreaterThan(green[0]);
   });
 
   it("are on the top of the plinth from state 1 on", () => {
