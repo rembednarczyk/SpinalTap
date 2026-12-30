@@ -33,6 +33,8 @@ export interface WholeTerrain {
   readonly ways: ReadonlyMap<string, WayRamp | null>;
   /** By chunk, its grid laid with the steep ways, before the decks and the seams. */
   readonly shaped: ReadonlyMap<string, TerrainGrid>;
+  /** By chunk, its grid with the decks and the seams too, as `chunkTerrain` gives it. */
+  readonly stitched: ReadonlyMap<string, TerrainGrid>;
   /** By chunk, its grid as the game has it. */
   readonly terrain: ReadonlyMap<string, TerrainGrid>;
 }
@@ -68,7 +70,7 @@ export const wholeTerrain = (): WholeTerrain => {
   const shaped = new Map([...laid].map(([id, g]) => [id, shapeWays(flightGrid(g, waySegments(laidWays)), laidWays)]));
   const stitched = stitchSeams(MAP_CHUNKS, underDecks(MAP_CHUNKS, shaped));
   // The castle's stairs in cells of their own, over the rest (G-849).
-  return { decks, abutments, ways, shaped, terrain: new Map([...stitched].map(([id, g]) => [id, fineUnder(g, CASTLE_RAMPS)])) };
+  return { decks, abutments, ways, shaped, stitched, terrain: new Map([...stitched].map(([id, g]) => [id, fineUnder(g, CASTLE_RAMPS)])) };
 };
 
 /** The table from the whole map's pass: the points the decks and the seams move are those its grids differ at from the shaped ones. */
