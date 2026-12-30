@@ -1,5 +1,5 @@
-- fix/dostawcze-bryly: 4ce7f9b640f930059745200ed84feca21991d17e, worktree dostawcze, odtworzenie: git fetch <plik> fix/dostawcze-bryly:fix/dostawcze-bryly
+- fix/dostawcze-bryly: a35ccb6858cf454eaa098f31a4aec6905d78e41e, worktree dostawcze, odtworzenie: git fetch <plik> fix/dostawcze-bryly:fix/dostawcze-bryly
 - feat/pelny-ruch-obsady: c6b67a7a89e71bcbc6568fd53c6ba203e7285a3a, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
-- fix/podesty: 38a3eb1bde6be410f0c31c3cde02a382a794e961, worktree podesty, odtworzenie: git fetch <plik> fix/podesty:fix/podesty
+- fix/podesty: 8810bec28e2cae08b545753e5780277ac9036218, worktree podesty, odtworzenie: git fetch <plik> fix/podesty:fix/podesty
 - feat/adr0132-e8s-seki: 28357709fcf1aaec2ad57a94d76b8f554515b531, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
-- feat/adr0143-p3a3-zdobienia: 8b7885f58684d1a2695b0917469f2f681ea84197, worktree zdobienia, odtworzenie: git fetch <plik> feat/adr0143-p3a3-zdobienia:feat/adr0143-p3a3-zdobienia
+- feat/adr0143-p3a3-zdobienia: a8c756ce017546863d3ffda074fd1fae9ac01b27, worktree zdobienia, odtworzenie: git fetch <plik> feat/adr0143-p3a3-zdobienia:feat/adr0143-p3a3-zdobienia

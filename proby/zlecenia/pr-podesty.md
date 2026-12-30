@@ -18,4 +18,4 @@
 `ground-cut.test.ts`, `podzamcze-1-0`: `12 06dee386` → `12 326cd7b0`. Cięć jest tyle samo. Trójkąty różnią się tylko w komórkach schodów, a tuż obok nich zmieniły się same normalne.
 
 **Znane**
-Na zboczu poprzecznym bieg stoi na osi pasa, więc jego wyższy bok wchodzi w ziemię (najgorsze z naprawionych: ok. 1/3 stopni). Tak samo leżą biegi, których ta zmiana nie rusza. Osobne zgłoszenie.
+Na zboczu poprzecznym bieg stoi na osi pasa, więc jego wyższy bok wchodzi w ziemię (przy dwóch najgorszych z poprawionych ponad 1/3 powierzchni stopni). Tak samo leżą biegi, których ta zmiana nie rusza. Osobne zgłoszenie.

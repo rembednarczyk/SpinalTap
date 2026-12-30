@@ -1,0 +1,7 @@
+{"opis":"kontrola podestów","testy":["packages/engine/test/steps-norm.test.ts"],"mutacje":[
+{"nazwa":"podesty zawsze, gdy bieg za wysoko, choćby gorsze","plik":"packages/engine/src/renderer/mapcity/steps-flight.ts","tekst":"if (one && (!split || one.off <= split.off)) return one;","zamiana":"if (one && !split) return one;","oczekiwanie":"pada"},
+{"nazwa":"bieg za wysoko bez podestów","plik":"packages/engine/src/renderer/mapcity/steps-flight.ts","tekst":"if (one && (!split || one.off <= split.off)) return one;","zamiana":"if (one) return one;","oczekiwanie":"pada"},
+{"nazwa":"drobna komórka czytana w sąsiedniej","plik":"packages/core/src/world/city-geo.ts","tekst":"grid.fine?.cells.get(r0 * (grid.cols - 1) + c0)","zamiana":"grid.fine?.cells.get(r0 * grid.cols + c0)","oczekiwanie":"pada","testy":["packages/core/test/terrain-fine.test.ts","packages/sim/test/castle-stairs.test.ts"]},
+{"nazwa":"drobna komórka rysowana o wiersz dalej","plik":"packages/engine/src/renderer/mapcity/ground-plan.ts","tekst":"planFineCell(sink, grid, i / sub, j / sub, h, normal, TERRAIN, meta)","zamiana":"planFineCell(sink, grid, i / sub, j / sub + 1, h, normal, TERRAIN, meta)","oczekiwanie":"pada","testy":["packages/engine/test/terrain-fine.test.ts"]},
+{"nazwa":"skan: próg na całym biegu bez ziemi","plik":"tools/glitch-scan/test/steps-osm.ts","tekst":"if (!onMap(p) || !pointInRingEvenOdd(p.x, p.z, band.ring)) continue;","zamiana":"if (!pointInRingEvenOdd(p.x, p.z, band.ring)) continue;","oczekiwanie":"pada","testy":["tools/glitch-scan/test/steps-over-ground.test.ts"]}
+]}
