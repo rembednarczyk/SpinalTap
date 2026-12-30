@@ -1,0 +1,52 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/p3a3c-nowe.json",
+ "ref": "HEAD",
+ "sha": "0038649e22d32740cdecf8047097497f6456166d",
+ "baseline": {
+  "files": 1,
+  "tests": 4,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "cokół: dalej od osi drzwi",
+   "file": "packages/sim/src/content/interiors.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/clinic-portal.test.ts"
+   ],
+   "key": "ea29e8d390f68fd4"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "nowe",
+  "mutacje": [
+   {
+    "nazwa": "cokół: dalej od osi drzwi",
+    "plik": "packages/sim/src/content/interiors.ts",
+    "tekst": "const PEDESTAL = { off: 1.055, half: 0.25, front: -6.68 } as const;",
+    "zamiana": "const PEDESTAL = { off: 1.4, half: 0.25, front: -6.68 } as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/clinic-portal.test.ts"
+    ]
+   }
+  ]
+ }
+}
