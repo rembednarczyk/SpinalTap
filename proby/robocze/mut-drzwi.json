@@ -1,0 +1,8 @@
+{"opis":"podłączenie drzwi i szyldu kliniki","testy":["packages/engine/test/clinic-door-wiring.test.ts"],"mutacje":[
+{"nazwa":"szyby bez pokoju","plik":"packages/engine/src/npr/toon-shader.ts","tekst":"${PANES_MAIN_GLSL}${DOOR_PANES_MAIN_GLSL}","zamiana":"${PANES_MAIN_GLSL}","oczekiwanie":"pada"},
+{"nazwa":"nowe drzwi nigdy","plik":"packages/engine/src/renderer/prop-views.ts","tekst":"materials.cityLook.facades && isClinicDoor(view, at)","zamiana":"false && isClinicDoor(view, at)","oczekiwanie":"pada"},
+{"nazwa":"nowe drzwi zawsze","plik":"packages/engine/src/renderer/prop-views.ts","tekst":"materials.cityLook.facades && isClinicDoor(view, at)","zamiana":"isClinicDoor(view, at)","oczekiwanie":"pada"},
+{"nazwa":"szyld przesunięty zawsze","plik":"packages/engine/src/renderer/prop-views.ts","tekst":"this.deps.materials.cityLook.facades && isClinicSign(view)","zamiana":"isClinicSign(view)","oczekiwanie":"pada"},
+{"nazwa":"skrzydła nie jadą","plik":"packages/engine/src/renderer/clinic-door.ts","tekst":"  m.parent = root;","zamiana":"  m.position.copyFrom(at);","oczekiwanie":"pada"},
+{"nazwa":"obręcz kanciasta","plik":"packages/engine/src/renderer/mapcity/superstructure/frame.ts","tekst":"return this.piece === \"hoop\" ? { round: round(i) } : undefined;","zamiana":"return undefined;","oczekiwanie":"pada"}
+]}

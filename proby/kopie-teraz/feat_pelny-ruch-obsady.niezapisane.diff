@@ -1,0 +1,211 @@
+diff --git a/tools/animations/src/porownaj/film/film.ts b/tools/animations/src/porownaj/film/film.ts
+index 1d4336fe3..52395251e 100644
+--- a/tools/animations/src/porownaj/film/film.ts
++++ b/tools/animations/src/porownaj/film/film.ts
+@@ -4,6 +4,7 @@
+  *   node tools/animations/src/porownaj/film/film.ts <katalog z Mixamo> <katalog klatek> --kolumna dzis|nowe|oryginal --ujecia 0,1
+  *   node tools/animations/src/porownaj/film/film.ts <katalog z Mixamo> <katalog klatek> --out film.mp4 [--ark ark.png]
+  *
++ * The cast's (`--obsada`) is two columns, and its camera is told from where the joints are in both: `--obrys` with each column first.
+  * The first takes the pictures, a column at a time; the original follows the marks the new one leaves (`znaki.json`), so it is the last.
+  */
+ import { spawnSync } from "node:child_process";
+@@ -13,10 +14,10 @@ import { parseArgs } from "node:util";
+ import { chromium } from "@playwright/test";
+ import { PUBLIC, builtPage, serve } from "../../../../character-preview/src/site.ts";
+ import type {} from "./page/main.ts";
+-import { CAST_SHOTS, GOING, type Mark, SHOTS as HERS, picturesOf } from "./shots.ts";
++import { CAST_SHOTS, CAST_SIZE, GOING, type Mark, type Round, SHOTS as HERS, framed, picturesOf } from "./shots.ts";
+ import { xBot } from "./xbot.ts";
+ 
+-const { values, positionals } = parseArgs({ allowPositionals: true, options: { kolumna: { type: "string" }, ujecia: { type: "string" }, out: { type: "string" }, ark: { type: "string" }, jakosc: { type: "string", default: "high" }, obsada: { type: "boolean", default: false } } });
++const { values, positionals } = parseArgs({ allowPositionals: true, options: { kolumna: { type: "string" }, ujecia: { type: "string" }, out: { type: "string" }, ark: { type: "string" }, jakosc: { type: "string", default: "high" }, obsada: { type: "boolean", default: false }, obrys: { type: "boolean", default: false } } });
+ const [mixamo, folder] = positionals.map((p) => resolve(p)) as [string, string];
+ if (!mixamo || !folder) throw new Error("Użycie: film.ts <katalog z Mixamo> <katalog klatek> --kolumna dzis|nowe|oryginal [--ujecia 0,1] albo --out film.mp4 [--ark ark.png]");
+ /** The cast's film has no original beside it: the clips are the heroine's, looked over already. */
+@@ -28,6 +29,11 @@ const save = (dir: string, pictures: readonly string[]): void => {
+   mkdirSync(dir, { recursive: true });
+   pictures.forEach((url, i) => writeFileSync(join(dir, `${String(i).padStart(4, "0")}.jpg`), Buffer.from(url.slice(url.indexOf(",") + 1), "base64")));
+ };
++/** The shot with the camera that has the whole of the figure in both columns. */
++const whole = (n: number): (typeof SHOTS)[number] => {
++  if (!values.obsada) return SHOTS[n]!;
++  return framed(SHOTS[n]!, COLUMNS.flatMap(([c]) => JSON.parse(readFileSync(join(dirOf(n, c), "obrys.json"), "utf8")) as Round[]), CAST_SIZE);
++};
+ const asked = values.ujecia ? values.ujecia.split(",").map(Number) : [...SHOTS.keys()].filter((n) => values.obsada || n < GOING);
+ 
+ const shoot = async (column: string): Promise<void> => {
+@@ -40,7 +46,7 @@ const shoot = async (column: string): Promise<void> => {
+     const page = await browser.newPage({ viewport: { width: 800, height: 760 } });
+     page.on("pageerror", (e) => console.error(`błąd strony: ${e.message}`));
+     page.on("console", (m) => m.type() === "error" && console.error(m.text().slice(0, 300)));
+-    await page.goto(`${server.url}/?quality=${values.jakosc}${column === "dzis" ? "&ruch=dawny" : ""}`);
++    await page.goto(`${server.url}/?quality=${values.jakosc}${column === "dzis" ? "&ruch=dawny" : ""}${values.obsada ? "&obsada" : ""}`);
+     await page.waitForFunction(() => window.ruch !== undefined, null, { timeout: 90_000 });
+     const url = (i: number): string => `${server.url}/plik/${i}/x.fbx`;
+     const manifestText = readFileSync(join(PUBLIC, "models/manifest.json"), "utf8").replace(/"url": ?"/g, `"url": "${server.url}/gra/models/`);
+@@ -52,8 +58,12 @@ const shoot = async (column: string): Promise<void> => {
+       if (column === "oryginal") {
+         const marks = JSON.parse(readFileSync(join(dirOf(n, "nowe"), "znaki.json"), "utf8")) as (Mark | null)[];
+         save(dirOf(n, column), await page.evaluate(([s, m]) => window.ruch!.shootOriginal(s, m), [shot, marks] as const));
++      } else if (values.obrys) {
++        const { joints } = await page.evaluate((s) => window.ruch!.shoot(s, true), shot);
++        mkdirSync(dirOf(n, column), { recursive: true });
++        writeFileSync(join(dirOf(n, column), "obrys.json"), JSON.stringify(joints.map((j) => j.map((v) => Math.round(v * 1000) / 1000))));
+       } else {
+-        const { pictures, marks } = await page.evaluate((s) => window.ruch!.shoot(s), shot);
++        const { pictures, marks } = await page.evaluate((s) => window.ruch!.shoot(s), whole(n));
+         save(dirOf(n, column), pictures);
+         writeFileSync(join(dirOf(n, column), "znaki.json"), JSON.stringify(marks));
+       }
+@@ -80,8 +90,8 @@ const cut = (out: string): void => {
+ /** A strip a shot: its pictures at even times, the three columns one under another, all shots down one sheet. */
+ const sheet = (out: string, chosen: readonly number[], times: number): void => {
+   const inputs = chosen.flatMap((n) => COLUMNS.flatMap(([c]) => Array.from({ length: times }, (_, i) => ["-i", join(dirOf(n, c), `${String(Math.round(((i + 0.5) / times) * (picturesOf(SHOTS[n]!) - 1))).padStart(4, "0")}.jpg`)]).flat()));
+-  // The cast is of all heights: nearly the whole picture, heads and all.
+-  const [w, h] = [Math.floor(1600 / times), Math.floor((1600 / times) * (values.obsada ? 1.6 : 1.05))];
++  // The cast's camera has the whole figure and little more: all of the picture.
++  const [w, h] = [Math.floor(1600 / times), Math.floor((1600 / times) * (values.obsada ? CAST_SIZE.height / CAST_SIZE.width : 1.05))];
+   const cells = chosen.flatMap((n, k) => COLUMNS.flatMap(([, name], c) => Array.from({ length: times }, (_, i) => `[${(k * N + c) * times + i}:v]scale=${w}:-1,crop=${w}:${h}:0:(ih-${h})*0.6${i === 0 ? `,${label(`${name}${c === 0 ? `: ${SHOTS[n]!.name}` : ""}`, "4", "4", 13)}` : ""}[c${(k * N + c) * times + i}]`)));
+   const all = cells.length;
+   ffmpeg([...inputs, "-filter_complex", `${cells.join(";")};${Array.from({ length: all }, (_, i) => `[c${i}]`).join("")}xstack=inputs=${all}:layout=${Array.from({ length: all }, (_, i) => `${(i % times) * w}_${Math.floor(i / times) * h}`).join("|")}[out]`, "-map", "[out]", "-frames:v", "1", resolve(out)]);
+@@ -89,4 +99,4 @@ const sheet = (out: string, chosen: readonly number[], times: number): void => {
+ 
+ if (values.kolumna) await shoot(values.kolumna);
+ if (values.out) cut(values.out);
+-if (values.ark) sheet(values.ark, asked, values.obsada ? 12 : 8);
++if (values.ark) sheet(values.ark, asked, 8);
+diff --git a/tools/animations/src/porownaj/film/page/main.ts b/tools/animations/src/porownaj/film/page/main.ts
+index 646847960..2c5b8c50d 100644
+--- a/tools/animations/src/porownaj/film/page/main.ts
++++ b/tools/animations/src/porownaj/film/page/main.ts
+@@ -15,14 +15,15 @@ import { sampleBody } from "../../../../../../packages/engine/src/renderer/clips
+ import { GOES, type Go } from "../../przejscia.ts";
+ import { FISTS, TAKES, UNARMED } from "../../takes.ts";
+ import type { Skin } from "../xbot.ts";
+-import { type Mark, type Place, SIZE, type Shot, picturesOf } from "../shots.ts";
++import { CAST_SIZE, type Mark, type Place, type Round, SIZE as HERS, type Shot, picturesOf } from "../shots.ts";
+ 
+ let random = 1;
+ Math.random = () => ((random = (Math.imul(random, 1664525) + 1013904223) >>> 0) / 4294967296);
++const params = new URLSearchParams(location.search);
++const SIZE = params.has("obsada") ? CAST_SIZE : HERS;
+ const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
+ canvas.style.width = `${SIZE.width}px`;
+ canvas.style.height = `${SIZE.height}px`;
+-const params = new URLSearchParams(location.search);
+ const nap = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+ const patiently = async (what: string, ready: () => boolean): Promise<void> => {
+   for (let i = 0; !ready(); i++) {
+@@ -35,6 +36,9 @@ const patiently = async (what: string, ready: () => boolean): Promise<void> => {
+ const viewOf = (who?: string): ViewDescriptor =>
+   (!who ? { kind: "heroine" } : who === "ganger" || who === "corpo" ? { kind: "enemy", preset: who, look: 5 } : who.startsWith("look") ? { kind: "npc", preset: "civilian", look: Number(who.slice(4)), body: Number(who.slice(4)) % 2 ? "man" : "woman" } : { kind: "npc", preset: "civilian", cast: who }) as ViewDescriptor;
+ 
++/** How far the body goes round a joint (m): the skull with its hair round the head's, the palm, the boot and the clothes round the rest. */
++const roundOf = (joint: string): number => (joint.endsWith("C_Head") ? 0.3 : 0.12);
++
+ const game = async (models: object) => {
+   const stage = new Stage(canvas, { reference: false, quality: (params.get("quality") ?? "high") as "high" });
+   const renderer = new BabylonRenderer(stage, { world: [], farCity: false, fogScale: 0.35, cityKit: null, cityProps: null, detailTextures: null, fullMotion: params.get("ruch") !== "dawny" });
+@@ -47,8 +51,8 @@ const game = async (models: object) => {
+   renderer.playEffect({ kind: "time-of-day", daylight: 1, hour: 13 });
+   const rigOf = (id: number): CharacterRig => (renderer as unknown as { characters: { rigOf(id: EntityId): CharacterRig } }).characters.rigOf(id as EntityId);
+   let id = 0;
+-  /** Pictures of a shot from its first, and where the original is at each. */
+-  return async (shot: Shot): Promise<{ readonly pictures: string[]; readonly marks: (Mark | null)[] }> => {
++  /** Pictures of a shot from its first, and where the original is at each; `outline`: no pictures, but where the joints are at each. */
++  return async (shot: Shot, outline = false): Promise<{ readonly pictures: string[]; readonly marks: (Mark | null)[]; readonly joints: Round[] }> => {
+     const take: Go = [...TAKES, ...GOES].find((x) => x.name === shot.take)!;
+     if (id > 0) renderer.despawn(id, "unloaded");
+     id++;
+@@ -77,12 +81,24 @@ const game = async (models: object) => {
+     const dt = 1 / 30 / shot.slow;
+     for (let t = dt; t < shot.from; t += dt) step(t, dt);
+     aim();
+-    stage.scene.render();
+-    await patiently("shadery", () => stage.scene.isReady());
+-    const [pictures, marks]: [string[], (Mark | null)[]] = [[], []];
++    if (!outline) {
++      stage.scene.render();
++      await patiently("shadery", () => stage.scene.isReady());
++    }
++    const [pictures, marks, joints]: [string[], (Mark | null)[], Round[]] = [[], [], []];
++    const bones = outline ? rig.root.getDescendants(false) : [];
+     for (let i = 0; i < picturesOf(shot); i++) {
+       const t = shot.from + i * dt;
+       step(t, dt);
++      if (outline) {
++        rig.root.computeWorldMatrix(true);
++        // Parents come before their children, so each is told from this moment's.
++        for (const n of bones) {
++          const at = n.computeWorldMatrix(true).getTranslation();
++          if (/-m-J_/.test(n.name)) joints.push([at.x, at.y, at.z - z, roundOf(n.name)]);
++        }
++        continue;
++      }
+       aim();
+       stage.scene.render();
+       pictures.push(canvas.toDataURL("image/jpeg", 0.92));
+@@ -96,7 +112,7 @@ const game = async (models: object) => {
+       const hips = stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_C_Hips`)!.computeWorldMatrix(true).getTranslation();
+       marks.push({ clip: s.clip, t: s.t, yaw: 2 * Math.atan2(turned.y, turned.w), x: hips.x, z: hips.z - z });
+     }
+-    return { pictures, marks };
++    return { pictures, marks, joints };
+   };
+ };
+ 
+@@ -181,7 +197,7 @@ const api = {
+   async loadOriginal(...files: Parameters<typeof original>): Promise<void> {
+     show = await original(...files);
+   },
+-  shoot: (shot: Shot) => play!(shot),
++  shoot: (shot: Shot, outline?: boolean) => play!(shot, outline),
+   shootOriginal: (shot: Shot, marks: readonly (Mark | null)[]): string[] => show!(shot, marks),
+ };
+ export type Ruch = typeof api;
+diff --git a/tools/animations/src/porownaj/film/shots.ts b/tools/animations/src/porownaj/film/shots.ts
+index 9bc6cd662..c0e46c215 100644
+--- a/tools/animations/src/porownaj/film/shots.ts
++++ b/tools/animations/src/porownaj/film/shots.ts
+@@ -13,6 +13,8 @@ export interface Shot {
+   readonly camera: { readonly from: Place; readonly to: Place; readonly fov: number };
+ }
+ export const SIZE = { width: 424, height: 720 } as const;
++/** Two columns fill the picture (`--obsada`). */
++export const CAST_SIZE = { width: 640, height: 720 } as const;
+ 
+ const whole = (from: Place, to: Place = [0, 0.85, 0], fov = 0.62): Shot["camera"] => ({ from, to, fov });
+ const [SIDE, BACK] = [whole([3.6, 1.1, 0]), whole([0, 1.2, -3.6])];
+@@ -52,6 +54,31 @@ export const CAST_SHOTS: readonly Shot[] = [
+   ...of("corpo", "policjant", [WALK, RUN_BACK, GETS_UP]),
+ ];
+ 
++/** A joint of the figure at a picture, from the figure's place, and how far the body goes round it (m). */
++export type Round = readonly [x: number, y: number, z: number, r: number];
++/** How much of the picture's half the figure fills at most, across and up: the captions are over and under it. */
++const FILLS = [0.92, 0.82] as const;
++const dot = (a: Place, b: Place): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
++const unit = (a: Place): Place => a.map((v) => v / Math.hypot(...a)) as unknown as Place;
++const cross = (a: Place, b: Place): Place => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
++/** The shot's camera, looking the way it does, as near as has all of the joints in the picture: those of both columns, so the two are seen from one place. */
++export const framed = (shot: Shot, joints: readonly Round[], size: { readonly width: number; readonly height: number }): Shot => {
++  const { from, to, fov } = shot.camera;
++  const ahead = unit([to[0] - from[0], to[1] - from[1], to[2] - from[2]]);
++  const right = unit(cross([0, 1, 0], ahead));
++  const up = cross(ahead, right);
++  const half = Math.tan(fov / 2);
++  // On each axis the eye is behind both of the lines that touch the joints at the picture's edges.
++  const [across, over] = ([[right, half * (size.width / size.height) * FILLS[0]], [up, half * FILLS[1]]] as const).map(([axis, t]) => {
++    const edge = (sign: 1 | -1): number => Math.max(...joints.map(([x, y, z, r]) => sign * dot([x, y, z], axis) - t * dot([x, y, z], ahead) + r * Math.hypot(1, t)));
++    const [a, b] = [edge(1), edge(-1)];
++    return { at: (a - b) / 2, back: -(a + b) / (2 * t) };
++  }) as [{ at: number; back: number }, { at: number; back: number }];
++  const back = Math.min(across.back, over.back);
++  const eye = [0, 1, 2].map((i) => right[i]! * across.at + up[i]! * over.at + ahead[i]! * back) as unknown as Place;
++  return { ...shot, camera: { from: eye, to: [eye[0] + ahead[0], eye[1] + ahead[1], eye[2] + ahead[2]], fov } };
++};
++
+ /** The first of the shots with no clip to stand beside: from one movement into another. */
+ export const GOING = 11;
+ export const picturesOf = (s: Shot): number => Math.round(s.seconds * 30 * s.slow);
