@@ -438,9 +438,9 @@ describe("any flight on a run of steps (G-840)", () => {
       const us = risersOf(sink, ring).map((q) => q.u).sort((a, b) => a - b);
       return us.slice(1).map((u, i) => u - us[i]!);
     };
-    const filled = onSlope(10, 0.13, 3.85);
+    const filled = onSlope(10, 0.125, 4);
     expect(filled.steps).toBe(10);
-    for (const s of treads(filled.sink, filled.ring)) expect(s).toBeCloseTo(0.385, 6);
+    for (const s of treads(filled.sink, filled.ring)) expect(s).toBeCloseTo(0.4, 6);
     // 0.24 m a tread, under the norm's stride, on a slope that starts gently: not where the ground rises past each level.
     const ring = [{ x: 0, z: 0 }, { x: 2.4, z: 0 }, { x: 2.4, z: 2 }, { x: 0, z: 2 }];
     const sink = new MeshSink();
