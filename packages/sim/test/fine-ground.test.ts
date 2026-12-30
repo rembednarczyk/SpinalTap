@@ -36,6 +36,9 @@ describe("the ground over a grid with finer heights in some cells (G-849)", () =
     expect(plan.rayStep).toBe(0.625);
     const plain = planOf([{ bounds, terrain: level, decks: undefined }]);
     expect([plain.maxHeight, plain.rayStep]).toEqual([0, 1]);
+    // The highest of all of it: a corner of the grid over its finer heights, in a chunk before a level one.
+    const peak = { ...raisedAt(6, 5), heights: level.heights.map((h, i) => (i === 0 ? 3 : h)) };
+    expect(planOf([peak, level].map((terrain) => ({ bounds, terrain, decks: undefined }))).maxHeight).toBe(3);
   });
 
   it("stops a ray where it first meets the raised part, from any side", () => {
