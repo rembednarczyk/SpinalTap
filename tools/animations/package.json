@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Mixamo locomotion clips (ADR-0090) turned into the legs' table of the engine: joint paths in place, per leg length, with each cycle's stride. The FBX files stay out of the repository.",
   "scripts": {
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p src/porownaj && tsc --noEmit -p src/porownaj/film"
   },
   "devDependencies": {
     "@types/three": "0.169.0",

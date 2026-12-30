@@ -7,7 +7,6 @@
 import { pointInRingEvenOdd } from "../../../packages/core/src";
 import type { TerrainEntries } from "../../../packages/engine/src/renderer/mapcity/terrain-index";
 import { osmStepCount } from "../../../packages/engine/src/renderer/mapcity/steps-osm";
-import { orientedBox } from "../../../packages/engine/src/renderer/mapcity/polygon";
 import { type MapEdgeAt, planSteps } from "../../../packages/engine/src/renderer/mapcity/steps-plan";
 import { MeshSink } from "../../../packages/engine/src/renderer/mesh-sink";
 import { WORLD_SCENERY } from "../../../packages/sim/src/content/world-map";
@@ -35,43 +34,23 @@ const SLIVER = 2e-3;
  * normals are its ramp's (G-840, so the line art draws no ink line on a riser), not its faces'.
  * A sliver the drape cuts at its grid has no direction of its own and goes by its normal `ny`.
  */
-const facesUp = (tri: readonly [P3, P3, P3], ny: number): boolean => {
-  const { n, area } = normalOf(tri);
-  return area < SLIVER ? Math.abs(ny) > 0.5 : Math.abs(n[1]) > 0.5 * area;
-};
-
-/** A triangle's own normal, by its corners, and that normal's length: twice its area. */
-const normalOf = ([a, b, c]: readonly [P3, P3, P3]): { readonly n: readonly [number, number, number]; readonly area: number } => {
+const facesUp = ([a, b, c]: readonly [P3, P3, P3], ny: number): boolean => {
   const [ux, uy, uz] = [b.x - a.x, b.y - a.y, b.z - a.z];
   const [vx, vy, vz] = [c.x - a.x, c.y - a.y, c.z - a.z];
   const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx] as const;
-  return { n, area: Math.hypot(n[0], n[1], n[2]) };
+  const area = Math.hypot(n[0], n[1], n[2]);
+  return area < SLIVER ? Math.abs(ny) > 0.5 : Math.abs(n[1]) > 0.5 * area;
 };
 
-/**
- * Whether a triangle that does not look up is a flight's side (G-847), not a riser: it looks across
- * the run (`ux`, `uz`), by its corners, a sliver by its normal `drawn`. A side reaches down to the
- * ground, as high as the flight stands over it: no step anyone climbs.
- */
-const isSide = (tri: readonly [P3, P3, P3], drawn: readonly [number, number, number], run: { readonly ux: number; readonly uz: number }): boolean => {
-  const own = normalOf(tri);
-  const n = own.area < SLIVER ? drawn : own.n;
-  return Math.abs(n[0] * run.ux + n[2] * run.uz) < Math.SQRT1_2 * Math.hypot(n[0], n[2]);
-};
-
-/** The triangles of the band `ring` drawn on the ground `h`: its treads and risers, not the flight's sides. */
+/** The triangles of the band `ring` drawn on the ground `h`. */
 export const stepFaces = (ring: readonly Pt[], h: (x: number, z: number) => number): StepFace[] => {
   const sink = new MeshSink();
   planSteps(sink, ring, h, mapEdgeAt, osmStepCount(ring));
   const at = (i: number): P3 => ({ x: sink.positions[i * 3]!, y: sink.positions[i * 3 + 1]!, z: sink.positions[i * 3 + 2]! });
   const out: StepFace[] = [];
-  const run = ring.length < 3 ? { ux: 1, uz: 0 } : orientedBox(ring);
   for (let t = 0; t + 2 < sink.indices.length; t += 3) {
     const [a, b, c] = [sink.indices[t]!, sink.indices[t + 1]!, sink.indices[t + 2]!];
-    const corners = [at(a), at(b), at(c)] as const;
-    const drawn = [sink.normals[a * 3]!, sink.normals[a * 3 + 1]!, sink.normals[a * 3 + 2]!] as const;
-    const up = facesUp(corners, drawn[1]);
-    if (up || !isSide(corners, drawn, run)) out.push({ corners, up });
+    out.push({ corners: [at(a), at(b), at(c)], up: facesUp([at(a), at(b), at(c)], sink.normals[a * 3 + 1]!) });
   }
   return out;
 };

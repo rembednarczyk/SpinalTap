@@ -5,7 +5,7 @@ import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, gapAhead,
 import { besideSpeed, goBy, takenBeside } from "../world/police-beside";
 import { KEEPS_ON, keepsLine } from "../world/police-one-way";
 import { overForSolids } from "../world/police-solids";
-import { backUp, sweepClear, turnShort } from "../world/police-turn";
+import { turnShort } from "../world/police-turn";
 import { overForParked, parkedAhead } from "../world/police-parked";
 import { gapRound, goRound, mayRound } from "../world/police-round";
 import { oneCall, rowPlace } from "../world/police-row";
@@ -136,11 +136,7 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   u.along = progressOn(u.path, car.pos.x, car.pos.z, u.along, undefined, undefined, tessenHunts(ctx.state.domain.heat) ? null : attitude(car.q).yaw);
   const round = obstacles(ctx, u.id);
   // Where its way turns back at a point somebody stands at it turns back sooner (G-2202).
-  if (!tessenHunts(ctx.state.domain.heat)) {
-    const way = turnShort(car, u.path, u.along, round, () => parkedAhead(ctx, car));
-    // The place it turns back at now may be behind it: it is there by its new way (G-2235).
-    if (way !== u.path) [u.path, u.along] = [way, progressOn(way, car.pos.x, car.pos.z, u.along, undefined, undefined, attitude(car.q).yaw)];
-  }
+  if (!tessenHunts(ctx.state.domain.heat)) u.path = turnShort(car, u.path, u.along, round, () => parkedAhead(ctx, car));
   const near = mayRound(u.path, u.along, bodySpec(car.model).half, round);
   const most = goRound(u, car, u.path, u.along, near, dt);
   // In the line it stops at its place: `pursue` stops `STOP_GAP` short of the gap it is given (Gipps).
@@ -150,8 +146,7 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   // It neither goes round them nor keeps to its line for them: a row stands by most kerbs.
   const hunt = tessenHunts(ctx.state.domain.heat);
   const call = !hunt && u.aside === 0;
-  // On the hunt too (G-2225): it drove into them at up to 11 m/s.
-  const parked = u.aside === 0 ? parkedAhead(ctx, car) : [];
+  const parked = call ? parkedAhead(ctx, car) : [];
   // And over, as little, for what the map has by a bend of its way, where its nose sweeps wider than its side (G-2188).
   const over = overForParked(car, u.path, u.along, parked) || (call ? overForSolids(u.path, u.along) : 0);
   // By one that waits beside its way it goes slowly with less room (G-2203).
@@ -165,10 +160,8 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   const far = player !== null && flat(car.pos, player.position) > PATROL_SIGHT;
   const chord = far && ctx.session.driving !== null && hunt ? CHASE_CHORD : undefined;
   // It slows down for what stands beside it (G-1803) and keeps to its line where they come the other way there (G-2137) or one is there.
-  const beside = besideSpeed(car, u.path, u.along, aside, call ? [...near, ...parked] : parked);
-  const back = hunt ? null : backUp(car, u.path, u.along, [...round, ...parked]);
-  const input = pursue(car, u.path, u.along, Math.min(most, by.most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)), call || beside < Infinity);
-  u.input = back ?? (hunt ? input : sweepClear(car, u.path, u.along, input, round));
+  const beside = call ? besideSpeed(car, u.path, u.along, aside, [...near, ...parked]) : Infinity;
+  u.input = pursue(car, u.path, u.along, Math.min(most, by.most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)), call);
   if (place < u.path.length && place - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
   const v = forwardSpeed(car);
   // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).
