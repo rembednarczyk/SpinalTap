@@ -29,16 +29,20 @@
     {
       "nazwa": "płot nie ustępuje dostawie",
       "plik": "packages/sim/src/content/barrier-room.ts",
-      "tekst": " || carGrid(t).vans.near(x, z, VAN_WAY + half)",
+      "tekst": " || carGrid(t).vans.near(x, z, r + more)",
       "zamiana": "",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "płot przy dostawie jak przy aucie",
       "plik": "packages/sim/src/content/barrier-room.ts",
-      "tekst": "vans.near(x, z, VAN_WAY + half)",
-      "zamiana": "vans.near(x, z, CAR_ROOM + half)",
-      "oczekiwanie": "pada"
+      "tekst": "CAR_ROOM + half, VAN_MORE)",
+      "zamiana": "CAR_ROOM + half)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/baked-terrain.test.ts",
+        "packages/sim/test/barriers.test.ts"
+      ]
     },
     {
       "nazwa": "odstęp płotu ×0,5",

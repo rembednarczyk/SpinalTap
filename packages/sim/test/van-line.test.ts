@@ -4,7 +4,7 @@ import type { Pt } from "../src/content/lublin/road-chains";
 import type { TrafficRoute } from "../src/content/traffic-lane";
 import { vanRoutes } from "../src/content/traffic-net";
 import { type Outline, type VanStretch, meets, vanLines } from "../src/content/van-line";
-import { nearCarLane } from "../src/content/barrier-room";
+import { VAN_MORE, nearCarLane } from "../src/content/barrier-room";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { lanePose } from "../src/world/traffic";
 import { VAN_BODY, VAN_ROOM, barrierOutlines, inWay, softOutlines } from "../src/content/van-room";
@@ -124,7 +124,7 @@ describe("a van's line down a street", () => {
     expect(before!.to + VAN.l).toBeGreaterThan(24);
     expect(past!.from - VAN.l).toBeGreaterThan(30.3);
     expect(past!.from - VAN.l).toBeLessThan(32);
-    expect([before!.from, past!.to]).toEqual([0, 60]);
+    expect(spans(narrow)).toEqual([[0, 22], [34, 60]]);
   });
 
   it("goes some 4 m off the axis for a gap and no further", () => {
@@ -199,21 +199,20 @@ describe("what a van keeps off", () => {
 });
 
 describe("the fences by a lane (G-2224)", () => {
-  /** The furthest right of a lane's line, half way down it, a barrier `half` thick each side of its line gives way (m, by the centimetre). */
-  const gives = (name: string, use: TrafficRoute["use"], half: number): number => {
-    const r = TRAFFIC_ROUTES.find((x) => x.id.startsWith(name) && x.use === use)!;
-    const p = lanePose(r, r.length / 2);
+  /** How far right of a lane's line, half way down it, it is near by `r` and the vans' more (m, by the centimetre). */
+  const near = (name: string, use: TrafficRoute["use"], r: number): number => {
+    const lane = TRAFFIC_ROUTES.find((x) => x.id.startsWith(name) && x.use === use)!;
+    const p = lanePose(lane, lane.length / 2);
     let cm = 0;
-    while (nearCarLane(p.x + (p.tz * cm) / 100, p.z - (p.tx * cm) / 100, half)) cm++;
+    while (nearCarLane(p.x + (p.tz * cm) / 100, p.z - (p.tx * cm) / 100, r, VAN_MORE)) cm++;
     return cm / 100;
   };
-  it("give way to the vans' line by the van and the room it keeps, to a car's by less, each by its own thickness more", () => {
-    for (const half of [0.06, 0.4]) {
-      const vans = gives("Zielona#", "deliveries", half) - half;
-      expect(vans).toBeGreaterThan(VAN_BODY.w + 0.02);
-      expect(vans).toBeLessThan(VAN_BODY.w + 0.07);
-      expect(gives("Peowiaków#", "cars", half) - half).toBeCloseTo(1.2, 1);
-    }
+  it("give way to the vans' line by the van and the room it keeps, to a car's by less", () => {
+    // 1.2 m to a car's line (`CAR_ROOM`), a hair over the van's room to the vans' (the cut is tested every quarter metre).
+    expect(1.2 + VAN_MORE).toBeGreaterThan(VAN_BODY.w + 0.03);
+    expect(1.2 + VAN_MORE).toBeLessThan(VAN_BODY.w + 0.07);
+    expect(Math.abs(near("Zielona#", "deliveries", 1.2) - 1.2 - VAN_MORE)).toBeLessThan(0.011);
+    expect(Math.abs(near("Peowiaków#", "cars", 1.2) - 1.2)).toBeLessThan(0.011);
   });
 });
 
