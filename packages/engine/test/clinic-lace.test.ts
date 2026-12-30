@@ -164,7 +164,8 @@ describe("what is calmer from afar and on a phone", () => {
       }
       return most;
     };
-    for (const down of [0.12, 0.25, 0.4]) {
+    // Halfway down the strokes thin fastest, so the cornice they hang from is known to a few centimetres.
+    for (const down of [0.12, 0.25, 0.4, 0.8]) {
       expect(off(down, false, 1), `${down}`).toBeLessThan(1e-3);
       expect(off(down, true, 0.72), `${down}`).toBeLessThan(1e-3);
     }
