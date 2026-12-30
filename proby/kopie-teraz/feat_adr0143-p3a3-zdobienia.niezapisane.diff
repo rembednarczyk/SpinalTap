@@ -1,0 +1,286 @@
+diff --git a/packages/engine/src/npr/door-panes.ts b/packages/engine/src/npr/door-panes.ts
+index d2707ad49..eedc182bc 100644
+--- a/packages/engine/src/npr/door-panes.ts
++++ b/packages/engine/src/npr/door-panes.ts
+@@ -11,14 +11,12 @@ export const DOOR_PANES = {
+   /** The colour's alpha on such a pane: over the dressing's glass, under the superstructures' (`SUPER_MARK`). */
+   mark: 0.765,
+   slack: 0.01,
+-  /** In the colour's blue: the front whose light it has, and so many times the front whose room. */
+-  fronts: 16,
+   /** The arms of the vision's clinic, one hung behind each leaf: how far off the door's middle and how far in, their top on the wall, how much of the room's light is left on them (m). */
+   arm: { off: 0.35, deep: 0.3, top: 1.28, tone: 0.3 },
+ } as const;
+ 
+-/** What a pane tells: `zero`, the wall's metre where the world's along it is nought; how far behind the wall's face the glass is (m); its two fronts. */
+-export const doorPaneColor = (zero: number, behind: number, light: number, room: number): readonly [number, number, number, number] => [zero, behind, light + DOOR_PANES.fronts * room, DOOR_PANES.mark];
++/** What a pane tells: `zero`, the wall's metre where the world's along it is nought; how far behind the wall's face the glass is (m); which of the wall's fronts it stands in. */
++export const doorPaneColor = (zero: number, behind: number, front: number): readonly [number, number, number, number] => [zero, behind, front, DOOR_PANES.mark];
+ 
+ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
+ const [D, A, R] = [DOOR_PANES, DOOR_PANES.arm, ROOM_LOOK];
+@@ -55,8 +53,7 @@ vec4 doorGlass(float off, float y, vec2 meta, vec4 told, vec3 at, vec3 n, vec3 v
+   facadeDecode(meta, storey, bay, style, shop, seed);
+   float ground = storey * 1.25;
+   float wide = fract(seed * 3.1) <= 0.5 ? bay * 2.0 : bay;
+-  float room2 = floor(told.b / ${f(D.fronts)} + 0.01);
+-  float c = floor(told.b - ${f(D.fronts)} * room2 + 0.5);
++  float c = floor(told.b + 0.5);
+ ${shopLine("  float h = hash(vec2(c, seed * 53.0));", "night")}
+   vec3 light = ${SHOP_LIGHT};
+   float lit = 0.5 + 0.5 * night;
+@@ -70,13 +67,13 @@ ${shopLine("  float h = hash(vec2(c, seed * 53.0));", "night")}
+     vec2 s = vec2(-dot(v, along), -v.y) / facing;
+     float px = max(dist * 0.0014 / mix(1.0, facing, ${f(R.slant)}), 0.0015);
+     // The room begins at the plane of the windows' panes, so far behind this one; past the partition its end is seen.
+-    vec2 from = vec2(told.r + dot(along, at) - room2 * wide, y) + s * (${f(R.reveal[1])} - told.g);
++    vec2 from = vec2(told.r + dot(along, at) - c * wide, y) + s * (${f(R.reveal[1])} - told.g);
+     from.x = clamp(from.x, 0.002, wide - 0.002);
+     float bin = floor(seed * 256.0);
+-    vec3 seen = shopRoom(from, s, vec2(wide, ground), vec4(0.0, -9.0, wide, ground), light, bin + room2 * 17.0, shopKind(bin), px, dist);
++    vec3 seen = shopRoom(from, s, vec2(wide, ground), vec4(0.0, -9.0, wide, ground), light, bin + c * 17.0, shopKind(bin), px, dist);
+     vec2 a = vec2(off, y) + s * ${f(A.deep)};
+     seen = mix(seen, dusk(light, ${f(A.tone)}), hungArm(vec2(abs(a.x) - ${f(A.off)}, a.y - ${f(A.top)}), px * (1.0 + ${f(A.deep)} / dist)));
+-    vec3 mirror = paneSky(vec2(from.x, y), reflect(-v, n), bin + room2, px, 1.0 - night, 1.0);
++    vec3 mirror = paneSky(vec2(from.x, y), reflect(-v, n), bin + c, px, 1.0 - night, 1.0);
+     col = mix(col, glazed(seen, mirror, pow(1.0 - facing, 3.0), 0.0, lit * lit, 1.0 - night), show);
+   }
+ #endif
+diff --git a/packages/engine/src/npr/shop-fronts.ts b/packages/engine/src/npr/shop-fronts.ts
+index 93f800b1d..67f577829 100644
+--- a/packages/engine/src/npr/shop-fronts.ts
++++ b/packages/engine/src/npr/shop-fronts.ts
+@@ -1,3 +1,5 @@
++import { clinicWall } from "./worn-mark";
++
+ /**
+  * A shop front's light and its shutter by its building's seed and its place along the wall. Drawn by the shaders alone they
+  * hang on a card's `sin`; where the neons light the street (ADR-0143 P1d-2) the light before a front has to be the front's
+@@ -29,29 +31,39 @@ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n)
+ /** The colour of a front's light by its roll `h`, as GLSL. */
+ export const SHOP_LIGHT = LIGHTS.map(([from, c]) => (from > 0 ? `h > ${f(from)} ? vec3(${c.map(f).join(", ")})` : `vec3(${c.map(f).join(", ")})`)).join(" : ");
+ 
++/**
++ * On the clinic's front of 2077 (ADR-0143 P3a-3) the second front, which the door of the game stands in, has the light of the
++ * first one, by night and by day: the pane on the door's one side was yellow, on its other side and in the door pink, one room.
++ */
++export const CLINIC_LIGHT = { front: 1, as: 0 } as const;
++
+ const rolled = ([a, b, k, parts]: readonly [number, number, number, number]): string => `mod(floor(seed * 256.0) * ${f(a)} + c * ${f(b)} + ${f(k)}, ${f(parts)}) / ${f(parts)}`;
+ 
+ const OLD = { light: "hash(vec2(c, seed * 53.0))", shutter: "hash(vec2(c, seed * 7.0))" } as const;
+-const LIGHT_ROLL = rolled(SHOP_ROLL.light);
+ const [PINK, CLEAR] = SHOP_ROLL.pink.map(f) as [string, string];
++const LIGHT_ROLL = rolled(SHOP_ROLL.light);
+ const NEW = { light: `(${LIGHT_ROLL} > ${PINK} && ${LIGHT_ROLL} <= ${CLEAR} && mod(c, 2.0) > 0.5 ? 0.0 : ${LIGHT_ROLL})`, shutter: `(${rolled(SHOP_ROLL.shutter)})` } as const;
+ 
+ /** A line of GLSL that rolls a front's light or its shutter with the shader's `hash` (c = the front along the wall), and by `SHOP_ROLL` among the neons; `night`: how much of it there is (0..1), as GLSL. */
+-export const shopLine = (line: string, night?: string): string => `#ifdef NEON
+-${(["light", "shutter"] as const).reduce((l, k) => l.replace(OLD[k], night ? `(${night} > mix(${SHOP_ROLL.from.map(f).join(", ")}, hash(vec2(c, seed * 31.0))) ? ${NEW[k]} : ${OLD[k]})` : NEW[k]), line)}
+-#else
+-${line}
+-#endif`;
++export const shopLine = (line: string, night?: string): string => {
++  const neon = (["light", "shutter"] as const).reduce((l, k) => l.replace(OLD[k], night ? `(${night} > mix(${SHOP_ROLL.from.map(f).join(", ")}, hash(vec2(c, seed * 31.0))) ? ${NEW[k]} : ${OLD[k]})` : NEW[k]), line);
++  const both = (a: string, b: string): string => `#ifdef NEON\n${a}\n#else\n${b}\n#endif`;
++  if (!line.includes(OLD.light)) return both(neon, line);
++  // The clinic's: the same rolls once more, by the other front's number.
++  const by = (l: string): string => `  if (${clinicWall("vWorldPos")} && abs(c - ${f(CLINIC_LIGHT.front)}) < 0.5) ${l.trim().replace("float ", "").replace(/\bc\b/g, f(CLINIC_LIGHT.as))}`;
++  return `${both(neon, line)}\n#ifdef WORN\n${both(by(neon), by(line))}\n#endif`;
++};
+ 
+ const roll = (seed: number, c: number, [a, b, k, parts]: readonly [number, number, number, number]): number => ((Math.floor(seed * 256) * a + c * b + k) % parts) / parts;
+ 
+ /** How wide a wall's shop fronts are over its bays. */
+ export const shopWide = (seed: number): number => ((seed * 3.1) % 1 > 0.5 ? 1 : 2);
+ 
+-/** The light behind the front `c` of a wall (the screen's colour); null with its shutter down. */
+-export const shopLight = (seed: number, c: number): readonly [number, number, number] | null => {
++/** The light behind the front `c` of a wall (the screen's colour), on the clinic's own (`clinic`) as `CLINIC_LIGHT` has it; null with its shutter down. */
++export const shopLight = (seed: number, c: number, clinic = false): readonly [number, number, number] | null => {
+   if (roll(seed, c, SHOP_ROLL.shutter) >= SHOP_ROLL.shut) return null;
+-  const its = roll(seed, c, SHOP_ROLL.light);
+-  const h = its > SHOP_ROLL.pink[0] && its <= SHOP_ROLL.pink[1] && c % 2 === 1 ? 0 : its;
++  const by = clinic && c === CLINIC_LIGHT.front ? CLINIC_LIGHT.as : c;
++  const its = roll(seed, by, SHOP_ROLL.light);
++  const h = its > SHOP_ROLL.pink[0] && its <= SHOP_ROLL.pink[1] && by % 2 === 1 ? 0 : its;
+   return LIGHTS.find(([from]) => from === 0 || h > from)![1];
+ };
+diff --git a/packages/engine/src/npr/wall-lattice.ts b/packages/engine/src/npr/wall-lattice.ts
+index 7e34e3933..b8652886d 100644
+--- a/packages/engine/src/npr/wall-lattice.ts
++++ b/packages/engine/src/npr/wall-lattice.ts
+@@ -13,10 +13,11 @@ export const LATTICE = {
+   share: 0.081,
+   /** How high the sheet is, its rails with it (m). */
+   high: 1.15,
+-  /** The rail round it, how far in from the edge the thread in it lies, for the ink takes the edge itself, and that thread along its top, the only one: a front has a fiftieth of its face to light (m). */
++  /** The rail round it, and along its top a deeper one with a line of light in it, the only one, for a front has a fiftieth of its face to light: how deep, where the line's middle is under the edge, for from the street the ink of the edge took all that was nearer to it, and how wide it is (m). */
+   rail: 0.1,
+-  core: 0.055,
+-  line: 0.046,
++  top: 0.17,
++  core: 0.115,
++  line: 0.055,
+   /** The lacquer's light by night and by day, of the thread's, as the screen has it: half of its luminance; and how much of the paler hue is in it, the vision's icy one; the ground's hue by day, and by night how much of the light is on it and how little of the street's own: the lamps made it as light as the ribs. */
+   lacquer: [0.86, 0.72],
+   pale: 0.6,
+@@ -53,7 +54,7 @@ vec3 wearLattice(vec2 p, vec2 hs, vec3 c, vec2 lamp, float px, vec2 qx, vec2 qy,
+   float seen = smoothstep(${f(L.sight[0])}, ${f(L.sight[1])}, 0.085 * motif / px);
+   float band = mix(${f(L.mean)}, smoothstep(${f(L.band)} - soft, ${f(L.band)} + soft, rib), seen);
+   float thread = smoothstep(${f(L.thread)} - soft, ${f(L.thread)} + min(soft, 0.05), rib) * seen;
+-  float edge = min(hs.x - abs(p.x), hs.y - abs(p.y));
++  float edge = min(hs.x - abs(p.x), min(hs.y + p.y, hs.y - p.y - ${f(L.top - L.rail)}));
+   float rail = 1.0 - smoothstep(-s, s, edge - ${f(L.rail)});
+   float core = 1.0 - smoothstep(-s, s, abs(hs.y - p.y - ${f(L.core)}) - ${f(L.line / 2)});
+   band = max(band, rail);
+diff --git a/packages/engine/src/npr/worn-mark.ts b/packages/engine/src/npr/worn-mark.ts
+index 965fa9333..4bf48f4b1 100644
+--- a/packages/engine/src/npr/worn-mark.ts
++++ b/packages/engine/src/npr/worn-mark.ts
+@@ -87,5 +87,6 @@ export const muralPlain = (pos: string): string =>
+   `(${(["x", "y", "z"] as const).map((k, i) => `abs(${pos}.${k} - ${MURAL_PLAIN.at[i]!.toFixed(3)}`.replace("- -", "+ ") + `) < ${MURAL_PLAIN.half[i]!.toFixed(3)}`).join(" && ")})`;
+ /** The clinic's front (world m: its middle along the street, half its length, its face): its net is paler than its neighbours'. */
+ export const CLINIC_WALL = { x: 322.35, half: 4.66, z: -72.5, off: 0.45 } as const;
+-/** In GLSL: whether this place of a wall is on it. */
++/** Whether this place (world m) is on it: here, and in GLSL. */
++export const onClinicWall = (x: number, z: number): boolean => Math.abs(x - CLINIC_WALL.x) < CLINIC_WALL.half && Math.abs(z - CLINIC_WALL.z) < CLINIC_WALL.off;
+ export const clinicWall = (pos: string): string => `(abs(${pos}.x - ${CLINIC_WALL.x.toFixed(2)}) < ${CLINIC_WALL.half.toFixed(2)} && abs(${pos}.z + ${(-CLINIC_WALL.z).toFixed(2)}) < ${CLINIC_WALL.off.toFixed(2)})`;
+diff --git a/packages/engine/src/renderer/clinic-door.ts b/packages/engine/src/renderer/clinic-door.ts
+index 8b6af1fe9..9b109247b 100644
+--- a/packages/engine/src/renderer/clinic-door.ts
++++ b/packages/engine/src/renderer/clinic-door.ts
+@@ -27,10 +27,9 @@ const [PANE, CROSS] = ["#f04fb6", "#fff4ff"].map((c) => hexColor(c, DRESS_FLAG.l
+ 
+ /**
+  * Its wall in the numbers its shop windows are drawn from (`frameWallMeta`): where it begins and how high its ground floor is, its
+- * face, its uv2; and which of its fronts the door stands in, and whose light its glass has: the pink one's to its left, as the
+- * vision's door, for the front it stands in has a warm one.
++ * face, its uv2; and which of its fronts the door stands in, whose room and light its glass has.
+  */
+-export const CLINIC_WALL = { x: 317.7, z: -72.5, base: -0.3, meta: [28.31, 9.236328125], room: 1, light: 0 } as const;
++export const CLINIC_WALL = { x: 317.7, z: -72.5, base: -0.3, meta: [28.31, 9.236328125], room: 1 } as const;
+ 
+ /** The heights of its parts over its foot (m): the panel at the foot, the panes of the leaves, the fanlight. */
+ const AT = { panel: [0.14, 0.68], pane: [0.8, 1.8], fan: [1.98, 2.5] } as const;
+@@ -52,8 +51,8 @@ export const planClinicDoor = (size: { readonly x: number; readonly y: number; r
+     const glass = (x0: number, x1: number, y0: number, y1: number): void => {
+       if (way > 0) return flat(x0, x1, y0, y1, BAR.pane, PANE);
+       const first = s.vertexCount;
+-      const { x, z, base, meta, room, light } = CLINIC_WALL;
+-      flat(x0, x1, y0, y1, BAR.pane, [...doorPaneColor(-x, at.z - t - BAR.pane - z, light, room)]);
++      const { x, z, base, meta, room } = CLINIC_WALL;
++      flat(x0, x1, y0, y1, BAR.pane, [...doorPaneColor(-x, at.z - t - BAR.pane - z, room)]);
+       for (let i = first; i < s.vertexCount; i++) {
+         s.uvs[2 * i] = s.positions[3 * i]!;
+         s.uvs[2 * i + 1] = s.positions[3 * i + 1]! + at.y - base;
+diff --git a/packages/engine/src/renderer/mapcity/cell-plan.ts b/packages/engine/src/renderer/mapcity/cell-plan.ts
+index d73ac2192..a22f7b022 100644
+--- a/packages/engine/src/renderer/mapcity/cell-plan.ts
++++ b/packages/engine/src/renderer/mapcity/cell-plan.ts
+@@ -10,6 +10,7 @@ import { planVenueSigns } from "./venue-plan";
+ import { designOf } from "./facade2077/assigned";
+ import { planFarFacade2077 } from "./facade2077/plan-far";
+ import { type Fronts2077, behind } from "./facade2077/plan-near";
++import { openCourse } from "./facade2077/portal";
+ import { wornWalls } from "./facade2077/worn";
+ import { planFarSuper, planNearSuper } from "./superstructure";
+ import { planFarVertical, planNearVertical } from "./vertical-plan";
+@@ -73,7 +74,7 @@ export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], l
+     }
+     const front = fronts?.get(f);
+     const from = sink.vertexCount;
+-    planNearBuilding(sink, f, front !== undefined || (rooms && pondHouse(f)) || (runOn && "upper"));
++    planNearBuilding(sink, front ? openCourse(f, front) : f, front !== undefined || (rooms && pondHouse(f)) || (runOn && "upper"));
+     if (fronts && !front) townWalls(sink, from, sink.vertexCount, f, lite ? [] : drainpipes(f));
+     doorwayFrames(sink, f);
+     if (front) wornWalls(sink, from, f);
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/clinic-crest.ts b/packages/engine/src/renderer/mapcity/facade2077/clinic-crest.ts
+index ce07a4048..da94f923a 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/clinic-crest.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/clinic-crest.ts
+@@ -43,8 +43,8 @@ const goat = (fr: Front, u: number, y: number, h: number, foot: number, color: R
+ 
+ /** The parts of the kit's cartouche in shares of s, half its height: the shield's halves; how wide the skin's edge goes; the shell. */
+ export const CLINIC_CREST = { shield: [0.4, 0.52], skin: [0.6, 0.78], shell: { at: 0.7, r: 0.29 } } as const;
+-/** Its own pale stone, by the kit's shades: the scrolls and the carving, the skin under them, the shield's field, the vine. It keeps its colour as the gilding does (`INSERT_MARK.gilt`): in the light the neons leave the stucco it was as grey as the wall. */
+-const STONES = { carved: hexColor("#d9c8f6"), skin: hexColor("#352c4e"), field: hexColor("#655a8b"), vine: hexColor("#3f4650") } as const;
++/** Its own pale stone, by the kit's shades: the scrolls and the carving, the skin under them, the shield's field, so dark that the goat is read from across the street, the vine, a grey green: a plain grey took the blue of the sign beside it. It keeps its colour as the gilding does (`INSERT_MARK.gilt`): in the light the neons leave the stucco it was as grey as the wall. */
++const STONES = { carved: hexColor("#d9c8f6"), skin: hexColor("#352c4e"), field: hexColor("#4c4369"), vine: hexColor("#3c4a30") } as const;
+ const GOLD: Rgba = dimmed(GILT, 0.92);
+ 
+ /** The big C at each side, its back to the shield and its two coils out past the skin, and the little one at each lower corner: a coil's middle and its radius, how wide its band is, how far over the wall's stone it lies (shares of s). */
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/ornament.ts b/packages/engine/src/renderer/mapcity/facade2077/ornament.ts
+index 748aab5e2..0350bb431 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/ornament.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/ornament.ts
+@@ -64,7 +64,7 @@ export const lattice = (fr: Front, part: string, u0: number, u1: number, y0: num
+     fr.keep("glow", cu - s, cu + s, cy - s, cy + s, out - 0.005, out, true);
+   }
+   // Its upper rail is the light along the crown's top.
+-  fr.keep("line", u0, u1, y1 - LATTICE.core - LATTICE.line / 2, y1, out - 0.012, out);
++  fr.keep("line", u0, u1, y1 - LATTICE.core - LATTICE.line / 2, y1 - LATTICE.core + LATTICE.line / 2, out - 0.012, out);
+   const y = y1 - LATTICE.core;
+   fr.keep("glow", u0, u1, y - LATTICE.line / 2, y + LATTICE.line / 2, out - 0.005, out, true);
+ };
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/portal.ts b/packages/engine/src/renderer/mapcity/facade2077/portal.ts
+index 3f3da63ab..9d2feef6a 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/portal.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/portal.ts
+@@ -2,7 +2,9 @@ import type { Rgba } from "../../mesh-sink";
+ import { dimmed } from "./cartouche";
+ import { clinicCrest } from "./clinic-crest";
+ import { type FrontColors, scaled } from "./family";
+-import type { Corner, Front } from "./front";
++import type { FacadeFrame, Wall } from "../facade-frame";
++import type { WallPlate } from "../wall-plates";
++import type { Block, Corner, Front } from "./front";
+ import { frieze } from "./inserts";
+ import type { Opening } from "./openings";
+ import { FRAME_GAP } from "./parts";
+@@ -147,5 +149,18 @@ export const portico = (fr: Front, o: Opening, colors: FrontColors, lite: boolea
+   fr.taken.hold({ what: "crest", u0: mid - end, u1: mid + end, y0: top, y1: top + 0.8, from: 0, to: 0.32 });
+ };
+ 
++/** The building with its old string course left out from end to end of the portal's beams, as round a neon of the game's: it ran on under the right arm alone. */
++export const openCourse = (f: FacadeFrame, built: ReadonlyMap<Wall, readonly Block[]>): FacadeFrame => {
++  const plates = [...built].flatMap(([w, blocks]): WallPlate[] => {
++    const beams = blocks.filter((b) => b.part === "beam");
++    if (beams.length === 0) return [];
++    // In the middle of the course's depth.
++    const at = (u: number) => ({ x: w.a.x + ((w.b.x - w.a.x) * u) / w.length + 0.06 * w.nx, z: w.a.z + ((w.b.z - w.a.z) * u) / w.length + 0.06 * w.nz });
++    const y = f.b.base + Math.max(...beams.map((b) => b.y1));
++    return [{ a: at(Math.min(...beams.map((b) => b.u0))), b: at(Math.max(...beams.map((b) => b.u1))), bottom: y, top: y + PORTAL.arm.rise }];
++  });
++  return plates.length > 0 ? { ...f, b: { ...f.b, plates: [...(f.b.plates ?? []), ...plates] } } : f;
++};
++
+ /** The foot of the beam over a door's opening, for whoever asks (m over its top). */
+ export const beamOver = PORTAL.beam.over + FRAME_GAP;
+diff --git a/packages/engine/src/renderer/mapcity/neon-sources.ts b/packages/engine/src/renderer/mapcity/neon-sources.ts
+index a192b6d86..c686f9b37 100644
+--- a/packages/engine/src/renderer/mapcity/neon-sources.ts
++++ b/packages/engine/src/renderer/mapcity/neon-sources.ts
+@@ -2,6 +2,7 @@ import { DISTRICT_PALETTES } from "../../npr/district-palette";
+ import { DUSK_LOOK } from "../../npr/dusk-look";
+ import type { NeonSource } from "../../npr/neon-field";
+ import { shopLight, shopWide } from "../../npr/shop-fronts";
++import { onClinicWall } from "../../npr/worn-mark";
+ import type { MeshSink } from "../mesh-sink";
+ import type { WetPane } from "../../npr/wet-panes";
+ import { type FacadeFrame, type Wall, hiddenWall, seedBin } from "./facade-frame";
+@@ -183,12 +184,13 @@ const litFronts = (frames: readonly FacadeFrame[], countsOn: CountsOn): Front[]
+     if (w.bay <= 0 || w.length < 3 || hiddenWall(f, w)) return [];
+     const seed = seedBin(f.style.seed);
+     const wide = w.bay * shopWide(seed);
++    const clinic = countsOn !== null && countsOn(f) && onClinicWall((w.a.x + w.b.x) / 2, (w.a.z + w.b.z) / 2);
+     return (countsOn ? besideDoorways(f, w) : [[0, w.length] as const]).flatMap(([start, end]) => {
+       const zero = !countsOn || countsOn(f) ? 0 : start;
+       const first = Math.floor((start - zero) / wide);
+       return Array.from({ length: Math.ceil((end - zero) / wide - 0.01) - first }, (_, i): Front[] => {
+         const c = first + i;
+-        const light = shopLight(seed, c);
++        const light = shopLight(seed, c, clinic);
+         return light ? [{ f, w, from: Math.max(start, zero + c * wide), to: Math.min(zero + (c + 1) * wide, end), light }] : [];
+       }).flat();
+     });

@@ -1,0 +1,2 @@
+import base from "/home/user/SpinalTap/.claude/worktrees/zdobienia/vitest.config.ts";
+export default { ...base, root: "/home/user/SpinalTap/.claude/worktrees/zdobienia", server: { fs: { strict: false } }, test: { include: ["/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/z5/ped.test.ts"], root: "/home/user/SpinalTap/.claude/worktrees/zdobienia", fileParallelism: false, maxWorkers: 2 } };

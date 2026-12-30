@@ -1,0 +1,410 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-schody/mut.json",
+ "ref": "HEAD",
+ "sha": "802be7508aa3d4fa24cb9811da338360acf43722",
+ "baseline": {
+  "files": 4,
+  "tests": 435,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "max→min progu boku",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 435,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the sides of a flight (G-847) closes every tread of the castle's flights down into the ground, the map's own flights beside them too: AssertionError: expected 0.26914213120547714 to be less than or equal to 0.060001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/engine/test/steps-map-edge.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts"
+   ],
+   "key": "1608b0189e5d0a42"
+  },
+  {
+   "name": "bok tylko z jednej strony",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 435,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the sides of a flight (G-847) closes every tread of the castle's flights down into the ground, the map's own flights beside them too: AssertionError: expected 0.27485542080943937 to be less than or equal to 0.060001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/engine/test/steps-map-edge.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts"
+   ],
+   "key": "64a33e5422fd551c"
+  },
+  {
+   "name": "bok w kolorze stopnicy",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 435,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/engine/test/steps-map-edge.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts"
+   ],
+   "key": "858f26a07735bce1"
+  },
+  {
+   "name": "kod boku jak stopnica",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 435,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the sides of a flight (G-847) closes a flight across a slope on its low side, and stands no side over the tread on its high one: AssertionError: expected 11 to be greater than 12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/engine/test/steps-map-edge.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts"
+   ],
+   "key": "28c240f3a7f13751"
+  },
+  {
+   "name": "góra boku nie wznosi się z daleka",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 435,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the sides of a flight (G-847) faces out of the flight, inks no edge against its treads, and rises from far with the tread it closes: AssertionError: expected 0.21363636363636362 to be close to 0.37727272727272726, received difference is 0.16363636363636364, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/engine/test/steps-map-edge.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts"
+   ],
+   "key": "3b75ca7216cb4229"
+  },
+  {
+   "name": "dół boku wznosi się z daleka",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 435,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the sides of a flight (G-847) faces out of the flight, inks no edge against its treads, and rises from far with the tread it closes: AssertionError: expected [ 0.16363636363636364, …(1) ] to deeply equal [ +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/engine/test/steps-map-edge.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts"
+   ],
+   "key": "d55ed29bc2fb56ba"
+  },
+  {
+   "name": "podest bez pochylenia normalnej",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 435,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the sides of a flight (G-847) faces out of the flight, inks no edge against its treads, and rises from far with the tread it closes: AssertionError: expected 0 to be less than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/engine/test/steps-map-edge.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts"
+   ],
+   "key": "6487d50595212468"
+  },
+  {
+   "name": "plamy dodane zamiast odjęte",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 435,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/engine/test/steps-map-edge.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts"
+   ],
+   "key": "6c441e874be03cf1"
+  },
+  {
+   "name": "skan tylko za ciemne",
+   "file": "tools/glitch-scan/test/paving-albedo.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 432,
+    "failedFiles": [
+     "tools/glitch-scan/test/paving-albedo.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/glitch-scan/test/paving-albedo.test.ts > steps-albedo-drift (G-850) finds a flight off the orthophoto's ratio by more than the threshold, darker or lighter, near or from far: AssertionError: expected [] to deeply equal [ 'steps:near' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/engine/test/steps-map-edge.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts"
+   ],
+   "key": "526ba80252a4d001"
+  },
+  {
+   "name": "średnia z daleka to sama stopnica",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 435,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/engine/test/steps-map-edge.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts"
+   ],
+   "key": "f5ddfed034cd7497"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "v-schody",
+  "mutacje": [
+   {
+    "nazwa": "max→min progu boku",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "if (Math.max(y - ga, y - gb) <= CHEEK_MIN) continue;",
+    "zamiana": "if (Math.min(y - ga, y - gb) <= CHEEK_MIN) continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/engine/test/steps-map-edge.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bok tylko z jednej strony",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "for (const v of [-w, w]) {\n    const [o, i]",
+    "zamiana": "for (const v of [w]) {\n    const [o, i]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/engine/test/steps-map-edge.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bok w kolorze stopnicy",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "out, tread.n, RISER, STEP_LOOK.code.cheek",
+    "zamiana": "out, tread.n, TREAD, STEP_LOOK.code.cheek",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/engine/test/steps-map-edge.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kod boku jak stopnica",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "cheek: 11 }",
+    "zamiana": "cheek: 9 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/engine/test/steps-map-edge.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts"
+    ]
+   },
+   {
+    "nazwa": "góra boku nie wznosi się z daleka",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "[0, 0, lift * f1, lift * f0]",
+    "zamiana": "[0, 0, 0, 0]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/engine/test/steps-map-edge.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dół boku wznosi się z daleka",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "[0, 0, lift * f1, lift * f0]",
+    "zamiana": "[lift, lift, lift * f1, lift * f0]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/engine/test/steps-map-edge.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts"
+    ]
+   },
+   {
+    "nazwa": "podest bez pochylenia normalnej",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "n: lift ? n : ramp(LEAN)",
+    "zamiana": "n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/engine/test/steps-map-edge.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts"
+    ]
+   },
+   {
+    "nazwa": "plamy dodane zamiast odjęte",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "- ${STEP_LOOK.mottle.stain.toFixed(2)}",
+    "zamiana": "+ ${STEP_LOOK.mottle.stain.toFixed(2)}",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/engine/test/steps-map-edge.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skan tylko za ciemne",
+    "plik": "tools/glitch-scan/test/paving-albedo.ts",
+    "tekst": "(Math.abs(ratio - photo) > ALBEDO_DRIFT ? [{ at: `steps:",
+    "zamiana": "(photo - ratio > ALBEDO_DRIFT ? [{ at: `steps:",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/engine/test/steps-map-edge.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts"
+    ]
+   },
+   {
+    "nazwa": "średnia z daleka to sama stopnica",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "(t * tread + (rgb(STEP_LOOK.riser)[i] as number) * STEP_NORM.riser) / (tread + STEP_NORM.riser)",
+    "zamiana": "t",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/engine/test/steps-map-edge.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts"
+    ]
+   }
+  ]
+ }
+}
