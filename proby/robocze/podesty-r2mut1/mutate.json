@@ -1,0 +1,488 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/podesty/r2-mut.json",
+ "ref": "HEAD",
+ "sha": "01c51fb5a0dab962df323701e17e8f28fa65107c",
+ "baseline": {
+  "files": 3,
+  "tests": 436,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "nawierzchnia: cięta na całej komórce",
+   "file": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/terrain-fine.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/terrain-fine.test.ts > the paving laid over the terrain's cells with finer heights (G-849) lies its lift over the terrain drawn, all over the lawn, once: AssertionError: 2.519999999999999,2.519999999999999: expected 0.023201706684200962 to be close to 0.04, received difference is 0.01679829331579904, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/glitch-scan/test/pool-paving.test.ts"
+   ],
+   "key": "edf060aece77c35d"
+  },
+  {
+   "name": "nawierzchnia: kładziona w siatce 2,5 m",
+   "file": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/terrain-fine.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/terrain-fine.test.ts > the paving laid over the terrain's cells with finer heights (G-849) lies its lift over the terrain drawn, all over the lawn, once: AssertionError: 2.519999999999999,2.519999999999999: expected 0.023201706684200962 to be close to 0.04, received difference is 0.01679829331579904, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/glitch-scan/test/pool-paving.test.ts"
+   ],
+   "key": "113b24c7ccefd991"
+  },
+  {
+   "name": "nawierzchnia: rogi części z pamięci siatki 2,5 m",
+   "file": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/terrain-fine.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/terrain-fine.test.ts > the paving laid over the terrain's cells with finer heights (G-849) lies its lift over the terrain drawn, all over the lawn, once: AssertionError: 2.519999999999999,2.649999999999999: expected 0.03938788818280026 to be close to 0.04, received difference is 0.0006121118171997439, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/glitch-scan/test/pool-paving.test.ts"
+   ],
+   "key": "2ab338ae1285c039"
+  },
+  {
+   "name": "nawierzchnia: odczyt wysokości w siatce 2,5 m",
+   "file": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/terrain-fine.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/terrain-fine.test.ts > the paving laid over the terrain's cells with finer heights (G-849) is read at the same height by the drones' pools and the mesh-free query: AssertionError: expected 0.5931484988370237 to be close to 1.6430418310745032, received difference is 1.0498933322374795, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/glitch-scan/test/pool-paving.test.ts"
+   ],
+   "key": "04eade4489ee1f20"
+  },
+  {
+   "name": "nawierzchnia: przekątna części od rogu komórki",
+   "file": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/terrain-fine.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/terrain-fine.test.ts > the paving laid over the terrain's cells with finer heights (G-849) lies its lift over the terrain drawn, all over the lawn, once: AssertionError: 3.819999999999998,2.519999999999999: expected 0.05679829331579911 to be close to 0.04, received difference is 0.016798293315799108, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/glitch-scan/test/pool-paving.test.ts"
+   ],
+   "key": "94b4d87325ec3b9d"
+  },
+  {
+   "name": "nawierzchnia: plan bez drobnych komórek",
+   "file": "packages/engine/src/renderer/mapcity/map-entries.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/terrain-fine.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/terrain-fine.test.ts > the paving laid over the terrain's cells with finer heights (G-849) lies its lift over the terrain drawn, all over the lawn, once: AssertionError: 2.519999999999999,2.519999999999999: expected 0.023201706684200962 to be close to 0.04, received difference is 0.01679829331579904, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/glitch-scan/test/pool-paving.test.ts"
+   ],
+   "key": "cf32b1f664b0acf1"
+  },
+  {
+   "name": "nawierzchnia: linia na jezdni bez drobnych komórek",
+   "file": "packages/engine/src/renderer/mapcity/map-entries.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/terrain-fine.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/terrain-fine.test.ts > the paving laid over the terrain's cells with finer heights (G-849) keeps a road's line over the terrain drawn, across a raised cell: AssertionError: expected -0.877897598947982 to be greater than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/glitch-scan/test/pool-paving.test.ts"
+   ],
+   "key": "684c6615b96105b5"
+  },
+  {
+   "name": "nawierzchnia: teren bez drobnych komórek",
+   "file": "packages/engine/src/renderer/mapcity/map-entries.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/terrain-fine.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/terrain-fine.test.ts > the paving laid over the terrain's cells with finer heights (G-849) lies its lift over the terrain drawn, all over the lawn, once: AssertionError: 2.519999999999999,2.519999999999999: expected 0.023201706684200962 to be close to 0.04, received difference is 0.01679829331579904, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/glitch-scan/test/pool-paving.test.ts"
+   ],
+   "key": "5d50317265c74116"
+  },
+  {
+   "name": "nawierzchnia: plamy dronów bez drobnych komórek",
+   "file": "packages/engine/src/renderer/drones/patrol-paving.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/terrain-fine.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/terrain-fine.test.ts > the paving laid over the terrain's cells with finer heights (G-849) is read at the same height by the drones' pools and the mesh-free query: AssertionError: expected 0.5931484988370237 to be close to 1.6430418310745032, received difference is 1.0498933322374795, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/glitch-scan/test/pool-paving.test.ts"
+   ],
+   "key": "0ac51ec735253c33"
+  },
+  {
+   "name": "nawierzchnia: drobne komórki tylko od 3 części",
+   "file": "packages/engine/src/renderer/mapcity/terrain-fine.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/terrain-fine.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/terrain-fine.test.ts > the paving laid over the terrain's cells with finer heights (G-849) lies its lift over the terrain drawn, all over the lawn, once: AssertionError: 2.519999999999999,2.519999999999999: expected 0.023201706684200962 to be close to 0.04, received difference is 0.01679829331579904, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/glitch-scan/test/pool-paving.test.ts"
+   ],
+   "key": "e06f7162ebd1b63b"
+  },
+  {
+   "name": "nawierzchnia: drobne komórki od 1 części",
+   "file": "packages/engine/src/renderer/mapcity/terrain-fine.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/terrain-fine.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/terrain-fine.test.ts > the paving laid over the terrain's cells with finer heights (G-849) cuts the drape's cells of a grid of 5 m too, and none the drape is as fine as: AssertionError: expected { at: [Function at] } to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/glitch-scan/test/pool-paving.test.ts"
+   ],
+   "key": "0aa0a6a72df0c69f"
+  },
+  {
+   "name": "nawierzchnia: część siatki 5 m jak 2,5 m",
+   "file": "packages/engine/src/renderer/mapcity/terrain-fine.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/terrain-fine.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/terrain-fine.test.ts > the paving laid over the terrain's cells with finer heights (G-849) cuts the drape's cells of a grid of 5 m too, and none the drape is as fine as: AssertionError: -6,1: expected 2 to be undefined // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/glitch-scan/test/pool-paving.test.ts"
+   ],
+   "key": "785824dc305d30bf"
+  },
+  {
+   "name": "podesty: bieg z podestami także, gdy stoi wyżej (G-2276)",
+   "file": "packages/engine/src/renderer/mapcity/steps-flight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 424,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > any flight on a run of steps (G-840) keeps mapped steps in one flight past 0.45 m where a landing would only stand them higher: a bank at the top of a level run (G-2276): AssertionError: expected [ 14, 1 ] to deeply equal [ 14, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "1ddb94ad11f6361c"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "runda 2",
+  "mutacje": [
+   {
+    "nazwa": "nawierzchnia: cięta na całej komórce",
+    "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+    "tekst": "if (parts) eachPart(cell, x0, z0, grid / parts, parts, halve);",
+    "zamiana": "if (parts && grid < 0) eachPart(cell, x0, z0, grid / parts, parts, halve);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/glitch-scan/test/pool-paving.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nawierzchnia: kładziona w siatce 2,5 m",
+    "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+    "tekst": "drapeY(side === DRAPE_GRID ? corners(surface) : surface, p.x, p.z, side)",
+    "zamiana": "drapeY(corners(surface), p.x, p.z)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/glitch-scan/test/pool-paving.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nawierzchnia: rogi części z pamięci siatki 2,5 m",
+    "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+    "tekst": "side === DRAPE_GRID ? corners(surface) : surface",
+    "zamiana": "corners(surface)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/glitch-scan/test/pool-paving.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nawierzchnia: odczyt wysokości w siatce 2,5 m",
+    "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+    "tekst": "drapeY(surface, x, z, sideAt(h, x, z))",
+    "zamiana": "drapeY(surface, x, z)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/glitch-scan/test/pool-paving.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nawierzchnia: przekątna części od rogu komórki",
+    "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+    "tekst": "put(clipConvex(part, (p) => p.x - px - (p.z - pz)));",
+    "zamiana": "put(clipConvex(part, (p) => p.x - x0 - (p.z - z0 + 0.5)));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/glitch-scan/test/pool-paving.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nawierzchnia: plan bez drobnych komórek",
+    "plik": "packages/engine/src/renderer/mapcity/map-entries.ts",
+    "tekst": ", breaks: terrain.breaks, fine: terrain.fine },\n    );",
+    "zamiana": ", breaks: terrain.breaks },\n    );",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/glitch-scan/test/pool-paving.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nawierzchnia: linia na jezdni bez drobnych komórek",
+    "plik": "packages/engine/src/renderer/mapcity/map-entries.ts",
+    "tekst": "{ surfaceAt: () => surface, breaks: terrain.breaks, fine: terrain.fine }",
+    "zamiana": "{ surfaceAt: () => surface, breaks: terrain.breaks }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/glitch-scan/test/pool-paving.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nawierzchnia: teren bez drobnych komórek",
+    "plik": "packages/engine/src/renderer/mapcity/map-entries.ts",
+    "tekst": ", fine: this.terrains.fine() }",
+    "zamiana": " }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/glitch-scan/test/pool-paving.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nawierzchnia: plamy dronów bez drobnych komórek",
+    "plik": "packages/engine/src/renderer/drones/patrol-paving.ts",
+    "tekst": "finerGround(items, (x, z) => {",
+    "zamiana": "finerGround([], (x, z) => {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/glitch-scan/test/pool-paving.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nawierzchnia: drobne komórki tylko od 3 części",
+    "plik": "packages/engine/src/renderer/mapcity/terrain-fine.ts",
+    "tekst": "if (parts < 2) continue;",
+    "zamiana": "if (parts < 3) continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/glitch-scan/test/pool-paving.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nawierzchnia: drobne komórki od 1 części",
+    "plik": "packages/engine/src/renderer/mapcity/terrain-fine.ts",
+    "tekst": "if (parts < 2) continue;",
+    "zamiana": "if (parts < 1) continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/glitch-scan/test/pool-paving.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nawierzchnia: część siatki 5 m jak 2,5 m",
+    "plik": "packages/engine/src/renderer/mapcity/terrain-fine.ts",
+    "tekst": "const across = Math.round(g.cell / cell);",
+    "zamiana": "const across = 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/glitch-scan/test/pool-paving.test.ts"
+    ]
+   },
+   {
+    "nazwa": "podesty: bieg z podestami także, gdy stoi wyżej (G-2276)",
+    "plik": "packages/engine/src/renderer/mapcity/steps-flight.ts",
+    "tekst": "if (one && (!split || one.off <= split.off)) return one;",
+    "zamiana": "if (one && !split) return one;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts"
+    ]
+   }
+  ]
+ }
+}

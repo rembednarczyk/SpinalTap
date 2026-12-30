@@ -6,6 +6,7 @@
 
 **Jak**
 - Komórka siatki gruntu może mieć drobniejsze wysokości (`TerrainGrid.fine`). Mają je tylko 122 komórki pod schodami zamkowymi; reszta kafla jest bit w bit jak dotąd (test).
+- Trawa, ścieżki i plac są w tych komórkach cięte na tej samej drobnej siatce co teren, więc goła ziemia przez nie nie przebija (próbki całego kafla: 0 miejsc).
 - G-2276: grunt z NMT był dobry, źle leżał bieg. Gdy stanąłby wyżej niż 0,45 m nad gruntem, wchodzą podesty.
 
 **Dowód**

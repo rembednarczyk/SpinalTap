@@ -20,3 +20,16 @@ Tylko istniejące: `arm-*`, `lying-*`, `vest-*`, `*-clip*`, `hands-*`, `dead-han
 
 ## Kolizje
 `seki-gra` buduje nowy model Seki w Blenderze, `zdobienia` pracuje na fasadach, `schody` na mapie, `luki` dopisuje testy miasta. Rejestru glitchy nie edytujesz.
+
+## Stan na 30.12, 22:00 (praca przerwana limitem, żadnej oceny jeszcze nie było)
+Wszystko zapisane w gałęzi, HEAD c6b67a7a8, drzewo czyste. Nie zaczynaj od nowa.
+- 948e1c8b6: pełny ruch u dorosłych do 18 m od kamery, najwyżej 6 osób w pełnym chodzie naraz, przejście 0,4 s.
+- f8e67a671: tańszy pomiar wysokości buta; na osobę chód 160 → 285–466 µs, bieg 157–167 → 237–269 µs.
+- 0d5fbca73, c6b67a7a8: narzędzie `film.ts --obsada`. Film S/ruch/obsada/film1.mp4 (27,4 s), pasek ark1.png.
+**Zostało, w tej kolejności:**
+1. Scal origin/main: doszły jasne schody (#2214), testy (#2215) i dokumenty, 12 commitów.
+2. Film od nowa: każda postać cała w kadrze przez całe ujęcie, także wstawanie i przewrót (dziś ucięty Kaito przy wstawaniu i policjant na końcu), bez szerokich czarnych pasów po bokach. Kamera wyznaczona z obrysu ciała w obu kolumnach w całym klipie, nie na oko.
+3. Brakujące 20 s ulicy z tłumem w grze (Krakowskie, dzień): widać osoby po obu stronach granicy 18 m i chwilę przejścia. Ten sam przebieg dziś i nowe.
+4. Budżet tłumu: zmierz, ile kosztuje cały tłum na Krakowskim (cel do +1,0 ms na klatkę bez GPU); przy przekroczeniu podaj liczbę i propozycję, zamiast skracać po cichu.
+5. Wyjątki dłoni Moriego (punkt 5 zakresu) i lista testów z sekcji „Testy na etapie obrazu”. Raport.
+Maszyna jest obciążona, a GitHub Actions ma od 20:05 opóźnienia: filmy i pomiary lokalnie, po jednym.

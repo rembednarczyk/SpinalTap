@@ -1,0 +1,418 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-p3a3c-mut.json",
+ "ref": "HEAD",
+ "sha": "87e44077fbf21b67aa6afc82291d886cc902425a",
+ "baseline": {
+  "files": 16,
+  "tests": 247,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "shader: szyba drzwi niewpieta",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 186,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 109,
+   "tests": [
+    "packages/engine/test/clinic-door.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/toon-cut-out.test.ts",
+    "packages/engine/test/clinic-lace.test.ts"
+   ],
+   "key": "ad11991f005ffe3a"
+  },
+  {
+   "name": "szyba: blask zawsze 1",
+   "file": "packages/engine/src/npr/door-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 186,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 84,
+   "tests": [
+    "packages/engine/test/clinic-door.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/toon-cut-out.test.ts",
+    "packages/engine/test/clinic-lace.test.ts"
+   ],
+   "key": "284930cd7dfc653e"
+  },
+  {
+   "name": "drzwi: nigdy nowy obraz",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 186,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 81,
+   "tests": [
+    "packages/engine/test/clinic-door.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/toon-cut-out.test.ts",
+    "packages/engine/test/clinic-lace.test.ts"
+   ],
+   "key": "1d7b547e3fd23463"
+  },
+  {
+   "name": "drzwi: nowy obraz bez elewacje",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 186,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 83,
+   "tests": [
+    "packages/engine/test/clinic-door.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/toon-cut-out.test.ts",
+    "packages/engine/test/clinic-lace.test.ts"
+   ],
+   "key": "20b343e01f960cc2"
+  },
+  {
+   "name": "szyld: przesuniety bez elewacje",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 186,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 78,
+   "tests": [
+    "packages/engine/test/clinic-door.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/toon-cut-out.test.ts",
+    "packages/engine/test/clinic-lace.test.ts"
+   ],
+   "key": "9a6aca777f90c6f0"
+  },
+  {
+   "name": "drzwi: siatka nie jedzie z drzwiami",
+   "file": "packages/engine/src/renderer/clinic-door.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 186,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 74,
+   "tests": [
+    "packages/engine/test/clinic-door.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/toon-cut-out.test.ts",
+    "packages/engine/test/clinic-lace.test.ts"
+   ],
+   "key": "ca071f376af8f25e"
+  },
+  {
+   "name": "szyba: ramie zasloni caly pokoj",
+   "file": "packages/engine/src/npr/door-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 145,
+    "failedFiles": [
+     "packages/engine/test/clinic-portal-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-portal-look.test.ts > the room behind the door's glass is the window's beside it to the centimetre: from in front, from either side at half a right angle, by night and by day: AssertionError: 0 0 1: expected 0.4414249289720987 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 74,
+   "tests": [
+    "packages/engine/test/clinic-door.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/wall-worn-pixel.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/toon-cut-out.test.ts",
+    "packages/engine/test/clinic-lace.test.ts"
+   ],
+   "key": "0e83fd6b7531ef60"
+  },
+  {
+   "name": "obrecz znow kanciasta (G-2268)",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 134,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 56,
+   "tests": [
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-table.test.ts",
+    "packages/engine/test/superstructure.test.ts"
+   ],
+   "key": "f72e57e0475202fa"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola p3a3c",
+  "mutacje": [
+   {
+    "nazwa": "shader: szyba drzwi niewpieta",
+    "plik": "packages/engine/src/npr/toon-shader.ts",
+    "tekst": "${PANES_MAIN_GLSL}${DOOR_PANES_MAIN_GLSL}",
+    "zamiana": "${PANES_MAIN_GLSL}",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-door.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/prop-glow.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/toon-cut-out.test.ts",
+     "packages/engine/test/clinic-lace.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyba: blask zawsze 1",
+    "plik": "packages/engine/src/npr/door-panes.ts",
+    "tekst": "  glow = lit;",
+    "zamiana": "  glow = 1.0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-door.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/prop-glow.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/toon-cut-out.test.ts",
+     "packages/engine/test/clinic-lace.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drzwi: nigdy nowy obraz",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "materials.cityLook.facades && isClinicDoor(view, at)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-door.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/prop-glow.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/toon-cut-out.test.ts",
+     "packages/engine/test/clinic-lace.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drzwi: nowy obraz bez elewacje",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "materials.cityLook.facades && isClinicDoor(view, at)",
+    "zamiana": "isClinicDoor(view, at)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-door.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/prop-glow.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/toon-cut-out.test.ts",
+     "packages/engine/test/clinic-lace.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyld: przesuniety bez elewacje",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "this.deps.materials.cityLook.facades && isClinicSign(view)",
+    "zamiana": "isClinicSign(view)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-door.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/prop-glow.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/toon-cut-out.test.ts",
+     "packages/engine/test/clinic-lace.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drzwi: siatka nie jedzie z drzwiami",
+    "plik": "packages/engine/src/renderer/clinic-door.ts",
+    "tekst": "  m.parent = root;\n",
+    "zamiana": "  m.position.copyFrom(at);\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-door.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/prop-glow.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/toon-cut-out.test.ts",
+     "packages/engine/test/clinic-lace.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyba: ramie zasloni caly pokoj",
+    "plik": "packages/engine/src/npr/door-panes.ts",
+    "tekst": "float px) {\n  float arm = max(",
+    "zamiana": "float px) {\n  if (px > 0.0) return 1.0;\n  float arm = max(",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-door.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/prop-glow.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/koi-carp.test.ts",
+     "packages/engine/test/wall-worn-pixel.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/toon-cut-out.test.ts",
+     "packages/engine/test/clinic-lace.test.ts"
+    ]
+   },
+   {
+    "nazwa": "obrecz znow kanciasta (G-2268)",
+    "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+    "tekst": "this.piece === \"hoop\" ? { round: round(i) } : undefined",
+    "zamiana": "undefined",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure-crown.test.ts",
+     "packages/engine/test/superstructure-light.test.ts",
+     "packages/engine/test/superstructure-measures.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/superstructure-table.test.ts",
+     "packages/engine/test/superstructure.test.ts"
+    ]
+   }
+  ]
+ }
+}

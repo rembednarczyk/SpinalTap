@@ -1,0 +1,5 @@
+cd /home/user/SpinalTap/.claude/worktrees/podesty; export VITEST_MAX_WORKERS=2 GATES_TSC_JOBS=2
+node tools/dowod/src/mutate.ts /tmp/claude-0/s/999399459739/scratchpad/podesty/r2-mut.json --out /tmp/claude-0/s/999399459739/scratchpad/podesty-r2mut1 > /tmp/claude-0/s/999399459739/scratchpad/podesty-r2mut1.log 2>&1
+node tools/dowod/src/mutate.ts --auto-linie --base 8810bec28 --testy packages/engine/test/terrain-fine.test.ts packages/engine/test/terrain-breaks.test.ts packages/engine/test/map-ground-golden.test.ts packages/engine/test/deck-plan.test.ts --out /tmp/claude-0/s/999399459739/scratchpad/podesty-r2mut2 > /tmp/claude-0/s/999399459739/scratchpad/podesty-r2mut2.log 2>&1
+pnpm dowod packages/engine/test/terrain-fine.test.ts --files packages/engine/src/renderer/mapcity/map-entries.ts packages/engine/src/renderer/drones/patrol-paving.ts --base 8810bec28 --out /tmp/claude-0/s/999399459739/scratchpad/podesty-r2dowod > /tmp/claude-0/s/999399459739/scratchpad/podesty-r2dowod.log 2>&1
+echo KONIEC > /tmp/claude-0/s/999399459739/scratchpad/podesty/r2.done
