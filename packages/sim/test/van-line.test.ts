@@ -219,14 +219,15 @@ describe("the fences by a lane (G-2224)", () => {
 describe("the vans' routes of a street with a place too narrow (G-2224)", () => {
   const street = (len: number) => ({ id: "Wąska#1:d", street: "Wąska", use: "deliveries", points: [[0, 0], [0, len]], speed: 3.5, vehicles: 1 }) as unknown as TrafficRoute;
   const wall = (z: number) => all(box(0, z, 20, 0.3));
+  const routes = (len: number, near: ReturnType<typeof all>) => vanRoutes(street(len), vanLines(street(len).points, near, VAN_BODY));
   it("are one each side of it, as long as a route is; one alone keeps the street's name", () => {
-    const both = vanRoutes(street(120), wall(60));
+    const both = routes(120, wall(60));
     expect(both.map((r) => r.id)).toEqual(["Wąska#1:d/0", "Wąska#1:d/1"]);
     expect(both.map((r) => [r.street, r.use, r.speed, r.vehicles])).toEqual([["Wąska", "deliveries", 3.5, 1], ["Wąska", "deliveries", 3.5, 1]]);
     expect(both[0]!.length).toBeCloseTo(56, 1);
     // 44 m past it are none, 46 m are one.
-    expect(vanRoutes(street(108), wall(60)).map((r) => r.id)).toEqual(["Wąska#1:d"]);
-    expect(vanRoutes(street(110), wall(60)).map((r) => r.id)).toEqual(["Wąska#1:d/0", "Wąska#1:d/1"]);
-    expect(vanRoutes(street(60), wall(30))).toEqual([]);
+    expect(routes(108, wall(60)).map((r) => r.id)).toEqual(["Wąska#1:d"]);
+    expect(routes(110, wall(60)).map((r) => r.id)).toEqual(["Wąska#1:d/0", "Wąska#1:d/1"]);
+    expect(routes(60, wall(30))).toEqual([]);
   });
 });

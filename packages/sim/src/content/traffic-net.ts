@@ -16,8 +16,9 @@ import { type Street, reachAt, roadHalfWidth, turnedRound } from "./traffic-reac
 import { parkingShift } from "./traffic-parking";
 import { offsetClear } from "./lane-room";
 import { trolleyLineEnds } from "./traffic-trolley-ends";
-import { vanLines } from "./van-line";
-import { VAN_BODY, vanOutlines } from "./van-room";
+import { type VanTable, heldVanRow } from "./lublin/van-slot";
+import type { VanStretch } from "./van-line";
+import { vanRowOf } from "./van-room";
 import { lazy } from "./lazy";
 
 export { type RouteUse, type TrafficDensity, type TrafficRoute, type TrafficRow, TRAFFIC_RANGE, TURN_SPEED, pointAt, projectOn } from "./traffic-lane";
@@ -420,10 +421,14 @@ const onTheMap = (p: Piece): Piece => {
  * A delivery van's piece laid as it drives it (G-2224): between the street's planters, benches and figures, through the
  * gates (a way under Brama Grodzka is OSM's, 1.4 m off its axis, G-136), and short of what closes the street. Any other as it is.
  */
-const vanWay = (p: Piece): Piece[] => (p.route.use === "deliveries" ? vanRoutes(p.route, vanOutlines(p.route.points)).map((route) => ({ ...p, route })) : [p]);
-/** The routes of a van down the street of `r` between the outlines `near`: one, or one each side of a place too narrow, long enough to drive. */
-export const vanRoutes = (r: TrafficRoute, near: Parameters<typeof vanLines>[1]): TrafficRoute[] => {
-  const ways = vanLines(r.points, near, VAN_BODY).filter((w) => w.to - w.from >= MIN_ROUTE);
+const vanWay = (p: Piece): Piece[] => {
+  const r = p.route;
+  if (r.use !== "deliveries") return [p];
+  return vanRoutes(r, (heldVanRow(r.id, r.points) ?? madeVanTable()[r.id]!).ways).map((route) => ({ ...p, route }));
+};
+/** The routes of a van down the street of `r` by its lines there: one, or one each side of a place too narrow, long enough to drive. */
+export const vanRoutes = (r: TrafficRoute, lines: readonly VanStretch[]): TrafficRoute[] => {
+  const ways = lines.filter((w) => w.to - w.from >= MIN_ROUTE);
   return ways.map((w, n) => routeOf(ways.length > 1 ? `${r.id}/${n}` : r.id, r.street, r.use, w.points, r.speed, r.vehicles));
 };
 
@@ -494,8 +499,15 @@ const onOwnSides = (pieces: readonly Piece[]): Piece[] => {
   });
 };
 
+/** The pieces of every street, clear of the game's blocks, on the map: the vans' still down their streets' axes. */
+const streetPieces = lazy((): readonly Piece[] => ROAD_CHAINS.flatMap((c, k) => clearOfBlocks(lanesOf(c, ROAD_CHAINS), deadEndsOf(c, k)).map(onTheMap)));
+/** The pedestrian streets a van drives down, their points the axis. */
+export const vanStreets = (): TrafficRoute[] => streetPieces().flatMap(({ route }) => (route.use === "deliveries" ? [route] : []));
+/** The vans' lines laid now, the whole table: what `pnpm osm:props` writes (`van-slot.ts`). Seconds of work. */
+export const madeVanTable = lazy((): VanTable => Object.fromEntries(vanStreets().map((r) => [r.id, vanRowOf(r.points)])));
+
 /** Every lane of the city's traffic, in a stable order (the chains' order, then lane by lane), clear of the game's blocks, on the map. */
-export const trafficLanes = lazy((): readonly TrafficRoute[] => turnRound(onOwnSides(ROAD_CHAINS.flatMap((c, k) => clearOfBlocks(lanesOf(c, ROAD_CHAINS), deadEndsOf(c, k)).map(onTheMap).flatMap(vanWay)))));
+export const trafficLanes = lazy((): readonly TrafficRoute[] => turnRound(onOwnSides(streetPieces().flatMap(vanWay))));
 
 /** The lanes joined at the junctions (ADR-0055): each lane on one route. */
 export const junctionRoutes = lazy((): readonly TrafficRoute[] => joinAtJunctions(trafficLanes()));

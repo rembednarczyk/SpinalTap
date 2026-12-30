@@ -12,6 +12,7 @@ import { figuresOffChunks } from "./props-figures.ts";
 import { SITES_OUT } from "./construction-table.ts";
 import { MAPPED, SKIPPED, SKIPPED_ART } from "./props-kinds.ts";
 import { endCheck, writeTable } from "./table-write.ts";
+import { VANS_OUT, emitVans } from "./van-table.ts";
 import { ENTRANCE_SKIP } from "./props-gen.ts";
 import { INDEX_FILE, emitPropsLayer, emitRouteTable, emitTrafficLayer, indexText, layerFile, readIndex, routesFile, writeTileFile } from "./tile-files.ts";
 import { bakeTraffic, bakedDiffers } from "./traffic-layer.ts";
@@ -27,7 +28,7 @@ for (const t of index.tiles) writeTileFile(layerFile(t.id, "props"), emitPropsLa
 // The street's traffic net over this furniture (ADR-0115 B3c5b), the whole city's by the game's code, cut into the tiles'
 // `traffic` layer and the table of routes. Joined back from what is written it must be the net to the bit (the curator's
 // review of #1513), or nothing is written and `pnpm tables:check` fails.
-const net = await trafficOver(built);
+const { net, vans } = await trafficOver(built);
 const baked = bakeTraffic(net, index.tiles);
 const differs = bakedDiffers(net, baked.table, [...baked.layers.values()]);
 if (differs) throw new Error(`osm:props: the traffic baked into the tiles is not the net made from the whole city: ${differs}`);
@@ -35,6 +36,7 @@ for (const t of index.tiles) writeTileFile(layerFile(t.id, "traffic"), emitTraff
 writeTileFile(routesFile(), emitRouteTable(baked.table));
 writeTileFile(INDEX_FILE, indexText(index.tiles.map(({ id, chunks }) => ({ id, chunks }))));
 writeTable(SITES_OUT, sitesText);
+writeTable(VANS_OUT, emitVans(vans));
 endCheck("pnpm osm:props");
 console.log(
   `building sites (ADR-0087): ${sites.length}:`,

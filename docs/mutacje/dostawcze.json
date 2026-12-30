@@ -8,8 +8,8 @@
     {
       "nazwa": "dostawy po osi, linia niepodłączona",
       "plik": "packages/sim/src/content/traffic-net.ts",
-      "tekst": "deadEndsOf(c, k)).map(onTheMap).flatMap(vanWay)",
-      "zamiana": "deadEndsOf(c, k)).map(onTheMap)",
+      "tekst": "streetPieces().flatMap(vanWay)",
+      "zamiana": "streetPieces()",
       "oczekiwanie": "pada"
     },
     {
@@ -155,6 +155,66 @@
         "packages/sim/test/van-line.test.ts"
       ],
       "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "wiersz tabeli mimo innej osi: x",
+      "plik": "packages/sim/src/content/lublin/van-slot.ts",
+      "tekst": "p[0] === axis[i]![0] && ",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wiersz tabeli mimo innej osi: z",
+      "plik": "packages/sim/src/content/lublin/van-slot.ts",
+      "tekst": " && p[1] === axis[i]![1]",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wiersz tabeli mimo innej długości osi",
+      "plik": "packages/sim/src/content/lublin/van-slot.ts",
+      "tekst": "row.axis.length === axis.length && ",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
+    },
+    {
+      "nazwa": "linia dostawy inna niż w tabeli",
+      "plik": "packages/sim/src/content/van-line.ts",
+      "tekst": "const [OFF, BEND, WHEEL] = [1, 300, 10000];",
+      "zamiana": "const [OFF, BEND, WHEEL] = [1, 200, 10000];",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
+    },
+    {
+      "nazwa": "tabela niewgrana w testach",
+      "plik": "tools/osm-import/src/tiles-install.ts",
+      "tekst": "if (!vanTable()) setVanTable(VAN_LINES);",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
+    },
+    {
+      "nazwa": "tabela nieczytana (bez skutku: linie liczone od nowa są te same, tylko wolniej)",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "heldVanRow(r.id, r.points) ?? ",
+      "zamiana": "",
+      "oczekiwanie": "przechodzi",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
     }
   ]
 }

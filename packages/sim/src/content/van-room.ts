@@ -10,7 +10,8 @@ import { chunkPassages } from "./lublin/sites";
 import { surfaceY } from "./lublin/terrain";
 import { GAME_PROPS, streetPropsNear } from "./street-props";
 import { projectOn } from "./traffic-lane";
-import type { Outline, VanBody } from "./van-line";
+import type { VanRow } from "./lublin/van-slot";
+import { type Outline, type VanBody, vanLines } from "./van-line";
 
 /*
  * What a delivery van keeps off on a pedestrian street (G-2224): the solids of the map as the simulation has them (its
@@ -90,6 +91,9 @@ export const vanOutlines = (axis: readonly Pt[]): ((x: number, z: number) => rea
   }));
   return (x, z) => all.filter((b) => x > b.minX && x < b.maxX && z > b.minZ && z < b.maxZ).map((b) => b.o);
 };
+
+/** The lines of a van down the street along `axis`, laid now: a row of the vans' table. */
+export const vanRowOf = (axis: readonly Pt[]): VanRow => ({ axis, ways: vanLines(axis, vanOutlines(axis), VAN_BODY) });
 
 const blockOf = (c: { readonly x: number; readonly y: number; readonly z: number }, s: { readonly x: number; readonly y: number; readonly z: number }) => ({
   points: [{ x: c.x - s.x / 2, z: c.z - s.z / 2 }, { x: c.x + s.x / 2, z: c.z - s.z / 2 }, { x: c.x + s.x / 2, z: c.z + s.z / 2 }, { x: c.x - s.x / 2, z: c.z + s.z / 2 }],
