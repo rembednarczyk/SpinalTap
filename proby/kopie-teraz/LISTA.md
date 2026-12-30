@@ -3,5 +3,6 @@
 - fix/narzedzia-mutacje: 1079689eec04d6996f91b929f307333dfca0d7c1, worktree narzedzia-mut, odtworzenie: git fetch <plik> fix/narzedzia-mutacje:fix/narzedzia-mutacje
 - feat/pelny-ruch-obsady: 0356efc8919f7f0b6c070f16a254159ab50086ca, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
 - fix/podesty: 354ace30ab26a8a953d888ce6fe06a78cf016efb, worktree podesty, odtworzenie: git fetch <plik> fix/podesty:fix/podesty
-- feat/adr0132-e8s-seki: 28357709fcf1aaec2ad57a94d76b8f554515b531, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
+- feat/adr0132-e8s-seki: 8addf004f76acddaf9731b3c808335c4c6620f72, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
+- perf/wzory-scian: 7175519d3cb03fbf091d2e33abee4c71198f2556, worktree wzory, odtworzenie: git fetch <plik> perf/wzory-scian:perf/wzory-scian
 - feat/adr0143-p3a3-zdobienia: bc2ecd9fa998949ada29a11aa28fd2b3fe9dbb9d, worktree zdobienia, odtworzenie: git fetch <plik> feat/adr0143-p3a3-zdobienia:feat/adr0143-p3a3-zdobienia

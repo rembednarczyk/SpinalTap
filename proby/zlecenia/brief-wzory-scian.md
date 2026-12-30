@@ -17,3 +17,6 @@ Zasady: S/brief-rules.md. S=/tmp/claude-0/s/999399459739/scratchpad. Worktree /h
 Te same bajty na karcie (test: dane przekazane do RawTexture równe wynikowi `wearPattern` i `paintPattern`+`coatPattern`). Zdjęcia: Krakowskie i dzielnica poza centrum, `?look=full,elewacje` i `?look=full,farba`, dzień i noc, przed i po; różnica obrazu ma być zerowa albo w granicach rozrzutu dwóch biegów tej samej wersji.
 ## Kolizje
 PR #2219 (portal) zmienia facade2077 i toon-shader, PR limitu miasta zmienia map-city.test.ts, `obsada` pracuje nad ruchem w engine. Rejestru nie edytujesz. changelog.d: krótsze ładowanie z nowym wyglądem, tylko jeśli pomiar to pokaże.
+
+## Stan 30.12, 23:20
+Kod, testy i pliki są w commicie 7175519d3 (`packages/engine/src/npr/wall-files.ts`, test `packages/engine/test/wall-files.test.ts`); napisał je orkiestrator. **Zostaje do sprawdzenia:** (a) w zbudowanym dist nie ma kodu liczącego wzory (np. `octaves`, `strokesOf`) w paczce gry, (b) zdjęcia przed i po z „Dowodu wyglądu”, (c) pomiar startu z punktu 7, (d) `podglad` i `zdjecia` czekają na pliki (gra trzyma `scene.addPendingData`), (e) mutacje zmienionych linii, (f) `pnpm gates`.
