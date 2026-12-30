@@ -13,6 +13,8 @@ export interface Shot {
   readonly camera: { readonly from: Place; readonly to: Place; readonly fov: number };
 }
 export const SIZE = { width: 424, height: 720 } as const;
+/** Two columns fill the picture (`--obsada`). */
+export const CAST_SIZE = { width: 640, height: 720 } as const;
 
 const whole = (from: Place, to: Place = [0, 0.85, 0], fov = 0.62): Shot["camera"] => ({ from, to, fov });
 const [SIDE, BACK] = [whole([3.6, 1.1, 0]), whole([0, 1.2, -3.6])];
@@ -51,6 +53,31 @@ export const CAST_SHOTS: readonly Shot[] = [
   ...of("ganger", "ganger", [WALK, RUN, ROLL, GETS_UP]),
   ...of("corpo", "policjant", [WALK, RUN_BACK, GETS_UP]),
 ];
+
+/** A joint of the figure at a picture, from the figure's place, and how far the body goes round it (m). */
+export type Round = readonly [x: number, y: number, z: number, r: number];
+/** How much of the picture's half the figure fills at most, across and up: the captions are over and under it. */
+const FILLS = [0.92, 0.82] as const;
+const dot = (a: Place, b: Place): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const unit = (a: Place): Place => a.map((v) => v / Math.hypot(...a)) as unknown as Place;
+const cross = (a: Place, b: Place): Place => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+/** The shot's camera, looking the way it does, as near as has all of the joints in the picture: those of both columns, so the two are seen from one place. */
+export const framed = (shot: Shot, joints: readonly Round[], size: { readonly width: number; readonly height: number }): Shot => {
+  const { from, to, fov } = shot.camera;
+  const ahead = unit([to[0] - from[0], to[1] - from[1], to[2] - from[2]]);
+  const right = unit(cross([0, 1, 0], ahead));
+  const up = cross(ahead, right);
+  const half = Math.tan(fov / 2);
+  // On each axis the eye is behind both of the lines that touch the joints at the picture's edges.
+  const [across, over] = ([[right, half * (size.width / size.height) * FILLS[0]], [up, half * FILLS[1]]] as const).map(([axis, t]) => {
+    const edge = (sign: 1 | -1): number => Math.max(...joints.map(([x, y, z, r]) => sign * dot([x, y, z], axis) - t * dot([x, y, z], ahead) + r * Math.hypot(1, t)));
+    const [a, b] = [edge(1), edge(-1)];
+    return { at: (a - b) / 2, back: -(a + b) / (2 * t) };
+  }) as [{ at: number; back: number }, { at: number; back: number }];
+  const back = Math.min(across.back, over.back);
+  const eye = [0, 1, 2].map((i) => right[i]! * across.at + up[i]! * over.at + ahead[i]! * back) as unknown as Place;
+  return { ...shot, camera: { from: eye, to: [eye[0] + ahead[0], eye[1] + ahead[1], eye[2] + ahead[2]], fov } };
+};
 
 /** The first of the shots with no clip to stand beside: from one movement into another. */
 export const GOING = 11;

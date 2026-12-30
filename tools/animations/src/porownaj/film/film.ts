@@ -4,6 +4,7 @@
  *   node tools/animations/src/porownaj/film/film.ts <katalog z Mixamo> <katalog klatek> --kolumna dzis|nowe|oryginal --ujecia 0,1
  *   node tools/animations/src/porownaj/film/film.ts <katalog z Mixamo> <katalog klatek> --out film.mp4 [--ark ark.png]
  *
+ * The cast's (`--obsada`) is two columns, and its camera is told from where the joints are in both: `--obrys` with each column first.
  * The first takes the pictures, a column at a time; the original follows the marks the new one leaves (`znaki.json`), so it is the last.
  */
 import { spawnSync } from "node:child_process";
@@ -13,10 +14,10 @@ import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import { PUBLIC, builtPage, serve } from "../../../../character-preview/src/site.ts";
 import type {} from "./page/main.ts";
-import { CAST_SHOTS, GOING, type Mark, SHOTS as HERS, picturesOf } from "./shots.ts";
+import { CAST_SHOTS, CAST_SIZE, GOING, type Mark, type Round, SHOTS as HERS, framed, picturesOf } from "./shots.ts";
 import { xBot } from "./xbot.ts";
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { kolumna: { type: "string" }, ujecia: { type: "string" }, out: { type: "string" }, ark: { type: "string" }, jakosc: { type: "string", default: "high" }, obsada: { type: "boolean", default: false } } });
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { kolumna: { type: "string" }, ujecia: { type: "string" }, out: { type: "string" }, ark: { type: "string" }, jakosc: { type: "string", default: "high" }, obsada: { type: "boolean", default: false }, obrys: { type: "boolean", default: false } } });
 const [mixamo, folder] = positionals.map((p) => resolve(p)) as [string, string];
 if (!mixamo || !folder) throw new Error("Użycie: film.ts <katalog z Mixamo> <katalog klatek> --kolumna dzis|nowe|oryginal [--ujecia 0,1] albo --out film.mp4 [--ark ark.png]");
 /** The cast's film has no original beside it: the clips are the heroine's, looked over already. */
@@ -27,6 +28,11 @@ const dirOf = (n: number, column: string): string => join(folder, `${String(n).p
 const save = (dir: string, pictures: readonly string[]): void => {
   mkdirSync(dir, { recursive: true });
   pictures.forEach((url, i) => writeFileSync(join(dir, `${String(i).padStart(4, "0")}.jpg`), Buffer.from(url.slice(url.indexOf(",") + 1), "base64")));
+};
+/** The shot with the camera that has the whole of the figure in both columns. */
+const whole = (n: number): (typeof SHOTS)[number] => {
+  if (!values.obsada) return SHOTS[n]!;
+  return framed(SHOTS[n]!, COLUMNS.flatMap(([c]) => JSON.parse(readFileSync(join(dirOf(n, c), "obrys.json"), "utf8")) as Round[]), CAST_SIZE);
 };
 const asked = values.ujecia ? values.ujecia.split(",").map(Number) : [...SHOTS.keys()].filter((n) => values.obsada || n < GOING);
 
@@ -40,7 +46,7 @@ const shoot = async (column: string): Promise<void> => {
     const page = await browser.newPage({ viewport: { width: 800, height: 760 } });
     page.on("pageerror", (e) => console.error(`błąd strony: ${e.message}`));
     page.on("console", (m) => m.type() === "error" && console.error(m.text().slice(0, 300)));
-    await page.goto(`${server.url}/?quality=${values.jakosc}${column === "dzis" ? "&ruch=dawny" : ""}`);
+    await page.goto(`${server.url}/?quality=${values.jakosc}${column === "dzis" ? "&ruch=dawny" : ""}${values.obsada ? "&obsada" : ""}`);
     await page.waitForFunction(() => window.ruch !== undefined, null, { timeout: 90_000 });
     const url = (i: number): string => `${server.url}/plik/${i}/x.fbx`;
     const manifestText = readFileSync(join(PUBLIC, "models/manifest.json"), "utf8").replace(/"url": ?"/g, `"url": "${server.url}/gra/models/`);
@@ -52,8 +58,12 @@ const shoot = async (column: string): Promise<void> => {
       if (column === "oryginal") {
         const marks = JSON.parse(readFileSync(join(dirOf(n, "nowe"), "znaki.json"), "utf8")) as (Mark | null)[];
         save(dirOf(n, column), await page.evaluate(([s, m]) => window.ruch!.shootOriginal(s, m), [shot, marks] as const));
+      } else if (values.obrys) {
+        const { joints } = await page.evaluate((s) => window.ruch!.shoot(s, true), shot);
+        mkdirSync(dirOf(n, column), { recursive: true });
+        writeFileSync(join(dirOf(n, column), "obrys.json"), JSON.stringify(joints.map((j) => j.map((v) => Math.round(v * 1000) / 1000))));
       } else {
-        const { pictures, marks } = await page.evaluate((s) => window.ruch!.shoot(s), shot);
+        const { pictures, marks } = await page.evaluate((s) => window.ruch!.shoot(s), whole(n));
         save(dirOf(n, column), pictures);
         writeFileSync(join(dirOf(n, column), "znaki.json"), JSON.stringify(marks));
       }
@@ -80,8 +90,8 @@ const cut = (out: string): void => {
 /** A strip a shot: its pictures at even times, the three columns one under another, all shots down one sheet. */
 const sheet = (out: string, chosen: readonly number[], times: number): void => {
   const inputs = chosen.flatMap((n) => COLUMNS.flatMap(([c]) => Array.from({ length: times }, (_, i) => ["-i", join(dirOf(n, c), `${String(Math.round(((i + 0.5) / times) * (picturesOf(SHOTS[n]!) - 1))).padStart(4, "0")}.jpg`)]).flat()));
-  // The cast is of all heights: nearly the whole picture, heads and all.
-  const [w, h] = [Math.floor(1600 / times), Math.floor((1600 / times) * (values.obsada ? 1.6 : 1.05))];
+  // The cast's camera has the whole figure and little more: all of the picture.
+  const [w, h] = [Math.floor(1600 / times), Math.floor((1600 / times) * (values.obsada ? CAST_SIZE.height / CAST_SIZE.width : 1.05))];
   const cells = chosen.flatMap((n, k) => COLUMNS.flatMap(([, name], c) => Array.from({ length: times }, (_, i) => `[${(k * N + c) * times + i}:v]scale=${w}:-1,crop=${w}:${h}:0:(ih-${h})*0.6${i === 0 ? `,${label(`${name}${c === 0 ? `: ${SHOTS[n]!.name}` : ""}`, "4", "4", 13)}` : ""}[c${(k * N + c) * times + i}]`)));
   const all = cells.length;
   ffmpeg([...inputs, "-filter_complex", `${cells.join(";")};${Array.from({ length: all }, (_, i) => `[c${i}]`).join("")}xstack=inputs=${all}:layout=${Array.from({ length: all }, (_, i) => `${(i % times) * w}_${Math.floor(i / times) * h}`).join("|")}[out]`, "-map", "[out]", "-frames:v", "1", resolve(out)]);
@@ -89,4 +99,4 @@ const sheet = (out: string, chosen: readonly number[], times: number): void => {
 
 if (values.kolumna) await shoot(values.kolumna);
 if (values.out) cut(values.out);
-if (values.ark) sheet(values.ark, asked, values.obsada ? 12 : 8);
+if (values.ark) sheet(values.ark, asked, 8);

@@ -15,14 +15,15 @@ import { sampleBody } from "../../../../../../packages/engine/src/renderer/clips
 import { GOES, type Go } from "../../przejscia.ts";
 import { FISTS, TAKES, UNARMED } from "../../takes.ts";
 import type { Skin } from "../xbot.ts";
-import { type Mark, type Place, SIZE, type Shot, picturesOf } from "../shots.ts";
+import { CAST_SIZE, type Mark, type Place, type Round, SIZE as HERS, type Shot, picturesOf } from "../shots.ts";
 
 let random = 1;
 Math.random = () => ((random = (Math.imul(random, 1664525) + 1013904223) >>> 0) / 4294967296);
+const params = new URLSearchParams(location.search);
+const SIZE = params.has("obsada") ? CAST_SIZE : HERS;
 const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
 canvas.style.width = `${SIZE.width}px`;
 canvas.style.height = `${SIZE.height}px`;
-const params = new URLSearchParams(location.search);
 const nap = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 const patiently = async (what: string, ready: () => boolean): Promise<void> => {
   for (let i = 0; !ready(); i++) {
@@ -34,6 +35,9 @@ const patiently = async (what: string, ready: () => boolean): Promise<void> => {
 /** Whom a shot is of, as the game has them come. */
 const viewOf = (who?: string): ViewDescriptor =>
   (!who ? { kind: "heroine" } : who === "ganger" || who === "corpo" ? { kind: "enemy", preset: who, look: 5 } : who.startsWith("look") ? { kind: "npc", preset: "civilian", look: Number(who.slice(4)), body: Number(who.slice(4)) % 2 ? "man" : "woman" } : { kind: "npc", preset: "civilian", cast: who }) as ViewDescriptor;
+
+/** How far the body goes round a joint (m): the skull with its hair round the head's, the palm, the boot and the clothes round the rest. */
+const roundOf = (joint: string): number => (joint.endsWith("C_Head") ? 0.3 : 0.12);
 
 const game = async (models: object) => {
   const stage = new Stage(canvas, { reference: false, quality: (params.get("quality") ?? "high") as "high" });
@@ -47,8 +51,8 @@ const game = async (models: object) => {
   renderer.playEffect({ kind: "time-of-day", daylight: 1, hour: 13 });
   const rigOf = (id: number): CharacterRig => (renderer as unknown as { characters: { rigOf(id: EntityId): CharacterRig } }).characters.rigOf(id as EntityId);
   let id = 0;
-  /** Pictures of a shot from its first, and where the original is at each. */
-  return async (shot: Shot): Promise<{ readonly pictures: string[]; readonly marks: (Mark | null)[] }> => {
+  /** Pictures of a shot from its first, and where the original is at each; `outline`: no pictures, but where the joints are at each. */
+  return async (shot: Shot, outline = false): Promise<{ readonly pictures: string[]; readonly marks: (Mark | null)[]; readonly joints: Round[] }> => {
     const take: Go = [...TAKES, ...GOES].find((x) => x.name === shot.take)!;
     if (id > 0) renderer.despawn(id, "unloaded");
     id++;
@@ -77,12 +81,24 @@ const game = async (models: object) => {
     const dt = 1 / 30 / shot.slow;
     for (let t = dt; t < shot.from; t += dt) step(t, dt);
     aim();
-    stage.scene.render();
-    await patiently("shadery", () => stage.scene.isReady());
-    const [pictures, marks]: [string[], (Mark | null)[]] = [[], []];
+    if (!outline) {
+      stage.scene.render();
+      await patiently("shadery", () => stage.scene.isReady());
+    }
+    const [pictures, marks, joints]: [string[], (Mark | null)[], Round[]] = [[], [], []];
+    const bones = outline ? rig.root.getDescendants(false) : [];
     for (let i = 0; i < picturesOf(shot); i++) {
       const t = shot.from + i * dt;
       step(t, dt);
+      if (outline) {
+        rig.root.computeWorldMatrix(true);
+        // Parents come before their children, so each is told from this moment's.
+        for (const n of bones) {
+          const at = n.computeWorldMatrix(true).getTranslation();
+          if (/-m-J_/.test(n.name)) joints.push([at.x, at.y, at.z - z, roundOf(n.name)]);
+        }
+        continue;
+      }
       aim();
       stage.scene.render();
       pictures.push(canvas.toDataURL("image/jpeg", 0.92));
@@ -96,7 +112,7 @@ const game = async (models: object) => {
       const hips = stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_C_Hips`)!.computeWorldMatrix(true).getTranslation();
       marks.push({ clip: s.clip, t: s.t, yaw: 2 * Math.atan2(turned.y, turned.w), x: hips.x, z: hips.z - z });
     }
-    return { pictures, marks };
+    return { pictures, marks, joints };
   };
 };
 
@@ -181,7 +197,7 @@ const api = {
   async loadOriginal(...files: Parameters<typeof original>): Promise<void> {
     show = await original(...files);
   },
-  shoot: (shot: Shot) => play!(shot),
+  shoot: (shot: Shot, outline?: boolean) => play!(shot, outline),
   shootOriginal: (shot: Shot, marks: readonly (Mark | null)[]): string[] => show!(shot, marks),
 };
 export type Ruch = typeof api;
