@@ -1,0 +1,158 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f6480fcb584a8f0a1e43b84b0ac7f46800feb4e1",
+ "baseline": {
+  "files": 4,
+  "tests": 69,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2270 skok dopiero od 90 m",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) is there at once in the first frame and after a jump, as it was: AssertionError: expected [ 2, false ] to deeply equal [ 2, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "7d67f62f34d4809e"
+  },
+  {
+   "name": "G-2258 stan z pierwszego rogu domu",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the state of a house is 0 on every wall of the houses of the register of monuments, and the other houses keep theirs (G-2253): AssertionError: expected [ 'w69915859', 'w232805917', …(15) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "6e49b4292720bee8"
+  },
+  {
+   "name": "G-2159 doganianie planu dnia 1,39 m/s",
+   "file": "packages/sim/src/systems/ai/civilian-ai-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/sim/test/w5-street-life.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/w5-street-life.test.ts > daily plans on the street (ADR-0026) Mei sings under KARAOKE at night and waits by the bend by day: AssertionError: expected 1.3899999999966894 to be close to 1.6, received difference is 0.21000000000331065, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/w5-street-life.test.ts"
+   ],
+   "key": "07450de5b68048d0"
+  },
+  {
+   "name": "G-2159 przechodzień goni trzy razy szybciej",
+   "file": "packages/sim/src/systems/ai/crowd-walk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/sim/test/crowd.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/crowd.test.ts > the crowd in the simulation walkers go round their route on their own side, standers stand at their spot doing something: AssertionError: expected 4.8 to be close to 1.6, received difference is 3.1999999999999997, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/crowd.test.ts"
+   ],
+   "key": "7daa76665fbdd023"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2270, G-2266, G-2264, G-2258, G-2159: mutacje z wpisów, które na main z 29.12 przechodziły (i druga strona ich progów), padają w dopisanych testach",
+  "mutacje": [
+   {
+    "nazwa": "G-2270 skok dopiero od 90 m",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+    "tekst": "EYE_JUMP = 30;",
+    "zamiana": "EYE_JUMP = 90;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2258 stan z pierwszego rogu domu",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "const c = centroid(b.ring);",
+    "zamiana": "const c = b.ring[0]!;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2159 doganianie planu dnia 1,39 m/s",
+    "plik": "packages/sim/src/systems/ai/civilian-ai-system.ts",
+    "tekst": "CIVILIAN_SCHEDULE_SPEED = 1.6;",
+    "zamiana": "CIVILIAN_SCHEDULE_SPEED = 1.39;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/w5-street-life.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2159 przechodzień goni trzy razy szybciej",
+    "plik": "packages/sim/src/systems/ai/crowd-walk.ts",
+    "tekst": "const HURRY = 1.6;",
+    "zamiana": "const HURRY = 4.8;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/crowd.test.ts"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,192 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f6480fcb584a8f0a1e43b84b0ac7f46800feb4e1",
+ "baseline": {
+  "files": 5,
+  "tests": 81,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2266 skok bez osi x",
+   "file": "packages/sim/src/presentation/arrivals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/sim/test/arrivals.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/arrivals.test.ts > characters that come into the streets (G-2249) after the player went 30.5 m along x between two pictures, 3 of 3 are built in it: AssertionError: expected [ 10 ] to have a length of 3 but got 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "key": "c7a7f9abd2d75792"
+  },
+  {
+   "name": "G-2270 dach bez nawierzchni",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/engine/test/alchemia.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia.test.ts > Alchemia's food hall in the engine (ADR-0074 stage 1) paves the ways over the roof in the outside's mesh: their flags on over eight tenths of each: AssertionError: ring-s: expected 0 to be greater than 0.8"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/alchemia.test.ts"
+   ],
+   "key": "9f3257b0e97dd287"
+  },
+  {
+   "name": "G-2258 kolor ściany z mapy pominięty",
+   "file": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls are looked for on the plaster of the colour the map gives a house: AssertionError: expected 0.6235294117647059 to be greater than 0.7764705882352942"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "dac1b27bd6bb1b93"
+  },
+  {
+   "name": "G-2270 skok już od 15 m",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-build.test.ts > Alchemia built over frames (G-2265) is there at once in the first frame and after a jump, as it was: AssertionError: expected [ 2, 86652 ] to deeply equal [ 2, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "key": "5af6765ba16ea313"
+  },
+  {
+   "name": "G-2159 cel idzie do baru 2,4 m/s",
+   "file": "packages/sim/src/content/contract-plans.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/sim/test/contract-variation.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/contract-variation.test.ts > contract variations in the world (ADR-0034) the mark's trait: a night at the bar begins at 22:00, at a walk of 1.6 m/s, and ends at 2:00 the same way: AssertionError: east_lot: expected 2.400000000000002 to be close to 1.6, received difference is 0.800000000000002, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/contract-variation.test.ts"
+   ],
+   "key": "5a74a021d726f9fb"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2270, G-2266, G-2264, G-2258, G-2159: mutacje z wpisów, które na main z 29.12 przechodziły (i druga strona ich progów), padają w dopisanych testach",
+  "mutacje": [
+   {
+    "nazwa": "G-2266 skok bez osi x",
+    "plik": "packages/sim/src/presentation/arrivals.ts",
+    "tekst": "Math.hypot(at.x - was.x, at.z - was.z) > ARRIVALS_JUMP",
+    "zamiana": "Math.abs(at.z - was.z) > ARRIVALS_JUMP",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/arrivals.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2270 dach bez nawierzchni",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+    "tekst": "p2Outside, roofPaving)",
+    "zamiana": "p2Outside)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2258 kolor ściany z mapy pominięty",
+    "plik": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+    "tekst": ", ...(b.mapped?.wallColour ? { colour: b.mapped.wallColour } : {})",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2270 skok już od 15 m",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+    "tekst": "EYE_JUMP = 30;",
+    "zamiana": "EYE_JUMP = 15;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-build.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2159 cel idzie do baru 2,4 m/s",
+    "plik": "packages/sim/src/content/contract-plans.ts",
+    "tekst": "    speed: 1.6,",
+    "zamiana": "    speed: 2.4,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/contract-variation.test.ts"
+    ]
+   }
+  ]
+ }
+}

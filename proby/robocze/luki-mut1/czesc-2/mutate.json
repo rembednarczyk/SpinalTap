@@ -1,0 +1,192 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f6480fcb584a8f0a1e43b84b0ac7f46800feb4e1",
+ "baseline": {
+  "files": 5,
+  "tests": 103,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2264 torba bez miejsca blasku",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/prop-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/prop-glow.test.ts > the glow of a bag, of a sign and of a lamp a bag's is out of the layer behind a wall, and in it again once the bag is seen: AssertionError: expected [ [ false ], [ false ], [ false ] ] to deeply equal [ [ true ], [ false ], [ true ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/prop-glow.test.ts"
+   ],
+   "key": "607ac370acb08330"
+  },
+  {
+   "name": "G-2258 cegła czerwonego domu bez przyciemnienia nocą",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-town.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-town.test.ts > the marks round the brick have that brick by night where the neons turned the house red, 0.53 of the wall's light and not the 1.4 of the other: AssertionError: expected 0.9999999999999998 to be close to 0.3785714285714286, received difference is 0.6214285714285712, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "key": "6c5cc8458a43d130"
+  },
+  {
+   "name": "G-2159 przechodzień wolniej wraca na trasę",
+   "file": "packages/sim/src/systems/ai/crowd-walk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/sim/test/crowd.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/crowd.test.ts > the crowd in the simulation walkers go round their route on their own side, standers stand at their spot doing something: AssertionError: expected 1.2 to be close to 1.6, received difference is 0.40000000000000013, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/crowd.test.ts"
+   ],
+   "key": "c19cbf2badb64161"
+  },
+  {
+   "name": "G-2258 zapas piętra 0,02",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls say how many storeys it has, one a twentieth short of whole among them: AssertionError: expected [ 2, 2, 2, 3, 3 ] to deeply equal [ 2, 2, 3, 3, 3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "65dd415737cf35dd"
+  },
+  {
+   "name": "G-2159 doganianie planu dnia 2,4 m/s",
+   "file": "packages/sim/src/systems/ai/civilian-ai-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/sim/test/w5-street-life.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/w5-street-life.test.ts > daily plans on the street (ADR-0026) Mei sings under KARAOKE at night and waits by the bend by day: AssertionError: expected 2.399999999997817 to be close to 1.6, received difference is 0.7999999999978171, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/w5-street-life.test.ts"
+   ],
+   "key": "3a48292d04ffa58e"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2270, G-2266, G-2264, G-2258, G-2159: mutacje z wpisów, które na main z 29.12 przechodziły (i druga strona ich progów), padają w dopisanych testach",
+  "mutacje": [
+   {
+    "nazwa": "G-2264 torba bez miejsca blasku",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "[light(glow, prop.glowing, [at])]",
+    "zamiana": "[light(glow, prop.glowing, [])]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/prop-glow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2258 cegła czerwonego domu bez przyciemnienia nocą",
+    "plik": "packages/engine/src/npr/wall-wear.ts",
+    "tekst": "mix(wearKiln, wearEmber.a, ember) * seen",
+    "zamiana": "wearKiln * seen",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-town.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2159 przechodzień wolniej wraca na trasę",
+    "plik": "packages/sim/src/systems/ai/crowd-walk.ts",
+    "tekst": "const HURRY = 1.6;",
+    "zamiana": "const HURRY = 1.2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/crowd.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2258 zapas piętra 0,02",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "f.storey + 0.05)",
+    "zamiana": "f.storey + 0.02)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2159 doganianie planu dnia 2,4 m/s",
+    "plik": "packages/sim/src/systems/ai/civilian-ai-system.ts",
+    "tekst": "CIVILIAN_SCHEDULE_SPEED = 1.6;",
+    "zamiana": "CIVILIAN_SCHEDULE_SPEED = 2.4;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/w5-street-life.test.ts"
+    ]
+   }
+  ]
+ }
+}

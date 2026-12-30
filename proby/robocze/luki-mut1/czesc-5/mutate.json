@@ -1,0 +1,158 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f6480fcb584a8f0a1e43b84b0ac7f46800feb4e1",
+ "baseline": {
+  "files": 3,
+  "tests": 51,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2270 neony lokali poza Alchemią",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/engine/test/alchemia-front-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/alchemia-front-rooms.test.ts > Alchemia's front rooms in the drawing (ADR-0093 O5) names the café, the bar and the grill in neon within their spans: AssertionError: KISSA NEKO: expected [ …(1008) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/alchemia-front-rooms.test.ts"
+   ],
+   "key": "8c071d059009df9e"
+  },
+  {
+   "name": "G-2258 piętra bez zapasu",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls say how many storeys it has, one a twentieth short of whole among them: AssertionError: expected [ 2, 2, 2, 3, 3 ] to deeply equal [ 2, 2, 3, 3, 3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "bc4a1326795be596"
+  },
+  {
+   "name": "G-2159 cel idzie do baru 1,2 m/s",
+   "file": "packages/sim/src/content/contract-plans.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/sim/test/contract-variation.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/contract-variation.test.ts > contract variations in the world (ADR-0034) the mark's trait: a night at the bar begins at 22:00, at a walk of 1.6 m/s, and ends at 2:00 the same way: AssertionError: east_lot: expected 1.1999999999999942 to be close to 1.6, received difference is 0.4000000000000059, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/contract-variation.test.ts"
+   ],
+   "key": "a3f8a52868298d6c"
+  },
+  {
+   "name": "G-2159 do baru o 21:30",
+   "file": "packages/sim/src/content/contract-plans.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/sim/test/contract-variation.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/contract-variation.test.ts > contract variations in the world (ADR-0034) the mark's trait: a night at the bar begins at 22:00, at a walk of 1.6 m/s, and ends at 2:00 the same way: AssertionError: east_lot: expected [ 46.394760576227505, +0 ] to deeply equal [ +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/contract-variation.test.ts"
+   ],
+   "key": "f288a646bfc181bd"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2270, G-2266, G-2264, G-2258, G-2159: mutacje z wpisów, które na main z 29.12 przechodziły (i druga strona ich progów), padają w dopisanych testach",
+  "mutacje": [
+   {
+    "nazwa": "G-2270 neony lokali poza Alchemią",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+    "tekst": ", ...own(venueSigns));",
+    "zamiana": ");",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/alchemia-front-rooms.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2258 piętra bez zapasu",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "f.storey + 0.05)",
+    "zamiana": "f.storey)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2159 cel idzie do baru 1,2 m/s",
+    "plik": "packages/sim/src/content/contract-plans.ts",
+    "tekst": "    speed: 1.6,",
+    "zamiana": "    speed: 1.2,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/contract-variation.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2159 do baru o 21:30",
+    "plik": "packages/sim/src/content/contract-plans.ts",
+    "tekst": "DRINKER_FROM = 22 * 60;",
+    "zamiana": "DRINKER_FROM = 21 * 60 + 30;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/contract-variation.test.ts"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,158 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f6480fcb584a8f0a1e43b84b0ac7f46800feb4e1",
+ "baseline": {
+  "files": 4,
+  "tests": 68,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2264 szyld sądzony w miejscu zawieszenia",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/prop-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/prop-glow.test.ts > the glow of a bag, of a sign and of a lamp a sign's is judged at the middle of its lit part, not at the place it is put at: AssertionError: expected 0.3200568457732432 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/prop-glow.test.ts"
+   ],
+   "key": "168e43bff8ef3fcd"
+  },
+  {
+   "name": "G-2258 odległość od dzielnicy z ostatniego kafla",
+   "file": "packages/sim/src/content/lublin/wall-state.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/lublin-wall-state.test.ts > the state of the walls by the district goes by the nearest chunk of each district, whatever others of it are by: AssertionError: 230,150: expected 1 to be close to 0.8999999999999999, received difference is 0.10000000000000009, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "key": "b77b8f911a4676c8"
+  },
+  {
+   "name": "G-2159 do baru o 23:30",
+   "file": "packages/sim/src/content/contract-plans.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/sim/test/contract-variation.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/contract-variation.test.ts > contract variations in the world (ADR-0034) the mark's trait: a night at the bar begins at 22:00, at a walk of 1.6 m/s, and ends at 2:00 the same way: AssertionError: east_lot: expected +0 to be close to 1.6, received difference is 1.6, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/contract-variation.test.ts"
+   ],
+   "key": "35cffc37602cd253"
+  },
+  {
+   "name": "G-2258 zapas piętra 0,15",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the marks on the walls say how many storeys it has, one a twentieth short of whole among them: AssertionError: expected [ 2, 3, 3, 3, 3 ] to deeply equal [ 2, 2, 3, 3, 3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "key": "33c7cc5cafc4df74"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2270, G-2266, G-2264, G-2258, G-2159: mutacje z wpisów, które na main z 29.12 przechodziły (i druga strona ich progów), padają w dopisanych testach",
+  "mutacje": [
+   {
+    "nazwa": "G-2264 szyld sądzony w miejscu zawieszenia",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "[light(glow, prop.glowing, [glowCentre(prop, at)])]",
+    "zamiana": "[light(glow, prop.glowing, [at])]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/prop-glow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2258 odległość od dzielnicy z ostatniego kafla",
+    "plik": "packages/sim/src/content/lublin/wall-state.ts",
+    "tekst": "Math.min(off.get(district) ?? STATE_EASE, d)",
+    "zamiana": "d",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/lublin-wall-state.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2159 do baru o 23:30",
+    "plik": "packages/sim/src/content/contract-plans.ts",
+    "tekst": "DRINKER_FROM = 22 * 60;",
+    "zamiana": "DRINKER_FROM = 23 * 60 + 30;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/contract-variation.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2258 zapas piętra 0,15",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "f.storey + 0.05)",
+    "zamiana": "f.storey + 0.15)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/town-walls.test.ts"
+    ]
+   }
+  ]
+ }
+}

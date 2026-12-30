@@ -1,0 +1,96 @@
+diff --git a/tools/blender/characters/chars/seki/seki-obraz.vrm b/tools/blender/characters/chars/seki/seki-obraz.vrm
+index 4b9268374..bdb240f0d 100644
+Binary files a/tools/blender/characters/chars/seki/seki-obraz.vrm and b/tools/blender/characters/chars/seki/seki-obraz.vrm differ
+diff --git a/tools/blender/characters/seki/colours.py b/tools/blender/characters/seki/colours.py
+index adb8da5fc..1f3c2c414 100644
+--- a/tools/blender/characters/seki/colours.py
++++ b/tools/blender/characters/seki/colours.py
+@@ -8,10 +8,11 @@ import paint
+ # The jacket's old blue by its brightness, and the drawing's violet for it.
+ BLUE = (0, 30, 45, 70, 100, 160)
+ VIOLET = ((20, 48, 59, 104, 143, 192), (18, 44, 51, 89, 126, 179), (27, 62, 75, 123, 166, 208))
+-TROUSERS = 1.24, 1.29, 1.24
++TROUSERS = 1.33, 1.38, 1.34
+ SASH, SASH_WORN, SASH_EDGE = (138, 122, 146), (112, 98, 120), (40, 34, 46)
+ SASH_ENDS, SASH_WIDE = ((-.098, 1.262), (.074, .985)), .042  # from her left shoulder to the right hip
+ PATCH_AT, PATCH, PATCH_EDGE, PATCH_LIGHT = .085, (112, 84, 64), (58, 42, 36), (150, 122, 96)  # metres along the strap
++WARM = 1.04  # the face's red goes past what the film's table reaches: in the shade it was grey
+ SHADED = 1.14  # the player looks at her back in the shade more often than in the sun: the drawing's colours there
+ 
+ 
+@@ -75,5 +76,9 @@ def filmed(figure):
+         key = id(part.image)
+         if key not in done:
+             a = np.asarray(part.image.convert('RGBA'))
+-            done[key] = part.image, Image.fromarray(np.concatenate([paint.film(a[..., :3].copy()), a[..., 3:]], -1).astype(np.uint8), 'RGBA')
++            seen = paint.film(a[..., :3].copy())
++            if 'SKIN' in part.name:
++                red = seen[..., 0]
++                red[:] = np.round(red * np.interp(a[..., 0], (200, 255), (1, WARM)))
++            done[key] = part.image, Image.fromarray(np.concatenate([seen, a[..., 3:]], -1).astype(np.uint8), 'RGBA')
+         part.image = done[key][1]
+diff --git a/tools/blender/characters/seki/facework.py b/tools/blender/characters/seki/facework.py
+index ec73afbd3..258b1ab06 100644
+--- a/tools/blender/characters/seki/facework.py
++++ b/tools/blender/characters/seki/facework.py
+@@ -12,7 +12,7 @@ IRIS, IRIS_AT = .0096, np.array([.0388, 1.4515])
+ BROW = ([.010, .016, .030, .046, .060, .070, .078], [1.4588, 1.4604, 1.4646, 1.4692, 1.4722, 1.4716, 1.4690])
+ BROW_THICK = ([.010, .015, .020, .034, .050, .064, .070], [.0002, .0015, .0022, .0024, .0019, .0008, .0001])
+ SKIN = 245., 207., 184.  # one colour for the nape and the hands
+-FACE = 255., 228., 204.  # the face and the throat, lighter: the player sees them in the shade, and there they turned grey
++FACE = 255., 224., 203.  # the face and the throat, lighter: the player sees them in the shade, and there they turned grey
+ SHADOW = .90, .80, .77  # painted shade under the cheekbone and the nose
+ CORNER = np.array([.0185, 1.3857]), .0015  # the mouth's corners go down by this
+ PAINTED = np.array([248, 224, 208])  # the old file's
+@@ -114,10 +114,13 @@ def painted(figure):
+             shade = soft(near(((.0680, 1.4180), (.0585, 1.4020), (.0490, 1.3850), (.0380, 1.3740)), .0085), 0, .75) * soft(x, .034, .052)
+             shade = np.maximum(shade, soft(1 - np.hypot(x / .0095, (y - 1.4020) / .0030), 0, .45)) * front
+             c.lay(front, c.colour[front] * (1 - (1 - np.array(SHADOW)) * shade[front, None]))
++            # The hair's shade on the temple and the ear, seen from behind between the lock and the mane.
++            deep = soft(c.p[:, 2], -.030, -.004) * soft(x, .045, .058)
++            c.lay(deep > 0, c.colour[deep > 0] * (1 - (1 - np.array(HAIR_SHADE) * .92) * deep[deep > 0, None]))
+             c.lay(front & line(x, y, ((.0468, 1.4062), (.0452, 1.3950), (.0432, 1.3830)), .0008), rgb('#7d5c52'))  # the thin seam down to the jaw
+         else:
+             bare = (c.p[:, 1] > 1.24) & (np.abs(c.p[:, 0]) < .2)
+-            ahead = (1 - soft(c.p[bare, 2], -.010, .018))[:, None]
++            ahead = (1 - soft(c.p[bare, 2], -.010, .018))[:, None] * soft(c.p[bare, 1], 1.345, 1.385)[:, None]
+             c.lay(bare, np.array(SKIN) * (1 - ahead) + np.array(FACE) * ahead)  # the old file had a red shade painted on the neck
+             c.lay(bare & (c.p[:, 1] > 1.40) & (c.p[:, 2] > .024), np.array(SKIN) * HAIR_SHADE)
+         c.done()
+diff --git a/tools/blender/characters/seki/implants.py b/tools/blender/characters/seki/implants.py
+index f075657de..db7362c22 100644
+--- a/tools/blender/characters/seki/implants.py
++++ b/tools/blender/characters/seki/implants.py
+@@ -14,7 +14,7 @@ SIZE = 1024
+ METAL, LIGHT, SHADE, INK, GLASS = '#77777f', '#95959e', '#55555e', '#232329', '#3b3b44'
+ # (|x|, height, radius)
+ NAPE = ((.0215, 1.386, .0112), (.0170, 1.3595, .0088), (.0285, 1.3345, .0102))
+-NAPE_SHADE = np.array([.16, .25, .20])
++NAPE_SHADE = np.array([.18, .255, .24])
+ SIDE = (.0375, 1.3425, .0078)
+ THROAT = ([1.3570, 1.3470, 1.3360, 1.3250, 1.3140, 1.3030, 1.2930, 1.2840], [.0320, .0305, .0260, .0215, .0175, .0145, .0125, .0100])
+ # Two hexagonal plates one over the other: (heights, half widths), the corners cut at 45 degrees; the lower is 1.4 times as wide.
+@@ -209,7 +209,7 @@ def made(figure):
+             head.append(sheets.Sheet(np.array(row), strip, 'listwa', 2.0))
+         # The head's skin behind the ear: the old file left it open under the hair.
+         rows = [[[sign * x, y, z] for x, z in zip(np.linspace(a, b, 5) - .004, np.linspace(-.022, .040, 5))] for y, a, b in ((1.480, .080, .080), (1.460, .077, .077), (1.440, .070, .073), (1.420, .063, .066), (1.402, .055, .046), (1.390, .046, .030))]
+-        head.append(sheets.Sheet(np.array(rows), lambda a, b, s, t: np.broadcast_to(np.array(SKIN) * HAIR_SHADE, (*a.shape, 3)).copy(), 'skron', .3))
++        head.append(sheets.Sheet(np.array(rows), lambda a, b, s, t: np.broadcast_to(np.array(SKIN) * HAIR_SHADE * .80, (*a.shape, 3)).copy(), 'skron', .3))
+     stem.append(sheets.Sheet(shield(neck, axis, THROAT, False, [.0065, .0055, .0040, -.001]), throat, 'krtan', 1.3))
+     cape = sheets.Sheet(nape_skirt(neck, axis), lambda a, b, s, t: np.array(SKIN) * (1 - NAPE_SHADE * ((.34 - np.abs(s - .5)) / .08).clip(0, 1)[..., None]), 'kark', .3)
+     under = Part(np.concatenate([neck.p, cape.p.reshape(-1, 3)]), None, None, None, None, np.concatenate([neck.t, cape.triangles() + len(neck.p)]))
+diff --git a/tools/blender/characters/seki/legs.py b/tools/blender/characters/seki/legs.py
+index 2c067176d..d3a2fe17b 100644
+--- a/tools/blender/characters/seki/legs.py
++++ b/tools/blender/characters/seki/legs.py
+@@ -16,8 +16,8 @@ FOLDS = ((.262, 20, .006), (.285, 150, .005), (.300, 250, .005), (.345, 60, .003
+ OLD_HEM, OVER_IT = (.215, .262), (.265, .31)
+ # Drawn folds: height, middle (degrees from the front, outside positive), half their length, metres of rise per degree, half their width.
+ DRAWN = ((.838, -42, 34, .00050, .0036), (.812, -62, 30, .00085, .0040),  # two from the crotch; the thigh's front is smooth
+-         (.800, 205, 40, -.00050, .0044), (.772, 150, 34, .00060, .0040), (.700, 190, 36, .00040, .0036),
+-         (.655, 100, 26, -.00080, .0036), (.590, 168, 44, .00045, .0056), (.566, 205, 40, -.00055, .0050), (.540, 176, 46, .00030, .0060), (.516, 150, 36, -.00060, .0044), (.505, 214, 34, .00060, .0044),
++         (.800, 205, 40, -.00050, .0044), (.772, 150, 34, .00060, .0040),
++         (.590, 168, 44, .00045, .0056), (.566, 205, 40, -.00055, .0050), (.540, 176, 46, .00030, .0060), (.516, 150, 36, -.00060, .0044), (.505, 214, 34, .00060, .0044),
+          (.560, 98, 26, .00090, .0036), (.520, 88, 22, -.00110, .0034), (.424, 200, 30, .00050, .0036), (.418, 60, 26, -.00080, .0034), (.402, -40, 30, .00060, .0034),
+          (.318, 30, 40, .00040, .0046), (.300, -42, 38, -.00045, .0050), (.292, 74, 40, -.00040, .0050), (.284, 0, 34, .00030, .0042), (.314, 168, 40, -.00045, .0050), (.292, 206, 40, .00045, .0052), (.276, 140, 34, .00030, .0040), (.272, 250, 36, -.00035, .0042))
+ 
