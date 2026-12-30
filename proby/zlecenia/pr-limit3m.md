@@ -4,7 +4,7 @@
 
 **Bez zmian:** wywołania rysowania, aktywne siatki i trójkąty scen, `phone-low`, limity frontów 2077.
 
-**Sprawdzone:** `map-city.test.ts` 19/19, typy, lint; z progiem 2,6 mln test pada. Czas testu jak na main, tylko część z Krakowskim jest dłuższa o 1-4 s (maszyna obciążona).
+**Sprawdzone:** `map-city.test.ts` 19/19, `pnpm gates`; testy, które w bramkach przekroczyły czas na przeciążonej maszynie, przeszły osobno; z progiem 2,6 mln test pada. Czas testu jak na main, tylko część z Krakowskim jest dłuższa o 1-4 s (maszyna obciążona).
 
 **Nie sprawdzono:** pamięci na telefonie. Zmierzono sześć miejsc, nie całe miasto.
 

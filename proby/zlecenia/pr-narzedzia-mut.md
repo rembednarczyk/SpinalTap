@@ -4,7 +4,7 @@
 - odcisk generatora muralu patronki, obu obrazów i listy świecących linii w `raport.json`, sprawdzany bez Blendera (G-2220);
 - test, że podmiana pliku na dysku omija pamięć modułów Vitesta, i opis wyjątku dla wtyczek (G-2219).
 
-**Sprawdzone:** 82 testy narzędzi, `pnpm gates`.
+**Sprawdzone:** 82 testy narzędzi, `pnpm gates`; trzy testy, które w bramkach przekroczyły czas na przeciążonej maszynie, przeszły osobno.
 
 **Bez zmian:** gra, złote wartości, progi. G-2111 i G-2243 zostają na później.
 

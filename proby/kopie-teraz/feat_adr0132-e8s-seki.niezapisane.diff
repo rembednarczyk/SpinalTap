@@ -1,34 +1,50 @@
-diff --git a/tools/blender/characters/chars/seki/seki-obraz.vrm b/tools/blender/characters/chars/seki/seki-obraz.vrm
-index b923af7ce..2d6319197 100644
-Binary files a/tools/blender/characters/chars/seki/seki-obraz.vrm and b/tools/blender/characters/chars/seki/seki-obraz.vrm differ
 diff --git a/tools/blender/characters/seki/hairdo.py b/tools/blender/characters/seki/hairdo.py
-index 00d497847..5985101e0 100644
+index 5985101e0..a26f5d1d2 100644
 --- a/tools/blender/characters/seki/hairdo.py
 +++ b/tools/blender/characters/seki/hairdo.py
-@@ -222,7 +222,7 @@ def inner(sign):
-     u, v = np.linspace(0, 1, 9), np.array([0, .35, .7, 1.])
-     low = np.interp(u, [0, 1], [1.3800, 1.3900]) + .0050 * (np.arange(9) % 2)
-     y = 1.4640 + (low - 1.4640) * v[:, None]
--    x = np.interp(u, [0, .5, 1], [.1010, .0760, .0470]) * np.ones((4, 1))
-+    x = np.interp(u, [0, .5, 1], [.1000, .0800, .0590]) * np.ones((4, 1))
-     z = np.interp(u, [0, .5, 1], [.0360, .0440, .0470]) * np.ones((4, 1))
-     p = np.stack([sign * x, y, z], -1)
-     n = unit(np.broadcast_to([.35 * sign, .1, -1.], p.shape))
-@@ -381,7 +381,7 @@ def weights(p, angle, chains, head):
+@@ -335,6 +335,15 @@ def long_lock(sign):
+     return p, n, colours, np.full(6, -sign * 68.)
+ 
+ 
++def backed(made, deep):
++    """The other side of a strip that hangs free: dark, `deep` metres behind its middle and one with it at its edges, so it is a thin body and not a film."""
++    p, n, _, turn = made
++    u, v = np.linspace(-1, 1, p.shape[1]), np.linspace(-1, 1, p.shape[0])
++    k = ((1 - np.abs(u) ** 4) * (1 - np.abs(v[:, None]) ** 6))[..., None]
++    way = np.cross(np.gradient(p, axis=0), np.gradient(p, axis=1))  # its own, not the one it is lit with
++    return p - unit(way * np.sign((way * n).sum())) * deep * k, -n, lambda a, b, s, t: flat(a, DEEP), turn
++
++
+ def cap():
+     """A closed surface under the hair, so no skin shows between the locks and no sky behind them: the crown and the mane's inside."""
+     half = np.array([0, 20, 40, 62, 76, 88, 99, 102, 118, 135, 150, 165, 180.])
+@@ -381,14 +390,16 @@ def weights(p, angle, chains, head):
      return np.tile([head, *bones, *[0] * (3 - len(bones))], (len(p), 1)), w
  
  
--FRINGE = 4  # its number among the sheets
-+FRINGE, STILL = 4, (2, 3)  # their numbers among the sheets: the fringe, and what never swings
- DENSE = .40, .40, .25, .25, .92, .92, .92, .92  # how fine the picture of each sheet is
+-FRINGE, STILL = 4, (2, 3)  # their numbers among the sheets: the fringe, and what never swings
+-DENSE = .40, .40, .25, .25, .92, .92, .92, .92  # how fine the picture of each sheet is
++FRINGE, STILL = 4, (2, 3, 8, 9)  # their numbers among the sheets: the fringe, and what never swings
++CLOSED = 2, 3, 6, 7, 8, 9, 10, 11  # the strips with another side
++DENSE = .40, .40, .25, .25, .92, .92, .92, .92, .10, .10, .10, .10  # how fine the picture of each sheet is
  
  
-@@ -405,7 +405,7 @@ def grown(figure, held=()):
+ def grown(figure, held=()):
+     """Puts the new hair in place of the old; returns its part. `held`: sheets fixed in the hair (sensors, clip): a helmet takes them off with it."""
+     chains, head = springs(figure), figure.bone('C_Head')
+-    made = [wing(-1), wing(1), inner(-1), inner(1), fringe(), mane(), long_lock(-1), long_lock(1)]  # (points, normals, painter, angle of the whole or of each column)
++    made = [wing(-1), wing(1), inner(-1), inner(1), fringe(), mane(), long_lock(-1), long_lock(1)]
++    made += [backed(made[2], .003), backed(made[3], .003), backed(made[6], .004), backed(made[7], .004)]  # (points, normals, painter, angle of the whole or of each column)
+     shown = [sheets.Sheet(p, colour, f'pasmo {k}', min(DENSE[k], .90 * SIZE / sheets.DENSITY / sheets.Sheet(p, None).size()[0])) for k, (p, _, colour, _) in enumerate(made)]
+     p, n = cap()
+     shown.append(sheets.Sheet(p, lambda a, b, s, t: lay(flat(a, DEEP), t < .22, BASE), 'czepiec', .12))
+@@ -401,6 +412,9 @@ def grown(figure, held=()):
+     # Every triangle looks the way its normals do.
+     q = points[t]
+     against = (np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) * normal[t].sum(1)).sum(1) < 0
++    for k in CLOSED:  # a thin body has one outside: its triangles turn together
++        on = which[t[:, 0]] == k
++        against[on] = np.median(np.where(against[on], -1, 1)) < 0
+     t[against] = t[against][:, ::-1]
      j, w = np.zeros((len(points), 4), int), np.zeros((len(points), 4))
      for k in range(len(shown)):
-         on = np.nonzero(which == k)[0]
--        if k < len(made):
-+        if k < len(made) and k not in STILL:
-             turn = np.broadcast_to(made[k][3], made[k][0].shape[:2]).ravel()
-             if k == FRINGE:  # by the temples it lies on the face: only the middle swings
-                 turn = np.where(np.abs(turn) < 38, turn, np.nan)
