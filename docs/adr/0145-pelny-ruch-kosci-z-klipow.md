@@ -30,4 +30,4 @@ Wzorzec: retargeting obrotów względem pozy wyjściowej i dosunięcie dłoni i 
 ## Konsekwencje
 - Nowy klip z pełnym ruchem: import, tabela wierności i film trzech kolumn (`tools/animations/src/porownaj/film/film.ts`), obejrzany klatka po klatce.
 - Zmiana stałej w `clips/full-*.ts` zmienia `ustawienie.json`: `USTAWIENIE=1` zapisuje go od nowa po obejrzeniu filmu.
-- Ranni, broń w ręku, osłona, auto i czynności zostają przy starym ruchu.
+- W pełni utykająca, broń w ręku, osłona, auto i czynności zostają przy starym ruchu; lekko ranna ma mieszankę obu, tak jak miesza się jej utykanie.

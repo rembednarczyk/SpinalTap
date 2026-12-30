@@ -14,6 +14,7 @@
     "packages/app/test/boot-params.test.ts",
     "packages/app/test/game-renderer.test.ts",
     "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
     "packages/engine/test/motion-others.test.ts",
     "packages/engine/test/rise-skin.test.ts",
     "packages/engine/test/loadout.test.ts",
@@ -246,7 +247,7 @@
     {
       "nazwa": "dłoń nigdy nie niosła ciężaru",
       "plik": "packages/engine/src/renderer/clips/full-lean.ts",
-      "tekst": "    else if (arm.lies && arms[side === 0 ? 1 : 0].k <= 0 && shown.holds[side]! >= PEEL[0]) arm.bore = true;\n",
+      "tekst": "    else if (arm.lies && arms[side === 0 ? 1 : 0].k <= 0 && weight[side]! >= PEEL[0]) arm.bore = true;\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },
@@ -265,11 +266,11 @@
       "oczekiwanie": "przechodzi"
     },
     {
-      "nazwa": "dłoń bez ciężaru wyżej liczona (równoważna)",
+      "nazwa": "dłoń bez ciężaru wyżej liczona",
       "plik": "packages/engine/src/renderer/clips/full-hands.ts",
       "tekst": "export const HIGH = 0.3;",
       "zamiana": "export const HIGH = 0.9;",
-      "oczekiwanie": "przechodzi"
+      "oczekiwanie": "pada"
     },
     {
       "nazwa": "dłoń bez ciężaru niżej pominięta",
