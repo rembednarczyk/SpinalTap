@@ -9,13 +9,13 @@ from scipy.interpolate import PchipInterpolator
 import standcollar
 
 ARM_OUT = .014        # the joint of the arm goes out by this
-ARM_THICK = 1.12, 1.07  # the sleeve's girth at the shoulder and the wrist's
+ARM_THICK = 1.17, 1.07  # the sleeve's girth at the shoulder and the wrist's
 HAND = 1.07           # the hand against the wrist
 # height: how far a leg stands out from today's place; knees and feet no longer meet
 LEG_OUT = {0: .025, .16: .025, .35: .024, .52: .020, .61: .018, .738: .013, .80: .008, .87: .003, .93: 0, 2: 0}
 # height: width and depth of the trunk over today's
 TRUNK_WIDE = {0: 1, .80: 1.03, .866: 1.0, .90: 1.02, .935: 1.06, 1.01: 1.075, 1.06: 1.06, 1.10: 1.035, 1.16: 1.0, 2: 1}
-TRUNK_DEEP = {0: 1, .80: 1.05, .866: 1.07, .935: 1.06, 1.01: 1.08, 1.08: 1.10, 1.16: 1.075, 1.22: 1.05, 1.28: 1.05, 1.33: 1, 2: 1}
+TRUNK_DEEP = {0: 1, .80: 1.05, .866: 1.07, .935: 1.06, 1.01: 1.08, 1.08: 1.10, 1.16: 1.11, 1.22: 1.14, 1.28: 1.08, 1.33: 1, 2: 1}
 # height: the neck and the collar round it, wide and deep
 NECK_WIDE = {0: 1, 1.24: 1, 1.29: 1.10, 1.33: 1.18, 1.365: 1.18, 1.395: 1.06, 1.42: 1, 2: 1}
 NECK_DEEP = {0: 1, 1.24: 1, 1.29: 1.12, 1.33: 1.24, 1.365: 1.24, 1.395: 1.08, 1.42: 1, 2: 1}

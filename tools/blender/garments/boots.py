@@ -9,13 +9,13 @@ import sheets
 from sheets import flat, lay, line
 
 AROUND = 21
-BACK, FRONT = .058, -.191          # the sole's ends against the ankle
+BACK, FRONT = .058, -.176          # the sole's ends against the ankle
 SOLE = .031
 # height, half width, back, front (against the ankle): the leather from the welt to the cuff
-UPPER = ((.029, .0465, .053, -.184), (.040, .0475, .054, -.185), (.053, .0465, .053, -.179), (.064, .0445, .052, -.160), (.074, .0420, .051, -.124),
-         (.087, .0400, .050, -.084), (.102, .0388, .049, -.064), (.122, .0385, .049, -.056), (.148, .0395, .049, -.052), (.178, .0410, .050, -.052))
+UPPER = ((.029, .0500, .053, -.169), (.040, .0515, .054, -.171), (.054, .0505, .053, -.168), (.068, .0480, .052, -.155), (.081, .0445, .051, -.126),
+         (.093, .0415, .050, -.092), (.106, .0395, .049, -.069), (.124, .0385, .049, -.057), (.148, .0395, .049, -.052), (.178, .0410, .050, -.052))
 CUFF = ((.170, .0430, .052, -.054), (.176, .0445, .0535, -.056), (.196, .0445, .0535, -.056), (.216, .0440, .053, -.055), (.236, .042, .051, -.053))
-BROWN, DARK, SEAM, LACE, SOLE_TOP, SOLE_LOW, RIB, RIB_DARK, TAB = '#5a4d4a', '#4a3f3d', '#2a2324', '#97948b', '#8a8274', '#6f685c', '#4a4344', '#2f2a2c', '#e8702a'
+BROWN, DARK, SEAM, LACE, SOLE_TOP, SOLE_LOW, RIB, RIB_DARK, TAB = '#4a3f3d', '#3a3130', '#211b1c', '#c4bfb0', '#8a8274', '#6f685c', '#4a4344', '#2f2a2c', '#e8702a'
 
 
 def outline(half, back, front, long):
@@ -23,7 +23,7 @@ def outline(half, back, front, long):
     a = np.linspace(0, 2 * np.pi, AROUND)
     mid, deep = (back + front) / 2, (back - front) / 2
     z = mid + deep * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** (.86 + .1 * (1 - long))
-    foot = np.interp(z, [-.194, -.162, -.110, -.055, -.005, .035, .060], [.90, .97, 1.0, .93, .84, .82, .80])
+    foot = np.interp(z, [-.180, -.150, -.105, -.055, -.005, .035, .060], [.90, .97, 1.0, .93, .84, .82, .80])
     side = np.sign(np.sin(a)) * np.abs(np.sin(a)) ** (.80 + .2 * (1 - long))
     lean = np.interp(z, [-.17, -.08, .06], [.010, .002, 0]) * long  # the toe turns out a little, the inside stays straight
     return np.stack([half * side * (long * foot + 1 - long) + lean, z], 1)
@@ -47,24 +47,24 @@ def leather(a, b, s, t):
     lay(im, (d > .463) & (y > .07), DARK)                # the strap up the back
     lay(im, (np.abs(d - .463) < .0035) & (y > .07), SEAM)
     lay(im, (d > .474) & (y > .118) & (y < .164), TAB)
-    cap = .060 + .4 * d ** 2
+    cap = .070 + .4 * d ** 2
     lay(im, (np.abs(y - cap) < .0011) & (d < .235), SEAM)                                    # the toe cap's seam
     lay(im, (np.abs(y - .0335) < .0012), SEAM)
     wide = np.interp(y, [.06, .085, .12, .18], [.075, .090, .108, .112])
-    lay(im, (d < wide) & (y > .066), DARK)                                                    # the tongue
-    lay(im, (np.abs(d - wide - .004) < .004) & (y > .064), SEAM)
-    lay(im, (np.abs(d - wide - .052) < .0032) & (y > .070), '#3d3331')
+    lay(im, (d < wide) & (y > .076), DARK)                                                    # the tongue
+    lay(im, (np.abs(d - wide - .004) < .004) & (y > .074), SEAM)
+    lay(im, (np.abs(d - wide - .052) < .0032) & (y > .080), '#302827')
     vamp = np.abs(y - (.052 + .06 * (d - .2))) < .0011
     lay(im, vamp & (d > .20) & (d < .36), SEAM)
-    lay(im, (y < .050) & (d > .10) & (d < .17), '#665854')                               # a dull shine on the cap
+    lay(im, (y < .050) & (d > .10) & (d < .17), '#544846')                               # a dull shine on the cap
     lay(im, (np.abs(y - .1655) < .001), SEAM)
-    rows = np.linspace(.072, .163, 7)
+    rows = np.linspace(.082, .163, 7)
     for lo, hi in zip(rows[:-1], rows[1:]):
         k = (y - lo) / (hi - lo)
         for way in (1, -1):
             where = way * (2 * k - 1) * (wide + .004)
-            lay(im, (k >= 0) & (k < 1) & (np.abs((s - .5) - where) < .0085), '#635f57')
-            lay(im, (k >= 0) & (k < 1) & (np.abs((s - .5) - where) < .0058), LACE)
+            lay(im, (k >= 0) & (k < 1) & (np.abs((s - .5) - where) < .0095), '#6b665c')
+            lay(im, (k >= 0) & (k < 1) & (np.abs((s - .5) - where) < .0070), LACE)
         lay(im, np.hypot((d - wide - .012) / .011, (y - lo) / .0024) < 1, '#75716a')
     return im
 
@@ -111,9 +111,9 @@ def boot(foot, sign, other=None):
     length = np.linalg.norm(np.diff(upper, axis=0), axis=2).mean(1)
     SHARE = np.concatenate([[0], np.cumsum(length)]) / length.sum()
     cuff = net(CUFF, foot, sign, [0] * len(CUFF))
-    welt, floor = (SOLE, .0495, BACK, FRONT), (.0, .0480, BACK - .001, FRONT + .008)
-    side = net(((SOLE + .001, .0465, BACK - .004, FRONT + .006), welt, (.017, .0505, BACK + .001, FRONT - .001), floor), foot, sign, [1] * 4)
-    lift = np.interp(side[-1, :, 2] - foot[1], [-.194, -.162, -.08, -.045, -.040, -.012, -.008, .06], [.007, .001, 0, 0, .009, .009, 0, 0])
+    welt, floor = (SOLE, .0530, BACK, FRONT), (.0, .0515, BACK - .001, FRONT + .008)
+    side = net(((SOLE + .001, .0500, BACK - .004, FRONT + .006), welt, (.017, .0540, BACK + .001, FRONT - .001), floor), foot, sign, [1] * 4)
+    lift = np.interp(side[-1, :, 2] - foot[1], [-.180, -.150, -.08, -.045, -.040, -.012, -.008, .06], [.007, .001, 0, 0, .009, .009, 0, 0])
     side[-1, :, 1] = lift
     half = (AROUND + 1) // 2
     sole = np.stack([side[-1, :half], (side[-1, :half] + side[-1, ::-1][:half]) / 2, side[-1, ::-1][:half]], 1)

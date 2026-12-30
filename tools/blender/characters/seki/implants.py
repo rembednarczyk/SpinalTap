@@ -14,8 +14,8 @@ SIZE = 1024
 METAL, LIGHT, SHADE, INK, GLASS = '#77777f', '#95959e', '#55555e', '#232329', '#3b3b44'
 # (|x|, height, radius)
 NAPE = ((.0215, 1.386, .0112), (.0170, 1.3595, .0088), (.0285, 1.3345, .0102))
-NAPE_SHADE = np.array([.14, .17, .07])
-SIDE = (.0375, 1.3410, .0082)
+NAPE_SHADE = np.array([.16, .25, .20])
+SIDE = (.0375, 1.3425, .0078)
 THROAT = ([1.3570, 1.3470, 1.3360, 1.3250, 1.3140, 1.3030, 1.2930, 1.2840], [.0320, .0305, .0260, .0215, .0175, .0145, .0125, .0100])
 # Two hexagonal plates one over the other: (heights, half widths), the corners cut at 45 degrees; the lower is 1.4 times as wide.
 SPINE = (((1.3440, 1.3370, 1.3230, 1.3160), (.0085, .0155, .0155, .0085)), ((1.3175, 1.3095, 1.2900, 1.2800), (.0135, .0215, .0215, .0135)))
@@ -169,7 +169,7 @@ def plate(skin, axis, table, high):
 
 def nape_skirt(skin, axis):
     """Skin from the neck to the stand collar's inner face, under its edge: the old one ended where the high collar hid it."""
-    turn = np.concatenate([np.linspace(standcollar.OPEN - 3, 180, 13), 360 - np.linspace(standcollar.OPEN - 3, 180, 13)[-2::-1]])
+    turn = np.concatenate([np.linspace(standcollar.OPEN + 5, 180, 13), 360 - np.linspace(standcollar.OPEN + 5, 180, 13)[-2::-1]])
     way, wall, top = standcollar.way(turn), standcollar.inside(turn, 0) + .001, standcollar.at(standcollar.TOP, turn)
     far = []
     for w in way:
@@ -192,20 +192,21 @@ def made(figure):
             stem.append(port(at, way, r))
         at, way = on_neck(neck, axis, sign * SIDE[0], SIDE[1], False)
         stem.append(port(at, way, SIDE[2]))
-        at, way = on_neck(neck, axis, sign * .031, 1.306, False)
-        stem.append(port(at, way, .0060, .003))
-        # The strip on the cheekbone, down and to the front.
-        path = np.array([[.0605, 1.4290], [.0578, 1.4195], [.0525, 1.4080], [.0485, 1.4010]])
-        row = []
-        for (x, y), w in zip(path, (.0010, .0024, .0024, .0008)):
-            q = []
-            for u, lift in ((-1, -.001), (-.7, .0018), (.7, .0018), (1, -.001)):
-                o = np.array([sign * (x + w * u * .75), y - w * u * .65, -.25])
-                far = kneepads.hit(o, np.array([0, 0, 1.]), face.p, face.t)
-                p = o + np.array([0, 0, far if np.isfinite(far) else .2])
-                q.append(p + unit(np.array([sign * .75, 0, -.66])) * lift)
-            row.append(q)
-        head.append(sheets.Sheet(np.array(row), strip, 'listwa', 2.0))
+        at, way = on_neck(neck, axis, sign * .029, 1.3090, False)
+        stem.append(port(at, way, .0045, .0025))
+        # The strip on the cheekbone: two links with a bend between them; its seam runs on in the skin.
+        for path, wide in ((((.0632, 1.4315), (.0620, 1.4288), (.0575, 1.4180), (.0562, 1.4152)), (.0012, .0025, .0025, .0017)), (((.0556, 1.4140), (.0540, 1.4126), (.0490, 1.4084), (.0468, 1.4066)), (.0017, .0021, .0019, .0006))):
+            slope = unit(np.array(path[-1]) - path[0])
+            row = []
+            for (x, y), w in zip(path, wide):
+                q = []
+                for u, lift in ((-1, -.001), (-.7, .0018), (.7, .0018), (1, -.001)):
+                    o = np.array([sign * (x - w * u * slope[1]), y + w * u * slope[0], -.25])
+                    far = kneepads.hit(o, np.array([0, 0, 1.]), face.p, face.t)
+                    p = o + np.array([0, 0, far if np.isfinite(far) else .2])
+                    q.append(p + unit(np.array([sign * .75, 0, -.66])) * lift)
+                row.append(q)
+            head.append(sheets.Sheet(np.array(row), strip, 'listwa', 2.0))
         # The head's skin behind the ear: the old file left it open under the hair.
         rows = [[[sign * x, y, z] for x, z in zip(np.linspace(a, b, 5) - .004, np.linspace(-.022, .040, 5))] for y, a, b in ((1.480, .080, .080), (1.460, .077, .077), (1.440, .070, .073), (1.420, .063, .066), (1.402, .055, .046), (1.390, .046, .030))]
         head.append(sheets.Sheet(np.array(rows), lambda a, b, s, t: np.broadcast_to(np.array(SKIN) * HAIR_SHADE, (*a.shape, 3)).copy(), 'skron', .3))

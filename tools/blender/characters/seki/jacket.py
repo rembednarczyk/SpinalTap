@@ -11,7 +11,7 @@ from sheets import rgb
 from shape import soft
 
 RING, HALF, BRIGHT = .2150, .0088, .0046   # the band round the arm: its place on the sleeve, half its width, half its bright middle
-ACROSS = ([0, .05, .10, .14, .18, .215], [1.2575, 1.2570, 1.2510, 1.2470, 1.2490, 1.2530])  # the band over the back: |x| and height at rest
+ACROSS = ([0, .05, .10, .14, .18, .215], [1.2520, 1.2520, 1.2475, 1.2450, 1.2480, 1.2530])  # the band over the back: |x| and height at rest
 ORANGE, GLOW, RIM = '#f0671f', '#fff0dc', '#8c3a16'
 PAD_END, PAD_HIGH, PAD_DEEP = .1985, .62, 1.16
 

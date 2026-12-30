@@ -3,7 +3,7 @@ import numpy as np
 from PIL import Image
 
 import over
-from sheets import rgb
+from sheets import line, rgb
 from shape import soft
 
 EYE = np.array([.0395, 1.4505])
@@ -11,7 +11,10 @@ WIDER, LOWER = 1.24, .97
 IRIS, IRIS_AT = .0096, np.array([.0388, 1.4515])
 BROW = ([.010, .016, .030, .046, .060, .070, .078], [1.4588, 1.4604, 1.4646, 1.4692, 1.4722, 1.4716, 1.4690])
 BROW_THICK = ([.010, .015, .020, .034, .050, .064, .070], [.0002, .0015, .0022, .0024, .0019, .0008, .0001])
-SKIN = 245., 207., 184.  # one colour for the face, the neck and the hands
+SKIN = 245., 207., 184.  # one colour for the nape and the hands
+FACE = 255., 228., 204.  # the face and the throat, lighter: the player sees them in the shade, and there they turned grey
+SHADOW = .90, .80, .77  # painted shade under the cheekbone and the nose
+CORNER = np.array([.0185, 1.3857]), .0015  # the mouth's corners go down by this
 PAINTED = np.array([248, 224, 208])  # the old file's
 HAIR_SHADE = .80, .68, .66  # skin under the hair behind the ear
 INSIDE = .50, .46, .46
@@ -45,16 +48,38 @@ def still_brows(face):
         d *= np.where((p[:, 1] > EYE[1])[:, None], k[:, None], 1)
 
 
+def downcast(face):
+    """The corners of the mouth a little lower; expressions are steps from there."""
+    p, (at, down) = face.p, CORNER
+    p[:, 1] -= down * np.exp(-(((np.abs(p[:, 0]) - at[0]) / .0075) ** 2 + ((p[:, 1] - at[1]) / .008) ** 2)) * (p[:, 2] < -.04)
+
+
+LID = ((.0262, 1.4425), (.0300, 1.4410), (.0360, 1.4403), (.0430, 1.4403), (.0490, 1.4411), (.0535, 1.4430), (.0570, 1.4462))
+LASHES = (((.0560, 1.4552), (.0610, 1.4556), .0026), ((.0605, 1.4555), (.0640, 1.4566), .0016), ((.0635, 1.4566), (.0662, 1.4578), .0008),
+          ((.0585, 1.4562), (.0634, 1.4602), .0006), ((.0555, 1.4570), (.0594, 1.4612), .0006), ((.0590, 1.4462), (.0612, 1.4448), .0005), ((.0560, 1.4445), (.0578, 1.4425), .0005))
+
+
+def lashes(c, x, y):
+    """One even line under the eye, and at the outer corner a short wing with a few fine hairs in place of the ragged hook."""
+    under, corner = (y < 1.4440) & (x < .0590), x > .0595
+    shown = under & line(x, y, LID, .0010)
+    for a, b, wide in LASHES:
+        shown |= (corner | under | (y > 1.4560)) & line(x, y, (a, b), wide)
+    c.a[c.row, c.col, 3] = np.where(shown, 255, np.where(under | corner, 0, c.a[c.row, c.col, 3]))
+
+
 def painted(figure):
-    face, line, iris, white = (figure.part(k) for k in ('Face_00_SKIN', 'Eyeline', 'EyeIris', 'EyeWhite'))
-    for q in (face, line, iris, white):
+    face, lash, iris, white = (figure.part(k) for k in ('Face_00_SKIN', 'Eyeline', 'EyeIris', 'EyeWhite'))
+    for q in (face, lash, iris, white):
         narrowed(q)
     white.p[:, 2] += .004 * soft(np.abs(white.p[:, 0]), .040, .052)  # behind the closed lid at the outer corner too
     still_brows(face)
-    c = over.Canvas(line)
+    downcast(face)
+    c = over.Canvas(lash)
     x, y = np.abs(c.p[:, 0]), c.p[:, 1]
-    brow = (part_uv(line, c)[:, 1] > .48) & (part_uv(line, c)[:, 1] < .78)
+    brow = (part_uv(lash, c)[:, 1] > .48) & (part_uv(lash, c)[:, 1] < .78)
     c.lay(~brow, rgb(LASH))
+    lashes(c, x, y)
     c.a[c.row[brow], c.col[brow], 3] = 0  # the brows are painted on the skin
     c.part.image = Image.fromarray(c.a.clip(0, 255).astype(np.uint8), 'RGBA')
     c = over.Canvas(white)
@@ -77,17 +102,23 @@ def painted(figure):
     iris.image = Image.fromarray(c.a.clip(0, 255).astype(np.uint8), 'RGBA')
     for q in (face, figure.part('Body_00_SKIN')):
         c = over.Canvas(q)
-        c.a[..., :3] *= np.array(SKIN) / PAINTED
+        c.a[..., :3] *= np.array(FACE if q is face else SKIN) / PAINTED
         if q is face:
             c.a[:int(.17 * len(c.a)), int(.859 * len(c.a)):, :3] *= INSIDE  # teeth and tongue: no shadow reaches them in the game
             x, y, front = np.abs(c.p[:, 0]), c.p[:, 1], c.p[:, 2] < -.05
             lip = front & (x < .023) & (y > 1.372) & (y < 1.396) & (c.colour[:, 0] - c.colour[:, 1] > 66)
             c.lay(lip, rgb(LIP))
             c.lay(front & (np.abs(y - np.interp(x, *BROW)) < np.interp(x, *BROW_THICK)) & (x > BROW[0][0]) & (x < BROW[0][-1]), rgb(INK))
-            c.lay(front & (x < .0195) & (np.abs(y - 1.3857 + .35 * (x - .004).clip(0) * .12) < .0006), rgb(LIP_DARK))
+            c.lay(front & (x < .0195) & (np.abs(y - 1.3857 + .042 * (x - .004).clip(0) + CORNER[1] * np.exp(-((x - CORNER[0][0]) / .0075) ** 2)) < .0006), rgb(LIP_DARK))
+            near = lambda points, wide: (1 - np.min([np.hypot(x - a - (b_ - a) * k, y - h - (g - h) * k) for (a, h), (b_, g) in zip(points[:-1], points[1:]) for k in np.linspace(0, 1, 12)], 0) / wide).clip(0, 1)
+            shade = soft(near(((.0680, 1.4180), (.0585, 1.4020), (.0490, 1.3850), (.0380, 1.3740)), .0085), 0, .75) * soft(x, .034, .052)
+            shade = np.maximum(shade, soft(1 - np.hypot(x / .0095, (y - 1.4020) / .0030), 0, .45)) * front
+            c.lay(front, c.colour[front] * (1 - (1 - np.array(SHADOW)) * shade[front, None]))
+            c.lay(front & line(x, y, ((.0468, 1.4062), (.0452, 1.3950), (.0432, 1.3830)), .0008), rgb('#7d5c52'))  # the thin seam down to the jaw
         else:
             bare = (c.p[:, 1] > 1.24) & (np.abs(c.p[:, 0]) < .2)
-            c.lay(bare, SKIN)  # the old file had a red shade painted on the neck
+            ahead = (1 - soft(c.p[bare, 2], -.010, .018))[:, None]
+            c.lay(bare, np.array(SKIN) * (1 - ahead) + np.array(FACE) * ahead)  # the old file had a red shade painted on the neck
             c.lay(bare & (c.p[:, 1] > 1.40) & (c.p[:, 2] > .024), np.array(SKIN) * HAIR_SHADE)
         c.done()
     return face

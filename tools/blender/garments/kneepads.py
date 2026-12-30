@@ -11,7 +11,7 @@ from sheets import flat, lay, rounded
 TOP, LOW = .574, .400               # the frame's ends over the floor
 SPREAD = 66                         # degrees the frame goes round the knee on each side
 STRAP = .026
-FRAME, FRAME_DARK, PLATE, PLATE_LIGHT, PLATE_DARK, LINE, METAL = '#34333a', '#26252b', '#54545d', '#5f5f69', '#43434b', '#1c1b20', '#8d8d95'
+FRAME, FRAME_DARK, PLATE, PLATE_LIGHT, PLATE_DARK, LINE, METAL = '#34333a', '#26252b', '#74747d', '#85858e', '#5d5d66', '#1c1b20', '#8d8d95'
 HIGH = TOP - LOW
 WIDE = .150
 
@@ -72,7 +72,7 @@ def plate(a, b, s, t):
     lay(im, (y > .086) & (edge > .0085), PLATE_DARK)
     lay(im, (np.abs(y - .086 - 1.2 * x * x) < .0009) & (edge > .008), LINE)
     lay(im, (np.abs(y - .058 + .10 * x) < .0016) & (x > -.028) & (x < .010), PLATE_LIGHT)
-    lay(im, (np.abs(y - .066 + .10 * x) < .0010) & (x > -.010) & (x < .026), '#74747e')
+    lay(im, (np.abs(y - .066 + .10 * x) < .0010) & (x > -.010) & (x < .026), '#95959e')
     for rx, ry in ((-.034, .078), (.034, .078), (-.024, .108), (.024, .108)):
         r = np.hypot(x - rx, y - ry)
         lay(im, r < .0036, LINE)
@@ -134,9 +134,9 @@ def pad(leg, other=None):
     ys = TOP - .018 - v * .138
     half = np.interp(v, [0, .06, .2, .6, .86, 1], [.025, .0395, .0485, .049, .042, .024])
     mid = shell(leg, np.array([0.]), ys, np.zeros((9, 1)))[:, 0]
-    dome = np.interp(v, [0, .05, .25, .5, .8, .96, 1], [.013, .030, .043, .047, .041, .029, .012])
+    dome = np.interp(v, [0, .05, .25, .5, .8, .96, 1], [.009, .0175, .0235, .0250, .0225, .0165, .008])
     u = np.linspace(-1, 1, 9)
-    lift = np.interp(np.abs(u), [0, .5, .86, 1], [0, .008, .026, .045])
+    lift = np.interp(np.abs(u), [0, .5, .86, 1], [0, .0055, .0165, .0290])
     face = np.stack([mid[:, 0][:, None] + leg.sign * u * half[:, None], np.repeat(ys[:, None], 9, 1), mid[:, 2][:, None] - dome[:, None] + lift], 2)
     p.append(sheets.Sheet(face, plate, 'plyta'))
     # Round the back: up behind the thigh from the pad's upper corners, level behind the calf from the lower ones.

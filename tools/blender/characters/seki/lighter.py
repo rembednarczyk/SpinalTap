@@ -16,12 +16,15 @@ WEIGHTS = (.35, .35, .35, 1.2, 1.2)  # normals and places in the picture, agains
 SEAMED = {'Tops_01': (.35, .35, .35, 4., 4.)}  # painted lines cross its picture's seams
 
 
+WHOLE = 'Tops_01',  # no triangle crosses a seam of its picture
+
+
 def lighter(figure):
     from city_qem import qem_simplify_attributes
     for key, target in LIMITS.items():
         part = figure.part(key)
         a = np.concatenate([part.n, part.uv], 1)
-        p, a = qem_simplify_attributes(part.p[part.t], a[part.t], target, SEAMED.get(key, WEIGHTS), .04, ('Permissive',))
+        p, a = qem_simplify_attributes(part.p[part.t], a[part.t], target, SEAMED.get(key, WEIGHTS), .04, () if key in WHOLE else ('Permissive',))
         rows, own = np.unique(np.concatenate([p, a], 2).reshape(-1, 8).round(6), axis=0, return_inverse=True)
         far, near = cKDTree(part.p).query(rows[:, :3])
         j, w = legs.lent(part, rows[:, :3], 3) if not part.targets else (part.j[near], part.w[near])

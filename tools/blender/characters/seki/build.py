@@ -49,7 +49,7 @@ def main():
     colours.sash(figure)
     jacket.bands(figure)
     cloth = jacket.copy_of(figure.part('Tops'))
-    if not os.environ.get("BEZL"): lighter.lighter(figure)
+    lighter.lighter(figure)
     jacket.collared(figure, cloth)
     merged.merged(figure)
     if not a.surowe:
