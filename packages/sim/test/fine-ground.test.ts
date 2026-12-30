@@ -69,6 +69,17 @@ describe("the ground over a grid with finer heights in some cells (G-849)", () =
     expect(met).toBeGreaterThan(150);
   });
 
+  it("stops a ray from inside such a cell at its part's own ground, however near the cell's edge", () => {
+    // The grid's corner at (17.5, 15) 1 m up, the cell's middle still level: past z = 13.75 its last part is a plane.
+    const heights = level.heights.map((h, i) => (i === 6 * COLS + 7 ? 1 : h));
+    const grid: TerrainGrid = { ...level, heights, fine: { parts: 2, cells: new Map([[5 * (COLS - 1) + 6, [0, 0, 0, 0, 0, 0.5, 0, 0.5, 1]]]) } };
+    const d = Math.SQRT1_2;
+    // From (16.9, 13.5) it leaves the cell 0.85 m on, over the line between its parts 0.35 m on.
+    const hit = new GroundField([{ bounds, terrain: grid }]).rayHit({ x: 16.9, y: 0.5, z: 13.5 }, { x: d, y: 0, z: d }, 5)!;
+    // s along either axis: 0.5 (0.65 + s) / 1.25 + 0.5 (s - 0.25) / 1.25 = 0.5.
+    expect(hit * d).toBeCloseTo(0.425, 6);
+  });
+
   it("calls no block gentle whose slope samples reach a cell with finer heights, and the next one still", () => {
     const at = (c: number, r: number, x: number, z: number) =>
       new GentleBlocks([bounds], () => raisedAt(c, r), new ChunkIndex([bounds], 0, true), 0, [], 0.25, 0.7).at(x, z, { minX: 0, maxX: 0, minZ: 0, maxZ: 0 });
