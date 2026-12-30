@@ -2611,7 +2611,7 @@
   {
    "nazwa": "rejestr nie liczy się",
    "plik": "packages/sim/src/content/lublin/wall-state.ts",
-   "tekst": " || LISTED_WALLS.has(b.id)",
+   "tekst": " || b.listed === true",
    "zamiana": "",
    "oczekiwanie": "pada",
    "testy": [
@@ -2636,28 +2636,6 @@
    "oczekiwanie": "pada",
    "testy": [
     "packages/sim/test/lublin-wall-state.test.ts"
-   ]
-  },
-  {
-   "nazwa": "bez r18246399",
-   "plik": "packages/sim/src/content/lublin/wall-state.ts",
-   "tekst": "[\"r18246399\"",
-   "zamiana": "[\"xr18246399\"",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/sim/test/lublin-wall-state.test.ts",
-    "packages/engine/test/town-walls.test.ts"
-   ]
-  },
-  {
-   "nazwa": "bez w66293636",
-   "plik": "packages/sim/src/content/lublin/wall-state.ts",
-   "tekst": "[\"w66293636\"",
-   "zamiana": "[\"xw66293636\"",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/sim/test/lublin-wall-state.test.ts",
-    "packages/engine/test/town-walls.test.ts"
    ]
   },
   {

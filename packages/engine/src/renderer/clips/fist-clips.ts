@@ -6,9 +6,9 @@ import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { offToes } from "../toes-up";
 import { crouchStance, crouchUnder, footUnder, standOn } from "./ground";
-import { RIG_LEG, poseLeg } from "./leg-pose";
+import { RIG_LEG } from "./leg-pose";
 import { PIVOT_CLIP, pivotFrame } from "./pivot-clips";
-import { type LayOptions, keepLegs, layPose, rotationOf } from "./pose-lay";
+import { type LayOptions, keepLegs, layLegs, layPose, rotationOf } from "./pose-lay";
 
 /*
  * Bare fists from Mixamo clips (ADR-0125 stage 1). With the fists up a figure stands in the fight
@@ -196,13 +196,16 @@ export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number
   const legs = w * still * upright ** 3;
   if (legs > 1e-3) {
     const unlean = Quaternion.Inverse(rotationOf(rig.body));
-    poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, legs, unlean, 1);
-    poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, legs, unlean, 1);
+    layLegs(rig, f, legs, unlean, fight.chest);
     offToes(rig, legs);
   }
   return x * still;
 };
 
+/** A figure that shows every bone of its clips throws a blow as its clip does: laid on the stance's turn, the chest came round by both, some 45° too far (G-2252). */
+const OWN_TURN: FightLay = { over: UPRIGHT };
+/** ... and goes over into it and back this long (s): its feet and hips come from where the stance has them, turned another way. */
+const EASE_FULL = 0.12;
 /** The fists' layers each go on over the body as the ones before left it: a blow is thrown from the body as it is. */
 const OVER_STANCE: FightLay = { blow: Quaternion.Identity() };
 
@@ -229,9 +232,10 @@ export const poseFists = (rig: CharacterRig, still: number, down: number, dt = 0
   // A heavy blow and a kick have clips of their own (`poseMove`), and so has an NPC's blow (`poseNpcBlow`).
   if (sw && !sw.move && sw.nth === undefined) {
     const end = swingEnd(sw.windup, sw.recovery);
-    const ease = Math.min(1, sw.elapsed / EASE, (end - sw.elapsed) / EASE);
+    const eases = rig.full ? EASE_FULL : EASE;
+    const ease = Math.min(1, sw.elapsed / eases, (end - sw.elapsed) / eases);
     const clip = strikeClipOf(sw.strike);
-    x += layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w * smooth(Math.max(0, ease)), still, 1, false, 1, undefined, OVER_STANCE);
+    x += layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w * smooth(Math.max(0, ease)), still, 1, false, 1, undefined, rig.full && still > 1 - 1e-3 ? OWN_TURN : OVER_STANCE);
   }
   // The clips' hips are told from their mean, the knees bent as in a boxer's crouch: standing, the feet
   // go down to the ground (G-2051); on the move the lower one stays as high as the walk had it.
