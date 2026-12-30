@@ -238,6 +238,64 @@ describe("the sides of a flight (G-847)", () => {
     }
   });
 
+  it("is drawn from outside on both edges, whichever way the flight runs and wherever it stands", () => {
+    const along: P2[] = rect(4);
+    const across: P2[] = along.map((p) => ({ x: p.z, z: p.x }));
+    for (const ring of [along, across]) {
+      for (const [dx, dz] of [[0, 0], [50, 80], [-50, -80]] as const) {
+        const sink = lay(ring.map((p) => ({ x: p.x + dx, z: p.z + dz })), (x, z) => (ring === along ? x - dx : z - dz) * 0.45);
+        const [mx, mz] = ring === along ? [dx + 2, dz] : [dx, dz + 2];
+        const pos = (v: number): P3 => ({ x: sink.positions[v * 3]!, y: sink.positions[v * 3 + 1]!, z: sink.positions[v * 3 + 2]! });
+        /** Per triangle of a code, its winding's normal towards `to`: below 0 it is drawn from there (`face`). */
+        const wound = (code: number, to: (p: P3) => P3): number[] => {
+          const out: number[] = [];
+          for (let t = 0; t < sink.indices.length; t += 3) {
+            const ids = sink.indices.slice(t, t + 3);
+            if (sink.uvs2[ids[0]! * 2] !== code) continue;
+            const [a, b, c] = ids.map(pos) as [P3, P3, P3];
+            const [e, f] = [{ x: b.x - a.x, y: b.y - a.y, z: b.z - a.z }, { x: c.x - a.x, y: c.y - a.y, z: c.z - a.z }];
+            const n = { x: e.y * f.z - e.z * f.y, y: e.z * f.x - e.x * f.z, z: e.x * f.y - e.y * f.x };
+            const d = to(a);
+            // A corner of a foot may lie on its edge: no area, no side of its own.
+            if (Math.hypot(n.x, n.y, n.z) > 1e-9) out.push(n.x * d.x + n.y * d.y + n.z * d.z);
+          }
+          return out;
+        };
+        const treads = wound(STEP_LOOK.code.tread, () => ({ x: 0, y: 1, z: 0 }));
+        const cheeks = wound(STEP_LOOK.code.cheek, (p) => (ring === along ? { x: 0, y: 0, z: p.z - mz } : { x: p.x - mx, y: 0, z: 0 }));
+        expect(cheeks.length).toBeGreaterThan(20);
+        expect(Math.max(...treads)).toBeLessThan(0);
+        expect(Math.max(...cheeks)).toBeLessThan(0);
+      }
+    }
+  });
+
+  it("cuts a side no finer than a metre: a short tread's in one piece, a level stretch's in as many as its metres", () => {
+    // Up 1.5 m over 4 m, then level, the edges 0.3 m under the axis: a side along every tread.
+    const sink = lay(rect(12), (x, z) => Math.min(1.5, (x / 4) * 1.5) - 0.3 * Math.abs(z));
+    const treads = quadsOf(sink).filter((q) => q.code === STEP_LOOK.code.tread);
+    const lengths = treads.map((t) => Math.abs(t.c[1]!.x - t.c[0]!.x));
+    expect(Math.max(...lengths)).toBeGreaterThan(5);
+    treads.forEach((t, k) => {
+      const pieces = sides(sink).filter((q) => Math.abs(q.c[2]!.y - t.c[0]!.y) < 1e-6);
+      expect(pieces).toHaveLength(2 * Math.ceil(lengths[k]! - 1e-6));
+    });
+  });
+
+  it("leans the side of a level stretch down the flight, enough for its shade and as good as level for the line art", () => {
+    // Up along z, across the nudge the vertex stage gives the face's x (`STEPS_VERTEX_GLSL`).
+    const sink = lay(rect(12).map((p) => ({ x: p.z, z: p.x })), (x, z) => Math.min(1.5, (z / 4) * 1.5) - 0.3 * Math.abs(x));
+    const top = sides(sink).filter((q) => q.lift.every((l) => l === 0));
+    expect(top.length).toBeGreaterThan(0);
+    const deg = 180 / Math.PI;
+    for (const { n } of top) {
+      expect(n.z).toBeLessThan(0);
+      expect(Math.atan2(1e-5, -n.z) * deg).toBeLessThan(0.05);
+      expect(Math.acos(n.y) * deg).toBeLessThan(2);
+    }
+    expect(TOON_VERTEX).toContain("vec3(n.x, 0.0, n.z) + vec3(1e-5, 0.0, 0.0)");
+  });
+
   it("leaves a tread open that lies on the ground as a paving does, and closes one a little higher", () => {
     // Level along the axis, the edges `by` under it: the tread's lift of 0.05 m and that.
     const n = (by: number) => sides(lay(rect(3), (_, z) => -by * Math.abs(z))).length;

@@ -48,6 +48,20 @@
       "tekst": "if (up || !isSide(corners, drawn, run))",
       "zamiana": "if (true)",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kawałki boku po pół metra",
+      "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+      "tekst": "const CHEEK_STEP = 1;",
+      "zamiana": "const CHEEK_STEP = 0.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "boki od środka",
+      "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+      "tekst": "const out = { x: o.x - i.x, y: 0, z: o.z - i.z };",
+      "zamiana": "const out = { x: i.x - o.x, y: 0, z: i.z - o.z };",
+      "oczekiwanie": "pada"
     }
   ]
 }

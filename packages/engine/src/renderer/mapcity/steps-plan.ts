@@ -95,7 +95,7 @@ const cheeks = (sink: MeshSink, p3: FlightPoint, h: HeightAt, w: number, tread: 
   const n = Math.ceil((t1 - t0) / CHEEK_STEP - 1e-9);
   for (const v of [-w, w]) {
     const [o, i] = [p3(t0, v, 0), p3(t0, 0, 0)];
-    const out = { x: (o.x - i.x) / w, y: 0, z: (o.z - i.z) / w };
+    const out = { x: o.x - i.x, y: 0, z: o.z - i.z };
     for (let k = 0; k < n; k++) {
       const [f0, f1] = [k / n, (k + 1) / n];
       const [a, b] = [p3(t0 + (t1 - t0) * f0, v, y), p3(t0 + (t1 - t0) * f1, v, y)];
