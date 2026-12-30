@@ -1,3 +1,4 @@
+import { Constants, RawTexture, type Scene } from "../babylon";
 import { MONUMENT_MARK } from "./dusk-look";
 import { FILM, SEEN } from "./film-curve";
 import { coatPattern } from "./wall-coat";
@@ -329,11 +330,19 @@ const strokesOf = (size: number, cells: number, turn: number, shift: number, has
 };
 const fract01 = (x: number): number => x - Math.floor(x);
 
-/** The bytes of the patterns, `size` texels to a side: r the noise, g the strokes, b the paint in them, a the coat of the fronts of 2077. */
-export const paintBytes = (size: number): Uint8Array => {
-  const { noise, strokes, body } = paintPattern(size);
-  const coat = coatPattern(size, patternHash);
-  const data = new Uint8Array(4 * size * size);
-  for (let i = 0; i < size * size; i++) data.set([Math.round(noise[i]! * 255), Math.round(strokes[i]! * 255), Math.round(body[i]! * 255), Math.round(coat[i]! * 255)], 4 * i);
-  return data;
+/** Texels to a side of the patterns: 4 cm of a wall in the patches, 1.2 cm in the broad strokes. */
+const SIZE = 256;
+
+/** The patterns on the graphics card, made once for a scene's materials: 0.35 MB with its mipmaps. */
+export const paintTexture = (scene: Scene): RawTexture => {
+  const { noise, strokes, body } = paintPattern(SIZE);
+  const coat = coatPattern(SIZE, patternHash);
+  const data = new Uint8Array(4 * SIZE * SIZE);
+  for (let i = 0; i < SIZE * SIZE; i++) data.set([Math.round(noise[i]! * 255), Math.round(strokes[i]! * 255), Math.round(body[i]! * 255), Math.round(coat[i]! * 255)], 4 * i);
+  const t = new RawTexture(data, SIZE, SIZE, Constants.TEXTUREFORMAT_RGBA, scene, true, false, Constants.TEXTURE_TRILINEAR_SAMPLINGMODE);
+  t.name = "wall-paint";
+  t.wrapU = Constants.TEXTURE_WRAP_ADDRESSMODE;
+  t.wrapV = Constants.TEXTURE_WRAP_ADDRESSMODE;
+  t.anisotropicFilteringLevel = 4;
+  return t;
 };
