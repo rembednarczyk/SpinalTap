@@ -1,0 +1,1 @@
+Pod ?look=elewacje klinika ma portal z kolumnami, łukowymi belkami i tarczą z koziołkiem, za szybami drzwi widać to samo wnętrze co w witrynach obok, a na dachu świeci koronka sieci; sąsiednie fronty 2077 mają zworniki, konsole, naczółki, ząbki gzymsu i prostsze kartusze (G-2222).

@@ -4,6 +4,7 @@ import { DETAIL_GLSL } from "./detail-layers";
 import { DUSK_GLSL, DUSK_KEPT_GLSL, DUSK_WALL_GLSL, duskLamp } from "./dusk-look";
 import { FIGURE_NEON_CLOTH_GLSL, FIGURE_NEON_GLSL, FIGURE_NEON_MAIN_GLSL, FIGURE_NEON_VERTEX } from "./figure-neon";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
+import { DOOR_PANES_GLSL, DOOR_PANES_MAIN_GLSL } from "./door-panes";
 import { PANES_GLSL, PANES_KEPT_GLSL, PANES_MAIN_GLSL, PANES_PAINT_GLSL, PANES_UP_GLSL } from "./toon-panes";
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
 import { MOON_SHADOW_GLSL } from "./toon-moon-shadow";
@@ -221,7 +222,7 @@ float gridLine(float x, float period, float w) {
   float d = abs(fract(x / period + 0.5) - 0.5) * period;
   return 1.0 - step(w, d);
 }
-${MURAL_GLSL}${DETAIL_GLSL}${KIT_DETAIL_GLSL}${DUSK_GLSL}${FACADE_GLSL}${WALL_WEAR_GLSL}${WALL_TOWN_GLSL}${NEON_GLSL}${NEON_AIR_GLSL}${DUSK_WALL_GLSL}${ROOMS_GLSL}${PANES_GLSL}${GROUND_GLSL}
+${MURAL_GLSL}${DETAIL_GLSL}${KIT_DETAIL_GLSL}${DUSK_GLSL}${FACADE_GLSL}${WALL_WEAR_GLSL}${WALL_TOWN_GLSL}${NEON_GLSL}${NEON_AIR_GLSL}${DUSK_WALL_GLSL}${ROOMS_GLSL}${PANES_GLSL}${DOOR_PANES_GLSL}${GROUND_GLSL}
 ${WATER_GLSL}${WET_REFLECTION_GLSL}
 #ifdef WATER_MASK
 ${SETT_JOINT_GLSL}
@@ -461,7 +462,7 @@ ${FIGURE_NEON_MAIN_GLSL}
   float night = clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
   float facadeGlow;
   vec4 glass = facadeGlass(vUV, vUV2, n, v, dist, night, facadeGlow);
-${ROOMS_MAIN_GLSL}${PANES_MAIN_GLSL}#ifdef DUSK
+${ROOMS_MAIN_GLSL}${PANES_MAIN_GLSL}${DOOR_PANES_MAIN_GLSL}#ifdef DUSK
   glass.rgb *= duskGlass(facadeGlow);
 #endif
   color = mix(color, glass.rgb + spec * 0.6 * (1.0 - facadeGlow), glass.a);

@@ -52,8 +52,8 @@ export const planOf = (chunks: readonly GroundChunk[]): GroundPlan => {
   });
   return {
     hasTerrain: grids.length > 0,
-    maxHeight: grids.reduce((m, g) => [g.heights, ...(g.fine?.cells.values() ?? [])].reduce((n, hs) => hs.reduce((a, h) => Math.max(a, h), n), m), 0),
-    rayStep: grids.reduce((s, g) => Math.min(s, g.cell / (g.fine?.parts ?? 1) / 2), 1),
+    maxHeight: grids.reduce((m, g) => g.heights.reduce((a, h) => Math.max(a, h), m), 0),
+    rayStep: grids.reduce((s, g) => Math.min(s, g.cell / 2), 1),
     decks,
   };
 };

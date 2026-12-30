@@ -9,6 +9,7 @@ import type { P2 } from "../polygon";
 import { shopBlades } from "../sign-plan";
 import { drainpipes } from "../wall-clutter";
 import { venueBoards } from "../venue-plan";
+import { CLINIC_SIGN } from "../../clinic-sign";
 import type { FacadeDesign, FrontDoor } from "./family";
 import { wallGrid } from "./window-grid";
 
@@ -98,6 +99,10 @@ export const platesHeld = (f: FacadeFrame, w: Wall): Held[] => {
   });
 };
 
+/** The clinic's sign hangs by its portal, before the ledge (`clinic-sign.ts`). */
+const hungOut = (d: FacadeDesign | null, plates: Held[]): Held[] =>
+  d?.id === "w67499277" ? plates.map((h) => ({ ...h, u0: h.u0 + CLINIC_SIGN.along, u1: h.u1 + CLINIC_SIGN.along, from: h.from + CLINIC_SIGN.out, to: h.to + CLINIC_SIGN.out })) : plates;
+
 /** The boards, the blades with their housings, the Old Town's bracket signs and the building's lit plaque. */
 const signsHeld = (f: FacadeFrame): ((w: Wall) => Held[]) => {
   const base = f.b.base;
@@ -173,7 +178,7 @@ export class Taken {
     return (w, front) => {
       const doors = d?.doors.filter((x) => x.front === front) ?? [];
       const fixtures = (d?.fixtures ?? []).flatMap(({ front: on, ...at }): Held[] => (on === front ? [{ what: "fixture", ...at, from: 0, to: 0.2 }] : []));
-      return new Taken([...fixtures, ...doorsHeld(f, w, doors), ...platesHeld(f, w), ...signs(w), ...down(w), ...clearHeld(f, w, d, front), ...overheadHeld(f, w, over)]);
+      return new Taken([...fixtures, ...doorsHeld(f, w, doors), ...hungOut(d, platesHeld(f, w)), ...signs(w), ...down(w), ...clearHeld(f, w, d, front), ...overheadHeld(f, w, over)]);
     };
   }
 
