@@ -5,8 +5,10 @@ import type { BodyClip } from "./body-clip";
 import type { BodyFrame } from "./body-sample";
 import { solesOf } from "../soles";
 import { fightFrame } from "./fist-clips";
-import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
-import { poseArms, rotationOf } from "./pose-lay";
+import { mixFull } from "./full-clip";
+import { fullOf, layBack } from "./full-pose";
+import { RIG_LEG, turnTowards } from "./leg-pose";
+import { layLegs, poseArms, rotationOf } from "./pose-lay";
 
 /*
  * Laying a whole-body clip over a rig (ADR-0125 etap 3b and 3c: the knockdown, the takedown and the
@@ -42,7 +44,7 @@ export const yawFor = (clip: BodyClip, t: number, axis: Vector3, want: number, h
 /** Two frames mixed: `k` of the way from `a` to `b` (the torso and the head slerped). */
 export const mixFrames = (a: BodyFrame, b: BodyFrame, k: number): BodyFrame => {
   const lerp = (x: readonly number[], y: readonly number[]): number[] => x.map((v, i) => v + ((y[i] ?? v) - v) * k);
-  return { ...b, chest: Quaternion.Slerp(a.chest, b.chest, k), head: Quaternion.Slerp(a.head, b.head, k), hips: Vector3.Lerp(a.hips, b.hips, k), arms: lerp(a.arms, b.arms), legs: lerp(a.legs, b.legs), fingers: mixFingers(a.fingers, b.fingers, k) };
+  return { ...b, chest: Quaternion.Slerp(a.chest, b.chest, k), head: Quaternion.Slerp(a.head, b.head, k), hips: Vector3.Lerp(a.hips, b.hips, k), arms: lerp(a.arms, b.arms), legs: lerp(a.legs, b.legs), fingers: mixFingers(a.fingers, b.fingers, k), full: mixFull(a.full, b.full, k) };
 };
 
 /** The hips over the ground (m) of the build the clips are made for (`body-clip.ts`: legs of `RIG_LEG`), standing, and of any build lying: a body is as thick on short legs as on long ones. */
@@ -79,8 +81,8 @@ export const layFrame = (rig: CharacterRig, f: BodyFrame, w: number, mode: LayMo
   else b.position.addInPlace(by.subtract(b.position).scale(w));
   turnTowards(rig.head, f.head, w);
   const unlean = Quaternion.Inverse(rotationOf(b));
-  poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w, unlean, 1);
-  poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w, unlean, 1);
+  layBack(rig, fullOf(rig, f), w);
+  layLegs(rig, f, w, unlean);
   poseArms(rig, f, w, w);
   return b.position.x - x0;
 };

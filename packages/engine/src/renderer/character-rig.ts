@@ -44,8 +44,6 @@ export interface CharacterRig extends UpperRig {
   /** Pistol in the hand and in the holster; the one not in use is scaled to zero. */
   readonly gunHand: TransformNode | null;
   readonly gunHip: TransformNode | null;
-  /** The placeholder box pistols under hand and holster; scaled to zero once a weapon model is mounted. */
-  readonly gunBoxes: readonly TransformNode[];
   /** 0 holstered .. 1 drawn, eased towards `drawTarget` over DRAW_SECONDS. */
   drawn: number;
   drawTarget: boolean;
@@ -91,6 +89,8 @@ export interface CharacterRig extends UpperRig {
   /** Left arm held in a fixed pose (shoulder X, elbow X), e.g. holding an umbrella; null under an imported model, which does not show the umbrella. */
   leftHold: readonly [number, number] | null;
   phase: number;
+  /** Shows every bone of the clips that have them (`clips/full-clip.ts`, G-2252): the heroine. */
+  full?: boolean;
   /** Forward stoop of the body at rest (radians around X), e.g. an old woman's bent back. */
   stoop: number;
   /** Stride of the walk, 1 the rig's; an older model's figure shortens it (ADR-0076 decision 7). */

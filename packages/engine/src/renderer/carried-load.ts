@@ -1,4 +1,5 @@
 import { Quaternion, type TransformNode, Vector3 } from "../babylon";
+import { bagOf, leaveBag } from "./carried-bags";
 import type { CharacterRig } from "./character-rig";
 import { type HandFrame, applyArm, rigReach, solveArm } from "./two-hand-hold";
 
@@ -78,21 +79,14 @@ export const placeCrate = (rig: CharacterRig, node: TransformNode): void => {
   node.rotationQuaternion = levelOf(rig).clone();
 };
 
-/** The bags hanging from right hands, while they are drawn. */
-const bags = new WeakMap<CharacterRig, TransformNode>();
-export const hasBag = (rig: CharacterRig): boolean => bags.has(rig);
-export const takeBag = (rig: CharacterRig, node: TransformNode): void => void bags.set(rig, node);
-/** Its hand is free again, if it was `node` that hung from it. */
-export const leaveBag = (rig: CharacterRig, node: TransformNode): void => {
-  if (bags.get(rig) === node) bags.delete(rig);
-};
+export { hasBag, leaveBag, takeBag } from "./carried-bags";
 
 /** Hangs the bag from the right fist, once the arms are where they stay this frame. */
 export const hangBag = (rig: CharacterRig): void => {
-  const node = bags.get(rig);
+  const node = bagOf(rig);
   if (!node) return;
   if (node.isDisposed()) {
-    bags.delete(rig);
+    leaveBag(rig, node);
     return;
   }
   const reach = rig.reach ?? rigReach(rig);

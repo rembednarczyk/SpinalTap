@@ -14,6 +14,7 @@ const PLAYER: BootParams = {
   weather: null,
   city: true,
   cover: null,
+  fullMotion: true,
   clothGives: true,
   telemetry: false,
   models: "./models/manifest.json",
@@ -109,6 +110,10 @@ describe("bootParams", () => {
     expect(tryOuts(bootParams("?look=kreska&cover=low"))).toEqual({ look: { ink: true, rooms: false, towers: false, facades: false, dusk: false, paint: false, neons: false, wet: false, figures: false }, coverPreview: "low" });
     expect(Object.keys(tryOuts(bootParams("?look=full")))).toEqual(["look"]);
     expect(Object.keys(tryOuts(bootParams("")))).toEqual([]);
+    // The heroine's old movement, to compare with (G-2252): nothing else turns the new one off.
+    expect(tryOuts(bootParams("?ruch=dawny"))).toEqual({ fullMotion: false });
+    expect(bootParams("?ruch=dawny").fullMotion).toBe(false);
+    expect(bootParams("?ruch=pelny").fullMotion).toBe(true);
   });
 
   it("reads the crowd trial's variants (T0, `?tlum=`), each on its own seed and in control from the start", () => {
