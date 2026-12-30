@@ -30,7 +30,7 @@ def built():
     field = shape.shaped(figure)
     jacket.cut(figure)
     shape.stronger_neck(figure.part('Body_00_SKIN'), figure.where('C_Neck'))
-    shirt = neckline.lowered(figure)
+    shirt, lip = neckline.lowered(figure)
     for part in figure.parts.values():
         if part.mesh == model.BODY:
             part.n = model.normals(part.p, part.t)
@@ -38,7 +38,7 @@ def built():
     facework.painted(figure)
     hairdo.grown(figure, implants.crown())
     implants.made(figure)
-    neckline.chest(figure, shirt)
+    neckline.chest(figure, shirt, lip)
     return figure
 
 

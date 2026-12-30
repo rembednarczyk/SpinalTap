@@ -18,7 +18,7 @@ def front(part, x, y):
 
 
 def lowered(figure):
-    """Moves the shirt's edge down; returns the shirt as it was, for `chest`."""
+    """Moves the shirt's edge down; returns the shirt as it was and the places of its edge, for `chest`."""
     top = figure.part('Tops')
     kind = pieces(top)
     shirt = [k for k in np.unique(kind) if .07 < (q := top.p[top.t[kind == k]].reshape(-1, 3))[:, 0].max() < .09 and 1.29 < q[:, 1].max() < 1.31 and q[:, 2].min() < -.12]
@@ -38,14 +38,20 @@ def lowered(figure):
     deep = np.where(good, z - was, 0).clip(-.001, LIP)
     top.p[on, 1] = now
     top.p[on, 2] = np.where(good, at + deep, z)
+    lip = top.p[on][now > edge - .005]
     top.t = top.t[kind != band[0]]
     top.compact()
-    return cloth
+    return cloth, lip
 
 
-def chest(figure, cloth):
+def chest(figure, cloth, lip):
     """The bare chest between the neck's foot and the shirt: one smooth sheet with the skin's own colour. The throat's plate runs in under it."""
-    skin = figure.part('Body_00_SKIN')
+    skin, top = figure.part('Body_00_SKIN'), figure.part('Tops')
+    # The edge is lit as the cloth under it: its own thin side was drawn by the game as a broken line of dashes.
+    q = np.round(top.p, 6)
+    near = (q[:, None] == np.round(lip, 6)[None]).all(2).any(1)
+    assert near.sum() >= len(lip), near.sum()
+    top.n[near] = np.array([0, .29, -.957])
     u = np.linspace(-1, 1, COLS)
     rows = []
     for v in np.linspace(0, 1, ROWS):

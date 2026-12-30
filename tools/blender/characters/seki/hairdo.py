@@ -290,6 +290,9 @@ def long_lock(sign):
         rows.append(np.stack([sign * x, np.full(6, y), z], 1))
     p = np.array(rows)
     n = unit((p - MID) * [1, 0, 1] / [WIDE ** 2, 1, AHEAD ** 2] + np.array([0, 1., 0]) * ((p[..., 1:2] - MID[1]).clip(0) / (CROWN - MID[1]) ** 2))
+    # Its front half is turned to the face, as it hangs: with the skull's round alone the whole lock was in the neons' rim at night.
+    face = np.interp(u, [0, .10, .38, .70, 1], [.02, .10, .52, .80, .92])
+    n = unit(n + (np.stack([sign * np.sqrt(1 - face ** 2), 0 * u, -face], 1) - n) * np.interp(p[..., 1:2], [1.470, 1.530], [1, 0]))
 
     def colours(a, b, s, t):
         im = flat(a, BASE)
