@@ -1,5 +1,5 @@
 import { SURFACE_LIFT, type Vec3, type ViewDescriptor } from "@seki/core";
-import { drapeHeightAt } from "../mapcity/ground-plan";
+import { drapeHeightAt, finerGround } from "../mapcity/ground-plan";
 import { BinIndex } from "../mapcity/map-index";
 import { type P2, boundsOf, triangulate } from "../mapcity/polygon";
 import { worldRing } from "./drone-world";
@@ -42,7 +42,7 @@ const trianglesByCell = (ring: readonly P2[]): Map<number, number[]> => {
 
 /**
  * The paving's height as the map city draws it (G-293): each ground surface of the scenery draped
- * as `drape` lays it, straight across the triangles of its 2.5 m grid (`drapeY`) at the ground's
+ * as `drape` lays it, straight across the triangles of its 2.5 m grid, or of the parts of a terrain's finer cells (`drapeY`), at the ground's
  * height and the surface's lift, the highest where several overlap; `off` where none is drawn. Not the ground at
  * the point and the lift (`surfaceY`): in a hollow of the terrain the drawn paving runs a few
  * centimetres over that, and the low patrol's pool laid on it sank into the paving, its middle dark.
@@ -56,7 +56,7 @@ export function* drawnPavingSteps(items: readonly Item[], groundAt: (x: number, 
   const index = new BinIndex();
   // The ground under the drape's corners, read once: a pool laid again a step on reads the same ones.
   const corners = new Map<number, number>();
-  const cornerAt = (x: number, z: number): number => {
+  const cornerAt = finerGround(items, (x, z) => {
     const key = pairKey(Math.round(x * 1000), Math.round(z * 1000));
     let y = corners.get(key);
     if (y === undefined) {
@@ -64,7 +64,7 @@ export function* drawnPavingSteps(items: readonly Item[], groundAt: (x: number, 
       corners.set(key, (y = groundAt(x, z)));
     }
     return y;
-  };
+  });
   for (let k = 0; k < items.length; k++) {
     if (k % STEP_VIEWS === STEP_VIEWS - 1) yield;
     const { view, at } = items[k] as Item;
