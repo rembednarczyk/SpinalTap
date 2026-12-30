@@ -38,7 +38,8 @@ export const wakeEyeWeight = (t: number): number => 1 - smooth(WAKE_SCENE.total 
 
 /** Lays the scene's frame at `t` s on the rig, after `animateRig` (the root stays upright where she will stand). */
 export const poseWake = (rig: CharacterRig, t: number): void => {
-  const f = sampleBody(BODY_CLIPS.standUp, wakeClipTime(t), false);
+  // As it was looked over, without every bone of the clip (`CharacterRig.full`).
+  const f = { ...sampleBody(BODY_CLIPS.standUp, wakeClipTime(t), false), full: undefined };
   rig.root.position.y += wakeLift(t);
   const b = rig.body;
   const hip = new Vector3(0, rig.legL.position.y, 0);

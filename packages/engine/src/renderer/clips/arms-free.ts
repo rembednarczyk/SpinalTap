@@ -1,4 +1,4 @@
-import { hasBag } from "../carried-load";
+import { hasBag } from "../carried-bags";
 import type { CharacterRig } from "../character-rig";
 
 /** How far both arms are free for a gait's clip (0..1): nothing drawn (nor on its way out of the holster or back), held, carried or thrown, no guard, no stagger, no way off a ladder, no roll, no cover. */

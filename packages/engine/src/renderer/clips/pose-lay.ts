@@ -4,6 +4,8 @@ import type { CharacterRig } from "../character-rig";
 import { layFingers } from "../finger-pose";
 import { offToes } from "../toes-up";
 import type { BodyFrame } from "./body-sample";
+import type { FullTurns } from "./full-clip";
+import { fullArm, fullLeg, fullOf, layBack, layClavicle, layFeet } from "./full-pose";
 import { RIG_LEG, poseLeg, swing, turnTowards } from "./leg-pose";
 
 /*
@@ -30,9 +32,13 @@ export const armTurns = (a: readonly number[], at: number): { readonly upper: Qu
 };
 
 /** One arm along the clip's upper arm, forearm and hand (directions in the chest's frame), `w` of the way; hanging, leant out at least `out` radians. */
-const poseArm = (arm: CharacterRig["armL"], elbow: CharacterRig["elbowL"], wrist: CharacterRig["wristL"], a: readonly number[], at: number, w: number, out: number): void => {
+const poseArm = (rig: CharacterRig, a: readonly number[], at: number, w: number, out: number, full: FullTurns | null): void => {
   if (w <= 0) return;
-  const { upper: along, lower, hand } = armTurns(a, at);
+  const side = at === 0 ? 0 : 1;
+  const [arm, elbow, wrist] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
+  const turns = armTurns(a, at);
+  const { upper: along, lower, hand } = full ? fullArm(full, side, turns) : turns;
+  layClavicle(rig, side, full, w);
   let upper = along;
   if (out > 0) upper = Quaternion.RotationAxis(Vector3.Forward(), (at === 0 ? -1 : 1) * clipLacking(a, at, out)).multiply(upper);
   turnTowards(arm, upper, w);
@@ -41,9 +47,10 @@ const poseArm = (arm: CharacterRig["armL"], elbow: CharacterRig["elbowL"], wrist
 };
 
 /** Both arms along the frame's, `left` and `right` of the way, and the hands' fingers with them (G-2017). */
-export const poseArms = (rig: CharacterRig, f: Pick<BodyFrame, "arms" | "fingers">, left: number, right: number, out = 0): void => {
-  poseArm(rig.armL, rig.elbowL, rig.wristL, f.arms, 0, left, out);
-  poseArm(rig.armR, rig.elbowR, rig.wristR, f.arms, 9, right, out);
+export const poseArms = (rig: CharacterRig, f: Pick<BodyFrame, "arms" | "fingers" | "full">, left: number, right: number, out = 0): void => {
+  const full = fullOf(rig, f);
+  poseArm(rig, f.arms, 0, left, out, full);
+  poseArm(rig, f.arms, 9, right, out, full);
   layFingers(rig, f.fingers, left, right);
 };
 
@@ -58,6 +65,14 @@ export const turnAboutHips = (rig: CharacterRig, q: Quaternion, w: number, by: V
   turnTowards(b, q, w);
   const after = hip.applyRotationQuaternion(rotationOf(b));
   return shiftHips(b, by.add(before.subtract(after).scale(1 / RIG_LEG)));
+};
+
+/** Both legs along the frame's, `w` of the way; `body` takes the body's lean back out (`poseLeg`), `chest` is the clip's own chest where the body is not laid by it. */
+export const layLegs = (rig: CharacterRig, f: Pick<BodyFrame, "legs" | "chest" | "full">, w: number, body: Quaternion, chest = f.chest): void => {
+  const full = fullOf(rig, f);
+  layFeet(rig, full, w);
+  const turn = full && body.multiply(chest);
+  for (const side of [0, 1] as const) poseLeg(side ? rig.legR : rig.legL, side ? rig.kneeR : rig.kneeL, [...f.legs], side * 12, w, body, 1, full ? (old) => fullLeg(full, side, turn!, old) : undefined);
 };
 
 /** Turns the thighs back `w` of the way under a body that has turned from `before`: the legs keep their way in the root's frame (on the ground). */
@@ -105,10 +120,10 @@ export const layPose = (rig: CharacterRig, f: BodyFrame, w: number, arms: readon
   if (options.hips === "height") by.z = 0;
   const x = turnAboutHips(rig, f.chest.multiply(options.over?.body ?? rotationOf(b)), w, by);
   turnTowards(rig.head, f.head.multiply(options.over?.head ?? rotationOf(rig.head)), w);
+  layBack(rig, fullOf(rig, f), w);
   if (options.legs !== false) {
     const unlean = Quaternion.Inverse(rotationOf(b));
-    poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w * depth, unlean, 1);
-    poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w * depth, unlean, 1);
+    layLegs(rig, f, w * depth, unlean);
     offToes(rig, w * depth);
   }
   poseArms(rig, f, w * arms[0], w * arms[1], options.armsOut);

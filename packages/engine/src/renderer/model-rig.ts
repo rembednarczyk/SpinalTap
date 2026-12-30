@@ -1,57 +1,28 @@
 import { Matrix, Quaternion, TransformNode, Vector3 } from "../babylon";
 import type { CharacterRig } from "./character-rig";
-import { HEAD, normaliseBoneName } from "./bone-names";
+import { normaliseBoneName } from "./bone-names";
+import { CHEST, DRIVEN, type Driven, findHumanoidBones, FOOT, HAND, RIGHT_MIDDLE_KNUCKLE, skeletonProblem } from "./humanoid-bones";
 import { FingerCurl } from "./finger-curl";
 import { BENDS_OF_HAND } from "./clips/finger-table";
 import { FingersShown } from "./finger-pose";
-
-/** Shoulders this many times as broad as the hips and more: a man's build. */
-const MASCULINE_RATIO = 1.58;
+import { wearFullBody } from "./clips/full-body";
+import { fullShown } from "./clips/full-pose";
+import { rotationOf } from "./clips/pose-lay";
+import { FullBones } from "./full-bones";
 import { type FileSoles, type Sole, type Soles, withBlade } from "./soles";
 import { SpineBend } from "./spine-bend";
 import { toesUp } from "./toes-up";
 import type { ArmReach } from "./two-hand-grip";
 
+/** Shoulders this many times as broad as the hips and more: a man's build. */
+const MASCULINE_RATIO = 1.58;
 const IDENTITY = Matrix.Identity();
 
-/** Humanoid bones driven by the procedural rig. Upper limbs come before their lower limbs. */
-const DRIVEN = ["head", "upperLegL", "lowerLegL", "upperLegR", "lowerLegR", "upperArmL", "lowerArmL", "upperArmR", "lowerArmR"] as const;
-type Driven = (typeof DRIVEN)[number];
-
-/** Normalised bone names of VRoid/VRM, Mixamo and Blender (Rigify-like) exports. */
-const ALIASES: Record<Driven, readonly string[]> = {
-  head: HEAD,
-  upperLegL: ["lupperleg", "leftupleg", "leftupperleg", "thighl", "lthigh", "upperlegl"],
-  lowerLegL: ["llowerleg", "leftleg", "leftlowerleg", "shinl", "calfl", "lcalf", "lowerlegl"],
-  upperLegR: ["rupperleg", "rightupleg", "rightupperleg", "thighr", "rthigh", "upperlegr"],
-  lowerLegR: ["rlowerleg", "rightleg", "rightlowerleg", "shinr", "calfr", "rcalf", "lowerlegr"],
-  upperArmL: ["lupperarm", "leftarm", "leftupperarm", "upperarml"],
-  lowerArmL: ["llowerarm", "leftforearm", "leftlowerarm", "forearml", "lowerarml"],
-  upperArmR: ["rupperarm", "rightarm", "rightupperarm", "upperarmr"],
-  lowerArmR: ["rlowerarm", "rightforearm", "rightlowerarm", "forearmr", "lowerarmr"],
-};
-
-const HAND = { L: ["lhand", "lefthand", "handl"], R: ["rhand", "righthand", "handr"] } as const;
-const FOOT = { L: ["lfoot", "leftfoot", "footl"], R: ["rfoot", "rightfoot", "footr"] } as const;
-/** The right middle finger's knuckle under the hand: where the palm ends. */
-const RIGHT_MIDDLE_KNUCKLE = ["rmiddle1", "righthandmiddle1"];
-
-/** Upper torso bones, best first: garment add-ons on the chest hang from the first one found. */
-const CHEST = ["cupperchest", "upperchest", "spine2", "cchest", "chest", "spine1"];
-
 export { isHeadBone, normaliseBoneName } from "./bone-names";
+export { armBoneOf, findHumanoidBones, isFootBone, MIN_LIMB, skeletonProblem } from "./humanoid-bones";
 
 /** Bones that carry garment add-ons (ADR-0015 E7): the head and the upper chest. */
 export type AnchorBone = "head" | "chest";
-
-export const findHumanoidBones = (nodes: readonly TransformNode[], prefix = ""): Partial<Record<Driven, TransformNode>> => {
-  const out: Partial<Record<Driven, TransformNode>> = {};
-  for (const node of nodes) {
-    const n = normaliseBoneName(node.name, prefix);
-    for (const key of DRIVEN) if (!out[key] && ALIASES[key].includes(n)) out[key] = node;
-  }
-  return out;
-};
 
 /** An arm hangs from the chest, where the figure's bends over its hips. */
 const armOf = (rig: CharacterRig, ...joints: TransformNode[]): TransformNode[] => (rig.chest ? [rig.chest, ...joints] : joints);
@@ -75,42 +46,6 @@ const localRotation = (node: TransformNode, out: Matrix): Matrix => {
   return out;
 };
 
-/**
- * Shortest upper arm, forearm to elbow, thigh or neck-to-hip distance of a skeleton the rig can drive, in
- * metres. The shortest in the game's files is over 10 cm; a file of loose parts has every bone at zero.
- */
-export const MIN_LIMB = 0.03;
-
-/** What each limb is measured between: its length turns the limb down and solves the hold, so none may be zero. */
-const LIMBS: readonly (readonly [Driven, Driven])[] = [
-  ["upperLegL", "lowerLegL"],
-  ["upperLegR", "lowerLegR"],
-  ["upperArmL", "lowerArmL"],
-  ["upperArmR", "lowerArmR"],
-  ["upperLegL", "head"],
-];
-
-const worldPosition = (node: TransformNode): Vector3 => {
-  if (node.parent) worldPosition(node.parent as TransformNode);
-  node.computeWorldMatrix(true);
-  return node.getAbsolutePosition().clone();
-};
-
-/**
- * Why the rig cannot drive a model, in words for the log, or null when it can: bones it does not find, or a
- * skeleton whose bones sit in one point (the generator's `parts.glb`, ADR-0132). Such a file used to pass and
- * collapse the character to a knot at the feet.
- */
-export const skeletonProblem = (root: TransformNode, prefix = ""): string | null => {
-  const found = findHumanoidBones(root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n), prefix);
-  const missing = DRIVEN.filter((k) => !found[k]);
-  if (missing.length > 0) return `no humanoid bones found (missing: ${missing.join(", ")})`;
-  const at = new Map(DRIVEN.map((k) => [k, worldPosition(found[k]!)]));
-  const flat = LIMBS.filter(([a, b]) => !(Vector3.Distance(at.get(a)!, at.get(b)!) > MIN_LIMB));
-  if (flat.length === 0) return null;
-  return `the skeleton's bones sit in one point (${flat.map(([a, b]) => `${a} to ${b}`).join(", ")}: under ${MIN_LIMB * 100} cm); it is a file of parts, not a character`;
-};
-
 /** What `update` works in, every figure every frame. */
 const scratch = { joint: new Matrix(), tmp: new Matrix(), delta: new Matrix(), local: new Matrix(), back: new Matrix(), toModel: new Matrix(), q: new Quaternion() };
 
@@ -129,23 +64,11 @@ interface DrivenFoot {
   readonly axis: Vector3;
   /** Its bind rotation, as `DrivenBone.rest`. */
   readonly rest: Matrix;
+  /** The same lying flat, as the file has it. */
+  readonly flat: Matrix;
   /** The leg over it in the rig body's frame, before the model's scale (`Sole`). */
   readonly leg: Pick<Sole, "hip" | "thigh" | "shin" | "flat">;
 }
-
-/** Whether a bone is the left (0) or the right (1) foot, by its name in the file. */
-export const isFootBone = (name: string, side: 0 | 1): boolean => (FOOT[side === 0 ? "L" : "R"] as readonly string[]).includes(normaliseBoneName(name));
-
-/** Which joint of an arm a bone is, left (0) or right (1), by its name in the file; null for any other. */
-export const armBoneOf = (name: string): { readonly side: 0 | 1; readonly joint: "upper" | "lower" | "hand" } | null => {
-  const n = normaliseBoneName(name);
-  for (const [side, s] of [[0, "L"], [1, "R"]] as const) {
-    if (ALIASES[`upperArm${s}`].includes(n)) return { side, joint: "upper" };
-    if (ALIASES[`lowerArm${s}`].includes(n)) return { side, joint: "lower" };
-    if ((HAND[s] as readonly string[]).includes(n)) return { side, joint: "hand" };
-  }
-  return null;
-};
 
 /**
  * Poses an imported humanoid from the procedural rig: every frame the rotation of each rig
@@ -171,22 +94,24 @@ export class HumanoidRetarget {
   /** Head and chest bones with their model-space rotation at rest (rig joint at identity). */
   private readonly anchors = new Map<AnchorBone, { bone: TransformNode; rest: Matrix }>();
   /** Height of the head bone over the rig body's origin (the feet), in metres. */
-  private headY = 0;
-  private hipY = 0;
+  private readonly heights = { head: 0, hip: 0 };
   private broad = false;
   /** The back, where the rig has a chest of its own to bend it by. */
   spine: SpineBend | null = null;
+  /** The bones the rig has no joint for, once a clip turns them (`CharacterRig.full`). */
+  private full: FullBones | null = null;
 
   private constructor(
     private readonly root: TransformNode,
     private readonly rig: CharacterRig,
+    private readonly prefix: string,
   ) {}
 
   /** Returns null when the model has no recognisable legs and arms, or they have no length (`skeletonProblem`). */
   static create(rig: CharacterRig, root: TransformNode, prefix = ""): HumanoidRetarget | null {
     if (skeletonProblem(root, prefix) !== null) return null;
     const found = findHumanoidBones(root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n), prefix);
-    const self = new HumanoidRetarget(root, rig);
+    const self = new HumanoidRetarget(root, rig, prefix);
     const handOf = (side: "L" | "R") =>
       found[`lowerArm${side}`]!.getChildren((n): n is TransformNode => (HAND[side] as readonly string[]).includes(normaliseBoneName(n.name, prefix)), true)[0] ?? null;
     const hands = { L: handOf("L"), R: handOf("R") };
@@ -249,7 +174,7 @@ export class HumanoidRetarget {
       const leg = { hip: self.bodyPosition(found[`upperLeg${side}`]!), thigh: lower.position.length(), shin: inBody(node.position, restOf.get(`lowerLeg${side}`)!), flat: Math.atan2(up.z, up.y) };
       // The rig's x in the foot's frame; mirrored with it, the turn goes the other way.
       const axis = Vector3.TransformNormal(Vector3.TransformNormal(Vector3.Right(), self.toBody.transpose()), rest.transpose()).scale(Math.sign(self.toBody.determinant()));
-      self.feet.push({ node, rest, axis, side: side === "L" ? 0 : 1, bind: Quaternion.FromRotationMatrix(localRotation(node, new Matrix())), leg });
+      self.feet.push({ node, rest, flat: turn.clone(), axis, side: side === "L" ? 0 : 1, bind: Quaternion.FromRotationMatrix(localRotation(node, new Matrix())), leg });
     }
     const scale = Math.abs(root.scaling.x) || 1;
     const length = (n: TransformNode | null | undefined) => (n ? n.position.length() * scale : 0);
@@ -275,8 +200,8 @@ export class HumanoidRetarget {
     const nodes = root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n);
     const chest = CHEST.map((alias) => nodes.find((n) => normaliseBoneName(n.name, prefix) === alias)).find((n) => n !== undefined);
     if (chest) self.anchors.set("chest", { bone: chest, rest: self.modelRotation(chest).clone() });
-    self.headY = self.bodyPosition(found.head!).y * (Math.abs(root.scaling.y) || 1);
-    self.hipY = ((self.bodyPosition(found.upperLegL!).y + self.bodyPosition(found.upperLegR!).y) / 2) * (Math.abs(root.scaling.y) || 1);
+    self.heights.head = self.bodyPosition(found.head!).y * (Math.abs(root.scaling.y) || 1);
+    self.heights.hip = ((self.bodyPosition(found.upperLegL!).y + self.bodyPosition(found.upperLegR!).y) / 2) * (Math.abs(root.scaling.y) || 1);
     // Shoulders against hips: the game's men 1.74, its women 1.41 (VRoid figures, 18.11).
     const span = (a: TransformNode, b: TransformNode) => Vector3.Distance(self.bodyPosition(a), self.bodyPosition(b));
     self.broad = span(found.upperArmL!, found.upperArmR!) / (span(found.upperLegL!, found.upperLegR!) || 1) > MASCULINE_RATIO;
@@ -294,7 +219,14 @@ export class HumanoidRetarget {
     this.memo.clear();
     const { joint, tmp, delta, local, back, q } = scratch;
     const toModel = this.toBody.transposeToRef(scratch.toModel);
+    const full = fullShown(this.rig);
+    this.full?.release();
     if (this.spine) this.spine.bend(this.rig.chest!.rotationQuaternion!);
+    if (full) {
+      this.memo.clear();
+      this.readWhole().layBack(full);
+      this.memo.clear();
+    }
     for (const b of this.bones) {
       // Joint rotation relative to the body: child local first, then its parents.
       Matrix.IdentityToRef(delta);
@@ -317,6 +249,7 @@ export class HumanoidRetarget {
       f.bind.multiplyToRef(q.set(x * s, y * s, z * s, Math.cos(toes[f.side] / 2)), (f.node.rotationQuaternion ??= new Quaternion()));
       this.memo.delete(f.node);
     }
+    if (full) this.full!.layFeet(full, [rotationOf(this.rig.legL).multiply(rotationOf(this.rig.kneeL)), rotationOf(this.rig.legR).multiply(rotationOf(this.rig.kneeR))]);
     if (dt > 0) this.poseFingers(dt);
     for (const h of this.held) {
       // The prop follows the rig's forearm (gun along the aim) and sits at the model's hand:
@@ -339,11 +272,25 @@ export class HumanoidRetarget {
     }
   }
 
+  /** The bones a clip may turn beside the rig's, read once as the model stands on its own, the back bent by nothing: at the first clip laid, or as she is dressed, for how a gait has the shoulders (`upper-fit.ts`). */
+  readWhole(): FullBones {
+    if (this.full) return this.full;
+    const bent = this.rig.chest?.rotationQuaternion;
+    if (bent) this.spine?.bend(Quaternion.Identity());
+    this.memo.clear();
+    const nodes = this.root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n);
+    const out = new FullBones(nodes, this.prefix, Math.abs(this.root.scaling.y) || 1, { toBody: this.toBody, turnOf: (n) => this.modelRotation(n), forget: (n) => this.memo.delete(n), at: (n) => this.bodyPosition(n) }, new Map(this.feet.map((f) => [f.node, f.flat])));
+    if (bent) this.spine?.bend(bent);
+    if (out.body) wearFullBody(this.rig, out.body);
+    return (this.full = out);
+  }
+
   /** The fingers alone, as `update` lays them. */
   private poseFingers(dt: number): void {
     if (this.fingers.length === 0) return;
     this.shown.follow(this.rig, dt);
-    for (const f of this.fingers) f.curl.bend(this.shown.values, f.side * BENDS_OF_HAND.length);
+    const spread = fullShown(this.rig)?.spread;
+    for (const f of this.fingers) f.curl.bend(this.shown.values, f.side * BENDS_OF_HAND.length, spread?.[f.side]);
   }
 
   /**
@@ -432,12 +379,12 @@ export class HumanoidRetarget {
 
   /** Height of the model's head bone over its feet, in metres (to fit add-ons to the model's size). */
   get headHeight(): number {
-    return this.headY;
+    return this.heights.head;
   }
 
   /** Height of the model's hip joints over its feet, in metres (to seat it: its hips, not the rig's, on a seat). */
   get hipHeight(): number {
-    return this.hipY;
+    return this.heights.hip;
   }
 
   /**
