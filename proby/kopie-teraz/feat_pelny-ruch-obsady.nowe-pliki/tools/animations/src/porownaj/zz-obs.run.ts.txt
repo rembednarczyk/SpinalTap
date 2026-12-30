@@ -1,0 +1,91 @@
+// @ts-nocheck
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { STAND, fingerStage } from "../../../../packages/engine/test/finger-measure.ts";
+import { setWeaponDrawn } from "../../../../packages/engine/src/renderer/character-animation.ts";
+import { fullShown } from "../../../../packages/engine/src/renderer/clips/full-pose.ts";
+import { ArmClearance } from "../../../../packages/engine/test/arm-clearance.ts";
+import { noFull } from "../../../../packages/engine/src/renderer/full-reach.ts";
+import { lowest } from "./stopy.ts";
+import { TAKES, UNARMED } from "./takes.ts";
+/* KTO=kaito,ume RUCHY=chod,bieg OUT=x.json: what a figure of the cast does, today and with every bone. KOSZT=1: a street of walkers. */
+const env = process.env;
+const n1 = (v) => Math.round(v * 10) / 10;
+it.runIf(!env.KOSZT)("obsada", { timeout: 900_000 }, async () => {
+  const out = {};
+  for (const who of env.KTO.split(",")) for (const full of env.TYLKO ? [true] : [false, true]) {
+    const stage = fingerStage(() => 99);
+    const takes = TAKES.filter((t) => !t.fists && (!env.RUCHY || env.RUCHY.split(",").includes(t.name)));
+    takes.forEach((take, i) => {
+      const id = i + 1;
+      const view = who === "ganger" ? { kind: "enemy", preset: "ganger", look: 5 } : who === "corpo" ? { kind: "enemy", preset: "corpo", look: 3 } : who === "ripperdoc" || who === "fixer" ? { kind: "npc", preset: who } : who.startsWith("look") ? { kind: "npc", preset: "civilian", look: Number(who.slice(4)) } : { kind: "npc", preset: "civilian", cast: who };
+      stage.views.spawn(id, view, { ...STAND, position: { x: id * 10, y: 0, z: 0 } });
+      stage.views.setAppearance(id, UNARMED);
+    });
+    await stage.ready();
+    takes.forEach((take, i) => {
+      const id = i + 1, rig = stage.views.rigOf(id);
+      if (!full) noFull(rig);
+      setWeaponDrawn(rig, false, true);
+      let z = 0;
+      const step = (t, dt) => {
+        const doing = take.doing(t);
+        z += (doing.speed ?? 0) * dt;
+        stage.cam.set(id * 10, 1.6, z - 4);
+        stage.views.move(id, { ...STAND, position: { x: id * 10, y: 0, z }, ...doing });
+        stage.views.update(dt);
+      };
+      for (let t = -take.before; t < -1 / 60; t += 1 / 30) step(t, 1 / 30);
+      take.start?.(rig);
+      if (i === 0) globalThis.process.stderr.write(`${who} ${full} out ${JSON.stringify(rig.upper?.out)} man ${rig.masculine} straight ${rig.straight?.map((q) => q && [q.x, q.y, q.z, q.w].map((v) => v.toFixed(3)))} reach ${rig.reach.upper.toFixed(3)} ${rig.reach.fore.toFixed(3)}\n`);
+      const all = stage.scene.meshes.filter((m) => m.name.startsWith(`e${id}-m-`) && m.getTotalVertices() > 0 && m.isEnabled());
+      const arms = ArmClearance.of(all, `e${id}-m-`);
+      const node = (b) => stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_${b}`);
+      const at = (b) => node(b).computeWorldMatrix(true).getTranslation();
+      const rows = [];
+      let last = null;
+      const BONES = ["C_Hips", "C_Spine", "C_UpperChest", "C_Neck", "C_Head", "L_Shoulder", "R_Shoulder", "L_UpperArm", "R_UpperArm", "L_LowerArm", "R_LowerArm", "L_Hand", "R_Hand", "L_UpperLeg", "R_UpperLeg", "L_LowerLeg", "R_LowerLeg", "L_Foot", "R_Foot"];
+      for (let k = 0; k < Math.round(take.seconds * 30); k++) {
+        step(k / 30, 1 / 30);
+        rig.root.computeWorldMatrix(true);
+        const r = arms.read();
+        const worst = (list) => list.reduce((a, x) => (x.depth > a.depth ? x : a), { depth: 0, into: "" });
+        const [h, f] = [worst(r.hand), worst(r.fore)];
+        const p = BONES.map((b) => { const v = at(b); return [v.x, v.y, v.z - z]; });
+        const jump = last ? Math.max(...p.map((v, i) => Math.hypot(v[0] - last[i][0], v[1] - last[i][1], v[2] - last[i][2]))) : 0;
+        last = p;
+        const c = at("C_UpperChest"), hip = at("C_Hips");
+        rows.push({ t: n1(k / 30 * 10) / 10, hand: [n1(h.depth * 1000), h.into], fore: [n1(f.depth * 1000), f.into], kn: [at("L_LowerLeg"), at("R_LowerLeg")].map((v) => [v.x, v.y, v.z - z].map((q) => n1(q * 100))), hp: (() => { const v = at("C_Hips"); return [v.x, v.y, v.z - z].map((q) => n1(q * 100)); })(), hnd: ["L_Hand", "R_Hand", "L_LowerArm", "R_LowerArm"].map((b) => { const v = at(b); return [v.x, v.y, v.z - z].map((q) => n1(q * 100)); }), ank: [n1(at("L_Foot").y * 100), n1(at("R_Foot").y * 100)], hips: n1(at("C_Hips").y * 100), handY: [n1(lowest(all, "hand", "L")[1]), n1(lowest(all, "hand", "R")[1])], footY: [n1(lowest(all, "foot", "L")[1]), n1(lowest(all, "foot", "R")[1])], wrist: [n1(at("L_Hand").y * 100), n1(at("R_Hand").y * 100)], head: n1(at("C_Head").y * 100), bend: n1(Math.atan2(c.z - hip.z, c.y - hip.y) * 57.3), jump: n1(jump * 100) });
+      }
+      out[`${who}|${take.name}|${full ? "nowe" : "dzis"}`] = rows;
+      const mx = (g) => rows.reduce((a, r) => (g(r) > g(a) ? r : a));
+      const [a, b] = [mx((r) => r.hand[0]), mx((r) => r.fore[0])];
+      console.log(`${who} ${take.name} ${full ? "nowe" : "dzis"}: dłoń w ${a.hand} @${a.t}, przedr. w ${b.fore} @${b.t}, dłoń najniżej ${Math.min(...rows.map((r) => Math.min(...r.handY)))}, but ${Math.min(...rows.map((r) => Math.min(...r.footY)))}, głowa ${n1(rows.reduce((s, r) => s + r.head, 0) / rows.length)}, pochylenie ${n1(rows.reduce((s, r) => s + r.bend, 0) / rows.length)}, skok ${Math.max(...rows.map((r) => r.jump))}`);
+    });
+    stage.scene.getEngine().dispose();
+  }
+  writeFileSync(env.OUT ?? "/dev/null", JSON.stringify(out));
+});
+it.runIf(!!env.KOSZT)("koszt", { timeout: 900_000 }, async () => {
+  const N = Number(env.KOSZT);
+  const stage = fingerStage(() => 99);
+  for (let id = 1; id <= N; id++) { stage.views.spawn(id, { kind: "npc", preset: "civilian", look: id * 7 }, { ...STAND, position: { x: id, y: 0, z: 0 } }); stage.views.setAppearance(id, UNARMED); }
+  await stage.ready();
+  const run = (full, speed) => {
+    for (let id = 1; id <= N; id++) { const r = stage.views.rigOf(id); r.full = full; }
+    const us = [];
+    for (let k = 0; k < 420; k++) {
+      const z = (k * speed) / 60;
+      stage.cam.set(N / 2, 1.6, z - 4);
+      for (let id = 1; id <= N; id++) stage.views.move(id, { ...STAND, position: { x: id, y: 0, z }, speed });
+      const at = performance.now();
+      stage.views.update(1 / 60);
+      us.push(performance.now() - at);
+    }
+    us.splice(0, 120); us.sort((a, b) => a - b);
+    return Math.round((us[us.length >> 1] / N) * 1000);
+  };
+  run(true, 1.4); run(false, 1.4);
+  for (const [name, v] of [["chód", 1.4], ["bieg", 5]]) for (let i = 0; i < 2; i++) process.stderr.write(`${name}: dziś ${run(false, v)} µs, nowe ${run(true, v)} µs na osobę\n`);
+  if (env.PROF) { const p = globalThis.__p; }
+});

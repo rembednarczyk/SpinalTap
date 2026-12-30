@@ -1,0 +1,438 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "bca3989240723ea3957cdf1eea6b34c2541a9fbf",
+ "baseline": {
+  "files": 2,
+  "tests": 13,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "światło frontu: głębokość ściany w górę",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/clinic-portal-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-portal-look.test.ts > the light of the clinic's second front is so on its wall alone, from end to end: AssertionError: 321 -72: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts"
+   ],
+   "key": "7312997cfc675de4"
+  },
+  {
+   "name": "gzyms: o połowę krócej",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/portal.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/clinic-portal-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-portal-look.test.ts > the old string course by the portal ends at both ends of its beams, and the cornice goes on: AssertionError: expected 4.955000000000012 to be close to 5.254999999999988, received difference is 0.29999999999997673, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts"
+   ],
+   "key": "acb09e5fd5f248a0"
+  },
+  {
+   "name": "EAVES ×0,5",
+   "file": "packages/engine/src/npr/worn-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts"
+   ],
+   "key": "4e43cd89efa02aca",
+   "auto": {
+    "constant": "EAVES",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "TRACKS ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts"
+   ],
+   "key": "89e8310fab91bde3",
+   "auto": {
+    "constant": "TRACKS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "ARCH_FOOT ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/openings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts"
+   ],
+   "key": "cc4a0907d0c89801",
+   "auto": {
+    "constant": "ARCH_FOOT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "DOOR_TOP ×0,5",
+   "file": "packages/sim/src/content/interiors.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/clinic-portal-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-portal-look.test.ts > the old string course by the portal ends at both ends of its beams, and the cornice goes on: TypeError: Cannot read properties of undefined (reading 'from')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts"
+   ],
+   "key": "62f68f6fe6a488d6",
+   "auto": {
+    "constant": "DOOR_TOP",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "wall-lattice.ts:37 argument",
+   "file": "packages/engine/src/npr/wall-lattice.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts"
+   ],
+   "key": "702c0a81d25c8073"
+  },
+  {
+   "name": "balcony.ts:75 argument",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts"
+   ],
+   "key": "5f57e8a549d923f0"
+  },
+  {
+   "name": "ornament.ts:17 warunek",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/ornament.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts"
+   ],
+   "key": "49e068de4ef07672"
+  },
+  {
+   "name": "relief.ts:13 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/relief.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts"
+   ],
+   "key": "1c9db658cd976ceb"
+  },
+  {
+   "name": "frame.ts:224 argument",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts"
+   ],
+   "key": "eef05fc7763dfd62"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0143 P3a-3 c, zamknięcie portalu kliniki: jedno światło i jeden pokój w drzwiach i witrynach, stary gzyms pod belkami, linia koronki",
+  "mutacje": [
+   {
+    "nazwa": "światło frontu: głębokość ściany w górę",
+    "plik": "packages/engine/src/npr/worn-mark.ts",
+    "tekst": "off: 0.45 }",
+    "zamiana": "off: 0.7 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts"
+    ]
+   },
+   {
+    "nazwa": "gzyms: o połowę krócej",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/portal.ts",
+    "tekst": "at(Math.max(...beams.map((b) => b.u1)))",
+    "zamiana": "at(Math.max(...beams.map((b) => b.u1)) - 0.3)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts"
+    ]
+   },
+   {
+    "nazwa": "EAVES ×0,5",
+    "plik": "packages/engine/src/npr/worn-mark.ts",
+    "tekst": "const EAVES = 0.1;",
+    "zamiana": "const EAVES = 0.05;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts"
+    ],
+    "auto": {
+     "constant": "EAVES",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "TRACKS ×0,5",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/inserts.ts",
+    "tekst": "const TRACKS = 0.91;",
+    "zamiana": "const TRACKS = 0.455;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts"
+    ],
+    "auto": {
+     "constant": "TRACKS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "ARCH_FOOT ×0,5",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/openings.ts",
+    "tekst": "const ARCH_FOOT = 0.04;",
+    "zamiana": "const ARCH_FOOT = 0.02;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts"
+    ],
+    "auto": {
+     "constant": "ARCH_FOOT",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "DOOR_TOP ×0,5",
+    "plik": "packages/sim/src/content/interiors.ts",
+    "tekst": "const DOOR_TOP = 2.6;",
+    "zamiana": "const DOOR_TOP = 1.3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts"
+    ],
+    "auto": {
+     "constant": "DOOR_TOP",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "wall-lattice.ts:37 argument",
+    "plik": "packages/engine/src/npr/wall-lattice.ts",
+    "tekst": "const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));",
+    "zamiana": "const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(0) : String(Number(n.toFixed(6))));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/wall-lattice.ts:37 1 → 0",
+     "symbol": "f"
+    }
+   },
+   {
+    "nazwa": "balcony.ts:75 argument",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts",
+    "tekst": "Math.min(Math.max(u, u0 + 0.1), u1 - 0.1)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts:75 Math.min(Math.max(u, u0 + 0.1), u1 - 0.1) → 0",
+     "symbol": "balcony"
+    }
+   },
+   {
+    "nazwa": "ornament.ts:17 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/ornament.ts",
+    "tekst": "!fr.taken.free(u - KEY.head, u + KEY.head, a, b, o)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/facade2077/ornament.ts:17 !fr.taken.free(u - KEY.head, u + KEY.head, a, b, o) → true",
+     "symbol": "keystone"
+    }
+   },
+   {
+    "nazwa": "relief.ts:13 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/relief.ts",
+    "tekst": "fr.shell(joints.map(([u, y, z, r], i): Corner[] => {\n    const [a, b] = [joints[Math.max(i - 1, 0)]!, joints[Math.min(i + 1, n - 1)]!];\n    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;\n    const [su, sy] = [(-(b[1] - a[1]) / l) * r, ((b[0] - a[0]) / l) * r];\n    return [[u + su, y + sy, foot + Math.max(0, z)], [u, y, foot + Math.max(0, z) + high * r], [u - su, y - sy, foot + Math.max(0, z)]];\n  }), color, false, meta);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/facade2077/relief.ts:13 fr.shell(joints.map(([u, y, z, r], i): Corner[] => { const [a, b] = [j… → (usunięte)",
+     "symbol": "limb"
+    }
+   },
+   {
+    "nazwa": "frame.ts:224 argument",
+    "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+    "tekst": "    const round = (i: number): readonly Pt[] => (r1 < 0.01 ? [across(i), across(i + 1), across(i + 0.5)] : [across(i), across(i + 1), across(i + 1), across(i)]);",
+    "zamiana": "    const round = (i: number): readonly Pt[] => (r1 < 0.01 ? [across(0), across(i + 1), across(i + 0.5)] : [across(i), across(i + 1), across(i + 1), across(i)]);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/superstructure/frame.ts:224 i → 0",
+     "symbol": "SuperFrame"
+    }
+   }
+  ]
+ }
+}

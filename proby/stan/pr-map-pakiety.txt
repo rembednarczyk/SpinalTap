@@ -1,2 +1,1 @@
-2214|/home/user/SpinalTap/.claude/worktrees/schody
 2215|/home/user/SpinalTap/.claude/worktrees/luki
