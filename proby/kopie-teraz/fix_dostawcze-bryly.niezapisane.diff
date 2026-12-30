@@ -1,0 +1,66 @@
+diff --git a/packages/sim/test/van-table.test.ts b/packages/sim/test/van-table.test.ts
+index ee413e5a3..4c4d08de8 100644
+--- a/packages/sim/test/van-table.test.ts
++++ b/packages/sim/test/van-table.test.ts
+@@ -16,7 +16,7 @@ afterEach(() => setVanTable(committed));
+ 
+ describe("the table of the vans' lines (G-2224)", () => {
+   it("is in, a row for every pedestrian street a van drives down", () => {
+-    expect(committed).toBe(VAN_LINES);
++    expect(committed).toEqual(VAN_LINES);
+     expect(STREETS.length).toBeGreaterThan(15);
+     expect(Object.keys(VAN_LINES)).toEqual(STREETS.map((r) => r.id));
+   });
+diff --git a/tools/glitch-scan/test/lane-clear.ts b/tools/glitch-scan/test/lane-clear.ts
+index 369a31a09..2307d1d73 100644
+--- a/tools/glitch-scan/test/lane-clear.ts
++++ b/tools/glitch-scan/test/lane-clear.ts
+@@ -61,12 +61,12 @@ export const solidGrid = (solids: Iterable<Solid>): ((x: number, z: number, reac
+   };
+ };
+ 
+-/** Every solid of the city's chunks, named: a piece of furniture by its kind, a wall, fence or hedge as a barrier, a parked car by its model, else by its view. */
+-export const citySolids = (): Solid[] => {
++/** Every solid of the city's chunks (of `chunks` alone, when given), named: a piece of furniture by its kind, a wall, fence or hedge as a barrier, a parked car by its model, else by its view. */
++export const citySolids = (chunks: readonly (typeof WORLD_CHUNKS)[number][] = WORLD_CHUNKS): Solid[] => {
+   // A sticker stands where its post does and has no solid of its own.
+-  const pieces = [...Object.values(WORLD_STREET_PROPS), ...Object.values(WORLD_BARRIERS)].flat();
++  const pieces = chunks.flatMap((c) => [...(WORLD_STREET_PROPS[c.id] ?? []), ...(WORLD_BARRIERS[c.id] ?? [])]);
+   const named = new Map(pieces.filter((i) => i.prop !== "sticker").map((i) => [`${i.x},${i.y},${i.z}`, i.prop] as const));
+-  return WORLD_CHUNKS.flatMap((c) =>
++  return chunks.flatMap((c) =>
+     [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])].flatMap((p) => {
+       if (!p.solid) return [];
+       const what = p.view.kind === "vehicle" ? `parked ${p.view.model}` : (named.get(`${p.center.x},${p.center.y},${p.center.z}`) ?? p.view.kind);
+diff --git a/tools/glitch-scan/test/van-lines.test.ts b/tools/glitch-scan/test/van-lines.test.ts
+index 395f79521..8b8c11762 100644
+--- a/tools/glitch-scan/test/van-lines.test.ts
++++ b/tools/glitch-scan/test/van-lines.test.ts
+@@ -1,5 +1,6 @@
+ import { beforeAll, describe, expect, it } from "vitest";
+ import { VEHICLE_SIZE } from "../../../packages/core/src";
++import { WORLD_CHUNKS } from "../../../packages/sim/src/content/world-map";
+ import { WORLD_STREET_PROPS } from "../../../packages/sim/src/content/street-props";
+ import { surfaceY } from "../../../packages/sim/src/content/lublin/terrain";
+ import { TRAFFIC_ROUTES, type TrafficRoute, pointAt } from "../../../packages/sim/src/content/traffic";
+@@ -16,6 +17,8 @@ import { type Solid, citySolids, solidGrid } from "./lane-clear";
+ /** The bigger of the two vans, and the room it keeps (m). */
+ const VAN = VEHICLE_SIZE.delivery;
+ const ROOM = 0.25;
++/** The chunks this near a van's line are read (m): past the reach of its body, whose solids are asked 4 m round it. */
++const BY = 30;
+ /** The van is read this often along its line (m). */
+ const EVERY = 0.2;
+ 
+@@ -94,7 +97,10 @@ describe("the delivery vans' lines (G-2224)", () => {
+   const vans = TRAFFIC_ROUTES.filter((r) => r.use === "deliveries");
+   let near: ReturnType<typeof solidGrid>;
+   beforeAll(() => {
+-    near = solidGrid([...citySolids(), ...gardens()]);
++    // The chunks by the vans' streets: the whole city's solids take seconds, and a chunk's bounds enclose its own.
++    const by = ({ minX, maxX, minZ, maxZ }: (typeof WORLD_CHUNKS)[number]["bounds"]) =>
++      vans.some((r) => r.points.some(([x, z]) => x > minX - BY && x < maxX + BY && z > minZ - BY && z < maxZ + BY));
++    near = solidGrid([...citySolids(WORLD_CHUNKS.filter((c) => by(c.bounds))), ...gardens()]);
+   });
+ 
+   it("a van drives every one of them to its end a quarter of a metre clear of everything standing there", () => {

@@ -1,0 +1,204 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b0aa7444da2368d5f8a323caebed708f164f229c",
+ "baseline": {
+  "files": 1,
+  "tests": 10,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "po 404 pyta dalej",
+   "file": "packages/engine/src/npr/wall-files.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-files.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-files.test.ts > a pattern's texture keeps the means when there is none, and does not ask again: AssertionError: expected [ 2, 7, +0 ] to deeply equal [ 1, 139, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts"
+   ],
+   "key": "0f19fdb44cadb373"
+  },
+  {
+   "name": "wall-files.ts:28 granica",
+   "file": "packages/engine/src/npr/wall-files.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts"
+   ],
+   "key": "143424b91f57cfb3"
+  },
+  {
+   "name": "wall-files.ts:44 warunek",
+   "file": "packages/engine/src/npr/wall-files.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-files.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-files.test.ts > a pattern's texture holds the means until the file is there, then its bytes, and the start of the game waits for them: AssertionError: expected Set{ 139, 135, 157, 120 } to deeply equal Set{ 7 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts"
+   ],
+   "key": "97dbd8c5fbc45c11"
+  },
+  {
+   "name": "wall-files.ts:57 wywołanie",
+   "file": "packages/engine/src/npr/wall-files.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-files.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-files.test.ts > a pattern's texture is asked for again after the server failed, without holding the start: AssertionError: expected [ +0, 7 ] to deeply equal [ +0, 166 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts"
+   ],
+   "key": "a557795ffd2d986f"
+  },
+  {
+   "name": "wall-paint.ts:337 wywołanie",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-files.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-files.test.ts > the files of the walls' patterns paint is what the code paints, byte for byte, and its stand-in has the pattern's mean: AssertionError: after a change of a pattern: WALL_FILES=write pnpm exec vitest run packages/engine/test/wall-files.test.ts: expected +0 to be -1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts"
+   ],
+   "key": "c249c9dd1c0beda4"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "wzory ścian z plików (G-2282)",
+  "mutacje": [
+   {
+    "nazwa": "po 404 pyta dalej",
+    "plik": "packages/engine/src/npr/wall-files.ts",
+    "tekst": "    if (err instanceof FileGone) return;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wall-files.ts:28 granica",
+    "plik": "packages/engine/src/npr/wall-files.ts",
+    "tekst": "  for (let i = 0; i < blank.length; i++) blank[i] = rest[i % 4]!;",
+    "zamiana": "  for (let i = 0; i <= blank.length; i++) blank[i] = rest[i % 4]!;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/wall-files.ts:28 < → <=",
+     "symbol": "wallTexture"
+    }
+   },
+   {
+    "nazwa": "wall-files.ts:44 warunek",
+    "plik": "packages/engine/src/npr/wall-files.ts",
+    "tekst": "got.byteLength !== length",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/wall-files.ts:44 got.byteLength !== length → true",
+     "symbol": "fill"
+    }
+   },
+   {
+    "nazwa": "wall-files.ts:57 wywołanie",
+    "plik": "packages/engine/src/npr/wall-files.ts",
+    "tekst": "retries.failed(url);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/wall-files.ts:57 retries.failed(url); → (usunięte)",
+     "symbol": "fill"
+    }
+   },
+   {
+    "nazwa": "wall-paint.ts:337 wywołanie",
+    "plik": "packages/engine/src/npr/wall-paint.ts",
+    "tekst": "data.set([Math.round(noise[i]! * 255), Math.round(strokes[i]! * 255), Math.round(body[i]! * 255), Math.round(coat[i]! * 255)], 4 * i);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/wall-paint.ts:337 data.set([Math.round(noise[i]! * 255), Math.round(strokes[i]! * 255), … → (usunięte)",
+     "symbol": "paintBytes"
+    }
+   }
+  ]
+ }
+}

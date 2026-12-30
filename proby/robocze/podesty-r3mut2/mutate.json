@@ -1,0 +1,94 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/podesty/r3-mut.json",
+ "ref": "HEAD",
+ "sha": "c174c14990e9823d0160802a45ab3d9f83886e82",
+ "baseline": {
+  "files": 2,
+  "tests": 437,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "szczyt poziomy za krótko",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) leads the top landing on from its level stretch into the NMT's slope, no kerb between them or at its end: AssertionError: -4.5: expected 0.041705420306493934 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "16a040f4424b9b1b"
+  },
+  {
+   "name": "szczyt poziomy za daleko",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) leads the top landing on from its level stretch into the NMT's slope, no kerb between them or at its end: AssertionError: 815.0 -4.5: expected 0.25900000000148893 to be less than 0.12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "0ed810787617e283"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "podesty runda 3",
+  "mutacje": [
+   {
+    "nazwa": "szczyt poziomy za krótko",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const TOP_LEVEL = 3",
+    "zamiana": "const TOP_LEVEL = 1.5",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szczyt poziomy za daleko",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const TOP_LEVEL = 3",
+    "zamiana": "const TOP_LEVEL = 9",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ]
+   }
+  ]
+ }
+}

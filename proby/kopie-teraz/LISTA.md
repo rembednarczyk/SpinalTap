@@ -1,8 +1,7 @@
 - fix/dostawcze-bryly: 2e57b4a80dec706f76535a3cd5d1fd345bb0d6d0, worktree dostawcze, odtworzenie: git fetch <plik> fix/dostawcze-bryly:fix/dostawcze-bryly
-- chore/limit-miasta-3mln: 7737b25a48dff13d74a8e8ae27942a25e4be8b56, worktree limit3m, odtworzenie: git fetch <plik> chore/limit-miasta-3mln:chore/limit-miasta-3mln
 - fix/narzedzia-mutacje: d2f352d4d5605fce7127d3bd9855cdcc0a1d4e8e, worktree narzedzia-mut, odtworzenie: git fetch <plik> fix/narzedzia-mutacje:fix/narzedzia-mutacje
 - feat/pelny-ruch-obsady: 0356efc8919f7f0b6c070f16a254159ab50086ca, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
-- fix/podesty: 354ace30ab26a8a953d888ce6fe06a78cf016efb, worktree podesty, odtworzenie: git fetch <plik> fix/podesty:fix/podesty
-- feat/adr0132-e8s-seki: e59c8ce492513b4c743037a3baf8d737d6a21d1a, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
-- perf/wzory-scian: 7175519d3cb03fbf091d2e33abee4c71198f2556, worktree wzory, odtworzenie: git fetch <plik> perf/wzory-scian:perf/wzory-scian
-- feat/adr0143-p3a3-zdobienia: bc2ecd9fa998949ada29a11aa28fd2b3fe9dbb9d, worktree zdobienia, odtworzenie: git fetch <plik> feat/adr0143-p3a3-zdobienia:feat/adr0143-p3a3-zdobienia
+- fix/podesty: c174c14990e9823d0160802a45ab3d9f83886e82, worktree podesty, odtworzenie: git fetch <plik> fix/podesty:fix/podesty
+- feat/adr0132-e8s-seki: f315ac8e77b78b25b50614d29483cd207cb70490, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
+- perf/wzory-scian: b0aa7444da2368d5f8a323caebed708f164f229c, worktree wzory, odtworzenie: git fetch <plik> perf/wzory-scian:perf/wzory-scian
+- feat/adr0143-p3a3-zdobienia: fa683add978789e1890dfd0a62f3e9042d190cc4, worktree zdobienia, odtworzenie: git fetch <plik> feat/adr0143-p3a3-zdobienia:feat/adr0143-p3a3-zdobienia

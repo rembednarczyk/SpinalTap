@@ -1,0 +1,5 @@
+cd /home/user/SpinalTap/.claude/worktrees/podesty; export VITEST_MAX_WORKERS=2
+node tools/dowod/src/mutate.ts /tmp/claude-0/s/999399459739/scratchpad/podesty/r3-mut.json --only "szczyt poziomy za krótko,szczyt poziomy za daleko" --out /tmp/claude-0/s/999399459739/scratchpad/podesty-r3mut2 > /tmp/claude-0/s/999399459739/scratchpad/podesty-r3mut2.log 2>&1
+node tools/dowod/src/mutate.ts --auto-linie --auto-progi --base 01c51fb5a --testy packages/sim/test/castle-stairs.test.ts packages/engine/test/steps-norm.test.ts --max 30 --out /tmp/claude-0/s/999399459739/scratchpad/podesty-r3mut3 > /tmp/claude-0/s/999399459739/scratchpad/podesty-r3mut3.log 2>&1
+pnpm dowod packages/sim/test/castle-stairs.test.ts packages/engine/test/steps-norm.test.ts --files packages/sim/src/content/lublin/castle-stairs.ts packages/sim/src/content/lublin/terrain.ts --base 01c51fb5a --out /tmp/claude-0/s/999399459739/scratchpad/podesty-r3dowod > /tmp/claude-0/s/999399459739/scratchpad/podesty-r3dowod.log 2>&1
+echo KONIEC >> /tmp/claude-0/s/999399459739/scratchpad/podesty-r3dowod.log

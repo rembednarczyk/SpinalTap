@@ -1,4 +1,3 @@
 2218|/home/user/SpinalTap/.claude/worktrees/podesty
 2219|/home/user/SpinalTap/.claude/worktrees/zdobienia
-2220|/home/user/SpinalTap/.claude/worktrees/limit3m
 2221|/home/user/SpinalTap/.claude/worktrees/narzedzia-mut
