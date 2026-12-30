@@ -15,7 +15,7 @@ def panel(key,s,r,size=780):
     for o in d['obs']: 
         if len(o)>2:g.polygon([T(p) for p in o],fill=(200,190,180),outline=(90,80,70))
     for q in rr['solids']:
-        if q['what']!='building' and abs(q['at']['x']-cx)<r and abs(q['at']['z']-cz)<r: 
+        if q['what'] not in('building','barrier') and abs(q['at']['x']-cx)<r and abs(q['at']['z']-cz)<r: 
             t=T((q['at']['x'],q['at']['z'])); g.text(t,q['what'][:9],fill=(160,0,0))
     g.line([T(p) for p in d['axis']],fill=(0,0,255),width=2)
     for i in range(0,60*20,10):
