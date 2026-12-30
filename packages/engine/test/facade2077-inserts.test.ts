@@ -8,7 +8,6 @@ import { frontColors } from "../src/renderer/mapcity/facade2077/family";
 import { fieldPlan, fieldsOn } from "../src/renderer/mapcity/facade2077/fields";
 import { type Block, Front, shaded } from "../src/renderer/mapcity/facade2077/front";
 import { TRACKS, inserts } from "../src/renderer/mapcity/facade2077/inserts";
-import { STORY } from "../src/renderer/mapcity/facade2077/story";
 import { planFronts2077 } from "../src/renderer/mapcity/facade2077/plan-near";
 import { wornSpots } from "../src/renderer/mapcity/facade2077/spots";
 import { BARE_STATE, CENTER_STATE, wallState } from "../src/renderer/mapcity/facade2077/state";
@@ -46,20 +45,20 @@ describe("the electronics let into the fronts", () => {
     // Which, its middle along the wall, its foot and its head over the ground floor's foot.
     const rows = built().all.filter((b) => b.own.length > 0).map(({ c, own }) => `${c.d.id} ${own.filter((b) => b.part !== "lead").map((b) => `${b.part} ${cm((b.u0 + b.u1) / 2)}:${cm(b.y0)}-${cm(b.y1)}`).join(", ")}`);
     expect(rows).toEqual([
-      "w67499295 service 5.68:5.64-6.04, tracks 5.73:4.49-5.64, sensor 4.26:5.51-5.64",
+      "w67499295 service 2.84:5.64-6.04, tracks 2.89:4.49-5.64, sensor 1.42:5.51-5.64",
       "w67499280 service 16.32:7.33-7.73, tracks 16.37:6.03-7.33, sensor 4.08:6.95-7.08",
       "w67499283 service 6.18:7.2-7.6, tracks 6.23:7.6-8.9",
       "w67499274 service 1.21:5.6-6.2, sensor 6.05:5.59-5.72",
       "w67499276 service 2.54:5.64-6.04, tracks 2.59:4.49-5.64, sensor 1.27:5.51-5.64",
-      "w67499277 belt 1.05:2.95-3.39, service 3.1:6.37-6.77, tracks 3.15:5.81-6.37, channel 0.25:3.76-11.92",
+      "w67499277 belt 6.19:2.95-3.39, service 3.1:6.19-6.79, tracks 3.15:5.02-6.19, channel 0.25:3.76-11.92",
       "w67499278 belt 4.27:3.9-4.34, service 8.04:7.25-7.85, tracks 8.09:6.59-7.25, channel 0.25:4.71-8.08, sensor 1.34:7.56-7.69",
       "w67498732 sensor 1.28:6.95-7.08",
       "w67498732 service 3.59:6.64-7.04, tracks 3.64:6.03-6.64, sensor 1.8:6.95-7.08",
       "w67498732 service 6.5:6.64-7.04, tracks 6.55:6.03-6.64, sensor 1.63:6.95-7.08",
-      "w67504364 service 4.04:8.53-9.13, sensor 14.8:8.62-8.75",
+      "w67504364 service 4.04:8.53-9.13, sensor 14.8:8.49-8.62",
       "w66330642 service 2.86:9.87-10.27, tracks 2.91:9.23-9.87, sensor 10.01:6.95-7.08",
-      "w66330644 service 13.3:7.7-8.1, tracks 13.35:6.4-7.7, channel 21.05:4.48-11.02, sensor 1.33:7.36-7.49",
-      "w66330638 service 1.47:7.98-8.38, sensor 4.41:8.01-8.14",
+      "w66330644 service 13.3:6.7-7.1, tracks 13.35:7.1-8.4, channel 21.05:4.48-11.02, sensor 1.33:7.36-7.49",
+      "w66330638 service 1.47:7.98-8.38, sensor 4.41:7.88-8.01",
       "w67498760 service 12:6.75-7.35, tracks 12.05:7.35-8.15",
       "r1156579 service 3.08:7.43-8.03, tracks 3.13:6.22-7.43, sensor 7.7:7.15-7.28",
     ]);
@@ -211,18 +210,18 @@ describe("the belts and the risers", () => {
   });
 
   it("put a dark plate behind the glass board of the hotel, as behind the pachinko's", () => {
-    const backed = built().all.filter(({ blocks }) => blocks.some((b) => b.part === "backing" && b.to < 0.1)).map(({ c }) => c.d.id);
+    const backed = built().all.filter(({ blocks }) => blocks.some((b) => b.part === "backing")).map(({ c }) => c.d.id);
     expect(backed.sort()).toEqual(["w66330638", "w67499274"]);
   });
 });
 
 describe("where the fields of the net are", () => {
-  it("are in every storey, but in one row on the ramen's and the bank's combs, and under the third sills of an order", () => {
+  it("are in every storey, but in one row on Neon Koi and the ramen's and the bank's combs, and under the third sills of an order", () => {
     const plans = Object.fromEntries(clinicCell().fronts.map(({ d }) => [d.id, `${fieldPlan(d).rows}${fieldPlan(d).under ? " under" : ""}`]));
     const of = (what: string) => Object.keys(plans).filter((id) => plans[id] === what).sort();
     expect(of("4 under")).toEqual(["w66330638", "w67499274", "w67504364"]);
-    expect(of("2")).toEqual(["w67498760", "w67499283"]);
-    expect(of("7")).toHaveLength(9);
+    expect(of("2")).toEqual(["w66330644", "w67498760", "w67499283"]);
+    expect(of("7")).toHaveLength(8);
   });
 
   it("keep off the glass of the windows between which they are", () => {
@@ -319,8 +318,7 @@ describe("the marks of a worn wall", () => {
       if (!g) continue;
       const pipe = drainpipes(f).find((p) => p.wall === w);
       const want = 1 + 3 * g.bays + (!pipe ? 0 : pipe.u < w.length / 2 ? 1 : 2);
-      // The clinic's come out of a whole field (`STORY`).
-      const code = wallAlpha({ state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((v) => wallGrid(f, v)?.rows ?? 0)), tracks: true, ...(STORY[d.id]?.goat ? { under: true } : {}) });
+      const code = wallAlpha({ state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((v) => wallGrid(f, v)?.rows ?? 0)), tracks: true });
       const runs = blocks.filter((b) => b.part === "tracks").length;
       const marks: number[] = [];
       for (let i = 0; i < sink.vertexCount; i++) {
@@ -358,7 +356,7 @@ describe("the marks of a worn wall", () => {
     expect(stucco).toBeGreaterThan(100);
     const alphas = Array.from({ length: sink.vertexCount }, (_, i) => sink.colors[4 * i + 3]!);
     expect(alphas).not.toContain(TRACKS);
-    const codes = new Set(clinicCell().fronts.map(({ f, d }) => wallAlpha({ state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((v) => wallGrid(f, v)?.rows ?? 0)), tracks: true, ...(STORY[d.id]?.goat ? { under: true } : {}) })));
+    const codes = new Set(clinicCell().fronts.map(({ f, d }) => wallAlpha({ state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((v) => wallGrid(f, v)?.rows ?? 0)), tracks: true })));
     const runs = built().all.flatMap((b) => b.blocks.filter((x) => x.part === "tracks")).length;
     expect(runs).toBeGreaterThan(8);
     expect(alphas.filter((a) => codes.has(a))).toHaveLength(4 * runs);

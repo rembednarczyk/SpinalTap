@@ -88,7 +88,7 @@ describe("the colours of the crowns of 2077 (ADR-0143, P3a-2)", () => {
     expect(areaOf(rim) / (rail.u1 - rail.u0)).toBeLessThan(0.07);
   });
 
-  it("frame the clinic's cross in a thread of its light, and leave its net open to the sky", () => {
+  it("frame the clinic's cross in a thread of its light, and hang its net on a dark plate", () => {
     const c = find("w67499277");
     const { blocks, sink } = near(c);
     const all = faces(c, sink);
@@ -102,9 +102,10 @@ describe("the colours of the crowns of 2077 (ADR-0143, P3a-2)", () => {
       expect(Math.max(b.u1 - b.u0, b.y1 - b.y0)).toBeGreaterThan(0.9 * (board.u1 - board.u0));
       expect(within(c, all, b).some((f) => same(f.color, glow))).toBe(true);
     }
-    // The net is open: nothing behind its threads but the sky and what stands there.
     const net = blocks.find((b) => b.part === "crown-net")!;
-    expect(areaOf(within(c, all, net).filter((f) => !lit(f) && f.toward > 0.9 && f.corners.every((p) => p.out < net.from)))).toBe(0);
+    const plate = within(c, all, net).filter((f) => !lit(f) && f.toward > 0.9 && f.corners.every((p) => Math.abs(p.out - net.from) < 0.002));
+    expect(areaOf(plate)).toBeCloseTo((net.u1 - net.u0) * (net.y1 - net.y0), 2);
+    for (const f of plate) expect(luma(f.color)).toBeLessThan(0.15 * luma(glow));
   });
 
   it("press the ribs of the ramen's sheets darker than the sheet, and light its turbines from under", () => {

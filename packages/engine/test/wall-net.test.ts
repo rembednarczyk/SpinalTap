@@ -189,10 +189,10 @@ describe("where the fields are", () => {
     expect([depth(first, { code: { rows: 1 } }) > 0.1, depth(third, { code: { rows: 1 } }) > 0.1]).toEqual([true, false]);
     expect([depth(first, { code: { rows: 4 } }) > 0.1, depth(third, { code: { rows: 4 } }) > 0.1]).toEqual([false, true]);
     expect(depth(first, { code: { rows: 7 }, bays: 0 })).toBeCloseTo(0, 6);
-    // Its ground is 0.7 of the plaster as it is seen, three quarters stronger on an ochre house, and no brick is bare near it.
+    // Its ground is 0.7 of the plaster as it is seen, a fifth stronger on an ochre house, and no brick is bare near it.
     const g = (o: Partial<WallAt>) => wall({ q: [3, first], code: { rows: 1 }, ...o }).paint[0]! / wall({ q: [3, first], ...o }).paint[0]!;
     expect(g({})).toBeCloseTo(0.7, 3);
-    expect(g({ hue: [0.5, 0.49, 0.2] })).toBeCloseTo(0.475, 3);
+    expect(g({ hue: [0.5, 0.49, 0.2] })).toBeCloseTo(0.64, 3);
     const edge = 3 + 0.486;
     const bare = (off: number) => wall({ q: [edge + off, first], code: { rows: 1 }, drawn: { coarse: 1.2 } }).bare;
     expect([bare(0.09), bare(0.17)]).toEqual([0, 1]);
@@ -295,14 +295,14 @@ describe("the belt from afar", () => {
     for (const px0 of [0.018, 0.022, 0.029, 0.033]) expect(edge(px0), String(px0)).toBeCloseTo(1 - ss(0.019, 0.032, px0), 5);
   });
 
-  it("is drawn bolder from 2 to 4.2 cm to a pixel, for the pixels wash it out, and by the pixel of its middle", () => {
+  it("is drawn bolder from 3 to 5 cm to a pixel, for the pixels wash it out, and by the pixel of its middle", () => {
     const tone = (px: number, more: Partial<WallAt> = {}) => wall({ q: [16 * 3 + 8, 40], meta: [0.125, 0.4 + 0.5 / 256 + 64 * 8], px, ...more }).k[0]! / 1.55 / 1.4;
     const power = (px: number) => Math.log(tone(px)) / Math.log(0.7) / (2.2 / 1.9);
-    for (const px of [0.019, 0.024, 0.036, 0.043]) expect(power(px), String(px)).toBeCloseTo(1 + 1.1 * ss(0.02, 0.042, px), 4);
+    for (const px of [0.029, 0.034, 0.046, 0.051]) expect(power(px), String(px)).toBeCloseTo(1 + 0.6 * ss(0.03, 0.05, px), 4);
     // Twice as far from the eye as its middle is, a point has twice the pixel; the belt fades by its middle's.
-    expect(tone(0.03, { globals: { cameraPosition: [0, 0, 5], vWorldPos: [0, 0, -5] } })).toBeCloseTo(tone(0.03), 6);
+    expect(tone(0.04, { globals: { cameraPosition: [0, 0, 5], vWorldPos: [0, 0, -5] } })).toBeCloseTo(tone(0.04), 6);
     // From a metre under it, 5 cm up from its middle.
-    expect(tone(0.03 * 1.05, { q: [16 * 3 + 8, 40.05], globals: { cameraPosition: [0, -1, 0], vWorldPos: [0, 0.05, 0] } })).toBeCloseTo(tone(0.03), 6);
+    expect(tone(0.04 * 1.05, { q: [16 * 3 + 8, 40.05], globals: { cameraPosition: [0, -1, 0], vWorldPos: [0, 0.05, 0] } })).toBeCloseTo(tone(0.04), 6);
   });
 
   it("fades at one go all along itself, seen aslant from either end, by the metres the plan lays on it", () => {
@@ -321,8 +321,6 @@ describe("the belt from afar", () => {
       met.add(m0);
       const [here, there] = [v3(s.positions, i), v3(s.positions, j)];
       const along = here.map((x, k) => (x - there[k]!) / (2 * ax));
-      // The frieze over the clinic's door is the same drawing made smaller.
-      if (Math.abs(Math.hypot(...along) - 1) > 0.01) continue;
       const mid = here.map((x, k) => x - along[k]! * ax - (k === 1 ? ay : 0));
       for (const side of [14, -14]) {
         const eye = mid.map((x, k) => x + 6 * n[k]! + side * along[k]! - (k === 1 ? 2.5 : 0));

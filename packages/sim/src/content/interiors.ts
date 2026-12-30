@@ -297,13 +297,6 @@ const koiBack = (): StaticProp[] => {
  */
 export const KOI_BACK_ROOM_PROPS: readonly StaticProp[] = [...indoor([...koiBack().map((p) => turnProp(KOI, p)), koiBackRamp()]), ...doorParts(KOI_STAFF_DOOR), ...doorParts(KOI_BACK_DOOR)];
 
-/**
- * The pedestals of the clinic's portal (ADR-0143 P3a-3, `PORTAL` in the engine's `facade2077/portal.ts` draws them): half a metre
- * wide and 28 cm off the wall by each side of the door, clear of its opening, so nobody walks through a column. Unseen: without
- * the fronts of 2077 nothing is drawn there.
- */
-export const CLINIC_PEDESTALS: readonly StaticProp[] = [-1, 1].map((e) => turnProp(CLINIC, drawn(box(-7, -6.68, 0, DOOR_TOP, 4.4 + e * 1.055 - 0.25, 4.4 + e * 1.055 + 0.25))));
-
 /** Signs on the street: over the clinic's door, and over the bar's windows between their tops and the first floor's sills, in place of a stretch of the ledge there; facing the deptak. */
 const signs = (): StaticProp[] => [
   turnProp(CLINIC, neon(-6.9, 3.4, 2.4, v(0.15, 0.9, 3.4), "#39ffd0", "KLINIKA")),

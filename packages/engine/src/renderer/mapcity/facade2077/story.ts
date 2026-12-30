@@ -1,10 +1,7 @@
-import type { Hood } from "./parts";
-
 /**
  * The own designs of the buildings the story goes to round the clinic (ADR-0143, P3a-2), as data on top of their family's:
  * the crown over the roof, and what no other house of the family has.
  */
-
 
 /** What stands on a roof's edge (`crown.ts`); its heights in metres over the cornice (a comb, a gable, iron) or the roof (an attic). */
 export type Crown =
@@ -23,12 +20,6 @@ export type Crown =
 export const FLUE_TOP = { x: 310.7, y: 15, z: -72.7 } as const;
 
 export interface StoryDesign {
-  /** Where the balcony of a comb of one hangs: its bay (from 0) and storey (from 1), if not over the door. */
-  readonly balcony?: { readonly bay: number; readonly row: number; readonly bays?: number };
-  /** The hoods over the first storey's windows, by turns, where they are not the layout's. */
-  readonly hoods?: readonly [Hood, Hood];
-  /** The goat of the city's arms in the cartouche over the door (`portal.ts`). */
-  readonly goat?: true;
   readonly crown?: Crown;
   /** The foot of a grand order's pilasters, one line along the front (m over the ground floor); without it each starts over the ledge or what hangs there. */
   readonly pilasters?: number;
@@ -45,9 +36,9 @@ export interface StoryDesign {
  */
 export const STORY: Readonly<Record<string, StoryDesign>> = {
   // The clinic: the comb in turquoise under its cross; its middle posts stand clear of the city's sign on the tower behind.
-  w67499277: { crown: { kind: "comb", high: 1.98, posts: [0, 0.2, 0.69, 1], cross: 2, net: 2, soft: true }, balcony: { bay: 0, row: 2, bays: 2 }, hoods: ["triangle", "arch"], goat: true },
+  w67499277: { crown: { kind: "comb", high: 1.98, posts: [0, 0.2, 0.69, 1], cross: 2, net: 1, soft: true } },
   // Neon Koi: two gables of a wave, unequal, the carp's room between them; the last window by its corner lit again.
-  w66330644: { crown: { kind: "gable", gables: [{ at: 0.128, wide: 4.9, high: 3.4 }, { at: 0.892, wide: 3.9, high: 2.7 }], bold: true }, hoods: ["arch", "arch"], open: { u: 20 } },
+  w66330644: { crown: { kind: "gable", gables: [{ at: 0.128, wide: 4.9, high: 3.4 }, { at: 0.892, wide: 3.9, high: 2.7 }], bold: true }, open: { u: 20 } },
   // Ramen: the kitchen's flue up the front.
   w67499276: { crown: { kind: "plant", side: 1, tank: false, turbine: 1.35 }, flue: { u: 0.62, over: 2.6 } },
   // Kusuri: herbs dry in the iron at both ends of the roof.
