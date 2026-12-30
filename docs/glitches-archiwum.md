@@ -2,6 +2,31 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2253 Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
+- Ważność: S3 · Zasięg: Grodzka, Rynek, Rybna, Krakowskie Przedmieście, tylko ?look=elewacje
+- Opis: Reguła P3a-3 mówi: na zabytkach stan ściany 0, bez wyjątków. Znacznik zabytku w danych mapy ma tylko część domów, a ok. 70 innych ma adres w rejestrze NID (dopasowanie skryptem autora #2194, przybliżone). Rynek 8 i Archidiakońska 3 są już poprawione w #2194. Naprawa: kurator potwierdza listę adresów, znacznik trafia do danych, test listy. Dwa domy do sprawdzenia: w66286367 (kamienica cukierników) i w66335142 (Dom Słów).
+- Status: naprawione (29.12, 2212 scalony); wcześniej: w PR #2212; wcześniej: w naprawie (29.12); wcześniej: zgłoszone
+- Pakiet właściciela: map + engine
+
+### G-2225 Pościg Tessen nie widzi zaparkowanych aut
+- Ważność: S3 · Zasięg: auta korporacji w pościgu; radiowóz ma omijanie od #2165 i #2175
+- Opis: Omijanie stojących aut dostał tylko radiowóz. Zgłoszone przez autora paczki radiowozu 28.12, bez pomiaru.
+- Status: naprawione (29.12, 2209 scalony); wcześniej: w PR #2209; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2265 Wnętrze Alchemii powstaje w jednej klatce, ok. 400 ms
+- Ważność: S3 · Zasięg: przejazd obok Alchemii; najdłuższa klatka jazdy
+- Opis: Pomiar autora #2201 (bez karty, 3 pary): alchemia-view.ts:164, build, ok. 400 ms w profilu. Najdłuższa klatka jazdy 507 ms, w tym odśmiecanie. Naprawa: budowa po kawałku na klatkę albo wcześniej, z daleka. Wydzielone z G-2249.
+- Status: naprawione (29.12, 2210 scalony); wcześniej: w PR #2210; wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2267 Testowy fetch zostaje w procesie dla następnych plików testów
+- Ważność: S4 · Zasięg: packages/engine/test, tylko CI, zależnie od kolejności plików
+- Opis: Dwa przebiegi CI #2201 (52583939038, 52589047478): serveModels z innego pliku działa w fpp-sight-clear, cover-boots i forearm-rings mimo vi.unstubAllGlobals w free-engines.ts i mimo przywracania fetch przed plikiem. U mnie grupa 4 (76 plików silnika, 3 procesy) zielona, podmiany nie widać. Skutek zdjęty w #2201 (adresy data: czytane wprost). Sprawca nieznany: szukać w dzienniku CI linii [game-models] … reads its models through the fetch … left.
+- Status: naprawione (29.12, 2205 scalony); wcześniej: w PR #2205 (przyczyna: vitest related uruchamiał pliki setup tylko przed pierwszym plikiem procesu); wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine (testy)
+- Bieg CI #2201 po poprawce: podmianę zostawiają backpack-fit, shadow-figure-reach i lying-jump, czyli pliki, które same nie wołają vi.unstubAllGlobals i liczą na afterAll z free-engines.ts. U mnie to samo sześć plików z poleceniem CI sprząta poprawnie.
+
 ### G-2041 Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
 - Ważność: S4 · Zasięg: menu, pamięć karty graficznej
 - Opis: Znalezione w próbie KTX2: scena i podgląd w menu wczytują osobne tekstury Seki; 33,3 MiB dziś, 8,3 MiB z KTX2.

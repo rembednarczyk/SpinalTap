@@ -1,0 +1,179 @@
+{
+  "opis": "G-2225, G-2235: pościg Tessen widzi zaparkowane auta; radiowóz cofa i zawraca obok osoby, która staje przy punkcie zawracania",
+  "testy": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/tessen-hunt-parked.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "pościg nie czyta zaparkowanych",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "const parked = u.aside === 0 ?",
+      "zamiana": "const parked = call ?",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofanie niepodłączone",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "const back = hunt ? null",
+      "zamiana": "const back = true ? null",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wstrzymanie obrotu niepodłączone",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "(hunt ? input : sweepClear(",
+      "zamiana": "(true ? input : sweepClear(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BACK_UP.most 3",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "const BACK_UP = { most: 6, speed: 1.5, from: 0.5, facing: 0.5 }",
+      "zamiana": "const BACK_UP = { most: 3, speed: 1.5, from: 0.5, facing: 0.5 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BACK_UP.most 18",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "const BACK_UP = { most: 6, speed: 1.5, from: 0.5, facing: 0.5 }",
+      "zamiana": "const BACK_UP = { most: 18, speed: 1.5, from: 0.5, facing: 0.5 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BACK_UP.speed 0.75",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "const BACK_UP = { most: 6, speed: 1.5, from: 0.5, facing: 0.5 }",
+      "zamiana": "const BACK_UP = { most: 6, speed: 0.75, from: 0.5, facing: 0.5 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BACK_UP.speed 4.5",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "const BACK_UP = { most: 6, speed: 1.5, from: 0.5, facing: 0.5 }",
+      "zamiana": "const BACK_UP = { most: 6, speed: 4.5, from: 0.5, facing: 0.5 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BACK_UP.from 0.25",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "const BACK_UP = { most: 6, speed: 1.5, from: 0.5, facing: 0.5 }",
+      "zamiana": "const BACK_UP = { most: 6, speed: 1.5, from: 0.25, facing: 0.5 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BACK_UP.from 1.5",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "const BACK_UP = { most: 6, speed: 1.5, from: 0.5, facing: 0.5 }",
+      "zamiana": "const BACK_UP = { most: 6, speed: 1.5, from: 1.5, facing: 0.5 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BACK_UP.facing 0.25",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "const BACK_UP = { most: 6, speed: 1.5, from: 0.5, facing: 0.5 }",
+      "zamiana": "const BACK_UP = { most: 6, speed: 1.5, from: 0.5, facing: 0.25 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BACK_UP.facing 0.9",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "const BACK_UP = { most: 6, speed: 1.5, from: 0.5, facing: 0.5 }",
+      "zamiana": "const BACK_UP = { most: 6, speed: 1.5, from: 0.5, facing: 0.9 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SWEEP.room 0.05",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "const SWEEP = { room: 0.1,",
+      "zamiana": "const SWEEP = { room: 0.05,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SWEEP.room 0.3",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "const SWEEP = { room: 0.1,",
+      "zamiana": "const SWEEP = { room: 0.3,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miejsce na drodze liczone od nowa także bez zmiany drogi (równoważna: wychodzi to samo, warunek oszczędza czas)",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "if (way !== u.path) [",
+      "zamiana": "if (true) [",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "nowa droga: miejsce bez kierunku wozu",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "progressOn(way, car.pos.x, car.pos.z, u.along, undefined, undefined, attitude(car.q).yaw)",
+      "zamiana": "progressOn(way, car.pos.x, car.pos.z, u.along)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nowa droga: miejsce nieliczone od nowa",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "[way, progressOn(way, car.pos.x, car.pos.z, u.along, undefined, undefined, attitude(car.q).yaw)]",
+      "zamiana": "[way, u.along]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofanie nie widzi zaparkowanych za sobą",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "backUp(car, u.path, u.along, [...round, ...parked])",
+      "zamiana": "backUp(car, u.path, u.along, round)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofanie nie widzi ludzi i ruchu za sobą",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "backUp(car, u.path, u.along, [...round, ...parked])",
+      "zamiana": "backUp(car, u.path, u.along, parked)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pościg nie hamuje przed zaparkowanym na drodze",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "gapAhead(car, u.path, u.along, parked, aside, BRAKE_LAG)",
+      "zamiana": "gapAhead(car, u.path, u.along, call ? parked : [], aside, BRAKE_LAG)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pościg nie odsuwa się w pasie",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "const over = overForParked(car, u.path, u.along, parked) ||",
+      "zamiana": "const over = (call ? overForParked(car, u.path, u.along, parked) : 0) ||",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pościg przy zaparkowanym nie skręca po łuku drogi",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "call || beside < Infinity)",
+      "zamiana": "call)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofanie prostuje do linii 0,1",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "const off = 2 *",
+      "zamiana": "const off = 0.1 *",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dotykany już nie zatrzymuje obrotu",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "o, SWEEP.room) ? 0 : SWEEP.room",
+      "zamiana": "o, SWEEP.room) ? -1 : SWEEP.room",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofanie prostuje do linii 6",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "const off = 2 *",
+      "zamiana": "const off = 6 *",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

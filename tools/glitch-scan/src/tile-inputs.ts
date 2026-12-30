@@ -50,6 +50,7 @@ export const SCAN_DATA: readonly string[] = [
   "data/terrain",
   "data/orto",
   "data/gugik",
+  "data/nid",
   "packages/app/public/map",
   "packages/app/public/city",
   "docs/world",

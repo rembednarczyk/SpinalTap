@@ -46,7 +46,7 @@ export const TABLES = {
     outputs: DISTRICT_TABLES,
     entries: ["tools/osm-import/src/build.ts"],
     // The tiles' furniture: the index holds its files' digests.
-    data: ["data/osm", "data/terrain", "data/orto", "data/gugik", MAP_TILES],
+    data: ["data/osm", "data/terrain", "data/orto", "data/gugik", "data/nid", MAP_TILES],
   },
   props: {
     command: "pnpm osm:props",
@@ -61,7 +61,7 @@ export const TABLES = {
       "tools/osm-import/src/traffic-bake.ts",
     ],
     // The districts' tables come in as the tiles' chunks (ADR-0114 E1a).
-    data: ["data/osm", "data/terrain", "data/orto", "data/gugik", "docs/world/lublin-props.todo.json", "tools/osm-import/src/tree-crowns.json", MAP_TILES],
+    data: ["data/osm", "data/terrain", "data/orto", "data/gugik", "data/nid", "docs/world/lublin-props.todo.json", "tools/osm-import/src/tree-crowns.json", MAP_TILES],
   },
 } satisfies Record<string, TableInputs>;
 
