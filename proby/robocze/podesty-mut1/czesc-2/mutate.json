@@ -1,0 +1,406 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "452fe0e800bb4328588e9ded86ccac6af0910511",
+ "baseline": {
+  "files": 7,
+  "tests": 459,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "stopnica ciemna",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 442,
+    "failedFiles": [
+     "tools/glitch-scan/test/paving-albedo.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/glitch-scan/test/paving-albedo.test.ts > steps-albedo-drift (G-850) reads the flight the renderer lays, and finds nothing on it: AssertionError: expected [ { at: 'steps:near', …(1) }, …(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "3645c420b1f53eaf"
+  },
+  {
+   "name": "wąski grunt schodów",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 430,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) has its landing square level across the stairs, x 770..776.4: AssertionError: 770.0 -4.5: expected 0.23999999999999844 to be less than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "8a2a82d6a3843d74"
+  },
+  {
+   "name": "bieg 2 bez wyrównania końców",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 430,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) has its landing square level across the stairs, x 770..776.4: AssertionError: 775.6 -4.5: expected 0.10231132386075714 to be less than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "903ad9a18d1df888"
+  },
+  {
+   "name": "INTO metr",
+   "file": "packages/sim/src/world/ground-ray.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "dc68f5c478117d8a"
+  },
+  {
+   "name": "teren rysowany bez drobnych komórek",
+   "file": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/engine/test/terrain-fine.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/terrain-fine.test.ts > the terrain's cells with finer heights, drawn (G-849) covers a grid of 2.5 m cells once, on the ground's own heights, the raised points too: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/terrain-fine.test.ts"
+   ],
+   "key": "ba7c3b3d98925643"
+  },
+  {
+   "name": "city-geo.ts:85 argument",
+   "file": "packages/core/src/world/city-geo.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > (file): Cannot destructure property 'n' of '(intermediate value)(intermediate value)(intermediate value)' as it is undefined."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 60,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "5d90d543cd39d189"
+  },
+  {
+   "name": "steps-flight.ts:164 argument",
+   "file": "packages/engine/src/renderer/mapcity/steps-flight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 442,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 61,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "f48473a5122791c9"
+  },
+  {
+   "name": "castle-stairs.ts:63 argument 2",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 442,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the castle's stairs on the game's ground (G-849) climbs the low steps on the square in risers of the norm, alike in all its strips: AssertionError: expected [ 4, 2, 2, 2, 2, 2, 2, 2, 2, 3 ] to deeply equal [ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "aac9fd79504c0642"
+  },
+  {
+   "name": "shape.ts:363 warunek",
+   "file": "packages/sim/src/content/lublin/shape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 442,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 61,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "713e22b055003032"
+  },
+  {
+   "name": "ground-max.ts:80 argument",
+   "file": "packages/sim/src/world/ground-max.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 442,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 61,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "ad20c9f20653fe8e"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-850, G-847, G-849, G-2276: stopnie w granicie placu, boki biegów do gruntu, poziome podesty schodów zamkowych, podesty tam, gdzie bieg odrywa się od gruntu",
+  "mutacje": [
+   {
+    "nazwa": "stopnica ciemna",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "tread: \"#8f8d83\"",
+    "zamiana": "tread: \"#77736c\"",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wąski grunt schodów",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const WIDTH = 12.8",
+    "zamiana": "const WIDTH = 6.4",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bieg 2 bez wyrównania końców",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "level: [0.3, 0.3]",
+    "zamiana": "level: [-0.9, -0.9]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ]
+   },
+   {
+    "nazwa": "INTO metr",
+    "plik": "packages/sim/src/world/ground-ray.ts",
+    "tekst": "const INTO = 1e-6;",
+    "zamiana": "const INTO = 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "teren rysowany bez drobnych komórek",
+    "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+    "tekst": "if (grid.fine?.cells.has(Math.floor(j / sub) * (grid.cols - 1) + Math.floor(i / sub))) {",
+    "zamiana": "if (false) {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/terrain-fine.test.ts"
+    ]
+   },
+   {
+    "nazwa": "city-geo.ts:85 argument",
+    "plik": "packages/core/src/world/city-geo.ts",
+    "tekst": "grid.fine!.parts",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/core/src/world/city-geo.ts:85 grid.fine!.parts → 0",
+     "symbol": "terrainHeightAt"
+    }
+   },
+   {
+    "nazwa": "steps-flight.ts:164 argument",
+    "plik": "packages/engine/src/renderer/mapcity/steps-flight.ts",
+    "tekst": "  return split ?? evenly(osm, r, g, dt, length);",
+    "zamiana": "  return split ?? evenly(0, r, g, dt, length);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/steps-flight.ts:164 osm → 0",
+     "symbol": "counted"
+    }
+   },
+   {
+    "nazwa": "castle-stairs.ts:63 argument 2",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "f.level[1]",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/castle-stairs.ts:63 f.level[1] → 0",
+     "symbol": "slope"
+    }
+   },
+   {
+    "nazwa": "shape.ts:363 warunek",
+    "plik": "packages/sim/src/content/lublin/shape.ts",
+    "tekst": "      if (moved) cells.set(r * (g.cols - 1) + c, own);",
+    "zamiana": "      if (true) cells.set(r * (g.cols - 1) + c, own);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/shape.ts:363 moved → true",
+     "symbol": "fineUnder"
+    }
+   },
+   {
+    "nazwa": "ground-max.ts:80 argument",
+    "plik": "packages/sim/src/world/ground-max.ts",
+    "tekst": "    if (this.broken?.has(r * w + c) || this.grid.fine?.cells.has(r * w + c)) return this.levels[0]![r * w + c]!;",
+    "zamiana": "    if (this.broken?.has(0) || this.grid.fine?.cells.has(r * w + c)) return this.levels[0]![r * w + c]!;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/ground-max.ts:80 r * w + c → 0",
+     "symbol": "MaxPyramid"
+    }
+   }
+  ]
+ }
+}

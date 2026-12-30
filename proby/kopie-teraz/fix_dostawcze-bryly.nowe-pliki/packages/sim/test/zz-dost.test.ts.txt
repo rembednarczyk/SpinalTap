@@ -1,0 +1,20 @@
+import { writeFileSync } from "node:fs";
+import { expect, it } from "vitest";
+import * as trace from "./traffic-trace";
+import { TRAFFIC_ROWS } from "../src/content/traffic";
+import { rampAndRing } from "./traffic-golden-scenes";
+import { Simulation } from "../src";
+it("who", () => {
+  const out: string[] = [];
+  const step = Simulation.prototype.step;
+  Simulation.prototype.step = function (this: Simulation, ...a: Parameters<typeof step>) {
+    const r = step.apply(this, a);
+    out.push(trace.carsOf(this).map((c) => `${TRAFFIC_ROWS[c.vehicle.route]!.use}|${TRAFFIC_ROWS[c.vehicle.route]!.id}|${c.vehicle.index}|${c.vehicle.guest}|${c.vehicle.s}|${c.vehicle.v}|${c.position.x}|${c.position.z}|${c.yaw}`).join(";"));
+    return r;
+  };
+  const g = rampAndRing(1);
+  Simulation.prototype.step = step;
+  writeFileSync(process.env.DOST_OUT!, out.join("\n"));
+  writeFileSync(process.env.DOST_OUT! + ".g", JSON.stringify(g) + "\n" + TRAFFIC_ROWS.filter((r) => r.ring).map((r) => r.id + " " + r.use).join("\n"));
+  expect(1).toBe(1);
+});

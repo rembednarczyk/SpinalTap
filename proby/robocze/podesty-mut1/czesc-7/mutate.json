@@ -1,0 +1,416 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "452fe0e800bb4328588e9ded86ccac6af0910511",
+ "baseline": {
+  "files": 7,
+  "tests": 460,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kawałki boku po pół metra",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 442,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the sides of a flight (G-847) cuts a side no finer than a metre: a short tread's in one piece, a level stretch's in as many as its metres: AssertionError: expected [ { code: 11, …(3) }, …(35) ] to have a length of 18 but got 36"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "4f9ecf8c0f4da791"
+  },
+  {
+   "name": "szczyt poziomy za krótko",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 430,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) has its landing top level across the stairs, x 807.8..813.4: AssertionError: 809.2 -4.5: expected 0.09000000000005315 to be less than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "cee6a4aef774d22e"
+  },
+  {
+   "name": "overGround ×0,5",
+   "file": "packages/core/src/world/step-norm.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 425,
+    "failedFiles": [
+     "tools/glitch-scan/test/steps-over-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/glitch-scan/test/steps-over-ground.test.ts > the glitch scan's check steps-over-ground (G-2276) finds a tread more than 0.45 m over the ground, and none at 0.45 m: AssertionError: expected 0.225 to be 0.45 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 48,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "tools/glitch-scan/test/steps-over-ground.test.ts"
+   ],
+   "key": "804d229b2212214d"
+  },
+  {
+   "name": "plan: najwyższy grunt bez drobnych",
+   "file": "packages/sim/src/world/ground-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fine-ground.test.ts > the ground over a grid with finer heights in some cells (G-849) knows its highest ground and its rays' step from the finer heights: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 48,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "d4464d0a21dadd59"
+  },
+  {
+   "name": "STEPS_CELL ×0,5",
+   "file": "packages/sim/src/content/lublin/shape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 442,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 50,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "d16defd9b318cc3a",
+   "auto": {
+    "constant": "STEPS_CELL",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "steps-flight.ts:160 warunek",
+   "file": "packages/engine/src/renderer/mapcity/steps-flight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 442,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > any flight on a run of steps (G-840) climbs a long gentle run with its mapped steps in groups, landings between, not all at the foot and a level stretch over the slope (G-2276): AssertionError: expected 0 to be greater than 4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 50,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "c0f41a62b42482d3"
+  },
+  {
+   "name": "terrain-fine.ts:24 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/terrain-fine.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 442,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "1493870e82812f32"
+  },
+  {
+   "name": "shape.ts:351 warunek 2",
+   "file": "packages/sim/src/content/lublin/shape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 442,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 50,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "08d40ded4b8edf06"
+  },
+  {
+   "name": "gentle-ground.ts:99 warunek",
+   "file": "packages/sim/src/world/gentle-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 442,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 50,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "e086b6afaa57090b"
+  },
+  {
+   "name": "ground-ray.ts:62 argument",
+   "file": "packages/sim/src/world/ground-ray.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 442,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "c7c3ffcda522ebcb"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-850, G-847, G-849, G-2276: stopnie w granicie placu, boki biegów do gruntu, poziome podesty schodów zamkowych, podesty tam, gdzie bieg odrywa się od gruntu",
+  "mutacje": [
+   {
+    "nazwa": "kawałki boku po pół metra",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "const CHEEK_STEP = 1;",
+    "zamiana": "const CHEEK_STEP = 0.5;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szczyt poziomy za krótko",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const TOP_LEVEL = 7.4",
+    "zamiana": "const TOP_LEVEL = 3.7",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ]
+   },
+   {
+    "nazwa": "overGround ×0,5",
+    "plik": "packages/core/src/world/step-norm.ts",
+    "tekst": "overGround: 0.45,",
+    "zamiana": "overGround: 0.225,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "tools/glitch-scan/test/steps-over-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "plan: najwyższy grunt bez drobnych",
+    "plik": "packages/sim/src/world/ground-plan.ts",
+    "tekst": "...(g.fine?.cells.values() ?? [])",
+    "zamiana": "...[]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "STEPS_CELL ×0,5",
+    "plik": "packages/sim/src/content/lublin/shape.ts",
+    "tekst": "const STEPS_CELL = 1.25;",
+    "zamiana": "const STEPS_CELL = 0.625;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "auto": {
+     "constant": "STEPS_CELL",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "steps-flight.ts:160 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/steps-flight.ts",
+    "tekst": "  const one = (fills ? evenly(osm, r, g, dt, length) : null) ?? byNorm([{ n: osm, r }], g, dt, length, true);",
+    "zamiana": "  const one = (true ? evenly(osm, r, g, dt, length) : null) ?? byNorm([{ n: osm, r }], g, dt, length, true);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/steps-flight.ts:160 fills → true",
+     "symbol": "counted"
+    }
+   },
+   {
+    "nazwa": "terrain-fine.ts:24 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/terrain-fine.ts",
+    "tekst": "face(sink, a, c, d, up);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/terrain-fine.ts:24 face(sink, a, c, d, up); → (usunięte)",
+     "symbol": "planFineCell"
+    }
+   },
+   {
+    "nazwa": "shape.ts:351 warunek 2",
+    "plik": "packages/sim/src/content/lublin/shape.ts",
+    "tekst": "near.length === 0",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/shape.ts:351 near.length === 0 → false",
+     "symbol": "fineUnder"
+    }
+   },
+   {
+    "nazwa": "gentle-ground.ts:99 warunek",
+    "plik": "packages/sim/src/world/gentle-ground.ts",
+    "tekst": "    if (g.fine) for (const k of g.fine.cells.keys()) if (within(k % (g.cols - 1), c0, c1) && within(Math.floor(k / (g.cols - 1)), r0, r1)) return false;",
+    "zamiana": "    if (true) for (const k of g.fine.cells.keys()) if (within(k % (g.cols - 1), c0, c1) && within(Math.floor(k / (g.cols - 1)), r0, r1)) return false;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/gentle-ground.ts:99 g.fine → true",
+     "symbol": "GentleBlocks"
+    }
+   },
+   {
+    "nazwa": "ground-ray.ts:62 argument",
+    "plik": "packages/sim/src/world/ground-ray.ts",
+    "tekst": "fx * parts",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/ground-ray.ts:62 fx * parts → 0",
+     "symbol": "nextGridLine"
+    }
+   }
+  ]
+ }
+}
