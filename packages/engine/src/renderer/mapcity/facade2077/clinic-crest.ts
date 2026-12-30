@@ -46,7 +46,7 @@ export const CLINIC_CREST = { shield: [0.4, 0.52], skin: [0.6, 0.78], shell: { a
 /** Its own pale stone, by the kit's shades: the scrolls and the carving, the skin under them, the shield's field, the vine, a grey green: a plain grey took the blue of the sign beside it. It keeps its colour as the gilding does (`INSERT_MARK.gilt`): in the light the neons leave the stucco it was as grey as the wall. */
 const STONES = { carved: hexColor("#d9c8f6"), skin: hexColor("#352c4e"), field: hexColor("#534a72"), vine: hexColor("#40483e") } as const;
 /** How much of the light the neons leave on all of it the shield's field and the vine have, so the goat is read from across the street and no leaf shines. */
-const DUSKY = { field: 0.82, vine: 0.7 } as const;
+const DUSKY = { field: 0.82, vine: 0.8 } as const;
 const GOLD: Rgba = dimmed(GILT, 0.92);
 
 /** The big C at each side, its back to the shield and its two coils out past the skin, and the little one at each lower corner: a coil's middle and its radius, how wide its band is, how far over the wall's stone it lies (shares of s). */
