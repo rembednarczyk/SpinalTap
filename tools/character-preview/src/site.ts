@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { basename, dirname, extname, join, resolve, sep } from "node:path";
+import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { build } from "vite";
 
 export const ROOT = resolve(import.meta.dirname, "../../..");
@@ -19,24 +19,24 @@ const filesOf = (path: string): string[] =>
   statSync(path).isDirectory() ? readdirSync(path, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)) : [path];
 
 /** A key of the sources' names, sizes and times: a hash of their text would read the whole city's tables. */
-const sourceKey = (): string => {
-  const h = createHash("sha256");
-  for (const f of SOURCES.flatMap((s) => filesOf(join(ROOT, s))).sort()) {
+const sourceKey = (page: string): string => {
+  const h = createHash("sha256").update(page);
+  for (const f of [...SOURCES, relative(ROOT, page)].flatMap((s) => filesOf(join(ROOT, s))).sort()) {
     const s = statSync(f);
     h.update(`${f} ${s.size} ${s.mtimeMs}\n`);
   }
   return h.digest("hex").slice(0, 16);
 };
 
-/** The folder of the built page, from the cache when no source changed. */
-export const builtPage = async (): Promise<string> => {
-  const out = join(CACHE, sourceKey());
+/** The folder of the built page (the preview's, or another tool's in the same renderer), from the cache when no source changed. */
+export const builtPage = async (page = join(import.meta.dirname, "page")): Promise<string> => {
+  const out = join(CACHE, sourceKey(page));
   if (existsSync(join(out, "index.html"))) return out;
   mkdirSync(CACHE, { recursive: true });
   const making = `${out}-${process.pid}`;
   await build({
     configFile: false,
-    root: join(import.meta.dirname, "page"),
+    root: page,
     base: "./",
     publicDir: false,
     logLevel: "error",
