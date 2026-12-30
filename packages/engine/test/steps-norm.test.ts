@@ -415,9 +415,8 @@ describe("any flight on a run of steps (G-840)", () => {
   });
 
   /** The flight of `n` mapped steps of `r` on an even slope `length` m long, and how far its treads stand over the slope at most. */
-  const onSlope = (n: number, r: number, length: number) => {
+  const onSlope = (n: number, r: number, length: number, ground = (x: number) => (x / length) * n * r) => {
     const ring = [{ x: 0, z: 0 }, { x: length, z: 0 }, { x: length, z: 3 }, { x: 0, z: 3 }];
-    const ground = (x: number) => (x / length) * n * r;
     const sink = new MeshSink();
     planSteps(sink, ring, ground, () => false, n);
     return { ring, sink, over: Math.max(...treadOver(sink, ring, ground)), landings: landings(sink, ring), steps: risersOf(sink, ring).length };
@@ -456,6 +455,14 @@ describe("any flight on a run of steps (G-840)", () => {
     expect(under.over).toBeLessThanOrEqual(STEP_NORM.overGround);
     expect([past.steps, past.landings]).toEqual([8, 1]);
     expect(past.over).toBeLessThan(0.4);
+  });
+
+  it("keeps mapped steps in one flight past 0.45 m where a landing would only stand them higher: a bank at the top of a level run (G-2276)", () => {
+    // Past the norm's longest run, so laid by the norm it would have a landing.
+    const n = STEP_NORM.maxRun + 2;
+    const f = onSlope(n, 0.15, 9, (x) => Math.max(0, x - 6) * n * 0.05);
+    expect([f.steps, f.landings]).toEqual([n, 0]);
+    expect(f.over).toBeGreaterThan(STEP_NORM.overGround);
   });
 
   it("lies as paving where its ends lie less than the norm's lowest riser apart", () => {
