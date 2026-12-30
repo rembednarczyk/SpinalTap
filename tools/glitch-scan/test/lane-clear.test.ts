@@ -29,10 +29,17 @@ describe("lane-too-close (G-2163, G-2168)", () => {
 
 /**
  * The lanes no patrol car drives whose solids stand nearer, how many each: left on purpose, for the reason beside them.
- * The morning's vans have a line of their own through the planters and benches (`van-line.ts`, G-2224; `van-lines.test.ts`).
  * The count is exact, so a new solid on one fails the test, and so does one put right until it is taken off here.
  */
 const LEFT: Readonly<Record<string, number>> = {
+  // The morning's vans down the middle of the pedestrian streets, 3.5 m/s, moved along the line with no physics: the line is OSM's
+  // axis of the street, where its planters, benches and figures stand. A van needs a line of its own through them.
+  "Krakowskie Przedmieście#krakowskie-0-0.8:d": 12,
+  "Karmelicka#krakowskie-2-1.9:d": 2,
+  "Jezuicka#stare-miasto-0-0.5:d": 2,
+  "Szambelańska#stare-miasto-0-0.7:d": 3,
+  "Archidiakońska#stare-miasto-1-0.7:d": 7,
+  "Grodzka#stare-miasto-0-1.12:d/0": 1,
   // The fronts of P-1's hand-over cabins (ADR-0074 stage 4), where a car's lane ends and starts.
   "alchemia-p1:in": 1,
   "alchemia-p1:out": 1,
@@ -73,7 +80,7 @@ describe("the city's lanes", () => {
     // All but the gates, which stand open.
     expect(fences.length).toBeGreaterThan(0.9 * Object.values(WORLD_BARRIERS).flat().length);
     expect(closeTo(axes, solidGrid(fences), HALF_CAR + 0.08).map(line)).toEqual([]);
-    // The nearest at a whole metre of an axis, a fence of Słowikowskiego's 1.30 m off its lane: the scan sees it.
-    expect(closeTo(axes, solidGrid(fences), 1.32).map(line)).toEqual([expect.stringMatching(/^route 82 Księdza Michała Słowikowskiego.* S 10 .*barrier at 882\.64, 626\.9, 1\.30 m$/)]);
+    // The nearest at a whole metre of an axis, a fence of Karmelicka's 1.28 m off its lane: the scan sees it.
+    expect(closeTo(axes, solidGrid(fences), 1.3).map(line)).toEqual([expect.stringMatching(/^route 33 Karmelicka.* S 94 .*barrier at 380\.01, 87\.43, 1\.28 m$/)]);
   });
 });
