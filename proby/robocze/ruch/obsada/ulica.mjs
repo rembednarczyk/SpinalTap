@@ -60,7 +60,7 @@ try {
     const sen = () => new Promise((r) => setTimeout(r, 0));
     window.__idz = async (n, po) => { for (let i = 0; i < n; i += po) { S.step(po); window.__klatka(); if (S.modelsLoading() > 0) { while (S.modelsLoading() > 0) { await new Promise((r) => setTimeout(r, 20)); window.__klatka(); } } } await sen(); };
     await window.__idz(U.rozgrzewka, 2);
-    window.__osoby = () => { const e = R.rig.camera.position, m = sc.getTransformMatrix(), out = []; for (const [id, v] of R.characters.views) { const p = v.rig.root.position; if (id === R.characters.deps.cameraTarget()) continue; const off = Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z); if (off > 80) continue;
+    window.__osoby = () => { const e = R.rig.camera.position, m = sc.getTransformMatrix(), out = []; for (const [id, v] of R.characters.views) { const p = v.rig.root.position; if (id === R.characters.deps.cameraTarget()) continue; const off = Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z); if (off > 120) continue;
       const q = (y) => { const a = m.m, X = p.x, Y = p.y + y, Z = p.z, w = X * a[3] + Y * a[7] + Z * a[11] + a[15]; return w > 0 ? [(1 + (X * a[0] + Y * a[4] + Z * a[8] + a[12]) / w) / 2, (1 - (X * a[1] + Y * a[5] + Z * a[9] + a[13]) / w) / 2] : null; };
       out.push([id, +off.toFixed(1), +v.transform.speed.toFixed(2), v.rig.full ? +(v.rig.fullShare ?? 1).toFixed(2) : 0, q(1.95), +p.x.toFixed(1), +p.z.toFixed(1)]); } return out; };
   }, U);

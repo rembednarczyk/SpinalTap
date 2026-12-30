@@ -1,0 +1,226 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/mut-drzwi.json",
+ "ref": "HEAD",
+ "sha": "bc2ecd9fa998949ada29a11aa28fd2b3fe9dbb9d",
+ "baseline": {
+  "files": 1,
+  "tests": 5,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "szyby bez pokoju",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-door-wiring.test.ts > the clinic's door and sign in the game draws the room behind the door's panes after the shop windows' and before the dusk on all glass: AssertionError: expected [ -1, 155639, 194803, 195559 ] to deeply equal [ 155639, 194803, -1, 195559 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "55ca2fa13f7a45de"
+  },
+  {
+   "name": "nowe drzwi nigdy",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-door-wiring.test.ts > the clinic's door and sign in the game has the door of the portal where the fronts of 2077 are, and its plate of glass elsewhere: AssertionError: expected 24 to be greater than 500"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "dd8b1b2c8f896a8d"
+  },
+  {
+   "name": "nowe drzwi zawsze",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-door-wiring.test.ts > the clinic's door and sign in the game has the door of the portal where the fronts of 2077 are, and its plate of glass elsewhere: AssertionError: expected 792 to be less than 100"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "16c99e612de11c17"
+  },
+  {
+   "name": "szyld przesunięty zawsze",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-door-wiring.test.ts > the clinic's door and sign in the game hangs KLINIKA past the portal where the fronts of 2077 are, and over the door elsewhere: AssertionError: expected [ 324.70001220703125, …(2) ] to deeply equal [ Array(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "f2374a3c8553f87c"
+  },
+  {
+   "name": "skrzydła nie jadą",
+   "file": "packages/engine/src/renderer/clinic-door.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-door-wiring.test.ts > the clinic's door and sign in the game slides the new door with the game's: AssertionError: expected +0 to be close to 1.5, received difference is 1.5, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "11c3635eb7932220"
+  },
+  {
+   "name": "obręcz kanciasta",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-door-wiring.test.ts > a tank's hoop (G-2268) is as round as the tank: each corner's normal points away from its axis: AssertionError: expected 0.9749279121818235 to be greater than 0.999"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "833d49e057a8e99f"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "podłączenie drzwi i szyldu kliniki",
+  "mutacje": [
+   {
+    "nazwa": "szyby bez pokoju",
+    "plik": "packages/engine/src/npr/toon-shader.ts",
+    "tekst": "${PANES_MAIN_GLSL}${DOOR_PANES_MAIN_GLSL}",
+    "zamiana": "${PANES_MAIN_GLSL}",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nowe drzwi nigdy",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "materials.cityLook.facades && isClinicDoor(view, at)",
+    "zamiana": "false && isClinicDoor(view, at)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nowe drzwi zawsze",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "materials.cityLook.facades && isClinicDoor(view, at)",
+    "zamiana": "isClinicDoor(view, at)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyld przesunięty zawsze",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "this.deps.materials.cityLook.facades && isClinicSign(view)",
+    "zamiana": "isClinicSign(view)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skrzydła nie jadą",
+    "plik": "packages/engine/src/renderer/clinic-door.ts",
+    "tekst": "  m.parent = root;",
+    "zamiana": "  m.position.copyFrom(at);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "obręcz kanciasta",
+    "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+    "tekst": "return this.piece === \"hoop\" ? { round: round(i) } : undefined;",
+    "zamiana": "return undefined;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ]
+   }
+  ]
+ }
+}

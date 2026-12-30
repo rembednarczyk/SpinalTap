@@ -1,4 +1,4 @@
-- fix/dostawcze-bryly: 826abfe3abb6d9e43b10127432878750bf06a178, worktree dostawcze, odtworzenie: git fetch <plik> fix/dostawcze-bryly:fix/dostawcze-bryly
+- fix/dostawcze-bryly: 28ad85dcdbda1565488a07db80929325b0531001, worktree dostawcze, odtworzenie: git fetch <plik> fix/dostawcze-bryly:fix/dostawcze-bryly
 - feat/pelny-ruch-obsady: 981fb319d8aa7866e67afd49907cfb334042c4fb, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
 - fix/podesty: 01c51fb5a0dab962df323701e17e8f28fa65107c, worktree podesty, odtworzenie: git fetch <plik> fix/podesty:fix/podesty
 - feat/adr0132-e8s-seki: 28357709fcf1aaec2ad57a94d76b8f554515b531, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
