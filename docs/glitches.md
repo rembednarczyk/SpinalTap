@@ -1795,7 +1795,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-849 Schody zamkowe: pochyłe podesty i plac zamiast poziomych
 - Ważność: S3 · Zasięg: Podzamcze, schody Placu Zamkowego x 768..810, z 234..250
 - Opis: Teren gry (NMT) wznosi się na podestach w1305889407 (781,4..784,6) o ok. 0,17 m/m i w1305940838 (800,3..802,6) o ok. 0,20 m/m, a plac 768..776,7 o 0,76 m; biegi pokonują 7,46 z 9,76 m. W rzeczywistości podesty są poziome, a wysokość jest na 65 stopniach (OSM). Oczekiwane: PADS na podestach, rzędy niskich stopni na placu (w1435832499). Proponowana kontrola steps-count-osm
-- Status: zgłoszone
+- Status: w naprawie (fix/podesty); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim/src/content/lublin (sites.ts, PADS) + tools/osm-import
 - Po G-840 r2 biegi 2 (w1305940836) i 4 (w1305940837) mają liczbę stopni z OSM (12 i 13) przy podstopniach 0,094–0,099 i 0,080–0,086 m, bo wysokość zabierają pochyłe podesty. Klucze steps-riser-norm podzamcze-1-0 781,242 ×2, 782,245, 806,240 ×2, 807,242, 807,245 zejdą, gdy podesty będą poziome.
 - 30.12: poziome podesty są gotowe na gałęzi fix/schody-podesty (biegi 12, 40 i 13 stopni, 7 wpisów steps-riser-norm mniej), ale siatka gruntu 1,25 m objęła cały kafel podzamcze-1-0 i zmieniła ślady ruchu i policji. Następny krok: gęsta siatka tylko w obrysie schodów i podestów, potem sprawdzić drone-low-pool-sunk.
@@ -5957,7 +5957,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2159 Luki w testach znalezione przy skracaniu wolnych testów: trzynaście mutacji, których nic nie łapie
 - Ważność: S4 · Zasięg: testy tłumu, targu Alchemii, mostów, planu dnia i kontraktów
 - Opis: Mutacje przechodzące na main i po #2143: dalsze auto z pierwszeństwem na sąsiednich pasach, powrót przechodniów na trasę wolniej, bar Fumiko z towarem Oyajiego, Hideo wychodzący dwie minuty później, wyjście do baru dopiero o 23:30, schody do P-2 na opak, odstęp za autem gracza 40 m za blisko, schody do P-2 metr nad podłogą i trzy razy bardziej strome; z kontroli: doganianie planu dnia 1,39 zamiast 1,6 m/s (w5-street-life), lastKnown wyzerowane przy wczytaniu (m4-contracts, mogła niczego nie zmienić), cel idący do baru 1,2 zamiast 1,6 m/s (contract-variation), błąd kafla bez nazwy chunku (places-ghosts).
-- Status: zgłoszone
+- Status: w PR #2215; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim, packages/app
 
 ### G-2161 Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na terenie
@@ -6191,7 +6191,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2224 Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
 - Ważność: S3 · Zasięg: lista LEFT w tools/glitch-scan/test/lane-clear.test.ts
 - Opis: Pasy, którymi nie jeździ radiowóz, zostały poza porządkami #2165; bryły stoją w obrysie pasa. Do rozstrzygnięcia: przesunąć pas albo bryłę, z kuratorem.
-- Status: potwierdzone
+- Status: w naprawie (fix/dostawcze-bryly); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-2226 Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
@@ -6349,13 +6349,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2258 Ściany dzielnic: pięć miejsc w kodzie bez testu, który by je pilnował
 - Ważność: S4 · Zasięg: tylko wygląd pod ?look=elewacje
 - Opis: Z drugiej kontroli #2194; kod jest dziś poprawny. wall-wear.ts:153 (jasność cegły na czerwonych domach nocą, bez niej 2,6 raza jaśniej); wall-state.ts, Math.min przy odległości od dzielnicy z kilku kafli; town-walls.ts, środek domu zamiast pierwszego rogu (do 0,32 stanu); town-walls.ts, zapas +0,05 przy liczbie pięter (43 domy); facade-frame.ts, b.mapped?.wallColour (kolor ściany z mapy). Test na każde.
-- Status: zgłoszone
+- Status: w PR #2215; wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-2259 Pełna moc nie ma żadnego kadru w testach w przeglądarce
 - Ważność: S3 · Zasięg: ?look=full, kreska, elewacje; e2e/npr-perf.spec.ts
 - Opis: Z kontroli #2198: zepsuty shader pełnej mocy wykryją tylko testy na procesorze. Dodać jeden kadr z ?look=full,elewacje, najlepiej ten sam, co w porównaniu z wizją; koszt czasu CI policzyć przed dodaniem.
-- Status: zgłoszone
+- Status: w PR #2215; wcześniej: zgłoszone
 - Pakiet właściciela: e2e
 
 ### G-2260 Brak pliku postaci z własnym wpisem: figura z brył zamiast postaci zapasowej
@@ -6385,13 +6385,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2264 Blask torby z łupem i środka szyldu bez testu
 - Ważność: S4 · Zasięg: packages/engine/src/renderer/prop-views.ts, linie light(glow, …)
 - Opis: Kontrola #2200: przeżywają mutacje [at] na [] (torba traci blask na stałe) i [glowCentre(prop, at)] na [at]. Kod działa dobrze. Test do prop-glow.test.ts: torba widoczna jest na liście, zasłonięta nie, po odsłonięciu znów jest, a blocked pyta o jej miejsce.
-- Status: zgłoszone
+- Status: w PR #2215; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer
 
 ### G-2266 Skok gracza ponad 30 m sprawdzony testem tylko wzdłuż jednej osi
 - Ważność: S4 · Zasięg: packages/sim/src/presentation/arrivals.ts
 - Opis: Kontrola #2201: mutacja pomijająca oś x przeżywa. Kod działa. Test do arrivals.test.ts: teleport wzdłuż x też buduje wszystkich od razu.
-- Status: zgłoszone
+- Status: w PR #2215; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2268 Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa z 5 m
@@ -6409,7 +6409,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2270 Trzy miejsca budowy Alchemii bez testu
 - Ważność: S4 · Zasięg: packages/engine/test/alchemia-build.test.ts, renderer/alchemia
 - Opis: Kontrola #2210: próg skoku 30 m nie ma testu z górnej strony (90 m przechodzi; naprawa: przenieść count() pod komentarz o metrze i teleporcie), a usunięcie venueSigns (neony lokali) albo roofPaving (nawierzchnia dachu) z części Alchemii przechodzi wszystkie testy.
-- Status: potwierdzone
+- Status: w PR #2215; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 
 ### G-2271 Radiowóz po cofnięciu i zawróceniu ociera auto z naprzeciwka
@@ -6445,7 +6445,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2276 Postać idzie po niektórych schodach zanurzona w stopniach
 - Ważność: S3 · Zasięg: 10 biegów, najwięcej 1,69 m przy (673,5; -197,8), potem (687,6; -183,8) i (762,4; 217,2)
 - Opis: Kontrola schodów (G-850, G-847), z obliczeń: 100 stopnic stoi ponad 0,45 m nad gruntem, po którym się chodzi, także na osi biegu. Obejrzeć w ruchu i podnieść grunt pod biegiem albo obniżyć bieg. Razem z G-849.
-- Status: zgłoszone
+- Status: w naprawie (fix/podesty, najpierw obejrzeć w ruchu); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2277 Szerokie schody z pasów mają na styku małe ciemne ścianki
