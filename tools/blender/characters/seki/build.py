@@ -18,6 +18,7 @@ import jacket  # noqa: E402
 import legs  # noqa: E402
 import lighter  # noqa: E402
 import merged  # noqa: E402
+import neckline  # noqa: E402
 import shape  # noqa: E402
 
 BASE = os.path.join(HERE, '..', 'chars', 'seki', 'baza.vrm')
@@ -29,6 +30,7 @@ def built():
     field = shape.shaped(figure)
     jacket.cut(figure)
     shape.stronger_neck(figure.part('Body_00_SKIN'), figure.where('C_Neck'))
+    shirt = neckline.lowered(figure)
     for part in figure.parts.values():
         if part.mesh == model.BODY:
             part.n = model.normals(part.p, part.t)
@@ -36,6 +38,7 @@ def built():
     facework.painted(figure)
     hairdo.grown(figure, implants.crown())
     implants.made(figure)
+    neckline.chest(figure, shirt)
     return figure
 
 

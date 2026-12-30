@@ -15,6 +15,7 @@ METAL, LIGHT, SHADE, INK, GLASS = '#77777f', '#95959e', '#55555e', '#232329', '#
 # (|x|, height, radius)
 NAPE = ((.0215, 1.386, .0112), (.0170, 1.3595, .0088), (.0285, 1.3345, .0102))
 NAPE_SHADE = np.array([.18, .255, .24])
+IN_SUN = np.array([.90, .885, .92])  # the nape's bare skin under that: in full sun it was yellow and too light
 SIDE = (.0375, 1.3425, .0078)
 THROAT = ([1.3570, 1.3470, 1.3360, 1.3250, 1.3140, 1.3030, 1.2930, 1.2840], [.0320, .0305, .0260, .0215, .0175, .0145, .0125, .0100])
 # Two hexagonal plates one over the other: (heights, half widths), the corners cut at 45 degrees; the lower is 1.4 times as wide.
@@ -126,6 +127,11 @@ def crown():
     return held
 
 
+def shaded(much):
+    """What is left of the skin's light under the hair behind."""
+    return 1 - much * (1 - (1 - NAPE_SHADE) * IN_SUN)
+
+
 def faced(sheet, middle):
     """Turns the sheet's triangles away from `middle`."""
     q = sheet.p.reshape(-1, 3)[sheet.triangles()]
@@ -211,7 +217,7 @@ def made(figure):
         rows = [[[sign * x, y, z] for x, z in zip(np.linspace(a, b, 5) - .004, np.linspace(-.022, .040, 5))] for y, a, b in ((1.480, .080, .080), (1.460, .077, .077), (1.440, .070, .073), (1.420, .063, .066), (1.402, .055, .046), (1.390, .046, .030))]
         head.append(sheets.Sheet(np.array(rows), lambda a, b, s, t: np.broadcast_to(np.array(SKIN) * HAIR_SHADE * .80, (*a.shape, 3)).copy(), 'skron', .3))
     stem.append(sheets.Sheet(shield(neck, axis, THROAT, False, [.0065, .0055, .0040, -.001]), throat, 'krtan', 1.3))
-    cape = sheets.Sheet(nape_skirt(neck, axis), lambda a, b, s, t: np.array(SKIN) * (1 - NAPE_SHADE * ((.34 - np.abs(s - .5)) / .08).clip(0, 1)[..., None]), 'kark', .3)
+    cape = sheets.Sheet(nape_skirt(neck, axis), lambda a, b, s, t: np.array(SKIN) * shaded(((.34 - np.abs(s - .5)) / .08).clip(0, 1)[..., None]), 'kark', .3)
     under = Part(np.concatenate([neck.p, cape.p.reshape(-1, 3)]), None, None, None, None, np.concatenate([neck.t, cape.triangles() + len(neck.p)]))
     stem += [sheets.Sheet(plate(under, axis, table, .0085 - .0015 * k), spine(k), 'kregoslup', 1.3) for k, table in enumerate(SPINE)]
     stem.append(cape)
@@ -237,6 +243,9 @@ def paths(figure):
     c = over.Canvas(figure.part('Body_00_SKIN'))
     x, y, back = np.abs(c.p[:, 0]), c.p[:, 1], c.p[:, 2] > .015
     on = x < .2
+    # The hair's shadow on the nape: in the sun the bare neck was white in the game. First what it does to the skin alone.
+    shade = np.interp(y, (1.30, 1.34, 1.40), (1, .6, 1.)) * np.clip((c.p[:, 2] + .005) / .02, 0, 1) * (np.abs(c.p[:, 0]) < .075) * (y > 1.27)
+    c.lay(on, c.colour[on] * (shaded(shade[on, None]) / (1 - shade[on, None] * NAPE_SHADE)))
     draw = lambda where, points, wide, colour: c.lay(on & where & line(x, y, points, wide), rgb(colour))
     for points in (((.0130, 1.3790), (.0045, 1.3705), (0, 1.3705)), ((.0095, 1.3530), (.0040, 1.3475), (0, 1.3475)), ((.0205, 1.3750), (.0180, 1.3680)), ((.0195, 1.3520), (.0240, 1.3440)),
                    ((.0385, 1.3345), (.050, 1.3240), (.064, 1.3240)), ((.0325, 1.3860), (.0410, 1.3930))):
@@ -251,7 +260,5 @@ def paths(figure):
     draw(front, ((.0385, 1.340), (.0420, 1.322), (.060, 1.300)), .0008, '#7a5046')
     for r, colour in ((.0075, INK), (.0062, METAL), (.0035, INK), (.0022, LIGHT)):
         c.lay(on & front & (np.hypot(x - .055, y - 1.285) < r), rgb(colour))
-    # The hair's shadow on the nape: in the sun the bare neck was white in the game.
-    shade = np.interp(y, (1.30, 1.34, 1.40), (1, .6, 1.)) * np.clip((c.p[:, 2] + .005) / .02, 0, 1) * (np.abs(c.p[:, 0]) < .075) * (y > 1.27)
     c.lay(on, c.colour[on] * (1 - shade[on, None] * NAPE_SHADE))
     c.done()

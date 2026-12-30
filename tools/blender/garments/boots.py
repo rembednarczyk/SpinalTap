@@ -14,8 +14,8 @@ SOLE = .031
 # height, half width, back, front (against the ankle): the leather from the welt to the cuff
 UPPER = ((.029, .0500, .053, -.169), (.040, .0515, .054, -.171), (.054, .0505, .053, -.168), (.068, .0480, .052, -.155), (.081, .0445, .051, -.126),
          (.093, .0415, .050, -.092), (.106, .0395, .049, -.069), (.124, .0385, .049, -.057), (.148, .0395, .049, -.052), (.178, .0410, .050, -.052))
-CUFF = ((.170, .0430, .052, -.054), (.176, .0445, .0535, -.056), (.196, .0445, .0535, -.056), (.216, .0440, .053, -.055), (.236, .042, .051, -.053))
-BROWN, DARK, SEAM, LACE, SOLE_TOP, SOLE_LOW, RIB, RIB_DARK, TAB = '#4a3f3d', '#3a3130', '#211b1c', '#c4bfb0', '#8a8274', '#6f685c', '#4a4344', '#2f2a2c', '#e8702a'
+CUFF = ((.170, .0430, .052, -.054), (.176, .0445, .0535, -.056), (.196, .0445, .0535, -.056), (.222, .0435, .0525, -.053), (.238, .037, .045, -.043))
+BROWN, DARK, CAP, SEAM, LACE, SOLE_TOP, SOLE_LOW, RIB, RIB_DARK, TAB = '#50443f', '#3e3432', '#5f514c', '#1c1718', '#c4bfb0', '#8a8274', '#6f685c', '#4a4344', '#2f2a2c', '#e8702a'
 
 
 def outline(half, back, front, long):
@@ -47,16 +47,17 @@ def leather(a, b, s, t):
     lay(im, (d > .463) & (y > .07), DARK)                # the strap up the back
     lay(im, (np.abs(d - .463) < .0035) & (y > .07), SEAM)
     lay(im, (d > .474) & (y > .118) & (y < .164), TAB)
-    cap = .070 + .4 * d ** 2
-    lay(im, (np.abs(y - cap) < .0011) & (d < .235), SEAM)                                    # the toe cap's seam
+    cap = np.maximum(d - CAP_END - .10 * (y - .05).clip(0), (y - .079) * 1.2)                                    # the toe cap, its seam seen from the side
+    lay(im, cap < 0, CAP)
+    lay(im, np.abs(cap) < .0036, SEAM)
     lay(im, (np.abs(y - .0335) < .0012), SEAM)
     wide = np.interp(y, [.06, .085, .12, .18], [.075, .090, .108, .112])
     lay(im, (d < wide) & (y > .076), DARK)                                                    # the tongue
     lay(im, (np.abs(d - wide - .004) < .004) & (y > .074), SEAM)
     lay(im, (np.abs(d - wide - .052) < .0032) & (y > .080), '#302827')
-    vamp = np.abs(y - (.052 + .06 * (d - .2))) < .0011
-    lay(im, vamp & (d > .20) & (d < .36), SEAM)
-    lay(im, (y < .050) & (d > .10) & (d < .17), '#544846')                               # a dull shine on the cap
+    vamp = np.interp(d, [.13, .17, .24, .30, .335], [.098, .086, .066, .050, .034])            # one line from the laces down to the waist of the sole
+    lay(im, (np.abs(y - vamp) < .0016) & (d > .13) & (d < .335) & (cap > 0), SEAM)
+    lay(im, np.hypot((d - .118) / .050, (y - .0555 - .06 * (d - .118)) / .0042) < 1, '#6b5c56')  # a dull shine on the cap
     lay(im, (np.abs(y - .1655) < .001), SEAM)
     rows = np.linspace(.082, .163, 7)
     for lo, hi in zip(rows[:-1], rows[1:]):
@@ -65,7 +66,8 @@ def leather(a, b, s, t):
             where = way * (2 * k - 1) * (wide + .004)
             lay(im, (k >= 0) & (k < 1) & (np.abs((s - .5) - where) < .0095), '#6b665c')
             lay(im, (k >= 0) & (k < 1) & (np.abs((s - .5) - where) < .0070), LACE)
-        lay(im, np.hypot((d - wide - .012) / .011, (y - lo) / .0024) < 1, '#75716a')
+        lay(im, (np.abs(y - lo - .25 * (d - wide)) < .0030) & (d > wide - .004) & (d < wide + .038), SEAM)
+        lay(im, (np.abs(y - lo - .25 * (d - wide)) < .0019) & (d > wide - .004) & (d < wide + .034), LACE)  # the lace round the hooks, for a look from the side
     return im
 
 
@@ -101,6 +103,7 @@ def tread(a, b, s, t):
 
 
 SHARE = None
+CAP_END = .185  # the cap's seam: share of the way round from the toe
 
 
 def boot(foot, sign, other=None):

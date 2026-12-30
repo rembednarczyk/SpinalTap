@@ -4,21 +4,24 @@ from PIL import Image
 
 import over
 from sheets import line, rgb
+from model import pieces
 from shape import soft
 
 EYE = np.array([.0395, 1.4505])
 WIDER, LOWER = 1.24, .97
 IRIS, IRIS_AT = .0096, np.array([.0388, 1.4515])
-BROW = ([.010, .016, .030, .046, .060, .070, .078], [1.4588, 1.4604, 1.4646, 1.4692, 1.4722, 1.4716, 1.4690])
-BROW_THICK = ([.010, .015, .020, .034, .050, .064, .070], [.0002, .0015, .0022, .0024, .0019, .0008, .0001])
+BROW = ([.0080, .014, .028, .044, .058, .068, .076], [1.4590, 1.4605, 1.4639, 1.4676, 1.4698, 1.4694, 1.4672])
+BROW_THICK = ([.0080, .0095, .014, .022, .034, .050, .064, .071], [.0008, .0019, .0029, .0032, .0031, .0024, .0011, .0001])
 SKIN = 245., 207., 184.  # one colour for the nape and the hands
 FACE = 255., 224., 203.  # the face and the throat, lighter: the player sees them in the shade, and there they turned grey
 SHADOW = .90, .80, .77  # painted shade under the cheekbone and the nose
-CORNER = np.array([.0185, 1.3857]), .0015  # the mouth's corners go down by this
+CORNER = np.array([.0165, 1.3857]), .0012  # the mouth's corners go down by this
 PAINTED = np.array([248, 224, 208])  # the old file's
 HAIR_SHADE = .80, .68, .66  # skin under the hair behind the ear
+TEMPLE = .90, .83, .80  # and on the ear itself with the temple
+EAR = 1.28, 1.10  # taller and deeper about its lobe, as in the drawing
 INSIDE = .50, .46, .46
-INK, LASH, LIP, LIP_DARK = '#20253a', '#1d1a22', '#d0948a', '#8f5650'
+INK, LASH, LIP, LIP_LOW, LIP_DARK = '#1f2130', '#1d1a22', '#cf8c7e', '#df9f8e', '#8f5148'
 
 
 def moved(p):
@@ -54,15 +57,37 @@ def downcast(face):
     p[:, 1] -= down * np.exp(-(((np.abs(p[:, 0]) - at[0]) / .0075) ** 2 + ((p[:, 1] - at[1]) / .008) ** 2)) * (p[:, 2] < -.04)
 
 
-LID = ((.0262, 1.4425), (.0300, 1.4410), (.0360, 1.4403), (.0430, 1.4403), (.0490, 1.4411), (.0535, 1.4430), (.0570, 1.4462))
+NARROWER, MOUTH = .89, np.array([0, 1.3850])  # the mouth's width against the old one, about its middle
+
+
+def pursed(p):
+    """Places through the mouth's new width."""
+    p = p.copy()
+    k = (1 - soft(np.hypot(p[:, 0] / 1.5, p[:, 1] - MOUTH[1]), .013, .024)) * (p[:, 2] < -.035)
+    p[:, 0] *= 1 + (NARROWER - 1) * k
+    return p
+
+
+def heard(face):
+    """The two ears, loose pieces of the face, larger."""
+    kind = pieces(face)
+    for k in np.unique(kind):
+        on = np.unique(face.t[kind == k])
+        q = face.p[on]
+        if np.abs(q[:, 0]).min() > .06:
+            low, front = q[:, 1].min(), q[:, 2].min()
+            face.p[on, 1], face.p[on, 2] = low + (q[:, 1] - low) * EAR[0], front + (q[:, 2] - front) * EAR[1]
+
+
+LID = ((.0262, 1.4425), (.0300, 1.4410), (.0360, 1.4403), (.0430, 1.4403), (.0490, 1.4411), (.0535, 1.4430), (.0570, 1.4462), (.0592, 1.4500), (.0600, 1.4545))
 LASHES = (((.0560, 1.4552), (.0610, 1.4556), .0026), ((.0605, 1.4555), (.0640, 1.4566), .0016), ((.0635, 1.4566), (.0662, 1.4578), .0008),
-          ((.0585, 1.4562), (.0634, 1.4602), .0006), ((.0555, 1.4570), (.0594, 1.4612), .0006), ((.0590, 1.4462), (.0612, 1.4448), .0005), ((.0560, 1.4445), (.0578, 1.4425), .0005))
+          ((.0585, 1.4562), (.0634, 1.4602), .0006), ((.0555, 1.4570), (.0594, 1.4612), .0006))
 
 
 def lashes(c, x, y):
     """One even line under the eye, and at the outer corner a short wing with a few fine hairs in place of the ragged hook."""
-    under, corner = (y < 1.4440) & (x < .0590), x > .0595
-    shown = under & line(x, y, LID, .0010)
+    under, corner = (y < 1.4440) & (x < .0590) | (x > .0545) & (y < 1.4530), x > .0595
+    shown = (under | corner) & line(x, y, LID, .0011)
     for a, b, wide in LASHES:
         shown |= (corner | under | (y > 1.4560)) & line(x, y, (a, b), wide)
     c.a[c.row, c.col, 3] = np.where(shown, 255, np.where(under | corner, 0, c.a[c.row, c.col, 3]))
@@ -73,6 +98,9 @@ def painted(figure):
     for q in (face, lash, iris, white):
         narrowed(q)
     white.p[:, 2] += .004 * soft(np.abs(white.p[:, 0]), .040, .052)  # behind the closed lid at the outer corner too
+    now = pursed(face.p)
+    face.targets, face.p = [pursed(face.p + d) - now for d in face.targets], now
+    heard(face)
     still_brows(face)
     downcast(face)
     c = over.Canvas(lash)
@@ -89,12 +117,13 @@ def painted(figure):
     c = over.Canvas(iris)
     dx, dy = np.abs(c.p[:, 0]) - IRIS_AT[0], c.p[:, 1] - IRIS_AT[1]
     r = np.hypot(dx, dy)
-    c.a[..., 3] = 0
-    c.a[..., :3] = rgb('#3a3b47')
-    c.a[c.row, c.col, 3] = np.where(r < IRIS, 255, 0)
-    c.lay(r < IRIS * .86, rgb('#6d6f7e'))
-    c.lay((r < IRIS * .80) & (dy < -.0012), rgb('#9a9dab'))
-    c.lay((r < IRIS * .86) & (dy > .0034), rgb('#474955'))
+    c.a[..., 3] = 255  # round the iris its mesh is the eye's white: nothing lies behind it there
+    c.a[..., :3] = rgb('#ece9ec')
+    c.lay(dy > .0062, rgb('#b9b6c4'))
+    c.lay(r < IRIS, rgb('#3b3a40'))
+    c.lay(r < IRIS * .86, rgb('#737278'))
+    c.lay((r < IRIS * .80) & (dy < -.0012), rgb('#9c9ba1'))
+    c.lay((r < IRIS * .86) & (dy > .0034), rgb('#4a494f'))
     c.lay(r < IRIS * .40, rgb('#15151c'))
     left = c.p[:, 0]  # the light comes from one side for both eyes
     glint = np.hypot(left - np.sign(left) * IRIS_AT[0] - .0026, dy - .0028) < .0017
@@ -108,15 +137,18 @@ def painted(figure):
             x, y, front = np.abs(c.p[:, 0]), c.p[:, 1], c.p[:, 2] < -.05
             lip = front & (x < .023) & (y > 1.372) & (y < 1.396) & (c.colour[:, 0] - c.colour[:, 1] > 66)
             c.lay(lip, rgb(LIP))
+            under = 1.3857 - y  # the lower lip, fuller than the old file's
+            c.lay(front & (under > 0) & (under < .0082 * (1 - (x / .0135) ** 2).clip(0) ** .6), rgb(LIP_LOW))
+            c.lay(front & (np.abs(under - .0096) < .0007 * (1 - (x / .0065) ** 2)), rgb('#c78f7e'))
             c.lay(front & (np.abs(y - np.interp(x, *BROW)) < np.interp(x, *BROW_THICK)) & (x > BROW[0][0]) & (x < BROW[0][-1]), rgb(INK))
-            c.lay(front & (x < .0195) & (np.abs(y - 1.3857 + .042 * (x - .004).clip(0) + CORNER[1] * np.exp(-((x - CORNER[0][0]) / .0075) ** 2)) < .0006), rgb(LIP_DARK))
+            c.lay(front & (x < .0172) & (np.abs(y - 1.3857 + .042 * (x - .004).clip(0) + CORNER[1] * np.exp(-((x - CORNER[0][0]) / .0075) ** 2)) < .0006), rgb(LIP_DARK))
             near = lambda points, wide: (1 - np.min([np.hypot(x - a - (b_ - a) * k, y - h - (g - h) * k) for (a, h), (b_, g) in zip(points[:-1], points[1:]) for k in np.linspace(0, 1, 12)], 0) / wide).clip(0, 1)
             shade = soft(near(((.0680, 1.4180), (.0585, 1.4020), (.0490, 1.3850), (.0380, 1.3740)), .0085), 0, .75) * soft(x, .034, .052)
             shade = np.maximum(shade, soft(1 - np.hypot(x / .0095, (y - 1.4020) / .0030), 0, .45)) * front
-            c.lay(front, c.colour[front] * (1 - (1 - np.array(SHADOW)) * shade[front, None]))
+            c.lay(front, c.colour[front] * (1 - (1 - np.array(SHADOW)) * .55 * shade[front, None]))
             # The hair's shade on the temple and the ear, seen from behind between the lock and the mane.
             deep = soft(c.p[:, 2], -.030, -.004) * soft(x, .045, .058)
-            c.lay(deep > 0, c.colour[deep > 0] * (1 - (1 - np.array(HAIR_SHADE) * .92) * deep[deep > 0, None]))
+            c.lay(deep > 0, c.colour[deep > 0] * (1 - (1 - np.array(TEMPLE)) * deep[deep > 0, None]))
             c.lay(front & line(x, y, ((.0468, 1.4062), (.0452, 1.3950), (.0432, 1.3830)), .0008), rgb('#7d5c52'))  # the thin seam down to the jaw
         else:
             bare = (c.p[:, 1] > 1.24) & (np.abs(c.p[:, 0]) < .2)

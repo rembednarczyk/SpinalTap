@@ -8,11 +8,11 @@ import paint
 # The jacket's old blue by its brightness, and the drawing's violet for it.
 BLUE = (0, 30, 45, 70, 100, 160)
 VIOLET = ((20, 48, 59, 104, 143, 192), (18, 44, 51, 89, 126, 179), (27, 62, 75, 123, 166, 208))
-TROUSERS = 1.28, 1.26, 1.26
+TROUSERS = 1.40, 1.37, 1.36
 SASH, SASH_WORN, SASH_EDGE = (138, 122, 146), (112, 98, 120), (40, 34, 46)
 SASH_ENDS, SASH_WIDE = ((-.098, 1.262), (.074, .985)), .042  # from her left shoulder to the right hip
 PATCH_AT, PATCH, PATCH_EDGE, PATCH_LIGHT = .085, (112, 84, 64), (58, 42, 36), (150, 122, 96)  # metres along the strap
-WARM = 1.04  # the face's red goes past what the film's table reaches: in the shade it was grey
+WARM = np.array([1.13, 1.09, 1.05])  # the face goes past what the film's table reaches: in the shade it was grey
 SHADED = 1.14  # the player looks at her back in the shade more often than in the sun: the drawing's colours there
 
 
@@ -78,7 +78,7 @@ def filmed(figure):
             a = np.asarray(part.image.convert('RGBA'))
             seen = paint.film(a[..., :3].copy())
             if 'SKIN' in part.name:
-                red = seen[..., 0]
-                red[:] = np.round(red * np.interp(a[..., 0], (200, 255), (1, WARM)))
+                much = np.interp(a[..., :1], (240, 255), (.25, 1))
+                seen = np.round(seen * (1 + much * (WARM - 1))).clip(0, 255)
             done[key] = part.image, Image.fromarray(np.concatenate([seen, a[..., 3:]], -1).astype(np.uint8), 'RGBA')
         part.image = done[key][1]

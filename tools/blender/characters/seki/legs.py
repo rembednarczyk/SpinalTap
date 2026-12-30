@@ -11,15 +11,14 @@ from model import Part, normals
 from shape import soft
 
 SIZE = 1024
-FOLDS = ((.262, 20, .006), (.285, 150, .005), (.300, 250, .005), (.345, 60, .003), (.61, 200, .004), (.575, 180, .004), (.520, 170, .004))
+FOLDS = ((.262, 20, .006), (.285, 150, .005), (.300, 250, .005), (.345, 60, .003), (.61, 200, .003), (.570, 180, .003), (.520, 170, .003))
 
 OLD_HEM, OVER_IT = (.215, .262), (.265, .31)
 # Drawn folds: height, middle (degrees from the front, outside positive), half their length, metres of rise per degree, half their width.
 DRAWN = ((.838, -42, 34, .00050, .0036), (.812, -62, 30, .00085, .0040),  # two from the crotch; the thigh's front is smooth
          (.800, 205, 40, -.00050, .0044), (.772, 150, 34, .00060, .0040),
-         (.590, 168, 44, .00045, .0056), (.566, 205, 40, -.00055, .0050), (.540, 176, 46, .00030, .0060), (.516, 150, 36, -.00060, .0044), (.505, 214, 34, .00060, .0044),
-         (.560, 98, 26, .00090, .0036), (.520, 88, 22, -.00110, .0034), (.424, 200, 30, .00050, .0036), (.418, 60, 26, -.00080, .0034), (.402, -40, 30, .00060, .0034),
-         (.318, 30, 40, .00040, .0046), (.300, -42, 38, -.00045, .0050), (.292, 74, 40, -.00040, .0050), (.284, 0, 34, .00030, .0042), (.314, 168, 40, -.00045, .0050), (.292, 206, 40, .00045, .0052), (.276, 140, 34, .00030, .0040), (.272, 250, 36, -.00035, .0042))
+         (.588, 172, 52, .00042, .0070), (.556, 196, 50, -.00046, .0076), (.522, 176, 54, .00036, .0074), (.492, 198, 44, -.00034, .0060),  # four slack ones behind the knee
+         (.312, 26, 46, .00036, .0062), (.288, -34, 44, -.00036, .0066), (.306, 176, 48, -.00038, .0068), (.280, 208, 44, .00036, .0064), (.292, 96, 36, -.00040, .0056))  # the cloth over the cuff
 
 
 def creased(trousers, axis):
@@ -30,6 +29,9 @@ def creased(trousers, axis):
     cx, cz = axis(y)
     angle = np.degrees(np.arctan2((c.p[:, 0] - side * cx) * side, -(c.p[:, 2] - cz)))
     c.lay((y > OLD_HEM[0]) & (y < OLD_HEM[1]), np.median(c.colour[(y > OVER_IT[0]) & (y < OVER_IT[1])], axis=0))
+    # The old file's own strokes there were short and rusty: they fade into the cloth.
+    calm = (y < .60) | ((y < .72) & (np.abs(angle) > 125))
+    c.lay(calm, np.median(c.colour[calm], axis=0), .80)
     tone = np.ones(len(y))
     seam = (np.abs(angle - 6) < .55) & (y > .56) & (y < .865)  # down the middle of the leg's front
     tone = np.where(seam, .60, tone)
@@ -39,8 +41,8 @@ def creased(trousers, axis):
             level = high + (0 if way > 0 else .010 * np.sin(k * 1.7)) + d * rise - .000004 * d * d
             room = wide * (1 - (d / long) ** 2).clip(0) ** .8
             on = (side == way) & (np.abs(d) < long)
-            tone = np.where(on & (np.abs(y - level) < room), np.minimum(tone, .74), tone)
-            tone = np.where(on & (np.abs(y - level + room * .75) < room * .28), .50, tone)
+            tone = np.where(on & (np.abs(y - level) < room), np.minimum(tone, .79), tone)
+            tone = np.where(on & (np.abs(y - level + room * .84) < room * .16), .64, tone)
     c.lay(tone < 1, c.colour[tone < 1] * tone[tone < 1, None])
     c.done()
 
@@ -84,11 +86,11 @@ def gathered(trousers, axis):
         for way, turn in ((1, 0), (-1, 35 if y < .6 else 12)):
             d = (angle - at - turn + 180) % 360 - 180
             level = y + (.00028 if y < .6 else .00060) * d * way
-            much += np.where(side == way, high * np.exp(-((p[:, 1] - level) / .008) ** 2) * np.exp(-(d / 75) ** 2), 0)
-            much -= np.where(side == way, high * .8 * np.exp(-((p[:, 1] - level + .017) / .008) ** 2) * np.exp(-(d / 75) ** 2), 0)
+            much += np.where(side == way, high * np.exp(-((p[:, 1] - level) / .011) ** 2) * np.exp(-(d / 75) ** 2), 0)
+            much -= np.where(side == way, high * .8 * np.exp(-((p[:, 1] - level + .017) / .011) ** 2) * np.exp(-(d / 75) ** 2), 0)
     much += .0024 * soft(p[:, 1], .58, .64) * (1 - soft(p[:, 1], .80, .86))  # loose on the thigh
     # The hem sinks into the cuff.
-    much -= .012 * (1 - soft(p[:, 1], .212, .235))
+    much -= .020 * (1 - soft(p[:, 1], .206, .226))
     r = np.hypot(dx, dz) + 1e-9
     p[:, 0] += dx / r * much
     p[:, 2] += dz / r * much
