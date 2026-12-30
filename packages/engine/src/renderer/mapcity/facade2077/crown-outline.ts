@@ -1,7 +1,6 @@
-import { lattice } from "./ornament";
 import type { Rgba } from "../../mesh-sink";
 import type { FacadeFrame } from "../facade-frame";
-import { BALL, BALLS, BALUSTRADE, COMB, CROSS, EMBER, FAN, NET, RAMP, SOFT, VASE, combLayout, copingOf, crossAt, crownOf, edgeOf, gableSpan, raisedOn } from "./crown";
+import { BALL, BALLS, BALUSTRADE, COMB, CROSS, EMBER, FAN, RAMP, SOFT, VASE, combLayout, copingOf, crossAt, crownOf, edgeOf, gableSpan, raisedOn } from "./crown";
 import { arcades, patina } from "./crown-iron";
 import { BACK, BOLD_LINE, type Edge, FACE, LIFT, LINE, dim, edgeLine, ring, tube, washed } from "./crown-parts";
 import { TANK, TURBINE, plantLayout, tints } from "./crown-plant";
@@ -42,25 +41,18 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }, far: boolean): void => {
     fr.keep("crown-post", u - COMB.post, u + COMB.post, cap, tip, FACE, FACE);
   }
   for (const [k, rail] of rails.entries()) {
-    if (c.net !== undefined && k <= c.net && !far) {
-      block(fr, "crown-rib", posts[k]!, posts[k + 1]!, foot, curb, 0, EMBER.out, colors.metal);
-      fr.box("crown-rail", posts[k]! + COMB.post, posts[k + 1]! - COMB.post, rail, rail + NET.rail, NET.out - NET.gap, colors.light, { faces: "" });
-      continue;
-    }
     block(fr, "crown-rib", posts[k]!, posts[k + 1]!, foot, rail + 0.1, 0, EMBER.out, colors.metal);
     if (!far) edgeLine(fr, posts[k]! + COMB.post, posts[k + 1]! - COMB.post, rail + 0.1, EMBER.out, colors.glow);
   }
   const [u0, u1] = [posts[0]!, posts[posts.length - 1]!];
-  if (c.net !== undefined && !far) lattice(fr, "crown-net", u0 - COMB.post, posts[Math.min(c.net + 1, rails.length)]! + COMB.post, foot + NET.foot, NET.out, colors.glow);
   const embers = (a: number, b: number): void => fr.box("ember", a, b, curb + EMBER.low, curb + (c.soft && !far ? SOFT : EMBER).core, EMBER.out + LIFT, colors.glow, { from: EMBER.out, faces: "" });
   if (c.cross === undefined || far) embers(u0, u1);
   if (c.cross === undefined) return;
   const [u, y, { half, arm, board }] = [crossAt(posts, c.cross), tip - CROSS.board, CROSS];
   // None behind the sign, where no one sees them.
-  const front = c.net === undefined || far ? COMB.out : NET.out - 0.005;
-  if (!far && (c.net === undefined || posts[c.net + 1]! < u - board)) for (const [a, b] of [[c.net === undefined ? u0 : posts[c.net + 1]!, u - board], [u + board, u1]] as const) embers(a, b);
-  block(fr, "cross", u - board, u + board, curb + 0.24, tip, front, front + 0.06, dim(colors.dark, 0.5));
-  for (const [w, h] of [[arm, half], [half, arm]] as const) fr.box("cross", u - w, u + w, y - h, y + h, front + 0.06 + LIFT, colors.glow, { from: front + 0.06, faces: "" });
+  if (!far) for (const [a, b] of [[u0, u - board], [u + board, u1]] as const) embers(a, b);
+  block(fr, "cross", u - board, u + board, curb + 0.3, tip, COMB.out, COMB.out + 0.06, dim(colors.dark, 0.5));
+  for (const [w, h] of [[arm, half], [half, arm]] as const) fr.box("cross", u - w, u + w, y - h, y + h, COMB.out + 0.06 + LIFT, colors.glow, { from: COMB.out + 0.06, faces: "" });
 };
 
 const attic = (e: Edge, c: Crown & { kind: "attic" }, far: boolean): void => {

@@ -4,7 +4,6 @@ import { planFarSolids, planNearFrames } from "../src/renderer/mapcity/cell-plan
 import { type PropSlot, wallOut, wallPoint } from "../src/renderer/mapcity/facade-props";
 import { type FacadeFrame, type Wall, frameWallMeta, metaStorey, seedBin, trimBands } from "../src/renderer/mapcity/facade-frame";
 import { designOf, isFront } from "../src/renderer/mapcity/facade2077/assigned";
-import { PORTAL_REACH } from "../src/renderer/mapcity/facade2077/portal";
 import { facade2077Boxes } from "../src/renderer/mapcity/facade2077/boxes";
 import { capsuleSeed, litAtNight } from "../src/renderer/mapcity/facade2077/capsule";
 import { doorwaysOn } from "../src/renderer/mapcity/facade-plan";
@@ -77,8 +76,8 @@ describe("the frames round the windows (ADR-0143, P3a)", () => {
         if (b.to > 0.3 || b.part === "capsule" || b.part === "glow" || b.part === "balcony" || b.part === "guard") continue;
         for (const [k, i] of [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0.5]] as const) {
           const p = { x: b.u0 + 0.002 + (b.u1 - b.u0 - 0.004) * k, y: b.y0 + 0.002 + (b.y1 - b.y0 - 0.004) * i };
-          // A doorway's portal alone lies on panes, on those the doorway cuts, and the net's frieze on its head; a cartouche on the plate over those panes.
-          if (p.y > f.ground || !((b.part === "portal" || b.part === "transom" || b.part === "frieze" || (b.part === "crest" && blocks.some((t) => t.part === "transom" && t.u0 <= b.u0 && t.u1 >= b.u1))) && doorwaysOn(w, f.b.doorways ?? []).length > 0)) expect(shaderGlass(p, meta), say({ f, d }, b)).toBeNull();
+          // A doorway's portal alone lies on panes, on those the doorway cuts.
+          if (p.y > f.ground || !((b.part === "portal" || b.part === "transom") && doorwaysOn(w, f.b.doorways ?? []).length > 0)) expect(shaderGlass(p, meta), say({ f, d }, b)).toBeNull();
         }
       }
     });
@@ -146,7 +145,7 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
     /** Pairs that touch as built: a balcony's and an awning's bounds are mostly air, and the rest are one piece on another. */
     const joined = new Set([
       ...["frame", "sill", "glow", "ledge"].map((p) => `balcony+${p}`), "awning+shop-frame", "bracket+cornice", "bracket+ledge", "bracket+glow",
-      "canopy+glow", "capsule+glow", "flue+glow", "glow+tank", "conduit+junction", "conduit+ledge", "fin+riser", "cornice+pilaster", "fin+glow", "canopy+shop-frame", "frame+key", "console+frame", "pilaster+volute", "frieze+portal", "crest+transom", "beam+gable", "beam+crest", "beam+frieze", "beam+ledge", "beam+portal", "crest+gable", "crest+ledge", "gable+ledge", "cable+gable", "console+guard", "arch+console", "console+shop-frame", "portal+transom", "balcony+hood", "backing+shop-frame",
+      "canopy+glow", "capsule+glow", "flue+glow", "glow+tank", "conduit+junction", "conduit+ledge", "fin+riser", "cornice+pilaster", "fin+glow", "canopy+shop-frame",
     ].map((p) => p.split("+").sort().join("+")));
     const found: string[] = [];
     const deep = (a: Block, b: Block): boolean =>
@@ -356,9 +355,7 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
     let lowest = Infinity;
     each((c, _, blocks) => {
       for (const b of blocks) {
-        // The clinic's turned columns alone stand farther out, on both sides of its door (ADR-0143 P3a-3 c).
-        const low = b.part === "portal" && c.d.id === "w67499277" ? PORTAL_REACH : REACH.low;
-        expect(b.to, say(c, b)).toBeLessThanOrEqual(b.y0 < REACH.under ? low : REACH.high);
+        expect(b.to, say(c, b)).toBeLessThanOrEqual(b.y0 < REACH.under ? REACH.low : REACH.high);
         if ((b.part === "balcony" || b.part === "capsule") && b.to > 0.3) {
           over++;
           lowest = Math.min(lowest, b.y0);
@@ -371,7 +368,6 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
     const low = clinicCell().fronts.find((x) => x.d.id === "w67499295")!.f;
     expect(lowest).toBeCloseTo(low.ground + LEDGE.top + 0.01, 6);
     expect(REACH.low).toBeLessThanOrEqual(0.12);
-    expect(PORTAL_REACH).toBeLessThanOrEqual(0.3);
     expect(REACH.under).toBeGreaterThanOrEqual(2.5);
     expect(REACH.high).toBeLessThanOrEqual(0.95);
     expect(OVERHEAD).toBeGreaterThanOrEqual(2.9);
@@ -422,17 +418,17 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
 });
 
 describe("the fronts' share of the mesh and the light (ADR-0143, P3a)", () => {
-  it("keeps a building to 2 990 triangles, the fourteen to 22 500 and 43 500 vertices, the phone's to 3 200", () => {
-    for (const c of planned()) expect(triangles(c.sink), c.d.id).toBeLessThan(2990);
+  it("keeps a building to 2 500 triangles, the fourteen to 18 000 and 36 000 vertices, the phone's to 2 500", () => {
+    for (const c of planned()) expect(triangles(c.sink), c.d.id).toBeLessThan(2500);
     const all = planned().reduce((s, c) => s + triangles(c.sink), 0);
-    expect(all).toBeLessThan(22_500);
-    expect(planned().reduce((s, c) => s + c.sink.vertexCount, 0)).toBeLessThan(43_500);
+    expect(all).toBeLessThan(18_000);
+    expect(planned().reduce((s, c) => s + c.sink.vertexCount, 0)).toBeLessThan(36_000);
     const lite = clinicCell().fronts.reduce((s, c) => {
       const sink = new MeshSink();
       planFacade2077(sink, c.f, true, clinicCell().over);
       return s + triangles(sink);
     }, 0);
-    expect(lite).toBeLessThan(3200);
+    expect(lite).toBeLessThan(2500);
   });
 
   it("lights at most a fiftieth of a front, and its stucco stands a fifth over the plaster", () => {

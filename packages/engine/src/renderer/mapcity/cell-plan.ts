@@ -10,7 +10,6 @@ import { planVenueSigns } from "./venue-plan";
 import { designOf } from "./facade2077/assigned";
 import { planFarFacade2077 } from "./facade2077/plan-far";
 import { type Fronts2077, behind } from "./facade2077/plan-near";
-import { openCourse } from "./facade2077/portal";
 import { wornWalls } from "./facade2077/worn";
 import { planFarSuper, planNearSuper } from "./superstructure";
 import { planFarVertical, planNearVertical } from "./vertical-plan";
@@ -74,7 +73,7 @@ export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], l
     }
     const front = fronts?.get(f);
     const from = sink.vertexCount;
-    planNearBuilding(sink, front ? openCourse(f, front) : f, front !== undefined || (rooms && pondHouse(f)) || (runOn && "upper"));
+    planNearBuilding(sink, f, front !== undefined || (rooms && pondHouse(f)) || (runOn && "upper"));
     if (fronts && !front) townWalls(sink, from, sink.vertexCount, f, lite ? [] : drainpipes(f));
     doorwayFrames(sink, f);
     if (front) wornWalls(sink, from, f);

@@ -6,7 +6,7 @@ import { designOf } from "./assigned";
 import { frontColors } from "./family";
 import { fieldPlan } from "./fields";
 import { shaded } from "./front";
-import { TRACKS, WHOLE_TRACKS } from "./inserts";
+import { TRACKS } from "./inserts";
 import { wallState } from "./state";
 import { wallGrid } from "./window-grid";
 
@@ -35,8 +35,7 @@ export const wornWalls = (sink: MeshSink, from: number, f: FacadeFrame): void =>
   const plain: readonly Rgba[] = [hexColor(f.style.plaster), hexColor(f.style.trim)];
   const paint = (i: number, c: Rgba): boolean => c.every((x, k) => Math.abs(x - sink.colors[4 * i + k]!) < NEAR.paint);
   const code = { state: wallState(f), ...fieldPlan(d), floors: Math.max(0, ...f.walls.map((w) => wallGrid(f, w)?.rows ?? 0)) };
-  const open = wallAlpha(code);
-  const tracked = [[TRACKS, wallAlpha({ ...code, tracks: true })], [WHOLE_TRACKS, wallAlpha({ ...code, tracks: true, under: true })]] as const;
+  const [open, tracked] = [wallAlpha(code), wallAlpha({ ...code, tracks: true })];
   const plinth = hexColor(f.style.plinth);
   const pipes = drainpipes(f);
   /** The mark of the wall a vertex lies on: its length and its pipe. */
@@ -53,10 +52,9 @@ export const wornWalls = (sink: MeshSink, from: number, f: FacadeFrame): void =>
   for (let i = from; i < sink.vertexCount; i++) {
     if (sink.uvs2[2 * i + 1]! >= WORN_MARK) continue;
     const wall = metaStorey(sink.uvs2[2 * i]!) > 0;
-    const track = wall ? tracked.find(([flag]) => plain.some((c) => paint(i, [c[0], c[1], c[2], flag]))) : undefined;
-    if (track) {
+    if (wall && plain.some((c) => paint(i, [c[0], c[1], c[2], TRACKS]))) {
       sink.uvs2[2 * i + 1]! += WORN_MARK * wallMark(i);
-      sink.colors[4 * i + 3] = track[1];
+      sink.colors[4 * i + 3] = tracked;
     } else if (own.some((c) => paint(i, c))) sink.uvs2[2 * i + 1]! += WORN_MARK * (d.overlit ? 2 : 1);
     else if (plain.some((c) => paint(i, c))) {
       sink.uvs2[2 * i + 1]! += WORN_MARK * (wall ? wallMark(i) : 1);

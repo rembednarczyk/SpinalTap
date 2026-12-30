@@ -221,14 +221,12 @@ export class SuperFrame {
     };
     const laid = plated ? platesFrom(this.site.over, 0, 2 * Math.PI * r0, v0, v1) : null;
     const back = Math.round((0.25 - turn / (2 * Math.PI)) * n);
-    const round = (i: number): readonly Pt[] => (r1 < 0.01 ? [across(i), across(i + 1), across(i + 0.5)] : [across(i), across(i + 1), across(i + 1), across(i)]);
     const options = (i: number): FaceOptions | undefined => {
-      // A tank's hoop is as round as the tank, or it was a nut on it.
-      if (!laid) return this.piece === "hoop" ? { round: round(i) } : undefined;
+      if (!laid) return undefined;
       const [wide, low, high] = [laid.uv[1]![0], laid.uv[0]![1], laid.uv[2]![1]];
       const k = (((i - back) % n) + n) % n;
       const [x0, x1] = [(k / n) * wide, ((k + 1) / n) * wide];
-      return { top: laid.top, uv: [[x0, low], [x1, low], [x1, high], [x0, high]], round: round(i) };
+      return { top: laid.top, uv: [[x0, low], [x1, low], [x1, high], [x0, high]], round: r1 < 0.01 ? [across(i), across(i + 1), across(i + 0.5)] : [across(i), across(i + 1), across(i + 1), across(i)] };
     };
     for (let i = 0; i < n; i++) {
       if (r1 < 0.01) this.fan([at(r0, v0, i), at(r0, v0, i + 1), [u, v1, w]], paint, options(i));

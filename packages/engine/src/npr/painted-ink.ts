@@ -299,7 +299,7 @@ vec2 paintedLine(vec3 n, float d, float facing, float weight, float stepPx, vec4
       vec2 a = axis == 0 ? vec2(o.x, 0.0) : vec2(0.0, o.y);
       vec2 free = axis == 0 ? clear.xy : clear.zw;
       if (r * stepPx <= min(free.x, free.y)) continue;
-      // The outermost rings are a crease's alone, which asks for a depth only where a face turns.
+      // The finer rings are a crease's alone, which asks for a depth only where a face turns.
       float da = cover > 0.0 ? depthAt(vUV + a) : d;
       float db = cover > 0.0 ? depthAt(vUV - a) : d;
       float s = cover > 0.0 ? smoothstep(edge, whole, inkDrop(d, da, db)) : 0.0;

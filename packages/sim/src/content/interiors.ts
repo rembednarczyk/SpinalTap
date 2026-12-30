@@ -57,10 +57,7 @@ const FACING: Readonly<Record<BlockFront, BlockFront>> = { "x+": "z-", "x-": "z+
 const turnProp = (f: RoomFrame, p: StaticProp): StaticProp => {
   const c = at(f, p.center.x, p.center.y, p.center.z);
   const view = p.view;
-  if (view.kind === "block") {
-    const prisms = p.prisms?.map((q) => ({ ...q, points: q.points.map(({ x, z }) => ({ x: z, z: -x })) }));
-    return { ...p, center: c, view: { ...view, size: v(view.size.z, view.size.y, view.size.x) }, ...(prisms ? { prisms } : {}) };
-  }
+  if (view.kind === "block") return { ...p, center: c, view: { ...view, size: v(view.size.z, view.size.y, view.size.x) } };
   if (view.kind === "neon") {
     const thinX = view.size.x <= view.size.z && view.size.x <= view.size.y;
     const old: BlockFront = view.facing ?? (thinX ? (p.center.x > 0 ? "x-" : "x+") : "z-");
@@ -85,24 +82,6 @@ const box = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: num
   view: { kind: "block", size: v(x1 - x0, y1 - y0, z1 - z0), material },
   solid,
 });
-
-/** The clinic's door along its front, and a portal's pedestal by it: from the opening's middle to its own, half its width (m). */
-const PORTAL_Z = 4.4;
-const PEDESTAL = { off: 1.055, half: 0.25, front: -6.68 } as const;
-
-/**
- * A piece of the clinic's front wall with the pedestal of its portal on it (ADR-0143 P3a-3, `PORTAL` in the engine's
- * `facade2077/portal.ts` draws them): half a metre wide and 28 cm off the wall by each side of the door, clear of its opening, so
- * nobody walks through a column. A part of the wall's solid, as a portico's columns are of their building's (G-119), so no
- * prop comes and the ids stay; the wall is drawn as it was, for without the fronts of 2077 there is no column.
- */
-const withPedestal = (wall: StaticProp, side: -1 | 1): StaticProp => {
-  if (wall.view.kind !== "block") return wall;
-  const { center: c, view: { size } } = wall;
-  const rect = (x0: number, x1: number, z0: number, z1: number, top: number) => ({ points: [v(x0, 0, z0), v(x1, 0, z0), v(x1, 0, z1), v(x0, 0, z1)].map(({ x, z }) => ({ x: x - c.x, z: z - c.z })), bottom: -size.y / 2, top: top - c.y });
-  const z = PORTAL_Z + side * PEDESTAL.off;
-  return { ...wall, prisms: [rect(c.x - size.x / 2, c.x + size.x / 2, c.z - size.z / 2, c.z + size.z / 2, c.y + size.y / 2), rect(c.x + size.x / 2, PEDESTAL.front, z - PEDESTAL.half, z + PEDESTAL.half, DOOR_TOP)] };
-};
 
 /** A prop of a room drawn by a model of the room's detail (ADR-0098): its solid stays, its view goes. */
 const drawn = (p: StaticProp): StaticProp => ({ ...p, scenery: true });
@@ -156,10 +135,10 @@ const clinic = (): StaticProp[] => [
   box(-17.3, -17, 0, ROOM_STOREY, 1, 8),
   box(-17, -7.3, 0, ROOM_STOREY, 1, 1.3),
   box(-17, -7.3, 0, ROOM_STOREY, 7.7, 8),
-  // Front wall: the door's pocket, the lintel, the wall north of the door; the portal's pedestals on the first and the last.
-  withPedestal(box(-7.3, -7, 0, ROOM_STOREY, 1, 3.6), -1),
+  // Front wall: the door's pocket, the lintel, the wall north of the door.
+  box(-7.3, -7, 0, ROOM_STOREY, 1, 3.6),
   box(-7.3, -7, DOOR_TOP, ROOM_STOREY, 3.6, 5.2),
-  withPedestal(box(-7.3, -7, 0, ROOM_STOREY, 5.2, 8), 1),
+  box(-7.3, -7, 0, ROOM_STOREY, 5.2, 8),
   box(-17, -7.3, CEILING, ROOM_STOREY, 1.3, 7.7),
   slab(-12.15, 0.02, 4.5, v(9.7, 0.04, 6.4), "metal"),
   // Partition between the waiting room and the surgery, with a doorway z ∈ [4.8, 6.4].
