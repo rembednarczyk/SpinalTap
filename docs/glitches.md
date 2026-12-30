@@ -6425,6 +6425,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (mapcity)
 - 30.12, użytkownik: limit miasta 3 mln. Zostaje: test liczy miasto z fasadami 2077, wiersz w ADR-0079.
 
+### G-2281 Cokoły portalu kliniki zatrzymują postać tam, gdzie kolumn nie widać, a na telefonie są płytami bez boków
+- Ważność: S4 · Zasięg: wejście do kliniki, x 319,7 i 323,1
+- Opis: Bez elewacji 2077 przeszkoda działa (28 cm od lica, 50 cm szerokości), a widać tylko ościeże 10 cm. Kto napiera na ścianę pod kątem 30-60 stopni, staje przed drzwiami, na main ześlizgiwał się w otwór. Zniknie, gdy elewacje staną się domyślne. Na low cokoły to płaskie płyty: boki dolnego klocka to ok. 8 trójkątów (3194 z 3200).
+- Status: później
+- Pakiet właściciela: packages/sim (interiors.ts), packages/engine (facade2077)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
