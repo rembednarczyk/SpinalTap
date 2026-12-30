@@ -106,7 +106,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (971: ID · ważność · status · pakiet · tytuł)
+## Glitche (972: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1078,6 +1078,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2277 · S4 · zgłoszone · packages/engine · Szerokie schody z pasów mają na styku małe ciemne ścianki
 - G-2278 · S3 · potwierdzone · packages/sim (terrain), packages/engine… · Na zboczu poprzecznym ziemia zakrywa wyższy bok schodów, krawędź jest ząbkowana
 - G-2279 · S4 · zgłoszone · packages/sim (rekwizyty miasta) · Latarnia stoi w pasie schodów i zatrzymuje idącego prosto
+- G-2280 · S3 · potwierdzone · packages/engine (mapcity) · Miasto z fasadami 2077 ma 2 502 381 wierzchołków, ponad limit 2,5 mln, a test l…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

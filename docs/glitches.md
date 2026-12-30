@@ -6418,6 +6418,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (rekwizyty miasta)
 
+### G-2280 Miasto z fasadami 2077 ma 2 502 381 wierzchołków, ponad limit 2,5 mln, a test liczy bez nich
+- Ważność: S3 · Zasięg: całe miasto z ?look=elewacje, już na main
+- Opis: Test limitu (map-city.test.ts) buduje miasto bez elewacji 2077 (2 480 902). Z nimi jest 2 502 381, o 2 381 za dużo. Limit 2,5 mln zostaje (decyzja 29.12). Do rozwiązania, zanim nowy wygląd stanie się domyślny: test liczy też wariant z elewacjami, a miasto oddaje kilka tysięcy wierzchołków w miejscach niewidocznych.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine (mapcity)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
