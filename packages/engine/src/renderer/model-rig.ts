@@ -224,7 +224,7 @@ export class HumanoidRetarget {
     if (this.spine) this.spine.bend(this.rig.chest!.rotationQuaternion!);
     if (full) {
       this.memo.clear();
-      (this.full ??= this.allBones()).layBack(full);
+      this.readWhole().layBack(full);
       this.memo.clear();
     }
     for (const b of this.bones) {
@@ -272,14 +272,9 @@ export class HumanoidRetarget {
     }
   }
 
-  /** Finds the bones only a whole clip turns now and not at the first one laid: how a gait has the shoulders is looked at before (`upper-fit.ts`). */
-  readWhole(): void {
-    this.updateFrame();
-    this.full ??= this.allBones();
-  }
-
-  /** The bones a clip may turn beside the rig's, read as the model stands on its own: the back is bent by nothing then. */
-  private allBones(): FullBones {
+  /** The bones a clip may turn beside the rig's, read once as the model stands on its own, the back bent by nothing: at the first clip laid, or as she is dressed, for how a gait has the shoulders (`upper-fit.ts`). */
+  readWhole(): FullBones {
+    if (this.full) return this.full;
     const bent = this.rig.chest?.rotationQuaternion;
     if (bent) this.spine?.bend(Quaternion.Identity());
     this.memo.clear();
@@ -287,7 +282,7 @@ export class HumanoidRetarget {
     const out = new FullBones(nodes, this.prefix, Math.abs(this.root.scaling.y) || 1, { toBody: this.toBody, turnOf: (n) => this.modelRotation(n), forget: (n) => this.memo.delete(n), at: (n) => this.bodyPosition(n) }, new Map(this.feet.map((f) => [f.node, f.flat])));
     if (bent) this.spine?.bend(bent);
     if (out.body) wearFullBody(this.rig, out.body);
-    return out;
+    return (this.full = out);
   }
 
   /** The fingers alone, as `update` lays them. */
