@@ -1,0 +1,30 @@
+diff --git a/tools/blender/characters/chars/seki/seki-obraz.vrm b/tools/blender/characters/chars/seki/seki-obraz.vrm
+index 4a09e657f..47b8ffc4e 100644
+Binary files a/tools/blender/characters/chars/seki/seki-obraz.vrm and b/tools/blender/characters/chars/seki/seki-obraz.vrm differ
+diff --git a/tools/blender/characters/seki/hairdo.py b/tools/blender/characters/seki/hairdo.py
+index 56fa88543..8bce94bf8 100644
+--- a/tools/blender/characters/seki/hairdo.py
++++ b/tools/blender/characters/seki/hairdo.py
+@@ -290,6 +290,9 @@ def long_lock(sign):
+         rows.append(np.stack([sign * x, np.full(6, y), z], 1))
+     p = np.array(rows)
+     n = unit((p - MID) * [1, 0, 1] / [WIDE ** 2, 1, AHEAD ** 2] + np.array([0, 1., 0]) * ((p[..., 1:2] - MID[1]).clip(0) / (CROWN - MID[1]) ** 2))
++    # Its front half is turned to the face, as it hangs: with the skull's round alone the whole lock was in the neons' rim at night.
++    face = np.interp(u, [0, .10, .38, .70, 1], [.02, .10, .52, .80, .92])
++    n = unit(n + (np.stack([sign * np.sqrt(1 - face ** 2), 0 * u, -face], 1) - n) * np.interp(p[..., 1:2], [1.470, 1.530], [1, 0]))
+ 
+     def colours(a, b, s, t):
+         im = flat(a, BASE)
+diff --git a/tools/blender/characters/seki/neckline.py b/tools/blender/characters/seki/neckline.py
+index 5b56719b7..3b43d9017 100644
+--- a/tools/blender/characters/seki/neckline.py
++++ b/tools/blender/characters/seki/neckline.py
+@@ -51,7 +51,7 @@ def chest(figure, cloth):
+     for v in np.linspace(0, 1, ROWS):
+         px = u * (.046 + .026 * v)
+         py = 1.3090 + (np.interp(np.abs(px), *EDGE) - .012 - 1.3090) * v
+-        own, over = front(skin, px, np.full(COLS, 1.3090)) + .0012, front(cloth, px, np.minimum(py, OLD_EDGE - .004)) + .0024
++        own, over = front(skin, px, np.full(COLS, 1.3090)) + .0012, front(cloth, px, np.minimum(py, OLD_EDGE - .004)) + .0010
+         over = np.where(np.isfinite(over), over, np.interp(px, px[np.isfinite(over)], over[np.isfinite(over)]))
+         own = np.interp(px, px[np.isfinite(own)], own[np.isfinite(own)])
+         k = np.clip(v / .62, 0, 1)

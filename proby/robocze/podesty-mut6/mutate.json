@@ -1,0 +1,180 @@
+{
+ "spec": "docs/mutacje/schody.json",
+ "ref": "HEAD",
+ "sha": "dc0be6b55919896905aaa48458855199fe0cc913",
+ "baseline": {
+  "files": 2,
+  "tests": 16,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "INTO zero",
+   "file": "packages/sim/src/world/ground-ray.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fine-ground.test.ts > the ground over a grid with finer heights in some cells (G-849) stops a ray where it first meets the raised part, from any side: AssertionError: 5 0: expected 0.2608516746251617 to be less than 0.00001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "d98ab5c0734cef88"
+  },
+  {
+   "name": "INTO metr",
+   "file": "packages/sim/src/world/ground-ray.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "dc68f5c478117d8a"
+  },
+  {
+   "name": "podest bez zakładki pod biegiem",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) covers its band without a wedge between a landing and a flight, to the stairs' edges: AssertionError: expected [ '769.3 0.8', '769.5 3.6', …(32) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts"
+   ],
+   "key": "2cbbf39340700cf1"
+  },
+  {
+   "name": "zakładka o połowę krótsza: grunt ten sam",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts"
+   ],
+   "key": "8f58ae82556828f2"
+  },
+  {
+   "name": "zakładka trzy razy dłuższa: grunt ten sam",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 8,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts"
+   ],
+   "key": "20fa9a2fb7fc426b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-850, G-847, G-849, G-2276: stopnie w granicie placu, boki biegów do gruntu, poziome podesty schodów zamkowych, podesty tam, gdzie bieg odrywa się od gruntu",
+  "mutacje": [
+   {
+    "nazwa": "INTO zero",
+    "plik": "packages/sim/src/world/ground-ray.ts",
+    "tekst": "const INTO = 1e-6;",
+    "zamiana": "const INTO = 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "INTO metr",
+    "plik": "packages/sim/src/world/ground-ray.ts",
+    "tekst": "const INTO = 1e-6;",
+    "zamiana": "const INTO = 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "podest bez zakładki pod biegiem",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const UNDER = 0.8;",
+    "zamiana": "const UNDER = 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zakładka o połowę krótsza: grunt ten sam",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const UNDER = 0.8;",
+    "zamiana": "const UNDER = 0.4;",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zakładka trzy razy dłuższa: grunt ten sam",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const UNDER = 0.8;",
+    "zamiana": "const UNDER = 2.4;",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ]
+   }
+  ]
+ }
+}
