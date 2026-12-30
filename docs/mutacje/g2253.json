@@ -1,0 +1,85 @@
+{
+ "opis": "G-2253: znacznik domów z rejestru zabytków (listed) w importerze i w stanie ścian",
+ "mutacje": [
+  {
+   "nazwa": "rejestr nie oznacza domu",
+   "plik": "tools/osm-import/src/buildings.ts",
+   "tekst": "return REGISTER.has(a.id) ? { listed: true } : {};",
+   "zamiana": "return {};",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/osm-import/test/register.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rejestr oznacza każdy dom",
+   "plik": "tools/osm-import/src/buildings.ts",
+   "tekst": "return REGISTER.has(a.id) ?",
+   "zamiana": "return a.id ?",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/osm-import/test/register.test.ts"
+   ]
+  },
+  {
+   "nazwa": "gmach publiczny z rejestru też oznaczony",
+   "plik": "tools/osm-import/src/buildings.ts",
+   "tekst": " || use === \"civic\") return {};",
+   "zamiana": ") return {};",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/osm-import/test/register.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kościół z rejestru też oznaczony",
+   "plik": "tools/osm-import/src/buildings.ts",
+   "tekst": " || use === \"church\" || use",
+   "zamiana": " || use",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/osm-import/test/register.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tag historic nie liczy się",
+   "plik": "tools/osm-import/src/buildings.ts",
+   "tekst": "if (a.tags.historic !== undefined || a.tags.heritage",
+   "zamiana": "if (a.tags.heritage",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/osm-import/test/register.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tag heritage nie liczy się",
+   "plik": "tools/osm-import/src/buildings.ts",
+   "tekst": "!== undefined || a.tags.heritage !== undefined) return { heritage",
+   "zamiana": "!== undefined) return { heritage",
+   "oczekiwanie": "pada",
+   "testy": [
+    "tools/osm-import/test/register.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znacznik listed nie zatrzymuje zużycia",
+   "plik": "packages/sim/src/content/lublin/wall-state.ts",
+   "tekst": " || b.listed === true",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ]
+  },
+  {
+   "nazwa": "silnik nie pyta o znacznik",
+   "plik": "packages/engine/src/renderer/mapcity/landmarks/match.ts",
+   "tekst": "(keptWalls(b) ? [[buildingKey(b), true]]",
+   "zamiana": "(b.heritage ? [[buildingKey(b), true]]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ]
+  }
+ ]
+}

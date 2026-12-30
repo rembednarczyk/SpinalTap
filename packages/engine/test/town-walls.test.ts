@@ -1,3 +1,5 @@
+// @ts-expect-error The engine is typed for the browser; the test reads the packed files off disk.
+import { readFileSync } from "node:fs";
 import { MAP_CHUNKS, rawHeight } from "@seki/sim";
 import { type LublinBuildingData, buildingView, keptWalls, wallStateAt } from "@seki/sim/lublin";
 import { describe, expect, it } from "vitest";
@@ -42,7 +44,27 @@ describe("the state of a house", () => {
     const kept = all.filter(({ b, f }) => keptWalls(b) || f.b.use === "church");
     expect(kept.length).toBeGreaterThan(150);
     expect(kept.filter(({ f }) => townState(f) !== 0).map(({ b }) => b.id)).toEqual([]);
-    for (const id of ["r18246399", "w66293636"]) expect(marked(kept.find(({ b }) => b.id === id)!.f).at, id).toEqual([]);
+  });
+
+  it("is 0 on every wall of the houses of the register of monuments, and the other houses keep theirs (G-2253)", () => {
+    const register = JSON.parse(readFileSync(new URL("../../../data/nid/register.json", import.meta.url), "utf8")) as Record<"houses" | "doubtful", { id: string; entry?: string; address: string }[]>;
+    const by = new Map(all.map((h) => [h.b.id, h]));
+    expect(register.houses.length).toBeGreaterThan(100);
+    for (const { id, entry, address } of register.houses) {
+      const f = by.get(id)?.f;
+      expect(f && [townState(f), marked(f).at.length], `${entry} ${address} ${id}`).toEqual([0, 0]);
+    }
+    // Not theirs: the confectioners' tenement (Rynek 20) and the House of Words, of no entry; and
+    // the neighbours of the Lubomelskis' tenement and of Lubartowska 27 in no list wear as their district does.
+    for (const id of ["w66286367", "w66335142"]) {
+      expect(register.doubtful.map((d) => d.id), id).toContain(id);
+      expect(townState(by.get(id)!.f), id).toBeGreaterThan(0);
+    }
+    const ids = new Set(register.houses.map((h) => h.id));
+    const plain = all.filter(({ b, f }) => !ids.has(b.id) && !keptWalls(b) && !f.b.remembrance?.length && !f.style.tower && !f.style.freeTower && !f.b.lifted);
+    const middle = (f: FacadeFrame) => { const c = centroid(f.b.ring); return wallStateAt(c.x, c.z); };
+    expect(plain.length).toBeGreaterThan(700);
+    expect(plain.filter(({ f }) => Math.abs(townState(f) - middle(f)) > 0.2501).map(({ b }) => b.id)).toEqual([]);
   });
 
   it("is 0 on a public house as high as a tower, which the frame tells by its height", () => {

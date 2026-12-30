@@ -1,5 +1,5 @@
 /** Buildings of a chunk: outline, convex parts, foot on the terrain, massing from tags. */
-import { terrainHeightAt, type TerrainGrid } from "../../../packages/core/src/world/city-geo.ts";
+import { type BuildingUse, terrainHeightAt, type TerrainGrid } from "../../../packages/core/src/world/city-geo.ts";
 import { type Lifted, partTier, stackParts } from "./building-parts.ts";
 import { landmarkName, lookOf, massing, buildingUse } from "./building-tags.ts";
 import { isTowerTags } from "./building-towers.ts";
@@ -10,6 +10,7 @@ import { type Area } from "./features.ts";
 import { type Pt, ccw, centroid, openRing, pointInRing, r1, removeCollinear, ringBounds, selfIntersects, signedArea, simplifyRing } from "./geometry.ts";
 import { addressOf } from "./labels.ts";
 import { type BuildingOut } from "./model.ts";
+import { REGISTER } from "./register.ts";
 
 export const SIMPLIFY_TOLERANCE = 0.3;
 const MIN_AREA = 6;
@@ -120,6 +121,13 @@ const sameAddress = (addr: string | undefined, tags: Area["tags"]): boolean => {
   return addr === undefined || own === undefined || addr === own;
 };
 
+/** What marks a house that is no landmark by its use as a listed one: the map's tag, or where it has none the register of monuments (G-2253). */
+const listing = (a: Area, use: BuildingUse): Pick<BuildingOut, "heritage" | "listed"> => {
+  if (use === "historic" || use === "church" || use === "civic") return {};
+  if (a.tags.historic !== undefined || a.tags.heritage !== undefined) return { heritage: true };
+  return REGISTER.has(a.id) ? { listed: true } : {};
+};
+
 const PLAIN = new Set(["yes", "public", "government", "civic"]);
 
 /** A public point in a plain outline its own tags make a house, at its address (G-097). */
@@ -171,7 +179,7 @@ export const makeBuilding = (a: Area, ctx: BuildingContext, ownParts: readonly A
     ...(m.across ? { roofAcross: true as const } : {}),
     ...(name ? { name } : {}),
     look,
-    ...(use !== "historic" && use !== "church" && use !== "civic" && (a.tags.historic !== undefined || a.tags.heritage !== undefined) ? { heritage: true as const } : {}),
+    ...listing(a, use),
     ...(shops ? { shopfront: true as const } : {}),
     ...(use === "church" && ctx.towered?.has(a.id) ? { mappedTower: true as const } : {}),
     ...(tower ? { tower: true as const } : {}),
