@@ -10,6 +10,7 @@ Sekcja kroku zasad agentów (ADR-0122 P3, P4, `tools/dowod`). Czytasz ją, gdy p
 - **Gdzie (decyzja użytkownika 26.12):** lista dłuższa niż kilka mutacji idzie na maszyny GitHuba (`--ci`, niżej). Lokalnie zostaje kilka mutacji przy szukaniu przyczyny.
 - **Kiedy przy zmianie, którą widać:** raz, po przyjęciu obrazu.
 - Oba liczą commit (`--ref`, domyślnie `HEAD`) na czystej kopii w osobnym `git worktree` poza drzewem, z własnym `node_modules` (ok. 2 s) i kopią pamięci miasta. Jeden bieg to jedna kopia: przed każdą mutacją wraca do commitu (`git reset --hard`, `git clean`), a pamięć modułów Vitesta zostaje. Twoje drzewo nie jest zapisywane, ale niezatwierdzone zmiany nie trafiają do kopii (narzędzie je wypisze), więc najpierw commit. Cały bieg zajmuje jedno miejsce zamka `seki-heavy` (`--no-lock` go pomija). Kopie znikają po końcu, błędzie i Ctrl-C. Po `kill -9` zostają w `git worktree list` (`seki-dowod-*`).
+- Pamięć modułów Vitesta (`node_modules/.vitest-cache`) rozpoznaje zmianę po treści pliku na dysku, także przy tej samej dacie i długości (test `tools/dowod/test/swapped-file.test.ts`). Nie widzi treści, którą plik dostaje od wtyczki Vite w trakcie biegu: własna kontrola z podmianą przez wtyczkę musi iść z `--no-fsModuleCache` albo podmieniać plik na dysku (G-2219).
 
 ## `pnpm dowod <test…> --files <pliki…> [--base origin/main] [--out <katalog>] [--timeout 900]`
 Testy idą najpierw na kopii `HEAD`, potem w tej samej kopii z `--files` w wersji z bazy (plik, którego baza nie ma, znika). `--files` to pliki zmiany bez testów. Wynik:
