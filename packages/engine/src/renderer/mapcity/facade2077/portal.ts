@@ -15,13 +15,13 @@ import { turnedPiece } from "./relief";
  */
 export const PORTAL = {
   /** The columns: how far their middle is out of the opening and from the wall, a shaft's radius, half a pedestal, how far out it stands and its height (m). */
-  column: { off: 0.225, axis: 0.105, r: 0.145, pedestal: 0.22, out: 0.28, foot: 0.86 },
+  column: { off: 0.225, axis: 0.105, r: 0.145, pedestal: 0.25, out: 0.28, foot: 0.86 },
   /** The beam: over the door's top, its height, how far its ends go past the columns' middles, how far out; and the cornice on it. */
   beam: { over: 0.17, high: 0.36, past: 0.13, out: 0.36, slab: 0.09, reach: 0.08, lip: 0.5 },
   /** The gable's arms: how near the axis they end and how high they rise; the drum at the head of each: its radius, from where to where out; the finial: how far in from an arm's foot, how far out, its height. */
-  arm: { gap: 0.6, rise: 0.52, drum: { r: 0.15, from: 0.02, to: 0.52 }, finial: { in: 0.27, out: 0.33, high: 0.42 } },
+  arm: { gap: 0.6, rise: 0.52, drum: { r: 0.15, from: 0.02, to: 0.61 }, finial: { in: 0.27, out: 0.33, high: 0.42 } },
   /** The panel behind the cartouche: how far out, and the vision's height of it to ours; half the cartouche's height (m). */
-  panel: { out: 0.2, scale: 0.84 },
+  panel: { out: 0.11, scale: 0.84 },
   crest: 0.5,
 } as const;
 
@@ -29,19 +29,27 @@ export const PORTAL = {
 export const PORTAL_REACH = 0.3;
 
 /** A column up its height: its radius to the shaft's, by the metres over its foot or, negative, under its head. The vision's profile, one ring for its two. */
-const SHAFT = [[1.24, 0], [1.24, 0.06], [1, 0.1], [1, 0.62], [1.2, 0.635], [1.2, 0.7], [0.98, 0.715], [0.88, -0.36], [1.06, -0.33], [0.9, -0.29], [0.96, -0.19], [1.42, -0.07]] as const;
+const SHAFT = [[1.3, 0], [1.3, 0.1], [1, 0.13], [1, 0.6], [1.2, 0.605], [1.2, 0.645], [0.98, 0.65], [0.98, 0.7], [1.2, 0.705], [1.2, 0.745], [0.97, 0.75], [0.88, -0.36], [1.06, -0.33], [0.9, -0.29], [1.42, -0.07]] as const;
 
 const column = (fr: Front, u: number, foot: number, head: number, colors: FrontColors, lite: boolean): void => {
   const { axis, r, pedestal: p, out, foot: y } = PORTAL.column;
   const stone = colors.stucco;
   // The strip of the wall behind it, over the edge of the pane the doorway cut.
   fr.box("portal", u - p, u + p, y, head, 0.03, scaled(stone, 0.5), { faces: "" });
-  fr.box("portal", u - p + 0.03, u + p - 0.03, foot, y, out - 0.03, stone, { faces: lite ? "" : "lr" });
-  fr.box("portal", u - p, u + p, y - 0.09, y, out, stone, { faces: lite ? "b" : "lrtb" });
-  if (!lite) fr.box("portal", u - p, u + p, foot, 0.12, out, stone, { faces: "lrt" });
+  // The pedestal: smooth pale blocks, or its foot was lost in the coursed stone of the wall.
+  const block = { meta: fr.clean };
+  const pale = dimmed(stone, 1.45);
+  fr.box("portal", u - p + 0.03, u + p - 0.03, foot, y, out - 0.03, pale, { ...block, faces: lite ? "" : "lr" });
+  fr.box("portal", u - p, u + p, y - 0.09, y, out, pale, { ...block, faces: lite ? "b" : "lrtb" });
+  if (!lite) fr.box("portal", u - p, u + p, foot, 0.12, out, pale, { ...block, faces: "lrt" });
   const rows = SHAFT.map(([k, at]) => [k * r, at < 0 ? head - y + at : at] as const);
   // A phone's is of four sides, its base, its shaft and its head.
-  turnedPiece(fr, u, y, axis, lite ? [rows[0]!, rows[2]!, rows[7]!, rows[11]!] : rows, lite ? 4 : 7, lite ? 0 : 0.7, stone);
+  turnedPiece(fr, u, y, axis, lite ? [rows[0]!, rows[2]!, rows[11]!, rows[14]!] : rows, lite ? 4 : 7, lite ? 0 : 0.7, stone);
+  // The light down its side to the lamps, under the rings and over them: a fifth of its width.
+  if (!lite) for (const [a, b] of [[2, 3], [10, 11]] as const) {
+    const at = (k: number, t: number): Corner => [u - Math.sin(t) * (rows[k]![0] + 0.004), y + rows[k]![1], axis + Math.cos(t) * (rows[k]![0] + 0.004)];
+    fr.face([at(a, 0.85), at(a, 0.5), at(b, 0.5), at(b, 0.85)], [-0.6, 0, 0.8], dimmed(stone, 1.5), { meta: fr.clean });
+  }
   fr.keep("portal", u - 1.24 * r, u + 1.24 * r, y, head - 0.36, 0, axis + 1.24 * r);
   fr.box("portal", u - p, u + p, head - 0.07, head, 0.34, stone, { faces: lite ? "b" : "lrb" });
 };
@@ -49,32 +57,34 @@ const column = (fr: Front, u: number, foot: number, head: number, colors: FrontC
 /** An arm's section from its underside up: over its line and out from the wall (the kit's `listwa`). */
 const SECTION = [[0, 0.1], [0, 0.34], [0.05, 0.37], [0.1, 0.44], [0.17, 0.47], [0.19, 0.05]] as const;
 /** What each strip of it has of the stone's light, and where it faces. */
-const STRIPS = [[0.7, [0, -0.3, 1]], [0.92, [0, 0, 1]], [0.76, [0, -0.3, 1]], [1, [0, 0, 1]], [1, [0, 1, 0.15]]] as const;
+const STRIPS = [[0.49, [0, -0.3, 1]], [0.92, [0, 0, 1]], [0.7, [0, -0.3, 1]], [1.2, [0, 0, 1]], [1.2, [0, 1, 0.15]]] as const;
 
 /** A finial's outline: its radius at each share of its height (the kit's urn under a spike). */
 const FINIAL = [[0.08, 0], [0.035, 0.14], [0.085, 0.4], [0.06, 0.62], [0.022, 0.72], [0.002, 1]] as const;
 
 /** One arm of the gable from the cornice's end up to its drum, the wall seen under it; the other is its mirror. */
+/** A phone's arm: one body without a gap, its dark underside and its face. */
+const LITE = { section: [[0, 0.08], [0, 0.42], [0.19, 0.42]], strips: [[0.66, [0, -0.3, 1]], [1.05, [0, 0, 1]]] } as const;
+
 const arm = (fr: Front, mid: number, long: number, y: number, s: -1 | 1, stone: Rgba, lite: boolean): void => {
   const { gap, rise, drum, finial } = PORTAL.arm;
-  const n = lite ? 4 : 7;
+  const n = lite ? 5 : 7;
+  const [section, strips] = lite ? [LITE.section, LITE.strips] : [SECTION, STRIPS];
   const over = (t: number): number => y + rise * Math.sin((Math.PI * t) / 2);
   const at = (k: number): readonly [number, number] => [mid + s * (long - ((long - gap) * k) / n), over(k / n)];
   for (let k = 0; k < n; k++) {
     const pair = [at(k), at(k + 1)] as const;
     const [[a, ya], [b, yb]] = s < 0 ? pair : [pair[1], pair[0]];
     const lean = (yb - ya) / (b - a);
-    for (const [i, [tone, [, up, out]]] of STRIPS.entries()) {
-      if (lite && (i === 2 || i === 4)) continue;
-      const [[p, o], [q, w]] = [SECTION[i]!, SECTION[lite && i === 3 ? 4 : i + 1]!];
-      const low = lite && i === 3 ? 0.05 : p;
-      fr.face([[a, ya + low, o], [b, yb + low, o], [b, yb + q, w], [a, ya + q, w]], [-lean * up, up, out], dimmed(stone, tone), { meta: fr.clean });
+    for (const [i, [tone, [, up, out]]] of strips.entries()) {
+      const [[p, o], [q, w]] = [section[i]!, section[i + 1]!];
+      fr.face([[a, ya + p, o], [b, yb + p, o], [b, yb + q, w], [a, ya + q, w]], [-lean * up, up, out], dimmed(stone, tone), { meta: fr.clean });
     }
   }
   const foot = mid + s * long;
   if (!lite) fr.face([[foot, y, 0.05], [foot, y, 0.36], [foot, y + 0.17, 0.46], [foot, y + 0.17, 0.05]], [s, 0, 0], stone);
   const [u, v] = [at(n)[0], at(n)[1] + 0.05];
-  const sides = lite ? 8 : 14;
+  const sides = lite ? 8 : 12;
   const ring = (r: number, o: number): Corner[] => Array.from({ length: sides }, (_, i) => [u + r * Math.cos((2 * Math.PI * i) / sides), v + r * Math.sin((2 * Math.PI * i) / sides), o]);
   const { r, from, to } = drum;
   // Its side lies in the light of the street, as the arm's underside does: turned down to the ground it was black.
@@ -84,7 +94,9 @@ const arm = (fr: Front, mid: number, long: number, y: number, s: -1 | 1, stone: 
     const t = (2 * Math.PI * (i + 0.5)) / sides;
     fr.face([p, back[j]!, front[j]!, front[i]!], [Math.cos(t), Math.max(Math.sin(t), -0.35), 1], dimmed(stone, 0.78 + 0.12 * Math.sin(t)), { meta: fr.clean });
   }
-  fr.shell([front, ring(r * 0.86, to), ring(0.004, to + 0.005)].slice(lite ? 1 : 0), stone, true, fr.clean);
+  // Its face is a paler round in a dark one, as the ink goes round it in the kit.
+  fr.ribbon(ring(r, to - 0.02).map((p, i) => [ring(r * 0.84, to)[i]!, p] as const), dimmed(stone, 0.55), true, fr.clean);
+  fr.shell([ring(r * 0.84, to), ring(0, to + 0.005)], dimmed(stone, 1.15), true, fr.clean);
   // The finial on its back, its foot in it.
   const t = finial.in / (long - gap);
   turnedPiece(fr, mid + s * (long - finial.in), over(t) + 0.16, finial.out, FINIAL.map(([w, h]) => [w, h * finial.high] as const).filter((_, i) => !lite || i % 2 === 0 || i === 5), lite ? 3 : 6, lite ? 0 : 0.5, stone);
@@ -103,7 +115,7 @@ const panel = (fr: Front, mid: number, y: number, stone: Rgba, lite: boolean): v
   }
 };
 
-/** Builds the portal round the clinic's door, and holds its place; the ledge breaks round the cartouche alone, behind the arms. */
+/** Builds the portal round the clinic's door, and holds its place; the ledge ends at its sides, so under both arms one sees the wall. */
 export const portico = (fr: Front, o: Opening, colors: FrontColors, lite: boolean): void => {
   const { column: c, beam, arm: r } = PORTAL;
   const mid = (o.u0 + o.u1) / 2;
@@ -125,11 +137,11 @@ export const portico = (fr: Front, o: Opening, colors: FrontColors, lite: boolea
   const [paler, crest] = [dimmed(colors.stucco, 1.3), PORTAL.crest];
   panel(fr, mid, top, dimmed(paler, 0.85), lite);
   for (const s of [-1, 1] as const) arm(fr, mid, end - 0.02, top, s, paler, lite);
-  clinicCrest(fr, mid, top + 0.885 * crest, crest, PORTAL.panel.out, lite);
+  clinicCrest(fr, mid, top + 0.95 * crest, crest, PORTAL.panel.out, lite);
   fr.keep("gable", mid - end, mid + end, top, top + r.rise + 0.2, 0, r.drum.to);
   fr.taken.hold({ what: "beam", u0: mid - end, u1: mid + end, y0, y1: top, from: 0, to: beam.lip });
   fr.taken.hold({ what: "gable", u0: mid - end, u1: mid + end, y0: top, y1: top + r.rise + 0.32, from: 0, to: 0.62 });
-  fr.taken.hold({ what: "crest", u0: mid - r.gap + 0.1, u1: mid + r.gap - 0.1, y0: top, y1: top + 0.8, from: 0, to: 0.32 });
+  fr.taken.hold({ what: "crest", u0: mid - end, u1: mid + end, y0: top, y1: top + 0.8, from: 0, to: 0.32 });
 };
 
 /** The foot of the beam over a door's opening, for whoever asks (m over its top). */

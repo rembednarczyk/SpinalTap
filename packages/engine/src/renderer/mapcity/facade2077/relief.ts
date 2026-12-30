@@ -43,6 +43,13 @@ export const scroll = (fr: Front, a: readonly [number, number], b: readonly [num
   limb(fr, [...end(a, sa, -sa).reverse(), ...back, ...end(b, sb, sb)], o.foot, color, 0.8, meta);
 };
 
+/** The joints of a coil round (u, y) from its outer end in: from radius `r` at the angle `from`, `turns` of it (against the clock above nought), growing thinner as it goes. */
+export const coil = (u: number, y: number, r: number, from: number, turns: number, wide: number, steps: number): Joint[] => Array.from({ length: steps + 1 }, (_, k): Joint => {
+  const t = k / steps;
+  const [q, a] = [r * (1 - 0.72 * t), from + 2 * Math.PI * turns * t];
+  return [u + q * Math.cos(a), y + q * Math.sin(a), 0, wide * (1 - 0.5 * t)];
+});
+
 /** An oval cushion: rings from its edge at `foot` in to its middle, `high` over it. */
 export const cushion = (fr: Front, u: number, y: number, a: number, b: number, foot: number, high: number, color: Rgba, sides = 20, rings = 4, meta?: Uv): void =>
   fr.shell(Array.from({ length: rings }, (_, j) => {

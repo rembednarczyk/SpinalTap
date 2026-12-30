@@ -36,6 +36,8 @@ export interface BoxOptions {
   readonly faces?: string;
   /** How far the front's ends reach past the wall's, round a corner to the next wall's (`mitre` in `trim.ts`). */
   readonly ends?: readonly [number, number];
+  /** Another surface than the smooth one. */
+  readonly meta?: Uv;
 }
 
 /** How much of its colour an underside keeps: its own shade, for the day burns the stucco white and the night has no lamp to draw a slab's step with. */
@@ -163,14 +165,15 @@ export class Front {
   }
 
   /** A block on the wall out to `to`, its back left out; kept under `part`. */
-  box(part: string, u0: number, u1: number, y0: number, y1: number, to: number, color: Rgba, { from = 0, faces = "lrtb", ends = [0, 0] }: BoxOptions = {}): void {
+  box(part: string, u0: number, u1: number, y0: number, y1: number, to: number, color: Rgba, { from = 0, faces = "lrtb", ends = [0, 0], meta }: BoxOptions = {}): void {
     const [v0, v1] = [u0 - ends[0], u1 + ends[1]];
-    this.face([[v0, y0, to], [v1, y0, to], [v1, y1, to], [v0, y1, to]], [0, 0, 1], color);
-    if (faces.includes("l")) this.face([[u0, y0, from], [v0, y0, to], [v0, y1, to], [u0, y1, from]], [-1, 0, 0], color);
-    if (faces.includes("r")) this.face([[u1, y0, from], [v1, y0, to], [v1, y1, to], [u1, y1, from]], [1, 0, 0], color);
-    if (faces.includes("t")) this.face([[u0, y1, from], [u1, y1, from], [v1, y1, to], [v0, y1, to]], [0, 1, 0], color);
-    if (faces.includes("b")) this.face([[u0, y0, from], [u1, y0, from], [v1, y0, to], [v0, y0, to]], [0, -1, 0], color[3] === 0 ? color : shaded(color));
-    if (faces.includes("k")) this.face([[u0, y0, from], [u1, y0, from], [u1, y1, from], [u0, y1, from]], [0, 0, -1], color);
+    const paint = meta && { meta };
+    this.face([[v0, y0, to], [v1, y0, to], [v1, y1, to], [v0, y1, to]], [0, 0, 1], color, paint);
+    if (faces.includes("l")) this.face([[u0, y0, from], [v0, y0, to], [v0, y1, to], [u0, y1, from]], [-1, 0, 0], color, paint);
+    if (faces.includes("r")) this.face([[u1, y0, from], [v1, y0, to], [v1, y1, to], [u1, y1, from]], [1, 0, 0], color, paint);
+    if (faces.includes("t")) this.face([[u0, y1, from], [u1, y1, from], [v1, y1, to], [v0, y1, to]], [0, 1, 0], color, paint);
+    if (faces.includes("b")) this.face([[u0, y0, from], [u1, y0, from], [v1, y0, to], [v0, y0, to]], [0, -1, 0], color[3] === 0 ? color : shaded(color), paint);
+    if (faces.includes("k")) this.face([[u0, y0, from], [u1, y0, from], [u1, y1, from], [u0, y1, from]], [0, 0, -1], color, paint);
     this.keep(part, u0, u1, y0, y1, from, to, color[3] === 0);
   }
 
