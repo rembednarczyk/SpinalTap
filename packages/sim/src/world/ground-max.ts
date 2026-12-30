@@ -10,7 +10,7 @@ import type { Rect } from "../content/builders";
  * cuts are read clipped to it: bilinear, a cell's highest over a rectangle in it lies at one of the rectangle's
  * corners (linear along each axis), so on a slope the bound is the slope's own, not a cell's length higher (a
  * car's floor on a 5% road read every point of it under a bound 0.25 m over its lowest corner). A cell a
- * breakline crosses (`breakCells`) or with finer heights (`FineCells`) by its highest corner, as in the levels. Made on the first ask for its chunk,
+ * breakline crosses (`breakCells`) by its highest corner, as in the levels. Made on the first ask for its chunk,
  * never saved: data derived from the terrain.
  */
 export class MaxPyramid {
@@ -29,7 +29,6 @@ export class MaxPyramid {
     this.broken = grid.breaks && cols > 1 && rows > 1 ? breakCells(grid) : null;
     const base = new Float64Array(w * d);
     for (let r = 0; r < d; r++) for (let c = 0; c < w; c++) base[r * w + c] = Math.max(at(r, c), at(r, c + 1), at(r + 1, c), at(r + 1, c + 1));
-    for (const [k, own] of grid.fine?.cells ?? []) base[k] = Math.max(...own);
     this.push(base, w, d);
     while (this.widths.at(-1)! > 1 || this.heights.at(-1)! > 1) {
       const [pw, pd, prev] = [this.widths.at(-1)!, this.heights.at(-1)!, this.levels.at(-1)!];
@@ -77,7 +76,7 @@ export class MaxPyramid {
   /** The highest terrain of cell (`c`, `r`) over the box: bilinear, at a corner of the box clipped to the cell. */
   private clipped(c: number, r: number, box: Rect): number {
     const w = this.widths[0]!;
-    if (this.broken?.has(r * w + c) || this.grid.fine?.cells.has(r * w + c)) return this.levels[0]![r * w + c]!;
+    if (this.broken?.has(r * w + c)) return this.levels[0]![r * w + c]!;
     const g = this.grid;
     const [xa, za] = [g.originX + c * g.cell, g.originZ + r * g.cell];
     // Off the grid's edge the terrain is its edge's (clamped): the box clipped to the cell reads it there.

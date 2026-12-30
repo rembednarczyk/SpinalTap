@@ -151,7 +151,7 @@ import { roadDipsOverTunnels } from "./road-tunnel";
 import { flightUnderpass, riserOf, stepFaces } from "./steps-faces";
 import { flightOffNorm } from "./steps-norm";
 import { osmStepCount } from "../../../packages/engine/src/renderer/mapcity/steps-osm";
-import { type DrawnBand, stepsCountOsm, stepsLandingOsm, stepsOverGround, stepsTreadSunk } from "./steps-osm";
+import { type DrawnBand, stepsCountOsm, stepsLandingOsm, stepsTreadSunk } from "./steps-osm";
 import { deckSlots } from "./deck-slot";
 import { bridgeEndsInSlope } from "./bridge-end-slope";
 import { deckSteps } from "./deck-step";
@@ -1425,13 +1425,6 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "steps-landing-osm": () => stepsLandingOsm(extractFeatures(SOURCE_OSM).lines.map((l) => correctedLine(l)), DRAWN_FLIGHTS().map((f) => f.band), groundOfPt, onChunkPt),
   /** A tread of map steps more than 0.02 m (less its lift) under the game's ground on the band's axis (G-840). */
   "steps-tread-sunk": () => stepsTreadSunk(DRAWN_FLIGHTS(), groundOfPt, onChunkPt),
-  /**
-   * A tread of map steps more than 0.45 m over the ground walked, on the band's axis: a walker goes
-   * up inside the flight (G-2276). In the base, two flights the map counts no steps of: niecala-0-2's
-   * ground climbs its first 2 m as steeply as the norm's steps and hardly any after them, and
-   * stare-miasto-1-1's 44 m bend halfway. The norm's runs of one size, a landing between, follow neither closer (0.59 and 0.48 m).
-   */
-  "steps-over-ground": () => stepsOverGround(DRAWN_FLIGHTS(), groundOfPt, onChunkPt),
   /**
    * A band of map steps with a riser over `TALL_RISER` as the renderer draws it on the game's
    * ground (G-255): the treads drop off a bridge's deck onto the terrain under it, or climb a

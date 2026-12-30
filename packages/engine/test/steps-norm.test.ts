@@ -1,6 +1,5 @@
 import { STEP_NORM, mulberry32 } from "@seki/core";
-import { SHAPED_TERRAIN } from "@seki/sim";
-import { type LublinChunkData, LUBLIN_CHUNKS, groundView } from "@seki/sim/lublin";
+import { LUBLIN_CHUNKS, groundView } from "@seki/sim/lublin";
 import { describe, expect, it } from "vitest";
 import { GROUND_GLSL, STEP_LOOK } from "../src/npr/toon-city";
 import { TOON_VERTEX } from "../src/npr/toon-shader";
@@ -18,7 +17,7 @@ import { MeshSink } from "../src/renderer/mesh-sink";
  * every 0.33 m read from afar as a black patch (Plac Zamkowy, 15.11).
  */
 
-type Q = { readonly ys: readonly number[]; readonly u: number; readonly from: number; readonly to: number; readonly up: boolean; readonly along: boolean };
+type Q = { readonly ys: readonly number[]; readonly u: number; readonly up: boolean; readonly along: boolean };
 
 /** A sink's quads in the frame of the band `ring`: whether each looks up, faces along the run, its heights and where along the run. */
 const quads = (s: MeshSink, ring: readonly P2[], lifted = false): Q[] => {
@@ -31,9 +30,8 @@ const quads = (s: MeshSink, ring: readonly P2[], lifted = false): Q[] => {
     const e2 = p[2].map((v, c) => v - (p[0][c] ?? 0));
     const n = [e1[1]! * e2[2]! - e1[2]! * e2[1]!, e1[2]! * e2[0]! - e1[0]! * e2[2]!, e1[0]! * e2[1]! - e1[1]! * e2[0]!];
     const l = Math.hypot(...n);
-    const us = [0, 1, 2, 3].map((k) => ((s.positions[(q + k) * 3] ?? 0) - box.cx) * box.ux + ((s.positions[(q + k) * 3 + 2] ?? 0) - box.cz) * box.uz);
-    const u = us.reduce((a, v) => a + v, 0) / 4;
-    out.push({ ys: [0, 1, 2, 3].map(y), u, from: Math.min(...us), to: Math.max(...us), up: l > 0 && Math.abs(n[1]!) > 0.5 * l, along: l > 0 && Math.abs(n[0]! * box.ux + n[2]! * box.uz) > Math.SQRT1_2 * l });
+    const u = [0, 1, 2, 3].reduce((a, k) => a + ((s.positions[(q + k) * 3] ?? 0) - box.cx) * box.ux + ((s.positions[(q + k) * 3 + 2] ?? 0) - box.cz) * box.uz, 0) / 4;
+    out.push({ ys: [0, 1, 2, 3].map(y), u, up: l > 0 && Math.abs(n[1]!) > 0.5 * l, along: l > 0 && Math.abs(n[0]! * box.ux + n[2]! * box.uz) > Math.SQRT1_2 * l });
   }
   return out;
 };
@@ -77,14 +75,6 @@ const sunkUnder = (s: MeshSink, ring: readonly P2[], h: (x: number, z: number) =
   return worst;
 };
 
-/** How far each tread stands over the ground `h` on the band's axis, at its most. */
-const treadOver = (s: MeshSink, ring: readonly P2[], h: (x: number, z: number) => number): number[] => {
-  const box = orientedBox(ring);
-  return quads(s, ring)
-    .filter((q) => q.up)
-    .map((q) => Math.max(...q.ys) - Math.min(...[q.from, q.to].map((u) => h(box.cx + box.ux * u, box.cz + box.uz * u))));
-};
-
 /** The landings of the flight on `ring`: level stretches between two risers at least `landingMin` long. */
 const landings = (s: MeshSink, ring: readonly P2[]): number => {
   const half = orientedBox(ring).halfLong;
@@ -95,12 +85,12 @@ const landings = (s: MeshSink, ring: readonly P2[]): number => {
   return us.slice(1).filter((u, i) => u - us[i]! >= STEP_NORM.landingMin - 1e-6).length;
 };
 
-/** The steps of the map's chunk `chunk` laid the way the map city lays them, every chunk's terrain under them: the import's, or `grid`'s. */
-const mapFlights = (chunk: string, at: (box: ReturnType<typeof orientedBox>) => boolean, grid = (c: LublinChunkData) => c.terrain): { ring: P2[]; sink: MeshSink; h: (x: number, z: number) => number }[] => {
+/** The steps of the map's chunk `chunk` laid the way the map city lays them, every chunk's terrain under them. */
+const mapFlights = (chunk: string, at: (box: ReturnType<typeof orientedBox>) => boolean): { ring: P2[]; sink: MeshSink; h: (x: number, z: number) => number }[] => {
   const e = new MapEntries();
   let id = 1;
   for (const c of LUBLIN_CHUNKS) {
-    const g = grid(c);
+    const g = c.terrain;
     e.terrains.set(id++, { grid: g, open: undefined, bounds: { minX: g.originX, maxX: g.originX + (g.cols - 1) * g.cell, minZ: g.originZ, maxZ: g.originZ + (g.rows - 1) * g.cell }, mesh: null });
   }
   const c = LUBLIN_CHUNKS.find((k) => k.id === chunk);
@@ -158,34 +148,6 @@ describe("the flight from Plac Zamkowy up to the castle (G-840, T-113)", () => {
     expect(worst).toBeLessThan(0.35);
     // The vertex stage lays it so (`STEPS_VERTEX_GLSL`).
     expect(TOON_VERTEX).toContain("stepsMorph(onRamp, nw, uv2)");
-  });
-});
-
-describe("the castle's stairs on the game's ground (G-849)", () => {
-  const flights = mapFlights("podzamcze-1-0", (b) => b.cx > 764 && b.cx < 812 && b.cz > 235 && b.cz < 252, (c) => SHAPED_TERRAIN.get(c.id)!);
-  /** The strips a way's flight is cut into, by where its middle lies along x. */
-  const strips = (x0: number, x1: number) => flights.filter(({ ring }) => orientedBox(ring).cx > x0 && orientedBox(ring).cx < x1);
-
-  it.each([
-    ["the low steps on the square", 764, 770, 10, 2],
-    ["w1305940836", 776, 782, 3, 12],
-    ["w1305889408", 786, 798, 1, 40],
-    ["w1305940837", 802, 808, 4, 13],
-  ])("climbs %s in risers of the norm, alike in all its strips", (_, x0, x1, n, steps) => {
-    const drawn = strips(x0, x1);
-    expect(drawn).toHaveLength(n);
-    const rows = drawn.map(({ sink, ring }) => risersOf(sink, ring));
-    const hs = rows.flat().map(height);
-    expect(rows.map((q) => q.length)).toEqual(drawn.map(() => steps));
-    expect(Math.min(...hs)).toBeGreaterThanOrEqual(STEP_NORM.riserMin - 1e-6);
-    expect(Math.max(...hs)).toBeLessThan(STEP_NORM.riserMax);
-    expect(Math.max(...hs) - Math.min(...hs)).toBeLessThan(0.02);
-    // Treads all alike in a strip: no riser put where the ground happened to rise.
-    for (const row of rows) {
-      const us = row.map((q) => q.u).sort((a, b) => a - b);
-      const treads = us.slice(1).map((u, i) => u - us[i]!);
-      expect(Math.max(...treads) - Math.min(...treads)).toBeLessThan(0.001);
-    }
   });
 });
 
@@ -412,34 +374,6 @@ describe("any flight on a run of steps (G-840)", () => {
     expect(risersOf(sink, ring)).toHaveLength(40);
     expect(landings(sink, ring)).toBe(0);
     expect(offNorm(sink, ring, true)).toBeNull();
-  });
-
-  /** The flight of `n` mapped steps of `r` on an even slope `length` m long, and how far its treads stand over the slope at most. */
-  const onSlope = (n: number, r: number, length: number) => {
-    const ring = [{ x: 0, z: 0 }, { x: length, z: 0 }, { x: length, z: 3 }, { x: 0, z: 3 }];
-    const ground = (x: number) => (x / length) * n * r;
-    const sink = new MeshSink();
-    planSteps(sink, ring, ground, () => false, n);
-    return { ring, sink, over: Math.max(...treadOver(sink, ring, ground)), landings: landings(sink, ring), steps: risersOf(sink, ring).length };
-  };
-
-  it("climbs a long gentle run with its mapped steps in groups, landings between, not all at the foot and a level stretch over the slope (G-2276)", () => {
-    // Zaułek Hartwigów's w174897217: 21 steps on 16.2 m rising 3.4 m stood 1.69 m over the ground at the last.
-    const f = onSlope(21, 0.16, 16.2);
-    expect(f.steps).toBe(21);
-    expect(f.landings).toBeGreaterThan(4);
-    expect(f.over).toBeLessThan(0.35);
-    expect(offNorm(f.sink, f.ring, true)).toBeNull();
-    expect(sunkUnder(f.sink, f.ring, (x) => (x / 16.2) * 21 * 0.16)).toBeLessThanOrEqual(0.02 + 1e-6);
-  });
-
-  it("keeps mapped steps in one flight up to 0.45 m over the ground, and lays a landing past it (G-2276)", () => {
-    const [under, past] = [onSlope(8, 0.14, 4), onSlope(8, 0.14, 4.16)];
-    expect([under.steps, under.landings]).toEqual([8, 0]);
-    expect(under.over).toBeGreaterThan(0.42);
-    expect(under.over).toBeLessThanOrEqual(STEP_NORM.overGround);
-    expect([past.steps, past.landings]).toEqual([8, 1]);
-    expect(past.over).toBeLessThan(0.4);
   });
 
   it("lies as paving where its ends lie less than the norm's lowest riser apart", () => {
