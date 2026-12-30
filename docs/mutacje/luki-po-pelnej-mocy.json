@@ -1,0 +1,225 @@
+{
+ "opis": "G-2270, G-2266, G-2264, G-2258, G-2159: mutacje z wpisów, które na main z 29.12 przechodziły (i druga strona ich progów), padają w dopisanych testach",
+ "mutacje": [
+  {
+   "nazwa": "G-2266 skok bez osi x",
+   "plik": "packages/sim/src/presentation/arrivals.ts",
+   "tekst": "Math.hypot(at.x - was.x, at.z - was.z) > ARRIVALS_JUMP",
+   "zamiana": "Math.abs(at.z - was.z) > ARRIVALS_JUMP",
+   "testy": [
+    "packages/sim/test/arrivals.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2264 torba bez miejsca blasku",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "[light(glow, prop.glowing, [at])]",
+   "zamiana": "[light(glow, prop.glowing, [])]",
+   "testy": [
+    "packages/engine/test/prop-glow.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2264 szyld sądzony w miejscu zawieszenia",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "[light(glow, prop.glowing, [glowCentre(prop, at)])]",
+   "zamiana": "[light(glow, prop.glowing, [at])]",
+   "testy": [
+    "packages/engine/test/prop-glow.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2270 skok dopiero od 90 m",
+   "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "tekst": "EYE_JUMP = 30;",
+   "zamiana": "EYE_JUMP = 90;",
+   "testy": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2270 neony lokali poza Alchemią",
+   "plik": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+   "tekst": ", ...own(venueSigns));",
+   "zamiana": ");",
+   "testy": [
+    "packages/engine/test/alchemia-front-rooms.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2270 dach bez nawierzchni",
+   "plik": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+   "tekst": "p2Outside, roofPaving)",
+   "zamiana": "p2Outside)",
+   "testy": [
+    "packages/engine/test/alchemia.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2258 cegła czerwonego domu bez przyciemnienia nocą",
+   "plik": "packages/engine/src/npr/wall-wear.ts",
+   "tekst": "mix(wearKiln, wearEmber.a, ember) * seen",
+   "zamiana": "wearKiln * seen",
+   "testy": [
+    "packages/engine/test/wall-town.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2258 odległość od dzielnicy z ostatniego kafla",
+   "plik": "packages/sim/src/content/lublin/wall-state.ts",
+   "tekst": "Math.min(off.get(district) ?? STATE_EASE, d)",
+   "zamiana": "d",
+   "testy": [
+    "packages/sim/test/lublin-wall-state.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2258 stan z pierwszego rogu domu",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": "const c = centroid(b.ring);",
+   "zamiana": "const c = b.ring[0]!;",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2258 piętra bez zapasu",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": "f.storey + 0.05)",
+   "zamiana": "f.storey)",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2258 kolor ściany z mapy pominięty",
+   "plik": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+   "tekst": ", ...(b.mapped?.wallColour ? { colour: b.mapped.wallColour } : {})",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2159 przechodzień wolniej wraca na trasę",
+   "plik": "packages/sim/src/systems/ai/crowd-walk.ts",
+   "tekst": "const HURRY = 1.6;",
+   "zamiana": "const HURRY = 1.2;",
+   "testy": [
+    "packages/sim/test/crowd.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2159 do baru o 23:30",
+   "plik": "packages/sim/src/content/contract-plans.ts",
+   "tekst": "DRINKER_FROM = 22 * 60;",
+   "zamiana": "DRINKER_FROM = 23 * 60 + 30;",
+   "testy": [
+    "packages/sim/test/contract-variation.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2159 doganianie planu dnia 1,39 m/s",
+   "plik": "packages/sim/src/systems/ai/civilian-ai-system.ts",
+   "tekst": "CIVILIAN_SCHEDULE_SPEED = 1.6;",
+   "zamiana": "CIVILIAN_SCHEDULE_SPEED = 1.39;",
+   "testy": [
+    "packages/sim/test/w5-street-life.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2159 cel idzie do baru 1,2 m/s",
+   "plik": "packages/sim/src/content/contract-plans.ts",
+   "tekst": "    speed: 1.6,",
+   "zamiana": "    speed: 1.2,",
+   "testy": [
+    "packages/sim/test/contract-variation.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2270 skok już od 15 m",
+   "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "tekst": "EYE_JUMP = 30;",
+   "zamiana": "EYE_JUMP = 15;",
+   "testy": [
+    "packages/engine/test/alchemia-build.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2258 zapas piętra 0,02",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": "f.storey + 0.05)",
+   "zamiana": "f.storey + 0.02)",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2258 zapas piętra 0,15",
+   "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "tekst": "f.storey + 0.05)",
+   "zamiana": "f.storey + 0.15)",
+   "testy": [
+    "packages/engine/test/town-walls.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2159 przechodzień goni trzy razy szybciej",
+   "plik": "packages/sim/src/systems/ai/crowd-walk.ts",
+   "tekst": "const HURRY = 1.6;",
+   "zamiana": "const HURRY = 4.8;",
+   "testy": [
+    "packages/sim/test/crowd.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2159 do baru o 21:30",
+   "plik": "packages/sim/src/content/contract-plans.ts",
+   "tekst": "DRINKER_FROM = 22 * 60;",
+   "zamiana": "DRINKER_FROM = 21 * 60 + 30;",
+   "testy": [
+    "packages/sim/test/contract-variation.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2159 cel idzie do baru 2,4 m/s",
+   "plik": "packages/sim/src/content/contract-plans.ts",
+   "tekst": "    speed: 1.6,",
+   "zamiana": "    speed: 2.4,",
+   "testy": [
+    "packages/sim/test/contract-variation.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2159 doganianie planu dnia 2,4 m/s",
+   "plik": "packages/sim/src/systems/ai/civilian-ai-system.ts",
+   "tekst": "CIVILIAN_SCHEDULE_SPEED = 1.6;",
+   "zamiana": "CIVILIAN_SCHEDULE_SPEED = 2.4;",
+   "testy": [
+    "packages/sim/test/w5-street-life.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  }
+ ]
+}
