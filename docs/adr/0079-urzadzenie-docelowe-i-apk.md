@@ -14,7 +14,7 @@ Budżet wydajności dla urządzenia docelowego (target hardware / minimum spec),
 ## Decyzja
 1. **Urządzenie odniesienia:** mocny telefon z Androidem klasy Xiaomi 15T Pro (flagowy SoC z 2025 r.), jakość High. Słabsze telefony dostają jakość `low` i scenę `phone-low`.
 2. **Progi docelowe:**
-   - wierzchołki całego miasta w pamięci: do 2,5 mln (było 1 mln);
+   - wierzchołki całego miasta w pamięci: do 3 mln (użytkownik 30.12; 12.11: 2,5 mln, wcześniej 1 mln). Liczone z najcięższego zmierzonego miejsca (400; −40) z elewacjami 2077: 2 689 354. Z Placu Litewskiego, skąd test liczył do 30.12, bez elewacji: 2 480 902. Pamięci na telefonie nie zmierzono;
    - wywołania rysowania i aktywne siatki każdej sceny: +40% wobec budżetów z 12.11 (np. `reference` 199 / 85 → 279 / 119, `krakowskie-tpp` 386 / 165 → 541 / 231), zaokrąglone w górę;
    - `phone-low` bez zmian (239 / 151), bo pilnuje słabszych telefonów; sufit trójkątów podniesiony później decyzjami użytkownika (tabela wartości niżej).
    Zmiana jest decyzją o urządzeniu, nie wyjątkiem dla jednej zmiany, więc reguła „podniesienie limitu nie jest poprawką” obowiązuje dalej wobec nowych progów.
@@ -55,7 +55,7 @@ Budżet wydajności dla urządzenia docelowego (target hardware / minimum spec),
 | Czas klatki, mediana i p95 | do 33 ms i do 50 ms | robocze liczby przyjęte 22.12, bez pomiaru |
 | Spadek po 10 minutach | do 20% | j.w. |
 | Start gry | do 10 s | j.w. |
-| Wierzchołki miasta | do 2,5 mln | pkt 2 decyzji |
+| Wierzchołki miasta | do 3 mln | użytkownik 30.12, pkt 2 decyzji |
 | `reference` (wywołania / siatki) | 279 / 119 | `tools/perf-budgets.json` |
 | `krakowskie-tpp`, `rynek-tpp`, `alchemia-tpp` | 541 / 231, 335 / 131, 380 / 146 | j.w. |
 | `phone-low` | 239 / 151, 1,47 mln trójkątów | j.w.; sufit 1,2 → 1,4 (20.11) → 1,47 mln (17.12, decyzje użytkownika) |
