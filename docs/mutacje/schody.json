@@ -125,10 +125,21 @@
       ]
     },
     {
+      "nazwa": "szczyt jak dawniej, 0,3 m wyżej",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "top: -9.32",
+      "zamiana": "top: -9.05",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
       "nazwa": "szczyt niżej",
       "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
-      "tekst": "top: -9.05",
-      "zamiana": "top: -9.5",
+      "tekst": "top: -9.32",
+      "zamiana": "top: -9.6",
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/castle-stairs.test.ts",
@@ -138,8 +149,8 @@
     {
       "nazwa": "szczyt poziomy za krótko",
       "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
-      "tekst": "const TOP_LEVEL = 7.4",
-      "zamiana": "const TOP_LEVEL = 3.7",
+      "tekst": "const TOP_LEVEL = 3",
+      "zamiana": "const TOP_LEVEL = 1.5",
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/castle-stairs.test.ts",
@@ -149,8 +160,63 @@
     {
       "nazwa": "szczyt poziomy za daleko",
       "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
-      "tekst": "const TOP_LEVEL = 7.4",
-      "zamiana": "const TOP_LEVEL = 14.8",
+      "tekst": "const TOP_LEVEL = 3",
+      "zamiana": "const TOP_LEVEL = 9",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "dojście do NMT za krótkie",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "past: 7.4",
+      "zamiana": "past: 3.7",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "dojście do NMT za długie",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "past: 7.4",
+      "zamiana": "past: 22.2",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "dojście kończy się nad NMT",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "y: -9.14",
+      "zamiana": "y: -8.94",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "dojście kończy się pod NMT",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "y: -9.14",
+      "zamiana": "y: -9.32",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "szczyt bez dojścia do NMT",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "  topGrade(FLIGHTS[FLIGHTS.length - 1]!),\n",
+      "zamiana": "",
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/castle-stairs.test.ts",
@@ -160,7 +226,7 @@
     {
       "nazwa": "niskie stopnie bez przedłużenia",
       "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
-      "tekst": "level: [-0.35, -0.9]",
+      "tekst": "level: [-0.5, -0.3]",
       "zamiana": "level: [0, 0]",
       "oczekiwanie": "pada",
       "testy": [
@@ -169,10 +235,10 @@
       ]
     },
     {
-      "nazwa": "bieg 2 bez wyrównania końców",
+      "nazwa": "niskie stopnie z rampą na placu",
       "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
-      "tekst": "level: [0.3, 0.3]",
-      "zamiana": "level: [-0.9, -0.9]",
+      "tekst": "level: [-0.5, -0.3]",
+      "zamiana": "level: [-0.35, -0.9]",
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/castle-stairs.test.ts",
@@ -180,10 +246,74 @@
       ]
     },
     {
-      "nazwa": "bieg 4 bez przedłużenia",
+      "nazwa": "bieg 4 z rampą na podeście",
       "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
-      "tekst": "level: [0.3, -0.7]",
-      "zamiana": "level: [0.2, 0.2]",
+      "tekst": "level: [0.2, 0.1]",
+      "zamiana": "level: [0.2, -0.7]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bieg 4 zaczyna się na podeście",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "level: [0.2, 0.1]",
+      "zamiana": "level: [-0.6, 0.1]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "komórki schodów dwa razy grubsze",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "CASTLE_CELL = 0.625",
+      "zamiana": "CASTLE_CELL = 1.25",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "komórki schodów dwa razy drobniejsze",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "CASTLE_CELL = 0.625",
+      "zamiana": "CASTLE_CELL = 0.3125",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: linia załamania szukana w innej komórce",
+      "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+      "tekst": "(cutAt(h, x, z) ? surface(x, z) : drapeY(surface",
+      "zamiana": "(cutAt(h, 0, z) ? surface(x, z) : drapeY(surface",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts"
+      ]
+    },
+    {
+      "nazwa": "drobne komórki liczone przy każdym odczycie",
+      "plik": "packages/engine/src/renderer/mapcity/terrain-index.ts",
+      "tekst": "if (this.finer === undefined) this.finer",
+      "zamiana": "if (true) this.finer",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bieg 2 bez wyrównania końców",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "level: [0.3, 0.3]",
+      "zamiana": "level: [-0.9, -0.9]",
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/castle-stairs.test.ts",

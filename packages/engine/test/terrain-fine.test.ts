@@ -122,6 +122,15 @@ describe("the paving laid over the terrain's cells with finer heights (G-849)", 
     }
   });
 
+  it("is read on the ground itself in the cell a breakline crosses, on the drape's triangles in the others (G-971)", () => {
+    // A bowl: the triangles run over it between the drape's corners.
+    const bowl = (x: number, z: number) => (x - 5) ** 2 + (z - 5) ** 2;
+    const h = Object.assign(bowl, { breaks: { cell: DRAPE_GRID, at: (i: number, k: number) => (i === 2 && k === 1 ? [[]] : undefined) } }) as unknown as Parameters<typeof drapeHeightAt>[2];
+    const over = (x: number, z: number) => drapeHeightAt(lawn, triangulate(lawn), h, 0, x, z)! - bowl(x, z);
+    expect(over(6.1, 3.4)).toBeCloseTo(0, 9);
+    for (const [x, z] of [[1.1, 3.4], [6.1, 6.1], [3.6, 3.4]] as const) expect(over(x, z), `${x},${z}`).toBeGreaterThan(1);
+  });
+
   it("keeps a road's line over the terrain drawn, across a raised cell", () => {
     const e = entriesOn([g], []);
     const line = [{ x: 0.5, z: 3.75 }, { x: 9.5, z: 3.75 }];
@@ -139,6 +148,8 @@ describe("the paving laid over the terrain's cells with finer heights (G-849)", 
     expect(e.terrains.fine()).toBeNull();
     e.terrains.set(1, { grid: g, open: undefined, bounds: boundsOfGrid(g), mesh: null });
     expect(e.terrains.fine()!.at(1, 1)).toBe(2);
+    // Kept between two reads: a drape asks for it every piece of ground.
+    expect(e.terrains.fine()).toBe(e.terrains.fine());
     e.terrains.delete(1);
     expect(e.terrains.fine()).toBeNull();
     e.terrains.set(1, { grid: g, open: undefined, bounds: boundsOfGrid(g), mesh: null });
