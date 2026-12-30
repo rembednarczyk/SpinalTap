@@ -14,7 +14,7 @@ SIZE = 1024
 METAL, LIGHT, SHADE, INK, GLASS = '#77777f', '#95959e', '#55555e', '#232329', '#3b3b44'
 # (|x|, height, radius)
 NAPE = ((.0215, 1.386, .0112), (.0170, 1.3595, .0088), (.0285, 1.3345, .0102))
-NAPE_SHADE = np.array([.16, .25, .20])
+NAPE_SHADE = np.array([.18, .255, .24])
 SIDE = (.0375, 1.3425, .0078)
 THROAT = ([1.3570, 1.3470, 1.3360, 1.3250, 1.3140, 1.3030, 1.2930, 1.2840], [.0320, .0305, .0260, .0215, .0175, .0145, .0125, .0100])
 # Two hexagonal plates one over the other: (heights, half widths), the corners cut at 45 degrees; the lower is 1.4 times as wide.
@@ -209,7 +209,7 @@ def made(figure):
             head.append(sheets.Sheet(np.array(row), strip, 'listwa', 2.0))
         # The head's skin behind the ear: the old file left it open under the hair.
         rows = [[[sign * x, y, z] for x, z in zip(np.linspace(a, b, 5) - .004, np.linspace(-.022, .040, 5))] for y, a, b in ((1.480, .080, .080), (1.460, .077, .077), (1.440, .070, .073), (1.420, .063, .066), (1.402, .055, .046), (1.390, .046, .030))]
-        head.append(sheets.Sheet(np.array(rows), lambda a, b, s, t: np.broadcast_to(np.array(SKIN) * HAIR_SHADE, (*a.shape, 3)).copy(), 'skron', .3))
+        head.append(sheets.Sheet(np.array(rows), lambda a, b, s, t: np.broadcast_to(np.array(SKIN) * HAIR_SHADE * .80, (*a.shape, 3)).copy(), 'skron', .3))
     stem.append(sheets.Sheet(shield(neck, axis, THROAT, False, [.0065, .0055, .0040, -.001]), throat, 'krtan', 1.3))
     cape = sheets.Sheet(nape_skirt(neck, axis), lambda a, b, s, t: np.array(SKIN) * (1 - NAPE_SHADE * ((.34 - np.abs(s - .5)) / .08).clip(0, 1)[..., None]), 'kark', .3)
     under = Part(np.concatenate([neck.p, cape.p.reshape(-1, 3)]), None, None, None, None, np.concatenate([neck.t, cape.triangles() + len(neck.p)]))

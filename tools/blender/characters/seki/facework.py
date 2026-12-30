@@ -12,7 +12,7 @@ IRIS, IRIS_AT = .0096, np.array([.0388, 1.4515])
 BROW = ([.010, .016, .030, .046, .060, .070, .078], [1.4588, 1.4604, 1.4646, 1.4692, 1.4722, 1.4716, 1.4690])
 BROW_THICK = ([.010, .015, .020, .034, .050, .064, .070], [.0002, .0015, .0022, .0024, .0019, .0008, .0001])
 SKIN = 245., 207., 184.  # one colour for the nape and the hands
-FACE = 255., 228., 204.  # the face and the throat, lighter: the player sees them in the shade, and there they turned grey
+FACE = 255., 224., 203.  # the face and the throat, lighter: the player sees them in the shade, and there they turned grey
 SHADOW = .90, .80, .77  # painted shade under the cheekbone and the nose
 CORNER = np.array([.0185, 1.3857]), .0015  # the mouth's corners go down by this
 PAINTED = np.array([248, 224, 208])  # the old file's
@@ -114,10 +114,13 @@ def painted(figure):
             shade = soft(near(((.0680, 1.4180), (.0585, 1.4020), (.0490, 1.3850), (.0380, 1.3740)), .0085), 0, .75) * soft(x, .034, .052)
             shade = np.maximum(shade, soft(1 - np.hypot(x / .0095, (y - 1.4020) / .0030), 0, .45)) * front
             c.lay(front, c.colour[front] * (1 - (1 - np.array(SHADOW)) * shade[front, None]))
+            # The hair's shade on the temple and the ear, seen from behind between the lock and the mane.
+            deep = soft(c.p[:, 2], -.030, -.004) * soft(x, .045, .058)
+            c.lay(deep > 0, c.colour[deep > 0] * (1 - (1 - np.array(HAIR_SHADE) * .92) * deep[deep > 0, None]))
             c.lay(front & line(x, y, ((.0468, 1.4062), (.0452, 1.3950), (.0432, 1.3830)), .0008), rgb('#7d5c52'))  # the thin seam down to the jaw
         else:
             bare = (c.p[:, 1] > 1.24) & (np.abs(c.p[:, 0]) < .2)
-            ahead = (1 - soft(c.p[bare, 2], -.010, .018))[:, None]
+            ahead = (1 - soft(c.p[bare, 2], -.010, .018))[:, None] * soft(c.p[bare, 1], 1.345, 1.385)[:, None]
             c.lay(bare, np.array(SKIN) * (1 - ahead) + np.array(FACE) * ahead)  # the old file had a red shade painted on the neck
             c.lay(bare & (c.p[:, 1] > 1.40) & (c.p[:, 2] > .024), np.array(SKIN) * HAIR_SHADE)
         c.done()
