@@ -11,7 +11,7 @@
 **Dowód**
 - `pnpm dowod` osobno dla obu glitchy: pada bez zmiany, przechodzi z nią.
 - Złote ślady ruchu i policji bez zmian. Z bazy `steps-riser-norm` schodzi 7 wpisów.
-- Nowa kontrola skanu `steps-over-ground`: w bazie 2 biegi bez liczby stopni w OSM (0,58 i 0,48 m).
+- Nowa kontrola skanu `steps-over-ground`: w bazie 2 biegi bez liczby stopni w OSM (ok. 0,6 i 0,5 m).
 - Zdjęcia przed i po: przebieg 52659573677.
 
 **Do decyzji: jeden czerwony test**
