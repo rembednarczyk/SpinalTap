@@ -11,14 +11,12 @@ export const DOOR_PANES = {
   /** The colour's alpha on such a pane: over the dressing's glass, under the superstructures' (`SUPER_MARK`). */
   mark: 0.765,
   slack: 0.01,
-  /** In the colour's blue: the front whose light it has, and so many times the front whose room. */
-  fronts: 16,
   /** The arms of the vision's clinic, one hung behind each leaf: how far off the door's middle and how far in, their top on the wall, how much of the room's light is left on them (m). */
   arm: { off: 0.35, deep: 0.3, top: 1.28, tone: 0.3 },
 } as const;
 
-/** What a pane tells: `zero`, the wall's metre where the world's along it is nought; how far behind the wall's face the glass is (m); its two fronts. */
-export const doorPaneColor = (zero: number, behind: number, light: number, room: number): readonly [number, number, number, number] => [zero, behind, light + DOOR_PANES.fronts * room, DOOR_PANES.mark];
+/** What a pane tells: `zero`, the wall's metre where the world's along it is nought; how far behind the wall's face the glass is (m); which of the wall's fronts it stands in. */
+export const doorPaneColor = (zero: number, behind: number, front: number): readonly [number, number, number, number] => [zero, behind, front, DOOR_PANES.mark];
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
 const [D, A, R] = [DOOR_PANES, DOOR_PANES.arm, ROOM_LOOK];
@@ -55,8 +53,7 @@ vec4 doorGlass(float off, float y, vec2 meta, vec4 told, vec3 at, vec3 n, vec3 v
   facadeDecode(meta, storey, bay, style, shop, seed);
   float ground = storey * 1.25;
   float wide = fract(seed * 3.1) <= 0.5 ? bay * 2.0 : bay;
-  float room2 = floor(told.b / ${f(D.fronts)} + 0.01);
-  float c = floor(told.b - ${f(D.fronts)} * room2 + 0.5);
+  float c = floor(told.b + 0.5);
 ${shopLine("  float h = hash(vec2(c, seed * 53.0));", "night")}
   vec3 light = ${SHOP_LIGHT};
   float lit = 0.5 + 0.5 * night;
@@ -70,13 +67,13 @@ ${shopLine("  float h = hash(vec2(c, seed * 53.0));", "night")}
     vec2 s = vec2(-dot(v, along), -v.y) / facing;
     float px = max(dist * 0.0014 / mix(1.0, facing, ${f(R.slant)}), 0.0015);
     // The room begins at the plane of the windows' panes, so far behind this one; past the partition its end is seen.
-    vec2 from = vec2(told.r + dot(along, at) - room2 * wide, y) + s * (${f(R.reveal[1])} - told.g);
+    vec2 from = vec2(told.r + dot(along, at) - c * wide, y) + s * (${f(R.reveal[1])} - told.g);
     from.x = clamp(from.x, 0.002, wide - 0.002);
     float bin = floor(seed * 256.0);
-    vec3 seen = shopRoom(from, s, vec2(wide, ground), vec4(0.0, -9.0, wide, ground), light, bin + room2 * 17.0, shopKind(bin), px, dist);
+    vec3 seen = shopRoom(from, s, vec2(wide, ground), vec4(0.0, -9.0, wide, ground), light, bin + c * 17.0, shopKind(bin), px, dist);
     vec2 a = vec2(off, y) + s * ${f(A.deep)};
     seen = mix(seen, dusk(light, ${f(A.tone)}), hungArm(vec2(abs(a.x) - ${f(A.off)}, a.y - ${f(A.top)}), px * (1.0 + ${f(A.deep)} / dist)));
-    vec3 mirror = paneSky(vec2(from.x, y), reflect(-v, n), bin + room2, px, 1.0 - night, 1.0);
+    vec3 mirror = paneSky(vec2(from.x, y), reflect(-v, n), bin + c, px, 1.0 - night, 1.0);
     col = mix(col, glazed(seen, mirror, pow(1.0 - facing, 3.0), 0.0, lit * lit, 1.0 - night), show);
   }
 #endif

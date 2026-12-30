@@ -238,6 +238,8 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
       // Gilding keeps its own hue under the neons, as the brick does.
       wearBare = 1.0;
       wearBrick = albedo;
+      // The neons bring all of it to one light: what is to be darker by night says by how much.
+      wearKiln = 1.0 - bay;
       return wearLight(vec3(${f(W.gilt[0])}) * mix(1.0, ${f(W.gilt[1])}, night), power, night) * albedo;
     }
     if (more > ${f(INSERT_MARK.teeth - 0.5)}) {

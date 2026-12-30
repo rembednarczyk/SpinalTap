@@ -13,10 +13,10 @@ export const LATTICE = {
   share: 0.081,
   /** How high the sheet is, its rails with it (m). */
   high: 1.15,
-  /** The rail round it, how far in from the edge the thread in it lies, for the ink takes the edge itself, and that thread along its top, the only one: a front has a fiftieth of its face to light (m). */
+  /** The rail round it, how far in from the edge the thread in it lies, and that thread along its top, the only one: a front has a fiftieth of its face to light (m). The ink of its upper edge is drawn on the comb's rail right behind (`combLayout`): on the sheet it took the thread. */
   rail: 0.1,
   core: 0.055,
-  line: 0.046,
+  line: 0.055,
   /** The lacquer's light by night and by day, of the thread's, as the screen has it: half of its luminance; and how much of the paler hue is in it, the vision's icy one; the ground's hue by day, and by night how much of the light is on it and how little of the street's own: the lamps made it as light as the ribs. */
   lacquer: [0.86, 0.72],
   pale: 0.6,

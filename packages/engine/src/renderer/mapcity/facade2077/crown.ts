@@ -57,7 +57,7 @@ export const combLayout = (e: Edge, c: Crown & { kind: "comb" }) => {
   const netted = (k: number): boolean => c.net !== undefined && k <= c.net;
   return {
     posts: shares.map((s) => COMB.post + 0.06 + (long - 2 * COMB.post - 0.12) * s),
-    rails: Array.from({ length: fields }, (_, k) => netted(k) ? cap - 0.14 : cap - (Math.min(k, fields - 1 - k) % 2 ? 0.42 : 0.1) - COMB.tooth),
+    rails: Array.from({ length: fields }, (_, k) => netted(k) ? cap - 0.02 : cap - (Math.min(k, fields - 1 - k) % 2 ? 0.42 : 0.1) - COMB.tooth),
     curb: e.foot + COMB.curb,
     cap,
     tip,
@@ -81,7 +81,7 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
     const [u0, u1] = [posts[k]! + COMB.post, posts[k + 1]! - COMB.post];
     fr.box("crown-curb", u0, u1, foot, curb, EMBER.out + 0.02, colors.metal, { from: 0, faces: "tk" });
     if (c.net !== undefined && k <= c.net) {
-      fr.box("crown-rail", u0, u1, rail, rail + 0.1, COMB.out + 0.03, colors.light, { from: EMBER.out - 0.02, faces: "tbk" });
+      fr.box("crown-rail", u0, u1, rail, rail + NET.rail, NET.out - NET.gap, colors.light, { from: EMBER.out - 0.02, faces: "tbk" });
       continue;
     }
     const glow = c.soft ? SOFT : EMBER;
@@ -104,8 +104,8 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
   if (sign !== null) cross(e, sign, curb, tip);
 };
 
-/** The net of light all along the clinic's comb, before its posts, the pattern its walls have, drawn by the shader (P3a-3): how far out it hangs and from where over the comb's foot (m). */
-export const NET = { out: 0.415, foot: 0.22 } as const;
+/** The net of light all along the clinic's comb, before its posts, the pattern its walls have, drawn by the shader (P3a-3): how far out it hangs and from where over the comb's foot, and the rail behind its upper edge and over it, as high as the posts' caps: how high, how near behind (m). */
+export const NET = { out: 0.415, foot: 0.22, rail: 0.14, gap: 0.012 } as const;
 /** Half the clinic's cross and half its arm, and half the board it is lit on (m). */
 export const CROSS = { half: 0.51, arm: 0.12, board: 0.63 } as const;
 /** The clinic's sign: a lit cross on a dark board in a frame, on two legs before the fins, as high as the comb's posts let it; the board keeps it off the lights of the towers behind. */

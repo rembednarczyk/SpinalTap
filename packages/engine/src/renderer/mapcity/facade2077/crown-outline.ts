@@ -44,7 +44,7 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }, far: boolean): void => {
   for (const [k, rail] of rails.entries()) {
     if (c.net !== undefined && k <= c.net && !far) {
       block(fr, "crown-rib", posts[k]!, posts[k + 1]!, foot, curb, 0, EMBER.out, colors.metal);
-      fr.box("crown-rail", posts[k]! + COMB.post, posts[k + 1]! - COMB.post, rail, rail + 0.1, EMBER.out, colors.light, { faces: "" });
+      fr.box("crown-rail", posts[k]! + COMB.post, posts[k + 1]! - COMB.post, rail, rail + NET.rail, NET.out - NET.gap, colors.light, { faces: "" });
       continue;
     }
     block(fr, "crown-rib", posts[k]!, posts[k + 1]!, foot, rail + 0.1, 0, EMBER.out, colors.metal);

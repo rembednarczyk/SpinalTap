@@ -55,6 +55,8 @@ export class Front {
   private readonly smooth: Uv;
   /** Gilding: its own colour on whatever house, no stucco on it (`INSERT_MARK.gilt`). */
   readonly gilded: Uv;
+  /** The same with so much of its light by night. */
+  readonly dusky: (k: number) => Uv;
   /** Stucco no rain has run down: what is round or small, which its streaks tore to shreds (`INSERT_MARK.clean`). */
   readonly clean: Uv;
   /** The grooves of sheet metal, for the big plates (`face`'s `paint`). */
@@ -72,6 +74,7 @@ export class Front {
     this.dz = (w.b.z - w.a.z) / w.length;
     this.smooth = trimMeta(f.style.seed);
     this.gilded = [this.smooth[0], this.smooth[1] + WORN_MARK * INSERT_MARK.gilt];
+    this.dusky = (k) => [(1 - k) / 10, this.gilded[1]];
     this.clean = [this.smooth[0], this.smooth[1] + WORN_MARK * INSERT_MARK.clean];
     this.grooved = wallMeta(0, 0, 0, f.style.seed, WALL_DETAIL.metal);
     this.wallMeta = frameWallMeta(f, w);

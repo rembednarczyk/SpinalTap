@@ -2,7 +2,9 @@ import type { Rgba } from "../../mesh-sink";
 import { dimmed } from "./cartouche";
 import { clinicCrest } from "./clinic-crest";
 import { type FrontColors, scaled } from "./family";
-import type { Corner, Front } from "./front";
+import type { FacadeFrame, Wall } from "../facade-frame";
+import type { WallPlate } from "../wall-plates";
+import type { Block, Corner, Front } from "./front";
 import { frieze } from "./inserts";
 import type { Opening } from "./openings";
 import { FRAME_GAP } from "./parts";
@@ -145,6 +147,19 @@ export const portico = (fr: Front, o: Opening, colors: FrontColors, lite: boolea
   fr.taken.hold({ what: "beam", u0: mid - end, u1: mid + end, y0, y1: top, from: 0, to: beam.lip });
   fr.taken.hold({ what: "gable", u0: mid - end, u1: mid + end, y0: top, y1: top + r.rise + 0.32, from: 0, to: 0.62 });
   fr.taken.hold({ what: "crest", u0: mid - end, u1: mid + end, y0: top, y1: top + 0.8, from: 0, to: 0.32 });
+};
+
+/** The building with its old string course left out from end to end of the portal's beams, as round a neon of the game's: it ran on under the right arm alone. */
+export const openCourse = (f: FacadeFrame, built: ReadonlyMap<Wall, readonly Block[]>): FacadeFrame => {
+  const plates = [...built].flatMap(([w, blocks]): WallPlate[] => {
+    const beams = blocks.filter((b) => b.part === "beam");
+    if (beams.length === 0) return [];
+    // In the middle of the course's depth.
+    const at = (u: number) => ({ x: w.a.x + ((w.b.x - w.a.x) * u) / w.length + 0.06 * w.nx, z: w.a.z + ((w.b.z - w.a.z) * u) / w.length + 0.06 * w.nz });
+    const y = f.b.base + Math.max(...beams.map((b) => b.y1));
+    return [{ a: at(Math.min(...beams.map((b) => b.u0))), b: at(Math.max(...beams.map((b) => b.u1))), bottom: y, top: y + PORTAL.arm.rise }];
+  });
+  return plates.length > 0 ? { ...f, b: { ...f.b, plates: [...(f.b.plates ?? []), ...plates] } } : f;
 };
 
 /** The foot of the beam over a door's opening, for whoever asks (m over its top). */

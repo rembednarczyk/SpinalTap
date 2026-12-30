@@ -27,10 +27,9 @@ const [PANE, CROSS] = ["#f04fb6", "#fff4ff"].map((c) => hexColor(c, DRESS_FLAG.l
 
 /**
  * Its wall in the numbers its shop windows are drawn from (`frameWallMeta`): where it begins and how high its ground floor is, its
- * face, its uv2; and which of its fronts the door stands in, and whose light its glass has: the pink one's to its left, as the
- * vision's door, for the front it stands in has a warm one.
+ * face, its uv2; and which of its fronts the door stands in, whose room and light its glass has.
  */
-export const CLINIC_WALL = { x: 317.7, z: -72.5, base: -0.3, meta: [28.31, 9.236328125], room: 1, light: 0 } as const;
+export const CLINIC_WALL = { x: 317.7, z: -72.5, base: -0.3, meta: [28.31, 9.236328125], room: 1 } as const;
 
 /** The heights of its parts over its foot (m): the panel at the foot, the panes of the leaves, the fanlight. */
 const AT = { panel: [0.14, 0.68], pane: [0.8, 1.8], fan: [1.98, 2.5] } as const;
@@ -52,8 +51,8 @@ export const planClinicDoor = (size: { readonly x: number; readonly y: number; r
     const glass = (x0: number, x1: number, y0: number, y1: number): void => {
       if (way > 0) return flat(x0, x1, y0, y1, BAR.pane, PANE);
       const first = s.vertexCount;
-      const { x, z, base, meta, room, light } = CLINIC_WALL;
-      flat(x0, x1, y0, y1, BAR.pane, [...doorPaneColor(-x, at.z - t - BAR.pane - z, light, room)]);
+      const { x, z, base, meta, room } = CLINIC_WALL;
+      flat(x0, x1, y0, y1, BAR.pane, [...doorPaneColor(-x, at.z - t - BAR.pane - z, room)]);
       for (let i = first; i < s.vertexCount; i++) {
         s.uvs[2 * i] = s.positions[3 * i]!;
         s.uvs[2 * i + 1] = s.positions[3 * i + 1]! + at.y - base;

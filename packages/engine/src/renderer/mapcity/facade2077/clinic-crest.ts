@@ -38,13 +38,15 @@ const goat = (fr: Front, u: number, y: number, h: number, foot: number, color: R
   for (const l of GOAT) limb(fr, at(l), foot, color, GOAT_LOOK.high, fr.gilded);
   for (const l of GOAT_GILT) limb(fr, at(l), foot + 0.01 * h, GOLD, GOAT_LOOK.high, fr.gilded);
   const stem = [[-0.3, -0.03], [-0.37, 0.2], [-0.33, 0.42], [-0.38, 0.62], [-0.32, 0.86]] as const;
-  limb(fr, at(stem.map(([x, v]) => [x, v, 0, 0.013])), foot, vine, 0.8, fr.gilded);
+  limb(fr, at(stem.map(([x, v]) => [x, v, 0, 0.013])), foot, vine, 0.8, fr.dusky(DUSKY.vine));
 };
 
 /** The parts of the kit's cartouche in shares of s, half its height: the shield's halves; how wide the skin's edge goes; the shell. */
 export const CLINIC_CREST = { shield: [0.4, 0.52], skin: [0.6, 0.78], shell: { at: 0.7, r: 0.29 } } as const;
-/** Its own pale stone, by the kit's shades: the scrolls and the carving, the skin under them, the shield's field, the vine. It keeps its colour as the gilding does (`INSERT_MARK.gilt`): in the light the neons leave the stucco it was as grey as the wall. */
-const STONES = { carved: hexColor("#d9c8f6"), skin: hexColor("#352c4e"), field: hexColor("#655a8b"), vine: hexColor("#3f4650") } as const;
+/** Its own pale stone, by the kit's shades: the scrolls and the carving, the skin under them, the shield's field, the vine, a grey green: a plain grey took the blue of the sign beside it. It keeps its colour as the gilding does (`INSERT_MARK.gilt`): in the light the neons leave the stucco it was as grey as the wall. */
+const STONES = { carved: hexColor("#d9c8f6"), skin: hexColor("#352c4e"), field: hexColor("#534a72"), vine: hexColor("#40483e") } as const;
+/** How much of the light the neons leave on all of it the shield's field and the vine have, so the goat is read from across the street and no leaf shines. */
+const DUSKY = { field: 0.82, vine: 0.7 } as const;
 const GOLD: Rgba = dimmed(GILT, 0.92);
 
 /** The big C at each side, its back to the shield and its two coils out past the skin, and the little one at each lower corner: a coil's middle and its radius, how wide its band is, how far over the wall's stone it lies (shares of s). */
@@ -65,7 +67,7 @@ const scrolls = (fr: Front, u: number, y: number, s: number, base: number, lite:
     for (const e of [-1, 1]) cushion(fr, u + l * at * s, y + e * up * s, 0.052 * s, 0.052 * s, base + 0.13 * s, 0.06 * s, GOLD, 5, 2, fr.gilded);
     const [lu, ly, o] = [u + l * 0.6 * s, y - 0.02 * s, base + 0.13 * s];
     const tip: Corner = [lu + l * 0.2 * s, ly + 0.03 * s, o - 0.03 * s];
-    for (const [du, dy, k] of [[0.08, 0.1, 1.25], [0.08, -0.08, 0.8]] as const) fr.face([[lu, ly, o], [lu + l * du * s, ly + dy * s, o + 0.03 * s], tip, tip], [0, 0, 1], dimmed(STONES.vine, k), { meta: fr.gilded });
+    for (const [du, dy, k] of [[0.08, 0.1, 1.03], [0.08, -0.08, 0.97]] as const) fr.face([[lu, ly, o], [lu + l * du * s, ly + dy * s, o + 0.03 * s], tip, tip], [0, 0, 1], dimmed(STONES.vine, k), { meta: fr.dusky(DUSKY.vine) });
   }
   if (!lite) for (const [x, v] of [[0.64, -0.12], [0.71, -0.13], [0.67, -0.2]] as const) cushion(fr, u + x * s, y + v * s, 0.05 * s, 0.05 * s, base + 0.12 * s, 0.05 * s, GOLD, 5, 2, fr.gilded);
 };
@@ -84,7 +86,7 @@ export const clinicCrest = (fr: Front, u: number, y: number, s: number, base: nu
   const foot = base + 0.07 * s;
   fr.shell(lite ? [edge(1, base + 0.03 * s), edge(0, foot)] : [edge(1, base), edge(0.97, base + 0.05 * s), edge(0.6, foot)], STONES.skin, true, fr.gilded);
   const sides = lite ? 12 : 18;
-  cushion(fr, u, y, a * 0.98, b * 0.98, foot, 0.1 * s, STONES.field, sides, lite ? 2 : 3, fr.gilded);
+  cushion(fr, u, y, a * 0.98, b * 0.98, foot, 0.1 * s, STONES.field, sides, lite ? 2 : 3, fr.dusky(DUSKY.field));
   const ring = (k: number, out: number): Corner[] => Array.from({ length: sides }, (_, i) => [u + a * k * Math.cos((2 * i * Math.PI) / sides), y + b * k * Math.sin((2 * i * Math.PI) / sides), out]);
   // A phone's rim is flat, of one tone all round: rounded, its foot and its head were black.
   if (lite) fr.ribbon(ring(1.14, foot + 0.12 * s).map((p, i) => [ring(0.93, foot + 0.12 * s)[i]!, p] as const), GOLD, true, fr.gilded);

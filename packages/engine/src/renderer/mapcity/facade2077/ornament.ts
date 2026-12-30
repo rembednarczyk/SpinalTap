@@ -50,7 +50,7 @@ export const volutes = (fr: Front, u0: number, u1: number, y: number, out: numbe
   fr.keep("volute", u0 - r * 0.2, u1 + r * 0.2, y - r, y + r, 0, out + 0.04);
 };
 
-/** The net of Lublin as a lattice of light over the clinic's roof, one sheet from `u0` to `u1` up from `y0`: the shader draws it (`npr/wall-lattice.ts`). Its light is kept as its threads and its rails' cover, no more. */
+/** The net of Lublin as a lattice of light over the clinic's roof, one sheet from `u0` to `u1` up from `y0`: the shader draws it (`npr/wall-lattice.ts`). Its light is kept as its threads between the rails and its line cover, no more. */
 export const lattice = (fr: Front, part: string, u0: number, u1: number, y0: number, out: number, color: Rgba): void => {
   const [half, mid, y1] = [(u1 - u0) / 2, (u0 + u1) / 2, y0 + LATTICE.high];
   const uv = (s: number, t: number): Uv => [INSERT_UV.step * (Math.floor(mid) + 0.5) + s * half, INSERT_UV.high + (t * LATTICE.high) / 2];
@@ -60,11 +60,11 @@ export const lattice = (fr: Front, part: string, u0: number, u1: number, y0: num
   const wide = (u1 - u0) / n;
   for (let k = 0; k < n; k++) {
     fr.keep(part, u0 + k * wide, u0 + (k + 1) * wide, y0, y1, out - 0.005, out);
-    const [cu, cy, s] = [u0 + (k + 0.5) * wide, (y0 + y1) / 2, Math.sqrt(LATTICE.share * wide * LATTICE.high) / 2];
+    const [cu, cy, s] = [u0 + (k + 0.5) * wide, (y0 + y1) / 2, Math.sqrt(LATTICE.share * wide * (LATTICE.high - 2 * LATTICE.rail)) / 2];
     fr.keep("glow", cu - s, cu + s, cy - s, cy + s, out - 0.005, out, true);
   }
   // Its upper rail is the light along the crown's top.
-  fr.keep("line", u0, u1, y1 - LATTICE.core - LATTICE.line / 2, y1, out - 0.012, out);
+  fr.keep("line", u0, u1, y1 - LATTICE.core - LATTICE.line / 2, y1 - LATTICE.core + LATTICE.line / 2, out - 0.012, out);
   const y = y1 - LATTICE.core;
   fr.keep("glow", u0, u1, y - LATTICE.line / 2, y + LATTICE.line / 2, out - 0.005, out, true);
 };
