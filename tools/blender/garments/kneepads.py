@@ -11,7 +11,7 @@ from sheets import flat, lay, rounded
 TOP, LOW = .574, .400               # the frame's ends over the floor
 SPREAD = 66                         # degrees the frame goes round the knee on each side
 STRAP = .026
-FRAME, FRAME_DARK, PLATE, PLATE_LIGHT, PLATE_DARK, LINE, METAL, SCRATCH = '#34333a', '#26252b', '#5d5c62', '#6d6c72', '#4b4a50', '#1c1b20', '#75747a', '#79787e'
+FRAME, FRAME_DARK, PLATE, PLATE_LIGHT, PLATE_DARK, LINE, METAL, SCRATCH = '#34333a', '#26252b', '#524f50', '#605d5e', '#434042', '#1c1b20', '#6b6869', '#6e6b6c'
 HIGH = TOP - LOW
 WIDE = .150
 ROUND = .030, .012                 # the frame's corners, below and above

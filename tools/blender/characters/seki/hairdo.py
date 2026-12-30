@@ -14,7 +14,7 @@ MID, CROWN = np.array([0, 1.474, .016]), 1.602
 WIDE, AHEAD, BEHIND = .1035, .1155, .1190    # the skull with hair on it: to the side, to the face, to the nape
 BASE, DARK, DEEP, SHINE, SHINE_LOW = '#293045', '#1b2131', '#131824', '#4e627a', '#36435c'
 ROWS = 9
-BEHIND_TONE = .90  # behind, where the game's sun mostly falls, the same hair is painted darker
+BEHIND_TONE = .84  # behind, where the game's sun mostly falls, the same hair is painted darker
 
 
 def noise(k, seed=0):
@@ -67,6 +67,7 @@ def lock(angle, wide, end, lift, flick=0., point=.35, lean=0., start=.03, full=0
             q, w = path(angle + lean * t[i] ** 2, end, lift, flick, **more)
             mid[i], way[i] = q[i], w[i]
     side = unit(np.cross(way, unit(np.gradient(mid, axis=0))))
+    mid = mid - way * np.interp(t, [0, .45], [.0085, 0])[:, None]  # it comes out of the mane
     slim = np.interp(t, [0, .25, 1], [.35, 1, 1]) * np.clip((1 - t) / point, 0, 1).clip(.001) ** .55
     across, deep = np.array([-1., 0, 1, 0, -1]), np.array([0, .5, 0, -.5, 0])
     p = mid[:, None] + side[:, None] * (wide / 2 * slim[:, None] * across)[..., None] + way[:, None] * (thick * slim[:, None] * deep)[..., None]
@@ -303,7 +304,7 @@ def long_lock(sign):
 
 
 # Loose ends over the mane: angle, height of the point, width, how far the point turns out, the share of the way where they leave it.
-LOOSE = ((114, 1.4260, .048, .0190, .40), (148, 1.4290, .046, .0165, .40), (100, 1.3790, .026, .001, .45))
+LOOSE = ((114, 1.4260, .046, .0190, .72), (148, 1.4290, .044, .0165, .72), (100, 1.3790, .026, .001, .80))
 
 
 def locks():

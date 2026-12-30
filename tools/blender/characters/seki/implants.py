@@ -15,7 +15,7 @@ METAL, LIGHT, SHADE, INK, GLASS = '#77777f', '#95959e', '#55555e', '#232329', '#
 # (|x|, height, radius)
 NAPE = ((.0215, 1.386, .0112), (.0170, 1.3595, .0088), (.0285, 1.3345, .0102))
 NAPE_SHADE = np.array([.18, .255, .24])
-IN_SUN = np.array([.90, .885, .92])  # the nape's bare skin under that: in full sun it was yellow and too light
+IN_SUN = np.array([.87, .87, .93])  # the nape's bare skin under that: in full sun it was yellow and too light
 SIDE = (.0375, 1.3425, .0078)
 THROAT = ([1.3570, 1.3470, 1.3360, 1.3250, 1.3140, 1.3030, 1.2930, 1.2840], [.0320, .0305, .0260, .0215, .0175, .0145, .0125, .0100])
 # Two hexagonal plates one over the other: (heights, half widths), the corners cut at 45 degrees; the lower is 1.4 times as wide.

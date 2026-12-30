@@ -12,7 +12,7 @@ TROUSERS = 1.40, 1.37, 1.36
 SASH, SASH_WORN, SASH_EDGE = (138, 122, 146), (112, 98, 120), (40, 34, 46)
 SASH_ENDS, SASH_WIDE = ((-.098, 1.262), (.074, .985)), .042  # from her left shoulder to the right hip
 PATCH_AT, PATCH, PATCH_EDGE, PATCH_LIGHT = .085, (112, 84, 64), (58, 42, 36), (150, 122, 96)  # metres along the strap
-WARM = np.array([1.13, 1.09, 1.05])  # the face goes past what the film's table reaches: in the shade it was grey
+WARM = np.array([1.083, 1.05, 1.035])  # the face goes past what the film's table reaches: in the shade it was grey
 SHADED = 1.14  # the player looks at her back in the shade more often than in the sun: the drawing's colours there
 
 

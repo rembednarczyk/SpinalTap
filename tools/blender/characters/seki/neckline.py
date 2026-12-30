@@ -8,7 +8,7 @@ from model import Part, normals, pieces
 FROM = 1.215                     # the shirt under this height stays
 OLD_EDGE = 1.2990
 EDGE = ([0, .015, .030, .045, .060, .080], [1.2590, 1.2602, 1.2650, 1.2760, 1.2950, 1.2990])  # |x| and the height of the new edge
-LIP = .0030                      # how thick the edge is
+LIP = .0012                      # how thick the edge is
 ROWS, COLS = 9, 13
 
 
@@ -51,7 +51,7 @@ def chest(figure, cloth):
     for v in np.linspace(0, 1, ROWS):
         px = u * (.046 + .026 * v)
         py = 1.3090 + (np.interp(np.abs(px), *EDGE) - .012 - 1.3090) * v
-        own, over = front(skin, px, np.full(COLS, 1.3090)) + .0012, front(cloth, px, np.minimum(py, OLD_EDGE - .004)) + .0050
+        own, over = front(skin, px, np.full(COLS, 1.3090)) + .0012, front(cloth, px, np.minimum(py, OLD_EDGE - .004)) + .0024
         over = np.where(np.isfinite(over), over, np.interp(px, px[np.isfinite(over)], over[np.isfinite(over)]))
         own = np.interp(px, px[np.isfinite(own)], own[np.isfinite(own)])
         k = np.clip(v / .62, 0, 1)
