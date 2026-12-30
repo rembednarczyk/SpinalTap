@@ -123,14 +123,15 @@ it("legs read under a tipped pelvis are as far from a point of its frame as with
   const d = await s.dressed("seki");
   const { rig } = d;
   const [l, r] = [Quaternion.FromEulerAngles(0.5, 0.1, 0.05), Quaternion.FromEulerAngles(-0.4, 0, -0.08)];
-  const read = (pelvis: Quaternion | null): number[] => {
+  const read = (pelvis: Quaternion | null, told = pelvis): number[] => {
     rig.legL.rotationQuaternion = pelvis ? pelvis.multiply(l) : l.clone();
     rig.legR.rotationQuaternion = pelvis ? pelvis.multiply(r) : r.clone();
-    readBody(rig, rig.upper!.bare, 1, 0.5, true, pelvis);
-    return [-0.25, -0.1, 0.1, 0.25].flatMap((x) => [-0.65, -0.8].map((y) => distanceNow(x < 0 ? 0 : 1, x, y, 0.15)));
+    readBody(rig, rig.upper!.bare, 1, 0.5, true, told);
+    return [-0.25, -0.1, 0.1, 0.25].flatMap((x) => [0.6, 0.75].map((y) => distanceNow(x < 0 ? 0 : 1, x, y, 0.15)));
   };
-  const [bare, tipped] = [read(null), read(TIPPED)];
+  const [bare, tipped, untold] = [read(null), read(TIPPED), read(TIPPED, null)];
   s.leave(d);
+  expect(Math.max(...untold.map((v, i) => Math.abs(v - bare[i]!)))).toBeGreaterThan(0.02);
   tipped.forEach((v, i) => expect(v).toBeCloseTo(bare[i]!, 5));
 });
 
