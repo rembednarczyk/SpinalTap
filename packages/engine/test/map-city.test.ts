@@ -239,10 +239,12 @@ describe("map city batches (ADR-0044)", () => {
   const PARTS = 4;
   // Where the most is resident at once of the six places measured on 30.12, with the fronts of 2077: Krakowskie near
   // Brama Krakowska, near detail of both sides of the gate. Plac Litewski (0, 0) had 187 thousand vertices fewer.
+  // Only Krakowskie is built with those fronts, as they all stand there and their look paints its textures anew for
+  // each scene (2 s); of the other parts only Stare Miasto differs with them, by 3 600 vertices (30.12).
   const HEAVIEST = { x: 400, y: 2, z: -40 };
   const resident = new Map<string, number>();
-  const buildPart = (part: string, chunks: readonly LublinChunkData[]) => {
-    const city = makeCity("high", { ...TODAY_LOOK, facades: true });
+  const buildPart = (part: string, chunks: readonly LublinChunkData[], look = TODAY_LOOK) => {
+    const city = makeCity("high", look);
     let id = 1;
     for (const c of chunks) {
       city.spawn(id++, terrainView(c) as MapView, { x: 0, y: 0, z: 0 });
@@ -263,7 +265,7 @@ describe("map city batches (ADR-0044)", () => {
     // on both sides of that seam comes out the same. Cut between Stare Miasto and Podzamcze, the
     // ground there drew less (-47: its pieces read the other part's roads and surfaces), so that
     // seam stays inside one part. 27.12, Czechówka a part of its own: 2 467 158, and 2 467 170 in the three parts before.
-    // Those were seen from Plac Litewski without the fronts of 2077; 30.12 from the heaviest place with them: 2 689 354.
+    // Those were seen from Plac Litewski without the fronts of 2077; 30.12 from the heaviest place with them: 2 685 754 (2 689 354 with the look on in every part).
     resident.set(part, s.vertices);
     if (resident.size === PARTS) expect([...resident.values()].reduce((a, b) => a + b, 0)).toBeLessThan(3_000_000);
     return city;
@@ -303,7 +305,7 @@ describe("map city batches (ADR-0044)", () => {
   });
 
   it("builds Krakowskie Przedmieście and Nabrzeże of the generated Lublin with near detail around the player and far blocks beyond", () => {
-    const city = buildPart("first", inParts("shinsekai-7", "doki"));
+    const city = buildPart("first", inParts("shinsekai-7", "doki"), { ...TODAY_LOOK, facades: true });
     expect(city.lodAt(HEAVIEST.x, HEAVIEST.z)).toBe("near");
     expect(city.lodAt(0, 0)).toBe("far");
     expect(city.stats.near).toBeGreaterThan(0);
