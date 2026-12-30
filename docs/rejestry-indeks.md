@@ -1343,7 +1343,7 @@ Decyzje z 7 dni do 20.12 (76):
 - ? · Wzrok policji (G-1390)
 - ? · Cel paranoid (G-1851)
 
-## Topografia (445: ID · miejsce · status)
+## Topografia (446: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1790,3 +1790,4 @@ Decyzje z 7 dni do 20.12 (76):
 - T-447 · Cicha (x −184…−175, z 203…230) i Dolna Panny Marii (330…335; −199…−194) · do poprawy
 - T-448 · Krakowskie, Stare Miasto, Podzamcze, Nabrzeże: 143 domy z rejestru NID bez znac… · poprawione
 - T-449 · Krakowskie Przedmieście, 11 z 14 frontów 2077 · celowe do decyzji użytkownika
+- T-450 · Krakowskie Przedmieście 7 w67499277 (321,4; −73,6) i fronty 2077 · celowe
