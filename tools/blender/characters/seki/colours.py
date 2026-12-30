@@ -8,7 +8,7 @@ import paint
 # The jacket's old blue by its brightness, and the drawing's violet for it.
 BLUE = (0, 30, 45, 70, 100, 160)
 VIOLET = ((20, 48, 59, 104, 143, 192), (18, 44, 51, 89, 126, 179), (27, 62, 75, 123, 166, 208))
-TROUSERS = 1.06, 1.12, 1.06
+TROUSERS = .99, 1.05, .98
 SASH, SASH_WORN, SASH_EDGE = (138, 122, 146), (112, 98, 120), (40, 34, 46)
 SASH_ENDS, SASH_WIDE = ((-.098, 1.262), (.074, .985)), .042  # from her left shoulder to the right hip
 SHADED = 1.14  # the player looks at her back in the shade more often than in the sun: the drawing's colours there

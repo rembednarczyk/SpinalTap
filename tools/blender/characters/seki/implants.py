@@ -179,7 +179,7 @@ def made(figure):
         at, way = on_neck(neck, axis, sign * .031, 1.306, False)
         stem.append(port(at, way, .0060, .003))
         # The strip on the cheekbone, down and to the front.
-        path = np.array([[.0650, 1.4290], [.0620, 1.4195], [.0565, 1.4080], [.0520, 1.4010]])
+        path = np.array([[.0605, 1.4290], [.0578, 1.4195], [.0525, 1.4080], [.0485, 1.4010]])
         row = []
         for (x, y), w in zip(path, (.0010, .0024, .0024, .0008)):
             q = []

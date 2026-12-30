@@ -18,15 +18,22 @@ INSIDE = .50, .46, .46
 INK, LASH, LIP, LIP_DARK = '#20253a', '#1d1a22', '#d0948a', '#8f5650'
 
 
-def narrowed(part):
-    p = part.p
+def moved(p):
+    """Places through the eye's new shape."""
+    p = p.copy()
     side = np.where(p[:, 0] < 0, -1., 1.)
     x, y = np.abs(p[:, 0]) - EYE[0], p[:, 1] - EYE[1]
     k = 1 - soft(np.hypot(x / 1.5, y), .0135, .028)
     k = np.where(p[:, 2] < .0, k, 0)
     p[:, 0], p[:, 1] = side * (EYE[0] + x * (1 + (WIDER - 1) * k)), EYE[1] + y * (1 + (LOWER - 1) * k) + .0035 * k * (x / .02).clip(-1, 1)
-    for d in part.targets:
-        d[:, 1] *= 1 + (LOWER - 1) * k
+    return p
+
+
+def narrowed(part):
+    """The lids meet in the new shape where they met in the old one."""
+    now = moved(part.p)
+    part.targets = [moved(part.p + d) - now for d in part.targets]
+    part.p = now
 
 
 def still_brows(face):
@@ -42,6 +49,7 @@ def painted(figure):
     face, line, iris, white = (figure.part(k) for k in ('Face_00_SKIN', 'Eyeline', 'EyeIris', 'EyeWhite'))
     for q in (face, line, iris, white):
         narrowed(q)
+    white.p[:, 2] += .004 * soft(np.abs(white.p[:, 0]), .040, .052)  # behind the closed lid at the outer corner too
     still_brows(face)
     c = over.Canvas(line)
     x, y = np.abs(c.p[:, 0]), c.p[:, 1]
