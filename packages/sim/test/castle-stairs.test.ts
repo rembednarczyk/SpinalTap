@@ -41,6 +41,8 @@ describe("the castle's stairs (T-113, G-849)", () => {
     const { fine, ...tile } = SHAPED_TERRAIN.get("podzamcze-1-0")!;
     expect([...SHAPED_TERRAIN].flatMap(([id, g]) => (g.fine ? [id] : []))).toEqual(["podzamcze-1-0"]);
     expect([tile.cell, tile.cols, tile.rows]).toEqual([raw.cell, raw.cols, raw.rows]);
+    // Parts of 1.25 m, as the steps' ground elsewhere: finer ones would only cost triangles.
+    expect(tile.cell / fine!.parts).toBe(1.25);
     const last = [tile.originX + (tile.cols - 1) * tile.cell, tile.originZ + (tile.rows - 1) * tile.cell] as const;
     let [past, moved] = [0, 0];
     for (let x = tile.originX; x <= last[0]; x += 0.7)

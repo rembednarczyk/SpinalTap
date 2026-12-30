@@ -433,6 +433,22 @@ describe("any flight on a run of steps (G-840)", () => {
     expect(sunkUnder(f.sink, f.ring, (x) => (x / 16.2) * 21 * 0.16)).toBeLessThanOrEqual(0.02 + 1e-6);
   });
 
+  it("spreads mapped steps alike over the whole run where that keeps the stride, and where no norm's tread fits it", () => {
+    const treads = (sink: MeshSink, ring: readonly P2[]) => {
+      const us = risersOf(sink, ring).map((q) => q.u).sort((a, b) => a - b);
+      return us.slice(1).map((u, i) => u - us[i]!);
+    };
+    const filled = onSlope(10, 0.13, 3.85);
+    expect(filled.steps).toBe(10);
+    for (const s of treads(filled.sink, filled.ring)) expect(s).toBeCloseTo(0.385, 6);
+    // 0.24 m a tread, under the norm's stride, on a slope that starts gently: not where the ground rises past each level.
+    const ring = [{ x: 0, z: 0 }, { x: 2.4, z: 0 }, { x: 2.4, z: 2 }, { x: 0, z: 2 }];
+    const sink = new MeshSink();
+    planSteps(sink, ring, (x) => 1.6 * (x / 2.4) ** 1.3, () => false, 10);
+    expect(risersOf(sink, ring)).toHaveLength(10);
+    for (const s of treads(sink, ring)) expect(s).toBeCloseTo(0.24, 6);
+  });
+
   it("keeps mapped steps in one flight up to 0.45 m over the ground, and lays a landing past it (G-2276)", () => {
     const [under, past] = [onSlope(8, 0.14, 4), onSlope(8, 0.14, 4.16)];
     expect([under.steps, under.landings]).toEqual([8, 0]);

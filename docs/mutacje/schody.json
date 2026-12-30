@@ -3,6 +3,12 @@
   "testy": [
     "packages/engine/test/steps-norm.test.ts",
     "packages/engine/test/terrain-edges.test.ts",
+    "packages/engine/test/terrain-fine.test.ts",
+    "packages/core/test/terrain-fine.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/sim/test/fine-ground.test.ts",
+    "packages/sim/test/chunk-terrain.test.ts",
+    "tools/glitch-scan/test/steps-over-ground.test.ts",
     "tools/glitch-scan/test/paving-albedo.test.ts",
     "tools/glitch-scan/test/steps-deck-flight.test.ts"
   ],
@@ -334,6 +340,36 @@
       "oczekiwanie": "pada",
       "testy": [
         "packages/engine/test/terrain-fine.test.ts"
+      ]
+    },
+    {
+      "nazwa": "podest bez zakładki pod biegiem",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "const UNDER = 0.8;",
+      "zamiana": "const UNDER = 0;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zakładka o połowę krótsza: grunt ten sam",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "const UNDER = 0.8;",
+      "zamiana": "const UNDER = 0.4;",
+      "oczekiwanie": "przechodzi",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zakładka trzy razy dłuższa: grunt ten sam",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "const UNDER = 0.8;",
+      "zamiana": "const UNDER = 2.4;",
+      "oczekiwanie": "przechodzi",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts"
       ]
     }
   ]

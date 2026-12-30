@@ -22,11 +22,20 @@ describe("the ground over a grid with finer heights in some cells (G-849)", () =
     expect(p.highestIn({ minX: 18, maxX: 38, minZ: 2, maxZ: 38 })).toBe(0);
   });
 
+  it("bounds a box in a cell with a breakline by the cell's highest corner, not its slope's height there", () => {
+    const slope: TerrainGrid = { ...raisedAt(6, 5), heights: level.heights.map((_, i) => (i % COLS) * 0.5), breaks: [[{ x: 21, z: 11 }, { x: 21, z: 19 }]] };
+    const p = new MaxPyramid(slope);
+    // Cell 8 (20-22.5 m) with the line, its corners at 4 and 4.5; cell 10 without it, bilinear.
+    expect(p.highestIn({ minX: 20.1, maxX: 20.2, minZ: 13, maxZ: 13.1 })).toBe(4.5);
+    expect(p.highestIn({ minX: 25, maxX: 26.25, minZ: 13, maxZ: 13.1 })).toBeCloseTo(5.25, 9);
+  });
+
   it("knows its highest ground and its rays' step from the finer heights", () => {
     const plan = planOf([{ bounds, terrain: raisedAt(6, 5), decks: undefined }]);
     expect(plan.maxHeight).toBe(1);
     expect(plan.rayStep).toBe(0.625);
-    expect(planOf([{ bounds, terrain: level, decks: undefined }]).rayStep).toBe(1);
+    const plain = planOf([{ bounds, terrain: level, decks: undefined }]);
+    expect([plain.maxHeight, plain.rayStep]).toEqual([0, 1]);
   });
 
   it("stops a ray where it first meets the raised part, from any side", () => {
@@ -39,14 +48,22 @@ describe("the ground over a grid with finer heights in some cells (G-849)", () =
       for (const [off, y] of [[0, 0.95], [0.3, 0.5], [-0.6, 0.2]] as const) {
         const o = { x: 16.25 - 9 * dir.x - off * dir.z, y, z: 13.75 - 9 * dir.z + off * dir.x };
         let march: number | null = null;
-        for (let t = 0; t < 18 && march === null; t += 0.002) if (terrainHeightAt(grid, o.x + dir.x * t, o.z + dir.z * t) >= y) march = t;
+        const reaches = (t: number) => terrainHeightAt(grid, o.x + dir.x * t, o.z + dir.z * t) >= y;
+        for (let t = 0; t < 18 && march === null; t += 0.002) if (reaches(t)) march = t;
         const hit = field.rayHit(o, dir, 18);
         if (march === null) {
           expect(hit, `${k} ${off}`).toBeNull();
           continue;
         }
         met++;
-        expect(Math.abs(hit! - march), `${k} ${off}`).toBeLessThan(0.01);
+        // Between two marks of the march, to the bit of the ground's own quadratic.
+        let before = march - 0.002;
+        for (let i = 0; i < 40; i++) {
+          const mid = (before + march) / 2;
+          if (reaches(mid)) march = mid;
+          else before = mid;
+        }
+        expect(Math.abs(hit! - march), `${k} ${off}`).toBeLessThan(1e-5);
       }
     }
     expect(met).toBeGreaterThan(150);
