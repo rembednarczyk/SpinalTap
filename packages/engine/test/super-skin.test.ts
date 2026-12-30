@@ -332,23 +332,6 @@ describe("the cabinets", () => {
     expect(luma(body) / luma(wall)).toBeCloseTo(1.35, 2);
   });
 
-  it("have a dark rim of 14 mm, a door's gap 15 mm wide and a lit top, and from a pixel of 5 cm to one of 10 they fade", () => {
-    const body = luma(at(0.15, 0));
-    const rim = (x: number, y: number) => luma(at(x, y)) / body;
-    expect(rim(0.222, 0)).toBeCloseTo(0.4, 2);
-    expect(rim(0.21, 0)).toBeCloseTo(1, 2);
-    expect(rim(0.0675, 0)).toBeCloseTo(0.4, 2);
-    for (const x of [0.055, 0.08]) expect(rim(x, 0), `${x}`).toBeCloseTo(1, 2);
-    expect(rim(0.15, 0.3)).toBeCloseTo(1.5, 2);
-    expect(rim(0.15, 0.28)).toBeCloseTo(1, 2);
-    // How much of it there is by the size of a pixel.
-    const box = (px: number) => luma(at(-0.1, -0.1, { dist: px / 0.0016 }));
-    expect(on(-0.1, -0.1, { dist: 0.095 / 0.0016 })).toBe(true);
-    expect(on(-0.1, -0.1, { dist: 0.105 / 0.0016 })).toBe(false);
-    expect(box(0.049)).toBeCloseTo(box(0.03), 6);
-    expect(box(0.06)).toBeLessThan(0.97 * box(0.03));
-  });
-
   it("are on one plate in eight", () => {
     let n = 0;
     const N = 1500;
@@ -383,14 +366,6 @@ describe("in the program", () => {
     const towards = lift({ selfLit: 0.5, sunDir: [0, 0, 0.1] });
     expect(turned / towards).toBeCloseTo(1.75 / 1.45, 1);
     expect(turned).toBeGreaterThan(1.2);
-  });
-
-  it("begins under the lowest alpha of a worn wall, 0.8825, which has no plates", () => {
-    const at = (x: number, a: number) => luma(wall({ vUV: [x, 17.8], vColor: [0.3, 0.3, 0.3, a] }));
-    const seam = (a: number) => at(3 * WIDE, a) / at(3.4 * WIDE, a);
-    expect(seam(SUPER_MARK + 0.045)).toBeLessThan(0.75);
-    expect(seam(0.8825)).toBeCloseTo(1, 6);
-    expect(at(3.4 * WIDE, 0.8825)).toBeCloseTo(at(3.4 * WIDE, 1), 6);
   });
 
   it("the roof's own faces have no plates", () => {

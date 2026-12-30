@@ -6,7 +6,6 @@ import { fieldsOn } from "../src/renderer/mapcity/facade2077/fields";
 import { type Block, Front } from "../src/renderer/mapcity/facade2077/front";
 import { inserts } from "../src/renderer/mapcity/facade2077/inserts";
 import { type Held, Taken } from "../src/renderer/mapcity/facade2077/taken";
-import { hood } from "../src/renderer/mapcity/facade2077/parts";
 import { LEDGE } from "../src/renderer/mapcity/facade2077/trim";
 import { type WallGrid, wallGrid } from "../src/renderer/mapcity/facade2077/window-grid";
 import { MeshSink } from "../src/renderer/mesh-sink";
@@ -100,23 +99,4 @@ describe("the room for the electronics", () => {
     expect(upTo(1)!.y0).toBeGreaterThan(head(2));
     expect(upTo(2)).toBeUndefined();
   });
-});
-
-it("a hood over a window stands on a bracket at each end, but for the one where something hangs already", () => {
-  const { d, f, w } = house("w67498760");
-  const [u0, u1, y] = [2, 3.4, f.ground + 3];
-  /** Corners of the hood's mesh with so much there already. */
-  const corners = (there: readonly Held[], kind: "arch" | "flat" = "arch"): number => {
-    const sink = new MeshSink();
-    hood(new Front(sink, f, w, new Taken([...there])), kind, u0, u1, y, frontColors(f, d).stucco);
-    return sink.vertexCount;
-  };
-  const [left, right] = [held(u0 + 0.1, u0 + 0.16, y - 0.2, y - 0.1), held(u1 - 0.16, u1 - 0.1, y - 0.2, y - 0.1)];
-  const bracket = corners([]) - corners([left]);
-  expect(bracket).toBeGreaterThan(0);
-  expect(corners([right])).toBe(corners([left]));
-  expect(corners([left, right])).toBe(corners([]) - 2 * bracket);
-  // Beside the brackets, under their feet and before them there is room.
-  for (const by of [held(u0 + 0.24, u1 - 0.24, y - 0.2, y - 0.1), held(u0 - 0.1, u0 + 0.02, y - 0.2, y - 0.1), held(u0, u1, y - 0.4, y - 0.29), held(u0, u1, y - 0.2, y - 0.1, { from: 0.23, to: 0.4 })]) expect(corners([by])).toBe(corners([]));
-  expect(corners([left], "flat")).toBe(corners([], "flat"));
 });

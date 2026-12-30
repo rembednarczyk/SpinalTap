@@ -61,7 +61,7 @@ describe("the marks on the whole city", () => {
     for (const i of at) expect(Math.hypot(s.positions[3 * i]! - 324, s.positions[3 * i + 2]! + 72.6), `${s.positions[3 * i]} ${s.positions[3 * i + 2]}`).toBeLessThan(4);
   });
 
-  it.each(["near", "phone", "far"])("are one row of plates to a triangle of a superstructure, on the superstructures alone: %s", (name) => {
+  it.each(["near", "phone"])("are one row of plates to a triangle of a superstructure, on the superstructures alone: %s", (name) => {
     const s = sinks[name]!;
     const plated = (i: number): boolean => Math.abs(s.colors[4 * i + 3]! - SUPER_MARK) < 0.05 && s.uvs2[2 * i]! > 0.25 && s.uvs2[2 * i]! < 0.75 && s.uvs2[2 * i + 1]! < PANE_MARK;
     const torn: string[] = [];

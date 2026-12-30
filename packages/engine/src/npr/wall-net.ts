@@ -1,4 +1,4 @@
-import { clinicWall, INSERT, NET_BELT, NET_FIELD } from "./worn-mark";
+import { INSERT, NET_BELT, NET_FIELD } from "./worn-mark";
 
 /**
  * Lublin's net in relief on the fronts of 2077 (ADR-0143 P3a-3): whole fields of it in a frame, between the windows or under
@@ -23,13 +23,9 @@ export const WALL_NET = {
   sight: [0.7, 1.5],
   mean: 1.0,
   /** The belt over the shop fronts, by metres to a pixel of its middle, all of it at once: until when its ribs are whole and when they are gone, and the same of its frame, which is no thinner than so many pixels; and from where to where its drawing gets how much bolder, for the pixels wash it out. */
-  belt: { sight: [0.062, 0.085], frame: [0.07, 0.1], least: 1.3, from: [0.02, 0.042], bold: 2.1 },
-  /** How deep in a rib its edge is on the clinic, 0.5 on the drawing's own, 1 in its middle: its threads are a sixth thinner. */
-  thin: 0.585,
+  belt: { sight: [0.062, 0.085], frame: [0.07, 0.1], least: 1.3, from: [0.03, 0.05], bold: 1.6 },
   /** How much of all of it the calm houses have. */
-  calm: 1.75,
-  /** And by night from where its ribs lose their edges: red on red, they were lost from across the square. */
-  calmFar: 2.5,
+  calm: 1.2,
   /** The tracks: their steel, how bright, a node's ring (m). */
   steel: [0.72, 0.8, 0.9],
   track: 2.4,
@@ -61,8 +57,7 @@ float netRaised(vec2 p, vec2 hs, float motif, vec2 way, float px, vec2 dx, vec2 
   float inner = d - ${f(F.frame)};
   float frame = smoothstep(-s, s, d) * (1.0 - smoothstep(-s, s, inner));
   float soft = clamp(s / (0.085 * motif), 0.03, 0.5);
-  float lip = ${clinicWall("vWorldPos")} ? ${f(N.thin)} : 0.5;
-  float rib = smoothstep(lip - soft, lip + soft, textureGrad(${sampler}, p / (2.0 * motif) + way, dx, dy).a);
+  float rib = smoothstep(0.5 - soft, 0.5 + soft, textureGrad(${sampler}, p / (2.0 * motif) + way, dx, dy).a);
   return max(frame, rib * smoothstep(-s, s, inner - ${f(F.gap)}));
 }
 
