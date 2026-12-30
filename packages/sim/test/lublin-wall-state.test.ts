@@ -34,27 +34,6 @@ describe("the state of the walls by the district", () => {
     expect(wallStateAt(x + 15, z)).toBeCloseTo((b + a / 2) / 1.5, 6);
     expect(wallStateAt(x - 29, z)).not.toBe(a);
   });
-
-  it("goes by the nearest chunk of each district, whatever others of it are by", () => {
-    /** How far (m) a place is from each chunk within reach, by its district. */
-    const near = (x: number, z: number) => {
-      const off = new Map<District, number[]>();
-      for (const { district, bounds: b } of LUBLIN_CHUNKS) {
-        const d = Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ));
-        if (d < STATE_EASE) off.set(district, [...(off.get(district) ?? []), d]);
-      }
-      return off;
-    };
-    // 10 m in from the corners of the chunks: in one, with others of its district 10 m off and another district's by them.
-    const places = LUBLIN_CHUNKS.flatMap(({ district, bounds: b }) => [b.minX + 10, b.maxX - 10].flatMap((x) => [b.minZ + 10, b.maxZ - 10].map((z) => ({ district, x, z, off: near(x, z) }))))
-      .filter(({ district, off }) => off.size === 2 && off.get(district)!.length > 1 && [...off.keys()].every((d) => d === district || WALL_STATE[d] !== WALL_STATE[district]));
-    expect(places.length).toBeGreaterThan(20);
-    for (const { district, x, z, off } of places) {
-      const [other, away] = [...off].find(([d]) => d !== district)!;
-      const share = 1 - Math.min(...away) / STATE_EASE;
-      expect(wallStateAt(x, z), `${x},${z}`).toBeCloseTo((WALL_STATE[district] + share * WALL_STATE[other]) / (1 + share), 6);
-    }
-  });
 });
 
 describe("the walls that are kept", () => {

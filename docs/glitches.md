@@ -1780,6 +1780,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Po E4 (#1096, 28.11) klucze skanu tego wpisu zniknęły z bazy main (g-sieve): do sprawdzenia przez kuratora, czy naprawione, czy tylko przesunięte.
 - 29.11 (g-sieve po #1149): z bazy kerb-gap-bare zniknęły 4 z 5 miejsc (krakowskie-1-1 220,150; nabrzeze-1-0 2650,110; nabrzeze-0-1 2360,430; podzamcze-2-1 920,470); zostaje 1.
 
+### G-847 Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
+- Ważność: S4 · Zasięg: biegi z mapy, najwięcej strome i ściśnięte (Plac Zamkowy)
+- Opis: Po G-840 stopnice stoją nad terenem do 0,40 m (wcześniej do 1,49), boków brak; przerwa widoczna z boku. Propozycja: policzki w siatce gruntu, z wyłączeniem w kontrolach podstopni
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/mapcity (steps-plan)
+
 ### G-848 Sim STEP_RISE 0,16 poza normą stopnia 0,15
 - Ważność: S4 · Zasięg: flightRamps (packages/sim/src/content/lublin/shape.ts)
 - Opis: STEP_RISE 0.16 zamiast STEP_NORM.riser z G-840; zmiana ruszy złoty hash determinizmu
@@ -1789,10 +1795,15 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-849 Schody zamkowe: pochyłe podesty i plac zamiast poziomych
 - Ważność: S3 · Zasięg: Podzamcze, schody Placu Zamkowego x 768..810, z 234..250
 - Opis: Teren gry (NMT) wznosi się na podestach w1305889407 (781,4..784,6) o ok. 0,17 m/m i w1305940838 (800,3..802,6) o ok. 0,20 m/m, a plac 768..776,7 o 0,76 m; biegi pokonują 7,46 z 9,76 m. W rzeczywistości podesty są poziome, a wysokość jest na 65 stopniach (OSM). Oczekiwane: PADS na podestach, rzędy niskich stopni na placu (w1435832499). Proponowana kontrola steps-count-osm
-- Status: w naprawie (fix/podesty); wcześniej: zgłoszone
+- Status: zgłoszone
 - Pakiet właściciela: packages/sim/src/content/lublin (sites.ts, PADS) + tools/osm-import
 - Po G-840 r2 biegi 2 (w1305940836) i 4 (w1305940837) mają liczbę stopni z OSM (12 i 13) przy podstopniach 0,094–0,099 i 0,080–0,086 m, bo wysokość zabierają pochyłe podesty. Klucze steps-riser-norm podzamcze-1-0 781,242 ×2, 782,245, 806,240 ×2, 807,242, 807,245 zejdą, gdy podesty będą poziome.
-- 30.12: poziome podesty są gotowe na gałęzi fix/schody-podesty (biegi 12, 40 i 13 stopni, 7 wpisów steps-riser-norm mniej), ale siatka gruntu 1,25 m objęła cały kafel podzamcze-1-0 i zmieniła ślady ruchu i policji. Następny krok: gęsta siatka tylko w obrysie schodów i podestów, potem sprawdzić drone-low-pool-sunk.
+
+### G-850 Schody: stopnice ciemniejsze od granitu na ortofoto
+- Ważność: S3 · Zasięg: wszystkie schody miasta, najbardziej Plac Zamkowy
+- Opis: Stopnica #77736c (do trawy gry 1,39), podstopień #4f4b46 (0,91), z daleka ok. 1,23; ortofoto bieg główny Placu Zamkowego 1,67 (2025-04) / 1,92 (2024-06), plac obok to samo; paleta square 1,7. Oczekiwane: stopnica ≈ square (luminancja ok. 141), podstopień ciemniejszy tylko cieniowaniem. Proponowana kontrola steps-albedo-drift (baza 1). Zgłoszenie użytkownika 15.11: jasny granit na zdjęciu
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/npr (toon-city.ts), steps-plan
 
 ### G-851 Szwy 0,1–0,25 m kerb-gap-bare na końcach pasów square po G-825
 - Ważność: S4 · Zasięg: podzamcze-0-1 (530,390), podzamcze-2-0 (1110,330)
@@ -5942,6 +5953,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
+### G-2159 Luki w testach znalezione przy skracaniu wolnych testów: trzynaście mutacji, których nic nie łapie
+- Ważność: S4 · Zasięg: testy tłumu, targu Alchemii, mostów, planu dnia i kontraktów
+- Opis: Mutacje przechodzące na main i po #2143: dalsze auto z pierwszeństwem na sąsiednich pasach, powrót przechodniów na trasę wolniej, bar Fumiko z towarem Oyajiego, Hideo wychodzący dwie minuty później, wyjście do baru dopiero o 23:30, schody do P-2 na opak, odstęp za autem gracza 40 m za blisko, schody do P-2 metr nad podłogą i trzy razy bardziej strome; z kontroli: doganianie planu dnia 1,39 zamiast 1,6 m/s (w5-street-life), lastKnown wyzerowane przy wczytaniu (m4-contracts, mogła niczego nie zmienić), cel idący do baru 1,2 zamiast 1,6 m/s (contract-variation), błąd kafla bez nazwy chunku (places-ghosts).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim, packages/app
+
 ### G-2161 Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na terenie
 - Ważność: S4 · Zasięg: 3 z 1337 lamp stoją przy pomoście z innego kawałka mapy; dziś bez widocznego skutku
 - Opis: halo-parts.ts (packages/engine/src/renderer/mapcity) liczy lampę od nowa tylko tam, gdzie wcześniej nie było żadnego gruntu. Pomost, który dojdzie po terenie, jej nie odświeży: w sondzie plama została na 1,24 m zamiast na 2,24 m. Sprawdzić przed dodaniem nowych mostów. Niezależna kontrola #2146 (28.12).
@@ -6173,7 +6190,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2224 Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
 - Ważność: S3 · Zasięg: lista LEFT w tools/glitch-scan/test/lane-clear.test.ts
 - Opis: Pasy, którymi nie jeździ radiowóz, zostały poza porządkami #2165; bryły stoją w obrysie pasa. Do rozstrzygnięcia: przesunąć pas albo bryłę, z kuratorem.
-- Status: w naprawie (fix/dostawcze-bryly); wcześniej: potwierdzone
+- Status: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-2226 Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
@@ -6328,6 +6345,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zablokowane: wymaga zgody użytkownika na zmianę rąk
 - Pakiet właściciela: engine
 
+### G-2258 Ściany dzielnic: pięć miejsc w kodzie bez testu, który by je pilnował
+- Ważność: S4 · Zasięg: tylko wygląd pod ?look=elewacje
+- Opis: Z drugiej kontroli #2194; kod jest dziś poprawny. wall-wear.ts:153 (jasność cegły na czerwonych domach nocą, bez niej 2,6 raza jaśniej); wall-state.ts, Math.min przy odległości od dzielnicy z kilku kafli; town-walls.ts, środek domu zamiast pierwszego rogu (do 0,32 stanu); town-walls.ts, zapas +0,05 przy liczbie pięter (43 domy); facade-frame.ts, b.mapped?.wallColour (kolor ściany z mapy). Test na każde.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2259 Pełna moc nie ma żadnego kadru w testach w przeglądarce
+- Ważność: S3 · Zasięg: ?look=full, kreska, elewacje; e2e/npr-perf.spec.ts
+- Opis: Z kontroli #2198: zepsuty shader pełnej mocy wykryją tylko testy na procesorze. Dodać jeden kadr z ?look=full,elewacje, najlepiej ten sam, co w porównaniu z wizją; koszt czasu CI policzyć przed dodaniem.
+- Status: zgłoszone
+- Pakiet właściciela: e2e
+
 ### G-2260 Brak pliku postaci z własnym wpisem: figura z brył zamiast postaci zapasowej
 - Ważność: S4 · Zasięg: każda postać z wpisem cast.<imię>, np. Mori; tylko przy błędzie wczytania pliku
 - Opis: Kontrola #2195: przy 404 albo zerwanym połączeniu resolveModel (model-cast.ts:82) zostaje przy cast.mori, a dress() w character-models.ts tylko ponawia prośbę. Zapas roli działa jedynie, gdy manifest nie ma wpisu. Tak samo na main. Naprawa: po drugim błędzie weź wpis roli.
@@ -6352,6 +6381,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer
 
+### G-2264 Blask torby z łupem i środka szyldu bez testu
+- Ważność: S4 · Zasięg: packages/engine/src/renderer/prop-views.ts, linie light(glow, …)
+- Opis: Kontrola #2200: przeżywają mutacje [at] na [] (torba traci blask na stałe) i [glowCentre(prop, at)] na [at]. Kod działa dobrze. Test do prop-glow.test.ts: torba widoczna jest na liście, zasłonięta nie, po odsłonięciu znów jest, a blocked pyta o jej miejsce.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2266 Skok gracza ponad 30 m sprawdzony testem tylko wzdłuż jednej osi
+- Ważność: S4 · Zasięg: packages/sim/src/presentation/arrivals.ts
+- Opis: Kontrola #2201: mutacja pomijająca oś x przeżywa. Kod działa. Test do arrivals.test.ts: teleport wzdłuż x też buduje wszystkich od razu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-2268 Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa z 5 m
 - Ważność: S4 · Zasięg: ?look=full,elewacje, nadbudowy p3a3-b
 - Opis: Ocena obrazu p3a3-b 29.12: ośmiokątna czarna kreska wokół tarczy Koi, ukośna rysa na Akwedukcie z 5 m, kanciaste obręcze zbiorników. Do porządków przy zdobieniach (p3a3-c).
@@ -6363,6 +6404,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Zmierzone 29.12 przy pracy nad dłońmi. Czeka na wynik pełnego ruchu szkieletu (G-2252).
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine (clips)
+
+### G-2270 Trzy miejsca budowy Alchemii bez testu
+- Ważność: S4 · Zasięg: packages/engine/test/alchemia-build.test.ts, renderer/alchemia
+- Opis: Kontrola #2210: próg skoku 30 m nie ma testu z górnej strony (90 m przechodzi; naprawa: przenieść count() pod komentarz o metrze i teleporcie), a usunięcie venueSigns (neony lokali) albo roofPaving (nawierzchnia dachu) z części Alchemii przechodzi wszystkie testy.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
 
 ### G-2271 Radiowóz po cofnięciu i zawróceniu ociera auto z naprzeciwka
 - Ważność: S4 · Zasięg: Karłowicza (-304;-226) ziarno 57, (996;591) ziarno 908 kąt 290
@@ -6379,30 +6426,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2273 Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
 - Ważność: S3 · Zasięg: packages/engine/src/renderer/clips, przewrót bez trafienia, także ?ruch=dawny
 - Opis: Kontrola #2211: gdy przewrót kończy się przed czasem bez trafienia, głowa skacze o ok. 1,05 m. Tak samo na main. Sprawdzić, kiedy w grze przewrót jest przerywany (auto, drabina, okno), i dać przejście.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-
-### G-2274 Trafienie w przewrocie obraca szyję Seki o 57-63 stopnie w jednej klatce
-- Ważność: S4 · Zasięg: Seki, trafienie w 0,55 s przewrotu, pełny ruch kości
-- Opis: Kontrola #2211: dawniej 31-36 stopni. W tej samej rodzinie: śmierć w podparciu (dłoń ok. 91 stopni), wyjęcie broni w podparciu (dłoń 6-10 cm na klatkę, dawniej 2-6), puszczenie sprintu (but 21,5 cm zamiast 14,9). Sprawdzić, które da się zobaczyć w grze.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-
-### G-2275 Trzy miejsca pełnego ruchu Seki bez testu
-- Ważność: S4 · Zasięg: packages/engine/src/renderer/clips
-- Opis: Kontrola #2211, kod poprawny: full-feet.ts, warunek rig.dying !== null; leg-pose.ts:211, limpOf(rig.hurt), brak rannej w tabeli REST w full-motion.test.ts; full-clip.ts, mnożenie holds przez (wa + wb).
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-
-### G-2276 Postać idzie po niektórych schodach zanurzona w stopniach
-- Ważność: S3 · Zasięg: 10 biegów, najwięcej 1,69 m przy (673,5; -197,8), potem (687,6; -183,8) i (762,4; 217,2)
-- Opis: Kontrola schodów (G-850, G-847), z obliczeń: 100 stopnic stoi ponad 0,45 m nad gruntem, po którym się chodzi, także na osi biegu. Obejrzeć w ruchu i podnieść grunt pod biegiem albo obniżyć bieg. Razem z G-849.
-- Status: w naprawie (fix/podesty, najpierw obejrzeć w ruchu); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-
-### G-2277 Szerokie schody z pasów mają na styku małe ciemne ścianki
-- Ważność: S4 · Zasięg: 377 uskoków w 76 miejscach styku, 15 ponad 50 cm; m.in. górny bieg pod Zamkiem (805; 239,7)
-- Opis: Sąsiednie pasy jednego biegu zaczynają stopnie w przesuniętych miejscach. Przed G-847 była tam szczelina. Wyrównać podstopnie pasów albo dać ściance na styku kolor stopnicy. Drobiazg obok: bok przy (-288,7; -5) wisi do 15 cm nad gruntem.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 

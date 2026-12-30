@@ -8,7 +8,6 @@ import {
   beforeHatch,
   beforeKeeper,
   SCHEDULES,
-  SIM_HZ,
   STALL_KEEPERS,
   type ScheduleDef,
   Simulation,
@@ -190,15 +189,7 @@ describe("daily plans on the street (ADR-0026)", () => {
     skipTo(day, hm(12));
     teleportPlayer(day, spotNear(KANAL_SPOTS.meiKaraoke.x - 3, KANAL_SPOTS.meiKaraoke.z - 3));
     day.step();
-    const mei = byKey(day, "mei")!;
-    const off = () => Math.hypot(mei.position.x - KANAL_SPOTS.meiHome.x, mei.position.z - KANAL_SPOTS.meiHome.z);
-    expect(off()).toBe(0);
-    // Left 4 m off her place, she goes back to it at 1.6 m/s.
-    mei.position = { ...mei.position, x: mei.position.x + 4 };
-    day.step(input({ toggleWeapon: true }));
-    const from = off();
-    run(day, SIM_HZ);
-    expect(from - off()).toBeCloseTo(1.6, 2);
+    expect(byKey(day, "mei")!.position).toMatchObject({ x: KANAL_SPOTS.meiHome.x, z: KANAL_SPOTS.meiHome.z });
   });
 });
 

@@ -10,10 +10,10 @@ export interface FieldPlan {
   readonly under: boolean;
 }
 
-/** Neon Koi is the calm one: one row. A comb but the clinic has its radiators between the first storey's windows; between an order's windows stand its pilasters. */
+/** A comb but the clinic has its radiators between the first storey's windows; between an order's windows stand its pilasters. */
 export const fieldPlan = (d: FacadeDesign): FieldPlan => {
   if (d.family === "order") return { rows: 4, under: true };
-  if (d.id === "w66330644" || (d.family === "comb" && d.id !== "w67499277")) return { rows: 2, under: false };
+  if (d.family === "comb" && d.id !== "w67499277") return { rows: 2, under: false };
   return { rows: 7, under: false };
 };
 
