@@ -1427,8 +1427,9 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "steps-tread-sunk": () => stepsTreadSunk(DRAWN_FLIGHTS(), groundOfPt, onChunkPt),
   /**
    * A tread of map steps more than 0.45 m over the ground walked, on the band's axis: a walker goes
-   * up inside the flight (G-2276). In the base, three on ground as steep as the norm's risers climb
-   * right from the foot, where the shortest landing already lifts the flight that high.
+   * up inside the flight (G-2276). In the base, two flights the map counts no steps of: niecala-0-2's
+   * ground climbs its first 2 m as steeply as the norm's steps and hardly any after them, and
+   * stare-miasto-1-1's 44 m bend halfway. The norm's runs of one size, a landing between, follow neither closer (0.59 and 0.48 m).
    */
   "steps-over-ground": () => stepsOverGround(DRAWN_FLIGHTS(), groundOfPt, onChunkPt),
   /**

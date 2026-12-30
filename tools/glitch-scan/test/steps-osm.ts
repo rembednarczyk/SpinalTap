@@ -132,9 +132,10 @@ export const stepsTreadSunk = (bands: Bands, ground: (p: Pt) => number, onMap: (
     return worst ? [{ at: at(worst.p), what: `${id} tread ${worst.by.toFixed(2)} m under the ground` }] : [];
   });
 
-/** `steps-over-ground`: each band with a tread more than `STEP_NORM.overGround` over the ground a walker keeps to on its axis, at its highest: whoever goes up it is in the treads to the knee and deeper. */
+/** `steps-over-ground`: each band with a tread more than `STEP_NORM.overGround` over the ground a walker keeps to on its axis, at its highest: whoever goes up it is in the treads to the knee and deeper. A band laid on the ground as paving has no level tread. */
 export const stepsOverGround = (bands: Bands, ground: (p: Pt) => number, onMap: (p: Pt) => boolean): Finding[] =>
   bands.flatMap(({ id, band }) => {
-    const worst = worstOnAxis(band, ground, onMap, STEP_NORM.overGround, (y, g) => y - g);
+    const treads = band.faces.filter(({ corners: [a, b, c] }) => a.y === b.y && b.y === c.y);
+    const worst = worstOnAxis({ ring: band.ring, faces: treads }, ground, onMap, STEP_NORM.overGround, (y, g) => y - g);
     return worst ? [{ at: at(worst.p), what: `${id} tread ${worst.by.toFixed(2)} m over the ground` }] : [];
   });

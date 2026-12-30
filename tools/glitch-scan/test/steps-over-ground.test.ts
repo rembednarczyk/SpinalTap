@@ -21,6 +21,12 @@ describe("the glitch scan's check steps-over-ground (G-2276)", () => {
     expect(stepsOverGround([band(0.46)], () => 0, everywhere)).toEqual([{ at: expect.any(String), what: "c tread 0.46 m over the ground" }]);
   });
 
+  it("passes a band laid as paving on a slope: its faces are the ground's own", () => {
+    const c = (x: number, z: number) => ({ x, y: x * 0.2, z });
+    const laid = { id: "c", band: { ...band(0).band, faces: [{ up: true, corners: [c(0, 0), c(4, 0), c(4, 2)] as const }, { up: true, corners: [c(0, 0), c(4, 2), c(0, 2)] as const }] } };
+    expect(stepsOverGround([laid], (p) => p.x * 0.2 - 0.05, everywhere)).toEqual([]);
+  });
+
   it("names the place where it stands highest, on the map only", () => {
     const slope = (p: { readonly x: number }) => p.x * 0.2;
     expect(stepsOverGround([band(1)], slope, everywhere)[0]!.what).toBe("c tread 0.99 m over the ground");
