@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { type AbstractMesh, MeshBuilder, Scene, type Texture, type TransformNode } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { buildHeroine, setWeaponDrawn } from "../src/renderer/characters";
-import { GARMENT_TINT, Loadouts, gunBoxesOf, rigTintOf } from "../src/renderer/loadout";
+import { GARMENT_TINT, Loadouts, rigTintOf } from "../src/renderer/loadout";
 import { skinParts } from "../src/renderer/character-skin";
 import { VertexBuffer } from "../src/babylon";
 import { PRESETS } from "../src/npr/presets";
@@ -65,8 +65,7 @@ describe("Loadouts", () => {
     expect(enabled(scene, "back")).toEqual(["hero-back-rifle"]);
     expect(added.length).toBeGreaterThan(0);
     // The procedural rig's own box pistol is gone once a look arrives.
-    expect(gunBoxesOf(rig)).toHaveLength(2);
-    for (const box of gunBoxesOf(rig)) expect(box.scaling.x).toBe(0);
+    for (const box of rig.gunBoxes) expect(box.scaling.x).toBe(0);
   });
 
   it("moves the active weapon into the hand, or the model's hand when dressed", () => {

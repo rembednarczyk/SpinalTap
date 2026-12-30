@@ -5,6 +5,7 @@ import { planMarking } from "../../../packages/engine/src/renderer/mapcity/marki
 import { type Box2, boundsOf, cleanRing } from "../../../packages/engine/src/renderer/mapcity/polygon";
 import { osmStepCount } from "../../../packages/engine/src/renderer/mapcity/steps-osm";
 import { planSteps } from "../../../packages/engine/src/renderer/mapcity/steps-plan";
+import { STEP_LOOK } from "../../../packages/engine/src/npr/toon-city";
 import { MeshSink } from "../../../packages/engine/src/renderer/mesh-sink";
 
 /**
@@ -84,6 +85,8 @@ export const deckPaint = (entries: MapEntries): { under: Finding[]; lifted: Find
     const p = sink.positions;
     const worst = { sunk: { by: SUNK, x: 0, z: 0 }, lifted: { by: LIFTED, x: 0, z: 0 } };
     for (let t = 0; t + 2 < sink.indices.length; t += 3) {
+      // A flight's side (G-847) goes down into the ground by design: no paint on it.
+      if (g.surface === "steps" && sink.uvs2[sink.indices[t]! * 2] === STEP_LOOK.code.cheek) continue;
       const [a, b, c] = [0, 1, 2].map((k) => sink.indices[t + k]! * 3).map((i) => ({ x: p[i]!, y: p[i + 1]!, z: p[i + 2]! })) as [Vec3, Vec3, Vec3];
       const off = [a, b, c].every((q) => top(q.x, q.z) === null);
       for (const [u, v] of [[1 / 3, 1 / 3], [0.5, 0], [0, 0.5], [0.5, 0.5]] as const) {

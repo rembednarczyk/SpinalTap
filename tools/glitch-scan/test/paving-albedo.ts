@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { GroundSurface } from "../../../packages/core/src";
+import { type GroundSurface, STEP_NORM, normTread } from "../../../packages/core/src";
 import { planSurface } from "../../../packages/engine/src/renderer/mapcity/ground-plan";
+import { planSteps } from "../../../packages/engine/src/renderer/mapcity/steps-plan";
 import { MeshSink } from "../../../packages/engine/src/renderer/mesh-sink";
 import { type AlbedoMedians } from "../../orto/src/albedo-medians.ts";
 
@@ -80,3 +81,31 @@ export const pavingAlbedoDrift = (plan: Readonly<Record<string, number>>, median
   }
   return out;
 };
+
+/**
+ * The brightness of the castle's stairs (the main run w1305889408, granite of Strzegom) against the
+ * lawns on the orthophoto of the palette's flight, 2025-04 (the curator's reading in G-850; 1.92 in
+ * 2024-06, the square beside them the same): the medians of the map hold no steps.
+ */
+export const STEPS_TO_GRASS = 1.67;
+
+/** A flight's luma against the lawns' as the renderer lays it: its treads near, and from far the mean of a tread and a riser by their share of the climb. */
+export const stepsToGrass = (): { readonly near: number; readonly far: number } => {
+  const sink = new MeshSink();
+  planSteps(sink, [{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: 4, z: 2 }, { x: 0, z: 2 }], (x) => (x / 4) * 1.5);
+  // Each quad's four corners: level on a tread; a riser stands on one place of the run (x).
+  const lumas = { tread: 0, riser: 0 };
+  for (let v = 0; v + 3 < sink.vertexCount; v += 4) {
+    const of = (axis: number) => [0, 1, 2, 3].map((k) => sink.positions[(v + k) * 3 + axis]!);
+    const one = (a: readonly number[]) => Math.max(...a) - Math.min(...a) < 1e-6;
+    const kind = one(of(1)) ? "tread" : one(of(0)) ? "riser" : null;
+    if (kind) lumas[kind] = luma(sink.colors.slice(v * 4, v * 4 + 3));
+  }
+  const [s, h] = [normTread(STEP_NORM.riser), STEP_NORM.riser];
+  const grass = luma(laidColour("grass"));
+  return { near: lumas.tread / grass, far: (lumas.tread * s + lumas.riser * h) / (s + h) / grass };
+};
+
+/** `steps-albedo-drift` (G-850): a flight whose brightness against the lawns, near or from far, is off the castle's stairs' on the orthophoto by more than `ALBEDO_DRIFT`. */
+export const stepsAlbedoDrift = (laid = stepsToGrass(), photo = STEPS_TO_GRASS): Finding[] =>
+  Object.entries(laid).flatMap(([from, ratio]) => (Math.abs(ratio - photo) > ALBEDO_DRIFT ? [{ at: `steps:${from}`, what: `steps from ${from}: ${ratio.toFixed(2)} of the lawns laid, ${photo} on the orthophoto` }] : []));

@@ -1,6 +1,5 @@
 import { type AbstractMesh, Color3, Matrix, type Mesh, MeshClass, type Scene, type TransformNode, Vector3, VertexBuffer, VertexData } from "../babylon";
 import { DENT_FLAG, plainWeights } from "../npr/cloth-dent";
-import { isCollarBone } from "./humanoid-bones";
 import { roomToMove } from "./pose-room";
 import { toonSourceOf } from "./model-library";
 import { type Blend, type Plane, blendSkin, clipPolygon } from "./model-shell-clip";
@@ -31,7 +30,7 @@ interface Cut {
   readonly legs: boolean;
   /** How far it stands off the cloth, in the mesh's units (metres in VRoid files). */
   readonly lift: number;
-  /** It is cloth: it gives way under an arm and goes with the shoulders. */
+  /** It gives way under an arm. */
   readonly gives: boolean;
   /**
    * Straps from the bib over the shoulders up to `top`: their inner and outer edge off the centre
@@ -106,15 +105,6 @@ interface Shell {
   readonly skin: Map<string, number[]>;
 }
 
-const BONE_KINDS: ReadonlySet<string> = new Set([VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesIndicesExtraKind]);
-
-/** Which bones a plate hangs on where the cloth hangs on `bones`: on the chest, not on the collar bones, which turn into it as she runs (G-2252). */
-const offCollar = (bones: ArrayLike<number>, src: Mesh): number[] =>
-  Array.from(bones, (i) => {
-    const bone = src.skeleton?.bones[i];
-    return bone && isCollarBone(bone.name) ? (bone.getParent()?.getIndex() ?? i) : i;
-  });
-
 /** Writes vertices of `src` into the shell, lifted off the cloth, in the space of the first cloth mesh (`toInto`). */
 const writerOf = (src: Mesh, toInto: Matrix, { lift, gives }: Cut, out: Shell) => {
   const pos = src.getVerticesData(VertexBuffer.PositionKind)!;
@@ -122,8 +112,7 @@ const writerOf = (src: Mesh, toInto: Matrix, { lift, gives }: Cut, out: Shell) =
   // An apron and a vest give way under an arm as the cloth they are cut of (`npr/cloth-dent.ts`); a plate does not.
   const skins = SKIN_KINDS.map((k) => {
     const data = src.getVerticesData(k);
-    if (!data || gives) return [k, data] as const;
-    return [k, BONE_KINDS.has(k) ? offCollar(data, src) : k === VertexBuffer.MatricesWeightsKind ? plainWeights(data) : data] as const;
+    return [k, data && !gives && k === VertexBuffer.MatricesWeightsKind ? plainWeights(data) : data] as const;
   });
   const push = (p: Vector3, n: Vector3, skin: (kind: string, data: ArrayLike<number>) => readonly number[]): number => {
     const pi = Vector3.TransformCoordinates(p.addInPlace(n.scale(lift)), toInto);

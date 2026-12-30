@@ -1,4 +1,4 @@
-import type { Quaternion, TransformNode } from "../babylon";
+import type { TransformNode } from "../babylon";
 import type { BodyRoom, SkirtPanel, SkirtSide } from "./body-room";
 import type { CharacterRig } from "./character-rig";
 
@@ -116,20 +116,10 @@ const readPanel = ({ from, onThigh, undo: u, hem }: SkirtPanel, leg: Leg, k: 0 |
   leg.hems[k] = hem * size;
 };
 
-/** Takes a tipped pelvis out of a thigh's turn undone (`q`): the thigh as the pelvis has it. */
-const underPelvis = (q: Float64Array, p: Quaternion): void => {
-  const [x, y, z, w] = [q[0]!, q[1]!, q[2]!, q[3]!];
-  q[0] = w * p.x + x * p.w + y * p.z - z * p.y;
-  q[1] = w * p.y - x * p.z + y * p.w + z * p.x;
-  q[2] = w * p.z + x * p.y - y * p.x + z * p.w;
-  q[3] = w * p.w - x * p.x - y * p.y - z * p.z;
-};
-
-const readLeg = (leg: Leg, thigh: TransformNode, skirt: SkirtSide | undefined, long: number, size: number, pelvis: Quaternion | null): void => {
+const readLeg = (leg: Leg, thigh: TransformNode, skirt: SkirtSide | undefined, long: number, size: number): void => {
   leg.hipX = thigh.position.x;
   leg.long = long;
   leg.q.set(readUndone(thigh));
-  if (pelvis) underPelvis(leg.q, pelvis);
   const [x, y, z, w] = [leg.q[0]!, leg.q[1]!, leg.q[2]!, leg.q[3]!];
   setTurn(leg.thigh, x, y, z, w);
   const upright = leg.thigh[4]!;
@@ -144,15 +134,15 @@ export const eased = (t: number): number => {
   return c * c * (3 - 2 * c);
 };
 
-/** Reads how a figure stands: ask `distanceNow` after it. `size`: the file's metres in one of the rig's; `down`: its hips under its shoulders in the file's; `bare`: the body alone, no skirt; `pelvis`: how it is tipped (`clips/full-body.ts`), the points asked for are then told as it has them. */
-export const readBody = (rig: CharacterRig, of: BodyRoom, size: number, down: number, bare = false, pelvis: Quaternion | null = null): void => {
+/** Reads how a figure stands: ask `distanceNow` after it. `size`: the file's metres in one of the rig's; `down`: its hips under its shoulders in the file's; `bare`: the body alone, no skirt. */
+export const readBody = (rig: CharacterRig, of: BodyRoom, size: number, down: number, bare = false): void => {
   room = of;
   hipY = down;
   const skirt = bare ? undefined : rig.armsOut.skirt;
   skirted = skirt !== undefined;
   const long = (rig.hips ?? rig.legL.position.y) * size * KNEE;
-  readLeg(legs[0], rig.legL, skirt?.[0], long, size, pelvis);
-  readLeg(legs[1], rig.legR, skirt?.[1], long, size, pelvis);
+  readLeg(legs[0], rig.legL, skirt?.[0], long, size);
+  readLeg(legs[1], rig.legR, skirt?.[1], long, size);
   const [l, r] = [legs[0].q, legs[1].q];
   const [x, y, z, w] = [l[0]! + r[0]!, l[1]! + r[1]!, l[2]! + r[2]!, l[3]! + r[3]!];
   const n = Math.hypot(x, y, z, w) || 1;
