@@ -1,0 +1,190 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-podesty/mut.json",
+ "ref": "HEAD",
+ "sha": "8810bec28e2cae08b545753e5780277ac9036218",
+ "baseline": {
+  "files": 5,
+  "tests": 439,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "podesty zawsze, gdy bieg za wysoko, choćby gorsze",
+   "file": "packages/engine/src/renderer/mapcity/steps-flight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 423,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "1ddb94ad11f6361c"
+  },
+  {
+   "name": "bieg za wysoko bez podestów",
+   "file": "packages/engine/src/renderer/mapcity/steps-flight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 423,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > any flight on a run of steps (G-840) climbs a long gentle run with its mapped steps in groups, landings between, not all at the foot and a level stretch over the slope (G-2276): AssertionError: expected 0 to be greater than 4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "bcf82b0fd6436360"
+  },
+  {
+   "name": "drobna komórka czytana w sąsiedniej",
+   "file": "packages/core/src/world/city-geo.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 11,
+    "failedFiles": [
+     "packages/core/test/terrain-fine.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/core/test/terrain-fine.test.ts > a terrain grid with finer heights in one cell (G-849) takes the cell's own heights at its parts' corners and between them: AssertionError: expected 2.25 to be close to 3.25, received difference is 1, but expected 5e-13"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 119,
+   "tests": [
+    "packages/core/test/terrain-fine.test.ts",
+    "packages/sim/test/castle-stairs.test.ts"
+   ],
+   "key": "e27be9063e025669"
+  },
+  {
+   "name": "drobna komórka rysowana o wiersz dalej",
+   "file": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/engine/test/terrain-fine.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/terrain-fine.test.ts > the terrain's cells with finer heights, drawn (G-849) covers a grid of 2.5 m cells once, on the ground's own heights, the raised points too: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 104,
+   "tests": [
+    "packages/engine/test/terrain-fine.test.ts"
+   ],
+   "key": "d50df4912b1bde57"
+  },
+  {
+   "name": "skan: próg na całym biegu bez ziemi",
+   "file": "tools/glitch-scan/test/steps-osm.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "tools/glitch-scan/test/steps-over-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/glitch-scan/test/steps-over-ground.test.ts > the glitch scan's check steps-over-ground (G-2276) names the place where it stands highest, on the map only: AssertionError: expected 'c tread 0.99 m over the ground' to be 'c tread 0.59 m over the ground' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "tools/glitch-scan/test/steps-over-ground.test.ts"
+   ],
+   "key": "3445e91a6a871d2f"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola podestów",
+  "mutacje": [
+   {
+    "nazwa": "podesty zawsze, gdy bieg za wysoko, choćby gorsze",
+    "plik": "packages/engine/src/renderer/mapcity/steps-flight.ts",
+    "tekst": "if (one && (!split || one.off <= split.off)) return one;",
+    "zamiana": "if (one && !split) return one;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bieg za wysoko bez podestów",
+    "plik": "packages/engine/src/renderer/mapcity/steps-flight.ts",
+    "tekst": "if (one && (!split || one.off <= split.off)) return one;",
+    "zamiana": "if (one) return one;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drobna komórka czytana w sąsiedniej",
+    "plik": "packages/core/src/world/city-geo.ts",
+    "tekst": "grid.fine?.cells.get(r0 * (grid.cols - 1) + c0)",
+    "zamiana": "grid.fine?.cells.get(r0 * grid.cols + c0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/core/test/terrain-fine.test.ts",
+     "packages/sim/test/castle-stairs.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drobna komórka rysowana o wiersz dalej",
+    "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+    "tekst": "planFineCell(sink, grid, i / sub, j / sub, h, normal, TERRAIN, meta)",
+    "zamiana": "planFineCell(sink, grid, i / sub, j / sub + 1, h, normal, TERRAIN, meta)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/terrain-fine.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skan: próg na całym biegu bez ziemi",
+    "plik": "tools/glitch-scan/test/steps-osm.ts",
+    "tekst": "if (!onMap(p) || !pointInRingEvenOdd(p.x, p.z, band.ring)) continue;",
+    "zamiana": "if (!pointInRingEvenOdd(p.x, p.z, band.ring)) continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/glitch-scan/test/steps-over-ground.test.ts"
+    ]
+   }
+  ]
+ }
+}

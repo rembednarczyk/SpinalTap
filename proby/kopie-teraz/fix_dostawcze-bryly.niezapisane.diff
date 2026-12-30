@@ -1,0 +1,23 @@
+diff --git a/packages/sim/src/content/traffic-net.ts b/packages/sim/src/content/traffic-net.ts
+index 10bd73973..656c32b9b 100644
+--- a/packages/sim/src/content/traffic-net.ts
++++ b/packages/sim/src/content/traffic-net.ts
+@@ -1,4 +1,4 @@
+-import { VEHICLE_SIZE, type VehicleModel, offsetPolylineRight, polylineTangent } from "@seki/core";
++import { type VehicleModel, offsetPolylineRight, polylineTangent } from "@seki/core";
+ import { type Pt, ROAD_CHAINS, type RoadChain, polylineLength } from "./lublin/roads";
+ import { KERB_ROOM, laneOffset } from "./lublin/road-chains";
+ import { MAP_CHUNKS } from "./lublin/sites";
+diff --git a/packages/sim/src/content/van-line.ts b/packages/sim/src/content/van-line.ts
+index 9db261912..20ea1b266 100644
+--- a/packages/sim/src/content/van-line.ts
++++ b/packages/sim/src/content/van-line.ts
+@@ -381,7 +381,7 @@ const smoothed = (f: Frame, way: Way, near: Near, van: VanBody): Pt[] | number =
+   const chosen = Float64Array.from({ length: n }, (_, i) => ((way.offs[i >> 1]! + way.offs[(i + 1) >> 1]!) / 2) * SIDE);
+   const spare = new Float64Array(n).fill(SPARE.most);
+   const k = new Float64Array(n);
+-  let d = Float64Array.from(chosen);
++  const d = Float64Array.from(chosen);
+   const placed = (off: Float64Array): Frame =>
+     frameOf(
+       off.map((v, i) => f.x[a + i]! + f.tz[a + i]! * v),

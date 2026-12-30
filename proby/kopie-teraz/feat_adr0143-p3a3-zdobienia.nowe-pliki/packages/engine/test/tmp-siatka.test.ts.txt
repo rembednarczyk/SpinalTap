@@ -1,8 +1,0 @@
-import { writeFileSync } from "node:fs";
-import { it } from "vitest";
-import { clinicCell } from "./facade2077-fixture";
-import { near } from "./facade2077-mesh";
-it("x", () => {
-  const n = [false, true].map((l) => clinicCell().fronts.map((c) => near(c, l).sink).map((s) => [s.indices.length / 3, s.vertexCount]));
-  writeFileSync(process.env.ZOUT!, JSON.stringify(n.map((r) => [r.length, r.reduce((a, b) => a + b[0]!, 0), r.reduce((a, b) => a + b[1]!, 0), Math.max(...r.map((x) => x[0]!))])));
-});
