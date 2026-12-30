@@ -420,11 +420,11 @@ const onTheMap = (p: Piece): Piece => {
  * A delivery van's piece laid as it drives it (G-2224): between the street's planters, benches and figures, through the
  * gates (a way under Brama Grodzka is OSM's, 1.4 m off its axis, G-136), and short of what closes the street. Any other as it is.
  */
-const vanWay = (p: Piece): Piece[] => {
-  const r = p.route;
-  if (r.use !== "deliveries") return [p];
-  const ways = vanLines(r.points, vanOutlines(r.points), VAN_BODY).filter((w) => w.to - w.from >= MIN_ROUTE);
-  return ways.map((w, n) => ({ ...p, route: routeOf(ways.length > 1 ? `${r.id}/${n}` : r.id, r.street, r.use, w.points, r.speed, r.vehicles) }));
+const vanWay = (p: Piece): Piece[] => (p.route.use === "deliveries" ? vanRoutes(p.route, vanOutlines(p.route.points)).map((route) => ({ ...p, route })) : [p]);
+/** The routes of a van down the street of `r` between the outlines `near`: one, or one each side of a place too narrow, long enough to drive. */
+export const vanRoutes = (r: TrafficRoute, near: Parameters<typeof vanLines>[1]): TrafficRoute[] => {
+  const ways = vanLines(r.points, near, VAN_BODY).filter((w) => w.to - w.from >= MIN_ROUTE);
+  return ways.map((w, n) => routeOf(ways.length > 1 ? `${r.id}/${n}` : r.id, r.street, r.use, w.points, r.speed, r.vehicles));
 };
 
 /** A lane cut short by a block or a dead end turns round onto a lane the other way starting this close to its end (m). */

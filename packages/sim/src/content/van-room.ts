@@ -26,13 +26,15 @@ const [WIDTH, LENGTH] = [Math.max(VEHICLE_SIZE.van.width, VEHICLE_SIZE.delivery.
 export const VAN_BODY: VanBody = { w: WIDTH / 2 + VAN_ROOM, l: LENGTH / 2 + VAN_ROOM };
 /** What tops out lower than this over the street goes under a van; what starts higher than it stands lets it under (m). */
 const [UNDER, OVER] = [0.15, Math.max(VEHICLE_SIZE.van.height, VEHICLE_SIZE.delivery.height) + 0.1];
+/** Does what stands between these heights stand in a van's way on a street at `y`: neither under it nor over it? */
+export const inWay = (q: { readonly top: number; readonly bottom: number }, y: number): boolean => q.top > y + UNDER && q.bottom < y + OVER;
 /** The outlines are read this far off the axis: the furthest the line leaves it and the van's own corner (m). */
 const REACH = 8;
 /** A café garden's deck, half its width and half its depth (`GARDEN` in the importer's `props-gardens.ts`) (m). */
 const GARDEN = { x: 2.1, z: 1.5 } as const;
 
 /** The outlines of a piece no body meets, but a van would drive through: a garden's deck, a sitter. */
-const softOutlines = (item: StreetPropItem): Outline[] => {
+export const softOutlines = (item: StreetPropItem): Outline[] => {
   const [c, s] = [Math.cos(item.yaw), Math.sin(item.yaw)];
   const box = (x: number, z: number, hx: number, hz: number): Outline =>
     ([[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]] as const).map(([a, b]): Pt => [item.x + (x + a) * c + (z + b) * s, item.z - (x + a) * s + (z + b) * c]);
@@ -43,8 +45,8 @@ const softOutlines = (item: StreetPropItem): Outline[] => {
 /** A wall, a fence or a hedge nearer than this to the axis is no bank of the street but lies across it, and opens for the van (m). */
 const ACROSS = 1.45;
 /** The map's walls, fences and hedges beside the axis, a metre at a time. */
-const barrierOutlines = (c: LublinChunkData, axis: readonly Pt[]): Outline[] =>
-  (c.barriers ?? []).flatMap((b) => {
+export const barrierOutlines = (barriers: NonNullable<LublinChunkData["barriers"]>, axis: readonly Pt[]): Outline[] =>
+  barriers.flatMap((b) => {
     if (BARRIER_OPENINGS.has(b.kind)) return [];
     const half = BARRIER_THICKNESS[b.kind] / 2;
     const out: Outline[] = [];
@@ -76,10 +78,10 @@ export const vanOutlines = (axis: readonly Pt[]): ((x: number, z: number) => rea
       if (!near(o)) return [];
       const at = o.reduce((b, c) => (projectOn(axis, c[0], c[1]).d < projectOn(axis, b[0], b[1]).d ? c : b));
       const y = surfaceY(at[0], at[1]);
-      return q.top > y + UNDER && q.bottom < y + OVER ? [o] : [];
+      return inWay(q, y) ? [o] : [];
     }),
   );
-  const all = [...met, ...[...pieces.flatMap(softOutlines), ...chunks.flatMap((c) => barrierOutlines(c, axis))].filter(near)].map((o) => ({
+  const all = [...met, ...[...pieces.flatMap(softOutlines), ...chunks.flatMap((c) => barrierOutlines(c.barriers ?? [], axis))].filter(near)].map((o) => ({
     o,
     minX: Math.min(...o.map((p) => p[0])) - REACH,
     maxX: Math.max(...o.map((p) => p[0])) + REACH,

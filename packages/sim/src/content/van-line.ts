@@ -149,21 +149,24 @@ interface Way {
 
 /**
  * The sides the van goes by the outlines on, station by station: the cheapest way through (near the axis, few turns of the
- * wheel), by dynamic programming over its offset and its slant. Where nothing leads on the way ends, and the next starts at
- * the first station with room again.
+ * wheel), by dynamic programming over its offset and its slant. Where nothing leads on the way ends, the van straight along
+ * the street, and the next starts so at the first station with room again.
  */
 const sides = (f: Frame, near: Near, van: VanBody): Way[] => {
   const n = Math.floor((f.x.length - 1) / 2) + 1;
   const states = WIDTH * WAYS;
   const out: Way[] = [];
-  let cost: Float64Array = new Float64Array(states).fill(Infinity);
+  let costs: Float64Array[] = [];
   let back: Int8Array[] = [];
   let from = 0;
-  const close = (): void => {
-    let at = cost.reduce((b, c, i) => (c < cost[b]! ? i : b), 0);
-    if (back.length > 0 && cost[at]! < Infinity) {
+  const close = (blocked: boolean): void => {
+    const cheapest = (cost: Float64Array): number => cost.reduce((b, c, i) => ((!blocked || i % WAYS === STEEP) && c < (cost[b] ?? Infinity) ? i : b), -1);
+    let last = costs.length - 1;
+    while (last >= 0 && cheapest(costs[last]!) < 0) last--;
+    if (last >= 0) {
+      let at = cheapest(costs[last]!);
       const offs: number[] = [];
-      for (let k = back.length - 1; k >= 0; k--) {
+      for (let k = last; k >= 0; k--) {
         const [d, w] = [Math.floor(at / WAYS), at % WAYS];
         offs.unshift(d - MOST);
         // Come here on slant `w` from the station before, where it was slanted `w - turn`.
@@ -171,7 +174,7 @@ const sides = (f: Frame, near: Near, van: VanBody): Way[] => {
       }
       out.push({ from, offs });
     }
-    [cost, back] = [new Float64Array(states).fill(Infinity), []];
+    [costs, back] = [[], []];
   };
   for (let i = 0; i < n; i++) {
     const j = 2 * i;
@@ -199,11 +202,11 @@ const sides = (f: Frame, near: Near, van: VanBody): Way[] => {
           if (!free[q]) continue;
           const own = 0.02 * ((d - MOST) * SIDE) ** 2 + 0.2 * ((w - STEEP) * SIDE) ** 2;
           const was = d - (w - STEEP);
-          let best = start ? own : Infinity;
+          let best = start && (i === 0 || w === STEEP) ? own : Infinity;
           for (let t = -1; !start && t <= 1; t++) {
             const [ww, k] = [w - t, f.k[j]! + t * SIDE];
             if (ww < 0 || ww >= WAYS || was < 0 || was >= WIDTH || Math.abs(k) > 1 / VAN_RADIUS) continue;
-            const c = cost[was * WAYS + ww]! + own + 3 * (t * SIDE) ** 2;
+            const c = costs.at(-1)![was * WAYS + ww]! + own + 3 * (t * SIDE) ** 2;
             if (c < best) [best, turned[q]] = [c, t];
           }
           next[q] = best;
@@ -213,15 +216,15 @@ const sides = (f: Frame, near: Near, van: VanBody): Way[] => {
     };
     let s = step(back.length === 0);
     if (!s.any && back.length > 0) {
-      close();
+      close(true);
       s = step(true);
     }
     if (!s.any) continue;
     if (back.length === 0) from = i;
     back.push(s.turned);
-    cost = s.next;
+    costs.push(s.next);
   }
-  close();
+  close(false);
   return out;
 };
 
@@ -424,6 +427,9 @@ const smoothed = (f: Frame, way: Way, near: Near, van: VanBody): Pt[] | number =
   return stuck;
 };
 
+/** A way ends this many stations short of a place the body does not get by, and starts as many past it: half the van. */
+const SHORT = 3;
+
 /** The smooth lines of a way through: one along all of it, or one before and one past each place the body does not get by. */
 const smoothedPieces = (f: Frame, way: Way, near: Near, van: VanBody): VanStretch[] => {
   // Too short for the bend of a line: nowhere to drive.
@@ -431,8 +437,8 @@ const smoothedPieces = (f: Frame, way: Way, near: Near, van: VanBody): VanStretc
   const line = smoothed(f, way, near, van);
   if (typeof line !== "number") return [{ from: 2 * way.from * STEP, to: 2 * (way.from + way.offs.length - 1) * STEP, points: line }];
   return [
-    { from: way.from, offs: way.offs.slice(0, line) },
-    { from: way.from + line + 1, offs: way.offs.slice(line + 1) },
+    { from: way.from, offs: way.offs.slice(0, Math.max(0, line - SHORT)) },
+    { from: way.from + line + 1 + SHORT, offs: way.offs.slice(line + 1 + SHORT) },
   ].flatMap((part) => smoothedPieces(f, part, near, van));
 };
 

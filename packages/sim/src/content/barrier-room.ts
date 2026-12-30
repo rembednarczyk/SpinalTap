@@ -38,13 +38,15 @@ type Pt = GroundPoint;
  * a body, 0.3 m); one running along a route keeps `CROWD_LINE` from it: a walker's side and
  * its body's radius, so that nobody walks into the solid (G-606: a route by a wall leaves
  * the wall; G-626: the walkers have no collision with solids, so the barrier gives way).
- * A barrier keeps `CAR_ROOM` from a car lane's line (half a delivery van and a margin), metres.
+ * A barrier keeps `CAR_ROOM` from a car lane's line (half a delivery van and a margin), and `VAN_WAY` from a line the
+ * delivery vans drive down a pedestrian street: the van and the quarter of a metre it keeps to everything (G-2224), metres.
  */
 const CROWD_ROOM = 0.65;
 /** A little over, for the cut is tested every quarter metre and the piece rounded to the centimetre (m). */
 const LINE_MARGIN = 0.04;
 const CROWD_LINE = WALKER_SIDE + BODY_RADIUS + LINE_MARGIN;
 const CAR_ROOM = 1.2;
+const VAN_WAY = Math.max(VEHICLE_SIZE.van.width, VEHICLE_SIZE.delivery.width) / 2 + 0.25 + LINE_MARGIN;
 /** In front of a door the way stays clear this far out, and this much wider than the door either side (m). */
 const DOOR_OUT = 2.2;
 const DOOR_SIDE = 0.6;
@@ -96,23 +98,25 @@ export const nearCrowdLane = (x: number, z: number, r: number, across?: GroundPo
   });
 };
 
-/** A map tile's segments of the car lanes (the deliveries' too), made the first time a barrier near it is tested (ADR-0115 B3c5c2). */
+/** A map tile's segments of the car lanes, the deliveries' apart, made the first time a barrier near it is tested (ADR-0115 B3c5c2). */
 const carGrid = perTilePieces((t) => {
-  const cars = new SegmentGrid();
-  for (const { points } of t.pieces) {
+  const lanes = { cars: new SegmentGrid(), vans: new SegmentGrid() };
+  const { rows } = trafficNet();
+  for (const { route, points } of t.pieces) {
+    const grid = rows[route]?.use === "deliveries" ? lanes.vans : lanes.cars;
     points.slice(1).forEach((p, k) => {
       const a = points[k] as readonly [number, number];
-      cars.add({ x: a[0], z: a[1] }, { x: p[0], z: p[1] });
+      grid.add({ x: a[0], z: a[1] }, { x: p[0], z: p[1] });
     });
   }
-  return cars;
+  return lanes;
 });
 
-/** Is (x, z) closer than `r` to a car lane's line, in the tiles near it? */
-export const nearCarLane = (x: number, z: number, r: number): boolean =>
+/** Does a barrier `half` metres thick either side of its line at (x, z) stand in the way of a car lane or of the vans', in the tiles near it? */
+export const nearCarLane = (x: number, z: number, half: number): boolean =>
   trafficNet()
-    .tilesNear(x, z, r)
-    .some((t) => carGrid(t).near(x, z, r));
+    .tilesNear(x, z, VAN_WAY + half)
+    .some((t) => carGrid(t).cars.near(x, z, CAR_ROOM + half) || carGrid(t).vans.near(x, z, VAN_WAY + half));
 
 /**
  * A chunk's flights as a grid of segments (ADR-0115 B3c2b): the ramps of those it lists first and the lines of all it
@@ -334,7 +338,7 @@ export const barrierBlocked = (x: number, z: number, half = 0, dir?: GroundPoint
   inDoorWay(x, z, half) ||
   nearCrowdLane(x, z, CROWD_ROOM + half, dir) ||
   nearCrowdLane(x, z, CROWD_LINE + half) ||
-  nearCarLane(x, z, CAR_ROOM + half) ||
+  nearCarLane(x, z, half) ||
   (!stepEdge && nearFlight(x, z, FLIGHT_ROOM + half, dir)) ||
   byDeck(x, z) ||
   (!stepEdge && onStepsOrZebra(x, z, half)) ||
