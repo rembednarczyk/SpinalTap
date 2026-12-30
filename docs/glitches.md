@@ -6138,25 +6138,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-2219 Test dostaje stary wynik modułu z node_modules/.vitest-cache po podmianie pliku wtyczką
-- Ważność: S4 · Zasięg: kontrole, które podstawiają starą wersję pliku
-- Opis: Jeden bieg kontroli #2179 padł fałszywie; usunięcie wpisu z pamięci pomogło. Zapisać w instrukcji kontroli albo wyłączać pamięć w pnpm dowod.
-- Status: zgłoszone
-- Pakiet właściciela: tools
-
-### G-2220 Generator muralu patronki nie ma strażnika w testach
-- Ważność: S4 · Zasięg: tools/blender/patronka/zrob.sh, mural-lines.generated.ts
-- Opis: Rozjazdu obrazu z listą świecących linii nic nie wykryje. Uruchomiony ręcznie daje te same bajty (kontrola #2180). Wzór: odcisk opcji w raport.json z #2178.
-- Status: zgłoszone
-- Pakiet właściciela: tools
-
-### G-2221 pnpm mutate pokazał „przechodzi” dla mutacji credits.ts, która ręcznie daje dwa czerwone testy
-- Ważność: S3 · Zasięg: tools/dowod, listy z plikiem packages/ui/src/credits/credits.ts
-- Opis: Kontrola #2180, log scratchpad v-patronka-r2mut/m09.log; przyczyny nie ustalono. Podejrzenie: pamięć modułów Vitest, jak w G-2219.
-- Status: zgłoszone
-- Pakiet właściciela: tools
-- Trop z 29.12: mutate pisze „przechodzi”, także gdy Vitest nie wykonał żadnego testu (numPassedTests: 0), więc mutacja bez testu wygląda na przeżywającą.
-
 ### G-2222 Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - Ważność: S4 · Zasięg: facade2077, 35 979 z 36 000 wierzchołków, telefon 2477 z 2500 trójkątów
 - Opis: Po #2173 i #2180. Następna porcja z bryłami (ozdoby P3a3-c) musi najpierw odchudzić istniejące.
