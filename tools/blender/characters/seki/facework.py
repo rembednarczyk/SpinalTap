@@ -86,7 +86,12 @@ def sealed(face):
     for k in np.unique(kind):
         on = np.unique(face.t[kind == k])
         if inside[on].all():
-            face.n[on] = [0, -.29, -.957]
+            face.n[on] = way = np.array([0, -.29, -.957])
+            t = face.t[kind == k]  # and the triangles with them: the game turns the normal of what it sees from behind
+            q = p[t]
+            back = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) @ way < 0
+            t[back] = t[back][:, ::-1]
+            face.t[kind == k] = t
 
 
 def heard(face):

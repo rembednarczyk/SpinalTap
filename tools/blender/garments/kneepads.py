@@ -118,7 +118,7 @@ def leg_middle(leg, y):
     return np.stack([leg.sign * cx, np.asarray(y, float), cz], 1)
 
 
-def strap(leg, points, lift=.0075):
+def strap(leg, points, lift=.0045):
     """A band along (angle, height) points round the leg, over the cloth, `STRAP` wide."""
     q = np.array(points, float)
     a = np.linspace(q[0, 0], q[-1, 0], 17)
@@ -136,7 +136,7 @@ def pad(leg, other=None):
     a = np.linspace(-SPREAD, SPREAD, 11) * rounding(y)[:, None]
     rise = np.full((9, 11), .011)
     rise[[0, -1]] = -.004
-    rise[:, [0, -1]] = -.004
+    rise[:, [0, -1]] = -.008
     p = [sheets.Sheet(shell(leg, a, y, rise), frame, 'ramka')]
     # The plate: rounder below, its own stiff curve across; drawn on the front of the frame.
     v = np.array([0, .06, .18, .38, .60, .76, .88, .96, 1])
