@@ -693,6 +693,106 @@
       "testy": [
         "packages/engine/test/clinic-pieces.test.ts"
       ]
+    },
+    {
+      "nazwa": "cokół: bliżej osi drzwi",
+      "plik": "packages/sim/src/content/interiors.ts",
+      "tekst": "const PEDESTAL = { off: 1.055, half: 0.25, front: -6.68 } as const;",
+      "zamiana": "const PEDESTAL = { off: 0.9, half: 0.25, front: -6.68 } as const;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/clinic-portal.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cokół: dalej od osi drzwi",
+      "plik": "packages/sim/src/content/interiors.ts",
+      "tekst": "const PEDESTAL = { off: 1.055, half: 0.25, front: -6.68 } as const;",
+      "zamiana": "const PEDESTAL = { off: 1.4, half: 0.25, front: -6.68 } as const;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/clinic-portal.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cokół: węższy",
+      "plik": "packages/sim/src/content/interiors.ts",
+      "tekst": "const PEDESTAL = { off: 1.055, half: 0.25, front: -6.68 } as const;",
+      "zamiana": "const PEDESTAL = { off: 1.055, half: 0.12, front: -6.68 } as const;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/clinic-portal.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cokół: szerszy",
+      "plik": "packages/sim/src/content/interiors.ts",
+      "tekst": "const PEDESTAL = { off: 1.055, half: 0.25, front: -6.68 } as const;",
+      "zamiana": "const PEDESTAL = { off: 1.055, half: 0.5, front: -6.68 } as const;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/clinic-portal.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cokół: płytszy",
+      "plik": "packages/sim/src/content/interiors.ts",
+      "tekst": "const PEDESTAL = { off: 1.055, half: 0.25, front: -6.68 } as const;",
+      "zamiana": "const PEDESTAL = { off: 1.055, half: 0.25, front: -6.9 } as const;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/clinic-portal.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cokół: głębszy",
+      "plik": "packages/sim/src/content/interiors.ts",
+      "tekst": "const PEDESTAL = { off: 1.055, half: 0.25, front: -6.68 } as const;",
+      "zamiana": "const PEDESTAL = { off: 1.055, half: 0.25, front: -6.2 } as const;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/clinic-portal.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cokół: jeden bez niego",
+      "plik": "packages/sim/src/content/interiors.ts",
+      "tekst": "  withPedestal(box(-7.3, -7, 0, ROOM_STOREY, 5.2, 8), 1),",
+      "zamiana": "  box(-7.3, -7, 0, ROOM_STOREY, 5.2, 8),",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/clinic-portal.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cokół: bryła bez obrotu z pokojem",
+      "plik": "packages/sim/src/content/interiors.ts",
+      "tekst": "({ x: z, z: -x }))",
+      "zamiana": "({ x, z }))",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/clinic-portal.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wspornik daszku: miejsce zajęte",
+      "plik": "packages/engine/src/renderer/mapcity/facade2077/parts.ts",
+      "tekst": "if (fr.taken.free(u - 0.06, u + 0.06, y - 0.24, y, 0.18)) bracket",
+      "zamiana": "if (true) bracket",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/facade2077-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kreski pod gzymsem: 5 cm niżej",
+      "plik": "packages/engine/src/npr/worn-mark.ts",
+      "tekst": "export const EAVES = 0.1;",
+      "zamiana": "export const EAVES = 0.05;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/clinic-lace.test.ts"
+      ]
     }
   ]
 }
