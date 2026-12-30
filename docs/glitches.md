@@ -6423,6 +6423,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Test limitu (map-city.test.ts) buduje miasto bez elewacji 2077 (2 480 902). Z nimi jest 2 502 381, o 2 381 za dużo. Limit 2,5 mln zostaje (decyzja 29.12). Do rozwiązania, zanim nowy wygląd stanie się domyślny: test liczy też wariant z elewacjami, a miasto oddaje kilka tysięcy wierzchołków w miejscach niewidocznych.
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine (mapcity)
+- 30.12, użytkownik: limit miasta 3 mln. Zostaje: test liczy miasto z fasadami 2077, wiersz w ADR-0079.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
