@@ -8,8 +8,8 @@ import { LUBLIN_CHUNKS } from "../src/content/lublin";
 
 /** The stairs from Plac Zamkowy to the castle (G-849): level landings, the climb on the mapped steps. */
 const raw = MAP_CHUNKS.find((c) => c.id === "podzamcze-1-0")!.terrain;
-/** On the stairs' axis at `x`, `off` metres across it. */
-const at = (x: number, off = 0): [number, number] => [x, 244 - (x - 776.8) * 0.0625 + off];
+/** On the stairs' axis at `x`, `off` metres square across it, as their flights are cut. */
+const at = (x: number, off = 0): [number, number] => [x + off * 0.0625, 244 - (x - 776.8) * 0.0625 + off];
 const y = (x: number, off = 0) => groundY(...at(x, off));
 
 describe("the castle's stairs (T-113, G-849)", () => {
@@ -17,9 +17,17 @@ describe("the castle's stairs (T-113, G-849)", () => {
     ["square", 770, 776.4],
     ["lower", 782.6, 784.4],
     ["upper", 801.4, 802.3],
-    ["top", 807.8, 813.4],
+    ["top", 806.6, 809.4],
   ] as const)("has its landing %s level across the stairs, x %f..%f", (name, x0, x1) => {
     for (const off of [-4.5, 0, 4.5]) for (let x = x0; x <= x1; x += 0.2) expect(Math.abs(y(x, off) - CASTLE_LANDINGS[name]), `${x.toFixed(1)} ${off}`).toBeLessThan(0.08);
+  });
+
+  it("leads the top landing on from its level stretch into the NMT's slope, no kerb between them or at its end", () => {
+    const nmt = (x: number, off: number) => terrainHeightAt(raw, ...at(x, off));
+    for (const off of [-4.5, 0, 4.5]) {
+      for (let x = 809.4; x < 817; x += 0.2) expect(Math.abs(y(x + 0.5, off) - y(x, off)) / 0.5, `${x.toFixed(1)} ${off}`).toBeLessThan(0.12);
+      expect(Math.abs(y(814, off) - nmt(814, off)), `${off}`).toBeLessThan(0.1);
+    }
   });
 
   it("gives each counted flight a rise of its steps by the norm, across the whole flight", () => {
@@ -41,8 +49,8 @@ describe("the castle's stairs (T-113, G-849)", () => {
     const { fine, ...tile } = SHAPED_TERRAIN.get("podzamcze-1-0")!;
     expect([...SHAPED_TERRAIN].flatMap(([id, g]) => (g.fine ? [id] : []))).toEqual(["podzamcze-1-0"]);
     expect([tile.cell, tile.cols, tile.rows]).toEqual([raw.cell, raw.cols, raw.rows]);
-    // Parts of 1.25 m, as the steps' ground elsewhere: finer ones would only cost triangles.
-    expect(tile.cell / fine!.parts).toBe(1.25);
+    // Parts of 0.625 m: on 1.25 m the last flight's slope ran on past its top step (the landings' test).
+    expect(tile.cell / fine!.parts).toBe(0.625);
     const last = [tile.originX + (tile.cols - 1) * tile.cell, tile.originZ + (tile.rows - 1) * tile.cell] as const;
     let [past, moved] = [0, 0];
     for (let x = tile.originX; x <= last[0]; x += 0.7)

@@ -1,6 +1,6 @@
 import { type TerrainGrid, terrainHeightAt } from "@seki/core";
 import { ALCHEMIA_RAMPS } from "../../src/content/alchemia/terraces";
-import { CASTLE_RAMPS } from "../../src/content/lublin/castle-stairs";
+import { CASTLE_CELL, CASTLE_RAMPS } from "../../src/content/lublin/castle-stairs";
 import { abutmentRamps, deckEndRamps, flightSegments, flightTopRamps, underDecks } from "../../src/content/lublin/abutments";
 import { DeckGround } from "../../src/content/lublin/decks";
 import { MAP_CHUNKS, rawHeight } from "../../src/content/lublin/map-chunks";
@@ -70,7 +70,7 @@ export const wholeTerrain = (): WholeTerrain => {
   const shaped = new Map([...laid].map(([id, g]) => [id, shapeWays(flightGrid(g, waySegments(laidWays)), laidWays)]));
   const stitched = stitchSeams(MAP_CHUNKS, underDecks(MAP_CHUNKS, shaped));
   // The castle's stairs in cells of their own, over the rest (G-849).
-  return { decks, abutments, ways, shaped, stitched, terrain: new Map([...stitched].map(([id, g]) => [id, fineUnder(g, CASTLE_RAMPS)])) };
+  return { decks, abutments, ways, shaped, stitched, terrain: new Map([...stitched].map(([id, g]) => [id, fineUnder(g, CASTLE_RAMPS, CASTLE_CELL)])) };
 };
 
 /** The table from the whole map's pass: the points the decks and the seams move are those its grids differ at from the shaped ones. */

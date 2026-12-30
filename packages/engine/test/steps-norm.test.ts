@@ -1,6 +1,7 @@
 import { STEP_NORM, mulberry32 } from "@seki/core";
 import { SHAPED_TERRAIN } from "@seki/sim";
 import { type LublinChunkData, LUBLIN_CHUNKS, groundView } from "@seki/sim/lublin";
+import { CASTLE_LANDINGS } from "../../sim/src/content/lublin/castle-stairs";
 import { describe, expect, it } from "vitest";
 import { GROUND_GLSL, STEP_LOOK } from "../src/npr/toon-city";
 import { TOON_VERTEX } from "../src/npr/toon-shader";
@@ -185,6 +186,25 @@ describe("the castle's stairs on the game's ground (G-849)", () => {
       const us = row.map((q) => q.u).sort((a, b) => a - b);
       const treads = us.slice(1).map((u, i) => u - us[i]!);
       expect(Math.max(...treads) - Math.min(...treads)).toBeLessThan(0.001);
+    }
+  });
+
+  it.each([
+    ["the low steps on the square", 764, 770, null, CASTLE_LANDINGS.square],
+    ["w1305940836", 776, 782, CASTLE_LANDINGS.square, CASTLE_LANDINGS.lower],
+    ["w1305889408", 786, 798, CASTLE_LANDINGS.lower, CASTLE_LANDINGS.upper],
+    ["w1305940837", 802, 808, CASTLE_LANDINGS.upper, CASTLE_LANDINGS.top],
+  ])("ends %s on its landing: no slope left past the last step or before the first, over its whole width", (_, x0, x1, from, to) => {
+    for (const { ring, sink, h } of strips(x0, x1)) {
+      const { cx, cz, ux, uz, halfLong, halfShort } = orientedBox(ring);
+      const up = ux > 0 ? 1 : -1;
+      const last = Math.max(...quads(sink, ring).filter((q) => q.up).flatMap((q) => q.ys));
+      expect(Math.abs(last - to)).toBeLessThan(0.08);
+      for (let v = -halfShort; v <= halfShort; v += halfShort / 5) {
+        const g = (u: number) => h(cx + up * ux * u - uz * v, cz + up * uz * u + ux * v);
+        for (let past = 0; past < 1.5; past += 0.1) expect(g(halfLong + past) - last, `${cx.toFixed(1)} ${v.toFixed(1)} ${past.toFixed(1)}`).toBeLessThan(0.08);
+        if (from !== null) expect(g(-halfLong) - from, `${cx.toFixed(1)} ${v.toFixed(1)}`).toBeLessThan(STEP_NORM.riserMin);
+      }
     }
   });
 });

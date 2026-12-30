@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { terrainHeightAt } from "@seki/core";
 import { FLIGHT_CELL, STEPS_CELL, STEP_RISE, fineUnder, flightGrid, flightRamps, flightRampsOf, refineGrid, shapeGrid } from "../src/content/lublin/shape";
-import { CASTLE_RAMPS } from "../src/content/lublin/castle-stairs";
+import { CASTLE_CELL, CASTLE_RAMPS } from "../src/content/lublin/castle-stairs";
 import { underDecks } from "../src/content/lublin/abutments";
 import { breakGrid, nearBreakline } from "../src/content/lublin/breaklines";
 import { inBuilding } from "../src/content/lublin/places";
@@ -159,7 +159,7 @@ describe("flights' ramps in the city (G-236)", () => {
     const ways = new Map([...BROKEN].map(([id, g]) => [id, shapeWays(flightGrid(g, waySegments(WAY_RAMPS)), WAY_RAMPS)]));
     const stitched = stitchSeams(MAP_CHUNKS, underDecks(MAP_CHUNKS, ways));
     expect(new Map([...SHAPED_TERRAIN].map(([id, g]) => [id, g.heights]))).toEqual(new Map([...stitched].map(([id, g]) => [id, g.heights])));
-    expect(new Map(SHAPED_TERRAIN)).toEqual(new Map([...stitched].map(([id, g]) => [id, fineUnder(g, CASTLE_RAMPS)])));
+    expect(new Map(SHAPED_TERRAIN)).toEqual(new Map([...stitched].map(([id, g]) => [id, fineUnder(g, CASTLE_RAMPS, CASTLE_CELL)])));
   });
 
   it("refines a grid by a whole factor without moving its surface", () => {

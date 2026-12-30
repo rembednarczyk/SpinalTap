@@ -2,7 +2,7 @@ import { type BlockStyle, type TerrainGrid, type Vec3, terrainHeightAt } from "@
 import type { StaticProp } from "../builders";
 import { lazyArray, lazyHeight, lazyMap } from "../lazy";
 import { breakGrid } from "./breaklines";
-import { CASTLE_RAMPS } from "./castle-stairs";
+import { CASTLE_CELL, CASTLE_RAMPS } from "./castle-stairs";
 import { chunkTerrain } from "./chunk-terrain";
 import { FLIGHT_CELL, type GroundRect, type Pad, type Ramp, STEPS_CELL, fineUnder, flightGrid, refineGrid, shapeGrid } from "./shape";
 import { bridgeDeckAt, deckGroundAt } from "./decks";
@@ -75,7 +75,7 @@ export const WAY_RAMPS = lazyArray(() => TERRAIN.wayRamps());
 export const SHAPED_TERRAIN: ReadonlyMap<string, TerrainGrid> = lazyMap(
   MAP_CHUNKS.map((c) => c.id),
   // The castle's stairs last, over the finished ground and in their own cells only (G-849).
-  (id) => fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS),
+  (id) => fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS, CASTLE_CELL),
   // A chunk's grid goes once its content is no longer held (ADR-0115 B3c8b), as `chunkTerrain`'s does.
   true,
 );
