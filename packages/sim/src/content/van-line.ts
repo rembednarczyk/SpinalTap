@@ -233,7 +233,7 @@ const [OFF, BEND, WHEEL] = [1, 300, 10000];
 /** The splitting's step for the corridor and for the bend, its passes at most, and how near it comes (m). */
 const [RHO_OFF, RHO_BEND, RHO_WHEEL, PASSES, NEAR] = [300, 30000, 100000, 1500, 0.0005];
 
-/** Solves the symmetric banded system `m` (its diagonals, the main one first), factored in place once: Cholesky's LDL. */
+/** Solves the symmetric banded system `m` (its four diagonals, the main one first), factored in place once: Cholesky's LDL. */
 const banded = (m: readonly Float64Array[]): ((b: Float64Array) => void) => {
   const n = m[0]!.length;
   const w = m.length - 1;
@@ -248,12 +248,12 @@ const banded = (m: readonly Float64Array[]): ((b: Float64Array) => void) => {
       l[r - 1]![i] = v / sum;
     }
   }
+  const [l1, l2, l3] = l as [Float64Array, Float64Array, Float64Array];
+  // Written out for its three diagonals: it runs some thousand times a line. `b` holds three noughts past its end.
   return (b) => {
-    for (let i = 0; i < n; i++) for (let k = 1; k <= Math.min(w, i); k++) b[i] = b[i]! - l[k - 1]![i - k]! * b[i - k]!;
-    for (let i = n - 1; i >= 0; i--) {
-      b[i] = b[i]! / d[i]!;
-      for (let k = 1; k <= w && i + k < n; k++) b[i] = b[i]! - l[k - 1]![i]! * b[i + k]!;
-    }
+    for (let i = 1; i < Math.min(3, n); i++) for (let k = 1; k <= i; k++) b[i] = b[i]! - l[k - 1]![i - k]! * b[i - k]!;
+    for (let i = 3; i < n; i++) b[i] = b[i]! - l1[i - 1]! * b[i - 1]! - l2[i - 2]! * b[i - 2]! - l3[i - 3]! * b[i - 3]!;
+    for (let i = n - 1; i >= 0; i--) b[i] = b[i]! / d[i]! - l1[i]! * b[i + 1]! - l2[i]! * b[i + 2]! - l3[i]! * b[i + 3]!;
   };
 };
 
@@ -289,10 +289,10 @@ const smoothest = (d: Float64Array, lo: Bank, hi: Bank, k: Float64Array, most: n
       for (let q = p; q < of.length; q++) m[q - p]![at + p] = m[q - p]![at + p]! + weight * a * of[q]!;
     });
   // Each a row held between two numbers, `size` its weight as metres off.
-  const bounds: { readonly row: Row; readonly rho: number; readonly size: number; readonly lo: number; readonly hi: number; z: number; u: number }[] = [];
+  const bounds: { readonly row: Row; readonly rho: number; readonly size: number; readonly lo: number; readonly hi: number; readonly z: number }[] = [];
   const bound = (row: Row, rho: number, size: number, from: number, to: number): void => {
     add(row, rho, 0);
-    bounds.push({ row, rho, size, lo: from, hi: to, z: read(row, d), u: 0 });
+    bounds.push({ row, rho, size, lo: from, hi: to, z: read(row, d) });
   };
   for (let i = 0; i < n; i++) {
     add({ at: i, of: [1] }, OFF, 0);
@@ -311,21 +311,38 @@ const smoothest = (d: Float64Array, lo: Bank, hi: Bank, k: Float64Array, most: n
     bound({ at: i, of: wheel }, RHO_WHEEL, h3, -steer - own, steer - own);
   }
   const solve = banded(m);
-  const v = new Float64Array(n);
+  // Three noughts past its end, so that every row reads and writes four numbers, the short ones by a weight of nought.
+  const v = new Float64Array(n + 3);
+  // The rows side by side in one array each: the passes are most of the import's work on the lines.
+  const count = bounds.length;
+  const at = Int32Array.from(bounds, (b) => b.row.at);
+  const of = Float64Array.from({ length: count * 4 }, (_, i) => bounds[i >> 2]!.row.of[i & 3] ?? 0);
+  const [rho, size, low, high, z] = (["rho", "size", "lo", "hi", "z"] as const).map((key) => Float64Array.from(bounds, (b) => b[key])) as [Float64Array, Float64Array, Float64Array, Float64Array, Float64Array];
+  const u = new Float64Array(count);
+  const push = of.map((a, i) => rho[i >> 2]! * a);
   for (let pass = 0; pass < PASSES; pass++) {
+    v.fill(0);
     v.set(g);
-    for (const { row, rho, z, u } of bounds) row.of.forEach((a, p) => (v[row.at + p] = v[row.at + p]! + rho * a * (z - u)));
+    for (let r = 0; r < count; r++) {
+      const [i, a, by] = [at[r]!, 4 * r, z[r]! - u[r]!];
+      v[i]! += push[a]! * by;
+      v[i + 1]! += push[a + 1]! * by;
+      v[i + 2]! += push[a + 2]! * by;
+      v[i + 3]! += push[a + 3]! * by;
+    }
     solve(v);
     let worst = 0;
-    for (const b of bounds) {
-      const q = read(b.row, v);
-      const at = Math.max(b.lo, Math.min(b.hi, q + b.u));
-      worst = Math.max(worst, Math.abs(q - at) * b.size, Math.abs(at - b.z) * b.size);
-      [b.u, b.z] = [b.u + q - at, at];
+    for (let r = 0; r < count; r++) {
+      const [i, a] = [at[r]!, 4 * r];
+      const q = of[a]! * v[i]! + of[a + 1]! * v[i + 1]! + of[a + 2]! * v[i + 2]! + of[a + 3]! * v[i + 3]!;
+      const to = Math.max(low[r]!, Math.min(high[r]!, q + u[r]!));
+      worst = Math.max(worst, Math.abs(q - to) * size[r]!, Math.abs(to - z[r]!) * size[r]!);
+      u[r] = u[r]! + q - to;
+      z[r] = to;
     }
     if (worst < NEAR) break;
   }
-  d.set(v);
+  d.set(v.subarray(0, n));
 };
 
 /**
