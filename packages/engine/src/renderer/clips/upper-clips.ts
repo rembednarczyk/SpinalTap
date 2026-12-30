@@ -3,7 +3,7 @@ import type { CharacterRig } from "../character-rig";
 import { armsFree } from "./arms-free";
 import { sampleBody } from "./body-sample";
 import type { FullTurns } from "./full-clip";
-import { fullArm, layBack, layClavicle } from "./full-pose";
+import { fullArm, layBack, layClavicle, shareOf } from "./full-pose";
 import { UPPERS, gaitFull } from "./gait-uppers";
 import type { LegClip } from "./leg-clip";
 import { clipShare, gaitOf, legWeights, limpOf, runOf, turnTowards } from "./leg-pose";
@@ -92,6 +92,9 @@ const layArm = (rig: CharacterRig, side: 0 | 1, arms: readonly number[], out: nu
   turnTowards(wrist, t.hand, w);
 };
 
+/** A gait's bones as far as the figure shows them. */
+const gaitOfRig = (rig: CharacterRig, g: ReturnType<typeof gaitFull>): ReturnType<typeof gaitFull> => g && { ...g, turns: shareOf(rig, g.turns)! };
+
 /** How much of what a figure leans further on than its clip each bone of the back has, the pelvis to the neck: half of what `SpineBend` shares out, under 5.5° at a run. */
 const LEAN_SHARE = [0, 0.17, 0.35, 0.5, 0.25];
 /** The back of a gait's clip, each bone as it has it; the pelvis goes with the legs, which the body's own lean leaves alone (`upright` undoes it). */
@@ -122,7 +125,7 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt: 
   const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, upper.look.stoop, leant) - SPRINT_LEAN * Math.max(0, rig.body.rotation.x - rig.stoop));
   Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(torso.chest), smooth(s.chest), chest.rotationQuaternion!);
   if (rig.dying !== null) return;
-  const full = rig.full ? gaitFull(legWeights(gait?.heading ?? 0, s.run, 0, rig.masculine ?? false), gait?.phase ?? 0) : null;
+  const full = rig.full && rig.fullShare !== 0 ? gaitOfRig(rig, gaitFull(legWeights(gait?.heading ?? 0, s.run, 0, rig.masculine ?? false), gait?.phase ?? 0)) : null;
   layGaitBack(rig, full, lean, smooth(s.chest));
   if (w <= 0 || f.share <= 0) return;
   const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;

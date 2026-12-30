@@ -2,11 +2,11 @@ import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { layFingers } from "../finger-pose";
 import { type FullBody, fullBodyOf, hipJoint, shoulderJoint } from "./full-body";
-import { fullFeet, kneeOf, rollOnGround, sinkHips } from "./full-feet";
-import { type Hand, HEEL, HIGH, type Leaning, by, flatOf, handAt, layHand, shortOf, smooth, stepHand } from "./full-hands";
+import { fullFeet, headOffGround, kneeOf, rollOnGround, sinkHips } from "./full-feet";
+import { type Hand, HEEL, HIGH, type Leaning, by, flatOf, handAt, layHand, offThigh, shortOf, smooth, stepHand } from "./full-hands";
 import { EXTRA, type FullShown, fullShown } from "./full-pose";
 import { rotationOf } from "./pose-lay";
-import { heldBack } from "./takedown-clips";
+import { getsUp, heldBack } from "./takedown-clips";
 
 /*
  * What the body does for the hands that carry weight (G-2252): the original gets up on straight arms and its fingertips, and
@@ -188,13 +188,20 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
   for (const side of SIDES) {
     const hip = by(hipJoint(rig, body, side), rotationOf(rig.body)).addInPlace(rig.body.position);
     layHand(rig, handAt(rig, side, shoulderJoint(rig, body, side)), arms[side], { hips, hip, knee: kneeOf(rig, body, side) }, ROUND * dt);
+    if (rig.fullClears && arms[side].k <= 0 && (rig.roll !== null || rig.knockedAt !== undefined || getsUp(rig))) offThigh(rig, handAt(rig, side, shoulderJoint(rig, body, side)), { hips, hip, knee: kneeOf(rig, body, side) }, Vector3.Up().applyRotationQuaternion(rotationOf(rig.body).multiply(shown.turns[0]!)), shows);
   }
 };
+
+/** An elbow its file has bent goes straight and back so fast (of the way a second). */
+const STRAIGHTENS = 6;
 
 /** The feet and then the hands of a figure that shows every bone of its clip on the ground, after every pose of the frame. */
 export const plantFull = (rig: CharacterRig, dt: number): void => {
   fullFeet(rig, dt);
   rollOnGround(rig, dt);
+  if (rig.fullClears) headOffGround(rig);
+  const shown = fullShown(rig);
+  if (shown) shown.straight = goTo(shown.straight, rig.roll !== null || Math.max(...shown.holds) > 0.05 ? 1 : 0, STRAIGHTENS * dt);
   // Its getting up stands still, and so do the hands and the body on them: woken, they go on from there with it (G-2237).
   fullHands(rig, heldBack(rig) === "now" ? 0 : dt);
 };

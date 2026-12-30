@@ -79,6 +79,38 @@ export interface Leaning {
   wound: number | null;
 }
 
+/** A free arm is no nearer than these to the line of a thigh it rests on and of the belly over the hips, which goes so far up (m): the two are so thick there, trousers and sleeve. */
+const [REST, BELLY, WAIST] = [0.13, 0.17, 0.22];
+/** How often the push is gone over, and how far the palm's end is from the wrist (m). */
+const [GOES, PALM] = [5, 0.09];
+/** Takes a free forearm that lies in a thigh off it, the arm turning about its shoulder: sitting up, the clip leans it on a thinner leg. */
+export const offThigh = (rig: CharacterRig, { side, chest, upperTurn, foreTurn, shoulder, elbow, wrist }: Hand, { hips, hip, knee }: Seat, up: Vector3, shows: number): void => {
+  const lines = [[hip, knee.subtract(hip), REST], [hips, up.scale(WAIST), BELLY]] as const;
+  const palm = by(DOWN, foreTurn.multiply(rotationOf(side === 0 ? rig.wristL : rig.wristR))).scaleInPlace(PALM);
+  const spots = [elbow, Vector3.Center(elbow, wrist), wrist, wrist.add(palm)].map((p) => p.clone());
+  const turned = new Quaternion();
+  for (let i = 0; i < GOES; i++) {
+    let deep = 1e-3;
+    let push: Quaternion | null = null;
+    for (const [from, along, thick] of lines) for (const p of spots) {
+      const t = Math.min(1, Math.max(0, Vector3.Dot(p.subtract(from), along) / along.lengthSquared()));
+      const off = p.subtract(from.add(along.scale(t)));
+      const far = off.length();
+      const lacks = thick - far;
+      if (lacks <= deep || far < 1e-3) continue;
+      const arm = p.subtract(shoulder);
+      deep = lacks;
+      push = between(arm, arm.add(off.scale(lacks / far)));
+    }
+    if (!push) break;
+    push.multiplyToRef(turned, turned);
+    for (const p of spots) p.subtractInPlace(shoulder).applyRotationQuaternionInPlace(push).addInPlace(shoulder);
+  }
+  if (Math.abs(turned.w) > 1 - 1e-9) return;
+  const to = Quaternion.Slerp(Quaternion.Identity(), turned, shows).multiply(upperTurn);
+  setTurn(side === 0 ? rig.armL : rig.armR, Quaternion.Inverse(chest).multiply(to));
+};
+
 /** What the elbow of a hand on the ground keeps off: the middle of the pelvis and the hip and the knee of its side. */
 interface Seat {
   readonly hips: Vector3;

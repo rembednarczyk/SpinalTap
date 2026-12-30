@@ -2,7 +2,7 @@ import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { type Sole, solesOf } from "../soles";
 import { toesUp } from "../toes-up";
-import { type FullBody, fullBodyOf, hipJoint } from "./full-body";
+import { type FullBody, fullBodyOf, headJoint, hipJoint } from "./full-body";
 import { EXTRA, type FullShown, fullShown } from "./full-pose";
 import { moveAnkle } from "./ground";
 import { rotationOf } from "./pose-lay";
@@ -122,6 +122,19 @@ export const rollOnGround = (rig: CharacterRig, dt: number): void => {
   const seat = high() - SEAT;
   const low = Math.min(seat, ...([0, 1] as const).flatMap((side) => [kneeOf(rig, body, side).y - KNEE, legAt(rig, body, shown, side).low]));
   rig.body.position.y -= w * low;
+};
+
+/** A head going over in a roll is no lower than this (its joint, m): a man's longer back put it 8 cm in the ground. */
+const HEAD = 0.045;
+/** Rolling, the body goes up as far as the head asks, the feet where they are. */
+export const headOffGround = (rig: CharacterRig): void => {
+  const shown = fullShown(rig);
+  const body = fullBodyOf(rig);
+  if (!shown || !body || rig.roll === null || rig.dying !== null) return;
+  const up = (HEAD - rig.body.position.y - headJoint(rig, body).applyRotationQuaternion(rotationOf(rig.body)).y) * shown.w[EXTRA.indexOf("upperChest")]!;
+  if (up <= 1e-4) return;
+  rig.body.position.y += up;
+  for (const side of SIDES) liftAnkle(rig, shown, side, -up);
 };
 
 /** The hips come up again so slowly (s, the time constant) once a clip that had them lower goes: one who stops lets go of the walk's in four frames. */

@@ -1,4 +1,4 @@
-import { Quaternion, type Vector3 } from "../../babylon";
+import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { EXTRA, fullShown } from "./full-pose";
 import { rotationOf } from "./pose-lay";
@@ -49,6 +49,17 @@ export const hipJoint = (rig: CharacterRig, body: FullBody, side: 0 | 1): Vector
 export const trunkTurns = (rig: CharacterRig, chest: Quaternion): { readonly pelvis: Quaternion; readonly chest: Quaternion } => {
   const pelvis = turnOf(rig, 0, none);
   return { pelvis, chest: Quaternion.Inverse(pelvis).multiply(turnOf(rig, 3, chest)) };
+};
+
+/** Where the head's joint is, in the body's frame: over the upper chest as bound, the last of the way with the neck. */
+export const headJoint = (rig: CharacterRig, body: FullBody): Vector3 => {
+  const at = body.hips.clone();
+  body.back.forEach((by, i) => go(at, by, turnOf(rig, i, none)));
+  const neck = body.clavicle[0].y;
+  const bound = body.hips.y + body.back.reduce((sum, v) => sum + v.y, 0);
+  go(at, new Vector3(0, neck, 0), turnOf(rig, 3, none));
+  go(at, new Vector3(0, Math.max(0, (rig.headY ?? bound + neck) - bound - neck), 0), turnOf(rig, 4, none));
+  return at;
 };
 
 /** Where the shoulder's joint of an arm is, in the body's frame; `chest`: how the rig's chest is turned (default: as it is now). */

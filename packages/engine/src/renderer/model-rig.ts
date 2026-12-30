@@ -6,7 +6,7 @@ import { FingerCurl } from "./finger-curl";
 import { BENDS_OF_HAND } from "./clips/finger-table";
 import { FingersShown } from "./finger-pose";
 import { wearFullBody } from "./clips/full-body";
-import { fullShown } from "./clips/full-pose";
+import { EXTRA, fullShown } from "./clips/full-pose";
 import { rotationOf } from "./clips/pose-lay";
 import { FullBones } from "./full-bones";
 import { type FileSoles, type Sole, type Soles, withBlade } from "./soles";
@@ -54,6 +54,9 @@ interface DrivenBone {
   readonly joints: TransformNode[];
   /** Bind rotation in model (glTF) space, already turned from T/A-pose to arms and legs down. */
   readonly rest: Matrix;
+  /** The turn that hangs an arm bound with a bent elbow straight, and its side. */
+  readonly straight?: Quaternion;
+  readonly side?: 0 | 1;
 }
 
 /** A foot: at its bind turn on the shin (`bind`) but for the rig's turn of its toes, about `axis` of its own frame. */
@@ -70,6 +73,11 @@ interface DrivenFoot {
   readonly leg: Pick<Sole, "hip" | "thigh" | "shin" | "flat">;
 }
 
+/** An elbow bent further than this as bound is straightened for the clips that have every bone (radians): Mori's file has 26 degrees, the others' about 3 (G-2254). */
+const BENT = (10 * Math.PI) / 180;
+const COLLARS = EXTRA.indexOf("clavicleL");
+const NONE = Quaternion.Identity();
+
 /**
  * Poses an imported humanoid from the procedural rig: every frame the rotation of each rig
  * joint (walk, aim, flinch, death fall) is moved into model space and applied on top of the
@@ -84,6 +92,8 @@ export class HumanoidRetarget {
   private readonly memo = new Map<TransformNode, Matrix>();
   private readonly held: { node: TransformNode; hand: TransformNode; joints: TransformNode[]; offset: Vector3 }[] = [];
   private rightHand: TransformNode | null = null;
+  /** Per arm, what takes its elbow's bend at rest out (`straighten`). */
+  private readonly straight: [Quaternion | null, Quaternion | null] = [null, null];
   private rightForearm: TransformNode[] = [];
   private readonly fingers: { side: 0 | 1; curl: FingerCurl }[] = [];
   private readonly shown = new FingersShown();
@@ -149,7 +159,7 @@ export class HumanoidRetarget {
         rest = bind;
       }
       restOf.set(key, rest);
-      self.bones.push({ node, joints: joints[key], rest });
+      self.bones.push({ node, joints: joints[key], rest, ...(key.startsWith("lowerArm") ? self.straighten(key.endsWith("L") ? 0 : 1, hands[key.endsWith("L") ? "L" : "R"], rest, down) : {}) });
     }
     // Hands turn at the rig's wrists (a long gun's grip, G-282) and keep their bind turn against the forearm.
     for (const side of ["L", "R"] as const) {
@@ -158,7 +168,7 @@ export class HumanoidRetarget {
       const lower = found[`lowerArm${side}`]!;
       const rest = self.modelRotation(hand).multiply(self.modelRotation(lower).transpose()).multiply(restOf.get(`lowerArm${side}`)!);
       const wrist = side === "L" ? armOf(rig, rig.armL, rig.elbowL, rig.wristL) : self.rightForearm;
-      self.bones.push({ node: hand, joints: wrist, rest });
+      self.bones.push({ node: hand, joints: wrist, rest, ...(self.straight[side === "L" ? 0 : 1] ? { straight: self.straight[side === "L" ? 0 : 1]!, side: side === "L" ? 0 as const : 1 as const } : {}) });
       const curl = FingerCurl.create(hand, side === "L" ? "l" : "r", (n) => self.modelRotation(n), down, (name) => normaliseBoneName(name, prefix));
       if (curl) self.fingers.push({ side: side === "L" ? 0 : 1, curl });
     }
@@ -210,6 +220,17 @@ export class HumanoidRetarget {
     return self;
   }
 
+  /** What takes the bend a file's elbow has as bound out of a forearm that hangs, while a clip that has every bone has the arms on the ground: it is told from a straight arm (under way the bent ones hang clear of the hips). Nothing for the few degrees most have. */
+  private straighten(side: 0 | 1, hand: TransformNode | null, rest: Matrix, down: Vector3): Pick<DrivenBone, "straight" | "side"> {
+    if (!hand) return {};
+    const along = Vector3.TransformNormal(hand.position, rest).normalize();
+    if (Vector3.Dot(along, down) > Math.cos(BENT)) return {};
+    const straight = new Quaternion();
+    Quaternion.FromUnitVectorsToRef(along, down, straight);
+    this.straight[side] = straight;
+    return { straight, side };
+  }
+
   /**
    * Applies the rig's current joint rotations. Call after `animateRig`. The fingers follow the
    * rig's as fast as fingers do over `dt` seconds (0: they stay as shown), at once without it.
@@ -235,7 +256,9 @@ export class HumanoidRetarget {
       this.toBody.multiplyToRef(delta, tmp);
       tmp.multiplyToRef(toModel, delta);
       const parent = b.node.parent ? this.modelRotation(b.node.parent as TransformNode) : IDENTITY;
-      b.rest.multiplyToRef(delta, tmp);
+      const bare = b.straight && full ? full.straight * full.w[COLLARS + b.side!]! : 0;
+      if (bare > 0) b.rest.multiplyToRef(Matrix.FromQuaternionToRef(Quaternion.SlerpToRef(NONE, b.straight!, bare, q), local), back).multiplyToRef(delta, tmp);
+      else b.rest.multiplyToRef(delta, tmp);
       tmp.multiplyToRef(parent.transposeToRef(back), local);
       Quaternion.FromRotationMatrixToRef(local, q);
       if (b.node.rotationQuaternion) b.node.rotationQuaternion.copyFrom(q);
