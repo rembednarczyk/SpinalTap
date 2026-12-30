@@ -62,8 +62,8 @@ export const WALL_WEAR = {
   beltAt: 3.8,
   /** And its hue by night, turned by what those windows spill on the blocks round it: without it it was bluer than its house; the silver one has its own. */
   beltHue: [1.2, 0.95, 1],
-  /** The net's fields on the clinic: from which of its light to which a thread begins, how much more the ground's is taken down and the thread's up, and what turns the thread by night from the wall's blue to a pale stone; the same for all of its belt, how much of the belt's hue is gone by day, and how dark the dirt on a field is. */
-  lace: { from: [0.8, 1.1], ground: 0.84, thread: 1.12, hue: [1.35, 1.06, 0.9], belt: [1.22, 1, 0.98], grey: 0.55, dirt: 0.14 },
+  /** The net's fields on the clinic: from which of its light to which a thread begins, how much more the ground's is taken down and the thread's up, and what turns the thread by night from the wall's blue to a pale stone; the same for all of its belt, by night and by day, for in the shade of the slab the sky made it a sharp blue, how much of the belt's hue is gone by day, and how dark the dirt on a field is. */
+  lace: { from: [0.8, 1.1], ground: 0.84, thread: 1.12, hue: [1.35, 1.06, 0.9], belt: [1.22, 1, 0.98], noon: [1.35, 1.06, 0.72], grey: 0.55, dirt: 0.14 },
   /** Gilding: how much of its colour it keeps, and how much more by night. */
   gilt: [0.9, 1.7],
   /** The stucco: how much of a grey as bright as the house is in it, how much of the noise, and how much lighter it is by night; the plinth band by `band`. On a phone a frame is only painted round a window, by the neons: the wear keeps so far off the pane (m), and by night the frame has this light in place of the coat (`phone`), and under the cornice so much of the dark strokes (`eaves`). */
@@ -255,7 +255,7 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night, 
     vec3 lace2 = mix(vec3(1.0), vec3(${two(W.lace.hue)}), smoothstep(${two(W.lace.from)}, belt.x) * night * (${clinicWall("vWorldPos")} ? 1.0 : 0.0));
     bool clinic2 = ${clinicWall("vWorldPos")};
     if (clinic2) {
-      lace2 *= mix(vec3(1.0), vec3(${two(W.lace.belt)}), night);
+      lace2 *= mix(vec3(${two(W.lace.noon)}), vec3(${two(W.lace.belt)}), night);
       albedo = mix(albedo, vec3(dot(albedo, vec3(0.3, 0.59, 0.11))), ${f(W.lace.grey)} * (1.0 - night));
     }
     return wearStucco(albedo) * wearLight(lace2 * vec3(${f(W.belt)} * plain * dusky * pow(belt.x, ${f(FILM.gamma)} / power * mix(1.0, ${f(WALL_NET.belt.bold)}, smoothstep(${two(WALL_NET.belt.from)}, px0)))), power, night);

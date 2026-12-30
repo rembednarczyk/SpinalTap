@@ -44,7 +44,7 @@ const goat = (fr: Front, u: number, y: number, h: number, foot: number, color: R
 /** The parts of the kit's cartouche in shares of s, half its height: the shield's halves; how wide the skin's edge goes; the shell. */
 export const CLINIC_CREST = { shield: [0.4, 0.52], skin: [0.6, 0.78], shell: { at: 0.7, r: 0.29 } } as const;
 /** Its own pale stone, by the kit's shades: the scrolls and the carving, the skin under them, the shield's field, the vine. It keeps its colour as the gilding does (`INSERT_MARK.gilt`): in the light the neons leave the stucco it was as grey as the wall. */
-const STONES = { carved: hexColor("#cdbaf0"), skin: hexColor("#4b4169"), field: hexColor("#7f73a6"), vine: hexColor("#6c8873") } as const;
+const STONES = { carved: hexColor("#d9c8f6"), skin: hexColor("#352c4e"), field: hexColor("#655a8b"), vine: hexColor("#4d6656") } as const;
 const GOLD: Rgba = dimmed(GILT, 0.92);
 
 /** The big C at each side, its back to the shield and its two coils out past the skin, and the little one at each lower corner: a coil's middle and its radius, how wide its band is, how far over the wall's stone it lies (shares of s). */
@@ -63,11 +63,11 @@ const scrolls = (fr: Front, u: number, y: number, s: number, base: number, lite:
     limb(fr, placed([[0.05, -0.64, 0, 0.03], ...coil(low.at[0], low.at[1], low.r, Math.PI / 2, -1.1, low.wide, 7)]), base + 0.14 * s, STONES.carved, BAND, fr.gilded);
     // A gilt knob in the eye of each big coil, and by the lower corner a leaf of the vine.
     for (const e of [-1, 1]) cushion(fr, u + l * at * s, y + e * up * s, 0.052 * s, 0.052 * s, base + 0.13 * s, 0.06 * s, GOLD, 5, 2, fr.gilded);
-    const [lu, ly, o] = [u + l * 0.62 * s, y - 0.62 * s, base + 0.13 * s];
-    const tip: Corner = [lu + l * 0.17 * s, ly - 0.1 * s, o - 0.03 * s];
-    for (const [du, dy, k] of [[0.1, 0.04, 1], [0.03, -0.1, 0.72]] as const) fr.face([[lu, ly, o], [lu + l * du * s, ly + dy * s, o + 0.03 * s], tip, tip], [0, 0, 1], dimmed(STONES.vine, k), { meta: fr.gilded });
+    const [lu, ly, o] = [u + l * 0.6 * s, y - 0.02 * s, base + 0.13 * s];
+    const tip: Corner = [lu + l * 0.2 * s, ly + 0.03 * s, o - 0.03 * s];
+    for (const [du, dy, k] of [[0.08, 0.1, 1.5], [0.08, -0.08, 1]] as const) fr.face([[lu, ly, o], [lu + l * du * s, ly + dy * s, o + 0.03 * s], tip, tip], [0, 0, 1], dimmed(STONES.vine, k), { meta: fr.gilded });
   }
-  if (!lite) for (const [x, v] of [[0.52, -0.7], [0.59, -0.68], [0.55, -0.77]] as const) cushion(fr, u + x * s, y + v * s, 0.05 * s, 0.05 * s, base + 0.12 * s, 0.05 * s, GOLD, 5, 2, fr.gilded);
+  if (!lite) for (const [x, v] of [[0.64, -0.12], [0.71, -0.13], [0.67, -0.2]] as const) cushion(fr, u + x * s, y + v * s, 0.05 * s, 0.05 * s, base + 0.12 * s, 0.05 * s, GOLD, 5, 2, fr.gilded);
 };
 
 /** The cartouche with its middle at (u, y), 2 `s` high, on a stone `base` out from the wall. */

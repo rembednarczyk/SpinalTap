@@ -129,6 +129,9 @@ export const portico = (fr: Front, o: Opening, colors: FrontColors, lite: boolea
     column(fr, mid + s * half, foot, y0, colors, lite);
     fr.taken.hold({ what: "column", u0: mid + s * half - c.pedestal, u1: mid + s * half + c.pedestal, y0: foot, y1: y0, from: 0, to: PORTAL_REACH });
   }
+  // The underside of the doorway's lintel (`doorwayFrames` leaves it out): one saw the lit panes behind it as a bright slit.
+  const [a, b, under] = [o.u0 + 0.14, o.u1 - 0.14, o.top - 0.142];
+  fr.face([[a, under, 0], [b, under, 0], [b, under, 0.13], [a, under, 0.13]], [0, -1, 0], scaled(colors.stucco, 0.3));
   fr.box("beam", mid - long, mid + long, y0, y1, beam.out, colors.stucco, { faces: lite ? "b" : "lrb" });
   fr.box("beam", mid - end, mid + end, y1, top, beam.lip, colors.stucco, { faces: lite ? "b" : "lrtb" });
   // A phone's frame round the door leaves a strip of the panes behind it to be seen under the beam.
