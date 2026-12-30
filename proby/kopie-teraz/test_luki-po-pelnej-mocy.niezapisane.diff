@@ -1,214 +1,95 @@
-diff --git a/packages/engine/test/alchemia-build.test.ts b/packages/engine/test/alchemia-build.test.ts
-index 8dba48f3b..e7f532713 100644
---- a/packages/engine/test/alchemia-build.test.ts
-+++ b/packages/engine/test/alchemia-build.test.ts
-@@ -148,13 +148,13 @@ describe("Alchemia built over frames (G-2265)", () => {
-     first.frame(0);
-     expect(first.view.stats.meshes).toBe(3);
-     expect(first.materials.light(ALCHEMIA_LAMP_KEY)).toBeDefined();
-+    count();
-     // The metro and a teleport: all of it, the inside too, though it is not drawn there yet.
-     const jump = setup();
-     jump.frame(ALCHEMIA_DRAW - 5 + JUMP);
-     jump.frame(ALCHEMIA_DRAW - 5);
-     expect([jump.view.stats.meshes, jump.view.stats.insideTriangles > 0]).toEqual([2, true]);
-     // A move just short of a jump: the outside, as it is drawn; the inside over the next frames.
--    count();
-     const step = setup();
-     step.frame(ALCHEMIA_DRAW - 6 + STEP);
-     expect(step.meshes()).toHaveLength(0);
-diff --git a/packages/engine/test/alchemia-front-rooms.test.ts b/packages/engine/test/alchemia-front-rooms.test.ts
-index 8008a9839..4253e3da0 100644
---- a/packages/engine/test/alchemia-front-rooms.test.ts
-+++ b/packages/engine/test/alchemia-front-rooms.test.ts
-@@ -53,6 +53,8 @@ describe("Alchemia's front rooms in the drawing (ADR-0093 O5)", () => {
+diff --git a/packages/sim/src/systems/ai/civilian-ai-system.ts b/packages/sim/src/systems/ai/civilian-ai-system.ts
+index 9c308dc55..3b1bb9725 100644
+--- a/packages/sim/src/systems/ai/civilian-ai-system.ts
++++ b/packages/sim/src/systems/ai/civilian-ai-system.ts
+@@ -39,7 +39,7 @@ export const FLEE_DEAD_ZONE = 2;
+ export const CIVILIAN_FLEE_SPEED = 3.4;
+ export const CIVILIAN_WALK_SPEED = 1.4;
+ /** Fastest a civilian hurries to catch up with its daily plan (after fleeing, say). */
+-const CIVILIAN_SCHEDULE_SPEED = 1.6;
++const CIVILIAN_SCHEDULE_SPEED = 1.39;
+ const HOME_TOLERANCE = 0.3;
  
-   it("names the café, the bar and the grill in neon within their spans", () => {
-     expect(FRONT_VENUE_SIGNS.map((s) => s.text)).toEqual(["KISSA NEKO", "SKY BAR", "YAKITORI"]);
-+    const { inside } = alchemiaGeometry(data, []);
-+    const corners = new Set(Array.from({ length: inside.positions.length / 3 }, (_, k) => inside.positions.slice(3 * k, 3 * k + 3).join()));
-     for (const s of FRONT_VENUE_SIGNS) {
-       const sink = new GeometrySink();
-       venueSigns(sink, data, [s]);
-@@ -65,6 +67,9 @@ describe("Alchemia's front rooms in the drawing (ADR-0093 O5)", () => {
-         expect(y, s.text).toBeGreaterThan(s.y0 - 0.01);
-         expect(y, s.text).toBeLessThan(s.y1 + 0.01);
-       }
-+      // And it is in the inside's mesh, every corner of it.
-+      const missing = Array.from({ length: sink.positions.length / 3 }, (_, k) => sink.positions.slice(3 * k, 3 * k + 3).join()).filter((c) => !corners.has(c));
-+      expect(missing, s.text).toEqual([]);
+ /**
+diff --git a/packages/sim/test/contract-variation.test.ts b/packages/sim/test/contract-variation.test.ts
+index effd24598..76d035b83 100644
+--- a/packages/sim/test/contract-variation.test.ts
++++ b/packages/sim/test/contract-variation.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from "vitest";
+-import { type Contract, type ContractVariation, type SaveSnapshot, type Vec3, SECONDS_PER_HOUR, contractTag } from "@seki/core";
+-import { BAR_SPOT, CONTRACT_SITE_SPAWNS, SITE_PLANS, SIM_HZ, Simulation, drinkerWay, ground, spotNear, stateHash } from "../src";
++import { type Contract, type ContractVariation, type SaveSnapshot, type Vec3, GAME_SECONDS_PER_REAL_SECOND, SECONDS_PER_HOUR, contractTag } from "@seki/core";
++import { BAR_SPOT, CONTRACT_SITE_SPAWNS, DRINKER_SITES, SITE_PLANS, SIM_HZ, Simulation, drinkerSchedule, drinkerWay, ground, scheduledPose, spotNear, stateHash } from "../src";
+ import { ambushFlag, dayFlag, decoyTag } from "../src/world/contract-plan";
+ import { lineOfSight } from "../src/world/hitscan";
+ import { straightWalk } from "../src/systems/ai/steering";
+@@ -119,6 +119,20 @@ describe("contract variations in the world (ADR-0034)", () => {
+       run(sim, 90 * SIM_HZ);
+       expect(left()).toBeLessThan(1.5);
+     });
++
++    it("begins at 22:00, at a walk of 1.6 m/s, and ends at 2:00 the same way", () => {
++      const at = (h: number, m: number, seconds = 0) => ({ seconds: h * SECONDS_PER_HOUR + m * 60 + seconds });
++      for (const site of DRINKER_SITES) {
++        const way = drinkerWay(site)!;
++        const plan = drinkerSchedule(site, 0)!;
++        const from = (p: Vec3, clock: { seconds: number }) => { const { position: q } = scheduledPose(plan, clock); return Math.hypot(q.x - p.x, q.z - p.z); };
++        const [post, bar] = [way[0], way.at(-1)!];
++        expect([from(post, at(21, 59)), from(bar, at(1, 59))], site).toEqual([0, 0]);
++        // A second on, still on the first leg of each way.
++        expect(from(post, at(22, 0, GAME_SECONDS_PER_REAL_SECOND)), site).toBeCloseTo(1.6, 6);
++        expect(from(bar, at(2, 0, GAME_SECONDS_PER_REAL_SECOND)), site).toBeCloseTo(1.6, 6);
++      }
++    });
+   });
+ 
+   it("a night-only target is away by day and back at night", () => {
+diff --git a/packages/sim/test/crowd.test.ts b/packages/sim/test/crowd.test.ts
+index d2cba1baa..304acecff 100644
+--- a/packages/sim/test/crowd.test.ts
++++ b/packages/sim/test/crowd.test.ts
+@@ -312,6 +312,14 @@ describe("the crowd in the simulation", () => {
+       expect(s.activity).toBe(s.passerby!.activity);
      }
-   });
- 
-diff --git a/packages/engine/test/alchemia.test.ts b/packages/engine/test/alchemia.test.ts
-index 226fc6dd0..301c7c92d 100644
---- a/packages/engine/test/alchemia.test.ts
-+++ b/packages/engine/test/alchemia.test.ts
-@@ -2,7 +2,7 @@
- import { readFileSync } from "node:fs";
- import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
- import { describe, expect, it } from "vitest";
--import { ALCHEMIA_CENTRE, ALCHEMIA_PIECES, ALCHEMIA_T0, ALCHEMIA_T1, ARKADY, ARKADY_CENTRE, ARKADY_PIECES, FOODHALL, FOODHALL_INNER, MALL_LEVELS, P1, P2_CUTTING, arkadyLocal } from "@seki/sim";
-+import { ALCHEMIA_CENTRE, ALCHEMIA_PIECES, ALCHEMIA_T0, ALCHEMIA_T1, ARKADY, ARKADY_CENTRE, ARKADY_PIECES, FOODHALL, FOODHALL_INNER, MALL_LEVELS, P1, P2_CUTTING, ROOF_PATHS, ROOF_Y, arkadyLocal } from "@seki/sim";
- import { Scene } from "../src/babylon";
- import { ToonMaterials } from "../src/npr/toon-material";
- import { pointLightOn } from "../src/npr/toon-point-lights";
-@@ -89,6 +89,19 @@ describe("Alchemia's food hall in the engine (ADR-0074 stage 1)", () => {
-     expect(uvOf(slab)).toEqual([...swatchUv(kitData, "trim-light")]);
-   });
- 
-+  it("paves the ways over the roof in the outside's mesh: their flags on over eight tenths of each", () => {
-+    const { positions, normals } = alchemiaGeometry(kitData, []).outside;
-+    for (const r of ROOF_PATHS) {
-+      let area = 0;
-+      for (let v = 0; v < positions.length / 3; v += 4) {
-+        const at = [0, 1, 2, 3].map((k) => ({ x: positions[3 * (v + k)]!, y: positions[3 * (v + k) + 1]!, z: positions[3 * (v + k) + 2]! }));
-+        if (normals[3 * v + 1]! < 0.99 || at.some((p) => Math.abs(p.y - ROOF_Y - 0.012) > 0.001 || p.x < r.x0 || p.x > r.x1 || p.z < r.z0 || p.z > r.z1)) continue;
-+        area += (Math.max(...at.map((p) => p.x)) - Math.min(...at.map((p) => p.x))) * (Math.max(...at.map((p) => p.z)) - Math.min(...at.map((p) => p.z)));
-+      }
-+      expect(area / ((r.x1 - r.x0) * (r.z1 - r.z0)), r.key).toBeGreaterThan(0.8);
+     expect(LANE_HALF_GAP).toBeGreaterThan(0.2);
++    // Left 2.5 m behind its place, short of going back to the route (3 m), each hurries after it at 1.6 of its pace, no faster.
++    for (const w of walkers) {
++      const walk = w.passerby!.lane!;
++      const t = laneTarget(CROWD_LANES.find((l) => l.id === walk.lane)!, walk, sim.clock, walk.avoid);
++      w.position = { x: t.x - 2.5 * t.tx, y: w.position.y, z: t.z - 2.5 * t.tz };
 +    }
-+  });
-+
-   const setup = () => {
-     const scene = new Scene(new NullEngine());
-     const materials = new ToonMaterials(scene);
-diff --git a/packages/engine/test/town-walls.test.ts b/packages/engine/test/town-walls.test.ts
-index 6bab63f2d..a269eab60 100644
---- a/packages/engine/test/town-walls.test.ts
-+++ b/packages/engine/test/town-walls.test.ts
-@@ -79,6 +79,12 @@ describe("the state of a house", () => {
-     const state = wallStateAt(c.x, c.z);
-     const of = (look: number) => townState(withB(HOUSE, { look }));
-     expect([of(0), of(255 << 9), of(0x1ff), of(256 << 9)]).toEqual([expect.closeTo(state - 0.25, 9), expect.closeTo(state + 0.25, 9), of(0), of(0)]);
-+    // At its middle and not at a corner of it: the house by a border whose first corner has the most of another state.
-+    const corner = (f: FacadeFrame) => { const m = centroid(f.b.ring); const p = f.b.ring[0]!; return Math.abs(wallStateAt(m.x, m.z) - wallStateAt(p.x, p.z)); };
-+    const across = all.filter(({ f }) => townState(f) > 0).reduce((p, h) => (corner(h.f) > corner(p.f) ? h : p)).f;
-+    const m = centroid(across.b.ring);
-+    expect(corner(across)).toBeGreaterThan(0.2);
-+    expect(townState(withB(across, { look: 0 }))).toBeCloseTo(wallStateAt(m.x, m.z) - 0.25, 9);
-     // Off the map there is no district, whatever its look.
-     expect(townState(withB(HOUSE, { ring: HOUSE.b.ring.map((p) => ({ x: p.x + 90000, z: p.z })), look: 255 << 9 }))).toBe(0);
-     // No less than 0 and no more than 2 anywhere, and most houses have some.
-@@ -108,6 +114,7 @@ describe("the state of a house", () => {
++    sim.step();
++    for (const w of walkers) expect(Math.hypot(w.velocity!.x, w.velocity!.z) / w.passerby!.lane!.speed).toBeCloseTo(1.6, 6);
+   });
+ 
+   describe("a shot", () => {
+diff --git a/packages/sim/test/w5-street-life.test.ts b/packages/sim/test/w5-street-life.test.ts
+index 2d784d1b3..d898ab957 100644
+--- a/packages/sim/test/w5-street-life.test.ts
++++ b/packages/sim/test/w5-street-life.test.ts
+@@ -8,6 +8,7 @@ import {
+   beforeHatch,
+   beforeKeeper,
+   SCHEDULES,
++  SIM_HZ,
+   STALL_KEEPERS,
+   type ScheduleDef,
+   Simulation,
+@@ -189,7 +190,15 @@ describe("daily plans on the street (ADR-0026)", () => {
+     skipTo(day, hm(12));
+     teleportPlayer(day, spotNear(KANAL_SPOTS.meiKaraoke.x - 3, KANAL_SPOTS.meiKaraoke.z - 3));
+     day.step();
+-    expect(byKey(day, "mei")!.position).toMatchObject({ x: KANAL_SPOTS.meiHome.x, z: KANAL_SPOTS.meiHome.z });
++    const mei = byKey(day, "mei")!;
++    const off = () => Math.hypot(mei.position.x - KANAL_SPOTS.meiHome.x, mei.position.z - KANAL_SPOTS.meiHome.z);
++    expect(off()).toBe(0);
++    // Left 4 m off her place, she goes back to it at 1.6 m/s.
++    mei.position = { ...mei.position, x: mei.position.x + 4 };
++    day.step(input({ toggleWeapon: true }));
++    const from = off();
++    run(day, SIM_HZ);
++    expect(from - off()).toBeCloseTo(1.6, 2);
+   });
  });
  
- describe("the marks on the walls", () => {
-+  const LONG = HOUSE.walls.reduce((p, w) => (w.length > p.length ? w : p));
-   it("say how long the wall is and at which end its pipe runs, on its paint alone", () => {
-     const { sink, at, codes } = marked(HOUSE);
-     expect(at.length).toBeGreaterThan(20);
-@@ -127,10 +134,20 @@ describe("the marks on the walls", () => {
-     expect(codes.some((c) => c % 3 !== 1)).toBe(true);
-   });
- 
-+  it("say how many storeys it has, one a twentieth short of whole among them", () => {
-+    const floors = (whole: number) => {
-+      const f = { ...HOUSE, eave: HOUSE.b.base + HOUSE.ground + whole * HOUSE.storey };
-+      const sink = new MeshSink();
-+      sink.quad([[0, 5], [1, 5], [1, 6], [0, 6]].map(([u, y]) => ({ x: LONG.a.x + ((LONG.b.x - LONG.a.x) * (1 + u!)) / LONG.length, y: y!, z: LONG.a.z + ((LONG.b.z - LONG.a.z) * (1 + u!)) / LONG.length })) as never, { x: LONG.nx, y: 0, z: LONG.nz }, hexColor(f.style.plaster));
-+      townWalls(sink, 0, 4, f);
-+      return [0, 1, 2, 3, 4].find((n) => Math.abs(sink.colors[3]! - townAlpha(townState(f), "plaster", n)) < 1e-9);
-+    };
-+    expect([2, 2.94, 2.96, 3, 3.04].map(floors)).toEqual([2, 2, 3, 3, 3]);
-+  });
-+
-   it("say the end of a pipe on a wall without windows too", () => {
--    const long = HOUSE.walls.reduce((p, w) => (w.length > p.length ? w : p));
--    const w = { ...long, bay: 0 };
--    const f = { ...HOUSE, walls: HOUSE.walls.map((v) => (v === long ? w : v)) };
-+    const w = { ...LONG, bay: 0 };
-+    const f = { ...HOUSE, walls: HOUSE.walls.map((v) => (v === LONG ? w : v)) };
-     expect(marked(f, [{ wall: w, u: 0.25 }]).codes).toContain(2);
-     expect(marked(f, [{ wall: w, u: w.length - 0.25 }]).codes).toContain(3);
-   });
-@@ -145,7 +162,6 @@ describe("the marks on the walls", () => {
-     townWalls(sink, 0, 4, f, o.pipes ?? []);
-     return [0, 1, 2, 3].map((i) => sink.uvs2[2 * i + 1]! / WORN_MARK);
-   };
--  const LONG = HOUSE.walls.reduce((p, w) => (w.length > p.length ? w : p));
-   /** The house with its longest wall so many bays long. */
-   const baysLong = (bays: number) => { const w = { ...LONG, bay: LONG.length / bays }; return { w, f: { ...HOUSE, walls: HOUSE.walls.map((v) => (v === LONG ? w : v)) } }; };
- 
-@@ -193,6 +209,16 @@ describe("the marks on the walls", () => {
-     for (const { b, f } of brick) expect(f.b.mapped?.material, b.id).toBe(b.material);
-   });
- 
-+  it("are looked for on the plaster of the colour the map gives a house", () => {
-+    const coloured = all.filter(({ b, f }) => b.colour !== undefined && b.material === undefined && f.style.wallDetail === "plaster");
-+    expect(coloured.length).toBeGreaterThan(3);
-+    for (const { b, f } of coloured) expect(f.b.mapped?.wallColour, b.id).toBe(b.colour);
-+    const of = (wallColour: string) => hexColor(facadeFrame({ ...HOUSE.b, mapped: { wallColour } }, () => null).style.plaster);
-+    const [red, green] = [of("#c04030"), of("#40a050")];
-+    expect(red[0]).toBeGreaterThan(red[1]! * 1.1);
-+    expect(green[1]).toBeGreaterThan(green[0]);
-+  });
-+
-   it("are on the top of the plinth from state 1 on", () => {
-     // Its look turns the state of the house round 1: here to just under it and just over.
-     const c = centroid(HOUSE.b.ring);
-diff --git a/packages/engine/test/wall-town.test.ts b/packages/engine/test/wall-town.test.ts
-index cb5e7698a..5a2d661e3 100644
---- a/packages/engine/test/wall-town.test.ts
-+++ b/packages/engine/test/wall-town.test.ts
-@@ -1,7 +1,7 @@
- import { describe, expect, it } from "vitest";
- import { WALL_TOWN_GLSL } from "../src/npr/wall-town";
- import { type TownAt, town } from "./town-wall";
--import { type Patterns, tilesOf, wear } from "./worn-wall";
-+import { type Patterns, seenOf, tilesOf, wear } from "./worn-wall";
- 
- /** The worn walls of the houses without a front of 2077 (`npr/wall-town.ts`, ADR-0143 P3a-3), a number at a time from both sides. */
- 
-@@ -266,6 +266,19 @@ describe("the marks round the brick", () => {
-     const lighter = (px: number) => { const { seam, ember } = at(8.025, px); return (ember[3]! * (1 + 0.3 * seam) / 0.53 - 1) / seam; };
-     for (const [px, left] of [[0.0115, 1], [0.016, 1 - 0.25 / 2], [0.021, 0.75]] as const) expect(lighter(px), String(px)).toBeCloseTo(0.72 * left, 3);
-   });
-+
-+  it("have that brick by night where the neons turned the house red, 0.53 of the wall's light and not the 1.4 of the other", () => {
-+    const globals = { wearBare: 1, wearBrick: [0.3, 0.2, 0.16], wearKiln: 1.4, wearEmber: [0.35, 0.15, 0.14, 0.53] };
-+    const share = (house: readonly number[], night = 1): number => {
-+      const out = wear("wearLit", [[...house], [0.5, 0.5, 0.5], night], { neon: true, globals }).value as number[];
-+      return seenOf(out) / seenOf(house);
-+    };
-+    const [red, grey, blue] = [[0.6, 0.3, 0.4], [0.4, 0.4, 0.4], [0.3, 0.4, 0.6]].map((house) => share(house));
-+    expect(red! / blue!).toBeCloseTo(0.53 / 1.4, 3);
-+    // Half way between the two, as red as blue; by day the neons paint none.
-+    expect(grey! / blue!).toBeCloseTo((0.53 + 1.4) / 2 / 1.4, 3);
-+    expect(share([0.6, 0.3, 0.4], 0)).toBeCloseTo(1, 6);
-+  });
- });
- 
- describe("a block of slabs", () => {
-diff --git a/packages/sim/test/lublin-wall-state.test.ts b/packages/sim/test/lublin-wall-state.test.ts
-index 48a50d9e4..8490c7be7 100644
---- a/packages/sim/test/lublin-wall-state.test.ts
-+++ b/packages/sim/test/lublin-wall-state.test.ts
-@@ -34,6 +34,27 @@ describe("the state of the walls by the district", () => {
-     expect(wallStateAt(x + 15, z)).toBeCloseTo((b + a / 2) / 1.5, 6);
-     expect(wallStateAt(x - 29, z)).not.toBe(a);
-   });
-+
-+  it("goes by the nearest chunk of each district, whatever others of it are by", () => {
-+    /** How far (m) a place is from each chunk within reach, by its district. */
-+    const near = (x: number, z: number) => {
-+      const off = new Map<District, number[]>();
-+      for (const { district, bounds: b } of LUBLIN_CHUNKS) {
-+        const d = Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ));
-+        if (d < STATE_EASE) off.set(district, [...(off.get(district) ?? []), d]);
-+      }
-+      return off;
-+    };
-+    // 10 m in from the corners of the chunks: in one, with others of its district 10 m off and another district's by them.
-+    const places = LUBLIN_CHUNKS.flatMap(({ district, bounds: b }) => [b.minX + 10, b.maxX - 10].flatMap((x) => [b.minZ + 10, b.maxZ - 10].map((z) => ({ district, x, z, off: near(x, z) }))))
-+      .filter(({ district, off }) => off.size === 2 && off.get(district)!.length > 1 && [...off.keys()].every((d) => d === district || WALL_STATE[d] !== WALL_STATE[district]));
-+    expect(places.length).toBeGreaterThan(20);
-+    for (const { district, x, z, off } of places) {
-+      const [other, away] = [...off].find(([d]) => d !== district)!;
-+      const share = 1 - Math.min(...away) / STATE_EASE;
-+      expect(wallStateAt(x, z), `${x},${z}`).toBeCloseTo((WALL_STATE[district] + share * WALL_STATE[other]) / (1 + share), 6);
-+    }
-+  });
- });
- 
- describe("the walls that are kept", () => {

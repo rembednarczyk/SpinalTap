@@ -1,0 +1,120 @@
+"""The jacket's own changes to the drawing (ADR-0132 E8s): a clean stand collar, slim reflective bands, the pad on the right shoulder nearer the arm."""
+import numpy as np
+from scipy.spatial import cKDTree
+
+import kneepads
+import over
+import sheets
+import standcollar
+from model import Part, normals, pieces
+from sheets import rgb
+
+RING, HALF, BRIGHT = .2150, .0088, .0046   # the band round the arm: its place on the sleeve, half its width, half its bright middle
+ACROSS = ([0, .05, .10, .14, .18, .215], [1.2575, 1.2570, 1.2510, 1.2470, 1.2490, 1.2530])  # the band over the back: |x| and height at rest
+ORANGE, GLOW, RIM = '#f0671f', '#fff0dc', '#8c3a16'
+PAD_END, PAD_HIGH, PAD_DEEP = .1985, .62, 1.16
+
+
+def cut(figure):
+    """The old collar and the thick strip on the back go; the pad comes nearer the shoulder and reaches down to the band."""
+    top = figure.part('Tops')
+    kind = pieces(top)
+    boxes = {k: (top.p[top.t[kind == k]].reshape(-1, 3).min(0), top.p[top.t[kind == k]].reshape(-1, 3).max(0)) for k in np.unique(kind)}
+    main = np.bincount(kind).argmax()
+    strip = [k for k, (lo, hi) in boxes.items() if lo[2] > .05 and lo[1] > 1.2]
+    collar = [k for k, (lo, hi) in boxes.items() if hi[1] > 1.325 and hi[0] < .09]
+    pad = [k for k, (lo, hi) in boxes.items() if lo[0] > .09 and hi[1] > 1.32]
+    assert len(strip) == len(collar) == len(pad) == 1, (strip, collar, pad)
+    arm, cloth = figure.where('R_UpperArm'), top.t[kind == main]
+    on = np.unique(top.t[kind == pad[0]])
+    p = top.p[on]
+    p[:, 0] = p[:, 0].min() + (p[:, 0] - p[:, 0].min()) * (PAD_END - p[:, 0].min()) / np.ptp(p[:, 0])
+    away = p[:, 1:] - arm[1:]
+    turn = np.arctan2(away[:, 1], away[:, 0])               # round the arm: pi/2 on the top
+    turn = np.pi / 2 + (turn - np.pi / 2) * PAD_DEEP
+    before = top.p[on]
+    for i, (x, a) in enumerate(zip(p[:, 0], turn)):
+        w = np.array([0, np.sin(a), np.cos(a)])
+        o = np.array([x, *arm[1:]])
+        old = before[i] - [before[i][0], *arm[1:]]
+        r = np.linalg.norm(old)
+        was, now = (.29 - kneepads.hit(np.array([q, *arm[1:]]) + v * .29, -v, top.p, cloth) for q, v in ((before[i][0], old / r), (x, w)))
+        if np.isfinite(was) and np.isfinite(now):
+            h = r - was
+            p[i] = o + w * (now + (h * PAD_HIGH + .001 if h > 0 else h))
+    top.p[on] = p
+    top.t = top.t[~np.isin(kind, strip + collar)]
+    top.compact()
+
+
+def healed(canvas, where, whole):
+    """Colours of the nearest cloth that stays, over what goes."""
+    near = whole & ~where
+    _, i = cKDTree(canvas.p[near]).query(canvas.p[where])
+    canvas.lay(where, canvas.colour[near][i])
+
+
+def bands(figure):
+    """A slim bright line with a thin orange edge round both sleeves and over the back in one soft curve."""
+    c = over.Canvas(figure.part('Tops'))
+    x, y, back = np.abs(c.p[:, 0]), c.p[:, 1], c.n[:, 2] > .15
+    r, g, b = c.colour.T
+    outer = np.hypot(c.p[:, 0], c.p[:, 2] - .017) > .05
+    shirt = (np.abs(r - b) < 40) & (r > 140) & (r < 190) & (b < r)
+    ring = (np.abs(x - RING) < .020) & (y > 1.19)
+    over_back = back & (x < RING) & (y > 1.232) & (y < 1.284) & (c.p[:, 2] > .02) & outer & ~shirt
+    hot = (r - b > 45) & (r > 90) | (r > 185) & (g > 180) | (r < 75) & (r > b + 6)
+    pad = (c.p[:, 0] > .09) & (c.p[:, 0] < .2) & (y > 1.27)
+    gone = (ring & (np.abs(x - RING) < .0165)) | (over_back & ~pad & ((np.abs(y - 1.2575) < .0185) | hot))
+    whole = (ring | (back & (x < .24) & (y > 1.21) & (y < 1.31) & (c.p[:, 2] > .02) & outer & ~shirt)) & ~hot & ~pad & (c.colour.sum(1) > 125)
+    healed(c, gone, whole | gone)
+    level = np.interp(x, *ACROSS)
+    # Two lines meet in a round corner: a smooth least of the two distances.
+    u = np.abs(x - RING)
+    v = np.where(back & (x < RING) & (c.p[:, 2] > .005) & outer & ~shirt & ~pad, np.abs(y - level), 1.)
+    k = .009
+    h = (k - np.abs(u - v)).clip(0) / k
+    d = np.minimum(u, v) - h * h * k / 4
+    here = (ring | (v < .05)) & (x < .24)
+    c.lay(here & (d < HALF + .0009), rgb(RIM))
+    c.lay(here & (d < HALF), rgb(ORANGE))
+    c.lay(here & (d < BRIGHT), rgb(GLOW))
+    c.done()
+
+
+def room(part, w, h):
+    """The corner of a w x h place in a part's picture that no triangle uses."""
+    free = ~over.Canvas(part).on
+    much = free.astype(int).cumsum(0).cumsum(1)
+    much = np.pad(much, ((1, 0), (1, 0)))
+    full = much[h:, w:] - much[:-h, w:] - much[h:, :-w] + much[:-h, :-w]
+    y, x = np.unravel_index(full.argmax(), full.shape)
+    if full[y, x] < w * h:
+        raise ValueError(f'no free place {w} x {h} in {part.name}: {full[y, x] / (w * h):.2f}')
+    return x, y
+
+
+def collared(figure, cloth):
+    """Sews the stand collar on; `cloth`: the jacket before its triangles were made fewer."""
+    from legs import lent, outward
+    top, neck = figure.part('Tops'), figure.where('C_Neck')
+    s = standcollar.collar((0., neck[2]), cloth.p, cloth.t)
+    p = s.p
+    middle = (p[1] + p[-1]) / 2
+    outward(s, lambda c: middle[cKDTree(middle).query(c)[1]] * [1, 0, 1] + np.stack([0 * c[:, 0], c[:, 1], 0 * c[:, 0]], 1))
+    w, h = s.texels()
+    w, h = w + 2 * sheets.MARGIN, h + 2 * sheets.MARGIN
+    x, y = room(top, w, h)
+    own, _ = sheets.picture([s], max(w, h) + 8)
+    top.image = top.image.copy()
+    top.image.paste(own.crop((0, 0, w, h)).convert('RGBA'), (int(x), int(y)))
+    q, uv, t, _ = sheets.joined([s], own.width)
+    uv = (uv * own.width + (x, y)) / top.image.size
+    j, k = lent(cloth, q)
+    top.t = np.concatenate([top.t, t + len(top.p)])
+    for key, v in (('p', q), ('n', normals(q, t)), ('uv', uv), ('j', j), ('w', k)):
+        setattr(top, key, np.concatenate([getattr(top, key), v]))
+
+
+def copy_of(part):
+    return Part(part.p.copy(), part.n.copy(), part.uv.copy(), part.j.copy(), part.w.copy(), part.t.copy())

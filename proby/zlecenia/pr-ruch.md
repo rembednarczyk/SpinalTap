@@ -12,7 +12,9 @@ Progów nie zmieniono. Przeliczone są trzy zapisy pomiarów Seki, w których r�
 
 **Koszt** na Seki, mediana: bieg 152 na 328 µs, chód 240 na 467 µs (`ruch/r2-koszt.json`).
 
-**Sprawdzone:** `pnpm gates` zielone (`ruch-gates-r3`), 5 plików czerwonych w CI przechodzi lokalnie bez zmiany progów, testy padają bez poprawek (`ruch/r2-dowod`). Mutacje zmienionych linii: 100 ze 109 (`ruch/r2-mut3`), potem jeszcze jedna zamknięta testem (`ruch/r2-mut4`); pozostałych 8 nie zmienia ruchu, który widać.
+**Sprawdzone:** `pnpm gates` zielone (`ruch-gates-r3`), 5 plików czerwonych w CI przechodzi lokalnie bez zmiany progów, testy padają bez poprawek (`ruch/r2-dowod`). Mutacje zmienionych linii: 100 ze 109 (`ruch/r2-mut3`), potem jeszcze jedna zamknięta testem (`ruch/r2-mut4`); z pozostałych 8 siedem nie zmienia ruchu, a jedna (`full-lean.ts:154`) jest oceniona tylko z kodu.
+
+Migawka `rynek-marsz` jest zrobiona od nowa po odsunięciu rąk od ubrania; od poprzedniej różni się obrysem ramion Seki.
 
 **Nie sprawdzono:** telefon, pozostałe migawki (sprawdzi je CI). Zostaje: śmierć w podparciu obraca dłoń o ok. 91 stopni w jednej klatce, trafienie w połowie przewrotu szyję o 54-63.
 
