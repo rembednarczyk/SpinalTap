@@ -1783,7 +1783,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-847 Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
 - Ważność: S4 · Zasięg: biegi z mapy, najwięcej strome i ściśnięte (Plac Zamkowy)
 - Opis: Po G-840 stopnice stoją nad terenem do 0,40 m (wcześniej do 1,49), boków brak; przerwa widoczna z boku. Propozycja: policzki w siatce gruntu, z wyłączeniem w kontrolach podstopni
-- Status: w naprawie (fix/schody-jasne); wcześniej: zgłoszone
+- Status: w PR #2214; wcześniej: w naprawie (fix/schody-jasne); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/mapcity (steps-plan)
 
 ### G-848 Sim STEP_RISE 0,16 poza normą stopnia 0,15
@@ -1803,7 +1803,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-850 Schody: stopnice ciemniejsze od granitu na ortofoto
 - Ważność: S3 · Zasięg: wszystkie schody miasta, najbardziej Plac Zamkowy
 - Opis: Stopnica #77736c (do trawy gry 1,39), podstopień #4f4b46 (0,91), z daleka ok. 1,23; ortofoto bieg główny Placu Zamkowego 1,67 (2025-04) / 1,92 (2024-06), plac obok to samo; paleta square 1,7. Oczekiwane: stopnica ≈ square (luminancja ok. 141), podstopień ciemniejszy tylko cieniowaniem. Proponowana kontrola steps-albedo-drift (baza 1). Zgłoszenie użytkownika 15.11: jasny granit na zdjęciu
-- Status: w naprawie (fix/schody-jasne); wcześniej: zgłoszone
+- Status: w PR #2214; wcześniej: w naprawie (fix/schody-jasne); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine/src/npr (toon-city.ts), steps-plan
 
 ### G-851 Szwy 0,1–0,25 m kerb-gap-bare na końcach pasów square po G-825
@@ -6439,6 +6439,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2275 Trzy miejsca pełnego ruchu Seki bez testu
 - Ważność: S4 · Zasięg: packages/engine/src/renderer/clips
 - Opis: Kontrola #2211, kod poprawny: full-feet.ts, warunek rig.dying !== null; leg-pose.ts:211, limpOf(rig.hurt), brak rannej w tabeli REST w full-motion.test.ts; full-clip.ts, mnożenie holds przez (wa + wb).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2276 Postać idzie po niektórych schodach zanurzona w stopniach
+- Ważność: S3 · Zasięg: 10 biegów, najwięcej 1,69 m przy (673,5; -197,8), potem (687,6; -183,8) i (762,4; 217,2)
+- Opis: Kontrola schodów (G-850, G-847), z obliczeń: 100 stopnic stoi ponad 0,45 m nad gruntem, po którym się chodzi, także na osi biegu. Obejrzeć w ruchu i podnieść grunt pod biegiem albo obniżyć bieg. Razem z G-849.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2277 Szerokie schody z pasów mają na styku małe ciemne ścianki
+- Ważność: S4 · Zasięg: 377 uskoków w 76 miejscach styku, 15 ponad 50 cm; m.in. górny bieg pod Zamkiem (805; 239,7)
+- Opis: Sąsiednie pasy jednego biegu zaczynają stopnie w przesuniętych miejscach. Przed G-847 była tam szczelina. Wyrównać podstopnie pasów albo dać ściance na styku kolor stopnicy. Drobiazg obok: bok przy (-288,7; -5) wisi do 15 cm nad gruntem.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
