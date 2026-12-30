@@ -58,5 +58,95 @@
   "packages/sim/src/systems/police-stages.ts": [
     "packages/sim/test/tessen-hunt-seats.test.ts",
     "packages/sim/test/tessen-hunt-trail.test.ts"
+  ],
+  "packages/engine/src/renderer/clips/full-body.ts": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts"
+  ],
+  "packages/engine/src/renderer/clips/full-clip.ts": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts"
+  ],
+  "packages/engine/src/renderer/clips/full-clips.generated.ts": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts"
+  ],
+  "packages/engine/src/renderer/clips/full-feet.ts": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts"
+  ],
+  "packages/engine/src/renderer/clips/full-hands.ts": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts"
+  ],
+  "packages/engine/src/renderer/clips/full-lean.ts": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts"
+  ],
+  "packages/engine/src/renderer/clips/full-pose.ts": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts"
+  ],
+  "packages/engine/src/renderer/clips/gait-uppers.ts": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts"
+  ],
+  "packages/engine/src/renderer/clips/upper-clips.ts": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts"
+  ],
+  "packages/engine/src/renderer/full-bones.ts": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts"
+  ],
+  "packages/engine/src/renderer/upper-fit.ts": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts"
+  ],
+  "packages/engine/src/renderer/humanoid-bones.ts": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts"
+  ],
+  "packages/engine/src/renderer/clips/takedown-clips.ts": [
+    "packages/engine/test/lying-jump.test.ts"
+  ],
+  "packages/engine/src/renderer/model-apron.ts": [
+    "packages/engine/test/vest-plate-model.test.ts"
   ]
 }

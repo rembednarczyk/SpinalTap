@@ -35,6 +35,11 @@ describe("the renderer's options in the game (ADR-0144)", () => {
     expect(optionsAt("?ubranie=miekkie")).toStrictEqual(GAME);
   });
 
+  it("with ?ruch=dawny: the heroine moves as before every bone of her clips showed (G-2252)", () => {
+    expect(optionsAt("?ruch=dawny")).toStrictEqual({ ...GAME, fullMotion: false });
+    expect(optionsAt("?ruch=pelny")).toStrictEqual(GAME);
+  });
+
   it("with the crowd trial's panel alone: today's crowd is what it measures, so it stays", () => {
     const boot = bootParams("?tlum=panel");
     expect(boot.crowdTrial?.panel).toBe(true);
