@@ -222,7 +222,7 @@ def inner(sign):
     u, v = np.linspace(0, 1, 9), np.array([0, .35, .7, 1.])
     low = np.interp(u, [0, 1], [1.3800, 1.3900]) + .0050 * (np.arange(9) % 2)
     y = 1.4640 + (low - 1.4640) * v[:, None]
-    x = np.interp(u, [0, .5, 1], [.1010, .0760, .0470]) * np.ones((4, 1))
+    x = np.interp(u, [0, .5, 1], [.1000, .0800, .0590]) * np.ones((4, 1))
     z = np.interp(u, [0, .5, 1], [.0360, .0440, .0470]) * np.ones((4, 1))
     p = np.stack([sign * x, y, z], -1)
     n = unit(np.broadcast_to([.35 * sign, .1, -1.], p.shape))
@@ -381,7 +381,7 @@ def weights(p, angle, chains, head):
     return np.tile([head, *bones, *[0] * (3 - len(bones))], (len(p), 1)), w
 
 
-FRINGE = 4  # its number among the sheets
+FRINGE, STILL = 4, (2, 3)  # their numbers among the sheets: the fringe, and what never swings
 DENSE = .40, .40, .25, .25, .92, .92, .92, .92  # how fine the picture of each sheet is
 
 
@@ -405,7 +405,7 @@ def grown(figure, held=()):
     j, w = np.zeros((len(points), 4), int), np.zeros((len(points), 4))
     for k in range(len(shown)):
         on = np.nonzero(which == k)[0]
-        if k < len(made):
+        if k < len(made) and k not in STILL:
             turn = np.broadcast_to(made[k][3], made[k][0].shape[:2]).ravel()
             if k == FRINGE:  # by the temples it lies on the face: only the middle swings
                 turn = np.where(np.abs(turn) < 38, turn, np.nan)

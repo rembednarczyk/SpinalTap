@@ -81,6 +81,7 @@ def sealed(face):
     aside = np.interp(np.abs(p[:, 0]), [.003, .0065, .0118, .0140], [0, 1, 1, 0])
     p[edge & (face.n[:, 1] > -.29), 1] += (CLOSED * aside)[edge & (face.n[:, 1] > -.29)]
     inside = (face.uv[:, 0] > INSIDE_AT[0]) & (face.uv[:, 1] < INSIDE_AT[1])
+    p[edge & inside, 2] -= .0051  # the lining's rim comes up to the lips: light shone through the gap between them
     kind = pieces(face)
     for k in np.unique(kind):
         on = np.unique(face.t[kind == k])
