@@ -130,3 +130,16 @@ def collared(figure, cloth):
 
 def copy_of(part):
     return Part(part.p.copy(), part.n.copy(), part.uv.copy(), part.j.copy(), part.w.copy(), part.t.copy())
+
+
+# Corners on the back that lay a millimetre too far from the armoured jacket's own to be hidden under it (`COVER.SIDE` of the game is 20 mm):
+# the bright band shone through as a dot. (place, how far up it goes), metres.
+SHY = ((-.0328, 1.2593, .0863), .0025), ((-.0068, 1.2620, .0821), .0025), ((.0068, 1.2620, .0821), .0025), ((.0487, 1.2566, .0864), -.0025)
+
+
+def hidden(figure):
+    p = figure.part('Tops').p
+    for at, up in SHY:
+        near = np.linalg.norm(p - at, axis=1) < .0025
+        assert near.any(), (at, p[np.linalg.norm(p - at, axis=1).argmin()])
+        p[near, 1] += up

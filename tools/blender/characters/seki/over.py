@@ -9,7 +9,7 @@ GROWN = 6
 
 
 class Canvas:
-    """A part's picture as numbers; `p`, `n`: place and normal under every painted texel, `on`: which texels the part uses."""
+    """A part's picture as numbers; `p`, `n`: place and normal under every painted texel, `triangle`: whose it is, `on`: which texels the part uses."""
 
     def __init__(self, part, size=None):
         image = part.image if size is None else part.image.resize((size, size), Image.LANCZOS)
@@ -19,7 +19,8 @@ class Canvas:
         flat = np.stack([-(uv[:, 0] - .5) * w / h, .5 - uv[:, 1], np.zeros(len(uv))], 1)
         front, share = raster.shot(flat, part.t, 0, (0, 0, 0), .5, (w, h))
         self.on = front >= 0
-        k, s = part.t[front[self.on]], share[self.on]
+        self.triangle = front[self.on]
+        k, s = part.t[self.triangle], share[self.on]
         self.p, self.n = (np.einsum('nk,nkc->nc', s, v[k]) for v in (part.p, part.n))
         self.row, self.col = np.nonzero(self.on)
 

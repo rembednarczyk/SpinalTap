@@ -69,23 +69,23 @@ def pursed(p):
 
 
 CLOSED = .0007  # the lower lip's edge goes up by this beside the middle, where the old mouth stood open by half a millimetre
-LINING = .859, .065, .130  # the lining's place in the face's picture: right of the first, between the others
+INSIDE_AT = .859, .17  # the corner of the face's picture that holds the lining, the teeth and the tongue
 
 
 def sealed(face):
-    """No black in the mouth: the lips meet, and the outline's hull of the lining goes back into the head.
+    """No black in the mouth: the lips meet, and what lies behind them faces the way they do.
 
-    The game draws a figure's lines with a copy of its back faces pushed out along the normals; the lining's looked over the lips."""
+    The game's ink is drawn where normals turn sharply; the lining's turned to the lips' back, so every open mouth had a thick black rim."""
     p = face.p
     edge = (p[:, 2] < -.07) & (np.abs(p[:, 0]) < .0145) & (np.abs(p[:, 1] - 1.3838) < .0014)
     aside = np.interp(np.abs(p[:, 0]), [.003, .0065, .0118, .0140], [0, 1, 1, 0])
     p[edge & (face.n[:, 1] > -.29), 1] += (CLOSED * aside)[edge & (face.n[:, 1] > -.29)]
-    inside = (face.uv[:, 0] > LINING[0]) & (face.uv[:, 1] > LINING[1]) & (face.uv[:, 1] < LINING[2])
+    inside = (face.uv[:, 0] > INSIDE_AT[0]) & (face.uv[:, 1] < INSIDE_AT[1])
     kind = pieces(face)
     for k in np.unique(kind):
         on = np.unique(face.t[kind == k])
         if inside[on].all():
-            face.n[on] = [0, 0, 1.]
+            face.n[on] = [0, -.29, -.957]
 
 
 def heard(face):
@@ -154,7 +154,7 @@ def painted(figure):
         c = over.Canvas(q)
         c.a[..., :3] *= np.array(FACE if q is face else SKIN) / PAINTED
         if q is face:
-            c.a[:int(.17 * len(c.a)), int(.859 * len(c.a)):, :3] *= INSIDE  # teeth and tongue: no shadow reaches them in the game
+            c.a[:int(INSIDE_AT[1] * len(c.a)), int(INSIDE_AT[0] * len(c.a)):, :3] *= INSIDE  # teeth and tongue: no shadow reaches them in the game
             x, y, front = np.abs(c.p[:, 0]), c.p[:, 1], c.p[:, 2] < -.05
             lip = front & (x < .023) & (y > 1.372) & (y < 1.396) & (c.colour[:, 0] - c.colour[:, 1] > 66)
             c.lay(lip, rgb(LIP))

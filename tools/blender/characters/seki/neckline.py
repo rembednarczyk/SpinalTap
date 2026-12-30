@@ -17,11 +17,16 @@ def front(part, x, y):
     return np.array([-.3 + kneepads.hit(np.array([a, b, -.3]), np.array([0, 0, 1.]), part.p, part.t) for a, b in zip(x, y)])
 
 
+def shirt_of(top, kind):
+    """The numbers of the shirt's pieces among the loose pieces `kind` of the top."""
+    return [k for k in np.unique(kind) if .07 < (q := top.p[top.t[kind == k]].reshape(-1, 3))[:, 0].max() < .09 and 1.28 < q[:, 1].max() < 1.31 and q[:, 2].min() < -.12]
+
+
 def lowered(figure):
     """Moves the shirt's edge down; returns the shirt as it was and the places of its edge, for `chest`."""
     top = figure.part('Tops')
     kind = pieces(top)
-    shirt = [k for k in np.unique(kind) if .07 < (q := top.p[top.t[kind == k]].reshape(-1, 3))[:, 0].max() < .09 and 1.29 < q[:, 1].max() < 1.31 and q[:, 2].min() < -.12]
+    shirt = shirt_of(top, kind)
     assert len(shirt) == 1, shirt
     # The thick band round the neck goes with the old neckline.
     band = [k for k in np.unique(kind) if 1.24 < (q := top.p[top.t[kind == k]].reshape(-1, 3))[:, 1].min() and np.abs(q[:, 0]).max() < .075 and q[:, 2].max() > .05]

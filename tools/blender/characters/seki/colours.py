@@ -4,6 +4,7 @@ from PIL import Image
 
 import over
 import paint
+from model import pieces
 
 # The jacket's old blue by its brightness, and the drawing's violet for it.
 BLUE = (0, 30, 45, 70, 100, 160)
@@ -40,7 +41,9 @@ def cloth(figure):
 
 def sash(figure):
     """The strap across the breast: smooth, a seam by each edge, a brown patch under the lapel; the old smear goes."""
-    c = over.Canvas(figure.part('Tops'))
+    from neckline import shirt_of
+    top = figure.part('Tops')
+    c, kind = over.Canvas(top), pieces(top)
     (ax, ay), (bx, by) = SASH_ENDS
     x, y, front = c.p[:, 0], c.p[:, 1], c.n[:, 2] < -.1
     long = np.hypot(bx - ax, by - ay)
@@ -49,7 +52,8 @@ def sash(figure):
     off = np.abs(side)
     r, g, b = c.colour.T
     lapel = (r - b > 90) & (y > 1.165) & (r > 170)
-    shirt = (np.abs(r - b) < 45) & (r > 135) & (y > 1.17) & (x > -.040)
+    shirt = np.isin(kind[c.triangle], shirt_of(top, kind))
+    c.lay(shirt & (b > r + 3), np.median(c.colour[shirt], axis=0) * .88)  # its painted shade had gone violet with the jacket
     violet = np.median(c.colour[front & (y > 1.0) & (b > r + 6) & (r > 80)], axis=0)
     smear = front & (along > -.035) & (along < long + .08) & (off < .085) & ~lapel & ~shirt & (y > .964) & ((r - violet[0] > 8) & (b - violet[2] > 8) | (r - b > 12))
     here = front & (along > 0) & (along < long) & ~lapel & ~shirt

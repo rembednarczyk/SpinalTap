@@ -54,6 +54,7 @@ def main():
     cloth = jacket.copy_of(figure.part('Tops'))
     lighter.lighter(figure)
     jacket.collared(figure, cloth)
+    jacket.hidden(figure)
     merged.merged(figure)
     if not a.surowe:
         colours.filmed(figure)

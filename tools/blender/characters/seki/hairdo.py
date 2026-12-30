@@ -166,7 +166,7 @@ def teeth(share, deep, gap, seed, tip):
 STRANDS = 17
 # How far the hair stands off the skull below the ear's top, by the share of the way to the hem: behind, and beside the face, where it is a bell.
 BEHIND_OFF = [0, .30, .55, .75, .90, 1], [0, .0060, .0060, -.0005, -.0110, -.0190]
-BESIDE_OFF = [0, .15, .30, .55, .75, .90, 1], [0, .0180, .0210, .0200, .0120, .0010, -.0070]
+BESIDE_OFF = [0, .15, .30, .55, .75, .90, 1], [0, .0155, .0195, .0195, .0120, .0010, -.0070]
 
 
 def bell(turn, y, end):
@@ -174,7 +174,9 @@ def bell(turn, y, end):
     side = (np.abs(turn - 180) / 90).clip(0, 1)
     k = ((1.4660 - y) / (1.4660 - end)).clip(0, 1)
     behind, beside = np.interp(k, *BEHIND_OFF), np.interp(k, *BESIDE_OFF)
-    return behind * (1 - side ** 1.5) + beside * side ** 1.5 * np.interp(side, [.80, 1], [1, .30])
+    # Behind the sensor it swells from higher up, or the hair was pinched under it like a tail.
+    early = .0085 * np.interp(side, [.30, .55, .72, .78], [0, 1, 1, 0]) * np.interp(y, [1.470, 1.530], [1, 0]) * (y > 1.44)
+    return np.maximum(behind * (1 - side ** 1.5) + beside * side ** 1.5 * np.interp(side, [.80, 1], [1, .30]), early)
 
 
 def mane():
@@ -379,6 +381,7 @@ def weights(p, angle, chains, head):
     return np.tile([head, *bones, *[0] * (3 - len(bones))], (len(p), 1)), w
 
 
+FRINGE = 4  # its number among the sheets
 DENSE = .40, .40, .25, .25, .92, .92, .92, .92  # how fine the picture of each sheet is
 
 
@@ -404,7 +407,10 @@ def grown(figure, held=()):
         on = np.nonzero(which == k)[0]
         if k < len(made):
             turn = np.broadcast_to(made[k][3], made[k][0].shape[:2]).ravel()
-            for a in np.unique(turn):
+            if k == FRINGE:  # by the temples it lies on the face: only the middle swings
+                turn = np.where(np.abs(turn) < 38, turn, np.nan)
+                j[on[np.isnan(turn)]], w[on[np.isnan(turn)]] = [head, 0, 0, 0], [1, 0, 0, 0]
+            for a in np.unique(turn[~np.isnan(turn)]):
                 j[on[turn == a]], w[on[turn == a]] = weights(points[on[turn == a]], a, chains, head)
         else:
             j[on], w[on] = [head, 0, 0, 0], [1, 0, 0, 0]
