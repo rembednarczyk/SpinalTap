@@ -1780,12 +1780,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Po E4 (#1096, 28.11) klucze skanu tego wpisu zniknęły z bazy main (g-sieve): do sprawdzenia przez kuratora, czy naprawione, czy tylko przesunięte.
 - 29.11 (g-sieve po #1149): z bazy kerb-gap-bare zniknęły 4 z 5 miejsc (krakowskie-1-1 220,150; nabrzeze-1-0 2650,110; nabrzeze-0-1 2360,430; podzamcze-2-1 920,470); zostaje 1.
 
-### G-847 Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
-- Ważność: S4 · Zasięg: biegi z mapy, najwięcej strome i ściśnięte (Plac Zamkowy)
-- Opis: Po G-840 stopnice stoją nad terenem do 0,40 m (wcześniej do 1,49), boków brak; przerwa widoczna z boku. Propozycja: policzki w siatce gruntu, z wyłączeniem w kontrolach podstopni
-- Status: w PR #2214; wcześniej: w naprawie (fix/schody-jasne); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer/mapcity (steps-plan)
-
 ### G-848 Sim STEP_RISE 0,16 poza normą stopnia 0,15
 - Ważność: S4 · Zasięg: flightRamps (packages/sim/src/content/lublin/shape.ts)
 - Opis: STEP_RISE 0.16 zamiast STEP_NORM.riser z G-840; zmiana ruszy złoty hash determinizmu
@@ -1799,12 +1793,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim/src/content/lublin (sites.ts, PADS) + tools/osm-import
 - Po G-840 r2 biegi 2 (w1305940836) i 4 (w1305940837) mają liczbę stopni z OSM (12 i 13) przy podstopniach 0,094–0,099 i 0,080–0,086 m, bo wysokość zabierają pochyłe podesty. Klucze steps-riser-norm podzamcze-1-0 781,242 ×2, 782,245, 806,240 ×2, 807,242, 807,245 zejdą, gdy podesty będą poziome.
 - 30.12: poziome podesty są gotowe na gałęzi fix/schody-podesty (biegi 12, 40 i 13 stopni, 7 wpisów steps-riser-norm mniej), ale siatka gruntu 1,25 m objęła cały kafel podzamcze-1-0 i zmieniła ślady ruchu i policji. Następny krok: gęsta siatka tylko w obrysie schodów i podestów, potem sprawdzić drone-low-pool-sunk.
-
-### G-850 Schody: stopnice ciemniejsze od granitu na ortofoto
-- Ważność: S3 · Zasięg: wszystkie schody miasta, najbardziej Plac Zamkowy
-- Opis: Stopnica #77736c (do trawy gry 1,39), podstopień #4f4b46 (0,91), z daleka ok. 1,23; ortofoto bieg główny Placu Zamkowego 1,67 (2025-04) / 1,92 (2024-06), plac obok to samo; paleta square 1,7. Oczekiwane: stopnica ≈ square (luminancja ok. 141), podstopień ciemniejszy tylko cieniowaniem. Proponowana kontrola steps-albedo-drift (baza 1). Zgłoszenie użytkownika 15.11: jasny granit na zdjęciu
-- Status: w PR #2214; wcześniej: w naprawie (fix/schody-jasne); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine/src/npr (toon-city.ts), steps-plan
 
 ### G-851 Szwy 0,1–0,25 m kerb-gap-bare na końcach pasów square po G-825
 - Ważność: S4 · Zasięg: podzamcze-0-1 (530,390), podzamcze-2-0 (1110,330)

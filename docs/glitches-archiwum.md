@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-847 Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
+- Ważność: S4 · Zasięg: biegi z mapy, najwięcej strome i ściśnięte (Plac Zamkowy)
+- Opis: Po G-840 stopnice stoją nad terenem do 0,40 m (wcześniej do 1,49), boków brak; przerwa widoczna z boku. Propozycja: policzki w siatce gruntu, z wyłączeniem w kontrolach podstopni
+- Status: naprawione (30.12, 2214 scalony); wcześniej: w PR #2214; wcześniej: w naprawie (fix/schody-jasne); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/mapcity (steps-plan)
+
+### G-850 Schody: stopnice ciemniejsze od granitu na ortofoto
+- Ważność: S3 · Zasięg: wszystkie schody miasta, najbardziej Plac Zamkowy
+- Opis: Stopnica #77736c (do trawy gry 1,39), podstopień #4f4b46 (0,91), z daleka ok. 1,23; ortofoto bieg główny Placu Zamkowego 1,67 (2025-04) / 1,92 (2024-06), plac obok to samo; paleta square 1,7. Oczekiwane: stopnica ≈ square (luminancja ok. 141), podstopień ciemniejszy tylko cieniowaniem. Proponowana kontrola steps-albedo-drift (baza 1). Zgłoszenie użytkownika 15.11: jasny granit na zdjęciu
+- Status: naprawione (30.12, 2214 scalony); wcześniej: w PR #2214; wcześniej: w naprawie (fix/schody-jasne); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/npr (toon-city.ts), steps-plan
+
 ### G-2253 Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
 - Ważność: S3 · Zasięg: Grodzka, Rynek, Rybna, Krakowskie Przedmieście, tylko ?look=elewacje
 - Opis: Reguła P3a-3 mówi: na zabytkach stan ściany 0, bez wyjątków. Znacznik zabytku w danych mapy ma tylko część domów, a ok. 70 innych ma adres w rejestrze NID (dopasowanie skryptem autora #2194, przybliżone). Rynek 8 i Archidiakońska 3 są już poprawione w #2194. Naprawa: kurator potwierdza listę adresów, znacznik trafia do danych, test listy. Dwa domy do sprawdzenia: w66286367 (kamienica cukierników) i w66335142 (Dom Słów).
