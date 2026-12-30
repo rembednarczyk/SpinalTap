@@ -1,6 +1,28 @@
 diff --git a/tools/blender/characters/chars/seki/seki-obraz.vrm b/tools/blender/characters/chars/seki/seki-obraz.vrm
-index 4a09e657f..47b8ffc4e 100644
+index 4a09e657f..25e9f08d7 100644
 Binary files a/tools/blender/characters/chars/seki/seki-obraz.vrm and b/tools/blender/characters/chars/seki/seki-obraz.vrm differ
+diff --git a/tools/blender/characters/seki/build.py b/tools/blender/characters/seki/build.py
+index 2c5175623..827c6be6b 100644
+--- a/tools/blender/characters/seki/build.py
++++ b/tools/blender/characters/seki/build.py
+@@ -30,7 +30,7 @@ def built():
+     field = shape.shaped(figure)
+     jacket.cut(figure)
+     shape.stronger_neck(figure.part('Body_00_SKIN'), figure.where('C_Neck'))
+-    shirt = neckline.lowered(figure)
++    shirt, lip = neckline.lowered(figure)
+     for part in figure.parts.values():
+         if part.mesh == model.BODY:
+             part.n = model.normals(part.p, part.t)
+@@ -38,7 +38,7 @@ def built():
+     facework.painted(figure)
+     hairdo.grown(figure, implants.crown())
+     implants.made(figure)
+-    neckline.chest(figure, shirt)
++    neckline.chest(figure, shirt, lip)
+     return figure
+ 
+ 
 diff --git a/tools/blender/characters/seki/hairdo.py b/tools/blender/characters/seki/hairdo.py
 index 56fa88543..8bce94bf8 100644
 --- a/tools/blender/characters/seki/hairdo.py
@@ -16,15 +38,39 @@ index 56fa88543..8bce94bf8 100644
      def colours(a, b, s, t):
          im = flat(a, BASE)
 diff --git a/tools/blender/characters/seki/neckline.py b/tools/blender/characters/seki/neckline.py
-index 5b56719b7..3b43d9017 100644
+index 5b56719b7..d29e2ac43 100644
 --- a/tools/blender/characters/seki/neckline.py
 +++ b/tools/blender/characters/seki/neckline.py
-@@ -51,7 +51,7 @@ def chest(figure, cloth):
+@@ -18,7 +18,7 @@ def front(part, x, y):
+ 
+ 
+ def lowered(figure):
+-    """Moves the shirt's edge down; returns the shirt as it was, for `chest`."""
++    """Moves the shirt's edge down; returns the shirt as it was and the places of its edge, for `chest`."""
+     top = figure.part('Tops')
+     kind = pieces(top)
+     shirt = [k for k in np.unique(kind) if .07 < (q := top.p[top.t[kind == k]].reshape(-1, 3))[:, 0].max() < .09 and 1.29 < q[:, 1].max() < 1.31 and q[:, 2].min() < -.12]
+@@ -38,14 +38,20 @@ def lowered(figure):
+     deep = np.where(good, z - was, 0).clip(-.001, LIP)
+     top.p[on, 1] = now
+     top.p[on, 2] = np.where(good, at + deep, z)
++    lip = top.p[on][now > edge - .005]
+     top.t = top.t[kind != band[0]]
+     top.compact()
+-    return cloth
++    return cloth, lip
+ 
+ 
+-def chest(figure, cloth):
++def chest(figure, cloth, lip):
+     """The bare chest between the neck's foot and the shirt: one smooth sheet with the skin's own colour. The throat's plate runs in under it."""
+-    skin = figure.part('Body_00_SKIN')
++    skin, top = figure.part('Body_00_SKIN'), figure.part('Tops')
++    # The edge is lit as the cloth under it: its own thin side was drawn by the game as a broken line of dashes.
++    q = np.round(top.p, 6)
++    near = (q[:, None] == np.round(lip, 6)[None]).all(2).any(1)
++    assert near.sum() >= len(lip), near.sum()
++    top.n[near] = np.array([0, .29, -.957])
+     u = np.linspace(-1, 1, COLS)
+     rows = []
      for v in np.linspace(0, 1, ROWS):
-         px = u * (.046 + .026 * v)
-         py = 1.3090 + (np.interp(np.abs(px), *EDGE) - .012 - 1.3090) * v
--        own, over = front(skin, px, np.full(COLS, 1.3090)) + .0012, front(cloth, px, np.minimum(py, OLD_EDGE - .004)) + .0024
-+        own, over = front(skin, px, np.full(COLS, 1.3090)) + .0012, front(cloth, px, np.minimum(py, OLD_EDGE - .004)) + .0010
-         over = np.where(np.isfinite(over), over, np.interp(px, px[np.isfinite(over)], over[np.isfinite(over)]))
-         own = np.interp(px, px[np.isfinite(own)], own[np.isfinite(own)])
-         k = np.clip(v / .62, 0, 1)

@@ -1,0 +1,5 @@
+cd /home/user/SpinalTap/.claude/worktrees/podesty; export VITEST_MAX_WORKERS=2
+M="node tools/dowod/src/mutate.ts"
+SEKI_CITY_CACHE=off $M /tmp/claude-0/s/999399459739/scratchpad/podesty/mut-rec.json --auto-linie --base origin/main --testy packages/sim/test/fine-ground.test.ts --only "r1,r2,r3,r4,gentle-ground.ts:15 warunek,gentle-ground.ts:15 warunek 2,gentle-ground.ts:99 argument,ground-max.ts:80 warunek,ground-max.ts:80 argument,ground-plan.ts:55 argument,ground-plan.ts:55 argument 2,ground-plan.ts:56 argument,ground-ray.ts:61 argument,ground-ray.ts:62 argument,ground.ts:343 argument,ground.ts:343 argument 2" --out /tmp/claude-0/s/999399459739/scratchpad/podesty-mut8 > /tmp/claude-0/s/999399459739/scratchpad/podesty-mut8.log 2>&1
+$M --auto-linie --base origin/main --testy packages/sim/test/castle-stairs.test.ts packages/engine/test/steps-norm.test.ts --only "shape.ts:360 wywołanie,shape.ts:360 argument,shape.ts:363 warunek,shape.ts:363 argument,shape.ts:366 warunek" --out /tmp/claude-0/s/999399459739/scratchpad/podesty-mut9 > /tmp/claude-0/s/999399459739/scratchpad/podesty-mut9.log 2>&1
+echo KONIEC >> /tmp/claude-0/s/999399459739/scratchpad/podesty-mut9.log

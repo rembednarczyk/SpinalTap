@@ -1,0 +1,850 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/dostawcze-mutA.json",
+ "ref": "HEAD",
+ "sha": "64be896bc6ed4d0f85e22d2517708e376ae7df85",
+ "baseline": {
+  "files": 1,
+  "tests": 17,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "płot nie ustępuje dostawie",
+   "file": "packages/sim/src/content/barrier-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > the fences by a lane (G-2224) give way to the vans' line by the van and the room it keeps, to a car's by less, each by its own thickness more: AssertionError: expected -0.06 to be greater than 1.295"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "2580e308c34802aa"
+  },
+  {
+   "name": "pod autem ×0,5",
+   "file": "packages/sim/src/content/van-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > what a van keeps off is what stands between its wheels and its roof: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "92acc1d5544ebc89"
+  },
+  {
+   "name": "LINE_MARGIN ×0,5",
+   "file": "packages/sim/src/content/barrier-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "498457a2349057b8",
+   "auto": {
+    "constant": "LINE_MARGIN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "DELIVERY_SPEED ×0,5",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "bf1866d4981c98da",
+   "auto": {
+    "constant": "DELIVERY_SPEED",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "VAN_RADIUS ×0,5",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "3afb4767c581690e",
+   "auto": {
+    "constant": "VAN_RADIUS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "STEP ×0,5",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > a van's line down a street is the street's axis where nothing stands on it: AssertionError: expected [ { from: +0, to: 60, …(1) } ] to deeply equal [ { from: +0, to: 60, …(1) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "69dda23c3934e54c",
+   "auto": {
+    "constant": "STEP",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "MOST ×0,5",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > a van's line down a street bends no tighter than 6 m and turns its wheels no faster than lock to lock in 7 m, between things on either side and round a corner: AssertionError: expected [ { from: 21, to: 26, …(1) }, …(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "fc7de8a9150ff129",
+   "auto": {
+    "constant": "MOST",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "ROUND ×0,5",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > a van's line down a street is the street's axis where nothing stands on it: AssertionError: expected [ { from: +0, to: 60, …(1) } ] to deeply equal [ { from: +0, to: 60, …(1) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "7b3b19bf79d14e68",
+   "auto": {
+    "constant": "ROUND",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "PATIENT ×0,5",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "b68508a8d7a37585",
+   "auto": {
+    "constant": "PATIENT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "ROUNDS ×0,5",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "0e4ed3d019bf9a7b",
+   "auto": {
+    "constant": "ROUNDS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "SHORT ×0,5",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "50c6844be7639115",
+   "auto": {
+    "constant": "SHORT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "REACH ×0,5",
+   "file": "packages/sim/src/content/van-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > what a van keeps off is a fence beside the street, a metre of it at a time, as thick as it is; none that lies across it, stands open or far off: AssertionError: expected [] to have a length of 4 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "a47391bb62444c17",
+   "auto": {
+    "constant": "REACH",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "barrier-room.ts:106 warunek",
+   "file": "packages/sim/src/content/barrier-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > the fences by a lane (G-2224) give way to the vans' line by the van and the room it keeps, to a car's by less, each by its own thickness more: AssertionError: expected 1.3199999999999998 to be close to 1.2, received difference is 0.11999999999999988, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "a907bbf07ca7313b"
+  },
+  {
+   "name": "barrier-room.ts:119 warunek",
+   "file": "packages/sim/src/content/barrier-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > the fences by a lane (G-2224) give way to the vans' line by the van and the room it keeps, to a car's by less, each by its own thickness more: AssertionError: expected -0.06 to be close to 1.2, received difference is 1.26, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "ff0af79b0f6a0096"
+  },
+  {
+   "name": "traffic-net.ts:270 warunek",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "23deba5bfe737d7a"
+  },
+  {
+   "name": "traffic-net.ts:427 argument",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > the vans' routes of a street with a place too narrow (G-2224) are one each side of it, as long as a route is; one alone keeps the street's name: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "0b0b7ace24e95301"
+  },
+  {
+   "name": "van-line.ts:60 warunek",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > a van's line down a street is the street's axis where nothing stands on it: AssertionError: expected [] to deeply equal [ { from: +0, to: 60, …(1) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "45025a26bbff5a7c"
+  },
+  {
+   "name": "van-line.ts:78 warunek",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "507808a272dd74b8"
+  },
+  {
+   "name": "van-line.ts:119 warunek",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > where a van meets an outline is between two offsets aside: its half width past the outline's sides: AssertionError: expected 1.775 to be close to 2.775, received difference is 1, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "571caf2d957ccdc8"
+  },
+  {
+   "name": "van-room.ts:41 argument",
+   "file": "packages/sim/src/content/van-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > what a van keeps off is a café's garden and those who sit, neither a solid, and no other piece here: AssertionError: expected [ -1.5, -3.1 ] to deeply equal [ -1.5, -2.1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "af2ae40c8fb0ccfd"
+  },
+  {
+   "name": "van-room.ts:57 warunek",
+   "file": "packages/sim/src/content/van-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "ee283ae2c6a918dd"
+  },
+  {
+   "name": "van-room.ts:72 argument",
+   "file": "packages/sim/src/content/van-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "19aa0b1665145745"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2224: linia aut dostawczych między bryłami ulic pieszych",
+  "mutacje": [
+   {
+    "nazwa": "płot nie ustępuje dostawie",
+    "plik": "packages/sim/src/content/barrier-room.ts",
+    "tekst": " || carGrid(t).vans.near(x, z, VAN_WAY + half)",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pod autem ×0,5",
+    "plik": "packages/sim/src/content/van-room.ts",
+    "tekst": "[UNDER, OVER] = [0.15, ",
+    "zamiana": "[UNDER, OVER] = [0.075, ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ]
+   },
+   {
+    "nazwa": "LINE_MARGIN ×0,5",
+    "plik": "packages/sim/src/content/barrier-room.ts",
+    "tekst": "const LINE_MARGIN = 0.04;",
+    "zamiana": "const LINE_MARGIN = 0.02;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "auto": {
+     "constant": "LINE_MARGIN",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "DELIVERY_SPEED ×0,5",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "const DELIVERY_SPEED = 3.5;",
+    "zamiana": "const DELIVERY_SPEED = 1.75;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "auto": {
+     "constant": "DELIVERY_SPEED",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "VAN_RADIUS ×0,5",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const VAN_RADIUS = 6;",
+    "zamiana": "const VAN_RADIUS = 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "auto": {
+     "constant": "VAN_RADIUS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "STEP ×0,5",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const STEP = 0.5;",
+    "zamiana": "const STEP = 0.25;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "auto": {
+     "constant": "STEP",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "MOST ×0,5",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const MOST = 40;",
+    "zamiana": "const MOST = 20;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "auto": {
+     "constant": "MOST",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "ROUND ×0,5",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const ROUND = 6;",
+    "zamiana": "const ROUND = 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "auto": {
+     "constant": "ROUND",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "PATIENT ×0,5",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const PATIENT = 5;",
+    "zamiana": "const PATIENT = 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "auto": {
+     "constant": "PATIENT",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "ROUNDS ×0,5",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const ROUNDS = 25;",
+    "zamiana": "const ROUNDS = 13;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "auto": {
+     "constant": "ROUNDS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "SHORT ×0,5",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const SHORT = 3;",
+    "zamiana": "const SHORT = 2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "auto": {
+     "constant": "SHORT",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "REACH ×0,5",
+    "plik": "packages/sim/src/content/van-room.ts",
+    "tekst": "const REACH = 8;",
+    "zamiana": "const REACH = 4;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "auto": {
+     "constant": "REACH",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "barrier-room.ts:106 warunek",
+    "plik": "packages/sim/src/content/barrier-room.ts",
+    "tekst": "rows[route]?.use === \"deliveries\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/barrier-room.ts:106 rows[route]?.use === \"deliveries\" → true",
+     "symbol": "carGrid"
+    }
+   },
+   {
+    "nazwa": "barrier-room.ts:119 warunek",
+    "plik": "packages/sim/src/content/barrier-room.ts",
+    "tekst": "carGrid(t).cars.near(x, z, CAR_ROOM + half)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/barrier-room.ts:119 carGrid(t).cars.near(x, z, CAR_ROOM + half) → false",
+     "symbol": "nearCarLane"
+    }
+   },
+   {
+    "nazwa": "traffic-net.ts:270 warunek",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "len >= 80",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/traffic-net.ts:270 len >= 80 → true",
+     "symbol": "lanesOf"
+    }
+   },
+   {
+    "nazwa": "traffic-net.ts:427 argument",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "  return ways.map((w, n) => routeOf(ways.length > 1 ? `${r.id}/${n}` : r.id, r.street, r.use, w.points, r.speed, r.vehicles));",
+    "zamiana": "  return ways.map((w, n) => routeOf(ways.length > 1 ? `${r.id}/${n}` : r.id, r.street, r.use, w.points, 0, r.vehicles));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/traffic-net.ts:427 r.speed → 0",
+     "symbol": "vanRoutes"
+    }
+   },
+   {
+    "nazwa": "van-line.ts:60 warunek",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const lengthOf = (pts: readonly Pt[]): number => pts.reduce((l, p, i) => (i === 0 ? 0 : l + Math.hypot(p[0] - pts[i - 1]![0], p[1] - pts[i - 1]![1])), 0);",
+    "zamiana": "const lengthOf = (pts: readonly Pt[]): number => pts.reduce((l, p, i) => (true ? 0 : l + Math.hypot(p[0] - pts[i - 1]![0], p[1] - pts[i - 1]![1])), 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/van-line.ts:60 i === 0 → true",
+     "symbol": "lengthOf"
+    }
+   },
+   {
+    "nazwa": "van-line.ts:78 warunek",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "n > 2",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/van-line.ts:78 n > 2 → true",
+     "symbol": "frameOf"
+    }
+   },
+   {
+    "nazwa": "van-line.ts:119 warunek",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "q > hi",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/van-line.ts:119 q > hi → true",
+     "symbol": "meets"
+    }
+   },
+   {
+    "nazwa": "van-room.ts:41 argument",
+    "plik": "packages/sim/src/content/van-room.ts",
+    "tekst": "  if (item.prop === \"cafe-garden\") return [box(0, 0, GARDEN.x, GARDEN.z)];",
+    "zamiana": "  if (item.prop === \"cafe-garden\") return [box(1, 0, GARDEN.x, GARDEN.z)];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/van-room.ts:41 0 → 1",
+     "symbol": "softOutlines"
+    }
+   },
+   {
+    "nazwa": "van-room.ts:57 warunek",
+    "plik": "packages/sim/src/content/van-room.ts",
+    "tekst": "len > 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/van-room.ts:57 len > 0 → true",
+     "symbol": "barrierOutlines"
+    }
+   },
+   {
+    "nazwa": "van-room.ts:72 argument",
+    "plik": "packages/sim/src/content/van-room.ts",
+    "tekst": "  const chunks = MAP_REACH.near(box, REACH);",
+    "zamiana": "  const chunks = MAP_REACH.near(box, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/van-room.ts:72 REACH → 0",
+     "symbol": "vanOutlines"
+    }
+   }
+  ]
+ }
+}
