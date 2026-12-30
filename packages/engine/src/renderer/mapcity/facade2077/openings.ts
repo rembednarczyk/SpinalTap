@@ -199,7 +199,7 @@ const fascia = (fr: Front, family: Family, colors: FrontColors, cloth: Rgba, bel
       const half = Math.min(mid - a, b - mid) - ARCH_FOOT;
       if (2 * half < ARCH_SHARE * (u1 - u0)) continue;
       const [p, q] = [mid - half, mid + half];
-      arch(fr, p, q, foot - 0.02, top - 0.1, foot - 0.02, colors.stucco);
+      arch(fr, p, q, foot - 0.02, top - 0.12, foot - 0.02, colors.stucco);
       for (const u of [p + 0.08, q - 0.08]) bracket(fr, u, 0.17, foot - 0.02, 0.13, foot - 0.02 >= REACH.under ? HOOD.out : REACH.low, colors.stucco);
     }
     if (family === "order" && whole && row) for (const [a, b] of spare) fr.box("panel", a + 0.1, b - 0.1, foot + 0.06, top - 0.08, 0.05, colors.stucco);
