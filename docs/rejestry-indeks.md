@@ -107,7 +107,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (974: ID · ważność · status · pakiet · tytuł)
+## Glitche (970: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1034,9 +1034,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2216 · S4 · zgłoszone · packages/engine · Szczelina między ościeżnicą a drzwiami Neon Koi widoczna z boku
 - G-2217 · S4 · zgłoszone · packages/engine · Znacznik akwarium blisko progu precyzji
 - G-2218 · S4 · zgłoszone · packages/engine · Plecak odstaje od talii w szybkim biegu mężczyzn
-- G-2219 · S4 · zgłoszone · tools · Test dostaje stary wynik modułu z node_modules/.vitest-cache po podmianie pliku…
-- G-2220 · S4 · zgłoszone · tools · Generator muralu patronki nie ma strażnika w testach
-- G-2221 · S3 · zgłoszone · tools · pnpm mutate pokazał „przechodzi” dla mutacji credits.ts, która ręcznie daje dwa…
 - G-2222 · S4 · w naprawie · packages/engine · Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - G-2223 · S4 · potwierdzone · packages/engine · Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
 - G-2224 · S3 · w naprawie · packages/sim · Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
@@ -1079,7 +1076,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2277 · S4 · zgłoszone · packages/engine · Szerokie schody z pasów mają na styku małe ciemne ścianki
 - G-2278 · S3 · potwierdzone · packages/sim (terrain), packages/engine… · Na zboczu poprzecznym ziemia zakrywa wyższy bok schodów, krawędź jest ząbkowana
 - G-2279 · S4 · zgłoszone · packages/sim (rekwizyty miasta) · Latarnia stoi w pasie schodów i zatrzymuje idącego prosto
-- G-2280 · S3 · potwierdzone · packages/engine (mapcity) · Miasto z fasadami 2077 ma 2 502 381 wierzchołków, ponad limit 2,5 mln, a test l…
 - G-2281 · S4 · później · packages/sim (interiors.ts), packages/e… · Cokoły portalu kliniki zatrzymują postać tam, gdzie kolumn nie widać, a na tele…
 - G-2282 · S4 · w naprawie · packages/engine · Wygląd elewacje i farba malują wzory ścian w czasie startu gry
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
