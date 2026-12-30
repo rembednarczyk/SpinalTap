@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2280 Miasto z fasadami 2077 ma 2 502 381 wierzchołków, ponad limit 2,5 mln, a test liczy bez nich
+- Ważność: S3 · Zasięg: całe miasto z ?look=elewacje, już na main
+- Opis: Test limitu (map-city.test.ts) buduje miasto bez elewacji 2077 (2 480 902). Z nimi jest 2 502 381, o 2 381 za dużo. Limit 2,5 mln zostaje (decyzja 29.12). Do rozwiązania, zanim nowy wygląd stanie się domyślny: test liczy też wariant z elewacjami, a miasto oddaje kilka tysięcy wierzchołków w miejscach niewidocznych.
+- Status: naprawione (30.12, 2220 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine (mapcity)
+- 30.12, użytkownik: limit miasta 3 mln. Zostaje: test liczy miasto z fasadami 2077, wiersz w ADR-0079.
+- 30.12: pomiar z sześciu miejsc, najcięższe (400; -40) 2 689 354 z elewacjami; test liczy stamtąd (gałąź chore/limit-miasta-3mln).
+
 ### G-2259 Pełna moc nie ma żadnego kadru w testach w przeglądarce
 - Ważność: S3 · Zasięg: ?look=full, kreska, elewacje; e2e/npr-perf.spec.ts
 - Opis: Z kontroli #2198: zepsuty shader pełnej mocy wykryją tylko testy na procesorze. Dodać jeden kadr z ?look=full,elewacje, najlepiej ten sam, co w porównaniu z wizją; koszt czasu CI policzyć przed dodaniem.
