@@ -1,0 +1,606 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/podesty/mut-rec.json",
+ "ref": "HEAD",
+ "sha": "c99b3e206136565b6a387437127dc25e9e4b4455",
+ "baseline": {
+  "files": 1,
+  "tests": 9,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "r1",
+   "file": "packages/sim/src/world/ground-ray.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fine-ground.test.ts > the ground over a grid with finer heights in some cells (G-849) stops a ray where it first meets the raised part, from any side: AssertionError: 0 0: expected 1.949961179749815 to be less than 0.00001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "e822aeb0e2e94286"
+  },
+  {
+   "name": "r2",
+   "file": "packages/sim/src/world/ground-ray.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fine-ground.test.ts > the ground over a grid with finer heights in some cells (G-849) stops a ray where it first meets the raised part, from any side: AssertionError: 6 0.3: expected 0.005084777238737459 to be less than 0.00001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "02ba14a18e018c47"
+  },
+  {
+   "name": "r3",
+   "file": "packages/sim/src/world/ground-ray.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fine-ground.test.ts > the ground over a grid with finer heights in some cells (G-849) stops a ray from inside such a cell at its part's own ground, however near the cell's edge: AssertionError: expected 0.43239670803735925 to be close to 0.425, received difference is 0.007396708037359256, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "dc68f5c478117d8a"
+  },
+  {
+   "name": "r4",
+   "file": "packages/sim/src/world/ground-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fine-ground.test.ts > the ground over a grid with finer heights in some cells (G-849) knows its highest ground and its rays' step from the finer heights: AssertionError: expected [ 1, 1 ] to deeply equal [ +0, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "2e976d9cd3376262"
+  },
+  {
+   "name": "gentle-ground.ts:15 warunek",
+   "file": "packages/sim/src/world/gentle-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fine-ground.test.ts > the ground over a grid with finer heights in some cells (G-849) calls no block gentle whose slope samples reach a cell with finer heights, and the next one still: AssertionError: 2 5: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "acb36a6617764f42"
+  },
+  {
+   "name": "gentle-ground.ts:15 warunek 2",
+   "file": "packages/sim/src/world/gentle-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fine-ground.test.ts > the ground over a grid with finer heights in some cells (G-849) calls no block gentle whose slope samples reach a cell with finer heights, and the next one still: AssertionError: 9 5: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "1b66a3b18c4bf8ab"
+  },
+  {
+   "name": "gentle-ground.ts:99 argument",
+   "file": "packages/sim/src/world/gentle-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fine-ground.test.ts > the ground over a grid with finer heights in some cells (G-849) calls no block gentle whose slope samples reach a cell with finer heights, and the next one still: AssertionError: 3 5: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "39ec07e04cc50bdc"
+  },
+  {
+   "name": "ground-max.ts:80 warunek",
+   "file": "packages/sim/src/world/ground-max.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fine-ground.test.ts > the ground over a grid with finer heights in some cells (G-849) bounds a box in a cell with a breakline by the cell's highest corner, not its slope's height there: AssertionError: expected 4.04 to be 4.5 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "fc5ab3a3a7762108"
+  },
+  {
+   "name": "ground-max.ts:80 argument",
+   "file": "packages/sim/src/world/ground-max.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fine-ground.test.ts > the ground over a grid with finer heights in some cells (G-849) bounds a box in a cell with a breakline by the cell's highest corner, not its slope's height there: AssertionError: expected 4.04 to be 4.5 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "64a8274bd2cbc198"
+  },
+  {
+   "name": "ground-plan.ts:55 argument",
+   "file": "packages/sim/src/world/ground-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "8726a3ae2d27adcb"
+  },
+  {
+   "name": "ground-plan.ts:55 argument 2",
+   "file": "packages/sim/src/world/ground-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "d6e0597da232437e"
+  },
+  {
+   "name": "ground-plan.ts:56 argument",
+   "file": "packages/sim/src/world/ground-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fine-ground.test.ts > the ground over a grid with finer heights in some cells (G-849) knows its highest ground and its rays' step from the finer heights: AssertionError: expected +0 to be 0.625 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "7dcdb8daf778e788"
+  },
+  {
+   "name": "ground-ray.ts:61 argument",
+   "file": "packages/sim/src/world/ground-ray.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fine-ground.test.ts > the ground over a grid with finer heights in some cells (G-849) stops a ray where it first meets the raised part, from any side: AssertionError: 0 0: expected 0.21700849718747683 to be less than 0.00001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "c38b5a0545e3d91a"
+  },
+  {
+   "name": "ground-ray.ts:62 argument",
+   "file": "packages/sim/src/world/ground-ray.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fine-ground.test.ts > the ground over a grid with finer heights in some cells (G-849) stops a ray where it first meets the raised part, from any side: AssertionError: 0 0: expected 8.937500000000004 to be less than 0.00001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "117d318591fcb9bf"
+  },
+  {
+   "name": "ground.ts:343 argument",
+   "file": "packages/sim/src/world/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fine-ground.test.ts > the ground over a grid with finer heights in some cells (G-849) stops a ray where it first meets the raised part, from any side: AssertionError: 0 0: expected 8.937500000000004 to be less than 0.00001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "de28a06c858d7c9d"
+  },
+  {
+   "name": "ground.ts:343 argument 2",
+   "file": "packages/sim/src/world/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fine-ground.test.ts > the ground over a grid with finer heights in some cells (G-849) stops a ray where it first meets the raised part, from any side: AssertionError: 0 0: expected 0.21700849718747683 to be less than 0.00001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/fine-ground.test.ts"
+   ],
+   "key": "eb89f3e6e1e373c4"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "podesty reczne",
+  "mutacje": [
+   {
+    "nazwa": "r1",
+    "plik": "packages/sim/src/world/ground-ray.ts",
+    "tekst": "(dir.x / g.cell) * parts",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "r2",
+    "plik": "packages/sim/src/world/ground-ray.ts",
+    "tekst": "nextLine(fz * parts, (dir.z / g.cell) * parts,",
+    "zamiana": "nextLine(fz * parts, 0,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "r3",
+    "plik": "packages/sim/src/world/ground-ray.ts",
+    "tekst": "const INTO = 1e-6;",
+    "zamiana": "const INTO = 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "r4",
+    "plik": "packages/sim/src/world/ground-plan.ts",
+    "tekst": "n), m), 0)",
+    "zamiana": "n), m), 1)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ]
+   },
+   {
+    "nazwa": "gentle-ground.ts:15 warunek",
+    "plik": "packages/sim/src/world/gentle-ground.ts",
+    "tekst": "v >= lo",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/gentle-ground.ts:15 v >= lo → true",
+     "symbol": "within"
+    }
+   },
+   {
+    "nazwa": "gentle-ground.ts:15 warunek 2",
+    "plik": "packages/sim/src/world/gentle-ground.ts",
+    "tekst": "v <= hi",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/gentle-ground.ts:15 v <= hi → true",
+     "symbol": "within"
+    }
+   },
+   {
+    "nazwa": "gentle-ground.ts:99 argument",
+    "plik": "packages/sim/src/world/gentle-ground.ts",
+    "tekst": "k % (g.cols - 1)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/gentle-ground.ts:99 k % (g.cols - 1) → 0",
+     "symbol": "GentleBlocks"
+    }
+   },
+   {
+    "nazwa": "ground-max.ts:80 warunek",
+    "plik": "packages/sim/src/world/ground-max.ts",
+    "tekst": "this.broken?.has(r * w + c)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/ground-max.ts:80 this.broken?.has(r * w + c) → false",
+     "symbol": "MaxPyramid"
+    }
+   },
+   {
+    "nazwa": "ground-max.ts:80 argument",
+    "plik": "packages/sim/src/world/ground-max.ts",
+    "tekst": "    if (this.broken?.has(r * w + c) || this.grid.fine?.cells.has(r * w + c)) return this.levels[0]![r * w + c]!;",
+    "zamiana": "    if (this.broken?.has(0) || this.grid.fine?.cells.has(r * w + c)) return this.levels[0]![r * w + c]!;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/ground-max.ts:80 r * w + c → 0",
+     "symbol": "MaxPyramid"
+    }
+   },
+   {
+    "nazwa": "ground-plan.ts:55 argument",
+    "plik": "packages/sim/src/world/ground-plan.ts",
+    "tekst": "    maxHeight: grids.reduce((m, g) => [g.heights, ...(g.fine?.cells.values() ?? [])].reduce((n, hs) => hs.reduce((a, h) => Math.max(a, h), n), m), 0),",
+    "zamiana": "    maxHeight: grids.reduce((m, g) => [g.heights, ...(g.fine?.cells.values() ?? [])].reduce((n, hs) => hs.reduce((a, h) => Math.max(a, h), 0), m), 0),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/ground-plan.ts:55 n → 0",
+     "symbol": "planOf"
+    }
+   },
+   {
+    "nazwa": "ground-plan.ts:55 argument 2",
+    "plik": "packages/sim/src/world/ground-plan.ts",
+    "tekst": "    maxHeight: grids.reduce((m, g) => [g.heights, ...(g.fine?.cells.values() ?? [])].reduce((n, hs) => hs.reduce((a, h) => Math.max(a, h), n), m), 0),",
+    "zamiana": "    maxHeight: grids.reduce((m, g) => [g.heights, ...(g.fine?.cells.values() ?? [])].reduce((n, hs) => hs.reduce((a, h) => Math.max(a, h), n), 0), 0),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/ground-plan.ts:55 m → 0",
+     "symbol": "planOf"
+    }
+   },
+   {
+    "nazwa": "ground-plan.ts:56 argument",
+    "plik": "packages/sim/src/world/ground-plan.ts",
+    "tekst": "    rayStep: grids.reduce((s, g) => Math.min(s, g.cell / (g.fine?.parts ?? 1) / 2), 1),",
+    "zamiana": "    rayStep: grids.reduce((s, g) => Math.min(s, g.cell / (g.fine?.parts ?? 1) / 2), 0),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/ground-plan.ts:56 1 → 0",
+     "symbol": "planOf"
+    }
+   },
+   {
+    "nazwa": "ground-ray.ts:61 argument",
+    "plik": "packages/sim/src/world/ground-ray.ts",
+    "tekst": "Math.floor(fz + (dir.z * INTO) / g.cell) * (g.cols - 1) + Math.floor(fx + (dir.x * INTO) / g.cell)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/ground-ray.ts:61 Math.floor(fz + (dir.z * INTO) / g.cell) * (g.cols - 1) + Math.floor(f… → 0",
+     "symbol": "nextGridLine"
+    }
+   },
+   {
+    "nazwa": "ground-ray.ts:62 argument",
+    "plik": "packages/sim/src/world/ground-ray.ts",
+    "tekst": "fx * parts",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/ground-ray.ts:62 fx * parts → 0",
+     "symbol": "nextGridLine"
+    }
+   },
+   {
+    "nazwa": "ground.ts:343 argument",
+    "plik": "packages/sim/src/world/ground.ts",
+    "tekst": "      const step = Math.min(out, nextGridLine(grid, x, z, dir));",
+    "zamiana": "      const step = Math.min(out, nextGridLine(grid, 0, z, dir));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/ground.ts:343 x → 0",
+     "symbol": "GroundField"
+    }
+   },
+   {
+    "nazwa": "ground.ts:343 argument 2",
+    "plik": "packages/sim/src/world/ground.ts",
+    "tekst": "      const step = Math.min(out, nextGridLine(grid, x, z, dir));",
+    "zamiana": "      const step = Math.min(out, nextGridLine(grid, x, 0, dir));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fine-ground.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/ground.ts:343 z → 0",
+     "symbol": "GroundField"
+    }
+   }
+  ]
+ }
+}
