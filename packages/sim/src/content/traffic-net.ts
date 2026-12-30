@@ -1,8 +1,7 @@
 import { VEHICLE_SIZE, type VehicleModel, offsetPolylineRight, polylineTangent } from "@seki/core";
 import { type Pt, ROAD_CHAINS, type RoadChain, polylineLength } from "./lublin/roads";
 import { KERB_ROOM, laneOffset } from "./lublin/road-chains";
-import { inBuilding } from "./lublin/places";
-import { MAP_CHUNKS, PASSAGES } from "./lublin/sites";
+import { MAP_CHUNKS } from "./lublin/sites";
 import { GAME_PROPS, GAME_STREET, type StreetSource, propsNear } from "./street-props";
 import { METRO_FOOTPRINTS } from "./metro";
 import { groundY } from "./lublin/terrain";
@@ -17,6 +16,8 @@ import { type Street, reachAt, roadHalfWidth, turnedRound } from "./traffic-reac
 import { parkingShift } from "./traffic-parking";
 import { offsetClear } from "./lane-room";
 import { trolleyLineEnds } from "./traffic-trolley-ends";
+import { vanLines } from "./van-line";
+import { VAN_BODY, vanOutlines } from "./van-room";
 import { lazy } from "./lazy";
 
 export { type RouteUse, type TrafficDensity, type TrafficRoute, type TrafficRow, TRAFFIC_RANGE, TURN_SPEED, pointAt, projectOn } from "./traffic-lane";
@@ -66,9 +67,6 @@ const TROLLEY_SPACING = 420;
 /** A line of the network kept clear of the streets where the network breaks off (G-1631); it goes on round `TROLLEY_RINGS`. */
 const trolleyLine = (pts: Pt[], c: RoadChain, all: readonly RoadChain[]): Pt[] => trolleyLineEnds(pts, c, all, (name) => TROLLEY_STREETS.has(name) || TROLLEY_RINGS.has(name));
 const DELIVERY_SPEED = 3.5;
-/** Half the widest delivery vehicle, and a hand of room. */
-const VAN_HALF = Math.max(VEHICLE_SIZE.van.width, VEHICLE_SIZE.delivery.width) / 2 + 0.1;
-
 /** The kerb's parking strip and the lane beside it: with the chains (`road-chains.ts`), whose references the generator writes with the kerb lines (ADR-0115 B3c6c). */
 export { KERB_ROOM, laneOffset };
 
@@ -222,40 +220,6 @@ const routeOf = (id: string, street: string, use: RouteUse, points: Pt[], speed:
   stops: use === "trolley" ? stopsAlong(points) : [],
 });
 
-/** The stretch of a passage's axis under a building, as arc lengths from its `from` end (sampled every 0.25 m), or null. */
-const underBuilding = (p: (typeof PASSAGES)[number]): readonly [number, number] | null => {
-  const len = Math.hypot(p.to.x - p.from.x, p.to.z - p.from.z);
-  const under: number[] = [];
-  for (let s = 0; s <= len; s += 0.25) if (inBuilding(p.from.x + ((p.to.x - p.from.x) * s) / len, p.from.z + ((p.to.z - p.from.z) * s) / len)) under.push(s);
-  return under.length > 0 ? [under[0]!, under[under.length - 1]!] : null;
-};
-
-/** The passages under buildings with the stretch of their axis there, on first use (ADR-0115 B3b3b2b: it reads the walls). */
-const VAULTS = lazy(() =>
-  PASSAGES.flatMap((p) => {
-    const span = underBuilding(p);
-    return span ? [{ p, span }] : [];
-  }),
-);
-
-/**
- * A van's line through the passages under buildings: its points from a metre before a passage's
- * mouth to a metre past the other, off the axis by more than the van leaves free, moved onto the
- * axis. The OSM way through a gate need not be the passage's axis (Brama Grodzka, 1.4 m off it,
- * G-136), and a van on it would scrape the wall.
- */
-const onPassageAxes = (pts: readonly Pt[]): Pt[] =>
-  pts.map(([x, z]) => {
-    for (const { p, span } of VAULTS()) {
-      const len = Math.hypot(p.to.x - p.from.x, p.to.z - p.from.z);
-      const [ux, uz] = [(p.to.x - p.from.x) / len, (p.to.z - p.from.z) / len];
-      const s = (x - p.from.x) * ux + (z - p.from.z) * uz;
-      const off = Math.abs((x - p.from.x) * uz - (z - p.from.z) * ux);
-      if (s >= span[0] - 1 && s <= span[1] + 1 && off > p.width / 2 - VAN_HALF && off < p.width / 2 + 2) return [p.from.x + ux * s, p.from.z + uz * s];
-    }
-    return [x, z];
-  });
-
 /**
  * The ids of the chains a route's lanes are made of, in its id's order (`Name#<chain id>:` of each lane; ADR-0115
  * B3c5a): a lane's id is its street's name and its chain's id (`RoadChain.id`), never the chain's index in the city.
@@ -302,8 +266,8 @@ const lanesOf = (c: RoadChain, all: readonly RoadChain[]): TrafficRoute[] => {
   if (len < MIN_ROUTE) return [];
   const id = `${c.name}#${c.id}`;
   if (c.use === "deliveries") {
-    // One van now and then on a long enough pedestrian street, down its middle.
-    return len >= 80 ? [routeOf(`${id}:d`, c.name, "deliveries", onPassageAxes(c.points), DELIVERY_SPEED, 1)] : [];
+    // One van now and then on a long enough pedestrian street, down its middle (`vanWay` lays its line).
+    return len >= 80 ? [routeOf(`${id}:d`, c.name, "deliveries", [...c.points], DELIVERY_SPEED, 1)] : [];
   }
   const road = ROAD_KINDS[c.kind] ?? ROAD_KINDS.residential!;
   const cars = (l: number) => Math.max(1, Math.floor(l / road.spacing));
@@ -452,6 +416,17 @@ const onTheMap = (p: Piece): Piece => {
   return { ...p, route: routeOf(r.id, r.street, r.use, slice(r.points, a, b), r.speed, r.vehicles) };
 };
 
+/**
+ * A delivery van's piece laid as it drives it (G-2224): between the street's planters, benches and figures, through the
+ * gates (a way under Brama Grodzka is OSM's, 1.4 m off its axis, G-136), and short of what closes the street. Any other as it is.
+ */
+const vanWay = (p: Piece): Piece[] => {
+  const r = p.route;
+  if (r.use !== "deliveries") return [p];
+  const ways = vanLines(r.points, vanOutlines(r.points), VAN_BODY).filter((w) => w.to - w.from >= MIN_ROUTE);
+  return ways.map((w, n) => ({ ...p, route: routeOf(ways.length > 1 ? `${r.id}/${n}` : r.id, r.street, r.use, w.points, r.speed, r.vehicles) }));
+};
+
 /** A lane cut short by a block or a dead end turns round onto a lane the other way starting this close to its end (m). */
 const TURN_REACH = 16;
 /** How far short of the lanes' ends the half circle's top stays (m): at a flat dead end of the carriageway it would lie on its edge, and over it by the rounding (G-962). */
@@ -520,7 +495,7 @@ const onOwnSides = (pieces: readonly Piece[]): Piece[] => {
 };
 
 /** Every lane of the city's traffic, in a stable order (the chains' order, then lane by lane), clear of the game's blocks, on the map. */
-export const trafficLanes = lazy((): readonly TrafficRoute[] => turnRound(onOwnSides(ROAD_CHAINS.flatMap((c, k) => clearOfBlocks(lanesOf(c, ROAD_CHAINS), deadEndsOf(c, k)).map(onTheMap)))));
+export const trafficLanes = lazy((): readonly TrafficRoute[] => turnRound(onOwnSides(ROAD_CHAINS.flatMap((c, k) => clearOfBlocks(lanesOf(c, ROAD_CHAINS), deadEndsOf(c, k)).map(onTheMap).flatMap(vanWay)))));
 
 /** The lanes joined at the junctions (ADR-0055): each lane on one route. */
 export const junctionRoutes = lazy((): readonly TrafficRoute[] => joinAtJunctions(trafficLanes()));
