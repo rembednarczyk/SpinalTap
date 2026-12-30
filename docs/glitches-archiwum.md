@@ -2,6 +2,42 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2259 Pełna moc nie ma żadnego kadru w testach w przeglądarce
+- Ważność: S3 · Zasięg: ?look=full, kreska, elewacje; e2e/npr-perf.spec.ts
+- Opis: Z kontroli #2198: zepsuty shader pełnej mocy wykryją tylko testy na procesorze. Dodać jeden kadr z ?look=full,elewacje, najlepiej ten sam, co w porównaniu z wizją; koszt czasu CI policzyć przed dodaniem.
+- Status: naprawione (30.12, 2215 scalony); wcześniej: w PR #2215; wcześniej: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-2159 Luki w testach znalezione przy skracaniu wolnych testów: trzynaście mutacji, których nic nie łapie
+- Ważność: S4 · Zasięg: testy tłumu, targu Alchemii, mostów, planu dnia i kontraktów
+- Opis: Mutacje przechodzące na main i po #2143: dalsze auto z pierwszeństwem na sąsiednich pasach, powrót przechodniów na trasę wolniej, bar Fumiko z towarem Oyajiego, Hideo wychodzący dwie minuty później, wyjście do baru dopiero o 23:30, schody do P-2 na opak, odstęp za autem gracza 40 m za blisko, schody do P-2 metr nad podłogą i trzy razy bardziej strome; z kontroli: doganianie planu dnia 1,39 zamiast 1,6 m/s (w5-street-life), lastKnown wyzerowane przy wczytaniu (m4-contracts, mogła niczego nie zmienić), cel idący do baru 1,2 zamiast 1,6 m/s (contract-variation), błąd kafla bez nazwy chunku (places-ghosts).
+- Status: naprawione (30.12, 2215 scalony); wcześniej: w PR #2215; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim, packages/app
+
+### G-2258 Ściany dzielnic: pięć miejsc w kodzie bez testu, który by je pilnował
+- Ważność: S4 · Zasięg: tylko wygląd pod ?look=elewacje
+- Opis: Z drugiej kontroli #2194; kod jest dziś poprawny. wall-wear.ts:153 (jasność cegły na czerwonych domach nocą, bez niej 2,6 raza jaśniej); wall-state.ts, Math.min przy odległości od dzielnicy z kilku kafli; town-walls.ts, środek domu zamiast pierwszego rogu (do 0,32 stanu); town-walls.ts, zapas +0,05 przy liczbie pięter (43 domy); facade-frame.ts, b.mapped?.wallColour (kolor ściany z mapy). Test na każde.
+- Status: naprawione (30.12, 2215 scalony); wcześniej: w PR #2215; wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2264 Blask torby z łupem i środka szyldu bez testu
+- Ważność: S4 · Zasięg: packages/engine/src/renderer/prop-views.ts, linie light(glow, …)
+- Opis: Kontrola #2200: przeżywają mutacje [at] na [] (torba traci blask na stałe) i [glowCentre(prop, at)] na [at]. Kod działa dobrze. Test do prop-glow.test.ts: torba widoczna jest na liście, zasłonięta nie, po odsłonięciu znów jest, a blocked pyta o jej miejsce.
+- Status: naprawione (30.12, 2215 scalony); wcześniej: w PR #2215; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2266 Skok gracza ponad 30 m sprawdzony testem tylko wzdłuż jednej osi
+- Ważność: S4 · Zasięg: packages/sim/src/presentation/arrivals.ts
+- Opis: Kontrola #2201: mutacja pomijająca oś x przeżywa. Kod działa. Test do arrivals.test.ts: teleport wzdłuż x też buduje wszystkich od razu.
+- Status: naprawione (30.12, 2215 scalony); wcześniej: w PR #2215; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2270 Trzy miejsca budowy Alchemii bez testu
+- Ważność: S4 · Zasięg: packages/engine/test/alchemia-build.test.ts, renderer/alchemia
+- Opis: Kontrola #2210: próg skoku 30 m nie ma testu z górnej strony (90 m przechodzi; naprawa: przenieść count() pod komentarz o metrze i teleporcie), a usunięcie venueSigns (neony lokali) albo roofPaving (nawierzchnia dachu) z części Alchemii przechodzi wszystkie testy.
+- Status: naprawione (30.12, 2215 scalony); wcześniej: w PR #2215; wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine
+
 ### G-847 Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
 - Ważność: S4 · Zasięg: biegi z mapy, najwięcej strome i ściśnięte (Plac Zamkowy)
 - Opis: Po G-840 stopnice stoją nad terenem do 0,40 m (wcześniej do 1,49), boków brak; przerwa widoczna z boku. Propozycja: policzki w siatce gruntu, z wyłączeniem w kontrolach podstopni

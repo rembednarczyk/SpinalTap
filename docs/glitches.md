@@ -5942,12 +5942,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
-### G-2159 Luki w testach znalezione przy skracaniu wolnych testów: trzynaście mutacji, których nic nie łapie
-- Ważność: S4 · Zasięg: testy tłumu, targu Alchemii, mostów, planu dnia i kontraktów
-- Opis: Mutacje przechodzące na main i po #2143: dalsze auto z pierwszeństwem na sąsiednich pasach, powrót przechodniów na trasę wolniej, bar Fumiko z towarem Oyajiego, Hideo wychodzący dwie minuty później, wyjście do baru dopiero o 23:30, schody do P-2 na opak, odstęp za autem gracza 40 m za blisko, schody do P-2 metr nad podłogą i trzy razy bardziej strome; z kontroli: doganianie planu dnia 1,39 zamiast 1,6 m/s (w5-street-life), lastKnown wyzerowane przy wczytaniu (m4-contracts, mogła niczego nie zmienić), cel idący do baru 1,2 zamiast 1,6 m/s (contract-variation), błąd kafla bez nazwy chunku (places-ghosts).
-- Status: w PR #2215; wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim, packages/app
-
 ### G-2161 Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na terenie
 - Ważność: S4 · Zasięg: 3 z 1337 lamp stoją przy pomoście z innego kawałka mapy; dziś bez widocznego skutku
 - Opis: halo-parts.ts (packages/engine/src/renderer/mapcity) liczy lampę od nowa tylko tam, gdzie wcześniej nie było żadnego gruntu. Pomost, który dojdzie po terenie, jej nie odświeży: w sondzie plama została na 1,24 m zamiast na 2,24 m. Sprawdzić przed dodaniem nowych mostów. Niezależna kontrola #2146 (28.12).
@@ -6334,18 +6328,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zablokowane: wymaga zgody użytkownika na zmianę rąk
 - Pakiet właściciela: engine
 
-### G-2258 Ściany dzielnic: pięć miejsc w kodzie bez testu, który by je pilnował
-- Ważność: S4 · Zasięg: tylko wygląd pod ?look=elewacje
-- Opis: Z drugiej kontroli #2194; kod jest dziś poprawny. wall-wear.ts:153 (jasność cegły na czerwonych domach nocą, bez niej 2,6 raza jaśniej); wall-state.ts, Math.min przy odległości od dzielnicy z kilku kafli; town-walls.ts, środek domu zamiast pierwszego rogu (do 0,32 stanu); town-walls.ts, zapas +0,05 przy liczbie pięter (43 domy); facade-frame.ts, b.mapped?.wallColour (kolor ściany z mapy). Test na każde.
-- Status: w PR #2215; wcześniej: zgłoszone
-- Pakiet właściciela: engine
-
-### G-2259 Pełna moc nie ma żadnego kadru w testach w przeglądarce
-- Ważność: S3 · Zasięg: ?look=full, kreska, elewacje; e2e/npr-perf.spec.ts
-- Opis: Z kontroli #2198: zepsuty shader pełnej mocy wykryją tylko testy na procesorze. Dodać jeden kadr z ?look=full,elewacje, najlepiej ten sam, co w porównaniu z wizją; koszt czasu CI policzyć przed dodaniem.
-- Status: w PR #2215; wcześniej: zgłoszone
-- Pakiet właściciela: e2e
-
 ### G-2260 Brak pliku postaci z własnym wpisem: figura z brył zamiast postaci zapasowej
 - Ważność: S4 · Zasięg: każda postać z wpisem cast.<imię>, np. Mori; tylko przy błędzie wczytania pliku
 - Opis: Kontrola #2195: przy 404 albo zerwanym połączeniu resolveModel (model-cast.ts:82) zostaje przy cast.mori, a dress() w character-models.ts tylko ponawia prośbę. Zapas roli działa jedynie, gdy manifest nie ma wpisu. Tak samo na main. Naprawa: po drugim błędzie weź wpis roli.
@@ -6370,18 +6352,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer
 
-### G-2264 Blask torby z łupem i środka szyldu bez testu
-- Ważność: S4 · Zasięg: packages/engine/src/renderer/prop-views.ts, linie light(glow, …)
-- Opis: Kontrola #2200: przeżywają mutacje [at] na [] (torba traci blask na stałe) i [glowCentre(prop, at)] na [at]. Kod działa dobrze. Test do prop-glow.test.ts: torba widoczna jest na liście, zasłonięta nie, po odsłonięciu znów jest, a blocked pyta o jej miejsce.
-- Status: w PR #2215; wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer
-
-### G-2266 Skok gracza ponad 30 m sprawdzony testem tylko wzdłuż jednej osi
-- Ważność: S4 · Zasięg: packages/sim/src/presentation/arrivals.ts
-- Opis: Kontrola #2201: mutacja pomijająca oś x przeżywa. Kod działa. Test do arrivals.test.ts: teleport wzdłuż x też buduje wszystkich od razu.
-- Status: w PR #2215; wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-
 ### G-2268 Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa z 5 m
 - Ważność: S4 · Zasięg: ?look=full,elewacje, nadbudowy p3a3-b
 - Opis: Ocena obrazu p3a3-b 29.12: ośmiokątna czarna kreska wokół tarczy Koi, ukośna rysa na Akwedukcie z 5 m, kanciaste obręcze zbiorników. Do porządków przy zdobieniach (p3a3-c).
@@ -6393,12 +6363,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Zmierzone 29.12 przy pracy nad dłońmi. Czeka na wynik pełnego ruchu szkieletu (G-2252).
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine (clips)
-
-### G-2270 Trzy miejsca budowy Alchemii bez testu
-- Ważność: S4 · Zasięg: packages/engine/test/alchemia-build.test.ts, renderer/alchemia
-- Opis: Kontrola #2210: próg skoku 30 m nie ma testu z górnej strony (90 m przechodzi; naprawa: przenieść count() pod komentarz o metrze i teleporcie), a usunięcie venueSigns (neony lokali) albo roofPaving (nawierzchnia dachu) z części Alchemii przechodzi wszystkie testy.
-- Status: w PR #2215; wcześniej: potwierdzone
-- Pakiet właściciela: packages/engine
 
 ### G-2271 Radiowóz po cofnięciu i zawróceniu ociera auto z naprzeciwka
 - Ważność: S4 · Zasięg: Karłowicza (-304;-226) ziarno 57, (996;591) ziarno 908 kąt 290
