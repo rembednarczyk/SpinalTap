@@ -57,13 +57,13 @@ describe("the ground over a grid with finer heights in some cells (G-849)", () =
         }
         met++;
         // Between two marks of the march, to the bit of the ground's own quadratic.
-        let before = march - 0.002;
+        let [before, past] = [march - 0.002, march];
         for (let i = 0; i < 40; i++) {
-          const mid = (before + march) / 2;
-          if (reaches(mid)) march = mid;
+          const mid: number = (before + past) / 2;
+          if (reaches(mid)) past = mid;
           else before = mid;
         }
-        expect(Math.abs(hit! - march), `${k} ${off}`).toBeLessThan(1e-5);
+        expect(Math.abs(hit! - past), `${k} ${off}`).toBeLessThan(1e-5);
       }
     }
     expect(met).toBeGreaterThan(150);
