@@ -865,3 +865,7 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 **Nazwy prac (użytkownik, 29.12):** „ustawiaj nazwy workflow tak, abym wiedział nad czym pracują”. Nazwa i opis każdego uruchomienia mówią, co powstaje i na jakim kroku, zamiast nazwy szablonu.
 
 **Zdobienia kliniki, czwarta runda (użytkownik, 29.12):** „Tak, zrób czwartą rundę”, po trzech nieprzyjętych ocenach obrazu (pola sieci 7, detal 6, zgodność 6, kartusz 5,5). Zakres wąski: portal z kartuszem, łukami, kolumnami i drzwiami oraz ażurowa koronka na dachu; limit siatki bez zmian.
+
+**Pomiar po dobie nowego trybu (29.12):** ważone tokeny na godzinę pracy agenta 1,64 → 1,12 mln, ponownie zapisywane wejście 65 % → 0 %, prace powyżej 300 tys. tokenów 62 % → 8 % zużycia, druga i dalsza runda 37 % → 21 %, na scalony PR z kodem ok. 8,0 → 3,7 mln (część tych PR-ów zaczęła się 28.12, więc zysk jest zawyżony). Czekanie 73 % → 66 % czasu. Kolejka ciężkich poleceń wzrosła z 21,5 do 34 h na dobę, więc piąty agent tylko by ją wydłużył.
+
+**Portal kliniki (użytkownik, 30.12):** „Same okna w drzwiach muszą mieć głębię spasowaną z sąsiednimi oknami, wykonaj znalezione poprawki i wtedy możemy scalać”, po czwartej ocenie (pola sieci 7,5, detal 7, zgodność 6,5, kartusz 6). Zgoda na scalenie zdobień (ADR-0143 P3a-3 c) po poprawkach, kontroli i zielonych testach; sterczyny i arkady koronki później.
