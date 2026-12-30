@@ -1,3 +1,62 @@
+diff --git a/tools/blender/characters/chars/seki/seki-obraz.vrm b/tools/blender/characters/chars/seki/seki-obraz.vrm
+index b1ff137c8..55f4e959f 100644
+Binary files a/tools/blender/characters/chars/seki/seki-obraz.vrm and b/tools/blender/characters/chars/seki/seki-obraz.vrm differ
+diff --git a/tools/blender/characters/seki/build.py b/tools/blender/characters/seki/build.py
+index 061f36e02..2c5175623 100644
+--- a/tools/blender/characters/seki/build.py
++++ b/tools/blender/characters/seki/build.py
+@@ -18,6 +18,7 @@ import jacket  # noqa: E402
+ import legs  # noqa: E402
+ import lighter  # noqa: E402
+ import merged  # noqa: E402
++import neckline  # noqa: E402
+ import shape  # noqa: E402
+ 
+ BASE = os.path.join(HERE, '..', 'chars', 'seki', 'baza.vrm')
+@@ -29,6 +30,7 @@ def built():
+     field = shape.shaped(figure)
+     jacket.cut(figure)
+     shape.stronger_neck(figure.part('Body_00_SKIN'), figure.where('C_Neck'))
++    shirt = neckline.lowered(figure)
+     for part in figure.parts.values():
+         if part.mesh == model.BODY:
+             part.n = model.normals(part.p, part.t)
+@@ -36,6 +38,7 @@ def built():
+     facework.painted(figure)
+     hairdo.grown(figure, implants.crown())
+     implants.made(figure)
++    neckline.chest(figure, shirt)
+     return figure
+ 
+ 
+diff --git a/tools/blender/characters/seki/colours.py b/tools/blender/characters/seki/colours.py
+index 99cf80077..446ac21b5 100644
+--- a/tools/blender/characters/seki/colours.py
++++ b/tools/blender/characters/seki/colours.py
+@@ -8,11 +8,11 @@ import paint
+ # The jacket's old blue by its brightness, and the drawing's violet for it.
+ BLUE = (0, 30, 45, 70, 100, 160)
+ VIOLET = ((20, 48, 59, 104, 143, 192), (18, 44, 51, 89, 126, 179), (27, 62, 75, 123, 166, 208))
+-TROUSERS = 1.28, 1.26, 1.26
++TROUSERS = 1.36, 1.42, 1.39
+ SASH, SASH_WORN, SASH_EDGE = (138, 122, 146), (112, 98, 120), (40, 34, 46)
+ SASH_ENDS, SASH_WIDE = ((-.098, 1.262), (.074, .985)), .042  # from her left shoulder to the right hip
+ PATCH_AT, PATCH, PATCH_EDGE, PATCH_LIGHT = .085, (112, 84, 64), (58, 42, 36), (150, 122, 96)  # metres along the strap
+-WARM = 1.04  # the face's red goes past what the film's table reaches: in the shade it was grey
++WARM = np.array([1.13, 1.09, 1.05])  # the face goes past what the film's table reaches: in the shade it was grey
+ SHADED = 1.14  # the player looks at her back in the shade more often than in the sun: the drawing's colours there
+ 
+ 
+@@ -78,7 +78,7 @@ def filmed(figure):
+             a = np.asarray(part.image.convert('RGBA'))
+             seen = paint.film(a[..., :3].copy())
+             if 'SKIN' in part.name:
+-                red = seen[..., 0]
+-                red[:] = np.round(red * np.interp(a[..., 0], (200, 255), (1, WARM)))
++                much = np.interp(a[..., :1], (225, 255), (0, 1))
++                seen = np.round(seen * (1 + much * (WARM - 1))).clip(0, 255)
+             done[key] = part.image, Image.fromarray(np.concatenate([seen, a[..., 3:]], -1).astype(np.uint8), 'RGBA')
+         part.image = done[key][1]
 diff --git a/tools/blender/characters/seki/facework.py b/tools/blender/characters/seki/facework.py
 index 258b1ab06..c57ad4d25 100644
 --- a/tools/blender/characters/seki/facework.py
@@ -126,19 +185,30 @@ index 258b1ab06..c57ad4d25 100644
          else:
              bare = (c.p[:, 1] > 1.24) & (np.abs(c.p[:, 0]) < .2)
 diff --git a/tools/blender/characters/seki/hairdo.py b/tools/blender/characters/seki/hairdo.py
-index 4d2aa1e8c..6d80c0204 100644
+index 4d2aa1e8c..f9ab0d7ae 100644
 --- a/tools/blender/characters/seki/hairdo.py
 +++ b/tools/blender/characters/seki/hairdo.py
-@@ -12,7 +12,7 @@ from sheets import flat, lay
+@@ -12,8 +12,9 @@ from sheets import flat, lay
  SIZE = 1024
  MID, CROWN = np.array([0, 1.474, .016]), 1.602
  WIDE, AHEAD, BEHIND = .1035, .1155, .1190    # the skull with hair on it: to the side, to the face, to the nape
 -BASE, DARK, DEEP, SHINE, SHINE_LOW = '#2a3247', '#1f2639', '#151a29', '#526780', '#3b4966'
-+BASE, DARK, DEEP, SHINE, SHINE_LOW = '#272e41', '#1b2131', '#131824', '#4e627a', '#36435c'
++BASE, DARK, DEEP, SHINE, SHINE_LOW = '#293045', '#1b2131', '#131824', '#4e627a', '#36435c'
  ROWS, COLS = 9, 4
++BEHIND_TONE = .90  # behind, where the game's sun mostly falls, the same hair is painted darker
  
  
-@@ -76,8 +76,12 @@ def lock(angle, wide, end, lift, flick=0., point=.35, lean=0., tuck=0., start=.0
+ def noise(k, seed=0):
+@@ -47,7 +48,7 @@ def path(angle, end, lift=0., flick=0., rows=ROWS, start=.03, tuck=0., full=0.,
+             y[i], far[i] = MID[1] - (v - arc), r
+     y -= .0035 * np.exp(-(x * far / .010) ** 2) * (y > CROWN - .022)  # the parting sinks a little
+     low = np.clip((MID[1] - y) / max(MID[1] - end, .02), 0, 1)
+-    far = far + full * low - tuck * low ** 1.6 + flick * low ** 5 + lift * np.sin(np.pi / 2 * np.clip(s / arc, 0, 1))
++    far = far + full * low - tuck * low ** 1.6 + flick * low ** 2.6 + lift * np.sin(np.pi / 2 * np.clip(s / arc, 0, 1))
+     p = np.stack([MID[0] + x * far, y, MID[2] + z * far], 1)
+     way = unit(np.stack([x * far / r ** 2, np.maximum(y - MID[1], 0) / high ** 2 * 1.0, z * far / r ** 2], 1))
+     return p, way
+@@ -76,8 +77,12 @@ def lock(angle, wide, end, lift, flick=0., point=.35, lean=0., tuck=0., start=.0
      return p, n
  
  
@@ -146,14 +216,14 @@ index 4d2aa1e8c..6d80c0204 100644
 -PATCHES = ((-52, 9), (-10, 11), (22, 6), (54, 9), (90, 10), (126, 10), (156, 6), (184, 7), (212, 6), (240, 9), (273, 8))
 +# Where the light lies on the crown, one broken band at one height: the middle and half the width of each smear, degrees.
 +BAND = 1.5400
-+SMEARS = ((-64, 12), (-31, 11), (2, 11), (31, 7), (55, 12), (88, 14), (124, 12), (180, 9), (236, 12), (271, 13))
-+STREAKS = ((-47, 14, .5), (-44, 9, .4), (-16, 13, .3), (-13, 8, .3), (17, 11, -.3), (21, 14, -.3), (41, 9, -.4), (71, 13, -.5), (106, 11, -.5), (143, 16, -.6), (150, 12, -.4), (163, 7, -.2), (167, 9, -.2),
-+           (193, 9, .2), (197, 7, .2), (209, 14, .4), (216, 16, .5), (252, 12, .5), (290, 13, .5))  # single hairs between them: degrees, millimetres long, lean
++SMEARS = ((-64, 13), (-31, 11), (2, 11), (31, 7), (64, 13), (99, 11), (133, 11), (180, 9), (227, 11), (261, 11))
++STREAKS = ((-47, 14, .5), (-44, 9, .4), (-16, 13, .3), (-13, 8, .3), (17, 11, -.3), (21, 14, -.3), (41, 9, -.4), (81, 13, -.5), (84, 9, -.4), (115, 11, -.5), (148, 16, -.6), (154, 12, -.4), (163, 7, -.2), (167, 9, -.2),
++           (193, 9, .2), (197, 7, .2), (206, 12, .4), (212, 16, .5), (245, 12, .5), (276, 9, .4), (279, 13, .5))  # single hairs between them: degrees, millimetres long, lean
 +
  # Arcs at the parting, seen from above: (x, z) of three places each, metres.
  PARTING = (((.002, .040), (.004, .012), (.013, -.012)), ((-.002, .040), (-.005, .010), (-.016, -.008)), ((.006, .034), (.016, .012), (.032, .006)),
             ((-.006, .036), (-.019, .018), (-.036, .016)), ((.004, .050), (.018, .040), (.030, .042)), ((-.004, .052), (-.016, .046), (-.030, .052)),
-@@ -98,21 +102,34 @@ def places(p, s, t):
+@@ -98,21 +103,34 @@ def places(p, s, t):
      return (p[i, j] * (1 - c) + p[i, j + 1] * c) * (1 - r) + (p[i + 1, j] * (1 - c) + p[i + 1, j + 1] * c) * r
  
  
@@ -202,7 +272,7 @@ index 4d2aa1e8c..6d80c0204 100644
      for k, points in enumerate(PARTING):
          (ax, az), (bx, bz), (cx, cz) = points
          v = np.linspace(0, 1, 9)
-@@ -123,127 +140,196 @@ def lit(im, q, shine=True):
+@@ -123,127 +141,197 @@ def lit(im, q, shine=True):
      return im
  
  
@@ -226,8 +296,9 @@ index 4d2aa1e8c..6d80c0204 100644
 -        lay(im, (np.abs(u) > .92) & (t > .66), DEEP)
 -        lit(im, places(p, s, t), not dark)
 +        im = flat(a, BASE)
-+        lay(im, t > .55 + .25 * wave(s * 3 + seed, seed), DARK)
-+        lay(im, (np.abs(2 * s - 1) > .90) & (t > .5), DEEP)
++        im = im * BEHIND_TONE
++        lay(im, t > .80 + .20 * np.abs(2 * s - 1), DARK)
++        lay(im, (np.abs(2 * s - 1) > .88) & (t > .45) & (t < .9), DARK)
          return im
      return colours
  
@@ -335,7 +406,8 @@ index 4d2aa1e8c..6d80c0204 100644
 +    n = unit(n - np.array([0, 1., 0]) * (.55 * k ** 2)[..., None])
  
      def colours(a, b, s, t):
-         im = flat(a, BASE)
+-        im = flat(a, BASE)
++        im = flat(a, BASE) * BEHIND_TONE
          q = places(p, s, t)
 -        along = np.linalg.norm(np.diff(p, axis=1), axis=2).mean(0)
 -        own = np.concatenate([[0], np.cumsum(along)]) / along.sum()
@@ -372,8 +444,8 @@ index 4d2aa1e8c..6d80c0204 100644
 +    """One sheet over the brow with narrow uneven strands and thin slits between them; the same four things as `mane`."""
 +    many = len(FRINGE)
 +    wide, ends, tips = np.array(FRINGE).T
-+    deep = np.maximum(.022 + .016 * noise(np.arange(many + 1), 51), .008 + np.append(tips, 0).clip(np.append(0, tips)))
-+    columns, slits = teeth(wide, deep, .0130, 53, tips)
++    deep = np.maximum(.022 + .016 * noise(np.arange(many + 1), 51), .008 + 1.15 * np.append(tips, 0).clip(np.append(0, tips)))
++    columns, slits = teeth(wide, deep, .0165, 53, tips * 1.15)
 +    turn = (2 * columns[:, 0] - 1) * FRINGE_WIDE
 +    end = ends[columns[:, 2].astype(int)]
 +    near = np.concatenate([[ends[0]], (ends[1:] + ends[:-1]) / 2, [ends[-1]]])
@@ -383,12 +455,7 @@ index 4d2aa1e8c..6d80c0204 100644
 +    y = np.concatenate([np.repeat(crown[:, None], len(turn), 1), (end + columns[:, 1])[None]])
 +    share = np.append(down, 1.)[:, None]
 +    p, n = hung(turn, y, share, .0030 * share - .0035 * (y < 1.475) + .0012 * ((columns[:, 2] % 2) * 2 - 1) * (share == 1))
- 
--    def add(angle, wide, end, lift, dark=False, **more):
--        nonlocal n
--        n += 1
--        p, normal = lock(angle, wide, end, lift, seed=n, **more)
--        out_.append((p, normal, paint(p, dark, n), angle, dark))
++
 +    def colours(a, b, s, t):
 +        im = flat(a, BASE)
 +        q = places(p, s, t)
@@ -399,9 +466,7 @@ index 4d2aa1e8c..6d80c0204 100644
 +        lay(im, y < 1.4745 + .010 * wave(s * many * 1.15, 56), DARK)
 +        return lit(im, q)
 +    return p, n, colours, turn
- 
--    for a in (54, 306):
--        add(a, .030, 1.392, -.004, True, point=.4, tuck=.012)
++
 +
 +# The long lock before the ear: height, its back edge, its front edge (metres along the head), how far out its middle and its front edge lie.
 +LONG = ((1.585, -.006, -.026, None, None), (1.560, .000, -.036, None, None), (1.530, .004, -.0415, None, None), (1.500, .0045, -.0430, None, None), (1.475, .0045, -.0435, .1035, .0830), (1.450, .0045, -.0435, .1035, .0745), (1.425, .0035, -.0435, .1025, .0695),
@@ -435,10 +500,17 @@ index 4d2aa1e8c..6d80c0204 100644
 +        lay(im, ((s < .035) | (s > .965)) & (y < 1.545), DEEP)
 +        return lit(im, q)
 +    return p, n, colours, np.full(6, -sign * 68.)
-+
-+
+ 
+-    def add(angle, wide, end, lift, dark=False, **more):
+-        nonlocal n
+-        n += 1
+-        p, normal = lock(angle, wide, end, lift, seed=n, **more)
+-        out_.append((p, normal, paint(p, dark, n), angle, dark))
+ 
+-    for a in (54, 306):
+-        add(a, .030, 1.392, -.004, True, point=.4, tuck=.012)
 +# Loose ends over the mane: angle, height of the point, width, how far the point turns out, the share of the way where they leave it.
-+LOOSE = ((112, 1.4240, .034, .0210, .40), (146, 1.4280, .034, .0170, .40), (100, 1.3790, .024, -.004, .45))
++LOOSE = ((114, 1.4260, .048, .0190, .40), (148, 1.4290, .046, .0165, .40), (100, 1.3790, .026, -.002, .45))
 +
 +
 +def locks():
@@ -463,7 +535,7 @@ index 4d2aa1e8c..6d80c0204 100644
 -        add(a, .030, end, -.003, True, point=.35, tuck=.004)
 -    return out_
 +        for a, end, wide, flick, start in LOOSE:
-+            p, normal = lock(sign * a, wide, end + .003 * (sign > 0), .0035, flick=flick, lean=sign * 4, point=.55, start=start, full=.004, bulge=.002)
++            p, normal = lock(sign * a, wide, end + .003 * (sign > 0), .0035, flick=flick, lean=sign * 6, point=.60, start=start, full=.004, bulge=.002)
 +            made.append((p, normal, paint(p, len(made)), sign * a))
 +    return made
  
@@ -490,7 +562,7 @@ index 4d2aa1e8c..6d80c0204 100644
      return p, n
  
  
-@@ -281,32 +367,27 @@ def weights(p, angle, chains, head):
+@@ -281,32 +369,27 @@ def weights(p, angle, chains, head):
  def grown(figure, held=()):
      """Puts the new hair in place of the old; returns its part. `held`: sheets fixed in the hair (sensors, clip): a helmet takes them off with it."""
      chains, head = springs(figure), figure.bone('C_Head')
@@ -531,3 +603,258 @@ index 4d2aa1e8c..6d80c0204 100644
          else:
              j[on], w[on] = [head, 0, 0, 0], [1, 0, 0, 0]
      old = figure.part('HAIR')
+diff --git a/tools/blender/characters/seki/implants.py b/tools/blender/characters/seki/implants.py
+index db7362c22..c67bf1a26 100644
+--- a/tools/blender/characters/seki/implants.py
++++ b/tools/blender/characters/seki/implants.py
+@@ -15,6 +15,7 @@ METAL, LIGHT, SHADE, INK, GLASS = '#77777f', '#95959e', '#55555e', '#232329', '#
+ # (|x|, height, radius)
+ NAPE = ((.0215, 1.386, .0112), (.0170, 1.3595, .0088), (.0285, 1.3345, .0102))
+ NAPE_SHADE = np.array([.18, .255, .24])
++IN_SUN = np.array([.90, .885, .92])  # the nape's bare skin under that: in full sun it was yellow and too light
+ SIDE = (.0375, 1.3425, .0078)
+ THROAT = ([1.3570, 1.3470, 1.3360, 1.3250, 1.3140, 1.3030, 1.2930, 1.2840], [.0320, .0305, .0260, .0215, .0175, .0145, .0125, .0100])
+ # Two hexagonal plates one over the other: (heights, half widths), the corners cut at 45 degrees; the lower is 1.4 times as wide.
+@@ -126,6 +127,11 @@ def crown():
+     return held
+ 
+ 
++def shaded(much):
++    """What is left of the skin's light under the hair behind."""
++    return 1 - much * (1 - (1 - NAPE_SHADE) * IN_SUN)
++
++
+ def faced(sheet, middle):
+     """Turns the sheet's triangles away from `middle`."""
+     q = sheet.p.reshape(-1, 3)[sheet.triangles()]
+@@ -211,7 +217,7 @@ def made(figure):
+         rows = [[[sign * x, y, z] for x, z in zip(np.linspace(a, b, 5) - .004, np.linspace(-.022, .040, 5))] for y, a, b in ((1.480, .080, .080), (1.460, .077, .077), (1.440, .070, .073), (1.420, .063, .066), (1.402, .055, .046), (1.390, .046, .030))]
+         head.append(sheets.Sheet(np.array(rows), lambda a, b, s, t: np.broadcast_to(np.array(SKIN) * HAIR_SHADE * .80, (*a.shape, 3)).copy(), 'skron', .3))
+     stem.append(sheets.Sheet(shield(neck, axis, THROAT, False, [.0065, .0055, .0040, -.001]), throat, 'krtan', 1.3))
+-    cape = sheets.Sheet(nape_skirt(neck, axis), lambda a, b, s, t: np.array(SKIN) * (1 - NAPE_SHADE * ((.34 - np.abs(s - .5)) / .08).clip(0, 1)[..., None]), 'kark', .3)
++    cape = sheets.Sheet(nape_skirt(neck, axis), lambda a, b, s, t: np.array(SKIN) * shaded(((.34 - np.abs(s - .5)) / .08).clip(0, 1)[..., None]), 'kark', .3)
+     under = Part(np.concatenate([neck.p, cape.p.reshape(-1, 3)]), None, None, None, None, np.concatenate([neck.t, cape.triangles() + len(neck.p)]))
+     stem += [sheets.Sheet(plate(under, axis, table, .0085 - .0015 * k), spine(k), 'kregoslup', 1.3) for k, table in enumerate(SPINE)]
+     stem.append(cape)
+@@ -237,6 +243,9 @@ def paths(figure):
+     c = over.Canvas(figure.part('Body_00_SKIN'))
+     x, y, back = np.abs(c.p[:, 0]), c.p[:, 1], c.p[:, 2] > .015
+     on = x < .2
++    # The hair's shadow on the nape: in the sun the bare neck was white in the game. First what it does to the skin alone.
++    shade = np.interp(y, (1.30, 1.34, 1.40), (1, .6, 1.)) * np.clip((c.p[:, 2] + .005) / .02, 0, 1) * (np.abs(c.p[:, 0]) < .075) * (y > 1.27)
++    c.lay(on, c.colour[on] * (shaded(shade[on, None]) / (1 - shade[on, None] * NAPE_SHADE)))
+     draw = lambda where, points, wide, colour: c.lay(on & where & line(x, y, points, wide), rgb(colour))
+     for points in (((.0130, 1.3790), (.0045, 1.3705), (0, 1.3705)), ((.0095, 1.3530), (.0040, 1.3475), (0, 1.3475)), ((.0205, 1.3750), (.0180, 1.3680)), ((.0195, 1.3520), (.0240, 1.3440)),
+                    ((.0385, 1.3345), (.050, 1.3240), (.064, 1.3240)), ((.0325, 1.3860), (.0410, 1.3930))):
+@@ -251,7 +260,5 @@ def paths(figure):
+     draw(front, ((.0385, 1.340), (.0420, 1.322), (.060, 1.300)), .0008, '#7a5046')
+     for r, colour in ((.0075, INK), (.0062, METAL), (.0035, INK), (.0022, LIGHT)):
+         c.lay(on & front & (np.hypot(x - .055, y - 1.285) < r), rgb(colour))
+-    # The hair's shadow on the nape: in the sun the bare neck was white in the game.
+-    shade = np.interp(y, (1.30, 1.34, 1.40), (1, .6, 1.)) * np.clip((c.p[:, 2] + .005) / .02, 0, 1) * (np.abs(c.p[:, 0]) < .075) * (y > 1.27)
+     c.lay(on, c.colour[on] * (1 - shade[on, None] * NAPE_SHADE))
+     c.done()
+diff --git a/tools/blender/characters/seki/legs.py b/tools/blender/characters/seki/legs.py
+index d3a2fe17b..cf1a705e3 100644
+--- a/tools/blender/characters/seki/legs.py
++++ b/tools/blender/characters/seki/legs.py
+@@ -11,15 +11,14 @@ from model import Part, normals
+ from shape import soft
+ 
+ SIZE = 1024
+-FOLDS = ((.262, 20, .006), (.285, 150, .005), (.300, 250, .005), (.345, 60, .003), (.61, 200, .004), (.575, 180, .004), (.520, 170, .004))
++FOLDS = ((.262, 20, .006), (.285, 150, .005), (.300, 250, .005), (.345, 60, .003), (.61, 200, .003), (.570, 180, .003), (.520, 170, .003))
+ 
+ OLD_HEM, OVER_IT = (.215, .262), (.265, .31)
+ # Drawn folds: height, middle (degrees from the front, outside positive), half their length, metres of rise per degree, half their width.
+ DRAWN = ((.838, -42, 34, .00050, .0036), (.812, -62, 30, .00085, .0040),  # two from the crotch; the thigh's front is smooth
+          (.800, 205, 40, -.00050, .0044), (.772, 150, 34, .00060, .0040),
+-         (.590, 168, 44, .00045, .0056), (.566, 205, 40, -.00055, .0050), (.540, 176, 46, .00030, .0060), (.516, 150, 36, -.00060, .0044), (.505, 214, 34, .00060, .0044),
+-         (.560, 98, 26, .00090, .0036), (.520, 88, 22, -.00110, .0034), (.424, 200, 30, .00050, .0036), (.418, 60, 26, -.00080, .0034), (.402, -40, 30, .00060, .0034),
+-         (.318, 30, 40, .00040, .0046), (.300, -42, 38, -.00045, .0050), (.292, 74, 40, -.00040, .0050), (.284, 0, 34, .00030, .0042), (.314, 168, 40, -.00045, .0050), (.292, 206, 40, .00045, .0052), (.276, 140, 34, .00030, .0040), (.272, 250, 36, -.00035, .0042))
++         (.588, 172, 52, .00042, .0070), (.556, 196, 50, -.00046, .0076), (.522, 176, 54, .00036, .0074), (.492, 198, 44, -.00034, .0060),  # four slack ones behind the knee
++         (.312, 26, 46, .00036, .0062), (.288, -34, 44, -.00036, .0066), (.306, 176, 48, -.00038, .0068), (.280, 208, 44, .00036, .0064), (.292, 96, 36, -.00040, .0056))  # the cloth over the cuff
+ 
+ 
+ def creased(trousers, axis):
+@@ -30,6 +29,9 @@ def creased(trousers, axis):
+     cx, cz = axis(y)
+     angle = np.degrees(np.arctan2((c.p[:, 0] - side * cx) * side, -(c.p[:, 2] - cz)))
+     c.lay((y > OLD_HEM[0]) & (y < OLD_HEM[1]), np.median(c.colour[(y > OVER_IT[0]) & (y < OVER_IT[1])], axis=0))
++    # The old file's own strokes there were short and rusty: they fade into the cloth.
++    calm = (y < .60) | ((y < .72) & (np.abs(angle) > 125))
++    c.lay(calm, np.median(c.colour[calm], axis=0), .80)
+     tone = np.ones(len(y))
+     seam = (np.abs(angle - 6) < .55) & (y > .56) & (y < .865)  # down the middle of the leg's front
+     tone = np.where(seam, .60, tone)
+@@ -39,8 +41,8 @@ def creased(trousers, axis):
+             level = high + (0 if way > 0 else .010 * np.sin(k * 1.7)) + d * rise - .000004 * d * d
+             room = wide * (1 - (d / long) ** 2).clip(0) ** .8
+             on = (side == way) & (np.abs(d) < long)
+-            tone = np.where(on & (np.abs(y - level) < room), np.minimum(tone, .74), tone)
+-            tone = np.where(on & (np.abs(y - level + room * .75) < room * .28), .50, tone)
++            tone = np.where(on & (np.abs(y - level) < room), np.minimum(tone, .79), tone)
++            tone = np.where(on & (np.abs(y - level + room * .84) < room * .16), .64, tone)
+     c.lay(tone < 1, c.colour[tone < 1] * tone[tone < 1, None])
+     c.done()
+ 
+@@ -84,8 +86,8 @@ def gathered(trousers, axis):
+         for way, turn in ((1, 0), (-1, 35 if y < .6 else 12)):
+             d = (angle - at - turn + 180) % 360 - 180
+             level = y + (.00028 if y < .6 else .00060) * d * way
+-            much += np.where(side == way, high * np.exp(-((p[:, 1] - level) / .008) ** 2) * np.exp(-(d / 75) ** 2), 0)
+-            much -= np.where(side == way, high * .8 * np.exp(-((p[:, 1] - level + .017) / .008) ** 2) * np.exp(-(d / 75) ** 2), 0)
++            much += np.where(side == way, high * np.exp(-((p[:, 1] - level) / .011) ** 2) * np.exp(-(d / 75) ** 2), 0)
++            much -= np.where(side == way, high * .8 * np.exp(-((p[:, 1] - level + .017) / .011) ** 2) * np.exp(-(d / 75) ** 2), 0)
+     much += .0024 * soft(p[:, 1], .58, .64) * (1 - soft(p[:, 1], .80, .86))  # loose on the thigh
+     # The hem sinks into the cuff.
+     much -= .012 * (1 - soft(p[:, 1], .212, .235))
+diff --git a/tools/blender/characters/seki/shape.py b/tools/blender/characters/seki/shape.py
+index a8d873197..d41675990 100644
+--- a/tools/blender/characters/seki/shape.py
++++ b/tools/blender/characters/seki/shape.py
+@@ -20,8 +20,8 @@ TRUNK_DEEP = {0: 1, .80: 1.05, .866: 1.07, .935: 1.06, 1.01: 1.08, 1.08: 1.10, 1
+ NECK_WIDE = {0: 1, 1.24: 1, 1.29: 1.10, 1.33: 1.18, 1.365: 1.18, 1.395: 1.06, 1.42: 1, 2: 1}
+ NECK_DEEP = {0: 1, 1.24: 1, 1.29: 1.12, 1.33: 1.24, 1.365: 1.24, 1.395: 1.08, 1.42: 1, 2: 1}
+ # height: a trouser leg about its own bone, wide and deep; the boots are built anew
+-LEG_WIDE = {0: 1, .20: 1.02, .25: 1.10, .29: 1.06, .35: 1.14, .42: 1.06, .48: 1.03, .55: 1.07, .61: 1.15, .69: 1.12, .77: 1.04, .82: 1, 2: 1}
+-LEG_DEEP = {0: 1, .20: 1.04, .26: 1.10, .35: 1.08, .42: 1.04, .48: 1.03, .55: 1.02, .61: 1.08, .69: 1.07, .77: 1.04, .82: 1, 2: 1}
++LEG_WIDE = {0: 1, .20: 1.02, .235: 1.18, .255: 1.24, .29: 1.19, .35: 1.22, .42: 1.09, .48: 1.03, .55: 1.07, .61: 1.15, .69: 1.12, .77: 1.04, .82: 1, 2: 1}
++LEG_DEEP = {0: 1, .20: 1.05, .235: 1.12, .26: 1.17, .30: 1.12, .35: 1.08, .42: 1.04, .48: 1.03, .55: 1.02, .61: 1.08, .69: 1.07, .77: 1.04, .82: 1, 2: 1}
+ 
+ 
+ def curve(table):
+diff --git a/tools/blender/garments/boots.py b/tools/blender/garments/boots.py
+index 8887b87cc..fe9c41e57 100644
+--- a/tools/blender/garments/boots.py
++++ b/tools/blender/garments/boots.py
+@@ -14,8 +14,8 @@ SOLE = .031
+ # height, half width, back, front (against the ankle): the leather from the welt to the cuff
+ UPPER = ((.029, .0500, .053, -.169), (.040, .0515, .054, -.171), (.054, .0505, .053, -.168), (.068, .0480, .052, -.155), (.081, .0445, .051, -.126),
+          (.093, .0415, .050, -.092), (.106, .0395, .049, -.069), (.124, .0385, .049, -.057), (.148, .0395, .049, -.052), (.178, .0410, .050, -.052))
+-CUFF = ((.170, .0430, .052, -.054), (.176, .0445, .0535, -.056), (.196, .0445, .0535, -.056), (.216, .0440, .053, -.055), (.236, .042, .051, -.053))
+-BROWN, DARK, SEAM, LACE, SOLE_TOP, SOLE_LOW, RIB, RIB_DARK, TAB = '#4a3f3d', '#3a3130', '#211b1c', '#c4bfb0', '#8a8274', '#6f685c', '#4a4344', '#2f2a2c', '#e8702a'
++CUFF = ((.170, .0430, .052, -.054), (.176, .0445, .0535, -.056), (.196, .0445, .0535, -.056), (.214, .0430, .0515, -.052), (.236, .038, .046, -.044))
++BROWN, DARK, CAP, SEAM, LACE, SOLE_TOP, SOLE_LOW, RIB, RIB_DARK, TAB = '#50443f', '#3e3432', '#5f514c', '#1c1718', '#c4bfb0', '#8a8274', '#6f685c', '#4a4344', '#2f2a2c', '#e8702a'
+ 
+ 
+ def outline(half, back, front, long):
+@@ -47,16 +47,17 @@ def leather(a, b, s, t):
+     lay(im, (d > .463) & (y > .07), DARK)                # the strap up the back
+     lay(im, (np.abs(d - .463) < .0035) & (y > .07), SEAM)
+     lay(im, (d > .474) & (y > .118) & (y < .164), TAB)
+-    cap = .070 + .4 * d ** 2
+-    lay(im, (np.abs(y - cap) < .0011) & (d < .235), SEAM)                                    # the toe cap's seam
++    cap = np.maximum(d - CAP_END - .10 * (y - .05).clip(0), (y - .079) * 1.2)                                    # the toe cap, its seam seen from the side
++    lay(im, cap < 0, CAP)
++    lay(im, np.abs(cap) < .0036, SEAM)
+     lay(im, (np.abs(y - .0335) < .0012), SEAM)
+     wide = np.interp(y, [.06, .085, .12, .18], [.075, .090, .108, .112])
+     lay(im, (d < wide) & (y > .076), DARK)                                                    # the tongue
+     lay(im, (np.abs(d - wide - .004) < .004) & (y > .074), SEAM)
+     lay(im, (np.abs(d - wide - .052) < .0032) & (y > .080), '#302827')
+-    vamp = np.abs(y - (.052 + .06 * (d - .2))) < .0011
+-    lay(im, vamp & (d > .20) & (d < .36), SEAM)
+-    lay(im, (y < .050) & (d > .10) & (d < .17), '#544846')                               # a dull shine on the cap
++    vamp = np.interp(d, [.13, .17, .24, .30, .335], [.098, .086, .066, .050, .034])            # one line from the laces down to the waist of the sole
++    lay(im, (np.abs(y - vamp) < .0016) & (d > .13) & (d < .335) & (cap > 0), SEAM)
++    lay(im, np.hypot((d - .118) / .050, (y - .0555 - .06 * (d - .118)) / .0042) < 1, '#6b5c56')  # a dull shine on the cap
+     lay(im, (np.abs(y - .1655) < .001), SEAM)
+     rows = np.linspace(.082, .163, 7)
+     for lo, hi in zip(rows[:-1], rows[1:]):
+@@ -65,7 +66,8 @@ def leather(a, b, s, t):
+             where = way * (2 * k - 1) * (wide + .004)
+             lay(im, (k >= 0) & (k < 1) & (np.abs((s - .5) - where) < .0095), '#6b665c')
+             lay(im, (k >= 0) & (k < 1) & (np.abs((s - .5) - where) < .0070), LACE)
+-        lay(im, np.hypot((d - wide - .012) / .011, (y - lo) / .0024) < 1, '#75716a')
++        lay(im, (np.abs(y - lo - .25 * (d - wide)) < .0030) & (d > wide - .004) & (d < wide + .038), SEAM)
++        lay(im, (np.abs(y - lo - .25 * (d - wide)) < .0019) & (d > wide - .004) & (d < wide + .034), LACE)  # the lace round the hooks, for a look from the side
+     return im
+ 
+ 
+@@ -101,6 +103,7 @@ def tread(a, b, s, t):
+ 
+ 
+ SHARE = None
++CAP_END = .185  # the cap's seam: share of the way round from the toe
+ 
+ 
+ def boot(foot, sign, other=None):
+diff --git a/tools/blender/garments/kneepads.py b/tools/blender/garments/kneepads.py
+index 26e760baf..ed959de2b 100644
+--- a/tools/blender/garments/kneepads.py
++++ b/tools/blender/garments/kneepads.py
+@@ -11,9 +11,10 @@ from sheets import flat, lay, rounded
+ TOP, LOW = .574, .400               # the frame's ends over the floor
+ SPREAD = 66                         # degrees the frame goes round the knee on each side
+ STRAP = .026
+-FRAME, FRAME_DARK, PLATE, PLATE_LIGHT, PLATE_DARK, LINE, METAL = '#34333a', '#26252b', '#74747d', '#85858e', '#5d5d66', '#1c1b20', '#8d8d95'
++FRAME, FRAME_DARK, PLATE, PLATE_LIGHT, PLATE_DARK, LINE, METAL, SCRATCH = '#34333a', '#26252b', '#5d5c62', '#6d6c72', '#4b4a50', '#1c1b20', '#75747a', '#79787e'
+ HIGH = TOP - LOW
+ WIDE = .150
++ROUND = .030, .012                 # the frame's corners, below and above
+ 
+ 
+ class Leg:
+@@ -72,7 +73,7 @@ def plate(a, b, s, t):
+     lay(im, (y > .086) & (edge > .0085), PLATE_DARK)
+     lay(im, (np.abs(y - .086 - 1.2 * x * x) < .0009) & (edge > .008), LINE)
+     lay(im, (np.abs(y - .058 + .10 * x) < .0016) & (x > -.028) & (x < .010), PLATE_LIGHT)
+-    lay(im, (np.abs(y - .066 + .10 * x) < .0010) & (x > -.010) & (x < .026), '#95959e')
++    lay(im, (np.abs(y - .066 + .10 * x) < .0010) & (x > -.010) & (x < .026), SCRATCH)
+     for rx, ry in ((-.034, .078), (.034, .078), (-.024, .108), (.024, .108)):
+         r = np.hypot(x - rx, y - ry)
+         lay(im, r < .0036, LINE)
+@@ -94,8 +95,16 @@ def buckle(a, b, s, t):
+     return im
+ 
+ 
++def rounding(y):
++    """The frame's half width at a height as a share of its widest."""
++    low, high = ((r - np.minimum(np.abs(y - end), r)) / r for r, end in zip(ROUND, (LOW, TOP)))
++    return 1 - (ROUND[0] * (1 - np.sqrt(1 - low ** 2)) + ROUND[1] * (1 - np.sqrt(1 - high ** 2))) / (WIDE / 2)
++
++
+ def shell(leg, angles, heights, rise):
+-    q, way = leg.on(*np.meshgrid(angles, heights))
++    """`angles`: one for each column, or a row of them for each height."""
++    angles = np.broadcast_to(angles, (len(heights), np.shape(angles)[-1]))
++    q, way = leg.on(angles, np.repeat(np.asarray(heights, float)[:, None], angles.shape[1], 1))
+     # The frame is stiff: it does not follow the folds under it, only the roundness of the knee.
+     far = ((q - leg_middle(leg, heights)[:, None]) * way).sum(2)
+     far = np.maximum(far, np.median(far, 0)[None] * .97)
+@@ -123,26 +132,26 @@ def strap(leg, points, lift=.0075):
+ 
+ def pad(leg, other=None):
+     """The sheets of one leg's pad; angles grow towards the outside of the leg."""
+-    a = np.linspace(-SPREAD, SPREAD, 11)
+-    y = np.array([TOP, TOP - .004, TOP - .02, TOP - .05, TOP - .09, LOW + .05, LOW + .02, LOW + .004, LOW])
++    y = np.array([TOP, TOP - .004, TOP - .02, TOP - .05, TOP - .09, LOW + .035, LOW + .016, LOW + .005, LOW])
++    a = np.linspace(-SPREAD, SPREAD, 11) * rounding(y)[:, None]
+     rise = np.full((9, 11), .011)
+     rise[[0, -1]] = -.004
+     rise[:, [0, -1]] = -.004
+     p = [sheets.Sheet(shell(leg, a, y, rise), frame, 'ramka')]
+     # The plate: rounder below, its own stiff curve across; drawn on the front of the frame.
+-    v = np.linspace(0, 1, 9)
+-    ys = TOP - .018 - v * .138
+-    half = np.interp(v, [0, .06, .2, .6, .86, 1], [.025, .0395, .0485, .049, .042, .024])
++    v = np.array([0, .06, .18, .38, .60, .76, .88, .96, 1])
++    ys = TOP - .018 - v * .140
++    half = np.interp(v, [0, .06, .18, .38, .60, .76, .88, .96, 1], [.030, .0410, .0478, .0490, .0482, .0440, .0350, .0220, .0100])
+     mid = shell(leg, np.array([0.]), ys, np.zeros((9, 1)))[:, 0]
+-    dome = np.interp(v, [0, .05, .25, .5, .8, .96, 1], [.009, .0175, .0235, .0250, .0225, .0165, .008])
++    dome = np.interp(v, [0, .06, .18, .38, .60, .76, .88, .96, 1], [.009, .0195, .0290, .0350, .0340, .0290, .0220, .0140, .008])
+     u = np.linspace(-1, 1, 9)
+     lift = np.interp(np.abs(u), [0, .5, .86, 1], [0, .0055, .0165, .0290])
+     face = np.stack([mid[:, 0][:, None] + leg.sign * u * half[:, None], np.repeat(ys[:, None], 9, 1), mid[:, 2][:, None] - dome[:, None] + lift], 2)
+     p.append(sheets.Sheet(face, plate, 'plyta'))
+     # Round the back: up behind the thigh from the pad's upper corners, level behind the calf from the lower ones.
+-    p.append(sheets.Sheet(strap(leg, [(SPREAD - 8, TOP - .022), (110, .612), (180, .645), (250, .612), (360 - SPREAD + 8, TOP - .022)]), webbing, 'pasek gorny', .7))
++    p.append(sheets.Sheet(strap(leg, [(SPREAD - 8, TOP - .022), (100, .618), (132, .640), (180, .645), (228, .640), (260, .618), (360 - SPREAD + 8, TOP - .022)]), webbing, 'pasek gorny', .7))
+     p.append(sheets.Sheet(strap(leg, [(SPREAD - 8, LOW + .030), (120, .432), (180, .426), (240, .432), (360 - SPREAD + 8, LOW + .030)]), webbing, 'pasek dolny', .7))
+-    for at, y0 in ((92, .592), (100, .431)):
++    for at, y0 in ((84, .597), (100, .431)):
+         q, way = leg.on(np.linspace(at - 9, at + 9, 4), np.full(4, y0))
+         high = [-.017, -.016, .016, .017]
+         lifts = [.002, .0125, .0125, .002]

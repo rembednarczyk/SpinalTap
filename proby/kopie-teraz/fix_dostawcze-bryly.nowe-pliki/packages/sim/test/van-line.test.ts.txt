@@ -4,6 +4,9 @@ import type { Pt } from "../src/content/lublin/road-chains";
 import type { TrafficRoute } from "../src/content/traffic-lane";
 import { vanRoutes } from "../src/content/traffic-net";
 import { type Outline, type VanStretch, meets, vanLines } from "../src/content/van-line";
+import { nearCarLane } from "../src/content/barrier-room";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { lanePose } from "../src/world/traffic";
 import { VAN_BODY, VAN_ROOM, barrierOutlines, inWay, softOutlines } from "../src/content/van-room";
 
 /*
@@ -192,6 +195,25 @@ describe("what a van keeps off", () => {
     // Across the street it opens for the van, and stands on beside it.
     const across = barrierOutlines([{ kind: "fence", line: [-4, 30, 4, 30] }] as unknown as Barriers, NORTH);
     expect(across.map((o) => Math.round((o[0]![0] + o[2]![0]) * 5) / 10)).toEqual([-3.5, -2.5, -1.5, 1.5, 2.5, 3.5]);
+  });
+});
+
+describe("the fences by a lane (G-2224)", () => {
+  /** The furthest right of a lane's line, half way down it, a barrier `half` thick each side of its line gives way (m, by the centimetre). */
+  const gives = (name: string, use: TrafficRoute["use"], half: number): number => {
+    const r = TRAFFIC_ROUTES.find((x) => x.id.startsWith(name) && x.use === use)!;
+    const p = lanePose(r, r.length / 2);
+    let cm = 0;
+    while (nearCarLane(p.x + (p.tz * cm) / 100, p.z - (p.tx * cm) / 100, half)) cm++;
+    return cm / 100;
+  };
+  it("give way to the vans' line by the van and the room it keeps, to a car's by less, each by its own thickness more", () => {
+    for (const half of [0.06, 0.4]) {
+      const vans = gives("Zielona#", "deliveries", half) - half;
+      expect(vans).toBeGreaterThan(VAN_BODY.w + 0.02);
+      expect(vans).toBeLessThan(VAN_BODY.w + 0.07);
+      expect(gives("Peowiaków#", "cars", half) - half).toBeCloseTo(1.2, 1);
+    }
   });
 });
 

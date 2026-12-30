@@ -5,14 +5,17 @@
 - Na długich schodach Starego Miasta i Podzamcza Seki nie idzie już w środku stopni: między stopniami są podesty, liczba stopni ta sama.
 
 **Jak**
-- Komórka siatki gruntu może mieć drobniejsze wysokości (`TerrainGrid.fine`). Schody zamkowe układają się tylko w swoich komórkach, reszta mapy ma grunt bit w bit jak dotąd (test na próbkach całego kafla).
-- G-2276: grunt z NMT był dobry, źle leżał bieg (wszystkie stopnie przy dole, dalej poziomo). Gdy bieg stanąłby wyżej niż 0,45 m nad gruntem, wchodzą podesty.
+- Komórka siatki gruntu może mieć drobniejsze wysokości (`TerrainGrid.fine`). Mają je tylko 122 komórki pod schodami zamkowymi; reszta kafla jest bit w bit jak dotąd (test).
+- G-2276: grunt z NMT był dobry, źle leżał bieg. Gdy stanąłby wyżej niż 0,45 m nad gruntem, wchodzą podesty.
 
 **Dowód**
-- Złote ślady ruchu i policji, przyczółki i `map-ground-golden` bez zmian.
-- Nowa kontrola skanu `steps-over-ground`: w bazie 2 biegi bez liczby stopni w OSM (0,58 i 0,48 m, grunt załamuje się w połowie biegu). Z `steps-riser-norm` schodzi 7 wpisów.
-- Zmienia się wysokość 5 latarni i 2 koszy przy schodach zamkowych.
-- `drone-low-pool-sunk` na poprzedniej gałęzi padł na limicie 20 s, nie na znalezisku; osobno przechodzi.
+- `pnpm dowod` osobno dla obu glitchy: pada bez zmiany, przechodzi z nią.
+- Złote ślady ruchu i policji bez zmian. Z bazy `steps-riser-norm` schodzi 7 wpisów.
+- Nowa kontrola skanu `steps-over-ground`: w bazie 2 biegi bez liczby stopni w OSM (0,58 i 0,48 m).
+- Zdjęcia przed i po: przebieg 52659573677.
 
-**Do decyzji**
-`ground-cut.test.ts`, `podzamcze-1-0`: `12 06dee386` → `12 326cd7b0` (siatka terenu tego kafla ma teraz drobniejsze komórki pod schodami).
+**Do decyzji: jeden czerwony test**
+`ground-cut.test.ts`, `podzamcze-1-0`: `12 06dee386` → `12 326cd7b0`. Cięć jest tyle samo. Trójkąty różnią się tylko w komórkach schodów, a tuż obok nich zmieniły się same normalne.
+
+**Znane**
+Na zboczu poprzecznym bieg stoi na osi pasa, więc jego wyższy bok wchodzi w ziemię (najgorsze z naprawionych: ok. 1/3 stopni). Tak samo leżą biegi, których ta zmiana nie rusza. Osobne zgłoszenie.
