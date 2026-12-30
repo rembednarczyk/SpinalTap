@@ -1,5 +1,67 @@
+diff --git a/tools/blender/characters/chars/seki/seki-obraz.vrm b/tools/blender/characters/chars/seki/seki-obraz.vrm
+index 25e9f08d7..2fbc92df9 100644
+Binary files a/tools/blender/characters/chars/seki/seki-obraz.vrm and b/tools/blender/characters/chars/seki/seki-obraz.vrm differ
+diff --git a/tools/blender/characters/seki/facework.py b/tools/blender/characters/seki/facework.py
+index 313c90923..23e08eed1 100644
+--- a/tools/blender/characters/seki/facework.py
++++ b/tools/blender/characters/seki/facework.py
+@@ -21,7 +21,7 @@ HAIR_SHADE = .80, .68, .66  # skin under the hair behind the ear
+ TEMPLE = .90, .83, .80  # and on the ear itself with the temple
+ EAR = 1.28, 1.10  # taller and deeper about its lobe, as in the drawing
+ INSIDE = .50, .46, .46
+-INK, LASH, LIP, LIP_LOW, LIP_DARK = '#1f2130', '#1d1a22', '#cf8c7e', '#df9f8e', '#8f5148'
++INK, LASH, LIP, LIP_LOW, LIP_DARK = '#1f2130', '#1d1a22', '#de9d89', '#eeb29b', '#98564e'
+ 
+ 
+ def moved(p):
+@@ -68,6 +68,26 @@ def pursed(p):
+     return p
+ 
+ 
++CLOSED = .0007  # the lower lip's edge goes up by this beside the middle, where the old mouth stood open by half a millimetre
++LINING = .859, .065, .130  # the lining's place in the face's picture: right of the first, between the others
++
++
++def sealed(face):
++    """No black in the mouth: the lips meet, and the outline's hull of the lining goes back into the head.
++
++    The game draws a figure's lines with a copy of its back faces pushed out along the normals; the lining's looked over the lips."""
++    p = face.p
++    edge = (p[:, 2] < -.07) & (np.abs(p[:, 0]) < .0145) & (np.abs(p[:, 1] - 1.3838) < .0014)
++    aside = np.interp(np.abs(p[:, 0]), [.003, .0065, .0118, .0140], [0, 1, 1, 0])
++    p[edge & (face.n[:, 1] > -.29), 1] += (CLOSED * aside)[edge & (face.n[:, 1] > -.29)]
++    inside = (face.uv[:, 0] > LINING[0]) & (face.uv[:, 1] > LINING[1]) & (face.uv[:, 1] < LINING[2])
++    kind = pieces(face)
++    for k in np.unique(kind):
++        on = np.unique(face.t[kind == k])
++        if inside[on].all():
++            face.n[on] = [0, 0, 1.]
++
++
+ def heard(face):
+     """The two ears, loose pieces of the face, larger."""
+     kind = pieces(face)
+@@ -100,6 +120,7 @@ def painted(figure):
+     white.p[:, 2] += .004 * soft(np.abs(white.p[:, 0]), .040, .052)  # behind the closed lid at the outer corner too
+     now = pursed(face.p)
+     face.targets, face.p = [pursed(face.p + d) - now for d in face.targets], now
++    sealed(face)
+     heard(face)
+     still_brows(face)
+     downcast(face)
+@@ -138,8 +159,8 @@ def painted(figure):
+             lip = front & (x < .023) & (y > 1.372) & (y < 1.396) & (c.colour[:, 0] - c.colour[:, 1] > 66)
+             c.lay(lip, rgb(LIP))
+             under = 1.3857 - y  # the lower lip, fuller than the old file's
+-            c.lay(front & (under > 0) & (under < .0082 * (1 - (x / .0135) ** 2).clip(0) ** .6), rgb(LIP_LOW))
+-            c.lay(front & (np.abs(under - .0096) < .0007 * (1 - (x / .0065) ** 2)), rgb('#c78f7e'))
++            c.lay(front & (under > 0) & (under < .0076 * (1 - (x / .0130) ** 2).clip(0) ** .5), rgb(LIP_LOW))
++            c.lay(front & (np.abs(under - .0092) < .0008 * (1 - (x / .0068) ** 2)), rgb('#c78f7e'))
+             c.lay(front & (np.abs(y - np.interp(x, *BROW)) < np.interp(x, *BROW_THICK)) & (x > BROW[0][0]) & (x < BROW[0][-1]), rgb(INK))
+             c.lay(front & (x < .0172) & (np.abs(y - 1.3857 + .042 * (x - .004).clip(0) + CORNER[1] * np.exp(-((x - CORNER[0][0]) / .0075) ** 2)) < .0006), rgb(LIP_DARK))
+             near = lambda points, wide: (1 - np.min([np.hypot(x - a - (b_ - a) * k, y - h - (g - h) * k) for (a, h), (b_, g) in zip(points[:-1], points[1:]) for k in np.linspace(0, 1, 12)], 0) / wide).clip(0, 1)
 diff --git a/tools/blender/characters/seki/hairdo.py b/tools/blender/characters/seki/hairdo.py
-index 8bce94bf8..24e4f3bcb 100644
+index 8bce94bf8..3d09e5b77 100644
 --- a/tools/blender/characters/seki/hairdo.py
 +++ b/tools/blender/characters/seki/hairdo.py
 @@ -54,27 +54,6 @@ def path(angle, end, lift=0., flick=0., rows=ROWS, start=.03, tuck=0., full=0.,
@@ -55,7 +117,7 @@ index 8bce94bf8..24e4f3bcb 100644
 +STRANDS = 17
 +# How far the hair stands off the skull below the ear's top, by the share of the way to the hem: behind, and beside the face, where it is a bell.
 +BEHIND_OFF = [0, .30, .55, .75, .90, 1], [0, .0060, .0060, -.0005, -.0110, -.0190]
-+BESIDE_OFF = [0, .15, .30, .55, .75, .90, 1], [0, .0085, .0140, .0160, .0100, .0010, -.0070]
++BESIDE_OFF = [0, .15, .30, .55, .75, .90, 1], [0, .0180, .0210, .0200, .0120, .0010, -.0070]
 +
 +
 +def bell(turn, y, end):
@@ -100,7 +162,7 @@ index 8bce94bf8..24e4f3bcb 100644
  
      def colours(a, b, s, t):
          im = flat(a, BASE) * BEHIND_TONE
-@@ -235,43 +215,88 @@ def mane():
+@@ -235,43 +215,90 @@ def mane():
      return p, n, colours, turn
  
  
@@ -130,7 +192,7 @@ index 8bce94bf8..24e4f3bcb 100644
 +    slim = np.interp(v, [0, .2, .45, .7, .88, 1], [.55, 1, .92, .62, .28, .01])[:, None]
 +    turn = at + 6 * v[:, None] ** 2 + half * slim * u
 +    under = hem(turn)
-+    out_ = .002 + bell(turn, y, under) + np.interp(v, [0, .2, .7, 1], [-.0030, .0022, .0030, .0062])[:, None] - .0028 * np.abs(u)
++    out_ = .002 + bell(turn, y, under) + np.interp(v, [0, .2, .7, 1], [-.0030, .0022, .0040, .0085])[:, None] - .0028 * np.abs(u)
 +    p, n = hung(sign * turn, y, 1., out_)
 +    n = unit(n - np.array([0, 0, 1.]) * .45)
 +    return p, n, lambda a, b, s, t: lay(flat(a, BASE) * BEHIND_TONE, t > .62 + .25 * wave(s * 3, 73), DARK), np.full(3, sign * float(at))
@@ -138,12 +200,14 @@ index 8bce94bf8..24e4f3bcb 100644
 +
 +# The fringe read off the drawing, from her right to her left: the strands' points (millimetres from the middle, height, half the width of a blunt end)
 +# and the feet of the slits between them. Two slits are open high over the brows; the middle strand is the broad one that comes down to the nose.
-+TIPS = ((-56.1, 1.4683, 0), (-44.1, 1.4661, 0), (-36.0, 1.4728, 0), (-27.7, 1.4634, 0), (-15.4, 1.4708, 0), (-0.7, 1.46, 7.5),
-+        (11.8, 1.4637, 0), (18.1, 1.472, 0), (26.5, 1.4661, 0), (41.4, 1.4757, 0), (49.7, 1.4686, 0), (59.5, 1.4752, 0))
-+SLITS = ((-50.7, 1.4862), (-40.4, 1.4899), (-31.1, 1.4862), (-21.3, 1.5034), (-9.8, 1.4801), (7.8, 1.4801),
-+         (15.2, 1.4826), (21.3, 1.4862), (36.0, 1.5107), (45.3, 1.4899), (55.1, 1.4924))
++TIPS = ((-79.6, 1.4507, 0), (-56.1, 1.4666, 0), (-44.1, 1.4654, 0), (-36.0, 1.4728, 0), (-27.7, 1.4629, 0), (-15.4, 1.4698, 0),
++        (-0.7, 1.458, 7.5), (11.8, 1.4629, 0), (18.1, 1.4715, 0), (26.5, 1.4654, 0), (40.9, 1.4757, 0), (48.3, 1.4679, 0),
++        (56.1, 1.4691, 0), (79.6, 1.4507, 0))
++SLITS = ((-64.0, 1.4826), (-50.2, 1.4875), (-40.4, 1.4906), (-31.1, 1.4862), (-21.3, 1.5034), (-9.8, 1.4801),
++         (7.8, 1.4801), (15.2, 1.4826), (21.3, 1.4862), (36.0, 1.5107), (44.6, 1.4899), (51.7, 1.4862),
++         (64.0, 1.4826))
  FRINGE_WIDE = 64  # degrees on each side; what lies past 56 is under the long lock
-+BEND = 1.7  # how late a strand narrows to its point: 1 is a straight tooth
++BEND = 1.25  # how late a strand narrows to its point: 1 is a straight tooth
  
  
  def fringe():
@@ -166,7 +230,7 @@ index 8bce94bf8..24e4f3bcb 100644
 +    r, x, _ = out(fan)
 +    side = lambda mm: np.interp(np.asarray(mm, float) / 1000, -r * x, fan)  # her right is +x and less than 0 degrees
 +    feet = np.array([side(m) for m, _ in SLITS])
-+    feet, high = np.concatenate([[-FRINGE_WIDE], feet, [FRINGE_WIDE]]), np.array([1.4900, *(h for _, h in SLITS), 1.4900])
++    feet, high = np.concatenate([[-FRINGE_WIDE], feet, [FRINGE_WIDE]]), np.array([1.4700, *(h for _, h in SLITS), 1.4700])
 +    crown, down = level((2.01, 15, 28, 41, 53, 62, 70))
 +    v = np.array([0, .42, .76, 1.])
 +    turns, heights = [], []
@@ -199,7 +263,7 @@ index 8bce94bf8..24e4f3bcb 100644
 +            wedge(im, angle, y, feet[k], high[k] - .004, high[k] + .016 + .020 * noise(k, 55), 1.5, DEEP)
 +        for k, at in enumerate((-44, -13, -2.5, 4, 24, 41)):
 +            wedge(im, angle, y, at, 1.466, 1.492 + .014 * noise(k, 58), 1.1, DARK)
-+        lay(im, y < 1.4710 + .009 * wave(angle / 3.1 + 50, 56), DARK)
++        lay(im, y < 1.4690 + .004 * wave(angle / 11 + 50, 56), DARK)
          return lit(im, q)
 -    return p, n, colours, turn
 +    return p, n, colours, turn[-1]
@@ -208,12 +272,21 @@ index 8bce94bf8..24e4f3bcb 100644
  # The long lock before the ear: height, its back edge, its front edge (metres along the head), how far out its middle and its front edge lie.
 -LONG = ((1.585, -.006, -.026, None, None), (1.560, .000, -.036, None, None), (1.530, .004, -.0415, None, None), (1.500, .0045, -.0430, None, None), (1.475, .0045, -.0435, .1035, .0830), (1.450, .0045, -.0435, .1035, .0745), (1.425, .0035, -.0435, .1025, .0695),
 -        (1.402, .0010, -.0435, .1000, .0670), (1.385, -.0060, -.0435, .0950, .0640), (1.367, -.0165, -.0440, .0860, .0610), (1.350, -.0290, -.0450, .0735, .0580), (1.331, -.0462, -.0468, .0555, .0553))
-+LONG = ((1.585, -.006, -.026, None, None), (1.560, .000, -.036, None, None), (1.530, .004, -.0415, None, None), (1.500, .0045, -.0430, None, None), (1.475, .0045, -.0435, .1035, .0830), (1.450, .0045, -.0435, .1045, .0745), (1.425, .0035, -.0435, .1040, .0690),
-+        (1.402, .0010, -.0435, .0990, .0660), (1.385, -.0060, -.0435, .0910, .0625), (1.367, -.0165, -.0440, .0800, .0590), (1.352, -.0280, -.0450, .0680, .0560), (1.336, -.0455, -.0468, .0545, .0540))
++LONG = ((1.585, -.006, -.026, None, None), (1.560, .000, -.036, None, None), (1.530, .004, -.0420, None, None), (1.500, .0040, -.0450, None, None), (1.475, .0000, -.0480, .1035, .0790), (1.450, -.0015, -.0480, .1045, .0725), (1.425, -.0015, -.0475, .1040, .0680),
++        (1.402, -.0020, -.0465, .0990, .0650), (1.385, -.0070, -.0455, .0910, .0620), (1.367, -.0165, -.0450, .0800, .0590), (1.352, -.0280, -.0455, .0680, .0560), (1.336, -.0455, -.0468, .0545, .0540))
  
  
  def long_lock(sign):
-@@ -306,20 +331,6 @@ def long_lock(sign):
+@@ -286,7 +313,7 @@ def long_lock(sign):
+         x = WIDE * np.sqrt((s ** 2 - ((z - MID[2]) / deep) ** 2).clip(.0004))
+         x = x + np.interp(y, [1.53, 1.575], [.0055, -.003]) - .0045 * np.array([1, 0, 0, 0, 0, 1]) * (y < 1.55)
+         if middle:
+-            x = np.minimum(x, middle + .0015) if y > 1.47 else np.interp(u, [0, .10, .38, .70, .92, 1], [middle - .004, middle - .0005, middle, middle * .72 + front * .28 + .004, front + .0035, front])
++            x = np.minimum(x, middle + .0015) if y > 1.47 else np.interp(u, [0, .10, .38, .70, .92, 1], [middle - .010, middle - .002, middle, middle * .72 + front * .28 + .004, front + .0035, front])
+         rows.append(np.stack([sign * x, np.full(6, y), z], 1))
+     p = np.array(rows)
+     n = unit((p - MID) * [1, 0, 1] / [WIDE ** 2, 1, AHEAD ** 2] + np.array([0, 1., 0]) * ((p[..., 1:2] - MID[1]).clip(0) / (CROWN - MID[1]) ** 2))
+@@ -306,20 +333,6 @@ def long_lock(sign):
      return p, n, colours, np.full(6, -sign * 68.)
  
  
@@ -234,7 +307,7 @@ index 8bce94bf8..24e4f3bcb 100644
  def cap():
      """A closed surface under the hair, so no skin shows between the locks and no sky behind them: the crown and the mane's inside."""
      half = np.array([0, 20, 40, 62, 76, 88, 99, 102, 118, 135, 150, 165, 180.])
-@@ -366,11 +377,14 @@ def weights(p, angle, chains, head):
+@@ -366,11 +379,14 @@ def weights(p, angle, chains, head):
      return np.tile([head, *bones, *[0] * (3 - len(bones))], (len(p), 1)), w
  
  
@@ -251,3 +324,51 @@ index 8bce94bf8..24e4f3bcb 100644
      p, n = cap()
      shown.append(sheets.Sheet(p, lambda a, b, s, t: lay(flat(a, DEEP), t < .22, BASE), 'czepiec', .12))
      shown += held
+diff --git a/tools/blender/characters/seki/neckline.py b/tools/blender/characters/seki/neckline.py
+index d29e2ac43..4a758713f 100644
+--- a/tools/blender/characters/seki/neckline.py
++++ b/tools/blender/characters/seki/neckline.py
+@@ -1,4 +1,4 @@
+-"""The shirt's neckline by the drawing (ADR-0132 E8s): low, round and soft, with the bare chest under it."""
++"""The shirt's neckline by the drawing (ADR-0132 E8s): round and soft, close under the collarbones, with the bare chest over it."""
+ import numpy as np
+ 
+ import kneepads
+@@ -7,7 +7,7 @@ from model import Part, normals, pieces
+ 
+ FROM = 1.215                     # the shirt under this height stays
+ OLD_EDGE = 1.2990
+-EDGE = ([0, .015, .030, .045, .060, .080], [1.2590, 1.2602, 1.2650, 1.2760, 1.2950, 1.2990])  # |x| and the height of the new edge
++EDGE = ([0, .015, .030, .045, .060, .080], [1.2895, 1.2898, 1.2910, 1.2935, 1.2970, 1.2990])  # |x| and the height of the new edge
+ LIP = .0012                      # how thick the edge is
+ ROWS, COLS = 9, 13
+ 
+diff --git a/tools/blender/garments/kneepads.py b/tools/blender/garments/kneepads.py
+index 8e74daac2..fc439182e 100644
+--- a/tools/blender/garments/kneepads.py
++++ b/tools/blender/garments/kneepads.py
+@@ -11,10 +11,10 @@ from sheets import flat, lay, rounded
+ TOP, LOW = .574, .400               # the frame's ends over the floor
+ SPREAD = 66                         # degrees the frame goes round the knee on each side
+ STRAP = .026
+-FRAME, FRAME_DARK, PLATE, PLATE_LIGHT, PLATE_DARK, LINE, METAL, SCRATCH = '#34333a', '#26252b', '#524f50', '#605d5e', '#434042', '#1c1b20', '#6b6869', '#6e6b6c'
++FRAME, FRAME_DARK, PLATE, PLATE_LIGHT, PLATE_DARK, LINE, METAL, SCRATCH = '#34333a', '#26252b', '#6d6b6f', '#7e7c81', '#565459', '#1c1b20', '#8b898d', '#8e8c91'
+ HIGH = TOP - LOW
+ WIDE = .150
+-ROUND = .030, .012                 # the frame's corners, below and above
++ROUND = .050, .020                 # the frame's corners, below and above
+ 
+ 
+ class Leg:
+@@ -141,9 +141,9 @@ def pad(leg, other=None):
+     # The plate: rounder below, its own stiff curve across; drawn on the front of the frame.
+     v = np.array([0, .06, .18, .38, .60, .76, .88, .96, 1])
+     ys = TOP - .018 - v * .140
+-    half = np.interp(v, [0, .06, .18, .38, .60, .76, .88, .96, 1], [.030, .0410, .0478, .0490, .0482, .0440, .0350, .0220, .0100])
++    half = np.interp(v, [0, .06, .18, .38, .60, .76, .88, .96, 1], [.0330, .0430, .0480, .0490, .0485, .0455, .0390, .0285, .0150])
+     mid = shell(leg, np.array([0.]), ys, np.zeros((9, 1)))[:, 0]
+-    dome = np.interp(v, [0, .06, .18, .38, .60, .76, .88, .96, 1], [.009, .0195, .0290, .0350, .0340, .0290, .0220, .0140, .008])
++    dome = np.interp(v, [0, .06, .18, .38, .60, .76, .88, .96, 1], [.009, .0225, .0350, .0450, .0440, .0370, .0275, .0170, .008])
+     u = np.linspace(-1, 1, 9)
+     lift = np.interp(np.abs(u), [0, .5, .86, 1], [0, .0055, .0165, .0290])
+     face = np.stack([mid[:, 0][:, None] + leg.sign * u * half[:, None], np.repeat(ys[:, None], 9, 1), mid[:, 2][:, None] - dome[:, None] + lift], 2)

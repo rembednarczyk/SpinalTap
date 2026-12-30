@@ -1,7 +1,7 @@
-- fix/dostawcze-bryly: 9bc4a41b92239d47da3b67dcbf379403010704a1, worktree dostawcze, odtworzenie: git fetch <plik> fix/dostawcze-bryly:fix/dostawcze-bryly
-- chore/limit-miasta-3mln: 37e5cbc6dd390d0edde7546a71bcc7283f4bc409, worktree limit3m, odtworzenie: git fetch <plik> chore/limit-miasta-3mln:chore/limit-miasta-3mln
+- fix/dostawcze-bryly: 2e57b4a80dec706f76535a3cd5d1fd345bb0d6d0, worktree dostawcze, odtworzenie: git fetch <plik> fix/dostawcze-bryly:fix/dostawcze-bryly
+- chore/limit-miasta-3mln: 5efe540029c339ad8385a2e669b80fb0dd91f442, worktree limit3m, odtworzenie: git fetch <plik> chore/limit-miasta-3mln:chore/limit-miasta-3mln
 - fix/narzedzia-mutacje: 1079689eec04d6996f91b929f307333dfca0d7c1, worktree narzedzia-mut, odtworzenie: git fetch <plik> fix/narzedzia-mutacje:fix/narzedzia-mutacje
 - feat/pelny-ruch-obsady: 0356efc8919f7f0b6c070f16a254159ab50086ca, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
-- fix/podesty: 4660fbfa0d378a3cd8398488902cbfda65ea79b3, worktree podesty, odtworzenie: git fetch <plik> fix/podesty:fix/podesty
+- fix/podesty: 354ace30ab26a8a953d888ce6fe06a78cf016efb, worktree podesty, odtworzenie: git fetch <plik> fix/podesty:fix/podesty
 - feat/adr0132-e8s-seki: 28357709fcf1aaec2ad57a94d76b8f554515b531, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
 - feat/adr0143-p3a3-zdobienia: bc2ecd9fa998949ada29a11aa28fd2b3fe9dbb9d, worktree zdobienia, odtworzenie: git fetch <plik> feat/adr0143-p3a3-zdobienia:feat/adr0143-p3a3-zdobienia
