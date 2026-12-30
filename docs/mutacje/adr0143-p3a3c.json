@@ -1,0 +1,149 @@
+{
+ "opis": "ADR-0143 P3a-3 c, zamknięcie portalu kliniki: jedno światło i jeden pokój w drzwiach i witrynach, stary gzyms pod belkami, linia koronki",
+ "testy": [
+  "packages/engine/test/clinic-portal-look.test.ts",
+  "packages/engine/test/clinic-door.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "światło frontu: którego front",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "CLINIC_LIGHT = { front: 1, as: 0 }",
+   "zamiana": "CLINIC_LIGHT = { front: 1, as: 1 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło frontu: inny front",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "CLINIC_LIGHT = { front: 1, as: 0 }",
+   "zamiana": "CLINIC_LIGHT = { front: 2, as: 0 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło frontu bez warunku elewacji",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "#ifdef WORN",
+   "zamiana": "#ifndef WORN",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło frontu: ściana w dół",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "half: 4.66, z",
+   "zamiana": "half: 4.4, z",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło frontu: ściana w górę",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "half: 4.66, z",
+   "zamiana": "half: 4.9, z",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło frontu: głębokość ściany w dół",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "off: 0.45 }",
+   "zamiana": "off: 0.3 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło frontu: głębokość ściany w górę",
+   "plik": "packages/engine/src/npr/worn-mark.ts",
+   "tekst": "off: 0.45 }",
+   "zamiana": "off: 0.7 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło w powietrzu i na bruku bez kliniki",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "shopLight(seed, c, clinic)",
+   "zamiana": "shopLight(seed, c)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi: front pokoju",
+   "plik": "packages/engine/src/renderer/clinic-door.ts",
+   "tekst": " room: 1 }",
+   "zamiana": " room: 0 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi: szyba bez głębokości za licem",
+   "plik": "packages/engine/src/npr/door-panes.ts",
+   "tekst": " - told.g)",
+   "zamiana": ")",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi: pokój bez rozstępu ościeża",
+   "plik": "packages/engine/src/npr/door-panes.ts",
+   "tekst": "(${f(R.reveal[1])} - told.g)",
+   "zamiana": "(0.0 - told.g)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi: znak w dół",
+   "plik": "packages/engine/src/npr/door-panes.ts",
+   "tekst": "slack: 0.01",
+   "zamiana": "slack: 0.004",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi: znak w górę",
+   "plik": "packages/engine/src/npr/door-panes.ts",
+   "tekst": "slack: 0.01",
+   "zamiana": "slack: 0.03",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "gzyms: niepodłączony",
+   "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+   "tekst": "front ? openCourse(f, front) : f",
+   "zamiana": "f",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "gzyms: o połowę krócej",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/portal.ts",
+   "tekst": "at(Math.max(...beams.map((b) => b.u1)))",
+   "zamiana": "at(Math.max(...beams.map((b) => b.u1)) - 0.3)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "koronka: linia węższa",
+   "plik": "packages/engine/src/npr/wall-lattice.ts",
+   "tekst": "line: 0.055",
+   "zamiana": "line: 0.028",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "koronka: linia szersza",
+   "plik": "packages/engine/src/npr/wall-lattice.ts",
+   "tekst": "line: 0.055",
+   "zamiana": "line: 0.09",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "koronka: poręcz niżej",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "cap - 0.02 :",
+   "zamiana": "cap - 0.14 :",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "koronka: poręcz za daleko",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "gap: 0.012",
+   "zamiana": "gap: 0.05",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "koronka: poręcz zbyt blisko",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "gap: 0.012",
+   "zamiana": "gap: 0.004",
+   "oczekiwanie": "pada"
+  }
+ ]
+}
