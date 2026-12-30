@@ -1,0 +1,285 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "e0b1fd8406c9864723cd8a2a5bd4a1c241270a19",
+ "baseline": {
+  "files": 47,
+  "tests": 569,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2270 skok dopiero od 90 m",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 10,
+    "tests": 54,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts",
+    "packages/engine/test/alchemia-far.test.ts",
+    "packages/engine/test/alchemia-front-rooms.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-goods.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-pavilion.test.ts",
+    "packages/engine/test/alchemia-shelter.test.ts",
+    "packages/engine/test/alchemia-skylight.test.ts",
+    "packages/engine/test/alchemia.test.ts"
+   ],
+   "key": "2e8f6ae469d2b6be"
+  },
+  {
+   "name": "G-2258 piętra bez zapasu",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 23,
+    "tests": 610,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 90,
+   "tests": [
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/door-frames.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/shopfronts.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "tools/glitch-scan/test/bike-wheels.test.ts",
+    "tools/glitch-scan/test/facade-solids.test.ts",
+    "tools/glitch-scan/test/facade2077.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "packages/engine/test/cell-queue-within.test.ts",
+    "tools/glitch-scan/test/drone-pieces.test.ts"
+   ],
+   "key": "d73d515b0de7ce7f"
+  },
+  {
+   "name": "G-2159 do baru o 23:30",
+   "file": "packages/sim/src/content/contract-plans.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 30,
+    "tests": 711,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 124,
+   "tests": [
+    "packages/app/test/wave2.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/alchemia-market.test.ts",
+    "packages/sim/test/alchemia-plaza.test.ts",
+    "packages/sim/test/car-wash-scene.test.ts",
+    "packages/sim/test/contract-ambush.test.ts",
+    "packages/sim/test/contract-kaito-sites.test.ts",
+    "packages/sim/test/contract-raid.test.ts",
+    "packages/sim/test/contract-variation.test.ts",
+    "packages/sim/test/deptak-scene.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/koi-back.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/app/test/city-cost-work.test.ts",
+    "packages/app/test/threat-save-calm.test.ts",
+    "packages/app/test/tracked-quest.test.ts",
+    "packages/sim/test/contract-hooks.test.ts",
+    "packages/sim/test/places-ghosts.test.ts",
+    "packages/sim/test/tile-registry-readers.test.ts",
+    "packages/sim/test/w3-sabotage.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "packages/sim/test/wave2-encounters.test.ts",
+    "packages/app/test/city-cost-limit.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/session-parts.test.ts"
+   ],
+   "key": "77078a089f811727"
+  },
+  {
+   "name": "G-2159 stopnie do P-2 trzy razy bardziej strome",
+   "file": "packages/sim/src/content/alchemia/p2.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 47,
+    "tests": 498,
+    "failedFiles": [
+     "tools/glitch-scan/test/alchemia-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/glitch-scan/test/alchemia-ground.test.ts > alchemia-off-ground (the user's 20.11) finds none in the game's Alchemia (baseline 0): Error: not a convex prism: [{\"x\":415.79999999999995,\"z\":29.8},{\"x\":416.0799999999999,\"z\":29.8},{\"x\":416.0799999999999,\"z\":31.4},{\"x\":415.79999999999995,\"z\":31.4}] -9.5..-9.549999999999999"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/app/test/alchemia-p2.test.ts",
+    "packages/app/test/alchemia-shelter.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-shelter.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/lamp-fixtures.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/alchemia-car-lift.test.ts",
+    "packages/sim/test/alchemia-foodhall.test.ts",
+    "packages/sim/test/alchemia-market.test.ts",
+    "packages/sim/test/alchemia-p2-robots.test.ts",
+    "packages/sim/test/alchemia-p2.test.ts",
+    "packages/sim/test/alchemia-shelter.test.ts",
+    "packages/sim/test/alchemia-stash.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/app/test/import-over-ring.test.ts",
+    "packages/engine/test/alchemia-build.test.ts",
+    "packages/engine/test/alchemia-far.test.ts",
+    "packages/engine/test/alchemia-front-rooms.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-goods.test.ts",
+    "packages/engine/test/alchemia-pavilion.test.ts",
+    "packages/engine/test/alchemia-skylight.test.ts",
+    "packages/sim/test/alchemia-plaza.test.ts",
+    "packages/sim/test/alchemia-shops.test.ts",
+    "packages/sim/test/lazy-hot-readers.test.ts",
+    "packages/sim/test/places-lazy.test.ts",
+    "packages/sim/test/scene-models-parts.test.ts",
+    "packages/sim/test/scene-models-paving.test.ts",
+    "packages/sim/test/tile-registry-scenery.test.ts",
+    "packages/sim/test/world-map-lazy.test.ts",
+    "tools/glitch-scan/test/alchemia-ground.test.ts",
+    "tools/glitch-scan/test/alchemia-mall-checks.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/osm-building-kept.test.ts",
+    "tools/glitch-scan/test/pavilion-checks.test.ts",
+    "tools/rooms/test/locations.test.ts",
+    "tools/rooms/test/measures.test.ts",
+    "packages/engine/test/alchemia-gallery-cull.test.ts",
+    "packages/engine/test/alchemia-mall.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia-plaza.test.ts"
+   ],
+   "key": "511d299456537aeb"
+  },
+  {
+   "name": "G-2159 błąd kafla bez nazwy chunku",
+   "file": "packages/sim/src/content/lublin/tile-registry.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 15,
+    "tests": 167,
+    "failedFiles": [
+     "packages/sim/test/tile-registry-parked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/tile-registry-parked.test.ts > the parked cars per map tile (ADR-0115 B3c4) lays the cars of the start's tiles over the registry round the start as the city's, a quay chunk's once its tiles are in: AssertionError: nabrzeze-0-0: expected [Function] to throw error matching /^chunk nabrzeze-\\d-\\d: its tile is no…/ but got 'a chunk: its tile is not loaded, carP…'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/tile-leave.test.ts",
+    "packages/sim/test/tile-registry-parked.test.ts",
+    "packages/sim/test/tile-registry-readers.test.ts",
+    "packages/sim/test/tile-registry-scenes.test.ts",
+    "packages/sim/test/tile-registry.test.ts",
+    "packages/sim/test/tile-ring-memory.test.ts",
+    "packages/sim/test/traffic-layers.test.ts",
+    "packages/sim/test/tile-memories.test.ts",
+    "packages/sim/test/tile-world-memories.test.ts",
+    "packages/sim/test/map-tiles.test.ts",
+    "packages/sim/test/traffic-leave.test.ts",
+    "tools/review-probes/test/review-probes.test.ts",
+    "packages/sim/test/baked-terrain.test.ts",
+    "tools/review-probes/test/tiles-measure.test.ts",
+    "tools/review-probes/test/lublin-pomiary.test.ts"
+   ],
+   "key": "14fcc965c3f090ab"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Luki z G-2270, G-2266, G-2264, G-2258 i G-2159 na main przed dopisaniem testów",
+  "mutacje": [
+   {
+    "nazwa": "G-2270 skok dopiero od 90 m",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-view.ts",
+    "tekst": "EYE_JUMP = 30;",
+    "zamiana": "EYE_JUMP = 90;",
+    "oczekiwanie": "przechodzi"
+   },
+   {
+    "nazwa": "G-2258 piętra bez zapasu",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "f.storey + 0.05)",
+    "zamiana": "f.storey)",
+    "oczekiwanie": "przechodzi"
+   },
+   {
+    "nazwa": "G-2159 do baru o 23:30",
+    "plik": "packages/sim/src/content/contract-plans.ts",
+    "tekst": "DRINKER_FROM = 22 * 60;",
+    "zamiana": "DRINKER_FROM = 23 * 60 + 30;",
+    "oczekiwanie": "przechodzi"
+   },
+   {
+    "nazwa": "G-2159 stopnie do P-2 trzy razy bardziej strome",
+    "plik": "packages/sim/src/content/alchemia/p2.ts",
+    "tekst": "P1.floor - k * P2_STAIR_RISE",
+    "zamiana": "P1.floor - k * 3 * P2_STAIR_RISE",
+    "oczekiwanie": "przechodzi"
+   },
+   {
+    "nazwa": "G-2159 błąd kafla bez nazwy chunku",
+    "plik": "packages/sim/src/content/lublin/tile-registry.ts",
+    "tekst": "new Error(`chunk ${id}: its tile",
+    "zamiana": "new Error(`a chunk: its tile",
+    "oczekiwanie": "przechodzi"
+   }
+  ]
+ }
+}

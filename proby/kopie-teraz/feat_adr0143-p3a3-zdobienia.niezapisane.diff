@@ -1,0 +1,105 @@
+diff --git a/packages/engine/src/npr/wall-lattice.ts b/packages/engine/src/npr/wall-lattice.ts
+index e60cb71aa..ae8f787c0 100644
+--- a/packages/engine/src/npr/wall-lattice.ts
++++ b/packages/engine/src/npr/wall-lattice.ts
+@@ -15,15 +15,17 @@ export const LATTICE = {
+   high: 1.15,
+   /** The rail round it, how far in from the edge the thread in it lies, for the ink takes the edge itself, and that thread (m). */
+   rail: 0.1,
+-  core: 0.062,
+-  line: 0.024,
++  core: 0.064,
++  line: 0.052,
+   /** The lacquer's light by night and by day, of the thread's, as the screen has it: half of its luminance; and how much of the paler hue is in it, the vision's icy one; the ground's hue by day, and by night how much of the light is on it and how little of the street's own: the lamps made it as light as the ribs. */
+   lacquer: [0.86, 0.72],
+   pale: 0.6,
+   ice: [0.8, 1, 1.02],
+   ground: "#1a2638",
+   haze: 0.09,
+-  breath: [0.82, 0.05],
++  /** How much of the sky is seen through it, by day and by night, so it is no slab; and how much of that is in its breath by day. */
++  through: [0.7, 0.62],
++  breath: [0.82, 0.7],
+   /** How dark a rib's shade on the ground is and how far it falls (m). */
+   shade: 0.45,
+   fall: 0.05,
+@@ -57,9 +59,11 @@ vec3 wearLattice(vec2 p, vec2 hs, vec3 c, vec2 lamp, float px, vec2 qx, vec2 qy,
+   band = max(band, rail);
+   thread = mix(thread, core, rail);
+   float lacquer = mix(${f(L.lacquer[1])}, ${f(L.lacquer[0])}, night);
+-  vec3 lit = mix(mix(c, vec3(${L.ice.map(f).join(", ")}), ${f(L.pale)}) * lacquer, mix(c, vec3(1.0), 0.18), thread);
++  vec3 lit = mix(mix(c, vec3(${L.ice.map(f).join(", ")}), ${f(L.pale)}) * lacquer, mix(c, vec3(1.0), 0.36), thread);
+   float breath = mix(${f(L.breath[1])}, ${f(L.breath[0])}, night);
+-  wearGlow = vec4(mix(c * ${f(L.haze)}, lit, band), max(band, breath));
++  vec3 sky = mix(fogColor * 0.95 + vec3(0.08, 0.1, 0.13), fogColor * 1.35 + vec3(0.06, 0.066, 0.11), night);
++  vec3 air = mix(c * ${f(L.haze)}, sky, mix(${f(L.through[0])}, ${f(L.through[1])}, night));
++  wearGlow = vec4(mix(air, lit, band), max(band, breath));
+   return vec3(${ground}) * (1.0 - ${f(L.shade)} * smoothstep(${f(L.band)} - soft, ${f(L.band)} + soft, over));
+ }
+ 
+diff --git a/packages/engine/src/npr/wall-net.ts b/packages/engine/src/npr/wall-net.ts
+index 5b8a106d2..a9498e7b2 100644
+--- a/packages/engine/src/npr/wall-net.ts
++++ b/packages/engine/src/npr/wall-net.ts
+@@ -1,4 +1,4 @@
+-import { INSERT, NET_BELT, NET_FIELD } from "./worn-mark";
++import { clinicWall, INSERT, NET_BELT, NET_FIELD } from "./worn-mark";
+ 
+ /**
+  * Lublin's net in relief on the fronts of 2077 (ADR-0143 P3a-3): whole fields of it in a frame, between the windows or under
+@@ -24,6 +24,8 @@ export const WALL_NET = {
+   mean: 1.0,
+   /** The belt over the shop fronts, by metres to a pixel of its middle, all of it at once: until when its ribs are whole and when they are gone, and the same of its frame, which is no thinner than so many pixels; and from where to where its drawing gets how much bolder, for the pixels wash it out. */
+   belt: { sight: [0.062, 0.085], frame: [0.07, 0.1], least: 1.3, from: [0.02, 0.042], bold: 2.1 },
++  /** How deep in a rib its edge is on the clinic, 0.5 on the drawing's own, 1 in its middle: its threads are a sixth thinner. */
++  thin: 0.585,
+   /** How much of all of it the calm houses have. */
+   calm: 1.75,
+   /** And by night from where its ribs lose their edges: red on red, they were lost from across the square. */
+@@ -59,7 +61,8 @@ float netRaised(vec2 p, vec2 hs, float motif, vec2 way, float px, vec2 dx, vec2
+   float inner = d - ${f(F.frame)};
+   float frame = smoothstep(-s, s, d) * (1.0 - smoothstep(-s, s, inner));
+   float soft = clamp(s / (0.085 * motif), 0.03, 0.5);
+-  float rib = smoothstep(0.5 - soft, 0.5 + soft, textureGrad(${sampler}, p / (2.0 * motif) + way, dx, dy).a);
++  float lip = ${clinicWall("vWorldPos")} ? ${f(N.thin)} : 0.5;
++  float rib = smoothstep(lip - soft, lip + soft, textureGrad(${sampler}, p / (2.0 * motif) + way, dx, dy).a);
+   return max(frame, rib * smoothstep(-s, s, inner - ${f(F.gap)}));
+ }
+ 
+diff --git a/packages/engine/src/npr/wall-wear.ts b/packages/engine/src/npr/wall-wear.ts
+index eb9f00559..704189497 100644
+--- a/packages/engine/src/npr/wall-wear.ts
++++ b/packages/engine/src/npr/wall-wear.ts
+@@ -62,8 +62,8 @@ export const WALL_WEAR = {
+   beltAt: 3.8,
+   /** And its hue by night, turned by what those windows spill on the blocks round it: without it it was bluer than its house; the silver one has its own. */
+   beltHue: [1.2, 0.95, 1],
+-  /** The net's fields on the clinic: from which of its light to which a thread begins, how much more the ground's is taken down and the thread's up, and what turns the thread by night from the wall's blue to a pale stone. */
+-  lace: { from: [0.8, 1.1], ground: 0.84, thread: 1.12, hue: [1.35, 1.06, 0.9] },
++  /** The net's fields on the clinic: from which of its light to which a thread begins, how much more the ground's is taken down and the thread's up, and what turns the thread by night from the wall's blue to a pale stone; the same for all of its belt, how much of the belt's hue is gone by day, and how dark the dirt on a field is. */
++  lace: { from: [0.8, 1.1], ground: 0.84, thread: 1.12, hue: [1.35, 1.06, 0.9], belt: [1.22, 1, 0.98], grey: 0.55, dirt: 0.14 },
+   /** Gilding: how much of its colour it keeps, and how much more by night. */
+   gilt: [0.9, 1.7],
+   /** The stucco: how much of a grey as bright as the house is in it, how much of the noise, and how much lighter it is by night; the plinth band by `band`. On a phone a frame is only painted round a window, by the neons: the wear keeps so far off the pane (m), and by night the frame has this light in place of the coat (`phone`), and under the cornice so much of the dark strokes (`eaves`). */
+@@ -253,6 +253,11 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+     wearDeep = ${f(W.low)};
+     wearDay = wearSunned(${f(W.day.shade.plaster)}, ${f(W.day.plaster)}, night);
+     vec3 lace2 = mix(vec3(1.0), vec3(${two(W.lace.hue)}), smoothstep(${two(W.lace.from)}, belt.x) * night * (${clinicWall("vWorldPos")} ? 1.0 : 0.0));
++    bool clinic2 = ${clinicWall("vWorldPos")};
++    if (clinic2) {
++      lace2 *= mix(vec3(1.0), vec3(${two(W.lace.belt)}), night);
++      albedo = mix(albedo, vec3(dot(albedo, vec3(0.3, 0.59, 0.11))), ${f(W.lace.grey)} * (1.0 - night));
++    }
+     return wearStucco(albedo) * wearLight(lace2 * vec3(${f(W.belt)} * plain * dusky * pow(belt.x, ${f(FILM.gamma)} / power * mix(1.0, ${f(WALL_NET.belt.bold)}, smoothstep(${two(WALL_NET.belt.from)}, px0)))), power, night);
+   }
+   if (style + shop < 0.5 && storey < 0.05 && fract(fract(meta.y) * 256.0) < 0.65) {
+@@ -361,7 +366,8 @@ vec3 wallWear(vec3 albedo, vec2 q, vec2 meta, float alpha, vec3 n, float night,
+     float laced = ${clinicWall("vWorldPos")} ? 1.0 : 0.0;
+     float thread = smoothstep(${two(W.lace.from)}, field.x);
+     vec3 pale = mix(vec3(1.0), vec3(${two(W.lace.hue)}), thread * night * laced);
+-    k = mix(k, vec3(plain * dusky * pow(drawn2 * mix(1.0, mix(${f(W.lace.ground)}, ${f(W.lace.thread)}, thread), laced), ${f(FILM.gamma)} / power)) * pale, field.y);
++    float dirt = 1.0 - ${f(W.lace.dirt)} * laced * smoothstep(0.35, 0.75, 0.5 + 0.5 * sin(q.x * 5.1 + 2.0 * sin(q.y * 3.7)) * sin(q.y * 6.3 + 1.7 * sin(q.x * 4.3)));
++    k = mix(k, vec3(dirt * plain * dusky * pow(drawn2 * mix(1.0, mix(${f(W.lace.ground)}, ${f(W.lace.thread)}, thread), laced), ${f(FILM.gamma)} / power)) * pale, field.y);
+     wearDeep = mix(wearDeep, clamp(1.35 - drawn2, 0.0, 1.0), field.y);
+   }
+   if (tracks) {

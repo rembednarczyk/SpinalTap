@@ -1,0 +1,238 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "e0b1fd8406c9864723cd8a2a5bd4a1c241270a19",
+ "baseline": {
+  "files": 47,
+  "tests": 315,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2270 dach bez nawierzchni",
+   "file": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 14,
+    "tests": 65,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/alchemia-build.test.ts",
+    "packages/engine/test/alchemia-front-rooms.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-mall.test.ts",
+    "packages/engine/test/alchemia-plaza.test.ts",
+    "packages/engine/test/alchemia-shops.test.ts",
+    "packages/engine/test/alchemia-skylight.test.ts",
+    "packages/engine/test/alchemia-slab-ceiling.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/alchemia-far.test.ts",
+    "packages/engine/test/alchemia-goods.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-pavilion.test.ts",
+    "packages/engine/test/alchemia-shelter.test.ts"
+   ],
+   "key": "67526f478639b530"
+  },
+  {
+   "name": "G-2159 dalsze auto ma pierwszeństwo",
+   "file": "packages/sim/src/systems/traffic-bodies.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 21,
+    "tests": 101,
+    "failedFiles": [
+     "packages/sim/test/traffic-crossing-turns.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-crossing-turns.test.ts > the crossing rule: the one nearer the crossing goes first (yieldAtCrossing, G-1657) a car 15 m short of the crossing at 5 m/s gives way to one 12 m short at 8 m/s, stopping short of its way: AssertionError: expected 9.618594698514281 to be Infinity // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-bodies-sweeps.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts",
+    "packages/sim/test/car-pace.test.ts",
+    "packages/sim/test/police-block-rules.test.ts",
+    "packages/sim/test/traffic-bodies-bend.test.ts",
+    "packages/sim/test/traffic-crossing-turns.test.ts",
+    "packages/sim/test/traffic-near.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts",
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ],
+   "key": "ce7d76d09aabf76c"
+  },
+  {
+   "name": "G-2159 grunt schodów do P-2 metr wyżej",
+   "file": "packages/sim/src/content/alchemia/p2.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 47,
+    "tests": 640,
+    "failedFiles": [
+     "packages/sim/test/alchemia-p2.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/alchemia-p2.test.ts > P-2 under P-1 (ADR-0074 stage 5a) has its flight in the stride, with headroom over every step and its landing level with P-1's floor: AssertionError: 414.43,30.1: expected 1.875 to be greater than or equal to 2.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 138,
+   "tests": [
+    "packages/app/test/alchemia-p2.test.ts",
+    "packages/app/test/alchemia-shelter.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-shelter.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/lamp-fixtures.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/alchemia-car-lift.test.ts",
+    "packages/sim/test/alchemia-foodhall.test.ts",
+    "packages/sim/test/alchemia-market.test.ts",
+    "packages/sim/test/alchemia-p2-robots.test.ts",
+    "packages/sim/test/alchemia-p2.test.ts",
+    "packages/sim/test/alchemia-shelter.test.ts",
+    "packages/sim/test/alchemia-stash.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/app/test/import-over-ring.test.ts",
+    "packages/engine/test/alchemia-build.test.ts",
+    "packages/engine/test/alchemia-far.test.ts",
+    "packages/engine/test/alchemia-front-rooms.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-goods.test.ts",
+    "packages/engine/test/alchemia-pavilion.test.ts",
+    "packages/engine/test/alchemia-skylight.test.ts",
+    "packages/sim/test/alchemia-plaza.test.ts",
+    "packages/sim/test/alchemia-shops.test.ts",
+    "packages/sim/test/lazy-hot-readers.test.ts",
+    "packages/sim/test/places-lazy.test.ts",
+    "packages/sim/test/scene-models-parts.test.ts",
+    "packages/sim/test/scene-models-paving.test.ts",
+    "packages/sim/test/tile-registry-scenery.test.ts",
+    "packages/sim/test/world-map-lazy.test.ts",
+    "tools/glitch-scan/test/alchemia-ground.test.ts",
+    "tools/glitch-scan/test/alchemia-mall-checks.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/osm-building-kept.test.ts",
+    "tools/glitch-scan/test/pavilion-checks.test.ts",
+    "tools/rooms/test/locations.test.ts",
+    "tools/rooms/test/measures.test.ts",
+    "packages/engine/test/alchemia-gallery-cull.test.ts",
+    "packages/engine/test/alchemia-mall.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia-plaza.test.ts"
+   ],
+   "key": "ce223cd60b0158fb"
+  },
+  {
+   "name": "G-2159 za autem gracza 40 m za późno",
+   "file": "packages/sim/src/systems/traffic-player-cars.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 18,
+    "tests": 62,
+    "failedFiles": [
+     "packages/sim/test/traffic-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) she in its lane, then beside it (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > she in its lane, then beside it (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 33,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/car-pace.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-block-rules.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/traffic-parked-bend.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts",
+    "packages/sim/test/traffic-bodies-bend.test.ts",
+    "packages/sim/test/traffic-crossing-turns.test.ts",
+    "packages/sim/test/traffic-near.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts",
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ],
+   "key": "995e4f9fc8fd13b5"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Luki z G-2270, G-2266, G-2264, G-2258 i G-2159 na main przed dopisaniem testów",
+  "mutacje": [
+   {
+    "nazwa": "G-2270 dach bez nawierzchni",
+    "plik": "packages/engine/src/renderer/alchemia/alchemia-geometry.ts",
+    "tekst": "p2Outside, roofPaving)",
+    "zamiana": "p2Outside)",
+    "oczekiwanie": "przechodzi"
+   },
+   {
+    "nazwa": "G-2159 dalsze auto ma pierwszeństwo",
+    "plik": "packages/sim/src/systems/traffic-bodies.ts",
+    "tekst": "return atA < atB;",
+    "zamiana": "return atA > atB;",
+    "oczekiwanie": "przechodzi"
+   },
+   {
+    "nazwa": "G-2159 grunt schodów do P-2 metr wyżej",
+    "plik": "packages/sim/src/content/alchemia/p2.ts",
+    "tekst": "return P1.floor - Math.min(",
+    "zamiana": "return P1.floor + 1 - Math.min(",
+    "oczekiwanie": "przechodzi"
+   },
+   {
+    "nazwa": "G-2159 za autem gracza 40 m za późno",
+    "plik": "packages/sim/src/systems/traffic-player-cars.ts",
+    "tekst": "safeSpeed(fwd - half.l - ext,",
+    "zamiana": "safeSpeed(fwd - half.l - ext + 40,",
+    "oczekiwanie": "przechodzi"
+   }
+  ]
+ }
+}

@@ -1,0 +1,307 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "e0b1fd8406c9864723cd8a2a5bd4a1c241270a19",
+ "baseline": {
+  "files": 47,
+  "tests": 499,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2264 szyld sądzony w miejscu zawieszenia",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 4,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/under-street.test.ts",
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/renderer-stats.test.ts"
+   ],
+   "key": "633930156c830190"
+  },
+  {
+   "name": "G-2258 stan z pierwszego rogu domu",
+   "file": "packages/engine/src/renderer/mapcity/town-walls.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 23,
+    "tests": 500,
+    "failedFiles": [
+     "packages/engine/test/town-walls.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/town-walls.test.ts > the state of a house is 0 on every wall of the houses of the register of monuments, and the other houses keep theirs (G-2253): AssertionError: expected [ 'w69915859', 'w232805917', …(15) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/town-walls.test.ts",
+    "packages/engine/test/door-frames.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/koi-carp-flight.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/shopfronts.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "tools/glitch-scan/test/bike-wheels.test.ts",
+    "tools/glitch-scan/test/facade-solids.test.ts",
+    "tools/glitch-scan/test/facade2077.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "packages/engine/test/cell-queue-within.test.ts",
+    "tools/glitch-scan/test/drone-pieces.test.ts"
+   ],
+   "key": "eaaa7d9f4ee3cbaf"
+  },
+  {
+   "name": "G-2159 Hideo wychodzi 2 min później",
+   "file": "packages/sim/src/content/schedules.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 39,
+    "tests": 109,
+    "failedFiles": [
+     "packages/sim/test/traffic-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) she on Alchemia's ramp, then the end of the deptak's ring (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > she on Alchemia's ramp, then the end of the deptak's ring (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "packages/app/test/day-trade-ui.test.tsx",
+    "packages/app/test/m2-schedules.test.ts",
+    "packages/app/test/reputation-tiers-session.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/alchemia-food-court.test.ts",
+    "packages/sim/test/alchemia-market.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/faithful-hologram.test.ts",
+    "packages/sim/test/market-night.test.ts",
+    "packages/sim/test/metro-entrances.test.ts",
+    "packages/sim/test/places-lazy.test.ts",
+    "packages/sim/test/plan-in-force-save.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/reputation-tiers.test.ts",
+    "packages/sim/test/routines.test.ts",
+    "packages/sim/test/schedule.test.ts",
+    "packages/sim/test/seated-walk.test.ts",
+    "packages/sim/test/side-quest-tech.test.ts",
+    "packages/sim/test/trade.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/w5-street-life.test.ts",
+    "packages/app/test/quest-target.test.ts",
+    "packages/app/test/side-quest-session.test.ts",
+    "packages/sim/test/places-ghosts.test.ts",
+    "packages/sim/test/tile-registry-readers.test.ts",
+    "packages/sim/test/wave2-encounters.test.ts",
+    "packages/app/test/city-cost-work.test.ts",
+    "packages/app/test/city-reads-session.test.ts",
+    "packages/app/test/journal-map-settings.test.ts",
+    "packages/app/test/threat-save-calm.test.ts",
+    "packages/app/test/tracked-quest.test.ts",
+    "packages/app/test/wave2.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/pending-commands.test.ts",
+    "packages/sim/test/weapon-system.test.ts",
+    "packages/sim/test/weapon.test.ts"
+   ],
+   "key": "4f3b985c58f04ff3"
+  },
+  {
+   "name": "G-2159 stopnie do P-2 metr wyżej",
+   "file": "packages/sim/src/content/alchemia/p2.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 47,
+    "tests": 543,
+    "failedFiles": [
+     "packages/app/test/alchemia-p2.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/alchemia-p2.test.ts > P-2 under Alchemia's P-1 (ADR-0074 stage 5a) takes her from P-1's floor by the hall's door down the flight into the store: AssertionError: expected 5.330000000000041 to be less than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 46,
+   "tests": [
+    "packages/app/test/alchemia-p2.test.ts",
+    "packages/app/test/alchemia-shelter.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-shelter.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/lamp-fixtures.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/alchemia-car-lift.test.ts",
+    "packages/sim/test/alchemia-foodhall.test.ts",
+    "packages/sim/test/alchemia-market.test.ts",
+    "packages/sim/test/alchemia-p2-robots.test.ts",
+    "packages/sim/test/alchemia-p2.test.ts",
+    "packages/sim/test/alchemia-shelter.test.ts",
+    "packages/sim/test/alchemia-stash.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/app/test/import-over-ring.test.ts",
+    "packages/engine/test/alchemia-build.test.ts",
+    "packages/engine/test/alchemia-far.test.ts",
+    "packages/engine/test/alchemia-front-rooms.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-goods.test.ts",
+    "packages/engine/test/alchemia-pavilion.test.ts",
+    "packages/engine/test/alchemia-skylight.test.ts",
+    "packages/sim/test/alchemia-plaza.test.ts",
+    "packages/sim/test/alchemia-shops.test.ts",
+    "packages/sim/test/lazy-hot-readers.test.ts",
+    "packages/sim/test/places-lazy.test.ts",
+    "packages/sim/test/scene-models-parts.test.ts",
+    "packages/sim/test/scene-models-paving.test.ts",
+    "packages/sim/test/tile-registry-scenery.test.ts",
+    "packages/sim/test/world-map-lazy.test.ts",
+    "tools/glitch-scan/test/alchemia-ground.test.ts",
+    "tools/glitch-scan/test/alchemia-mall-checks.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/osm-building-kept.test.ts",
+    "tools/glitch-scan/test/pavilion-checks.test.ts",
+    "tools/rooms/test/locations.test.ts",
+    "tools/rooms/test/measures.test.ts",
+    "packages/engine/test/alchemia-gallery-cull.test.ts",
+    "packages/engine/test/alchemia-mall.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia-plaza.test.ts"
+   ],
+   "key": "d9f98cbda5d48a54"
+  },
+  {
+   "name": "G-2159 cel idzie do baru 1,2 m/s",
+   "file": "packages/sim/src/content/contract-plans.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 30,
+    "tests": 711,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 123,
+   "tests": [
+    "packages/app/test/wave2.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/alchemia-market.test.ts",
+    "packages/sim/test/alchemia-plaza.test.ts",
+    "packages/sim/test/car-wash-scene.test.ts",
+    "packages/sim/test/contract-ambush.test.ts",
+    "packages/sim/test/contract-kaito-sites.test.ts",
+    "packages/sim/test/contract-raid.test.ts",
+    "packages/sim/test/contract-variation.test.ts",
+    "packages/sim/test/deptak-scene.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/koi-back.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/app/test/city-cost-work.test.ts",
+    "packages/app/test/threat-save-calm.test.ts",
+    "packages/app/test/tracked-quest.test.ts",
+    "packages/sim/test/contract-hooks.test.ts",
+    "packages/sim/test/places-ghosts.test.ts",
+    "packages/sim/test/tile-registry-readers.test.ts",
+    "packages/sim/test/w3-sabotage.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "packages/sim/test/wave2-encounters.test.ts",
+    "packages/app/test/city-cost-limit.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/session-parts.test.ts"
+   ],
+   "key": "7a5df048292d2e16"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Luki z G-2270, G-2266, G-2264, G-2258 i G-2159 na main przed dopisaniem testów",
+  "mutacje": [
+   {
+    "nazwa": "G-2264 szyld sądzony w miejscu zawieszenia",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "[light(glow, prop.glowing, [glowCentre(prop, at)])]",
+    "zamiana": "[light(glow, prop.glowing, [at])]",
+    "oczekiwanie": "przechodzi"
+   },
+   {
+    "nazwa": "G-2258 stan z pierwszego rogu domu",
+    "plik": "packages/engine/src/renderer/mapcity/town-walls.ts",
+    "tekst": "const c = centroid(b.ring);",
+    "zamiana": "const c = b.ring[0]!;",
+    "oczekiwanie": "przechodzi"
+   },
+   {
+    "nazwa": "G-2159 Hideo wychodzi 2 min później",
+    "plik": "packages/sim/src/content/schedules.ts",
+    "tekst": "at: hm(7, 30)",
+    "zamiana": "at: hm(7, 32)",
+    "oczekiwanie": "przechodzi"
+   },
+   {
+    "nazwa": "G-2159 stopnie do P-2 metr wyżej",
+    "plik": "packages/sim/src/content/alchemia/p2.ts",
+    "tekst": "P1.floor - k * P2_STAIR_RISE",
+    "zamiana": "P1.floor + 1 - k * P2_STAIR_RISE",
+    "oczekiwanie": "przechodzi"
+   },
+   {
+    "nazwa": "G-2159 cel idzie do baru 1,2 m/s",
+    "plik": "packages/sim/src/content/contract-plans.ts",
+    "tekst": "    speed: 1.6,",
+    "zamiana": "    speed: 1.2,",
+    "oczekiwanie": "przechodzi"
+   }
+  ]
+ }
+}
