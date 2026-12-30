@@ -6406,6 +6406,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
+### G-2278 Na zboczu poprzecznym ziemia zakrywa wyższy bok schodów, krawędź jest ząbkowana
+- Ważność: S3 · Zasięg: biegi z OSM na zboczach poprzecznych, najgorzej (674; -198) i (687; -184) na Podzamczu
+- Opis: Bieg leży poziomo na osi pasa, a grunt pod nim opada w poprzek. Wyższy bok wchodzi w ziemię, przy dwóch najgorszych ponad 1/3 powierzchni stopni. Do poprawki G-2276 te dwa biegi stały ponad gruntem i zakrywały postać. Kierunek: wyrównać grunt w poprzek pasa schodów (drobne komórki TerrainGrid.fine z G-849) albo mur oporowy przy wyższym boku; sprawdzić wszystkie biegi, nie tylko te dwa. Zdjęcia: przebieg 52659573677, g1 i g2.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim (terrain), packages/engine (steps-flight)
+
+### G-2279 Latarnia stoi w pasie schodów i zatrzymuje idącego prosto
+- Ważność: S4 · Zasięg: (802; 246,4)
+- Opis: Latarnia w pasie schodów na wprost kierunku marszu; stała tam przed G-849. Sprawdzić położenie w OSM i odsunąć za krawędź biegu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (rekwizyty miasta)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
