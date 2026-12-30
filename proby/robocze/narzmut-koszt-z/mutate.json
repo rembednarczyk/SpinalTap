@@ -1,0 +1,305 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/narzmut-koszt.json",
+ "ref": "HEAD",
+ "sha": "a17f2c04c7d99fc67b21b04cd6810d22244ddcc2",
+ "baseline": {
+  "files": 7,
+  "tests": 102,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "m0",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 77,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > the patron saint's picture on the clinic is one face there alone, on a phone too, each corner of the wall with its place in the picture: AssertionError: expected [ +0, 576.001953125 ] to deeply equal [ +0, 576.236328125 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 44,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "392a114c7eaf0593"
+  },
+  {
+   "name": "m1",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 39,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > the patron saint's picture on the clinic is one face there alone, on a phone too, each corner of the wall with its place in the picture: AssertionError: expected [ +0, 576.001953125 ] to deeply equal [ +0, 576.236328125 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "392a114c7eaf0593"
+  },
+  {
+   "name": "m2",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 39,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > the patron saint's picture on the clinic is one face there alone, on a phone too, each corner of the wall with its place in the picture: AssertionError: expected [ +0, 576.001953125 ] to deeply equal [ +0, 576.236328125 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "392a114c7eaf0593"
+  },
+  {
+   "name": "m3",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 39,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > the patron saint's picture on the clinic is one face there alone, on a phone too, each corner of the wall with its place in the picture: AssertionError: expected [ +0, 576.001953125 ] to deeply equal [ +0, 576.236328125 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "392a114c7eaf0593"
+  },
+  {
+   "name": "m4",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 39,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > the patron saint's picture on the clinic is one face there alone, on a phone too, each corner of the wall with its place in the picture: AssertionError: expected [ +0, 576.001953125 ] to deeply equal [ +0, 576.236328125 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "392a114c7eaf0593"
+  },
+  {
+   "name": "m5",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 39,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/facade2077-mural.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-mural.test.ts > the patron saint's picture on the clinic is one face there alone, on a phone too, each corner of the wall with its place in the picture: AssertionError: expected [ +0, 576.001953125 ] to deeply equal [ +0, 576.236328125 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/wall-mural.test.ts",
+    "packages/engine/test/mural-texture.test.ts",
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "392a114c7eaf0593"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "koszt pamieci",
+  "mutacje": [
+   {
+    "nazwa": "m0",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+    "tekst": "trimMeta(f.style.seed)",
+    "zamiana": "trimMeta(0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "m1",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+    "tekst": "trimMeta(f.style.seed)",
+    "zamiana": "trimMeta(0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "m2",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+    "tekst": "trimMeta(f.style.seed)",
+    "zamiana": "trimMeta(0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "m3",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+    "tekst": "trimMeta(f.style.seed)",
+    "zamiana": "trimMeta(0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "m4",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+    "tekst": "trimMeta(f.style.seed)",
+    "zamiana": "trimMeta(0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "m5",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/mural.ts",
+    "tekst": "trimMeta(f.style.seed)",
+    "zamiana": "trimMeta(0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/wall-mural.test.ts",
+     "packages/engine/test/mural-texture.test.ts",
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   }
+  ]
+ }
+}

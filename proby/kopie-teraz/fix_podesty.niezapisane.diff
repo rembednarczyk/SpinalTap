@@ -1,3 +1,10 @@
+diff --git a/changelog.d/2026-12-30-podesty-schodow.md b/changelog.d/2026-12-30-podesty-schodow.md
+index f31234022..6514a8922 100644
+--- a/changelog.d/2026-12-30-podesty-schodow.md
++++ b/changelog.d/2026-12-30-podesty-schodow.md
+@@ -1 +1 @@
+-Na schodach zamkowych podesty są poziome, a na długich schodach Starego Miasta między stopniami są podesty i postać nie zapada się już w stopnie (G-849, G-2276).
++Na schodach zamkowych podesty są poziome od ostatniego stopnia, a na długich schodach, głównie na Starym Mieście i Podzamczu, między stopniami są podesty i postać nie zapada się już w stopnie (G-849, G-2276).
 diff --git a/packages/app/public/map/3_1.props.json b/packages/app/public/map/3_1.props.json
 index f3f803185..b04334ceb 100644
 --- a/packages/app/public/map/3_1.props.json
@@ -38,3 +45,16 @@ index ed0755b73..d02c27e3e 100644
  {"id":"2_2","chunks":[{"id":"podzamcze-0-2","bounds":{"minX":520,"maxX":720,"minZ":580,"maxZ":790},"order":16}],"layers":{"chunks":{"sha256":"d9dbb1fa13ffb7159aeb808d02cef4d904816bb6b8446d1edd6f414412b4f071","bytes":129994},"props":{"sha256":"ef475aa267351fdacc18cff28a8e7d9dff21ef1a7789e2655435f469a884f6cc","bytes":13107},"map":{"sha256":"0b383f1af397943140f9dbbe63303e62a779b7c8f2f39341f9e0808ef476f8a3","bytes":67828},"traffic":{"sha256":"d158bdda8df10f8664fdad8ee1a2ad5b2258e5df8903ce4d254bbb9be700a6e0","bytes":10192}}},
  {"id":"3_2","chunks":[{"id":"podzamcze-1-2","bounds":{"minX":720,"maxX":920,"minZ":580,"maxZ":790},"order":17},{"id":"podzamcze-2-2","bounds":{"minX":920,"maxX":1120,"minZ":580,"maxZ":790},"order":18}],"layers":{"chunks":{"sha256":"f8360578f668ec313f3362ab0db929c99d07382407a31a45c207be97760ad69f","bytes":225731},"props":{"sha256":"0dc703a7d776776f69b16bc90bd1751cac51f1c06aad75f4a5dbae6403cba286","bytes":19079},"map":{"sha256":"8fd03f019423b866c569fcc45fb55b496f63a3d07eca81923aaa2750404158f8","bytes":144608},"traffic":{"sha256":"fe21e323f299a7470012a60da5ca6c3253eb42bbb501d515959be42e1a119fa0","bytes":26500}}},
  {"id":"9_0","chunks":[{"id":"nabrzeze-0-0","bounds":{"minX":2300,"maxX":2500,"minZ":60,"maxZ":270},"order":19}],"layers":{"chunks":{"sha256":"5d7cf8ae0f55787af8a0a59b30be1ca26028bf9289b13075dbbc4e0fe6a33da3","bytes":84819},"props":{"sha256":"c8867a61b07c013ffd77c66a093d9a70d68c699873b0346a88ee160e7988538c","bytes":13993},"map":{"sha256":"af650c6afc34ae7eb35ad15c641584af412840198a0b3d3081bfbdd3202954ea","bytes":37334},"traffic":{"sha256":"76f252f6c9eb5d35f0ae840f01d330a91d8109e52645ae1f8cf74b25d3acf61a","bytes":12915}}},
+diff --git a/packages/sim/src/content/lublin/ground-plan.generated.ts b/packages/sim/src/content/lublin/ground-plan.generated.ts
+index ba34c1e07..bfb1403df 100644
+--- a/packages/sim/src/content/lublin/ground-plan.generated.ts
++++ b/packages/sim/src/content/lublin/ground-plan.generated.ts
+@@ -9,7 +9,7 @@ export const GROUND_PLAN_TABLE: {
+ } = {
+   hasTerrain: true,
+   maxHeight: 3.7,
+-  rayStep: 0.625,
++  rayStep: 0.3125,
+   decks: [
+     ["stare-miasto-1-1", 728.2832000422261, 731.851336207179, 152.13399630505563, 157.37765638343427, 0],
+     ["stare-miasto-1-1", 727.6, 729.0376649456099, 156.72159994570924, 158.39343417549443, 0],

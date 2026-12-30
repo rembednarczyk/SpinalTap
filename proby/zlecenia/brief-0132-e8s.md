@@ -32,3 +32,11 @@ Wejście do gry: `models/seki.vrm`, manifest, `credits.ts`, ikona, ekran nowej g
 - Arkusz `ark4.png` jak ark3: wzór, dziś, nowa; głowa z pięciu stron obok wzoru w tej samej skali i pod tym samym kątem.
 - main scalony z #2211 (pełny ruch Seki): sprawdź model w chodzie, biegu i przewrocie, kilka klatek na arkuszu; do tego kadr z plecakiem, kapturem i maską.
 - Po tej rundzie użytkownik ogląda arkusz niezależnie od oceny.
+
+## Runda 5 (decyzja użytkownika 30.12: „Tak zgadzam się na piątą rundę Seki”, wąska)
+- **Zakres, nic ponad to:** włosy z przodu (szerokość przy policzkach i żuchwie, wypełnienie przerwy za uchem bez prześwitów, grzywka, strzępki i dolna krawędź), usta (czarna kropka, linia ust, szpic dolnej wargi, barwa), brzeg koszulki i dół rozcięcia kurtki wyżej, ochraniacze kolan (jaśniejsza płyta, zaokrąglone rogi, wypukłość), pomarańczowy punkt i czarne kropki na kurtce Hebi. Pełna lista z liczbami: `/root/wzor-seki/praca/uwagi-runda5.md`.
+- **Bez zmian:** wszczepy (kształt, miejsce, barwa), oczy, brwi, uszy, skóra i jej barwa, tył włosów i podwinięcie do karku, sylwetka, spodnie, buty, reszta kurtki. Profil z boku był przyjęty: po poszerzeniu przodu pasmo w profilu zostaje na 18-24 % szerokości głowy, ucho i policzek odsłonięte, włosy nie przecinają czujników.
+- Zacznij od zmierzenia obrysu włosów z przodu na wzorze na pięciu wysokościach (brew, oko, nos, usta, żuchwa) i tych samych na modelu, w częściach wysokości głowy; po zmianie różnica najwyżej 5 % na każdej. Wpisz tabelę do raportu.
+- Sprawdź przenikania: runda 3 miała 19, runda 4 ma 22; po tej rundzie najwyżej 19. Trójkąty najwyżej 20 000, plik do 2 MiB.
+- Arkusz `ark5.png`: wzór, runda 4, runda 5 (głowa z pięciu stron, siedem widoków ciała, gra z 1 i 3 m w dzień i w nocy, usta przy minach neutralnej, a, i; kurtka Hebi od tyłu; trzy klatki biegu). Zbliżenia ust i kolan w pełnej rozdzielczości obejrzyj sam przed oddaniem.
+- Commit autora wyłącznie w gałęzi `feat/adr0132-e8s-seki`; wzorów użytkownika nie kopiujesz do worktree, do S ani na GitHub.
