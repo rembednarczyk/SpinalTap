@@ -6138,25 +6138,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-2219 Test dostaje stary wynik modułu z node_modules/.vitest-cache po podmianie pliku wtyczką
-- Ważność: S4 · Zasięg: kontrole, które podstawiają starą wersję pliku
-- Opis: Jeden bieg kontroli #2179 padł fałszywie; usunięcie wpisu z pamięci pomogło. Zapisać w instrukcji kontroli albo wyłączać pamięć w pnpm dowod.
-- Status: zgłoszone
-- Pakiet właściciela: tools
-
-### G-2220 Generator muralu patronki nie ma strażnika w testach
-- Ważność: S4 · Zasięg: tools/blender/patronka/zrob.sh, mural-lines.generated.ts
-- Opis: Rozjazdu obrazu z listą świecących linii nic nie wykryje. Uruchomiony ręcznie daje te same bajty (kontrola #2180). Wzór: odcisk opcji w raport.json z #2178.
-- Status: zgłoszone
-- Pakiet właściciela: tools
-
-### G-2221 pnpm mutate pokazał „przechodzi” dla mutacji credits.ts, która ręcznie daje dwa czerwone testy
-- Ważność: S3 · Zasięg: tools/dowod, listy z plikiem packages/ui/src/credits/credits.ts
-- Opis: Kontrola #2180, log scratchpad v-patronka-r2mut/m09.log; przyczyny nie ustalono. Podejrzenie: pamięć modułów Vitest, jak w G-2219.
-- Status: zgłoszone
-- Pakiet właściciela: tools
-- Trop z 29.12: mutate pisze „przechodzi”, także gdy Vitest nie wykonał żadnego testu (numPassedTests: 0), więc mutacja bez testu wygląda na przeżywającą.
-
 ### G-2222 Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - Ważność: S4 · Zasięg: facade2077, 35 979 z 36 000 wierzchołków, telefon 2477 z 2500 trójkątów
 - Opis: Po #2173 i #2180. Następna porcja z bryłami (ozdoby P3a3-c) musi najpierw odchudzić istniejące.
@@ -6405,6 +6386,31 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Sąsiednie pasy jednego biegu zaczynają stopnie w przesuniętych miejscach. Przed G-847 była tam szczelina. Wyrównać podstopnie pasów albo dać ściance na styku kolor stopnicy. Drobiazg obok: bok przy (-288,7; -5) wisi do 15 cm nad gruntem.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
+
+### G-2278 Na zboczu poprzecznym ziemia zakrywa wyższy bok schodów, krawędź jest ząbkowana
+- Ważność: S3 · Zasięg: biegi z OSM na zboczach poprzecznych, najgorzej (674; -198) i (687; -184) na Podzamczu
+- Opis: Bieg leży poziomo na osi pasa, a grunt pod nim opada w poprzek. Wyższy bok wchodzi w ziemię, przy dwóch najgorszych ponad 1/3 powierzchni stopni. Do poprawki G-2276 te dwa biegi stały ponad gruntem i zakrywały postać. Kierunek: wyrównać grunt w poprzek pasa schodów (drobne komórki TerrainGrid.fine z G-849) albo mur oporowy przy wyższym boku; sprawdzić wszystkie biegi, nie tylko te dwa. Zdjęcia: przebieg 52659573677, g1 i g2.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim (terrain), packages/engine (steps-flight)
+
+### G-2279 Latarnia stoi w pasie schodów i zatrzymuje idącego prosto
+- Ważność: S4 · Zasięg: (802; 246,4)
+- Opis: Latarnia w pasie schodów na wprost kierunku marszu; stała tam przed G-849. Sprawdzić położenie w OSM i odsunąć za krawędź biegu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (rekwizyty miasta)
+
+### G-2281 Cokoły portalu kliniki zatrzymują postać tam, gdzie kolumn nie widać, a na telefonie są płytami bez boków
+- Ważność: S4 · Zasięg: wejście do kliniki, x 319,7 i 323,1
+- Opis: Bez elewacji 2077 przeszkoda działa (28 cm od lica, 50 cm szerokości), a widać tylko ościeże 10 cm. Kto napiera na ścianę pod kątem 30-60 stopni, staje przed drzwiami, na main ześlizgiwał się w otwór. Zniknie, gdy elewacje staną się domyślne. Na low cokoły to płaskie płyty: boki dolnego klocka to ok. 8 trójkątów (3194 z 3200).
+- Status: później
+- Pakiet właściciela: packages/sim (interiors.ts), packages/engine (facade2077)
+
+### G-2282 Wygląd elewacje i farba malują wzory ścian w czasie startu gry
+- Ważność: S4 · Zasięg: packages/engine/src/npr/wall-paint.ts, wall-wear-pattern.ts, wall-coat.ts; ?look=elewacje, farba
+- Opis: Tekstury farby i zużycia powstają z szumu w JS przy tworzeniu pierwszego materiału: ok. 2 s procesora na obciążonej maszynie (profil Czechówki 30.12: octaves 1,8 s, wzory zużycia ok. 0,9 s, całość 6,2 na 11,8 s z profilerem). Na telefonie nie zmierzono. Naprawić, zanim elewacje staną się domyślne: gotowy obraz w plikach (jak mural) albo malowanie w plasterkach.
+- Status: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: Start gry z ?look=full,elewacje bez jednej pracy dłuższej niż 50 ms z tych plików
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

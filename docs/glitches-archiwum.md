@@ -2,6 +2,33 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2219 Test dostaje stary wynik modułu z node_modules/.vitest-cache po podmianie pliku wtyczką
+- Ważność: S4 · Zasięg: kontrole, które podstawiają starą wersję pliku
+- Opis: Jeden bieg kontroli #2179 padł fałszywie; usunięcie wpisu z pamięci pomogło. Zapisać w instrukcji kontroli albo wyłączać pamięć w pnpm dowod.
+- Status: naprawione (30.12, 2221 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2220 Generator muralu patronki nie ma strażnika w testach
+- Ważność: S4 · Zasięg: tools/blender/patronka/zrob.sh, mural-lines.generated.ts
+- Opis: Rozjazdu obrazu z listą świecących linii nic nie wykryje. Uruchomiony ręcznie daje te same bajty (kontrola #2180). Wzór: odcisk opcji w raport.json z #2178.
+- Status: naprawione (30.12, 2221 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2221 pnpm mutate pokazał „przechodzi” dla mutacji credits.ts, która ręcznie daje dwa czerwone testy
+- Ważność: S3 · Zasięg: tools/dowod, listy z plikiem packages/ui/src/credits/credits.ts
+- Opis: Kontrola #2180, log scratchpad v-patronka-r2mut/m09.log; przyczyny nie ustalono. Podejrzenie: pamięć modułów Vitest, jak w G-2219.
+- Status: naprawione (30.12, 2221 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- Trop z 29.12: mutate pisze „przechodzi”, także gdy Vitest nie wykonał żadnego testu (numPassedTests: 0), więc mutacja bez testu wygląda na przeżywającą.
+
+### G-2280 Miasto z fasadami 2077 ma 2 502 381 wierzchołków, ponad limit 2,5 mln, a test liczy bez nich
+- Ważność: S3 · Zasięg: całe miasto z ?look=elewacje, już na main
+- Opis: Test limitu (map-city.test.ts) buduje miasto bez elewacji 2077 (2 480 902). Z nimi jest 2 502 381, o 2 381 za dużo. Limit 2,5 mln zostaje (decyzja 29.12). Do rozwiązania, zanim nowy wygląd stanie się domyślny: test liczy też wariant z elewacjami, a miasto oddaje kilka tysięcy wierzchołków w miejscach niewidocznych.
+- Status: naprawione (30.12, 2220 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine (mapcity)
+- 30.12, użytkownik: limit miasta 3 mln. Zostaje: test liczy miasto z fasadami 2077, wiersz w ADR-0079.
+- 30.12: pomiar z sześciu miejsc, najcięższe (400; -40) 2 689 354 z elewacjami; test liczy stamtąd (gałąź chore/limit-miasta-3mln).
+
 ### G-2259 Pełna moc nie ma żadnego kadru w testach w przeglądarce
 - Ważność: S3 · Zasięg: ?look=full, kreska, elewacje; e2e/npr-perf.spec.ts
 - Opis: Z kontroli #2198: zepsuty shader pełnej mocy wykryją tylko testy na procesorze. Dodać jeden kadr z ?look=full,elewacje, najlepiej ten sam, co w porównaniu z wizją; koszt czasu CI policzyć przed dodaniem.
