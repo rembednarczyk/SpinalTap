@@ -80,7 +80,8 @@ const cut = (out: string): void => {
 /** A strip a shot: its pictures at even times, the three columns one under another, all shots down one sheet. */
 const sheet = (out: string, chosen: readonly number[], times: number): void => {
   const inputs = chosen.flatMap((n) => COLUMNS.flatMap(([c]) => Array.from({ length: times }, (_, i) => ["-i", join(dirOf(n, c), `${String(Math.round(((i + 0.5) / times) * (picturesOf(SHOTS[n]!) - 1))).padStart(4, "0")}.jpg`)]).flat()));
-  const [w, h] = [Math.floor(1600 / times), Math.floor((1600 / times) * 1.05)];
+  // The cast is of all heights: nearly the whole picture, heads and all.
+  const [w, h] = [Math.floor(1600 / times), Math.floor((1600 / times) * (values.obsada ? 1.6 : 1.05))];
   const cells = chosen.flatMap((n, k) => COLUMNS.flatMap(([, name], c) => Array.from({ length: times }, (_, i) => `[${(k * N + c) * times + i}:v]scale=${w}:-1,crop=${w}:${h}:0:(ih-${h})*0.6${i === 0 ? `,${label(`${name}${c === 0 ? `: ${SHOTS[n]!.name}` : ""}`, "4", "4", 13)}` : ""}[c${(k * N + c) * times + i}]`)));
   const all = cells.length;
   ffmpeg([...inputs, "-filter_complex", `${cells.join(";")};${Array.from({ length: all }, (_, i) => `[c${i}]`).join("")}xstack=inputs=${all}:layout=${Array.from({ length: all }, (_, i) => `${(i % times) * w}_${Math.floor(i / times) * h}`).join("|")}[out]`, "-map", "[out]", "-frames:v", "1", resolve(out)]);
@@ -88,4 +89,4 @@ const sheet = (out: string, chosen: readonly number[], times: number): void => {
 
 if (values.kolumna) await shoot(values.kolumna);
 if (values.out) cut(values.out);
-if (values.ark) sheet(values.ark, asked, 8);
+if (values.ark) sheet(values.ark, asked, values.obsada ? 12 : 8);
