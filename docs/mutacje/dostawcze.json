@@ -215,6 +215,26 @@
       "testy": [
         "packages/sim/test/van-table.test.ts"
       ]
+    },
+    {
+      "nazwa": "osm:props nie pisze tabeli linii",
+      "plik": "tools/osm-import/src/props.ts",
+      "tekst": "writeTable(VANS_OUT, emitVans(vans));",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/osm-import/test/van-table.test.ts"
+      ]
+    },
+    {
+      "nazwa": "tabela wgrana drugi raz (bez skutku: ta sama tabela)",
+      "plik": "tools/osm-import/src/tiles-install.ts",
+      "tekst": "!vanTable()",
+      "zamiana": "true",
+      "oczekiwanie": "przechodzi",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
     }
   ]
 }
