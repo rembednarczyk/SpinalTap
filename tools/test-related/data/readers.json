@@ -54,6 +54,11 @@
       "why": "runs the self-test of every Python tool"
     },
     { "reads": "^tools/blender/", "tests": ["tools/blender/test/character-card.test.ts", "tools/blender/test/characters.test.ts"], "why": "list the characters and run the Python tools" },
+    {
+      "reads": "^tools/blender/patronka/|^packages/app/public/textures/mural-bronka|/mural-lines\\.generated\\.ts$",
+      "tests": ["tools/blender/test/patronka-mural.test.ts"],
+      "why": "compares the mural's files with their generator's fingerprint"
+    },
     { "reads": "\\.generated\\.ts$", "tests": ["tools/map-przelicz/test/tables.test.ts", "tools/osm-import/test/table-inputs.test.ts"], "why": "list the generated tables" },
     {
       "reads": "^data/osm/",
