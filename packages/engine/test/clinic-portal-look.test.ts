@@ -120,6 +120,7 @@ describe("the room behind the door's glass", () => {
     expect(told).toEqual([...doorPaneColor(-CLINIC_WALL.x, behind, 1)]);
     expect(behind).toBeCloseTo(0.146, 3);
     expect(plain.call("isDoorPane", [told[3]!]).value).toBe(true);
+    for (const a of [DOOR_PANES.mark - 0.008, DOOR_PANES.mark + 0.008]) expect(plain.call("isDoorPane", [a]).value).toBe(true);
     for (const a of [DOOR_PANES.mark - 0.012, DOOR_PANES.mark + 0.012]) expect(plain.call("isDoorPane", [a]).value).toBe(false);
   });
 });
