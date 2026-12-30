@@ -1,0 +1,64 @@
+import { STEP_NORM, terrainHeightAt } from "@seki/core";
+import { describe, expect, it } from "vitest";
+import { CASTLE_LANDINGS, CASTLE_RAMPS } from "../src/content/lublin/castle-stairs";
+import { shapeHeight } from "../src/content/lublin/shape";
+import { MAP_CHUNKS } from "../src/content/lublin/sites";
+import { SHAPED_TERRAIN, groundY } from "../src/content/lublin/terrain";
+import { LUBLIN_CHUNKS } from "../src/content/lublin";
+
+/** The stairs from Plac Zamkowy to the castle (G-849): level landings, the climb on the mapped steps. */
+const raw = MAP_CHUNKS.find((c) => c.id === "podzamcze-1-0")!.terrain;
+/** On the stairs' axis at `x`, `off` metres across it. */
+const at = (x: number, off = 0): [number, number] => [x, 244 - (x - 776.8) * 0.0625 + off];
+const y = (x: number, off = 0) => groundY(...at(x, off));
+
+describe("the castle's stairs (T-113, G-849)", () => {
+  it.each([
+    ["square", 770, 776.4],
+    ["lower", 782.6, 784.4],
+    ["upper", 801.4, 802.3],
+    ["top", 807.8, 813.4],
+  ] as const)("has its landing %s level across the stairs, x %f..%f", (name, x0, x1) => {
+    for (const off of [-4.5, 0, 4.5]) for (let x = x0; x <= x1; x += 0.2) expect(Math.abs(y(x, off) - CASTLE_LANDINGS[name]), `${x.toFixed(1)} ${off}`).toBeLessThan(0.08);
+  });
+
+  it("gives each counted flight a rise of its steps by the norm, across the whole flight", () => {
+    const runs = (LUBLIN_CHUNKS.find((c) => c.id === "podzamcze-1-0")!.stepRuns ?? []).filter((r) => ["w1305940836/0", "w1305889408/0", "w1305940837/0"].includes(r.id));
+    expect(runs.map((r) => r.steps).reduce((a, b) => a + b, 0)).toBe(65);
+    for (const { run, steps, id } of runs)
+      for (const off of [-4, 0, 4]) {
+        const riser = Math.abs(groundY(run[2]!, run[3]! + off) - groundY(run[0]!, run[1]! + off)) / steps;
+        expect(riser, id).toBeGreaterThan(STEP_NORM.riserMin);
+        expect(riser, id).toBeLessThan(STEP_NORM.riserMax);
+      }
+  });
+
+  it("is walked up: no steeper than the walk's limit of 0.7 along the axis", () => {
+    for (let x = 764; x < 816; x += 0.5) expect(Math.abs(y(x + 0.5) - y(x)) / 0.5, `${x}`).toBeLessThan(0.7);
+  });
+
+  it("moves the ground on the stairs' band and a cell round it, and nowhere else on the map, to the bit", () => {
+    const { fine, ...tile } = SHAPED_TERRAIN.get("podzamcze-1-0")!;
+    expect([...SHAPED_TERRAIN].flatMap(([id, g]) => (g.fine ? [id] : []))).toEqual(["podzamcze-1-0"]);
+    expect([tile.cell, tile.cols, tile.rows]).toEqual([raw.cell, raw.cols, raw.rows]);
+    const last = [tile.originX + (tile.cols - 1) * tile.cell, tile.originZ + (tile.rows - 1) * tile.cell] as const;
+    let [past, moved] = [0, 0];
+    for (let x = tile.originX; x <= last[0]; x += 0.7)
+      for (let z = tile.originZ; z <= last[1]; z += 0.7) {
+        const same = Object.is(terrainHeightAt({ ...tile, fine }, x, z), terrainHeightAt(tile, x, z));
+        // A cell with a moved point reaches at most its own 2.5 m past the band of 6.4 m to either side.
+        const beside = x > 766.6 - 2.5 && x < 814 + 2.5 && Math.abs(z - at(x)[1]) < 6.4 + 2.5;
+        if (!beside) past += same ? 0 : 1;
+        else moved += same ? 0 : 1;
+      }
+    expect(past).toBe(0);
+    expect(moved).toBeGreaterThan(1000);
+  });
+
+  it("covers its band without a wedge between a landing and a flight, to the stairs' edges", () => {
+    // On a plain 50 m under it a point no ramp lays stays there.
+    const bare: string[] = [];
+    for (let x = 767.2; x < 813; x += 0.1) for (let off = -5.6; off <= 5.6; off += 0.4) if (shapeHeight(...at(x, off), -50, [], CASTLE_RAMPS) < -20) bare.push(`${x.toFixed(1)} ${off.toFixed(1)}`);
+    expect(bare).toEqual([]);
+  });
+});

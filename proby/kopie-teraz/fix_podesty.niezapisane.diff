@@ -1,0 +1,282 @@
+diff --git a/packages/core/src/world/city-geo.ts b/packages/core/src/world/city-geo.ts
+index 015585267..becab2d70 100644
+--- a/packages/core/src/world/city-geo.ts
++++ b/packages/core/src/world/city-geo.ts
+@@ -43,8 +43,34 @@ export interface TerrainGrid {
+   readonly heights: readonly number[];
+   /** Breaklines the height is not interpolated across (`city-geo.ts` `brokenHeight`): the walls a terrace steps under. */
+   readonly breaks?: readonly (readonly GroundPoint[])[];
++  /** Cells with finer heights of their own (G-849), none of them crossed by a breakline. */
++  readonly fine?: FineCells;
+ }
+ 
++/**
++ * Finer heights of single cells of a grid (G-849), as the patches of block-structured mesh
++ * refinement (Berger, Oliger): a flight of steps a few metres long gets its shape and every other
++ * cell keeps its own four corners, so its heights stay the same to the bit. On an edge shared with
++ * a cell without them the points lie on the straight line between its corners: no crack there.
++ */
++export interface FineCells {
++  /** Parts a cell's side is cut into. */
++  readonly parts: number;
++  /** By `row * (cols - 1) + col`, the heights at the corners of the cell's parts, row by row, `parts + 1` a row. */
++  readonly cells: ReadonlyMap<number, readonly number[]>;
++}
++
++/** Height in a cell with finer heights, `tx`, `tz` from 0 to 1 across it: bilinear in the part the point lies in. */
++const fineHeight = (own: readonly number[], parts: number, tx: number, tz: number): number => {
++  const c = Math.min(Math.floor(tx * parts), parts - 1);
++  const r = Math.min(Math.floor(tz * parts), parts - 1);
++  const [fx, fz] = [tx * parts - c, tz * parts - r];
++  const i = r * (parts + 1) + c;
++  const top = own[i]! * (1 - fx) + own[i + 1]! * fx;
++  const bottom = own[i + parts + 1]! * (1 - fx) + own[i + parts + 2]! * fx;
++  return top * (1 - fz) + bottom * fz;
++};
++
+ /** Ground height of `grid` at (x, z); clamped to the grid's edge outside it; stepping at its breaklines. */
+ export const terrainHeightAt = (grid: TerrainGrid, x: number, z: number): number => {
+   const fx = Math.min(Math.max((x - grid.originX) / grid.cell, 0), grid.cols - 1);
+@@ -55,6 +81,8 @@ export const terrainHeightAt = (grid: TerrainGrid, x: number, z: number): number
+   const r1 = Math.min(r0 + 1, grid.rows - 1);
+   const tx = fx - c0;
+   const tz = fz - r0;
++  const own = grid.fine?.cells.get(r0 * (grid.cols - 1) + c0);
++  if (own) return fineHeight(own, grid.fine!.parts, tx, tz);
+   const h = (r: number, c: number) => grid.heights[r * grid.cols + c] ?? 0;
+   const broken = grid.breaks ? brokenHeight(grid, c0, r0, tx, tz, x, z, h) : undefined;
+   if (broken !== undefined) return broken;
+diff --git a/packages/engine/src/renderer/mapcity/ground-plan.ts b/packages/engine/src/renderer/mapcity/ground-plan.ts
+index f0d2956a5..a8fd2ff65 100644
+--- a/packages/engine/src/renderer/mapcity/ground-plan.ts
++++ b/packages/engine/src/renderer/mapcity/ground-plan.ts
+@@ -3,6 +3,7 @@ import { DRESS_FLAG, type MeshSink, type Rgba, type Vec, hexColor } from "../mes
+ import { type GroundCover, cellsUnder, cutCovers } from "./ground-cut";
+ import { type Box2, type P2, boundsOf, obbLocal, orientedBox, pointInRing, signedArea, triangulate } from "./polygon";
+ import { face, quadUv, vertex } from "./sink-ops";
++import { planFineCell } from "./terrain-fine";
+ import { type DrapeBreaks, cutAtWall, planCutCell, terrainBreaks } from "./terrain-breaks";
+ 
+ /**
+@@ -134,6 +135,10 @@ export const planTerrain = (sink: MeshSink, grid: TerrainGrid, open?: TerrainOpe
+         planCutCell(sink, [p(0, 0), p(1, 0), p(1, 1), p(0, 1)], cut, h, normal, TERRAIN, meta);
+         continue;
+       }
++      if (grid.fine?.cells.has(Math.floor(j / sub) * (grid.cols - 1) + Math.floor(i / sub))) {
++        if (i % sub === 0 && j % sub === 0) planFineCell(sink, grid, i / sub, j / sub, h, normal, TERRAIN, meta);
++        continue;
++      }
+       const a = idx[j * nx + i] as number;
+       const b = idx[j * nx + i + 1] as number;
+       const c = idx[(j + 1) * nx + i + 1] as number;
+diff --git a/packages/sim/src/content/lublin/shape.ts b/packages/sim/src/content/lublin/shape.ts
+index f60817f88..e29ecfe62 100644
+--- a/packages/sim/src/content/lublin/shape.ts
++++ b/packages/sim/src/content/lublin/shape.ts
+@@ -332,3 +332,36 @@ export const flightGrid = (g: TerrainGrid, ramps: readonly Ramp[], cell = FLIGHT
+   };
+   return ramps.some(reaches) ? refineGrid(g, cell) : g;
+ };
++
++/**
++ * The grid with finer heights (`cell`) in the cells the ramps move, and only there (G-849): each of
++ * their points shaped as `shapeGrid` shapes a grid's. A ramp stays on its band, and a cell none of
++ * whose points moved keeps the grid's surface to the bit, so what stands or drives past the band is
++ * where it was. `refineGrid` makes the whole chunk finer, and the decks and seams laid on its points
++ * then lie elsewhere along the whole of it.
++ */
++export const fineUnder = (g: TerrainGrid, ramps: readonly Ramp[], cell = STEPS_CELL): TerrainGrid => {
++  const parts = Math.max(1, Math.round(g.cell / cell));
++  const side = g.cell / parts;
++  const cells = new Map<number, readonly number[]>();
++  for (let r = 0; r + 1 < g.rows; r++) {
++    for (let c = 0; c + 1 < g.cols; c++) {
++      const box = { minX: g.originX + c * g.cell, maxX: g.originX + (c + 1) * g.cell, minZ: g.originZ + r * g.cell, maxZ: g.originZ + (r + 1) * g.cell };
++      const near = ramps.filter((q) => rampReaches(q, box));
++      if (near.length === 0) continue;
++      const own: number[] = [];
++      let moved = false;
++      for (let j = 0; j <= parts; j++) {
++        for (let i = 0; i <= parts; i++) {
++          const [x, z] = [g.originX + (c * parts + i) * side, g.originZ + (r * parts + j) * side];
++          const h = terrainHeightAt(g, x, z);
++          const y = shapeHeight(x, z, h, [], near);
++          moved ||= y !== h;
++          own.push(y);
++        }
++      }
++      if (moved) cells.set(r * (g.cols - 1) + c, own);
++    }
++  }
++  return cells.size > 0 ? { ...g, fine: { parts, cells } } : g;
++};
+diff --git a/packages/sim/src/content/lublin/terrain.ts b/packages/sim/src/content/lublin/terrain.ts
+index 9984ca946..51646f7fb 100644
+--- a/packages/sim/src/content/lublin/terrain.ts
++++ b/packages/sim/src/content/lublin/terrain.ts
+@@ -2,8 +2,9 @@ import { type BlockStyle, type TerrainGrid, type Vec3, terrainHeightAt } from "@
+ import type { StaticProp } from "../builders";
+ import { lazyArray, lazyHeight, lazyMap } from "../lazy";
+ import { breakGrid } from "./breaklines";
++import { CASTLE_RAMPS } from "./castle-stairs";
+ import { chunkTerrain } from "./chunk-terrain";
+-import { FLIGHT_CELL, type GroundRect, type Pad, type Ramp, STEPS_CELL, flightGrid, refineGrid, shapeGrid } from "./shape";
++import { FLIGHT_CELL, type GroundRect, type Pad, type Ramp, STEPS_CELL, fineUnder, flightGrid, refineGrid, shapeGrid } from "./shape";
+ import { bridgeDeckAt, deckGroundAt } from "./decks";
+ import { DIG_PADS, MAP_CHUNKS, PADS } from "./sites";
+ import { MAP_REACH } from "./map-chunks";
+@@ -73,7 +74,8 @@ const TERRAIN = chunkTerrain({ chunks: MAP_CHUNKS, laid: laidGrid, ways: (box) =
+ export const WAY_RAMPS = lazyArray(() => TERRAIN.wayRamps());
+ export const SHAPED_TERRAIN: ReadonlyMap<string, TerrainGrid> = lazyMap(
+   MAP_CHUNKS.map((c) => c.id),
+-  (id) => TERRAIN.terrainOf(id),
++  // The castle's stairs last, over the finished ground and in their own cells only (G-849).
++  (id) => fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS),
+   // A chunk's grid goes once its content is no longer held (ADR-0115 B3c8b), as `chunkTerrain`'s does.
+   true,
+ );
+diff --git a/packages/sim/src/world/gentle-ground.ts b/packages/sim/src/world/gentle-ground.ts
+index 03abc814c..827fc604f 100644
+--- a/packages/sim/src/world/gentle-ground.ts
++++ b/packages/sim/src/world/gentle-ground.ts
+@@ -12,6 +12,8 @@ const [UNKNOWN, GENTLE, NOT] = [0, 1, 2];
+ /** Do the two closed boxes share a point? */
+ const touch = (a: Rect, b: Rect): boolean => a.minX <= b.maxX && a.maxX >= b.minX && a.minZ <= b.maxZ && a.maxZ >= b.minZ;
+ 
++const within = (v: number, lo: number, hi: number): boolean => v >= lo && v <= hi;
++
+ /** Largest rise between two neighbouring grid points along x (`dc` 1) or z (`dr` 1) over cells c0..c1, r0..r1 and their far edge. */
+ const steepestEdge = (g: TerrainGrid, c0: number, c1: number, r0: number, r1: number, dc: number, dr: number): number => {
+   let m = 0;
+@@ -93,6 +95,8 @@ export class GentleBlocks {
+     const c1 = Math.min(g.cols - 2, (bx + 1) * BLOCK - 1 + ring);
+     const r0 = Math.max(0, bz * BLOCK - ring);
+     const r1 = Math.min(g.rows - 2, (bz + 1) * BLOCK - 1 + ring);
++    // A cell with finer heights may be steeper than its edges: its block is sampled.
++    if (g.fine) for (const k of g.fine.cells.keys()) if (within(k % (g.cols - 1), c0, c1) && within(Math.floor(k / (g.cols - 1)), r0, r1)) return false;
+     const slope = Math.hypot(steepestEdge(g, c0, c1, r0, r1, 1, 0), steepestEdge(g, c0, c1, r0, r1, 0, 1)) / g.cell;
+     return slope < this.maxSlope - SLACK;
+   }
+diff --git a/packages/sim/src/world/ground-max.ts b/packages/sim/src/world/ground-max.ts
+index 8f2e67166..ca87ad032 100644
+--- a/packages/sim/src/world/ground-max.ts
++++ b/packages/sim/src/world/ground-max.ts
+@@ -10,7 +10,7 @@ import type { Rect } from "../content/builders";
+  * cuts are read clipped to it: bilinear, a cell's highest over a rectangle in it lies at one of the rectangle's
+  * corners (linear along each axis), so on a slope the bound is the slope's own, not a cell's length higher (a
+  * car's floor on a 5% road read every point of it under a bound 0.25 m over its lowest corner). A cell a
+- * breakline crosses (`breakCells`) by its highest corner, as in the levels. Made on the first ask for its chunk,
++ * breakline crosses (`breakCells`) or with finer heights (`FineCells`) by its highest corner, as in the levels. Made on the first ask for its chunk,
+  * never saved: data derived from the terrain.
+  */
+ export class MaxPyramid {
+@@ -29,6 +29,7 @@ export class MaxPyramid {
+     this.broken = grid.breaks && cols > 1 && rows > 1 ? breakCells(grid) : null;
+     const base = new Float64Array(w * d);
+     for (let r = 0; r < d; r++) for (let c = 0; c < w; c++) base[r * w + c] = Math.max(at(r, c), at(r, c + 1), at(r + 1, c), at(r + 1, c + 1));
++    for (const [k, own] of grid.fine?.cells ?? []) base[k] = Math.max(...own);
+     this.push(base, w, d);
+     while (this.widths.at(-1)! > 1 || this.heights.at(-1)! > 1) {
+       const [pw, pd, prev] = [this.widths.at(-1)!, this.heights.at(-1)!, this.levels.at(-1)!];
+@@ -76,7 +77,7 @@ export class MaxPyramid {
+   /** The highest terrain of cell (`c`, `r`) over the box: bilinear, at a corner of the box clipped to the cell. */
+   private clipped(c: number, r: number, box: Rect): number {
+     const w = this.widths[0]!;
+-    if (this.broken?.has(r * w + c)) return this.levels[0]![r * w + c]!;
++    if (this.broken?.has(r * w + c) || this.grid.fine?.cells.has(r * w + c)) return this.levels[0]![r * w + c]!;
+     const g = this.grid;
+     const [xa, za] = [g.originX + c * g.cell, g.originZ + r * g.cell];
+     // Off the grid's edge the terrain is its edge's (clamped): the box clipped to the cell reads it there.
+diff --git a/packages/sim/src/world/ground-plan.ts b/packages/sim/src/world/ground-plan.ts
+index fb2d22dc1..26221ed13 100644
+--- a/packages/sim/src/world/ground-plan.ts
++++ b/packages/sim/src/world/ground-plan.ts
+@@ -52,8 +52,8 @@ export const planOf = (chunks: readonly GroundChunk[]): GroundPlan => {
+   });
+   return {
+     hasTerrain: grids.length > 0,
+-    maxHeight: grids.reduce((m, g) => g.heights.reduce((a, h) => Math.max(a, h), m), 0),
+-    rayStep: grids.reduce((s, g) => Math.min(s, g.cell / 2), 1),
++    maxHeight: grids.reduce((m, g) => [g.heights, ...(g.fine?.cells.values() ?? [])].reduce((n, hs) => hs.reduce((a, h) => Math.max(a, h), n), m), 0),
++    rayStep: grids.reduce((s, g) => Math.min(s, g.cell / (g.fine?.parts ?? 1) / 2), 1),
+     decks,
+   };
+ };
+diff --git a/packages/sim/src/world/ground-ray.ts b/packages/sim/src/world/ground-ray.ts
+index 57cc44246..2dd389deb 100644
+--- a/packages/sim/src/world/ground-ray.ts
++++ b/packages/sim/src/world/ground-ray.ts
+@@ -1,4 +1,4 @@
+-import type { Vec3 } from "@seki/core";
++import type { TerrainGrid, Vec3 } from "@seki/core";
+ import type { Rect } from "../content/builders";
+ 
+ /**
+@@ -52,6 +52,16 @@ export const nextLine = (f: number, df: number, last: number): number => {
+   return (Math.max(target, 0) - f) / df;
+ };
+ 
++/** A ray on a line between two cells is asked this far on (m) which of them it goes into. */
++const INTO = 1e-6;
++
++/** Ray distance from (x, z) to the next line of the grid, or of the parts of a cell with finer heights: up to it the terrain is one quadratic. */
++export const nextGridLine = (g: TerrainGrid, x: number, z: number, dir: Vec3): number => {
++  const [fx, fz] = [(x - g.originX) / g.cell, (z - g.originZ) / g.cell];
++  const parts = g.fine?.cells.has(Math.floor(fz + (dir.z * INTO) / g.cell) * (g.cols - 1) + Math.floor(fx + (dir.x * INTO) / g.cell)) ? g.fine.parts : 1;
++  return Math.min(nextLine(fx * parts, (dir.x / g.cell) * parts, (g.cols - 1) * parts), nextLine(fz * parts, (dir.z / g.cell) * parts, (g.rows - 1) * parts));
++};
++
+ /**
+  * First u in [0, 1] where the quadratic through (0, f0), (½, fm), (1, f1) goes below zero, or
+  * null. Inside one grid cell the ray's height above the terrain is exactly such a quadratic.
+diff --git a/packages/sim/src/world/ground.ts b/packages/sim/src/world/ground.ts
+index cec9e9c75..7f7d4a832 100644
+--- a/packages/sim/src/world/ground.ts
++++ b/packages/sim/src/world/ground.ts
+@@ -7,7 +7,7 @@ import { type GroundDeck, deckCeiling, flightGradientAt, groundOver, onFlight }
+ import { GentleBlocks } from "./gentle-ground";
+ import { GroundBound } from "./ground-bound";
+ import { type GroundChunk, GroundChunks, type GroundPlan, planOf } from "./ground-plan";
+-import { firstBelow, inside, nextLine, rectEntry, rectExit } from "./ground-ray";
++import { firstBelow, inside, nextGridLine, rectEntry, rectExit } from "./ground-ray";
+ import { type GroundVault, VaultIndex } from "./vault";
+ 
+ export type { GroundChunk, GroundPlan } from "./ground-plan";
+@@ -340,9 +340,7 @@ export class GroundField {
+         t = Math.min(maxDist, t + out + 1e-6);
+         continue;
+       }
+-      const fx = (x - grid.originX) / grid.cell;
+-      const fz = (z - grid.originZ) / grid.cell;
+-      const step = Math.min(out, nextLine(fx, dir.x / grid.cell, grid.cols - 1), nextLine(fz, dir.z / grid.cell, grid.rows - 1));
++      const step = Math.min(out, nextGridLine(grid, x, z, dir));
+       const end = Math.min(maxDist, t + Math.max(step, 1e-6));
+       const hit = firstBelow(this.clearance(origin, dir, t, grid), this.clearance(origin, dir, (t + end) / 2, grid), this.clearance(origin, dir, end, grid));
+       if (hit === null) {
+diff --git a/packages/sim/test/flight-ramps.test.ts b/packages/sim/test/flight-ramps.test.ts
+index 41573f979..be5fb6a1e 100644
+--- a/packages/sim/test/flight-ramps.test.ts
++++ b/packages/sim/test/flight-ramps.test.ts
+@@ -1,6 +1,7 @@
+ import { describe, expect, it } from "vitest";
+ import { terrainHeightAt } from "@seki/core";
+-import { FLIGHT_CELL, STEPS_CELL, STEP_RISE, flightGrid, flightRamps, flightRampsOf, refineGrid, shapeGrid } from "../src/content/lublin/shape";
++import { FLIGHT_CELL, STEPS_CELL, STEP_RISE, fineUnder, flightGrid, flightRamps, flightRampsOf, refineGrid, shapeGrid } from "../src/content/lublin/shape";
++import { CASTLE_RAMPS } from "../src/content/lublin/castle-stairs";
+ import { underDecks } from "../src/content/lublin/abutments";
+ import { breakGrid, nearBreakline } from "../src/content/lublin/breaklines";
+ import { inBuilding } from "../src/content/lublin/places";
+@@ -154,9 +155,11 @@ describe("flights' ramps in the city (G-236)", () => {
+     expect(worst).toBeLessThan(1e-6);
+   });
+ 
+-  it("are the city's terrain with the walls' steps (T-351), the steep ways (G-755) and the ground kept under the bridges' decks after them (G-736), the seams stitched last (G-748)", () => {
++  it("are the city's terrain with the walls' steps (T-351), the steep ways (G-755) and the ground kept under the bridges' decks after them (G-736), the seams stitched last (G-748), and the castle's stairs over them in cells of their own (G-849)", () => {
+     const ways = new Map([...BROKEN].map(([id, g]) => [id, shapeWays(flightGrid(g, waySegments(WAY_RAMPS)), WAY_RAMPS)]));
+-    expect(new Map(SHAPED_TERRAIN)).toEqual(stitchSeams(MAP_CHUNKS, underDecks(MAP_CHUNKS, ways)));
++    const stitched = stitchSeams(MAP_CHUNKS, underDecks(MAP_CHUNKS, ways));
++    expect(new Map([...SHAPED_TERRAIN].map(([id, g]) => [id, g.heights]))).toEqual(new Map([...stitched].map(([id, g]) => [id, g.heights])));
++    expect(new Map(SHAPED_TERRAIN)).toEqual(new Map([...stitched].map(([id, g]) => [id, fineUnder(g, CASTLE_RAMPS)])));
+   });
+ 
+   it("refines a grid by a whole factor without moving its surface", () => {

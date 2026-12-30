@@ -1,4 +1,5 @@
 - test/luki-po-pelnej-mocy: 5c22feed99b3319fd211407dfb1b7ec588da9ee6, worktree luki, odtworzenie: git fetch <plik> test/luki-po-pelnej-mocy:test/luki-po-pelnej-mocy
+- fix/podesty: 4ac54e2cf940e9092762221432dc975f0b2df826, worktree podesty, odtworzenie: git fetch <plik> fix/podesty:fix/podesty
 - fix/schody-jasne: 4ac54e2cf940e9092762221432dc975f0b2df826, worktree schody, odtworzenie: git fetch <plik> fix/schody-jasne:fix/schody-jasne
 - feat/adr0132-e8s-seki: 1dc8749d4753a336b69f8783f732dc68d2e5ab70, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
-- feat/adr0143-p3a3-zdobienia: 7fc500e07253d08d4efb20c88e193222c752ec0c, worktree zdobienia, odtworzenie: git fetch <plik> feat/adr0143-p3a3-zdobienia:feat/adr0143-p3a3-zdobienia
+- feat/adr0143-p3a3-zdobienia: 217e7c36a1ef6f88aee0f37eebbf478662e5c53e, worktree zdobienia, odtworzenie: git fetch <plik> feat/adr0143-p3a3-zdobienia:feat/adr0143-p3a3-zdobienia
