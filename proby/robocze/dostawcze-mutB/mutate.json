@@ -1,0 +1,1234 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/dostawcze-mutB.json",
+ "ref": "HEAD",
+ "sha": "64be896bc6ed4d0f85e22d2517708e376ae7df85",
+ "baseline": {
+  "files": 3,
+  "tests": 134,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "dostawy po osi, linia niepodłączona",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: -1_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "3d657ce961a4a01d"
+  },
+  {
+   "name": "DELIVERY_SPEED ×3",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "8a477fe6d3f3361f",
+   "auto": {
+    "constant": "DELIVERY_SPEED",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "PATIENT ×3",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: 1_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "6c7ecb3bdcb3cdaf",
+   "auto": {
+    "constant": "PATIENT",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "ROUNDS ×3",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "c7888f5bab878a7e",
+   "auto": {
+    "constant": "ROUNDS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "traffic-net.ts:270 argument",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "20abbef4d0d7754e"
+  },
+  {
+   "name": "traffic-net.ts:498 argument",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 0,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > (file): No way south from Bajkowskiego by the deptak"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "afd10124725022c3"
+  },
+  {
+   "name": "van-line.ts:60 argument",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "12957ae179d0a4b3"
+  },
+  {
+   "name": "van-room.ts:74 warunek",
+   "file": "packages/sim/src/content/van-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "5c5d1f3e7253f09b"
+  },
+  {
+   "name": "VAN_STEER ×0,5",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: -1_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "489924321e8a91f7",
+   "auto": {
+    "constant": "VAN_STEER",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "SPENT ×0,5",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: 2_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "93d9ab272f00b258",
+   "auto": {
+    "constant": "SPENT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "barrier-room.ts:341 warunek",
+   "file": "packages/sim/src/content/barrier-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 124,
+    "failedFiles": [
+     "packages/sim/test/baked-terrain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/baked-terrain.test.ts > where the game cuts the map's barriers, baked (ADR-0115 B3c6d1e step 4) is the table the content round the barriers gives: AssertionError: the barriers' cuts and the table differ: `pnpm map:bake` writes the table again: expected '// Generated by `pnpm map:bake` (pack…' to be '// Generated by `pnpm map:bake` (pack…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/sim/test/baked-terrain.test.ts",
+    "packages/sim/test/barriers.test.ts"
+   ],
+   "key": "90b161a02948ebb7"
+  },
+  {
+   "name": "traffic-net.ts:423 warunek",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: -1_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 76,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "2e4702688799bc15"
+  },
+  {
+   "name": "van-room.ts:42 argument",
+   "file": "packages/sim/src/content/van-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: -1_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "f60086be5de8ecf0"
+  },
+  {
+   "name": "van-room.ts:78 warunek",
+   "file": "packages/sim/src/content/van-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: -1_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "51dff81bf3c51433"
+  },
+  {
+   "name": "VAN_STEER ×3",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: -1_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "6e0eeab6222b6b02",
+   "auto": {
+    "constant": "VAN_STEER",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "STEEP ×3",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: 1_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "265e85ce2d341859",
+   "auto": {
+    "constant": "STEEP",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "TURN ×3",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: -1_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "5d0302897a69f7bb",
+   "auto": {
+    "constant": "TURN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "FLAT ×3",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: -1_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "05bce614ea4904b8",
+   "auto": {
+    "constant": "FLAT",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "barrier-room.ts:341 argument",
+   "file": "packages/sim/src/content/barrier-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 124,
+    "failedFiles": [
+     "packages/sim/test/barriers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/barriers.test.ts > the map's barriers in the game (ADR-0077 point 4) leaves no piece where the game needs the way clear: AssertionError: wall at -71.9, -189.5: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/baked-terrain.test.ts",
+    "packages/sim/test/barriers.test.ts"
+   ],
+   "key": "8f992c166ecb08f9"
+  },
+  {
+   "name": "van-room.ts:71 argument",
+   "file": "packages/sim/src/content/van-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: -1_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "215556d3e0f86111"
+  },
+  {
+   "name": "van-room.ts:79 warunek",
+   "file": "packages/sim/src/content/van-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "68580b72449b0e92"
+  },
+  {
+   "name": "LINE_MARGIN ×0,5",
+   "file": "packages/sim/src/content/barrier-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 124,
+    "failedFiles": [
+     "packages/sim/test/baked-terrain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/baked-terrain.test.ts > where the game cuts the map's barriers, baked (ADR-0115 B3c6d1e step 4) is the table the content round the barriers gives: AssertionError: the barriers' cuts and the table differ: `pnpm map:bake` writes the table again: expected '// Generated by `pnpm map:bake` (pack…' to be '// Generated by `pnpm map:bake` (pack…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/sim/test/baked-terrain.test.ts",
+    "packages/sim/test/barriers.test.ts"
+   ],
+   "key": "7d68d61124afa3ec",
+   "auto": {
+    "constant": "LINE_MARGIN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "DELIVERY_SPEED ×0,5",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "54aff85a8955e756",
+   "auto": {
+    "constant": "DELIVERY_SPEED",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "VAN_RADIUS ×0,5",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: -1_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "097a3e54e5535aa6",
+   "auto": {
+    "constant": "VAN_RADIUS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "PATIENT ×0,5",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: 1_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "82efd6783c7ce1e6",
+   "auto": {
+    "constant": "PATIENT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "ROUNDS ×0,5",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "6e2c834763a8b5fc",
+   "auto": {
+    "constant": "ROUNDS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "SHORT ×0,5",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: 2_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "9e2e036ef82210a8",
+   "auto": {
+    "constant": "SHORT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "traffic-net.ts:270 warunek",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: -1_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "14d692b6c2031edc"
+  },
+  {
+   "name": "van-line.ts:78 warunek",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "9ab2ad074cf8dda4"
+  },
+  {
+   "name": "van-room.ts:57 warunek",
+   "file": "packages/sim/src/content/van-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "7a0e6fa6c4b749e0"
+  },
+  {
+   "name": "van-room.ts:72 argument",
+   "file": "packages/sim/src/content/van-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: 2_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "9e820b05fec1bad1"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ocalałe",
+  "mutacje": [
+   {
+    "nazwa": "dostawy po osi, linia niepodłączona",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "deadEndsOf(c, k)).map(onTheMap).flatMap(vanWay)",
+    "zamiana": "deadEndsOf(c, k)).map(onTheMap)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "DELIVERY_SPEED ×3",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "const DELIVERY_SPEED = 3.5;",
+    "zamiana": "const DELIVERY_SPEED = 10.5;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "auto": {
+     "constant": "DELIVERY_SPEED",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "PATIENT ×3",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const PATIENT = 5;",
+    "zamiana": "const PATIENT = 15;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "auto": {
+     "constant": "PATIENT",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "ROUNDS ×3",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const ROUNDS = 25;",
+    "zamiana": "const ROUNDS = 75;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "auto": {
+     "constant": "ROUNDS",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "traffic-net.ts:270 argument",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "    return len >= 80 ? [routeOf(`${id}:d`, c.name, \"deliveries\", [...c.points], DELIVERY_SPEED, 1)] : [];",
+    "zamiana": "    return len >= 80 ? [routeOf(`${id}:d`, c.name, \"deliveries\", [...c.points], 0, 1)] : [];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/traffic-net.ts:270 DELIVERY_SPEED → 0",
+     "symbol": "lanesOf"
+    }
+   },
+   {
+    "nazwa": "traffic-net.ts:498 argument",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "export const trafficLanes = lazy((): readonly TrafficRoute[] => turnRound(onOwnSides(ROAD_CHAINS.flatMap((c, k) => clearOfBlocks(lanesOf(c, ROAD_CHAINS), deadEndsOf(c, k)).map(onTheMap).flatMap(vanWay)))));",
+    "zamiana": "export const trafficLanes = lazy((): readonly TrafficRoute[] => turnRound(onOwnSides(ROAD_CHAINS.flatMap((c, k) => clearOfBlocks(lanesOf(c, ROAD_CHAINS), deadEndsOf(c, 0)).map(onTheMap).flatMap(vanWay)))));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/traffic-net.ts:498 k → 0",
+     "symbol": "trafficLanes"
+    }
+   },
+   {
+    "nazwa": "van-line.ts:60 argument",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const lengthOf = (pts: readonly Pt[]): number => pts.reduce((l, p, i) => (i === 0 ? 0 : l + Math.hypot(p[0] - pts[i - 1]![0], p[1] - pts[i - 1]![1])), 0);",
+    "zamiana": "const lengthOf = (pts: readonly Pt[]): number => pts.reduce((l, p, i) => (i === 0 ? 0 : l + Math.hypot(p[0] - pts[i - 1]![0], p[1] - pts[i - 1]![1])), 1);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/van-line.ts:60 0 → 1",
+     "symbol": "lengthOf"
+    }
+   },
+   {
+    "nazwa": "van-room.ts:74 warunek",
+    "plik": "packages/sim/src/content/van-room.ts",
+    "tekst": "o.some((p) => p[0] > box.minX - REACH && p[0] < box.maxX + REACH)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/van-room.ts:74 o.some((p) => p[0] > box.minX - REACH && p[0] < box.maxX + REACH) → true",
+     "symbol": "vanOutlines"
+    }
+   },
+   {
+    "nazwa": "VAN_STEER ×0,5",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const VAN_STEER = 0.05;",
+    "zamiana": "const VAN_STEER = 0.025;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "auto": {
+     "constant": "VAN_STEER",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "SPENT ×0,5",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const SPENT = 0.01;",
+    "zamiana": "const SPENT = 0.005;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "auto": {
+     "constant": "SPENT",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "barrier-room.ts:341 warunek",
+    "plik": "packages/sim/src/content/barrier-room.ts",
+    "tekst": "nearCarLane(x, z, half)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/baked-terrain.test.ts",
+     "packages/sim/test/barriers.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/barrier-room.ts:341 nearCarLane(x, z, half) → false",
+     "symbol": "barrierBlocked"
+    }
+   },
+   {
+    "nazwa": "traffic-net.ts:423 warunek",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "p.route.use === \"deliveries\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/traffic-net.ts:423 p.route.use === \"deliveries\" → true",
+     "symbol": "vanWay"
+    }
+   },
+   {
+    "nazwa": "van-room.ts:42 argument",
+    "plik": "packages/sim/src/content/van-room.ts",
+    "tekst": "item.variant",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/van-room.ts:42 item.variant → 0",
+     "symbol": "softOutlines"
+    }
+   },
+   {
+    "nazwa": "van-room.ts:78 warunek",
+    "plik": "packages/sim/src/content/van-room.ts",
+    "tekst": "!near(o)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/van-room.ts:78 !near(o) → true",
+     "symbol": "vanOutlines"
+    }
+   },
+   {
+    "nazwa": "VAN_STEER ×3",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const VAN_STEER = 0.05;",
+    "zamiana": "const VAN_STEER = 0.15;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "auto": {
+     "constant": "VAN_STEER",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "STEEP ×3",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const STEEP = 6;",
+    "zamiana": "const STEEP = 18;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "auto": {
+     "constant": "STEEP",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "TURN ×3",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const TURN = 0.01;",
+    "zamiana": "const TURN = 0.03;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "auto": {
+     "constant": "TURN",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "FLAT ×3",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const FLAT = 0.0003;",
+    "zamiana": "const FLAT = 0.0009;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "auto": {
+     "constant": "FLAT",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "barrier-room.ts:341 argument",
+    "plik": "packages/sim/src/content/barrier-room.ts",
+    "tekst": "  nearCarLane(x, z, half) ||",
+    "zamiana": "  nearCarLane(0, z, half) ||",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/baked-terrain.test.ts",
+     "packages/sim/test/barriers.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/barrier-room.ts:341 x → 0",
+     "symbol": "barrierBlocked"
+    }
+   },
+   {
+    "nazwa": "van-room.ts:71 argument",
+    "plik": "packages/sim/src/content/van-room.ts",
+    "tekst": "  const pieces = streetPropsNear(box, REACH);",
+    "zamiana": "  const pieces = streetPropsNear(box, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/van-room.ts:71 REACH → 0",
+     "symbol": "vanOutlines"
+    }
+   },
+   {
+    "nazwa": "van-room.ts:79 warunek",
+    "plik": "packages/sim/src/content/van-room.ts",
+    "tekst": "projectOn(axis, c[0], c[1]).d < projectOn(axis, b[0], b[1]).d",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/van-room.ts:79 projectOn(axis, c[0], c[1]).d < projectOn(axis, b[0], b[1]).d → true",
+     "symbol": "vanOutlines"
+    }
+   },
+   {
+    "nazwa": "LINE_MARGIN ×0,5",
+    "plik": "packages/sim/src/content/barrier-room.ts",
+    "tekst": "const LINE_MARGIN = 0.04;",
+    "zamiana": "const LINE_MARGIN = 0.02;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/baked-terrain.test.ts",
+     "packages/sim/test/barriers.test.ts"
+    ],
+    "auto": {
+     "constant": "LINE_MARGIN",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "DELIVERY_SPEED ×0,5",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "const DELIVERY_SPEED = 3.5;",
+    "zamiana": "const DELIVERY_SPEED = 1.75;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "auto": {
+     "constant": "DELIVERY_SPEED",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "VAN_RADIUS ×0,5",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const VAN_RADIUS = 6;",
+    "zamiana": "const VAN_RADIUS = 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "auto": {
+     "constant": "VAN_RADIUS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "PATIENT ×0,5",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const PATIENT = 5;",
+    "zamiana": "const PATIENT = 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "auto": {
+     "constant": "PATIENT",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "ROUNDS ×0,5",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const ROUNDS = 25;",
+    "zamiana": "const ROUNDS = 13;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "auto": {
+     "constant": "ROUNDS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "SHORT ×0,5",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "const SHORT = 3;",
+    "zamiana": "const SHORT = 2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "auto": {
+     "constant": "SHORT",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "traffic-net.ts:270 warunek",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "len >= 80",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/traffic-net.ts:270 len >= 80 → true",
+     "symbol": "lanesOf"
+    }
+   },
+   {
+    "nazwa": "van-line.ts:78 warunek",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "n > 2",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/van-line.ts:78 n > 2 → true",
+     "symbol": "frameOf"
+    }
+   },
+   {
+    "nazwa": "van-room.ts:57 warunek",
+    "plik": "packages/sim/src/content/van-room.ts",
+    "tekst": "len > 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/van-room.ts:57 len > 0 → true",
+     "symbol": "barrierOutlines"
+    }
+   },
+   {
+    "nazwa": "van-room.ts:72 argument",
+    "plik": "packages/sim/src/content/van-room.ts",
+    "tekst": "  const chunks = MAP_REACH.near(box, REACH);",
+    "zamiana": "  const chunks = MAP_REACH.near(box, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/van-room.ts:72 REACH → 0",
+     "symbol": "vanOutlines"
+    }
+   }
+  ]
+ }
+}

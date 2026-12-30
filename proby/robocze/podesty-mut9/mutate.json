@@ -1,0 +1,224 @@
+{
+ "spec": null,
+ "ref": "HEAD",
+ "sha": "c99b3e206136565b6a387437127dc25e9e4b4455",
+ "baseline": {
+  "files": 2,
+  "tests": 431,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "shape.ts:360 wywołanie",
+   "file": "packages/sim/src/content/lublin/shape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) has its landing square level across the stairs, x 770..776.4: AssertionError: 770.0 -4.5: expected NaN to be less than 0.08",
+     "packages/engine/test/steps-norm.test.ts > (file): Cannot destructure property 'n' of '(intermediate value)(intermediate value)(intermediate value)' as it is undefined."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 123,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "d67ecd42248b6b07"
+  },
+  {
+   "name": "shape.ts:360 argument",
+   "file": "packages/sim/src/content/lublin/shape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 431,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) has its landing square level across the stairs, x 770..776.4: AssertionError: 770.0 -4.5: expected 18.66 to be less than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 127,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "2602218505b76962"
+  },
+  {
+   "name": "shape.ts:363 warunek",
+   "file": "packages/sim/src/content/lublin/shape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 431,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) moves the ground on the stairs' band and a cell round it, and nowhere else on the map, to the bit: AssertionError: expected 97 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 117,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "d1df690bab4d212c"
+  },
+  {
+   "name": "shape.ts:363 argument",
+   "file": "packages/sim/src/content/lublin/shape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 431,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) has its landing square level across the stairs, x 770..776.4: AssertionError: 770.0 -4.5: expected 0.23999999999999844 to be less than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 105,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "2e95639035ed63bc"
+  },
+  {
+   "name": "shape.ts:366 warunek",
+   "file": "packages/sim/src/content/lublin/shape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 431,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) moves the ground on the stairs' band and a cell round it, and nowhere else on the map, to the bit: AssertionError: expected [ 'krakowskie-0-0', …(42) ] to deeply equal [ 'podzamcze-1-0' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 94,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "5d502ff307ba416b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "",
+  "mutacje": [
+   {
+    "nazwa": "shape.ts:360 wywołanie",
+    "plik": "packages/sim/src/content/lublin/shape.ts",
+    "tekst": "own.push(y);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/shape.ts:360 own.push(y); → (usunięte)",
+     "symbol": "fineUnder"
+    }
+   },
+   {
+    "nazwa": "shape.ts:360 argument",
+    "plik": "packages/sim/src/content/lublin/shape.ts",
+    "tekst": "          own.push(y);",
+    "zamiana": "          own.push(0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/shape.ts:360 y → 0",
+     "symbol": "fineUnder"
+    }
+   },
+   {
+    "nazwa": "shape.ts:363 warunek",
+    "plik": "packages/sim/src/content/lublin/shape.ts",
+    "tekst": "      if (moved) cells.set(r * (g.cols - 1) + c, own);",
+    "zamiana": "      if (true) cells.set(r * (g.cols - 1) + c, own);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/shape.ts:363 moved → true",
+     "symbol": "fineUnder"
+    }
+   },
+   {
+    "nazwa": "shape.ts:363 argument",
+    "plik": "packages/sim/src/content/lublin/shape.ts",
+    "tekst": "r * (g.cols - 1) + c",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/shape.ts:363 r * (g.cols - 1) + c → 0",
+     "symbol": "fineUnder"
+    }
+   },
+   {
+    "nazwa": "shape.ts:366 warunek",
+    "plik": "packages/sim/src/content/lublin/shape.ts",
+    "tekst": "cells.size > 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/shape.ts:366 cells.size > 0 → true",
+     "symbol": "fineUnder"
+    }
+   }
+  ]
+ }
+}
