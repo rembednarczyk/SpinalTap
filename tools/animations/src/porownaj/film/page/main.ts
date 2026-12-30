@@ -4,7 +4,7 @@
  */
 import * as THREE from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
-import type { EntityId, Transform } from "../../../../../../packages/core/src/index.ts";
+import type { EntityId, Transform, ViewDescriptor } from "../../../../../../packages/core/src/index.ts";
 import { Quaternion } from "../../../../../../packages/engine/src/babylon.ts";
 import { BabylonRenderer, Stage } from "../../../../../../packages/engine/src/index.ts";
 import { setWeaponDrawn } from "../../../../../../packages/engine/src/renderer/character-animation.ts";
@@ -31,14 +31,18 @@ const patiently = async (what: string, ready: () => boolean): Promise<void> => {
   }
 };
 
-const game = async (heroine: { readonly url: string }) => {
+/** Whom a shot is of, as the game has them come. */
+const viewOf = (who?: string): ViewDescriptor =>
+  (!who ? { kind: "heroine" } : who === "ganger" || who === "corpo" ? { kind: "enemy", preset: who, look: 5 } : who.startsWith("look") ? { kind: "npc", preset: "civilian", look: Number(who.slice(4)), body: Number(who.slice(4)) % 2 ? "man" : "woman" } : { kind: "npc", preset: "civilian", cast: who }) as ViewDescriptor;
+
+const game = async (models: object) => {
   const stage = new Stage(canvas, { reference: false, quality: (params.get("quality") ?? "high") as "high" });
   const renderer = new BabylonRenderer(stage, { world: [], farCity: false, fogScale: 0.35, cityKit: null, cityProps: null, detailTextures: null, fullMotion: params.get("ruch") !== "dawny" });
   for (const m of renderer.farCity.meshes) m.setEnabled(false);
   renderer.setWeather({ id: "clear", rain: 0, wetness: 0, cloud: 0.4, fog: 0, smog: 0 });
   renderer.loading.stepped = true;
   renderer.spawn(900, { kind: "block", size: { x: 80, y: 0.2, z: 80 }, material: "asphalt" }, { position: { x: 0, y: -0.1, z: 0 }, yaw: 0, pitch: 0, speed: 0 });
-  renderer.loading.setCharacterModels({ heroine } as never);
+  renderer.loading.setCharacterModels(models as never);
   stage.engine.setSize(SIZE.width, SIZE.height);
   renderer.playEffect({ kind: "time-of-day", daylight: 1, hour: 13 });
   const rigOf = (id: number): CharacterRig => (renderer as unknown as { characters: { rigOf(id: EntityId): CharacterRig } }).characters.rigOf(id as EntityId);
@@ -51,7 +55,7 @@ const game = async (heroine: { readonly url: string }) => {
     random = 1;
     let z = -(take.before + shot.from) * (take.doing(-1).speed ?? 0);
     const at = (t: number): Transform => ({ position: { x: 0, y: 0, z }, yaw: 0, pitch: 0, speed: 0, ...take.doing(t, rigOf(id)) }) as Transform;
-    renderer.spawn(id, { kind: "heroine" }, at(-take.before));
+    renderer.spawn(id, viewOf(shot.who), at(-take.before));
     renderer.setAppearance(id, take.fists ? FISTS : UNARMED);
     await patiently("model", () => renderer.stats.modelsLoading === 0);
     const rig = rigOf(id);
@@ -83,7 +87,7 @@ const game = async (heroine: { readonly url: string }) => {
       stage.scene.render();
       pictures.push(canvas.toDataURL("image/jpeg", 0.92));
       const s = take.source(t, rig);
-      if (!s) {
+      if (!s || shot.who) {
         marks.push(null);
         continue;
       }

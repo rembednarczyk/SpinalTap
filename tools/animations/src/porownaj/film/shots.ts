@@ -2,6 +2,8 @@
 export type Place = readonly [number, number, number];
 export interface Shot {
   readonly take: string;
+  /** Whose: a name of the cast, `ganger`, `corpo` or a passer-by's look (`look5`); the heroine's when not told. */
+  readonly who?: string;
   readonly name: string;
   /** Seconds of the take. */
   readonly from: number;
@@ -31,6 +33,25 @@ export const SHOTS: readonly Shot[] = [
   { take: "cios-bieg", name: "cios w biegu", from: -0.2, seconds: 1, slow: 2, camera: SIDE },
   { take: "bieg-postoj-bieg", name: "bieg, postój, bieg", from: -0.3, seconds: 2.4, slow: 1, camera: SIDE },
 ];
+/** The film of the grown cast (`--obsada`, two columns): a few of each kind, what each does in the game. */
+const of = (who: string, name: string, takes: readonly (readonly [string, string, number, number, Shot["camera"]])[]): Shot[] => takes.map(([take, what, seconds, slow, camera]) => ({ take, who, name: `${name}, ${what}`, from: take === "wstawanie-powalony" ? 1.6 : 0, seconds, slow, camera }));
+const WALK = ["chod", "chód z boku", 1.1, 1, SIDE] as const;
+const WALK_BACK = ["chod", "chód z tyłu", 1.1, 1, BACK] as const;
+const RUN = ["bieg", "bieg z boku", 0.75, 1, SIDE] as const;
+const RUN_BACK = ["bieg", "bieg z tyłu", 0.75, 1, BACK] as const;
+const ROLL = ["przewrot", "przewrót", 0.9, 1.5, whole([3.6, 1.1, 0], [0, 0.6, 0])] as const;
+const GETS_UP = ["wstawanie-powalony", "wstawanie", 2.6, 1, whole([3.2, 1.2, -1.4], [0, 0.55, -0.4])] as const;
+export const CAST_SHOTS: readonly Shot[] = [
+  ...of("kaito", "Kaito", [WALK, WALK_BACK, RUN, GETS_UP]),
+  ...of("mori", "Mori", [WALK, WALK_BACK, RUN]),
+  ...of("ume", "Ume", [WALK, WALK_BACK, RUN]),
+  ...of("mei", "Mei", [WALK, RUN_BACK]),
+  ...of("look1", "przechodzień", [WALK, RUN]),
+  ...of("look2", "przechodząca", [WALK, RUN_BACK]),
+  ...of("ganger", "ganger", [WALK, RUN, ROLL, GETS_UP]),
+  ...of("corpo", "policjant", [WALK, RUN_BACK, GETS_UP]),
+];
+
 /** The first of the shots with no clip to stand beside: from one movement into another. */
 export const GOING = 11;
 export const picturesOf = (s: Shot): number => Math.round(s.seconds * 30 * s.slow);
