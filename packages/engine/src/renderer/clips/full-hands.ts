@@ -79,13 +79,13 @@ export interface Leaning {
   wound: number | null;
 }
 
-/** A free arm is no nearer than these to the line of a thigh it rests on and of the belly over the hips, which goes so far up (m): the two are so thick there, trousers and sleeve. */
-const [REST, BELLY, WAIST] = [0.13, 0.17, 0.22];
+/** A free arm is no nearer than these to the lines of a thigh and a shin it rests on and of the belly over the hips, which goes so far up (m): the two are so thick there, trousers and sleeve. */
+const [REST, SHIN, BELLY, WAIST] = [0.13, 0.12, 0.17, 0.22];
 /** How often the push is gone over, and how far the palm's end is from the wrist (m). */
 const [GOES, PALM] = [5, 0.09];
 /** Takes a free forearm that lies in a thigh off it, the arm turning about its shoulder: sitting up, the clip leans it on a thinner leg. */
-export const offThigh = (rig: CharacterRig, { side, chest, upperTurn, foreTurn, shoulder, elbow, wrist }: Hand, { hips, hip, knee }: Seat, up: Vector3, shows: number): void => {
-  const lines = [[hip, knee.subtract(hip), REST], [hips, up.scale(WAIST), BELLY]] as const;
+export const offThigh = (rig: CharacterRig, { side, chest, upperTurn, foreTurn, shoulder, elbow, wrist }: Hand, { hips, hip, knee }: Seat, ankle: Vector3, up: Vector3, shows: number): void => {
+  const lines = [[hip, knee.subtract(hip), REST], [knee, ankle.subtract(knee), SHIN], [hips, up.scale(WAIST), BELLY]] as const;
   const palm = by(DOWN, foreTurn.multiply(rotationOf(side === 0 ? rig.wristL : rig.wristR))).scaleInPlace(PALM);
   const spots = [elbow, Vector3.Center(elbow, wrist), wrist, wrist.add(palm)].map((p) => p.clone());
   const turned = new Quaternion();

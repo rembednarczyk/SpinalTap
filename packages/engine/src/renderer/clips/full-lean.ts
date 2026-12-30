@@ -2,7 +2,7 @@ import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { layFingers } from "../finger-pose";
 import { type FullBody, fullBodyOf, hipJoint, shoulderJoint } from "./full-body";
-import { fullFeet, headOffGround, kneeOf, rollOnGround, sinkHips } from "./full-feet";
+import { ankleOf, fullFeet, headOffGround, kneeOf, rollOnGround, sinkHips } from "./full-feet";
 import { type Hand, HEEL, HIGH, type Leaning, by, flatOf, handAt, layHand, offThigh, shortOf, smooth, stepHand } from "./full-hands";
 import { EXTRA, type FullShown, fullShown } from "./full-pose";
 import { rotationOf } from "./pose-lay";
@@ -188,7 +188,7 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
   for (const side of SIDES) {
     const hip = by(hipJoint(rig, body, side), rotationOf(rig.body)).addInPlace(rig.body.position);
     layHand(rig, handAt(rig, side, shoulderJoint(rig, body, side)), arms[side], { hips, hip, knee: kneeOf(rig, body, side) }, ROUND * dt);
-    if (rig.fullClears && arms[side].k <= 0 && (rig.roll !== null || rig.knockedAt !== undefined || getsUp(rig))) offThigh(rig, handAt(rig, side, shoulderJoint(rig, body, side)), { hips, hip, knee: kneeOf(rig, body, side) }, Vector3.Up().applyRotationQuaternion(rotationOf(rig.body).multiply(shown.turns[0]!)), shows);
+    if (rig.fullClears && arms[side].k <= 0 && (rig.roll !== null || rig.knockedAt !== undefined || getsUp(rig))) offThigh(rig, handAt(rig, side, shoulderJoint(rig, body, side)), { hips, hip, knee: kneeOf(rig, body, side) }, ankleOf(rig, body, side), Vector3.Up().applyRotationQuaternion(rotationOf(rig.body).multiply(shown.turns[0]!)), shows);
   }
 };
 

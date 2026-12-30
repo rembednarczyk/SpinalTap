@@ -62,11 +62,11 @@ const legAt = (rig: CharacterRig, body: FullBody, shown: FullShown, side: 0 | 1)
   const up = Vector3.Up().applyRotationQuaternion(Quaternion.Inverse(rotationOf(rig.body))).multiplyByFloats(soles.wide, 1, soles.wide);
   const ball = body.ball[side];
   const joint = ball.applyRotationQuaternion(foot);
+  // The upright told in the boot's frame and in the toes', not every corner turned into the body's: a dozen times a frame, a figure.
+  const [inFoot, inToes] = [foot, toes].map((q) => up.applyRotationQuaternion(Quaternion.Inverse(q))) as [Vector3, Vector3];
+  const over = Vector3.Dot(joint, up) - Vector3.Dot(ball, inToes);
   let low = Infinity;
-  for (const p of flatOf(s)) {
-    const at = p.z > ball.z ? p.subtract(ball).applyRotationQuaternion(toes).addInPlace(joint) : p.applyRotationQuaternion(foot);
-    low = Math.min(low, Vector3.Dot(at, up));
-  }
+  for (const p of flatOf(s)) low = Math.min(low, p.z > ball.z ? p.x * inToes.x + p.y * inToes.y + p.z * inToes.z + over : p.x * inFoot.x + p.y * inFoot.y + p.z * inFoot.z);
   return { ankle, shin, foot, low: rig.body.position.y + Vector3.Dot(ankle, up) + low };
 };
 
@@ -75,6 +75,12 @@ export const kneeOf = (rig: CharacterRig, body: FullBody, side: 0 | 1): Vector3 
   const thigh = rotationOf(side === 0 ? rig.legL : rig.legR);
   const at = hipJoint(rig, body, side).addInPlace(new Vector3(0, -solesOf(rig).feet[side].thigh, 0).applyRotationQuaternion(thigh));
   return at.applyRotationQuaternion(rotationOf(rig.body)).addInPlace(rig.body.position);
+};
+
+/** Where a leg's ankle is, in the root's frame. */
+export const ankleOf = (rig: CharacterRig, body: FullBody, side: 0 | 1): Vector3 => {
+  const shin = rotationOf(side === 0 ? rig.legL : rig.legR).multiply(rotationOf(side === 0 ? rig.kneeL : rig.kneeR));
+  return solesOf(rig).feet[side].shin.applyRotationQuaternion(rotationOf(rig.body).multiply(shin)).addInPlace(kneeOf(rig, body, side));
 };
 
 /** Moves an ankle `up` (m); the foot stays turned as it was: the clip's, over a shin that has turned. */
