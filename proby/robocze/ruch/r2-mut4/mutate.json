@@ -1,0 +1,90 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/ruch/r2-m4.json",
+ "ref": "HEAD",
+ "sha": "7ae6f56b7212b33c3b1a3f748ec91a02dc6df86b",
+ "baseline": {
+  "files": 1,
+  "tests": 9,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "w*p.w na w/p.w",
+   "file": "packages/engine/src/renderer/body-now.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/full-motion-cuts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/full-motion-cuts.test.ts > legs read under a tipped pelvis are as far from a point of its frame as with neither tipped: AssertionError: expected 0.06787825564961289 to be close to 0.0679799586169758, received difference is 0.00010170296736290718, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/full-motion-cuts.test.ts"
+   ],
+   "key": "3d2aa3ad7e0361f2"
+  },
+  {
+   "name": "bez miednicy",
+   "file": "packages/engine/src/renderer/body-now.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/full-motion-cuts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/full-motion-cuts.test.ts > legs read under a tipped pelvis are as far from a point of its frame as with neither tipped: AssertionError: expected 0.05980768029748746 to be close to 0.0679799586169758, received difference is 0.008172278319488337, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/full-motion-cuts.test.ts"
+   ],
+   "key": "6d330f61d0e6334d"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "miednica w odczycie nóg",
+  "mutacje": [
+   {
+    "nazwa": "w*p.w na w/p.w",
+    "plik": "packages/engine/src/renderer/body-now.ts",
+    "tekst": "q[3] = w * p.w - x",
+    "zamiana": "q[3] = w / p.w - x",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-motion-cuts.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez miednicy",
+    "plik": "packages/engine/src/renderer/body-now.ts",
+    "tekst": "if (pelvis) underPelvis(leg.q, pelvis);",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-motion-cuts.test.ts"
+    ]
+   }
+  ]
+ }
+}

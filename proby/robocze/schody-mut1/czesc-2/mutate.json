@@ -1,0 +1,386 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "ab00fda81b1cb21dc74413c25ae042e315247f7f",
+ "baseline": {
+  "files": 5,
+  "tests": 445,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "stopnica ciemna",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 437,
+    "failedFiles": [
+     "tools/glitch-scan/test/paving-albedo.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/glitch-scan/test/paving-albedo.test.ts > steps-albedo-drift (G-850) reads the flight the renderer lays, and finds nothing on it: AssertionError: expected [ { at: 'steps:near', …(1) }, …(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "64b7cbfc72d0b81a"
+  },
+  {
+   "name": "podest dolny wyżej",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 445,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) gives each counted flight a rise of its steps by the norm, across the whole flight: AssertionError: w1305889408/0: expected 0.11407677847401425 to be greater than 0.12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "e185ee7f8a7bd6b1"
+  },
+  {
+   "name": "LIFT ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 433,
+    "failedFiles": [
+     "packages/engine/test/terrain-edges.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/terrain-edges.test.ts > outdoor steps climb a slope in level treads joined by risers of the norm (G-840): AssertionError: expected 2.2249999999999996 to be close to 2.25, received difference is 0.025000000000000355, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "fff3612aa540c88d",
+   "auto": {
+    "constant": "LIFT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "SQUARE_FOOT ×0,5",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 445,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) is walked up: no steeper than the walk's limit of 0.7 along the axis: AssertionError: 766: expected 2.647700479278697 to be less than 0.7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "389639c1a24f8b86",
+   "auto": {
+    "constant": "SQUARE_FOOT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "steps-plan.ts:97 argument 2",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 445,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "7f1ffed19c0ef97f"
+  },
+  {
+   "name": "steps-plan.ts:102 argument",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 433,
+    "failedFiles": [
+     "packages/engine/test/terrain-edges.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/terrain-edges.test.ts > outdoor steps climb a slope in level treads joined by risers of the norm (G-840): AssertionError: expected -0.039999 to be greater than or equal to 0.006666666666666654"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "84825d42dcbf05c7"
+  },
+  {
+   "name": "steps-plan.ts:171 argument",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 445,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the sides of a flight (G-847) closes every tread of the castle's flights down into the ground, the map's own flights beside them too: AssertionError: expected 0.39508923701259135 to be less than or equal to 0.060001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "5523293eba2b8f90"
+  },
+  {
+   "name": "castle-stairs.ts:76 warunek",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 445,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) has its landing square level across the stairs, x 770..776.4: AssertionError: 775.4 -4.5: expected 0.11784000000036343 to be less than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-edges.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "tools/glitch-scan/test/paving-albedo.test.ts",
+    "tools/glitch-scan/test/steps-deck-flight.test.ts"
+   ],
+   "key": "9e958a73e09fabf8"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-850, G-847, G-849: stopnie w granicie placu, boki biegów do gruntu, poziome podesty schodów zamkowych",
+  "mutacje": [
+   {
+    "nazwa": "stopnica ciemna",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "tread: \"#8f8d83\"",
+    "zamiana": "tread: \"#77736c\"",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ]
+   },
+   {
+    "nazwa": "podest dolny wyżej",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "lower: -16.8",
+    "zamiana": "lower: -16.2",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ]
+   },
+   {
+    "nazwa": "LIFT ×0,5",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "const LIFT = 0.05;",
+    "zamiana": "const LIFT = 0.025;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "auto": {
+     "constant": "LIFT",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "SQUARE_FOOT ×0,5",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const SQUARE_FOOT = -19.16;",
+    "zamiana": "const SQUARE_FOOT = -9.58;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "auto": {
+     "constant": "SQUARE_FOOT",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "steps-plan.ts:97 argument 2",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "    const [o, i] = [p3(t0, v, 0), p3(t0, 0, 0)];",
+    "zamiana": "    const [o, i] = [p3(t0, 0, 0), p3(t0, 0, 0)];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/steps-plan.ts:97 v → 0",
+     "symbol": "cheeks"
+    }
+   },
+   {
+    "nazwa": "steps-plan.ts:102 argument",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "a.x",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/steps-plan.ts:102 a.x → 0",
+     "symbol": "cheeks"
+    }
+   },
+   {
+    "nazwa": "steps-plan.ts:171 argument",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "    cheeks(sink, p3, h, w, { t0, t1, y, lift, n: lift ? n : ramp(LEAN) });",
+    "zamiana": "    cheeks(sink, p3, h, 0, { t0, t1, y, lift, n: lift ? n : ramp(LEAN) });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/steps-plan.ts:171 w → 0",
+     "symbol": "planSteps"
+    }
+   },
+   {
+    "nazwa": "castle-stairs.ts:76 warunek",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "    const [a, b] = [slope(f).b, next ? slope(next).a : past(f.top, f.foot, -TOP_LEVEL)];",
+    "zamiana": "    const [a, b] = [slope(f).b, false ? slope(next).a : past(f.top, f.foot, -TOP_LEVEL)];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-edges.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "tools/glitch-scan/test/paving-albedo.test.ts",
+     "tools/glitch-scan/test/steps-deck-flight.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/castle-stairs.ts:76 next → false",
+     "symbol": "CASTLE_RAMPS"
+    }
+   }
+  ]
+ }
+}
