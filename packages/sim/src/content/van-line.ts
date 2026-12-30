@@ -381,7 +381,7 @@ const smoothed = (f: Frame, way: Way, near: Near, van: VanBody): Pt[] | number =
   const chosen = Float64Array.from({ length: n }, (_, i) => ((way.offs[i >> 1]! + way.offs[(i + 1) >> 1]!) / 2) * SIDE);
   const spare = new Float64Array(n).fill(SPARE.most);
   const k = new Float64Array(n);
-  let d = Float64Array.from(chosen);
+  const d = Float64Array.from(chosen);
   const placed = (off: Float64Array): Frame =>
     frameOf(
       off.map((v, i) => f.x[a + i]! + f.tz[a + i]! * v),

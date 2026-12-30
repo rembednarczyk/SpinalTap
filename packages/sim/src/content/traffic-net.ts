@@ -1,4 +1,4 @@
-import { VEHICLE_SIZE, type VehicleModel, offsetPolylineRight, polylineTangent } from "@seki/core";
+import { type VehicleModel, offsetPolylineRight, polylineTangent } from "@seki/core";
 import { type Pt, ROAD_CHAINS, type RoadChain, polylineLength } from "./lublin/roads";
 import { KERB_ROOM, laneOffset } from "./lublin/road-chains";
 import { MAP_CHUNKS } from "./lublin/sites";
