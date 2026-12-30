@@ -258,16 +258,21 @@ test.describe("the market on Plac Litewski by day, one game", () => {
 });
 
 /**
- * The superstructures of 2077 and the fronts under them (ADR-0143, P3a and P3b, `?look=elewacje`) at 22:00 in clear weather,
- * from a fixed camera on the deptak up at Neon Koi's aqueduct and Hotel Vanilla's capsules. A frozen game of its own, not the
- * reference still: that one puts its own camera back as its screen changes. The game starts before the test, as for the
- * scenes above: on CI the title and the new game took 52-63 s of the 90, and the shot did not fit in the rest (#2094).
+ * The superstructures of 2077 and the fronts under them (ADR-0143, P3a and P3b) at 22:00 in clear weather, from a fixed camera
+ * on the deptak up at Neon Koi's aqueduct and Hotel Vanilla's capsules, in the whole of the full look: the only frame whose
+ * shaders of that look a browser compiles (G-2259), so one that does not compile is told by its name, however little of the frame
+ * it draws. A frozen game of its own, not the reference still: that one puts its own camera back as its screen changes. The game
+ * starts before the test, as for the scenes above: on CI the title and the new game took 52-63 s of the 90, and the shot did not
+ * fit in the rest (#2094). At 640 x 360: at 1280 x 720 the full look makes the start 1.4 times and the shot 1.5 times as
+ * long, and the shot of the fronts alone already took 66 s of the 90 on the slow runners.
  */
 test.describe("the superstructures of 2077, one game", () => {
   let page: Page;
+  const broken: string[] = [];
   test.beforeAll(async ({ browser }, info) => {
-    page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: info.project.use.viewport ?? null });
-    await startTpp(page, "/?seed=3&models=off&look=elewacje&weather=clear");
+    page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: { width: 640, height: 360 } });
+    page.on("console", (m) => { if (/unable to compile effect|error compiling effect/i.test(m.text())) broken.push(m.text().slice(0, 500)); });
+    await startTpp(page, "/?seed=3&models=off&look=full,elewacje&weather=clear");
   });
   test.afterAll(async () => {
     await page?.close();
@@ -287,6 +292,7 @@ test.describe("the superstructures of 2077, one game", () => {
       while (!(s.frames!() > from && s.citySettled())) await frame();
       return { png: s.capture!(), camera: s.camera!() };
     });
+    expect(broken, "every shader compiles").toEqual([]);
     expect(shot.camera.x, "the camera stands where it was put").toBeCloseTo(330, 1);
     expect(shot.camera.pitch, "and looks up at the roofs").toBeLessThan(-0.3);
     expect(Buffer.from(shot.png.slice(shot.png.indexOf(",") + 1), "base64")).toMatchSnapshot("nadbudowy-2077.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
