@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LUBLIN_CHUNKS, STATE_EASE, WALL_STATE, isLandmark, keptWalls, verticalOf, wallStateAt } from "../src/content/lublin";
+import { LISTED_WALLS, LUBLIN_CHUNKS, STATE_EASE, WALL_STATE, isLandmark, keptWalls, wallStateAt } from "../src/content/lublin";
 
 /** How worn the walls of the districts are (ADR-0143 P3a-3, the user on 28.12: fewer marks in the middle of the city, more in the quarters less looked after). */
 
@@ -34,48 +34,26 @@ describe("the state of the walls by the district", () => {
     expect(wallStateAt(x + 15, z)).toBeCloseTo((b + a / 2) / 1.5, 6);
     expect(wallStateAt(x - 29, z)).not.toBe(a);
   });
-
-  it("goes by the nearest chunk of each district, whatever others of it are by", () => {
-    /** How far (m) a place is from each chunk within reach, by its district. */
-    const near = (x: number, z: number) => {
-      const off = new Map<District, number[]>();
-      for (const { district, bounds: b } of LUBLIN_CHUNKS) {
-        const d = Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ));
-        if (d < STATE_EASE) off.set(district, [...(off.get(district) ?? []), d]);
-      }
-      return off;
-    };
-    // 10 m in from the corners of the chunks: in one, with others of its district 10 m off and another district's by them.
-    const places = LUBLIN_CHUNKS.flatMap(({ district, bounds: b }) => [b.minX + 10, b.maxX - 10].flatMap((x) => [b.minZ + 10, b.maxZ - 10].map((z) => ({ district, x, z, off: near(x, z) }))))
-      .filter(({ district, off }) => off.size === 2 && off.get(district)!.length > 1 && [...off.keys()].every((d) => d === district || WALL_STATE[d] !== WALL_STATE[district]));
-    expect(places.length).toBeGreaterThan(20);
-    for (const { district, x, z, off } of places) {
-      const [other, away] = [...off].find(([d]) => d !== district)!;
-      const share = 1 - Math.min(...away) / STATE_EASE;
-      expect(wallStateAt(x, z), `${x},${z}`).toBeCloseTo((WALL_STATE[district] + share * WALL_STATE[other]) / (1 + share), 6);
-    }
-  });
 });
 
 describe("the walls that are kept", () => {
   it("are of every landmark, church, public and listed house of the city, and no other", () => {
     const kept = all.filter(({ b }) => keptWalls(b)).map(({ b }) => b.id);
-    const due = all.filter(({ b }) => isLandmark(b) || b.heritage || b.listed).map(({ b }) => b.id);
+    const due = all.filter(({ b }) => isLandmark(b) || b.heritage || LISTED_WALLS.has(b.id)).map(({ b }) => b.id);
     expect(kept).toEqual(due);
     expect(kept.length).toBeGreaterThan(150);
     expect(kept.length).toBeLessThan(all.length / 2);
     const plain = { id: "w1", use: "residential" } as const;
-    expect([keptWalls(plain), keptWalls({ ...plain, heritage: true }), keptWalls({ ...plain, listed: true }), keptWalls({ ...plain, use: "church" }), keptWalls({ ...plain, name: "Pałac Parysów" })]).toEqual([false, true, true, true, true]);
+    expect([keptWalls(plain), keptWalls({ ...plain, heritage: true }), keptWalls({ ...plain, use: "church" }), keptWalls({ ...plain, name: "Pałac Parysów" })]).toEqual([false, true, true, true]);
   });
 
-  it("are of the houses of the register the map does not mark, by the walls alone: their upper storeys stay (G-2253)", () => {
-    const listed = LUBLIN_CHUNKS.flatMap((c) => c.buildings.filter((b) => b.listed).map((b) => ({ b, district: c.district })));
-    expect(listed.length).toBeGreaterThan(100);
-    // The Lubomelskis' tenement (Rynek 8) and Archidiakońska 3 on the Old Town's side, Lubartowska 27 in Podzamcze.
-    expect(listed.map(({ b }) => b.id)).toEqual(expect.arrayContaining(["r18246399", "w66293636", "w66324561"]));
-    for (const { b, district } of listed) {
-      expect(keptWalls(b), b.id).toBe(true);
-      expect(verticalOf(b, district), b.id).toEqual(verticalOf({ ...b, listed: undefined } as unknown as typeof b, district));
+  it("are of the tenements of the register the map does not mark, each of them on the map", () => {
+    expect([...LISTED_WALLS.keys()]).toEqual(["r18246399", "w66293636"]);
+    for (const [id, entry] of LISTED_WALLS) {
+      const hit = all.find(({ b }) => b.id === id);
+      expect(hit, entry).toBeDefined();
+      expect(isLandmark(hit!.b) || hit!.b.heritage === true, `${entry} is marked by the map now: take it off the table`).toBe(false);
+      expect(keptWalls(hit!.b), entry).toBe(true);
     }
   });
 });

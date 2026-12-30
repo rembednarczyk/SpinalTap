@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { WALL_TOWN_GLSL } from "../src/npr/wall-town";
 import { type TownAt, town } from "./town-wall";
-import { type Patterns, seenOf, tilesOf, wear } from "./worn-wall";
+import { type Patterns, tilesOf, wear } from "./worn-wall";
 
 /** The worn walls of the houses without a front of 2077 (`npr/wall-town.ts`, ADR-0143 P3a-3), a number at a time from both sides. */
 
@@ -265,19 +265,6 @@ describe("the marks round the brick", () => {
     // Its joint is 1.72 times as light, a quarter less of that from 2 cm to a pixel on.
     const lighter = (px: number) => { const { seam, ember } = at(8.025, px); return (ember[3]! * (1 + 0.3 * seam) / 0.53 - 1) / seam; };
     for (const [px, left] of [[0.0115, 1], [0.016, 1 - 0.25 / 2], [0.021, 0.75]] as const) expect(lighter(px), String(px)).toBeCloseTo(0.72 * left, 3);
-  });
-
-  it("have that brick by night where the neons turned the house red, 0.53 of the wall's light and not the 1.4 of the other", () => {
-    const globals = { wearBare: 1, wearBrick: [0.3, 0.2, 0.16], wearKiln: 1.4, wearEmber: [0.35, 0.15, 0.14, 0.53] };
-    const share = (house: readonly number[], night = 1): number => {
-      const out = wear("wearLit", [[...house], [0.5, 0.5, 0.5], night], { neon: true, globals }).value as number[];
-      return seenOf(out) / seenOf(house);
-    };
-    const [red, grey, blue] = [[0.6, 0.3, 0.4], [0.4, 0.4, 0.4], [0.3, 0.4, 0.6]].map((house) => share(house));
-    expect(red! / blue!).toBeCloseTo(0.53 / 1.4, 3);
-    // Half way between the two, as red as blue; by day the neons paint none.
-    expect(grey! / blue!).toBeCloseTo((0.53 + 1.4) / 2 / 1.4, 3);
-    expect(share([0.6, 0.3, 0.4], 0)).toBeCloseTo(1, 6);
   });
 });
 

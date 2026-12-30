@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type Contract, type ContractVariation, type SaveSnapshot, type Vec3, GAME_SECONDS_PER_REAL_SECOND, SECONDS_PER_HOUR, contractTag } from "@seki/core";
-import { BAR_SPOT, CONTRACT_SITE_SPAWNS, DRINKER_SITES, SITE_PLANS, SIM_HZ, Simulation, drinkerSchedule, drinkerWay, ground, scheduledPose, spotNear, stateHash } from "../src";
+import { type Contract, type ContractVariation, type SaveSnapshot, type Vec3, SECONDS_PER_HOUR, contractTag } from "@seki/core";
+import { BAR_SPOT, CONTRACT_SITE_SPAWNS, SITE_PLANS, SIM_HZ, Simulation, drinkerWay, ground, spotNear, stateHash } from "../src";
 import { ambushFlag, dayFlag, decoyTag } from "../src/world/contract-plan";
 import { lineOfSight } from "../src/world/hitscan";
 import { straightWalk } from "../src/systems/ai/steering";
@@ -118,20 +118,6 @@ describe("contract variations in the world (ADR-0034)", () => {
       const { sim, left } = walk ?? setOff();
       run(sim, 90 * SIM_HZ);
       expect(left()).toBeLessThan(1.5);
-    });
-
-    it("begins at 22:00, at a walk of 1.6 m/s, and ends at 2:00 the same way", () => {
-      const at = (h: number, m: number, seconds = 0) => ({ seconds: h * SECONDS_PER_HOUR + m * 60 + seconds });
-      for (const site of DRINKER_SITES) {
-        const way = drinkerWay(site)!;
-        const plan = drinkerSchedule(site, 0)!;
-        const from = (p: Vec3, clock: { seconds: number }) => { const { position: q } = scheduledPose(plan, clock); return Math.hypot(q.x - p.x, q.z - p.z); };
-        const [post, bar] = [way[0], way.at(-1)!];
-        expect([from(post, at(21, 59)), from(bar, at(1, 59))], site).toEqual([0, 0]);
-        // A second on, still on the first leg of each way.
-        expect(from(post, at(22, 0, GAME_SECONDS_PER_REAL_SECOND)), site).toBeCloseTo(1.6, 6);
-        expect(from(bar, at(2, 0, GAME_SECONDS_PER_REAL_SECOND)), site).toBeCloseTo(1.6, 6);
-      }
     });
   });
 

@@ -63,12 +63,13 @@ describe("the patron saint's picture on the clinic", () => {
     const [cx, cy, cz] = MURAL_PLAIN.at;
     const [hx, hy, hz] = MURAL_PLAIN.half;
     const look = (vWorldPos: readonly number[]) => Array.from({ length: 24 }, (_, i) => worn({ q: [3 + 0.03 * i - 0.35, 5.3], code: { rows: 7 }, globals: { vWorldPos: [...vWorldPos] } }).k[0]!);
-    const [off, plain] = [look([0, 0, 0]), look([cx, cy, cz])];
+    // The rest of her own house, whose net has tones of its own, and before its wall any other house's.
+    const [off, plain, other] = [look([cx, cy + hy + 0.5, cz]), look([cx, cy, cz]), look([0, 0, 0])];
     expect(off.some((k, i) => Math.abs(k - plain[i]!) > 0.05)).toBe(true);
     for (const [i, h] of [hx, hy, hz].entries()) for (const s of [-1, 1]) {
       const at = (d: number) => look([cx, cy, cz].map((v, k) => (k === i ? v + s * (h + d) : v)));
       expect(at(-0.01)).toEqual(plain);
-      expect(at(0.01)).toEqual(off);
+      expect(at(0.01)).toEqual(i === 2 ? other : off);
     }
     // Between the frames of the two windows, from the picture's foot to the storey above.
     expect([cx - hx, cx + hx, cy - hy].map((v) => Number(v.toFixed(2)))).toEqual([323.17, 324.6, 5.5]);

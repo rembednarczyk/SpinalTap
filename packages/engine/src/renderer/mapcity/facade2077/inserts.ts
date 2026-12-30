@@ -8,6 +8,7 @@ import type { FacadeDesign, FrontColors } from "./family";
 import { type Field, fieldsOn } from "./fields";
 import type { Front } from "./front";
 import { type Spot, wornSpots } from "./spots";
+import { STORY } from "./story";
 import { LEDGE, TUBE_CLEAR } from "./trim";
 import type { WallGrid } from "./window-grid";
 
@@ -54,6 +55,8 @@ const whole = (spots: readonly Spot[], u0: number, u1: number, y0: number, y1: n
 
 /** The colour's alpha that asks the wall's own paint for tracks on it: `wornWalls` turns it into the wall's code. */
 export const TRACKS = 0.91;
+/** The same where they come out of the whole field: there is the room over it. */
+export const WHOLE_TRACKS = 0.905;
 
 /** How far a panel is over the head of its field and under the cornice where it is lifted off the field (m). */
 const LIFT = { field: 0.01, cornice: 0.18 } as const;
@@ -63,16 +66,16 @@ const ROOM = { left: 0.22, right: 0.32 } as const;
 
 /**
  * The tracks on the wall between a field's edge and a panel's, a stretch of the wall again, a hair before it: from the field's far end,
- * for the shader draws a field under a panel a motif lower there. The middle track is lit.
+ * for the shader draws a field under a panel a motif lower there, but a `full` one. The middle track is lit.
  */
-const tracks = (fr: Front, u: number, f: Field, field: number, panel: number, wall: Rgba, glow: Rgba): void => {
+const tracks = (fr: Front, u: number, f: Field, field: number, panel: number, wall: Rgba, glow: Rgba, full: boolean): void => {
   const { out, at, from, to } = INSERT.tracks;
   // The light lies four millimetres inside its track: wider, the darkest front was over its fiftieth of light with its diodes.
   const line = INSERT.tracks.line - 0.004;
   const s = panel > field ? 1 : -1;
   const half = f.motif / 2 + NET_FIELD.frame + NET_FIELD.gap + 0.04;
   const [y0, y1] = s > 0 ? [f.y0 - 0.05, panel + 0.03] : [panel - 0.03, f.y0];
-  fr.face([[u - half, y0, out], [u + half, y0, out], [u + half, y1, out], [u - half, y1, out]], [0, 0, 1], [wall[0], wall[1], wall[2], TRACKS], { meta: fr.wallMeta });
+  fr.face([[u - half, y0, out], [u + half, y0, out], [u + half, y1, out], [u - half, y1, out]], [0, 0, 1], [wall[0], wall[1], wall[2], full ? WHOLE_TRACKS : TRACKS], { meta: fr.wallMeta });
   fr.keep("tracks", u - ROOM.left, u + ROOM.right, Math.min(field, panel), Math.max(field, panel), 0, out);
   // Up or down from its node, over at half a right angle, and on to the panel; mitred, or an end stood out at each turn.
   const before = out + 0.006;
@@ -95,6 +98,9 @@ const tracks = (fr: Front, u: number, f: Field, field: number, panel: number, wa
   }
 };
 
+/** The least the tracks out of a whole field are long (m): over their slant. */
+const SHORT_TRACKS = 0.565;
+
 /** Where a panel goes: its middle along the wall, its foot and its head, laid across or not, and the field its tracks come from. */
 const servicePanel = (fr: Front, g: WallGrid, d: FacadeDesign, fields: readonly Field[], colors: FrontColors, spots: readonly Spot[]): number | null => {
   const { half, high, out } = INSERT.panel;
@@ -110,13 +116,15 @@ const servicePanel = (fr: Front, g: WallGrid, d: FacadeDesign, fields: readonly 
     const u = f.at * g.bay;
     const [w, h] = wide ? [high, half] : [half, high];
     const over = fields.find((x) => x.at === f.at && x.row === f.row + 1);
-    const edge = hung ? f.y0 : f.y1 - (f.count > 1 ? f.motif : 0);
+    // Beside the goat's cartouche the fields stand in one line, all of them whole, their tracks short.
+    const full = !hung && STORY[d.id]?.goat === true;
+    const edge = hung ? f.y0 : f.y1 - (f.count > 1 && !full ? f.motif : 0);
     const head = hung ? edge : over ? over.y0 - PANEL_ROOM.field : eaves - PANEL_ROOM.cornice;
     const most = Math.min(t.most, head - 2 * h - edge);
     // Short of the cornice it stood on the head of its own field: up off it, where there is the room.
     const lifted = f.y1 + LIFT.field - edge;
     const lift = !over && most < lifted ? [lifted] : [];
-    for (const long of hung ? [t.most, PANEL_ROOM.long, 0.8, t.least] : [...lift, most]) {
+    for (const long of hung ? [t.most, PANEL_ROOM.long, 0.8, t.least] : [...lift, ...(full ? [most, most - 0.1, SHORT_TRACKS] : [most])]) {
       const [y0, y1] = hung ? [edge - long - 2 * h, edge - long] : [edge + long, edge + long + 2 * h];
       if (long < t.least - 0.12 || y0 < ledge || y1 > eaves - (long === lifted ? LIFT.cornice : PANEL_ROOM.cornice) + 0.001) continue;
       const near = hung ? y1 : y0;
@@ -124,7 +132,7 @@ const servicePanel = (fr: Front, g: WallGrid, d: FacadeDesign, fields: readonly 
       const [a, b] = [Math.min(edge, near), Math.max(edge, near)];
       if (!free(u, w, y0, y1) || !fr.open(u - ROOM.left, u + ROOM.right, a, b, t.out) || built(fr, u - ROOM.left, u + ROOM.right, a, b) || !whole(spots, u - ROOM.left, u + ROOM.right, a, b)) continue;
       plate(fr, "panel", u, y0, y1, w, out, colors.metal, "lrt", { wide });
-      tracks(fr, u, f, edge, near, hexColor(fr.f.style.plaster), colors.glow);
+      tracks(fr, u, f, edge, near, hexColor(fr.f.style.plaster), colors.glow, full);
       return u;
     }
   }
@@ -215,6 +223,19 @@ export const belts = (fr: Front, d: FacadeDesign): void => {
       if (u >= b) break;
     }
   }
+};
+
+/** The net's frieze on a portal's head: the belt's drawing made as small as the head is high, in the portal's stone. */
+export const frieze = (fr: Front, u0: number, u1: number, y0: number, y1: number, out: number, stone: Rgba): void => {
+  const { frame, gap } = NET_FIELD;
+  const k = (y1 - y0) / (NET_BELT.motif + 2 * (frame + gap));
+  const count = Math.floor(((u1 - u0) / k - 2 * (frame + gap)) / NET_BELT.motif);
+  const long = (count * NET_BELT.motif) / 2 + frame + gap;
+  const [mid, y] = [(u0 + u1) / 2, (y0 + y1) / 2];
+  const [, seed] = plainMeta(fr.f.style.seed);
+  const uv = (s: number, v: number): Uv => [INSERT_UV.step * (Math.floor(mid) + 0.5) + s * long, INSERT_UV.high + (v - y) / k];
+  fr.face([[mid - long * k, y0, out], [mid + long * k, y0, out], [mid + long * k, y1, out], [mid - long * k, y1, out]], [0, 0, 1], stone, { meta: [Math.round((count / 4) * 100) / 1000, seed + WORN_MARK * INSERT_MARK.belt], uv: [uv(-1, y0), uv(1, y0), uv(1, y1), uv(-1, y1)] });
+  fr.keep("frieze", mid - long * k, mid + long * k, y0, y1, 0, out);
 };
 
 /** The electronics of a front, after all else on it. */

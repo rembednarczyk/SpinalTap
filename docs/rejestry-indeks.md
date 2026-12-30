@@ -5,13 +5,16 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (6):
+Glitche w naprawie i w PR (9):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
+- G-2041 · S4 · w PR #2201 · packages/engine · Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2222 · S4 · w naprawie · packages/engine · Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
+- G-2225 · S3 · w naprawie · packages/sim · Pościg Tessen nie widzi zaparkowanych aut
+- G-2235 · S3 · w naprawie · packages/sim · Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
+- G-2249 · S3 · w PR #2201 · packages/engine · Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
-- G-2268 · S4 · w naprawie · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
+- G-2265 · S3 · w naprawie · packages/engine/src/renderer · Wnętrze Alchemii powstaje w jednej klatce, ok. 400 ms
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -103,7 +106,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (973: ID · ważność · status · pakiet · tytuł)
+## Glitche (974: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -959,6 +962,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2021 · S4 · zgłoszone · ui · Drobiazgi po zmianie klawisza radia i Entera w oknach
 - G-2039 · S3 · zgłoszone · packages/engine · Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
 - G-2040 · S4 · zgłoszone · packages/engine · Test pamięci tekstur i limity ADR-0076 liczą mipmapy, których gra nie tworzy
+- G-2041 · S4 · w PR #2201 · packages/engine · Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
 - G-2042 · S2 · częściowo · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
 - G-2053 · S4 · częściowo · tools/test-time, packages/sim (testy) · Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
 - G-2054 · S3 · zgłoszone · packages/engine/src/renderer/clips · Klip postoju idleM3 zgina postać i odwraca głowę
@@ -1036,9 +1040,10 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2219 · S4 · zgłoszone · tools · Test dostaje stary wynik modułu z node_modules/.vitest-cache po podmianie pliku…
 - G-2220 · S4 · zgłoszone · tools · Generator muralu patronki nie ma strażnika w testach
 - G-2221 · S3 · zgłoszone · tools · pnpm mutate pokazał „przechodzi” dla mutacji credits.ts, która ręcznie daje dwa…
-- G-2222 · S4 · w naprawie · packages/engine · Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
+- G-2222 · S4 · potwierdzone · packages/engine · Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - G-2223 · S4 · potwierdzone · packages/engine · Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
 - G-2224 · S3 · potwierdzone · packages/sim · Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
+- G-2225 · S3 · w naprawie · packages/sim · Pościg Tessen nie widzi zaparkowanych aut
 - G-2226 · S4 · zgłoszone · packages/engine/src/renderer/clips · Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
 - G-2227 · S4 · zgłoszone · packages/engine/src/renderer · Włosy Tomo wystają pod daszkiem czapki
 - G-2228 · S4 · zgłoszone · packages/engine/src/renderer · Dłoń w kurtce wchodzi do 57 mm w ubranie na low i dalej niż 16 m
@@ -1048,17 +1053,18 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2232 · S4 · potwierdzone · packages/sim · Radiowóz mijający stojące auto nie liczy odsunięcia przy autach z naprzeciwka
 - G-2233 · S4 · potwierdzone · packages/sim · Kapucyńska S 20: zawracający radiowóz zahacza słupek, gdy Seki stoi przy punkcie
 - G-2234 · S3 · potwierdzone · packages/sim · Radiowóz objeżdża Seki u zbiegu Słowikowskiego i Szkolnej i wjeżdża w bryłę
-- G-2235 · S3 · częściowo · packages/sim · Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
+- G-2235 · S3 · w naprawie · packages/sim · Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
 - G-2239 · S4 · potwierdzone · packages/engine/src/renderer/clips · Duszenie: ciało 5-6 cm nad ziemią, przy upadku na twarz dłoń 20-33 cm w ziemi
 - G-2240 · S4 · potwierdzone · packages/engine/src/renderer/clips · Płoza: brak testu kucania i wstania z ziemi, LYING_LIFTS Goro 7 mm obok
 - G-2241 · S4 · zgłoszone · packages/engine · Hologram karpia przyspiesza skokiem przy oderwaniu od rzeźby
 - G-2242 · S4 · potwierdzone · tools/blender · Koszule i spodnie trzech postaci z generatora przenikają w biegu ponad limit
 - G-2243 · S4 · potwierdzone · tools/blender · Test budowy ubrań trwa minutę i psuje bazę mutacji
 - G-2247 · S4 · zgłoszone · packages/engine · Ogłuszony znowu tuż po obudzeniu przeskakuje przy drugim obudzeniu
-- G-2249 · S3 · częściowo · packages/engine · Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
+- G-2249 · S3 · w PR #2201 · packages/engine · Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
 - G-2250 · S4 · potwierdzone · packages/engine · Długa spódnica i laska Ume wracają, gdy wstająca jest jeszcze na czworakach
 - G-2251 · S4 · potwierdzone · packages/engine · Ogłuszony po powaleniu leży na plecach z dłońmi wysoko nad ziemią
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
+- G-2253 · S3 · zgłoszone · map + engine · Ok. 70 kamienic z rejestru zabytków ma ślady zużycia jak zwykłe domy
 - G-2254 · S3 · potwierdzone · engine + tools/blender · Mori ma łokieć zgięty w spoczynku o 26°, więc jego ręce są źle ułożone, gdy leży
 - G-2255 · S4 · zgłoszone · engine · Klękająca kobieta z bronią ma but 14 mm w ziemi przy niektórych chwytach broni
 - G-2256 · S4 · zgłoszone · sim + engine · Siedzący, który traci przytomność, leżałby ze stopami 25 cm nad ziemią
@@ -1070,13 +1076,11 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2262 · S4 · zgłoszone · packages/engine/src/renderer/clips · Mutacja podniesienia Moriego przy leżeniu przeżywa
 - G-2263 · S4 · zgłoszone · packages/engine/src/renderer · Blask neonów słabo prześwituje przez koronę drzewa
 - G-2264 · S4 · zgłoszone · packages/engine/src/renderer · Blask torby z łupem i środka szyldu bez testu
+- G-2265 · S3 · w naprawie · packages/engine/src/renderer · Wnętrze Alchemii powstaje w jednej klatce, ok. 400 ms
 - G-2266 · S4 · zgłoszone · packages/sim · Skok gracza ponad 30 m sprawdzony testem tylko wzdłuż jednej osi
-- G-2268 · S4 · w naprawie · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
+- G-2267 · S4 · potwierdzone · packages/engine (testy) · Testowy fetch zostaje w procesie dla następnych plików testów
+- G-2268 · S4 · zgłoszone · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
 - G-2269 · S4 · zgłoszone · packages/engine (clips) · Prawa dłoń do 2,4 cm w ubraniu na początku wstawania po powaleniu
-- G-2270 · S4 · potwierdzone · packages/engine · Trzy miejsca budowy Alchemii bez testu
-- G-2271 · S4 · potwierdzone · packages/sim · Radiowóz po cofnięciu i zawróceniu ociera auto z naprzeciwka
-- G-2272 · S4 · potwierdzone · packages/sim · Cofanie radiowozu nie ma łącznej granicy i nie czyta mapy za wozem
-- G-2273 · S3 · zgłoszone · packages/engine · Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1340,7 +1344,7 @@ Decyzje z 7 dni do 20.12 (76):
 - ? · Wzrok policji (G-1390)
 - ? · Cel paranoid (G-1851)
 
-## Topografia (445: ID · miejsce · status)
+## Topografia (443: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1785,5 +1789,3 @@ Decyzje z 7 dni do 20.12 (76):
 - T-445 · Stare Miasto, Brama Krakowska r7224409 (472,6; −91,2), w617597406, w617597407,… · do poprawy
 - T-446 · Osie pasów: Niecała przy drzewie (63,5; 313,5), Dolna Panny Marii przy słupkach… · celowe
 - T-447 · Cicha (x −184…−175, z 203…230) i Dolna Panny Marii (330…335; −199…−194) · do poprawy
-- T-448 · Krakowskie, Stare Miasto, Podzamcze, Nabrzeże: 143 domy z rejestru NID bez znac… · poprawione
-- T-449 · Krakowskie Przedmieście, 11 z 14 frontów 2077 · celowe do decyzji użytkownika

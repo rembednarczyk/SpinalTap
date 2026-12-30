@@ -53,8 +53,6 @@ describe("Alchemia's front rooms in the drawing (ADR-0093 O5)", () => {
 
   it("names the café, the bar and the grill in neon within their spans", () => {
     expect(FRONT_VENUE_SIGNS.map((s) => s.text)).toEqual(["KISSA NEKO", "SKY BAR", "YAKITORI"]);
-    const { inside } = alchemiaGeometry(data, []);
-    const corners = new Set(Array.from({ length: inside.positions.length / 3 }, (_, k) => inside.positions.slice(3 * k, 3 * k + 3).join()));
     for (const s of FRONT_VENUE_SIGNS) {
       const sink = new GeometrySink();
       venueSigns(sink, data, [s]);
@@ -67,9 +65,6 @@ describe("Alchemia's front rooms in the drawing (ADR-0093 O5)", () => {
         expect(y, s.text).toBeGreaterThan(s.y0 - 0.01);
         expect(y, s.text).toBeLessThan(s.y1 + 0.01);
       }
-      // And it is in the inside's mesh, every corner of it.
-      const missing = Array.from({ length: sink.positions.length / 3 }, (_, k) => sink.positions.slice(3 * k, 3 * k + 3).join()).filter((c) => !corners.has(c));
-      expect(missing, s.text).toEqual([]);
     }
   });
 

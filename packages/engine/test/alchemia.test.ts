@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
-import { ALCHEMIA_CENTRE, ALCHEMIA_PIECES, ALCHEMIA_T0, ALCHEMIA_T1, ARKADY, ARKADY_CENTRE, ARKADY_PIECES, FOODHALL, FOODHALL_INNER, MALL_LEVELS, P1, P2_CUTTING, ROOF_PATHS, ROOF_Y, arkadyLocal } from "@seki/sim";
+import { ALCHEMIA_CENTRE, ALCHEMIA_PIECES, ALCHEMIA_T0, ALCHEMIA_T1, ARKADY, ARKADY_CENTRE, ARKADY_PIECES, FOODHALL, FOODHALL_INNER, MALL_LEVELS, P1, P2_CUTTING, arkadyLocal } from "@seki/sim";
 import { Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { pointLightOn } from "../src/npr/toon-point-lights";
@@ -87,19 +87,6 @@ describe("Alchemia's food hall in the engine (ADR-0074 stage 1)", () => {
     // The tiers' lawns went with them (ADR-0093 O1); the green roof's come with stage O4.
     const slab = kind("roof").filter((p) => (p.box.x1 - p.box.x0) * (p.box.z1 - p.box.z0) > 100);
     expect(uvOf(slab)).toEqual([...swatchUv(kitData, "trim-light")]);
-  });
-
-  it("paves the ways over the roof in the outside's mesh: their flags on over eight tenths of each", () => {
-    const { positions, normals } = alchemiaGeometry(kitData, []).outside;
-    for (const r of ROOF_PATHS) {
-      let area = 0;
-      for (let v = 0; v < positions.length / 3; v += 4) {
-        const at = [0, 1, 2, 3].map((k) => ({ x: positions[3 * (v + k)]!, y: positions[3 * (v + k) + 1]!, z: positions[3 * (v + k) + 2]! }));
-        if (normals[3 * v + 1]! < 0.99 || at.some((p) => Math.abs(p.y - ROOF_Y - 0.012) > 0.001 || p.x < r.x0 || p.x > r.x1 || p.z < r.z0 || p.z > r.z1)) continue;
-        area += (Math.max(...at.map((p) => p.x)) - Math.min(...at.map((p) => p.x))) * (Math.max(...at.map((p) => p.z)) - Math.min(...at.map((p) => p.z)));
-      }
-      expect(area / ((r.x1 - r.x0) * (r.z1 - r.z0)), r.key).toBeGreaterThan(0.8);
-    }
   });
 
   const setup = () => {

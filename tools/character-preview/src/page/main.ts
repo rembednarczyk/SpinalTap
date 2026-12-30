@@ -3,7 +3,6 @@
  * retarget, clips) with one floor, no simulation and no city. The tool drives it through `window.preview`.
  */
 import { BabylonRenderer, type CharacterModelManifest, type CharacterModelSpec, Stage, figureFacts, figureShape, headAt } from "@seki/engine";
-import { bindPose } from "../bind-pose.ts";
 import { CALM, type FilmShot, SEAT, doingAt, seatAt } from "../film-shots.ts";
 import { type FigureReport, figureReport } from "../measure/report.ts";
 import { type Actor, type Cell, REPORT_POSES, type Sheet, type Stance } from "../sheets.ts";
@@ -120,17 +119,9 @@ const aim = (camera: Cell["camera"]): void => {
     const turn = (camera.angle * Math.PI) / 180;
     // A little over the bone: the middle of the face.
     renderer.rig.setReferenceView(point([x + Math.sin(turn) * camera.distance, y + 0.07, z + Math.cos(turn) * camera.distance]), point([x, y + 0.07, z]));
-  } else if ("ortho" in camera) renderer.rig.setReferenceView(point([0, camera.height / 2 - 0.05, 4]), point([0, camera.height / 2 - 0.05, 0]));
-  else renderer.rig.setReferenceView(point(camera.from), point(camera.to));
+  } else renderer.rig.setReferenceView(point(camera.from), point(camera.to));
   renderer.frame(0);
-  const lens = renderer.rig.camera;
-  lens.mode = "ortho" in camera ? 1 : 0; // Camera.ORTHOGRAPHIC_CAMERA, Camera.PERSPECTIVE_CAMERA
-  if ("ortho" in camera) {
-    lens.orthoTop = camera.height / 2;
-    lens.orthoBottom = -lens.orthoTop;
-    lens.orthoRight = (lens.orthoTop * canvas.width) / canvas.height;
-    lens.orthoLeft = -lens.orthoRight;
-  } else if (camera.fov !== undefined) renderer.rig.camera.fov = camera.fov;
+  if (camera.fov !== undefined) renderer.rig.camera.fov = camera.fov;
 };
 
 const light = (daylight: 0 | 1): void => renderer.playEffect({ kind: "time-of-day", daylight, hour: daylight === 1 ? 13 : 22 });
@@ -142,11 +133,6 @@ const draw = async (cell: Cell): Promise<void> => {
   walk(cell.steps);
   aim(cell.camera);
   holdFaces(cell);
-  if (cell.bindArms !== undefined)
-    for (const who of ids.keys()) {
-      const model = wornBy(who)?.model;
-      if (model) bindPose(model.root.parent as never, new Set(model.meshes.flatMap((m) => m.skeleton ?? [])), cell.bindArms);
-    }
   if (!stage.scene.isReady()) {
     stage.scene.render(); // asks for the shaders this picture needs
     await patiently("shadery", () => stage.scene.isReady());
@@ -161,17 +147,6 @@ const caption = (g: CanvasRenderingContext2D, text: string, x: number, y: number
   g.fillRect(x, y, g.measureText(text).width + 12, 24);
   g.fillStyle = "#fff";
   g.fillText(text, x + 6, y + 17);
-};
-
-/** Height over the floor, a line every half a metre: only a view without perspective has one scale. */
-const heights = (g: CanvasRenderingContext2D, camera: { readonly height: number }, sheet: Sheet, x: number, y: number): void => {
-  const metre = sheet.height / camera.height;
-  g.fillStyle = "rgba(0,0,0,.35)";
-  for (let h = 0; h < camera.height - 0.05; h += 0.5) {
-    const at = Math.round(y + sheet.height - (h + 0.05) * metre);
-    g.fillRect(x, at, 26, 2);
-    g.fillText(`${h} m`, x + 32, at + 6);
-  }
 };
 
 const preview = {
@@ -212,7 +187,6 @@ const preview = {
         g.drawImage(canvas, (w - cw) / 2, (h - ch) / 2, cw, ch, x, y, sheet.width, sheet.height);
       } else g.drawImage(canvas, x, y);
       if (captions) caption(g, cell.label, x, y);
-      if (captions && "ortho" in cell.camera) heights(g, cell.camera, sheet, x, y);
     }
     return out.toDataURL("image/png");
   },

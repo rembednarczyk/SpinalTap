@@ -38,8 +38,6 @@ export interface BuildingOut {
   readonly look: number;
   /** A listed house that is no landmark (`historic`/`heritage` on a house, G-066): no superstructure outside the Old Town. */
   readonly heritage?: true;
-  /** A house of the register of monuments the map does not tag so (`REGISTER`, G-2253): its walls are kept, and nothing else. */
-  readonly listed?: true;
   /** Shops on the ground floor (a 4 m storey). */
   readonly shopfront?: true;
   /** A church with a tower of the map in its outline or by its walls (G-212): the renderer adds none of its own. */
