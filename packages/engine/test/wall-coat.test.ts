@@ -109,16 +109,16 @@ describe("the coat", () => {
     expect([dark(0.05, 7, calm), dark(8.95, 7, calm), dark(0.42, 7, calm)]).toEqual([true, true, false]);
   });
 
-  it("is a little stronger by day and three fifths as light, and on an ochre house a sixth weaker in the light strokes and a third in the dark", () => {
+  it("is a little stronger by day and three fifths as light, and on an ochre house a fifth stronger in the light strokes and a tenth weaker in the dark", () => {
     const k = (o: Partial<WallAt>) => wall({ q: [3, 7], ...o, drawn: { coat: inside(0) } }).k[0]! / wall({ q: [3, 7], ...o }).k[0]!;
     const dark = 1.12 / PLAIN;
     expect(k({})).toBeCloseTo(dark, 4);
     expect(k({ night: 0 })).toBeCloseTo(dark ** 1.12, 4);
-    expect(k({ hue: [0.5, 0.49, 0.2] })).toBeCloseTo(dark ** 0.63, 4);
+    expect(k({ hue: [0.5, 0.49, 0.2] })).toBeCloseTo(dark ** 0.9, 4);
     // The light ones lie in the greater tile, read farther on.
     const light = (hue: readonly number[]) => wall({ q: [3, 7], hue, drawn: (u) => (u > 20 ? { coat: inside(0) } : {}) }).k[0]! / PLAIN;
     expect(light([0.5, 0.4, 0.5])).toBeCloseTo(2.12 / PLAIN, 4);
-    expect(light([0.5, 0.49, 0.2]) / (wall({ q: [3, 7], hue: [0.5, 0.49, 0.2] }).k[0]! / PLAIN)).toBeCloseTo((2.12 / PLAIN) ** 0.84, 4);
+    expect(light([0.5, 0.49, 0.2]) / (wall({ q: [3, 7], hue: [0.5, 0.49, 0.2] }).k[0]! / PLAIN)).toBeCloseTo((2.12 / PLAIN) ** 1.2, 4);
     expect(wall({ q: [3, 7], night: 0 }).k[0]).toBeCloseTo(PLAIN * 0.62, 4);
   });
 

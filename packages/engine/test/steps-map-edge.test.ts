@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { planGround } from "../src/renderer/mapcity/cell-ground";
 import { MapEntries } from "../src/renderer/mapcity/map-entries";
 import { type P2, boundsOf, cleanRing } from "../src/renderer/mapcity/polygon";
+import { STEP_LOOK } from "../src/npr/toon-city";
 import { MeshSink } from "../src/renderer/mesh-sink";
 
 /**
@@ -36,6 +37,8 @@ const city = (): MapEntries => {
 const tallestSide = (s: MeshSink): number => {
   let tallest = 0;
   for (let q = 0; q + 3 < s.vertexCount; q += 4) {
+    // A flight's side (G-847) is as high as it stands over the ground of the map: no wall across it.
+    if (s.uvs2[q * 2] === STEP_LOOK.code.cheek) continue;
     const p = [0, 1, 2].map((k) => [0, 1, 2].map((c) => s.positions[(q + k) * 3 + c] ?? 0)) as [number[], number[], number[]];
     const e1 = p[1].map((v, c) => v - (p[0][c] ?? 0));
     const e2 = p[2].map((v, c) => v - (p[0][c] ?? 0));

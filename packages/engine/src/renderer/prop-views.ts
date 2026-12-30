@@ -7,8 +7,6 @@ import type { Atmosphere } from "./atmosphere";
 import type { BlockView, CityKitLoader } from "./city-kit-loader";
 import type { DressBlock } from "./dressing-plan";
 import type { WorldDressing } from "./dressing";
-import { buildClinicDoor, isClinicDoor } from "./clinic-door";
-import { CLINIC_SIGN, isClinicSign } from "./clinic-sign";
 import { KOI_LIGHT_DOWN, buildKoiSign, isKoiSign } from "./koi-sign";
 import { KoiCarp, KoiCarpPlace } from "./koi-carp/koi-carp";
 import { propSources, signPane } from "./mapcity/neon-sources";
@@ -161,7 +159,6 @@ export class PropViews {
     const { materials } = this.deps;
     const name = `e${id}`;
     const at = v3(t.position);
-    if (view.kind === "neon" && this.deps.materials.cityLook.facades && isClinicSign(view)) at.addInPlaceFromFloats(CLINIC_SIGN.along, 0, -CLINIC_SIGN.out);
     switch (view.kind) {
       case "block":
         if (view.interior && !view.skin && !view.slope && !view.rungs) {
@@ -195,9 +192,7 @@ export class PropViews {
     const { materials, shadow } = this.deps;
     const prop =
       view.kind === "block"
-        ? materials.cityLook.facades && isClinicDoor(view, at)
-          ? buildClinicDoor(scene, materials, name, view, at)
-          : buildBlock(scene, materials, name, view, at)
+        ? buildBlock(scene, materials, name, view, at)
         : view.kind === "neon"
           ? materials.cityLook.rooms && isKoiSign(view)
             ? buildKoiSign(scene, materials, name, view, at)

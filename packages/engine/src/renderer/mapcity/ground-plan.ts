@@ -3,6 +3,7 @@ import { DRESS_FLAG, type MeshSink, type Rgba, type Vec, hexColor } from "../mes
 import { type GroundCover, cellsUnder, cutCovers } from "./ground-cut";
 import { type Box2, type P2, boundsOf, obbLocal, orientedBox, pointInRing, signedArea, triangulate } from "./polygon";
 import { face, quadUv, vertex } from "./sink-ops";
+import { planFineCell } from "./terrain-fine";
 import { type DrapeBreaks, cutAtWall, planCutCell, terrainBreaks } from "./terrain-breaks";
 
 /**
@@ -132,6 +133,10 @@ export const planTerrain = (sink: MeshSink, grid: TerrainGrid, open?: TerrainOpe
       if (cut) {
         const p = (di: number, dj: number) => ({ x: grid.originX + (i + di) * step, z: grid.originZ + (j + dj) * step });
         planCutCell(sink, [p(0, 0), p(1, 0), p(1, 1), p(0, 1)], cut, h, normal, TERRAIN, meta);
+        continue;
+      }
+      if (grid.fine?.cells.has(Math.floor(j / sub) * (grid.cols - 1) + Math.floor(i / sub))) {
+        if (i % sub === 0 && j % sub === 0) planFineCell(sink, grid, i / sub, j / sub, h, normal, TERRAIN, meta);
         continue;
       }
       const a = idx[j * nx + i] as number;

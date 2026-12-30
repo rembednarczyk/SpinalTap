@@ -148,13 +148,13 @@ describe("Alchemia built over frames (G-2265)", () => {
     first.frame(0);
     expect(first.view.stats.meshes).toBe(3);
     expect(first.materials.light(ALCHEMIA_LAMP_KEY)).toBeDefined();
+    count();
     // The metro and a teleport: all of it, the inside too, though it is not drawn there yet.
     const jump = setup();
     jump.frame(ALCHEMIA_DRAW - 5 + JUMP);
     jump.frame(ALCHEMIA_DRAW - 5);
     expect([jump.view.stats.meshes, jump.view.stats.insideTriangles > 0]).toEqual([2, true]);
     // A move just short of a jump: the outside, as it is drawn; the inside over the next frames.
-    count();
     const step = setup();
     step.frame(ALCHEMIA_DRAW - 6 + STEP);
     expect(step.meshes()).toHaveLength(0);
