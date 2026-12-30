@@ -1,0 +1,86 @@
+{
+  "opis": "G-2224: linia aut dostawczych między bryłami ulic pieszych",
+  "testy": [
+    "packages/sim/test/van-line.test.ts",
+    "tools/osm-import/test/traffic-layer.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "dostawy po osi, linia niepodłączona",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "deadEndsOf(c, k)).map(onTheMap).flatMap(vanWay)",
+      "zamiana": "deadEndsOf(c, k)).map(onTheMap)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przed przewężeniem bez prostego końca",
+      "plik": "packages/sim/src/content/van-line.ts",
+      "tekst": "(!blocked || i % WAYS === STEEP) && ",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "za przewężeniem start skosem",
+      "plik": "packages/sim/src/content/van-line.ts",
+      "tekst": "start && (i === 0 || w === STEEP)",
+      "zamiana": "start",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "płot nie ustępuje dostawie",
+      "plik": "packages/sim/src/content/barrier-room.ts",
+      "tekst": " || carGrid(t).vans.near(x, z, VAN_WAY + half)",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "płot przy dostawie jak przy aucie",
+      "plik": "packages/sim/src/content/barrier-room.ts",
+      "tekst": "vans.near(x, z, VAN_WAY + half)",
+      "zamiana": "vans.near(x, z, CAR_ROOM + half)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odstęp płotu ×0,5",
+      "plik": "packages/sim/src/content/barrier-room.ts",
+      "tekst": "/ 2 + 0.25 + LINE_MARGIN",
+      "zamiana": "/ 2 + 0.125 + LINE_MARGIN",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odstęp płotu ×3",
+      "plik": "packages/sim/src/content/barrier-room.ts",
+      "tekst": "/ 2 + 0.25 + LINE_MARGIN",
+      "zamiana": "/ 2 + 0.75 + LINE_MARGIN",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pod autem ×0,5",
+      "plik": "packages/sim/src/content/van-room.ts",
+      "tekst": "[UNDER, OVER] = [0.15, ",
+      "zamiana": "[UNDER, OVER] = [0.075, ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pod autem ×3",
+      "plik": "packages/sim/src/content/van-room.ts",
+      "tekst": "[UNDER, OVER] = [0.15, ",
+      "zamiana": "[UNDER, OVER] = [0.45, ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nad autem ×0,5",
+      "plik": "packages/sim/src/content/van-room.ts",
+      "tekst": "VEHICLE_SIZE.delivery.height) + 0.1]",
+      "zamiana": "VEHICLE_SIZE.delivery.height) + 0.05]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nad autem ×3",
+      "plik": "packages/sim/src/content/van-room.ts",
+      "tekst": "VEHICLE_SIZE.delivery.height) + 0.1]",
+      "zamiana": "VEHICLE_SIZE.delivery.height) + 0.3]",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
