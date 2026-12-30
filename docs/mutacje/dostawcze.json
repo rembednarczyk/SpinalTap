@@ -85,6 +85,76 @@
       "tekst": "VEHICLE_SIZE.delivery.height) + 0.1]",
       "zamiana": "VEHICLE_SIZE.delivery.height) + 0.3]",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ROUNDS ×3 (bez skutku: granica prób, żadna przejezdna ulica jej nie sięga)",
+      "plik": "packages/sim/src/content/van-line.ts",
+      "tekst": "const ROUNDS = 25;",
+      "zamiana": "const ROUNDS = 75;",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "van-line.ts:60 argument (bez skutku: wartość początkowa sumy nadpisywana przy pierwszym punkcie)",
+      "plik": "packages/sim/src/content/van-line.ts",
+      "tekst": "const lengthOf = (pts: readonly Pt[]): number => pts.reduce((l, p, i) => (i === 0 ? 0 : l + Math.hypot(p[0] - pts[i - 1]![0], p[1] - pts[i - 1]![1])), 0);",
+      "zamiana": "const lengthOf = (pts: readonly Pt[]): number => pts.reduce((l, p, i) => (i === 0 ? 0 : l + Math.hypot(p[0] - pts[i - 1]![0], p[1] - pts[i - 1]![1])), 1);",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "van-room.ts:74 warunek (bez skutku: tylko przyspiesza: dalsze bryły odrzuca drugi filtr)",
+      "plik": "packages/sim/src/content/van-room.ts",
+      "tekst": "o.some((p) => p[0] > box.minX - REACH && p[0] < box.maxX + REACH)",
+      "zamiana": "true",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "van-room.ts:79 warunek (bez skutku: grunt pod bryłą czytany w innym rogu, różnica mniejsza niż próg)",
+      "plik": "packages/sim/src/content/van-room.ts",
+      "tekst": "projectOn(axis, c[0], c[1]).d < projectOn(axis, b[0], b[1]).d",
+      "zamiana": "true",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "ROUNDS ×0,5 (bez skutku: granica prób, żadna przejezdna ulica jej nie sięga)",
+      "plik": "packages/sim/src/content/van-line.ts",
+      "tekst": "const ROUNDS = 25;",
+      "zamiana": "const ROUNDS = 13;",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "van-line.ts:78 warunek (bez skutku: linia ma zawsze co najmniej trzy punkty)",
+      "plik": "packages/sim/src/content/van-line.ts",
+      "tekst": "n > 2",
+      "zamiana": "true",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "van-room.ts:57 warunek (bez skutku: płotów zerowej długości nie ma)",
+      "plik": "packages/sim/src/content/van-room.ts",
+      "tekst": "len > 0",
+      "zamiana": "true",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
     }
   ]
 }
