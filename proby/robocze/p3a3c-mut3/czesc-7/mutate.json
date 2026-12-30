@@ -1,0 +1,828 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c72c352b1e968f7c7f2fd2ffcac2e0f3d6b49d85",
+ "baseline": {
+  "files": 21,
+  "tests": 346,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "nić pól: barwa nici",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/clinic-lace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-lace.test.ts > the net's fields on the clinic have threads an eighth up and paler, from 0.8 of the wall's light on whole at 1.1, by day of the wall's own hue: AssertionError: 0.07 0: expected 0.9057250002386421 to be close to 0.9696398384898246, received difference is 0.0639148382511825, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/clinic-lace.test.ts"
+   ],
+   "key": "c071d8f21b36de4b"
+  },
+  {
+   "name": "złoto: przygaszenie niepodłączone",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/clinic-lace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-lace.test.ts > the ornaments' own marks gild a piece in its own colour, told apart from the neons', as dark by night as it says: AssertionError: expected 1 to be close to 0.82, received difference is 0.18000000000000005, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/clinic-lace.test.ts"
+   ],
+   "key": "3f773533e986be27"
+  },
+  {
+   "name": "znak gilt niepodłączony",
+   "file": "packages/engine/src/npr/wall-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/clinic-lace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-lace.test.ts > the ornaments' own marks gild a piece in its own colour, told apart from the neons', as dark by night as it says: AssertionError: expected 0.4200003643503965 to be close to 1.53, received difference is 1.1099996356496036, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/clinic-lace.test.ts"
+   ],
+   "key": "91176db4a4a0a163"
+  },
+  {
+   "name": "przewody: inny ton",
+   "file": "packages/engine/src/npr/wall-inserts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/clinic-lace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-lace.test.ts > what is calmer from afar and on a phone the cables in a channel are of one tone from 2.2 cm to a pixel, of their own from 1.25: AssertionError: expected [ 0.6985298115811324, …(1) ] to deeply equal [ NumberCloseTo{…}, NumberCloseTo{…} ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/clinic-lace.test.ts"
+   ],
+   "key": "34f5bd0f38024c4a"
+  },
+  {
+   "name": "opaska zwoju: niższa",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/clinic-crest.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/engine/test/clinic-pieces.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-pieces.test.ts > the mesh of the fronts is as it was looked at, near: Error: Snapshot `the mesh of the fronts > is as it was looked at, near 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/clinic-pieces.test.ts"
+   ],
+   "key": "cdbe9e8ed5124c20"
+  },
+  {
+   "name": "BRACKET ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 82,
+    "failedFiles": [
+     "packages/engine/test/clinic-pieces.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-pieces.test.ts > the mesh of the fronts is as it was looked at, near: Error: Snapshot `the mesh of the fronts > is as it was looked at, near 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 37,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts",
+    "packages/engine/test/clinic-lace.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-table.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/sim/test/clinic-portal.test.ts"
+   ],
+   "key": "1420111a67486ef8",
+   "auto": {
+    "constant": "BRACKET",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "ARCH_SHARE ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/openings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 165,
+    "failedFiles": [
+     "packages/engine/test/facade2077-crown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-crown.test.ts > the story buildings' own pieces (ADR-0143, P3a-2) carry Neon Koi's row of arches over the aquarium's three windows, under the sign, up to the bank's board: AssertionError: expected 0.35 to be greater than or equal to 0.6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts",
+    "packages/engine/test/clinic-lace.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-table.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/sim/test/clinic-portal.test.ts"
+   ],
+   "key": "a057f7317cc9f362",
+   "auto": {
+    "constant": "ARCH_SHARE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "DOOR_TOP ×0,5",
+   "file": "packages/sim/src/content/interiors.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 82,
+    "failedFiles": [
+     "packages/engine/test/clinic-pieces.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-pieces.test.ts > the mesh of the fronts is as it was looked at, near: Error: Snapshot `the mesh of the fronts > is as it was looked at, near 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 38,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts",
+    "packages/engine/test/clinic-lace.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-table.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/sim/test/clinic-portal.test.ts"
+   ],
+   "key": "9307d2faa7b6ddf2",
+   "auto": {
+    "constant": "DOOR_TOP",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "wall-lattice.ts:37 argument",
+   "file": "packages/engine/src/npr/wall-lattice.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 78,
+    "failedFiles": [
+     "packages/engine/test/clinic-lace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-lace.test.ts > the shader's numbers have their point, and the lattice its dark blue ground: AssertionError: expected [ ', 1', 'vec2(16', '/ 16', ', 40' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts",
+    "packages/engine/test/clinic-lace.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-table.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/sim/test/clinic-portal.test.ts"
+   ],
+   "key": "5d80334163ac10d8"
+  },
+  {
+   "name": "balcony.ts:75 argument",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 82,
+    "failedFiles": [
+     "packages/engine/test/clinic-pieces.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-pieces.test.ts > the mesh of the fronts is as it was looked at, near: Error: Snapshot `the mesh of the fronts > is as it was looked at, near 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 38,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts",
+    "packages/engine/test/clinic-lace.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-table.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/sim/test/clinic-portal.test.ts"
+   ],
+   "key": "001ffa16c1442c6f"
+  },
+  {
+   "name": "ornament.ts:17 warunek",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/ornament.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 82,
+    "failedFiles": [
+     "packages/engine/test/clinic-pieces.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-pieces.test.ts > the mesh of the fronts is as it was looked at, near: Error: Snapshot `the mesh of the fronts > is as it was looked at, near 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 38,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts",
+    "packages/engine/test/clinic-lace.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-table.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/sim/test/clinic-portal.test.ts"
+   ],
+   "key": "0a6962249aa72de1"
+  },
+  {
+   "name": "relief.ts:13 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/relief.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 82,
+    "failedFiles": [
+     "packages/engine/test/clinic-pieces.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-pieces.test.ts > the mesh of the fronts is as it was looked at, near: Error: Snapshot `the mesh of the fronts > is as it was looked at, near 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 38,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts",
+    "packages/engine/test/clinic-lace.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-table.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/sim/test/clinic-portal.test.ts"
+   ],
+   "key": "33621d2d3393ca77"
+  },
+  {
+   "name": "frame.ts:224 argument",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 207,
+    "failedFiles": [
+     "packages/engine/test/super-skin.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/super-skin.test.ts > the plates on a body close to a tip over a cone, whose corners look out of its slope: AssertionError: expected 0.6532814824381882 to be close to 0.7071067811865476, received difference is 0.053825298748359396, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 44,
+   "tests": [
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-door.test.ts",
+    "packages/engine/test/clinic-lace.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/facade2077-crown.test.ts",
+    "packages/engine/test/facade2077-crown-look.test.ts",
+    "packages/engine/test/facade2077-inserts.test.ts",
+    "packages/engine/test/facade2077-mural.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/facade2077-table.test.ts",
+    "packages/engine/test/wall-coat.test.ts",
+    "packages/engine/test/wall-net.test.ts",
+    "packages/engine/test/wall-wear.test.ts",
+    "packages/engine/test/super-skin.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/town-walls-city.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/sim/test/clinic-portal.test.ts"
+   ],
+   "key": "0c434ac57b36a229"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0143 P3a-3 c, zamknięcie portalu kliniki: jedno światło i jeden pokój w drzwiach i witrynach, stary gzyms pod belkami, linia koronki",
+  "mutacje": [
+   {
+    "nazwa": "nić pól: barwa nici",
+    "plik": "packages/engine/src/npr/wall-wear.ts",
+    "tekst": "hue: [1.35, 1.06, 0.9]",
+    "zamiana": "hue: [1, 1, 1]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-lace.test.ts"
+    ]
+   },
+   {
+    "nazwa": "złoto: przygaszenie niepodłączone",
+    "plik": "packages/engine/src/npr/wall-wear.ts",
+    "tekst": "wearKiln = 1.0 - bay;",
+    "zamiana": "wearKiln = 1.0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-lace.test.ts"
+    ]
+   },
+   {
+    "nazwa": "znak gilt niepodłączony",
+    "plik": "packages/engine/src/npr/wall-wear.ts",
+    "tekst": "if (more > ${f(INSERT_MARK.gilt - 0.5)}) ",
+    "zamiana": "if (more > 99.0) ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-lace.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przewody: inny ton",
+    "plik": "packages/engine/src/npr/wall-inserts.ts",
+    "tekst": "bundle: \"#5f6a88\"",
+    "zamiana": "bundle: \"#885f6a\"",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-lace.test.ts"
+    ]
+   },
+   {
+    "nazwa": "opaska zwoju: niższa",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/clinic-crest.ts",
+    "tekst": "const BAND = 0.55;",
+    "zamiana": "const BAND = 0.3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-pieces.test.ts"
+    ]
+   },
+   {
+    "nazwa": "BRACKET ×0,5",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts",
+    "tekst": "const BRACKET = 0.3;",
+    "zamiana": "const BRACKET = 0.15;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts",
+     "packages/engine/test/clinic-lace.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-table.test.ts",
+     "packages/engine/test/wall-coat.test.ts",
+     "packages/engine/test/wall-net.test.ts",
+     "packages/engine/test/wall-wear.test.ts",
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/neon-field.test.ts",
+     "packages/sim/test/clinic-portal.test.ts"
+    ],
+    "auto": {
+     "constant": "BRACKET",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "ARCH_SHARE ×0,5",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/openings.ts",
+    "tekst": "const ARCH_SHARE = 0.7;",
+    "zamiana": "const ARCH_SHARE = 0.35;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts",
+     "packages/engine/test/clinic-lace.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-table.test.ts",
+     "packages/engine/test/wall-coat.test.ts",
+     "packages/engine/test/wall-net.test.ts",
+     "packages/engine/test/wall-wear.test.ts",
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/neon-field.test.ts",
+     "packages/sim/test/clinic-portal.test.ts"
+    ],
+    "auto": {
+     "constant": "ARCH_SHARE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "DOOR_TOP ×0,5",
+    "plik": "packages/sim/src/content/interiors.ts",
+    "tekst": "const DOOR_TOP = 2.6;",
+    "zamiana": "const DOOR_TOP = 1.3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts",
+     "packages/engine/test/clinic-lace.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-table.test.ts",
+     "packages/engine/test/wall-coat.test.ts",
+     "packages/engine/test/wall-net.test.ts",
+     "packages/engine/test/wall-wear.test.ts",
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/neon-field.test.ts",
+     "packages/sim/test/clinic-portal.test.ts"
+    ],
+    "auto": {
+     "constant": "DOOR_TOP",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "wall-lattice.ts:37 argument",
+    "plik": "packages/engine/src/npr/wall-lattice.ts",
+    "tekst": "const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));",
+    "zamiana": "const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(0) : String(Number(n.toFixed(6))));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts",
+     "packages/engine/test/clinic-lace.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-table.test.ts",
+     "packages/engine/test/wall-coat.test.ts",
+     "packages/engine/test/wall-net.test.ts",
+     "packages/engine/test/wall-wear.test.ts",
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/neon-field.test.ts",
+     "packages/sim/test/clinic-portal.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/wall-lattice.ts:37 1 → 0",
+     "symbol": "f"
+    }
+   },
+   {
+    "nazwa": "balcony.ts:75 argument",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts",
+    "tekst": "Math.min(Math.max(u, u0 + 0.1), u1 - 0.1)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts",
+     "packages/engine/test/clinic-lace.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-table.test.ts",
+     "packages/engine/test/wall-coat.test.ts",
+     "packages/engine/test/wall-net.test.ts",
+     "packages/engine/test/wall-wear.test.ts",
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/neon-field.test.ts",
+     "packages/sim/test/clinic-portal.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/facade2077/balcony.ts:75 Math.min(Math.max(u, u0 + 0.1), u1 - 0.1) → 0",
+     "symbol": "balcony"
+    }
+   },
+   {
+    "nazwa": "ornament.ts:17 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/ornament.ts",
+    "tekst": "!fr.taken.free(u - KEY.head, u + KEY.head, a, b, o)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts",
+     "packages/engine/test/clinic-lace.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-table.test.ts",
+     "packages/engine/test/wall-coat.test.ts",
+     "packages/engine/test/wall-net.test.ts",
+     "packages/engine/test/wall-wear.test.ts",
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/neon-field.test.ts",
+     "packages/sim/test/clinic-portal.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/facade2077/ornament.ts:17 !fr.taken.free(u - KEY.head, u + KEY.head, a, b, o) → true",
+     "symbol": "keystone"
+    }
+   },
+   {
+    "nazwa": "relief.ts:13 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/relief.ts",
+    "tekst": "fr.shell(joints.map(([u, y, z, r], i): Corner[] => {\n    const [a, b] = [joints[Math.max(i - 1, 0)]!, joints[Math.min(i + 1, n - 1)]!];\n    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;\n    const [su, sy] = [(-(b[1] - a[1]) / l) * r, ((b[0] - a[0]) / l) * r];\n    return [[u + su, y + sy, foot + Math.max(0, z)], [u, y, foot + Math.max(0, z) + high * r], [u - su, y - sy, foot + Math.max(0, z)]];\n  }), color, false, meta);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts",
+     "packages/engine/test/clinic-lace.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-table.test.ts",
+     "packages/engine/test/wall-coat.test.ts",
+     "packages/engine/test/wall-net.test.ts",
+     "packages/engine/test/wall-wear.test.ts",
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/neon-field.test.ts",
+     "packages/sim/test/clinic-portal.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/facade2077/relief.ts:13 fr.shell(joints.map(([u, y, z, r], i): Corner[] => { const [a, b] = [j… → (usunięte)",
+     "symbol": "limb"
+    }
+   },
+   {
+    "nazwa": "frame.ts:224 argument",
+    "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+    "tekst": "    const round = (i: number): readonly Pt[] => (r1 < 0.01 ? [across(i), across(i + 1), across(i + 0.5)] : [across(i), across(i + 1), across(i + 1), across(i)]);",
+    "zamiana": "    const round = (i: number): readonly Pt[] => (r1 < 0.01 ? [across(0), across(i + 1), across(i + 0.5)] : [across(i), across(i + 1), across(i + 1), across(i)]);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-door.test.ts",
+     "packages/engine/test/clinic-lace.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/facade2077-crown.test.ts",
+     "packages/engine/test/facade2077-crown-look.test.ts",
+     "packages/engine/test/facade2077-inserts.test.ts",
+     "packages/engine/test/facade2077-mural.test.ts",
+     "packages/engine/test/facade2077-cell.test.ts",
+     "packages/engine/test/facade2077-table.test.ts",
+     "packages/engine/test/wall-coat.test.ts",
+     "packages/engine/test/wall-net.test.ts",
+     "packages/engine/test/wall-wear.test.ts",
+     "packages/engine/test/super-skin.test.ts",
+     "packages/engine/test/superstructure.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/town-walls-city.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/neon-field.test.ts",
+     "packages/sim/test/clinic-portal.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/superstructure/frame.ts:224 i → 0",
+     "symbol": "SuperFrame"
+    }
+   }
+  ]
+ }
+}

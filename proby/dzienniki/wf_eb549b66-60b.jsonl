@@ -1,2 +1,7 @@
 {"type":"launched","inputSha256":"44e5a7cc53d529224a84033fc4a866de4693a6fec5f78a12cc47bc3a884f04b3"}
 {"type":"started","key":"v2:563ef87c58d4bc1175ebf68d52c5b2d10688711d49d117be00907e0735d0a6ea","agentId":"aa6219bf2cc59c961","label":"obraz: autor 1","phase":"Obraz"}
+{"type":"started","key":"v2:c80dcdacf6746b76e26d98dd57fe9b5aaa1fd87561cb2fd63857d7772090f5af","agentId":"a191b0804adac0a96","label":"obraz: ocena 1","phase":"Obraz"}
+{"type":"started","key":"v2:10ef290432305c04033365feefeda63c85fac3050ceec4382020950c6894682e","agentId":"a3f6563779ecc1422","label":"obraz: autor 2","phase":"Obraz"}
+{"type":"started","key":"v2:ac9fd82141f31ea40579dcfb4e2429018dc6277303f1fa3c890272b949726383","agentId":"a63df9848899dd54a","label":"obraz: ocena 2","phase":"Obraz"}
+{"type":"started","key":"v2:3382bc066e34128065569ba497c1a35498ef8401a805ffe1709f3e20fcdfbe19","agentId":"a3fafe9f26b05bdfb","label":"obraz: autor 3","phase":"Obraz"}
+{"type":"started","key":"v2:6ab8b3f33f77dbe65600a907a395752d6bf8bf347a2f29f43c79fe656071b1e5","agentId":"a646ebedf961a2a22","label":"obraz: ocena 3","phase":"Obraz"}
