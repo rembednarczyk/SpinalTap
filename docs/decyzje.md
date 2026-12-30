@@ -873,3 +873,5 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 **Nowa Seki, czwarta runda (użytkownik, 30.12):** „Seki zgodnie z Twoimi uwagami, z wyjątkiem wszczepów - niech zostaną jak są”, po arkuszu wzór, dziś, nowa i trzeciej ocenie (sylwetka 8, twarz 7, włosy 6, strój 8). Czwarta runda obejmuje włosy, twarz, kark i szczegóły stroju. Wszczepy zachowują kształt, miejsce, kolor i wielkość i nie podlegają ocenie. Do gry model wchodzi po osobnej zgodzie na nowy arkusz.
 
 **Limit wierzchołków miasta: 3 mln (użytkownik, 30.12):** „Co powiesz na 3mln na miasto przy naszych ambicjach?”, po informacji, że miasto z fasadami 2077 ma 2 502 381 wierzchołków (G-2280). Limit całego miasta w pamięci rośnie z 2,5 do 3 mln (ADR-0079). Test liczy odtąd także miasto z fasadami. Limity obrazu z jednego miejsca (wywołania rysowania, siatki, trójkąty na telefonie) i 2 % światła na front bez zmian.
+
+**Nowa Seki, piąta runda (użytkownik, 30.12):** „Tak zgadzam się na piątą rundę Seki”. Wąska: włosy z przodu, usta, brzeg koszulki, ochraniacze kolan i punkt na kurtce Hebi. Wszczepy dalej bez zmian. Po rundzie arkusz do użytkownika.
