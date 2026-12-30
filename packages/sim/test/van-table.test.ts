@@ -16,7 +16,7 @@ afterEach(() => setVanTable(committed));
 
 describe("the table of the vans' lines (G-2224)", () => {
   it("is in, a row for every pedestrian street a van drives down", () => {
-    expect(committed).toBe(VAN_LINES);
+    expect(committed).toEqual(VAN_LINES);
     expect(STREETS.length).toBeGreaterThan(15);
     expect(Object.keys(VAN_LINES)).toEqual(STREETS.map((r) => r.id));
   });

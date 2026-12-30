@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { VEHICLE_SIZE } from "../../../packages/core/src";
+import { WORLD_CHUNKS } from "../../../packages/sim/src/content/world-map";
 import { WORLD_STREET_PROPS } from "../../../packages/sim/src/content/street-props";
 import { surfaceY } from "../../../packages/sim/src/content/lublin/terrain";
 import { TRAFFIC_ROUTES, type TrafficRoute, pointAt } from "../../../packages/sim/src/content/traffic";
@@ -16,6 +17,8 @@ import { type Solid, citySolids, solidGrid } from "./lane-clear";
 /** The bigger of the two vans, and the room it keeps (m). */
 const VAN = VEHICLE_SIZE.delivery;
 const ROOM = 0.25;
+/** The chunks this near a van's line are read (m): past the reach of its body, whose solids are asked 4 m round it. */
+const BY = 30;
 /** The van is read this often along its line (m). */
 const EVERY = 0.2;
 
@@ -94,7 +97,10 @@ describe("the delivery vans' lines (G-2224)", () => {
   const vans = TRAFFIC_ROUTES.filter((r) => r.use === "deliveries");
   let near: ReturnType<typeof solidGrid>;
   beforeAll(() => {
-    near = solidGrid([...citySolids(), ...gardens()]);
+    // The chunks by the vans' streets: the whole city's solids take seconds, and a chunk's bounds enclose its own.
+    const by = ({ minX, maxX, minZ, maxZ }: (typeof WORLD_CHUNKS)[number]["bounds"]) =>
+      vans.some((r) => r.points.some(([x, z]) => x > minX - BY && x < maxX + BY && z > minZ - BY && z < maxZ + BY));
+    near = solidGrid([...citySolids(WORLD_CHUNKS.filter((c) => by(c.bounds))), ...gardens()]);
   });
 
   it("a van drives every one of them to its end a quarter of a metre clear of everything standing there", () => {
