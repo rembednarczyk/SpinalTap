@@ -12,10 +12,10 @@ export interface FineSquare {
 
 /**
  * How far off the finer heights a square laid whole may lie (m). A flight's ground is level across it and climbs evenly along
- * it: drawn whole in its finest parts it cost a phone 180 thousand triangles, most of them in one plane. Under the thinnest of
- * the surfaces' lifts, so no terrain shows through what is laid on it, nor a gap where a larger square meets smaller ones.
+ * it: drawn whole in its finest parts it cost a phone 180 thousand triangles, most of them in one plane. No more than two pieces of
+ * paving may lie apart where they overlap (`OVERLAP_STEP` of the glitch scan): where a larger square meets smaller ones each reads its own.
  */
-export const FLAT_WITHIN = 0.005;
+export const FLAT_WITHIN = 0.001;
 
 /** The squares of the finer heights `own` (`parts` a side) from (i, j), `side` parts wide, as large as each lies in two triangles cut corner to corner (Pattern: a restricted quadtree of a terrain's level of detail). */
 export const fineSquares = (own: readonly number[], parts: number, i: number, j: number, side: number): FineSquare[] => {

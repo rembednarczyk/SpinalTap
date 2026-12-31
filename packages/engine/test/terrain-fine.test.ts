@@ -204,14 +204,14 @@ describe("the paving laid over the terrain's cells with finer heights (G-849)", 
 describe("the squares a cell with finer heights is laid in (G-2278)", () => {
   const heights = (parts: number, y: (i: number, j: number) => number) => Array.from({ length: (parts + 1) ** 2 }, (_, k) => y(k % (parts + 1), Math.floor(k / (parts + 1))));
 
-  it("is one where the ground lies in two planes, within half a centimetre", () => {
-    expect(FLAT_WITHIN).toBe(0.005);
+  it("is one where the ground lies in two planes, within a millimetre", () => {
+    expect(FLAT_WITHIN).toBe(0.001);
     expect(fineSquares(heights(8, (i, j) => 0.1 * i - 0.2 * j), 8, 0, 0, 8)).toEqual([{ i: 0, j: 0, side: 8 }]);
     const bump = (d: number) => fineSquares(heights(8, (i, j) => (i === 3 && j === 5 ? d : 0)), 8, 0, 0, 8);
-    expect(bump(0.0049)).toHaveLength(1);
-    expect(bump(-0.0049)).toHaveLength(1);
+    expect(bump(0.0009)).toHaveLength(1);
+    expect(bump(-0.0009)).toHaveLength(1);
     // Down to the four parts round the point, the rest as large as it is flat.
-    for (const d of [0.0051, -0.0051]) {
+    for (const d of [0.0011, -0.0011]) {
       const s = bump(d);
       expect(s.reduce((a, q) => a + q.side ** 2, 0)).toBe(64);
       expect(s.length).toBeGreaterThan(4);
@@ -223,5 +223,50 @@ describe("the squares a cell with finer heights is laid in (G-2278)", () => {
   it("covers the cell once from the corner asked, in its parts where they are odd", () => {
     expect(fineSquares(heights(16, (i, j) => (i * j) % 3), 16, 8, 8, 8)).toHaveLength(64);
     expect(fineSquares(heights(3, (i) => i), 3, 0, 0, 3)).toHaveLength(9);
+    expect(fineSquares(heights(3, (i, j) => (i * j) % 2), 3, 0, 0, 3)).toHaveLength(9);
+  });
+
+  it("is folded along the diagonal the grid's cells are cut on alone, and told from the square's own heights", () => {
+    expect(fineSquares(heights(8, (i, j) => Math.max(0, i - j)), 8, 0, 0, 8)).toHaveLength(1);
+    expect(fineSquares(heights(8, (i, j) => Math.max(0, j - i)), 8, 0, 0, 8)).toHaveLength(1);
+    expect(fineSquares(heights(8, (i, j) => Math.max(0, i + j - 8)), 8, 0, 0, 8).length).toBeGreaterThan(4);
+    // Level but in the quarter asked, or bumpy but there.
+    for (const [i0, j0] of [[8, 8], [8, 0], [0, 8]] as const) {
+      const own = (i: number, j: number) => i >= i0 && i <= i0 + 8 && j >= j0 && j <= j0 + 8;
+      expect(fineSquares(heights(16, (i, j) => (own(i, j) ? i + j : (i * j) % 3)), 16, i0, j0, 8)).toEqual([{ i: i0, j: j0, side: 8 }]);
+    }
+  });
+
+  it("covers a drape's cell once where a grid's finer cell is a quarter of it", () => {
+    const quarter = drapeFine([{ ...gridOf(1.25), originX: -10, fine: { parts: 2, cells: new Map([[1 * 4 + 2, heights(2, () => 0)]]) } }], DRAPE_GRID)!.at(-3, 0)!;
+    expect([...quarter].sort((p, q) => p.j - q.j || p.i - q.i)).toEqual([[0, 0], [1.25, 0], [0, 1.25], [1.25, 1.25]].map(([i, j]) => ({ i, j, side: 1.25 })));
+  });
+
+  /** A slope with a ridge along the grid: its cell laid in squares of several sizes. */
+  const ridged = (): TerrainGrid => {
+    const parts = 8;
+    const at = (x: number, z: number) => 0.1 * x + (Math.abs(x - 5.9375) < 0.01 && Math.abs(z - 3.4375) < 0.01 ? 0.4 : 0);
+    const cell = (i: number, j: number) => heights(parts, (p, q) => at(i * 2.5 + (p * 2.5) / parts, j * 2.5 + (q * 2.5) / parts));
+    return { originX: 0, originZ: 0, cell: 2.5, cols: 5, rows: 5, heights: Array.from({ length: 25 }, (_, k) => at((k % 5) * 2.5, Math.floor(k / 5) * 2.5)), fine: { parts, cells: new Map([[1 * 4 + 2, cell(2, 1)]]) } };
+  };
+
+  it("shares its corners between the squares, and paving is laid over them as over the terrain", () => {
+    const g = ridged();
+    const fine = drapeFine([g], DRAPE_GRID)!;
+    const squares = fine.at(2, 1)!;
+    expect(new Set(squares.map((q) => q.side)).size).toBeGreaterThan(1);
+    const count = (t: TerrainGrid) => { const sink = new MeshSink(); planTerrain(sink, t); return sink.vertexCount; };
+    const level = { ...g, fine: { parts: 8, cells: new Map([[1 * 4 + 2, heights(8, () => 0)]]) } };
+    const own = new Set(squares.flatMap((q) => [[q.i, q.j], [q.i + q.side, q.j], [q.i, q.j + q.side], [q.i + q.side, q.j + q.side]].map((c) => c.join(" "))));
+    expect(count(g) - count(level)).toBe(own.size - 4);
+    const h = Object.assign((x: number, z: number) => terrainHeightAt(g, x, z), { fine });
+    const ring = [{ x: 4.9, z: 2.4 }, { x: 7.6, z: 2.4 }, { x: 7.6, z: 5.1 }, { x: 4.9, z: 5.1 }];
+    const tris = triangulate(ring);
+    for (const q of squares) for (const [fx, fz] of [[0.3, 0.6], [0.6, 0.3]] as const) {
+      const [x, z] = [5 + q.i + fx * q.side, 2.5 + q.j + fz * q.side];
+      const y = (p: number, r: number) => h(5 + q.i + p * q.side, 2.5 + q.j + r * q.side);
+      const laid = fx >= fz ? y(0, 0) + fx * (y(1, 0) - y(0, 0)) + fz * (y(1, 1) - y(1, 0)) : y(0, 0) + fz * (y(0, 1) - y(0, 0)) + fx * (y(1, 1) - y(0, 1));
+      expect(drapeHeightAt(ring, tris, h, 0, x, z), `${x} ${z}`).toBeCloseTo(laid, 9);
+    }
   });
 });

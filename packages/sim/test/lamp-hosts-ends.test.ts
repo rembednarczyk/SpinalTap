@@ -22,6 +22,13 @@ describe("a lamp on a low wall by the wall's end (G-2279)", () => {
     expect(lampAt(12.2, 9.8, wall("w", 5, 10, 12, 10, 12, 16))).toEqual({ x: 12, z: 10 });
     expect(lampAt(12.2, 9.8, wall("w", 5, 10, 12, 10), wall("v", 12, 10, 12, 16))).toEqual({ x: 12, z: 10 });
     expect(lampAt(20.2, 10, wall("w", 5, 10, 20, 10))).toEqual({ x: 20, z: 10 });
+    expect(lampAt(19.8, 10.2, wall("w", 5, 10, 19.992, 10))).toEqual({ x: expect.closeTo(19.8, 9), z: 10 });
+    expect(lampAt(19.99, 10.2, wall("w", 5, 10, 19.992, 10))).toEqual({ x: expect.closeTo(19.99, 9), z: 10 });
+    expect(lampAt(19.98, 10.2, wall("w", 5, 10, 19.98, 10))!.x).toBeCloseTo(19.98 - half, 9);
+    // The other stretches of a bent wall have no end of their own.
+    expect(lampAt(12.2, 10.05, wall("w", 5, 10, 12, 10, 12, 16))).toEqual({ x: 12, z: expect.closeTo(10.05, 9) });
+    // A fence carries no lamp: the wall ends at it.
+    expect(lampAt(12.2, 9.8, wall("w", 5, 10, 12, 10), { ...wall("f", 12, 10, 12, 16), kind: "fence" } as LublinBarrierData)!.x).toBeCloseTo(12 - half, 9);
     // Another wall's point half a wall off is another end.
     expect(lampAt(12.2, 9.8, wall("w", 5, 10, 12, 10), wall("v", 12.16, 10, 18, 10))!.x).not.toBe(12);
   });

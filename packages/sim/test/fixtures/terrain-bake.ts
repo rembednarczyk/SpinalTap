@@ -54,9 +54,9 @@ const ACROSS = 1;
 const WALKED: ReadonlySet<string> = new Set(["road", "sidewalk", "square", "cobble", "footway", "crossing"]);
 /** How far past a flight's end and off its side it is looked for (m). */
 const ROUND_CORNER = 0.4;
-/** Ground a pad digs this much under the import's is a cellar's, not the slope a flight climbs (m). */
+/** Ground a pad digs this much under the import's at a flight's end is a cellar's, not the slope the flight climbs (m). */
 const DUG = 0.1;
-/** Whether a building's or a yard's levelled ground (`PADS`) reaches (x, z), its cells of the import's 5 m too: a flight by the cellars under the Trybunał took their floor's slope for the Rynek's. */
+/** Whether a building's or a yard's levelled ground (`PADS`) reaches (x, z), its cells of the import's 5 m too. */
 const onPad = (x: number, z: number): boolean => PADS.some(({ rect: r, blend }) => x > r.minX - blend - 5 && x < r.maxX + blend + 5 && z > r.minZ - blend - 5 && z < r.maxZ + blend + 5);
 const walkedAt = (x: number, z: number): boolean =>
   MAP_CHUNKS.some(({ bounds: b, ground }) => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ && ground.some((g) => WALKED.has(g.surface) && pointInRingEvenOdd(x, z, Array.from({ length: g.outline.length >> 1 }, (_, i) => ({ x: g.outline[2 * i]!, z: g.outline[2 * i + 1]! })))));
@@ -95,11 +95,15 @@ export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x
     const vs = (rings.get(id) ?? []).flat().map((p) => ((p.z - az!) * (bx! - ax!) - (p.x - ax!) * (bz! - az!)) / len);
     return vs.length > 0 ? Math.max(0, Math.min(Math.max(...vs), -Math.min(...vs))) : 0;
   };
+  // A way by the cellars under the Trybunał climbs the Rynek's ground, the import's: it took the slope to their floor for that.
+  const dug = new Set([...runs].flatMap(([id, [ax, az, bx, bz]]) => ([[ax!, az!], [bx!, bz!]] as const).some(([x, z]) => onPad(x, z) && rawHeight(x, z) - (height(x, z) ?? Infinity) > DUG) ? [id.split("/")[0]!] : []));
+  const heightBy = (id: string) => (dug.has(id.split("/")[0]!) ? rawHeight : height);
   const grounds = new Map<string, RunGround>();
   const outer = new Map<string, GroundPoint[][]>();
   for (const way of new Set([...runs.keys()].map((id) => id.split("/")[0]!))) {
     const own = [...runs].filter(([id]) => id.startsWith(`${way}/`)).sort(([p], [q]) => Number(p.split("/")[1]) - Number(q.split("/")[1]));
-    const corners = own.flatMap(([, r], i) => (i === 0 ? [height(r[0]!, r[1]!), height(r[2]!, r[3]!)] : [height(r[2]!, r[3]!)]));
+    const climbed = heightBy(way);
+    const corners = own.flatMap(([, r], i) => (i === 0 ? [climbed(r[0]!, r[1]!), climbed(r[2]!, r[3]!)] : [climbed(r[2]!, r[3]!)]));
     // A way with a gap between its runs, or off the map, keeps the map's ground.
     if (corners.includes(null) || own.some(([, r], i) => i > 0 && Math.hypot(r[0]! - own[i - 1]![1][2]!, r[1]! - own[i - 1]![1][3]!) > ROUNDED)) continue;
     const bent = own.map(([id, r]) => ({ a: { x: r[0]!, z: r[1]! }, b: { x: r[2]!, z: r[3]! }, half: halfOf(id, r) }));
@@ -122,9 +126,8 @@ export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x
   return [...rings].flatMap(([id, own]) => {
     const [ax, az, bx, bz] = runs.get(id)! as readonly [number, number, number, number];
     const [a, b] = [{ x: ax, z: az }, { x: bx, z: bz }];
-    if ([a, b].some((p) => onPad(p.x, p.z) && rawHeight(p.x, p.z) - (height(p.x, p.z) ?? Infinity) > DUG)) return [];
     if (own.some((r) => CASTLE_RAMPS.some((c) => pointInRingEvenOdd((c.a.x + c.b.x) / 2, (c.a.z + c.b.z) / 2, r)) || r.filter((p) => onDeck(p.x, p.z)).length * 2 > r.length)) return [];
-    return crossFall({ a, b, rings: own }, height) > LEVEL ? [{ a, b, ys: stationsOf(a, b, height, grounds.get(id)), rings: [...own, ...(outer.get(id) ?? [])], open: [openAt(a, b, own, grounds.get(id)?.level), openAt(b, a, own, grounds.get(id)?.level)] as const }] : [];
+    return crossFall({ a, b, rings: own }, height) > LEVEL ? [{ a, b, ys: stationsOf(a, b, heightBy(id), grounds.get(id)), rings: [...own, ...(outer.get(id) ?? [])], open: [openAt(a, b, own, grounds.get(id)?.level), openAt(b, a, own, grounds.get(id)?.level)] as const }] : [];
   });
 };
 

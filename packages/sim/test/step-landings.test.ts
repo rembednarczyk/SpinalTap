@@ -156,6 +156,23 @@ describe("a run's ground between its bends (G-2278)", () => {
     expect(crossFall({ a: p.a, b: p.b, rings: [[{ x: 1, z: -1.4 }, { x: 7.9, z: -1.4 }, { x: 7.9, z: 1.4 }, { x: 1, z: 1.4 }]] }, at)).toBeLessThan(0.03);
   });
 
+  it("is past a bend as at it, where two flights meet within 0.15 m", () => {
+    const at = (x: number, z: number, off: number, from: "a" | "b" = "b") => {
+      // One climbs along x to 8 and on, the next goes off level from its end, `off` m past it.
+      const [near, far] = [{ x: 8 + off, z: 0 }, { x: 8 + off, z: 8 }];
+      const up = (t: number) => 0.2 * t;
+      const p = from === "b" ? { a: { x: 0, z: 0 }, b: { x: 8, z: 0 } } : { a: { x: 8, z: 0 }, b: { x: 0, z: 0 } };
+      const ring = [{ x: -1.4, z: -1.5 }, { x: 9.5, z: -1.5 }, { x: 9.5, z: 1.5 }, { x: -1.4, z: 1.5 }];
+      return bandHeight(x, z, 0, [{ ...p, ys: stationsOf(p.a, p.b, (u) => up(u)), rings: [ring] }, { a: near, b: far, ys: stationsOf(near, far, () => 1.6), rings: [[{ x: 20, z: 20 }, { x: 21, z: 20 }, { x: 21, z: 21 }]] }]);
+    };
+    for (const from of ["a", "b"] as const) {
+      expect(at(9, -1, 0.14, from)).toBeCloseTo(1.6, 2);
+      expect(at(9, -1, 0.16, from)).toBeCloseTo(1.8, 2);
+      // Its free end's ground goes on as the map's.
+      expect(at(-1, 0, 0.14, from)).toBeCloseTo(-0.2, 2);
+    }
+  });
+
   it("goes on from one flight to the next by the inner side of a bend where the next is too short for a landing, whichever way they turn", () => {
     for (const s of [1, -1]) {
       // The next one climbs 1.3 m in 2.5: no landing leaves it a grade a walker climbs.
@@ -179,7 +196,7 @@ describe("a run's ground between its bends (G-2278)", () => {
 describe("a run's ground over a terrace's edge (G-2278)", () => {
   const [a, b] = [{ x: 0, z: 0 }, { x: 10, z: 0 }];
   /** Two levels `rise` apart, the bank between them from x 4 to 6. */
-  const terrace = (rise: number) => (x: number) => rise * Math.max(0, Math.min(1, (x - 4) / 2));
+  const terrace = (rise: number) => (x: number) => 0.05 * x + rise * Math.max(0, Math.min(1, (x - 4) / 2));
   const ys = (h: (x: number) => number) => stationsOf(a, b, h);
   const climb = (h: (x: number) => number) => { const y = ys(h); return Math.max(...y.slice(1).map((v, i) => Math.abs(v - y[i]!))) / (13 / (y.length - 1)); };
 
@@ -187,15 +204,15 @@ describe("a run's ground over a terrace's edge (G-2278)", () => {
     for (const h of [terrace(1.6), (x: number) => 5 - terrace(1.6)(x)]) {
       expect(climb(h)).toBeGreaterThan(STEEPEST - 0.02);
       expect(climb(h)).toBeLessThan(STEEPEST + 0.005);
-      expect(ys(h)[0]).toBeCloseTo(h(0), 3);
-      expect(ys(h).at(-1)).toBeCloseTo(h(10), 3);
+      expect(ys(h)[0]).toBeCloseTo(h(-1.5), 3);
+      expect(ys(h).at(-1)).toBeCloseTo(h(11.5), 3);
     }
   });
 
   it("is the map's where that climbs more gently, and an even climb where the run is steeper from end to end", () => {
     const gentle = terrace(1);
     ys(gentle).forEach((y, i, all) => expect(y).toBeCloseTo(gentle(-1.5 + (i * 13) / (all.length - 1)), 3));
-    const steep = terrace(7);
+    const steep = terrace(6.5);
     ys(steep).forEach((y, i, all) => { const t = -1.5 + (i * 13) / (all.length - 1); if (t > 0 && t < 10) expect(y, `${t}`).toBeCloseTo(0.7 * t, 2); });
   });
 });
