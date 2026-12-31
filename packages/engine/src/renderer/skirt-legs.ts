@@ -1,4 +1,4 @@
-import { type Mesh, Vector3, VertexBuffer, VertexData } from "../babylon";
+import { type Mesh, Vector3, VertexBuffer } from "../babylon";
 import type { CharacterRig } from "./character-rig";
 import { type FullBody, fullBodyOf, hipJoint } from "./clips/full-body";
 import { fullShown } from "./clips/full-pose";
@@ -54,13 +54,13 @@ interface Skirt {
   readonly at: Float32Array;
   readonly normals: Float32Array;
   /** The mesh has a point for either face of the cloth and for either end of its seam: each one's place, and whether it faces in. */
-  readonly placeOf: readonly number[];
+  readonly placeOf: Uint32Array;
   readonly facesIn: readonly boolean[];
   /** The places as they hang, where they are now and how the cloth faces there, and its triangles, those facing out. */
   readonly hung: Float32Array;
   readonly places: Float32Array;
   readonly facing: Float32Array;
-  readonly triangles: readonly number[];
+  readonly triangles: Uint32Array;
   /** From the waist down. */
   readonly rows: readonly Row[];
   /** How far each leg has the cloth out ahead, behind and to its side (m); null: not on its legs. */
@@ -104,7 +104,7 @@ export const wearSkirtLegs = (rig: CharacterRig, mesh: Mesh | null): void => {
   mesh.setVerticesData(VertexBuffer.PositionKind, still.slice(), true);
   mesh.setVerticesData(VertexBuffer.NormalKind, stillNormals.slice(), true);
   skirts.set(rig, {
-    mesh, still, stillNormals, at: still.slice(), normals: stillNormals.slice(), placeOf, facesIn, triangles, out: null, up: [0, 0], share: 0,
+    mesh, still, stillNormals, at: still.slice(), normals: stillNormals.slice(), placeOf: Uint32Array.from(placeOf), facesIn, triangles: Uint32Array.from(triangles), out: null, up: [0, 0], share: 0,
     hung: Float32Array.from(hung), places: Float32Array.from(hung), facing: new Float32Array(hung.length),
     rows: [...rows].sort(([a], [b]) => b - a).map(([y, places]) => ({ y: y / 1e4, wide: most(places, 0), deep: most(places, 2), places })),
   });
@@ -162,7 +162,7 @@ const outOver = (s: Skirt, leg: readonly [Vector3, Vector3, Vector3], long: numb
   return [knee, Math.max(end, knee - SLANT * (1 - AT_KNEE) * (top - hem))];
 };
 /** How much of the way of a leg the cloth goes that is at `x` in a row. */
-const besides = ([at, , r]: readonly [number, number, number], x: number, wide: number): number => 1 - smooth((Math.abs(x - at) - r) / (ASIDE * wide));
+const besides = (leg: readonly [x: number, z: number, r: number], x: number, wide: number): number => 1 - smooth((Math.abs(x - leg[0]) - leg[2]) / (ASIDE * wide));
 /** Out at once, but for a jump, and back in its time. */
 const goTo = (from: number, to: number, dt: number, [fastest, falls]: readonly [number, number]): number =>
   to > from ? from + Math.min(fastest * dt, (to - from) * (1 - Math.exp(-dt / GIVES))) : to + (from - to) * Math.exp(-dt / falls);
@@ -233,15 +233,23 @@ export const skirtOverLegs = (rig: CharacterRig, dt: number): void => {
     const [left, right] = [legAt(legs[0], long, y), legAt(legs[1], long, y)];
     const aside = out.map((o) => (covers * outAt(o[2], down)) / wide) as [number, number];
     const at = lies.map(({ still: rest, legs: over }) => [outAt(rest, down), outAt(over[0], down), outAt(over[1], down)] as const);
+    const [[restA, leftA, rightA], [restB, leftB, rightB]] = [at[0]!, at[1]!];
+    const lifts = smooth((down - AT_KNEE) / (1 - AT_KNEE));
     for (const p of places) {
-      const [x, z] = [s.hung[p * 3]!, s.hung[p * 3 + 2]!];
-      const way = z < 0 ? 1 : 0;
+      const x = s.hung[p * 3]!;
+      const z = s.hung[p * 3 + 2]!;
+      const behind = z < 0;
       // The seam at the side stays where it is.
       const faces = smooth((2 * Math.abs(z)) / deep);
-      const [rest, l, r] = at[way]!;
-      const goes = rest + Math.max(0, (l - rest) * besides(left, x, wide), (r - rest) * besides(right, x, wide));
-      const to = z + (way ? -1 : 1) * covers * faces * goes;
-      const under = y - top + (way ? faces * smooth((down - AT_KNEE) / (1 - AT_KNEE)) * Math.max(s.up[0] * besides(left, x, wide), s.up[1] * besides(right, x, wide)) : 0);
+      const rest = behind ? restB : restA;
+      const l = (behind ? leftB : leftA) - rest;
+      const r = (behind ? rightB : rightA) - rest;
+      const up = behind ? lifts : 0;
+      const byLeft = l > 0 || up * s.up[0] > 0 ? besides(left, x, wide) : 0;
+      const byRight = r > 0 || up * s.up[1] > 0 ? besides(right, x, wide) : 0;
+      const goes = rest + Math.max(0, l * byLeft, r * byRight);
+      const to = z + (behind ? -1 : 1) * covers * faces * goes;
+      const under = y - top + (up > 0 ? faces * up * Math.max(s.up[0] * byLeft, s.up[1] * byRight) : 0);
       s.places[p * 3] = x * (1 + aside[x < 0 ? 0 : 1]);
       s.places[p * 3 + 1] = top + under * cos + to * sin;
       s.places[p * 3 + 2] = to * cos - under * sin;
@@ -249,15 +257,62 @@ export const skirtOverLegs = (rig: CharacterRig, dt: number): void => {
   }
   draw(s);
 };
+/** How the cloth faces at each place: the mean of its triangles there. As `VertexData.ComputeNormals` has it, to the last bit, in a third of the time: this goes every frame, and so it takes no arrays apart either. */
+const face = (at: Float32Array, triangles: Uint32Array, out: Float32Array): void => {
+  out.fill(0);
+  for (let i = 0; i < triangles.length; i += 3) {
+    const a = triangles[i]! * 3;
+    const b = triangles[i + 1]! * 3;
+    const c = triangles[i + 2]! * 3;
+    const bx = at[b]!;
+    const by = at[b + 1]!;
+    const bz = at[b + 2]!;
+    const px = at[a]! - bx;
+    const py = at[a + 1]! - by;
+    const pz = at[a + 2]! - bz;
+    const qx = at[c]! - bx;
+    const qy = at[c + 1]! - by;
+    const qz = at[c + 2]! - bz;
+    let x = py * qz - pz * qy;
+    let y = pz * qx - px * qz;
+    let z = px * qy - py * qx;
+    const long = Math.sqrt(x * x + y * y + z * z) || 1;
+    x /= long;
+    y /= long;
+    z /= long;
+    out[a]! += x;
+    out[a + 1]! += y;
+    out[a + 2]! += z;
+    out[b]! += x;
+    out[b + 1]! += y;
+    out[b + 2]! += z;
+    out[c]! += x;
+    out[c + 1]! += y;
+    out[c + 2]! += z;
+  }
+  for (let i = 0; i < out.length; i += 3) {
+    const x = out[i]!;
+    const y = out[i + 1]!;
+    const z = out[i + 2]!;
+    const long = Math.sqrt(x * x + y * y + z * z) || 1;
+    out[i] = x / long;
+    out[i + 1] = y / long;
+    out[i + 2] = z / long;
+  }
+};
 /** The mesh as its places are now, lit as it faces there: as it hung still, a side drawn out shone in a broad stripe. */
 const draw = (s: Skirt): void => {
-  VertexData.ComputeNormals(s.places, s.triangles as number[], s.facing);
-  for (let i = 0; i < s.placeOf.length; i++) {
-    const [p, sign] = [s.placeOf[i]! * 3, s.facesIn[i] ? -1 : 1];
-    for (let k = 0; k < 3; k++) {
-      s.at[i * 3 + k] = s.places[p + k]!;
-      s.normals[i * 3 + k] = sign * s.facing[p + k]!;
-    }
+  const { placeOf, places, facing, facesIn, at, normals } = s;
+  face(places, s.triangles, facing);
+  for (let i = 0; i < placeOf.length; i++) {
+    const p = placeOf[i]! * 3;
+    const sign = facesIn[i] ? -1 : 1;
+    at[i * 3] = places[p]!;
+    at[i * 3 + 1] = places[p + 1]!;
+    at[i * 3 + 2] = places[p + 2]!;
+    normals[i * 3] = sign * facing[p]!;
+    normals[i * 3 + 1] = sign * facing[p + 1]!;
+    normals[i * 3 + 2] = sign * facing[p + 2]!;
   }
   s.mesh.updateVerticesData(VertexBuffer.PositionKind, s.at);
   s.mesh.updateVerticesData(VertexBuffer.NormalKind, s.normals);
