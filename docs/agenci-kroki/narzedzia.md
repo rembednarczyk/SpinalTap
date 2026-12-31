@@ -699,9 +699,13 @@ Kody:     0 gotowe, 1 --log przy wyłączonym trybie, 2 zły argument albo brak 
 ```text
 pnpm board: tablica kanban orkiestratora liczona z rejestru (Artifact, ArtifactData batch), reguła 19.12.
 Składnia: pnpm board [--registry <worktree rejestru>] [--state <katalog>] plan | confirm | version DOC=N...
-Wejście:  docs/glitches.md i docs/glitches-archiwum.md z --registry (domyślnie bieżący katalog), otwarte PR-y
-          (pnpm status i gh api, repo z ORKIESTRACJA_REPO albo origin), stan wysłanych paczek w --state
-          (albo BOARD_STATE, /root/.claude/tablica: sent.json, questions.json), poza repo.
+          pnpm board praca|obejrzyj <id> ["<tytuł>" "<opis>" [G-NNN | ADR-NNNN[:etap] | https://… | etykieta]...]
+Wejście:  docs/glitches.md, docs/glitches-archiwum.md i docs/adr z --registry (domyślnie bieżący katalog), otwarte
+          PR-y (pnpm status i gh api, repo z ORKIESTRACJA_REPO albo origin), wstrzymane PR-y (ORKIESTRACJA_WSTRZYMANE
+          albo /root/.claude/wstrzymane-pr.txt), stan w --state (albo BOARD_STATE, /root/.claude/tablica: sent.json,
+          questions.json, prace.json, obejrzyj.json), poza repo.
+Karty:    praca = trwa teraz („W toku”), obejrzyj = czeka na oko użytkownika („Weryfikacja”); ten sam <id>
+          podmienia wpis, sam <id> bez tytułu go zdejmuje. PR w „Weryfikacji” to PR z pnpm state --hold.
 Wyjście:  plan: pliki paczek w <stan>/out, <stan>/plan.json i na stdout „N zapisów w B batch(ach)” z batchami
           JSON albo „tablica aktualna, nic do zapisu”; confirm po udanym batchu zapisuje wersje i hashe
           w sent.json; version DOC=N poprawia wersję po odrzuceniu.
