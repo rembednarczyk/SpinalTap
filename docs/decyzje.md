@@ -874,6 +874,8 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 
 **Limit wierzchołków miasta: 3 mln (użytkownik, 30.12):** „Co powiesz na 3mln na miasto przy naszych ambicjach?”, po informacji, że miasto z fasadami 2077 ma 2 502 381 wierzchołków (G-2280). Limit całego miasta w pamięci rośnie z 2,5 do 3 mln (ADR-0079). Test liczy odtąd także miasto z fasadami. Limity obrazu z jednego miejsca (wywołania rysowania, siatki, trójkąty na telefonie) i 2 % światła na front bez zmian.
 
+**Tablica: kolumna „Weryfikacja” (użytkownik, 31.12):** „Tak, wprowadź obie grupy i popraw W toku oraz ADR-y”. W „Weryfikacji” są PR-y w trakcie niezależnej kontroli i rzeczy do obejrzenia przez użytkownika (z linkiem i jednym zdaniem, na co patrzeć; karta znika po odpowiedzi, uwagi idą do rejestru). „W toku” pokazuje tylko prace, które naprawdę trwają, glitche naprawione częściowo wracają do „Do zrobienia” z etykietą. ADR-y i ich etapy liczy skrypt z dokumentów.
+
 **Nowa Seki, piąta runda (użytkownik, 30.12):** „Tak zgadzam się na piątą rundę Seki”. Wąska: włosy z przodu, usta, brzeg koszulki, ochraniacze kolan i punkt na kurtce Hebi. Wszczepy dalej bez zmian. Po rundzie arkusz do użytkownika.
 
 **Wzory ścian w plikach (użytkownik, 30.12):** „Tak, zapisz wzory ścian w plikach i działaj dalej”. Farba i zużycie ścian przestają powstawać z szumu na starcie gry, a gra wczytuje gotowe obrazy, jak przy muralu (G-2282). Wygląd bez zmian.
