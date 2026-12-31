@@ -21,6 +21,8 @@ export const SPRAY = {
   faded: 0.5,
   /** How bright the shining paint is by night. */
   glow: 0.62,
+  /** The light a wall's shade leaves on it, so that the paint is no darker than its wall: how much, of what hue, gone where the light on it is so many times more. */
+  shade: { least: 0.16, hue: [0.95, 0.88, 1.12], gone: 3 },
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
@@ -56,8 +58,17 @@ export const GRAFFITI_PAINT_GLSL = /* glsl */ `#ifdef ${GRAFFITI}
 #endif
 `;
 
-/** Last, over the fog: the shining paint, by night. */
+/** Before the haze: what the walls have and the street furniture has not (the neon's light low on them, no black hole in the shade), and the shining paint by night. */
 export const GRAFFITI_AIR_GLSL = /* glsl */ `#ifdef ${GRAFFITI}
+  if (vUV.x > 0.5) {
+#ifdef DUSK
+    float fall = dot(color, vec3(0.3, 0.59, 0.11)) / max(dot(albedo, vec3(0.3, 0.59, 0.11)), 0.02);
+    float dim = max(1.0 - fall / ${f(Number((SPRAY.shade.least * SPRAY.shade.gone).toFixed(3)))}, 0.0);
+    color += albedo * vec3(${SPRAY.shade.hue.map(f).join(", ")}) * ${f(SPRAY.shade.least)} * dim;
+#else
+    color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * 0.18 * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
+#endif
+  }
   color = mix(color, sprayLight.rgb, sprayLight.a * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
 #endif
 `;
