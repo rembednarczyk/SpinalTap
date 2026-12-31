@@ -7,7 +7,7 @@ import { planGround } from "../src/renderer/mapcity/cell-ground";
 import { DRAPE_GRID, SURFACE_LIFT, drapeHeightAt, finerGround, planTerrain } from "../src/renderer/mapcity/ground-plan";
 import { MapEntries } from "../src/renderer/mapcity/map-entries";
 import { type P2, boundsOf, cleanRing, triangulate } from "../src/renderer/mapcity/polygon";
-import { FLAT_WITHIN, drapeFine, fineSquares } from "../src/renderer/mapcity/terrain-fine";
+import { LAID_WITHIN, TERRAIN_WITHIN, drapeFine, fineSquares } from "../src/renderer/mapcity/terrain-fine";
 import { MeshSink } from "../src/renderer/mesh-sink";
 
 /** Terrain drawn with finer heights in some cells (G-849): `cell` m cells, 4 x 4 of them, two side by side in 2 x 2 parts. */
@@ -202,12 +202,13 @@ describe("the paving laid over the terrain's cells with finer heights (G-849)", 
 });
 
 describe("the squares a cell with finer heights is laid in (G-2278)", () => {
+  const squaresOf = (own: readonly number[], parts: number, i: number, j: number, side: number) => fineSquares(own, parts, i, j, side, LAID_WITHIN);
   const heights = (parts: number, y: (i: number, j: number) => number) => Array.from({ length: (parts + 1) ** 2 }, (_, k) => y(k % (parts + 1), Math.floor(k / (parts + 1))));
 
   it("is one where the ground lies in two planes, within a millimetre", () => {
-    expect(FLAT_WITHIN).toBe(0.001);
-    expect(fineSquares(heights(8, (i, j) => 0.1 * i - 0.2 * j), 8, 0, 0, 8)).toEqual([{ i: 0, j: 0, side: 8 }]);
-    const bump = (d: number) => fineSquares(heights(8, (i, j) => (i === 3 && j === 5 ? d : 0)), 8, 0, 0, 8);
+    expect([LAID_WITHIN, TERRAIN_WITHIN]).toEqual([0.001, 0.005]);
+    expect(squaresOf(heights(8, (i, j) => 0.1 * i - 0.2 * j), 8, 0, 0, 8)).toEqual([{ i: 0, j: 0, side: 8 }]);
+    const bump = (d: number) => squaresOf(heights(8, (i, j) => (i === 3 && j === 5 ? d : 0)), 8, 0, 0, 8);
     expect(bump(0.0009)).toHaveLength(1);
     expect(bump(-0.0009)).toHaveLength(1);
     // Down to the four parts round the point, the rest as large as it is flat.
@@ -221,19 +222,19 @@ describe("the squares a cell with finer heights is laid in (G-2278)", () => {
   });
 
   it("covers the cell once from the corner asked, in its parts where they are odd", () => {
-    expect(fineSquares(heights(16, (i, j) => (i * j) % 3), 16, 8, 8, 8)).toHaveLength(64);
-    expect(fineSquares(heights(3, (i) => i), 3, 0, 0, 3)).toHaveLength(9);
-    expect(fineSquares(heights(3, (i, j) => (i * j) % 2), 3, 0, 0, 3)).toHaveLength(9);
+    expect(squaresOf(heights(16, (i, j) => (i * j) % 3), 16, 8, 8, 8)).toHaveLength(64);
+    expect(squaresOf(heights(3, (i) => i), 3, 0, 0, 3)).toHaveLength(9);
+    expect(squaresOf(heights(3, (i, j) => (i * j) % 2), 3, 0, 0, 3)).toHaveLength(9);
   });
 
   it("is folded along the diagonal the grid's cells are cut on alone, and told from the square's own heights", () => {
-    expect(fineSquares(heights(8, (i, j) => Math.max(0, i - j)), 8, 0, 0, 8)).toHaveLength(1);
-    expect(fineSquares(heights(8, (i, j) => Math.max(0, j - i)), 8, 0, 0, 8)).toHaveLength(1);
-    expect(fineSquares(heights(8, (i, j) => Math.max(0, i + j - 8)), 8, 0, 0, 8).length).toBeGreaterThan(4);
+    expect(squaresOf(heights(8, (i, j) => Math.max(0, i - j)), 8, 0, 0, 8)).toHaveLength(1);
+    expect(squaresOf(heights(8, (i, j) => Math.max(0, j - i)), 8, 0, 0, 8)).toHaveLength(1);
+    expect(squaresOf(heights(8, (i, j) => Math.max(0, i + j - 8)), 8, 0, 0, 8).length).toBeGreaterThan(4);
     // Level but in the quarter asked, or bumpy but there.
     for (const [i0, j0] of [[8, 8], [8, 0], [0, 8]] as const) {
       const own = (i: number, j: number) => i >= i0 && i <= i0 + 8 && j >= j0 && j <= j0 + 8;
-      expect(fineSquares(heights(16, (i, j) => (own(i, j) ? i + j : (i * j) % 3)), 16, i0, j0, 8)).toEqual([{ i: i0, j: j0, side: 8 }]);
+      expect(squaresOf(heights(16, (i, j) => (own(i, j) ? i + j : (i * j) % 3)), 16, i0, j0, 8)).toEqual([{ i: i0, j: j0, side: 8 }]);
     }
   });
 
@@ -249,6 +250,21 @@ describe("the squares a cell with finer heights is laid in (G-2278)", () => {
     const cell = (i: number, j: number) => heights(parts, (p, q) => at(i * 2.5 + (p * 2.5) / parts, j * 2.5 + (q * 2.5) / parts));
     return { originX: 0, originZ: 0, cell: 2.5, cols: 5, rows: 5, heights: Array.from({ length: 25 }, (_, k) => at((k % 5) * 2.5, Math.floor(k / 5) * 2.5)), fine: { parts, cells: new Map([[1 * 4 + 2, cell(2, 1)]]) } };
   };
+
+  it("is the terrain's up to half a centimetre off, where the paving on it is within a millimetre", () => {
+    const g = ridged();
+    // The vertices of the terrain drawn with a bump `d` high in its finer cell, and the squares the paving there is laid in.
+    const drawn = (d: number) => {
+      const own = heights(8, (i, j) => (i === 3 && j === 5 ? d : 0));
+      const t = { ...g, heights: g.heights.map(() => 0), fine: { parts: 8, cells: new Map([[1 * 4 + 2, own]]) } };
+      const sink = new MeshSink();
+      planTerrain(sink, t);
+      return [sink.vertexCount, drapeFine([t], DRAPE_GRID)!.at(2, 1)!.length] as const;
+    };
+    const [flat] = drawn(0);
+    expect([drawn(0.0009), drawn(0.0049)[0], drawn(0.0049)[1] > 1]).toEqual([[flat, 1], flat, true]);
+    expect(drawn(0.0051)[0]).toBeGreaterThan(flat);
+  });
 
   it("shares its corners between the squares, and paving is laid over them as over the terrain", () => {
     const g = ridged();

@@ -11,14 +11,16 @@ export interface FineSquare {
 }
 
 /**
- * How far off the finer heights a square laid whole may lie (m). A flight's ground is level across it and climbs evenly along
- * it: drawn whole in its finest parts it cost a phone 180 thousand triangles, most of them in one plane. No more than two pieces of
- * paving may lie apart where they overlap (`OVERLAP_STEP` of the glitch scan): where a larger square meets smaller ones each reads its own.
+ * How far off the finer heights a square of the terrain laid whole may lie (m), and one of what is laid on it. A flight's ground is level across it and climbs evenly along
+ * it: drawn whole in its finest parts it cost a phone 180 thousand triangles, most of them in one plane. The terrain's
+ * stays under the thinnest of the surfaces' lifts with the paving's, so it shows through none; two pieces of paving lie no farther
+ * apart where they overlap (`OVERLAP_STEP` of the glitch scan), as where a larger square meets smaller ones each reads its own.
  */
-export const FLAT_WITHIN = 0.001;
+export const TERRAIN_WITHIN = 0.005;
+export const LAID_WITHIN = 0.001;
 
-/** The squares of the finer heights `own` (`parts` a side) from (i, j), `side` parts wide, as large as each lies in two triangles cut corner to corner (Pattern: a restricted quadtree of a terrain's level of detail). */
-export const fineSquares = (own: readonly number[], parts: number, i: number, j: number, side: number): FineSquare[] => {
+/** The squares of the finer heights `own` (`parts` a side) from (i, j), `side` parts wide, `within` of them, as large as each lies in two triangles cut corner to corner (Pattern: a restricted quadtree of a terrain's level of detail). */
+export const fineSquares = (own: readonly number[], parts: number, i: number, j: number, side: number, within: number): FineSquare[] => {
   const y = (p: number, q: number) => own[q * (parts + 1) + p]!;
   const flat = (): boolean => {
     const [a, b, c, d] = [y(i, j), y(i + side, j), y(i + side, j + side), y(i, j + side)];
@@ -26,13 +28,13 @@ export const fineSquares = (own: readonly number[], parts: number, i: number, j:
       for (let p = 0; p <= side; p++) {
         const [fx, fz] = [p / side, q / side];
         const laid = fx >= fz ? a + fx * (b - a) + fz * (c - b) : a + fz * (d - a) + fx * (c - d);
-        if (Math.abs(laid - y(i + p, j + q)) > FLAT_WITHIN) return false;
+        if (Math.abs(laid - y(i + p, j + q)) > within) return false;
       }
     return true;
   };
   if (side % 2 === 1 || flat()) return side % 2 === 1 && side > 1 ? Array.from({ length: side * side }, (_, k) => ({ i: i + (k % side), j: j + Math.floor(k / side), side: 1 })) : [{ i, j, side }];
   const half = side / 2;
-  return [0, half].flatMap((q) => [0, half].flatMap((p) => fineSquares(own, parts, i + p, j + q, half)));
+  return [0, half].flatMap((q) => [0, half].flatMap((p) => fineSquares(own, parts, i + p, j + q, half, within)));
 };
 
 /**
@@ -58,7 +60,7 @@ export const planFineCell = (sink: MeshSink, grid: TerrainGrid, col: number, row
   const wide = Math.min(parts, Math.max(1, Math.round(most / side)));
   for (let j = 0; j < parts; j += wide)
     for (let i = 0; i < parts; i += wide)
-      for (const q of fineSquares(own, parts, i, j, wide)) {
+      for (const q of fineSquares(own, parts, i, j, wide, TERRAIN_WITHIN)) {
         const [a, b, c, d] = [at(q.i, q.j), at(q.i + q.side, q.j), at(q.i + q.side, q.j + q.side), at(q.i, q.j + q.side)];
         face(sink, a, b, c, up);
         face(sink, a, c, d, up);
@@ -98,7 +100,7 @@ export const drapeFine = (grids: Iterable<TerrainGrid>, cell: number): DrapeFine
         const key = cellKey(i0 + p, k0 + q);
         // Where in the drape's cell the grid's own begins: 0, or half of it for a grid of 1.25 m.
         const [dx, dz] = [g.originX + col * g.cell - i0 * cell, g.originZ + row * g.cell - k0 * cell].map((d) => Math.max(0, d));
-        const squares = () => fineSquares(heights, g.fine!.parts, p * wide, q * wide, wide).map((f) => ({ i: dx! + (f.i - p * wide) * part, j: dz! + (f.j - q * wide) * part, side: f.side * part }));
+        const squares = () => fineSquares(heights, g.fine!.parts, p * wide, q * wide, wide, LAID_WITHIN).map((f) => ({ i: dx! + (f.i - p * wide) * part, j: dz! + (f.j - q * wide) * part, side: f.side * part }));
         cells.set(key, [...(cells.get(key) ?? []), squares]);
       }
     }
