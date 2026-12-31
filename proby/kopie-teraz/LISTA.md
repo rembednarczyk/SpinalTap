@@ -1,5 +1,4 @@
-- feat/adr0143-gladkie-drzewa: 0328e178cd2d7fed1177b005cf94d49ec1bd2b12, worktree gladkie, odtworzenie: git fetch <plik> feat/adr0143-gladkie-drzewa:feat/adr0143-gladkie-drzewa
-- feat/adr0143-graffiti-od-nowa: 2917d36b8c6f535b760ac8e554ed598b3d362676, worktree graffiti, odtworzenie: git fetch <plik> feat/adr0143-graffiti-od-nowa:feat/adr0143-graffiti-od-nowa
+- feat/adr0143-graffiti-od-nowa: 12a0ca1ee186b8094d88a4186c75d7d6e3c55725, worktree graffiti, odtworzenie: git fetch <plik> feat/adr0143-graffiti-od-nowa:feat/adr0143-graffiti-od-nowa
 - fix/radiowoz-zawracanie: 9f28605748ad45aad52f621c7b01f6bd64aea943, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-zawracanie:fix/radiowoz-zawracanie
 - feat/adr0132-e8s-seki: c5e76e80add52a07dff68f0513d4f4e4ac08f21a, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
-- feat/adr0143-wiatr: 7e8b69965cbac1887e5a4703cb5f11beb593790b, worktree wiatr, odtworzenie: git fetch <plik> feat/adr0143-wiatr:feat/adr0143-wiatr
+- feat/adr0143-wiatr: 5668f0436852a1c9b7d72a9f6e0d2a0f69aeca57, worktree wiatr, odtworzenie: git fetch <plik> feat/adr0143-wiatr:feat/adr0143-wiatr
