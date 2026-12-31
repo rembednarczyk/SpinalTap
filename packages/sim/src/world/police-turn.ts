@@ -33,6 +33,11 @@ const APART = 3.6;
 const BACK_UP = { most: 8, speed: 1.5, from: 0.5, facing: 0.5 } as const;
 /** Turning on the spot it leaves those standing there this much (m), or with less between them now none, reading its turn by steps of this (rad). */
 const SWEEP = { room: 0.1, step: 0.1 } as const;
+/**
+ * Stood there this long (s), as before going round somebody the map leaves no place round (`LAST_RESORT`), it has no way on (G-2290): with its call this
+ * near (m), as far as its crew walks in the minute a call takes, they get out there. Turning faster than this (rad/s) it is on its way round yet.
+ */
+const HELD = { after: 10, near: 70, turning: 0.1 } as const;
 /** It looks for a place by steps of this (m), and reads the way across by as much. */
 const STEP = 0.5;
 
@@ -229,3 +234,10 @@ export const sweepClear = (car: CarState, path: LanePath, along: number, input: 
   const side = Math.sign(input.steer);
   return clears(side, side > 0 ? left : 2 * Math.PI - left) ? input : { ...input, steer: 0 };
 };
+
+/**
+ * Has a unit on a call stood `stuck` s where it turns back, with no way on and its call `at` near (G-2290)? Come round by somebody standing there it had one
+ * of the traffic before it, come up behind it as it turned: that one waited for it, it for that one, for as long as she stood there.
+ */
+export const heldAtTurn = (car: CarState, path: LanePath, along: number, stuck: number, at: { x: number; z: number }): boolean =>
+  stuck > HELD.after && Math.abs(car.ang.y) < HELD.turning && foldNear(path, along, STEP) !== null && Math.hypot(at.x - car.pos.x, at.z - car.pos.z) <= HELD.near;
