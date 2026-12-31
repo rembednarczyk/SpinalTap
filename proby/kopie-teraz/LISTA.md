@@ -1,4 +1,5 @@
 - feat/adr0143-fragment-okna: 1fe3fd18df20d1ce67998abc4329b5732bb94631, worktree fokna, odtworzenie: git fetch <plik> feat/adr0143-fragment-okna:feat/adr0143-fragment-okna
+- feat/adr0143-fragment-szyldy: 42d143ab7958402aeaef17abb18bdafe5b0784b9, worktree fszyldy, odtworzenie: git fetch <plik> feat/adr0143-fragment-szyldy:feat/adr0143-fragment-szyldy
 - feat/pelny-ruch-obsady: cf9e8790226c6002643081d7c671f7f7f5e567a7, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
 - fix/radiowoz-domkniecie: 391a318a20a224358fccef746a2e490089b6211e, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-domkniecie:fix/radiowoz-domkniecie
 - fix/schody-zbocza: fe6fd1d5159d8bdd49c8aeb7632a94545c6c71ed, worktree schody3, odtworzenie: git fetch <plik> fix/schody-zbocza:fix/schody-zbocza

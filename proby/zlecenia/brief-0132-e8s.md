@@ -47,3 +47,11 @@ Wejście do gry: `models/seki.vrm`, manifest, `credits.ts`, ikona, ekran nowej g
 - Trójkąty najwyżej 20 000, plik do 2 MiB, przenikania w podglądzie najwyżej 19 (runda 5: 18).
 - Arkusz `ark6.png`: wzór, runda 5, runda 6 (głowa z pięciu stron, szyja z przodu, z 3/4 i z tyłu z bliska w kadrze od brody do obojczyków, siedem widoków ciała, gra z 1 i 3 m w dzień i w nocy z przodu, z boku i z tyłu, usta neutralne, a, i; kurtka Hebi od tyłu; trzy klatki biegu). Obejrzyj wszystko w pełnej rozdzielczości przed oddaniem.
 - Katalog scratchpad jest wspólny: własne pliki pomocnicze trzymaj w `/root/wzor-seki/praca/r6/`, nie nadpisuj cudzych. Wzorów użytkownika nie kopiujesz do worktree, do S ani na GitHub.
+
+
+## Runda 7 (decyzja użytkownika 31.12: „Siódma runda na Seki”, wąska)
+- **Zakres:** `/root/wzor-seki/praca/uwagi-runda7.md`, nic ponad to. Sylwetka i szyja z rundy 6 zostają co do wierzchołka; pokaż to porównaniem siatek.
+- Zacznij od scalenia origin/main. Obrys włosów zmierz na wzorze i na modelu na pięciu wysokościach (brew, oko, nos, usta, żuchwa) z przodu, z boku i z 3/4; różnica najwyżej 5 % wysokości głowy, tabela w raporcie.
+- Trójkąty najwyżej 20 000, plik do 2 MiB, przenikania w podglądzie nie więcej niż w rundzie 6 poza punktem 7, który ma spaść.
+- Arkusz `ark7.png`: wzór, runda 6, runda 7: głowa z ośmiu stron co 45 stopni w tej samej skali, gra z 1 i 3 m z przodu, boku i tyłu w dzień i w nocy, kamizelka balistyczna z przodu, z 3/4 i z boku, kurtka Hebi, trzy klatki biegu i chodu.
+- Pliki pomocnicze w `/root/wzor-seki/praca/r7/`. Wzorów użytkownika nie kopiujesz do worktree, do S ani na GitHub. Kadry pokazują postać w całości albo samą głowę i strój roboczy, bez kadrów skupionych na ciele.

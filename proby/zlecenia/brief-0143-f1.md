@@ -23,3 +23,13 @@ Kolizje: `obsada` (renderer/clips, model-rig, character-*), `schody3` (mapcity/c
 - Arkusz: wizja, przed, po, w jednym rzędzie na kadr, podpisy po polsku. Tabela zmierzonych L przed, po i w wizji.
 - Sprawdź migotanie szprosów w ruchu (seria 3 klatek co 4 cm) i koszt klatki przed i po: na telefonie (low) najwyżej +3 %.
 - Miasto stoi na tych samych shaderach: obejrzyj też jedną ulicę spoza fragmentu (Grodzka albo Lubartowska).
+
+
+## Runda 4 (decyzja użytkownika 31.12: „okna tak; zapalić więcej okien; drzewa tak”)
+Najpierw scal origin/main. Uwagi oceny 3 z wynikami i liczbami: ostatni wynik z polem „wady” w /root/.claude/projects/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/subagents/workflows/wf_9aed612d-c76/journal.jsonl. Zakres, nic ponad to:
+1. **Telefon (quality=low), drzwi SETKI KROTEX, SREBRNEJ KROPLI, SIECI i RAMEN**, rysowane w shaderze bez nowych trójkątów: pas trzech szyb na 1,25-1,65 m (bursztyn L 0,50-0,55), szczelina między skrzydłami 0,03 m, dwie kwatery na skrzydło, płyta stalowa L 0,18-0,25 zamiast turkusu. Naświetle RAMEN bursztynowe jak na high, bez pomarańczowej kreski nad drzwiami SETKI i KROPLI.
+2. **SIEĆ w dzień:** oba przęsła w jednym neutralnym odcieniu, L 0,10-0,14, różnica barwy do 0,03.
+3. **Więcej zapalonych okien na piętrach 14 domów.** Punkt wyjścia: S/pm/fokna/proba-okna.patch (S/pm/fokna/dla-uzytkownika-ile-okien.jpg to arkusz, na który użytkownik się zgodził). Próba dodawała tylko 2-4 okna na kadr; dojdź do 25-35 % świecących okien pięter w kadrach zdobienia i prog (wizja ok. połowy), nieregularnie, bez widocznego wzoru co piąte okno, w kolorach mieszkań, które już są. Udział cienia L < 0,12 nie spada o więcej niż 5 punktów wobec main (zdobienia 35,6 %, prog 44,0 %). Tylko te domy i tylko nocą; reszta miasta bez zmian.
+4. **Trzy drzewa:** gładkie korony przy (316; -79,9), (300,3; -76,3) i (288; -73,5) przy `look=full` zmieniają się na istniejące drzewo z liśćmi (mapcity/tree-plan.ts, prop-green.ts), w tym samym miejscu, z tą samą wysokością i bryłą pnia. Osobny commit. Korona nie zasłania NEON KOI ani szyldu kliniki bardziej niż dziś. Na telefonie zmieść się w budżecie trójkątów: na deptaku jest 1,47 mln limitu i ma go nie przekroczyć; gdy pełne drzewo się nie mieści, daj na low jego oszczędną wersję i napisz ile kosztuje.
+5. Nieblokujące, jeśli proste: tarcza kliniki 0,08-0,10 m w stronę szprosu, dwa pionowe szprosy naświetla SIECI, szprosy witryn L 0,18-0,25.
+Kadry: na low SETKA z KROPLĄ, SIEĆ, RAMEN; SIEĆ w dzień; zdobienia, prog i koi na high i low; zdobienia w dzień. Pliki szyldów (koi-sign*, mapcity/{sign-plan,blade-housings,canyon-signs,neon-curtain,prop-civic}.ts) zmienia równolegle gałąź feat/adr0143-fragment-szyldy: nie ruszaj ich.
