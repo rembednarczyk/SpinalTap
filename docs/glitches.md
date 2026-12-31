@@ -6327,7 +6327,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2271 Radiowóz po cofnięciu i zawróceniu ociera auto z naprzeciwka
 - Ważność: S4 · Zasięg: Karłowicza (-304;-226) ziarno 57, (996;591) ziarno 908 kąt 290
 - Opis: Kontrola #2209: przy 1-2 m/s, do 0,6 kJ, potem wóz jedzie dalej; zderzenia z ruchem 2 → 5 z 36 ustawień.
-- Status: potwierdzone
+- Status: częściowo (31.12, #2230: Karłowicza ziarno 57 zostało 0,26 kJ; powrót przy (896; 625) ok. 0,5 kJ, wada terenu); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-2272 Cofanie radiowozu nie ma łącznej granicy i nie czyta mapy za wozem
@@ -6419,6 +6419,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola #2230 (31.12): 0,52-0,82 kJ, także w „slow low 6203” i „turn b staje 1.5 180”; przed #2230 w tych biegach otarcia nie było, za to były mocniejsze uderzenia gdzie indziej.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (world/police-turn)
+- Po rundzie 2 #2230 objazd po 10 s na końcu Słowikowskiego: 0,78 i 1,45 kJ, poniżej progu 2 kJ. Do tego zawracanie przy (143; -98) z Seki 3,2 m od punktu: 1,9 i 1,3 kJ.
+
+### G-2290 Radiowóz na wezwaniu stoi bez końca, gdy Seki stoi 2 m od punktu zawracania
+- Ważność: S3 · Zasięg: trasy 29, 30 i 82 oraz p304 240 3.2 (177 s bez ruchu)
+- Opis: Druga kontrola #2230 (31.12): wóz staje przed Seki przy zawracaniu i nie rusza, dopóki ona stoi. Tak samo przed #2230. Objazd po 10 s z #2230 działa tylko przy omijaniu na drodze, nie przy samym zawracaniu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (world/police-turn, police-round)
+
+### G-2291 Radiowóz wychodzi z ostrego zakrętu przy (294; 122) 3,5 m obok pasa i staje przy ścianie
+- Ważność: S3 · Zasięg: wezwania calls 30 20, ziarna 7001 i 7103; ściana przy (293; 126), postój przy (283; 132)
+- Opis: Druga kontrola #2230 (31.12): wóz trze o ścianę 0,5-1,0 kJ, stoi z pełnym gazem i rusza dopiero po przestawieniu; dojazd 62,2 i 71,5 s (przed #2230 52,5 i 61,3 s, 0,8-1,5 kJ). Przyczyna istniała przed #2230.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (world/police-driver, police-turn)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
