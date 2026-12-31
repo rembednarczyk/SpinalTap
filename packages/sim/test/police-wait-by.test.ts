@@ -80,6 +80,8 @@ describe("one waiting beside a unit's way (G-2203)", () => {
     const near = [right, coming(0.1)];
     expect(by(near)).toEqual({ over: 0, most: Infinity, near });
     expect([coming(0.1, 90), coming(0.1, 18)].map((o) => by([right, o]).over)).toEqual([-0.25, -0.25].map((o) => expect.closeTo(o, 6)));
+    // At 2 m/s it is by the one waiting 6 s on: from 80 m on that one drives by after it.
+    expect([79.9, 80.4].map((at) => by([right, coming(0.1, at)]).over)).toEqual([0, expect.closeTo(-0.25, 6)]);
   });
 
   /** The farthest its car is off its line from 20 m on, on a street that falls `slope` to its left, driving at `cruise`. */
@@ -144,6 +146,13 @@ describe("one waiting beside a unit's way (G-2203)", () => {
     const taxi = { x: p.x, z: p.z, vx: 0, vz: 0, w: 0.91, l: 2.3, yaw: p.yaw };
     const at = (d: number, over: number) => goBy(carOn(path, fold + d, 1), path, fold + d, over, [taxi], []);
     expect(at(5, -0.3)).toMatchObject({ over: expect.closeTo(-0.1, 6), most: 2 });
+    // A van waiting there, 2.14 m wide: 0.05 m over, 0.145 m left to the lamp and as little to it. A wider one it waits behind.
+    const van = (w: number) => {
+      const near = [{ ...taxi, w, l: 2.35 }];
+      return goBy(carOn(path, fold + 5, 1), path, fold + 5, -0.3, near, []);
+    };
+    expect(van(1.07)).toEqual({ over: expect.closeTo(-0.05, 6), most: 2, near: [] });
+    expect(van(1.1)).toMatchObject({ over: -0.3, most: Infinity });
     expect([overIsClear(path, fold + 8, 2, 0), overIsClear(path, fold + 8, 2, -0.1), overIsClear(path, fold + 4, 2, 0)]).toEqual([false, true, true]);
     expect(poseOn(path, fold).x).toBeCloseTo(874.9, 1);
     // One waiting by the lamp on the other side, it reads the lamp there from 5 m short of it: not 0.2 m over into it.

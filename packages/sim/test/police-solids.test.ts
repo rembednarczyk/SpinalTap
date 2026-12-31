@@ -6,7 +6,7 @@ import { barrierPiecesNear } from "../src/content/barrier-index";
 import { WORLD_BARRIERS } from "../src/content/world-barriers";
 import { stepStage } from "../src/systems/police-stages";
 import { embody } from "../src/systems/police-unit-body";
-import { PASS_SPEED, offWay, poseOn, pursue } from "../src/world/police-driver";
+import { PASS_SPEED, foldNear, offWay, poseOn, pursue } from "../src/world/police-driver";
 import { type LanePath, lanePath, laneRoute } from "../src/world/police-lanes";
 import { patrolBeats } from "../src/world/police-patrol";
 import { type clearOfMap, overAt, overForSolids, overIsClear } from "../src/world/police-solids";
@@ -116,6 +116,15 @@ describe("a unit on a call over the links by a lamp (G-2188)", () => {
     expect([2, 1.9].map((ahead) => overIsClear(path, first - 2, ahead, 0))).toEqual([false, true]);
     expect([overIsClear(path, past - 0.5, 5, 0), overIsClear(path, past, 5, 0)]).toEqual([false, true]);
     expect(past - first).toBeLessThan(10);
+  });
+
+  it("reads each place by the room asked for, whichever is asked for first (G-2203)", () => {
+    // Where Słowikowskiego turns back, 0.05 m over to its left: 0.14 m to the lamp there.
+    const reads = (rooms: readonly number[]): boolean[] => {
+      const path = laneRoute({ route: 82, s: 200 }, { route: 82, s: 25 })!;
+      return rooms.map((room) => overIsClear(path, foldNear(path, 0, path.length)! + 9, 0.4, -0.05, room));
+    };
+    expect([reads([0.15, 0.12]), reads([0.12, 0.15])]).toEqual([[false, true], [true, false]]);
   });
 
   it("on Tessen's hunt, or on its way round something, it steers as ever", () => {
