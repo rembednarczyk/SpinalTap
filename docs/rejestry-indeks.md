@@ -5,16 +5,13 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (10):
-- G-849 · S3 · w naprawie · packages/sim/src/content/lublin (sites.… · Schody zamkowe: pochyłe podesty i plac zamiast poziomych
+Glitche w naprawie i w PR (7):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2222 · S4 · w naprawie · packages/engine · Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - G-2224 · S3 · w naprawie · packages/sim · Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
 - G-2268 · S4 · w naprawie · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
-- G-2276 · S3 · w naprawie · packages/sim · Postać idzie po niektórych schodach zanurzona w stopniach
 - G-2282 · S4 · w naprawie · packages/engine · Wygląd elewacje i farba malują wzory ścian w czasie startu gry
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
@@ -380,7 +377,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-843 · S4 · zgłoszone · tools/osm-import · Obrys zebry zachodzi pod chodnik
 - G-845 · S3 · zgłoszone · tools/osm-import · Kliny wypełnień kerbFills na narożnikach dwóch ulic (krawężnik w Y)
 - G-848 · S4 · zgłoszone · packages/sim · Sim STEP_RISE 0,16 poza normą stopnia 0,15
-- G-849 · S3 · w naprawie · packages/sim/src/content/lublin (sites.… · Schody zamkowe: pochyłe podesty i plac zamiast poziomych
 - G-851 · S4 · zgłoszone · tools/osm-import · Szwy 0,1–0,25 m kerb-gap-bare na końcach pasów square po G-825
 - G-856 · S4 · zgłoszone · packages/sim/src/content/tessen-w3 (sit… · Dołek między końcem muru nabrzeża W-3 a pokładem mostu Lutosławskiego
 - G-857 · S4 · zgłoszone · tools/glitch-scan · crossing-shape-kerb liczy asfalt wlotu skrzyżowania i szwy jako brak krawężnika
@@ -1034,7 +1030,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2216 · S4 · zgłoszone · packages/engine · Szczelina między ościeżnicą a drzwiami Neon Koi widoczna z boku
 - G-2217 · S4 · zgłoszone · packages/engine · Znacznik akwarium blisko progu precyzji
 - G-2218 · S4 · zgłoszone · packages/engine · Plecak odstaje od talii w szybkim biegu mężczyzn
-- G-2222 · S4 · w naprawie · packages/engine · Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - G-2223 · S4 · potwierdzone · packages/engine · Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
 - G-2224 · S3 · w naprawie · packages/sim · Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
 - G-2226 · S4 · zgłoszone · packages/engine/src/renderer/clips · Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
@@ -1072,12 +1067,14 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2273 · S3 · zgłoszone · packages/engine · Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
 - G-2274 · S4 · zgłoszone · packages/engine · Trafienie w przewrocie obraca szyję Seki o 57-63 stopnie w jednej klatce
 - G-2275 · S4 · zgłoszone · packages/engine · Trzy miejsca pełnego ruchu Seki bez testu
-- G-2276 · S3 · w naprawie · packages/sim · Postać idzie po niektórych schodach zanurzona w stopniach
 - G-2277 · S4 · zgłoszone · packages/engine · Szerokie schody z pasów mają na styku małe ciemne ścianki
 - G-2278 · S3 · potwierdzone · packages/sim (terrain), packages/engine… · Na zboczu poprzecznym ziemia zakrywa wyższy bok schodów, krawędź jest ząbkowana
 - G-2279 · S4 · zgłoszone · packages/sim (rekwizyty miasta) · Latarnia stoi w pasie schodów i zatrzymuje idącego prosto
 - G-2281 · S4 · później · packages/sim (interiors.ts), packages/e… · Cokoły portalu kliniki zatrzymują postać tam, gdzie kolumn nie widać, a na tele…
 - G-2282 · S4 · w naprawie · packages/engine · Wygląd elewacje i farba malują wzory ścian w czasie startu gry
+- G-2283 · S3 · potwierdzone · packages/sim · Auto dostawcze i pieszy blokują się nawzajem na ulicach pieszych
+- G-2284 · S4 · zgłoszone · packages/engine · Auto dostawcze wygląda jak sportowe coupe
+- G-2285 · S4 · zgłoszone · packages/sim · Objazd stojącej Seki przez dostawę nie zna mebli ulicy
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1341,7 +1338,7 @@ Decyzje z 7 dni do 20.12 (76):
 - ? · Wzrok policji (G-1390)
 - ? · Cel paranoid (G-1851)
 
-## Topografia (446: ID · miejsce · status)
+## Topografia (448: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1789,3 +1786,5 @@ Decyzje z 7 dni do 20.12 (76):
 - T-448 · Krakowskie, Stare Miasto, Podzamcze, Nabrzeże: 143 domy z rejestru NID bez znac… · poprawione
 - T-449 · Krakowskie Przedmieście, 11 z 14 frontów 2077 · celowe do decyzji użytkownika
 - T-450 · Krakowskie Przedmieście 7 w67499277 (321,4; −73,6) i fronty 2077 · celowe
+- T-451 · Podzamcze, schody zamkowe (x 767–814, z ok. 243) · celowe
+- T-452 · 12 biegów schodów z OSM, m.in. w174897217 (668; −203) i w65351905 (760; 220) · celowe

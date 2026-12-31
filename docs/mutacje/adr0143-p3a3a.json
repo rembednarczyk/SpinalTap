@@ -10679,8 +10679,8 @@
   {
    "nazwa": "duża tekstura na telefonie",
    "plik": "packages/engine/src/npr/toon-material.ts",
-   "tekst": "wearTexture(this.scene, this.mirrorsItself)",
-   "zamiana": "wearTexture(this.scene, false)",
+   "tekst": "this.mirrorsItself ? WALL_FILES.wearLow : WALL_FILES.wear",
+   "zamiana": "WALL_FILES.wear",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/city-look-wiring.test.ts"

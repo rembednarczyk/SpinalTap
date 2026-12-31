@@ -298,13 +298,14 @@ Te pozycje zmierzyłem, ale repo ich nie zmienia (przyjęte 8 (a)):
 - **E2 (e):** `tools/kontekst` (`pnpm kontekst <agentId>`, `--ostatnie N`), test na wzorcowym transkrypcie; na trzech parach agentów wynik równy tabeli pomiaru.
 - **E3 (d):** 9 kart w `docs/mapa/auta/`, generator `tools/mapa/index.py`, test cytatów przy każdej zmianie kodu.
 - **E4 (c):** `CLAUDE.md` 9107 → 3635 B, pełne reguły w `docs/reguly-twarde.md`, test `entry-size.test.ts`.
-- **E5 (a):** `rej.py index` i `docs/rejestry-indeks.md` z sekcją „Teraz”, zamknięty zbiór statusów, `rej.py normalize`.
+- **E5 (a):** `rej.py index` i `docs/rejestry-indeks.md` z sekcją „Teraz”, zamknięty zbiór statusów, `rej.py normalize`. Decyzji nowszych niż 20.12 indeks nie widzi (E11).
 
 ## Dane do budowy (22.12)
 
 ### 1. Stan na main (352110a1)
 - E1–E5 zrobione (#1653–#1656, #1658, #1659, #1662, #1816). ADR zostaje regułą: kontrakty wejść, budżet startu, `CLAUDE.md` do 4096 B (dziś 3717 B), indeks rejestrów, karty mapy, sonda.
 - Raport agenta: 1,5 tys. znaków od 20.12 (`docs/decyzje.md`), wcześniej 2,5 tys.
+- Od 28.12 (`docs/decyzje.md`, „Tempo i tokeny”): zmiana agenta przy ok. 300 tys. tokenów kontekstu, godzinna pamięć podręczna w definicjach agentów, uwagi do samego tekstu nie uruchamiają rundy. Po dobie: 1,64 → 1,12 mln ważonych tokenów na godzinę pracy agenta.
 - Pilot kart mapy (E3) nie ma wyniku, bo ADR-0120 odłożono 13.12. Karty (9 w `docs/mapa/auta/`) i test cytatów działają.
 - Punkt (f): odłączenie drugiego repozytorium przyjęte 16.12, wykonać je może tylko użytkownik. Dziś jego `CLAUDE.md` i umiejętności dalej są w kontekście każdego agenta.
 
@@ -328,11 +329,12 @@ Przed E1 mediany wynosiły 35 (weryfikator), 42 (naprawiacz), 82 (Lublin) i 36 (
 
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
+| E11 | Sekcja „Teraz” pokazuje decyzje z ostatnich 7 dni. Dziś kończy się na 20.12, bo `decision_items` czyta tylko wiersze „- **…**”, a nowsze wpisy to akapity „**…**” i nagłówki „## … (data)” | S | nic, pierwszy w kolejności | `tools/rejestry/rej.py`, jego test |
 | E6 | Hook sondy pomija przebiegi bez transkryptu, a w dzienniku zostaje ich `agent_type` i jedna suma na dobę | S | nic | `tools/kontekst/hook.py`, jego test |
 | E7 | Weryfikator: czyta diff i sekcję „Test przyjęcia”, raport autora dopiero po własnym werdykcie | S | nic | `.claude/agents/change-verifier.md` |
-| E8 | Budowniczy i naprawiacz: z ADR-u tylko sekcja „Dane do budowy” przez `tools/adr`, z kodu symbole przez `tools/kod` | S | te sekcje w ADR-ach | dwie definicje agentów, szablon briefu |
+| E8 | Budowniczy i naprawiacz: z ADR-u tylko sekcja „Dane do budowy” przez `tools/adr`, z kodu symbole przez `tools/kod`. Do sprawdzenia przy budowie: rdzeń zasad każe już używać `pnpm adr` i `pnpm kod`, brakuje nazwy sekcji w definicjach | S | nic | dwie definicje agentów, szablon briefu |
 | E9 | Budżet i lista wejść dla `workflow-subagent` i `general-purpose` | S | E6 | `docs/agenci-kroki/kontekst.md`, `tools/kontekst` |
-| E10 | Powtórka tabeli po 20 agentach na rolę; dopiero wtedy rozmowa o budżetach | S | E6–E9 | ten ADR |
+| E10 | Powtórka tabeli po 20 agentach na rolę, liczona od 28.12 (nowy tryb pracy) i zestawiona z pomiarem z 29.12; dopiero wtedy rozmowa o budżetach | S | E6–E9; do sprawdzenia przy budowie, czy dziennik sondy powstaje | ten ADR |
 
 ### 3. Wartości
 - Budżety startu zostają: 20 / 30 / 40 tys. Podniesienie ich teraz ukryłoby przyczynę (zgoda użytkownika 22.12).
@@ -343,6 +345,7 @@ Przed E1 mediany wynosiły 35 (weryfikator), 42 (naprawiacz), 82 (Lublin) i 36 (
 ### 4. Test przyjęcia
 - **E6:** test hooka na wejściu bez pliku transkryptu: brak linii „błąd sondy”, licznik doby rośnie o 1. Dziś dopisuje `FileNotFoundError`. Zmiana formatu transkryptu dalej daje „błąd sondy”.
 - **E7, E8:** mediana startu z 20 kolejnych agentów roli spada do celu, a udział „NIE PRZYJĘTE” nie rośnie wobec 20 poprzednich.
+- **E11:** test `rej.py` na trzech postaciach wpisu: wiersz listy, akapit i nagłówek z datą; „Teraz” ma decyzje z 31.12.
 - **E9:** sonda wypisuje budżet i flagę dla obu ról.
 - **E10:** tabela wyżej z nową kolumną; bez ziaren.
 

@@ -1786,14 +1786,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
-### G-849 Schody zamkowe: pochyłe podesty i plac zamiast poziomych
-- Ważność: S3 · Zasięg: Podzamcze, schody Placu Zamkowego x 768..810, z 234..250
-- Opis: Teren gry (NMT) wznosi się na podestach w1305889407 (781,4..784,6) o ok. 0,17 m/m i w1305940838 (800,3..802,6) o ok. 0,20 m/m, a plac 768..776,7 o 0,76 m; biegi pokonują 7,46 z 9,76 m. W rzeczywistości podesty są poziome, a wysokość jest na 65 stopniach (OSM). Oczekiwane: PADS na podestach, rzędy niskich stopni na placu (w1435832499). Proponowana kontrola steps-count-osm
-- Status: w naprawie (fix/podesty); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim/src/content/lublin (sites.ts, PADS) + tools/osm-import
-- Po G-840 r2 biegi 2 (w1305940836) i 4 (w1305940837) mają liczbę stopni z OSM (12 i 13) przy podstopniach 0,094–0,099 i 0,080–0,086 m, bo wysokość zabierają pochyłe podesty. Klucze steps-riser-norm podzamcze-1-0 781,242 ×2, 782,245, 806,240 ×2, 807,242, 807,245 zejdą, gdy podesty będą poziome.
-- 30.12: poziome podesty są gotowe na gałęzi fix/schody-podesty (biegi 12, 40 i 13 stopni, 7 wpisów steps-riser-norm mniej), ale siatka gruntu 1,25 m objęła cały kafel podzamcze-1-0 i zmieniła ślady ruchu i policji. Następny krok: gęsta siatka tylko w obrysie schodów i podestów, potem sprawdzić drone-low-pool-sunk.
-
 ### G-851 Szwy 0,1–0,25 m kerb-gap-bare na końcach pasów square po G-825
 - Ważność: S4 · Zasięg: podzamcze-0-1 (530,390), podzamcze-2-0 (1110,330)
 - Opis: Przyjęte w r3 G-825 (7bfd370); szczelina między końcem pasu square a krawędzią przesuniętej jezdni
@@ -6138,13 +6130,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-2222 Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
-- Ważność: S4 · Zasięg: facade2077, 35 979 z 36 000 wierzchołków, telefon 2477 z 2500 trójkątów
-- Opis: Po #2173 i #2180. Następna porcja z bryłami (ozdoby P3a3-c) musi najpierw odchudzić istniejące.
-- Status: w naprawie (29.12, p3a3-c); wcześniej: potwierdzone
-- Pakiet właściciela: packages/engine
-- 29.12, decyzja użytkownika: „zwiększyć limit siatki, aby przeszły”. Bez odchudzania; limit podnosi porcja p3a3-c po pomiarze, granice w decyzje.md.
-
 ### G-2223 Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
 - Ważność: S4 · Zasięg: look=full,elewacje; oko 333,5; 0,95; -84,3
 - Opis: Twarz zostaje czysta. Z 10 m, z chodnika i z 40 m czysto. Znane z opisu #2180.
@@ -6375,12 +6360,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-2276 Postać idzie po niektórych schodach zanurzona w stopniach
-- Ważność: S3 · Zasięg: 10 biegów, najwięcej 1,69 m przy (673,5; -197,8), potem (687,6; -183,8) i (762,4; 217,2)
-- Opis: Kontrola schodów (G-850, G-847), z obliczeń: 100 stopnic stoi ponad 0,45 m nad gruntem, po którym się chodzi, także na osi biegu. Obejrzeć w ruchu i podnieść grunt pod biegiem albo obniżyć bieg. Razem z G-849.
-- Status: w naprawie (fix/podesty, najpierw obejrzeć w ruchu); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-
 ### G-2277 Szerokie schody z pasów mają na styku małe ciemne ścianki
 - Ważność: S4 · Zasięg: 377 uskoków w 76 miejscach styku, 15 ponad 50 cm; m.in. górny bieg pod Zamkiem (805; 239,7)
 - Opis: Sąsiednie pasy jednego biegu zaczynają stopnie w przesuniętych miejscach. Przed G-847 była tam szczelina. Wyrównać podstopnie pasów albo dać ściance na styku kolor stopnicy. Drobiazg obok: bok przy (-288,7; -5) wisi do 15 cm nad gruntem.
@@ -6411,6 +6390,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: Start gry z ?look=full,elewacje bez jednej pracy dłuższej niż 50 ms z tych plików
+
+### G-2283 Auto dostawcze i pieszy blokują się nawzajem na ulicach pieszych
+- Ważność: S3 · Zasięg: Krakowskie Przedmieście, Grodzka (581; -17) i (607; 12), Przechodnia (331; -154), ławka przy (125; -55), pora dostaw 6-11
+- Opis: Kontrola #2226, tak samo na main: auto i idący przechodzień stoją naprzeciw siebie ponad 40 s (przechodzień 1,4 m z boku auta), a mieszkaniec na stałym miejscu zatrzymuje auto na dobre. W 18 przejazdach (Krakowskie, Jezuicka, Archidiakońska, ziarna 1-6) takich korków jest 6, przed #2226 było 18. Kierunek: przechodzień ustępuje autu po kilku sekundach, a stałe miejsca ludzi omijają linię dostaw.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2284 Auto dostawcze wygląda jak sportowe coupe
+- Ważność: S4 · Zasięg: ulice piesze w porze dostaw 6-11
+- Opis: Widać na zdjęciach z #2226, tak samo przed zmianą. Sprawdzić, skąd dostawa bierze model auta, i dać jej furgon.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2285 Objazd stojącej Seki przez dostawę nie zna mebli ulicy
+- Ważność: S4 · Zasięg: ulice piesze, 7 z 597 sprawdzonych ustawień
+- Opis: Kontrola #2226: gdy Seki stoi na linii auta, objazd liczony na bieżąco może trafić w bryłę (przed zmianą 3 z 612). W próbie w symulacji, 98 ustawień co 25 m, trafień 0, ale auto minęło ją tylko 10 razy. Obok: vanWay w traffic-net.ts bierze pierwszy odcinek ulicy, podłączenie bez testu (mutacja przeżyła, dziś bez skutku).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

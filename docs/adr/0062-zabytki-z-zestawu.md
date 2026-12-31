@@ -1,6 +1,6 @@
 # ADR-0062: Zabytki z własnej geometrii w wersji Lublin 2077
 
-Status: Przyjęty (31.10, decyzja użytkownika). W main są przepisy Bramy Krakowskiej, Bramy Grodzkiej, Ratusza, Archikatedry, Wieży Trynitarskiej i Zamku. Kaplica i Donżon idą przez [ADR-0068](0068-zespol-zamkowy.md); tu zostają Trybunał, wieża Bernardynów, przepisy ogólne i Dominikanie.
+Status: Przyjęty (31.10, decyzja użytkownika). W main są przepisy Bramy Krakowskiej, Bramy Grodzkiej, Ratusza, Archikatedry, Wieży Trynitarskiej i Zamku. Bryła Bramy Krakowskiej jest do poprawy: 29,5 m zamiast 40,3 m i przejazd obok osi łuku (G-2084). Kaplica i Donżon idą przez [ADR-0068](0068-zespol-zamkowy.md); tu zostają Trybunał, wieża Bernardynów, przepisy ogólne i Dominikanie.
 
 ## Kontekst
 Po G-049 (PR #65) zabytki mają prawdziwe bryły z części `building:part` z OSM: Brama Krakowska ma przybudówkę nad przejazdem, wieżę, ośmiobok i hełm, a położenie i wysokości zgadzają się z danymi. Renderer okleja je jednak tym samym zestawem ścian, okien i dachów co kamienice (ADR-0022, ADR-0051). Skutki:
@@ -15,7 +15,7 @@ Gotowych modeli tych zabytków na licencji CC0 nie ma; modele ze Sketchfaba są 
 ## Decyzja
 - **Proceduralny zestaw zabytków w rendererze** (`packages/engine/src/renderer/mapcity/landmarks/`), za fasadą `BabylonRenderer`.
   - Elementy zestawu: cokół z kamienia, mur ceglany ze ślepymi blendami ostrołukowymi, tynk z pilastrami i gzymsami, ośmiobok, hełm z profilu obrotowego (cebula, dzwon, iglica z latarnią), blanki, łuk przejazdu z głębokością muru, tarcza zegara, okna i otwory dzwonnicy.
-  - Każdy zabytek to przepis w tablicy danych: identyfikatory OSM obrysu i części, z których bierze kształt, oraz elementy na kolejnych wysokościach. Obrys, wysokości kondygnacji i położenie zawsze idą z danych OSM. Przepis dodaje detal, nie zmienia bryły.
+  - Każdy zabytek to przepis w tablicy danych: identyfikatory OSM obrysu i części, z których bierze kształt, oraz elementy na kolejnych wysokościach. Obrys, wysokości kondygnacji i położenie zawsze idą z danych OSM. Przepis dodaje detal, nie zmienia bryły. Od 22.12 wolno też „trochę wariacji przy zabytkach” (użytkownik): każdy ważny zabytek dostaje własny pomysł z powodem w świecie gry, a miejsce, obrys i główna bryła zostają (zasady: ADR-0143, „Warstwa 2077 na zabytkach”).
   - Budynki z przepisem nie przechodzą przez zwykły plan fasad, dachów, nadbudów i proceduralnych wież (ADR-0051), więc G-056 i G-057 przestają ich dotyczyć.
 - **Wszystkie zabytki, w dwóch poziomach szczegółu:**
   - najbardziej rozpoznawalne (lista etapów niżej) dostają własny przepis z detalem konkretnego budynku;
@@ -24,7 +24,7 @@ Gotowych modeli tych zabytków na licencji CC0 nie ma; modele ze Sketchfaba są 
 - **Bez nowych wywołań rysowania.** Geometria trafia do siatek komórek mapcity (bliskiej i dalekiej), jak fasady. Daleka wersja jest uproszczona: bryła, hełm i świecące elementy. Kolory z palety kitu (ADR-0022), cegła i tynk jako nowe próbki palety.
 - **Warstwa Lublin 2077** na zabytku:
   - Zabytek zostaje czytelny jako zabytek. Warstwa cyberpunkowa jest dodatkiem: światło, ekrany i kable, a nie nadbudowa. Nadbudów z ADR-0051 na zabytkach dalej nie ma (G-050).
-  - Strona od nowego miasta jest neonowa. Na Bramie Krakowskiej to zachodnia elewacja od Krakowskiego Przedmieścia: neonowe obrysy gzymsów ośmioboku, holograficzna tarcza zegara, pasy LED na krawędziach hełmu, maszt z antenami i światłem ostrzegawczym na iglicy, kable do sąsiednich kamienic i ekran z napisem na zachodniej ścianie wieży, nad blankami przedbramia (nie zasłania wnęki z obrazem nad łukiem, T-034).
+  - Strona od nowego miasta jest neonowa. Na Bramie Krakowskiej dawne neony gzymsów, zegar-hologram, LED na hełmie i ekran zastąpi „złota rysa z murem światła” (użytkownik, 23.12). Do budowy P3c-brama z [ADR-0143](0143-pelna-moc-kierunek-obrazu-miasta.md) stoją w grze; projekt: `docs/plany/brama-krakowska.md`.
   - Każdy zabytek ma warstwę 2077, ale jej natężenie zależy od otoczenia. Na Starym Mieście i przy Rynku warstwa jest stonowana, zgodnie z zasadą ADR-0058 „Rynek i Stare Miasto oszczędnie”: podświetlenie od dołu, pojedyncze hologramy i kamery, cienkie linie światła na gzymsach, bez dużych ekranów i wiązek kabli. Na Bramie Krakowskiej to wschodnia elewacja od Bramowej.
   - Przejazd pod bramą jest punktem kontrolnym gangu Hebi (ADR-0048, posterunek `hebi-bramowa`): skaner w łuku, migające paski na ościeżach. Same rekwizyty renderera, bez nowej logiki.
   - Napisy generyczne, bez prawdziwych marek. Teksty dla gracza idą przez katalogi i18n (ADR-0056).
@@ -42,12 +42,12 @@ Gotowych modeli tych zabytków na licencji CC0 nie ma; modele ze Sketchfaba są 
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| T1 | Trybunał: przepis z trzema kondygnacjami, portyk albo ryzalit z osią, zegar, beżowy tynk, zielony dach, neon Trasy bez zmian | M | zdjęcia czterech ścian | nowy `landmarks/trybunal.ts`, `recipes.ts` |
+| T1 | Trybunał: przepis z trzema kondygnacjami, portyk albo ryzalit z osią, zegar, beżowy tynk, zielony dach, neon Trasy bez zmian; przed budową szkic własnego pomysłu 2077 z powodem w świecie gry | M | zdjęcia czterech ścian | nowy `landmarks/trybunal.ts`, `recipes.ts` |
 | B1 | Wieża Bernardynów: jeden wpis w `BELL_TOWERS`; mała sygnaturka jako drugi, mniejszy rodzaj wpisu | S | nic | `bell-towers.ts` |
 | O1 | Skan „zabytek bez przepisu”: lista budynków z `isLandmark` bez przepisu, z bazą od dnia wdrożenia | S | nic | `tools/glitch-scan` |
 | O2 | Przepis ogólny: kościół i cerkiew | M | O1 | nowy `landmarks/general.ts`, `match.ts` |
 | O3 | Przepis ogólny: gmach publiczny i kamienica zabytkowa | M | O2 | jak wyżej |
-| N1 | Rejestr zabytków NID jako źródło dopisków do `listed-buildings.ts` | S | sprawdzenie licencji zbioru | `tools/osm-import/src/listed-buildings.ts` |
+| N1 | Rejestr zabytków NID; część gotowa: 143 domy z rejestru nie mają śladów zużycia (G-2253, #2212). Zostaje graffiti na nich (czeka na odpowiedź użytkownika (31.12), zalecenie: zdjąć, a nadbudowy 2077 zostawić) i 11 domów wątpliwych | S | odpowiedź użytkownika | `tools/osm-import/src/{register,props-decals}.ts`, `data/nid/register.json` |
 | D1 | Dominikanie: Bazylika w66286338 i klasztor r2366732 z otwartym wirydarzem | L | G-079 (wirydarze), G-633 | `structures.ts`, `recipes.ts` |
 
 Kolejność: po Kaplicy i Donżonie oraz gruncie Starego Miasta idzie T1. B1 i O1 są małe i mogą iść między nimi. D1 na końcu.
@@ -81,9 +81,10 @@ Kolejność: po Kaplicy i Donżonie oraz gruncie Starego Miasta idzie T1. B1 i O
 - Telefon: bryła, dach, zegar i świecące linie.
 
 ### Zapis i złoty hash
-Bez zmian: przepisy są w rendererze. Wyjątkiem jest D1, bo otwarcie wirydarza zmienia kolizję miasta; przed budową sprawdzić, czy złoty hash to widzi, i jeśli tak, zapytać użytkownika.
+Bez zmian: przepisy są w rendererze. Wyjątkiem jest D1, bo otwarcie wirydarza zmienia kolizję miasta. Złoty hash wolno wtedy zmienić bez pytania: ręcznie, po przyjęciu przez niezależnego weryfikatora, z przyczyną w commicie (użytkownik, 23.12). Z dziedzińców G-079 pierwszy jest dziedziniec Bramy Krakowskiej.
 
 ### Czego nie wiadomo
+- Do sprawdzenia przy budowie O2 i O3: kolejność wobec ADR-0143 P3c, które też zmienia zabytki Starego Miasta.
 - Rozkład okien, zegar i ryzality Trybunału. Zdjęcia tylko z czystą licencją (Wikimedia Commons), a bez nich potrzebne są zdjęcia użytkownika z czterech ścian (decyzja 22.12).
 - Czy na dachu Trybunału jest wieżyczka: NMPT nie pokazuje niczego powyżej y 21,1. Cienki maszt mógł zniknąć w siatce 1 m, rozstrzygnie zdjęcie.
 

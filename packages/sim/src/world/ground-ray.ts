@@ -1,4 +1,4 @@
-import type { Vec3 } from "@seki/core";
+import type { TerrainGrid, Vec3 } from "@seki/core";
 import type { Rect } from "../content/builders";
 
 /**
@@ -50,6 +50,16 @@ export const nextLine = (f: number, df: number, last: number): number => {
   if (f <= 0) return Infinity;
   const target = f > last ? last : Math.ceil(f - 1e-9) - 1;
   return (Math.max(target, 0) - f) / df;
+};
+
+/** A ray on a line between two cells is asked this far on (m) which of them it goes into. */
+const INTO = 1e-6;
+
+/** Ray distance from (x, z) to the next line of the grid, or of the parts of a cell with finer heights: up to it the terrain is one quadratic. */
+export const nextGridLine = (g: TerrainGrid, x: number, z: number, dir: Vec3): number => {
+  const [fx, fz] = [(x - g.originX) / g.cell, (z - g.originZ) / g.cell];
+  const parts = g.fine?.cells.has(Math.floor(fz + (dir.z * INTO) / g.cell) * (g.cols - 1) + Math.floor(fx + (dir.x * INTO) / g.cell)) ? g.fine.parts : 1;
+  return Math.min(nextLine(fx * parts, (dir.x / g.cell) * parts, (g.cols - 1) * parts), nextLine(fz * parts, (dir.z / g.cell) * parts, (g.rows - 1) * parts));
 };
 
 /**

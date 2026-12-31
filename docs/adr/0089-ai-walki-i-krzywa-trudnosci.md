@@ -168,7 +168,7 @@ Liczby żyją w kodzie, szczegóły budowy w opisach PR-ów.
 - Obrażenia SMG gangera ×1,3, ×1,5 i ×2 skracają medianę na Normalnym w W-3 do 32, 26 i 18 s, a na Placu do 43, 32 i 22 s. Przy ×2 zlecenia zabijały: mediana 106,5 PŻ straty, ratunek w 5 z 6 ziaren (`docs/plany/trasa-2h.md`, wariant C).
 
 ### Etapy, które zostały
-Kolejność i sam start zależą od gry użytkownika w W-3. Do tego czasu zachowanie wrogów się nie zmienia; wolno zrobić tylko etap 8a.
+Kolejność i sam start zależą od gry użytkownika w W-3. Do tego czasu stoją etapy 8b, 8c, 7b i 7c, a wolno zrobić tylko 8a. Decyzja dotyczy walki z grupą. Inne zmiany wrogów użytkownik przyjął po 22.12: rozglądanie się po cudzym strzale (23.12, #2063) i pełny wzrok na tropie (24.12, #2071). W trzech miejscach doszedł też osiłek Hebi (#2066).
 
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
@@ -193,7 +193,7 @@ Kolejność i sam start zależą od gry użytkownika w W-3. Do tego czasu zachow
 | obejście | po 4 s bez linii od strzelców z żetonem, kąt od 60°, jeden naraz | wariant C z 17.11, bez pomiaru |
 
 ### Test przyjęcia
-- **8a:** Normalny i Trudny, limit 60 s, mediana z ziaren 1–3 mieści się w zakresach z tabeli; mutacja: obrażenia SMG ×2 wywracają test.
+- **8a:** najpierw pomiar od nowa, bo tabela jest sprzed #2063 i #2071 (do sprawdzenia, czy liczby się zmieniły). Normalny i Trudny, limit 60 s, mediana z ziaren 1–3 mieści się w zakresach z tabeli; mutacja: obrażenia SMG ×2 wywracają test.
 - **8b:** na ziarnach 1–5 przed pierwszą kulą każdej serii jest znak na 0,3 s ± 1 krok, a kule w środku serii go nie mają. Dziś pada, bo znaku nie ma.
 - **8c:** cel grupy i strata w zleceniach z trasy na 6 ziarnach; pasma w `combat-pace.test.ts` przepisane ręcznie.
 - **7b:** każdy punkt poza ścianą i wodą, osłona zasłania kucającego i odsłania stojącego, strzelec zajmuje punkt do 8 s od alarmu na ziarnach 1–3, promieni na krok najwyżej 32.
@@ -206,8 +206,9 @@ Kolejność i sam start zależą od gry użytkownika w W-3. Do tego czasu zachow
 
 ### Zapis i złoty hash
 - 8a: bez zmian.
-- 8b: nowe pole w `tactic`, więc wersja zapisu w górę i nowy hash. 8c, 7c i 7b mogą ruszyć hash podłogi albo testów z W-3. Zgody użytkownika na żaden z nich nie ma, pytanie wraca przed scaleniem.
-- G-1500 (osłona po wczytaniu) czeka na najbliższe podbicie wersji zapisu, zob. ADR-0135 etap 2.
+- 8b: nowe pole w `tactic`, więc wersja zapisu w górę i nowy hash. 8c, 7c i 7b mogą ruszyć hash podłogi albo testów z W-3. 8b, 7b i 7c przyjęto 17.11, więc hash obejmuje zgoda ogólna z 23.12 (`docs/decyzje.md`, „Zgody na zmiany zachowania gry”, pkt 1); warunek gry użytkownika w W-3 zostaje. Przy 8c cel grupy i ×1,5 to tylko propozycja, więc najpierw potrzebna jest decyzja o nich.
+- G-1500 (osłona po wczytaniu) czeka na najbliższe podbicie wersji zapisu, zob. ADR-0135 etap 2. Main ma wersję 70 bez G-1500, więc 8b może ją dołączyć przy następnym numerze.
+- Znak z 8b można pokazać na arenie w sytuacji „oslona” (ADR-0144). Trudności walki arena nie rozstrzyga.
 
 ### Czego nie wiadomo
 - Czy walki mają być trudniejsze niż dziś i czy zostaje cel zabicia 1,8–3 s, którego sam ruch wroga nie dał: użytkownik po grze w W-3.

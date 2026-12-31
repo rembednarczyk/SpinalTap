@@ -27,18 +27,18 @@ Różnica wobec wzorców: zamiast natywnej nawigacji kierunkowej przeglądarki (
 - Etapy 1 (#1100), 2 (#1102) i 3 (#1955) zrobione. Zostały znaki przycisków pada na ekranie.
 - Klawisze rysuje 18 linii `<kbd` w 14 plikach `packages/ui/src`. Podpowiedzi samouczka składa `app/src/controllers/hint-sync.ts` z klawiszy albo ze słów dla dotyku.
 - Pada czyta `engine/src/input/browser-input.ts`, przyciski gry są w `keymap.ts` (`padButtons`, `padDrive`). UI nie wie, którego urządzenia gracz używa.
-- Luki w sterowaniu: G-1954 (S4, mapa miasta), wybór quickhacka padem (`quickhack: 0` w `keymap.ts`), kierunkowskazy (reszta ADR-0134).
+- Luki w sterowaniu: G-1954 (S4, mapa miasta), wybór quickhacka padem (`quickhack: 0` w `keymap.ts`), kierunkowskazy (reszta ADR-0134). Wszystkie cztery kierunki krzyżaka są dziś zajęte: trzy wybierają broń (`padSlot`), dół przeładowuje.
 
 ### 2. Etapy, które zostały
 
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
 | E4a | Wykrycie urządzenia: `inputDevice` (`keyboard`, `pad`, `touch`) w stanie UI | S | nic | `browser-input.ts`, `app/src/pad-menu-feed.ts`, `ui-vm.ts` |
-| E4b | Komponent znaku przycisku i tabela „akcja → znak”, podmiana w HUD i podpowiedziach | M | E4a, zmiana klawiszy G-1982 (radio N, klakson B) | nowy `ui/src/hud/key-cap.tsx`, 14 plików z `<kbd`, `hint-sync.ts`, `i18n/{en,pl}` |
+| E4b | Komponent znaku przycisku i tabela „akcja → znak”, podmiana w HUD i podpowiedziach | M | E4a | nowy `ui/src/hud/key-cap.tsx`, 14 plików z `<kbd`, `hint-sync.ts`, `i18n/{en,pl}` |
 | E4c | Ekran sterowania z kolumną pada, znaki PlayStation | S | E4b | `controls-help.tsx`, `settings-panel.tsx` |
-| E4d | Zrobione 27.12: Breach z krzyżaka, B zamyka (G-1953) | S | nic (E4a okazał się niepotrzebny) | `ui/src/breach`, `use-screen-nav.ts` |
+| E4d (zrobione 27.12, #2120) | Breach z krzyżaka, B zamyka (G-1953) | S | | `ui/src/breach`, `use-screen-nav.ts` |
 | E4e | Mapa miasta z gałki: kursor, znacznik na A (G-1954) | S | E4a | `ui/src/citymap/city-map-panel.tsx`, `use-screen-nav.ts` |
-| E4f | Quickhacki i kierunkowskazy z pada | M | E4b, wybór przycisków przez użytkownika | `keymap.ts`, `keymap.test.ts`, tabela znaków |
+| E4f | Quickhacki i kierunkowskazy z pada (użytkownik, 23.12): w skanerze krzyżak wybiera quickhack, w aucie lewo i prawo to kierunkowskazy. Wybór broni i przeładowanie w tych trybach trzeba przesunąć i powiedzieć użytkownikowi, dokąd | M | E4b | `keymap.ts`, `keymap.test.ts`, tabela znaków |
 
 ### 3. Wartości
 
@@ -60,6 +60,7 @@ Znaki domyślne to Xbox. `gamepad.id` z `054c` (Sony) daje znaki PlayStation. Ry
 | Apteczka | Y | Bieg, w aucie klakson | LS |
 | Następna broń | LB | Skaner | RS |
 | Zdolność | RB | Przeładowanie | krzyżak w dół |
+| Broń główna, druga | krzyżak w lewo, w górę | Broń biała | krzyżak w prawo |
 
 ### 4. Test przyjęcia
 - **E4a:** test na atrapie pada: naciśnięcie A daje `pad`, klawisz W daje `keyboard`, wychylenie 0,2 nic nie zmienia.
@@ -81,7 +82,6 @@ Bez zmian w całym etapie. `inputDevice` żyje w sesji.
 
 ### 7. Czego nie wiadomo
 - Jak to działa na prawdziwym padzie: żaden etap nie był sprawdzony na urządzeniu. Potrzeba 5 minut użytkownika z padem po E4b.
-- Które przyciski dostaną quickhacki i kierunkowskazy: użytkownik przed E4f. Propozycja: w trybie skanera krzyżak wybiera quickhack, w aucie krzyżak w lewo i w prawo to kierunkowskazy.
 
 ## Wykonanie (etapy 2 i 3)
 
@@ -98,5 +98,3 @@ Bez zmian w całym etapie. `inputDevice` żyje w sesji.
 - Klawiatura też zyskuje: strzałki przenoszą fokus po menu, a Enter na przycisku działa jak dotąd (zdarzenie z klawiatury ma domyślną akcję, więc hook go nie klika drugi raz).
 - Symulacja, zapis i złote hashe bez zmian.
 - Nie sprawdzone na prawdziwym padzie (kontener bez urządzenia); testy podają stany przycisków i klawisze wprost.
-
-**E4f, decyzja użytkownika 23.12:** krzyżak: w skanerze wybór quickhacka, w aucie lewo i prawo to kierunkowskazy. Zajęty kierunek: przesuwamy drugą czynność.

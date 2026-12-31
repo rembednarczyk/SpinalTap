@@ -1,6 +1,6 @@
 # ADR-0137: Golem zna jutro, czyli prognoza pogody w oknie czekania
 
-Status: Przyjęty (22.12, decyzja użytkownika: „Zgadzam się że wszystkimi rekomendacjami z przeglądów adr”, `docs/decyzje.md`, „Przegląd otwartych ADR-ów: osiem odpowiedzi”, pkt 1). Wyróżnik 1. E1 zrobiony 23.12 (gałąź `feat/golem-prognoza`: `core/src/world/{forecast,weather-senses}.ts`, `app/src/presenters/forecast.ts`, `ui/src/wait/forecast.tsx`); E2 czeka na ADR-0135 E1, E3 na osobną zgodę użytkownika. Właściciele: Core Domain (`packages/core/src/world`), UI / HUD, Infra (`packages/app`). Dotyczy ADR-0112 (pogoda), ADR-0017 (czekanie), ADR-0135 (nazwa Golem), ADR-0110 (cicha droga). Stan kodu: `origin/main` b7e719bf, ścieżki od `packages/`.
+Status: Przyjęty (22.12, decyzja użytkownika: „Zgadzam się że wszystkimi rekomendacjami z przeglądów adr”, `docs/decyzje.md`, „Przegląd otwartych ADR-ów: osiem odpowiedzi”, pkt 1). Wyróżnik 1. E1 w main (24.12, #2058); E2 idzie razem z ADR-0135 etapem 1, E3 czeka na osobną zgodę użytkownika. Właściciele: Core Domain (`packages/core/src/world`), UI / HUD, Infra (`packages/app`). Dotyczy ADR-0112 (pogoda), ADR-0017 (czekanie), ADR-0135 (nazwa Golem), ADR-0110 (cicha droga). Stan kodu: `origin/main` b7e719bf, ścieżki od `packages/`.
 
 ## Kontekst
 - Pogoda jest czystą funkcją ziarna i zegara (`core/src/world/weather.ts:122`), więc jutro da się policzyć dokładnie, bez zapisu i bez losowania.
@@ -17,20 +17,20 @@ Status: Przyjęty (22.12, decyzja użytkownika: „Zgadzam się że wszystkimi r
 1. Okno czekania pokazuje pasek następnych 24 godzin z pogodą. Pasek jest suwakiem: godzinę wybiera się na nim palcem lub myszą, a podziałka pokazuje 00:00, 06:00, 12:00 i 18:00. Wybrana godzina ma znacznik i jeden wiersz: pogoda, do kiedy potrwa, wzrok i słuch strażników w procentach zwykłego zasięgu.
 2. Pogoda i jej skutek mają **jedno źródło w `core`**. Wzory `sightShareIn` i `hearingShareIn` przechodzą z `sim` do `core`, a `sim` je stamtąd bierze. Kopii wzorów nie ma.
 3. Obiecujemy **tylko pogodę i jej skutek**. O patrolach okno milczy, bo strażnik wciągnięty w akcję schodzi z rozkładu.
-4. Nagłówek to „Prognoza” / „Forecast”. Nazwę „Golem” wprowadza dopiero ADR-0135.
+4. Nagłówek to „Prognoza” / „Forecast”, a od E2 „Golem v.XIV” (ADR-0135).
 5. Bez zmian w regułach symulacji, zapisie i złotym hashu.
 
 ## Dane do budowy (22.12)
 
 ### Stan na main
-Gotowe: pogoda, jej skutki, okno czekania z klawiaturą i dotykiem, test e2e okna w 800 × 370 i 667 × 375 (`e2e/wait-window.spec.ts`). Brak: prognozy w `core`, pola w `WaitVm` (dziś tylko `clockSeconds`, `ui/src/store/wait-vm.ts:5`), paska i tekstów.
+Gotowe: pogoda, jej skutki, okno czekania z klawiaturą i dotykiem, test e2e okna w 800 × 370 i 667 × 375 (`e2e/wait-window.spec.ts`), a od E1 prognoza w `core` (`world/{forecast,weather-senses}.ts`), pasek i teksty (`ui/src/wait/forecast.tsx`).
 
 ### Etapy
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Pliki |
 |---|---|---|---|---|
-| E1 | Prognoza w `core`, przeniesienie dwóch wzorów, pole `forecast` w `WaitVm`, pasek i wiersz w oknie, teksty pl i en, `changelog.d` | M | #2017 | `core/src/world/forecast.ts` (nowy), `sim/src/systems/ai/weather-sight.ts`, `weather-hearing.ts`, `app/src/controllers/wait-controller.ts`, `ui/src/store/wait-vm.ts`, `ui/src/wait/*`, `ui/src/i18n/{pl,en}/wait.ts` |
-| E2 | Nagłówek „Golem v.XIV” i jedna kwestia Golema przy oknie | S | E1, ADR-0135 E1 | `ui/src/i18n/{pl,en}/wait.ts` |
-| E3 | Przy przyjętym zleceniu znaczniki godzin, w których cicha droga ma najdłuższą przerwę | M, tylko po osobnej zgodzie użytkownika | E1, cicha droga G-1851 | do ustalenia |
+| E1 (zrobione 24.12, #2058) | Prognoza w `core`, pasek i wiersz w oknie, teksty pl i en | M | | |
+| E2 | Nagłówek „Golem v.XIV” i jedna kwestia Golema przy oknie; tekst pokazany użytkownikowi, bo Mori mówi o Golemie „Na razie tylko słucha” | S | razem z ADR-0135 etapem 1 | `ui/src/i18n/{pl,en}/wait.ts` |
+| E3 | Przy przyjętym zleceniu znaczniki godzin, w których cicha droga ma najdłuższą przerwę | M, tylko po osobnej zgodzie użytkownika | cicha droga (ADR-0110 3c, G-1851) | do ustalenia |
 
 ### Wartości
 | Co | Wartość | Źródło |
@@ -74,4 +74,4 @@ Bez zmian. E1 przenosi dwa wzory z `sim` do `core` bez zmiany działań. Gdyby h
 ### Czego nie wiadomo
 - Czy gracz nie będzie zawsze czekał do świtu: 86% czasu ze wzrokiem do 70% wypada między 3:00 a 11:00 (pomiar 22.12, 3 ziarna). Ocena użytkownika po grze; hamulcem są zlecenia z godziną.
 - Czy okno ma mówić też o droższym hakowaniu w burzy. Propozycja: tak, jednym słowem w wierszu, jeśli zmieści się na 667 px (zrzut).
-- Czy robić E3 (użytkownik, po E1).
+- Czy robić E3: pytanie do użytkownika po ADR-0110 3c. Przerwy strażników z ADR-0110 wracają co 12–30 s, więc godzina może niewiele zmieniać.

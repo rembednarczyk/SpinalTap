@@ -3,7 +3,8 @@
  * `steps-count-osm`, a way with a `step_count` drawn with more or fewer risers along it than
  * `max(1, 10%)` off the count; `steps-landing-osm`, a landing inside a run of such a way where
  * its count fits one flight of the norm's stride with no landing; `steps-tread-sunk`, a tread of
- * a band more than 0.02 m (less its lift) under the ground along its axis. Read from the faces
+ * a band more than 0.02 m (less its lift) under the ground along its axis; `steps-over-ground`
+ * (G-2276), one more than `STEP_NORM.overGround` over it. Read from the faces
  * the renderer draws, on the ground the game walks.
  */
 import { STEP_NORM, pointInRingEvenOdd } from "../../../packages/core/src";
@@ -106,20 +107,35 @@ export const stepsLandingOsm = (ways: readonly MapWay[], bands: readonly DrawnBa
     });
   });
 
+/** The point of a band's axis, in the band and on the map (past a cut edge the box runs on over no ground of the map, G-703), where `by` of its tread's and the ground's heights is the most over `limit`. */
+const worstOnAxis = (band: DrawnBand, ground: (p: Pt) => number, onMap: (p: Pt) => boolean, limit: number, by: (tread: number, ground: number) => number): { by: number; p: Pt } | null => {
+  if (band.ring.length < 3) return null;
+  const box = orientedBox(band.ring);
+  let worst: { by: number; p: Pt } | null = null;
+  for (let u = -box.halfLong + 0.05; u < box.halfLong - 0.05; u += 0.1) {
+    const p = { x: box.cx + box.ux * u, z: box.cz + box.uz * u };
+    if (!onMap(p) || !pointInRingEvenOdd(p.x, p.z, band.ring)) continue;
+    const y = treadAt(band.faces, p);
+    if (y === null) continue;
+    const d = by(y, ground(p));
+    if (d > limit && (!worst || d > worst.by)) worst = { by: d, p };
+  }
+  return worst;
+};
+
+type Bands = readonly { readonly id: string; readonly band: DrawnBand }[];
+
 /** `steps-tread-sunk`: each band with a tread more than `SUNK` (less its lift) under the ground on its axis, at its deepest. */
-export const stepsTreadSunk = (bands: readonly { readonly id: string; readonly band: DrawnBand }[], ground: (p: Pt) => number, onMap: (p: Pt) => boolean): Finding[] =>
+export const stepsTreadSunk = (bands: Bands, ground: (p: Pt) => number, onMap: (p: Pt) => boolean): Finding[] =>
   bands.flatMap(({ id, band }) => {
-    if (band.ring.length < 3) return [];
-    const box = orientedBox(band.ring);
-    let worst: { by: number; p: Pt } | null = null;
-    for (let u = -box.halfLong + 0.05; u < box.halfLong - 0.05; u += 0.1) {
-      const p = { x: box.cx + box.ux * u, z: box.cz + box.uz * u };
-      // In the band, on the map: past a cut edge the box runs on over no ground of the map (G-703).
-      if (!onMap(p) || !pointInRingEvenOdd(p.x, p.z, band.ring)) continue;
-      const y = treadAt(band.faces, p);
-      if (y === null) continue;
-      const by = ground(p) - (y - LIFT);
-      if (by > SUNK && (!worst || by > worst.by)) worst = { by, p };
-    }
+    const worst = worstOnAxis(band, ground, onMap, SUNK, (y, g) => g - (y - LIFT));
     return worst ? [{ at: at(worst.p), what: `${id} tread ${worst.by.toFixed(2)} m under the ground` }] : [];
+  });
+
+/** `steps-over-ground`: each band with a tread more than `STEP_NORM.overGround` over the ground a walker keeps to on its axis, at its highest: whoever goes up it is in the treads to the knee and deeper. A band laid on the ground as paving has no level tread. */
+export const stepsOverGround = (bands: Bands, ground: (p: Pt) => number, onMap: (p: Pt) => boolean): Finding[] =>
+  bands.flatMap(({ id, band }) => {
+    const treads = band.faces.filter(({ corners: [a, b, c] }) => a.y === b.y && b.y === c.y);
+    const worst = worstOnAxis({ ring: band.ring, faces: treads }, ground, onMap, STEP_NORM.overGround, (y, g) => y - g);
+    return worst ? [{ at: at(worst.p), what: `${id} tread ${worst.by.toFixed(2)} m over the ground` }] : [];
   });
