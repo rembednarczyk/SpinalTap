@@ -7,7 +7,7 @@ import { type BaseTexture, Constants, Scene, type ShaderMaterial, Texture } from
 import { fileRetriesOf } from "../src/file-retry";
 import { TODAY_LOOK } from "../src/npr/city-look";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { GRAFFITI, GRAFFITI_PAINT_GLSL, GRAFFITI_FILE, GRAFFITI_LOW_FILE, GRAFFITI_SAMPLER, SPRAY, graffitiTexture } from "../src/npr/wall-graffiti";
+import { GRAFFITI, GRAFFITI_PAINT_GLSL, GRAFFITI_FILE, GRAFFITI_LOW_FILE, GRAFFITI_SAMPLER, PAINT_FROM, SPRAY, graffitiTexture } from "../src/npr/wall-graffiti";
 import { GRAFFITI_ATLAS, GRAFFITI_RECTS } from "../src/renderer/mapcity/graffiti-atlas.generated";
 import { type ToonPixel, toonPixel } from "./toon-pixel";
 
@@ -39,6 +39,17 @@ describe("the paint on the wall", () => {
     const at: number[][] = [];
     pixel({ picture: (uv) => (at.push([...uv]), RED) });
     close(at[0]!, [300.25 / GRAFFITI_ATLAS.width, 200.25 / GRAFFITI_ATLAS.height], 9);
+  });
+
+  it("starts over the 1 a box's own uv ends at, so nothing of the metro's pavilions is cut away, and holds from the atlas' first texel of paint", () => {
+    const empty = () => [0, 0, 0, 0];
+    const box = (u: number, v: number) => ({ picture: empty, with: { vUV: [u, v], vColor: [0.4, 0.5, 0.6, 1], sunColor: [1, 1, 1] } as never });
+    for (const [u, v] of [[0.6, 0.2], [1, 0], [1, 1], [PAINT_FROM - 0.1, 1]] as const) close(pixel(box(u, v)), pixel(box(u, v), ["DRESS_FLAGS", "VERTEXCOLOR", "UV1"]), 12);
+    for (const u of [PAINT_FROM + 0.1, 8]) {
+      expect(isLeft(box(u, 200))).toBe(false);
+      close(pixel({ with: { vUV: [u, 200.25] } as never }), pixel());
+    }
+    expect(PAINT_FROM).toBe(4);
   });
 
   it("lets the plaster through where there is none, and more of it the thinner the paint", () => {

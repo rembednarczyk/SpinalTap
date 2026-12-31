@@ -1,5 +1,5 @@
-/** Written by `tools/graffiti/graffiti.py`; do not edit. Where each design is in the atlas (texels: left, top, width, height), in the order of `GRAFFITI_TABLE`. */
-export const GRAFFITI_ATLAS = { width: 2048, height: 3328 } as const;
+/** Written by `tools/graffiti/graffiti.py`; do not edit. Where each design is in the atlas (texels: left, top, width, height), in the order of `GRAFFITI_TABLE`; `left` is the least of theirs, which the shader tells paint by. */
+export const GRAFFITI_ATLAS = { width: 2048, height: 3328, left: 8 } as const;
 
 export const GRAFFITI_RECTS: readonly (readonly [number, number, number, number])[] = [
   [8, 2149, 832, 272],

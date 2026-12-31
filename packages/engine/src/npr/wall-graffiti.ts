@@ -4,7 +4,7 @@ import { fileRetriesOf } from "../file-retry";
 import { GRAFFITI_ATLAS } from "../renderer/mapcity/graffiti-atlas.generated";
 
 /**
- * The graffiti's paint (ADR-0143 P3i), a part of the street furniture's material: a vertex whose uv is not 0 is a piece of
+ * The graffiti's paint (ADR-0143 P3i), a part of the street furniture's material: a vertex whose uv is over the 0 to 1 of the block's other quads is a piece of
  * graffiti, its uv in the atlas' texels and its colour what `graffitiModel` put there. Where there is no paint the piece is cut
  * away and the wall's own plaster shows, so the paint takes the lamps, the rain and the fog where it lies.
  */
@@ -13,6 +13,9 @@ export const GRAFFITI_SAMPLER = "graffitiSampler";
 export const GRAFFITI_FILE = "graffiti.webp";
 /** The phone's, half as wide and as high. */
 export const GRAFFITI_LOW_FILE = "graffiti-low.webp";
+
+/** From which uv on a pixel is paint: half way to the atlas' first texel of it, over the 1 a quad of any other furniture ends at (`MeshSink`). */
+export const PAINT_FROM = GRAFFITI_ATLAS.left / 2;
 
 export const SPRAY = {
   /** How light the paint is under the lamps. */
@@ -52,7 +55,7 @@ vec4 sprayLight = vec4(0.0);
 export const GRAFFITI_PAINT_GLSL = /* glsl */ `#ifdef ${GRAFFITI}
   vec2 sprayX = dFdx(vUV);
   vec2 sprayY = dFdy(vUV);
-  if (vUV.x > 0.5) {
+  if (vUV.x > ${f(PAINT_FROM)}) {
     vec4 spray = textureGrad(${GRAFFITI_SAMPLER}, vUV / ${SIZE}, sprayX / ${SIZE}, sprayY / ${SIZE});
     float age = vColor.r;
     // Flakes off in small patches; the word stays whole.
@@ -82,7 +85,7 @@ export const GRAFFITI_PAINT_GLSL = /* glsl */ `#ifdef ${GRAFFITI}
 
 /** Before the haze: the paint keeps its own colour and is no black hole in the shade, a mural has its floodlight by night, and the shining paint shines. */
 export const GRAFFITI_AIR_GLSL = /* glsl */ `#ifdef ${GRAFFITI}
-  if (vUV.x > 0.5) {
+  if (vUV.x > ${f(PAINT_FROM)}) {
     float dark = clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
     float light = dot(color, vec3(0.3, 0.59, 0.11)) / max(dot(albedo, vec3(0.3, 0.59, 0.11)), 0.02);
     color = mix(color, albedo * light, ${f(SPRAY.keep)});

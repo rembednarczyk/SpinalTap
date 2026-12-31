@@ -21,7 +21,7 @@ const OUT: Vec = { x: 0, y: 0, z: 1 };
 
 /**
  * A piece in its own frame. Its uv is where in the atlas it is, in whole texels, for the block keeps whole numbers in half the
- * room (G-2249) and every other piece of furniture has 0. Its colour tells its paint: red how old (0 to 1), green its hue's turn
+ * room (G-2249); what else is in the block has at most 1 (`MeshSink.quad`), and the atlas' first texel of paint is 8. Its colour tells its paint: red how old (0 to 1), green its hue's turn
  * or, from a half up, the can a tag is sprayed from, both in sixteenths, blue its light: 1 the shining paint, a half a mural's floodlight, an eighth the plinth band's dark stone under it.
  */
 export const graffitiModel = (g: GraffitiLayout): MeshSink => {

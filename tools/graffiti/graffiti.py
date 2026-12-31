@@ -87,8 +87,8 @@ def jasnosc(im):
 
 def tabele(miejsca, wys, jasne):
     rdzen = ["export const GRAFFITI_TABLE: readonly GraffitiDesign[] = ["]
-    silnik = ["/** Written by `tools/graffiti/graffiti.py`; do not edit. Where each design is in the atlas (texels: left, top, width, height), in the order of `GRAFFITI_TABLE`. */",
-              f"export const GRAFFITI_ATLAS = {{ width: {SZER}, height: {wys} }} as const;", "", "export const GRAFFITI_RECTS: readonly (readonly [number, number, number, number])[] = ["]
+    silnik = ["/** Written by `tools/graffiti/graffiti.py`; do not edit. Where each design is in the atlas (texels: left, top, width, height), in the order of `GRAFFITI_TABLE`; `left` is the least of theirs, which the shader tells paint by. */",
+              f"export const GRAFFITI_ATLAS = {{ width: {SZER}, height: {wys}, left: {min(m[0] for m in miejsca.values())} }} as const;", "", "export const GRAFFITI_RECTS: readonly (readonly [number, number, number, number])[] = ["]
     for n, (rodz, _, od, do) in SPIS.items():
         x, y, w, h = miejsca[n]
         rdzen.append(f'  {{ name: "{n}", kind: "{rodz}", aspect: {round(w / h, 4)}, from: {od}, to: {do}, light: {jasne[n]} }},')
