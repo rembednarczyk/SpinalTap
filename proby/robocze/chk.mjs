@@ -1,20 +1,19 @@
 async function x(){
 const meta = {
-  name: "kontrola-flory-2",
-  description: "Druga kontrola PR 2238: pnie bez szczelin, krzewy i żywopłoty lżejsze z daleka",
+  name: "kontrola-flory-3",
+  description: "Trzecia, wąska kontrola PR 2238: dopisane testy drzew, krzewów i żywopłotów",
   phases: [{ title: "Kontrola" }],
 }
 const S = '/tmp/claude-0/s/999399459739/scratchpad'
 phase('Kontrola')
 const k = await agent(`Zweryfikuj niezależnie PR #2238 repozytorium rembednarczyk/SpinalTap (ADR-0143 P3g, część pierwsza: generator flory). S = ${S}.
-Zasady: przeczytaj S/brief-rules.md i docs/agenci-kroki/bramki.md. Worktree zmiany: /home/user/SpinalTap/.claude/worktrees/drzewa (gałąź feat/adr0143-drzewa, HEAD e6ec86df4; tylko czytaj, niczego w nim nie zmieniaj). Jeśli musisz mutować kod, zrób własny worktree w S i po sobie go usuń (pełna ścieżka). Baza: origin/main.
+Zasady: przeczytaj S/brief-rules.md i docs/agenci-kroki/bramki.md. Worktree zmiany: /home/user/SpinalTap/.claude/worktrees/drzewa (gałąź feat/adr0143-drzewa, HEAD 79af3b4fb; tylko czytaj, niczego w nim nie zmieniaj). Jeśli musisz mutować kod, zrób własny worktree w S i po sobie go usuń (pełna ścieżka). Baza: origin/main.
 Opis PR: S/pr-flora.md. Decyzja w ADR-0143, sekcja „P3g, część pierwsza”. Zmiana działa tylko w pełnym wyglądzie (?look=full) i nie na jakości low, poza trzema drzewami przy klinice.
-To druga kontrola. Pierwsza (na bbec797c1) nie przyjęła zmiany; jej sondy i wyniki leżą w S/v-flora-*.txt. Resztę uznała za dobrą, nie powtarzaj jej. Poprawki to commity c4be27dbc i e6ec86df4 (git diff bbec797c1..HEAD). Sprawdź:
-1. Pnie i konary (tree-grown.ts wood): jedna siatka na gałąź, bez prześwitów na zgięciach na wysokości 0,4-2,1 m we wszystkich 15 drzewach i w krzewach, bez skręceń i przewężeń, trójkąty na zewnątrz. Miejsca, gdzie konar wyrasta z pnia.
-2. Poziomy szczegółów (detail-tiles.ts, prop-block.ts): krzewy i żywopłoty z generatora w kaflach, z daleka coarseShrub i coarseHedge, opadłe liście tylko w kaflach w pełni. Czy sumy z opisu PR się zgadzają (sonda S/licz-flora.test.ts), czy bez look=full i na low siatki są takie same jak na main, czy obiekt nie znika ani nie rysuje się podwójnie, czy skok wyglądu na 110 m jest mały (wysokość, szerokość, kolor), jaka jest pamięć i czas pieczenia bloku po dodaniu drugiego poziomu.
-3. Nowy krzew (domeOf, grownShrub): stoi na ziemi, nie wystaje poza rozmiar dawnego, nie widać przez niego.
-4. Testy: tree-grown, plants-grown, litter-wiring. Własne mutacje tam, gdzie autor ich nie zrobił (autor sprawdził: drawnGround w map-city.ts i w prop-block.ts, OFF_GROUND, LIFT, rdzeń żywopłotu, trójkąt pnia). Czy test pnia dopuszcza tylko jedną zagiętą gałązkę klonu.
-Zdjęcia z gry po poprawkach pojawią się w S/drzewa-gen/zdj6/{przed,po} (log S/drzewa-gen/zdj6.log, ok. 20 min); obejrzyj je, jeśli będą gotowe, inaczej wpisz do niesprawdzonych. Nie uruchamiaj własnej gry w przeglądarce. Wynik CI czytaj z GitHuba, bramek nie powtarzaj. Najwyżej jeden proces testów naraz, bo na maszynie trwają dwie ciężkie prace. Niczego nie wypychaj, nie edytuj rejestru.
+To trzecia, wąska kontrola: tylko commit 79af3b4fb (git diff e6ec86df4..HEAD). Druga nie znalazła błędów w grze, odrzuciła zmianę za brak testów w czterech miejscach (podwójne rysowanie; wygląd z daleka; krzew w liściach do ziemi; grubość pnia). Jej wyniki: S/v2-flora-*.txt, sondy S/v2-flora-sondy. Autor puścił 12 mutacji z jej listy (S/mut-flora3.py), wszystkie padają. Sprawdź:
+1. Czy nowe testy zamykają te cztery braki, bez progów na styk i bez testów, które przechodzą przypadkiem. Kilka własnych mutacji innych niż w S/mut-flora3.py.
+2. Zmiana kodu gry w tym commicie (plants-grown.ts): rdzeń żywopłotu od końca do końca odcinka (czy sąsiednie odcinki nie migoczą na wspólnej ścianie i czy koniec wolnego żywopłotu ma nadal liście), pędy krzewu skrócone do kopuły (czy nie ma pędów wykrzywionych ani zagiętych), 215 liści na rdzeniu (limit trójkątów krzewu 2500, suma w opisie PR S/pr-flora.md).
+3. Poprawki tekstu z drugiej kontroli w ADR-0143 i w opisie PR.
+Zdjęcia: S/drzewa-gen/zdj7/{przed,po} (log S/drzewa-gen/zdj7.log, ok. 15 min; przed = e6ec86df4). Najwyżej jeden proces testów naraz. CI czytaj z GitHuba. Niczego nie wypychaj, nie edytuj rejestru. Odrzuć tylko za błąd widoczny w grze albo za test, który nie pilnuje tego, co obiecuje.
 Oddaj: przyjete, uwagi (najważniejsze pierwsze, z miejscem w kodzie i liczbą), poprawki_tekstu, sprawdzone, niesprawdzone.`, {
   label: 'kontrola flory', phase: 'Kontrola', agentType: 'change-verifier',
   schema: { type: 'object', properties: {

@@ -1,0 +1,3 @@
+export VITEST_MAX_WORKERS=2
+for k in 1 2 3; do for w in v2-dost-baza v2-dost; do cd /tmp/claude-0/s/999399459739/scratchpad/$w; V_TAG=$w V_OUT=/tmp/claude-0/s/999399459739/scratchpad/v2-dost-koszt2.txt timeout 80 pnpm exec vitest run packages/sim/test/zz-v2koszt.test.ts > /tmp/claude-0/s/999399459739/scratchpad/v2-dost-koszt-$w.log 2>&1; done; done
+cd /tmp/claude-0/s/999399459739/scratchpad/v2-dost; V_RE='^(Krakowskie|Jezuicka|Archidiako)' V_SEEDS=21,22,23 V_LIM=20 V_OUT=/tmp/claude-0/s/999399459739/scratchpad/v2-dost-korki-po.txt timeout 300 pnpm exec vitest run packages/sim/test/zz-dostawy-korki.test.ts > /tmp/claude-0/s/999399459739/scratchpad/v2-dost-korki-po.log 2>&1

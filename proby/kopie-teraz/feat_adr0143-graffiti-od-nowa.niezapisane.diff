@@ -1072,7 +1072,7 @@ index 9adbfba83..6ce63695d 100644
            band: plinthBand(f.b),
            passages: (f.b.passages?.length ?? 0) + (f.b.doorways?.length ?? 0) > 0,
 diff --git a/tools/osm-import/src/graffiti-plan.ts b/tools/osm-import/src/graffiti-plan.ts
-index ec64ee234..cfe5b0731 100644
+index ec64ee234..ad2f45ad4 100644
 --- a/tools/osm-import/src/graffiti-plan.ts
 +++ b/tools/osm-import/src/graffiti-plan.ts
 @@ -20,10 +20,8 @@ export type { DecalSpot } from "./graffiti-paint.ts";
@@ -1088,15 +1088,20 @@ index ec64ee234..cfe5b0731 100644
  /** The rollers: how many under the eaves and how many on low walls, how far apart, over how much of the wall, how high a roof is one (m). */
  const ROLLER = { eaves: 7, low: 5, apart: 65, least: 0.4, most: 0.8, high: 4, mural: 25, eyes: 3, hidden: 0.1 } as const;
  
-@@ -54,7 +52,7 @@ const paintNames = (hand: Hand, spots: readonly DecalSpot[], left: readonly Deca
+@@ -53,10 +51,10 @@ const paintNames = (hand: Hand, spots: readonly DecalSpot[], left: readonly Deca
+       return width === null ? [] : [{ s, width }];
      });
      search: for (const { s, width } of fits.sort((a, b) => off(a.s) - off(b.s) || b.width - a.width || (a.s.key < b.s.key ? -1 : 1))) {
-       // From the wall's start, so that the next name has room beside it; in the middle of its height or right under its top.
+-      // From the wall's start, so that the next name has room beside it; in the middle of its height or right under its top.
 -      const tries = [width, Math.max(GRAFFITI_TABLE[design]!.from, width * 0.88)].flatMap((w) => {
-+      const tries = [1, 0.88, 0.75].map((k) => Math.max(GRAFFITI_TABLE[design]!.from, width * k)).flatMap((w) => {
++      // From the wall's start, so that the next name has room beside it; in the middle of its height, right under its top or low, under a shop's front.
++      const tries = [1, 0.88, 0.76, 0.66].map((k) => Math.max(GRAFFITI_TABLE[design]!.from, width * k)).flatMap((w) => {
          const free = s.cap - s.bottom - graffitiHeight(design, w) - 0.1;
-         return steps(s.u0 + w / 2, s.u1 - w / 2, 0.4).flatMap((u) => [Math.min(0.5, free / 2), free].map((up) => ({ u, width: w, bottom: s.bottom + Math.max(0, up), top: s.bottom + Math.max(0, up) + graffitiHeight(design, w) })));
+-        return steps(s.u0 + w / 2, s.u1 - w / 2, 0.4).flatMap((u) => [Math.min(0.5, free / 2), free].map((up) => ({ u, width: w, bottom: s.bottom + Math.max(0, up), top: s.bottom + Math.max(0, up) + graffitiHeight(design, w) })));
++        return steps(s.u0 + w / 2, s.u1 - w / 2, 0.4).flatMap((u) => [Math.min(0.5, free / 2), free, 0.1].map((up) => ({ u, width: w, bottom: s.bottom + Math.max(0, up), top: s.bottom + Math.max(0, up) + graffitiHeight(design, w) })));
        });
+       for (const r of tries) {
+         if (s.seen(r.u, (r.bottom + r.top) / 2) < 14 || !isClear(s, r) || !hand.paint(s, design, r.u, r.width, r.bottom, { fresh: true })) continue;
 @@ -115,19 +113,20 @@ const paintMurals = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpo
      const design = designOf(name);
      const { aspect, from: least } = GRAFFITI_TABLE[design]!;
@@ -1108,7 +1113,7 @@ index ec64ee234..cfe5b0731 100644
 +      const most = Math.floor(Math.min(fitsOn(s, design) ?? 0, s.length * MURAL.most) * 10 + 1e-6) / 10;
        // By the way a little smaller too, past a pipe in the middle of the wall.
 -      return [most, ...(byWay ? [most - 0.4, most - 0.8] : [])].filter((width) => width >= least && width >= s.length * MURAL.least[name]).flatMap((width) => {
-+      return [most, ...(byWay ? [0.4, 0.8, 1.1].map((less) => most - less) : [])].filter((width) => width >= least && width >= s.length * MURAL.least[name]).flatMap((width) => {
++      return [most, ...(byWay ? [0.4, 0.8, 1.1].map((less) => most - less) : [])].filter((width) => width >= least && (byWay || width >= s.length * MURAL.least[name])).flatMap((width) => {
        // As low as what stands before it lets it.
        const [a, b] = [s.u0 + width / 2, s.u1 - width / 2];
 -      return (byWay ? [a, b] : steps(a, b, 0.5)).flatMap((u) => steps(s.bottom, Math.min(s.ground(u) + MURAL.foot, s.cap - 0.1 - width / aspect), 0.4).flatMap((bottom) => {
