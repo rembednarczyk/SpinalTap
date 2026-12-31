@@ -54,7 +54,7 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 | P3-grunt | **lżejsza siatka gruntu** o co najmniej 100 tys. wierzchołków, bez zmiany obrazu; uproszczenie, które przesuwa krawężnik, robi ADR-0104 E6d | M | nic |
 | P3e | **zachodnie Krakowskie, Plac Litewski, Niecała, Chopina** | M | P3b |
 | P3f | **Czechówka, Podwale, doki** | S | P3d |
-| P3g | **drzewa i mała architektura**: korony z gałęzi i kęp liści zamiast gładkiej bryły, ławki, latarnie i bruk z detalem jak w wizji | M | ocena wzorcowego fragmentu |
+| P3g | **drzewa i mała architektura**: korony z gałęzi i kęp liści zamiast gładkiej bryły, ławki, latarnie i bruk z detalem jak w wizji; pierwsza część (drzewa z naszego generatora) w sekcji „P3g, część pierwsza” | M | ocena wzorcowego fragmentu |
 | P3i | **graffiti od nowa** (użytkownik, 31.12): co najmniej 28 własnych wzorów z warstwami farby (szkic, wypełnienie, wzór, kontur, bryła, błyski, zacieki, trzy stany wieku) w jednym atlasie zamiast ośmiu wielokątów; rodzaj dobrany do ściany, ten sam wzór najbliżej 60 m od siebie, znaki Hebi tylko na ich terytoriach; żadnego na domach z rejestru zabytków | L | nic |
 | P3h | **widok z góry**: dachy Starego Miasta i bliskie wieżowce z detalem, bez nowych megabudowli | L | P1, P3c |
 
@@ -258,6 +258,19 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
   - Rysa i mur nie zmieniają poprawionej bryły, hełmu, blanek, wnęki z obrazem, tablicy muzeum ani wolnego przejazdu. Najwyżej 3 światła na widok. Przed budową: plansza połączonej wersji (też bez deszczu i w dzień), ocena kuratora i obrazu, wpis w `docs/topografia.md` (zmienia T-034).
 
 **Megabudowle:** zostają dzisiejsze (ADR-0063, ADR-0067). Wachlarz Tessenu z wizji odpada, tak jak pozostałe megabudowle z wizji. Dalekie wieże dostają w P1 tylko nowe światło i mgłę.
+
+### P3g, część pierwsza: generator flory (31.12)
+
+**Decyzja użytkownika (31.12):** „Może żeby Twoja praca nad drzewami nie przepadła to owrapujemy je w nasz generator? Przyda się do reszty miasta i umożliwi utworzenie kilku kształtów”. Wcześniej: „Sprawdź czy jesteś w stanie użyć tego generatora do stworzenia dla nas drzew lub powtórzenia ich kodu” (freetreegenerator.com).
+
+- **Co wolno.** Regulamin Free Tree (pobrany 31.12) pozwala używać i zmieniać eksportowane modele w grach, także komercyjnych, a prosi, żeby nie kopiować strony, jej kodu ani tekstur. Dlatego kodu nie powtarzamy, modele i tekstury nie wchodzą do repozytorium, a do gry trafia zmierzony kształt. Wpis w kredytach: `free-tree`, licencja `Free-Tree` na liście ADR-0063.
+- **Narzędzie `pnpm flora`** (`tools/flora`): przepisy w `recipes.json` (gatunek i link ze strony), po trzy drzewa na gatunek. Każda gałąź modelu jest osobną rurką, więc jej oś to środki pierścieni mijanych po powierzchni (Verroust i Lazarus, 2000), a kępy liści to k-średnie trójkątów liści. Wynik `flora-shapes.generated.ts`: osie gałęzi z grubością i miejsca kęp.
+- **Gra** (`tree-grown.ts`) rysuje na tym swoją korę, listki i zielenie z `tree-plan.ts`. Wysokość, zasięg korony i grubość pnia zostają gatunku (G-422), więc import, prześwity i kolizje się nie zmieniają.
+- **Gdzie:** w `?look=full` w miejscu każdego drzewa z liśćmi, wybór jednego z trzech z miejsca; przy klinice pierwsze z gatunku. Gładkie drzewa (jedna trzecia, decyzja z 20.11) i drzewa na telefonie zostają, bo budżet trójkątów telefonu jest prawie pełny.
+- **Niska zieleń.** Decyzja użytkownika (31.12): „Do generatora drzew dodaj również krzewy, żywopłoty i luźno leżące liście. Masz je również na stronie referencyjnej. Zmienimy nazwę generatora na generator flory”. Z modeli bierzemy pędy i kępy krzewów (3 kształty), miejsca listowia na ścianach żywopłotu (2 odcinki, powtarzane co 2 m) i ułożenie liści w dwóch zaspach (`tools/flora/src/plants.ts`). Gra rysuje je w `plants-grown.ts`: krzew zamiast trzech brył, żywopłot z ciemnym środkiem i listowiem w tych samych wymiarach, a pod każdym drzewem z generatora trzy zaspy i 34 pojedyncze liście na narysowanym gruncie, w kolorach gatunku. Kolizje i mapa bez zmian; na telefonie zostają dawne krzewy i żywopłoty, bez liści na ziemi.
+- **Różnica wobec wzorca:** nie symulujemy wzrostu w grze, kształty są policzone raz.
+
+**Kształt liści (użytkownik, 31.12: „listki popraw na listki (…) nie musi być bogato w trójkąty”).** Z bliska każdy liść ma obrys gatunku z tabeli `leaf-forms.ts`: serce lipy, klapy klonu, szeroki koniec kasztanowca i dębu, klin topoli, mały owalny liść krzewów i żywopłotów. Sześć wierzchołków i cztery trójkąty na liść, liści o połowę mniej i nieco większych, więc drzewo kosztuje tyle co przed zmianą. Liście opadłe mają obrys drzewa, pod którym leżą. Od 110 m zostają karty z dwóch trójkątów.
 
 ## Test przyjęcia P1
 - Bez parametru 0 różnych pikseli na czterech migawkach NPR w tych samych warunkach przed i po.
