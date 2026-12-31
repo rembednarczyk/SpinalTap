@@ -36,8 +36,8 @@ const patiently = async (what: string, ready: () => boolean): Promise<void> => {
 const viewOf = (who?: string): ViewDescriptor =>
   (!who ? { kind: "heroine" } : who === "ganger" || who === "corpo" ? { kind: "enemy", preset: who, look: 5 } : who.startsWith("look") ? { kind: "npc", preset: "civilian", look: Number(who.slice(4)), body: Number(who.slice(4)) % 2 ? "man" : "woman" } : { kind: "npc", preset: "civilian", cast: who }) as ViewDescriptor;
 
-/** How far the body goes round a joint (m): the skull with its hair round the head's, the palm, the boot and the clothes round the rest. */
-const roundOf = (joint: string): number => (joint.endsWith("C_Head") ? 0.3 : 0.12);
+/** How far the body goes round a joint (m): the skull with its hair round the head's, the skirt and the apron round a thigh's, the palm and the boot round the rest. */
+const roundOf = (joint: string): number => (joint.endsWith("C_Head") ? 0.27 : /_(UpperLeg|LowerLeg)$/.test(joint) ? 0.16 : 0.09);
 
 const game = async (models: object) => {
   const stage = new Stage(canvas, { reference: false, quality: (params.get("quality") ?? "high") as "high" });
@@ -95,7 +95,8 @@ const game = async (models: object) => {
         // Parents come before their children, so each is told from this moment's.
         for (const n of bones) {
           const at = n.computeWorldMatrix(true).getTranslation();
-          if (/-m-J_/.test(n.name)) joints.push([at.x, at.y, at.z - z, roundOf(n.name)]);
+          // The body's own: those of the springs stand far off it in some of the files.
+          if (/-m-J_Bip_/.test(n.name)) joints.push([at.x, at.y, at.z - z, roundOf(n.name)]);
         }
         continue;
       }

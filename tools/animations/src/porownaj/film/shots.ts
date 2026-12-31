@@ -57,7 +57,7 @@ export const CAST_SHOTS: readonly Shot[] = [
 /** A joint of the figure at a picture, from the figure's place, and how far the body goes round it (m). */
 export type Round = readonly [x: number, y: number, z: number, r: number];
 /** How much of the picture's half the figure fills at most, across and up: the captions are over and under it. */
-const FILLS = [0.92, 0.82] as const;
+const FILLS = [0.94, 0.84] as const;
 const dot = (a: Place, b: Place): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const unit = (a: Place): Place => a.map((v) => v / Math.hypot(...a)) as unknown as Place;
 const cross = (a: Place, b: Place): Place => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
