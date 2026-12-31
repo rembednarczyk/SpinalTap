@@ -15,7 +15,6 @@ import { ToonNeon } from "./toon-neon";
 import { ToonWetGround } from "./toon-wet-ground";
 import { PAINT_SAMPLER } from "./wall-paint";
 import { WALL_FILES, wallTexture } from "./wall-files";
-import { GRAFFITI_SAMPLER, graffitiTexture } from "./wall-graffiti";
 import { MURAL_SAMPLER, muralTexture, noMural } from "./wall-mural";
 import { WEAR_SAMPLER } from "./wall-wear";
 
@@ -119,8 +118,6 @@ export class ToonMaterials {
       const wear = this.cityLook.facades && p.city === "facade" ? [[WEAR_SAMPLER, wallTexture(this.scene, this.folder, this.mirrorsItself ? WALL_FILES.wearLow : WALL_FILES.wear)] as const, [MURAL_SAMPLER, noMural(this.scene)] as const] : [];
       const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint, ...wear] : null, look: this.cityLook, mirrorsItself: this.mirrorsItself });
       if (city) this.detailed.add(m);
-      if (p.graffiti) m.setTexture(GRAFFITI_SAMPLER, noMural(this.scene));
-      if (p.graffiti && this.folder) graffitiTexture(this.scene, this.folder, this.mirrorsItself, (tex) => m.setTexture(GRAFFITI_SAMPLER, tex));
       if (wear.length > 0 && this.folder) muralTexture(this.scene, this.folder, this.mirrorsItself, (tex) => m.setTexture(MURAL_SAMPLER, tex));
       return m;
     });

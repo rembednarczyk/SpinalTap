@@ -34,10 +34,10 @@ export interface WorldProp {
   readonly variant?: number;
 }
 
-/** A tree's style: in the full look all of them are the generator's, the smooth third of 20.11 too (the user, 31.12). */
 const treeStyle = (x: number, z: number, full: boolean): number => {
   if (full && leafyAt(x, z)) return LEAFY_STYLE;
-  return full ? grownStyleAt(x, z) : treeStyleAt(x, z);
+  const style = treeStyleAt(x, z);
+  return full && style === 0 ? grownStyleAt(x, z) : style;
 };
 
 /** A piece's model at its place; in the full look the generator's plants (`tree-grown.ts`, `plants-grown.ts`). */
