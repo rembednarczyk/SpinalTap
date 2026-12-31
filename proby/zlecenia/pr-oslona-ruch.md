@@ -10,7 +10,7 @@
 
 Wczytanie i przeniesienie o ponad 2 m zostają natychmiastowe. Sim, zapis i złote ślady bez zmian.
 
-**Dowód:** `roll-cut`, `roll-arms`, `cover-turned`; mutacje `docs/mutacje/oslona-ruch.json`. Dwa testy żądały dawnego skoku i dostały nowy czas: `full-motion-cuts` (biodra) i `cover-boots` (stopy w 0,4 s).
+**Dowód:** testy `roll-cut`, `roll-arms`, `cover-turned`; mutacje `docs/mutacje/oslona-ruch.json`; film w S/pm/oslona-ruch/przed-po.mp4. Nowy czas zamiast dawnego skoku: `full-motion-cuts` (biodra), `cover-boots` (stopy w 0,4 s).
 
 **Poza celem 0,1 m:** 30 kl./s z głową w dół (niżej trzeba by ok. 1 s przejścia), pełne wejście za osłonę (0,15-0,19 m, wygląd klipu), potrącenie autem w osłonie (0,57 m). Przedramię gangera wchodzi w ciało do 3 cm na klatkę lub dwie.
 **Nie sprawdzono:** broni w dłoni względem ciała, e2e i wydajności.
