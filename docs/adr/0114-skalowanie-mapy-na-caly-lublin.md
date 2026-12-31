@@ -399,7 +399,7 @@ Znaleziska:
 | D4 | Podwale: scena i zlecenie | M | D0 | jak wyżej |
 | N1 | Numery ulic i ruchu liczone w kaflu | M | nic | `tools/osm-import` (`chainRefs`, sieć ruchu), wszystkie kafle raz |
 | N2 | Dzielnica zgłaszana w jednym miejscu w narzędziu i jednym w sim, reszta z wartości domyślnych | M | N1 | `config.ts`, `world-map.ts`, dziś 11–13 plików z rekordem per dzielnica |
-| N3 | G-1752: powrót patroli do 300,25 s po rozroście mapy. Dwa sposoby zmierzone 20.12 zawiodły: strefy zamieszkania (385,6 i 434,5 s) i komórki do Zamojskiej i Unii (377,2, 391,4 i 426,4 s). Czeka na odpowiedź użytkownika (31.12); zalecenie: skrócić rewiry, limit 5 minut zostaje | M | odpowiedź użytkownika; potrzebne dopiero przy wznowieniu rozrostu | `packages/sim/src/world/police-*`, test `police-over-tiles` |
+| N3 | G-1752: powrót patroli do 300,25 s po rozroście mapy. Dwa sposoby zmierzone 20.12 zawiodły: strefy zamieszkania (385,6 i 434,5 s) i komórki do Zamojskiej i Unii (377,2, 391,4 i 426,4 s). Rewiry patroli będą krótsze, limit 5 minut zostaje (użytkownik, 31.12) | M | wznowienie rozrostu mapy | `packages/sim/src/world/police-*`, test `police-over-tiles` |
 | N4 | Punkty miasta i ortofotomapa doliny per dzielnica | S | N1 | `tools/osm-import`, `tools/orto` |
 
 Każdy PR D1–D4 dotyka: `packages/sim/src/content/{encounters,encounter-rewards,contract-plans,district-bands}.ts`, `packages/core/src/contracts/contracts.ts`, `packages/narrative/ink/{pl,en}`, `i18n/{pl,en}`, `changelog.d/`. Test `wave2-encounters.test.ts` wymaga dziś w dzielnicy zera albo 3–5 spotkań, więc D1 zmienia go na „co najmniej jedno” dla czterech nowych dzielnic.

@@ -122,11 +122,11 @@ describe("the sign", () => {
     bright: Math.max(...metal.colors.slice(i * 16, i * 16 + 3)),
   }));
 
-  it("has letters, a crest and a carp of their own tubes: 78, 24, 38 and 28 mm across, up to 7 cm deep", () => {
+  it("has letters, a crest and a carp of their own tubes: 96, 23, 56 and 44 mm across, up to 9 cm deep", () => {
     const isCarp = (t: (typeof pieces)[number]) => t.u > 1.85;
     const widths = [thick.filter((t) => !isCarp(t)), crest, thick.filter((t) => isCarp(t) && t.row === TUBE_ROW.coral), thick.filter((t) => isCarp(t) && t.row === TUBE_ROW.pink)].map(least);
-    expect(widths).toEqual([0.078, 0.024, 0.038, 0.028].map((v) => expect.closeTo(v, 3)));
-    expect(span(tubes.positions, 2)[1] - 0.36).toBeCloseTo(1.75 * 0.039, 3);
+    expect(widths).toEqual([0.096, 0.023, 0.056, 0.044].map((v) => expect.closeTo(v, 3)));
+    expect(span(tubes.positions, 2)[1] - 0.36).toBeCloseTo(1.75 * 0.048, 3);
   });
 
   it("rides on a wave: high at its left end, low under the name, up again under the carp, its letters with it", () => {
@@ -149,15 +149,15 @@ describe("the sign", () => {
     expect(low).toBeGreaterThan(Math.min(...crest.map((t) => t.y)) + 0.02);
   });
 
-  it("has a dark band behind each tube of the letters and the carp, 4 to 5 cm past the letters' and 2 to 4 past the carp's", () => {
+  it("has a dark band behind each tube of the letters and the carp, a rim of 1 to 2.5 cm past each: the glow on the wall is behind them (F3)", () => {
     const bands = faces.filter((f) => f.at.every((c) => c[2] > 0.34));
     expect(bands).toHaveLength(thick.length);
     const across = (f: (typeof faces)[number]): number => Math.hypot(f.at[0]![0] - f.at[3]![0], f.at[0]![1] - f.at[3]![1]);
     const [name, carp] = [bands.filter((f) => f.at.every((c) => c[0] < 1.8)), bands.filter((f) => f.at.some((c) => c[0] > 1.8))].map((l) => Math.max(...l.map(across)));
-    expect(name! / 2 - 0.039).toBeGreaterThan(0.04);
-    expect(name! / 2 - 0.039).toBeLessThan(0.05);
-    expect(carp! / 2 - 0.019).toBeGreaterThan(0.02);
-    expect(carp! / 2 - 0.019).toBeLessThan(0.04);
+    expect(name! / 2 - 0.048).toBeGreaterThan(0.01);
+    expect(name! / 2 - 0.048).toBeLessThan(0.025);
+    expect(carp! / 2 - 0.028).toBeGreaterThan(0.01);
+    expect(carp! / 2 - 0.028).toBeLessThan(0.025);
     for (const f of bands) expect(f.bright).toBeLessThan(0.12);
     // They end where the letters' tops do, so none reaches over the sills' three centimetres.
     expect(Math.max(...bands.flatMap((f) => f.at.map((c) => c[1])))).toBeCloseTo(0.395, 6);
@@ -188,8 +188,8 @@ describe("the sign", () => {
   });
 
   it("shines no more than the carp leaves it of two hundredths of the wall, and enough to be read from 40 m", () => {
-    // The wall's 247 m² without its gables, the carp's 3.6 m² of tubes (the sketch A), a tenth of a hundredth to spare.
-    expect(plan.light + 3.6).toBeLessThan(0.019 * 247);
+    // The wall's 247 m² without its gables, the carp's 3.6 m² of tubes (the sketch A): the user's two hundredths, which the thicker letters of F3 now take nearly whole.
+    expect(plan.light + 3.6).toBeLessThan(0.02 * 247);
     expect(plan.light).toBeGreaterThan(0.9);
     // The light is the tubes as they are seen from in front.
     let seen = 0;
@@ -216,7 +216,7 @@ describe("the sign", () => {
     expect(gaps[3]!).toBeLessThan(0.65);
     // N as wide as it is, I a bare tube.
     expect(letters[0]![1] - letters[0]![0]).toBeGreaterThan(0.45);
-    expect(letters[6]![1] - letters[6]![0]).toBeCloseTo(0.078, 2);
+    expect(letters[6]![1] - letters[6]![0]).toBeCloseTo(0.096, 2);
   });
 
   it("is painted as the superstructures' steel, in both colours of the carp's tubes", () => {
@@ -234,8 +234,8 @@ describe("a tube's bend", () => {
       // A piece's four faces: the first's first corner is one edge, the last's last one the other.
       const [a, b] = [v * 3, (v + 15) * 3];
       // The letters' thick tubes reach out the furthest; the carp's and the thin ones are of other widths.
-      if (Math.max(...Array.from({ length: 16 }, (_, k) => p[(v + k) * 3 + 2]!)) < 0.4) continue;
-      wide.push(Math.hypot(p[a]! - p[b]!, p[a + 1]! - p[b + 1]!) / 0.078);
+      if (Math.max(...Array.from({ length: 16 }, (_, k) => p[(v + k) * 3 + 2]!)) < 0.42) continue;
+      wide.push(Math.hypot(p[a]! - p[b]!, p[a + 1]! - p[b + 1]!) / 0.096);
     }
     expect(Math.min(...wide)).toBeCloseTo(1, 2);
     expect(Math.max(...wide)).toBeCloseTo(1.8, 2);
@@ -271,7 +271,7 @@ describe("the sign in the game", () => {
     const paint = scene.getTextureByName("e7-tex");
     expect(paint).not.toBeNull();
     expect([mat.emissiveTexture, mat.diffuseTexture]).toEqual([paint, null]);
-    expect([mat.disableLighting, mat.backFaceCulling, mat.emissiveColor.asArray()]).toEqual([true, false, [0.16, 0.16, 0.16]]);
+    expect([mat.disableLighting, mat.backFaceCulling, mat.emissiveColor.asArray()]).toEqual([true, false, [0.45, 0.1, 0.26]]);
   });
 
   it("is Neon Koi's over the street, not the bar's own neon nor another's sign", () => {
@@ -297,7 +297,7 @@ describe("the sign in the game", () => {
     expect(p[2]).toBeCloseTo(own[2]!, 5);
   });
 
-  it("lights the street in the plate's colour as strongly as a plate, from where the old one hung, and the wall right by it with 0.15 of a plate's", () => {
+  it("lights the street in the plate's colour as strongly as a plate, from where the old one hung, and the wall right by it with 0.35 of a plate's", () => {
     const r = nullRenderer({ look: FULL });
     const { stage, materials } = r as unknown as { stage: Stage; materials: never };
     const at = new Vector3(prop.center.x, prop.center.y, prop.center.z);
@@ -306,7 +306,7 @@ describe("the sign in the game", () => {
     expect(light).toEqual(buildNeon(stage.scene, "plate", plate, at, false, 2.02).light);
     const [own, whole] = [propSources(plate, sign.light!, at), propSources(plate, light, at)];
     expect(whole.length).toBeGreaterThan(5);
-    own.forEach((s, i) => expect({ ...s, power: s.power / whole[i]!.power }).toEqual({ ...whole[i]!, power: expect.closeTo(s.reach < 5 ? 0.15 : 1, 6) }));
+    own.forEach((s, i) => expect({ ...s, power: s.power / whole[i]!.power }).toEqual({ ...whole[i]!, power: expect.closeTo(s.reach < 5 ? 0.35 : 1, 6) }));
     expect(close).toBeDefined();
     // The street's sources as low as the point light, 2.02 m under the plate; the wall's by the plate itself.
     const middle = (street: boolean) => [Math.min, Math.max].map((of) => of(...own.filter((s) => s.reach > 5 === street).map((s) => s.y))).reduce((a, b) => a + b) / 2;
@@ -331,7 +331,7 @@ describe("the sign in the game", () => {
     }
   });
 
-  it("has a hot core in its tubes, a third of their width and pink in the letters, not white, the coral on the coral's row", () => {
+  it("has a hot core in its tubes, a third of their width and magenta in the letters, not white, the coral on the coral's row", () => {
     const canvases = globalThis as { OffscreenCanvas?: unknown };
     const old = canvases.OffscreenCanvas;
     const { stage, materials } = nullRenderer({ look: FULL }) as unknown as { stage: Stage; materials: never };
@@ -357,7 +357,7 @@ describe("the sign in the game", () => {
       expect(share(2), row).toBeLessThan(0.38);
       expect(share(0), row).toBeGreaterThan(0.3);
       expect(share(0), row).toBeLessThan(0.45);
-      expect([...new Set(band.map((p) => p.color))].slice(0, 3), row).toEqual(row === "coral" ? ["#d61200", "#d64111", "#d6b79f"] : ["#d63d83", "#d66fa3", "#d69bbb"]);
+      expect([...new Set(band.map((p) => p.color))].slice(0, 3), row).toEqual(row === "coral" ? ["#8c2100", "#8c5000", "#8cc686"] : ["#8c1458", "#8c4074", "#8caeaa"]);
     }
   });
 });

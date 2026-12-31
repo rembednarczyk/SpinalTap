@@ -102,10 +102,14 @@ const EDGE = 0.035;
 /** Skin with so much of its weight on these is a limb's, not the back's: a skirt is lifted off the thighs, a sleeve is wide. */
 const LIMB = /_[LR]_((Upper|Lower)(Leg|Arm)|Foot|ToeBase|Hand)$/;
 const LIMBS = 0.2;
+/** All of the weight, but for its rounding. */
+const WHOLLY = 0.99;
 /** The two of a leg: where both have as much of the skin it is a knee's. */
 const LEG = [/_[LR]_UpperLeg$/, /_[LR]_LowerLeg$/] as const;
 /** What trousers cover: the legs and the hips. */
 const IN_TROUSERS = /_[LR]_(Upper|Lower)Leg$|_C_Hips$/;
+/** A patch of the skin no part of which goes with anything else is between the thighs: a line along its normal goes down past the seam, and yet it is in the trousers. */
+const CROTCH = /_[LR]_UpperLeg$|_C_Hips$/;
 /** The cloth is told in slices this high (m). */
 const SLICE = 0.02;
 
@@ -123,10 +127,29 @@ interface Hiding {
 }
 
 /** One more in a slice. */
-const put = <T>(slices: Map<number, T[]>, key: number, one: T): void => {
+const put = <K, T>(slices: Map<K, T[]>, key: K, one: T): void => {
   const slice = slices.get(key);
   if (slice) slice.push(one);
   else slices.set(key, [one]);
+};
+
+/** The patches of `some` of a skin's corners which its triangles join, those cut at a seam of the picture too. */
+const patchesOf = (some: ReadonlySet<number>, ix: ArrayLike<number>, pos: ArrayLike<number>): number[][] => {
+  const root = new Map<string, string>();
+  const keyOf = (v: number): string => [0, 1, 2].map((k) => Math.round(pos[v * 3 + k]! * 1e5)).join();
+  const find = (key: string): string => {
+    let k = key;
+    while (root.get(k) !== k) k = root.get(k)!;
+    return k;
+  };
+  for (const v of some) root.set(keyOf(v), keyOf(v));
+  for (let i = 0; i < ix.length; i += 3) {
+    const own = [ix[i]!, ix[i + 1]!, ix[i + 2]!].filter((v) => some.has(v)).map((v) => find(keyOf(v)));
+    for (const k of own) root.set(k, own[0]!);
+  }
+  const out = new Map<string, number[]>();
+  for (const v of some) put(out, find(keyOf(v)), v);
+  return [...out.values()];
 };
 
 /** Leaves the skin out of the file's own geometry where the part of it, as the file has it, is over it and `hides` tells to, but for its edge; once. */
@@ -161,6 +184,7 @@ const hideSkinLaidOn = (meshes: readonly AbstractMesh[], { part, done: known, wi
     }));
     const hidden = hides(covered, all, share);
     if (!hidden) continue;
+    if (part === "legs") for (const patch of patchesOf(new Set([...all].filter((v) => !covered.has(v))), ix, pos)) if (patch.every((v) => share(v, CROTCH) > WHOLLY)) for (const v of patch) covered.add(v);
     const bare = new Map<number, Vector3[]>();
     for (const v of all) if (!covered.has(v)) put(bare, Math.floor(pos[v * 3 + 1]! / EDGE), at(pos, v));
     const inside = (from: Vector3): boolean => ![-1, 0, 1].some((next) => bare.get(Math.floor(from.y / EDGE) + next)?.some((b) => Vector3.DistanceSquared(b, from) < EDGE * EDGE));

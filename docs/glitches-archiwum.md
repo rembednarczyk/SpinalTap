@@ -2,6 +2,15 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2252 Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
+- Ważność: S3 · Zasięg: wstawanie po ogłuszeniu (klip gettingUp) i po powaleniu (standUp), wszystkie postacie
+- Opis: Pytanie użytkownika 29.12. Palce działają: klip gettingUp ma w fazie podparcia palce na 0 % (proste, jak przy dłoni płasko na ziemi), ale nadgarstek zgięty tylko 1-49 stopni zamiast ok. 90, więc dłoń zwisa w dół. Import zgięcie nadgarstka przenosi (hardLanding do 89, dodgeRoll do 93 stopni), czyli brak jest najpewniej w samym klipie; pliku źródłowego nie sprawdzono, bo nie ma go w kontenerze. standUp: najwyżej 56 stopni. Kierunek: gdy dłoń niesie ciężar na ziemi, kładzie się płasko, nadgarstek się zgina, palce lekko ugięte. Ten sam ruch powinien zdjąć 4,5 cm prawej dłoni w ziemi przy zwykłym wstawaniu (G-2193). Zmienia ruch rąk: zgoda użytkownika i film przed scaleniem.
+- Status: naprawione (31.12, 2232 scalony); wcześniej: w naprawie (29.12: zgoda użytkownika na wdrożenie; Seki z trzema poprawkami, potem reszta postaci); wcześniej: zgłoszone, zgoda użytkownika 29.12 na próbę na Seki; wcześniej: zablokowane
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: dłoń niosąca ciężar leży płasko do 15 stopni od gruntu, nadgarstek do 90 stopni, bez skoku, 39 postaci
+- Źródło sprawdzone 29.12 (Getting Up.fbx z Dysku): w samej animacji lewa dłoń przy podparciu stoi 75-78 stopni od płaskiej, prawa 38-48, więc wierny przekaz jej nie poprawi i płaską dłoń trzeba dodać w grze. W Stand Up leżące dłonie są w źródle 41-65 stopni od płaskiej, a po naszym zapisie 84-90: klip trzyma tylko kierunki ramienia, przedramienia i dłoni, bez obrotu dłoni wokół własnej osi. Obliczenie na 31 klipach Mixamo według wzorów gry: błąd obrotu dłoni mediana 21, co dziesiąta próbka ponad 74, najwyżej 134 stopnie; obojczyki (gra ich nie rusza) mediana 14, najwyżej 46; palce stóp najwyżej 63. Modele mają wszystkie te kości (54, sprawdzone 7 plików vrm). Propozycja pełnego przekazu kości czeka na decyzję użytkownika.
+- 29.12: próba na Seki przyjęta przez niezależnego recenzenta (7, 7, 8, 7, 7), film u użytkownika, decyzja czeka. Średnie odchylenie dłoni od animacji: chód 34 → 5 stopni, bieg 20 → 11, ciosy ok. 50 → 4, przewrót 73 → 4, wstawanie 32 → 3 i 58 → 5 (pomiar sprzed ostatnich poprawek). Do poprawy: prosty łokieć i niskie biodra przy wstawaniu po ogłuszeniu, poślizg dłoni 19 cm po powaleniu, za szybkie wyjście z przewrotu.
+
 ### G-2272 Cofanie radiowozu nie ma łącznej granicy i nie czyta mapy za wozem
 - Ważność: S4 · Zasięg: world/police-turn.ts backUp, blockedBehind; police-stages.ts warunki hunt
 - Opis: Kontrola #2209: gdy ktoś co pół sekundy staje na nowo 1 m przed maską, wóz cofa odcinkami do 29,5 m i dotyka ścian i aut (do 2 kJ). Wyszło tylko przy przestawianiu postaci. Warunki hunt przy backUp i sweepClear nie mają testu.

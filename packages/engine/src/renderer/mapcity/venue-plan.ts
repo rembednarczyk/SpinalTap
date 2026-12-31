@@ -4,6 +4,7 @@ import { shopWide } from "../../npr/shop-fronts";
 import { type FacadeFrame, type Wall, hiddenWall, seedBin } from "./facade-frame";
 import { pondReach } from "./koi-wall";
 import { hushedOnWall } from "./remembrance-clear";
+import { platesOver } from "./plate-room";
 import { MAP_SIGN_KIND, type SignGround, flatOnWall, signReflection, signTint } from "./sign-plan";
 import { blockedStretches, clearStretches } from "./sign-room";
 
@@ -143,7 +144,8 @@ export const venueBoardOn = (f: FacadeFrame, w: Wall): number | null => venueBoa
 
 /** The boards, letters and streaks of a building's venues; `lite` (the phone) leaves the streaks out. Returns the boards drawn. */
 export const planVenueSigns = (sink: MeshSink, f: FacadeFrame, ground: SignGround = () => null, lite = false): number => {
-  const boards = venueBoards(f).filter((b) => !b.hushed);
+  // A board behind a neon the game hangs there would only show its ends (RAMEN over KEBAB TENDENCJA, F3).
+  const boards = venueBoards(f).filter((b) => !b.hushed && !platesOver(f, b.wall, b.u - b.width / 2, b.u + b.width / 2, b.y - b.height / 2, b.y + b.height / 2));
   for (const b of boards) {
     const color = signTint(b.color, 1);
     flatOnWall(sink, b.wall, b.u, b.y, BOARD_OUT, b.width, b.height, color, [b.width / b.height, MAP_SIGN_KIND.venue]);
