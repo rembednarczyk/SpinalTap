@@ -24,6 +24,11 @@ const BACK_RATE = 0.6;
 const PASS_ROOM = 0.9;
 /** And no less than this where the map leaves it no more (G-2234): `gapAhead` keeps `SIDE_ROOM` beside it, and stopped it there with less. */
 const PASS_LEAST = 0.6;
+/**
+ * Held up this long (s) by somebody the map leaves it no place round, it goes round them all the same, as on the hunt, at `PASS_SPEED` (G-2234): standing
+ * till they left, it never came to its call past her, on Słowikowskiego before its hood.
+ */
+const LAST_RESORT = 10;
 /** Held up: standing still within this much of the gap it stops short of (m). */
 const HELD_SLACK = 2;
 
@@ -286,9 +291,9 @@ export const gapRound = (st: GoingRound, car: CarState, path: LanePath, along: n
 /**
  * How far aside it goes round the body `by`: on the side away from it as it stands now (once aside, it keeps that side), as far as it takes. On a call only
  * where its car goes by what the map has standing there (`mapClear`, null on the hunt), else on the other side, else nearer to them; with no such place it
- * stays where it is (G-2234: it drove into the lamp by Szkolna's corner).
+ * stays where it is (G-2234: it drove into the lamp by Szkolna's corner) till `last` (`LAST_RESORT`).
  */
-const roundBody = (car: CarState, path: LanePath, along: number, aside: number, by: Passed, mapClear: typeof overIsClear | null): number => {
+const roundBody = (car: CarState, path: LanePath, along: number, aside: number, by: Passed, mapClear: typeof overIsClear | null, last: boolean): number => {
   const half = bodySpec(car.model).half;
   const side = by.lat - aside >= 0 ? -1 : 1;
   const at = (to: number, room: number): number => by.lat + to * (half.x + by.w + room);
@@ -302,7 +307,7 @@ const roundBody = (car: CarState, path: LanePath, along: number, aside: number, 
     const far = at(-side, room);
     if (aside === 0 && Math.abs(far) <= MAX_ASIDE && clear(far)) return far;
   }
-  return aside;
+  return last ? most(at(side, PASS_ROOM)) : aside;
 };
 
 /**
@@ -324,7 +329,7 @@ export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: nu
   const passing = st.blocked > PASS_AFTER && passable;
   if (passing) {
     if (by.o.yaw !== undefined) target = roundCar(car, path, along, st.aside, by, bodySpec(car.model).half.x + by.w + PASS_ROOM, obstacles);
-    else target = roundBody(car, path, along, st.aside, by, mapClear);
+    else target = roundBody(car, path, along, st.aside, by, mapClear, st.blocked > LAST_RESORT);
   }
   const tight = !passing && st.aside !== 0 && !clearToDriveOff(car, path, along, st.aside, mapClear);
   const past = !passing && backFromCar(st, car, path, along, obstacles);

@@ -11,11 +11,13 @@ import { way } from "./police-way-scene";
  */
 
 const NORTH = lanePath(Array.from({ length: 61 }, (_, k): [number, number] => [4000, 4000 + k]), Array(61).fill(12));
-/** Somebody `lat` m right of its way 5.7 m before its middle: as far aside as it goes for them from `aside`, the map clear where `clear` says so. */
-const target = (lat: number, clear: ((over: number, from: number, to: number) => boolean) | null, aside = 0): number => {
-  const st = { aside, blocked: 3 };
+/** One step long enough to go as far aside as it does (s). */
+const STEP = 2.4;
+/** Somebody `lat` m right of its way 5.7 m before its middle: as far aside as it goes for them from `aside`, held up by them `held` s, the map clear where `clear` says so. */
+const target = (lat: number, clear: ((over: number, from: number, to: number) => boolean) | null, aside = 0, held = 3): number => {
+  const st = { aside, blocked: held - STEP };
   const map: typeof overIsClear = (_path, along, ahead, over) => clear!(over, along - 20, along + ahead - 20);
-  goRound(st, carOn(NORTH, 20, 0), NORTH, 20, [{ x: 4000 + lat, z: 4025.7, vx: 0, vz: 0, w: 0.3, l: 0.3, pass: true }], 10, clear && map);
+  goRound(st, carOn(NORTH, 20, 0), NORTH, 20, [{ x: 4000 + lat, z: 4025.7, vx: 0, vz: 0, w: 0.3, l: 0.3, pass: true }], STEP, clear && map);
   return st.aside;
 };
 
@@ -41,6 +43,17 @@ describe("round somebody on its way by what the map has there (G-2234)", () => {
   it("aside already it keeps that side, and its place where there is no more room", () => {
     expect(target(-0.2, (over) => over < 1.75, 1)).toBe(1);
     expect(target(-0.2, () => true, 1)).toBeCloseTo(2.12, 6);
+  });
+
+  it("held up 10 s with no place free there it goes round them all the same, as on the hunt; else where the map has it free", () => {
+    const none = (): boolean => false;
+    expect([9.9, 10.1].map((held) => target(-0.2, none, 0, held))).toEqual([0, expect.closeTo(2.12, 6)]);
+    expect([9.9, 10.1].map((held) => target(-0.2, none, 1, held))).toEqual([1, expect.closeTo(2.12, 6)]);
+    expect(target(0.2, none, 0, 10.1)).toBeCloseTo(-2.12, 6);
+    // Never farther than 2.8 m.
+    expect(target(-1, none, 0, 10.1)).toBeCloseTo(1.32, 6);
+    expect(target(0.9, none, 1.9, 10.1)).toBeCloseTo(2.8, 6);
+    expect(target(-0.2, (over) => over < 2, 0, 10.1)).toBeCloseTo(-2.52, 6);
   });
 
   it("till its tail is past them, not farther on", () => {
