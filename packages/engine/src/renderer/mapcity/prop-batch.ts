@@ -3,7 +3,7 @@ import { type BollardChain, bollardChains } from "@seki/sim";
 import type { MeshSink } from "../mesh-sink";
 import { type PoolSheet, type SheetOf, levelAt } from "./lamp-pool";
 import type { PropLight } from "./prop-lamps";
-import { type CellBand, LEAFY_STYLE, leafyAt, scaleOf, shapeMount, shapeOf, showsNear, spreadOf, treeStyleAt } from "./prop-shapes";
+import { type CellBand, LEAFY_STYLE, grownStyleAt, leafyAt, scaleOf, shapeMount, shapeOf, showsNear, spreadOf, treeStyleAt } from "./prop-shapes";
 import { vertex } from "./sink-ops";
 
 /**
@@ -34,7 +34,11 @@ export interface WorldProp {
   readonly variant?: number;
 }
 
-const treeStyle = (x: number, z: number, full: boolean): number => (full && leafyAt(x, z) ? LEAFY_STYLE : treeStyleAt(x, z));
+const treeStyle = (x: number, z: number, full: boolean): number => {
+  if (full && leafyAt(x, z)) return LEAFY_STYLE;
+  const style = treeStyleAt(x, z);
+  return full && style === 0 ? grownStyleAt(x, z) : style;
+};
 
 /** The pieces in the world; `full`: in the full look (`LEAFY_AT`). */
 export const toWorld = (items: readonly StreetPropItem[], at: Vec3, full = false): WorldProp[] =>
