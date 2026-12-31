@@ -1,0 +1,16 @@
+import { it } from "vitest";
+import { appendFileSync } from "node:fs";
+import { roomBeside, oneWayBeside } from "../src/world/police-one-way";
+import { lanePath } from "../src/world/police-lanes";
+import { barrierPiecesNear } from "../src/content/barrier-index";
+import { bodyNear } from "../src/content/furniture-index";
+import { nearestWall } from "../src/content/lublin/places";
+import { onRoad } from "../src/content/lublin/roads";
+const say=(...a: any[])=>appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/radiowoz/dom/look.txt", a.map((x)=>typeof x==="string"?x:JSON.stringify(x)).join(" ")+"\n");
+it("x", () => {
+  const p = lanePath([[672,160.4],[675,160.45],[677,161],[679,161.9],[684,163.5]] as any, [10,10,10,10,10]);
+  for (let s=0;s<12;s++) say(s, roomBeside(p,s,s), oneWayBeside(p,s,s));
+  say(barrierPiecesNear(678.5,161).map((b:any)=>JSON.stringify([b.x,b.z,b.r,b.item?.kind,b.item?.type])).slice(0,12).join("\n"));
+  say("F", bodyNear(678.5,161).map((b:any)=>JSON.stringify([b.x,b.z,b.r,b.item?.kind,b.item?.model])).slice(0,12).join("\n"), nearestWall(678.5,161), nearestWall(142.2,-111.4));
+  for (let z=156;z<168;z+=0.5) say(z, onRoad(678.5,z));
+});
