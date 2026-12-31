@@ -1,5 +1,7 @@
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { calmLeft } from "../src/renderer/clips/cut-blow";
+import { Quaternion, Scene, TransformNode, Vector3 } from "../src/babylon";
+import { calmLeft, turnOn } from "../src/renderer/clips/cut-blow";
 import { type Actor, type Told, WHOSE, bodyJumps } from "./body-jumps";
 
 /*
@@ -30,7 +32,7 @@ const JUMP = [[60, 0.115], [30, 0.2]] as const;
 describe.each([true, false])("every bone shown %s", (full) => {
   it.each(WHOSE)("a %s's roll cut short: neither the head nor the hips jump", async (who) => {
     for (const [fps, limit] of JUMP)
-      for (const [end, name, next] of [[0.3, "off an edge", falls], [0.45, "to a walk", () => ({ speed: 2, crouch: 1 })], [0.6, "to a stand", () => ({})], [0.7, "off an edge", falls]] as const) {
+      for (const [end, name, next] of [[0.3, "off an edge", falls], [0.45, "to a stand", () => ({})], [0.6, "to a walk", () => ({ speed: 2, crouch: 1 })], [0.7, "off an edge", falls], [0.78, "to a stand", () => ({})]] as const) {
         const a = await rolling(full, who, fps, end);
         expect(a.go(0.8, next), `${name} ${end} s in, ${fps} frames a second`).toBeLessThan(limit);
         a.leave();
@@ -38,11 +40,13 @@ describe.each([true, false])("every bone shown %s", (full) => {
   });
 
   it("a jump out of the roll of a landing: the head does not go up by a metre", async () => {
-    const a = await jumps.actor(full, "seki", 60);
-    const lands = (t: number): Told => (t < 0.45 ? { speed: 5, air: -GRAVITY * t } : { speed: 4 });
-    a.go(0.9, lands);
-    expect(a.go(0.6, (t) => ({ speed: 4, air: 7 - GRAVITY * t }))).toBeLessThan(0.12);
-    a.leave();
+    for (const after of [0.3, 0.45]) {
+      const a = await jumps.actor(full, "seki", 60);
+      a.go(0.45 + after, (t) => (t < 0.45 ? { speed: 5, air: -GRAVITY * t } : { speed: 4 }));
+      expect(a.go(0.6, (t) => ({ speed: 4, air: 7 - GRAVITY * t })), `${after} s after`).toBeLessThan(0.12);
+      expect(calmLeft(a.rig)).toBe(0);
+      a.leave();
+    }
   });
 });
 
@@ -93,6 +97,23 @@ describe("how a roll cut short gives way", () => {
     expect(near).toBeLessThan(0.3);
     expect(far).toBeGreaterThan(0.2);
     expect(far).toBeLessThan(0.7);
+  });
+
+  it("the way round it began, past upside down too", () => {
+    const scene = new Scene(new NullEngine());
+    const about = (degrees: number): Quaternion => Quaternion.RotationAxis(Vector3.Right(), (degrees * Math.PI) / 180);
+    /** How far a node standing upright is turned half way to `to` (degrees), begun towards `from`. */
+    const half = (to: number, from: number, w = 0.5): number => {
+      const node = new TransformNode("chest", scene);
+      node.rotationQuaternion = new Quaternion();
+      turnOn(node, about(to), w, about(from));
+      return (2 * Math.atan2(node.rotationQuaternion.x, node.rotationQuaternion.w) * 180) / Math.PI;
+    };
+    expect(half(170, 170)).toBeCloseTo(85);
+    expect(half(200, 170)).toBeCloseTo(100);
+    expect(half(200, -160)).toBeCloseTo(-80);
+    expect(half(0, 170)).toBeCloseTo(0);
+    scene.getEngine().dispose();
   });
 
   it("on to both feet: the hips do not drop under those of one who never rolled as it ends", async () => {

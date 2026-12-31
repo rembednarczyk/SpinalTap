@@ -82,12 +82,11 @@ const poseOf = (rig: CharacterRig): Pose => ({
 /** The first of `nodesOf` that is an arm's: all after it are, and what they hold. */
 const ARMS_FROM = 6;
 
-/** Turns `node` `w` of the way to `q` the way round it went the frame before (`way`, kept): a chest upside down is as near by either, and half way over it went round the other one. */
-const turnOn = (node: CharacterRig["body"], q: Quaternion, w: number, way: Quaternion): void => {
+/** Turns `node` `w` of the way to `q`, round the way `way` goes: a chest upside down is as near by either, and half way over it went round the other one. */
+export const turnOn = (node: CharacterRig["body"], q: Quaternion, w: number, way: Quaternion): void => {
   const own = rotationOf(node);
   const by = Quaternion.Inverse(own).multiplyInPlace(q);
   if (Quaternion.Dot(by, way) < 0) by.scaleInPlace(-1);
-  way.copyFrom(by);
   const half = Math.acos(Math.max(-1, Math.min(1, by.w)));
   const k = half < 1e-6 ? w : Math.sin(half * w) / Math.sin(half);
   const turned = own.multiply(new Quaternion(by.x * k, by.y * k, by.z * k, Math.cos(half * w)));
