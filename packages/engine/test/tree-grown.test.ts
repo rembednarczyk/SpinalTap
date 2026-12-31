@@ -1,12 +1,17 @@
 import { GROWN_LEAVES, shaped } from "../src/renderer/mapcity/tree-plan";
 import type { MeshSink } from "../src/renderer/mesh-sink";
 import { TREE_CROWN, TREE_KIND, TREE_SPECIES, TREE_TOP } from "@seki/core";
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
+import { Scene } from "../src/babylon";
+import { ToonMaterials } from "../src/npr/toon-material";
 import { MeshSink as Sink, hexColor } from "../src/renderer/mesh-sink";
 import { midTree } from "../src/renderer/mapcity/detail-tiles";
 import { toWorld } from "../src/renderer/mapcity/prop-batch";
-import { tree } from "../src/renderer/mapcity/prop-green";
-import { nearModel } from "../src/renderer/mapcity/prop-models";
+import { farGrownOf, tree } from "../src/renderer/mapcity/prop-green";
+import { buildFar, newBlock } from "../src/renderer/mapcity/prop-block";
+import { PropPoles } from "../src/renderer/mapcity/prop-poles";
+import { farModel, nearModel } from "../src/renderer/mapcity/prop-models";
 import { GROWN_STYLE, LEAFY_STYLE, grownOf, grownStyleAt, leafyAt, treeSpeciesOf, treeStyleAt, treeStyleOf } from "../src/renderer/mapcity/prop-shapes";
 import { GROWN_TREES, wood } from "../src/renderer/mapcity/tree-grown";
 import { TREE_SHAPES } from "../src/renderer/mapcity/flora-shapes.generated";
@@ -127,18 +132,129 @@ describe("the generator's trees", () => {
   });
 });
 
+describe("the generator's trees from afar", () => {
+  /** The cells of a 0.4 m grid a model covers seen along z, with the brightness of what is on top. */
+  const seen = (s: MeshSink): Map<string, number> => {
+    const cells = new Map<string, readonly [number, number]>();
+    const p = (i: number, k: number): number => s.positions[s.indices[i]! * 3 + k]!;
+    for (let t = 0; t < s.indices.length; t += 3) {
+      const [xs, ys] = [[p(t, 0), p(t + 1, 0), p(t + 2, 0)], [p(t, 1), p(t + 1, 1), p(t + 2, 1)]];
+      const area = (xs[1]! - xs[0]!) * (ys[2]! - ys[0]!) - (xs[2]! - xs[0]!) * (ys[1]! - ys[0]!);
+      if (Math.abs(area) < 1e-9) continue;
+      for (let i = Math.ceil(Math.min(...xs) / 0.4); i <= Math.max(...xs) / 0.4; i++)
+        for (let j = Math.ceil(Math.min(...ys) / 0.4); j <= Math.max(...ys) / 0.4; j++) {
+          const [x, y] = [i * 0.4, j * 0.4];
+          const u = ((xs[1]! - x) * (ys[2]! - y) - (xs[2]! - x) * (ys[1]! - y)) / area;
+          const v = ((xs[2]! - x) * (ys[0]! - y) - (xs[0]! - x) * (ys[2]! - y)) / area;
+          if (u < 0 || v < 0 || u + v > 1) continue;
+          const z = u * p(t, 2) + v * p(t + 1, 2) + (1 - u - v) * p(t + 2, 2);
+          const c = s.indices[t]! * 4;
+          if (z > (cells.get(`${i},${j}`)?.[0] ?? -Infinity)) cells.set(`${i},${j}`, [z, s.colors[c]! + s.colors[c + 1]! + s.colors[c + 2]!]);
+        }
+    }
+    return new Map([...cells].map(([k, [, b]]) => [k, b]));
+  };
+
+  it.each(models)("species $species, tree $which: the outline, the size and the green of the nearer one, in a couple of hundred triangles", ({ species, shape }) => {
+    const far = farGrownOf(shape)!;
+    expect(far.indices.length / 3).toBeLessThan(260);
+    expect(farGrownOf(shape)).toBe(far);
+    const top = Math.max(...far.positions.filter((_, i) => i % 3 === 1));
+    expect(top).toBeCloseTo(TREE_TOP[species]!, 1);
+    const [a, b] = [seen(midTree(shape)), seen(far)];
+    const both = [...a.keys()].filter((k) => b.has(k)).length;
+    const [mean, was] = [b, a].map((m) => [...m.values()].reduce((n, v) => n + v, 0) / m.size) as [number, number];
+    // Measured 0.68 to 0.79; the smooth far tree of 20.11 mostly 0.5 to 0.69.
+    expect(both / (a.size + b.size - both)).toBeGreaterThan(0.64);
+    expect(mean / was).toBeGreaterThan(0.75);
+    expect(mean / was).toBeLessThan(1.25);
+  });
+
+  /** The sizes (m2) of the parts of a model's outline seen from `turn`, the largest first; `solid` its wood and lumps alone. */
+  const parts = (s: MeshSink, turn: number, solid: boolean): number[] => {
+    const CELL = 0.05;
+    const W = 400;
+    const grid = new Uint8Array(W * W);
+    const at = (i: number): [number, number] => {
+      const v = 3 * s.indices[i]!;
+      return [(s.positions[v]! * Math.cos(turn) + s.positions[v + 2]! * Math.sin(turn)) / CELL + W / 2, s.positions[v + 1]! / CELL + 10];
+    };
+    for (let t = 0; t < s.indices.length; t += 3) {
+      if (solid && s.colors[4 * s.indices[t]! + 3]! < 0.99) continue;
+      const [a, b, c] = [at(t), at(t + 1), at(t + 2)];
+      const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+      if (Math.abs(area) < 1e-9) continue;
+      for (let y = Math.ceil(Math.min(a[1], b[1], c[1])); y <= Math.max(a[1], b[1], c[1]); y++)
+        for (let x = Math.ceil(Math.min(a[0], b[0], c[0])); x <= Math.max(a[0], b[0], c[0]); x++) {
+          const u = ((b[0] - x) * (c[1] - y) - (c[0] - x) * (b[1] - y)) / area;
+          const v = ((c[0] - x) * (a[1] - y) - (a[0] - x) * (c[1] - y)) / area;
+          if (u >= 0 && v >= 0 && u + v <= 1) grid[y * W + x] = 1;
+        }
+    }
+    const sizes: number[] = [];
+    for (let k = 0; k < grid.length; k++) {
+      if (!grid[k]) continue;
+      const open = [k];
+      grid[k] = 0;
+      let size = 0;
+      while (open.length) {
+        const n = open.pop()!;
+        size++;
+        for (const m of [n - 1, n + 1, n - W, n + W, n - W - 1, n - W + 1, n + W - 1, n + W + 1])
+          if (grid[m]) {
+            grid[m] = 0;
+            open.push(m);
+          }
+      }
+      sizes.push(size * CELL * CELL);
+    }
+    return sizes.sort((a, b) => b - a);
+  };
+  const turns = Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 12);
+
+  it.each(models)("species $species, tree $which: the crown hangs together and on its bole from every side, no bough of it in the sky", ({ species, shape }) => {
+    const far = farGrownOf(shape)!;
+    for (const turn of turns) {
+      expect(parts(far, turn, true), `bryły, ${turn}`).toHaveLength(1);
+      // A card at the edge may stand off, as a tuft of the nearer tree does (to 0.33 m2 there).
+      expect(parts(far, turn, false)[1] ?? 0, `karty, ${turn}`).toBeLessThan(0.6);
+    }
+    // The bole reaches the ground, as thick as the near one's.
+    const foot = Array.from({ length: far.vertexCount }, (_, i) => far.positions.slice(3 * i, 3 * i + 3)).filter(([, y]) => y! < 0.3);
+    expect(foot.length, `pień ${species}`).toBeGreaterThanOrEqual(4);
+    // Its cards take the light of the street at night, as the nearer trees' leaves do.
+    const lit = Array.from({ length: far.vertexCount }, (_, i) => far.colors[4 * i + 3]!).filter((a) => a > 0.77 && a < 0.85);
+    expect(lit.length).toBeGreaterThan(100);
+  });
+
+  it("stand in the far blocks in the full look, not on the phones nor without it", () => {
+    const vertices = (full: boolean, quality: "high" | "low"): number => {
+      const scene = new Scene(new NullEngine());
+      const block = { ...newBlock("0:0"), pieces: new Map([[1 as never, toWorld([{ prop: "tree", x: 9, y: 0, z: 9, yaw: 0, variant: 1 }], here, full)]]) };
+      buildFar({ scene, materials: new ToonMaterials(scene), quality, poles: new PropPoles(quality) }, block);
+      const n = block.far!.getTotalVertices();
+      scene.getEngine().dispose();
+      return n;
+    };
+    const plain = vertices(false, "high");
+    const shape = toWorld([{ prop: "tree", x: 9, y: 0, z: 9, yaw: 0, variant: 1 }], here, true)[0]!.shape;
+    expect(vertices(true, "high") - plain).toBe(farGrownOf(shape)!.vertexCount - farModel("tree", shape)!.vertexCount);
+    expect(farGrownOf(shape)!.vertexCount).toBeGreaterThan(farModel("tree", shape)!.vertexCount);
+    expect(vertices(true, "low")).toBe(plain);
+  });
+});
+
 describe("where the generator's trees stand", () => {
   const places = Array.from({ length: 900 }, (_, i) => ({ x: (i % 30) * 7.3 - 100, z: Math.floor(i / 30) * 6.1 - 90 }));
   const shapes = (full: boolean): number[] => places.map(({ x, z }) => toWorld([{ prop: "tree", x, y: 0, z, yaw: 0, variant: 1 }], here, full)[0]!.shape);
 
-  it("in the full look for every leafy tree, the original smooth ones where they were, of the same species", () => {
+  it("in the full look everywhere, the smooth third too, each of its own species", () => {
     const [plain, full] = [shapes(false), shapes(true)];
     places.forEach(({ x, z }, i) => {
       expect(treeStyleOf(plain[i]!)).toBe(treeStyleAt(x, z));
       expect(treeSpeciesOf(full[i]!)).toBe(treeSpeciesOf(plain[i]!));
       if (leafyAt(x, z)) return;
-      if (treeStyleAt(x, z) === 1) expect(full[i]).toBe(plain[i]);
-      else expect(treeStyleOf(full[i]!)).toBe(grownStyleAt(x, z));
+      expect(treeStyleOf(full[i]!)).toBe(grownStyleAt(x, z));
     });
   });
 
