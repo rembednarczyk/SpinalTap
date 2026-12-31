@@ -1,6 +1,7 @@
 import type { Camera, Scene } from "../babylon";
 import { marksScene } from "./city-look";
 import { CONTACT_SHADE } from "./contact-shade";
+import { leafWindInDepth } from "./leaf-wind-clock";
 import { keepMarks } from "./light-mark";
 import { LineArt, inkLightOf } from "./line-art";
 import { paintPassFor } from "./paint-pass";
@@ -30,5 +31,6 @@ export const buildScenePasses = (scene: Scene, camera: Camera, { materials, qual
   if (!tier.lineArt) return null;
   lineArt = new LineArt(scene, camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: inkLightOf(materials) });
   lineArt.geometryBuffer.renderTransparentMeshes = false;
+  leafWindInDepth(lineArt.geometryBuffer, materials.wind);
   return lineArt;
 };

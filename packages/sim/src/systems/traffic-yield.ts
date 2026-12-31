@@ -5,8 +5,8 @@ import type { Entity, VehicleState } from "../world/components";
 import type { SimContext } from "../world/context";
 import { reactionOf } from "../world/driver-profile";
 import { lanePose } from "../world/traffic";
-import { BODY, SIDE_MARGIN, bodiesMeet, bodySpan, goesFirst } from "./traffic-bodies";
-import { CRAWL, creepBy, safeSpeed } from "./traffic-headway";
+import { bodiesMeet, bodySpan, goesFirst } from "./traffic-bodies";
+import { creepBy, safeSpeed } from "./traffic-headway";
 import { roomBeforePlayerCars, roomBeforeStanding } from "./traffic-player-cars";
 import { apart, clearOfAll, waysMeet } from "./traffic-ways";
 import { type WreckRules, isWreck, roundWreck, wreckAllowed, wreckInWay, wreckSide } from "./traffic-wrecks";
@@ -17,7 +17,6 @@ import { type WreckRules, isWreck, roundWreck, wreckAllowed, wreckInWay, wreckSi
  * alone puts the smallest of them together (`hold`).
  */
 
-export { BODY, SIDE_MARGIN };
 export type Vehicle = Entity & { vehicle: VehicleState; velocity: Vec3 };
 export type Pose = { readonly x: number; readonly z: number; readonly tx: number; readonly tz: number };
 
@@ -40,6 +39,9 @@ export interface Ahead {
  * risk, no number).
  */
 export const BRAKE = 6;
+/** A body's radius and the margin a vehicle keeps beside it (m): rule of the game, beside one it drives round (art. 23 ust. 1 pkt 2 PoRD, no number). */
+export const BODY = 0.38;
+export const SIDE_MARGIN = 0.35;
 /** Further than a vehicle drives and steps aside in a step, round its footprint (m): who it may push out; reckoning. */
 const NEAR_MOVE = 1;
 /** Gap a vehicle leaves before someone in its way, and before the vehicle ahead, at rest (m): rule of the game, Gipps's s0
@@ -236,27 +238,6 @@ const hold = (out: Ahead, allowed: number, player: number | null = null): void =
   }
 };
 
-/** Room a van leaves someone staying at their place, driving by at a crawl (m): as passing the player close (`lookAhead`). */
-const SEAT_MARGIN = 0.1;
-/** How often along its way a van reads its body against one staying at their place (m): reckoning. */
-const SEAT_STEP = 0.25;
-
-/**
- * Does a delivery van drive by `b`, a resident sitting or standing at their place (G-2283)? Read off its body along its own
- * line, not straight ahead: on a bend of the street the bench beside it lies before its nose, and it stood there for good.
- */
-export const clearsSeat = (st: VehicleState, b: Entity, far: number): boolean => {
-  const lane = TRAFFIC_ROUTES[st.route]!;
-  if (lane.use !== "deliveries" || !b.passerby || b.passerby.lane || Math.hypot(b.velocity?.x ?? 0, b.velocity?.z ?? 0) > 0) return false;
-  const room = BODY + SEAT_MARGIN;
-  for (let f = 0; f <= far; f += SEAT_STEP) {
-    const p = lanePose(lane, Math.min(lane.length, st.s + f), st.aside);
-    const [dx, dz] = [b.position.x - p.x, b.position.z - p.z];
-    if (Math.abs(dx * p.tx + dz * p.tz) < st.half.l + room && Math.abs(dx * p.tz - dz * p.tx) < st.half.w + room) return false;
-  }
-  return true;
-};
-
 /** What is in a vehicle's way: anyone with a body in front of it, the vehicle ahead going its way, and crossing traffic with right of way. */
 export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, Vehicle>, pose: { x: number; z: number; tx: number; tz: number }): Ahead => {
   const st = self.vehicle;
@@ -281,10 +262,6 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
     if (passing && b.player && Math.abs(lat) < st.half.w + BODY + PASS_ROOM - 0.01) hold(out, creepBy(fwd - st.half.l - BODY, BRAKE), out.player);
     // Passing the player, the vehicle goes by close.
     if (Math.abs(lat) > st.half.w + BODY + (passing && b.player ? 0.1 : SIDE_MARGIN)) continue;
-    if (clearsSeat(st, b, far)) {
-      hold(out, CRAWL);
-      continue;
-    }
     // Standing for its stopping way and its reaction's way (art. 19 ust. 2 pkt 3, art. 26 ust. 1 PoRD; ADR-0133 point 3).
     hold(out, safeSpeed(fwd - st.half.l - BODY, 0, STOP_GAP, BRAKE, t), b.player ? lat : null);
   }

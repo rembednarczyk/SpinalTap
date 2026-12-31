@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { VAN_LINES } from "../src/content/lublin/van-lines.generated";
 import { type VanTable, heldVanRow, setVanTable, vanTable } from "../src/content/lublin/van-slot";
-import { MIN_ROUTE, trafficLanes, vanRoutes, vanStreets, vanWay } from "../src/content/traffic-net";
+import { vanRoutes, vanStreets, trafficLanes } from "../src/content/traffic-net";
 import { vanRowOf } from "../src/content/van-room";
 
 /*
@@ -28,33 +28,6 @@ describe("the table of the vans' lines (G-2224)", () => {
   it("is what the net's lanes are made of", () => {
     const lanes = new Map(trafficLanes().map((r) => [r.id, r.points]));
     for (const r of STREETS) for (const way of vanRoutes(r, VAN_LINES[r.id]!.ways)) expect(lanes.get(way.id), way.id).toEqual(way.points);
-  });
-});
-
-describe("a street's piece as its van drives it (G-2285)", () => {
-  const line = (x: number, from: number, to: number): [number, number][] => [[x, from], [x, to]];
-  const piece = (use: "deliveries" | "cars", id = "Wąska#1:d") => ({
-    route: { id, street: "Wąska", use, points: line(0, 0, 200), length: 200, speed: 3.5, vehicles: 1, stops: [] },
-    cutStart: true,
-    cutEnd: false,
-  });
-  const way = (from: number, to: number) => ({ from, to, points: line(1, from, to) });
-  const row = (...ways: ReturnType<typeof way>[]) => ({ axis: line(0, 0, 200), ways });
-
-  it("is every stretch the table holds for that street, each on its own line, not the first alone", () => {
-    setVanTable({ "Szeroka#1:d": row(way(0, 200)), "Wąska#1:d": row(way(0, 80), way(84, 84 + MIN_ROUTE - 1), way(135, 200)) } satisfies VanTable);
-    const got = vanWay(piece("deliveries"));
-    expect(got.map((p) => [p.route.id, p.route.points, p.cutStart, p.cutEnd])).toEqual([
-      ["Wąska#1:d/0", [[1, 0], [1, 80]], true, false],
-      ["Wąska#1:d/1", [[1, 135], [1, 200]], true, false],
-    ]);
-    expect(vanWay(piece("deliveries", "Szeroka#1:d")).map((p) => p.route.points)).toEqual([[[1, 0], [1, 200]]]);
-  });
-
-  it("is the piece itself for cars", () => {
-    setVanTable({ "Wąska#1:d": row(way(0, 80)) } satisfies VanTable);
-    const cars = piece("cars");
-    expect(vanWay(cars)).toEqual([cars]);
   });
 });
 

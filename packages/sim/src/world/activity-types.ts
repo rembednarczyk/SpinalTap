@@ -1,4 +1,4 @@
-import { type ActivityId, type EntityId, type GameClock, type Vec3, secondsSince } from "@seki/core";
+import { type ActivityId, type GameClock, type Vec3, secondsSince } from "@seki/core";
 
 /**
  * Vocabulary of routines and activities (ADR-0040). Kept free of the component file so the
@@ -91,6 +91,4 @@ export interface LaneWalk {
   avoid: number;
   /** Arc length of the lane point it walks back to after running off; null while on its way round. */
   rejoin: number | null;
-  /** The delivery van it makes way for, until the van is past it (G-2283). */
-  van?: EntityId;
 }

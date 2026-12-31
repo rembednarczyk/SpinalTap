@@ -14,12 +14,6 @@ import { mayMeet } from "./traffic-body-stretches";
 
 export type Vehicle = Entity & { vehicle: VehicleState };
 
-/**
- * A body's radius and the margin a vehicle keeps beside it (m): rule of the game, beside one it drives round (art. 23 ust. 1 pkt 2 PoRD, no number).
- * Here, not in `traffic-yield.ts`: the walkers read them too (`ai/van-way.ts`).
- */
-export const BODY = 0.38;
-export const SIDE_MARGIN = 0.35;
 /** Room the bodies leave each other (m): rule of the game, the bodies' own touch (art. 19 ust. 2 pkt 3 PoRD keeps the gap). */
 const BODY_GAP = 0.1;
 /** Steps along a route a body is read at (m): reckoning. */

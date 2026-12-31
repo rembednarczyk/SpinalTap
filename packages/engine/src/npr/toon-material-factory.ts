@@ -54,6 +54,7 @@ const UNIFORMS = [
   "dither",
   "wetTint",
   "wetness",
+  "wind",
   "streakLamp",
   "streakColor",
   "streakCount",

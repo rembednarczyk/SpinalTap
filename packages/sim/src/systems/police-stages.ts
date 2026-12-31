@@ -5,7 +5,7 @@ import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, TURNS_IN,
 import { besideSpeed, goBy, takenBeside } from "../world/police-beside";
 import { KEEPS_ON, keepsLine } from "../world/police-one-way";
 import { clearOfMap, overForSolids, overIsClear } from "../world/police-solids";
-import { backUp, heldAtTurn, sweepClear, turnShort } from "../world/police-turn";
+import { backUp, sweepClear, turnShort } from "../world/police-turn";
 import { overForParked, parkedAhead } from "../world/police-parked";
 import { gapRound, goRound, mayRound } from "../world/police-round";
 import { oneCall, rowPlace } from "../world/police-row";
@@ -177,8 +177,6 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   const v = forwardSpeed(car);
   // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).
   u.stuck = Math.abs(v) < 0.5 && u.path.length - u.along > ARRIVED.gap ? u.stuck + dt : 0;
-  // With no way on where it turns back near its call its crew walks the rest (G-2290).
-  if (!hunt && u.stage === "respond" && heldAtTurn(car, u.path, u.along, u.stuck, u.call.at)) return true;
   u.unseen = watched(ctx, player, car.pos) ? 0 : u.unseen + dt;
   if (u.stuck > STUCK_AFTER && u.unseen > UNSEEN_AFTER) {
     giveUpBody(ctx, u, body);
