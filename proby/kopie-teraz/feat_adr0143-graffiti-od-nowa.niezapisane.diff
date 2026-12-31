@@ -679,35 +679,3 @@ index cc5a852b3..ef08388ce 100644
  {"id":"0_1","chunks":[{"id":"czechowka-0-0","bounds":{"minX":100,"maxX":310,"minZ":160,"maxZ":370},"order":23},{"id":"czechowka-0-1","bounds":{"minX":100,"maxX":310,"minZ":370,"maxZ":580},"order":25},{"id":"niecala-1-0","bounds":{"minX":-50,"maxX":100,"minZ":160,"maxZ":370},"order":34},{"id":"niecala-1-1","bounds":{"minX":-50,"maxX":100,"minZ":370,"maxZ":580},"order":36}],"layers":{"chunks":{"sha256":"4d2ad5d4fc4143de4d59a476bd55f3c13129c8428ab41f7ad498a8791e72cde7","bytes":345834},"props":{"sha256":"79145f722ae75e88459a350cfe78b8b4cfbd67132b66b7d84268d22b4c92e1eb","bytes":12655},"map":{"sha256":"a962cba865254b03e80cb5217b47dc669ccd23514ef3b13fc9873f78fbf494ff","bytes":169997},"traffic":{"sha256":"0d902a438b9c5e830b905ffe204ef09d50eaf21c3acbf0f54cfb557a6a1bc5fa","bytes":28576}}},
  {"id":"1_1","chunks":[{"id":"czechowka-1-0","bounds":{"minX":310,"maxX":520,"minZ":160,"maxZ":370},"order":24},{"id":"czechowka-1-1","bounds":{"minX":310,"maxX":520,"minZ":370,"maxZ":580},"order":26}],"layers":{"chunks":{"sha256":"cd87bba776356398be66ff12e307886293cb1903487fd0f5e6d8ad76237d8197","bytes":228059},"props":{"sha256":"5a13d6ae63b723fe0c4c2bbd9860431949cddc0fbaeba1c468d7c374600b3a8f","bytes":7622},"map":{"sha256":"cf4b4075860084c8c94d28da452ec5f348d9ff3c6997d5eae4b49493517b96b6","bytes":107669},"traffic":{"sha256":"50d3406486bb2f66b1baaa2a204b2a2a58707c1055359c6f25083a6bb665d46a","bytes":45968}}},
  {"id":"0_2","chunks":[{"id":"czechowka-0-2","bounds":{"minX":100,"maxX":310,"minZ":580,"maxZ":790},"order":27},{"id":"niecala-1-2","bounds":{"minX":-50,"maxX":100,"minZ":580,"maxZ":790},"order":38}],"layers":{"chunks":{"sha256":"c3d2e4c6f820164e700733aa2a8615848177f385d6b4108b9b00a75b0390b348","bytes":178613},"props":{"sha256":"60c8e9efdcb92910bf1caa38cedd416e21c19b48b944aed90b0c49a6f3012f9c","bytes":6934},"map":{"sha256":"1b79ce4b978d600aff87a1961051c20048164b1e00c5e12b84aef2c511dd8f8d","bytes":89298},"traffic":{"sha256":"49a2a9764395dd6a9618b38f5f7ef654ad26543b3e27810011b0753669ca12d9","bytes":2914}}},
-diff --git a/packages/engine/src/npr/wall-graffiti.ts b/packages/engine/src/npr/wall-graffiti.ts
-index d4d5ba245..7d2db822a 100644
---- a/packages/engine/src/npr/wall-graffiti.ts
-+++ b/packages/engine/src/npr/wall-graffiti.ts
-@@ -21,6 +21,8 @@ export const SPRAY = {
-   faded: 0.5,
-   /** How bright the shining paint is by night. */
-   glow: 0.62,
-+  /** The light a wall's shade leaves on it, so that the paint is no darker than its wall: how much, of what hue, gone where the light on it is so many times more. */
-+  shade: { least: 0.16, hue: [0.95, 0.88, 1.12], gone: 3 },
- } as const;
- 
- const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
-@@ -56,8 +58,17 @@ export const GRAFFITI_PAINT_GLSL = /* glsl */ `#ifdef ${GRAFFITI}
- #endif
- `;
- 
--/** Last, over the fog: the shining paint, by night. */
-+/** Before the haze: what the walls have and the street furniture has not (the neon's light low on them, no black hole in the shade), and the shining paint by night. */
- export const GRAFFITI_AIR_GLSL = /* glsl */ `#ifdef ${GRAFFITI}
-+  if (vUV.x > 0.5) {
-+#ifdef DUSK
-+    float fall = dot(color, vec3(0.3, 0.59, 0.11)) / max(dot(albedo, vec3(0.3, 0.59, 0.11)), 0.02);
-+    float dim = max(1.0 - fall / ${f(Number((SPRAY.shade.least * SPRAY.shade.gone).toFixed(3)))}, 0.0);
-+    color += albedo * vec3(${SPRAY.shade.hue.map(f).join(", ")}) * ${f(SPRAY.shade.least)} * dim;
-+#else
-+    color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * 0.18 * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
-+#endif
-+  }
-   color = mix(color, sprayLight.rgb, sprayLight.a * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
- #endif
- `;

@@ -1,3 +1,2 @@
-- refactor/adr0142-c0-podzial-shadera: 1009c00504698628609ef1a0c6bbd3dee4f8f61a, worktree cien, odtworzenie: git fetch <plik> refactor/adr0142-c0-podzial-shadera:refactor/adr0142-c0-podzial-shadera
-- feat/adr0143-graffiti-od-nowa: 481e9b2b8f8569e51bc7e6e9708fd23c8556469f, worktree graffiti, odtworzenie: git fetch <plik> feat/adr0143-graffiti-od-nowa:feat/adr0143-graffiti-od-nowa
+- feat/adr0143-graffiti-od-nowa: 6141c36ca05711eefff6cff17bb6766ac28fa12f, worktree graffiti, odtworzenie: git fetch <plik> feat/adr0143-graffiti-od-nowa:feat/adr0143-graffiti-od-nowa
 - feat/adr0132-e8s-seki: ce8fdb40a5a8bd57d15724b8f83aa2e93f122135, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
