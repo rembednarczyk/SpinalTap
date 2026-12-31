@@ -1,4 +1,15 @@
 import { it } from "vitest";
 import { appendFileSync } from "node:fs";
-import * as P from "../src/content/parked-cars";
-it("x", () => { const say=(o:any)=>appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/radiowoz/dom/look3.txt", JSON.stringify(o)+"\n"); say(Object.keys(P)); const all:any = (P as any).PARKED_CARS ?? (P as any).parkedCars?.(); for (const c of all ?? []) if (Math.hypot(c.x-142,c.z+111)<9 || Math.hypot(c.x-162,c.z+196)<9) say(c); });
+import { carOn, driveRound, corner, FLAT } from "./police-corner-scene";
+import { lanePath } from "../src/world/police-lanes";
+import { progressOn, pursue } from "../src/world/police-driver";
+import { offIts } from "../src/world/police-round";
+import { driveCar } from "../src/world/vehicle/step";
+import { tightSpeed } from "../src/world/police-beside";
+const G: any = globalThis;
+const path = (seg: [number, number][]) => { let [x,z,h]=[4000,4000,0]; const pts:any=[[x,z]]; for (const [len,k] of seg) for (let d=0; d<len; d+=0.5) { h+=k*0.5; x+=Math.sin(h)*0.5; z+=Math.cos(h)*0.5; pts.push([x,z]); } return lanePath(pts, pts.map(()=>12)); };
+const run = (p: any, cap: number, from=10) => { const car=carOn(p,from,1); let along=from, t=0; let [l,r]=[0,0]; const tr:string[]=[]; for(;along<p.length-8&&t<40;t+=1/60){ along=progressOn(p,car.pos.x,car.pos.z,along); driveCar(car,pursue(car,p,along,cap,Infinity,0,undefined,true),FLAT,1/60); const {side}=offIts(car,p,along); l=Math.max(l,-side); r=Math.max(r,side);} return [l.toFixed(2),r.toFixed(2),t.toFixed(1)]; };
+it("x", () => { const say=(...a:any[])=>appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/radiowoz/dom/look5.txt", a.map((x)=>typeof x==="string"?x:JSON.stringify(x)).join(" ")+"\n");
+ const S1=path([[15,0],[8,-1/12],[20,1/30],[20,0]]), S2=path([[15,0],[6,-1/20],[12,0],[20,1/30],[20,0]]), S3=path([[15,0],[8,-1/12],[30,0]]), S4=path([[15,0],[8,-1/12],[8,1/12],[20,0]]);
+ for (const lead of [0,.15,.2,.3,.4]) for (const cut of [.1,.2,.35,.5]) for (const least of [2,2.5,3]) { G.V={lead,cut,least,car:0}; let o="", w=0; for (const cap of [11,5]) for (const p of [S1,S2,S3,S4,corner(12),corner(8),corner(5)]) { const [l,r]=run(p,cap); w=Math.max(w,+l!,+r!); o+=` ${l}/${r}`; } say(lead+" "+cut+" "+least+" max "+w, o); }
+});

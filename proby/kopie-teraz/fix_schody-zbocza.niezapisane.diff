@@ -1,0 +1,124 @@
+diff --git a/packages/app/public/map/1_-1.props.json b/packages/app/public/map/1_-1.props.json
+index 301c8c7c2..dc61e2f64 100644
+--- a/packages/app/public/map/1_-1.props.json
++++ b/packages/app/public/map/1_-1.props.json
+@@ -8,7 +8,7 @@
+ ],
+ "artwork":[
+ 437.6,-0.22,-123.4,0,49018,
+-411.2,0.28,-88.6,-1.83,43796,
++411.2,0.29,-88.6,-1.83,43796,
+ 384.7,-0.11,-105.2,0.07,46910,
+ 343.2,-0.62,-199.2,0.79,17053,
+ 377.9,-1.09,-182.5,-1.95,38702,
+diff --git a/packages/app/public/map/2_-1.props.json b/packages/app/public/map/2_-1.props.json
+index 12b9c1ae5..87b259a4e 100644
+--- a/packages/app/public/map/2_-1.props.json
++++ b/packages/app/public/map/2_-1.props.json
+@@ -834,7 +834,7 @@
+ 623.5,-6.41,-225.5,0.65,61557,
+ 715.5,-10.62,-184.5,-0.1,61590,
+ 648.5,1.28,-120.5,3.08,61624,
+-682.5,-5.06,-186.5,2.31,61594,
++682.5,-5.05,-186.5,2.31,61594,
+ 634.5,1.46,-122.5,-0.32,61554,
+ 628.5,1.08,-120.5,2.29,61588,
+ 758.5,-7.74,-151.5,-1.92,61452,
+diff --git a/packages/app/public/map/index.json b/packages/app/public/map/index.json
+index 981f24eff..c80356910 100644
+--- a/packages/app/public/map/index.json
++++ b/packages/app/public/map/index.json
+@@ -2,11 +2,11 @@
+ "tiles":[
+ {"id":"-1_-1","chunks":[{"id":"krakowskie-0-0","bounds":{"minX":-200,"maxX":20,"minZ":-270,"maxZ":-20},"order":0}],"layers":{"chunks":{"sha256":"c38a0814540a7293378292d4f6ddb71757b7a711b3ede83df188d08630cc3b7d","bytes":113673},"props":{"sha256":"067ecd37a4ad5b4c2824768bacf63c949dfbd80d79fab18d47008a308c07433b","bytes":24216},"map":{"sha256":"6fb425c0dea6c8d48708594ab186e8276ceb4a557467d61eb96ee09e7fd8e2f0","bytes":71843},"traffic":{"sha256":"62d0ea20f064867d7828b30cb2494de76f4d31cb13cee1e249809b817c46481b","bytes":12695}}},
+ {"id":"0_-1","chunks":[{"id":"krakowskie-1-0","bounds":{"minX":20,"maxX":240,"minZ":-270,"maxZ":-20},"order":1}],"layers":{"chunks":{"sha256":"40a285c6634c66b48df3b3671f577476ff6c03bbe7861eac6382a0505fc336aa","bytes":165396},"props":{"sha256":"d9f13b90a91c23f8293dbec8a5c11d67e93acf82a104d195dd57c9970e8c9ec1","bytes":25745},"map":{"sha256":"c8af7194f73d636cbeccfb09f3c434ec69fa437922e383b8cd1871f8c194c9b7","bytes":86748},"traffic":{"sha256":"1c3240bef3c06b075048bdaf5af22f2dca08b43c73e96a1e417117359080ecae","bytes":9862}}},
+-{"id":"1_-1","chunks":[{"id":"krakowskie-2-0","bounds":{"minX":240,"maxX":460,"minZ":-270,"maxZ":-20},"order":2}],"layers":{"chunks":{"sha256":"7fe12d200029286671838feafe1642220b0d00596f2d075ad5d5861bed5f2ea1","bytes":205346},"props":{"sha256":"c93ff0b4c210c4db55bd4cd7c27f09248bebb6cdc81cc9855c267a5409cf31c6","bytes":28502},"map":{"sha256":"e15a9b03724537eb881918bcea2da847a9f286223fab2c664344a41589061990","bytes":145415},"traffic":{"sha256":"675dbeae18bd01d4efbc0084bb555a2e84adc42d07ab31d2c46d9374f20f6aa6","bytes":21748}}},
++{"id":"1_-1","chunks":[{"id":"krakowskie-2-0","bounds":{"minX":240,"maxX":460,"minZ":-270,"maxZ":-20},"order":2}],"layers":{"chunks":{"sha256":"7fe12d200029286671838feafe1642220b0d00596f2d075ad5d5861bed5f2ea1","bytes":205346},"props":{"sha256":"d46fae170b70d812802da8c94f27baace5eede5119a1b6f548eae3e1d6aeb975","bytes":28502},"map":{"sha256":"e15a9b03724537eb881918bcea2da847a9f286223fab2c664344a41589061990","bytes":145415},"traffic":{"sha256":"675dbeae18bd01d4efbc0084bb555a2e84adc42d07ab31d2c46d9374f20f6aa6","bytes":21748}}},
+ {"id":"-1_0","chunks":[{"id":"krakowskie-0-1","bounds":{"minX":-200,"maxX":20,"minZ":-20,"maxZ":160},"order":3}],"layers":{"chunks":{"sha256":"33036bf239c25b06d56be427c927559f05ddafb87be5b80eebd0d2c9e252486f","bytes":113601},"props":{"sha256":"0bb175034d353332ca0049e61c8dd4c67a8893d13749e6f40cce17e9046f621a","bytes":23659},"map":{"sha256":"d2ec7846e79680f3b418b40a12af62935384e7f8a8c55c905f3f5d188c43e526","bytes":73913},"traffic":{"sha256":"818def0692e898af5bc53d47fdc8f4e189326f0f51d7e36c81cbefa0f93bb8ee","bytes":26068}}},
+ {"id":"0_0","chunks":[{"id":"krakowskie-1-1","bounds":{"minX":20,"maxX":240,"minZ":-20,"maxZ":160},"order":4}],"layers":{"chunks":{"sha256":"93fd21951d8a5d985d77b8d4df7f0ead12430be114123a0d46b2acf47cdf5a56","bytes":116305},"props":{"sha256":"1dc605d39a172860bd45dea4c1dadd4f0413a736f85a3d03ede8fd312a680144","bytes":19093},"map":{"sha256":"24d6164456436e3e9b2c212f524938ba2c52d91bfbfcf2090e52a6ed0d47ba0c","bytes":78958},"traffic":{"sha256":"2ca213a399fe6fe80590686534f6570d42d332054a7e6c4ed4a0c2f9da150325","bytes":23783}}},
+ {"id":"1_0","chunks":[{"id":"krakowskie-2-1","bounds":{"minX":240,"maxX":460,"minZ":-20,"maxZ":160},"order":5}],"layers":{"chunks":{"sha256":"c42a816cc52f09f471da21302dbeb4075fd1d51c3a69682156f6eaa679f07f57","bytes":113427},"props":{"sha256":"73b750fbc14723b3edc27d4f79f42e2167264f58768083be7f470f3e06f34197","bytes":11406},"map":{"sha256":"d848b9ca44a54e562429eba9be3da82adb57f8e74206e1abfb2bb85d20808930","bytes":60493},"traffic":{"sha256":"c66314d115dd8292a5f6b0ce37cf251a628d712a11522d0c60bddcab2ec50e09","bytes":14830}}},
+-{"id":"2_-1","chunks":[{"id":"stare-miasto-0-0","bounds":{"minX":460,"maxX":610,"minZ":-240,"maxZ":-40},"order":6},{"id":"stare-miasto-1-0","bounds":{"minX":610,"maxX":760,"minZ":-240,"maxZ":-40},"order":7}],"layers":{"chunks":{"sha256":"904760bbbd0c4ec6b4ed5d6f39f9552ec373dd653b244e5aa12b9c202d51b1db","bytes":190679},"props":{"sha256":"973cbfb4fb83e5959f929cd5d5d294df5a4a5680289f6ea49f71ea657d0c41e5","bytes":23298},"map":{"sha256":"448c7ce6521d3d6b97e8180a519c70d17c5ead1165d401d0cf7afb5135b2cec3","bytes":106098},"traffic":{"sha256":"2b9b210beb469fce9f8769e3b43f9c7f45ca5d9f7a38700268ca919f152992fe","bytes":2098}}},
++{"id":"2_-1","chunks":[{"id":"stare-miasto-0-0","bounds":{"minX":460,"maxX":610,"minZ":-240,"maxZ":-40},"order":6},{"id":"stare-miasto-1-0","bounds":{"minX":610,"maxX":760,"minZ":-240,"maxZ":-40},"order":7}],"layers":{"chunks":{"sha256":"904760bbbd0c4ec6b4ed5d6f39f9552ec373dd653b244e5aa12b9c202d51b1db","bytes":190679},"props":{"sha256":"2743aa70590b6ac13159b3ca0ddde910c06a49ef210f9a1b0807db76723de7e1","bytes":23298},"map":{"sha256":"448c7ce6521d3d6b97e8180a519c70d17c5ead1165d401d0cf7afb5135b2cec3","bytes":106098},"traffic":{"sha256":"2b9b210beb469fce9f8769e3b43f9c7f45ca5d9f7a38700268ca919f152992fe","bytes":2098}}},
+ {"id":"2_0","chunks":[{"id":"stare-miasto-0-1","bounds":{"minX":460,"maxX":610,"minZ":-40,"maxZ":160},"order":8},{"id":"stare-miasto-1-1","bounds":{"minX":610,"maxX":760,"minZ":-40,"maxZ":160},"order":9}],"layers":{"chunks":{"sha256":"0657c3553c96bd5ad1c6fc1730540391fecd02f66d7c70f6e52ca0a50ad28f32","bytes":192923},"props":{"sha256":"e0498b5d05bf0ef46e79712bf620c9b5dfe3ec5a4be03698633e509a736723c5","bytes":22307},"map":{"sha256":"9dcbfd47176d44cd2c145730169c8f2c86f502b10090befda1d6cab0c8111a30","bytes":85000},"traffic":{"sha256":"d3b12fdeb5a7efe5fddae49f60d0491f55c45e7645481e22ee7e58724ff6eeb6","bytes":2651}}},
+ {"id":"2_1","chunks":[{"id":"podzamcze-0-0","bounds":{"minX":520,"maxX":720,"minZ":160,"maxZ":370},"order":10},{"id":"podzamcze-0-1","bounds":{"minX":520,"maxX":720,"minZ":370,"maxZ":580},"order":13}],"layers":{"chunks":{"sha256":"199428cd3bbfe770ad081e955994dfacc8bf4b904abc68d174e035bb2bffc858","bytes":266607},"props":{"sha256":"42624123f0e963d485c21658cb2a961cbad28405cf7c9b5927611a584e43d148","bytes":30873},"map":{"sha256":"4b182b77f497eac1e2381e6b0d03a7a66a742df8dbf728e7ccb1af00dfa3a916","bytes":188047},"traffic":{"sha256":"76a19c12dc1a1103d36a28e5ec64cb9507ce99ee1f46b97537639baf288571b8","bytes":93271}}},
+ {"id":"3_1","chunks":[{"id":"podzamcze-1-0","bounds":{"minX":720,"maxX":920,"minZ":160,"maxZ":370},"order":11},{"id":"podzamcze-2-0","bounds":{"minX":920,"maxX":1120,"minZ":160,"maxZ":370},"order":12},{"id":"podzamcze-1-1","bounds":{"minX":720,"maxX":920,"minZ":370,"maxZ":580},"order":14},{"id":"podzamcze-2-1","bounds":{"minX":920,"maxX":1120,"minZ":370,"maxZ":580},"order":15}],"layers":{"chunks":{"sha256":"79525af750d6066711cbe9f9c05abc1e715c9d71a94e13cf3fd35a612679b4a2","bytes":532866},"props":{"sha256":"64cff99d739ce988b02b840c94d6064e85723b12cb8defa93ed7c0666d57eeb3","bytes":49571},"map":{"sha256":"029b9ae213dc169d57515655e016f573785230ed039338b360363525f7399e7c","bytes":297229},"traffic":{"sha256":"2171e125cc1ac527463d320f309eb4afcd53e82866ad93ad7953f2a8c49831e4","bytes":90632}}},
+diff --git a/packages/engine/src/renderer/mapcity/steps-plan.ts b/packages/engine/src/renderer/mapcity/steps-plan.ts
+index ce9bf9417..f041ca1f2 100644
+--- a/packages/engine/src/renderer/mapcity/steps-plan.ts
++++ b/packages/engine/src/renderer/mapcity/steps-plan.ts
+@@ -1,3 +1,4 @@
++import { STEP_NORM } from "@seki/core";
+ import { STEP_LOOK } from "../../npr/toon-city";
+ import { DRESS_FLAG, type MeshSink, type Rgba, type Vec, hexColor } from "../mesh-sink";
+ import { type HeightAt, drape } from "./ground-plan";
+@@ -113,13 +114,12 @@ export interface FlightRun {
+   readonly b: P2;
+ }
+ 
++/** The ground under a band is told from its run's axis's every this along it (m). */
++const GROUND_STEP = 0.25;
+ /** A band's end this near its run's is the run's (m): the tables round a corner to 0.1 m, and a chunk's edge or a neighbour's cuts it askew. */
+ const RUN_END = 0.3;
+ 
+-/**
+- * A band's box with its long side along its run, where across it (`v`) its ground is read (its
+- * middle where the run's axis runs in it, else its side nearest that axis: strips' ground read alike) and how far past its ends (`ends`, along `ux`, `uz`) the flight is laid out.
+- */
++/** A band's box with its long side along its run, where across it (`v`) the run's axis lies and how far past its ends (`ends`, along `ux`, `uz`) the flight is laid out. */
+ type RunBox = Obb & { readonly v: number; readonly ends: readonly [number, number] };
+ 
+ /**
+@@ -135,7 +135,7 @@ const alongRun = (ring: readonly P2[], { a, b }: FlightRun): RunBox => {
+   const [t0, t1] = [Math.min(...ts), Math.max(...ts)];
+   const [v0, v1] = [Math.min(...vs), Math.max(...vs)];
+   const [t, v] = [(t0 + t1) / 2, (v0 + v1) / 2];
+-  return { cx: a.x + ux * t - uz * v, cz: a.z + uz * t + ux * v, ux, uz, halfLong: (t1 - t0) / 2, halfShort: (v1 - v0) / 2, v: v0 < -RUN_END && v1 > RUN_END ? 0 : Math.max(v0, Math.min(v1, 0)) - v, ends: [t0 < RUN_END ? t0 : 0, t1 > len - RUN_END ? len - t1 : 0] };
++  return { cx: a.x + ux * t - uz * v, cz: a.z + uz * t + ux * v, ux, uz, halfLong: (t1 - t0) / 2, halfShort: (v1 - v0) / 2, v: -v, ends: [t0 < RUN_END ? t0 : 0, t1 > len - RUN_END ? len - t1 : 0] };
+ };
+ 
+ /** The box a band's flight is drawn in: along its run, or its own off every run. */
+@@ -159,11 +159,15 @@ export const planSteps = (sink: MeshSink, ring: readonly P2[], terrain: HeightAt
+   if (length < MIN_FLIGHT || box.halfShort < 0.2) return;
+   const at = (u: number, v: number): P2 => ({ x: box.cx + box.ux * u - box.uz * v, z: box.cz + box.uz * u + box.ux * v });
+   const w = box.halfShort;
+-  // The ground along the flight's axis: a band across a slope stands on it in the middle, as a level tread must.
+-  const ground = (u: number) => {
+-    const p = at(u, box.v);
++  // The ground along the run's axis, for every strip of a wide flight alike (G-2277); along the band's own middle
++  // where that ground is another (a wall between them): a level tread must stand on the ground it is over.
++  const groundAt = (u: number, v: number) => {
++    const p = at(u, v);
+     return h(p.x, p.z);
+   };
++  const reads = Math.ceil(length / GROUND_STEP);
++  const alike = Array.from({ length: reads + 1 }, (_, i) => (2 * i / reads - 1) * box.halfLong).every((u) => groundAt(u, 0) - groundAt(u, box.v) <= STEP_NORM.riserMin);
++  const ground = (u: number) => groundAt(u, alike ? box.v : 0);
+   // Along the run from its low end: `t` from 0 at the foot to `length` at the top.
+   const up = ground(box.halfLong) >= ground(-box.halfLong) ? 1 : -1;
+   const uOf = (t: number) => up * (t - box.halfLong);
+diff --git a/packages/sim/src/content/lublin/barrier-cuts.generated.ts b/packages/sim/src/content/lublin/barrier-cuts.generated.ts
+index 601e4fb1c..ae6448bb7 100644
+--- a/packages/sim/src/content/lublin/barrier-cuts.generated.ts
++++ b/packages/sim/src/content/lublin/barrier-cuts.generated.ts
+@@ -11,7 +11,7 @@ export const BARRIER_CUTS: Readonly<Record<string, readonly (readonly number[])[
+   "stare-miasto-0-0": [[2], [2], [76], [62, 61], [117], [38], [260, 22, 34, 38, 51, 61, 72, 81, 91, 106, 109, 120, 133, 141, 151, 161, 172, 185, 198], [162, 138, 139], [49, 1, 48], [93], [12], [14], [28], [4]],
+   "stare-miasto-1-0": [[2], [2], [2], [2], [2], [2], [2], [2], [2], [392], [29], [12], [36], [4], [50, 17, 27, 42], [230], [11], [148], [175, 171], [223, 0, 2], [105, 104], [81, 80], [30], [252, 2, 4, 11, 15, 144, 148], [38], [108], [96, 11, 26, 28, 46], [54, 40, 46], [34], [24], [69, 40, 49], [20], [37], [84, 83], [368, 125, 128, 363, 367], [41, 21, 26], [10], [24]],
+   "stare-miasto-0-1": [[2], [464, 65, 89], [163, 4, 16, 27, 36, 51, 58, 75, 82, 99, 106, 123, 131, 147, 155], [61, 6, 21, 37, 46, 59], [179], [21, 0, 2, 6, 15, 19], [16], [30], [28, 22], [13, 0, 7], [17, 3, 10]],
+-  "stare-miasto-1-1": [[2], [245, 60, 110], [1211, 305, 309], [351, 130, 139, 296, 298], [574], [84, 83], [10], [126, 28, 35], [100], [8, 4], [447, 0, 2, 161, 169], [20, 0], [8, 0], [46, 0, 34], [18, 0, 5], [110], [144], [94, 44, 70], [360, 183, 189], [11], [24], [28], [38, 0, 3], [12], [13], [11, 0, 2], [13], [133, 0, 1], [35, 32], [40, 17, 19], [40], [43], [75, 41, 44], [38], [101], [84], [32]],
++  "stare-miasto-1-1": [[2], [245, 60, 110], [1211, 305, 309], [351, 130, 139, 248, 253, 296, 298], [574], [84, 83], [10], [126, 28, 35], [100], [8, 4], [447, 0, 2, 161, 169], [20, 0], [8, 0], [46, 0, 34], [18, 0, 5], [110], [144], [94, 44, 70], [360, 183, 189], [11], [24], [28], [38, 0, 3], [12], [13], [11, 0, 2], [13], [133, 0, 1], [35, 32], [40, 17, 19], [40], [43], [75, 41, 44], [38], [101], [84], [32]],
+   "podzamcze-0-0": [[2], [71, 28, 32], [414, 0, 2, 19, 23, 159, 162, 299, 302], [58], [275]],
+   "podzamcze-1-0": [[2], [2], [722], [322], [18], [71], [66], [10, 0], [12, 0], [162, 0, 76, 133], [23, 0], [10, 0], [162, 0, 73, 128], [101, 0, 30], [35, 0], [56, 53], [53, 0, 2], [138, 136], [98, 0, 2], [412, 15, 18, 155, 159, 295, 299], [19], [16], [116]],
+   "podzamcze-2-0": [[2], [963], [48, 47], [11, 0, 2], [189], [137], [139], [98], [436]],
+diff --git a/packages/sim/src/content/lublin/ground-plan.generated.ts b/packages/sim/src/content/lublin/ground-plan.generated.ts
+index bfb1403df..dba97e7a0 100644
+--- a/packages/sim/src/content/lublin/ground-plan.generated.ts
++++ b/packages/sim/src/content/lublin/ground-plan.generated.ts
+@@ -9,7 +9,7 @@ export const GROUND_PLAN_TABLE: {
+ } = {
+   hasTerrain: true,
+   maxHeight: 3.7,
+-  rayStep: 0.3125,
++  rayStep: 0.15625,
+   decks: [
+     ["stare-miasto-1-1", 728.2832000422261, 731.851336207179, 152.13399630505563, 157.37765638343427, 0],
+     ["stare-miasto-1-1", 727.6, 729.0376649456099, 156.72159994570924, 158.39343417549443, 0],
