@@ -6,6 +6,7 @@ import { type Box, boxOfPairs, boxesMeet, firstToList, perChunk } from "./chunk-
 import { TileMemo, ownChunk } from "./tile-memo";
 import { MAP_CHUNKS, MAP_REACH, rawHeight } from "./map-chunks";
 import { type Ramp, flightRampsOf, stepRampsOf } from "./shape";
+import type { StepBand } from "./step-bands";
 import { type SteepWay, steepWayOf } from "./steep-ways";
 import { TERRAIN_BAKE } from "./terrain-bake.generated";
 import type { LublinChunkData, LublinStreetData } from "./types";
@@ -136,6 +137,10 @@ export const rampsNear = (box: Box): Ramp[] => {
 };
 /** The flights' ramps that may reach a box, in the order of `FLIGHT_RAMPS`: of the flights near it, as `rampsNear`. */
 export const flightRampsNear = (box: Box): Ramp[] => MAP_REACH.near(box, ITEM_REACH).flatMap((c) => flights.near(c, box, ITEM_REACH).flatMap((f) => flightRampOf(c, f)));
+const pairs = (flat: readonly number[]) => Array.from({ length: flat.length >> 1 }, (_, i) => ({ x: flat[2 * i]!, z: flat[2 * i + 1]! }));
+/** The flights the ground of a chunk is level across (G-2278), baked with it: their runs' ground reads the chunks they cross. */
+export const stepBandsOf = (id: string): StepBand[] =>
+  (TERRAIN_BAKE.steps[id] ?? []).map(([[ax, az, bx, bz], ys, rings]) => ({ a: { x: ax, z: az }, b: { x: bx, z: bz }, ys, rings: rings.map(pairs) }));
 /** The steep ways that meet a box, in the order of `STEEP_WAYS`. */
 export const waysNear = (box: Box): readonly SteepWay[] => MAP_REACH.near(box, LISTED_OVERHANG).flatMap((c) => steep.near(c, box, 0).flatMap((w) => wayOf(c, w)));
 

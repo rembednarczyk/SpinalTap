@@ -1,4 +1,4 @@
-import { type TerrainGrid, terrainHeightAt } from "@seki/core";
+import { type GroundPoint, type TerrainGrid, pointInRingEvenOdd, terrainHeightAt } from "@seki/core";
 import { ALCHEMIA_RAMPS } from "../../src/content/alchemia/terraces";
 import { CASTLE_CELL, CASTLE_RAMPS } from "../../src/content/lublin/castle-stairs";
 import { abutmentRamps, deckEndRamps, flightSegments, flightTopRamps, underDecks } from "../../src/content/lublin/abutments";
@@ -6,6 +6,8 @@ import { DeckGround } from "../../src/content/lublin/decks";
 import { MAP_CHUNKS, rawHeight } from "../../src/content/lublin/map-chunks";
 import { stitchSeams } from "../../src/content/lublin/seams";
 import { type Ramp, fineUnder, flightGrid, flightRamps, stepRamps } from "../../src/content/lublin/shape";
+import { LEVEL, type StepBand, bandReach, crossFall, levelBands, stationsOf } from "../../src/content/lublin/step-bands";
+import { boxesMeet } from "../../src/content/lublin/chunk-reach";
 import { type WayRamp, shapeWays, steepWays, wayRamps, waySegments } from "../../src/content/lublin/steep-ways";
 import type { TERRAIN_BAKE } from "../../src/content/lublin/terrain-bake.generated";
 import { laidWith } from "../../src/content/lublin/terrain";
@@ -35,9 +37,47 @@ export interface WholeTerrain {
   readonly shaped: ReadonlyMap<string, TerrainGrid>;
   /** By chunk, its grid with the decks and the seams too, as `chunkTerrain` gives it. */
   readonly stitched: ReadonlyMap<string, TerrainGrid>;
+  /** By chunk, the flights whose ground is level across them (G-2278), as the table holds them. */
+  readonly steps: ReadonlyMap<string, Bake["steps"][string]>;
   /** By chunk, its grid as the game has it. */
   readonly terrain: ReadonlyMap<string, TerrainGrid>;
 }
+
+/** How far off a run's box a point of its steps may lie (m): the tables round to 0.1 m. */
+const ROUNDED = 0.15;
+
+/**
+ * The map's runs of steps whose ground is laid level across them (G-2278), each with the pieces of steps drawn on it
+ * in every chunk: those whose ground falls across them by more than a tread bears (`LEVEL`), off the castle's stairs
+ * (their own ramps, `castle-stairs.ts`) and the bridges' decks, on which a flight is walked as the deck's (G-255).
+ */
+export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x: number, z: number) => boolean): StepBand[] => {
+  const height = (x: number, z: number) => {
+    const c = MAP_CHUNKS.find((k) => x >= k.bounds.minX && x <= k.bounds.maxX && z >= k.bounds.minZ && z <= k.bounds.maxZ);
+    return c ? terrainHeightAt(grids.get(c.id)!, x, z) : null;
+  };
+  const runs = new Map(MAP_CHUNKS.flatMap((c) => c.stepRuns ?? []).map((r) => [r.id, r.run]));
+  const rings = new Map<string, GroundPoint[][]>();
+  for (const ring of MAP_CHUNKS.flatMap((c) => c.ground.filter((g) => g.surface === "steps").map((g) => Array.from({ length: g.outline.length >> 1 }, (_, i) => ({ x: g.outline[2 * i]!, z: g.outline[2 * i + 1]! }))))) {
+    // The run it is cut along: the one it lies on from end to end, nearest its axis.
+    let best: { id: string; off: number } | null = null;
+    for (const [id, [ax, az, bx, bz]] of runs as ReadonlyMap<string, readonly number[]>) {
+      const len = Math.hypot(bx! - ax!, bz! - az!);
+      const [ux, uz] = [(bx! - ax!) / len, (bz! - az!) / len];
+      const ts = ring.map((p) => (p.x - ax!) * ux + (p.z - az!) * uz);
+      const vs = ring.map((p) => (p.z - az!) * ux - (p.x - ax!) * uz);
+      const off = Math.max(0, -Math.min(...ts) - ROUNDED, Math.max(...ts) - len - ROUNDED) * 10 + Math.max(...vs.map(Math.abs));
+      if (!best || off < best.off) best = { id, off };
+    }
+    if (best) rings.set(best.id, [...(rings.get(best.id) ?? []), ring]);
+  }
+  return [...rings].flatMap(([id, own]) => {
+    const [ax, az, bx, bz] = runs.get(id)! as readonly [number, number, number, number];
+    const [a, b] = [{ x: ax, z: az }, { x: bx, z: bz }];
+    if (own.some((r) => CASTLE_RAMPS.some((c) => pointInRingEvenOdd((c.a.x + c.b.x) / 2, (c.a.z + c.b.z) / 2, r)) || r.some((p) => onDeck(p.x, p.z)))) return [];
+    return crossFall({ a, b, rings: own }, height) > LEVEL ? [{ a, b, ys: stationsOf(a, b, height), rings: own }] : [];
+  });
+};
 
 export const wholeTerrain = (): WholeTerrain => {
   const decks = new Map<string, { outline: readonly number[]; axis: readonly number[]; deck: GroundDeck }[]>();
@@ -69,8 +109,11 @@ export const wholeTerrain = (): WholeTerrain => {
   const laidWays = [...ways.values()].flatMap((r) => r ?? []);
   const shaped = new Map([...laid].map(([id, g]) => [id, shapeWays(flightGrid(g, waySegments(laidWays)), laidWays)]));
   const stitched = stitchSeams(MAP_CHUNKS, underDecks(MAP_CHUNKS, shaped));
-  // The castle's stairs in cells of their own, over the rest (G-849).
-  return { decks, abutments, ways, shaped, stitched, terrain: new Map([...stitched].map(([id, g]) => [id, fineUnder(g, CASTLE_RAMPS, CASTLE_CELL)])) };
+  // The castle's stairs in cells of their own, over the rest (G-849), then the ground level across the other flights (G-2278).
+  const castle = new Map([...stitched].map(([id, g]) => [id, fineUnder(g, CASTLE_RAMPS, CASTLE_CELL)] as const));
+  const bands = levelledRuns(castle, (x, z) => ground.bridgeDeckAt(x, z) !== null);
+  const steps = new Map(MAP_CHUNKS.map((c) => [c.id, bands.filter((s) => boxesMeet(bandReach(s), c.bounds, 0)).map((s) => [[s.a.x, s.a.z, s.b.x, s.b.z], s.ys, s.rings.map((r) => r.flatMap((p) => [p.x, p.z]))] as Bake["steps"][string][number])] as const));
+  return { decks, abutments, ways, shaped, stitched, steps, terrain: new Map([...castle].map(([id, g]) => [id, levelBands(g, bands.filter((s) => boxesMeet(bandReach(s), MAP_CHUNKS.find((c) => c.id === id)!.bounds, 0)))])) };
 };
 
 /** The table from the whole map's pass: the points the decks and the seams move are those its grids differ at from the shaped ones. */
@@ -97,6 +140,7 @@ export const terrainBake = (whole: WholeTerrain): Bake => {
     ),
     ways: Object.fromEntries([...whole.ways].flatMap(([id, r]) => (r ? [[id, [r.yFoot, r.yTop] as const]] : []))),
     patches,
+    steps: Object.fromEntries([...whole.steps].filter(([, v]) => v.length > 0)),
   };
 };
 
@@ -119,6 +163,8 @@ export const terrainBakeText = (t: Bake): string =>
     "  readonly ways: Readonly<Record<string, readonly [number, number]>>;",
     "  /** By chunk, the points of its grid the decks and the seams move: index, height, index, height… */",
     "  readonly patches: Readonly<Record<string, readonly number[]>>;",
+    "  /** By chunk, the flights whose ground is level across them and reaches into it (G-2278): the run's ends, the ground along it, the outlines of its steps. */",
+    "  readonly steps: Readonly<Record<string, readonly (readonly [readonly [number, number, number, number], readonly number[], readonly (readonly number[])[]])[]>>;",
     "} = {",
     "  decks: {",
     ...Object.entries(t.decks).flatMap(([id, ds]) => [`    ${JSON.stringify(id)}: [`, ...ds.map(([o, a, ya, yb]) => `      [${list(o)}, ${list(a)}, ${num(ya)}, ${num(yb)}],`), "    ],"]),
@@ -131,6 +177,9 @@ export const terrainBakeText = (t: Bake): string =>
     "  },",
     "  patches: {",
     ...Object.entries(t.patches).flatMap(([id, p]) => [`    ${JSON.stringify(id)}: [`, ...Array.from({ length: Math.ceil(p.length / 16) }, (_, i) => `      ${p.slice(i * 16, i * 16 + 16).map(num).join(", ")},`), "    ],"]),
+    "  },",
+    "  steps: {",
+    ...Object.entries(t.steps).flatMap(([id, ss]) => [`    ${JSON.stringify(id)}: [`, ...ss.map(([run, ys, rings]) => `      [${list(run)}, ${list(ys)}, [${rings.map(list).join(", ")}]],`), "    ],"]),
     "  },",
     "};",
     "",

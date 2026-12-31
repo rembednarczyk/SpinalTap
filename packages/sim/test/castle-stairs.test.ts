@@ -1,6 +1,8 @@
 import { STEP_NORM, terrainHeightAt } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { CASTLE_LANDINGS, CASTLE_RAMPS } from "../src/content/lublin/castle-stairs";
+import { CASTLE_CELL, CASTLE_LANDINGS, CASTLE_RAMPS } from "../src/content/lublin/castle-stairs";
+import { BAND_CELL, bandReach } from "../src/content/lublin/step-bands";
+import { stepBandsOf } from "../src/content/lublin/terrain-items";
 import { shapeHeight } from "../src/content/lublin/shape";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
 import { SHAPED_TERRAIN, groundY } from "../src/content/lublin/terrain";
@@ -33,10 +35,10 @@ describe("the castle's stairs (T-113, G-849)", () => {
 
   it("gives each counted flight a rise of its steps by the norm, across the whole flight", () => {
     const runs = (LUBLIN_CHUNKS.find((c) => c.id === "podzamcze-1-0")!.stepRuns ?? []).filter((r) => ["w1305940836/0", "w1305889408/0", "w1305940837/0"].includes(r.id));
-    expect(runs.map((r) => r.steps).reduce((a, b) => a + b, 0)).toBe(65);
+    expect(runs.map((r) => r.steps!).reduce((a, b) => a + b, 0)).toBe(65);
     for (const { run, steps, id } of runs)
       for (const off of [-4, 0, 4]) {
-        const riser = Math.abs(groundY(run[2]!, run[3]! + off) - groundY(run[0]!, run[1]! + off)) / steps;
+        const riser = Math.abs(groundY(run[2]!, run[3]! + off) - groundY(run[0]!, run[1]! + off)) / steps!;
         expect(riser, id).toBeGreaterThan(STEP_NORM.riserMin);
         expect(riser, id).toBeLessThan(STEP_NORM.riserMax);
       }
@@ -48,10 +50,13 @@ describe("the castle's stairs (T-113, G-849)", () => {
 
   it("moves the ground on the stairs' band and a cell round it, and nowhere else on the map, to the bit", () => {
     const { fine, ...tile } = SHAPED_TERRAIN.get("podzamcze-1-0")!;
-    expect([...SHAPED_TERRAIN].flatMap(([id, g]) => (g.fine ? [id] : []))).toEqual(["podzamcze-1-0"]);
     expect([tile.cell, tile.cols, tile.rows]).toEqual([raw.cell, raw.cols, raw.rows]);
-    // Parts of 0.625 m: on 1.25 m the last flight's slope ran on past its top step (the landings' test).
-    expect(tile.cell / fine!.parts).toBe(0.625);
+    // Laid in parts of 0.625 m: on 1.25 m the last flight's slope ran on past its top step (the landings' test). Kept in the
+    // other flights' finer cells (G-2278), whose ground is level across them too, and whose own cells are theirs.
+    expect(CASTLE_CELL).toBe(0.625);
+    expect(tile.cell / fine!.parts).toBe(BAND_CELL);
+    const others = stepBandsOf("podzamcze-1-0").map(bandReach);
+    const byAnother = (x: number, z: number) => others.some((b) => x > b.minX - 2.5 && x < b.maxX + 2.5 && z > b.minZ - 2.5 && z < b.maxZ + 2.5);
     const last = [tile.originX + (tile.cols - 1) * tile.cell, tile.originZ + (tile.rows - 1) * tile.cell] as const;
     let [past, moved] = [0, 0];
     for (let x = tile.originX; x <= last[0]; x += 0.7)
@@ -59,7 +64,7 @@ describe("the castle's stairs (T-113, G-849)", () => {
         const same = Object.is(terrainHeightAt({ ...tile, fine }, x, z), terrainHeightAt(tile, x, z));
         // A cell with a moved point reaches at most its own 2.5 m past the band of 6.4 m to either side.
         const beside = x > 766.6 - 2.5 && x < 814 + 2.5 && Math.abs(z - at(x)[1]) < 6.4 + 2.5;
-        if (!beside) past += same ? 0 : 1;
+        if (!beside) past += same || byAnother(x, z) ? 0 : 1;
         else moved += same ? 0 : 1;
       }
     expect(past).toBe(0);
