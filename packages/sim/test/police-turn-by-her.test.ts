@@ -87,6 +87,10 @@ describe("somebody come up to where a unit turns back, its car there already (G-
     expect([34.05, 34.15].map(at)).toEqual([36.5, null]);
     // Beside its middle, before its tail: none behind it.
     expect([39, 39.2].map(at)).toEqual([null, 36.5]);
+    // Backing up it reads the next half metre straight behind it.
+    const back = turnShort(carOn(east, 39, 0), east, 39, [{ ...one(0, 0), x: 4040, z: 4000 }], () => [], () => true);
+    const stands = (post: number): boolean => backUp(carOn(east, 39, 0), back, 36.5, [], (x, z, r) => Math.hypot(x - 4000 - post, z - 4000) >= r)!.handbrake;
+    expect([36.05, 36.15].map(stands)).toEqual([false, true]);
   });
 
   it("driving yet, the place it turns back at within the metres it brakes in but before it: nothing to back up for", () => {
