@@ -1,3 +1,5 @@
+import { appendFileSync } from "node:fs";
+const log = (...a: unknown[]): void => appendFileSync(process.env.LOG!, a.join(" ") + "\n");
 import { fullShown } from "../src/renderer/clips/full-pose";
 import { weightsOf } from "./weights-of";
 import { afterAll, it } from "vitest";
@@ -70,6 +72,15 @@ const measure = (id: EntityId): Fit => {
   const { model, worn } = modelsOf().of(stage.views.rigOf(id)!)!;
   const cloth = model.meshes.filter((m) => m.isEnabled() && m.getTotalVertices() > 0 && toonSourceOf(m)?.source.part === "torso").map((m) => surfaceOf(m).surface);
   const pack = surfaceOf(worn.pack!.mesh!);
+  const cm = model.meshes.filter((m) => m.isEnabled() && m.getTotalVertices() > 0 && toonSourceOf(m)?.source.part === "torso").map((m) => ({ m, at: surfaceOf(m).at, w: weightsOf(m as never)!, j: m.getVerticesData(VertexBuffer.MatricesIndicesKind)! }));
+  const nearestCloth = (p: Vector3): string => {
+    let [best, out] = [1e9, ""];
+    for (const c of cm) for (let v = 0; v < c.at.length / 3; v++) {
+      const d = (c.at[v * 3]! - p.x) ** 2 + (c.at[v * 3 + 1]! - p.y) ** 2 + (c.at[v * 3 + 2]! - p.z) ** 2;
+      if (d < best) { best = d; out = `${c.m.name} ${(Math.sqrt(d) * 1000).toFixed(0)}mm ` + [0, 1, 2, 3].filter((k) => c.w[v * 4 + k]! > 0.02).map((k) => `${c.m.skeleton!.bones[c.j[v * 4 + k]!]!.name.replace(/.*J_(Bip|Sec|Adj)_/, "")} ${c.w[v * 4 + k]!.toFixed(2)}`).join(" "); }
+    }
+    return out;
+  };
   const bone = (name: string): TransformNode => worn.pack!.mesh!.skeleton!.bones.find((b) => b.name.endsWith(name))!.getTransformNode()!;
   const at = (name: string): Vector3 => bone(name).getAbsolutePosition().clone();
   const [hips, neck, left, right] = [at("C_Hips"), at("C_Neck"), at("L_UpperArm"), at("R_UpperArm")];
@@ -83,7 +94,7 @@ const measure = (id: EntityId): Fit => {
     const p = new Vector3(pack.at[i]!, pack.at[i + 1]!, pack.at[i + 2]!);
     for (const c of cloth) {
       const near = c.nearest(p.x, p.y, p.z)!;
-      if (!near.outside && !near.rim && Vector3.Dot(p.subtract(neck), back) <= 0.05 && near.distance > 0.001) { const w = weightsOf(mesh)!; const j = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind)!; const v = i / 3; const q = p.subtract(neck); deep.push([near.distance * 1000, `${(near.distance * 1000).toFixed(1)} side ${(Vector3.Dot(q, aside) * 100).toFixed(1)} up ${(Vector3.Dot(q, up) * 100).toFixed(1)} ahead ${(-Vector3.Dot(q, back) * 100).toFixed(1)} | ${[0, 1, 2, 3].filter((k) => w[v * 4 + k]! > 0.02).map((k) => `${mesh.skeleton!.bones[j[v * 4 + k]!]!.name.replace(/.*J_(Bip|Sec|Adj)_/, "")} ${w[v * 4 + k]!.toFixed(2)}`).join(" ")}`]); }
+      if (!near.outside && !near.rim && Vector3.Dot(p.subtract(neck), back) <= 0.05 && near.distance > 0.001) { const w = weightsOf(mesh)!; const j = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind)!; const v = i / 3; const q = p.subtract(neck); deep.push([near.distance * 1000, `${nearestCloth(p)} <- ${(near.distance * 1000).toFixed(1)} side ${(Vector3.Dot(q, aside) * 100).toFixed(1)} up ${(Vector3.Dot(q, up) * 100).toFixed(1)} ahead ${(-Vector3.Dot(q, back) * 100).toFixed(1)} | ${[0, 1, 2, 3].filter((k) => w[v * 4 + k]! > 0.02).map((k) => `${mesh.skeleton!.bones[j[v * 4 + k]!]!.name.replace(/.*J_(Bip|Sec|Adj)_/, "")} ${w[v * 4 + k]!.toFixed(2)}`).join(" ")}`]); }
       if (!near.outside && !near.rim) (Vector3.Dot(p.subtract(neck), back) > 0.05 ? sack : straps).push(near.distance * 1000);
     }
   }
@@ -103,26 +114,31 @@ const measure = (id: EntityId): Fit => {
     gaps.sort((a, b) => a - b);
     return gaps[gaps.length >> 1] ?? Infinity;
   };
-  deep.sort((a, b) => b[0] - a[0]); if (process.env.WHO) console.log(deep.length, "\n" + deep.slice(0, 10).map((d) => d[1]).join("\n"));
+  deep.sort((a, b) => b[0] - a[0]); if (process.env.DEEP) log(deep.length, "\n" + deep.slice(0, 10).map((d) => d[1]).join("\n"));
   return { straps: Math.max(...straps), sack: Math.max(...sack), blades: gap(0.15), waist: gap(0.7) };
 };
 
 
 const ALL = { hina: () => cast("hina"), nao: () => cast("nao"), woman: () => passerBy("civilian.vrm"), man: () => passerBy("ganger.vrm"), kaito: () => passerBy("kaito.vrm") } as const;
 it("sonda", async () => {
-  const names = (process.env.WHO ?? "woman,man,kaito").split(",") as (keyof typeof ALL)[];
-  names.forEach((n, i) => stage.views.spawn((i + 1) as EntityId, ALL[n](), STAND));
-  await stage.ready();
-  for (const [i, n] of names.entries()) {
-    const id = (i + 1) as EntityId;
-    for (const [doing, speed, amount] of [["stands", 0, 0], ["walks", 1.4, 0], ["jogs", 2.8, 0], ["runs", 4.2, 0], ["crouches", 0, 1]] as const) {
-      const out: string[] = [];
-      for (let k = 1; k <= 60; k++) {
-        stage.views.move(id, { ...STAND, speed, crouch: amount } as never);
+  const names = (process.env.WHO || "woman").split(",") as (keyof typeof ALL)[];
+  let n = 0;
+  for (const who of names) for (const k of (process.env.KS || "1").split(",").map((x) => x.split(":").map(Number))) {
+    [(globalThis as any).__K, (globalThis as any).__O] = [k[0], k[1] ?? 0];
+    const id = ++n as EntityId;
+    stage.views.spawn(id, ALL[who](), STAND);
+    await stage.ready();
+    const out: string[] = [];
+    for (const [doing, speed] of [["walks", 1.4], ["jogs", 2.8], ["runs", 4.2], ["sprints", 6]] as const) {
+      const all: Fit[] = [];
+      for (let i = 1; i <= 65; i++) {
+        stage.views.move(id, { ...STAND, speed, crouch: 0 } as never);
         stage.views.update(1 / 30);
-        if (k >= 20 && k % 5 === 0) { const f = measure(id); const s = fullShown(stage.views.rigOf(id)!); out.push(`${f.straps.toFixed(1)}/${f.sack.toFixed(1)}/${f.blades.toFixed(0)}/${f.waist.toFixed(0)}` + (process.env.WHO && s ? ` cl ${[5, 6].map((b) => s.turns[b]!.toEulerAngles().scale(57.3).asArray().map((x) => x.toFixed(0)).join(","))} ch ${s.turns[3]!.toEulerAngles().scale(57.3).asArray().map((x) => x.toFixed(0)).join(",")} w ${s.w[5]!.toFixed(2)}` : "")); }
+        if (i >= 20 && i % 3 === 0) all.push(measure(id));
       }
-      console.log("WYNIK", n, doing, out.join("  "));
+      out.push(doing + " " + (["straps", "sack", "blades", "waist"] as const).map((w) => Math.max(...all.map((f) => f[w])).toFixed(1)).join("/"));
     }
+    log(who, "K", k, out.join("  "));
+    stage.views.despawn(id);
   }
-}, 60_000);
+}, 200_000);
