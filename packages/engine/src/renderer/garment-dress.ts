@@ -162,7 +162,8 @@ export class GarmentDresser {
         if (anchor && spec.hat) {
           // As thin a line as the model's own, whatever the add-on's scale: the rig's thick one ran over the shell and the brow.
           applyOutline(mesh, IMPORTED_OUTLINE_WIDTH / mesh.scaling.x);
-        } else applyOutline(mesh);
+        } else if (shell) applyOutline(mesh, IMPORTED_OUTLINE_WIDTH); // in the cloth's own space, so the model's own width
+        else applyOutline(mesh);
         list.push({ id: a.mesh, mesh, onModel: shell !== null || anchor !== undefined });
       }
     }

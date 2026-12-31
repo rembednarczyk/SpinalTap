@@ -67,7 +67,7 @@ export interface FittedGarment {
 }
 
 /** How far a garment stands off the body at least, in metres: under the toon line's width. */
-export const GARMENT_LIFT = 0.008;
+export const GARMENT_LIFT = 0.0095;
 /** How far from a garment vertex the body is looked for: farther, the garment hangs free. */
 const REACH = 0.06;
 const CELL = 0.03;
