@@ -46,7 +46,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 218 | ciężkie | 0143 P3h | widok z góry: dachy Starego Miasta i bliskie wieżowce | L | P3c | engine/ui/tools |
 | 219 | ciężkie | 0143 P3-grunt | lżejsza siatka gruntu bez zmiany obrazu; nie blokuje innych etapów miasta | M | nic | engine/ui/tools |
 | 220 | ciężkie | 0143 P3a-4 | sterczyny, arkady i prześwit koronki kliniki, „później” (użytkownik 30.12) | do wyceny | nic | engine/ui/tools |
-| 221 | ciężkie | 0142 C0 | miejsce w `toon-shader.ts`, obraz bez zmian | S | nic, można od razu | engine/ui/tools |
+| 221 | zrobione | 0142 C0 | miejsce w `toon-shader.ts`, obraz bez zmian | S | #2237, 31.12 | engine/ui/tools |
 | 222 | ciężkie | 0142 C1 | nowe cieniowanie postaci za `?shading=sheet` | M | C0 | engine/ui/tools |
 | 223 | ciężkie | 0142 C2 | strojenie: tłum, barwione ubrania, rekwizyty, neony na postaciach | M | C1 | engine/ui/tools |
 | 224 | ciężkie | 0142 C3 | film, pomiary i niezależna ocena | S | C2 | engine/ui/tools |
