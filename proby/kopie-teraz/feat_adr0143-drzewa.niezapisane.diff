@@ -1,0 +1,13 @@
+diff --git a/packages/engine/src/renderer/mapcity/plants-grown.ts b/packages/engine/src/renderer/mapcity/plants-grown.ts
+index 730e8161e..e9f5ddbae 100644
+--- a/packages/engine/src/renderer/mapcity/plants-grown.ts
++++ b/packages/engine/src/renderer/mapcity/plants-grown.ts
+@@ -97,7 +97,7 @@ const HEDGE_LEAF = 0.115;
+ const END_LEAVES = 20;
+ 
+ /** From this far a tile's hedges have one big leaf (m) to every so many places, over a core as wide as the leaves were. */
+-const COARSE = { every: 4, leaf: 0.26, inset: 0.015, shade: 0.95 };
++const COARSE = { every: 4, leaf: 0.26, inset: 0.015, shade: 0.1 };
+ 
+ /** The same hedge at the tiles' coarser detail (`detail-tiles.ts`): the core as wide as the clipped leaves, and a few of them over its edges. */
+ export const coarseHedge = (sink: MeshSink, b: BarrierLayout): void => hedgeOf(sink, b, true);

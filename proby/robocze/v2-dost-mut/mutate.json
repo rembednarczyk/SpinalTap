@@ -1,0 +1,269 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v2-dost-mut.json",
+ "ref": "HEAD",
+ "sha": "ad33c4dcaf237cc8cd6cdf85670225c3229d56e3",
+ "baseline": {
+  "files": 4,
+  "tests": 57,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "miejsce przy Olejnej z powrotem na linii",
+   "file": "packages/sim/src/content/activity-spots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 41,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-people.test.ts > the places residents stand and sit at the one by Olejna's corner stands at its wall still: AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts"
+   ],
+   "key": "bc0d36f477b1bfa9"
+  },
+  {
+   "name": "para z Przechodniej bez przesunięcia",
+   "file": "packages/sim/src/content/crowd-seats.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 41,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-people.test.ts > the places residents stand and sit at none lies on a delivery van's line, nor in its room to drive by: AssertionError: expected [ …(2) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts"
+   ],
+   "key": "83afe8d5da9964eb"
+  },
+  {
+   "name": "bez ostatniego kręgu przy nosie",
+   "file": "packages/sim/src/systems/traffic-solids.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 57,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/sim/test/van-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-solids.test.ts > a delivery van's way round the player is read on past her till it is back on its line, and no further: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts"
+   ],
+   "key": "083ff44fdeb6b475"
+  },
+  {
+   "name": "powrót na linię nieczytany",
+   "file": "packages/sim/src/systems/traffic-solids.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 24,
+    "unfinished": 17,
+    "failedFiles": [
+     "packages/sim/test/van-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-solids.test.ts > a delivery van's way round the player is read on past her till it is back on its line, and no further: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts"
+   ],
+   "key": "e50653badfc95b48"
+  },
+  {
+   "name": "siedzący: długość auta bez luzu",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 50,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-people.test.ts > a delivery van passing one at their place drives by one a hand off its body along its own line, and not by one nearer: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts"
+   ],
+   "key": "879c84e3da85a2f9"
+  },
+  {
+   "name": "przechodzień po przepuszczeniu nie wraca na trasę",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 50,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-people.test.ts > a walker in a delivery van's way walks on from where it stands once the van is past it, gone, or it is itself well off it: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts"
+   ],
+   "key": "1462d472b47e7d6d"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola rundy 2 G-2283/G-2285",
+  "mutacje": [
+   {
+    "nazwa": "miejsce przy Olejnej z powrotem na linii",
+    "plik": "packages/sim/src/content/activity-spots.ts",
+    "tekst": "\"wall\", 530.38, -50.86",
+    "zamiana": "\"wall\", 529.38, -50.86",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts",
+     "packages/sim/test/van-table.test.ts"
+    ]
+   },
+   {
+    "nazwa": "para z Przechodniej bez przesunięcia",
+    "plik": "packages/sim/src/content/crowd-seats.ts",
+    "tekst": "\"330.93,-155.26\":",
+    "zamiana": "\"330.94,-155.26\":",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts",
+     "packages/sim/test/van-table.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez ostatniego kręgu przy nosie",
+    "plik": "packages/sim/src/systems/traffic-solids.ts",
+    "tekst": "f < l - w + ALONG;",
+    "zamiana": "f < l - w - ALONG;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts",
+     "packages/sim/test/van-table.test.ts"
+    ]
+   },
+   {
+    "nazwa": "powrót na linię nieczytany",
+    "plik": "packages/sim/src/systems/traffic-solids.ts",
+    "tekst": "s + f, Math.sign(to) * left)",
+    "zamiana": "s + f, to)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts",
+     "packages/sim/test/van-table.test.ts"
+    ]
+   },
+   {
+    "nazwa": "siedzący: długość auta bez luzu",
+    "plik": "packages/sim/src/systems/traffic-yield.ts",
+    "tekst": "dz * p.tz) < st.half.l + room &&",
+    "zamiana": "dz * p.tz) < st.half.l - 1 &&",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts",
+     "packages/sim/test/van-table.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przechodzień po przepuszczeniu nie wraca na trasę",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "      holdLanePlace(self);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts",
+     "packages/sim/test/van-table.test.ts"
+    ]
+   }
+  ]
+ }
+}
