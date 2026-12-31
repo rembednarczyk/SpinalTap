@@ -120,6 +120,24 @@ export const dropFull = (rig: CharacterRig, w = 1): void => {
 
 const between = (from: Quaternion, to: Quaternion): Quaternion => Quaternion.Inverse(from).multiplyInPlace(to);
 
+/** What the figure showed in a frame, kept for `layKept`. */
+export interface FullKept {
+  readonly turns: readonly Quaternion[];
+  readonly w: readonly number[];
+  readonly low: readonly [number, number];
+}
+export const keepFull = (rig: CharacterRig): FullKept | null => {
+  const s = rig.full ? shown.get(rig) : undefined;
+  return s ? { turns: s.turns.map((q) => q.clone()), w: [...s.w], low: [...s.low] } : null;
+};
+/** Lays that frame over what the figure shows now, `w` of the way: a pose cut short that gives way (`cut-blow.ts`). */
+export const layKept = (rig: CharacterRig, kept: FullKept, w: number): void => {
+  if (!rig.full || w <= 0) return;
+  const s = stateOf(rig);
+  kept.turns.forEach((q, i) => lay(s, i, q, w, kept.w[i]!));
+  for (const side of [0, 1] as const) s.low[side] += (kept.low[side] - s.low[side]) * w;
+};
+
 /** The feet and the toes of a frame's legs, and how high a gait has the hips. */
 export const layFeet = (rig: CharacterRig, f: FullTurns | null, w: number, rise = 0): void => {
   if (!rig.full || w <= 0) return;

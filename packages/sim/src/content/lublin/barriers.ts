@@ -55,9 +55,14 @@ const retainedSides = (a: GroundPoint, b: GroundPoint, groundY: (x: number, z: n
   };
 };
 
+/** The step a flight's cut leaves by a wall from which its top is level over the terrace (m), as by a retaining wall. */
+const CUT_STEP = RETAINED_STEP;
+
 /**
  * The pieces of one polyline of a barrier: its segments split evenly into stretches of at most
  * `BARRIER_PIECE` metres, each with the ground's height at its middle and its rise end to end.
+ * `terrace` is the ground by the line before a flight of steps was cut into it (G-2278): a fence along the
+ * terrace over the flight stands at that level on the cut's edge, and a wall is as high over it, its foot in the cut.
  */
 export const barrierPieces = (
   kind: BarrierKind,
@@ -66,7 +71,10 @@ export const barrierPieces = (
   groundY: (x: number, z: number) => number,
   material: BarrierMaterial = "plain",
   stepEdge: (x: number, z: number) => boolean = () => false,
+  terrace: (x: number, z: number) => number = groundY,
 ): StreetPropItem[] => {
+  const stands = (x: number, z: number) => Math.max(groundY(x, z), terrace(x, z));
+  const bars = SEE_THROUGH_BARRIERS.has(kind) && !BARRIER_OPENINGS.has(kind);
   const out: StreetPropItem[] = [];
   for (let i = 0; i + 1 < line.length; i++) {
     const a = line[i] as GroundPoint;
@@ -82,7 +90,7 @@ export const barrierPieces = (
       // Only a retaining wall on a breakline (T-351): elsewhere the terrain does not step under the wall
       // and its sides' ground is the smeared slope's, or off the map (the curator's review of 25.11).
       const sides = kind === "retaining-wall" && stepEdge((p.x + q.x) / 2, (p.z + q.z) / 2) ? retainedSides(a, b, groundY) : null;
-      const foot = sides ? (fx: number, fz: number) => sides(fx, fz).low : groundY;
+      const foot = sides ? (fx: number, fz: number) => sides(fx, fz).low : bars ? stands : groundY;
       const rise = foot(q.x, q.z) - foot(p.x, p.z);
       // A retaining wall stands from its lower side's ground; where it holds a step, its top is a
       // parapet over the upper side, else its height over the axis (T-351).
@@ -101,7 +109,13 @@ export const barrierPieces = (
         out.push({ prop: "barrier", x: round2(x), y: round2(low), z: round2(z), yaw: Math.atan2(b.x - a.x, b.z - a.z), variant });
         continue;
       }
-      const top = groundY(x, z) + height;
+      if (!sides && !bars && !BARRIER_OPENINGS.has(kind) && [p, q, { x, z }].some((o) => stands(o.x, o.z) - groundY(o.x, o.z) > CUT_STEP)) {
+        const low = Math.min(foot(p.x, p.z), foot(q.x, q.z), y);
+        const tall = Math.ceil((Math.max(stands(p.x, p.z), stands(q.x, q.z), stands(x, z)) + height - round2(low)) * 10 - 1e-6) / 10;
+        out.push({ prop: "barrier", x: round2(x), y: round2(low), z: round2(z), yaw: Math.atan2(b.x - a.x, b.z - a.z), variant: barrierVariant({ kind, length: len / n, height: tall, rise: 0, material }) });
+        continue;
+      }
+      const top = (sides || BARRIER_OPENINGS.has(kind) ? groundY(x, z) : stands(x, z)) + height;
       const variant = barrierVariant({ kind, length: len / n, height: top - y, rise, material });
       out.push({ prop: "barrier", x: round2(x), y: round2(y), z: round2(z), yaw: Math.atan2(b.x - a.x, b.z - a.z), variant });
     }
