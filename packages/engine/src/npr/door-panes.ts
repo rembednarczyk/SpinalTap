@@ -13,6 +13,8 @@ export const DOOR_PANES = {
   slack: 0.01,
   /** The arms of the vision's clinic, one hung behind each leaf: how far off the door's middle and how far in, their top on the wall, how much of the room's light is left on them (m). */
   arm: { off: 0.35, deep: 0.3, top: 1.28, tone: 0.3 },
+  /** A shop's door tells it by standing so far off its own middle (m), over half of it: no arm hangs behind it, and by night its glass is smoked, the light behind it deeper by its own colour and so much of it left; a pink one is deep as it is. */
+  shop: { off: 100, smoked: 0.75 },
 } as const;
 
 /** What a pane tells: `zero`, the wall's metre where the world's along it is nought; how far behind the wall's face the glass is (m); which of the wall's fronts it stands in. */
@@ -22,7 +24,7 @@ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Nu
 const [D, A, R] = [DOOR_PANES, DOOR_PANES.arm, ROOM_LOOK];
 
 export const DOOR_PANES_GLSL = /* glsl */ `
-#ifdef PANES
+#if defined(PANES) || defined(${ROOMS})
 bool isDoorPane(float a) {
   return a > ${f(D.mark - D.slack)} && a < ${f(D.mark + D.slack)};
 }
@@ -77,13 +79,14 @@ ${shopLine("  float h = hash(vec2(c, seed * 53.0));", "night")}
     col = mix(col, glazed(seen, mirror, pow(1.0 - facing, 3.0), 0.0, lit * lit, 1.0 - night), show);
   }
 #endif
+  if (off > ${f(D.shop.off / 2)}) col *= mix(vec3(1.0), light * ${f(D.shop.smoked)}, night * (1.0 - rosy(light)));
   return vec4(col, 1.0);
 }
 #endif
 `;
 
 /** After the rooms: the door's glass in the place of what the wall has there. */
-export const DOOR_PANES_MAIN_GLSL = /* glsl */ `#ifdef PANES
+export const DOOR_PANES_MAIN_GLSL = /* glsl */ `#if defined(PANES) || defined(${ROOMS})
   if (isDoorPane(vColor.a)) glass = doorGlass(vUV.x, vUV.y, vUV2, vColor, vWorldPos, n, v, wallward, dist, night, facadeGlow);
 #endif
 `;

@@ -47,12 +47,11 @@ export const drapeFine = (grids: Iterable<TerrainGrid>, cell: number): DrapeFine
     // Parts of the drape's cell and its cells across the grid's: 1.25 m parts of a 2.5 m or a 5 m cell cut the 2.5 m drape in two.
     const parts = Math.round((cell * (g.fine?.parts ?? 0)) / g.cell);
     if (parts < 2) continue;
-    // A grid of 1.25 m has two cells a side in one of the drape's: either makes it finer.
-    const across = Math.max(1, Math.round(g.cell / cell));
+    const across = Math.round(g.cell / cell);
+    const [i0, k0] = [Math.round(g.originX / cell), Math.round(g.originZ / cell)];
     for (const own of g.fine?.cells.keys() ?? []) {
       const [col, row] = [own % (g.cols - 1), Math.floor(own / (g.cols - 1))];
-      const [i0, k0] = [Math.floor((g.originX + col * g.cell) / cell + 1e-6), Math.floor((g.originZ + row * g.cell) / cell + 1e-6)];
-      for (let q = 0; q < across; q++) for (let p = 0; p < across; p++) cells.set(cellKey(i0 + p, k0 + q), parts);
+      for (let q = 0; q < across; q++) for (let p = 0; p < across; p++) cells.set(cellKey(i0 + col * across + p, k0 + row * across + q), parts);
     }
   }
   return cells.size > 0 ? { at: (i, k) => cells.get(cellKey(i, k)) } : null;
