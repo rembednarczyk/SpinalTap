@@ -6136,12 +6136,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
 
-### G-2224 Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
-- Ważność: S3 · Zasięg: lista LEFT w tools/glitch-scan/test/lane-clear.test.ts
-- Opis: Pasy, którymi nie jeździ radiowóz, zostały poza porządkami #2165; bryły stoją w obrysie pasa. Do rozstrzygnięcia: przesunąć pas albo bryłę, z kuratorem.
-- Status: w naprawie (fix/dostawcze-bryly); wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
-
 ### G-2226 Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
 - Ważność: S4 · Zasięg: wejście w klip potrącenia z biegu
 - Opis: Zauważone przy kontroli tułowia z klipów (#2162); bez osobnego pomiaru na innych postaciach.
