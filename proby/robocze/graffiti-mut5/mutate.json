@@ -1,0 +1,58 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/graffiti/fix.json",
+ "ref": "HEAD",
+ "sha": "69b938ab2ac49536fe11a793940ba098cfef568d",
+ "baseline": {
+  "files": 1,
+  "tests": 33,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "5 cm w dół",
+   "file": "tools/osm-import/src/props-decals.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 33,
+    "unfinished": 26,
+    "failedFiles": [
+     "tools/osm-import/test/props-decals-rules.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/props-decals-rules.test.ts > graffiti (ADR-0058 stage 6) keeps 5 cm off what is bolted on the wall: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 104,
+   "tests": [
+    "tools/osm-import/test/props-decals-rules.test.ts"
+   ],
+   "key": "be59afb857dfd5e0"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "graffiti: FIXTURE_ROOM w dół i w górę",
+  "mutacje": [
+   {
+    "nazwa": "5 cm w dół",
+    "plik": "tools/osm-import/src/props-decals.ts",
+    "tekst": "const FIXTURE_ROOM = 0.05;",
+    "zamiana": "const FIXTURE_ROOM = 0.025;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/props-decals-rules.test.ts"
+    ]
+   }
+  ]
+ }
+}

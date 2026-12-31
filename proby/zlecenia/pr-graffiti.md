@@ -9,7 +9,7 @@ Decyzja użytkownika z 31.12: „Zdjąć z 99 i całkowicie przerysować” (ADR
 Wywołań rysowania nie przybyło, trójkątów jest mniej: na telefonie z pełnym wyglądem od 1,5 do 8,9 tys. mniej, na `high` od 2,9 do 17,8 tys. (`graffiti-tri/skrypty/*/tri.json`). Atlas 2,80 MB, telefon 1,05 MB; w pamięci karty ok. 36 MB i 9 MB z mipmapami (policzone z rozmiaru). Czas klatki na karcie niezmierzony.
 
 ## Sprawdzone
-@SPR@
+Testy planu, kafli, shadera i atlasu, typy i lint. Dowód: test kafli i testy silnika padają bez zmiany, z nią przechodzą. Mutacje `docs/mutacje/adr0143-graffiti.json` na GitHubie z `--auto-progi --auto-linie`: 173 ze 174 złapane, do ostatniej dopisany test, który ją łapie. Kafle zgodne z generatorem. Obraz obejrzany w 28 kadrach nocą i o 13:00.
 
 ## Niesprawdzone
 Telefon i karta graficzna. Wzór „porty” nie ma na razie żadnej ściany. Trzeci mural bliżej trasy, lampy na murach i mural patronki to następne porcje.
