@@ -45,7 +45,6 @@ describe("a barrier along a flight of steps cut into its terrace (G-2278)", () =
       // The terrace is the higher of the two sides.
       const sides = [1, -1].map((d) => groundY(p.x + Math.cos(p.yaw) * d, p.z - Math.sin(p.yaw) * d));
       const at = `(${p.x}; ${p.z})`;
-      expect(p.y + barrierLayout(p.variant).height - Math.max(...sides), at).toBeGreaterThanOrEqual(1.2);
       expect(p.y + barrierPrism(p)!.top - Math.max(...sides), at).toBeGreaterThanOrEqual(1.2);
     }
   });

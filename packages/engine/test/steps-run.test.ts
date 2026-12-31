@@ -234,8 +234,10 @@ describe("the ground baked level under the map's flights (G-2278)", () => {
   it("is of the run each of their strips is drawn along, at a bend too", () => {
     const flat = (ring: readonly P2[]) => ring.flatMap((p) => [p.x, p.z]).join(",");
     let [strips, along] = [0, 0];
+    // The strips drawn: a bend's outer corner (`outerCorner`) is ground alone.
+    const drawn = new Set(LUBLIN_CHUNKS.flatMap((c) => c.ground.flatMap((g) => (g.surface === "steps" ? [g.outline.join(",")] : []))));
     const off = LUBLIN_CHUNKS.flatMap((c) => stepBandsOf(c.id)).flatMap(({ a, b, rings }) =>
-      rings.flatMap((ring) => {
+      rings.filter((ring) => drawn.has(flat(ring))).flatMap((ring) => {
         strips++;
         const run = stepRunOf(ring);
         if (run) along++;

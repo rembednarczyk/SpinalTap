@@ -66,7 +66,7 @@ describe("the ground level across a flight of steps (G-2278)", () => {
   });
 
   it("is the lower of two flights' where they meet, so neither's treads are under it", () => {
-    const over: StepBand = { ...band, ys: band.ys.map((y) => y + 0.5) };
+    const over: StepBand = { ...band, a: { x: 10, z: 20.5 }, b: { x: 16, z: 20.5 }, ys: band.ys.map((y) => y + 0.5) };
     for (const bands of [[band, over], [over, band]]) expect(bandHeight(13, 19, 0, bands)).toBeCloseTo(slope(13, 20), 2);
   });
 
