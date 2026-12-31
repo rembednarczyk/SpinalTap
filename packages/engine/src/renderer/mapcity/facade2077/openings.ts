@@ -1,9 +1,10 @@
 import { type Rgba, hexColor } from "../../mesh-sink";
 import { doorwaysOn } from "../facade-plan";
-import type { FacadeDesign, Family, FrontColors, FrontDoor } from "./family";
+import { type FacadeDesign, type Family, type FrontColors, type FrontDoor, scaled } from "./family";
 import { type Front, shaded } from "./front";
 import { BELTED } from "./inserts";
 import { FRAME_GAP, HOOD, REACH, hood, hoodTop, ribs } from "./parts";
+import { bracket } from "./ornament";
 import { CLEAR } from "./taken";
 
 /** The ground floor of a front of 2077 (ADR-0143, P3a), what a player passes at arm's length: portals round the doors, frames round the shop windows, what fills the strip over them. */
@@ -35,7 +36,7 @@ const jambRoom = (fr: Front, u: number, side: -1 | 1, y0: number, y1: number, mo
 const under = (fr: Front, u0: number, u1: number, top: number): number => Math.min(top, ...fr.taken.hits(u0, u1, 0.2, top, REACH.low).flatMap((h) => (h.y0 > 1 ? [h.y0 - 0.06] : [])));
 
 /** An opening in the wall the portal goes round; `cut` through the panes, as the game's doorways are. */
-interface Opening {
+export interface Opening {
   readonly u0: number;
   readonly u1: number;
   readonly foot: number;
@@ -117,19 +118,27 @@ const risers = (fr: Front): void => {
 /** The least share of a window an arch over it spans. */
 export const ARCH_SHARE = 0.7;
 
-/** An arch over a shop window in the strip under the cornice, a wave's: as deep as a window's hood, all of it over people's heads. */
-const arch = (fr: Front, u0: number, u1: number, y0: number, y1: number, color: Rgba): void => {
-  const n = 10;
+/** How far in from the ends of its stretch an arch has its feet (m): half of what is left between two. */
+const ARCH_FOOT = 0.04;
+
+/** An arch over a shop window in the strip under the cornice, a wave's: as deep as a window's hood, all of it over people's heads. Wedges by turns light and dark fill it down to the window's head, a keystone in the middle. */
+const arch = (fr: Front, u0: number, u1: number, y0: number, y1: number, foot: number, color: Rgba): void => {
+  const n = 9;
   const out = y0 >= REACH.under ? HOOD.out : REACH.low;
   const at = (k: number): [number, number] => [u0 + ((u1 - u0) * k) / n, y0 + (y1 - y0 - 0.14) * Math.sin((Math.PI * k) / n) ** 0.6];
+  const mid = (u0 + u1) / 2;
   for (let k = 0; k < n; k++) {
     const [[a, ya], [b, yb]] = [at(k), at(k + 1)];
     const s = (yb - ya) / (b - a);
     fr.face([[a, ya, out], [b, yb, out], [b, yb + 0.14, out], [a, ya + 0.14, out]], [0, 0, 1], color);
     fr.face([[a, ya, 0], [b, yb, 0], [b, yb, out], [a, ya, out]], [s, -1, 0], shaded(color));
-    fr.face([[a, ya + 0.14, 0], [b, yb + 0.14, 0], [b, yb + 0.14, out], [a, ya + 0.14, out]], [-s, 1, 0], color);
+    // The wedge under it, narrower at its foot. None sees the arch's back from the street.
+    const [p, q] = [a, b].map((u) => mid + (u - mid) * 0.9) as [number, number];
+    fr.face([[p, foot, 0.05], [q, foot, 0.05], [b, yb, 0.05], [a, ya, 0.05]], [0, 0, 1], scaled(color, k % 2 ? 0.78 : 0.56));
   }
-  fr.keep("arch", u0, u1, y0, y1, 0, out);
+  fr.face([[mid - 0.09, y1 - 0.33, out + 0.05], [mid + 0.09, y1 - 0.33, out + 0.05], [mid + 0.125, y1 + 0.02, out + 0.05], [mid - 0.125, y1 + 0.02, out + 0.05]], [0, 0, 1], color);
+  for (const s of [-1, 1]) fr.face([[mid + s * 0.09, y1 - 0.33, 0.05], [mid + s * 0.09, y1 - 0.33, out + 0.05], [mid + s * 0.125, y1 + 0.02, out + 0.05], [mid + s * 0.125, y1 + 0.02, 0.05]], [s, 0, 0], color);
+  fr.keep("arch", u0, u1, y0, y1 + 0.02, 0, out + 0.05);
 };
 
 const CLOTH = { depth: 0.9, drop: 0.55, valance: 0.18 } as const;
@@ -184,8 +193,15 @@ const fascia = (fr: Front, family: Family, colors: FrontColors, cloth: Rgba, bel
         fr.box("sheet", a, b, top - 0.14, top - 0.06, 0.1, colors.dark, { from: 0.07 });
       }
     }
-    // Also over what a board leaves of a window, where it is most of it: the row of arches goes on past the board.
-    if (family === "wave" && row) for (const [a, b] of spare) if (b - a > ARCH_SHARE * (u1 - u0)) arch(fr, a, b, foot - 0.02, top - 0.1, colors.stucco);
+    // Also over what a board leaves of a window, where it is most of it: the row of arches goes on past the board. Each on its own window's axis, as wide as what is free on both sides of it.
+    if (family === "wave" && row) for (const [a, b] of spare) {
+      const mid = (u0 + u1) / 2;
+      const half = Math.min(mid - a, b - mid) - ARCH_FOOT;
+      if (2 * half < ARCH_SHARE * (u1 - u0)) continue;
+      const [p, q] = [mid - half, mid + half];
+      arch(fr, p, q, foot - 0.02, top - 0.12, foot - 0.02, colors.stucco);
+      for (const u of [p + 0.08, q - 0.08]) bracket(fr, u, 0.17, foot - 0.02, 0.13, foot - 0.02 >= REACH.under ? HOOD.out : REACH.low, colors.stucco);
+    }
     if (family === "order" && whole && row) for (const [a, b] of spare) fr.box("panel", a + 0.1, b - 0.1, foot + 0.06, top - 0.08, 0.05, colors.stucco);
   }
 };
@@ -199,16 +215,24 @@ const ironBrackets = (fr: Front, bay: number, colors: FrontColors): void => {
   }
 };
 
-/** Everything on the ground floor but the cornice over it. */
-export const groundFloor = (fr: Front, d: FacadeDesign, bay: number, colors: FrontColors, cloth: Rgba, doors: readonly FrontDoor[]): void => {
-  const { family } = d;
-  const color = family === "capsule" ? colors.light : colors.stone;
+/** The doors of a front. */
+export const openingsOn = (fr: Front, doors: readonly FrontDoor[]): Opening[] => {
   const base = fr.f.b.base;
-  const openings: Opening[] = [
+  return [
     // The game's doorway wears its own frame, 14 cm round the opening (`DOORWAY_FRAME`): the portal stands outside it.
     ...doorwaysOn(fr.w, fr.f.b.doorways ?? []).map((o) => ({ u0: o.u0 - 0.14, u1: o.u1 + 0.14, foot: o.bottom - base, top: o.top - base + 0.14, cut: true })),
     ...doors.map((o) => ({ u0: o.u - o.width / 2, u1: o.u + o.width / 2, foot: o.foot, top: o.foot + o.height, cut: false })),
   ];
+};
+
+/** How high over a door its own hood or canopy ends (m over its top), as `groundFloor` makes them. */
+export const doorOver = (family: Family, top: number): number => (family === "order" || family === "comb" ? top + 0.18 + hoodTop("arch") : Math.max(top + 0.28, REACH.under + 0.14) + 0.1);
+
+/** Everything on the ground floor but the cornice over it. */
+export const groundFloor = (fr: Front, d: FacadeDesign, bay: number, colors: FrontColors, cloth: Rgba, doors: readonly FrontDoor[]): void => {
+  const { family } = d;
+  const color = family === "capsule" ? colors.light : colors.stone;
+  const openings = openingsOn(fr, doors);
   // The wave's doors wear metal: in stucco they were lost between its plates of stucco under the windows.
   for (const o of openings) portal(fr, o, family === "wave" ? colors.metal : color, color);
   groundFrames(fr, color);
