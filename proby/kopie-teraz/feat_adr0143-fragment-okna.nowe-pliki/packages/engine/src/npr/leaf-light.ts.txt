@@ -7,9 +7,9 @@ export const LEAF_LIGHT = {
   /** The alphas of a leaf with no share and with all of it: paint to every other rule (over glass's 0.75, under a door's 0.85). */
   alpha: [0.78, 0.84],
   /** How much of its own colour a leaf gives by night, with no share and with all of it. */
-  own: [0.06, 0.24],
+  own: [0.035, 0.15],
   /** The lamps' light on the crown's edge, and from which turn from the eye to which (0 facing it, 1 edge on). */
-  edge: { color: [0.075, 0.055, 0.03], from: 0.6, to: 0.95 },
+  edge: { color: [0.05, 0.037, 0.02], from: 0.6, to: 0.95 },
 } as const;
 
 const L = LEAF_LIGHT;

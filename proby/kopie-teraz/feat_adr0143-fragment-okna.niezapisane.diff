@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/door-panes.ts b/packages/engine/src/npr/door-panes.ts
-index 463a5a8bb..3788cc903 100644
+index 463a5a8bb..c24184c3d 100644
 --- a/packages/engine/src/npr/door-panes.ts
 +++ b/packages/engine/src/npr/door-panes.ts
 @@ -19,17 +19,21 @@ export const DOOR_PANES = {
@@ -11,13 +11,13 @@ index 463a5a8bb..3788cc903 100644
 +   * a leaf `leaf` high with a lighter frame over it up to `over`; its plinth; two lights on each half between `from` and `to`, so far off the
 +   * edge, off the slit (`mid`) and from one another; two fields on each half under them, off its edges and off each other; half the slit
 +   * between the halves, over all the leaf, and half a line's width; how much of the lights is the even glow `even` of their light, for the dark goods left little of it; and the steels.
-+   * Under a lintel that left less than `least` metres of fanlight the leaf is only `low.leaf` high and its pane stands before the
-+   * door's own transom, which would cross the glass; its lights keep `low.tone` of their brightness.
++   * Under a lintel that left less than `least` metres of fanlight the leaf is only `low.leaf` high, the door's
++   * own transom a bar across the glass over it; its lights keep `low.tone` of their brightness.
     */
    phone: {
 -    out: 0.126, leaf: 2.3, over: 0.06, plinth: 0.28, from: 1.25, to: 1.65, side: 0.14, apart: 0.07, off: 0.07, slit: 0.015, line: 0.0125, soft: 0.55, even: 0.95,
 +    out: 0.126, leaf: 2.3, over: 0.06, plinth: 0.28, from: 1.25, to: 1.9, side: 0.14, mid: 0.08, apart: 0.07, off: 0.07, slit: 0.015, line: 0.0125, soft: 0.55, even: 0.95,
-+    least: 0.3, low: { leaf: 2.02, out: 0.185, tone: 0.9 },
++    least: 0.3, low: { leaf: 2, tone: 0.9 },
      steel: { plate: [0.168, 0.182, 0.232], field: [0.215, 0.232, 0.29], dark: [0.085, 0.095, 0.125] },
    },
  } as const;
@@ -64,16 +64,14 @@ index 463a5a8bb..3788cc903 100644
    return vec4(mix(col, ${vec3(H.steel.dark)}, round2), steel * (1.0 - pane));
  }
  
-@@ -89,7 +96,8 @@ vec4 doorGlass(float off, float y, vec2 meta, vec4 told, vec3 at, vec3 n, vec3 v
+@@ -89,6 +96,7 @@ vec4 doorGlass(float off, float y, vec2 meta, vec4 told, vec3 at, vec3 n, vec3 v
    float kind = floor(off / ${f(D.shop.off)} + 0.5);
    float mid = off - kind * ${f(D.shop.off)};
    bool phone = kind > ${f(SHOP_PANES.phone - 0.5)};
--  float behind = phone ? -${f(H.out)} : told.g;
 +  bool low = kind > ${f(SHOP_PANES.phoneLow - 0.5)};
-+  float behind = low ? -${f(H.low.out)} : phone ? -${f(H.out)} : told.g;
+   float behind = phone ? -${f(H.out)} : told.g;
    float storey; float bay; float style; float shop; float seed;
    facadeDecode(meta, storey, bay, style, shop, seed);
-   float ground = storey * 1.25;
 @@ -127,8 +135,9 @@ ${shopLine("  float h = hash(vec2(c, seed * 53.0));", "night")}
  #else
      const float kept = 1.0;
@@ -172,10 +170,10 @@ index 43aacb826..ac41eccbd 100644
    // Neon Koi: the shelf of its bar on the street runs back to the wall.
    { id: "w66330644", family: "wave", layout: 5, accent: "#ff3d8b", doors: [], fixtures: [{ front: 0, u0: 7.5, u1: 9.31, y0: -1, y1: 0.35 }] },
 diff --git a/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts b/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts
-index 6fc07dc60..1ae80bfd7 100644
+index 6fc07dc60..31484144c 100644
 --- a/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts
 +++ b/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts
-@@ -54,13 +54,14 @@ export const doorGlass = (fr: Front, doors: readonly FrontDoor[], lite: boolean)
+@@ -54,11 +54,12 @@ export const doorGlass = (fr: Front, doors: readonly FrontDoor[], lite: boolean)
    const { seed, bay } = wallDecoded(fr.f, w);
    const zero = -(w.a.x * (w.b.x - w.a.x) + w.a.z * (w.b.z - w.a.z)) / w.length;
    for (const d of doors) {
@@ -188,11 +186,8 @@ index 6fc07dc60..1ae80bfd7 100644
 +    const low = lite && to - from < DOOR_PANES.phone.least;
 +    const kind = low ? SHOP_PANES.phoneLow : to - from > BARRED ? (lite ? SHOP_PANES.phoneBarred : SHOP_PANES.barred) : lite ? SHOP_PANES.phone : SHOP_PANES.pane;
      const pane = (half: number, y0: number, y1: number): void => {
--      const [a, b, out] = [d.u - half, d.u + half, lite ? DOOR_PANES.phone.out : SHOP_DOOR.out];
-+      const [a, b, out] = [d.u - half, d.u + half, low ? DOOR_PANES.phone.low.out : lite ? DOOR_PANES.phone.out : SHOP_DOOR.out];
+       const [a, b, out] = [d.u - half, d.u + half, lite ? DOOR_PANES.phone.out : SHOP_DOOR.out];
        const color = doorPaneColor(zero, lite ? inner : -out, Math.floor(d.u / (bay * shopWide(seed))) + d.foot);
-       const uv = ([[a, y0], [b, y0], [b, y1], [a, y1]] as const).map(([u, y]) => [u - d.u + kind * DOOR_PANES.shop.off, y] as const);
-       fr.face([[a, y0, out], [b, y0, out], [b, y1, out], [a, y1, out]], [0, 0, 1], [...color], { uv: uv as never, meta: fr.wallMeta });
 diff --git a/packages/engine/src/renderer/mapcity/facade2077/family.ts b/packages/engine/src/renderer/mapcity/facade2077/family.ts
 index cd3280d77..457c863bd 100644
 --- a/packages/engine/src/renderer/mapcity/facade2077/family.ts

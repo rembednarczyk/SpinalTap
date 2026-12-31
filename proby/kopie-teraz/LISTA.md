@@ -1,5 +1,6 @@
+- refactor/adr0142-c0-podzial-shadera: e5cfc3a4d5ebb9c7e43e443ebf4ac330a5c20972, worktree cien, odtworzenie: git fetch <plik> refactor/adr0142-c0-podzial-shadera:refactor/adr0142-c0-podzial-shadera
 - feat/adr0143-fragment-okna: 5fa36429ddf4fdb935cb96d0245e29c149c26daf, worktree fokna, odtworzenie: git fetch <plik> feat/adr0143-fragment-okna:feat/adr0143-fragment-okna
-- feat/adr0143-fragment-szyldy: ececd3770b6419d83cb3d3bf920f491861c12290, worktree fszyldy, odtworzenie: git fetch <plik> feat/adr0143-fragment-szyldy:feat/adr0143-fragment-szyldy
+- feat/adr0143-fragment-szyldy: 270e4073b672548a4269302a494b1fe95af77025, worktree fszyldy, odtworzenie: git fetch <plik> feat/adr0143-fragment-szyldy:feat/adr0143-fragment-szyldy
 - feat/pelny-ruch-obsady: ef1645415fa1418516ecb86cf6b7f69fe6cd4895, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
 - fix/schody-zbocza: 46a1463f2155a4b2cb38ad970172f66706246c64, worktree schody3, odtworzenie: git fetch <plik> fix/schody-zbocza:fix/schody-zbocza
-- feat/adr0132-e8s-seki: d901db83008341f1a864d5d3c280d10fbb46e7f8, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
+- feat/adr0132-e8s-seki: 5e4434e07e93ecb588366a8e0398808587f55d3d, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
