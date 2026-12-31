@@ -1,0 +1,34 @@
+diff --git a/tools/blender/characters/seki/hairdo.py b/tools/blender/characters/seki/hairdo.py
+index 6b545c322..6b952c549 100644
+--- a/tools/blender/characters/seki/hairdo.py
++++ b/tools/blender/characters/seki/hairdo.py
+@@ -99,7 +99,8 @@ DEEP_IN = {152: (.059, .054, .079), 180: (.059, .054, .079)}
+ # At a sprint each joint behind comes to lie on a ball that rides with the head: (how far back, how far up) it may get from rest.
+ STOPS, BALL = {152: ((.0235, .0040), (.046, .036)), 180: ((.0240, .0042), (.046, .036))}, .110
+ NEAREST = (-.0110, 0), (-.0230, -.0060)  # and how far in to the nape, when she stops
+-GIVES = {152: (.075, .030), 180: (.075, .030)}  # and over how much above the hinge and under it the hair gives way to it
++GROOVE = .05
++GIVES = {152: ((.075, .030),), 180: ((.075, .030),)}  # and over how much above each hinge and under it the hair gives way to it
+ 
+ 
+ def chained(figure):
+@@ -128,7 +129,9 @@ def chained(figure):
+                 for stops, much in ((STOPS[abs(angle)], 1), (NEAREST, -1)):
+                     spot = lambda c: at[c] + (np.array([0, *stops[c - 1][::-1]]) if c else 0)
+                     arm = spot(k + 1) - spot(k)  # the ball stands in the way it swings, square to its arm
+-                    where.append(spot(k + 1) + unit(np.array([0, arm[2], -arm[1]])) * much * (BALL + radius) - figure.where('C_Head'))
++                    for aside in (0,) if much > 0 else (-GROOVE, GROOVE):  # in to the nape two of them side by side, or it slides off round one
++                        off = unit(np.array([0, arm[2], -arm[1]])) * much * np.sqrt((BALL + radius) ** 2 - aside ** 2) + [aside, 0, 0]
++                        where.append(spot(k + 1) + off - figure.where('C_Head'))
+                 balls.append(len(motion['colliderGroups']))
+                 motion['colliderGroups'].append({'node': figure.joints[figure.bone('C_Head')], 'colliders': [{'offset': dict(zip('xyz', map(float, c * [1, 1, -1]))), 'radius': BALL} for c in where]})
+             motion['boneGroups'].append({**old[0], 'comment': 'Hair', 'stiffiness': stiff, 'dragForce': drag, 'hitRadius': radius, 'colliderGroups': balls, 'bones': [i]})
+@@ -149,7 +152,7 @@ def weights(turn, level, chains, joints, head):
+             on = which == c
+             left = much * on
+             for k_, (bone, high) in reversed(list(enumerate(zip(bones, heights)))):
+-                over, below = GIVES.get(abs(angle), (.014, .022)) if k_ == 0 else (.014, .022)
++                over, below = (*GIVES.get(abs(angle), ()), *[(.014, .022)] * 3)[k_]
+                 down = smooth(level, high + over, high - below)
+                 full[:, bone] += left * down
+                 left = left * (1 - down)

@@ -9,7 +9,7 @@ Generator flory (`pnpm flora`, ADR-0143 P3g, polecenia użytkownika z 31.12): dr
 ## Sprawdzone
 - Testy generatora, drzew, krzewów, żywopłotów i liści, typy, lint. Trzy testy (`map-city` ×2, `scan-loads`) przekroczyły lokalnie 20 s pod obciążeniem; czasy na main i na gałęzi, mierzone na przemian, są takie same.
 - Zdjęcia przed i po z GitHuba. Wykryły błąd, którego testy nie widziały: poza kliniką model wybierany był modulo `PROP_SHAPES` i stały dawne kule; test sprawdza teraz `nearModel`.
-- Trójkąty na drzewo jak dziś (5,9–9,1 tys.), krzew 2,4 tys., żywopłot ok. 0,6 tys. na metr, opadłe liście ok. 0,4 tys. na drzewo. Od 110 m krzew i żywopłot to rdzeń z kilkoma dużymi liśćmi, a opadłych liści nie ma.
+- Trójkąty na drzewo jak dziś (5,9–9,1 tys.), krzew ok. 2,4 tys., żywopłot ok. 0,6 tys. na metr, opadłe liście ok. 0,4 tys. na drzewo. Od 110 m krzew i żywopłot to rdzeń z kilkoma dużymi liśćmi, a opadłych liści nie ma.
 - Zieleń i ogrodzenia w kadrze razem, przed i po: (968,5; 637,5) 1,39 → 1,63 mln, klinika 0,87 → 1,02 mln, (558; 126) 0,98 → 1,22 mln.
 - Pnie i konary są jedną siatką bez szczelin na zgięciach (uwaga kontroli), test sprawdza każdą krawędź.
 

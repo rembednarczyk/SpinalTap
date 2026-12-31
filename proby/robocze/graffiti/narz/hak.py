@@ -11,8 +11,8 @@ Z=[('''  paintCity(spots, ctx.hebi ?? []);
 '''),('''              else put(got);
               return typeof''','''              else if ((globalThis as any).__put) (globalThis as any).__put({ ...got, L: w.length, W: `${building}:${k}`, zone, light: zone === "plinth" ? w.light?.band : w.light?.wall }); // PROBA
               else put(got);
-              return typeof'''),('''            ...s, building,''','''            ...s, osm: w.osm, district: w.district, // PROBA
-            building,''')]
+              return typeof'''),('''            ...s, building,''','''            osm: w.osm, district: w.district, // PROBA
+            ...s, building,''')]
 if sys.argv[1]=='wstaw': 
   assert 'PROBA' not in t
   for a,b in Z: assert a in t; t=t.replace(a,b,1)
