@@ -1,6 +1,7 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { layFingers } from "../finger-pose";
+import { skirtOverLegs } from "../skirt-legs";
 import { type FullBody, bodyOnGround, drawnOnGround, fullBodyOf, hipJoint, pointOnGround, shoulderJoint } from "./full-body";
 import { ankleOf, fullFeet, headOffGround, kneeOf, rollOnGround, sinkHips } from "./full-feet";
 import { type Hand, HEEL, HIGH, type Leaning, by, flatOf, handAt, layHand, offThigh, shortOf, smooth, stepHand } from "./full-hands";
@@ -210,4 +211,5 @@ export const plantFull = (rig: CharacterRig, dt: number): void => {
   if (shown) shown.straight = goTo(shown.straight, rig.roll !== null || Math.max(...shown.holds) > 0.05 ? 1 : 0, STRAIGHTENS * dt);
   // Its getting up stands still, and so do the hands and the body on them: woken, they go on from there with it (G-2237).
   fullHands(rig, heldBack(rig) === "now" ? 0 : dt);
+  skirtOverLegs(rig);
 };

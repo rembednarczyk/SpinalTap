@@ -18,6 +18,7 @@ import { toonSourceOf } from "./model-library";
 import type { ModelVariant } from "./model-variant";
 import { hideSkinOfBack, hideSkinOfLegs, hideSkinUnder } from "./skin-under";
 import { SkirtCloth } from "./skirt-cloth";
+import { wearSkirtLegs } from "./skirt-legs";
 import { hideSkinUnderTucked, tuckUnderTop } from "./cloth-under";
 import { DentRows, type Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf, topOf } from "./cloth-room";
 import type { DentArm, UpperFit } from "./upper-rig";
@@ -219,6 +220,7 @@ export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skir
   const skeletons = clothSkeletons(meshes);
   const middle = skeletons[0] ? middleOf(skeletons[0]) : ([0, 0] as const);
   const over = { skin: bare.skin, middle, size, hips: (rig.hips ?? rig.legL.position.y) * size, toModel: (q: Vector3, out: Vector3) => retarget.toModel(q, out) };
+  wearSkirtLegs(rig, skirt ?? null);
   rig.upper = {
     ...body,
     cane: look.accessories.some((a) => a.id === "cane"),
