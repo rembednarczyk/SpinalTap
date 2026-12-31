@@ -1,0 +1,18 @@
+// @ts-nocheck
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { Vector3 } from "../../../../packages/engine/src/babylon.ts";
+import { noteHit } from "../../../../packages/engine/src/renderer/clips/death-clips.ts";
+import { armScene, worldOf } from "../../../../packages/engine/test/arm-scene.ts";
+it("sm", { timeout: 800_000 }, async () => {
+  const out = {};
+  for (const full of [false, true]) { const s = armScene(full); await s.warm();
+    for (const who of full ? ["seki"] : ["seki", "hana", "kurosawa", "kaito", "mei", "ume"]) for (const ph of [30, 34, 37, 41, 45]) for (const speed of [1.4, 5]) {
+      const d = await s.dressed(who); s.go(d, { speed }, ph);
+      const { x, z } = d.rig.root.position; noteHit(d.rig, new Vector3(x, 1.6, z + 0.2), true);
+      const t = out[`${full} ${who} ${ph} ${speed}`] = [];
+      for (let i = 0; i < 30; i++) { s.go(d, { dt: 1 / 60, with: { unconscious: true, dead: true } }, 1); t.push([...d.bones.flatMap((b) => [b.elbow, b.wrist]), ...d.legs.map((l) => l[2])].flatMap((n) => worldOf(n).asArray().map((v) => Math.round(v * 1000)))); }
+      s.leave(d);
+    } s.stage.scene.getEngine().dispose(); }
+  writeFileSync(process.env.OUT, JSON.stringify(out));
+});

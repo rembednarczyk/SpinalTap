@@ -1,0 +1,13 @@
+diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
+index 0beab7d87..3e6846d8a 100644
+--- a/packages/engine/src/renderer/arm-clear.ts
++++ b/packages/engine/src/renderer/arm-clear.ts
+@@ -392,7 +392,7 @@ const readFigure = (rig: CharacterRig, room: BodyRoom, reach: NonNullable<Charac
+ /** So much more room has a hand of one falling (m): beside a thigh in mid stride the table has the cloth up to 3 cm too thin. */
+ const FALLS = 0.03;
+ /** An arm it let go of comes back by so much a second (radians): past the edge of a skirt all at once, a hand went 19 cm in a frame. */
+-const LETS_BACK = 6;
++const LETS_BACK = 3;
+ /** ... and so fast from a walk with every bone of its clip, which has the hips lower and the knee further ahead: it is held longer. */
+ const LETS_BACK_FULL = 10;
+ /** The turns out of the body the arms of the falling have: about the shoulders, left and right, and the elbows. */

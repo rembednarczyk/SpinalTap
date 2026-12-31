@@ -1,0 +1,19 @@
+# ADR-0143, F3: szyldy i drobne przedmioty wzorcowej ulicy
+Zasady: S/brief-rules.md (S=/tmp/claude-0/s/999399459739/scratchpad). Baza: origin/main (3ac20e700 albo nowszy). Ocena z 31.12: docs/plany/ocena-wzorcowej-ulicy.md, porcja 3 i „Błędy”; dziś ozdoby i znaki mają 6,5, próg 8. Zdjęcia dzisiejsze S/fragment/zdj1/po/, lista kadrów S/fragment/lista.json, wizja S/wizja/shots/pelna-moc-{zdobienia,prog,mega}.png (kod wizji: S/wizja/src/), liczby docs/plany/karta-wizji.md. L to jasność 0-1 z wartości sRGB.
+
+## Zakres (nowy wygląd tylko pod `look=full`; bez parametru obraz bez zmian)
+1. **Pionowe szyldy:** 8 sztuk 0,7 × 2,4 m między kliniką a wylotem deptaka, co 8-12 m na przemian po obu stronach, środek 5-8 m nad ulicą. Ciemna skrzynka, rama neonowa 6 cm, znaki 0,45 m, pięć kolorów. Bez zabytków i miejsc pamięci (`remembrance-clear.ts`, docs/plany/karta-wizji.md i ADR-0143 „Zabytki”). Nie mogą zasłaniać muralu, portalu i szyldu kliniki, karpia, NEON KOI ani okien, w których ktoś siedzi. Napisy z istniejącego atlasu reklam (`AD_BANNERS`) albo z nazw lokali z gry; żadnych nowych marek ani prawdziwych firm. Światło ma trafić do siatki neonów (`signSources`), jak w innych szyldach.
+2. **NEON KOI:** kształt fali, karp na końcu i miejsce nad oknami to wybór użytkownika z 28.12 i zostają. Połowa grubości rurki z 0,039 na najwyżej 0,048 m, rdzeń z bladego #ffc4e4 na nasyconą magentę, CLOSE z 0,15 na ok. 0,35 dla poświaty na murze. Limit 2 % światła ściany bez zmian, litery nie wchodzą w parapety. Cel: mediana L pola szyldu z 0,21 na co najmniej 0,35 (wizja 0,42).
+3. **Świecące rzeczy, które nie są lampami:** butla gazowa przed RAMEN (`rd-dp-ramen`, tools/blender/rooms/deptak.py, materiał neon-red) dostaje zwykły czerwony lakier, a zestaw stoi obok osi drzwi; biała torba Ume (`rd-dp-ume`, win-white) zwykłą tkaninę. Bryły kolizji i miejsca postaci bez zmian; gdy przesunięcie zestawu ruszałoby kolizję, zostaw go i zmień sam materiał.
+4. **Płotek ogródka przy RAMEN:** z #e9e1cf na stonowany kolor, nocą L najwyżej 0,35 (dziś ok. 0,65), dół bez ząbków.
+5. **Starsza tablica**, która wystaje spod RAMEN (widać „K” albo „JA”): ustal, który plik ją rysuje, i nie rysuj jej pod nową. Hologram 24 H na rogu kliniki: odsuń od rury i gzymsu albo zdejmij.
+6. **Kurtyny neonów w głębi:** pręt co najmniej 2 px na ekranie, dodana zieleń i magenta; na telefonie kurtyna ma być widoczna jako jedna płaszczyzna z prętami.
+Punkty 3-5 mogą działać także bez `look=full`, gdy to zwykły błąd; napisz które.
+
+## Pliki
+renderer/koi-sign*.ts, renderer/mapcity/{sign-plan,blade-housings,canyon-signs,neon-curtain,prop-civic}.ts, tools/blender/rooms/deptak.py, packages/app/public/city/room-detail-deptak-props.glb (Blender 4.0.2 jest w systemie; po przebudowie sprawdź, że reszta pliku GLB się nie zmieniła).
+**Nie ruszaj** plików gałęzi feat/adr0143-fragment-okna (czeka na użytkownika): npr/{door-panes,shop-fronts,toon-city,toon-panes,toon-rooms,toon-shops}.ts, mapcity/{cell-plan,neon-sources}.ts, facade2077/{door-glass,plan-near,story,story-parts}.ts, renderer/prop-views.ts. Nie ruszaj wet-mirror*, line-art, neon-look, wall-paint (F2, F4). Inne gałęzie: obsada (clips, model-rig), schody3 (mapcity/cell-ground, steps-*, terrain-fine), radiowoz (sim).
+
+## Obraz i dowód
+Próby: `pnpm podglad`; dowód: `node /home/user/SpinalTap/.claude/worktrees/narzedzie/tools/zdjecia/src/cli.ts … --ci --ref HEAD --przed origin/main`. Kadry: zdobienia, prog, mega, klinika, koi, ulica-wsch, ulica-zach nocą w deszczu; zdobienia i ulica-wsch o 13:00; mega i prog przy quality=low. Kadr `koi` niech pokazuje NEON KOI bez latarni i drzewa przed literami.
+Arkusz: wizja, przed, po, podpisy po polsku. Pomiary: L szyldu, udział świecących pikseli, wywołania i trójkąty przed i po (limit Rynku 378 wywołań, telefon bez wzrostu wywołań), koszt klatki. Neon Koi zmienia wzorce e2e `reference-m0.png` i `nadbudowy-2077.png` tylko, gdy zmiana działa bez `look=full`.
