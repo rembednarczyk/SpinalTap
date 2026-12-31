@@ -876,4 +876,6 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 
 **Nowa Seki, piąta runda (użytkownik, 30.12):** „Tak zgadzam się na piątą rundę Seki”. Wąska: włosy z przodu, usta, brzeg koszulki, ochraniacze kolan i punkt na kurtce Hebi. Wszczepy dalej bez zmian. Po rundzie arkusz do użytkownika.
 
+**Reszta sprawdzeń na GitHubie (użytkownik, 31.12):** „Tak, wprowadź tę zmianę w zasadach agentów”, po pytaniu „Czy w takim razie oddajemy githubowi robotę?”. Autor puszcza lokalnie typy, styl kodu i testy samej zmiany (`pnpm gates`), a depcheck, code-health, testy powiązane, hashe i build liczy CI na PR-ze. Powód: pełny bieg trwał 27 min i jego testy padały na limicie czasu od obciążenia maszyny. Nic nie wchodzi do main bez zielonego CI. Gdy GitHub nie działa, wracamy na ten czas do pełnych sprawdzeń u nas (`pnpm gates --bez-ci`).
+
 **Wzory ścian w plikach (użytkownik, 30.12):** „Tak, zapisz wzory ścian w plikach i działaj dalej”. Farba i zużycie ścian przestają powstawać z szumu na starcie gry, a gra wczytuje gotowe obrazy, jak przy muralu (G-2282). Wygląd bez zmian.
