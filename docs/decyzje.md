@@ -913,3 +913,5 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 - Po zgodzie na arkusz Seki od razu wchodzi do gry.
 
 **Nowa Seki, dziewiąta runda (użytkownik, 31.12):** „Robimy dziewiątą rundę Seki na włosy - dłuższe z tyłu, fajnie będą ukazywać szyję podczas ruchu”. Runda 8: kamizelka i sylwetka przyjęte (8), włosy 6. Zakres: same włosy; w spoczynku zakrywają górę karku, w ruchu odchylają się i pokazują szyję z portami. Reszta postaci zamrożona.
+
+**Nowa Seki, dziesiąta runda (użytkownik, 31.12):** „Tak, zrób dziesiątą rundę Seki. Zmniejsz jej trochę pośladki”. Runda 9: tył włosów 8, przód 7, ruch 6, boki 5. Zakres: ucho z ukosa od tyłu, włosy unoszące się w biegu tak, żeby zza pleców było widać szyję z portami, i pośladki wysunięte o ok. 18 mm zamiast 26,5 mm. Reszta postaci zamrożona.
