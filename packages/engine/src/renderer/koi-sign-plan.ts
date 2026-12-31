@@ -20,7 +20,7 @@ export type SignFrame = (p: P3) => Vec;
 export interface KoiSignPlan {
   /** The sheet metal, for the facades' material. */
   readonly metal: MeshSink;
-  /** The tubes, uv = (across the tube, `TUBE_ROW`). */
+  /** The tubes, uv = (across the tube, `TUBE_ROW`); uv2 on the letters': which way and how far a corner goes as its tube is a half wider (`FarTube`). */
   readonly tubes: MeshSink;
   /** The tubes' light seen from in front (m²). */
   readonly light: number;
@@ -74,8 +74,8 @@ class Bench {
     this.metal.quad([this.at(c[0]), this.at(c[1]), this.at(c[2]), this.at(c[3])], this.at(n), color, undefined, META);
   }
 
-  /** A tube bent along `line`: four faces with a hot core, `r` its half. */
-  tube(line: readonly P2[], w: number, r: number, color: Tube): void {
+  /** A tube bent along `line`: four faces with a hot core, `r` its half; no higher than `HIGH`, where the sharp corners of the N end flat. `far`: it is drawn wider from afar. */
+  tube(line: readonly P2[], w: number, r: number, color: Tube, far = false): void {
     const row = TUBE_ROW[color];
     const n = line.length;
     // Across the tube at each bend, longer where it turns, so its width stays.
@@ -91,12 +91,18 @@ class Bench {
       const k = Math.min(MITRE, l / (mx * d0[0] + my * d0[1]));
       return [(-my / l) * r * k, (mx / l) * r * k];
     });
-    const point = (i: number, k: number): P3 => [line[i]![0] + side[i]![0] * PROFILE[k]![0], line[i]![1] + side[i]![1] * PROFILE[k]![0], w + r * PROFILE[k]![1]];
+    const point = (i: number, k: number): P3 => [line[i]![0] + side[i]![0] * PROFILE[k]![0], Math.min(HIGH, line[i]![1] + side[i]![1] * PROFILE[k]![0]), w + r * PROFILE[k]![1]];
     for (let i = 0; i + 1 < n; i++) {
       this.light += 2 * r * Math.hypot(line[i + 1]![0] - line[i]![0], line[i + 1]![1] - line[i]![1]);
       for (let k = 0; k + 1 < PROFILE.length; k++) {
         const [a, b] = [PROFILE[k]![2], PROFILE[k + 1]![2]];
         this.tubes.quad([this.at(point(i, k)), this.at(point(i + 1, k)), this.at(point(i + 1, k + 1)), this.at(point(i, k + 1))], this.at([0, 0, 1]), [1, 1, 1, 1], [[a, row], [a, row], [b, row], [b, row]]);
+        if (!far) continue;
+        const wider = ([j, q]: readonly [number, number]): number[] => {
+          const v = this.at([(side[j]![0] / r) * PROFILE[q]![0], (side[j]![1] / r) * PROFILE[q]![0], 0]);
+          return [v.x, v.y];
+        };
+        this.tubes.uvs2.splice(-8, 8, ...([[i, k], [i + 1, k], [i + 1, k + 1], [i, k + 1]] as const).flatMap(wider));
       }
     }
   }
@@ -158,7 +164,7 @@ class Bench {
       const y = foot(x + (l.wide * high) / 2);
       for (const stroke of l.strokes) {
         const line = stroke.map(([a, b]): P2 => [x + a * high, y + b * high]);
-        this.tube(line, w, TUBE.letter, "pink");
+        this.tube(line, w, TUBE.letter, "pink", true);
         this.back(line, w - 0.015, BAND.letter);
       }
       x += l.wide * high + GAP;
@@ -181,12 +187,12 @@ class Bench {
 const HALF = 3.5;
 /** The highest anything of it reaches: 3 cm under the first floor's sills. */
 const HIGH = 0.395;
-/** The halves of the tubes (m): the letters', the crest's line, the carp's back and its belly. With the carp over the roof they keep to 1.9 hundredths of the wall. */
-const TUBE = { letter: 0.039, crest: 0.012, back: 0.019, belly: 0.014 } as const;
+/** The halves of the tubes (m): the letters', the crest's line, the carp's back and its belly. With the carp over the roof they keep to 2 hundredths of the wall. */
+export const TUBE = { letter: 0.048, crest: 0.0115, back: 0.028, belly: 0.022 } as const;
 /** The halves of the dark bands behind them. */
-const BAND = { letter: 0.085, carp: 0.05 } as const;
+const BAND = { letter: 0.066, carp: 0.044 } as const;
 /** Between two letters, and between the two words (m). */
-const GAP = 0.26;
+const GAP = 0.275;
 const WORDS = 0.68;
 
 export const planKoiSign = (frame: SignFrame): KoiSignPlan => {
@@ -199,7 +205,7 @@ export const planKoiSign = (frame: SignFrame): KoiSignPlan => {
     const u = -HALF + 0.06 + ((2 * HALF - 0.12) * i) / 42;
     return [u, crest(u) - 0.02 + 0.015 * Math.sin(u * 5.2)];
   }), 0.33, TUBE.crest, "coral");
-  b.name(-3.2, (u) => crest(u) + 0.043, 0.505, 0.36);
+  b.name(-3.2, (u) => crest(u) + 0.054, 0.505, 0.36);
   b.carp(1.9, -0.03, 1.2, 0.1, 0.36);
   return b;
 };
