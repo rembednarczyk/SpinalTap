@@ -65,7 +65,7 @@ describe("the landings of a steps way at its bends (G-2278)", () => {
 });
 
 describe("the outer corner of a landing (G-2278)", () => {
-  const corner = (...p: Parameters<typeof way>) => outerCorner(...(way(...p) as [StepRun, StepRun]));
+  const corner = (...p: (readonly [number, number])[]) => outerCorner(...(way(...p) as [StepRun, StepRun]));
 
   it("fills the notch between two flights' square ends, on the outer side whichever way they turn", () => {
     expect(corner([0, 0], [8, 0], [8, 8])).toEqual([{ x: 8, z: 0 }, { x: 8, z: -1.5 }, { x: 9.5, z: -1.5 }, { x: 9.5, z: 0 }]);
@@ -73,7 +73,7 @@ describe("the outer corner of a landing (G-2278)", () => {
     expect(corner([0, 0], [0, 8], [8, 8])).toEqual([{ x: 0, z: 8 }, { x: -1.5, z: 8 }, { x: -1.5, z: 9.5 }, { x: 0, z: 9.5 }]);
     // As far out as the narrower of the two.
     const [p, q] = way([0, 0], [8, 0], [8, 8]) as [StepRun, StepRun];
-    for (const pair of [[p, { ...q, half: 2 }], [{ ...p, half: 2 }, q]] as const) expect(outerCorner(...pair)![1]).toEqual({ x: 8, z: -1.5 });
+    for (const [m, n] of [[p, { ...q, half: 2 }], [{ ...p, half: 2 }, q]] as const) expect(outerCorner(m, n)![1]).toEqual({ x: 8, z: -1.5 });
   });
 
   /** Two flights that turn by `deg`, and how far their corner sticks out of the bend, over half their width. */
