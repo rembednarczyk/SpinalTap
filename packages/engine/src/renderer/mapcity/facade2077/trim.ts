@@ -1,5 +1,7 @@
 import type { Rgba } from "../../mesh-sink";
-import { type FacadeFrame, type Wall, hiddenWall } from "../facade-frame";
+import { INSERT_MARK, INSERT_UV, TEETH, WORN_MARK } from "../../../npr/worn-mark";
+import { type FacadeFrame, type Wall, hiddenWall, trimMeta } from "../facade-frame";
+import type { Uv } from "../sink-ops";
 import type { FrontColors } from "./family";
 import type { Front } from "./front";
 
@@ -14,7 +16,7 @@ const CORNICE = { frieze: 0.55, slab: 0.3 } as const;
 export const TUBE_CLEAR = CORNICE.frieze + COVER;
 
 /** What a cornice breaks round: the game's neons and what stands out through it; a shop's board ends under it. */
-const BREAKS: ReadonlySet<string> = new Set(["neon", "blade", "bracket", "footbridge", "doorway", "door"]);
+const BREAKS: ReadonlySet<string> = new Set(["neon", "blade", "bracket", "footbridge", "doorway", "door", "crest"]);
 
 /**
  * How far a block's front reaches past an end of the wall, a metre out from it, to meet the next wall's round their
@@ -85,13 +87,13 @@ export const ledge = (fr: Front, colors: FrontColors, lite: boolean, consoles = 
 /** A comb's post on the ledge with its spike: half its width, its height and the spike's (m), where it stands on the slab. */
 const POST = { half: 0.1, high: 0.32, spike: 0.34, from: 0.1, to: 0.3 } as const;
 
-/** Posts with spikes on the ledge, as on the comb's attic: over each pier between the windows, and where a run of the ledge ends. */
-export const posts = (fr: Front, bay: number, colors: FrontColors): void => {
+/** Posts with spikes on the ledge, as on the comb's attic: over each pier between the windows, and where a run of the ledge ends; none before `after` along the wall. */
+export const posts = (fr: Front, bay: number, colors: FrontColors, after = 0): void => {
   const y = fr.f.ground + LEDGE.top;
   const { half, high, spike, from, to } = POST;
   const done: number[] = [];
   const post = (u: number): boolean => {
-    if (done.some((x) => Math.abs(x - u) < 0.8) || !fr.taken.free(u - half, u + half, y, y + high + spike, to)) return false;
+    if (u < after || done.some((x) => Math.abs(x - u) < 0.8) || !fr.offGlass(u - half - 0.15, u + half + 0.15, y, y + high + spike) || !fr.taken.free(u - half, u + half, y, y + high + spike, to)) return false;
     fr.box("post", u - half, u + half, y, y + high, to, colors.stucco, { from, faces: "lrt" });
     const [top, mid] = [y + high + spike, (from + to) / 2];
     fr.face([[u - half, y + high, to], [u + half, y + high, to], [u, top, mid], [u, top, mid]], [0, 0.3, 1], colors.metal);
@@ -115,12 +117,24 @@ export interface CorniceLook {
   readonly step: number;
 }
 
+/** A row of teeth on the frieze under the slab, painted by the shader on a strip a centimetre before it. */
+const teeth = (fr: Front, stretches: readonly (readonly [number, number])[], soffit: number, color: Rgba): void => {
+  const [, seed] = trimMeta(fr.f.style.seed);
+  const [y0, y1, out] = [soffit - 0.03 - TEETH.high, soffit - 0.03, 0.25];
+  const uv = (u: number, y: number): Uv => [u, INSERT_UV.high + y - (y0 + y1) / 2];
+  for (const [a, b] of stretches) for (const [p, q] of fr.taken.stretches(a + 0.06, b - 0.06, y0, y1, out, 0.4)) {
+    fr.face([[p, y0, out], [q, y0, out], [q, y1, out], [p, y1, out]], [0, 0, 1], color, { meta: [0, seed + WORN_MARK * INSERT_MARK.teeth], uv: [uv(p, y0), uv(q, y0), uv(q, y1), uv(p, y1)] });
+    fr.keep("teeth", p, q, y0, y1, 0.24, out);
+  }
+};
+
 /** Under the eave: a frieze and a slab round the old cornice, and what carries it. */
 export const cornice = (fr: Front, look: CorniceLook, colors: FrontColors, lite: boolean): void => {
   const eave = fr.f.eave - fr.f.b.base;
   const [foot, soffit, top] = [eave - TUBE_CLEAR, eave - CORNICE.slab - 0.02, eave + COVER];
   slab(fr, "cornice", runs(fr, foot, soffit, 0.24), foot, soffit, 0.24, colors.stucco, "b");
   slab(fr, "cornice", runs(fr, soffit, top, look.out), soffit, top, look.out, colors.stone, "tb");
+  if (look.under !== "teeth") teeth(fr, runs(fr, foot, soffit, 0.24), soffit, colors.stucco);
   if (lite || look.under === null) return;
   const { half, y0, out, color } = {
     teeth: { half: 0.075, y0: soffit - 0.16, out: look.out - 0.16, color: colors.stucco },
