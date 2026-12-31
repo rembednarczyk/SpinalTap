@@ -6325,8 +6325,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2284 Auto dostawcze wygląda jak sportowe coupe
 - Ważność: S4 · Zasięg: ulice piesze w porze dostaw 6-11
 - Opis: Widać na zdjęciach z #2226, tak samo przed zmianą. Sprawdzić, skąd dostawa bierze model auta, i dać jej furgon.
-- Status: zgłoszone
+- Status: później; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
+- Decyzja użytkownika z 31.12: Kozioł GT zostaje na dostawach, aż furgon z zestawu miasta dostanie kabinę i otwierane drzwi.
 
 ### G-2285 Objazd stojącej Seki przez dostawę nie zna mebli ulicy
 - Ważność: S4 · Zasięg: ulice piesze, 7 z 597 sprawdzonych ustawień
@@ -6349,8 +6350,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2288 Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez końca
 - Ważność: S3 · Zasięg: koniec Słowikowskiego, auto ruchu przy (881,35; 631,87), radiowóz przy (887,67; 629,20)
 - Opis: Kontrola #2230 (31.12), wezwanie calls 74 143 2417: auto ruchu staje i nie rusza, dopóki radiowóz stoi za nim, a radiowóz czeka na auto (co najmniej 165 s). Rozwiązuje się tylko, gdy Seki przestaje na nie patrzeć. Tak samo na main przed #2230.
-- Status: zgłoszone
+- Status: potwierdzone; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim (world/police-*, systems/traffic)
+- Zgoda użytkownika z 31.12, po scaleniu graffiti: skręt z końca pasa na pas, który biegnie dalej (`ontoLanes` w `traffic-merges.ts` z drugim progiem dla skrętu), na 41 z 53 końców; łuk od 4 m, cały na jezdni. Potem `pnpm map:przelicz --od osm:props` i złote ślady ruchu.
 
 ### G-2289 Radiowóz przy zawracaniu na końcu Słowikowskiego lekko ociera się o ścianę
 - Ważność: S4 · Zasięg: (878; 630,4), 3,8 m/s, 6 z 72 ustawień sondy
