@@ -366,7 +366,9 @@ ${LAMPED_GLSL}
       vec3 mirror = paneSky(in2, reflect(-v, n), floor(seed * 256.0) + c, px, day, front ? 1.0 : day);
       float sheen = pow(1.0 - facing, 3.0);
       if (pond) lit = 1.0;
-      vec3 room = pond ? pondWater(in2 - 0.5 * (pane.xy + pane.zw), s, pane.zw - pane.xy, c, px, dist, show) * mix(${f(POND.day)}, 1.0, night) : front ? shopRoom(in2, s, size, pane, light, id, shopKind(floor(seed * 256.0)), px, dist) : lamped ? lampLit(shopRoom(in2, s, size, pane, light, id, 1.0, px, dist), light) : homeRoom(in2, s, size, pane, light, id, px, dist);
+      // One call for both kinds of shop, and none where nobody is home: the grey glass below is all one sees there.
+      vec3 room = pond ? pondWater(in2 - 0.5 * (pane.xy + pane.zw), s, pane.zw - pane.xy, c, px, dist, show) * mix(${f(POND.day)}, 1.0, night) : front || lamped ? shopRoom(in2, s, size, pane, light, id, front ? shopKind(floor(seed * 256.0)) : 1.0, px, dist) : lit > 0.0 ? homeRoom(in2, s, size, pane, light, id, px, dist) : vec3(0.0);
+      if (lamped && !front) room = lampLit(room, light);
       seen = glazed(room, mirror, sheen, cut(pane.w - 0.16, in2.y, px), front ? lit * lit : lit, day);
       if (!front) {
         // Nobody home: grey glass that holds a little of the street's light, every field its own shade, and one glint across it.
