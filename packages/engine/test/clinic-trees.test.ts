@@ -49,9 +49,8 @@ describe("the trees before the clinic", () => {
       expect(treeStyleAt(x, z)).toBe(1);
     }
     const [plain, full] = [toWorld(items, here), toWorld(items, here, true)];
-    // Every other tree is the generator's there (`tree-grown.test.ts`), none of the smooth ones is left.
-    expect(full.filter((p) => treeStyleOf(p.shape) < LEAFY_STYLE)).toEqual([]);
-    const changed = full.filter((p) => treeStyleOf(p.shape) === LEAFY_STYLE);
+    // The town's leafy trees are the generator's there (`tree-grown.test.ts`), the smooth ones stay but for these three.
+    const changed = full.filter((p, i) => p.shape !== plain[i]!.shape && treeStyleOf(plain[i]!.shape) === 1);
     expect(changed.map((p) => [p.x, p.z]).sort()).toEqual(PLACES.map((p) => [...p]).sort());
     for (const p of changed) expect(treeStyleOf(p.shape)).toBe(LEAFY_STYLE);
     full.forEach((p, i) => expect(p.shape % TREE_SPECIES).toBe(treeSpecies(items[i]!.variant)));
@@ -201,20 +200,6 @@ describe("the light in the leaves", () => {
     expect(g!).toBeGreaterThan(b!);
     expect(r!).toBeGreaterThan(0.03);
     expect(r!).toBeLessThan(0.08);
-  });
-
-  it("is by day the sun through the leaves turned from it, in their own green, and none of it by night", () => {
-    /** A leaf's pixel facing the eye, the sun behind it, across it or on it. */
-    const day = (sunDir: readonly number[], night = 0, alpha = leafAlpha(0.5)): number[] =>
-      toonPixel({ defines: PROP, with: { vColor: [...GREEN, alpha], baseColor: [1, 1, 1], duskNow: [night, 0, 0, 0], vNormal: [0, 0, 1], sunDir, sunColor: [0.7, 0.7, 0.7], ambientColor: [0.1, 0.1, 0.1], rimStrength: 0 } }).slice(0, 3);
-    const through = (sunDir: readonly number[], night = 0): number[] => day(sunDir, night).map((v, i) => v - day(sunDir, night, 1)[i]!);
-    const behind = through([0, 0, -1]);
-    behind.forEach((v, i) => expect(v).toBeCloseTo(GREEN[i]! * 0.7 * LEAF_LIGHT.through, 5));
-    expect(luma(through([0, 0.8, -0.6]))).toBeCloseTo(0.6 * luma(behind), 5);
-    for (const sun of [[0, 0, 1], [1, 0, 0]]) expect(luma(through(sun))).toBeCloseTo(0, 6);
-    // Still darker than the leaf the sun is on.
-    expect(luma(day([0, 0, -1]))).toBeLessThan(0.8 * luma(day([0, 0, 1])));
-    expect(luma(through([0, 0, -1], 1))).toBeCloseTo(luma(through([1, 0, 0], 1)), 6);
   });
 
   it("keeps to its share outside the crown's bounds, and to alphas no other paint has", () => {

@@ -12,10 +12,10 @@ import { ToonPointLights } from "./toon-point-lights";
 import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
 import { ToonDusk } from "./toon-dusk";
 import { ToonNeon } from "./toon-neon";
-import { LeafWind } from "./leaf-wind-clock";
 import { ToonWetGround } from "./toon-wet-ground";
 import { PAINT_SAMPLER } from "./wall-paint";
 import { WALL_FILES, wallTexture } from "./wall-files";
+import { GRAFFITI_SAMPLER, graffitiTexture } from "./wall-graffiti";
 import { MURAL_SAMPLER, muralTexture, noMural } from "./wall-mural";
 import { WEAR_SAMPLER } from "./wall-wear";
 
@@ -67,8 +67,6 @@ export class ToonMaterials {
   private readonly look: ToonSceneUniforms;
   /** Wet street tint and the lamps it mirrors (ADR-0084). */
   readonly wet = new ToonWetGround(this.materials);
-  /** The wind in the leaves (ADR-0143 P3g-2). */
-  readonly wind = new LeafWind(this.materials);
   /** The dusk of the trial look (ADR-0143 P1b). */
   readonly dusk: ToonDusk;
   /** The light of the neons on the walls (ADR-0143 P1d-2). */
@@ -121,6 +119,8 @@ export class ToonMaterials {
       const wear = this.cityLook.facades && p.city === "facade" ? [[WEAR_SAMPLER, wallTexture(this.scene, this.folder, this.mirrorsItself ? WALL_FILES.wearLow : WALL_FILES.wear)] as const, [MURAL_SAMPLER, noMural(this.scene)] as const] : [];
       const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint, ...wear] : null, look: this.cityLook, mirrorsItself: this.mirrorsItself });
       if (city) this.detailed.add(m);
+      if (p.graffiti) m.setTexture(GRAFFITI_SAMPLER, noMural(this.scene));
+      if (p.graffiti && this.folder) graffitiTexture(this.scene, this.folder, this.mirrorsItself, (tex) => m.setTexture(GRAFFITI_SAMPLER, tex));
       if (wear.length > 0 && this.folder) muralTexture(this.scene, this.folder, this.mirrorsItself, (tex) => m.setTexture(MURAL_SAMPLER, tex));
       return m;
     });
@@ -233,7 +233,6 @@ export class ToonMaterials {
       this.look.applyFlash(m);
       this.look.applyRimTint(m);
       this.wet.apply(key, m);
-      this.wind.apply(m);
       this.dusk.apply(m);
       this.neon.apply(m);
       if (key === "facade" && this.cityLook.rooms) this.pond.apply(m);

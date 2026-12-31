@@ -1,7 +1,7 @@
 import { MeshSink } from "../mesh-sink";
 import { blob, block, glow, paint, ring, tube, v3 } from "./prop-kit";
 import { TREE_SHAPE, grownOf, treeSpeciesOf, treeStyleOf } from "./prop-shapes";
-import { farGrownTree, grownTree } from "./tree-grown";
+import { grownTree } from "./tree-grown";
 import { FULL_LEAVES, type LeafDensity, type TreeForm, leafyTree } from "./tree-plan";
 
 /**
@@ -97,20 +97,6 @@ export const tree = (shape: number, density: LeafDensity = FULL_LEAVES): MeshSin
   // 2077: sensor bands on the city's maples.
   if (species === TREE_SHAPE.maple) ring(sink, v3(0, 1.35, 0), 0.25, 0.025, SENSOR, 10);
   return sink;
-};
-
-const farGrown = new Map<number, MeshSink>();
-/** The far tree of a model of our generator, built once (`farGrownTree`); null for the other styles. */
-export const farGrownOf = (shape: number): MeshSink | null => {
-  const which = grownOf(shape);
-  if (which === null) return null;
-  let m = farGrown.get(shape);
-  if (!m) {
-    const species = treeSpeciesOf(shape);
-    farGrown.set(shape, (m = new MeshSink()));
-    farGrownTree(m, species, which, trunkOf(species).h, (CROWNS[species] ?? CROWNS[0]!).map((c) => c[6]));
-  }
-  return m;
 };
 
 /** A limb of the original tree from the trunk into the crown: from `dy` under the trunk's top to (x, top + up, z), of radius r. */
