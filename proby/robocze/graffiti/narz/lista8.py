@@ -21,7 +21,7 @@ r,n,a,zu,ka=z('remur',346,-41),z('nana',347,-37),z('akira',709,171),z('zuraw',11
 K=dict(remur4=kam(r,4.5,-10),trasa_remur_nana10=kam(r,9,0,-2.5),remur20=kam(r,14,-20),nana4=kam(n,4.2,8),
  akira4=kam(a,4,-8),karp_akira10=kam(ka,9.5,10,2.5),karp20=kam(ka,19,-12),karp_szczyt=kam(z('karp',149,409),14,10),
  zuraw=kam(zu,20,-10),zuraw_maly=kam(z('zuraw',359,259),15,10),
- trasa_warstwy=kam(z('neko',469,195),7,8),trasa_warstwy15=kam(z('neko',469,195),14,-15),
+ trasa_warstwy=kam(z('neko',469,195),7.5,-20),trasa_warstwy15=kam(z('neko',469,195),14,-15),
  warstwy_lampa=kam(z(None,781,365),8,12),warstwy_targ=kam(z(None,580,543),8,8),warstwy_kabel=kam(z('kabel',744,491),8,-8),zgrzyt=kam(z('zgrzyt',1039,635),7,10),
  deptak=kam(z(None,28.5,-132),7,12),deptak2=kam(z('cebularz',104,-120),6,5),gzyms25=kam(z('gzyms',765,24),22,10),jutro=kam(z('jutro',709,336),12,-10),
  koziolek=kam(z('koziolek',679,249),3,8),mgielka=kam(z('hebi',77,-180),4,5,-1),nabrzeze=kam(z(None,2535,94),4,8))

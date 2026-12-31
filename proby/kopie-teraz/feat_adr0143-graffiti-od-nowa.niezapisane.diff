@@ -1026,8 +1026,51 @@ index e22236ed3..750c04419 100644
  {"id":"-1_1","chunks":[{"id":"niecala-0-0","bounds":{"minX":-200,"maxX":-50,"minZ":160,"maxZ":370},"order":33},{"id":"niecala-0-1","bounds":{"minX":-200,"maxX":-50,"minZ":370,"maxZ":580},"order":35}],"layers":{"chunks":{"sha256":"da9ccc851ecaab0a23e98314e14f4e6d1b7a06fb5fe66d2b9052a86bcac1dac6","bytes":135813},"props":{"sha256":"c2c93c5d12cd5af6a4d4792e50e06b96a934404b7bc77122695e68467b77eee4","bytes":9217},"map":{"sha256":"f376918ecd942787bba8d1297c5537d649cb48788eb4cc3849049f4b99562ec0","bytes":78745},"traffic":{"sha256":"55606443c2349c1c93b46ac25a822d7cce66b50df86472ba6056c39fdaab8ba5","bytes":12431}}},
  {"id":"-1_2","chunks":[{"id":"niecala-0-2","bounds":{"minX":-200,"maxX":-50,"minZ":580,"maxZ":790},"order":37}],"layers":{"chunks":{"sha256":"1480b6efec26087743a569b15b702378bd36032f1ad48558f8304fcfdd188fae","bytes":61920},"props":{"sha256":"c3237d98f1589e7630a7ee754f2d61a76e2d0a06409de372a1d28694238cfa1e","bytes":5637},"map":{"sha256":"3c8790100769110f709803f1c3119b884d65691be087707656823fc2ab71708d","bytes":48139},"traffic":{"sha256":"92ee2135f4aaa92eb65281d6842c6dc85cc5cced3f0e4fccd1ec8824dbcfb944","bytes":5759}}},
  {"id":"-2_-1","chunks":[{"id":"chopina-0-0","bounds":{"minX":-500,"maxX":-350,"minZ":-270,"maxZ":-20},"order":39},{"id":"chopina-1-0","bounds":{"minX":-350,"maxX":-200,"minZ":-270,"maxZ":-20},"order":40}],"layers":{"chunks":{"sha256":"26d5f5503e9d692cce3ef27c41cd3e18b120b318885acc6af4a9d238b8f7e9bd","bytes":279396},"props":{"sha256":"005db65c09d3372dcebc48549860e0a7e949d850a50976c47f7643ff70efdbed","bytes":10962},"map":{"sha256":"ae02b212bb04a9a4b612ccd3da39b9f286f5a04acf0534c6bf9df34b82fca087","bytes":179186},"traffic":{"sha256":"dd14032ac3de9e7082ef72b3bc4a543f481ddaf28d75914329d471522fb52a69","bytes":24100}}},
+diff --git a/tools/osm-import/src/decal-walls.ts b/tools/osm-import/src/decal-walls.ts
+index 9adbfba83..442898ec9 100644
+--- a/tools/osm-import/src/decal-walls.ts
++++ b/tools/osm-import/src/decal-walls.ts
+@@ -15,6 +15,7 @@ import { cellKey } from "../../../packages/engine/src/renderer/mapcity/map-index
+ import { PROP_BLOCK } from "../../../packages/engine/src/renderer/mapcity/prop-shapes";
+ import { isPoleLamp } from "../../../packages/engine/src/renderer/mapcity/utility-poles";
+ import { holoMayHang } from "../../../packages/engine/src/renderer/mapcity/sign-plan";
++import { planShopfronts, wallPoint } from "../../../packages/engine/src/renderer/mapcity/facade-props";
+ import { planWallClutter } from "../../../packages/engine/src/renderer/mapcity/wall-clutter";
+ import { MAP_CHUNKS } from "../../../packages/sim/src/content/lublin/sites";
+ /** The game's passages with their widths (hand-made and the map's), which the wall decals keep off. */
+@@ -76,6 +77,22 @@ const boltedOn = (sink: MeshSink, w: Wall): DecalWall["fixtures"] => {
+   return out;
+ };
+ 
++/** The venues' fronts (`planShopfronts`) stand this far out over what is under them: seen from the pavement they hide so much of it (m). */
++const FRONT_HIDES = 0.4;
++
++/** The venues' fronts of a building on its wall `w`, with what they hide under them (world y). */
++const frontsOn = (f: FacadeFrame, w: Wall): DecalWall["fronts"] => {
++  const out: { u0: number; u1: number; bottom: number; top: number }[] = [];
++  planShopfronts(f, ({ at, out: n, width = 0, height = 0 }) => {
++    const foot = wallPoint(w, 0, at.y);
++    const u = ((at.x - foot.x) * (w.b.x - w.a.x) + (at.z - foot.z) * (w.b.z - w.a.z)) / w.length;
++    const off = (at.x - foot.x) * w.nx + (at.z - foot.z) * w.nz;
++    if (Math.abs(off) < 0.05 && n.x * w.nx + n.z * w.nz > 0.99 && u > 0 && u < w.length) out.push({ u0: u - width / 2, u1: u + width / 2, bottom: at.y - FRONT_HIDES, top: at.y + height });
++    return true;
++  });
++  return out;
++};
++
+ /** Every drawn wall of the buildings among `views` (landmarks marked, lifted parts left out). */
+ export const cityDecalWalls = (views: readonly DrawnView[]): DecalWall[] => {
+   const ids = buildingIds();
+@@ -114,6 +131,7 @@ export const cityDecalWalls = (views: readonly DrawnView[]): DecalWall[] => {
+           holo: holoMayHang(f, w),
+           light: { wall: lightOf(f.style.plaster), band: lightOf(f.style.plinth) },
+           fixtures: boltedOn(bolted, w),
++          fronts: b.landmark ? [] : frontsOn(f, w),
+           trims: b.landmark ? [] : trimBands(f).map((q) => ({ bottom: q.bottom, top: q.top })),
+           band: plinthBand(f.b),
+           passages: (f.b.passages?.length ?? 0) + (f.b.doorways?.length ?? 0) > 0,
 diff --git a/tools/osm-import/src/graffiti-plan.ts b/tools/osm-import/src/graffiti-plan.ts
-index ec64ee234..a997879ae 100644
+index ec64ee234..5ea8fdacf 100644
 --- a/tools/osm-import/src/graffiti-plan.ts
 +++ b/tools/osm-import/src/graffiti-plan.ts
 @@ -23,7 +23,7 @@ const NAMES = ["akira", "remur", "nana"] as const;
@@ -1047,7 +1090,8 @@ index ec64ee234..a997879ae 100644
 +      // In whole decimetres, as it is painted: a piece at the wall's end must not come over it.
 +      const most = Math.floor(Math.min(fitsOn(s, design) ?? 0, s.length * MURAL.most, byWay ? s.u1 - s.u0 - NAME_ROOM : Infinity) * 10 + 1e-6) / 10;
        // By the way a little smaller too, past a pipe in the middle of the wall.
-       return [most, ...(byWay ? [most - 0.4, most - 0.8] : [])].filter((width) => width >= least && width >= s.length * MURAL.least[name]).flatMap((width) => {
+-      return [most, ...(byWay ? [most - 0.4, most - 0.8] : [])].filter((width) => width >= least && width >= s.length * MURAL.least[name]).flatMap((width) => {
++      return [most, ...(byWay ? [0.4, 0.8, 1.1].map((less) => most - less) : [])].filter((width) => width >= least && width >= s.length * MURAL.least[name]).flatMap((width) => {
        // As low as what stands before it lets it.
        const [a, b] = [s.u0 + width / 2, s.u1 - width / 2];
 -      return (byWay ? [a, b] : steps(a, b, 0.5)).flatMap((u) => steps(s.bottom, Math.min(s.ground(u) + MURAL.foot, s.cap - 0.1 - width / aspect), 0.4).flatMap((bottom) => {
@@ -1055,3 +1099,34 @@ index ec64ee234..a997879ae 100644
          const r = { u, width, bottom, top: bottom + width / aspect };
          const good = eyes.filter(([d, t]) => {
            const from = { far: [d], turn: [t] };
+diff --git a/tools/osm-import/src/props-decals.ts b/tools/osm-import/src/props-decals.ts
+index 964d213ff..c5d9ff2a5 100644
+--- a/tools/osm-import/src/props-decals.ts
++++ b/tools/osm-import/src/props-decals.ts
+@@ -89,6 +89,8 @@ export interface DecalWall {
+   readonly light?: { readonly wall: number; readonly band: number };
+   /** What the renderer bolts on it: pipes, air conditioners, scaffolds (along it from `a`, world y). */
+   readonly fixtures?: readonly { readonly u0: number; readonly u1: number; readonly bottom: number; readonly top: number }[];
++  /** The venues' fronts that stand out before it, with what they hide of it under them. */
++  readonly fronts?: DecalWall["fixtures"];
+   /** The bands that stick out of it from end to end: the string course, the cornice's steps, a flat roof's cap (world y). */
+   readonly trims?: readonly { readonly bottom: number; readonly top: number }[];
+   /** Its building has the game's doorways or passages. */
+@@ -266,6 +268,7 @@ const settle = (site: Site, w: DecalWall, s: WallSpot, ctx: DecalContext, street
+   }
+   if (w.boards.some((b) => b.u0 < u1 + BOARD_ROOM && b.u1 > u0 - BOARD_ROOM && b.bottom < top + BOARD_ROOM && b.top > bottom - BOARD_ROOM)) return "board";
+   if (s.kind === "graffiti" && !s.behind && w.fixtures?.some((b) => b.u0 < u1 + FIXTURE_ROOM && b.u1 > u0 - FIXTURE_ROOM && b.bottom < top && b.top > bottom)) return "fixture";
++  if (s.kind === "graffiti" && w.fronts?.some((b) => b.u0 < u1 + FIXTURE_ROOM && b.u1 > u0 - FIXTURE_ROOM && b.bottom < top && b.top > bottom)) return "fixture";
+   if (s.kind === "graffiti" && w.trims?.some((b) => b.bottom < top + TRIM_ROOM - 0.1 && b.top > bottom - TRIM_ROOM + 0.1)) return "fixture";
+   if (taken.some((b) => !(s.over && b.paint) && b.u0 < u1 + DECAL_ROOM && b.u1 > u0 - DECAL_ROOM && b.bottom < top + DECAL_ROOM && b.top > bottom - DECAL_ROOM)) return "decal";
+   if (w.passages || site.nearPassage(at, PASSAGE_ROOM)) return "passage";
+@@ -334,7 +337,8 @@ const graffitiStretches = (w: DecalWall, zone: DecalZone, ctx: DecalContext): Pi
+     // A venue's board along the wall: under it.
+     const under = Math.min(w.top - TOP_ROOM, ...w.boards.filter((b) => b.u0 <= s0 && b.u1 >= s1 && b.bottom > street).map((b) => b.bottom - BOARD_ROOM));
+     if (zone === "street") return [{ u0: s0, u1: s1, bottom: street, cap: under }];
+-    if (zone === "plinth") return w.band && w.base - paving >= PLINTH_MIN ? [{ u0: s0, u1: s1, bottom: Math.max(paving + PLINTH_FOOT, w.band.bottom), cap: w.band.top - PLINTH_HEAD }] : [];
++    // Not in the gap before a neighbour that covers the wall over its band.
++    if (zone === "plinth") return w.band && w.from < w.band.top && w.base - paving >= PLINTH_MIN ? [{ u0: s0, u1: s1, bottom: Math.max(paving + PLINTH_FOOT, w.band.bottom), cap: w.band.top - PLINTH_HEAD }] : [];
+     const [u0, u1] = clearOfPanes(w.ground?.panes ?? [], street + 1.6 + PANE_ROOM - w.base, s0, s1).sort((p, q) => q[1] - q[0] - (p[1] - p[0]))[0] ?? [0, 0];
+     return u1 - u0 < 0.7 ? [] : [{ u0, u1, bottom: street, cap: Math.min(w.top - TOP_ROOM, paneCap(w, u0, u1)) }];
+   });
