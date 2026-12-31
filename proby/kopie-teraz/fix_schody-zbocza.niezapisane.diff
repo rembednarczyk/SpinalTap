@@ -1,222 +1,71 @@
-diff --git a/packages/engine/test/steps-run.test.ts b/packages/engine/test/steps-run.test.ts
-index 44d112dd8..7b43f303a 100644
---- a/packages/engine/test/steps-run.test.ts
-+++ b/packages/engine/test/steps-run.test.ts
-@@ -234,8 +234,10 @@ describe("the ground baked level under the map's flights (G-2278)", () => {
-   it("is of the run each of their strips is drawn along, at a bend too", () => {
-     const flat = (ring: readonly P2[]) => ring.flatMap((p) => [p.x, p.z]).join(",");
-     let [strips, along] = [0, 0];
-+    // The strips drawn: a bend's outer corner (`outerCorner`) is ground alone.
-+    const drawn = new Set(LUBLIN_CHUNKS.flatMap((c) => c.ground.flatMap((g) => (g.surface === "steps" ? [g.outline.join(",")] : []))));
-     const off = LUBLIN_CHUNKS.flatMap((c) => stepBandsOf(c.id)).flatMap(({ a, b, rings }) =>
--      rings.flatMap((ring) => {
-+      rings.filter((ring) => drawn.has(flat(ring))).flatMap((ring) => {
-         strips++;
-         const run = stepRunOf(ring);
-         if (run) along++;
-diff --git a/packages/engine/test/terrain-fine.test.ts b/packages/engine/test/terrain-fine.test.ts
-index dc20ba6c7..b876669f3 100644
---- a/packages/engine/test/terrain-fine.test.ts
-+++ b/packages/engine/test/terrain-fine.test.ts
-@@ -7,7 +7,7 @@ import { planGround } from "../src/renderer/mapcity/cell-ground";
- import { DRAPE_GRID, SURFACE_LIFT, drapeHeightAt, finerGround, planTerrain } from "../src/renderer/mapcity/ground-plan";
- import { MapEntries } from "../src/renderer/mapcity/map-entries";
- import { type P2, boundsOf, cleanRing, triangulate } from "../src/renderer/mapcity/polygon";
--import { drapeFine } from "../src/renderer/mapcity/terrain-fine";
-+import { FLAT_WITHIN, drapeFine, fineSquares } from "../src/renderer/mapcity/terrain-fine";
- import { MeshSink } from "../src/renderer/mesh-sink";
- 
- /** Terrain drawn with finer heights in some cells (G-849): `cell` m cells, 4 x 4 of them, two side by side in 2 x 2 parts. */
-@@ -147,7 +147,7 @@ describe("the paving laid over the terrain's cells with finer heights (G-849)",
-     const e = entriesOn([plain], []);
-     expect(e.terrains.fine()).toBeNull();
-     e.terrains.set(1, { grid: g, open: undefined, bounds: boundsOfGrid(g), mesh: null });
--    expect(e.terrains.fine()!.at(1, 1)).toBe(2);
-+    expect(e.terrains.fine()!.at(1, 1)).toHaveLength(4);
-     // Kept between two reads: a drape asks for it every piece of ground.
-     expect(e.terrains.fine()).toBe(e.terrains.fine());
-     e.terrains.delete(1);
-@@ -164,11 +164,11 @@ describe("the paving laid over the terrain's cells with finer heights (G-849)",
-     expect(at(2.5, 1)).toBeNull();
-     const wide = at(5, 4, -20)!;
-     // The cell in column 2 and row 1 of 5 m from x = -20: x -10 to -5, z 5 to 10.
--    for (let i = -9; i <= 5; i++) for (let k = -2; k <= 6; k++) expect(wide.at(i, k), `${i},${k}`).toBe((i === -4 || i === -3) && (k === 2 || k === 3) ? 2 : undefined);
--    expect(at(2.5, 3)!.at(2, 1)).toBe(3);
-+    for (let i = -9; i <= 5; i++) for (let k = -2; k <= 6; k++) expect(wide.at(i, k) !== undefined, `${i},${k}`).toBe((i === -4 || i === -3) && (k === 2 || k === 3));
-+    expect(at(2.5, 3)!.at(2, 1)).toHaveLength(9);
-     // A grid of 1.25 m, two cells a side in one of the drape's: its column 2 and row 1, x -7.5 to -6.25 and z 1.25 to 2.5, lie in the drape's (-3, 0).
-     const narrow = at(1.25, 2, -10)!;
--    for (let i = -9; i <= 5; i++) for (let k = -2; k <= 6; k++) expect(narrow.at(i, k), `${i},${k}`).toBe(i === -3 && k === 0 ? 4 : undefined);
-+    for (let i = -9; i <= 5; i++) for (let k = -2; k <= 6; k++) expect(narrow.at(i, k) !== undefined, `${i},${k}`).toBe(i === -3 && k === 0);
-   });
- 
-   it("covers the terrain everywhere on Podzamcze's chunk with the castle's stairs", () => {
-@@ -200,3 +200,28 @@ describe("the paving laid over the terrain's cells with finer heights (G-849)",
-     expect(through).toEqual([]);
-   });
- });
-+
-+describe("the squares a cell with finer heights is laid in (G-2278)", () => {
-+  const heights = (parts: number, y: (i: number, j: number) => number) => Array.from({ length: (parts + 1) ** 2 }, (_, k) => y(k % (parts + 1), Math.floor(k / (parts + 1))));
-+
-+  it("is one where the ground lies in two planes, within half a centimetre", () => {
-+    expect(FLAT_WITHIN).toBe(0.005);
-+    expect(fineSquares(heights(8, (i, j) => 0.1 * i - 0.2 * j), 8, 0, 0, 8)).toEqual([{ i: 0, j: 0, side: 8 }]);
-+    const bump = (d: number) => fineSquares(heights(8, (i, j) => (i === 3 && j === 5 ? d : 0)), 8, 0, 0, 8);
-+    expect(bump(0.0049)).toHaveLength(1);
-+    expect(bump(-0.0049)).toHaveLength(1);
-+    // Down to the four parts round the point, the rest as large as it is flat.
-+    for (const d of [0.0051, -0.0051]) {
-+      const s = bump(d);
-+      expect(s.reduce((a, q) => a + q.side ** 2, 0)).toBe(64);
-+      expect(s.length).toBeGreaterThan(4);
-+      expect(s.length).toBeLessThan(25);
-+      expect(s.filter((q) => q.side === 1 && Math.abs(q.i + 0.5 - 3) < 1 && Math.abs(q.j + 0.5 - 5) < 1)).toHaveLength(4);
-+    }
-+  });
-+
-+  it("covers the cell once from the corner asked, in its parts where they are odd", () => {
-+    expect(fineSquares(heights(16, (i, j) => (i * j) % 3), 16, 8, 8, 8)).toHaveLength(64);
-+    expect(fineSquares(heights(3, (i) => i), 3, 0, 0, 3)).toHaveLength(9);
-+  });
-+});
-diff --git a/packages/sim/src/content/lublin/terrain-bake.generated.ts b/packages/sim/src/content/lublin/terrain-bake.generated.ts
-index a89bfe7cc..4b5e46e58 100644
---- a/packages/sim/src/content/lublin/terrain-bake.generated.ts
-+++ b/packages/sim/src/content/lublin/terrain-bake.generated.ts
-@@ -387,8 +387,6 @@ export const TERRAIN_BAKE: {
-       [[461.483, -175.657, 462.419, -174.812], [-1.687, -1.647, -1.604, -1.56, -1.515, -1.477, -1.443, -1.414], [[461.8, -176, 462.5, -176.8, 463.4, -175.9, 462.8, -175.2], [461.1, -175.3, 461.8, -176, 462.8, -175.2, 462.1, -174.4], [460.5, -174.5, 461.1, -175.3, 462.1, -174.4, 461.4, -173.7]], [true, true]],
-       [[465.505, -180.185, 466.538, -179.251], [-1.866, -1.838, -1.809, -1.778, -1.74, -1.702, -1.668, -1.637, -1.609], [[465.8, -180.6, 466.5, -181.3, 467.5, -180.4, 466.9, -179.6], [465.2, -179.8, 465.8, -180.6, 466.9, -179.6, 466.2, -178.9], [465.2, -179.8, 466.2, -178.9, 465.5, -178.1, 464.5, -179.1]], [true, true]],
-       [[468.703, -183.668, 470.043, -185.125], [-1.74, -1.721, -1.7, -1.675, -1.647, -1.616, -1.606, -1.613, -1.619], [[468.7, -183.7, 467.6, -184.7, 468.9, -186.1, 470, -185.1], [468.7, -183.7, 470, -185.1, 471.1, -184.1, 469.8, -182.7]], [false, false]],
--      [[573.827, -71.002, 570.853, -69.244], [0.574, 0.545, 0.515, 0.417, 0.235, 0.052, -0.097, -0.097, -0.097, -0.097, -0.097, -0.097], [[574.6, -69.7, 571.6, -68, 571.193, -68.697, 571.2, -68.7, 571.6, -69, 572, -69.2, 572.5, -69.5, 572.129, -69.963, 573.8, -71], [573.8, -71, 572.129, -69.963, 572.1, -70, 571.7, -69.8, 570.9, -69.2, 570.1, -70.5, 573.1, -72.3], [570.853, -69.244, 570.096, -70.524, 568.794, -69.755, 569.585, -68.466]], [true, false]],
--      [[570.853, -69.244, 571.174, -68.721], [-0.097, -0.097, -0.097, -0.097, -0.097, -0.097, -0.097], [[571.7, -69.8, 572.1, -70, 572.5, -69.5, 572, -69.2], [571.3, -69.5, 571.7, -69.8, 572, -69.2, 571.6, -69], [570.9, -69.2, 571.3, -69.5, 571.6, -69, 571.2, -68.7], [570.4, -69, 570.9, -69.2, 571.2, -68.7, 570.7, -68.5], [570, -68.7, 570.4, -69, 570.7, -68.5, 570.3, -68.2], [570, -68.7, 570.3, -68.2, 569.9, -67.9, 569.6, -68.5], [570.853, -69.244, 570.096, -70.524, 568.794, -69.755, 569.585, -68.466]], [false, false]],
-       [[584.468, -198.987, 589.928, -198.509], [-4.781, -4.827, -4.766, -4.661, -4.455, -4.194, -3.933, -3.672, -3.411, -3.15, -2.897, -2.656, -2.498, -2.486, -2.474], [[584.6, -200.5, 590.1, -200, 589.8, -197, 584.3, -197.5]], [true, true]],
-       [[603.515, -184.591, 597.329, -185.281], [-1.18, -1.18, -1.18, -1.263, -1.352, -1.46, -1.57, -1.681, -1.791, -1.901, -2.012, -2.122, -2.233, -2.277, -2.295, -2.3], [[603.3, -183.1, 597.2, -183.8, 597.5, -186.8, 603.7, -186.1]], [false, true]],
-     ],
-@@ -417,15 +415,10 @@ export const TERRAIN_BAKE: {
-       [[716.634, 105.368, 714.365, 96.746], [-15.858, -15.858, -15.858, -15.838, -15.724, -15.591, -15.46, -15.332, -15.21, -15.091, -14.963, -14.826, -14.682, -14.529, -14.389, -14.259, -14.124, -13.987, -13.933, -13.933, -13.933], [[718.042, 104.785, 718, 104.7, 716.746, 105.326, 715.2, 105.7, 712.9, 97.1, 715.8, 96.4], [716.634, 105.368, 715.292, 106.053, 715.218, 105.908, 715.177, 105.751]], [false, false]],
-       [[714.365, 96.746, 710.169, 84.441], [-13.933, -13.933, -13.933, -13.866, -13.724, -13.577, -13.459, -13.358, -13.24, -13.104, -12.955, -12.791, -12.598, -12.456, -12.321, -12.182, -12.043, -11.904, -11.764, -11.658, -11.55, -11.426, -11.284, -11.129, -11.041, -11.041, -11.041], [[715.8, 96.3, 714.35, 96.75, 712.9, 97.1, 712.924, 97.192, 712.9, 97.2, 708.7, 84.9, 711.6, 84]], [false, false]],
-       [[710.169, 84.441, 705.33, 68.376], [-11.041, -11.041, -11.041, -10.946, -10.772, -10.629, -10.498, -10.358, -10.22, -10.082, -9.948, -9.85, -9.738, -9.613, -9.475, -9.333, -9.171, -8.986, -8.825, -8.685, -8.545, -8.406, -8.267, -8.146, -8.036, -7.917, -7.79, -7.655, -7.514, -7.362, -7.294, -7.294, -7.294], [[711.6, 84, 708.7, 84.9, 703.9, 68.8, 703.91, 68.796, 704, 69, 705.722, 68.234, 706.8, 67.9]], [false, false]],
--      [[705.33, 68.376, 701.364, 59.298], [-7.294, -7.294, -7.294, -7.22, -7.034, -6.895, -6.755, -6.616, -6.478, -6.341, -6.205, -6.067, -5.928, -5.788, -5.646, -5.501, -5.361, -5.227, -5.14, -5.079, -5.02, -4.966], [[704, 69, 700, 59.9, 702.7, 58.7, 706.7, 67.8]], [false, false]],
-       [[743.711, 14.296, 709.31, 41.509], [-16.86, -16.721, -16.588, -16.462, -16.341, -16.212, -16.068, -15.93, -15.799, -15.673, -15.553, -15.394, -15.225, -15.056, -14.887, -14.718, -14.557, -14.415, -14.301, -14.183, -14.06, -13.917, -13.777, -13.643, -13.518, -13.395, -13.243, -13.081, -12.919, -12.757, -12.595, -12.457, -12.315, -12.16, -11.993, -11.814, -11.64, -11.496, -11.351, -11.193, -11.024, -10.843, -10.664, -10.493, -10.336, -10.173, -10.007, -9.845, -9.683, -9.521, -9.343, -9.147, -8.954, -8.761, -8.569, -8.376, -8.183, -7.986, -7.783, -7.574, -7.359, -7.139, -6.969, -6.803, -6.627, -6.438, -6.237, -6.087, -5.941, -5.797, -5.644, -5.473, -5.388, -5.325, -5.262, -5.199], [[744.6, 15.5, 710.2, 42.7, 708.4, 40.3, 742.8, 13.1]], [true, false]],
--      [[703.277, 50.765, 695.932, 50.153], [-4.969, -4.927, -4.885, -4.844, -4.788, -4.692, -4.595, -4.498, -4.399, -4.298, -4.197, -4.097, -3.998, -3.923, -3.849, -3.775, -3.702, -3.676], [[703.2, 52.3, 695.8, 51.6, 696.1, 48.7, 703.4, 49.3]], [true, true]],
-       [[730.801, 155.009, 734.243, 148.456], [-13.928, -13.822, -13.724, -13.683, -13.684, -13.684, -13.681, -13.676, -13.675, -13.664, -13.678, -13.721, -13.906, -14.214, -14.52, -14.614, -14.614, -14.614], [[732.8, 148, 734.009, 148.375, 735.6, 149.2, 732.1, 155.7, 729.5, 154.3, 732.806, 147.978]], [true, false]],
-       [[734.243, 148.456, 735.821, 143.238], [-14.614, -14.614, -14.614, -14.732, -15.064, -15.396, -15.728, -16.06, -16.392, -16.724, -17.056, -17.312, -17.312, -17.312, -17.312], [[735.82, 143.24, 736.5, 144.6, 737.114, 144.302, 735.7, 148.9, 732.8, 148, 734.4, 142.8], [735.821, 143.238, 734.409, 142.811, 734.599, 142.184, 735.191, 141.904]], [false, false]],
-       [[735.821, 143.238, 738.998, 141.736], [-17.312, -17.312, -17.312, -17.312, -17.411, -17.732, -18.058, -18.258, -18.436, -18.585, -18.709, -18.777], [[735.8, 143.2, 735.2, 141.9, 738.4, 140.4, 739, 141.7], [735.8, 143.2, 739, 141.7, 739.6, 143.1, 736.5, 144.6], [735.821, 143.238, 734.409, 142.811, 734.599, 142.184, 735.191, 141.904]], [false, true]],
--      [[683.692, 21.783, 679.656, 21.616], [-2.432, -2.456, -2.477, -2.496, -2.514, -2.537, -2.567, -2.597, -2.627, -2.657, -2.695, -2.732, -2.769], [[683.6, 23.3, 679.6, 23.1, 679.7, 20.1, 683.8, 20.3]], [true, true]],
--      [[690.165, 32.241, 690.598, 28.314], [-3.499, -3.452, -3.406, -3.38, -3.357, -3.334, -3.311, -3.276, -3.23, -3.184, -3.138, -3.084, -2.992], [[688.7, 32.1, 689.1, 28.1, 692.1, 28.5, 691.7, 32.4]], [true, false]],
--      [[681.186, 63.069, 680.285, 61.056], [-3.833, -3.792, -3.754, -3.72, -3.7, -3.7, -3.7, -3.7, -3.703, -3.696], [[681.2, 63.1, 679.8, 63.7, 678.9, 61.7, 680.3, 61.1], [681.2, 63.1, 680.3, 61.1, 681.7, 60.4, 682.6, 62.5]], [false, true]],
-       [[734.097, 163.853, 729.51, 159.937], [-16.758, -16.758, -16.758, -16.758, -16.758, -16.735, -16.432, -16.123, -15.791, -15.46, -15.331, -15.331, -15.331, -15.331, -15.331, -15.331], [[730.7, 160, 729.5, 160, 730, 159.4], [730.7, 160, 730, 159.4, 730.5, 158.8, 731.9, 160], [733.995, 161.767, 733, 162.8, 734.1, 163.85, 733.1, 165, 729.918, 162.302, 730.8, 160.7, 729.6, 160, 731.9, 160], [734.097, 163.853, 735.218, 164.88, 734.226, 165.962, 733.11, 165.009], [729.51, 159.937, 730.482, 158.798, 729.076, 157.597, 728.194, 159.223]], [false, false]],
-       [[729.51, 159.937, 727.289, 164.031], [-15.331, -15.331, -15.331, -15.331, -15.331, -15.36, -15.684, -16.008, -16.332, -16.656, -16.98, -17.201, -17.331, -17.447], [[729.532, 159.961, 729.5, 160, 727.8, 160, 728.2, 159.2], [729.6, 160, 730.8, 160.7, 728.6, 164.7, 726, 163.3, 727.8, 160], [729.51, 159.937, 730.482, 158.798, 729.076, 157.597, 728.194, 159.223]], [false, true]],
-     ],
-diff --git a/packages/sim/test/barriers-by-steps.test.ts b/packages/sim/test/barriers-by-steps.test.ts
-index 3fc2cba3b..2f66d5fe4 100644
---- a/packages/sim/test/barriers-by-steps.test.ts
-+++ b/packages/sim/test/barriers-by-steps.test.ts
-@@ -45,7 +45,6 @@ describe("a barrier along a flight of steps cut into its terrace (G-2278)", () =
-       // The terrace is the higher of the two sides.
-       const sides = [1, -1].map((d) => groundY(p.x + Math.cos(p.yaw) * d, p.z - Math.sin(p.yaw) * d));
-       const at = `(${p.x}; ${p.z})`;
--      expect(p.y + barrierLayout(p.variant).height - Math.max(...sides), at).toBeGreaterThanOrEqual(1.2);
-       expect(p.y + barrierPrism(p)!.top - Math.max(...sides), at).toBeGreaterThanOrEqual(1.2);
-     }
-   });
-diff --git a/packages/sim/test/barriers.test.ts b/packages/sim/test/barriers.test.ts
-index 08bb9e579..686799f9f 100644
---- a/packages/sim/test/barriers.test.ts
-+++ b/packages/sim/test/barriers.test.ts
-@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
- import { BARRIER_PIECE, BARRIER_THICKNESS, LAMP_HOSTS, LOW_WALL, type StreetPropItem, barrierLayout } from "@seki/core";
- import { Simulation, W3_BARRIERS, WORLD_BARRIERS, WORLD_CHUNKS, WORLD_SCENERY, ground, groundY } from "../src";
- import { RETAINED_FACE, RETAINED_SIDE, barrierPieces, barrierPrism, distanceToBarrier } from "../src/content/lublin/barriers";
-+import { terraceY } from "../src/content/lublin/terrain";
- import { barrierBlocked, barrierFooting, barrierReads, groundReads, lineOverhang } from "../src/content/world-barriers";
- import type * as WorldBarriers from "../src/content/world-barriers";
- import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
-@@ -68,7 +69,8 @@ describe("the map's barriers in the game (ADR-0077 point 4)", () => {
-       const across = { x: Math.cos(item.yaw), z: -Math.sin(item.yaw) };
-       const stepped = b.kind === "retaining-wall" && nearBreakline(item.x, item.z);
-       const sides = (x: number, z: number) => Math.min(...[RETAINED_FACE, -RETAINED_FACE, 1, -1].map((d) => groundY(x + across.x * d, z + across.z * d)));
--      const ground = stepped ? sides(item.x, item.z) : groundY(item.x, item.z);
-+      // By a flight cut into a terrace a fence stands on the terrace (G-2278).
-+      const ground = stepped ? sides(item.x, item.z) : b.kind === "fence" || b.kind === "hedge" ? Math.max(groundY(item.x, item.z), terraceY(item.x, item.z)) : groundY(item.x, item.z);
-       // Holding a step, from the lowest of its ends and middle (G-975).
-       const levelled = stepped && b.rise === 0 ? Math.abs(item.y - Math.min(ground, sides(item.x - half.x, item.z - half.z), sides(item.x + half.x, item.z + half.z))) : Infinity;
-       expect(Math.min(Math.abs(item.y - ground), b.rise === 0 ? Math.abs(item.y - lowEnd) : Infinity, levelled), `${item.x},${item.z}`).toBeLessThan(0.05);
-diff --git a/packages/sim/test/fixtures/terrain-bake.ts b/packages/sim/test/fixtures/terrain-bake.ts
-index f21efb5ff..760a8ae88 100644
---- a/packages/sim/test/fixtures/terrain-bake.ts
-+++ b/packages/sim/test/fixtures/terrain-bake.ts
-@@ -4,6 +4,7 @@ import { CASTLE_CELL, CASTLE_RAMPS } from "../../src/content/lublin/castle-stair
- import { abutmentRamps, deckEndRamps, flightSegments, flightTopRamps, underDecks } from "../../src/content/lublin/abutments";
- import { DeckGround } from "../../src/content/lublin/decks";
- import { MAP_CHUNKS, rawHeight } from "../../src/content/lublin/map-chunks";
-+import { PADS } from "../../src/content/lublin/sites";
- import { stitchSeams } from "../../src/content/lublin/seams";
- import { type Ramp, fineUnder, flightGrid, flightRamps, stepRamps } from "../../src/content/lublin/shape";
- import { LEVEL, type StepBand, bandReach, crossFall, levelBands, stationsOf } from "../../src/content/lublin/step-bands";
-@@ -53,6 +54,10 @@ const ACROSS = 1;
- const WALKED: ReadonlySet<string> = new Set(["road", "sidewalk", "square", "cobble", "footway", "crossing"]);
- /** How far past a flight's end and off its side it is looked for (m). */
- const ROUND_CORNER = 0.4;
-+/** Ground a pad digs this much under the import's is a cellar's, not the slope a flight climbs (m). */
-+const DUG = 0.15;
-+/** Whether a building's or a yard's levelled ground (`PADS`) reaches (x, z), its cells of the import's 5 m too: a flight by the cellars under the Trybunał took their floor's slope for the Rynek's. */
-+const onPad = (x: number, z: number): boolean => PADS.some(({ rect: r, blend }) => x > r.minX - blend - 5 && x < r.maxX + blend + 5 && z > r.minZ - blend - 5 && z < r.maxZ + blend + 5);
- const walkedAt = (x: number, z: number): boolean =>
-   MAP_CHUNKS.some(({ bounds: b, ground }) => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ && ground.some((g) => WALKED.has(g.surface) && pointInRingEvenOdd(x, z, Array.from({ length: g.outline.length >> 1 }, (_, i) => ({ x: g.outline[2 * i]!, z: g.outline[2 * i + 1]! })))));
- 
-@@ -117,6 +122,7 @@ export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x
-   return [...rings].flatMap(([id, own]) => {
-     const [ax, az, bx, bz] = runs.get(id)! as readonly [number, number, number, number];
-     const [a, b] = [{ x: ax, z: az }, { x: bx, z: bz }];
-+    if ([a, b].some((p) => onPad(p.x, p.z) && rawHeight(p.x, p.z) - (height(p.x, p.z) ?? Infinity) > DUG)) return [];
-     if (own.some((r) => CASTLE_RAMPS.some((c) => pointInRingEvenOdd((c.a.x + c.b.x) / 2, (c.a.z + c.b.z) / 2, r)) || r.filter((p) => onDeck(p.x, p.z)).length * 2 > r.length)) return [];
-     return crossFall({ a, b, rings: own }, height) > LEVEL ? [{ a, b, ys: stationsOf(a, b, height, grounds.get(id)), rings: [...own, ...(outer.get(id) ?? [])], open: [openAt(a, b, own, grounds.get(id)?.level), openAt(b, a, own, grounds.get(id)?.level)] as const }] : [];
-   });
-diff --git a/packages/sim/test/step-bands.test.ts b/packages/sim/test/step-bands.test.ts
-index 4c58430c9..70066949f 100644
---- a/packages/sim/test/step-bands.test.ts
-+++ b/packages/sim/test/step-bands.test.ts
-@@ -66,7 +66,7 @@ describe("the ground level across a flight of steps (G-2278)", () => {
-   });
- 
-   it("is the lower of two flights' where they meet, so neither's treads are under it", () => {
--    const over: StepBand = { ...band, ys: band.ys.map((y) => y + 0.5) };
-+    const over: StepBand = { ...band, a: { x: 10, z: 20.5 }, b: { x: 16, z: 20.5 }, ys: band.ys.map((y) => y + 0.5) };
-     for (const bands of [[band, over], [over, band]]) expect(bandHeight(13, 19, 0, bands)).toBeCloseTo(slope(13, 20), 2);
-   });
- 
-diff --git a/packages/sim/test/tile-registry-readers.test.ts b/packages/sim/test/tile-registry-readers.test.ts
-index 0b639d0fc..c31dab242 100644
---- a/packages/sim/test/tile-registry-readers.test.ts
-+++ b/packages/sim/test/tile-registry-readers.test.ts
-@@ -1,5 +1,5 @@
- import { afterEach, describe, expect, it, vi } from "vitest";
--import { BARRIER_THICKNESS, type GroundPoint, LAMP_HOSTS, STANDING_LAMPS, type StreetPropItem, segmentDistance } from "@seki/core";
-+import { BARRIER_THICKNESS, type GroundPoint, LAMP_HOSTS, STANDING_LAMPS, type StreetPropItem, segmentDistance, lampPierHalf } from "@seki/core";
- import type * as Lublin from "../src/content/lublin";
- import type * as LampHosts from "../src/content/lamp-hosts";
- import type * as Places from "../src/content/lublin/places";
-@@ -64,7 +64,20 @@ const hostByScan = (item: StreetPropItem): GroundPoint | null => {
-       }
-     }
-   }
--  return best?.p ?? null;
-+  const at = best?.p;
-+  if (!at) return null;
-+  // By a wall's end no other wall goes on from, its pier's half in from it (G-2279).
-+  const walls = MAP_CHUNKS.flatMap((c) => c.barriers ?? []);
-+  for (const w of walls.filter(lampHostWall))
-+    for (const [k, m] of [[0, 2], [w.line.length - 2, w.line.length - 4]] as const) {
-+      const [x, z, nx, nz] = [w.line[k]!, w.line[k + 1]!, w.line[m]!, w.line[m + 1]!];
-+      const len = Math.hypot(nx - x, nz - z);
-+      const half = lampPierHalf(w.kind);
-+      const on = Math.hypot(at.x - x, at.z - z);
-+      const meets = walls.some((o) => LAMP_HOSTS.has(o.kind) && o.line.some((v, i) => i % 2 === 0 && (o !== w || i !== k) && Math.hypot(v - x, o.line[i + 1]! - z) < BARRIER_THICKNESS[w.kind] / 2));
-+      if (on < half && segmentDistance(at.x, at.z, x, z, nx, nz) < 1e-6 && !meets) return { x: expect.closeTo(x + ((nx - x) * half) / len, 6), z: expect.closeTo(z + ((nz - z) * half) / len, 6) };
-+    }
-+  return at;
- };
- 
- afterEach(() => {
+diff --git a/docs/mutacje/schody-zbocza.json b/docs/mutacje/schody-zbocza.json
+index 43b602017..b92725b83 100644
+--- a/docs/mutacje/schody-zbocza.json
++++ b/docs/mutacje/schody-zbocza.json
+@@ -1,15 +1,21 @@
+ {
+   "opis": "G-2277, G-2278, G-2279: mutacje równoważne przy schodach na zboczach i podłączenia, których nie widzi --auto-linie",
+-  "testy": ["packages/sim/test/step-landings.test.ts", "packages/sim/test/step-bands.test.ts", "packages/sim/test/castle-stairs.test.ts", "packages/engine/test/steps-run.test.ts", "packages/engine/test/terrain-fine.test.ts", "tools/osm-import/test/props-steps.test.ts", "tools/osm-import/test/labels.test.ts"],
++  "testy": ["packages/sim/test/lamp-hosts-ends.test.ts", "packages/sim/test/barriers-by-steps.test.ts", "packages/sim/test/flight-bends-walk.test.ts", "packages/sim/test/step-landings.test.ts", "packages/sim/test/step-bands.test.ts", "packages/sim/test/castle-stairs.test.ts", "packages/engine/test/steps-run.test.ts", "packages/engine/test/terrain-fine.test.ts", "tools/osm-import/test/props-steps.test.ts", "tools/osm-import/test/labels.test.ts"],
+   "mutacje": [
+     { "nazwa": "gęstsze czytanie pasa schodów (równoważna: tylko gęstość)", "plik": "tools/osm-import/src/props-steps.ts", "tekst": "const LANE_STEP = 0.25;", "zamiana": "const LANE_STEP = 0.125;", "oczekiwanie": "przechodzi" },
+     { "nazwa": "siatka bez linii załamań (równoważna: breakCells daje pusty zbiór)", "plik": "packages/sim/src/content/lublin/step-bands.ts", "tekst": "const broken = g.breaks ? breakCells(g) : undefined;", "zamiana": "const broken = breakCells(g);", "oczekiwanie": "przechodzi" },
+-    { "nazwa": "bieg opada do biegu za końcem", "plik": "packages/sim/src/content/lublin/step-bands.ts", "tekst": "if (d <= FLAT || (t >= 0 && t <= len)) under", "zamiana": "under", "oczekiwanie": "pada" },
++    { "nazwa": "bieg opada do biegu za końcem", "plik": "packages/sim/src/content/lublin/step-bands.ts", "tekst": "if (d <= FLAT || (t >= 0 && t <= len && !near", "zamiana": "if (true || (!near", "oczekiwanie": "pada" },
+     { "nazwa": "drobne komórki siatki 1,25 m pod kluczem 2,5 m", "plik": "packages/engine/src/renderer/mapcity/terrain-fine.ts", "tekst": "Math.floor((g.originX + col * g.cell) / cell + 1e-6)", "zamiana": "Math.round(g.originX / cell) + col", "oczekiwanie": "pada" },
+     { "nazwa": "odcinek krótszy od podestów nie jest podestem", "plik": "packages/sim/src/content/lublin/step-landings.ts", "tekst": "[at[i], at[i + 1]] = [y, y];", "zamiana": "void y;", "oczekiwanie": "pada" },
+     { "nazwa": "skarpa liczona i za jej zasięgiem (równoważna: waga 0)", "plik": "packages/sim/src/content/lublin/step-bands.ts", "tekst": "if (d <= FLAT || d >= END) continue;", "zamiana": "if (d <= FLAT) continue;", "oczekiwanie": "przechodzi" },
+-    { "nazwa": "grunt wznosi się bez granicy i u otwartego końca", "plik": "packages/sim/src/content/lublin/step-bands.ts", "tekst": "Math.min(onAxis(s, len, t), h + fill(s, len, t))", "zamiana": "onAxis(s, len, t)", "oczekiwanie": "pada" },
++    { "nazwa": "grunt wznosi się bez granicy i u otwartego końca", "plik": "packages/sim/src/content/lublin/step-bands.ts", "tekst": "Math.min(onAxis(s, len, held), h + fill(s, len, t))", "zamiana": "onAxis(s, len, held)", "oczekiwanie": "pada" },
+     { "nazwa": "schody zamkowe bez skarpy z boku", "plik": "packages/sim/src/content/lublin/castle-stairs.ts", "tekst": "yb: y(len - top), blend: BANK }", "zamiana": "yb: y(len - top), blend: 0 }", "oczekiwanie": "pada" },
+-    { "nazwa": "skarpa także za stopą i za szczytem schodów zamkowych", "plik": "packages/sim/src/content/lublin/castle-stairs.ts", "tekst": "i === STAIRS.length - FLIGHTS.length ? BANK : 0, i === 0 ? BANK : 0", "zamiana": "0, 0", "oczekiwanie": "pada" }
++    { "nazwa": "skarpa także za stopą i za szczytem schodów zamkowych", "plik": "packages/sim/src/content/lublin/castle-stairs.ts", "tekst": "i === STAIRS.length - FLIGHTS.length ? BANK : 0, i === 0 ? BANK : 0", "zamiana": "0, 0", "oczekiwanie": "pada" },
++    { "nazwa": "zakręt: bieg nie dziedziczy gruntu sąsiada", "plik": "packages/sim/src/content/lublin/step-bands.ts", "tekst": "(q === s ? more : more + besideBend(l, laidOf(q), x, z))", "zamiana": "more", "oczekiwanie": "pada" },
++    { "nazwa": "ostry zakręt: sąsiad liczy się i poza swoim pasem", "plik": "packages/sim/src/content/lublin/step-bands.ts", "tekst": "return back && off > q.half ? 0 :", "zamiana": "return", "oczekiwanie": "pada" },
++    { "nazwa": "grunt nad krawędzią tarasu bez łagodzenia", "plik": "packages/sim/src/content/lublin/step-bands.ts", "tekst": "if (to - from > 1e-6) soften(", "zamiana": "if (to - from > 1e6) soften(", "oczekiwanie": "pada" },
++    { "nazwa": "płot stoi w wykopie schodów", "plik": "packages/sim/src/content/world-barriers.ts", "tekst": "edge && nearBreakline(x, z), terraceY)", "zamiana": "edge && nearBreakline(x, z))", "oczekiwanie": "pada" },
++    { "nazwa": "latarnia na samym końcu muru", "plik": "packages/sim/src/content/lamp-hosts.ts", "tekst": "nearestOn(s, item.x, item.z, s.ends)", "zamiana": "nearestOn(s, item.x, item.z)", "oczekiwanie": "pada" },
++    { "nazwa": "drobne komórki zawsze w najmniejszych częściach", "plik": "packages/engine/src/renderer/mapcity/terrain-fine.ts", "tekst": "if (side % 2 === 1 || flat())", "zamiana": "if (side % 2 === 1)", "oczekiwanie": "pada" }
+   ]
+ }
+diff --git a/packages/app/public/map/2_-1.props.json b/packages/app/public/map/2_-1.props.json
+index d8d09e936..cd1e420c7 100644
+--- a/packages/app/public/map/2_-1.props.json
++++ b/packages/app/public/map/2_-1.props.json
+@@ -831,7 +831,7 @@
+ 654.5,1.1,-120.5,-2,64379,
+ 759.5,-19.76,-211.5,-0.36,64008,
+ 643.5,1.36,-119.5,0.64,61630,
+-623.5,-6.4,-225.5,0.65,61557,
++623.5,-6.43,-225.5,0.65,61557,
+ 715.5,-10.62,-184.5,-0.1,61590,
+ 648.5,1.28,-120.5,3.08,61624,
+ 682.5,-5.05,-186.5,2.31,61594,
+diff --git a/packages/app/public/map/2_0.props.json b/packages/app/public/map/2_0.props.json
+index 90b8fafaf..f579bbab5 100644
+--- a/packages/app/public/map/2_0.props.json
++++ b/packages/app/public/map/2_0.props.json
+@@ -281,7 +281,7 @@
+ 563,-9.09,115.3,1.06,60600,
+ 562,-7.74,109.5,-2.27,61003,
+ 560.7,-6.75,104.1,-2.62,61406,
+-563.8,-5.35,102.9,2.04,61809,
++563.8,-5.73,102.9,2.04,61809,
+ 564.8,-6.04,108.8,-2.08,58988,
+ 565.5,-7.81,114.4,0.65,59391,
+ 566.6,-10.09,120.3,-1.03,8933,
+diff --git a/packages/app/public/map/index.json b/packages/app/public/map/index.json
+index 920113961..736e48e63 100644
+--- a/packages/app/public/map/index.json
++++ b/packages/app/public/map/index.json
+@@ -6,8 +6,8 @@
+ {"id":"-1_0","chunks":[{"id":"krakowskie-0-1","bounds":{"minX":-200,"maxX":20,"minZ":-20,"maxZ":160},"order":3}],"layers":{"chunks":{"sha256":"33036bf239c25b06d56be427c927559f05ddafb87be5b80eebd0d2c9e252486f","bytes":113601},"props":{"sha256":"0bb175034d353332ca0049e61c8dd4c67a8893d13749e6f40cce17e9046f621a","bytes":23659},"map":{"sha256":"d2ec7846e79680f3b418b40a12af62935384e7f8a8c55c905f3f5d188c43e526","bytes":73913},"traffic":{"sha256":"818def0692e898af5bc53d47fdc8f4e189326f0f51d7e36c81cbefa0f93bb8ee","bytes":26068}}},
+ {"id":"0_0","chunks":[{"id":"krakowskie-1-1","bounds":{"minX":20,"maxX":240,"minZ":-20,"maxZ":160},"order":4}],"layers":{"chunks":{"sha256":"93fd21951d8a5d985d77b8d4df7f0ead12430be114123a0d46b2acf47cdf5a56","bytes":116305},"props":{"sha256":"1dc605d39a172860bd45dea4c1dadd4f0413a736f85a3d03ede8fd312a680144","bytes":19093},"map":{"sha256":"24d6164456436e3e9b2c212f524938ba2c52d91bfbfcf2090e52a6ed0d47ba0c","bytes":78958},"traffic":{"sha256":"966de132c3bb44f6264c14beeddca14121d5427b3a36d6149c40467b11a98ca4","bytes":28409}}},
+ {"id":"1_0","chunks":[{"id":"krakowskie-2-1","bounds":{"minX":240,"maxX":460,"minZ":-20,"maxZ":160},"order":5}],"layers":{"chunks":{"sha256":"c42a816cc52f09f471da21302dbeb4075fd1d51c3a69682156f6eaa679f07f57","bytes":113427},"props":{"sha256":"73b750fbc14723b3edc27d4f79f42e2167264f58768083be7f470f3e06f34197","bytes":11406},"map":{"sha256":"d848b9ca44a54e562429eba9be3da82adb57f8e74206e1abfb2bb85d20808930","bytes":60493},"traffic":{"sha256":"2e6c2aed6591dd46febf4c8410ef78cf36bad7b4c00fed4e44b76934c8124cea","bytes":19644}}},
+-{"id":"2_-1","chunks":[{"id":"stare-miasto-0-0","bounds":{"minX":460,"maxX":610,"minZ":-240,"maxZ":-40},"order":6},{"id":"stare-miasto-1-0","bounds":{"minX":610,"maxX":760,"minZ":-240,"maxZ":-40},"order":7}],"layers":{"chunks":{"sha256":"904760bbbd0c4ec6b4ed5d6f39f9552ec373dd653b244e5aa12b9c202d51b1db","bytes":190679},"props":{"sha256":"ec91e3565c9305d6828a0d4a2aa27d8e5ecf02b0bde98e5b264cd45e7831ab0a","bytes":23297},"map":{"sha256":"448c7ce6521d3d6b97e8180a519c70d17c5ead1165d401d0cf7afb5135b2cec3","bytes":106098},"traffic":{"sha256":"7a126fd93050ff49def712b34143aa47dde2e0ccff8a53551a5159a15945751e","bytes":28094}}},
+-{"id":"2_0","chunks":[{"id":"stare-miasto-0-1","bounds":{"minX":460,"maxX":610,"minZ":-40,"maxZ":160},"order":8},{"id":"stare-miasto-1-1","bounds":{"minX":610,"maxX":760,"minZ":-40,"maxZ":160},"order":9}],"layers":{"chunks":{"sha256":"0657c3553c96bd5ad1c6fc1730540391fecd02f66d7c70f6e52ca0a50ad28f32","bytes":192923},"props":{"sha256":"e0498b5d05bf0ef46e79712bf620c9b5dfe3ec5a4be03698633e509a736723c5","bytes":22307},"map":{"sha256":"9dcbfd47176d44cd2c145730169c8f2c86f502b10090befda1d6cab0c8111a30","bytes":85000},"traffic":{"sha256":"dd1aaf429b6c6cdd320256b02fc206f2adb8f2d6effd56e1d2256b5c3289ef56","bytes":33116}}},
++{"id":"2_-1","chunks":[{"id":"stare-miasto-0-0","bounds":{"minX":460,"maxX":610,"minZ":-240,"maxZ":-40},"order":6},{"id":"stare-miasto-1-0","bounds":{"minX":610,"maxX":760,"minZ":-240,"maxZ":-40},"order":7}],"layers":{"chunks":{"sha256":"904760bbbd0c4ec6b4ed5d6f39f9552ec373dd653b244e5aa12b9c202d51b1db","bytes":190679},"props":{"sha256":"4863fbe5e1855d97d6c0c60fa0970383a8d1933d63dcb3d1e60418f7aee49080","bytes":23298},"map":{"sha256":"448c7ce6521d3d6b97e8180a519c70d17c5ead1165d401d0cf7afb5135b2cec3","bytes":106098},"traffic":{"sha256":"7a126fd93050ff49def712b34143aa47dde2e0ccff8a53551a5159a15945751e","bytes":28094}}},
++{"id":"2_0","chunks":[{"id":"stare-miasto-0-1","bounds":{"minX":460,"maxX":610,"minZ":-40,"maxZ":160},"order":8},{"id":"stare-miasto-1-1","bounds":{"minX":610,"maxX":760,"minZ":-40,"maxZ":160},"order":9}],"layers":{"chunks":{"sha256":"0657c3553c96bd5ad1c6fc1730540391fecd02f66d7c70f6e52ca0a50ad28f32","bytes":192923},"props":{"sha256":"914379260dec69013b5f86a208fe6d79f417e8616ab4ca8ec43be2bca5f29293","bytes":22307},"map":{"sha256":"9dcbfd47176d44cd2c145730169c8f2c86f502b10090befda1d6cab0c8111a30","bytes":85000},"traffic":{"sha256":"dd1aaf429b6c6cdd320256b02fc206f2adb8f2d6effd56e1d2256b5c3289ef56","bytes":33116}}},
+ {"id":"2_1","chunks":[{"id":"podzamcze-0-0","bounds":{"minX":520,"maxX":720,"minZ":160,"maxZ":370},"order":10},{"id":"podzamcze-0-1","bounds":{"minX":520,"maxX":720,"minZ":370,"maxZ":580},"order":13}],"layers":{"chunks":{"sha256":"199428cd3bbfe770ad081e955994dfacc8bf4b904abc68d174e035bb2bffc858","bytes":266607},"props":{"sha256":"42624123f0e963d485c21658cb2a961cbad28405cf7c9b5927611a584e43d148","bytes":30873},"map":{"sha256":"4b182b77f497eac1e2381e6b0d03a7a66a742df8dbf728e7ccb1af00dfa3a916","bytes":188047},"traffic":{"sha256":"76a19c12dc1a1103d36a28e5ec64cb9507ce99ee1f46b97537639baf288571b8","bytes":93271}}},
+ {"id":"3_1","chunks":[{"id":"podzamcze-1-0","bounds":{"minX":720,"maxX":920,"minZ":160,"maxZ":370},"order":11},{"id":"podzamcze-2-0","bounds":{"minX":920,"maxX":1120,"minZ":160,"maxZ":370},"order":12},{"id":"podzamcze-1-1","bounds":{"minX":720,"maxX":920,"minZ":370,"maxZ":580},"order":14},{"id":"podzamcze-2-1","bounds":{"minX":920,"maxX":1120,"minZ":370,"maxZ":580},"order":15}],"layers":{"chunks":{"sha256":"79525af750d6066711cbe9f9c05abc1e715c9d71a94e13cf3fd35a612679b4a2","bytes":532866},"props":{"sha256":"badff27420bf853e8ae3e9bd2f68332b01b824d630576d03cb372e7599ec3c63","bytes":49571},"map":{"sha256":"029b9ae213dc169d57515655e016f573785230ed039338b360363525f7399e7c","bytes":297229},"traffic":{"sha256":"2171e125cc1ac527463d320f309eb4afcd53e82866ad93ad7953f2a8c49831e4","bytes":90632}}},
+ {"id":"2_2","chunks":[{"id":"podzamcze-0-2","bounds":{"minX":520,"maxX":720,"minZ":580,"maxZ":790},"order":16}],"layers":{"chunks":{"sha256":"bc33baf63ab9495a31d3383d60e0af31f27a75405f37d3da4a3681421d46331a","bytes":130124},"props":{"sha256":"ef475aa267351fdacc18cff28a8e7d9dff21ef1a7789e2655435f469a884f6cc","bytes":13107},"map":{"sha256":"0b383f1af397943140f9dbbe63303e62a779b7c8f2f39341f9e0808ef476f8a3","bytes":67828},"traffic":{"sha256":"d158bdda8df10f8664fdad8ee1a2ad5b2258e5df8903ce4d254bbb9be700a6e0","bytes":10192}}},
