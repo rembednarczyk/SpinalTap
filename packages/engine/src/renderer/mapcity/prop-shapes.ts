@@ -75,7 +75,7 @@ export const leafyAt = (x: number, z: number): boolean => LEAFY_AT.some(([a, b])
 
 /**
  * The styles of our generator's trees (`tree-grown.ts`, the user's order of 31.12): from here on, one a tree of the species. In the full
- * look they stand wherever a leafy tree does; the original smooth ones keep their third. Which one, the place's hash says.
+ * look every tree is one of them, the original smooth third too (the user, 31.12). Which one, the place's hash says.
  */
 export const GROWN_STYLE = 3;
 export const grownStyleAt = (x: number, z: number): number => {

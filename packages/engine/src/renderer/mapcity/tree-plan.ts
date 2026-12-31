@@ -151,6 +151,9 @@ export const shaped = (density: LeafDensity, species: number): LeafDensity => ({
 /** A quarter of the leaves, twice the size: some 30% of a leafy tree's triangles. */
 export const MID_LEAVES: LeafDensity = { perCluster: Math.round(PER_CLUSTER / 4), leaf: LEAF * 2 };
 
+/** The generator's trees from where a leaf is a few pixels: one big card to a clump, over dark lumps inside (`farGrownTree`). */
+export const FAR_LEAVES: LeafDensity = { perCluster: 1, leaf: LEAF * 4, lit: true };
+
 /** The leaves: a cluster on every tip and on every fill point, each leaf kept inside the crown. */
 const foliage = (sink: MeshSink, crowns: readonly Crown[], centres: readonly Vec[], density: LeafDensity): void => {
   const base = crowns.map((c) => paint(c[6]));
