@@ -52,7 +52,7 @@ const CUT_BEFORE: Readonly<Record<string, string>> = {
   // breaklines under the walls by Królewska; no shaft in it, still no cut, its own triangles; the
   // cells the lines cross cut at the walls' faces (G-971). The cathedral's portal steps laid on the
   // 1.25 m grid itself, not on 2.5 m refined after (G-1544): still no cut, their ramp's points.
-  "stare-miasto-0-0": "0 316b19d0",
+  "stare-miasto-0-0": "0 e557ed61",
   "krakowskie-0-0": "0 0825c6ea",
   // The same cuts; the paving's colour from the orthophoto (G-721, after the curator's review).
   square: "13 c2c46b0d",
