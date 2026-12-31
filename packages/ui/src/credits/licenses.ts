@@ -4,9 +4,7 @@ import type { MessageKey } from "../i18n/en";
  * The closed list of licences a file of the game may ship under (ADR-0063, change of 15.11): CC0,
  * CC BY 4.0, CC BY-SA 4.0 for models (change of 4.12), the non-commercial CC BY-NC 4.0 and CC BY-NC-SA 4.0, a VRoid Hub model whose author's
  * terms allow non-commercial use and redistribution, and the game's own work. CC BY 3.0 only for
- * the icons of game-icons.net (ADR-0073); "VRoid Hub License 1.0" for the VRoid Project samples;
- * the terms of Free Tree for the shapes of the trees (ADR-0143 P3g, the user's order of 31.12): its
- * exported models may be used and changed in games, also commercial ones.
+ * the icons of game-icons.net (ADR-0073); "VRoid Hub License 1.0" for the VRoid Project samples.
  */
 export type CreditLicense =
   | "CC0-1.0"
@@ -17,7 +15,6 @@ export type CreditLicense =
   | "CC-BY-NC-SA-4.0"
   | "VRoid-Hub-1.0"
   | "VRoid-Hub-NC"
-  | "Free-Tree"
   | "own";
 
 /**
@@ -40,7 +37,6 @@ export const LICENSES: Readonly<Record<CreditLicense, LicenseInfo>> = {
   // Written in each model's VRM metadata (packages/app/public/models/README.md).
   "VRoid-Hub-1.0": { name: "VRoid Hub License 1.0" },
   "VRoid-Hub-NC": { key: "credits.license.vroidNc" },
-  "Free-Tree": { name: "Free Tree Terms of Use", url: "https://freetreemodels.com/" },
   own: { key: "credits.license.own" },
 };
 

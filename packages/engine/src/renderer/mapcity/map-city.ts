@@ -116,7 +116,7 @@ export class MapCity {
     const holo = deps.faraHolo ?? new FaraHoloState();
     this.faraHolo = holo;
     this.builder = new CellBuilder({ ...deps, lite: deps.quality === "low", entries: this.entries, signs: this.look.signs, water: this.look.water, siteTexts: () => texts.texts, fara: () => holo, allowsName: (n) => this.names.allows(n) });
-    this.furniture = new MapFurniture({ scene: deps.scene, materials: deps.materials, quality: deps.quality, ground: this.entries.poolGround, drawnGround: this.entries.drawnGround });
+    this.furniture = new MapFurniture({ scene: deps.scene, materials: deps.materials, quality: deps.quality, ground: this.entries.poolGround });
     this.lamps = new SceneLamps(deps.materials);
     this.lod = MAP_LOD[deps.quality];
     this.queue = new CellQueue({ cells: this.cells, builder: this.builder, names: this.names, now: deps.now ?? (() => performance.now()) });

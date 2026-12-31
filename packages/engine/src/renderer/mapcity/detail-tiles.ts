@@ -1,14 +1,11 @@
 import type { Mesh } from "../../babylon";
 import type { RenderQuality } from "../../npr/quality";
-import { barrierLayout } from "@seki/core";
-import { type MeshSink, MeshSink as Sink } from "../mesh-sink";
-import { barrierModel } from "./barrier-models";
-import { type DrawnGround, bakeLitter, coarseShrub, dropsLeaves } from "./plants-grown";
+import type { MeshSink } from "../mesh-sink";
 import type { WorldProp } from "./prop-batch";
 import { tree } from "./prop-green";
 import { chainModel, farModel, nearModel } from "./prop-models";
 import type { BakePart, Placement } from "./sliced-bake";
-import { grownOf } from "./prop-shapes";
+import { LEAFY_STYLE, treeStyleOf } from "./prop-shapes";
 import { MID_LEAVES } from "./tree-plan";
 
 /**
@@ -21,7 +18,6 @@ import { MID_LEAVES } from "./tree-plan";
  * is within `DETAIL_REACH` of its centre, else coarser: the trees with fewer, bigger leaves (the
  * crowns keep their outline and colour, leaf cards merged as in SpeedTree's LODs; species and style
  * stay), the bollards as on the phones (a coarser post, the chain two crossed strips).
- * The generator's shrubs and hedges (ADR-0143 P3g) go to a core with a few big leaves; the leaves under the trees go.
  *
  * Both levels of every tile are baked into the block's one mesh, and the level is picked by the
  * index buffer (as terrain LODs switch index buffers over shared vertices): the block's triangles
@@ -37,47 +33,21 @@ export const DETAIL_REACH = 110;
 const HYSTERESIS = 10;
 
 /** A near block's piece baked in a detail tile. */
-export const inDetailTile = (p: WorldProp, quality: RenderQuality): boolean => p.prop === "tree" || (quality !== "low" && (p.prop === "bollard" || isGrownGreen(p)));
-/** The generator's shrubs and hedges (`plants-grown.ts`): two thousand triangles a shrub and five hundred a metre of hedge. */
-const isGrownGreen = (p: WorldProp): boolean => p.shape > 0 && (p.prop === "shrubs" || (p.prop === "barrier" && barrierLayout(p.variant ?? 0).kind === "hedge"));
-/** A model built once, when it is first asked for: of a piece of its own size or place, held no longer than the bake. */
-const once = (build: () => MeshSink): (() => MeshSink) => {
-  let m: MeshSink | undefined;
-  return () => (m ??= build());
-};
-const coarseShrubs = new Map<number, MeshSink>();
-const coarseShrubOf = (which: number): MeshSink => {
-  let m = coarseShrubs.get(which);
-  if (!m) coarseShrubs.set(which, (m = coarseShrub(which)));
-  return m;
-};
-/** Nowhere: where a model stands that is laid in the world as it is. */
-const WORLD: WorldProp = { prop: "tree", x: 0, y: 0, z: 0, yaw: 0, shape: 0, scale: 1 };
+export const inDetailTile = (p: WorldProp, quality: RenderQuality): boolean => p.prop === "tree" || (quality !== "low" && p.prop === "bollard");
 
 const mids = new Map<number, MeshSink>();
 /** The tree of `shape` at the tiles' coarser detail (the game's original trees are cheap as they are). */
 export const midTree = (shape: number): MeshSink => {
   let m = mids.get(shape);
-  if (!m) mids.set(shape, (m = tree(shape, grownOf(shape) !== null ? { ...MID_LEAVES, lit: true } : MID_LEAVES)));
+  if (!m) mids.set(shape, (m = tree(shape, treeStyleOf(shape) === LEAFY_STYLE ? { ...MID_LEAVES, lit: true } : MID_LEAVES)));
   return m;
 };
 
 /** A piece's models in full (`coarse` false) or at the tiles' coarser detail. */
-const tilePiece = (p: WorldProp, quality: RenderQuality, coarse: boolean, ground?: DrawnGround): Placement[] => {
-  if (p.prop === "barrier") return [{ model: once(() => barrierModel(p.variant ?? 0, quality, true, coarse)), at: { ...p, scale: 1 } }];
-  if (p.prop === "shrubs") return [{ model: () => (coarse ? coarseShrubOf(p.shape - 1) : nearModel(p.prop, p.shape, quality)), at: p }];
-  if (p.prop === "tree") {
-    const tree = { model: () => (coarse ? (quality === "low" ? farModel("tree", p.shape)! : midTree(p.shape)) : nearModel(p.prop, p.shape, quality)), at: p };
-    // The leaves under it close by only: past the tile's reach they are specks.
-    return ground && !coarse && quality !== "low" && dropsLeaves(p) ? [tree, { model: once(() => litterOf(p, ground)), at: WORLD }] : [tree];
-  }
+const tilePiece = (p: WorldProp, quality: RenderQuality, coarse: boolean): Placement[] => {
+  if (p.prop === "tree") return [{ model: () => (coarse ? (quality === "low" ? farModel("tree", p.shape)! : midTree(p.shape)) : nearModel(p.prop, p.shape, quality)), at: p }];
   const q = coarse ? "low" : quality;
   return [{ model: () => nearModel(p.prop, p.shape, q), at: p }, ...(p.chains ?? []).map((c) => ({ model: () => chainModel(c.end, q), at: { ...p, yaw: c.yaw } }))];
-};
-const litterOf = (p: WorldProp, ground: DrawnGround): MeshSink => {
-  const sink = new Sink();
-  bakeLitter(sink, p, ground);
-  return sink;
 };
 
 /** A tile of a block's mesh: its centre and its full and coarse ranges of the baked indices. */
@@ -97,7 +67,7 @@ export class TileLayout {
   readonly parts: BakePart[] = [];
   private readonly groups: { readonly x: number; readonly z: number; readonly full: readonly Placement[]; readonly coarse: readonly Placement[] }[] = [];
 
-  constructor(pieces: readonly WorldProp[], quality: RenderQuality, ground?: DrawnGround) {
+  constructor(pieces: readonly WorldProp[], quality: RenderQuality) {
     const groups = new Map<string, WorldProp[]>();
     for (const p of pieces) {
       if (!inDetailTile(p, quality)) continue;
@@ -107,7 +77,7 @@ export class TileLayout {
     for (const key of [...groups.keys()].sort()) {
       const list = groups.get(key)!;
       const [tx, tz] = key.split("_").map(Number) as [number, number];
-      const at = (coarse: boolean) => list.flatMap((p) => tilePiece(p, quality, coarse, ground));
+      const at = (coarse: boolean) => list.flatMap((p) => tilePiece(p, quality, coarse));
       const group = { x: (tx + 0.5) * DETAIL_TILE, z: (tz + 0.5) * DETAIL_TILE, full: at(false), coarse: at(true) };
       this.groups.push(group);
       this.placements.push(...group.full, ...group.coarse);
