@@ -13,6 +13,7 @@ import { cellKey } from "./map-index";
 import { type WorldProp, toWorld } from "./prop-batch";
 import { type PropBakeDeps, type PropBlock, buildFar, continueNear, newBlock } from "./prop-block";
 import { standingObstacles } from "./prop-obstacles";
+import type { DrawnGround } from "./plants-grown";
 import { PropPoles } from "./prop-poles";
 import { PROP_BLOCK, PROP_LOD, type PropLod, blockBand } from "./prop-shapes";
 import { type Box2, distanceToBox } from "./polygon";
@@ -31,6 +32,8 @@ export interface StreetPropsDeps {
   readonly furniture?: FixedFurniture;
   /** The drawn ground the lamps' pools lie on (G-2101); without it they are level. */
   readonly ground?: PoolGround;
+  /** The drawn ground with its pavements, for the fallen leaves (`plants-grown.ts`). */
+  readonly drawnGround?: DrawnGround;
 }
 
 export interface StreetPropsStats {
@@ -112,7 +115,7 @@ export class StreetProps {
     this.despawn(id);
     const keys = new Set<string>();
     const byBlock = new Map<string, WorldProp[]>();
-    for (const w of toWorld(items, at)) {
+    for (const w of toWorld(items, at, this.deps.materials.cityLook.dusk && this.deps.materials.cityLook.neons)) {
       const p = isPoleLamp(w) ? { ...w, pole: true } : w;
       // The map's barriers (ADR-0077) go with the furniture's blocks. The scenery comes in rings, in the
       // order the player travels (ADR-0115), so which blocks hold furniture is the city's, read per chunk:

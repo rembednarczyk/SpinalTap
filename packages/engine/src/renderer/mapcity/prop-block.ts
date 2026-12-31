@@ -22,11 +22,13 @@ import { cellBounds } from "./map-index";
 import { type WorldProp, bake } from "./prop-batch";
 import { chainModel, farModel, nearModel } from "./prop-models";
 import type { PropPoles } from "./prop-poles";
+import type { DrawnGround } from "./plants-grown";
 import { type BlockBand, PROP_BLOCK } from "./prop-shapes";
 import type { Box2 } from "./polygon";
 import { bakeDogs, clearOf, gateDogsIn, stallDog } from "./robodogs";
 import { type BakePart, SlicedBake, packedToMesh } from "./sliced-bake";
 import { bakeRack, bakeStreetModel } from "./street-models";
+import { bakeLitter, dropsLeaves } from "./plants-grown";
 import { bakePoles } from "./utility-poles";
 import { TileLayout, TileLod, inDetailTile } from "./detail-tiles";
 
@@ -59,10 +61,12 @@ export interface PropBakeDeps {
   readonly materials: ToonMaterials;
   readonly quality: RenderQuality;
   readonly poles: PropPoles;
+  /** The drawn ground, which the fallen leaves lie on; without it there are none. */
+  readonly drawnGround?: DrawnGround;
 }
 
 /** What a block's detailed pieces need; the scan bakes them without the materials. */
-type NearBakeDeps = Pick<PropBakeDeps, "quality" | "poles"> & Partial<Pick<PropBakeDeps, "materials">>;
+type NearBakeDeps = Pick<PropBakeDeps, "quality" | "poles"> & Partial<Pick<PropBakeDeps, "materials" | "drawnGround">>;
 
 /** A new empty block at a key of the `PROP_BLOCK` grid, dirty until its first flush. */
 export const newBlock = (key: string): PropBlock => ({
@@ -160,6 +164,9 @@ const nearSteps = (deps: NearBakeDeps, block: Pick<PropBlock, "pieces" | "bounds
   // The trees and bollards after them, in tiles of two levels of detail when drawn (`detail-tiles.ts`).
   const own = tiled ? pieces.filter((p) => !inDetailTile(p, deps.quality)) : pieces;
   const steps: BakePart[] = own.filter((p) => !poles.isPole(p)).map((p) => (sink) => bakePiece(deps, sink, p));
+  const ground = deps.drawnGround;
+  // In tiles the leaves lie with their trees.
+  if (ground && !tiled && deps.quality !== "low") steps.push(...pieces.filter(dropsLeaves).map((p) => (sink: MeshSink) => bakeLitter(sink, p, ground)));
   const { pole, props } = poles;
   if (pole && props) steps.push((sink) => bakePoles(sink, props, pole, pieces.filter((p) => poles.isPole(p))));
   steps.push((sink) => bakeBlockDogs(deps, sink, block, pieces));
@@ -204,7 +211,7 @@ export const continueNear = (deps: PropBakeDeps, block: PropBlock, stop: () => b
 
 /** A block's bake: its own pieces, then its trees and bollards in full and coarse per tile (`detail-tiles.ts`). */
 const newJob = (deps: PropBakeDeps, block: PropBlock): SlicedBake => {
-  const layout = (block.layout = new TileLayout(sortedPieces(block), deps.quality));
+  const layout = (block.layout = new TileLayout(sortedPieces(block), deps.quality, deps.drawnGround));
   return new SlicedBake([...nearSteps(deps, block, true), ...layout.parts], layout.placements);
 };
 

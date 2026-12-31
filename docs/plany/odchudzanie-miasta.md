@@ -168,6 +168,14 @@ Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
 - Uwaga: przy mniejszej stercie pełne odśmiecanie zdarza się też na postoju (raz na 20 s, przedtem wcale), za to jest krótsze.
 - Zostaje: kilka nowych postaci w jednej klatce (najdłuższa z pozostałych), meble ulic w buforach (381 MB, `SlicedBake`), światło neonów w marszu (`splat`, 15% przydziałów). Potem pomiar na telefonie.
 
+## Do ujęcia po nowych oknach (#2236, 31.12)
+- **Koszt:** klatka na maszynie bez karty dłuższa o 6,3–12,5% na `low` i o 5,7% na `high` w kadrze `prog`, z `look=full,elewacje`. Próbek tekstur tyle samo; operacji na piksel frontu więcej o 2,8% na parterze i 3,6% na piętrach, co tłumaczy ok. 3–4 punkty.
+- **Pierwszy krok:** los zapalonych okien (`LIT_HOMES_GLSL`), szare szkło i szprosy w `facadeGlass` liczyć tylko dla pikseli wewnątrz okna. Drugi, mniejszy: los witryny raz na piksel zamiast do 5 razy (72 z 15 944 instrukcji).
+- **Bez `look`:** dwa nowe wpisy `LIGHTS` przenieść pod `NEON` albo `WORN`; dziś to 4 instrukcje.
+- **Test przyjęcia:** 0 różnych pikseli na migawce `nadbudowy-2077` i sześciu kadrach wzorcowej ulicy, mniej operacji na piksel piętra.
+- **Trójkąty telefonu:** po #2231 i #2236 z limitu 1,47 mln zostaje najwyżej kilka tysięcy (suma z obu pomiarów 1,465 mln, do potwierdzenia). Etap, który dokłada bryły przy klinice albo na Rynku, najpierw ujmuje gdzie indziej.
+- **Testy do dopisania przy F2:** szarość SIECI tylko w dzień (`shop-fronts.ts`), filarek bez świecenia (`toon-rooms.ts`, `facadeGlow`), kierunek światła frontu na bruku (`neon-sources.ts`), szprosy na bramie z daleka, wnęka zamkniętej bramy.
+
 ## Telefon
 Przed i po: `?quality=high&crowd=off&koszt=miasto`, Chrome, telefon chłodny, bez ładowarki i dotykania. Po etapach 2 i 5 także `cieplo`.
 

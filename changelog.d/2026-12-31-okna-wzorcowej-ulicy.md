@@ -1,0 +1,1 @@
+Pod ?look=full,elewacje na ulicy od kliniki do Neon Koi świeci nocą więcej okien, za drzwiami sklepów widać wnętrze (także na telefonie), a trzy drzewa mają prawdziwe liście; w całym mieście zgaszone szyby są szare w stalowych ramach (ADR-0143).

@@ -1,5 +1,6 @@
 import { STANDING_LAMPS, type StreetPropKind, TREE_SPECIES, barrierVariant, siteCraneVariant, siteFenceVariant, siteScaffoldVariant, grateVariant, graffitiVariant, plateVariant, stickerVariant } from "@seki/core";
 import type { RenderQuality } from "../../npr/quality";
+import { GROWN_LEAVES, PHONE_LEAVES, THICK_LEAVES, shaped } from "./tree-plan";
 import { MeshSink } from "../mesh-sink";
 import { decalModel } from "./decal-models";
 import { busShelter, busStop, cafeGarden, farMonument, fountainJets, kiosk, marketStall, monument, ticketMachine, vendingMachine } from "./prop-civic";
@@ -7,6 +8,7 @@ import { atm, bikeRackWithBikes, container, foodCart, hydrant } from "./prop-e2"
 import { farTree, hangingBasket, planter, shrubs, tree } from "./prop-green";
 import { doorOfShape } from "./prop-door";
 import { barrierModel } from "./barrier-models";
+import { grownShrub } from "./plants-grown";
 import { siteModel } from "./construction";
 import { figureStandIn } from "./figure-models";
 import { clutterStandIn } from "./clutter-stand-in";
@@ -14,7 +16,7 @@ import { foodStall, marketGoods } from "./prop-market";
 import { glow, paint, v3 } from "./prop-kit";
 import { type PropLight, type PropModel, floodlight, lampCandelabra, lampModernPole, lampPark, lampPastoral, lampRoad, lampWallLantern } from "./prop-lamps";
 import { onWall } from "./prop-lamp-mount";
-import { MONUMENT_SHAPE, PROP_SHAPES, treeSpeciesOf } from "./prop-shapes";
+import { LEAFY_STYLE, MONUMENT_SHAPE, PROP_SHAPES, grownOf, treeSpeciesOf, treeStyleOf } from "./prop-shapes";
 import { GOAT_PHONE, koziolek } from "./koziolek";
 import { aFrameSign, advertisingColumn, bench, bikeStation, bollard, bollardChain, bollardChainLow, bollardLow, cctv, flagpole, graniteBlock, manhole, streetCabinet, streetPlate, trafficSignal, trolleyPole, wasteBin } from "./prop-street";
 
@@ -68,7 +70,7 @@ const MODELS: Readonly<Record<StreetPropKind, (shape: number) => PropModel>> = {
   "market-goods": (s) => plain(marketGoods(s)),
   "food-stall": () => plain(foodStall()),
   // ADR-0058 stage 6: the decals; the city builds each from its variant (`decal-models.ts`), these are their layout 0.
-  graffiti: () => plain(decalModel("graffiti", graffitiVariant({ design: 0, width: 1.6, lift: 0.3 }))!),
+  graffiti: () => plain(decalModel("graffiti", graffitiVariant({ design: 0, width: 1.6, height: 0.8, lift: 0.3 }))!),
   "house-plate": () => plain(decalModel("house-plate", plateVariant({ number: 12, letter: 1, lift: 2.2 }))!),
   sticker: () => plain(decalModel("sticker", stickerVariant({ design: 0, host: 0, face: 0, lift: 1.5 }))!),
   "drain-grate": () => plain(decalModel("drain-grate", grateVariant({ casting: 0, slopeX: 0, slopeZ: 0 }))!),
@@ -138,6 +140,24 @@ const phoneTree = (shape: number): MeshSink => {
   return m;
 };
 
+const grown = new Map<string, MeshSink>();
+/** The generator's plants of the full look, past their kinds' `PROP_SHAPES` (`toWorld`): its trees, their leaves lit by the street, and its shrubs. */
+const grownModel = (kind: "tree" | "shrubs", shape: number): MeshSink => {
+  const key = `${kind}:${shape}`;
+  let m = grown.get(key);
+  if (!m) grown.set(key, (m = kind === "tree" ? tree(shape, shaped(GROWN_LEAVES, treeSpeciesOf(shape))) : grownShrub(shape - 1)));
+  return m;
+};
+
+const ownTrees = new Map<string, MeshSink>();
+/** The full look's own trees by the clinic (`LEAFY_STYLE`), in leaves on the phones too: half as many triangles there, three to five thousand a tree. */
+const ownTree = (shape: number, quality: RenderQuality): MeshSink => {
+  const key = `${shape}:${quality === "low"}`;
+  let m = ownTrees.get(key);
+  if (!m) ownTrees.set(key, (m = tree(shape, shaped(quality === "low" ? PHONE_LEAVES : THICK_LEAVES, treeSpeciesOf(shape)))));
+  return m;
+};
+
 /**
  * The mesh a near block bakes for a piece: its detailed model, but for the phones' bollards
  * (quality `low`), which take the post of about a hundred vertices (`bollardLow`), and their
@@ -145,7 +165,10 @@ const phoneTree = (shape: number): MeshSink => {
  */
 export const nearModel = (kind: StreetPropKind, shape: number, quality: RenderQuality): MeshSink => {
   if (kind === "bollard" && quality === "low") return (lowBollard ??= bollardLow());
+  if (kind === "tree" && treeStyleOf(shape) === LEAFY_STYLE) return ownTree(shape, quality);
   if (kind === "tree" && quality === "low") return phoneTree(shape);
+  // The phones keep the shrubs' three blobs too.
+  if ((kind === "tree" && grownOf(shape) !== null) || (kind === "shrubs" && shape > 0 && quality !== "low")) return grownModel(kind, shape);
   // The Koziołek in its coarse sweep on phones (LOD by quality, as the trees).
   if ((kind === "monument" || kind === "artwork") && shape === MONUMENT_SHAPE.koziolek && quality === "low") return (phoneGoat ??= phoneKoziolek());
   return propModel(kind, shape).sink;

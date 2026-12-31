@@ -79,12 +79,12 @@ describe("the boots behind a low cover (G-2035)", () => {
       frame(t < EXIT ? 1 - t / EXIT : null, Math.max(0, 1 - t / CROUCH));
       look();
     }
-    // Out of it the feet lie as they did standing (within 7°: they follow the idle's sway), at once when it is taken down behind it.
+    // Out of it the feet lie as they did standing (within 7°: they follow the idle's sway), and within 0.4 s when it is taken down behind it (G-1388).
     const theirs = (): number => Math.min(...feet.map((f, i) => Math.abs(Quaternion.Dot(f.rotationQuaternion!, own[i]!))));
     expect(theirs()).toBeGreaterThan(0.998);
     for (let t = DT; t < 1; t += DT) frame(Math.min(1, t / 0.5), 1);
     expect(theirs()).toBeLessThan(0.98);
-    frame(null, 0, true);
+    for (let t = 0; t < 0.4; t += DT) frame(null, 0, true);
     expect(theirs()).toBeGreaterThan(0.998);
   });
 });

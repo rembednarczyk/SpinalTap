@@ -1032,8 +1032,8 @@
   {
    "nazwa": "skrzynki tylko z bliska",
    "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
-   "tekst": "planStreetBladeCases(far,",
-   "zamiana": "planStreetBladeCases(new MeshSink(),",
+   "tekst": "planStreetCases(far,",
+   "zamiana": "planStreetCases(new MeshSink(),",
    "testy": [
     "packages/engine/test/street-blades.test.ts"
    ],
@@ -1042,8 +1042,8 @@
   {
    "nazwa": "skrzynki tylko z daleka",
    "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
-   "tekst": "planStreetBladeCases(sink,",
-   "zamiana": "planStreetBladeCases(new MeshSink(),",
+   "tekst": "planStreetCases(sink,",
+   "zamiana": "planStreetCases(new MeshSink(),",
    "testy": [
     "packages/engine/test/street-blades.test.ts"
    ],

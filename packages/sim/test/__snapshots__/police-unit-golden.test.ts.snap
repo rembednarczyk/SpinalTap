@@ -5,13 +5,13 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a call far from 
   "loaded": {
     "respond@41": {
       "events": "",
-      "hash": "0cf4a5fffa498c15",
+      "hash": "737c5803b800f005",
       "stages": "0:respond!@1",
       "steps": 61,
     },
     "return@2662": {
       "events": "",
-      "hash": "8ed9dd41e90b4cfe",
+      "hash": "8e8518402db67a00",
       "stages": "0:return!@1",
       "steps": 61,
     },
@@ -24,7 +24,7 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a call far from 
   },
   "played": {
     "events": "PoliceSiren 3",
-    "hash": "252e20a1e5f3b1ba",
+    "hash": "58450206444034eb",
     "stages": "0:respond!@1 0:respond@61 0:respond!@121 0:respond@181 0:respond!@601 0:arrive!@2241 0:dismount!@2301 0:engage!@2422 0:remount!@2482 0:return!@2603 0:return@2723 0:return!@2963",
     "steps": 3322,
   },
@@ -85,7 +85,7 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a call with no w
   "loaded": {},
   "played": {
     "events": "PoliceSiren 7",
-    "hash": "9025a726ca8473b9",
+    "hash": "0b8f482cad7d4264",
     "stages": "0:respond@1 0:arrive@1130 0:dismount@1190 0:engage@1311 0:remount@1371 0:off@1702",
     "steps": 1702,
   },
