@@ -64,6 +64,16 @@ describe("graffiti (ADR-0058 stage 6)", () => {
     }
   });
 
+  it("lies 18 mm off the wall, each younger coat 6 mm over the one under it", () => {
+    const off = (layer: number): number => graffitiModel({ design: 0, width: 2, lift: 0.3, layer }).positions[2]!;
+    expect([off(0), off(1), off(2)].map((v) => Math.round(v * 1e6) / 1e6)).toEqual([0.018, 0.024, 0.03]);
+  });
+
+  it("is 1.6 m wide in the gallery of the furniture", () => {
+    const xs = points(buildPropModel("graffiti", 0).sink).map((p) => p.x);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(1.6, 6);
+  });
+
   it("draws every design differently", () => {
     const looks = Array.from({ length: GRAFFITI_DESIGNS }, (_, design) => JSON.stringify(graffitiModel({ design, width: 2, lift: 0.3 }).uvs));
     expect(new Set(looks).size).toBe(GRAFFITI_DESIGNS);

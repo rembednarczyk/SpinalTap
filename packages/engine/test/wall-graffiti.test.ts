@@ -7,7 +7,7 @@ import { type BaseTexture, Constants, Scene, type ShaderMaterial, Texture } from
 import { fileRetriesOf } from "../src/file-retry";
 import { TODAY_LOOK } from "../src/npr/city-look";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { GRAFFITI, GRAFFITI_FILE, GRAFFITI_LOW_FILE, GRAFFITI_SAMPLER, SPRAY, graffitiTexture } from "../src/npr/wall-graffiti";
+import { GRAFFITI, GRAFFITI_PAINT_GLSL, GRAFFITI_FILE, GRAFFITI_LOW_FILE, GRAFFITI_SAMPLER, SPRAY, graffitiTexture } from "../src/npr/wall-graffiti";
 import { GRAFFITI_ATLAS, GRAFFITI_RECTS } from "../src/renderer/mapcity/graffiti-atlas.generated";
 import { type ToonPixel, toonPixel } from "./toon-pixel";
 
@@ -199,7 +199,16 @@ describe("the atlas' file", () => {
       expect(street.options.samplers).toContain(GRAFFITI_SAMPLER);
       expect(street.options.defines.filter((d) => d.endsWith(GRAFFITI) || d.endsWith("UV1"))).toHaveLength(2);
       expect(street.options.attributes).toContain("uv");
+      // No other material has its code, its uv nor its picture, also once that has come.
+      expect(sampler(materials.get("facade"))).toBeUndefined();
+      expect(materials.get("facade").options.attributes).toContain("uv2");
+      expect([street.options.attributes, materials.get("pole").options.attributes]).toEqual([["position", "normal", "uv"], ["position", "normal"]]);
+      expect(materials.get("pole").options.defines.join()).not.toContain(GRAFFITI);
     }
+  });
+
+  it("is as big in the shader as it is, in numbers with a point", () => {
+    expect(GRAFFITI_PAINT_GLSL).toContain(`vUV / vec2(${GRAFFITI_ATLAS.width}.0, ${GRAFFITI_ATLAS.height}.0)`);
   });
 });
 

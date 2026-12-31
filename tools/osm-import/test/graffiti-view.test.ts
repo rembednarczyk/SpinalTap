@@ -49,6 +49,11 @@ describe("hidden by poles, trees and fences", () => {
     expect([hidden([item("lamp-road", 3, 1)]), hidden([item("lamp-road", 0, 11)]), hidden([item("waste-bin", 0, 5)])]).toEqual([0, 0, 0]);
   });
 
+  it("finds what stands west and south of the map's middle", () => {
+    const far = { ...piece, at: { x: -100, z: -200 } };
+    expect(hiddenBy([item("lamp-road", -100, -199)], NONE)(far, 0, 10, 0)).toBeCloseTo(2 / 12, 6);
+  });
+
   it("looks from aside too", () => {
     const pole = [item("lamp-road", 3.3, 5.6)];
     expect(hidden(pole, 10, 0)).toBe(0);

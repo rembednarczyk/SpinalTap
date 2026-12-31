@@ -163,13 +163,21 @@ describe("graffiti (ADR-0058 stage 6)", () => {
     // Under a cornice: every piece ends 0.2 m below it at least.
     for (const [trim, end] of [[{ bottom: 2.3, top: 2.6 }, 3], [{ bottom: 1.7, top: 1.9 }, 4.5]] as const) {
       const low = decals(row({ trims: [trim], top: end })).of("graffiti");
-      expect(low.length).toBeGreaterThan(0);
+      // The hand takes the larger free part of such a wall: 10 and 17 pieces, 3 and 5 when it only gave up what lies across.
+      expect(low.length, `${trim.bottom}`).toBeGreaterThan(7);
       for (const i of low) {
         const g = graffitiLayout(i.variant!);
         const [bottom, top] = [i.y + g.lift, i.y + g.lift + g.height];
         expect(top <= trim.bottom - TRIM_ROOM + 0.11 || bottom >= trim.top + TRIM_ROOM - 0.11, `${bottom}..${top}`).toBe(true);
       }
     }
+  });
+
+  it("writes beside a pipe, not beside a small thing on the wall", () => {
+    // Over the wall's top it takes no room, so only the hand's place by it changes.
+    const by = (tall: number) => decals(row({ fixtures: [{ u0: 4, u1: 4.3, bottom: 20, top: 20 + tall }] })).of("graffiti");
+    expect(by(2.4)).toEqual(decals(row()).of("graffiti"));
+    expect(by(2.6)).not.toEqual(by(2.4));
   });
 
   it("spares landmarks, buildings of historic, sacred or civic use and those the map tags historic or heritage", () => {
