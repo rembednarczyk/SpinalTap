@@ -20,7 +20,7 @@ cp $S/*.md $S/*-workflow.js $K/zlecenia/ 2>/dev/null
 cp /root/.claude/stan-orkiestratora*.md $S/stopka.txt $S/pr-map-*.txt $S/kopie.sh $S/pm/lib.mjs $S/pm/zdj.mjs $K/stan/ 2>/dev/null
 for j in /root/.claude/projects/-home-user/*/subagents/workflows/*/journal.jsonl; do [ -f "$j" ] && cp "$j" $K/dzienniki/$(basename $(dirname $j)).jsonl; done
 # skrypty robocze agentów (pomiary, mutacje, raporty) z ostatnich 36 h
-mkdir -p $K/robocze; (cd $S && find . -maxdepth 4 \( -name node_modules -o -name 'dist*' -o -name kopia-wt -o -name proba-odtworzenia -o -name .git -o -name assets -o -name packages -o -name tools \) -prune -o -type f -size -60k -mmin -2160 \( -name '*.mjs' -o -name '*.py' -o -name '*.sh' -o -name 'mut*.json' -o -name 'n*.json' -o -name 'raport*.md' \) -print0 | xargs -0 -r cp --parents -t $K/robocze 2>/dev/null)
+mkdir -p $K/robocze; (cd $S && find . -maxdepth 4 \( -name node_modules -o -name 'dist*' -o -name kopia-wt -o -name proba-odtworzenia -o -name .git -o -name assets -o -name packages -o -name tools -o -name strona -o -name modele \) -prune -o -type f -size -60k -mmin -2160 \( -name '*.mjs' -o -name '*.py' -o -name '*.sh' -o -name 'mut*.json' -o -name 'n*.json' -o -name 'raport*.md' \) -print0 | xargs -0 -r cp --parents -t $K/robocze 2>/dev/null)
 python3 -I - <<'P'
 import glob,os
 from PIL import Image

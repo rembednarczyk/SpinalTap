@@ -1,0 +1,25 @@
+import { appendFileSync } from "node:fs";
+import { hm, type SaveSnapshot } from "@seki/core";
+import { it } from "vitest";
+import { Simulation, ground } from "../src";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { lanePose } from "../src/world/traffic";
+import { teleportPlayer } from "./helpers";
+it("koszt", () => {
+  const base = Simulation.create({ seed: 1, crowd: "off", traffic: "off" });
+  base.enqueue({ type: "wait", minutes: (hm(8) - Math.floor((base.clock.seconds % 86400) / 60) + 1440) % 1440 });
+  base.step();
+  const snap = JSON.stringify(base.snapshot(null, "t", ""));
+  const out: string[] = [];
+  for (const [id, s] of [["Krakowskie Przedmieście#krakowskie-0-0.8:d", 100], ["Podwale#stare-miasto-1-1.14:d", 160], ["Jezuicka#stare-miasto-0-0.5:d", 30]] as const) {
+    const sim = Simulation.fromSnapshot(JSON.parse(snap) as SaveSnapshot, undefined, "high", "high");
+    const p = lanePose(TRAFFIC_ROUTES.find((r) => r.id === id)!, s);
+    teleportPlayer(sim, ground(p.x, p.z), 0);
+    for (let k = 0; k < 600; k++) sim.step();
+    const t: number[] = [];
+    for (let k = 0; k < 3000; k++) { const a = performance.now(); sim.step(); t.push(performance.now() - a); }
+    t.sort((a, b) => a - b);
+    out.push(`${id.split("#")[0]} mediana ${t[1500]!.toFixed(3)} p90 ${t[2700]!.toFixed(3)} srednia ${(t.reduce((x, y) => x + y, 0) / 3000).toFixed(3)}`);
+  }
+  appendFileSync(process.env.V_OUT!, `${process.env.V_NAME} ${out.join(" | ")}\n`);
+}, 300000);

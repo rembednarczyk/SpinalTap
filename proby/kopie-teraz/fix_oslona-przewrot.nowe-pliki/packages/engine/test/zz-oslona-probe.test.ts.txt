@@ -32,6 +32,7 @@ for (const full of [true, false]) {
         const step = (t: W): [Vector3, Vector3] => {
           z += (t.speed ?? 0) * dt;
           if (t.air !== undefined) y += t.air * dt;
+          const at = (t as never as { car?: { seat: { x: number; y: number; z: number } } }).car; if (at) { at.seat.z = z; at.seat.x = 0.9; }
           stage.cam.set(0, 1.6, z - 4);
           stage.views.move(id, { ...STAND, ...t, position: { x: 0, y, z } } as Transform);
           stage.views.update(dt);
