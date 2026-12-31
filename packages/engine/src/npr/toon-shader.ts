@@ -242,7 +242,8 @@ ${NEON_PAINT_GLSL.after}${WALL_WORN_GLSL}${WALL_COAT_GLSL}${muralPaint("NEON")}$
 
 #ifdef SHEET
 ${SHEET_KEY_GLSL}#else
-${WALL_SUN_GLSL}  float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
+${WALL_SUN_GLSL}  float moonCast = moonShadow();
+  float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonCast;
 ${WALL_WORN_DAY_GLSL}#if defined(PAINTED) && defined(FACADE)
   brushEdge = strokes;
 #endif
