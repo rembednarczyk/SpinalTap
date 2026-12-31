@@ -133,6 +133,10 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
 #else
   float behind = dot(figureNeonAt - vWorldPos.xz, normalize(cameraPosition.xz - vWorldPos.xz));
   edge = mix(mix(vec2(1.0), mix(vec2(${pair(L.rim.broad.near)}), vec2(${pair(L.rim.broad.far)}), away), max(away, smoothstep(${pair(L.rim.behind)}, behind))), edge, smoothstep(${pair(L.rim.bend)}, bend));
+#ifdef SHEET
+  // Cloth folds into hollows; skin and light hair keep the sign's light on every edge.
+  whole *= mix(outerEdge(n, normalize(cameraPosition - vWorldPos), away), 1.0, pale);
+#endif
 #endif
   // A pixel soft from afar, or a rim a pixel wide would flicker with the hair.
   float rim = smoothstep(edge.x - ${f(L.rim.soft)} * px * away, edge.y + ${f(L.rim.soft)} * px * away + 0.001, 1.0 - toEye) * step(${f(DUSK_LOOK.rim.back)}, toEye) * whole;
