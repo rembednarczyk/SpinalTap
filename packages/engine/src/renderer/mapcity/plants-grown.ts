@@ -3,7 +3,7 @@ import type { MeshSink, Rgba, Vec } from "../mesh-sink";
 import { MeshSink as Sink } from "../mesh-sink";
 import { HEDGE_SHAPES, LITTER_SHAPES, SHRUB_SHAPES } from "./flora-shapes.generated";
 import type { WorldProp } from "./prop-batch";
-import { norm, paint, v3 } from "./prop-kit";
+import { blob, norm, paint, v3 } from "./prop-kit";
 import { grownOf, treeSpeciesOf } from "./prop-shapes";
 import { leaves, placesOf, wood } from "./tree-grown";
 import { type LeafDensity, hash, leaf, shade } from "./tree-plan";
@@ -15,27 +15,37 @@ import { type LeafDensity, hash, leaf, shade } from "./tree-plan";
  */
 
 /** Sizes of the shrub it stands for (`shrubs`, `prop-green.ts`): a leaf card's half length, a clump's radius (m). */
-const SHRUB_LEAVES: LeafDensity = { perCluster: 14, leaf: 0.085 };
+const SHRUB_LEAVES: LeafDensity = { perCluster: 15, leaf: 0.1 };
 const SHRUB_CLUMP = 0.24;
+/** A shrub is low, seen from above: its leaves lie more to the sky than a crown's, or its near side is all in the dark. */
+const SHRUB_LIFT = 0.55;
+/** The dark inside of a shrub, so nobody sees through it (as the hedge's): its share of the leaves' reach and its shade. */
+const SHRUB_CORE = { reach: 0.62, shade: 0.55 };
 const SHRUB_GREENS = [
-  ["#3b6936", "#467640", "#547f42"],
-  ["#356232", "#3f6e3a", "#4c7a3c"],
-  ["#4a7440", "#5b8446", "#3f6a3a"],
+  ["#437a3d", "#508848", "#61924b"],
+  ["#3d7139", "#497f42", "#588d45"],
+  ["#558649", "#699850", "#487a42"],
 ] as const;
 
-/** A shrub: its stems from the ground and its leaves, light between them. */
+type Span = readonly [number, number];
+/** A shrub: its stems from the ground, the dark between them and its leaves. */
 export const grownShrub = (which: number): MeshSink => {
   const sink = new Sink();
   const { branches, clumps } = SHRUB_SHAPES[which % SHRUB_SHAPES.length]!;
   wood(sink, branches);
-  leaves(sink, placesOf(clumps), SHRUB_GREENS[which % SHRUB_GREENS.length]!.map((g) => paint(g)), SHRUB_LEAVES, SHRUB_CLUMP);
+  const places = placesOf(clumps);
+  const greens = SHRUB_GREENS[which % SHRUB_GREENS.length]!.map((g) => paint(g));
+  const [x, y, z] = (["x", "y", "z"] as const).map((k) => [Math.min(...places.map((p) => p[k])), Math.max(...places.map((p) => p[k]))] as const) as [Span, Span, Span];
+  const [mid, half] = [(s: Span): number => (s[0] + s[1]) / 2, (s: Span): number => ((s[1] - s[0]) / 2) * SHRUB_CORE.reach];
+  blob(sink, v3(mid(x), mid(y) - half(y) * 0.2, mid(z)), half(x), half(y), half(z), shade(greens[0]!, SHRUB_CORE.shade));
+  leaves(sink, places, greens, SHRUB_LEAVES, SHRUB_CLUMP, SHRUB_LIFT);
   return sink;
 };
 
 const HEDGE = ["#3b6936", "#467640", "#35602f"].map((g) => paint(g));
 /** The dark inside of a hedge, so nobody sees through it, and how far under the leaves it is (m). */
 const HEDGE_CORE = shade(paint("#3b6936"), 0.7);
-const CORE_INSET = 0.07;
+const CORE_INSET = 0.05;
 /** The length of hedge a shape covers (m), leaves about each of its places and a leaf's half length. */
 const HEDGE_MODULE = 2;
 const HEDGE_LEAVES = 5;
@@ -67,13 +77,13 @@ export const grownHedge = (sink: MeshSink, b: BarrierLayout): void => {
   }
 };
 
-/** Leaves over a hedge's two ends; where the next stretch goes on they lie in it. */
+/** Leaves over a hedge's two ends, darker: where the next stretch goes on they show in the joint only. */
 const endLeaves = (sink: MeshSink, b: BarrierLayout, half: number, ground: (z: number) => number): void => {
   for (const s of [-1, 1])
     for (let k = 0; k < END_LEAVES; k++) {
       const [x, y] = [(hash(k, s, 1, 28) * 2 - 1) * (half - 0.04), 0.03 + (b.height - 0.08) * hash(k, s, 2, 28)];
       const z = s * (b.length / 2 - CORE_INSET / 2);
-      leaf(sink, v3(x, y + ground(z), z), v3(0, 0.2, s), HEDGE_LEAF, shade(HEDGE[k % HEDGE.length]!, 0.72 + 0.3 * (y / b.height)));
+      leaf(sink, v3(x, y + ground(z), z), v3(0, 0.2, s), HEDGE_LEAF, shade(HEDGE[k % HEDGE.length]!, 0.55 + 0.25 * (y / b.height)));
     }
 };
 

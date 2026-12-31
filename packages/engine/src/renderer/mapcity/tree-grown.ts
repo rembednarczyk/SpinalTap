@@ -28,8 +28,8 @@ export const wood = (sink: MeshSink, branches: readonly (readonly number[])[]): 
     }
 };
 
-/** The leaves round every clump, darker under it and deep in the crown, their normals half the clump's, half the crown's: the light and the ink read the boughs. */
-export const leaves = (sink: MeshSink, clumps: readonly Vec[], greens: readonly Rgba[], density: LeafDensity, cluster = CLUSTER): void => {
+/** The leaves round every clump, darker under it and deep in the crown, their normals half the clump's, half the crown's: the light and the ink read the boughs. `lift` turns them up, to the sky. */
+export const leaves = (sink: MeshSink, clumps: readonly Vec[], greens: readonly Rgba[], density: LeafDensity, cluster = CLUSTER, lift = 0.15): void => {
   const mid = clumps.reduce((s, c) => v3(s.x + c.x / clumps.length, s.y + c.y / clumps.length, s.z + c.z / clumps.length), v3(0, 0, 0));
   const far = Math.max(...clumps.map((c) => Math.hypot(c.x - mid.x, c.y - mid.y, c.z - mid.z))) + cluster;
   clumps.forEach((c, ci) => {
@@ -40,7 +40,7 @@ export const leaves = (sink: MeshSink, clumps: readonly Vec[], greens: readonly 
       const p = v3(c.x + d.x * cluster * r, c.y + d.y * cluster * r * 0.75, c.z + d.z * cluster * r);
       const crown = v3((p.x - mid.x) / far, (p.y - mid.y) / far, (p.z - mid.z) / far);
       const depth = Math.min(1, Math.hypot(crown.x, crown.y, crown.z) * 1.15);
-      const out = norm(v3(crown.x + d.x * r * 0.5, crown.y + d.y * r * 0.5 + 0.15, crown.z + d.z * r * 0.5));
+      const out = norm(v3(crown.x + d.x * r * 0.5, crown.y + d.y * r * 0.5 + lift, crown.z + d.z * r * 0.5));
       const light = (0.68 + 0.3 * depth) * (1 + 0.16 * d.y * r) * (out.y > 0.5 ? 1.12 : 1);
       const [red, g, b, solid] = shade(green, light);
       leaf(sink, p, out, density.leaf * (0.8 + 0.45 * hash(ci, k, 5, 17)), [red, g, b, density.lit ? leafAlpha(0.5 * depth + 0.5 * hash(ci, k, 6, 18)) : solid]);
