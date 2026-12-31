@@ -1,6 +1,6 @@
 # ADR-0125: Walka wręcz z klipów Mixamo (pięści na slocie 3)
 
-Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1788, 3b i 3c #1799, 4a #1964, 4b1 #1974). Etapy 4b2a (#2028), 4b2b1 i 4b2c (#2053) oraz 4b2b2 (#2066) w main, więc całość jest wdrożona. Dotyczy ADR-0019 (broń biała, blok, parowanie), ADR-0015 (sloty broni), ADR-0090 (klipy Mixamo, narzędzie `tools/animations`). Decyzja użytkownika z 16.12 w `docs/decyzje.md`. Plan reszty: „Dane do budowy (22.12)”.
+Status: Wdrożony (24.12), przyjęty 16.12. Etapy: 1 #1768, 2 #1778, 3a #1781 i #1788, 3b i 3c #1799, 4a #1964, 4b1 #1974, 4b2a #2028, 4b2b1 i 4b2c #2053, 4b2b2 #2066. Poza ADR-em zostają G-1366 pkt 2 (powalony po wczytaniu stoi, czeka na podbicie wersji zapisu z ADR-0135 etap 2) i G-2116 (cios trafia, choć pięść kończy przed celem). Dotyczy ADR-0019 (broń biała, blok, parowanie), ADR-0015 (sloty broni), ADR-0090 (klipy Mixamo, narzędzie `tools/animations`). Decyzja użytkownika z 16.12 w `docs/decyzje.md`.
 
 ## Kontekst
 - Użytkownik dał 19 klipów walki Mixamo (`/root/mixamo/combat`, poza repo) i prosi: walka wręcz z tych animacji, domyślnie na trzecim slocie broni, dopóki Seki nie znajdzie i nie założy broni białej; pozostałe klipy dopasować do istniejących zdarzeń albo utworzyć brakujące. Dopisek: „Fight Idle” jako postawa bojowa („immersja”).
@@ -49,7 +49,7 @@ Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1
 - **Etap 1:** import, pięści na slocie 3, prosty i sierpowy, garda, trafienie u celu, postawa.
 - **Etap 2 (decyzja 16.12):** broń biała z klipów: postawa i garda z paczki Pro Melee Axe, ciosy pałki z jej zamachów, cięcia ostrza z paczki miecza bez lewej ręki, broń w pięści wzdłuż knykci klipu (p. 7 i 8).
 - **Etap 3:** parowanie, trafienie ciosem kończącym, powalenie i wstawanie, obezwładnienie z klipu, obrót w gardzie, widok z pierwszej osoby (pięści w kadrze FPP). Część 1 (p. 9): pięści w FPP, obrót w gardzie, parowanie; część 2 (p. 10): cios kończący, powalenie i wstawanie, parowanie w FPP; część 3c (p. 11): obezwładnienie z klipu i wstawanie z brzucha.
-- **Etap 4:** NPC bez broni, kopnięcia, unik, ciężki cios. Reguły w „Etap 4a i 4b1”, reszta w „Dane do budowy (22.12)”.
+- **Etap 4:** NPC bez broni, kopnięcia, unik, ciężki cios. Reguły w „Etap 4a i 4b1” i dalszych sekcjach.
 
 ## Etap 4a i 4b1: reguły w grze
 Obie części są w main (#1964, #1974). Obowiązują, dopóki użytkownik nie zgłosi uwag (przegląd ADR-ów 22.12).
@@ -86,7 +86,7 @@ Tylko obraz: symulacja, zapis i złoty hash bez zmian.
 3. **Chwila trafienia** jest mierzona z biodrami i barkiem (`npcImpactOf`), bo NPC robi wypad. Wchodzi w cios w 0,1 s, oddaje go od trafienia do końca powrotu. Niższa stopa stoi na ziemi także po dojściu i w ruchu: biodra klipu schodzą od razu, a nogi dopiero z zatrzymaniem, więc wysokość jest liczona ze stóp, a podskok klipu prostego (7 cm) schodzi na ziemię.
 4. **Strzelec bez amunicji** bije lewą pięścią, prawa trzyma broń. NPC w walce celuje cały czas (`aim` = 1), a cios skręca tułów o 52-72 stopnie, więc na czas ciosu broń schodzi do niskiej gotowości i wraca do celu z jego końcem. Przerwane przeładowanie kończy się na ekranie w 0,25 s.
 5. **Tłum z daleka** (`crowd-pose`) bez zmian: mieszkańcy tłumu nie biją, a walczący NPC jest zawsze pełną postacią.
-6. **G-1366.** Podbródek przyjęty gra tylko, gdy ogłuszenie przyszło z tym trafieniem (pkt 1). Ragdoll kończy powalenie (pkt 3). O klipie śmierci decyduje, jak daleko w powaleniu postać była ostatnio widziana żywa (pkt 4). Pkt 2 (wczytanie) czeka na podbicie wersji zapisu.
+6. **G-1366.** Podbródek przyjęty gra tylko, gdy ogłuszenie przyszło z tym trafieniem (pkt 1). Ragdoll kończy powalenie (pkt 3). O klipie śmierci decyduje, jak daleko w powaleniu postać była ostatnio widziana żywa (pkt 4). Pkt 2 (wczytanie) czeka na podbicie wersji zapisu (ADR-0135 etap 2).
 7. **Postawy na ziemi (G-2035, G-2051, G-2052, 23.12).** Mężczyźni stoją w klipach zwróconych do przodu, a biodra klipów stania są liczone od pozy stojącej (`hipsFrom: "stand"`). Niższa stopa stoi na ziemi po wszystkich warstwach (`clips/ground.ts`), a klip całego ciała i postawa walki zajmują miejsce klipu stania, zamiast się z nim sumować. Pięściarz stoi bokiem, klatka 39-51 stopni od celu, głowa na nim. Kucając z postawy, biodra idą od jej wysokości do pełnego kucnięcia razem z kucaniem, a różnicę długości nóg biorą kolana (`crouchStance`), więc postać nie podskakuje. Za niską osłoną (ADR-0129) klipy są obrócone tak, że klatka patrzy na osłonę, głowa patrzy przed siebie, biodra są na wysokości pełnego kucnięcia, a stopy leżą płasko na ziemi (`plantFeet`, a `levelToes` zadziera palce w kostce o pochylenie podudzia, bo stopa modelu jest na nim sztywna). Z karabinem klip stania skręca klatkę najwyżej o 0,5 rad ponad skręt chwytu. Cios przerwany ogłuszeniem gaśnie z ostatniej pozy (`cut-blow.ts`): 0,1 s, dłużej tylko, gdy staw szedłby szybciej niż 8,4 m/s (strzelec i kopnięcie do 0,18 s). Tabela ciała po obu PR-ach +16,6 KB, palce 14 975 B po gzip.
 8. **Bez przeskoków (G-2070, G-2071, G-2072, G-2074, G-2075, 27.12).** Zmianę prędkości, trafienie, cios i jego koniec prowadzi jedno przejście (`clips/cut-blow.ts`): z ostatnio pokazanej pozy, staw najwyżej 14 cm na klatkę przy 60 kl./s. Zatrzymana z biegu postać dochodzi do stania krokami (`clips/stop-steps.ts`): stopa w powietrzu ląduje pierwsza, druga stoi do tego czasu na ziemi. Tak samo, gdy gałka pada schodzi do zera w kilku klatkach: poniżej 0,9 m/s przejście położone na bieg ustępuje krokom, a zwalnianie do chodu ich nie dostaje. Gdy prędkość w trakcie kroków wzrośnie, postać już rusza: te kroki więcej jej nie zatrzymują, także gdy idzie dalej wolniej niż 0,9 m/s, a postawa bojowa ustępuje stopniowo. Pochylenie sprintu wchodzi w 0,42 s i schodzi w 0,77 s. Cios trafia we własnej pozie: przejście kończy się 0,2 s przed trafieniem, a krótki zamach oddaje je do 95% swojej długości. Zatrzymanie w połowie zamachu bronią prowadzi nogi krokami, a ręce kończą cios same. Cios Seki zaczęty nad lotem biegu opuszcza ją na ziemię najwyżej 6 m/s; przeciwnik staje na niej od razu, bo zatrzymany do ciosu ma mieć but na ziemi. To samo z chodu w kucki: Seki przechodzi, przeciwnik jest w ciosie od razu. Wejście za osłonę prowadzi to samo przejście, gdy noga albo głowa ma do przejścia więcej niż jedną klatkę (ciężko ranny); ręka z bronią idzie wtedy własnym tempem. Śmierć zaczyna się od pozy, w której postać była. Drugie trafienie w trakcie zachwiania jest nowe także wtedy, gdy trwa krócej niż reszta pierwszego. Poza i stawy przejścia to same liczby (`clips/shown-pose.ts`), bez macierzy silnika. Tylko obraz: symulacja, zapis i złoty hash bez zmian.
 
@@ -97,10 +97,6 @@ Tylko obraz: symulacja, zapis i złoty hash bez zmian.
 4. **Trudność.** Rynek, poziom 1, ziarna 1-5, bez gardy: mediana straty 26 PŻ przy ciosie co 0,7 s i 13 przy ciosie co 0,35 s. Przy ciosie co 1 s 91 PŻ i dwie przegrane z pięciu, a z gardą na jego zamach 35. Złoty hash bez zmian.
 
 ## Dane do budowy (22.12)
-
-### Stan na main
-- Etap 4b2a jest w main (#2028, 22.12), z kontraktem opisanym niżej.
-- Ruchy graczki i kopnięcie NPC mają własny obraz (etap 4b2a wyżej).
 
 ### Wartości
 | Wartość | Liczba | Źródło |
@@ -118,21 +114,10 @@ Tylko obraz: symulacja, zapis i złoty hash bez zmian.
 | zaczepka | raz na walkę, z 2–6 m, 1,5 s, przerywa ją cios; `NpcReaction` dostaje `"taunt"` | przyjęte 22.12, bez pomiaru |
 | tekst zaczepki | „No chodź. Bez zabawek.” / „Come on then. No toys.” | propozycja: krótka i mówi, że to walka na pięści |
 
-### Test przyjęcia
-- **4b2b1:** cios 1 i 2 osiłka gra „Boxing”, cios 3 „Fist Fight A”, moment trafienia ±1 klatka przy `npcWindup` 0,45 s.
-- **4b2b2:** na ziarnach 1–5 w każdym z trzech miejsc stoi dokładnie jeden `hebi_thug` i liczba członków grupy się nie zmienia; w walce pada jedna zaczepka, cios w jej trakcie ją kończy, a poza 2–6 m zaczepki nie ma. Dziś pada: 0 osiłków.
-- **4b2c:** cztery testy z karty G-1366 bez punktu o wczytaniu.
-
 ### Przypadki brzegowe
 - Trafienie, śmierć, chwyt albo wejście do auta w trakcie ruchu: klip gaśnie jak przy zwykłym ciosie, bez pozy zostającej na rigu.
 - Wczytanie w trakcie ruchu: `move` i `dodge` są w zapisie, a klip rusza od następnego zdarzenia; unik gra od zapisanego `t`.
 - Pauza zatrzymuje klip, bo jego czas liczy zegar gry. Dotyk i pad bez zmian, bo wejścia są te same.
-- Osiłek zajmuje miejsce zwykłego członka grupy. Na Rynku nie ma wpisu w `TERRITORY_GROUPS`, stoją tam patrole z `kanal-patrols.ts` (ADR-0048), więc zamiana idzie w tym pliku, na jednym z patrolu.
-
-### Zapis i złoty hash
-- 4b2a, 4b2b1 i 4b2c: zapis i hash bez zmian; zmiana oznacza błąd i stop.
-- 4b2b2: „raz na walkę” trzyma się pamięci prezentacji agenta, jak odzywki ADR-0089, więc zapis bez zmian. Podłoga testowa nie ma terytoriów, więc hash powinien zostać. Jeśli się ruszy, potrzebna jest zgoda użytkownika.
-- G-1366 pkt 2 (wczytanie w powaleniu) wymaga pola w zapisie, więc czeka na najbliższe podbicie wersji (ADR-0135 etap 2).
 
 ### Czego nie wiadomo
 - Czy kopnięcie w sprincie wygląda dobrze w FPP przy polu widzenia telefonu: zrzuty 4b2a, potem użytkownik w grze.
