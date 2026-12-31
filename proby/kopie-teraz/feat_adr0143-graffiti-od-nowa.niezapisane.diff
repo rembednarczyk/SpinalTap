@@ -1,0 +1,533 @@
+diff --git a/packages/app/public/map/-1_-1.props.json b/packages/app/public/map/-1_-1.props.json
+index 0c100d955..75649f0de 100644
+--- a/packages/app/public/map/-1_-1.props.json
++++ b/packages/app/public/map/-1_-1.props.json
+@@ -570,17 +570,17 @@
+ -48.34,-1.67,-247.2,-1.2032,33817802,
+ -44.46,-1.63,-237.14,-1.2032,33989582,
+ -47.95,-1.66,-246.19,-1.2032,303578,
+-0.78,-0.6,-264.94,-2.7732,429632,
+--5.39,-0.5,-257.21,0.3652,33851715,
++-7.29,-0.6,-261.82,-2.7732,67602441,
++-2.38,-0.61,-263.72,-2.7732,67440384,
++-5.74,-0.6,-262.43,-2.7732,34021979,
++2.84,-0.61,-265.74,-2.7732,402981647,
+ -40.36,-1.51,-234.67,0.3709,33819780,
+-5.2,-0.58,-263.96,1.9365,33884865,
+--69.73,0.62,-101.04,-1.3798,67404379,
++-69.8,0.62,-101.4,-1.3798,34046620,
+ -155.35,-1.14,-152.79,-2.8006,34046735,
+--60.25,-0.59,-139.53,1.7506,492252,
+--37.73,-0.5,-139.41,-2.9442,805798672,
++-60.24,-0.59,-139.45,1.7506,805798736,
++-37.78,-0.5,-139.4,-2.9442,361173,
+ -33.74,-0.51,-137.28,1.765,839222035,
+--93.88,-0.62,-155.59,-2.4285,67568213,
+-4.26,-0.52,-260.9,0.3652,395334
++-93.89,-0.62,-155.58,-2.4285,34046551
+ ],
+ "granite-block":[
+ 18.2,0.69,-45.7,1.03,64835,
+diff --git a/packages/app/public/map/0_-1.props.json b/packages/app/public/map/0_-1.props.json
+index 8e675f983..efb6aa41d 100644
+--- a/packages/app/public/map/0_-1.props.json
++++ b/packages/app/public/map/0_-1.props.json
+@@ -583,15 +583,12 @@
+ 128.2,0.67,-49.3,1.75,61040
+ ],
+ "graffiti":[
+-89.55,-0.02,-110.4,-1.5875,35490827,
+-214.14,-0.07,-25,1.6384,201721354,
+-214.39,-0.25,-21.36,1.6384,604342409,
+-214.25,-0.15,-23.46,1.6384,34054995,
+-214.05,-0.01,-26.34,1.6384,33890843,
++119.45,0.72,-175.15,0.9302,35589067,
+ 28.45,-0.4,-132.46,-1.44,721716116,
+ 77.36,0.21,-179.75,-2.7901,50562130,
+-97.97,1.09,-121.1,3.0761,33981389,
+-112.3,0.96,-176.07,-0.6228,33948311
++98.09,1.09,-121.09,3.0761,34046801,
++112.3,0.96,-176.07,-0.6228,33948311,
++79.91,0.17,-180.69,-2.7901,587269574
+ ],
+ "granite-block":[
+ 120.3,0.72,-50.6,-0.78,48409,
+diff --git a/packages/app/public/map/0_0.props.json b/packages/app/public/map/0_0.props.json
+index 07231519f..709e2cdd4 100644
+--- a/packages/app/public/map/0_0.props.json
++++ b/packages/app/public/map/0_0.props.json
+@@ -436,13 +436,11 @@
+ 172.43,-1.98,67.95,-1.57,60113
+ ],
+ "graffiti":[
+-214.71,-0.38,-16.67,1.6384,34114692,
+-214.5,-0.32,-19.77,1.6384,33989392,
+-213.31,-0.69,-8.34,0.0788,872875847,
++213.4,-0.68,-8.35,0.0788,570984265,
+ 222.46,-2.02,95.55,-1.2248,939983886,
+ 239.64,-1.5,95.19,1.9221,973505425,
+ 115.79,-2.2,106.71,-2.9429,872841999,
+-162.84,-0.57,-3.38,1.8281,50660173
++162.85,-0.57,-3.36,1.8281,553911056
+ ],
+ "granite-block":[
+ 85.4,0.28,-13.9,1.27,37146,
+diff --git a/packages/app/public/map/0_1.props.json b/packages/app/public/map/0_1.props.json
+index 3548183c7..568d39926 100644
+--- a/packages/app/public/map/0_1.props.json
++++ b/packages/app/public/map/0_1.props.json
+@@ -53,7 +53,7 @@
+ ],
+ "graffiti":[
+ 199.75,-2.85,199.55,1.948,36506507,
+-160.4,-8.15,310.52,0.5365,17008391,
++158.11,-8.55,311.88,0.5365,50693320,
+ 295.45,-4,180.3,2.2114,33915482,
+ 190,-2.42,211.99,2.104,492371,
+ 200.41,-3.14,189.32,1.9946,393755
+diff --git a/packages/app/public/map/1_-1.props.json b/packages/app/public/map/1_-1.props.json
+index f9b92da3f..1e5fc9e8b 100644
+--- a/packages/app/public/map/1_-1.props.json
++++ b/packages/app/public/map/1_-1.props.json
+@@ -720,13 +720,13 @@
+ 397.12,0.5,-51.79,1.4748,1879475025,
+ 314.7,0.49,-120.73,-1.4269,426522,
+ 384.58,0.69,-64.85,-1.6213,426647,
+-378.64,-0.02,-51.28,0.108,492117,
++378.64,-0.01,-51.28,0.108,839352976,
+ 395.18,0.9,-60.15,3.0499,328412,
+-390.66,0.12,-47.3,-0.15,805831376,
+-316.89,0.47,-124.62,-2.985,34079379,
++316.9,0.46,-124.63,-2.985,67535509,
+ 384.45,0.43,-54.35,-1.5893,33981019,
+ 359.38,-0.74,-63.65,1.7644,67535386,
+-264.44,0.11,-103.4,1.7682,1007157841,
++264.44,0.11,-103.41,1.7682,973570643,
++379.72,0.33,-53.73,-3.1269,426517,
+ 252.01,0.65,-124.28,2.9819,34013916
+ ],
+ "hanging-basket":[
+diff --git a/packages/app/public/map/1_1.props.json b/packages/app/public/map/1_1.props.json
+index 68936c947..636f85626 100644
+--- a/packages/app/public/map/1_1.props.json
++++ b/packages/app/public/map/1_1.props.json
+@@ -89,7 +89,7 @@
+ 330.54,-10.49,259.31,0.5722,1493436489,
+ 335.44,-10.27,202.87,-2.6059,990021894,
+ 352.04,-10.66,194.79,2.0899,621020175,
+-330.06,-6.92,182.62,2.1716,721684040,
++330.03,-6.91,182.58,2.1716,554107728,
+ 444.81,-17.52,220.3,0.9541,621184141,
+ 409.36,-20.86,295.45,-0.9811,553845651,
+ 517.25,-18.67,253.98,-2.7611,990152328,
+@@ -230,6 +230,7 @@
+ 395.15,-13.85,568.85,-2.3996,755434260,
+ 462.98,-11.04,519.14,0.1161,839320273,
+ 472.45,-11.7,510.72,0.1514,1007157971,
++493.96,-18.89,437.91,-2.908,151095497,
+ 393.86,-13.8,570.03,-2.3996,50463448
+ ],
+ "house-plate":[
+diff --git a/packages/app/public/map/2_1.props.json b/packages/app/public/map/2_1.props.json
+index 519d43498..2bae9b98a 100644
+--- a/packages/app/public/map/2_1.props.json
++++ b/packages/app/public/map/2_1.props.json
+@@ -485,6 +485,7 @@
+ 670.06,-20.1,490.07,1.762,361235,
+ 586.1,-15.79,549.6,-2.9442,34046684,
+ 586.41,-18.05,475.89,-2.9344,17368903,
++520.95,-18.67,431.49,-2.908,688162250,
+ 597.17,-16.81,534.8,0.2432,487031759
+ ],
+ "house-plate":[
+diff --git a/packages/app/public/map/3_1.props.json b/packages/app/public/map/3_1.props.json
+index ca7a7a22d..af4d7fda5 100644
+--- a/packages/app/public/map/3_1.props.json
++++ b/packages/app/public/map/3_1.props.json
+@@ -907,9 +907,6 @@
+ 743.75,-20.76,467.04,1.6879,33948375,
+ 775.4,-21.11,447.24,3.089,17138328,
+ 770.31,-19.58,502.64,0.4165,459355,
+-918.15,-2.58,560.56,-2.8369,805634899,
+-909.41,-2.35,566.66,-1.2809,33850076,
+-916.83,-2.4,567.3,0.2968,805634767,
+ 747.05,-20.5,484.49,-0.0454,295580
+ ],
+ "house-plate":[
+@@ -1328,16 +1325,9 @@
+ 1059.25,-18.16,572.43,2.2821,1359414161,
+ 1027.65,-18.52,504.92,1.7455,553911248,
+ 1048.97,-17.25,577.92,-2.4996,721487305,
+-1021.4,-19,433.4,1.6397,688227156,
+-956.34,-17.93,456.53,0.2974,393755,
+-939.09,-2.7,574.97,1.8737,361050,
+-932.19,-2.59,571.16,-1.294,33850071,
+ 1022.6,-17.23,527.1,0.1707,839385940,
+-1012.5,-16.58,520.44,-1.4005,33915669,
+-941.8,-18.42,431.81,-1.176,805700430,
+-948.05,-18.71,432.27,1.955,361050,
+-941.35,-19.14,423.86,-2.8585,525020,
+-922.8,-2.4,566.16,-1.4181,295381
++1012.51,-16.58,520.49,-1.4005,361051,
++1028.98,-18.42,512.43,1.7455,50824019
+ ],
+ "house-plate":[
+ 1012.75,-17.97,475.35,-2.9942,786452
+diff --git a/packages/app/public/map/3_2.props.json b/packages/app/public/map/3_2.props.json
+index a9088c7d4..0455d1d1f 100644
+--- a/packages/app/public/map/3_2.props.json
++++ b/packages/app/public/map/3_2.props.json
+@@ -70,11 +70,11 @@
+ 738.32,-16.37,730.14,0.245,33850069,
+ 729.74,-16.61,719.9,-1.2009,393943,
+ 737.3,-14.28,587.74,0.3438,426652,
+-907.59,-5.9,672.43,1.6217,973472596,
++907.59,-5.9,672.34,1.6217,393818,
+ 909.11,-5.39,627.87,-2.8242,940016464,
+ 732.08,-16.84,662.42,0.4259,459354,
+ 734.94,-16.8,657.41,-2.6714,33980955,
+-901.7,-5.53,633.29,-1.249,1879573262,
++901.7,-5.53,633.29,-1.249,2013790932,
+ 916.52,-4.87,632.1,1.896,839385745,
+ 754.94,-16.3,700.15,-0.0196,839254612,
+ 754.05,-16.15,693.65,3.1203,67437084,
+@@ -331,7 +331,6 @@
+ 1053.3,-18.28,583.71,0.7378,453280719,
+ 1059.58,-17.84,605.17,2.9912,285475982,
+ 1062.43,-16.6,612.56,-0.1686,1007158157,
+-938.31,-2.84,581.93,0.2998,426523,
+ 1115.33,-10.44,764.74,-2.9412,185009041
+ ],
+ "house-plate":[
+diff --git a/packages/app/public/map/index.json b/packages/app/public/map/index.json
+index 183217a31..8693dbf04 100644
+--- a/packages/app/public/map/index.json
++++ b/packages/app/public/map/index.json
+@@ -1,23 +1,23 @@
+ {"format":1,"tileSize":256,
+ "tiles":[
+-{"id":"-1_-1","chunks":[{"id":"krakowskie-0-0","bounds":{"minX":-200,"maxX":20,"minZ":-270,"maxZ":-20},"order":0}],"layers":{"chunks":{"sha256":"c38a0814540a7293378292d4f6ddb71757b7a711b3ede83df188d08630cc3b7d","bytes":113673},"props":{"sha256":"842b3b5b8f9b338d26e58d39b48e691e3f367da2a4244776fd72070f8072713d","bytes":23160},"map":{"sha256":"6fb425c0dea6c8d48708594ab186e8276ceb4a557467d61eb96ee09e7fd8e2f0","bytes":71843},"traffic":{"sha256":"84cce4338f0e2a4c8c95dd113f54e9ea3ff96969676cbf2bb8abff7def624e56","bytes":12786}}},
+-{"id":"0_-1","chunks":[{"id":"krakowskie-1-0","bounds":{"minX":20,"maxX":240,"minZ":-270,"maxZ":-20},"order":1}],"layers":{"chunks":{"sha256":"40a285c6634c66b48df3b3671f577476ff6c03bbe7861eac6382a0505fc336aa","bytes":165396},"props":{"sha256":"138e0afc2d5b9fa9cb36f242d94c1d64917307d01faf9a46063e42618cc8983b","bytes":23602},"map":{"sha256":"c8af7194f73d636cbeccfb09f3c434ec69fa437922e383b8cd1871f8c194c9b7","bytes":86748},"traffic":{"sha256":"a6c21a6215b6f9c969d135c0e21ff2900f3b9d6f5aaf7719c83a97fd126e2361","bytes":19147}}},
+-{"id":"1_-1","chunks":[{"id":"krakowskie-2-0","bounds":{"minX":240,"maxX":460,"minZ":-270,"maxZ":-20},"order":2}],"layers":{"chunks":{"sha256":"7fe12d200029286671838feafe1642220b0d00596f2d075ad5d5861bed5f2ea1","bytes":205346},"props":{"sha256":"5d900eadba3ed7d448c041ab62542ef17dbea9e3fbcca7aab76775dd8a97a605","bytes":28128},"map":{"sha256":"e15a9b03724537eb881918bcea2da847a9f286223fab2c664344a41589061990","bytes":145415},"traffic":{"sha256":"f0e588490d944ab51a0b0e69acfe24dd7a97d6ff94da41d0f684b28408b85164","bytes":38822}}},
++{"id":"-1_-1","chunks":[{"id":"krakowskie-0-0","bounds":{"minX":-200,"maxX":20,"minZ":-270,"maxZ":-20},"order":0}],"layers":{"chunks":{"sha256":"c38a0814540a7293378292d4f6ddb71757b7a711b3ede83df188d08630cc3b7d","bytes":113673},"props":{"sha256":"9e25a63d5826d6f14a1de278b1b64da9c66a484cdc7b0d86f278f4b3b10e4b7b","bytes":23169},"map":{"sha256":"6fb425c0dea6c8d48708594ab186e8276ceb4a557467d61eb96ee09e7fd8e2f0","bytes":71843},"traffic":{"sha256":"84cce4338f0e2a4c8c95dd113f54e9ea3ff96969676cbf2bb8abff7def624e56","bytes":12786}}},
++{"id":"0_-1","chunks":[{"id":"krakowskie-1-0","bounds":{"minX":20,"maxX":240,"minZ":-270,"maxZ":-20},"order":1}],"layers":{"chunks":{"sha256":"40a285c6634c66b48df3b3671f577476ff6c03bbe7861eac6382a0505fc336aa","bytes":165396},"props":{"sha256":"9f3025836dbcc3ac1995ed5624779c020b3df77a9a65b354ec950d9fc140154f","bytes":23494},"map":{"sha256":"c8af7194f73d636cbeccfb09f3c434ec69fa437922e383b8cd1871f8c194c9b7","bytes":86748},"traffic":{"sha256":"a6c21a6215b6f9c969d135c0e21ff2900f3b9d6f5aaf7719c83a97fd126e2361","bytes":19147}}},
++{"id":"1_-1","chunks":[{"id":"krakowskie-2-0","bounds":{"minX":240,"maxX":460,"minZ":-270,"maxZ":-20},"order":2}],"layers":{"chunks":{"sha256":"7fe12d200029286671838feafe1642220b0d00596f2d075ad5d5861bed5f2ea1","bytes":205346},"props":{"sha256":"7bd13fb08b60c7fa60e5681c5d1b3c73f4c52cb149929b990ca511d678392975","bytes":28130},"map":{"sha256":"e15a9b03724537eb881918bcea2da847a9f286223fab2c664344a41589061990","bytes":145415},"traffic":{"sha256":"f0e588490d944ab51a0b0e69acfe24dd7a97d6ff94da41d0f684b28408b85164","bytes":38822}}},
+ {"id":"-1_0","chunks":[{"id":"krakowskie-0-1","bounds":{"minX":-200,"maxX":20,"minZ":-20,"maxZ":160},"order":3}],"layers":{"chunks":{"sha256":"33036bf239c25b06d56be427c927559f05ddafb87be5b80eebd0d2c9e252486f","bytes":113601},"props":{"sha256":"325af912779a08fcbd633b7cc809eb7c30dfe165022dc90e48299e20aa08ddfc","bytes":22769},"map":{"sha256":"d2ec7846e79680f3b418b40a12af62935384e7f8a8c55c905f3f5d188c43e526","bytes":73913},"traffic":{"sha256":"818def0692e898af5bc53d47fdc8f4e189326f0f51d7e36c81cbefa0f93bb8ee","bytes":26068}}},
+-{"id":"0_0","chunks":[{"id":"krakowskie-1-1","bounds":{"minX":20,"maxX":240,"minZ":-20,"maxZ":160},"order":4}],"layers":{"chunks":{"sha256":"93fd21951d8a5d985d77b8d4df7f0ead12430be114123a0d46b2acf47cdf5a56","bytes":116305},"props":{"sha256":"851505518ba8cd4a0e29b150a1bf219a8570d3f8b8c6e2f267f958dd095eb6c2","bytes":18628},"map":{"sha256":"24d6164456436e3e9b2c212f524938ba2c52d91bfbfcf2090e52a6ed0d47ba0c","bytes":78958},"traffic":{"sha256":"966de132c3bb44f6264c14beeddca14121d5427b3a36d6149c40467b11a98ca4","bytes":28409}}},
++{"id":"0_0","chunks":[{"id":"krakowskie-1-1","bounds":{"minX":20,"maxX":240,"minZ":-20,"maxZ":160},"order":4}],"layers":{"chunks":{"sha256":"93fd21951d8a5d985d77b8d4df7f0ead12430be114123a0d46b2acf47cdf5a56","bytes":116305},"props":{"sha256":"1c2c14e74bf73bebd2c3c250b8d8308cf8f1eb9d6b79966f7281a5683b2614c6","bytes":18555},"map":{"sha256":"24d6164456436e3e9b2c212f524938ba2c52d91bfbfcf2090e52a6ed0d47ba0c","bytes":78958},"traffic":{"sha256":"966de132c3bb44f6264c14beeddca14121d5427b3a36d6149c40467b11a98ca4","bytes":28409}}},
+ {"id":"1_0","chunks":[{"id":"krakowskie-2-1","bounds":{"minX":240,"maxX":460,"minZ":-20,"maxZ":160},"order":5}],"layers":{"chunks":{"sha256":"c42a816cc52f09f471da21302dbeb4075fd1d51c3a69682156f6eaa679f07f57","bytes":113427},"props":{"sha256":"04d72ebca48c94bb5d93c73e71bc471e065ca327a41233cb152631689ab61110","bytes":11388},"map":{"sha256":"d848b9ca44a54e562429eba9be3da82adb57f8e74206e1abfb2bb85d20808930","bytes":60493},"traffic":{"sha256":"2e6c2aed6591dd46febf4c8410ef78cf36bad7b4c00fed4e44b76934c8124cea","bytes":19644}}},
+ {"id":"2_-1","chunks":[{"id":"stare-miasto-0-0","bounds":{"minX":460,"maxX":610,"minZ":-240,"maxZ":-40},"order":6},{"id":"stare-miasto-1-0","bounds":{"minX":610,"maxX":760,"minZ":-240,"maxZ":-40},"order":7}],"layers":{"chunks":{"sha256":"904760bbbd0c4ec6b4ed5d6f39f9552ec373dd653b244e5aa12b9c202d51b1db","bytes":190679},"props":{"sha256":"4863fbe5e1855d97d6c0c60fa0970383a8d1933d63dcb3d1e60418f7aee49080","bytes":23298},"map":{"sha256":"448c7ce6521d3d6b97e8180a519c70d17c5ead1165d401d0cf7afb5135b2cec3","bytes":106098},"traffic":{"sha256":"7a126fd93050ff49def712b34143aa47dde2e0ccff8a53551a5159a15945751e","bytes":28094}}},
+ {"id":"2_0","chunks":[{"id":"stare-miasto-0-1","bounds":{"minX":460,"maxX":610,"minZ":-40,"maxZ":160},"order":8},{"id":"stare-miasto-1-1","bounds":{"minX":610,"maxX":760,"minZ":-40,"maxZ":160},"order":9}],"layers":{"chunks":{"sha256":"0657c3553c96bd5ad1c6fc1730540391fecd02f66d7c70f6e52ca0a50ad28f32","bytes":192923},"props":{"sha256":"914379260dec69013b5f86a208fe6d79f417e8616ab4ca8ec43be2bca5f29293","bytes":22307},"map":{"sha256":"9dcbfd47176d44cd2c145730169c8f2c86f502b10090befda1d6cab0c8111a30","bytes":85000},"traffic":{"sha256":"dd1aaf429b6c6cdd320256b02fc206f2adb8f2d6effd56e1d2256b5c3289ef56","bytes":33116}}},
+-{"id":"2_1","chunks":[{"id":"podzamcze-0-0","bounds":{"minX":520,"maxX":720,"minZ":160,"maxZ":370},"order":10},{"id":"podzamcze-0-1","bounds":{"minX":520,"maxX":720,"minZ":370,"maxZ":580},"order":13}],"layers":{"chunks":{"sha256":"199428cd3bbfe770ad081e955994dfacc8bf4b904abc68d174e035bb2bffc858","bytes":266607},"props":{"sha256":"b8be333d70da852e3343cfc0bc363f775d1c651907d5451b6d7384061c8c7a61","bytes":23447},"map":{"sha256":"4b182b77f497eac1e2381e6b0d03a7a66a742df8dbf728e7ccb1af00dfa3a916","bytes":188047},"traffic":{"sha256":"76a19c12dc1a1103d36a28e5ec64cb9507ce99ee1f46b97537639baf288571b8","bytes":93271}}},
+-{"id":"3_1","chunks":[{"id":"podzamcze-1-0","bounds":{"minX":720,"maxX":920,"minZ":160,"maxZ":370},"order":11},{"id":"podzamcze-2-0","bounds":{"minX":920,"maxX":1120,"minZ":160,"maxZ":370},"order":12},{"id":"podzamcze-1-1","bounds":{"minX":720,"maxX":920,"minZ":370,"maxZ":580},"order":14},{"id":"podzamcze-2-1","bounds":{"minX":920,"maxX":1120,"minZ":370,"maxZ":580},"order":15}],"layers":{"chunks":{"sha256":"79525af750d6066711cbe9f9c05abc1e715c9d71a94e13cf3fd35a612679b4a2","bytes":532866},"props":{"sha256":"1c41b1dafadb3d2edc6941a2d91acb08170a552af2a9c97469f43427a1a73031","bytes":47735},"map":{"sha256":"029b9ae213dc169d57515655e016f573785230ed039338b360363525f7399e7c","bytes":297229},"traffic":{"sha256":"2171e125cc1ac527463d320f309eb4afcd53e82866ad93ad7953f2a8c49831e4","bytes":90632}}},
++{"id":"2_1","chunks":[{"id":"podzamcze-0-0","bounds":{"minX":520,"maxX":720,"minZ":160,"maxZ":370},"order":10},{"id":"podzamcze-0-1","bounds":{"minX":520,"maxX":720,"minZ":370,"maxZ":580},"order":13}],"layers":{"chunks":{"sha256":"199428cd3bbfe770ad081e955994dfacc8bf4b904abc68d174e035bb2bffc858","bytes":266607},"props":{"sha256":"bc8a08b4bc3047b5e643d4acffe34436d0c4f08219510ffc38890d41b077bb87","bytes":23486},"map":{"sha256":"4b182b77f497eac1e2381e6b0d03a7a66a742df8dbf728e7ccb1af00dfa3a916","bytes":188047},"traffic":{"sha256":"76a19c12dc1a1103d36a28e5ec64cb9507ce99ee1f46b97537639baf288571b8","bytes":93271}}},
++{"id":"3_1","chunks":[{"id":"podzamcze-1-0","bounds":{"minX":720,"maxX":920,"minZ":160,"maxZ":370},"order":11},{"id":"podzamcze-2-0","bounds":{"minX":920,"maxX":1120,"minZ":160,"maxZ":370},"order":12},{"id":"podzamcze-1-1","bounds":{"minX":720,"maxX":920,"minZ":370,"maxZ":580},"order":14},{"id":"podzamcze-2-1","bounds":{"minX":920,"maxX":1120,"minZ":370,"maxZ":580},"order":15}],"layers":{"chunks":{"sha256":"79525af750d6066711cbe9f9c05abc1e715c9d71a94e13cf3fd35a612679b4a2","bytes":532866},"props":{"sha256":"051fe4c5f959752bcffd32621edb47e9059e7929252f18c329349f7c20bb73ef","bytes":47374},"map":{"sha256":"029b9ae213dc169d57515655e016f573785230ed039338b360363525f7399e7c","bytes":297229},"traffic":{"sha256":"2171e125cc1ac527463d320f309eb4afcd53e82866ad93ad7953f2a8c49831e4","bytes":90632}}},
+ {"id":"2_2","chunks":[{"id":"podzamcze-0-2","bounds":{"minX":520,"maxX":720,"minZ":580,"maxZ":790},"order":16}],"layers":{"chunks":{"sha256":"bc33baf63ab9495a31d3383d60e0af31f27a75405f37d3da4a3681421d46331a","bytes":130124},"props":{"sha256":"9f4f2d8467fc37bab9458432b671a5f6202d1649e62bac103e42ea4464af3f4c","bytes":9665},"map":{"sha256":"0b383f1af397943140f9dbbe63303e62a779b7c8f2f39341f9e0808ef476f8a3","bytes":67828},"traffic":{"sha256":"d158bdda8df10f8664fdad8ee1a2ad5b2258e5df8903ce4d254bbb9be700a6e0","bytes":10192}}},
+-{"id":"3_2","chunks":[{"id":"podzamcze-1-2","bounds":{"minX":720,"maxX":920,"minZ":580,"maxZ":790},"order":17},{"id":"podzamcze-2-2","bounds":{"minX":920,"maxX":1120,"minZ":580,"maxZ":790},"order":18}],"layers":{"chunks":{"sha256":"d2e4cb28edfe4686c39461dd435d5ca54a57d20fe8721d5cd7a4bafc7762c58a","bytes":226703},"props":{"sha256":"3b74ca4001b1c2627a11b958cb1e7b09e8a8f222f649d806b81c98114ca5cb4a","bytes":16344},"map":{"sha256":"8fd03f019423b866c569fcc45fb55b496f63a3d07eca81923aaa2750404158f8","bytes":144608},"traffic":{"sha256":"fe21e323f299a7470012a60da5ca6c3253eb42bbb501d515959be42e1a119fa0","bytes":26500}}},
++{"id":"3_2","chunks":[{"id":"podzamcze-1-2","bounds":{"minX":720,"maxX":920,"minZ":580,"maxZ":790},"order":17},{"id":"podzamcze-2-2","bounds":{"minX":920,"maxX":1120,"minZ":580,"maxZ":790},"order":18}],"layers":{"chunks":{"sha256":"d2e4cb28edfe4686c39461dd435d5ca54a57d20fe8721d5cd7a4bafc7762c58a","bytes":226703},"props":{"sha256":"23e498c025d53638550a3e74247893869f9b523b62e4b21e1a9f7490c0136fb5","bytes":16306},"map":{"sha256":"8fd03f019423b866c569fcc45fb55b496f63a3d07eca81923aaa2750404158f8","bytes":144608},"traffic":{"sha256":"fe21e323f299a7470012a60da5ca6c3253eb42bbb501d515959be42e1a119fa0","bytes":26500}}},
+ {"id":"9_0","chunks":[{"id":"nabrzeze-0-0","bounds":{"minX":2300,"maxX":2500,"minZ":60,"maxZ":270},"order":19}],"layers":{"chunks":{"sha256":"5d7cf8ae0f55787af8a0a59b30be1ca26028bf9289b13075dbbc4e0fe6a33da3","bytes":84819},"props":{"sha256":"27ce55f95c99d925fcc293cd0233ef10079ddc7dce17fc3f525f445db87d1930","bytes":13868},"map":{"sha256":"af650c6afc34ae7eb35ad15c641584af412840198a0b3d3081bfbdd3202954ea","bytes":37334},"traffic":{"sha256":"76f252f6c9eb5d35f0ae840f01d330a91d8109e52645ae1f8cf74b25d3acf61a","bytes":12915}}},
+ {"id":"10_0","chunks":[{"id":"nabrzeze-1-0","bounds":{"minX":2500,"maxX":2700,"minZ":60,"maxZ":270},"order":20}],"layers":{"chunks":{"sha256":"54a737137f92fee28c3f73d3c66975fb98c1949e135488502aceacc8becb70f2","bytes":112000},"props":{"sha256":"8bac3f6ec61e118074c595329b319f47b52414c57a2812be386d95867f8a086b","bytes":11087},"map":{"sha256":"50562194ce4be271abfa1164a7dddd006c2f5c53453f31f0866ea2a3447001db","bytes":85918},"traffic":{"sha256":"a865ae6089e05d577823781eaea3b5e80af5e0ce0ac709bcba6856304def725d","bytes":35327}}},
+ {"id":"9_1","chunks":[{"id":"nabrzeze-0-1","bounds":{"minX":2300,"maxX":2500,"minZ":270,"maxZ":480},"order":21}],"layers":{"chunks":{"sha256":"ad4f463b3ee8503cf9220f1cf1b478ead285518d23ca943071e7c4aa4fcdc4ab","bytes":141289},"props":{"sha256":"31592d1ad016459c00dda553a42aec768481543fd7bb90dc71355804d4a1b5c4","bytes":9126},"map":{"sha256":"102b118aa7cdc5b21a65ccfcd7e5fbe6ac4e310b11f6903b9e8f689b87e35c5d","bytes":86452},"traffic":{"sha256":"e7a521481fed2294bb912ae28706e708f4a47d0bd15d94069a8c30fe30aa88c8","bytes":53761}}},
+ {"id":"10_1","chunks":[{"id":"nabrzeze-1-1","bounds":{"minX":2500,"maxX":2700,"minZ":270,"maxZ":480},"order":22}],"layers":{"chunks":{"sha256":"62d2664391d4f91203647918e3766b9134ce3385824eac270a550c5dc6c616ed","bytes":78705},"props":{"sha256":"df06ee84fd754a5a045cbf81cf9452dd49dc6bbb92ee3f41ebea4b22b8778498","bytes":9782},"map":{"sha256":"3ed72f9ff224a49c0c911be0c4973e11eebb6c648c1f62f834803f7d4fb93309","bytes":59000},"traffic":{"sha256":"98c22f30f35b85a1dedd63811da283fc7ec64db11155974516b33860efe6d0f0","bytes":9392}}},
+-{"id":"0_1","chunks":[{"id":"czechowka-0-0","bounds":{"minX":100,"maxX":310,"minZ":160,"maxZ":370},"order":23},{"id":"czechowka-0-1","bounds":{"minX":100,"maxX":310,"minZ":370,"maxZ":580},"order":25},{"id":"niecala-1-0","bounds":{"minX":-50,"maxX":100,"minZ":160,"maxZ":370},"order":34},{"id":"niecala-1-1","bounds":{"minX":-50,"maxX":100,"minZ":370,"maxZ":580},"order":36}],"layers":{"chunks":{"sha256":"1e0ae4c488c3c3dac7cd83f041b3468aef32a5a44841980dcbbfc3e850dd8645","bytes":346383},"props":{"sha256":"2c4fa64783643e5f3ace6d6ee119f16e9f3d4f9e85b1c7f0cc9e4348696352ab","bytes":13006},"map":{"sha256":"a962cba865254b03e80cb5217b47dc669ccd23514ef3b13fc9873f78fbf494ff","bytes":169997},"traffic":{"sha256":"0d902a438b9c5e830b905ffe204ef09d50eaf21c3acbf0f54cfb557a6a1bc5fa","bytes":28576}}},
+-{"id":"1_1","chunks":[{"id":"czechowka-1-0","bounds":{"minX":310,"maxX":520,"minZ":160,"maxZ":370},"order":24},{"id":"czechowka-1-1","bounds":{"minX":310,"maxX":520,"minZ":370,"maxZ":580},"order":26}],"layers":{"chunks":{"sha256":"e647687c5fa142223a42d3a062f9ec0a0877b07bf66140283fa19e48d3bc7f8f","bytes":228332},"props":{"sha256":"263bdd7b6e74309d8f614674e13aef690477f34b83ec5ddcaf293a4e954dfc68","bytes":8777},"map":{"sha256":"cf4b4075860084c8c94d28da452ec5f348d9ff3c6997d5eae4b49493517b96b6","bytes":107669},"traffic":{"sha256":"50d3406486bb2f66b1baaa2a204b2a2a58707c1055359c6f25083a6bb665d46a","bytes":45968}}},
++{"id":"0_1","chunks":[{"id":"czechowka-0-0","bounds":{"minX":100,"maxX":310,"minZ":160,"maxZ":370},"order":23},{"id":"czechowka-0-1","bounds":{"minX":100,"maxX":310,"minZ":370,"maxZ":580},"order":25},{"id":"niecala-1-0","bounds":{"minX":-50,"maxX":100,"minZ":160,"maxZ":370},"order":34},{"id":"niecala-1-1","bounds":{"minX":-50,"maxX":100,"minZ":370,"maxZ":580},"order":36}],"layers":{"chunks":{"sha256":"1e0ae4c488c3c3dac7cd83f041b3468aef32a5a44841980dcbbfc3e850dd8645","bytes":346383},"props":{"sha256":"b1de0ee0a994f30c4031cc69789286c7caf94d6acf312a0da328b423fdea80aa","bytes":13007},"map":{"sha256":"a962cba865254b03e80cb5217b47dc669ccd23514ef3b13fc9873f78fbf494ff","bytes":169997},"traffic":{"sha256":"0d902a438b9c5e830b905ffe204ef09d50eaf21c3acbf0f54cfb557a6a1bc5fa","bytes":28576}}},
++{"id":"1_1","chunks":[{"id":"czechowka-1-0","bounds":{"minX":310,"maxX":520,"minZ":160,"maxZ":370},"order":24},{"id":"czechowka-1-1","bounds":{"minX":310,"maxX":520,"minZ":370,"maxZ":580},"order":26}],"layers":{"chunks":{"sha256":"e647687c5fa142223a42d3a062f9ec0a0877b07bf66140283fa19e48d3bc7f8f","bytes":228332},"props":{"sha256":"3afa4d3ce7dfdeef5e0d7933a8587c8359abe96bdca748980db68d233c3ff457","bytes":8816},"map":{"sha256":"cf4b4075860084c8c94d28da452ec5f348d9ff3c6997d5eae4b49493517b96b6","bytes":107669},"traffic":{"sha256":"50d3406486bb2f66b1baaa2a204b2a2a58707c1055359c6f25083a6bb665d46a","bytes":45968}}},
+ {"id":"0_2","chunks":[{"id":"czechowka-0-2","bounds":{"minX":100,"maxX":310,"minZ":580,"maxZ":790},"order":27},{"id":"niecala-1-2","bounds":{"minX":-50,"maxX":100,"minZ":580,"maxZ":790},"order":38}],"layers":{"chunks":{"sha256":"5620555d1518c1938787c02d25b433bb11aaf5a7d7b1947cb0e3a3698de0eef0","bytes":179252},"props":{"sha256":"c8aacdbab7c8715cb808fb79ff013dc9f0583f2356860ebef035e7e33bb3bdec","bytes":6986},"map":{"sha256":"1b79ce4b978d600aff87a1961051c20048164b1e00c5e12b84aef2c511dd8f8d","bytes":89298},"traffic":{"sha256":"49a2a9764395dd6a9618b38f5f7ef654ad26543b3e27810011b0753669ca12d9","bytes":2914}}},
+ {"id":"1_2","chunks":[{"id":"czechowka-1-2","bounds":{"minX":310,"maxX":520,"minZ":580,"maxZ":790},"order":28}],"layers":{"chunks":{"sha256":"7c1395e452c9074dcb6efcc8aae82eefb33fa3a272041f9296c297f2b078cecb","bytes":74717},"props":{"sha256":"f8e39cf2761415bec3bb851e34807e1ed38fed8b076a6b8a1c44f264882c186c","bytes":3636},"map":{"sha256":"65cbc1bbd306f854c0a3a4d26d09672d507aee68d28d198f01a02452c18f9879","bytes":43718},"traffic":{"sha256":"43f95f10aadf54c202f8cab750ee70178c040e17cd6b69af55b0d217b1f0724c","bytes":10642}}},
+ {"id":"3_-1","chunks":[{"id":"podwale-0-0","bounds":{"minX":760,"maxX":940,"minZ":-240,"maxZ":-40},"order":29}],"layers":{"chunks":{"sha256":"4bf759af43b123530a15d4a095ec7bfad63cf8a8967848cdf6dc3efb037d7068","bytes":90228},"props":{"sha256":"19bfe54398d999c49dc826adb6c8faa7973e548def6d84e6389e3277afc580a4","bytes":4015},"map":{"sha256":"1fa4b6007bed736a2a530c4622de53b3b0b50dc458b28205432784769a72bf0c","bytes":46214},"traffic":{"sha256":"9619efd2058a3fdbd6793530186b31ba5694e404a3e05f1896fc4eba8b29339b","bytes":719}}},
+diff --git a/tools/osm-import/src/decal-walls.ts b/tools/osm-import/src/decal-walls.ts
+index 6ce63695d..035fadb08 100644
+--- a/tools/osm-import/src/decal-walls.ts
++++ b/tools/osm-import/src/decal-walls.ts
+@@ -176,9 +176,5 @@ export { lublinDoorWalls } from "./door-walls.ts";
+ /** The decal walls of Lublin as the game draws it. */
+ export const lublinDecalWalls = (): DecalWall[] => cityDecalWalls(WORLD_SCENERY);
+ 
+-/** The houses the game builds higher than the map (`rise`, the superstructures of 2077): outline and top with what stands on the roof (world y). */
+-export const raisedHouses = (): { ring: { x: number; z: number }[]; top: number }[] =>
+-  cityFrames(WORLD_SCENERY).flatMap(({ frame: f }) => ((f.b.rise ?? 0) > 0 ? [{ ring: f.walls.map((w) => ({ x: w.a.x, z: w.a.z })), top: f.top + (f.b.rise ?? 0) }] : []));
+-
+ /** Where the people of Hebi stand (`TERRITORY_GROUPS`), for the gang's marks. */
+ export const hebiPlaces = (): { x: number; z: number }[] => TERRITORY_GROUPS.filter((g) => TERRITORIES[g.territory].faction === "hebi").map((g) => ({ x: g.core.x, z: g.core.z }));
+diff --git a/tools/osm-import/src/graffiti-clear.ts b/tools/osm-import/src/graffiti-clear.ts
+index 5960d3590..2aefcffce 100644
+--- a/tools/osm-import/src/graffiti-clear.ts
++++ b/tools/osm-import/src/graffiti-clear.ts
+@@ -7,6 +7,7 @@ import type { StreetPropItem, StreetPropKind } from "../../../packages/core/src/
+ import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
+ import type { Pt } from "./geometry.ts";
+ import { segmentDistance } from "../../../packages/core/src/math/geometry2d.ts";
++import { BARRIER_THICKNESS, type BarrierKind } from "../../../packages/core/src/world/barriers.ts";
+ 
+ /** What stands up into the view, as upright posts round its place: radius, from and up to what height over its foot (m). */
+ type Post = readonly [r: number, from: number, to: number];
+@@ -78,3 +79,32 @@ export const hiddenBy = (items: readonly StreetPropItem[], chunks: readonly Lubl
+     return hidden / (cols * rows);
+   };
+ };
++
++/** The barriers one does not see through, and how near before a wall one of them hides what is painted on it (m). */
++const MASONRY: ReadonlySet<BarrierKind> = new Set(["wall", "retaining-wall", "city-wall"]);
++export const MASONRY_NEAR = 0.3;
++
++/**
++ * `behind(at, from, to, n, lift)`: does a masonry wall of the map run through the first `MASONRY_NEAR` metres before a house's
++ * wall, whose front looks along `n`, anywhere between `from` and `to` along it, higher than `lift` over the ground?
++ */
++export const masonryBefore = (chunks: readonly Pick<LublinChunkData, "barriers">[]): ((at: (u: number) => Pt, from: number, to: number, n: Pt, lift: number) => boolean) => {
++  const walls = new SpatialHash<Block>(16);
++  for (const f of chunks.flatMap((c) => c.barriers ?? [])) {
++    if (!MASONRY.has(f.kind)) continue;
++    const r = BARRIER_THICKNESS[f.kind] / 2;
++    for (let k = 0; k + 3 < f.line.length; k += 2) {
++      const [a, c] = [{ x: f.line[k]!, z: f.line[k + 1]! }, { x: f.line[k + 2]!, z: f.line[k + 3]! }];
++      walls.insert({ a, c, r, foot: 0, top: f.height }, Math.min(a.x, c.x) - r, Math.min(a.z, c.z) - r, Math.max(a.x, c.x) + r, Math.max(a.z, c.z) + r);
++    }
++  }
++  return (at, from, to, n, lift) => {
++    const count = Math.max(1, Math.ceil((to - from) / 0.1));
++    for (let i = 0; i <= count; i++) for (const out of [0.02, 0.1, 0.2, MASONRY_NEAR]) {
++      const w = at(from + ((to - from) * i) / count);
++      const p = { x: w.x + n.x * out, z: w.z + n.z * out };
++      if (walls.query(p.x, p.z, p.x, p.z).some((b) => b.top > lift && segmentDistance(p.x, p.z, b.a.x, b.a.z, b.c.x, b.c.z) < b.r)) return true;
++    }
++    return false;
++  };
++};
+diff --git a/tools/osm-import/src/graffiti-seen.ts b/tools/osm-import/src/graffiti-seen.ts
+index 4a239e4d8..75f6f2a7f 100644
+--- a/tools/osm-import/src/graffiti-seen.ts
++++ b/tools/osm-import/src/graffiti-seen.ts
+@@ -20,7 +20,7 @@ export interface Eyes {
+ }
+ 
+ /** A house in the way: its outline and its top (world y). */
+-export interface House {
++interface House {
+   readonly ring: readonly Pt[];
+   readonly top: number;
+ }
+@@ -36,7 +36,7 @@ const crossing = (a: Pt, c: Pt, p: Pt, q: Pt): number | null => {
+ };
+ 
+ /** `seen(at, n, ground, y, eyes)`: of the eyes (distances and turns; `VIEWS` of them), how many see the point `y` high on the wall at `at` whose front looks along `n`. */
+-export const seenFrom = (chunks: readonly LublinChunkData[], raised: readonly House[] = []): ((at: Pt, n: Pt, ground: number, y: number, eyes?: Eyes) => number) => {
++export const seenFrom = (chunks: readonly LublinChunkData[]): ((at: Pt, n: Pt, ground: number, y: number, eyes?: Eyes) => number) => {
+   const houses = new SpatialHash<House>(32);
+   for (const b of chunks.flatMap((c) => c.buildings)) {
+     const ring: Pt[] = [];
+@@ -45,10 +45,6 @@ export const seenFrom = (chunks: readonly LublinChunkData[], raised: readonly Ho
+     const box = ringBounds(ring);
+     houses.insert({ ring, top: b.y + b.plinth + b.height }, box.minX, box.minZ, box.maxX, box.maxZ);
+   }
+-  for (const h of raised) {
+-    const box = ringBounds(h.ring);
+-    houses.insert(h, box.minX, box.minZ, box.maxX, box.maxZ);
+-  }
+   return (at, n, ground, y, eyes = { far: FAR, turn: TURN }) => {
+     const c = { x: at.x + n.x * 0.3, z: at.z + n.z * 0.3 };
+     const reach = Math.max(...eyes.far);
+diff --git a/tools/osm-import/src/props-build.ts b/tools/osm-import/src/props-build.ts
+index f5826eda4..0aeeb9e8b 100644
+--- a/tools/osm-import/src/props-build.ts
++++ b/tools/osm-import/src/props-build.ts
+@@ -26,6 +26,7 @@ import { type PropsStats, placeProps } from "./props-gen.ts";
+ import { loadBuildingTags, loadNodeTags } from "./props-art.ts";
+ import type * as DecalWalls from "./decal-walls.ts";
+ import type * as VenueBoards from "./venue-boards.ts";
++import { churchHouses, loadChurchLand } from "./church-land.ts";
+ import { type DecalsOut, addDecals } from "./props-decals.ts";
+ import { Site } from "./props-site.ts";
+ import { SITES_OUT, emitSites, loadSiteOutlines, planSites } from "./construction-table.ts";
+@@ -166,7 +167,7 @@ export const buildProps = async (extra: readonly Plugin[] = []): Promise<BuiltPr
+     blockOf: decalWalls.furnitureBlock,
+     passages: decalWalls.PASSAGES,
+     hebi: decalWalls.hebiPlaces(),
+-    raised: decalWalls.raisedHouses(),
++    church: churchHouses(chunks, loadChurchLand()),
+   });
+   // The still crowd (ADR-0058 stage 8) last: it keeps clear of every piece, and of the simulation's moving
+   // crowd, which seats itself on this run's furniture (the crowd does not read the figures).
+diff --git a/tools/osm-import/src/props-decals.ts b/tools/osm-import/src/props-decals.ts
+index c5d9ff2a5..350a5d7cb 100644
+--- a/tools/osm-import/src/props-decals.ts
++++ b/tools/osm-import/src/props-decals.ts
+@@ -37,8 +37,8 @@ import { segmentDistance } from "../../../packages/core/src/math/geometry2d.ts";
+ import type { Pt } from "./geometry.ts";
+ import type { Tags } from "./osm.ts";
+ import { addStreetDecals } from "./props-decals-street.ts";
+-import { type House, seenFrom } from "./graffiti-seen.ts";
+-import { hiddenBy } from "./graffiti-clear.ts";
++import { seenFrom } from "./graffiti-seen.ts";
++import { hiddenBy, masonryBefore } from "./graffiti-clear.ts";
+ import { type DecalSpot, paintCity } from "./graffiti-plan.ts";
+ import { LISTED_BUILDINGS } from "./listed-buildings.ts";
+ import { yawOf } from "./props-place.ts";
+@@ -109,8 +109,8 @@ export interface DecalWall {
+ export interface DecalContext {
+   /** Where the people of the gang of the snake stand (`TERRITORY_GROUPS`): its marks are near them only. */
+   readonly hebi?: readonly Pt[];
+-  /** The houses the game builds higher than the map: they stand before what is painted behind them. */
+-  readonly raised?: readonly House[];
++  /** The map's ids of the houses on church land (`church-land.ts`): no graffiti goes on them. */
++  readonly church?: ReadonlySet<string>;
+   /** The ground the game puts the furniture on (the shaped terrain): a piece's `y`. */
+   readonly groundY: (p: Pt) => number;
+   /** The paving drawn at a point; the ground without it. */
+@@ -180,7 +180,9 @@ export const PLATE_HIGHEST = 3.2;
+ export const STREET_REACH = 14;
+ /** How far in front of a decal the ground must be open, and the corners' look-out for neighbours (m). */
+ export const FRONT = 0.4;
+-const OUT = 0.05;
++/** The neighbours are looked for this far off the wall, just before the paint and a little on (m), and at least this often along the decal (m). */
++const OUT = [0.03, 0.05];
++const LOOK_STEP = 0.2;
+ 
+ const dmDown = (v: number): number => Math.floor(v * 10 + 1e-6) / 10;
+ const dmUp = (v: number): number => Math.ceil(v * 10 - 1e-6) / 10;
+@@ -208,7 +210,7 @@ interface WallSpot {
+ }
+ 
+ /** Why a spot was turned down, for the importer's report. */
+-export type Reject = "neighbour" | "board" | "decal" | "passage" | "front" | "top" | "district" | "fixture";
++export type Reject = "neighbour" | "board" | "decal" | "passage" | "front" | "top" | "district" | "fixture" | "masonry";
+ 
+ /** A wall decal's stretch along its wall and its bottom and top (world y). */
+ type Rect = { readonly u0: number; readonly u1: number; readonly bottom: number; readonly top: number; readonly paint?: boolean };
+@@ -259,12 +261,10 @@ const settle = (site: Site, w: DecalWall, s: WallSpot, ctx: DecalContext, street
+   if (height < MIN_HEIGHT || lift < 0 || lift > s.maxLift + 1e-6) return "top";
+   const bottom = y + lift;
+   const top = bottom + height;
+-  for (const u of [u0, u1]) {
+-    for (const yy of [bottom, top]) {
+-      const p = pointOn(w, u, OUT);
+-      const n = w.neighbourTop(p.x, p.z);
+-      if (n !== null && n > yy) return "neighbour";
+-    }
++  const looks = Math.ceil(s.width / LOOK_STEP);
++  for (let i = 0; i <= looks; i++) for (const out of OUT) {
++    const p = pointOn(w, u0 + (s.width * i) / looks, out);
++    if ((w.neighbourTop(p.x, p.z) ?? -Infinity) > bottom) return "neighbour";
+   }
+   if (w.boards.some((b) => b.u0 < u1 + BOARD_ROOM && b.u1 > u0 - BOARD_ROOM && b.bottom < top + BOARD_ROOM && b.top > bottom - BOARD_ROOM)) return "board";
+   if (s.kind === "graffiti" && !s.behind && w.fixtures?.some((b) => b.u0 < u1 + FIXTURE_ROOM && b.u1 > u0 - FIXTURE_ROOM && b.bottom < top && b.top > bottom)) return "fixture";
+@@ -460,9 +460,10 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
+   const byBuilding = new Map<string, DecalWall[]>();
+   for (const w of walls) byBuilding.set(w.building, [...(byBuilding.get(w.building) ?? []), w]);
+   const spots: DecalSpot[] = [];
+-  const seen = seenFrom(site.chunks, ctx.raised);
++  const seen = seenFrom(site.chunks);
+   const lamps = [...byChunk.values()].flat().filter((i) => LAMPS.has(i.prop));
+   const hidden = hiddenBy([...byChunk.values()].flat(), site.chunks);
++  const masonry = masonryBefore(site.chunks);
+   for (const [building, list] of byBuilding) {
+     const tags = ctx.buildingTags?.get(list[0]!.osm);
+     // What each wall already carries: its doors (ADR-0058 stage 9), then the plate, the graffiti round them.
+@@ -473,7 +474,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
+       if (typeof got === "string") rejected[`house-plate ${got}`] = (rejected[`house-plate ${got}`] ?? 0) + 1;
+       else put(got);
+     }
+-    if (isProtected(list[0]!, tags)) continue;
++    if (isProtected(list[0]!, tags) || ctx.church?.has(list[0]!.osm)) continue;
+     list.forEach((w, k) => {
+       // Where a hand stops to write: the wall's ends, its doors and pipes.
+       const edges = [0, w.length, ...taken[k]!.flatMap((r) => [r.u0, r.u1]), ...(w.fixtures ?? []).filter(isPipe).map((r) => (r.u0 + r.u1) / 2)];
+@@ -492,7 +493,8 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
+             share: (PAINT[w.district] ?? 0) * ZONE_SHARE[zone],
+             put: (p) => {
+               // A building over a district's edge: the piece goes by the district it is in.
+-              const got = (PAINT[site.chunkAt(pointOn(w, p.u))?.district ?? ""] ?? 0) <= 0 ? "district" : settle(site, w, { kind: "graffiti", ...p }, ctx, zone !== "mural", taken[k]!);
++              const got = (PAINT[site.chunkAt(pointOn(w, p.u))?.district ?? ""] ?? 0) <= 0 ? "district"
++                : masonry((u) => pointOn(w, u), p.u - p.width / 2, p.u + p.width / 2, { x: w.nx, z: w.nz }, p.bottom - ctx.groundY(pointOn(w, p.u))) ? "masonry" : settle(site, w, { kind: "graffiti", ...p }, ctx, zone !== "mural", taken[k]!);
+               if (typeof got === "string") rejected[`graffiti ${got}`] = (rejected[`graffiti ${got}`] ?? 0) + 1;
+               else put(got);
+               return typeof got !== "string";
+diff --git a/tools/osm-import/test/decal-walls.test.ts b/tools/osm-import/test/decal-walls.test.ts
+index cdfbdbd29..b186f1e59 100644
+--- a/tools/osm-import/test/decal-walls.test.ts
++++ b/tools/osm-import/test/decal-walls.test.ts
+@@ -3,10 +3,10 @@ import { TERRITORIES } from "../../../packages/core/src/world/territories";
+ import { planShopfronts } from "../../../packages/engine/src/renderer/mapcity/facade-props";
+ import { TERRITORY_GROUPS } from "../../../packages/sim/src/content/territory-groups";
+ import { WORLD_SCENERY } from "../../../packages/sim/src/content/world-map";
+-import { cityDecalWalls, hebiPlaces, raisedHouses } from "../src/decal-walls.ts";
++import { cityDecalWalls, hebiPlaces } from "../src/decal-walls.ts";
+ import { cityFrames } from "../src/venue-boards.ts";
+ 
+-/** What the graffiti's plan learns of the city's walls (ADR-0143 P3i): the light of their plaster, the venues' fronts, the houses built higher, where Hebi stands. */
++/** What the graffiti's plan learns of the city's walls (ADR-0143 P3i): the light of their plaster, the venues' fronts, where Hebi stands. */
+ 
+ describe("the walls the graffiti goes on", () => {
+   const frames = cityFrames(WORLD_SCENERY);
+@@ -35,14 +35,6 @@ describe("the walls the graffiti goes on", () => {
+ });
+ 
+ describe("what else the plan is told of", () => {
+-  it("has every house the game builds higher than the map, with what stands on its roof", () => {
+-    const high = cityFrames(WORLD_SCENERY).filter((b) => (b.frame.b.rise ?? 0) > 0);
+-    const raised = raisedHouses();
+-    expect(high.length).toBeGreaterThan(5);
+-    expect(raised.map((h) => h.top)).toEqual(high.map((b) => b.frame.top + b.frame.b.rise!));
+-    expect(raised.every((h) => h.ring.length >= 3)).toBe(true);
+-  });
+-
+   it("knows where the people of Hebi stand", () => {
+     const hebi = TERRITORY_GROUPS.filter((g) => TERRITORIES[g.territory].faction === "hebi");
+     expect(hebi.length).toBeGreaterThan(0);
+diff --git a/tools/osm-import/test/graffiti-view.test.ts b/tools/osm-import/test/graffiti-view.test.ts
+index 4dfd56a91..70b9251bb 100644
+--- a/tools/osm-import/test/graffiti-view.test.ts
++++ b/tools/osm-import/test/graffiti-view.test.ts
+@@ -1,7 +1,7 @@
+ import { describe, expect, it } from "vitest";
+ import type { StreetPropItem, StreetPropKind } from "../../../packages/core/src/world/city-geo.ts";
+ import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
+-import { hiddenBy } from "../src/graffiti-clear.ts";
++import { MASONRY_NEAR, hiddenBy, masonryBefore } from "../src/graffiti-clear.ts";
+ import { VIEWS, seenFrom } from "../src/graffiti-seen.ts";
+ import { MAIN_WAY, WAY_NEAR, seenOnWay, wayAway } from "../src/graffiti-way.ts";
+ import { stretch } from "./graffiti-street.ts";
+@@ -30,11 +30,6 @@ describe("seen over the houses before it", () => {
+     expect(see(0.1, 11.65, { far: [13], turn: [0] })).toBe(0);
+     expect(seenFrom([house(9)])(at, n, 0, 2)).toBeLessThan(35);
+   });
+-
+-  it("knows the houses the game builds higher than the map", () => {
+-    const ring = [{ x: -5, z: 12 }, { x: 5, z: 12 }, { x: 5, z: 14 }, { x: -5, z: 14 }];
+-    expect([seenFrom(NONE, [{ ring, top: 9 }])(at, n, 0, 2, over), seenFrom(NONE, [{ ring, top: 0.5 }])(at, n, 0, 2, over)]).toEqual([0, 1]);
+-  });
+ });
+ 
+ describe("hidden by poles, trees and fences", () => {
+@@ -78,6 +73,30 @@ describe("hidden by poles, trees and fences", () => {
+   });
+ });
+ 
++describe("a masonry wall before a house's", () => {
++  /** A house's wall along +x at z = 0 that looks along +z, a piece on it from 1 to 3 m, a wall of the map with its axis `off` before it. */
++  const behind = (off: number, o: { kind?: string; height?: number; from?: number; to?: number; lift?: number } = {}): boolean => {
++    const { kind = "wall", height = 2, from = -5, to = 10, lift = 0.5 } = o;
++    return masonryBefore([chunk({ barriers: [{ id: "w1", kind, height, line: [from, off, to, off] }] })])((u) => ({ x: u, z: 0 }), 1, 3, { x: 0, z: 1 }, lift);
++  };
++
++  it("hides what is painted within 0.3 m behind it, also where its axis runs in the house; not farther off nor behind the front", () => {
++    expect(MASONRY_NEAR).toBe(0.3);
++    // A wall is 0.3 m thick: its near face lies 0.15 m before its axis.
++    expect([-0.2, -0.1, 0, 0.3, 0.44, 0.46].map((off) => behind(off))).toEqual([false, true, true, true, true, false]);
++    expect([behind(0.7, { kind: "city-wall" }), behind(0.49, { kind: "retaining-wall" }), behind(0.51, { kind: "retaining-wall" })]).toEqual([true, true, false]);
++  });
++
++  it("is of masonry, as high as the piece's foot and somewhere along the piece", () => {
++    expect(["fence", "hedge", "gate", "lift-gate"].map((kind) => behind(0.1, { kind }))).toEqual([false, false, false, false]);
++    expect([behind(0.1, { height: 0.49 }), behind(0.1, { height: 0.51 })]).toEqual([false, true]);
++    expect([behind(0.1, { from: 3.2 }), behind(0.1, { from: 2.9 }), behind(0.1, { to: 0.8 }), behind(0.1, { to: 1.1 })]).toEqual([false, true, false, true]);
++    // A thin end of a wall in the middle of the piece.
++    expect(behind(0.1, { from: 2.02, to: 2.04 })).toBe(true);
++    expect(masonryBefore([chunk({ barriers: undefined })])((u) => ({ x: u, z: 0 }), 1, 3, { x: 0, z: 1 }, 0.5)).toBe(false);
++  });
++});
++
+ describe("the way of the main jobs", () => {
+   it("runs from the clinic to the castle without a hole, and is as far as its nearest stretch", () => {
+     MAIN_WAY.slice(1).forEach((b, i) => expect(Math.hypot(b.x - MAIN_WAY[i]!.x, b.z - MAIN_WAY[i]!.z)).toBeLessThan(28));

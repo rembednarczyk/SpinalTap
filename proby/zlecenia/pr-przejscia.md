@@ -1,4 +1,4 @@
-**Dla gracza.** Przechodnie idący schodami na wiadukt Zamkowej nie stają już na dobre pod krawędzią pomostu przy (733; 161).
+**Dla gracza.** Przechodnie wchodzący z dołu schodami na wiadukt Zamkowej nie stają już na dobre pod krawędzią pomostu przy (733; 161). Ruszający ze stopni tuż przy tej krawędzi stają tam dużo rzadziej: w siatce kontroli nie dochodzi 7 z 780 przejść, na main 32.
 
 **Jak.**
 - G-2309: prosta droga do celu (`bankBetween`) nie widziała progu ze schodów na pomost obok. Próg wyższy niż stopień (0,45 m) jest teraz ścianą z obu stron schodów. Teren i tory bez zmian.
@@ -9,7 +9,9 @@
 
 **Do oceny.** Przy (559,9; 103,5) przechodnie przechodzą; staje tylko Seki idąca metr obok osi, na krzewie obok schodów (kafel, bez zmian).
 
-**Nie sprawdzono.** Podglądu w grze.
+**Podgląd w grze (kontrola).** Oba miejsca G-2308: przy sądzie Seki staje przy widocznym murze z oknami, przy archikatedrze przy zamkniętych drzwiach portalu.
+
+**Nie sprawdzono.** Podglądu przechodniów na schodach w grze. Rzadkie postoje przy rogu pomostu (733,4; 161,2) zostają do rejestru.
 
 **Przy okazji.** Test kolejności aut kafli (`tile-registry-parked`) podzielony na trzy, bo na wolnym runnerze przekraczał próg czasu; pokrycie bez zmian.
 

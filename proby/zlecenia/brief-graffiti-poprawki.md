@@ -5,4 +5,14 @@ Zasady: S/brief-rules.md (od „Tempo od 28.12”). S=/tmp/claude-0/s/9993994597
 3. Malunki za murem w641302152 przy garażu w67499315 (3 całe, 1 częściowo): plan omija mury (wall, retaining-wall, city-wall) do 0,3 m przed ścianą, cel 0, test.
 4. Kafle z generatora (`osm:build` przez seki-heavy), `hashes:check`, liczby w ADR-0143, changelogu i opisie PR S/pr-graffiti.md po zmianie; popraw też zdania podane przez kuratora w `poprawki_tekstu`.
 5. REMUR i アキラ na pawilonie w1236054202 zostają. Żadna z ośmiu wcześniejszych ocen obrazu nie może się pogorszyć: rozkład poza wymienionymi miejscami ma zostać ten sam, w granicach działania generatora; podaj, ile malunków się przesunęło.
-Dopisane przez orkiestratora uwagi kontroli kodu: na końcu tego pliku.
+
+## Kontrola kodu (pełny werdykt: ten sam journal, ostatni wynik)
+6. BLOKUJE, zrób to NAJPIERW: farba wycina dziury w wejściach do metra i w bryłach zastępczych Alchemii, w każdym wyglądzie. `npr/wall-graffiti.ts` bierze za farbę wszystko z `vUV.x > 0.5`, a `MeshSink.quad` i `box` wpisują innym meblom uv od 0 do 1. Kadry przed i po: S/v-graffiti-metro-przed-po.jpg, S/v-graffiti-alchemia-przed-po.jpg. Próg ma leżeć między 1 a 8 (najmniejsze `left` atlasu) w obu miejscach shadera i wynikać ze stałej używanej też przez generator albo test, żeby zmiana atlasu nie mogła go zepsuć. Popraw komentarze w wall-graffiti.ts i decal-paint.ts (gotowe zdania w `poprawki_tekstu`).
+7. BLOKUJE: test do punktu 6: blok z wejściem metra i bryłami zastępczymi (`nearSink`, `buildFar`) nie ma poza graffiti uv branego za farbę, piksel z uv (1, 1) nie jest wycinany, a z uv 8 jest farbą. Sprawdź też wszystkie inne siatki pieczone z tym materiałem (kable słupów, wzorcowa ulica, szyldy, drzewa), z bliska i z daleka.
+8. BLOKUJE: `mgla` przy (1048,97; 577,92) wchodzi w ścianę wyższego sąsiada (zasłonięte 25 %). `settle` w props-decals.ts ma sprawdzać punkty na całej szerokości i 0,03 m od ściany. Cel 0 na kaflach, test w graffiti-map.
+9. Tanie: testy na `mist.from`, próg ziarna i zakres `vColor.b`, jeśli mieszczą się w istniejącym teście piksela; podłączenie `raised` w props-build.ts usuń, jeśli na nic nie wpływa.
+Po zmianie zdjęcia przed i po (origin/main i HEAD, GitHub, najwyżej 12 kadrów, noc i 13:00, bez look i full,elewacje): dwa wejścia metra, Alchemia z daleka, nowy napis „ŚWIEŻO MALOWANE”, REMUR z アキラ, NANA. Obejrzyj cały kadr, a nie sam malunek.
+
+## Kolizje
+#2247 zmienia packages/sim/src/systems/ai/straight-walk.ts i content/scene-blocks.ts, #2244 police-*; gałąź cien2 (cieniowanie postaci) zmienia engine/src/npr/toon-*: nie ruszaj tych plików bez potrzeby. CI na 36c2d855a jest zielone.
+**Oddaj:** poprawiony opis S/pr-graffiti.md, raport do 1500 znaków, arkusz zdjęć S/pm/graffiti/ark-poprawki.png.

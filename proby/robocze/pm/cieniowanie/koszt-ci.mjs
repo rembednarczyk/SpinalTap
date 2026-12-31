@@ -31,10 +31,10 @@ const kadr = (page, k) => page.evaluate(async (k) => {
 
 // node koszt-ci.mjs <high|low> <look albo ->: czas klatki, programy i start, na przemian dzis i nowe na jednej maszynie
 const [q, look] = process.argv.slice(2), out = [];
-for (const jak of ["dzis", "nowe", "dzis", "nowe"]) {
+for (const jak of (process.argv[3] === "-" ? ["dzis", "nowe", "dzis", "nowe"] : ["dzis", "nowe"])) {
   const z = SCENY.noc2, g = await openGame(process.env.DIST_PO, `weather=rain&crowd=off&traffic=off&quality=${q}${look === "-" ? "" : "&look=" + look}${jak === "nowe" ? "&shading=sheet" : ""}`, 22, [1280, 720]);
   await scena(g.page, z.scena); await kadr(g.page, z.kadry.m3);
-  const r = await g.page.evaluate(async () => { const s = window.__seki, kl = () => new Promise((r) => requestAnimationFrame(() => r())), se = []; for (let k = 0; k < 6; k++) { const od = s.frames(), t = performance.now(); while (s.frames() < od + 5) await kl(); se.push((performance.now() - t) / (s.frames() - od)); } se.sort((a, b) => a - b); const e = window.__kamera.getScene().getEngine(); return { ms: +((se[2] + se[3]) / 2).toFixed(1), min: +se[0].toFixed(1), max: +se[5].toFixed(1), programy: Object.keys(e._compiledEffects).length }; });
+  const r = await g.page.evaluate(async () => { const s = window.__seki, kl = () => new Promise((r) => requestAnimationFrame(() => r())), se = []; for (let k = 0; k < (location.search.includes("look=") ? 3 : 6); k++) { const od = s.frames(), t = performance.now(); while (s.frames() < od + (location.search.includes("look=") ? 3 : 5)) await kl(); se.push((performance.now() - t) / (s.frames() - od)); } se.sort((a, b) => a - b); const e = window.__kamera.getScene().getEngine(); return { ms: +((se[(se.length - 1) >> 1] + se[se.length >> 1]) / 2).toFixed(1), min: +se[0].toFixed(1), max: +se.at(-1).toFixed(1), programy: Object.keys(e._compiledEffects).length }; });
   out.push({ jak, start: g.seconds, ...r }); console.log(q, look, JSON.stringify(out.at(-1))); await g.stop();
 }
 writeFileSync(`${process.env.OUT}/koszt-${q}-${look === "-" ? "bez" : "look"}.json`, JSON.stringify(out, null, 1));

@@ -1,7 +1,7 @@
 import json,glob
 A='/tmp/claude-0/s/999399459739/scratchpad/radiowoz-zawracanie/'
 R=lambda k:{(s,r['name']):r for s in ['stay','new','calls','put','turn','traf','slow','kap'] for f in glob.glob(A+k+'/'+s+'-*.jsonl') for r in map(json.loads,open(f)) if isinstance(r,dict)}
-a,b=R('przed'),R('po3'); json.dump(list(a.values()),open(A+'przed.json','w')); json.dump(list(b.values()),open(A+'po3-czesc.json','w'))
+a,b=R('przed'),R('po3'); json.dump(list(a.values()),open(A+'przed.json','w')); json.dump(list(b.values()),open(A+'po.json','w'))
 n=[k for k in a if k in b]
 def st(x,ks): return dict(n=len(ks),doj=sum(x[k]['arr']>=0 for k in ks),p20=sum(x[k]['most']>20 for k in ks),pch=sum(x[k]['push']>.3 for k in ks),ud=sum(bool(x[k]['hits']) for k in ks),kJ05=sum(any(h[0]>=500 for h in x[k]['hits']) for k in ks),kJ2=sum(any(h[0]>=2000 for h in x[k]['hits']) for k in ks))
 for s in ['stay','new','calls','put','turn','traf','slow','kap']:

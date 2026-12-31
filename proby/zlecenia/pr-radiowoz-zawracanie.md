@@ -1,15 +1,18 @@
-fix(sim): radiowóz nie wypada z ciasnych zawrotek i nie stoi bez końca przy zawracaniu (G-2291, część G-2290 i G-2289)
+fix(sim): radiowóz nie wypada z ciasnych zawrotek i rzadziej stoi bez końca przy zawracaniu (G-2291, część G-2290 i G-2289)
 
 **Dla gracza**
-- G-2291: na końcu ulicy przy (293; 121) wóz obraca się w miejscu, zamiast wyjechać na ścianę. Potrzebował 2,66 m wolnego dokładnie w szczycie łuku, było 2,4 m, więc jechał łukiem ciaśniejszym, niż skręca. Teraz obraca się do 1 m od szczytu. Reguła obejmuje też koniec trasy 27.
-- G-2290: gdy wóz stoi 10 s w miejscu zawracania, a wezwanie jest do 70 m, załoga wysiada i idzie pieszo. Na trasach 29, 30 i 82 wóz czekał na auto, które podjechało za nim, a ono na niego.
+- G-2291: na końcu ulicy przy (293; 121) wóz obraca się w miejscu, do 1 m od szczytu łuku, zamiast wyjechać na ścianę.
+- G-2290: gdy wóz stoi 16 s w miejscu zawracania, a obaj strażnicy mają stamtąd do 60 m pieszo tam i z powrotem, wysiadają i idą na miejsce. Wóz, który ruszyłby sam (na main po najwyżej 13,8 s), dojeżdża jak dotąd. Obrót na oczach gracza nie liczy się jako postój.
+- Strażnik wraca do drzwi wozu także na zboczu; dotąd szedł prosto w ścianę.
 
-**Pomiar**, 471 ustawień bez pościgu (`S/radiowoz-zawracanie/przed.json`, `po.json`): dojazdy 400 → 427, postoje ponad 20 s 51 → 26, pchnięcia ponad 0,3 m 45 → 44, średni czas wspólnych dojazdów 31,5 → 31,1 s. Wezwania calls 30 20: 62,2 → 40,8 s i 71,5 → 53,9 s, bez uderzeń.
+**Pomiar**, 471 ustawień (`S/radiowoz-zawracanie/porownanie.txt`): dojazdy 400 → 423, postoje ponad 20 s 51 → 35, pchnięcia 45 → 45, średni czas 31,53 → 31,52 s, żaden wspólny bieg dłuższy o ponad 3 s. W 22 dojazdach załoga idzie pieszo z 19-38 m; na main te wezwania nie dochodziły do skutku. Pełny przebieg wezwania: `r2/po3-*.jsonl`.
 
 **Zostaje**
-- Seki przy zawracaniu, wezwanie 107-128 m dalej: wóz stoi jak dotąd (m.in. p996, p670, „turn a”).
-- Postoje za autem ruchu przed zawrotką, bez udziału Seki: 12 ustawień „stay” i 3 „calls”.
-- calls 27 186 2503: 53,1 → 57,0 s, ponad limit sondy (55 s).
-- G-2289: biegi z otarciem od 0,5 kJ 12 → 8, najwyżej 1,9 kJ przy (143; -98).
+- 35 postojów ponad 20 s, m.in. p304 240 (ponad 60 m pieszo), p996, p670, „turn a”.
+- calls 27 186 2503: ok. 57 s przy limicie sondy 55 s.
+- Jeden z dwóch strażników bywa zatrzymany przez auto stojące na jego drodze (3 z 19 przebiegów); część wozów po powrocie załogi długo czeka na wyjazd.
+- G-2289: biegi z otarciem od 0,5 kJ 12 → 10.
 
-Złote ślady bez zmian. Pościgu Tessena nie mierzono: obie zmiany są w nim wyłączone. Nie sprawdzono: gry w przeglądarce, e2e.
+**Do decyzji:** złoty ślad „a call with no way back from it” zmienia hash (`S/radiowoz-zawracanie/slady.txt`), migawki nie wpisano, więc ten test w CI pada.
+
+Nie sprawdzono: gry w przeglądarce, e2e, pościgu Tessena poza testami.
