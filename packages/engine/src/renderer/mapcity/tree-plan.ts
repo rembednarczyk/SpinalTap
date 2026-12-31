@@ -33,16 +33,16 @@ const BARK = paint("#4a3a2f");
 const LEAF = 0.22;
 /** Leaves a cluster tries to place, and a cluster's radius. */
 const PER_CLUSTER = 34;
-export const CLUSTER = 0.75;
+const CLUSTER = 0.75;
 
-export const hash = (a: number, b: number, c: number, salt: number): number => {
+const hash = (a: number, b: number, c: number, salt: number): number => {
   const h = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719 + salt * 11.135) * 43758.5453;
   return h - Math.floor(h);
 };
 
 const add = (a: Vec, b: Vec, k = 1): Vec => ({ x: a.x + b.x * k, y: a.y + b.y * k, z: a.z + b.z * k });
 const cross = (a: Vec, b: Vec): Vec => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
-export const shade = (c: Rgba, k: number): Rgba => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k), c[3]];
+const shade = (c: Rgba, k: number): Rgba => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k), c[3]];
 
 /** How deep inside a crown ellipsoid a point is: below 1 inside. */
 const inside = (p: Vec, c: Crown): number => Math.hypot((p.x - c[0]) / c[3], (p.y - c[1]) / c[4], (p.z - c[2]) / c[5]);
@@ -116,7 +116,7 @@ const fill = (crowns: readonly Crown[]): Vec[] =>
   });
 
 /** One leaf card at `p`, facing about `out` (the crown's envelope there), tip along the tangent the hash turns. */
-export const leaf = (sink: MeshSink, p: Vec, out: Vec, size: number, colour: Rgba): void => {
+const leaf = (sink: MeshSink, p: Vec, out: Vec, size: number, colour: Rgba): void => {
   const face = norm(add(out, v3(hash(p.x, p.y, p.z, 9) - 0.5, hash(p.x, p.y, p.z, 10) - 0.3, hash(p.x, p.y, p.z, 11) - 0.5), 0.9));
   const ref = Math.abs(face.y) > 0.9 ? v3(1, 0, 0) : v3(0, 1, 0);
   const u0 = norm(cross(face, ref));
@@ -162,7 +162,7 @@ const foliage = (sink: MeshSink, crowns: readonly Crown[], centres: readonly Vec
 };
 
 /** Fits the crown (everything from `start` on) to the species' top and reach (G-422): the importer sizes and clears by them. */
-export const fit = (sink: MeshSink, start: number, shape: number, h: number): void => {
+const fit = (sink: MeshSink, start: number, shape: number, h: number): void => {
   const p = sink.positions;
   let top = -Infinity;
   let reach = 0;
