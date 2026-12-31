@@ -6,7 +6,7 @@ w,h,t=530,298,24; f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuS
 o=Image.new('RGB',(3*w,len(R)*(h+t)),'#181820'); d=ImageDraw.Draw(o)
 for i,(n,p,v) in enumerate(R):
     y=i*(h+t)
-    for j,(k,q) in enumerate([('wzór',V+v+'.png' if v else None),('przed',F+f'ci1/przed/{n}.png'),('po',F+f'ci3/po/{n}.png')]):
+    for j,(k,q) in enumerate([('wzór',V+v+'.png' if v else None),('przed',F+f'ci1/przed/{n}.png'),('po',F+f'ark2-po/{n}.png')]):
         d.text((j*w+6,y+3),f'{k}: {p}',fill='white',font=f)
         if q: o.paste(Image.open(q).convert('RGB').resize((w,h),Image.LANCZOS),(j*w,y+t))
         else: d.text((j*w+150,y+t+h//2),'wizja nie ma tego kadru',fill='#888',font=f)

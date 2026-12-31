@@ -3,7 +3,8 @@ const log = (...a: unknown[]): void => appendFileSync(process.env.LOG!, a.join("
 import { fullShown } from "../src/renderer/clips/full-pose";
 import { weightsOf } from "./weights-of";
 import { afterAll, it } from "vitest";
-import type { EntityId } from "@seki/core";
+import { type EntityId, MELEE_KNOCKDOWN } from "@seki/core";
+import { startStagger } from "../src/renderer/characters";
 import { Surface } from "../../../tools/character-preview/src/measure/surface";
 import { type AbstractMesh, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
 import type { CharacterModels } from "../src/renderer/character-models";
@@ -139,6 +140,13 @@ it("sonda", async () => {
       out.push(doing + " " + (["straps", "sack", "blades", "waist"] as const).map((w) => Math.max(...all.map((f) => f[w])).toFixed(1)).join("/"));
     }
     log(who, "K", k, out.join("  "));
+    const rises: string[] = [];
+    if (process.env.RISE) {
+      for (let i = 0; i < 40; i++) { stage.views.move(id, { ...STAND, speed: 0, crouch: 0 } as never); stage.views.update(1 / 30); }
+      startStagger(stage.views.rigOf(id)!, MELEE_KNOCKDOWN);
+      for (let i = 1; i <= 100; i++) { stage.views.update(1 / 30); if (i % 6 === 0) { const f = measure(id); rises.push([f.straps, f.sack].map((x) => x.toFixed(0)).join("/")); } }
+      log(who, "wstaje", rises.join(" "));
+    }
     stage.views.despawn(id);
   }
 }, 200_000);

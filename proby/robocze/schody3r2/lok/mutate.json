@@ -1,0 +1,252 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/schody3r2/lok.json",
+ "ref": "HEAD",
+ "sha": "fe0e25dfca3fd4c569d2658beb10c24b4143abd4",
+ "baseline": {
+  "files": 1,
+  "tests": 6,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "76x",
+   "file": "packages/sim/src/content/lublin/barriers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/barriers-by-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/barriers-by-steps.test.ts > a barrier along a flight of steps cut into its terrace (G-2278) follows the terrace and the cut along the line, wherever it is: AssertionError: expected 5 to be close to 35.599999999999994, received difference is 30.599999999999994, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/barriers-by-steps.test.ts"
+   ],
+   "key": "05cde615c7e96cfe"
+  },
+  {
+   "name": "76z",
+   "file": "packages/sim/src/content/lublin/barriers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/barriers-by-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/barriers-by-steps.test.ts > a barrier along a flight of steps cut into its terrace (G-2278) follows the terrace and the cut along the line, wherever it is: AssertionError: expected 30.6 to be close to 35.599999999999994, received difference is 4.999999999999993, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/barriers-by-steps.test.ts"
+   ],
+   "key": "e1995596601ddc96"
+  },
+  {
+   "name": "112sides",
+   "file": "packages/sim/src/content/lublin/barriers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/barriers-by-steps.test.ts"
+   ],
+   "key": "9846894b2a108ba3"
+  },
+  {
+   "name": "114p",
+   "file": "packages/sim/src/content/lublin/barriers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/barriers-by-steps.test.ts"
+   ],
+   "key": "bd2ae8e8639a3d36"
+  },
+  {
+   "name": "118sides",
+   "file": "packages/sim/src/content/lublin/barriers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/barriers-by-steps.test.ts"
+   ],
+   "key": "5e7efece73486221"
+  },
+  {
+   "name": "118x",
+   "file": "packages/sim/src/content/lublin/barriers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/barriers-by-steps.test.ts"
+   ],
+   "key": "3e9728d6cb0223ea"
+  },
+  {
+   "name": "116x",
+   "file": "packages/sim/src/content/lublin/terrain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/sim/test/barriers-by-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/barriers-by-steps.test.ts > a barrier along a flight of steps cut into its terrace (G-2278) reads the terrace over the zigzag from the ground before the cut, and as the ground is off every flight: AssertionError: expected -3.684000000000009 to be close to -4.25, received difference is 0.565999999999991, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/barriers-by-steps.test.ts"
+   ],
+   "key": "5e8e336bab30bb9b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "lokalne sprawdzenie przeżywających",
+  "mutacje": [
+   {
+    "nazwa": "76x",
+    "plik": "packages/sim/src/content/lublin/barriers.ts",
+    "tekst": "Math.max(groundY(x, z), terrace(x, z))",
+    "zamiana": "Math.max(groundY(0, z), terrace(0, z))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/barriers-by-steps.test.ts"
+    ]
+   },
+   {
+    "nazwa": "76z",
+    "plik": "packages/sim/src/content/lublin/barriers.ts",
+    "tekst": "Math.max(groundY(x, z), terrace(x, z))",
+    "zamiana": "Math.max(groundY(x, 0), terrace(x, 0))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/barriers-by-steps.test.ts"
+    ]
+   },
+   {
+    "nazwa": "112sides",
+    "plik": "packages/sim/src/content/lublin/barriers.ts",
+    "tekst": "if (!sides && !bars",
+    "zamiana": "if (!bars",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/barriers-by-steps.test.ts"
+    ]
+   },
+   {
+    "nazwa": "114p",
+    "plik": "packages/sim/src/content/lublin/barriers.ts",
+    "tekst": "stands(p.x, p.z), stands(q.x, q.z), stands(x, z)) + height",
+    "zamiana": "stands(0, p.z), stands(q.x, q.z), stands(x, z)) + height",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/barriers-by-steps.test.ts"
+    ]
+   },
+   {
+    "nazwa": "118sides",
+    "plik": "packages/sim/src/content/lublin/barriers.ts",
+    "tekst": "(sides || BARRIER_OPENINGS.has(kind) ? groundY(x, z) : stands(x, z))",
+    "zamiana": "(BARRIER_OPENINGS.has(kind) ? groundY(x, z) : stands(x, z))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/barriers-by-steps.test.ts"
+    ]
+   },
+   {
+    "nazwa": "118x",
+    "plik": "packages/sim/src/content/lublin/barriers.ts",
+    "tekst": "? groundY(x, z) : stands(x, z)) + height",
+    "zamiana": "? groundY(0, z) : stands(0, z)) + height",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/barriers-by-steps.test.ts"
+    ]
+   },
+   {
+    "nazwa": "116x",
+    "plik": "packages/sim/src/content/lublin/terrain.ts",
+    "tekst": "deckGroundAt(x, z, terrainHeightAt(g, x, z)) : groundY(x, z);\n};\n\n/** A point",
+    "zamiana": "deckGroundAt(x, z, terrainHeightAt(g, 0, z)) : groundY(x, z);\n};\n\n/** A point",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/barriers-by-steps.test.ts"
+    ]
+   }
+  ]
+ }
+}

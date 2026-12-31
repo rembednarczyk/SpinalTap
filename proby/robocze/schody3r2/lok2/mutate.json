@@ -1,0 +1,58 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/schody3r2/lok2.json",
+ "ref": "HEAD",
+ "sha": "7422ab35bbb42987be6833b155b9aff273122012",
+ "baseline": {
+  "files": 1,
+  "tests": 6,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "114p",
+   "file": "packages/sim/src/content/lublin/barriers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/barriers-by-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/barriers-by-steps.test.ts > a barrier along a flight of steps cut into its terrace (G-2278) follows the terrace and the cut along the line, wherever it is: AssertionError: expected 41.3 to be less than 32.12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/barriers-by-steps.test.ts"
+   ],
+   "key": "bd2ae8e8639a3d36"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "lokalne sprawdzenie przeżywających",
+  "mutacje": [
+   {
+    "nazwa": "114p",
+    "plik": "packages/sim/src/content/lublin/barriers.ts",
+    "tekst": "stands(p.x, p.z), stands(q.x, q.z), stands(x, z)) + height",
+    "zamiana": "stands(0, p.z), stands(q.x, q.z), stands(x, z)) + height",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/barriers-by-steps.test.ts"
+    ]
+   }
+  ]
+ }
+}

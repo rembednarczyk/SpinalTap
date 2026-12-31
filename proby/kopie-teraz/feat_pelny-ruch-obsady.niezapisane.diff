@@ -1,26 +1,208 @@
 diff --git a/packages/engine/src/renderer/clips/full-pose.ts b/packages/engine/src/renderer/clips/full-pose.ts
-index fb172bafa..3748dd131 100644
+index fb172bafa..d4d3bac7b 100644
 --- a/packages/engine/src/renderer/clips/full-pose.ts
 +++ b/packages/engine/src/renderer/clips/full-pose.ts
+@@ -1,7 +1,7 @@
+ import { Quaternion } from "../../babylon";
+ import type { CharacterRig } from "../character-rig";
+ import { BONE, type FullAt, type FullTurns, fullTurns } from "./full-clip";
+-import { fullShare } from "./full-share";
++import { fullShare, shouldersHeld } from "./full-share";
+ 
+ /*
+  * What a clip has beside the rig's own joints (G-2252): the pelvis, the back, the neck, the shoulders, the feet and the toes,
 @@ -100,7 +100,7 @@ export const layClavicle = (rig: CharacterRig, side: 0 | 1, f: FullTurns | null,
    if (!rig.full || w <= 0) return;
    const s = stateOf(rig);
    const q = f && f.turns[side ? BONE.clavicleR : BONE.clavicleL]!;
 -  lay(s, CLAVICLE + side, q && (chest ? chest.multiply(q) : q), w, f?.share ?? 0);
-+  lay(s, CLAVICLE + side, q && (chest ? chest.multiply(q) : q), w, (f?.share ?? 0) * ((globalThis as any).__K ?? 1));
++  lay(s, CLAVICLE + side, q && (chest ? chest.multiply(q) : q), w, shouldersHeld(rig) ? 0 : (f?.share ?? 0));
    s.holds[side] = s.holds[side] * (1 - w) + w * (f?.holds[side] ?? 0);
  };
  
-diff --git a/packages/engine/src/renderer/clips/upper-clips.ts b/packages/engine/src/renderer/clips/upper-clips.ts
-index 9827522d4..02e074c30 100644
---- a/packages/engine/src/renderer/clips/upper-clips.ts
-+++ b/packages/engine/src/renderer/clips/upper-clips.ts
-@@ -137,7 +137,7 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt:
-   const full = rig.full && fullShare(rig) !== 0 ? gaitOfRig(rig, gaitFull(legWeights(gait?.heading ?? 0, s.run, 0, rig.masculine ?? false), gait?.phase ?? 0)) : null;
-   layGaitBack(rig, full, lean, smooth(s.chest));
-   if (w <= 0 || f.share <= 0) return;
--  const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
-+  const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run + ((globalThis as any).__O ?? 0) * s.run;
-   for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, upper.cane ? w * (side === 1 ? LEANT : LEANT_FREE) : w * (1 - draws(rig, side)), full?.turns ?? null);
+diff --git a/packages/engine/src/renderer/clips/full-share.ts b/packages/engine/src/renderer/clips/full-share.ts
+index 9c303fe3a..485390548 100644
+--- a/packages/engine/src/renderer/clips/full-share.ts
++++ b/packages/engine/src/renderer/clips/full-share.ts
+@@ -17,7 +17,13 @@ export const fullShare = (rig: CharacterRig): number => Math.max(0, levels.get(r
+ export const fullClears = (rig: CharacterRig): boolean => others.has(rig);
+ export const keepClear = (rig: CharacterRig): void => void others.add(rig);
+ 
++/** The straps of a pack hold her shoulders: they go with the chest, whatever the clip has of their own. Carried a hand's breadth ahead, the sleeve went 8 mm into the strap (G-2149). */
++const strapped = new WeakSet<CharacterRig>();
++export const shouldersHeld = (rig: CharacterRig): boolean => strapped.has(rig);
++export const holdShoulders = (rig: CharacterRig, held: boolean): void => void (held ? strapped.add(rig) : strapped.delete(rig));
++
+ export const forgetFull = (rig: CharacterRig): void => {
+   levels.delete(rig);
+   others.delete(rig);
++  strapped.delete(rig);
+ };
+diff --git a/packages/engine/src/renderer/skin-under.ts b/packages/engine/src/renderer/skin-under.ts
+index e8e3f58f4..dc1733eba 100644
+--- a/packages/engine/src/renderer/skin-under.ts
++++ b/packages/engine/src/renderer/skin-under.ts
+@@ -102,10 +102,14 @@ const EDGE = 0.035;
+ /** Skin with so much of its weight on these is a limb's, not the back's: a skirt is lifted off the thighs, a sleeve is wide. */
+ const LIMB = /_[LR]_((Upper|Lower)(Leg|Arm)|Foot|ToeBase|Hand)$/;
+ const LIMBS = 0.2;
++/** All of the weight, but for its rounding. */
++const WHOLLY = 0.99;
+ /** The two of a leg: where both have as much of the skin it is a knee's. */
+ const LEG = [/_[LR]_UpperLeg$/, /_[LR]_LowerLeg$/] as const;
+ /** What trousers cover: the legs and the hips. */
+ const IN_TROUSERS = /_[LR]_(Upper|Lower)Leg$|_C_Hips$/;
++/** A patch of the skin no part of which goes with anything else is between the thighs: a line along its normal goes down past the seam, and yet it is in the trousers. */
++const CROTCH = /_[LR]_UpperLeg$|_C_Hips$/;
+ /** The cloth is told in slices this high (m). */
+ const SLICE = 0.02;
+ 
+@@ -123,12 +127,31 @@ interface Hiding {
+ }
+ 
+ /** One more in a slice. */
+-const put = <T>(slices: Map<number, T[]>, key: number, one: T): void => {
++const put = <K, T>(slices: Map<K, T[]>, key: K, one: T): void => {
+   const slice = slices.get(key);
+   if (slice) slice.push(one);
+   else slices.set(key, [one]);
  };
  
++/** The patches of `some` of a skin's corners which its triangles join, those cut at a seam of the picture too. */
++const patchesOf = (some: ReadonlySet<number>, ix: ArrayLike<number>, pos: ArrayLike<number>): number[][] => {
++  const root = new Map<string, string>();
++  const keyOf = (v: number): string => [0, 1, 2].map((k) => Math.round(pos[v * 3 + k]! * 1e5)).join();
++  const find = (key: string): string => {
++    let k = key;
++    while (root.get(k) !== k) k = root.get(k)!;
++    return k;
++  };
++  for (const v of some) root.set(keyOf(v), keyOf(v));
++  for (let i = 0; i < ix.length; i += 3) {
++    const own = [ix[i]!, ix[i + 1]!, ix[i + 2]!].filter((v) => some.has(v)).map((v) => find(keyOf(v)));
++    for (const k of own) root.set(k, own[0]!);
++  }
++  const out = new Map<string, number[]>();
++  for (const v of some) put(out, find(keyOf(v)), v);
++  return [...out.values()];
++};
++
+ /** Leaves the skin out of the file's own geometry where the part of it, as the file has it, is over it and `hides` tells to, but for its edge; once. */
+ const hideSkinLaidOn = (meshes: readonly AbstractMesh[], { part, done: known, within, hides }: Hiding): void => {
+   const partOf = (m: AbstractMesh) => toonSourceOf(m)?.source.part;
+@@ -161,6 +184,7 @@ const hideSkinLaidOn = (meshes: readonly AbstractMesh[], { part, done: known, wi
+     }));
+     const hidden = hides(covered, all, share);
+     if (!hidden) continue;
++    if (part === "legs") for (const patch of patchesOf(new Set([...all].filter((v) => !covered.has(v))), ix, pos)) if (patch.every((v) => share(v, CROTCH) > WHOLLY)) for (const v of patch) covered.add(v);
+     const bare = new Map<number, Vector3[]>();
+     for (const v of all) if (!covered.has(v)) put(bare, Math.floor(pos[v * 3 + 1]! / EDGE), at(pos, v));
+     const inside = (from: Vector3): boolean => ![-1, 0, 1].some((next) => bare.get(Math.floor(from.y / EDGE) + next)?.some((b) => Vector3.DistanceSquared(b, from) < EDGE * EDGE));
+diff --git a/packages/engine/src/renderer/upper-fit.ts b/packages/engine/src/renderer/upper-fit.ts
+index ef248b976..801e3f817 100644
+--- a/packages/engine/src/renderer/upper-fit.ts
++++ b/packages/engine/src/renderer/upper-fit.ts
+@@ -6,7 +6,7 @@ import type { ArmSpot, BodyRoom } from "./body-room";
+ import type { CharacterRig } from "./character-rig";
+ import { type FullBody, fullBodyOf, shoulderJoint, trunkTurns } from "./clips/full-body";
+ import { aside, backShown, fullLeg } from "./clips/full-pose";
+-import { fullClears } from "./clips/full-share";
++import { fullClears, holdShoulders } from "./clips/full-share";
+ import { gaitFull } from "./clips/gait-uppers";
+ import { legWeights, poseLeg, runOf, sampleLegs } from "./clips/leg-pose";
+ import { rotationOf } from "./clips/pose-lay";
+@@ -33,6 +33,8 @@ import type { DentArm, UpperFit } from "./upper-rig";
+ 
+ /** The hand's least room to the body itself over the whole gait (m): bare thighs are not brushed; a man's with every bone of the clip, whose trousers stand off the thigh and give way no more than the legs leave room. */
+ const [GAP, TROUSERS] = [0.008, 0.022];
++/** A woman running with a pack has her arms so much further out (radians): forward, the sleeves came into the straps. A man's straps are clear of his. */
++const STRAPS = 0.15;
+ /** The arms are held in by no more than the first and out by no more than the second (radians). */
+ const [LEAST, MOST, STEP] = [-0.12, 0.45, 0.01];
+ /**
+@@ -229,10 +231,14 @@ export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skir
+   const middle = skeletons[0] ? middleOf(skeletons[0]) : ([0, 0] as const);
+   const over = { skin: bare.skin, middle, size, hips: (rig.hips ?? rig.legL.position.y) * size, toModel: (q: Vector3, out: Vector3) => retarget.toModel(q, out) };
+   wearSkirtLegs(rig, skirt ?? null);
++  const wears = (id: string): boolean => look.accessories.some((a) => a.id === id);
++  const straps = fullClears(rig) && wears("bag");
++  holdShoulders(rig, straps);
++  const out = outOf(rig, body, 0, fullClears(rig) ? { gap: retarget.masculine ? TROUSERS : GAP, masculine: retarget.masculine } : undefined);
+   rig.upper = {
+     ...body,
+-    cane: look.accessories.some((a) => a.id === "cane"),
+-    out: outOf(rig, body, 0, fullClears(rig) ? { gap: retarget.masculine ? TROUSERS : GAP, masculine: retarget.masculine } : undefined),
++    cane: wears("cane"),
++    out: straps ? { walk: out.walk, run: out.run + (retarget.masculine ? 0 : STRAPS) } : out,
+     cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, { ...over, top: topOf(meshes, shells) }) : null, fore: bare.fore, hand: PALM.thick },
+   };
+ };
+diff --git a/packages/engine/test/sheet-worn.test.ts b/packages/engine/test/sheet-worn.test.ts
+index 27e726f0e..4403742fb 100644
+--- a/packages/engine/test/sheet-worn.test.ts
++++ b/packages/engine/test/sheet-worn.test.ts
+@@ -23,10 +23,11 @@ const withSheets = (sheets: readonly SheetSpec[]): Uint8Array<ArrayBuffer> =>
+     json.extras = { ...json.extras, sheets };
+   });
+ 
+-/** 4 m from the camera: how large the first joint and the first copy are drawn, the most a chain's end goes in a frame of a run, mm, and
+- * how large the joint is still drawn a tenth of a second after the camera went out of reach. */
+-const worn = async (reach: number): Promise<{ joint: number; copy: number; swing: number; left: number }> => {
+-  const stage = fingerStage(() => ID, { civilian: { url: "z-plachta.vrm" } } as unknown as Parameters<typeof fingerStage>[1], reach);
++/** 4 m from the camera: how large the first joint and the first copy are drawn, the most a chain's end goes in a frame of a run and how far it
++ * goes in one on the average, mm, and how large the joint is still drawn a tenth of a second after the camera went out of reach.
++ * `fullMotion` false: the runner without every bone of its clip (`?ruch=dawny`). */
++const worn = async (reach: number, fullMotion = true): Promise<{ joint: number; copy: number; swing: number; goes: number; left: number }> => {
++  const stage = fingerStage(() => ID, { civilian: { url: "z-plachta.vrm" } } as unknown as Parameters<typeof fingerStage>[1], reach, undefined, fullMotion);
+   const file = withSheets([SHEET]);
+   vi.stubGlobal("fetch", () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new Uint8Array(file).buffer) }));
+   stage.views.spawn(ID, { kind: "npc", preset: "civilian" } as unknown as Parameters<Stage["views"]["spawn"]>[1], STAND);
+@@ -36,14 +37,16 @@ const worn = async (reach: number): Promise<{ joint: number; copy: number; swing
+   for (let i = 0; i < 30; i++) stage.views.update(1 / 30);
+   const node = (name: string) => stage.scene.transformNodes.find((n) => n.name.endsWith(`-m-${name}`))!;
+   const end = node(SHEET.joints[0]!.at(-1)!);
+-  let swing = 0;
++  let [swing, goes] = [0, 0];
+   for (let i = 0; i < 60; i++) {
+     const last = end.position.clone();
+     stage.views.move(ID, { ...STAND, position: { x: 0, y: 0, z: 0 }, speed: 5 } as Parameters<Stage["views"]["move"]>[1]);
+     stage.views.update(1 / 30);
+-    swing = Math.max(swing, Vector3.Distance(end.position, last) * 1000);
++    const by = Vector3.Distance(end.position, last) * 1000;
++    swing = Math.max(swing, by);
++    goes += by / 60;
+   }
+-  const seen = { joint: node(SHEET.joints[0]![0]!).scaling.z, copy: node(SHEET.copies[0]![0]).scaling.x, swing };
++  const seen = { joint: node(SHEET.joints[0]![0]!).scaling.z, copy: node(SHEET.copies[0]![0]).scaling.x, swing, goes };
+   stage.scene.activeCamera.position.z = -40;
+   for (let i = 0; i < 3; i++) stage.views.update(1 / 30);
+   const out = { ...seen, left: node(SHEET.joints[0]![0]!).scaling.z };
+@@ -54,15 +57,25 @@ const worn = async (reach: number): Promise<{ joint: number; copy: number; swing
+ afterEach(() => void vi.unstubAllGlobals());
+ 
+ it("moves a sheet as cloth near the camera and holds it still beyond the reach and on a phone", async () => {
+-  const near = await worn(4.1);
++  const near = await worn(4.1, false);
+   expect(near).toMatchObject({ joint: 2, copy: 0 });
+   // 154 mm measured; at half the time 103, at twice the time 142.
+   expect(near.swing).toBeGreaterThan(148);
+   expect(near.swing).toBeLessThan(200);
+   // 0.1 s of the 0.35 s in which it gives way: at twice the time it would be 0.79.
+   expect(near.left).toBeCloseTo(1.603, 2);
+-  expect(await worn(3.9)).toEqual({ joint: 0, copy: 2, swing: 0, left: 0 });
+-  expect(await worn(QUALITY_TIERS.low.sheetReach)).toEqual({ joint: 0, copy: 2, swing: 0, left: 0 });
++  expect(await worn(3.9)).toEqual({ joint: 0, copy: 2, swing: 0, goes: 0, left: 0 });
++  expect(await worn(QUALITY_TIERS.low.sheetReach)).toEqual({ joint: 0, copy: 2, swing: 0, goes: 0, left: 0 });
++});
++
++it("moves it no less on one who runs with every bone of the clip (G-2252), without its largest jump", async () => {
++  const [full, plain] = [await worn(4.1), await worn(4.1, false)];
++  expect(full).toMatchObject({ joint: 2, copy: 0 });
++  // 124 mm measured; at half the time 100, at three quarters 167.
++  expect(full.swing).toBeGreaterThan(110);
++  expect(full.swing).toBeLessThan(145);
++  expect(full.goes).toBeGreaterThan(plain.goes);
++  expect(full.left).toBeCloseTo(1.603, 2);
+ });
+ 
+ it("moves the two flaps of a coat as a pair, the right one under the left", async () => {
