@@ -5,14 +5,16 @@
  * A broken measure here gives every caller a false green at once (ADR-0122 „Konsekwencje”), so
  * each rule has a case in `test/dowod.test.ts`.
  */
-import { classify, type VitestReport } from "../../test-rerun/src/classify.ts";
+import { classify, type Classified, type VitestReport } from "../../test-rerun/src/classify.ts";
 import type { AutoMark, Expected } from "./spec.ts";
 
 /**
  * `pada`: an assertion or an error in a test, or a test file that did not load; `limit`: only
  * timeouts (a hang the mutation caused, or a loaded machine: not counted as either); `brak-testów`:
- * no test ran (a wrong path); `błąd`: no report (Vitest did not end, the copy was not made) or a
- * failure outside the files.
+ * no test ran (a wrong path, all of them skipped, or the run was cut before the first result);
+ * `błąd`: no report (Vitest did not end, the copy was not made), a failure outside the files, or a
+ * run cut after some results. Never `przechodzi` when a test has no result (G-2221): Vitest calls
+ * such a report a success.
  */
 export type Result = "pada" | "przechodzi" | "limit" | "brak-testów" | "błąd";
 
@@ -22,6 +24,8 @@ export interface Outcome {
   readonly loadOnly: boolean;
   readonly files: number;
   readonly tests: number;
+  /** Tests left without a result by a run that was cut (G-2221). */
+  readonly unfinished: number;
   /** The first failures, `file > test: message`. */
   readonly failed: readonly string[];
   /** Every test file with a failure (or a timeout), from the root. */
@@ -31,18 +35,31 @@ export interface Outcome {
 
 export const FAILED_MAX = 3;
 
-/** The outcome of one Vitest run; `report` null when it left none (`note` says why). */
-export const outcomeOf = (report: VitestReport | null, rel: (p: string) => string = (p) => p, note = ""): Outcome => {
-  if (!report) return { result: "błąd", loadOnly: false, files: 0, tests: 0, failed: [], failedFiles: [], note: note || "brak raportu Vitesta" };
+/** Why a run with neither a failure nor a timeout is no pass; null: it is one. */
+const noPass = (c: Classified, code: number): { result: Result; why: string } | null => {
+  if (c.tests === 0) return { result: "brak-testów", why: "żaden test nie ruszył (ścieżka?)" };
+  const cut = c.unfinished > 0 ? `, przerwane bez wyniku: ${c.unfinished}` : "";
+  if (c.ran === 0) return { result: "brak-testów", why: `wykonane testy: 0 z ${c.tests}${cut}` };
+  if (cut) return { result: "błąd", why: `wykonane testy: ${c.ran} z ${c.tests}${cut}` };
+  return code === 0 ? null : { result: "błąd", why: `Vitest skończył kodem ${code}, choć raport nie ma porażki (zob. log)` };
+};
+
+/**
+ * The outcome of one Vitest run: its report (null when it left none, `note` says why) and its exit
+ * `code`, which is not 0 for a run that failed even where the report lost the failure.
+ */
+export const outcomeOf = (report: VitestReport | null, rel: (p: string) => string = (p) => p, note = "", code = 0): Outcome => {
+  if (!report) return { result: "błąd", loadOnly: false, files: 0, tests: 0, unfinished: 0, failed: [], failedFiles: [], note: note || "brak raportu Vitesta" };
   const c = classify(report, rel);
   const real = c.failed.flatMap((f) => f.real.map((x) => ({ file: f.file, ...x })));
   const timeouts = c.failed.flatMap((f) => f.timeouts.map((x) => ({ file: f.file, ...x })));
   const lines = (xs: readonly { file: string; test: string; message: string }[]): string[] => xs.slice(0, FAILED_MAX).map((x) => `${x.file} > ${x.test}: ${x.message}`);
-  const base = { files: c.files, tests: c.tests, failedFiles: c.failed.map((f) => f.file), note };
+  const base = { files: c.files, tests: c.tests, unfinished: c.unfinished, failedFiles: c.failed.map((f) => f.file), note };
   if (real.length > 0) return { ...base, result: "pada", loadOnly: real.every((x) => x.test === "(file)"), failed: lines(real) };
   if (c.outsideFiles) return { ...base, result: "błąd", loadOnly: false, failed: [], note: note || "Vitest padł poza plikami testów (zob. log)" };
   if (timeouts.length > 0) return { ...base, result: "limit", loadOnly: false, failed: lines(timeouts) };
-  if (c.tests === 0) return { ...base, result: "brak-testów", loadOnly: false, failed: [], note: note || "żaden test nie ruszył (ścieżka?)" };
+  const not = noPass(c, code);
+  if (not) return { ...base, result: not.result, loadOnly: false, failed: [], note: note || not.why };
   return { ...base, result: "przechodzi", loadOnly: false, failed: [] };
 };
 

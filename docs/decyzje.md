@@ -869,3 +869,11 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 **Pomiar po dobie nowego trybu (29.12):** ważone tokeny na godzinę pracy agenta 1,64 → 1,12 mln, ponownie zapisywane wejście 65 % → 0 %, prace powyżej 300 tys. tokenów 62 % → 8 % zużycia, druga i dalsza runda 37 % → 21 %, na scalony PR z kodem ok. 8,0 → 3,7 mln (część tych PR-ów zaczęła się 28.12, więc zysk jest zawyżony). Czekanie 73 % → 66 % czasu. Kolejka ciężkich poleceń wzrosła z 21,5 do 34 h na dobę, więc piąty agent tylko by ją wydłużył.
 
 **Portal kliniki (użytkownik, 30.12):** „Same okna w drzwiach muszą mieć głębię spasowaną z sąsiednimi oknami, wykonaj znalezione poprawki i wtedy możemy scalać”, po czwartej ocenie (pola sieci 7,5, detal 7, zgodność 6,5, kartusz 6). Zgoda na scalenie zdobień (ADR-0143 P3a-3 c) po poprawkach, kontroli i zielonych testach; sterczyny i arkady koronki później.
+
+**Nowa Seki, czwarta runda (użytkownik, 30.12):** „Seki zgodnie z Twoimi uwagami, z wyjątkiem wszczepów - niech zostaną jak są”, po arkuszu wzór, dziś, nowa i trzeciej ocenie (sylwetka 8, twarz 7, włosy 6, strój 8). Czwarta runda obejmuje włosy, twarz, kark i szczegóły stroju. Wszczepy zachowują kształt, miejsce, kolor i wielkość i nie podlegają ocenie. Do gry model wchodzi po osobnej zgodzie na nowy arkusz.
+
+**Limit wierzchołków miasta: 3 mln (użytkownik, 30.12):** „Co powiesz na 3mln na miasto przy naszych ambicjach?”, po informacji, że miasto z fasadami 2077 ma 2 502 381 wierzchołków (G-2280). Limit całego miasta w pamięci rośnie z 2,5 do 3 mln (ADR-0079). Test liczy odtąd także miasto z fasadami. Limity obrazu z jednego miejsca (wywołania rysowania, siatki, trójkąty na telefonie) i 2 % światła na front bez zmian.
+
+**Nowa Seki, piąta runda (użytkownik, 30.12):** „Tak zgadzam się na piątą rundę Seki”. Wąska: włosy z przodu, usta, brzeg koszulki, ochraniacze kolan i punkt na kurtce Hebi. Wszczepy dalej bez zmian. Po rundzie arkusz do użytkownika.
+
+**Wzory ścian w plikach (użytkownik, 30.12):** „Tak, zapisz wzory ścian w plikach i działaj dalej”. Farba i zużycie ścian przestają powstawać z szumu na starcie gry, a gra wczytuje gotowe obrazy, jak przy muralu (G-2282). Wygląd bez zmian.
