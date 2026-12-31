@@ -3,7 +3,7 @@ import { DUSK_HOMES, MONUMENT_MARK } from "./dusk-look";
 import { layerGlsl } from "./detail-layers";
 import { NEON_DRAWN_GLSL } from "./neon-air";
 import { SHOP_LIGHT, shopLine } from "./shop-fronts";
-import { FAR_PANES, HOME_LIGHT, ROOMS } from "./toon-rooms";
+import { FAR_PANES, HOME_LIGHT, LAMPED, LAMPED_GLSL, ROOMS } from "./toon-rooms";
 import { TOWN_WALL } from "./town-mark";
 import { WALL_PAINT } from "./wall-paint";
 import { WORN_MARK, WORN_TOP } from "./worn-mark";
@@ -193,9 +193,14 @@ ${shopLine("    float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;", 
   float transom = (1.0 - step(0.03 / storey, abs(fy - 0.66))) * step(style, 1.5);
 #ifdef ${ROOMS}
   float passage = row < 0.5 && style < 1.5 ? step(abs(c - 1.0), 0.5) * step(0.35, hash(vec2(seed, 3.0))) : 0.0;
-  vec3 col = mix(church + passage > 0.5 ? dark : ${FAR_PANES.glass}, litCol, lit);
+${LAMPED_GLSL}
+  if (lamped && passage < 0.5) {
+    lit = night;
+    litCol = vec3(${LAMPED.color.join(", ")});
+  }
+  vec3 col = mix(church + passage > 0.5 ? dark : kept * ${FAR_PANES.glass}, litCol, lit);
   transom = ${FAR_PANES.bars};
-  if (passage < 0.5) col = mix(col, mix(vec3(0.03, 0.035, 0.045), ${FAR_PANES.steel}, night), max(mullion, transom) * detail);
+  if (passage < 0.5) col = mix(col, kept * ${FAR_PANES.steel}, max(mullion, transom) * detail);
 #else
   vec3 col = mix(dark, litCol, lit);
   col = mix(col, vec3(0.03, 0.035, 0.045), max(mullion, transom) * detail);

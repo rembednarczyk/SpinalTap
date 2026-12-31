@@ -1,3 +1,4 @@
+import { LAMPED } from "../../../npr/toon-rooms";
 import type { Hood } from "./parts";
 
 /**
@@ -57,6 +58,6 @@ export const STORY: Readonly<Record<string, StoryDesign>> = {
   // The pachinko: its balls on the attic, its pilasters all from over its neon.
   w67499274: { crown: { kind: "attic", raised: "balls", high: 1.62 }, pilasters: 5.02 },
   // Hotel Vanilla: the Stary Buks lit on its ground floor; a vase on each of its two raised ends, and a balustrade between.
-  w66330638: { crown: { kind: "attic", raised: "ends", high: 3.05 }, lamps: "#cc8431" },
+  w66330638: { crown: { kind: "attic", raised: "ends", high: 3.05 }, lamps: LAMPED.hex },
   r1156579: { crown: { kind: "plant", side: -1, tank: false, turbine: 0.92 } },
 };

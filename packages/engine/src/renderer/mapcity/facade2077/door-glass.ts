@@ -1,9 +1,13 @@
 import { doorPaneColor } from "../../../npr/door-panes";
 import { shopWide } from "../../../npr/shop-fronts";
+import type { MeshSink } from "../../mesh-sink";
 import { wallDecoded } from "../door-slots";
+import type { FacadeFrame } from "../facade-frame";
 import { DOOR_FRAME, LEAF_TOP } from "../prop-door";
+import { designOf, isFront } from "./assigned";
 import type { FrontDoor } from "./family";
-import type { Front } from "./front";
+import { Front } from "./front";
+import { Taken } from "./taken";
 
 /**
  * The glass of the shops' doors on the fronts of 2077 (ADR-0143, the model street): the door is a prop of the street, whose own
@@ -39,4 +43,12 @@ export const doorGlass = (fr: Front, doors: readonly FrontDoor[], lite: boolean)
     const [from, to] = [d.foot + leaf + 0.06, d.foot + d.height - DOOR_FRAME.lintel];
     if (to - from > (lite ? 0.2 : 0.04)) pane(inner, from, to);
   }
+};
+
+/** The same panes on a house of the table whose front of 2077 is not drawn (`?look=full` alone): its doors are the same. */
+export const plainDoorGlass = (sink: MeshSink, f: FacadeFrame, lite: boolean): void => {
+  const d = designOf(f);
+  if (!d || !f.style.shopfront || d.doors.length === 0) return;
+  const held = Taken.of(f, d, { threads: [], bridges: [] });
+  f.walls.filter((w) => isFront(f, w)).forEach((w, front) => doorGlass(new Front(sink, f, w, held(w, front)), d.doors.filter((x) => x.front === front), lite));
 };

@@ -33,7 +33,7 @@ interface Look {
 /** What the pane shows at q (m) of a wall from `dist` metres, the eye off to `side` and `up` (metres across and up per metre away). */
 const at = (q: readonly [number, number], meta: readonly number[], dist = 6, side = 0, up = 0, night = 1, fogColor = FOG): Look => {
   const v = unit([-side, -up, 1]);
-  const glass = glsl.call("facadeGlass", [[...q], [...meta], N, v, dist, night, 0]);
+  const glass = glsl.call("facadeGlass", [[...q], [...meta], N, v, dist, night, 0], { vWorldPos: [0, 0, 0] });
   const g = glass.value as number[];
   const todayGlow = glass.out["glow"] as number;
   const room = glsl.call("facadeRoom", [g, WALL, [...q], [...meta], N, v, [1, 0, 0], dist, night, todayGlow], { fogColor, vWorldPos: [0, 0, 0] });
@@ -179,13 +179,13 @@ describe("rooms behind the windows (ADR-0143)", () => {
 
   it("hang round lamps in the bar that stay round at a slant", () => {
     // Rays past a lamp's middle: how far across it covers, from in front and from the side, measured square to the look.
-    const light = [0.4, 0.3, 0.2];
+    const light = [1, 0.4, 0.2];
     const width = (side: number) => {
       let hits = 0;
       for (let x = -0.9; x < 0.9; x += 0.01) {
         const at = [5 * 1.15 + 0.575 - side * 1.5 + x, 4 - 1.35] as const;
         const c = glsl.call("shopRoom", [[...at], [side, 0], [12, 4], [0.6, 0.45, 11.4, 3.15], light, 5, SHOP_KINDS.indexOf("bar"), 0.002, 6]).value as number[];
-        if (luma(c) > 0.72) hits++;
+        if (luma(c) > 0.86) hits++;
       }
       return (hits * 0.01) / Math.hypot(side, 1);
     };

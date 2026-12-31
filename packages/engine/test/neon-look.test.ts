@@ -519,7 +519,7 @@ describe("what the neons take off the dusk", () => {
   });
 
   it("has a shop front's light go up nine metres of its wall, 1.8 times as strong at its foot", () => {
-    const spill = (p: typeof neons, y: number): number => seenOf(p.call("shopSpill", [[3, y], [...wallMeta(3.2, 3, 9, 0.41)]], { duskNow: [1, 0, 0, 0] }).value as number[]);
+    const spill = (p: typeof neons, y: number): number => seenOf(p.call("shopSpill", [[3, y], [...wallMeta(3.2, 3, 9, 0.41)]], { duskNow: [1, 0, 0, 0], vWorldPos: [0, 0, 0] }).value as number[]);
     // The ground floor is 4 m high; the light begins to go 0.6 m under its top.
     const foot = DUSK_LOOK.spill.gain * seenOf(shopLight(0.41, 0)!);
     expect(foot).toBeGreaterThan(0);

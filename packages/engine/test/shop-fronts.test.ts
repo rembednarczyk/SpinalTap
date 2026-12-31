@@ -25,7 +25,7 @@ const FRONTS = SEEDS.flatMap((seed) => Array.from({ length: 12 }, (_, c) => ({ s
 const metaOf = (seed: number): number[] => [...wallMeta(3.2, 3, 1 + SHOP, seed)];
 /** A place in a front's pane, off its frame and its shelves. */
 const inPane = (seed: number, c: number): number[] => [3 * shopWide(seed) * (c + 0.3), 1.6];
-const pane = (p: typeof neons, seed: number, c: number, night: number): number[] => p.call("facadeGlass", [inPane(seed, c), metaOf(seed), [0, 0, 1], [0, 0, 1], 6, night, 0], { duskNow: [night, 0, 0, 0] }).value as number[];
+const pane = (p: typeof neons, seed: number, c: number, night: number): number[] => p.call("facadeGlass", [inPane(seed, c), metaOf(seed), [0, 0, 1], [0, 0, 1], 6, night, 0], { duskNow: [night, 0, 0, 0], vWorldPos: [0, 0, 0] }).value as number[];
 const over = (c: readonly number[]): number[] => c.slice(0, 3).map((v) => v / Math.max(c[0]!, c[1]!, c[2]!));
 
 describe("the lights of the shop fronts among the neons", () => {
@@ -78,7 +78,7 @@ describe("a front's pane", () => {
   it("throws that light on its own wall, and none from a shutter", () => {
     for (const { seed, c } of FRONTS) {
       const [x] = [3 * shopWide(seed) * (c + 0.5)];
-      const spill = neons.call("shopSpill", [[x, 1], metaOf(seed)], { duskNow: [1, 0, 0, 0] }).value as number[];
+      const spill = neons.call("shopSpill", [[x, 1], metaOf(seed)], { duskNow: [1, 0, 0, 0], vWorldPos: [0, 0, 0] }).value as number[];
       expect(spill, `${seed} ${c}`).toEqual((shopLight(seed, c) ?? [0, 0, 0]).map((v) => near(v * 1.8 * DUSK_LOOK.spill.gain, 4)));
     }
   });
@@ -86,7 +86,7 @@ describe("a front's pane", () => {
   it("has the room behind it in that light, and none behind its shutter", () => {
     const room = (seed: number, c: number, y: number): { now: number[]; glass: number[] } => {
       const [q, meta] = [[3 * shopWide(seed) * (c + 0.3), y], metaOf(seed)];
-      const glass = neons.call("facadeGlass", [q, meta, [0, 0, 1], [0, 0, 1], 6, 1, 0]);
+      const glass = neons.call("facadeGlass", [q, meta, [0, 0, 1], [0, 0, 1], 6, 1, 0], { vWorldPos: [0, 0, 0], duskNow: [1, 0, 0, 0] });
       const now = neons.call("facadeRoom", [glass.value, [0.3, 0.3, 0.3], q, meta, [0, 0, 1], [0, 0, 1], [1, 0, 0], 6, 1, glass.out["glow"]!], { fogColor: [0.1, 0.09, 0.15], duskNow: [1, 0, 0, 0], vWorldPos: [0, 0, 0] }).value as number[];
       return { now, glass: (glass.value as number[]).slice(0, 3) };
     };
@@ -113,6 +113,6 @@ describe("a line of the shaders that rolls a front", () => {
 
   it("rolls the same for a seed anywhere in its bin", () => {
     const h = glslProgram(`${helpers}\nfloat roll(float c, float seed) {\n${shopLine(LINE)}\n  return h;\n}`, [NEON]);
-    for (const seed of [0.41, 0.77]) expect(h.call("roll", [3, seed]).value).toBe(h.call("roll", [3, seedBin(seed)]).value);
+    for (const seed of [0.41, 0.77]) expect(h.call("roll", [3, seed], { vWorldPos: [0, 0, 0] }).value).toBe(h.call("roll", [3, seedBin(seed)], { vWorldPos: [0, 0, 0] }).value);
   });
 });
