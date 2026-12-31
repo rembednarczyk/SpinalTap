@@ -158,29 +158,33 @@ export const chunkFlights = (lines: readonly Line[], rect: Rect): FlightOut[] =>
   return out;
 };
 
+const mm = (v: number): number => Math.round(v * 1000) / 1000 + 0;
 /**
- * The straight runs of the steps ways with a `step_count` reaching into the chunk (G-840), cut as
- * the ground cuts the way into bands (`STEPS_BEND`), each with its share of the way's steps by
- * its length, the shares adding up to the count: the renderer lays a run's band by that many.
+ * The straight runs of the steps ways reaching into the chunk (G-840, G-2278), cut as the ground
+ * cuts the way into bands (`STEPS_BEND`): a band's flight climbs along its run. Of a way with a
+ * `step_count` each has its share of the way's steps by its length, the shares adding up to the
+ * count: the renderer lays a run's band by that many. To the millimetre: a run of 1.4 m off by
+ * 5 cm turns the strips of a flight 10 m wide by a third of a metre at its sides. A run too short for a step of the count has none.
  */
 export const chunkStepRuns = (lines: readonly Line[], rect: Rect): StepRunOut[] => {
   const out: StepRunOut[] = [];
   for (const l of lines) {
     const count = Number(l.tags.step_count);
-    if (l.tags.highway !== "steps" || underground(l.tags) || !Number.isInteger(count) || count <= 0) continue;
+    if (l.tags.highway !== "steps" || underground(l.tags)) continue;
+    const counted = Number.isInteger(count) && count > 0;
     const runs = simplifyLine(l.line, STEPS_BEND);
     const lengths = runs.slice(1).map((b, i) => Math.hypot(b.x - runs[i]!.x, b.z - runs[i]!.z));
     const total = lengths.reduce((a, b) => a + b, 0);
     if (total <= 0) continue;
     // Largest remainders: the shares add up to the count.
-    const exact = lengths.map((len) => (count * len) / total);
+    const exact = lengths.map((len) => ((counted ? count : 0) * len) / total);
     const shares = exact.map(Math.floor);
     const order = exact.map((e, i) => ({ i, rest: e - Math.floor(e) })).sort((a, b) => b.rest - a.rest || a.i - b.i);
-    const missing = count - shares.reduce((a, b) => a + b, 0);
+    const missing = (counted ? count : 0) - shares.reduce((a, b) => a + b, 0);
     for (let k = 0; k < missing; k++) shares[order[k]!.i]! += 1;
     runs.slice(1).forEach((b, i) => {
       const a = runs[i]!;
-      if (shares[i]! > 0 && clipLineToRect([a, b], rect).length > 0) out.push({ id: `${l.id}/${i}`, run: [r1(a.x), r1(a.z), r1(b.x), r1(b.z)], steps: shares[i]! });
+      if (clipLineToRect([a, b], rect).length > 0) out.push({ id: `${l.id}/${i}`, run: [a.x, a.z, b.x, b.z].map(mm), ...(shares[i]! > 0 ? { steps: shares[i]! } : {}) });
     });
   }
   return out;

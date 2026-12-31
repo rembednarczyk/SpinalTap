@@ -70,7 +70,7 @@ describe("chunk flights of steps (G-236)", () => {
   });
 });
 
-describe("chunk runs of steps with a step_count (G-840)", () => {
+describe("chunk runs of steps (G-840, G-2278)", () => {
   const bent = (tags: Record<string, string>): Line => ({ id: "w8", osmId: 8, tags: { highway: "steps", ...tags }, line: [{ x: 60, z: 50 }, { x: 90, z: 50 }, { x: 90, z: 60 }] });
 
   it("share the way's steps among its runs by length, adding up to the count", () => {
@@ -79,12 +79,20 @@ describe("chunk runs of steps with a step_count (G-840)", () => {
       { id: "w8/1", run: [90, 50, 90, 60], steps: 10 },
     ]);
     const runs = chunkStepRuns([bent({ step_count: "7" })], rect);
-    expect(runs.reduce((a, r) => a + r.steps, 0)).toBe(7);
+    expect(runs.reduce((a, r) => a + r.steps!, 0)).toBe(7);
+    expect(chunkStepRuns([{ ...bent({}), line: [{ x: 60.1234, z: 50 }, { x: 90, z: 50.0456 }] }], rect)[0]!.run).toEqual([60.123, 50, 90, 50.046]);
   });
 
-  it("leave out a way with no step_count, under the ground or not steps", () => {
-    expect(chunkStepRuns([bent({})], rect)).toEqual([]);
-    expect(chunkStepRuns([bent({ step_count: "x" })], rect)).toEqual([]);
+  it("have no count where the way has none, or a share under half a step", () => {
+    const bare = [{ id: "w8/0", run: [60, 50, 90, 50] }, { id: "w8/1", run: [90, 50, 90, 60] }];
+    expect(chunkStepRuns([bent({})], rect)).toEqual(bare);
+    expect(chunkStepRuns([bent({ step_count: "x" })], rect)).toEqual(bare);
+    expect(chunkStepRuns([bent({ step_count: "0" })], rect)).toEqual(bare);
+    expect(chunkStepRuns([bent({ step_count: "1" })], rect)).toEqual([{ ...bare[0], steps: 1 }, bare[1]]);
+  });
+
+  it("leave out a way under the ground or not steps, and a run off the chunk", () => {
+    expect(chunkStepRuns([{ ...bent({}), line: [{ x: 160, z: 50 }, { x: 190, z: 50 }] }], rect)).toEqual([]);
     expect(chunkStepRuns([bent({ step_count: "9", tunnel: "yes" })], rect)).toEqual([]);
     expect(chunkStepRuns([bent({ step_count: "9", highway: "footway" })], rect)).toEqual([]);
   });

@@ -9,8 +9,13 @@ import { planGround } from "../src/renderer/mapcity/cell-ground";
 import { MapEntries } from "../src/renderer/mapcity/map-entries";
 import { SURFACE_COLOR } from "../src/renderer/mapcity/ground-plan";
 import { type P2, boundsOf, cleanRing, orientedBox } from "../src/renderer/mapcity/polygon";
-import { planSteps } from "../src/renderer/mapcity/steps-plan";
+import { stepRunOf } from "../src/renderer/mapcity/steps-osm";
+import { type FlightRun, flightBox, planSteps } from "../src/renderer/mapcity/steps-plan";
 import { MeshSink } from "../src/renderer/mesh-sink";
+
+/** The frame a band's flight is drawn in (G-2277): along its way's run on the map, by its own box in the tests' bands. */
+const RUN_OF = new WeakMap<readonly P2[], FlightRun>();
+const frameOf = (ring: readonly P2[]) => flightBox(ring, RUN_OF.get(ring));
 
 /**
  * The one norm of a step (G-840): every flight the map city lays keeps it, and from far lies on
@@ -23,7 +28,7 @@ type Q = { readonly ys: readonly number[]; readonly u: number; readonly from: nu
 
 /** A sink's quads in the frame of the band `ring`: whether each looks up, faces along the run, its heights and where along the run. */
 const quads = (s: MeshSink, ring: readonly P2[], lifted = false): Q[] => {
-  const box = orientedBox(ring);
+  const box = frameOf(ring);
   const out: Q[] = [];
   for (let q = 0; q + 3 < s.vertexCount; q += 4) {
     const y = (k: number) => (s.positions[(q + k) * 3 + 1] ?? 0) + (lifted && (s.uvs2[(q + k) * 2] ?? 0) >= STEP_LOOK.code.tread ? (s.uvs2[(q + k) * 2 + 1] ?? 0) : 0);
@@ -43,7 +48,7 @@ const height = (q: Q) => Math.max(...q.ys) - Math.min(...q.ys);
 
 /** What of the flight on `ring` breaks the norm, read off its risers (not the kerbs at its ends), or null. */
 const offNorm = (s: MeshSink, ring: readonly P2[], counted = false): string | null => {
-  const half = orientedBox(ring).halfLong;
+  const half = frameOf(ring).halfLong;
   const risers = quads(s, ring)
     .filter((q) => !q.up && q.along && height(q) > 1e-6 && half - Math.abs(q.u) > 0.02)
     .sort((a, b) => a.u - b.u);
@@ -67,7 +72,7 @@ const risersOf = (s: MeshSink, ring: readonly P2[]): Q[] => quads(s, ring).filte
 
 /** How far the treads of the flight on `ring` lie under the ground `h` along its axis at most, less their lift of 0.05 m. */
 const sunkUnder = (s: MeshSink, ring: readonly P2[], h: (x: number, z: number) => number): number => {
-  const box = orientedBox(ring);
+  const box = frameOf(ring);
   let worst = 0;
   for (let q = 0; q + 3 < s.vertexCount; q += 4) {
     const ys = [0, 1, 2, 3].map((k) => s.positions[(q + k) * 3 + 1] ?? 0);
@@ -80,7 +85,7 @@ const sunkUnder = (s: MeshSink, ring: readonly P2[], h: (x: number, z: number) =
 
 /** How far each tread stands over the ground `h` on the band's axis, at its most. */
 const treadOver = (s: MeshSink, ring: readonly P2[], h: (x: number, z: number) => number): number[] => {
-  const box = orientedBox(ring);
+  const box = frameOf(ring);
   return quads(s, ring)
     .filter((q) => q.up)
     .map((q) => Math.max(...q.ys) - Math.min(...[q.from, q.to].map((u) => h(box.cx + box.ux * u, box.cz + box.uz * u))));
@@ -88,7 +93,7 @@ const treadOver = (s: MeshSink, ring: readonly P2[], h: (x: number, z: number) =
 
 /** The landings of the flight on `ring`: level stretches between two risers at least `landingMin` long. */
 const landings = (s: MeshSink, ring: readonly P2[]): number => {
-  const half = orientedBox(ring).halfLong;
+  const half = frameOf(ring).halfLong;
   const us = quads(s, ring)
     .filter((q) => !q.up && q.along && height(q) > 1e-6 && half - Math.abs(q.u) > 0.02)
     .map((q) => q.u)
@@ -113,6 +118,8 @@ const mapFlights = (chunk: string, at: (box: ReturnType<typeof orientedBox>) => 
     const ring = cleanRing(view.outline.map((p) => ({ x: p.x, z: p.z })));
     if (ring.length < 3 || !at(orientedBox(ring))) continue;
     e.addGround(++id, { surface: "steps", ring, y: 0, bounds: boundsOf(ring), cell: "" });
+    const run = stepRunOf(ring);
+    if (run) RUN_OF.set(ring, run);
     const sink = new MeshSink();
     planGround(sink, new MeshSink(), e, id);
     const entry = e.grounds.get(id)!;
@@ -145,7 +152,7 @@ describe("the flight from Plac Zamkowy up to the castle (G-840, T-113)", () => {
     // Every riser shrinks to nothing on the ramp through the nosings.
     const near = quads(sink, ring);
     quads(sink, ring, true).forEach((q, i) => {
-      if (!near[i]!.up && near[i]!.along && orientedBox(ring).halfLong - Math.abs(q.u) > 0.02) expect(height(q), `riser at ${q.u.toFixed(3)}`).toBeLessThan(1e-6);
+      if (!near[i]!.up && near[i]!.along && frameOf(ring).halfLong - Math.abs(q.u) > 0.02) expect(height(q), `riser at ${q.u.toFixed(3)}`).toBeLessThan(1e-6);
     });
     expect(far.length).toBeGreaterThan(0);
     // The geometry buffer's normals: the ramp's on tread and riser alike, no crease between them
@@ -196,7 +203,7 @@ describe("the castle's stairs on the game's ground (G-849)", () => {
     ["w1305940837", 802, 808, CASTLE_LANDINGS.upper, CASTLE_LANDINGS.top],
   ])("ends %s on its landing: no slope left past the last step or before the first, over its whole width", (_, x0, x1, from, to) => {
     for (const { ring, sink, h } of strips(x0, x1)) {
-      const { cx, cz, ux, uz, halfLong, halfShort } = orientedBox(ring);
+      const { cx, cz, ux, uz, halfLong, halfShort } = frameOf(ring);
       const up = ux > 0 ? 1 : -1;
       const last = Math.max(...quads(sink, ring).filter((q) => q.up).flatMap((q) => q.ys));
       expect(Math.abs(last - to)).toBeLessThan(0.08);

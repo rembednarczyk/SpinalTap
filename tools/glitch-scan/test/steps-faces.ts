@@ -6,9 +6,8 @@
  */
 import { pointInRingEvenOdd } from "../../../packages/core/src";
 import type { TerrainEntries } from "../../../packages/engine/src/renderer/mapcity/terrain-index";
-import { osmStepCount } from "../../../packages/engine/src/renderer/mapcity/steps-osm";
-import { orientedBox } from "../../../packages/engine/src/renderer/mapcity/polygon";
-import { type MapEdgeAt, planSteps } from "../../../packages/engine/src/renderer/mapcity/steps-plan";
+import { osmStepCount, stepRunOf } from "../../../packages/engine/src/renderer/mapcity/steps-osm";
+import { type MapEdgeAt, flightBox, planSteps } from "../../../packages/engine/src/renderer/mapcity/steps-plan";
 import { MeshSink } from "../../../packages/engine/src/renderer/mesh-sink";
 import { WORLD_SCENERY } from "../../../packages/sim/src/content/world-map";
 import { mapGround } from "./deck-paint";
@@ -62,10 +61,10 @@ const isSide = (tri: readonly [P3, P3, P3], drawn: readonly [number, number, num
 /** The triangles of the band `ring` drawn on the ground `h`: its treads and risers, not the flight's sides. */
 export const stepFaces = (ring: readonly Pt[], h: (x: number, z: number) => number): StepFace[] => {
   const sink = new MeshSink();
-  planSteps(sink, ring, h, mapEdgeAt, osmStepCount(ring));
+  planSteps(sink, ring, h, mapEdgeAt, osmStepCount(ring), stepRunOf(ring));
   const at = (i: number): P3 => ({ x: sink.positions[i * 3]!, y: sink.positions[i * 3 + 1]!, z: sink.positions[i * 3 + 2]! });
   const out: StepFace[] = [];
-  const run = ring.length < 3 ? { ux: 1, uz: 0 } : orientedBox(ring);
+  const run = ring.length < 3 ? { ux: 1, uz: 0 } : flightBox(ring, stepRunOf(ring));
   for (let t = 0; t + 2 < sink.indices.length; t += 3) {
     const [a, b, c] = [sink.indices[t]!, sink.indices[t + 1]!, sink.indices[t + 2]!];
     const corners = [at(a), at(b), at(c)] as const;
