@@ -9,7 +9,7 @@ import legs
 from model import HERE, normals
 
 sys.path.append(os.path.join(HERE, '..', '..', '..'))
-LIMITS = {'Tops_01': 3150, 'Bottoms_01': 1700, 'Body_00_SKIN': 2350, 'Accessory_01': 950, 'EyeIris': 120}
+LIMITS = {'Tops_01': 3080, 'Bottoms_01': 1700, 'Body_00_SKIN': 2300, 'Accessory_01': 950, 'EyeIris': 120}
 WEIGHTS = (.35, .35, .35, 1.2, 1.2)  # normals and places in the picture, against metres made as large as the figure is tall
 
 

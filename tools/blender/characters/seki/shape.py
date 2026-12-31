@@ -24,6 +24,17 @@ LEG_WIDE = {0: 1, .20: 1.02, .235: 1.18, .255: 1.24, .29: 1.19, .35: 1.22, .42: 
 LEG_DEEP = {0: 1, .20: 1.05, .235: 1.12, .26: 1.17, .30: 1.12, .35: 1.08, .42: 1.04, .48: 1.03, .55: 1.02, .61: 1.08, .69: 1.07, .77: 1.04, .82: 1, 2: 1}
 
 
+# Her figure (user, 31 December): what grows and gives way at one place, over the widths above. Joints stay where they are.
+WAIST = {0: 0, .97: 0, 1.03: -.0040, 1.085: -.0060, 1.14: -.0025, 1.17: 0, 2: 0}   # height: metres to each side at the waist
+HIPS = {0: 0, .60: 0, .70: .0035, .770: .0085, .820: .0100, .87: .0080, .90: .0060, .94: .0040, .985: .0020, 1.03: 0, 2: 0}  # and at the hips
+RIBS = {0: 0, .93: 0, .98: .0050, 1.03: .0095, 1.070: .0115, 1.105: .0095, 1.140: .0040, 1.17: 0, 2: 0}  # how far the front goes in under the bust
+LOINS = {0: 0, .955: 0, 1.00: .0040, 1.05: .0060, 1.12: .0030, 1.17: 0, 2: 0}  # and the back over the belt
+UNDER = {0: 0, .680: 0, .725: .0050, .755: .0070, .777: .0020, .790: 0, 2: 0}  # and the thigh under the buttock
+# (metres, place to the side and its spread in and out, height and its spread up and down), front and back
+BUST = .0245, .0660, .0310, .0470, 1.1480, .0580, .0370
+SEAT = .0265, .0740, .0540, .0560, .8290, .0520, .0440
+
+
 def curve(table):
     x = np.array(list(table), float)
     f = PchipInterpolator(x, list(table.values()))
@@ -33,6 +44,26 @@ def curve(table):
 def soft(a, lo, hi):
     k = np.clip((a - lo) / (hi - lo), 0, 1)
     return k * k * (3 - 2 * k)
+
+
+def round_(x, y, lobe):
+    """A round form at one place on each side of the middle: how far out at `x` (from the middle) and `y`."""
+    far, at, inner, outer, high, up, down = lobe
+    u, v = (x - at) / np.where(x < at, inner, outer), (y - high) / np.where(y > high, up, down)
+    return far * np.exp(-((u * u + v * v) / 2.6) ** 1.35)
+
+
+def figured(p):
+    """Points of the clothes and the skin with the bust, the waist, the hips and the seat of a grown woman."""
+    p = p.copy()
+    side, x, y, z = np.where(p[:, 0] < 0, -1., 1.), np.abs(p[:, 0]), p[:, 1], p[:, 2]
+    near = 1 - soft(x, .150, .185) * soft(y, 1.10, 1.16)  # not the arms
+    ahead, behind = soft(-z, .010, .070), soft(z, .005, .060)
+    t = lambda table: curve(table)(y)
+    flat_ = 1 - .45 * soft(x, .06, .15)
+    p[:, 2] += (-round_(x, y, BUST) + t(RIBS) * flat_) * ahead * near + (round_(x, y, SEAT) - (t(LOINS) + t(UNDER)) * flat_) * behind * near
+    p[:, 0] += side * (t(WAIST) + t(HIPS)) * soft(x, .02, .13) * near
+    return p
 
 
 class Field:
@@ -87,7 +118,7 @@ def shaped(figure):
     for name, part in figure.parts.items():
         if part.mesh != 'Body.baked':
             continue
-        part.p = field(part.p, legs='Bottoms' in name)
+        part.p = figured(field(part.p, legs='Bottoms' in name))
     for i, name in enumerate(figure.names):
         if name.startswith(('J_Bip', 'J_Adj', 'J_Sec')) and 'Head' not in name and 'Eye' not in name and 'Neck' not in name:
             figure.at[i] = field(figure.at[i][None])[0]

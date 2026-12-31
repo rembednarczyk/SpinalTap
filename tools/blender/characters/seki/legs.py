@@ -16,7 +16,7 @@ FOLDS = ((.262, 20, .006), (.285, 150, .005), (.300, 250, .005), (.345, 60, .003
 OLD_HEM, OVER_IT = (.215, .262), (.265, .31)
 # Drawn folds: height, middle (degrees from the front, outside positive), half their length, metres of rise per degree, half their width.
 DRAWN = ((.838, -42, 34, .00050, .0036), (.812, -62, 30, .00085, .0040),  # two from the crotch; the thigh's front is smooth
-         (.800, 205, 40, -.00050, .0044), (.772, 150, 34, .00060, .0040),
+         (.738, 150, 34, .00060, .0040),
          (.588, 172, 52, .00042, .0070), (.556, 196, 50, -.00046, .0076), (.522, 176, 54, .00036, .0074), (.492, 198, 44, -.00034, .0060),  # four slack ones behind the knee
          (.312, 26, 46, .00036, .0062), (.288, -34, 44, -.00036, .0066), (.306, 176, 48, -.00038, .0068), (.280, 208, 44, .00036, .0064), (.292, 96, 36, -.00040, .0056))  # the cloth over the cuff
 
@@ -32,6 +32,8 @@ def creased(trousers, axis):
     # The old file's own strokes there were short and rusty: they fade into the cloth.
     calm = (y < .60) | ((y < .72) & (np.abs(angle) > 125))
     c.lay(calm, np.median(c.colour[calm], axis=0), .80)
+    smudge = (c.p[:, 2] > .02) & (y > .72) & (y < .825) & (c.colour[:, 0] - c.colour[:, 2] > 1.25 * np.median(c.colour[:, 0] - c.colour[:, 2]))
+    c.lay(smudge, np.median(c.colour[(y > .74) & (y < .80)], axis=0))  # brown ones under the pockets
     tone = np.ones(len(y))
     seam = (np.abs(angle - 6) < .55) & (y > .56) & (y < .865)  # down the middle of the leg's front
     tone = np.where(seam, .60, tone)
@@ -43,8 +45,19 @@ def creased(trousers, axis):
             on = (side == way) & (np.abs(d) < long)
             tone = np.where(on & (np.abs(y - level) < room), np.minimum(tone, .79), tone)
             tone = np.where(on & (np.abs(y - level + room * .84) < room * .16), .64, tone)
+    tone = np.minimum(tone, seat(c.p, c.n))
     c.lay(tone < 1, c.colour[tone < 1] * tone[tone < 1, None])
     c.done()
+
+
+def seat(p, n):
+    """Behind: the seam down the middle, and under each side of the seat a fold that turns up at its ends with the shade of the round over it."""
+    x, y, back = np.abs(p[:, 0]), p[:, 1], (p[:, 2] > .02) & (n[:, 2] > .05)
+    k = 1 - ((x - .078) / .058) ** 2
+    level = .7640 + 4.2 * (x - .070) ** 2
+    tone = np.where(back & (k > 0) & (y > level) & (y < level + .0130 * k.clip(0) ** 1.3), .80, 1.)
+    tone = np.where(back & (k > 0) & (np.abs(y - level) < .0024 * k.clip(0) ** .6), .50, tone)
+    return np.where(back & (x < .0010) & (y > .775) & (y < .925), np.minimum(tone, .55), tone)
 
 
 def lent(part, p, near=6):

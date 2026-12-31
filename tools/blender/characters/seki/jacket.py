@@ -95,6 +95,20 @@ def bands(figure):
     c.done()
 
 
+def darts(figure):
+    """The cut that follows her: a dart from the hem up to each side of the bust, one down each side of the back, and the bust's shade under it."""
+    c = over.Canvas(figure.part('Tops'))
+    x, y, front = np.abs(c.p[:, 0]), c.p[:, 1], c.p[:, 2] < -.04
+    body = (y < 1.20) & (x < .15)
+    k = 1 - ((x - .069) / .047) ** 2
+    level = 1.0990 + 11. * (x - .069) ** 2
+    tone = np.where(front & body & (k > 0) & (y > level) & (y < level + .0170 * k.clip(0)), .77, 1.)
+    for where, points in ((front, ((.0800, .965), (.0745, 1.040), (.0725, 1.080), (.0700, 1.1060))), (~front & (c.p[:, 2] > .02), ((.0700, .960), (.0640, 1.040), (.0660, 1.120), (.0800, 1.175)))):
+        tone = np.where(where & body & sheets.line(x, y, points, .0017), .55, tone)
+    c.lay(tone < 1, c.colour[tone < 1] * tone[tone < 1, None])
+    c.done()
+
+
 def room(part, w, h):
     """The corner of a w x h place in a part's picture that no triangle uses, or None."""
     free = ~over.Canvas(part).on

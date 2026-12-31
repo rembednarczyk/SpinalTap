@@ -37,8 +37,8 @@ def built():
     legs.dressed(figure, field.axis_now)
     facework.painted(figure)
     hairdo.grown(figure, implants.crown())
-    implants.made(figure)
     neckline.chest(figure, shirt, lip)
+    implants.made(figure)
     return figure
 
 
@@ -51,6 +51,7 @@ def main():
     colours.cloth(figure)
     colours.sash(figure)
     jacket.bands(figure)
+    jacket.darts(figure)
     cloth = jacket.copy_of(figure.part('Tops'))
     lighter.lighter(figure)
     jacket.collared(figure, cloth)
