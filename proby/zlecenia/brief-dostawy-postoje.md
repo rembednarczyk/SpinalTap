@@ -21,3 +21,6 @@ Poprzednio: #2226 (linie przejazdu) i #2239 (ludzie schodzą autu z drogi): S/br
 #2247 (przyjęty, zaraz w main): `systems/ai/straight-walk.ts`, `content/scene-blocks*.ts`. #2244: `world/police-*`, `systems/police-*`. #2246: kafle map/*.json, tools/osm-import/src/{props-decals,graffiti-*}. Nie ruszaj tych plików. Rejestru nie edytujesz.
 
 **Oddaj:** opis PR S/pr-dostawy-postoje.md (ok. 1500 znaków, linia „Naprawia: G-…” na końcu), wpis w changelog.d/, raport do 1500 znaków.
+
+## Wznowienie 31.12, 23:45
+Poprzedni przebieg zatrzymałem po ok. 10 minutach (miejsce dla Seki). W worktree zostały jego nieśledzone pomiary `packages/sim/test/zz-*.ts`: przejrzyj, weź co się przyda, i usuń przed oddaniem. Gałąź stoi na main z #2247, więc `straight-walk.ts` i `scene-blocks*.ts` możesz czytać jako stan docelowy.
