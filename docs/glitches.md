@@ -6230,6 +6230,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine + tools/blender
 - 29.12: piąty test, dead-hands (z #2196): Mori zabity po obezwładnieniu ma dłoń 4,8 cm nad ziemią (próg 2,5), zabity w chwycie 3,2 cm w ziemi (próg 1,5). W grze nieosiągalne: Mori prowadzi sklep (interactable), a takedownDistance pomija takie osoby. Wyjątek czeka na zgodę użytkownika.
 - 29.12: zgoda użytkownika na piąty wyjątek (dead-hands), wszedł do #2195.
+- 31.12: pełny ruch obsady w main (#2232); pięć wyjątków nadal potrzebnych (leżenie, śmierć, telefon), przyczyną jest prosty łokieć w pliku generatora.
 
 ### G-2255 Klękająca kobieta z bronią ma but 14 mm w ziemi przy niektórych chwytach broni
 - Ważność: S4 · Zasięg: mieszkańcy na base-female.vrm, wzrost 0,87

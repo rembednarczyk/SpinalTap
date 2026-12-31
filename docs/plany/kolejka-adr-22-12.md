@@ -23,9 +23,9 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 ## Kolejność
 | Lp. | Krok | Etap | Zakres | Rozmiar | Zależy od | Obszar |
 |---|---|---|---|---|---|---|
-| 203 | ciężkie | 0145 2 | pełny ruch kości u reszty obsady, w toku; film dla użytkownika przed scaleniem | bez wyceny | nic | engine/ui/tools |
-| 204 | ciężkie | 0145 3 | czy reguła dłoni nad ziemią (#2190, #2196) jest jeszcze potrzebna; pięć wyjątków Moriego (G-2254) | bez wyceny | 0145 2 | engine/ui/tools |
-| 205 | ciężkie | 0145 4 | odłożone poprawki ruchów: G-2054, G-2055, G-2174, G-2179 | bez wyceny | 0145 2 | engine/ui/tools |
+| 203 | lekkie | 0145 2b | etap 2 zrobiony 31.12 (#2232); zostaje usunięcie `?ruch=dawny` po pomiarze kosztu na telefonie | S | pomiar na telefonie | engine |
+| 204 | ciężkie | 0145 3 | czy reguła dłoni nad ziemią (#2190, #2196) jest jeszcze potrzebna; pięć wyjątków Moriego (G-2254) | bez wyceny | nic (0145 2 w main) | engine/ui/tools |
+| 205 | ciężkie | 0145 4 | odłożone poprawki ruchów: G-2054, G-2055, G-2174, G-2179 | bez wyceny | nic (0145 2 w main) | engine/ui/tools |
 | 206 | ciężkie | 0132 E8s | nowa Seki według wzoru z 29.12, w toku (runda 6) | L | do gry po zgodzie użytkownika na arkusz | engine/ui/tools |
 | 253 | ciężkie | 0143 F1 | wzorcowa ulica, porcja 1: okna, witryny i drzwi, w toku | M | nic | engine/ui/tools |
 | 254 | ciężkie | 0143 F2 | wzorcowa ulica, porcja 2: mokry bruk i mgła, kropki na odbiciach | M | F1 | engine/ui/tools |
@@ -245,7 +245,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 - **Przed 0143 P2:** dwa kadry (klinika i deptak), farba w całości, słabsza albo wcale, światło neonów na postaciach.
 - **Zdjęcia:** cztery ściany Trybunału (0062 T1, od niego zależy 0141 E2), jeśli nie znajdzie się zdjęć na czystej licencji.
 - **Telefon:** pomiar 0079 E3g i klucz podpisu APK (0079 E3f).
-- **Gra i filmy:** walka w W-3 (0089 8b, 7b), film pełnego ruchu obsady (0145 2), arkusz nowej Seki (0132 E8s), ocena kadrów świadka (0138).
+- **Gra i filmy:** walka w W-3 (0089 8b, 7b), arkusz nowej Seki (0132 E8s), ocena kadrów świadka (0138).
 
 ## Projekty z 23.12 (wiersze „po umówionych”)
 Projekty po krytyce leżą w `docs/plany/pomysly-23-12/`: `poprzednio.md` (0057 E3, E4), `uraza.md` (0141 E1, E4, E5), `cicha-trasa.md` (0106 E7), `pokoje.md` (0099 W9), `kapsula.md` (0099 W10). Żaden nie zmienia zapisu ani złotego hasha.

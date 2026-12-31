@@ -1,6 +1,6 @@
 # ADR-0145: Pełny ruch kości z klipów Mixamo
 
-- Status: przyjęty (29.12); u Seki włączony na stałe (#2211), u reszty dorosłych zbudowany, czeka na zgodę użytkownika po filmie, zob. „Etapy”
+- Status: przyjęty (29.12); u Seki włączony na stałe (#2211), u reszty dorosłych od 31.12 (#2232), zob. „Etapy”
 - Data: 29.12
 - Decyzje użytkownika: `docs/decyzje.md`, „Pełny ruch kości z animacji” i „Pełny ruch i lżejsza kreska” (29.12)
 - Glitche: G-2252; zasięg ciosu zostaje w G-2116
@@ -37,8 +37,9 @@ Wzorzec: retargeting obrotów względem pozy wyjściowej i dosunięcie dłoni i 
 | Etap | Zakres jednego PR-a | Zależy od |
 |---|---|---|
 | 1 (zrobione 30.12, #2211) | Seki | nic |
-| 2 (zbudowane 31.12, scalenie po filmie) | reszta obsady, film dla użytkownika przed scaleniem (decyzja 29.12); testy `full-motion` i `motion-others` przepisane | 1 |
+| 2 (zrobione 31.12, #2232) | reszta obsady, film u użytkownika (31.12); testy `full-motion` i `motion-others` przepisane | 1 |
 | 3 | sprawdzenie, czy reguła dłoni nad ziemią (#2190, #2196) jest jeszcze potrzebna (decyzja 29.12), i zdjęcie pięciu wyjątków dłoni Moriego (G-2254): sprawdzone w etapie 2, wszystkie nadal potrzebne, bo dotyczą leżenia, śmierci i telefonu, które nie mają pełnego ruchu, więc zostaje prosty łokieć w pliku generatora | 2 |
+| 2b | usunięcie `?ruch=dawny` i tablicy `BEFORE` (pkt 8), po pomiarze kosztu na telefonie, bo do tego czasu jest potrzebny do porównania | 2 |
 | 4 | powrót do poprawek pojedynczych ruchów, które czekały na wynik: G-2054, G-2055, G-2174, G-2179 | 2 |
 
 ADR-0075 etap 3 (krótsze zabicie w chwycie) rusza te same dłonie, więc idzie po etapie 2.
