@@ -30,7 +30,7 @@ const hung = (look: RendererOptions["look"], view: ViewDescriptor, at: { readonl
 
 describe("the clinic's door and sign in the game", () => {
   it("has the door of the portal where the fronts of 2077 or the rooms behind the glass are, and its plate of glass elsewhere", () => {
-    for (const look of [FULL, { ...FULL, facades: false }]) expect(hung(look, DOOR, SHUT).mesh!.getTotalVertices(), JSON.stringify(look)).toBeGreaterThan(500);
+    for (const look of [FULL, { ...FULL, facades: false }, { ...FULL, rooms: false }]) expect(hung(look, DOOR, SHUT).mesh!.getTotalVertices(), JSON.stringify(look)).toBeGreaterThan(500);
     for (const look of [undefined, { ...FULL, facades: false, rooms: false }]) expect(hung(look, DOOR, SHUT).mesh!.getTotalVertices(), JSON.stringify(look)).toBeLessThan(100);
   });
 
