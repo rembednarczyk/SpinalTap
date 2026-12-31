@@ -1,0 +1,181 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/radiowoz/mut6.json",
+ "ref": "HEAD",
+ "sha": "9a375eb4b63bc08247e69e87373a4d154a94ddcf",
+ "baseline": {
+  "files": 7,
+  "tests": 81,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "police-beside.ts:78 warunek",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) not over into the way of one coming the other way in the lane beside, over all it drives by then (G-2232): AssertionError: expected { over: +0, most: Infinity, …(1) } to match object { over: NumberCloseTo{…}, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "3ee0be29cacb9b61"
+  },
+  {
+   "name": "CARRIED 0.4 0.2 ",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) by where it drives from 0.5 m/s on, up to 0.4 rad off its nose: AssertionError: expected -0.5045570305906316 to be close to +0, received difference is 0.5045570305906316, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "20c9d0453143248e"
+  },
+  {
+   "name": "CARRIED 0.4 1.2 ",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) by where it drives from 0.5 m/s on, up to 0.4 rad off its nose: AssertionError: expected 0.025396402118518395 to be close to 0.5045570305906315, received difference is 0.4791606284721131, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "bff66191df4bdb58"
+  },
+  {
+   "name": "police-driver.ts:425 warunek",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 39,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/police-turn-back.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-back.test.ts > a unit on a call where its way turns back at a point (G-2186) comes up to the point aiming at it, not at the way out beside it: AssertionError: expected -1 to be close to +0, received difference is 1, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-way-back.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-zero-way.test.ts"
+   ],
+   "key": "609593cecff70a66"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "reszta",
+  "mutacje": [
+   {
+    "nazwa": "police-beside.ts:78 warunek",
+    "plik": "packages/sim/src/world/police-beside.ts",
+    "tekst": "  near.flatMap((o) => (o.yaw === undefined || standing(o) ? [] : [{ ...o, x: o.x + (o.vx * time) / 2, z: o.z + (o.vz * time) / 2, vx: 0, vz: 0, l: o.l + (Math.hypot(o.vx, o.vz) * time) / 2 }]));",
+    "zamiana": "  near.flatMap((o) => (false || standing(o) ? [] : [{ ...o, x: o.x + (o.vx * time) / 2, z: o.z + (o.vz * time) / 2, vx: 0, vz: 0, l: o.l + (Math.hypot(o.vx, o.vz) * time) / 2 }]));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-beside.ts:78 o.yaw === undefined → false",
+     "symbol": "drivenOver"
+    }
+   },
+   {
+    "nazwa": "CARRIED 0.4 0.2 ",
+    "plik": "packages/sim/src/world/police-driver.ts",
+    "tekst": "const CARRIED = { from: 0.5, most: 0.4 } as const;",
+    "zamiana": "const CARRIED = { from: 0.5, most: 0.2 } as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   },
+   {
+    "nazwa": "CARRIED 0.4 1.2 ",
+    "plik": "packages/sim/src/world/police-driver.ts",
+    "tekst": "const CARRIED = { from: 0.5, most: 0.4 } as const;",
+    "zamiana": "const CARRIED = { from: 0.5, most: 1.2 } as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   },
+   {
+    "nazwa": "police-driver.ts:425 warunek",
+    "plik": "packages/sim/src/world/police-driver.ts",
+    "tekst": "  const at = steerAt(car, to, curves !== null && fold === null ? curveAt(path, along + curves * speed) : null, call && cruise <= PASS_SPEED && fold === null ? carriedOff(car, path, along) : 0);",
+    "zamiana": "  const at = steerAt(car, to, curves !== null && true ? curveAt(path, along + curves * speed) : null, call && cruise <= PASS_SPEED && fold === null ? carriedOff(car, path, along) : 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-back.test.ts",
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-turn.test.ts",
+     "packages/sim/test/police-way-back.test.ts",
+     "packages/sim/test/police-corner-streets.test.ts",
+     "packages/sim/test/police-zero-way.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-driver.ts:425 fold === null → true",
+     "symbol": "pursue"
+    }
+   }
+  ]
+ }
+}
