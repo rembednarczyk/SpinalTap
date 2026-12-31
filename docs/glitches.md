@@ -6397,6 +6397,32 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (world/police-driver, police-turn)
 
+### G-2292 Długa spódnica wydyma się w biegu jak balon (Sachiko, Kiku)
+- Ważność: S4 · Zasięg: Sachiko i Kiku w biegu z pełnym ruchem, do 18 m od kamery
+- Opis: Po #2232 udo nie wychodzi już przodem spódnicy, ale tkanina odsuwa się od nóg na całym obwodzie i w połowie kroku wygląda jak napompowana. Przy okazji: przez 2 klatki goleń wstającej Ume i Sachiko przecina przód spódnicy, a długa spódnica pojawia się nagle ok. 40. klatki wstawania. Kierunek: tył i boki bliżej nóg, przód zostaje. Film: S/ruch/obsada-kontrola/film-dla-uzytkownika.mp4.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: obwód spódnicy w biegu Sachiko i Kiku najwyżej o próg z testu skirt-legs szerszy niż w chodzie, udo nadal zakryte
+
+### G-2293 Pojedyncze szarpnięcia dłoni i kolana przy wstawaniu i zatrzymaniu obsady
+- Ważność: S4 · Zasięg: 1-3 klatki: Ume wstająca po powaleniu (prawa dłoń na laskę, 12 cm więcej niż w sąsiednich klatkach, ok. 3,4 s; main 1,7 cm), Sachiko w tym samym miejscu 5 cm, Kaito i ganger po ogłuszeniu 6 cm, kolano Sachiko przy zatrzymaniu z biegu 10 cm
+- Opis: Zmierzone w kontroli #2232 porównaniem kość po kości z main. Do złagodzenia razem z wyjątkami dłoni Moriego (G-2254).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2294 Zatrzymanie Seki ze sprintu nie ma testu głowy
+- Ważność: S4 · Zasięg: packages/engine, zatrzymanie Seki ze sprintu
+- Opis: Mutacja głowy Seki przy nagłym zatrzymaniu zmienia ruch o 134 mm i przechodzi przez testy ruchu (kontrola #2232). Dziś ruch jest poprawny.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: mutacja głowy przy zatrzymaniu pada
+
+### G-2295 Ogrodzenie nad zygzakiem na zboczu wisi nad wykopem
+- Ważność: S4 · Zasięg: w232362989 nad górnym biegiem w888479969, x 755..763, z -148..-143,8
+- Opis: Pięć przęseł ma dobrą linię i wysokość, ale ich stopa wisi 0,5-2,6 m nad gruntem, a krawędź tarasu jest 0,2-0,9 m za nimi. Widać to z dołu. Skutek wykopu pod pasem schodów 3 m zamiast ok. 1,5 m (T-132, G-237), kurator #2231.
+- Status: zablokowane (dopiero po scaleniu #2231)
+- Pakiet właściciela: packages/sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
