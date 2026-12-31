@@ -1,0 +1,821 @@
+diff --git a/docs/adr/0031-rozbicie-god-objectow.md b/docs/adr/0031-rozbicie-god-objectow.md
+index 730589a84..7ef69f7d7 100644
+--- a/docs/adr/0031-rozbicie-god-objectow.md
++++ b/docs/adr/0031-rozbicie-god-objectow.md
+@@ -107,49 +107,40 @@ Baza god objectów jest pusta: każda klasa mieści się w limicie 20.
+ 
+ ### 1. Stan na main (352110a1)
+ - Podział z „Decyzji” i zapadka metod zrobione, baza metod pusta. ADR zostaje regułą, a nowe kandydatury idą tabelą niżej.
+-- Od #2013 test `tools/code-health/test/god-measures.test.ts` pilnuje też pól klas (20), pól interfejsów (25), linii kodu modułu (120) i importów (40). Baza `god-measures-baseline.json` tylko spada.
+-- `main.tsx` ma 164 linie kodu modułu zamiast 323.
+-- Paczka okien i HUD (#2017) jest scalona, więc H1 może ruszyć. `hud-parts-load.test.ts` z tej paczki sprawdza już pola `Wave1Hud` i `Wave2Hud`.
++- Od #2013 test `tools/code-health/test/god-measures.test.ts` pilnuje też pól klas (20), pól interfejsów (25), linii kodu modułu (120) i importów (40). Baza `god-measures-baseline.json` tylko spada; wzrost z 29.12 (#2178) to dokładniejszy miernik, który liczy też pola typów bazowych, kod się nie zmienił.
++- `main.tsx` ma 131 linii kodu modułu zamiast 323.
++- Zrobione od 22.12: H3, H4, H5, H8, H9a, H9b, H10, H13 i pięć z ośmiu kroków H1.
+ 
+-### 2. Kandydaci H1–H15
++### 2. Etapy: kandydaci H1–H15
+ 
+-| Nr | Miejsce | Zakres | Rozmiar | Zależy od | Stan |
++| Etap | Miejsce | Zakres | Rozmiar | Zależy od | Stan |
+ |---|---|---|---|---|---|
+-| H1 | reset po wczytaniu: `session-flow.ts`, `hud-sync.ts`, `babylon-renderer.ts`, `screen-fx.ts` | jedna lista części sesji i czyszczenia sceny | 8 PR-ów (niżej) | nic | decyzja 22.12 „Ruszaj całość”, następny |
+-| H2 | flagi domeny jako baza w napisach: 31 plików pisze, 55 czyta | A: rejestr rodzin z kodekiem, bez zmiany formatu; B: typowane rekordy z migracją, policja pierwsza | A: M, B: L | osobny ADR | bez decyzji |
+-| H3 | obrażenia zadawane osobno w każdym systemie | `sim/src/world/deal-damage.ts` | M | nic | zrobione #2010; zostały G-1172, G-1964 i cztery rozstrzygnięcia z 22.12, po małym PR-ze |
+-| H4 | `police-call-system.ts`, 22 tematy | `police-dispatch.ts`, `police-unit-body.ts`, `police-stages.ts` | L | gałęzie policji | kolejność przyjęta; przed startem osobna rozmowa z użytkownikiem |
+-| H5 | `traffic-system.ts`, 499 z 500 linii | `traffic-yield.ts`, `traffic-spawn.ts`, `traffic-drive.ts`, `Ahead` jako wynik | M | ADR-0136 etap 1 | jak H4; przed pierwszeństwem z ADR-0133 |
++| H1 K1, K2, P1, P3, P4 (zrobione 22.–23.12, #2021, #2025, #2049) | reset po wczytaniu, aplikacja | `SESSION_PARTS`, kolejność resetu, numer gry i startu | | | G-1987, G-1988, G-1520, G-1990–G-1994 |
++| H1 K4 | reset po wczytaniu, silnik | tabela `AFTER_CLEAR`, `renderer-clear-state.test.ts` dla każdego pola | M | nic | następny; pole bez wpisu w tabeli ma dać czerwony |
++| H1 P2 | `camera-rig.ts` | `CameraRig.clear()` | M | H1 K4 | G-1963, G-1948, G-1999 |
++| H1 K3 | cała aplikacja | test całości: stary ślad w każdej części, po wczytaniu ani jednego | M | H1 K4 i P2 | nowa część bez wpisu ma dać czerwony |
++| H2 | flagi domeny jako baza w napisach: 31 plików pisze, 55 czyta | A: rejestr rodzin z kodekiem, bez zmiany formatu; B: typowane rekordy z migracją, policja pierwsza | A: M, B: L | osobny ADR | zgoda 23.12, gdy blokuje pracę; B wymaga osobnej zgody na zapis |
++| H3 (zrobione 22.–23.12, #2010, #2034) | obrażenia zadawane osobno w każdym systemie | `sim/src/world/deal-damage.ts` | M | | |
++| H4 (zrobione 23.12, #2038) | `police-call-system.ts` | `police-dispatch.ts`, `police-unit-body.ts`, `police-stages.ts` | L | | |
++| H5 (zrobione 23.12, #2044) | `traffic-system.ts` | `traffic-yield.ts`, `traffic-spawn.ts`, `traffic-drive.ts` | M | | |
+ | H6 | `babylon-renderer.ts`, 37 pól | lista `ScenePart`, `InteriorView` | M | H1 K4 i P2 | decyzja: po H1 |
+-| H7 | `world-map.ts`, `content/index.ts`, `room-detail.ts` | scena opisuje się sama (`PlaceScene`) | M | zgoda na hash | bez decyzji |
+-| H8 | `main.tsx` | pliki miasta, efekty, klawisze, parametry adresu | M | nic | zrobione #2005, #2011, #2014 |
+-| H9 | wskazany cel i rozmowa | a: `world/focus.ts`; b: zapisy z aplikacji komendą; c: typowany cel zamiast porównania z `TAKE_CAR_PROMPT` | S każdy | nic | a zrobione #2012; b zrobione 27.12: `wake-controller` i `session-loop` otwierają rozmowę publicznym `openTalk`, strażnik `focus-writers` obejmuje aplikację; c zostało |
+-| H10 | panele w 9 listach | `app/src/panels.ts` | S | nic | zrobione #2003 |
+-| H11 | `CharacterRig`, 68 pól i 26 map `WeakMap` | `RigState`, lista etapów pozy | L | H6 | bez decyzji |
+-| H12 | `screen-fx.ts`, 32 pola | `LookDirector`, `ActorCues`, `ScanView` | M | H1 P2 i P3 | bez decyzji |
+-| H13 | `vehicle-system.ts` | `car-boarding.ts`, `car-seat.ts` | M | H9c, zgoda na hash | zrobione 25.12 razem z ADR-0136 etapem 3, hashe bez zmian; G-1084, G-1887 osobno |
++| H7 | `world-map.ts`, `content/index.ts`, `room-detail.ts` | scena opisuje się sama (`PlaceScene`) | M | nic | zgoda 23.12; przed ADR-0099 W8 |
++| H8 (zrobione, #2005, #2011, #2014) | `main.tsx` | pliki miasta, efekty, klawisze, parametry adresu | M | | |
++| H9a, H9b (zrobione, #2012 i 27.12) | wskazany cel i rozmowa | `world/focus.ts`, zapisy z aplikacji komendą, strażnik `focus-writers` | S każdy | | |
++| H9c | wskazany cel | typowany cel zamiast porównania z `TAKE_CAR_PROMPT` | S | nic | wolne |
++| H10 (zrobione, #2003) | panele w 9 listach | `app/src/panels.ts` | S | | |
++| H11 | `CharacterRig`, 70 pól i 26 map `WeakMap` | `RigState`, lista etapów pozy | L | H6 | zgoda 23.12; przed modelami z generatora |
++| H12 | `screen-fx.ts`, 32 pola | `LookDirector`, `ActorCues`, `ScanView` | M | H1 P2 | zgoda 23.12, gdy blokuje pracę |
++| H13 (zrobione 25.12, #2079) | `vehicle-system.ts` | `car-boarding.ts`, `car-seat.ts` | M | | G-1084, G-1887 osobno |
+ | H14 | `camera-rig.ts`, 40 pól | `ViewmodelRig` | M | H1 P2 | decyzja: po H1 |
+-| H15 | `factory.ts`, `EntitySnapshot` | 1: `entity-snapshot.ts` obok fabryki; 2: kodek na komponent | S, potem M | krok 2: osobna zgoda na zapis | bez decyzji |
++| H15 | `factory.ts`, `EntitySnapshot` | 1: `entity-snapshot.ts` obok fabryki; 2: kodek na komponent | S, potem M | krok 2: osobna zgoda na zapis | krok 1: zgoda 23.12, gdy blokuje pracę |
+ 
+-Kolejność: H1, równolegle H9c i poprawki po H3, potem H5 i H4 po swoich gałęziach, dalej H6 i H14. Bez decyzji użytkownika czekają H2, H7, H11, H12, H13, H15.
++Kolejność: H1 K4, P2, K3, równolegle H9c, dalej H6 i H14. H2, H7, H11, H12 i H15 dzielimy, gdy klasa blokuje zaplanowaną pracę (użytkownik 23.12, `docs/decyzje.md`, „Zgody na zmiany zachowania gry”, pkt 6: „Tak, gdy przeszkadzają”). Każdy krok H1 to jeden mały PR (`docs/plany/plan-h1-reset-22-12.md`).
+ 
+-**Plan H1**, każdy wiersz to jeden mały PR:
+-
+-| Krok | Zakres | Rozmiar | Zależy od | Test, który dziś pada |
+-|---|---|---|---|---|
+-| K1 | Test kolejności resetu | S | nic | `app/test/session-order.test.ts`: zamiana dwóch kroków w `replaceSimulation` ma dać czerwony |
+-| K2 | `SESSION_PARTS` w `app/src/session-parts.ts`: 29 kluczy `Controllers`, fazy „opuść” i „zacznij” | M | K1 | kontroler bez wpisu nie przechodzi typecheck |
+-| P1 | Nowa gra bez starego telefonu, nieudane wczytanie nie rusza starej gry, z ładowania zawsze jest wyjście | M | K2 | G-1987, G-1988, G-1991, G-1992 |
+-| P3 | Rodzaj `heat` w `EffectDescriptor` | S | K2 | G-1520 |
+-| P4 | Numer gry i startu; spóźnione odczyty, bilet i autozapis odpadają | M | K2 | G-1990, G-1993, G-1994 |
+-| K4 | Silnik: tabela `AFTER_CLEAR`, `renderer-clear-state.test.ts` dla każdego pola | M | nic | pole bez wpisu w tabeli pada |
+-| P2 | `CameraRig.clear()` | M | K4 | G-1963, G-1948, G-1999 |
+-| K3 | Test całości: stary ślad w każdej części, po wczytaniu ani jednego | M | K2, K4, na końcu | nowa część bez wpisu pada |
+-
+-Tor aplikacji (K1, K2, P1, P3, P4) i tor silnika (K4, P2) mogą iść równolegle. K3 zamyka oba. Poza H1 zostają G-1108, G-1995, G-1989, G-1882, G-1997, G-1996, G-1998, G-1880.
++Poza H1 zostają G-1108, G-1995, G-1882, G-1997, G-1996, G-1998, G-1880.
+ 
+ ### 3. Wartości
+-Progi: plik 500 linii, funkcja 120, klasa 20 metod (`eslint`, `god-objects.test.ts`); pola klasy 20, interfejsu 25, kod modułu 120, importy 40 (`god-measures.test.ts`). Stan bazy: `Entity` 78, `CharacterRig` 68, `SettingsVm` 47, `CameraRig` 40, `BabylonRenderer` 37, `ScreenFx` 32, `Controllers` 29, importy `systems/index.ts` 51 i `world-map.ts` 46. `Entity` zostaje na liście tylko po to, żeby nie rosło bez zauważenia.
++Progi: plik 500 linii, funkcja 120, klasa 20 metod (`eslint`, `god-objects.test.ts`); pola klasy 20, interfejsu 25, kod modułu 120, importy 40 (`god-measures.test.ts`). Stan bazy: `Entity` 78, `CharacterRig` 70, `SettingsVm` 48, `CameraRig` 40, `BabylonRenderer` 37, `ScreenFx` 32, `Controllers` 29, importy `systems/index.ts` 51 i `world-map.ts` 46. `Entity` zostaje na liście tylko po to, żeby nie rosło bez zauważenia.
+ 
+ ### 4. Test przyjęcia
+ - Każdy podział: najpierw test zachowania na starym kodzie, potem ten sam test na nowym, bez zmiany oczekiwań.
+@@ -160,8 +151,7 @@ Progi: plik 500 linii, funkcja 120, klasa 20 metod (`eslint`, `god-objects.test.
+ H1 sprawdza wczytanie w połowie: rozmowy, jazdy metrem, kryjówki, osłony, celowania, okna czekania i ekranu śmierci. Po wczytaniu skrzynka telefonu jest pusta, a podpowiedzi samouczka zostają odhaczone (decyzja 22.12 „Bez zmian”).
+ 
+ ### 6. Zapis i złoty hash
+-H1, H6, H9b, H12, H14: bez zmian; różnica hasha w H1 oznacza błąd. H4, H5, H7, H9c, H13 dotykają `sim`, mają zachować hash, a gdy drgnie, PR wraca do użytkownika. Schemat zapisu zmieniają H2 B i H15 krok 2 (osobna zgoda). Nową migawkę NPR przewiduje tylko H1 P2.
++H1, H6, H9b, H12, H14: bez zmian; różnica hasha w H1 oznacza błąd. H7 i H9c dotykają `sim`, mają zachować hash, a gdy drgnie, PR wraca do użytkownika. Schemat zapisu zmieniają H2 B i H15 krok 2 (osobna zgoda). Nową migawkę NPR przewiduje tylko H1 P2.
+ 
+ ### 7. Czego nie wiadomo
+-- Kolejność i zgoda na H2, H7, H11, H12, H13, H15: użytkownik, po zamknięciu H1. Rekomendacja: H15 krok 1 od razu po H1 (mały, bez zmiany formatu), reszta po H5.
+-- Czy H4 da się zrobić bez zmiany hasha: pomiar na gałęzi przed rozmową o H4.
++- Zgoda na zmianę zapisu w H2 B i H15 krok 2: użytkownik, gdy przyjdzie ich kolej.
+diff --git a/docs/adr/0046-strategia-testow-e2e.md b/docs/adr/0046-strategia-testow-e2e.md
+index 36612f984..a12192810 100644
+--- a/docs/adr/0046-strategia-testow-e2e.md
++++ b/docs/adr/0046-strategia-testow-e2e.md
+@@ -75,7 +75,7 @@ Po falach 2 i 3 oraz przy przenosinach do Lublina e2e blokowały pracę i niewie
+ - Logikę i UI sprawdzaj testami sesji bez renderera (`packages/app/test`, fałszywy `RenderPort`) i testami komponentów (`packages/ui/test`). Przeglądarka tylko do rozruchu, rysowania (migawka NPR, budżety, modele), układu HUD na telefonie i dotyku.
+ - Testy krokują symulację (`freeze` + `step`) i czekają na stan gry, nie na zegar.
+ - Podniesienie limitu czasu albo budżetu nie jest poprawką. Najpierw ustal przyczynę (ślad, nagranie, pomiar). Wyjątek wymaga uzasadnienia w commicie i wpisu do długu w tym ADR.
+-- Przed commitem `pnpm test:related` (testy zależne od zmienionych plików, `tools/test-related`), pełne testy pakietów po nim. Test walki albo symulacji z progiem liczy medianę co najmniej trzech ziaren.
++- Autor puszcza lokalnie `pnpm gates`: typy, styl kodu i testy samej zmiany. Depcheck, code-health, testy powiązane, hashe i build liczy CI na PR-ze (użytkownik 31.12, #2224); gdy GitHub nie działa, `pnpm gates --bez-ci`. Test walki albo symulacji z progiem liczy medianę co najmniej trzech ziaren.
+ - Lokalne e2e: `pnpm e2e e2e/<spec>.spec.ts`. Skrypt trzyma jedną przeglądarkę na maszynę i daje własny port na checkout. Agenty puszczają tylko spece swojej zmiany; pełny zestaw puszcza CI.
+ - Czas klatki pod SwiftShaderem to raport. Bramką są wywołania rysowania i aktywne siatki.
+ 
+@@ -110,8 +110,8 @@ Zostają do czasu przeniesienia lub przyspieszenia, potem do usunięcia:
+ | D2 | `touch-layout`: 8 testów po 180 s, jeden start gry na plik zamiast na test | M | D1 | `e2e/touch-layout.spec.ts`, `helpers.ts` |
+ | D3 | `ui-scale`: 3 testy po 300 s, zmiana skali bez ponownego startu | M | D1 | `e2e/ui-scale.spec.ts` |
+ | D4 | `tiles-memory` 420 s, `w3-cover` i `own-car-lamps` po 300 s: ślad i skrócenie drogi | M | D1 | trzy spece |
+-| D5 | Wyjątki bramki czasu testów jednostkowych: przegląd na 20 zielonych przebiegach main | S | nic | `tools/test-time/src/exceptions.ts` |
+-| D6 | Przesłanianie dla kamery we wnętrzu: rysować tylko komórki widoczne przez drzwi i okna | L, najpierw projekt | H6 (ADR-0031) | `engine/src/renderer/mapcity`, `perf-budgets.json` |
++| D5 | Dziewięć wyjątków bramki czasu testów jednostkowych (lista niżej): przegląd na 20 zielonych przebiegach main | S | nic | `tools/test-time/src/exceptions.ts` |
++| D6 | Przesłanianie dla kamery we wnętrzu: rysować tylko komórki widoczne przez drzwi i okna | L, najpierw projekt | H6 (ADR-0031), zysk zmierzony w Neon Koi (ADR-0079 E3g) | `engine/src/renderer/mapcity`, `perf-budgets.json` |
+ 
+ **Podniesione limity w `e2e` dziś:**
+ 
+@@ -122,11 +122,11 @@ Zostają do czasu przeniesienia lub przyspieszenia, potem do usunięcia:
+ | `touch` (2) | 180 s | `own-car-lamps` | 300 s |
+ | `gpu-queue` (3) | 150 s | `dialogue-fit` | 240 s |
+ | `graphics-toggles` (2) | 240 i 180 s | `hud-layout` | 180 s |
+-| `wait-window` (2) | 180 s | `models` | 150 s |
++| `wait-window` (2) | 180 s | `models` | 300 s (od 24.12, wcześniej 150 s) |
+ 
+-Poza długiem są limity liczone z liczby ujęć: `fpp-hands` (120 s i 35 s na ujęcie), `glitch-shots` (60 s i 40 s na miejsce) i `vehicle-shots` (120 s i 240 s na bryłę), oraz `hitch-report` (400 s) uruchamiany ręcznie.
++Poza długiem są limity liczone z liczby ujęć: `fpp-hands` (120 s i 35 s na ujęcie), `glitch-shots` (60 s i 40 s na miejsce) i `vehicle-shots` (120 s i 240 s na bryłę), oraz uruchamiane ręcznie `hitch-report` (400 s), `city-cost` (600 i 1500 s) i `crowd-trial` (120 s i 90 s na scenę). Limit `models` urósł bez wpisu do długu, więc D1 jest pilniejszy.
+ 
+-**Wyjątki bramki jednostkowej (11):** `w5-street-life` (Hideo), `route-act-one` (2), `model-donors`, `model-kurosawa`, `model-release`, `vest-plate-model`, `traffic-junction-drive`, `props-build`, `bridge-edges-ai`, `crowd` („a shot sends them running”).
++**Wyjątki bramki jednostkowej (9, stan 31.12):** `route-act-one` (2), `model-donors`, `model-release`, `vest-plate-model`, `traffic-junction-drive`, `-meets` i `-maja`, `props-build`. `w5-street-life`, `model-kurosawa`, `bridge-edges-ai` i `crowd` zeszły 28.12 (#2143).
+ 
+ ### 3. Wartości
+ 
+@@ -154,7 +154,7 @@ Bez zmian. D5 może skrócić testy symulacji, ale oczekiwane wyniki zostają te
+ 
+ ### 7. Czego nie wiadomo
+ - Ile czasu zjada sam start w `touch-layout` i `ui-scale`: pomiar na początku D2 i D3.
+-- Czy D6 daje odczuwalny zysk na telefonie: ADR-0079 E3b. Dopóki `reference` mieści się w progu, D6 czeka.
++- Czy D6 daje odczuwalny zysk na telefonie: E3b z ADR-0079 zamknięto bez pomiaru wnętrza, więc mierzy go E3g w Neon Koi, przed budową. Dopóki `reference` mieści się w progu, D6 czeka.
+ 
+ ## Wynik przeniesienia
+ Dziesięć speców logiki i UI przeszło do vitest.
+@@ -290,8 +290,8 @@ Zostają `smoke`, `npr-perf`, `models`, `touch-layout` i `touch`. Doszły tylko
+ 
+ 20.11, rastry sterowania (gałąź `perf/ai-poscig-rastry`): napastnik schodzący po schodach i rampie dostaje nowe piętro co 0,25 m (`floorOf`), więc nowy raster tego samego okna, a każdy liczył od nowa teren okna (ok. połowa rastra piętra) i przechodził komórki pod bryłami innych kondygnacji. Teraz teren okna jest liczony raz na ziemię, okno i zasięg (`terrainLayer`), a raster pomija bryły bez wierzchu w paśmie piętra i nad głową, zanim policzy obrys. Wyniki bez zmian: hash pozycji, prędkości i kąta każdego ciała po każdym kroku w całym `sim` (2101 testów, 1,23 mln kroków) i w testach app Alchemii i Lublina ten sam. Z pokryciem lokalnie (load 2,5–4,5): pościg do hali 5,2–5,3 → 4,7–4,9 s, pościg parking ↔ pomost (`alchemia-parking.test.ts`, 4 pościgi, wpis `KNOWN_SLOW`) 10,0 → 9,2–9,8 s; `rasterise` w profilu parkingu 1150 → 400 ms, w hali 1170 → 850 ms. To za mało, by zdjąć oba wpisy (na CI ok. 2× wolniej: ok. 9,5 i 18 s). Zostaje koszt kroku poza rastrami. W parkingu: `attach` grafu poziomów (`world/nav.ts`, linie wzroku na wysokości kolan do węzłów w 120 m) 2,6 s z 10,2 s profilu, z czego połowa to przyczepienie celu, który w teście stoi w miejscu, a liczony jest co krok (`routeAcrossLevels`); ruch 2,7 s (PR #808). W hali: rastry i pola parteru 0,85 + 0,36 s (`closeBanks` 0,28 s), ruch 1,5 s, oraz zbędny szeroki raster piętra -6,25, porzucony, gdy napastnik zszedł na -6,5 (stoi przy tym ok. 60 kroków u stóp schodów; kandydat na glitch, zgłoszony orkiestratorowi). Dalej: pamięć przyczepienia punktu do grafu, póki punkt i bryły kinematyczne stoją (obszar Simulation), i przyspieszenie ruchu.
+ 
+-## Dług: droga Hideo pod kładką (20.11)
+-`w5-street-life.test.ts` „Hideo walks down Grodzka under the footbridge to the bus stop in the morning” trwał na CI 16,2 s (81% globalnego limitu, shard w tempie 1,27 przy #806), lokalnie 9,1–9,8 s z pokryciem. Pomiar: test krokuje całą drogę Hideo (18 tys. kroków, na przystanek dochodzi ok. kroku 17 tys.), gracz idzie 20 s za nim i dociąga chunki; bez tłumu i ruchu ulicznego czas spada tylko o ok. 7%. Czekanie na stan nic nie da (stan końcowy przychodzi na końcu), więc to praca samego testu, nie spowolnienie. Wyjątek bramki tylko dla limitu w `tools/test-time/src/exceptions.ts`; test ma własny limit 60 s. Do zdjęcia, gdy krok symulacji w mieście stanieje albo test sprawdzi drogę na krótszym odcinku z tym samym przejściem pod kładką.
++## Dług: droga Hideo pod kładką (20.11), zamknięty 28.12
++Test `w5-street-life.test.ts` podzielono na krótsze przypadki (#2143), wyjątek bramki zdjęty.
+ 
+ ## Dług: trasa T1 aktu I pieszo (1.12)
+ `route-act-one.test.ts` (trasa „pierwsze 2 godziny gry”, etap T1, `docs/plany/trasa-2h.md`) trwał na CI 10,2 s (51% limitu 20 s, a nowy test może zająć najwyżej 50%; #1269). Pomiar lokalny: przygotowanie świata 0,7 s, 5337 kroków symulacji 8,0 s, bot z trasą GPS 1,5 s. Test przechodzi cały akt I pieszo (89 s gry) i sprawdza, że trasa nie pęka po zmianach mapy, a stan końcowy przychodzi dopiero na końcu, więc czekanie na stan nic nie skróci: to praca samego testu. Teleport skróciłby czas, ale zabrałby to, co test mierzy. Wyjątek bramki tylko dla limitu w `tools/test-time/src/exceptions.ts` dla obu przypadków (drugi, ziarno 2, po naprawie G-1071 przechodzi pieszo dłuższą drogę pod kładkę: 328 s gry, 1362 m, lokalnie ok. 25 s), własny limit 60 s. Do zdjęcia, gdy krok symulacji z pełnym miastem stanieje o połowę.
+@@ -312,13 +312,7 @@ Bramka wzrostu z ADR-0083 (test ponad 30% i 1 s wolniejszy od mediany main) prze
+ Decyzja użytkownika z 16.11 po przeglądzie antywzorców: wolny test dostaje szybszą konstrukcję, nie wyższy limit. Bramka czasu liczy od 16.11 udział każdego testu w globalnych 20 s, nie w jego własnym `timeout` (`tools/test-time/src/reporter.ts`). Testy logiki pościgu za barierą (G-610, G-625, G-643, G-644, G-694) przeszły na podłogę z barier mapy (`packages/sim/test/fixtures/barrier-floor.ts`), a nadpisania testów poniżej 10 s na CI zniknęły: z 71 miejsc (ok. 77 testów) zostało 11. Każde z powodem:
+ - `traffic-junction-drive.test.ts` (3 miejsca, 11 testów, 120–240 s): minuta porannego szczytu z pełnym ruchem i tłumem przy skrzyżowaniach i zakrętach Lublina (G-006, G-075, G-744), 15–62 s na CI. Tematem jest geometria tych skrzyżowań, więc bez podłogi. Wyjątek bramki w `exceptions.ts`. Podział na trzy pliki według miejsc (26.11, #1064) cofnięty: trzy pliki szły równolegle w trzech workerach jednego shardu, a reszta testów shardu zwalniała o 40–110% wobec main w dwóch przebiegach CI (bramka czasu: `loot.test.ts` 76–79%, `god-objects.test.ts` 75%). Ciężkie symulacje jednego pliku idą kolejno w jednym workerze. Od 28.12 plik jest cięty na dwa (`traffic-junction-meets.test.ts` ma drugą połowę): shardy dzieli już czas plików (ADR-0109), więc obie połowy, jedne z najdłuższych plików, trafiają do różnych shardów. Do zrobienia: ruch tylko w chunkach wokół skrzyżowania albo mniej ziaren w jednym teście.
+ - `props-build.test.ts` (240 s): dwa pełne przebiegi `pnpm osm:props` (G-745), 58 s na CI. Wyjątek bramki.
+-- `bridge-edges-ai.test.ts`, pierwszy test (120 s): 19 s na CI, buduje rastry wokół dolnego mostu Mełgiewskiej dla siedmiu następnych. Wyjątek bramki.
+-- `w5-street-life.test.ts` (60 s): Hideo na Grodzkiej, 13 s na CI, w 75% z 20 s.
+-- `crowd.test.ts`, „a shot sends them running” (30 s, dawniej `vi.setConfig` dla całego pliku): 12 s na CI.
++- `bridge-edges-ai`, `w5-street-life` i `crowd` („a shot sends them running”): wyjątki zdjęte 28.12, testy podzielone (#2143).
+ - `fpp-hands.test.ts`, dwa `it.each` (60 s, obszar Rendering): 8,7–9,9 s na CI, z wczytaniem modelu.
+ - `grass-on-light-paving.test.ts` i `blank-flight.test.ts` (120 s): tylko lokalnie, na ortofoto z pamięci podręcznej (na CI pominięte).
+ Wpis znika, gdy ostatnie z nich zejdą poniżej 10 s.
+-
+-16.11 (#625): `crowd.test.ts` „a shot sends them running…” wraca na listę wyjątków z `only: "limit"` (19,5 s z 20 s na CI). Wpis zdjęto w #610, gdy test miał w sobie limit 30 s, a od #623 udział liczy się od globalnych 20 s. Czas to sama panika i powrót tłumu na trasę; wpis znika po przyspieszeniu systemu tłumu (profil).
+-
+-3.12: przegląd wyjątków zostawia wpis: na 20 zielonych przebiegach main z 1–3.12 test trwał na CI 11,2 s mediany i do 17,3 s (87%), w tempie maina do 14,7 s (73,4%) przy bazie pięciu przebiegów i 16,4 s (82,0%) przy trzech.
+diff --git a/docs/adr/0057-ekran-ladowania.md b/docs/adr/0057-ekran-ladowania.md
+index 904887051..0773b7d0f 100644
+--- a/docs/adr/0057-ekran-ladowania.md
++++ b/docs/adr/0057-ekran-ladowania.md
+@@ -1,6 +1,6 @@
+ # ADR-0057: Ekran ładowania z paskiem postępu przy nowej grze i wczytaniu
+ 
+-Status: Przyjęty (31.10). Etap 1 (#102) i tytuł bez pełnego miasta w tle (#1853, #1854) w main; zostają ekran przed budową symulacji i shadery podglądu postaci.
++Status: Przyjęty (31.10). Etap 1 (#102) i tytuł bez pełnego miasta w tle (#1853, #1854) w main; zostają ekran przed budową symulacji, shadery podglądu postaci, raport czasu startu i „Poprzednio” (użytkownik, 23.12).
+ 
+ ## Kontekst
+ Dziś po kliknięciu „New Game” gra od razu przechodzi do rozgrywki. Wiele rzeczy ładuje się dopiero w jej trakcie:
+@@ -53,16 +53,18 @@ Każde z tych ładowań blokuje klatki albo wątek strony. Gracz widzi przez to
+ ### 1. Stan na main (352110a1)
+ - Etap 1 (#102): etapy `models`, `cityKit`, `city`, `shaders` (`core/src/ports/render-port.ts:11`). Od ADR-0115 przed nimi stoi `tiles`, pobranie tablic mapy z ponowieniem (`loading-controller.ts`).
+ - Tytuł bez pełnego miasta w tle: zrobione (#1853, #1854). Czas od Start do gry spadł z 22,7 do 13,1 s pod SwiftShaderem.
+-- Podgląd postaci: `preview.warm()` w `app/src/main.tsx:116` buduje scenę i ubiera Seki, ale etap `shaders` jej nie zna. Shadery podglądu kompilują się przy pierwszym otwarciu menu postaci.
++- Podgląd postaci: `preview.warm()` w `app/src/boot-cast.ts` buduje scenę i ubiera Seki, ale etap `shaders` jej nie zna. Shadery podglądu kompilują się przy pierwszym otwarciu menu postaci.
+ - `startNewGame` i `restoreNow` (`app/src/session-flow.ts`) budują symulację synchronicznie, zanim pokaże się ekran ładowania. Wyjątek: gdy brakuje tablic mapy, ekran wchodzi pierwszy, bo czeka na nie `bringTiles`.
+ 
+ ### 2. Etapy, które zostały
+ 
+ | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+ |---|---|---|---|---|
+-| E2a | Ekran ładowania przed budową symulacji: najpierw klatka ekranu, potem `Simulation.create` albo `fromSnapshot` | M | H1 P1 i P4 (ADR-0031), te same pliki | `session-flow.ts`, `loading-controller.ts`, `session-order.test.ts` |
+-| E2b | Shadery podglądu postaci w etapie `shaders` | S | nic | `preview-stage.ts`, `main.tsx`, `renderer-loading.ts` |
+-| E2c | Raport czasu startu w CI z progiem ostrzeżenia | S | E2a | `e2e/helpers.ts`, `reports/perf.json` |
++| E2a | Ekran ładowania przed budową symulacji: najpierw klatka ekranu, potem `Simulation.create` albo `fromSnapshot` | M | nic: H1 P1 i P4 są w main (#2025, #2049) | `session-flow.ts`, `loading-controller.ts`, `session-order.test.ts` |
++| E2b | Shadery podglądu postaci w etapie `shaders` | S | nic | `preview-stage.ts`, `boot-cast.ts`, `renderer-loading.ts` |
++| E2c | Raport czasu startu w CI z progiem ostrzeżenia; `smoke` zapisuje już czas od kliknięcia | S | E2a | `e2e/helpers.ts`, `reports/perf.json` |
++| E3 | „Poprzednio” w UI: teksty, pole `recap`, ekran; projekt `docs/plany/pomysly-23-12/poprzednio.md` | S | po rzeczach umówionych | `ui`, `i18n/{en,pl}` |
++| E4 | „Poprzednio” w aplikacji: `recap.ts` i wczytanie z tytułu | M | E3; nie równolegle z E2a | `loading-controller.ts`, `session-flow.ts`, `changelog.d/` |
+ 
+ ### 3. Wartości
+ 
+@@ -70,9 +72,9 @@ Każde z tych ładowań blokuje klatki albo wątek strony. Gracz widzi przez to
+ |---|---|---|
+ | Kliknięcie → ekran ładowania dziś | 0,2–0,3 s, pod obciążeniem 2–5 s | pomiar w tym ADR (SwiftShader, e2e) |
+ | Kliknięcie → ekran ładowania, cel | do 100 ms | propozycja bez pomiaru: poniżej tej granicy reakcja wydaje się natychmiastowa (Nielsen, 1993) |
+-| Start gry na telefonie | do 10 s | robocza liczba przyjęta 22.12, mierzy ją ADR-0079 E3b |
+-| Start gry w CI | 14,1–24,7 s, mediana 15,3 s | G-1864 |
+-| Próg ostrzeżenia w CI | 25 s | propozycja: tuż nad dzisiejszym maksimum, ostrzega i nie zatrzymuje PR-a |
++| Start gry na telefonie | do 10 s | robocza liczba przyjęta 22.12, niezmierzona; mierzy ją ADR-0079 E3g |
++| Start gry w CI | 14,1–24,7 s, mediana 15,3 s | G-1864, sprzed #2123 i #2128, które skróciły start |
++| Próg ostrzeżenia w CI | 25 s | propozycja: tuż nad dzisiejszym maksimum, ostrzega i nie zatrzymuje PR-a; do sprawdzenia przy budowie E2c na nowych czasach |
+ | Limit pobrania plików | 1800 klatek | `MAX_FILE_FRAMES`, `start-prep.ts:46` |
+ | Limit pozostałych etapów | 900 klatek | `MAX_STAGE_FRAMES`, `start-prep.ts:40` |
+ | Pierwsze otwarcie menu postaci | najdłuższa klatka do 100 ms w raporcie | propozycja bez pomiaru; dzisiejszą wartość mierzy autor E2b przed zmianą |
+@@ -83,7 +85,7 @@ Każde z tych ładowań blokuje klatki albo wątek strony. Gracz widzi przez to
+ - **E2c:** raport ma czas od kliknięcia do pierwszej klatki gry, a test na podstawionym czasie 26 s daje ostrzeżenie.
+ 
+ ### 5. Przypadki brzegowe
+-- Błąd budowy symulacji albo uszkodzony zapis: gracz wraca do poprzedniego ekranu z komunikatem, a stara gra stoi nietknięta (zakres H1 P1, G-1988).
++- Błąd budowy symulacji albo uszkodzony zapis: gracz wraca do poprzedniego ekranu z komunikatem, a stara gra stoi nietknięta. Działa od #2025 (G-1988, G-1991, G-1992); E2a ma tego nie zepsuć.
+ - Wyjście do tytułu między pierwszą klatką a budową: spóźniony start odpada po numerze przebiegu (`run` w `LoadingController`).
+ - Wczytanie po śmierci i szybkie wczytanie F9 w walce idą tą samą drogą.
+ - Skok debugowy (`prepare = false`) i `?reference` budują od razu, jak dziś.
+@@ -93,7 +95,5 @@ Każde z tych ładowań blokuje klatki albo wątek strony. Gracz widzi przez to
+ Bez zmian. Kolejność w aplikacji się zmienia, symulacja dostaje to samo ziarno i ten sam zapis.
+ 
+ ### 7. Czego nie wiadomo
+-- Czas startu na telefonie: ADR-0079 E3b.
++- Czas startu na telefonie: ADR-0079 E3g.
+ - Czy podgląd rozgrzewać przy jakości `low`: pomiar pamięci w E2b. Rekomendacja: tak, jeśli koszt startu nie przekroczy 0,5 s.
+-
+-**„Poprzednio”, decyzja użytkownika 23.12:** przyjęte, w kolejce za rzeczami umówionymi. Projekt: `docs/plany/pomysly-23-12/poprzednio.md`.
+diff --git a/docs/adr/0060-glosy-i-dzwiek.md b/docs/adr/0060-glosy-i-dzwiek.md
+index a1f0c1347..7891d94ad 100644
+--- a/docs/adr/0060-glosy-i-dzwiek.md
++++ b/docs/adr/0060-glosy-i-dzwiek.md
+@@ -64,6 +64,8 @@ Zmieniają źródło głosów z „otwartego TTS” na ElevenLabs. Reszta ADR-u
+ - Brak pliku nie jest błędem: zostaje sam napis, tak jak dziś.
+ 
+ ### Wyzwalacze kwestii
++**Zakres dziś:** zaczepki tekstem powstają według planu z 22.12 (etapy Z1 i Z2 niżej, liczone w `core` i `app`, bez nowego zdarzenia). Rozstrzyganie w `sim`, zdarzenie `LineSpoken` i zasłyszane rozmowy należą do części odłożonej razem z głosami.
++
+ Trzy rodzaje, wszystkie rozstrzygane w `sim` (deterministycznie, losowość przez `RandomPort`), a odtwarzane w `engine` przez `AudioPort`:
+ 1. **Tylko przy interakcji:** postacie nazwane (Kaito, Mori, Ume, Hana, Genzō, barman) i handlarze mówią, gdy gracz zacznie rozmowę albo wejdzie w ich scenę. Bez zaczepek, chyba że treść tak chce (np. powitanie przy wejściu do baru jako jedna linia).
+ 2. **Zaczepki i komentarze (jedna osoba, jedna linia):** przechodzień, handlarz na targu, strażnik czy ganger mówi krótko, gdy gracz przechodzi obok:
+@@ -116,9 +118,9 @@ Trzy rodzaje, wszystkie rozstrzygane w `sim` (deterministycznie, losowość prze
+ ### Etapy, które zostały
+ | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+ |---|---|---|---|---|
+-| D1 | kroki na bruku, metalu, w kałuży i we wnętrzu | M | nic; port zmienia Architekt | `core/src/ports/audio-port.ts`, `engine/src/audio/{samples,synth-voices}.ts`, `app/src/{audio-manifest,main}.ts*`, `app/public/audio`, `credits.ts` |
++| D1 | kroki na bruku, metalu, w kałuży i we wnętrzu | M | nic; port zmienia Architekt; do sprawdzenia przy budowie: deski jako piąte podłoże, bo krok po ganku Bramy Krakowskiej ma być słychać (24.12, G-2084) | `core/src/ports/audio-port.ts`, `engine/src/audio/{samples,synth-voices}.ts`, `app/src/{audio-manifest,main}.ts*`, `app/public/audio`, `credits.ts` |
+ | D2 | źródła dźwięku na ulicy: targ, deptak, neony, stragany, na wzór `w3-sound-map.ts` | M | nic; wspólnie z paczką 2 długu kart (backlog, reszta ADR-0102) | `engine/src/audio`, nowa mapa źródeł w `app` |
+-| Z1 | silnik zaczepek: reguły, wybór, limity, napis; 24 kwestie ogólne | M | H1 (`docs/plany/plan-h1-reset-22-12.md`) | nowe `core/src/world/street-remark.ts`, `narrative/src/street-remarks.ts`, `app/src/controllers`, `ink/{pl,en}` |
++| Z1 | silnik zaczepek: reguły, wybór, limity, napis; 24 kwestie ogólne | M | nic: `SESSION_PARTS` z H1 jest w main (#2021) | nowe `core/src/world/street-remark.ts`, `narrative/src/street-remarks.ts`, `app/src/controllers`, `ink/{pl,en}` |
+ | Z2 | przydomek od ulicy z czynów gracza i 36 kwestii | M | Z1 | nowe `core/src/progression/street-name.ts`, `ink/{pl,en}` |
+ | G | głosy: tag `#voice` jako `DialogueLine.voice`, `playLine` na start kwestii, `stopLine` na pominięcie, długość nagrania w porcie | L | decyzja użytkownika o powrocie głosów | `core/src/ports`, `narrative`, `tools/voice`, `app/public/voice` |
+ 
+@@ -158,7 +160,7 @@ Zasłyszane rozmowy par NPC z sekcji „Wyzwalacze kwestii” nie mają etapu. W
+ - Kroki w aucie, w metrze i w skoku nie grają, jak dziś.
+ 
+ ### Zapis i złoty hash
+-Bez zmian w obu: podłoże i zaczepki liczą się w `app` i `core` z danych, które już są, a przydomek jest funkcją zapisanej historii walk. `SAVE_SCHEMA_VERSION` zostaje 69. Doba ostatniej zmiany przydomka jest potrzebna do limitu „raz na dobę”; jeśli nie da się jej wyliczyć z historii walk, Z2 zapisuje ją jako flagę.
++Bez zmian w obu: podłoże i zaczepki liczą się w `app` i `core` z danych, które już są, a przydomek jest funkcją zapisanej historii walk. Wersja zapisu bez zmian (na main jest 70). Doba ostatniej zmiany przydomka jest potrzebna do limitu „raz na dobę”; jeśli nie da się jej wyliczyć z historii walk, Z2 zapisuje ją jako flagę.
+ 
+ ### Czego nie wiadomo
+ - Czy napis ma wisieć nad mówiącym, czy w pasku napisów. Propozycja: pasek z nazwą osoby, bo działa na telefonie; użytkownik ocenia na zrzucie w Z1.
+diff --git a/docs/adr/0079-urzadzenie-docelowe-i-apk.md b/docs/adr/0079-urzadzenie-docelowe-i-apk.md
+index 1b0f91ae6..87ff5f5b6 100644
+--- a/docs/adr/0079-urzadzenie-docelowe-i-apk.md
++++ b/docs/adr/0079-urzadzenie-docelowe-i-apk.md
+@@ -1,7 +1,7 @@
+ # ADR-0079: Urządzenie docelowe, progi wydajności i APK
+ 
+ ## Status
+-Zaakceptowany (12.11, decyzje użytkownika: „przygotowujemy nowe progi jako docelowe, a problem przeglądarki rozwiązujemy poprzez instalację na telefonie jako .apk”; APK przy każdym większym wydaniu). Etapy 1 (#465) i 2 (#469, #470) w main. Zostaje pomiar na telefonie i to, co z niego wyniknie. Cel klatek rozstrzygnięty 22.12: 30 kl./s, 60 jako opcja.
++Zaakceptowany (12.11, decyzje użytkownika: „przygotowujemy nowe progi jako docelowe, a problem przeglądarki rozwiązujemy poprzez instalację na telefonie jako .apk”; APK przy każdym większym wydaniu). Etapy 1 (#465) i 2 (#469, #470) w main. Etap 3: siedem pomiarów w Chrome na telefonie użytkownika zrobionych (23.–29.12). Dzisiejszy wygląd trwa na Rynku ok. 29 ms na klatkę, nowy (`?look=full`) 46,4 ms przy celu 33. Zostają E3c–E3h. Cel klatek rozstrzygnięty 22.12: 30 kl./s, 60 jako opcja.
+ 
+ ## Kontekst
+ - Budżety scen (ADR-0007, `tools/perf-budgets.json`) powstały z pomiaru „kilka procent powyżej tego, co jest”, a limit miliona wierzchołków miasta w pamięci (`packages/engine/test/map-city.test.ts`, 29.10) z ostrożnego założenia. Żadna z tych liczb nie wynikała z urządzenia docelowego. ADR-0007 zapowiadał rewizję po profilowaniu na GPU, której nie było.
+@@ -23,7 +23,7 @@ Budżet wydajności dla urządzenia docelowego (target hardware / minimum spec),
+ 
+ ## Konsekwencje
+ - **Zapadka słabnie.** Przy progach 40% nad pomiarem test budżetu nie łapie małych przyrostów. Zmiany rysowania podają dalej pomiar przed i po (raport `reports/perf.json`), a przegląd porównuje go z poprzednim pomiarem.
+-- **Co APK daje, a czego nie.** Daje pliki lokalne (szybszy start, brak pobierania modeli przy każdym uruchomieniu), pełny ekran i brak zamykania karty przez przeglądarkę. Nie usuwa kosztu WebGL po stronie procesora: Android System WebView to ten sam Chromium co przeglądarka, więc koszt wywołań rysowania i limit pamięci procesu renderującego są podobne. Budżet wywołań zostaje więc głównym ograniczeniem; wydajność natywna wymagałaby innego silnika (np. Babylon Native), czego nie planujemy.
++- **Co APK daje, a czego nie.** Daje pliki lokalne (szybszy start, brak pobierania modeli przy każdym uruchomieniu), pełny ekran i brak zamykania karty przez przeglądarkę. Nie usuwa kosztu WebGL po stronie procesora: Android System WebView to ten sam Chromium co przeglądarka, więc koszt wywołań rysowania i limit pamięci procesu renderującego są podobne. Klatkę na Rynku trzyma dziś karta graficzna, w nowym wyglądzie najwięcej kosztuje kreska (pomiary 26. i 29.12), a na Krakowskim procesor też jest na granicy, więc budżet wywołań zostaje bramką CI; wydajność natywna wymagałaby innego silnika (np. Babylon Native), czego nie planujemy.
+ - **Dług w ADR-0046** dotyczący budżetu `reference` (G-052, ADR-0058 etap 7, G-556, G-522) mieści się w nowych progach; przesłanianie dla kamery we wnętrzu zostaje w backlogu jako optymalizacja.
+ - Doładowywanie, HLOD dalekich bloków i dłuższe ładowanie na starcie to kolejne kroki, gdy pomiar albo progi tego wymagą.
+ 
+@@ -33,18 +33,19 @@ Budżet wydajności dla urządzenia docelowego (target hardware / minimum spec),
+ - Etap 1, progi (#465) i etap 2, APK (#469, #470). Workflow `.github/workflows/android.yml` buduje przy tagu `v*`, przy zmianach Androida w PR i ręcznie.
+ - Tagu ani wydania w repozytorium nie ma. Ostatni APK powstał 18.11 w PR, a artefakt żyje 30 dni, więc dziś nie ma czego pobrać. Trzeba uruchomić workflow ręcznie.
+ - Bez sekretów podpisu każdy przebieg podpisuje debugowy APK innym kluczem. Aktualizacja wymaga odinstalowania i kasuje zapisy (README, „Aplikacja na Androida”).
+-- Pomiaru na telefonie nie było. Automatycznej jakości, limitu klatek i trybu baterii nie ma.
+-- `PerfProbe` (`engine/src/perf/perf-probe.ts`) liczy klatki, wywołania i trójkąty, a parametry adresu są w `app/src/boot-params.ts`. Pomiar może z nich korzystać.
++- Pomiar na telefonie: adresy `?koszt=` (`app/src/city-cost*.ts`, `measure-panel.ts`), wyniki w §4. Automatycznej jakości, limitu klatek i trybu baterii nie ma.
+ 
+ ### 2. Etapy, które zostały
+ 
+ | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+ |---|---|---|---|---|
+-| E3a (zrobione 23.12 jako adresy `?koszt=`, bez przycisku w ustawieniach) | Scenariusz pomiaru: `?bench=1` i przycisk „Zmierz wydajność” w ustawieniach, raport do skopiowania | M | nic | nowy `app/src/bench/`, `boot-params.ts`, `settings-panel.tsx`, `i18n/{en,pl}` |
+-| E3b (zrobione 23.–29.12, siedem pomiarów w Chrome na telefonie, bez APK) | APK z E3a, instalacja, 15 minut pomiaru | S, bez kodu | E3a, użytkownik z telefonem | uruchomienie workflow |
+-| E3c | Korekta progów z raportu | S | E3b | `tools/perf-budgets.json`, ten ADR |
+-| E3d | Limit klatek: 30 domyślnie na telefonie, 60 jako opcja | S | E3b | `main.tsx` (pętla), `settings.ts`, `settings-panel.tsx` |
+-| E3e | Automatyczna jakość: zejście o stopień, gdy klatka nie mieści się w celu | M | E3c, E3d | `settings-controller.ts`, `packages/engine/src/renderer` |
++| E3a (zrobione 23.12, #2056, #2064, #2093) | Pomiar jako adresy `?koszt=`, raport do skopiowania | M | | `app/src/city-cost*.ts` |
++| E3b (zrobione 23.–29.12) | Siedem pomiarów w Chrome na telefonie, Rynek i Krakowskie, bez APK | S | | |
++| E3g | Pomiar z telefonem użytkownika: podział pełnej mocy na części (`?koszt=moc`), koszt dodatkowego kadru (ADR-0138 E3), czas startu (ADR-0057), wnętrze Neon Koi (ADR-0046 D6). Do tego braki E3b: 10 minut nagrzewania, pamięć procesu, `low`, klinika, Alchemia, jazda | S | użytkownik z telefonem | `app/src/city-cost*.ts` na brakujące adresy |
++| E3h | Co ujmujemy z pełnej mocy, żeby klatka zeszła do 33 ms na Rynku i Krakowskim. Do tego czasu nowy wygląd nie jest domyślny (użytkownik 29.12), a jego budowa idzie dalej (24.12). Mniej pikseli z wyostrzaniem tylko po zdjęciach pokazanych użytkownikowi | M | E3g; przed P2 z ADR-0143 | `packages/engine/src/{npr,renderer}` |
++| E3c | Korekta progów z raportu | S | E3g | `tools/perf-budgets.json`, ten ADR |
++| E3d | Limit klatek: 30 domyślnie na telefonie, 60 jako opcja | S | E3h: klatka do 33 ms, także na Krakowskim i z nowym wyglądem | `main.tsx` (pętla), `settings.ts`, `settings-panel.tsx` |
++| E3e | Automatyczna jakość: zejście o stopień, gdy klatka nie mieści się w celu. Zmiana ostrości będzie pokazana na zdjęciach razem z „mniej pikseli z wyostrzaniem” | M | E3c, E3d | `settings-controller.ts`, `packages/engine/src/renderer` |
+ | E3f | Pierwsze wydanie `v0.2.0` z podpisanym APK | S | klucz podpisu od użytkownika | sekrety repozytorium, tag |
+ 
+ ### 3. Wartości
+@@ -62,8 +63,6 @@ Budżet wydajności dla urządzenia docelowego (target hardware / minimum spec),
+ | Automatyczna jakość: w dół | p95 ponad 50 ms przez 10 s | propozycja bez pomiaru: krócej reagowałaby na wczytanie dzielnicy |
+ | Automatyczna jakość: w górę | nie wraca sama w tej sesji | propozycja: powrót dawałby miganie jakości |
+ 
+-Scenariusz E3a: klinika (`reference`), Krakowskie, Rynek i Alchemia z trzeciej osoby, jazda autem; po 60 s każda scena, potem ta sama pętla 10 minut. Ziarno 42, pogoda deszcz, tłum i ruch według jakości High.
+-
+ ### 4. Test przyjęcia
+ **Pierwsze pomiary z telefonu użytkownika (23.12, zastępują część E3b).** Rynek o 20:00, `high`, obraz 1833 × 616, okno 30 s, po jednym przebiegu, telefon nieruchomo, model telefonu nieznany:
+ 
+@@ -256,8 +255,7 @@ Procesor w ms: krok symulacji 2,3; rysowanie 13,5 (cień 3,18, bufor 1,61, obraz
+ - **Następny pomiar: `?koszt=moc`** (Rynek, jedno uruchomienie, 11 okien, ok. 5 min): kreska, okna, mokra ulica, mrok i światło neonów, każde między oknami z tą częścią, z tempem pętli i ostrzeżeniem, gdy telefon zwolni ponad 10 %. Mrok i neony liczone bez mokrej ulicy, bo ona ich potrzebuje.
+ - **Mokra ulica** (`wet-mirror-pass.ts`) to 3,5–8,2 odczytu na piksel obrazu, czyli kilka razy mniej niż kreska. Do zdjęcia są tylko światło siatki tam, gdzie promień trafił w obraz (6 → 1–2 odczytów), i głębokość poza ulicą: razem 0,3–0,5 odczytu na piksel. Nie weszło, bo z tego samego powodu co wyżej ruszało 768–1687 pikseli odbicia.
+ 
+-- **E3a:** test sesji na atrapie zegara: scenariusz przechodzi 5 scen w podanej kolejności, a raport ma dla każdej medianę, p95, wywołania i trójkąty, do tego model urządzenia i wersję gry. Dwa przebiegi z ziarnem 42 dają te same pozycje kamery. Bez `?bench` gra się nie zmienia.
+-- **E3b:** raport z telefonu użytkownika wklejony do tego ADR-u; progi: tabela wyżej.
++- **E3g, E3h:** raport z telefonu użytkownika wklejony do tego ADR-u; progi: tabela wyżej.
+   Co ile kosztuje na telefonie, mierzą adresy deweloperskie `?koszt=miasto` (sześć części, każda między dwiema bazami, 13 okien, 5 min 51 s; czas procesora rozbity na części i tempo telefonu przed każdym oknem), `?koszt=karta` (co trzyma klatkę: ekran, karta, oboje czy `GpuPacer`, ile kosztuje bufor geometrii, a ile przebiegi kreski, i ile meble spoza kadru; 17 okien, 4 min 41 s, odpowiedzi na górze ekranu; `,ulica` stoi na Krakowskim zamiast na Rynku), `?koszt=wyglad` (wyglądy ADR-0143) i `?koszt=panel[,bez-cienia,…]` (ręcznie, z listą klatek ponad 100 ms): `packages/app/src/city-cost*.ts` (reguła odpowiedzi: `city-cost-verdict.ts`), `packages/app/src/frame-gate.ts`, `packages/engine/src/renderer/trial/city-cost.ts`, `packages/engine/src/perf/{frame-cost,frame-work}.ts`. Zwykła gra nie ma żadnego z tych liczników.
+ - **E3d:** pętla przy limicie 30 rysuje co drugą klatkę ekranu 60 Hz, a symulacja robi dalej 60 kroków na sekundę (test na atrapie zegara, tolerancja 1 krok na 10 s).
+ - **E3e:** wstrzyknięte 60 ms przez 10 s obniża jakość o jeden stopień, przez 9 s nie obniża, a pojedyncza klatka 500 ms nic nie robi.
+@@ -273,6 +271,6 @@ Procesor w ms: krok symulacji 2,3; rysowanie 13,5 (cień 3,18, bufor 1,61, obraz
+ Bez zmian. Ustawienia leżą poza zapisem gry.
+ 
+ ### 7. Czego nie wiadomo
+-- Czas klatki, nagrzewanie i pamięć na prawdziwym telefonie: E3b.
++- Nagrzewanie przez 10 minut, pamięć procesu, `low`, czas startu, klinika, Alchemia i jazda: E3g. Czas klatki na Rynku i Krakowskim jest znany (§4).
+ - Czy zejść z progu +40% dla scen: E3c, na liczbach.
+-- Klucz podpisu: tworzy i wgrywa go użytkownik (4 sekrety z README). Bez niego E3f stoi, a E3b działa na debugowym APK.
++- Klucz podpisu: tworzy i wgrywa go użytkownik (4 sekrety z README). Bez niego E3f stoi; pomiary idą w Chrome.
+diff --git a/docs/adr/0099-wyposazenie-wnetrz-generator.md b/docs/adr/0099-wyposazenie-wnetrz-generator.md
+index aa2b15d36..223cd69ae 100644
+--- a/docs/adr/0099-wyposazenie-wnetrz-generator.md
++++ b/docs/adr/0099-wyposazenie-wnetrz-generator.md
+@@ -72,7 +72,7 @@ Nowe kształty wchodzą rodzinami (jedna partia na rodzinę), a nie pokojami, wi
+ ### 1. Stan na main (352110a1)
+ - Katalog (#924), generator (#925), partia 1 (#926), część partii 2 (#934), rozstawienie (#927, #928, #930, #931, #932), dźwięk ze źródła (#942, `room-sound-map.ts`).
+ - Przejęte z ADR-0098 ([archiwum](archiwum/0098-karty-pomieszczen-blender.md)) są etapy W1, W6 i W7.
+-- Osiem zestawów w `packages/core/src/world/room-kits.ts`: peron, korytarz techniczny, biuro, sklep, sklep techniczny, schron, garaż, hala montażowa. Bez zestawu, ustawione ręcznie: klinika, Koi, kapsuła, Trasa, piwnica W-3, food hall, galeria, garaż P-2.
++- Osiem zestawów w `packages/core/src/world/room-kits.ts`: peron, korytarz techniczny, biuro, sklep, sklep techniczny, schron, garaż, hala montażowa. Bez zestawu, ustawione ręcznie: klinika, Koi, kapsuła (W10), Trasa, piwnica W-3, food hall, galeria, garaż P-2.
+ - Bałagan ponad normę §14 ma dziś 6 z 52 sklepów (pomiar z kart, `pnpm rooms:write`): bez drobiazgu `p0-w4`, `p1-e2`, `p1-s3`, `p2-s2`; luzem 31% `p1-n3` i 40% `l2-s2`. Wcześniejsze „ok. 30 sklepów” jest nieaktualne.
+ - Połysk: gałąź `feat/polysk-wilgoc` zmieniała tylko odblask lampy i efektu prawie nie było widać. Przyczyna w kodzie: smugi lamp (`lampStreaks` w `npr/toon-shader.ts`) rysują się tylko na wodzie mapy, a znacznik „mokre” (alfa 0,5) gaśnie przy suchej pogodzie. Znacznik „szkło” (alfa 0,66) świeci zawsze.
+ 
+@@ -87,9 +87,11 @@ Nowe kształty wchodzą rodzinami (jedna partia na rodzinę), a nie pokojami, wi
+ | W5 | Modele bez brył: kafle, plakat i ramki kliniki, naklejki Koi, znaki wyjścia w klinice, garażu P-2 i na peronach | M | nic | `tools/blender/rooms`, `room-detail.ts`, `*-detail.ts` |
+ | W6 | Sklepy: szafki nad ladą, terminal i kubek | M | W2 | jak W5 i `room-dressing-shops.ts` |
+ | W7 | Food hall: kuchnie i lampiony; wózek yatai | M | nic | jak W5 i `alchemia/foodhall-*.ts` |
+-| W8 | Rzeczy z bryłą: biurko z monitorami i sejf kliniki, boksy Koi, gabloty Trasy, wózek serwisowy P-2, fontanna atrium; jeden pokój na PR | M każdy | zgoda na hash, H7 z ADR-0031, jeśli użytkownik ją zatwierdzi | `interiors.ts`, sceny Alchemii i Trasy |
++| W8 | Rzeczy z bryłą, które zatrzymują Seki: biurko z monitorami i sejf kliniki, boksy Koi, gabloty Trasy, wózek serwisowy P-2, fontanna atrium; jeden pokój na PR | M każdy | H7 z ADR-0031 (zgoda 23.12) | `interiors.ts`, sceny Alchemii i Trasy |
++| W9 | „Pokoje, które pamiętają” (przyjęte 23.12): ślady po czynach gracza w klinice i Koi; projekt `docs/plany/pomysly-23-12/pokoje.md` | 3 PR-y: S, S, M | W8; trzeci PR po H1 K4 i H6 z ADR-0031 | nowy `room-memory.ts`, `room-detail.ts`, karty |
++| W10 | Kapsuła na Jezuickiej jako dom Seki (przyjęte 23.12); projekt `docs/plany/pomysly-23-12/kapsula.md` | 4 PR-y: M, S, M, S | W9 | `capsule-detail.ts`, `wait-controller.ts`, ink |
+ 
+-Kolejność: W1, W2, W3, potem W5–W7, W4 po wyniku W3, W8 na końcu.
++Kolejność: W1, W2, W3, potem W5–W7, W4 po wyniku W3, na końcu W8, W9 i W10. Kapsuły nie ubiera się wcześniej generatorem, bo cudze rzeczy znikają z niej po pierwszej nocy.
+ 
+ ### 3. Wartości
+ 
+@@ -118,12 +120,11 @@ Kolejność: W1, W2, W3, potem W5–W7, W4 po wyniku W3, W8 na końcu.
+ - Migotanie: płaska plama leży co najmniej 0,02 m nad podłogą (propozycja; wartość sprawdza zrzut z 6 m).
+ 
+ ### 6. Zapis i złoty hash
+-Zapis bez zmian. W1–W7 nie dodają brył, więc hash nie powinien drgnąć (podłoga złotego hasha leży poza miastem; niesprawdzone przebiegiem). W8 zmienia bryły świata i id rekwizytów. Zgody z 22.12 tego nie obejmują, więc jeśli hash drgnie, PR czeka na użytkownika.
++Zapis bez zmian. W1–W7 nie dodają brył, więc hash nie powinien drgnąć (podłoga złotego hasha leży poza miastem; niesprawdzone przebiegiem). W8 zmienia bryły świata i id rekwizytów. Zgoda jest od 23.12 (`docs/decyzje.md`, „Zgody na zmiany zachowania gry”, pkt 1 i 4): hash zmienia się ręcznie, po PRZYJĘTE weryfikatora, z opisem w commicie.
+ 
+ ### 7. Czego nie wiadomo
+ - Czy połysk widać na telefonie: rozstrzyga W3, a potem oko użytkownika.
+ - Ile trójkątów ma najcięższy pokój: pomiar na początku W5.
+-- „Pokoje, które pamiętają” (ślady po graczu we wnętrzach): przyjęte 23.12, budowa po W8. Projekt: `docs/plany/pomysly-23-12/pokoje.md`.
+ 
+ ## Konsekwencje
+ - Mniej PR-ów i bez stosów. Jedna reguła dla wszystkich pokoi, więc łatwiej utrzymać zasady.
+diff --git a/docs/adr/0101-sprzedawcy-rozmowy.md b/docs/adr/0101-sprzedawcy-rozmowy.md
+index 1b3305405..277f16e3e 100644
+--- a/docs/adr/0101-sprzedawcy-rozmowy.md
++++ b/docs/adr/0101-sprzedawcy-rozmowy.md
+@@ -30,7 +30,7 @@ Czym się różnimy:
+    - trzy tematy, każdy raz w rozmowie: towar, plotka z okolicy (Lublin 2077, Hebi, Tessen, Kagami, Neon Koi, bez treści aktów) i pytanie o samego sprzedawcę;
+    - pożegnanie głosu;
+    - przy wrogiej ulicy (`civilians_tier == "hostile"`) jedno zdanie i koniec.
+-5. **Rysowanie (LOD).** Sprzedawca ma składnik `standIn`, czyli widok figury tłumu z tym samym `look`. `RenderSync` wysyła pełny widok NPC tylko wtedy, gdy gracz stoi na tym samym piętrze (|dy| < 2 m) w promieniu 6 m. Wraca do figury po przekroczeniu 8 m albo 2,5 m w pionie. Zmianę obrazu robi `despawn(id, "unloaded")` i ponowny `spawn`, bez animacji upadku. Symulacja tego nie czyta, więc złoty hash się nie zmienia.
++5. **Rysowanie (LOD).** Sprzedawca ma składnik `standIn`, czyli widok figury tłumu z tym samym `look`. `RenderSync` wysyła pełny widok NPC tylko wtedy, gdy gracz stoi na tym samym piętrze (|dy| < 2 m) w promieniu 6 m. Wraca do figury po przekroczeniu 8 m albo 2,5 m w pionie. To stan przejściowy: etapy T1–T7 z ADR-0132 zastąpią figury osobami z generatora (użytkownik 22.12). Zmianę obrazu robi `despawn(id, "unloaded")` i ponowny `spawn`, bez animacji upadku. Symulacja tego nie czyta, więc złoty hash się nie zmienia.
+ 
+ ## Spis scenariuszy
+ | Scenariusz (węzeł) | Głosy | Sklepy (głos) |
+@@ -98,9 +98,8 @@ Pomiar z 23.11, Playwright i SwiftShader, `seed=3`, kamera TPP. Trzy ujęcia: ga
+ | 2b | godziny pracy: pole `hours` obok `when` (`Presence`), wózek nocny złożony w dzień | M | 2a | `sim/src/world/presence.ts`, `presence-sync.ts`, `actor-spawner.ts`, `stream-keys.ts`, `dormant-restore.ts`, `engine/src/renderer/alchemia/deptak-night-geometry.ts` |
+ | 2c | wnęka okna w modelu kiosku i sprzedawcy 10–12 | M | 2a | `engine/src/renderer/mapcity/prop-civic.ts:72`, `sellers.ts`, `sellers.ink` |
+ | 2d | handel: kwiaciarnia i naprawa telefonów | M | 2a, 2c | `core/src/shop/shops.ts`, `core/src/items`, `sellers.ink`, `m0.ink` (Ume), `m4-targ.ink` (Hana), `i18n` |
+-| 2e | wygląd według branży: osobna pula `vendor` z fartuchem | S | nic | `packages/app/public/models/manifest.json`, rola tła w deskryptorze widoku (`core/src/ports`, zgoda Architekta) |
+ 
+-Kwestie przy podejściu przeszły do ADR-0060 (etap Z1).
++Kwestie przy podejściu przeszły do ADR-0060 (etap Z1). Wygląd według branży (dawny etap 2e) przejął ADR-0132, etap T5: strój branży, a z daleka ta sama osoba w lżejszej wersji. Warunek przyjęcia dla T5: kucharze i bariści mają fartuch, a żaden sprzedawca nie zmienia wyglądu między wczytaniami. Etapy 2a i 2b budują na dzisiejszym `standIn` i nie czekają na T1.
+ 
+ ### Wartości
+ | Wartość | Liczba | Źródło |
+@@ -122,7 +121,6 @@ Kwestie przy podejściu przeszły do ADR-0060 (etap Z1).
+ - **2b:** test sesji co godzinę gry przez dobę: w godzinach pracy każde stanowisko ma rozmowę, poza nimi 0. Drugi przypadek: gracz stoi 3 m od straganu o 19:00, sprzedawca zostaje, dopóki gracz nie odejdzie. Ziarna 3 i 7.
+ - **2c:** promień z oczu gracza 2 m przed oknem trafia w sprzedawcę, zanim trafi w ścianę kiosku; kolizja kiosku (`furniture.ts:179`) bez zmian.
+ - **2d:** zakup bukietu, wręczenie Umie, reputacja +2, druga próba tego samego dnia bez zmiany.
+-- **2e:** kucharze i bariści mają fartuch, a żaden sprzedawca nie zmienia wyglądu między wczytaniami.
+ - **Koszt w każdym etapie:** `alchemia-tpp` do 380 wywołań i 146 siatek oraz `models` do 651 i 222 (`tools/perf-budgets.json`), a limit 320 zapytań na krok w `level-chase-cost.test.ts` bez zmian. Deptak nie ma własnego budżetu, jest tylko ujęciem w `tools/shots/plaza-spots.json`, więc 2a mierzy go przed i po.
+ 
+ ### Przypadki brzegowe
+@@ -132,16 +130,16 @@ Kwestie przy podejściu przeszły do ADR-0060 (etap Z1).
+ - Wrogość mieszkańców: jedno zdanie i koniec, jak w etapie 1. Pad i dotyk bez zmian, bo to ta sama interakcja.
+ 
+ ### Zapis i złoty hash
+-`SAVE_SCHEMA_VERSION` zostaje 69: flagi `met_seller_*` i ekwipunek już się zapisują, a obecność wynika z zegara. Złoty hash nie powinien się ruszyć (test liczy małą planszę bez Lublina) i nie ma zgody na jego zmianę.
++Bez nowej wersji zapisu (na main jest 70): flagi `met_seller_*` i ekwipunek już się zapisują, a obecność wynika z zegara. Złoty hash nie powinien się ruszyć (test liczy małą planszę bez Lublina). Gdyby się ruszył od przyjętego zachowania, obowiązuje zgoda ogólna z 23.12 (`docs/decyzje.md`): ręcznie, po PRZYJĘTE weryfikatora, z opisem w commicie.
+ 
+ ### Czego nie wiadomo
+-- Czy klienci (`DEPTAK_CROWD`, `DEPTAK_NIGHT_CROWD`, `PLAZA_CROWD`) mają znikać razem ze sprzedawcą. Są wypieczeni w siatkę i nie mają godzin. Rozstrzyga autor 2b po pomiarze; propozycja: najpierw tylko klienci wózka.
++- Czy klienci (`DEPTAK_CROWD`, `DEPTAK_NIGHT_CROWD`, `PLAZA_CROWD`) mają znikać razem ze sprzedawcą. Są wypieczeni w siatkę i nie mają godzin, do czasu osób z generatora (ADR-0132, T5). Rozstrzyga autor 2b po pomiarze; propozycja: najpierw tylko klienci wózka.
+ - Czy wnęka zmieni wygląd kiosków w innych miejscach mapy na gorsze. Rozstrzyga zrzut z galerii rekwizytów w 2c.
+ - Jak brzmi rozmowa przy wręczeniu bukietu Umie i Hanie. Tekst zatwierdza użytkownik w PR-ze 2d.
+ 
+ ## Konsekwencje
+ - Gracz może zagadać do każdego otwartego sklepu i lady. Teksty są w katalogach ink obu języków, a symulacja trzyma tylko klucze (ADR-0056).
+-- Ryzyko widocznej zmiany obrazu w odległości 6 m: figura tłumu i model VRM mają ten sam `look`, ale różne generatory wyglądu, więc kolory i sylwetka się różnią. Przy przejściu wzdłuż galerii sprzedawca „wskakuje” w pełną postać. Etap 2e (wygląd według branży) może zbliżyć oba obrazy.
++- Ryzyko widocznej zmiany obrazu w odległości 6 m: figura tłumu i model VRM mają ten sam `look`, ale różne generatory wyglądu, więc kolory i sylwetka się różnią. Przy przejściu wzdłuż galerii sprzedawca „wskakuje” w pełną postać. Zbliży je dopiero ADR-0132 (T5).
+ - Sprzedawcy nie uciekają przed strzelaniną i nie dostają obrażeń, tak jak figury, które zastępują.
+ - W 40 kartach sklepów (`docs/pomieszczenia/alchemia-shop-*.md`) zmienia się generowany inwentarz (bez figury, mezo o 1 mniej). Inne części kart zostają.
+ 
+diff --git a/docs/adr/0106-nawigacja-gps.md b/docs/adr/0106-nawigacja-gps.md
+index c44cf6344..b6afce114 100644
+--- a/docs/adr/0106-nawigacja-gps.md
++++ b/docs/adr/0106-nawigacja-gps.md
+@@ -1,6 +1,6 @@
+ # ADR-0106: Nawigacja GPS: własny znacznik gracza i trasa pieszo na minimapie i mapie
+ 
+-Status: Przyjęty, etapy 1 (#1097) i 2 (#1995) w main; zostają znacznik w zapisie, wnętrza z piętrami i trasa autem (28.11, decyzja użytkownika z 28.11: praca nad grą według listy P1 z audytu luk, `docs/audyt-luk.md`, punkt 8 listy „10 najważniejszych luk”). Dotyczy ADR-0035 (minimapa, znaczniki celu jako obszar), ADR-0045 (mapa miasta z danych), ADR-0100 (minimapa z kondygnacjami) i G-035 (znacznik postaci z kroku zadania).
++Status: Przyjęty, etapy 1 (#1097) i 2 (#1995) w main; zostają znacznik w zapisie, wnętrza z piętrami, cicha trasa i trasa autem (28.11, decyzja użytkownika z 28.11: praca nad grą według listy P1 z audytu luk, `docs/audyt-luk.md`, punkt 8 listy „10 najważniejszych luk”). Dotyczy ADR-0035 (minimapa, znaczniki celu jako obszar), ADR-0045 (mapa miasta z danych), ADR-0100 (minimapa z kondygnacjami) i G-035 (znacznik postaci z kroku zadania).
+ 
+ ## Kontekst
+ 
+@@ -37,12 +37,13 @@ Różnice wobec wzorców: gry prowadzą GPS po grafie dróg, bo gracz jeździ. U
+ 
+ | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+ |---|---|---|---|---|
+-| E3 | Znacznik w zapisie: `Preferences.waypoint?: {x, z}` jak `trackedQuest?`, komenda, walidacja, migracja | S | H1 K2 (ADR-0031), bo `gps` ma tam wpis w `SESSION_PARTS` | `domain-state.ts`, `game-command.ts`, `story-commands.ts`, `migrations.ts`, `validate.ts`, `gps-controller.ts` |
++| E3 | Znacznik w zapisie: `Preferences.waypoint?: {x, z}` jak `trackedQuest?`, komenda, walidacja, migracja | S | nic: H1 K2 jest w main (#2021), `gps` ma wpis w `SESSION_PARTS` | `domain-state.ts`, `game-command.ts`, `story-commands.ts`, `migrations.ts`, `validate.ts`, `gps-controller.ts` |
+ | E5a | Wyjście z budynku na tej samej kondygnacji: odcinek grafem `worldNav` do węzła przy drzwiach, dalej siatka | M | nic | `sim/src/index.ts` (eksport trasy po grafie), `gps/route.ts`, nowy `gps/indoor-route.ts` |
+ | E5b | Piętra i podziemia: strzałka góra albo dół, odcinek innej kondygnacji przygaszony | M | E5a | `gps-tracker.ts`, `gps-layer.tsx`, minimapa, mapa |
+-| E5c | Węzły dla miejsc bez grafu: Trasa Podziemna, kapsuła, sklepy galerii | M | E5a, zgoda na hash, jeśli drgnie | `sim/src/content` tych scen |
+-| E6a | Projekt i pomiar trasy autem: siatka jezdni, przejść i pasów z osobnym kosztem | S | H5 (ADR-0031) | sonda, potem ten ADR |
+-| E6b | Trasa autem według wyniku E6a, ostatni odcinek pieszo | M | E6a z wynikiem co najmniej 95% par | `gps/`, `gps-controller.ts` |
++| E5c | Węzły dla miejsc bez grafu: Trasa Podziemna, kapsuła, sklepy galerii | M | E5a | `sim/src/content` tych scen |
++| E7 | Cicha trasa omijająca kamery i patrole (użytkownik, 23.12); projekt `docs/plany/pomysly-23-12/cicha-trasa.md`. Gdy po pierwszym PR-ze lepszą cichą drogę ma mniej niż 20% par, reszta nie powstaje | 3 PR-y: M, M, S | E5a i E5b; drugi PR po ADR-0107 E4e | nowy `gps/known-watch.ts`, `gps/route.ts`, `metro-route.ts`, mapa |
++| E6a | Projekt i pomiar trasy autem: siatka jezdni, przejść i pasów z osobnym kosztem | S | nic: H5 jest w main (#2044) | sonda, potem ten ADR |
++| E6b | Trasa autem według wyniku E6a, ostatni odcinek pieszo | M | E6a z wynikiem co najmniej 95% par; po E7 | `gps/`, `gps-controller.ts` |
+ 
+ ### 3. Wartości
+ 
+@@ -60,7 +61,7 @@ Różnice wobec wzorców: gry prowadzą GPS po grafie dróg, bo gracz jeździ. U
+ Kawałki `worldNav` nie łączą budynków ze sobą. Graf służy więc tylko do wyjścia z budynku i do zejścia do celu, a ulicą prowadzi siatka.
+ 
+ ### 4. Test przyjęcia
+-- **E3:** `gps-save-session.test.ts`: postawić znacznik, zapisać, zacząć nową grę (brak znacznika), wczytać (znacznik i trasa wracają). Dziś pada. Zapis w wersji 69 przechodzi bez znacznika. Przypięcie zadania nie gubi znacznika.
++- **E3:** `gps-save-session.test.ts`: postawić znacznik, zapisać, zacząć nową grę (brak znacznika), wczytać (znacznik i trasa wracają). Dziś pada. Zapis w wersji 70 przechodzi bez znacznika. Przypięcie zadania nie gubi znacznika.
+ - **E5a:** starty z kliniki, Koi, garażu P-2 i hali W-3, ziarna 77 i 1–5: 0 odcinków przez ścianę, z Koi na podwórze najwyżej 20 m. Dziś 68 m i linia przez ścianę w klinice.
+ - **E5b:** cel piętro niżej daje strzałkę w dół, po zejściu strzałka znika, a przygaszony odcinek staje się pełny (test komponentu i sesji).
+ - **E5c:** każde z trzech miejsc ma drogę do wyjścia; dziś 0 węzłów.
+@@ -74,13 +75,11 @@ Kawałki `worldNav` nie łączą budynków ze sobą. Graf służy więc tylko do
+ - Słaby telefon: odcinek grafem liczy się w tym samym plasterku klatki co siatka.
+ 
+ ### 6. Zapis i złoty hash
+-E3 podnosi `SAVE_SCHEMA_VERSION` z 69 na następny numer. ADR-0135 (Golem) też bierze następny, więc numer 70 dostaje PR, który wejdzie pierwszy. Pola nieobecnego nowa gra nie zapisuje, ale numer wersji wchodzi do `stateHash`, więc złoty hash się zmieni. Zgoda z 22.12 na wersję zapisu dotyczy Golema, dla E3 trzeba osobnej. E5a, E5b, E6: zapis i hash bez zmian. E5c dodaje węzły, po których chodzą też wrogowie, więc hash może drgnąć.
++E3 podnosi `SAVE_SCHEMA_VERSION` z 70 na następny wolny numer; ADR-0135 (Golem) też bierze następny, kto wejdzie pierwszy. Pola nieobecnego nowa gra nie zapisuje, ale numer wersji wchodzi do `stateHash`, więc złoty hash się zmieni. Zgoda na E3 jest od 22.12 (`docs/decyzje.md`, „Pytania z danych do budowy ADR-ów”, pkt 1); autor dowodzi, że zmienia się tylko numer wersji. E5a, E5b, E6, E7: zapis i hash bez zmian. E5c dodaje węzły, po których chodzą też wrogowie, więc hash może drgnąć; zgoda jest od 23.12 (ręcznie, po PRZYJĘTE weryfikatora, z opisem w commicie).
+ 
+ ### 7. Czego nie wiadomo
+ - Czy siatka auta dojdzie do 95% par: rozstrzyga E6a. Jeśli nie, auto dostaje linię prostą do celu i trasę pieszą po wysiadce.
+-- Zgoda na zmianę wersji zapisu w E3: użytkownik. Rekomendacja: E3 tuż przed Golemem albo tuż po nim, z osobnym opisem zmiany hasha.
+ - Czy trasa autem ma respektować kierunki jazdy z ADR-0133: użytkownik, po E6a. Rekomendacja: tak, łamanie przepisów wybiera gracz.
+-- „Cicha droga” (GPS omijający kamery i patrole): pomysł do decyzji użytkownika.
+ 
+ ## Skutki
+ 
+@@ -98,5 +97,3 @@ E3 podnosi `SAVE_SCHEMA_VERSION` z 69 na następny numer. ADR-0135 (Golem) też
+ - Z Rynku: na nabrzeże 229 m pieszo przez Bramę Krakowską (wejście B, Alchemia), do hali W-3 223 m; przed zmianą trasy nie było.
+ - Pomiar zapytania (mediana z 11 po pierwszym, komputer, strony już pomalowane): klinika → Rynek 2,9 → 3,2 ms, klinika → Dworzec 9,6 → 9,8 ms, Rynek → Plac Litewski 5,7 → 5,8 ms, nabrzeże → W-3 0,2 → 0,2 ms; Rynek → W-3 0 ms (brak trasy) → 0,8 ms, klinika → nabrzeże 0 → 0,5 ms. Pierwsze zapytanie maluje strony jak każde (Rynek → W-3 624 ms w testach bez zegara; w grze w plasterkach klatki). Bez nowej budowy siatki.
+ - Testy: `packages/app/test/gps-metro.test.ts`, `packages/ui/test/gps-map.test.tsx`; mutacje `docs/mutacje/0106-e2.json`.
+-
+-**Cicha trasa, decyzja użytkownika 23.12:** przyjęta, po E5a i E5b. Projekt z pomiarem na 300 parach punktów: `docs/plany/pomysly-23-12/cicha-trasa.md`.
+diff --git a/docs/adr/0107-pad-w-menu-i-dialogu.md b/docs/adr/0107-pad-w-menu-i-dialogu.md
+index 704d88274..29f27cb15 100644
+--- a/docs/adr/0107-pad-w-menu-i-dialogu.md
++++ b/docs/adr/0107-pad-w-menu-i-dialogu.md
+@@ -27,18 +27,18 @@ Różnica wobec wzorców: zamiast natywnej nawigacji kierunkowej przeglądarki (
+ - Etapy 1 (#1100), 2 (#1102) i 3 (#1955) zrobione. Zostały znaki przycisków pada na ekranie.
+ - Klawisze rysuje 18 linii `<kbd` w 14 plikach `packages/ui/src`. Podpowiedzi samouczka składa `app/src/controllers/hint-sync.ts` z klawiszy albo ze słów dla dotyku.
+ - Pada czyta `engine/src/input/browser-input.ts`, przyciski gry są w `keymap.ts` (`padButtons`, `padDrive`). UI nie wie, którego urządzenia gracz używa.
+-- Luki w sterowaniu: G-1954 (S4, mapa miasta), wybór quickhacka padem (`quickhack: 0` w `keymap.ts`), kierunkowskazy (reszta ADR-0134).
++- Luki w sterowaniu: G-1954 (S4, mapa miasta), wybór quickhacka padem (`quickhack: 0` w `keymap.ts`), kierunkowskazy (reszta ADR-0134). Wszystkie cztery kierunki krzyżaka są dziś zajęte: trzy wybierają broń (`padSlot`), dół przeładowuje.
+ 
+ ### 2. Etapy, które zostały
+ 
+ | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+ |---|---|---|---|---|
+ | E4a | Wykrycie urządzenia: `inputDevice` (`keyboard`, `pad`, `touch`) w stanie UI | S | nic | `browser-input.ts`, `app/src/pad-menu-feed.ts`, `ui-vm.ts` |
+-| E4b | Komponent znaku przycisku i tabela „akcja → znak”, podmiana w HUD i podpowiedziach | M | E4a, zmiana klawiszy G-1982 (radio N, klakson B) | nowy `ui/src/hud/key-cap.tsx`, 14 plików z `<kbd`, `hint-sync.ts`, `i18n/{en,pl}` |
++| E4b | Komponent znaku przycisku i tabela „akcja → znak”, podmiana w HUD i podpowiedziach | M | E4a | nowy `ui/src/hud/key-cap.tsx`, 14 plików z `<kbd`, `hint-sync.ts`, `i18n/{en,pl}` |
+ | E4c | Ekran sterowania z kolumną pada, znaki PlayStation | S | E4b | `controls-help.tsx`, `settings-panel.tsx` |
+-| E4d | Zrobione 27.12: Breach z krzyżaka, B zamyka (G-1953) | S | nic (E4a okazał się niepotrzebny) | `ui/src/breach`, `use-screen-nav.ts` |
++| E4d (zrobione 27.12, #2120) | Breach z krzyżaka, B zamyka (G-1953) | S | | `ui/src/breach`, `use-screen-nav.ts` |
+ | E4e | Mapa miasta z gałki: kursor, znacznik na A (G-1954) | S | E4a | `ui/src/citymap/city-map-panel.tsx`, `use-screen-nav.ts` |
+-| E4f | Quickhacki i kierunkowskazy z pada | M | E4b, wybór przycisków przez użytkownika | `keymap.ts`, `keymap.test.ts`, tabela znaków |
++| E4f | Quickhacki i kierunkowskazy z pada (użytkownik, 23.12): w skanerze krzyżak wybiera quickhack, w aucie lewo i prawo to kierunkowskazy. Wybór broni i przeładowanie w tych trybach trzeba przesunąć i powiedzieć użytkownikowi, dokąd | M | E4b | `keymap.ts`, `keymap.test.ts`, tabela znaków |
+ 
+ ### 3. Wartości
+ 
+@@ -60,6 +60,7 @@ Znaki domyślne to Xbox. `gamepad.id` z `054c` (Sony) daje znaki PlayStation. Ry
+ | Apteczka | Y | Bieg, w aucie klakson | LS |
+ | Następna broń | LB | Skaner | RS |
+ | Zdolność | RB | Przeładowanie | krzyżak w dół |
++| Broń główna, druga | krzyżak w lewo, w górę | Broń biała | krzyżak w prawo |
+ 
+ ### 4. Test przyjęcia
+ - **E4a:** test na atrapie pada: naciśnięcie A daje `pad`, klawisz W daje `keyboard`, wychylenie 0,2 nic nie zmienia.
+@@ -81,7 +82,6 @@ Bez zmian w całym etapie. `inputDevice` żyje w sesji.
+ 
+ ### 7. Czego nie wiadomo
+ - Jak to działa na prawdziwym padzie: żaden etap nie był sprawdzony na urządzeniu. Potrzeba 5 minut użytkownika z padem po E4b.
+-- Które przyciski dostaną quickhacki i kierunkowskazy: użytkownik przed E4f. Propozycja: w trybie skanera krzyżak wybiera quickhack, w aucie krzyżak w lewo i w prawo to kierunkowskazy.
+ 
+ ## Wykonanie (etapy 2 i 3)
+ 
+@@ -98,5 +98,3 @@ Bez zmian w całym etapie. `inputDevice` żyje w sesji.
+ - Klawiatura też zyskuje: strzałki przenoszą fokus po menu, a Enter na przycisku działa jak dotąd (zdarzenie z klawiatury ma domyślną akcję, więc hook go nie klika drugi raz).
+ - Symulacja, zapis i złote hashe bez zmian.
+ - Nie sprawdzone na prawdziwym padzie (kontener bez urządzenia); testy podają stany przycisków i klawisze wprost.
+-
+-**E4f, decyzja użytkownika 23.12:** krzyżak: w skanerze wybór quickhacka, w aucie lewo i prawo to kierunkowskazy. Zajęty kierunek: przesuwamy drugą czynność.
+diff --git a/docs/adr/0121-kontekst-agentow-i-sesji.md b/docs/adr/0121-kontekst-agentow-i-sesji.md
+index f69c27ab1..5e8b54266 100644
+--- a/docs/adr/0121-kontekst-agentow-i-sesji.md
++++ b/docs/adr/0121-kontekst-agentow-i-sesji.md
+@@ -298,13 +298,14 @@ Te pozycje zmierzyłem, ale repo ich nie zmienia (przyjęte 8 (a)):
+ - **E2 (e):** `tools/kontekst` (`pnpm kontekst <agentId>`, `--ostatnie N`), test na wzorcowym transkrypcie; na trzech parach agentów wynik równy tabeli pomiaru.
+ - **E3 (d):** 9 kart w `docs/mapa/auta/`, generator `tools/mapa/index.py`, test cytatów przy każdej zmianie kodu.
+ - **E4 (c):** `CLAUDE.md` 9107 → 3635 B, pełne reguły w `docs/reguly-twarde.md`, test `entry-size.test.ts`.
+-- **E5 (a):** `rej.py index` i `docs/rejestry-indeks.md` z sekcją „Teraz”, zamknięty zbiór statusów, `rej.py normalize`.
++- **E5 (a):** `rej.py index` i `docs/rejestry-indeks.md` z sekcją „Teraz”, zamknięty zbiór statusów, `rej.py normalize`. Decyzji nowszych niż 20.12 indeks nie widzi (E11).
+ 
+ ## Dane do budowy (22.12)
+ 
+ ### 1. Stan na main (352110a1)
+ - E1–E5 zrobione (#1653–#1656, #1658, #1659, #1662, #1816). ADR zostaje regułą: kontrakty wejść, budżet startu, `CLAUDE.md` do 4096 B (dziś 3717 B), indeks rejestrów, karty mapy, sonda.
+ - Raport agenta: 1,5 tys. znaków od 20.12 (`docs/decyzje.md`), wcześniej 2,5 tys.
++- Od 28.12 (`docs/decyzje.md`, „Tempo i tokeny”): zmiana agenta przy ok. 300 tys. tokenów kontekstu, godzinna pamięć podręczna w definicjach agentów, uwagi do samego tekstu nie uruchamiają rundy. Po dobie: 1,64 → 1,12 mln ważonych tokenów na godzinę pracy agenta.
+ - Pilot kart mapy (E3) nie ma wyniku, bo ADR-0120 odłożono 13.12. Karty (9 w `docs/mapa/auta/`) i test cytatów działają.
+ - Punkt (f): odłączenie drugiego repozytorium przyjęte 16.12, wykonać je może tylko użytkownik. Dziś jego `CLAUDE.md` i umiejętności dalej są w kontekście każdego agenta.
+ 
+@@ -328,11 +329,12 @@ Przed E1 mediany wynosiły 35 (weryfikator), 42 (naprawiacz), 82 (Lublin) i 36 (
+ 
+ | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+ |---|---|---|---|---|
++| E11 | Sekcja „Teraz” pokazuje decyzje z ostatnich 7 dni. Dziś kończy się na 20.12, bo `decision_items` czyta tylko wiersze „- **…**”, a nowsze wpisy to akapity „**…**” i nagłówki „## … (data)” | S | nic, pierwszy w kolejności | `tools/rejestry/rej.py`, jego test |
+ | E6 | Hook sondy pomija przebiegi bez transkryptu, a w dzienniku zostaje ich `agent_type` i jedna suma na dobę | S | nic | `tools/kontekst/hook.py`, jego test |
+ | E7 | Weryfikator: czyta diff i sekcję „Test przyjęcia”, raport autora dopiero po własnym werdykcie | S | nic | `.claude/agents/change-verifier.md` |
+-| E8 | Budowniczy i naprawiacz: z ADR-u tylko sekcja „Dane do budowy” przez `tools/adr`, z kodu symbole przez `tools/kod` | S | te sekcje w ADR-ach | dwie definicje agentów, szablon briefu |
++| E8 | Budowniczy i naprawiacz: z ADR-u tylko sekcja „Dane do budowy” przez `tools/adr`, z kodu symbole przez `tools/kod`. Do sprawdzenia przy budowie: rdzeń zasad każe już używać `pnpm adr` i `pnpm kod`, brakuje nazwy sekcji w definicjach | S | nic | dwie definicje agentów, szablon briefu |
+ | E9 | Budżet i lista wejść dla `workflow-subagent` i `general-purpose` | S | E6 | `docs/agenci-kroki/kontekst.md`, `tools/kontekst` |
+-| E10 | Powtórka tabeli po 20 agentach na rolę; dopiero wtedy rozmowa o budżetach | S | E6–E9 | ten ADR |
++| E10 | Powtórka tabeli po 20 agentach na rolę, liczona od 28.12 (nowy tryb pracy) i zestawiona z pomiarem z 29.12; dopiero wtedy rozmowa o budżetach | S | E6–E9; do sprawdzenia przy budowie, czy dziennik sondy powstaje | ten ADR |
+ 
+ ### 3. Wartości
+ - Budżety startu zostają: 20 / 30 / 40 tys. Podniesienie ich teraz ukryłoby przyczynę (zgoda użytkownika 22.12).
+@@ -343,6 +345,7 @@ Przed E1 mediany wynosiły 35 (weryfikator), 42 (naprawiacz), 82 (Lublin) i 36 (
+ ### 4. Test przyjęcia
+ - **E6:** test hooka na wejściu bez pliku transkryptu: brak linii „błąd sondy”, licznik doby rośnie o 1. Dziś dopisuje `FileNotFoundError`. Zmiana formatu transkryptu dalej daje „błąd sondy”.
+ - **E7, E8:** mediana startu z 20 kolejnych agentów roli spada do celu, a udział „NIE PRZYJĘTE” nie rośnie wobec 20 poprzednich.
++- **E11:** test `rej.py` na trzech postaciach wpisu: wiersz listy, akapit i nagłówek z datą; „Teraz” ma decyzje z 31.12.
+ - **E9:** sonda wypisuje budżet i flagę dla obu ról.
+ - **E10:** tabela wyżej z nową kolumną; bez ziaren.
+ 
+diff --git a/docs/adr/0135-golem-xiv-system-quickhackow.md b/docs/adr/0135-golem-xiv-system-quickhackow.md
+index 95325144a..4395ee211 100644
+--- a/docs/adr/0135-golem-xiv-system-quickhackow.md
++++ b/docs/adr/0135-golem-xiv-system-quickhackow.md
+@@ -13,7 +13,7 @@ Status: Przyjęty (22.12, zgoda użytkownika na rekomendacje przeglądu ADR-ów;
+ - „Golem XIV” Stanisława Lema (1981): wojskowy superkomputer, który zamiast służyć strategii wygłasza ludziom wykłady o nich samych, a potem milknie. Tekst książki jest chroniony, więc gra nie cytuje, tylko nawiązuje.
+ 
+ ## Decyzja
+-1. **Nazwa dla gracza**: system to „Golem v.XIV” (nagłówek listy w skanerze, opis decku), pojedynczy quickhack to „Golem” w odmianie (PL „Użyj Golema”, „Efekty Golema trwają…”, „+{ram} RAM za Golema”; EN „Use a Golem”, „+{ram} RAM per Golem”). Nazwy pojedynczych działań (Ping, Restart optyki…) bez zmian. Szczegóły w `docs/decyzje.md` „Nazwa systemu quickhacków: Golem v.XIV”.
++1. **Nazwa dla gracza**: system to „Golem v.XIV” (nagłówek listy w skanerze, opis decku), pojedynczy quickhack to „Golem” w odmianie (PL „Użyj Golema”, „Efekty Golema trwają…”, „+{ram} RAM za Golema”; EN „Use a Golem”, „+{ram} RAM per Golem”). Nazwy pojedynczych działań (Ping, Restart optyki…) bez zmian. Szczegóły w `docs/decyzje.md` „Nazwa systemu quickhacków: Golem v.XIV”. Wpis „słownik gry” z 22.12 („Quickhack” i „netrunner” bez zmian) dotyczy tylko poprawki waluty i felczera (G-2023); „netrunner” zostaje.
+ 2. **Nazwa w kodzie**: `quickhack` → `golem14`, `Quickhack` → `Golem14`, `QUICKHACK` → `GOLEM_14`; klucze i18n i wartości tekstowe `golem_14`; plik `core/src/hacking/quickhacks.ts` → `golem-14.ts`. Kontrakty zmieniają tylko nazwy, nie kształt.
+ 3. **Zapis**: wartości z „quickhack” w zapisie (co najmniej `StyleKind`) przez migrację z wyższym `SAVE_SCHEMA_VERSION` i testem starego zapisu. Migawka zawiera numer wersji, więc podbicie zmienia złoty hash; zgoda użytkownika jest (22.12).
+ 4. **Mori i Lem**: kwestia o panelu quickhacków w `wake_up` (pl i en) mówi o Golemie v.XIV i rzuca jedno nawiązanie do „Golema XIV” Lema (np. że poprzednie trzynaście wersji się nie przyjęło, że tamten Golem też miał służyć wojsku, że ten na razie tylko słucha). Bez cytatu, najwyżej dwa zdania, ton Moriego (sucho, z kpiną). Wariant wybiera użytkownik z listy w „Dane do budowy (22.12)”; pytanie zadaje orkiestrator przed etapem 1, także w trybie nocnym, na prośbę użytkownika.
+@@ -35,9 +35,9 @@ Status: Przyjęty (22.12, zgoda użytkownika na rekomendacje przeglądu ADR-ów;
+ | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+ |---|---|---|---|---|
+ | 1 | teksty pl i en oraz kwestia Moriego; klucze i kod bez zmian | S | nic (wybrana kwestia C) | `ui/src/i18n/{pl,en}/{domain,progression,world}.ts`, `m3-echo.ink` ×2, `mori-opening.test.ts`, `changelog.d/` |
+-| 2 | nazwa w kodzie skryptem i migracja zapisu | L w liniach, mechaniczny | 1; krok 9 kolejki z przeglądu, gdy otwartych gałęzi jest mało | 105 plików, `quickhacks.ts` → `golem-14.ts`, `persistence/src/migrations.ts`, `save-snapshot.ts:149` |
++| 2 | nazwa w kodzie skryptem i migracja zapisu | L w liniach, mechaniczny | 1; krok 9 kolejki z przeglądu, gdy otwartych gałęzi jest mało | 105 plików, `quickhacks.ts` → `golem-14.ts`, `persistence/src/migrations.ts`, `save-snapshot.ts:151` |
+ 
+-ADR-0137 (prognoza) nie czeka na ten ADR: używa nagłówka „Prognoza”.
++Razem z etapem 1 idzie ADR-0137 E2: nagłówek okna czekania „Prognoza” zmienia się na „Golem v.XIV”.
+ 
+ ### Wartości
+ | Klucz | Polski | Angielski |
+@@ -51,7 +51,7 @@ ADR-0137 (prognoza) nie czeka na ten ADR: używa nagłówka „Prognoza”.
+ | `breach.daemon.icepick.effect` | Golem w tej sieci kosztuje mniej RAM | Golems on this network cost less RAM |
+ | `cyberware.kumo_cyberdeck.desc` | … szybsze wgrywanie Golema i odnowa RAM; … | … faster Golem uploads and RAM recovery; … |
+ 
+-Odmiana według decyzji użytkownika z 20.12, zdania to propozycja. Wersja zapisu: następna wolna, dziś 69 → 70 (kod). Nazwy w kodzie: `golem14`, `Golem14`, `GOLEM_14`, klucze i wartości `golem_14` (decyzja 20.12).
++Odmiana według decyzji użytkownika z 20.12, zdania to propozycja. Wersja zapisu: następna wolna, dziś 70 → 71 (kod). Nazwy w kodzie: `golem14`, `Golem14`, `GOLEM_14`, klucze i wartości `golem_14` (decyzja 20.12).
+ 
+ ### Kwestia Moriego: użytkownik wybrał C (22.12)
+ Miejsce w grze: pierwsza scena, `= wake_up`, zamiast zdania „Przy okazji masz panel quickhacków”. Po wybranym wariancie zostaje dalszy ciąg: „Spojrzysz na kogoś z wszczepami albo na kamerę i zobaczysz, co da się z nimi zrobić. Nie dziękuj, Kaito płaci.”
+@@ -63,7 +63,7 @@ Miejsce w grze: pierwsza scena, `= wake_up`, zamiast zdania „Przy okazji masz
+ 
+ ### Test przyjęcia
+ - **Etap 1:** test w `packages/ui/test`: żadna wartość katalogów pl i en nie zawiera „quickhack” (bez względu na wielkość liter); dziś pada na 16 liniach. `mori-opening.test.ts`: w przebudzeniu jest „Golem”, nie ma „quickhack”, kolejność zdań jak dotąd, w pogawędce później nazwa nie pada. Nagłówek skanera mieści się w jednej linii przy 667 × 375 (zrzut).
+-- **Etap 2:** `grep -rniE quickhack packages tools e2e` zwraca tylko krok migracji i jego test. Zapis v69 ze stylem `["smg", "quickhack", "melee"]` wczytuje się jako `["smg", "golem_14", "melee"]`, a doświadczenie i lista trafionych celów są te same; test pada bez kroku migracji. Migawka NPR i budżety bez zmian.
++- **Etap 2:** `grep -rniE quickhack packages tools e2e` zwraca tylko krok migracji i jego test. Zapis v70 ze stylem `["smg", "quickhack", "melee"]` wczytuje się jako `["smg", "golem_14", "melee"]`, a doświadczenie i lista trafionych celów są te same; test pada bez kroku migracji. Migawka NPR i budżety bez zmian.
+ 
+ ### Przypadki brzegowe
+ - Zapis zrobiony w trakcie wgrywania działania: `hackId` bez zmian, więc wgrywanie idzie dalej.
+@@ -72,7 +72,7 @@ Miejsce w grze: pierwsza scena, `= wake_up`, zamiast zdania „Przy okazji masz
+ 
+ ### Zapis i złoty hash
+ - Etap 1: bez zmian.
+-- Etap 2: podbicie wersji i nowy hash w `determinism.test.ts` oraz `reinforcement-sidestep.test.ts`. Zgoda użytkownika z 22.12 obejmuje tę zmianę: wpis ręczny, opis w commicie, po PRZYJĘTE weryfikatora. Dowód, że zmienia go tylko wersja: z numerem 69 hash zostaje stary.
++- Etap 2: podbicie wersji i nowy hash w `determinism.test.ts` oraz `reinforcement-sidestep.test.ts`. Zgoda użytkownika z 22.12 obejmuje tę zmianę: wpis ręczny, opis w commicie, po PRZYJĘTE weryfikatora. Dowód, że zmienia go tylko wersja: z numerem 70 hash zostaje stary.
+ - Na najbliższe podbicie wersji czekają też G-1500 (decyzja 18.12) i G-1366 pkt 2. Można je dołączyć do tej samej nowej wersji, żeby nie podbijać jej trzy razy.
+ 
+ ### Czego nie wiadomo
+diff --git a/docs/adr/0137-golem-zna-jutro.md b/docs/adr/0137-golem-zna-jutro.md
+index f9a076c62..b6a146991 100644
+--- a/docs/adr/0137-golem-zna-jutro.md
++++ b/docs/adr/0137-golem-zna-jutro.md
+@@ -1,6 +1,6 @@
+ # ADR-0137: Golem zna jutro, czyli prognoza pogody w oknie czekania
+ 
+-Status: Przyjęty (22.12, decyzja użytkownika: „Zgadzam się że wszystkimi rekomendacjami z przeglądów adr”, `docs/decyzje.md`, „Przegląd otwartych ADR-ów: osiem odpowiedzi”, pkt 1). Wyróżnik 1. E1 zrobiony 23.12 (gałąź `feat/golem-prognoza`: `core/src/world/{forecast,weather-senses}.ts`, `app/src/presenters/forecast.ts`, `ui/src/wait/forecast.tsx`); E2 czeka na ADR-0135 E1, E3 na osobną zgodę użytkownika. Właściciele: Core Domain (`packages/core/src/world`), UI / HUD, Infra (`packages/app`). Dotyczy ADR-0112 (pogoda), ADR-0017 (czekanie), ADR-0135 (nazwa Golem), ADR-0110 (cicha droga). Stan kodu: `origin/main` b7e719bf, ścieżki od `packages/`.
++Status: Przyjęty (22.12, decyzja użytkownika: „Zgadzam się że wszystkimi rekomendacjami z przeglądów adr”, `docs/decyzje.md`, „Przegląd otwartych ADR-ów: osiem odpowiedzi”, pkt 1). Wyróżnik 1. E1 w main (24.12, #2058); E2 idzie razem z ADR-0135 etapem 1, E3 czeka na osobną zgodę użytkownika. Właściciele: Core Domain (`packages/core/src/world`), UI / HUD, Infra (`packages/app`). Dotyczy ADR-0112 (pogoda), ADR-0017 (czekanie), ADR-0135 (nazwa Golem), ADR-0110 (cicha droga). Stan kodu: `origin/main` b7e719bf, ścieżki od `packages/`.
+ 
+ ## Kontekst
+ - Pogoda jest czystą funkcją ziarna i zegara (`core/src/world/weather.ts:122`), więc jutro da się policzyć dokładnie, bez zapisu i bez losowania.
+@@ -17,20 +17,20 @@ Status: Przyjęty (22.12, decyzja użytkownika: „Zgadzam się że wszystkimi r
+ 1. Okno czekania pokazuje pasek następnych 24 godzin z pogodą. Pasek jest suwakiem: godzinę wybiera się na nim palcem lub myszą, a podziałka pokazuje 00:00, 06:00, 12:00 i 18:00. Wybrana godzina ma znacznik i jeden wiersz: pogoda, do kiedy potrwa, wzrok i słuch strażników w procentach zwykłego zasięgu.
+ 2. Pogoda i jej skutek mają **jedno źródło w `core`**. Wzory `sightShareIn` i `hearingShareIn` przechodzą z `sim` do `core`, a `sim` je stamtąd bierze. Kopii wzorów nie ma.
+ 3. Obiecujemy **tylko pogodę i jej skutek**. O patrolach okno milczy, bo strażnik wciągnięty w akcję schodzi z rozkładu.
+-4. Nagłówek to „Prognoza” / „Forecast”. Nazwę „Golem” wprowadza dopiero ADR-0135.
++4. Nagłówek to „Prognoza” / „Forecast”, a od E2 „Golem v.XIV” (ADR-0135).
+ 5. Bez zmian w regułach symulacji, zapisie i złotym hashu.
+ 
+ ## Dane do budowy (22.12)
+ 
+ ### Stan na main
+-Gotowe: pogoda, jej skutki, okno czekania z klawiaturą i dotykiem, test e2e okna w 800 × 370 i 667 × 375 (`e2e/wait-window.spec.ts`). Brak: prognozy w `core`, pola w `WaitVm` (dziś tylko `clockSeconds`, `ui/src/store/wait-vm.ts:5`), paska i tekstów.
++Gotowe: pogoda, jej skutki, okno czekania z klawiaturą i dotykiem, test e2e okna w 800 × 370 i 667 × 375 (`e2e/wait-window.spec.ts`), a od E1 prognoza w `core` (`world/{forecast,weather-senses}.ts`), pasek i teksty (`ui/src/wait/forecast.tsx`).
+ 
+ ### Etapy
+ | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Pliki |
+ |---|---|---|---|---|
+-| E1 (zrobione 24.12, #2058) | Prognoza w `core`, przeniesienie dwóch wzorów, pole `forecast` w `WaitVm`, pasek i wiersz w oknie, teksty pl i en, `changelog.d` | M | #2017 | `core/src/world/forecast.ts` (nowy), `sim/src/systems/ai/weather-sight.ts`, `weather-hearing.ts`, `app/src/controllers/wait-controller.ts`, `ui/src/store/wait-vm.ts`, `ui/src/wait/*`, `ui/src/i18n/{pl,en}/wait.ts` |
+-| E2 | Nagłówek „Golem v.XIV” i jedna kwestia Golema przy oknie | S | E1, ADR-0135 E1 | `ui/src/i18n/{pl,en}/wait.ts` |
+-| E3 | Przy przyjętym zleceniu znaczniki godzin, w których cicha droga ma najdłuższą przerwę | M, tylko po osobnej zgodzie użytkownika | E1, cicha droga G-1851 | do ustalenia |
++| E1 (zrobione 24.12, #2058) | Prognoza w `core`, pasek i wiersz w oknie, teksty pl i en | M | | |
++| E2 | Nagłówek „Golem v.XIV” i jedna kwestia Golema przy oknie; tekst pokazany użytkownikowi, bo Mori mówi o Golemie „Na razie tylko słucha” | S | razem z ADR-0135 etapem 1 | `ui/src/i18n/{pl,en}/wait.ts` |
++| E3 | Przy przyjętym zleceniu znaczniki godzin, w których cicha droga ma najdłuższą przerwę | M, tylko po osobnej zgodzie użytkownika | cicha droga (ADR-0110 3c, G-1851) | do ustalenia |
+ 
+ ### Wartości
+ | Co | Wartość | Źródło |
+@@ -74,4 +74,4 @@ Bez zmian. E1 przenosi dwa wzory z `sim` do `core` bez zmiany działań. Gdyby h
+ ### Czego nie wiadomo
+ - Czy gracz nie będzie zawsze czekał do świtu: 86% czasu ze wzrokiem do 70% wypada między 3:00 a 11:00 (pomiar 22.12, 3 ziarna). Ocena użytkownika po grze; hamulcem są zlecenia z godziną.
+ - Czy okno ma mówić też o droższym hakowaniu w burzy. Propozycja: tak, jednym słowem w wierszu, jeśli zmieści się na 667 px (zrzut).
+-- Czy robić E3 (użytkownik, po E1).
++- Czy robić E3: pytanie do użytkownika po ADR-0110 3c. Przerwy strażników z ADR-0110 wracają co 12–30 s, więc godzina może niewiele zmieniać.
+diff --git a/docs/adr/0140-smak-nie-klamie.md b/docs/adr/0140-smak-nie-klamie.md
+index 34f886817..24b5e344f 100644
+--- a/docs/adr/0140-smak-nie-klamie.md
++++ b/docs/adr/0140-smak-nie-klamie.md
+@@ -110,9 +110,10 @@ Nic z tego ADR-u nie jest zrobione. Gotowe są: sprzedawca z rozmową i obrazem
+ - **Dotyk i pad:** zwykłe okno rozmowy, nic nowego.
+ 
+ ### Zapis i złoty hash
+-Bez nowej wersji zapisu, dochodzą same flagi. Złoty hash nie powinien się zmienić: liczy się na podłodze testowej bez treści Lublina (`determinism.test.ts`). Zgody z góry na ten ADR nie ma, więc zmiana hasha wraca do użytkownika.
++Bez nowej wersji zapisu, dochodzą same flagi. Złoty hash nie powinien się zmienić: liczy się na podłodze testowej bez treści Lublina (`determinism.test.ts`). Gdyby się zmienił, obowiązuje zgoda ogólna z 23.12 (`docs/decyzje.md`): ręcznie, po PRZYJĘTE weryfikatora, z opisem w commicie.
+ 
+ ### Czego nie wiadomo
++- Dwie Bronki: od 28.12 mural na klinice nosi w „Autorach” tytuł „Bronka od szwów” (`credits.ts:174`), a to inna osoba niż sprzedawczyni. Czeka na odpowiedź użytkownika (31.12), przed E1; zalecenie: sprzedawczyni zostaje Bronką, mural dostaje inny tytuł, obraz bez zmian.
+ - Czy gracz trafia do wózka w pierwszej godzinie: wózek stoi przy drodze do Alchemii, ale test trasy tam nie zagląda. Pomiar po E1 albo gra użytkownika.
+ - Pochodzenie przepisu (żydowskie piekarnie Starego Miasta) nie jest potwierdzone źródłem, więc w tekście go nie ma. Dopisanie: **użytkownik**, po sprawdzeniu źródła.
+ 
+diff --git a/docs/adr/0141-nocny-trybunal.md b/docs/adr/0141-nocny-trybunal.md
+index 46e5ace3c..2b2a6c68c 100644
+--- a/docs/adr/0141-nocny-trybunal.md
++++ b/docs/adr/0141-nocny-trybunal.md
+@@ -14,12 +14,13 @@ Status: Przyjęty (22.12). Pomysł i miejsce w kolejce użytkownik przyjął raz
+ - **Znaczący wybór** (Sid Meier, GDC 2012): każdy wyrok coś daje i coś zabiera.
+ 
+ ## Decyzja
+-1. **Uraza z rozmowy (E1).** Komenda `gang-verdict { faction, district, verdict }` i funkcja ink `gang_verdict(faction, district, verdict)`. Wyrok `settled` obniża urazę, `condemned` podnosi. Nieznana frakcja, dzielnica albo wyrok to błąd, jak w `change_rep`. Prowokacja i ostrzeżenie zostają bez zmian. Druga funkcja, tylko do odczytu: `gang_hostile(faction, district)`.
++1. **Uraza z rozmowy (E1).** Komenda `gang-verdict { faction, district, verdict }` i funkcja ink `gang_verdict(faction, district, verdict)`. Wyrok `settled` obniża urazę, `condemned` podnosi. Nieznana frakcja, dzielnica albo wyrok to błąd, jak w `change_rep`. Prowokacja i ostrzeżenie zostają bez zmian. Druga funkcja, tylko do odczytu: `gang_hostile(faction, district)`, czyli `!gangTolerates` z pustym kontekstem (uraza i prowokacja, bez reputacji i przebrania). Wyrok wysyła zdarzenie `GangVerdictGiven`, które pokazuje komunikat.
+ 2. **Dlaczego nie nagroda zadania** (`QuestReward`): „Dług Oyajiego” i późniejsze sprawy potrzebują też odczytu urazy w środku rozmowy, a sprawa może nie być zadaniem.
+ 3. **Sąd stoi na zewnątrz**, przy południowo-zachodniej ścianie Trybunału, od strony SAKE. Bez wnętrza i bez wycinania bryły. Zastępuje to pomysł arbitra AI w sali Trybunału z `docs/plany/wnetrza-zabytkow.md` §4.3.
+ 4. **Obsada:** Sędzia i Pisarz w maskach, Akane, Poborca Hebi. Kim są ludzie w maskach, gra nie mówi.
+ 5. **Jedna sprawa: Akane przeciw Hebi**, zadanie poboczne `sq_night_court`. Wyrok dotyczy urazy w dzielnicy `targ` (Podzamcze), bo tam Hebi ściągają dług.
+ 6. **Pieniądze Seki** nie biorą udziału: ink nie pobiera złotych (`docs/decyzje.md:145`).
++7. **Uraza na ekranie** (użytkownik, 23.12): gracz widzi stan gangu w dzielnicy na mapie, przy wejściu i po zmianie. Projekt: `docs/plany/pomysly-23-12/uraza.md` (etapy E1, E4, E5).
+ 
+ ## Szkic scen (zatwierdzony przez użytkownika 22.12)
+ 
+@@ -87,14 +88,16 @@ Potem: Akane i Poborca schodzą z placu, gdy gracz ich nie widzi. Sędzia mówi:
+ ## Dane do budowy (22.12)
+ 
+ ### Stan na main (352110a1)
+-Nic z tego ADR-u nie jest zrobione. Gotowe są: uraza w zapisie od v48 (`gangStandings`), `grudgeAfter` z przyczynami (`territories.ts:111`), próg wrogości 60, zadania z „albo” i nagrodą z warunkiem (`quest-graph.ts`), rozkłady z inną rozmową po godzinach, wygląd i klucz `akane`. Zmian urazy nie pokazuje dziś ani HUD, ani mapa (w `ui`, `app` i `engine` nikt nie czyta zdarzeń `Territory*`).
++Nic z tego ADR-u nie jest zrobione. Gotowe są: uraza w zapisie od v48 (`gangStandings`), `grudgeAfter` z przyczynami (`territories.ts:111`), próg wrogości 60, zadania z „albo” i nagrodą z warunkiem (`quest-graph.ts`), rozkłady z inną rozmową po godzinach, wygląd i klucz `akane`. Zmian urazy nie pokazuje dziś ani HUD, ani mapa.
+ 
+ ### Etapy
+ | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Pliki |
+ |---|---|---|---|---|
+-| E1 | `gang-verdict`, `gang_verdict()`, `gang_hostile()`; bez treści w grze | S | nic | `core/src/world/territories.ts`, `commands/game-command.ts`; `sim/src/world/{story-commands,command-table}.ts`; `narrative-runtime.ts`; `EXTERNAL` w `ink/{pl,en}/m0.ink`; lista funkcji w `phone.test.ts` |
+-| E2 | Sędzia i Pisarz na placu: stół, maska z rogami jako dodatek modelu, rozkład, rozmowa bez sprawy, scena 0 | M | przegląd kuratora | `content/night-court.ts` (nowy), `schedules.ts`, `ports/cast.ts`, `content/cast.ts`, `manifest.json`, `model-accessories.ts`, `rynek-detail.ts`, karta `rynek.md`, `ink/*/sq-night-court.ink` (nowy) |
++| E1 | `gang-verdict`, `gang_verdict()`, `gang_hostile()`, zdarzenie `GangVerdictGiven`, funkcje `gangMood` i `gangCalmAt`; bez treści w grze | S | nic | `core/src/world/territories.ts`, `commands/game-command.ts`; `sim/src/world/{story-commands,command-table}.ts`; `narrative-runtime.ts`; `EXTERNAL` w `ink/{pl,en}/m0.ink`; lista funkcji w `phone.test.ts` |
++| E2 | Sędzia i Pisarz na placu: stół, maska z rogami jako dodatek modelu, rozkład, rozmowa bez sprawy, scena 0 | M | ADR-0062 T1 (przebudowa Trybunału, czeka na zdjęcia czterech ścian), przegląd kuratora | `content/night-court.ts` (nowy), `schedules.ts`, `ports/cast.ts`, `content/cast.ts`, `manifest.json`, `model-accessories.ts`, `rynek-detail.ts`, karta `rynek.md`, `ink/*/sq-night-court.ink` (nowy) |
+ | E3 | Sprawa Akane: zadanie, sceny 1–3, Akane i Poborca | M | E1, E2 | `side-quests.ts`, `night-court.ts`, `sq-night-court.ink`, `m4-oyaji.ink`, `narrative-text.ts`, `i18n/{pl,en}` |
++| E4 | Uraza na mapie (karta dzielnicy) i w komunikacie przy wejściu | M | E1; nie obok cichej trasy (ADR-0106 E7) ani „Poprzednio” (ADR-0057 E3) | `city-map-panel.tsx`, nowe `i18n/{pl,en}/gang.ts` i `app/src/gang-mood.ts` |
++| E5 | Komunikat po zmianie stanu i po wyroku | S | E4 | `app/src/gang-mood.ts` |
+ 
+ ### Wartości
+ | Co | Ile | Źródło |
+@@ -111,6 +114,7 @@ Nic z tego ADR-u nie jest zrobione. Gotowe są: uraza w zapisie od v48 (`gangSta
+ ### Test przyjęcia
+ - **E1, core:** `settled` z 99 daje 59 i gang ją toleruje, ze 100 daje 60 i jest wrogi; `condemned` z 39 daje 59, z 40 daje 60; wynik zostaje w 0–100. Inne dzielnice i `provokedUntil` bez zmian. **Sim, ziarna 1–3:** komenda przy grupie `ruska-market` zmienia jej zachowanie w następnym kroku. **Narracja:** pl i en wysyłają tę samą komendę, a literówka w dzielnicy rzuca błąd. Przed zmianą testy padają (brak komendy).
+ - **E2:** co 10 minut gry przez dobę: od 23:00 do 4:00 obie postacie stoją do 0,5 m od swoich miejsc, od 6:00 do 21:00 są w lochu; droga nie przecina ścian. Przed prologiem nie ma nikogo. Zrzut nocny z obu kamer obejrzany, scena w budżecie `npr-perf`.
++- **E4, E5:** sekcja „Przyjęcie” w `uraza.md`.
+ - **E3, sesja, ziarna 3 i 77:** trzy wyroki kończą zadanie, każdy z dokładnie swoimi skutkami z tabeli; bez kwitu są tylko wybory 3 i „jeszcze nie”; zapis i wczytanie między sceną 1 a 3 daje ten sam wynik.
+ 
+ ### Przypadki brzegowe
+@@ -123,7 +127,7 @@ Nic z tego ADR-u nie jest zrobione. Gotowe są: uraza w zapisie od v48 (`gangSta
+ - **Dotyk i pad:** zwykłe okno rozmowy.
+ 
+ ### Zapis i złoty hash
+-Uraza, flagi i zadania są już w zapisie, wersja zostaje. Złoty hash nie powinien się zmienić, bo podłoga testowa nie ma dzielnicy i nie wysyła tej komendy. Zgody z góry nie ma, więc zmiana hasha wraca do użytkownika.
++Uraza, flagi i zadania są już w zapisie, wersja zostaje. Złoty hash nie powinien się zmienić, bo podłoga testowa nie ma dzielnicy i nie wysyła tej komendy. Gdyby się zmienił, obowiązuje zgoda ogólna z 23.12 (`docs/decyzje.md`): ręcznie, po PRZYJĘTE weryfikatora, z opisem w commicie.
+ 
+ ### Czego nie wiadomo
+ - Kolejność wobec „Długu Oyajiego”, „Piosenki z piwnic” i pozostałych zadań.
+@@ -135,5 +139,3 @@ Uraza, flagi i zadania są już w zapisie, wersja zostaje. Złoty hash nie powin
+ - Rozmowa może zmienić stosunek gangu, z czego skorzysta też „Dług Oyajiego”.
+ - Ink nie zna liczb urazy: strojenie zostaje w jednym miejscu w `core`.
+ - Rynek dostaje powód, żeby wracać nocą, ale na razie tylko na jedną sprawę. Stały sąd z kolejnymi sprawami wymaga nowej decyzji.
+-
+-**Uraza na ekranie, decyzja użytkownika 23.12:** gracz widzi urazę gangu w dzielnicy; projekt: `docs/plany/pomysly-23-12/uraza.md`. Z niego dwa dopiski do E1: `gang_hostile` to `!gangTolerates` z pustym kontekstem (uraza i prowokacja, bez reputacji i przebrania), a wyrok wysyła zdarzenie `GangVerdictGiven`, które pokazuje komunikat.
+diff --git a/docs/adr/README.md b/docs/adr/README.md
+index 76746cd19..6a10fdf05 100644
+--- a/docs/adr/README.md
++++ b/docs/adr/README.md
+@@ -8,43 +8,43 @@ Kolejność wszystkich etapów, które zostały: [`docs/plany/kolejka-adr-22-12.
+ |---|---|---|
+ | [0001](0001-warstwy-i-kierunek-zaleznosci.md) | Warstwy, porty i kierunek zależności | Reguła |
+ | [0002](0002-ecs-miniplex.md) | ECS: miniplex | Reguła |
+-| [0031](0031-rozbicie-god-objectow.md) | Audyt god objectów i docelowy podział: wąskie intencje UI, obszary stanu, kontrolery sesji, fasada renderera, strażnik w ESLint | Reguła; drugi podział H1–H15 trwa |
+-| [0046](0046-strategia-testow-e2e.md) | Strategia testów e2e: przeglądarka tylko do rozruchu, rysowania, HUD telefonu i dotyku; logika w testach sesji bez renderera; krokowanie zamiast zegara; czas klatki jako raport; jedna przeglądarka na maszynę; e2e w pięciu grupach | Reguła; zostaje dług limitów D1–D6 |
++| [0031](0031-rozbicie-god-objectow.md) | Audyt god objectów i docelowy podział: wąskie intencje UI, obszary stanu, kontrolery sesji, fasada renderera, strażnik w ESLint | Reguła; drugi podział trwa: zostają H1 (K4, P2, K3), H2, H6, H7, H9c, H11, H12, H14, H15 |
++| [0046](0046-strategia-testow-e2e.md) | Strategia testów e2e: przeglądarka tylko do rozruchu, rysowania, HUD telefonu i dotyku; logika w testach sesji bez renderera; krokowanie zamiast zegara; czas klatki jako raport; jedna przeglądarka na maszynę; e2e w pięciu grupach | Reguła; zostaje dług limitów D1–D6 (D6 po pomiarze z ADR-0079 E3g) |
+ | [0054](0054-proces-glitchy.md) | Proces glitchy end to end: orkiestrator, łowcy, naprawiacze i weryfikator w `.claude/agents`, triage S1–S4, rejestr `docs/glitches.md`, skan z zapadką w CI, zrzuty dla łowców | Reguła |
+ | [0056](0056-jezyki-gry.md) | Języki gry: angielski domyślny, polski w opcjach; katalogi `i18n/{en,pl}`, symulacja bez języka (klucze), ink w `ink/{pl,en}` o tej samej strukturze, skan-zapadka polskich literałów | Reguła (22.12) |
+-| [0057](0057-ekran-ladowania.md) | Ekran ładowania z paskiem postępu przy nowej grze i wczytaniu: `RenderPort.prepare` (modele, city kit, chunki startowe, shadery), reszta miasta strumieniowo w tle | Przyjęty; zostają E2a–E2c |
++| [0057](0057-ekran-ladowania.md) | Ekran ładowania z paskiem postępu przy nowej grze i wczytaniu: `RenderPort.prepare` (modele, city kit, chunki startowe, shadery), reszta miasta strumieniowo w tle | Przyjęty; zostają E2a–E2c oraz „Poprzednio” (E3, E4) |
+ | [0060](0060-glosy-i-dzwiek.md) | Głosy i dźwięk: głosy z ElevenLabs (decyzja 7.11, gra niekomercyjna, obsada w ADR; wcześniej otwarty TTS), wyzwalacze kwestii: tylko przy interakcji, zaczepki przechodniów i zasłyszane rozmowy NPC zależne od stanu świata, VO po angielsku z napisami en/pl, tagi `#voice` w ink, szyny i suwaki audio, kroki według nawierzchni, otoczenie dzielnic; od 22.12 także E2 z ADR-0124 | Przyjęty; zostają D1, D2, zaczepki Z1, Z2; głosy odłożone |
+ | [0062](0062-zabytki-z-zestawu.md) | Zabytki z własnej geometrii: proceduralny zestaw w rendererze (cegła, blendy, tynk, ośmiobok, hełmy, blanki) i przepisy per zabytek na bryłach z OSM; warstwa 2077 neonowa od nowego miasta, historyczna od Starego Miasta; sim bez zmian, bez nowych wywołań rysowania; wszystkie zabytki: własne przepisy dla najważniejszych, ogólne według rodzaju dla reszty; start od Bramy Krakowskiej | Przyjęty; zostają Trybunał, Bernardyni, skan i przepisy ogólne, reszta rejestru NID, Dominikanie |
+ | [0063](0063-assety-cc-by.md) | Assety CC-BY 4.0 obok CC0 (decyzja użytkownika): podpis w README i na ekranie „Autorzy” z jednego pliku danych, źródła w `sources.json`, dopasowanie do palety i uproszczenie siatek; paczka sześciu modeli od użytkownika (słup, robopies, kapsuła, dwa budynki, panorama megacity) w czterech etapach | Reguła |
+ | [0068](0068-zespol-zamkowy.md) | Zespół zamkowy wg przepisu (rozszerzenie ADR-0062 etap 5): Zamek z pełnym detalem fasady zachodniej i północnej, Donżon i Kaplica, schody w pełnej szerokości, Lew „Symbol Lwowa”, obelisk, alejki pod wzgórzem; w 2077 siedziba korporacji pod ochroną dronów; wejścia pod akt III; etapy Z0–Z6 | Przyjęty; zostają Z3–Z6 |
+ | [0075](0075-chwyt-ragdoll-zwloki.md) | Chwyt z wyborem przy obezwładnieniu (prośba użytkownika 7.11): klawisz interakcji chwyta, w chwycie 3 s na wybór (interakcja ogłusza, atak zabija, bez wyboru ogłuszenie), komendy `takedown { lethal? }` i `takedown-choose`, zdarzenie `TakedownChosen`; animacje chwytu, duszenia, zabicia i odłożenia w rendererze; bezwładne ciała tylko przy potrąceniach (użytkownik 22.12, ADR-0118), zwłoki po każdej śmierci w symulacji (ADR-0119) | Przyjęty (7.11); został etap 3 (zabicie 0,8 s), po porcji obsady z ADR-0145 |
+ | [0076](0076-modele-postaci-npc.md) | Modele postaci NPC (prośba użytkownika 7.11): inwentarz (sześć nieużytych próbek VRoid CC0, Quaternius Modular Men/Women 21 postaci CC0, Zombie Apocalypse), tożsamość postaci w widoku (`cast` i `look` w `ViewDescriptor`, zmiana kontraktu), manifest z obsadą i pulami tła, warianty skóry, włosów i ubrań deterministycznie z ziarna, wczytywanie w tle i limity pamięci GPU na telefonie, licencje w README i „Autorach”; decyzje użytkownika 7.11: maksymalna różnorodność (od 22.12 nowy styl z generatora zamiast stylu VRoid), Mori męski, Kurosawa osobny, każda postać nazwana z własnym wyglądem; druga tura 7.11: wiek i sylwetka (starsze postacie wyglądają na swój wiek, wolno zaciągnąć więcej modeli), wyższe limity wywołań dla postaci | Wdrożony; resztka w ADR-0132 (limit pamięci w MiB E13, tłum T1–T7); czeka na ocenę lżejszych tekstur na telefonie przez użytkownika |
+-| [0079](0079-urzadzenie-docelowe-i-apk.md) | Urządzenie docelowe, progi wydajności i APK (decyzje użytkownika 12.11): telefon klasy Xiaomi 15T Pro jako odniesienie dla jakości High; progi docelowe: wierzchołki miasta do 3 mln (30.12), wywołania i aktywne siatki scen +40%, `phone-low` bez zmian; gra jako APK z WebView (Capacitor) budowany w CI przy tagu wydania; pomiar na telefonie w etapie 3; 3 etapy | Przyjęty (12.11); pomiary na telefonie zrobione, zostają E3c–E3f, limit klatek po zejściu do 33 ms |
++| [0079](0079-urzadzenie-docelowe-i-apk.md) | Urządzenie docelowe, progi wydajności i APK (decyzje użytkownika 12.11): telefon klasy Xiaomi 15T Pro jako odniesienie dla jakości High; progi docelowe: wierzchołki miasta do 3 mln (30.12), wywołania i aktywne siatki scen +40%, `phone-low` bez zmian; gra jako APK z WebView (Capacitor) budowany w CI przy tagu wydania; pomiar na telefonie w etapie 3; 3 etapy | Przyjęty (12.11); siedem pomiarów na telefonie zrobionych, zostają E3c–E3h: brakujące pomiary, co ujmujemy z nowego wyglądu, limit klatek po zejściu do 33 ms, APK po kluczu podpisu |
+ | [0084](0084-woda-na-ulicach.md) | Woda na ulicach (prośba użytkownika 15.11): maska wody pieczona z geometrii (rynsztok przy krawężniku, dołki NMT, koleiny, spoiny bruku) zamiast szumu; trzy strefy sucho / mokro / stojąca woda; odbicia według jakości (low: szyby i smugi liczone w gruncie, medium i high: własny marsz po ekranie, z ADR-0143 P1c); kręgi deszczu, rozbryzgi, wysychanie; 4 PR-y | Przyjęty (15.11); etap 2 zastąpiło ADR-0143 P1c, zostają 3a i 3b |
+ | [0086](0086-ubrania-jako-assety.md) | Ubrania jako osobne assety na postaciach VRoid (G-870, prośba użytkownika 15.11): źródła CC0/CC-BY i VRoid Studio, BOOTH wykluczony; docelowo osobne skinned meshe na szkielecie `J_Bip_*`, powłoki z ubrania modelu dla drobnych rzeczy; od 22.12 także lamówka rzadkości z ADR-0073 | Przyjęty (15.11); zostają U3–U5, a U1, U2 i U6 robi ADR-0132 (E10, E11) |
+ | [0087](0087-generator-placow-budowy.md) | Deterministyczny generator placów budowy w wersji cyberpunk (prośba użytkownika 15.11): płot z holoreklamami i LED, strefy z wykopem i wodą, dźwig z dronem, rusztowanie z banerem, kontenery, drukarka 3D, robot-koparka, tablica i18n; generator w `tools/osm-import`, kit w engine, 3 etapy | Przyjęty (15.11); został etap 3 |
+ | [0089](0089-ai-walki-i-krzywa-trudnosci.md) | AI walki i krzywa trudności (audyt 17.11, G-909, G-917): warianty A (pasmo broni i liczby), B (A plus utrzymanie pasma, ruch boczny, przerwy, żetony ataku, pole trudności `npcPressure`, zachowania według typu i stopnia w paśmie) i C (B plus punkty osłon i flankowanie); wybrany B (17.11), C później od W-3; liczby w paśmie płaskie (ADR-0059); stan manewru w zapisie z migracją; pozostałe pytania przy etapach | Przyjęty (17.11); 1–7a w main, 8a teraz, 8b, 8c, 7b i 7c po grze użytkownika w W-3 |
+ | [0094](0094-rozstawienie-mebli-ulicznych.md) | Rozstawienie mebli ulicznych (prośba użytkownika 20.11): strefy chodnika (NACTO), strefy wolne przed wejściami i pomnikami, kotwice (ogródek przy lokalu, potykacz przy drzwiach, tabliczka na początku ulicy na ścianie narożnika, Koziołek plecami do muru, pomnik frontem do otwartej przestrzeni, Sztukmistrz na linie nad Grodzką), kolejność deterministyczna, nowe rodzaje skanu; pięć etapów | Przyjęty (20.11); został etap 4b |
+-| [0099](0099-wyposazenie-wnetrz-generator.md) | Wyposażenie wnętrz z katalogu i generatora (propozycja użytkownika 22.11): katalog potrzeb ze wszystkich kart rodzinami modeli, kotwice z geometrii symulacji (ściany, blaty, drzwi, przejścia), strefy wolne, stała kolejność z kluczem `fnv`, budżet trójkątów i gęstości według frakcji, kontrola testami i skanem; sześć etapów; od 22.12 także reszta ADR-0098 | Przyjęty (22.11); zostają W1–W8 |
+-| [0101](0101-sprzedawcy-rozmowy.md) | Sprzedawcy Alchemii jako postacie z luźną rozmową (polecenie użytkownika 23.11, zmienia figury sprzedawców z ADR-0093): 44 sprzedawców w otwartych sklepach galerii i frontu i przy ladach food hallu, 16 scenariuszy ink według branży i kuchni z głosem przydzielonym skrótem id sklepu, powitanie według pory dnia i dla stałego klienta, trzy tematy, rozmowa tylko z wnętrza sklepu; z daleka figura tłumu, pełna postać w promieniu 6 m na tym samym piętrze; etap 2: kioski i stragany deptaku i placu | Przyjęty (23.11); zostają 2a–2e |
++| [0099](0099-wyposazenie-wnetrz-generator.md) | Wyposażenie wnętrz z katalogu i generatora (propozycja użytkownika 22.11): katalog potrzeb ze wszystkich kart rodzinami modeli, kotwice z geometrii symulacji (ściany, blaty, drzwi, przejścia), strefy wolne, stała kolejność z kluczem `fnv`, budżet trójkątów i gęstości według frakcji, kontrola testami i skanem; sześć etapów; od 22.12 także reszta ADR-0098 | Przyjęty (22.11); zostają W1–W10, w tym pokoje ze śladami gracza i kapsuła Seki |
++| [0101](0101-sprzedawcy-rozmowy.md) | Sprzedawcy Alchemii jako postacie z luźną rozmową (polecenie użytkownika 23.11, zmienia figury sprzedawców z ADR-0093): 44 sprzedawców w otwartych sklepach galerii i frontu i przy ladach food hallu, 16 scenariuszy ink według branży i kuchni z głosem przydzielonym skrótem id sklepu, powitanie według pory dnia i dla stałego klienta, trzy tematy, rozmowa tylko z wnętrza sklepu; z daleka figura tłumu, pełna postać w promieniu 6 m na tym samym piętrze; etap 2: kioski i stragany deptaku i placu | Przyjęty (23.11); zostają 2a–2d, wygląd według branży robi ADR-0132 (T5) |
+ | [0104](0104-grunt-ulic-z-grafu-sieci.md) | Grunt ulic z grafu sieci (decyzja użytkownika 26.11): jezdnia jako suma wstęg odcinków z narożnikami z domknięcia morfologicznego w węzłach, chodnik jako odsunięcie jezdni minus jezdnia, zebry przycięte do jezdni; zastępuje `cutSidewalk`, `kerbFills`, `roundJoints` ulic i dopasowanie zebr; przełączanie dzielnica po dzielnicy (`STREET_GRAPH_DISTRICTS`), skan jako wyrocznia; kontynuacja ADR-0080 PR 7; od 22.12 także reszta ADR-0078 i ADR-0080 | Przyjęty (26.11); zostają Stare Miasto (E4), E5, E6 i S1 |
+-| [0106](0106-nawigacja-gps.md) | Nawigacja GPS (lista P1 z audytu luk, decyzja użytkownika 28.11): własny znacznik gracza na mapie miasta i trasa pieszo A\* po siatce 2 m z powierzchni mapy (chodniki tańsze od jezdni, budynki, woda, mury i duże bryły gry blokują), wygładzona po linii widzenia; cel: znacznik, potem postać z kroku zadania, potem obszar kontraktu; linia na minimapie i mapie z odległością; pięć etapów | Przyjęty (28.11); zostają E3, E5 i E6 |
+-| [0107](0107-pad-w-menu-i-dialogu.md) | Pad w menu i dialogu (lista P1 z audytu luk, decyzja użytkownika 28.11): klawisze menu z pada w engine (A, B, bumpery, Start, krzyżak i gałka z powtarzaniem), adapter w app na klawisze, które UI już obsługuje, nawigacja kierunkowa fokusu po ekranach menu, zakładki ekranu postaci na bumperach; cztery etapy | Przyjęty (28.11); został etap 4 |
++| [0106](0106-nawigacja-gps.md) | Nawigacja GPS (lista P1 z audytu luk, decyzja użytkownika 28.11): własny znacznik gracza na mapie miasta i trasa pieszo A\* po siatce 2 m z powierzchni mapy (chodniki tańsze od jezdni, budynki, woda, mury i duże bryły gry blokują), wygładzona po linii widzenia; cel: znacznik, potem postać z kroku zadania, potem obszar kontraktu; linia na minimapie i mapie z odległością; pięć etapów | Przyjęty (28.11); zostają E3, E5a–E5c, E6a, E6b i E7 (cicha trasa) |
++| [0107](0107-pad-w-menu-i-dialogu.md) | Pad w menu i dialogu (lista P1 z audytu luk, decyzja użytkownika 28.11): klawisze menu z pada w engine (A, B, bumpery, Start, krzyżak i gałka z powtarzaniem), adapter w app na klawisze, które UI już obsługuje, nawigacja kierunkowa fokusu po ekranach menu, zakładki ekranu postaci na bumperach; cztery etapy | Przyjęty (28.11); zostają E4a–E4c, E4e i E4f |
+ | [0110](0110-starcia-zlecen.md) | Starcia zleceń (decyzje użytkownika 29.11, G-1014; wzorce: AI Director z Left 4 Dead, wiele podejść w immersive sim, zapowiedź zagrożenia): ekipa poza wzrokiem gracza i 25 m od zleceniodawcy, rajd obrony Oyajiego po dojściu gracza z 15 s na pozycję, zasadzka po zleceniu nie zaalarmowana i do ominięcia, w każdym miejscu droga cicha w kucki i front głośny; testy w CI z bazą, poprawki od zleceń Hany | Przyjęty (29.11); zostają 3b1–3d |
+ | [0111](0111-plac-centrum-kultury.md) | Plac przed Centrum Kultury (decyzje użytkownika 29.11; wzorce: smart objects z The Sims, scenario points z GTA V, dźwięk ze źródła): karta lokacji z przeglądem kuratora, nowe czynności statystów (muzyka, cyrk, mural, taniec, widz), program według pory dnia z zegara gry, datek dla artysty i bilet na seans | Przyjęty (29.11); zostają 3b–3f |
+ | [0114](0114-skalowanie-mapy-na-caly-lublin.md) | Skalowanie mapy na cały Lublin (kierunek przyjęty 4.12, decyzja użytkownika; wzorce: Unreal World Partition, Unity Addressables, kafle z/x/y OSM, przyrostowa budowa adresowana treścią jak Bazel): treść miasta w kaflach ładowanych na żądanie poza paczką JS, id i zapis per kafel, dane wejściowe poza gitem, skan i testy tylko na zmienionych kaflach, pilot jednej dzielnicy | Przyjęty (4.12); rozrost wstrzymany, teraz treść czterech dzielnic |
+ | [0116](0116-hovercar-tessen-radiowoz.md) | Hovercar Tessenu jako lewitujący radiowóz z pościgiem (decyzja użytkownika 4.12; wzorce: raycast vehicle z repulsorem zamiast koła, regulator zawisu PD z kompensacją ciężaru z PodRcr, tarcie anizotropowe zamiast Pacejki, Steering Behaviors Reynoldsa, PIT, poziomy poszukiwania GTA i CP2077): Merc Hovercar jako bryła `tessen-hover` 4,6 m, `HoverSpec` obok `VehicleSpec`, `DriveInput` bez zmian, patrol po pasach, wezwania, pościg jako dopisek do ADR-0029 (heat 1–3, blokada, PIT), przejęcie z karą u Tessen, zapis v55 i v56; prototyp: krok zawisu ok. 4 razy tańszy od auta; 9 pytań do użytkownika przyjętych z rekomendacjami | Przyjęty (4.12); 1–8d2 i H4 w main, zostają 6i–6p i G-1894 (przed ADR-0139) |
+-| [0121](0121-kontekst-agentow-i-sesji.md) | Kontekst agentów i głównej sesji (prośba użytkownika 12.12 „przygotuj ADR z pomiarem”; wzorzec: Interpretable Context Methodology, Van Clief i McDermott, arXiv:2603.16021, forma System map; pokrewny ARCHITECTURE.md Kladova): pomiar 189 agentów i głównej sesji z 9–12.12 (3018 mln tokenów; czytane przed pierwszą pracą 23–33% tokenów agenta, rejestry poniżej 1%, CLAUDE.md dwóch repozytoriów 6,2%, podstawa po kompakcji 52% głównej sesji); propozycje: kontrakty wejść „Wczytaj” i „Nie wczytuj” z budżetem startu w definicjach agentów, sonda kontekstu `tools/kontekst`, pilot kart System map dla ADR-0120, CLAUDE.md jako plik wejścia do 4 KB, generowany indeks rejestrów `rej.py index`; bez AGENTS.md, folderów etapów i jednego agenta | Reguła; zostają E6–E10 |
++| [0121](0121-kontekst-agentow-i-sesji.md) | Kontekst agentów i głównej sesji (prośba użytkownika 12.12 „przygotuj ADR z pomiarem”; wzorzec: Interpretable Context Methodology, Van Clief i McDermott, arXiv:2603.16021, forma System map; pokrewny ARCHITECTURE.md Kladova): pomiar 189 agentów i głównej sesji z 9–12.12 (3018 mln tokenów; czytane przed pierwszą pracą 23–33% tokenów agenta, rejestry poniżej 1%, CLAUDE.md dwóch repozytoriów 6,2%, podstawa po kompakcji 52% głównej sesji); propozycje: kontrakty wejść „Wczytaj” i „Nie wczytuj” z budżetem startu w definicjach agentów, sonda kontekstu `tools/kontekst`, pilot kart System map dla ADR-0120, CLAUDE.md jako plik wejścia do 4 KB, generowany indeks rejestrów `rej.py index`; bez AGENTS.md, folderów etapów i jednego agenta | Reguła; zostają E6–E11, najpierw E11 (decyzje w sekcji „Teraz”) |
+ | [0131](0131-przezroczyste-szyby-samochodow.md) | Przezroczyste szyby samochodów (prośba użytkownika 18.12; wzorce: szkło w przebiegu forward po bryłach nieprzezroczystych, Fresnel Schlicka, dyskretny LOD z uproszczeniem materiału): szkło we wszystkich pojazdach naraz (podsiatka w zbliżeniach, przód 25%, tył 65%, jadące 85% do etapu kierowców), kabina Kozła GT i zbliżenia hovercara i trolejbusu przed szkłem, sonda `throughGlass`, pełny tusz; telefon Low do potwierdzenia | Przyjęty (18.12); zostają 5a (można zaczynać) i 5b (po podziale renderera H6) |
+ | [0132](0132-generator-postaci-z-szesciu-widokow.md) | Generator postaci i NPC w Blenderze (polecenie użytkownika 19.12, przepisany 22.12 po próbach): cel to rozpoznawalni ludzie Lublina, najpierw 8 nazwanych; styl w kierunku „Ghost in the Shell”, widoczne modyfikacje ciała i cztery poziomy zamożności wszczepu (użytkownik 22.12); procent zgodności sześciu widoków jest pomocniczy (0 z 10 wad w teście, oko agenta 10 z 10), bramki to liczby, ślepa ocena niezależnego agenta parami i użytkownik na zrzutach z gry; głowa rzeźbiona od zera przed ciałem, podgląd w rendererze gry, reguła stopu z zamiennikami; pierwszy Mori, druga Seki, trzeci Kaito | Przyjęty (19.12), przepisany 22.12; E1–E4, E6 i E7 w main (Mori w grze od 29.12), trwa E8s (Seki, runda 6), zostają E5, E8a–E13, partie K0–K15 i tłum T1–T7 |
+ | [0133](0133-ruch-wedlug-prawa-drogowego.md) | Ruch uliczny według polskiego prawa drogowego (polecenie użytkownika 19.12; wzorce: model podążania Gippsa z czasem reakcji, parametry s0 i T z IDM, logika węzłów SUMO z pierwszeństwem z klasy drogi, prawą ręką i suwakiem, Type Object): PoRD i rozporządzenie o znakach jako źródło reguł kierowców z odsyłaczem do artykułu w kodzie, wyciąg i tabela zgodności w `docs/prawo-drogowe.md`, odstęp z prędkości i czasu reakcji, kolejność pierwszeństwa z remisem ze stałej kolejności (klasa G-1458), profile kierowców cywil, Tessen, gang (G-1531), jawna tabela odstępstw; etapy P1–P7, światła razem z pierwszeństwem (22.12), dziewięć pytań rozstrzygniętych według rekomendacji | Przyjęty (19.12); P1–P2b2 i H5 w main, zostają P2b3 i P3a–P7 |
+-| [0135](0135-golem-xiv-system-quickhackow.md) | Golem v.XIV, system quickhacków (decyzje użytkownika, szczegóły w ADR-ze i w `docs/decyzje.md`) | Przyjęty (22.12); jeszcze nic w kodzie |
++| [0135](0135-golem-xiv-system-quickhackow.md) | Golem v.XIV, system quickhacków (decyzje użytkownika, szczegóły w ADR-ze i w `docs/decyzje.md`) | Przyjęty (22.12), zostają etapy 1 i 2; jeszcze nic w kodzie |
+ | [0136](0136-auta-potracaja-seki.md) | Auta z kierowcą potrącają Seki, gdy idzie pieszo (decyzja użytkownika 22.12; wzorce: zapowiedź i karencja po ciosie, stopnie reakcji na trafienie, krzywa Tefta z ADR-0118, stan nadrzędny, przełącznik funkcji): poniżej 18 km/h auto staje na niej, do 30 km/h potknięcie, dalej rzut; stałe obrażenia z pancerzem i trudnością, limit 80% zdrowia, karencja po wysiadaniu, spłoszone auta stają przed nią, poziomy obraz; budowa po H3, pomiar etapu 0 zrobiony, bramki spełnione | Przyjęty (22.12); etapy 0–4b w main, zostają 5–15 |
+-| [0137](0137-golem-zna-jutro.md) | Golem zna jutro (wyróżnik 1): prognoza pogody w oknie czekania z wpływem na wzrok i słuch strażników; odczyt tej samej funkcji pogody z późniejszym zegarem | Przyjęty (22.12); E1 w main (24.12), E2 po ADR-0135 E1 |
++| [0137](0137-golem-zna-jutro.md) | Golem zna jutro (wyróżnik 1): prognoza pogody w oknie czekania z wpływem na wzrok i słuch strażników; odczyt tej samej funkcji pogody z późniejszym zegarem | Przyjęty (22.12); E1 w main (24.12), E2 razem z ADR-0135 etapem 1, E3 po zgodzie użytkownika |
+ | [0138](0138-wspomnienie-swiadka.md) | Wspomnienie świadka (wyróżnik 2): 1–3 nieruchome kadry czynu gracza z oczu dzwoniącego świadka, w telefonie; tylko w pamięci strony | Przyjęty (22.12); jeszcze nic w kodzie, E1 można zaczynać, wersja ruchoma po ocenie użytkownika |
+ | [0139](0139-przepisowa-ucieczka.md) | Przepisowa ucieczka (wyróżnik 5): jazda zgodna z przepisami spowalnia rozpoznanie w czasie poszukiwania, znak przy prędkościomierzu | Przyjęty (22.12); jeszcze nic w kodzie, po ADR-0116 6i, 6k i G-1894 |
+-| [0140](0140-smak-nie-klamie.md) | Smak nie kłamie (wyróżnik 3): cebularz i sprzedawczyni przy wózku na deptaku, wspomnienie, którego Kagami nie nagrało | Przyjęty (22.12), szkic scen zatwierdzony; jeszcze nic w kodzie |
+-| [0141](0141-nocny-trybunal.md) | Nocny Trybunał (wyróżnik 4): sąd w maskach na Rynku i uraza gangu zmieniana z rozmowy | Przyjęty (22.12), szkic scen zatwierdzony; jeszcze nic w kodzie |
++| [0140](0140-smak-nie-klamie.md) | Smak nie kłamie (wyróżnik 3): cebularz i sprzedawczyni przy wózku na deptaku, wspomnienie, którego Kagami nie nagrało | Przyjęty (22.12), szkic scen zatwierdzony, zostają E1 i E2; jeszcze nic w kodzie; tytuł muralu z Bronką czeka na odpowiedź użytkownika |
++| [0141](0141-nocny-trybunal.md) | Nocny Trybunał (wyróżnik 4): sąd w maskach na Rynku i uraza gangu zmieniana z rozmowy, widoczna na ekranie | Przyjęty (22.12), szkic scen zatwierdzony, zostają E1–E5; jeszcze nic w kodzie |
+ | [0142](0142-cieniowanie-arkuszowe-postaci.md) | Cieniowanie arkuszowe wszystkich postaci: poprawne kolory tekstur, twarde progi i kolor cienia według materiału | Przyjęty (22.12); samego cieniowania jeszcze nic w kodzie, C0 i C1 można robić; włączenie po ocenie co najmniej 7/10, stary wygląd pod przełącznikiem |
+ | [0143](0143-pelna-moc-kierunek-obrazu-miasta.md) | „Pełna moc”: kierunek obrazu miasta (kreska o zmiennej grubości, pokoje za oknami, wieże we mgle, elewacje 2077; dalej karp, patronka, światło neonów) | Do wdrożenia (22.12); za przełącznikiem w main: P1, P1b–P1d, P3a-1 do P3a-3 i P4; dalej ocena fragmentu od kliniki do Neon Koi i P2, potem Brama Krakowska i reszta miasta (P3b–P3h) |
+ | [0144](0144-arena-mechanik.md) | Arena mechanik (decyzja użytkownika 26.12; wzorce: sala prób w grach, Humble Object): osobna strona tej samej gry z małym placem i powtarzalnymi sytuacjami do pracy nad ruchem; wspólne części gry i areny pilnowane testem wywołań `RenderPort`; ostateczna ocena zawsze z pełnej gry | Wdrożony (27.12); kroki 1–3 w main |

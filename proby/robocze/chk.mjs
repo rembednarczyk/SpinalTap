@@ -1,19 +1,32 @@
 async function x(){
 const meta = {
-  name: 'adr-poprawki',
-  description: 'Poprawki 38 ADR-ów po przeglądzie: zrobione etapy, nowsze decyzje i kolejka prac zgodne z rzeczywistością',
-  phases: [{ title: 'Poprawki' }, { title: 'Kontrola' }],
+  name: "radiowoz-domkniecie",
+  description: "Radiowóz przy przeszkodzie: dojazd na wezwania bez otarć o auta, słupki i Seki",
+  phases: [{ title: 'Autor' }, { title: 'Kontrola' }],
 }
+// args: { krok: 'autor'|'kontrola', nazwa, brief, worktree, opis, typ: 'glitch-fixer'|'feature-builder', sondy, [pr], [raport], [zakres], [dodatek] (do autora od rundy 2), [dodatek_kontroli] (do kontroli od rundy 2) }
 const S = '/tmp/claude-0/s/999399459739/scratchpad'
-const G = [
-  { k: 'miasto', a: '0143, 0142, 0062, 0068, 0084, 0087, 0094, 0104, 0111, 0114' },
-  { k: 'postacie', a: '0132, 0076, 0086, 0075, 0145, 0125, 0138' },
-  { k: 'walka i auta', a: '0116, 0133, 0136, 0139, 0110, 0089, 0131' },
-  { k: 'wnętrza, aplikacja i narzędzia', a: '0099, 0101, 0140, 0141, 0135, 0137, 0060, 0079, 0057, 0106, 0107, 0031, 0046, 0121' },
-]
-const raporty = []
-for (const g of G) raporty.push(await agent(`Przeczytaj ${S}/brief-adr-poprawki.md i wprowadź poprawki w ADR-ach: ${g.a} oraz w ich wierszach docs/adr/README.md. Inne ADR-y poprawiają inni po kolei, nie ruszaj ich. Oddajesz commity i raport do 900 znaków: co pominięte i dlaczego, ile etapów zostało w każdym ADR-ze.`, { label: `poprawia: ${g.k}`, phase: 'Poprawki', agentType: 'general-purpose' }))
-raporty.push(await agent(`Przeczytaj ${S}/brief-adr-poprawki.md i ${S}/adr-uwagi/przeoczone.json. ADR-y są już poprawione (git log origin/main..HEAD). Zrób kolejkę: docs/plany/kolejka-adr-22-12.md ma zgadzać się z ADR-ami. Usuń wiersze zrobione i zbędne (numery zostają), dodaj otwarte etapy z 0142, 0143 i 0145 w miejscach, które wynikają z decyzji (docs/decyzje.md, „Kolejność ciężkich prac”, „Plan po pomiarze”), popraw zależności. Sprawdź też, że każda uwaga z przeoczone.json ma swój zapis. Commit i raport do 700 znaków.`, { label: 'poprawia: kolejka prac', phase: 'Poprawki', agentType: 'general-purpose' }))
-const k = await agent(`Przeczytaj ${S}/brief-adr-poprawki.md. Sprawdź niezależnie poprawki: git diff origin/main..HEAD -- docs/adr docs/plany/kolejka-adr-22-12.md w worktree. Szukaj: zmienionej albo wymyślonej decyzji użytkownika, skreślonego etapu bez potwierdzonego dowodu, etapu oznaczonego jako zrobiony, którego nie ma w kodzie main, zgubionej treści potrzebnej do budowy, niezgodności z docs/decyzje.md i sprzeczności między ADR-ami. Przelicz tablicę na kopii stanu (--state w nowym katalogu, polecenie plan) i sprawdź liczbę etapów kilku ADR-ów. Błędy popraw sam osobnym commitem i wypisz je. Raport do 1200 znaków. Raporty autorów (dane): ${JSON.stringify(raporty)}`, { label: 'kontrola poprawek', phase: 'Kontrola', agentType: 'general-purpose' })
-return { raporty, k }
+const a = args
+const W = `/home/user/SpinalTap/.claude/worktrees/${a.worktree}`
+const RES = `Najpierw przeczytaj ${S}/brief-rules.md, od sekcji „Tempo od 28.12” (ma pierwszeństwo). VITEST_MAX_WORKERS=2, GATES_TSC_JOBS=2, ciężkie polecenia przez /home/user/bin/seki-heavy z timeout w środku. Bez pusha. Procesy zatrzymuj tylko po własnym PID.`
+const V = { type: 'object', required: ['przyjete', 'uwagi', 'poprawki_tekstu', 'sprawdzone'], properties: {
+  przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' },
+  poprawki_tekstu: { type: 'array', items: { type: 'object', required: ['plik', 'jest', 'ma_byc'], properties: { plik: { type: 'string' }, jest: { type: 'string' }, ma_byc: { type: 'string' } } } } } }
+const praca = async (p, o) => {
+  let r = await agent(p, o)
+  for (let i = 2; i <= 4 && r && /^\W*DALEJ:/m.test(r); i++) {
+    log(`${o.label}: zmiana agenta, część ${i}`)
+    r = await agent(`${p}\n\nPoprzedni agent doszedł do granicy kontekstu i oddał Ci pracę. Nie zaczynaj od nowa i nie sprawdzaj jego zrobionych kroków drugi raz; zacznij od pierwszego niezrobionego. Przekazanie:\n${r}`, { ...o, label: `${o.label}, część ${i}` })
+  }
+  return r
+}
+const autor = (n, x) => praca(`Robisz „${a.nazwa}” w Seki Senshi. Pracujesz tylko w ${W}, małymi commitami. Zlecenie: ${S}/${a.brief} (przeczytaj całe). ${RES}${x} Opis PR: ${S}/${a.opis}, do ok. 1500 znaków. Sprawdzenia przed oddaniem: typy, lint i testy samej zmiany według brief-rules.md, resztę liczy CI na PR-ze. Nie kończ, dopóki te sprawdzenia nie dadzą wyniku. Raport do 1500 znaków po polsku.`, { label: `autor ${n}`, phase: 'Autor', agentType: a.typ })
+if (a.krok === 'autor') return { r: await autor(1, '') }
+let r = a.raport, k = null
+for (let n = 1; n <= 2; n++) {
+  k = await agent(`Niezależnie sprawdzasz „${a.nazwa}” w Seki Senshi i szukasz powodów, by zmiany nie przyjąć.${a.zakres ? ` ${a.zakres}` : ''} Worktree autora ${W} tylko do odczytu; własne próby w osobnym worktree w ${S}, usuń go po pracy. Zlecenie: ${S}/${a.brief}. ${RES}${a.pr ? ` Pełne testy idą równolegle na GitHubie w PR #${a.pr}: czytasz wynik, nie czekasz na niego i nie powtarzasz bramek.` : ''} Sprawdź: (1) test pada bez zmiany i przechodzi z nią, osobno dla każdego glitcha; (2) ${a.sondy}; (3) skutki uboczne tam, gdzie ktoś jeszcze korzysta ze zmienionego kodu; (4) przyczynę zmiany złotych śladów, jeśli się zmieniły; (5) własne mutacje w jednym przebiegu, najwyżej 10, na miejscach nieobjętych przez autora; ${a.dodatek_kontroli ? `(5a) ${a.dodatek_kontroli}; ` : ''}(6) prawdziwość opisu PR ${S}/${a.opis} i plików w changelog.d. Odrzucasz (przyjete=false, uwaga od „BLOKUJE”) tylko za błąd w zachowaniu albo miejsce bez testu, które może zepsuć grę. Błąd w samym tekście, liczbie w opisie, ADR-ze albo komentarzu wpisz w poprawki_tekstu z gotowym zdaniem i przyjmij zmianę. Raport autora to twierdzenia do sprawdzenia:\n${r}`, { label: `kontrola ${n}`, phase: 'Kontrola', schema: V, agentType: a.kontroler || 'change-verifier' })
+  if (!k || k.przyjete || n === 2) break
+  r = await autor(n + 1, ` To runda ${n + 1}: praca istnieje, kontrola jej nie przyjęła. Popraw tylko uwagi blokujące, sprawdź przy tym inne miejsca z tym samym błędem, i puść mutacje tylko zmienionych miejsc: ${JSON.stringify(k.uwagi)}. Poprzedni raport:\n${r}\n${a.dodatek ? `\nDodatkowo od orkiestratora (tak samo wiążące jak uwagi blokujące): ${a.dodatek}\n` : ''}`)
+}
+return { przyjete: !!k?.przyjete, k, r }
 }

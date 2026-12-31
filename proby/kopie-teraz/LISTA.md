@@ -1,6 +1,6 @@
-- docs/adr-aktualnosc: fd5aaa821c0a472bcf1899946ffbb57d9de0605f, worktree adr, odtworzenie: git fetch <plik> docs/adr-aktualnosc:docs/adr-aktualnosc
+- docs/adr-aktualnosc: de5507d8b38126ba0722da70cf08539bb20a8969, worktree adr, odtworzenie: git fetch <plik> docs/adr-aktualnosc:docs/adr-aktualnosc
 - fix/dostawcze-bryly: 72bcfa8bab6677789b780310ae039753ec012410, worktree dostawcze, odtworzenie: git fetch <plik> fix/dostawcze-bryly:fix/dostawcze-bryly
-- feat/pelny-ruch-obsady: bd1feac286b815d47bd8411aa0e3faa134b5b5d0, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
+- feat/pelny-ruch-obsady: db032e9ba0b0c80c7179827e40cd046d5a9d67bf, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
 - fix/podesty: dff60b5c19116ef29b0840dacfae7ebc9229e9c9, worktree podesty, odtworzenie: git fetch <plik> fix/podesty:fix/podesty
-- feat/adr0132-e8s-seki: b924523575a32baaa68e1d9bd5a5696aaf73a379, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
+- feat/adr0132-e8s-seki: ea68b5a80ed4a5824ee3b04830dd09c21da80afb, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
 - perf/wzory-scian: fcf1cb18f9fd2bfa64c6839b8523fe73cfa1ea75, worktree wzory, odtworzenie: git fetch <plik> perf/wzory-scian:perf/wzory-scian
