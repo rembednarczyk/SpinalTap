@@ -6446,6 +6446,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
+### G-2307 Przechodzień wciśnięty między nos auta dostawczego a bryłę zatrzymuje je na dobre
+- Ważność: S4 · Zasięg: Krakowskie s 48 i 321, Grodzka d/1 s 86, rzadko
+- Opis: Kontrola #2239: krok w bok blokuje bryła, krok w tył auto (koniec makeWayForVan w van-way.ts). Po naprawie G-2283 zdarza się w 1 z 200 spotkań, na main było 15 z 215. Możliwa naprawa: przechodzień, który chwilę nie rusza z miejsca, idzie do przodu przed auto.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

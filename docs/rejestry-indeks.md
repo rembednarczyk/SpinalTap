@@ -93,7 +93,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (976: ID · ważność · status · pakiet · tytuł)
+## Glitche (977: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1070,6 +1070,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2304 · S4 · zgłoszone · packages/sim · Test zaparkowanych aut (tile-registry-parked) przekracza próg czasu na wolnym r…
 - G-2305 · S3 · zgłoszone · packages/sim · Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
 - G-2306 · S4 · zgłoszone · packages/sim · Przechodnie zastygają przy aucie, które stoi przed Seki
+- G-2307 · S4 · zgłoszone · packages/sim · Przechodzień wciśnięty między nos auta dostawczego a bryłę zatrzymuje je na dob…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
