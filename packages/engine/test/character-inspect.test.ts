@@ -105,9 +105,9 @@ describe("a dressed character's geometry", () => {
     expect(z).toBeGreaterThan(1.5);
 
     // Without the skin under the shoulders of his clothes, 628 triangles (`skin-under.ts`), the 128 of his trousers' belt under the top with the 330 of the skin under it (`cloth-under.ts`), and 701 of his back (`skin-under.ts`).
-    // ... and the 1452 of the legs and the hips under his trousers (`hideSkinOfLegs`, G-2238).
+    // ... and the 1512 of the legs and the hips under his trousers, 60 of them between the thighs (`hideSkinOfLegs`, G-2238).
     const facts = figureFacts(worn);
-    expect(facts).toMatchObject({ masculine: true, springs: false, face: ["blink", "a", "i", "u", "e", "o"], meshes: 14, triangles: 11873 });
+    expect(facts).toMatchObject({ masculine: true, springs: false, face: ["blink", "a", "i", "u", "e", "o"], meshes: 14, triangles: 11813 });
     views.despawn(1, false);
   });
 
