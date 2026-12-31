@@ -3413,8 +3413,8 @@
   {
    "nazwa": "dwie tekstury wzorów",
    "plik": "packages/engine/src/npr/toon-material.ts",
-   "tekst": "(this.patterns ??= paintTexture(this.scene))",
-   "zamiana": "paintTexture(this.scene)",
+   "tekst": "(this.patterns ??= wallTexture(this.scene, this.folder, WALL_FILES.paint))",
+   "zamiana": "wallTexture(this.scene, this.folder, WALL_FILES.paint)",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"
