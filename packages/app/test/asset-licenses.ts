@@ -7,7 +7,7 @@ import { CREDIT_LICENSES, type Credit, LICENSES, NON_COMMERCIAL, SHARE_ALIKE } f
  */
 
 /** A model, texture (also raw bytes, `.bin`), sound or image of the game (the SVGs of the UI are drawn into its code, not shipped in `public`). */
-export const ASSET_FILE = /\.(glb|gltf|vrm|png|jpe?g|ktx2|bin|ogg|mp3|wav|svg)$/i;
+export const ASSET_FILE = /\.(glb|gltf|vrm|png|webp|jpe?g|ktx2|bin|ogg|mp3|wav|svg)$/i;
 
 /** The licence notice next to a changed share-alike file (as the REUSE spec: `city/x.glb.license`). */
 export const noticePath = (file: string): string => `${file}.license`;

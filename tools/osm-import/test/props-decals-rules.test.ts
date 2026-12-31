@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DRAIN_GRATE, HOUSE_PLATE, STICKER_HOSTS, grateLayout, graffitiLayout, hostFaces, plateLayout, stickerLayout } from "../../../packages/core/src/world/decals.ts";
+import { DRAIN_GRATE, GRAFFITI_TABLE, HOUSE_PLATE, STICKER_HOSTS, grateLayout, graffitiLayout, hostFaces, plateLayout, stickerLayout } from "../../../packages/core/src/world/decals.ts";
 import { doorVariant } from "../../../packages/core/src/world/doors.ts";
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
 import type { StreetPropItem } from "../../../packages/core/src/world/city-geo.ts";
@@ -185,7 +185,8 @@ describe("graffiti (ADR-0058 stage 6)", () => {
     for (const i of g) {
       const l = graffitiLayout(i.variant);
       expect(i.y + l.lift).toBeGreaterThanOrEqual(6 + MURAL_LIFT - 1e-6);
-      expect(l.width).toBeGreaterThanOrEqual(2.5);
+      // No smaller than its design is painted.
+      expect(l.width).toBeGreaterThanOrEqual(GRAFFITI_TABLE[l.design]!.from - 1e-6);
     }
     expect(decals(row({ blind: true, from: 6, top: 16, holo: true })).of("graffiti")).toHaveLength(0);
     // A firewall the shader glazes (none is: a party wall has no bays) takes none either.
@@ -194,7 +195,8 @@ describe("graffiti (ADR-0058 stage 6)", () => {
 
   it("paints nothing on a wall too low for a piece over the pavement", () => {
     expect(decals(row({ top: 0.7 })).of("graffiti")).toHaveLength(0);
-    expect(decals(row({ top: 1.2 })).of("graffiti").length).toBeGreaterThan(15);
+    // Room for the smallest designs, never stretched: 0.9 m between the plinth band and the wall's top.
+    expect(decals(row({ top: 1.9 })).of("graffiti").length).toBeGreaterThan(15);
   });
 
   it("keeps out of taller neighbours, the venues' boards, the passages and an open front's lack", () => {

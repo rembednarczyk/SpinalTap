@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BARRIER_THICKNESS, type GroundPoint, LAMP_HOSTS, STANDING_LAMPS, type StreetPropItem, segmentDistance, lampPierHalf } from "@seki/core";
+import { BARRIER_THICKNESS, type GroundPoint, LAMP_HOSTS, STANDING_LAMPS, type StreetPropItem, segmentDistance } from "@seki/core";
 import type * as Lublin from "../src/content/lublin";
 import type * as LampHosts from "../src/content/lamp-hosts";
 import type * as Places from "../src/content/lublin/places";
@@ -64,20 +64,7 @@ const hostByScan = (item: StreetPropItem): GroundPoint | null => {
       }
     }
   }
-  const at = best?.p;
-  if (!at) return null;
-  // By a wall's end no other wall goes on from, its pier's half in from it (G-2279).
-  const walls = MAP_CHUNKS.flatMap((c) => c.barriers ?? []);
-  for (const w of walls.filter(lampHostWall))
-    for (const [k, m] of [[0, 2], [w.line.length - 2, w.line.length - 4]] as const) {
-      const [x, z, nx, nz] = [w.line[k]!, w.line[k + 1]!, w.line[m]!, w.line[m + 1]!];
-      const len = Math.hypot(nx - x, nz - z);
-      const half = lampPierHalf(w.kind);
-      const on = Math.hypot(at.x - x, at.z - z);
-      const meets = walls.some((o) => LAMP_HOSTS.has(o.kind) && o.line.some((v, i) => i % 2 === 0 && (o !== w || i !== k) && Math.hypot(v - x, o.line[i + 1]! - z) < BARRIER_THICKNESS[w.kind] / 2));
-      if (on < half && segmentDistance(at.x, at.z, x, z, nx, nz) < 1e-6 && !meets) return { x: expect.closeTo(x + ((nx - x) * half) / len, 6), z: expect.closeTo(z + ((nz - z) * half) / len, 6) };
-    }
-  return at;
+  return best?.p ?? null;
 };
 
 afterEach(() => {

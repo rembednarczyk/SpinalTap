@@ -6,12 +6,16 @@
  * glass on it at all, the venues' boards on it and whether a holo-ad may hang on it. It reads the
  * renderer's modules: Node loads it through Vite's module runner (`props-build.ts`), the tests directly.
  */
+import { TERRITORIES } from "../../../packages/core/src/world/territories";
+import { TERRITORY_GROUPS } from "../../../packages/sim/src/content/territory-groups";
 import { type FacadeFrame, type Wall, frameWallMeta, metaStorey, plinthBand } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
 import { groundGlass } from "../../../packages/engine/src/renderer/mapcity/door-slots";
+import { MeshSink } from "../../../packages/engine/src/renderer/mesh-sink";
 import { cellKey } from "../../../packages/engine/src/renderer/mapcity/map-index";
 import { PROP_BLOCK } from "../../../packages/engine/src/renderer/mapcity/prop-shapes";
 import { isPoleLamp } from "../../../packages/engine/src/renderer/mapcity/utility-poles";
 import { holoMayHang } from "../../../packages/engine/src/renderer/mapcity/sign-plan";
+import { planWallClutter } from "../../../packages/engine/src/renderer/mapcity/wall-clutter";
 import { MAP_CHUNKS } from "../../../packages/sim/src/content/lublin/sites";
 /** The game's passages with their widths (hand-made and the map's), which the wall decals keep off. */
 export { PASSAGES } from "../../../packages/sim/src/content/lublin/sites";
@@ -53,6 +57,25 @@ const buildingIds = (): Map<string, { id: string; district: string }> => {
   return out;
 };
 
+/** How light a `#rrggbb` paint is, linear 0 to 1. */
+const lightOf = (hex: string): number => {
+  const ch = (at: number): number => (parseInt(hex.slice(at, at + 2), 16) / 255) ** 2.2;
+  return 0.2126 * ch(1) + 0.7152 * ch(3) + 0.0722 * ch(5);
+};
+
+/** What is bolted on a building's walls (`planWallClutter`: pipes, air conditioners, scaffolds), face by face, as stretches of the wall `w` (world y). */
+const boltedOn = (sink: MeshSink, w: Wall): DecalWall["fixtures"] => {
+  const [dx, dz, p] = [(w.b.x - w.a.x) / w.length, (w.b.z - w.a.z) / w.length, sink.positions];
+  const out: { u0: number; u1: number; bottom: number; top: number }[] = [];
+  for (let i = 0; i + 11 < p.length; i += 12) {
+    const at = [0, 3, 6, 9].map((k) => ({ x: p[i + k]! - w.a.x, y: p[i + k + 1]!, z: p[i + k + 2]! - w.a.z }));
+    if (at.some((q) => { const off = q.x * w.nx + q.z * w.nz; const u = q.x * dx + q.z * dz; return off < -0.05 || off > 1.6 || u < -0.3 || u > w.length + 0.3; })) continue;
+    const [us, ys] = [at.map((q) => q.x * dx + q.z * dz), at.map((q) => q.y)];
+    out.push({ u0: Math.min(...us), u1: Math.max(...us), bottom: Math.min(...ys), top: Math.max(...ys) });
+  }
+  return out;
+};
+
 /** Every drawn wall of the buildings among `views` (landmarks marked, lifted parts left out). */
 export const cityDecalWalls = (views: readonly DrawnView[]): DecalWall[] => {
   const ids = buildingIds();
@@ -61,6 +84,8 @@ export const cityDecalWalls = (views: readonly DrawnView[]): DecalWall[] => {
     const f = b.frame;
     const own = ids.get(`${b.at.x.toFixed(2)},${b.at.z.toFixed(2)}`);
     const boards = b.landmark ? [] : framedBoards(b);
+    const bolted = new MeshSink();
+    if (!b.landmark) planWallClutter(bolted, f);
     const building = `${b.at.x.toFixed(1)},${b.at.z.toFixed(1)}`;
     return f.walls.flatMap((w): DecalWall[] => {
       // A wall on the map's edge faces nothing: no decal there (G-556). A blind wall a neighbour covers at
@@ -87,6 +112,8 @@ export const cityDecalWalls = (views: readonly DrawnView[]): DecalWall[] => {
           glassFree: glassFree(f, w),
           ...(ground ? { ground } : {}),
           holo: holoMayHang(f, w),
+          light: { wall: lightOf(f.style.plaster), band: lightOf(f.style.plinth) },
+          fixtures: boltedOn(bolted, w),
           band: plinthBand(f.b),
           passages: (f.b.passages?.length ?? 0) + (f.b.doorways?.length ?? 0) > 0,
           neighbourTop: (x, z) => f.neighbour(x, z, f.b.id),
@@ -129,3 +156,6 @@ export { lublinDoorWalls } from "./door-walls.ts";
 
 /** The decal walls of Lublin as the game draws it. */
 export const lublinDecalWalls = (): DecalWall[] => cityDecalWalls(WORLD_SCENERY);
+
+/** Where the people of Hebi stand (`TERRITORY_GROUPS`), for the gang's marks. */
+export const hebiPlaces = (): { x: number; z: number }[] => TERRITORY_GROUPS.filter((g) => TERRITORIES[g.territory].faction === "hebi").map((g) => ({ x: g.core.x, z: g.core.z }));
