@@ -6405,6 +6405,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: Start gry z ?look=full,elewacje bez jednej pracy dłuższej niż 50 ms z tych plików
 
+### G-2283 Auto dostawcze i pieszy blokują się nawzajem na ulicach pieszych
+- Ważność: S3 · Zasięg: Krakowskie Przedmieście, Grodzka (581; -17) i (607; 12), Przechodnia (331; -154), ławka przy (125; -55), pora dostaw 6-11
+- Opis: Kontrola #2226, tak samo na main: auto i idący przechodzień stoją naprzeciw siebie ponad 40 s (przechodzień 1,4 m z boku auta), a mieszkaniec na stałym miejscu zatrzymuje auto na dobre. W 18 przejazdach (Krakowskie, Jezuicka, Archidiakońska, ziarna 1-6) takich korków jest 6, przed #2226 było 18. Kierunek: przechodzień ustępuje autu po kilku sekundach, a stałe miejsca ludzi omijają linię dostaw.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2284 Auto dostawcze wygląda jak sportowe coupe
+- Ważność: S4 · Zasięg: ulice piesze w porze dostaw 6-11
+- Opis: Widać na zdjęciach z #2226, tak samo przed zmianą. Sprawdzić, skąd dostawa bierze model auta, i dać jej furgon.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2285 Objazd stojącej Seki przez dostawę nie zna mebli ulicy
+- Ważność: S4 · Zasięg: ulice piesze, 7 z 597 sprawdzonych ustawień
+- Opis: Kontrola #2226: gdy Seki stoi na linii auta, objazd liczony na bieżąco może trafić w bryłę (przed zmianą 3 z 612). W próbie w symulacji, 98 ustawień co 25 m, trafień 0, ale auto minęło ją tylko 10 razy. Obok: vanWay w traffic-net.ts bierze pierwszy odcinek ulicy, podłączenie bez testu (mutacja przeżyła, dziś bez skutku).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
