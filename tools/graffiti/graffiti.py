@@ -52,14 +52,21 @@ def rysuj(nazwa):
 
 
 def poukladaj(obrazy):
-    """Każdy wzór w najniższe miejsce, które go zmieści; zwraca miejsca i wysokość atlasu (wielokrotność 256)."""
-    miejsca, dol = {}, np.full(SZER, MARGINES)
-    for n in sorted(obrazy, key=lambda n: (-obrazy[n].shape[0] * obrazy[n].shape[1], n)):
-        h, w = obrazy[n].shape[:2]
-        y, x = min((int(dol[x : x + w + MARGINES].max()), x) for x in range(MARGINES, SZER - w - MARGINES + 1, 2))
-        dol[x : x + w + MARGINES] = y + h + MARGINES
-        miejsca[n] = (x, y, w, h)
-    return miejsca, -(-int(dol.max()) // 256) * 256
+    """Każdy wzór w najniższe wolne miejsce; z 400 kolejności najciaśniejsza. Zwraca miejsca i wysokość (wielokrotność 128)."""
+    nazwy = sorted(obrazy, key=lambda n: (-obrazy[n].shape[0], n))
+    los, najlepsze = np.random.default_rng(1), None
+    for proba_ in range(400):
+        waga = {n: obrazy[n].shape[0] * (1 + 0.6 * los.random() * (proba_ > 0)) for n in nazwy}
+        miejsca, dol = {}, np.full(SZER // 8, MARGINES)
+        for n in sorted(nazwy, key=lambda n: -waga[n]):
+            h, w = obrazy[n].shape[:2]
+            k = -(-(w + MARGINES) // 8)
+            y, x = min((int(dol[x : x + k].max()), x) for x in range(1, SZER // 8 - k + 1))
+            dol[x : x + k] = y + h + MARGINES
+            miejsca[n] = (x * 8, y, w, h)
+        if najlepsze is None or dol.max() < najlepsze[1]:
+            najlepsze = (miejsca, int(dol.max()))
+    return najlepsze[0], -(-najlepsze[1] // 128) * 128
 
 
 def rozlej(im):

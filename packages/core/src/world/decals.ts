@@ -1,4 +1,5 @@
 import type { StreetPropKind } from "./city-geo";
+import { GRAFFITI_TABLE } from "./graffiti-table.generated";
 
 /**
  * Decals of Lublin 2077 (ADR-0058 stage 6): graffiti on walls without glass, house numbers by the
@@ -17,32 +18,51 @@ export const WALL_DECALS: ReadonlySet<StreetPropKind> = new Set(["graffiti", "ho
 
 const dm = (m: number, bits: number): number => Math.max(0, Math.min((1 << bits) - 1, Math.round(m * 10)));
 
-/** A piece of graffiti: one of 8 designs, its size and the height of its bottom over the ground (m, in 0.1 m steps). */
+/**
+ * A piece of graffiti: its design (`GRAFFITI_TABLE`), how wide it is and how high its bottom is over the ground (m, in 0.1 m
+ * steps). Its height is its design's own to its width: a design is never stretched.
+ */
 export interface GraffitiLayout {
   readonly design: number;
   readonly width: number;
-  readonly height: number;
   readonly lift: number;
   /** Painted on the face of the building's plinth band (the renderer's dark stone round its foot), not on the wall behind it. */
   readonly band?: boolean;
+  /** 0 fresh, 1 faded, 2 old: chipped and pale. */
+  readonly age?: number;
+  /** Its colours turned round the wheel, in eighths. */
+  readonly hue?: number;
+  /** In a paint that shines a little by night. */
+  readonly glow?: boolean;
 }
 
-export const GRAFFITI_DESIGNS = 8;
-/** The highest lift a graffiti variant and a plate variant hold (m). */
+export const GRAFFITI_DESIGNS = GRAFFITI_TABLE.length;
+/** The highest lift a graffiti variant and a plate variant hold (m), and the widest graffiti. */
 export const GRAFFITI_MAX_LIFT = 51.1;
 export const PLATE_MAX_LIFT = 6.3;
+export const GRAFFITI_MAX_WIDTH = 12.7;
 
-/** Bits 0-2 the design, 3-8 the width (dm), 9-14 the height (dm), 15-23 the lift (dm), 24 on the plinth band. */
+/** Bits 0-5 the design, 6-12 the width (dm), 15-23 the lift (dm), 24 on the plinth band, 25-26 the age, 27-29 the hue, 30 the glow. */
 export const graffitiVariant = (g: GraffitiLayout): number =>
-  ((g.design & 7) | (dm(g.width, 6) << 3) | (dm(g.height, 6) << 9) | (dm(g.lift, 9) << 15) | (g.band ? 1 << 24 : 0)) >>> 0;
+  ((g.design & 63) | (dm(g.width, 7) << 6) | (dm(g.lift, 9) << 15) | (g.band ? 1 << 24 : 0) | (((g.age ?? 0) & 3) << 25) | (((g.hue ?? 0) & 7) << 27) | (g.glow ? 1 << 30 : 0)) >>> 0;
 
-export const graffitiLayout = (v: number): GraffitiLayout => ({
-  design: v & 7,
-  width: ((v >> 3) & 63) / 10,
-  height: ((v >> 9) & 63) / 10,
-  lift: ((v >> 15) & 511) / 10,
-  ...((v >> 24) & 1 ? { band: true } : {}),
-});
+export const graffitiLayout = (v: number): GraffitiLayout & { readonly height: number } => {
+  const design = v & 63;
+  const width = ((v >> 6) & 127) / 10;
+  return {
+    design,
+    width,
+    height: graffitiHeight(design, width),
+    lift: ((v >> 15) & 511) / 10,
+    age: (v >> 25) & 3,
+    hue: (v >> 27) & 7,
+    ...((v >> 24) & 1 ? { band: true } : {}),
+    ...((v >> 30) & 1 ? { glow: true } : {}),
+  };
+};
+
+/** How high a design is painted at a width (m). */
+export const graffitiHeight = (design: number, width: number): number => width / (GRAFFITI_TABLE[design % GRAFFITI_DESIGNS]?.aspect ?? 1);
 
 /** A house number plate: the size every plate has (m), its number and letter from the map. */
 export const HOUSE_PLATE = { width: 0.36, height: 0.24 } as const;
