@@ -191,7 +191,7 @@ Każdy etap to osobny PR, niezależna ocena obrazu i kodu, wyłączony do czasu 
 | **P3a-2** | dach i fabuła: grzebień, szczyt, własne projekty, low, daleki plan | M | P3a-1 |
 | **P3a-3** | malunek i mrok: bit w shaderze, sieć, sadza, zacieki, migawka | M | P3a-2 i scalone P1 |
 | **P3b** | narzędzie przydziału, reszta wschodniego Krakowskiego, nadbudowy 2077 (`vertical-plan.ts`) w stylu rodzin **jako pierwszy krok, od 9 domów etapu 1** (największa zmiana sylwetki w pomiarze: 16% pikseli z 20 m), zaplecza | M | P3a-3 przyjęte |
-| **P3c** | Stare Miasto: Sieć, Ganek, skromny Wielki porządek i Fala, SAKE i DENKI | M | P3b |
+| **P3c** | Stare Miasto: Sieć, Ganek, skromny Wielki porządek i Fala, SAKE i DENKI | M | P3b i Brama Krakowska (ADR-0143, P3c-brama) |
 | **P3d** | targ i Podzamcze: kamienice, Dom, Hala, Płyta | M | P3b |
 | **P3-grunt** | odchudzenie siatki gruntu o co najmniej 100 tys. wierzchołków, bez zmiany obrazu | M | nic; nie blokuje innych etapów |
 | **P3e** | zachodnie Krakowskie, Plac Litewski, Niecała, Chopina | M | P3b |

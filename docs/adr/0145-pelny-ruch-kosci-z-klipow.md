@@ -30,7 +30,7 @@ Wzorzec: retargeting obrotów względem pozy wyjściowej i dosunięcie dłoni i 
 ## Etapy
 | Etap | Zakres jednego PR-a | Zależy od |
 |---|---|---|
-| 1 (zrobione 29.12, #2211) | Seki | nic |
+| 1 (zrobione 30.12, #2211) | Seki | nic |
 | 2 | reszta obsady, film dla użytkownika przed scaleniem (decyzja 29.12); znika `?ruch=dawny`, testy `full-motion` i `motion-others` przepisane | 1 |
 | 3 | sprawdzenie, czy reguła dłoni nad ziemią (#2190, #2196) jest jeszcze potrzebna (decyzja 29.12), i zdjęcie pięciu wyjątków dłoni Moriego (G-2254); jeśli przyczyna zostanie, prosty łokieć w pliku generatora | 2 |
 | 4 | powrót do poprawek pojedynczych ruchów, które czekały na wynik: G-2054, G-2055, G-2174, G-2179 | 2 |

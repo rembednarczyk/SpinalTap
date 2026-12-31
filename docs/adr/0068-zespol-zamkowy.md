@@ -40,7 +40,7 @@ ADR-0062 ma etap 5 „Zamek z Donżonem i Kaplicą Trójcy”, ale schody, wiadu
 |---|---|---|---|---|
 | Z3a | Kaplica w66258167: nawa z cegły, szczyt zachodni, niższe prezbiterium wielokątne, przypory, portal | M | nic | nowy `landmarks/kaplica.ts`, `recipes.ts`, `recipe-types.ts`, `kit.ts`; część prezbiterium w `corrections.ts` |
 | Z3b | Donżon w450180469: walec z cegły, strzelnice, blanki, nadbudówka i maszt; napis Zamku „Kagami Biotech” | M | Z3a (przypora i strzelnica w zestawie) | nowy `landmarks/donzon.ts`, `recipes.ts`, `i18n/{en,pl}` |
-| Z4a | Balustrady biegów i podestów schodów głównych (x 785..801, z 236..250) | S | scalenie #2218 (podesty i stopnie tych samych schodów, G-849) | `mapcity` (schody), bez zmiany kolizji biegu |
+| Z4a | Balustrady biegów i podestów schodów głównych (x 785..801, z 236..250) | S | nic: podesty i stopnie tych samych schodów są w main od 31.12 (#2218, G-849) | `mapcity` (schody), bez zmiany kolizji biegu |
 | Z4b | Reflektory po właściwej stronie muru (G-206), kandelabry na murkach (G-205), cztery armaty w punktach OSM (n13624909112…115), dziś pominięte w `props-kinds.ts:117` | M | Z4a | `docs/world/lublin-props.todo.json`, `props-gen.ts`, model armaty |
 | Z5 | Arkady i balustrada wiaduktu w232362907 (T-023), mury rampy w154962966 (T-178) | M | nic | `mapcity` (mosty i mury) |
 | Z6 | Warstwa 2077: najpierw szkic jednego własnego pomysłu na zamek (zasady ADR-0143), potem budowa; pomiar gęstości drzew i zamknięcie G-207 | M | Z3b | `landmarks/layer2077.ts`, `drones/` |

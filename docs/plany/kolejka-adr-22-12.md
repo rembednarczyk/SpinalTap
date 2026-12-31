@@ -107,7 +107,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 81 | 6 | 0110 3d | rajd: 15 s także po limicie | S | nic | sim |
 | 82 | 7 | 0068 Z3a | Kaplica Zamkowa | M | nic | engine/ui/tools |
 | 83 | 7 | 0068 Z3b | Donżon | M | Z3a | engine/ui/tools |
-| 84 | 7 | 0068 Z4a | balustrady schodów głównych | S | scalenie #2218 (te same schody) | engine/ui/tools |
+| 84 | 7 | 0068 Z4a | balustrady schodów głównych | S | nic; podesty tych schodów są w main (#2218) | engine/ui/tools |
 | 85 | 7 | 0068 Z4b | reflektory, kandelabry, armaty | M | Z4a | engine/ui/tools |
 | 86 | 7 | 0068 Z5 | wiadukt i mury rampy | M | nic | engine/ui/tools |
 | 87 | 7 | 0068 Z6 | warstwa 2077 | M | Z3b | engine/ui/tools |
@@ -192,7 +192,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 235 | luźne | 0132 E11 | kurtka Hebi własnej roboty, potem reszta z 11 ubrań | M na partię | E10 | engine/ui/tools |
 | 236 | luźne | 0132 E12 | osiem wszczepów z ekwipunku widocznych na Seki | L | E8s, E10, K0 i partie z tymi częściami | engine/ui/tools |
 | 237 | luźne | 0132 T1 | nowy tłum: głowy, ciała, fryzury, stroje, wersje L0–L3 | L | K1 | engine/ui/tools |
-| 238 | luźne | 0132 T2 | nowy tłum za parametrem startu | L | T1 | engine/ui/tools |
+| 238 | luźne | 0132 T2 | nowy tłum za parametrem startu | L | T1; 0031 H11, jeśli korzysta z `CharacterRig` | engine/ui/tools |
 | 239 | luźne | 0132 T3 | pełna biblioteka, zamożność, reguła sąsiedztwa | L | T2 | engine/ui/tools |
 | 240 | luźne | 0132 T4 | cień, rzadsze pozy daleko, usypianie zasłoniętych | M | T2 | engine/ui/tools |
 | 241 | luźne | 0132 T5 | sprzedawcy i nieruchome figury z tej samej biblioteki | M | T3 | engine/ui/tools |

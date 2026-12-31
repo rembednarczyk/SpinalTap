@@ -20,7 +20,7 @@ Status: Przyjęty (22.12). Pomysł i miejsce w kolejce użytkownik przyjął raz
 4. **Obsada:** Sędzia i Pisarz w maskach, Akane, Poborca Hebi. Kim są ludzie w maskach, gra nie mówi.
 5. **Jedna sprawa: Akane przeciw Hebi**, zadanie poboczne `sq_night_court`. Wyrok dotyczy urazy w dzielnicy `targ` (Podzamcze), bo tam Hebi ściągają dług.
 6. **Pieniądze Seki** nie biorą udziału: ink nie pobiera złotych (`docs/decyzje.md:145`).
-7. **Uraza na ekranie** (użytkownik, 23.12): gracz widzi stan gangu w dzielnicy na mapie, przy wejściu i po zmianie. Projekt: `docs/plany/pomysly-23-12/uraza.md` (etapy E1, E4, E5).
+7. **Uraza na ekranie** (użytkownik, 23.12): gracz widzi na ekranie urazę gangu w dzielnicy. Według projektu: na mapie, przy wejściu i po zmianie stanu. Projekt: `docs/plany/pomysly-23-12/uraza.md` (etapy E1, E4, E5).
 
 ## Szkic scen (zatwierdzony przez użytkownika 22.12)
 
