@@ -231,8 +231,9 @@ export const planSteps = (sink: MeshSink, ring: readonly P2[], terrain: HeightAt
     const l = at(u, -w);
     const rr = at(u, w);
     const uv = (p: P2): [number, number] => [p.x, p.z];
-    // A kerb faces down the flight, towards the lower of its two levels.
-    const n = to > from ? { x: -box.ux, y: 0, z: -box.uz } : { x: box.ux, y: 0, z: box.uz };
+    // A kerb up from the ground faces off the flight, whichever way it climbs: turned to it, it was not drawn from outside.
+    const off = Math.sign(u);
+    const n = to > from ? { x: off * box.ux, y: 0, z: off * box.uz } : { x: box.ux, y: 0, z: box.uz };
     quadUv(sink, [{ x: l.x, y: from, z: l.z }, { x: rr.x, y: from, z: rr.z }, { x: rr.x, y: to, z: rr.z }, { x: l.x, y: to, z: l.z }], n, RISER, [uv(l), uv(rr), uv(rr), uv(l)]);
     // Across a slope a path keeps by an end (`fill`, step-bands.ts) the ground falls under the axis's: closed down to it as a side is (G-2278).
     const falls = [l, rr].map((p) => from - h(p.x, p.z)).map((d) => (d > CHEEK_SINK && d < KERB_FALL ? d + CHEEK_SINK : 0)) as [number, number];
