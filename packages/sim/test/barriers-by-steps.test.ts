@@ -54,6 +54,14 @@ describe("a barrier along a flight of steps cut into its terrace (G-2278)", () =
     expect(barrierPieces("wall", 2, at, end, "plain", () => false, () => 30).map((p) => p.y)).toEqual([30, 28]);
     const kept = (t?: () => number) => barrierPieces("retaining-wall", 2, at, (_, z) => (z > 50 ? 9 : 8), "plain", () => true, t);
     expect(kept(() => 12)).toEqual(kept());
+    // Its sides level, no step between them: still its own ground's.
+    const level = (t?: () => number) => barrierPieces("retaining-wall", 2, at, () => 9, "plain", () => true, t);
+    expect(level(() => 12)).toEqual(level());
+    // The terrace falls along the line, and a shallow cut: the top 2 m over the terrace at the piece's middle.
+    const falls = (x: number) => 40 - 0.1 * x;
+    for (const p of barrierPieces("wall", 2, at, (x) => falls(x) - 1, "plain", () => false, falls)) expect(p.y + barrierLayout(p.variant).height).toBeGreaterThanOrEqual(falls(p.x - 2) + 2 - 1e-6);
+    for (const p of barrierPieces("wall", 2, at, (x) => falls(x) - 0.3, "plain", () => false, falls)) expect(p.y + barrierLayout(p.variant).height).toBeCloseTo(falls(p.x) + 2, 1);
+    for (const p of barrierPieces("gate", 2, at, (x) => falls(x) - 0.3, "plain", () => false, falls)) expect(p.y).toBeCloseTo(falls(p.x) - 0.3, 2);
   });
 
   it("reads the terrace over the zigzag from the ground before the cut, and as the ground is off every flight", () => {
