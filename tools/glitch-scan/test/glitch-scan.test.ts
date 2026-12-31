@@ -1591,8 +1591,9 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   /** A band of map steps the renderer draws nothing on, too short or too narrow for a flight: a hole in the steps (G-213). */
   "steps-band-hidden": () => stepsHidden(MAP_CHUNKS.flatMap((c) => c.ground.filter((g) => g.surface === "steps").map((g) => worldOutline({ x: 0, z: 0, outline: g.outline })))),
   /**
-   * A band of map steps the ground lies over on more than 2% of its treads (G-2278). In the base, a bend of w888479969,
-   * where two flights' 3 m widths overlap: the cells between them reach 7 cm into the lower one.
+   * A band of map steps the ground lies over on more than 2% of its treads (G-2278). In the base, the inner side of
+   * w294098693's bend at (738; 143), 6% of a strip up to 0.24 m deep: the ground goes from one flight to the next there with
+   * no step. And the strip at (-199; 227), 3% up to 0.12 m.
    */
   "steps-under-ground": () => stepsUnderGround(GROUNDED_FLIGHTS(), groundY),
   /** A wide flight whose strips stand over 1 cm apart along a joint of theirs (G-2277). */
