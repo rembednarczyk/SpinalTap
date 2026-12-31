@@ -1,8 +1,8 @@
 import { leafAlpha } from "../../npr/leaf-light";
 import type { MeshSink, Rgba, Vec } from "../mesh-sink";
-import { norm, paint, v3 } from "./prop-kit";
+import { blob, norm, paint, tube, v3 } from "./prop-kit";
 import { face, vertex } from "./sink-ops";
-import { CLUSTER, type LeafDensity, fit, hash, leaf, shade } from "./tree-plan";
+import { CLUSTER, FAR_LEAVES, type LeafDensity, fit, hash, leaf, shade } from "./tree-plan";
 import { TREE_SHAPES } from "./flora-shapes.generated";
 
 /*
@@ -90,5 +90,44 @@ export const grownTree = (sink: MeshSink, species: number, which: number, h: num
   const start = sink.vertexCount;
   wood(sink, branches);
   leaves(sink, placesOf(clumps), greens.map((g) => paint(g)), density);
+  fit(sink, start, species, h);
+};
+
+/** A far tree's dark insides: how many lumps its crown is made of, how far past their clumps they go (m) and their shade. */
+const FAR_LUMPS = 6;
+const LUMP = { reach: 0.8, over: 0.38, shade: 0.8 };
+/** Cards on them at most. */
+const FAR_CARDS = 44;
+
+/**
+ * The same tree from afar, some 220 triangles: a bare bole, the crown in a few dark lumps where its clumps gather, and one big card
+ * on each of a part of the clumps. So the crown keeps the tree's own gaps and lean and a ragged outline, where the far tree of old
+ * (`farTree`) is a smooth ball.
+ */
+export const farGrownTree = (sink: MeshSink, species: number, which: number, h: number, greens: readonly string[]): void => {
+  const { branches, clumps } = TREE_SHAPES[species]![which % GROWN_TREES]!;
+  const start = sink.vertexCount;
+  const [bole, places, colours] = [branches[0]!, placesOf(clumps), greens.map((g) => paint(g))];
+  const apart = (a: Vec, b: Vec): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+  const middle = (of: readonly Vec[]): Vec => of.reduce((s, c) => v3(s.x + c.x / of.length, s.y + c.y / of.length, s.z + c.z / of.length), v3(0, 0, 0));
+  // The bole as it stands up to the crown, then a stick into the middle of it.
+  const under = Math.min(...places.map((p) => p.y));
+  const knots = Array.from({ length: bole.length / 4 }, (_, i) => v3(bole[4 * i]! / 100, bole[4 * i + 1]! / 100, bole[4 * i + 2]! / 100));
+  const fork = knots.find((k) => k.y > under) ?? knots.at(-1)!;
+  const r = bole[3]! / 1000;
+  tube(sink, knots[0]!, fork, r, BARK, 4, r * 0.7);
+  tube(sink, fork, middle(places), r * 0.7, BARK, 4, r * 0.3);
+  // The lumps' seeds each the clump furthest from those before it, every clump to its nearest seed.
+  const seeds = [places[0]!];
+  while (seeds.length < FAR_LUMPS) seeds.push(places.reduce((best, p) => (Math.min(...seeds.map((s) => apart(s, p))) > Math.min(...seeds.map((s) => apart(s, best))) ? p : best)));
+  const nearest = (p: Vec): number => seeds.reduce((best, s, i) => (apart(s, p) < apart(seeds[best]!, p) ? i : best), 0);
+  seeds.forEach((_, i) => {
+    const own = places.filter((p) => nearest(p) === i);
+    const mid = middle(own);
+    const half = (k: "x" | "y" | "z"): number => LUMP.over + LUMP.reach * Math.max(...own.map((p) => Math.abs(p[k] - mid[k])));
+    blob(sink, mid, half("x"), half("y"), half("z"), shade(colours[i % colours.length]!, LUMP.shade), 5, 3);
+  });
+  const step = Math.max(1, places.length / FAR_CARDS);
+  leaves(sink, Array.from({ length: Math.min(FAR_CARDS, places.length) }, (_, i) => places[Math.floor(i * step)]!), colours, FAR_LEAVES);
   fit(sink, start, species, h);
 };
