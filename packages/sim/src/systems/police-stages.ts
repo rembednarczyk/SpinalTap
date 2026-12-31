@@ -4,7 +4,7 @@ import type { SimContext } from "../world/context";
 import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, gapAhead, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { besideSpeed, goBy, takenBeside } from "../world/police-beside";
 import { KEEPS_ON, keepsLine } from "../world/police-one-way";
-import { overForSolids, overIsClear } from "../world/police-solids";
+import { clearOfMap, overForSolids, overIsClear } from "../world/police-solids";
 import { backUp, sweepClear, turnShort } from "../world/police-turn";
 import { overForParked, parkedAhead } from "../world/police-parked";
 import { gapRound, goRound, mayRound } from "../world/police-round";
@@ -165,7 +165,7 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   const far = player !== null && flat(car.pos, player.position) > PATROL_SIGHT;
   const chord = far && ctx.session.driving !== null && hunt ? CHASE_CHORD : undefined;
   // It slows down for what stands beside it (G-1803) and keeps to its line where they come the other way there (G-2137) or one is there.
-  const beside = besideSpeed(car, u.path, u.along, aside, call ? [...near, ...parked] : parked);
+  const beside = besideSpeed(car, u.path, u.along, aside, call ? [...near, ...parked] : parked, hunt ? undefined : clearOfMap);
   const back = hunt ? null : backUp(car, u.path, u.along, [...round, ...parked]);
   const input = pursue(car, u.path, u.along, Math.min(most, by.most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)), call || beside < Infinity);
   // Driving, `left` runs no time: it is how far it has backed up on this drive (m, G-2272), or a mark below 0 (`TILL_UNSEEN`).

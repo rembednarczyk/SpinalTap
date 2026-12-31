@@ -25,14 +25,14 @@ const cut = (path: LanePath, s: number, look: number): number => {
 describe("the look-ahead of a unit on a call (G-1803)", () => {
   const path = corner(5);
 
-  it("is the full one on the straight, and before a corner the longest in half metres that leaves the way by half a metre", () => {
+  it("is the full one on the straight, and before a corner the longest in half metres that leaves the way by 0.2 m", () => {
     expect(lookOn(carOn(path, 10, 10), path, 10)).toBe(lookAhead(10));
-    const look = lookOn(carOn(path, 34, 10), path, 34);
+    const look = lookOn(carOn(path, 32, 10), path, 32);
     expect(look).toBeLessThan(lookAhead(10) - 0.9);
     expect((lookAhead(10) - look) % 0.5).toBeCloseTo(0, 9);
-    expect(cut(path, 34, look)).toBeLessThan(0.55);
-    expect(cut(path, 34, look)).toBeGreaterThan(0.35);
-    expect(cut(path, 34, look + 0.5)).toBeGreaterThan(0.5);
+    expect(cut(path, 32, look)).toBeLessThan(0.25);
+    expect(cut(path, 32, look)).toBeGreaterThan(0.1);
+    expect(cut(path, 32, look + 0.5)).toBeGreaterThan(0.2);
   });
 
   it("is never nearer than 3 m at a walk, 0.6 m more for each m/s", () => {
@@ -47,6 +47,17 @@ describe("what stands beside its way, its car off its line (G-1803)", () => {
   /** A car lined up on the way's right, its side `edge` m from the line, its tail `from` m on ahead of the unit's middle at 10 m. */
   const beside = (edge: number, from: number, over: Partial<Obstacle> = {}): Obstacle => ({ x: edge + 0.9, z: 10 + from + 2.2, vx: 0, vz: 0, w: 0.9, l: 2.2, yaw: 0, ...over });
   const most = (side: number, o: Obstacle): number => besideSpeed(carOn(path, 10, 8, side), path, 10, 0, [o]);
+
+  it("off its line what the map has there too, a car's half width off it (G-2235)", () => {
+    // A wall along the way's right, `edge` m off its line, from `from` m on ahead of the unit's middle.
+    const wall = (side: number, edge: number, from = 0): number => besideSpeed(carOn(path, 10, 8, side), path, 10, 0, [], (x, z, r) => x + r <= edge || z < 10 + from);
+    expect([1.8, 1.84].map((edge) => wall(0.7, edge))).toEqual([2, Infinity]);
+    // On its way back to its line over 10 m: 0.35 m off it 7.3 m on. It comes down to 2 m/s by 2.5 m short of there.
+    expect(wall(0.7, 1.45, 7.3)).toBeCloseTo(Math.sqrt(2 * 4 * 2.5), 6);
+    expect(wall(0.7, 1.5, 7.3)).toBe(Infinity);
+    // Within 0.3 m of its line it is clear of all that by its way.
+    expect([0.29, 0.31].map((side) => wall(side, 1.2))).toEqual([Infinity, 2]);
+  });
 
   it("nothing on its line; 0.7 m off it, it keeps 0.15 m from what its nose is at, on its way back to its line over 10 m", () => {
     expect(most(0, beside(1.3, 2.5))).toBe(Infinity);

@@ -289,7 +289,7 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
 export const lookAhead = (speed: number): number => Math.min(LOOK.most, LOOK.least + LOOK.per * speed);
 
 /** On a call its look-ahead takes it off its way by this much at most (m): a unit is 1.12 m wide to each side, the lane beside may run 2.6 m off (G-1803). */
-const CUT = 0.5;
+const CUT = 0.2;
 /** The look-ahead is shortened to that in steps of this much (m). */
 const LOOK_BACK = 0.5;
 /** Turned further than this off its way (rad) it is not out of the corner yet. */
@@ -326,10 +326,16 @@ export const lookOn = (car: CarState, path: LanePath, along: number): number => 
 };
 
 /** The way's curve at `along`, half of `BEND_STEP` behind it and half ahead (1/m, to the right). */
-const curveAt = (path: LanePath, along: number): number => {
+export const curveAt = (path: LanePath, along: number): number => {
   const [a, b] = [poseOn(path, along - BEND_STEP / 2), poseOn(path, along + BEND_STEP / 2)];
   return Math.atan2(b.tx * a.tz - b.tz * a.tx, a.tx * b.tx + a.tz * b.tz) / BEND_STEP;
 };
+
+/**
+ * It steers by the curve it is at this much later (s): its car drives where its nose points only that long after it turns. By the one it was at it drove
+ * on straight where a bend began and ended, and with its look-ahead cutting the next one by half a metre it ran 0.8 m wide between two (G-2233, G-2235).
+ */
+const TURNS_IN = 1 / TURN.slide;
 
 /** Under this (m/s) which way its car drives says nothing yet; and it is reckoned with up to this much off its nose (rad). */
 const CARRIED = { from: 0.5, most: 0.4 } as const;
@@ -416,7 +422,7 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
   // On a call it aims on past its way's end the way it runs there, to come to rest straight in its lane, not turned at that point.
   const past = call ? Math.max(0, aim - path.length) : 0;
   const to = { ...end, x: end.x + end.tx * past, z: end.z + end.tz * past };
-  const at = steerAt(car, to, exact && fold === null ? curveAt(path, along) : null, call && cruise <= PASS_SPEED && fold === null ? carriedOff(car, path, along) : 0);
+  const at = steerAt(car, to, exact && fold === null ? curveAt(path, along + TURNS_IN * speed) : null, call && cruise <= PASS_SPEED && fold === null ? carriedOff(car, path, along) : 0);
   const { alpha } = at;
   // It turns there on the spot, its car turning as fast standing as driving slowly (`TURN.still`), with all its stick to a point straight
   // behind it: driving round at 1.3 m/s it ran 4 m wide of its lane, into the bollards by Cicha's end (G-2186).
@@ -430,7 +436,8 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
   // Macenski et al. 2023; G-2137): out of a corner, still turned, it read the straight ahead and drove off across the road into the
   // wall there (87 kJ, 3 Maja), and back over its lane into the one on its right.
   if (call) {
-    const curve = Math.max(2 * Math.abs(Math.sin(alpha)), turnedOff(car, to)) / Math.max(1, Math.hypot(to.x - car.pos.x, to.z - car.pos.z));
+    // By its nose: with the slide the wheel reckons with, the nearer it looked the sharper the arc read.
+    const curve = Math.max(2 * Math.abs(Math.sin(steerAt(car, to).alpha)), turnedOff(car, to)) / Math.max(1, Math.hypot(to.x - car.pos.x, to.z - car.pos.z));
     goal = Math.min(goal, Math.sqrt(LATERAL / Math.max(1e-9, curve)), turnSpeed(curve));
   }
   return speedTo(v, goal, steer);
