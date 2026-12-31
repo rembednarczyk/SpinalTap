@@ -96,7 +96,7 @@ export const grownTree = (sink: MeshSink, species: number, which: number, h: num
 /** A far tree's dark insides: how many lumps its crown is made of, how far past their clumps they go (m) and their shade. */
 const FAR_LUMPS = 6;
 const LUMP = { reach: 0.8, over: 0.38, shade: 0.8 };
-/** How deep two lumps stand in each other (m): with less, the sky showed between a crown's parts from some sides. */
+/** How deep two lumps stand in each other (m), a margin: apart, as they were, the sky showed between a crown's parts from some sides. */
 const LUMPS_IN = 0.35;
 /** Cards on them at most. */
 const FAR_CARDS = 44;

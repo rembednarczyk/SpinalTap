@@ -421,7 +421,7 @@ const onTheMap = (p: Piece): Piece => {
  * A delivery van's piece laid as it drives it (G-2224): between the street's planters, benches and figures, through the
  * gates (a way under Brama Grodzka is OSM's, 1.4 m off its axis, G-136), and short of what closes the street. Any other as it is.
  */
-const vanWay = (p: Piece): Piece[] => {
+export const vanWay = (p: Piece): Piece[] => {
   const r = p.route;
   if (r.use !== "deliveries") return [p];
   return vanRoutes(r, (heldVanRow(r.id, r.points) ?? madeVanTable()[r.id]!).ways).map((route) => ({ ...p, route }));

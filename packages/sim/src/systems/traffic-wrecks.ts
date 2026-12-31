@@ -120,8 +120,9 @@ export const roundWreck = (self: Vehicle, wreck: Vehicle, pose: Pose, live: Read
  * pkt 2 PoRD, as round a wreck), leaving her `rules.room` (1 m, art. 24 ust. 2 PoRD by analogy) where that fits, else
  * `PASS_LEAST`: on the side of her it is on, else on her other side; once stepped to a side, on along it without asking
  * again; before that only where nobody comes along the way round, as round a wreck. Else 0, and it waits in its lane.
+ * A delivery van besides only where the way round is `clear` of what stands on its street (G-2285), else no further aside.
  */
-export const roundPlayer = (self: Vehicle, her: Entity, by: number, pose: Pose, live: ReadonlyMap<EntityId, Vehicle>, rules: PlayerRules, room: readonly [number, number] | null): number => {
+export const roundPlayer = (self: Vehicle, her: Entity, by: number, pose: Pose, live: ReadonlyMap<EntityId, Vehicle>, rules: PlayerRules, room: readonly [number, number] | null, clear: ((to: number, end: number) => boolean) | null = null): number => {
   const st = self.vehicle;
   const most = (t: number) => Math.max(-rules.most, Math.min(rules.most, t));
   const lat = st.aside + by;
@@ -133,11 +134,11 @@ export const roundPlayer = (self: Vehicle, her: Entity, by: number, pose: Pose, 
   const onSide = (side: number): number | null => {
     for (const gap of [rules.room, PASS_LEAST]) {
       const t = most(round(side, gap));
-      if (Math.abs(t - lat) >= st.half.w + rules.body + PASS_LEAST - 1e-9 && onCarriageway(self, pose, end, t - st.aside)) return t;
+      if (Math.abs(t - lat) >= st.half.w + rules.body + PASS_LEAST - 1e-9 && onCarriageway(self, pose, end, t - st.aside) && (!clear || clear(t, end))) return t;
     }
     return null;
   };
-  if (Math.abs(st.aside) > COMMITTED) return onSide(Math.sign(st.aside)) ?? most(round(Math.sign(st.aside), PASS_LEAST));
+  if (Math.abs(st.aside) > COMMITTED) return onSide(Math.sign(st.aside)) ?? (clear ? st.aside : most(round(Math.sign(st.aside), PASS_LEAST)));
   for (const side of [away, -away]) {
     const t = onSide(side);
     if (t !== null && othersClear(self, null, pose, end, t - st.aside, live, rules)) return t;
