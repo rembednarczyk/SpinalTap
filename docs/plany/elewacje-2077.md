@@ -136,7 +136,7 @@ Styk ścianami nie wystarcza jako miara: gracz widzi na deptaku kilka domów nar
 
 ## 4. Budżet
 
-**Dziś:** komórka kliniki `2:-1` ma 38 budynków, 159 424 wierzchołki i 123 596 trójkątów (low 15 508). Test miasta: 2 467 170 z 2 500 000 wierzchołków (zapas 32 830, `packages/engine/test/map-city.test.ts:251`). Telefon: ostatni pomiar 1,429 mln z 1,47 mln trójkątów (zapas ok. 41 tys.).
+**Dziś** (stan sprzed 30.12; od tego dnia limit miasta to 3 mln, ADR-0079): komórka kliniki `2:-1` ma 38 budynków, 159 424 wierzchołki i 123 596 trójkątów (low 15 508). Test miasta: 2 467 170 z 2 500 000 wierzchołków (zapas 32 830, `packages/engine/test/map-city.test.ts:251`). Telefon: ostatni pomiar 1,429 mln z 1,47 mln trójkątów (zapas ok. 41 tys.).
 
 **Pomiar prototypu** (bryłowe opaski na 1. piętrze, własne projekty pełne tylko od strony Krakowskiego):
 | Zakres | Trójkąty high | Wierzchołki high | Trójkąty low |

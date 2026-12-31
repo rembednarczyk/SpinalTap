@@ -5,24 +5,17 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (17):
-- G-847 · S4 · w PR #2214 · packages/engine/src/renderer/mapcity (s… · Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
+Glitche w naprawie i w PR (10):
 - G-849 · S3 · w naprawie · packages/sim/src/content/lublin (sites.… · Schody zamkowe: pochyłe podesty i plac zamiast poziomych
-- G-850 · S3 · w PR #2214 · packages/engine/src/npr (toon-city.ts),… · Schody: stopnice ciemniejsze od granitu na ortofoto
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2159 · S4 · w PR #2215 · packages/sim, packages/app · Luki w testach znalezione przy skracaniu wolnych testów: trzynaście mutacji, kt…
 - G-2222 · S4 · w naprawie · packages/engine · Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - G-2224 · S3 · w naprawie · packages/sim · Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
-- G-2258 · S4 · w PR #2215 · engine · Ściany dzielnic: pięć miejsc w kodzie bez testu, który by je pilnował
-- G-2259 · S3 · w PR #2215 · e2e · Pełna moc nie ma żadnego kadru w testach w przeglądarce
-- G-2264 · S4 · w PR #2215 · packages/engine/src/renderer · Blask torby z łupem i środka szyldu bez testu
-- G-2266 · S4 · w PR #2215 · packages/sim · Skok gracza ponad 30 m sprawdzony testem tylko wzdłuż jednej osi
 - G-2268 · S4 · w naprawie · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
-- G-2270 · S4 · w PR #2215 · packages/engine · Trzy miejsca budowy Alchemii bez testu
 - G-2276 · S3 · w naprawie · packages/sim · Postać idzie po niektórych schodach zanurzona w stopniach
+- G-2282 · S4 · w naprawie · packages/engine · Wygląd elewacje i farba malują wzory ścian w czasie startu gry
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -114,7 +107,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (977: ID · ważność · status · pakiet · tytuł)
+## Glitche (970: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -386,10 +379,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-842 · S4 · zgłoszone · tools/osm-import (props-place) · Sygnalizatory na jezdni wewnątrz dużych skrzyżowań (square na asfalcie)
 - G-843 · S4 · zgłoszone · tools/osm-import · Obrys zebry zachodzi pod chodnik
 - G-845 · S3 · zgłoszone · tools/osm-import · Kliny wypełnień kerbFills na narożnikach dwóch ulic (krawężnik w Y)
-- G-847 · S4 · w PR #2214 · packages/engine/src/renderer/mapcity (s… · Schody bez policzków: stopnice normy do 0,40 m nad terenem z boku pasa
 - G-848 · S4 · zgłoszone · packages/sim · Sim STEP_RISE 0,16 poza normą stopnia 0,15
 - G-849 · S3 · w naprawie · packages/sim/src/content/lublin (sites.… · Schody zamkowe: pochyłe podesty i plac zamiast poziomych
-- G-850 · S3 · w PR #2214 · packages/engine/src/npr (toon-city.ts),… · Schody: stopnice ciemniejsze od granitu na ortofoto
 - G-851 · S4 · zgłoszone · tools/osm-import · Szwy 0,1–0,25 m kerb-gap-bare na końcach pasów square po G-825
 - G-856 · S4 · zgłoszone · packages/sim/src/content/tessen-w3 (sit… · Dołek między końcem muru nabrzeża W-3 a pokładem mostu Lutosławskiego
 - G-857 · S4 · zgłoszone · tools/glitch-scan · crossing-shape-kerb liczy asfalt wlotu skrzyżowania i szwy jako brak krawężnika
@@ -1011,7 +1002,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2156 · S4 · zgłoszone · packages/engine/src/renderer · Przechodzień po ciosie bez pozycji pięści trzyma dłoń w spodniach
 - G-2157 · S3 · potwierdzone · tools/blender · Testy ciał generatora test_body_poses.py i test_body_end_poses.py są czerwone n…
 - G-2158 · S4 · zgłoszone · tools · Skan vehicle-skin-remnant bierze skórkę auta z pamięci po samej nazwie
-- G-2159 · S4 · w PR #2215 · packages/sim, packages/app · Luki w testach znalezione przy skracaniu wolnych testów: trzynaście mutacji, kt…
 - G-2161 · S4 · potwierdzone · packages/engine · Lampa, pod którą później pojawi się pomost mostu, zostawia plamę światła na ter…
 - G-2162 · S4 · zgłoszone · packages/engine · Stok może ucinać plamy reflektorów aut prostą linią
 - G-2169 · S4 · zgłoszone · packages/sim · Drugi radiowóz pojawia się tuż przy autobusie trasy 13 i w niego uderza
@@ -1044,9 +1034,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2216 · S4 · zgłoszone · packages/engine · Szczelina między ościeżnicą a drzwiami Neon Koi widoczna z boku
 - G-2217 · S4 · zgłoszone · packages/engine · Znacznik akwarium blisko progu precyzji
 - G-2218 · S4 · zgłoszone · packages/engine · Plecak odstaje od talii w szybkim biegu mężczyzn
-- G-2219 · S4 · zgłoszone · tools · Test dostaje stary wynik modułu z node_modules/.vitest-cache po podmianie pliku…
-- G-2220 · S4 · zgłoszone · tools · Generator muralu patronki nie ma strażnika w testach
-- G-2221 · S3 · zgłoszone · tools · pnpm mutate pokazał „przechodzi” dla mutacji credits.ts, która ręcznie daje dwa…
 - G-2222 · S4 · w naprawie · packages/engine · Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - G-2223 · S4 · potwierdzone · packages/engine · Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
 - G-2224 · S3 · w naprawie · packages/sim · Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
@@ -1074,17 +1061,12 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2255 · S4 · zgłoszone · engine · Klękająca kobieta z bronią ma but 14 mm w ziemi przy niektórych chwytach broni
 - G-2256 · S4 · zgłoszone · sim + engine · Siedzący, który traci przytomność, leżałby ze stopami 25 cm nad ziemią
 - G-2257 · S4 · zablokowane · engine · Zabity na stojąco, podniesiony i odłożony, ma dłonie do 8,5 cm w ziemi
-- G-2258 · S4 · w PR #2215 · engine · Ściany dzielnic: pięć miejsc w kodzie bez testu, który by je pilnował
-- G-2259 · S3 · w PR #2215 · e2e · Pełna moc nie ma żadnego kadru w testach w przeglądarce
 - G-2260 · S4 · potwierdzone · packages/engine/src/renderer · Brak pliku postaci z własnym wpisem: figura z brył zamiast postaci zapasowej
 - G-2261 · S4 · potwierdzone · packages/engine/src/renderer/character-… · Stopy przeskakują 2-3 cm przy przejściu z siadu do innego zajęcia
 - G-2262 · S4 · zgłoszone · packages/engine/src/renderer/clips · Mutacja podniesienia Moriego przy leżeniu przeżywa
 - G-2263 · S4 · zgłoszone · packages/engine/src/renderer · Blask neonów słabo prześwituje przez koronę drzewa
-- G-2264 · S4 · w PR #2215 · packages/engine/src/renderer · Blask torby z łupem i środka szyldu bez testu
-- G-2266 · S4 · w PR #2215 · packages/sim · Skok gracza ponad 30 m sprawdzony testem tylko wzdłuż jednej osi
 - G-2268 · S4 · w naprawie · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
 - G-2269 · S4 · zgłoszone · packages/engine (clips) · Prawa dłoń do 2,4 cm w ubraniu na początku wstawania po powaleniu
-- G-2270 · S4 · w PR #2215 · packages/engine · Trzy miejsca budowy Alchemii bez testu
 - G-2271 · S4 · potwierdzone · packages/sim · Radiowóz po cofnięciu i zawróceniu ociera auto z naprzeciwka
 - G-2272 · S4 · potwierdzone · packages/sim · Cofanie radiowozu nie ma łącznej granicy i nie czyta mapy za wozem
 - G-2273 · S3 · zgłoszone · packages/engine · Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
@@ -1092,6 +1074,10 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2275 · S4 · zgłoszone · packages/engine · Trzy miejsca pełnego ruchu Seki bez testu
 - G-2276 · S3 · w naprawie · packages/sim · Postać idzie po niektórych schodach zanurzona w stopniach
 - G-2277 · S4 · zgłoszone · packages/engine · Szerokie schody z pasów mają na styku małe ciemne ścianki
+- G-2278 · S3 · potwierdzone · packages/sim (terrain), packages/engine… · Na zboczu poprzecznym ziemia zakrywa wyższy bok schodów, krawędź jest ząbkowana
+- G-2279 · S4 · zgłoszone · packages/sim (rekwizyty miasta) · Latarnia stoi w pasie schodów i zatrzymuje idącego prosto
+- G-2281 · S4 · później · packages/sim (interiors.ts), packages/e… · Cokoły portalu kliniki zatrzymują postać tam, gdzie kolumn nie widać, a na tele…
+- G-2282 · S4 · w naprawie · packages/engine · Wygląd elewacje i farba malują wzory ścian w czasie startu gry
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1355,7 +1341,7 @@ Decyzje z 7 dni do 20.12 (76):
 - ? · Wzrok policji (G-1390)
 - ? · Cel paranoid (G-1851)
 
-## Topografia (445: ID · miejsce · status)
+## Topografia (446: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1802,3 +1788,4 @@ Decyzje z 7 dni do 20.12 (76):
 - T-447 · Cicha (x −184…−175, z 203…230) i Dolna Panny Marii (330…335; −199…−194) · do poprawy
 - T-448 · Krakowskie, Stare Miasto, Podzamcze, Nabrzeże: 143 domy z rejestru NID bez znac… · poprawione
 - T-449 · Krakowskie Przedmieście, 11 z 14 frontów 2077 · celowe do decyzji użytkownika
+- T-450 · Krakowskie Przedmieście 7 w67499277 (321,4; −73,6) i fronty 2077 · celowe

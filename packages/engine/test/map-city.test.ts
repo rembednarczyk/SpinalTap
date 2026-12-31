@@ -3,6 +3,7 @@ import type { ViewDescriptor } from "@seki/core";
 import { LUBLIN_CHUNKS, type LublinChunkData, buildingView, groundView, terrainView } from "@seki/sim/lublin";
 import { describe, expect, it } from "vitest";
 import { RawTexture, Scene } from "../src/babylon";
+import { type CityLook, TODAY_LOOK } from "../src/npr/city-look";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { type MapBuilding, facadeFrame, hiddenWall, seedBin, wallMeta } from "../src/renderer/mapcity/facade-frame";
@@ -139,10 +140,10 @@ describe("facades of map buildings (ADR-0044)", () => {
   });
 });
 
-const makeCity = (quality: "high" | "low" = "high") => {
+const makeCity = (quality: "high" | "low" = "high", look: CityLook = TODAY_LOOK) => {
   const scene = new Scene(new NullEngine());
   const atlas = RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, scene);
-  return new MapCity({ scene, materials: new ToonMaterials(scene), shadow: null, quality, signAtlas: atlas });
+  return new MapCity({ scene, materials: new ToonMaterials(scene, undefined, null, look), shadow: null, quality, signAtlas: atlas });
 };
 
 const building = (outline: { x: number; z: number }[], look: number): MapView => ({ kind: "building", outline, height: 14, levels: 4, use: "commercial", look, shopfront: true });
@@ -236,9 +237,14 @@ describe("map city batches (ADR-0044)", () => {
   // In four parts since 27.12 (the third took up to 15.0 s in CI): Czechówka on its own.
   const inParts = (...districts: LublinChunkData["district"][]) => LUBLIN_CHUNKS.filter((c) => districts.includes(c.district));
   const PARTS = 4;
+  // Where the most is resident at once of the six places measured on 30.12, with the fronts of 2077: Krakowskie near
+  // Brama Krakowska, near detail of both sides of the gate. Plac Litewski (0, 0) had 187 thousand vertices fewer.
+  // Only Krakowskie is built with those fronts, as they all stand there and their look paints its textures anew for
+  // each scene (2 s); of the other parts only Stare Miasto differs with them, by 3 600 vertices (30.12).
+  const HEAVIEST = { x: 400, y: 2, z: -40 };
   const resident = new Map<string, number>();
-  const buildPart = (part: string, chunks: readonly LublinChunkData[]) => {
-    const city = makeCity();
+  const buildPart = (part: string, chunks: readonly LublinChunkData[], look = TODAY_LOOK) => {
+    const city = makeCity("high", look);
     let id = 1;
     for (const c of chunks) {
       city.spawn(id++, terrainView(c) as MapView, { x: 0, y: 0, z: 0 });
@@ -246,11 +252,11 @@ describe("map city batches (ADR-0044)", () => {
       for (const g of c.ground) city.spawn(id++, groundView(g) as MapView, { x: 0, y: 0, z: 0 });
     }
     city.flush();
-    for (let k = 0; k < 20; k++) city.update(1 / 60, { x: 0, y: 2, z: 0 }, false);
+    for (let k = 0; k < 20; k++) city.update(1 / 60, HEAVIEST, false);
     const s = city.stats;
     expect(s.buildings).toBe(chunks.reduce((n, c) => n + c.buildings.length, 0));
     expect(s.far).toBeGreaterThan(0);
-    // Everything resident at once stays under the target device's budget (ADR-0079: 2.5 million),
+    // Everything resident at once stays under the target device's budget (ADR-0079: 3 million, the user 30.12),
     // checked by whichever part is built last. The parts' sum is an upper bound of the whole city's
     // (17.11: 1 107 751 against 1 107 367, compared cell by cell; 17.12 in three parts with Czechówka
     // and Podwale: 1 995 112 against 1 984 952): built apart, each part has the 32
@@ -259,8 +265,9 @@ describe("map city batches (ADR-0044)", () => {
     // on both sides of that seam comes out the same. Cut between Stare Miasto and Podzamcze, the
     // ground there drew less (-47: its pieces read the other part's roads and surfaces), so that
     // seam stays inside one part. 27.12, Czechówka a part of its own: 2 467 158, and 2 467 170 in the three parts before.
+    // Those were seen from Plac Litewski without the fronts of 2077; 30.12 from the heaviest place with them: 2 685 754 (2 689 354 with the look on in every part).
     resident.set(part, s.vertices);
-    if (resident.size === PARTS) expect([...resident.values()].reduce((a, b) => a + b, 0)).toBeLessThan(2_500_000);
+    if (resident.size === PARTS) expect([...resident.values()].reduce((a, b) => a + b, 0)).toBeLessThan(3_000_000);
     return city;
   };
 
@@ -297,13 +304,14 @@ describe("map city batches (ADR-0044)", () => {
     expect(signs()).toBeGreaterThan(lit);
   });
 
-  it("builds Krakowskie Przedmieście and Nabrzeże of the generated Lublin with near detail around Plac Litewski and far blocks beyond", () => {
-    const city = buildPart("first", inParts("shinsekai-7", "doki"));
-    expect(city.lodAt(0, 0)).toBe("near");
+  it("builds Krakowskie Przedmieście and Nabrzeże of the generated Lublin with near detail around the player and far blocks beyond", () => {
+    const city = buildPart("first", inParts("shinsekai-7", "doki"), { ...TODAY_LOOK, facades: true });
+    expect(city.lodAt(HEAVIEST.x, HEAVIEST.z)).toBe("near");
+    expect(city.lodAt(0, 0)).toBe("far");
     expect(city.stats.near).toBeGreaterThan(0);
   });
 
-  it("builds Stare Miasto and Podzamcze of the generated Lublin as far blocks", () => {
+  it("builds Stare Miasto and Podzamcze of the generated Lublin, near detail by the gate and far blocks beyond", () => {
     const oldTown = inParts("kanal", "targ");
     expect(oldTown.length).toBeGreaterThan(0);
     buildPart("old town", oldTown);
