@@ -40,6 +40,10 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 | P3a-1, P3a-2 (zrobione 22. i 24.12, #2031, #2062) | **elewacje 2077** na 14 budynkach przy klinice: ściana, parter, dach i budynki fabuły. Szkice rodzin przyjęte przez użytkownika 22.12 | L | P1 |
 | P3a-3 (zrobione 31.12, #2169, #2194, #2204, #2219) | **ściany**, za `?look=elewacje` (też `?look=full,elewacje`): centrum (a), mniej zadbane dzielnice (w), nadbudowy (b), portal kliniki, kartusz i detal frontów (c); stany niżej | L | P3a-2 |
 | P3a-4 | **koronka na dachu kliniki**: sterczyny, arkady i prawdziwy prześwit, odłożone z porcji c (użytkownik, 30.12: „sterczyny i arkady koronki później”) | do wyceny | P3a-3 |
+| F1 | **wzorcowa ulica, porcja 1: okna, witryny i drzwi**: jaśniejsze zgaszone szyby, spokojniejsze różowe witryny, filarki w szerokich szybach, pokoje za turkusowymi drzwiami; [ocena](../plany/ocena-wzorcowej-ulicy.md) | M | P4 |
+| F2 | **wzorcowa ulica, porcja 2: mokry bruk i mgła**, kropki na odbiciach | M | F1 |
+| F3 | **wzorcowa ulica, porcja 3: pionowe szyldy, NEON KOI i drobne przedmioty** | M | P4 |
+| F4 | **wzorcowa ulica, porcja 4: tusz, fioletowe ściany i czerń** | M | F1, F2 |
 | P4 (zrobione 29.12, #2173, #2180, #2186) | karp nad Neon Koi i patronka na klinice (z Polichromii), jako modele, oraz **akwarium z neonowymi karpiami w całej witrynie Neon Koi** (z kodu wizji). Szyld NEON KOI wyżej, nad oknami, dopasowany do karpia (użytkownik, 28.12). Przed oceną wzorcowego fragmentu (użytkownik, 28.12). Karp: rzeźba z blachy i neonu, z której co jakiś czas wypływa nad deptak hologramowa ryba (użytkownik, 28.12) | M | P3a-3 na tych dwóch budynkach |
 | P5 (zrobione etapami P1d-2a i P1d-2b) | światło neonów na ścianach i bruku (dziś najwyżej 8 lamp, `MAX_POINT_LIGHTS`): najpierw próba na jednym fragmencie miasta | L | P2, osobny plan z pomiarem pamięci |
 | P3b-3 (zrobione 26.12, #2103) | **lampiony nad deptakiem**: stałe wachlarze kabli z wizji między rzędami kurtyn, lampion z ramką, czapką i jasnym środkiem; stan niżej, przy P3b | M | P3b-2 |
@@ -53,7 +57,7 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 | P3g | **drzewa i mała architektura**: korony z gałęzi i kęp liści zamiast gładkiej bryły, ławki, latarnie i bruk z detalem jak w wizji | M | ocena wzorcowego fragmentu |
 | P3h | **widok z góry**: dachy Starego Miasta i bliskie wieżowce z detalem, bez nowych megabudowli | L | P1, P3c |
 
-**Wzorcowy fragment (użytkownik, 24.12).** Ulica od kliniki do Neon Koi ma dojść do 8/10 w każdej cesze obok wizji, zanim styl pójdzie na resztę miasta. Kolejność: P1b → P3b-2 i P1d-1 (farba) → P1c (mokra ulica) i P1d-2 (światło, mgła) → P3a-3 (zużycie, zdobienia) → P4 (karp, patronka, akwarium) → ocena fragmentu → włączenie dla gracza (P2) → Brama Krakowska → reszta miasta. Stan 31.12: wszystko przed oceną jest w main, następna jest ocena fragmentu.
+**Wzorcowy fragment (użytkownik, 24.12).** Ulica od kliniki do Neon Koi ma dojść do 8/10 w każdej cesze obok wizji, zanim styl pójdzie na resztę miasta. Kolejność: P1b → P3b-2 i P1d-1 (farba) → P1c (mokra ulica) i P1d-2 (światło, mgła) → P3a-3 (zużycie, zdobienia) → P4 (karp, patronka, akwarium) → ocena fragmentu → włączenie dla gracza (P2) → Brama Krakowska → reszta miasta. Ocena 31.12: cechy 1–6 mają od 6,5 do 7, więc przed włączeniem i Bramą idą cztery porcje poprawek F1–F4 i druga ocena ([wynik i zakres](../plany/ocena-wzorcowej-ulicy.md)).
 - Każde zlecenie bierze liczby z [karty wizji](../plany/karta-wizji.md). Opis słowami zgubił wnęki okien nadbudów i gęstość kurtyn, choć kod wizji je miał.
 - Oceniający porównuje grę z wizją w tym samym kadrze i wypisuje różnice. Każda jest naprawiana albo wraca do użytkownika; „lepiej niż przedtem” nie wystarcza.
 - Po trzech rundach poprawek użytkownik dostaje kadr obok wizji z listą różnic i decyduje, co jeszcze warto.
