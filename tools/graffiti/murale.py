@@ -139,11 +139,11 @@ def karp():
     return pl
 
 
-def dachy(pl, m, y0, kolor, okna, ziarno, wys):
+def dachy(pl, m, y0, kolor, okna, ziarno, wys, pol=110.0):
     """Kamienice z trójkątnymi szczytami i masztami, okna świecą."""
     los = np.random.default_rng(ziarno)
-    x, g, ok = -110.0, [], []
-    while x < 105:
+    x, g, ok = -pol, [], []
+    while x < pol - 5:
         w, h = 20 + 16 * los.random(), wys * (0.6 + 0.5 * los.random())
         t = los.random()
         sz = 12 + 10 * los.random()
@@ -166,21 +166,21 @@ def dachy(pl, m, y0, kolor, okna, ziarno, wys):
 
 
 def zuraw_mural():
-    """Żuraw nad dachami, w stawach ma łożyska. Słońce z rastra."""
-    pl = Plotno(640, 1024, 82, (-100, -160, 100, 160))
-    m = pole_farby(pl, -92, -156, 92, 152, 91)
+    """Żuraw nad dachami, w stawach ma łożyska. Słońce z rastra. Szeroki: szczyty w mieście są niskie, a mural bierze ich większość."""
+    pl = Plotno(1280, 1024, 82, (-200, -160, 200, 160))
+    m = pole_farby(pl, -192, -156, 192, 152, 91)
     pl.poloz(m, przejscie(pl, ["#5a1f7a", "#c2306f", "#ff6a4a", "#ffb35c", "#ffe3a8"], -120, 150, 0.1))
     X, Y = pl.siatka()
     sl = pl.maska(Point(14, 34).buffer(62)) * m
     pl.poloz(sl, "#fff4d6")
     pl.poloz(sl * raster_y(pl, -34, 40, 6), "#ff5a5a")
     # Chmury jak w drzeworycie: płaskie jęzory z tuszem.
-    for x, y, s in ((-66, 118, 1.0), (62, 128, 0.8), (-70, 0, 0.9), (78, -26, 0.9)):
+    for x, y, s in ((-66, 118, 1.0), (62, 128, 0.8), (-70, 0, 0.9), (78, -26, 0.9), (-150, 62, 1.1), (142, 74, 1.2), (150, -8, 0.8), (-146, -40, 0.8), (-160, 132, 0.7), (166, 134, 0.7)):
         c = unary_union([pas([(x - 34 * s, y, 6), (x, y + 1, 12 * s), (x + 34 * s, y, 6)]), pas([(x - 14 * s, y + 7, 5), (x + 8 * s, y + 9, 11 * s), (x + 24 * s, y + 7, 4)]), pas([(x - 10 * s, y - 7, 3), (x + 6 * s, y - 7, 7 * s), (x + 40 * s, y - 7, 3)])])
         pl.poloz(pl.maska(c.buffer(1.4)) * m, TUSZ)
         pl.poloz(pl.maska(c) * m, "#ffd9c2")
-    dachy(pl, m, -96, "#4b2a80", "#ff8a5c", 5, 34)
-    dachy(pl, m, -128, "#241650", "#ffe07a", 9, 34)
+    dachy(pl, m, -96, "#4b2a80", "#ff8a5c", 5, 34, 215.0)
+    dachy(pl, m, -128, "#241650", "#ffe07a", 9, 34, 215.0)
     z = zuraw()
     T = lambda g: prz(rot(ska(g, 0.82, 0.82, origin=(0, 0)), 22, origin=(0, 0)), -20, 20)
     z = {k: T(v) for k, v in z.items()}

@@ -71,11 +71,11 @@ def napis(pl, litery, wypelnienie, *, wektor=(9, -9), boki=("#7a2bd0", "#3a1070"
     if trzeci:
         t = pl.pogrub(obrys, trzeci[1] + (drugi[1] if drugi else 0), 0.25)
         pl.mgielka(t, trzeci[0], 5, 0.7)
-        pl.poloz(t, trzeci[0])
+        pl.poloz(pl.miekko(t, 1.0), trzeci[0])
     if drugi:
         dr = pl.pogrub(obrys, drugi[1], 0.3)
         pl.mgielka(dr, drugi[0], 5, 0.7)
-        pl.poloz(dr, drugi[0])
+        pl.poloz(dr if trzeci or chmura else pl.miekko(dr, 0.7), drugi[0])
         if zaciek:
             pl.zacieki(dr, drugi[0], 5, zaciek, 1.4)
     pl.poloz(obrys, tusz)

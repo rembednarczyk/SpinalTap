@@ -85,10 +85,10 @@ def tag(nazwa, szer, ziarno, kolor, *, grub=9, rodzaj="puszka", kontur=None, zac
     if kontur:
         pl.poloz(pl.maska(affinity.translate(suma, 4.5, -4.5)), kontur)
     if rodzaj == "puszka":
-        pl.mgielka(m, kolor, grub * 0.9, 0.9)
+        pl.mgielka(m, kolor, grub, 0.9, pyl=0.2)
         # Miękki brzeg strumienia i rzadsza farba w środku szybkich odcinków.
-        miekka = np.clip(nd.gaussian_filter(m, 1.1 * NAD) * 1.15, 0, 1)
-        pl.poloz(np.maximum(m * 0.93, miekka * 0.8), kolor)
+        miekka = nd.gaussian_filter(m, 0.055 * grub * pl.s)
+        pl.poloz(np.maximum(m * 0.95, miekka * 0.85), kolor)
     else:
         smugi = szum(pl.ksztalt, 1.4 * pl.s, pl.nowe(), 2)
         pl.poloz(m * (1 - 0.35 * krok(0.55, 0.75, smugi)), kolor)
@@ -118,12 +118,12 @@ def _hebi():
 
 
 WZORY = {
-    "tag-remur": lambda: tag("remur", 704, 31, "#ff8a1f", grub=9, pochyl=8),
-    "tag-nana": lambda: tag("nana", 640, 32, "#ff5fae", grub=10, pochyl=7, zaciek=24, ile=4),
-    "tag-akira": lambda: tag("akira", 512, 33, "#c6ff3d", grub=11, pochyl=4),
-    "tag-mzyk": lambda: tag("mzyk", 576, 34, "#7fd4ff", grub=8, pochyl=10, zaciek=44, ile=9),
-    "tag-kleks": lambda: tag("kleks", 512, 35, "#f3f1ea", grub=10, rodzaj="marker", pochyl=8, zaciek=22),
+    "tag-remur": lambda: tag("remur", 704, 31, "#ff8a1f", grub=11.5, pochyl=8),
+    "tag-nana": lambda: tag("nana", 640, 32, "#ff5fae", grub=12.5, pochyl=7, zaciek=24, ile=4),
+    "tag-akira": lambda: tag("akira", 512, 33, "#c6ff3d", grub=13, pochyl=4),
+    "tag-mzyk": lambda: tag("mzyk", 576, 34, "#7fd4ff", grub=9.5, pochyl=10, zaciek=44, ile=9),
+    "tag-kleks": lambda: tag("kleks", 512, 35, "#f3f1ea", grub=12.5, rodzaj="marker", pochyl=8, zaciek=22),
     "hebi": _hebi,
-    "tag-ameonna": lambda: tag("ameonna", 448, 37, "#a78bff", grub=8.5, zaciek=60, ile=12, zapas=(12, 40, 12, 12)),
-    "tag-oko": lambda: tag("oko", 512, 38, "#ff4a4a", grub=8, zaciek=30),
+    "tag-ameonna": lambda: tag("ameonna", 448, 37, "#a78bff", grub=9, zaciek=60, ile=12, zapas=(12, 40, 12, 12)),
+    "tag-oko": lambda: tag("oko", 512, 38, "#ff4a4a", grub=9.5, zaciek=30),
 }

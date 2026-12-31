@@ -165,11 +165,16 @@ class Plotno:
 
     # -- farba z puszki ----------------------------------------------------
 
-    def mgielka(self, maska, kolor, zasieg, gestosc=0.5, krycie=0.8):
-        """Drobne kropki rozpylenia tuż za brzegiem kształtu."""
-        d = nd.distance_transform_edt(maska < 0.5) / self.s
+    def miekko(self, maska, r):
+        """Brzeg strumienia: maska przechodzi w ścianę na ok. dwóch r jednostek, środek zostaje kryjący."""
+        return np.clip(nd.gaussian_filter(maska, r * self.s) * 1.25, 0, 1)
+
+    def mgielka(self, maska, kolor, zasieg, gestosc=0.5, krycie=0.8, pyl=0.6):
+        """Rozpylenie za brzegiem kształtu: gasnący pył, a w nim i dalej drobne kropki."""
+        d = nd.distance_transform_edt(maska < 0.5).astype(np.float32) / self.s
         los = np.random.default_rng(self.nowe())
-        szansa = gestosc * np.exp(-3 * d / zasieg) * (d > 0) * (d < zasieg * 1.6)
+        self.poloz(gestosc * pyl * np.exp(-((2.2 * d / zasieg) ** 1.3)) * (d > 0), kolor, krycie)
+        szansa = gestosc * (np.exp(-3 * d / zasieg) + 0.05 * krok(3, 0, d / zasieg)) * (d > 0)
         ziarna = (los.random(self.ksztalt, np.float32) < szansa * 0.16).astype(np.float32)
         ziarna = np.clip(nd.gaussian_filter(ziarna, 0.75) * 3.2, 0, 1)
         self.poloz(ziarna, kolor, krycie)

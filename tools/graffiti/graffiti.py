@@ -27,13 +27,13 @@ SPIS = {
     "remur": ("piece", 832, 4.6, 6.2), "nana": ("piece", 832, 4.4, 6.0), "akira": ("piece", 768, 4.2, 5.8),
     "mzyk": ("piece", 672, 3.6, 5.0), "kabel": ("piece", 768, 4.4, 6.0), "zgrzyt": ("wild", 832, 4.8, 6.6),
     "kleks": ("throwup", 480, 2.2, 3.6), "bzik": ("throwup", 448, 2.0, 3.2), "pyk": ("throwup", 432, 1.8, 2.8), "mgla": ("throwup", 480, 2.2, 3.6), "neko": ("throwup", 384, 1.6, 2.6),
-    "gzyms": ("roller", 640, 4.5, 8.0), "jutro": ("roller", 768, 5.0, 8.5),
+    "gzyms": ("roller", 640, 4.5, 11.5), "jutro": ("roller", 768, 5.0, 12.0),
     "tag-remur": ("tag", 416, 1.3, 2.0), "tag-nana": ("tag", 384, 1.2, 1.8), "tag-akira": ("tag", 352, 1.1, 1.6), "tag-mzyk": ("tag", 352, 0.9, 1.5), "tag-kleks": ("tag", 352, 0.9, 1.5),
     "hebi": ("hebi", 384, 1.2, 2.0), "tag-ameonna": ("tag", 320, 0.9, 1.4), "tag-oko": ("tag", 320, 0.8, 1.4),
     "koziolek": ("stencil", 320, 0.7, 1.2), "porty": ("stencil", 304, 0.7, 1.1), "cebularz": ("stencil", 304, 0.7, 1.1), "kod": ("stencil", 304, 0.7, 1.1), "hebi-szablon": ("hebi", 288, 0.8, 1.3),
     "plakat-oko": ("poster", 304, 0.7, 0.9), "plakat-deszcz": ("poster", 304, 0.7, 0.9), "vlepki": ("poster", 384, 0.8, 1.1),
     "zamal-nie": ("buff", 512, 2.4, 3.6), "zamal": ("buff", 512, 2.4, 3.6),
-    "karp": ("mural", 544, 3.6, 6.2), "zuraw": ("mural", 544, 3.6, 6.2),
+    "karp": ("mural", 544, 5.2, 10.0), "zuraw": ("mural", 832, 6.0, 12.5),
 }
 WZORY = {**duze.WZORY, **wrzuty.WZORY, **tagi.WZORY, **szablony.WZORY, **murale.WZORY}
 
@@ -78,13 +78,19 @@ def rozlej(im):
     return out
 
 
-def tabele(miejsca, wys):
+def jasnosc(im):
+    """Średnia jasność farby, liniowo 0..1: od niej zależy, na jakim tynku ją widać."""
+    a = im[..., 3].astype(np.float32)
+    return round(float(((im[..., :3] / 255.0) ** 2.2 @ np.array([0.2126, 0.7152, 0.0722]) * a).sum() / a.sum()), 2)
+
+
+def tabele(miejsca, wys, jasne):
     rdzen = ["export const GRAFFITI_TABLE: readonly GraffitiDesign[] = ["]
     silnik = ["/** Written by `tools/graffiti/graffiti.py`; do not edit. Where each design is in the atlas (texels: left, top, width, height), in the order of `GRAFFITI_TABLE`. */",
               f"export const GRAFFITI_ATLAS = {{ width: {SZER}, height: {wys} }} as const;", "", "export const GRAFFITI_RECTS: readonly (readonly [number, number, number, number])[] = ["]
     for n, (rodz, _, od, do) in SPIS.items():
         x, y, w, h = miejsca[n]
-        rdzen.append(f'  {{ name: "{n}", kind: "{rodz}", aspect: {round(w / h, 4)}, from: {od}, to: {do} }},')
+        rdzen.append(f'  {{ name: "{n}", kind: "{rodz}", aspect: {round(w / h, 4)}, from: {od}, to: {do}, light: {jasne[n]} }},')
         silnik.append(f"  [{x}, {y}, {w}, {h}],")
     # W pliku z układem wariantu, bo narzędzia mapy czytają go przez node, a rdzeń nie importuje z rozszerzeniem.
     uklad = REPO / "packages/core/src/world/decals.ts"
@@ -104,7 +110,7 @@ def atlas(procesy):
     for nazwa, im in (("graffiti.webp", pole), ("graffiti-low.webp", maly)):
         Image.fromarray(im).save(TEKSTURY / nazwa, quality=88, alpha_quality=80, method=6, exact=True)
         print(nazwa, im.shape[1], "x", im.shape[0], (TEKSTURY / nazwa).stat().st_size, "B")
-    tabele(miejsca, wys)
+    tabele(miejsca, wys, {n: jasnosc(im) for n, im in obrazy.items()})
     print(len(SPIS), "wzorów, zajęte", round(sum(w * h for _, _, w, h in miejsca.values()) / (wys * SZER), 3))
 
 
@@ -112,14 +118,33 @@ def tynk(h, w, ziarno, b="#77695f"):
     return (barwa(b) * (1 + 0.16 * (szum((h, w), 90, ziarno, 4) - 0.5) + 0.1 * (szum((h, w), 2.5, ziarno + 1, 2) - 0.5))[..., None]).astype(np.float32)
 
 
+def vnoise(x, y):
+    """Szum shadera gry (`toon-shader.ts`), ta sama siatka i wygładzenie."""
+    los = lambda a, b: (np.sin(a * 127.1 + b * 311.7) * 43758.5453) % 1
+    i, j = np.floor(x), np.floor(y)
+    f, g = x - i, y - j
+    f, g = f * f * (3 - 2 * f), g * g * (3 - 2 * g)
+    return (los(i, j) * (1 - f) + los(i + 1, j) * f) * (1 - g) + (los(i, j + 1) * (1 - f) + los(i + 1, j + 1) * f) * g
+
+
+PLATY = ((0.3, 0.05), (0.7, 0.24))
+UBYTEK = (0.235, 0.115)
+
+
+def platy(h, w, wiek, x0=0, y0=0):
+    """Gdzie farba odpadła (1), jak w `wall-graffiti.ts`: płatki węższe niż pół kreski tagu."""
+    y, x = np.mgrid[y0 : y0 + h, x0 : x0 + w].astype(np.float64) + 0.5
+    n = sum(m * vnoise(x * k, y * k) for m, k in PLATY)
+    return krok(0.0, 0.05, UBYTEK[0] + UBYTEK[1] * wiek - n) * (wiek > 0)
+
+
 def postarz(o, wiek, ziarno):
-    """Wiek 0..1 jak w materiale gry: farba blednie i odpada płatami."""
+    """Wiek 0..1 jak w materiale gry: farba głównie blednie, odpada drobnymi płatkami."""
     h, w = o.shape[:2]
-    lata = szum((h, w), 22, ziarno, 2) * 0.65 + szum((h, w), 3, ziarno + 1, 1) * 0.35
-    a = o[..., 3] * (1 - krok(0.0, 0.05, 0.18 + 0.26 * wiek - lata) * (wiek > 0))
+    a = o[..., 3] * (1 - platy(h, w, wiek, ziarno * 97))
     szary = o[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
-    k = o[..., :3] * (1 - 0.5 * wiek) + (0.75 * szary[..., None] + 0.1) * 0.5 * wiek
-    return np.dstack([k, a])
+    k = o[..., :3] * (1 - 0.42 * wiek) + (0.8 * szary[..., None] + 0.12) * 0.42 * wiek
+    return np.dstack([k, a]).astype(np.float32)
 
 
 def arkusz(plik, nazwy):

@@ -1,3 +1,4 @@
+import { TAG_PAINTS } from "@seki/core";
 import { Constants, type Scene, Texture } from "../babylon";
 import { fileRetriesOf } from "../file-retry";
 import { GRAFFITI_ATLAS } from "../renderer/mapcity/graffiti-atlas.generated";
@@ -16,13 +17,18 @@ export const GRAFFITI_LOW_FILE = "graffiti-low.webp";
 export const SPRAY = {
   /** How light the paint is under the lamps. */
   paint: 0.92,
-  /** How much of a faded piece has come off and how much more of an old one (it is still to be read), and how pale the old one is. */
-  chipped: [0.18, 0.26],
-  faded: 0.5,
+  /** The flakes: how much of the noise's height has come off a faded piece and how much more of an old one (8 and 16 % of the paint), and the noise's two grains, per texel: narrower than half a tag's stroke. */
+  chipped: [0.235, 0.115], grain: [0.05, 0.24],
+  /** Age shows mostly in the colour: how far an old one has gone to chalk. */
+  faded: 0.42,
   /** How bright the shining paint is by night. */
-  glow: 0.62,
-  /** The light a wall's shade leaves on it, so that the paint is no darker than its wall: how much, of what hue, gone where the light on it is so many times more. */
-  shade: { least: 0.16, hue: [0.95, 0.88, 1.12], gone: 3 },
+  glow: 0.37,
+  /** From which cover on the paint is whole: under it its grains thin out into the wall. */
+  whole: 0.74,
+  /** The light a wall's shade leaves on it by day and by night, and a mural's floodlight: how much, of what hue, gone where the light on it is so many times more. */
+  shade: { day: 0.3, night: 0.3, mural: 0.62, hue: [1, 0.95, 1.06], gone: 1.6 },
+  /** How much of its own colour it keeps in light of another. */
+  keep: 0.6,
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
@@ -40,36 +46,39 @@ export const GRAFFITI_PAINT_GLSL = /* glsl */ `#ifdef ${GRAFFITI}
   if (vUV.x > 0.5) {
     vec4 spray = textureGrad(${GRAFFITI_SAMPLER}, vUV / ${SIZE}, sprayX / ${SIZE}, sprayY / ${SIZE});
     float age = vColor.r;
-    // Flakes off in patches, the thin paint first.
-    float flake = 0.65 * vnoise(vUV * 0.045) + 0.35 * vnoise(vUV * 0.33);
+    // Flakes off in small patches; the word stays whole.
+    float flake = 0.3 * vnoise(vUV * ${f(SPRAY.grain[0])}) + 0.7 * vnoise(vUV * ${f(SPRAY.grain[1])});
     float left = spray.a * (1.0 - step(0.01, age) * smoothstep(0.0, 0.05, ${f(SPRAY.chipped[0])} + ${f(SPRAY.chipped[1])} * age - flake));
-    // The edge a pixel wide however near, its last pixel broken up like the mist of a can; from afar thin lines thin out.
-    float wide = clamp(max(length(sprayX), length(sprayY)), 0.15, 1.0) * 0.7;
-    float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-    if ((left - 0.5) / wide + 0.5 <= 0.04 + 0.92 * grain) discard;
-    float turn = vColor.g * 6.2831853;
+    // A can's edge: its grains rarer and rarer, on the wall itself from near, a pixel each from afar.
+    vec2 speck = max(length(sprayX), length(sprayY)) < 0.5 ? floor(vUV * 2.0) : gl_FragCoord.xy;
+    float grain = fract(52.9829189 * fract(dot(speck, vec2(0.06711056, 0.00583715))));
+    if (left / ${f(SPRAY.whole)} <= 0.03 + 0.97 * grain) discard;
+    // The hue turns round the greys, its light kept; a tag is sprayed from a can of its own.
+    float can = floor(vColor.g * 16.0 + 0.5);
+    vec3 cans[8] = vec3[8](${TAG_PAINTS.map((c) => `vec3(${[1, 3, 5].map((k) => f(Number((parseInt(c.slice(k, k + 2), 16) / 255).toFixed(3)))).join(", ")})`).join(", ")});
+    float turn = can * 0.78539816;
     vec3 axis = vec3(0.57735);
     vec3 paint = spray.rgb * cos(turn) + cross(axis, spray.rgb) * sin(turn) + axis * dot(axis, spray.rgb) * (1.0 - cos(turn));
+    paint += dot(spray.rgb - paint, vec3(0.3, 0.59, 0.11));
+    if (can > 7.5) paint = cans[int(min(can - 8.0, 7.0))];
     paint = clamp(paint, 0.0, 1.0);
-    paint = mix(paint, vec3(0.75 * dot(paint, vec3(0.3, 0.59, 0.11)) + 0.1), ${f(SPRAY.faded)} * age);
+    paint = mix(paint, vec3(0.8 * dot(paint, vec3(0.3, 0.59, 0.11)) + 0.12), ${f(SPRAY.faded)} * age);
     albedo = paint * ${f(SPRAY.paint)};
-    sprayLight = vec4(paint, vColor.b * ${f(SPRAY.glow)});
+    sprayLight = vec4(paint, vColor.b);
   }
 #endif
 `;
 
-/** Before the haze: what the walls have and the street furniture has not (the neon's light low on them, no black hole in the shade), and the shining paint by night. */
+/** Before the haze: the paint keeps its own colour and is no black hole in the shade, a mural has its floodlight by night, and the shining paint shines. */
 export const GRAFFITI_AIR_GLSL = /* glsl */ `#ifdef ${GRAFFITI}
   if (vUV.x > 0.5) {
-#ifdef DUSK
-    float fall = dot(color, vec3(0.3, 0.59, 0.11)) / max(dot(albedo, vec3(0.3, 0.59, 0.11)), 0.02);
-    float dim = max(1.0 - fall / ${f(Number((SPRAY.shade.least * SPRAY.shade.gone).toFixed(3)))}, 0.0);
-    color += albedo * vec3(${SPRAY.shade.hue.map(f).join(", ")}) * ${f(SPRAY.shade.least)} * dim;
-#else
-    color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * 0.18 * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
-#endif
+    float dark = clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
+    float light = dot(color, vec3(0.3, 0.59, 0.11)) / max(dot(albedo, vec3(0.3, 0.59, 0.11)), 0.02);
+    color = mix(color, albedo * light, ${f(SPRAY.keep)});
+    float least = mix(${f(SPRAY.shade.day)}, sprayLight.a > 0.25 && sprayLight.a < 0.75 ? ${f(SPRAY.shade.mural)} : ${f(SPRAY.shade.night)}, dark);
+    color += albedo * vec3(${SPRAY.shade.hue.map(f).join(", ")}) * least * max(1.0 - light / (least * ${f(SPRAY.shade.gone)}), 0.0);
+    color = mix(color, sprayLight.rgb, step(0.75, sprayLight.a) * ${f(SPRAY.glow)} * dark);
   }
-  color = mix(color, sprayLight.rgb, sprayLight.a * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
 #endif
 `;
 

@@ -65,7 +65,7 @@ def nana():
     def chmura(pl, c):
         w = pl.pogrub(c, 11, 0.5)
         pl.mgielka(w, "#2be0c8", 9, 0.9)
-        pl.poloz(w, "#23cdbb")
+        pl.poloz(pl.miekko(w, 1.4), "#23cdbb")
         pl.poloz(w * raster_y(pl, 112, 10, 6), "#8ff5dc")
 
     napis(pl, lit, wyp, wektor=(8, -15), boki=("#8a3cf0", "#4a1a9c"), tusz="#1b0f3a", kontur=3.3, drugi=("#fffdf4", 2.4), chmura=chmura, zaciek=14, po_literze=po)
@@ -185,7 +185,7 @@ def zgrzyt():
     def chmura(pl, c):
         w = pl.pogrub(c, 10, 0.6)
         pl.mgielka(w, "#23306e", 8, 0.8)
-        pl.poloz(w, "#2b3a86")
+        pl.poloz(pl.miekko(w, 1.4), "#2b3a86")
         pl.poloz(w * raster_y(pl, 122, 40, 6), "#4d6be0")
 
     napis(pl, lit, wyp, wektor=(12, -13), boki=("#35d6e8", "#1b6fb8"), tusz=TUSZ, kontur=2.7, drugi=("#f3f7ff", 2.2), chmura=chmura, kolejnosc=[1, 3, 0, 2, 5, 4], zaciek=12, po_literze=po)

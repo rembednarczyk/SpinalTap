@@ -28,7 +28,7 @@ def wrzut(lit, szer, ziarno, wyp, obrys, *, drugi=None, cien=None, blask="#fffff
     if drugi:
         d = pl.pogrub(calosc, kontur + 2.6, 0.45)
         pl.mgielka(d, drugi, 6, 0.8)
-        pl.poloz(d, drugi)
+        pl.poloz(pl.miekko(d, 0.7), drugi)
     if cien:
         c = pl.maska(unary_union([affinity.translate(unary_union(lit).buffer(kontur * 0.6), 6 * t, -7 * t) for t in np.linspace(0.2, 1, 9)]))
         pl.poloz(c, cien)
