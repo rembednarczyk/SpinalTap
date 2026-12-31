@@ -202,7 +202,7 @@ describe("the glitch scan's decal checks (ADR-0058 stage 6)", () => {
     only("decal-in-window", [on(TENEMENT_S, "house-plate", pane, plate(2.2))]);
     none([on(TENEMENT_S, "house-plate", pier, plate(2.2))]);
     // On the plinth band's face over the tenement's gate and panes: the band hides them.
-    none([22, 25, 28].map((x) => on(TENEMENT_S, "graffiti", x, onBand(2.5, 0.5, 1.2))));
+    none([22, 25, 28].map((x) => on(TENEMENT_S, "graffiti", x, onBand(2.2, 0.5, 1.2))));
     // Under the ground floor's line the shader paints no glass (the band hides such a piece: another check's).
     expect(run([22, 25, 28].map((x) => on(TENEMENT_S, "graffiti", x, graffiti(3, 0.6, 0.3))))["decal-in-window"]).toBe(0);
   });

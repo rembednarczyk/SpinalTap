@@ -45,6 +45,8 @@ describe("the paint on the wall", () => {
     const empty = () => [0, 0, 0, 0];
     const box = (u: number, v: number) => ({ picture: empty, with: { vUV: [u, v], vColor: [0.4, 0.5, 0.6, 1], sunColor: [1, 1, 1] } as never });
     for (const [u, v] of [[0.6, 0.2], [1, 0], [1, 1], [PAINT_FROM - 0.1, 1]] as const) close(pixel(box(u, v)), pixel(box(u, v), ["DRESS_FLAGS", "VERTEXCOLOR", "UV1"]), 12);
+    const shade = (u: number, selfLit: number) => ({ picture: empty, with: { vUV: [u, 1], vColor: [0.4, 0.5, 0.6, 1], sunColor: [0, 0, 0], selfLit } as never });
+    for (const u of [1, PAINT_FROM - 0.1]) for (const lit of [0.6, 1]) close(pixel(shade(u, lit)), pixel(shade(u, lit), ["DRESS_FLAGS", "VERTEXCOLOR", "UV1"]), 12);
     for (const u of [PAINT_FROM + 0.1, 8]) {
       expect(isLeft(box(u, 200))).toBe(false);
       close(pixel({ with: { vUV: [u, 200.25] } as never }), pixel());

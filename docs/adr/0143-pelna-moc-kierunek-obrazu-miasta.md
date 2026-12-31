@@ -266,8 +266,8 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 
 - **Wzornik** (`tools/graffiti`, Python): 36 własnych wzorów rysowanych od zera z ziarna, bez krojów pisma. Kolejność farby jak u writerów: wypełnienie, wzór, bryła, kontur, błyski. Jeden atlas 2048×3328, na telefon połowa boku. Tabele w `core` i `engine` pisze generator; nowy wzór tylko na koniec listy, bo numer siedzi w kaflach.
 - **Silnik** (`npr/wall-graffiti.ts`): malunek jest częścią mebli ulicy, więc nie ma własnego wywołania rysowania. Gdzie farby brak, widać tynk; farba bierze światło, deszcz i mgłę ściany. Trzy wieki (świeże, spłowiałe, stare) i podmiana barw siedzą w wariancie. W cieniu farba ma własny udział światła: 0,295 w dzień, 0,5 w nocy, mural 0,74. Działa bez `look`.
-- **Miejsca** (`tools/osm-import/src/graffiti-*.ts`): plan liczy całe miasto naraz. Zero na 154 domach z rejestru NID (143 pewne i 11 wątpliwych), w miejscach kultu i na Starym Mieście. Ten sam wzór najbliżej 60 m, to samo słowo 15 m, świecące 120 m od siebie, znaki Hebi do 90 m od ich ludzi. Na jednej ścianie odstępy do 1 m albo od 6 m i środki na różnej wysokości, a ciemna puszka tylko na jasnym tynku.
-- **Wynik:** 373 malunki zamiast 911. Wzór „porty” nie ma na razie żadnej ściany.
+- **Miejsca** (`tools/osm-import/src/graffiti-*.ts`): plan liczy całe miasto naraz. Zero na 154 domach z listy NID (143 pewne i 11 wątpliwych), na budynkach kultu, na domach stojących w ponad 40 % na terenach kościelnych i na Starym Mieście. Plan omija też ściany z murem do 0,3 m przed nimi i ścianę wyższego sąsiada. Ten sam wzór najbliżej 60 m, to samo słowo 15 m, świecące 120 m od siebie, znaki Hebi do 90 m od ich ludzi. Na jednej ścianie odstępy do 1 m albo od 6 m i środki na różnej wysokości, a ciemna puszka tylko na jasnym tynku.
+- **Wynik:** 357 malunków zamiast 911. Wzór „porty” nie ma na razie żadnej ściany.
 - **Różnica wobec wzorca** (Night City): u nas ten sam wzór nie wraca w jednym widoku, a zabytki zostają czyste.
 - **Następne porcje:** mural patronki na klinice, trzeci mural bliżej trasy, plamy farby, lampy na murach.
 
