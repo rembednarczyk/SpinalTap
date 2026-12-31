@@ -1,0 +1,272 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/radiowoz/mut5.json",
+ "ref": "HEAD",
+ "sha": "d91057a7aef0152aa5163555ed1facb147dc6e3b",
+ "baseline": {
+  "files": 2,
+  "tests": 26,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "police-beside.ts:78 warunek",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "3ee0be29cacb9b61"
+  },
+  {
+   "name": "police-driver.ts:348 warunek 2",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) by where it drives from 0.5 m/s on, up to 0.4 rad off its nose: AssertionError: expected [ false, false ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "365dfe8353159f29"
+  },
+  {
+   "name": "police-round.ts:293 warunek 2",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/police-round-map.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-map.test.ts > round somebody on its way by what the map has there (G-2234) away from them, else on their other side, else nearer to them, else not at all: AssertionError: expected [ 2.5199999999998184, …(1) ] to deeply equal [ Array(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/police-round-map.test.ts"
+   ],
+   "key": "fb6d190485e56987"
+  },
+  {
+   "name": "CARRIED 0.5, 0.25, ",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) by where it drives from 0.5 m/s on, up to 0.4 rad off its nose: AssertionError: expected [ false, false ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "418e2d9e029acbe2"
+  },
+  {
+   "name": "CARRIED 0.5, 1.5, ",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) on a cambered street it keeps to its line going by slowly, by where it drives and not by its nose (G-2203): AssertionError: expected 0.5166699511951265 to be less than 0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "5d78aeb236a8acdd"
+  },
+  {
+   "name": "CARRIED 0.4 0.2 ",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) by where it drives from 0.5 m/s on, up to 0.4 rad off its nose: AssertionError: expected 0.5045570305906317 not to be 0.5045570305906317 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "20c9d0453143248e"
+  },
+  {
+   "name": "CARRIED 0.4 1.2 ",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "bff66191df4bdb58"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "reszta",
+  "mutacje": [
+   {
+    "nazwa": "police-beside.ts:78 warunek",
+    "plik": "packages/sim/src/world/police-beside.ts",
+    "tekst": "  near.flatMap((o) => (o.yaw === undefined || standing(o) ? [] : [{ ...o, x: o.x + (o.vx * time) / 2, z: o.z + (o.vz * time) / 2, vx: 0, vz: 0, l: o.l + (Math.hypot(o.vx, o.vz) * time) / 2 }]));",
+    "zamiana": "  near.flatMap((o) => (false || standing(o) ? [] : [{ ...o, x: o.x + (o.vx * time) / 2, z: o.z + (o.vz * time) / 2, vx: 0, vz: 0, l: o.l + (Math.hypot(o.vx, o.vz) * time) / 2 }]));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-beside.ts:78 o.yaw === undefined → false",
+     "symbol": "drivenOver"
+    }
+   },
+   {
+    "nazwa": "police-driver.ts:348 warunek 2",
+    "plik": "packages/sim/src/world/police-driver.ts",
+    "tekst": "v < CARRIED.from",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-driver.ts:348 v < CARRIED.from → false",
+     "symbol": "carriedOff"
+    }
+   },
+   {
+    "nazwa": "police-round.ts:293 warunek 2",
+    "plik": "packages/sim/src/world/police-round.ts",
+    "tekst": "by.lat - aside >= 0",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-round-map.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-round.ts:293 by.lat - aside >= 0 → false",
+     "symbol": "roundBody"
+    }
+   },
+   {
+    "nazwa": "CARRIED 0.5, 0.25, ",
+    "plik": "packages/sim/src/world/police-driver.ts",
+    "tekst": "const CARRIED = { from: 0.5, most: 0.4 } as const;",
+    "zamiana": "const CARRIED = { from: 0.25, most: 0.4 } as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   },
+   {
+    "nazwa": "CARRIED 0.5, 1.5, ",
+    "plik": "packages/sim/src/world/police-driver.ts",
+    "tekst": "const CARRIED = { from: 0.5, most: 0.4 } as const;",
+    "zamiana": "const CARRIED = { from: 1.5, most: 0.4 } as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   },
+   {
+    "nazwa": "CARRIED 0.4 0.2 ",
+    "plik": "packages/sim/src/world/police-driver.ts",
+    "tekst": "const CARRIED = { from: 0.5, most: 0.4 } as const;",
+    "zamiana": "const CARRIED = { from: 0.5, most: 0.2 } as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   },
+   {
+    "nazwa": "CARRIED 0.4 1.2 ",
+    "plik": "packages/sim/src/world/police-driver.ts",
+    "tekst": "const CARRIED = { from: 0.5, most: 0.4 } as const;",
+    "zamiana": "const CARRIED = { from: 0.5, most: 1.2 } as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   }
+  ]
+ }
+}

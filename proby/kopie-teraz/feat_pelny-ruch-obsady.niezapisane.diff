@@ -1,200 +1,427 @@
 diff --git a/packages/engine/src/renderer/skirt-legs.ts b/packages/engine/src/renderer/skirt-legs.ts
-index 6589c6d9d..78c195d1a 100644
+index 78c195d1a..6589c6d9d 100644
 --- a/packages/engine/src/renderer/skirt-legs.ts
 +++ b/packages/engine/src/renderer/skirt-legs.ts
-@@ -13,19 +13,27 @@ import { solesOf } from "./soles";
+@@ -13,27 +13,19 @@ import { solesOf } from "./soles";
   */
  
  /** How thick a leg is about its line at the hip, the knee and the ankle, in lengths of the thigh, and the cloth over it (m). */
--const [HIP, KNEE, ANKLE, CLOTH] = [0.19, 0.16, 0.12, 0.016];
-+const [HIP, KNEE, ANKLE, CLOTH] = [0.19, 0.16, 0.12, 0.02];
+-const [HIP, KNEE, ANKLE, CLOTH] = [0.19, 0.16, 0.12, 0.02];
++const [HIP, KNEE, ANKLE, CLOTH] = [0.19, 0.16, 0.12, 0.016];
  /** The cloth beside a leg goes with it, less and less so far to the side, in half widths of the row. */
  const ASIDE = 1.1;
  /** The belt holds the cloth at the waist, which hangs on its own wholly only so far down the skirt (of its height); the legs are felt from there on. */
  const BELT = 0.25;
--/** From the waist to the hem the cloth goes out in one line, the first of the way so much steeper than all of it: row by row it broke over the thigh. */
--const FLARES = 2;
--/** So far out at the hem the front and the back stay whole, and at most so far (m): over a thigh that lies it would be a bag. */
--const OUT = [[0.24, 0.4], [0.16, 0.26]] as const;
-+/** Down to a knee that steps ahead, so far down the skirt, the cloth goes out in a bow, the first of the way steeper: row by row it broke over the thigh. */
-+const [AT_KNEE, FLARES] = [0.62, 2];
-+/** From the knee it hangs down again, and goes in no more than so much for a metre down. */
-+const SLANT = 0.45;
-+/** So far out ahead and behind it stays whole, and at most so far (m): over a thigh that lies it would be a bag. */
-+const OUT = [[0.3, 0.4], [0.16, 0.26]] as const;
-+/** What one side goes out the other goes in, so much of it and no further (m), as far as its legs have room: standing out both ways it was a hoop. */
-+const [TAUT, IN] = [0.6, 0.1];
-+/** The hem is never wider than this from the front to the back, of what it hangs still; a shin thrown back further, in a run, comes out under it, and the hem lies on the calf: up there wholly once the ankle is so far past it (m). */
-+const [WIDEST, PAST] = [1.6, 0.05];
+-/** Down to a knee that steps ahead, so far down the skirt, the cloth goes out in a bow, the first of the way steeper: row by row it broke over the thigh. */
+-const [AT_KNEE, FLARES] = [0.62, 2];
+-/** From the knee it hangs down again, and goes in no more than so much for a metre down. */
+-const SLANT = 0.45;
+-/** So far out ahead and behind it stays whole, and at most so far (m): over a thigh that lies it would be a bag. */
+-const OUT = [[0.3, 0.4], [0.16, 0.26]] as const;
+-/** What one side goes out the other goes in, so much of it and no further (m), as far as its legs have room: standing out both ways it was a hoop. */
+-const [TAUT, IN] = [0.6, 0.1];
+-/** The hem is never wider than this from the front to the back, of what it hangs still; a shin thrown back further, in a run, comes out under it, and the hem lies on the calf: up there wholly once the ankle is so far past it (m). */
+-const [WIDEST, PAST] = [1.6, 0.05];
++/** From the waist to the hem the cloth goes out in one line, the first of the way so much steeper than all of it: row by row it broke over the thigh. */
++const FLARES = 2;
++/** So far out at the hem the front and the back stay whole, and at most so far (m): over a thigh that lies it would be a bag. */
++const OUT = [[0.24, 0.4], [0.16, 0.26]] as const;
  /** A thigh is felt once it points to the ground (how far down it reaches, of its length): from a lying one, or knees drawn up on the back, the cloth slides off. */
  const DOWN = [0, 0.4] as const;
  /** The cloth is pushed out in so long a time (s) and no faster (m/s), and falls back slower: from a step to the next it stays out, on one that got up it is down before her stick stands in it. */
--const [GIVES, FASTEST, FALLS, SETTLES] = [0.03, 1.5, 0.28, 0.07];
-+const [GIVES, FASTEST, RISES, FALLS, SETTLES] = [0.012, 2.6, 1.7, 0.06, 0.07];
-+/** ... and the hem goes up with a calf that is thrown back so fast (m/s). */
-+const FLICKS = 5;
+-const [GIVES, FASTEST, RISES, FALLS, SETTLES] = [0.012, 2.6, 1.7, 0.06, 0.07];
+-/** ... and the hem goes up with a calf that is thrown back so fast (m/s). */
+-const FLICKS = 5;
++const [GIVES, FASTEST, FALLS, SETTLES] = [0.03, 1.5, 0.28, 0.07];
  /** The skirt leans ahead with the body so far (radians), and at most so much further: of one that bends down it hangs on. */
  const LEANS = [0.17, 0.12] as const;
  
-@@ -53,9 +61,15 @@ interface Skirt {
+@@ -61,15 +53,9 @@ interface Skirt {
    readonly triangles: readonly number[];
    /** From the waist down. */
    readonly rows: readonly Row[];
--  /** How far each leg has the hem out ahead and behind (m); null: not on its legs. */
--  out: [[number, number], [number, number]] | null;
-+  /** How far each leg has the cloth out ahead, behind and to its side (m); null: not on its legs. */
-+  out: readonly (readonly [Out, Out, Out])[] | null;
-+  /** How far up either calf has the hem behind (m). */
-+  readonly up: [number, number];
+-  /** How far each leg has the cloth out ahead, behind and to its side (m); null: not on its legs. */
+-  out: readonly (readonly [Out, Out, Out])[] | null;
+-  /** How far up either calf has the hem behind (m). */
+-  readonly up: [number, number];
++  /** How far each leg has the hem out ahead and behind (m); null: not on its legs. */
++  out: [[number, number], [number, number]] | null;
  }
-+/** How far out the cloth is at the knee and at the hem (m); negative: further in than it hangs. */
-+type Out = [knee: number, hem: number];
-+const WAYS = [0, 1, 2] as const;
-+type Way = (typeof WAYS)[number];
+-/** How far out the cloth is at the knee and at the hem (m); negative: further in than it hangs. */
+-type Out = [knee: number, hem: number];
+-const WAYS = [0, 1, 2] as const;
+-type Way = (typeof WAYS)[number];
  const skirts = new WeakMap<CharacterRig, Skirt>();
  
  /** A figure's long skirt is on; null: off again. */
-@@ -86,7 +100,7 @@ export const wearSkirtLegs = (rig: CharacterRig, mesh: Mesh | null): void => {
+@@ -100,7 +86,7 @@ export const wearSkirtLegs = (rig: CharacterRig, mesh: Mesh | null): void => {
    mesh.setVerticesData(VertexBuffer.PositionKind, still.slice(), true);
    mesh.setVerticesData(VertexBuffer.NormalKind, stillNormals.slice(), true);
    skirts.set(rig, {
--    mesh, still, stillNormals, at: still.slice(), normals: stillNormals.slice(), placeOf, facesIn, triangles, out: null,
-+    mesh, still, stillNormals, at: still.slice(), normals: stillNormals.slice(), placeOf, facesIn, triangles, out: null, up: [0, 0],
+-    mesh, still, stillNormals, at: still.slice(), normals: stillNormals.slice(), placeOf, facesIn, triangles, out: null, up: [0, 0],
++    mesh, still, stillNormals, at: still.slice(), normals: stillNormals.slice(), placeOf, facesIn, triangles, out: null,
      hung: Float32Array.from(hung), places: Float32Array.from(hung), facing: new Float32Array(hung.length),
      rows: [...rows].sort(([a], [b]) => b - a).map(([y, places]) => ({ y: y / 1e4, wide: most(places, 0), deep: most(places, 2), places })),
    });
-@@ -114,28 +128,40 @@ const legAt = ([hip, knee, ankle]: readonly [Vector3, Vector3, Vector3], long: n
+@@ -128,40 +114,28 @@ const legAt = ([hip, knee, ankle]: readonly [Vector3, Vector3, Vector3], long: n
    return [a.x + (b.x - a.x) * k, a.z + (b.z - a.z) * k, long * (from + (to - from) * k) + CLOTH];
  };
  
--/** How far the hem goes out for a leg, ahead (0) or behind (1), so that all of the cloth is over it. */
--const outOver = (s: Skirt, leg: readonly [Vector3, Vector3, Vector3], long: number, way: 0 | 1): number => {
-+const bow = (down: number): number => down * (FLARES - (FLARES - 1) * down);
-+/** How far out the cloth is so far down (0..1). */
-+const outAt = ([knee, hem]: Readonly<Out>, down: number): number => (down <= AT_KNEE ? knee * bow(down / AT_KNEE) : knee + ((hem - knee) * (down - AT_KNEE)) / (1 - AT_KNEE));
-+const softly = (out: number, [whole, most]: readonly [number, number]): number => (out <= whole ? out : whole + (most - whole) * (1 - Math.exp((whole - out) / (most - whole))));
-+
-+/** How far the cloth goes out for a leg, ahead (0), behind (1) or to its side (2), so that all of it is over the leg. */
-+const outOver = (s: Skirt, leg: readonly [Vector3, Vector3, Vector3], long: number, way: Way): Out => {
+-const bow = (down: number): number => down * (FLARES - (FLARES - 1) * down);
+-/** How far out the cloth is so far down (0..1). */
+-const outAt = ([knee, hem]: Readonly<Out>, down: number): number => (down <= AT_KNEE ? knee * bow(down / AT_KNEE) : knee + ((hem - knee) * (down - AT_KNEE)) / (1 - AT_KNEE));
+-const softly = (out: number, [whole, most]: readonly [number, number]): number => (out <= whole ? out : whole + (most - whole) * (1 - Math.exp((whole - out) / (most - whole))));
+-
+-/** How far the cloth goes out for a leg, ahead (0), behind (1) or to its side (2), so that all of it is over the leg. */
+-const outOver = (s: Skirt, leg: readonly [Vector3, Vector3, Vector3], long: number, way: Way): Out => {
++/** How far the hem goes out for a leg, ahead (0) or behind (1), so that all of the cloth is over it. */
++const outOver = (s: Skirt, leg: readonly [Vector3, Vector3, Vector3], long: number, way: 0 | 1): number => {
    const [top, hem] = [s.rows[0]!.y, s.rows.at(-1)!.y];
--  let out = 0;
-+  const out: Out = [-IN, -IN];
+-  const out: Out = [-IN, -IN];
++  let out = 0;
    for (const { y, wide, deep } of s.rows) {
      const down = (top - y) / (top - hem);
      if (down < BELT) continue;
      const [x, z, r] = legAt(leg, long, y);
--    const cloth = deep * Math.sqrt(Math.max(0, 1 - ((Math.abs(x) + 0.5 * r) / wide) ** 2));
--    out = Math.max(out, ((way ? -z : z) + r - cloth) / flare(down));
-+    const [along, across, to, by] = way === 2 ? [Math.abs(x), z, wide, deep] : [way ? -z : z, x, deep, wide];
-+    const off = (Math.abs(across) + (way === 2 ? 0 : 0.5 * r)) / by;
-+    // One far ahead or behind has the cloth out that way.
-+    const lacks = (along + r - to * Math.sqrt(Math.max(0, 1 - off * off))) * (way === 2 ? 1 - smooth((off - 0.6) / 0.3) : 1);
-+    if (down <= AT_KNEE) out[0] = Math.max(out[0], lacks / bow(down / AT_KNEE));
-+    else {
-+      const on = (down - AT_KNEE) / (1 - AT_KNEE);
-+      // Nearly at the knee's row it is the knee that has to give.
-+      if (on < 0.4) out[0] = Math.max(out[0], lacks);
-+      out[1] = Math.max(out[1], (lacks - out[0] * (1 - on)) / Math.max(0.4, on));
-+    }
+-    const [along, across, to, by] = way === 2 ? [Math.abs(x), z, wide, deep] : [way ? -z : z, x, deep, wide];
+-    const off = (Math.abs(across) + (way === 2 ? 0 : 0.5 * r)) / by;
+-    // One far ahead or behind has the cloth out that way.
+-    const lacks = (along + r - to * Math.sqrt(Math.max(0, 1 - off * off))) * (way === 2 ? 1 - smooth((off - 0.6) / 0.3) : 1);
+-    if (down <= AT_KNEE) out[0] = Math.max(out[0], lacks / bow(down / AT_KNEE));
+-    else {
+-      const on = (down - AT_KNEE) / (1 - AT_KNEE);
+-      // Nearly at the knee's row it is the knee that has to give.
+-      if (on < 0.4) out[0] = Math.max(out[0], lacks);
+-      out[1] = Math.max(out[1], (lacks - out[0] * (1 - on)) / Math.max(0.4, on));
+-    }
++    const cloth = deep * Math.sqrt(Math.max(0, 1 - ((Math.abs(x) + 0.5 * r) / wide) ** 2));
++    out = Math.max(out, ((way ? -z : z) + r - cloth) / flare(down));
    }
--  const [whole, most] = OUT[way];
--  const soft = out <= whole ? out : whole + (most - whole) * (1 - Math.exp((whole - out) / (most - whole)));
--  return soft;
-+  if (way === 2) return [Math.max(0, out[0]), Math.max(0, out[1])];
-+  const [knee, end] = [softly(out[0], OUT[way]), softly(out[1], OUT[way])];
-+  return [knee, Math.max(end, knee - SLANT * (1 - AT_KNEE) * (top - hem))];
+-  if (way === 2) return [Math.max(0, out[0]), Math.max(0, out[1])];
+-  const [knee, end] = [softly(out[0], OUT[way]), softly(out[1], OUT[way])];
+-  return [knee, Math.max(end, knee - SLANT * (1 - AT_KNEE) * (top - hem))];
++  const [whole, most] = OUT[way];
++  const soft = out <= whole ? out : whole + (most - whole) * (1 - Math.exp((whole - out) / (most - whole)));
++  return soft;
  };
  /** How much of the way of a leg the cloth goes that is at `x` in a row. */
  const besides = ([at, , r]: readonly [number, number, number], x: number, wide: number): number => 1 - smooth((Math.abs(x - at) - r) / (ASIDE * wide));
--/** How far out the cloth is so far down (0..1), of how far the hem is. */
--const flare = (down: number): number => down * (FLARES - (FLARES - 1) * down);
++/** How far out the cloth is so far down (0..1), of how far the hem is. */
++const flare = (down: number): number => down * (FLARES - (FLARES - 1) * down);
  /** Out at once, but for a jump, and back in its time. */
--const goTo = (from: number, to: number, dt: number, falls: number): number =>
--  to > from ? from + Math.min(FASTEST * dt, (to - from) * (1 - Math.exp(-dt / GIVES))) : to + (from - to) * Math.exp(-dt / falls);
-+const goTo = (from: number, to: number, dt: number, [fastest, falls]: readonly [number, number]): number =>
-+  to > from ? from + Math.min(fastest * dt, (to - from) * (1 - Math.exp(-dt / GIVES))) : to + (from - to) * Math.exp(-dt / falls);
+-const goTo = (from: number, to: number, dt: number, [fastest, falls]: readonly [number, number]): number =>
+-  to > from ? from + Math.min(fastest * dt, (to - from) * (1 - Math.exp(-dt / GIVES))) : to + (from - to) * Math.exp(-dt / falls);
++const goTo = (from: number, to: number, dt: number, falls: number): number =>
++  to > from ? from + Math.min(FASTEST * dt, (to - from) * (1 - Math.exp(-dt / GIVES))) : to + (from - to) * Math.exp(-dt / falls);
  
  /** How far the skirt hangs back from the body that leans ahead (radians), as far as a leg stands ahead of it: one that lies on its front has them behind. */
  const hangsBack = (rig: CharacterRig, legs: readonly (readonly [Vector3, Vector3, Vector3])[]): number => {
-@@ -146,6 +172,27 @@ const hangsBack = (rig: CharacterRig, legs: readonly (readonly [Vector3, Vector3
+@@ -172,27 +146,6 @@ const hangsBack = (rig: CharacterRig, legs: readonly (readonly [Vector3, Vector3
    return Math.min(ahead, lean - LEANS[0] - LEANS[1] * (1 - Math.exp((LEANS[0] - lean) / LEANS[1])));
  };
  
-+/** Ahead and behind: how far out the cloth hangs beside the legs, drawn in by what the other side goes out, and over each of them; the hem no wider than `WIDEST`. */
-+const liesAt = (s: Skirt, out: NonNullable<Skirt["out"]>): readonly { readonly still: Out; readonly legs: readonly [Out, Out] }[] => {
-+  const most = ([0, 1] as const).map((way) => Math.max(0, out[0]![way][1], out[1]![way][1]));
-+  const over = Math.max(0, most[0]! + most[1]! - 2 * (WIDEST - 1) * s.rows.at(-1)!.deep);
-+  return ([0, 1] as const).map((way) => {
-+    const drawn = -Math.min(IN, TAUT * most[1 - way]!);
-+    const still: Out = [drawn, drawn];
-+    // What is too much is taken from behind: ahead there is the knee.
-+    const cut = way ? most[1]! - over : Infinity;
-+    return { still, legs: [0, 1].map((i) => [Math.max(drawn, out[i]![way][0]), Math.max(drawn, Math.min(cut, out[i]![way][1]))]) as [Out, Out] };
-+  });
-+};
-+
-+/** How far up the hem goes that is `far` behind (m), to lie on a shin that comes out under it. */
-+const onCalf = ([, knee, ankle]: readonly [Vector3, Vector3, Vector3], long: number, hem: number, far: number): number => {
-+  const [from, to] = [long * KNEE - knee.z, long * ANKLE - ankle.z];
-+  if (to <= far) return 0;
-+  const y = ankle.y + (knee.y - ankle.y) * Math.min(1, (to - far) / Math.max(1e-3, to - from));
-+  return Math.max(0, y - hem) * smooth((to - far) / PAST);
-+};
-+
+-/** Ahead and behind: how far out the cloth hangs beside the legs, drawn in by what the other side goes out, and over each of them; the hem no wider than `WIDEST`. */
+-const liesAt = (s: Skirt, out: NonNullable<Skirt["out"]>): readonly { readonly still: Out; readonly legs: readonly [Out, Out] }[] => {
+-  const most = ([0, 1] as const).map((way) => Math.max(0, out[0]![way][1], out[1]![way][1]));
+-  const over = Math.max(0, most[0]! + most[1]! - 2 * (WIDEST - 1) * s.rows.at(-1)!.deep);
+-  return ([0, 1] as const).map((way) => {
+-    const drawn = -Math.min(IN, TAUT * most[1 - way]!);
+-    const still: Out = [drawn, drawn];
+-    // What is too much is taken from behind: ahead there is the knee.
+-    const cut = way ? most[1]! - over : Infinity;
+-    return { still, legs: [0, 1].map((i) => [Math.max(drawn, out[i]![way][0]), Math.max(drawn, Math.min(cut, out[i]![way][1]))]) as [Out, Out] };
+-  });
+-};
+-
+-/** How far up the hem goes that is `far` behind (m), to lie on a shin that comes out under it. */
+-const onCalf = ([, knee, ankle]: readonly [Vector3, Vector3, Vector3], long: number, hem: number, far: number): number => {
+-  const [from, to] = [long * KNEE - knee.z, long * ANKLE - ankle.z];
+-  if (to <= far) return 0;
+-  const y = ankle.y + (knee.y - ankle.y) * Math.min(1, (to - far) / Math.max(1e-3, to - from));
+-  return Math.max(0, y - hem) * smooth((to - far) / PAST);
+-};
+-
  /** The skirt of a figure that shows every bone of its clip lies over its legs, after all its poses. */
  export const skirtOverLegs = (rig: CharacterRig, dt: number): void => {
    const s = skirts.get(rig);
-@@ -168,23 +215,31 @@ export const skirtOverLegs = (rig: CharacterRig, dt: number): void => {
+@@ -215,31 +168,23 @@ export const skirtOverLegs = (rig: CharacterRig, dt: number): void => {
    const back = hangsBack(rig, legs) * share;
    // As the skirt sees them, which hangs back from its waist.
    for (const p of legs.flat()) turnAbout(top, p, -back);
--  const wants = legs.map((leg, i) => [felt[i]! * outOver(s, leg, long, 0), felt[i]! * outOver(s, leg, long, 1)]) as [[number, number], [number, number]];
-+  const wants = legs.map((leg, i) => WAYS.map((way) => outOver(s, leg, long, way).map((v) => felt[i]! * v))) as [[Out, Out, Out], [Out, Out, Out]];
+-  const wants = legs.map((leg, i) => WAYS.map((way) => outOver(s, leg, long, way).map((v) => felt[i]! * v))) as [[Out, Out, Out], [Out, Out, Out]];
++  const wants = legs.map((leg, i) => [felt[i]! * outOver(s, leg, long, 0), felt[i]! * outOver(s, leg, long, 1)]) as [[number, number], [number, number]];
    const out = (s.out ??= wants);
--  for (const i of [0, 1] as const) for (const way of [0, 1] as const) out[i][way] = goTo(out[i][way], wants[i][way], dt, rig.knockedAt === undefined ? FALLS : SETTLES);
-+  const pace = rig.knockedAt === undefined ? ([FASTEST, FALLS] as const) : ([RISES, SETTLES] as const);
-+  for (const i of [0, 1] as const) for (const way of WAYS) for (const k of [0, 1] as const) out[i]![way][k] = goTo(out[i]![way][k], wants[i][way][k], dt, pace);
-+  const lies = liesAt(s, out);
-+  for (const i of [0, 1] as const) s.up[i] = goTo(s.up[i], covers * felt[i]! * onCalf(legs[i], long, hem, s.rows.at(-1)!.deep + lies[1]!.legs[i]![1]), dt, [FLICKS, pace[1]]);
+-  const pace = rig.knockedAt === undefined ? ([FASTEST, FALLS] as const) : ([RISES, SETTLES] as const);
+-  for (const i of [0, 1] as const) for (const way of WAYS) for (const k of [0, 1] as const) out[i]![way][k] = goTo(out[i]![way][k], wants[i][way][k], dt, pace);
+-  const lies = liesAt(s, out);
+-  for (const i of [0, 1] as const) s.up[i] = goTo(s.up[i], covers * felt[i]! * onCalf(legs[i], long, hem, s.rows.at(-1)!.deep + lies[1]!.legs[i]![1]), dt, [FLICKS, pace[1]]);
++  for (const i of [0, 1] as const) for (const way of [0, 1] as const) out[i][way] = goTo(out[i][way], wants[i][way], dt, rig.knockedAt === undefined ? FALLS : SETTLES);
    for (const { y, wide, deep, places } of s.rows) {
      const down = (top - y) / (top - hem);
--    const [by, turn] = [covers * flare(down), back * smooth(down / BELT)];
-+    const turn = back * smooth(down / BELT);
+-    const turn = back * smooth(down / BELT);
++    const [by, turn] = [covers * flare(down), back * smooth(down / BELT)];
      const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
      const [left, right] = [legAt(legs[0], long, y), legAt(legs[1], long, y)];
-+    const aside = out.map((o) => (covers * outAt(o[2], down)) / wide) as [number, number];
-+    const at = lies.map(({ still: rest, legs: over }) => [outAt(rest, down), outAt(over[0], down), outAt(over[1], down)] as const);
+-    const aside = out.map((o) => (covers * outAt(o[2], down)) / wide) as [number, number];
+-    const at = lies.map(({ still: rest, legs: over }) => [outAt(rest, down), outAt(over[0], down), outAt(over[1], down)] as const);
      for (const p of places) {
        const [x, z] = [s.hung[p * 3]!, s.hung[p * 3 + 2]!];
        const way = z < 0 ? 1 : 0;
        // The seam at the side stays where it is.
        const faces = smooth((2 * Math.abs(z)) / deep);
--      const goes = Math.max(out[0][way] * besides(left, x, wide), out[1][way] * besides(right, x, wide));
--      const to = z + (way ? -1 : 1) * by * faces * goes;
--      s.places[p * 3 + 1] = top + (y - top) * cos + to * sin;
--      s.places[p * 3 + 2] = to * cos - (y - top) * sin;
-+      const [rest, l, r] = at[way]!;
-+      const goes = rest + Math.max(0, (l - rest) * besides(left, x, wide), (r - rest) * besides(right, x, wide));
-+      const to = z + (way ? -1 : 1) * covers * faces * goes;
-+      const under = y - top + (way ? faces * smooth((down - AT_KNEE) / (1 - AT_KNEE)) * Math.max(s.up[0] * besides(left, x, wide), s.up[1] * besides(right, x, wide)) : 0);
-+      s.places[p * 3] = x * (1 + aside[x < 0 ? 0 : 1]);
-+      s.places[p * 3 + 1] = top + under * cos + to * sin;
-+      s.places[p * 3 + 2] = to * cos - under * sin;
+-      const [rest, l, r] = at[way]!;
+-      const goes = rest + Math.max(0, (l - rest) * besides(left, x, wide), (r - rest) * besides(right, x, wide));
+-      const to = z + (way ? -1 : 1) * covers * faces * goes;
+-      const under = y - top + (way ? faces * smooth((down - AT_KNEE) / (1 - AT_KNEE)) * Math.max(s.up[0] * besides(left, x, wide), s.up[1] * besides(right, x, wide)) : 0);
+-      s.places[p * 3] = x * (1 + aside[x < 0 ? 0 : 1]);
+-      s.places[p * 3 + 1] = top + under * cos + to * sin;
+-      s.places[p * 3 + 2] = to * cos - under * sin;
++      const goes = Math.max(out[0][way] * besides(left, x, wide), out[1][way] * besides(right, x, wide));
++      const to = z + (way ? -1 : 1) * by * faces * goes;
++      s.places[p * 3 + 1] = top + (y - top) * cos + to * sin;
++      s.places[p * 3 + 2] = to * cos - (y - top) * sin;
      }
    }
    draw(s);
-diff --git a/tools/animations/src/porownaj/film/shots.ts b/tools/animations/src/porownaj/film/shots.ts
-index 5d55d31d8..361bbb49b 100644
---- a/tools/animations/src/porownaj/film/shots.ts
-+++ b/tools/animations/src/porownaj/film/shots.ts
-@@ -65,6 +65,10 @@ export const CAST_SHOTS: readonly Shot[] = [
-   ...of("ganger", "ganger", [STOPS]),
-   ...of("ume", "Ume", [GETS_UP, GETS_UP_BEHIND, RUN_AHEAD]),
-   ...of("sachiko", "Sachiko", [GETS_UP, WALK]),
-+  // Every long skirt, side on in each of its movements.
-+  ...of("sachiko", "Sachiko", [RUN]),
-+  ...of("kiku", "Kiku", [WALK, RUN, GETS_UP]),
-+  ...of("setsuko", "Setsuko", [WALK, RUN, GETS_UP]),
- ];
+diff --git a/packages/engine/src/renderer/upper-fit.ts b/packages/engine/src/renderer/upper-fit.ts
+index 93f558c2e..b685f2250 100644
+--- a/packages/engine/src/renderer/upper-fit.ts
++++ b/packages/engine/src/renderer/upper-fit.ts
+@@ -84,15 +84,13 @@ interface Lack {
+ }
  
- /** A joint of the figure at a picture, from the figure's place, and how far the body goes round it (m). */
+ /** Puts the arm's joints and turns (`shoulder`, `elbow`, `wrist`; `upper`, `fore`, `held`) where they are in the body's frame, from the middle of the shoulders at rest, in the file's metres. */
+-const placeArm = ({ rig, room, spine, look, size, whole }: Pick<Now, "rig" | "room" | "spine" | "look" | "size" | "whole">, side: 0 | 1, chest: Quaternion, own: Quaternion, bent: Quaternion, wristTurn: Quaternion): void => {
++const placeArm = ({ rig, room, spine, size, whole }: Pick<Now, "rig" | "room" | "spine" | "size" | "whole">, side: 0 | 1, chest: Quaternion, own: Quaternion, bent: Quaternion, wristTurn: Quaternion): void => {
+   chest.multiplyToRef(own, upper);
+   upper.multiplyToRef(bent, fore);
+   fore.multiplyToRef(wristTurn, held);
+   if (whole) shoulder.copyFrom(shoulderJoint(rig, whole, side, chest));
+   else spine.carry(side === 0 ? rig.reach!.shoulderL : rig.reach!.shoulderR, chest, shoulder);
+   shoulder.subtractInPlace(middle).scaleInPlace(size);
+-  // The joints of `whole` are read off the bent back of the look, which is put to the arms after (`look.down`, `look.ahead`): not twice.
+-  if (whole) shoulder.addInPlaceFromFloats(0, look.down, -look.ahead);
+   elbow.set(0, -room.arm.upper, 0).applyRotationQuaternionInPlace(upper).addInPlace(shoulder);
+   const { fore: along } = room.arm;
+   wrist.set(along.out * (side === 0 ? -1 : 1), -along.down, along.ahead).applyRotationQuaternionInPlace(fore).addInPlace(elbow);
+@@ -307,7 +305,7 @@ export const pressCloth = (rig: CharacterRig, retarget: HumanoidRetarget, gives:
+     for (const side of [0, 1] as const) {
+       const joints = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
+       const [turn, bent, end] = joints.map(rotationOf) as [Quaternion, Quaternion, Quaternion];
+-      placeArm({ rig, room, spine, look, size, whole }, side, rig.chest!.rotationQuaternion!, turn, bent, end);
++      placeArm({ rig, room, spine, size, whole }, side, rig.chest!.rotationQuaternion!, turn, bent, end);
+       p.set(side === 0 ? PALM.in : -PALM.in, -PALM.down * room.arm.hand - PALM.fingers, 0).applyRotationQuaternionInPlace(held).addInPlace(wrist);
+       const wide = room.arm.shoulder * (side === 0 ? -1 : 1) * (look.build - 1);
+       [elbow, wrist, p].forEach((at, i) => {
+diff --git a/packages/engine/test/arm-scene.ts b/packages/engine/test/arm-scene.ts
+index 45952224b..0154272c9 100644
+--- a/packages/engine/test/arm-scene.ts
++++ b/packages/engine/test/arm-scene.ts
+@@ -63,8 +63,9 @@ export const worldOf = (n: TransformNode, done = new Set<TransformNode>()): Vect
+   return n.getWorldMatrix().getTranslation();
+ };
+ 
+-export const armScene = () => {
+-  const stage = fingerStage(() => 999 as EntityId);
++/** `fullMotion` false: nobody shows every bone of the clips (`?ruch=dawny`). */
++export const armScene = (fullMotion = true) => {
++  const stage = fingerStage(() => 999 as EntityId, undefined, 0, undefined, fullMotion);
+   let [x, z, yaw] = [0, 0, 0];
+   /** A figure as it is drawn now. */
+   const look = (id: EntityId) => {
+diff --git a/packages/engine/test/finger-measure.ts b/packages/engine/test/finger-measure.ts
+index 39bce5a67..6312c37bf 100644
+--- a/packages/engine/test/finger-measure.ts
++++ b/packages/engine/test/finger-measure.ts
+@@ -19,7 +19,7 @@ const BENDS = [["Thumb", [1]], ["Thumb", [2, 3]], ["Index", [1, 2, 3]], ["Middle
+ export const bendName = (i: number): string => `${i < BENDS.length ? "left" : "right"} ${["thumb's root", ...FINGERS][i % BENDS.length]}`;
+ export const STAND: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 };
+ 
+-export const fingerStage = (followed: () => EntityId, models = GAME, sheetReach = 0, dentReach = 16) => {
++export const fingerStage = (followed: () => EntityId, models = GAME, sheetReach = 0, dentReach = 16, fullMotion = true) => {
+   serveModels();
+   const scene = new Scene(new NullEngine());
+   const cam = new Vector3(0, 1.6, -4);
+@@ -33,6 +33,7 @@ export const fingerStage = (followed: () => EntityId, models = GAME, sheetReach
+     lift: () => 0,
+     sheetReach,
+     dentReach,
++    fullMotion,
+     pose: (id, rig, speed, dt, retarget, clock) => acts.apply(id, rig, speed, dt, retarget, clock),
+   });
+   views.setCharacterModels(models);
+diff --git a/packages/engine/test/full-motion.test.ts b/packages/engine/test/full-motion.test.ts
+index d26d9fdab..2ef268b9a 100644
+--- a/packages/engine/test/full-motion.test.ts
++++ b/packages/engine/test/full-motion.test.ts
+@@ -9,8 +9,8 @@ import { type Doing, armScene } from "./arm-scene";
+ import { disposeModelScenes } from "./game-models";
+ 
+ /*
+- * Every bone of the clips is the heroine's alone, and hers in the movements that have them (G-2252): whatever else she does,
+- * and all that the others do, goes to the last bit as without.
++ * Every bone of the clips is shown in the movements that have them, by the heroine and the grown cast near the camera
++ * (G-2252; how near: `full-reach.test.ts`): whatever else she does goes to the last bit as without, and all that a child does.
+  */
+ 
+ type Dressed = Awaited<ReturnType<ReturnType<typeof armScene>["dressed"]>>;
+@@ -37,7 +37,7 @@ const REST: Readonly<Record<string, Play>> = {
+   "waking for the first time": [null, { activity: "wake" as ActivityId }, 45],
+   "knocked out": [null, more({ unconscious: true }), 45],
+ };
+-/** Those that have, for the others. */
++/** Those that have. */
+ const CLIPS: Readonly<Record<string, Play>> = {
+   "walking": [empty, { speed: 1.4 }, 25],
+   "running": [empty, { speed: 5 }, 25],
+@@ -56,27 +56,31 @@ afterAll(() => {
+ });
+ 
+ /** All its joints and bones, picture by picture. */
+-const played = async (who: string, [begin, doing, frames]: Play, full?: boolean): Promise<{ readonly bones: number[]; readonly rig: CharacterRig }> => {
++const played = async (who: string, [begin, doing, frames]: Play, full?: boolean): Promise<{ readonly bones: number[]; readonly full: boolean; readonly shown: number }> => {
+   const d = await s.dressed(who);
+   if (full !== undefined) d.rig.full = full;
+   s.go(d, {}, 5);
+   begin?.(d.rig, d);
+   const nodes = d.rig.root.getDescendants(false).filter((n): n is TransformNode => "rotationQuaternion" in n);
+   const bones: number[] = [];
++  let shown = 0;
+   for (let i = 0; i < frames; i++) {
+     s.go(d, doing, 1);
+     d.rig.root.computeWorldMatrix(true);
+     for (const n of nodes) bones.push(...n.computeWorldMatrix(true).asArray());
++    shown = Math.max(shown, ...(fullShown(d.rig)?.w ?? []));
+   }
++  // Told before the model goes: with it goes what it may show.
++  const may = d.rig.full ?? false;
+   s.leave(d);
+-  return { bones, rig: d.rig };
++  return { bones, full: may, shown };
+ };
+ /** The furthest two runs of it are apart. */
+ const apart = (a: readonly number[], b: readonly number[]): number => a.reduce((most, v, i) => Math.max(most, Math.abs(v - b[i]!)), a.length === b.length ? 0 : Infinity);
+ 
+ it.each(Object.keys(REST))("seki %s: as before every bone of her clips showed", async (name) => {
+   const [now, before] = [await played("seki", REST[name]!), await played("seki", REST[name]!, false)];
+-  expect(now.rig.full).toBe(true);
++  expect(now.full).toBe(true);
+   expect(apart(now.bones, before.bones)).toBe(0);
+ });
+ 
+@@ -84,10 +88,18 @@ it.each(Object.keys(CLIPS))("seki %s: not as before", async (name) => {
+   expect(apart((await played("seki", CLIPS[name]!)).bones, (await played("seki", CLIPS[name]!, false)).bones)).toBeGreaterThan(0.01);
+ });
+ 
+-it.each(["kaito", "ume", "mei"])("%s: none of them shows", async (who) => {
+-  for (const play of Object.values(CLIPS)) {
+-    const { rig } = await played(who, play);
+-    expect(rig.full ?? false).toBe(false);
+-    expect(fullShown(rig)).toBeUndefined();
++it.each(["kaito", "ume", "mei", "ganger"])("%s: they show in a gait and on the way up, not standing", async (who) => {
++  for (const name of ["walking", "running", "knocked down and up"]) {
++    const { full, shown } = await played(who, CLIPS[name]!);
++    expect(full, name).toBe(true);
++    expect(shown, name).toBeGreaterThan(0.9);
++  }
++  expect((await played(who, REST.standing!)).shown).toBe(0);
++});
++
++it("hina, a child: none of them shows", async () => {
++  for (const [name, play] of Object.entries(CLIPS)) {
++    const { full, shown } = await played("hina", play);
++    expect([full, shown], name).toEqual([false, 0]);
+   }
+ });
+diff --git a/packages/engine/test/motion-others.test.ts b/packages/engine/test/motion-others.test.ts
+index e864a7d87..22a7c9e7b 100644
+--- a/packages/engine/test/motion-others.test.ts
++++ b/packages/engine/test/motion-others.test.ts
+@@ -6,19 +6,21 @@ import { type Doing, armScene } from "./arm-scene";
+ import { disposeModelScenes } from "./game-models";
+ 
+ /*
+- * Those who do not show every bone of their clips move as they did before the heroine did (G-2252, ADR-0145): where the hands,
+- * the head and the feet are off the root (mm), taken on the code before it.
++ * How two of the cast move (G-2252, ADR-0145): where the hands, the head and the feet are off the root (mm). With no figure
++ * showing every bone of its clips (`?ruch=dawny`) as on the code before any did; with them as looked over in the film. A
++ * blow of theirs has other clips and is the same in both.
+  */
+ 
+ const FISTS: AppearanceDescriptor = { weapons: { primary: null, secondary: null, melee: null, active: "melee" }, garments: {}, implants: [] };
+ const JOINTS = ["L_Hand", "R_Hand", "C_Head", "L_Foot", "R_Foot"] as const;
+-let s: ReturnType<typeof armScene>;
++let [s, plain]: ReturnType<typeof armScene>[] = [];
+ beforeAll(async () => {
+-  s = armScene();
++  [s, plain] = [armScene(), armScene(false)];
+   await s.warm();
++  await plain.warm();
+ }, 20_000);
+ afterAll(() => {
+-  s.stage.scene.getEngine().dispose();
++  for (const { stage } of [s!, plain!]) stage.scene.getEngine().dispose();
+   disposeModelScenes();
+ });
+ 
+@@ -28,7 +30,8 @@ const TAKES: Readonly<Record<string, readonly [begin: ((rig: CharacterRig) => vo
+   "a blow": [(rig) => startSwing(rig, 0, 0.16, 0.3, { own: true }), {}, [1, 1, 3, 8]],
+   "knocked down and up": [(rig) => startStagger(rig, MELEE_KNOCKDOWN), {}, [20, 45, 30]],
+ };
+-const PLACES: Readonly<Record<string, readonly number[]>> = {
++type Places = Readonly<Record<string, readonly number[]>>;
++const BEFORE: Places = {
+   "kaito, walking": [-182, 1150, 89, 349, 1215, 386, 72, 1728, 216, -69, 209, 386, 22, 290, -355, -200, 1118, 162, 260, 1154, 216, 17, 1726, 146, -85, 168, 94, 78, 321, -239],
+   "kaito, running": [-159, 1239, 276, 292, 1291, 280, 75, 1718, 228, -43, 189, 181, 44, 563, -469, -83, 1427, 404, 262, 1355, -86, 49, 1745, 236, -86, 589, -540, 126, 233, 398],
+   "kaito, a blow": [-89, 1006, 434, 312, 1068, 144, 202, 1585, 536, -22, 130, 380, 220, 189, -150, -94, 1012, 393, 316, 1054, 129, 209, 1586, 504, -21, 131, 377, 212, 178, -158, -84, 1019, 313, 334, 1028, 82, 227, 1592, 409, -20, 132, 366, 187, 152, -176, -72, 1057, 226, 366, 1033, 27, 243, 1635, 268, -32, 132, 326, 169, 158, -210],
+@@ -39,22 +42,42 @@ const PLACES: Readonly<Record<string, readonly number[]>> = {
+   "mei, knocked down and up": [-7, 1145, 50, 568, 781, -27, 454, 1308, -169, -409, 474, 185, 103, 110, -99, 122, 407, -320, 753, 129, -250, 555, 626, -434, -94, 103, -451, 196, 108, 12, 46, 411, -30, 457, 197, -430, 388, 718, -260, -189, 113, -227, 267, 110, 19],
+ };
+ 
+-it.each(["kaito", "mei"].flatMap((who) => Object.keys(TAKES).map((take) => [who, take] as const)))("%s, %s: as before", async (who, take) => {
++const NOW: Places = {
++};
++
++const WHO = ["kaito", "mei"].flatMap((who) => Object.keys(TAKES).map((take) => [who, take] as const));
++const placesOf = async (scene: ReturnType<typeof armScene>, who: string, take: string): Promise<number[]> => {
+   const [begin, doing, pictures] = TAKES[take]!;
+-  const d = await s.dressed(who);
+-  s.stage.views.setAppearance(d.id, FISTS);
+-  s.go(d, {}, 10);
++  const d = await scene.dressed(who);
++  scene.stage.views.setAppearance(d.id, FISTS);
++  scene.go(d, {}, 10);
+   begin?.(d.rig);
+   const at: number[] = [];
+   for (const n of pictures) {
+-    s.go(d, doing, n);
++    scene.go(d, doing, n);
+     d.rig.root.computeWorldMatrix(true);
+     const nodes = d.rig.root.getDescendants(false);
+     for (const n of nodes) n.computeWorldMatrix(true);
+     const root = d.rig.root.getAbsolutePosition();
+     for (const j of JOINTS) at.push(...nodes.find((n) => n.name.endsWith(`J_Bip_${j}`))!.getWorldMatrix().getTranslation().subtract(root).asArray().map((v) => Math.round(v * 1000)));
+   }
+-  s.leave(d);
+-  const was = PLACES[`${who}, ${take}`] ?? [];
+-  expect(at.length === was.length && at.every((v, i) => Math.abs(v - was[i]!) <= 2), JSON.stringify(at)).toBe(true);
++  scene.leave(d);
++  return at;
++};
++/** The furthest two of them are apart (mm). */
++const apart = (a: readonly number[], b: readonly number[]): number => (a.length === b.length ? Math.max(...a.map((v, i) => Math.abs(v - b[i]!))) : Infinity);
++
++it.each(WHO)("%s, %s, with `?ruch=dawny`: as before", async (who, take) => {
++  const at = await placesOf(plain!, who, take);
++  expect(apart(at, BEFORE[`${who}, ${take}`] ?? []), JSON.stringify(at)).toBeLessThanOrEqual(2);
++});
++
++it.each(WHO)("%s, %s: as looked over", async (who, take) => {
++  const at = await placesOf(s!, who, take);
++  const before = BEFORE[`${who}, ${take}`]!;
++  expect(apart(at, NOW[`${who}, ${take}`] ?? before), JSON.stringify(at)).toBeLessThanOrEqual(2);
++  if (take === "a blow") return;
++  // Every bone of the clip shows, and nobody is where he was not: 4 cm at least, 25 at most (a hand on the ground).
++  expect(apart(at, before)).toBeGreaterThan(40);
++  expect(apart(at, before)).toBeLessThan(250);
+ });

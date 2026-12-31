@@ -1,0 +1,348 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b164513f7a8a31bd4c12a24dc1c62f2146a04a93",
+ "baseline": {
+  "files": 14,
+  "tests": 170,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ASIDE_STEP ×0,5",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 170,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/police-round-map.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-round-map.test.ts > round somebody on its way by what the map has there (G-2234) away from them, else on their other side, else nearer to them, else not at all: AssertionError: expected 2.160000000000146 to be close to -2.48, received difference is 4.640000000000146, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 46,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-round-map.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-kerb-solids.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-ram-floor.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-side-room.test.ts"
+   ],
+   "key": "63b0a6bae71b92cd",
+   "auto": {
+    "constant": "ASIDE_STEP",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "police-beside.ts:36 warunek",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 150,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/sim/test/police-keep-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-keep-line.test.ts > what stands beside its way, its car off its line (G-1803) on a call it reads how far it drives on outward yet, and its middle with its nose turned back; coming back, and on the hunt, as ever: AssertionError: expected 1.96 to be 1.65 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 43,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-round-map.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-kerb-solids.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-ram-floor.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-side-room.test.ts"
+   ],
+   "key": "7f94e196aa6b28a8"
+  },
+  {
+   "name": "police-driver.ts:350 argument",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 136,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) so it does round a bend, where its car drives outward of its nose as it turns: AssertionError: expected 0.19640092105737966 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 43,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-round-map.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-kerb-solids.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-ram-floor.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-side-room.test.ts"
+   ],
+   "key": "c7189908c2be052d"
+  },
+  {
+   "name": "police-round.ts:329 warunek",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 170,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 45,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-round-map.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-kerb-solids.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-ram-floor.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-side-room.test.ts"
+   ],
+   "key": "1cf86f3266972a9f"
+  },
+  {
+   "name": "police-turn.ts:121 działanie 2",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 74,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-by-her.test.ts > somebody come up to where a unit turns back, its car there already (G-2235) the same on a lane east as on one north: AssertionError: expected [ null, null ] to deeply equal [ null, 36.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 39,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-round-map.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-kerb-solids.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-ram-floor.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-side-room.test.ts"
+   ],
+   "key": "1aba5f2d2e69e8d8"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "niezgodne z mut2",
+  "mutacje": [
+   {
+    "nazwa": "ASIDE_STEP ×0,5",
+    "plik": "packages/sim/src/world/police-round.ts",
+    "tekst": "const ASIDE_STEP = 0.1;",
+    "zamiana": "const ASIDE_STEP = 0.05;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-round-map.test.ts",
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-map-on-call.test.ts",
+     "packages/sim/test/police-corner.test.ts",
+     "packages/sim/test/police-solids.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-kerb-solids.test.ts",
+     "packages/sim/test/police-round-parked.test.ts",
+     "packages/sim/test/police-round-wreck.test.ts",
+     "packages/sim/test/police-ram-floor.test.ts",
+     "packages/sim/test/police-stop-short.test.ts",
+     "packages/sim/test/police-side-room.test.ts"
+    ],
+    "auto": {
+     "constant": "ASIDE_STEP",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "police-beside.ts:36 warunek",
+    "plik": "packages/sim/src/world/police-beside.ts",
+    "tekst": "  const out = clear ? (car.vel.x * here.tz - car.vel.z * here.tx) * TURNS_IN : 0;",
+    "zamiana": "  const out = true ? (car.vel.x * here.tz - car.vel.z * here.tx) * TURNS_IN : 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-round-map.test.ts",
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-map-on-call.test.ts",
+     "packages/sim/test/police-corner.test.ts",
+     "packages/sim/test/police-solids.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-kerb-solids.test.ts",
+     "packages/sim/test/police-round-parked.test.ts",
+     "packages/sim/test/police-round-wreck.test.ts",
+     "packages/sim/test/police-ram-floor.test.ts",
+     "packages/sim/test/police-stop-short.test.ts",
+     "packages/sim/test/police-side-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-beside.ts:36 clear → true",
+     "symbol": "besideGap"
+    }
+   },
+   {
+    "nazwa": "police-driver.ts:350 argument",
+    "plik": "packages/sim/src/world/police-driver.ts",
+    "tekst": "  const off = Math.atan2(car.vel.x * Math.cos(yaw) - car.vel.z * Math.sin(yaw), v) + (v * curveAt(path, along)) / TURN.slide;",
+    "zamiana": "  const off = Math.atan2(car.vel.x * Math.cos(yaw) - car.vel.z * Math.sin(yaw), v) + (v * curveAt(path, 0)) / TURN.slide;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-round-map.test.ts",
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-map-on-call.test.ts",
+     "packages/sim/test/police-corner.test.ts",
+     "packages/sim/test/police-solids.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-kerb-solids.test.ts",
+     "packages/sim/test/police-round-parked.test.ts",
+     "packages/sim/test/police-round-wreck.test.ts",
+     "packages/sim/test/police-ram-floor.test.ts",
+     "packages/sim/test/police-stop-short.test.ts",
+     "packages/sim/test/police-side-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-driver.ts:350 along → 0",
+     "symbol": "carriedOff"
+    }
+   },
+   {
+    "nazwa": "police-round.ts:329 warunek",
+    "plik": "packages/sim/src/world/police-round.ts",
+    "tekst": "  const tight = !passing && st.aside !== 0 && !clearToDriveOff(car, path, along, st.aside, mapClear);",
+    "zamiana": "  const tight = true && st.aside !== 0 && !clearToDriveOff(car, path, along, st.aside, mapClear);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-round-map.test.ts",
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-map-on-call.test.ts",
+     "packages/sim/test/police-corner.test.ts",
+     "packages/sim/test/police-solids.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-kerb-solids.test.ts",
+     "packages/sim/test/police-round-parked.test.ts",
+     "packages/sim/test/police-round-wreck.test.ts",
+     "packages/sim/test/police-ram-floor.test.ts",
+     "packages/sim/test/police-stop-short.test.ts",
+     "packages/sim/test/police-side-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-round.ts:329 !passing → true",
+     "symbol": "goRound"
+    }
+   },
+   {
+    "nazwa": "police-turn.ts:121 działanie 2",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  const [now, then] = [{ x: car.pos.x - tx * rear, z: car.pos.z - tz * rear }, { x: end.x - end.tx * rear, z: end.z - end.tz * rear }];",
+    "zamiana": "  const [now, then] = [{ x: car.pos.x - tx / rear, z: car.pos.z - tz * rear }, { x: end.x - end.tx * rear, z: end.z - end.tz * rear }];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-keep-line.test.ts",
+     "packages/sim/test/police-round-map.test.ts",
+     "packages/sim/test/police-turn-by-her.test.ts",
+     "packages/sim/test/police-wait-by.test.ts",
+     "packages/sim/test/police-map-on-call.test.ts",
+     "packages/sim/test/police-corner.test.ts",
+     "packages/sim/test/police-solids.test.ts",
+     "packages/sim/test/police-parked-cars.test.ts",
+     "packages/sim/test/police-kerb-solids.test.ts",
+     "packages/sim/test/police-round-parked.test.ts",
+     "packages/sim/test/police-round-wreck.test.ts",
+     "packages/sim/test/police-ram-floor.test.ts",
+     "packages/sim/test/police-stop-short.test.ts",
+     "packages/sim/test/police-side-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-turn.ts:121 * → /",
+     "symbol": "blockedBehind"
+    }
+   }
+  ]
+ }
+}

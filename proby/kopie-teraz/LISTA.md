@@ -1,5 +1,5 @@
 - feat/adr0143-fragment-okna: 24825ef2e81deee57f3c525c5e4c3d0adee68e6d, worktree fokna, odtworzenie: git fetch <plik> feat/adr0143-fragment-okna:feat/adr0143-fragment-okna
-- feat/pelny-ruch-obsady: 1cec5b95b45d41008fd7919d30278dd89dc46c31, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
-- fix/radiowoz-domkniecie: c44a13043e2b46dde7cc226037ab82a332e2092f, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-domkniecie:fix/radiowoz-domkniecie
-- fix/schody-zbocza: 1c194ec41f236d4b70f772a168e78d0bbf516073, worktree schody3, odtworzenie: git fetch <plik> fix/schody-zbocza:fix/schody-zbocza
+- feat/pelny-ruch-obsady: 95cb3a06d4addddd6f5d2610a711ced1b2f69353, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
+- fix/radiowoz-domkniecie: d91057a7aef0152aa5163555ed1facb147dc6e3b, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-domkniecie:fix/radiowoz-domkniecie
+- fix/schody-zbocza: a62aa296209c1ea212ef2485024a8a027abbe80c, worktree schody3, odtworzenie: git fetch <plik> fix/schody-zbocza:fix/schody-zbocza
 - feat/adr0132-e8s-seki: 0d4ab4ca8aa81916987d95c5c63b6c03c907fed3, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
