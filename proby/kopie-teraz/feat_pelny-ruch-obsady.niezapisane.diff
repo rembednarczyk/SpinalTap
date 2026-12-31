@@ -1,0 +1,37 @@
+diff --git a/packages/engine/src/renderer/skirt-legs.ts b/packages/engine/src/renderer/skirt-legs.ts
+index b4bc505ec..6589c6d9d 100644
+--- a/packages/engine/src/renderer/skirt-legs.ts
++++ b/packages/engine/src/renderer/skirt-legs.ts
+@@ -22,7 +22,7 @@ const BELT = 0.25;
+ const FLARES = 2;
+ /** So far out at the hem the front and the back stay whole, and at most so far (m): over a thigh that lies it would be a bag. */
+ const OUT = [[0.24, 0.4], [0.16, 0.26]] as const;
+-/** A thigh is felt once it points down (how far down it reaches, of its length): from a lying one the cloth slides off. */
++/** A thigh is felt once it points to the ground (how far down it reaches, of its length): from a lying one, or knees drawn up on the back, the cloth slides off. */
+ const DOWN = [0, 0.4] as const;
+ /** The cloth is pushed out in so long a time (s) and no faster (m/s), and falls back slower: from a step to the next it stays out, on one that got up it is down before her stick stands in it. */
+ const [GIVES, FASTEST, FALLS, SETTLES] = [0.03, 1.5, 0.28, 0.07];
+@@ -127,7 +127,7 @@ const outOver = (s: Skirt, leg: readonly [Vector3, Vector3, Vector3], long: numb
+   }
+   const [whole, most] = OUT[way];
+   const soft = out <= whole ? out : whole + (most - whole) * (1 - Math.exp((whole - out) / (most - whole)));
+-  return soft * smooth(((leg[0].y - leg[1].y) / long - DOWN[0]) / (DOWN[1] - DOWN[0]));
++  return soft;
+ };
+ /** How much of the way of a leg the cloth goes that is at `x` in a row. */
+ const besides = ([at, , r]: readonly [number, number, number], x: number, wide: number): number => 1 - smooth((Math.abs(x - at) - r) / (ASIDE * wide));
+@@ -163,11 +163,12 @@ export const skirtOverLegs = (rig: CharacterRig, dt: number): void => {
+   const covers = smooth(2 * share);
+   const [top, hem] = [s.rows[0]!.y, s.rows.at(-1)!.y];
+   const legs = [legOf(rig, body!, 0), legOf(rig, body!, 1)] as const;
++  const long = solesOf(rig).feet[0].thigh;
++  const felt = legs.map(([hip, knee]) => smooth((hip.subtract(knee).applyRotationQuaternionInPlace(rotationOf(rig.body)).y / long - DOWN[0]) / (DOWN[1] - DOWN[0])));
+   const back = hangsBack(rig, legs) * share;
+   // As the skirt sees them, which hangs back from its waist.
+   for (const p of legs.flat()) turnAbout(top, p, -back);
+-  const long = solesOf(rig).feet[0].thigh;
+-  const wants = legs.map((leg) => [outOver(s, leg, long, 0), outOver(s, leg, long, 1)]) as [[number, number], [number, number]];
++  const wants = legs.map((leg, i) => [felt[i]! * outOver(s, leg, long, 0), felt[i]! * outOver(s, leg, long, 1)]) as [[number, number], [number, number]];
+   const out = (s.out ??= wants);
+   for (const i of [0, 1] as const) for (const way of [0, 1] as const) out[i][way] = goTo(out[i][way], wants[i][way], dt, rig.knockedAt === undefined ? FALLS : SETTLES);
+   for (const { y, wide, deep, places } of s.rows) {
