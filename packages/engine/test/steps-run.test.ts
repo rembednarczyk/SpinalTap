@@ -7,7 +7,7 @@ import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
 import { planGround } from "../src/renderer/mapcity/cell-ground";
 import { MapEntries } from "../src/renderer/mapcity/map-entries";
 import { type P2, boundsOf } from "../src/renderer/mapcity/polygon";
-import { stepRunOf } from "../src/renderer/mapcity/steps-osm";
+import { osmStepCount, stepRunOf } from "../src/renderer/mapcity/steps-osm";
 import { planSteps } from "../src/renderer/mapcity/steps-plan";
 
 /** A wide flight's strips along one run (G-2277), up x on ground climbing 0.35 a metre. */
@@ -94,6 +94,79 @@ describe("the strips of a wide flight drawn along its run (G-2277)", () => {
   });
 });
 
+describe("a strip's height over its run's ground (G-2277)", () => {
+  /** The heights of a strip's drawn corners over the ground under them, to a tenth of a millimetre. */
+  const over = (on: (x: number) => number) => {
+    const sink = new MeshSink();
+    planSteps(sink, strip(0, 1.5), on, never, undefined, run);
+    return [...new Set(Array.from({ length: sink.vertexCount }, (_, i) => (sink.positions[i * 3 + 1]! - on(sink.positions[i * 3]!)).toFixed(4)))];
+  };
+
+  it("is a paving's 5 cm at the run's foot, on the ground there and not farther up", () => {
+    const lowest = (ring: readonly P2[], on: (x: number) => number) => {
+      const sink = new MeshSink();
+      planSteps(sink, ring, on, never, undefined, run);
+      return Math.min(...Array.from({ length: sink.vertexCount }, (_, i) => i).flatMap((i) => (sink.uvs2[i * 2] === STEP_LOOK.code.riser ? [sink.positions[i * 3 + 1]!] : [])));
+    };
+    expect(lowest(strip(0, 1.5), ground)).toBeCloseTo(0.05, 6);
+    expect(lowest(strip(0, 1.5, 0.2), ground)).toBeCloseTo(0.05, 6);
+    expect(lowest(strip(0, 1.5, 0, 0.2), (x) => 2.1 - ground(x))).toBeCloseTo(0.05, 6);
+  });
+
+  it("is closed by a kerb down to the ground at each corner of its ends, where that falls under the axis's", () => {
+    // The strip's sides at z 0, on the axis, and 1.5, the ground there `low` m lower.
+    const foot = (low: number) => {
+      const sink = new MeshSink();
+      planSteps(sink, strip(0, 1.5), (x, z) => ground(x) - (z > 1 ? low : 0), never, undefined, run);
+      const at = (x: number, z: number) => Math.min(...Array.from({ length: sink.vertexCount }, (_, i) => i).flatMap((i) => (Math.abs(sink.positions[i * 3]! - x) + Math.abs(sink.positions[i * 3 + 2]! - z) < 1e-6 && Math.abs(sink.normals[i * 3]!) > 0.99 ? [sink.positions[i * 3 + 1]!] : [])));
+      return [at(0, 0), at(0, 1.5), at(6, 0), at(6, 1.5)].map((y) => +y.toFixed(4));
+    };
+    expect(foot(0)).toEqual([0, 0, 2.1, 2.1]);
+    expect(foot(0.6)).toEqual([0, -0.64, 2.1, 1.46]);
+    // Over the axis's it stays with the flight, and where the ground is as good as level across, or falls off a bridge's deck.
+    for (const level of [-0.08, 0.039, 1.21]) expect(foot(level), `${level}`).toEqual([0, 0, 2.1, 2.1]);
+    expect([0.041, 1.19].map((low) => foot(low)[1])).toEqual([-0.081, -1.23]);
+  });
+
+  it("is the same all along a run too gentle for a step, or one over a crest: it lies on the ground as paving", () => {
+    expect(over((x) => 0.01 * x)).toEqual(["0.0500"]);
+    // Level at the ends, 0.4 m up between them from x 1.5 to 4.5: over it, no slab laid through it.
+    const sink = new MeshSink();
+    planSteps(sink, strip(0, 1.5), (x) => 0.4 * Math.min(1, (3 - Math.abs(x - 3)) / 1.5), never, undefined, run);
+    expect(Math.max(...Array.from({ length: sink.vertexCount }, (_, i) => sink.positions[i * 3 + 1]!))).toBeCloseTo(0.45, 6);
+  });
+});
+
+describe("the map's count of steps on a strip (G-840, G-2277)", () => {
+  /** A run of the map counted by it, and a strip of its flight as long as it. */
+  const strips = LUBLIN_CHUNKS.flatMap((c) => c.ground.filter((g) => g.surface === "steps").map((g) => Array.from({ length: g.outline.length >> 1 }, (_, i) => ({ x: g.outline[2 * i]!, z: g.outline[2 * i + 1]! }))));
+  const main = strips.find((r) => stepRunOf(r)?.id === "w1305889408/0")!;
+
+  it("is laid by the ground's plan: as many risers as it has, whatever the norm would take", () => {
+    const { a, b } = stepRunOf(main)!;
+    expect(osmStepCount(main)).toBe(40);
+    // 0.165 m a step: the norm alone would lay more of them.
+    const slope = (40 * 0.165) / Math.hypot(b.x - a.x, b.z - a.z) ** 2;
+    const on = (x: number, z: number) => ((x - a.x) * (b.x - a.x) + (z - a.z) * (b.z - a.z)) * slope;
+    const [x0, z0] = [Math.floor(a.x / 10) * 10 - 20, Math.floor(a.z / 10) * 10 - 20];
+    const e = new MapEntries();
+    e.terrains.set(1, { grid: { originX: x0, originZ: z0, cell: 10, cols: 7, rows: 7, heights: Array.from({ length: 49 }, (_, i) => on(x0 + (i % 7) * 10, z0 + Math.floor(i / 7) * 10)) }, open: undefined, bounds: { minX: x0, maxX: x0 + 60, minZ: z0, maxZ: z0 + 60 }, mesh: null });
+    e.addGround(100, { surface: "steps", ring: main, y: 0, bounds: boundsOf(main), cell: "" });
+    const sink = new MeshSink();
+    planGround(sink, new MeshSink(), e, 100);
+    const risers = Array.from({ length: sink.vertexCount }, (_, i) => i).filter((i) => sink.uvs2[i * 2] === STEP_LOOK.code.riser).length / 4;
+    expect(risers).toBe(40);
+    const free = new MeshSink();
+    planSteps(free, main, on, never, undefined, { a, b });
+    expect(Array.from({ length: free.vertexCount }, (_, i) => i).filter((i) => free.uvs2[i * 2] === STEP_LOOK.code.riser).length / 4).not.toBe(40);
+  });
+
+  it("is of a strip with an area alone: a line along the run has neither count nor run", () => {
+    const { a, b } = stepRunOf(main)!;
+    expect([stepRunOf([a, b]), osmStepCount([a, b])]).toEqual([undefined, undefined]);
+  });
+});
+
 describe("the side of a strip where its flight's strips stand uneven (G-2277)", () => {
   const riser = hexColor(STEP_LOOK.riser)[0];
   const tread = hexColor(STEP_LOOK.tread)[0];
@@ -113,6 +186,21 @@ describe("the side of a strip where its flight's strips stand uneven (G-2277)", 
     expect(by(1.5).length).toBeGreaterThan(20);
     expect(new Set(by(1.5).map((c) => c.toFixed(4)))).toEqual(new Set([tread.toFixed(4)]));
     expect(new Set(by(0).map((c) => c.toFixed(4)))).toEqual(new Set([riser.toFixed(4)]));
+  });
+
+  it("goes from the tread's edge down 4 cm into the ground, and along a landing leans hardly at all", () => {
+    const sink = new MeshSink();
+    planSteps(sink, own, (x) => ground(Math.min(x, 4)), never, undefined, run);
+    const side = Array.from({ length: sink.vertexCount }, (_, i) => i).filter((i) => sink.uvs2[i * 2] === STEP_LOOK.code.cheek);
+    // Each quad's first two corners are its foot.
+    side.forEach((i, k) => {
+      const [x, y] = [sink.positions[i * 3]!, sink.positions[i * 3 + 1]!];
+      if (k % 4 < 2) expect(y, x.toFixed(2)).toBeCloseTo(ground(Math.min(x, 4)) - 0.04, 5);
+      else expect(y, x.toFixed(2)).toBeGreaterThan(ground(Math.min(x, 4)) - 0.04);
+    });
+    const top = side.filter((i) => sink.uvs2[i * 2 + 1] === 0 && sink.normals[i * 3 + 1]! > 0.99);
+    expect(top.length).toBeGreaterThan(0);
+    for (const i of top) expect(sink.normals[i * 3]).toBeCloseTo(-0.02, 3);
   });
 
   it("has it by steps alone, no farther than a hand off and only along them", () => {

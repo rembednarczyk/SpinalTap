@@ -8,6 +8,7 @@ import { pointInRingEvenOdd } from "../../../packages/core/src";
 import type { TerrainEntries } from "../../../packages/engine/src/renderer/mapcity/terrain-index";
 import { osmStepCount, stepRunOf } from "../../../packages/engine/src/renderer/mapcity/steps-osm";
 import { type MapEdgeAt, flightBox, planSteps } from "../../../packages/engine/src/renderer/mapcity/steps-plan";
+import { STEP_LOOK } from "../../../packages/engine/src/npr/toon-city";
 import { MeshSink } from "../../../packages/engine/src/renderer/mesh-sink";
 import { WORLD_SCENERY } from "../../../packages/sim/src/content/world-map";
 import { mapGround } from "./deck-paint";
@@ -68,6 +69,8 @@ export const stepFaces = (ring: readonly Pt[], h: (x: number, z: number) => numb
   const run = ring.length < 3 ? { ux: 1, uz: 0 } : flightBox(ring, stepRunOf(ring));
   for (let t = 0; t + 2 < sink.indices.length; t += 3) {
     const [a, b, c] = [sink.indices[t]!, sink.indices[t + 1]!, sink.indices[t + 2]!];
+    // A side goes down to the ground, across the run (`isSide`) or under an end's kerb: no step anyone climbs.
+    if (sink.uvs2[a * 2] === STEP_LOOK.code.cheek) continue;
     const corners = [at(a), at(b), at(c)] as const;
     const drawn = [sink.normals[a * 3]!, sink.normals[a * 3 + 1]!, sink.normals[a * 3 + 2]!] as const;
     const up = facesUp(corners, drawn[1]);

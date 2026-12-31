@@ -24,7 +24,7 @@ const frameOf = (ring: readonly P2[]) => flightBox(ring, RUN_OF.get(ring));
  * every 0.33 m read from afar as a black patch (Plac Zamkowy, 15.11).
  */
 
-type Q = { readonly ys: readonly number[]; readonly u: number; readonly from: number; readonly to: number; readonly up: boolean; readonly along: boolean };
+type Q = { readonly ys: readonly number[]; readonly u: number; readonly from: number; readonly to: number; readonly up: boolean; readonly along: boolean; readonly side: boolean };
 
 /** A sink's quads in the frame of the band `ring`: whether each looks up, faces along the run, its heights and where along the run. */
 const quads = (s: MeshSink, ring: readonly P2[], lifted = false): Q[] => {
@@ -39,7 +39,7 @@ const quads = (s: MeshSink, ring: readonly P2[], lifted = false): Q[] => {
     const l = Math.hypot(...n);
     const us = [0, 1, 2, 3].map((k) => ((s.positions[(q + k) * 3] ?? 0) - box.cx) * box.ux + ((s.positions[(q + k) * 3 + 2] ?? 0) - box.cz) * box.uz);
     const u = us.reduce((a, v) => a + v, 0) / 4;
-    out.push({ ys: [0, 1, 2, 3].map(y), u, from: Math.min(...us), to: Math.max(...us), up: l > 0 && Math.abs(n[1]!) > 0.5 * l, along: l > 0 && Math.abs(n[0]! * box.ux + n[2]! * box.uz) > Math.SQRT1_2 * l });
+    out.push({ ys: [0, 1, 2, 3].map(y), u, from: Math.min(...us), to: Math.max(...us), up: l > 0 && Math.abs(n[1]!) > 0.5 * l, along: l > 0 && Math.abs(n[0]! * box.ux + n[2]! * box.uz) > Math.SQRT1_2 * l, side: s.uvs2[q * 2] === STEP_LOOK.code.cheek });
   }
   return out;
 };
@@ -68,7 +68,7 @@ const offNorm = (s: MeshSink, ring: readonly P2[], counted = false): string | nu
 };
 
 /** The risers of the flight on `ring`, a step at either end too: not the kerbs there, the treads' lift of 0.05 m. */
-const risersOf = (s: MeshSink, ring: readonly P2[]): Q[] => quads(s, ring).filter((q) => !q.up && q.along && height(q) > 0.06);
+const risersOf = (s: MeshSink, ring: readonly P2[]): Q[] => quads(s, ring).filter((q) => !q.up && q.along && !q.side && height(q) > 0.06);
 
 /** How far the treads of the flight on `ring` lie under the ground `h` along its axis at most, less their lift of 0.05 m. */
 const sunkUnder = (s: MeshSink, ring: readonly P2[], h: (x: number, z: number) => number): number => {
@@ -350,7 +350,8 @@ describe("the sides of a flight (G-847)", () => {
   it("leans the side of a level stretch down the flight, enough for its shade and as good as level for the line art", () => {
     // Up along z, across the nudge the vertex stage gives the face's x (`STEPS_VERTEX_GLSL`).
     const sink = lay(rect(12).map((p) => ({ x: p.z, z: p.x })), (x, z) => Math.min(1.5, (z / 4) * 1.5) - 0.3 * Math.abs(x));
-    const top = sides(sink).filter((q) => q.lift.every((l) => l === 0));
+    // Not the ones under the kerbs at its ends: upright, facing along the flight as a kerb.
+    const top = sides(sink).filter((q) => q.lift.every((l) => l === 0) && q.n.y !== 0);
     expect(top.length).toBeGreaterThan(0);
     const deg = 180 / Math.PI;
     for (const { n } of top) {

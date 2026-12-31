@@ -79,6 +79,8 @@ const LEAN = 0.02;
 const CHEEK_STEP = 1;
 /** How far a flight's side goes into the ground (m): the terrain drawn in triangles lies off the ground read here by less. */
 const CHEEK_SINK = 0.04;
+/** How far the ground at a flight's end may fall from its axis to its side (m): more is the ground under a bridge's deck, off its edge. */
+const KERB_FALL = 1.2;
 
 /** How far off a side another band's steps are looked for (m): a joint of two strips. */
 export const BESIDE = 0.05;
@@ -232,6 +234,11 @@ export const planSteps = (sink: MeshSink, ring: readonly P2[], terrain: HeightAt
     // A kerb faces down the flight, towards the lower of its two levels.
     const n = to > from ? { x: -box.ux, y: 0, z: -box.uz } : { x: box.ux, y: 0, z: box.uz };
     quadUv(sink, [{ x: l.x, y: from, z: l.z }, { x: rr.x, y: from, z: rr.z }, { x: rr.x, y: to, z: rr.z }, { x: l.x, y: to, z: l.z }], n, RISER, [uv(l), uv(rr), uv(rr), uv(l)]);
+    // Across a slope a path keeps by an end (`fill`, step-bands.ts) the ground falls under the axis's: closed down to it as a side is (G-2278).
+    const falls = [l, rr].map((p) => from - h(p.x, p.z)).map((d) => (d > CHEEK_SINK && d < KERB_FALL ? d + CHEEK_SINK : 0)) as [number, number];
+    if (to < from || Math.max(...falls) === 0) return;
+    const on = (p: P2, y: number): Vec => ({ x: p.x, y, z: p.z });
+    stepQuad(sink, [on(l, from - falls[0]), on(rr, from - falls[1]), on(rr, from), on(l, from)], n, n, RISER, STEP_LOOK.code.cheek, [0, 0, 0, 0]);
   };
   kerb(0, base);
   kerb(length, base + risers.length * r);
