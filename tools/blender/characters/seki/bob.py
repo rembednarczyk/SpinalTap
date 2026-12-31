@@ -270,7 +270,7 @@ class Shell(sheets.Sheet):
                 rim += [(a, b, a + o), (b, b + o, a + o)]
             n += len(ring)
         # Round the ear nobody sees the inside: its long triangles would come out through the hollow behind the rim.
-        hollow = (off_ear(np.abs(self.turn[o:]), self.level[o:]) < .045) & (np.abs(self.turn[o:]) > FRONT_OF_EAR - 3)
+        hollow = (off_ear(np.abs(self.turn[o:]), self.level[o:]) < .036) & (np.abs(self.turn[o:]) > FRONT_OF_EAR - 3) & (self.level[o:] > 1.402)
         u = u[~hollow[u].any(1)]
         self.t = np.concatenate([t, round_about(inner, u)[:, ::-1] + len(outer), rim])
         # Outside it is lit by its own way out, inside by the other way; the inside's edge looks along the shell, or the thin side had no light of its own.
