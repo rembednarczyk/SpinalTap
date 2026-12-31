@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type RawTexture, Scene } from "../src/babylon";
+import { Constants, type RawTexture, Scene } from "../src/babylon";
 import { fileRetriesOf } from "../src/file-retry";
 import { TODAY_LOOK } from "../src/npr/city-look";
 import { ToonMaterials } from "../src/npr/toon-material";
@@ -73,6 +73,13 @@ describe("a pattern's texture", () => {
     expect(new Set(bytesOf(t))).toEqual(new Set([7]));
     expect(bytesOf(t)).toHaveLength(4 * 256 * 256);
     expect(scene.getWaitingItemsCount()).toBe(0);
+  });
+
+  it("tiles, keeps its rows as the file has them, and blends its texels and mipmaps", () => {
+    const t = wallTexture(stage().scene, null, WALL_FILES.wear);
+    const { TEXTURE_WRAP_ADDRESSMODE: wrap, TEXTURE_TRILINEAR_SAMPLINGMODE: trilinear } = Constants;
+    expect([t.wrapU, t.wrapV, t.samplingMode, t.anisotropicFilteringLevel, t.noMipmap]).toEqual([wrap, wrap, trilinear, 4, false]);
+    expect([t.invertY, t.getInternalTexture()!.invertY]).toEqual([false, false]);
   });
 
   it("is asked for again after the server failed, without holding the start", async () => {
