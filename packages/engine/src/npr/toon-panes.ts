@@ -419,7 +419,7 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
       float ceil2 = green ? ${f(L.roof)} : max(under + high * up.y + 0.32, kind > 0.5 && kind < 1.5 ? 0.0 : 2.5);
       vec2 size = vec2(max(wide2, 2.0 * half2), ceil2);
       vec4 pane = vec4(left - half2, under, left + half2, under + high);
-      vec3 room = paneRoom(from, s2, size, pane, light, kind, id, z0, px, dist, night) * stain;
+      vec3 room = lampLit(paneRoom(from, s2, size, pane, light, kind, id, z0, px, dist, night) * stain, light);
       float glint = ${f(L.glint[0])} * step(mod(seed + floor(half2 * 50.0), ${f(L.glint[1])}), 0.5);
       vec3 mirror = paneSky(in2, reflect(-v, n), seed, px, day, glint);
       // By day a greenhouse is its sky.

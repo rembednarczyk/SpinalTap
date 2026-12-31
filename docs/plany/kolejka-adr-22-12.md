@@ -23,15 +23,16 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 ## Kolejność
 | Lp. | Krok | Etap | Zakres | Rozmiar | Zależy od | Obszar |
 |---|---|---|---|---|---|---|
-| 203 | ciężkie | 0145 2 | pełny ruch kości u reszty obsady, w toku; film dla użytkownika przed scaleniem | bez wyceny | nic | engine/ui/tools |
-| 204 | ciężkie | 0145 3 | czy reguła dłoni nad ziemią (#2190, #2196) jest jeszcze potrzebna; pięć wyjątków Moriego (G-2254) | bez wyceny | 0145 2 | engine/ui/tools |
-| 205 | ciężkie | 0145 4 | odłożone poprawki ruchów: G-2054, G-2055, G-2174, G-2179 | bez wyceny | 0145 2 | engine/ui/tools |
-| 206 | ciężkie | 0132 E8s | nowa Seki według wzoru z 29.12, w toku (runda 6) | L | do gry po zgodzie użytkownika na arkusz | engine/ui/tools |
-| 253 | ciężkie | 0143 F1 | wzorcowa ulica, porcja 1: okna, witryny i drzwi, w toku | M | nic | engine/ui/tools |
+| 203 | lekkie | 0145 2b | etap 2 zrobiony 31.12 (#2232); zostaje usunięcie `?ruch=dawny` po pomiarze kosztu na telefonie | S | pomiar na telefonie | engine |
+| 204 | ciężkie | 0145 3 | czy reguła dłoni nad ziemią (#2190, #2196) jest jeszcze potrzebna; pięć wyjątków Moriego (G-2254) | bez wyceny | nic (0145 2 w main) | engine/ui/tools |
+| 205 | ciężkie | 0145 4 | odłożone poprawki ruchów: G-2054, G-2055, G-2174, G-2179 | bez wyceny | nic (0145 2 w main) | engine/ui/tools |
+| 206 | ciężkie | 0132 E8s | nowa Seki według wzoru z 29.12, w toku (runda 10, wąska) | L | do gry po zgodzie użytkownika na arkusz | engine/ui/tools |
+| 253 | zrobione | 0143 F1 | wzorcowa ulica, porcja 1: okna, witryny, drzwi i trzy drzewa (#2236, 31.12) | M | nic | engine/ui/tools |
 | 254 | ciężkie | 0143 F2 | wzorcowa ulica, porcja 2: mokry bruk i mgła, kropki na odbiciach | M | F1 | engine/ui/tools |
-| 255 | ciężkie | 0143 F3 | wzorcowa ulica, porcja 3: pionowe szyldy, NEON KOI, drobne przedmioty | M | nic | engine/ui/tools |
+| 255 | zrobione 31.12 (#2234) | 0143 F3 | wzorcowa ulica, porcja 3: pionowe szyldy, NEON KOI, drobne przedmioty | M | nic | engine/ui/tools |
 | 256 | ciężkie | 0143 F4 | wzorcowa ulica, porcja 4: tusz, fioletowe ściany i czerń | M | F1, F2 | engine/ui/tools |
 | 257 | ciężkie | 0143 ocena 2 | druga ocena fragmentu, próg 8/10 w cechach 1–6 | S, bez kodu | F1–F4 | engine/ui/tools |
+| 258a | lekkie | 0143 P3i | graffiti od nowa: wzornik, farba w silniku, rozmieszczenie bez domów z rejestru | L | nic, kafle mapy po schodach (#2231) | engine/osm-import/tools |
 | 208 | ciężkie | 0079 E3g | pomiar z telefonem: części pełnej mocy (`?koszt=moc`), dodatkowy kadr, czas startu, wnętrze Neon Koi | S | użytkownik z telefonem | pomiar |
 | 209 | ciężkie | 0079 E3h | co ujmujemy z pełnej mocy, żeby klatka zeszła do 33 ms | M | E3g | engine/ui/tools |
 | 210 | ciężkie | 0143 P2 | włączenie nowego wyglądu dla gracza, nowe migawki NPR | M | ocena 2 (8/10), 0079 E3h (33 ms); decyzje użytkownika z listy niżej | engine/ui/tools |
@@ -45,7 +46,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 218 | ciężkie | 0143 P3h | widok z góry: dachy Starego Miasta i bliskie wieżowce | L | P3c | engine/ui/tools |
 | 219 | ciężkie | 0143 P3-grunt | lżejsza siatka gruntu bez zmiany obrazu; nie blokuje innych etapów miasta | M | nic | engine/ui/tools |
 | 220 | ciężkie | 0143 P3a-4 | sterczyny, arkady i prześwit koronki kliniki, „później” (użytkownik 30.12) | do wyceny | nic | engine/ui/tools |
-| 221 | ciężkie | 0142 C0 | miejsce w `toon-shader.ts`, obraz bez zmian | S | nic, można od razu | engine/ui/tools |
+| 221 | zrobione | 0142 C0 | miejsce w `toon-shader.ts`, obraz bez zmian | S | #2237, 31.12 | engine/ui/tools |
 | 222 | ciężkie | 0142 C1 | nowe cieniowanie postaci za `?shading=sheet` | M | C0 | engine/ui/tools |
 | 223 | ciężkie | 0142 C2 | strojenie: tłum, barwione ubrania, rekwizyty, neony na postaciach | M | C1 | engine/ui/tools |
 | 224 | ciężkie | 0142 C3 | film, pomiary i niezależna ocena | S | C2 | engine/ui/tools |
@@ -187,6 +188,12 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 200 | luźne | 0132 E8a | Kaito z tego samego kodu, biblioteka części, miary odróżnialności | M | nic (E7 w main) | engine/ui/tools |
 | 201 | luźne | 0132 E8b | po jednej: Ume, Ren, Oyaji, Kurosawa, Genzō, Nao | S albo M na postać | E8a; od szóstego pliku E13 | engine/ui/tools |
 | 202 | luźne | 0132 E9 | poziom zamożności w kartach postaci, stali bywalcy z poziomem z ręki | M | E8a, K15 | engine/ui/tools |
+| 258 | luźne | 0132 E14a | bielizna jako warstwa podstawowa i ciało Seki bez dziur; `docs/plany/warstwy-ubran.md` | M | E8s w grze | engine/ui/tools |
+| 263 | luźne | 0132 E14i | kabury i paski na broń na ubranych modelach (dziś broń wisi w powietrzu) | M | E8s w grze | engine/ui/tools |
+| 259 | luźne | 0132 E14b | brakujące części stroju „Ostatni kurs” | L | E14a | engine/ui/tools |
+| 260 | luźne | 0132 E14c | strefy, zakrywanie i scalanie warstw w grze | L | E14b | engine/ui/tools |
+| 261 | luźne | 0132 E14d + E14e | siedem miejsc w ekwipunku, zapis 71, ekran | M każdy | E14c | engine/ui/tools |
+| 262 | luźne | 0132 E14h, E14f, E14g | komentarze przechodniów (S); ubrania katalogu w warstwach; szafa w kapsule | M na partię | E10, E14e, kapsuła | engine/ui/tools |
 | 229 | luźne | 0132 K0 | szkielet katalogu modyfikacji | M | nic | engine/ui/tools |
 | 230 | luźne | 0132 K1 | trzy pierwsze pozycje katalogu; mierzy, ile trwa partia | M | K0 | engine/ui/tools |
 | 231 | luźne | 0132 K1b–K11b | 17 partii katalogu, kolejność i zależności w tabeli ADR-u | M każda | K0, K1 | engine/ui/tools |
@@ -240,11 +247,11 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 252 | po umówionych | 0099 W10 | kapsuła na Jezuickiej, mieszkanie Seki, 4 PR-y | M, S, M, S | W9 | engine/ui/tools |
 
 ## Co blokuje użytkownik
-- **Odpowiedzi (31.12):** graffiti na zabytkach (0062 N1); mundurek i widoczne wszczepy Seki (0132 E8s i E12); rewiry patroli (0114 N3).
+- **Odpowiedzi (31.12):** nic nie czeka. Rozstrzygnięte: graffiti znika z zabytków i powstaje od nowa (0143 P3i), stary mundurek Seki odpada, po montażu wszczepu zmieniają się oczy i ręce albo część na karku (0132 E8s i E12), rewiry patroli będą krótsze (0114 N3).
 - **Przed 0143 P2:** dwa kadry (klinika i deptak), farba w całości, słabsza albo wcale, światło neonów na postaciach.
 - **Zdjęcia:** cztery ściany Trybunału (0062 T1, od niego zależy 0141 E2), jeśli nie znajdzie się zdjęć na czystej licencji.
 - **Telefon:** pomiar 0079 E3g i klucz podpisu APK (0079 E3f).
-- **Gra i filmy:** walka w W-3 (0089 8b, 7b), film pełnego ruchu obsady (0145 2), arkusz nowej Seki (0132 E8s), ocena kadrów świadka (0138).
+- **Gra i filmy:** walka w W-3 (0089 8b, 7b), arkusz nowej Seki (0132 E8s), ocena kadrów świadka (0138).
 
 ## Projekty z 23.12 (wiersze „po umówionych”)
 Projekty po krytyce leżą w `docs/plany/pomysly-23-12/`: `poprzednio.md` (0057 E3, E4), `uraza.md` (0141 E1, E4, E5), `cicha-trasa.md` (0106 E7), `pokoje.md` (0099 W9), `kapsula.md` (0099 W10). Żaden nie zmienia zapisu ani złotego hasha.

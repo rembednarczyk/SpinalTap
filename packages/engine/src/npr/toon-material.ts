@@ -12,6 +12,7 @@ import { ToonPointLights } from "./toon-point-lights";
 import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
 import { ToonDusk } from "./toon-dusk";
 import { ToonNeon } from "./toon-neon";
+import { LeafWind } from "./leaf-wind-clock";
 import { ToonWetGround } from "./toon-wet-ground";
 import { PAINT_SAMPLER } from "./wall-paint";
 import { WALL_FILES, wallTexture } from "./wall-files";
@@ -66,6 +67,8 @@ export class ToonMaterials {
   private readonly look: ToonSceneUniforms;
   /** Wet street tint and the lamps it mirrors (ADR-0084). */
   readonly wet = new ToonWetGround(this.materials);
+  /** The wind in the leaves (ADR-0143 P3g-2). */
+  readonly wind = new LeafWind(this.materials);
   /** The dusk of the trial look (ADR-0143 P1b). */
   readonly dusk: ToonDusk;
   /** The light of the neons on the walls (ADR-0143 P1d-2). */
@@ -230,6 +233,7 @@ export class ToonMaterials {
       this.look.applyFlash(m);
       this.look.applyRimTint(m);
       this.wet.apply(key, m);
+      this.wind.apply(m);
       this.dusk.apply(m);
       this.neon.apply(m);
       if (key === "facade" && this.cityLook.rooms) this.pond.apply(m);

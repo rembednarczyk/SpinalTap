@@ -2,6 +2,53 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1388 Osłona: zniknięcie cover przy amount 1 skacze 0,5 m
+- Ważność: S3 · Zasięg: osłona (ADR-0129 e2), dziś nieaktywne
+- Opis: cover-clips.ts, stepCover: gałąź if (!c) kasuje stan, gdy wyjście się nie zaczęło; głowa 0,50 m, tułów 42° w jednej klatce. ADR: wyjście dogrywa się po zniknięciu pola, kod robi to tylko przy malejącym amount. Weryfikator ADR-0129 e1, 17.12.
+- Status: naprawione (31.12, 2240 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine/src/renderer)
+- Test przyjęcia: usunięcie pola cover przy amount 1 dogrywa wyjście bez skoku > 0,1 m
+
+### G-1387 Osłona niska: zawrót amount skacze do 0,68 m na klatkę
+- Ważność: S3 · Zasięg: osłona (ADR-0129 e2), dziś nieaktywne
+- Opis: cover-clips.ts, stepState: przy zmianie kierunku gra drugi klip od początku. Wyjście do amount 0 i wejście przed końcem 1,2 s klipu wyjścia: głowa skacze 0,68 m na klatkę; zawrót w połowie wejścia 0,25 m. Dziś nic nie ustawia cover. Weryfikator ADR-0129 e1, 17.12.
+- Status: naprawione (31.12, 2240 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine/src/renderer)
+- Test przyjęcia: zawrót amount w trakcie wejścia i wyjścia bez skoku bioder i głowy > 0,1 m na klatkę
+
+### G-2273 Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
+- Ważność: S3 · Zasięg: packages/engine/src/renderer/clips, przewrót bez trafienia, także ?ruch=dawny
+- Opis: Kontrola #2211: gdy przewrót kończy się przed czasem bez trafienia, głowa skacze o ok. 1,05 m. Tak samo na main. Sprawdzić, kiedy w grze przewrót jest przerywany (auto, drabina, okno), i dać przejście.
+- Status: naprawione (31.12, 2240 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2279 Latarnia stoi w pasie schodów i zatrzymuje idącego prosto
+- Ważność: S4 · Zasięg: (802; 246,4)
+- Opis: Latarnia w pasie schodów na wprost kierunku marszu; stała tam przed G-849. Sprawdzić położenie w OSM i odsunąć za krawędź biegu.
+- Status: naprawione (31.12, 2231 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim (rekwizyty miasta)
+
+### G-2277 Szerokie schody z pasów mają na styku małe ciemne ścianki
+- Ważność: S4 · Zasięg: 377 uskoków w 76 miejscach styku, 15 ponad 50 cm; m.in. górny bieg pod Zamkiem (805; 239,7)
+- Opis: Sąsiednie pasy jednego biegu zaczynają stopnie w przesuniętych miejscach. Przed G-847 była tam szczelina. Wyrównać podstopnie pasów albo dać ściance na styku kolor stopnicy. Drobiazg obok: bok przy (-288,7; -5) wisi do 15 cm nad gruntem.
+- Status: naprawione (31.12, 2231 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2278 Na zboczu poprzecznym ziemia zakrywa wyższy bok schodów, krawędź jest ząbkowana
+- Ważność: S3 · Zasięg: biegi z OSM na zboczach poprzecznych, najgorzej (674; -198) i (687; -184) na Podzamczu
+- Opis: Bieg leży poziomo na osi pasa, a grunt pod nim opada w poprzek. Wyższy bok wchodzi w ziemię, przy dwóch najgorszych ponad 1/3 powierzchni stopni. Do poprawki G-2276 te dwa biegi stały ponad gruntem i zakrywały postać. Kierunek: wyrównać grunt w poprzek pasa schodów (drobne komórki TerrainGrid.fine z G-849) albo mur oporowy przy wyższym boku; sprawdzić wszystkie biegi, nie tylko te dwa. Zdjęcia: przebieg 52659573677, g1 i g2.
+- Status: naprawione (31.12, 2231 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim (terrain), packages/engine (steps-flight)
+
+### G-2252 Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
+- Ważność: S3 · Zasięg: wstawanie po ogłuszeniu (klip gettingUp) i po powaleniu (standUp), wszystkie postacie
+- Opis: Pytanie użytkownika 29.12. Palce działają: klip gettingUp ma w fazie podparcia palce na 0 % (proste, jak przy dłoni płasko na ziemi), ale nadgarstek zgięty tylko 1-49 stopni zamiast ok. 90, więc dłoń zwisa w dół. Import zgięcie nadgarstka przenosi (hardLanding do 89, dodgeRoll do 93 stopni), czyli brak jest najpewniej w samym klipie; pliku źródłowego nie sprawdzono, bo nie ma go w kontenerze. standUp: najwyżej 56 stopni. Kierunek: gdy dłoń niesie ciężar na ziemi, kładzie się płasko, nadgarstek się zgina, palce lekko ugięte. Ten sam ruch powinien zdjąć 4,5 cm prawej dłoni w ziemi przy zwykłym wstawaniu (G-2193). Zmienia ruch rąk: zgoda użytkownika i film przed scaleniem.
+- Status: naprawione (31.12, 2232 scalony); wcześniej: w naprawie (29.12: zgoda użytkownika na wdrożenie; Seki z trzema poprawkami, potem reszta postaci); wcześniej: zgłoszone, zgoda użytkownika 29.12 na próbę na Seki; wcześniej: zablokowane
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: dłoń niosąca ciężar leży płasko do 15 stopni od gruntu, nadgarstek do 90 stopni, bez skoku, 39 postaci
+- Źródło sprawdzone 29.12 (Getting Up.fbx z Dysku): w samej animacji lewa dłoń przy podparciu stoi 75-78 stopni od płaskiej, prawa 38-48, więc wierny przekaz jej nie poprawi i płaską dłoń trzeba dodać w grze. W Stand Up leżące dłonie są w źródle 41-65 stopni od płaskiej, a po naszym zapisie 84-90: klip trzyma tylko kierunki ramienia, przedramienia i dłoni, bez obrotu dłoni wokół własnej osi. Obliczenie na 31 klipach Mixamo według wzorów gry: błąd obrotu dłoni mediana 21, co dziesiąta próbka ponad 74, najwyżej 134 stopnie; obojczyki (gra ich nie rusza) mediana 14, najwyżej 46; palce stóp najwyżej 63. Modele mają wszystkie te kości (54, sprawdzone 7 plików vrm). Propozycja pełnego przekazu kości czeka na decyzję użytkownika.
+- 29.12: próba na Seki przyjęta przez niezależnego recenzenta (7, 7, 8, 7, 7), film u użytkownika, decyzja czeka. Średnie odchylenie dłoni od animacji: chód 34 → 5 stopni, bieg 20 → 11, ciosy ok. 50 → 4, przewrót 73 → 4, wstawanie 32 → 3 i 58 → 5 (pomiar sprzed ostatnich poprawek). Do poprawy: prosty łokieć i niskie biodra przy wstawaniu po ogłuszeniu, poślizg dłoni 19 cm po powaleniu, za szybkie wyjście z przewrotu.
+
 ### G-2272 Cofanie radiowozu nie ma łącznej granicy i nie czyta mapy za wozem
 - Ważność: S4 · Zasięg: world/police-turn.ts backUp, blockedBehind; police-stages.ts warunki hunt
 - Opis: Kontrola #2209: gdy ktoś co pół sekundy staje na nowo 1 m przed maską, wóz cofa odcinkami do 29,5 m i dotyka ścian i aut (do 2 kJ). Wyszło tylko przy przestawianiu postaci. Warunki hunt przy backUp i sweepClear nie mają testu.

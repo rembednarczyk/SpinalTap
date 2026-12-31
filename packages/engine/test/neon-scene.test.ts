@@ -58,7 +58,7 @@ describe("a look without the neons", () => {
 
   it("has the player's shop fronts: the old rolls and none of the new", () => {
     const text = preprocess(TOON_FRAGMENT, ["FACADE", DUSK, "ROOMS"]);
-    expect(text.split("hash(vec2(c, seed * 53.0))").length - 1).toBe(3);
+    expect(text.split("hash(vec2(c, seed * 53.0))").length - 1, "the wall's glass, its room, the light on the wall and a door's pane").toBe(4);
     expect(text.split("hash(vec2(c, seed * 7.0))").length - 1).toBe(3);
   });
 

@@ -895,3 +895,31 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 - **Mural na klinice** nazywa się „Patronka od szwów”; obraz bez zmian, imię Bronka zostaje sprzedawczyni cebularzy (ADR-0140).
 - **Nowa Seki** wchodzi do gry od razu po zgodzie na arkusz, bez czekania na cieniowanie (ADR-0132 E8s).
 - **Nowe cieniowanie postaci** (ADR-0142) rusza teraz, przed resztą kolejki. Zasada z 23.12 zostaje: wchodzi do gry bez osobnego pytania, gdy niezależna ocena da co najmniej 7/10 w każdym punkcie, a stary wygląd zostaje pod przełącznikiem.
+
+**Graffiti (użytkownik, 31.12):** „Zdjąć z 99 i całkowicie przerysować - zrób na internecie research pod cyberpunkowe graffiti i znacząco popraw jakość wszystkich graffiti w mieście”.
+- 99 malunków znika z 35 domów z rejestru zabytków, na pozostałych domach z rejestru też nie powstaną. Nadbudowy 2077 zostają.
+- Wszystkie pozostałe malunki w mieście dostają nowe wzory i nowe rozmieszczenie: etap P3i w ADR-0143, dla wszystkich, bez przełącznika.
+- Trzy napisy od użytkownika (31.12): „Do graffiti dorzuć jeszcze w tym stylu napisy: Remur; Nana; Akira (po japońsku)”. REMUR, NANA i アキラ powstają jako duże napisy i jako tagi, własnymi literami.
+- Z researchu: warstwy w kolejności malowania (at149st.com), litery z kości z bryłą i obwiednią (Berio i in., Expressive 2019), osobny styl gangu i puste miejsca dla oka (Night City, 80.lv), throw-upy, tagi i kana z Tokio (sabukaru.online), szablony, wałek i humor z Polski lat 80. (dzieje.pl).
+
+**Mundurek, wszczepy i rewiry (użytkownik, 31.12):** „Stary mundurek nie, wszczepy i rewiry zgodnie z rekomendacjami”.
+- **Mundurek (ADR-0132):** po wejściu nowej Seki stary mundurek nie zostaje do wyboru; zmienia to decyzję z 22.12. Może wrócić później jako zwykłe ubranie na nowym ciele.
+- **Wszczepy na Seki (ADR-0132):** po montażu wyraźnie zmieniają się oczy i ręce, a wszczepy szkieletu i nerwów zmieniają metal i światło części na karku.
+- **Patrole (ADR-0114 N3, G-1752):** gdy mapa znów zacznie rosnąć, rewiry będą krótsze, a powrót do nich nadal najwyżej 5 minut.
+
+**Nowa Seki, ósma runda (użytkownik, 31.12):** „Tak, zrób ósmą rundę Seki nową metodą. Biust mniejszy”. Runda 7 nieprzyjęta (włosy 5,5, kamizelka 4,5).
+- Włosy od nowa jako jedna bryła z obrysów wzoru, kosmyki na końcu; kamizelka balistyczna jako osobna, gruba bryła z taśmami, kurtka pod nią schowana.
+- Biust mniejszy: miejscowe wysunięcie z ok. 2,5 cm na ok. 1 cm. Zmienia to część decyzji o szóstej rundzie; pośladki, talia i szyja zostają.
+- Po zgodzie na arkusz Seki od razu wchodzi do gry.
+
+**Nowa Seki, dziewiąta runda (użytkownik, 31.12):** „Robimy dziewiątą rundę Seki na włosy - dłuższe z tyłu, fajnie będą ukazywać szyję podczas ruchu”. Runda 8: kamizelka i sylwetka przyjęte (8), włosy 6. Zakres: same włosy; w spoczynku zakrywają górę karku, w ruchu odchylają się i pokazują szyję z portami. Reszta postaci zamrożona.
+
+**Nowa Seki, dziesiąta runda (użytkownik, 31.12):** „Tak, zrób dziesiątą rundę Seki. Zmniejsz jej trochę pośladki”. Runda 9: tył włosów 8, przód 7, ruch 6, boki 5. Zakres: ucho z ukosa od tyłu, włosy unoszące się w biegu tak, żeby zza pleców było widać szyję z portami, i pośladki wysunięte o ok. 18 mm zamiast 26,5 mm. Reszta postaci zamrożona.
+
+**Generator drzew (użytkownik, 31.12):** „Może żeby Twoja praca nad drzewami nie przepadła to owrapujemy je w nasz generator? […] umożliwi utworzenie kilku kształtów”, potem „Do generatora drzew dodaj również krzewy, żywopłoty i luźno leżące liście. Masz je również na stronie referencyjnej. Zmienimy nazwę generatora na generator flory”. Narzędzie `pnpm flora` (ADR-0143 P3g), w grze w `?look=full` po zdjęciach przed i po pokazanych użytkownikowi.
+
+**Ubrania warstwami (użytkownik, 31.12):** „Dorzuć do planu generatora postaci: ubrania na postaci są warstwami/zajmują sloty. Bez ubrań Seki jest w bieliźnie. […] Prawdopodobnie potrzebne będzie zwiększenie ilości slotów na ubrania w inventory. Oddzielnym etapem może być dorysowanie brakujących części ubrania ze stroju Seki itd. Rozejrzyj się jak ten problem jest rozwiązywany w gamedevie i dopasuj do tego plan”. Zmienia „trzy miejsca” z 23.12. Plan: `docs/plany/warstwy-ubran.md`, etapy ADR-0132 E14a–E14i, start po wejściu nowej Seki do gry. Potem: „Tak, siedem miejsc, a bielizna taka jak na referencjach bez dodatkowych zabudowań - w mieście można paradować w samej bieliźnie, przechodnie nie reagują poza rzucaniem komentarzy”. Teksty komentarzy (bez uwag o ciele, mówią dorośli) idą do użytkownika przed wejściem do gry. Oraz: „Broń na ciele niech dostaje kabury i paski - może przy okazji wykorzystamy je na już ubranych modelach” → E14i, zaraz po wejściu Seki do gry, najpierw na ubranych postaciach.
+
+**Liście i drzewa z daleka (użytkownik, 31.12):** „listki popraw na listki, widzę że póki co to proste kwadraciki - nie musi być bogato w trójkąty” → obrys liścia według gatunku, cztery trójkąty na liść i o połowę mniej liści (`leaf-forms.ts`). Na propozycję orkiestratora: „Tak, zrób wiatr, płynne przejścia i dalekie drzewa”, zaraz po scaleniu generatora flory: 1. kołysanie koron i drżenie liści, mocniejsze w deszczu; 2. liście rosną i ubywa ich z odległością, bez skoku; 3. korona z dużych liści zamiast gładkiej kuli za ok. 170 m. Impostory (ADR-0143 „Plan zapasowy”) dopiero, gdy pomiar na telefonie pokaże, że to za dużo.
+
+**Auta dostawcze i końce ulic (użytkownik, 31.12):** „Tak, zostaw Kozioła i dodaj skręty po graffiti”. G-2284: dostawy jeżdżą Koziołem GT, aż furgon dostanie kabinę i otwierane drzwi. G-2288: skręt w sąsiednią ulicę na 41 z 53 końców pasów, na których auto staje na oczach Seki; po scaleniu graffiti (P3i), bo obie zmiany ruszają kafle `packages/app/public/map/*.json`.

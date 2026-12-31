@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { type Mesh, type Scene, type Skeleton, Vector3 } from "../src/babylon";
+import { type Mesh, type Scene, type Skeleton, Vector3, VertexBuffer } from "../src/babylon";
 import { hideSkinOfBack, hideSkinOfLegs, hideSkinUnder } from "../src/renderer/skin-under";
 import { type On, clothBones, clothMesh, clothScene, drawnOf, goneOf, sheet, spanOf, tube } from "./cloth-figure";
 
@@ -119,6 +119,27 @@ describe("the skin of the legs in trousers (G-2238)", () => {
     // It is a knee's down to where the thigh has a fifth of the weight.
     expect(gone({ hem: 0.448, on: leg({ calf: 0.81 }) })).not.toBeNull();
     expect(gone({ hem: 0.448, on: leg({ calf: 0.79 }) })).toBeNull();
+  });
+
+  /** Whether the skin of the leg at `y` is gone under trousers with a gap in them from 0.65 m to `to`; there `own` of the skin's weight is the thigh's, the rest the head's; `cut`: no two of its triangles share a corner. */
+  const goneAt = (y: number, to: number, own = 1, cut = false): boolean => {
+    const on = (p: readonly [number, number, number]): On => (p[1] > 0.655 && p[1] < 0.745 ? { J_Bip_L_UpperLeg: own, J_Bip_C_Head: 1 - own } : leg()(p));
+    const joined = tube(bones, "skin", { from: 0.1, to: 1, radius: 0.1, on });
+    const [at, ix] = [joined.getVerticesData(VertexBuffer.PositionKind)!, joined.getIndices()!];
+    const skin = cut ? clothMesh(bones, "skin", [...ix].map((v) => [at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!] as const), [...ix.keys()], ([x, , z]) => [x * 10, 0, z * 10], on) : joined;
+    const before = drawnOf(skin);
+    hideSkinOfLegs([skin, tube(bones, "legs", { from: 0.198, to: 0.652, radius: 0.13 }), tube(bones, "legs", { from: to, to: 1.1, radius: 0.13 })]);
+    return goneOf(skin, before).flat().some((p) => Math.abs(p.y - y) < 0.006);
+  };
+
+  it("goes between the thighs too, where a line along its normal meets no trousers: what is bare there is bare nowhere else", () => {
+    expect([0.62, 0.7, 0.77].map((y) => goneAt(y, 0.748))).toEqual([true, true, true]);
+    // Bare from there up to the back it is seen.
+    for (const cut of [false, true]) expect([0.55, 0.7, 0.77].map((y) => goneAt(y, 1.05, 1, cut)), `cut ${cut}`).toEqual([true, false, false]);
+  });
+
+  it("... and all of its weight is the thighs' and the hips'", () => {
+    expect([0.995, 0.985].map((own) => goneAt(0.7, 0.748, own))).toEqual([true, false]);
   });
 
   it("is looked for once in a file, not again for every figure in it", () => {

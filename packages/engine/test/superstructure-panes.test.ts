@@ -124,7 +124,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const glassOf = (q: [number, number], eye: number, meta: readonly number[]): number[] => {
       const d = [eye - q[0], 0, EYE];
       const l = Math.hypot(...d);
-      return glsl.call("facadeRoom", [[0.5, 0.4, 0.2, 1], WALL, q, [...meta], [0, 0, 1], d.map((x) => x / l), [1, 0, 0], l, 1, 1], { fogColor }).value as number[];
+      return glsl.call("facadeRoom", [[0.5, 0.4, 0.2, 1], WALL, q, [...meta], [0, 0, 1], d.map((x) => x / l), [1, 0, 0], l, 1, 1], { fogColor, vWorldPos: [0, 0, 0] }).value as number[];
     };
     for (let bin = 0, done = 0; bin < 256 && done < 1; bin++) {
       const id = bin + 61;

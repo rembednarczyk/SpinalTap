@@ -3,7 +3,7 @@ import { type BollardChain, bollardChains } from "@seki/sim";
 import type { MeshSink } from "../mesh-sink";
 import { type PoolSheet, type SheetOf, levelAt } from "./lamp-pool";
 import type { PropLight } from "./prop-lamps";
-import { type CellBand, scaleOf, shapeMount, shapeOf, showsNear, spreadOf, treeStyleAt } from "./prop-shapes";
+import { type CellBand, LEAFY_STYLE, grownShrubAt, grownStyleAt, leafyAt, scaleOf, shapeMount, shapeOf, showsNear, spreadOf, treeStyleAt } from "./prop-shapes";
 import { vertex } from "./sink-ops";
 
 /**
@@ -34,14 +34,28 @@ export interface WorldProp {
   readonly variant?: number;
 }
 
-export const toWorld = (items: readonly StreetPropItem[], at: Vec3): WorldProp[] =>
+/** A tree's style: in the full look all of them are the generator's, the smooth third of 20.11 too (the user, 31.12). */
+const treeStyle = (x: number, z: number, full: boolean): number => {
+  if (full && leafyAt(x, z)) return LEAFY_STYLE;
+  return full ? grownStyleAt(x, z) : treeStyleAt(x, z);
+};
+
+/** A piece's model at its place; in the full look the generator's plants (`tree-grown.ts`, `plants-grown.ts`). */
+const modelOf = (i: StreetPropItem, x: number, z: number, full: boolean): number => {
+  if (i.prop === "tree") return shapeOf(i.prop, i.variant) + TREE_SPECIES * treeStyle(x, z, full);
+  if (full && i.prop === "shrubs") return grownShrubAt(x, z);
+  return full && i.prop === "barrier" ? 1 : shapeOf(i.prop, i.variant);
+};
+
+/** The pieces in the world; `full`: in the full look (`LEAFY_AT`). */
+export const toWorld = (items: readonly StreetPropItem[], at: Vec3, full = false): WorldProp[] =>
   items.map((i) => ({
     prop: i.prop,
     x: i.x + at.x,
     y: i.y + at.y,
     z: i.z + at.z,
     yaw: i.yaw,
-    shape: i.prop === "tree" ? shapeOf(i.prop, i.variant) + TREE_SPECIES * treeStyleAt(i.x + at.x, i.z + at.z) : shapeOf(i.prop, i.variant),
+    shape: modelOf(i, i.x + at.x, i.z + at.z, full),
     scale: scaleOf(i.prop, i.variant),
     ...(spreadOf(i.prop, i.variant) < 1 ? { spread: spreadOf(i.prop, i.variant) } : {}),
     chains: bollardChains(i),
@@ -116,7 +130,8 @@ export const bake = (sink: MeshSink, model: MeshSink, p: WorldProp): void => {
   const c = Math.cos(p.yaw);
   const s = Math.sin(p.yaw);
   const k = p.scale;
-  // A narrowed piece is squeezed across by its spread; its normals lean out by the inverse.
+  // A narrowed piece is squeezed across by its spread; its normals lean out by the inverse, as long as
+  // they were: the wind reads a leaf's (`npr/leaf-wind.ts`).
   const w = p.spread ?? 1;
   const across = k * w;
   const { positions: mp, normals: mn, colors: mc } = model;
@@ -129,7 +144,7 @@ export const bake = (sink: MeshSink, model: MeshSink, p: WorldProp): void => {
     const nx = mn[i * 3]! / w;
     const ny = mn[i * 3 + 1]!;
     const nz = mn[i * 3 + 2]! / w;
-    const r = w === 1 ? 1 : 1 / Math.hypot(nx, ny, nz);
+    const r = w === 1 ? 1 : Math.hypot(mn[i * 3]!, ny, mn[i * 3 + 2]!) / Math.hypot(nx, ny, nz);
     normals.push((nx * c + nz * s) * r, ny * r, (-nx * s + nz * c) * r);
     colors.push(mc[i * 4]!, mc[i * 4 + 1]!, mc[i * 4 + 2]!, mc[i * 4 + 3]!);
     uvs.push(0, 0);
@@ -172,7 +187,7 @@ export const placeModel = (out: PackedMesh, base: number, first: number, model: 
     const nx = mn[i]! / w;
     const ny = mn[i + 1]!;
     const nz = mn[i + 2]! / w;
-    const r = w === 1 ? 1 : 1 / Math.hypot(nx, ny, nz);
+    const r = w === 1 ? 1 : Math.hypot(mn[i]!, ny, mn[i + 2]!) / Math.hypot(nx, ny, nz);
     normals[o] = (nx * c + nz * s) * r;
     normals[o + 1] = ny * r;
     normals[o + 2] = (-nx * s + nz * c) * r;

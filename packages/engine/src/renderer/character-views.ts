@@ -14,7 +14,7 @@ import { CharacterDeaths } from "./character-deaths";
 import { CharacterKit } from "./character-kit";
 import { withinDrawDistance } from "./character-lod";
 import { CharacterModels, roomFor, scannedMeshes } from "./character-models";
-import { type CharacterRig, animateRig, plantFull, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag, keepOffBody } from "./characters";
+import { type CharacterRig, animateRig, plantFull, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, clearCutArms, hangBag, keepOffBody, reachOthers } from "./characters";
 import { markEnforcer } from "./enforcer-mark";
 import { easeLift, groundLift } from "./ground-lift";
 import type { LadderRungs } from "./ladder-hands";
@@ -35,7 +35,7 @@ import { type ScanClass, scanClassOfView } from "./scan-highlight";
 import type { FxActors, ScanVisitor } from "./screen-fx";
 import type { GunKind, WeaponManifest } from "./weapon-mount";
 import { takeMoves } from "./clips/move-clips";
-import { rollCrouch } from "./clips/roll-clips";
+import { stepRolls } from "./clips/air-clips";
 import { stepCover } from "./clips/cover-clips";
 import { type CoverPreview, coverPreviewOf } from "./clips/cover-preview";
 
@@ -101,7 +101,7 @@ export interface CharacterViewsDeps {
   readonly ragdolls?: Omit<RagdollsDeps, "wall">;
   /** The followed figure goes in and out of this kind of cover on a loop (ADR-0129 stage 1, `cover-preview.ts`). */
   readonly coverPreview?: CoverPreview;
-  /** False: the heroine does not show every bone of the clips that have them (`CharacterRig.full`, G-2252), to compare with (`?ruch=dawny`). */
+  /** False: nobody shows every bone of the clips that have them (`CharacterRig.full`, G-2252), to compare with (`?ruch=dawny`). */
   readonly fullMotion?: boolean;
 }
 
@@ -190,7 +190,7 @@ export class CharacterViews implements FxActors {
       // The mouth, brows, lashes and eyes fade with the face but cast nothing past its skin (ADR-0079 E3b, stage 2).
       if (toonSourceOf(m)?.source.castsShadow !== false) deps.shadow.addCaster(m);
     };
-    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}), sheetReach: deps.sheetReach ?? 0, dentReach: deps.dentReach ?? 0 });
+    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}), sheetReach: deps.sheetReach ?? 0, dentReach: deps.dentReach ?? 0, fullMotion: deps.fullMotion !== false });
   }
 
   has(id: EntityId): boolean {
@@ -252,7 +252,6 @@ export class CharacterViews implements FxActors {
     if (view.kind === "enemy" && view.enforcer) markEnforcer(this.deps.scene, this.deps.materials, rig, name);
     const model = modelChoiceOf(view);
     const lift = (this.deps.lift ?? groundLift)(t.position.x, t.position.y, t.position.z);
-    if (view.kind === "heroine" && this.deps.fullMotion !== false) rig.full = true;
     this.views.set(id, { rig, transform: t, model, name, scan: scanClassOfView(view), lift });
     applyTransform(rig, t, lift);
     const shoulder = carriedShoulder(id, t, this.deps.cameraTarget(), this.views);
@@ -349,6 +348,7 @@ export class CharacterViews implements FxActors {
     if (holder) holder.rig.handsBusy = busy;
     this.deps.camera.handsBusy = busy;
     this.coverTime += clock;
+    reachOthers(this.views, followed, eye, this.deps.scene.activeCamera, clock);
     for (const [id, v] of this.views) {
       // Far characters are switched off and skip their animation (ADR-0040).
       let t = v.transform;
@@ -388,7 +388,7 @@ export class CharacterViews implements FxActors {
       // Hurt (ADR-0090 point 14): it eases into the limp over half a second, out of it as slowly.
       v.rig.hurt = easeHurt(v.rig.hurt ?? 0, t.hurt ?? 0, dt);
       // A dodge roll (ADR-0126): the clip has the body, the rig stands under it until the crouch takes over.
-      v.rig.roll = t.moves?.roll ?? null;
+      const under = stepRolls(v.rig, t.air, t.moves?.roll ?? null, t.crouch ?? 0);
       // The sidestep dodge, and a blow cut short by a grab, a ladder or a car (ADR-0125 4b2a).
       takeMoves(v.rig, t);
       // The way out over a ladder's top or the drop from it (ADR-0127): its clip over the ladder pose.
@@ -396,7 +396,7 @@ export class CharacterViews implements FxActors {
       // In cover (ADR-0129): its clips over the rig, crouched under them behind a low one.
       v.rig.cover = t.cover ?? null;
       const down = !!t.unconscious || t.grab !== undefined || t.struck !== undefined;
-      const crouch = stepCover(v.rig, rollCrouch(t.crouch ?? 0, v.rig.roll, v.rig.full), clock, down);
+      const crouch = stepCover(v.rig, under, clock, down);
       animateRig(v.rig, t.speed, dt, crouch, { aim: t.aim ?? 0, guard: t.guard ?? 0 }, motion);
       // The legs from the locomotion clips, by the way it moves against its facing (ADR-0090).
       poseLegsFromClips(v.rig, t.position, t.speed, dt, crouch);
@@ -407,6 +407,7 @@ export class CharacterViews implements FxActors {
       this.deps.pose?.(id, v.rig, t.speed, dt, this.models.of(v.rig)?.retarget ?? null, clock);
       clearArms(v.rig, t.speed, dt);
       keepOffBody(v.rig, dt);
+      clearCutArms(v.rig, dt);
       hangBag(v.rig);
       animateKnockout(v.rig, dt, !!t.unconscious, shoulder);
       animateGrab(v.rig, dt, t, id === followed ? "holder" : "held");
