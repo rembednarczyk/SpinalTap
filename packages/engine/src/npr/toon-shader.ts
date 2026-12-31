@@ -233,7 +233,8 @@ ${NEON_PAINT_GLSL.after}${WALL_WORN_GLSL}${WALL_COAT_GLSL}${muralPaint("NEON")}$
   shine = mix(shine, mix(mix(7.0, 22.0, joint), 22.0, standing), wetness);
 #endif
 
-${WALL_SUN_GLSL}  float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
+${WALL_SUN_GLSL}  float moonCast = moonShadow();
+  float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonCast;
 ${WALL_WORN_DAY_GLSL}#if defined(PAINTED) && defined(FACADE)
   brushEdge = strokes;
 #endif

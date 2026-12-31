@@ -110,6 +110,12 @@ describe("the wind in the passes", () => {
     for (const source of [depth, TOON_VERTEX]) expect(source.split(LEAF_WIND_GLSL).length).toBe(2);
     expect(depth).toMatch(/worldPos\.xyz\+=leafWind\(worldPos\.xyz,normal\);/);
     expect(TOON_VERTEX).toMatch(/wp\.xyz \+= leafWind\(wp\.xyz, normal\);/);
+    // Where on the screen the leaf lies in the buffer moves too, not only the depth it holds: else its line stands beside it.
+    const blown = "#if defined(HAS_NORMAL_ATTRIBUTE) && NUM_BONE_INFLUENCERS==0";
+    const placed = depth.split("\n").map((l) => l.trim()).filter((l) => l.includes("gl_Position="));
+    expect(placed).toEqual(["gl_Position=viewProjection*worldPos;", "gl_Position=viewProjection*finalWorld*vec4(positionUpdated,1.0);"]);
+    expect(depth).toContain(`${blown}\ngl_Position=viewProjection*worldPos;\n#else\n`);
+    expect(depth.indexOf("+=leafWind(")).toBeLessThan(depth.indexOf("gl_Position="));
     expect(windyDepthVertex(depth)).toBe(depth);
     expect(() => windyDepthVertex("void main(){}")).toThrow(/geometry shader/);
     expect(GeometryBufferUniforms).toContain("world");
@@ -138,6 +144,9 @@ describe("the wind in the passes", () => {
     expect(materials.wind.value.equals(held)).toBe(true);
     for (let i = 0; i < 70; i++) materials.wind.update(1);
     expect(materials.wind.value.z).toBeLessThan(LEAF_WIND.round);
+    // A game stopped to be stepped by hand has the leaves as a still picture has them, whatever blew before.
+    materials.wind.update(null);
+    expect([materials.wind.value.asArray(), told(dressing)]).toEqual([[0, 0, 0], expect.objectContaining({ x: 0, y: 0, z: 0 })]);
     scene.getEngine().dispose();
   });
 });

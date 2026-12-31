@@ -83,7 +83,7 @@ export class TileFade {
   /** A mesh on the block's own vertex buffers; it goes with the block's. */
   private make(): Mesh {
     const { block } = this;
-    const mesh = new MeshClass(`${block.name}-fade`, block.getScene());
+    const mesh = new MeshClass(`fade-${block.name}`, block.getScene());
     for (const kind of block.getVerticesDataKinds()) {
       const b = block.getVertexBuffer(kind)!;
       // The wrapper of the same buffer, which it does not own: the block's mesh frees it.

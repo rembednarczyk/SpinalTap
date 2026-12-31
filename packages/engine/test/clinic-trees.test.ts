@@ -212,6 +212,9 @@ describe("the light in the leaves", () => {
     behind.forEach((v, i) => expect(v).toBeCloseTo(GREEN[i]! * 0.7 * LEAF_LIGHT.through, 5));
     expect(luma(through([0, 0.8, -0.6]))).toBeCloseTo(0.6 * luma(behind), 5);
     for (const sun of [[0, 0, 1], [1, 0, 0]]) expect(luma(through(sun))).toBeCloseTo(0, 6);
+    // None in the shade another thing casts on it.
+    const shaded = (alpha: number): number[] => toonPixel({ defines: PROP, with: { vColor: [...GREEN, alpha], baseColor: [1, 1, 1], duskNow: [0, 0, 0, 0], vNormal: [0, 0, 1], sunDir: [0, 0, -1], sunColor: [0.7, 0.7, 0.7], ambientColor: [0.1, 0.1, 0.1], rimStrength: 0, shadowParams: [0, 0.001, 1], vShadowPos: [0, 0, 0.9, 1] } }).slice(0, 3);
+    expect(luma(shaded(leafAlpha(0.5)))).toBeCloseTo(luma(shaded(1)), 6);
     // Still darker than the leaf the sun is on.
     expect(luma(day([0, 0, -1]))).toBeLessThan(0.8 * luma(day([0, 0, 1])));
     expect(luma(through([0, 0, -1], 1))).toBeCloseTo(luma(through([1, 0, 0], 1)), 6);

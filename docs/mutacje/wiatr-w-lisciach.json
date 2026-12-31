@@ -3,7 +3,8 @@
  "testy": [
   "packages/engine/test/leaf-wind.test.ts",
   "packages/engine/test/tile-fade.test.ts",
-  "packages/engine/test/clinic-trees.test.ts"
+  "packages/engine/test/clinic-trees.test.ts",
+  "packages/engine/test/leaf-wind-wiring.test.ts"
  ],
  "mutacje": [
   {
@@ -100,8 +101,8 @@
   {
    "nazwa": "słońce przez liście także nocą",
    "plik": "packages/engine/src/npr/leaf-light.ts",
-   "tekst": "max(-dot(n, normalize(sunDir)), 0.0) * (1.0 - duskNow.x)",
-   "zamiana": "max(-dot(n, normalize(sunDir)), 0.0)",
+   "tekst": "* moonCast * (1.0 - duskNow.x)",
+   "zamiana": "* moonCast",
    "oczekiwanie": "pada"
   },
   {
@@ -109,6 +110,76 @@
    "plik": "packages/engine/src/npr/leaf-light.ts",
    "tekst": "max(-dot(n, normalize(sunDir)), 0.0)",
    "zamiana": "max(dot(n, normalize(sunDir)), 0.0)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kreska w dawnym miejscu ekranu",
+   "plik": "packages/engine/src/npr/leaf-wind-clock.ts",
+   "tekst": "gl_Position=viewProjection*worldPos;",
+   "zamiana": "${PLACED}",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "słońce przez liście w rzuconym cieniu",
+   "plik": "packages/engine/src/npr/leaf-light.ts",
+   "tekst": "* moonCast *",
+   "zamiana": "*",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "deszcz nie dochodzi do wiatru",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "    this.materials.wind.setRain(rainShare(weather.rain));\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "klatka gry nie posuwa wiatru",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "|| this.loading.stepped ? null : figures);\n    // In the hall",
+   "zamiana": "|| this.loading.stepped ? null : 0);\n    // In the hall",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wiatr w grze krokowanej ręcznie",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "this.materials.wind.update(this.stage.options.reference || this.loading.stepped ?",
+   "zamiana": "this.materials.wind.update(this.stage.options.reference ?",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wiatr zastyga zamiast ustać",
+   "plik": "packages/engine/src/npr/leaf-wind-clock.ts",
+   "tekst": "if (dt === null) this.value.setAll(0);\n    else",
+   "zamiana": "if (dt !== null)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bufor kreski nie dostaje wiatru",
+   "plik": "packages/engine/src/npr/scene-passes.ts",
+   "tekst": "  leafWindInDepth(lineArt.geometryBuffer, materials.wind);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "program głębi bez wartości wiatru",
+   "plik": "packages/engine/src/npr/leaf-wind-clock.ts",
+   "tekst": "e.setVector3(\"wind\", wind.value)",
+   "zamiana": "void e",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przejście kafli zawsze skokiem",
+   "plik": "packages/engine/src/renderer/mapcity/street-props.ts",
+   "tekst": "pace === \"play\" ? frame / 1000 : 0",
+   "zamiana": "0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przejście także za ekranem ładowania",
+   "plik": "packages/engine/src/renderer/mapcity/street-props.ts",
+   "tekst": "pace === \"play\" ? frame / 1000 : 0",
+   "zamiana": "pace !== \"whole\" ? frame / 1000 : 0",
    "oczekiwanie": "pada"
   }
  ]

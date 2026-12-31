@@ -6,16 +6,19 @@ import { LEAF_WIND, LEAF_WIND_GLSL } from "./leaf-wind";
 
 const W = LEAF_WIND;
 const STANDS = "vec4 worldPos=vec4(finalWorld*vec4(positionUpdated,1.0));";
+const PLACED = "gl_Position=viewProjection*finalWorld*vec4(positionUpdated,1.0);";
+const BLOWN = "defined(HAS_NORMAL_ATTRIBUTE) && NUM_BONE_INFLUENCERS==0";
 const DEFINITIONS = "#define CUSTOM_VERTEX_DEFINITIONS";
 const told = new WeakSet<GeometryBufferRenderer>();
 
-/** Babylon's depth and normals of the picture with the wind in them. */
+/** Babylon's depth and normals of the picture with the wind in them: in what they hold, and in where on the screen they hold it. */
 export const windyDepthVertex = (source: string): string => {
   if (source.includes("leafWind(")) return source;
-  for (const part of [STANDS, DEFINITIONS]) if (source.split(part).length !== 2) throw new Error(`Babylon's geometry shader has no single "${part}"`);
+  for (const part of [STANDS, PLACED, DEFINITIONS]) if (source.split(part).length !== 2) throw new Error(`Babylon's geometry shader has no single "${part}"`);
   return source
     .replace(DEFINITIONS, () => `${DEFINITIONS}\n#ifdef HAS_NORMAL_ATTRIBUTE\n${LEAF_WIND_GLSL}#endif\n`)
-    .replace(STANDS, () => `${STANDS}\n#if defined(HAS_NORMAL_ATTRIBUTE) && NUM_BONE_INFLUENCERS==0\nworldPos.xyz+=leafWind(worldPos.xyz,normal);\n#endif\n`);
+    .replace(STANDS, () => `${STANDS}\n#if ${BLOWN}\nworldPos.xyz+=leafWind(worldPos.xyz,normal);\n#endif\n`)
+    .replace(PLACED, () => `#if ${BLOWN}\ngl_Position=viewProjection*worldPos;\n#else\n${PLACED}\n#endif\n`);
 };
 
 /** The ink's depth and normals of `gbuffer` follow the wind: its programs get it as they are bound. */
@@ -56,14 +59,20 @@ export class LeafWind {
     if (moved(m)) m.setVector3("wind", this.value);
   }
 
-  update(dt: number): void {
-    if (dt <= 0) return;
+  /** Goes on by `dt` s; none at all for null (a still picture, a game stepped by hand). */
+  update(dt: number | null): void {
+    if (dt === null ? this.value.lengthSquared() === 0 : dt <= 0) return;
+    if (dt === null) this.value.setAll(0);
+    else this.blow(dt);
+    for (const m of this.materials.values()) this.apply(m);
+  }
+
+  private blow(dt: number): void {
     this.seconds = (this.seconds + dt) % W.round;
     const now = this.strength ?? this.rain;
     this.strength = now + Math.min(Math.max(this.rain - now, -W.gain * dt), W.gain * dt);
     const swing = W.swing[0] + (W.swing[1] - W.swing[0]) * this.strength;
     this.value.set(W.to[0] * swing, W.to[1] * swing, this.seconds);
-    for (const m of this.materials.values()) this.apply(m);
   }
 }
 

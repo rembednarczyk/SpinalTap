@@ -30,7 +30,7 @@ export const LEAF_LIGHT_GLSL = /* glsl */ `#if defined(DUSK) && defined(DRESS_FL
   if (vColor.a > ${f(A - 0.005)} && vColor.a < ${f(B + 0.005)}) {
     float edgeOn = smoothstep(${f(L.edge.from)}, ${f(L.edge.to)}, 1.0 - abs(dot(n, v)));
     color += (vColor.rgb * mix(${f(L.own[0])}, ${f(L.own[1])}, (vColor.a - ${f(A)}) / ${f(B - A)}) + vec3(${L.edge.color.map(f).join(", ")}) * edgeOn) * duskNow.x * (1.0 - smoothstep(${f(L.held[0])}, ${f(L.held[1])}, dot(color, vec3(0.2126, 0.7152, 0.0722))));
-    color += vColor.rgb * sunColor * ${f(L.through)} * max(-dot(n, normalize(sunDir)), 0.0) * (1.0 - duskNow.x);
+    color += vColor.rgb * sunColor * ${f(L.through)} * max(-dot(n, normalize(sunDir)), 0.0) * moonCast * (1.0 - duskNow.x);
   }
 #endif
 `;
