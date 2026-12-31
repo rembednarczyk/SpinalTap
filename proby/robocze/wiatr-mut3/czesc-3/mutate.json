@@ -1,0 +1,228 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8f28993dd230cdbb748ca8948e0bc10f51f71de2",
+ "baseline": {
+  "files": 4,
+  "tests": 34,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zegar nie wraca do początku bez skoku",
+   "file": "packages/engine/src/npr/leaf-wind.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 29,
+    "unfinished": 26,
+    "failedFiles": [
+     "packages/engine/test/leaf-wind.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/leaf-wind.test.ts > the wind in the leaves smoothly from frame to frame, over the round of its clock too, neighbours together and trees apart: AssertionError: expected 0.031519631222309406 to be close to 0.0031314011373404335, received difference is 0.028388230084968973, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts"
+   ],
+   "key": "f1aafccbcde62338"
+  },
+  {
+   "name": "stary poziom znika bez przejścia",
+   "file": "packages/engine/src/renderer/mapcity/tile-fade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/tile-fade.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tile-fade.test.ts > a tile's change of level in play brings the new level in over the old, then takes the old one from under it, with no moment of neither: AssertionError: expected [ [ +0, 1, 2, 9, 10, 11 ], [], +0 ] to deeply equal [ [ +0, 1, 2, 9, 10, 11 ], …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts"
+   ],
+   "key": "b271c87a8b7999c0"
+  },
+  {
+   "name": "słońce przez liście od jasnej strony",
+   "file": "packages/engine/src/npr/leaf-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/clinic-trees.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-trees.test.ts > the light in the leaves is by day the sun through the leaves turned from it, in their own green, and none of it by night: AssertionError: expected +0 to be close to 0.0875, received difference is 0.0875, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts"
+   ],
+   "key": "25f8bd0503b1a124"
+  },
+  {
+   "name": "wiatr zastyga zamiast ustać",
+   "file": "packages/engine/src/npr/leaf-wind-clock.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/leaf-wind.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/leaf-wind.test.ts > the wind in the passes stands until the clock runs, then grows with the rain, and only the street's painted things are told: AssertionError: expected [ [ 0.05600000000000001, …(2) ], …(1) ] to deeply equal [ [ +0, +0, +0 ], ObjectContaining{…} ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts"
+   ],
+   "key": "7801265d63a8458d"
+  },
+  {
+   "name": "głębia rysowana dawnym shaderem",
+   "file": "packages/engine/src/npr/leaf-wind-clock.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/leaf-wind-wiring.test.ts > the wind in the renderer's frame is told to the ink's buffer, to each of its programs once it is ready, as it is bound: AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts"
+   ],
+   "key": "29aa10a50478fce1"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Wiatr w liściach, przejścia między poziomami drzew i słońce przez liście (ADR-0143 P3g-2).",
+  "mutacje": [
+   {
+    "nazwa": "zegar nie wraca do początku bez skoku",
+    "plik": "packages/engine/src/npr/leaf-wind.ts",
+    "tekst": "round: 20 * Math.PI",
+    "zamiana": "round: 19 * Math.PI",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stary poziom znika bez przejścia",
+    "plik": "packages/engine/src/renderer/mapcity/tile-fade.ts",
+    "tekst": "this.show(then.old, 0);",
+    "zamiana": "this.end();",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "słońce przez liście od jasnej strony",
+    "plik": "packages/engine/src/npr/leaf-light.ts",
+    "tekst": "max(-dot(n, normalize(sunDir)), 0.0)",
+    "zamiana": "max(dot(n, normalize(sunDir)), 0.0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wiatr zastyga zamiast ustać",
+    "plik": "packages/engine/src/npr/leaf-wind-clock.ts",
+    "tekst": "if (dt === null) this.value.setAll(0);\n    else",
+    "zamiana": "if (dt !== null)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "głębia rysowana dawnym shaderem",
+    "plik": "packages/engine/src/npr/leaf-wind-clock.ts",
+    "tekst": "  ShaderStore.ShadersStore[geometryVertexShader.name] = windyDepthVertex(geometryVertexShader.shader);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ]
+   }
+  ]
+ }
+}

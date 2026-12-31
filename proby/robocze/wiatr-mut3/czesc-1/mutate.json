@@ -1,0 +1,228 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8f28993dd230cdbb748ca8948e0bc10f51f71de2",
+ "baseline": {
+  "files": 4,
+  "tests": 34,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wiatr rusza też pniem",
+   "file": "packages/engine/src/npr/leaf-wind.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 29,
+    "unfinished": 28,
+    "failedFiles": [
+     "packages/engine/test/leaf-wind.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/leaf-wind.test.ts > the wind in the leaves moves what is marked a leaf, and nothing else: a full normal, a missing one and a slightly short one stand: AssertionError: expected [ 0.0000037995421403685874, …(2) ] to deeply equal [ NumberCloseTo 0 (9 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts"
+   ],
+   "key": "f741a771ed77675a"
+  },
+  {
+   "name": "zwężone drzewo gubi znacznik",
+   "file": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 29,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/leaf-wind.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/leaf-wind.test.ts > which leaves the wind moves the same leaves of a tree squeezed between two walls, baked either way: AssertionError: expected 0.9999999779193093 to be close to 0.6605953028843696, received difference is 0.33940467503493965, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts"
+   ],
+   "key": "d3f02e83b1de9547"
+  },
+  {
+   "name": "bufory zwalnia siatka przejścia",
+   "file": "packages/engine/src/renderer/mapcity/tile-fade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/tile-fade.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tile-fade.test.ts > a tile's change of level in play leaves the block its vertices when only the second mesh goes: AssertionError: position: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts"
+   ],
+   "key": "e11c449d2a087aed"
+  },
+  {
+   "name": "klatka gry nie posuwa wiatru",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/leaf-wind-wiring.test.ts > the wind in the renderer's frame blows by the figures' clock, harder in the rain, and not at all in a game stepped by hand: AssertionError: expected +0 to be close to 0.07, received difference is 0.07, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts"
+   ],
+   "key": "11bccda92524e171"
+  },
+  {
+   "name": "przejście także za ekranem ładowania",
+   "file": "packages/engine/src/renderer/mapcity/street-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/leaf-wind-wiring.test.ts > the tiles' fade in the street's update has the frame's seconds in play alone: none stepped by hand nor behind the loading screen: AssertionError: expected 0.008 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts"
+   ],
+   "key": "d5b491aad888a268"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Wiatr w liściach, przejścia między poziomami drzew i słońce przez liście (ADR-0143 P3g-2).",
+  "mutacje": [
+   {
+    "nazwa": "wiatr rusza też pniem",
+    "plik": "packages/engine/src/npr/leaf-wind.ts",
+    "tekst": "len < 0.98 ?",
+    "zamiana": "len < 1.5 ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zwężone drzewo gubi znacznik",
+    "plik": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+    "tekst": "Math.hypot(mn[i]!, ny, mn[i + 2]!) / Math.hypot(nx, ny, nz)",
+    "zamiana": "1 / Math.hypot(nx, ny, nz)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bufory zwalnia siatka przejścia",
+    "plik": "packages/engine/src/renderer/mapcity/tile-fade.ts",
+    "tekst": "takeBufferOwnership: false",
+    "zamiana": "takeBufferOwnership: true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "klatka gry nie posuwa wiatru",
+    "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+    "tekst": "|| this.loading.stepped ? null : figures);\n    // In the hall",
+    "zamiana": "|| this.loading.stepped ? null : 0);\n    // In the hall",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przejście także za ekranem ładowania",
+    "plik": "packages/engine/src/renderer/mapcity/street-props.ts",
+    "tekst": "pace === \"play\" ? frame / 1000 : 0",
+    "zamiana": "pace !== \"whole\" ? frame / 1000 : 0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ]
+   }
+  ]
+ }
+}

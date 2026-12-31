@@ -1,0 +1,64 @@
+diff --git a/packages/engine/src/npr/figure-neon.ts b/packages/engine/src/npr/figure-neon.ts
+index d5bb8d9b6..e05d2ffed 100644
+--- a/packages/engine/src/npr/figure-neon.ts
++++ b/packages/engine/src/npr/figure-neon.ts
+@@ -42,6 +42,11 @@ export const FIGURE_NEON_LOOK = {
+    * `bend` tells what is broad from what is round as a head or a leg: how far its normal turns in a metre (from, to). The crowd, of boxes, has no edge, only sides: so much on them (`side`), and on its
+    * faces. `gain`: how much brighter than the cloth, before what passes white is cut; its share, and that on skin and on a light cloth (`pale`).
+    */
++  /**
++   * On the sheet shading (ADR-0142) skin and light cloth take the light as well, as a flat patch with a hard edge on the side to the sign: from which turn on,
++   * how much of the paint goes to the light's colour, and how bright that is against the paint; the rim is on them too, so strong (`rim`).
++   */
++  sheet: { from: [0.16, 0.2], share: 0.42, bright: 1.15, rim: 0.85 },
+   rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 },
+   /** What is painted this clear (its chroma, its brightness: from, to) keeps its own colour but for `share`: a bow, not cloth. */
+   clear: { chroma: [0.5, 0.7], bright: [0.3, 0.42], share: 0 },
+@@ -112,9 +117,17 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
+   float held = 1.0 - ${f(1 - L.clear.share)} * smoothstep(${pair(L.clear.chroma)}, chroma) * smoothstep(${pair(L.clear.bright)}, most);
+   float pale = smoothstep(${pair(L.plane.paint)}, dot(paint, eye));
+   vec3 lit = mix(cloth, color, pale) + (paint + 0.06) * figureNeonHue * smoothstep(${pair(L.plane.from)}, toward) * (1.0 - pale) * ${f(L.plane.gain)};
++#ifdef SHEET
++  float shone = dot(lit, eye) * ${f(L.sheet.bright)} / max(dot(figureNeonHue, eye), 0.35);
++  lit = mix(lit, figureNeonHue * shone, smoothstep(${pair(L.sheet.from)}, toward) * pale * held * ${f(L.sheet.share)});
++#endif
+   float away = smoothstep(${pair(L.rim.over)}, dist);
+   vec2 edge = mix(vec2(${pair(L.rim.near)}), vec2(${pair(L.rim.far)}), away);
++#ifdef SHEET
++  float whole = mix(1.0, ${f(L.sheet.rim)}, pale);
++#else
+   float whole = mix(1.0, ${f(L.rim.pale)}, pale);
++#endif
+ #ifdef FIGURE_NEON_CROWD
+   whole *= ${f(L.rim.side)};
+ #else
+diff --git a/packages/engine/src/npr/sheet-tones.ts b/packages/engine/src/npr/sheet-tones.ts
+index fb3bab44c..3b6700ab3 100644
+--- a/packages/engine/src/npr/sheet-tones.ts
++++ b/packages/engine/src/npr/sheet-tones.ts
+@@ -25,9 +25,9 @@ export interface SheetPaint {
+ 
+ /** The shades by what a material paints: a warm red under skin, a cool blue under cloth, a dim violet in the hair, hardly any on an eye. */
+ export const SHEET_TONES = {
+-  skin: { light: [1.04, 1, 0.95], shade: [0.7, 0.5, 0.5], deep: [0.5, 0.33, 0.38], edge: 1 },
+-  cloth: { light: [1, 1, 1], shade: [0.47, 0.51, 0.64], deep: [0.29, 0.32, 0.44], edge: 1 },
+-  hair: { light: [1.03, 1, 0.97], shade: [0.46, 0.47, 0.6], deep: [0.31, 0.33, 0.46], edge: 1 },
++  skin: { light: [1.04, 1, 0.95], shade: [0.82, 0.65, 0.63], deep: [0.62, 0.44, 0.46], edge: 1 },
++  cloth: { light: [1, 1, 1], shade: [0.55, 0.58, 0.72], deep: [0.36, 0.39, 0.53], edge: 1 },
++  hair: { light: [1.03, 1, 0.97], shade: [0.55, 0.53, 0.67], deep: [0.38, 0.38, 0.52], edge: 1 },
+   eye: { light: [1, 1, 1], shade: [0.85, 0.83, 0.89], deep: [0.75, 0.74, 0.8], edge: 0 },
+ } as const satisfies Record<string, SheetPaint>;
+ 
+diff --git a/packages/engine/src/npr/toon-shader-light.ts b/packages/engine/src/npr/toon-shader-light.ts
+index 80cf85ea6..89919d840 100644
+--- a/packages/engine/src/npr/toon-shader-light.ts
++++ b/packages/engine/src/npr/toon-shader-light.ts
+@@ -21,7 +21,7 @@ export const SHEET_LOOK = {
+   fill: 0.35,
+   shaded: 0.3,
+   /** What a building's shadow takes of the light, in the sun's full day. */
+-  city: 0.36,
++  city: 0.24,
+   /** A lamp's light on the side turned from it, on the side to it, and where that begins. */
+   lamp: { round: 0.3, to: 0.7, from: 0.2 },
+   /** The light from behind, across from the key: how strong. */
