@@ -1,0 +1,5 @@
+#!/bin/bash
+until grep -q "v-chod " /tmp/claude-0/s/999399459739/scratchpad/v-schody3c/bieg.stan; do sleep 1; done
+P=$(cat /tmp/claude-0/s/999399459739/scratchpad/v-schody3c/bieg.pid); C=$(ps -o pid= --ppid $P); kill $P; [ -n "$C" ] && kill $C
+cd /tmp/claude-0/s/999399459739/scratchpad/v-schody3c-po; export VITEST_MAX_WORKERS=2
+for x in /tmp/claude-0/s/999399459739/scratchpad/v-schody3c/v-stopnie-g /tmp/claude-0/s/999399459739/scratchpad/v-schody3/v-chod3 /tmp/claude-0/s/999399459739/scratchpad/v-schody3/v-grunt /tmp/claude-0/s/999399459739/scratchpad/v-schody3/v-chod2 /tmp/claude-0/s/999399459739/scratchpad/v-schody3/v-lampa /tmp/claude-0/s/999399459739/scratchpad/v-schody3/v-szwy; do p=$(basename $x); timeout 1000 pnpm sonda $x.ts --timeout 900 --out /tmp/claude-0/s/999399459739/scratchpad/v-schody3c/$p > /tmp/claude-0/s/999399459739/scratchpad/v-schody3c/$p.log 2>&1; echo "$p $?" >> /tmp/claude-0/s/999399459739/scratchpad/v-schody3c/bieg.stan; done; echo koniec >> /tmp/claude-0/s/999399459739/scratchpad/v-schody3c/bieg.stan

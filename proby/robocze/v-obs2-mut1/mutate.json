@@ -1,0 +1,672 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-obs2-mut.json",
+ "ref": "HEAD",
+ "sha": "b1c91ab2f45eea175b851ed0533be1e9e77696bc",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "krocze: łata tylko z ud, bez bioder",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 134,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/upper-fit.test.ts > the skin under a file's clothes kaito has 24 triangles of it left round the shoulders, 0 on the back, 5 at the waist, and 1496 of what is worn under the top: AssertionError: expected [ 24, +0, 11, 1496 ] to deeply equal [ 24, +0, 5, 1496 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/leg-skin.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "tools/animations/test/ustawienie.test.ts"
+   ],
+   "key": "0dc8d70f74aea693"
+  },
+  {
+   "name": "krocze: także pod inną częścią niż spodnie",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 263,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/engine/test/skin-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/skin-under.test.ts > the skin of the back under the top is gone where cloth lies within 4 cm on it, on from 3.5 cm off the bare: TypeError: gone is not a function or its return value is not iterable"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 69,
+   "tests": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/leg-skin.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "tools/animations/test/ustawienie.test.ts"
+   ],
+   "key": "6a649a59cea0f6a4"
+  },
+  {
+   "name": "zdjęty plecak dalej trzyma barki",
+   "file": "packages/engine/src/renderer/clips/full-share.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 306,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 67,
+   "tests": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/leg-skin.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "tools/animations/test/ustawienie.test.ts"
+   ],
+   "key": "6b934a209495fa8f"
+  },
+  {
+   "name": "zdjęty model zostawia szelki i odstępy",
+   "file": "packages/engine/src/renderer/clips/full-share.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 277,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/full-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/full-reach.test.ts > how near one without a model, or whose model is off again, is let be: AssertionError: expected [ undefined, 1, true ] to deeply equal [ undefined, 1, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 68,
+   "tests": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/leg-skin.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "tools/animations/test/ustawienie.test.ts"
+   ],
+   "key": "196e9cb55618dc7f"
+  },
+  {
+   "name": "głowa Seki przy zatrzymaniu jak u obsady",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 306,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 66,
+   "tests": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/leg-skin.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "tools/animations/test/ustawienie.test.ts"
+   ],
+   "key": "dcbc042fa8b20a9a"
+  },
+  {
+   "name": "plecy zabitej Seki jak u obsady",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 306,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 75,
+   "tests": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/leg-skin.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "tools/animations/test/ustawienie.test.ts"
+   ],
+   "key": "3647ed1707855fe1"
+  },
+  {
+   "name": "spódnica zabitej bez kroku śmierci",
+   "file": "packages/engine/src/renderer/character-deaths.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 241,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/skirt-legs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/skirt-legs.test.ts > as looked over without every bone it hangs as it was made, near again over the legs, and it goes back in a quarter of a second under one who dies: AssertionError: expected 0.07063883543014526 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 62,
+   "tests": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/leg-skin.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "tools/animations/test/ustawienie.test.ts"
+   ],
+   "key": "056affac16f7b1d2"
+  },
+  {
+   "name": "płachta: sheetReach z warstwy",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 302,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/sheet-worn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-worn.test.ts > moves a sheet as cloth near the camera and holds it still beyond the reach and on a phone: AssertionError: expected { joint: +0, copy: 2, swing: +0, …(2) } to match object { joint: 2, copy: +0 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 71,
+   "tests": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/leg-skin.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "tools/animations/test/ustawienie.test.ts"
+   ],
+   "key": "59494c4cf55aaa1b"
+  },
+  {
+   "name": "strony łokcia zamienione",
+   "file": "packages/engine/src/renderer/model-rig.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 195,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/cast-moves.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cast-moves.test.ts > mori's hands lie on the ground with their fingers down as he gets up on them, not into it: AssertionError: picture 0: expected 0.0535968579351902 to be less than 0.035"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 37,
+   "tests": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/leg-skin.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "tools/animations/test/ustawienie.test.ts"
+   ],
+   "key": "60597ef989ba60c2"
+  },
+  {
+   "name": "waga: metr przewagi dla mającego pełny ruch w drugą stronę",
+   "file": "packages/engine/src/renderer/full-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 216,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/full-reach.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/full-reach.test.ts > how many who has them goes before another up to a metre nearer: AssertionError: expected [ +0, 1 ] to deeply equal [ 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 64,
+   "tests": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/leg-skin.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "tools/animations/test/ustawienie.test.ts"
+   ],
+   "key": "646e3ea4846a08ee"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola 2 G-2252 etap 2",
+  "mutacje": [
+   {
+    "nazwa": "krocze: łata tylko z ud, bez bioder",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "const CROTCH = /_[LR]_UpperLeg$|_C_Hips$/;",
+    "zamiana": "const CROTCH = /_[LR]_UpperLeg$/;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-reach.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/skirt-legs.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/cast-moves.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/leg-skin.test.ts",
+     "packages/engine/test/sheet-worn.test.ts",
+     "packages/engine/test/backpack-fit.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/character-inspect.test.ts",
+     "tools/animations/test/ustawienie.test.ts"
+    ]
+   },
+   {
+    "nazwa": "krocze: także pod inną częścią niż spodnie",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "if (part === \"legs\") for (const patch",
+    "zamiana": "if (true) for (const patch",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-reach.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/skirt-legs.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/cast-moves.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/leg-skin.test.ts",
+     "packages/engine/test/sheet-worn.test.ts",
+     "packages/engine/test/backpack-fit.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/character-inspect.test.ts",
+     "tools/animations/test/ustawienie.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zdjęty plecak dalej trzyma barki",
+    "plik": "packages/engine/src/renderer/clips/full-share.ts",
+    "tekst": "(held ? strapped.add(rig) : strapped.delete(rig))",
+    "zamiana": "(held ? strapped.add(rig) : undefined)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-reach.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/skirt-legs.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/cast-moves.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/leg-skin.test.ts",
+     "packages/engine/test/sheet-worn.test.ts",
+     "packages/engine/test/backpack-fit.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/character-inspect.test.ts",
+     "tools/animations/test/ustawienie.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zdjęty model zostawia szelki i odstępy",
+    "plik": "packages/engine/src/renderer/clips/full-share.ts",
+    "tekst": "  levels.delete(rig);\n  others.delete(rig);\n  strapped.delete(rig);\n",
+    "zamiana": "  levels.delete(rig);\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-reach.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/skirt-legs.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/cast-moves.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/leg-skin.test.ts",
+     "packages/engine/test/sheet-worn.test.ts",
+     "packages/engine/test/backpack-fit.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/character-inspect.test.ts",
+     "tools/animations/test/ustawienie.test.ts"
+    ]
+   },
+   {
+    "nazwa": "głowa Seki przy zatrzymaniu jak u obsady",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "if (cut.steps && !cut.blow && fullClears(rig))",
+    "zamiana": "if (cut.steps && !cut.blow && rig.full)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-reach.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/skirt-legs.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/cast-moves.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/leg-skin.test.ts",
+     "packages/engine/test/sheet-worn.test.ts",
+     "packages/engine/test/backpack-fit.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/character-inspect.test.ts",
+     "tools/animations/test/ustawienie.test.ts"
+    ]
+   },
+   {
+    "nazwa": "plecy zabitej Seki jak u obsady",
+    "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+    "tekst": "back: fullClears(rig) ? backOf(rig) : []",
+    "zamiana": "back: backOf(rig)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-reach.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/skirt-legs.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/cast-moves.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/leg-skin.test.ts",
+     "packages/engine/test/sheet-worn.test.ts",
+     "packages/engine/test/backpack-fit.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/character-inspect.test.ts",
+     "tools/animations/test/ustawienie.test.ts"
+    ]
+   },
+   {
+    "nazwa": "spódnica zabitej bez kroku śmierci",
+    "plik": "packages/engine/src/renderer/character-deaths.ts",
+    "tekst": "    skirtOverLegs(rig, dt);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-reach.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/skirt-legs.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/cast-moves.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/leg-skin.test.ts",
+     "packages/engine/test/sheet-worn.test.ts",
+     "packages/engine/test/backpack-fit.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/character-inspect.test.ts",
+     "tools/animations/test/ustawienie.test.ts"
+    ]
+   },
+   {
+    "nazwa": "płachta: sheetReach z warstwy",
+    "plik": "packages/engine/src/renderer/character-views.ts",
+    "tekst": "deps.sheetReach ?? 0",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-reach.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/skirt-legs.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/cast-moves.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/leg-skin.test.ts",
+     "packages/engine/test/sheet-worn.test.ts",
+     "packages/engine/test/backpack-fit.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/character-inspect.test.ts",
+     "tools/animations/test/ustawienie.test.ts"
+    ]
+   },
+   {
+    "nazwa": "strony łokcia zamienione",
+    "plik": "packages/engine/src/renderer/model-rig.ts",
+    "tekst": "straightFore(side === \"L\" ? 0 : 1,",
+    "zamiana": "straightFore(side === \"L\" ? 1 : 0,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-reach.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/skirt-legs.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/cast-moves.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/leg-skin.test.ts",
+     "packages/engine/test/sheet-worn.test.ts",
+     "packages/engine/test/backpack-fit.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/character-inspect.test.ts",
+     "tools/animations/test/ustawienie.test.ts"
+    ]
+   },
+   {
+    "nazwa": "waga: metr przewagi dla mającego pełny ruch w drugą stronę",
+    "plik": "packages/engine/src/renderer/full-reach.ts",
+    "tekst": "(has(a.rig) ? 1 : 0) + (has(b.rig) ? 1 : 0)",
+    "zamiana": "(has(a.rig) ? -1 : 0) + (has(b.rig) ? -1 : 0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-reach.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/skirt-legs.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/cast-moves.test.ts",
+     "packages/engine/test/skin-under.test.ts",
+     "packages/engine/test/leg-skin.test.ts",
+     "packages/engine/test/sheet-worn.test.ts",
+     "packages/engine/test/backpack-fit.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/character-inspect.test.ts",
+     "tools/animations/test/ustawienie.test.ts"
+    ]
+   }
+  ]
+ }
+}

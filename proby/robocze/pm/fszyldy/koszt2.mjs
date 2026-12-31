@@ -14,7 +14,7 @@ for (const co of ['przed', 'po', 'po', 'przed']) {
       const r = await g.page.evaluate(async () => {
         const s = window.__seki, kl = () => new Promise((ok) => requestAnimationFrame(() => ok())), k = async (ile) => { const o = s.frames(); while (s.frames() < o + ile) await kl(); };
         await k(2); const ts = [];
-        for (let i = 0; i < (q === 'high' ? 5 : 7); i++) { const a = performance.now(), f = s.frames(); await k(1); ts.push((performance.now() - a) / (s.frames() - f)); }
+        for (let i = 0; i < 5; i++) { const a = performance.now(), f = s.frames(); await k(1); ts.push((performance.now() - a) / (s.frames() - f)); }
         const p = s.perf(); return { ts: ts.sort((a, b) => a - b), drawCalls: p.drawCalls, activeTriangles: p.activeTriangles };
       });
       (W[`${co}/${n}`] ??= []).push(r);

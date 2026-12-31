@@ -1,0 +1,3 @@
+#!/bin/bash
+cd /tmp/claude-0/s/999399459739/scratchpad/v-schody3c-po; export VITEST_MAX_WORKERS=2
+for p in v-stopnie v-chod v-chod3 v-chod2 v-grunt v-kraw v-lampa v-szwy; do [ $p = v-stopnie-g ] && D=/tmp/claude-0/s/999399459739/scratchpad/v-schody3c || D=/tmp/claude-0/s/999399459739/scratchpad/v-schody3; timeout 1000 pnpm sonda $D/$p.ts --timeout 900 --out /tmp/claude-0/s/999399459739/scratchpad/v-schody3c/$p > /tmp/claude-0/s/999399459739/scratchpad/v-schody3c/$p.log 2>&1; echo "$p $?" >> /tmp/claude-0/s/999399459739/scratchpad/v-schody3c/bieg.stan; done; echo koniec >> /tmp/claude-0/s/999399459739/scratchpad/v-schody3c/bieg.stan
