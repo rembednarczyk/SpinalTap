@@ -9,9 +9,6 @@ import { BODY_CLIPS } from "./body-clips.generated";
 import { sampleBody } from "./body-sample";
 import { type Cut, cutHere, stepCut } from "./cut-blow";
 import { legsOnGround } from "./death-feet";
-import { sunkBy } from "./full-feet";
-import { backOf, keepBack } from "./full-pose";
-import { fullClears } from "./full-share";
 import { hipsAt } from "./ground";
 import { diedDown } from "./knockdown-clips";
 import { hipsOver, legOf, smooth } from "./lay-frame";
@@ -68,8 +65,8 @@ export const deathClipOf = (rig: CharacterRig): BodyClip => {
 const FROM_HERE = 0.2;
 /** None of it is left this long after, however far he had to go. */
 const GONE = 0.4;
-/** The pose each figure died in, how high its hips were in it but for what its walk had them lower (`sunk`, m), and how much of its clip's back showed: the fall goes on from there. */
-const from = new WeakMap<CharacterRig, { readonly cut: Cut; readonly hips: number; readonly sunk: number; readonly back: readonly number[] }>();
+/** The pose each figure died in and how high its hips were in it (m): the fall goes on from there. */
+const from = new WeakMap<CharacterRig, { readonly cut: Cut; readonly hips: number }>();
 /**
  * The figure dies as it is posed now: ask before its death starts. The clips fall from an upright
  * stand; killed as he reeled, he was stood up straight in a frame and fell from there (G-2071).
@@ -77,15 +74,8 @@ const from = new WeakMap<CharacterRig, { readonly cut: Cut; readonly hips: numbe
 export const dieFromHere = (rig: CharacterRig): void => {
   if (rig.dying !== null || rig.knockout > 0 || rig.carried > 0) return;
   chosen.delete(rig);
-  const sunk = fullClears(rig) ? sunkBy(rig) : 0;
-  const hips = hipsAt(rig) + sunk;
-  from.set(rig, { cut: { ...cutHere(rig, FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [] });
+  from.set(rig, { cut: cutHere(rig, FROM_HERE, GONE), hips: hipsAt(rig) });
 };
-/**
- * A walk with every bone of its clip has the hips 5 cm lower, which is no giving way: taken for it, the fall began a third
- * of a second in, 3 m/s to the side, and a hand went 12 cm in a frame. They come up again over so long, and the knees with them.
- */
-const COMES_UP = 0.6;
 /** He gives further than he was already down by this share of it, in the same fade: from as low as he was the knees took 6 frames to go. */
 const GIVES = 0.5;
 /** Seconds into the clip its hips have come down to `hips` (m over the ground, `stand` upright). */
@@ -174,12 +164,9 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
   rig.root.rotation.x = 0;
   rig.root.position.y -= deathLift(rig.dying);
   layDeathClip(rig, clip, rig.dying + skip);
-  const died = from.get(rig);
-  const cut = died?.cut;
-  if (died) rig.body.position.y -= died.sunk * (1 - smooth(rig.dying / COMES_UP));
+  const cut = from.get(rig)?.cut;
   if (cut && cut.w > 0) stepCut(rig, cut, dt);
   legsOnGround(rig);
-  if (died) keepBack(rig, died.back, 1 - smooth(rig.dying / FROM_HERE));
   // Out of the thigh that comes ahead past a hand swinging back (G-2160): it has the arms while the pose it died in
   // goes, then lets them go; at once, a hand went 17 cm in a frame.
   if (cut && rig.dying < GONE) clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt);
