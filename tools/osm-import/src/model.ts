@@ -139,11 +139,11 @@ export interface FlightOut {
   readonly steps?: number;
 }
 
-/** A straight run of a steps way (G-840, G-2278): its ends and its share of the way's steps, where the map counts them. */
+/** A straight run of a steps way with a `step_count` (G-840): its ends and its share of the way's steps. */
 export interface StepRunOut {
   readonly id: string;
   readonly run: readonly number[];
-  readonly steps?: number;
+  readonly steps: number;
 }
 
 /**

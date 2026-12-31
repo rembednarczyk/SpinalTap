@@ -117,6 +117,9 @@ export interface CorniceLook {
   readonly step: number;
 }
 
+/** A wall shorter than so is a jog of the outline (m): a phone leaves the teeth out there, eleven metres up. */
+const JOG = 1;
+
 /** A row of teeth on the frieze under the slab, painted by the shader on a strip a centimetre before it. */
 const teeth = (fr: Front, stretches: readonly (readonly [number, number])[], soffit: number, color: Rgba): void => {
   const [, seed] = trimMeta(fr.f.style.seed);
@@ -134,7 +137,7 @@ export const cornice = (fr: Front, look: CorniceLook, colors: FrontColors, lite:
   const [foot, soffit, top] = [eave - TUBE_CLEAR, eave - CORNICE.slab - 0.02, eave + COVER];
   slab(fr, "cornice", runs(fr, foot, soffit, 0.24), foot, soffit, 0.24, colors.stucco, "b");
   slab(fr, "cornice", runs(fr, soffit, top, look.out), soffit, top, look.out, colors.stone, "tb");
-  if (look.under !== "teeth") teeth(fr, runs(fr, foot, soffit, 0.24), soffit, colors.stucco);
+  if (look.under !== "teeth" && !(lite && fr.w.length < JOG)) teeth(fr, runs(fr, foot, soffit, 0.24), soffit, colors.stucco);
   if (lite || look.under === null) return;
   const { half, y0, out, color } = {
     teeth: { half: 0.075, y0: soffit - 0.16, out: look.out - 0.16, color: colors.stucco },

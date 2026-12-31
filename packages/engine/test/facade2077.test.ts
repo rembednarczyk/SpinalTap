@@ -1,3 +1,4 @@
+import { DOOR_PANES } from "../src/npr/door-panes";
 import { WORN_MARK } from "../src/npr/worn-mark";
 import { describe, expect, it } from "vitest";
 import { planFarSolids, planNearFrames } from "../src/renderer/mapcity/cell-plan";
@@ -72,8 +73,8 @@ describe("the frames round the windows (ADR-0143, P3a)", () => {
       }
       // What lies on the wall lies on plaster: no flat piece covers a painted pane.
       for (const b of blocks) {
-        // What stands over the eave, and the pane kept lit, which is one of them.
-        if (b.y0 > f.eave - f.b.base || b.part === "pane") continue;
+        // What stands over the eave, and the pane kept lit, which is one of them; a shop door stands before its pane.
+        if (b.y0 > f.eave - f.b.base || b.part === "pane" || b.part === "door-glass") continue;
         if (b.to > 0.3 || b.part === "capsule" || b.part === "glow" || b.part === "balcony" || b.part === "guard") continue;
         for (const [k, i] of [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0.5]] as const) {
           const p = { x: b.u0 + 0.002 + (b.u1 - b.u0 - 0.004) * k, y: b.y0 + 0.002 + (b.y1 - b.y0 - 0.004) * i };
@@ -126,6 +127,8 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
         for (const h of crossed(c.f, w, c.d, front, b)) {
           // A plate lies on the wall behind a neon's and a board's, which hang 6 and 10 cm off it.
           if ((b.part === "transom" || b.part === "backing" || b.part === "pane") && (h.what === "neon" || h.what === "board" || h.what === "doorway")) continue;
+          // The room behind a shop door's glass is drawn on the door itself.
+          if (b.part === "door-glass" && h.what === "door") continue;
           // The cornices run past a drainpipe, as the old ones do; the ledge under the clinic's hologram.
           if ((b.part === "cornice" || b.part === "ledge") && h.what === "pipe") continue;
           // A cable tied at the eave goes through the cornice there, as through the old one.
@@ -599,7 +602,8 @@ describe("the capsule (ADR-0143, P3a)", () => {
       for (let i = 0; i < s.vertexCount; i++) {
         const storey = metaStorey(s.uvs2[2 * i]!);
         // The tracks to a panel are drawn on a stretch of the wall itself.
-        if (storey <= 0 || s.colors[4 * i + 3] === TRACKS) continue;
+        // And the glass of the shop's door tells the numbers of its wall.
+        if (storey <= 0 || s.colors[4 * i + 3] === TRACKS || s.colors[4 * i + 3] === DOOR_PANES.mark) continue;
         least = Math.min(least, s.uvs[2 * i + 1]! - 1.25 * storey);
         metas.add(s.uvs2[2 * i + 1]!);
       }
