@@ -52,7 +52,7 @@ const walksOver = (sim: Simulation, way: readonly P[]): boolean => {
   const e = sim.world.add({
     id: 4600, key: "resident-x", position: from, prevPosition: { ...from }, yaw: 0, prevYaw: 0, pitch: 0, body: { radius: 0.38, height: 1.8 }, view: { kind: "npc", preset: "civilian" },
     faction: "civilians", velocity: { x: 0, y: 0, z: 0 }, health: { current: 60, max: 60 }, civilian: { home: goal },
-    passerby: { chunk: "", index: 99, goal, yaw: 0, activity: "walk", waypoint: null, repath: 0 },
+    passerby: { chunk: "", index: 99, goal, yaw: 0, activity: "idle", waypoint: null, repath: 0 },
   });
   const long = way.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - way[i]![0], p[1] - way[i]![1]), 0);
   const left = () => Math.hypot(e.position.x - goal.x, e.position.z - goal.z);
