@@ -423,11 +423,9 @@ export const clearFallingArms = (rig: CharacterRig, w: number, dt: number): void
   }
 };
 
-/** The last of a pose cut short that gives way (`calmLeft`) has the arms let back to the next one's as less than this of it shows. */
-const LET_GO = 0.25;
-/** The same for one whose roll or cover gives way to another pose: from the one to the other a forearm went 4 cm through the body (G-2273). A drawn gun's arms are the gun's; head down there is no aside to turn them to. */
+/** The same for one whose roll or cover gives way to another pose, as far as it still shows: from the one to the other a forearm went 4 cm through the body (G-2273). A drawn gun's arms are the gun's; head down there is no aside to turn them to. */
 export const clearCutArms = (rig: CharacterRig, dt: number): void => {
-  const w = Math.min(1, calmLeft(rig) / LET_GO) * (1 - rig.drawn) * Math.max(0, Math.min(1, 2 * Vector3.Up().applyRotationQuaternion(readTurn(rig.body, turn)).y));
+  const w = calmLeft(rig) * (1 - rig.drawn) * Math.max(0, Math.min(1, 2 * Vector3.Up().applyRotationQuaternion(readTurn(rig.body, turn)).y));
   if (w > 0) clearFallingArms(rig, w, dt);
 };
 
