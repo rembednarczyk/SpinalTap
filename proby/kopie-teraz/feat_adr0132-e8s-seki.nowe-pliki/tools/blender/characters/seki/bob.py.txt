@@ -170,7 +170,7 @@ def rings():
 
 
 def cut(rings_, ring_step, angle_step, clear):
-    """(points on the map, triangles, how many of them are the edge's): the map inside the outer line and outside the others."""
+    """(points on the map, triangles, the lines as they were laid): the map inside the outer line and outside the others."""
     fars = np.append(np.arange(.011, REACH, ring_step), [])
     grid = [np.zeros((1, 2))]
     for k, far in enumerate(fars):
@@ -198,8 +198,17 @@ def cut(rings_, ring_step, angle_step, clear):
             more.append(np.array(row))
             n += len(r)
         if not lacking:
-            return p, t, n
+            return p, t, rings_
         rings_ = more
+
+
+def round_about(q, t):
+    """Triangles of the map all turned one way: up out of the head."""
+    a, b = q[t[:, 1]] - q[t[:, 0]], q[t[:, 2]] - q[t[:, 0]]
+    return np.where((a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0] > 0)[:, None], t, t[:, ::-1])
+
+
+EDGE_THICK = .0012
 
 
 class Shell(sheets.Sheet):
@@ -207,17 +216,26 @@ class Shell(sheets.Sheet):
 
     def __init__(self, paint, dense_):
         edge = rings()
-        outer, t, _ = cut(edge, .0125, 8.5, .0045)
-        inner, u, _ = cut(edge, .024, 15, .009)
+        outer, t, edge = cut(edge, .0130, 8.6, .0045)
+        inner, u, same = cut(edge, .026, 17, .010)
+        assert len(np.concatenate(edge)) == len(np.concatenate(same))  # the inside added nothing to the common line
         self.turn, self.level = (np.concatenate(v) for v in zip(off_map(outer), off_map(inner)))
         far = np.concatenate([np.zeros(len(outer)), cKDTree(np.concatenate(edge)).query(inner)[0]])
-        p = lift(self.turn, self.level)
+        self.out = np.arange(len(outer) + len(inner)) < len(outer)
         self.n = way(self.turn, self.level)
-        self.deep = far > 0
-        p = p - self.n * np.interp(far, [0, .012, .030], [0, .0045, .0060])[:, None]
-        self.out = np.arange(len(p)) < len(outer)
+        p = lift(self.turn, self.level) - self.n * np.where(self.out, 0, np.interp(far, [0, .012, .030], [EDGE_THICK, .0045, .0060]))[:, None]
         self.map = np.concatenate([outer, np.full((len(inner), 2), -REACH * .985)])
-        self.t = np.concatenate([t, u + len(outer)])
+        t = round_about(outer, t)
+        sides = {(a, b) for v in t for a, b in ((v[0], v[1]), (v[1], v[2]), (v[2], v[0]))}
+        rim, n, o = [], 0, len(outer)
+        for ring in edge:  # the thin side between the two, along every line of the edge
+            for k in range(len(ring)):
+                a, b = n + k, n + (k + 1) % len(ring)
+                if (a, b) in sides:
+                    a, b = b, a
+                rim += [(a, b, a + o), (b, b + o, a + o)]
+            n += len(ring)
+        self.t = np.concatenate([t, round_about(inner, u)[:, ::-1] + len(outer), rim])
         super().__init__(p, paint, 'włosy', dense_)
 
     def size(self):

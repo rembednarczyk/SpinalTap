@@ -1,0 +1,292 @@
+diff --git a/packages/engine/src/npr/door-panes.ts b/packages/engine/src/npr/door-panes.ts
+index 463a5a8bb..3788cc903 100644
+--- a/packages/engine/src/npr/door-panes.ts
++++ b/packages/engine/src/npr/door-panes.ts
+@@ -19,17 +19,21 @@ export const DOOR_PANES = {
+   bars: { off: 0.38, half: 0.0225 },
+   /**
+    * A phone's shop door is one pane over all of it, painted whole (m over its foot, its own middle at nought): how far before the wall;
+-   * a leaf `leaf` high with a lighter frame over it up to `over`; its plinth; three lights between `from` and `to`, so far off the edge and
+-   * from one another; two fields on each half under them, off its edges and off each other; half the slit between the halves and half a line's width; how much of the lights is the even glow `even` of their light, for in so low a band the dark goods left little of it; and the steels.
++   * a leaf `leaf` high with a lighter frame over it up to `over`; its plinth; two lights on each half between `from` and `to`, so far off the
++   * edge, off the slit (`mid`) and from one another; two fields on each half under them, off its edges and off each other; half the slit
++   * between the halves, over all the leaf, and half a line's width; how much of the lights is the even glow `even` of their light, for the dark goods left little of it; and the steels.
++   * Under a lintel that left less than `least` metres of fanlight the leaf is only `low.leaf` high and its pane stands before the
++   * door's own transom, which would cross the glass; its lights keep `low.tone` of their brightness.
+    */
+   phone: {
+-    out: 0.126, leaf: 2.3, over: 0.06, plinth: 0.28, from: 1.25, to: 1.65, side: 0.14, apart: 0.07, off: 0.07, slit: 0.015, line: 0.0125, soft: 0.55, even: 0.95,
++    out: 0.126, leaf: 2.3, over: 0.06, plinth: 0.28, from: 1.25, to: 1.9, side: 0.14, mid: 0.08, apart: 0.07, off: 0.07, slit: 0.015, line: 0.0125, soft: 0.55, even: 0.95,
++    least: 0.3, low: { leaf: 2.02, out: 0.185, tone: 0.9 },
+     steel: { plate: [0.168, 0.182, 0.232], field: [0.215, 0.232, 0.29], dark: [0.085, 0.095, 0.125] },
+   },
+ } as const;
+ 
+-/** The kinds of a shop's pane, the times `shop.off` it stands off its middle: one with the fanlight's bars, a phone's whole door, and both. */
+-export const SHOP_PANES = { pane: 1, barred: 2, phone: 3, phoneBarred: 4 } as const;
++/** The kinds of a shop's pane, the times `shop.off` it stands off its middle: one with the fanlight's bars, a phone's whole door, both, and a phone's with the lower leaf (an even one has the bars). */
++export const SHOP_PANES = { pane: 1, barred: 2, phone: 3, phoneBarred: 4, phoneLow: 5 } as const;
+ 
+ /** What a pane tells: `zero`, the wall's metre where the world's along it is nought; how far behind the wall's face the glass is (m); which of the wall's fronts it stands in, on a shop's door with its foot over the wall's (m, under half a metre). A phone's whole door has half its width in place of the second. */
+ export const doorPaneColor = (zero: number, behind: number, front: number): readonly [number, number, number, number] => [zero, behind, front, DOOR_PANES.mark];
+@@ -64,13 +68,16 @@ float hungArm(vec2 p, float px) {
+   return max(arm, armPart(p, vec2(0.0, -0.62), vec2(0.03, -0.68), 0.01, 0.006, px));
+ }
+ 
+-/** The steel of a phone's shop door at d (m from its middle and over its foot), half its width; a = how much of it there is: none on its lights and over it. */
+-vec4 phoneLeaf(vec2 d, float half2, float px) {
++/** The steel of a phone's shop door at d (m from its middle and over its foot), half its width, its leaf's height; a = how much of it there is: none on its lights and over it. */
++vec4 phoneLeaf(vec2 d, float half2, float top, float px) {
+   float x = abs(d.x);
+-  float steel = 1.0 - cut(${f(H.leaf + H.over)}, d.y, px);
+-  float wide = (2.0 * (half2 - ${f(H.side)}) + ${f(H.apart)}) / 3.0;
+-  float pane = cut(-0.5 * (wide - ${f(H.apart)}), -abs(d.x - wide * clamp(floor(d.x / wide + 0.5), -1.0, 1.0)), px) * span(d.y, ${f(H.from)}, ${f(H.to)}, px);
+-  vec3 col = mix(${vec3(H.steel.plate)}, ${vec3(H.steel.dark)}, max(cut(-${f(H.plinth)}, -d.y, px), cut(${f(H.leaf)}, d.y, px)));
++  float steel = 1.0 - cut(top + ${f(H.over)}, d.y, px);
++  // How far inside the edge of the nearer of a half's two lights.
++  float wide = 0.5 * (half2 - ${f(H.side + H.mid + H.apart)});
++  float across = x - ${f(H.mid)} - step(${f(H.mid + H.apart / 2)} + wide, x) * (wide + ${f(H.apart)});
++  across = min(across, wide - across);
++  float pane = cut(0.0, across, px) * span(d.y, ${f(H.from)}, ${f(H.to)}, px);
++  vec3 col = mix(${vec3(H.steel.plate)}, ${vec3(H.steel.dark)}, max(cut(-${f(H.plinth)}, -d.y, px), cut(top, d.y, px)));
+   // The two halves' fields under the lights, in dark lines, and the slit between the halves.
+   float high = 0.5 * (${f(H.from - H.plinth)} - 3.0 * ${f(H.off)});
+   float y = d.y - ${f(H.plinth + H.off)};
+@@ -78,9 +85,9 @@ vec4 phoneLeaf(vec2 d, float half2, float px) {
+   float inside = min(min(x - ${f(H.off)}, half2 - ${f(H.off)} - x), min(y, high - y));
+   col = mix(col, ${vec3(H.steel.dark)}, cut(0.0, inside, px));
+   col = mix(col, ${vec3(H.steel.field)}, cut(${f(2 * H.line)}, inside, px));
+-  col = mix(col, ${vec3(H.steel.dark)}, cut(-${f(H.slit)}, -x, px) * span(d.y, ${f(H.plinth)}, ${f(H.from - H.off / 2)}, px));
++  col = mix(col, ${vec3(H.steel.dark)}, cut(-${f(H.slit)}, -x, px) * (1.0 - cut(top, d.y, px)));
+   // A line round every light.
+-  float round2 = cut(-0.5 * (wide - ${f(H.apart)}) - ${f(2 * H.line)}, -abs(d.x - wide * clamp(floor(d.x / wide + 0.5), -1.0, 1.0)), px) * span(d.y, ${f(H.from - 2 * H.line)}, ${f(H.to + 2 * H.line)}, px);
++  float round2 = cut(-${f(2 * H.line)}, across, px) * span(d.y, ${f(H.from - 2 * H.line)}, ${f(H.to + 2 * H.line)}, px);
+   return vec4(mix(col, ${vec3(H.steel.dark)}, round2), steel * (1.0 - pane));
+ }
+ 
+@@ -89,7 +96,8 @@ vec4 doorGlass(float off, float y, vec2 meta, vec4 told, vec3 at, vec3 n, vec3 v
+   float kind = floor(off / ${f(D.shop.off)} + 0.5);
+   float mid = off - kind * ${f(D.shop.off)};
+   bool phone = kind > ${f(SHOP_PANES.phone - 0.5)};
+-  float behind = phone ? -${f(H.out)} : told.g;
++  bool low = kind > ${f(SHOP_PANES.phoneLow - 0.5)};
++  float behind = low ? -${f(H.low.out)} : phone ? -${f(H.out)} : told.g;
+   float storey; float bay; float style; float shop; float seed;
+   facadeDecode(meta, storey, bay, style, shop, seed);
+   float ground = storey * 1.25;
+@@ -127,8 +135,9 @@ ${shopLine("  float h = hash(vec2(c, seed * 53.0));", "night")}
+ #else
+     const float kept = 1.0;
+ #endif
+-    if (phone && d.y < ${f(H.leaf)}) col = mix(col, light * mix(vec3(0.4), light * ${f(H.even)}, night), ${f(H.soft)});
+-    vec4 leaf = phone ? phoneLeaf(d, told.g, thin) : vec4(0.0);
++    float top = low ? ${f(H.low.leaf)} : ${f(H.leaf)};
++    if (phone && d.y < top) col = mix(col, light * mix(vec3(0.4), light * ${f(H.even)}, night), ${f(H.soft)}) * (low ? ${f(H.low.tone)} : 1.0);
++    vec4 leaf = phone ? phoneLeaf(d, told.g, top, thin) : vec4(0.0);
+     if (mod(kind, 2.0) < 0.5) {
+       float bar = cut(-${f(B.half)}, -abs(abs(d.x) - ${f(B.off)}), thin) * step(${f(H.leaf)}, d.y);
+       leaf = mix(leaf, vec4(${vec3(H.steel.plate)}, 1.0), bar);
+diff --git a/packages/engine/src/npr/lit-homes.ts b/packages/engine/src/npr/lit-homes.ts
+index eff3f366d..702aaecd4 100644
+--- a/packages/engine/src/npr/lit-homes.ts
++++ b/packages/engine/src/npr/lit-homes.ts
+@@ -13,6 +13,8 @@ export const LIT_HOMES = {
+   parts: 101,
+   /** The roll: the bay's square, the storey's, both together, the seed's bin, the bay, the storey, and this more. */
+   by: [50, 21, 2, 57, 23, 97, 17],
++  /** Single windows lit besides, by the seed's bin, the bay and the storey: down the street from the clinic a front had but one. */
++  more: [[219, 0, 1], [255, 1, 2]],
+ } as const;
+ 
+ /** The roll of the window in the bay `c` (from 0) and the storey `row` (from 1) of a wall whose seed is in this bin. */
+@@ -21,6 +23,9 @@ export const homeRoll = (bin: number, c: number, row: number): number => {
+   return (c * c * cc + row * row * rr + c * row * cr + bin * b + c * one + row * storey + more) % LIT_HOMES.parts;
+ };
+ 
++/** Whether that window is one of the single ones. */
++export const homeMore = (bin: number, c: number, row: number): boolean => LIT_HOMES.more.some(([b, cc, r]) => b === bin && cc === c && r === row);
++
+ const [CC, RR, CR, B, C, R, MORE] = LIT_HOMES.by.map((n) => n.toFixed(1));
+ 
+ /** In `facadeGlass`, after `lit`. */
+@@ -28,5 +33,7 @@ export const LIT_HOMES_GLSL = /* glsl */ `#ifdef WORN
+   if (meta.y > ${WORN_MARK - 0.5} && meta.y < ${WORN_TOP}.0 && !${TOWN_WALL} && row > 0.5) {
+     float roll = mod(c * c * ${CC} + row * row * ${RR} + c * row * ${CR} + floor(seed * 256.0) * ${B} + c * ${C} + row * ${R} + ${MORE}, ${LIT_HOMES.parts}.0);
+     lit = max(lit, step(roll + 0.5, ${LIT_HOMES.lit}.0 * night));
++    vec3 home = vec3(floor(seed * 256.0), c, row);
++    if (${LIT_HOMES.more.map((m) => `distance(home, vec3(${m.map((n) => n.toFixed(1)).join(", ")})) < 0.5`).join(" || ")}) lit = max(lit, step(0.5, night));
+   }
+ #endif`;
+diff --git a/packages/engine/src/npr/neon-air.ts b/packages/engine/src/npr/neon-air.ts
+index 7054edda8..f8bf43d81 100644
+--- a/packages/engine/src/npr/neon-air.ts
++++ b/packages/engine/src/npr/neon-air.ts
+@@ -1,3 +1,4 @@
++import { LEAF_LIGHT_GLSL } from "./leaf-light";
+ import { FILM, SEEN } from "./film-curve";
+ import { NEON_FIELD } from "./neon-field";
+ import { NEON_LOOK, hueOf } from "./neon-look";
+@@ -170,8 +171,8 @@ export const NEON_GLINT_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROU
+ #endif
+ `;
+ 
+-/** The street in the neons' light, before the haze. */
+-export const NEON_STREET_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROUND)
++/** The street in the neons' light, and what the leaves of the trees on it hold, before the haze. */
++export const NEON_STREET_GLSL = /* glsl */ `${LEAF_LIGHT_GLSL}#if defined(NEON) && defined(MAP_GROUND)
+   color = neonStreet(color, neonOnGround(vWorldPos.xz), neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
+ #ifdef KOI_GLOW
+   // The fish of light shines on the wet stone past the grid, whose steps would show only the hue of it.
+diff --git a/packages/engine/src/renderer/mapcity/detail-tiles.ts b/packages/engine/src/renderer/mapcity/detail-tiles.ts
+index a1f452353..ae4dbc531 100644
+--- a/packages/engine/src/renderer/mapcity/detail-tiles.ts
++++ b/packages/engine/src/renderer/mapcity/detail-tiles.ts
+@@ -5,6 +5,7 @@ import type { WorldProp } from "./prop-batch";
+ import { tree } from "./prop-green";
+ import { chainModel, farModel, nearModel } from "./prop-models";
+ import type { BakePart, Placement } from "./sliced-bake";
++import { LEAFY_STYLE, treeStyleOf } from "./prop-shapes";
+ import { MID_LEAVES } from "./tree-plan";
+ 
+ /**
+@@ -38,7 +39,7 @@ const mids = new Map<number, MeshSink>();
+ /** The tree of `shape` at the tiles' coarser detail (the game's original trees are cheap as they are). */
+ export const midTree = (shape: number): MeshSink => {
+   let m = mids.get(shape);
+-  if (!m) mids.set(shape, (m = tree(shape, MID_LEAVES)));
++  if (!m) mids.set(shape, (m = tree(shape, treeStyleOf(shape) === LEAFY_STYLE ? { ...MID_LEAVES, lit: true } : MID_LEAVES)));
+   return m;
+ };
+ 
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/assigned.ts b/packages/engine/src/renderer/mapcity/facade2077/assigned.ts
+index 43aacb826..ac41eccbd 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/assigned.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/assigned.ts
+@@ -21,7 +21,7 @@ const DESIGNS: readonly FacadeDesign[] = [
+   { id: "w67499278", family: "wave", layout: 0, accent: "#7fe9ff", bare: true, metal: "#3a4654", doors: [{ front: 0, u: 6.7, width: 2.5, height: 3.66, foot: -0.12 }], fixtures: [{ front: 0, u0: 1.53, u1: 2.13, y0: -0.3, y1: 0.2 }, { front: 0, u0: 2.53, u1: 2.62, y0: 0.2, y1: 1.35 }] },
+   { id: "w67498732", family: "lace", layout: 7, accent: "#ffd9a0", metal: "#33262e", doors: [] },
+   // The south side, from the west.
+-  { id: "w67504364", family: "order", layout: 0, accent: "#7fe9ff", doors: [{ front: 0, u: 9.41, width: 2.5, height: 2.68, foot: -0.14, far: true }] },
++  { id: "w67504364", family: "order", layout: 0, accent: "#7fe9ff", doors: [{ front: 0, u: 9.41, width: 2.5, height: 2.68, foot: -0.14 }] },
+   { id: "w66330642", family: "lace", layout: 8, accent: "#c79bff", metal: "#2a2434", herbs: true, doors: [] },
+   // Neon Koi: the shelf of its bar on the street runs back to the wall.
+   { id: "w66330644", family: "wave", layout: 5, accent: "#ff3d8b", doors: [], fixtures: [{ front: 0, u0: 7.5, u1: 9.31, y0: -1, y1: 0.35 }] },
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts b/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts
+index 6fc07dc60..1ae80bfd7 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts
+@@ -54,13 +54,14 @@ export const doorGlass = (fr: Front, doors: readonly FrontDoor[], lite: boolean)
+   const { seed, bay } = wallDecoded(fr.f, w);
+   const zero = -(w.a.x * (w.b.x - w.a.x) + w.a.z * (w.b.z - w.a.z)) / w.length;
+   for (const d of doors) {
+-    if (d.width < SHOP_DOOR.least || (lite && d.far)) continue;
++    if (d.width < SHOP_DOOR.least) continue;
+     const inner = d.width / 2 - DOOR_FRAME.side;
+     const leaf = Math.min(d.height - DOOR_FRAME.lintel, LEAF_TOP);
+     const [from, to] = [d.foot + leaf + 0.06, d.foot + d.height - DOOR_FRAME.lintel];
+-    const kind = to - from > BARRED ? (lite ? SHOP_PANES.phoneBarred : SHOP_PANES.barred) : lite ? SHOP_PANES.phone : SHOP_PANES.pane;
++    const low = lite && to - from < DOOR_PANES.phone.least;
++    const kind = low ? SHOP_PANES.phoneLow : to - from > BARRED ? (lite ? SHOP_PANES.phoneBarred : SHOP_PANES.barred) : lite ? SHOP_PANES.phone : SHOP_PANES.pane;
+     const pane = (half: number, y0: number, y1: number): void => {
+-      const [a, b, out] = [d.u - half, d.u + half, lite ? DOOR_PANES.phone.out : SHOP_DOOR.out];
++      const [a, b, out] = [d.u - half, d.u + half, low ? DOOR_PANES.phone.low.out : lite ? DOOR_PANES.phone.out : SHOP_DOOR.out];
+       const color = doorPaneColor(zero, lite ? inner : -out, Math.floor(d.u / (bay * shopWide(seed))) + d.foot);
+       const uv = ([[a, y0], [b, y0], [b, y1], [a, y1]] as const).map(([u, y]) => [u - d.u + kind * DOOR_PANES.shop.off, y] as const);
+       fr.face([[a, y0, out], [b, y0, out], [b, y1, out], [a, y1, out]], [0, 0, 1], [...color], { uv: uv as never, meta: fr.wallMeta });
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/family.ts b/packages/engine/src/renderer/mapcity/facade2077/family.ts
+index cd3280d77..457c863bd 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/family.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/family.ts
+@@ -15,8 +15,6 @@ export interface FrontDoor {
+   readonly width: number;
+   readonly height: number;
+   readonly foot: number;
+-  /** A phone leaves a shop's door here as the street's own dark leaf: its triangles for the fronts are all spent on those by the clinic. */
+-  readonly far?: true;
+ }
+ 
+ /** What a building of the table gets. */
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/trim.ts b/packages/engine/src/renderer/mapcity/facade2077/trim.ts
+index c4c1a7b70..906890145 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/trim.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/trim.ts
+@@ -117,6 +117,9 @@ export interface CorniceLook {
+   readonly step: number;
+ }
+ 
++/** A wall shorter than so is a jog of the outline (m): a phone leaves the teeth out there, eleven metres up. */
++const JOG = 1;
++
+ /** A row of teeth on the frieze under the slab, painted by the shader on a strip a centimetre before it. */
+ const teeth = (fr: Front, stretches: readonly (readonly [number, number])[], soffit: number, color: Rgba): void => {
+   const [, seed] = trimMeta(fr.f.style.seed);
+@@ -134,7 +137,7 @@ export const cornice = (fr: Front, look: CorniceLook, colors: FrontColors, lite:
+   const [foot, soffit, top] = [eave - TUBE_CLEAR, eave - CORNICE.slab - 0.02, eave + COVER];
+   slab(fr, "cornice", runs(fr, foot, soffit, 0.24), foot, soffit, 0.24, colors.stucco, "b");
+   slab(fr, "cornice", runs(fr, soffit, top, look.out), soffit, top, look.out, colors.stone, "tb");
+-  if (look.under !== "teeth") teeth(fr, runs(fr, foot, soffit, 0.24), soffit, colors.stucco);
++  if (look.under !== "teeth" && !(lite && fr.w.length < JOG)) teeth(fr, runs(fr, foot, soffit, 0.24), soffit, colors.stucco);
+   if (lite || look.under === null) return;
+   const { half, y0, out, color } = {
+     teeth: { half: 0.075, y0: soffit - 0.16, out: look.out - 0.16, color: colors.stucco },
+diff --git a/packages/engine/src/renderer/mapcity/prop-models.ts b/packages/engine/src/renderer/mapcity/prop-models.ts
+index d487e660d..0df2bce21 100644
+--- a/packages/engine/src/renderer/mapcity/prop-models.ts
++++ b/packages/engine/src/renderer/mapcity/prop-models.ts
+@@ -1,6 +1,6 @@
+ import { STANDING_LAMPS, type StreetPropKind, TREE_SPECIES, barrierVariant, siteCraneVariant, siteFenceVariant, siteScaffoldVariant, grateVariant, graffitiVariant, plateVariant, stickerVariant } from "@seki/core";
+ import type { RenderQuality } from "../../npr/quality";
+-import { MID_LEAVES, THICK_LEAVES } from "./tree-plan";
++import { PHONE_LEAVES, THICK_LEAVES } from "./tree-plan";
+ import { MeshSink } from "../mesh-sink";
+ import { decalModel } from "./decal-models";
+ import { busShelter, busStop, cafeGarden, farMonument, fountainJets, kiosk, marketStall, monument, ticketMachine, vendingMachine } from "./prop-civic";
+@@ -140,11 +140,11 @@ const phoneTree = (shape: number): MeshSink => {
+ };
+ 
+ const ownTrees = new Map<string, MeshSink>();
+-/** The full look's own trees by the clinic (`LEAFY_STYLE`), in leaves on the phones too: a third as many triangles there, some 2 000 a tree. */
++/** The full look's own trees by the clinic (`LEAFY_STYLE`), in leaves on the phones too: half as many triangles there, some 3 000 a tree. */
+ const ownTree = (shape: number, quality: RenderQuality): MeshSink => {
+   const key = `${shape}:${quality === "low"}`;
+   let m = ownTrees.get(key);
+-  if (!m) ownTrees.set(key, (m = tree(shape, quality === "low" ? MID_LEAVES : THICK_LEAVES)));
++  if (!m) ownTrees.set(key, (m = tree(shape, quality === "low" ? PHONE_LEAVES : THICK_LEAVES)));
+   return m;
+ };
+ 
+diff --git a/packages/engine/src/renderer/mapcity/tree-plan.ts b/packages/engine/src/renderer/mapcity/tree-plan.ts
+index a44c368ca..4539454b9 100644
+--- a/packages/engine/src/renderer/mapcity/tree-plan.ts
++++ b/packages/engine/src/renderer/mapcity/tree-plan.ts
+@@ -1,3 +1,4 @@
++import { leafAlpha } from "../../npr/leaf-light";
+ import { TREE_CROWN, TREE_TOP } from "@seki/core";
+ import type { MeshSink, Rgba, Vec } from "../mesh-sink";
+ import { norm, paint, tube, v3 } from "./prop-kit";
+@@ -131,10 +132,14 @@ const leaf = (sink: MeshSink, p: Vec, out: Vec, size: number, colour: Rgba): voi
+ export interface LeafDensity {
+   readonly perCluster: number;
+   readonly leaf: number;
++  /** By night its leaves hold some of the street's light (`npr/leaf-light.ts`). */
++  readonly lit?: true;
+ }
+ export const FULL_LEAVES: LeafDensity = { perCluster: PER_CLUSTER, leaf: LEAF };
+ /** The full look's own trees by the clinic (`LEAFY_STYLE`): a quarter more leaves, a third longer, for against the lit fronts one saw through the crown. */
+-export const THICK_LEAVES: LeafDensity = { perCluster: Math.round(PER_CLUSTER * 1.25), leaf: LEAF * 1.35 };
++export const THICK_LEAVES: LeafDensity = { perCluster: Math.round(PER_CLUSTER * 1.25), leaf: LEAF * 1.35, lit: true };
++/** The same trees on a phone: not half the leaves, half again as long. At twice the length the crown's top was loose scraps. */
++export const PHONE_LEAVES: LeafDensity = { perCluster: 15, leaf: LEAF * 1.5, lit: true };
+ /** A quarter of the leaves, twice the size: some 30% of a leafy tree's triangles. */
+ export const MID_LEAVES: LeafDensity = { perCluster: Math.round(PER_CLUSTER / 4), leaf: LEAF * 2 };
+ 
+@@ -150,7 +155,8 @@ const foliage = (sink: MeshSink, crowns: readonly Crown[], centres: readonly Vec
+       const out = norm(v3((p.x - crown[0]) / crown[3], (p.y - crown[1]) / crown[4] + 0.15, (p.z - crown[2]) / crown[5]));
+       // Old leaves inside the crown darker, the sunlit top lighter.
+       const light = (0.72 + 0.3 * depth) * (out.y > 0.5 ? 1.12 : 1);
+-      leaf(sink, p, out, density.leaf * (0.8 + 0.45 * hash(ci, k, 5, 17)), shade(base[crowns.indexOf(crown)]!, light));
++      const [r, g, b, solid] = shade(base[crowns.indexOf(crown)]!, light);
++      leaf(sink, p, out, density.leaf * (0.8 + 0.45 * hash(ci, k, 5, 17)), [r, g, b, density.lit ? leafAlpha(0.5 * depth + 0.5 * hash(ci, k, 6, 18)) : solid]);
+     }
+   });
+ };
