@@ -1,169 +1,228 @@
 /**
  * Which graffiti goes where (ADR-0143 P3i): the walls' free stretches (`DecalSpot`, from `props-decals.ts`) of the whole city
- * at once, so that one design never comes twice in a view. A kind keeps to its places: tags, stencils and posters at the
- * hand's height, throw-ups and pieces on bare walls, the roller under the eaves, murals on firewalls. Some houses carry
- * several hands of several years, others nothing. Everything by hash: the same map, the same walls.
+ * at once, so that one design never comes twice in a view. First the user's three names by the way of the main jobs and the
+ * murals on bare gables, both where next to nothing hides them; then the roller under the eaves, some walls with the layers of
+ * several years (`graffiti-layers.ts`), and the hands that write beside doors and corners. Most houses stay bare.
+ * Everything by hash: the same map, the same walls.
  */
-import { GRAFFITI_MAX_LIFT, GRAFFITI_TABLE, type GraffitiKind, graffitiHeight, graffitiVariant } from "../../../packages/core/src/world/decals.ts";
+import { GRAFFITI_TABLE, type GraffitiKind, graffitiHeight } from "../../../packages/core/src/world/decals.ts";
 import type { Pt } from "./geometry.ts";
+import { paintLayers } from "./graffiti-layers.ts";
+import { type DecalSpot, GANG_REACH, HAND_KINDS, type Hand, type PieceRect, designOf, far, fitsOn, nearest, newHand } from "./graffiti-paint.ts";
 import type { DecalZone } from "./props-decals.ts";
 import { unit } from "./props-place.ts";
 
-/** The same design no nearer than this to itself, a big one no nearer than twice as far (m). */
-export const SAME_APART = 60;
-/** What is painted or pasted without a ladder. */
-const HAND_KINDS: ReadonlySet<GraffitiKind> = new Set(["tag", "stencil", "poster", "hebi"]);
-const BIG: ReadonlySet<GraffitiKind> = new Set(["piece", "wild", "mural", "roller"]);
-/** A gang's marks keep this near its people, and shining paint this far from other shining paint (m). */
-export const GANG_REACH = 90;
-export const GLOW_APART = 120;
-/** The middle of what a hand paints over the paving and the highest foot of it (m), and between two pieces side by side. */
-const HAND = 1.45;
-export const HAND_REACH = 2;
-const BESIDE = 0.35;
+export { GANG_REACH, GLOW_APART, HAND_REACH, SAME_APART } from "./graffiti-paint.ts";
+export type { DecalSpot } from "./graffiti-paint.ts";
 
-/** A free stretch of a wall: from u0 to u1 along it, from `bottom` up to `cap` (world y), and where it is. */
-export interface DecalSpot {
-  readonly key: string;
-  readonly building: string;
-  readonly zone: DecalZone;
-  readonly share: number;
-  readonly u0: number;
-  readonly u1: number;
-  readonly bottom: number;
-  readonly cap: number;
-  readonly at: (u: number) => Pt;
-  /** The ground's height in front of the wall at u (world y). */
-  readonly ground: (u: number) => number;
-  /** From how many places on the ground (of `VIEWS`) the wall is seen at u, `y` high. */
-  readonly seen: (u: number, y: number) => number;
-  /** Paints it, unless something is in the way. */
-  readonly put: (p: { readonly u: number; readonly width: number; readonly bottom: number; readonly top: number; readonly maxLift: number; readonly variant: (lift: number) => number }) => boolean;
-}
+/**
+ * The way of the main jobs on foot, a point every 20 m or so: the clinic and Neon Koi, the car wash, Alchemia, then by
+ * Lubartowska and Podwale to the castle (the shortest way over the pavements between the places the jobs send to).
+ */
+const MAIN_WAY: readonly Pt[] = (
+  [[300, -94], [306, -76], [326, -76], [340, -70], [350, -52], [360, -32], [378, -22], [398, -22], [404, -26], [416, -4], [430, 8], [430, 28], [438, 48], [438, 68], [440, 88], [448, 104],
+    [454, 124], [470, 138], [486, 154], [506, 160], [518, 178], [538, 180], [556, 170], [574, 158], [594, 150], [614, 148], [634, 152], [654, 158], [674, 166], [692, 176], [710, 186], [730, 188], [746, 204],
+    [766, 210], [782, 226], [798, 242], [814, 258], [830, 274], [848, 284], [868, 290], [888, 290], [908, 288], [928, 284], [944, 268], [952, 248], [936, 234], [916, 234], [904, 232]] as const
+).map(([x, z]) => ({ x, z }));
+/** How near the way a name of the user stands (m), and the most of it a pole, a tree or a fence hides. */
+export const BY_THE_WAY = 25;
+export const HIDDEN = 0.05;
+const NAMES = ["nana", "akira", "remur"] as const;
+/** The murals: how wide at least (m), over how much of the wall, and how much of one may be hidden from the pavement. */
+const MURAL = { width: 5.2, least: 0.55, most: 0.92, hidden: 0.1, eyes: 4, copies: 2 } as const;
+/** The rollers: how many under the eaves and how many on low walls, how far apart, over how much of the wall, how high a roof is one (m). */
+const ROLLER = { eaves: 7, low: 5, apart: 65, least: 0.4, most: 0.8, high: 4 } as const;
 
 /** How willingly a kind goes in a zone. */
 const TASTE: Readonly<Record<DecalZone, Partial<Record<GraffitiKind, number>>>> = {
-  street: { piece: 1.6, wild: 1.4, throwup: 1.2, buff: 0.8, tag: 0.7, stencil: 0.6, poster: 0.6, roller: 0.7, hebi: 3 },
+  street: { piece: 1.6, wild: 1.4, throwup: 1.2, buff: 0.8, tag: 0.9, stencil: 0.7, poster: 0.6, hebi: 3 },
   pier: { tag: 1, stencil: 0.8, poster: 0.9, throwup: 0.7, hebi: 3 },
-  mural: { mural: 3, piece: 1.2, roller: 1.4, wild: 1, throwup: 0.5 },
+  mural: { piece: 1.2, wild: 1, throwup: 0.5 },
   plinth: { tag: 1, throwup: 0.8, stencil: 0.4, hebi: 2 },
 };
 
-/**
- * Placed first, for they are to be seen: the three names of the user (31.12) at the hand's height by the roads of the main
- * jobs (Lubartowska, the car wash, the bus station), then the murals and the wildstyle, one each, high on the city's firewalls.
- */
-const NAMED: readonly (readonly [name: string, near: Pt])[] = [
-  ["remur", { x: 546, z: 196 }], ["nana", { x: 405, z: -25 }], ["akira", { x: 801, z: 386 }],
-  ["tag-remur", { x: 546, z: 196 }], ["tag-nana", { x: 405, z: -25 }], ["tag-akira", { x: 801, z: 386 }],
-  ["zuraw", { x: 546, z: 196 }], ["karp", { x: 260, z: -20 }], ["zgrzyt", { x: 700, z: 450 }],
-];
-/** From how many places a piece has to be seen to be worth its paint, and one placed first. */
-export const SEEN = 6;
-const SEEN_WELL = 14;
-/** A place of the wrong height is as good as one this much further (m). */
-const WRONG_HEIGHT = 120;
+const middle = (s: DecalSpot): Pt => s.at((s.u0 + s.u1) / 2);
+const steps = (a: number, b: number, step: number): number[] => (b < a - 1e-6 ? [] : Array.from({ length: Math.floor((b - a) / step + 1e-6) + 1 }, (_, i) => a + i * step));
 
-const far = (a: Pt, b: Pt): number => Math.hypot(a.x - b.x, a.z - b.z);
+/** Is it clear before the piece from 4, 10 and 15 m, straight on, and nearly from aside? */
+const isClear = (s: DecalSpot, r: PieceRect): boolean =>
+  [4, 10, 15].every((d) => s.hidden(r, d, 0) <= HIDDEN) && [-25, 25].every((t) => s.hidden(r, 10, t) <= 4 * HIDDEN);
 
-interface Fit {
-  readonly width: number;
-  readonly height: number;
-}
-
-/** The biggest a design goes on a stretch, or null where it would be smaller than it is painted. */
-export const fitsOn = (s: Pick<DecalSpot, "u0" | "u1" | "bottom" | "cap">, design: number): Fit | null => {
-  const d = GRAFFITI_TABLE[design]!;
-  const width = Math.floor(Math.min(d.to, s.u1 - s.u0, (s.cap - s.bottom - 0.1) * d.aspect) * 10 + 1e-6) / 10;
-  return width >= d.from ? { width, height: graffitiHeight(design, width) } : null;
-};
-
-/** Plans the graffiti on the city's free stretches; `hebi` are where the gang's people stand. */
-export const paintCity = (spots: readonly DecalSpot[], hebi: readonly Pt[]): void => {
-  const placed: Pt[][] = GRAFFITI_TABLE.map(() => []);
-  const glows: Pt[] = [];
-  const nearest = (list: readonly Pt[], p: Pt): number => list.reduce((m, q) => Math.min(m, far(p, q)), Infinity);
-
-  const apart = (design: number): number => SAME_APART * (BIG.has(GRAFFITI_TABLE[design]!.kind) ? 2 : 1);
-
-  /** Paints the design at u; what is left of the stretch beside it, or null where it cannot be. */
-  const paintAt = (s: DecalSpot, design: number, u: number, width: number, bottom: number, plain: boolean): DecalSpot[] | null => {
-    const kind = GRAFFITI_TABLE[design]!.kind;
-    const k = `${s.key}:${design}`;
-    const height = graffitiHeight(design, width);
-    const at = s.at(u);
-    if (HAND_KINDS.has(kind) && bottom > s.ground(u) + HAND_REACH) return null;
-    if (nearest(placed[design]!, at) < apart(design) || s.seen(u, bottom + height / 2) < (plain ? SEEN_WELL : SEEN)) return null;
-    const glow = !plain && (kind === "tag" || kind === "throwup" || kind === "hebi") && unit(`${k}:glow`) < 0.2 && nearest(glows, at) > GLOW_APART;
-    const years = unit(`${k}:age`);
-    const age = plain || glow || kind === "buff" || years < 0.35 ? 0 : years < 0.78 ? 1 : 2;
-    const hue = plain || !(kind === "tag" || kind === "throwup") || unit(`${k}:hue`) < 0.4 ? 0 : 1 + Math.floor(unit(`${k}:turn`) * 7);
-    const band = s.zone === "plinth";
-    if (!s.put({ u, width, bottom, top: bottom + height + 0.1, maxLift: GRAFFITI_MAX_LIFT, variant: (lift) => graffitiVariant({ design, width, lift, age, hue, glow, band }) })) return null;
-    placed[design]!.push(at);
-    if (glow) glows.push(at);
-    return [{ ...s, key: `${s.key}l`, u1: u - width / 2 - BESIDE }, { ...s, key: `${s.key}r`, u0: u + width / 2 + BESIDE }].filter((q) => q.u1 - q.u0 > 0.7);
-  };
-
-  /** Paints the design on the stretch where the hand first goes, or, with a door or a board there, at its ends. */
-  const paint = (s: DecalSpot, design: number, fit: Fit, plain = false): DecalSpot[] | null => {
-    const { kind, from } = GRAFFITI_TABLE[design]!;
-    const k = `${s.key}:${design}`;
-    const width = Math.max(from, Math.floor((fit.width - unit(`${k}:w`) * 0.35 * (fit.width - from)) * 10) / 10);
-    const height = graffitiHeight(design, width);
-    const highest = s.cap - height - 0.1;
-    const byHand = HAND_KINDS.has(kind);
-    const bottom = kind === "roller" ? highest : byHand ? Math.min(Math.max(s.bottom, s.bottom - 0.3 + HAND - height / 2 + (unit(`${k}:y`) - 0.5) * 0.4), highest) : s.bottom;
-    for (const t of [unit(`${k}:u`), 0, 1]) {
-      const rest = paintAt(s, design, s.u0 + width / 2 + t * (s.u1 - s.u0 - width), width, bottom, plain);
-      if (rest) return rest;
+/** The user's three names, big and as tags of the same hands, by the way of the main jobs. */
+const paintNames = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpot>, done: (s: DecalSpot, r: PieceRect) => void): void => {
+  const off = (s: DecalSpot): number => Math.max(0, nearest(MAIN_WAY, middle(s)) - BY_THE_WAY + 4);
+  const walls = spots.filter((s) => s.share > 0 && s.zone !== "pier");
+  for (const name of NAMES) {
+    const design = designOf(name);
+    const fits = walls.flatMap((s) => {
+      const width = used.has(s) || s.bottom > s.ground((s.u0 + s.u1) / 2) + 2.2 ? null : fitsOn(s, design);
+      return width === null ? [] : [{ s, width }];
+    });
+    search: for (const { s, width } of fits.sort((a, b) => off(a.s) - off(b.s) || b.width - a.width || (a.s.key < b.s.key ? -1 : 1))) {
+      // From the wall's start, so that the next name has room beside it; in the middle of its height or right under its top.
+      const tries = [width, Math.max(GRAFFITI_TABLE[design]!.from, width * 0.88)].flatMap((w) => {
+        const free = s.cap - s.bottom - graffitiHeight(design, w) - 0.1;
+        return steps(s.u0 + w / 2, s.u1 - w / 2, 0.4).flatMap((u) => [Math.min(0.5, free / 2), free].map((up) => ({ u, width: w, bottom: s.bottom + Math.max(0, up), top: s.bottom + Math.max(0, up) + graffitiHeight(design, w) })));
+      });
+      for (const r of tries) {
+        if (s.seen(r.u, (r.bottom + r.top) / 2) < 14 || !isClear(s, r) || !hand.paint(s, design, r.u, r.width, r.bottom, { fresh: true })) continue;
+        used.add(s);
+        const rest = beside(s, r);
+        walls.push(...rest);
+        done(s, r);
+        break search;
+      }
     }
-    return null;
-  };
-
-  const left: DecalSpot[] = [];
-  const used = new Set<DecalSpot>();
-  for (const [name, near] of NAMED) {
-    const design = GRAFFITI_TABLE.findIndex((d) => d.name === name);
-    const high = GRAFFITI_TABLE[design]!.kind === "mural";
-    const off = (s: DecalSpot): number => far(s.at((s.u0 + s.u1) / 2), near) + ((s.zone === "mural") === high ? 0 : WRONG_HEIGHT);
-    const by = spots.filter((s) => s.share > 0 && s.zone !== "plinth" && !used.has(s) && fitsOn(s, design)).sort((a, b) => off(a) - off(b) || (a.key < b.key ? -1 : 1));
-    for (const s of by) {
-      const rest = paint(s, design, fitsOn(s, design)!, true);
-      if (!rest) continue;
+  }
+  const low = spots.filter((s) => s.share > 0 && !used.has(s)).sort((a, b) => off(a) - off(b) || (a.key < b.key ? -1 : 1));
+  for (const name of NAMES) {
+    for (const s of low) {
+      const r = used.has(s) ? null : write(hand, s, designOf(`tag-${name}`), true);
+      if (!r) continue;
       used.add(s);
-      left.push(...rest);
+      done(s, r);
       break;
     }
   }
+};
 
-  /** How painted a house is: many bare, some with several hands. */
+/** A hand's work on a stretch: beside a corner, a door or a pipe three times in four, its middle 1.2 to 1.9 m up; null where there is no room. */
+export const write = (hand: Hand, s: DecalSpot, design: number, clear = false): PieceRect | null => {
+  const k = `${s.key}:${design}`;
+  const fit = fitsOn(s, design);
+  if (fit === null) return null;
+  const { from } = GRAFFITI_TABLE[design]!;
+  const width = clear ? fit : Math.max(from, fit - unit(`${k}:w`) * 0.35 * (fit - from));
+  const height = graffitiHeight(design, width);
+  const [a, b] = [s.u0 + width / 2, s.u1 - width / 2];
+  const beside = s.edges.flatMap((e, i) => [-1, 1].map((d) => e + d * (width / 2 + 0.2 + unit(`${k}:${i}:${d}:e`) * 0.9))).filter((u) => u >= a && u <= b).sort((p, q) => unit(`${k}:${p.toFixed(1)}`) - unit(`${k}:${q.toFixed(1)}`));
+  const anywhere = a + unit(`${k}:u`) * (b - a);
+  // On a stretch that begins off the wall's end the nearest it comes to a corner is its own end.
+  const ends = [a, b].filter((u) => s.edges.some((e) => Math.abs(e - u) - width / 2 < 1.5));
+  for (const u of [...(unit(`${k}:edge`) < 0.85 ? [...beside, ...ends, anywhere] : [anywhere, ...beside, ...ends])].slice(0, 5)) {
+    const up = s.ground(u) + 1.2 + unit(`${k}:y`) * 0.7 - height / 2;
+    for (const bottom of [up, s.bottom + 0.16, s.cap - height - 0.26]) {
+      const r = { u, width, bottom, top: bottom + height };
+      const mid = bottom + height / 2 - s.ground(u);
+      if (mid < 0.95 || mid > 2 || (clear && !isClear(s, r))) continue;
+      const p = hand.paint(s, design, u, width, bottom, clear ? { fresh: true } : {});
+      if (p) return p;
+    }
+  }
+  return null;
+};
+
+/** The murals, over most of a bare gable that is seen whole from the pavement. */
+const paintMurals = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpot>): void => {
+  const eyes = [15, 20, 25].flatMap((d) => [-35, -15, 0, 15, 35].map((t) => [d, t] as const));
+  const walls = spots.filter((s) => s.share > 0 && s.zone !== "plinth" && s.zone !== "pier" && s.u1 - s.u0 >= MURAL.width);
+  for (let copy = 0; copy < MURAL.copies; copy++) {
+    for (const name of ["zuraw", "karp"]) {
+      const design = designOf(name);
+      const { aspect } = GRAFFITI_TABLE[design]!;
+      const fits = walls.flatMap((s) => {
+        if (used.has(s)) return [];
+        const width = Math.min(fitsOn(s, design) ?? 0, s.length * MURAL.most);
+        if (width < MURAL.width || width < s.length * MURAL.least) return [];
+        return steps(s.u0 + width / 2, s.u1 - width / 2, 0.5).flatMap((u) => {
+          const r = { u, width, bottom: s.bottom, top: s.bottom + width / aspect };
+          const good = eyes.filter(([d, t]) => {
+            const from = { far: [d], turn: [t] };
+            return s.hidden(r, d, t) <= MURAL.hidden && [r.bottom + 0.4, (r.bottom + r.top) / 2, r.top - 0.4].every((y) => s.seen(u - width * 0.42, y, from) > 0 && s.seen(u + width * 0.42, y, from) > 0);
+          }).length;
+          return good < MURAL.eyes ? [] : [{ s, r, score: good + width - Math.abs(u - s.length / 2) * 0.5 - nearest(MAIN_WAY, s.at(u)) / 60 }];
+        });
+      }).sort((p, q) => q.score - p.score || (p.s.key < q.s.key ? -1 : 1));
+      const got = fits.find(({ s, r }) => hand.paint(s, design, r.u, r.width, r.bottom, { fresh: true }));
+      if (got) used.add(got.s);
+    }
+  }
+};
+
+/** The roller: long words right under the eaves, a few on low walls. */
+const paintRollers = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpot>): void => {
+  const placed: Pt[] = [];
+  const count = { eaves: 0, low: 0 };
+  const walls = spots.filter((s) => s.share > 0 && s.zone !== "plinth" && s.zone !== "pier").sort((a, b) => unit(`${a.key}:roll`) - unit(`${b.key}:roll`) || (a.key < b.key ? -1 : 1));
+  for (const s of walls) {
+    const mid = (s.u0 + s.u1) / 2;
+    const where = s.cap - s.ground(mid) >= ROLLER.high ? "eaves" : "low";
+    if (used.has(s) || count[where] >= ROLLER[where] || nearest(placed, s.at(mid)) < ROLLER.apart) continue;
+    // The word for the eaves belongs under them.
+    for (const name of where === "low" ? ["jutro"] : unit(`${s.key}:word`) < 0.6 ? ["gzyms", "jutro"] : ["jutro", "gzyms"]) {
+      const design = designOf(name);
+      const fit = Math.min(fitsOn(s, design) ?? 0, s.length * ROLLER.most);
+      const least = Math.max(GRAFFITI_TABLE[design]!.from, s.length * ROLLER.least);
+      const tries = [1, 0.85, 0.7].map((k) => fit * k).filter((w) => w >= least).flatMap((width) => [0.5, 0.25, 0.75, 0, 1].map((t) => ({ width, u: s.u0 + width / 2 + t * (s.u1 - s.u0 - width) })));
+      const got = tries.reduce<PieceRect | null>((done, { width, u }) => done ?? hand.paint(s, design, u, width, Math.min(s.cap - graffitiHeight(design, width) - 0.12, where === "low" ? s.bottom + 0.5 : Infinity)), null);
+      if (!got) continue;
+      placed.push(s.at(mid));
+      count[where]++;
+      used.add(s);
+      break;
+    }
+  }
+};
+
+/** What is left of a stretch on both sides of a piece, close by it or with a little room. */
+const beside = (s: DecalSpot, r: PieceRect): DecalSpot[] => {
+  const gap = (side: string): number => unit(`${s.key}:${side}:gap`) * 0.6;
+  return [{ ...s, key: `${s.key}l`, u1: r.u - r.width / 2 - gap("l") - 0.1 }, { ...s, key: `${s.key}r`, u0: r.u + r.width / 2 + gap("r") + 0.1 }].filter((q) => q.u1 - q.u0 > 0.7);
+};
+
+/** The rest of the city: few houses, but those with company; the queue is each round's stretches. */
+const paintRest = (hand: Hand, first: readonly DecalSpot[], hebi: readonly Pt[]): void => {
   const mood = (s: DecalSpot): number => {
     const m = unit(`${s.building}:mood`);
-    return m < 0.42 ? 0.12 : m < 0.76 ? 0.8 : 1.5;
+    return m < 0.6 ? 0.03 : 2.4;
   };
   const room = (s: DecalSpot): number => (s.u1 - s.u0) * Math.min(4, s.cap - s.bottom);
-  let queue = [...left, ...spots.filter((s) => !used.has(s))].sort((a, b) => room(b) - room(a) || (a.key < b.key ? -1 : 1));
+  let queue = [...first].sort((a, b) => room(b) - room(a) || (a.key < b.key ? -1 : 1));
   for (let round = 0; round < 3 && queue.length > 0; round++) {
     const next: DecalSpot[] = [];
     for (const s of queue) {
-      if (unit(`${s.key}:take`) >= s.share * mood(s) * (round === 0 ? 1 : 0.55)) continue;
-      const mid = s.at((s.u0 + s.u1) / 2);
+      if (round === 0 ? unit(`${s.key}:take`) >= s.share * mood(s) : unit(`${s.key}:take`) >= 0.75) continue;
+      const mid = middle(s);
       const choice = GRAFFITI_TABLE.flatMap((d, design) => {
-        const fit = fitsOn(s, design);
         const taste = TASTE[s.zone][d.kind] ?? 0;
-        const same = nearest(placed[design]!, mid);
-        if (!fit || taste === 0 || same < apart(design) || (d.kind === "hebi" && nearest(hebi, mid) > GANG_REACH)) return [];
-        return [{ design, fit, score: taste * (0.4 + unit(`${s.key}:${design}`)) * Math.min(1.5, same / 160) }];
+        const same = hand.like(design, mid);
+        if (taste === 0 || fitsOn(s, design) === null || same < hand.apart(design) || (d.kind === "hebi" && nearest(hebi, mid) > GANG_REACH)) return [];
+        return [{ design, score: taste * (0.4 + unit(`${s.key}:${design}`)) * Math.min(1.5, same / 160) }];
       }).sort((a, b) => b.score - a.score || a.design - b.design);
-      // The two it likes best, then the best a hand paints beside a door.
-      for (const c of [...choice.slice(0, 2), ...choice.slice(2).filter((q) => GRAFFITI_TABLE[q.design]!.to <= 2).slice(0, 1)]) {
-        const rest = paint(s, c.design, c.fit);
-        if (!rest) continue;
-        next.push(...rest);
+      for (const { design } of [...choice.slice(0, 3), ...choice.slice(3).filter((q) => GRAFFITI_TABLE[q.design]!.to <= 2).slice(0, 2)]) {
+        const r = HAND_KINDS.has(GRAFFITI_TABLE[design]!.kind) ? write(hand, s, design) : spray(hand, s, design);
+        if (!r) continue;
+        next.push(...beside(s, r));
         break;
       }
     }
     queue = next;
   }
+};
+
+/** A throw-up or a piece where the hand first goes, or, with a door or a pipe there, at the stretch's ends. */
+const spray = (hand: Hand, s: DecalSpot, design: number): PieceRect | null => {
+  const k = `${s.key}:${design}`;
+  const fit = fitsOn(s, design)!;
+  const { from } = GRAFFITI_TABLE[design]!;
+  const width = Math.max(from, fit - unit(`${k}:w`) * 0.35 * (fit - from));
+  const bottom = s.bottom + unit(`${k}:y`) * Math.min(0.7, Math.max(0, s.cap - s.bottom - graffitiHeight(design, width) - 0.12));
+  for (const t of [unit(`${k}:u`), 0, 1, 0.5]) {
+    const p = hand.paint(s, design, s.u0 + width / 2 + t * (s.u1 - s.u0 - width), width, bottom);
+    if (p) return p;
+  }
+  return null;
+};
+
+/** Plans the graffiti on the city's free stretches; `hebi` are where the gang's people stand. */
+export const paintCity = (spots: readonly DecalSpot[], hebi: readonly Pt[]): void => {
+  const hand = newHand(hebi);
+  const used = new Set<DecalSpot>();
+  const left: DecalSpot[] = [];
+  paintNames(hand, spots, used, (s, r) => left.push(...beside(s, r)));
+  paintMurals(hand, spots, used);
+  paintRollers(hand, spots, used);
+  const layered = paintLayers(hand, spots.filter((s) => !used.has(s)), (s) => used.add(s));
+  const free = spots.filter((s) => !used.has(s) && !layered.some((p) => far(p, middle(s)) < 8));
+  paintRest(hand, [...left, ...free], hebi);
 };

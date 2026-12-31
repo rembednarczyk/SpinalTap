@@ -13,6 +13,12 @@ const TURN = [-50, -35, -20, 0, 20, 35, 50];
 const EYE = 1.65;
 export const VIEWS = FAR.length * TURN.length;
 
+/** From how far (m) and how far off the front (degrees) one looks. */
+export interface Eyes {
+  readonly far: readonly number[];
+  readonly turn: readonly number[];
+}
+
 interface House {
   readonly ring: readonly Pt[];
   readonly top: number;
@@ -28,8 +34,8 @@ const crossing = (a: Pt, c: Pt, p: Pt, q: Pt): number | null => {
   return t > 0 && t < 1 && u >= 0 && u <= 1 ? t : null;
 };
 
-/** `seen(at, n, ground, y)`: of `VIEWS` eyes, how many see the point `y` high on the wall at `at` whose front looks along `n`. */
-export const seenFrom = (chunks: readonly LublinChunkData[]): ((at: Pt, n: Pt, ground: number, y: number) => number) => {
+/** `seen(at, n, ground, y, eyes)`: of the eyes (distances and turns; `VIEWS` of them), how many see the point `y` high on the wall at `at` whose front looks along `n`. */
+export const seenFrom = (chunks: readonly LublinChunkData[]): ((at: Pt, n: Pt, ground: number, y: number, eyes?: Eyes) => number) => {
   const houses = new SpatialHash<House>(32);
   for (const b of chunks.flatMap((c) => c.buildings)) {
     const ring: Pt[] = [];
@@ -38,14 +44,14 @@ export const seenFrom = (chunks: readonly LublinChunkData[]): ((at: Pt, n: Pt, g
     const box = ringBounds(ring);
     houses.insert({ ring, top: b.y + b.plinth + b.height }, box.minX, box.minZ, box.maxX, box.maxZ);
   }
-  return (at, n, ground, y) => {
+  return (at, n, ground, y, eyes = { far: FAR, turn: TURN }) => {
     const c = { x: at.x + n.x * 0.3, z: at.z + n.z * 0.3 };
-    const reach = Math.max(...FAR);
+    const reach = Math.max(...eyes.far);
     const near = [...new Set(houses.query(c.x - reach, c.z - reach, c.x + reach, c.z + reach))];
     const front = Math.atan2(n.x, n.z);
     let count = 0;
-    for (const d of FAR) {
-      for (const turn of TURN) {
+    for (const d of eyes.far) {
+      for (const turn of eyes.turn) {
         const a = front + (turn * Math.PI) / 180;
         const eye = { x: c.x + Math.sin(a) * d, z: c.z + Math.cos(a) * d };
         const hidden = near.some((h) =>
