@@ -1,3 +1,16 @@
+diff --git a/packages/engine/src/npr/wall-graffiti.ts b/packages/engine/src/npr/wall-graffiti.ts
+index 15241da07..b1d6aad6c 100644
+--- a/packages/engine/src/npr/wall-graffiti.ts
++++ b/packages/engine/src/npr/wall-graffiti.ts
+@@ -32,7 +32,7 @@ export const SPRAY = {
+    */
+   mist: { band: 0.3, wall: 0.55, own: 0.22, from: 0.45, to: 1 },
+   /** The light a wall's shade leaves on it by day and by night, and a mural's floodlight: how much, of what hue, gone where the light on it is so many times more. */
+-  shade: { day: 0.34, night: 0.42, mural: 0.62, hue: [1, 0.95, 1.06], gone: 1.6 },
++  shade: { day: 0.295, night: 0.5, mural: 0.74, hue: [1, 0.95, 1.06], gone: 1.6 },
+   /** How much of its own colour it keeps in light of another. */
+   keep: 0.6,
+ } as const;
 diff --git a/tools/graffiti/bryla.py b/tools/graffiti/bryla.py
 index 5e08eed5b..cfe1a6f2a 100644
 --- a/tools/graffiti/bryla.py
@@ -22,6 +35,73 @@ index 5e08eed5b..cfe1a6f2a 100644
      pl.poloz(obrys, tusz)
      pl.poloz(boki_a, boki_rgb)
      swiatlo = np.array([-0.55, 0.83])
+diff --git a/tools/graffiti/duze.py b/tools/graffiti/duze.py
+index ea2f8d11e..7935121f1 100644
+--- a/tools/graffiti/duze.py
++++ b/tools/graffiti/duze.py
+@@ -6,6 +6,7 @@ from kosci import babel, klocek
+ import litery as L
+ 
+ TUSZ = "#140d1e"
++SWIEZA = (0.95, 0.76)  # świeża farba na gładkim tynku: w 4 % wypełnienia widać por do ściany
+ 
+ 
+ def plotno(litery, szer, zapas, ziarno, wys=None):
+@@ -30,6 +31,7 @@ def remur():
+     lit = ulozone([L.R1(), L.E1(), L.M1(), L.U1(), L.R2()], [-15, -9, -13, -12], pochyl=6, wysokosci=[1.1, 0.96, 1, 0.97, 1.08], dol=[-3, 2, -1, 4, -2])
+     lit = nierowne(lit, 0.7, 7)
+     pl = plotno(lit, 1024, (12, 34, 24, 14), 11)
++    pl.pory = SWIEZA
+     pole = unary_union(lit).bounds
+     sciezki, klin = pl.maska(obwody(pole, 5, 8.5, 90, 1.7)), pl.maska(odlamki(pole, 8, 18, 26))
+ 
+@@ -39,7 +41,7 @@ def remur():
+         k = mieszaj(k, "#7a0f4e", raster_y(pl, -14, 46, 5.2))
+         return mieszaj(k, "#d3420f", sciezki * krok(38, 50, pl.siatka()[1]))
+ 
+-    napis(pl, lit, wyp, wektor=(15, -15), boki=("#2fd6d8", "#17599c"), tusz=TUSZ, drugi=("#f4f1e6", 2.6), trzeci=("#7a35e8", 3.4), zaciek=20)
++    napis(pl, lit, wyp, wektor=(15, -15), boki=("#2fd6d8", "#17599c"), tusz=TUSZ, drugi=("#f4f1e6", 2.6), trzeci=("#7a35e8", 3.4), zaciek=20, splyw=("#f4f1e6", 5, 12, 27))
+     for x, y, r in [(29, 104, 9), (322, 96, 7), (471, 16, 8)]:
+         blysk(pl, x, y, r, obrys=TUSZ)
+     return pl
+@@ -49,7 +51,8 @@ def nana():
+     """NANA: miękkie litery z cukru, bąble i siódemki (nana to po japońsku siedem)."""
+     lit = ulozone([L.cukier_n(), L.cukier_a(), L.cukier_n(), L.cukier_a()], [-13, -15, -13], pochyl=-3, wysokosci=[1.08, 0.94, 1.02, 1.06], dol=[0, 5, -3, 2])
+     lit = nierowne([affinity.rotate(g, k) for g, k in zip(lit, (4, -5, 3, -6))], 1.0, 3)
+-    pl = plotno(lit, 1024, (20, 32, 28, 20), 12)
++    pl = plotno(lit, 1024, (20, 38, 28, 20), 12)
++    pl.pory = SWIEZA
+     pole = unary_union(lit).bounds
+     lista = bable(pole, 4, 60, (1.6, 7.5))
+     kratka = pasy_ukosne(pl, 13, 0.75, 0, 0.42)
+@@ -68,7 +71,7 @@ def nana():
+         pl.poloz(pl.miekko(w, 1.4), "#23cdbb")
+         pl.poloz(w * raster_y(pl, 112, 10, 6), "#8ff5dc")
+ 
+-    napis(pl, lit, wyp, wektor=(8, -15), boki=("#8a3cf0", "#4a1a9c"), tusz="#1b0f3a", kontur=3.3, drugi=("#fffdf4", 2.4), chmura=chmura, zaciek=14, po_literze=po)
++    napis(pl, lit, wyp, wektor=(8, -15), boki=("#8a3cf0", "#4a1a9c"), tusz="#1b0f3a", kontur=3.3, drugi=("#fffdf4", 2.4), chmura=chmura, zaciek=14, po_literze=po, splyw=("#fffdf4", 4, 10, 22))
+     for x, y, r in [(28, 100, 8), (224, 104, 7), (300, 16, 6)]:
+         blysk(pl, x, y, r, obrys="#1b0f3a")
+     return pl
+@@ -78,7 +81,8 @@ def akira():
+     """アキラ: ostrza płaskim pędzlem, kwas i turkus, cięte pasami prędkości."""
+     lit = ulozone([L.kana_a(), L.kana_ki(), L.kana_ra()], [-6, 4], pochyl=9, wysokosci=[1.0, 0.98, 1.0], dol=[4, 0, 2])
+     lit = nierowne(lit, 0.6, 5)
+-    pl = plotno(lit, 896, (12, 28, 34, 14), 13)
++    pl = plotno(lit, 896, (12, 32, 34, 14), 13)
++    pl.pory = SWIEZA
+     pole = unary_union(lit).bounds
+     kl = pl.maska(odlamki(pole, 21, 26, 40))
+     osie = pl.maska(obwody(pole, 31, 9, 60, 1.6))
+@@ -89,7 +93,7 @@ def akira():
+         k = mieszaj(k, "#f8ffd0", kl * 0.5)
+         return mieszaj(k, "#1f9e5c", osie * krok(46, 58, pl.siatka()[1]))
+ 
+-    napis(pl, lit, wyp, wektor=(20, -11), boki=("#ff7a2e", "#b02a6b"), tusz=TUSZ, kontur=3.1, drugi=("#fff6e0", 2.6), trzeci=("#3a2fd0", 3.6), zaciek=16)
++    napis(pl, lit, wyp, wektor=(20, -11), boki=("#ff7a2e", "#b02a6b"), tusz=TUSZ, kontur=3.1, drugi=("#fff6e0", 2.6), trzeci=("#3a2fd0", 3.6), zaciek=16, splyw=("#fff6e0", 4, 9, 20))
+     for x, y, r in [(16, 98, 9), (188, 108, 8), (330, 70, 7)]:
+         blysk(pl, x, y, r, obrys=TUSZ)
+     return pl
 diff --git a/tools/graffiti/farba.py b/tools/graffiti/farba.py
 index 940f3200c..4e7742c25 100644
 --- a/tools/graffiti/farba.py
@@ -65,3 +145,287 @@ index 940f3200c..4e7742c25 100644
          moc = np.clip(1 - krycie * krok(0.4, 0.8, duzy) - ubytek, 0, 1)
          w4 = np.dstack([self.rgb * moc[..., None], self.a * moc])
          w4 = w4.reshape(self.h, NAD, self.w, NAD, 4).mean((1, 3))
+diff --git a/tools/graffiti/murale.py b/tools/graffiti/murale.py
+index 3d300c4fd..1cd8d8265 100644
+--- a/tools/graffiti/murale.py
++++ b/tools/graffiti/murale.py
+@@ -4,7 +4,7 @@ from scipy.spatial import cKDTree
+ 
+ from ksztalty import *
+ from wzorki import *
+-from duze import TUSZ, mieszaj
++from duze import SWIEZA, TUSZ, mieszaj
+ 
+ 
+ def pole_farby(pl, x0, y0, x1, y1, ziarno):
+@@ -127,7 +127,8 @@ def podpis(pl, m, dx, dy):
+ 
+ def karp():
+     """Karp koi płynie wzdłuż ulicy, w łuskach ma obwody, za nim księżyc. コイ: karp, ale i miłość. Niski i długi: przy trasie zadań są same niskie mury."""
+-    pl = Plotno(1280, 512, 83, (-200, -80, 200, 80))
++    pl = Plotno(1280, 544, 83, (-200, -90, 200, 80))
++    pl.pory = SWIEZA
+     m = pole_farby(pl, -195, -77, 195, 74, 84)
+     X, Y = pl.siatka()
+     pl.poloz(m, przejscie(pl, ["#0c1f5c", "#1546a0", "#1f86c4", "#5fd0d6"], -70, 76, 0.12))
+@@ -146,6 +147,7 @@ def karp():
+     pl.kropki([(-160, -44), (-110, -48), (-30, -50), (120, -46), (170, -44)], "#eafcff", 1.3, 9, 14)
+     podpis(pl, m, 40, -78)
+     pl.zacieki(m, "#0c1f5c", 9, 10, 1.2, (Y < -66).astype(np.float32))
++    pl.splyw(m, "#1f86c4", 5, 5.5, 12, 1.3)
+     return pl
+ 
+ 
+diff --git a/tools/osm-import/src/graffiti-layers.ts b/tools/osm-import/src/graffiti-layers.ts
+index df7e3f407..c0ae4095d 100644
+--- a/tools/osm-import/src/graffiti-layers.ts
++++ b/tools/osm-import/src/graffiti-layers.ts
+@@ -16,6 +16,11 @@ const LIT = 9;
+ /** How much of an older piece's width the younger ones take at most, a letter or so, and one of them at least; and how many go over others on a wall. */
+ export const COVERS = [0.1, 0.28] as const;
+ const OVER = 3;
++/** And of a throw-up a poster or another throw-up takes less than its first letter, or the word is lost. */
++export const WORD_COVER = 0.15;
++const OPAQUE: ReadonlySet<GraffitiKind> = new Set(["poster", "throwup"]);
++/** Down the row two stand close, then there is a gap (m, from and how much more); the middles of neighbours are so far apart where the wall is high enough. */
++export const ROW = { close: [0.4, 0.6], wide: [6, 2], high: 0.4 } as const;
+ const BASE: ReadonlySet<GraffitiKind> = new Set(["piece", "wild", "throwup", "buff"]);
+ /** Nobody writes over the names of the user, nor over the two that took a whole night. */
+ const WHOLE: ReadonlySet<string> = new Set(["remur", "nana", "akira", "zgrzyt", "kabel"]);
+@@ -30,6 +35,11 @@ export const coveredBy = (q: Rect, young: readonly Rect[]): number => {
+   return Array.from({ length: n }, (_, i) => q.u - q.width / 2 + ((i + 0.5) / n) * q.width).filter((u) => over.some((p) => Math.abs(u - p.u) < p.width / 2)).length / n;
+ };
+ 
++/** How much of `q` the design may take, and does it with those there take more? */
++const mostOver = (design: number, q: Painted): number => (OPAQUE.has(kindOf(design)) && kindOf(q.design) === "throwup" ? WORD_COVER : COVERS[1]);
++const isLost = (q: Painted, young: readonly (Rect & { readonly design: number })[]): boolean =>
++  coveredBy(q, young) > COVERS[1] || (kindOf(q.design) === "throwup" && coveredBy(q, young.filter((p) => OPAQUE.has(kindOf(p.design)))) > WORD_COVER);
++
+ /** The designs a hand would take here, by its whim; none of those too near one like it. */
+ const whims = (hand: Hand, s: DecalSpot, k: string, kinds: (kind: GraffitiKind, name: string) => boolean): number[] =>
+   GRAFFITI_TABLE.flatMap((d, design) => (kinds(d.kind, d.name) && hand.like(design, s.at((s.u0 + s.u1) / 2)) >= hand.apart(design) ? [design] : [])).sort((a, b) => unit(`${k}:${a}`) - unit(`${k}:${b}`));
+@@ -45,12 +55,19 @@ const bottomRow = (hand: Hand, s: DecalSpot): Painted[] => {
+       if (fit === null) return done;
+       const { from } = GRAFFITI_TABLE[design]!;
+       const width = Math.max(from, fit - unit(`${s.key}:${i}:w`) * 0.3 * (fit - from));
+-      const bottom = s.bottom + unit(`${s.key}:${i}:y`) * Math.max(0, Math.min(1, s.cap - s.bottom - graffitiHeight(design, width) - 0.12));
++      const free = Math.max(0, Math.min(1, s.cap - s.bottom - graffitiHeight(design, width) - 0.12));
++      const last = out.at(-1);
++      // As high as the hand first goes, or where it is off the last one's height.
++      const off = (up: number): number => (last ? Math.abs(s.bottom + up * free + graffitiHeight(design, width) / 2 - (last.bottom + last.top) / 2) : Infinity);
++      const ups = [unit(`${s.key}:${i}:y`), 0, 1];
++      const bottom = s.bottom + free * (ups.find((up) => off(up) >= ROW.high) ?? ups.reduce((m, up) => (off(up) > off(m) ? up : m)));
+       return hand.paint(s, design, u0 + width / 2 + 0.05, width, bottom, { age: unit(`${s.key}:${i}:old`) < 0.55 ? 1 : 2 });
+     }, null);
+     if (!got) break;
+     out.push(got);
+-    u0 = got.u + got.width / 2 + unit(`${s.key}:${i}:gap`) * 0.6;
++    const end = got.u + got.width / 2;
++    const [wide, close] = [ROW.wide, ROW.close].map(([from, more]) => end + from + unit(`${s.key}:${i}:gap`) * more) as [number, number];
++    u0 = i % 2 === 1 && s.u1 - wide > 1.8 ? wide : close;
+   }
+   return out;
+ };
+@@ -64,13 +81,14 @@ const paintOver = (hand: Hand, s: DecalSpot, under: Painted, old: readonly Paint
+       const r = (what: string): number => unit(`${k}:${design}:${i}:${what}`);
+       const width = Math.round((from + r("w") * (to - from)) * 10) / 10;
+       const height = graffitiHeight(design, width);
+-      const over = (COVERS[0] + r("over") * (COVERS[1] - COVERS[0])) * under.width;
+-      const small = width <= COVERS[1] * under.width;
++      const most = mostOver(design, under);
++      const over = (COVERS[0] + r("over") * (most - COVERS[0])) * under.width;
++      const small = width <= most * under.width;
+       const u = small ? under.u + (r("u") - 0.5) * (under.width - width) : under.u + (r("u") < 0.5 ? -1 : 1) * ((under.width + width) / 2 - over);
+       const bottom = byHand ? s.ground(u) + 1.1 + r("y") * 0.9 - height / 2 : s.bottom + r("y") * Math.max(0, s.cap - s.bottom - height - 0.12);
+-      const p = { u, width, bottom, top: bottom + height };
++      const p = { design, u, width, bottom, top: bottom + height };
+       if (!isOver(p, under) || young.some((q) => isOver(p, q))) continue;
+-      if (old.some((q) => isOver(p, q) && (isWhole(q) || coveredBy(q, [p, ...young]) > COVERS[1]))) continue;
++      if (old.some((q) => isOver(p, q) && (isWhole(q) || isLost(q, [p, ...young])))) continue;
+       const got = hand.paint(s, design, u, width, bottom, { on: under, age: Math.max(0, under.age - 1) });
+       if (got) return got;
+     }
+diff --git a/tools/osm-import/src/graffiti-paint.ts b/tools/osm-import/src/graffiti-paint.ts
+index c2528ab22..d639281e9 100644
+--- a/tools/osm-import/src/graffiti-paint.ts
++++ b/tools/osm-import/src/graffiti-paint.ts
+@@ -23,8 +23,11 @@ export const wordOf = (design: number): string => {
+ /** On how many walls one patch, and any two designs together, may be: else the walls look like one set. */
+ export const PATCH_WALLS = 3;
+ export const PAIR_WALLS = 2;
+-/** Along a wall no two gaps are alike, nor two neighbours nearer than `near` as high (m): a hand does not hang pictures in a row. */
+-export const RHYTHM = { gaps: 1.4, high: 0.3, near: 6 } as const;
++/**
++ * Along a wall, its neighbours' too, pieces stand close (`close`) or far apart (`near`), no two gaps alike (`gaps` times), and of
++ * those nearer than `near` none is as high (`high`, the middles; m): a hand does not hang pictures in a row.
++ */
++export const RHYTHM = { gaps: 1.4, high: 0.4, near: 6, close: 1 } as const;
+ const BIG: ReadonlySet<GraffitiKind> = new Set(["piece", "wild", "mural", "roller"]);
+ /** A gang's marks keep this near its people, and shining paint this far from other shining paint (m). */
+ export const GANG_REACH = 90;
+@@ -35,6 +38,9 @@ export const HAND_REACH = 2;
+ export const SEEN = 6;
+ /** The least contrast of a tag or a one-coloured stencil with what is under it. */
+ export const CONTRAST = 2.5;
++/** Dark paint only on plaster lighter than this; over another piece, whose colours are many, white alone, where it is this much lighter. */
++export const DARK_FROM = 0.35;
++export const WHITE_OVER = 1.7;
+ /** The can each hand writes with where it shows, by `TAG_PAINTS`. */
+ const OWN_CAN: Readonly<Record<string, number>> = { "tag-remur": 1, "tag-nana": 2, "tag-akira": 3, "tag-mzyk": 4, "tag-kleks": 0, "tag-ameonna": 4, "tag-oko": 5 };
+ const ONE_COLOUR: ReadonlySet<string> = new Set(["porty", "kod", "hebi", "hebi-szablon"]);
+@@ -98,6 +104,11 @@ export const designOf = (name: string): number => GRAFFITI_TABLE.findIndex((d) =
+ export const contrast = (a: number, b: number): number => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+ const lightOf = (hex: string): number => [0.2126, 0.7152, 0.0722].reduce((s, k, i) => s + k * (parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16) / 255) ** 2.2, 0);
+ const CANS = TAG_PAINTS.map(lightOf);
++/** The cans that show on plaster this light: the dark ones on light plaster, on the rest the light ones, white at the least. */
++export const cansFor = (light: number): readonly number[] => {
++  const cans = CANS.flatMap((l, i) => ((l < light) === light > DARK_FROM && contrast(l, light) >= CONTRAST ? [i] : []));
++  return cans.length > 0 ? cans : [0];
++};
+ 
+ /** The biggest a design goes on a stretch, or null where it would be smaller than it is painted. */
+ export const fitsOn = (s: Pick<DecalSpot, "u0" | "u1" | "bottom" | "cap">, design: number): number | null => {
+@@ -121,6 +132,7 @@ export const newHand = (hebi: readonly Pt[]): Hand => {
+   const words = new Map<string, Pt[]>();
+   const walls = new Map<string, Painted[]>();
+   const wallOf = (s: DecalSpot): string => s.key.split(":").slice(0, 2).join(":");
++  const row: { readonly at: Pt; readonly front: Pt; readonly width: number; readonly mid: number }[] = [];
+   const wallsWith = (...designs: number[]): number => [...walls.values()].filter((on) => designs.every((d) => on.some((p) => p.design === d))).length;
+ 
+   /** Would this wall look like others in the city? */
+@@ -129,26 +141,35 @@ export const newHand = (hebi: readonly Pt[]): Hand => {
+     return (kindOf(design) === "buff" && wallsWith(design) >= PATCH_WALLS) || on.some((p) => p.design !== design && wallsWith(design, p.design) >= PAIR_WALLS);
+   };
+ 
+-  /** Is the piece off the beat of those on its wall? */
++  const midOf = (r: PieceRect, s: DecalSpot): number => (r.bottom + r.top) / 2 - s.ground(r.u);
++  /** Is the piece off the beat of those by it on the same line of walls? */
+   const isLoose = (r: PieceRect, s: DecalSpot): boolean => {
+-    const on = walls.get(wallOf(s)) ?? [];
+-    const row = [...on, r].sort((a, b) => a.u - b.u);
+-    const gaps = row.slice(1).map((q, i) => Math.max(0.1, q.u - q.width / 2 - (row[i]!.u + row[i]!.width / 2)));
+-    if (gaps.some((g, i) => i > 0 && Math.max(g, gaps[i - 1]!) < RHYTHM.gaps * Math.min(g, gaps[i - 1]!))) return false;
+-    const mid = (p: PieceRect): number => (p.bottom + p.top) / 2 - s.ground(p.u);
+-    return on.every((q) => Math.abs(q.u - r.u) - (q.width + r.width) / 2 > RHYTHM.near || Math.abs(mid(q) - mid(r)) >= RHYTHM.high);
++    const [o, n] = [s.at(r.u), s.front];
++    const by = row.flatMap((q) => {
++      const [dx, dz] = [q.at.x - o.x, q.at.z - o.z];
++      return q.front.x * n.x + q.front.z * n.z > 0.9 && Math.abs(dx * n.x + dz * n.z) < 2 ? [{ ...q, u: dx * n.z - dz * n.x }] : [];
++    });
++    const self = { u: 0, width: r.width, mid: midOf(r, s) };
++    const line = [...by, self].sort((a, b) => a.u - b.u);
++    const k = line.indexOf(self);
++    const gap = (i: number): number => (i < 0 || i + 1 >= line.length ? Infinity : Math.max(0.1, line[i + 1]!.u - line[i + 1]!.width / 2 - (line[i]!.u + line[i]!.width / 2)));
++    const gaps = [k - 2, k - 1, k, k + 1].map(gap);
++    if ([gaps[1]!, gaps[2]!].some((g) => g > RHYTHM.close && g < RHYTHM.near)) return false;
++    if (gaps.slice(1).some((g, i) => Math.max(g, gaps[i]!) < RHYTHM.gaps * Math.min(g, gaps[i]!))) return false;
++    return by.every((q) => Math.abs(q.u) - (q.width + r.width) / 2 >= RHYTHM.near || Math.abs(q.mid - self.mid) >= RHYTHM.high);
+   };
+ 
+   const like = (design: number, p: Pt): number => nearest(placed[design]!, p);
+   const apart = (design: number): number => SAME_APART * (BIG.has(kindOf(design)) ? 1.25 : 1);
+ 
+   /** The can or the hue's turn, or null where the design would not show on what is under it. */
+-  const colour = (design: number, under: number, k: string, plain: boolean): number | null => {
++  const colour = (design: number, under: number, k: string, plain: boolean, over: boolean): number | null => {
+     const { kind, name, light } = GRAFFITI_TABLE[design]!;
++    if (kind === "tag" && over) return contrast(CANS[0]!, under) >= WHITE_OVER ? 0 : null;
+     if (kind === "tag") {
+-      const cans = CANS.flatMap((l, i) => (contrast(l, under) >= CONTRAST ? [i] : []));
++      const cans = cansFor(under);
+       const own = OWN_CAN[name] ?? 0;
+-      return cans.includes(own) && (plain || unit(`${k}:can`) < 0.65) ? own : (cans[Math.floor(unit(`${k}:turn`) * cans.length)] ?? null);
++      return cans.includes(own) && (plain || unit(`${k}:can`) < 0.65) ? own : cans[Math.floor(unit(`${k}:turn`) * cans.length)]!;
+     }
+     if (ONE_COLOUR.has(name) && contrast(light, under) < CONTRAST) return null;
+     return plain || kind !== "throwup" || unit(`${k}:hue`) < 0.4 ? 0 : 1 + Math.floor(unit(`${k}:turn`) * 7);
+@@ -167,11 +188,11 @@ export const newHand = (hebi: readonly Pt[]): Hand => {
+     const word = words.get(wordOf(design)) ?? [];
+     if (nearest(word, at) < WORD_APART || isRepeat(design, s)) return null;
+     const fresh = how.fresh === true;
+-    if (!fresh && !how.on && how.age === undefined && !isLoose({ u, width, bottom, top: bottom + height }, s)) return null;
++    if (!(fresh && BIG.has(kind)) && !how.on && how.age === undefined && !isLoose({ u, width, bottom, top: bottom + height }, s)) return null;
+     const glow = !fresh && !how.on && how.age === undefined && (kind === "tag" || kind === "throwup" || kind === "hebi") && unit(`${k}:glow`) < 0.2 && nearest(glows, at) > GLOW_APART;
+     const years = unit(`${k}:age`);
+     const age = fresh || glow || kind === "buff" ? 0 : (how.age ?? (years < 0.45 ? 0 : years < 0.83 ? 1 : 2));
+-    const hue = colour(design, how.on ? GRAFFITI_TABLE[how.on.design]!.light : s.light, k, fresh);
++    const hue = colour(design, how.on ? GRAFFITI_TABLE[how.on.design]!.light : s.light, k, fresh, how.on !== undefined);
+     if (hue === null) return null;
+     const layer = how.on ? how.on.layer + 1 : 0;
+     const lean = Math.abs(Math.sin(graffitiLean({ design, width, lift: 0, age, hue }))) * (width / 2);
+@@ -184,6 +205,7 @@ export const newHand = (hebi: readonly Pt[]): Hand => {
+     words.set(wordOf(design), [...word, at]);
+     const done = { ...piece, top: bottom + height, design, age, layer };
+     walls.set(wallOf(s), [...(walls.get(wallOf(s)) ?? []), done]);
++    row.push({ at, front: s.front, width, mid: midOf(done, s) });
+     return done;
+   };
+   return { like, apart, paint };
+diff --git a/tools/osm-import/src/graffiti-plan.ts b/tools/osm-import/src/graffiti-plan.ts
+index ad2f45ad4..ca15b6bb0 100644
+--- a/tools/osm-import/src/graffiti-plan.ts
++++ b/tools/osm-import/src/graffiti-plan.ts
+@@ -21,7 +21,7 @@ export const BY_THE_WAY = 25;
+ export const HIDDEN = 0.05;
+ const NAMES = ["akira", "remur", "nana"] as const;
+ /** The murals: over how much of the wall, how much of one may be hidden from the pavement, how high its foot is at most (m), and how far off the way one is still for those on it. */
+-const MURAL = { least: { zuraw: 0.5, karp: 0.28 }, most: 0.96, hidden: 0.1, eyes: 2, copies: 2, foot: 4, way: 65 } as const;
++const MURAL = { least: { zuraw: 0.5, karp: 0.28 }, most: 0.96, hidden: 0.1, eyes: 2, copies: 2, foot: 4, way: 65, near: [-8, 0, 8] } as const;
+ /** The rollers: how many under the eaves and how many on low walls, how far apart, over how much of the wall, how high a roof is one (m). */
+ const ROLLER = { eaves: 7, low: 5, apart: 65, least: 0.4, most: 0.8, high: 4, mural: 25, eyes: 3, hidden: 0.1 } as const;
+ 
+@@ -126,6 +126,8 @@ const paintMurals = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpo
+           const from = { far: [d], turn: [t] };
+           return s.hidden(r, d, t) <= MURAL.hidden && [r.bottom + 0.4, (r.bottom + r.top) / 2, r.top - 0.4].every((y) => s.seen(u - width * 0.42, y, from) > 0 && s.seen(u + width * 0.42, y, from) > 0);
+         }).length;
++        // The one by the way has no post before it for one who comes to look either.
++        if (byWay && MURAL.near.some((t) => s.hidden(r, 10, t) > 0)) return [];
+         const way = byWay ? seenOnWay(s, r, MURAL.hidden, MURAL.way) : 0;
+         return good < MURAL.eyes || (byWay && way === 0) ? [] : [{ s, r, score: good + way + width - Math.abs(u - s.length / 2) * 0.5 - (bottom - s.bottom) * 0.3 }];
+       }));
+diff --git a/tools/osm-import/src/props-decals.ts b/tools/osm-import/src/props-decals.ts
+index c5d9ff2a5..46a5ed8a8 100644
+--- a/tools/osm-import/src/props-decals.ts
++++ b/tools/osm-import/src/props-decals.ts
+@@ -460,6 +460,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
+   const byBuilding = new Map<string, DecalWall[]>();
+   for (const w of walls) byBuilding.set(w.building, [...(byBuilding.get(w.building) ?? []), w]);
+   const spots: DecalSpot[] = [];
++  const allTaken: Rect[][] = []; // PROBA
+   const seen = seenFrom(site.chunks, ctx.raised);
+   const lamps = [...byChunk.values()].flat().filter((i) => LAMPS.has(i.prop));
+   const hidden = hiddenBy([...byChunk.values()].flat(), site.chunks);
+@@ -467,6 +468,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
+     const tags = ctx.buildingTags?.get(list[0]!.osm);
+     // What each wall already carries: its doors (ADR-0058 stage 9), then the plate, the graffiti round them.
+     const taken = list.map((w): Rect[] => doorsOn(w, doors));
++    allTaken.push(...taken); // PROBA
+     const plate = tags ? plateSpot(site, list, tags, ctx) : null;
+     if (plate) {
+       const got = settle(site, plate.w, plate.s, ctx, true, taken[list.indexOf(plate.w)]!);
+@@ -481,6 +483,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
+       for (const zone of zonesOf(w)) {
+         graffitiStretches(w, zone, ctx).map((s) => clearOfTrims(w, s)).forEach((s, i) => {
+           spots.push({
++            osm: w.osm, district: w.district, // PROBA
+             ...s, building, zone, key: `${building}:${k}:${zone}:${i}`, length: w.length, edges,
+             light: zone === "plinth" ? w.light?.band ?? 0.1 : w.light?.wall ?? 0.4,
+             hidden: (r, away, turn) => hidden({ at: pointOn(w, r.u), along, n: { x: w.nx, z: w.nz }, half: r.width / 2, bottom: r.bottom, top: r.top }, ctx.groundY(pointOn(w, r.u)), away, turn),
+@@ -493,7 +496,9 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
+             put: (p) => {
+               // A building over a district's edge: the piece goes by the district it is in.
+               const got = (PAINT[site.chunkAt(pointOn(w, p.u))?.district ?? ""] ?? 0) <= 0 ? "district" : settle(site, w, { kind: "graffiti", ...p }, ctx, zone !== "mural", taken[k]!);
++              if ((globalThis as any).__why && (globalThis as any).__why(p.width)) console.log("WHY", building, k, zone, got, p.u.toFixed(2), p.width, p.bottom.toFixed(2), p.top.toFixed(2), JSON.stringify([taken[k], w.fixtures, w.trims, w.boards])); // PROBA
+               if (typeof got === "string") rejected[`graffiti ${got}`] = (rejected[`graffiti ${got}`] ?? 0) + 1;
++              else if ((globalThis as any).__put) (globalThis as any).__put({ ...got, L: w.length, W: `${building}:${k}`, zone, light: zone === "plinth" ? w.light?.band : w.light?.wall }); // PROBA
+               else put(got);
+               return typeof got !== "string";
+             },
+@@ -502,6 +507,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
+       }
+     });
+   }
++  if ("__graf" in globalThis) (globalThis as any).__graf = { spots, hebi: ctx.hebi ?? [], taken: allTaken }; // PROBA
+   paintCity(spots, ctx.hebi ?? []);
+   for (const s of street) put(s.item);
+   return { per, rejected };

@@ -9,7 +9,7 @@ def run():
 print('bez zmian',run(),flush=True)
 for n,f,a,b in [
  ('bryly osobno','tree-grown.ts','const joined = joinLumps(lumps, fork);','const joined = lumps;'),
- ('karty poza brylami','tree-grown.ts','Math.min(1, 1 / out(by))','1'),
+ ('karty poza brylami','tree-grown.ts','Math.min(1, 0.85 / out(by))','1'),
  ('kolejnosc w kaflu','detail-tiles.ts','...group.trees, ...group.rest, ...group.far','...group.rest, ...group.trees, ...group.far'),
  ('prog 400 m','detail-tiles.ts','FAR_REACH = 170','FAR_REACH = 400'),
  ('karty bez swiatla','tree-plan.ts','FAR_LEAVES',None),

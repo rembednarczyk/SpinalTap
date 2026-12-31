@@ -20,7 +20,7 @@ Dalekie bloki: do 194 trójkątów więcej na drzewo (przy 577–1302 drzewach w
 Pamięć: bliski blok z 197 drzewami ma 3,31 mln wierzchołków zamiast 2,26 mln (ok. 146 zamiast 99 MB), prawie w całości przez zamianę gładkich drzew.
 
 ## Sprawdzone
-Testy drzew, kafli, kliniki, krzewów, mebli ulicy i code-health, typy i lint. Pokrycie sylwetki dalekiej wersji z bliższą 67–79 % (gładka kula zwykle 50–69 %), jasność 86–97 %.
+Testy drzew, kafli, kliniki, krzewów, mebli ulicy i code-health, typy i lint. Pokrycie sylwetki dalekiej wersji z bliższą 68–79 % (gładka kula zwykle 50–69 %), jasność 85–96 %. Bryły korony i pień są jednym kawałkiem z każdej sprawdzonej strony.
 
 ## Niesprawdzone
 Czas klatki na telefonie i na karcie graficznej, skok przy 110 i 170 m w ruchu (płynne przejście to następny punkt P3g-2).
