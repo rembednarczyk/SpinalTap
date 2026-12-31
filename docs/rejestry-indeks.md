@@ -5,11 +5,10 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (4):
+Glitche w naprawie i w PR (3):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -23,8 +22,9 @@ Backlog „Następne”:
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 - 7. [19.12, decyzja użytkownika] Ruch według polskiego prawa drogowego (ADR-0133).
 
-Decyzje z 7 dni do 23.12 (68):
+Decyzje z 7 dni do 23.12 (69):
 - 23.12 · Nowe cieniowanie postaci
+- 22.12 · Mundurek (ADR-0132)
 - 20.12 · Pytanie użytkownika 20.12
 - 20.12 · Kolejka ADR-ów od najbliższych końca (20.12, polecenie użytkownika „pokolejkuj od tych najbardziej skończonych”)
 - 19.12 · ADR-0131 krok 1a w jednym PR z etapem 2 (tryb nocny, 19.12)
@@ -93,7 +93,7 @@ Decyzje z 7 dni do 23.12 (68):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (968: ID · ważność · status · pakiet · tytuł)
+## Glitche (972: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1034,7 +1034,6 @@ Decyzje z 7 dni do 23.12 (68):
 - G-2249 · S3 · częściowo · packages/engine · Zapas miejsc floty aut i kilka nowych postaci w jednej klatce
 - G-2250 · S4 · potwierdzone · packages/engine · Długa spódnica i laska Ume wracają, gdy wstająca jest jeszcze na czworakach
 - G-2251 · S4 · potwierdzone · packages/engine · Ogłuszony po powaleniu leży na plecach z dłońmi wysoko nad ziemią
-- G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
 - G-2254 · S3 · potwierdzone · engine + tools/blender · Mori ma łokieć zgięty w spoczynku o 26°, więc jego ręce są źle ułożone, gdy leży
 - G-2255 · S4 · zgłoszone · engine · Klękająca kobieta z bronią ma but 14 mm w ziemi przy niektórych chwytach broni
 - G-2256 · S4 · zgłoszone · sim + engine · Siedzący, który traci przytomność, leżałby ze stopami 25 cm nad ziemią
@@ -1062,6 +1061,11 @@ Decyzje z 7 dni do 23.12 (68):
 - G-2289 · S4 · zgłoszone · packages/sim (world/police-turn) · Radiowóz przy zawracaniu na końcu Słowikowskiego lekko ociera się o ścianę
 - G-2290 · S3 · zgłoszone · packages/sim (world/police-turn, police… · Radiowóz na wezwaniu stoi bez końca, gdy Seki stoi 2 m od punktu zawracania
 - G-2291 · S3 · zgłoszone · packages/sim (world/police-driver, poli… · Radiowóz wychodzi z ostrego zakrętu przy (294; 122) 3,5 m obok pasa i staje prz…
+- G-2292 · S4 · zgłoszone · packages/engine · Długa spódnica wydyma się w biegu jak balon (Sachiko, Kiku)
+- G-2293 · S4 · zgłoszone · packages/engine · Pojedyncze szarpnięcia dłoni i kolana przy wstawaniu i zatrzymaniu obsady
+- G-2294 · S4 · zgłoszone · packages/engine · Zatrzymanie Seki ze sprintu nie ma testu głowy
+- G-2295 · S4 · zablokowane · packages/sim · Ogrodzenie nad zygzakiem na zboczu wisi nad wykopem
+- G-2296 · S4 · zgłoszone · packages/engine · Planista dronów nie zna kurtyn świateł wzorcowej ulicy pod samym look=full
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1074,7 +1078,7 @@ Decyzje z 7 dni do 23.12 (68):
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 - 7. [19.12, decyzja użytkownika] Ruch według polskiego prawa drogowego (ADR-0133).
 
-## Decyzje (256: data · początek wpisu)
+## Decyzje (259: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -1332,6 +1336,9 @@ Decyzje z 7 dni do 23.12 (68):
 - ? · Mural na klinice
 - ? · Nowa Seki
 - 23.12 · Nowe cieniowanie postaci
+- 22.12 · Mundurek (ADR-0132)
+- ? · Wszczepy na Seki (ADR-0132)
+- ? · Patrole (ADR-0114 N3, G-1752)
 
 ## Topografia (448: ID · miejsce · status)
 

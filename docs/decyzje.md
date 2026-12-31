@@ -895,3 +895,19 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 - **Mural na klinice** nazywa się „Patronka od szwów”; obraz bez zmian, imię Bronka zostaje sprzedawczyni cebularzy (ADR-0140).
 - **Nowa Seki** wchodzi do gry od razu po zgodzie na arkusz, bez czekania na cieniowanie (ADR-0132 E8s).
 - **Nowe cieniowanie postaci** (ADR-0142) rusza teraz, przed resztą kolejki. Zasada z 23.12 zostaje: wchodzi do gry bez osobnego pytania, gdy niezależna ocena da co najmniej 7/10 w każdym punkcie, a stary wygląd zostaje pod przełącznikiem.
+
+**Graffiti (użytkownik, 31.12):** „Zdjąć z 99 i całkowicie przerysować - zrób na internecie research pod cyberpunkowe graffiti i znacząco popraw jakość wszystkich graffiti w mieście”.
+- 99 malunków znika z 35 domów z rejestru zabytków, na pozostałych domach z rejestru też nie powstaną. Nadbudowy 2077 zostają.
+- Wszystkie pozostałe malunki w mieście dostają nowe wzory i nowe rozmieszczenie: etap P3i w ADR-0143, dla wszystkich, bez przełącznika.
+- Trzy napisy od użytkownika (31.12): „Do graffiti dorzuć jeszcze w tym stylu napisy: Remur; Nana; Akira (po japońsku)”. REMUR, NANA i アキラ powstają jako duże napisy i jako tagi, własnymi literami.
+- Z researchu: warstwy w kolejności malowania (at149st.com), litery z kości z bryłą i obwiednią (Berio i in., Expressive 2019), osobny styl gangu i puste miejsca dla oka (Night City, 80.lv), throw-upy, tagi i kana z Tokio (sabukaru.online), szablony, wałek i humor z Polski lat 80. (dzieje.pl).
+
+**Mundurek, wszczepy i rewiry (użytkownik, 31.12):** „Stary mundurek nie, wszczepy i rewiry zgodnie z rekomendacjami”.
+- **Mundurek (ADR-0132):** po wejściu nowej Seki stary mundurek nie zostaje do wyboru; zmienia to decyzję z 22.12. Może wrócić później jako zwykłe ubranie na nowym ciele.
+- **Wszczepy na Seki (ADR-0132):** po montażu wyraźnie zmieniają się oczy i ręce, a wszczepy szkieletu i nerwów zmieniają metal i światło części na karku.
+- **Patrole (ADR-0114 N3, G-1752):** gdy mapa znów zacznie rosnąć, rewiry będą krótsze, a powrót do nich nadal najwyżej 5 minut.
+
+**Nowa Seki, ósma runda (użytkownik, 31.12):** „Tak, zrób ósmą rundę Seki nową metodą. Biust mniejszy”. Runda 7 nieprzyjęta (włosy 5,5, kamizelka 4,5).
+- Włosy od nowa jako jedna bryła z obrysów wzoru, kosmyki na końcu; kamizelka balistyczna jako osobna, gruba bryła z taśmami, kurtka pod nią schowana.
+- Biust mniejszy: miejscowe wysunięcie z ok. 2,5 cm na ok. 1 cm. Zmienia to część decyzji o szóstej rundzie; pośladki, talia i szyja zostają.
+- Po zgodzie na arkusz Seki od razu wchodzi do gry.
