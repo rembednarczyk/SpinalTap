@@ -6,7 +6,7 @@ import type { ArmSpot, BodyRoom } from "./body-room";
 import type { CharacterRig } from "./character-rig";
 import { type FullBody, fullBodyOf, shoulderJoint, trunkTurns } from "./clips/full-body";
 import { aside, backShown, fullLeg } from "./clips/full-pose";
-import { fullClears } from "./clips/full-share";
+import { fullClears, holdShoulders } from "./clips/full-share";
 import { gaitFull } from "./clips/gait-uppers";
 import { legWeights, poseLeg, runOf, sampleLegs } from "./clips/leg-pose";
 import { rotationOf } from "./clips/pose-lay";
@@ -33,6 +33,8 @@ import type { DentArm, UpperFit } from "./upper-rig";
 
 /** The hand's least room to the body itself over the whole gait (m): bare thighs are not brushed; a man's with every bone of the clip, whose trousers stand off the thigh and give way no more than the legs leave room. */
 const [GAP, TROUSERS] = [0.008, 0.022];
+/** A woman running with a pack has her arms so much further out (radians): forward, the sleeves came into the straps. A man's straps are clear of his. */
+const STRAPS = 0.15;
 /** The arms are held in by no more than the first and out by no more than the second (radians). */
 const [LEAST, MOST, STEP] = [-0.12, 0.45, 0.01];
 /**
@@ -229,10 +231,14 @@ export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skir
   const middle = skeletons[0] ? middleOf(skeletons[0]) : ([0, 0] as const);
   const over = { skin: bare.skin, middle, size, hips: (rig.hips ?? rig.legL.position.y) * size, toModel: (q: Vector3, out: Vector3) => retarget.toModel(q, out) };
   wearSkirtLegs(rig, skirt ?? null);
+  const wears = (id: string): boolean => look.accessories.some((a) => a.id === id);
+  const straps = fullClears(rig) && wears("bag");
+  holdShoulders(rig, straps);
+  const out = outOf(rig, body, 0, fullClears(rig) ? { gap: retarget.masculine ? TROUSERS : GAP, masculine: retarget.masculine } : undefined);
   rig.upper = {
     ...body,
-    cane: look.accessories.some((a) => a.id === "cane"),
-    out: outOf(rig, body, 0, fullClears(rig) ? { gap: retarget.masculine ? TROUSERS : GAP, masculine: retarget.masculine } : undefined),
+    cane: wears("cane"),
+    out: straps ? { walk: out.walk, run: out.run + (retarget.masculine ? 0 : STRAPS) } : out,
     cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, { ...over, top: topOf(meshes, shells) }) : null, fore: bare.fore, hand: PALM.thick },
   };
 };

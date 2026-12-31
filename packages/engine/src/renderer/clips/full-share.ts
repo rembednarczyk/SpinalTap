@@ -17,7 +17,13 @@ export const fullShare = (rig: CharacterRig): number => Math.max(0, levels.get(r
 export const fullClears = (rig: CharacterRig): boolean => others.has(rig);
 export const keepClear = (rig: CharacterRig): void => void others.add(rig);
 
+/** The straps of a pack hold her shoulders: they go with the chest, whatever the clip has of their own. Carried a hand's breadth ahead, the sleeve went 8 mm into the strap (G-2149). */
+const strapped = new WeakSet<CharacterRig>();
+export const shouldersHeld = (rig: CharacterRig): boolean => strapped.has(rig);
+export const holdShoulders = (rig: CharacterRig, held: boolean): void => void (held ? strapped.add(rig) : strapped.delete(rig));
+
 export const forgetFull = (rig: CharacterRig): void => {
   levels.delete(rig);
   others.delete(rig);
+  strapped.delete(rig);
 };

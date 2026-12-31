@@ -1,7 +1,7 @@
 import { Quaternion } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { BONE, type FullAt, type FullTurns, fullTurns } from "./full-clip";
-import { fullShare } from "./full-share";
+import { fullShare, shouldersHeld } from "./full-share";
 
 /*
  * What a clip has beside the rig's own joints (G-2252): the pelvis, the back, the neck, the shoulders, the feet and the toes,
@@ -100,7 +100,7 @@ export const layClavicle = (rig: CharacterRig, side: 0 | 1, f: FullTurns | null,
   if (!rig.full || w <= 0) return;
   const s = stateOf(rig);
   const q = f && f.turns[side ? BONE.clavicleR : BONE.clavicleL]!;
-  lay(s, CLAVICLE + side, q && (chest ? chest.multiply(q) : q), w, f?.share ?? 0);
+  lay(s, CLAVICLE + side, q && (chest ? chest.multiply(q) : q), w, shouldersHeld(rig) ? 0 : (f?.share ?? 0));
   s.holds[side] = s.holds[side] * (1 - w) + w * (f?.holds[side] ?? 0);
 };
 

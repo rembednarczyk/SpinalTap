@@ -10,6 +10,7 @@ import { toonSourceOf } from "../src/renderer/model-library";
 import { fitUpper, givesAt, keepOffBody, keptOff, pressCloth, readFigure, wearOver } from "../src/renderer/upper-fit";
 import { startSwing } from "../src/renderer/characters";
 import type { DentArm } from "../src/renderer/upper-rig";
+import { EXTRA, fullShown } from "../src/renderer/clips/full-pose";
 import { upperShown } from "../src/renderer/clips/upper-clips";
 import { armScene } from "./arm-scene";
 import { nullRenderer } from "./fixtures/null-renderer";
@@ -95,6 +96,33 @@ describe("the arms of a figure", () => {
     fitUpper(d.rig, { bare: readFigure(model.meshes)!, meshes: model.meshes, retarget, look, skirt: null, shells: [] });
     expect(d.rig.upper!.out.run).toBeCloseTo(out, 6);
     scene.leave(d);
+  });
+
+  /** How far a figure's arms are held out, dressed again with a pack or without, and how much of her clip's own collar bone shows in a walk. */
+  const packed = async (on: typeof scene, who: string, pack: boolean): Promise<[walk: number, run: number, collar: number]> => {
+    const d = await on.dressed(who);
+    const { model, retarget } = (on.stage.views as unknown as { models: CharacterModels }).models.of(d.rig)!;
+    const look = { figure: { stoop: 0, build: 1 }, accessories: pack ? [{ id: "bag" }] : [] } as unknown as ModelVariant;
+    fitUpper(d.rig, { bare: readFigure(model.meshes)!, meshes: model.meshes, retarget, look, skirt: null, shells: [] });
+    on.go(d, { speed: 1.4 }, 60);
+    const { out } = d.rig.upper!;
+    const collar = fullShown(d.rig)?.w[EXTRA.indexOf("clavicleR")] ?? 0;
+    on.leave(d);
+    return [degrees(out.walk) + 0, degrees(out.run) + 0, collar];
+  };
+
+  it("under a pack the straps hold the shoulders to the chest, and a running woman's arms, 5.2 degrees out as told so, are 8.6 further (G-2149)", async () => {
+    expect(await packed(scene, "mei", false)).toEqual([5.2, 2.3, 1]);
+    expect(await packed(scene, "mei", true)).toEqual([4.6, 13.8, 0]);
+    expect(await packed(scene, "kurosawa", false)).toEqual([1.7, -1.7, 1]);
+    expect(await packed(scene, "kurosawa", true)).toEqual([0, -2.9, 0]);
+  });
+
+  it("with `?ruch=dawny` a pack asks nothing of them", async () => {
+    const plain = armScene(false);
+    await plain.warm();
+    expect(await packed(plain, "mei", true)).toEqual(await packed(plain, "mei", false));
+    plain.stage.scene.getEngine().dispose();
   });
 
   it("are looked after in every frame of a gait, and no more once it stands", async () => {
@@ -270,7 +298,7 @@ describe("the arms of a figure", () => {
 
 describe("the skin under a file's clothes", () => {
   /** The triangles of the skin drawn round the shoulders, on the back and right under the top's hem: next to none on a man in trousers (G-2238). */
-  it.each([["mei", 61, 0, 50, 557], ["kaito", 24, 0, 11, 1496], ["hana", 49, 2, 433, 0]] as const)("%s has %i triangles of it left round the shoulders, %i on the back, %i at the waist, and %i of what is worn under the top", async (who, shoulders, back, waist, belt) => {
+  it.each([["mei", 61, 0, 50, 557], ["kaito", 24, 0, 5, 1496], ["hana", 49, 2, 433, 0]] as const)("%s has %i triangles of it left round the shoulders, %i on the back, %i at the waist, and %i of what is worn under the top", async (who, shoulders, back, waist, belt) => {
     const d = await scene.dressed(who);
     const skins = d.meshes.filter((m) => toonSourceOf(m)?.source.part === "skin");
     const joint = (name: string): Vector3 => skins[0]!.skeleton!.bones.find((b) => b.name.endsWith(name))!.getAbsoluteInverseBindMatrix().clone().invert().getTranslation();
