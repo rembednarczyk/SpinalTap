@@ -235,6 +235,96 @@
       "testy": [
         "packages/sim/test/van-table.test.ts"
       ]
+    },
+    {
+      "nazwa": "dostawa bez linii: warunek zawsze prawdziwy",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "r.use !== \"deliveries\"",
+      "zamiana": "true",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/osm-import/test/traffic-layer.test.ts"
+      ]
+    },
+    {
+      "nazwa": "linia także dla aut",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "if (r.use !== \"deliveries\") return [p];",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/osm-import/test/traffic-layer.test.ts"
+      ]
+    },
+    {
+      "nazwa": "długość trasy dostawy: warunek odwrócony",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "w.to - w.from >= MIN_ROUTE",
+      "zamiana": "w.to - w.from < MIN_ROUTE",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ]
+    },
+    {
+      "nazwa": "długość trasy dostawy: równa odpada",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "w.to - w.from >= MIN_ROUTE",
+      "zamiana": "w.to - w.from > MIN_ROUTE",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ]
+    },
+    {
+      "nazwa": "długość trasy dostawy ×0,5",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "w.to - w.from >= MIN_ROUTE",
+      "zamiana": "w.to - w.from >= MIN_ROUTE / 2",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ]
+    },
+    {
+      "nazwa": "długość trasy dostawy ×3",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "w.to - w.from >= MIN_ROUTE",
+      "zamiana": "w.to - w.from >= MIN_ROUTE * 3",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ślepe końce pierwszej ulicy dla wszystkich",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "deadEndsOf(c, k)).map(onTheMap)));",
+      "zamiana": "deadEndsOf(c, 0)).map(onTheMap)));",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/osm-import/test/traffic-layer.test.ts"
+      ]
+    },
+    {
+      "nazwa": "tabela dla wszystkich tras",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "(route.use === \"deliveries\" ? [route] : [])",
+      "zamiana": "[route]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
+    },
+    {
+      "nazwa": "tabela bez ulic",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "(route.use === \"deliveries\" ? [route] : [])",
+      "zamiana": "[]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
     }
   ]
 }

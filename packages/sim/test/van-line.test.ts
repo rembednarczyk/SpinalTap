@@ -229,5 +229,9 @@ describe("the vans' routes of a street with a place too narrow (G-2224)", () => 
     expect(routes(108, wall(60)).map((r) => r.id)).toEqual(["Wąska#1:d"]);
     expect(routes(110, wall(60)).map((r) => r.id)).toEqual(["Wąska#1:d/0", "Wąska#1:d/1"]);
     expect(routes(60, wall(30))).toEqual([]);
+    // Exactly as long as a route is: one.
+    const line = (to: number) => vanRoutes(street(100), [{ from: 0, to, points: [[0, 0], [0, to]] }]);
+    expect(line(45)).toHaveLength(1);
+    expect(line(44.9)).toEqual([]);
   });
 });
