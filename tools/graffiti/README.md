@@ -7,3 +7,5 @@
 - Numer wzoru w kaflach mapy to jego kolejność w `SPIS`: nowy wzór tylko na koniec.
 
 Wszystko jest narysowane w tym katalogu od zera (praca własna projektu), bez cudzych prac, zdjęć i fontów.
+
+Napisy stoją też przy miejscach pamięci i kultu (Podzamcze, teren getta), więc żaden nie mówi, że czegoś albo kogoś nie ma, nie było albo ma zniknąć, także w żarcie (wzór z „TU NIC NIE BYŁO” kurator zatrzymał w PR #2246).

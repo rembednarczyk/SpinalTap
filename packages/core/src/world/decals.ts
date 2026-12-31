@@ -44,7 +44,7 @@ export const GRAFFITI_TABLE: readonly GraffitiDesign[] = [
   { name: "mgla", kind: "throwup", aspect: 2.0426, from: 2.2, to: 3.6, light: 0.35 },
   { name: "neko", kind: "throwup", aspect: 1.3061, from: 1.6, to: 2.6, light: 0.45 },
   { name: "gzyms", kind: "roller", aspect: 2.8194, from: 4.5, to: 11.5, light: 0.87 },
-  { name: "jutro", kind: "roller", aspect: 5.0196, from: 5.0, to: 12.0, light: 0.4 },
+  { name: "jutro", kind: "roller", aspect: 4.4912, from: 5.0, to: 12.0, light: 0.4 },
   { name: "tag-remur", kind: "tag", aspect: 2.0, from: 1.3, to: 2.0, light: 0.4 },
   { name: "tag-nana", kind: "tag", aspect: 1.901, from: 1.2, to: 1.8, light: 0.33 },
   { name: "tag-akira", kind: "tag", aspect: 1.3913, from: 1.1, to: 1.6, light: 0.84 },

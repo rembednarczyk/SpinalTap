@@ -75,7 +75,7 @@ def kod_kreskowy():
         x += w + float(los.choice([1.7, 1.7, 3.0]))
     kr.append(wielokat([(-10.8, 100), (-9.2, 100), (-9.6, 118), (-10.4, 118)]))
     k = unary_union(kr)
-    a, b = _pod(k, "2077 07 31", 122, -23, 15, odst=16), _pod(k, "TOWAR BEZ ZWROTU", 126, -46, 14)
+    a, b = _pod(k, "2077 07 31", 122, -23, 15, odst=16), _pod(k, "LUBLIN W PROMOCJI", 126, -46, 14)
     pl = plotno([k, a, b], 416, (12, 14, 12, 12), 54)
     wsz = unary_union([k, a, b])
     odbij(pl, [(wsz, "#f2eee2")], _karta(wsz, 6))
@@ -217,7 +217,7 @@ def vlepki():
     b_, t_, l_, o_, p_ = oko_przeslona()
     rys(T, m, [(wys(q, 0, 0, 0.36), k) for q, k in ((unary_union([b_, p_]).buffer(3), "#b6ff2e"), (b_, "#fdf7e6"), (t_.intersection(b_), "#7b4bff"), (unary_union([l_, o_]), TUSZ))])
     T, m = karta(56, -52, 66, 22, 4, "#2ee6c8")
-    rys(T, m, [(_pod(None, "MOKRO ALE NASZE", 58, -5, 10, mosty=False), TUSZ)])
+    rys(T, m, [(_pod(None, "MOKRO ALE MIŁO", 58, -5, 10, mosty=False), TUSZ)])
     T, m = karta(-16, -60, 40, 22, -12, "#fdf7e6")
     rys(T, m, [(unary_union([lin([(-14, 0), (10, 0)], 5, "ostre"), wielokat([(6, -9), (18, 0), (6, 9)])]), "#ff8a1f")])
     calosc = (pl.a > 0.95).astype(np.float32)
@@ -274,14 +274,14 @@ def zamalowane_puste():
 
 
 def zamalowane_bylo():
-    """Zarządca zamalował PYK i odbił TU NIC NIE BYŁO; napis widać dalej."""
+    """Zarządca zamalował PYK i odbił ŚWIEŻO MALOWANE; napis widać dalej."""
     from wrzuty import pyk
 
     pl = Plotno(560, 448, 75, (-112, -90, 112, 90))
     _duch(pl, pyk, 34, 14, 0.98, 0.95)
     for i, ((x0, y0), (x1, y1)) in enumerate([((-104, -58), (64, 2)), ((-88, -8), (100, 66))]):
         plachta(pl, pl.maska(drzaca(wielokat([(x0, y0), (x1, y0), (x1, y1), (x0, y1)]), 2.2, 34, 76 + i)) * 0.84, ("#7f94a0", "#8fa3ab")[i], 18)
-    odbij(pl, [(prz(_pod(None, "TU NIC", 92, 0, 24), -30, -18), "#fbf3df"), (prz(_pod(None, "NIE BYŁO", 118, 0, 24), -16, -48), "#fbf3df")])
+    odbij(pl, [(prz(_pod(None, "ŚWIEŻO", 98, 0, 24), -30, -18), "#fbf3df"), (prz(_pod(None, "MALOWANE", 126, 0, 24), -16, -48), "#fbf3df")])
     return pl
 
 

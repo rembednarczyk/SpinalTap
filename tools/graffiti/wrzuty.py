@@ -157,8 +157,8 @@ def gzyms():
 
 
 def jutro():
-    """JUTRO ODWOŁANE: żart wałkiem, czerń na resztce kremowej farby."""
-    return walek("JUTRO ODWOŁANE", 1024, 27, "#17141c", w=15, przerwa=9, wys=1.25, tlo="#d9c89a", zaciek=30)
+    """JUTRO OD NOWA: żart wałkiem, czerń na resztce kremowej farby."""
+    return walek("JUTRO OD NOWA", 1024, 27, "#17141c", w=15, przerwa=9, wys=1.25, tlo="#d9c89a", zaciek=30)
 
 
 WZORY = {"kleks": kleks, "bzik": bzik, "pyk": pyk, "mgla": mgla, "neko": neko, "gzyms": gzyms, "jutro": jutro}
