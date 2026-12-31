@@ -1,0 +1,11 @@
+{
+  "opis": "G-2277, G-2278, G-2279: mutacje równoważne przy schodach na zboczach i podłączenia, których nie widzi --auto-linie",
+  "testy": ["packages/sim/test/step-landings.test.ts", "packages/sim/test/step-bands.test.ts", "packages/engine/test/steps-run.test.ts", "packages/engine/test/terrain-fine.test.ts", "tools/osm-import/test/props-steps.test.ts", "tools/osm-import/test/labels.test.ts"],
+  "mutacje": [
+    { "nazwa": "gęstsze czytanie pasa schodów (równoważna: tylko gęstość)", "plik": "tools/osm-import/src/props-steps.ts", "tekst": "const LANE_STEP = 0.25;", "zamiana": "const LANE_STEP = 0.125;", "oczekiwanie": "przechodzi" },
+    { "nazwa": "siatka bez linii załamań (równoważna: breakCells daje pusty zbiór)", "plik": "packages/sim/src/content/lublin/step-bands.ts", "tekst": "const broken = g.breaks ? breakCells(g) : undefined;", "zamiana": "const broken = breakCells(g);", "oczekiwanie": "przechodzi" },
+    { "nazwa": "bieg opada do biegu za końcem", "plik": "packages/sim/src/content/lublin/step-bands.ts", "tekst": "if (d <= FLAT || (t >= 0 && t <= len)) under", "zamiana": "under", "oczekiwanie": "pada" },
+    { "nazwa": "drobne komórki siatki 1,25 m pod kluczem 2,5 m", "plik": "packages/engine/src/renderer/mapcity/terrain-fine.ts", "tekst": "Math.floor((g.originX + col * g.cell) / cell + 1e-6)", "zamiana": "Math.round(g.originX / cell) + col", "oczekiwanie": "pada" },
+    { "nazwa": "odcinek krótszy od podestów nie jest podestem", "plik": "packages/sim/src/content/lublin/step-landings.ts", "tekst": "[at[i], at[i + 1]] = [y, y];", "zamiana": "void y;", "oczekiwanie": "pada" }
+  ]
+}

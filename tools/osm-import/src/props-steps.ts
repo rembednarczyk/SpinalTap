@@ -24,13 +24,35 @@ export const offStepsFits = (site: Site, q: Pt, reach: number): boolean => {
   return (s === "walk" || s === "green") && !stepsWithin(site, q, reach);
 };
 
-/** The free-standing lamps, which never stand on a flight of steps (G-203): one stepped aside onto one goes, as one with no room. */
+/** How far past a flight's ends its lane goes on (m): over a landing between two flights, for whoever walks straight on. */
+export const LANE_PAST = 2.5;
+/** Half a lamp's foot (m): its side keeps off the lane too. */
+const LAMP_FOOT = 0.3;
+/** A lane is read back to its flight every this (m): less than a flight is long. */
+const LANE_STEP = 0.25;
+
+/**
+ * Is `q` in the lane of a flight of steps: on it, or by its run straight on past an end of it, as
+ * wide as the flight (G-2279: a lamp on a landing of the castle's stairs, 1.2 m in from their edge,
+ * stopped whoever walked straight up)?
+ */
+export const inStepsLane = (site: Site, q: Pt): boolean => {
+  if (stepsWithin(site, q, LAMP_FOOT)) return true;
+  return site.stepRunsNear(q, LANE_PAST).some(({ ux, uz }) => {
+    for (let s = LANE_STEP; s <= LANE_PAST + 1e-9; s += LANE_STEP)
+      for (const d of [s, -s]) for (const v of [-LAMP_FOOT, 0, LAMP_FOOT]) if (site.onSteps({ x: q.x + ux * d - uz * v, z: q.z + uz * d + ux * v })) return true;
+    return false;
+  });
+};
+
+/** The free-standing lamps, which never stand in the lane of a flight of steps (G-203, G-2279): one with no room beside it goes. */
 const LAMP_ON_STEPS: ReadonlySet<StreetPropKind> = new Set(["lamp-road", "lamp-modern-pole", "lamp-pastoral", "lamp-candelabra", "lamp-park"]);
 
 /**
  * The steps' rule for a piece of `prop` placed from a point on `surface`: the ground it may stand on,
  * whether a spot is bad for it (it goes rather than stand there) and whether its own point is (it looks
- * round for another, as one clashing would). A lamp keeps to its own surface and never stands on a flight;
+ * round for another, as one clashing would). A lamp keeps to its own surface, or steps out of a flight's lane onto
+ * the paving or the green beside it, and never stands in one;
  * a piece that keeps off the steps may step aside onto the paving or the green beside them, never within
  * its reach of a flight; any other keeps to its own surface.
  */
@@ -42,6 +64,10 @@ export const stepsRule = (site: Site, prop: StreetPropKind, surface: ReturnType<
     const leaves = stepsWithin(site, from, reach);
     return { ground: (q: Pt) => (leaves ? offStepsFits(site, q, reach) : own(q) && !stepsWithin(site, q, reach)), bad: (q: Pt) => stepsWithin(site, q, reach), move: (_: Pt) => leaves };
   }
-  if (LAMP_ON_STEPS.has(prop)) return { ground: own, bad: (q: Pt) => site.onSteps(q), move: (_: Pt) => false };
+  if (LAMP_ON_STEPS.has(prop)) {
+    const leaves = inStepsLane(site, from);
+    const beside = (q: Pt) => (site.surfaceAt(q) === "walk" || site.surfaceAt(q) === "green") && !inStepsLane(site, q);
+    return { ground: (q: Pt) => (leaves ? beside(q) : own(q)), bad: (q: Pt) => inStepsLane(site, q), move: (_: Pt) => leaves };
+  }
   return { ground: own, bad: (_: Pt) => false, move: (_: Pt) => false };
 };

@@ -57,19 +57,9 @@ export const overAt = (path: LanePath, s: number, clear: typeof clearOfMap = cle
   return 0;
 };
 
-/** `outlineClear` by the map of each half metre of a way, `over` it and with its room, read once: standing behind one in its way a unit asked for all of them each step. */
-const outlines = new WeakMap<LanePath, Map<string, boolean>>();
-
-/** Does the car, kept `over` m aside of its way from `along` on for `ahead` m, go by what the map has there with `room` m beside it? */
-export const overIsClear = (path: LanePath, along: number, ahead: number, over: number, room: number = TOUCH): boolean => {
-  let read = outlines.get(path);
-  if (!read) outlines.set(path, (read = new Map()));
-  for (let s = Math.floor(along * 2) / 2; s <= Math.min(path.length, along + ahead); s += 0.5) {
-    const key = `${s} ${over.toFixed(2)} ${room}`;
-    let clear = read.get(key);
-    if (clear === undefined) read.set(key, (clear = outlineClear(path, s, over, room, clearOfMap)));
-    if (!clear) return false;
-  }
+/** Does the car, kept `over` m aside of its way from `along` on for `ahead` m, go by what the map has there without touching it? */
+export const overIsClear = (path: LanePath, along: number, ahead: number, over: number, clear: typeof clearOfMap = clearOfMap): boolean => {
+  for (let s = along; s <= Math.min(path.length, along + ahead); s += 0.5) if (!outlineClear(path, s, over, TOUCH, clear)) return false;
   return true;
 };
 
