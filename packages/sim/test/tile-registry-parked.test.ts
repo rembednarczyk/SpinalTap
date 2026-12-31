@@ -228,14 +228,16 @@ describe("the parked cars of a chunk alone (ADR-0115 B3c6d1e step 2, the curator
     expect(Math.max(...past)).toBeLessThanOrEqual(REACH);
   });
 
-  it("lays every chunk's cars as the whole city does in the table's order, backwards and interleaved, each order in a graph of its own", async () => {
-    const interleaved = ids.map((_, i) => ids[(i * 7) % ids.length]!);
-    expect(new Set(interleaved).size).toBe(ids.length);
-    for (const order of [ids, [...ids].reverse(), interleaved]) {
-      vi.resetModules();
-      const pc = (await import("../src/content/parked-cars")) as typeof ParkedCars;
-      for (const id of order) expect(text(pc.parkedCarsOf(id)), id).toBe(CITY_CARS().get(id));
-    }
+  // An order a test: the three in one took 15 s of 20 on a slow runner (G-2304).
+  it.each([
+    ["in the table's order", ids],
+    ["backwards", [...ids].reverse()],
+    ["interleaved", ids.map((_, i) => ids[(i * 7) % ids.length]!)],
+  ] as const)("lays every chunk's cars as the whole city does %s, in a graph of its own", async (_, order) => {
+    expect(new Set(order).size).toBe(ids.length);
+    vi.resetModules();
+    const pc = (await import("../src/content/parked-cars")) as typeof ParkedCars;
+    for (const id of order) expect(text(pc.parkedCarsOf(id)), id).toBe(CITY_CARS().get(id));
   });
 
   // The curator's Z11c (B3c6d1e step 3): a lot's cars, in a graph of their own, read the content of the chunks touching the

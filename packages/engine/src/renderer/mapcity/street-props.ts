@@ -233,7 +233,8 @@ export class StreetProps {
       if (block.band === "near" && !block.baked) waiting += 1;
       const detailed = isDetailed(block);
       block.near?.setEnabled(detailed);
-      if (detailed) block.lod?.show(eye);
+      // In play the tiles fade into their levels; in a game stepped by hand and behind the loading screen they are there.
+      if (detailed) block.lod?.show(eye, pace === "play" ? frame / 1000 : 0);
       // The far mesh stands in for a near block until its detail is baked.
       block.far?.setEnabled(block.band === "far" || (block.band === "near" && !block.baked));
     }
