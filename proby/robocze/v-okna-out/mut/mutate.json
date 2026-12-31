@@ -1,0 +1,453 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-okna-out/v-okna-mut.json",
+ "ref": "HEAD",
+ "sha": "1b2941a1bbb7d8a042f1fe0ee0759aab43fb94a2",
+ "baseline": {
+  "files": 6,
+  "tests": 97,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "brama: szkło jak w oknie",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 97,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/city-rooms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-rooms.test.ts > rooms behind the windows (ADR-0143) draw the wall's edge round every opening, and lay the gate and a pulled shutter back into the wall: AssertionError: expected 0.0700876 to be greater than 0.177009"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 116,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "258791c6326b2e06"
+  },
+  {
+   "name": "brama: szprosy na przejściu",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 97,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 55,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "8fe5b4652c02dce9"
+  },
+  {
+   "name": "brama: lampa w przejściu",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 97,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "8ed55dc6a8a27219"
+  },
+  {
+   "name": "brama: próg losu wyżej",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 97,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 37,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "c8d56904937f13dd"
+  },
+  {
+   "name": "kościół: okno nad parterem",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 97,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 44,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "b688d230e9c47984"
+  },
+  {
+   "name": "kościół: przygaszenie domów",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 86,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/dusk-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dusk-look.test.ts > the homes and the shop fronts leaves a church's windows alone: neither fewer nor behind curtains nor with a failing lamp: AssertionError: expected [ 0.9992594525815842, …(3) ] to deeply equal [ 1, 0.72, 0.42, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "dea95f2ac7857a6e"
+  },
+  {
+   "name": "daleko: maska średniej ×2",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 66,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade-pane-cost.test.ts > the ways out leave the picture as it is, near, in the haze and from afar, by night and by day: AssertionError: today 1 77 1 241 0.07 0.09: expected [ 0.37259344126562505, …(4) ] to deeply equal [ 0.37259344126562505, …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "a5bc32bdea206323"
+  },
+  {
+   "name": "ciepłe domy: różowy zostaje",
+   "file": "packages/engine/src/npr/shop-fronts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 97,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/clinic-portal-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-portal-look.test.ts > the light of a shop window by night is one from its one edge to the other on every wall of the fourteen houses, as the light in the air has it, and pink in two of the Siec's windows alone: AssertionError: w67499278 0: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "fc2d5e922b90a554"
+  },
+  {
+   "name": "światła domów: inny kosz ziarna",
+   "file": "packages/engine/src/npr/lit-homes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 97,
+    "unfinished": 19,
+    "failedFiles": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-street-windows.test.ts > more lit homes on the fourteen houses are lit where the roll says and where they were, on every window of the fourteen by full night: AssertionError: w67499295 1 1: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "418e42380f9087ee"
+  },
+  {
+   "name": "witryna: maska szyby za wysoko",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 97,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 35,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "301c94e0ceb10ed2"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikacja okien",
+  "mutacje": [
+   {
+    "nazwa": "brama: szkło jak w oknie",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "church + gate > 0.5 ? dark",
+    "zamiana": "church > 0.5 ? dark",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/city-rooms.test.ts",
+     "packages/engine/test/dusk-look.test.ts"
+    ]
+   },
+   {
+    "nazwa": "brama: szprosy na przejściu",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "  if (gate < 0.5) col = mix(col, kept",
+    "zamiana": "  col = mix(col, kept",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/city-rooms.test.ts",
+     "packages/engine/test/dusk-look.test.ts"
+    ]
+   },
+   {
+    "nazwa": "brama: lampa w przejściu",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "if (lamped && gate < 0.5)",
+    "zamiana": "if (lamped)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/city-rooms.test.ts",
+     "packages/engine/test/dusk-look.test.ts"
+    ]
+   },
+   {
+    "nazwa": "brama: próg losu wyżej",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "gate = step(0.35, hash",
+    "zamiana": "gate = step(0.7, hash",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/city-rooms.test.ts",
+     "packages/engine/test/dusk-look.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kościół: okno nad parterem",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "  if (church > 0.5 && q.y > ground) return vec4(0.0);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/city-rooms.test.ts",
+     "packages/engine/test/dusk-look.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kościół: przygaszenie domów",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "    if (church < 0.5) litCol *= homeDim",
+    "zamiana": "    litCol *= homeDim",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/city-rooms.test.ts",
+     "packages/engine/test/dusk-look.test.ts"
+    ]
+   },
+   {
+    "nazwa": "daleko: maska średniej ×2",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "return vec4(avg, 0.3);",
+    "zamiana": "return vec4(avg, 0.6);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/city-rooms.test.ts",
+     "packages/engine/test/dusk-look.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ciepłe domy: różowy zostaje",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "  if (h > ${f(DEEP)} && (${warmHere})) h = 0.0;`;",
+    "zamiana": "`;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/city-rooms.test.ts",
+     "packages/engine/test/dusk-look.test.ts"
+    ]
+   },
+   {
+    "nazwa": "światła domów: inny kosz ziarna",
+    "plik": "packages/engine/src/npr/lit-homes.ts",
+    "tekst": "float bin = floor(seed * 256.0);",
+    "zamiana": "float bin = floor(seed * 256.0) + 1.0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/city-rooms.test.ts",
+     "packages/engine/test/dusk-look.test.ts"
+    ]
+   },
+   {
+    "nazwa": "witryna: maska szyby za wysoko",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "step(q.y, top);\n    if (vit",
+    "zamiana": "step(q.y, top + 0.3);\n    if (vit",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/city-rooms.test.ts",
+     "packages/engine/test/dusk-look.test.ts"
+    ]
+   }
+  ]
+ }
+}

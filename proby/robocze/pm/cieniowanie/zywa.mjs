@@ -3,7 +3,11 @@ import { createServer } from "node:http"; import { mkdirSync, writeFileSync } fr
 const R = "/home/user/SpinalTap/.claude/worktrees/cien2";
 const { openGame, setHour } = await import(R + "/tools/zdjecia/src/game.ts"); const { swapTexts, setAsleep } = await import(R + "/tools/zdjecia/src/podmiana.ts"); const { openTextReader, readSources } = await import(R + "/tools/zdjecia/src/teksty.ts");
 let g = null, key = "", hour = null, reader = null, texts = null;
-const czytaj = async () => { reader ??= await openTextReader(R); return reader.read(readSources(R)); };
+const { createServer: vite } = await import(R + "/node_modules/vite/dist/node/index.js");
+const czytaj = async () => { reader ??= await vite({ root: R, configFile: false, logLevel: "error", appType: "custom", server: { middlewareMode: true, hmr: false, watch: null, ws: false }, optimizeDeps: { noDiscovery: true } });
+  reader.moduleGraph.invalidateAll(); await reader.ssrLoadModule("/tools/osm-import/src/tiles-install.ts");
+  const T = await reader.ssrLoadModule("/packages/engine/src/npr/toon-shader.ts"), D = await reader.ssrLoadModule("/packages/engine/src/npr/cloth-dent.ts");
+  return new Map([["TOON_VERTEX", T.TOON_VERTEX], ["TOON_FRAGMENT", D.dentedFragment(T.TOON_FRAGMENT)]]); };
 const scena = (page, z) => page.evaluate(async (z) => {
   let w; const s = window.__seki, kl = () => new Promise((r) => requestAnimationFrame(() => r()));
   const { seki } = z; const last = window.__stand, far = !last || Math.hypot(last.x - seki.x, last.z - seki.z) > 60;

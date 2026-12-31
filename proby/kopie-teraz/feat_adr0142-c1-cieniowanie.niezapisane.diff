@@ -1,3 +1,26 @@
+diff --git a/packages/engine/src/npr/cloth-dent.ts b/packages/engine/src/npr/cloth-dent.ts
+index aa0d737df..484b9468c 100644
+--- a/packages/engine/src/npr/cloth-dent.ts
++++ b/packages/engine/src/npr/cloth-dent.ts
+@@ -124,6 +124,7 @@ ${LAST}`;
+ 
+ const RIM = "* rimStrength *";
+ const NIGHT_RIM = "duskRim(color, rimTint.rgb, dot(n, v), dist)";
++const SHEET_RIM = "* sheetEdge *";
+ /** The last shader dented and what came of it: one text for the hundreds of materials that hold it, not a copy each (G-2042). */
+ let dented: { readonly source: string; readonly out: string } | null = null;
+ 
+@@ -139,7 +140,9 @@ const dent = (source: string): string => {
+     .replace("precision highp float;", `precision highp float;${VARYING}`)
+     .replace(RIM, `* rimStrength * dentEdge() *`)
+     // The rim painted at night too, and none at all on what has none by day.
+-    .replace(NIGHT_RIM, `mix(color, ${NIGHT_RIM}, dentEdge() * step(0.001, rimStrength))`)
++    .replaceAll(NIGHT_RIM, `mix(color, ${NIGHT_RIM}, dentEdge() * step(0.001, rimStrength))`)
++    // And the light from behind of the sheet shading (ADR-0142).
++    .replace(SHEET_RIM, `${SHEET_RIM} dentEdge() *`)
+     .replace("void main(void) {", `float dentEdge() {\n#ifdef DENTED\n  return 1.0 - max(${f(EDGE_LESS)} * vDent.x, ${f(TURNED_LESS)} * vDent.y);\n#else\n  return 1.0;\n#endif\n}\nvoid main(void) {`);
+ };
+ 
 diff --git a/packages/engine/src/npr/figure-neon.ts b/packages/engine/src/npr/figure-neon.ts
 index d5bb8d9b6..e05d2ffed 100644
 --- a/packages/engine/src/npr/figure-neon.ts
@@ -32,6 +55,27 @@ index d5bb8d9b6..e05d2ffed 100644
  #ifdef FIGURE_NEON_CROWD
    whole *= ${f(L.rim.side)};
  #else
+diff --git a/packages/engine/src/npr/outline.ts b/packages/engine/src/npr/outline.ts
+index ebceff52b..a8149f9f3 100644
+--- a/packages/engine/src/npr/outline.ts
++++ b/packages/engine/src/npr/outline.ts
+@@ -19,11 +19,14 @@ export const IMPORTED_OUTLINE_WIDTH = 0.006;
+ /** The same on a coat with loose flaps, which has it always: the drawn line of its long dark sleeves, a pixel wide, went out in dashes before a light sky. */
+ const COAT_OUTLINE_WIDTH = 0.003;
+ 
+-export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boolean): void => {
++/** The drawn line of a character in the sheet shading (ADR-0142): a pixel at three metres, whole where the screen's own line goes out in dashes. */
++export const SHEET_OUTLINE_WIDTH = 0.003;
++
++export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boolean, width = IMPORTED_OUTLINE_WIDTH): void => {
+   for (const m of meshes) {
+     const data = m.metadata as { toonOutline?: boolean; toonSource?: { readonly preset: string } } | null;
+     if (m.getTotalVertices() === 0) continue;
+     if (data?.toonSource?.preset === "importedCoat") applyOutline(m, COAT_OUTLINE_WIDTH);
+-    else if (enabled && data?.toonOutline !== false) applyOutline(m, IMPORTED_OUTLINE_WIDTH);
++    else if (enabled && data?.toonOutline !== false) applyOutline(m, width);
+   }
+ };
 diff --git a/packages/engine/src/npr/sheet-tones.ts b/packages/engine/src/npr/sheet-tones.ts
 index fb3bab44c..3b6700ab3 100644
 --- a/packages/engine/src/npr/sheet-tones.ts
@@ -50,15 +94,74 @@ index fb3bab44c..3b6700ab3 100644
  } as const satisfies Record<string, SheetPaint>;
  
 diff --git a/packages/engine/src/npr/toon-shader-light.ts b/packages/engine/src/npr/toon-shader-light.ts
-index 80cf85ea6..89919d840 100644
+index 80cf85ea6..f58fd9768 100644
 --- a/packages/engine/src/npr/toon-shader-light.ts
 +++ b/packages/engine/src/npr/toon-shader-light.ts
-@@ -21,7 +21,7 @@ export const SHEET_LOOK = {
+@@ -21,9 +21,9 @@ export const SHEET_LOOK = {
    fill: 0.35,
    shaded: 0.3,
    /** What a building's shadow takes of the light, in the sun's full day. */
 -  city: 0.36,
+-  /** A lamp's light on the side turned from it, on the side to it, and where that begins. */
+-  lamp: { round: 0.3, to: 0.7, from: 0.2 },
 +  city: 0.24,
-   /** A lamp's light on the side turned from it, on the side to it, and where that begins. */
-   lamp: { round: 0.3, to: 0.7, from: 0.2 },
++  /** A lamp's light on the side turned from it, on the side to it, and where that begins; how far from its middle a point is still the figure's (m). */
++  lamp: { round: 0.3, to: 0.7, from: 0.2, body: 1.2 },
    /** The light from behind, across from the key: how strong. */
+   back: 0.8,
+ } as const;
+@@ -42,6 +42,10 @@ uniform vec3 sheetDeep;
+ uniform float sheetEdge;
+ /** 1 when the texture comes decoded from sRGB: the paint is mixed and shown as it was painted. */
+ uniform float sheetGamma;
++#ifndef INSTANCES
++/** Its place in the world is the figure's. */
++uniform mat4 world;
++#endif
+ #ifdef SHEET_MAP
+ /** The shade painted into the file (128 neutral, darker falls into the shade sooner). */
+ uniform sampler2D sheetSampler;
+@@ -87,9 +91,16 @@ export const LIGHT_KEY_GLSL = /* glsl */ `  if (fill > 0.0) {
+ `;
+ 
+ /** The street's lamps: each a band of `lit`, and its highlight on what is glossy in `spec`. */
+-export const LIGHT_LAMPS_GLSL = /* glsl */ `  for (int i = 0; i < ${MAX_POINT_LIGHTS}; i++) {
++export const LIGHT_LAMPS_GLSL = /* glsl */ `#if defined(SHEET) && !defined(INSTANCES)
++  // A lamp lights a figure as a whole, from where it stands: measured at each point, one by the head laid a soft glow across the hair and the face.
++  vec3 lampSeen = vec3(world[3].x, vWorldPos.y, world[3].z);
++  lampSeen = mix(vWorldPos, lampSeen, step(length(lampSeen - vWorldPos), ${f(S.lamp.body)}));
++#else
++#define lampSeen vWorldPos
++#endif
++  for (int i = 0; i < ${MAX_POINT_LIGHTS}; i++) {
+     if (float(i) >= pointCount) break;
+-    vec3 toL = pointPos[i].xyz - vWorldPos;
++    vec3 toL = pointPos[i].xyz - lampSeen;
+     float d = length(toL);
+     vec3 l = toL / max(d, 0.0001);
+     float att = clamp(1.0 - d / pointPos[i].w, 0.0, 1.0);
+diff --git a/packages/engine/src/renderer/model-library.ts b/packages/engine/src/renderer/model-library.ts
+index d70b8e960..0b42c22bf 100644
+--- a/packages/engine/src/renderer/model-library.ts
++++ b/packages/engine/src/renderer/model-library.ts
+@@ -13,7 +13,7 @@ import {
+ import type { CastKey } from "@seki/core";
+ import { type FileRetries, fileRetriesOf } from "../file-retry";
+ import { markSolid } from "../npr/cut-outs";
+-import { outlineModelMeshes } from "../npr/outline";
++import { SHEET_OUTLINE_WIDTH, outlineModelMeshes } from "../npr/outline";
+ import { leggingsOn } from "./model-coverings";
+ import type { PresetName } from "../npr/presets";
+ import { type SourceMaterial, readSourceMaterial } from "./source-material";
+@@ -262,8 +262,9 @@ export class ModelLibrary {
+     const meshes = root.getChildMeshes(false);
+     for (const m of meshes) m.isPickable = false;
+     // Off by default: the hull's second pass writes inflated depth that hides clothing layered
+-    // a centimetre above the skin. The line-art pass inks imported models instead.
+-    outlineModelMeshes(meshes, spec.outline ?? false);
++    // a centimetre above the skin. The line-art pass inks imported models instead; the sheet shading has a hull thinner than that.
++    const drawn = spec.outline === undefined && this.materials.sheet;
++    outlineModelMeshes(meshes, spec.outline ?? drawn, drawn ? SHEET_OUTLINE_WIDTH : undefined);
+     if (spec.scale !== undefined) root.scaling.scaleInPlace(spec.scale);
+     if (spec.yaw) root.rotation.y += spec.yaw;
+     const bind = (root.getDescendants(false) as TransformNode[])
