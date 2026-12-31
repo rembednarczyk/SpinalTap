@@ -1,0 +1,5 @@
+cd /tmp/claude-0/s/999399459739/scratchpad
+node -e 'const k=JSON.parse(require("fs").readFileSync("/tmp/claude-0/s/999399459739/scratchpad/v-graffiti-k7.json"));const o={litewski:k.litewski,"litewski-dal":k["litewski-dal"],lokietka:k.lokietka,alchemia:k.alchemia};require("fs").writeFileSync("/tmp/claude-0/s/999399459739/scratchpad/v-gp-k.json",JSON.stringify(o))'
+/home/user/bin/seki-heavy timeout 900 node /tmp/claude-0/s/999399459739/scratchpad/pm/zdj.mjs /tmp/claude-0/s/999399459739/scratchpad/v-gp-dist /tmp/claude-0/s/999399459739/scratchpad/v-gp-z/bez "weather=clear&crowd=off&traffic=off" 13 litewski,litewski-dal,lokietka,alchemia /tmp/claude-0/s/999399459739/scratchpad/v-gp-k.json
+/home/user/bin/seki-heavy timeout 900 node /tmp/claude-0/s/999399459739/scratchpad/pm/zdj.mjs /tmp/claude-0/s/999399459739/scratchpad/v-gp-dist /tmp/claude-0/s/999399459739/scratchpad/v-gp-z/full "weather=clear&crowd=off&traffic=off&look=full,elewacje" 13 litewski,litewski-dal,lokietka,alchemia /tmp/claude-0/s/999399459739/scratchpad/v-gp-k.json
+echo KONIEC
