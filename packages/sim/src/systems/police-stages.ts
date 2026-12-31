@@ -4,7 +4,7 @@ import type { SimContext } from "../world/context";
 import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, gapAhead, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { besideSpeed, goBy, takenBeside } from "../world/police-beside";
 import { KEEPS_ON, keepsLine } from "../world/police-one-way";
-import { overForSolids } from "../world/police-solids";
+import { overForSolids, overIsClear } from "../world/police-solids";
 import { backUp, sweepClear, turnShort } from "../world/police-turn";
 import { overForParked, parkedAhead } from "../world/police-parked";
 import { gapRound, goRound, mayRound } from "../world/police-round";
@@ -142,7 +142,7 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
     if (way !== u.path) [u.path, u.along] = [way, progressOn(way, car.pos.x, car.pos.z, u.along, undefined, undefined, attitude(car.q).yaw)];
   }
   const near = mayRound(u.path, u.along, bodySpec(car.model).half, round);
-  const most = goRound(u, car, u.path, u.along, near, dt);
+  const most = goRound(u, car, u.path, u.along, near, dt, tessenHunts(ctx.state.domain.heat) ? null : overIsClear);
   // In the line it stops at its place: `pursue` stops `STOP_GAP` short of the gap it is given (Gipps).
   const short = PLACE_SHORT + BRAKE_LAG * Math.max(0, forwardSpeed(car));
   // On a call and in its lane, not on its way round something, it sees the cars parked by the street (G-2150): it keeps over in
