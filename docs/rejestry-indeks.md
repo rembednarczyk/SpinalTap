@@ -5,13 +5,11 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (6):
+Glitche w naprawie i w PR (4):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2224 · S3 · w naprawie · packages/sim · Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
 - G-2252 · S3 · w naprawie · packages/engine · Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
-- G-2268 · S4 · w naprawie · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -1030,7 +1028,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2217 · S4 · zgłoszone · packages/engine · Znacznik akwarium blisko progu precyzji
 - G-2218 · S4 · zgłoszone · packages/engine · Plecak odstaje od talii w szybkim biegu mężczyzn
 - G-2223 · S4 · potwierdzone · packages/engine · Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
-- G-2224 · S3 · w naprawie · packages/sim · Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
 - G-2226 · S4 · zgłoszone · packages/engine/src/renderer/clips · Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
 - G-2227 · S4 · zgłoszone · packages/engine/src/renderer · Włosy Tomo wystają pod daszkiem czapki
 - G-2228 · S4 · zgłoszone · packages/engine/src/renderer · Dłoń w kurtce wchodzi do 57 mm w ubranie na low i dalej niż 16 m
@@ -1059,7 +1056,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2261 · S4 · potwierdzone · packages/engine/src/renderer/character-… · Stopy przeskakują 2-3 cm przy przejściu z siadu do innego zajęcia
 - G-2262 · S4 · zgłoszone · packages/engine/src/renderer/clips · Mutacja podniesienia Moriego przy leżeniu przeżywa
 - G-2263 · S4 · zgłoszone · packages/engine/src/renderer · Blask neonów słabo prześwituje przez koronę drzewa
-- G-2268 · S4 · w naprawie · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
+- G-2268 · S4 · częściowo · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
 - G-2269 · S4 · zgłoszone · packages/engine (clips) · Prawa dłoń do 2,4 cm w ubraniu na początku wstawania po powaleniu
 - G-2271 · S4 · potwierdzone · packages/sim · Radiowóz po cofnięciu i zawróceniu ociera auto z naprzeciwka
 - G-2272 · S4 · potwierdzone · packages/sim · Cofanie radiowozu nie ma łącznej granicy i nie czyta mapy za wozem
@@ -1074,6 +1071,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2284 · S4 · zgłoszone · packages/engine · Auto dostawcze wygląda jak sportowe coupe
 - G-2285 · S4 · zgłoszone · packages/sim · Objazd stojącej Seki przez dostawę nie zna mebli ulicy
 - G-2286 · S4 · zgłoszone · tools · Podgląd pokazuje stary wzór ścian po zmianie kodu wzoru
+- G-2287 · S4 · zgłoszone · packages/sim, packages/engine (renderer) · Przechodnie z otwartym parasolem przy bezchmurnej pogodzie, a w deszczu bez par…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

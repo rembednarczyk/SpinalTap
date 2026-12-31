@@ -6315,7 +6315,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2268 Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa z 5 m
 - Ważność: S4 · Zasięg: ?look=full,elewacje, nadbudowy p3a3-b
 - Opis: Ocena obrazu p3a3-b 29.12: ośmiokątna czarna kreska wokół tarczy Koi, ukośna rysa na Akwedukcie z 5 m, kanciaste obręcze zbiorników. Do porządków przy zdobieniach (p3a3-c).
-- Status: w naprawie (29.12, p3a3-c); wcześniej: zgłoszone
+- Status: częściowo (31.12: portal i zdobienia w main z #2219; obwódka tarczy, rysa na Akwedukcie i obręcze zbiorników do porcji F4); wcześniej: w naprawie (29.12, p3a3-c); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine (npr)
 
 ### G-2269 Prawa dłoń do 2,4 cm w ubraniu na początku wstawania po powaleniu
@@ -6401,6 +6401,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola #2222: wzory są w plikach, więc zmiana kodu wzoru nie jest widoczna, dopóki ktoś nie zapisze plików przez WALL_FILES=write. Pilnuje tego dopiero test bajtów. Kierunek: podgląd porównuje skrót kodu wzorów z plikiem i pisze ostrzeżenie.
 - Status: zgłoszone
 - Pakiet właściciela: tools
+
+### G-2287 Przechodnie z otwartym parasolem przy bezchmurnej pogodzie, a w deszczu bez parasoli
+- Ważność: S4 · Zasięg: deptak przy klinice, dzień 13:00 z weather=clear i noc z weather=rain
+- Opis: Ocena wzorcowej ulicy 31.12 (S/fragment/zdj1): na dzien-prog i dzien-ulica jedna osoba niesie otwarty parasol przy weather=clear, a w nocnych kadrach w deszczu parasoli nie widać. Do ustalenia, czy parasol od słońca jest zamierzony i czy ludzie reagują na deszcz.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim, packages/engine (renderer)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
