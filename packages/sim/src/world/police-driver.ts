@@ -335,7 +335,7 @@ export const curveAt = (path: LanePath, along: number): number => {
  * It steers by the curve it is at this much later (s): its car drives where its nose points only that long after it turns. By the one it was at it drove
  * on straight where a bend began and ended, and with its look-ahead cutting the next one by half a metre it ran 0.8 m wide between two (G-2233, G-2235).
  */
-const TURNS_IN = 1 / TURN.slide;
+export const TURNS_IN = 1 / TURN.slide;
 
 /** Under this (m/s) which way its car drives says nothing yet; and it is reckoned with up to this much off its nose (rad). */
 const CARRIED = { from: 0.5, most: 0.4 } as const;
@@ -406,9 +406,9 @@ export const foldNear = ({ points, cum }: LanePath, along: number, ahead: number
  * speed by the least of `cruise`, the bends ahead (read over `chord`), the way's end and the gap ahead (Gipps: it stops
  * `STOP_GAP` short), by throttle and brake; the air brake on once it should stand. On a `call`, in its lane, it keeps to its
  * line and takes a sharp corner as slowly as it turns (G-1803, G-2137); on the hunt and going round something it drives as ever.
- * On a call in its lane it steers by the way's `curve` (`steerAt`), its line kept or not (`exact`).
+ * On a call in its lane it steers by the way's `curve` (`steerAt`), its line kept or not, by the one it is at `curves` s later; null: by none.
  */
-export const pursue = (car: CarState, path: LanePath, along: number, cruise: number, gap: number, aside = 0, chord = BEND_STEP, call = false, exact = call): DriveInput => {
+export const pursue = (car: CarState, path: LanePath, along: number, cruise: number, gap: number, aside = 0, chord = BEND_STEP, call = false, curves: number | null = call ? TURNS_IN : null): DriveInput => {
   const v = forwardSpeed(car);
   const speed = Math.abs(v);
   // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
@@ -422,7 +422,7 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
   // On a call it aims on past its way's end the way it runs there, to come to rest straight in its lane, not turned at that point.
   const past = call ? Math.max(0, aim - path.length) : 0;
   const to = { ...end, x: end.x + end.tx * past, z: end.z + end.tz * past };
-  const at = steerAt(car, to, exact && fold === null ? curveAt(path, along + TURNS_IN * speed) : null, call && cruise <= PASS_SPEED && fold === null ? carriedOff(car, path, along) : 0);
+  const at = steerAt(car, to, curves !== null && fold === null ? curveAt(path, along + curves * speed) : null, call && cruise <= PASS_SPEED && fold === null ? carriedOff(car, path, along) : 0);
   const { alpha } = at;
   // It turns there on the spot, its car turning as fast standing as driving slowly (`TURN.still`), with all its stick to a point straight
   // behind it: driving round at 1.3 m/s it ran 4 m wide of its lane, into the bollards by Cicha's end (G-2186).

@@ -1,7 +1,7 @@
 import { type EntityId, PATROL_SIGHT, bodySpec } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
-import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, gapAhead, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
+import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, TURNS_IN, gapAhead, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { besideSpeed, goBy, takenBeside } from "../world/police-beside";
 import { KEEPS_ON, keepsLine } from "../world/police-one-way";
 import { clearOfMap, overForSolids, overIsClear } from "../world/police-solids";
@@ -167,7 +167,9 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   // It slows down for what stands beside it (G-1803) and keeps to its line where they come the other way there (G-2137) or one is there.
   const beside = besideSpeed(car, u.path, u.along, aside, call ? [...near, ...parked] : parked, hunt ? undefined : clearOfMap);
   const back = hunt ? null : backUp(car, u.path, u.along, [...round, ...parked]);
-  const input = pursue(car, u.path, u.along, Math.min(most, by.most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)), call || beside < Infinity);
+  // On the hunt by one there it steers by the curve it is at, as ever.
+  const curves = call ? TURNS_IN : beside < Infinity ? 0 : null;
+  const input = pursue(car, u.path, u.along, Math.min(most, by.most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)), curves);
   // Driving, `left` runs no time: it is how far it has backed up on this drive (m, G-2272), or a mark below 0 (`TILL_UNSEEN`).
   if (back && u.left >= 0) u.left += Math.max(0, -forwardSpeed(car)) * dt;
   u.input = back ?? (hunt ? input : sweepClear(car, u.path, u.along, input, round));
