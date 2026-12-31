@@ -1,4 +1,4 @@
-import { Color3, type AbstractMesh } from "../babylon";
+import { Color3, Material, type AbstractMesh, type Mesh, type Scene } from "../babylon";
 
 export const OUTLINE_COLOR = Color3.FromHexString("#07080c");
 export const OUTLINE_WIDTH = 0.018;
@@ -34,4 +34,20 @@ export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boo
     if (data?.toonSource?.preset === "importedCoat") applyOutline(m, COAT_OUTLINE_WIDTH);
     else if (enabled && (data?.toonOutline !== false || (width === SHEET_OUTLINE_WIDTH && isCloth(data)))) applyOutline(m, width);
   }
+};
+
+/**
+ * Babylon draws the hull with the culling of the mesh itself, so its second pass leaves the depth of the figure's front three millimetres out: hair painted a
+ * millimetre over the skin (`HairBack`) fell behind it. The lines of the sheet have the far side only, which stands out round the figure and never before it.
+ */
+export const drawSheetLinesBehind = (scene: Scene): void => {
+  const lines = scene.getOutlineRenderer(), engine = scene.getEngine(), whole = lines.render.bind(lines);
+  lines.render = (subMesh, batch, useOverlay, pass) => {
+    const mesh = subMesh.getRenderingMesh(), material = subMesh.getMaterial();
+    if (useOverlay || !material || mesh.outlineWidth !== SHEET_OUTLINE_WIDTH) return whole(subMesh, batch, useOverlay, pass);
+    const clockwise = (material._getEffectiveOrientation(mesh as Mesh) === Material.ClockWiseSideOrientation) !== mesh._getWorldMatrixDeterminant() < 0;
+    engine.setState(true, 0, false, clockwise, false);
+    whole(subMesh, batch, useOverlay, pass);
+    engine.setState(material.backFaceCulling, 0, false, clockwise, material.cullBackFaces);
+  };
 };

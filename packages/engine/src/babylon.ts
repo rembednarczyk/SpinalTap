@@ -44,7 +44,7 @@ export { GeometryBufferRenderer, Uniforms as GeometryBufferUniforms } from "@bab
 export { Mesh as MeshClass } from "@babylonjs/core/Meshes/mesh";
 export { Geometry as GeometryClass } from "@babylonjs/core/Meshes/geometry";
 export { MultiMaterial } from "@babylonjs/core/Materials/multiMaterial";
-export type { Material } from "@babylonjs/core/Materials/material";
+export { Material } from "@babylonjs/core/Materials/material";
 export { MaterialPluginBase } from "@babylonjs/core/Materials/materialPluginBase";
 export { SubMesh } from "@babylonjs/core/Meshes/subMesh";
 export { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";

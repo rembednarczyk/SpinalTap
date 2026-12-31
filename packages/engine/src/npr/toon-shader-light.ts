@@ -19,9 +19,9 @@ export const SHEET_LOOK = {
   white: { sky: 0.4, lamp: 0.1 },
   /** The share of the characters' fill, and of the sun left in a building's shadow. */
   fill: 0.35,
-  shaded: 0.3,
+  shaded: 0.36,
   /** What a building's shadow takes of the light, in the sun's full day. */
-  city: 0.24,
+  city: 0.2,
   /** A lamp's light on the side turned from it, on the side to it, and where that begins; how far from its middle a point is still the figure's (m). */
   lamp: { round: 0.3, to: 0.7, from: 0.2, body: 1.2 },
   /** The light from behind, across from the key: how strong. */
@@ -91,12 +91,13 @@ export const LIGHT_KEY_GLSL = /* glsl */ `  if (fill > 0.0) {
 `;
 
 /** The street's lamps: each a band of `lit`, and its highlight on what is glossy in `spec`. */
-export const LIGHT_LAMPS_GLSL = /* glsl */ `#if defined(SHEET) && !defined(INSTANCES)
+export const LIGHT_LAMPS_GLSL = /* glsl */ `  vec3 lampSeen = vWorldPos;
+#ifdef SHEET
+#ifndef INSTANCES
   // A lamp lights a figure as a whole, from where it stands: measured at each point, one by the head laid a soft glow across the hair and the face.
-  vec3 lampSeen = vec3(world[3].x, vWorldPos.y, world[3].z);
-  lampSeen = mix(vWorldPos, lampSeen, step(length(lampSeen - vWorldPos), ${f(S.lamp.body)}));
-#else
-#define lampSeen vWorldPos
+  vec3 figureAt = vec3(world[3].x, vWorldPos.y, world[3].z);
+  lampSeen = mix(vWorldPos, figureAt, step(length(figureAt - vWorldPos), ${f(S.lamp.body)}));
+#endif
 #endif
   for (int i = 0; i < ${MAX_POINT_LIGHTS}; i++) {
     if (float(i) >= pointCount) break;

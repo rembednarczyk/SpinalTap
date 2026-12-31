@@ -155,12 +155,10 @@ void main(void) {
   vec3 albedo = baseColor;
 #ifdef TEXTURE
   vec4 texel = texture2D(baseSampler, vUV);
-#ifdef SHEET
   // Read as the file has it, for what is told from it below (a garment's brightness, bare skin).
   vec3 raw = texel.rgb;
+#ifdef SHEET
   texel.rgb = sheetPainted(raw);
-#else
-#define raw texel.rgb
 #endif
 #ifdef LINING
   // A one-piece's cut-out panels, lined: opaque cloth where the file shows bare skin.

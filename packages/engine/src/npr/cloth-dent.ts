@@ -135,7 +135,7 @@ export const dentedFragment = (source: string): string => {
 };
 
 const dent = (source: string): string => {
-  if (!source.includes(RIM) || !source.includes(NIGHT_RIM)) throw new Error("the toon shader's edge light is not the one the dent is written for");
+  if (![RIM, NIGHT_RIM, SHEET_RIM].every((rim) => source.includes(rim))) throw new Error("the toon shader's edge light is not the one the dent is written for");
   return source
     .replace("precision highp float;", `precision highp float;${VARYING}`)
     .replace(RIM, `* rimStrength * dentEdge() *`)
