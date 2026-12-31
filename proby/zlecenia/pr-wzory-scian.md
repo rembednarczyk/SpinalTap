@@ -6,6 +6,8 @@
 
 **Sprawdzone:** test porównuje pliki z kodem co do bajta (odświeżenie: `WALL_FILES=write …/wall-files.test.ts`), wczytanie, 404, 503, plik ucięty, telefon i komputer; 104 testy ścian i listy autorów; 29 automatycznych mutacji zmienionych linii, 24 wykryte, po reszcie dopisane trzy sprawdzenia. Zdjęcia przed i po na GitHubie: ściany takie same, różnią się tylko szyldy, latarnie i drony (tyle samo co dwa biegi tej samej wersji).
 
+**Lista autorów** pilnuje od teraz także plików `.bin`; brakujący wpis miał plik próby tłumu.
+
 **Pomiar startu** (GitHub bez karty graficznej, trzy pary na przemian): najdłuższe zadanie głównego wątku krótsze o ok. 1 s (`high` 12,1 → 11,2 s, `low` 12,2 → 11,2 s). Cały start trwa tyle samo (`high` 48 i 47 s, `low` 40 i 41 s), więc w dzienniku zmian nie ma o tym wpisu.
 
 

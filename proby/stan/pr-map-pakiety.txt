@@ -1,5 +1,3 @@
 2218|/home/user/SpinalTap/.claude/worktrees/podesty
-2219|/home/user/SpinalTap/.claude/worktrees/zdobienia
 2222|/home/user/SpinalTap/.claude/worktrees/wzory
-2224|/home/user/SpinalTap/.claude/worktrees/bramki-ci
-2225|/home/user/SpinalTap/.claude/worktrees/tablica
+2226|/home/user/SpinalTap/.claude/worktrees/dostawcze

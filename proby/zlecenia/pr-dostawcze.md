@@ -20,4 +20,8 @@
 **Znane**
 - Gdy Seki stoi na linii, auto jak dotąd czeka i ją omija. Ten objazd nie zna mebli: w sondzie trafia w bryłę w 7 z 597 ustawień (przed zmianą 3 z 612).
 - Rozstawień zależnych od godziny nie sprawdzono osobno.
-- Dla kuratora: na Archidiakońskiej jest ok. 0,27 m zapasu na stronę. Czy dostawa tam wjeżdża?
+- Na Archidiakońskiej jest ok. 0,27 m zapasu na stronę. Kurator przyjął wjazd dostawy w tę ulicę.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01McRze6DNdAXwfbhXHmUAQM

@@ -40,3 +40,10 @@ Wejście do gry: `models/seki.vrm`, manifest, `credits.ts`, ikona, ekran nowej g
 - Sprawdź przenikania: runda 3 miała 19, runda 4 ma 22; po tej rundzie najwyżej 19. Trójkąty najwyżej 20 000, plik do 2 MiB.
 - Arkusz `ark5.png`: wzór, runda 4, runda 5 (głowa z pięciu stron, siedem widoków ciała, gra z 1 i 3 m w dzień i w nocy, usta przy minach neutralnej, a, i; kurtka Hebi od tyłu; trzy klatki biegu). Zbliżenia ust i kolan w pełnej rozdzielczości obejrzyj sam przed oddaniem.
 - Commit autora wyłącznie w gałęzi `feat/adr0132-e8s-seki`; wzorów użytkownika nie kopiujesz do worktree, do S ani na GitHub.
+
+## Runda 6 (decyzja użytkownika 31.12: „Tak, zrób szóstą rundę Seki. Upewnij się, że Seki ma kobiece kształty - podkreślone pośladki i wydatniejszy biust. Wszczep na szyi też nie powinien się nagle ucinać tylko być zintegrowany z ciałem”)
+- **Zakres:** `/root/wzor-seki/praca/uwagi-runda6.md`, w kolejności: sylwetka, wszczep szyi, włosy, usta i strój. Ta decyzja wygrywa z „sylwetki nie ruszasz” i „wszczepy bez zmian” z rund 4 i 5, ale tylko dla sylwetki i szyi.
+- Sylwetkę pokaż najpierw sam sobie jednym arkuszem orto (przód, 3/4, bok, tył) obok rundy 5 i popraw liczby, zanim ruszysz włosy.
+- Trójkąty najwyżej 20 000, plik do 2 MiB, przenikania w podglądzie najwyżej 19 (runda 5: 18).
+- Arkusz `ark6.png`: wzór, runda 5, runda 6 (głowa z pięciu stron, szyja z przodu, z 3/4 i z tyłu z bliska w kadrze od brody do obojczyków, siedem widoków ciała, gra z 1 i 3 m w dzień i w nocy z przodu, z boku i z tyłu, usta neutralne, a, i; kurtka Hebi od tyłu; trzy klatki biegu). Obejrzyj wszystko w pełnej rozdzielczości przed oddaniem.
+- Katalog scratchpad jest wspólny: własne pliki pomocnicze trzymaj w `/root/wzor-seki/praca/r6/`, nie nadpisuj cudzych. Wzorów użytkownika nie kopiujesz do worktree, do S ani na GitHub.
