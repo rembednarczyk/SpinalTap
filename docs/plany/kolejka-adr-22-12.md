@@ -241,7 +241,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 252 | po umówionych | 0099 W10 | kapsuła na Jezuickiej, mieszkanie Seki, 4 PR-y | M, S, M, S | W9 | engine/ui/tools |
 
 ## Co blokuje użytkownik
-- **Odpowiedzi (31.12):** graffiti na zabytkach (0062 N1); mundurek i widoczne wszczepy Seki (0132 E8s i E12); rewiry patroli (0114 N3).
+- **Odpowiedzi (31.12):** nic nie czeka. Rozstrzygnięte: graffiti znika z zabytków i powstaje od nowa (0143 P3i), stary mundurek Seki odpada, po montażu wszczepu zmieniają się oczy i ręce albo część na karku (0132 E8s i E12), rewiry patroli będą krótsze (0114 N3).
 - **Przed 0143 P2:** dwa kadry (klinika i deptak), farba w całości, słabsza albo wcale, światło neonów na postaciach.
 - **Zdjęcia:** cztery ściany Trybunału (0062 T1, od niego zależy 0141 E2), jeśli nie znajdzie się zdjęć na czystej licencji.
 - **Telefon:** pomiar 0079 E3g i klucz podpisu APK (0079 E3f).
