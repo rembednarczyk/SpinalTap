@@ -63,7 +63,7 @@ export const GRAFFITI_TABLE: readonly GraffitiDesign[] = [
   { name: "vlepki", kind: "poster", aspect: 1.3569, from: 0.8, to: 1.1, light: 0.46 },
   { name: "zamal-nie", kind: "buff", aspect: 1.6954, from: 2.4, to: 3.6, light: 0.33 },
   { name: "zamal", kind: "buff", aspect: 1.9768, from: 2.4, to: 3.6, light: 0.28 },
-  { name: "karp", kind: "mural", aspect: 0.6253, from: 5.2, to: 10.0, light: 0.27 },
+  { name: "karp", kind: "mural", aspect: 0.6253, from: 4.8, to: 10.0, light: 0.27 },
   { name: "zuraw", kind: "mural", aspect: 1.2344, from: 6.0, to: 12.5, light: 0.35 },
 ];
 

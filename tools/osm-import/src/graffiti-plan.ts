@@ -29,7 +29,7 @@ export const BY_THE_WAY = 25;
 export const HIDDEN = 0.05;
 const NAMES = ["nana", "akira", "remur"] as const;
 /** The murals: how wide at least (m), over how much of the wall, and how much of one may be hidden from the pavement. */
-const MURAL = { width: 5.2, least: 0.55, most: 0.92, hidden: 0.1, eyes: 4, copies: 2 } as const;
+const MURAL = { width: 4.8, least: 0.55, most: 0.92, hidden: 0.1, eyes: 2, copies: 2 } as const;
 /** The rollers: how many under the eaves and how many on low walls, how far apart, over how much of the wall, how high a roof is one (m). */
 const ROLLER = { eaves: 7, low: 5, apart: 65, least: 0.4, most: 0.8, high: 4 } as const;
 
@@ -124,14 +124,15 @@ const paintMurals = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpo
         if (used.has(s)) return [];
         const width = Math.min(fitsOn(s, design) ?? 0, s.length * MURAL.most);
         if (width < MURAL.width || width < s.length * MURAL.least) return [];
-        return steps(s.u0 + width / 2, s.u1 - width / 2, 0.5).flatMap((u) => {
-          const r = { u, width, bottom: s.bottom, top: s.bottom + width / aspect };
+        // As low as the pipes and what stands before it let it.
+        return steps(s.u0 + width / 2, s.u1 - width / 2, 0.5).flatMap((u) => steps(s.bottom, s.cap - 0.1 - width / aspect, 0.6).flatMap((bottom) => {
+          const r = { u, width, bottom, top: bottom + width / aspect };
           const good = eyes.filter(([d, t]) => {
             const from = { far: [d], turn: [t] };
             return s.hidden(r, d, t) <= MURAL.hidden && [r.bottom + 0.4, (r.bottom + r.top) / 2, r.top - 0.4].every((y) => s.seen(u - width * 0.42, y, from) > 0 && s.seen(u + width * 0.42, y, from) > 0);
           }).length;
-          return good < MURAL.eyes ? [] : [{ s, r, score: good + width - Math.abs(u - s.length / 2) * 0.5 - nearest(MAIN_WAY, s.at(u)) / 60 }];
-        });
+          return good < MURAL.eyes ? [] : [{ s, r, score: good + width - Math.abs(u - s.length / 2) * 0.5 - nearest(MAIN_WAY, s.at(u)) / 60 - (bottom - s.bottom) * 0.3 }];
+        }));
       }).sort((p, q) => q.score - p.score || (p.s.key < q.s.key ? -1 : 1));
       const got = fits.find(({ s, r }) => hand.paint(s, design, r.u, r.width, r.bottom, { fresh: true }));
       if (got) used.add(got.s);
@@ -174,14 +175,14 @@ const beside = (s: DecalSpot, r: PieceRect): DecalSpot[] => {
 const paintRest = (hand: Hand, first: readonly DecalSpot[], hebi: readonly Pt[]): void => {
   const mood = (s: DecalSpot): number => {
     const m = unit(`${s.building}:mood`);
-    return m < 0.6 ? 0.03 : 2.4;
+    return m < 0.62 ? 0.02 : 1.5;
   };
   const room = (s: DecalSpot): number => (s.u1 - s.u0) * Math.min(4, s.cap - s.bottom);
   let queue = [...first].sort((a, b) => room(b) - room(a) || (a.key < b.key ? -1 : 1));
   for (let round = 0; round < 3 && queue.length > 0; round++) {
     const next: DecalSpot[] = [];
     for (const s of queue) {
-      if (round === 0 ? unit(`${s.key}:take`) >= s.share * mood(s) : unit(`${s.key}:take`) >= 0.75) continue;
+      if (round === 0 ? unit(`${s.key}:take`) >= s.share * mood(s) : unit(`${s.key}:take`) >= 0.7) continue;
       const mid = middle(s);
       const choice = GRAFFITI_TABLE.flatMap((d, design) => {
         const taste = TASTE[s.zone][d.kind] ?? 0;

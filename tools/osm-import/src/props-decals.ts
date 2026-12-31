@@ -195,8 +195,8 @@ interface WallSpot {
   readonly maxLift: number;
   /** Over the graffiti there before it. */
   readonly over?: boolean;
-  /** Behind what is bolted on the wall. */
-  readonly behind?: boolean;
+  /** Behind all that is bolted on the wall, or behind its thin pipes only. */
+  readonly behind?: "all" | "pipes" | undefined;
 }
 
 /** Why a spot was turned down, for the importer's report. */
@@ -209,6 +209,8 @@ type Rect = { readonly u0: number; readonly u1: number; readonly bottom: number;
 export const DECAL_ROOM = 0.1;
 /** Graffiti off the pipes and air conditioners on its wall (m). */
 const FIXTURE_ROOM = 0.05;
+/** A pipe down the wall: high and thin. */
+const isPipe = (r: Rect): boolean => r.top - r.bottom > 2.5 && r.u1 - r.u0 < 0.5;
 /** Round a door's leaf: its frame and the lamp or panel over it (m). */
 export const DOOR_FRAME = 0.15;
 
@@ -255,7 +257,7 @@ const settle = (site: Site, w: DecalWall, s: WallSpot, ctx: DecalContext, street
     }
   }
   if (w.boards.some((b) => b.u0 < u1 + BOARD_ROOM && b.u1 > u0 - BOARD_ROOM && b.bottom < top + BOARD_ROOM && b.top > bottom - BOARD_ROOM)) return "board";
-  if (s.kind === "graffiti" && !s.behind && w.fixtures?.some((b) => b.u0 < u1 + FIXTURE_ROOM && b.u1 > u0 - FIXTURE_ROOM && b.bottom < top && b.top > bottom)) return "fixture";
+  if (s.kind === "graffiti" && s.behind !== "all" && w.fixtures?.some((b) => !(s.behind === "pipes" && isPipe(b)) && b.u0 < u1 + FIXTURE_ROOM && b.u1 > u0 - FIXTURE_ROOM && b.bottom < top && b.top > bottom)) return "fixture";
   if (taken.some((b) => !(s.over && b.paint) && b.u0 < u1 + DECAL_ROOM && b.u1 > u0 - DECAL_ROOM && b.bottom < top + DECAL_ROOM && b.top > bottom - DECAL_ROOM)) return "decal";
   if (w.passages || site.nearPassage(at, PASSAGE_ROOM)) return "passage";
   if (ctx.passages?.some((p) => segmentDistance(at.x, at.z, p.from.x, p.from.z, p.to.x, p.to.z) < p.width / 2 + PASSAGE_ROOM)) return "passage";
@@ -440,7 +442,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
     if (isProtected(list[0]!, tags)) continue;
     list.forEach((w, k) => {
       // Where a hand stops to write: the wall's ends, its doors and pipes.
-      const edges = [0, w.length, ...taken[k]!.flatMap((r) => [r.u0, r.u1]), ...(w.fixtures ?? []).filter((r) => r.top - r.bottom > 2.5 && r.u1 - r.u0 < 0.5).map((r) => (r.u0 + r.u1) / 2)];
+      const edges = [0, w.length, ...taken[k]!.flatMap((r) => [r.u0, r.u1]), ...(w.fixtures ?? []).filter(isPipe).map((r) => (r.u0 + r.u1) / 2)];
       const along = { x: (w.b.x - w.a.x) / w.length, z: (w.b.z - w.a.z) / w.length };
       for (const zone of zonesOf(w)) {
         graffitiStretches(w, zone, ctx).forEach((s, i) => {

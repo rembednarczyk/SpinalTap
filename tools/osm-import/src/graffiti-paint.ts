@@ -48,8 +48,8 @@ export interface DecalSpot {
   readonly seen: (u: number, y: number, eyes?: Eyes) => number;
   /** The share of a piece there that poles, trees and fences hide from `away` metres, `turn` degrees off its front. */
   readonly hidden: (r: PieceRect, away: number, turn: number) => number;
-  /** Paints it, unless something is in the way; a roller's word runs on behind the pipes of a firewall. */
-  readonly put: (p: PieceRect & { readonly maxLift: number; readonly over: boolean; readonly behind: boolean; readonly variant: (lift: number) => number }) => boolean;
+  /** Paints it, unless something is in the way; a roller's word runs on behind all that is bolted there, a mural behind the thin pipes. */
+  readonly put: (p: PieceRect & { readonly maxLift: number; readonly over: boolean; readonly behind: "all" | "pipes" | undefined; readonly variant: (lift: number) => number }) => boolean;
 }
 
 /** A piece along its wall: its middle, width, bottom and top (world y). */
@@ -137,7 +137,7 @@ export const newHand = (hebi: readonly Pt[]): Hand => {
     if (bottom - lean < s.bottom - 1e-6 || bottom + height + lean > s.cap - 0.1 + 1e-6) return null;
     const piece = { u, width, bottom, top: bottom + height + 0.1 };
     const band = s.zone === "plinth";
-    if (!s.put({ ...piece, maxLift: GRAFFITI_MAX_LIFT, over: how.on !== undefined, behind: kind === "roller", variant: (lift) => graffitiVariant({ design, width, lift, age, hue, glow, band, layer }) })) return null;
+    if (!s.put({ ...piece, maxLift: GRAFFITI_MAX_LIFT, over: how.on !== undefined, behind: kind === "roller" ? "all" : kind === "mural" ? "pipes" : undefined, variant: (lift) => graffitiVariant({ design, width, lift, age, hue, glow, band, layer }) })) return null;
     placed[design]!.push(at);
     if (glow) glows.push(at);
     return { ...piece, top: bottom + height, design, age, layer };
