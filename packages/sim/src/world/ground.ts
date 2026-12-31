@@ -7,7 +7,7 @@ import { type GroundDeck, deckCeiling, flightGradientAt, groundOver, onFlight } 
 import { GentleBlocks } from "./gentle-ground";
 import { GroundBound } from "./ground-bound";
 import { type GroundChunk, GroundChunks, type GroundPlan, planOf } from "./ground-plan";
-import { firstBelow, inside, nextLine, rectEntry, rectExit } from "./ground-ray";
+import { firstBelow, inside, nextGridLine, rectEntry, rectExit } from "./ground-ray";
 import { type GroundVault, VaultIndex } from "./vault";
 
 export type { GroundChunk, GroundPlan } from "./ground-plan";
@@ -340,9 +340,7 @@ export class GroundField {
         t = Math.min(maxDist, t + out + 1e-6);
         continue;
       }
-      const fx = (x - grid.originX) / grid.cell;
-      const fz = (z - grid.originZ) / grid.cell;
-      const step = Math.min(out, nextLine(fx, dir.x / grid.cell, grid.cols - 1), nextLine(fz, dir.z / grid.cell, grid.rows - 1));
+      const step = Math.min(out, nextGridLine(grid, x, z, dir));
       const end = Math.min(maxDist, t + Math.max(step, 1e-6));
       const hit = firstBelow(this.clearance(origin, dir, t, grid), this.clearance(origin, dir, (t + end) / 2, grid), this.clearance(origin, dir, end, grid));
       if (hit === null) {

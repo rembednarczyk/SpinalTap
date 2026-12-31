@@ -1,6 +1,6 @@
 # ADR-0075: Chwyt z wyborem, animacje obezwładnienia, ragdoll i zwłoki
 
-Status: Zaakceptowany (7.11, decyzje użytkownika w sekcji „Decyzje użytkownika”). Etap 1 (#359), etap 2 (#371) i G-457 (#370) w main. Został jeden mały PR: krótsze zabicie w chwycie („Dane do budowy (22.12)”), po nim ADR idzie do archiwum. Etapy z bezwładnym ciałem przy strzale, broni białej i upadku skreślone: ciała bezwładne są tylko przy potrąceniach (decyzja użytkownika 22.12, ADR-0118). Rozszerza ADR-0065 (obezwładnienie) i zastępuje jego regułę „przytrzymanie ataku zabija”.
+Status: Zaakceptowany (7.11, decyzje użytkownika w sekcji „Decyzje użytkownika”). Etap 1 (#359), etap 2 (#371) i G-457 (#370) w main. Został jeden mały PR: krótsze zabicie w chwycie („Dane do budowy (22.12)”), po porcji obsady z ADR-0145; po nim ADR idzie do archiwum. Etapy z bezwładnym ciałem przy strzale, broni białej i upadku skreślone: ciała bezwładne są tylko przy potrąceniach (decyzja użytkownika 22.12, ADR-0118). Rozszerza ADR-0065 (obezwładnienie) i zastępuje jego regułę „przytrzymanie ataku zabija”.
 
 Zmiana 6.12: decyzję 3 i §5 (zwłoki tylko po obezwładnieniu, polityka zwłok w rendererze) zastępuje [ADR-0119](archiwum/0119-smierc-postaci-i-ciala.md): zwłoki w symulacji po każdej śmierci, usuwane przez symulację.
 
@@ -117,8 +117,8 @@ Chwyt jest przejściowy i nie trafia do zapisu, a zapis czeka na jego koniec (G-
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| 3 | zabicie 0,8 s, czas fazy w zdarzeniu i w widoku, klipy skalowane do fazy (zamyka G-482) | M | ADR-0125 4b2a scalone; nie równolegle z P2 planu H1 (`choke-arms.ts`) | `core/src/{events/domain-events,ports/types}.ts`, `sim/src/systems/takedown-system.ts`, `sim/src/presentation/render-sync.ts`, `engine/src/renderer/{grab-pose,grab-clip}.ts`, `clips/takedown-clips.ts`, `engine/src/camera/choke-arms.ts`, testy |
-| archiwum | ADR do `docs/adr/archiwum`, G-481 zostaje w rejestrze jako osobna sprawa | S | 3 | `docs/` |
+| 3 | zabicie 0,8 s, czas fazy w zdarzeniu i w widoku, klipy skalowane do fazy (zamyka G-482) | M | ADR-0145 etap 2 (rusza te same dłonie); nie równolegle z P2 planu H1 (`choke-arms.ts`) | `core/src/{events/domain-events,ports/types}.ts`, `sim/src/systems/takedown-system.ts`, `sim/src/presentation/render-sync.ts`, `engine/src/renderer/{grab-pose,grab-clip}.ts`, `clips/takedown-clips.ts`, `engine/src/camera/choke-arms.ts`, testy |
+| archiwum | ADR do `docs/adr/archiwum` | S | 3 | `docs/` |
 
 ### Wartości
 | Wartość | Liczba | Źródło |
@@ -133,6 +133,7 @@ Chwyt jest przejściowy i nie trafia do zapisu, a zapis czeka na jego koniec (G-
 ### Test przyjęcia
 - **Symulacja** (`takedown-grab.test.ts`): od `TakedownChosen` do `TakedownDone` mija 0,8, 0,48, 1,2 i 0,72 s, każde ±1 krok; zdarzenie niesie tę samą liczbę. Zabicie pada dziś przy 1,2 s.
 - **Renderer** (`grab-pose.test.ts`, `takedown-clips.test.ts`): dla każdej z czterech długości cel jest na kolanach w ostatniej klatce fazy, a skręt kończy się co najmniej 0,2 s przed końcem. Mutacja: stały `SNAP` 0,4 s pada przy 0,48 s.
+- **Dłonie** (`dead-hands.test.ts`, #2196): po skróceniu klipu dłonie zabitego w chwycie dalej leżą na ziemi, jeśli reguła zostanie po ADR-0145 etap 3.
 - **Obraz:** zrzuty zabicia w FPP i TPP w 0,27 i 0,8 s.
 - `TAKEDOWN_TIME` występuje w 20 plikach testów, w ośmiu z nich chodzi o zabicie. Testy zabicia biorą nową stałą `KILL_TIME` z `sim`, bez wpisanych liczb.
 
@@ -144,8 +145,7 @@ Chwyt jest przejściowy i nie trafia do zapisu, a zapis czeka na jego koniec (G-
 - Słaby telefon: przy 15 kl./s skręt z perkiem trwa krócej niż klatka; poza końcowa zależy od czasu fazy, więc klatka po skręcie jest poprawna.
 
 ### Zapis i złoty hash
-Zapis bez zmian. Złoty hash bez zmian, bo skrypt podłogi nikogo nie obezwładnia. Jeśli się ruszy, praca staje i wraca do użytkownika.
+Zapis bez zmian. Złoty hash bez zmian, bo skrypt podłogi nikogo nie obezwładnia. Jeśli się ruszy, autor wyjaśnia przyczynę; hash wolno zmienić ręcznie, gdy wynika z przyjętego zabicia 0,8 s, po PRZYJĘTE weryfikatora i z opisem w commicie (użytkownik, 23.12).
 
 ### Czego nie wiadomo
 - Czy 0,48 s z perkiem jest jeszcze czytelne w FPP: zrzuty i gra użytkownika. Zapas: perk skraca tylko duszenie.
-- G-481 (śmierć w skoku albo na drabinie zostawia ciało w powietrzu): droga to opuszczenie ciała na grunt w symulacji, osobny mały PR z rejestru.

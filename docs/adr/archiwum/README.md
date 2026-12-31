@@ -103,6 +103,7 @@ Data: pierwsza data w treści ADR-u (bez niej: najpóźniej 15.11, import repozy
 | [0122](0122-procedury-zamiast-tokenow.md) | Procedury zamiast tokenów: pomiary, mutacje, dowód i obsługa PR-ów jako narzędzia | 12.12 | #1670, #1671, #1672 … #1819 (24 PR-ów) |
 | [0123](0123-grafika-pbr.md) | Grafika realistyczna (PBR) jako drugi styl obok NPR | 12.12 | bez budowy, sam szkic (#1683) |
 | [0124](0124-dialog-kwestiami.md) | Dialog kwestiami: odpowiedź postaci podawana kwestia po kwestii, z czasem mówienia i pomijaniem z glitchem | 13.12 | #1736, #1750, #1992 |
+| [0125](0125-walka-wrecz-z-klipow-mixamo.md) | Walka wręcz z klipów Mixamo (pięści na slocie 3) | 16.12 | #1768, #1778, #1781 … #2066 (10 PR-ów) |
 | [0126](0126-przewrotka-unik.md) | Przewrotka jako unik (kucnięcie w biegu) | 17.12 | #1775, #1777 |
 | [0127](0127-drabina-wyjscie-gora-zeskok.md) | Drabina, wyjście górą i zeskok z klipów Mixamo | 17.12 | #1779, #1784, #1790 |
 | [0128](0128-skrzynie-i-czynnosci-targu.md) | Noszenie skrzyń i czynności targu z klipów Mixamo | 17.12 | #1807, #1821 |

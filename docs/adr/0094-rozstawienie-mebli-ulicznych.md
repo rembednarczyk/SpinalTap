@@ -123,6 +123,7 @@ Ten sam model i ten sam kod liny bierze plac Centrum Kultury (ADR-0111, etap 3c)
 Bez zmian. Figura jest tylko w rendererze: nie ma kolizji, nie strzela się do niej i nie przybywa ciał w symulacji.
 
 ### Czego nie wiadomo
+- Do sprawdzenia przy budowie ADR-0143 P3c: czy kable, lampiony i kurtyny nad Grodzką nie przecinają liny.
 - Czy figura ma mieć kolor i światło jednej ze stron miasta: ocena użytkownika na pierwszym zrzucie 4b-1.
 - Czy przy 60 s na 7,2 m widać, że figura idzie: ocena na filmie z 4b-2; wartość zmienia się jedną liczbą.
 

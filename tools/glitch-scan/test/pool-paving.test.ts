@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { Vec3, ViewDescriptor } from "../../../packages/core/src";
+import { type Vec3, type ViewDescriptor, terrainHeightAt } from "../../../packages/core/src";
 import type { PatrolLane, PatrolPose } from "../../../packages/engine/src/renderer/drones/patrol-flight";
 import { drawnPavingOf } from "../../../packages/engine/src/renderer/drones/patrol-paving";
 import { cityPatrolWorld } from "../../../packages/engine/src/renderer/drones/patrol-world";
 import { SURFACE_LIFT } from "../../../packages/engine/src/renderer/mapcity/ground-plan";
 import { groundY } from "../../../packages/sim/src/content/lublin/terrain";
 import { WORLD_SCENERY } from "../../../packages/sim/src/content/world-map";
+import { drawnPieces, pieceHeightAt } from "./paving-overlap";
 import { POOL_SINK, drawnPaving, poolSink, poolSunk } from "./pool-paving";
 
 /**
@@ -39,6 +40,20 @@ describe("drone-low-pool-sunk (G-293)", () => {
     expect(poolSunk([lane], bare, drawn)).toHaveLength(1);
     expect(poolSunk([lane], drawnPavingOf(SQUARE, hollow, bare), drawn)).toEqual([]);
     expect(poolSink(pose(20, 12), bare, drawn)).toBeNull();
+  });
+
+  it("reads the paving over a terrain's finer cells on their parts, as it is drawn there (G-849)", () => {
+    const heights = new Array<number>(9).fill(0);
+    const grid = { originX: 0, originZ: 0, cell: 2.5, cols: 3, rows: 3, heights, fine: { parts: 2, cells: new Map([[0, [0, 0, 0, 0, 1, 0, 0, 0, 0]]]) } };
+    const world = [{ view: { kind: "terrain", grid }, at: O }, ...SQUARE] as typeof SQUARE;
+    const ground = (x: number, z: number) => terrainHeightAt(grid, x, z);
+    // The raised point in the middle of the cell, the parts' side it lies half-way along, and the plain cell beside.
+    const [paving, piece] = [drawnPaving(world, ground), drawnPieces(world, ground).pieces[0]!];
+    for (const [x, z, y] of [[1.25, 1.25, 1], [0.625, 1.25, 0.5], [3.7, 1.3, 0]] as const) {
+      expect(paving(x, z)).toBeCloseTo(y + SURFACE_LIFT.square, 6);
+      expect(pieceHeightAt(piece, x, z)).toBeCloseTo(y + SURFACE_LIFT.square, 6);
+      expect(pieceHeightAt({ ...piece, cells: () => piece.cellsWithin(() => true) }, x, z)).toBeCloseTo(y + SURFACE_LIFT.square, 6);
+    }
   });
 
   it("lays the pool of the report on Krakowskie (127, -55) over the paving at every height it hangs at", () => {
