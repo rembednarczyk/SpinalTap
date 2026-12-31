@@ -72,7 +72,7 @@ Nowe kształty wchodzą rodzinami (jedna partia na rodzinę), a nie pokojami, wi
 ### 1. Stan na main (352110a1)
 - Katalog (#924), generator (#925), partia 1 (#926), część partii 2 (#934), rozstawienie (#927, #928, #930, #931, #932), dźwięk ze źródła (#942, `room-sound-map.ts`).
 - Przejęte z ADR-0098 ([archiwum](archiwum/0098-karty-pomieszczen-blender.md)) są etapy W1, W6 i W7.
-- Osiem zestawów w `packages/core/src/world/room-kits.ts`: peron, korytarz techniczny, biuro, sklep, sklep techniczny, schron, garaż, hala montażowa. Bez zestawu, ustawione ręcznie: klinika, Koi, kapsuła, Trasa, piwnica W-3, food hall, galeria, garaż P-2.
+- Osiem zestawów w `packages/core/src/world/room-kits.ts`: peron, korytarz techniczny, biuro, sklep, sklep techniczny, schron, garaż, hala montażowa. Bez zestawu, ustawione ręcznie: klinika, Koi, kapsuła (W10), Trasa, piwnica W-3, food hall, galeria, garaż P-2.
 - Bałagan ponad normę §14 ma dziś 6 z 52 sklepów (pomiar z kart, `pnpm rooms:write`): bez drobiazgu `p0-w4`, `p1-e2`, `p1-s3`, `p2-s2`; luzem 31% `p1-n3` i 40% `l2-s2`. Wcześniejsze „ok. 30 sklepów” jest nieaktualne.
 - Połysk: gałąź `feat/polysk-wilgoc` zmieniała tylko odblask lampy i efektu prawie nie było widać. Przyczyna w kodzie: smugi lamp (`lampStreaks` w `npr/toon-shader.ts`) rysują się tylko na wodzie mapy, a znacznik „mokre” (alfa 0,5) gaśnie przy suchej pogodzie. Znacznik „szkło” (alfa 0,66) świeci zawsze.
 
@@ -87,9 +87,11 @@ Nowe kształty wchodzą rodzinami (jedna partia na rodzinę), a nie pokojami, wi
 | W5 | Modele bez brył: kafle, plakat i ramki kliniki, naklejki Koi, znaki wyjścia w klinice, garażu P-2 i na peronach | M | nic | `tools/blender/rooms`, `room-detail.ts`, `*-detail.ts` |
 | W6 | Sklepy: szafki nad ladą, terminal i kubek | M | W2 | jak W5 i `room-dressing-shops.ts` |
 | W7 | Food hall: kuchnie i lampiony; wózek yatai | M | nic | jak W5 i `alchemia/foodhall-*.ts` |
-| W8 | Rzeczy z bryłą: biurko z monitorami i sejf kliniki, boksy Koi, gabloty Trasy, wózek serwisowy P-2, fontanna atrium; jeden pokój na PR | M każdy | zgoda na hash, H7 z ADR-0031, jeśli użytkownik ją zatwierdzi | `interiors.ts`, sceny Alchemii i Trasy |
+| W8 | Rzeczy z bryłą, które zatrzymują Seki: biurko z monitorami i sejf kliniki, boksy Koi, gabloty Trasy, wózek serwisowy P-2, fontanna atrium; jeden pokój na PR | M każdy | H7 z ADR-0031 (zgoda 23.12) | `interiors.ts`, sceny Alchemii i Trasy |
+| W9 | „Pokoje, które pamiętają” (przyjęte 23.12): ślady po czynach gracza w klinice i Koi; projekt `docs/plany/pomysly-23-12/pokoje.md` | 3 PR-y: S, S, M | W8; trzeci PR po H1 K4 i H6 z ADR-0031 | nowy `room-memory.ts`, `room-detail.ts`, karty |
+| W10 | Kapsuła na Jezuickiej jako dom Seki (przyjęte 23.12); projekt `docs/plany/pomysly-23-12/kapsula.md` | 4 PR-y: M, S, M, S | W9 | `capsule-detail.ts`, `wait-controller.ts`, ink |
 
-Kolejność: W1, W2, W3, potem W5–W7, W4 po wyniku W3, W8 na końcu.
+Kolejność: W1, W2, W3, potem W5–W7, W4 po wyniku W3, na końcu W8, W9 i W10. Kapsuły nie ubiera się wcześniej generatorem, bo cudze rzeczy znikają z niej po pierwszej nocy.
 
 ### 3. Wartości
 
@@ -118,12 +120,11 @@ Kolejność: W1, W2, W3, potem W5–W7, W4 po wyniku W3, W8 na końcu.
 - Migotanie: płaska plama leży co najmniej 0,02 m nad podłogą (propozycja; wartość sprawdza zrzut z 6 m).
 
 ### 6. Zapis i złoty hash
-Zapis bez zmian. W1–W7 nie dodają brył, więc hash nie powinien drgnąć (podłoga złotego hasha leży poza miastem; niesprawdzone przebiegiem). W8 zmienia bryły świata i id rekwizytów. Zgody z 22.12 tego nie obejmują, więc jeśli hash drgnie, PR czeka na użytkownika.
+Zapis bez zmian. W1–W7 nie dodają brył, więc hash nie powinien drgnąć (podłoga złotego hasha leży poza miastem; niesprawdzone przebiegiem). W8 zmienia bryły świata i id rekwizytów. Zgoda jest od 23.12 (`docs/decyzje.md`, „Zgody na zmiany zachowania gry”, pkt 1 i 4): hash zmienia się ręcznie, po PRZYJĘTE weryfikatora, z opisem w commicie.
 
 ### 7. Czego nie wiadomo
 - Czy połysk widać na telefonie: rozstrzyga W3, a potem oko użytkownika.
 - Ile trójkątów ma najcięższy pokój: pomiar na początku W5.
-- „Pokoje, które pamiętają” (ślady po graczu we wnętrzach): przyjęte 23.12, budowa po W8. Projekt: `docs/plany/pomysly-23-12/pokoje.md`.
 
 ## Konsekwencje
 - Mniej PR-ów i bez stosów. Jedna reguła dla wszystkich pokoi, więc łatwiej utrzymać zasady.

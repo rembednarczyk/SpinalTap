@@ -1,6 +1,6 @@
 # ADR-0138: Wspomnienie świadka
 
-Status: Przyjęty (22.12, decyzja użytkownika: „Zgadzam się że wszystkimi rekomendacjami z przeglądów adr”, `docs/decyzje.md`, „Przegląd otwartych ADR-ów: osiem odpowiedzi”, pkt 1: „potem wspomnienie świadka jako 1–3 nieruchome kadry w telefonie”). Wyróżnik 2, drugi w kolejce, po ADR-0137. Wersja ruchoma dopiero po ocenie kadrów przez użytkownika. Niczego jeszcze nie ma w kodzie. Właściciele: Rendering / NPR (kadr), Infra (`packages/app`), UI / HUD (telefon). Dotyczy ADR-0029 (świadkowie), ADR-0028 (telefon), ADR-0079 (telefon gracza), ADR-0031 (limity plików). Stan kodu: `origin/main` b7e719bf, ścieżki od `packages/`. Kod czytany, nic nie uruchamiano.
+Status: Przyjęty (22.12, decyzja użytkownika: „Zgadzam się że wszystkimi rekomendacjami z przeglądów adr”, `docs/decyzje.md`, „Przegląd otwartych ADR-ów: osiem odpowiedzi”, pkt 1: „potem wspomnienie świadka jako 1–3 nieruchome kadry w telefonie”). Wyróżnik 2. ADR-0137 E1 jest w main (#2058), więc E1 można zaczynać. Wersja ruchoma dopiero po ocenie kadrów przez użytkownika. Niczego jeszcze nie ma w kodzie. Właściciele: Rendering / NPR (kadr), Infra (`packages/app`), UI / HUD (telefon). Dotyczy ADR-0029 (świadkowie), ADR-0028 (telefon), ADR-0079 (telefon gracza), ADR-0031 (limity plików). Stan kodu: `origin/main` b7e719bf, ścieżki od `packages/`. Kod czytany, nic nie uruchamiano.
 
 ## Kontekst
 - Przechodzień, który zobaczy przestępstwo, dzwoni 5 s (`core/src/crime/rules.ts`, `WITNESS_CALL_SECONDS`) i zgłasza je. Gra wie, kto dzwoni i za co: `WitnessCalling`, potem `CrimeReported` z `witnessId` (`core/src/events/domain-events.ts:160-162`).
@@ -28,9 +28,9 @@ Status: Przyjęty (22.12, decyzja użytkownika: „Zgadzam się że wszystkimi r
 - Kolejność dla kadru: włączyć korzeń, przeliczyć model i broń samej Seki z czasem 0, zdjąć rozjaśnienie z bliska (`fadeFigure` na 0), schować ręce i broń z widoku z oczu, narysować, przywrócić wszystko.
 - W widoku zza pleców i za kierownicą ciało jest już włączone.
 
-**Ile kosztuje dodatkowa klatka?** Tyle, co jedna pełna klatka tej sceny. Limity wywołań rysowania: deptak 541, Rynek 335, telefon na Low 239 (`tools/perf-budgets.json`). Czasu na telefonie nikt nie zmierzył. Przy celu 30 kl./s klatka trwa 33 ms, więc spodziewamy się jednego przycięcia do ok. 66 ms na kadr (rachunek). Rozstrzyga pomiar w E1.
+**Ile kosztuje dodatkowa klatka?** Tyle, co jedna pełna klatka tej sceny. Limity wywołań rysowania: deptak 541, Rynek 335, telefon na Low 239 (`tools/perf-budgets.json`). Zwykła klatka na telefonie użytkownika trwa 31,1 ms, a z nowym wyglądem (`?look=full`) 46,4 ms (ADR-0079, pomiary 23.12 i 29.12). Kosztu samego dodatkowego kadru nikt nie zmierzył. Rachunek: przycięcie do ok. 62 ms dziś i ok. 93 ms z nowym wyglądem, czyli ponad próg 40 ms. Dlatego E1 od razu porównuje pełny kadr z drogą zapasową (mała tekstura bez kreski).
 
-**Kiedy ją narysować?** W pierwszej rysowanej klatce po `WitnessCalling`, w tym samym obrocie pętli **przed** zwykłym `scene.render()` (`app/src/main.tsx:274-276`). Przeglądarka pokazuje dopiero koniec obrotu, więc gracz nie zobaczy cudzego widoku. Tylko wtedy, gdy `pacer.canDraw`. Nigdy dwa kadry w jednym obrocie.
+**Kiedy ją narysować?** W pierwszej rysowanej klatce po `WitnessCalling`, w tym samym obrocie pętli **przed** zwykłym `drawPicture` (`app/src/game-frame.ts`). Kadr świadka nie idzie przez `drawPicture`, bo ta funkcja zgłasza też gotowy obraz dla autozapisu (G-2190). Przeglądarka pokazuje dopiero koniec obrotu, więc gracz nie zobaczy cudzego widoku. Tylko wtedy, gdy `pacer.canDraw`. Nigdy dwa kadry w jednym obrocie.
 
 **Co z pamięcią i zapisem?** Kadr 384 × 216 jako JPEG to ok. 25 KB (szacunek), więc 8 wspomnień po 3 kadry to ok. 0,6 MB. Kadry żyją tylko w pamięci strony i do zapisu nie trafiają. Po wczytaniu i w nowej grze lista jest pusta, jak cała skrzynka telefonu (decyzja użytkownika 22.12, plan H1).
 
@@ -42,12 +42,12 @@ Gotowe: zdarzenia świadka, kolejka i skrzynka telefonu, która sama trzyma wiad
 ### Etapy
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Pliki |
 |---|---|---|---|---|
-| E1 | Kadr z podanego oka i celu, dostępny tylko z debugowania; pomiar kosztu i zrzuty | M | brak | `engine/src/renderer/memory-shot.ts` (nowy), `character-views.ts` (metoda pozy jednej postaci), `app/src/debug-wiring.ts` |
-| E2 | Jeden kadr na zgłoszenie, zakłócenie, wiadomość w telefonie, teksty pl i en, `changelog.d` | M | E1, H1 (wspólne sprzątanie po starej grze) | `app/src/presenters/witness-memory.ts` (nowy), `phone-hud.ts`, `phone.ts`, `main.tsx` (jedno wywołanie), `ui/src/phone/phone.tsx`, `ui/src/store/hud-vm.ts`, `ui/src/i18n/{pl,en}` |
-| E3 | Drugi i trzeci kadr | S | E2 i pomiar na telefonie | `witness-memory.ts` |
+| E1 | Kadr z podanego oka i celu, dostępny tylko z debugowania; pomiar kosztu pełnego kadru i drogi zapasowej, zrzuty | M | brak | `engine/src/renderer/memory-shot.ts` (nowy), `character-views.ts` (metoda pozy jednej postaci), `app/src/debug-wiring.ts` |
+| E2 | Jeden kadr na zgłoszenie, zakłócenie, wiadomość w telefonie, teksty pl i en, `changelog.d` | M | E1 | `app/src/presenters/witness-memory.ts` (nowy), `phone-hud.ts`, `phone.ts`, `game-frame.ts` (jedno wywołanie), `ui/src/phone/phone.tsx`, `ui/src/store/hud-vm.ts`, `ui/src/i18n/{pl,en}` |
+| E3 | Drugi i trzeci kadr | S | E2 i pomiar dodatkowego kadru na telefonie użytkownika (ADR-0079) | `witness-memory.ts` |
 | Ocena | Użytkownik ogląda kadry w grze i decyduje o ruchu, kasowaniu i wykupie | brak kodu | E3 | nowa decyzja |
 
-Technika (E1): przestawić główną kamerę, narysować scenę, skopiować płótno na małe płótno 2D (`drawImage`), oddać kamerę, potem zakodować w tle (`toBlob`). Zaleta: działają kreska, poświata i kolory, które są przypięte do głównej kamery (`npr/line-art.ts`, konstruktor). Osobna tekstura 384 × 216 byłaby tańsza w pikselach, ale bez kreski i z tą samą liczbą wywołań. To droga zapasowa, jeśli pomiar przekroczy próg. `setReferenceView` się nie nadaje, bo zmienia też wczytywanie miasta (`babylon-renderer.ts`, `frame`).
+Technika (E1): przestawić główną kamerę, narysować scenę, skopiować płótno na małe płótno 2D (`drawImage`), oddać kamerę, potem zakodować w tle (`toBlob`). Zaleta: działają kreska, poświata i kolory, które są przypięte do głównej kamery (`npr/line-art.ts`, konstruktor). Osobna tekstura 384 × 216 byłaby tańsza w pikselach, ale bez kreski i z tą samą liczbą wywołań. To droga zapasowa; E1 mierzy obie, a wygrywa ta, która mieści się w progu. `setReferenceView` się nie nadaje, bo zmienia też wczytywanie miasta (`babylon-renderer.ts`, `frame`).
 
 ### Wartości
 | Co | Wartość | Źródło |
@@ -83,6 +83,6 @@ Technika (E1): przestawić główną kamerę, narysować scenę, skopiować pł�
 Bez zmian. Kadr czyta świat i niczego w nim nie zmienia.
 
 ### Czego nie wiadomo
-- Czas dodatkowej klatki na telefonie: pomiar E1 na maszynie agenta, potem 15 minut z telefonem użytkownika (ADR-0079).
+- Czas dodatkowego kadru na telefonie: pomiar E1 na maszynie agenta, potem razem z najbliższym pomiarem pełnej mocy na telefonie użytkownika (ADR-0079).
 - Czy kreska przetrwa zmniejszenie obrazu: przy 216 px wysokości linie są bardzo cienkie, a na Low kreski w ogóle nie ma (`npr/quality.ts:53`). Ocena na zrzutach E1.
 - Czy pomysł działa na gracza: użytkownik po E3.

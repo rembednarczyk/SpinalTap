@@ -38,6 +38,7 @@ import type * as CrowdClear from "./crowd-clear.ts";
 import { type FiguresOut, addFigures } from "./props-figures.ts";
 import type * as TrafficBake from "./traffic-bake.ts";
 import type { TrafficNet } from "./traffic-layer.ts";
+import type { VanTable } from "../../../packages/sim/src/content/lublin/van-slot.ts";
 
 /**
  * The city's chunks from the tiles, in before the module runner loads any module of the city
@@ -195,7 +196,10 @@ export const buildProps = async (extra: readonly Plugin[] = []): Promise<BuiltPr
 /**
  * The street's traffic net over the furniture of this run (ADR-0115 B3c5b): the game's own code through the module
  * runner, as the furniture's rules read it (G-745: never the committed table). The net reads the bus stops among the
- * furniture, so it is baked after it.
+ * furniture, so it is baked after it. With it the delivery vans' lines it was made of (G-2224): laid in this run, for no
+ * table of them is in this process (`van-slot.ts`).
  */
-export const trafficOver = async (built: Pick<BuiltProps, "byChunk" | "sitesText">, extra: readonly Plugin[] = []): Promise<TrafficNet> =>
-  (await runWith<typeof TrafficBake>("tools/osm-import/src/traffic-bake.ts", built.byChunk, built.sitesText, extra)).trafficNet();
+export const trafficOver = async (built: Pick<BuiltProps, "byChunk" | "sitesText">, extra: readonly Plugin[] = []): Promise<{ readonly net: TrafficNet; readonly vans: VanTable }> => {
+  const bake = await runWith<typeof TrafficBake>("tools/osm-import/src/traffic-bake.ts", built.byChunk, built.sitesText, extra);
+  return { net: bake.trafficNet(), vans: bake.vans() };
+};

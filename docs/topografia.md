@@ -470,6 +470,8 @@ Statusy: `celowe`, `do poprawy` (z G-NNN), `poprawione (#PR)`.
 | T-448 | Krakowskie, Stare Miasto, Podzamcze, Nabrzeże: 143 domy z rejestru NID bez znacznika w OSM (data/nid/register.json), w tym Noworybna 3 w66293199 i oficyna Lubartowska 16 w232464405 | do G-2253 ślady zużycia jak na zwykłych domach pod ?look=elewacje; teraz stan ściany 0 przez listed | domy wpisane do rejestru zabytków (Noworybna 3 w wykazie jako Olejna 11 / Rybna 8, A/550; oficyna A/529, BK.10654) | zabytek | poprawione (#2212, G-2253) |
 | T-449 | Krakowskie Przedmieście, 11 z 14 frontów 2077 | lekkie ślady wieku z facade2077/state.ts | domy z rejestru zabytków; reguła P3a-3 mówi o stanie 0 | zabytek | celowe do decyzji użytkownika: wariant 2 ścian wybrany 28.12 dla centrum |
 | T-450 | Krakowskie Przedmieście 7 w67499277 (321,4; −73,6) i fronty 2077 | portal z koziołkiem, zworniki, konsole, naczółki | kamienice z rejestru NID bez tych dodatków; prawdziwy portal nr 7 nieustalony; pole tarczy szarofioletowe, bez czerwieni herbu | zabytek (warstwa 2077) | celowe (ADR-0143, #2219) |
+| T-451 | Podzamcze, schody zamkowe (x 767–814, z ok. 243) | podesty poziome, 65 stopni, grunt pod biegiem do 0,8 m pod NMT, żeby teren nie zakrywał stopni | podesty poziome, 65 stopni | teren | celowe (G-849), po poprawce #2218 |
+| T-452 | 12 biegów schodów z OSM, m.in. w174897217 (668; −203) i w65351905 (760; 220) | poziome podesty między stopniami | OSM podaje liczbę stopni (50 i 12), o podestach milczy | geometria | celowe (G-2276, #2218) |
 
 Audyt 1 (31.10): Krakowskie Przedmieście i Stare Miasto. Położenie zabytków (odchyłka do 0,06 m), skala (9 odcinków co do 0,02 m), nazwy i kierunki ulic oraz teren (mediana 0,02 m, p95 0,18 m względem NMT) zgodne. Następne: Podzamcze i Nabrzeże.
 

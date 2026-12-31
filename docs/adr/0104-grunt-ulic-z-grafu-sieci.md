@@ -146,15 +146,15 @@ Geometria ulicy wynika z tego, jak ulicę opisują źródła, a nie z oceny wzro
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| E4a | Raport próby do main; 24 testy syntetyczne liczone poza grafem (`OFF_GRAPH`), bez zmiany tablic | S | nic | `tools/osm-import/test` (generate, kerb-fill, zebra-fit, lane-fit) |
+| E4a | Raport próby do main i sztuczna dzielnica poza grafem dla testów syntetycznych, bo po przełączeniu Starego Miasta żadna prawdziwa nie zostanie; część gotowa: pomocnik `OFF_GRAPH` działa w czterech testach | S | nic | `tools/osm-import/test/off-graph.ts`, `docs/plany` |
 | E4b | Cztery prawdziwe skutki próby: woda na zebrze (632,6; 149,3), balustrada Królewskiej (G-977), barierka 0,04 m od placu (677,2; 35,5; G-613), łańcuch po zachodniej stronie Wyszyńskiego | M | E4a | `streets/`, `props-*`, `breaklines` |
 | E4c | Chodnik bez danych o nawierzchni bierze bruk od brukowanej jezdni; przełączenie Starego Miasta, tablice, baza skanu, przegląd kuratora | M | E4b | `streets/graph-bands.ts`, tablice, baza |
 | E5a | Wnętrze kwartału jako oczko grafu bez pasów ulic i budynków; wypełnienie z ortofoto tylko tam. Najpierw Krakowskie | M | E4c | `streets/`, `ground.ts` |
 | E5b | Pozostałe dzielnice, po jednym PR-ze na dwie | M | E5a | tablice, baza |
-| E6a | `rectClip` zamiast `clipRingToRect`, jeden próg okruchów (G-665) | S | nic | `ground.ts:73` i `:477`, `kerb-widen.ts:112`, dwa testy w `tools/glitch-scan/test` |
+| E6a | `rectClip` zamiast `clipRingToRect`, jeden próg okruchów (przyczyna G-665, wpis w archiwum, #440) | S | nic | `ground.ts:73` i `:477`, `kerb-widen.ts:112`, dwa testy w `tools/glitch-scan/test` |
 | E6b | Drogi `highway=service` na grafie albo własny prosty pas | M | E4c | `streets/along-footways.ts:8`, `streets/` |
 | E6c | Usunięcie `kerb-fill.ts`, `kerb-widen.ts`, `kerb-lawn.ts` i kontroli bez przedmiotu | M | E5b, E6b | ok. −670 linii, skan `kerb-fill-*` |
-| E6d | Uproszczenie obrysów gruntu do 10 cm | S | E6c | `ground.ts`, tablice |
+| E6d | Uproszczenie obrysów gruntu do 10 cm, z przesunięciem krawężnika; odchudzenie bez zmiany obrazu robi wcześniej ADR-0143 P3-grunt | S | E6c, ADR-0143 P3-grunt | `ground.ts`, tablice |
 | S1 | Tylko skan: `walk-blocked` przejmuje sześć kontroli schodków (dawne ADR-0080 PR 9) | S | nic | `tools/glitch-scan/src/walk-coverage.ts` |
 
 **Co zostaje poza usuwaniem.** `bridge-fill.ts` obsługuje mosty, a `lane-fit.ts` układa pasy na osi nowego modelu. Wcześniejszy plan „ok. −1000 linii” liczył je razem, realnie znika ok. 670. `kerbFills` działa dziś we wszystkich dzielnicach dla dróg `service` (`generate.ts:457`), bo graf ich nie zna, dlatego E6b stoi przed E6c.

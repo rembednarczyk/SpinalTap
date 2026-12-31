@@ -874,7 +874,11 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 
 **Limit wierzchołków miasta: 3 mln (użytkownik, 30.12):** „Co powiesz na 3mln na miasto przy naszych ambicjach?”, po informacji, że miasto z fasadami 2077 ma 2 502 381 wierzchołków (G-2280). Limit całego miasta w pamięci rośnie z 2,5 do 3 mln (ADR-0079). Test liczy odtąd także miasto z fasadami. Limity obrazu z jednego miejsca (wywołania rysowania, siatki, trójkąty na telefonie) i 2 % światła na front bez zmian.
 
+**Tablica: kolumna „Weryfikacja” (użytkownik, 31.12):** „Tak, wprowadź obie grupy i popraw W toku oraz ADR-y”. W „Weryfikacji” są PR-y w trakcie niezależnej kontroli i rzeczy do obejrzenia przez użytkownika (z linkiem i jednym zdaniem, na co patrzeć; karta znika po odpowiedzi, uwagi idą do rejestru). „W toku” pokazuje tylko prace, które naprawdę trwają, glitche naprawione częściowo wracają do „Do zrobienia” z etykietą. ADR-y i ich etapy liczy skrypt z dokumentów.
+
 **Nowa Seki, piąta runda (użytkownik, 30.12):** „Tak zgadzam się na piątą rundę Seki”. Wąska: włosy z przodu, usta, brzeg koszulki, ochraniacze kolan i punkt na kurtce Hebi. Wszczepy dalej bez zmian. Po rundzie arkusz do użytkownika.
+
+**Nowa Seki, szósta runda (użytkownik, 31.12):** „Tak, zrób szóstą rundę Seki. Upewnij się, że Seki ma kobiece kształty - podkreślone pośladki i wydatniejszy biust. Wszczep na szyi też nie powinien się nagle ucinać tylko być zintegrowany z ciałem”. Granice z 22.12 zostają: naturalna dorosła sylwetka w ubraniu roboczym, bez obcisłości i kadrów skupionych na ciele. Zasada „wszczepy bez zmian” (30.12) dalej obowiązuje poza szyją.
 
 **Reszta sprawdzeń na GitHubie (użytkownik, 31.12):** „Tak, wprowadź tę zmianę w zasadach agentów”, po pytaniu „Czy w takim razie oddajemy githubowi robotę?”. Autor puszcza lokalnie typy, styl kodu i testy samej zmiany (`pnpm gates`), a depcheck, code-health, testy powiązane, hashe i build liczy CI na PR-ze. Powód: pełny bieg trwał 27 min i jego testy padały na limicie czasu od obciążenia maszyny. Nic nie wchodzi do main bez zielonego CI. Gdy GitHub nie działa, wracamy na ten czas do pełnych sprawdzeń u nas (`pnpm gates --bez-ci`).
 
