@@ -52,6 +52,31 @@ describe("the generator's shrubs", () => {
     expect(Array.from({ length: s.vertexCount }, (_, i) => s.colors[i * 4]! > s.colors[i * 4 + 1]!)).toContain(true);
   });
 
+  it.each([1, 2, 3])("shrub %i: seen from above, leaves lie on its middle, not a bare lump", (shape) => {
+    const s = nearModel("shrubs", shape, "high");
+    const at = (i: number, k: number): number => s.positions[s.indices[i]! * 3 + k]!;
+    const [x, z] = [span(s, 0), span(s, 2)].map((r) => (r[0] + r[1]) / 2) as [number, number];
+    /** The colour on top at (px, pz), or "" where it is open. */
+    const top = (px: number, pz: number): string => {
+      let [high, seen] = [-Infinity, ""];
+      for (let t = 0; t < s.indices.length; t += 3) {
+        const d = (a: number, b: number): number => (at(b, 0) - at(a, 0)) * (pz - at(a, 2)) - (at(b, 2) - at(a, 2)) * (px - at(a, 0));
+        const [u, v, w] = [d(t + 1, t + 2), d(t + 2, t), d(t, t + 1)];
+        if (Math.sign(u) !== Math.sign(v) || Math.sign(v) !== Math.sign(w)) continue;
+        const y = (at(t, 1) * u + at(t + 1, 1) * v + at(t + 2, 1) * w) / (u + v + w);
+        if (y > high) [high, seen] = [y, s.colors.slice(s.indices[t]! * 4, s.indices[t]! * 4 + 3).map((c) => c.toFixed(4)).join()];
+      }
+      return seen;
+    };
+    const colours: string[] = [];
+    for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) colours.push(top(x + i * 0.06, z + j * 0.06));
+    // The lump is all of one colour, the leaves of many.
+    const count = new Map<string, number>();
+    for (const c of colours) if (c) count.set(c, (count.get(c) ?? 0) + 1);
+    // Bare it was 0.31 to 0.39.
+    expect(Math.max(...count.values()) / colours.length).toBeLessThan(0.2);
+  });
+
   it("stand in the full look, each of them somewhere; the blobs without it and on the phones", () => {
     const shapes = Array.from({ length: 60 }, (_, i) => piece("shrubs", 0, true, i * 7.3, i * 3.1).shape);
     expect(new Set(shapes)).toEqual(new Set(Array.from({ length: GROWN_SHRUBS }, (_, i) => i + 1)));
