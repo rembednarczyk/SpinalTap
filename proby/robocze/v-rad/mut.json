@@ -1,0 +1,79 @@
+{
+ "opis": "kontrola radiowóz",
+ "testy": [
+  "packages/sim/test/police-corner.test.ts",
+  "packages/sim/test/police-keep-line.test.ts",
+  "packages/sim/test/police-map-on-call.test.ts",
+  "packages/sim/test/police-round-map.test.ts",
+  "packages/sim/test/police-solids.test.ts",
+  "packages/sim/test/police-turn-by-her.test.ts",
+  "packages/sim/test/police-wait-by.test.ts",
+  "packages/sim/test/police-parked-cars.test.ts",
+  "packages/sim/test/police-turn-back.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "klucz pamięci bez room",
+   "plik": "packages/sim/src/world/police-solids.ts",
+   "tekst": "const key = `${s} ${over.toFixed(2)} ${room}`;",
+   "zamiana": "const key = `${s} ${over.toFixed(2)}`;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odczyt od pół metra dalej",
+   "plik": "packages/sim/src/world/police-solids.ts",
+   "tekst": "let s = Math.floor(along * 2) / 2;",
+   "zamiana": "let s = Math.floor(along * 2) / 2 + 0.5;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "druga strona także z boku",
+   "plik": "packages/sim/src/world/police-round.ts",
+   "tekst": "if (aside === 0 && Math.abs(far) <= MAX_ASIDE",
+   "zamiana": "if (Math.abs(far) <= MAX_ASIDE",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "WIDE do środka",
+   "plik": "packages/sim/src/world/police-round.ts",
+   "tekst": "aside + Math.sign(aside) * WIDE)",
+   "zamiana": "aside - Math.sign(aside) * WIDE)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "goBy mapa z TOUCH zawsze",
+   "plik": "packages/sim/src/world/police-beside.ts",
+   "tekst": "overIsClear(path, along, to, o, Math.min(beside, TOUCH))",
+   "zamiana": "overIsClear(path, along, to, o)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drivenOver krócej o połowę",
+   "plik": "packages/sim/src/world/police-beside.ts",
+   "tekst": "drivenOver(near, (to + z) / PASS_SPEED)",
+   "zamiana": "drivenOver(near, (to + z) / PASS_SPEED / 2)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drivenOver bez długości",
+   "plik": "packages/sim/src/world/police-beside.ts",
+   "tekst": "l: o.l + (Math.hypot(o.vx, o.vz) * time) / 2",
+   "zamiana": "l: o.l",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "cofanie: mapa bez zapasu",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "!clear(tail.x, tail.z, half.x + SWING_CLEAR)",
+   "zamiana": "!clear(tail.x, tail.z, half.x)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "łuk powrotu ze znoszeniem",
+   "plik": "packages/sim/src/world/police-driver.ts",
+   "tekst": "Math.sin(steerAt(car, to).alpha)",
+   "zamiana": "Math.sin(alpha)",
+   "oczekiwanie": "pada"
+  }
+ ]
+}

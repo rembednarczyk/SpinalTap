@@ -1,0 +1,577 @@
+diff --git a/packages/engine/src/npr/door-panes.ts b/packages/engine/src/npr/door-panes.ts
+index eedc182bc..19240fc39 100644
+--- a/packages/engine/src/npr/door-panes.ts
++++ b/packages/engine/src/npr/door-panes.ts
+@@ -22,7 +22,7 @@ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Nu
+ const [D, A, R] = [DOOR_PANES, DOOR_PANES.arm, ROOM_LOOK];
+ 
+ export const DOOR_PANES_GLSL = /* glsl */ `
+-#ifdef PANES
++#if defined(PANES) || defined(${ROOMS})
+ bool isDoorPane(float a) {
+   return a > ${f(D.mark - D.slack)} && a < ${f(D.mark + D.slack)};
+ }
+@@ -83,7 +83,7 @@ ${shopLine("  float h = hash(vec2(c, seed * 53.0));", "night")}
+ `;
+ 
+ /** After the rooms: the door's glass in the place of what the wall has there. */
+-export const DOOR_PANES_MAIN_GLSL = /* glsl */ `#ifdef PANES
++export const DOOR_PANES_MAIN_GLSL = /* glsl */ `#if defined(PANES) || defined(${ROOMS})
+   if (isDoorPane(vColor.a)) glass = doorGlass(vUV.x, vUV.y, vUV2, vColor, vWorldPos, n, v, wallward, dist, night, facadeGlow);
+ #endif
+ `;
+diff --git a/packages/engine/src/npr/shop-fronts.ts b/packages/engine/src/npr/shop-fronts.ts
+index 776878eca..407a908a3 100644
+--- a/packages/engine/src/npr/shop-fronts.ts
++++ b/packages/engine/src/npr/shop-fronts.ts
+@@ -38,13 +38,19 @@ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n)
+ export const SHOP_LIGHT = LIGHTS.map(([from, c]) => (from > 0 ? `h > ${f(from)} ? vec3(${c.map(f).join(", ")})` : `vec3(${c.map(f).join(", ")})`)).join(" : ");
+ 
+ /**
+- * On the clinic's front of 2077 (ADR-0143 P3a-3) the second front, which the door of the game stands in, has the light of the
++ * On the clinic's front, of 2077 or among the neons (ADR-0143 P3a-3), the second front, which the door of the game stands in, has the light of the
+  * first one, by night and by day: the pane on the door's one side was yellow, on its other side and in the door pink, one room.
+  */
+ export const CLINIC_LIGHT = { front: 1, as: 0 } as const;
+ 
+-/** The short wall at the corner of the rings' shop (world m: x from and to, z from and to), its third pink one: warm, so the house has two. Too short to light the air (`neon-sources.ts`), so the shader alone knows it. */
+-const RINGS_CORNER = [350.9, 352.4, -79.6, -77.2] as const;
++/**
++ * Walls whose pink fronts are warm by night, so a house of the model street has two pink ones at most (world m: x from and to, z from and
++ * to): the rings' shop but for its two walls along the street, and the Siec's but for its front.
++ */
++const WARM = [[350.9, 371, -79.45, -64.6], [358.85, 359.45, -84, -80.65], [325, 344.5, -71.55, -47]] as const;
++/** Whether this place (world m) is on one of them: here, and in GLSL. */
++export const onWarmWall = (x: number, z: number): boolean => WARM.some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
++const warmWall = WARM.map(([a, b, c, d]) => `vWorldPos.x > ${f(a)} && vWorldPos.x < ${f(b)} && vWorldPos.z > ${f(c)} && vWorldPos.z < ${f(d)}`).join(" || ");
+ 
+ const rolled = ([a, b, k, parts]: readonly [number, number, number, number]): string => `mod(floor(seed * 256.0) * ${f(a)} + c * ${f(b)} + ${f(k)}, ${f(parts)}) / ${f(parts)}`;
+ 
+@@ -60,9 +66,8 @@ export const shopLine = (line: string, night?: string): string => {
+   if (!line.includes(OLD.light)) return both(neon, line);
+   // The clinic's: the same rolls once more, by the other front's number.
+   const by = (l: string): string => `  if (${clinicWall("vWorldPos")} && abs(c - ${f(CLINIC_LIGHT.front)}) < 0.5) ${l.trim().replace("float ", "").replace(/\bc\b/g, f(CLINIC_LIGHT.as))}`;
+-  const [x0, x1, z0, z1] = RINGS_CORNER.map(f);
+-  const corner = `  if (vWorldPos.x > ${x0} && vWorldPos.x < ${x1} && vWorldPos.z > ${z0} && vWorldPos.z < ${z1}) h = 0.0;`;
+-  return `${both(neon, line)}\n#ifdef WORN\n${both(`${by(neon)}\n${corner}`, by(line))}\n#endif`;
++  const warm = `  if (h > ${f(DEEP)} && (${warmWall})) h = 0.0;`;
++  return `${both(neon, line)}\n#if defined(WORN) || defined(NEON)\n${both(`${by(neon)}\n${warm}`, by(line))}\n#endif`;
+ };
+ 
+ const roll = (seed: number, c: number, [a, b, k, parts]: readonly [number, number, number, number]): number => ((Math.floor(seed * 256) * a + c * b + k) % parts) / parts;
+@@ -70,12 +75,12 @@ const roll = (seed: number, c: number, [a, b, k, parts]: readonly [number, numbe
+ /** How wide a wall's shop fronts are over its bays. */
+ export const shopWide = (seed: number): number => ((seed * 3.1) % 1 > 0.5 ? 1 : 2);
+ 
+-/** The light behind the front `c` of a wall (the screen's colour), on the clinic's own (`clinic`) as `CLINIC_LIGHT` has it; null with its shutter down. */
+-export const shopLight = (seed: number, c: number, clinic = false): readonly [number, number, number] | null => {
++/** The light behind the front `c` of a wall (the screen's colour), on the clinic's own (`clinic`) as `CLINIC_LIGHT` has it, on a `warm` wall (`onWarmWall`) never pink; null with its shutter down. */
++export const shopLight = (seed: number, c: number, clinic = false, warm = false): readonly [number, number, number] | null => {
+   if (roll(seed, c, SHOP_ROLL.shutter) >= SHOP_ROLL.shut) return null;
+   const by = clinic && c === CLINIC_LIGHT.front ? CLINIC_LIGHT.as : c;
+   const its = roll(seed, by, SHOP_ROLL.light);
+   const pink = its > SHOP_ROLL.pink[0] && its <= SHOP_ROLL.pink[1];
+-  const h = !pink ? its : by % 2 === 0 && (by < 4 || its < SHOP_ROLL.pinkLast) ? its + DEEP : 0;
++  const h = !pink ? its : !warm && by % 2 === 0 && (by < 4 || its < SHOP_ROLL.pinkLast) ? its + DEEP : 0;
+   return LIGHTS.find(([from]) => from === 0 || h > from)![1];
+ };
+diff --git a/packages/engine/src/npr/toon-city.ts b/packages/engine/src/npr/toon-city.ts
+index 8761cce16..e723e1943 100644
+--- a/packages/engine/src/npr/toon-city.ts
++++ b/packages/engine/src/npr/toon-city.ts
+@@ -3,7 +3,7 @@ import { DUSK_HOMES, MONUMENT_MARK } from "./dusk-look";
+ import { layerGlsl } from "./detail-layers";
+ import { NEON_DRAWN_GLSL } from "./neon-air";
+ import { SHOP_LIGHT, shopLine } from "./shop-fronts";
+-import { FAR_PANES, HOME_LIGHT, ROOMS } from "./toon-rooms";
++import { FAR_PANES, HOME_LIGHT, LAMPED, LAMPED_GLSL, ROOMS } from "./toon-rooms";
+ import { TOWN_WALL } from "./town-mark";
+ import { WALL_PAINT } from "./wall-paint";
+ import { WORN_MARK, WORN_TOP } from "./worn-mark";
+@@ -193,9 +193,14 @@ ${shopLine("    float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;",
+   float transom = (1.0 - step(0.03 / storey, abs(fy - 0.66))) * step(style, 1.5);
+ #ifdef ${ROOMS}
+   float passage = row < 0.5 && style < 1.5 ? step(abs(c - 1.0), 0.5) * step(0.35, hash(vec2(seed, 3.0))) : 0.0;
++${LAMPED_GLSL}
++  if (lamped && passage < 0.5) {
++    lit = night;
++    litCol = vec3(${LAMPED.color.join(", ")});
++  }
+   vec3 col = mix(church + passage > 0.5 ? dark : ${FAR_PANES.glass}, litCol, lit);
+   transom = ${FAR_PANES.bars};
+-  if (passage < 0.5) col = mix(col, mix(vec3(0.03, 0.035, 0.045), ${FAR_PANES.steel}, night), max(mullion, transom) * detail);
++  if (passage < 0.5) col = mix(col, ${FAR_PANES.steel}, max(mullion, transom) * detail);
+ #else
+   vec3 col = mix(dark, litCol, lit);
+   col = mix(col, vec3(0.03, 0.035, 0.045), max(mullion, transom) * detail);
+diff --git a/packages/engine/src/npr/toon-rooms.ts b/packages/engine/src/npr/toon-rooms.ts
+index 80f4790b4..b60633587 100644
+--- a/packages/engine/src/npr/toon-rooms.ts
++++ b/packages/engine/src/npr/toon-rooms.ts
+@@ -1,6 +1,7 @@
+ import { POND, POND_GLSL } from "./koi-pond";
+ import { SHOP_LIGHT, shopLine } from "./shop-fronts";
+ import { SHOPS_GLSL } from "./toon-shops";
++import { clinicWall } from "./worn-mark";
+ 
+ /**
+  * Rooms behind the facades' glass (ADR-0143, `?look=okna`), compiled into the facade material with ROOMS. Interior
+@@ -37,25 +38,37 @@ export const ROOM_LOOK = {
+   fine: [2, 4],
+   /** How far a pixel's width on the wall follows the slant: 0 as wide as from in front, 1 its true width across, the height then far too much. */
+   slant: 0.7,
+-  /** A home's pane with its lamps out, by night: its colour, a share more or less from field to field, and one slanting glint over it: how strong and half how wide (m). */
+-  unlit: { glass: [0.15, 0.17, 0.21], uneven: 0.12, glint: [0.4, 0.09] },
++  /** A home's pane with its lamps out: its colour, a share more or less from field to field, and one slanting glint over it: how strong and half how wide (m); by night its reveal is never darker than the last. */
++  unlit: { glass: [0.15, 0.17, 0.21], uneven: 0.12, glint: [0.4, 0.09], reveal: [0.09, 0.095, 0.12] },
+   /** The steel of a home's frame and its bars, and what is left of it before a lit room; the two bars across at these shares of the pane's height, so a tenement's window has six fields. */
+-  steel: { color: [0.26, 0.285, 0.335], lit: 0.5, bars: [0.64, 0.32] },
++  steel: { color: [0.36, 0.395, 0.465], lit: 0.36, bars: [0.64, 0.32] },
+   /**
+    * A shop front with more glass than `most` metres across is parted by piers so wide, each opening under a low arch that rises this
+    * share of its width: on the clinic, on the Siec beside it and on the rings' shop on the corner (world m: x from and to, z from and to).
+    */
+   parted: { most: 2.2, pier: 0.4, rise: 0.14, at: [[317.6, 338, -77, -71], [350, 369.5, -90, -76.5]] },
++  /** The clinic's portal of 2077 (world m along x, `portal.ts`): an opening it leaves less than `least` metres of to see is wall. */
++  portal: { from: 320.095, to: 322.705, least: 0.8 },
+ } as const;
+ 
++/** The ground floor of the Stary Buks (world m: x from and to, z from and to), its windows lit by night in the bar's light; with the fronts of 2077 they are panes of its own (`STORY`). */
++export const LAMPED = { color: [0.8, 0.518, 0.192], hex: "#cc8431", at: [325.7, 334.6, -95.95, -94.2] } as const;
++
+ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+ const vec3 = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
+ const L = ROOM_LOOK;
+ const P = ROOM_LOOK.parted;
+ 
++/** Whether a window of the lowest row is one of `LAMPED`'s; never with the fronts of 2077. */
++export const LAMPED_GLSL = /* glsl */ `#ifndef WORN
++  bool lamped = row < 0.5 && ${["x", "z"].map((k, i) => `vWorldPos.${k} > ${f(LAMPED.at[2 * i]!)} && vWorldPos.${k} < ${f(LAMPED.at[2 * i + 1]!)}`).join(" && ")};
++#else
++  const bool lamped = false;
++#endif`;
++
+ /** A home's dark pane and its bars from afar, in \`facadeGlass\`: u and fy as there, the pane of a tenement from 0.24 to 0.8 of its storey. */
+ export const FAR_PANES = {
+-  glass: `mix(dark, ${vec3(L.unlit.glass)}, night)`,
++  glass: vec3(L.unlit.glass),
+   steel: `${vec3(L.steel.color)} * mix(1.0, ${f(L.steel.lit)}, lit)`,
+   bars: `max(${L.steel.bars.map((b) => `step(abs(fy - ${f(Number((0.24 + 0.56 * b).toFixed(4)))}), 0.03 / storey)`).join(", ")}) * step(style, 1.5)`,
+ } as const;
+@@ -247,6 +260,14 @@ bool shopPier(vec2 q, vec2 meta) {
+   if (pondPane(meta, c)) return false;
+   float x = q.x - c * wide;
+   vec2 opening = shopOpening(x, wide);
++#ifdef WORN
++  // Beside the clinic's portal no sliver of a window looks out from behind its column.
++  if (${clinicWall("vWorldPos")}) {
++    vec2 o = opening + vWorldPos.x - x;
++    float left = max(min(o.y, ${f(L.portal.from)}) - o.x, 0.0) + max(o.y - max(o.x, ${f(L.portal.to)}), 0.0);
++    if (left > 0.0 && left < ${f(L.portal.least)}) return true;
++  }
++#endif
+   return x < opening.x || x > opening.y || q.y > ground - 0.85 - shopArch(x, opening, wide);
+ }
+ 
+@@ -301,6 +322,8 @@ ${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
+ #ifdef DUSK
+   else light *= homeDim(c, row, seed, dist);
+ #endif
++${LAMPED_GLSL}
++  if (lamped) light = ${vec3(LAMPED.color)};
+   vec2 in2 = at + s * deep;
+   float open = min(min(in2.x - pane.x, pane.z - in2.x), min(in2.y - pane.y, pane.w - (front ? shopArch(in2.x, opening, wide) : 0.0) - in2.y));
+   // The reveal: the lintel's underside in shadow, one jamb darker than the other, the sill catching the light;
+@@ -309,6 +332,7 @@ ${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
+   float ty = s.y > 0.0 ? (pane.w - at.y) / max(s.y, 1e-4) : (pane.y - at.y) / min(s.y, -1e-4);
+   float tone = ty < tx ? (s.y > 0.0 ? 0.18 : 0.75) : (s.x > 0.0 ? 0.4 : 0.22);
+   vec3 col = wall * tone + light * lit * night * (ty < tx ? 0.5 : 0.38) * smoothstep(-0.5 * deep, deep, min(tx, ty));
++  if (!front && !closed) col = max(col, ${vec3(L.unlit.reveal)} * night * (1.0 - lit));
+   float self = 0.0;
+   if (open > -px) {
+     float day = 1.0 - night;
+@@ -328,17 +352,17 @@ ${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
+       vec3 mirror = paneSky(in2, reflect(-v, n), floor(seed * 256.0) + c, px, day, front ? 1.0 : day);
+       float sheen = pow(1.0 - facing, 3.0);
+       if (pond) lit = 1.0;
+-      vec3 room = pond ? pondWater(in2 - 0.5 * (pane.xy + pane.zw), s, pane.zw - pane.xy, c, px, dist, show) * mix(${f(POND.day)}, 1.0, night) : front ? shopRoom(in2, s, size, pane, light, id, shopKind(floor(seed * 256.0)), px, dist) : homeRoom(in2, s, size, pane, light, id, px, dist);
++      vec3 room = pond ? pondWater(in2 - 0.5 * (pane.xy + pane.zw), s, pane.zw - pane.xy, c, px, dist, show) * mix(${f(POND.day)}, 1.0, night) : front ? shopRoom(in2, s, size, pane, light, id, shopKind(floor(seed * 256.0)), px, dist) : lamped ? shopRoom(in2, s, size, pane, light, id, 1.0, px, dist) : homeRoom(in2, s, size, pane, light, id, px, dist);
+       seen = glazed(room, mirror, sheen, cut(pane.w - 0.16, in2.y, px), front ? lit * lit : lit, day);
+       if (!front) {
+         // Nobody home: grey glass that holds a little of the street's light, every field its own shade, and one glint across it.
+         float field = hash(vec2(step(mid, in2.x) + 2.0 * (step(low, in2.y) + step(bar, in2.y)), id));
+         float across = in2.x - mid + 0.55 * (in2.y - 0.5 * (pane.y + pane.w)) - (hash(vec2(id, 31.0)) - 0.5) * 0.6 * (pane.z - pane.x);
+         vec3 grey = ${vec3(L.unlit.glass)} * (1.0 + ${f(L.unlit.uneven)} * (2.0 * field - 1.0) + ${f(L.unlit.glint[0])} * span(across, -${f(L.unlit.glint[1])}, ${f(L.unlit.glint[1])}, px));
+-        seen = mix(seen, (0.9 * grey + 0.25 * mirror) * (1.0 - 0.3 * cut(pane.w - 0.16, in2.y, px)), night * (1.0 - lit));
++        seen = mix(seen, (0.9 * grey + 0.25 * mirror) * (1.0 - 0.3 * cut(pane.w - 0.16, in2.y, px)), 1.0 - lit);
+       }
+       vec3 bars = front ? vec3(0.03, 0.035, 0.045) : ${vec3(L.steel.color)} * mix(1.0, ${f(L.steel.lit)}, lit);
+-      seen = mix(seen, mix(bars, wall * 0.32, 0.6 * day), frame);
++      seen = mix(seen, mix(bars, wall * 0.32, (front ? 0.6 : 0.3) * day), frame);
+     }
+     float inside = cut(0.0, open, px);
+     col = mix(col, seen, inside);
+diff --git a/packages/engine/src/npr/toon-shops.ts b/packages/engine/src/npr/toon-shops.ts
+index 3a2944fde..8c692957a 100644
+--- a/packages/engine/src/npr/toon-shops.ts
++++ b/packages/engine/src/npr/toon-shops.ts
+@@ -11,9 +11,10 @@ export const SHOP_LOOK = {
+   somebody: 0.33,
+   /** `shopKind`: the seed's bin through a line and two remainders, chosen so the story's fronts by the clinic come out right. */
+   roll: [3, 64, 101],
+-  /** A room in pink light: what is left of its light on the back wall, and of the white in its palest things; the plum of a clinic's sheets, white crosses on them. */
+-  rose: { back: 0.8, pale: 0.35 },
+-  sheet: [0.24, 0.13, 0.32],
++  /** A room in pink light: what is left of its light on the back wall, on the clinic's, and of the white in its palest things. */
++  rose: { back: 0.8, clinic: 0.95, pale: 0.35 },
++  /** The clinic's sheet on the glass, one in the middle of an opening over `least` metres wide: its plum, a white cross on it; half its size, how high its middle is and how far behind the pane (m). */
++  sheet: { color: [0.24, 0.13, 0.32], half: 0.36, high: 1.62, deep: 0.05, least: 0.95 },
+ } as const;
+ 
+ /** The kinds in `shopKind`'s order. */
+@@ -74,20 +75,13 @@ vec3 shopWall(vec3 col, vec3 light, vec2 q, vec2 px, float id, float kind, bool
+   float board = 0.0;
+   vec4 goods = vec4(0.0);
+   if (kind < 0.5) {
+-    // The clinic: white cabinets over a counter's height of boxes, a cross between them.
++    // The clinic: white cabinets over a counter's height of boxes.
+     float cabinet = span(q.y, 1.95, 2.75, px.y);
+     float door = calm(cut(-0.02, -abs(fract(q.x / 0.6) - 0.5) * 0.6 + 0.26, px.x), 0.1, 0.1 / px.x);
+     col = mix(col, mix(dusk(light, 0.62), pale, door), cabinet);
+     goods = stacked(q - vec2(0.0, 1.12), px, 0.17, 0.4, id, light);
+     goods.a *= span(q.y, 1.12, 1.9, px.y);
+     board = span(q.y, 1.06, 1.12, px.y) + span(q.y, 1.48, 1.52, px.y);
+-    vec2 c = vec2((fract(q.x / 2.9 + 0.3) - 0.5) * 2.9, q.y - 1.62);
+-    float sheet = cut(-0.42, -max(abs(c.x), abs(c.y)), px.x);
+-    float cross2 = max(cut(-0.28, -abs(c.x), px.x) * cut(-0.1, -abs(c.y), px.y), cut(-0.1, -abs(c.x), px.x) * cut(-0.28, -abs(c.y), px.y));
+-    goods.a *= 1.0 - sheet;
+-    board *= 1.0 - sheet;
+-    // White on plum, never red on white nor white on red.
+-    col = mix(col, mix(vec3(${L.sheet.map(f).join(", ")}), vec3(1.0, 0.96, 1.0), cross2), sheet);
+   } else if (kind < 1.5) {
+     // The bar: bottles on lit shelves behind it, pictures on the walls beside it.
+     float shelves = side ? 0.0 : span(q.y, 1.15, 2.55, px.y);
+@@ -198,7 +192,7 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
+     bool side = hit.y > 0.5;
+     col = shopWall(mix(light, vec3(1.0), 0.12) * 1.06, light, vec2(side ? hit.x : at.x, at.y), vec2(side ? deep.x : across, fine), id, kind, side);
+     if (side) col = col * mix(vec3(1.0), light, 0.15) * 0.96;
+-    else col *= mix(1.0, ${f(L.rose.back)}, rosy(light));
++    else col *= mix(1.0, kind < 0.5 ? ${f(L.rose.clinic)} : ${f(L.rose.back)}, rosy(light));
+   }
+   float lz = 1.5;
+   if (kind > 0.5 && kind < 1.5 && lz < hit.x) {
+@@ -210,7 +204,8 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
+     float lp = px * (1.0 + lz / dist);
+     vec2 l = from + s * lz - vec2((n + 0.5) * 1.15, y);
+     col = mix(col, dusk(light, 0.45), span(l.x, -0.012, 0.012, lp) * cut(0.1, l.y, lp));
+-    col = mix(col, pale, cut(-0.16, -length(to - ray * dot(to, ray)), lp));
++    // No lamp is brighter than its light.
++    col = mix(col, pale * max(light.r, max(light.g, light.b)), cut(-0.16, -length(to - ray * dot(to, ray)), lp));
+   }
+   // The counter across the room, somebody at it, and the goods set out behind the pane.
+   float cz = 2.3;
+@@ -248,5 +243,12 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
+       col = mix(col, h > 0.85 ? light * 0.8 : dusk(light, 0.42), shape * cut(-pane.y - tall, -d.y, dp) * step(few, h));
+     }
+   }
++  if (kind < 0.5 && pane.y > 0.0 && pane.z - pane.x > ${f(L.sheet.least)}) {
++    // Never cut by a pier: it hangs on the glass. White on plum, never red on white nor white on red; a door's glass has crosses of its own.
++    vec2 c = abs(from + s * ${f(L.sheet.deep)} - vec2(0.5 * (pane.x + pane.z), ${f(L.sheet.high)}));
++    float arm = ${f(L.sheet.half)} * 0.68;
++    float white = max(cut(-arm, -c.x, px) * cut(-0.095, -c.y, px), cut(-0.095, -c.x, px) * cut(-arm, -c.y, px));
++    col = mix(col, mix(vec3(${L.sheet.color.map(f).join(", ")}), vec3(1.0, 0.96, 1.0), white), cut(-${f(L.sheet.half)}, -max(c.x, c.y), px));
++  }
+   return col;
+ }`;
+diff --git a/packages/engine/src/renderer/mapcity/cell-plan.ts b/packages/engine/src/renderer/mapcity/cell-plan.ts
+index a22f7b022..ee91173d3 100644
+--- a/packages/engine/src/renderer/mapcity/cell-plan.ts
++++ b/packages/engine/src/renderer/mapcity/cell-plan.ts
+@@ -8,6 +8,7 @@ import { pondHouse } from "./koi-wall";
+ import { type SignGround, planBuildingSigns } from "./sign-plan";
+ import { planVenueSigns } from "./venue-plan";
+ import { designOf } from "./facade2077/assigned";
++import { plainDoorGlass } from "./facade2077/door-glass";
+ import { planFarFacade2077 } from "./facade2077/plan-far";
+ import { type Fronts2077, behind } from "./facade2077/plan-near";
+ import { openCourse } from "./facade2077/portal";
+@@ -78,6 +79,7 @@ export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], l
+     if (fronts && !front) townWalls(sink, from, sink.vertexCount, f, lite ? [] : drainpipes(f));
+     doorwayFrames(sink, f);
+     if (front) wornWalls(sink, from, f);
++    else if (rooms) plainDoorGlass(sink, f, lite);
+     // With a front of 2077 comes its superstructure of 2077 (P3b), on the houses of that table.
+     if (!front || !planNearSuper(sink, f, lite, place)) planNearVertical(sink, f, place);
+     // The clutter on the walls keeps off what is built there; its draws are the same either way.
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts b/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts
+index 1f9b40c92..7e19ca6c8 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts
+@@ -1,9 +1,13 @@
+ import { doorPaneColor } from "../../../npr/door-panes";
+ import { shopWide } from "../../../npr/shop-fronts";
++import type { MeshSink } from "../../mesh-sink";
+ import { wallDecoded } from "../door-slots";
++import type { FacadeFrame } from "../facade-frame";
+ import { DOOR_FRAME, LEAF_TOP } from "../prop-door";
++import { designOf, isFront } from "./assigned";
+ import type { FrontDoor } from "./family";
+-import type { Front } from "./front";
++import { Front } from "./front";
++import { Taken } from "./taken";
+ 
+ /**
+  * The glass of the shops' doors on the fronts of 2077 (ADR-0143, the model street): the door is a prop of the street, whose own
+@@ -40,3 +44,11 @@ export const doorGlass = (fr: Front, doors: readonly FrontDoor[], lite: boolean)
+     if (to - from > (lite ? 0.2 : 0.04)) pane(inner, from, to);
+   }
+ };
++
++/** The same panes on a house of the table whose front of 2077 is not drawn (`?look=full` alone): its doors are the same. */
++export const plainDoorGlass = (sink: MeshSink, f: FacadeFrame, lite: boolean): void => {
++  const d = designOf(f);
++  if (!d || !f.style.shopfront || d.doors.length === 0) return;
++  const held = Taken.of(f, d, { threads: [], bridges: [] });
++  f.walls.filter((w) => isFront(f, w)).forEach((w, front) => doorGlass(new Front(sink, f, w, held(w, front)), d.doors.filter((x) => x.front === front), lite));
++};
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/story.ts b/packages/engine/src/renderer/mapcity/facade2077/story.ts
+index 0b621acd6..4f7de3444 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/story.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/story.ts
+@@ -1,3 +1,4 @@
++import { LAMPED } from "../../../npr/toon-rooms";
+ import type { Hood } from "./parts";
+ 
+ /**
+@@ -57,6 +58,6 @@ export const STORY: Readonly<Record<string, StoryDesign>> = {
+   // The pachinko: its balls on the attic, its pilasters all from over its neon.
+   w67499274: { crown: { kind: "attic", raised: "balls", high: 1.62 }, pilasters: 5.02 },
+   // Hotel Vanilla: the Stary Buks lit on its ground floor; a vase on each of its two raised ends, and a balustrade between.
+-  w66330638: { crown: { kind: "attic", raised: "ends", high: 3.05 }, lamps: "#cc8431" },
++  w66330638: { crown: { kind: "attic", raised: "ends", high: 3.05 }, lamps: LAMPED.hex },
+   r1156579: { crown: { kind: "plant", side: -1, tank: false, turbine: 0.92 } },
+ };
+diff --git a/packages/engine/src/renderer/mapcity/neon-sources.ts b/packages/engine/src/renderer/mapcity/neon-sources.ts
+index c686f9b37..6cc8f1b3a 100644
+--- a/packages/engine/src/renderer/mapcity/neon-sources.ts
++++ b/packages/engine/src/renderer/mapcity/neon-sources.ts
+@@ -1,7 +1,7 @@
+ import { DISTRICT_PALETTES } from "../../npr/district-palette";
+ import { DUSK_LOOK } from "../../npr/dusk-look";
+ import type { NeonSource } from "../../npr/neon-field";
+-import { shopLight, shopWide } from "../../npr/shop-fronts";
++import { onWarmWall, shopLight, shopWide } from "../../npr/shop-fronts";
+ import { onClinicWall } from "../../npr/worn-mark";
+ import type { MeshSink } from "../mesh-sink";
+ import type { WetPane } from "../../npr/wet-panes";
+@@ -184,14 +184,16 @@ const litFronts = (frames: readonly FacadeFrame[], countsOn: CountsOn): Front[]
+     if (w.bay <= 0 || w.length < 3 || hiddenWall(f, w)) return [];
+     const seed = seedBin(f.style.seed);
+     const wide = w.bay * shopWide(seed);
+-    const clinic = countsOn !== null && countsOn(f) && onClinicWall((w.a.x + w.b.x) / 2, (w.a.z + w.b.z) / 2);
++    const clinic = countsOn !== null && onClinicWall((w.a.x + w.b.x) / 2, (w.a.z + w.b.z) / 2);
+     return (countsOn ? besideDoorways(f, w) : [[0, w.length] as const]).flatMap(([start, end]) => {
+       const zero = !countsOn || countsOn(f) ? 0 : start;
+       const first = Math.floor((start - zero) / wide);
+       return Array.from({ length: Math.ceil((end - zero) / wide - 0.01) - first }, (_, i): Front[] => {
+         const c = first + i;
+-        const light = shopLight(seed, c, clinic);
+-        return light ? [{ f, w, from: Math.max(start, zero + c * wide), to: Math.min(zero + (c + 1) * wide, end), light }] : [];
++        const [from, to] = [Math.max(start, zero + c * wide), Math.min(zero + (c + 1) * wide, end)];
++        const t = (from + to) / 2 / w.length;
++        const light = shopLight(seed, c, clinic, onWarmWall(w.a.x + (w.b.x - w.a.x) * t, w.a.z + (w.b.z - w.a.z) * t));
++        return light ? [{ f, w, from, to, light }] : [];
+       }).flat();
+     });
+   })));
+diff --git a/packages/engine/src/renderer/prop-views.ts b/packages/engine/src/renderer/prop-views.ts
+index 6f61b9136..8642dbe03 100644
+--- a/packages/engine/src/renderer/prop-views.ts
++++ b/packages/engine/src/renderer/prop-views.ts
+@@ -195,7 +195,7 @@ export class PropViews {
+     const { materials, shadow } = this.deps;
+     const prop =
+       view.kind === "block"
+-        ? materials.cityLook.facades && isClinicDoor(view, at)
++        ? (materials.cityLook.facades || materials.cityLook.rooms) && isClinicDoor(view, at)
+           ? buildClinicDoor(scene, materials, name, view, at)
+           : buildBlock(scene, materials, name, view, at)
+         : view.kind === "neon"
+diff --git a/packages/engine/test/city-rooms.test.ts b/packages/engine/test/city-rooms.test.ts
+index 5d7abf31f..0e4255fcf 100644
+--- a/packages/engine/test/city-rooms.test.ts
++++ b/packages/engine/test/city-rooms.test.ts
+@@ -33,7 +33,7 @@ interface Look {
+ /** What the pane shows at q (m) of a wall from `dist` metres, the eye off to `side` and `up` (metres across and up per metre away). */
+ const at = (q: readonly [number, number], meta: readonly number[], dist = 6, side = 0, up = 0, night = 1, fogColor = FOG): Look => {
+   const v = unit([-side, -up, 1]);
+-  const glass = glsl.call("facadeGlass", [[...q], [...meta], N, v, dist, night, 0]);
++  const glass = glsl.call("facadeGlass", [[...q], [...meta], N, v, dist, night, 0], { vWorldPos: [0, 0, 0] });
+   const g = glass.value as number[];
+   const todayGlow = glass.out["glow"] as number;
+   const room = glsl.call("facadeRoom", [g, WALL, [...q], [...meta], N, v, [1, 0, 0], dist, night, todayGlow], { fogColor, vWorldPos: [0, 0, 0] });
+@@ -179,13 +179,13 @@ describe("rooms behind the windows (ADR-0143)", () => {
+ 
+   it("hang round lamps in the bar that stay round at a slant", () => {
+     // Rays past a lamp's middle: how far across it covers, from in front and from the side, measured square to the look.
+-    const light = [0.4, 0.3, 0.2];
++    const light = [1, 0.4, 0.2];
+     const width = (side: number) => {
+       let hits = 0;
+       for (let x = -0.9; x < 0.9; x += 0.01) {
+         const at = [5 * 1.15 + 0.575 - side * 1.5 + x, 4 - 1.35] as const;
+         const c = glsl.call("shopRoom", [[...at], [side, 0], [12, 4], [0.6, 0.45, 11.4, 3.15], light, 5, SHOP_KINDS.indexOf("bar"), 0.002, 6]).value as number[];
+-        if (luma(c) > 0.72) hits++;
++        if (luma(c) > 0.86) hits++;
+       }
+       return (hits * 0.01) / Math.hypot(side, 1);
+     };
+diff --git a/packages/engine/test/clinic-door-wiring.test.ts b/packages/engine/test/clinic-door-wiring.test.ts
+index 368c81316..a51e31dda 100644
+--- a/packages/engine/test/clinic-door-wiring.test.ts
++++ b/packages/engine/test/clinic-door-wiring.test.ts
+@@ -12,7 +12,7 @@ import { testSite } from "./superstructure-load";
+ import { nullRenderer } from "./fixtures/null-renderer";
+ import { SuperFrame } from "../src/renderer/mapcity/superstructure/frame";
+ 
+-/** The clinic's door and sign as the renderer hangs them (ADR-0143 P3a-3 c): of 2077 where the fronts are, as they were in the player's game. */
++/** The clinic's door and sign as the renderer hangs them (ADR-0143 P3a-3 c): of 2077 where the fronts are, the door with the rooms too, as they were in the player's game. */
+ 
+ const FULL: NonNullable<RendererOptions["look"]> = { ink: true, rooms: true, towers: true, facades: true, dusk: true, paint: true, neons: true, wet: true, figures: true };
+ const LOOKS = [undefined, { ...FULL, facades: false }] as const;
+@@ -29,10 +29,9 @@ const hung = (look: RendererOptions["look"], view: ViewDescriptor, at: { readonl
+ };
+ 
+ describe("the clinic's door and sign in the game", () => {
+-  it("has the door of the portal where the fronts of 2077 are, and its plate of glass elsewhere", () => {
+-    const full = hung(FULL, DOOR, SHUT).mesh!;
+-    expect(full.getTotalVertices()).toBeGreaterThan(500);
+-    for (const look of LOOKS) expect(hung(look, DOOR, SHUT).mesh!.getTotalVertices(), JSON.stringify(look)).toBeLessThan(100);
++  it("has the door of the portal where the fronts of 2077 or the rooms behind the glass are, and its plate of glass elsewhere", () => {
++    for (const look of [FULL, { ...FULL, facades: false }]) expect(hung(look, DOOR, SHUT).mesh!.getTotalVertices(), JSON.stringify(look)).toBeGreaterThan(500);
++    for (const look of [undefined, { ...FULL, facades: false, rooms: false }]) expect(hung(look, DOOR, SHUT).mesh!.getTotalVertices(), JSON.stringify(look)).toBeLessThan(100);
+   });
+ 
+   it("slides the new door with the game's", () => {
+diff --git a/packages/engine/test/clinic-portal-look.test.ts b/packages/engine/test/clinic-portal-look.test.ts
+index 77aafd520..e2c7e399b 100644
+--- a/packages/engine/test/clinic-portal-look.test.ts
++++ b/packages/engine/test/clinic-portal-look.test.ts
+@@ -40,12 +40,15 @@ describe("the light of the clinic's second front", () => {
+   const roll = (defines: string[], c: number, night: number, at: number[]): number =>
+     glslProgram(`${helpers}\nfloat roll(float c, float seed, float night) {\n${shopLine(LINE, "night")}\n  return h;\n}`, defines).call("roll", [c, SEED, night], { vWorldPos: at }).value as number;
+ 
+-  it("is the first one's by night, by day and in the hours between, with and without the neons, and only with the fronts of 2077", () => {
++  it("is the first one's by night, by day and in the hours between, with the fronts of 2077 or the neons, and in no other look", () => {
+     for (const night of [0, 0.4, 0.5, 0.6, 1]) for (const neon of [[NEON], []]) {
+       expect(roll([WORN, ...neon], 1, night, HERE), `${night}`).toBe(roll([WORN, ...neon], 0, night, HERE));
+       for (const c of [0, 2, 3]) expect(roll([WORN, ...neon], c, night, HERE)).toBe(roll(neon, c, night, HERE));
+     }
+-    for (const night of [0, 1]) expect(roll([NEON], 1, night, HERE)).not.toBe(roll([NEON], 0, night, HERE));
++    for (const night of [0, 1]) {
++      expect(roll([NEON], 1, night, HERE)).toBe(roll([NEON], 0, night, HERE));
++      expect(roll([], 1, night, HERE)).not.toBe(roll([], 0, night, HERE));
++    }
+   });
+ 
+   it("is so on its wall alone, from end to end", () => {
+@@ -67,15 +70,15 @@ describe("the light of the clinic's second front", () => {
+     spill(1).forEach((v, i) => expect(v).toBeCloseTo(spill(0)[i]!, 5));
+   });
+ 
+-  it("goes with it into the air and the wet street, where the fronts of 2077 stand", () => {
++  it("goes with it into the air and the wet street, whether the fronts of 2077 stand or not", () => {
+     expect(shopLight(SEED, 1, true)).toEqual(shopLight(SEED, 0));
+     expect(shopLight(SEED, 1)).not.toEqual(shopLight(SEED, 0));
+     for (const c of [0, 2, 3]) expect(shopLight(SEED, c, true)).toEqual(shopLight(SEED, c));
+     const hues = (on: boolean): number => new Set(shopPanes([clinic.f], () => on).filter((p) => Math.abs(p.z - wall.a.z) < 0.01).map((p) => p.color.join())).size;
+-    expect([hues(true), hues(false)]).toEqual([1, 2]);
++    expect([hues(true), hues(false)]).toEqual([1, 1]);
+     const airs = (on: (() => boolean) | null): number => new Set(shopSources([clinic.f], on).map((s) => s.color.join())).size;
+-    expect(airs(() => true)).toBeLessThan(airs(() => false));
+-    expect(airs(null)).toBe(airs(() => false));
++    expect(airs(() => true)).toBe(airs(() => false));
++    expect(airs(() => true)).toBeLessThan(airs(null));
+   });
+ });
+ 
+@@ -100,12 +103,12 @@ describe("the room behind the door's glass", () => {
+     return [window, door.slice(0, 3)];
+   };
+   const off = (sx: number, sy: number, night: number, deeper = 0): number => {
+-    // In the second front's window, off its frame, its bars and the pier in its middle: two openings of 1.2 m.
++    // In the second front's window, off its frame, its bars and the pier in its middle, and under the sheets on its glass: two openings of 1.2 m.
+     const [from, to, mid] = [1.05 * WIDE, 1.95 * WIDE, 1.5 * WIDE];
+     const clear = (x: number): boolean => [[from, mid - 0.2], [mid + 0.2, to]].some(([a, b]) => x > a! + 0.06 && x < b! - 0.06 && Math.abs(x - (a! + b!) / 2) > 0.06);
+     const xs = Array.from({ length: 60 }, (_, i) => WIDE * (1.07 + 0.0145 * i)).filter((x) => clear(x) && clear(x + sx * 0.14));
+     return xs.reduce((s, x) => {
+-      const [a, b] = both(x, 1.55, sx, sy, night, deeper);
++      const [a, b] = both(x, 1.15, sx, sy, night, deeper);
+       return s + Math.max(...a.map((q, i) => Math.abs(q - b[i]!)));
+     }, 0) / xs.length;
+   };
+diff --git a/packages/engine/test/neon-look.test.ts b/packages/engine/test/neon-look.test.ts
+index 263a313ec..60aaadea8 100644
+--- a/packages/engine/test/neon-look.test.ts
++++ b/packages/engine/test/neon-look.test.ts
+@@ -519,7 +519,7 @@ describe("what the neons take off the dusk", () => {
+   });
+ 
+   it("has a shop front's light go up nine metres of its wall, 1.8 times as strong at its foot", () => {
+-    const spill = (p: typeof neons, y: number): number => seenOf(p.call("shopSpill", [[3, y], [...wallMeta(3.2, 3, 9, 0.41)]], { duskNow: [1, 0, 0, 0] }).value as number[]);
++    const spill = (p: typeof neons, y: number): number => seenOf(p.call("shopSpill", [[3, y], [...wallMeta(3.2, 3, 9, 0.41)]], { duskNow: [1, 0, 0, 0], vWorldPos: [0, 0, 0] }).value as number[]);
+     // The ground floor is 4 m high; the light begins to go 0.6 m under its top.
+     const foot = DUSK_LOOK.spill.gain * seenOf(shopLight(0.41, 0)!);
+     expect(foot).toBeGreaterThan(0);
+diff --git a/packages/engine/test/shop-fronts.test.ts b/packages/engine/test/shop-fronts.test.ts
+index 31feb9719..e25125bd2 100644
+--- a/packages/engine/test/shop-fronts.test.ts
++++ b/packages/engine/test/shop-fronts.test.ts
+@@ -25,7 +25,7 @@ const FRONTS = SEEDS.flatMap((seed) => Array.from({ length: 12 }, (_, c) => ({ s
+ const metaOf = (seed: number): number[] => [...wallMeta(3.2, 3, 1 + SHOP, seed)];
+ /** A place in a front's pane, off its frame and its shelves. */
+ const inPane = (seed: number, c: number): number[] => [3 * shopWide(seed) * (c + 0.3), 1.6];
+-const pane = (p: typeof neons, seed: number, c: number, night: number): number[] => p.call("facadeGlass", [inPane(seed, c), metaOf(seed), [0, 0, 1], [0, 0, 1], 6, night, 0], { duskNow: [night, 0, 0, 0] }).value as number[];
++const pane = (p: typeof neons, seed: number, c: number, night: number): number[] => p.call("facadeGlass", [inPane(seed, c), metaOf(seed), [0, 0, 1], [0, 0, 1], 6, night, 0], { duskNow: [night, 0, 0, 0], vWorldPos: [0, 0, 0] }).value as number[];
+ const over = (c: readonly number[]): number[] => c.slice(0, 3).map((v) => v / Math.max(c[0]!, c[1]!, c[2]!));
+ 
+ describe("the lights of the shop fronts among the neons", () => {
+@@ -78,7 +78,7 @@ describe("a front's pane", () => {
+   it("throws that light on its own wall, and none from a shutter", () => {
+     for (const { seed, c } of FRONTS) {
+       const [x] = [3 * shopWide(seed) * (c + 0.5)];
+-      const spill = neons.call("shopSpill", [[x, 1], metaOf(seed)], { duskNow: [1, 0, 0, 0] }).value as number[];
++      const spill = neons.call("shopSpill", [[x, 1], metaOf(seed)], { duskNow: [1, 0, 0, 0], vWorldPos: [0, 0, 0] }).value as number[];
+       expect(spill, `${seed} ${c}`).toEqual((shopLight(seed, c) ?? [0, 0, 0]).map((v) => near(v * 1.8 * DUSK_LOOK.spill.gain, 4)));
+     }
+   });
+@@ -86,7 +86,7 @@ describe("a front's pane", () => {
+   it("has the room behind it in that light, and none behind its shutter", () => {
+     const room = (seed: number, c: number, y: number): { now: number[]; glass: number[] } => {
+       const [q, meta] = [[3 * shopWide(seed) * (c + 0.3), y], metaOf(seed)];
+-      const glass = neons.call("facadeGlass", [q, meta, [0, 0, 1], [0, 0, 1], 6, 1, 0]);
++      const glass = neons.call("facadeGlass", [q, meta, [0, 0, 1], [0, 0, 1], 6, 1, 0], { vWorldPos: [0, 0, 0], duskNow: [1, 0, 0, 0] });
+       const now = neons.call("facadeRoom", [glass.value, [0.3, 0.3, 0.3], q, meta, [0, 0, 1], [0, 0, 1], [1, 0, 0], 6, 1, glass.out["glow"]!], { fogColor: [0.1, 0.09, 0.15], duskNow: [1, 0, 0, 0], vWorldPos: [0, 0, 0] }).value as number[];
+       return { now, glass: (glass.value as number[]).slice(0, 3) };
+     };
+@@ -113,6 +113,6 @@ describe("a line of the shaders that rolls a front", () => {
+ 
+   it("rolls the same for a seed anywhere in its bin", () => {
+     const h = glslProgram(`${helpers}\nfloat roll(float c, float seed) {\n${shopLine(LINE)}\n  return h;\n}`, [NEON]);
+-    for (const seed of [0.41, 0.77]) expect(h.call("roll", [3, seed]).value).toBe(h.call("roll", [3, seedBin(seed)]).value);
++    for (const seed of [0.41, 0.77]) expect(h.call("roll", [3, seed], { vWorldPos: [0, 0, 0] }).value).toBe(h.call("roll", [3, seedBin(seed)], { vWorldPos: [0, 0, 0] }).value);
+   });
+ });
+diff --git a/packages/engine/test/superstructure-panes.test.ts b/packages/engine/test/superstructure-panes.test.ts
+index 2b3c5a86e..48c4b4815 100644
+--- a/packages/engine/test/superstructure-panes.test.ts
++++ b/packages/engine/test/superstructure-panes.test.ts
+@@ -124,7 +124,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
+     const glassOf = (q: [number, number], eye: number, meta: readonly number[]): number[] => {
+       const d = [eye - q[0], 0, EYE];
+       const l = Math.hypot(...d);
+-      return glsl.call("facadeRoom", [[0.5, 0.4, 0.2, 1], WALL, q, [...meta], [0, 0, 1], d.map((x) => x / l), [1, 0, 0], l, 1, 1], { fogColor }).value as number[];
++      return glsl.call("facadeRoom", [[0.5, 0.4, 0.2, 1], WALL, q, [...meta], [0, 0, 1], d.map((x) => x / l), [1, 0, 0], l, 1, 1], { fogColor, vWorldPos: [0, 0, 0] }).value as number[];
+     };
+     for (let bin = 0, done = 0; bin < 256 && done < 1; bin++) {
+       const id = bin + 61;
