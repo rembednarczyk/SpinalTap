@@ -1,9 +1,9 @@
-import { DRAIN_GRATE, GRAFFITI_DESIGNS, GRAFFITI_TABLE, HOUSE_PLATE, STICKER, STICKER_HOSTS, type StreetPropItem, grateVariant, graffitiHeight, graffitiLean, graffitiVariant, hostFace, hostFaces, plateVariant, stickerVariant } from "@seki/core";
+import { DRAIN_GRATE, GRAFFITI_DESIGNS, HOUSE_PLATE, STICKER, STICKER_HOSTS, type StreetPropItem, grateVariant, graffitiVariant, hostFace, hostFaces, plateVariant, stickerVariant } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Matrix, Vector3 } from "../src/babylon";
 import { MeshSink } from "../src/renderer/mesh-sink";
-import { PLATE_OUT, STICKER_OUT, bakeDecal, decalModel, grateModel, plateModel, stickerModel } from "../src/renderer/mapcity/decal-models";
-import { COAT, PAINT_OUT, graffitiModel } from "../src/renderer/mapcity/decal-paint";
+import { PLATE_OUT, STICKER_OUT, decalModel, grateModel, plateModel, stickerModel } from "../src/renderer/mapcity/decal-models";
+import { LAYER, graffitiModel } from "../src/renderer/mapcity/decal-paint";
 import { PLINTH_BAND } from "../src/renderer/mapcity/facade-frame";
 import { type WorldProp, bake, toWorld } from "../src/renderer/mapcity/prop-batch";
 import { buildPropModel } from "../src/renderer/mapcity/prop-models";
@@ -23,38 +23,33 @@ const points = (s: MeshSink) =>
 const EPS = 1e-6;
 
 describe("graffiti (ADR-0058 stage 6)", () => {
-  it("is one quad off the wall in its design's own proportions, its uv the design's place in the atlas", () => {
+  it("lies flat in its layers off the wall, inside its rectangle, for every design and size", () => {
     for (let design = 0; design < GRAFFITI_DESIGNS; design++) {
-      for (const [width, lift] of [[0.6, 0.3], [6, 12.5]] as const) {
-        const g = graffitiModel({ design, width, lift });
-        const height = graffitiHeight(design, width);
-        expect(g.vertexCount, `design ${design}`).toBe(4);
-        // Turned back by the hand's lean round the piece's middle.
-        const lean = graffitiLean({ design, width, lift });
-        const mid = lift + height / 2;
-        const straight = points(g).map((p) => ({ x: p.x * Math.cos(lean) - (p.y - mid) * Math.sin(lean), y: mid + p.x * Math.sin(lean) + (p.y - mid) * Math.cos(lean), z: p.z }));
-        for (const p of straight) {
-          expect(Math.abs(p.x)).toBeCloseTo(width / 2, 9);
-          expect([0, 1]).toContain(Math.round(((p.y - lift) / height) * 1e6) / 1e6);
-          expect(p.z).toBe(PAINT_OUT);
+      for (const [width, height, lift] of [
+        [0.6, 0.3, 0.3],
+        [1.7, 0.9, 0.4],
+        [3.2, 1.6, 0.3],
+        [6, 4, 12.5],
+      ] as const) {
+        const g = graffitiModel({ design, width, height, lift });
+        expect(g.vertexCount, `design ${design}`).toBeGreaterThan(0);
+        for (const p of points(g)) {
+          expect(Math.abs(p.x), `design ${design} ${width}x${height}`).toBeLessThanOrEqual(width / 2 + EPS);
+          expect(p.y).toBeGreaterThanOrEqual(lift - EPS);
+          expect(p.y).toBeLessThanOrEqual(lift + height + EPS);
+          expect([LAYER.line, LAYER.fill, LAYER.top]).toContain(p.z);
         }
-        const [us, vs] = [0, 1].map((k) => [0, 1, 2, 3].map((i) => g.uvs[i * 2 + k]!));
-        expect((Math.max(...us!) - Math.min(...us!)) / (Math.max(...vs!) - Math.min(...vs!))).toBeCloseTo(width / height, 3);
-        expect(g.uvs.every((v) => Number.isInteger(v) && v > 0)).toBe(true);
-        for (let i = 0; i < 4; i++) {
-          expect([g.normals[i * 3], g.normals[i * 3 + 1], g.normals[i * 3 + 2]]).toEqual([0, 0, 1]);
-          // Read from the left: the reader's left is the piece's +x, the picture's top its +y.
-          expect(g.uvs[i * 2]).toBe(straight[i]!.x > 0 ? Math.min(...us!) : Math.max(...us!));
-          expect(g.uvs[i * 2 + 1]).toBe(straight[i]!.y > lift + EPS ? Math.min(...vs!) : Math.max(...vs!));
-        }
+        for (let i = 0; i < g.vertexCount; i++) expect([g.normals[i * 3], g.normals[i * 3 + 1], g.normals[i * 3 + 2]]).toEqual([0, 0, 1]);
+        // The same layout, the same paint.
+        expect(graffitiModel({ design, width, height, lift }).positions).toEqual(g.positions);
       }
     }
   });
 
   it("lies on the plinth band's face when painted on the band, in front of the band the facade draws", () => {
     for (let design = 0; design < GRAFFITI_DESIGNS; design++) {
-      const flat = graffitiModel({ design, width: 1.4, lift: 0.2 });
-      const onBand = graffitiModel({ design, width: 1.4, lift: 0.2, band: true });
+      const flat = graffitiModel({ design, width: 1.4, height: 0.5, lift: 0.2 });
+      const onBand = graffitiModel({ design, width: 1.4, height: 0.5, lift: 0.2, band: true });
       expect(onBand.vertexCount).toBe(flat.vertexCount);
       for (let i = 0; i < onBand.vertexCount; i++) {
         expect(onBand.positions[i * 3]).toBe(flat.positions[i * 3]);
@@ -64,18 +59,8 @@ describe("graffiti (ADR-0058 stage 6)", () => {
     }
   });
 
-  it("lies 18 mm off the wall, each younger coat 6 mm over the one under it", () => {
-    const off = (layer: number): number => graffitiModel({ design: 0, width: 2, lift: 0.3, layer }).positions[2]!;
-    expect([off(0), off(1), off(2)].map((v) => Math.round(v * 1e6) / 1e6)).toEqual([0.018, 0.024, 0.03]);
-  });
-
-  it("is 1.6 m wide in the gallery of the furniture", () => {
-    const xs = points(buildPropModel("graffiti", 0).sink).map((p) => p.x);
-    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(1.6, 6);
-  });
-
   it("draws every design differently", () => {
-    const looks = Array.from({ length: GRAFFITI_DESIGNS }, (_, design) => JSON.stringify(graffitiModel({ design, width: 2, lift: 0.3 }).uvs));
+    const looks = Array.from({ length: GRAFFITI_DESIGNS }, (_, design) => JSON.stringify(graffitiModel({ design, width: 2, height: 1, lift: 0.3 }).positions));
     expect(new Set(looks).size).toBe(GRAFFITI_DESIGNS);
   });
 });
@@ -290,6 +275,7 @@ describe("decals among the street furniture", () => {
         variant: graffitiVariant({
           design: 3,
           width: 1,
+          height: 0.6,
           lift: 0.3,
         }),
       },
@@ -298,34 +284,7 @@ describe("decals among the street furniture", () => {
     const [g, b] = toWorld(items, { x: 0, y: 0, z: 0 });
     expect(g!.variant).toBe(items[0]!.variant);
     expect(b!.variant).toBeUndefined();
-    expect(decalModel("graffiti", g!.variant!)!.positions).toEqual(graffitiModel({ design: 3, width: 1, lift: 0.3 }).positions);
+    expect(decalModel("graffiti", g!.variant!)!.positions).toEqual(graffitiModel({ design: 3, width: 1, height: 0.6, lift: 0.3 }).positions);
     expect(decalModel("bench", 0)).toBeNull();
-  });
-
-  it("bakes a piece of graffiti with its place in the atlas, its paint and its spot on the wall, a plate without a place", () => {
-    const sink = new MeshSink();
-    bakeDecal(sink, { prop: "house-plate", variant: 12, x: 0, y: 0, z: 0, yaw: 0 } as never);
-    const before = sink.vertexCount;
-    expect(sink.uvs.every((v) => v === 0)).toBe(true);
-    const own = graffitiModel({ design: 3, width: 2, lift: 0.5 });
-    bakeDecal(sink, { prop: "graffiti", variant: graffitiVariant({ design: 3, width: 2, lift: 0.5 }), x: 10, y: 0, z: 0, yaw: 0 } as never);
-    expect(sink.vertexCount - before).toBe(4);
-    expect(sink.uvs.slice(before * 2)).toEqual(own.uvs);
-    expect(sink.uvs.length).toBe(sink.vertexCount * 2);
-    bakeDecal(sink, { prop: "bench", variant: 0, x: 0, y: 0, z: 0, yaw: 0 } as never);
-    expect(sink.vertexCount - before).toBe(4);
-  });
-
-  it("tells the paint by its colour: age, the hue's turn or a tag's can, its light", () => {
-    const [tag, mural] = ["tag", "mural"].map((kind) => GRAFFITI_TABLE.findIndex((d) => d.kind === kind)) as [number, number];
-    const colour = (g: Parameters<typeof graffitiModel>[0]): number[] => graffitiModel(g).colors.slice(0, 4);
-    const base = { width: 2, lift: 0.5 };
-    expect(colour({ ...base, design: 0 })).toEqual([0, 0, 0, 1]);
-    expect(colour({ ...base, design: 0, age: 1, hue: 3 })).toEqual([0.5, 3 / 16, 0, 1]);
-    expect(colour({ ...base, design: tag, age: 2, hue: 3 })).toEqual([1, 11 / 16, 0, 1]);
-    expect([colour({ ...base, design: 0, glow: true })[2], colour({ ...base, design: mural })[2], colour({ ...base, design: 0, band: true })[2], colour({ ...base, design: mural, band: true })[2]]).toEqual([1, 0.5, 0.125, 0.5]);
-    // A younger layer lies over an older one.
-    const z = (layer: number): number => graffitiModel({ ...base, design: 0, layer }).positions[2]!;
-    expect([z(1) - z(0), z(3) - z(0)]).toEqual([expect.closeTo(COAT, 9), expect.closeTo(3 * COAT, 9)]);
   });
 });
