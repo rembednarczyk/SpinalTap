@@ -521,19 +521,18 @@ const risersOf = (outline: readonly number[]) => {
   return stepFaces(ring, groundY).flatMap((f) => (f.up ? [] : [riserOf(f)]));
 };
 let drawnFlights: { id: string; band: DrawnBand }[] | null = null;
-/** Every band of map steps as the renderer draws it on the game's ground (`groundY`), its chunk's id with it. */
+/** Every band of map steps as the renderer draws it on the ground it draws it on, breaklines and finer cells with it (`drawnGround`), its chunk's id with it. */
 const DRAWN_FLIGHTS = () =>
-  (drawnFlights ??= MAP_CHUNKS.flatMap((c) =>
-    c.ground
-      .filter((g) => g.surface === "steps")
-      .map((g) => {
-        const ring = worldOutline({ x: 0, z: 0, outline: g.outline });
-        return { id: c.id, band: { ring, faces: stepFaces(ring, groundY) } };
-      }),
-  ));
-let groundedFlights: GroundedBand[] | null = null;
-/** Every band of map steps as the renderer draws it on the ground it draws it on, breaklines and finer cells with it (`drawnGround`). */
-const GROUNDED_FLIGHTS = () => (groundedFlights ??= ((h) => DRAWN_FLIGHTS().map(({ band: { ring } }) => ({ ring, faces: stepFaces(ring, h) })))(drawnGround()));
+  (drawnFlights ??= ((h) =>
+    MAP_CHUNKS.flatMap((c) =>
+      c.ground
+        .filter((g) => g.surface === "steps")
+        .map((g) => {
+          const ring = worldOutline({ x: 0, z: 0, outline: g.outline });
+          return { id: c.id, band: { ring, faces: stepFaces(ring, h) } };
+        }),
+    ))(drawnGround()));
+const GROUNDED_FLIGHTS = (): GroundedBand[] => DRAWN_FLIGHTS().map((f) => f.band);
 const groundOfPt = (p: Pt) => groundY(p.x, p.z);
 const onChunkPt = (p: Pt) => MAP_CHUNKS.some(({ bounds: b }) => p.x >= b.minX && p.x <= b.maxX && p.z >= b.minZ && p.z <= b.maxZ);
 /** The heights of the risers of a map steps surface, metres (`risersOf`). */
