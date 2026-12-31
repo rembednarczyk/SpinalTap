@@ -32,9 +32,9 @@ const CASES: Readonly<Record<string, () => MeshSink>> = {
     return sink;
   },
 };
-/** What cutting each triangle of the sink in turn gave, before the boxes skipped any (G-333). */
+/** What cutting each triangle of the sink in turn gave, before the boxes skipped any (G-333); three chunks' anew on the ground levelled under their flights (G-2278), the cutting unchanged. */
 const CUT_BEFORE: Readonly<Record<string, string>> = {
-  "krakowskie-2-0": "6 7608df62",
+  "krakowskie-2-0": "6 2bf5da43",
   // Its terrain levelled at the ends of Zamkowa's deck over the tunnel (G-088), cut as before G-333;
   // the market's levelled square on Aleja Tysiąclecia gone (ADR-0063): the same cuts, its own ground.
   // Zamkowa's causeway 6.5 m wide instead of 8 (G-428): the same cuts, its terrain shaped to the band.
@@ -43,7 +43,7 @@ const CUT_BEFORE: Readonly<Record<string, string>> = {
   // Its points on the seam x = 720 on podzamcze-0-0's 5 m grid (G-748): the same cuts, up to 0.1 m lower or higher there.
   // The path w202269259 by Zamkowa's tunnel laid at an even grade (G-755): the same cuts, its points lower or higher there.
   // The street graph on Podzamcze (ADR-0104 E4) and the pavilion targ A 0.2 m west: the same cuts, its ground the graph's.
-  "podzamcze-1-0": "12 78c9e018",
+  "podzamcze-1-0": "12 c61387f5",
   // W-3 on the docks' ground (ADR-0082): the chunk's grid refined to 2.5 m and the public strip back
   // on the NMT round the metro's pavilion: its 2.5 m cells cut, 16 for 6. The pickup yard level to
   // the fence by the basin's ends (review round 2): the same cuts, other heights.
@@ -52,7 +52,7 @@ const CUT_BEFORE: Readonly<Record<string, string>> = {
   // breaklines under the walls by Królewska; no shaft in it, still no cut, its own triangles; the
   // cells the lines cross cut at the walls' faces (G-971). The cathedral's portal steps laid on the
   // 1.25 m grid itself, not on 2.5 m refined after (G-1544): still no cut, their ramp's points.
-  "stare-miasto-0-0": "0 26334c4c",
+  "stare-miasto-0-0": "0 e557ed61",
   "krakowskie-0-0": "0 0825c6ea",
   // The same cuts; the paving's colour from the orthophoto (G-721, after the curator's review).
   square: "13 c2c46b0d",
