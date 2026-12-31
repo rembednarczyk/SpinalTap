@@ -1,0 +1,203 @@
+{
+  "opis": "G-2252, ADR-0145 etap 2: pełny ruch u dorosłych do 18 m, najwyżej cztery osoby naraz, długa spódnica nad nogami, ręce nad spodniami i przy kaburze; progi z obu stron i podłączenia",
+  "testy": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/arm-clip-cloth.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/rise-skin.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "szelki: ręce dalej o połowę mniej",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "const STRAPS = 0.15;",
+      "zamiana": "const STRAPS = 0.075;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts",
+        "packages/engine/test/backpack-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "szelki: ręce dalej trzy razy więcej",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "const STRAPS = 0.15;",
+      "zamiana": "const STRAPS = 0.45;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "szelki: także mężczyzna dalej",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "(retarget.masculine ? 0 : STRAPS)",
+      "zamiana": "STRAPS",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "szelki: plecak nie trzyma barków",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "holdShoulders(rig, straps);",
+      "zamiana": "holdShoulders(rig, false);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts",
+        "packages/engine/test/backpack-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "szelki: trzymają też bez plecaka",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "fullClears(rig) && wears(\"bag\")",
+      "zamiana": "fullClears(rig)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "szelki: także bez pełnego ruchu",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "fullClears(rig) && wears(\"bag\")",
+      "zamiana": "wears(\"bag\")",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/upper-fit.test.ts"
+      ]
+    },
+    {
+      "nazwa": "krocze: łata z trochę innej kości też znika",
+      "plik": "packages/engine/src/renderer/skin-under.ts",
+      "tekst": "const WHOLLY = 0.99;",
+      "zamiana": "const WHOLLY = 0.5;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/skin-under.test.ts"
+      ]
+    },
+    {
+      "nazwa": "krocze: łata nigdy nie znika",
+      "plik": "packages/engine/src/renderer/skin-under.ts",
+      "tekst": "const WHOLLY = 0.99;",
+      "zamiana": "const WHOLLY = 2;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/skin-under.test.ts",
+        "packages/engine/test/leg-skin.test.ts"
+      ]
+    },
+    {
+      "nazwa": "krocze: szew dzieli łatę",
+      "plik": "packages/engine/src/renderer/skin-under.ts",
+      "tekst": "Math.round(pos[v * 3 + k]! * 1e5)).join();",
+      "zamiana": "v).join();",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/skin-under.test.ts"
+      ]
+    },
+    {
+      "nazwa": "sprint: pochylenie znika trzy razy wolniej",
+      "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+      "tekst": "SPRINT_GOES] = [0.3, 1]",
+      "zamiana": "SPRINT_GOES] = [0.3, 0.33]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cast-moves.test.ts"
+      ]
+    },
+    {
+      "nazwa": "sprint: pochylenie znika trzy razy szybciej",
+      "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+      "tekst": "SPRINT_GOES] = [0.3, 1]",
+      "zamiana": "SPRINT_GOES] = [0.3, 3]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cast-moves.test.ts"
+      ]
+    },
+    {
+      "nazwa": "sprint: pochylenie liczone też na stojąco",
+      "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+      "tekst": "SPRINT_GOES] = [0.3, 1]",
+      "zamiana": "SPRINT_GOES] = [-1, 1]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cast-moves.test.ts"
+      ]
+    },
+    {
+      "nazwa": "łokieć Moriego: dłoń nie prostuje się z przedramieniem",
+      "plik": "packages/engine/src/renderer/bent-elbow.ts",
+      "tekst": "if (!knuckle) return null;",
+      "zamiana": "return null;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cast-moves.test.ts"
+      ]
+    },
+    {
+      "nazwa": "łokieć Moriego: próg zgięcia trzy razy wyżej",
+      "plik": "packages/engine/src/renderer/bent-elbow.ts",
+      "tekst": "const BENT = (10 *",
+      "zamiana": "const BENT = (30 *",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cast-moves.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nogi skaczą na granicy zasięgu",
+      "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+      "tekst": "dt) * fullShare(rig)",
+      "zamiana": "dt)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/cast-moves.test.ts"
+      ]
+    },
+    {
+      "nazwa": "udział pełnego ruchu poniżej zera",
+      "plik": "packages/engine/src/renderer/clips/full-share.ts",
+      "tekst": "Math.max(0, levels.get(rig) ?? 1)",
+      "zamiana": "(levels.get(rig) ?? 1)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/full-reach.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odległość bez przybliżenia lunety",
+      "plik": "packages/engine/src/renderer/full-reach.ts",
+      "tekst": "camera ? lookScaleFor(camera.fov) : 1",
+      "zamiana": "1",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/full-reach.test.ts"
+      ]
+    },
+    {
+      "nazwa": "śledzona postać liczy się do tłumu",
+      "plik": "packages/engine/src/renderer/full-reach.ts",
+      "tekst": "if (id !== followed) all.push",
+      "zamiana": "all.push",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/full-reach.test.ts"
+      ]
+    }
+  ]
+}

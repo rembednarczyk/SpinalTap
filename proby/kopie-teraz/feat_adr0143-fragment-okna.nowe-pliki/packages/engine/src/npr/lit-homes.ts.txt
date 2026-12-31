@@ -5,14 +5,14 @@ import { WORN_MARK, WORN_TOP } from "./worn-mark";
  * More lit homes over the ground floor of the fourteen houses with a front of 2077 (ADR-0143, the user's decision of 31.12): besides
  * those the shader's `hash` lights everywhere, so many more by a roll in whole numbers, the same on every card. It is square in the
  * window's place along the wall and in its storey, so no line of them shows; its numbers were picked by how the fourteen fronts come
- * out: every storey has some, and few stand side by side.
+ * out: few stand side by side, and most are on the south side, where hardly a window was lit.
  */
 export const LIT_HOMES = {
   /** Of `parts` rolls this many are lit at full night. */
-  lit: 30,
+  lit: 28,
   parts: 101,
   /** The roll: the bay's square, the storey's, both together, the seed's bin, the bay, the storey, and this more. */
-  by: [1, 99, 3, 22, 27, 67, 80],
+  by: [50, 21, 2, 57, 23, 97, 17],
 } as const;
 
 /** The roll of the window in the bay `c` (from 0) and the storey `row` (from 1) of a wall whose seed is in this bin. */

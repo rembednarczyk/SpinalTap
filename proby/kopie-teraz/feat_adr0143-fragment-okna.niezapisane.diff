@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/door-panes.ts b/packages/engine/src/npr/door-panes.ts
-index b2c5caf8e..54dae060e 100644
+index b2c5caf8e..24ead2097 100644
 --- a/packages/engine/src/npr/door-panes.ts
 +++ b/packages/engine/src/npr/door-panes.ts
 @@ -13,15 +13,30 @@ export const DOOR_PANES = {
@@ -14,10 +14,10 @@ index b2c5caf8e..54dae060e 100644
 +  /**
 +   * A phone's shop door is one pane over all of it, painted whole (m over its foot, its own middle at nought): how far before the wall;
 +   * a leaf `leaf` high with a lighter frame over it up to `over`; its plinth; three lights between `from` and `to`, so far off the edge and
-+   * from one another; two fields on each half under them, off its edges and off each other; half the slit between the halves and half a line's width; and the steels.
++   * from one another; two fields on each half under them, off its edges and off each other; half the slit between the halves and half a line's width; how much of the lights is the even glow `even` of their light, for in so low a band the dark goods left little of it; and the steels.
 +   */
 +  phone: {
-+    out: 0.126, leaf: 2.3, over: 0.06, plinth: 0.28, from: 1.25, to: 1.65, side: 0.14, apart: 0.07, off: 0.07, slit: 0.015, line: 0.0125,
++    out: 0.126, leaf: 2.3, over: 0.06, plinth: 0.28, from: 1.25, to: 1.65, side: 0.14, apart: 0.07, off: 0.07, slit: 0.015, line: 0.0125, soft: 0.55, even: 0.8,
 +    steel: { plate: [0.168, 0.182, 0.232], field: [0.215, 0.232, 0.29], dark: [0.085, 0.095, 0.125] },
 +  },
  } as const;
@@ -69,7 +69,7 @@ index b2c5caf8e..54dae060e 100644
    float storey; float bay; float style; float shop; float seed;
    facadeDecode(meta, storey, bay, style, shop, seed);
    float ground = storey * 1.25;
-@@ -69,17 +108,33 @@ ${shopLine("  float h = hash(vec2(c, seed * 53.0));", "night")}
+@@ -69,17 +108,34 @@ ${shopLine("  float h = hash(vec2(c, seed * 53.0));", "night")}
      vec2 s = vec2(-dot(v, along), -v.y) / facing;
      float px = max(dist * 0.0014 / mix(1.0, facing, ${f(R.slant)}), 0.0015);
      // The room begins at the plane of the windows' panes, so far behind this one; past the partition its end is seen.
@@ -95,6 +95,7 @@ index b2c5caf8e..54dae060e 100644
 +#else
 +    const float kept = 1.0;
 +#endif
++    if (phone && d.y < ${f(H.leaf)}) col = mix(col, light * mix(vec3(0.4), light * ${f(H.even)}, night), ${f(H.soft)});
 +    vec4 leaf = phone ? phoneLeaf(d, told.g, thin) : vec4(0.0);
 +    if (mod(kind, 2.0) < 0.5) {
 +      float bar = cut(-${f(B.half)}, -abs(abs(d.x) - ${f(B.off)}), thin) * step(${f(H.leaf)}, d.y);
@@ -401,13 +402,13 @@ index 6addbe660..3ac849db9 100644
      ...(spreadOf(i.prop, i.variant) < 1 ? { spread: spreadOf(i.prop, i.variant) } : {}),
      chains: bollardChains(i),
 diff --git a/packages/engine/src/renderer/mapcity/prop-models.ts b/packages/engine/src/renderer/mapcity/prop-models.ts
-index 7a60178e7..611ceb697 100644
+index 7a60178e7..d487e660d 100644
 --- a/packages/engine/src/renderer/mapcity/prop-models.ts
 +++ b/packages/engine/src/renderer/mapcity/prop-models.ts
 @@ -1,5 +1,6 @@
  import { STANDING_LAMPS, type StreetPropKind, TREE_SPECIES, barrierVariant, siteCraneVariant, siteFenceVariant, siteScaffoldVariant, grateVariant, graffitiVariant, plateVariant, stickerVariant } from "@seki/core";
  import type { RenderQuality } from "../../npr/quality";
-+import { MID_LEAVES } from "./tree-plan";
++import { MID_LEAVES, THICK_LEAVES } from "./tree-plan";
  import { MeshSink } from "../mesh-sink";
  import { decalModel } from "./decal-models";
  import { busShelter, busStop, cafeGarden, farMonument, fountainJets, kiosk, marketStall, monument, ticketMachine, vendingMachine } from "./prop-civic";
@@ -420,25 +421,30 @@ index 7a60178e7..611ceb697 100644
  import { GOAT_PHONE, koziolek } from "./koziolek";
  import { aFrameSign, advertisingColumn, bench, bikeStation, bollard, bollardChain, bollardChainLow, bollardLow, cctv, flagpole, graniteBlock, manhole, streetCabinet, streetPlate, trafficSignal, trolleyPole, wasteBin } from "./prop-street";
  
-@@ -129,12 +130,14 @@ const phoneKoziolek = (): MeshSink => {
-  * The phones' near tree (quality `low`): the game's original tree of the species, a few hundred
-  * triangles, whatever the tree's style (LOD by quality, `docs/zasady-lokacji.md` §9). The leafy
-  * tree, even with fewer leaves, took the phone scenes over their triangle ceilings
-- * (`tools/perf-budgets.json`: W-3 515 thousand of 270, the deptak 1.66 million of 1.2).
-+ * (`tools/perf-budgets.json`: W-3 515 thousand of 270, the deptak 1.66 million of 1.2). The three of the full look
-+ * (`LEAFY_STYLE`) are in leaves, fewer and bigger ones.
-  */
- const phoneTree = (shape: number): MeshSink => {
--  const classic = (shape % TREE_SPECIES) + TREE_SPECIES;
--  let m = phoneTrees.get(classic);
--  if (!m) phoneTrees.set(classic, (m = tree(classic)));
-+  const leafy = treeStyleOf(shape) === LEAFY_STYLE;
-+  const drawn = (shape % TREE_SPECIES) + TREE_SPECIES * (leafy ? LEAFY_STYLE : 1);
-+  let m = phoneTrees.get(drawn);
-+  if (!m) phoneTrees.set(drawn, (m = leafy ? tree(drawn, MID_LEAVES) : tree(drawn)));
+@@ -138,6 +139,15 @@ const phoneTree = (shape: number): MeshSink => {
    return m;
  };
  
++const ownTrees = new Map<string, MeshSink>();
++/** The full look's own trees by the clinic (`LEAFY_STYLE`), in leaves on the phones too: a third as many triangles there, some 2 000 a tree. */
++const ownTree = (shape: number, quality: RenderQuality): MeshSink => {
++  const key = `${shape}:${quality === "low"}`;
++  let m = ownTrees.get(key);
++  if (!m) ownTrees.set(key, (m = tree(shape, quality === "low" ? MID_LEAVES : THICK_LEAVES)));
++  return m;
++};
++
+ /**
+  * The mesh a near block bakes for a piece: its detailed model, but for the phones' bollards
+  * (quality `low`), which take the post of about a hundred vertices (`bollardLow`), and their
+@@ -145,6 +155,7 @@ const phoneTree = (shape: number): MeshSink => {
+  */
+ export const nearModel = (kind: StreetPropKind, shape: number, quality: RenderQuality): MeshSink => {
+   if (kind === "bollard" && quality === "low") return (lowBollard ??= bollardLow());
++  if (kind === "tree" && treeStyleOf(shape) === LEAFY_STYLE) return ownTree(shape, quality);
+   if (kind === "tree" && quality === "low") return phoneTree(shape);
+   // The Koziołek in its coarse sweep on phones (LOD by quality, as the trees).
+   if ((kind === "monument" || kind === "artwork") && shape === MONUMENT_SHAPE.koziolek && quality === "low") return (phoneGoat ??= phoneKoziolek());
 diff --git a/packages/engine/src/renderer/mapcity/prop-shapes.ts b/packages/engine/src/renderer/mapcity/prop-shapes.ts
 index 61a4f0b72..e62d8f6a0 100644
 --- a/packages/engine/src/renderer/mapcity/prop-shapes.ts
@@ -473,13 +479,15 @@ index e49ad7458..29c9f3a37 100644
        // The map's barriers (ADR-0077) go with the furniture's blocks. The scenery comes in rings, in the
        // order the player travels (ADR-0115), so which blocks hold furniture is the city's, read per chunk:
 diff --git a/packages/engine/src/renderer/mapcity/tree-plan.ts b/packages/engine/src/renderer/mapcity/tree-plan.ts
-index 0ff9a11da..8aaa0455f 100644
+index 0ff9a11da..bbb9245ed 100644
 --- a/packages/engine/src/renderer/mapcity/tree-plan.ts
 +++ b/packages/engine/src/renderer/mapcity/tree-plan.ts
-@@ -133,6 +133,8 @@ export interface LeafDensity {
+@@ -133,6 +133,10 @@ export interface LeafDensity {
    readonly leaf: number;
  }
  export const FULL_LEAVES: LeafDensity = { perCluster: PER_CLUSTER, leaf: LEAF };
++/** The full look's own trees by the clinic (`LEAFY_STYLE`): no more leaves, but a third longer, for against the lit fronts one saw through the crown. */
++export const THICK_LEAVES: LeafDensity = { perCluster: PER_CLUSTER, leaf: LEAF * 1.35 };
 +/** A quarter of the leaves, twice the size: some 30% of a leafy tree's triangles. */
 +export const MID_LEAVES: LeafDensity = { perCluster: Math.round(PER_CLUSTER / 4), leaf: LEAF * 2 };
  
