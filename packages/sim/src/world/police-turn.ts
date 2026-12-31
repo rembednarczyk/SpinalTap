@@ -109,20 +109,19 @@ const touches = (at: { x: number; z: number }, yaw: number, half: { x: number; z
   meets({ x: at.x, z: at.z, vx: 0, vz: 0, w: half.x, l: half.z, yaw }, o, 0, room + o.w);
 
 /**
- * Would the car, backing up `far` m, straight or to `to` with the heading there (`backUp` steers its tail back onto its lane's line), touch one of the
- * `obstacles` behind it, or something the map has there (`clear`, G-2272)?
+ * Would the car, backing up `far` m to `to` with the heading there (`backUp` steers its tail back onto its lane's line), touch one of the `obstacles`
+ * behind it, or come within `room` m of something the map has there (`clear`, G-2272)? Read over the first `read` m of it.
  */
-const blockedBehind = (car: CarState, far: number, half: { x: number; z: number }, obstacles: readonly Obstacle[], clear: typeof clearOfMap, to?: { x: number; z: number; tx: number; tz: number }): boolean => {
+const blockedBehind = (car: CarState, far: number, half: { x: number; z: number }, obstacles: readonly Obstacle[], clear: typeof clearOfMap, to: { x: number; z: number; tx: number; tz: number }, read = far, room = SWING_CLEAR): boolean => {
   const { yaw } = attitude(car.q);
   const [tx, tz] = [Math.sin(yaw), Math.cos(yaw)];
-  const end = to ?? { x: car.pos.x - tx * far, z: car.pos.z - tz * far, tx, tz };
   const behind = obstacles.filter((o) => (o.x - car.pos.x) * tx + (o.z - car.pos.z) * tz < 0);
   const rear = half.z - half.x;
-  const [now, then] = [{ x: car.pos.x - tx * rear, z: car.pos.z - tz * rear }, { x: end.x - end.tx * rear, z: end.z - end.tz * rear }];
-  for (let d = 0; d <= far; d += STEP) {
+  const [now, then] = [{ x: car.pos.x - tx * rear, z: car.pos.z - tz * rear }, { x: to.x - to.tx * rear, z: to.z - to.tz * rear }];
+  for (let d = 0; d <= Math.min(read, far); d += STEP) {
     const t = far > 0 ? d / far : 0;
     const tail = { x: now.x + (then.x - now.x) * t, z: now.z + (then.z - now.z) * t };
-    if (behind.some((o) => meets(o, tail, 0, half.x + SWING_CLEAR)) || !clear(tail.x, tail.z, half.x + SWING_CLEAR)) return true;
+    if (behind.some((o) => meets(o, tail, 0, half.x + SWING_CLEAR)) || !clear(tail.x, tail.z, half.x + room)) return true;
   }
   return false;
 };
@@ -175,8 +174,8 @@ export const turnShort = (car: CarState, lane: LanePath, along: number, obstacle
 };
 
 /**
- * The controls of a unit past the point it turns back at (`turnShort` made it one behind it): back to it, straight, and it stands while one of the
- * `obstacles` or something the map has is behind it there; null with none to back up to.
+ * The controls of a unit past the point it turns back at (`turnShort` made it one behind it): back to it, and it stands while one of the `obstacles`
+ * is behind it there; null with none to back up to, or where it would touch what the map has there: that never leaves, and it turns where it is.
  */
 export const backUp = (car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], clear: typeof clearOfMap = clearOfMap): DriveInput | null => {
   const fold = foldNear(path, along, STEP);
@@ -186,7 +185,10 @@ export const backUp = (car: CarState, path: LanePath, along: number, obstacles: 
   const { yaw } = attitude(car.q);
   if (over < BACK_UP.from || Math.sin(yaw) * p.tx + Math.cos(yaw) * p.tz < BACK_UP.facing) return null;
   const v = forwardSpeed(car);
-  if (blockedBehind(car, STEP, bodySpec(car.model).half, obstacles, clear)) return speedTo(v, 0, 0);
+  // Its tail runs back onto the line at once: read straight behind it, and a hand's breadth off, a wall it went by held it by Szewska for good.
+  const blocked = (who: readonly Obstacle[], map: typeof clearOfMap): boolean => blockedBehind(car, over, bodySpec(car.model).half, who, map, p, STEP, 0);
+  if (blocked(obstacles, () => true)) return speedTo(v, 0, 0);
+  if (blocked([], clear)) return null;
   // Its nose out to the side it is off that line to: so its tail runs back onto it, where a sloping street carries it off sideways.
   const off = 2 * ((car.pos.x - p.x) * p.tz - (car.pos.z - p.z) * p.tx);
   const { steer } = steerAt(car, { x: car.pos.x + p.tx * LOOK_ON + p.tz * off, z: car.pos.z + p.tz * LOOK_ON - p.tx * off });
