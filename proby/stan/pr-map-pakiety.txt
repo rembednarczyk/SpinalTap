@@ -1,3 +1,2 @@
-2218|/home/user/SpinalTap/.claude/worktrees/podesty
 2222|/home/user/SpinalTap/.claude/worktrees/wzory
 2226|/home/user/SpinalTap/.claude/worktrees/dostawcze
