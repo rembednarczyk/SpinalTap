@@ -64,12 +64,12 @@ describe("the clothes give way near the camera", () => {
 });
 
 describe("the arms of a figure", () => {
-  /** One turn for a body: a woman's and a child's files share one, an old one's is bent, a man's is wider and has 1.4 cm of room to his trousers; the collar bones and the pelvis of the grown ones go with the clip (G-2252). */
+  /** One turn for a body: a woman's and a child's files share one, an old one's is bent, a man's is wider and has 2.2 cm of room to his trousers; the collar bones and the pelvis of the grown ones go with the clip (G-2252). */
   it.each([
     ["seki", 5.2, 2.9],
     ["hina", 2.9, 5.2],
     ["ume", 6.3, -1.1],
-    ["kurosawa", 1.1, -2.3],
+    ["kurosawa", 1.1, -0.6],
   ] as const)("%s holds them out by %s degrees in a walk and %s in a run", async (who, walk, run) => {
     const d = await scene.dressed(who);
     const { out } = d.rig.upper!;

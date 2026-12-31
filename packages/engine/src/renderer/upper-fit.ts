@@ -31,7 +31,7 @@ import type { DentArm, UpperFit } from "./upper-rig";
  */
 
 /** The hand's least room to the body itself over the whole gait (m): bare thighs are not brushed; a man's with every bone of the clip, whose trousers stand off the thigh and give way no more than the legs leave room. */
-const [GAP, TROUSERS] = [0.008, 0.014];
+const [GAP, TROUSERS] = [0.008, 0.022];
 /** The arms are held in by no more than the first and out by no more than the second (radians). */
 const [LEAST, MOST, STEP] = [-0.12, 0.45, 0.01];
 /**
@@ -131,9 +131,14 @@ const lackOf = (now: Now, side: 0 | 1, chest: Quaternion, own: Quaternion, bent:
   return lack;
 };
 
+/** The room a hand has (m), and whose gait it is told by: with every bone of the clip the one the figure goes by, a man's hand came 5 mm into him by a woman's. */
+interface Fit {
+  readonly gap: number;
+  readonly masculine: boolean;
+}
 /** The one turn out for a gait, `run` of the way from the walk to the run: the least that keeps both arms, thicker by `pad` (m), off the body at every phase of it. */
-const fitOf = (rig: CharacterRig, body: Body, run: number, pad: number, gap: number): number => {
-  const mix = legWeights(0, run, 0, rig.masculine ?? false);
+const fitOf = (rig: CharacterRig, body: Body, run: number, pad: number, { gap, masculine }: Fit): number => {
+  const mix = legWeights(0, run, 0, masculine);
   const joints = [rig.legL, rig.kneeL, rig.legR, rig.kneeR];
   const was = joints.map((n) => rotationOf(n).clone());
   let out: number = LEAST;
@@ -156,7 +161,7 @@ const fitOf = (rig: CharacterRig, body: Body, run: number, pad: number, gap: num
   joints.forEach((n, i) => (n.rotationQuaternion ? n.rotationQuaternion.copyFrom(was[i]!) : n.rotation.copyFrom(was[i]!.toEulerAngles())));
   return out;
 };
-const outOf = (rig: CharacterRig, body: Body, pad = 0, gap = GAP): UpperFit["out"] => aside(rig, () => ({ walk: fitOf(rig, body, 0, pad, gap), run: Math.max(fitOf(rig, body, JOG, pad, gap), fitOf(rig, body, 1, pad, gap)) }));
+const outOf = (rig: CharacterRig, body: Body, pad = 0, fit: Fit = { gap: GAP, masculine: rig.masculine ?? false }): UpperFit["out"] => aside(rig, () => ({ walk: fitOf(rig, body, 0, pad, fit), run: Math.max(fitOf(rig, body, JOG, pad, fit), fitOf(rig, body, 1, pad, fit)) }));
 
 /** Gives the rig a chest to bend the model's back by; before `HumanoidRetarget.create`. */
 export const giveChest = (rig: CharacterRig): void => {
@@ -226,7 +231,7 @@ export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skir
   rig.upper = {
     ...body,
     cane: look.accessories.some((a) => a.id === "cane"),
-    out: outOf(rig, body, 0, rig.fullClears && retarget.masculine ? TROUSERS : GAP),
+    out: outOf(rig, body, 0, rig.fullClears ? { gap: retarget.masculine ? TROUSERS : GAP, masculine: retarget.masculine } : undefined),
     cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, { ...over, top: topOf(meshes, shells) }) : null, fore: bare.fore, hand: PALM.thick },
   };
 };

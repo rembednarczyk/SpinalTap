@@ -111,15 +111,15 @@
     {
       "nazwa": "spodnie bez miejsca",
       "plik": "packages/engine/src/renderer/upper-fit.ts",
-      "tekst": "const [GAP, TROUSERS] = [0.008, 0.014];",
+      "tekst": "const [GAP, TROUSERS] = [0.008, 0.022];",
       "zamiana": "const [GAP, TROUSERS] = [0.008, 0.008];",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "spodnie z większym miejscem",
       "plik": "packages/engine/src/renderer/upper-fit.ts",
-      "tekst": "const [GAP, TROUSERS] = [0.008, 0.014];",
-      "zamiana": "const [GAP, TROUSERS] = [0.008, 0.042];",
+      "tekst": "const [GAP, TROUSERS] = [0.008, 0.022];",
+      "zamiana": "const [GAP, TROUSERS] = [0.008, 0.066];",
       "oczekiwanie": "pada"
     },
     {
