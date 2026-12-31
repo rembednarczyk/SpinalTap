@@ -1,0 +1,2 @@
+#!/bin/bash
+i=0; for t in v-przejscia-main v-przejscia v-przejscia v-przejscia-main v-przejscia-main v-przejscia v-przejscia v-przejscia-main; do i=$((i+1)); cd /tmp/claude-0/s/999399459739/scratchpad/$t; pnpm -s sonda /tmp/claude-0/s/999399459739/scratchpad/przejscia/koszt.ts --timeout 200 --out /tmp/claude-0/s/999399459739/scratchpad/v-przejscia-out/koszt-$i-$t > /tmp/claude-0/s/999399459739/scratchpad/v-przejscia-out/koszt-$i.log 2>&1; done; touch /tmp/claude-0/s/999399459739/scratchpad/v-przejscia-out/koszt-koniec

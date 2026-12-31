@@ -1,5 +1,3 @@
-fix(sim): przechodzień na schodach z Zamkowej nie staje pod pomostem, odstęp tłumu od kliniki (G-2309, G-2310)
-
 **Dla gracza.** Przechodnie idący schodami na wiadukt Zamkowej nie stają już na dobre pod krawędzią pomostu przy (733; 161).
 
 **Jak.**
@@ -12,3 +10,7 @@ fix(sim): przechodzień na schodach z Zamkowej nie staje pod pomostem, odstęp t
 **Do oceny.** Przy (559,9; 103,5) przechodnie przechodzą; staje tylko Seki idąca metr obok osi, na krzewie obok schodów (kafel, bez zmian).
 
 **Nie sprawdzono.** Podglądu w grze.
+
+**Przy okazji.** Test kolejności aut kafli (`tile-registry-parked`) podzielony na trzy, bo na wolnym runnerze przekraczał próg czasu; pokrycie bez zmian.
+
+Naprawia: G-2304, G-2309, G-2310
