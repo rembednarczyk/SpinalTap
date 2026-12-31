@@ -1,5 +1,5 @@
 import { bodySpec } from "@seki/core";
-import { BRAKE, BRAKE_LAG, LOOK_ON, type Obstacle, PASS_SPEED, SIDE_ROOM, STOP_GAP, gapAhead, meets, offWay, poseOn, standing } from "./police-driver";
+import { BRAKE, BRAKE_LAG, LOOK_ON, type Obstacle, PASS_SPEED, SIDE_ROOM, STOP_GAP, TURNS_IN, gapAhead, meets, offWay, poseOn, standing } from "./police-driver";
 import type { LanePath } from "./police-lanes";
 import { clearOfThem } from "./police-parked";
 import { offIts } from "./police-round";
@@ -28,7 +28,13 @@ const besideGap = (car: CarState, path: LanePath, along: number, aside: number, 
   const v = Math.max(0, forwardSpeed(car));
   // Its nose's place off its line: turned out yet it is further off than its middle.
   const { side, turned } = offIts(car, path, along);
-  const off = side + turned * half.z - aside;
+  const [middle, nose] = [side - aside, side + turned * half.z - aside];
+  // On a call by its middle, turned back to its line and further off than its nose, and by how far it drives on outward yet (`TURNS_IN`): out of
+  // Kapucyńska's corner, its nose turned back, it ran 0.2 m further off, into a parked car (2.6 kJ).
+  const at = clear && Math.abs(middle) > Math.abs(nose) ? middle : nose;
+  const here = poseOn(path, along);
+  const out = clear ? (car.vel.x * here.tz - car.vel.z * here.tx) * TURNS_IN : 0;
+  const off = at + (at * out > 0 ? out : 0);
   const reach = half.z + LOOK_ON + (v * v) / (2 * BRAKE);
   let gap = Infinity;
   /** Its car's middle line `d` m on, on its way back to its line. */
