@@ -55,10 +55,11 @@ export const bendGround = (runs: readonly StepRun[], corners: readonly number[])
   const spare = (i: number) => lengthOf(runs[i]!) - levels[i]![0] - levels[i]![1] - Math.abs(at[i + 1]! - at[i]!) / STEEPEST;
   // Such a run's sharper bend is moved towards its other end's height by what the run past the bend has to spare. Cut short there,
   // the landing left it climbing on top of the other's fall by the corner between them: a walker going up stopped at that bank.
-  runs.forEach((r, i) => {
+  // A run that is one landing has its ends level, and nothing to spare.
+  runs.forEach((_, i) => {
     const [first, last] = levels[i]!;
     const [k, next, far] = first > last ? [i, i - 1, i + 1] : [i + 1, i + 1, i];
-    if (!runs[next] || lengthOf(r) <= first + last) return;
+    if (!runs[next]) return;
     const by = Math.min(MOVED, Math.min(-spare(i), spare(next)) * STEEPEST);
     if (by > 0) at[k]! += by * Math.sign(at[far]! - at[k]!);
   });

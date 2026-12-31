@@ -53,11 +53,13 @@ describe("the landings of a steps way at its bends (G-2278)", () => {
     expect(bend([0, steep, 2 * steep])).toBeCloseTo(steep, 9);
   });
 
-  it("take it at the sharper of a run's two bends, and not for a run as short as its landings", () => {
+  it("take it at the sharper of a run's two bends", () => {
     const y = 6.2 * STEEPEST;
     // 1.5 m of landing at a right angle, 0.62 m at 45 degrees.
     expect(ends(way([0, 0], [8, 0], [8, 8], [14, 14]), [0, 0, y, y]).map((g) => g.map((h) => +h.toFixed(3)))).toEqual([[0, 0.05], [0.05, +y.toFixed(3)], [+y.toFixed(3), +y.toFixed(3)]]);
     expect(ends(way([14, 14], [8, 8], [8, 0], [0, 0]), [y, y, 0, 0]).map((g) => g.map((h) => +h.toFixed(3)))).toEqual([[+y.toFixed(3), +y.toFixed(3)], [+y.toFixed(3), 0.05], [0.05, 0]]);
+    // A run by it that is one landing stays level, short of room itself or not.
+    for (const g of [ends(way([0, 0], [1.4, 0], [1.4, 9]), [y, 0, 0]), ends(way([0, 0], [8, 0], [8, 2.9], [16, 2.9]), [0, 7 * STEEPEST, 7 * STEEPEST, 7 * STEEPEST]).slice(1)]) expect(g[0]![0]).toBe(g[0]![1]);
   });
 
   it("take a whole run between two bends as short as they are, at the end the runs by it climb to more gently", () => {
