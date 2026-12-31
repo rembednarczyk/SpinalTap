@@ -33,8 +33,8 @@ describe("a lamp by a flight of steps (G-2279)", () => {
     expect([5.2, 5.4].map((z) => inStepsLane(bare, { x: 2, z }))).toEqual([true, false]);
   });
 
-  it("is a lamp's rule: a bin in the lane stays on its own surface", () => {
-    const rule = stepsRule(site, "bin", "walk", { x: 6, z: 4 });
+  it("is a lamp's rule: another piece in the lane stays on its own surface", () => {
+    const rule = stepsRule(site, "bench", "walk", { x: 6, z: 4 });
     expect([rule.move({ x: 6, z: 4 }), rule.bad({ x: 6, z: 4 }), rule.ground({ x: 6, z: 4 }), rule.ground({ x: 6, z: 7 })]).toEqual([false, false, true, false]);
   });
 

@@ -98,7 +98,7 @@ describe("the side of a strip where its flight's strips stand uneven (G-2277)", 
   const riser = hexColor(STEP_LOOK.riser)[0];
   const tread = hexColor(STEP_LOOK.tread)[0];
   /** The red of each side drawn along the strip's edge at `z`, by the other bands beside it. */
-  const sides = (own: readonly P2[], z: number, others: readonly (readonly P2[])[], surface: "steps" | "plaza" = "steps"): number[] => {
+  const sides = (own: readonly P2[], z: number, others: readonly (readonly P2[])[], surface: "steps" | "square" = "steps"): number[] => {
     const e = new MapEntries();
     e.terrains.set(1, { grid: { originX: -10, originZ: -10, cell: 10, cols: 4, rows: 4, heights: Array.from({ length: 16 }, (_, i) => ground((i % 4) * 10 - 10)) }, open: undefined, bounds: { minX: -10, maxX: 20, minZ: -10, maxZ: 20 }, mesh: null });
     [own, ...others].forEach((ring, i) => e.addGround(100 + i, { surface: i === 0 ? "steps" : surface, ring: [...ring], y: 0, bounds: boundsOf(ring), cell: "" }));
@@ -116,8 +116,8 @@ describe("the side of a strip where its flight's strips stand uneven (G-2277)", 
   });
 
   it("has it by steps alone, no farther than a hand off and only along them", () => {
-    const red = (others: P2[][], surface?: "plaza") => new Set(sides(own, 1.5, others, surface).map((c) => c.toFixed(4)));
-    expect(red([strip(1.5, 3)], "plaza")).toEqual(new Set([riser.toFixed(4)]));
+    const red = (others: P2[][], surface?: "square") => new Set(sides(own, 1.5, others, surface).map((c) => c.toFixed(4)));
+    expect(red([strip(1.5, 3)], "square")).toEqual(new Set([riser.toFixed(4)]));
     expect(red([strip(1.54, 3)])).toEqual(new Set([tread.toFixed(4)]));
     expect(red([strip(1.56, 3)])).toEqual(new Set([riser.toFixed(4)]));
     expect(red([strip(1.5, 3, 3)]).size).toBe(2);
