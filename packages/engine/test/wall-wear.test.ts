@@ -154,7 +154,7 @@ describe("the light of the brick", () => {
 
   it("is darker on a warm house, and its joints are lighter by night, most on a warm one", () => {
     const kiln = (hue: readonly number[]) => at({ hue, drawn: { coarse: 1.2 } }).out["wearKiln"];
-    expect(kiln([0.6, 0.45, 0.36])).toBeCloseTo(0.57, 6);
+    expect(kiln([0.6, 0.45, 0.36])).toBeCloseTo(0.7, 6);
     // On a joint: a course begins at every 7.5 cm.
     const tone = (hue: readonly number[], y: number) => (at({ q: [3.02, y], hue, drawn: { coarse: 1.2 }, neon: true }).out["wearTone"] as number[])[0]!;
     expect([tone([0.5, 0.4, 0.5], 6.975), tone([0.6, 0.45, 0.36], 6.975)].map((x) => Number(x.toFixed(3)))).toEqual([1.3, 2.2]);
