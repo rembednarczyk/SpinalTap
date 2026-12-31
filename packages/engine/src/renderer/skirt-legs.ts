@@ -26,8 +26,8 @@ const SLANT = 0.45;
 const OUT = [[0.3, 0.4], [0.16, 0.26]] as const;
 /** What one side goes out the other goes in, so much of it and no further (m), as far as its legs have room: standing out both ways it was a hoop. */
 const [TAUT, IN] = [0.6, 0.1];
-/** The hem is never wider than this from the front to the back, of what it hangs still; a shin thrown back further, in a run, comes out under it, and the hem lies on the calf: up there wholly once the ankle is so far past it (m). */
-const [WIDEST, PAST] = [1.6, 0.05];
+/** The hem is never wider than this from the front to the back, of what it hangs still: with the feet beside each other, and with one so far ahead of the other (from, to; m). A shin thrown back further, in a run, comes out under it, and the hem lies on the calf: up there wholly once the ankle is so far past it (m). */
+const [WIDEST, APART, PAST] = [[1.3, 1.6], [0.12, 0.42], 0.05] as const;
 /** A thigh is felt once it points to the ground (how far down it reaches, of its length): from a lying one, or knees drawn up on the back, the cloth slides off. */
 const DOWN = [0, 0.4] as const;
 /** The cloth is pushed out in so long a time (s) and no faster (m/s), and falls back slower: from a step to the next it stays out, on one that got up it is down before her stick stands in it. */
@@ -172,10 +172,11 @@ const hangsBack = (rig: CharacterRig, legs: readonly (readonly [Vector3, Vector3
   return Math.min(ahead, lean - LEANS[0] - LEANS[1] * (1 - Math.exp((LEANS[0] - lean) / LEANS[1])));
 };
 
-/** Ahead and behind: how far out the cloth hangs beside the legs, drawn in by what the other side goes out, and over each of them; the hem no wider than `WIDEST`. */
-const liesAt = (s: Skirt, out: NonNullable<Skirt["out"]>): readonly { readonly still: Out; readonly legs: readonly [Out, Out] }[] => {
+/** Ahead and behind: how far out the cloth hangs beside the legs, drawn in by what the other side goes out, and over each of them; the hem no wider than `WIDEST`, the feet `apart` (m). */
+const liesAt = (s: Skirt, out: NonNullable<Skirt["out"]>, apart: number): readonly { readonly still: Out; readonly legs: readonly [Out, Out] }[] => {
   const most = ([0, 1] as const).map((way) => Math.max(0, out[0]![way][1], out[1]![way][1]));
-  const over = Math.max(0, most[0]! + most[1]! - 2 * (WIDEST - 1) * s.rows.at(-1)!.deep);
+  const widest = WIDEST[0] + (WIDEST[1] - WIDEST[0]) * smooth((apart - APART[0]) / (APART[1] - APART[0]));
+  const over = Math.max(0, most[0]! + most[1]! - 2 * (widest - 1) * s.rows.at(-1)!.deep);
   return ([0, 1] as const).map((way) => {
     const drawn = -Math.min(IN, TAUT * most[1 - way]!);
     const still: Out = [drawn, drawn];
@@ -219,7 +220,7 @@ export const skirtOverLegs = (rig: CharacterRig, dt: number): void => {
   const out = (s.out ??= wants);
   const pace = rig.knockedAt === undefined ? ([FASTEST, FALLS] as const) : ([RISES, SETTLES] as const);
   for (const i of [0, 1] as const) for (const way of WAYS) for (const k of [0, 1] as const) out[i]![way][k] = goTo(out[i]![way][k], wants[i][way][k], dt, pace);
-  const lies = liesAt(s, out);
+  const lies = liesAt(s, out, Math.abs(legs[0][2].z - legs[1][2].z));
   for (const i of [0, 1] as const) s.up[i] = goTo(s.up[i], covers * felt[i]! * onCalf(legs[i], long, hem, s.rows.at(-1)!.deep + lies[1]!.legs[i]![1]), dt, [FLICKS, pace[1]]);
   for (const { y, wide, deep, places } of s.rows) {
     const down = (top - y) / (top - hem);
