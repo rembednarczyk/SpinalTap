@@ -40,7 +40,7 @@ Status: Przyjęty (22.12), budowa za przełącznikiem. Użytkownik: „Na daną 
 
 **Film (C3):** ok. 40 s, dziś i nowe obok siebie, klatka po klatce ze stałym krokiem: chód i obrót kamery wokół Seki, przejście z pełnego słońca w cień budynku, rozmowa w klinice, noc przy neonach w deszczu, tłum z bliska, walka z błyskiem wystrzału. Nowe postacie z generatora wchodzą do filmu, jeśli będą gotowe.
 
-**Nowa Seki (ADR-0132 E8s):** czy wchodzi do gry od razu po zgodzie na arkusz, czy razem z tym cieniowaniem, czeka na odpowiedź użytkownika (31.12); zalecenie: od razu. C0 i C1 nie czekają na tę odpowiedź.
+**Nowa Seki (ADR-0132 E8s):** wchodzi do gry od razu po zgodzie na arkusz, a to cieniowanie rusza teraz i nie czeka na nią (użytkownik, 31.12: „Dać nowe cieniowanie postaci i Seki od razu do gry”).
 
 ## Test przyjęcia
 - **C0 i C1 bez parametru:** 0 różnych pikseli na czterech migawkach NPR w tych samych warunkach przed i po.
