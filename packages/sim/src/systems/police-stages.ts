@@ -186,7 +186,8 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   if (place < u.path.length && place - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
   const v = forwardSpeed(car);
   // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).
-  u.stuck = Math.abs(v) < 0.5 && u.path.length - u.along > ARRIVED.gap && (hunt || !turnsBack(car, u.path, u.along)) ? u.stuck + dt : 0;
+  // In her sight turning round is not standing; out of it that too soon gives up its body, and it gets on without one.
+  u.stuck = Math.abs(v) < 0.5 && u.path.length - u.along > ARRIVED.gap && (hunt || u.unseen > 0 || !turnsBack(car, u.path, u.along)) ? u.stuck + dt : 0;
   // With no way on where it turns back its crew walks the rest, where they get there and back (G-2290).
   if (!hunt && u.stage === "respond" && heldAtTurn(u.path, u.along, u.stuck, dt) && walksThere(ctx, u, body)) return true;
   u.unseen = watched(ctx, player, car.pos) ? 0 : u.unseen + dt;
