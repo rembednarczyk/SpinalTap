@@ -1,4 +1,4 @@
-import { STEP_NORM, SURFACE_LIFT } from "@seki/core";
+import { STEP_NORM } from "@seki/core";
 
 /**
  * A flight of steps by the norm (`STEP_NORM`, G-840), laid along a run from its low end: the
@@ -26,8 +26,6 @@ const STRIDES = [STEP_NORM.stride, STEP_NORM.strideMax - 0.005, (STEP_NORM.strid
  * may rise this past a level before the riser up from it is due.
  */
 const EPS = 0.02;
-/** The most a flight of mapped steps stands over the ground before landings are laid between them (m): the norm's `overGround`, less a tread's lift. */
-const OVER = STEP_NORM.overGround - SURFACE_LIFT.steps;
 
 /** The risers to try for a rise `rise` (m): counts whose riser keeps the norm, the norm's own first; else the lowest riser of the norm, which ends a little over the top. */
 const riserCounts = (rise: number): { n: number; r: number }[] => {
@@ -146,22 +144,16 @@ const evenly = (n: number, r: number, g: readonly number[], dt: number, length: 
 /**
  * The flight a run gets on a rise `rise` from the steps its map counts (`osm`, G-840): all of
  * them in one flight, no landing every `maxRun`; treads alike over the whole run where that keeps
- * the norm's stride, else the norm's treads with level stretches at its foot and top. Where that
- * stands too high over the ground a walker keeps to (`OVER`: 21 steps bunched at the foot of 16 m
- * ended 1.7 m over the slope, G-2276), with landings between them, as the street climbs; else treads
- * alike all the same. Null where that many would be risers past the norm's highest (the map
- * undercounts the rise) or of a few centimetres on the smoothed terrain (G-018).
+ * the norm's stride, else the norm's treads with level stretches at its foot and top, else
+ * landings, else treads alike all the same. Null where that many would be risers past the norm's
+ * highest (the map undercounts the rise) or of a few centimetres on the smoothed terrain (G-018).
  */
 const counted = (osm: number, rise: number, g: readonly number[], dt: number, length: number): Laid | null => {
   const r = rise / osm;
   if (r < MIN_COUNTED || r > STEP_NORM.riserMax + 1e-9) return null;
   const stride = 2 * r + length / osm;
   const fills = stride >= STEP_NORM.strideMin - 1e-9 && stride <= STEP_NORM.strideMax + 1e-9;
-  const one = (fills ? evenly(osm, r, g, dt, length) : null) ?? byNorm([{ n: osm, r }], g, dt, length, true);
-  if (one && one.off <= OVER) return one;
-  const split = byNorm([{ n: osm, r }], g, dt, length);
-  if (one && (!split || one.off <= split.off)) return one;
-  return split ?? evenly(osm, r, g, dt, length);
+  return (fills ? evenly(osm, r, g, dt, length) : null) ?? byNorm([{ n: osm, r }], g, dt, length, true) ?? byNorm([{ n: osm, r }], g, dt, length) ?? evenly(osm, r, g, dt, length);
 };
 
 /**

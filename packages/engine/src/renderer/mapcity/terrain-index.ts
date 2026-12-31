@@ -1,9 +1,7 @@
 import { type EntityId, type TerrainGrid, type TerrainOpenSides, terrainHeightAt } from "@seki/core";
 import type { Mesh } from "../../babylon";
-import { DRAPE_GRID } from "./ground-plan";
 import type { Box2, P2 } from "./polygon";
 import { type DrapeBreaks, drapeBreaks } from "./terrain-breaks";
-import { type DrapeFine, drapeFine } from "./terrain-fine";
 
 export interface TerrainEntry {
   readonly grid: TerrainGrid;
@@ -37,26 +35,22 @@ const key = (i: number, k: number): number => (i + 1.5e4) * 3e4 + k + 1.5e4;
 export class TerrainEntries extends Map<EntityId, TerrainEntry> {
   private bins: Map<number, TerrainEntry[]> | null = null;
   private cuts: DrapeBreaks | null | undefined = undefined;
-  private finer: DrapeFine | null | undefined = undefined;
 
   override set(id: EntityId, t: TerrainEntry): this {
     this.bins = null;
     this.cuts = undefined;
-    this.finer = undefined;
     return super.set(id, t);
   }
 
   override delete(id: EntityId): boolean {
     this.bins = null;
     this.cuts = undefined;
-    this.finer = undefined;
     return super.delete(id);
   }
 
   override clear(): void {
     this.bins = null;
     this.cuts = undefined;
-    this.finer = undefined;
     super.clear();
   }
 
@@ -64,12 +58,6 @@ export class TerrainEntries extends Map<EntityId, TerrainEntry> {
   breaksOn(cell: number): DrapeBreaks | null {
     if (this.cuts === undefined || (this.cuts && this.cuts.cell !== cell)) this.cuts = drapeBreaks([...this.values()].map((t) => t.grid), cell);
     return this.cuts;
-  }
-
-  /** The terrains' cells with finer heights on the drape's grid (G-849), null where none has any. */
-  fine(): DrapeFine | null {
-    if (this.finer === undefined) this.finer = drapeFine([...this.values()].map((t) => t.grid), DRAPE_GRID);
-    return this.finer;
   }
 
   /** Ground height at (x, z) from the first terrain there, or null outside every terrain. */

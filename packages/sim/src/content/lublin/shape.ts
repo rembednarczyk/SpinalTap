@@ -332,36 +332,3 @@ export const flightGrid = (g: TerrainGrid, ramps: readonly Ramp[], cell = FLIGHT
   };
   return ramps.some(reaches) ? refineGrid(g, cell) : g;
 };
-
-/**
- * The grid with finer heights (`cell`) in the cells the ramps move, and only there (G-849): each of
- * their points shaped as `shapeGrid` shapes a grid's. A ramp stays on its band, and a cell none of
- * whose points moved keeps the grid's surface to the bit, so what stands or drives past the band is
- * where it was. `refineGrid` makes the whole chunk finer, and the decks and seams laid on its points
- * then lie elsewhere along the whole of it.
- */
-export const fineUnder = (g: TerrainGrid, ramps: readonly Ramp[], cell = STEPS_CELL): TerrainGrid => {
-  const parts = Math.max(1, Math.round(g.cell / cell));
-  const side = g.cell / parts;
-  const cells = new Map<number, readonly number[]>();
-  for (let r = 0; r + 1 < g.rows; r++) {
-    for (let c = 0; c + 1 < g.cols; c++) {
-      const box = { minX: g.originX + c * g.cell, maxX: g.originX + (c + 1) * g.cell, minZ: g.originZ + r * g.cell, maxZ: g.originZ + (r + 1) * g.cell };
-      const near = ramps.filter((q) => rampReaches(q, box));
-      if (near.length === 0) continue;
-      const own: number[] = [];
-      let moved = false;
-      for (let j = 0; j <= parts; j++) {
-        for (let i = 0; i <= parts; i++) {
-          const [x, z] = [g.originX + (c * parts + i) * side, g.originZ + (r * parts + j) * side];
-          const h = terrainHeightAt(g, x, z);
-          const y = shapeHeight(x, z, h, [], near);
-          moved ||= y !== h;
-          own.push(y);
-        }
-      }
-      if (moved) cells.set(r * (g.cols - 1) + c, own);
-    }
-  }
-  return cells.size > 0 ? { ...g, fine: { parts, cells } } : g;
-};

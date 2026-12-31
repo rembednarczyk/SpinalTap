@@ -43,33 +43,7 @@ export interface TerrainGrid {
   readonly heights: readonly number[];
   /** Breaklines the height is not interpolated across (`city-geo.ts` `brokenHeight`): the walls a terrace steps under. */
   readonly breaks?: readonly (readonly GroundPoint[])[];
-  /** Cells with finer heights of their own (G-849), none of them crossed by a breakline. */
-  readonly fine?: FineCells;
 }
-
-/**
- * Finer heights of single cells of a grid (G-849), as the patches of block-structured mesh
- * refinement (Berger, Oliger): a flight of steps a few metres long gets its shape and every other
- * cell keeps its own four corners, so its heights stay the same to the bit. On an edge shared with
- * a cell without them the points lie on the straight line between its corners: no crack there.
- */
-export interface FineCells {
-  /** Parts a cell's side is cut into. */
-  readonly parts: number;
-  /** By `row * (cols - 1) + col`, the heights at the corners of the cell's parts, row by row, `parts + 1` a row. */
-  readonly cells: ReadonlyMap<number, readonly number[]>;
-}
-
-/** Height in a cell with finer heights, `tx`, `tz` from 0 to 1 across it: bilinear in the part the point lies in. */
-const fineHeight = (own: readonly number[], parts: number, tx: number, tz: number): number => {
-  const c = Math.min(Math.floor(tx * parts), parts - 1);
-  const r = Math.min(Math.floor(tz * parts), parts - 1);
-  const [fx, fz] = [tx * parts - c, tz * parts - r];
-  const i = r * (parts + 1) + c;
-  const top = own[i]! * (1 - fx) + own[i + 1]! * fx;
-  const bottom = own[i + parts + 1]! * (1 - fx) + own[i + parts + 2]! * fx;
-  return top * (1 - fz) + bottom * fz;
-};
 
 /** Ground height of `grid` at (x, z); clamped to the grid's edge outside it; stepping at its breaklines. */
 export const terrainHeightAt = (grid: TerrainGrid, x: number, z: number): number => {
@@ -81,8 +55,6 @@ export const terrainHeightAt = (grid: TerrainGrid, x: number, z: number): number
   const r1 = Math.min(r0 + 1, grid.rows - 1);
   const tx = fx - c0;
   const tz = fz - r0;
-  const own = grid.fine?.cells.get(r0 * (grid.cols - 1) + c0);
-  if (own) return fineHeight(own, grid.fine!.parts, tx, tz);
   const h = (r: number, c: number) => grid.heights[r * grid.cols + c] ?? 0;
   const broken = grid.breaks ? brokenHeight(grid, c0, r0, tx, tz, x, z, h) : undefined;
   if (broken !== undefined) return broken;

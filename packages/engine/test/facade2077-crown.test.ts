@@ -140,7 +140,7 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
 
   it("burn in the foot of a comb alone, under 30 cm up its slits, all of it over the cornice as seen from the street", () => {
     let slits = 0;
-    for (const c of clinicCell().fronts.filter((x) => x.d.family === "comb")) {
+    for (const c of clinicCell().fronts.filter((x) => x.d.family === "comb" && x.d.id !== "w67499277")) {
       const { blocks } = near(c);
       const embers = blocks.filter((b) => b.part === "ember");
       const curb = Math.max(...blocks.filter((b) => b.part === "crown-curb").map((b) => b.y1));
@@ -159,6 +159,8 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
       // Between the fins, not deep behind them: seen aslant along the street too.
       const fins = blocks.filter((b) => b.part === "crown-rib");
       slits += fins.length;
+      // The clinic has none left beside its net and its sign.
+      if (fins.length === 0) continue;
       for (const e of embers) {
         expect(e.to).toBeLessThan(fins[0]!.to - 0.04);
         expect(e.to).toBeGreaterThan(fins[0]!.to - 0.16);
@@ -175,7 +177,7 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
       expect(Math.min(...gaps)).toBeGreaterThan(0.35);
       expect(Math.min(...gaps)).toBeLessThan(0.65);
     }
-    expect(slits).toBeGreaterThan(30);
+    expect(slits).toBeGreaterThanOrEqual(30);
   });
 
   it("wear a thin line of light along the top, off its slab by more than a depth buffer mixes up, on the phone too", () => {
@@ -215,25 +217,23 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
     expect(coping[0]!.to).toBeLessThan(0.12);
   });
 
-  it("wear the clinic's net over the middle of its comb: lit threads on a dark plate, from the foot to the rail", () => {
+  it("wear the clinic's net all along its comb, before its posts: a star, hearts and a ring by turns, each of them lit", () => {
     const c = find("w67499277");
     const { blocks, sink } = near(c);
-    const [net] = blocks.filter((b) => b.part === "crown-net");
-    expect(blocks.filter((b) => b.part === "crown-net")).toHaveLength(1);
-    // Under the city's sign, between the posts beside it, and no fins or embers of the comb in it.
-    expect(net!.u0 / front(c.f).length).toBeLessThan(0.26);
-    expect(net!.u1 / front(c.f).length).toBeGreaterThan(0.62);
-    expect(net!.y1 - net!.y0).toBeGreaterThan(0.3);
-    for (const b of blocks.filter((x) => ["crown-rib", "ember"].includes(x.part))) expect(b.u1 <= net!.u0 || b.u0 >= net!.u1, b.part).toBe(true);
+    const nets = blocks.filter((b) => b.part === "crown-net").sort((a, b) => a.u0 - b.u0);
+    expect(nets).toHaveLength(7);
+    const long = front(c.f).length;
+    expect(nets[0]!.u0 / long).toBeLessThan(0.06);
+    expect(nets[6]!.u1 / long).toBeGreaterThan(0.94);
     const eave = c.f.eave - c.f.b.base;
-    const threads = faces(c, sink).filter((f) => f.color[3] === 0 && f.corners.every((p) => p.u > net!.u0 - 0.01 && p.u < net!.u1 + 0.01 && p.y > net!.y0 - eave - 0.01 && p.y < net!.y1 - eave + 0.01 && p.out < net!.to + 0.005));
-    // Crossings as far apart as a hand's span or two, threads thinner than a finger or two: a net, no fence and no lit band.
-    const crossings = threads.length / 4;
-    expect((net!.u1 - net!.u0) / crossings).toBeGreaterThan(0.3);
-    expect((net!.u1 - net!.u0) / crossings).toBeLessThan(0.7);
-    const thread = Math.min(...threads.map((f) => Math.min(...[[0, 1], [1, 2], [2, 0]].map(([p, q]) => Math.hypot(f.corners[p!]!.u - f.corners[q!]!.u, f.corners[p!]!.y - f.corners[q!]!.y)))));
-    expect(thread).toBeGreaterThanOrEqual(0.03);
-    expect(thread).toBeLessThanOrEqual(0.07);
+    const all = faces(c, sink);
+    for (const n of nets) {
+      expect(n.y1 - n.y0).toBeGreaterThan(0.8);
+      // One sheet for all seven, the shader's to draw; as much of each lit as its thread covers.
+      expect(all.filter((f) => f.corners.every((p) => Math.abs(p.out - n.to) < 1e-6 && p.y > n.y0 - eave - 0.03 && p.y < n.y1 - eave + 0.03))).toHaveLength(2);
+      expect(blocks.filter((b) => b.lit && b.to === n.to && b.u0 >= n.u0 && b.u1 <= n.u1 && b.y0 >= n.y0 && b.y1 <= n.y1)).toHaveLength(1);
+    }
+    expect(blocks.filter((x) => ["crown-rib", "ember"].includes(x.part))).toEqual([]);
   });
 
   it("draw the gables of Neon Koi wider than the wave's own: the tube, its light on the plaster, a field washed in it", () => {
@@ -276,7 +276,11 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
   it("keep an underside, a comb's posts and the cornice's slab darker than the stucco by them, for the day burns it white", () => {
     for (const c of clinicCell().fronts) {
       const { stucco } = frontColors(c.f, c.d);
-      const under = faces(c, near(c).sink).filter((f) => f.up < -0.99 && f.color[3] !== 0);
+      // The round pieces of a cartouche turn the light themselves.
+      const { blocks, sink } = near(c);
+      const eave = c.f.eave - c.f.b.base;
+      const round = (p: { u: number; y: number }) => blocks.some((b) => (b.part === "crest" || (b.part === "gable" && c.d.id === "w67499277")) && p.u > b.u0 - 0.05 && p.u < b.u1 + 0.05 && p.y > b.y0 - eave - 0.05 && p.y < b.y1 - eave + 0.05);
+      const under = faces(c, sink).filter((f) => f.up < -0.99 && f.color[3] !== 0 && !f.corners.every(round));
       expect(under.length, c.d.id).toBeGreaterThan(5);
       expect(Math.max(...under.map((f) => luma(f.color))), c.d.id).toBeLessThan(0.75);
       const own = under.map((f) => luma(f.color) / luma(stucco));
@@ -436,18 +440,17 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
     const c = find("w67499277");
     const tall = (blocks: readonly Block[], part: string) => [...new Set(blocks.filter((b) => b.part === part).map((b) => Number(Math.min(b.y1 - b.y0, b.u1 - b.u0).toFixed(3))))].sort();
     const lite = [...planFacade2077(new MeshSink(), c.f, true, clinicCell().over)!.values()].flat();
-    expect([tall(near(c).blocks, "ember"), tall(lite, "ember"), tall(far(c.f).blocks, "ember")]).toEqual([[0.07, 0.08], [0.07], [0.1]]);
+    expect([tall(near(c).blocks, "ember"), tall(lite, "ember"), tall(far(c.f).blocks, "ember")]).toEqual([[], [], [0.1]]);
     // The thread round its sign; and no embers behind that on a phone, but a stretch on either side.
     expect(tall(near(c).blocks, "rim").filter((h) => h < 0.03)).toEqual([0.022]);
     const [sign] = lite.filter((b) => b.part === "cross").sort((a, b) => b.u1 - b.u0 - (a.u1 - a.u0));
     const embers = lite.filter((b) => b.part === "ember").sort((a, b) => a.u0 - b.u0);
-    expect(embers).toHaveLength(2);
-    expect([embers[0]!.u1, embers[1]!.u0]).toEqual([expect.closeTo(sign!.u0, 6), expect.closeTo(sign!.u1, 6)]);
+    expect([embers, sign!.u1 > sign!.u0]).toEqual([[], true]);
     const afar = far(c.f).blocks.filter((b) => b.part === "ember");
-    expect(afar.map((b) => [b.u0, b.u1])).toEqual([[embers[0]!.u0, embers[1]!.u1]]);
-    // The light along the rail: in each of its three fields, over the net too, as on a phone.
+    expect(afar.map((b) => [b.u0, b.u1])).toHaveLength(1);
+    // The light along the rail: in the field of its sign alone, for the net has its own, as on a phone.
     const rails = (blocks: readonly Block[]) => blocks.filter((b) => b.part === "line").map((b) => [b.u0, b.u1].map((u) => Number(u.toFixed(2)))).sort((a, b) => a[0]! - b[0]!);
-    expect(rails(near(c).blocks)).toHaveLength(3);
+    expect(rails(near(c).blocks)).toHaveLength(1);
     expect(rails(near(c).blocks)).toEqual(rails(lite));
   });
 

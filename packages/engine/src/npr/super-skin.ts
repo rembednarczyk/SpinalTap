@@ -57,6 +57,8 @@ float plateDrawn(vec2 in2, vec2 off, float px) {
 
 /** A superstructure's wall as it is painted: its own paint in, sun the cosine between it and the sun, the plates, the odd ones and the rust out. The windows' walls (a storey in meta.x) have a seam between two windows and none through one. */
 vec3 superSkin(vec3 paint, vec2 q, vec2 meta, float dist, float night, float sun) {
+  // No wall at all, with no seed of a house: the carp of Neon Koi and its steel letters keep their paint.
+  if (meta.x + meta.y < 0.0001) return paint;
   float storey = floor(meta.x + 0.0005) / 10.0;
   bool windows = storey > 0.05;
   float noon = mix(mix(${f(K.day.shade)}, ${f(K.day.sun)}, smoothstep(${f(K.day.turn[0])}, ${f(K.day.turn[1])}, sun)), 1.0, night);

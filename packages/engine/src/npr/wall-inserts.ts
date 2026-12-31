@@ -23,6 +23,9 @@ export const WALL_INSERTS = {
   glint: "#8fd8ff",
   /** From how many pixels to a centimetre the small things are drawn. */
   sight: [0.25, 0.7],
+  /** The cables' one tone from afar, and by the same measure from where to where their own colours come in. */
+  bundle: "#5f6a88",
+  near: [0.45, 0.8],
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
@@ -140,6 +143,8 @@ void wearInsert(vec2 q, float more, float storey, float night, float px, out flo
       float i = clamp(floor(k), 0.0, 4.0);
       vec3 c = i < 0.5 ? ${screen(I.cables[0])} : i < 1.5 ? ${screen(I.cables[1])} : i < 2.5 ? ${screen(I.cables[2])} : i < 3.5 ? ${screen(I.cables[3])} : ${screen(I.cables[4])};
       float round2 = abs(fract(k) - 0.5);
+      // From across the street the bundle is of one tone: its colours were a row of odd pixels.
+      c = mix(${screen(I.bundle)}, c, smoothstep(${two(I.near)}, 0.01 / px));
       c *= mix(0.75, round2 > 0.4 ? 0.15 : fract(k) < 0.38 ? 1.25 : 0.85, seen);
       // A strap round the bundle, and the shade of the window's head.
       c = mix(c, vec3(0.16, 0.17, 0.2), insertIn(w, vec2(0.0, 0.02), vec2(0.06, 0.014), s));

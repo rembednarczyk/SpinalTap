@@ -267,32 +267,3 @@ export const obbLocal = (o: Obb, p: P2): { u: number; v: number } => {
 };
 
 export const distanceToBox = (x: number, z: number, b: Box2): number => Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ));
-
-/** The part of the convex polygon `poly` on the side of the line where `side` is not negative; `on` puts a cut point exactly on it. */
-export const clipConvex = (poly: readonly P2[], side: (p: P2) => number, on?: (p: P2) => P2): P2[] => {
-  const out: P2[] = [];
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i] as P2;
-    const b = poly[(i + 1) % poly.length] as P2;
-    const sa = side(a);
-    const sb = side(b);
-    if (sa >= 0) out.push(a);
-    if ((sa > 0 && sb < 0) || (sa < 0 && sb > 0)) {
-      const t = sa / (sa - sb);
-      const p = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
-      out.push(on ? on(p) : p);
-    }
-  }
-  return out;
-};
-
-/** Twice the area of a convex polygon. */
-export const area2 = (poly: readonly P2[]): number => {
-  let s = 0;
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i] as P2;
-    const b = poly[(i + 1) % poly.length] as P2;
-    s += a.x * b.z - b.x * a.z;
-  }
-  return Math.abs(s);
-};

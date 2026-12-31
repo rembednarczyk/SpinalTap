@@ -1,9 +1,8 @@
-import { type GroundSurface, SURFACE_LIFT, type TerrainGrid, type TerrainOpenSides, type ViewDescriptor, terrainHeightAt } from "@seki/core";
+import { type GroundSurface, SURFACE_LIFT, type TerrainGrid, type TerrainOpenSides, terrainHeightAt } from "@seki/core";
 import { DRESS_FLAG, type MeshSink, type Rgba, type Vec, hexColor } from "../mesh-sink";
 import { type GroundCover, cellsUnder, cutCovers } from "./ground-cut";
-import { type Box2, type P2, area2, boundsOf, clipConvex, obbLocal, orientedBox, pointInRing, signedArea, triangulate } from "./polygon";
+import { type Box2, type P2, boundsOf, obbLocal, orientedBox, pointInRing, signedArea, triangulate } from "./polygon";
 import { face, quadUv, vertex } from "./sink-ops";
-import { type DrapeFine, drapeFine, eachPart, planFineCell } from "./terrain-fine";
 import { type DrapeBreaks, cutAtWall, planCutCell, terrainBreaks } from "./terrain-breaks";
 
 /**
@@ -86,13 +85,7 @@ export type HeightAt = ((x: number, z: number) => number) & {
   readonly surfaceAt?: (x: number, z: number) => (x: number, z: number) => number;
   /** The terrains' breaklines (G-971): the drape is cut at their walls and laid on the ground's own height in the cells they cross. */
   readonly breaks?: DrapeBreaks | null;
-  /** The terrains' cells with finer heights (G-849): the drape is cut and laid on their parts, as the terrain is drawn there. */
-  readonly fine?: DrapeFine | null;
 };
-
-/** `groundAt` with the finer cells of the terrains among `items`, for a drape laid off the map's entries (G-849): the lanes' plan, the glitch scan. */
-export const finerGround = (items: readonly { readonly view: ViewDescriptor }[], groundAt: (x: number, z: number) => number): HeightAt =>
-  Object.assign((x: number, z: number) => groundAt(x, z), { fine: drapeFine(items.flatMap(({ view }) => (view.kind === "terrain" ? [view.grid] : [])), DRAPE_GRID) });
 
 /** Normal of the ground under (x, z), from central differences. */
 const groundNormal = (h: HeightAt, x: number, z: number): Vec => {
@@ -141,10 +134,6 @@ export const planTerrain = (sink: MeshSink, grid: TerrainGrid, open?: TerrainOpe
         planCutCell(sink, [p(0, 0), p(1, 0), p(1, 1), p(0, 1)], cut, h, normal, TERRAIN, meta);
         continue;
       }
-      if (grid.fine?.cells.has(Math.floor(j / sub) * (grid.cols - 1) + Math.floor(i / sub))) {
-        if (i % sub === 0 && j % sub === 0) planFineCell(sink, grid, i / sub, j / sub, h, normal, TERRAIN, meta);
-        continue;
-      }
       const a = idx[j * nx + i] as number;
       const b = idx[j * nx + i + 1] as number;
       const c = idx[(j + 1) * nx + i + 1] as number;
@@ -189,8 +178,7 @@ export const planTerrain = (sink: MeshSink, grid: TerrainGrid, open?: TerrainOpe
 
 /**
  * Side of the world grid the drapes are cut on (m), its lines on whole multiples of it: the
- * points of the terrain grids of 5 and 2.5 m (their origins on whole 5 m) lie on it. In a terrain's
- * cells with finer heights the drape is cut on their parts (`DrapeFine`).
+ * points of the terrain grids of 5 and 2.5 m (their origins on whole 5 m) lie on it.
  */
 export const DRAPE_GRID = 2.5;
 
@@ -217,6 +205,35 @@ export const drapeY = (h: HeightAt, x: number, z: number, grid = DRAPE_GRID): nu
   return a + fz * (d - a) + fx * (c - d);
 };
 
+/** The part of the convex polygon `poly` on the side of the line where `side` is not negative; `on` puts a cut point exactly on it. */
+const clipConvex = (poly: readonly P2[], side: (p: P2) => number, on?: (p: P2) => P2): P2[] => {
+  const out: P2[] = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i] as P2;
+    const b = poly[(i + 1) % poly.length] as P2;
+    const sa = side(a);
+    const sb = side(b);
+    if (sa >= 0) out.push(a);
+    if ((sa > 0 && sb < 0) || (sa < 0 && sb > 0)) {
+      const t = sa / (sa - sb);
+      const p = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
+      out.push(on ? on(p) : p);
+    }
+  }
+  return out;
+};
+
+/** Twice the area of a convex polygon. */
+const area2 = (poly: readonly P2[]): number => {
+  let s = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i] as P2;
+    const b = poly[(i + 1) % poly.length] as P2;
+    s += a.x * b.z - b.x * a.z;
+  }
+  return Math.abs(s);
+};
+
 /** Which cells of the drape's grid to lay, by their indices along x and z (cell i spans i·grid to (i + 1)·grid). */
 export type DrapeCells = (i: number, k: number) => boolean;
 
@@ -236,7 +253,7 @@ const anyCell = (within: DrapeCells, i: number, from: number, to: number, grid: 
  * The triangles of `drapeTriangles`, one by one: the drape lays each as it comes, with no list of
  * thousands kept for a large square (G-444).
  */
-const eachDrapeTriangle = (ring: readonly P2[], grid: number, within: DrapeCells | undefined, emit: (a: P2, b: P2, c: P2) => void, on: Pick<HeightAt, "breaks" | "fine"> = {}): void => {
+const eachDrapeTriangle = (ring: readonly P2[], grid: number, within: DrapeCells | undefined, emit: (a: P2, b: P2, c: P2) => void, breaks?: DrapeBreaks | null): void => {
   const tris = triangulate(ring);
   const keep = (poly: readonly P2[]) => {
     if (poly.length < 3 || area2(poly) < 1e-9) return;
@@ -264,16 +281,11 @@ const eachDrapeTriangle = (ring: readonly P2[], grid: number, within: DrapeCells
         const south = s.minZ >= z0 ? strip : clipConvex(strip, (p) => p.z - z0, (p) => ({ x: p.x, z: z0 }));
         const cell = s.maxZ <= z1 ? south : clipConvex(south, (p) => z1 - p.z, (p) => ({ x: p.x, z: z1 }));
         if (cell.length < 3) continue;
-        // The cell's diagonal from (x0, z0) to (x1, z1), as `drapeY` and the terrain cut it; at a breakline's wall too (G-971); each part's of a finer cell (G-849).
-        const cut = on.breaks?.at(i, k);
+        // The cell's diagonal from (x0, z0) to (x1, z1), as `drapeY` and the terrain cut it; at a breakline's wall too (G-971).
+        const cut = breaks?.at(i, k);
         const put = cut ? (poly: P2[]) => cutAtWall(poly, cut).forEach(keep) : keep;
-        const halve = (part: readonly P2[], px: number, pz: number) => {
-          put(clipConvex(part, (p) => p.x - px - (p.z - pz)));
-          put(clipConvex(part, (p) => p.z - pz - (p.x - px)));
-        };
-        const parts = on.fine?.at(i, k);
-        if (parts) eachPart(cell, x0, z0, grid / parts, parts, halve);
-        else halve(cell, x0, z0);
+        put(clipConvex(cell, (p) => p.x - x0 - (p.z - z0)));
+        put(clipConvex(cell, (p) => p.z - z0 - (p.x - x0)));
       }
     }
   }
@@ -331,18 +343,14 @@ const drapeHeights = (h: HeightAt, lift: number): ((p: P2) => number) => {
   };
   return (p) => {
     const surface = h.surfaceAt?.(p.x, p.z) ?? h;
-    const side = sideAt(h, p.x, p.z);
-    // The corners kept are the grid's own: a finer cell's are read as they come.
-    return (cutAt(h, p.x, p.z) ? surface(p.x, p.z) : drapeY(side === DRAPE_GRID ? corners(surface) : surface, p.x, p.z, side)) + lift;
+    return (cutAt(h, p.x, p.z) ? surface(p.x, p.z) : drapeY(corners(surface), p.x, p.z)) + lift;
   };
 };
 
 /** Is (x, z) in a cell of the drape a breakline crosses (G-971)? */
 const cutAt = (h: HeightAt, x: number, z: number): boolean => !!h.breaks?.at(Math.floor(x / DRAPE_GRID), Math.floor(z / DRAPE_GRID));
-/** The side of the drape's triangles at (x, z): the grid's, a part's in a cell with finer heights (G-849). */
-const sideAt = (h: HeightAt, x: number, z: number): number => DRAPE_GRID / (h.fine?.at(Math.floor(x / DRAPE_GRID), Math.floor(z / DRAPE_GRID)) ?? 1);
 /** The drape's height of `surface` at (x, z): the ground's own in a cell a breakline crosses, else `drapeY`. */
-const layY = (h: HeightAt, surface: HeightAt, x: number, z: number): number => (cutAt(h, x, z) ? surface(x, z) : drapeY(surface, x, z, sideAt(h, x, z)));
+const layY = (h: HeightAt, surface: HeightAt, x: number, z: number): number => (cutAt(h, x, z) ? surface(x, z) : drapeY(surface, x, z));
 
 /**
  * Lays `ring` on the ground at `lift` above it, at `drapeY`: shared vertices per corner of the cut
@@ -365,7 +373,7 @@ export const drape = (sink: MeshSink, ring: readonly P2[], h: HeightAt, lift: nu
     row.set(kz, i);
     return i;
   };
-  eachDrapeTriangle(ring, DRAPE_GRID, within, (a, b, c) => face(sink, at(a), at(b), at(c), up), h);
+  eachDrapeTriangle(ring, DRAPE_GRID, within, (a, b, c) => face(sink, at(a), at(b), at(c), up), h.breaks);
 };
 
 /** The triangles `drape` lays `ring` as, in the cells `within` takes, without building a mesh. */
@@ -373,7 +381,7 @@ export const drapedTriangles = (ring: readonly P2[], h: HeightAt, lift: number, 
   const y = drapeHeights(h, lift);
   const v = (p: P2): Vec => ({ x: p.x, y: y(p), z: p.z });
   const out: [Vec, Vec, Vec][] = [];
-  eachDrapeTriangle(ring, DRAPE_GRID, within, (a, b, c) => out.push([v(a), v(b), v(c)]), h);
+  eachDrapeTriangle(ring, DRAPE_GRID, within, (a, b, c) => out.push([v(a), v(b), v(c)]), h.breaks);
   return out;
 };
 

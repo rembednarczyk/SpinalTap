@@ -1,0 +1,43 @@
+{
+ "opis": "wzory ścian z plików (G-2282)",
+ "testy": [
+  "packages/engine/test/wall-files.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "telefon bierze duży plik",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "this.mirrorsItself ? WALL_FILES.wearLow : WALL_FILES.wear",
+   "zamiana": "WALL_FILES.wear",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "start nie czeka",
+   "plik": "packages/engine/src/npr/wall-files.ts",
+   "tekst": "  scene.addPendingData(token);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "start czeka bez końca",
+   "plik": "packages/engine/src/npr/wall-files.ts",
+   "tekst": "    scene.removePendingData(token);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ucięty plik wchodzi",
+   "plik": "packages/engine/src/npr/wall-files.ts",
+   "tekst": "got.byteLength !== length",
+   "zamiana": "false",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "po 404 pyta dalej",
+   "plik": "packages/engine/src/npr/wall-files.ts",
+   "tekst": "    if (err instanceof FileGone) return;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  }
+ ]
+}

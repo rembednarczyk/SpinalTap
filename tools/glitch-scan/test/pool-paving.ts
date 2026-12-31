@@ -3,7 +3,6 @@ import { worldRing } from "../../../packages/engine/src/renderer/drones/drone-wo
 import type { PatrolLane } from "../../../packages/engine/src/renderer/drones/patrol-flight";
 import { POOL_SEGMENTS } from "../../../packages/engine/src/renderer/drones/patrol-models";
 import { POOL_LIFT, poolDrop, poolPoint, poolRadius } from "../../../packages/engine/src/renderer/drones/patrol-pool";
-import { finerGround } from "../../../packages/engine/src/renderer/mapcity/ground-plan";
 import { BinIndex } from "../../../packages/engine/src/renderer/mapcity/map-index";
 import { type P2, boundsOf } from "../../../packages/engine/src/renderer/mapcity/polygon";
 import { drapedTriangles } from "./paving-overlap";
@@ -45,7 +44,6 @@ const cellOf = (x: number, z: number): number => (Math.floor(x / CELL) + 1e4) * 
 export const drawnPaving = (items: readonly Item[], groundAt: (x: number, z: number) => number): ((x: number, z: number) => number | null) => {
   const pieces: { ring: P2[]; lift: number; cells: Map<number, Tri[]> | null }[] = [];
   const index = new BinIndex();
-  const ground = finerGround(items, groundAt);
   for (const { view, at } of items) {
     if (view.kind !== "ground") continue;
     const ring = worldRing(view.outline, at);
@@ -55,7 +53,7 @@ export const drawnPaving = (items: readonly Item[], groundAt: (x: number, z: num
   const lay = (p: (typeof pieces)[number]): Map<number, Tri[]> => {
     if (p.cells) return p.cells;
     const cells = new Map<number, Tri[]>();
-    for (const tri of drapedTriangles(p.ring, ground, p.lift)) {
+    for (const tri of drapedTriangles(p.ring, groundAt, p.lift)) {
       const b = boundsOf(tri);
       for (let i = Math.floor(b.minX / CELL); i <= Math.floor(b.maxX / CELL); i++) {
         for (let k = Math.floor(b.minZ / CELL); k <= Math.floor(b.maxZ / CELL); k++) {

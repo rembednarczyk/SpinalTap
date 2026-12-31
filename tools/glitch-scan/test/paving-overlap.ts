@@ -1,6 +1,6 @@
 import { type GroundSurface, SURFACE_LIFT, type Vec3, type ViewDescriptor } from "../../../packages/core/src";
 import { worldRing } from "../../../packages/engine/src/renderer/drones/drone-world";
-import { DRAPE_GRID, type DrapeCells, type HeightAt, cellsMeeting, drapedTriangles as drapeCorners, finerGround } from "../../../packages/engine/src/renderer/mapcity/ground-plan";
+import { DRAPE_GRID, type DrapeCells, cellsMeeting, drapedTriangles as drapeCorners } from "../../../packages/engine/src/renderer/mapcity/ground-plan";
 import { BinIndex } from "../../../packages/engine/src/renderer/mapcity/map-index";
 import { type Box2, type P2, boundsOf, triangulate } from "../../../packages/engine/src/renderer/mapcity/polygon";
 
@@ -40,7 +40,7 @@ export interface DrawnPiece {
  * round every vertex for its normal, most of the check's time under coverage, and the normal is
  * not compared.
  */
-export const drapedTriangles = (ring: readonly P2[], groundAt: HeightAt, lift: number, within?: DrapeCells): Tri[] => {
+export const drapedTriangles = (ring: readonly P2[], groundAt: (x: number, z: number) => number, lift: number, within?: DrapeCells): Tri[] => {
   const seen = new Map<number, Map<number, Vec3>>();
   const at = (p: Vec3): Vec3 => {
     const kx = Math.round(p.x * 1e5);
@@ -78,7 +78,6 @@ const byCell = (tris: readonly Tri[]): Map<number, Tri[]> => {
 
 /** The ground surfaces of `items` laid with `drape` on `groundAt` (off the bridges' decks: those follow their axis), and an index of their boxes. */
 export const drawnPieces = (items: readonly Item[], groundAt: (x: number, z: number) => number): { pieces: DrawnPiece[]; index: BinIndex } => {
-  const ground = finerGround(items, groundAt);
   const pieces: DrawnPiece[] = [];
   const index = new BinIndex();
   for (const { view, at } of items) {
@@ -87,7 +86,7 @@ export const drawnPieces = (items: readonly Item[], groundAt: (x: number, z: num
     if (ring.length < 3) continue;
     const lift = SURFACE_LIFT[view.surface];
     let memo: Map<number, Tri[]> | null = null;
-    index.add(pieces.push({ ring, surface: view.surface, lift, cells: () => (memo ??= byCell(drapedTriangles(ring, ground, lift))), cellsWithin: (within) => byCell(drapedTriangles(ring, ground, lift, within)) }) - 1, boundsOf(ring));
+    index.add(pieces.push({ ring, surface: view.surface, lift, cells: () => (memo ??= byCell(drapedTriangles(ring, groundAt, lift))), cellsWithin: (within) => byCell(drapedTriangles(ring, groundAt, lift, within)) }) - 1, boundsOf(ring));
   }
   return { pieces, index };
 };

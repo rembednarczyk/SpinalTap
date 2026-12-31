@@ -116,7 +116,7 @@ export class MapEntries {
 
   /** The terrain under a ground entry: the chunk's, or the entry's own height outside every terrain. */
   terrainOf(g: GroundEntry): HeightAt {
-    return Object.assign((x: number, z: number) => this.heightAt(x, z) ?? g.y, { breaks: this.terrains.breaksOn(DRAPE_GRID), fine: this.terrains.fine() });
+    return Object.assign((x: number, z: number) => this.heightAt(x, z) ?? g.y, { breaks: this.terrains.breaksOn(DRAPE_GRID) });
   }
 
   /**
@@ -135,7 +135,7 @@ export class MapEntries {
       // the line (G-330). A line lies on the surface under its middle.
       const mid = middleOf(g.ring);
       const surface = this.decks.surfaceAt(mid.x, mid.z) ?? terrain;
-      return Object.assign((x: number, z: number) => surface(x, z), { surfaceAt: () => surface, breaks: terrain.breaks, fine: terrain.fine });
+      return Object.assign((x: number, z: number) => surface(x, z), { surfaceAt: () => surface, breaks: terrain.breaks });
     }
     // The drape reads millions of points: the terrain under each once, and only for a deck there (G-444).
     return Object.assign(
@@ -143,7 +143,7 @@ export class MapEntries {
         const under = terrain(x, z);
         return this.decks.heightAt(x, z, under) ?? under;
       },
-      { surfaceAt: (x: number, z: number) => (this.decks.near(x, z) ? this.decks.surfaceAt(x, z, terrain(x, z)) : null) ?? terrain, breaks: terrain.breaks, fine: terrain.fine },
+      { surfaceAt: (x: number, z: number) => (this.decks.near(x, z) ? this.decks.surfaceAt(x, z, terrain(x, z)) : null) ?? terrain, breaks: terrain.breaks },
     );
   }
 

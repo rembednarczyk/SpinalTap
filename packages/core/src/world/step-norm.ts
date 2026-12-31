@@ -18,8 +18,6 @@ export const STEP_NORM = {
   maxRun: 12,
   /** The shortest landing (m): a level stretch shorter than this between two risers is a stretched tread. */
   landingMin: 1,
-  /** The highest a tread stands over the ground on its axis (m): the walk stays on the ground, and higher the walker goes under the treads (G-2276). */
-  overGround: 0.45,
 } as const;
 
 /** The tread of a riser `h` by the norm's stride (m). */
