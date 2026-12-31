@@ -44,7 +44,7 @@ const cross = (o: Pt, p: Pt, q: Pt): number => (p.x - o.x) * (q.z - o.z) - (p.z 
 /** `hidden(piece, ground, away, turn)`: the share of the piece (0 to 1) hidden from an eye `away` m from it, `turn` degrees off its front. */
 export const hiddenBy = (items: readonly StreetPropItem[], chunks: readonly LublinChunkData[]): ((s: Shown, ground: number, away: number, turn: number) => number) => {
   const blocks = new SpatialHash<Block>(16);
-  const add = (b: Block): void => blocks.insert(b, Math.min(b.a.x, b.c.x) - b.r, Math.min(b.a.z, b.c.z) - b.r, Math.max(b.a.x, b.c.x) + b.r, Math.max(b.a.z, b.c.z) + b.r);
+  const add = (b: Block): void => { blocks.insert(b, Math.min(b.a.x, b.c.x) - b.r, Math.min(b.a.z, b.c.z) - b.r, Math.max(b.a.x, b.c.x) + b.r, Math.max(b.a.z, b.c.z) + b.r); };
   for (const i of items) for (const [r, from, to] of POSTS[i.prop] ?? []) add({ a: i, c: i, r, foot: i.y + from, top: i.y + to });
   for (const f of chunks.flatMap((c) => c.barriers ?? [])) {
     for (let k = 0; k + 3 < f.line.length; k += 2) add({ a: { x: f.line[k]!, z: f.line[k + 1]! }, c: { x: f.line[k + 2]!, z: f.line[k + 3]! }, r: 0, foot: -Infinity, top: f.height });
