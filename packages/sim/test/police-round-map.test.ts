@@ -39,10 +39,9 @@ describe("round somebody on its way by what the map has there (G-2234)", () => {
     expect(target(-0.2, () => true, 1)).toBeCloseTo(2.12, 6);
   });
 
-  it("till its tail is past them, and on its way back into its lane as it nears it", () => {
-    // Past them 8.3 m on; there on it is 0.1 m nearer to its line each third of a metre.
-    const post = (at: number, edge: number) => (over: number, from: number, to: number): boolean => over < edge || to <= at || from > at;
-    expect([8.2, 8.4].map((at) => target(-0.2, post(at, 2.05)) > 0)).toEqual([false, true]);
-    expect([9.2, 9.7].map((at) => target(-0.2, post(at, 1.75)) > 0)).toEqual([false, true]);
+  it("till its tail is past them, not farther on", () => {
+    // Past them 8.3 m on.
+    const post = (at: number) => (over: number, from: number, to: number): boolean => over < 2.05 || to <= at || from > at;
+    expect([8.2, 8.4].map((at) => target(-0.2, post(at)) > 0)).toEqual([false, true]);
   });
 });

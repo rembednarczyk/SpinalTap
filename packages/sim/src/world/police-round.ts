@@ -287,17 +287,8 @@ const roundBody = (car: CarState, path: LanePath, along: number, aside: number, 
   const at = (to: number, room: number): number => by.lat + to * (half.x + by.w + room);
   const most = (c: number): number => Math.max(-MAX_ASIDE, Math.min(MAX_ASIDE, c));
   if (!mapClear) return most(at(side, PASS_ROOM));
-  const past = by.fwd + by.l + half.z;
-  const steps = (c: number): number => Math.round(Math.abs(c) / ASIDE_STEP);
-  const step = (ASIDE_STEP * PASS_SPEED) / BACK_RATE;
-  // Past them and on its way back onto its line, `ASIDE_STEP` nearer to it each `step`.
-  const clear = (c: number): boolean => {
-    for (let k = 0; k <= steps(c); k++) {
-      const [from, ahead] = k === 0 ? [0, past] : [past + (k - 1) * step, step];
-      if (!mapClear(path, along + from, ahead, Math.sign(c) * (steps(c) - k) * ASIDE_STEP)) return false;
-    }
-    return true;
-  };
+  // Till its tail is past them; on its way back into its lane it slows down for what is there (`besideSpeed`).
+  const clear = (c: number): boolean => mapClear(path, along, by.fwd + by.l + half.z, Math.round(c / ASIDE_STEP) * ASIDE_STEP);
   for (const room of [PASS_ROOM, PASS_LEAST]) {
     const near = most(at(side, room));
     if (clear(near)) return near;
