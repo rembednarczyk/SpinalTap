@@ -21,7 +21,7 @@ HAIR_SHADE = .80, .68, .66  # skin under the hair behind the ear
 TEMPLE = .90, .83, .80  # and on the ear itself with the temple
 EAR = 1.28, 1.10  # taller and deeper about its lobe, as in the drawing
 INSIDE = .50, .46, .46
-INK, LASH, LIP, LIP_LOW, LIP_DARK = '#1f2130', '#1d1a22', '#de9d89', '#eeb29b', '#98564e'
+INK, LASH, LIP, LIP_LOW, LIP_DARK = '#1f2130', '#1d1a22', '#e8a793', '#fac8b4', '#98564e'
 
 
 def moved(p):
@@ -163,10 +163,13 @@ def painted(figure):
         if q is face:
             c.a[:int(INSIDE_AT[1] * len(c.a)), int(INSIDE_AT[0] * len(c.a)):, :3] *= INSIDE  # teeth and tongue: no shadow reaches them in the game
             x, y, front = np.abs(c.p[:, 0]), c.p[:, 1], c.p[:, 2] < -.05
+            u, v = part_uv(face, c).T
+            c.lay((u > INSIDE_AT[0]) & (v < INSIDE_AT[1]) & (x > .0088), np.array([70., 25., 28.]))  # no pale wedge in the open mouth's corners
             lip = front & (x < .023) & (y > 1.372) & (y < 1.396) & (c.colour[:, 0] - c.colour[:, 1] > 66)
             c.lay(lip, rgb(LIP))
             under = 1.3857 - y  # the lower lip, fuller than the old file's
-            c.lay(front & (under > 0) & (under < .0076 * (1 - (x / .0130) ** 2).clip(0) ** .5), rgb(LIP_LOW))
+            c.lay(front & (under > 0) & (under < .0074 * (1 - (x / .0140) ** 4).clip(0) ** .7), rgb(LIP_LOW))
+            c.lay(front & (under <= 0) & (under > -.0021 * (1 - (x / .0135) ** 2).clip(0) ** .6), rgb(LIP))
             c.lay(front & (np.abs(under - .0092) < .0008 * (1 - (x / .0068) ** 2)), rgb('#c78f7e'))
             c.lay(front & (np.abs(y - np.interp(x, *BROW)) < np.interp(x, *BROW_THICK)) & (x > BROW[0][0]) & (x < BROW[0][-1]), rgb(INK))
             c.lay(front & (x < .0172) & (np.abs(y - 1.3857 + .042 * (x - .004).clip(0) + CORNER[1] * np.exp(-((x - CORNER[0][0]) / .0075) ** 2)) < .0006), rgb(LIP_DARK))

@@ -14,7 +14,7 @@ STRAP = .026
 FRAME, FRAME_DARK, PLATE, PLATE_LIGHT, PLATE_DARK, LINE, METAL, SCRATCH = '#34333a', '#26252b', '#7a797f', '#8c8c94', '#5f5e65', '#1c1b20', '#8b898d', '#8e8c91'
 HIGH = TOP - LOW
 WIDE = .150
-ROUND = .050, .020                 # the frame's corners, below and above
+ROUND = .032, .024                 # the frame's corners, below and above
 
 
 class Leg:
@@ -118,7 +118,7 @@ def leg_middle(leg, y):
     return np.stack([leg.sign * cx, np.asarray(y, float), cz], 1)
 
 
-def strap(leg, points, lift=.0045):
+def strap(leg, points, lift=.0070):
     """A band along (angle, height) points round the leg, over the cloth, `STRAP` wide."""
     q = np.array(points, float)
     a = np.linspace(q[0, 0], q[-1, 0], 17)
@@ -141,7 +141,7 @@ def pad(leg, other=None):
     # The plate: rounder below, its own stiff curve across; drawn on the front of the frame.
     v = np.array([0, .06, .18, .38, .60, .76, .88, .96, 1])
     ys = TOP - .018 - v * .140
-    half = np.interp(v, [0, .06, .18, .38, .60, .76, .88, .96, 1], [.0330, .0430, .0480, .0490, .0485, .0455, .0390, .0285, .0150])
+    half = np.interp(v, [0, .06, .18, .38, .60, .76, .88, .96, 1], [.0205, .0310, .0415, .0445, .0440, .0410, .0350, .0260, .0140])
     mid = shell(leg, np.array([0.]), ys, np.zeros((9, 1)))[:, 0]
     dome = np.interp(v, [0, .06, .18, .38, .60, .76, .88, .96, 1], [.009, .0225, .0350, .0450, .0440, .0370, .0275, .0170, .008])
     u = np.linspace(-1, 1, 9)
