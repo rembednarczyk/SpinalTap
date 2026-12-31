@@ -1,3 +1,33 @@
+diff --git a/packages/app/public/textures/graffiti-low.webp b/packages/app/public/textures/graffiti-low.webp
+index 409ce4b16..2e60d005f 100644
+Binary files a/packages/app/public/textures/graffiti-low.webp and b/packages/app/public/textures/graffiti-low.webp differ
+diff --git a/packages/app/public/textures/graffiti.webp b/packages/app/public/textures/graffiti.webp
+index d04f11463..9edc537b6 100644
+Binary files a/packages/app/public/textures/graffiti.webp and b/packages/app/public/textures/graffiti.webp differ
+diff --git a/packages/core/src/world/decals.ts b/packages/core/src/world/decals.ts
+index 0672841c1..2dc734ecc 100644
+--- a/packages/core/src/world/decals.ts
++++ b/packages/core/src/world/decals.ts
+@@ -33,8 +33,8 @@ export interface GraffitiDesign {
+ /** The designs in the order of their number in a graffiti's variant. `tools/graffiti/graffiti.py` writes the rows; do not edit them. */
+ export const GRAFFITI_TABLE: readonly GraffitiDesign[] = [
+   { name: "remur", kind: "piece", aspect: 3.0588, from: 4.6, to: 6.2, light: 0.33 },
+-  { name: "nana", kind: "piece", aspect: 2.3704, from: 3.8, to: 6.0, light: 0.43 },
+-  { name: "akira", kind: "piece", aspect: 2.2391, from: 3.8, to: 5.8, light: 0.44 },
++  { name: "nana", kind: "piece", aspect: 2.2857, from: 3.6, to: 6.0, light: 0.43 },
++  { name: "akira", kind: "piece", aspect: 2.188, from: 3.8, to: 5.8, light: 0.44 },
+   { name: "mzyk", kind: "piece", aspect: 1.7013, from: 3.6, to: 5.0, light: 0.32 },
+   { name: "kabel", kind: "piece", aspect: 2.9202, from: 4.4, to: 6.0, light: 0.36 },
+   { name: "zgrzyt", kind: "wild", aspect: 2.2857, from: 4.8, to: 6.6, light: 0.42 },
+@@ -63,7 +63,7 @@ export const GRAFFITI_TABLE: readonly GraffitiDesign[] = [
+   { name: "vlepki", kind: "poster", aspect: 1.3569, from: 0.8, to: 1.1, light: 0.46 },
+   { name: "zamal-nie", kind: "buff", aspect: 1.6954, from: 2.4, to: 3.6, light: 0.33 },
+   { name: "zamal", kind: "buff", aspect: 1.9768, from: 2.4, to: 3.6, light: 0.28 },
+-  { name: "karp", kind: "mural", aspect: 2.5136, from: 6.0, to: 9.5, light: 0.3 },
++  { name: "karp", kind: "mural", aspect: 2.4836, from: 6.0, to: 9.5, light: 0.3 },
+   { name: "zuraw", kind: "mural", aspect: 1.2344, from: 6.0, to: 12.5, light: 0.35 },
+   { name: "zamal-bylo", kind: "buff", aspect: 1.262, from: 2.2, to: 3.2, light: 0.42 },
+   { name: "zamal-walek", kind: "buff", aspect: 1.9349, from: 2.4, to: 3.8, light: 0.31 },
 diff --git a/packages/engine/src/npr/wall-graffiti.ts b/packages/engine/src/npr/wall-graffiti.ts
 index 15241da07..b1d6aad6c 100644
 --- a/packages/engine/src/npr/wall-graffiti.ts
@@ -11,6 +41,85 @@ index 15241da07..b1d6aad6c 100644
    /** How much of its own colour it keeps in light of another. */
    keep: 0.6,
  } as const;
+diff --git a/packages/engine/src/renderer/mapcity/graffiti-atlas.generated.ts b/packages/engine/src/renderer/mapcity/graffiti-atlas.generated.ts
+index 320bff9ff..0efb16826 100644
+--- a/packages/engine/src/renderer/mapcity/graffiti-atlas.generated.ts
++++ b/packages/engine/src/renderer/mapcity/graffiti-atlas.generated.ts
+@@ -2,40 +2,40 @@
+ export const GRAFFITI_ATLAS = { width: 2048, height: 3328 } as const;
+ 
+ export const GRAFFITI_RECTS: readonly (readonly [number, number, number, number])[] = [
+-  [8, 2149, 832, 272],
+-  [872, 1532, 832, 351],
+-  [856, 2186, 768, 343],
+-  [1176, 10, 672, 395],
+-  [1256, 1259, 768, 263],
++  [8, 1413, 832, 272],
+   [8, 694, 832, 364],
+-  [1160, 2774, 480, 220],
+-  [8, 1876, 448, 263],
+-  [856, 415, 432, 348],
+-  [8, 2431, 480, 235],
+-  [8, 1068, 384, 294],
+-  [504, 2539, 640, 227],
+-  [680, 3031, 768, 153],
+-  [408, 2776, 416, 208],
+-  [8, 2676, 384, 202],
+-  [1640, 2511, 352, 253],
+-  [1656, 2970, 352, 221],
+-  [1656, 2774, 352, 186],
+-  [472, 1513, 384, 261],
+-  [344, 2994, 320, 193],
+-  [8, 2888, 320, 197],
+-  [1640, 2162, 320, 339],
+-  [1704, 773, 304, 476],
+-  [1624, 415, 304, 348],
+-  [856, 10, 304, 393],
+-  [840, 2776, 288, 245],
+-  [408, 1068, 304, 433],
+-  [1304, 415, 304, 435],
+-  [872, 1893, 384, 283],
+-  [728, 1201, 512, 302],
+-  [1272, 1893, 512, 259],
+-  [856, 860, 832, 331],
++  [856, 901, 768, 351],
++  [856, 496, 672, 395],
++  [936, 1931, 768, 263],
++  [856, 1262, 832, 364],
++  [1384, 2441, 480, 220],
++  [856, 1636, 448, 263],
++  [936, 2204, 432, 348],
++  [1512, 2874, 480, 235],
++  [8, 1988, 384, 294],
++  [1384, 2204, 640, 227],
++  [712, 3086, 768, 153],
++  [312, 2709, 416, 208],
++  [1112, 2874, 384, 202],
++  [408, 2221, 352, 253],
++  [8, 2927, 352, 221],
++  [744, 2831, 352, 186],
++  [8, 2292, 384, 261],
++  [1368, 2671, 320, 193],
++  [376, 2927, 320, 197],
++  [1640, 375, 320, 339],
++  [1176, 10, 304, 476],
++  [1720, 1572, 304, 348],
++  [1640, 724, 304, 393],
++  [8, 2563, 288, 245],
++  [856, 10, 304, 433],
++  [1704, 1127, 304, 435],
++  [8, 1695, 384, 283],
++  [408, 1909, 512, 302],
++  [840, 2562, 512, 259],
++  [8, 1068, 832, 335],
+   [8, 10, 832, 674],
+-  [8, 1511, 448, 355],
+-  [1160, 2539, 416, 215],
+-  [472, 1784, 384, 285],
++  [1496, 10, 448, 355],
++  [408, 2484, 416, 215],
++  [1320, 1636, 384, 285],
+ ];
 diff --git a/tools/graffiti/bryla.py b/tools/graffiti/bryla.py
 index 5e08eed5b..cfe1a6f2a 100644
 --- a/tools/graffiti/bryla.py
@@ -36,7 +145,7 @@ index 5e08eed5b..cfe1a6f2a 100644
      pl.poloz(boki_a, boki_rgb)
      swiatlo = np.array([-0.55, 0.83])
 diff --git a/tools/graffiti/duze.py b/tools/graffiti/duze.py
-index ea2f8d11e..7935121f1 100644
+index ea2f8d11e..ca8f97340 100644
 --- a/tools/graffiti/duze.py
 +++ b/tools/graffiti/duze.py
 @@ -6,6 +6,7 @@ from kosci import babel, klocek
@@ -64,12 +173,10 @@ index ea2f8d11e..7935121f1 100644
      for x, y, r in [(29, 104, 9), (322, 96, 7), (471, 16, 8)]:
          blysk(pl, x, y, r, obrys=TUSZ)
      return pl
-@@ -49,7 +51,8 @@ def nana():
-     """NANA: miękkie litery z cukru, bąble i siódemki (nana to po japońsku siedem)."""
+@@ -50,6 +52,7 @@ def nana():
      lit = ulozone([L.cukier_n(), L.cukier_a(), L.cukier_n(), L.cukier_a()], [-13, -15, -13], pochyl=-3, wysokosci=[1.08, 0.94, 1.02, 1.06], dol=[0, 5, -3, 2])
      lit = nierowne([affinity.rotate(g, k) for g, k in zip(lit, (4, -5, 3, -6))], 1.0, 3)
--    pl = plotno(lit, 1024, (20, 32, 28, 20), 12)
-+    pl = plotno(lit, 1024, (20, 38, 28, 20), 12)
+     pl = plotno(lit, 1024, (20, 32, 28, 20), 12)
 +    pl.pory = SWIEZA
      pole = unary_union(lit).bounds
      lista = bable(pole, 4, 60, (1.6, 7.5))
@@ -83,12 +190,10 @@ index ea2f8d11e..7935121f1 100644
      for x, y, r in [(28, 100, 8), (224, 104, 7), (300, 16, 6)]:
          blysk(pl, x, y, r, obrys="#1b0f3a")
      return pl
-@@ -78,7 +81,8 @@ def akira():
-     """アキラ: ostrza płaskim pędzlem, kwas i turkus, cięte pasami prędkości."""
+@@ -79,6 +82,7 @@ def akira():
      lit = ulozone([L.kana_a(), L.kana_ki(), L.kana_ra()], [-6, 4], pochyl=9, wysokosci=[1.0, 0.98, 1.0], dol=[4, 0, 2])
      lit = nierowne(lit, 0.6, 5)
--    pl = plotno(lit, 896, (12, 28, 34, 14), 13)
-+    pl = plotno(lit, 896, (12, 32, 34, 14), 13)
+     pl = plotno(lit, 896, (12, 28, 34, 14), 13)
 +    pl.pory = SWIEZA
      pole = unary_union(lit).bounds
      kl = pl.maska(odlamki(pole, 21, 26, 40))
@@ -103,7 +208,7 @@ index ea2f8d11e..7935121f1 100644
          blysk(pl, x, y, r, obrys=TUSZ)
      return pl
 diff --git a/tools/graffiti/farba.py b/tools/graffiti/farba.py
-index 940f3200c..4e7742c25 100644
+index 940f3200c..5f38cf92e 100644
 --- a/tools/graffiti/farba.py
 +++ b/tools/graffiti/farba.py
 @@ -112,6 +112,7 @@ class Plotno:
@@ -114,7 +219,7 @@ index 940f3200c..4e7742c25 100644
  
      @property
      def ksztalt(self):
-@@ -206,14 +207,28 @@ class Plotno:
+@@ -206,14 +207,31 @@ class Plotno:
              g.append(pas([(x, y + w * 0.8, w * 1.7), (x, y - l * 0.18, w), (x + chw, y - l * 0.7, w * 0.8), (x + chw, y - l, w * 1.15)]))
          self.poloz(self.maska(unary_union(g)), kolor)
  
@@ -123,10 +228,13 @@ index 940f3200c..4e7742c25 100644
 +        los = np.random.default_rng([self.ziarno, 77])
 +        pelna = maska > 0.5
 +        kol = np.nonzero(pelna.any(0))[0]
++        dol = (self.oy - (self.H - 1 - np.argmax(pelna[::-1], axis=0))) / self.s
++        luz = dol - (self.oy - self.H) / self.s - do - grubosc  # tyle zostaje pod najdłuższym do końca płótna
 +        g = []
 +        for czesc in np.array_split(kol, ile):
-+            i = czesc[int(len(czesc) * (0.15 + 0.7 * los.random()))]
-+            x, y = (i - self.ox) / self.s, (self.oy - np.nonzero(pelna[:, i])[0].max()) / self.s
++            wolne = czesc[luz[czesc] > 0]
++            i = wolne[int(len(wolne) * (0.15 + 0.7 * los.random()))] if len(wolne) else czesc[np.argmax(luz[czesc])]
++            x, y = (i - self.ox) / self.s, dol[i]
 +            l, w = od + (do - od) * los.random(), grubosc * (0.75 + 0.5 * los.random())
 +            g.append(pas([(x, y + w, w * 1.9), (x, y - l * 0.15, w), (x, y - l * 0.75, w * 0.75), (x, y - l, w * 1.25)]))
 +        self.poloz(self.maska(unary_union(g)), kolor)
@@ -362,7 +470,7 @@ index c2528ab22..d639281e9 100644
    };
    return { like, apart, paint };
 diff --git a/tools/osm-import/src/graffiti-plan.ts b/tools/osm-import/src/graffiti-plan.ts
-index ad2f45ad4..ca15b6bb0 100644
+index ad2f45ad4..08fef4e69 100644
 --- a/tools/osm-import/src/graffiti-plan.ts
 +++ b/tools/osm-import/src/graffiti-plan.ts
 @@ -21,7 +21,7 @@ export const BY_THE_WAY = 25;
@@ -370,62 +478,46 @@ index ad2f45ad4..ca15b6bb0 100644
  const NAMES = ["akira", "remur", "nana"] as const;
  /** The murals: over how much of the wall, how much of one may be hidden from the pavement, how high its foot is at most (m), and how far off the way one is still for those on it. */
 -const MURAL = { least: { zuraw: 0.5, karp: 0.28 }, most: 0.96, hidden: 0.1, eyes: 2, copies: 2, foot: 4, way: 65 } as const;
-+const MURAL = { least: { zuraw: 0.5, karp: 0.28 }, most: 0.96, hidden: 0.1, eyes: 2, copies: 2, foot: 4, way: 65, near: [-8, 0, 8] } as const;
++const MURAL = { least: { zuraw: 0.5, karp: 0.28 }, most: 0.96, hidden: 0.1, eyes: 2, copies: 2, foot: 4, way: 65, near: [[10, -8], [10, 0], [10, 8], [20, 0]] } as const;
  /** The rollers: how many under the eaves and how many on low walls, how far apart, over how much of the wall, how high a roof is one (m). */
  const ROLLER = { eaves: 7, low: 5, apart: 65, least: 0.4, most: 0.8, high: 4, mural: 25, eyes: 3, hidden: 0.1 } as const;
  
-@@ -126,6 +126,8 @@ const paintMurals = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpo
+@@ -108,12 +108,18 @@ export const write = (hand: Hand, s: DecalSpot, design: number, clear = false):
+ const paintMurals = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpot>, done: (s: DecalSpot, r: PieceRect) => void): { readonly at: Pt; readonly width: number }[] => {
+   const eyes = [10, 15, 20, 25].flatMap((d) => [-35, -15, 0, 15, 35].map((t) => [d, t] as const));
+   const walls = spots.filter((s) => s.share > 0 && s.zone !== "pier" && s.u1 - s.u0 >= 6 && s.cap - s.bottom >= 2);
++  // A long wall comes in stretches end to end: over two of them the one by the way finds a place clear of the lamps.
++  const pairs = walls.flatMap((a) => {
++    const b = walls.find((q) => q !== a && q.key.replace(/\d+$/, "") === a.key.replace(/\d+$/, "") && q.u0 > a.u1 && q.u0 - a.u1 < 1);
++    return b ? [{ ...a, u1: b.u1, bottom: Math.max(a.bottom, b.bottom), cap: Math.min(a.cap, b.cap), parts: [a, b] }] : [];
++  });
++  const partsOf = (s: DecalSpot): readonly DecalSpot[] => pairs.find((p) => p === s)?.parts ?? [s];
+   const placed: { at: Pt; width: number }[] = [];
+   const paint = (name: "zuraw" | "karp", byWay: boolean): void => {
+     const design = designOf(name);
+     const { aspect, from: least } = GRAFFITI_TABLE[design]!;
+-    const fits = walls.flatMap((s) => {
+-      if (used.has(s) || (byWay && wayAway(middle(s)) > MURAL.way)) return [];
++    const fits = (byWay ? [...walls, ...pairs] : walls).flatMap((s) => {
++      if (partsOf(s).some((q) => used.has(q)) || (byWay && wayAway(middle(s)) > MURAL.way)) return [];
+       // In whole decimetres, as it is painted: a piece at the wall's end must not come over it.
+       const most = Math.floor(Math.min(fitsOn(s, design) ?? 0, s.length * MURAL.most) * 10 + 1e-6) / 10;
+       // By the way a little smaller too, past a pipe in the middle of the wall.
+@@ -126,6 +132,8 @@ const paintMurals = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpo
            const from = { far: [d], turn: [t] };
            return s.hidden(r, d, t) <= MURAL.hidden && [r.bottom + 0.4, (r.bottom + r.top) / 2, r.top - 0.4].every((y) => s.seen(u - width * 0.42, y, from) > 0 && s.seen(u + width * 0.42, y, from) > 0);
          }).length;
 +        // The one by the way has no post before it for one who comes to look either.
-+        if (byWay && MURAL.near.some((t) => s.hidden(r, 10, t) > 0)) return [];
++        if (byWay && MURAL.near.some(([d, t]) => s.hidden(r, d, t) > 0)) return [];
          const way = byWay ? seenOnWay(s, r, MURAL.hidden, MURAL.way) : 0;
          return good < MURAL.eyes || (byWay && way === 0) ? [] : [{ s, r, score: good + way + width - Math.abs(u - s.length / 2) * 0.5 - (bottom - s.bottom) * 0.3 }];
        }));
-diff --git a/tools/osm-import/src/props-decals.ts b/tools/osm-import/src/props-decals.ts
-index c5d9ff2a5..46a5ed8a8 100644
---- a/tools/osm-import/src/props-decals.ts
-+++ b/tools/osm-import/src/props-decals.ts
-@@ -460,6 +460,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
-   const byBuilding = new Map<string, DecalWall[]>();
-   for (const w of walls) byBuilding.set(w.building, [...(byBuilding.get(w.building) ?? []), w]);
-   const spots: DecalSpot[] = [];
-+  const allTaken: Rect[][] = []; // PROBA
-   const seen = seenFrom(site.chunks, ctx.raised);
-   const lamps = [...byChunk.values()].flat().filter((i) => LAMPS.has(i.prop));
-   const hidden = hiddenBy([...byChunk.values()].flat(), site.chunks);
-@@ -467,6 +468,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
-     const tags = ctx.buildingTags?.get(list[0]!.osm);
-     // What each wall already carries: its doors (ADR-0058 stage 9), then the plate, the graffiti round them.
-     const taken = list.map((w): Rect[] => doorsOn(w, doors));
-+    allTaken.push(...taken); // PROBA
-     const plate = tags ? plateSpot(site, list, tags, ctx) : null;
-     if (plate) {
-       const got = settle(site, plate.w, plate.s, ctx, true, taken[list.indexOf(plate.w)]!);
-@@ -481,6 +483,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
-       for (const zone of zonesOf(w)) {
-         graffitiStretches(w, zone, ctx).map((s) => clearOfTrims(w, s)).forEach((s, i) => {
-           spots.push({
-+            osm: w.osm, district: w.district, // PROBA
-             ...s, building, zone, key: `${building}:${k}:${zone}:${i}`, length: w.length, edges,
-             light: zone === "plinth" ? w.light?.band ?? 0.1 : w.light?.wall ?? 0.4,
-             hidden: (r, away, turn) => hidden({ at: pointOn(w, r.u), along, n: { x: w.nx, z: w.nz }, half: r.width / 2, bottom: r.bottom, top: r.top }, ctx.groundY(pointOn(w, r.u)), away, turn),
-@@ -493,7 +496,9 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
-             put: (p) => {
-               // A building over a district's edge: the piece goes by the district it is in.
-               const got = (PAINT[site.chunkAt(pointOn(w, p.u))?.district ?? ""] ?? 0) <= 0 ? "district" : settle(site, w, { kind: "graffiti", ...p }, ctx, zone !== "mural", taken[k]!);
-+              if ((globalThis as any).__why && (globalThis as any).__why(p.width)) console.log("WHY", building, k, zone, got, p.u.toFixed(2), p.width, p.bottom.toFixed(2), p.top.toFixed(2), JSON.stringify([taken[k], w.fixtures, w.trims, w.boards])); // PROBA
-               if (typeof got === "string") rejected[`graffiti ${got}`] = (rejected[`graffiti ${got}`] ?? 0) + 1;
-+              else if ((globalThis as any).__put) (globalThis as any).__put({ ...got, L: w.length, W: `${building}:${k}`, zone, light: zone === "plinth" ? w.light?.band : w.light?.wall }); // PROBA
-               else put(got);
-               return typeof got !== "string";
-             },
-@@ -502,6 +507,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
-       }
-     });
-   }
-+  if ("__graf" in globalThis) (globalThis as any).__graf = { spots, hebi: ctx.hebi ?? [], taken: allTaken }; // PROBA
-   paintCity(spots, ctx.hebi ?? []);
-   for (const s of street) put(s.item);
-   return { per, rejected };
+@@ -133,7 +141,7 @@ const paintMurals = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpo
+     }).sort((p, q) => q.score - p.score || (p.s.key < q.s.key ? -1 : 1));
+     const got = fits.find(({ s, r }) => hand.paint(s, design, r.u, r.width, r.bottom, { fresh: true }));
+     if (!got) return;
+-    used.add(got.s);
++    for (const q of partsOf(got.s)) used.add(q);
+     done(got.s, got.r);
+     placed.push({ at: got.s.at(got.r.u), width: got.r.width });
+   };

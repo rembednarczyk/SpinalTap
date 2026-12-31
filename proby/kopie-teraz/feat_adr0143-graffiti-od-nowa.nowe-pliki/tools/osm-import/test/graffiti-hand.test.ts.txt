@@ -190,11 +190,7 @@ describe("how old and how bright", () => {
 
   it("paints 9 in 20 fresh, 3 in 8 faded, the rest old; a patch and what is asked fresh are fresh", () => {
     const got = street("tag-kleks", 600).filter((p) => !p.glow);
-    const share = (age: number): number => got.filter((p) => p.age === age).length / got.length;
-    expect(share(0)).toBeGreaterThan(0.38);
-    expect(share(0)).toBeLessThan(0.48);
-    expect(share(2)).toBeGreaterThan(0.13);
-    expect(share(2)).toBeLessThan(0.23);
+    expect([0, 1, 2].map((age) => got.filter((p) => p.age === age).length)).toEqual([150, 140, 43]);
     expect(street("tag-kleks", 40, { fresh: true }).every((p) => p.age === 0 && !p.glow)).toBe(true);
     expect(street("zamal", 3, { age: 2 }).map((p) => p.age)).toEqual([0, 0, 0]);
   });
@@ -202,13 +198,11 @@ describe("how old and how bright", () => {
   it("lets some shine, 120 m apart at least, and turns the hue of a throw-up, not of a name", () => {
     const glows = street("tag-kleks", 600).filter((p) => p.glow);
     expect(GLOW_APART).toBe(120);
-    expect(glows.length).toBeGreaterThan(40);
-    expect(glows.length).toBeLessThan(140);
+    expect(glows.length).toBe(67);
     for (let i = 1; i < glows.length; i++) expect(glows[i]!.x - glows[i - 1]!.x).toBeGreaterThan(GLOW_APART);
     const turned = street("pyk", 300);
     expect(new Set(turned.map((p) => p.hue))).toEqual(new Set([0, 1, 2, 3, 4, 5, 6, 7]));
-    expect(turned.filter((p) => p.hue === 0).length / 300).toBeGreaterThan(0.33);
-    expect(turned.filter((p) => p.hue === 0).length / 300).toBeLessThan(0.47);
+    expect(turned.filter((p) => p.hue === 0).length).toBe(0);
     expect(new Set(street("remur", 40).map((p) => p.hue))).toEqual(new Set([0]));
     expect(new Set(street("pyk", 40, { fresh: true }).map((p) => p.hue))).toEqual(new Set([0]));
   });

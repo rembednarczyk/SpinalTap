@@ -1,0 +1,214 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "7e8b69965cbac1887e5a4703cb5f11beb593790b",
+ "baseline": {
+  "files": 3,
+  "tests": 30,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wiatr rusza też pniem",
+   "file": "packages/engine/src/npr/leaf-wind.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 30,
+    "unfinished": 25,
+    "failedFiles": [
+     "packages/engine/test/leaf-wind.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/leaf-wind.test.ts > the wind in the leaves moves what is marked a leaf, and nothing else: a full normal, a missing one and a slightly short one stand: AssertionError: expected [ 0.0000037995421403685874, …(2) ] to deeply equal [ NumberCloseTo 0 (9 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts"
+   ],
+   "key": "3b5da40b77b2dffc"
+  },
+  {
+   "name": "tusz bez wiatru",
+   "file": "packages/engine/src/npr/leaf-wind-clock.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 30,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/leaf-wind.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/leaf-wind.test.ts > the wind in the passes the ink's depth has the very same wind as the picture, once: AssertionError: expected 'precision highp float;\\n#include<bone…' to match /worldPos\\.xyz\\+=leafWind\\(worldPos\\.x…/"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts"
+   ],
+   "key": "5a3e96919120c791"
+  },
+  {
+   "name": "zwężone drzewo gubi znacznik",
+   "file": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 30,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/leaf-wind.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/leaf-wind.test.ts > which leaves the wind moves the same leaves of a tree squeezed between two walls, baked either way: AssertionError: expected 0.9999999779193093 to be close to 0.6605953028843696, received difference is 0.33940467503493965, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts"
+   ],
+   "key": "0d38f9f1b5dd7693"
+  },
+  {
+   "name": "nowy poziom od razu w całości",
+   "file": "packages/engine/src/renderer/mapcity/tile-fade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 30,
+    "unfinished": 17,
+    "failedFiles": [
+     "packages/engine/test/tile-fade.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tile-fade.test.ts > a tile's change of level in play brings the new level in over the old, then takes the old one from under it, with no moment of neither: AssertionError: expected [ Array(3) ] to deeply equal [ Array(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts"
+   ],
+   "key": "344e2ed2cd130185"
+  },
+  {
+   "name": "bufory zwalnia siatka przejścia",
+   "file": "packages/engine/src/renderer/mapcity/tile-fade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 30,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts"
+   ],
+   "key": "e5b55173c605f9ee"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Wiatr w liściach, przejścia między poziomami drzew i słońce przez liście (ADR-0143 P3g-2).",
+  "mutacje": [
+   {
+    "nazwa": "wiatr rusza też pniem",
+    "plik": "packages/engine/src/npr/leaf-wind.ts",
+    "tekst": "len < 0.98 ?",
+    "zamiana": "len < 1.5 ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tusz bez wiatru",
+    "plik": "packages/engine/src/npr/leaf-wind-clock.ts",
+    "tekst": "worldPos.xyz+=leafWind(worldPos.xyz,normal);",
+    "zamiana": "worldPos.xyz+=vec3(0.0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zwężone drzewo gubi znacznik",
+    "plik": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+    "tekst": "Math.hypot(mn[i]!, ny, mn[i + 2]!) / Math.hypot(nx, ny, nz)",
+    "zamiana": "1 / Math.hypot(nx, ny, nz)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nowy poziom od razu w całości",
+    "plik": "packages/engine/src/renderer/mapcity/tile-fade.ts",
+    "tekst": "this.show(now, 1);",
+    "zamiana": "this.show(now, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bufory zwalnia siatka przejścia",
+    "plik": "packages/engine/src/renderer/mapcity/tile-fade.ts",
+    "tekst": "takeBufferOwnership: false",
+    "zamiana": "takeBufferOwnership: true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts"
+    ]
+   }
+  ]
+ }
+}
