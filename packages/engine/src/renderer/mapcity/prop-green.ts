@@ -1,6 +1,7 @@
 import { MeshSink } from "../mesh-sink";
 import { blob, block, glow, paint, ring, tube, v3 } from "./prop-kit";
-import { TREE_SHAPE, treeSpeciesOf, treeStyleOf } from "./prop-shapes";
+import { TREE_SHAPE, grownOf, treeSpeciesOf, treeStyleOf } from "./prop-shapes";
+import { grownTree } from "./tree-grown";
 import { FULL_LEAVES, type LeafDensity, type TreeForm, leafyTree } from "./tree-plan";
 
 /**
@@ -81,12 +82,15 @@ const LIMBS: Readonly<Record<number, Pick<TreeForm, "limbs" | "rise">>> = {
 /**
  * A near tree of model `shape` (`species + TREE_SPECIES * style`, `treeStyleAt`): in comic realism
  * (`tree-plan.ts`, the user's decision of 20.11; trunk, limbs, branches and a crown of leaf clusters
- * within the species' crown ellipsoids), or the game's original one, mixed in for its look.
+ * within the species' crown ellipsoids), the game's original one, mixed in for its look, or in the
+ * full look one of our generator's (`tree-grown.ts`).
  */
 export const tree = (shape: number, density: LeafDensity = FULL_LEAVES): MeshSink => {
   const species = treeSpeciesOf(shape);
   const sink = treeStyleOf(shape) === 1 ? classicTree(species) : new MeshSink();
-  if (treeStyleOf(shape) !== 1) {
+  const which = grownOf(shape);
+  if (which !== null) grownTree(sink, species, which, trunkOf(species).h, (CROWNS[species] ?? CROWNS[0]!).map((c) => c[6]), density);
+  else if (treeStyleOf(shape) !== 1) {
     const { h, r } = trunkOf(species);
     leafyTree(sink, { h, r, ...(LIMBS[species] ?? LIMBS[TREE_SHAPE.lime]!) }, CROWNS[species] ?? CROWNS[0]!, species, density);
   }
