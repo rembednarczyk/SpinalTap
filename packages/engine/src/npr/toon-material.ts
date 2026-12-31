@@ -12,7 +12,7 @@ import { ToonPointLights } from "./toon-point-lights";
 import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
 import { ToonDusk } from "./toon-dusk";
 import { ToonNeon } from "./toon-neon";
-import { LeafWind } from "./leaf-wind";
+import { LeafWind } from "./leaf-wind-clock";
 import { ToonWetGround } from "./toon-wet-ground";
 import { PAINT_SAMPLER } from "./wall-paint";
 import { WALL_FILES, wallTexture } from "./wall-files";

@@ -1,7 +1,7 @@
 import type { Camera, Scene } from "../babylon";
 import { marksScene } from "./city-look";
 import { CONTACT_SHADE } from "./contact-shade";
-import { leafWindInDepth } from "./leaf-wind";
+import { leafWindInDepth } from "./leaf-wind-clock";
 import { keepMarks } from "./light-mark";
 import { LineArt, inkLightOf } from "./line-art";
 import { paintPassFor } from "./paint-pass";
