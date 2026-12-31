@@ -92,7 +92,7 @@ def line(im, across, y, at, low, high, wide, colour):
 # The hair's chains: the angle from the face, the heights of their joints, (stiffness, drag) of the hinge and of the joint under it, radius of what they hit things with.
 # Behind, the last eight centimetres are one mass that swings from a hinge over the nape; by the ears and before them it gives less.
 CHAINS = {54: ((1.425, 1.390, 1.345), (1.05, .26), (2.0, .36), .016), 92: ((1.408, 1.385, 1.350), (.78, .24), (1.6, .32), .010), 122: ((1.442, 1.405, 1.362), (.48, .19), (1.0, .22), .012),
-          152: ((1.465, 1.420, 1.382), (.285, .16), (.55, .19), .012), 180: ((1.465, 1.420, 1.384), (.28, .16), (.56, .19), .012)}
+          152: ((1.465, 1.420, 1.382), (.265, .16), (.51, .19), .012), 180: ((1.465, 1.420, 1.384), (.26, .16), (.52, .19), .012)}
 HANGS = .006  # how deep under the shell the joints lie
 # Behind they lie deep in the head, before the nape: a mass that turns about such a hinge goes up as it goes back, and bares the neck. How far from the middle.
 DEEP_IN = {152: (.059, .054, .079), 180: (.059, .054, .079)}
