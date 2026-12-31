@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
 import { EMPTY_LOG, LINE_MAX, cleanLines, depcruiseFailures, eslintFailures, failureLines, hashesFailures, rerunFailures, tscFailures, vitestFailures, vitestTextFailures } from "../src/parse.ts";
-import { BESIDE, GATES, IN_CI, buildOutOf, commandOf, gateEnv, gateEnvOf, packagesOf, parseArgs, skipReason, WAIT_DEFAULT_S } from "../src/plan.ts";
+import { AUTHORS, BESIDE, FULL_IN_CI, GATES, IN_CI, buildOutOf, commandOf, gateEnv, gateEnvOf, packagesOf, parseArgs, skipReason, WAIT_DEFAULT_S } from "../src/plan.ts";
 import { DETAIL_MAX, detailBlocks, exitOf, summaryLines, waitStep, type GateState, type RunState } from "../src/report.ts";
 
 /**
@@ -134,8 +134,8 @@ describe("the plan of the gates", () => {
   });
 
   it("reads the options and refuses a wrong one", () => {
-    expect(parseArgs([])).toEqual({ pkgs: null, only: null, skip: [], out: null, bg: false, wait: null, timeout: WAIT_DEFAULT_S, keepDist: false, full: false });
-    expect(parseArgs(["--pelne"]).full).toBe(true);
+    expect(parseArgs([])).toEqual({ pkgs: null, only: null, skip: [], out: null, bg: false, wait: null, timeout: WAIT_DEFAULT_S, keepDist: false, full: false, noCi: false });
+    expect([parseArgs(["--pelne"]), parseArgs(["--bez-ci"])].map((o) => [o.full, o.noCi])).toEqual([[true, true], [false, true]]);
     const o = parseArgs(["--pkgs", "sim,app", "--skip", "build,hashes:check", "--out", "/s/g", "--bg"]);
     expect(o).toMatchObject({ pkgs: ["sim", "app"], skip: ["build", "hashes:check"], out: "/s/g", bg: true });
     expect(parseArgs(["--wait", "/s/g", "--timeout", "60"])).toMatchObject({ wait: "/s/g", timeout: 60 });
@@ -148,21 +148,33 @@ describe("the plan of the gates", () => {
     expect(() => parseArgs(["--timeout", "0"])).toThrow(/--timeout/);
   });
 
+  const reason = (g: (typeof GATES)[number], argv: string[], pkgs = ["sim"]): string | null => skipReason(g, parseArgs(argv), pkgs);
+  const running = (argv: string[]): string[] => GATES.filter((g) => reason(g, argv) === null);
+
   it("skips a gate outside --only, in --skip, and test:rerun with no packages", () => {
-    expect(skipReason("lint", { only: ["typecheck"], skip: [], full: false }, ["sim"])).toBe("poza --only");
-    expect(skipReason("build", { only: null, skip: ["build"], full: false }, ["sim"])).toBe("--skip");
-    expect(skipReason("test:rerun", { only: null, skip: [], full: true }, [])).toMatch(/brak pakietów/);
-    expect(skipReason("test:rerun", { only: null, skip: [], full: true }, ["sim"])).toBeNull();
-    expect(skipReason("test:rerun", { only: null, skip: ["test:rerun"], full: true }, ["sim"])).toBe("--skip");
+    expect(reason("lint", ["--only", "typecheck"])).toBe("poza --only");
+    expect(reason("lint", ["--skip", "lint"])).toBe("--skip");
+    expect(reason("test:rerun", ["--pelne"], [])).toMatch(/brak pakietów/);
+    expect(reason("test:rerun", ["--pelne"])).toBeNull();
+    expect(reason("test:rerun", ["--pelne", "--skip", "test:rerun"])).toBe("--skip");
   });
 
-  it("leaves the full suites of the packages to CI by default: test:rerun only with --pelne or --only (ADR-0122 P20)", () => {
-    const running = (argv: string[]): string[] => GATES.filter((g) => skipReason(g, parseArgs(argv), ["sim"]) === null);
-    expect(running([])).toEqual(["typecheck", "lint", "depcheck", "code-health", "test:related", "hashes:check", "build"]);
-    expect(skipReason("test:rerun", parseArgs([]), ["sim"])).toBe(IN_CI);
-    expect(running(["--pelne"])).toContain("test:rerun");
-    expect(running(["--only", "test:rerun"])).toEqual(["test:rerun"]);
-    expect(running(["--skip", "build"])).not.toContain("test:rerun");
+  it("runs the author's gates and leaves the rest to CI (decision of the user 31.12), all of them with --bez-ci", () => {
+    expect(running([])).toEqual([...AUTHORS]);
+    expect(AUTHORS).toEqual(["typecheck", "lint", "test:related"]);
+    expect(["depcheck", "code-health", "hashes:check", "build"].map((g) => reason(g as (typeof GATES)[number], []))).toEqual([IN_CI, IN_CI, IN_CI, IN_CI]);
+    expect(reason("test:rerun", [])).toBe(FULL_IN_CI);
+    expect(running(["--bez-ci"])).toEqual(GATES.filter((g) => g !== "test:rerun"));
+    expect(running(["--pelne"])).toEqual([...GATES]);
+    expect(running(["--only", "test:rerun,build"])).toEqual(["test:rerun", "build"]);
+    // The author's e2e serves the build.
+    expect(running(["--keep-dist"])).toEqual([...AUTHORS, "build"]);
+  });
+
+  it("runs the change's own tests by default and every related one with --bez-ci", () => {
+    const related = (noCi: boolean): string[] => commandOf("test:related", { out: "/o", pkgs: [], heavy: [], noCi });
+    expect(related(false).slice(0, 4)).toEqual(["node", "tools/test-related/src/related.ts", "--own", "--"]);
+    expect(related(true)).not.toContain("--own");
   });
 });
 
@@ -172,12 +184,12 @@ const run = (gates: GateState[], over: Partial<RunState> = {}): RunState => ({ p
 describe("the summary", () => {
   it("is one table of gate, code and time, and the failure lines of a failed gate", () => {
     const skip = { status: "skip", code: null, seconds: null } as const;
-    const s = run([gate("typecheck"), gate("lint", { status: "fail", code: 1, seconds: 51, detail: ["a.ts:1:1 bad (rule)"] }), gate("test:rerun", { ...skip, note: IN_CI }), gate("build", { ...skip, note: "--skip" })]);
+    const s = run([gate("typecheck"), gate("lint", { status: "fail", code: 1, seconds: 51, detail: ["a.ts:1:1 bad (rule)"] }), gate("test:rerun", { ...skip, note: FULL_IN_CI }), gate("build", { ...skip, note: "--skip" })]);
     expect(summaryLines(s, 95_000)).toEqual([
       "gates: PADA (padło 1 z 2, 95 s; pakiety sim; logi /o)",
       "typecheck   0   10 s",
       "lint        1   51 s",
-      "test:rerun  -   pominięte (CI), lokalnie --pelne",
+      "test:rerun  -   liczy CI, lokalnie --pelne",
       "build       -   pominięta: --skip",
       "--- lint (kod 1): /o/lint.log",
       "  a.ts:1:1 bad (rule)",

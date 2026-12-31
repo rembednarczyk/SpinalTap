@@ -18,7 +18,6 @@ const FIELDS = {
   warunki: ["test strumienia bez zbędnego pobrania"],
   uwagi: ["komentarz `leave` do poprawy"],
   narzedzia: ["`pnpm lublin:pomiary --ref origin/main`"],
-  pakiety: "tools",
   kolizje: "brak: merge-tree z #1926 i #1932 bez konfliktu, inne pliki",
 };
 const dirs: string[] = [];
@@ -45,7 +44,7 @@ describe("brief.py (ADR-0122 P19)", () => {
     expect(r.out).toContain("Rola: feature-builder. Gałąź `feat/adr0122-e12` od `origin/main`.");
     expect(r.out).toContain("Budżet startu 30 tys. tokenów.");
     expect(r.out).toContain(`Raport: \`${PAD}/adr0122-e12-raport.md\``);
-    expect(r.out).toContain(`pnpm gates --skip test:rerun --out ${PAD}/adr0122-e12-gates --pkgs tools\``);
+    expect(r.out).toContain(`pnpm gates --out ${PAD}/adr0122-e12-gates\` (typecheck, lint, testy samej zmiany; resztę liczy CI na PR-ze)`);
     expect(r.out).toContain(`pnpm gates --wait ${PAD}/adr0122-e12-gates`);
     expect(r.out).toContain("- warunek: test strumienia bez zbędnego pobrania");
     expect(r.out).toContain("- uwaga: komentarz `leave` do poprawy");

@@ -48,7 +48,7 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm lublin:pomiary`: Pomiary kroku Lublina HEAD wobec refu jednym poleceniem (ADR-0122 P1): reach, ring, tiles, sterta, skan.
 - `pnpm mapa:index`: Indeks _index.md każdego klastra Mapy systemu (ADR-0121 (d)): linia na kartę i pliki, które karty cytują.
 - `pnpm rej:index`: Rejestry glitchy, topografii i backlogu: indeks, odczyt wpisu, zapisy jednym poleceniem.
-- `pnpm gates`: Bramki Definition of Done jednym poleceniem: typecheck, lint, depcheck, code-health, testy powiązane, hashe, build.
+- `pnpm gates`: Bramki autora jednym poleceniem: typecheck, lint i testy samej zmiany; resztę Definition of Done liczy CI na PR-ze.
 - `pnpm kontekst`: Sonda kontekstu agenta (ADR-0121 (e)): zwięzły raport z transkryptu agenta tej sesji.
 - `pnpm handoff`: Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
 - `pnpm merge-pr`: Scalenie zweryfikowanego PR-a squashem i sprzątanie worktree agentów (ADR-0122 P5), dla orkiestratora.
@@ -301,7 +301,7 @@ Kody: 0 nic nie pada po powtórce, 1 asercja, błąd, limit czasu także w powt�
 
 ```text
 Testy blisko zmiany przed commitem: pliki testów w zasięgu importów zmienionych plików (decyzja 30.11).
-Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--seconds 250 | --max <n>] [-- <opcje vitest>]
+Użycie: pnpm test:related [<plik>...] [--own] [--list] [--depth 3] [--hub 20] [--seconds 250 | --max <n>] [-- <opcje vitest>]
 Wejście: bez plików zmiana wobec origin/main i drzewa roboczego; graf importów do --depth kroków, bez przejścia przez huby,
   także pliki z rozszerzeniem (.json, .css, .mjs) i nazwy brane przez wejście pakietu (@seki/core; G-1559, G-1854);
   testy, które podają w napisie ścieżkę zmienionego pliku innego niż .ts (sama nazwa tylko w public/, data/, przy .glb,
@@ -311,6 +311,7 @@ Wejście: bez plików zmiana wobec origin/main i drzewa roboczego; graf importó
   Poza limitem: testy zmienione, złote, danych zamrożonych (G-1854), tablic pnpm map:bake przy zmianie ich danych (G-1862),
   czytające katalog zmiany i strażnicy (test-related/data/readers.json; G-1888) i za hubami testy do 0,3 s.
   --max <n> liczy pliki zamiast czasu, bez testów czytających katalog i tych za hubami.
+  --own: tylko testy zmienione i te, które same importują albo czytają zmieniony plik, do 60 s (tak puszcza je pnpm gates; resztę liczy CI).
 Wyjście: lista wybranych testów (przy testach tablic wskazówka pnpm map:bake), potem vitest run (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.
 ```
@@ -524,11 +525,11 @@ Kody: 0 gotowe, 1 brak wpisu (show, paczka), zdublowany numer (g-dup) albo błą
 ## pnpm gates
 
 ```text
-Bramki Definition of Done jednym poleceniem: typecheck, lint, depcheck, code-health, testy powiązane, hashe, build.
-Użycie: pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--pelne] [--out <katalog>] [--keep-dist] [--bg]
+Bramki autora jednym poleceniem: typecheck, lint i testy samej zmiany; resztę Definition of Done liczy CI na PR-ze.
+Użycie: pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--bez-ci | --pelne] [--out <katalog>] [--keep-dist] [--bg]
         pnpm gates --wait <katalog> [--timeout <s>]
-Wejście: zestaw bramek: tools/gates/README.md; pełne testy pakietów z --pkgs (test:rerun) tylko z --pelne
-  albo --only test:rerun, inaczej sprawdza je CI; ciężkie bramki przez seki-heavy.
+Wejście: zestaw bramek: tools/gates/README.md; --bez-ci (tylko gdy CI nie działa) dodaje depcheck, code-health, wszystkie
+  testy powiązane, hashe i build, --pelne także pełne testy pakietów z --pkgs; ciężkie bramki przez seki-heavy.
 Wyjście: log każdej bramki w --out (domyślnie reports/gates) i jedno podsumowanie: bramka, kod, czas,
   a przy padniętej nazwy testów i pierwsze linie błędów; --bg wraca od razu, --wait czeka i drukuje to samo.
 Kody: 0 wszystkie zielone, 1 bramka padła, 2 zły argument, 3 limit --wait minął (wołaj ponownie).
@@ -885,7 +886,7 @@ Wejście: rola to plik .claude/agents/<rola>.md z linią „Budżet startu: N ty
   autor i weryfikator: galaz; autor: kolizje (wynik `git merge-tree` gałęzi bazowej z każdym otwartym PR-em,
   który dotyka tych samych plików, albo „brak”; lekcja 20.12); glitch-fixer: paczka (ID glitchy zlecenia
   i co je łączy albo „sam: <wynik `rej.py paczka G-NNN`>”; decyzja 22.12); opcjonalne: baza (origin/main), wejscia, warunki, uwagi, narzedzia, sprawdz,
-  pakiety (--pkgs bramek, np. "sim,app"), zasady (odstępstwa), limit_plikow (25).
+  zasady (odstępstwa), limit_plikow (25).
   Role: autor (feature-builder, glitch-fixer, lublin-rozrost), weryfikator (change-verifier), pozostałe tylko czytają.
 Wyjście: brief w Markdownie na stdout albo do --out (wtedy na stdout tylko ścieżka).
 Kody: 0 brief gotowy; 2 rola bez definicji albo bez budżetu, brak pola, zły JSON albo złe argumenty.
