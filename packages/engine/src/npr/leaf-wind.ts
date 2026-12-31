@@ -11,7 +11,7 @@ export const LEAF_WIND = {
   /** Where to (x, z; one long). */
   to: [0.8, 0.6],
   /** How far the leaves that give way most swing (m), in dry weather and in the rain. */
-  swing: [0.03, 0.09],
+  swing: [0.07, 0.2],
   /** The seconds after which it all comes round: every pace below is a whole number of tenths. */
   round: 20 * Math.PI,
   /** How fast the wind picks up as the rain comes, a share a second. */
