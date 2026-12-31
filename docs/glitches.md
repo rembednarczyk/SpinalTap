@@ -3511,20 +3511,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: QA (e2e)
 - Test przyjęcia: dwa przebiegi npr-perf na tym samym commicie dają tę samą pozę ręki
 
-### G-1387 Osłona niska: zawrót amount skacze do 0,68 m na klatkę
-- Ważność: S3 · Zasięg: osłona (ADR-0129 e2), dziś nieaktywne
-- Opis: cover-clips.ts, stepState: przy zmianie kierunku gra drugi klip od początku. Wyjście do amount 0 i wejście przed końcem 1,2 s klipu wyjścia: głowa skacze 0,68 m na klatkę; zawrót w połowie wejścia 0,25 m. Dziś nic nie ustawia cover. Weryfikator ADR-0129 e1, 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: Rendering / NPR (engine/src/renderer)
-- Test przyjęcia: zawrót amount w trakcie wejścia i wyjścia bez skoku bioder i głowy > 0,1 m na klatkę
-
-### G-1388 Osłona: zniknięcie cover przy amount 1 skacze 0,5 m
-- Ważność: S3 · Zasięg: osłona (ADR-0129 e2), dziś nieaktywne
-- Opis: cover-clips.ts, stepCover: gałąź if (!c) kasuje stan, gdy wyjście się nie zaczęło; głowa 0,50 m, tułów 42° w jednej klatce. ADR: wyjście dogrywa się po zniknięciu pola, kod robi to tylko przy malejącym amount. Weryfikator ADR-0129 e1, 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: Rendering / NPR (engine/src/renderer)
-- Test przyjęcia: usunięcie pola cover przy amount 1 dogrywa wyjście bez skoku > 0,1 m
-
 ### G-1389 Podgląd ?cover: skok yaw o ok. 12° przy zawinięciu pętli
 - Ważność: S4 · Zasięg: tryb deweloperski
 - Opis: cover-preview.ts: turn klipu wejścia i wyjścia się różnią (−2,488 → −2,274 rad). Weryfikator ADR-0129 e1, 17.12.
@@ -6292,12 +6278,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: częściowo (31.12, #2230: Karłowicza ziarno 57 zostało 0,26 kJ; powrót przy (896; 625) ok. 0,5 kJ, wada terenu); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 
-### G-2273 Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
-- Ważność: S3 · Zasięg: packages/engine/src/renderer/clips, przewrót bez trafienia, także ?ruch=dawny
-- Opis: Kontrola #2211: gdy przewrót kończy się przed czasem bez trafienia, głowa skacze o ok. 1,05 m. Tak samo na main. Sprawdzić, kiedy w grze przewrót jest przerywany (auto, drabina, okno), i dać przejście.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-
 ### G-2274 Trafienie w przewrocie obraca szyję Seki o 57-63 stopnie w jednej klatce
 - Ważność: S4 · Zasięg: Seki, trafienie w 0,55 s przewrotu, pełny ruch kości
 - Opis: Kontrola #2211: dawniej 31-36 stopni. W tej samej rodzinie: śmierć w podparciu (dłoń ok. 91 stopni), wyjęcie broni w podparciu (dłoń 6-10 cm na klatkę, dawniej 2-6), puszczenie sprintu (but 21,5 cm zamiast 14,9). Sprawdzić, które da się zobaczyć w grze.
@@ -6309,24 +6289,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola #2211, kod poprawny: full-feet.ts, warunek rig.dying !== null; leg-pose.ts:211, limpOf(rig.hurt), brak rannej w tabeli REST w full-motion.test.ts; full-clip.ts, mnożenie holds przez (wa + wb).
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
-
-### G-2277 Szerokie schody z pasów mają na styku małe ciemne ścianki
-- Ważność: S4 · Zasięg: 377 uskoków w 76 miejscach styku, 15 ponad 50 cm; m.in. górny bieg pod Zamkiem (805; 239,7)
-- Opis: Sąsiednie pasy jednego biegu zaczynają stopnie w przesuniętych miejscach. Przed G-847 była tam szczelina. Wyrównać podstopnie pasów albo dać ściance na styku kolor stopnicy. Drobiazg obok: bok przy (-288,7; -5) wisi do 15 cm nad gruntem.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-
-### G-2278 Na zboczu poprzecznym ziemia zakrywa wyższy bok schodów, krawędź jest ząbkowana
-- Ważność: S3 · Zasięg: biegi z OSM na zboczach poprzecznych, najgorzej (674; -198) i (687; -184) na Podzamczu
-- Opis: Bieg leży poziomo na osi pasa, a grunt pod nim opada w poprzek. Wyższy bok wchodzi w ziemię, przy dwóch najgorszych ponad 1/3 powierzchni stopni. Do poprawki G-2276 te dwa biegi stały ponad gruntem i zakrywały postać. Kierunek: wyrównać grunt w poprzek pasa schodów (drobne komórki TerrainGrid.fine z G-849) albo mur oporowy przy wyższym boku; sprawdzić wszystkie biegi, nie tylko te dwa. Zdjęcia: przebieg 52659573677, g1 i g2.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim (terrain), packages/engine (steps-flight)
-
-### G-2279 Latarnia stoi w pasie schodów i zatrzymuje idącego prosto
-- Ważność: S4 · Zasięg: (802; 246,4)
-- Opis: Latarnia w pasie schodów na wprost kierunku marszu; stała tam przed G-849. Sprawdzić położenie w OSM i odsunąć za krawędź biegu.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim (rekwizyty miasta)
 
 ### G-2281 Cokoły portalu kliniki zatrzymują postać tam, gdzie kolumn nie widać, a na telefonie są płytami bez boków
 - Ważność: S4 · Zasięg: wejście do kliniki, x 319,7 i 323,1
@@ -6343,8 +6305,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2284 Auto dostawcze wygląda jak sportowe coupe
 - Ważność: S4 · Zasięg: ulice piesze w porze dostaw 6-11
 - Opis: Widać na zdjęciach z #2226, tak samo przed zmianą. Sprawdzić, skąd dostawa bierze model auta, i dać jej furgon.
-- Status: zgłoszone
+- Status: później; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
+- Decyzja użytkownika z 31.12: Kozioł GT zostaje na dostawach, aż furgon z zestawu miasta dostanie kabinę i otwierane drzwi.
 
 ### G-2285 Objazd stojącej Seki przez dostawę nie zna mebli ulicy
 - Ważność: S4 · Zasięg: ulice piesze, 7 z 597 sprawdzonych ustawień
@@ -6367,8 +6330,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2288 Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez końca
 - Ważność: S3 · Zasięg: koniec Słowikowskiego, auto ruchu przy (881,35; 631,87), radiowóz przy (887,67; 629,20)
 - Opis: Kontrola #2230 (31.12), wezwanie calls 74 143 2417: auto ruchu staje i nie rusza, dopóki radiowóz stoi za nim, a radiowóz czeka na auto (co najmniej 165 s). Rozwiązuje się tylko, gdy Seki przestaje na nie patrzeć. Tak samo na main przed #2230.
-- Status: zgłoszone
+- Status: potwierdzone; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim (world/police-*, systems/traffic)
+- Zgoda użytkownika z 31.12, po scaleniu graffiti: skręt z końca pasa na pas, który biegnie dalej (`ontoLanes` w `traffic-merges.ts` z drugim progiem dla skrętu), na 41 z 53 końców; łuk od 4 m, cały na jezdni. Potem `pnpm map:przelicz --od osm:props` i złote ślady ruchu.
 
 ### G-2289 Radiowóz przy zawracaniu na końcu Słowikowskiego lekko ociera się o ścianę
 - Ważność: S4 · Zasięg: (878; 630,4), 3,8 m/s, 6 z 72 ustawień sondy
@@ -6421,6 +6385,66 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: tor drona nie przecina kurtyny przy look=full bez elewacje
+
+### G-2297 Mała ciemna szczelina w podstopnicy na zakręcie schodów w294098693
+- Ważność: S4 · Zasięg: (737,5; 144,1), wewnętrzny róg górnego stopnia, widok z dołu w dzień
+- Opis: Kontrola #2231 (31.12): szczelina i linia grubości piksela na łączeniu pasów. Przed #2231 w tym miejscu były duże uskoki i dziury, więc jest lepiej niż było. Do poprawy razem ze zwężeniem schodów (G-237).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2298 Żywopłot i murek oporowy stoją w tym samym miejscu, murek przebija przez żywopłot
+- Ważność: S4 · Zasięg: Narutowicza, przy (212; −216), żywopłot z linii 225,−235 do 208,−207
+- Opis: Na zdjęciach z 31.12 (w main i po generatorze flory) szara ściana murku wychodzi z boku żywopłotu na kilku metrach. Do sprawdzenia inne żywopłoty (83, razem 1745 m) na murkach: skan pary bariera–bariera bliżej niż pół grubości.
+- Status: zgłoszone
+- Pakiet właściciela: map
+
+### G-2299 Z bronią w dłoni ręka Seki wchodzi w ciało do 4 cm przy przerwanym przewrocie
+- Ważność: S4 · Zasięg: przerwany przewrót z pistoletem albo karabinem
+- Opis: Kontrola #2240 (31.12), 60 kl./s: ranna z karabinem 3,5 cm, z pistoletem 3,9; skok po lądowaniu z karabinem 3,7; zachwianie z karabinem 3,9. Na main zwykle do 1 cm, do 4,2 cm w innych przejściach (lądowanie, drabina). Trwa ułamek sekundy. Tabele: v-osr-c.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2300 Potrącenie w osłonie przestawia ciało o 0,57 m w jednej klatce
+- Ważność: S4 · Zasięg: Seki, ganger i policjant w osłonie, potrącenie autem
+- Opis: Kontrola #2240: poza potrącenia zastępuje całą pozę, więc przejście jej nie obejmuje; ze stania 0,13 m.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2301 Cios zaczęty w klatce, w której urywa się przewrót, przerzuca głowę o 0,9-1,5 m
+- Ważność: S4 · Zasięg: Seki, cios dokładnie na końcu przewrotu
+- Opis: Kontrola #2240, tak samo na main: cios celowo omija przejście. Sprawdzić najpierw, czy gracz może do tego doprowadzić.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2302 Chwyt można zacząć w trakcie przewrotu
+- Ważność: S4 · Zasięg: przewrót obok przeciwnika i klawisz chwytu
+- Opis: Kontrola #2240: takedownCandidate nie sprawdza roll, przewrót gra dalej pod pozą trzymania. Stan sprzed zmiany. Razem z tym: trzymany zaraz po przewrocie ma skok głowy 1,86 m (dziś nieosiągalne, przewrót robi tylko gracz).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2303 Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
+- Ważność: S4 · Zasięg: twarde lądowanie w biegu
+- Opis: Autor #2240 (31.12), tak samo na main.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2304 Test zaparkowanych aut (tile-registry-parked) przekracza próg czasu na wolnym runnerze
+- Ważność: S4 · Zasięg: CI, zadanie Unit test time
+- Opis: #2238 (400a7b40f), zmiana tylko w engine: test kolejności aut kafli przekroczył próg czasu, cały przebieg był wolniejszy niż main. Skrócić test albo podzielić (it.each), progu nie podnosić.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2305 Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
+- Ważność: S3 · Zasięg: Grodzka, poranne dostawy
+- Opis: Kontrola #2239: auto dostawcze staje na s 114 przed wrogiem hebi-grodzka-bridge-2 (651,2; 69,3) w ziarnach 1, 2, 11 i 12, tak samo na main. To wrogowie na stałym miejscu, więc zmiana dla przechodniów (G-2283) ich nie dotyczy.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2306 Przechodnie zastygają przy aucie, które stoi przed Seki
+- Ważność: S4 · Zasięg: ulice piesze, gdy Seki stoi przed autem kilka minut
+- Opis: Kontrola #2239: na Krakowskim s 430, gdy Seki stoi 3 minuty przed autem, przy aucie stoi nieruchomo do 5 przechodniów, do ok. 160 s, tak samo na main.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
