@@ -1,0 +1,16 @@
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { Soup, deptakFrames, deptakThings } from "./deptak-fixture";
+import { clinicCell } from "./facade2077-fixture";
+import { STREET_BLADE as B, streetBlades } from "../src/renderer/mapcity/street-blades";
+import { planKoiSign } from "../src/renderer/koi-sign-plan";
+it("szyldy", () => {
+  const frames = deptakFrames(); const { things } = deptakThings(frames); const S = new Soup(things, 0); const g = clinicCell().entries.drawnGround;
+  const out: string[] = [];
+  for (const f of frames) for (const { blade, wall: w, u, y } of streetBlades(f, g)) {
+    const s = blade.size ?? 1; const hit: Record<string, string[]> = {}; const x = blade.x, z = w.a.z + ((w.b.z - w.a.z) * u) / w.length;
+    for (let o = B.off + 0.12; o <= B.off + B.wide * s; o += 0.2) for (let k = -B.high * s / 2; k <= B.high * s / 2 + 0.01; k += 0.2) { const n = S.near({ x: x + w.nx * o, y: y + k, z: z + w.nz * o }, 0.13); if (n) (hit[n] ??= []).push(`${o.toFixed(1)}/${k.toFixed(1)}`); }
+    out.push(`${blade.id} x${blade.x} y${blade.y} ` + Object.entries(hit).map(([n, l]) => `${n}(${l.length}) ${l.slice(0, 6).join(" ")}`).join("; "));
+  }
+  out.push("światło " + planKoiSign(([u, y, w]) => ({ x: u, y, z: w })).light); writeFileSync("/tmp/claude-0/s/999399459739/scratchpad/pm/fszyldy/szyldy.txt", out.join("\n"));
+});
