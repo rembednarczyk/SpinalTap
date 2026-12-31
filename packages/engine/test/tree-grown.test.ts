@@ -2,13 +2,13 @@ import { GROWN_LEAVES, shaped } from "../src/renderer/mapcity/tree-plan";
 import type { MeshSink } from "../src/renderer/mesh-sink";
 import { TREE_CROWN, TREE_KIND, TREE_SPECIES, TREE_TOP } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { hexColor } from "../src/renderer/mesh-sink";
+import { MeshSink as Sink, hexColor } from "../src/renderer/mesh-sink";
 import { midTree } from "../src/renderer/mapcity/detail-tiles";
 import { toWorld } from "../src/renderer/mapcity/prop-batch";
 import { tree } from "../src/renderer/mapcity/prop-green";
 import { nearModel } from "../src/renderer/mapcity/prop-models";
 import { GROWN_STYLE, LEAFY_STYLE, grownOf, grownStyleAt, leafyAt, treeSpeciesOf, treeStyleAt, treeStyleOf } from "../src/renderer/mapcity/prop-shapes";
-import { GROWN_TREES } from "../src/renderer/mapcity/tree-grown";
+import { GROWN_TREES, wood } from "../src/renderer/mapcity/tree-grown";
 import { TREE_SHAPES } from "../src/renderer/mapcity/flora-shapes.generated";
 
 /* Trees of our generator (`pnpm flora`, ADR-0143 P3g, the user's order of 31.12). */
@@ -37,8 +37,8 @@ describe("the generator's trees", () => {
     expect(top).toBeCloseTo(TREE_TOP[species]!, 1);
     expect(reach).toBeLessThanOrEqual(TREE_CROWN[species]!);
     expect(reach).toBeGreaterThan(TREE_CROWN[species]! - 0.3);
-    // The simulation's trunk (`TREE_GIRTH`): nobody walks into the drawn one.
-    expect(bole).toBeLessThan(species >= TREE_KIND.oak ? 0.55 : 0.36);
+    // The simulation's trunk (`TREE_GIRTH`) and what a crooked bole leans out of it, 8 cm: nobody walks into the drawn one.
+    expect(bole).toBeLessThanOrEqual([0.28, 0.28, 0.28, 0.44, 0.47][species]! + 0.08);
   });
 
   it.each(models)("species $species, tree $which: costs no more than the leafy tree it stands for, near and far", ({ species, shape }) => {
@@ -59,6 +59,41 @@ describe("the generator's trees", () => {
           for (let t = 0; t <= 1; t += 0.05) gap = Math.min(gap, Math.hypot(...[0, 1, 2].map((a) => o[i - 4 + a]! + (o[i + a]! - o[i - 4 + a]!) * t - b[a]!)));
       expect(gap, `gałąź ${k + 1}`).toBeLessThan(15);
     });
+  });
+
+  it.each(models)("species $species, tree $which: its branches are whole, no slit at a bend", ({ species, which }) => {
+    const { branches } = TREE_SHAPES[species]![which]!;
+    const sink = new Sink();
+    wood(sink, branches);
+    // An edge of one triangle alone is an edge of the skin: those of the two ends of each branch, and no other.
+    const edges = new Map<string, number>();
+    for (let t = 0; t < sink.indices.length; t += 3)
+      for (let e = 0; e < 3; e++) {
+        const key = [sink.indices[t + e]!, sink.indices[t + ((e + 1) % 3)]!].sort((a, b) => a - b).join();
+        edges.set(key, (edges.get(key) ?? 0) + 1);
+      }
+    const rings = branches.map((b) => b.length / 4);
+    const open = [...edges.values()].filter((n) => n === 1).length;
+    // As many sides as the skin of each branch alone has vertices to a ring.
+    const sides = branches.map((b, i) => {
+      const one = new Sink();
+      wood(one, [b]);
+      return one.vertexCount / rings[i]!;
+    });
+    expect(open).toBe(2 * sides.reduce((a, b) => a + b, 0));
+    expect(sink.vertexCount).toBe(sides.reduce((n, s, i) => n + s * rings[i]!, 0));
+    expect([...edges.values()].every((n) => n <= 2)).toBe(true);
+    // And every triangle looks out of the branch, for its back is not drawn; one twig high in a maple turns back on itself and folds there.
+    let folded = 0;
+    const at3 = (l: readonly number[], v: number): number[] => l.slice(3 * v, 3 * v + 3);
+    for (let t = 0; t < sink.indices.length; t += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => at3(sink.positions, sink.indices[t + k]!)) as [number[], number[], number[]];
+      const [u, v] = [b.map((x, k) => x - a[k]!), c.map((x, k) => x - a[k]!)];
+      const cross = [u[1]! * v[2]! - u[2]! * v[1]!, u[2]! * v[0]! - u[0]! * v[2]!, u[0]! * v[1]! - u[1]! * v[0]!];
+      const n = at3(sink.normals, sink.indices[t]!);
+      if (cross.reduce((s, x, k) => s + x * n[k]!, 0) >= 0) folded++;
+    }
+    expect(folded).toBeLessThanOrEqual(species === 1 && which === 0 ? 2 : 0);
   });
 
   it("are unlike each other, and the same every time", () => {

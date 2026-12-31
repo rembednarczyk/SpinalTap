@@ -1,6 +1,7 @@
 import { leafAlpha } from "../../npr/leaf-light";
 import type { MeshSink, Rgba, Vec } from "../mesh-sink";
-import { norm, paint, tube, v3 } from "./prop-kit";
+import { norm, paint, v3 } from "./prop-kit";
+import { face, vertex } from "./sink-ops";
 import { CLUSTER, type LeafDensity, fit, hash, leaf, shade } from "./tree-plan";
 import { TREE_SHAPES } from "./flora-shapes.generated";
 
@@ -17,15 +18,47 @@ export const GROWN_TREES = 3;
 
 const BARK = paint("#4a3a2f");
 
-/** Sides of a branch's tube by its radius (m): the bole round, a twig a square. */
+/** Sides of a branch by its radius at the foot (m): the bole round, a twig a square. */
 const sidesOf = (r: number): number => (r > 0.16 ? 8 : r > 0.07 ? 5 : 4);
 
+const minus = (a: Vec, b: Vec): Vec => v3(a.x - b.x, a.y - b.y, a.z - b.z);
+const dot = (a: Vec, b: Vec): number => a.x * b.x + a.y * b.y + a.z * b.z;
+const cross = (a: Vec, b: Vec): Vec => v3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+
+/**
+ * Each branch one skin: a ring at every node, across the middle of the bend there, shared by the lengths on either
+ * side of it, and turned as little as it can be from the last (parallel transport). As a tube to each length the bends
+ * of the boles stood open 2 to 5 cm at eye height, and one saw the ground through them.
+ */
 export const wood = (sink: MeshSink, branches: readonly (readonly number[])[]): void => {
-  for (const b of branches)
-    for (let i = 4; i < b.length; i += 4) {
-      const [from, to] = [i - 4, i].map((o) => ({ at: v3(b[o]! / 100, b[o + 1]! / 100, b[o + 2]! / 100), r: b[o + 3]! / 1000 })) as [{ at: Vec; r: number }, { at: Vec; r: number }];
-      tube(sink, from.at, to.at, from.r, BARK, sidesOf(from.r), to.r);
-    }
+  for (const b of branches) {
+    const nodes = Array.from({ length: b.length / 4 }, (_, i) => ({ at: v3(b[4 * i]! / 100, b[4 * i + 1]! / 100, b[4 * i + 2]! / 100), r: b[4 * i + 3]! / 1000 }));
+    const sides = sidesOf(nodes[0]!.r);
+    const ways = nodes.slice(1).map((n, i) => norm(minus(n.at, nodes[i]!.at)));
+    let u = cross(ways[0]!, Math.abs(ways[0]!.y) > 0.9 ? v3(1, 0, 0) : v3(0, 1, 0));
+    let last: { readonly ring: readonly number[]; readonly outs: readonly Vec[] } | null = null;
+    nodes.forEach(({ at, r }, i) => {
+      const [before, after] = [ways[Math.max(0, i - 1)]!, ways[Math.min(ways.length - 1, i)]!];
+      const axis = norm(v3(before.x + after.x, before.y + after.y, before.z + after.z));
+      const off = dot(u, axis);
+      u = norm(v3(u.x - axis.x * off, u.y - axis.y * off, u.z - axis.z * off));
+      const w = cross(axis, u);
+      const outs = Array.from({ length: sides }, (_, k) => {
+        const [c, s] = [Math.cos((k / sides) * Math.PI * 2), Math.sin((k / sides) * Math.PI * 2)];
+        return v3(u.x * c + w.x * s, u.y * c + w.y * s, u.z * c + w.z * s);
+      });
+      const ring = outs.map((o) => vertex(sink, v3(at.x + o.x * r, at.y + o.y * r, at.z + o.z * r), o, BARK));
+      if (last)
+        for (let k = 0; k < sides; k++) {
+          const j = (k + 1) % sides;
+          const [p, q] = [last.outs[k]!, last.outs[j]!];
+          const n = v3(p.x + q.x, p.y + q.y, p.z + q.z);
+          face(sink, last.ring[k]!, last.ring[j]!, ring[j]!, n);
+          face(sink, last.ring[k]!, ring[j]!, ring[k]!, n);
+        }
+      last = { ring, outs };
+    });
+  }
 };
 
 /** The leaves round every clump, darker under it and deep in the crown, their normals half the clump's, half the crown's: the light and the ink read the boughs. `lift` turns them up, to the sky. */

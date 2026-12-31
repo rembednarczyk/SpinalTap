@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { MeshSink } from "../src/renderer/mesh-sink";
 import { MeshSink as Sink } from "../src/renderer/mesh-sink";
 import { bakeBarrier } from "../src/renderer/mapcity/barrier-models";
+import { TileLayout } from "../src/renderer/mapcity/detail-tiles";
 import { bakeLitter, dropsLeaves } from "../src/renderer/mapcity/plants-grown";
 import { toWorld } from "../src/renderer/mapcity/prop-batch";
 import { nearSink } from "../src/renderer/mapcity/prop-block";
@@ -109,6 +110,24 @@ describe("the generator's hedges", () => {
     expect(triangles(s)).toBeLessThan(2600);
   });
 
+  it("let nobody see through: their core stands behind the leaves from end to end, on the rise too", () => {
+    const s = baked(true);
+    const at = (i: number, k: number): number => s.positions[s.indices[i]! * 3 + k]!;
+    const covered = (z: number, y: number, side: number): boolean => {
+      for (let t = 0; t < s.indices.length; t += 3) {
+        // The core's side is one flat wall.
+        if ([0, 1, 2].some((k) => Math.abs(at(t + k, 0) - at(t, 0)) > 1e-6 || Math.sign(at(t + k, 0)) !== side)) continue;
+        const d = [0, 1, 2].map((e) => {
+          const [a, b] = [t + e, t + ((e + 1) % 3)];
+          return Math.sign((at(b, 2) - at(a, 2)) * (y - at(a, 1)) - (at(b, 1) - at(a, 1)) * (z - at(a, 2)));
+        });
+        if (d[0] === d[1] && d[1] === d[2]) return true;
+      }
+      return false;
+    };
+    for (const side of [-1, 1]) for (const z of [-1.9, -0.7, 0.6, 1.9]) for (const y of [0.05, 0.6, 1.1]) expect(covered(z, y + z * 0.1, side), `${side} ${z} ${y}`).toBe(true);
+  });
+
   it("are the clipped blocks without the full look and on the phones, and a wall is a wall in both", () => {
     expect(triangles(baked(false))).toBeLessThan(30);
     expect(baked(true, "low").positions).toEqual(baked(false, "low").positions);
@@ -138,11 +157,16 @@ describe("the leaves under the trees", () => {
       expect(Math.hypot(a - x, b - z)).toBeLessThan(6);
     }
     expect(lay(slope).positions).toEqual(s.positions);
+    // On it, not over it: but for those on top of a drift each touches it to within 5 cm.
+    const low = Array.from({ length: s.vertexCount / 6 }, (_, i) => Math.min(...Array.from({ length: 6 }, (_, k) => 3 * (6 * i + k)).map((v) => s.positions[v + 1]! - slope(s.positions[v]!, s.positions[v + 2]!))));
+    expect(low.filter((h) => h < 0.05).length / low.length).toBeGreaterThan(0.5);
   });
 
   it("are left out off the map, over an edge and under a tree on a roof", () => {
     expect(lay(() => null).empty).toBe(true);
     expect(lay(() => 1).empty).toBe(true);
+    // The tree's foot a kerb's height off them they lie, half a metre off they do not.
+    for (const [off, none] of [[0.4, false], [0.6, true], [-0.4, false], [-0.6, true]] as const) expect(lay(() => 5 + off).empty, `${off}`).toBe(none);
     const edge = lay((a) => (a < x + 0.1 ? 5 : 2));
     expect(edge.empty).toBe(false);
     expect(Math.min(...edge.positions.filter((_, i) => i % 3 === 1))).toBeGreaterThan(5);
@@ -157,5 +181,46 @@ describe("the leaves under the trees", () => {
     expect(size("high", ground)).toBeGreaterThan(size("high") + 600);
     expect(size("low", ground)).toBe(size("low"));
     expect(size("high", ground, false)).toBe(size("high", undefined, false));
+  });
+});
+
+describe("the greens in the tiles of a block", () => {
+  const hedge = barrierVariant({ kind: "hedge", length: 4, height: 1.2, rise: 0.4, material: "plain" });
+  const tree = piece("tree", 1, true, ...(Array.from({ length: 40 }, (_, i) => [i * 3.7, 11] as const).find(([a, b]) => dropsLeaves(piece("tree", 1, true, a, b)))!));
+  /** A tile of one piece: its triangles in full and coarse. */
+  const sizes = (p: ReturnType<typeof piece>, quality: "high" | "low" = "high", ground?: () => number): [number, number] => {
+    const [t] = new TileLayout([p], quality, ground).tiles(0);
+    return t ? [(t.full[1] - t.full[0]) / 3, (t.coarse[1] - t.coarse[0]) / 3] : [0, 0];
+  };
+
+  it.each([1, 2, 3])("shrub %i is a core and a few big leaves from the reach on, as high and as wide", (shape) => {
+    const p = { ...piece("shrubs", 0, true, 5, 5), shape, scale: 1 };
+    const [full, coarse] = sizes(p);
+    expect(full).toBe(triangles(nearModel("shrubs", shape, "high")));
+    expect(coarse).toBeLessThan(400);
+    const [near, far] = new TileLayout([p], "high").placements.map(({ model }) => model()) as [MeshSink, MeshSink];
+    for (const k of [0, 1, 2] as const) for (const e of [0, 1] as const) expect(Math.abs(span(far, k)[e] - span(near, k)[e]), `${k} ${e}`).toBeLessThan(0.2);
+  });
+
+  it("a hedge too, a twentieth of its leaves, as thick and as high", () => {
+    const [full, coarse] = sizes(piece("barrier", hedge, true, 5, 5));
+    expect(full).toBeGreaterThan(1500);
+    expect(coarse).toBeLessThan(full / 8);
+    const [near, far] = new TileLayout([piece("barrier", hedge, true, 5, 5)], "high").placements.map(({ model }) => model()) as [MeshSink, MeshSink];
+    for (const k of [0, 1, 2] as const) for (const e of [0, 1] as const) expect(Math.abs(span(far, k)[e] - span(near, k)[e]), `${k} ${e}`).toBeLessThan(0.2);
+  });
+
+  it("the leaves under a tree lie with it close by alone, none on the phones", () => {
+    const ground = (): number => 0;
+    const [[full, coarse], [bare, bareCoarse]] = [sizes(tree, "high", ground), sizes(tree)];
+    expect(full).toBeGreaterThan(bare + 200);
+    expect(coarse).toBe(bareCoarse);
+    expect(sizes(tree, "low", ground)).toEqual(sizes(tree, "low"));
+  });
+
+  it("the plain shrubs, hedges and walls stay with the block", () => {
+    const wall = barrierVariant({ kind: "wall", length: 3, height: 2, rise: 0, material: "brick" });
+    for (const p of [piece("shrubs", 5, false), piece("barrier", hedge, false), piece("barrier", wall, true)]) expect(new TileLayout([p], "high").placements).toEqual([]);
+    for (const p of [piece("shrubs", 5, true), piece("barrier", hedge, true)]) expect(new TileLayout([p], "low").placements).toEqual([]);
   });
 });
