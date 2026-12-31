@@ -1,21 +1,24 @@
 async function x(){
 const meta = {
-  name: "kontrola-flory-3",
-  description: "Trzecia, wąska kontrola PR 2238: dopisane testy drzew, krzewów i żywopłotów",
+  name: "kontrola-dalekich-drzew",
+  description: "Kontrola: gładkie drzewa zamienione na drzewa z generatora i nowe korony z daleka",
   phases: [{ title: "Kontrola" }],
 }
 const S = '/tmp/claude-0/s/999399459739/scratchpad'
 phase('Kontrola')
-const k = await agent(`Zweryfikuj niezależnie PR #2238 repozytorium rembednarczyk/SpinalTap (ADR-0143 P3g, część pierwsza: generator flory). S = ${S}.
-Zasady: przeczytaj S/brief-rules.md i docs/agenci-kroki/bramki.md. Worktree zmiany: /home/user/SpinalTap/.claude/worktrees/drzewa (gałąź feat/adr0143-drzewa, HEAD 79af3b4fb; tylko czytaj, niczego w nim nie zmieniaj). Jeśli musisz mutować kod, zrób własny worktree w S i po sobie go usuń (pełna ścieżka). Baza: origin/main.
-Opis PR: S/pr-flora.md. Decyzja w ADR-0143, sekcja „P3g, część pierwsza”. Zmiana działa tylko w pełnym wyglądzie (?look=full) i nie na jakości low, poza trzema drzewami przy klinice.
-To trzecia, wąska kontrola: tylko commit 79af3b4fb (git diff e6ec86df4..HEAD). Druga nie znalazła błędów w grze, odrzuciła zmianę za brak testów w czterech miejscach (podwójne rysowanie; wygląd z daleka; krzew w liściach do ziemi; grubość pnia). Jej wyniki: S/v2-flora-*.txt, sondy S/v2-flora-sondy. Autor puścił 12 mutacji z jej listy (S/mut-flora3.py), wszystkie padają. Sprawdź:
-1. Czy nowe testy zamykają te cztery braki, bez progów na styk i bez testów, które przechodzą przypadkiem. Kilka własnych mutacji innych niż w S/mut-flora3.py.
-2. Zmiana kodu gry w tym commicie (plants-grown.ts): rdzeń żywopłotu od końca do końca odcinka (czy sąsiednie odcinki nie migoczą na wspólnej ścianie i czy koniec wolnego żywopłotu ma nadal liście), pędy krzewu skrócone do kopuły (czy nie ma pędów wykrzywionych ani zagiętych), 215 liści na rdzeniu (limit trójkątów krzewu 2500, suma w opisie PR S/pr-flora.md).
-3. Poprawki tekstu z drugiej kontroli w ADR-0143 i w opisie PR.
-Zdjęcia: S/drzewa-gen/zdj7/{przed,po} (log S/drzewa-gen/zdj7.log, ok. 15 min; przed = e6ec86df4). Najwyżej jeden proces testów naraz. CI czytaj z GitHuba. Niczego nie wypychaj, nie edytuj rejestru. Odrzuć tylko za błąd widoczny w grze albo za test, który nie pilnuje tego, co obiecuje.
+const k = await agent(`Zweryfikuj niezależnie zmianę w repozytorium rembednarczyk/SpinalTap (ADR-0143 P3g-2, punkt trzeci: gładkie i dalekie drzewa). S = ${S}.
+Zasady: przeczytaj S/brief-rules.md i docs/agenci-kroki/bramki.md. Worktree zmiany: /home/user/SpinalTap/.claude/worktrees/gladkie (gałąź feat/adr0143-gladkie-drzewa; tylko czytaj). Jeśli musisz mutować kod, zrób własny worktree w S i po sobie go usuń (pełna ścieżka). Baza porównania: origin/feat/adr0143-drzewa albo, po scaleniu PR #2238, origin/main.
+Opis: S/pr-gladkie.md. Zmiana działa tylko w pełnym wyglądzie (?look=full) i nie na jakości low. Pliki: packages/engine/src/renderer/mapcity/{tree-grown,tree-plan,prop-green,prop-batch,prop-block,detail-tiles}.ts.
+Sprawdź:
+1. Zakresy indeksów trzech poziomów kafla (TileLayout.tiles, TileLod): czy każdy element kafla jest na każdym poziomie narysowany dokładnie raz, także w kaflu bez drzew, z samymi drzewami i z trzema drzewami przy klinice; próg 110 i 170 m z zapasem; pierwszy obraz po upieczeniu bloku.
+2. Bez pełnego wyglądu i na low: te same modele i zakresy co na bazie.
+3. farGrownTree: rozmiar gatunku (G-422), trójkąty odwrócone na zewnątrz, brak wiszących kawałków, limit trójkątów; dalekie bloki (buildFar) rysują to samo drzewo; pamięć i czas pieczenia bloku wobec bazy.
+4. Czy testy pilnują tego, co obiecują: kilka własnych mutacji (najwyżej 8).
+5. Zdjęcia: S/drzewa-gen/zdj8/{przed,po} (log S/drzewa-gen/zdj8.log). Czy drzewa z daleka wyglądają lepiej niż przed zmianą, czy coś się rozpadło w dzień i w nocy.
+6. Teksty: ADR-0143, wpis w changelog.d, opis PR.
+Najwyżej jeden proces testów naraz. Niczego nie wypychaj, nie edytuj rejestru. Odrzuć tylko za błąd widoczny w grze albo za test, który nie pilnuje tego, co obiecuje.
 Oddaj: przyjete, uwagi (najważniejsze pierwsze, z miejscem w kodzie i liczbą), poprawki_tekstu, sprawdzone, niesprawdzone.`, {
-  label: 'kontrola flory', phase: 'Kontrola', agentType: 'change-verifier',
+  label: 'kontrola dalekich drzew', phase: 'Kontrola', agentType: 'change-verifier',
   schema: { type: 'object', properties: {
     przyjete: { type: 'boolean' },
     uwagi: { type: 'array', items: { type: 'string' } },

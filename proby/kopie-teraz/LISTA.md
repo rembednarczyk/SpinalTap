@@ -1,5 +1,5 @@
 - fix/dostawy-piesi: ad33c4dcaf237cc8cd6cdf85670225c3229d56e3, worktree dostawy, odtworzenie: git fetch <plik> fix/dostawy-piesi:fix/dostawy-piesi
-- feat/adr0143-drzewa: 79af3b4fb6fb0dc76c681ae019a7b675a8c5d168, worktree drzewa, odtworzenie: git fetch <plik> feat/adr0143-drzewa:feat/adr0143-drzewa
-- feat/adr0143-gladkie-drzewa: 79af3b4fb6fb0dc76c681ae019a7b675a8c5d168, worktree gladkie, odtworzenie: git fetch <plik> feat/adr0143-gladkie-drzewa:feat/adr0143-gladkie-drzewa
-- feat/adr0143-graffiti-od-nowa: 3257218cb403e12e43990250b291b4cb2fdcc5f0, worktree graffiti, odtworzenie: git fetch <plik> feat/adr0143-graffiti-od-nowa:feat/adr0143-graffiti-od-nowa
+- feat/adr0143-drzewa: 2e3560ce9480579d909742fed948f5c111851cdc, worktree drzewa, odtworzenie: git fetch <plik> feat/adr0143-drzewa:feat/adr0143-drzewa
+- feat/adr0143-gladkie-drzewa: 5b743243144e5fcb086b8c22dcbfb7fbda233452, worktree gladkie, odtworzenie: git fetch <plik> feat/adr0143-gladkie-drzewa:feat/adr0143-gladkie-drzewa
+- feat/adr0143-graffiti-od-nowa: d828a2c38e7b2b809c55520cfd30adc8b85d0415, worktree graffiti, odtworzenie: git fetch <plik> feat/adr0143-graffiti-od-nowa:feat/adr0143-graffiti-od-nowa
 - feat/adr0132-e8s-seki: 20f8335da52185237ad24da1383e30f6f41b9337, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki

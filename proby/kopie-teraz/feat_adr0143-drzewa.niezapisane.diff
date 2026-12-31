@@ -1,0 +1,105 @@
+diff --git a/changelog.d/2026-12-31-drzewa-z-generatora.md b/changelog.d/2026-12-31-drzewa-z-generatora.md
+index 96a0ac377..533d2da00 100644
+--- a/changelog.d/2026-12-31-drzewa-z-generatora.md
++++ b/changelog.d/2026-12-31-drzewa-z-generatora.md
+@@ -1 +1 @@
+-W pełnym wyglądzie drzewa Lublina mają prawdziwy układ konarów i nieregularne korony, po trzy kształty na lipę, klon i kasztanowiec, krzewy i żywopłoty są z liści, a pod drzewami leżą opadłe liście (ADR-0143 P3g).
++W pełnym wyglądzie drzewa Lublina mają prawdziwy układ konarów i nieregularne korony, po trzy kształty na lipę, klon, kasztanowiec, dąb i topolę, krzewy i żywopłoty są z liści, a pod drzewami leżą opadłe liście (ADR-0143 P3g).
+diff --git a/packages/engine/src/renderer/mapcity/plants-grown.ts b/packages/engine/src/renderer/mapcity/plants-grown.ts
+index 730e8161e..9876904f3 100644
+--- a/packages/engine/src/renderer/mapcity/plants-grown.ts
++++ b/packages/engine/src/renderer/mapcity/plants-grown.ts
+@@ -35,7 +35,7 @@ const SHRUB_GREENS = [
+ 
+ type Span = readonly [number, number];
+ /** A shrub's dome (its middle and its half sizes) with the clumps brought to it: the model's few far ones hung in the air, each leaf in its own ink, and those deep inside were not seen at all. */
+-const domeOf = (which: number): { readonly c: Vec; readonly h: Vec; readonly places: Vec[] } => {
++export const domeOf = (which: number): { readonly c: Vec; readonly h: Vec; readonly places: Vec[] } => {
+   const raw = placesOf(SHRUB_SHAPES[which % SHRUB_SHAPES.length]!.clumps);
+   const [x, y, z] = (["x", "y", "z"] as const).map((k) => [Math.min(...raw.map((p) => p[k])), Math.max(...raw.map((p) => p[k]))] as const) as [Span, Span, Span];
+   const c = v3((x[0] + x[1]) / 2, y[1] * SHRUB_CORE.foot, (z[0] + z[1]) / 2);
+@@ -95,6 +95,9 @@ const HEDGE_MODULE = 2;
+ const HEDGE_LEAVES = 3;
+ const HEDGE_LEAF = 0.115;
+ const END_LEAVES = 20;
++const END_LEAF = 0.16;
++/** How far before the core's end they stand (m): under it they were a bare board (PR #2238). */
++const END_LIFT = -0.025;
+ 
+ /** From this far a tile's hedges have one big leaf (m) to every so many places, over a core as wide as the leaves were. */
+ const COARSE = { every: 4, leaf: 0.26, inset: 0.015, shade: 0.95 };
+@@ -131,13 +134,13 @@ const hedgeOf = (sink: MeshSink, b: BarrierLayout, coarse: boolean): void => {
+   }
+ };
+ 
+-/** Leaves over a hedge's two ends, darker: where the next stretch goes on they show in the joint only. */
++/** Leaves over a hedge's two ends, spread evenly and larger than on its sides, for there are few: where the next stretch goes on its core hides them. */
+ const endLeaves = (sink: MeshSink, b: BarrierLayout, half: number, ground: (z: number) => number): void => {
+   for (const s of [-1, 1])
+     for (let k = 0; k < END_LEAVES; k++) {
+-      const [x, y] = [(hash(k, s, 1, 28) * 2 - 1) * (half - 0.04), 0.03 + (b.height - 0.08) * hash(k, s, 2, 28)];
+-      const z = s * (b.length / 2 - CORE_INSET / 2);
+-      leaf(sink, v3(x, y + ground(z), z), v3(0, 0.2, s), HEDGE_LEAF, shade(HEDGE[k % HEDGE.length]!, 0.55 + 0.25 * (y / b.height)), SMALL_LEAF);
++      const [x, y] = [(((k * 0.7549 + 0.3) % 1) * 2 - 1) * (half - 0.04), 0.03 + (b.height - 0.08) * ((k * 0.5698 + 0.5) % 1)];
++      const z = s * (b.length / 2 + END_LIFT);
++      leaf(sink, v3(x, y + ground(z), z), v3(0, 0.2, s), END_LEAF * (0.85 + 0.3 * hash(k, s, 3, 28)), shade(HEDGE[Math.floor(hash(k, s, 2, 28) * HEDGE.length)]!, 0.68 + 0.28 * (y / b.height)), SMALL_LEAF);
+     }
+ };
+ 
+diff --git a/packages/engine/test/plants-grown.test.ts b/packages/engine/test/plants-grown.test.ts
+index c348c605d..53964d14b 100644
+--- a/packages/engine/test/plants-grown.test.ts
++++ b/packages/engine/test/plants-grown.test.ts
+@@ -7,7 +7,7 @@ import type { MeshSink } from "../src/renderer/mesh-sink";
+ import { MeshSink as Sink } from "../src/renderer/mesh-sink";
+ import { bakeBarrier } from "../src/renderer/mapcity/barrier-models";
+ import { TileLayout } from "../src/renderer/mapcity/detail-tiles";
+-import { bakeLitter, dropsLeaves } from "../src/renderer/mapcity/plants-grown";
++import { bakeLitter, domeOf, dropsLeaves } from "../src/renderer/mapcity/plants-grown";
+ import { toWorld } from "../src/renderer/mapcity/prop-batch";
+ import { bakeNear, nearSink, newBlock } from "../src/renderer/mapcity/prop-block";
+ import { nearModel } from "../src/renderer/mapcity/prop-models";
+@@ -91,6 +91,18 @@ describe("the generator's shrubs", () => {
+     expect(Array.from({ length: s.vertexCount }, (_, i) => s.colors[i * 4]! > s.colors[i * 4 + 1]!)).toContain(true);
+   });
+ 
++  it.each([1, 2, 3])("shrub %i: no stem out of its leaves, yet up among them", (shape) => {
++    const s = nearModel("shrubs", shape, "high");
++    const { c, h } = domeOf(shape - 1);
++    const out = s.positions.flatMap((x, i) => {
++      const [y, z] = [s.positions[i + 1]!, s.positions[i + 2]!];
++      const wooden = i % 3 === 0 && s.colors[(i / 3) * 4]! > s.colors[(i / 3) * 4 + 1]!;
++      return wooden && y > c.y ? [Math.hypot((x - c.x) / h.x, (y - c.y) / h.y, (z - c.z) / h.z)] : [];
++    });
++    expect(Math.max(...out)).toBeLessThan(1);
++    expect(Math.max(...out)).toBeGreaterThan(0.8);
++  });
++
+   it.each([1, 2, 3])("shrub %i: seen from above, leaves lie on its middle, not a bare lump", (shape) => {
+     const s = nearModel("shrubs", shape, "high");
+     const at = (i: number, k: number): number => s.positions[s.indices[i]! * 3 + k]!;
+@@ -166,6 +178,24 @@ describe("the generator's hedges", () => {
+     for (const side of [-1, 1]) for (const z of [-1.9, -0.7, 0.6, 1.9]) for (const y of [0.05, 0.6, 1.1]) expect(covered(z, y + z * 0.1, side), `${side} ${z} ${y}`).toBe(true);
+   });
+ 
++  it.each([[2, 0.9], [3, 1.2], [5, 1.6]])("%i m long and %f m high: leaves over both its free ends too, on a core that goes to the very end", (length, height) => {
++    const s = baked(true, "high", barrierVariant({ kind: "hedge", length, height, rise: 0, material: "plain" }));
++    for (const side of [1, -1]) {
++      // Turned so that the end looks where a side does.
++      const turned = Object.assign(new Sink(), { indices: s.indices, colors: s.colors, positions: s.positions.map((_, i) => (i % 3 === 1 ? s.positions[i]! : i % 3 === 0 ? side * s.positions[i + 2]! : s.positions[i - 2]!)) });
++      const half = BARRIER_THICKNESS.hedge / 2 - 0.08;
++      const seen = fromSide(turned as MeshSink, grid([-half, half], [0.08, height - 0.12], 24));
++      expect(seen.every(Boolean)).toBe(true);
++      const count = new Map<string, number>();
++      for (const c of seen) count.set(c, (count.get(c) ?? 0) + 1);
++      // The core is the one colour of the largest share: 0.98 and more when the leaves stood behind it.
++      expect(Math.max(...count.values()) / seen.length).toBeLessThan(0.7);
++    }
++    const top = s.positions.flatMap((_, i) => (i % 3 === 0 && Math.abs(Math.abs(s.positions[i]!) - (BARRIER_THICKNESS.hedge / 2 - 0.05)) < 1e-6 && s.positions[i + 1]! < 0 ? [Math.abs(s.positions[i + 2]!)] : []));
++    expect(top.length).toBeGreaterThan(0);
++    for (const z of top) expect(z).toBeCloseTo(length / 2, 2);
++  });
++
+   it("are the clipped blocks without the full look and on the phones, and a wall is a wall in both", () => {
+     expect(triangles(baked(false))).toBeLessThan(30);
+     expect(baked(true, "low").positions).toEqual(baked(false, "low").positions);
