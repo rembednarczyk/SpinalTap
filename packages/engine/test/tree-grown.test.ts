@@ -170,6 +170,63 @@ describe("the generator's trees from afar", () => {
     expect(mean / was).toBeLessThan(1.25);
   });
 
+  /** The sizes (m2) of the parts of a model's outline seen from `turn`, the largest first; `solid` its wood and lumps alone. */
+  const parts = (s: MeshSink, turn: number, solid: boolean): number[] => {
+    const CELL = 0.05;
+    const W = 400;
+    const grid = new Uint8Array(W * W);
+    const at = (i: number): [number, number] => {
+      const v = 3 * s.indices[i]!;
+      return [(s.positions[v]! * Math.cos(turn) + s.positions[v + 2]! * Math.sin(turn)) / CELL + W / 2, s.positions[v + 1]! / CELL + 10];
+    };
+    for (let t = 0; t < s.indices.length; t += 3) {
+      if (solid && s.colors[4 * s.indices[t]! + 3]! < 0.99) continue;
+      const [a, b, c] = [at(t), at(t + 1), at(t + 2)];
+      const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+      if (Math.abs(area) < 1e-9) continue;
+      for (let y = Math.ceil(Math.min(a[1], b[1], c[1])); y <= Math.max(a[1], b[1], c[1]); y++)
+        for (let x = Math.ceil(Math.min(a[0], b[0], c[0])); x <= Math.max(a[0], b[0], c[0]); x++) {
+          const u = ((b[0] - x) * (c[1] - y) - (c[0] - x) * (b[1] - y)) / area;
+          const v = ((c[0] - x) * (a[1] - y) - (a[0] - x) * (c[1] - y)) / area;
+          if (u >= 0 && v >= 0 && u + v <= 1) grid[y * W + x] = 1;
+        }
+    }
+    const sizes: number[] = [];
+    for (let k = 0; k < grid.length; k++) {
+      if (!grid[k]) continue;
+      const open = [k];
+      grid[k] = 0;
+      let size = 0;
+      while (open.length) {
+        const n = open.pop()!;
+        size++;
+        for (const m of [n - 1, n + 1, n - W, n + W, n - W - 1, n - W + 1, n + W - 1, n + W + 1])
+          if (grid[m]) {
+            grid[m] = 0;
+            open.push(m);
+          }
+      }
+      sizes.push(size * CELL * CELL);
+    }
+    return sizes.sort((a, b) => b - a);
+  };
+  const turns = Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 12);
+
+  it.each(models)("species $species, tree $which: the crown hangs together and on its bole from every side, no bough of it in the sky", ({ species, shape }) => {
+    const far = farGrownOf(shape)!;
+    for (const turn of turns) {
+      expect(parts(far, turn, true), `bryły, ${turn}`).toHaveLength(1);
+      // A card at the edge may stand off, as a tuft of the nearer tree does (to 0.33 m2 there).
+      expect(parts(far, turn, false)[1] ?? 0, `karty, ${turn}`).toBeLessThan(0.6);
+    }
+    // The bole reaches the ground, as thick as the near one's.
+    const foot = Array.from({ length: far.vertexCount }, (_, i) => far.positions.slice(3 * i, 3 * i + 3)).filter(([, y]) => y! < 0.3);
+    expect(foot.length, `pień ${species}`).toBeGreaterThanOrEqual(4);
+    // Its cards take the light of the street at night, as the nearer trees' leaves do.
+    const lit = Array.from({ length: far.vertexCount }, (_, i) => far.colors[4 * i + 3]!).filter((a) => a > 0.77 && a < 0.85);
+    expect(lit.length).toBeGreaterThan(100);
+  });
+
   it("stand in the far blocks in the full look, not on the phones nor without it", () => {
     const vertices = (full: boolean, quality: "high" | "low"): number => {
       const scene = new Scene(new NullEngine());

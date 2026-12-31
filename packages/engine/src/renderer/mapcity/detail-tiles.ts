@@ -23,9 +23,9 @@ import { MID_LEAVES } from "./tree-plan";
  * stay), the bollards as on the phones (a coarser post, the chain two crossed strips).
  * The generator's shrubs and hedges (ADR-0143 P3g) go to a core with a few big leaves; the leaves under the trees go.
  *
- * Both levels of every tile are baked into the block's one mesh, and the level is picked by the
+ * All levels of every tile (the generator's trees have a third, past `FAR_REACH`) are baked into the block's one mesh, and the level is picked by the
  * index buffer (as terrain LODs switch index buffers over shared vertices): the block's triangles
- * are its own pieces' and, per tile, the full or the coarse range. So the block stays one draw
+ * are its own pieces' and, per tile, the full, the coarse or the far range. So the block stays one draw
  * call (ADR-0050). The phones (quality `low`) keep their coarse bollards as they were; their trees
  * tile too, the phone tree in full and the far tree (a trunk and one crown, 30 triangles) coarse:
  * whole, each of the phone's 226 to 438 triangles stood up to the block's far edge, and the crown
