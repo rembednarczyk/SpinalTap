@@ -399,7 +399,7 @@ Znaleziska:
 | D4 | Podwale: scena i zlecenie | M | D0 | jak wyżej |
 | N1 | Numery ulic i ruchu liczone w kaflu | M | nic | `tools/osm-import` (`chainRefs`, sieć ruchu), wszystkie kafle raz |
 | N2 | Dzielnica zgłaszana w jednym miejscu w narzędziu i jednym w sim, reszta z wartości domyślnych | M | N1 | `config.ts`, `world-map.ts`, dziś 11–13 plików z rekordem per dzielnica |
-| N3 | G-1752: patrole i ruch w strefach zamieszkania i na Królewskiej (decyzja użytkownika 20.12), praca na gałęzi `lublin-wschod` | M | nic; pomiar na mapie z próbną dzielnicą | `packages/sim/src/world/police-*`, test `police-over-tiles` |
+| N3 | G-1752: powrót patroli do 300,25 s po rozroście mapy. Dwa sposoby zmierzone 20.12 zawiodły: strefy zamieszkania (385,6 i 434,5 s) i komórki do Zamojskiej i Unii (377,2, 391,4 i 426,4 s). Czeka na odpowiedź użytkownika (31.12); zalecenie: skrócić rewiry, limit 5 minut zostaje | M | odpowiedź użytkownika; potrzebne dopiero przy wznowieniu rozrostu | `packages/sim/src/world/police-*`, test `police-over-tiles` |
 | N4 | Punkty miasta i ortofotomapa doliny per dzielnica | S | N1 | `tools/osm-import`, `tools/orto` |
 
 Każdy PR D1–D4 dotyka: `packages/sim/src/content/{encounters,encounter-rewards,contract-plans,district-bands}.ts`, `packages/core/src/contracts/contracts.ts`, `packages/narrative/ink/{pl,en}`, `i18n/{pl,en}`, `changelog.d/`. Test `wave2-encounters.test.ts` wymaga dziś w dzielnicy zera albo 3–5 spotkań, więc D1 zmienia go na „co najmniej jedno” dla czterech nowych dzielnic.
@@ -450,9 +450,9 @@ Każde to istniejący rodzaj zlecenia w nowym miejscu, żeby nie dokładać mech
 ### Zapis i złoty hash
 - Id miejsca zlecenia jest w zapisie jako tekst (`validate-contract.ts`), a nowe wartości nie wymagają migracji. Starsza wersja gry nie wczyta zapisu z nowym miejscem, jak przy każdej nowej treści.
 - `eliminate` losuje miejsce z listy, więc szóste miejsce zmienia losowania i dwa testy (`m1-domain`, `w5-street-balance`). `retrieve`, `hack` i `delivery` dostają losowanie miejsca na końcu, po dotychczasowych, żeby ekipa i zapłata się nie zmieniły.
-- Złoty hash podłogi testowej liczy mały świat bez zleceń, więc nie powinien się zmienić. Jeśli się zmieni, praca staje i pytanie wraca do użytkownika.
+- Złoty hash podłogi testowej liczy mały świat bez zleceń, więc nie powinien się zmienić. Gdy zmieni go przyjęte zachowanie, wolno go podnieść bez pytania: ręcznie, po przyjęciu przez weryfikatora, z przyczyną w commicie (użytkownik, 23.12).
 
 ### Czego nie wiadomo
-- Czy strefy zamieszkania sprowadzą wszystkie rewiry pod 300,25 s: pomiar w N3. Jeśli nie, następny krok to kolejne komórki mapy; limit zostaje (decyzje 17.12 i 20.12).
+- Jak krótkie muszą być rewiry, żeby każdy powrót zmieścił się w 300,25 s: pomiar w N3 po odpowiedzi użytkownika. Dzisiejszej mapy to nie dotyczy.
 - Nazwy instytucji: w grze stoją nazwy zmyślone (Archiwum Pamięci, Straż Graniczna Tessen), prawdziwe zostają tylko w kartach i tu.
 - Karta Chopina mówi o cmentarzu ewangelickim przy Lipowej, a dane mają go przy Ewangelickiej, wokół kościoła (w291214071, (−321; 6)): prostuje kurator w D0.

@@ -13,7 +13,7 @@ ADR-0062 ma etap 5 „Zamek z Donżonem i Kaplicą Trójcy”, ale schody, wiadu
 ## Decyzja
 - **Przepis zabytku (ADR-0062) dla Zamku, Donżonu i Kaplicy**, z bryłą i wysokościami z danych (po poprawkach Z0), z nowymi elementami zestawu: okno i portal ostrołukowy, rozeta, sterczyna, blanki trójkątne.
 - **Pełny detal na dwóch fasadach:** zachodniej (od placu) i północnej (od al. Tysiąclecia i dworca); pozostałe elewacje uproszczone (decyzja użytkownika 1.11). Kremowy tynk jako nowa próbka palety.
-- **Warstwa 2077:** Zamek jest siedzibą korporacji pod ochroną dronów (decyzja użytkownika 1.11). Od placu i Starego Miasta stonowanie (ciepłe podświetlenie, pojedyncze kamery, cienkie linie światła; ADR-0058 „Stare Miasto oszczędnie”), od dworca i alei neony; radar albo antena na Donżonie; drony patrolowe nad wzgórzem razem z etapem dronów (ADR-0058 etap 7). Nazwa korporacji generyczna, teksty przez i18n (ADR-0056). Nota (23.11.2026): od ADR-0095 korporacją Zamku jest Kagami Biotech (`m3-zrodlo.ink`), więc nazwa generyczna obowiązuje tylko w napisach budynku, a napis „MUZEUM” w przepisie `ZAMEK` zmienia się razem z Z3 (decyzja rekomendowana 23.11, pod nieobecność, `docs/backlog.md`).
+- **Warstwa 2077:** Zamek jest siedzibą korporacji pod ochroną dronów (decyzja użytkownika 1.11). Od 22.12 obowiązują zasady z ADR-0143, „Warstwa 2077 na zabytkach”: jeden własny pomysł z powodem w świecie gry, a Kaplica jako miejsce kultu bez reklam i hologramów handlowych. Reszta punktu to materiał do szkicu w Z6. Od placu i Starego Miasta stonowanie (ciepłe podświetlenie, pojedyncze kamery, cienkie linie światła; ADR-0058 „Stare Miasto oszczędnie”), od dworca i alei neony; radar albo antena na Donżonie; drony patrolowe nad wzgórzem razem z etapem dronów (ADR-0058 etap 7). Nazwa korporacji generyczna, teksty przez i18n (ADR-0056). Nota (23.11.2026): od ADR-0095 korporacją Zamku jest Kagami Biotech (`m3-zrodlo.ink`), więc nazwa generyczna obowiązuje tylko w napisach budynku, a napis „MUZEUM” w przepisie `ZAMEK` zmienia się razem z Z3 (decyzja rekomendowana 23.11, pod nieobecność, `docs/backlog.md`).
 - **Otoczenie:**
   - schody w pełnej szerokości z podestami i balustradą z balasów, kolizja zgodna z biegami;
   - jeden lew: „Symbol Lwowa” (1995) przy rogu placu i al. Tysiąclecia, w miejscu z OSM (decyzja użytkownika 1.11);
@@ -40,10 +40,10 @@ ADR-0062 ma etap 5 „Zamek z Donżonem i Kaplicą Trójcy”, ale schody, wiadu
 |---|---|---|---|---|
 | Z3a | Kaplica w66258167: nawa z cegły, szczyt zachodni, niższe prezbiterium wielokątne, przypory, portal | M | nic | nowy `landmarks/kaplica.ts`, `recipes.ts`, `recipe-types.ts`, `kit.ts`; część prezbiterium w `corrections.ts` |
 | Z3b | Donżon w450180469: walec z cegły, strzelnice, blanki, nadbudówka i maszt; napis Zamku „Kagami Biotech” | M | Z3a (przypora i strzelnica w zestawie) | nowy `landmarks/donzon.ts`, `recipes.ts`, `i18n/{en,pl}` |
-| Z4a | Balustrady biegów i podestów schodów głównych (x 785..801, z 236..250) | S | nic | `mapcity` (schody), bez zmiany kolizji biegu |
+| Z4a | Balustrady biegów i podestów schodów głównych (x 785..801, z 236..250) | S | scalenie #2218 (podesty i stopnie tych samych schodów, G-849) | `mapcity` (schody), bez zmiany kolizji biegu |
 | Z4b | Reflektory po właściwej stronie muru (G-206), kandelabry na murkach (G-205), cztery armaty w punktach OSM (n13624909112…115), dziś pominięte w `props-kinds.ts:117` | M | Z4a | `docs/world/lublin-props.todo.json`, `props-gen.ts`, model armaty |
 | Z5 | Arkady i balustrada wiaduktu w232362907 (T-023), mury rampy w154962966 (T-178) | M | nic | `mapcity` (mosty i mury) |
-| Z6 | Warstwa 2077: antena na Donżonie, dron nad wzgórzem, światło od dworca; pomiar gęstości drzew i zamknięcie G-207 | M | Z3b | `landmarks/layer2077.ts`, `drones/` |
+| Z6 | Warstwa 2077: najpierw szkic jednego własnego pomysłu na zamek (zasady ADR-0143), potem budowa; pomiar gęstości drzew i zamknięcie G-207 | M | Z3b | `landmarks/layer2077.ts`, `drones/` |
 
 Kolejność z przeglądu: Z3a i Z3b idą pierwsze ze wszystkich prac w mieście. Obelisk z 1986 r. czeka na zdjęcie z położeniem i nie blokuje żadnego etapu.
 
@@ -77,7 +77,7 @@ Kolejność z przeglądu: Z3a i Z3b idą pierwsze ze wszystkich prac w mieście.
 - Daleka sylwetka (`skyline-landmarks.ts:41`) zgadza się z nową bryłą, bo Zamek widać z dworca.
 
 ### Zapis i złoty hash
-Zapis bez zmian. Z3, Z5 i Z6 nie ruszają symulacji. Armaty z Z4b dają nowe bryły w mieście: hash podłogi testowej liczy mały świat poza miastem, więc nie powinien się zmienić. Zgody na jego zmianę nie ma.
+Zapis bez zmian. Z3, Z5 i Z6 nie ruszają symulacji. Armaty z Z4b dają nowe bryły w mieście: hash podłogi testowej liczy mały świat poza miastem, więc nie powinien się zmienić. Gdy zmieni go przyjęte zachowanie, wolno go podnieść bez pytania: ręcznie, po przyjęciu przez weryfikatora, z przyczyną w commicie (użytkownik, 23.12).
 
 ### Czego nie wiadomo
 - Położenie obelisku z 1986 r. i podział łuków wiaduktu: zdjęcie od użytkownika albo zdjęcie z czystą licencją.
