@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DOOR_PANES, DOOR_PANES_GLSL, doorPaneColor } from "../src/npr/door-panes";
 import { DUSK, DUSK_GLSL, DUSK_WALL_GLSL } from "../src/npr/dusk-look";
 import { NEON } from "../src/npr/neon-look";
-import { shopLight, shopLine, shopWide, warmFront } from "../src/npr/shop-fronts";
+import { shopLight, shopLine } from "../src/npr/shop-fronts";
 import { FACADE_GLSL } from "../src/npr/toon-city";
 import { PANES } from "../src/npr/toon-panes";
 import { ROOMS, ROOMS_GLSL } from "../src/npr/toon-rooms";
@@ -13,7 +13,7 @@ import { onClinicWall } from "../src/npr/worn-mark";
 import { CLINIC_DOOR, CLINIC_WALL, planClinicDoor } from "../src/renderer/clinic-door";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { planNearFrames } from "../src/renderer/mapcity/cell-plan";
-import { seedBin, trimBands } from "../src/renderer/mapcity/facade-frame";
+import { trimBands } from "../src/renderer/mapcity/facade-frame";
 import { NET } from "../src/renderer/mapcity/facade2077/crown";
 import { planFronts2077 } from "../src/renderer/mapcity/facade2077/plan-near";
 import { openCourse } from "../src/renderer/mapcity/facade2077/portal";
@@ -35,20 +35,17 @@ const SEED = (Math.floor((META[1]! % 1) * 256) + 0.5) / 256;
 const WIDE = Math.round((META[0]! % 1) * 1000) / 100;
 const HERE = [321.4, 1.6, -72.5];
 
-describe("the light of the clinic's fronts", () => {
+describe("the light of the clinic's second front", () => {
   const LINE = "  float h = hash(vec2(c, seed * 53.0));";
   const roll = (defines: string[], c: number, night: number, at: number[]): number =>
     glslProgram(`${helpers}\nfloat roll(float c, float seed, float night) {\n${shopLine(LINE, "night")}\n  return h;\n}`, defines).call("roll", [c, SEED, night], { vWorldPos: at }).value as number;
 
-  it("is all the first one's by night, by day and in the hours between, with the fronts of 2077 or the neons, and in no other look", () => {
+  it("is the first one's by night, by day and in the hours between, with and without the neons, and only with the fronts of 2077", () => {
     for (const night of [0, 0.4, 0.5, 0.6, 1]) for (const neon of [[NEON], []]) {
-      expect(roll([WORN, ...neon], 0, night, HERE)).toBe(roll(neon, 0, night, HERE));
-      for (const c of [1, 2, 3]) expect(roll([WORN, ...neon], c, night, HERE), `${night}`).toBe(roll([WORN, ...neon], 0, night, HERE));
+      expect(roll([WORN, ...neon], 1, night, HERE), `${night}`).toBe(roll([WORN, ...neon], 0, night, HERE));
+      for (const c of [0, 2, 3]) expect(roll([WORN, ...neon], c, night, HERE)).toBe(roll(neon, c, night, HERE));
     }
-    for (const night of [0, 1]) {
-      expect(roll([NEON], 1, night, HERE)).toBe(roll([NEON], 0, night, HERE));
-      expect(roll([], 1, night, HERE)).not.toBe(roll([], 0, night, HERE));
-    }
+    for (const night of [0, 1]) expect(roll([NEON], 1, night, HERE)).not.toBe(roll([NEON], 0, night, HERE));
   });
 
   it("is so on its wall alone, from end to end", () => {
@@ -70,37 +67,15 @@ describe("the light of the clinic's fronts", () => {
     spill(1).forEach((v, i) => expect(v).toBeCloseTo(spill(0)[i]!, 5));
   });
 
-  it("goes with it into the air and the wet street, whether the fronts of 2077 stand or not", () => {
-    for (const c of [0, 1, 2]) expect(shopLight(SEED, c, true)).toEqual(shopLight(SEED, 0));
+  it("goes with it into the air and the wet street, where the fronts of 2077 stand", () => {
+    expect(shopLight(SEED, 1, true)).toEqual(shopLight(SEED, 0));
     expect(shopLight(SEED, 1)).not.toEqual(shopLight(SEED, 0));
+    for (const c of [0, 2, 3]) expect(shopLight(SEED, c, true)).toEqual(shopLight(SEED, c));
     const hues = (on: boolean): number => new Set(shopPanes([clinic.f], () => on).filter((p) => Math.abs(p.z - wall.a.z) < 0.01).map((p) => p.color.join())).size;
-    expect([hues(true), hues(false)]).toEqual([1, 1]);
+    expect([hues(true), hues(false)]).toEqual([1, 2]);
     const airs = (on: (() => boolean) | null): number => new Set(shopSources([clinic.f], on).map((s) => s.color.join())).size;
-    expect(airs(() => true)).toBe(airs(() => false));
-    expect(airs(() => true)).toBeLessThan(airs(null));
-  });
-});
-
-describe("the light of a shop window by night", () => {
-  it("is one from its one edge to the other on every wall of the fourteen houses, as the light in the air has it, and pink in two of the Siec's windows alone", () => {
-    const line = glslProgram(`${helpers}\nfloat roll(float c, float seed) {\n${shopLine("  float h = hash(vec2(c, seed * 53.0));")}\n  return h;\n}`, [NEON]);
-    const pink: string[] = [];
-    for (const { d, f } of fronts) for (const w of f.style.shopfront ? f.walls : []) {
-      if (w.bay <= 0) continue;
-      const seed = seedBin(f.style.seed);
-      const wide = w.bay * shopWide(seed);
-      for (let c = 0; c * wide < w.length - 0.1; c++) {
-        const at = [0, 0.05, 0.3, 0.5, 0.7, 0.95, 1].map((t) => Math.min((c + t) * wide, w.length) / w.length).map((t) => [w.a.x + (w.b.x - w.a.x) * t, 1.6, w.a.z + (w.b.z - w.a.z) * t]);
-        const rolls = new Set(at.slice(1, -1).map((p) => line.call("roll", [c, seed], { vWorldPos: p, vNormal: [w.nx, 0, w.nz] }).value as number));
-        expect(rolls.size, `${d.id} ${c}`).toBe(1);
-        const mid = at[3]!;
-        const light = shopLight(seed, c, onClinicWall(mid[0]!, mid[2]!), warmFront(seed, c, mid[0]!, mid[2]!, w.nz));
-        const drawn = [...rolls][0]! > 2;
-        if (light) expect(light[2] === 0.66, `${d.id} ${c}`).toBe(drawn);
-        if (light && drawn) pink.push(`${d.id} ${w.nz < -0.9 ? "street" : "side"} ${c}`);
-      }
-    }
-    expect(pink.filter((p) => /w67499278|w67498732/.test(p))).toEqual(["w67499278 street 0", "w67498732 street 0", "w67498732 street 0"]);
+    expect(airs(() => true)).toBeLessThan(airs(() => false));
+    expect(airs(null)).toBe(airs(() => false));
   });
 });
 
@@ -125,12 +100,10 @@ describe("the room behind the door's glass", () => {
     return [window, door.slice(0, 3)];
   };
   const off = (sx: number, sy: number, night: number, deeper = 0): number => {
-    // In the second front's window, off its frame, its bars and the pier in its middle, and under the sheets on its glass: two openings of 1.2 m.
-    const [from, to, mid] = [1.05 * WIDE, 1.95 * WIDE, 1.5 * WIDE];
-    const clear = (x: number): boolean => [[from, mid - 0.2], [mid + 0.2, to]].some(([a, b]) => x > a! + 0.06 && x < b! - 0.06 && Math.abs(x - (a! + b!) / 2) > 0.06);
-    const xs = Array.from({ length: 60 }, (_, i) => WIDE * (1.07 + 0.0145 * i)).filter((x) => clear(x) && clear(x + sx * 0.14));
+    // In the second front's window, off its frame and its bars.
+    const xs = Array.from({ length: 40 }, (_, i) => WIDE * (1.12 + 0.019 * i)).filter((x) => Math.abs(x + sx * 0.14 - 1.5 * WIDE) > 0.06);
     return xs.reduce((s, x) => {
-      const [a, b] = both(x, 1.15, sx, sy, night, deeper);
+      const [a, b] = both(x, 1.55, sx, sy, night, deeper);
       return s + Math.max(...a.map((q, i) => Math.abs(q - b[i]!)));
     }, 0) / xs.length;
   };

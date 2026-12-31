@@ -64,15 +64,6 @@ export const treeStyleAt = (x: number, z: number): number => {
   const h = Math.sin(Math.round(x * 10) * 12.9898 + Math.round(z * 10) * 78.233) * 43758.5453;
   return h - Math.floor(h) < CLASSIC_TREE_SHARE ? 1 : 0;
 };
-/**
- * The trees before the clinic and Neon Koi that stand in leaves in the full look (ADR-0143, the user's decision of 31.12) whatever their
- * place's hash says (world m): the smooth crowns there were the largest plain shapes of the picture. A style of its own, for
- * the phones draw it in leaves too (`prop-models.ts`); elsewhere it is the leafy tree.
- */
-export const LEAFY_STYLE = 2;
-const LEAFY_AT = [[316, -79.9], [300.3, -76.3], [288, -73.5]] as const;
-export const leafyAt = (x: number, z: number): boolean => LEAFY_AT.some(([a, b]) => Math.abs(x - a) < 0.1 && Math.abs(z - b) < 0.1);
-
 /** A tree model's species and style. */
 export const treeSpeciesOf = (shape: number): number => shape % TREE_SPECIES;
 export const treeStyleOf = (shape: number): number => Math.floor(shape / TREE_SPECIES);
