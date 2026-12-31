@@ -1,3 +1,3 @@
 2218|/home/user/SpinalTap/.claude/worktrees/podesty
 2219|/home/user/SpinalTap/.claude/worktrees/zdobienia
-2221|/home/user/SpinalTap/.claude/worktrees/narzedzia-mut
+2222|/home/user/SpinalTap/.claude/worktrees/wzory

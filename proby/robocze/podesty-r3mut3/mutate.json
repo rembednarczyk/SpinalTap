@@ -1,0 +1,450 @@
+{
+ "spec": null,
+ "ref": "HEAD",
+ "sha": "c174c14990e9823d0160802a45ab3d9f83886e82",
+ "baseline": {
+  "files": 2,
+  "tests": 437,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "SQUARE_FOOT ×0,5",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) is walked up: no steeper than the walk's limit of 0.7 along the axis: AssertionError: 766: expected 6.309416130342619 to be less than 0.7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "5572c09151c21501",
+   "auto": {
+    "constant": "SQUARE_FOOT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "SQUARE_FOOT ×3",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) is walked up: no steeper than the walk's limit of 0.7 along the axis: AssertionError: 766: expected 24.484882618931735 to be less than 0.7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "d24e77ebfbab3e55",
+   "auto": {
+    "constant": "SQUARE_FOOT",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "CASTLE_CELL ×0,5",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) moves the ground on the stairs' band and a cell round it, and nowhere else on the map, to the bit: AssertionError: expected 0.3125 to be 0.625 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "77dce7353e40c7fd",
+   "auto": {
+    "constant": "CASTLE_CELL",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "CASTLE_CELL ×3",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) has its landing square level across the stairs, x 770..776.4: AssertionError: 775.8 -4.5: expected 0.10511541125730872 to be less than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "466c9aeb7ecdec5e",
+   "auto": {
+    "constant": "CASTLE_CELL",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "TOP_LEVEL ×0,5",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) leads the top landing on from its level stretch into the NMT's slope, no kerb between them or at its end: AssertionError: -4.5: expected 0.02890036663116824 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "023a6c0e3b37be68",
+   "auto": {
+    "constant": "TOP_LEVEL",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "TOP_LEVEL ×3",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) leads the top landing on from its level stretch into the NMT's slope, no kerb between them or at its end: AssertionError: 815.0 -4.5: expected 0.25900000000148893 to be less than 0.12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "ac88a0d89fbe6c22",
+   "auto": {
+    "constant": "TOP_LEVEL",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "castle-stairs.ts:81 argument",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) leads the top landing on from its level stretch into the NMT's slope, no kerb between them or at its end: AssertionError: -4.5: expected 0.04481218372860951 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "46b4f79e80aceb65"
+  },
+  {
+   "name": "castle-stairs.ts:81 argument 2",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) covers its band without a wedge between a landing and a flight, to the stairs' edges: AssertionError: expected [ '809.6 -5.6', '809.6 -5.2', …(937) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "c7c73e2c4b1c9615"
+  },
+  {
+   "name": "castle-stairs.ts:85 działanie",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 0,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > (file): Cannot destructure property 'foot' of 'undefined' as it is undefined.",
+     "packages/engine/test/steps-norm.test.ts > (file): Cannot destructure property 'foot' of 'undefined' as it is undefined."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "9d3f3091f1a89b1d"
+  },
+  {
+   "name": "terrain.ts:78 argument",
+   "file": "packages/sim/src/content/lublin/terrain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 9,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) has its landing square level across the stairs, x 770..776.4: RangeError: Invalid array length",
+     "packages/engine/test/steps-norm.test.ts > (file): Invalid array length"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 86,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "e0c6c5b2d8a67be4"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "",
+  "mutacje": [
+   {
+    "nazwa": "SQUARE_FOOT ×0,5",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const SQUARE_FOOT = -19.16;",
+    "zamiana": "const SQUARE_FOOT = -9.58;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "auto": {
+     "constant": "SQUARE_FOOT",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "SQUARE_FOOT ×3",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const SQUARE_FOOT = -19.16;",
+    "zamiana": "const SQUARE_FOOT = -57.48;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "auto": {
+     "constant": "SQUARE_FOOT",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "CASTLE_CELL ×0,5",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const CASTLE_CELL = 0.625;",
+    "zamiana": "const CASTLE_CELL = 0.3125;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "auto": {
+     "constant": "CASTLE_CELL",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "CASTLE_CELL ×3",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const CASTLE_CELL = 0.625;",
+    "zamiana": "const CASTLE_CELL = 1.875;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "auto": {
+     "constant": "CASTLE_CELL",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "TOP_LEVEL ×0,5",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const TOP_LEVEL = 3;",
+    "zamiana": "const TOP_LEVEL = 2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "auto": {
+     "constant": "TOP_LEVEL",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "TOP_LEVEL ×3",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const TOP_LEVEL = 3;",
+    "zamiana": "const TOP_LEVEL = 9;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "auto": {
+     "constant": "TOP_LEVEL",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "castle-stairs.ts:81 argument",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const topGrade = ({ foot, top, to }: CastleFlight): Ramp => ramp(past(top, foot, -TOP_LEVEL), past(top, foot, -TOP_END.past), to, TOP_END.y);",
+    "zamiana": "const topGrade = ({ foot, top, to }: CastleFlight): Ramp => ramp(past(top, foot, 0), past(top, foot, -TOP_END.past), to, TOP_END.y);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/castle-stairs.ts:81 -TOP_LEVEL → 0",
+     "symbol": "topGrade"
+    }
+   },
+   {
+    "nazwa": "castle-stairs.ts:81 argument 2",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "-TOP_END.past",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/castle-stairs.ts:81 -TOP_END.past → 0",
+     "symbol": "topGrade"
+    }
+   },
+   {
+    "nazwa": "castle-stairs.ts:85 działanie",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "  topGrade(FLIGHTS[FLIGHTS.length - 1]!),",
+    "zamiana": "  topGrade(FLIGHTS[FLIGHTS.length + 1]!),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/castle-stairs.ts:85 - → +",
+     "symbol": "CASTLE_RAMPS"
+    }
+   },
+   {
+    "nazwa": "terrain.ts:78 argument",
+    "plik": "packages/sim/src/content/lublin/terrain.ts",
+    "tekst": "  (id) => fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS, CASTLE_CELL),",
+    "zamiana": "  (id) => fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS, 0),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/terrain.ts:78 CASTLE_CELL → 0",
+     "symbol": "SHAPED_TERRAIN"
+    }
+   }
+  ]
+ }
+}

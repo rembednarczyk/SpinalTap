@@ -14,10 +14,10 @@
 - Teren kafla ma 17 756 trójkątów zamiast 14 096.
 
 **Do decyzji: jeden czerwony test**
-`ground-cut.test.ts`, `podzamcze-1-0`: `12 06dee386` → `12 78c9e018`. Cięć tyle samo, zmienił się teren schodów.
+`ground-cut.test.ts`, `podzamcze-1-0`: `12 06dee386` → `12 78c9e018`. Cięć tyle samo; trójkąty różnią się tylko w komórkach schodów, tuż obok same normalne.
 
 **Nie sprawdzono**
-Koszt klatki, noc i `?look=full` po ostatniej zmianie.
+Koszt klatki, noc i `?look=full,elewacje` po ostatniej zmianie (samo `?look=full` obejrzane).
 
 **Znane**
 Na zboczu poprzecznym wyższy bok biegu wchodzi w ziemię, tak jak na biegach, których ta zmiana nie rusza. Osobne zgłoszenie.

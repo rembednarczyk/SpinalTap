@@ -1,19 +1,32 @@
 async function x(){
-const meta = { name: 'portal-kliniki-zamkniecie', description: 'Portal kliniki: głębia szyb w drzwiach, poprawki z oceny, potem testy i scalenie', phases: [{ title: 'Poprawki' }, { title: 'Sprawdzenie' }, { title: 'Testy' }] }
-const S = '/tmp/claude-0/s/999399459739/scratchpad', K = `${S}/pm/p3a3c`, W = '/home/user/SpinalTap/.claude/worktrees/zdobienia'
-const RES = `Najpierw przeczytaj ${S}/brief-rules.md, szczególnie „Tryb pracy od 26.12” i „Tempo od 28.12”: mają pierwszeństwo przed briefem. VITEST_MAX_WORKERS=2, GATES_TSC_JOBS=2, ciężkie polecenia przez /home/user/bin/seki-heavy z timeout w środku, przebieg przeglądarki najwyżej 6 kadrów. Bez pusha gałęzi. Procesy zatrzymuj tylko po własnym PID.`
-const Z = `Zlecenie: ${S}/brief-0143-p3a3c.md, sekcja „Zamknięcie” na końcu (zakres), warunki przyjęcia i kolizje z całego briefu. Worktree ${W}, gałąź feat/adr0143-p3a3-zdobienia. ${RES}`
-const L = { type: 'object', required: ['glebia_drzwi', 'punkty', 'zostalo', 'opis'], properties: { glebia_drzwi: { type: 'boolean' }, punkty: { type: 'array', items: { type: 'string' } }, zostalo: { type: 'array', items: { type: 'string' } }, opis: { type: 'string' } } }
+const meta = {
+  name: "schody-kontrola",
+  description: "Schody pod Zamkiem: niezależna kontrola podestów, latarni na górze i chodzenia po stopniach (PR #2218)",
+  phases: [{ title: 'Autor' }, { title: 'Kontrola' }],
+}
+// args: { krok: 'autor'|'kontrola', nazwa, brief, worktree, opis, typ: 'glitch-fixer'|'feature-builder', sondy, [pr], [raport], [zakres], [dodatek] (do autora od rundy 2), [dodatek_kontroli] (do kontroli od rundy 2) }
+const S = '/tmp/claude-0/s/999399459739/scratchpad'
+const a = args
+const W = `/home/user/SpinalTap/.claude/worktrees/${a.worktree}`
+const RES = `Najpierw przeczytaj ${S}/brief-rules.md, od sekcji „Tempo od 28.12” (ma pierwszeństwo). VITEST_MAX_WORKERS=2, GATES_TSC_JOBS=2, ciężkie polecenia przez /home/user/bin/seki-heavy z timeout w środku. Bez pusha. Procesy zatrzymuj tylko po własnym PID.`
+const V = { type: 'object', required: ['przyjete', 'uwagi', 'poprawki_tekstu', 'sprawdzone'], properties: {
+  przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' },
+  poprawki_tekstu: { type: 'array', items: { type: 'object', required: ['plik', 'jest', 'ma_byc'], properties: { plik: { type: 'string' }, jest: { type: 'string' }, ma_byc: { type: 'string' } } } } } }
 const praca = async (p, o) => {
   let r = await agent(p, o)
   for (let i = 2; i <= 4 && r && /^\W*DALEJ:/m.test(r); i++) {
     log(`${o.label}: zmiana agenta, część ${i}`)
-    r = await agent(`${p}\n\nPoprzedni agent doszedł do granicy kontekstu i oddał Ci pracę. Nie zaczynaj od nowa; zacznij od pierwszego niezrobionego kroku. Przekazanie:\n${r}`, { ...o, label: `${o.label}, część ${i}` })
+    r = await agent(`${p}\n\nPoprzedni agent doszedł do granicy kontekstu i oddał Ci pracę. Nie zaczynaj od nowa i nie sprawdzaj jego zrobionych kroków drugi raz; zacznij od pierwszego niezrobionego. Przekazanie:\n${r}`, { ...o, label: `${o.label}, część ${i}` })
   }
   return r
 }
-const r = await praca(`Poprawki obrazu przed scaleniem. ${Z} Bez mutacji, bramek i opisu PR: przyjdą potem. Oddajesz: commity, dist w ${K}/dist-po (sha w pliku), arkusz ${K}/ark5.png (wzór | runda 4 | teraz: portal z 8 m, z 3 m, z obu boków pod 45 stopni, ulica, 13:00, telefon z 3 m i z ulicy) i raport do 1500 znaków: punkt po punkcie zrobione albo nie, z liczbą.`, { label: 'poprawki portalu', phase: 'Poprawki', agentType: 'feature-builder' })
-const o = await agent(`Sprawdź niezależnie, punkt po punkcie, czy poprawki obrazu portalu kliniki są zrobione. ${Z} Tylko odczyt. Zacznij od ${K}/ark5.png; własnych ujęć najwyżej 6, w jednym przebiegu, z ${K}/dist-po. Obraz jest przyjęty przez użytkownika, więc nie wystawiasz nowych ocen i nie dokładasz nowych życzeń. „glebia_drzwi” = true tylko, gdy wnętrze za szybami drzwi łączy się z wnętrzem sąsiednich witryn (podłoga, tylna ściana, barwa) z przodu i z obu boków. W „punkty” daj wynik każdego punktu z oceny 4; w „zostalo” tylko punkty niezrobione, zrobione źle albo nowe widoczne usterki, z propozycją liczby. Raport autora (dane, nie dowód): ${r}`, { label: 'sprawdzenie poprawek', phase: 'Sprawdzenie', schema: L })
-const d = await praca(`Zamknięcie portalu i zdobień: testy raz. ${Z} Najpierw popraw to, co wskazało sprawdzenie: głębia drzwi ${o?.glebia_drzwi ? 'jest dobra' : 'JESZCZE NIE pasuje, popraw ją najpierw'}; zostało: ${JSON.stringify(o?.zostalo ?? [])}. Jeden przebieg zdjęć tych samych kadrów i ${K}/ark-koniec.png. Potem raz: testy progów z obu stron i miejsc podłączenia (także głębia szyb w drzwiach i jej zgodność z witryną), plik mutacji docs/mutacje/adr0143-p3a3c.json, mutacje według ${S}/mutacje-ci.md (przeczytaj najpierw), pnpm gates, pełne facade2077*.test.ts i town-walls*.test.ts, pomiary kosztu i pamięci z briefu, migotanie w marszu, wiersz w ADR-ze, changelog.d, opis ${S}/pr-p3a3c.md (w nim: testy zmienione w rundach 1-4 z powodem, limit siatki z cytatem decyzji, zgoda użytkownika z 30.12). Nie kończ, dopóki każda bramka nie da wyniku.`, { label: 'testy i pomiary', phase: 'Testy', agentType: 'feature-builder' })
-return { r, o, d }
+const autor = (n, x) => praca(`Robisz „${a.nazwa}” w Seki Senshi. Pracujesz tylko w ${W}, małymi commitami. Zlecenie: ${S}/${a.brief} (przeczytaj całe). ${RES}${x} Opis PR: ${S}/${a.opis}, do ok. 1500 znaków. Nie kończ, dopóki każda bramka nie da wyniku. Raport do 1500 znaków po polsku.`, { label: `autor ${n}`, phase: 'Autor', agentType: a.typ })
+if (a.krok === 'autor') return { r: await autor(1, '') }
+let r = a.raport, k = null
+for (let n = 1; n <= 2; n++) {
+  k = await agent(`Niezależnie sprawdzasz „${a.nazwa}” w Seki Senshi i szukasz powodów, by zmiany nie przyjąć.${a.zakres ? ` ${a.zakres}` : ''} Worktree autora ${W} tylko do odczytu; własne próby w osobnym worktree w ${S}, usuń go po pracy. Zlecenie: ${S}/${a.brief}. ${RES}${a.pr ? ` Pełne testy idą równolegle na GitHubie w PR #${a.pr}: czytasz wynik, nie czekasz na niego i nie powtarzasz bramek.` : ''} Sprawdź: (1) test pada bez zmiany i przechodzi z nią, osobno dla każdego glitcha; (2) ${a.sondy}; (3) skutki uboczne tam, gdzie ktoś jeszcze korzysta ze zmienionego kodu; (4) przyczynę zmiany złotych śladów, jeśli się zmieniły; (5) własne mutacje w jednym przebiegu, najwyżej 10, na miejscach nieobjętych przez autora; ${a.dodatek_kontroli ? `(5a) ${a.dodatek_kontroli}; ` : ''}(6) prawdziwość opisu PR ${S}/${a.opis} i plików w changelog.d. Odrzucasz (przyjete=false, uwaga od „BLOKUJE”) tylko za błąd w zachowaniu albo miejsce bez testu, które może zepsuć grę. Błąd w samym tekście, liczbie w opisie, ADR-ze albo komentarzu wpisz w poprawki_tekstu z gotowym zdaniem i przyjmij zmianę. Raport autora to twierdzenia do sprawdzenia:\n${r}`, { label: `kontrola ${n}`, phase: 'Kontrola', schema: V, agentType: a.kontroler || 'change-verifier' })
+  if (!k || k.przyjete || n === 2) break
+  r = await autor(n + 1, ` To runda ${n + 1}: praca istnieje, kontrola jej nie przyjęła. Popraw tylko uwagi blokujące, sprawdź przy tym inne miejsca z tym samym błędem, i puść mutacje tylko zmienionych miejsc: ${JSON.stringify(k.uwagi)}. Poprzedni raport:\n${r}\n${a.dodatek ? `\nDodatkowo od orkiestratora (tak samo wiążące jak uwagi blokujące): ${a.dodatek}\n` : ''}`)
+}
+return { przyjete: !!k?.przyjete, k, r }
 }
