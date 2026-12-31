@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2308 Seki zatrzymuje się tuż za schodami w dwóch miejscach
+- Ważność: S3 · Zasięg: (603,1; −184,6) i (−288,7; −6,5)
+- Opis: Pomiar przy #2231: po zejściu ze stopni postać staje na granicy schodów i terenu i trzeba obejść to miejsce. Niesprawdzone, czy to próg terenu, czy bryła.
+- Status: odrzucone (31.12): nie glitch. Oba biegi kończą się w OSM na obrysie budynku: przy sądzie Seki staje przy widocznym murze z oknami, przy archikatedrze przy zamkniętych drzwiach portalu. Potwierdziła kontrola #2247 podglądem w grze.
+- Pakiet właściciela: packages/sim
+
 ### G-2285 Objazd stojącej Seki przez dostawę nie zna mebli ulicy
 - Ważność: S4 · Zasięg: ulice piesze, 7 z 597 sprawdzonych ustawień
 - Opis: Kontrola #2226: gdy Seki stoi na linii auta, objazd liczony na bieżąco może trafić w bryłę (przed zmianą 3 z 612). W próbie w symulacji, 98 ustawień co 25 m, trafień 0, ale auto minęło ją tylko 10 razy. Obok: vanWay w traffic-net.ts bierze pierwszy odcinek ulicy, podłączenie bez testu (mutacja przeżyła, dziś bez skutku).

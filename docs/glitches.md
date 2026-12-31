@@ -6425,25 +6425,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2305 Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
 - Ważność: S3 · Zasięg: Grodzka, poranne dostawy
 - Opis: Kontrola #2239: auto dostawcze staje na s 114 przed wrogiem hebi-grodzka-bridge-2 (651,2; 69,3) w ziarnach 1, 2, 11 i 12, tak samo na main. To wrogowie na stałym miejscu, więc zmiana dla przechodniów (G-2283) ich nie dotyczy.
-- Status: zgłoszone
+- Status: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2306 Przechodnie zastygają przy aucie, które stoi przed Seki
 - Ważność: S4 · Zasięg: ulice piesze, gdy Seki stoi przed autem kilka minut
 - Opis: Kontrola #2239: na Krakowskim s 430, gdy Seki stoi 3 minuty przed autem, przy aucie stoi nieruchomo do 5 przechodniów, do ok. 160 s, tak samo na main.
-- Status: zgłoszone
+- Status: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2307 Przechodzień wciśnięty między nos auta dostawczego a bryłę zatrzymuje je na dobre
 - Ważność: S4 · Zasięg: Krakowskie s 48 i 321, Grodzka d/1 s 86, rzadko
 - Opis: Kontrola #2239: krok w bok blokuje bryła, krok w tył auto (koniec makeWayForVan w van-way.ts). Po naprawie G-2283 zdarza się w 1 z 200 spotkań, na main było 15 z 215. Możliwa naprawa: przechodzień, który chwilę nie rusza z miejsca, idzie do przodu przed auto.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim
-
-### G-2308 Seki zatrzymuje się tuż za schodami w dwóch miejscach
-- Ważność: S3 · Zasięg: (603,1; −184,6) i (−288,7; −6,5)
-- Opis: Pomiar przy #2231: po zejściu ze stopni postać staje na granicy schodów i terenu i trzeba obejść to miejsce. Niesprawdzone, czy to próg terenu, czy bryła.
-- Status: zgłoszone
+- Status: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2309 Dwa tory pieszych kończą się na przeszkodzie
@@ -6476,6 +6470,42 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: w środku przejścia bramy kolor równy dark, bez szprosów; obie mutacje padają
+
+### G-2314 Przechodzień ruszający ze stopni tuż przy krawędzi pomostu Zamkowej czasem staje na dobre
+- Ważność: S4 · Zasięg: schody w56965515 przy (733,4; 161,2)
+- Opis: Kontrola #2247 (31.12): z 780 przejść ze stopni tuż przy pomoście nie dochodzi 7 (przed poprawką 32), głównie z celem po drugiej stronie pomostu, np. (731,4; 162,6) do (734,5; 146). Trzy z nich na main dochodziły. Idący z dołu przechodzą.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2315 Schody do Sądu Okręgowego kończą się przy ścianie bez narysowanego wejścia
+- Ważność: S4 · Zasięg: w745330762, sąd w55897038, (−288,7; −6,5)
+- Opis: Kontrola #2247: bieg dochodzi w OSM do obrysu budynku, a w grze na szczycie jest ściana z oknami. Do dorysowania drzwi albo portal, wygląd bez zmiany bryły. Wyszło przy G-2308.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2316 Tłum staje na ponad 2 s w siedmiu miejscach torów
+- Ważność: S4 · Zasięg: stare-miasto-1-1-0 (624; 30), krakowskie-2-1-square-2 i targ-stalls przy murku (414,5; 81–95), targ-square (436; 80)
+- Opis: Pomiar autora #2247, tak samo na main; przyczyna nieustalona. Pomiary: S/przejscia.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2317 Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
+- Ważność: S4 · Zasięg: okolice (2395; 190), uchwyt testowy __seki.teleport i step
+- Opis: Kontrola #2246, tak samo na main: chunk nabrzeze-0-0: its tile is not loaded, streets read (map tile 9_0), także po 30 s ponawiania. Najpierw sprawdzić, czy trafia na to gracz (metro, wczytanie zapisu, szybka jazda); jeśli tak, ważność rośnie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2318 Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
+- Ważność: S4 · Zasięg: (−313; −204) przy wezwaniu na trasie 118 i (86,5; 308)
+- Opis: Kontrola #2244: idą z pełną prędkością, a przesuwają się coraz wolniej wzdłuż ściany i nie dochodzą na miejsce. Nawigacja pieszych, poza zmianą z #2244.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2319 Radiowóz ociera się na łuku trasy 126 bez ruchu ulicznego
+- Ważność: S4 · Zasięg: trasa 126, (439,5; −22,4)
+- Opis: Kontrola #2244: 0,63–0,71 kJ w 6 z 8 przejazdów, tak samo na main.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
