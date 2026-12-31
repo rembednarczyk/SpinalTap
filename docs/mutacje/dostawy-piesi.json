@@ -1,0 +1,88 @@
+{
+  "opis": "G-2283, G-2285: dostawy i ludzie na ulicach pieszych",
+  "testy": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "przechodzień nie schodzi autu",
+      "plik": "packages/sim/src/systems/ai/passerby-walk.ts",
+      "tekst": "if (!makeWayForVan(ctx, walker)) walkLane",
+      "zamiana": "walkLane",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto stoi przed siedzącymi",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
+      "tekst": "if (clearsSeat(st, b, far)) {",
+      "zamiana": "if (false) {",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto mija siedzących bez zwalniania",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
+      "tekst": "      hold(out, CRAWL);\n      continue;",
+      "zamiana": "      continue;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "objazd Seki bez brył",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
+      "tekst": "lane.use === \"deliveries\" ? (to: number",
+      "zamiana": "false ? (to: number",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "objazd z brył także na jezdni",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
+      "tekst": "lane.use === \"deliveries\" ? (to: number",
+      "zamiana": "true ? (to: number",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "powrót na linię dwa razy łagodniej",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
+      "tekst": "plan.speed / BACK_RATE)",
+      "zamiana": "(2 * plan.speed) / BACK_RATE)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "w objeździe dalej w bok mimo brył",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "(clear ? st.aside : most(",
+      "zamiana": "(false ? st.aside : most(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pary przed ogródkami na linii dostaw",
+      "plik": "packages/sim/src/content/crowd-seats.ts",
+      "tekst": "offVanLine(g).map(",
+      "zamiana": "g.map(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "linia tylko pierwszego odcinka",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "madeVanTable()[r.id]!).ways)",
+      "zamiana": "madeVanTable()[r.id]!).ways.slice(0, 1))",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "linia z wiersza innej ulicy",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "heldVanRow(r.id, r.points) ??",
+      "zamiana": "heldVanRow(\"Szeroka#1:d\", r.points) ??",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ulica bez linii dostaw",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "if (r.use !== \"deliveries\") return [p];",
+      "zamiana": "return [p];",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
