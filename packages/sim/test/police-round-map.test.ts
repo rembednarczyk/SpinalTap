@@ -54,8 +54,9 @@ describe("round somebody on its way by what the map has there (G-2234)", () => {
     const post = (over: number, s: number): typeof overIsClear => (_path, along, ahead, c) => c > over || along + ahead < s || along > s;
     expect([-2.55, -2.45].map((over) => most(-1.5, at, post(over, at + 20)))).toEqual([Infinity, 2]);
     expect([29.5, 30.5].map((ahead) => most(-1.5, at, post(-2, at + ahead)))).toEqual([2, Infinity]);
-    // Nor one behind it.
-    expect(most(-1.5, at, post(-2, at - 1))).toBe(Infinity);
+    // Nor one behind it, on from its way's start.
+    const on = Array.from({ length: 30 }, (_, k) => at + 15 + k).find((s) => most(-1.5, s, null) === Infinity)!;
+    expect([on - 1, on + 1].map((s) => most(-1.5, on, post(-2, s)))).toEqual([Infinity, 2]);
     // In its lane nothing holds it.
     expect(most(0, at, () => false)).toBe(Infinity);
   });

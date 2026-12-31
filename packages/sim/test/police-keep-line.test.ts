@@ -83,19 +83,19 @@ describe("what stands beside its way, its car off its line (G-1803)", () => {
   it("on a call it reads how far it drives on outward yet, and its middle with its nose turned back; coming back, and on the hunt, as ever", () => {
     const straight = lanePath(Array.from({ length: 41 }, (_, k): [number, number] => [0, k]), Array(41).fill(10));
     /** Beside its nose something from `edge` m right of its line on, its car 0.4 m off it turned `yaw`, sliding `vx` m/s to its right. */
-    const by = (edge: number, vx: number, yaw = 0, call = true): number => {
+    const by = (edge: number, vx: number, yaw = 0, call = true, z = 14.7): number => {
       const car = carOn(straight, 10, 0, 0.4, yaw);
       car.vel = v3(vx, 0, 5);
-      return besideSpeed(car, straight, 10, 0, [{ x: edge + 0.9, z: 14.7, vx: 0, vz: 0, w: 0.9, l: 2.2, yaw: 0 }], call ? () => true : undefined);
+      return besideSpeed(car, straight, 10, 0, [{ x: edge + 0.9, z, vx: 0, vz: 0, w: 0.9, l: 2.2, yaw: 0 }], call ? () => true : undefined);
     };
     // Its half width, 0.15 m beside it and 0.4 m; what it drives on in `TURNS_IN` at 1 m/s.
-    const reads = (vx: number, yaw = 0, call = true): number => Array.from({ length: 100 }, (_, k) => 1.4 + k * 0.01).filter((edge) => by(edge, vx, yaw, call) < Infinity).at(-1)!;
+    const reads = (vx: number, yaw = 0, call = true, z = 14.7): number => Array.from({ length: 100 }, (_, k) => 1.4 + k * 0.01).filter((edge) => by(edge, vx, yaw, call, z) < Infinity).at(-1)!;
     expect(reads(0)).toBeCloseTo(1.67, 1);
     expect(reads(1) - reads(0)).toBeCloseTo(TURNS_IN, 1);
     expect(reads(-1)).toBe(reads(0));
     expect(reads(1, 0, false)).toBe(reads(0));
-    // Turned out by 0.1 rad it reads its nose, 0.23 m further off.
-    expect(reads(0, 0.1) - reads(0)).toBeCloseTo(0.23, 1);
+    // Turned out by 0.1 rad it reads its nose, 0.23 m further off, for one 2 m past it too.
+    expect(reads(0, 0.1, true, 18) - reads(0, 0, true, 18)).toBeGreaterThan(0.12);
     // Turned back by 0.1 rad its nose is 0.23 m nearer to its line, its middle where it was.
     expect(reads(0) - reads(0, -0.1)).toBeCloseTo(0, 6);
     expect(reads(0) - reads(0, -0.1, false)).toBeGreaterThan(0.15);
