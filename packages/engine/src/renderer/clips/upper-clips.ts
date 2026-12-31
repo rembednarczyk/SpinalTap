@@ -96,6 +96,9 @@ const layArm = (rig: CharacterRig, side: 0 | 1, arms: readonly number[], out: nu
   turnTowards(wrist, t.hand, w);
 };
 
+/** How far the arm that draws has gone over from the gait's to the holster: wholly as the pistol changes places. The clip's arm hangs from its own shoulder, 11 cm off the hip as the hand should be on the grip. */
+const draws = (rig: CharacterRig, side: 0 | 1): number => (side === 1 && rig.fullClears && rig.aiming ? smooth(Math.min(1, rig.drawn / 0.5)) : 0);
+
 /** A gait's bones as far as the figure shows them. */
 const gaitOfRig = (rig: CharacterRig, g: ReturnType<typeof gaitFull>): ReturnType<typeof gaitFull> => g && { ...g, turns: shareOf(rig, g.turns)! };
 
@@ -134,7 +137,7 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt: 
   layGaitBack(rig, full, lean, smooth(s.chest));
   if (w <= 0 || f.share <= 0) return;
   const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;
-  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, upper.cane ? w * (side === 1 ? LEANT : LEANT_FREE) : w, full?.turns ?? null);
+  for (const side of [0, 1] as const) layArm(rig, side, f.arms, out, upper.cane ? w * (side === 1 ? LEANT : LEANT_FREE) : w * (1 - draws(rig, side)), full?.turns ?? null);
 };
 
 /** The body under a gait's clip has been turned since from `was` (a stop goes on from the pose it was shown in, `cut-blow.ts`): the pelvis stays upright over the legs all the same, or it tipped the back by the stand's whole lean for a frame. */
