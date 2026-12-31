@@ -241,8 +241,6 @@ importers:
 
   tools/dowod: {}
 
-  tools/drzewa: {}
-
   tools/gates: {}
 
   tools/glitch-scan:

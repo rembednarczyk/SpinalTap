@@ -15,7 +15,6 @@ const NOT_BAKED: Readonly<Record<string, string>> = {
   "packages/engine/src/renderer/clips/leg-clips.generated.ts": "tools/animations/src/import.ts",
   "packages/engine/src/renderer/clips/lying-lift.generated.ts": "LYING_LIFT=write pnpm exec vitest run packages/engine/test/lying-skin.test.ts",
   "packages/engine/src/renderer/mapcity/facade2077/mural-lines.generated.ts": "tools/blender/patronka/zrob.sh",
-  "packages/engine/src/renderer/mapcity/tree-shapes.generated.ts": "pnpm drzewa",
   "tools/osm-import/src/ortho-widths.generated.ts": "pnpm orto:widths",
 };
 

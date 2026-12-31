@@ -26,7 +26,6 @@ packages:
   - "tools/car-probes"
   - "tools/dowod"
   - "tools/zdjecia"
-  - "tools/drzewa"
   - "tools/wt-start"
   - "tools/czekaj"
   - "tools/sonda"

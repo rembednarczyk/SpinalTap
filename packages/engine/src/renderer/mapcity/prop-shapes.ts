@@ -73,18 +73,6 @@ export const LEAFY_STYLE = 2;
 const LEAFY_AT = [[316, -79.9], [300.3, -76.3], [288, -73.5]] as const;
 export const leafyAt = (x: number, z: number): boolean => LEAFY_AT.some(([a, b]) => Math.abs(x - a) < 0.1 && Math.abs(z - b) < 0.1);
 
-/**
- * The styles of our generator's trees (`tree-grown.ts`, the user's order of 31.12): from here on, one a tree of the species. In the full
- * look they stand wherever a leafy tree does; the original smooth ones keep their third. Which one, the place's hash says.
- */
-export const GROWN_STYLE = 3;
-export const grownStyleAt = (x: number, z: number): number => {
-  const h = Math.sin(Math.round(x * 10) * 39.3468 + Math.round(z * 10) * 11.1351) * 24634.6345;
-  return GROWN_STYLE + Math.floor((h - Math.floor(h)) * 3);
-};
-/** Which of its species' grown trees a model is, or null for the other styles; the clinic's (`LEAFY_STYLE`) are the first. */
-export const grownOf = (shape: number): number | null => (treeStyleOf(shape) === LEAFY_STYLE ? 0 : treeStyleOf(shape) >= GROWN_STYLE ? treeStyleOf(shape) - GROWN_STYLE : null);
-
 /** A tree model's species and style. */
 export const treeSpeciesOf = (shape: number): number => shape % TREE_SPECIES;
 export const treeStyleOf = (shape: number): number => Math.floor(shape / TREE_SPECIES);
