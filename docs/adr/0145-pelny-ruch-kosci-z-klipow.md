@@ -15,8 +15,8 @@ Wzorzec: retargeting obrotów względem pozy wyjściowej i dosunięcie dłoni i 
 2. **Odtworzenie.** Kości, których rig nie ma, trzyma `clips/full-pose.ts`, a na model kładzie je `full-bones.ts`. Postać bez `CharacterRig.full` idzie tą samą drogą co dotąd, bit w bit.
 3. **Dosunięcie** (`plantFull`, po wszystkich pozach klatki): stopy na wysokość z klipu, wyjście z przewrotu po ziemi, dłoń niosąca ciężar płasko, a ciało schodzi do niej tyle, ile trzeba. Oparta samotnie dłoń schodzi na palce i puszcza razem z ciężarem z klipu.
 4. **Bieg.** Miednica idzie w górę i w dół jak w klipie, a różnicę długości nóg biorą kolana; same stopy dokładały jedno skinienie głowy na krok.
-5. **Kto** (`full-reach.ts`). Seki zawsze, dorośli do 18 m od kamery (liczone jak z biodra, więc przez lunetę dalej), najwyżej @N@ w ruchu naraz, najbliżsi pierwsi; wracają od 16,5 m, przejście 0,4 s i nigdy w środku przewrotu, ciosu ani upadku. Dzieci nie mają go wcale. Ciosy obsady zostają przy swoich klipach (G-2116).
-6. **Inne ciała** (`CharacterRig.fullClears`): głowa i wolne ręce trzymają się nad ziemią i nad udami, zgięty łokieć z pliku prostuje się na ziemi, mężczyzna ma 2,2 cm miejsca nad spodniami, liczone z jego chodu.
+5. **Kto** (`full-reach.ts`). Seki zawsze, dorośli do 18 m od kamery (liczone jak z biodra, więc przez lunetę dalej), najwyżej czworo w ruchu naraz, najbliżsi pierwsi; wracają od 16,5 m, przejście 0,4 s i nigdy w środku przewrotu, ciosu ani upadku. Dzieci nie mają go wcale. Ciosy obsady zostają przy swoich klipach (G-2116).
+6. **Inne ciała** (`CharacterRig.fullClears`): głowa i wolne ręce trzymają się nad ziemią i nad udami, zgięty łokieć z pliku prostuje się na ziemi, wstający nie wbija w nią kolan ani łokci i nie wisi nad nią, a mężczyzna ma 2,2 cm miejsca nad spodniami, liczone z jego chodu.
 7. **Długa spódnica** (`skirt-legs.ts`) idzie za nogami i zwęża się przy ich mijaniu: rąbek do 1,3 szerokości spoczynkowej przy stopach obok siebie, do 1,6 w pełnym wykroku.
 8. **`?ruch=dawny`** pokazuje stary ruch do porównań; po obejrzeniu filmu przez użytkownika usuwa się `fullMotion` z `boot-params.ts`, `game-renderer.ts` i opcji renderera razem z tablicą `BEFORE` w `motion-others.test.ts`.
 
@@ -30,6 +30,7 @@ Wzorzec: retargeting obrotów względem pozy wyjściowej i dosunięcie dłoni i 
 | `packages/engine/test/motion-others.test.ts` | Kaito i Mei w chodzie, biegu, ciosie i powaleniu do 2 mm od obejrzanych, a z `?ruch=dawny` od stanu sprzed zmiany |
 | `packages/engine/test/full-reach.test.ts` | kto i z jak bliska ma pełny ruch: granice odległości, liczby osób i czasu przejścia z obu stron |
 | `packages/engine/test/skirt-legs.test.ts` | długa spódnica nad kolanami, szerokość rąbka i jej kształt w czterech ruchach |
+| `packages/engine/test/cast-moves.test.ts` | reszta obsady w przewrocie, wstawaniu, z pistoletem i lekko ranna do 2 mm od obejrzanych; zabity w chodzie pada z miejsca, w którym szedł |
 | `packages/engine/test/full-motion-edges.test.ts` | wejście i zejście pełnego ruchu: chód, powalenie, auto, obrót między klatkami klipu |
 
 ## Etapy

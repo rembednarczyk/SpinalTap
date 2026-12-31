@@ -1,5 +1,5 @@
 {
-  "opis": "G-2252, ADR-0145 etap 2: pełny ruch u dorosłych do 18 m, najwyżej sześć osób naraz, długa spódnica nad nogami, ręce nad spodniami i przy kaburze; progi z obu stron i podłączenia",
+  "opis": "G-2252, ADR-0145 etap 2: pełny ruch u dorosłych do 18 m, najwyżej cztery osoby naraz, długa spódnica nad nogami, ręce nad spodniami i przy kaburze; progi z obu stron i podłączenia",
   "testy": [
     "packages/engine/test/full-reach.test.ts",
     "packages/engine/test/full-motion.test.ts",
@@ -7,7 +7,13 @@
     "packages/engine/test/skirt-legs.test.ts",
     "packages/engine/test/upper-fit.test.ts",
     "packages/engine/test/arm-clip-cloth.test.ts",
-    "packages/engine/test/arm-room.test.ts"
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/rise-skin.test.ts"
   ],
   "mutacje": [
     {
@@ -176,6 +182,139 @@
       "plik": "packages/engine/src/renderer/clips/full-lean.ts",
       "tekst": "  skirtOverLegs(rig, dt);\n",
       "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zabity w chodzie podnosi się wolniej",
+      "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+      "tekst": "const COMES_UP = 0.6;",
+      "zamiana": "const COMES_UP = 1.8;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zabity w chodzie podnosi się szybciej",
+      "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+      "tekst": "const COMES_UP = 0.6;",
+      "zamiana": "const COMES_UP = 0.2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ręka padającego wraca po staremu",
+      "plik": "packages/engine/src/renderer/arm-clear.ts",
+      "tekst": "const LETS_BACK_FULL = 10;",
+      "zamiana": "const LETS_BACK_FULL = 5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ręka padającego wraca skokiem",
+      "plik": "packages/engine/src/renderer/arm-clear.ts",
+      "tekst": "const LETS_BACK_FULL = 10;",
+      "zamiana": "const LETS_BACK_FULL = 30;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "łokieć prostuje się wolniej",
+      "plik": "packages/engine/src/renderer/clips/full-lean.ts",
+      "tekst": "const STRAIGHTENS = 4;",
+      "zamiana": "const STRAIGHTENS = 2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "łokieć prostuje się szybciej",
+      "plik": "packages/engine/src/renderer/clips/full-lean.ts",
+      "tekst": "const STRAIGHTENS = 4;",
+      "zamiana": "const STRAIGHTENS = 12;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "plecy zabitego prostują się od razu",
+      "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+      "tekst": "  if (died) keepBack(rig, died.back, 1 - smooth(rig.dying / FROM_HERE));\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "biodra zabitego skaczą w górę",
+      "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+      "tekst": "rig.fullClears ? sunkBy(rig) : 0",
+      "zamiana": "0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "but zabitego przy wstawaniu w ziemi",
+      "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+      "tekst": "const slumps = rig.fullClears === true && heldBack(rig) === \"now\";",
+      "zamiana": "const slumps = false;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "MOST 3",
+      "plik": "packages/engine/src/renderer/full-reach.ts",
+      "tekst": "export const MOST = 4;",
+      "zamiana": "export const MOST = 3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "MOST 5",
+      "plik": "packages/engine/src/renderer/full-reach.ts",
+      "tekst": "export const MOST = 4;",
+      "zamiana": "export const MOST = 5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "biodra wstającego wolniej",
+      "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+      "tekst": "const RISE_MOST = 1.75;",
+      "zamiana": "const RISE_MOST = 0.9;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "biodra wstającego bez granicy",
+      "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+      "tekst": "const RISE_MOST = 1.75;",
+      "zamiana": "const RISE_MOST = 5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kolana na czworakach w ziemi",
+      "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+      "tekst": "const KNEE_LIES = 0.075;",
+      "zamiana": "const KNEE_LIES = 0.035;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kolana na czworakach wysoko",
+      "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+      "tekst": "const KNEE_LIES = 0.075;",
+      "zamiana": "const KNEE_LIES = 0.2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wstający staje od razu",
+      "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+      "tekst": "const LAST = 0.2;",
+      "zamiana": "const LAST = 0.02;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wstający wisi nad ziemią",
+      "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+      "tekst": "const LAST = 0.2;",
+      "zamiana": "const LAST = 1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "łokieć podpartego w ziemi",
+      "plik": "packages/engine/src/renderer/clips/full-hands.ts",
+      "tekst": "const [GROUND, HALVES] = [0.05, 8];",
+      "zamiana": "const [GROUND, HALVES] = [0.02, 8];",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "łokieć podpartego wysoko",
+      "plik": "packages/engine/src/renderer/clips/full-hands.ts",
+      "tekst": "const [GROUND, HALVES] = [0.05, 8];",
+      "zamiana": "const [GROUND, HALVES] = [0.12, 8];",
       "oczekiwanie": "pada"
     }
   ]
