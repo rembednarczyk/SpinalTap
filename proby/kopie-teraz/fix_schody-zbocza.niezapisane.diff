@@ -1,720 +1,222 @@
-diff --git a/packages/sim/src/content/lamp-hosts.ts b/packages/sim/src/content/lamp-hosts.ts
-index 955975204..649cc2b75 100644
---- a/packages/sim/src/content/lamp-hosts.ts
-+++ b/packages/sim/src/content/lamp-hosts.ts
-@@ -1,4 +1,4 @@
--import { BARRIER_THICKNESS, type BarrierKind, type GroundPoint, LAMP_HOSTS, LOW_WALL, STANDING_LAMPS, SpatialHash, type StreetPropItem } from "@seki/core";
-+import { BARRIER_THICKNESS, type BarrierKind, type GroundPoint, LAMP_HOSTS, LOW_WALL, STANDING_LAMPS, SpatialHash, type StreetPropItem, lampPierHalf } from "@seki/core";
- import { FARA_RUIN_IDS } from "./lublin/fara-pad";
- import { distanceToPiece } from "./lublin/furniture";
- import { MAP_REACH } from "./lublin/map-chunks";
-@@ -21,6 +21,8 @@ interface HostSegment {
-   readonly a: GroundPoint;
-   readonly b: GroundPoint;
-   readonly half: number;
-+  /** How far from `a` and from `b` a lamp's foot stays (m): its pier's half where the wall ends there, none where it runs on. */
-+  readonly ends: readonly [number, number];
- }
+diff --git a/packages/engine/test/steps-run.test.ts b/packages/engine/test/steps-run.test.ts
+index 44d112dd8..7b43f303a 100644
+--- a/packages/engine/test/steps-run.test.ts
++++ b/packages/engine/test/steps-run.test.ts
+@@ -234,8 +234,10 @@ describe("the ground baked level under the map's flights (G-2278)", () => {
+   it("is of the run each of their strips is drawn along, at a bend too", () => {
+     const flat = (ring: readonly P2[]) => ring.flatMap((p) => [p.x, p.z]).join(",");
+     let [strips, along] = [0, 0];
++    // The strips drawn: a bend's outer corner (`outerCorner`) is ground alone.
++    const drawn = new Set(LUBLIN_CHUNKS.flatMap((c) => c.ground.flatMap((g) => (g.surface === "steps" ? [g.outline.join(",")] : []))));
+     const off = LUBLIN_CHUNKS.flatMap((c) => stepBandsOf(c.id)).flatMap(({ a, b, rings }) =>
+-      rings.flatMap((ring) => {
++      rings.filter((ring) => drawn.has(flat(ring))).flatMap((ring) => {
+         strips++;
+         const run = stepRunOf(ring);
+         if (run) along++;
+diff --git a/packages/engine/test/terrain-fine.test.ts b/packages/engine/test/terrain-fine.test.ts
+index dc20ba6c7..b876669f3 100644
+--- a/packages/engine/test/terrain-fine.test.ts
++++ b/packages/engine/test/terrain-fine.test.ts
+@@ -7,7 +7,7 @@ import { planGround } from "../src/renderer/mapcity/cell-ground";
+ import { DRAPE_GRID, SURFACE_LIFT, drapeHeightAt, finerGround, planTerrain } from "../src/renderer/mapcity/ground-plan";
+ import { MapEntries } from "../src/renderer/mapcity/map-entries";
+ import { type P2, boundsOf, cleanRing, triangulate } from "../src/renderer/mapcity/polygon";
+-import { drapeFine } from "../src/renderer/mapcity/terrain-fine";
++import { FLAT_WITHIN, drapeFine, fineSquares } from "../src/renderer/mapcity/terrain-fine";
+ import { MeshSink } from "../src/renderer/mesh-sink";
  
- /**
-@@ -53,19 +55,28 @@ const hostsOf = (c: LublinChunkData): SpatialHash<HostSegment> => {
-   for (const w of c.barriers ?? []) {
-     if (!lampHostWall(w)) continue;
-     const half = BARRIER_THICKNESS[w.kind] / 2;
-+    // Past a wall's end its pier stood half in the air (G-2279). At the chunk's edge the wall may run on in the next one, at another wall's point in that one.
-+    const inset = (i: number): number => {
-+      const [x, z] = [w.line[i] as number, w.line[i + 1] as number];
-+      const cut = Math.min(Math.abs(x - c.bounds.minX), Math.abs(x - c.bounds.maxX), Math.abs(z - c.bounds.minZ), Math.abs(z - c.bounds.maxZ)) <= BARRIER_SLACK;
-+      const meets = (c.barriers ?? []).some((o) => LAMP_HOSTS.has(o.kind) && o.line.some((v, k) => k % 2 === 0 && (o !== w || k !== i) && Math.hypot(v - x, (o.line[k + 1] as number) - z) < half));
-+      return cut || meets ? 0 : lampPierHalf(w.kind);
-+    };
-     for (let i = 2; i + 1 < w.line.length; i += 2) {
-       const a = { x: w.line[i - 2] as number, z: w.line[i - 1] as number };
-       const b = { x: w.line[i] as number, z: w.line[i + 1] as number };
--      grid.insert({ a, b, half }, Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z));
-+      grid.insert({ a, b, half, ends: [i === 2 ? inset(0) : 0, i + 2 >= w.line.length ? inset(i) : 0] }, Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z));
-     }
-   }
-   return grid;
- };
- 
--/** The point of segment a-b nearest (x, z). */
--const nearestOn = (s: HostSegment, x: number, z: number): GroundPoint => {
-+/** The point of segment a-b nearest (x, z), `from` and `to` metres off its ends at the least (its middle, where it is too short). */
-+const nearestOn = (s: HostSegment, x: number, z: number, [from, to]: readonly [number, number] = [0, 0]): GroundPoint => {
-   const [dx, dz] = [s.b.x - s.a.x, s.b.z - s.a.z];
--  const t = Math.max(0, Math.min(1, ((x - s.a.x) * dx + (z - s.a.z) * dz) / (dx * dx + dz * dz || 1)));
-+  const len = Math.hypot(dx, dz) || 1;
-+  const [lo, hi] = from + to < len ? [from / len, 1 - to / len] : [0.5, 0.5];
-+  const t = Math.max(lo, Math.min(hi, ((x - s.a.x) * dx + (z - s.a.z) * dz) / (len * len)));
-   return { x: s.a.x + dx * t, z: s.a.z + dz * t };
- };
- 
-@@ -87,7 +98,7 @@ export const lampHostIn = (reach: ChunkReach): ((item: StreetPropItem) => Ground
-       grids(c).some(box.minX, box.minZ, box.maxX, box.maxZ, (s) => {
-         const p = nearestOn(s, item.x, item.z);
-         const d = Math.hypot(p.x - item.x, p.z - item.z);
--        if (distanceToPiece(item, p.x, p.z) < FURNITURE_ROOM + s.half && (best === null || d < best.d)) best = { p, d };
-+        if (distanceToPiece(item, p.x, p.z) < FURNITURE_ROOM + s.half && (best === null || d < best.d)) best = { p: nearestOn(s, item.x, item.z, s.ends), d };
-         return false;
-       });
-     }
-diff --git a/packages/sim/src/content/lublin/barriers.ts b/packages/sim/src/content/lublin/barriers.ts
-index 72b2564e6..28b9487dd 100644
---- a/packages/sim/src/content/lublin/barriers.ts
-+++ b/packages/sim/src/content/lublin/barriers.ts
-@@ -55,9 +55,14 @@ const retainedSides = (a: GroundPoint, b: GroundPoint, groundY: (x: number, z: n
-   };
- };
- 
-+/** The step a flight's cut leaves by a wall from which its top is level over the terrace (m), as by a retaining wall. */
-+const CUT_STEP = RETAINED_STEP;
-+
- /**
-  * The pieces of one polyline of a barrier: its segments split evenly into stretches of at most
-  * `BARRIER_PIECE` metres, each with the ground's height at its middle and its rise end to end.
-+ * `terrace` is the ground by the line before a flight of steps was cut into it (G-2278): a fence along the
-+ * terrace over the flight stands at that level on the cut's edge, and a wall is as high over it, its foot in the cut.
-  */
- export const barrierPieces = (
-   kind: BarrierKind,
-@@ -66,7 +71,10 @@ export const barrierPieces = (
-   groundY: (x: number, z: number) => number,
-   material: BarrierMaterial = "plain",
-   stepEdge: (x: number, z: number) => boolean = () => false,
-+  terrace: (x: number, z: number) => number = groundY,
- ): StreetPropItem[] => {
-+  const stands = (x: number, z: number) => Math.max(groundY(x, z), terrace(x, z));
-+  const bars = SEE_THROUGH_BARRIERS.has(kind) && !BARRIER_OPENINGS.has(kind);
-   const out: StreetPropItem[] = [];
-   for (let i = 0; i + 1 < line.length; i++) {
-     const a = line[i] as GroundPoint;
-@@ -82,7 +90,7 @@ export const barrierPieces = (
-       // Only a retaining wall on a breakline (T-351): elsewhere the terrain does not step under the wall
-       // and its sides' ground is the smeared slope's, or off the map (the curator's review of 25.11).
-       const sides = kind === "retaining-wall" && stepEdge((p.x + q.x) / 2, (p.z + q.z) / 2) ? retainedSides(a, b, groundY) : null;
--      const foot = sides ? (fx: number, fz: number) => sides(fx, fz).low : groundY;
-+      const foot = sides ? (fx: number, fz: number) => sides(fx, fz).low : bars ? stands : groundY;
-       const rise = foot(q.x, q.z) - foot(p.x, p.z);
-       // A retaining wall stands from its lower side's ground; where it holds a step, its top is a
-       // parapet over the upper side, else its height over the axis (T-351).
-@@ -101,7 +109,13 @@ export const barrierPieces = (
-         out.push({ prop: "barrier", x: round2(x), y: round2(low), z: round2(z), yaw: Math.atan2(b.x - a.x, b.z - a.z), variant });
-         continue;
-       }
--      const top = groundY(x, z) + height;
-+      if (!sides && !bars && !BARRIER_OPENINGS.has(kind) && [p, q, { x, z }].some((o) => stands(o.x, o.z) - groundY(o.x, o.z) > CUT_STEP)) {
-+        const low = Math.min(foot(p.x, p.z), foot(q.x, q.z), y);
-+        const tall = Math.ceil((Math.max(stands(p.x, p.z), stands(q.x, q.z), stands(x, z)) + height - round2(low)) * 10 - 1e-6) / 10;
-+        out.push({ prop: "barrier", x: round2(x), y: round2(low), z: round2(z), yaw: Math.atan2(b.x - a.x, b.z - a.z), variant: barrierVariant({ kind, length: len / n, height: tall, rise: 0, material }) });
-+        continue;
-+      }
-+      const top = (sides || BARRIER_OPENINGS.has(kind) ? groundY(x, z) : stands(x, z)) + height;
-       const variant = barrierVariant({ kind, length: len / n, height: top - y, rise, material });
-       out.push({ prop: "barrier", x: round2(x), y: round2(y), z: round2(z), yaw: Math.atan2(b.x - a.x, b.z - a.z), variant });
-     }
-diff --git a/packages/sim/src/content/lublin/step-bands.ts b/packages/sim/src/content/lublin/step-bands.ts
-index e11498a1a..dafd95b9d 100644
---- a/packages/sim/src/content/lublin/step-bands.ts
-+++ b/packages/sim/src/content/lublin/step-bands.ts
-@@ -1,5 +1,5 @@
- import { type GroundPoint, type TerrainGrid, breakCells, pointInRingEvenOdd, terrainHeightAt } from "@seki/core";
--import { type RunGround, runHeight } from "./step-landings";
-+import { type RunGround, STEEPEST, runHeight } from "./step-landings";
- 
- /**
-  * The ground under the map's flights of steps, level across each (G-2278). A flight's treads are
-@@ -30,10 +30,12 @@ const FLAT = 0.2;
- const SIDE = 0.55;
- /** From where past a flight's end it is (m): farther than off its side, for whoever comes up to it across a slope keeps walking (`MAX_WALK_SLOPE`). */
- const END = 1;
--/** How steeply the ground under a flight falls to a lower one beside it (rise over run): with the flight's own grade, less than a walker climbs (`MAX_WALK_SLOPE`). */
-+/** How steeply the ground under a flight falls to a lower one beside it, of another way (rise over run): with the flight's own grade, less than a walker climbs (`MAX_WALK_SLOPE`). */
- const FALL = 0.5;
- /** How far from a flight the ground under another may fall to it (m): over 1.2 m, the most two flights of 3 m differ by across a bend. */
- const MEET = 2.5;
-+/** Two runs whose ends lie this near meet at a bend of their way (m): the tables round to 0.1 m. */
-+const JOINT = 0.15;
- /** The most the ground is raised over the map's at an open end of a flight (m): the path along the foot of one fell off a ledge of 0.6 m at its lower side. */
- export const FILL = 0.05;
- /** How far past its ends a run's ground is known (m). */
-@@ -45,6 +47,19 @@ export const LEVEL = 0.005;
- 
- const lengthOf = (a: GroundPoint, b: GroundPoint): number => Math.hypot(b.x - a.x, b.z - a.z);
- 
-+/**
-+ * The heights `ys` at `at(i)` along a run eased where they climb between its landings' ends more steeply than `STEEPEST`, as the
-+ * map's ground does over a terrace's edge: there a walker stopped halfway up. A run steeper than that from end to end climbs evenly.
-+ */
-+const soften = (ys: (number | null)[], at: (i: number) => number, [t0, y0]: readonly [number, number | null], [t1, y1]: readonly [number, number | null]): void => {
-+  if (y0 === null || y1 === null) return;
-+  const most = Math.max(STEEPEST, Math.abs(y1 - y0) / (t1 - t0));
-+  const on = ys.flatMap((y, i) => (y !== null && at(i) > t0 && at(i) < t1 ? [{ i, t: at(i), y }] : []));
-+  // Within reach of both ends at that grade, then no higher than it lets the ground on either side be.
-+  const held = on.map(({ t, y }) => Math.min(y0 + most * (t - t0), y1 + most * (t1 - t), Math.max(y0 - most * (t - t0), y1 - most * (t1 - t), y)));
-+  for (const p of on) ys[p.i] = Math.min(...on.map((q, k) => held[k]! + most * Math.abs(p.t - q.t)));
-+};
-+
- /**
-  * The ground `height` on the run's axis at a band's stations, to the millimetre; past the map's edge (null) as high as at
-  * the last one on it. With `ground` it is level by the way's bends (`bendGround`), past them too, and climbs between them
-@@ -58,6 +73,8 @@ export const stationsOf = (a: GroundPoint, b: GroundPoint, height: (x: number, z
-     const t = -PAST + (i * (len + 2 * PAST)) / n;
-     return ground ? runHeight(ground, len, on, t) : on(t);
+ /** Terrain drawn with finer heights in some cells (G-849): `cell` m cells, 4 x 4 of them, two side by side in 2 x 2 parts. */
+@@ -147,7 +147,7 @@ describe("the paving laid over the terrain's cells with finer heights (G-849)",
+     const e = entriesOn([plain], []);
+     expect(e.terrains.fine()).toBeNull();
+     e.terrains.set(1, { grid: g, open: undefined, bounds: boundsOfGrid(g), mesh: null });
+-    expect(e.terrains.fine()!.at(1, 1)).toBe(2);
++    expect(e.terrains.fine()!.at(1, 1)).toHaveLength(4);
+     // Kept between two reads: a drape asks for it every piece of ground.
+     expect(e.terrains.fine()).toBe(e.terrains.fine());
+     e.terrains.delete(1);
+@@ -164,11 +164,11 @@ describe("the paving laid over the terrain's cells with finer heights (G-849)",
+     expect(at(2.5, 1)).toBeNull();
+     const wide = at(5, 4, -20)!;
+     // The cell in column 2 and row 1 of 5 m from x = -20: x -10 to -5, z 5 to 10.
+-    for (let i = -9; i <= 5; i++) for (let k = -2; k <= 6; k++) expect(wide.at(i, k), `${i},${k}`).toBe((i === -4 || i === -3) && (k === 2 || k === 3) ? 2 : undefined);
+-    expect(at(2.5, 3)!.at(2, 1)).toBe(3);
++    for (let i = -9; i <= 5; i++) for (let k = -2; k <= 6; k++) expect(wide.at(i, k) !== undefined, `${i},${k}`).toBe((i === -4 || i === -3) && (k === 2 || k === 3));
++    expect(at(2.5, 3)!.at(2, 1)).toHaveLength(9);
+     // A grid of 1.25 m, two cells a side in one of the drape's: its column 2 and row 1, x -7.5 to -6.25 and z 1.25 to 2.5, lie in the drape's (-3, 0).
+     const narrow = at(1.25, 2, -10)!;
+-    for (let i = -9; i <= 5; i++) for (let k = -2; k <= 6; k++) expect(narrow.at(i, k), `${i},${k}`).toBe(i === -3 && k === 0 ? 4 : undefined);
++    for (let i = -9; i <= 5; i++) for (let k = -2; k <= 6; k++) expect(narrow.at(i, k) !== undefined, `${i},${k}`).toBe(i === -3 && k === 0);
    });
-+  const [from, to] = ground ? [ground.level[0], len - ground.level[1]] : [0, len];
-+  if (to - from > 1e-6) soften(read, (i) => -PAST + (i * (len + 2 * PAST)) / n, [from, ground ? ground.ends[0] : on(0)], [to, ground ? ground.ends[1] : on(len)]);
-   const known = read.flatMap((y, i) => (y === null ? [] : [i]));
-   const [first, last] = [known[0] ?? 0, known[known.length - 1] ?? 0];
-   return read.map((_, i) => Math.round((read[Math.max(first, Math.min(last, i))] ?? 0) * 1000) / 1000);
-@@ -88,23 +105,72 @@ const offRing = (ring: readonly GroundPoint[], x: number, z: number): number =>
-   return d;
- };
  
-+/** A band with what each point asks of it: its length, how far across its rings lie and the runs that meet it at a bend, with how far along it that is. */
-+interface Laid {
-+  readonly s: StepBand;
-+  readonly len: number;
-+  readonly half: number;
-+}
-+const LAID = new WeakMap<StepBand, Laid>();
-+const laidOf = (s: StepBand): Laid => {
-+  let l = LAID.get(s);
-+  if (!l) {
-+    const len = lengthOf(s.a, s.b);
-+    l = { s, len, half: Math.max(...s.rings.flat().map((p) => Math.abs((p.z - s.a.z) * (s.b.x - s.a.x) - (p.x - s.a.x) * (s.b.z - s.a.z)) / len)) };
-+    LAID.set(s, l);
-+  }
-+  return l;
-+};
-+const alongOf = ({ s, len }: Laid, x: number, z: number): number => ((x - s.a.x) * (s.b.x - s.a.x) + (z - s.a.z) * (s.b.z - s.a.z)) / len;
+   it("covers the terrain everywhere on Podzamcze's chunk with the castle's stairs", () => {
+@@ -200,3 +200,28 @@ describe("the paving laid over the terrain's cells with finer heights (G-849)",
+     expect(through).toEqual([]);
+   });
+ });
 +
-+/** At which end of `p` and of `q` they meet at a bend (0 at `a`, 1 at `b`), or null: two flights of one way. */
-+const bendOf = (p: StepBand, q: StepBand): readonly [number, number] | null => {
-+  for (const [i, e] of [p.a, p.b].entries()) for (const [k, f] of [q.a, q.b].entries()) if (lengthOf(e, f) < JOINT) return [i, k];
-+  return null;
-+};
++describe("the squares a cell with finer heights is laid in (G-2278)", () => {
++  const heights = (parts: number, y: (i: number, j: number) => number) => Array.from({ length: (parts + 1) ** 2 }, (_, k) => y(k % (parts + 1), Math.floor(k / (parts + 1))));
 +
-+/**
-+ * How much higher or lower than their bend the flight `q` makes the ground at (x, z) under the flight `p` it meets there: by
-+ * the inner side of a bend both climb from it, and one's landing cut across the other's climb was a ledge of 0.5 m where a run
-+ * is too short to climb after a whole landing (`STEEPEST`). Each flight's climb counts from the bend on its own side, so the
-+ * ground goes on from one to the other with no step whichever way it is walked.
-+ */
-+const besideBend = (p: Laid, q: Laid, x: number, z: number): number => {
-+  const at = bendOf(p.s, q.s);
-+  if (!at) return 0;
-+  const t = alongOf(q, x, z);
-+  const [from, to] = at[1] === 0 ? [0, Math.max(0, Math.min(q.len, t))] : [q.len, Math.max(0, Math.min(q.len, t))];
-+  // Round a bend sharper than a right angle the next flight comes back along this one: only on it.
-+  const off = Math.abs((z - q.s.a.z) * (q.s.b.x - q.s.a.x) - (x - q.s.a.x) * (q.s.b.z - q.s.a.z)) / q.len;
-+  const [px, pz, qx, qz] = [p.s.b.x - p.s.a.x, p.s.b.z - p.s.a.z, q.s.b.x - q.s.a.x, q.s.b.z - q.s.a.z];
-+  const back = (px * qx + pz * qz) * (at[0] === at[1] ? -1 : 1) < 0;
-+  return back && off > q.half ? 0 : onAxis(q.s, q.len, to) - onAxis(q.s, q.len, from);
-+};
-+
- /**
-- * Height at (x, z) with the bands laid, from the height `h` there. Where two flights meet at a bend
-- * the lower ground of the two, so no tread of either lies under it, and the higher one's falls to it
-- * as a slope (`FALL`): a step between them stopped whoever walked by the side of the flight.
-+ * Height at (x, z) with the bands laid, from the height `h` there. Where two flights of different ways
-+ * lie by each other the lower ground of the two, so no tread of either lies under it, and the higher one's falls to it
-+ * as a slope (`FALL`): a step between them stopped whoever walked by the side of the flight. Two that meet at a bend
-+ * share the ground by it (`besideBend`).
-  */
- export const bandHeight = (x: number, z: number, h: number, bands: readonly StepBand[]): number => {
-+  const near = bands.flatMap((s) => {
-+    const d = Math.min(...s.rings.map((r) => offRing(r, x, z)));
-+    if (d >= MEET) return [];
-+    const l = laidOf(s);
-+    return [{ l, d, t: alongOf(l, x, z) }];
++  it("is one where the ground lies in two planes, within half a centimetre", () => {
++    expect(FLAT_WITHIN).toBe(0.005);
++    expect(fineSquares(heights(8, (i, j) => 0.1 * i - 0.2 * j), 8, 0, 0, 8)).toEqual([{ i: 0, j: 0, side: 8 }]);
++    const bump = (d: number) => fineSquares(heights(8, (i, j) => (i === 3 && j === 5 ? d : 0)), 8, 0, 0, 8);
++    expect(bump(0.0049)).toHaveLength(1);
++    expect(bump(-0.0049)).toHaveLength(1);
++    // Down to the four parts round the point, the rest as large as it is flat.
++    for (const d of [0.0051, -0.0051]) {
++      const s = bump(d);
++      expect(s.reduce((a, q) => a + q.side ** 2, 0)).toBe(64);
++      expect(s.length).toBeGreaterThan(4);
++      expect(s.length).toBeLessThan(25);
++      expect(s.filter((q) => q.side === 1 && Math.abs(q.i + 0.5 - 3) < 1 && Math.abs(q.j + 0.5 - 5) < 1)).toHaveLength(4);
++    }
 +  });
-   let [under, on] = [Infinity, false];
-   let [most, sum, sumY] = [0, 0, 0];
--  for (const s of bands) {
--    const d = Math.min(...s.rings.map((r) => offRing(r, x, z)));
--    if (d >= MEET) continue;
--    const len = lengthOf(s.a, s.b);
--    const t = ((x - s.a.x) * (s.b.x - s.a.x) + (z - s.a.z) * (s.b.z - s.a.z)) / len;
--    const y = Math.min(onAxis(s, len, t), h + fill(s, len, t));
-+  for (const { l, d, t } of near) {
-+    const { s, len } = l;
-+    // Past a bend its ground is the bend's, and what the next flight makes of it.
-+    const ends = bands.flatMap((q) => (q === s ? [] : [bendOf(s, q)?.[0]]));
-+    const held = Math.max(ends.includes(0) ? 0 : -Infinity, Math.min(ends.includes(1) ? len : Infinity, t));
-+    const y = Math.min(onAxis(s, len, held), h + fill(s, len, t)) + bands.reduce((more, q) => (q === s ? more : more + besideBend(l, laidOf(q), x, z)), 0);
-     if (d <= FLAT) on = true;
--    // Beside a flight, not past its ends: there the way's next one is, level with it at their bend (`bendGround`).
--    if (d <= FLAT || (t >= 0 && t <= len)) under = Math.min(under, y + FALL * Math.max(0, d - FLAT));
-+    // Beside a flight, not past its ends: there the way's next one is, on the same ground (`besideBend`).
-+    if (d <= FLAT || (t >= 0 && t <= len && !near.some((q) => q.d <= FLAT && q.l !== l && bendOf(s, q.l.s)))) under = Math.min(under, y + FALL * Math.max(0, d - FLAT));
-     if (d <= FLAT || d >= END) continue;
-     // Past an end the bank is `END` long, off a side `SIDE`, round a corner from the one to the other.
-     const past = Math.min(1, Math.max(0, -t, t - len) / d);
-diff --git a/packages/sim/src/content/lublin/step-landings.ts b/packages/sim/src/content/lublin/step-landings.ts
-index 005b9715d..ac284ce3c 100644
---- a/packages/sim/src/content/lublin/step-landings.ts
-+++ b/packages/sim/src/content/lublin/step-landings.ts
-@@ -23,6 +23,8 @@ export interface RunGround {
- export const STEEPEST = 0.55;
- /** The sharpest bend whose overlap is told (radians): past it two flights lie side by side and not end to end. */
- const SHARPEST = 2.2;
-+/** The least bend with an outer corner to fill (radians): at less the notch is under a hand wide. */
-+const STRAIGHT = 0.2;
- 
- const lengthOf = (r: StepRun): number => Math.hypot(r.b.x - r.a.x, r.b.z - r.a.z);
- 
-@@ -68,3 +70,24 @@ export const runHeight = ({ level: [p, q], ends }: RunGround, len: number, on: (
-   const moved = on(0) !== ends[0] || on(len) !== ends[1];
-   return moved ? ends[0] + (ends[1] - ends[0]) * share : on(share * len);
- };
 +
-+/** How far a landing's outer corner may stick out of its bend, over half the steps' width: at a right angle 1.41, past it the bank's. */
-+const CORNER = 1.6;
-+
-+/**
-+ * The outer corner of the landing where the run `q` goes off the end of `p` at a bend: from the bend to the ends of the two
-+ * runs' outer sides and the point their sides meet at. The steps are cut square there, and in the notch between them the ground
-+ * fell to the map's, 1 m deep: whoever took the bend wide stood in it. Null where the runs go on nearly straight.
-+ */
-+export const outerCorner = (p: StepRun, q: StepRun): GroundPoint[] | null => {
-+  const turn = 2 * Math.atan(overlap(p, q) / Math.max(p.half, q.half, 1e-6));
-+  if (turn < STRAIGHT) return null;
-+  const [lp, lq] = [lengthOf(p), lengthOf(q)];
-+  const [px, pz, qx, qz] = [(p.b.x - p.a.x) / lp, (p.b.z - p.a.z) / lp, (q.b.x - q.a.x) / lq, (q.b.z - q.a.z) / lq];
-+  const side = px * qz - pz * qx > 0 ? -1 : 1;
-+  const half = Math.min(p.half, q.half);
-+  const at = (x: number, z: number, d: number): GroundPoint => ({ x: Math.round((p.b.x + x * d) * 1000) / 1000, z: Math.round((p.b.z + z * d) * 1000) / 1000 });
-+  const [nx, nz] = [-(pz + qz) * side, (px + qx) * side];
-+  const n = Math.hypot(nx, nz) || 1;
-+  return [p.b, at(-pz * side, px * side, half), at(nx / n, nz / n, half * Math.min(CORNER, 1 / Math.cos(turn / 2))), at(-qz * side, qx * side, half)];
-+};
++  it("covers the cell once from the corner asked, in its parts where they are odd", () => {
++    expect(fineSquares(heights(16, (i, j) => (i * j) % 3), 16, 8, 8, 8)).toHaveLength(64);
++    expect(fineSquares(heights(3, (i) => i), 3, 0, 0, 3)).toHaveLength(9);
++  });
++});
 diff --git a/packages/sim/src/content/lublin/terrain-bake.generated.ts b/packages/sim/src/content/lublin/terrain-bake.generated.ts
-index 9b96e6a66..a89bfe7cc 100644
+index a89bfe7cc..4b5e46e58 100644
 --- a/packages/sim/src/content/lublin/terrain-bake.generated.ts
 +++ b/packages/sim/src/content/lublin/terrain-bake.generated.ts
-@@ -367,8 +367,8 @@ export const TERRAIN_BAKE: {
-       [[-4.364, 127.262, -7.296, 126.339], [-2.021, -1.984, -1.947, -1.91, -1.873, -1.835, -1.798, -1.761, -1.724, -1.687, -1.65], [[-4.4, 127.3, -4.8, 128.7, -7.7, 127.8, -7.3, 126.3], [-4.4, 127.3, -7.3, 126.3, -6.8, 124.9, -3.9, 125.8]], [true, true]],
-       [[4.629, 126.584, 7.345, 125.26], [-2.014, -1.977, -1.94, -1.903, -1.866, -1.829, -1.792, -1.755, -1.718, -1.7, -1.7], [[4.6, 126.6, 4, 125.2, 6.7, 123.9, 7.3, 125.3], [4.6, 126.6, 7.3, 125.3, 8, 126.6, 5.3, 127.9]], [true, true]],
-       [[-8.274, -10.258, -3.254, -0.067], [0.5, 0.5, 0.5, 0.497, 0.48, 0.464, 0.449, 0.435, 0.422, 0.411, 0.401, 0.392, 0.38, 0.351, 0.323, 0.286, 0.247, 0.208, 0.169, 0.129, 0.09, 0.069, 0.069, 0.069], [[-1.9, -0.7, -4.6, 0.5, -4.564, 0.582, -4.6, 0.6, -9.6, -9.6, -6.9, -10.9]], [true, false]],
--      [[-3.254, -0.067, -0.063, 7.354], [0.069, 0.069, 0.069, 0.046, 0, -0.045, -0.089, -0.132, -0.173, -0.214, -0.253, -0.291, -0.325, -0.359, -0.394, -0.43, -0.441, -0.441, -0.441], [[1.3, 6.8, -0.05, 7.35, -1.5, 7.6, -1.479, 7.717, -4.6, 0.5, -1.9, -0.7]], [false, false]],
--      [[-0.063, 7.354, 1.012, 12.872], [-0.441, -0.441, -0.441, -0.452, -0.488, -0.523, -0.558, -0.591, -0.588, -0.586, -0.584, -0.581, -0.579, -0.576, -0.574], [[1.4, 7.1, 2.5, 12.6, -0.5, 13.2, -1.5, 7.6]], [false, true]],
-+      [[-3.254, -0.067, -0.063, 7.354], [0.069, 0.069, 0.069, 0.046, 0, -0.045, -0.089, -0.132, -0.173, -0.214, -0.253, -0.291, -0.325, -0.359, -0.394, -0.43, -0.441, -0.441, -0.441], [[1.3, 6.8, -0.05, 7.35, -1.5, 7.6, -1.479, 7.717, -4.6, 0.5, -1.9, -0.7], [-0.063, 7.354, 1.279, 6.777, 1.341, 6.921, 1.371, 7.075]], [false, false]],
-+      [[-0.063, 7.354, 1.012, 12.872], [-0.441, -0.441, -0.441, -0.452, -0.488, -0.523, -0.558, -0.591, -0.588, -0.586, -0.584, -0.581, -0.579, -0.576, -0.574], [[1.4, 7.1, 2.5, 12.6, -0.5, 13.2, -1.5, 7.6], [-0.063, 7.354, 1.279, 6.777, 1.341, 6.921, 1.371, 7.075]], [false, true]],
-       [[19.522, 8.878, 19.187, -9.668], [-0.309, -0.304, -0.289, -0.275, -0.26, -0.245, -0.23, -0.215, -0.2, -0.179, -0.142, -0.105, -0.068, -0.031, 0.007, 0.044, 0.081, 0.118, 0.153, 0.189, 0.224, 0.26, 0.295, 0.33, 0.366, 0.4, 0.425, 0.45, 0.474, 0.499, 0.524, 0.548, 0.573, 0.597, 0.6, 0.6], [[20, 8.9, 18, 8.9, 17.7, -9.6, 20, -9.7], [20, 8.9, 20, -9.7, 20.7, -9.7, 21, 8.9]], [true, true]],
-       [[-207.791, 125.015, -199.81, 124.804], [-4.272, -4.248, -4.224, -4.199, -4.174, -4.149, -4.124, -4.098, -4.073, -4.048, -4.023, -3.998, -3.953, -3.905, -3.815, -3.715, -3.564, -3.398, -3.233], [[-200, 123.3, -199.8, 123.3, -199.8, 126.3, -200, 126.3], [-207.8, 123.5, -200, 123.3, -200, 126.3, -207.8, 126.5]], [false, false]],
-     ],
-@@ -387,8 +387,8 @@ export const TERRAIN_BAKE: {
+@@ -387,8 +387,6 @@ export const TERRAIN_BAKE: {
        [[461.483, -175.657, 462.419, -174.812], [-1.687, -1.647, -1.604, -1.56, -1.515, -1.477, -1.443, -1.414], [[461.8, -176, 462.5, -176.8, 463.4, -175.9, 462.8, -175.2], [461.1, -175.3, 461.8, -176, 462.8, -175.2, 462.1, -174.4], [460.5, -174.5, 461.1, -175.3, 462.1, -174.4, 461.4, -173.7]], [true, true]],
        [[465.505, -180.185, 466.538, -179.251], [-1.866, -1.838, -1.809, -1.778, -1.74, -1.702, -1.668, -1.637, -1.609], [[465.8, -180.6, 466.5, -181.3, 467.5, -180.4, 466.9, -179.6], [465.2, -179.8, 465.8, -180.6, 466.9, -179.6, 466.2, -178.9], [465.2, -179.8, 466.2, -178.9, 465.5, -178.1, 464.5, -179.1]], [true, true]],
        [[468.703, -183.668, 470.043, -185.125], [-1.74, -1.721, -1.7, -1.675, -1.647, -1.616, -1.606, -1.613, -1.619], [[468.7, -183.7, 467.6, -184.7, 468.9, -186.1, 470, -185.1], [468.7, -183.7, 470, -185.1, 471.1, -184.1, 469.8, -182.7]], [false, false]],
--      [[573.827, -71.002, 570.853, -69.244], [0.574, 0.545, 0.515, 0.417, 0.235, 0.052, -0.097, -0.097, -0.097, -0.097, -0.097, -0.097], [[574.6, -69.7, 571.6, -68, 571.193, -68.697, 571.2, -68.7, 571.6, -69, 572, -69.2, 572.5, -69.5, 572.129, -69.963, 573.8, -71], [573.8, -71, 572.129, -69.963, 572.1, -70, 571.7, -69.8, 570.9, -69.2, 570.1, -70.5, 573.1, -72.3]], [true, false]],
--      [[570.853, -69.244, 571.174, -68.721], [-0.097, -0.097, -0.097, -0.097, -0.097, -0.097, -0.097], [[571.7, -69.8, 572.1, -70, 572.5, -69.5, 572, -69.2], [571.3, -69.5, 571.7, -69.8, 572, -69.2, 571.6, -69], [570.9, -69.2, 571.3, -69.5, 571.6, -69, 571.2, -68.7], [570.4, -69, 570.9, -69.2, 571.2, -68.7, 570.7, -68.5], [570, -68.7, 570.4, -69, 570.7, -68.5, 570.3, -68.2], [570, -68.7, 570.3, -68.2, 569.9, -67.9, 569.6, -68.5]], [false, false]],
-+      [[573.827, -71.002, 570.853, -69.244], [0.574, 0.545, 0.515, 0.417, 0.235, 0.052, -0.097, -0.097, -0.097, -0.097, -0.097, -0.097], [[574.6, -69.7, 571.6, -68, 571.193, -68.697, 571.2, -68.7, 571.6, -69, 572, -69.2, 572.5, -69.5, 572.129, -69.963, 573.8, -71], [573.8, -71, 572.129, -69.963, 572.1, -70, 571.7, -69.8, 570.9, -69.2, 570.1, -70.5, 573.1, -72.3], [570.853, -69.244, 570.096, -70.524, 568.794, -69.755, 569.585, -68.466]], [true, false]],
-+      [[570.853, -69.244, 571.174, -68.721], [-0.097, -0.097, -0.097, -0.097, -0.097, -0.097, -0.097], [[571.7, -69.8, 572.1, -70, 572.5, -69.5, 572, -69.2], [571.3, -69.5, 571.7, -69.8, 572, -69.2, 571.6, -69], [570.9, -69.2, 571.3, -69.5, 571.6, -69, 571.2, -68.7], [570.4, -69, 570.9, -69.2, 571.2, -68.7, 570.7, -68.5], [570, -68.7, 570.4, -69, 570.7, -68.5, 570.3, -68.2], [570, -68.7, 570.3, -68.2, 569.9, -67.9, 569.6, -68.5], [570.853, -69.244, 570.096, -70.524, 568.794, -69.755, 569.585, -68.466]], [false, false]],
+-      [[573.827, -71.002, 570.853, -69.244], [0.574, 0.545, 0.515, 0.417, 0.235, 0.052, -0.097, -0.097, -0.097, -0.097, -0.097, -0.097], [[574.6, -69.7, 571.6, -68, 571.193, -68.697, 571.2, -68.7, 571.6, -69, 572, -69.2, 572.5, -69.5, 572.129, -69.963, 573.8, -71], [573.8, -71, 572.129, -69.963, 572.1, -70, 571.7, -69.8, 570.9, -69.2, 570.1, -70.5, 573.1, -72.3], [570.853, -69.244, 570.096, -70.524, 568.794, -69.755, 569.585, -68.466]], [true, false]],
+-      [[570.853, -69.244, 571.174, -68.721], [-0.097, -0.097, -0.097, -0.097, -0.097, -0.097, -0.097], [[571.7, -69.8, 572.1, -70, 572.5, -69.5, 572, -69.2], [571.3, -69.5, 571.7, -69.8, 572, -69.2, 571.6, -69], [570.9, -69.2, 571.3, -69.5, 571.6, -69, 571.2, -68.7], [570.4, -69, 570.9, -69.2, 571.2, -68.7, 570.7, -68.5], [570, -68.7, 570.4, -69, 570.7, -68.5, 570.3, -68.2], [570, -68.7, 570.3, -68.2, 569.9, -67.9, 569.6, -68.5], [570.853, -69.244, 570.096, -70.524, 568.794, -69.755, 569.585, -68.466]], [false, false]],
        [[584.468, -198.987, 589.928, -198.509], [-4.781, -4.827, -4.766, -4.661, -4.455, -4.194, -3.933, -3.672, -3.411, -3.15, -2.897, -2.656, -2.498, -2.486, -2.474], [[584.6, -200.5, 590.1, -200, 589.8, -197, 584.3, -197.5]], [true, true]],
        [[603.515, -184.591, 597.329, -185.281], [-1.18, -1.18, -1.18, -1.263, -1.352, -1.46, -1.57, -1.681, -1.791, -1.901, -2.012, -2.122, -2.233, -2.277, -2.295, -2.3], [[603.3, -183.1, 597.2, -183.8, 597.5, -186.8, 603.7, -186.1]], [false, true]],
      ],
-@@ -396,44 +396,45 @@ export const TERRAIN_BAKE: {
-       [[667.864, -203.437, 679.258, -191.923], [-9.36, -9.326, -9.302, -9.294, -9.299, -9.252, -9.14, -9.041, -8.916, -8.774, -8.633, -8.455, -8.276, -8.11, -7.962, -7.803, -7.631, -7.454, -7.278, -7.108, -6.966, -6.824, -6.69, -6.566, -6.441, -6.329, -6.224, -6.114, -6.01, -5.952, -5.952, -5.952], [[671.089, -202.291, 680.3, -193, 678.2, -190.9, 666.8, -202.4, 667.418, -203.018]], [true, false]],
-       [[679.258, -191.923, 694.766, -176.681], [-5.952, -5.952, -5.952, -5.894, -5.787, -5.699, -5.614, -5.534, -5.477, -5.407, -5.324, -5.226, -5.121, -5.017, -4.918, -4.812, -4.715, -4.617, -4.508, -4.417, -4.335, -4.24, -4.155, -4.055, -3.936, -3.828, -3.707, -3.576, -3.454, -3.313, -3.16, -3.065, -2.958, -2.878, -2.806, -2.71, -2.63, -2.621, -2.594, -2.564, -2.518], [[680.3, -193, 695.8, -177.8, 693.7, -175.6, 678.2, -190.9]], [false, true]],
-       [[756.328, -212.137, 761.991, -207.098], [-19.501, -19.507, -19.517, -19.535, -19.559, -19.592, -19.661, -19.743, -19.854, -19.995, -20.144, -20.296, -20.444, -20.585, -20.71, -20.807, -20.875, -20.907], [[760, -210.9, 760, -206.9, 756.795, -209.695, 758.808, -211.959], [760, -210.9, 763, -208.2, 761, -206, 760, -206.9]], [true, false]],
--      [[623.052, -228.803, 624.685, -226.99], [-6.103, -6.121, -6.191, -6.264, -6.333, -6.396, -6.462, -6.48, -6.48, -6.48], [[625.67, -228.145, 625.6, -228.2, 624.7, -227, 623.1, -228.8, 624.2, -229.8], [621.9, -227.8, 623.1, -228.8, 624.7, -227, 623.6, -226]], [true, false]],
--      [[624.685, -226.99, 625.998, -226.033], [-6.48, -6.48, -6.48, -6.492, -6.604, -6.71, -6.711, -6.711, -6.711], [[626.747, -227.317, 626.5, -227.4, 626.2, -226.5, 626.34, -226.453, 626.3, -226.4, 625, -227.4, 625.6, -228.2], [624.4, -226.6, 625, -227.4, 626.3, -226.4, 625.7, -225.6], [624.4, -226.6, 625.7, -225.6, 625.1, -224.8, 623.8, -225.8]], [false, false]],
--      [[625.998, -226.033, 627.499, -225.51], [-6.711, -6.711, -6.711, -6.711, -6.805, -6.89, -6.944, -6.981, -7.014], [[626.2, -226.5, 626.5, -227.4, 628, -226.9, 627.7, -226], [627.7, -226, 627.3, -225, 625.8, -225.6, 625.945, -225.927, 626.34, -226.453], [625.8, -225.6, 627.3, -225, 627, -224.1, 625.5, -224.6]], [false, true]],
--      [[753.675, -149.48, 754.289, -150.481], [-3.945, -3.945, -3.945, -3.945, -3.945, -3.945, -3.945, -3.945], [[753, -149.9, 752.4, -150.3, 753, -151.3, 753.7, -150.9], [753.7, -149.5, 753, -149.9, 753.7, -150.9, 754.3, -150.5], [754.3, -149.1, 753.7, -149.5, 754.3, -150.5, 754.9, -150.1], [755, -148.7, 754.3, -149.1, 754.9, -150.1, 755.6, -149.7]], [false, false]],
--      [[754.289, -150.481, 762.598, -145.452], [-3.945, -3.945, -3.945, -3.945, -3.945, -3.949, -4.271, -4.593, -4.914, -5.236, -5.558, -5.879, -6.201, -6.523, -6.844, -7.166, -7.473, -7.473, -7.473, -7.473, -7.473, -7.473], [[760, -148.8, 760, -145.3, 753.5, -149.2, 753.688, -149.506, 753.7, -149.5, 754.3, -149.1, 755, -148.7, 755.6, -149.7, 754.9, -150.1, 754.3, -150.5, 755.1, -151.8], [763.4, -146.7, 763.394, -146.691, 762.9, -147, 762, -147.5, 761.3, -146.2, 762.2, -145.7, 762.6, -145.45, 761.8, -144.2, 760, -145.3, 760, -148.8]], [false, false]],
--      [[762.598, -145.452, 763.31, -146.72], [-7.473, -7.473, -7.473, -7.473, -7.473, -7.473, -7.473, -7.473, -7.473], [[762.2, -145.7, 761.3, -146.2, 762, -147.5, 762.9, -147], [763, -145.2, 762.2, -145.7, 762.9, -147, 763.7, -146.5], [763, -145.2, 763.7, -146.5, 764.6, -146, 763.9, -144.7]], [false, false]],
-+      [[623.052, -228.803, 624.685, -226.99], [-6.103, -6.121, -6.191, -6.264, -6.333, -6.396, -6.462, -6.48, -6.48, -6.48], [[625.67, -228.145, 625.6, -228.2, 624.7, -227, 623.1, -228.8, 624.2, -229.8], [621.9, -227.8, 623.1, -228.8, 624.7, -227, 623.6, -226], [624.685, -226.99, 623.558, -225.975, 623.664, -225.857, 623.792, -225.764]], [true, false]],
-+      [[624.685, -226.99, 625.998, -226.033], [-6.48, -6.48, -6.48, -6.492, -6.604, -6.71, -6.711, -6.711, -6.711], [[626.747, -227.317, 626.5, -227.4, 626.2, -226.5, 626.34, -226.453, 626.3, -226.4, 625, -227.4, 625.6, -228.2], [624.4, -226.6, 625, -227.4, 626.3, -226.4, 625.7, -225.6], [624.4, -226.6, 625.7, -225.6, 625.1, -224.8, 623.8, -225.8], [624.685, -226.99, 623.558, -225.975, 623.664, -225.857, 623.792, -225.764], [625.998, -226.033, 625.128, -224.839, 625.305, -224.71, 625.512, -224.638]], [false, false]],
-+      [[625.998, -226.033, 627.499, -225.51], [-6.711, -6.711, -6.711, -6.711, -6.805, -6.89, -6.944, -6.981, -7.014], [[626.2, -226.5, 626.5, -227.4, 628, -226.9, 627.7, -226], [627.7, -226, 627.3, -225, 625.8, -225.6, 625.945, -225.927, 626.34, -226.453], [625.8, -225.6, 627.3, -225, 627, -224.1, 625.5, -224.6], [625.998, -226.033, 625.128, -224.839, 625.305, -224.71, 625.512, -224.638]], [false, true]],
-+      [[753.675, -149.48, 754.289, -150.481], [-3.945, -3.945, -3.945, -3.945, -3.945, -3.945, -3.945, -3.945], [[753, -149.9, 752.4, -150.3, 753, -151.3, 753.7, -150.9], [753.7, -149.5, 753, -149.9, 753.7, -150.9, 754.3, -150.5], [754.3, -149.1, 753.7, -149.5, 754.3, -150.5, 754.9, -150.1], [755, -148.7, 754.3, -149.1, 754.9, -150.1, 755.6, -149.7], [754.289, -150.481, 753.007, -151.268, 753.789, -152.542, 755.068, -151.768]], [false, false]],
-+      [[754.289, -150.481, 762.598, -145.452], [-3.945, -3.945, -3.945, -3.945, -3.945, -3.949, -4.271, -4.593, -4.914, -5.236, -5.558, -5.879, -6.201, -6.523, -6.844, -7.166, -7.473, -7.473, -7.473, -7.473, -7.473, -7.473], [[760, -148.8, 760, -145.3, 753.5, -149.2, 753.688, -149.506, 753.7, -149.5, 754.3, -149.1, 755, -148.7, 755.6, -149.7, 754.9, -150.1, 754.3, -150.5, 755.1, -151.8], [763.4, -146.7, 763.394, -146.691, 762.9, -147, 762, -147.5, 761.3, -146.2, 762.2, -145.7, 762.6, -145.45, 761.8, -144.2, 760, -145.3, 760, -148.8], [754.289, -150.481, 753.007, -151.268, 753.789, -152.542, 755.068, -151.768], [762.598, -145.452, 761.82, -144.166, 763.148, -143.361, 763.909, -144.716]], [false, false]],
-+      [[762.598, -145.452, 763.31, -146.72], [-7.473, -7.473, -7.473, -7.473, -7.473, -7.473, -7.473, -7.473, -7.473], [[762.2, -145.7, 761.3, -146.2, 762, -147.5, 762.9, -147], [763, -145.2, 762.2, -145.7, 762.9, -147, 763.7, -146.5], [763, -145.2, 763.7, -146.5, 764.6, -146, 763.9, -144.7], [762.598, -145.452, 761.82, -144.166, 763.148, -143.361, 763.909, -144.716], [763.31, -146.72, 762.002, -147.454, 762.686, -148.672, 763.949, -148.077]], [false, false]],
-+      [[763.31, -146.72, 768.931, -144.073], [-7.473, -7.473, -7.473, -7.473, -7.63, -7.968, -8.306, -8.644, -8.982, -9.319, -9.657, -9.995, -10.333, -10.645, -10.93, -11.202], [[769.6, -145.4, 768.3, -142.7, 763.951, -144.796, 764.6, -146, 763.7, -146.5, 763.394, -146.691, 763.4, -146.7, 763.304, -146.759, 763.9, -148.1], [763.31, -146.72, 762.002, -147.454, 762.686, -148.672, 763.949, -148.077]], [false, false]],
-     ],
-     "stare-miasto-0-1": [
-       [[589.963, 17.378, 587.617, 19.302], [-0.564, -0.534, -0.509, -0.486, -0.457, -0.434, -0.417, -0.405, -0.404, -0.423, -0.442], [[590, 17.4, 590.9, 18.5, 588.6, 20.5, 587.6, 19.3], [589, 16.2, 590, 17.4, 587.6, 19.3, 586.7, 18.1]], [false, false]],
-       [[557.935, 102.041, 566.558, 143.305], [-6.402, -6.446, -6.5, -6.566, -6.68, -6.804, -6.929, -7.054, -7.178, -7.301, -7.424, -7.547, -7.668, -7.789, -7.91, -8.033, -8.156, -8.28, -8.405, -8.527, -8.642, -8.761, -8.883, -9.01, -9.139, -9.262, -9.386, -9.511, -9.636, -9.758, -9.881, -10.003, -10.126, -10.243, -10.361, -10.483, -10.606, -10.731, -10.86, -10.984, -11.101, -11.221, -11.343, -11.468, -11.595, -11.721, -11.844, -11.968, -12.093, -12.215, -12.334, -12.454, -12.575, -12.695, -12.811, -12.932, -13.056, -13.186, -13.319, -13.441, -13.559, -13.678, -13.801, -13.926, -14.052, -14.182, -14.305, -14.428, -14.551, -14.674, -14.757, -14.825, -14.891, -14.956], [[568, 143, 565.1, 143.6, 556.789, 103.691, 558.1, 103.5, 559.725, 103.262]], [false, false]],
--      [[553.299, 99.482, 553.746, 102.631], [-5.748, -5.783, -5.82, -5.888, -6.035, -6.194, -6.21, -6.21, -6.21, -6.21, -6.21], [[553.3, 99.5, 554.8, 99.3, 555.2, 102.4, 553.7, 102.6], [553.3, 99.5, 553.7, 102.6, 552.3, 102.8, 551.8, 99.7]], [true, false]],
--      [[553.746, 102.631, 557.935, 102.041], [-6.21, -6.21, -6.21, -6.21, -6.21, -6.211, -6.349, -6.422, -6.473, -6.531, -6.52, -6.501, -6.475], [[558.1, 103.5, 554, 104.1, 553.748, 102.593, 555.2, 102.4, 555.009, 100.92, 557.7, 100.6]], [false, false]],
--      [[561.531, 98.325, 561.971, 101.463], [-5.328, -5.41, -5.456, -5.517, -5.605, -5.776, -5.79, -5.79, -5.79, -5.79, -5.79], [[561.5, 98.3, 563, 98.1, 563.5, 101.3, 562, 101.5], [561.5, 98.3, 562, 101.5, 560.5, 101.7, 560, 98.5]], [true, false]],
--      [[561.971, 101.463, 557.935, 102.041], [-5.79, -5.79, -5.79, -5.79, -5.79, -5.79, -6.051, -6.363, -6.48, -6.516, -6.532, -6.503, -6.468], [[560.5, 101.7, 562.006, 101.499, 562.2, 102.9, 558.1, 103.5, 557.7, 100.6, 560.269, 100.223]], [false, false]],
-+      [[553.299, 99.482, 553.746, 102.631], [-5.748, -5.783, -5.82, -5.888, -6.035, -6.194, -6.21, -6.21, -6.21, -6.21, -6.21], [[553.3, 99.5, 554.8, 99.3, 555.2, 102.4, 553.7, 102.6], [553.3, 99.5, 553.7, 102.6, 552.3, 102.8, 551.8, 99.7], [553.746, 102.631, 552.271, 102.84, 552.48, 104.314, 553.954, 104.107]], [true, false]],
-+      [[553.746, 102.631, 557.935, 102.041], [-6.21, -6.21, -6.21, -6.21, -6.21, -6.211, -6.349, -6.422, -6.473, -6.531, -6.52, -6.501, -6.475], [[558.1, 103.5, 554, 104.1, 553.748, 102.593, 555.2, 102.4, 555.009, 100.92, 557.7, 100.6], [553.746, 102.631, 552.271, 102.84, 552.48, 104.314, 553.954, 104.107]], [false, false]],
-+      [[561.531, 98.325, 561.971, 101.463], [-5.328, -5.41, -5.456, -5.517, -5.605, -5.776, -5.79, -5.79, -5.79, -5.79, -5.79], [[561.5, 98.3, 563, 98.1, 563.5, 101.3, 562, 101.5], [561.5, 98.3, 562, 101.5, 560.5, 101.7, 560, 98.5], [561.971, 101.463, 563.424, 101.259, 563.628, 102.708, 562.179, 102.916]], [true, false]],
-+      [[561.971, 101.463, 557.935, 102.041], [-5.79, -5.79, -5.79, -5.79, -5.79, -5.79, -6.051, -6.363, -6.48, -6.516, -6.532, -6.503, -6.468], [[560.5, 101.7, 562.006, 101.499, 562.2, 102.9, 558.1, 103.5, 557.7, 100.6, 560.269, 100.223], [561.971, 101.463, 563.424, 101.259, 563.628, 102.708, 562.179, 102.916]], [false, false]],
-     ],
-     "stare-miasto-1-1": [
--      [[718.275, 108.583, 716.634, 105.368], [-16.942, -16.83, -16.721, -16.613, -16.505, -16.373, -16.183, -16.017, -15.884, -15.858, -15.858, -15.858], [[718.3, 108.6, 716.9, 109.3, 715.3, 106, 716.6, 105.4], [718.3, 108.6, 716.6, 105.4, 718, 104.7, 719.6, 107.9]], [false, false]],
--      [[716.634, 105.368, 714.365, 96.746], [-15.858, -15.858, -15.858, -15.838, -15.724, -15.591, -15.46, -15.332, -15.21, -15.091, -14.963, -14.826, -14.682, -14.529, -14.389, -14.259, -14.124, -13.987, -13.933, -13.933, -13.933], [[718.042, 104.785, 718, 104.7, 716.746, 105.326, 715.2, 105.7, 712.9, 97.1, 715.8, 96.4]], [false, false]],
-+      [[718.275, 108.583, 716.634, 105.368], [-16.942, -16.83, -16.721, -16.613, -16.505, -16.373, -16.183, -16.017, -15.884, -15.858, -15.858, -15.858], [[718.3, 108.6, 716.9, 109.3, 715.3, 106, 716.6, 105.4], [718.3, 108.6, 716.6, 105.4, 718, 104.7, 719.6, 107.9], [716.634, 105.368, 715.292, 106.053, 715.218, 105.908, 715.177, 105.751]], [false, false]],
-+      [[716.634, 105.368, 714.365, 96.746], [-15.858, -15.858, -15.858, -15.838, -15.724, -15.591, -15.46, -15.332, -15.21, -15.091, -14.963, -14.826, -14.682, -14.529, -14.389, -14.259, -14.124, -13.987, -13.933, -13.933, -13.933], [[718.042, 104.785, 718, 104.7, 716.746, 105.326, 715.2, 105.7, 712.9, 97.1, 715.8, 96.4], [716.634, 105.368, 715.292, 106.053, 715.218, 105.908, 715.177, 105.751]], [false, false]],
+@@ -417,15 +415,10 @@ export const TERRAIN_BAKE: {
+       [[716.634, 105.368, 714.365, 96.746], [-15.858, -15.858, -15.858, -15.838, -15.724, -15.591, -15.46, -15.332, -15.21, -15.091, -14.963, -14.826, -14.682, -14.529, -14.389, -14.259, -14.124, -13.987, -13.933, -13.933, -13.933], [[718.042, 104.785, 718, 104.7, 716.746, 105.326, 715.2, 105.7, 712.9, 97.1, 715.8, 96.4], [716.634, 105.368, 715.292, 106.053, 715.218, 105.908, 715.177, 105.751]], [false, false]],
        [[714.365, 96.746, 710.169, 84.441], [-13.933, -13.933, -13.933, -13.866, -13.724, -13.577, -13.459, -13.358, -13.24, -13.104, -12.955, -12.791, -12.598, -12.456, -12.321, -12.182, -12.043, -11.904, -11.764, -11.658, -11.55, -11.426, -11.284, -11.129, -11.041, -11.041, -11.041], [[715.8, 96.3, 714.35, 96.75, 712.9, 97.1, 712.924, 97.192, 712.9, 97.2, 708.7, 84.9, 711.6, 84]], [false, false]],
        [[710.169, 84.441, 705.33, 68.376], [-11.041, -11.041, -11.041, -10.946, -10.772, -10.629, -10.498, -10.358, -10.22, -10.082, -9.948, -9.85, -9.738, -9.613, -9.475, -9.333, -9.171, -8.986, -8.825, -8.685, -8.545, -8.406, -8.267, -8.146, -8.036, -7.917, -7.79, -7.655, -7.514, -7.362, -7.294, -7.294, -7.294], [[711.6, 84, 708.7, 84.9, 703.9, 68.8, 703.91, 68.796, 704, 69, 705.722, 68.234, 706.8, 67.9]], [false, false]],
-       [[705.33, 68.376, 701.364, 59.298], [-7.294, -7.294, -7.294, -7.22, -7.034, -6.895, -6.755, -6.616, -6.478, -6.341, -6.205, -6.067, -5.928, -5.788, -5.646, -5.501, -5.361, -5.227, -5.14, -5.079, -5.02, -4.966], [[704, 69, 700, 59.9, 702.7, 58.7, 706.7, 67.8]], [false, false]],
+-      [[705.33, 68.376, 701.364, 59.298], [-7.294, -7.294, -7.294, -7.22, -7.034, -6.895, -6.755, -6.616, -6.478, -6.341, -6.205, -6.067, -5.928, -5.788, -5.646, -5.501, -5.361, -5.227, -5.14, -5.079, -5.02, -4.966], [[704, 69, 700, 59.9, 702.7, 58.7, 706.7, 67.8]], [false, false]],
        [[743.711, 14.296, 709.31, 41.509], [-16.86, -16.721, -16.588, -16.462, -16.341, -16.212, -16.068, -15.93, -15.799, -15.673, -15.553, -15.394, -15.225, -15.056, -14.887, -14.718, -14.557, -14.415, -14.301, -14.183, -14.06, -13.917, -13.777, -13.643, -13.518, -13.395, -13.243, -13.081, -12.919, -12.757, -12.595, -12.457, -12.315, -12.16, -11.993, -11.814, -11.64, -11.496, -11.351, -11.193, -11.024, -10.843, -10.664, -10.493, -10.336, -10.173, -10.007, -9.845, -9.683, -9.521, -9.343, -9.147, -8.954, -8.761, -8.569, -8.376, -8.183, -7.986, -7.783, -7.574, -7.359, -7.139, -6.969, -6.803, -6.627, -6.438, -6.237, -6.087, -5.941, -5.797, -5.644, -5.473, -5.388, -5.325, -5.262, -5.199], [[744.6, 15.5, 710.2, 42.7, 708.4, 40.3, 742.8, 13.1]], [true, false]],
-       [[703.277, 50.765, 695.932, 50.153], [-4.969, -4.927, -4.885, -4.844, -4.788, -4.692, -4.595, -4.498, -4.399, -4.298, -4.197, -4.097, -3.998, -3.923, -3.849, -3.775, -3.702, -3.676], [[703.2, 52.3, 695.8, 51.6, 696.1, 48.7, 703.4, 49.3]], [true, true]],
+-      [[703.277, 50.765, 695.932, 50.153], [-4.969, -4.927, -4.885, -4.844, -4.788, -4.692, -4.595, -4.498, -4.399, -4.298, -4.197, -4.097, -3.998, -3.923, -3.849, -3.775, -3.702, -3.676], [[703.2, 52.3, 695.8, 51.6, 696.1, 48.7, 703.4, 49.3]], [true, true]],
        [[730.801, 155.009, 734.243, 148.456], [-13.928, -13.822, -13.724, -13.683, -13.684, -13.684, -13.681, -13.676, -13.675, -13.664, -13.678, -13.721, -13.906, -14.214, -14.52, -14.614, -14.614, -14.614], [[732.8, 148, 734.009, 148.375, 735.6, 149.2, 732.1, 155.7, 729.5, 154.3, 732.806, 147.978]], [true, false]],
--      [[734.243, 148.456, 735.821, 143.238], [-14.614, -14.614, -14.614, -14.73, -15.055, -15.404, -15.757, -16.11, -16.463, -16.759, -17.067, -17.312, -17.312, -17.312, -17.312], [[735.82, 143.24, 736.5, 144.6, 737.114, 144.302, 735.7, 148.9, 732.8, 148, 734.4, 142.8]], [false, false]],
--      [[735.821, 143.238, 738.998, 141.736], [-17.312, -17.312, -17.312, -17.312, -17.411, -17.724, -18.058, -18.258, -18.436, -18.585, -18.709, -18.777], [[735.8, 143.2, 735.2, 141.9, 738.4, 140.4, 739, 141.7], [735.8, 143.2, 739, 141.7, 739.6, 143.1, 736.5, 144.6]], [false, true]],
-+      [[734.243, 148.456, 735.821, 143.238], [-14.614, -14.614, -14.614, -14.732, -15.064, -15.396, -15.728, -16.06, -16.392, -16.724, -17.056, -17.312, -17.312, -17.312, -17.312], [[735.82, 143.24, 736.5, 144.6, 737.114, 144.302, 735.7, 148.9, 732.8, 148, 734.4, 142.8], [735.821, 143.238, 734.409, 142.811, 734.599, 142.184, 735.191, 141.904]], [false, false]],
-+      [[735.821, 143.238, 738.998, 141.736], [-17.312, -17.312, -17.312, -17.312, -17.411, -17.732, -18.058, -18.258, -18.436, -18.585, -18.709, -18.777], [[735.8, 143.2, 735.2, 141.9, 738.4, 140.4, 739, 141.7], [735.8, 143.2, 739, 141.7, 739.6, 143.1, 736.5, 144.6], [735.821, 143.238, 734.409, 142.811, 734.599, 142.184, 735.191, 141.904]], [false, true]],
-       [[683.692, 21.783, 679.656, 21.616], [-2.432, -2.456, -2.477, -2.496, -2.514, -2.537, -2.567, -2.597, -2.627, -2.657, -2.695, -2.732, -2.769], [[683.6, 23.3, 679.6, 23.1, 679.7, 20.1, 683.8, 20.3]], [true, true]],
-       [[690.165, 32.241, 690.598, 28.314], [-3.499, -3.452, -3.406, -3.38, -3.357, -3.334, -3.311, -3.276, -3.23, -3.184, -3.138, -3.084, -2.992], [[688.7, 32.1, 689.1, 28.1, 692.1, 28.5, 691.7, 32.4]], [true, false]],
-       [[681.186, 63.069, 680.285, 61.056], [-3.833, -3.792, -3.754, -3.72, -3.7, -3.7, -3.7, -3.7, -3.703, -3.696], [[681.2, 63.1, 679.8, 63.7, 678.9, 61.7, 680.3, 61.1], [681.2, 63.1, 680.3, 61.1, 681.7, 60.4, 682.6, 62.5]], [false, true]],
--      [[734.097, 163.853, 729.51, 159.937], [-16.758, -16.758, -16.758, -16.758, -16.758, -16.735, -16.432, -16.134, -15.801, -15.444, -15.331, -15.331, -15.331, -15.331, -15.331, -15.331], [[730.7, 160, 729.5, 160, 730, 159.4], [730.7, 160, 730, 159.4, 730.5, 158.8, 731.9, 160], [733.995, 161.767, 733, 162.8, 734.1, 163.85, 733.1, 165, 729.918, 162.302, 730.8, 160.7, 729.6, 160, 731.9, 160]], [false, false]],
--      [[729.51, 159.937, 727.289, 164.031], [-15.331, -15.331, -15.331, -15.331, -15.331, -15.364, -15.756, -16.138, -16.511, -16.804, -17.035, -17.201, -17.331, -17.447], [[729.532, 159.961, 729.5, 160, 727.8, 160, 728.2, 159.2], [729.6, 160, 730.8, 160.7, 728.6, 164.7, 726, 163.3, 727.8, 160]], [false, true]],
-+      [[734.097, 163.853, 729.51, 159.937], [-16.758, -16.758, -16.758, -16.758, -16.758, -16.735, -16.432, -16.123, -15.791, -15.46, -15.331, -15.331, -15.331, -15.331, -15.331, -15.331], [[730.7, 160, 729.5, 160, 730, 159.4], [730.7, 160, 730, 159.4, 730.5, 158.8, 731.9, 160], [733.995, 161.767, 733, 162.8, 734.1, 163.85, 733.1, 165, 729.918, 162.302, 730.8, 160.7, 729.6, 160, 731.9, 160], [734.097, 163.853, 735.218, 164.88, 734.226, 165.962, 733.11, 165.009], [729.51, 159.937, 730.482, 158.798, 729.076, 157.597, 728.194, 159.223]], [false, false]],
-+      [[729.51, 159.937, 727.289, 164.031], [-15.331, -15.331, -15.331, -15.331, -15.331, -15.36, -15.684, -16.008, -16.332, -16.656, -16.98, -17.201, -17.331, -17.447], [[729.532, 159.961, 729.5, 160, 727.8, 160, 728.2, 159.2], [729.6, 160, 730.8, 160.7, 728.6, 164.7, 726, 163.3, 727.8, 160], [729.51, 159.937, 730.482, 158.798, 729.076, 157.597, 728.194, 159.223]], [false, true]],
+       [[734.243, 148.456, 735.821, 143.238], [-14.614, -14.614, -14.614, -14.732, -15.064, -15.396, -15.728, -16.06, -16.392, -16.724, -17.056, -17.312, -17.312, -17.312, -17.312], [[735.82, 143.24, 736.5, 144.6, 737.114, 144.302, 735.7, 148.9, 732.8, 148, 734.4, 142.8], [735.821, 143.238, 734.409, 142.811, 734.599, 142.184, 735.191, 141.904]], [false, false]],
+       [[735.821, 143.238, 738.998, 141.736], [-17.312, -17.312, -17.312, -17.312, -17.411, -17.732, -18.058, -18.258, -18.436, -18.585, -18.709, -18.777], [[735.8, 143.2, 735.2, 141.9, 738.4, 140.4, 739, 141.7], [735.8, 143.2, 739, 141.7, 739.6, 143.1, 736.5, 144.6], [735.821, 143.238, 734.409, 142.811, 734.599, 142.184, 735.191, 141.904]], [false, true]],
+-      [[683.692, 21.783, 679.656, 21.616], [-2.432, -2.456, -2.477, -2.496, -2.514, -2.537, -2.567, -2.597, -2.627, -2.657, -2.695, -2.732, -2.769], [[683.6, 23.3, 679.6, 23.1, 679.7, 20.1, 683.8, 20.3]], [true, true]],
+-      [[690.165, 32.241, 690.598, 28.314], [-3.499, -3.452, -3.406, -3.38, -3.357, -3.334, -3.311, -3.276, -3.23, -3.184, -3.138, -3.084, -2.992], [[688.7, 32.1, 689.1, 28.1, 692.1, 28.5, 691.7, 32.4]], [true, false]],
+-      [[681.186, 63.069, 680.285, 61.056], [-3.833, -3.792, -3.754, -3.72, -3.7, -3.7, -3.7, -3.7, -3.703, -3.696], [[681.2, 63.1, 679.8, 63.7, 678.9, 61.7, 680.3, 61.1], [681.2, 63.1, 680.3, 61.1, 681.7, 60.4, 682.6, 62.5]], [false, true]],
+       [[734.097, 163.853, 729.51, 159.937], [-16.758, -16.758, -16.758, -16.758, -16.758, -16.735, -16.432, -16.123, -15.791, -15.46, -15.331, -15.331, -15.331, -15.331, -15.331, -15.331], [[730.7, 160, 729.5, 160, 730, 159.4], [730.7, 160, 730, 159.4, 730.5, 158.8, 731.9, 160], [733.995, 161.767, 733, 162.8, 734.1, 163.85, 733.1, 165, 729.918, 162.302, 730.8, 160.7, 729.6, 160, 731.9, 160], [734.097, 163.853, 735.218, 164.88, 734.226, 165.962, 733.11, 165.009], [729.51, 159.937, 730.482, 158.798, 729.076, 157.597, 728.194, 159.223]], [false, false]],
+       [[729.51, 159.937, 727.289, 164.031], [-15.331, -15.331, -15.331, -15.331, -15.331, -15.36, -15.684, -16.008, -16.332, -16.656, -16.98, -17.201, -17.331, -17.447], [[729.532, 159.961, 729.5, 160, 727.8, 160, 728.2, 159.2], [729.6, 160, 730.8, 160.7, 728.6, 164.7, 726, 163.3, 727.8, 160], [729.51, 159.937, 730.482, 158.798, 729.076, 157.597, 728.194, 159.223]], [false, true]],
      ],
-     "podzamcze-0-0": [
-       [[513.745, 173.466, 518.123, 171.719], [-11.718, -11.751, -11.811, -11.887, -11.978, -12.091, -12.238, -12.391, -12.525, -12.656, -12.728, -12.775, -12.827, -12.886], [[513.2, 172.1, 517.6, 170.3, 518.7, 173.1, 514.3, 174.9]], [true, true]],
-     ],
-     "podzamcze-1-0": [
--      [[734.097, 163.853, 729.51, 159.937], [-16.758, -16.758, -16.758, -16.758, -16.758, -16.735, -16.432, -16.134, -15.801, -15.444, -15.331, -15.331, -15.331, -15.331, -15.331, -15.331], [[730.7, 160, 729.5, 160, 730, 159.4], [730.7, 160, 730, 159.4, 730.5, 158.8, 731.9, 160], [733.995, 161.767, 733, 162.8, 734.1, 163.85, 733.1, 165, 729.918, 162.302, 730.8, 160.7, 729.6, 160, 731.9, 160]], [false, false]],
--      [[729.51, 159.937, 727.289, 164.031], [-15.331, -15.331, -15.331, -15.331, -15.331, -15.364, -15.756, -16.138, -16.511, -16.804, -17.035, -17.201, -17.331, -17.447], [[729.532, 159.961, 729.5, 160, 727.8, 160, 728.2, 159.2], [729.6, 160, 730.8, 160.7, 728.6, 164.7, 726, 163.3, 727.8, 160]], [false, true]],
-+      [[734.097, 163.853, 729.51, 159.937], [-16.758, -16.758, -16.758, -16.758, -16.758, -16.735, -16.432, -16.123, -15.791, -15.46, -15.331, -15.331, -15.331, -15.331, -15.331, -15.331], [[730.7, 160, 729.5, 160, 730, 159.4], [730.7, 160, 730, 159.4, 730.5, 158.8, 731.9, 160], [733.995, 161.767, 733, 162.8, 734.1, 163.85, 733.1, 165, 729.918, 162.302, 730.8, 160.7, 729.6, 160, 731.9, 160], [734.097, 163.853, 735.218, 164.88, 734.226, 165.962, 733.11, 165.009], [729.51, 159.937, 730.482, 158.798, 729.076, 157.597, 728.194, 159.223]], [false, false]],
-+      [[729.51, 159.937, 727.289, 164.031], [-15.331, -15.331, -15.331, -15.331, -15.331, -15.36, -15.684, -16.008, -16.332, -16.656, -16.98, -17.201, -17.331, -17.447], [[729.532, 159.961, 729.5, 160, 727.8, 160, 728.2, 159.2], [729.6, 160, 730.8, 160.7, 728.6, 164.7, 726, 163.3, 727.8, 160], [729.51, 159.937, 730.482, 158.798, 729.076, 157.597, 728.194, 159.223]], [false, true]],
-       [[829.188, 239.461, 824.922, 240.051], [-7.473, -7.497, -7.564, -7.636, -7.709, -7.781, -7.889, -8.01, -8.13, -8.251, -8.346, -8.42, -8.492], [[829.4, 241.1, 829.9, 244.4, 825.6, 245, 825.1, 241.7], [829, 237.8, 829.4, 241.1, 825.1, 241.7, 824.7, 238.4], [829, 237.8, 824.7, 238.4, 824.2, 235.1, 828.5, 234.5]], [true, true]],
-       [[727.331, 320.275, 727.485, 321.288], [-20.377, -20.385, -20.391, -20.414, -20.441, -20.467, -20.494, -20.518], [[728.1, 320.2, 728.8, 320.1, 729, 321.1, 728.2, 321.2], [727.3, 320.3, 728.1, 320.2, 728.2, 321.2, 727.5, 321.3], [726.6, 320.4, 727.3, 320.3, 727.5, 321.3, 726.7, 321.4], [726.6, 320.4, 726.7, 321.4, 726, 321.5, 725.8, 320.5]], [true, true]],
-       [[905.552, 301.663, 905.35, 299.082], [-20.753, -20.703, -20.613, -20.518, -20.423, -20.327, -20.141, -19.943, -19.745, -19.546], [[905.6, 301.7, 904.1, 301.8, 903.9, 299.2, 905.3, 299.1], [905.6, 301.7, 905.3, 299.1, 906.8, 299, 907, 301.5]], [false, true]],
-@@ -441,9 +442,9 @@ export const TERRAIN_BAKE: {
-       [[831.52, 310.129, 831.303, 307.481], [-20.473, -20.412, -20.352, -20.288, -20.188, -20.088, -19.987, -19.885, -19.689, -19.45, -19.21], [[831.5, 310.1, 830, 310.3, 829.8, 307.6, 831.3, 307.5], [831.5, 310.1, 831.3, 307.5, 832.8, 307.4, 833, 310]], [false, true]],
-       [[759.526, 219.858, 768.861, 211.303], [-19.198, -19.164, -19.13, -19.097, -19.052, -18.99, -18.923, -18.85, -18.772, -18.687, -18.597, -18.501, -18.399, -18.291, -18.178, -18.072, -17.986, -17.9, -17.814, -17.728, -17.642, -17.541, -17.433, -17.336, -17.25, -17.177, -17.115], [[758.5, 218.8, 767.8, 210.2, 769.9, 212.4, 760.5, 221]], [true, true]],
-       [[755.819, 305.423, 767.388, 304.477], [-19.87, -19.825, -19.689, -19.541, -19.394, -19.246, -19.099, -18.951, -18.803, -18.656, -18.477, -18.281, -18.087, -17.893, -17.698, -17.502, -17.304, -17.106, -16.929, -16.786, -16.643, -16.501, -16.393, -16.369, -16.345], [[755.7, 303.9, 767.3, 303, 767.5, 306, 755.9, 306.9]], [true, true]],
--      [[886.938, 221.894, 885.513, 220.593], [-7.316, -7.3, -7.283, -7.265, -7.246, -7.228, -7.224, -7.224, -7.224], [[886.9, 221.9, 885.9, 223, 884.5, 221.7, 885.5, 220.6], [886.9, 221.9, 885.5, 220.6, 886.5, 219.5, 887.9, 220.8]], [true, false]],
--      [[885.513, 220.593, 884.536, 218.979], [-7.224, -7.224, -7.224, -7.184, -7.159, -7.159, -7.159, -7.159, -7.159], [[885.5, 220.6, 884.2, 221.4, 883.3, 219.8, 884.5, 219], [885.3, 220.2, 886.572, 219.436, 886.768, 219.748, 886.5, 219.5, 885.5, 220.6, 884.5, 219, 884.536, 218.977]], [false, false]],
--      [[884.536, 218.979, 886.016, 218.045], [-7.159, -7.159, -7.159, -7.159, -7.159, -7.159, -7.115, -7.102, -7.09], [[884.3, 218.6, 883.7, 217.7, 885.2, 216.8, 885.7, 217.6], [884.8, 219.4, 884.3, 218.6, 885.7, 217.6, 886.3, 218.5], [884.8, 219.4, 886.3, 218.5, 886.8, 219.3, 885.3, 220.2]], [false, true]],
-+      [[886.938, 221.894, 885.513, 220.593], [-7.316, -7.3, -7.283, -7.265, -7.246, -7.228, -7.224, -7.224, -7.224], [[886.9, 221.9, 885.9, 223, 884.5, 221.7, 885.5, 220.6], [886.9, 221.9, 885.5, 220.6, 886.5, 219.5, 887.9, 220.8], [885.513, 220.593, 884.52, 221.681, 884.363, 221.537, 884.253, 221.356]], [true, false]],
-+      [[885.513, 220.593, 884.536, 218.979], [-7.224, -7.224, -7.224, -7.184, -7.159, -7.159, -7.159, -7.159, -7.159], [[885.5, 220.6, 884.2, 221.4, 883.3, 219.8, 884.5, 219], [885.3, 220.2, 886.572, 219.436, 886.768, 219.748, 886.5, 219.5, 885.5, 220.6, 884.5, 219, 884.536, 218.977], [885.513, 220.593, 884.52, 221.681, 884.363, 221.537, 884.253, 221.356], [884.536, 218.979, 883.27, 219.745, 882.518, 218.503, 883.746, 217.728]], [false, false]],
-+      [[884.536, 218.979, 886.016, 218.045], [-7.159, -7.159, -7.159, -7.159, -7.159, -7.159, -7.115, -7.102, -7.09], [[884.3, 218.6, 883.7, 217.7, 885.2, 216.8, 885.7, 217.6], [884.8, 219.4, 884.3, 218.6, 885.7, 217.6, 886.3, 218.5], [884.8, 219.4, 886.3, 218.5, 886.8, 219.3, 885.3, 220.2], [884.536, 218.979, 883.27, 219.745, 882.518, 218.503, 883.746, 217.728]], [false, true]],
-       [[800.03, 268.075, 794.242, 282.182], [-11.629, -11.65, -11.69, -11.762, -11.847, -11.923, -11.992, -12.07, -12.148, -12.227, -12.305, -12.383, -12.461, -12.539, -12.618, -12.695, -12.774, -12.852, -12.93, -13.008, -13.098, -13.194, -13.294, -13.398, -13.497, -13.572, -13.648, -13.727, -13.765, -13.765, -13.765], [[801.4, 268.6, 795.6, 282.8, 792.933, 281.516, 798.6, 267.5]], [true, false]],
-       [[794.242, 282.182, 790.492, 289.914], [-13.765, -13.765, -13.765, -13.809, -13.927, -14.044, -14.156, -14.263, -14.365, -14.463, -14.556, -14.644, -14.727, -14.834, -14.944, -15.054, -15.164, -15.211, -15.211, -15.211], [[795.6, 282.8, 791.8, 290.6, 791.053, 290.24, 789.2, 289.1, 789.185, 289.124, 792.9, 281.5]], [false, false]],
-       [[790.492, 289.914, 788.865, 292.595], [-15.211, -15.211, -15.211, -15.262, -15.379, -15.489, -15.594, -15.693, -15.779, -15.85, -15.911], [[790.5, 289.9, 791.8, 290.7, 790.1, 293.4, 788.9, 292.6], [790.5, 289.9, 788.9, 292.6, 787.6, 291.8, 789.2, 289.1]], [false, false]],
-@@ -452,12 +453,12 @@ export const TERRAIN_BAKE: {
-       [[1107.709, 219.068, 1096.733, 176.692], [-23.495, -23.5, -23.5, -23.5, -23.502, -23.508, -23.511, -23.511, -23.507, -23.501, -23.508, -23.52, -23.536, -23.554, -23.559, -23.553, -23.542, -23.524, -23.525, -23.543, -23.563, -23.587, -23.609, -23.628, -23.643, -23.656, -23.664, -23.669, -23.677, -23.688, -23.699, -23.692, -23.688, -23.687, -23.689, -23.672, -23.651, -23.627, -23.603, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.601, -23.625, -23.649, -23.673, -23.697, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7], [[1106.3, 219.4, 1095.3, 177.1, 1098.2, 176.3, 1109.2, 218.7]], [false, false]],
-       [[1102.849, 220.07, 1093.046, 177.36], [-23.583, -23.592, -23.598, -23.6, -23.6, -23.601, -23.606, -23.612, -23.617, -23.623, -23.628, -23.634, -23.64, -23.645, -23.651, -23.654, -23.645, -23.632, -23.617, -23.6, -23.6, -23.6, -23.6, -23.601, -23.607, -23.612, -23.618, -23.623, -23.643, -23.664, -23.681, -23.696, -23.7, -23.7, -23.7, -23.7, -23.696, -23.692, -23.69, -23.692, -23.684, -23.664, -23.643, -23.626, -23.618, -23.624, -23.63, -23.635, -23.638, -23.632, -23.623, -23.612, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.6, -23.602, -23.608, -23.613, -23.619, -23.625, -23.63, -23.649, -23.668, -23.684, -23.697, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7], [[1101.4, 220.4, 1091.6, 177.7, 1094.5, 177, 1104.3, 219.7]], [true, true]],
-       [[1090.805, 167.48, 1081.49, 127.095], [-23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.703, -23.705, -23.704, -23.701, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.7, -23.704, -23.709, -23.714, -23.714, -23.712, -23.707, -23.7, -23.7, -23.7, -23.7], [[1089.3, 167.8, 1087.5, 160, 1090.6, 160, 1092.3, 167.1], [1087.5, 160, 1080, 127.4, 1083, 126.8, 1090.6, 160]], [true, true]],
--      [[944.604, 223.474, 946.706, 223.552], [-6.755, -6.773, -6.792, -6.818, -6.922, -6.991, -6.991, -6.991, -6.991, -6.991], [[944.6, 223.5, 944.7, 222, 946.8, 222.1, 946.7, 223.6], [944.6, 223.5, 946.7, 223.6, 946.6, 225.1, 944.5, 225]], [false, false]],
--      [[946.706, 223.552, 949.575, 230.071], [-6.991, -6.991, -6.991, -6.991, -6.991, -7.097, -7.224, -7.4, -7.614, -7.834, -8.059, -8.285, -8.5, -8.703, -8.895, -9.02, -9.104, -9.176], [[950.9, 229.5, 948.2, 230.7, 945.682, 225.056, 946.6, 225.1, 946.703, 223.548, 948.1, 222.9]], [false, true]],
-+      [[944.604, 223.474, 946.706, 223.552], [-6.755, -6.773, -6.792, -6.818, -6.922, -6.991, -6.991, -6.991, -6.991, -6.991], [[944.6, 223.5, 944.7, 222, 946.8, 222.1, 946.7, 223.6], [944.6, 223.5, 946.7, 223.6, 946.6, 225.1, 944.5, 225], [946.706, 223.552, 946.761, 222.076, 947.685, 222.111, 948.057, 222.957]], [false, false]],
-+      [[946.706, 223.552, 949.575, 230.071], [-6.991, -6.991, -6.991, -6.991, -6.991, -7.097, -7.224, -7.4, -7.614, -7.834, -8.059, -8.285, -8.5, -8.703, -8.895, -9.02, -9.104, -9.176], [[950.9, 229.5, 948.2, 230.7, 945.682, 225.056, 946.6, 225.1, 946.703, 223.548, 948.1, 222.9], [946.706, 223.552, 946.761, 222.076, 947.685, 222.111, 948.057, 222.957]], [false, true]],
-     ],
-     "podzamcze-0-1": [
--      [[526.865, 437.391, 530.684, 436.423], [-17.382, -17.38, -17.378, -17.377, -17.376, -17.377, -17.38, -17.476, -17.476, -17.476, -17.476, -17.476, -17.476], [[529.2, 436.7, 530.686, 436.402, 531.1, 437.9, 527.2, 438.8, 526.5, 435.9, 528.983, 435.311]], [true, false]],
--      [[530.684, 436.423, 530.132, 433.219], [-17.476, -17.476, -17.476, -17.476, -17.476, -17.476, -17.625, -17.804, -17.99, -18.128, -18.241, -18.357], [[530.7, 436.4, 529.2, 436.7, 528.7, 433.5, 530.1, 433.2], [530.7, 436.4, 530.1, 433.2, 531.6, 433, 532.2, 436.2]], [false, true]],
-+      [[526.865, 437.391, 530.684, 436.423], [-17.382, -17.38, -17.378, -17.377, -17.376, -17.377, -17.38, -17.476, -17.476, -17.476, -17.476, -17.476, -17.476], [[529.2, 436.7, 530.686, 436.402, 531.1, 437.9, 527.2, 438.8, 526.5, 435.9, 528.983, 435.311], [530.684, 436.423, 531.055, 437.886, 532.409, 437.543, 532.172, 436.167]], [true, false]],
-+      [[530.684, 436.423, 530.132, 433.219], [-17.476, -17.476, -17.476, -17.476, -17.476, -17.476, -17.625, -17.804, -17.99, -18.128, -18.241, -18.357], [[530.7, 436.4, 529.2, 436.7, 528.7, 433.5, 530.1, 433.2], [530.7, 436.4, 530.1, 433.2, 531.6, 433, 532.2, 436.2], [530.684, 436.423, 531.055, 437.886, 532.409, 437.543, 532.172, 436.167]], [false, true]],
-     ],
-     "podzamcze-1-1": [
-       [[801.44, 490.248, 796.281, 492.406], [-20.025, -20.008, -19.992, -19.976, -19.956, -19.931, -19.86, -19.776, -19.679, -19.569, -19.463, -19.37, -19.281, -19.215, -19.161], [[802, 491.6, 796.9, 493.8, 795.7, 491, 800.9, 488.9]], [true, false]],
-@@ -476,11 +477,11 @@ export const TERRAIN_BAKE: {
-       [[869.056, 761.538, 850.895, 762.117], [-7.322, -7.3, -7.3, -7.3, -7.3, -7.302, -7.327, -7.352, -7.377, -7.403, -7.445, -7.487, -7.529, -7.571, -7.597, -7.623, -7.648, -7.675, -7.719, -7.763, -7.808, -7.854, -7.899, -7.945, -7.992, -8.039, -8.086, -8.133, -8.182, -8.23, -8.279, -8.328, -8.378, -8.428, -8.457], [[869.1, 763, 850.9, 763.6, 850.8, 760.6, 869, 760]], [true, true]],
-       [[835.73, 762.84, 838.286, 762.751], [-9.48, -9.359, -9.256, -9.159, -9.061, -8.963, -8.911, -8.879, -8.848, -8.818], [[835.7, 762.8, 835.7, 761.3, 838.2, 761.3, 838.3, 762.8], [835.7, 762.8, 838.3, 762.8, 838.3, 764.2, 835.8, 764.3]], [false, true]],
-       [[821.996, 749.3, 815.705, 748.499], [-10.454, -10.514, -10.584, -10.664, -10.744, -10.825, -10.902, -10.971, -11.04, -11.106, -11.175, -11.249, -11.32, -11.388, -11.46, -11.548], [[821.8, 750.8, 815.5, 750, 815.9, 747, 822.2, 747.8]], [false, false]],
--      [[853.004, 602.435, 854.603, 606.652], [-8.14, -8.131, -8.124, -8.159, -8.27, -8.358, -8.473, -8.716, -8.884, -8.884, -8.884, -8.884, -8.884, -8.884], [[854.4, 601.9, 856, 606.1, 853.2, 607.2, 851.6, 603]], [true, false]],
--      [[854.603, 606.652, 859.672, 604.76], [-8.884, -8.884, -8.884, -8.884, -8.884, -8.884, -9.142, -9.408, -9.688, -9.949, -10.133, -10.338, -10.517, -10.544, -10.561], [[860.2, 606.2, 855.1, 608.1, 854.6, 606.65, 856, 606.1, 855.469, 604.707, 859.1, 603.4]], [false, true]],
-+      [[853.004, 602.435, 854.603, 606.652], [-8.14, -8.131, -8.124, -8.159, -8.27, -8.358, -8.473, -8.716, -8.884, -8.884, -8.884, -8.884, -8.884, -8.884], [[854.4, 601.9, 856, 606.1, 853.2, 607.2, 851.6, 603], [854.603, 606.652, 853.199, 607.185, 853.728, 608.582, 855.128, 608.059]], [true, false]],
-+      [[854.603, 606.652, 859.672, 604.76], [-8.884, -8.884, -8.884, -8.884, -8.884, -8.884, -9.142, -9.408, -9.688, -9.949, -10.133, -10.338, -10.517, -10.544, -10.561], [[860.2, 606.2, 855.1, 608.1, 854.6, 606.65, 856, 606.1, 855.469, 604.707, 859.1, 603.4], [854.603, 606.652, 853.199, 607.185, 853.728, 608.582, 855.128, 608.059]], [false, true]],
-       [[872.003, 660.81, 868.63, 661.355], [-7.217, -7.19, -7.158, -7.117, -7.077, -7.038, -7.002, -7, -7, -7, -7, -7.014], [[872, 660.8, 872.2, 662.3, 868.9, 662.8, 868.6, 661.4], [872, 660.8, 868.6, 661.4, 868.4, 659.9, 871.8, 659.3]], [true, true]],
-       [[882.979, 597.685, 889.465, 625.609], [-3.69, -3.727, -3.761, -3.798, -3.835, -3.872, -3.91, -3.973, -4.048, -4.125, -4.205, -4.283, -4.363, -4.448, -4.539, -4.635, -4.736, -4.834, -4.897, -4.96, -5.023, -5.086, -5.15, -5.214, -5.288, -5.363, -5.442, -5.525, -5.624, -5.729, -5.839, -5.955, -6.056, -6.159, -6.265, -6.358, -6.413, -6.473, -6.54, -6.616, -6.683, -6.751, -6.827, -6.911, -6.983, -7.044, -7.111, -7.183, -7.235, -7.253, -7.272, -7.291], [[890.742, 624.619, 887.926, 625.585, 881.5, 598, 884.4, 597.3]], [false, true]],
--      [[863.275, 603.314, 882.057, 595.159], [-10.587, -10.607, -10.578, -10.538, -10.489, -10.431, -10.265, -9.998, -9.722, -9.437, -9.13, -8.729, -8.351, -7.996, -7.663, -7.339, -7.012, -6.605, -6.22, -5.858, -5.518, -5.2, -4.904, -4.631, -4.46, -4.301, -4.143, -3.959, -3.851, -3.809, -3.766, -3.724, -3.683, -3.663, -3.644, -3.624, -3.604, -3.578, -3.545], [[882.7, 596.5, 865.975, 603.794, 864.916, 600.944, 881.5, 593.8]], [true, true]],
-+      [[863.275, 603.314, 882.057, 595.159], [-10.587, -10.607, -10.578, -10.538, -10.489, -10.431, -10.265, -9.998, -9.722, -9.437, -9.13, -8.79, -8.45, -8.11, -7.77, -7.431, -7.091, -6.751, -6.411, -6.072, -5.732, -5.392, -5.052, -4.712, -4.46, -4.301, -4.143, -3.959, -3.851, -3.809, -3.766, -3.724, -3.683, -3.663, -3.644, -3.624, -3.604, -3.578, -3.545], [[882.7, 596.5, 865.975, 603.794, 864.916, 600.944, 881.5, 593.8]], [true, true]],
-       [[783.461, 664.236, 782.784, 660.22], [-9.935, -9.955, -9.921, -9.864, -9.798, -9.723, -9.649, -9.579, -9.5, -9.412, -9.332, -9.337, -9.341], [[782, 664.5, 781.3, 660.5, 784.3, 660, 784.9, 664]], [false, false]],
-       [[780.815, 653.222, 778.008, 647.248], [-9.498, -9.473, -9.43, -9.369, -9.29, -9.192, -9.106, -9.059, -8.989, -8.95, -8.923, -8.864, -8.775, -8.655, -8.613, -8.566, -8.551], [[779.5, 653.9, 776.7, 647.9, 779.4, 646.6, 782.2, 652.6]], [false, false]],
-       [[784.187, 654.991, 788.028, 653.222], [-9.157, -9.035, -8.918, -8.795, -8.668, -8.61, -8.556, -8.506, -8.461, -8.424, -8.392, -8.36, -8.328], [[783.6, 653.6, 787.4, 651.9, 788.7, 654.6, 784.8, 656.4]], [false, false]],
-@@ -496,8 +497,8 @@ export const TERRAIN_BAKE: {
-       [[2679.477, 230.639, 2675.357, 236.702], [-20.77, -20.797, -20.955, -21.131, -21.296, -21.448, -21.588, -21.715, -21.83, -21.933, -22.024, -22.102, -22.155, -22.212, -22.276, -22.346, -22.434, -22.538], [[2680.7, 231.5, 2676.6, 237.5, 2674.1, 235.9, 2678.2, 229.8]], [false, true]],
-     ],
-     "czechowka-0-0": [
--      [[144.134, 186.004, 145.775, 183.746], [-4.039, -3.979, -3.924, -3.87, -3.817, -3.739, -3.646, -3.599, -3.599, -3.599, -3.599], [[144.1, 186, 142.9, 185.1, 144.6, 182.9, 145.8, 183.7], [144.1, 186, 145.8, 183.7, 147, 184.6, 145.3, 186.9]], [true, false]],
--      [[145.775, 183.746, 145.796, 178.806], [-3.599, -3.599, -3.599, -3.599, -3.531, -3.439, -3.332, -3.224, -3.116, -3.012, -2.922, -2.836, -2.755, -2.672], [[147.3, 183.8, 145.869, 183.752, 145.8, 183.7, 144.6, 182.9, 144.3, 183.288, 144.3, 178.8, 147.3, 178.8]], [false, false]],
-+      [[144.134, 186.004, 145.775, 183.746], [-4.039, -3.979, -3.924, -3.87, -3.817, -3.739, -3.646, -3.599, -3.599, -3.599, -3.599], [[144.1, 186, 142.9, 185.1, 144.6, 182.9, 145.8, 183.7], [144.1, 186, 145.8, 183.7, 147, 184.6, 145.3, 186.9], [145.775, 183.746, 146.983, 184.624, 147.266, 184.234, 147.268, 183.752]], [true, false]],
-+      [[145.775, 183.746, 145.796, 178.806], [-3.599, -3.599, -3.599, -3.599, -3.531, -3.439, -3.332, -3.224, -3.116, -3.012, -2.922, -2.836, -2.755, -2.672], [[147.3, 183.8, 145.869, 183.752, 145.8, 183.7, 144.6, 182.9, 144.3, 183.288, 144.3, 178.8, 147.3, 178.8], [145.775, 183.746, 146.983, 184.624, 147.266, 184.234, 147.268, 183.752]], [false, false]],
-       [[242.36, 263.781, 240.412, 265.038], [-3.619, -3.632, -3.644, -3.657, -3.67, -3.683, -3.696, -3.708, -3.721, -3.734], [[242.4, 263.8, 243.2, 265, 241.2, 266.3, 240.4, 265], [242.4, 263.8, 240.4, 265, 239.6, 263.8, 241.5, 262.5]], [true, true]],
-       [[195.46, 309.028, 200.11, 306.179], [-7.557, -7.494, -7.397, -7.241, -7.091, -6.945, -6.805, -6.648, -6.454, -6.247, -6.034, -5.816, -5.644, -5.494, -5.344], [[194.7, 307.7, 199.3, 304.9, 200.9, 307.5, 196.2, 310.3]], [false, false]],
-       [[213.509, 319.619, 215.004, 322.534], [-7.038, -7.13, -7.222, -7.313, -7.437, -7.584, -7.735, -7.89, -8.05, -8.156, -8.238, -8.319], [[213.5, 319.6, 214.8, 318.9, 216.3, 321.8, 215, 322.5], [213.5, 319.6, 215, 322.5, 213.7, 323.2, 212.2, 320.3]], [true, true]],
-@@ -527,15 +528,15 @@ export const TERRAIN_BAKE: {
-     ],
-     "podwale-0-0": [
-       [[756.328, -212.137, 761.991, -207.098], [-19.501, -19.507, -19.517, -19.535, -19.559, -19.592, -19.661, -19.743, -19.854, -19.995, -20.144, -20.296, -20.444, -20.585, -20.71, -20.807, -20.875, -20.907], [[760, -210.9, 760, -206.9, 756.795, -209.695, 758.808, -211.959], [760, -210.9, 763, -208.2, 761, -206, 760, -206.9]], [true, false]],
--      [[754.289, -150.481, 762.598, -145.452], [-3.945, -3.945, -3.945, -3.945, -3.945, -3.949, -4.271, -4.593, -4.914, -5.236, -5.558, -5.879, -6.201, -6.523, -6.844, -7.166, -7.473, -7.473, -7.473, -7.473, -7.473, -7.473], [[760, -148.8, 760, -145.3, 753.5, -149.2, 753.688, -149.506, 753.7, -149.5, 754.3, -149.1, 755, -148.7, 755.6, -149.7, 754.9, -150.1, 754.3, -150.5, 755.1, -151.8], [763.4, -146.7, 763.394, -146.691, 762.9, -147, 762, -147.5, 761.3, -146.2, 762.2, -145.7, 762.6, -145.45, 761.8, -144.2, 760, -145.3, 760, -148.8]], [false, false]],
-+      [[754.289, -150.481, 762.598, -145.452], [-3.945, -3.945, -3.945, -3.945, -3.945, -3.949, -4.271, -4.593, -4.914, -5.236, -5.558, -5.879, -6.201, -6.523, -6.844, -7.166, -7.473, -7.473, -7.473, -7.473, -7.473, -7.473], [[760, -148.8, 760, -145.3, 753.5, -149.2, 753.688, -149.506, 753.7, -149.5, 754.3, -149.1, 755, -148.7, 755.6, -149.7, 754.9, -150.1, 754.3, -150.5, 755.1, -151.8], [763.4, -146.7, 763.394, -146.691, 762.9, -147, 762, -147.5, 761.3, -146.2, 762.2, -145.7, 762.6, -145.45, 761.8, -144.2, 760, -145.3, 760, -148.8], [754.289, -150.481, 753.007, -151.268, 753.789, -152.542, 755.068, -151.768], [762.598, -145.452, 761.82, -144.166, 763.148, -143.361, 763.909, -144.716]], [false, false]],
-       [[801.133, -204.728, 804.918, -209.578], [-21.657, -21.713, -21.78, -21.859, -22.019, -22.198, -22.394, -22.627, -22.869, -23.097, -23.309, -23.511, -23.7, -23.867, -23.946, -23.987], [[800, -205.7, 803.7, -210.5, 806.1, -208.7, 802.3, -203.8]], [true, false]],
--      [[762.598, -145.452, 763.31, -146.72], [-7.473, -7.473, -7.473, -7.473, -7.473, -7.473, -7.473, -7.473, -7.473], [[762.2, -145.7, 761.3, -146.2, 762, -147.5, 762.9, -147], [763, -145.2, 762.2, -145.7, 762.9, -147, 763.7, -146.5], [763, -145.2, 763.7, -146.5, 764.6, -146, 763.9, -144.7]], [false, false]],
--      [[763.31, -146.72, 768.931, -144.073], [-7.473, -7.473, -7.473, -7.473, -7.585, -7.861, -8.183, -8.53, -8.902, -9.303, -9.726, -10.052, -10.35, -10.645, -10.93, -11.202], [[769.6, -145.4, 768.3, -142.7, 763.951, -144.796, 764.6, -146, 763.7, -146.5, 763.394, -146.691, 763.4, -146.7, 763.304, -146.759, 763.9, -148.1]], [false, false]],
-+      [[762.598, -145.452, 763.31, -146.72], [-7.473, -7.473, -7.473, -7.473, -7.473, -7.473, -7.473, -7.473, -7.473], [[762.2, -145.7, 761.3, -146.2, 762, -147.5, 762.9, -147], [763, -145.2, 762.2, -145.7, 762.9, -147, 763.7, -146.5], [763, -145.2, 763.7, -146.5, 764.6, -146, 763.9, -144.7], [762.598, -145.452, 761.82, -144.166, 763.148, -143.361, 763.909, -144.716], [763.31, -146.72, 762.002, -147.454, 762.686, -148.672, 763.949, -148.077]], [false, false]],
-+      [[763.31, -146.72, 768.931, -144.073], [-7.473, -7.473, -7.473, -7.473, -7.63, -7.968, -8.306, -8.644, -8.982, -9.319, -9.657, -9.995, -10.333, -10.645, -10.93, -11.202], [[769.6, -145.4, 768.3, -142.7, 763.951, -144.796, 764.6, -146, 763.7, -146.5, 763.394, -146.691, 763.4, -146.7, 763.304, -146.759, 763.9, -148.1], [763.31, -146.72, 762.002, -147.454, 762.686, -148.672, 763.949, -148.077]], [false, false]],
-     ],
-     "podwale-0-1": [
-       [[769.581, -9.635, 776.905, -5.752], [-18.287, -18.325, -18.373, -18.428, -18.562, -18.731, -18.9, -19.069, -19.239, -19.408, -19.577, -19.746, -19.916, -20.074, -20.169, -20.265, -20.361, -20.457, -20.553, -20.648], [[770.3, -11, 777.6, -7.1, 776.2, -4.4, 768.9, -8.3]], [true, true]],
--      [[772.73, 22.506, 765.314, 18.791], [-23.377, -23.35, -23.321, -23.287, -23.245, -23.2, -23.152, -23.082, -22.952, -22.816, -22.676, -22.506, -22.328, -22.154, -21.984, -21.981, -21.981, -21.981, -21.981, -21.981], [[773.4, 21.2, 772.1, 23.8, 764.6, 20.1, 765.288, 18.772, 766.7, 19.4, 767.306, 18.07]], [true, false]],
--      [[765.314, 18.791, 768.477, 11.926], [-21.981, -21.981, -21.981, -21.981, -21.981, -21.957, -21.847, -21.733, -21.616, -21.496, -21.371, -21.241, -21.116, -20.999, -20.889, -20.794, -20.715, -20.642], [[764, 18.2, 767.1, 11.3, 769.8, 12.6, 766.7, 19.4]], [false, false]],
-+      [[772.73, 22.506, 765.314, 18.791], [-23.377, -23.35, -23.321, -23.287, -23.245, -23.2, -23.152, -23.082, -22.952, -22.816, -22.676, -22.506, -22.328, -22.154, -21.984, -21.981, -21.981, -21.981, -21.981, -21.981], [[773.4, 21.2, 772.1, 23.8, 764.6, 20.1, 765.288, 18.772, 766.7, 19.4, 767.306, 18.07], [765.314, 18.791, 764.647, 20.123, 763.357, 19.477, 763.961, 18.167]], [true, false]],
-+      [[765.314, 18.791, 768.477, 11.926], [-21.981, -21.981, -21.981, -21.981, -21.981, -21.957, -21.847, -21.733, -21.616, -21.496, -21.371, -21.241, -21.116, -20.999, -20.889, -20.794, -20.715, -20.642], [[764, 18.2, 767.1, 11.3, 769.8, 12.6, 766.7, 19.4], [765.314, 18.791, 764.647, 20.123, 763.357, 19.477, 763.961, 18.167]], [false, false]],
-       [[780.361, -12.427, 778.301, -13.539], [-19.466, -19.469, -19.498, -19.547, -19.647, -19.764, -19.86, -19.907, -19.875, -19.634], [[780.4, -12.4, 779.6, -11.1, 777.6, -12.2, 778.3, -13.5], [780.4, -12.4, 778.3, -13.5, 779, -14.9, 781.1, -13.7]], [true, true]],
-     ],
-     "podwale-1-1": [
-@@ -552,16 +553,16 @@ export const TERRAIN_BAKE: {
-       [[-1.131, 336.874, 14.739, 331.534], [-11.38, -11.273, -11.164, -11.053, -10.94, -10.792, -10.624, -10.456, -10.288, -10.12, -9.952, -9.784, -9.614, -9.414, -9.212, -9.018, -8.832, -8.655, -8.485, -8.325, -8.172, -8.027, -7.896, -7.776, -7.661, -7.552, -7.448, -7.35, -7.257, -7.17, -7.088, -7.072, -7.058], [[-1.6, 335.5, 14.3, 330.1, 15.2, 333, -0.7, 338.3]], [true, true]],
-     ],
-     "niecala-0-2": [
--      [[-111.625, 777.114, -115.367, 777.125], [-9.407, -9.365, -9.323, -9.279, -9.234, -9.189, -9.144, -9.098, -8.957, -8.924, -8.924, -8.924], [[-111.6, 777.1, -111.6, 778.6, -115.4, 778.6, -115.4, 777.1], [-111.6, 777.1, -115.4, 777.1, -115.4, 775.6, -111.6, 775.6]], [true, false]],
--      [[-115.367, 777.125, -123.271, 774.299], [-8.924, -8.924, -8.924, -8.909, -8.672, -8.439, -8.209, -7.983, -7.759, -7.539, -7.323, -7.088, -6.84, -6.59, -6.338, -6.086, -5.931, -5.931, -5.931, -5.931], [[-115.182, 775.6, -115.4, 775.6, -115.4, 777.1, -115.9, 778.5, -123.301, 775.876, -122.8, 775.7, -123.3, 774.3, -122.8, 772.9]], [false, false]],
--      [[-123.271, 774.299, -131.789, 777.28], [-5.931, -5.931, -5.931, -5.931, -5.752, -5.465, -5.179, -5.047, -4.962, -4.879, -4.796, -4.715, -4.634, -4.555, -4.476, -4.416, -4.375, -4.336, -4.299, -4.264, -4.23], [[-122.8, 775.7, -128.996, 777.886, -129.842, 775.032, -123.8, 772.9]], [false, true]],
-+      [[-111.625, 777.114, -115.367, 777.125], [-9.407, -9.365, -9.323, -9.279, -9.234, -9.189, -9.144, -9.098, -8.957, -8.924, -8.924, -8.924], [[-111.6, 777.1, -111.6, 778.6, -115.4, 778.6, -115.4, 777.1], [-111.6, 777.1, -115.4, 777.1, -115.4, 775.6, -111.6, 775.6], [-115.367, 777.125, -115.363, 778.611, -115.623, 778.612, -115.867, 778.524]], [true, false]],
-+      [[-115.367, 777.125, -123.271, 774.299], [-8.924, -8.924, -8.924, -8.909, -8.672, -8.439, -8.209, -7.983, -7.759, -7.539, -7.323, -7.088, -6.84, -6.59, -6.338, -6.086, -5.931, -5.931, -5.931, -5.931], [[-115.182, 775.6, -115.4, 775.6, -115.4, 777.1, -115.9, 778.5, -123.301, 775.876, -122.8, 775.7, -123.3, 774.3, -122.8, 772.9], [-115.367, 777.125, -115.363, 778.611, -115.623, 778.612, -115.867, 778.524], [-123.271, 774.299, -122.768, 772.892, -123.266, 772.714, -123.765, 772.888]], [false, false]],
-+      [[-123.271, 774.299, -131.789, 777.28], [-5.931, -5.931, -5.931, -5.931, -5.752, -5.465, -5.179, -5.047, -4.962, -4.879, -4.796, -4.715, -4.634, -4.555, -4.476, -4.416, -4.375, -4.336, -4.299, -4.264, -4.23], [[-122.8, 775.7, -128.996, 777.886, -129.842, 775.032, -123.8, 772.9], [-123.271, 774.299, -122.768, 772.892, -123.266, 772.714, -123.765, 772.888]], [false, true]],
-     ],
-     "niecala-1-2": [
-       [[-12.875, 760.437, -9.782, 760.815], [-3.33, -3.182, -3.036, -2.891, -2.918, -2.957, -2.994, -3.03, -3.072, -3.114, -3.157], [[-12.9, 760.4, -12.7, 758.9, -9.6, 759.3, -9.8, 760.8], [-12.9, 760.4, -9.8, 760.8, -10, 762.3, -13.1, 761.9]], [false, false]],
-       [[-2.702, 755.697, -3.044, 758.523], [-5.421, -5.253, -5.04, -4.802, -4.564, -4.326, -4.111, -3.943, -3.775, -3.607, -3.44], [[-2.7, 755.7, -1.2, 755.9, -1.6, 758.7, -3, 758.5], [-4.2, 755.5, -2.7, 755.7, -3, 758.5, -4.5, 758.3, -4.4, 756.9]], [false, false]],
--      [[12.359, 651.175, 12.477, 634.42], [-11.086, -11.117, -11.14, -11.164, -11.188, -11.178, -11.154, -11.13, -11.105, -11.119, -11.143, -11.167, -11.192, -11.26, -11.337, -11.414, -11.491, -11.613, -11.741, -11.868, -11.995, -12.146, -12.298, -12.45, -12.602, -12.729, -12.855, -12.982, -13.106, -13.171, -13.171, -13.171, -13.171], [[13.912, 649.077, 10.91, 649.353, 10.997, 634.878, 11.2, 635.2, 12.45, 634.4, 14, 634.4]], [true, false]],
--      [[12.477, 634.42, 4.79, 622.16], [-13.171, -13.171, -13.171, -13.171, -13.251, -13.347, -13.45, -13.547, -13.64, -13.74, -13.846, -13.959, -14.071, -14.184, -14.296, -14.408, -14.498, -14.591, -14.69, -14.796, -14.897, -14.986, -15.068, -15.143, -15.201, -15.202, -15.202, -15.202, -15.202], [[11.2, 635.2, 3.5, 623, 6.1, 621.4, 13.7, 633.6]], [false, false]],
--      [[4.79, 622.16, 11.87, 602.591], [-15.202, -15.202, -15.202, -15.202, -15.212, -15.239, -15.25, -15.27, -15.314, -15.374, -15.442, -15.518, -15.615, -15.731, -15.856, -15.989, -16.13, -16.257, -16.383, -16.512, -16.646, -16.794, -16.95, -17.114, -17.286, -17.407, -17.526, -17.649, -17.773, -17.845, -17.907, -17.973, -18.044, -18.113, -18.177, -18.242, -18.307, -18.385, -18.493, -18.602], [[13.3, 603.1, 6.46, 621.979, 6.1, 621.4, 4.8, 622.2, 3.4, 621.7, 10.5, 602.1]], [false, true]],
-+      [[12.359, 651.175, 12.477, 634.42], [-11.086, -11.117, -11.14, -11.164, -11.188, -11.178, -11.154, -11.13, -11.105, -11.119, -11.143, -11.167, -11.192, -11.26, -11.337, -11.414, -11.491, -11.613, -11.741, -11.868, -11.995, -12.146, -12.298, -12.45, -12.602, -12.729, -12.855, -12.982, -13.106, -13.171, -13.171, -13.171, -13.171], [[13.912, 649.077, 10.91, 649.353, 10.997, 634.878, 11.2, 635.2, 12.45, 634.4, 14, 634.4], [12.477, 634.42, 13.954, 634.43, 13.957, 634, 13.728, 633.636]], [true, false]],
-+      [[12.477, 634.42, 4.79, 622.16], [-13.171, -13.171, -13.171, -13.171, -13.251, -13.347, -13.45, -13.547, -13.64, -13.74, -13.846, -13.959, -14.071, -14.184, -14.296, -14.408, -14.498, -14.591, -14.69, -14.796, -14.897, -14.986, -15.068, -15.143, -15.201, -15.202, -15.202, -15.202, -15.202], [[11.2, 635.2, 3.5, 623, 6.1, 621.4, 13.7, 633.6], [12.477, 634.42, 13.954, 634.43, 13.957, 634, 13.728, 633.636], [4.79, 622.16, 3.55, 622.937, 3.171, 622.333, 3.414, 621.662]], [false, false]],
-+      [[4.79, 622.16, 11.87, 602.591], [-15.202, -15.202, -15.202, -15.202, -15.212, -15.239, -15.25, -15.27, -15.314, -15.374, -15.442, -15.518, -15.615, -15.731, -15.856, -15.989, -16.13, -16.257, -16.383, -16.512, -16.646, -16.794, -16.95, -17.114, -17.286, -17.407, -17.526, -17.649, -17.773, -17.845, -17.907, -17.973, -18.044, -18.113, -18.177, -18.242, -18.307, -18.385, -18.493, -18.602], [[13.3, 603.1, 6.46, 621.979, 6.1, 621.4, 4.8, 622.2, 3.4, 621.7, 10.5, 602.1], [4.79, 622.16, 3.55, 622.937, 3.171, 622.333, 3.414, 621.662]], [false, true]],
-     ],
-     "chopina-0-0": [
-       [[-351.555, -26.901, -355.549, -27.78], [-0.033, -0.005, 0.023, 0.051, 0.079, 0.127, 0.178, 0.229, 0.277, 0.312, 0.339, 0.368, 0.4], [[-351.9, -25.4, -355.9, -26.3, -355.2, -29.2, -351.2, -28.4]], [true, true]],
-diff --git a/packages/sim/src/content/lublin/terrain.ts b/packages/sim/src/content/lublin/terrain.ts
-index b4b670be9..aaf1f85a1 100644
---- a/packages/sim/src/content/lublin/terrain.ts
-+++ b/packages/sim/src/content/lublin/terrain.ts
-@@ -73,6 +73,12 @@ const bakedWay = (w: SteepWay): WayRamp | null => {
- const TERRAIN = chunkTerrain({ chunks: MAP_CHUNKS, laid: laidGrid, ways: (box) => (box ? waysNear(box) : STEEP_WAYS), laidWay: bakedWay, patch: (id) => TERRAIN_BAKE.patches[id] ?? [] });
- /** The steep ways' stretches laid (G-755), read on the ground walked there: a way on a bridge's deck is not on the bank under it. */
- export const WAY_RAMPS = lazyArray(() => TERRAIN.wayRamps());
-+/** The ground before the flights were cut level into it (`levelBands`), of the chunks with one. */
-+const UNCUT: ReadonlyMap<string, TerrainGrid | null> = lazyMap(
-+  MAP_CHUNKS.map((c) => c.id),
-+  (id) => (stepBandsOf(id).length > 0 ? fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS, CASTLE_CELL) : null),
-+  true,
-+);
- export const SHAPED_TERRAIN: ReadonlyMap<string, TerrainGrid> = lazyMap(
-   MAP_CHUNKS.map((c) => c.id),
-   // The castle's stairs over the finished ground and in their own cells only (G-849), then the ground under the other flights level across them (G-2278).
-@@ -103,6 +109,13 @@ export const groundY = (x: number, z: number): number => {
-   return 0;
- };
- 
-+/** `groundY` as it was before a flight of steps was cut level into it (G-2278): the terrace over the cut, for what stands on its edge. */
-+export const terraceY = (x: number, z: number): number => {
-+  const c = holding(x, z).find((k) => inside(k.bounds, x, z));
-+  const g = c && UNCUT.get(c.id);
-+  return g ? deckGroundAt(x, z, terrainHeightAt(g, x, z)) : groundY(x, z);
-+};
-+
- /** A point on the ground at (x, z), `up` metres above it, its height read on first use (`lazyHeight`, ADR-0115 B3b3b). */
- export const ground = (x: number, z: number, up = 0): Vec3 => lazyHeight(x, z, () => groundY(x, z) + up);
- 
-diff --git a/packages/sim/src/content/world-barriers.ts b/packages/sim/src/content/world-barriers.ts
-index 93f9e5e59..7b07b0d65 100644
---- a/packages/sim/src/content/world-barriers.ts
-+++ b/packages/sim/src/content/world-barriers.ts
-@@ -11,7 +11,7 @@ import { BREAKLINES, nearBreakline } from "./lublin/breaklines";
- 
- /** The walls the terrain steps under (`breaklines.ts`, T-351). */
- const BREAKLINE_IDS: ReadonlySet<string> = new Set(BREAKLINES.map((l) => l.id));
--import { groundY } from "./lublin/terrain";
-+import { groundY, terraceY } from "./lublin/terrain";
- import { lazyRecord } from "./lazy";
- import { TileMemo, ownChunk } from "./lublin/tile-memo";
- import { BARRIER_CUTS } from "./lublin/barrier-cuts.generated";
-@@ -161,7 +161,7 @@ const piecesOf = (chunk: string, index: number, b: LublinBarrierData): StreetPro
-   // A retaining wall on a terrace's breakline (T-351) stands along its flight and from its lower side.
-   const edge = BREAKLINE_IDS.has(b.id);
-   const samples = samplesOf(line);
--  const pieces = clearRuns(samples, clearOf(chunk, index, b, samples.length)).flatMap((run) => barrierPieces(b.kind, b.height, run, groundY, material, (x, z) => edge && nearBreakline(x, z)));
-+  const pieces = clearRuns(samples, clearOf(chunk, index, b, samples.length)).flatMap((run) => barrierPieces(b.kind, b.height, run, groundY, material, (x, z) => edge && nearBreakline(x, z), terraceY));
-   return FARA_RUIN_IDS.includes(b.id) ? pieces.map((p) => levelTop(p, FARA_FOUNDATION_TOP)) : pieces.map(asKerb(b.id));
- };
- 
+diff --git a/packages/sim/test/barriers-by-steps.test.ts b/packages/sim/test/barriers-by-steps.test.ts
+index 3fc2cba3b..2f66d5fe4 100644
+--- a/packages/sim/test/barriers-by-steps.test.ts
++++ b/packages/sim/test/barriers-by-steps.test.ts
+@@ -45,7 +45,6 @@ describe("a barrier along a flight of steps cut into its terrace (G-2278)", () =
+       // The terrace is the higher of the two sides.
+       const sides = [1, -1].map((d) => groundY(p.x + Math.cos(p.yaw) * d, p.z - Math.sin(p.yaw) * d));
+       const at = `(${p.x}; ${p.z})`;
+-      expect(p.y + barrierLayout(p.variant).height - Math.max(...sides), at).toBeGreaterThanOrEqual(1.2);
+       expect(p.y + barrierPrism(p)!.top - Math.max(...sides), at).toBeGreaterThanOrEqual(1.2);
+     }
+   });
+diff --git a/packages/sim/test/barriers.test.ts b/packages/sim/test/barriers.test.ts
+index 08bb9e579..686799f9f 100644
+--- a/packages/sim/test/barriers.test.ts
++++ b/packages/sim/test/barriers.test.ts
+@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
+ import { BARRIER_PIECE, BARRIER_THICKNESS, LAMP_HOSTS, LOW_WALL, type StreetPropItem, barrierLayout } from "@seki/core";
+ import { Simulation, W3_BARRIERS, WORLD_BARRIERS, WORLD_CHUNKS, WORLD_SCENERY, ground, groundY } from "../src";
+ import { RETAINED_FACE, RETAINED_SIDE, barrierPieces, barrierPrism, distanceToBarrier } from "../src/content/lublin/barriers";
++import { terraceY } from "../src/content/lublin/terrain";
+ import { barrierBlocked, barrierFooting, barrierReads, groundReads, lineOverhang } from "../src/content/world-barriers";
+ import type * as WorldBarriers from "../src/content/world-barriers";
+ import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
+@@ -68,7 +69,8 @@ describe("the map's barriers in the game (ADR-0077 point 4)", () => {
+       const across = { x: Math.cos(item.yaw), z: -Math.sin(item.yaw) };
+       const stepped = b.kind === "retaining-wall" && nearBreakline(item.x, item.z);
+       const sides = (x: number, z: number) => Math.min(...[RETAINED_FACE, -RETAINED_FACE, 1, -1].map((d) => groundY(x + across.x * d, z + across.z * d)));
+-      const ground = stepped ? sides(item.x, item.z) : groundY(item.x, item.z);
++      // By a flight cut into a terrace a fence stands on the terrace (G-2278).
++      const ground = stepped ? sides(item.x, item.z) : b.kind === "fence" || b.kind === "hedge" ? Math.max(groundY(item.x, item.z), terraceY(item.x, item.z)) : groundY(item.x, item.z);
+       // Holding a step, from the lowest of its ends and middle (G-975).
+       const levelled = stepped && b.rise === 0 ? Math.abs(item.y - Math.min(ground, sides(item.x - half.x, item.z - half.z), sides(item.x + half.x, item.z + half.z))) : Infinity;
+       expect(Math.min(Math.abs(item.y - ground), b.rise === 0 ? Math.abs(item.y - lowEnd) : Infinity, levelled), `${item.x},${item.z}`).toBeLessThan(0.05);
 diff --git a/packages/sim/test/fixtures/terrain-bake.ts b/packages/sim/test/fixtures/terrain-bake.ts
-index 10065830f..f21efb5ff 100644
+index f21efb5ff..760a8ae88 100644
 --- a/packages/sim/test/fixtures/terrain-bake.ts
 +++ b/packages/sim/test/fixtures/terrain-bake.ts
-@@ -7,7 +7,7 @@ import { MAP_CHUNKS, rawHeight } from "../../src/content/lublin/map-chunks";
+@@ -4,6 +4,7 @@ import { CASTLE_CELL, CASTLE_RAMPS } from "../../src/content/lublin/castle-stair
+ import { abutmentRamps, deckEndRamps, flightSegments, flightTopRamps, underDecks } from "../../src/content/lublin/abutments";
+ import { DeckGround } from "../../src/content/lublin/decks";
+ import { MAP_CHUNKS, rawHeight } from "../../src/content/lublin/map-chunks";
++import { PADS } from "../../src/content/lublin/sites";
  import { stitchSeams } from "../../src/content/lublin/seams";
  import { type Ramp, fineUnder, flightGrid, flightRamps, stepRamps } from "../../src/content/lublin/shape";
  import { LEVEL, type StepBand, bandReach, crossFall, levelBands, stationsOf } from "../../src/content/lublin/step-bands";
--import { type RunGround, bendGround } from "../../src/content/lublin/step-landings";
-+import { type RunGround, bendGround, outerCorner } from "../../src/content/lublin/step-landings";
- import { boxesMeet } from "../../src/content/lublin/chunk-reach";
- import { type WayRamp, shapeWays, steepWays, wayRamps, waySegments } from "../../src/content/lublin/steep-ways";
- import type { TERRAIN_BAKE } from "../../src/content/lublin/terrain-bake.generated";
-@@ -91,12 +91,19 @@ export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x
-     return vs.length > 0 ? Math.max(0, Math.min(Math.max(...vs), -Math.min(...vs))) : 0;
-   };
-   const grounds = new Map<string, RunGround>();
-+  const outer = new Map<string, GroundPoint[][]>();
-   for (const way of new Set([...runs.keys()].map((id) => id.split("/")[0]!))) {
-     const own = [...runs].filter(([id]) => id.startsWith(`${way}/`)).sort(([p], [q]) => Number(p.split("/")[1]) - Number(q.split("/")[1]));
-     const corners = own.flatMap(([, r], i) => (i === 0 ? [height(r[0]!, r[1]!), height(r[2]!, r[3]!)] : [height(r[2]!, r[3]!)]));
-     // A way with a gap between its runs, or off the map, keeps the map's ground.
-     if (corners.includes(null) || own.some(([, r], i) => i > 0 && Math.hypot(r[0]! - own[i - 1]![1][2]!, r[1]! - own[i - 1]![1][3]!) > ROUNDED)) continue;
--    bendGround(own.map(([id, r]) => ({ a: { x: r[0]!, z: r[1]! }, b: { x: r[2]!, z: r[3]! }, half: halfOf(id, r) })), corners.map((y) => y!)).forEach((g, i) => grounds.set(own[i]![0], g));
-+    const bent = own.map(([id, r]) => ({ a: { x: r[0]!, z: r[1]! }, b: { x: r[2]!, z: r[3]! }, half: halfOf(id, r) }));
-+    bendGround(bent, corners.map((y) => y!)).forEach((g, i) => grounds.set(own[i]![0], g));
-+    // A landing's outer corner is both its flights': one of them may lie on level ground and have none laid.
-+    bent.slice(1).forEach((q, i) => {
-+      const corner = outerCorner(bent[i]!, q);
-+      if (corner) for (const [id] of [own[i]!, own[i + 1]!]) outer.set(id, [...(outer.get(id) ?? []), corner]);
-+    });
-   }
-   // An end is open where no other run ends, and walked ground goes on round a corner of it; not one of a run that is all a landing.
-   const ends = [...runs.values()].flatMap((r) => [[r[0]!, r[1]!], [r[2]!, r[3]!]] as const);
-@@ -111,7 +118,7 @@ export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x
+@@ -53,6 +54,10 @@ const ACROSS = 1;
+ const WALKED: ReadonlySet<string> = new Set(["road", "sidewalk", "square", "cobble", "footway", "crossing"]);
+ /** How far past a flight's end and off its side it is looked for (m). */
+ const ROUND_CORNER = 0.4;
++/** Ground a pad digs this much under the import's is a cellar's, not the slope a flight climbs (m). */
++const DUG = 0.15;
++/** Whether a building's or a yard's levelled ground (`PADS`) reaches (x, z), its cells of the import's 5 m too: a flight by the cellars under the Trybunał took their floor's slope for the Rynek's. */
++const onPad = (x: number, z: number): boolean => PADS.some(({ rect: r, blend }) => x > r.minX - blend - 5 && x < r.maxX + blend + 5 && z > r.minZ - blend - 5 && z < r.maxZ + blend + 5);
+ const walkedAt = (x: number, z: number): boolean =>
+   MAP_CHUNKS.some(({ bounds: b, ground }) => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ && ground.some((g) => WALKED.has(g.surface) && pointInRingEvenOdd(x, z, Array.from({ length: g.outline.length >> 1 }, (_, i) => ({ x: g.outline[2 * i]!, z: g.outline[2 * i + 1]! })))));
+ 
+@@ -117,6 +122,7 @@ export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x
+   return [...rings].flatMap(([id, own]) => {
      const [ax, az, bx, bz] = runs.get(id)! as readonly [number, number, number, number];
      const [a, b] = [{ x: ax, z: az }, { x: bx, z: bz }];
++    if ([a, b].some((p) => onPad(p.x, p.z) && rawHeight(p.x, p.z) - (height(p.x, p.z) ?? Infinity) > DUG)) return [];
      if (own.some((r) => CASTLE_RAMPS.some((c) => pointInRingEvenOdd((c.a.x + c.b.x) / 2, (c.a.z + c.b.z) / 2, r)) || r.filter((p) => onDeck(p.x, p.z)).length * 2 > r.length)) return [];
--    return crossFall({ a, b, rings: own }, height) > LEVEL ? [{ a, b, ys: stationsOf(a, b, height, grounds.get(id)), rings: own, open: [openAt(a, b, own, grounds.get(id)?.level), openAt(b, a, own, grounds.get(id)?.level)] as const }] : [];
-+    return crossFall({ a, b, rings: own }, height) > LEVEL ? [{ a, b, ys: stationsOf(a, b, height, grounds.get(id)), rings: [...own, ...(outer.get(id) ?? [])], open: [openAt(a, b, own, grounds.get(id)?.level), openAt(b, a, own, grounds.get(id)?.level)] as const }] : [];
+     return crossFall({ a, b, rings: own }, height) > LEVEL ? [{ a, b, ys: stationsOf(a, b, height, grounds.get(id)), rings: [...own, ...(outer.get(id) ?? [])], open: [openAt(a, b, own, grounds.get(id)?.level), openAt(b, a, own, grounds.get(id)?.level)] as const }] : [];
    });
- };
+diff --git a/packages/sim/test/step-bands.test.ts b/packages/sim/test/step-bands.test.ts
+index 4c58430c9..70066949f 100644
+--- a/packages/sim/test/step-bands.test.ts
++++ b/packages/sim/test/step-bands.test.ts
+@@ -66,7 +66,7 @@ describe("the ground level across a flight of steps (G-2278)", () => {
+   });
  
-diff --git a/tools/osm-import/src/props-site.ts b/tools/osm-import/src/props-site.ts
-index 79b010a86..cedb998fe 100644
---- a/tools/osm-import/src/props-site.ts
-+++ b/tools/osm-import/src/props-site.ts
-@@ -53,9 +53,6 @@ const flat = (f: readonly number[], dx = 0, dz = 0): Pt[] => {
- // Nothing stands on a flight of steps, so they count with the rails.
- const surfaceOf = (s: GroundSurface): SiteSurface => (s === "road" || s === "crossing" ? "road" : WALK.has(s) ? "walk" : s === "grass" ? "green" : s === "water" || s === "basin" ? "water" : "rail");
+   it("is the lower of two flights' where they meet, so neither's treads are under it", () => {
+-    const over: StepBand = { ...band, ys: band.ys.map((y) => y + 0.5) };
++    const over: StepBand = { ...band, a: { x: 10, z: 20.5 }, b: { x: 16, z: 20.5 }, ys: band.ys.map((y) => y + 0.5) };
+     for (const bands of [[band, over], [over, band]]) expect(bandHeight(13, 19, 0, bands)).toBeCloseTo(slope(13, 20), 2);
+   });
  
--/** More than half the width of the map's widest flight (m), the castle's stairs' of 10.4 m. */
--const STEPS_HALF = 8;
--
- /** Point queries over a set of chunks. */
- /** A ring into a grid by its box, the box with it. */
- const boxed = (h: SpatialHash<{ readonly ring: readonly Pt[]; readonly box: Rect }>, ring: readonly Pt[]): void => {
-@@ -84,9 +81,6 @@ export class Site {
-   /** The car parks of the map along a kerb (`parking=lane`, `street_side`…): the parked cars' bays. */
-   private readonly kerbParks = new SpatialHash<{ readonly ring: readonly Pt[]; readonly box: Rect }>(BIN);
- 
--  /** The runs of the chunks' steps ways, each once, read on the first ask. */
--  private stepRuns: readonly { readonly ax: number; readonly az: number; readonly len: number; readonly ux: number; readonly uz: number }[] | undefined;
--
-   constructor(chunks: readonly LublinChunkData[]) {
-     this.chunks = chunks;
-     for (const c of chunks) this.chunkBins.insert(c, c.bounds.minX, c.bounds.minZ, c.bounds.maxX, c.bounds.maxZ);
-@@ -250,18 +244,6 @@ export class Site {
-     return area && !other;
+diff --git a/packages/sim/test/tile-registry-readers.test.ts b/packages/sim/test/tile-registry-readers.test.ts
+index 0b639d0fc..c31dab242 100644
+--- a/packages/sim/test/tile-registry-readers.test.ts
++++ b/packages/sim/test/tile-registry-readers.test.ts
+@@ -1,5 +1,5 @@
+ import { afterEach, describe, expect, it, vi } from "vitest";
+-import { BARRIER_THICKNESS, type GroundPoint, LAMP_HOSTS, STANDING_LAMPS, type StreetPropItem, segmentDistance } from "@seki/core";
++import { BARRIER_THICKNESS, type GroundPoint, LAMP_HOSTS, STANDING_LAMPS, type StreetPropItem, segmentDistance, lampPierHalf } from "@seki/core";
+ import type * as Lublin from "../src/content/lublin";
+ import type * as LampHosts from "../src/content/lamp-hosts";
+ import type * as Places from "../src/content/lublin/places";
+@@ -64,7 +64,20 @@ const hostByScan = (item: StreetPropItem): GroundPoint | null => {
+       }
+     }
    }
- 
--  /** The ways (unit vectors) the straight runs of steps within `r` of p climb or descend along, off their ends too. */
--  stepRunsNear(p: Pt, r: number): readonly { readonly ux: number; readonly uz: number }[] {
--    this.stepRuns ??= [...new Map(this.chunks.flatMap((c) => c.stepRuns ?? []).map((s) => [s.id, s.run])).values()].map(([ax, az, bx, bz]) => {
--      const len = Math.hypot(bx! - ax!, bz! - az!);
--      return { ax: ax!, az: az!, len, ux: (bx! - ax!) / len, uz: (bz! - az!) / len };
--    });
--    return this.stepRuns.filter((s) => {
--      const t = (p.x - s.ax) * s.ux + (p.z - s.az) * s.uz;
--      return t > -r && t < s.len + r && Math.abs((p.z - s.az) * s.ux - (p.x - s.ax) * s.uz) < STEPS_HALF;
--    });
--  }
--
-   /** Whether p lies on a flight of steps. */
-   onSteps(p: Pt): boolean {
-     return this.bins.some(p.x, p.z, p.x, p.z, (s) => s.steps === true && pointInRing(p, s.ring));
-diff --git a/tools/osm-import/src/props-steps.ts b/tools/osm-import/src/props-steps.ts
-index acb0170ff..111a93d10 100644
---- a/tools/osm-import/src/props-steps.ts
-+++ b/tools/osm-import/src/props-steps.ts
-@@ -24,6 +24,38 @@ export const offStepsFits = (site: Site, q: Pt, reach: number): boolean => {
-   return (s === "walk" || s === "green") && !stepsWithin(site, q, reach);
+-  return best?.p ?? null;
++  const at = best?.p;
++  if (!at) return null;
++  // By a wall's end no other wall goes on from, its pier's half in from it (G-2279).
++  const walls = MAP_CHUNKS.flatMap((c) => c.barriers ?? []);
++  for (const w of walls.filter(lampHostWall))
++    for (const [k, m] of [[0, 2], [w.line.length - 2, w.line.length - 4]] as const) {
++      const [x, z, nx, nz] = [w.line[k]!, w.line[k + 1]!, w.line[m]!, w.line[m + 1]!];
++      const len = Math.hypot(nx - x, nz - z);
++      const half = lampPierHalf(w.kind);
++      const on = Math.hypot(at.x - x, at.z - z);
++      const meets = walls.some((o) => LAMP_HOSTS.has(o.kind) && o.line.some((v, i) => i % 2 === 0 && (o !== w || i !== k) && Math.hypot(v - x, o.line[i + 1]! - z) < BARRIER_THICKNESS[w.kind] / 2));
++      if (on < half && segmentDistance(at.x, at.z, x, z, nx, nz) < 1e-6 && !meets) return { x: expect.closeTo(x + ((nx - x) * half) / len, 6), z: expect.closeTo(z + ((nz - z) * half) / len, 6) };
++    }
++  return at;
  };
  
-+/** A straight run of a steps way: its start, its length and which way it goes (a unit vector). */
-+interface StepRun {
-+  readonly ax: number;
-+  readonly az: number;
-+  readonly len: number;
-+  readonly ux: number;
-+  readonly uz: number;
-+}
-+
-+/** The runs of a site's chunks' steps ways, each once, read on the first ask. */
-+const RUNS = new WeakMap<object, readonly StepRun[]>();
-+const runsOf = (site: Pick<Site, "chunks">): readonly StepRun[] => {
-+  const kept = RUNS.get(site);
-+  if (kept) return kept;
-+  const runs = [...new Map(site.chunks.flatMap((c) => c.stepRuns ?? []).map((s) => [s.id, s.run])).values()].map(([ax, az, bx, bz]) => {
-+    const len = Math.hypot(bx! - ax!, bz! - az!);
-+    return { ax: ax!, az: az!, len, ux: (bx! - ax!) / len, uz: (bz! - az!) / len };
-+  });
-+  RUNS.set(site, runs);
-+  return runs;
-+};
-+
-+/** More than half the width of the map's widest flight (m), the castle's stairs' of 10.4 m. */
-+const STEPS_HALF = 8;
-+
-+/** The straight runs of steps within `r` of p along them, off their ends too. */
-+export const stepRunsNear = (site: Pick<Site, "chunks">, p: Pt, r: number): readonly StepRun[] =>
-+  runsOf(site).filter((s) => {
-+    const t = (p.x - s.ax) * s.ux + (p.z - s.az) * s.uz;
-+    return t > -r && t < s.len + r && Math.abs((p.z - s.az) * s.ux - (p.x - s.ax) * s.uz) < STEPS_HALF;
-+  });
-+
- /** How far past a flight's ends its lane goes on (m): over a landing between two flights, for whoever walks straight on. */
- export const LANE_PAST = 2.5;
- /** Half a lamp's foot (m): its side keeps off the lane too. */
-@@ -38,7 +70,7 @@ const LANE_STEP = 0.25;
-  */
- export const inStepsLane = (site: Site, q: Pt): boolean => {
-   if (stepsWithin(site, q, LAMP_FOOT)) return true;
--  return site.stepRunsNear(q, LANE_PAST).some(({ ux, uz }) => {
-+  return stepRunsNear(site, q, LANE_PAST).some(({ ux, uz }) => {
-     for (let s = LANE_STEP; s <= LANE_PAST + 1e-9; s += LANE_STEP)
-       for (const d of [s, -s]) for (const v of [-LAMP_FOOT, 0, LAMP_FOOT]) if (site.onSteps({ x: q.x + ux * d - uz * v, z: q.z + uz * d + ux * v })) return true;
-     return false;
-diff --git a/tools/osm-import/test/props-steps.test.ts b/tools/osm-import/test/props-steps.test.ts
-index 9f1bfdefc..7edde5dca 100644
---- a/tools/osm-import/test/props-steps.test.ts
-+++ b/tools/osm-import/test/props-steps.test.ts
-@@ -2,16 +2,16 @@ import { describe, expect, it } from "vitest";
- import type { Pt } from "../src/geometry.ts";
- import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
- import { Site } from "../src/props-site.ts";
--import { LANE_PAST, inStepsLane, stepsRule } from "../src/props-steps.ts";
-+import { LANE_PAST, inStepsLane, stepRunsNear, stepsRule } from "../src/props-steps.ts";
- 
- describe("the runs of steps near a point", () => {
-   const chunk = { id: "c", bounds: { minX: -50, maxX: 50, minZ: -50, maxZ: 50 }, buildings: [], streets: [], ground: [], stepRuns: [{ id: "w1/0", run: [0, 0, 0, 10] }, { id: "w1/0", run: [0, 0, 0, 10] }] } as unknown as LublinChunkData;
--  const near = (x: number, z: number, r = 2) => new Site([chunk]).stepRunsNear({ x, z }, r).length;
-+  const near = (x: number, z: number, r = 2) => stepRunsNear(new Site([chunk]), { x, z }, r).length;
- 
-   it("are those within reach of an end along them, and 8 m across: farther than the widest flight's side", () => {
-     expect([near(0, 5), near(0, -1.9), near(0, -2.1), near(0, 11.9), near(0, 12.1)]).toEqual([1, 1, 0, 1, 0]);
-     expect([near(7.9, 5), near(-7.9, 5), near(8.1, 5), near(-8.1, 5)]).toEqual([1, 1, 0, 0]);
--    expect(new Site([chunk]).stepRunsNear({ x: 0, z: 5 }, 2)[0]).toMatchObject({ ux: 0, uz: 1 });
-+    expect(stepRunsNear(new Site([chunk]), { x: 0, z: 5 }, 2)[0]).toMatchObject({ ux: 0, uz: 1 });
-   });
- });
- 
-@@ -19,7 +19,7 @@ describe("the runs of steps near a point", () => {
- const site = {
-   onSteps: (p: Pt) => p.x >= 0 && p.x <= 4 && Math.abs(p.z) <= 5,
-   surfaceAt: (p: Pt) => (p.x > 20 ? "road" : Math.abs(p.z) <= 6 ? "walk" : "green"),
--  stepRunsNear: (p: Pt, r: number) => (p.x > -r && p.x < 4 + r ? [{ ux: 1, uz: 0 }] : []),
-+  chunks: [{ stepRuns: [{ id: "w1/0", run: [0, 0, 4, 0] }] }],
- } as unknown as Site;
- 
- describe("a lamp by a flight of steps (G-2279)", () => {
-@@ -29,12 +29,12 @@ describe("a lamp by a flight of steps (G-2279)", () => {
-   });
- 
-   it("stands in the lane of a flight that climbs across the map's x and away from its origin", () => {
--    const north = { ...site, onSteps: (p: Pt) => Math.abs(p.x - 30) <= 5 && p.z >= 40 && p.z <= 44, stepRunsNear: () => [{ ux: 0, uz: 1 }] } as unknown as Site;
-+    const north = { ...site, onSteps: (p: Pt) => Math.abs(p.x - 30) <= 5 && p.z >= 40 && p.z <= 44, chunks: [{ stepRuns: [{ id: "w1/0", run: [30, 40, 30, 44] }] }] } as unknown as Site;
-     for (const [x, z, lane] of [[34, 46.4, true], [26, 37.6, true], [34, 46.6, false], [35.4, 46, false], [35.2, 46, true]] as const) expect(inStepsLane(north, { x, z }), `${x} ${z}`).toBe(lane);
-   });
- 
-   it("keeps its foot off steps no run is known of", () => {
--    const bare = { ...site, stepRunsNear: () => [] } as unknown as Site;
-+    const bare = { ...site, chunks: [] } as unknown as Site;
-     expect([5.2, 5.4].map((z) => inStepsLane(bare, { x: 2, z }))).toEqual([true, false]);
-   });
- 
+ afterEach(() => {

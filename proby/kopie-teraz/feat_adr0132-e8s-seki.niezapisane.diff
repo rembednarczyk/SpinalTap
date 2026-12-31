@@ -1,3 +1,17 @@
+diff --git a/packages/engine/src/renderer/garment-dress.ts b/packages/engine/src/renderer/garment-dress.ts
+index 18e82ca4f..f11ad8417 100644
+--- a/packages/engine/src/renderer/garment-dress.ts
++++ b/packages/engine/src/renderer/garment-dress.ts
+@@ -162,7 +162,8 @@ export class GarmentDresser {
+         if (anchor && spec.hat) {
+           // As thin a line as the model's own, whatever the add-on's scale: the rig's thick one ran over the shell and the brow.
+           applyOutline(mesh, IMPORTED_OUTLINE_WIDTH / mesh.scaling.x);
+-        } else applyOutline(mesh);
++        } else if (shell) applyOutline(mesh, IMPORTED_OUTLINE_WIDTH); // in the cloth's own space, so the model's own width
++        else applyOutline(mesh);
+         list.push({ id: a.mesh, mesh, onModel: shell !== null || anchor !== undefined });
+       }
+     }
 diff --git a/packages/engine/src/renderer/garment-fit.ts b/packages/engine/src/renderer/garment-fit.ts
 index b9f5c0590..213ba3045 100644
 --- a/packages/engine/src/renderer/garment-fit.ts
@@ -12,10 +26,10 @@ index b9f5c0590..213ba3045 100644
  const REACH = 0.06;
  const CELL = 0.03;
 diff --git a/packages/engine/src/renderer/model-apron.ts b/packages/engine/src/renderer/model-apron.ts
-index f04265800..151895c31 100644
+index f04265800..f8d087bdf 100644
 --- a/packages/engine/src/renderer/model-apron.ts
 +++ b/packages/engine/src/renderer/model-apron.ts
-@@ -68,19 +68,24 @@ interface Frame {
+@@ -68,35 +68,48 @@ interface Frame {
  }
  
  /**
@@ -35,6 +49,13 @@ index f04265800..151895c31 100644
    const centre = Vector3.Zero();
    let n = 0;
    const p = Vector3.Zero();
++  body.computeWorldMatrix(true);
++  const forward = body.getDirection(Vector3.Forward());
++  forward.y = 0;
++  forward.normalize();
++  const right = Vector3.Cross(Vector3.Up(), forward).normalize();
++  let left = Infinity;
++  let far = -Infinity;
    for (const m of meshes) {
 +    const buffer = m.getVertexBuffer(VertexBuffer.PositionKind);
      const pos = m.getVerticesData(VertexBuffer.PositionKind);
@@ -44,7 +65,76 @@ index f04265800..151895c31 100644
      const w = m.computeWorldMatrix(true);
      for (let i = 0; i < pos.length; i += 3) {
        Vector3.TransformCoordinatesFromFloatsToRef(pos[i]!, pos[i + 1]!, pos[i + 2]!, w, p);
-@@ -243,8 +248,9 @@ const buildShell = (scene: Scene, name: string, meshes: readonly AbstractMesh[],
+       lo = Math.min(lo, p.y);
+       hi = Math.max(hi, p.y);
++      const across = Vector3.Dot(p, right);
++      left = Math.min(left, across);
++      far = Math.max(far, across);
+       centre.addInPlace(p);
+       n++;
+     }
+   }
+   if (n === 0 || hi - lo < 0.5) return null;
+   centre.scaleInPlace(1 / n);
+-  body.computeWorldMatrix(true);
+-  const forward = body.getDirection(Vector3.Forward());
+-  forward.y = 0;
+-  forward.normalize();
+-  return { up: lo, height: hi - lo, centre, forward, right: Vector3.Cross(Vector3.Up(), forward).normalize() };
++  // Across the figure the middle is that between her hands: a pocket or a guard on one side pulls the mean of the points to it.
++  centre.addInPlace(right.scale((left + far) / 2 - Vector3.Dot(centre, right)));
++  return { up: lo, height: hi - lo, centre, forward, right };
+ };
+ 
+ interface Shell {
+@@ -115,8 +128,26 @@ const offCollar = (bones: ArrayLike<number>, src: Mesh): number[] =>
+     return bone && isCollarBone(bone.name) ? (bone.getParent()?.getIndex() ?? i) : i;
+   });
+ 
++/** How much of the figure's front or back a plate's way out takes, against the cloth's own normal. */
++const FLAT = 0.6;
++
++/**
++ * Which way a plate stands off the cloth, in the space of its mesh: forward or back and up, never aside. Along the normals of a
++ * jacket's folds and lapels its straight edges came out in teeth (ADR-0132 E8s).
++ */
++const plateWay = (src: Mesh, f: Frame): ((p: Vector3, n: Vector3) => Vector3) => {
++  const back = Matrix.Invert(src.computeWorldMatrix(true));
++  const [forward, right] = [f.forward, f.right].map((v) => Vector3.TransformNormal(v, back).normalize()) as [Vector3, Vector3];
++  const middle = Vector3.TransformCoordinates(f.centre, back);
++  return (p, n) => {
++    const side = Vector3.Dot(p.subtract(middle), forward) < 0 ? -FLAT : FLAT;
++    return n.subtract(right.scale(Vector3.Dot(n, right))).addInPlace(forward.scale(side)).normalize();
++  };
++};
++
+ /** Writes vertices of `src` into the shell, lifted off the cloth, in the space of the first cloth mesh (`toInto`). */
+-const writerOf = (src: Mesh, toInto: Matrix, { lift, gives }: Cut, out: Shell) => {
++const writerOf = (src: Mesh, toInto: Matrix, f: Frame, { lift, gives }: Cut, out: Shell) => {
++  const way = gives ? null : plateWay(src, f);
+   const pos = src.getVerticesData(VertexBuffer.PositionKind)!;
+   const nor = src.getVerticesData(VertexBuffer.NormalKind)!;
+   // An apron and a vest give way under an arm as the cloth they are cut of (`npr/cloth-dent.ts`); a plate does not.
+@@ -125,7 +156,8 @@ const writerOf = (src: Mesh, toInto: Matrix, { lift, gives }: Cut, out: Shell) =
+     if (!data || gives) return [k, data] as const;
+     return [k, BONE_KINDS.has(k) ? offCollar(data, src) : k === VertexBuffer.MatricesWeightsKind ? plainWeights(data) : data] as const;
+   });
+-  const push = (p: Vector3, n: Vector3, skin: (kind: string, data: ArrayLike<number>) => readonly number[]): number => {
++  const push = (p: Vector3, own: Vector3, skin: (kind: string, data: ArrayLike<number>) => readonly number[]): number => {
++    const n = way ? way(p, own) : own;
+     const pi = Vector3.TransformCoordinates(p.addInPlace(n.scale(lift)), toInto);
+     const ni = Vector3.TransformNormal(n, toInto).normalize();
+     out.positions.push(pi.x, pi.y, pi.z);
+@@ -191,7 +223,7 @@ const copyCut = (src: Mesh, into: Mesh, f: Frame, cut: Cut, out: Shell): void =>
+   const idx = src.getIndices();
+   if (!src.getVerticesData(VertexBuffer.PositionKind) || !nor || !idx) return;
+   const world = src.computeWorldMatrix(true);
+-  const write = writerOf(src, world.multiply(Matrix.Invert(into.computeWorldMatrix(true))), cut, out);
++  const write = writerOf(src, world.multiply(Matrix.Invert(into.computeWorldMatrix(true))), f, cut, out);
+   const pos = src.getVerticesData(VertexBuffer.PositionKind)!;
+   const points = new Map<number, Vector3>();
+   const wp = (i: number): Vector3 => {
+@@ -243,8 +275,9 @@ const buildShell = (scene: Scene, name: string, meshes: readonly AbstractMesh[],
      return (part === "torso" || (cut.legs && part === "legs")) && m.skeleton !== null;
    });
    const into = cloth[0];

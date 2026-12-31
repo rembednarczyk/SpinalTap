@@ -1,0 +1,2 @@
+S=/tmp/claude-0/s/999399459739/scratchpad; cd $S/v-obs-main; git checkout -q -f 3ac20e700; export VITEST_MAX_WORKERS=2
+$S/v-obs-moje.sh timeout 400 pnpm exec vitest run packages/engine/test/sheet-worn.test.ts packages/engine/test/backpack-fit.test.ts packages/engine/test/leg-skin.test.ts tools/code-health/test/god-objects.test.ts tools/code-health/test/god-measures.test.ts 2>&1 | tail -15; echo TM-DONE
