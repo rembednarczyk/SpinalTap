@@ -4,7 +4,9 @@
     "packages/sim/test/van-people.test.ts",
     "packages/sim/test/van-round-player.test.ts",
     "packages/sim/test/van-solids.test.ts",
-    "packages/sim/test/van-table.test.ts"
+    "packages/sim/test/van-table.test.ts",
+    "packages/sim/test/crowd.test.ts",
+    "packages/sim/test/traffic-pass-kerb.test.ts"
   ],
   "mutacje": [
     {
