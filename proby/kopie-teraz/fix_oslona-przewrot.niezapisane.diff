@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/clips/cover-clips.ts b/packages/engine/src/renderer/clips/cover-clips.ts
-index 434041303..ca27f12bc 100644
+index 434041303..5dd77c75d 100644
 --- a/packages/engine/src/renderer/clips/cover-clips.ts
 +++ b/packages/engine/src/renderer/clips/cover-clips.ts
 @@ -3,7 +3,7 @@ import type { CharacterRig } from "../character-rig";
@@ -27,18 +27,20 @@ index 434041303..ca27f12bc 100644
    low: boolean;
    sneak: number;
    clip: BodyClip;
-@@ -47,6 +52,10 @@ const IN = 0.12;
+@@ -47,6 +52,12 @@ const IN = 0.12;
  const SWAP = 0.25;
  /** Seconds before the end of the way out its clip eases off into standing. */
  const OUT = 0.3;
++/** Seconds it takes to come up all the way at the least: as the simulation's crouch (`COVER_CROUCH_TIME`), which half way in has less of the way to go in less time (G-1387). */
++const UP = 0.3;
 +/** Seconds the figure takes out of a cover that is gone all at once, where its clip has no way out of its own: as the simulation's (`EXIT_COVER_TIME`). */
 +const GONE = 0.4;
-+/** The fastest the head and the hips go from a cover to the pose of a man knocked out, grabbed or struck in it (m/s), whose own come over it: 9 cm in a frame of 1/30 s. */
-+const DOWN = 2.8;
++/** The fastest the head and the hips go from a cover to the pose of a man knocked out, grabbed or struck in it (m/s), whose own come over it: 7 cm in a frame of 1/30 s. */
++const DOWN = 2;
  /** Below this speed (m/s) along a high cover the figure stands still in it. */
  const STILL = 0.05;
  
-@@ -77,19 +86,22 @@ export const sneakClipFor = (lateral: number): BodyClip => (lateral > 0 ? BODY_C
+@@ -77,19 +88,22 @@ export const sneakClipFor = (lateral: number): BodyClip => (lateral > 0 ? BODY_C
  const wayOf = (s: CoverState): BodyClip => (s.out ? BODY_CLIPS.coverExit : BODY_CLIPS.coverEnter);
  
  /** The low cover clip's weight, linear 0..1: in over IN at the way in's start, held, off over OUT at the way out's end or as the crouch it is led by comes up. */
@@ -55,19 +57,19 @@ index 434041303..ca27f12bc 100644
 -    [s.out, s.t, s.led] = [out, 0, out && s.low && crouch > 0];
 +    const led = out && s.low && crouch > 0 ? Math.max(s.crouch, crouch) : 0;
 +    // Out as the crouch comes up it goes on from the way in's frame it was in (G-1387).
-+    if (s.low && s.t < (led > 0 ? SWAP : wayOf(s).cycle)) easeOver(rig, SWAP);
-+    [s.out, s.from, s.t, s.led] = [out, s.t, 0, led];
++    if (s.low && (!out || s.t < (led > 0 ? IN : wayOf(s).cycle))) easeOver(rig, SWAP);
++    [s.out, s.from, s.t, s.led, s.left] = [out, s.t, 0, led, 1];
    }
 -  s.amount = amount;
 +  [s.amount, s.crouch] = [amount, crouch];
    const { cycle } = wayOf(s);
 -  s.t = s.led ? cycle * (1 - clamp01(crouch)) : Math.min(cycle, s.t + dt);
-+  if (told) s.left = s.led > 0 ? clamp01(crouch / s.led) : 1;
++  if (s.led > 0) s.left = told ? Math.max(clamp01(crouch / s.led), s.left - dt / UP) : Math.max(0, s.left - dt / GONE);
 +  s.t = s.led > 0 ? cycle * (1 - s.left) : Math.min(cycle, s.t + dt);
    if (Math.abs(lateral) > STILL) {
      const clip = sneakClipFor(lateral);
      if (clip !== s.clip) [s.clip, s.sneak] = [clip, 0];
-@@ -100,27 +112,29 @@ const stepState = (rig: CharacterRig, s: CoverState, amount: number, lateral: nu
+@@ -100,27 +114,28 @@ const stepState = (rig: CharacterRig, s: CoverState, amount: number, lateral: nu
  /**
   * Steps the figure's cover (`rig.cover`) by `dt` and returns the crouch the rig is posed with under
   * the clips: behind a low cover none where they have the body or go by it, the simulation's as they ease off.
@@ -86,7 +88,6 @@ index 434041303..ca27f12bc 100644
        return crouch;
      }
 -    stepState(rig, s, 0, 0, crouch, dt);
-+    s.left = Math.max(0, s.left - dt / GONE);
 +    stepState(rig, s, s.low ? 0 : s.amount - dt / GONE, 0, crouch, dt, false);
    } else {
      if (!s) {
@@ -102,7 +103,7 @@ index 434041303..ca27f12bc 100644
    return s.low ? crouch * (1 - rampOf(s)) : crouch;
  };
  
-@@ -162,7 +176,7 @@ export const coverFrames = (rig: CharacterRig): readonly CoverFrame[] => {
+@@ -162,7 +177,7 @@ export const coverFrames = (rig: CharacterRig): readonly CoverFrame[] => {
    const w = smooth(rampOf(s));
    if (w < 1e-3) return [];
    if (!s.out) return [lowFrame(rig, true, s.t, w)];
@@ -125,3 +126,22 @@ index 6e36e3c39..beb61cef3 100644
    s.seen = rig.dying === null;
    s.swing = sw;
    s.stagger = rig.stagger;
+diff --git a/packages/engine/test/cover-boots.test.ts b/packages/engine/test/cover-boots.test.ts
+index 90ec1fe66..14f7e554b 100644
+--- a/packages/engine/test/cover-boots.test.ts
++++ b/packages/engine/test/cover-boots.test.ts
+@@ -79,12 +79,12 @@ describe("the boots behind a low cover (G-2035)", () => {
+       frame(t < EXIT ? 1 - t / EXIT : null, Math.max(0, 1 - t / CROUCH));
+       look();
+     }
+-    // Out of it the feet lie as they did standing (within 7°: they follow the idle's sway), at once when it is taken down behind it.
++    // Out of it the feet lie as they did standing (within 7°: they follow the idle's sway), and within 0.4 s when it is taken down behind it (G-1388).
+     const theirs = (): number => Math.min(...feet.map((f, i) => Math.abs(Quaternion.Dot(f.rotationQuaternion!, own[i]!))));
+     expect(theirs()).toBeGreaterThan(0.998);
+     for (let t = DT; t < 1; t += DT) frame(Math.min(1, t / 0.5), 1);
+     expect(theirs()).toBeLessThan(0.98);
+-    frame(null, 0, true);
++    for (let t = 0; t < 0.4; t += DT) frame(null, 0, true);
+     expect(theirs()).toBeGreaterThan(0.998);
+   });
+ });
