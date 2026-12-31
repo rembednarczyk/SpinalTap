@@ -1,0 +1,3 @@
+while ! grep -q '^slad2-przed' /tmp/claude-0/s/999399459739/scratchpad/v-schody3d/stan; do sleep 3; done
+export VITEST_MAX_WORKERS=2
+for d in po przed; do cp /tmp/claude-0/s/999399459739/scratchpad/v-schody3d/v-ev.test.ts /tmp/claude-0/s/999399459739/scratchpad/v-schody3d-$d/packages/sim/test/; cd /tmp/claude-0/s/999399459739/scratchpad/v-schody3d-$d; EV_OUT=/tmp/claude-0/s/999399459739/scratchpad/v-schody3d/ev-$d /home/user/bin/seki-heavy timeout 400 pnpm exec vitest run packages/sim/test/v-ev.test.ts > /tmp/claude-0/s/999399459739/scratchpad/v-schody3d/ev-$d.log 2>&1; echo "ev-$d $?" >> /tmp/claude-0/s/999399459739/scratchpad/v-schody3d/stan; done

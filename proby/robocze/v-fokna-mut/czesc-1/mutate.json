@@ -1,0 +1,296 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f0e139d9f4406cd8fa7f64d1cae927ee1fcaa068",
+ "baseline": {
+  "files": 12,
+  "tests": 183,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kontrola: światło kliniki w odbiciu tylko z frontem 2077",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 158,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/engine/test/clinic-portal-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-portal-look.test.ts > the light of the clinic's fronts goes with it into the air and the wet street, whether the fronts of 2077 stand or not: AssertionError: expected [ 1, 2 ] to deeply equal [ 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/shop-door-glass.test.ts",
+    "packages/engine/test/pink-room.test.ts",
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "8e439256564a98ae"
+  },
+  {
+   "name": "kontrola: szarość SIECI także nocą",
+   "file": "packages/engine/src/npr/shop-fronts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 183,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 35,
+   "tests": [
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/shop-door-glass.test.ts",
+    "packages/engine/test/pink-room.test.ts",
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "2574ebe244c53a48"
+  },
+  {
+   "name": "kontrola: brama z daleka ze szprosami",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 183,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 35,
+   "tests": [
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/shop-door-glass.test.ts",
+    "packages/engine/test/pink-room.test.ts",
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "686fef62b7bc930b"
+  },
+  {
+   "name": "kontrola: pokój dopiero od pół światła",
+   "file": "packages/engine/src/npr/toon-rooms.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 183,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 35,
+   "tests": [
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/shop-door-glass.test.ts",
+    "packages/engine/test/pink-room.test.ts",
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "ce750dbc622ade67"
+  },
+  {
+   "name": "kontrola: samo full, drzwi z każdej ściany na każdej",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/door-glass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 139,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/shop-door-glass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/shop-door-glass.test.ts > the panes on the doors of the fourteen houses are there without the fronts of 2077 too, the same ones, and only with the rooms: AssertionError: w67498760: expected [ 1, 1, 1, 1, 1, 1, 1, 1 ] to deeply equal [ 1, 1, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/shop-door-glass.test.ts",
+    "packages/engine/test/pink-room.test.ts",
+    "packages/engine/test/city-rooms.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/facade2077.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "5aef2900b534dc89"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0143, okna, witryny i drzwi wzorcowej ulicy: liczby shadera i siatki z obu stron, podłączenia",
+  "mutacje": [
+   {
+    "nazwa": "kontrola: światło kliniki w odbiciu tylko z frontem 2077",
+    "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+    "tekst": "countsOn !== null && onClinicWall(",
+    "zamiana": "countsOn !== null && countsOn(f) && onClinicWall(",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/city-rooms.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/neon-scene.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kontrola: szarość SIECI także nocą",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "if (!(${dark(night)}) && (${greyHere}))",
+    "zamiana": "if ((${greyHere}))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/city-rooms.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/neon-scene.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kontrola: brama z daleka ze szprosami",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "if (passage < 0.5) col = mix(col, kept",
+    "zamiana": "if (passage < 2.0) col = mix(col, kept",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/city-rooms.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/neon-scene.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kontrola: pokój dopiero od pół światła",
+    "plik": "packages/engine/src/npr/toon-rooms.ts",
+    "tekst": "lit > 0.0 ? homeRoom",
+    "zamiana": "lit > 0.9 ? homeRoom",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/city-rooms.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/neon-scene.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kontrola: samo full, drzwi z każdej ściany na każdej",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/door-glass.ts",
+    "tekst": "d.doors.filter((x) => x.front === front)",
+    "zamiana": "d.doors.filter((x) => x.front >= 0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/city-rooms.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/neon-scene.test.ts",
+     "packages/engine/test/facade2077.test.ts",
+     "packages/engine/test/superstructure-panes.test.ts",
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ]
+   }
+  ]
+ }
+}
