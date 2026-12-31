@@ -429,7 +429,8 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
     if (s.cut.w <= 0 && (s.cut.steps?.there(s.cut.t) ?? true)) s.cut = null;
   }
   keep(rig, s.nodes, s.last);
-  s.full = keepFull(rig);
+  // Asked for by `calmOver` from its own frame; one under way may be cut by the next.
+  s.full = calmLeft(rig) > 0 ? keepFull(rig) : null;
   s.seen = rig.dying === null;
   s.swing = sw;
   s.stagger = rig.stagger;
