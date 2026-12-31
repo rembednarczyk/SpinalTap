@@ -6,6 +6,7 @@ import { planFarBuilding, planNearBuilding } from "./facade-plan";
 import { isLandmarkFrame, monumentLit, planFarLandmark, planLandmarkCables, planLandmarkSigns, planNearLandmark } from "./landmarks";
 import { pondHouse } from "./koi-wall";
 import { type SignGround, planBuildingSigns } from "./sign-plan";
+import { planStreetBladeCases } from "./street-blades";
 import { planVenueSigns } from "./venue-plan";
 import { designOf } from "./facade2077/assigned";
 import { planFarFacade2077 } from "./facade2077/plan-far";
@@ -88,3 +89,8 @@ export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], l
     if (!lite && place) planShopfronts(f, place);
   }
 };
+
+/** The cases of the model street's upright signs, near and far alike; `street` is the ground under them, null outside the full look (ADR-0143 F3). */
+export function planStreetCases(sink: MeshSink, frames: readonly FacadeFrame[], street: SignGround | null): void {
+  if (street) planStreetBladeCases(sink, frames, street);
+}
