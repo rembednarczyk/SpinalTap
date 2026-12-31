@@ -1,0 +1,56 @@
+diff --git a/packages/engine/src/renderer/character-views.ts b/packages/engine/src/renderer/character-views.ts
+index 54d828656..bab2a21e8 100644
+--- a/packages/engine/src/renderer/character-views.ts
++++ b/packages/engine/src/renderer/character-views.ts
+@@ -35,8 +35,7 @@ import { type ScanClass, scanClassOfView } from "./scan-highlight";
+ import type { FxActors, ScanVisitor } from "./screen-fx";
+ import type { GunKind, WeaponManifest } from "./weapon-mount";
+ import { takeMoves } from "./clips/move-clips";
+-import { leaveLandingRoll } from "./clips/air-clips";
+-import { stepRoll } from "./clips/roll-clips";
++import { stepRolls } from "./clips/air-clips";
+ import { stepCover } from "./clips/cover-clips";
+ import { type CoverPreview, coverPreviewOf } from "./clips/cover-preview";
+ 
+@@ -389,8 +388,7 @@ export class CharacterViews implements FxActors {
+       // Hurt (ADR-0090 point 14): it eases into the limp over half a second, out of it as slowly.
+       v.rig.hurt = easeHurt(v.rig.hurt ?? 0, t.hurt ?? 0, dt);
+       // A dodge roll (ADR-0126): the clip has the body, the rig stands under it until the crouch takes over.
+-      leaveLandingRoll(v.rig, t.air);
+-      const under = stepRoll(v.rig, t.moves?.roll ?? null, t.crouch ?? 0);
++      const under = stepRolls(v.rig, t.air, t.moves?.roll ?? null, t.crouch ?? 0);
+       // The sidestep dodge, and a blow cut short by a grab, a ladder or a car (ADR-0125 4b2a).
+       takeMoves(v.rig, t);
+       // The way out over a ladder's top or the drop from it (ADR-0127): its clip over the ladder pose.
+diff --git a/packages/engine/src/renderer/clips/air-clips.ts b/packages/engine/src/renderer/clips/air-clips.ts
+index 12c633031..065b4b8c1 100644
+--- a/packages/engine/src/renderer/clips/air-clips.ts
++++ b/packages/engine/src/renderer/clips/air-clips.ts
+@@ -3,7 +3,7 @@ import type { CharacterRig } from "../character-rig";
+ import { BODY_CLIPS } from "./body-clips.generated";
+ import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
+ import { calmOver } from "./cut-blow";
+-import { ROLL_OVER, ROLL_TIME, ROLL_UP, rollWeight } from "./roll-clips";
++import { ROLL_OVER, ROLL_TIME, ROLL_UP, rollWeight, stepRoll } from "./roll-clips";
+ 
+ /*
+  * Jumps, falls and hard landings from Mixamo's Action Adventure pack (ADR-0090, the user's clips
+@@ -74,11 +74,17 @@ const landedFrame = (s: AirState, t: number, moving: number): AirFrame | null =>
+ };
+ 
+ /** Before the frame is posed: `air` told (off the ground again) in the middle of a landing's roll cuts it short (G-2273). */
+-export const leaveLandingRoll = (rig: CharacterRig, air: number | undefined): void => {
++const leaveLandingRoll = (rig: CharacterRig, air: number | undefined): void => {
+   const s = states.get(rig);
+   if (air !== undefined && s?.roll && s.landed !== null && s.landed < ROLL_TIME - ROLL_OVER) calmOver(rig, ROLL_UP);
+ };
+ 
++/** The landing's roll and the dodge's (`stepRoll`) before the frame is posed; returns the crouch to pose it with. */
++export const stepRolls = (rig: CharacterRig, air: number | undefined, roll: number | null, crouch: number): number => {
++  leaveLandingRoll(rig, air);
++  return stepRoll(rig, roll, crouch);
++};
++
+ /**
+  * This frame's jump, fall or hard landing for the figure (after `animateRig`): the frame and its
+  * weight, or null. `speed` (m/s along the ground) eases a landing out as the figure walks or runs
