@@ -1,0 +1,111 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "391f3ba69d960d943287fb464346f52263b99fab",
+ "baseline": {
+  "files": 4,
+  "tests": 50,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "daleko: średnia od połowy",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 0,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "packages/engine/test/facade-pane-cost.test.ts > (file): if (detail <= 0.0) {"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ],
+   "key": "149b3fe906e2490b"
+  }
+ ],
+ "stopped": "pierwsza mutacja bez wyniku testów: pada (ładowanie): packages/engine/test/facade-pane-cost.test.ts > (file): if (detail <= 0.0) {",
+ "lista": {
+  "opis": "Tańsze okna elewacji: wyjścia ściany spoza okna, los witryny raz na piksel, światła bez look; progi z obu stron i podłączenia",
+  "mutacje": [
+   {
+    "nazwa": "daleko: średnia od połowy",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "if (detail <= 0.0)",
+    "zamiana": "if (detail <= 0.5)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pokój: szara szyba także za światłem",
+    "plik": "packages/engine/src/npr/toon-rooms.ts",
+    "tekst": "if (!front && lit < 0.5)",
+    "zamiana": "if (!front && lit < 1.5)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ]
+   },
+   {
+    "nazwa": "los: różowy bez końca",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "roll <= ${CLEAR} ?",
+    "zamiana": "roll <= ${CLEAR} * 3.0 ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "klinika bez neonów: własny los frontów",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "#if defined(WORN) && !defined(NEON)",
+    "zamiana": "#if defined(WORN) && defined(NEON)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "shop-fronts.ts:101 argument",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "  const one = f(CLINIC_LIGHT);",
+    "zamiana": "  const one = f(0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/shop-fronts.ts:101 CLINIC_LIGHT → 0",
+     "symbol": "neonLight"
+    }
+   }
+  ]
+ }
+}

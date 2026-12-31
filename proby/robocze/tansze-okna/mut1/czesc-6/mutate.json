@@ -1,0 +1,108 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "391f3ba69d960d943287fb464346f52263b99fab",
+ "baseline": {
+  "files": 4,
+  "tests": 50,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "witryna: wyjście wokół szyby znika",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 0,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "packages/engine/test/facade-pane-cost.test.ts > (file): if (vit < 0.5) return vec4(0.0);"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ],
+   "key": "8e64a0aaa93253ad"
+  }
+ ],
+ "stopped": "pierwsza mutacja bez wyniku testów: pada (ładowanie): packages/engine/test/facade-pane-cost.test.ts > (file): if (vit < 0.5) return vec4(0.0);",
+ "lista": {
+  "opis": "Tańsze okna elewacji: wyjścia ściany spoza okna, los witryny raz na piksel, światła bez look; progi z obu stron i podłączenia",
+  "mutacje": [
+   {
+    "nazwa": "witryna: wyjście wokół szyby znika",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "    if (vit < 0.5) return vec4(0.0);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ]
+   },
+   {
+    "nazwa": "brama: pyta każde przęsło",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "abs(c - 1.0) < 0.5) {",
+    "zamiana": "abs(c - 1.0) < 9.5) {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ]
+   },
+   {
+    "nazwa": "los: zmrok kliniki od własnego frontu",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "dark(night, one)",
+    "zamiana": "dark(night)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/clinic-portal-look.test.ts"
+    ]
+   },
+   {
+    "nazwa": "SIEĆ: szara bez domów",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "if ((${greyHere}) &&",
+    "zamiana": "if (!(${greyHere}) &&",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "CLINIC_LIGHT ×3",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "const CLINIC_LIGHT = 0;",
+    "zamiana": "const CLINIC_LIGHT = 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "auto": {
+     "constant": "CLINIC_LIGHT",
+     "side": "×3"
+    }
+   }
+  ]
+ }
+}

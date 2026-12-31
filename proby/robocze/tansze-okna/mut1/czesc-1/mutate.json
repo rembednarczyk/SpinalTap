@@ -1,0 +1,128 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "391f3ba69d960d943287fb464346f52263b99fab",
+ "baseline": {
+  "files": 4,
+  "tests": 50,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ściana: wyjście znika",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 0,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "packages/engine/test/facade-pane-cost.test.ts > (file): if (rect < 0.5 && detail >= 1.0) return vec4(0.0);"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ],
+   "key": "bc05a5a675263b16"
+  }
+ ],
+ "stopped": "pierwsza mutacja bez wyniku testów: pada (ładowanie): packages/engine/test/facade-pane-cost.test.ts > (file): if (rect < 0.5 && detail >= 1.0) return vec4(0.0);",
+ "lista": {
+  "opis": "Tańsze okna elewacji: wyjścia ściany spoza okna, los witryny raz na piksel, światła bez look; progi z obu stron i podłączenia",
+  "mutacje": [
+   {
+    "nazwa": "ściana: wyjście znika",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "  if (rect < 0.5 && detail >= 1.0) return vec4(0.0);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ]
+   },
+   {
+    "nazwa": "daleko: średnia nigdy",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "if (detail <= 0.0)",
+    "zamiana": "if (detail <= -1.0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pokój: szarej szyby nie ma",
+    "plik": "packages/engine/src/npr/toon-rooms.ts",
+    "tekst": "if (!front && lit < 0.5)",
+    "zamiana": "if (!front && lit < 0.0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "los: różowy tylko z przodu",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "by < 3.5 ||",
+    "zamiana": "by < 1.5 ||",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "DEEP ×0,5",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "const DEEP = 2;",
+    "zamiana": "const DEEP = 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "auto": {
+     "constant": "DEEP",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "shop-fronts.ts:123 warunek",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "!line.includes(OLD.light)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/shop-fronts.ts:123 !line.includes(OLD.light) → true",
+     "symbol": "shopLine"
+    }
+   }
+  ]
+ }
+}
