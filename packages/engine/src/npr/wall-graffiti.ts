@@ -25,6 +25,12 @@ export const SPRAY = {
   glow: 0.37,
   /** From which cover on the paint is whole: under it its grains thin out into the wall. */
   whole: 0.74,
+  /**
+   * The mist round a stroke is thin, so the plaster shows through its grains: their light is the plinth band's or the plaster's
+   * and so much of the paint's, up to the paint's own between the two covers. A lone pixel far lighter than the wall comes out
+   * of the picture's sharpening and smoothing as a dark cross of the opposite hue.
+   */
+  mist: { band: 0.3, wall: 0.55, own: 0.22, from: 0.45, to: 1 },
   /** The light a wall's shade leaves on it by day and by night, and a mural's floodlight: how much, of what hue, gone where the light on it is so many times more. */
   shade: { day: 0.34, night: 0.42, mural: 0.62, hue: [1, 0.95, 1.06], gone: 1.6 },
   /** How much of its own colour it keeps in light of another. */
@@ -63,6 +69,9 @@ export const GRAFFITI_PAINT_GLSL = /* glsl */ `#ifdef ${GRAFFITI}
     if (can > 7.5) paint = cans[int(min(can - 8.0, 7.0))];
     paint = clamp(paint, 0.0, 1.0);
     paint = mix(paint, vec3(0.8 * dot(paint, vec3(0.3, 0.59, 0.11)) + 0.12), ${f(SPRAY.faded)} * age);
+    float paintLight = max(dot(paint, vec3(0.3, 0.59, 0.11)), 0.02);
+    float mist = mix(vColor.b > 0.06 && vColor.b < 0.25 ? ${f(SPRAY.mist.band)} : ${f(SPRAY.mist.wall)}, paintLight, ${f(SPRAY.mist.own)});
+    paint = min(paint * mix(mist / paintLight, 1.0, smoothstep(${f(SPRAY.mist.from)}, ${f(SPRAY.mist.to)}, left / ${f(SPRAY.whole)})), 1.0);
     albedo = paint * ${f(SPRAY.paint)};
     sprayLight = vec4(paint, vColor.b);
   }

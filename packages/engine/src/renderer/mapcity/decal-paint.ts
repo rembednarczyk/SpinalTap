@@ -14,12 +14,15 @@ export const PAINT_OUT = 0.018;
 /** And what is painted over other paint, off that (m). */
 export const COAT = 0.006;
 
+/** In the colour's blue: painted on the plinth band. */
+const BAND_MARK = 0.125;
+
 const OUT: Vec = { x: 0, y: 0, z: 1 };
 
 /**
  * A piece in its own frame. Its uv is where in the atlas it is, in whole texels, for the block keeps whole numbers in half the
  * room (G-2249) and every other piece of furniture has 0. Its colour tells its paint: red how old (0 to 1), green its hue's turn
- * or, from a half up, the can a tag is sprayed from, both in sixteenths, blue its light: 1 the shining paint, a half a mural's floodlight.
+ * or, from a half up, the can a tag is sprayed from, both in sixteenths, blue its light: 1 the shining paint, a half a mural's floodlight, an eighth the plinth band's dark stone under it.
  */
 export const graffitiModel = (g: GraffitiLayout): MeshSink => {
   const sink = new MeshSink();
@@ -30,7 +33,7 @@ export const graffitiModel = (g: GraffitiLayout): MeshSink => {
   const [a, b] = [g.width / 2, graffitiHeight(g.design, g.width) / 2];
   const [lean, mid] = [graffitiLean(g), g.lift + b];
   const at = (x: number, y: number): Vec => ({ x: x * Math.cos(lean) + y * Math.sin(lean), y: mid + y * Math.cos(lean) - x * Math.sin(lean), z });
-  sink.quad([at(-a, -b), at(a, -b), at(a, b), at(-a, b)], OUT, [Math.min(2, g.age ?? 0) / 2, ((g.hue ?? 0) + (kind === "tag" ? 8 : 0)) / 16, g.glow ? 1 : kind === "mural" ? 0.5 : 0, 1]);
+  sink.quad([at(-a, -b), at(a, -b), at(a, b), at(-a, b)], OUT, [Math.min(2, g.age ?? 0) / 2, ((g.hue ?? 0) + (kind === "tag" ? 8 : 0)) / 16, g.glow ? 1 : kind === "mural" ? 0.5 : g.band ? BAND_MARK : 0, 1]);
   const uv = [left + w, top + h, left, top + h, left, top, left + w, top];
   sink.uvs.length = 0;
   sink.uvs.push(...uv);
