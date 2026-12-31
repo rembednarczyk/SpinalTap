@@ -188,6 +188,11 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 200 | luźne | 0132 E8a | Kaito z tego samego kodu, biblioteka części, miary odróżnialności | M | nic (E7 w main) | engine/ui/tools |
 | 201 | luźne | 0132 E8b | po jednej: Ume, Ren, Oyaji, Kurosawa, Genzō, Nao | S albo M na postać | E8a; od szóstego pliku E13 | engine/ui/tools |
 | 202 | luźne | 0132 E9 | poziom zamożności w kartach postaci, stali bywalcy z poziomem z ręki | M | E8a, K15 | engine/ui/tools |
+| 258 | luźne | 0132 E14a | bielizna jako warstwa podstawowa i ciało Seki bez dziur; `docs/plany/warstwy-ubran.md` | M | E8s w grze | engine/ui/tools |
+| 259 | luźne | 0132 E14b | brakujące części stroju „Ostatni kurs” | L | E14a | engine/ui/tools |
+| 260 | luźne | 0132 E14c | strefy, zakrywanie i scalanie warstw w grze | L | E14b | engine/ui/tools |
+| 261 | luźne | 0132 E14d + E14e | siedem miejsc w ekwipunku, zapis 71, ekran | M każdy | E14c | engine/ui/tools |
+| 262 | luźne | 0132 E14f, E14g | ubrania katalogu w warstwach; szafa w kapsule | M na partię | E10, E14e, kapsuła | engine/ui/tools |
 | 229 | luźne | 0132 K0 | szkielet katalogu modyfikacji | M | nic | engine/ui/tools |
 | 230 | luźne | 0132 K1 | trzy pierwsze pozycje katalogu; mierzy, ile trwa partia | M | K0 | engine/ui/tools |
 | 231 | luźne | 0132 K1b–K11b | 17 partii katalogu, kolejność i zależności w tabeli ADR-u | M każda | K0, K1 | engine/ui/tools |
