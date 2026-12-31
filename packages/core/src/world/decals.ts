@@ -17,99 +17,32 @@ export const WALL_DECALS: ReadonlySet<StreetPropKind> = new Set(["graffiti", "ho
 
 const dm = (m: number, bits: number): number => Math.max(0, Math.min((1 << bits) - 1, Math.round(m * 10)));
 
-export type GraffitiKind = "tag" | "throwup" | "piece" | "wild" | "roller" | "stencil" | "poster" | "mural" | "buff" | "hebi";
-
-/** A design: its name, its kind, how wide it is to its height, and how wide it may be painted (m). */
-export interface GraffitiDesign {
-  readonly name: string;
-  readonly kind: GraffitiKind;
-  readonly aspect: number;
-  readonly from: number;
-  readonly to: number;
-}
-
-/** The designs in the order of their number in a graffiti's variant. `tools/graffiti/graffiti.py` writes the rows; do not edit them. */
-export const GRAFFITI_TABLE: readonly GraffitiDesign[] = [
-  { name: "remur", kind: "piece", aspect: 3.1396, from: 4.6, to: 6.2 },
-  { name: "nana", kind: "piece", aspect: 2.3704, from: 4.4, to: 6.0 },
-  { name: "akira", kind: "piece", aspect: 2.2588, from: 4.2, to: 5.8 },
-  { name: "mzyk", kind: "piece", aspect: 1.7187, from: 3.6, to: 5.0 },
-  { name: "kabel", kind: "piece", aspect: 3.0968, from: 4.4, to: 6.0 },
-  { name: "zgrzyt", kind: "wild", aspect: 2.2857, from: 4.8, to: 6.6 },
-  { name: "kleks", kind: "throwup", aspect: 2.2642, from: 2.2, to: 3.6 },
-  { name: "bzik", kind: "throwup", aspect: 1.7165, from: 2.0, to: 3.2 },
-  { name: "pyk", kind: "throwup", aspect: 1.2414, from: 1.8, to: 2.8 },
-  { name: "mgla", kind: "throwup", aspect: 2.0779, from: 2.2, to: 3.6 },
-  { name: "neko", kind: "throwup", aspect: 1.338, from: 1.6, to: 2.6 },
-  { name: "gzyms", kind: "roller", aspect: 2.8194, from: 4.5, to: 8.0 },
-  { name: "jutro", kind: "roller", aspect: 5.0196, from: 5.0, to: 8.5 },
-  { name: "tag-remur", kind: "tag", aspect: 2.178, from: 1.3, to: 2.0 },
-  { name: "tag-nana", kind: "tag", aspect: 2.0984, from: 1.2, to: 1.8 },
-  { name: "tag-akira", kind: "tag", aspect: 1.4979, from: 1.1, to: 1.6 },
-  { name: "tag-mzyk", kind: "tag", aspect: 1.734, from: 0.9, to: 1.5 },
-  { name: "tag-kleks", kind: "tag", aspect: 2.0828, from: 0.9, to: 1.5 },
-  { name: "hebi", kind: "hebi", aspect: 1.5934, from: 1.2, to: 2.0 },
-  { name: "tag-ameonna", kind: "tag", aspect: 1.8079, from: 0.9, to: 1.4 },
-  { name: "tag-oko", kind: "tag", aspect: 1.7391, from: 0.8, to: 1.4 },
-  { name: "koziolek", kind: "stencil", aspect: 0.944, from: 0.7, to: 1.2 },
-  { name: "porty", kind: "stencil", aspect: 0.6387, from: 0.7, to: 1.1 },
-  { name: "cebularz", kind: "stencil", aspect: 0.8736, from: 0.7, to: 1.1 },
-  { name: "kod", kind: "stencil", aspect: 0.7735, from: 0.7, to: 1.1 },
-  { name: "hebi-szablon", kind: "hebi", aspect: 1.1755, from: 0.8, to: 1.3 },
-  { name: "plakat-oko", kind: "poster", aspect: 0.7021, from: 0.7, to: 0.9 },
-  { name: "plakat-deszcz", kind: "poster", aspect: 0.6989, from: 0.7, to: 0.9 },
-  { name: "vlepki", kind: "poster", aspect: 1.3569, from: 0.8, to: 1.1 },
-  { name: "zamal-nie", kind: "buff", aspect: 1.7124, from: 2.4, to: 3.6 },
-  { name: "zamal", kind: "buff", aspect: 1.9768, from: 2.4, to: 3.6 },
-  { name: "karp", kind: "mural", aspect: 0.6253, from: 3.6, to: 6.2 },
-  { name: "zuraw", kind: "mural", aspect: 0.6018, from: 3.6, to: 6.2 },
-];
-
-/**
- * A piece of graffiti: its design (`GRAFFITI_TABLE`), how wide it is and how high its bottom is over the ground (m, in 0.1 m
- * steps). Its height is its design's own to its width: a design is never stretched.
- */
+/** A piece of graffiti: one of 8 designs, its size and the height of its bottom over the ground (m, in 0.1 m steps). */
 export interface GraffitiLayout {
   readonly design: number;
   readonly width: number;
+  readonly height: number;
   readonly lift: number;
   /** Painted on the face of the building's plinth band (the renderer's dark stone round its foot), not on the wall behind it. */
   readonly band?: boolean;
-  /** 0 fresh, 1 faded, 2 old: chipped and pale. */
-  readonly age?: number;
-  /** Its colours turned round the wheel, in eighths. */
-  readonly hue?: number;
-  /** In a paint that shines a little by night. */
-  readonly glow?: boolean;
 }
 
-export const GRAFFITI_DESIGNS = GRAFFITI_TABLE.length;
-/** The highest lift a graffiti variant and a plate variant hold (m), and the widest graffiti. */
+export const GRAFFITI_DESIGNS = 8;
+/** The highest lift a graffiti variant and a plate variant hold (m). */
 export const GRAFFITI_MAX_LIFT = 51.1;
 export const PLATE_MAX_LIFT = 6.3;
-export const GRAFFITI_MAX_WIDTH = 12.7;
 
-/** Bits 0-5 the design, 6-12 the width (dm), 15-23 the lift (dm), 24 on the plinth band, 25-26 the age, 27-29 the hue, 30 the glow. */
+/** Bits 0-2 the design, 3-8 the width (dm), 9-14 the height (dm), 15-23 the lift (dm), 24 on the plinth band. */
 export const graffitiVariant = (g: GraffitiLayout): number =>
-  ((g.design & 63) | (dm(g.width, 7) << 6) | (dm(g.lift, 9) << 15) | (g.band ? 1 << 24 : 0) | (((g.age ?? 0) & 3) << 25) | (((g.hue ?? 0) & 7) << 27) | (g.glow ? 1 << 30 : 0)) >>> 0;
+  ((g.design & 7) | (dm(g.width, 6) << 3) | (dm(g.height, 6) << 9) | (dm(g.lift, 9) << 15) | (g.band ? 1 << 24 : 0)) >>> 0;
 
-export const graffitiLayout = (v: number): GraffitiLayout & { readonly height: number } => {
-  const design = v & 63;
-  const width = ((v >> 6) & 127) / 10;
-  return {
-    design,
-    width,
-    height: graffitiHeight(design, width),
-    lift: ((v >> 15) & 511) / 10,
-    age: (v >> 25) & 3,
-    hue: (v >> 27) & 7,
-    ...((v >> 24) & 1 ? { band: true } : {}),
-    ...((v >> 30) & 1 ? { glow: true } : {}),
-  };
-};
-
-/** How high a design is painted at a width (m). */
-export const graffitiHeight = (design: number, width: number): number => width / (GRAFFITI_TABLE[design % GRAFFITI_DESIGNS]?.aspect ?? 1);
+export const graffitiLayout = (v: number): GraffitiLayout => ({
+  design: v & 7,
+  width: ((v >> 3) & 63) / 10,
+  height: ((v >> 9) & 63) / 10,
+  lift: ((v >> 15) & 511) / 10,
+  ...((v >> 24) & 1 ? { band: true } : {}),
+});
 
 /** A house number plate: the size every plate has (m), its number and letter from the map. */
 export const HOUSE_PLATE = { width: 0.36, height: 0.24 } as const;

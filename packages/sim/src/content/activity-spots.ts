@@ -152,7 +152,8 @@ const kanal = (): readonly Placed[] => [
   wallSpot("kanal-sake-bar", "bar", 541, -68),
   wallSpot("kanal-karaoke-bar", "bar", 557.74, -33.19),
   wallSpot("kanal-south-wall", "wall", 603.58, -96.69),
-  wallSpot("kanal-north-wall", "wall", 529.38, -50.86),
+  // A metre along the wall off the corner Olejna's delivery van turns by (G-2283).
+  wallSpot("kanal-north-wall", "wall", 530.38, -50.86),
   wallSpot("kanal-vending", "vending", 594, -17),
   benchSpot("kanal-bench", 585, -88),
 ];

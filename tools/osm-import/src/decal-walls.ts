@@ -6,8 +6,6 @@
  * glass on it at all, the venues' boards on it and whether a holo-ad may hang on it. It reads the
  * renderer's modules: Node loads it through Vite's module runner (`props-build.ts`), the tests directly.
  */
-import { TERRITORIES } from "../../../packages/core/src/world/territories";
-import { TERRITORY_GROUPS } from "../../../packages/sim/src/content/territory-groups";
 import { type FacadeFrame, type Wall, frameWallMeta, metaStorey, plinthBand } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
 import { groundGlass } from "../../../packages/engine/src/renderer/mapcity/door-slots";
 import { cellKey } from "../../../packages/engine/src/renderer/mapcity/map-index";
@@ -131,6 +129,3 @@ export { lublinDoorWalls } from "./door-walls.ts";
 
 /** The decal walls of Lublin as the game draws it. */
 export const lublinDecalWalls = (): DecalWall[] => cityDecalWalls(WORLD_SCENERY);
-
-/** Where the people of Hebi stand (`TERRITORY_GROUPS`), for the gang's marks. */
-export const hebiPlaces = (): { x: number; z: number }[] => TERRITORY_GROUPS.filter((g) => TERRITORIES[g.territory].faction === "hebi").map((g) => ({ x: g.core.x, z: g.core.z }));
