@@ -192,7 +192,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 259 | luźne | 0132 E14b | brakujące części stroju „Ostatni kurs” | L | E14a | engine/ui/tools |
 | 260 | luźne | 0132 E14c | strefy, zakrywanie i scalanie warstw w grze | L | E14b | engine/ui/tools |
 | 261 | luźne | 0132 E14d + E14e | siedem miejsc w ekwipunku, zapis 71, ekran | M każdy | E14c | engine/ui/tools |
-| 262 | luźne | 0132 E14f, E14g | ubrania katalogu w warstwach; szafa w kapsule | M na partię | E10, E14e, kapsuła | engine/ui/tools |
+| 262 | luźne | 0132 E14h, E14f, E14g | komentarze przechodniów (S); ubrania katalogu w warstwach; szafa w kapsule | M na partię | E10, E14e, kapsuła | engine/ui/tools |
 | 229 | luźne | 0132 K0 | szkielet katalogu modyfikacji | M | nic | engine/ui/tools |
 | 230 | luźne | 0132 K1 | trzy pierwsze pozycje katalogu; mierzy, ile trwa partia | M | K0 | engine/ui/tools |
 | 231 | luźne | 0132 K1b–K11b | 17 partii katalogu, kolejność i zależności w tabeli ADR-u | M każda | K0, K1 | engine/ui/tools |

@@ -1,6 +1,6 @@
 # Ubrania warstwami, miejsca w ekwipunku i bielizna Seki (31.12)
 
-Plan do ADR-0132, etapy E14a–E14g. **Polecenie użytkownika (31.12):** „Dorzuć do planu generatora postaci: ubrania na postaci są warstwami/zajmują sloty. Bez ubrań Seki jest w bieliźnie. W załączniku referencje bielizny. Prawdopodobnie potrzebne będzie zwiększenie ilości slotów na ubrania w inventory. Oddzielnym etapem może być dorysowanie brakujących części ubrania ze stroju Seki itd. Rozejrzyj się jak ten problem jest rozwiązywany w gamedevie i dopasuj do tego plan”.
+Plan do ADR-0132, etapy E14a–E14h. **Polecenie użytkownika (31.12):** „Dorzuć do planu generatora postaci: ubrania na postaci są warstwami/zajmują sloty. Bez ubrań Seki jest w bieliźnie. W załączniku referencje bielizny. Prawdopodobnie potrzebne będzie zwiększenie ilości slotów na ubrania w inventory. Oddzielnym etapem może być dorysowanie brakujących części ubrania ze stroju Seki itd. Rozejrzyj się jak ten problem jest rozwiązywany w gamedevie i dopasuj do tego plan”.
 
 Zmienia decyzję z 23.12 „zostaw na razie trzy miejsca w ekwipunku”. Arkusze wzoru leżą poza repozytorium, tak jak wzór z 29.12.
 
@@ -36,9 +36,15 @@ Zmienia decyzję z 23.12 „zostaw na razie trzy miejsca w ekwipunku”. Arkusze
 
 ### Bielizna jako warstwa podstawowa
 - Należy do ciała, jest zawsze i nie jest przedmiotem: nie ma jej w ekwipunku i nie da się jej zdjąć.
-- Krój według arkusza: granatowy stanik z czarną taśmą pod spodem, śliwkowo-granatowe figi z czarnym pasem. Robocza, matowa, w kroju sportowym: szersze ramiączka i pełniejsze zabudowanie niż na wzorze.
-- Zwykła postawa i zwykła kamera podglądu ekwipunku, bez osobnych ujęć, póz i reakcji. Tkanki miękkie nie dostają większego ruchu niż pod ubraniem.
+- Krój według arkusza: granatowy stanik z czarną taśmą pod spodem, śliwkowo-granatowe figi z czarnym pasem. Krój, wycięcia i zabudowanie dokładnie jak na wzorze (użytkownik, 31.12), materiał matowy i kryjący.
+- Zwykła postawa i zwykłe kamery, w podglądzie i w mieście: bez osobnych ujęć, póz i animacji. Tkanki miękkie nie dostają większego ruchu niż pod ubraniem.
 - Dotyczy tylko Seki (27 lat). Mieszkańcy mają stały strój bez rozbierania. Dzieci nie mają takiego stanu w plikach ani w kodzie, pilnuje tego test.
+
+### Komentarze przechodniów
+- Gdy Seki idzie w samej bieliźnie, przechodzień do 8 m od niej rzuca czasem jedno zdanie w napisie i idzie dalej. Najwyżej jeden komentarz na 20 s w całej okolicy i bez powtórki tego samego w ciągu kilku minut (liczby do sprawdzenia w grze).
+- Droga jak dla okrzyków gangsterów (`WorldReaction`, klucze `world.bark.*`): sama prezentacja, bez wpływu na zachowanie, zapis i złoty hash.
+- Ton: zdziwienie, żart, troska o pogodę, obojętność miasta, które widziało już wszystko. Bez uwag o ciele, zaczepek i podtekstów. Mówią tylko dorośli.
+- 12–16 zdań po polsku i angielsku, osobne na deszcz i noc. Teksty idą do użytkownika przed wejściem do gry.
 
 ### Rysowanie
 1. Ciało i każde ubranie mają te same strefy (ok. 24: szyja, klatka, plecy, brzuch, biodra, ramię, przedramię, udo, łydka, stopa itd., lewa i prawa osobno).
@@ -57,6 +63,7 @@ Najpierw spis ze skryptów Seki, potem dorysowanie. Spodziewane braki: plecy, bo
 | E14c | strefy, zakrywanie, kształt „wciśnięty” i scalanie w grze | L | E14b | wszystkie zestawienia części w chodzie, biegu, kucaniu i siadzie: przebicie najwyżej 2 mm, zero dziur; tyle samo wywołań rysowania i trójkątów co dziś w pełnym stroju |
 | E14d | siedem miejsc w `core`, podział pancerza, zapis w wersji 71 z migracją | M | nic, scalany razem z E14e | stary zapis: ten sam strój, ten sam pancerz w każdej strefie; bluzka i buty dołożone, żeby nikt nie został bez nich |
 | E14e | ekran ekwipunku na siedem miejsc, zdejmowanie i zakładanie widoczne na podglądzie; dotyk, pad, klawiatura | M | E14c, E14d | mieści się na telefonie 640 × 360 bez przewijania; pusty slot da się wybrać i pokazuje pasujące rzeczy z plecaka |
+| E14h | komentarze przechodniów na Seki w samej bieliźnie, PL i EN | S | E14e | teksty przyjęte przez użytkownika; test: odstęp, zasięg, tylko dorośli, żadnej zmiany w zachowaniu przechodniów i policji |
 | E14f | 11 ubrań katalogu w nowych warstwach | M na partię | E10, E14c | jak E14c, razem z E11 |
 | E14g | szafa w kapsule przy Jezuickiej: zapisany wygląd niezależny od pancerza | M | E14e, kapsuła | wygląd nie zmienia pancerza ani przebrań (ADR-0033) |
 
@@ -65,8 +72,11 @@ E10 i E11 budują ubrania od razu w strefach i warstwach z tego planu. E12 (wszc
 ## Ryzyka
 - **Pamięć:** pełne ciało i pełne ubrania to więcej trójkątów w pliku niż na ekranie. Limit 300 MiB modeli jest prawie pełny (281,6), więc E14a mierzy przyrost przed budową reszty.
 - **Przebrania (ADR-0033)** czytają ubranie na torsie: po podziale liczy się warstwa wierzchnia, którą widać.
-- **Fabuła:** sceny i rozmowy zakładają ubraną Seki, patrz pytanie 1.
+- **Fabuła:** Seki może wejść w scenę w bieliźnie. Sceny i rozmowy zostają bez zmian i nie wspominają o stroju; E14e sprawdza, czy któraś nie opisuje ubrania, którego nie ma na sobie.
+- **Przedmioty na ubraniu:** kabura, pas i plecak wiszą dziś na stroju; bez spodni i kurtki potrzebują własnych pasków albo muszą zniknąć. Rozstrzyga E14c na zdjęciach.
 
-## Pytania do użytkownika
-1. **Gdzie Seki może być w samej bieliźnie?** Rekomendacja: w podglądzie ekwipunku i w swojej kapsule. W mieście bluzkę, spodnie i buty można zamienić, ale nie zdjąć bez następcy, więc sceny i przechodnie nie potrzebują osobnych reakcji.
-2. **Siedem miejsc czy sześć jak w Cyberpunku** (kamizelka w torsie wierzchnim)? Rekomendacja: siedem, bo strój „Ostatni kurs” ma kurtkę i kamizelkę naraz.
+## Decyzje użytkownika (31.12)
+„Tak, siedem miejsc, a bielizna taka jak na referencjach bez dodatkowych zabudowań - w mieście można paradować w samej bieliźnie, przechodnie nie reagują poza rzucaniem komentarzy”.
+- Siedem miejsc jak w tabeli wyżej.
+- Krój bielizny dokładnie według arkusza, bez dokładania materiału.
+- Ubranie można zdjąć wszędzie, także w mieście. Policja, gangi i przechodnie zachowują się jak zwykle, dochodzą tylko komentarze.
