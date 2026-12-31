@@ -29,7 +29,7 @@ m=[
 ("los: różowy bez końca",S,"roll <= ${CLEAR} ?","roll <= ${CLEAR} * 3.0 ?",T),
 ("los: różowy tylko z przodu",S,"by < 3.5 ||","by < 1.5 ||",T),
 ("los: różowy w każdym miejscu ściany",S,"by < 3.5 ||","by < 10.5 ||",T),
-("światła: róż neonów także bez neonów",S,"export const SHOP_LIGHT = `\n#ifdef NEON","export const SHOP_LIGHT = `\n#ifndef NOTHING",K),
+("światła: róż neonów także bez neonów",S,"export const SHOP_LIGHT = `(\n#ifdef NEON","export const SHOP_LIGHT = `(\n#ifndef NOTHING",K),
 ("światła: szarość tylko z neonami",S,"#if defined(WORN) || defined(NEON)\n  ${over(WARMTH)}","#if defined(NEON)\n  ${over(WARMTH)}",K),
 ("światła: szarość także dziś",S,"#if defined(WORN) || defined(NEON)\n  ${over(WARMTH)}","#ifndef NOTHING\n  ${over(WARMTH)}",K),
 ("SIEĆ: szara bez domów",S,"if ((${greyHere}) &&","if (!(${greyHere}) &&",T),
