@@ -10,6 +10,7 @@ Potrzebuje numpy, PIL, scipy i shapely. Ten sam zestaw wersji daje ten sam plik 
 
 import argparse
 import hashlib
+import re
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -78,18 +79,16 @@ def rozlej(im):
 
 
 def tabele(miejsca, wys):
-    rdzen = ["/** Written by `tools/graffiti/graffiti.py`; do not edit. The designs in the order of their number in a graffiti's variant. */",
-             'export type GraffitiKind = "tag" | "throwup" | "piece" | "wild" | "roller" | "stencil" | "poster" | "mural" | "buff" | "hebi";', "",
-             "/** A design: its name, its kind, how wide it is to its height, and how wide it may be painted (m). */",
-             "export interface GraffitiDesign {", "  readonly name: string;", "  readonly kind: GraffitiKind;", "  readonly aspect: number;", "  readonly from: number;", "  readonly to: number;", "}", "",
-             "export const GRAFFITI_TABLE: readonly GraffitiDesign[] = ["]
+    rdzen = ["export const GRAFFITI_TABLE: readonly GraffitiDesign[] = ["]
     silnik = ["/** Written by `tools/graffiti/graffiti.py`; do not edit. Where each design is in the atlas (texels: left, top, width, height), in the order of `GRAFFITI_TABLE`. */",
               f"export const GRAFFITI_ATLAS = {{ width: {SZER}, height: {wys} }} as const;", "", "export const GRAFFITI_RECTS: readonly (readonly [number, number, number, number])[] = ["]
     for n, (rodz, _, od, do) in SPIS.items():
         x, y, w, h = miejsca[n]
         rdzen.append(f'  {{ name: "{n}", kind: "{rodz}", aspect: {round(w / h, 4)}, from: {od}, to: {do} }},')
         silnik.append(f"  [{x}, {y}, {w}, {h}],")
-    (REPO / "packages/core/src/world/graffiti-table.generated.ts").write_text("\n".join(rdzen + ["];", ""]))
+    # W pliku z układem wariantu, bo narzędzia mapy czytają go przez node, a rdzeń nie importuje z rozszerzeniem.
+    uklad = REPO / "packages/core/src/world/decals.ts"
+    uklad.write_text(re.sub(r"export const GRAFFITI_TABLE.*?\n\];\n", lambda _: "\n".join(rdzen + ["];", ""]), uklad.read_text(), count=1, flags=re.S))
     (REPO / "packages/engine/src/renderer/mapcity/graffiti-atlas.generated.ts").write_text("\n".join(silnik + ["];", ""]))
 
 

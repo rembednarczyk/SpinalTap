@@ -4,8 +4,7 @@
  * hand's height, throw-ups and pieces on bare walls, the roller under the eaves, murals on firewalls. Some houses carry
  * several hands of several years, others nothing. Everything by hash: the same map, the same walls.
  */
-import { GRAFFITI_MAX_LIFT, graffitiHeight, graffitiVariant } from "../../../packages/core/src/world/decals.ts";
-import { GRAFFITI_TABLE, type GraffitiKind } from "../../../packages/core/src/world/graffiti-table.generated.ts";
+import { GRAFFITI_MAX_LIFT, GRAFFITI_TABLE, type GraffitiKind, graffitiHeight, graffitiVariant } from "../../../packages/core/src/world/decals.ts";
 import type { Pt } from "./geometry.ts";
 import type { DecalZone } from "./props-decals.ts";
 import { unit } from "./props-place.ts";
@@ -43,11 +42,17 @@ const TASTE: Readonly<Record<DecalZone, Partial<Record<GraffitiKind, number>>>> 
   plinth: { tag: 1, throwup: 0.8, stencil: 0.4, hebi: 2 },
 };
 
-/** The three names of the user (31.12) by the roads of the main jobs: Lubartowska, the car wash, the bus station. */
+/**
+ * Placed first, for they are to be seen: the three names of the user (31.12) at the hand's height by the roads of the main
+ * jobs (Lubartowska, the car wash, the bus station), then the murals and the wildstyle, one each, high on the city's firewalls.
+ */
 const NAMED: readonly (readonly [name: string, near: Pt])[] = [
   ["remur", { x: 546, z: 196 }], ["nana", { x: 405, z: -25 }], ["akira", { x: 801, z: 386 }],
   ["tag-remur", { x: 546, z: 196 }], ["tag-nana", { x: 405, z: -25 }], ["tag-akira", { x: 801, z: 386 }],
+  ["zuraw", { x: 546, z: 196 }], ["karp", { x: 260, z: -20 }], ["zgrzyt", { x: 700, z: 450 }],
 ];
+/** A place of the wrong height is as good as one this much further (m). */
+const WRONG_HEIGHT = 120;
 
 const far = (a: Pt, b: Pt): number => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -94,7 +99,9 @@ export const paintCity = (spots: readonly DecalSpot[], hebi: readonly Pt[]): voi
   const used = new Set<DecalSpot>();
   for (const [name, near] of NAMED) {
     const design = GRAFFITI_TABLE.findIndex((d) => d.name === name);
-    const by = spots.filter((s) => s.share > 0 && s.zone !== "plinth" && !used.has(s) && fitsOn(s, design)).sort((a, b) => far(a.at((a.u0 + a.u1) / 2), near) - far(b.at((b.u0 + b.u1) / 2), near) || (a.key < b.key ? -1 : 1));
+    const high = GRAFFITI_TABLE[design]!.kind === "mural";
+    const off = (s: DecalSpot): number => far(s.at((s.u0 + s.u1) / 2), near) + ((s.zone === "mural") === high ? 0 : WRONG_HEIGHT);
+    const by = spots.filter((s) => s.share > 0 && s.zone !== "plinth" && !used.has(s) && fitsOn(s, design)).sort((a, b) => off(a) - off(b) || (a.key < b.key ? -1 : 1));
     for (const s of by) {
       const rest = paint(s, design, fitsOn(s, design)!, true);
       if (!rest) continue;
