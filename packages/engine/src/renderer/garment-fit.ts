@@ -80,9 +80,6 @@ export const TRANSFER_REACH = REACH;
 const EVEN_ROUNDS = 3;
 /** The share of the weight on other bones than the neighbour's from which the cloth between the two tears. */
 const TORN = 0.4;
-/** How far from the torn cloth, in metres, its normals are evened out, and in how many rounds. */
-const SEAM = 0.02;
-const SEAM_ROUNDS = 6;
 
 /** A garment bone's index in the cast skeleton, or that of its nearest ancestor the cast has. */
 const targetBoneOf = (g: GarmentGeometry, target: TargetSkeleton): number[] => {
@@ -181,7 +178,6 @@ export const fitGarment = (g: GarmentGeometry, target: TargetSkeleton, body: Bod
   }
   let pushed = 0;
   let deepest = 0;
-  let normals = g.normals;
   if (body) {
     const grid = new BodyGrid(body);
     const moved = new Float32Array(count);
@@ -200,9 +196,9 @@ export const fitGarment = (g: GarmentGeometry, target: TargetSkeleton, body: Bod
     }
     for (const m of moved) if (m > 0) pushed++;
     deepest = Math.max(0, ...moved);
-    if (body.joints && body.weights) normals = evenNormals(g, positions, evenWeights(g, joints, weights, transferWeights(positions, joints, weights, grid, body)));
+    if (body.joints && body.weights) evenWeights(g, joints, weights, transferWeights(positions, joints, weights, grid, body));
   }
-  return { positions, normals, joints, weights, pushed, deepest };
+  return { positions, normals: g.normals, joints, weights, pushed, deepest };
 };
 
 /** The bone of a vertex's largest weight. */
@@ -248,53 +244,21 @@ const putWeights = (joints: Float32Array, weights: Float32Array, v: number, mix:
   }
 };
 
-/** The place of each vertex: vertices the file split at one place count as one. */
-const placesOf = (g: GarmentGeometry): { readonly placeOf: readonly number[]; readonly count: number } => {
+/** Step 4: the lent weights evened out where they tear; vertices the file split at one place count as one. */
+const evenWeights = (g: GarmentGeometry, joints: Float32Array, weights: Float32Array, lent: ReadonlySet<number>): void => {
   const places = new Map<string, number>();
   const placeOf = Array.from({ length: g.positions.length / 3 }, (_, v) => {
     const key = [0, 1, 2].map((a) => Math.round(g.positions[v * 3 + a]! * 1e5)).join();
     if (!places.has(key)) places.set(key, places.size);
     return places.get(key)!;
   });
-  return { placeOf, count: places.size };
-};
-
-/** The places a triangle's edge joins, of the vertices `of` takes. */
-const besideOf = (g: GarmentGeometry, placeOf: readonly number[], count: number, of: (v: number) => boolean): Set<number>[] => {
-  const beside = Array.from({ length: count }, () => new Set<number>());
+  const beside = Array.from({ length: places.size }, () => new Set<number>());
   for (let i = 0; i < g.indices.length; i++) {
     const [v, w] = [g.indices[i]!, g.indices[i % 3 === 2 ? i - 2 : i + 1]!];
-    if (!of(v) || !of(w) || placeOf[v] === placeOf[w]) continue;
+    if (!lent.has(v) || !lent.has(w) || placeOf[v] === placeOf[w]) continue;
     beside[placeOf[v]!]!.add(placeOf[w]!);
     beside[placeOf[w]!]!.add(placeOf[v]!);
   }
-  return beside;
-};
-
-/** The file's normals, those within `SEAM` of the torn vertices evened out along the cloth. */
-const evenNormals = (g: GarmentGeometry, positions: Float32Array, torn: readonly number[]): Float32Array => {
-  if (torn.length === 0) return g.normals;
-  const seam = new Set<number>();
-  for (let v = 0; v < positions.length / 3; v++)
-    if (torn.some((t) => Math.hypot(positions[t * 3]! - positions[v * 3]!, positions[t * 3 + 1]! - positions[v * 3 + 1]!, positions[t * 3 + 2]! - positions[v * 3 + 2]!) <= SEAM)) seam.add(v);
-  const { placeOf, count } = placesOf(g);
-  const beside = besideOf(g, placeOf, count, () => true);
-  const normals = new Float32Array(g.normals);
-  let now = Array.from({ length: count }, () => [0, 0, 0]);
-  placeOf.forEach((p, v) => now[p]!.forEach((_, a) => (now[p]![a]! += normals[v * 3 + a]!)));
-  const unit = (n: readonly number[]): number[] => n.map((c) => c / (Math.hypot(...n) || 1));
-  now = now.map(unit);
-  const places = new Set([...seam].map((v) => placeOf[v]!));
-  for (let round = 0; round < SEAM_ROUNDS; round++)
-    now = now.map((own, p) => (places.has(p) ? unit([...beside[p]!].reduce((sum, q) => sum.map((c, a) => c + now[q]![a]!), own.map((c) => c * beside[p]!.size))) : own));
-  for (const v of seam) normals.set(now[placeOf[v]!]!, v * 3);
-  return normals;
-};
-
-/** Step 4: the lent weights evened out where they tear, at once at every vertex of a place; the vertices it tore at. */
-const evenWeights = (g: GarmentGeometry, joints: Float32Array, weights: Float32Array, lent: ReadonlySet<number>): number[] => {
-  const { placeOf, count } = placesOf(g);
-  const beside = besideOf(g, placeOf, count, (v) => lent.has(v));
   let now = beside.map(() => new Map<number, number>());
   for (const v of lent) for (let k = 0; k < 4; k++) if (weights[v * 4 + k]! > 0) now[placeOf[v]!]!.set(joints[v * 4 + k]!, weights[v * 4 + k]!);
   const apart = (a: ReadonlyMap<number, number>, b: ReadonlyMap<number, number>): number =>
@@ -308,7 +272,5 @@ const evenWeights = (g: GarmentGeometry, joints: Float32Array, weights: Float32A
       return mix;
     });
   }
-  const at = [...lent].filter((v) => torn.has(placeOf[v]!));
-  for (const v of at) putWeights(joints, weights, v, now[placeOf[v]!]!);
-  return at;
+  for (const v of lent) if (torn.has(placeOf[v]!)) putWeights(joints, weights, v, now[placeOf[v]!]!);
 };

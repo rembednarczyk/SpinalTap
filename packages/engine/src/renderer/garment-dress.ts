@@ -1,6 +1,6 @@
 import type { AppearanceDescriptor, GarmentMeshId, PaletteKey } from "@seki/core";
 import type { AbstractMesh, Mesh, Scene, TransformNode } from "../babylon";
-import { IMPORTED_OUTLINE_WIDTH, applyOutline } from "../npr/outline";
+import { COAT_OUTLINE_WIDTH, IMPORTED_OUTLINE_WIDTH, applyOutline } from "../npr/outline";
 import type { ToonMaterials } from "../npr/toon-material";
 import { wearArmsOut } from "./arm-room";
 import type { CharacterRig } from "./characters";
@@ -162,7 +162,7 @@ export class GarmentDresser {
         if (anchor && spec.hat) {
           // As thin a line as the model's own, whatever the add-on's scale: the rig's thick one ran over the shell and the brow.
           applyOutline(mesh, IMPORTED_OUTLINE_WIDTH / mesh.scaling.x);
-        } else if (shell) applyOutline(mesh, IMPORTED_OUTLINE_WIDTH); // in the cloth's own space, so the model's own width
+        } else if (shell) applyOutline(mesh, COAT_OUTLINE_WIDTH); // as thin as the jacket's line under it: a plate's edges stand out by themselves
         else applyOutline(mesh);
         list.push({ id: a.mesh, mesh, onModel: shell !== null || anchor !== undefined });
       }

@@ -1,7 +1,7 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type AbstractMesh, Scene, Vector3, VertexBuffer } from "../src/babylon";
+import { type AbstractMesh, Matrix, Scene, Vector3, VertexBuffer } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
@@ -47,6 +47,13 @@ const skinned = (m: AbstractMesh): Vector3[] => {
   return out;
 };
 
+/** How a bone turns what hangs on it from its place at rest, in the world. */
+const turnOf = (m: AbstractMesh, name: RegExp): Matrix => {
+  const at = m.skeleton!.bones.find((b) => name.test(b.name))!.getIndex();
+  const world = m.computeWorldMatrix(true);
+  return Matrix.Invert(world).multiply(Matrix.FromArray(m.skeleton!.getTransformMatrices(m), at * 16)).multiply(world);
+};
+
 /** A triangle of the vest in the character's frame: across (u), up (v) and out from the vest's middle (d). */
 type Tri = readonly (readonly [number, number, number])[];
 
@@ -80,11 +87,12 @@ const piercing = (scene: Scene, id: EntityId, views: CharacterViews): { count: n
   const vest = scene.getMeshByName(`e${id}-vest-plate`)!;
   const body = views.rigOf(id)!.body;
   body.computeWorldMatrix(true);
-  const fwd = body.getDirection(Vector3.Forward());
+  const vp = skinned(vest);
+  // Ahead of the chest, which turns against the hips as she walks: the straps' upright edges are no face of the vest.
+  const fwd = Vector3.TransformNormal(body.getDirection(Vector3.Forward()), turnOf(vest, /upperchest/i));
   fwd.y = 0;
   fwd.normalize();
   const right = Vector3.Cross(Vector3.Up(), fwd).normalize();
-  const vp = skinned(vest);
   const centre = vp.reduce((a, p) => a.addInPlace(p), Vector3.Zero()).scaleInPlace(1 / vp.length);
   const at = (p: Vector3): [number, number, number] => [Vector3.Dot(p.subtract(centre), right), p.y, Vector3.Dot(p.subtract(centre), fwd)];
   const sides: Tri[][] = [[], []];

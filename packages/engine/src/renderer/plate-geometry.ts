@@ -40,16 +40,16 @@ export interface PlateShape {
 
 const rgb = (hex: number): Rgb => [(hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
 /** Graphite cloth, its darker binding, the webbing and the stitches across it. */
-const BASE = rgb(0x3d4146);
-const TRIM = rgb(0x1f2227);
-const WEB = rgb(0x2b2e33);
-const STITCH = rgb(0x131519);
+const BASE = rgb(0x302f30);
+const TRIM = rgb(0x121213);
+const WEB = rgb(0x1e1e20);
+const STITCH = rgb(0x0a0a0b);
 
 /** The boards' own measures. */
 const CARRIER = { half: [0.098, 0.104], hem: 0.965, neck: 1.222, rise: 0.036, back: 1.256, lift: 0.011, trim: 0.01 } as const;
-const PANEL = { half: 0.08, hem: 0.995, top: 1.205, corner: 0.052, lift: 0.02 } as const;
+const PANEL = { half: 0.08, hem: 0.995, top: 1.19, corner: 0.045, lift: 0.02 } as const;
 const WEBBING = { rows: [1.061, 1.108, 1.155], tall: 0.022, half: 0.074, stitches: [-0.0555, -0.0185, 0.0185, 0.0555], lift: 0.0225 } as const;
-const STRAP = { half: 0.025, ends: 0.077, top: 0.093, from: 1.19, lift: 0.018 } as const;
+const STRAP = { half: 0.025, ends: 0.08, top: 0.094, from: 1.19, lift: 0.021 } as const;
 const BAND = { low: 0.985, high: 1.075, from: 0.085, lift: 0.009 } as const;
 const BUCKLE = { from: 0.24, to: 0.42, lift: 0.0135 } as const;
 /** How wide the bevel is, and how far the walls go into the cloth. */
@@ -211,6 +211,10 @@ interface Board {
   readonly sink: (p: Point) => number;
   readonly colour: (i: number, j: number) => Rgb;
   readonly wall: Rgb;
+  /** It lies on another piece: no ink hull round it, which the piece under it let through in dashes. */
+  readonly on?: boolean;
+  /** Its edges stand upright, not aslant with its face: it keeps to its width beside a collar. */
+  readonly upright?: boolean;
 }
 
 type Mix = (y: number) => readonly Share[];
@@ -242,7 +246,7 @@ class Writer {
     else this.out.indices.push(a, c, b);
   }
 
-  board({ s, t, at, lift, sink, colour, wall }: Board, out: (p: Point) => Point): void {
+  board({ s, t, at, lift, sink, colour, wall, on = false, upright = false }: Board, out: (p: Point) => Point): void {
     const E = 0.02;
     const spots = t.map((v) =>
       s.map((u) => {
@@ -250,7 +254,8 @@ class Writer {
         const [ua, ub, va, vb] = [clamp(u - E, 0, 1), clamp(u + E, 0, 1), clamp(v - E, 0, 1), clamp(v + E, 0, 1)];
         const n = unit(cross(minus(at(ub, v), at(ua, v)), minus(at(u, vb), at(u, va))));
         const normal: Point = dot(n, out(p)) < 0 ? [-n[0], -n[1], -n[2]] : n;
-        return { p, n: normal, face: along(p, normal, lift) };
+        const off = upright ? unit([0, normal[1], normal[2]]) : normal;
+        return { p, n: normal, off, face: along(p, off, lift) };
       }),
     );
     for (let j = 0; j + 1 < t.length; j++)
@@ -266,12 +271,12 @@ class Writer {
     const rings = loop.map((v, k) => {
       const [a, b] = [loop.at(k - 1)!, loop[(k + 1) % loop.length]!];
       const side = (from: typeof v, to: typeof v): Point => {
-        const c = unit(cross(minus(to.p, from.p), v.n));
+        const c = unit(cross(minus(to.p, from.p), v.off));
         return dot(c, minus(v.p, middle)) < 0 ? [-c[0], -c[1], -c[2]] : c;
       };
       const w = unit(along(side(a, v), side(v, b), 1));
       const edge = along(v.face, w, BEVEL);
-      return { w, ids: [this.put(v.face, v.n, wall), this.put(along(edge, v.n, -BEVEL), w, wall), this.put(along(edge, v.n, -lift - sink(v.p)), w, wall)] };
+      return { w, ids: [this.put(v.face, v.n, wall), this.put(along(edge, v.off, -BEVEL), on ? v.n : w, wall), this.put(along(edge, v.off, -lift - sink(v.p)), w, wall)] };
     });
     rings.forEach((r, k) => {
       const q = rings[(k + 1) % rings.length]!;
@@ -339,7 +344,7 @@ const boards = (w: Writer, side: Side, sign: 1 | -1): void => {
     },
     ahead(sign),
   );
-  const high = (x: number): number => PANEL.top - 0.9 * Math.max(0, Math.abs(x) - PANEL.corner);
+  const high = (x: number): number => PANEL.top - 0.8 * Math.max(0, Math.abs(x) - PANEL.corner);
   w.board(
     {
       s: even(12),
@@ -352,6 +357,7 @@ const boards = (w: Writer, side: Side, sign: 1 | -1): void => {
       sink: () => -CARRIER.lift + 0.002,
       colour: () => BASE,
       wall: TRIM,
+      on: true,
     },
     ahead(sign),
   );
@@ -367,6 +373,7 @@ const boards = (w: Writer, side: Side, sign: 1 | -1): void => {
         sink: () => -PANEL.lift + 0.001,
         colour: (i) => (i % 2 === 1 ? STITCH : WEB),
         wall: STITCH,
+        on: true,
       },
       ahead(sign),
     );
@@ -417,6 +424,7 @@ const straps = (w: Writer, cloth: PlateCloth, front: Side, back: Side): void => 
         sink: () => INTO,
         colour: (i) => (i === 0 || i === 3 ? TRIM : BASE),
         wall: TRIM,
+        upright: true,
       },
       ([, y, z]) => [0, y - LEVEL, z - middle],
     );
@@ -451,7 +459,7 @@ const bands = (w: Writer, cuts: readonly (readonly [Cut, Cut][])[], front: Side,
     };
     const out = ([x, , z]: Point): Point => [x, 0, z - middle];
     w.board({ s: even(12), t: [0, 0.11, 0.5, 0.89, 1], at: at(BAND.low, BAND.high, 0, 1), lift: BAND.lift, sink: () => INTO, colour: (_, j) => (j === 0 || j === 3 ? TRIM : BASE), wall: TRIM }, out);
-    w.board({ s: even(3), t: even(1), at: at(BAND.low + 0.018, BAND.high - 0.018, BUCKLE.from, BUCKLE.to), lift: BUCKLE.lift, sink: () => -BAND.lift + 0.001, colour: () => WEB, wall: STITCH }, out);
+    w.board({ s: even(3), t: even(1), at: at(BAND.low + 0.018, BAND.high - 0.018, BUCKLE.from, BUCKLE.to), lift: BUCKLE.lift, sink: () => -BAND.lift + 0.001, colour: () => WEB, wall: STITCH, on: true }, out);
   }
 };
 
