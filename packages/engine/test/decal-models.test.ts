@@ -1,4 +1,4 @@
-import { DRAIN_GRATE, GRAFFITI_DESIGNS, HOUSE_PLATE, STICKER, STICKER_HOSTS, type StreetPropItem, grateVariant, graffitiHeight, graffitiVariant, hostFace, hostFaces, plateVariant, stickerVariant } from "@seki/core";
+import { DRAIN_GRATE, GRAFFITI_DESIGNS, HOUSE_PLATE, STICKER, STICKER_HOSTS, type StreetPropItem, grateVariant, graffitiHeight, graffitiLean, graffitiVariant, hostFace, hostFaces, plateVariant, stickerVariant } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Matrix, Vector3 } from "../src/babylon";
 import { MeshSink } from "../src/renderer/mesh-sink";
@@ -29,7 +29,11 @@ describe("graffiti (ADR-0058 stage 6)", () => {
         const g = graffitiModel({ design, width, lift });
         const height = graffitiHeight(design, width);
         expect(g.vertexCount, `design ${design}`).toBe(4);
-        for (const p of points(g)) {
+        // Turned back by the hand's lean round the piece's middle.
+        const lean = graffitiLean({ design, width, lift });
+        const mid = lift + height / 2;
+        const straight = points(g).map((p) => ({ x: p.x * Math.cos(lean) - (p.y - mid) * Math.sin(lean), y: mid + p.x * Math.sin(lean) + (p.y - mid) * Math.cos(lean), z: p.z }));
+        for (const p of straight) {
           expect(Math.abs(p.x)).toBeCloseTo(width / 2, 9);
           expect([0, 1]).toContain(Math.round(((p.y - lift) / height) * 1e6) / 1e6);
           expect(p.z).toBe(PAINT_OUT);
@@ -40,8 +44,8 @@ describe("graffiti (ADR-0058 stage 6)", () => {
         for (let i = 0; i < 4; i++) {
           expect([g.normals[i * 3], g.normals[i * 3 + 1], g.normals[i * 3 + 2]]).toEqual([0, 0, 1]);
           // Read from the left: the reader's left is the piece's +x, the picture's top its +y.
-          expect(g.uvs[i * 2]).toBe(g.positions[i * 3]! > 0 ? Math.min(...us!) : Math.max(...us!));
-          expect(g.uvs[i * 2 + 1]).toBe(g.positions[i * 3 + 1]! > lift + EPS ? Math.min(...vs!) : Math.max(...vs!));
+          expect(g.uvs[i * 2]).toBe(straight[i]!.x > 0 ? Math.min(...us!) : Math.max(...us!));
+          expect(g.uvs[i * 2 + 1]).toBe(straight[i]!.y > lift + EPS ? Math.min(...vs!) : Math.max(...vs!));
         }
       }
     }
