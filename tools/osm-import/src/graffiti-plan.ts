@@ -30,6 +30,8 @@ export interface DecalSpot {
   readonly bottom: number;
   readonly cap: number;
   readonly at: (u: number) => Pt;
+  /** From how many places on the ground (of `VIEWS`) the wall is seen at u, `y` high. */
+  readonly seen: (u: number, y: number) => number;
   /** Paints it, unless something is in the way. */
   readonly put: (p: { readonly u: number; readonly width: number; readonly bottom: number; readonly top: number; readonly maxLift: number; readonly variant: (lift: number) => number }) => boolean;
 }
@@ -51,6 +53,9 @@ const NAMED: readonly (readonly [name: string, near: Pt])[] = [
   ["tag-remur", { x: 546, z: 196 }], ["tag-nana", { x: 405, z: -25 }], ["tag-akira", { x: 801, z: 386 }],
   ["zuraw", { x: 546, z: 196 }], ["karp", { x: 260, z: -20 }], ["zgrzyt", { x: 700, z: 450 }],
 ];
+/** From how many places a piece has to be seen to be worth its paint, and one placed first. */
+export const SEEN = 6;
+const SEEN_WELL = 14;
 /** A place of the wrong height is as good as one this much further (m). */
 const WRONG_HEIGHT = 120;
 
@@ -83,6 +88,7 @@ export const paintCity = (spots: readonly DecalSpot[], hebi: readonly Pt[]): voi
     const height = graffitiHeight(design, width);
     const low = kind === "roller" ? s.cap - height - 0.1 : kind === "tag" || kind === "stencil" || kind === "poster" || (kind === "hebi" && height < 1.6) ? Math.min(Math.max(s.bottom, s.bottom - 0.3 + HAND - height / 2 + (unit(`${k}:y`) - 0.5) * 0.4), s.cap - height - 0.1) : s.bottom;
     const u = s.u0 + width / 2 + unit(`${k}:u`) * (s.u1 - s.u0 - width);
+    if (s.seen(u, low + height / 2) < (plain ? SEEN_WELL : SEEN)) return null;
     const at = s.at(u);
     const shine = !plain && (kind === "tag" || kind === "throwup" || kind === "hebi") && unit(`${k}:glow`) < 0.2 && nearest(glows, at) > GLOW_APART;
     const years = unit(`${k}:age`);

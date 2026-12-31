@@ -37,6 +37,7 @@ import { segmentDistance } from "../../../packages/core/src/math/geometry2d.ts";
 import type { Pt } from "./geometry.ts";
 import type { Tags } from "./osm.ts";
 import { addStreetDecals } from "./props-decals-street.ts";
+import { seenFrom } from "./graffiti-seen.ts";
 import { type DecalSpot, paintCity } from "./graffiti-plan.ts";
 import { LISTED_BUILDINGS } from "./listed-buildings.ts";
 import { yawOf } from "./props-place.ts";
@@ -412,6 +413,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
   const byBuilding = new Map<string, DecalWall[]>();
   for (const w of walls) byBuilding.set(w.building, [...(byBuilding.get(w.building) ?? []), w]);
   const spots: DecalSpot[] = [];
+  const seen = seenFrom(site.chunks);
   for (const [building, list] of byBuilding) {
     const tags = ctx.buildingTags?.get(list[0]!.osm);
     // What each wall already carries: its doors (ADR-0058 stage 9), then the plate, the graffiti round them.
@@ -429,6 +431,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
           spots.push({
             ...s, building, zone, key: `${building}:${k}:${zone}:${i}`,
             at: (u) => pointOn(w, u),
+            seen: (u, y) => seen(pointOn(w, u), { x: w.nx, z: w.nz }, ctx.groundY(pointOn(w, u)), y),
             share: (PAINT[w.district] ?? 0) * ZONE_SHARE[zone],
             put: (p) => {
               // A building over a district's edge: the piece goes by the district it is in.
