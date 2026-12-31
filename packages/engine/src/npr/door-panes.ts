@@ -23,7 +23,7 @@ export const DOOR_PANES = {
    * from one another; two fields on each half under them, off its edges and off each other; half the slit between the halves and half a line's width; how much of the lights is the even glow `even` of their light, for in so low a band the dark goods left little of it; and the steels.
    */
   phone: {
-    out: 0.126, leaf: 2.3, over: 0.06, plinth: 0.28, from: 1.25, to: 1.65, side: 0.14, apart: 0.07, off: 0.07, slit: 0.015, line: 0.0125, soft: 0.55, even: 0.8,
+    out: 0.126, leaf: 2.3, over: 0.06, plinth: 0.28, from: 1.25, to: 1.65, side: 0.14, apart: 0.07, off: 0.07, slit: 0.015, line: 0.0125, soft: 0.55, even: 0.95,
     steel: { plate: [0.168, 0.182, 0.232], field: [0.215, 0.232, 0.29], dark: [0.085, 0.095, 0.125] },
   },
 } as const;
