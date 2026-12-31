@@ -1,0 +1,336 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "96b7f3d213911cfdce3c5ef3739ce678a7d89d39",
+ "baseline": {
+  "files": 18,
+  "tests": 791,
+  "unfinished": 0,
+  "failedFiles": [
+   "packages/sim/test/police-unit-golden.test.ts",
+   "packages/sim/test/traffic-golden.test.ts",
+   "packages/engine/test/ground-cut.test.ts",
+   "packages/engine/test/map-ground-golden.test.ts"
+  ],
+  "note": "",
+  "result": "pada",
+  "loadOnly": false,
+  "failed": [
+   "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call far from her, in and out of her reach (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call far from her, in and out of her reach (seed 1) 1` mismatched",
+   "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call with no way back from it (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call with no way back from it (seed 1) 1` mismatched",
+   "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) lanes side by side at a bend, a pair on them (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > lanes side by side at a bend, a pair on them (seed 1) 1` mismatched"
+  ]
+ },
+ "rows": [
+  {
+   "name": "MOVED ×0,5",
+   "file": "packages/sim/src/content/lublin/step-landings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 111,
+    "unfinished": 100,
+    "failedFiles": [
+     "packages/sim/test/police-unit-golden.test.ts",
+     "packages/sim/test/traffic-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call far from her, in and out of her reach (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call far from her, in and out of her reach (seed 1) 1` mismatched",
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) lanes side by side at a bend, a pair on them (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > lanes side by side at a bend, a pair on them (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts"
+   ],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/baked-terrain.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/sim/test/chunk-terrain.test.ts",
+    "packages/sim/test/flight-ramps.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/terrain-tiles.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/sim/test/barriers.test.ts",
+    "packages/sim/test/tile-registry-scenes.test.ts"
+   ],
+   "key": "e4b18cb6488046f9",
+   "auto": {
+    "constant": "MOVED",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "step-landings.ts:55 działanie 2",
+   "file": "packages/sim/src/content/lublin/step-landings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 111,
+    "unfinished": 100,
+    "failedFiles": [
+     "packages/sim/test/police-unit-golden.test.ts",
+     "packages/sim/test/traffic-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call far from her, in and out of her reach (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call far from her, in and out of her reach (seed 1) 1` mismatched",
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) lanes side by side at a bend, a pair on them (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > lanes side by side at a bend, a pair on them (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts"
+   ],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/baked-terrain.test.ts",
+    "packages/sim/test/chunk-terrain.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/terrain-tiles.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/sim/test/flight-ramps.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/sim/test/barriers.test.ts",
+    "packages/sim/test/tile-registry-scenes.test.ts"
+   ],
+   "key": "59e977dc49518e24"
+  },
+  {
+   "name": "step-landings.ts:60 warunek 2",
+   "file": "packages/sim/src/content/lublin/step-landings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 111,
+    "unfinished": 100,
+    "failedFiles": [
+     "packages/sim/test/police-unit-golden.test.ts",
+     "packages/sim/test/traffic-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call far from her, in and out of her reach (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call far from her, in and out of her reach (seed 1) 1` mismatched",
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) lanes side by side at a bend, a pair on them (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > lanes side by side at a bend, a pair on them (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts"
+   ],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/baked-terrain.test.ts",
+    "packages/sim/test/chunk-terrain.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/terrain-tiles.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/sim/test/flight-ramps.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/sim/test/barriers.test.ts",
+    "packages/sim/test/tile-registry-scenes.test.ts"
+   ],
+   "key": "4aa4cdcd53f7e8f6"
+  },
+  {
+   "name": "step-landings.ts:62 argument",
+   "file": "packages/sim/src/content/lublin/step-landings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 111,
+    "unfinished": 100,
+    "failedFiles": [
+     "packages/sim/test/police-unit-golden.test.ts",
+     "packages/sim/test/traffic-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call far from her, in and out of her reach (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call far from her, in and out of her reach (seed 1) 1` mismatched",
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) lanes side by side at a bend, a pair on them (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > lanes side by side at a bend, a pair on them (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts"
+   ],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/baked-terrain.test.ts",
+    "packages/sim/test/chunk-terrain.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/terrain-tiles.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/sim/test/flight-ramps.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/sim/test/barriers.test.ts",
+    "packages/sim/test/tile-registry-scenes.test.ts"
+   ],
+   "key": "4b71c093b0e53074"
+  },
+  {
+   "name": "step-landings.ts:63 warunek 2",
+   "file": "packages/sim/src/content/lublin/step-landings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 111,
+    "unfinished": 100,
+    "failedFiles": [
+     "packages/sim/test/police-unit-golden.test.ts",
+     "packages/sim/test/traffic-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call far from her, in and out of her reach (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call far from her, in and out of her reach (seed 1) 1` mismatched",
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) lanes side by side at a bend, a pair on them (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > lanes side by side at a bend, a pair on them (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts"
+   ],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/baked-terrain.test.ts",
+    "packages/sim/test/chunk-terrain.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/terrain-tiles.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/sim/test/flight-ramps.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/sim/test/barriers.test.ts",
+    "packages/sim/test/tile-registry-scenes.test.ts"
+   ],
+   "key": "6c50189f0adc3f5a"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "",
+  "mutacje": [
+   {
+    "nazwa": "MOVED ×0,5",
+    "plik": "packages/sim/src/content/lublin/step-landings.ts",
+    "tekst": "const MOVED = 0.05;",
+    "zamiana": "const MOVED = 0.025;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "MOVED",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "step-landings.ts:55 działanie 2",
+    "plik": "packages/sim/src/content/lublin/step-landings.ts",
+    "tekst": "  const spare = (i: number) => lengthOf(runs[i]!) - levels[i]![0] - levels[i]![1] - Math.abs(at[i + 1]! - at[i]!) / STEEPEST;",
+    "zamiana": "  const spare = (i: number) => lengthOf(runs[i]!) - levels[i]![0] + levels[i]![1] - Math.abs(at[i + 1]! - at[i]!) / STEEPEST;",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/content/lublin/step-landings.ts:55 - → +",
+     "symbol": "bendGround"
+    }
+   },
+   {
+    "nazwa": "step-landings.ts:60 warunek 2",
+    "plik": "packages/sim/src/content/lublin/step-landings.ts",
+    "tekst": "first > last",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/content/lublin/step-landings.ts:60 first > last → false",
+     "symbol": "bendGround"
+    }
+   },
+   {
+    "nazwa": "step-landings.ts:62 argument",
+    "plik": "packages/sim/src/content/lublin/step-landings.ts",
+    "tekst": "    const by = Math.min(MOVED, Math.min(-spare(i), spare(next)) * STEEPEST);",
+    "zamiana": "    const by = Math.min(MOVED, Math.min(-spare(0), spare(next)) * STEEPEST);",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/content/lublin/step-landings.ts:62 i → 0",
+     "symbol": "bendGround"
+    }
+   },
+   {
+    "nazwa": "step-landings.ts:63 warunek 2",
+    "plik": "packages/sim/src/content/lublin/step-landings.ts",
+    "tekst": "by > 0",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/content/lublin/step-landings.ts:63 by > 0 → false",
+     "symbol": "bendGround"
+    }
+   }
+  ]
+ }
+}

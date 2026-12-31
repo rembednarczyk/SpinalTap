@@ -1,0 +1,222 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "1bf93dacdd69ef99dd441bb58098edc6ffc0f41e",
+ "baseline": {
+  "files": 1,
+  "tests": 20,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "MOVED ×0,5",
+   "file": "packages/sim/src/content/lublin/step-landings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/sim/test/step-landings.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/step-landings.test.ts > the landings of a steps way at its bends (G-2278) take room from the next run by moving the bend up to 5 cm, towards the end of the one that is short of it: AssertionError: expected 3.825 to be close to 3.8000000000000007, received difference is 0.024999999999999467, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts"
+   ],
+   "key": "8ad6bc516d4d37a9",
+   "auto": {
+    "constant": "MOVED",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "step-landings.ts:55 działanie 2",
+   "file": "packages/sim/src/content/lublin/step-landings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "unfinished": 17,
+    "failedFiles": [
+     "packages/sim/test/step-landings.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/step-landings.test.ts > the landings of a steps way at its bends (G-2278) give way to the climb where the rest of the run would be steeper than STEEPEST, under what a walker climbs: AssertionError: expected 0.909 to be close to 1, received difference is 0.09099999999999997, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts"
+   ],
+   "key": "853f30f3f21dad59"
+  },
+  {
+   "name": "step-landings.ts:60 warunek 2",
+   "file": "packages/sim/src/content/lublin/step-landings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/sim/test/step-landings.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/step-landings.test.ts > the landings of a steps way at its bends (G-2278) take room from the next run by moving the bend up to 5 cm, towards the end of the one that is short of it: AssertionError: expected 3.85 to be close to 3.8000000000000007, received difference is 0.04999999999999938, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts"
+   ],
+   "key": "e46e41f18d5f1ac4"
+  },
+  {
+   "name": "step-landings.ts:62 argument",
+   "file": "packages/sim/src/content/lublin/step-landings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/sim/test/step-landings.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/step-landings.test.ts > the landings of a steps way at its bends (G-2278) take room from the next run by moving the bend up to 5 cm, towards the end of the one that is short of it: AssertionError: expected 3.85 to be close to 3.8000000000000007, received difference is 0.04999999999999938, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts"
+   ],
+   "key": "2f987cfe12777dc4"
+  },
+  {
+   "name": "step-landings.ts:63 warunek 2",
+   "file": "packages/sim/src/content/lublin/step-landings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/sim/test/step-landings.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/step-landings.test.ts > the landings of a steps way at its bends (G-2278) take room from the next run by moving the bend up to 5 cm, towards the end of the one that is short of it: AssertionError: expected 3.85 to be close to 3.8000000000000007, received difference is 0.04999999999999938, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts"
+   ],
+   "key": "43f3f3daae7b5bf4"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "",
+  "mutacje": [
+   {
+    "nazwa": "MOVED ×0,5",
+    "plik": "packages/sim/src/content/lublin/step-landings.ts",
+    "tekst": "const MOVED = 0.05;",
+    "zamiana": "const MOVED = 0.025;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts"
+    ],
+    "auto": {
+     "constant": "MOVED",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "step-landings.ts:55 działanie 2",
+    "plik": "packages/sim/src/content/lublin/step-landings.ts",
+    "tekst": "  const spare = (i: number) => lengthOf(runs[i]!) - levels[i]![0] - levels[i]![1] - Math.abs(at[i + 1]! - at[i]!) / STEEPEST;",
+    "zamiana": "  const spare = (i: number) => lengthOf(runs[i]!) - levels[i]![0] + levels[i]![1] - Math.abs(at[i + 1]! - at[i]!) / STEEPEST;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/step-landings.ts:55 - → +",
+     "symbol": "bendGround"
+    }
+   },
+   {
+    "nazwa": "step-landings.ts:60 warunek 2",
+    "plik": "packages/sim/src/content/lublin/step-landings.ts",
+    "tekst": "first > last",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/step-landings.ts:60 first > last → false",
+     "symbol": "bendGround"
+    }
+   },
+   {
+    "nazwa": "step-landings.ts:62 argument",
+    "plik": "packages/sim/src/content/lublin/step-landings.ts",
+    "tekst": "    const by = Math.min(MOVED, Math.min(-spare(i), spare(next)) * STEEPEST);",
+    "zamiana": "    const by = Math.min(MOVED, Math.min(-spare(0), spare(next)) * STEEPEST);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/step-landings.ts:62 i → 0",
+     "symbol": "bendGround"
+    }
+   },
+   {
+    "nazwa": "step-landings.ts:63 warunek 2",
+    "plik": "packages/sim/src/content/lublin/step-landings.ts",
+    "tekst": "by > 0",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/step-landings.ts:63 by > 0 → false",
+     "symbol": "bendGround"
+    }
+   }
+  ]
+ }
+}

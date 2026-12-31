@@ -70,3 +70,14 @@ Uwagi oceny 7 w całości: `/root/wzor-seki/praca/uwagi-runda8.md`. Gałąź i w
 - **Bez zmian:** twarz, szyja z wszczepem, porty, kurtka kuriera poza dopasowaniem do punktu 3, spodnie, buty. Dorosła, naturalna postać w stroju roboczym, bez obcisłości.
 - **Limity:** 20 000 trójkątów, plik do 2 MiB, przenikania nie więcej niż w rundzie 7. Mniej trójkątów na fryzurze jest dozwolone.
 - **Arkusz `ark8.png`:** wzór, runda 6, runda 8: głowa z ośmiu stron w tej samej skali, tabela obrysów, kamizelka z przodu, 3/4, boku i tyłu, sylwetka z siedmiu stron obok wzoru, gra z 1 i 3 m w dzień i w nocy (przód, bok, 3/4 z tyłu, tył), trzy klatki biegu i chodu. Kadry pokazują postać w całości albo samą głowę i strój roboczy, bez kadrów skupionych na ciele. Pliki pomocnicze w `/root/wzor-seki/praca/r8/`, wzorów nie kopiujesz poza `/root/wzor-seki`.
+
+
+## Runda 9 (tylko włosy; START DOPIERO PO ZGODZIE UŻYTKOWNIKA, zapisze ją orkiestrator w docs/decyzje.md)
+Punkt wyjścia: 3d78cf6e5. Pełne uwagi z liczbami: /root/wzor-seki/praca/uwagi-runda9.md (punkty „WŁOSY”). Metoda jednej powłoki zostaje. Kamizelka, sylwetka, biust, biodra, twarz, wszczepy i strój są zamrożone: różnica poza włosami to błąd.
+1. **Najpierw miara.** Tabela obrysów mierzy dziś tylko szerokości. Dopisz wysokość dolnej krawędzi w pięciu miejscach (środek karku, 2,5 i 5 cm od środka, przy uchu, koniec przedniego pasma) dla tyłu, profilu i 3/4 oraz szerokość masy za uchem. Wzór i model w tej samej skali głowy. Bez tej tabeli nie oddawaj.
+2. Tył dłuższy o 2,5-3 cm: środek 0,82-0,85 wysokości głowy, przy uszach 0,92-0,94.
+3. Dół z tyłu łukiem przechodzi w przednie pasma, uskok najwyżej 0,5 cm, pasmo zamknięte gładką ścianką, 1-2 szpice zamiast zębów. Kąt żuchwy zakryty.
+4. Masa za uchem szersza o 2-2,5 cm, dalekie pasmo w 3/4 pełne, powłoka przy czujniku szersza o 0,8-1 cm (czujnik wystaje najwyżej 0,5 cm).
+5. Całe ucho widoczne z konturem i płatkiem. Kosmyki szerokie u nasady zamiast drucików. Z tyłu 7-9 ciemnych klinów i nacięcia krawędzi.
+6. Po wydłużeniu sprawdź na nowo obrót głowy o 40 stopni i pochylenie o 22 wobec kołnierza kurtki, kamizelki i kurtki Hebi: włosy leżą na kołnierzu, nie w nim.
+Kadr rozstrzygający: gra z 1, 2 i 3 m od tyłu i z 3/4 od tyłu, dzień i noc, obok wzoru. Drobiazgi kamizelki i kropki Hebi zostają na porcję wejścia do gry.

@@ -1,4 +1,5 @@
 - refactor/adr0142-c0-podzial-shadera: e5cfc3a4d5ebb9c7e43e443ebf4ac330a5c20972, worktree cien, odtworzenie: git fetch <plik> refactor/adr0142-c0-podzial-shadera:refactor/adr0142-c0-podzial-shadera
 - feat/adr0143-fragment-okna: 2e75fc16fce0eb20ba3bedd9777284e70fbeb795, worktree fokna, odtworzenie: git fetch <plik> feat/adr0143-fragment-okna:feat/adr0143-fragment-okna
-- fix/schody-zbocza: 96b7f3d213911cfdce3c5ef3739ce678a7d89d39, worktree schody3, odtworzenie: git fetch <plik> fix/schody-zbocza:fix/schody-zbocza
+- feat/adr0143-graffiti-od-nowa: cefc6fe00a0e294aefb2a4f94ecc6edce12f2546, worktree graffiti, odtworzenie: git fetch <plik> feat/adr0143-graffiti-od-nowa:feat/adr0143-graffiti-od-nowa
+- fix/schody-zbocza: a54eefaadcf6db0c4724022cbcfda69a0c8959cb, worktree schody3, odtworzenie: git fetch <plik> fix/schody-zbocza:fix/schody-zbocza
 - feat/adr0132-e8s-seki: 3d78cf6e541ef1d02c71e9efc199a0eb8569db37, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
