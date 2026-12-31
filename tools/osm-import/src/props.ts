@@ -4,7 +4,7 @@
  * and the generated chunks into
  * the map tiles' `props` layer (`packages/app/public/map/<tile>.props.json`, ADR-0114 E1a; `props-build.ts`), the street's
  * traffic net over that furniture into the tiles' `traffic` layer and the table of routes (`traffic-routes.json`, ADR-0115
- * B3c5b; `traffic-layer.ts`), then the control numbers;
+ * B3c5b; `traffic-layer.ts`), the delivery vans' lines it is made with (`van-table.ts`, G-2224), then the control numbers;
  * `--check` compares the table with what it would write (`pnpm tables:check`, exit 1 when they differ).
  */
 import { buildProps, trafficOver } from "./props-build.ts";
