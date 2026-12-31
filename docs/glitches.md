@@ -6418,6 +6418,42 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: map
 
+### G-2299 Z bronią w dłoni ręka Seki wchodzi w ciało do 4 cm przy przerwanym przewrocie
+- Ważność: S4 · Zasięg: przerwany przewrót z pistoletem albo karabinem
+- Opis: Kontrola #2240 (31.12), 60 kl./s: ranna z karabinem 3,5 cm, z pistoletem 3,9; skok po lądowaniu z karabinem 3,7; zachwianie z karabinem 3,9. Na main zwykle do 1 cm, do 4,2 cm w innych przejściach (lądowanie, drabina). Trwa ułamek sekundy. Tabele: v-osr-c.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2300 Potrącenie w osłonie przestawia ciało o 0,57 m w jednej klatce
+- Ważność: S4 · Zasięg: Seki, ganger i policjant w osłonie, potrącenie autem
+- Opis: Kontrola #2240: poza potrącenia zastępuje całą pozę, więc przejście jej nie obejmuje; ze stania 0,13 m.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2301 Cios zaczęty w klatce, w której urywa się przewrót, przerzuca głowę o 0,9-1,5 m
+- Ważność: S4 · Zasięg: Seki, cios dokładnie na końcu przewrotu
+- Opis: Kontrola #2240, tak samo na main: cios celowo omija przejście. Sprawdzić najpierw, czy gracz może do tego doprowadzić.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2302 Chwyt można zacząć w trakcie przewrotu
+- Ważność: S4 · Zasięg: przewrót obok przeciwnika i klawisz chwytu
+- Opis: Kontrola #2240: takedownCandidate nie sprawdza roll, przewrót gra dalej pod pozą trzymania. Stan sprzed zmiany. Razem z tym: trzymany zaraz po przewrocie ma skok głowy 1,86 m (dziś nieosiągalne, przewrót robi tylko gracz).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2303 Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
+- Ważność: S4 · Zasięg: twarde lądowanie w biegu
+- Opis: Autor #2240 (31.12), tak samo na main.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2304 Test zaparkowanych aut (tile-registry-parked) przekracza próg czasu na wolnym runnerze
+- Ważność: S4 · Zasięg: CI, zadanie Unit test time
+- Opis: #2238 (400a7b40f), zmiana tylko w engine: test kolejności aut kafli przekroczył próg czasu, cały przebieg był wolniejszy niż main. Skrócić test albo podzielić (it.each), progu nie podnosić.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
