@@ -23,8 +23,9 @@ export interface StepFace {
 
 /** The city's terrains as the map city holds them, laid on the first band's need. */
 let terrains: TerrainEntries | null = null;
+export const cityTerrains = (): TerrainEntries => (terrains ??= mapGround(WORLD_SCENERY.filter((i) => i.view.kind === "terrain")).terrains);
 /** Where a band's side lies on the map's edge, told as the renderer tells it (G-703). */
-const mapEdgeAt: MapEdgeAt = (a, c) => (terrains ??= mapGround(WORLD_SCENERY.filter((i) => i.view.kind === "terrain")).terrains).onMapEdge(a, c);
+const mapEdgeAt: MapEdgeAt = (a, c) => cityTerrains().onMapEdge(a, c);
 
 /** Twice the area under which a triangle is a sliver of the drape, read by its normal (m²). */
 const SLIVER = 2e-3;

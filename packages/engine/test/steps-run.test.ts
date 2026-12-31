@@ -1,7 +1,10 @@
 import { STEP_NORM } from "@seki/core";
+import { LUBLIN_CHUNKS } from "@seki/sim/lublin";
+import { stepBandsOf } from "../../sim/src/content/lublin/terrain-items";
 import { describe, expect, it } from "vitest";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import type { P2 } from "../src/renderer/mapcity/polygon";
+import { stepRunOf } from "../src/renderer/mapcity/steps-osm";
 import { planSteps } from "../src/renderer/mapcity/steps-plan";
 
 /** A wide flight's strips along one run (G-2277), up x on ground climbing 0.35 a metre. */
@@ -74,5 +77,22 @@ describe("the strips of a wide flight drawn along its run (G-2277)", () => {
     // 1.08 cm over the run, under 1 cm to the shorter strip's own end.
     expect(flat(0)).toBeGreaterThan(2);
     expect(flat(0.29)).toBeGreaterThan(2);
+  });
+});
+
+describe("the ground baked level under the map's flights (G-2278)", () => {
+  it("is of the run each of their strips is drawn along, at a bend too", () => {
+    const flat = (ring: readonly P2[]) => ring.flatMap((p) => [p.x, p.z]).join(",");
+    let strips = 0;
+    const off = LUBLIN_CHUNKS.flatMap((c) => stepBandsOf(c.id)).flatMap(({ a, b, rings }) =>
+      rings.flatMap((ring) => {
+        strips++;
+        const run = stepRunOf(ring);
+        // None: a sliver at a chunk's edge, drawn by its own box.
+        return !run || flat([run.a, run.b]) === flat([a, b]) ? [] : [`${run.id}: ${flat(ring)}`];
+      }),
+    );
+    expect(strips).toBeGreaterThan(150);
+    expect(off).toEqual([]);
   });
 });
