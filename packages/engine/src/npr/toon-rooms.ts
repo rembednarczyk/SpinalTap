@@ -1,5 +1,5 @@
 import { POND, POND_GLSL } from "./koi-pond";
-import { SHOP_LIGHT, shopLine } from "./shop-fronts";
+import { SHOP_LIGHT, shopDark, shopLine } from "./shop-fronts";
 import { SHOPS_GLSL } from "./toon-shops";
 import { clinicWall } from "./worn-mark";
 
@@ -314,7 +314,8 @@ vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 a
   // The dark gate into the courtyard and a pulled shutter lie in the wall as the windows do, with no room behind them.
   bool gate = !front && row < 0.5 && style < 1.5 && abs(c - 1.0) < 0.5 && hash(vec2(seed, 3.0)) >= 0.35;
   if (gate) pane = vec4(0.16 * wide, 0.0, 0.84 * wide, 0.8 * ground);
-${shopLine("  bool closed = gate || (front && step(0.8, hash(vec2(c, seed * 7.0))) * night > 0.5);", "night")}
+${shopDark("its", "night", "front")}
+${shopLine("  bool closed = gate || (front && step(0.8, hash(vec2(c, seed * 7.0))) * night > 0.5);", "night", "its")}
   // The aquarium is lit day and night.
   if (pond) {
     closed = false;
@@ -329,7 +330,7 @@ ${shopLine("  bool closed = gate || (front && step(0.8, hash(vec2(c, seed * 7.0)
   float lit = closed ? 0.0 : front ? 0.5 + 0.5 * night : glow > 0.5 ? 1.0 : 0.0;
   vec3 light = ${HOME_LIGHT};
   if (front) {
-${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
+${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night", "its")}
     light = pond ? vec3(0.133, 0.878, 0.941) : ${SHOP_LIGHT};
   }
 #ifdef DUSK
@@ -370,7 +371,7 @@ ${LAMPED_GLSL}
       vec3 room = pond ? pondWater(in2 - 0.5 * (pane.xy + pane.zw), s, pane.zw - pane.xy, c, px, dist, show) * mix(${f(POND.day)}, 1.0, night) : front || lamped ? shopRoom(in2, s, size, pane, light, id, front ? shopKind(floor(seed * 256.0)) : 1.0, px, dist) : lit > 0.0 ? homeRoom(in2, s, size, pane, light, id, px, dist) : vec3(0.0);
       if (lamped && !front) room = lampLit(room, light);
       seen = glazed(room, mirror, sheen, cut(pane.w - 0.16, in2.y, px), front ? lit * lit : lit, day);
-      if (!front) {
+      if (!front && lit < 0.5) {
         // Nobody home: grey glass that holds a little of the street's light, every field its own shade, and one glint across it.
         float field = hash(vec2(step(mid, in2.x) + 2.0 * (step(low, in2.y) + step(bar, in2.y)), id));
         float across = in2.x - mid + 0.55 * (in2.y - 0.5 * (pane.y + pane.w)) - (hash(vec2(id, 31.0)) - 0.5) * 0.6 * (pane.z - pane.x);

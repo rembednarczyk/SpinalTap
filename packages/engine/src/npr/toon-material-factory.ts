@@ -17,8 +17,8 @@ import { PAINTED } from "./wall-paint";
 import { PAINTED_INK } from "./painted-ink";
 import { PANES } from "./toon-panes";
 import { ROOMS } from "./toon-rooms";
-import { SHEET, SHEET_MAP, SHEET_SAMPLER, SHEET_TONES, SHEET_UNIFORMS, SHEET_VERTEX_TONE, type SheetTone, vertexToned } from "./sheet-tones";
 import { TOON_FRAGMENT, TOON_VERTEX } from "./toon-shader";
+import { GRAFFITI, GRAFFITI_SAMPLER } from "./wall-graffiti";
 import { WORN, WORN_LITE } from "./wall-wear";
 import { WET_MIRROR, WET_MIRROR_LITE } from "./wet-mirror";
 import { WET_PANE_UNIFORMS } from "./wet-panes";
@@ -103,8 +103,6 @@ export interface ToonMaterialSpec {
   readonly detail?: DetailBinding | null;
   /** The parts of the trial look compiled in (ADR-0143). */
   readonly look?: CityLook;
-  /** The sheet shading (ADR-0142) of a character's surface: what it paints and the shade its file brings; null: today's shading. */
-  readonly sheet?: { readonly tone: SheetTone; readonly shade: BaseTexture | null } | null;
   /** No pass draws the wet street's reflections (a phone): the ground does. */
   readonly mirrorsItself?: boolean;
 }
@@ -120,22 +118,22 @@ const figured = (p: ToonPreset, look: CityLook): boolean => look.figures && !!p.
  * probe, and the preset's own colours. The shared light rig, lights and shadow come later.
  */
 export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, spec: ToonMaterialSpec = {}): ShaderMaterial => {
-  const { texture = null, alpha = null, tint = false, lining = null, leggings = null, extra = [], env = null, detail = null, look = TODAY_LOOK, sheet = null, mirrorsItself = false } = spec;
-  const shade = texture ? (sheet?.shade ?? null) : null;
+  const { texture = null, alpha = null, tint = false, lining = null, leggings = null, extra = [], env = null, detail = null, look = TODAY_LOOK, mirrorsItself = false } = spec;
   const lite = look.wet && mirrorsItself && p.water === true;
   const m = new ShaderMaterial(
     `toon-${name}`,
     scene,
     { vertexSource: TOON_VERTEX, fragmentSource: dentedFragment(TOON_FRAGMENT) },
     {
-      attributes: texture ? ["position", "normal", "uv"] : p.city ? ["position", "normal", "uv", "uv2", ...(p.water ? ["uv3"] : [])] : ["position", "normal"],
-      uniforms: [...UNIFORMS, ...(look.rooms && p.city === "facade" ? [POND_CLOCK] : []), ...(figured(p, look) ? FIGURE_NEON_UNIFORMS : []), ...(sheet ? SHEET_UNIFORMS : [])],
-      samplers: [...SAMPLERS, ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : []), ...(look.neons && p.city ? [p.city === "facade" ? NEON_SAMPLER : NEON_STREET_SAMPLER] : []), ...(misty(p, look) ? [NEON_AIR_SAMPLER] : []), ...(shade ? [SHEET_SAMPLER] : [])],
+      attributes: texture ? ["position", "normal", "uv"] : p.city ? ["position", "normal", "uv", "uv2", ...(p.water ? ["uv3"] : [])] : ["position", "normal", ...(p.graffiti ? ["uv"] : [])],
+      uniforms: [...UNIFORMS, ...(look.rooms && p.city === "facade" ? [POND_CLOCK] : []), ...(figured(p, look) ? FIGURE_NEON_UNIFORMS : [])],
+      samplers: [...SAMPLERS, ...(p.graffiti ? [GRAFFITI_SAMPLER] : []), ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : []), ...(look.neons && p.city ? [p.city === "facade" ? NEON_SAMPLER : NEON_STREET_SAMPLER] : []), ...(misty(p, look) ? [NEON_AIR_SAMPLER] : [])],
       defines: [
         ...(texture ? ["UV1", "TEXTURE", ...(alpha ? [alpha] : []), ...(tint ? ["TINT"] : []), ...(lining ? ["LINING"] : []), ...(leggings ? ["LEGGINGS"] : [])] : []),
         ...(p.surface === "concrete" ? ["CONCRETE_PANELS"] : p.surface === "metal" ? ["METAL_PANELS"] : []),
         ...(p.vertexFlags ? ["DRESS_FLAGS"] : []),
         ...(p.city === "facade" ? ["UV1", "UV2", "FACADE"] : p.city === "ground" ? ["UV1", "UV2", "MAP_GROUND"] : []),
+        ...(p.graffiti && !texture ? ["UV1", GRAFFITI] : []),
         ...(p.water ? ["WATER_MASK"] : []),
         ...extra,
         ...(env ? ["ENV_REFLECT"] : []),
@@ -149,7 +147,6 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
         ...(figured(p, look) ? [FIGURE_NEON, ...(p.vertexFlags ? [FIGURE_NEON_CROWD] : [])] : []),
         ...(look.wet ? [WET_MIRROR, ...(lite ? [WET_MIRROR_LITE] : [])] : []),
         ...(look.rooms && p.city === "facade" ? [ROOMS] : []),
-        ...(sheet ? [SHEET, ...(shade ? [SHEET_MAP] : []), ...(vertexToned(name) ? [SHEET_VERTEX_TONE] : [])] : []),
         ...(look.facades && p.city === "facade" ? [PANES, WORN, ...(mirrorsItself ? [WORN_LITE] : [])] : []),
       ],
       needAlphaBlending: alpha === "ALPHABLEND",
@@ -174,15 +171,6 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
   });
   if (p.held && marksScene(look)) m.alphaMode = SOLID_MODE;
   if (texture) m.setTexture("baseSampler", texture);
-  if (sheet) {
-    const tone = SHEET_TONES[sheet.tone];
-    m.setColor3("sheetLight", Color3.FromArray(tone.light));
-    m.setColor3("sheetShade", Color3.FromArray(tone.shade));
-    m.setColor3("sheetDeep", Color3.FromArray(tone.deep));
-    m.setFloat("sheetEdge", tone.edge);
-    m.setFloat("sheetGamma", texture && !texture.gammaSpace ? 1 : 0);
-    if (shade) m.setTexture(SHEET_SAMPLER, shade);
-  }
   if (lining) m.setColor3("lining", hex(lining));
   if (leggings) {
     m.setColor3("leggings", hex(leggings.color));

@@ -42,11 +42,6 @@ export const FIGURE_NEON_LOOK = {
    * `bend` tells what is broad from what is round as a head or a leg: how far its normal turns in a metre (from, to). The crowd, of boxes, has no edge, only sides: so much on them (`side`), and on its
    * faces. `gain`: how much brighter than the cloth, before what passes white is cut; its share, and that on skin and on a light cloth (`pale`).
    */
-  /**
-   * On the sheet shading (ADR-0142) skin and light cloth take the light as well, as a flat patch with a hard edge on the side to the sign: from which turn on,
-   * how much of the paint goes to the light's colour, and how bright that is against the paint; the rim is on them too, so strong (`rim`).
-   */
-  sheet: { from: [0.16, 0.2], share: 0.42, bright: 1.15, rim: 0.85 },
   rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 },
   /** What is painted this clear (its chroma, its brightness: from, to) keeps its own colour but for `share`: a bow, not cloth. */
   clear: { chroma: [0.5, 0.7], bright: [0.3, 0.42], share: 0 },
@@ -117,26 +112,14 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
   float held = 1.0 - ${f(1 - L.clear.share)} * smoothstep(${pair(L.clear.chroma)}, chroma) * smoothstep(${pair(L.clear.bright)}, most);
   float pale = smoothstep(${pair(L.plane.paint)}, dot(paint, eye));
   vec3 lit = mix(cloth, color, pale) + (paint + 0.06) * figureNeonHue * smoothstep(${pair(L.plane.from)}, toward) * (1.0 - pale) * ${f(L.plane.gain)};
-#ifdef SHEET
-  float shone = dot(lit, eye) * ${f(L.sheet.bright)} / max(dot(figureNeonHue, eye), 0.35);
-  lit = mix(lit, figureNeonHue * shone, smoothstep(${pair(L.sheet.from)}, toward) * pale * held * ${f(L.sheet.share)});
-#endif
   float away = smoothstep(${pair(L.rim.over)}, dist);
   vec2 edge = mix(vec2(${pair(L.rim.near)}), vec2(${pair(L.rim.far)}), away);
-#ifdef SHEET
-  float whole = mix(1.0, ${f(L.sheet.rim)}, pale);
-#else
   float whole = mix(1.0, ${f(L.rim.pale)}, pale);
-#endif
 #ifdef FIGURE_NEON_CROWD
   whole *= ${f(L.rim.side)};
 #else
   float behind = dot(figureNeonAt - vWorldPos.xz, normalize(cameraPosition.xz - vWorldPos.xz));
   edge = mix(mix(vec2(1.0), mix(vec2(${pair(L.rim.broad.near)}), vec2(${pair(L.rim.broad.far)}), away), max(away, smoothstep(${pair(L.rim.behind)}, behind))), edge, smoothstep(${pair(L.rim.bend)}, bend));
-#ifdef SHEET
-  // Cloth folds into hollows; skin and light hair keep the sign's light on every edge.
-  whole *= mix(outerEdge(n, normalize(cameraPosition - vWorldPos), away), 1.0, pale);
-#endif
 #endif
   // A pixel soft from afar, or a rim a pixel wide would flicker with the hair.
   float rim = smoothstep(edge.x - ${f(L.rim.soft)} * px * away, edge.y + ${f(L.rim.soft)} * px * away + 0.001, 1.0 - toEye) * step(${f(DUSK_LOOK.rim.back)}, toEye) * whole;
