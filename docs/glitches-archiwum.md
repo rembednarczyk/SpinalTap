@@ -2,6 +2,43 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2272 Cofanie radiowozu nie ma łącznej granicy i nie czyta mapy za wozem
+- Ważność: S4 · Zasięg: world/police-turn.ts backUp, blockedBehind; police-stages.ts warunki hunt
+- Opis: Kontrola #2209: gdy ktoś co pół sekundy staje na nowo 1 m przed maską, wóz cofa odcinkami do 29,5 m i dotyka ścian i aut (do 2 kJ). Wyszło tylko przy przestawianiu postaci. Warunki hunt przy backUp i sweepClear nie mają testu.
+- Status: naprawione (31.12, 2230 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2235 Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
+- Ważność: S3 · Zasięg: Seki 1,5-2 m od punktu; dojazd na Karłowicza (-304;-226), Plac Zamkowy (678;160)
+- Opis: Kontrola 2 #2181: pchnięcie ponad 0,3 m w 55 z 104 ustawień (przed zmianą 49), potem uderzenie do 29,9 kJ (przed 41,6). Na Karłowicza pcha stojącą do 2,3 m w 5 z 12 (przed 7 z 12). Bez obrażeń Seki.
+- Status: naprawione (31.12, 2230 scalony); wcześniej: częściowo (#2209: pchnięcia ponad 0,3 m 55 → 21 ze 104 ustawień; w 22 sonda stawia Seki w bryle wozu); wcześniej: w PR #2209; wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2234 Radiowóz objeżdża Seki u zbiegu Słowikowskiego i Szkolnej i wjeżdża w bryłę
+- Ważność: S3 · Zasięg: (996;591), Seki przy zawracającym wozie
+- Opis: Kontrola #2181: 2 z 32 ustawień, 47,8 i 50,6 kJ (przed zmianą 9 z 32, 51-59 kJ); nie dojeżdża 5 z 32 (przed 13).
+- Status: naprawione (31.12, 2230 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2233 Kapucyńska S 20: zawracający radiowóz zahacza słupek, gdy Seki stoi przy punkcie
+- Ważność: S4 · Zasięg: słupek (161;-194), Seki 1,6-2,4 m od punktu, kąty 200-232 stopni
+- Opis: Kontrola #2181: 10 z 27 ustawień, 1,9-2,1 kJ. Przed #2181 wóz pchał tam Seki albo nie dojeżdżał.
+- Status: naprawione (31.12, 2230 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2232 Radiowóz mijający stojące auto nie liczy odsunięcia przy autach z naprzeciwka
+- Ważność: S4 · Zasięg: police-beside.ts goBy, sąsiedni pas bliżej niż 2,7 m od osi
+- Opis: Kontrola #2181: goBy odsuwa wóz do 0,3 m w bok, a gapRound czyta auta z naprzeciwka bez tego odsunięcia. Sonda na Grafa: pas z naprzeciwka 2,45 m od osi daje uderzenie 19,8 kJ, 2,7 m luz 0,16 m. Pasy leżą zwykle od 2,6 m. Bez testu: warunek o === over w goBy i besideSpeed bez mijanego auta.
+- Status: naprawione (31.12, 2230 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2203 Radiowóz nie dojeżdża na wezwanie na Słowikowskiego (trasa 82, S 20)
+- Ważność: S3 · Zasięg: 3 z 3 ziaren w 55 s, wóz stoi 14-17 s
+- Opis: Tak samo na main przed #2175. Znalezione w kontroli #2175.
+- Status: naprawione (31.12, 2230 scalony); wcześniej: częściowo (29.12, #2181): osobówkę na końcu pasa wóz mija; szersze auto (połowa szerokości od 0,975 m) nadal go blokuje, także przy powrocie (896;625); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+- 29.12: z 8 wezwań na Słowikowskiego dojeżdża 6 (przedtem 2), w 2 wóz ociera czekające auto 0,5-0,9 kJ: pochyła jezdnia znosi go ok. 0,25 m, a goBy czyta linię, nie wóz. Próba pełzania 1 m/s przy 0,12 m dała 2 zderzenia w 117 ustawieniach i została wycofana. Przy okazji w docs/mutacje/radiowoz-reszta.json opis „równoważna” przy besideSpeed poprawić na „prawie równoważna”.
+
 ### G-2224 Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
 - Ważność: S3 · Zasięg: lista LEFT w tools/glitch-scan/test/lane-clear.test.ts
 - Opis: Pasy, którymi nie jeździ radiowóz, zostały poza porządkami #2165; bryły stoją w obrysie pasa. Do rozstrzygnięcia: przesunąć pas albo bryłę, z kuratorem.
