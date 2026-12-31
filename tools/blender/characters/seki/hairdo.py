@@ -146,7 +146,7 @@ def hung(angle, y, share, out_=0.):
 
 def hem(angle):
     """The height of the mane's end: over the ports behind, falling in an arc to the jaw under the ears."""
-    return np.interp(np.abs(angle - 180), [0, 24, 42, 60, 80, 92], [1.4060, 1.4035, 1.3940, 1.3820, 1.3740, 1.3710])
+    return np.interp(np.abs(angle - 180), [0, 24, 42, 60, 80, 92], [1.4050, 1.4000, 1.3890, 1.3790, 1.3730, 1.3710])
 
 
 def teeth(share, deep, gap, seed, tip):
@@ -220,7 +220,7 @@ def mane():
 def inner(sign):
     """The dark mass behind the ear seen from the front: from the mane's front edge in to the neck, down to the height of the lips."""
     u, v = np.linspace(0, 1, 9), np.array([0, .35, .7, 1.])
-    low = np.interp(u, [0, .5, 1], [1.3790, 1.3720, 1.3660]) + .0015 * (np.arange(9) % 2)
+    low = np.interp(u, [0, .5, 1], [1.3810, 1.3770, 1.3700]) + .0015 * (np.arange(9) % 2)
     y = 1.4640 + (low - 1.4640) * v[:, None]
     x = np.interp(u, [0, .5, 1], [.0985, .0750, .0500]) * np.ones((4, 1))
     z = np.interp(u, [0, .5, 1], [.0285, .0390, .0445]) * np.ones((4, 1))
@@ -248,14 +248,14 @@ def wing(sign):
 
 # The fringe read off the drawing, from her right to her left: the strands' points (millimetres from the middle, height, half the width of a blunt end)
 # and the feet of the slits between them. Two slits are open high over the brows; the middle strand is the broad one that comes down to the nose.
-TIPS = ((-76.0, 1.4440, 0), (-59.5, 1.4640, 0), (-44.1, 1.4654, 0), (-36.0, 1.4728, 0), (-27.7, 1.4629, 0), (-15.4, 1.4698, 0),
+TIPS = ((-79.0, 1.4460, 0), (-59.5, 1.4640, 0), (-44.1, 1.4654, 0), (-36.0, 1.4728, 0), (-27.7, 1.4629, 0), (-15.4, 1.4698, 0),
         (-0.7, 1.458, 7.5), (11.8, 1.4629, 0), (18.1, 1.4715, 0), (26.5, 1.4654, 0), (40.9, 1.4757, 0), (48.3, 1.4679, 0),
-        (59.5, 1.4655, 0), (76.0, 1.4450, 0))
+        (59.5, 1.4655, 0), (79.0, 1.4470, 0))
 SLITS = ((-65.5, 1.4740), (-50.2, 1.4875), (-40.4, 1.4906), (-31.1, 1.4862), (-21.3, 1.5034), (-9.8, 1.4801),
          (7.8, 1.4801), (15.2, 1.4826), (21.3, 1.4862), (36.0, 1.5107), (44.6, 1.4899), (51.7, 1.4862),
          (65.5, 1.4740))
 FRINGE_WIDE = 64  # degrees on each side; what lies past 56 is under the long lock
-BEND = 1.6  # how late a strand narrows to its point: 1 is a straight tooth
+BEND = 1.4  # how late a strand narrows to its point: 1 is a straight tooth
 
 
 def fringe():
@@ -272,7 +272,7 @@ def fringe():
         point = side(mm)
         wide = side(mm + blunt) - point
         for foot, y0, to in ((feet[k], high[k], None), (feet[k], high[k], point - wide), ((feet[k] + feet[k + 1]) / 2, (high[k] + high[k + 1]) / 2, point), (feet[k + 1], high[k + 1], point + wide)):
-            turns.append(np.full(4, foot) if to is None else foot + (to - foot) * v ** BEND)
+            turns.append(np.full(4, foot) if to is None else foot + (to - foot) * v ** (BEND if abs(mm) < 70 else .75))
             heights.append(np.full(4, y0) if to is None else y0 + (end + (.0012 if blunt and to != point else 0) - y0) * v)
     turns.append(np.full(4, feet[-1]))
     heights.append(np.full(4, high[-1]))
@@ -282,7 +282,8 @@ def fringe():
     number = np.minimum(np.arange(turn.shape[1]) // 4, len(TIPS) - 1)
     free = np.concatenate([np.zeros(7), v])[:, None]
     turn = np.concatenate([np.repeat(turn[:1], 7, 0), turn])
-    p, n = hung(turn, y, share, .0030 * share - .0035 * free * (y < 1.490) + .0014 * ((number % 2) * 2 - 1) * free)
+    temple = np.interp(np.abs(turn), [38, 50], [0, 1])  # there it hangs clear of the lashes
+    p, n = hung(turn, y, share, .0030 * share - .0035 * free * (y < 1.490) * (1 - 2 * temple) + .0014 * ((number % 2) * 2 - 1) * free)
 
     def colours(a, b, s, t):
         im = flat(a, BASE)

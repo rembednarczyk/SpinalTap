@@ -118,7 +118,7 @@ def leg_middle(leg, y):
     return np.stack([leg.sign * cx, np.asarray(y, float), cz], 1)
 
 
-def strap(leg, points, lift=.0070):
+def strap(leg, points, lift=.0045):
     """A band along (angle, height) points round the leg, over the cloth, `STRAP` wide."""
     q = np.array(points, float)
     a = np.linspace(q[0, 0], q[-1, 0], 17)
