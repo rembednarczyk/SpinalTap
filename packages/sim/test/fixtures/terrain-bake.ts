@@ -45,6 +45,8 @@ export interface WholeTerrain {
 
 /** How far off a run's box a point of its steps may lie (m): the tables round to 0.1 m. */
 const ROUNDED = 0.15;
+/** How much farther a run counts that its steps lie across (m): past one as near that they lie along, not past one they are off the end of. */
+const ACROSS = 1;
 
 /**
  * The map's runs of steps whose ground is laid level across them (G-2278), each with the pieces of steps drawn on it
@@ -59,14 +61,16 @@ export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x
   const runs = new Map(MAP_CHUNKS.flatMap((c) => c.stepRuns ?? []).map((r) => [r.id, r.run]));
   const rings = new Map<string, GroundPoint[][]>();
   for (const ring of MAP_CHUNKS.flatMap((c) => c.ground.filter((g) => g.surface === "steps").map((g) => Array.from({ length: g.outline.length >> 1 }, (_, i) => ({ x: g.outline[2 * i]!, z: g.outline[2 * i + 1]! }))))) {
-    // The run it is cut along: the one it lies on from end to end, nearest its axis.
+    // The run it is cut along, as the renderer takes it (`stepRunOf`, tested there): the one it lies on from end to end,
+    // nearest its axis, before one across its long side. At a bend a strip of one flight lies across the next one's axis, as near it as its own.
     let best: { id: string; off: number } | null = null;
     for (const [id, [ax, az, bx, bz]] of runs as ReadonlyMap<string, readonly number[]>) {
       const len = Math.hypot(bx! - ax!, bz! - az!);
       const [ux, uz] = [(bx! - ax!) / len, (bz! - az!) / len];
       const ts = ring.map((p) => (p.x - ax!) * ux + (p.z - az!) * uz);
       const vs = ring.map((p) => (p.z - az!) * ux - (p.x - ax!) * uz);
-      const off = Math.max(0, -Math.min(...ts) - ROUNDED, Math.max(...ts) - len - ROUNDED) * 10 + Math.max(...vs.map(Math.abs));
+      const across = Math.max(...vs) - Math.min(...vs) > Math.max(...ts) - Math.min(...ts);
+      const off = Math.max(0, -Math.min(...ts) - ROUNDED, Math.max(...ts) - len - ROUNDED) * 10 + Math.max(...vs.map(Math.abs)) + (across ? ACROSS : 0);
       if (!best || off < best.off) best = { id, off };
     }
     if (best) rings.set(best.id, [...(rings.get(best.id) ?? []), ring]);
@@ -74,7 +78,7 @@ export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x
   return [...rings].flatMap(([id, own]) => {
     const [ax, az, bx, bz] = runs.get(id)! as readonly [number, number, number, number];
     const [a, b] = [{ x: ax, z: az }, { x: bx, z: bz }];
-    if (own.some((r) => CASTLE_RAMPS.some((c) => pointInRingEvenOdd((c.a.x + c.b.x) / 2, (c.a.z + c.b.z) / 2, r)) || r.some((p) => onDeck(p.x, p.z)))) return [];
+    if (own.some((r) => CASTLE_RAMPS.some((c) => pointInRingEvenOdd((c.a.x + c.b.x) / 2, (c.a.z + c.b.z) / 2, r)) || r.filter((p) => onDeck(p.x, p.z)).length * 2 > r.length)) return [];
     return crossFall({ a, b, rings: own }, height) > LEVEL ? [{ a, b, ys: stationsOf(a, b, height), rings: own }] : [];
   });
 };

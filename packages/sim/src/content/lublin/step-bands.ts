@@ -99,7 +99,7 @@ export const bandHeight = (x: number, z: number, h: number, bands: readonly Step
   return most > 0 ? h + (sumY / sum - h) * most : h;
 };
 
-/** The farthest the ground `height` lies off a run's axis's, across it, over its rings' corners and edges (m). */
+/** The farthest the ground `height` lies off a run's axis's, across it, over its rings, from the axis to their edges (m). */
 export const crossFall = (s: Omit<StepBand, "ys">, height: (x: number, z: number) => number | null): number => {
   const len = lengthOf(s.a, s.b);
   const [ux, uz] = [(s.b.x - s.a.x) / len, (s.b.z - s.a.z) / len];
@@ -111,8 +111,13 @@ export const crossFall = (s: Omit<StepBand, "ys">, height: (x: number, z: number
       for (let k = 0; k < n; k++) {
         const [x, z] = [p.x + ((q.x - p.x) * k) / n, p.z + ((q.z - p.z) * k) / n];
         const t = (x - s.a.x) * ux + (z - s.a.z) * uz;
-        const [y, axis] = [height(x, z), height(s.a.x + ux * t, s.a.z + uz * t)];
-        if (y !== null && axis !== null) most = Math.max(most, Math.abs(y - axis));
+        const [ax, az] = [s.a.x + ux * t, s.a.z + uz * t];
+        const axis = height(ax, az);
+        // The ground bends at its cells: halfway to the edge it may lie higher than at it.
+        for (const f of [0.25, 0.5, 0.75, 1]) {
+          const y = height(ax + (x - ax) * f, az + (z - az) * f);
+          if (y !== null && axis !== null) most = Math.max(most, Math.abs(y - axis));
+        }
       }
     });
   return most;

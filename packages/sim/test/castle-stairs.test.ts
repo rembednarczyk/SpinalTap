@@ -51,9 +51,9 @@ describe("the castle's stairs (T-113, G-849)", () => {
   it("moves the ground on the stairs' band and a cell round it, and nowhere else on the map, to the bit", () => {
     const { fine, ...tile } = SHAPED_TERRAIN.get("podzamcze-1-0")!;
     expect([tile.cell, tile.cols, tile.rows]).toEqual([raw.cell, raw.cols, raw.rows]);
-    // Laid in parts of 0.625 m: on 1.25 m the last flight's slope ran on past its top step (the landings' test). Kept in the
-    // other flights' finer cells (G-2278), whose ground is level across them too, and whose own cells are theirs.
-    expect(CASTLE_CELL).toBe(0.625);
+    // In the parts of the other flights' ground (G-2278), level across them too, whose own cells are theirs: on 1.25 m the last
+    // flight's slope ran on past its top step (the landings' test), on 0.625 m its steps stood uneven (`steps-norm.test.ts`).
+    expect(CASTLE_CELL).toBe(BAND_CELL);
     expect(tile.cell / fine!.parts).toBe(BAND_CELL);
     const others = stepBandsOf("podzamcze-1-0").map(bandReach);
     const byAnother = (x: number, z: number) => others.some((b) => x > b.minX - 2.5 && x < b.maxX + 2.5 && z > b.minZ - 2.5 && z < b.maxZ + 2.5);
