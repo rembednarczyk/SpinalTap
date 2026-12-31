@@ -1,0 +1,182 @@
+{
+  "opis": "G-2252, ADR-0145 etap 2: pełny ruch u dorosłych do 18 m, najwyżej sześć osób naraz, długa spódnica nad nogami, ręce nad spodniami i przy kaburze; progi z obu stron i podłączenia",
+  "testy": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/arm-clip-cloth.test.ts",
+    "packages/engine/test/arm-room.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "REACH 9",
+      "plik": "packages/engine/src/renderer/full-reach.ts",
+      "tekst": "export const REACH = 18;",
+      "zamiana": "export const REACH = 9;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "REACH 54",
+      "plik": "packages/engine/src/renderer/full-reach.ts",
+      "tekst": "export const REACH = 18;",
+      "zamiana": "export const REACH = 54;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BACK 8",
+      "plik": "packages/engine/src/renderer/full-reach.ts",
+      "tekst": "const BACK = 16.5;",
+      "zamiana": "const BACK = 8;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BACK 17.9",
+      "plik": "packages/engine/src/renderer/full-reach.ts",
+      "tekst": "const BACK = 16.5;",
+      "zamiana": "const BACK = 17.9;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "EASE wolniej",
+      "plik": "packages/engine/src/renderer/full-reach.ts",
+      "tekst": "const EASE = 2.5;",
+      "zamiana": "const EASE = 1.25;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "EASE szybciej",
+      "plik": "packages/engine/src/renderer/full-reach.ts",
+      "tekst": "const EASE = 2.5;",
+      "zamiana": "const EASE = 7.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stopy nie mają czasu zejść",
+      "plik": "packages/engine/src/renderer/full-reach.ts",
+      "tekst": "const OFF = -1;",
+      "zamiana": "const OFF = -0.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stopy schodzą dłużej",
+      "plik": "packages/engine/src/renderer/full-reach.ts",
+      "tekst": "const OFF = -1;",
+      "zamiana": "const OFF = -3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "MOVES 0.1",
+      "plik": "packages/engine/src/renderer/full-reach.ts",
+      "tekst": "const MOVES = 0.2;",
+      "zamiana": "const MOVES = 0.1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "MOVES 0.6",
+      "plik": "packages/engine/src/renderer/full-reach.ts",
+      "tekst": "const MOVES = 0.2;",
+      "zamiana": "const MOVES = 0.6;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dzieci też",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "this.deps.fullMotion === true && !isChild(spec, choice)",
+      "zamiana": "this.deps.fullMotion === true",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zdjęty model zostawia pełny ruch",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "    noFull(rig);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "lunety nie liczy",
+      "plik": "packages/engine/src/renderer/character-views.ts",
+      "tekst": "Vector3.Distance(v.rig.root.position, eye) * scale",
+      "zamiana": "Vector3.Distance(v.rig.root.position, eye)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ręka po pistolet idzie z chodem",
+      "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+      "tekst": "w * (1 - draws(rig, side))",
+      "zamiana": "w",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "spodnie bez miejsca",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "const [GAP, TROUSERS] = [0.008, 0.014];",
+      "zamiana": "const [GAP, TROUSERS] = [0.008, 0.008];",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "spodnie z większym miejscem",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "const [GAP, TROUSERS] = [0.008, 0.014];",
+      "zamiana": "const [GAP, TROUSERS] = [0.008, 0.042];",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pochylenie pleców liczone dwa razy",
+      "plik": "packages/engine/src/renderer/upper-fit.ts",
+      "tekst": "  if (whole) shoulder.addInPlaceFromFloats(0, look.down, -look.ahead);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "rąbek przy mijaniu 1.1",
+      "plik": "packages/engine/src/renderer/skirt-legs.ts",
+      "tekst": "[[1.3, 1.6], [0.12, 0.42], 0.05]",
+      "zamiana": "[[1.1, 1.6], [0.12, 0.42], 0.05]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "rąbek przy mijaniu 1.6",
+      "plik": "packages/engine/src/renderer/skirt-legs.ts",
+      "tekst": "[[1.3, 1.6], [0.12, 0.42], 0.05]",
+      "zamiana": "[[1.6, 1.6], [0.12, 0.42], 0.05]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "rąbek w wykroku 1.4",
+      "plik": "packages/engine/src/renderer/skirt-legs.ts",
+      "tekst": "[[1.3, 1.6], [0.12, 0.42], 0.05]",
+      "zamiana": "[[1.3, 1.4], [0.12, 0.42], 0.05]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "rąbek w wykroku 2.2",
+      "plik": "packages/engine/src/renderer/skirt-legs.ts",
+      "tekst": "[[1.3, 1.6], [0.12, 0.42], 0.05]",
+      "zamiana": "[[1.3, 2.2], [0.12, 0.42], 0.05]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "spódnica opada od razu",
+      "plik": "packages/engine/src/renderer/skirt-legs.ts",
+      "tekst": "[0.012, 2.6, 1.7, 0.06, 0.07]",
+      "zamiana": "[0.012, 2.6, 1.7, 0.01, 0.07]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "spódnica opada długo",
+      "plik": "packages/engine/src/renderer/skirt-legs.ts",
+      "tekst": "[0.012, 2.6, 1.7, 0.06, 0.07]",
+      "zamiana": "[0.012, 2.6, 1.7, 0.18, 0.07]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "spódnica nie czuje nóg",
+      "plik": "packages/engine/src/renderer/clips/full-lean.ts",
+      "tekst": "  skirtOverLegs(rig, dt);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

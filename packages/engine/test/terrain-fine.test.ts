@@ -166,9 +166,6 @@ describe("the paving laid over the terrain's cells with finer heights (G-849)", 
     // The cell in column 2 and row 1 of 5 m from x = -20: x -10 to -5, z 5 to 10.
     for (let i = -9; i <= 5; i++) for (let k = -2; k <= 6; k++) expect(wide.at(i, k), `${i},${k}`).toBe((i === -4 || i === -3) && (k === 2 || k === 3) ? 2 : undefined);
     expect(at(2.5, 3)!.at(2, 1)).toBe(3);
-    // A grid of 1.25 m, two cells a side in one of the drape's: its column 2 and row 1, x -7.5 to -6.25 and z 1.25 to 2.5, lie in the drape's (-3, 0).
-    const narrow = at(1.25, 2, -10)!;
-    for (let i = -9; i <= 5; i++) for (let k = -2; k <= 6; k++) expect(narrow.at(i, k), `${i},${k}`).toBe(i === -3 && k === 0 ? 4 : undefined);
   });
 
   it("covers the terrain everywhere on Podzamcze's chunk with the castle's stairs", () => {

@@ -9,8 +9,8 @@ import { type Doing, armScene } from "./arm-scene";
 import { disposeModelScenes } from "./game-models";
 
 /*
- * Every bone of the clips is the heroine's alone, and hers in the movements that have them (G-2252): whatever else she does,
- * and all that the others do, goes to the last bit as without.
+ * Every bone of the clips is shown in the movements that have them, by the heroine and the grown cast near the camera
+ * (G-2252; how near: `full-reach.test.ts`): whatever else she does goes to the last bit as without, and all that a child does.
  */
 
 type Dressed = Awaited<ReturnType<ReturnType<typeof armScene>["dressed"]>>;
@@ -37,7 +37,7 @@ const REST: Readonly<Record<string, Play>> = {
   "waking for the first time": [null, { activity: "wake" as ActivityId }, 45],
   "knocked out": [null, more({ unconscious: true }), 45],
 };
-/** Those that have, for the others. */
+/** Those that have. */
 const CLIPS: Readonly<Record<string, Play>> = {
   "walking": [empty, { speed: 1.4 }, 25],
   "running": [empty, { speed: 5 }, 25],
@@ -56,27 +56,31 @@ afterAll(() => {
 });
 
 /** All its joints and bones, picture by picture. */
-const played = async (who: string, [begin, doing, frames]: Play, full?: boolean): Promise<{ readonly bones: number[]; readonly rig: CharacterRig }> => {
+const played = async (who: string, [begin, doing, frames]: Play, full?: boolean): Promise<{ readonly bones: number[]; readonly full: boolean; readonly shown: number }> => {
   const d = await s.dressed(who);
   if (full !== undefined) d.rig.full = full;
   s.go(d, {}, 5);
   begin?.(d.rig, d);
   const nodes = d.rig.root.getDescendants(false).filter((n): n is TransformNode => "rotationQuaternion" in n);
   const bones: number[] = [];
+  let shown = 0;
   for (let i = 0; i < frames; i++) {
     s.go(d, doing, 1);
     d.rig.root.computeWorldMatrix(true);
     for (const n of nodes) bones.push(...n.computeWorldMatrix(true).asArray());
+    shown = Math.max(shown, ...(fullShown(d.rig)?.w ?? []));
   }
+  // Told before the model goes: with it goes what it may show.
+  const may = d.rig.full ?? false;
   s.leave(d);
-  return { bones, rig: d.rig };
+  return { bones, full: may, shown };
 };
 /** The furthest two runs of it are apart. */
 const apart = (a: readonly number[], b: readonly number[]): number => a.reduce((most, v, i) => Math.max(most, Math.abs(v - b[i]!)), a.length === b.length ? 0 : Infinity);
 
 it.each(Object.keys(REST))("seki %s: as before every bone of her clips showed", async (name) => {
   const [now, before] = [await played("seki", REST[name]!), await played("seki", REST[name]!, false)];
-  expect(now.rig.full).toBe(true);
+  expect(now.full).toBe(true);
   expect(apart(now.bones, before.bones)).toBe(0);
 });
 
@@ -84,10 +88,18 @@ it.each(Object.keys(CLIPS))("seki %s: not as before", async (name) => {
   expect(apart((await played("seki", CLIPS[name]!)).bones, (await played("seki", CLIPS[name]!, false)).bones)).toBeGreaterThan(0.01);
 });
 
-it.each(["kaito", "ume", "mei"])("%s: none of them shows", async (who) => {
-  for (const play of Object.values(CLIPS)) {
-    const { rig } = await played(who, play);
-    expect(rig.full ?? false).toBe(false);
-    expect(fullShown(rig)).toBeUndefined();
+it.each(["kaito", "ume", "mei", "ganger"])("%s: they show in a gait and on the way up, not standing", async (who) => {
+  for (const name of ["walking", "running", "knocked down and up"]) {
+    const { full, shown } = await played(who, CLIPS[name]!);
+    expect(full, name).toBe(true);
+    expect(shown, name).toBeGreaterThan(0.9);
+  }
+  expect((await played(who, REST.standing!)).shown).toBe(0);
+});
+
+it("hina, a child: none of them shows", async () => {
+  for (const [name, play] of Object.entries(CLIPS)) {
+    const { full, shown } = await played("hina", play);
+    expect([full, shown], name).toEqual([false, 0]);
   }
 });

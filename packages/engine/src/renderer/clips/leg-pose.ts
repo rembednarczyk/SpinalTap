@@ -208,7 +208,7 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
     s.heading += d * Math.min(1, TURN * dt);
   }
   const w = clipShare(rig, speed);
-  const by = stepsWhole(rig, limpOf(rig.hurt ?? 0), dt);
+  const by = stepsWhole(rig, limpOf(rig.hurt ?? 0), dt) * (rig.fullShare ?? 1);
   if (w <= 0) return;
   const mix = legWeights(s.heading, runOf(speed), crouch, rig.masculine ?? false, rig.hurt ?? 0);
   const scale = Math.abs(rig.root.scaling.y) || 1;
