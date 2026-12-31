@@ -34,6 +34,8 @@ const DOWN = [0, 0.4] as const;
 const [GIVES, FASTEST, RISES, FALLS, SETTLES] = [0.012, 2.6, 1.7, 0.06, 0.07];
 /** ... and the hem goes up with a calf that is thrown back so fast (m/s). */
 const FLICKS = 5;
+/** With the clip's bones gone at once, under one who dies, it comes back to how it was made no faster than this (of the way a second). */
+const LETS_GO = 4;
 /** The skirt leans ahead with the body so far (radians), and at most so much further: of one that bends down it hangs on. */
 const LEANS = [0.17, 0.12] as const;
 
@@ -65,6 +67,8 @@ interface Skirt {
   out: readonly (readonly [Out, Out, Out])[] | null;
   /** How far up either calf has the hem behind (m). */
   readonly up: [number, number];
+  /** How much of its clip's bones it was last told of (0..1). */
+  share: number;
 }
 /** How far out the cloth is at the knee and at the hem (m); negative: further in than it hangs. */
 type Out = [knee: number, hem: number];
@@ -100,7 +104,7 @@ export const wearSkirtLegs = (rig: CharacterRig, mesh: Mesh | null): void => {
   mesh.setVerticesData(VertexBuffer.PositionKind, still.slice(), true);
   mesh.setVerticesData(VertexBuffer.NormalKind, stillNormals.slice(), true);
   skirts.set(rig, {
-    mesh, still, stillNormals, at: still.slice(), normals: stillNormals.slice(), placeOf, facesIn, triangles, out: null, up: [0, 0],
+    mesh, still, stillNormals, at: still.slice(), normals: stillNormals.slice(), placeOf, facesIn, triangles, out: null, up: [0, 0], share: 0,
     hung: Float32Array.from(hung), places: Float32Array.from(hung), facing: new Float32Array(hung.length),
     rows: [...rows].sort(([a], [b]) => b - a).map(([y, places]) => ({ y: y / 1e4, wide: most(places, 0), deep: most(places, 2), places })),
   });
@@ -199,7 +203,7 @@ export const skirtOverLegs = (rig: CharacterRig, dt: number): void => {
   const s = skirts.get(rig);
   if (!s) return;
   const body = fullBodyOf(rig);
-  const share = rig.full && body && rig.dying === null ? (fullShown(rig)?.w[0] ?? 0) : 0;
+  const share = (s.share = rig.full && body ? Math.max(rig.dying === null ? (fullShown(rig)?.w[0] ?? 0) : 0, s.share - LETS_GO * dt) : 0);
   if (share < 1e-3) {
     if (!s.out) return;
     s.out = null;
