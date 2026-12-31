@@ -1,0 +1,5 @@
+cd /home/user/SpinalTap/.claude/worktrees/schody3; export VITEST_MAX_WORKERS=2 GATES_TSC_JOBS=2
+T=$(ls packages/engine/test/{map-*,cell-*,crossing-plan,ground-*,steps-*,terrain-*}.test.ts packages/sim/test/{abutments,barrier*,breaklines,chunk-terrain,crowd-barriers,deck-*,fine-ground,game-props-*,ground*,lamp*,lublin-props,nav-*,scenery-*,steep-*,street-props-chunks,street-scenery-tiles,terrain-*,tile-registry-*,trasa-*,under-deck*,castle-stairs,flight-*,step-*}.test.ts tools/osm-import/test/props*.test.ts tools/code-health/test/*.test.ts | sort -u)
+/home/user/bin/seki-heavy timeout 1500 pnpm exec vitest run $T > /tmp/claude-0/s/999399459739/scratchpad/schody3r2/t7.log 2>&1
+pnpm gates --only typecheck,lint --out /tmp/claude-0/s/999399459739/scratchpad/schody3r2/gates3 > /tmp/claude-0/s/999399459739/scratchpad/schody3r2/gates3.log 2>&1
+pnpm dowod packages/sim/test/flight-bends-walk.test.ts packages/sim/test/trasa-podziemna.test.ts --files packages/sim/src/content/lublin/terrain-bake.generated.ts --base fe6fd1d51 --out /tmp/claude-0/s/999399459739/scratchpad/schody3r2/dowA2 > /tmp/claude-0/s/999399459739/scratchpad/schody3r2/dowA2.log 2>&1

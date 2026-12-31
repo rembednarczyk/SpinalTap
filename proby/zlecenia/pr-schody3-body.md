@@ -1,11 +1,11 @@
-**Dla gracza.** Na zboczach ziemia nie przykrywa stopni, szerokie schody mają równe stopnie na całej szerokości, na zakrętach są podesty, a latarnia przy schodach zamkowych stoi obok biegu.
+**Dla gracza.** Na zboczach ziemia nie przykrywa stopni, szerokie schody mają równe stopnie na całej szerokości, na zakrętach są podesty, a latarnia przy schodach zamkowych stoi obok biegu. Płot nad wykopem schodów zostaje na tarasie.
 
-**Jak.** Grunt pod biegiem jest poziomy w poprzek (`step-bands.ts`), na zakręcie jest podest (`step-landings.ts`). Pasy czytają grunt na jednej osi. Latarnia nie staje w pasie schodów ani 2,5 m za nim. Dziurę pod niższym rogiem biegu zamyka ścianka.
+**Jak.** Grunt pod biegiem jest poziomy w poprzek (`step-bands.ts`), na zakręcie oba biegi liczą go od wspólnej wysokości (`step-landings.ts`). Teren pod schodami jest rysowany w kwadratach różnej wielkości (`terrain-fine.ts`).
 
-**Dowód.** Stopnie pod ziemią: 0,025% powierzchni, nierówne styki 0 z 4568. Przechodnie: 24 z 24 przejść, main 22; policjant 10, main 9. `pnpm dowod` dla trzech ID: pada bez zmiany, przechodzi z nią. Mutacje: przeżywają tylko równoważne.
+**Dowód.** Pod ziemią 0,037% powierzchni stopni, na starym gruncie 7,0% (S/schody3r2/po3g, po3m). Nierówne styki 0 z 4568. Seki: w294098693 14 z 14 torów w obie strony, zygzak w dół 10 z 14 (main 10), w górę 1 (main 0). Przechodnie 24 z 24, policjant 10 z 24. `phone-low` 1 455 008 trójkątów, budżet 1 470 000.
 
-**Złote ślady.** 11 scen do wpisania, do czasu niezależnej kontroli CI jest na nich czerwone. Rusza się zaokrąglenie wysokości auta (7e-15 m) i numery rekwizytów po jednej usuniętej latarni. Tory jazdy i patrole te same.
+**Do wpisania ręcznie.** 11 scen złotych śladów (S/schody3-zlote-wartosci.txt), wartości te same co w rundzie 1. `map-ground-golden`: 4493 wierzchołki, cut 6652, hash d0b1977d, same ścianki na końcu biegu. Do tego czasu CI jest na nich czerwone.
 
-**Do oceny.** Baza skanu: 6 nowych miejsc, 2 stare zniknęły. Przy (-232; -19) stopień stoi 0,67 m nad ziemią po niższej stronie, bo grunt trzyma tam ścieżkę drożną. Na bokach zakrętów zygzaka (757; -149) zostały progi do 0,27 m na 0,1 m. Ogrodzenie zygzaka zeszło niżej razem z gruntem.
+**Do oceny.** Po wewnętrznej stronie zakrętu (738; 143) ziemia zakrywa 7% jednego pasa, do 0,3 m: cena za przejście bez progu. Pozostałe 822 tory: niedojścia 174, main 171. Zygzak od dołu: 5 torów staje u stopy, na main 3 m dalej.
 
-**Nie sprawdzono.** Trójkąty na telefonie (`phone-low`) policzy e2e w CI. Teren czeka na kuratora topografii.
+**Nie sprawdzono.** Zdjęć zygzaka i płotu po rundzie 2. Teren czeka na kuratora topografii.

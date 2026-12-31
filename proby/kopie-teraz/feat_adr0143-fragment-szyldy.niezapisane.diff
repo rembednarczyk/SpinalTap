@@ -113,7 +113,7 @@ index 9a3851139..754fcebc7 100644
      col = mix(col, vec3(1.0), ${ROD_LOOK.white} * full * lamp * (1.0 - smoothstep(${ROD_LOOK.core[0]}, ${ROD_LOOK.core[1]}, off)));
      a *= mix(1.0, 1.0 - mix(smoothstep(0.95, 1.05, off), smoothstep(${ROD_LOOK.halo[0]}, ${ROD_LOOK.halo[1]}, off), lamp), full);
 diff --git a/packages/engine/src/renderer/mapcity/street-blades.ts b/packages/engine/src/renderer/mapcity/street-blades.ts
-index 270d68e32..af9ebd150 100644
+index 270d68e32..1006da3f7 100644
 --- a/packages/engine/src/renderer/mapcity/street-blades.ts
 +++ b/packages/engine/src/renderer/mapcity/street-blades.ts
 @@ -28,8 +28,15 @@ export const STREET_BLADE = {
@@ -159,7 +159,7 @@ index 270d68e32..af9ebd150 100644
 +  { id: "w67499278", x: 335.05, y: 6.4, cell: 7, letters: 3, color: "#00e5ff" },
    { id: "w67498732", x: 357.8, y: 6.4, cell: 4, letters: 4, color: "#ffb000", size: 0.85 },
 -  { id: "w67498732", x: 362.1, y: 6.4, cell: 2, letters: 2, color: "#2bff8a", size: 0.85 },
-+  { id: "w67498732", x: 362.1, y: 5.2, cell: 2, letters: 2, color: "#2bff8a", off: 0.9 },
++  { id: "w67498732", x: 361.1, y: 5.2, cell: 2, letters: 2, color: "#2bff8a", off: 0.9 },
    { id: "w66330642", x: 300.8, y: 6.3, cell: 2, letters: 2, color: "#2bff8a" },
 -  { id: "w66330638", x: 328.6, y: 6.6, cell: 1, letters: 3, color: "#ff2e88" },
 +  { id: "w66330638", x: 328.6, y: 6.6, cell: 1, letters: 3, color: "#ff2e88", size: 1.25 },

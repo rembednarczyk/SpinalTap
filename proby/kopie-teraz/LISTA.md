@@ -1,5 +1,5 @@
-- feat/adr0143-fragment-okna: 09f94854a2f00a33b0091f55b5b18710d632d5ee, worktree fokna, odtworzenie: git fetch <plik> feat/adr0143-fragment-okna:feat/adr0143-fragment-okna
+- feat/adr0143-fragment-okna: 83d0f0cb865d25a995df80de191b131b3b217cda, worktree fokna, odtworzenie: git fetch <plik> feat/adr0143-fragment-okna:feat/adr0143-fragment-okna
 - feat/adr0143-fragment-szyldy: 74f97a98cea9a5473f4ab95466932b8bcd49d548, worktree fszyldy, odtworzenie: git fetch <plik> feat/adr0143-fragment-szyldy:feat/adr0143-fragment-szyldy
-- feat/pelny-ruch-obsady: 2446d1f43695edc67d34ca10a21554287125f38e, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
-- fix/schody-zbocza: 4779d343bede6f968ad2f0235e3c503ee909dabc, worktree schody3, odtworzenie: git fetch <plik> fix/schody-zbocza:fix/schody-zbocza
+- feat/pelny-ruch-obsady: b1c91ab2f45eea175b851ed0533be1e9e77696bc, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
+- fix/schody-zbocza: e7b822b3047032c9be5d9efa73f598c7076657db, worktree schody3, odtworzenie: git fetch <plik> fix/schody-zbocza:fix/schody-zbocza
 - feat/adr0132-e8s-seki: 8b34286e10c7e79f77e25c0b43595acc4a1f81c0, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki

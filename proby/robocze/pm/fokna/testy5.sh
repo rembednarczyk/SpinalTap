@@ -1,0 +1,2 @@
+cd /home/user/SpinalTap/.claude/worktrees/fokna
+VITEST_MAX_WORKERS=2 /home/user/bin/seki-heavy bash -c 'timeout 200 pnpm exec vitest run packages/engine/test/clinic-pieces.test.ts -u; timeout 500 pnpm exec vitest run packages/engine/test/{clinic-pieces,clinic-portal-look,shop-fronts,facade2077,city-rooms,facade-glass-pin,koi-pond,neon-sources,superstructure-panes,tree-plan,tree-size,detail-tiles}.test.ts' > /tmp/claude-0/s/999399459739/scratchpad/pm/fokna/t8.log 2>&1; echo $? > /tmp/claude-0/s/999399459739/scratchpad/pm/fokna/t8.stan
