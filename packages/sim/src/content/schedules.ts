@@ -113,8 +113,8 @@ const hebiLookout = (): ScheduleDef => {
   };
 };
 
-/** Where Hideo waits for the Tessen bus: on Zamkowa, below Brama Grodzka. */
-export const HIDEO_BUS_STOP = spotNear(730, 155);
+/** Where Hideo waits for the Tessen bus: on Zamkowa, below Brama Grodzka, beside the end of the delivery vans' line (G-2305). */
+export const HIDEO_BUS_STOP = spotNear(729.5, 156);
 
 /**
  * Hideo (ADR-0026): sleeps in a doorway on Bramowa, walks down Grodzka and through Brama
