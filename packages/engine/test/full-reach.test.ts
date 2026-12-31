@@ -6,7 +6,7 @@ import type { CharacterRig } from "../src/renderer/character-rig";
 import type { CharacterDescriptor } from "../src/renderer/character-views";
 import { fullShown } from "../src/renderer/clips/full-pose";
 import { fullClears, fullShare } from "../src/renderer/clips/full-share";
-import { MOST, REACH, mayFull, noFull, reachFull } from "../src/renderer/full-reach";
+import { MOST, REACH, mayFull, noFull, reachFull, reachOthers } from "../src/renderer/full-reach";
 import { STAND, fingerStage } from "./finger-measure";
 import { disposeModelScenes } from "./game-models";
 
@@ -113,6 +113,13 @@ describe("how many", () => {
     // The one on the ground goes on as it was, and of the others there is room for one less.
     expect(fullShare(all[0]!.rig)).toBe(1);
     expect(shows(all.slice(1))).toHaveLength(MOST - 1);
+  });
+
+  it("the followed one is none of them", () => {
+    const all = crowd(MOST + 1, (i) => 2 + i);
+    const views = new Map(all.map(({ rig, off, speed }, i) => [i as EntityId, { rig: Object.assign(rig, { root: { position: new Vector3(off, 0, 0) } }), transform: { speed } }]));
+    reachOthers(views, 0 as EntityId, Vector3.Zero(), null, LONG);
+    expect(shows(all.slice(1))).toHaveLength(MOST);
   });
 
   it("who has them goes before another up to a metre nearer", () => {
