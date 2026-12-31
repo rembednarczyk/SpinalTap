@@ -42,8 +42,8 @@ const colour = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
 const over = ([from, c]: (typeof LIGHTS)[number]): string => `h > ${f(from)} ? ${colour(c)} :`;
 const [PINKEST, CYAN, ROSE, GREEN, WARMTH, NONE] = LIGHTS;
 
-/** The colour of a front's light by its roll `h`, as GLSL, on lines of its own: the deep pink is only the neons', the grey only of the looks whose rolls can be `GREY`. */
-export const SHOP_LIGHT = `
+/** The colour of a front's light by its roll `h`, as GLSL, on lines of its own: the deep pink is only the neons', the grey only of the looks whose rolls can be `GREY`. In brackets: Babylon drops a line that is a semicolon alone. */
+export const SHOP_LIGHT = `(
 #ifdef NEON
   ${over(PINKEST)}
 #endif
@@ -53,7 +53,7 @@ export const SHOP_LIGHT = `
 #else
   ${colour(WARMTH[1])}
 #endif
-`;
+)`;
 
 /**
  * On the clinic's wall, of 2077 or among the neons (ADR-0143 P3a-3), every front has the light of this one, by night and by day: the

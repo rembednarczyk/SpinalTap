@@ -289,8 +289,8 @@
   {
    "nazwa": "światła: róż neonów także bez neonów",
    "plik": "packages/engine/src/npr/shop-fronts.ts",
-   "tekst": "export const SHOP_LIGHT = `\n#ifdef NEON",
-   "zamiana": "export const SHOP_LIGHT = `\n#ifndef NOTHING",
+   "tekst": "export const SHOP_LIGHT = `(\n#ifdef NEON",
+   "zamiana": "export const SHOP_LIGHT = `(\n#ifndef NOTHING",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade-pane-cost.test.ts"

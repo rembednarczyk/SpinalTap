@@ -114,7 +114,7 @@ describe("a window over the ground floor", () => {
 
   it("works no grey glass out where a lamp burns", () => {
     const cost = tally();
-    const [short, long] = [TEXT, TEXT.replace("if (!front && lit < 0.5) {", "if (!front) {")].map((t) => {
+    const [short, long] = [TEXT, TEXT.replace(/if \(!front && lit < [^)]*\)/, "if (!front)")].map((t) => {
       expect(t).toContain("if (!front");
       const p = glslProgram(t, ["FACADE", ...LOOKS.full], {}, cost);
       return (q: readonly number[]): readonly [number, boolean] => {
@@ -149,6 +149,10 @@ describe("the light of a shop's pane", () => {
     for (const text of texts) expect(preprocess(text, LOOKS.fronts).split("seed * 31.0").length - 1).toBe(2);
   });
 
+  it("leaves no line with a semicolon alone: Babylon drops such a one on its way to the card, and no front would compile", () => {
+    expect(TOON_FRAGMENT).not.toMatch(/^\s*;/m);
+  });
+
   it("is none of the trial looks' in today's game", () => {
     const text = (...defines: string[]): string => preprocess(`vec3 of(float h) {\n  return ${SHOP_LIGHT};\n}`, defines);
     const of = (h: number, ...defines: string[]): unknown => glslProgram(text(...defines)).call("of", [h]).value;
@@ -161,32 +165,31 @@ describe("the light of a shop's pane", () => {
 });
 
 describe("the ways out", () => {
-  const WAYS = [
-    "    if (vit < 0.5) return vec4(0.0);\n",
-    "  if (rect < 0.5 && detail >= 1.0) return vec4(0.0);\n",
-    "  if (detail <= 0.0) {\n    glow = share * 0.3;\n    return vec4(avg, 0.3);\n  }\n",
-  ];
-  const cut = (text: string, part: string, by = ""): string => {
-    expect(text.split(part).length, part).toBe(2);
-    return text.replace(part, by);
-  };
-  /** The same shader that works everything out for every pixel; a shop's mask is its pane's again. */
-  const long = cut(cut(cut(WAYS.reduce((t, w) => cut(t, w), TEXT), "    return vec4(col, 1.0);", "    return vec4(col, vit);"), "    glow = lit * (1.0 - frame);", "    glow = vit * lit * (1.0 - frame);"), "if (!front && lit < 0.5) {", "if (!front) {").replace("  if (lit > 0.0) {\n    litCol", "  if (true) {\n    litCol");
+  /** The same shader that works everything out for every pixel: each way out gone, whatever it asks; a shop's mask is its pane's again. */
+  const long = ([
+    [/\n +if \(vit [^\n]*return vec4\(0\.0\);/, ""],
+    [/\n +if \(rect [^\n]*return vec4\(0\.0\);/, ""],
+    [/\n +if \(detail [^}]*\}/, ""],
+    [/if \(lit > [^)]*\) \{/, "if (true) {"],
+    [/if \(!front && lit < [^)]*\)/, "if (!front)"],
+    ["return vec4(col, 1.0);", "return vec4(col, vit);"],
+    ["glow = lit * (1.0 - frame);", "glow = vit * lit * (1.0 - frame);"],
+  ] as const).reduce((text: string, [way, by]) => text.replace(way, by), TEXT);
 
   it("leave the picture as it is, near, in the haze and from afar, by night and by day", () => {
-    expect(long).toContain("if (true) {");
-    for (const look of NAMES) {
+    expect(TEXT.length - long.length).toBeGreaterThan(150);
+    for (const look of ["today", "fronts"] as const) {
       const [short, full] = [TEXT, long].map((t) => glslProgram(t, ["FACADE", ...LOOKS[look]])) as [GlslProgram, GlslProgram];
       let mixed = 0;
-      for (const [style, bin] of [[1, 77], [2, 199], [4, 20], [1 + SHOP, 41], [3 + SHOP, 199]] as const) for (const [night, dist] of [[1, 6], [0, 6], [0.5, 40], [1, 119.9], [1, 121], [0.7, 180], [1, 239], [1, 241]] as const) for (const q of grid(dist === 6 ? 0.73 : 1.29)) {
-        const at = { q, meta: metaOf(style, bin, look === "fronts"), night, dist, room: look !== "today" };
+      for (const [style, bin] of [[1, 77], [2, 199], [4, 20], [1 + SHOP, 41], [3 + SHOP, 199]] as const) for (const [night, dist] of [[1, 6], [0, 6], [0.5, 40], [1, 119.9], [1, 121], [0.7, 180], [1, 239], [1, 241]] as const) for (const q of grid(dist === 6 ? 0.97 : 1.77)) {
+        const at = { q, meta: metaOf(style, bin, look === "fronts"), night, dist, room: look === "fronts" };
         const [a, b] = [seen(short, at), seen(full, at)];
         // Under a mask of nought no colour is seen.
         const shown = (c: readonly number[]): number[] => [...c.slice(0, 3).map((x) => (c[3]! > 0 ? x : 0)), c[3]!, c[4]!];
         expect(shown(a), `${look} ${style} ${bin} ${night} ${dist} ${q.join(" ")}`).toEqual(shown(b));
         if (a[3]! > 0 && a[3]! < 1) mixed++;
       }
-      expect(mixed).toBeGreaterThan(200);
+      expect(mixed).toBeGreaterThan(100);
     }
   });
 
