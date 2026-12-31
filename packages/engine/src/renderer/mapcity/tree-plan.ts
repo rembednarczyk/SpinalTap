@@ -1,3 +1,4 @@
+import { leafAlpha } from "../../npr/leaf-light";
 import { TREE_CROWN, TREE_TOP } from "@seki/core";
 import type { MeshSink, Rgba, Vec } from "../mesh-sink";
 import { norm, paint, tube, v3 } from "./prop-kit";
@@ -131,8 +132,16 @@ const leaf = (sink: MeshSink, p: Vec, out: Vec, size: number, colour: Rgba): voi
 export interface LeafDensity {
   readonly perCluster: number;
   readonly leaf: number;
+  /** By night its leaves hold some of the street's light (`npr/leaf-light.ts`). */
+  readonly lit?: true;
 }
 export const FULL_LEAVES: LeafDensity = { perCluster: PER_CLUSTER, leaf: LEAF };
+/** The full look's own trees by the clinic (`LEAFY_STYLE`): a quarter more leaves, a third longer, for against the lit fronts one saw through the crown. */
+export const THICK_LEAVES: LeafDensity = { perCluster: Math.round(PER_CLUSTER * 1.25), leaf: LEAF * 1.35, lit: true };
+/** The same trees on a phone: not half the leaves, half again as long. At twice the length the crown's top was loose scraps. */
+export const PHONE_LEAVES: LeafDensity = { perCluster: 17, leaf: LEAF * 1.5, lit: true };
+/** A quarter of the leaves, twice the size: some 30% of a leafy tree's triangles. */
+export const MID_LEAVES: LeafDensity = { perCluster: Math.round(PER_CLUSTER / 4), leaf: LEAF * 2 };
 
 /** The leaves: a cluster on every tip and on every fill point, each leaf kept inside the crown. */
 const foliage = (sink: MeshSink, crowns: readonly Crown[], centres: readonly Vec[], density: LeafDensity): void => {
@@ -146,7 +155,8 @@ const foliage = (sink: MeshSink, crowns: readonly Crown[], centres: readonly Vec
       const out = norm(v3((p.x - crown[0]) / crown[3], (p.y - crown[1]) / crown[4] + 0.15, (p.z - crown[2]) / crown[5]));
       // Old leaves inside the crown darker, the sunlit top lighter.
       const light = (0.72 + 0.3 * depth) * (out.y > 0.5 ? 1.12 : 1);
-      leaf(sink, p, out, density.leaf * (0.8 + 0.45 * hash(ci, k, 5, 17)), shade(base[crowns.indexOf(crown)]!, light));
+      const [r, g, b, solid] = shade(base[crowns.indexOf(crown)]!, light);
+      leaf(sink, p, out, density.leaf * (0.8 + 0.45 * hash(ci, k, 5, 17)), [r, g, b, density.lit ? leafAlpha(0.5 * depth + 0.5 * hash(ci, k, 6, 18)) : solid]);
     }
   });
 };

@@ -275,9 +275,11 @@ class Reader {
     for (let op = BINARY[this.peek()]; op && op[0] > level; op = BINARY[this.peek()]) {
       this.at++;
       const [bind, run] = op;
+      const word = this.tokens[this.at - 1];
       const a = left;
       const b = this.binary(bind);
-      left = (env) => run(a(env), b(env));
+      // As on the card, the second side of && and || is not looked at where the first one settles it.
+      left = word === "&&" ? (env) => Boolean(a(env)) && Boolean(b(env)) : word === "||" ? (env) => Boolean(a(env)) || Boolean(b(env)) : (env) => run(a(env), b(env));
     }
     return left;
   }
