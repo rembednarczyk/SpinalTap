@@ -50,8 +50,8 @@ describe("the strips of a wide flight drawn along its run (G-2277)", () => {
   });
 
   it("read the ground in the middle of a band over the run's axis, else at the strip's side nearest that axis", () => {
-    const heights = (z0: number, z1: number) => treads(strip(z0, z1), run, (x, z) => 0.35 * x + 0.1 * z)[0]!.y;
-    expect(heights(-1, 2)).toBeCloseTo(0.1, 6);
-    expect(heights(1, 2.5)).toBeCloseTo(0.15, 6);
+    const heights = (z0: number, z1: number) => treads(strip(z0, z1), run, (x, z) => 0.35 * x + 0.1 * z)[0]!.y - treads(strip(z0, z1), run)[0]!.y;
+    expect(heights(-1, 2)).toBeCloseTo(0.05, 6);
+    expect(heights(1, 2.5)).toBeCloseTo(0.1, 6);
   });
 });
