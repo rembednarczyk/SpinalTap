@@ -3,7 +3,6 @@
  * in their own modules; this file keeps the public surface in one place.
  */
 export { plantFull } from "./clips/full-lean";
-export { reachOthers } from "./full-reach";
 export type { CharacterRig, Swing } from "./character-rig";
 export { clearArms } from "./arm-clear";
 export { keepOffBody } from "./upper-fit";

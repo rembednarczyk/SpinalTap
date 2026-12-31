@@ -4,7 +4,7 @@
  */
 import * as THREE from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
-import type { EntityId, Transform, ViewDescriptor } from "../../../../../../packages/core/src/index.ts";
+import type { EntityId, Transform } from "../../../../../../packages/core/src/index.ts";
 import { Quaternion } from "../../../../../../packages/engine/src/babylon.ts";
 import { BabylonRenderer, Stage } from "../../../../../../packages/engine/src/index.ts";
 import { setWeaponDrawn } from "../../../../../../packages/engine/src/renderer/character-animation.ts";
@@ -15,15 +15,14 @@ import { sampleBody } from "../../../../../../packages/engine/src/renderer/clips
 import { GOES, type Go } from "../../przejscia.ts";
 import { FISTS, TAKES, UNARMED } from "../../takes.ts";
 import type { Skin } from "../xbot.ts";
-import { CAST_SIZE, type Mark, type Place, type Round, SIZE as HERS, type Shot, picturesOf } from "../shots.ts";
+import { type Mark, type Place, SIZE, type Shot, picturesOf } from "../shots.ts";
 
 let random = 1;
 Math.random = () => ((random = (Math.imul(random, 1664525) + 1013904223) >>> 0) / 4294967296);
-const params = new URLSearchParams(location.search);
-const SIZE = params.has("obsada") ? CAST_SIZE : HERS;
 const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
 canvas.style.width = `${SIZE.width}px`;
 canvas.style.height = `${SIZE.height}px`;
+const params = new URLSearchParams(location.search);
 const nap = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 const patiently = async (what: string, ready: () => boolean): Promise<void> => {
   for (let i = 0; !ready(); i++) {
@@ -32,34 +31,27 @@ const patiently = async (what: string, ready: () => boolean): Promise<void> => {
   }
 };
 
-/** Whom a shot is of, as the game has them come. */
-const viewOf = (who?: string): ViewDescriptor =>
-  (!who ? { kind: "heroine" } : who === "ganger" || who === "corpo" ? { kind: "enemy", preset: who, look: 5 } : who.startsWith("look") ? { kind: "npc", preset: "civilian", look: Number(who.slice(4)), body: Number(who.slice(4)) % 2 ? "man" : "woman" } : { kind: "npc", preset: "civilian", cast: who }) as ViewDescriptor;
-
-/** How far the body goes round a joint (m): the skull with its hair round the head's, the skirt and the apron round a thigh's, the palm and the boot round the rest. */
-const roundOf = (joint: string): number => (joint.endsWith("C_Head") ? 0.27 : /_(UpperLeg|LowerLeg)$/.test(joint) ? 0.16 : 0.09);
-
-const game = async (models: object) => {
+const game = async (heroine: { readonly url: string }) => {
   const stage = new Stage(canvas, { reference: false, quality: (params.get("quality") ?? "high") as "high" });
   const renderer = new BabylonRenderer(stage, { world: [], farCity: false, fogScale: 0.35, cityKit: null, cityProps: null, detailTextures: null, fullMotion: params.get("ruch") !== "dawny" });
   for (const m of renderer.farCity.meshes) m.setEnabled(false);
   renderer.setWeather({ id: "clear", rain: 0, wetness: 0, cloud: 0.4, fog: 0, smog: 0 });
   renderer.loading.stepped = true;
   renderer.spawn(900, { kind: "block", size: { x: 80, y: 0.2, z: 80 }, material: "asphalt" }, { position: { x: 0, y: -0.1, z: 0 }, yaw: 0, pitch: 0, speed: 0 });
-  renderer.loading.setCharacterModels(models as never);
+  renderer.loading.setCharacterModels({ heroine } as never);
   stage.engine.setSize(SIZE.width, SIZE.height);
   renderer.playEffect({ kind: "time-of-day", daylight: 1, hour: 13 });
   const rigOf = (id: number): CharacterRig => (renderer as unknown as { characters: { rigOf(id: EntityId): CharacterRig } }).characters.rigOf(id as EntityId);
   let id = 0;
-  /** Pictures of a shot from its first, and where the original is at each; `outline`: no pictures, but where the joints are at each. */
-  return async (shot: Shot, outline = false): Promise<{ readonly pictures: string[]; readonly marks: (Mark | null)[]; readonly joints: Round[] }> => {
+  /** Pictures of a shot from its first, and where the original is at each. */
+  return async (shot: Shot): Promise<{ readonly pictures: string[]; readonly marks: (Mark | null)[] }> => {
     const take: Go = [...TAKES, ...GOES].find((x) => x.name === shot.take)!;
     if (id > 0) renderer.despawn(id, "unloaded");
     id++;
     random = 1;
     let z = -(take.before + shot.from) * (take.doing(-1).speed ?? 0);
     const at = (t: number): Transform => ({ position: { x: 0, y: 0, z }, yaw: 0, pitch: 0, speed: 0, ...take.doing(t, rigOf(id)) }) as Transform;
-    renderer.spawn(id, viewOf(shot.who), at(-take.before));
+    renderer.spawn(id, { kind: "heroine" }, at(-take.before));
     renderer.setAppearance(id, take.fists ? FISTS : UNARMED);
     await patiently("model", () => renderer.stats.modelsLoading === 0);
     const rig = rigOf(id);
@@ -76,41 +68,22 @@ const game = async (models: object) => {
       renderer.frame(dt);
     };
     aim();
-    // The camera goes along: left behind, it had one who runs up out of the reach of every bone, and they came back in the picture.
-    for (let i = 1; i < take.before * 30; i++) {
-      step(-take.before + i / 30, 1 / 30);
-      aim();
-    }
-    // The first-person arms are the whole heroine, standing at the origin, till their own code has cut them, which this loop never lets go on.
-    await nap(50);
+    for (let i = 1; i < take.before * 30; i++) step(-take.before + i / 30, 1 / 30);
     take.start?.(rig);
     const dt = 1 / 30 / shot.slow;
     for (let t = dt; t < shot.from; t += dt) step(t, dt);
     aim();
-    if (!outline) {
-      stage.scene.render();
-      await patiently("shadery", () => stage.scene.isReady());
-    }
-    const [pictures, marks, joints]: [string[], (Mark | null)[], Round[]] = [[], [], []];
-    const bones = outline ? rig.root.getDescendants(false) : [];
+    stage.scene.render();
+    await patiently("shadery", () => stage.scene.isReady());
+    const [pictures, marks]: [string[], (Mark | null)[]] = [[], []];
     for (let i = 0; i < picturesOf(shot); i++) {
       const t = shot.from + i * dt;
       step(t, dt);
-      if (outline) {
-        rig.root.computeWorldMatrix(true);
-        // Parents come before their children, so each is told from this moment's.
-        for (const n of bones) {
-          const at = n.computeWorldMatrix(true).getTranslation();
-          // The body's own: those of the springs stand far off it in some of the files.
-          if (/-m-J_Bip_/.test(n.name)) joints.push([at.x, at.y, at.z - z, roundOf(n.name)]);
-        }
-        continue;
-      }
       aim();
       stage.scene.render();
       pictures.push(canvas.toDataURL("image/jpeg", 0.92));
       const s = take.source(t, rig);
-      if (!s || shot.who) {
+      if (!s) {
         marks.push(null);
         continue;
       }
@@ -119,7 +92,7 @@ const game = async (models: object) => {
       const hips = stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_C_Hips`)!.computeWorldMatrix(true).getTranslation();
       marks.push({ clip: s.clip, t: s.t, yaw: 2 * Math.atan2(turned.y, turned.w), x: hips.x, z: hips.z - z });
     }
-    return { pictures, marks, joints };
+    return { pictures, marks };
   };
 };
 
@@ -204,7 +177,7 @@ const api = {
   async loadOriginal(...files: Parameters<typeof original>): Promise<void> {
     show = await original(...files);
   },
-  shoot: (shot: Shot, outline?: boolean) => play!(shot, outline),
+  shoot: (shot: Shot) => play!(shot),
   shootOriginal: (shot: Shot, marks: readonly (Mark | null)[]): string[] => show!(shot, marks),
 };
 export type Ruch = typeof api;
