@@ -24,7 +24,7 @@ SZER, MARGINES = 2048, 10
 # Kolejność jest numerem wzoru w kaflach mapy: nowy wzór tylko na koniec.
 # nazwa: (rodzaj, szerokość w atlasie, szerokość na ścianie od i do w metrach)
 SPIS = {
-    "remur": ("piece", 832, 4.6, 6.2), "nana": ("piece", 832, 4.4, 6.0), "akira": ("piece", 768, 4.2, 5.8),
+    "remur": ("piece", 832, 4.6, 6.2), "nana": ("piece", 832, 3.8, 6.0), "akira": ("piece", 768, 3.8, 5.8),
     "mzyk": ("piece", 672, 3.6, 5.0), "kabel": ("piece", 768, 4.4, 6.0), "zgrzyt": ("wild", 832, 4.8, 6.6),
     "kleks": ("throwup", 480, 2.2, 3.6), "bzik": ("throwup", 448, 2.0, 3.2), "pyk": ("throwup", 432, 1.8, 2.8), "mgla": ("throwup", 480, 2.2, 3.6), "neko": ("throwup", 384, 1.6, 2.6),
     "gzyms": ("roller", 640, 4.5, 11.5), "jutro": ("roller", 768, 5.0, 12.0),
@@ -33,7 +33,8 @@ SPIS = {
     "koziolek": ("stencil", 320, 0.7, 1.2), "porty": ("stencil", 304, 0.7, 1.1), "cebularz": ("stencil", 304, 0.7, 1.1), "kod": ("stencil", 304, 0.7, 1.1), "hebi-szablon": ("hebi", 288, 0.8, 1.3),
     "plakat-oko": ("poster", 304, 0.7, 0.9), "plakat-deszcz": ("poster", 304, 0.7, 0.9), "vlepki": ("poster", 384, 0.8, 1.1),
     "zamal-nie": ("buff", 512, 2.4, 3.6), "zamal": ("buff", 512, 2.4, 3.6),
-    "karp": ("mural", 672, 4.8, 10.0), "zuraw": ("mural", 832, 6.0, 12.5),
+    "karp": ("mural", 832, 6.0, 9.5), "zuraw": ("mural", 832, 6.0, 12.5),
+    "zamal-bylo": ("buff", 448, 2.2, 3.2), "zamal-walek": ("buff", 416, 2.4, 3.8), "zamal-neko": ("buff", 384, 1.9, 2.8),
 }
 WZORY = {**duze.WZORY, **wrzuty.WZORY, **tagi.WZORY, **szablony.WZORY, **murale.WZORY}
 

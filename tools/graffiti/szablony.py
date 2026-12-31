@@ -273,7 +273,46 @@ def zamalowane_puste():
     return pl
 
 
+def zamalowane_bylo():
+    """Zarządca zamalował PYK i odbił TU NIC NIE BYŁO; napis widać dalej."""
+    from wrzuty import pyk
+
+    pl = Plotno(560, 448, 75, (-112, -90, 112, 90))
+    _duch(pl, pyk, 34, 14, 0.98, 0.95)
+    for i, ((x0, y0), (x1, y1)) in enumerate([((-104, -58), (64, 2)), ((-88, -8), (100, 66))]):
+        plachta(pl, pl.maska(drzaca(wielokat([(x0, y0), (x1, y0), (x1, y1), (x0, y1)]), 2.2, 34, 76 + i)) * 0.84, ("#7f94a0", "#8fa3ab")[i], 18)
+    odbij(pl, [(prz(_pod(None, "TU NIC", 92, 0, 24), -30, -18), "#fbf3df"), (prz(_pod(None, "NIE BYŁO", 118, 0, 24), -16, -48), "#fbf3df")])
+    return pl
+
+
+def zamalowane_walkiem():
+    """Sama plama wałka, równa i nowa: nic spod niej nie widać."""
+    pl = Plotno(640, 320, 77, (-128, -64, 128, 64))
+    g = unary_union([wielokat([(-118, -34), (96, -30), (96, 40), (-118, 44)]), wielokat([(-60, 30), (-14, 30), (-14, 58), (-60, 58)]), wielokat([(80, -52), (118, -52), (118, 12), (80, 12)])])
+    m = pl.maska(drzaca(g, 2.0, 26, 78))
+    plachta(pl, m, "#b98f6a", 20)
+    pl.zacieki(m, "#b98f6a", 9, 26, 1.8)
+    return pl
+
+
+def zamalowane_neko():
+    """Kot (ネコ) pod dwiema łatami, ktoś zostawił mu oczy."""
+    from wrzuty import neko
+
+    pl = Plotno(512, 448, 79, (-102, -89, 102, 89))
+    _duch(pl, neko, 34, 22, 1.0, 0.95)
+    for i, ((x0, y0), (x1, y1)) in enumerate([((-96, -14), (92, 62)), ((-80, -66), (96, -6))]):
+        plachta(pl, pl.maska(drzaca(wielokat([(x0, y0), (x1, y0), (x1, y1), (x0, y1)]), 2.4, 28, 80 + i)) * 0.88, ("#6f8a74", "#829a80")[i], 21)
+    oczy = [(-34, 22), (34, 22)]
+    pl.poloz(pl.maska(unary_union([affinity.scale(Point(x, y).buffer(17), 1.25, 0.8) for x, y in oczy])), TUSZ)
+    pl.poloz(pl.maska(unary_union([affinity.scale(Point(x, y).buffer(13.5), 1.25, 0.8) for x, y in oczy])), "#ffe04a")
+    pl.poloz(pl.maska(unary_union([affinity.scale(Point(x, y).buffer(9), 0.35, 1.1) for x, y in oczy])), TUSZ)
+    pl.zacieki(pl.maska(unary_union([Point(x, y).buffer(17) for x, y in oczy])), TUSZ, 4, 26, 1.6)
+    return pl
+
+
 WZORY = {
     "koziolek": koziolek_wizjer, "porty": sciany_maja_porty, "cebularz": cebularz_cieply, "kod": kod_kreskowy, "hebi-szablon": hebi_szablon,
     "plakat-oko": plakat_oko, "plakat-deszcz": plakat_deszcz, "vlepki": vlepki, "zamal-nie": zamalowane_nie, "zamal": zamalowane_puste,
+    "zamal-bylo": zamalowane_bylo, "zamal-walek": zamalowane_walkiem, "zamal-neko": zamalowane_neko,
 }
