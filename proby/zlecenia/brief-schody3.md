@@ -58,3 +58,12 @@ Poza 11 złotymi śladami pada jeszcze pięć rzeczy, których raport nie podał
 4. `tools/code-health/test/god-objects.test.ts`: `Site` w tools/osm-import/src/props-site.ts ma 21 metod, limit 20: wydziel, nie dopisuj do bazy.
 5. `e2e/npr-perf.spec.ts:375` telefon na deptaku: liczba trójkątów ponad budżet (`activeTriangles`). Znajdź, które bieg, podest albo ścianka dokłada trójkąty na `low`, i odchudź je.
 Pełny wynik: `gh api repos/rembednarczyk/spinaltap/commits/fe6fd1d5159d8bdd49c8aeb7632a94545c6c71ed/check-runs?per_page=100`.
+
+
+## Runda 3 (wąska, po kontroli 2 z 31.12)
+Pełny wynik kontroli 2 i kuratora 2: ostatnie wiersze `type=="result"` w /root/.claude/projects/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/subagents/workflows/wf_096a9135-c43/journal.jsonl. Reszta zmiany jest dobra (zamek bez zatrzymań, zygzak lepszy niż na main): nie przebudowuj jej.
+1. **Blokada:** schody w294098693, zakręt przy (737,5; 144,1): przechodzień w górę utyka na torach -0,6; -0,2; +0,2; +0,4 m (4 z 26, main 0 z 26). Skarpa po wewnętrznej stronie zakrętu (`besideBend`, `SIDE`, `FLAT` w step-bands.ts) ma nachylenie do ok. 1,0 przy granicy 0,70. Złagodź ją tylko w tym rogu albo regułą dla wszystkich zakrętów, jeżeli pomiar nie pogorszy innych biegów. **Wyjście awaryjne:** gdy po dwóch próbach nadal utyka, te jedne schody zostają w kształcie z main, a wpis idzie do rejestru.
+2. Test: przechodzień w górę i w dół tych schodów na torach co 0,2 m (dziś `flight-bends-walk.test.ts` prowadzi tylko Seki). Klucze skanu (738; 143) i (736; 144) z tego samego zakrętu powinny wtedy zniknąć.
+3. Uwagi blokujące kuratora 2, jeżeli są.
+4. Czerwone testy z CI na bieżącym HEAD poza 11 złotymi śladami (te wpisuje orkiestrator po scaleniu main).
+Sprawdź na koniec sondą S/v-schody3c/v-npc.ts, że reszta przechodniów (842 tory, 60 niedojść) się nie pogorszyła.

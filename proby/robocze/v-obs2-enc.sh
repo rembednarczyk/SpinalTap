@@ -1,0 +1,2 @@
+S=/tmp/claude-0/s/999399459739/scratchpad; cd $S/v-obs2-img; F=$S/ruch/obsada-kontrola
+for p in 1 2; do o="$F/film-dla-uzytkownika.mp4"; x="-movflags +faststart"; [ $p = 1 ] && { o=/dev/null; x="-f mp4"; }; nice ffmpeg -nostdin -v error -y -i $S/v-obs2-zrodlo.mp4 -c:v libx264 -preset medium -b:v 2350k -maxrate 4M -bufsize 6M -pass $p -passlogfile $S/v-obs2-img/2p -pix_fmt yuv420p -an $x $o; done; echo ENC

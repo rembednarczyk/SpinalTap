@@ -1,2 +1,3 @@
 2231|/home/user/SpinalTap/.claude/worktrees/schody3
 2232|/home/user/SpinalTap/.claude/worktrees/obsada
+2234|/home/user/SpinalTap/.claude/worktrees/fszyldy
