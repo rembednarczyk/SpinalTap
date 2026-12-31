@@ -7,6 +7,7 @@ from scipy.spatial import cKDTree
 
 from model import Part, normals, unit  # noqa: I001  (finds `sheets`)
 import bob
+import facework
 import kneepads
 import legs
 import sheets
@@ -185,15 +186,23 @@ def painted(shell):
     return colours
 
 
-def flick(sign):
-    """The one strand on each side that leaves the outline: a wedge, broad where it comes out of the mass at the eye's height, its point off it at the nose's."""
-    v, u = np.linspace(0, 1, 7), np.array([-1, 0, 1.])
-    level = np.repeat((1.4600 - .0400 * v)[:, None], 3, 1)
-    turn = 107 + 5 * v[:, None] ** 2 + 4.6 * np.interp(v, [0, .3, .6, .85, 1], [1, .95, .66, .28, .0])[:, None] * u
-    p, n = bob.lift(sign * turn, level), bob.way(sign * turn, level)
-    out_, in_ = (np.interp(v, [0, .2, .45, .7, .88, 1], k)[:, None] for k in ([-.0010, .0014, .0044, .0082, .0112, .0135], [-.0040, -.0040, -.0024, .0034, .0086, .0132]))
-    front, back = (p + n * (off - bend * u ** 2 * (1 - v[:, None]))[..., None] for off, bend in ((out_, .0020), (in_, -.0010)))
-    return front, back, n
+def tucked(figure):
+    """The bare head behind the ear and over it stays under the hair, that goes in there under the ear's rim."""
+    face = figure.part('Face_00_SKIN')
+    ears = np.zeros(len(face.p), bool)
+    kind = facework.pieces(face)
+    for k in np.unique(kind):
+        on = np.unique(face.t[kind == k])
+        ears[on] = np.abs(face.p[on, 0]).min() > .06
+    for part, free in ((figure.part('Body_00_SKIN'), None), (face, ears)):
+        x, z = part.p[:, 0] - MID[0], part.p[:, 2] - MID[2]
+        angle, far, y = np.degrees(np.arctan2(-x, -z)), np.hypot(x, z), part.p[:, 1]
+        on = (np.abs(angle) > 78) & (np.abs(angle) < 128) & (y > 1.402) & (y < 1.505)
+        if free is not None:
+            on &= ~free
+        hair = bob.lift(angle[on], y[on]) - MID
+        k = np.minimum(1, (np.hypot(hair[:, 0], hair[:, 2]) - .0065) / far[on])
+        part.p[on, 0], part.p[on, 2] = MID[0] + x[on] * k, MID[2] + z[on] * k
 
 
 def under(figure):
@@ -213,13 +222,10 @@ def under(figure):
 def grown(figure, held=()):
     """Puts the new hair in place of the old; returns its part. `held`: sheets fixed in the hair (sensors, clip): a helmet takes them off with it."""
     chains, head = chained(figure), figure.bone('C_Head')
+    tucked(figure)
     shell = bob.Shell(None, .78)
     shell.paint = painted(shell)
     shown, normal = [shell], [np.where(shell.out[:, None], turned(shell), shell.lit)]
-    for sign in (-1, 1):
-        front, back, n = flick(sign)
-        shown += [sheets.Sheet(front, lambda a, b, s, t: lay(flat(a, BASE) * BEHIND_TONE, t > .55 + .25 * wave(s * 3, 73), DARK), 'kosmyk', .30), sheets.Sheet(back, lambda a, b, s, t: flat(a, DEEP), 'kosmyk od środka', .10)]
-        normal += [n.reshape(-1, 3), -n.reshape(-1, 3)]
     own = len(shown)
     p, n = under(figure)
     shown.append(sheets.Sheet(p, lambda a, b, s, t: lay(flat(a, DEEP), t < .5, INNER), 'włosy na karku', .12))
@@ -228,7 +234,7 @@ def grown(figure, held=()):
     image, _ = sheets.picture(shown, SIZE)
     points, uv, t, which = sheets.joined(shown, SIZE)
     normal = np.concatenate([*normal, normals(points, t)[which > own]])
-    # Every triangle looks the way its normals do; the shell and the strands are closed bodies and turn whole.
+    # Every triangle looks the way its normals do; the shell is a closed body and turns whole.
     q = points[t]
     against = (np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) * normal[t].sum(1)).sum(1) < 0
     for k in range(own + 1):
@@ -238,10 +244,6 @@ def grown(figure, held=()):
     j, w = np.zeros((len(points), 4), int), np.tile([1., 0, 0, 0], (len(points), 1))
     j[:, 0] = head
     j[which == 0], w[which == 0] = weights(shell.turn, shell.level, chains, len(figure.joints), head)
-    for k in range(1, own):
-        sign = 1 if k > 2 else -1
-        n = (which == k).sum()
-        j[which == k], w[which == k] = weights(np.full(n, sign * 104.), np.interp(points[which == k][:, 1], [1.43, 1.475], [1.43, 1.475]), chains, len(figure.joints), head)
     skin = figure.part('Body_00_SKIN')  # what lies on the nape goes with the skin under it
     near = cKDTree(skin.p).query(points[which == own])[1]
     j[which == own], w[which == own] = skin.j[near], skin.w[near]

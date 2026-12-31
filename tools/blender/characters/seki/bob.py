@@ -44,19 +44,19 @@ def hull(turn, y):
     front = ((s / w) ** SQUARE + (np.abs(c) / a) ** SQUARE) ** (-1 / SQUARE)
     behind = ((s / w) ** SQUARE_BEHIND + (np.abs(c) / b) ** SQUARE_BEHIND) ** (-1 / SQUARE_BEHIND)
     a = np.abs((np.asarray(turn, float) + 180) % 360 - 180)
-    return np.where(c > 0, front, behind) + BULK(np.clip(y, 1.33, 1.575)) * smooth(a, 84, 98) * (1 - smooth(a, 140, 172))
+    return np.where(c > 0, front, behind) + BULK(np.clip(y, 1.33, 1.575)) * smooth(a, 64, 104) * (1 - smooth(a, 140, 172))
 
 
 # The curtain before the ear lies on the cheek: how far from the middle its front edge is, by height.
 CHEEK = PchipInterpolator([1.330, 1.350, 1.380, 1.410, 1.440, 1.470, 1.490, 1.510, 1.530], [.0850, .0865, .0900, .0950, .1000, .1055, .1125, .1190, .1240])
 EDGE = 42.  # the angle of that edge
 # Behind, the last centimetres roll in to the nape: by the angle from the face, the height where they begin, how far down and how far in they go.
-ROLL = {90: (1.4090, .0375, .0060), 100: (1.4110, .0410, .0160), 110: (1.4140, .0490, .0280), 125: (1.4170, .0495, .0380), 145: (1.4160, .0472, .0430), 165: (1.4150, .0408, .0430), 180: (1.4150, .0384, .0430)}
+ROLL = {90: (1.4090, .0375, .0060), 100: (1.4110, .0410, .0160), 110: (1.4240, .0539, .0290), 125: (1.4320, .0594, .0400), 145: (1.4370, .0640, .0460), 165: (1.4380, .0608, .0470), 180: (1.4380, .0572, .0470)}
 _roll = [PchipInterpolator(list(ROLL), v) for v in zip(*ROLL.values())]
 FRONT_OF_EAR = 83.4  # the angle of the curtain's back edge at the ear
 # The ear's rim, seen from the side: (how far behind the face's plane, height), and how far from the middle hair lies that goes under it.
-RIM = np.array([(.0168, 1.4626), (.0266, 1.4598), (.0314, 1.4472), (.0314, 1.4360), (.0280, 1.4276), (.0182, 1.4206), (.0126, 1.4150), (.0042, 1.4142), (.0034, 1.4332), (.0048, 1.4528), (.0090, 1.4578)])
-UNDER_EAR = PchipInterpolator([1.390, 1.400, 1.410, 1.420, 1.430, 1.440, 1.455, 1.470, 1.480], [.0900, .0850, .0800, .0750, .0780, .0820, .0885, .0920, .0940])
+RIM = np.array([(.0168, 1.4626), (.0266, 1.4598), (.0314, 1.4472), (.0314, 1.4360), (.0280, 1.4276), (.0182, 1.4206), (.0128, 1.4166), (.0072, 1.4212), (.0040, 1.4330), (.0066, 1.4490), (.0112, 1.4556)])
+UNDER_EAR = PchipInterpolator([1.390, 1.400, 1.410, 1.420, 1.430, 1.440, 1.455, 1.470, 1.480], [.0850, .0770, .0710, .0700, .0755, .0800, .0825, .0880, .0925])
 AT_EAR = .092  # how far from the middle the ear lies
 
 
@@ -84,7 +84,8 @@ def lift(turn, level, cheek=True):
     r = r + np.minimum(CHEEK(np.clip(level, 1.33, 1.53)) - r, 0) * near
     # The curtain's back edge lies on the ear; behind it the hair goes under the ear's rim, so that the whole ear lies on it.
     r = r - (.0160 * smooth(a, 66, FRONT_OF_EAR) + .0110 * smooth(a, FRONT_OF_EAR - 4, FRONT_OF_EAR)) * np.exp(-((level - 1.4400) / .030) ** 4) * (1 - smooth(a, FRONT_OF_EAR + 3, 95.8)) * cheek
-    by_ear = (1 - smooth(off_ear(a, level), .0020, .0170)) * smooth(a, FRONT_OF_EAR - 1, FRONT_OF_EAR + 4) * cheek
+    # From the rim out it rises evenly, so that from behind the mass uncovers the whole rim at once and not in pieces; over the ear it is back under the sensor sooner.
+    by_ear = (1 - smooth(off_ear(a, level), .0030, .0234 - .0074 * smooth(level, 1.452, 1.470))) * smooth(a, FRONT_OF_EAR - 1, FRONT_OF_EAR + 4) * cheek
     r = r + np.minimum(UNDER_EAR(np.clip(level, 1.39, 1.48)) - r, 0) * by_ear
     x, z = -np.sin(np.radians(turn)) * r, -np.cos(np.radians(turn)) * r
     y = y - .0035 * np.exp(-(x / .010) ** 2) * smooth(y, CROWN - .030, CROWN - .012)  # the parting sinks a little
@@ -164,7 +165,7 @@ def window(sign):
     middle = RIM.mean(0)
     q = middle + (RIM - middle) * (1 - np.array([.0010, .0016, .0034, .0036, .0034, .0024, .0014, .0014, 0, 0, .0010]) / np.linalg.norm(RIM - middle, axis=1))[:, None]
     a = 90 + np.degrees(np.arctan2(q[:, 0] - MID[2], AT_EAR))
-    a = np.where(np.arange(len(q)) > 6, FRONT_OF_EAR, a)
+    a = np.where(np.arange(len(q)) > 7, FRONT_OF_EAR, a)
     return [(sign * b, h) for b, h in zip(a, q[:, 1])]
 
 
@@ -203,9 +204,9 @@ def cut(rings_, ring_step, angle_step, clear):
     grid = np.concatenate(grid)
     if ring_step < .02:  # round the ear the shell turns in sharply: rows of its own there
         turn, level = off_map(grid)
-        near = (off_ear(np.abs(turn), level) < .0215) & (np.abs(turn) > FRONT_OF_EAR)
+        near = (off_ear(np.abs(turn), level) < .0300) & (np.abs(turn) > FRONT_OF_EAR)
         out_, rows = unit(RIM - RIM.mean(0)), []
-        for far, step in ((.0050, .0085), (.0110, .0105), (.0175, .0130)):
+        for far, step in ((.0045, .0085), (.0105, .0105), (.0175, .0130), (.0255, .0150)):
             q = dense(RIM + out_ * far, step)
             a = 90 + np.degrees(np.arctan2(q[:, 0] - MID[2], AT_EAR))
             q, a = q[a > FRONT_OF_EAR + 2], a[a > FRONT_OF_EAR + 2]
@@ -268,6 +269,9 @@ class Shell(sheets.Sheet):
                     a, b = b, a
                 rim += [(a, b, a + o), (b, b + o, a + o)]
             n += len(ring)
+        # Round the ear nobody sees the inside: its long triangles would come out through the hollow behind the rim.
+        hollow = (off_ear(np.abs(self.turn[o:]), self.level[o:]) < .045) & (np.abs(self.turn[o:]) > FRONT_OF_EAR - 3)
+        u = u[~hollow[u].any(1)]
         self.t = np.concatenate([t, round_about(inner, u)[:, ::-1] + len(outer), rim])
         # Outside it is lit by its own way out, inside by the other way; the inside's edge looks along the shell, or the thin side had no light of its own.
         q = p[np.array(rim)]
