@@ -1,6 +1,6 @@
 # ADR-0131: Przezroczyste szyby samochodów
 
-Status: Przyjęty (18.12, decyzje użytkownika w `docs/decyzje.md`, wpis „Przezroczyste szyby samochodów”, i w sekcji „Decyzje użytkownika 18.12” na końcu; prośba użytkownika „dorobić przezroczyste szyby samochodów”). Telefon z jakością Low: szyby ciemne (decyzja użytkownika 18.12, pkt 6). Właściciel: Rendering / NPR (`packages/engine/src/{renderer,npr}`) i narzędzia modeli aut (`tools/city_vehicle_*.py`). Dotyczy ADR-0058 (pojazdy z paczek, zbliżenia `-hi`, kabiny), ADR-0071 (szklane pawilony metra, decyzja 24.11), ADR-0097 (prowadzenie aut, kierowcy), ADR-0116 (radiowóz Tessenu), ADR-0050 (flota jako jedna siatka), ADR-0001 (Babylon tylko przez `babylon.ts`). Stan na 22.12: etapy 0–3b są na main, zostały postacie w jadących autach (etap 5, „Dane do budowy (22.12)” na końcu). Zapis i złoty hash bez zmian; `core` i `sim` zmienia tylko etap 5, o jedno pole widoku.
+Status: Przyjęty (18.12, decyzje użytkownika w `docs/decyzje.md`, wpis „Przezroczyste szyby samochodów”, i w sekcji „Decyzje użytkownika 18.12” na końcu; prośba użytkownika „dorobić przezroczyste szyby samochodów”). Telefon z jakością Low: szyby ciemne (decyzja użytkownika 18.12, pkt 6). Właściciel: Rendering / NPR (`packages/engine/src/{renderer,npr}`) i narzędzia modeli aut (`tools/city_vehicle_*.py`). Dotyczy ADR-0058 (pojazdy z paczek, zbliżenia `-hi`, kabiny), ADR-0071 (szklane pawilony metra, decyzja 24.11), ADR-0097 (prowadzenie aut, kierowcy), ADR-0116 (radiowóz Tessenu), ADR-0050 (flota jako jedna siatka), ADR-0001 (Babylon tylko przez `babylon.ts`). Stan na 31.12: etapy 0–3b są na main, zostały postacie w jadących autach (etapy 5a i 5b, „Dane do budowy (22.12)” na końcu). 5a może iść od razu. Zapis i złoty hash bez zmian; `core` i `sim` zmienia tylko etap 5, o jedno pole widoku.
 
 ## Wzorzec
 - **Szkło jako warstwa przezroczysta w osobnym przebiegu po bryłach nieprzezroczystych** (forward pass dla transparentów po przebiegu nieprzezroczystym; Akenine-Möller i in., „Real-Time Rendering”, 4. wyd., rozdz. 5.5). Tak rysuje szyby aut m.in. GTA V (szyby w przebiegu forward po oświetleniu odroczonym, analiza A. Courrègesa „GTA V Graphics Study”, 2015) i silniki z materiałem „translucent” (Unreal, Unity). W repo ten sam wzorzec mają szyby pawilonów metra (ADR-0071, „Szklane pawilony”).
@@ -114,15 +114,15 @@ Wpis w `docs/decyzje.md` („Przezroczyste szyby samochodów”, 18.12; wpis dod
 
 ### Stan na main
 - Gotowe: sonda i kabiny (etapy 0–2), zakres szyb w plikach (#1953), szkło w grze (#1991).
-- Jadące auta poza autem gracza mają przyciemnienie 0,85 i są puste. Załoga radiowozu istnieje w symulacji tylko poza autem.
+- Jadące auta poza autem gracza mają przyciemnienie 0,85 i są puste. O radiowozie symulacja wie już, kto siedzi w środku (`crewInside` w `sim/src/world/police-seats.ts`, #2023), ale widok auta tego nie dostaje.
 - Zapas na pliki zbliżeń jest mały: Porsche 11 696, Datsun 11 489, radiowóz 11 493 z 12 000 trójkątów, a zbliżenia z listy `closeUp` zajmują 1 113 072 z 1 228 800 B. Postać w pliku auta się nie zmieści.
 
 ### Etapy, które zostały
 
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| 5a | pole widoku „ile osób w środku” | S | paczka „załoga w środku” (ADR-0116, `crewInside`) | `core/src/ports/types.ts` (przy `signal?`, zgoda Architekta), opis widoku auta w `sim` |
-| 5b | wspólna siatka siedzących postaci i jaśniejsze szyby obsadzonych aut | M | 5a, podział renderera H6 | nowy `engine/src/renderer/vehicle-occupants.ts`, `vehicle-closeups.ts`, `vehicle-glass.ts`, `clips/car-seat-pose.ts` |
+| 5a | pole widoku „ile osób w środku” | S | nic (`crewInside` jest w main) | `core/src/ports/types.ts` (przy `signal?`, zgoda Architekta), opis widoku auta w `sim` |
+| 5b | wspólna siatka siedzących postaci i jaśniejsze szyby obsadzonych aut | M | 5a, podział renderera H6 (jeszcze niezrobiony, `babylon-renderer.ts` ma 577 linii) | nowy `engine/src/renderer/vehicle-occupants.ts`, `vehicle-closeups.ts`, `vehicle-glass.ts`, `clips/car-seat-pose.ts` |
 
 Pierwszeństwo niskie. Rośnie przy ADR-0139, bo tam gracz ogląda auta w ruchu z bliska.
 
@@ -156,9 +156,10 @@ Pierwszeństwo niskie. Rośnie przy ADR-0139, bo tam gracz ogląda auta w ruchu 
 - **Pierwsza osoba i pościg:** własnego auta to nie dotyczy.
 
 ### Zapis i złoty hash
-Bez zmian. Pole jest tylko w opisie widoku. Paczka „załoga w środku” podnosi wersję zapisu niezależnie od tego ADR-u.
+Bez zmian. Pole jest tylko w opisie widoku.
 
 ### Czego nie wiadomo
+- Propozycja, do sprawdzenia przy budowie 5b: kierowcą jest mieszkaniec z generatora w wersji na odległość (ADR-0132, tłum od T1), a nie osobna uproszczona figura. Decyzja z 22.12 mówi o mieszkańcach, o osobach w autach nie wspomina. Wtedy limit trójkątów i wzrost cywila z tabeli bierze się z tych postaci.
 - Ile trójkątów mają dzisiejsze figury tłumu i kierowca z puli. Jeśli więcej niż 1500, potrzebna jest uproszczona siedząca figura; rozstrzyga pomiar na początku 5b.
 - Czy wspólna siatka mieści cywila i strażnika w jednym materiale. Rozstrzyga autor 5b; w razie czego drugie wywołanie za zgodą na budżet.
 - Czy postacie wyglądają dobrze przez szybę 0,25. Ocenia użytkownik w grze.

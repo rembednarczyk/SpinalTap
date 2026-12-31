@@ -12,6 +12,8 @@ const [UNKNOWN, GENTLE, NOT] = [0, 1, 2];
 /** Do the two closed boxes share a point? */
 const touch = (a: Rect, b: Rect): boolean => a.minX <= b.maxX && a.maxX >= b.minX && a.minZ <= b.maxZ && a.maxZ >= b.minZ;
 
+const within = (v: number, lo: number, hi: number): boolean => v >= lo && v <= hi;
+
 /** Largest rise between two neighbouring grid points along x (`dc` 1) or z (`dr` 1) over cells c0..c1, r0..r1 and their far edge. */
 const steepestEdge = (g: TerrainGrid, c0: number, c1: number, r0: number, r1: number, dc: number, dr: number): number => {
   let m = 0;
@@ -93,6 +95,8 @@ export class GentleBlocks {
     const c1 = Math.min(g.cols - 2, (bx + 1) * BLOCK - 1 + ring);
     const r0 = Math.max(0, bz * BLOCK - ring);
     const r1 = Math.min(g.rows - 2, (bz + 1) * BLOCK - 1 + ring);
+    // A cell with finer heights may be steeper than its edges: its block is sampled.
+    if (g.fine) for (const k of g.fine.cells.keys()) if (within(k % (g.cols - 1), c0, c1) && within(Math.floor(k / (g.cols - 1)), r0, r1)) return false;
     const slope = Math.hypot(steepestEdge(g, c0, c1, r0, r1, 1, 0), steepestEdge(g, c0, c1, r0, r1, 0, 1)) / g.cell;
     return slope < this.maxSlope - SLACK;
   }

@@ -44,6 +44,10 @@ export interface FileFailures {
 export interface Classified {
   readonly files: number;
   readonly tests: number;
+  /** Tests that ended, passed or failed (not skipped, not todo). */
+  readonly ran: number;
+  /** Tests the report leaves `pending`: Vitest was stopped before their result came (G-2221). */
+  readonly unfinished: number;
   readonly failed: readonly FileFailures[];
   /** The run failed with no failed file in the report: an unhandled error, a failed coverage threshold, … */
   readonly outsideFiles: boolean;
@@ -68,7 +72,9 @@ const fileFailures = (f: FileResult, rel: (path: string) => string): FileFailure
 export const classify = (report: VitestReport, rel: (path: string) => string = (p) => p): Classified => {
   const results = report.testResults ?? [];
   const failed = results.map((f) => fileFailures(f, rel)).filter((f): f is FileFailures => f !== null);
-  return { files: results.length, tests: report.numTotalTests ?? 0, failed, outsideFiles: report.success === false && failed.length === 0 };
+  const states = results.flatMap((f) => (f.assertionResults ?? []).map((t) => t.status));
+  const ran = states.filter((s) => s === "passed" || s === "failed").length;
+  return { files: results.length, tests: report.numTotalTests ?? 0, ran, unfinished: states.filter((s) => s === "pending").length, failed, outsideFiles: report.success === false && failed.length === 0 };
 };
 
 /** Files to run again alone: failed only on timeouts. */

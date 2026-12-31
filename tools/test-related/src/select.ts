@@ -21,6 +21,8 @@ export interface SelectOptions {
   readonly max: number;
   /** The seconds of recorded time the rest takes instead of `max` files; also turns on the tests of `readers.json` and the quick ones past the hubs. */
   readonly seconds?: number;
+  /** The change's own tests alone (`OWN_DEFAULTS`): the changed ones, and up to `seconds` of those that import or read a changed file themselves. */
+  readonly own?: boolean;
   /** The branch the change is against: a changed `DomainEvents` entry is one that differs from its merge base. */
   readonly base?: string;
 }
@@ -28,6 +30,8 @@ export interface SelectOptions {
 export const SELECT_DEFAULTS: SelectOptions = { depth: 3, hub: 20, max: 40 };
 /** The gate's choice: with 250 s it takes as long as the 40 nearest files did on the last five branches of 29.12 (+2 % of recorded time). */
 export const GATE_DEFAULTS: SelectOptions = { ...SELECT_DEFAULTS, seconds: 250 };
+/** What an author runs before handing a change over, CI the rest on the pull request (decision of the user 31.12). */
+export const OWN_DEFAULTS: SelectOptions = { ...SELECT_DEFAULTS, depth: 1, seconds: 60, own: true };
 /** A test past the hubs runs when it takes at most `each` ms, the quickest first, up to `all` ms together: a save's frozen fixture takes 0.1 s. */
 export const QUICK = { each: 300, all: 30_000 };
 
@@ -99,6 +103,15 @@ const byTime = (root: string, changed: readonly string[], near: ReadonlyMap<stri
   return { reading, chosen: new Set([...taken, ...quick]) };
 };
 
+/** The choice of `OWN_DEFAULTS` of the tests by their steps from the change: no golden test past a hub, no far dependent and no guard. */
+const ownTests = (root: string, steps: ReadonlyMap<string, number>, seconds: number): { tests: string[]; chosen: string[] } => {
+  const near = [...steps].filter(([f, d]) => d <= 1 && isTest(f)).sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]));
+  const time = msOf(root);
+  const direct = new Map(near.filter(([, d]) => d > 0));
+  const rest = new Set(time === null ? direct.keys() : withinMs(direct, time, seconds * 1000));
+  return { tests: near.map(([t]) => t), chosen: near.filter(([t, d]) => d === 0 || rest.has(t)).map(([t]) => t) };
+};
+
 export const selectRelated = (root: string, changed: readonly string[], o: SelectOptions = SELECT_DEFAULTS): Selection => {
   // The index names a tracked file the change removed from the working tree too (G-1733): it is gone.
   const files = execFileSync("git", ["ls-files", "packages", "tools"], { cwd: root, encoding: "utf8", maxBuffer: 64 << 20 })
@@ -118,7 +131,7 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   const readers = assetReaders(sources, assets);
   const start = [...new Set([...code, ...readers])];
   if (start.length === 0) {
-    const reading = o.seconds === undefined ? [] : readingTests(root, readersOf(root), changed);
+    const reading = o.seconds === undefined || o.own ? [] : readingTests(root, readersOf(root), changed);
     return { code, assets, tests: reading, chosen: reading, hubs: [], baked: [], reading };
   }
   // Before the edges by name: a table's data is what its test's own imports reach.
@@ -132,6 +145,7 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   // A test that reads a changed file is as near as one that imports it, not a changed test itself: the
   // readers of a register or a config do not push the code's own tests past the limit (G-1566).
   for (const t of readers) if (near.tests.get(t) === 0 && !code.includes(t)) near.tests.set(t, 1);
+  if (o.own) return { code, assets, ...ownTests(root, near.tests, o.seconds ?? OWN_DEFAULTS.seconds!), hubs: [...near.hubs].sort(), baked: [], reading: [] };
   // A changed event stands for the tests that watch for it and the sources that listen to it (G-1721),
   // a step behind the direct importers: the bus lies between. A listener or a helper that is a hub stands for none.
   // A module one source alone imports is a part of it, split off at the limit of lines (traffic-siren.ts

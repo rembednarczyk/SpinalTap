@@ -13,10 +13,10 @@ import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
 import { ToonDusk } from "./toon-dusk";
 import { ToonNeon } from "./toon-neon";
 import { ToonWetGround } from "./toon-wet-ground";
-import { PAINT_SAMPLER, paintTexture } from "./wall-paint";
+import { PAINT_SAMPLER } from "./wall-paint";
+import { WALL_FILES, wallTexture } from "./wall-files";
 import { MURAL_SAMPLER, muralTexture, noMural } from "./wall-mural";
 import { WEAR_SAMPLER } from "./wall-wear";
-import { wearTexture } from "./wall-wear-pattern";
 
 export type { CityLook } from "./city-look";
 export type { ShadowBinding } from "./toon-scene-uniforms";
@@ -113,9 +113,9 @@ export class ToonMaterials {
     return this.cached(preset, () => {
       const p: ToonPreset = PRESETS[preset];
       const city = p.city !== undefined;
-      const paint = city && (this.cityLook.paint || (this.cityLook.facades && p.city === "facade")) ? [[PAINT_SAMPLER, (this.patterns ??= paintTexture(this.scene))] as const] : [];
+      const paint = city && (this.cityLook.paint || (this.cityLook.facades && p.city === "facade")) ? [[PAINT_SAMPLER, (this.patterns ??= wallTexture(this.scene, this.folder, WALL_FILES.paint))] as const] : [];
       // The wear of the fronts of 2077 (P3a-3): one material has it, so its texture is made with it.
-      const wear = this.cityLook.facades && p.city === "facade" ? [[WEAR_SAMPLER, wearTexture(this.scene, this.mirrorsItself)] as const, [MURAL_SAMPLER, noMural(this.scene)] as const] : [];
+      const wear = this.cityLook.facades && p.city === "facade" ? [[WEAR_SAMPLER, wallTexture(this.scene, this.folder, this.mirrorsItself ? WALL_FILES.wearLow : WALL_FILES.wear)] as const, [MURAL_SAMPLER, noMural(this.scene)] as const] : [];
       const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint, ...wear] : null, look: this.cityLook, mirrorsItself: this.mirrorsItself });
       if (city) this.detailed.add(m);
       if (wear.length > 0 && this.folder) muralTexture(this.scene, this.folder, this.mirrorsItself, (tex) => m.setTexture(MURAL_SAMPLER, tex));

@@ -2,10 +2,34 @@ import { execFileSync } from "node:child_process";
 import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { SELECT_DEFAULTS, selectRelated } from "../src/select.ts";
+import { OWN_DEFAULTS, SELECT_DEFAULTS, selectRelated } from "../src/select.ts";
 import { root, withCheckout } from "./checkout.ts";
 
 describe("the tests near a change in this checkout (test:related)", () => {
+  // Decision of the user 31.12: an author runs the change's own tests, CI the rest.
+  it("--own takes the changed tests and the quick ones that import or read a changed file themselves, no golden one past a hub", () => {
+    const files: Record<string, string> = {
+      "packages/p/src/a.ts": "",
+      "packages/p/src/b.ts": `import "./a";`,
+      "packages/p/data/a.json": "{}",
+      "packages/p/test/a.test.ts": `import "../src/a";`,
+      "packages/p/test/a-long.test.ts": `import "../src/a";`,
+      "packages/p/test/b.test.ts": `import "../src/b";`,
+      "packages/p/test/b-golden.test.ts": `import "../src/b";\nexpect(h).toBe("9fb8c152");`,
+      "packages/p/test/reads.test.ts": `readFileSync(new URL("../data/a.json", import.meta.url));`,
+      "packages/p/test/changed.test.ts": "",
+      "tools/test-time/data/file-times.json": JSON.stringify({ files: { "packages/p/test/a.test.ts": 40_000, "packages/p/test/a-long.test.ts": 50_000, "packages/p/test/reads.test.ts": 1000, "packages/p/test/changed.test.ts": 90_000 } }),
+    };
+    withCheckout(files, (dir) => {
+      const own = (...changed: string[]): readonly string[] => selectRelated(dir, changed, OWN_DEFAULTS).chosen;
+      expect(own("packages/p/src/a.ts")).toEqual(["packages/p/test/a.test.ts"]);
+      // A changed test runs however long it takes, and takes nothing from the 60 s of the others.
+      expect(own("packages/p/src/a.ts", "packages/p/data/a.json", "packages/p/test/changed.test.ts")).toEqual(["packages/p/test/changed.test.ts", "packages/p/test/a.test.ts", "packages/p/test/reads.test.ts"]);
+      expect(own("docs/x.md")).toEqual([]);
+    });
+    expect(selectRelated(root, ["packages/sim/src/systems/combat-system.ts"], OWN_DEFAULTS).chosen).not.toContain("packages/sim/test/determinism.test.ts");
+  });
+
   // G-1532: the golden tests import the simulation through its index, a hub the walk stops at, so a
   // change to a system left them to CI (ADR-0116 6c2 changed both files without the Tessen's chase).
   it("runs the simulation's golden tests for a change to any of its systems", () => {

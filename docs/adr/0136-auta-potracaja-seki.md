@@ -1,6 +1,6 @@
 # ADR-0136: Auta z kierowcą potrącają Seki, gdy idzie pieszo
 
-Status: Przyjęty (22.12, decyzja użytkownika: „Tak, radiowóz i rozpędzone auto mają ją potrącać”, a potem cztery odpowiedzi „zgodnie z rekomendacjami”, `docs/decyzje.md`). Liczby z dopiskiem „przyjęte” potwierdza pomiar etapu 0. Rozszerza ADR-0118. Zmienia ADR-0050 (kolizja z graczem, strzały) i jeden wiersz tabeli ADR-0133. Dotyczy też ADR-0116 (radiowóz), ADR-0031 (limity plików), ADR-0066 (trudność), ADR-0089 (żetony ataku), ADR-0097 (wysiadanie), ADR-0130 (energia zderzenia). Projekt i obie recenzje: `docs/plany/projekt-auta-potracaja-seki-22-12.md`; gdzie projekt i recenzja się różnią, obowiązuje recenzja. H3 (`dealDamage`) jest na main (#2010), więc budowa może ruszyć. W grze nie ma jeszcze nic z tego ADR-u; pomiar etapu 0 częściowo gotowy („Dane do budowy (22.12)” na końcu). 22.12 użytkownik przyjął skrót etapu 9: radiowóz zawsze hamuje, a §7 ma tylko jedną regułę. Stan kodu: `origin/main` 3addd562 (177ad156 nie zmienia `core` ani `sim`), ścieżki od `packages/`. Reguły powstały z czytania kodu; zmierzone jest tylko to, co podaje tabela etapu 0.
+Status: Przyjęty (22.12, decyzja użytkownika: „Tak, radiowóz i rozpędzone auto mają ją potrącać”, a potem cztery odpowiedzi „zgodnie z rekomendacjami”, `docs/decyzje.md`). Liczby z dopiskiem „przyjęte” potwierdza pomiar etapu 0. Rozszerza ADR-0118. Zmienia ADR-0050 (kolizja z graczem, strzały) i jeden wiersz tabeli ADR-0133. Dotyczy też ADR-0116 (radiowóz), ADR-0031 (limity plików), ADR-0066 (trudność), ADR-0089 (żetony ataku), ADR-0097 (wysiadanie), ADR-0130 (energia zderzenia). Projekt i obie recenzje: `docs/plany/projekt-auta-potracaja-seki-22-12.md`; gdzie projekt i recenzja się różnią, obowiązuje recenzja. Etapy 0–4b są na main (#2052, #2079, #2081, #2085), następny jest etap 5. W grze: Seki nie przechodzi przez stojące i wolne auta, a auta zwalniają razem ze światem. Potrąceń jeszcze nie ma. 22.12 użytkownik przyjął skrót etapu 9: radiowóz zawsze hamuje, a §7 ma tylko jedną regułę. Stan kodu w regułach: `origin/main` 3addd562, ścieżki od `packages/`. Od H5 (#2044) ruch z `traffic-system.ts` jest w `systems/traffic-{drive,push,yield,spawn}.ts`, a od H4 (#2038) wezwania w `systems/police-{dispatch,stages,unit-body}.ts`. Reguły powstały z czytania kodu; zmierzone jest tylko to, co podaje tabela etapu 0.
 
 ## Kontekst
 - **Auto z fizyką** (radiowóz na wezwaniu, auto Seki) pomija ją całkiem: `sim/src/world/vehicle/world-car.ts:330`. Seki przez nie przechodzi (G-1088).
@@ -70,7 +70,7 @@ HP zabrane przy 100 HP maksimum (obliczone; opowieść / normalny / trudny / wł
 | 80 km/h | 29 / 57 / 80 / 80 (bez limitu 171) | 26 / 52 / 73 / 80 (bez limitu 156) |
 
 ### 7. Radiowóz dostaje bryłę
-1. **Bryła, która powstaje, może stanąć przed nią.** Gdy Seki jest przed radiowozem i do 5,5 m od jego trasy (`LINE_SIDE`, `world/police-row.ts:62`), dostaje on bryłę z prędkością najwyżej √(2 · 9 · (odstęp od zderzaka − 10 m)), a bliżej niż 10 m z zerową (przyjęte). Przy 65 km/h limit działa poniżej 28 m (obliczone). Ta sama funkcja liczy prędkość w obu gałęziach `takeCall` (`sim/src/systems/police-call-system.ts:159-161`) i w `stepUnit` (`:385`). Żywa podmiana działa zawsze: patrol, który już jedzie ulicą, nie może zniknąć jej sprzed oczu. Bryła nie powstaje na niej, na innym człowieku ani na aucie: wtedy bierze najbliższy wolny punkt trasy.
+1. **Bryła, która powstaje, może stanąć przed nią.** Gdy Seki jest przed radiowozem i do 5,5 m od jego trasy (`LINE_SIDE`, `world/police-row.ts:62`), dostaje on bryłę z prędkością najwyżej √(2 · 9 · (odstęp od zderzaka − 10 m)), a bliżej niż 10 m z zerową (przyjęte). Przy 65 km/h limit działa poniżej 28 m (obliczone). Ta sama funkcja liczy prędkość w obu gałęziach `takeCall` (`sim/src/systems/police-dispatch.ts:60`) i w `stepBody` (`police-unit-body.ts`). Żywa podmiana działa zawsze: patrol, który już jedzie ulicą, nie może zniknąć jej sprzed oczu. Bryła nie powstaje na niej, na innym człowieku ani na aucie: wtedy bierze najbliższy wolny punkt trasy. Część już działa (#2139): na wezwaniu bryła nie powstaje w aucie ruchu, tylko czeka na miejsce (`comesOnAt`). Zostają Seki, inni ludzie i pościg.
 2. **Poza tym bryła przychodzi i znika jak dziś:** poza jej wzrokiem, a radiowóz bez bryły przez 5 s `ghost` mija ją bez styku. Dawne punkty §7.2–7.6 (granica 51 m, cofanie, czekanie 3 s, pojawienie na widoku, syrena przed bryłą) skreślone 22.12: chroniły przed zdarzeniem, którego w pomiarze prawie nie ma.
 
 ### 8. Wrogowie w czasie rzutu
@@ -118,7 +118,7 @@ HP zabrane przy 100 HP maksimum (obliczone; opowieść / normalny / trudny / wł
 
 ## Etapy (każdy osobny PR)
 
-Etapy 2, 3 i 5 nie zmieniają zachowania, więc pilnują ich istniejące testy. W pozostałych etapach z kodem nowy test pada bez zmiany. Od etapu 6 reguły uderzenia działają za przełącznikiem. Wyjątkiem są ucieczka spłoszonych aut (etap 10) i hamowanie przed drzwiami z ostrzeżeniem (etap 11), które działają od razu.
+Etapy 2 i 3 nie zmieniają zachowania, więc pilnują ich istniejące testy. Etap 5 zmienia tylko zwolniony czas (lot pieszego, G-2102). W pozostałych etapach z kodem nowy test pada bez zmiany. Od etapu 6 reguły uderzenia działają za przełącznikiem. Wyjątkiem są ucieczka spłoszonych aut (etap 10) i hamowanie przed drzwiami z ostrzeżeniem (etap 11), które działają od razu.
 
 | Etap | Właściciel i pliki | Test | Co widzi gracz |
 |---|---|---|---|
@@ -127,12 +127,12 @@ Etapy 2, 3 i 5 nie zmieniają zachowania, więc pilnują ich istniejące testy. 
 | **2. Kontrakty** | Architekt: `core/src/events/domain-events.ts` | typecheck, i18n | nic |
 | **3. Przeniesienia bez zmiany zachowania** | Simulation: `playerStatsOf` z pamięcią i `withPlayerMaxHp` do `world/player-stats.ts`; `defenderOf`, `landedDamage`, `wearPlayerClothes` do `world/player-defence.ts`; `stagger` do `world/stagger.ts`; `endTalk` wydzielone z `threaten` do `world/end-talk.ts` | istniejące testy bez zmian, `depcheck` bez cyklu | nic |
 | **4. Zwolniony czas aut** (G-1863, dwa PR-y) | Simulation: `vehicle-system.ts`, wspólne `realVelocity`. 4a: auta bez niej za kierownicą jadą w czasie świata, jej auto dalej w jej czasie, a skręt PIT (`police-pit.ts:77-78`, `:204`) przechodzi na czas świata w tym samym PR-ze. 4b: zderzenia (`car-pair.ts`, `collideTraffic`) liczą zbliżanie z widocznych prędkości, a zmianę oddają w czasie danego auta | radiowóz i auto ruchu przy skanerze i przyspieszeniu: ta sama skala drogi i `realVelocity`; `police-pit*` także przy skanerze, obrót radiowozu 26–30° jak bez niego; jej auto dogania zwolniony radiowóz: zbliżanie równe widocznemu | radiowozy zwalniają przy skanerze |
-| **5. `Striker`** | Simulation: `strike.ts` dzieli się na plan i mały opis uderzającego (id, model, prędkość, hamowanie, kierowca, strata prędkości, szkoda), dla auta z fizyką i kinematycznego | testy ADR-0118 bez zmian | nic |
+| **5. `Striker`** | Simulation: `strike.ts` dzieli się na plan i mały opis uderzającego (id, model, prędkość, hamowanie, kierowca, strata prędkości, szkoda), dla auta z fizyką i kinematycznego. Do tego lot pieszego w czasie świata i G-2102 (auto rzucone w zwolnieniu mocniej rani leżącego; luki w testach wymienia rejestr) | testy ADR-0118 bez zmian; testy na luki z G-2102 | nic |
 | **6. `strikePlayer`** | Simulation: nowy `world/vehicle/strike-player.ts`, `strike-run.ts`, `death-system.ts` (przyczyna w `PlayerDied`, `:156`) | `strike-player`: tabela HP co do punktu, rzut przy widocznych 20 km/h daje 19 punktów, limit przy ×3 i ścianie, 24 km/h przy 5 HP zostawia 1 HP, śmierć w spoczynku z `cause: "struck"`, Drugie Serce wstaje, ten sam tor z ziarna, wstanie po rzucie do wody i w bryłę | nic (wyłączone) |
 | **7. Czynności i komendy** (dwa PR-y) | Simulation: `takedown.ts`, `movement-`, `ladder-`, `perk-`, `ability-`, `carry-`, `interaction-`, `body-`, `scanner-`, `melee-system.ts`, `world/vehicle/car-boarding.ts`, `command-table.ts`. Infra: `compose.ts` (`free`) | `struck-held`: po jednym przypadku na podciąganie, drabinę, zryw, przewrót, niesione ciało, rozmowę, leczenie, zmianę ubrania, wsiadanie, regenerację zdrowia i RAM oraz cios będący w zamachu w chwili styku (0 HP); `lastThreat` bez zmian; w `app` cztery okna się nie otwierają | nic (wyłączone) |
 | **8. Wrogowie czekają** | AI / NPC: `ai/ganger-fight.ts`, `ganger-tokens.ts`, `sniper-ai-system.ts`, `window-gunner.ts` | ośmiu wrogów, w tym sześciu wręcz, także przy skanerze: 0 obrażeń od strzałów i ciosów do wstania, po wstaniu pierwszy atak każdego w innym kroku, żaden przed upływem 0,5 s; przy potknięciu ogień trwa | nic (wyłączone) |
-| **9. Radiowozy z fizyką** | Simulation: `world-car.ts` (uderzenie i styk), `police-call-system.ts` (prędkość bryły z §7.1), `vehicle-system.ts` (popchnięcie) | wejście 6 m przed 65 km/h: jedno potrącenie; widziana z 60 m: zero; sprint w stojący radiowóz: 0 HP; dwa radiowozy w rzędzie, tylny wbija się w stojący przed nią: 0 HP; bryła powstająca 30 m i 8 m od niej staje przed nią; utknął za nią i mija ją bez bryły: 0 HP; `police-save` w karencji i po popchnięciu: gra wczytana jak grana po 120 i 600 krokach; żywa podmiana przy niej zostaje; to samo przy skanerze | nic (wyłączone) |
-| **10. Ruch uliczny i spłoszone auta** | Simulation: nowy `systems/traffic-strike.ts` (uderzenie i styk z §2), zaczep w `traffic-system.ts`, `police-driver.ts` (bez objazdu leżącej) | 4 m przed 50 km/h: 35–45 km/h; 12 m: auto staje; drugie auto 6 m od lądowania staje na niej bez ruchu ciała; auto uciekające przed strzałem staje przed nią; przy skanerze 50 km/h rzuca; w 13 s po skanerze uderza najwyżej z własną prędkością; przy ścianie obok trolejbusu i z autem z przeciwka nie zmienia strony i traci 0 HP | auta nie uciekają prosto na nią |
+| **9. Radiowozy z fizyką** | Simulation: `world-car.ts` (uderzenie i styk), `police-unit-body.ts` (`comeOn`, `embody`, `stepBody`) i `police-dispatch.ts` (`takeCall`) z prędkością bryły z §7.1, `vehicle-system.ts` (popchnięcie) | wejście 6 m przed 65 km/h: jedno potrącenie; widziana z 60 m: zero; sprint w stojący radiowóz: 0 HP; dwa radiowozy w rzędzie, tylny wbija się w stojący przed nią: 0 HP; bryła powstająca 30 m i 8 m od niej staje przed nią; utknął za nią i mija ją bez bryły: 0 HP; `police-save` w karencji i po popchnięciu: gra wczytana jak grana po 120 i 600 krokach; żywa podmiana przy niej zostaje; to samo przy skanerze | nic (wyłączone) |
+| **10. Ruch uliczny i spłoszone auta** | Simulation: nowy `systems/traffic-strike.ts` (uderzenie i styk z §2), zaczep w `traffic-drive.ts` (ucieczka: `FLEE`, `:36`) i `traffic-push.ts`, `police-driver.ts` (bez objazdu leżącej) | 4 m przed 50 km/h: 35–45 km/h; 12 m: auto staje; drugie auto 6 m od lądowania staje na niej bez ruchu ciała; auto uciekające przed strzałem staje przed nią; przy skanerze 50 km/h rzuca; w 13 s po skanerze uderza najwyżej z własną prędkością; przy ścianie obok trolejbusu i z autem z przeciwka nie zmienia strony i traci 0 HP | auta nie uciekają prosto na nią |
 | **11. Wysiadanie i ostrzeżenie** | Simulation: `vehicle-system.ts`, `world/vehicle/car-seat.ts`, nowy `world/vehicle/car-warning.ts` (`VehicleHorned`, `session.carWarning`) | wysiadanie 8 m przed sedanem, trolejbusem i radiowozem z przeciwka: 0 HP; auto nadjeżdżające w ostatniej sekundzie klipu nie zmienia strony; ostrzeżenie przed uderzeniem, gdy była na pasie 0,5 s; zejście 0,5 s po ostrzeżeniu wystarcza zdrowej w sprincie, a przy 10% zdrowia, w celowaniu i z ciałem na ramieniu w biegu | ruch hamuje przed jej drzwiami, słychać klakson ostrzegawczy |
 | **12. Ragdoll i kamera** (dwa PR-y) | Rendering: `renderer/ragdoll/`, `character-views.ts`; Physics & Controller: nowy plik w `engine/src/camera/` | pełny budżet: jej ragdoll żyje; oko do 0,3 m od toru z poprawką wysokości, obrót do 60°/s, zero przechyłu, nigdy pod ziemią; zrzuty przy 30, 50 i 65 km/h obejrzane przed commitem | nic (wyłączone) |
 | **13. Zapis, dźwięk, HUD** (dwa PR-y) | Infra i UI: `compose.ts`, `presenters/world.ts`, `haptics.ts`, `hud-sync.ts`, `ui/src/hud/`, `death-screen.tsx`, `i18n/{en,pl}` | zapis w `struck` odmówiony, automatyczny czeka; w karencji zapis ręczny i przy schowaniu strony przechodzi, a po wczytaniu karencja trwa dalej; ekran śmierci nazywa przyczynę; jedno potrącenie to jeden dźwięk auta; strzałka tylko dla auta poza kadrem | nic (wyłączone) |
@@ -156,7 +156,7 @@ Wynik poza bramką 1, 2 albo 5 zatrzymuje etapy od 6. Etapy 1, 3 i 4 mogą iść
 Uwagi obu rund recenzji są wpisane w reguły §1–§12; tabela „uwaga → reguła” jest w historii gita (299ca3cc) i w `docs/plany/projekt-auta-potracaja-seki-22-12.md`.
 
 ## Determinizm i złoty hash
-Losowanie tylko ze strumienia `strike:<id>:<krok>:impact`, kolejka wrogów według id. Obu złotych hashy nic nie powinno ruszyć: podłoga testowa nie ma aut, a w `determinism-cars` Seki siedzi za kierownicą. Zmiana hasha w dowolnym etapie jest błędem do wyjaśnienia, zanim ktoś go zaktualizuje.
+Losowanie tylko ze strumienia `strike:<id>:<krok>:impact`, kolejka wrogów według id. Obu złotych hashy nic nie powinno ruszyć: podłoga testowa nie ma aut, a w `determinism-cars` Seki siedzi za kierownicą. Zmiana hasha w dowolnym etapie jest błędem do wyjaśnienia, zanim ktoś go zaktualizuje. Gdy wynika z przyjętych reguł, obejmuje ją zgoda ogólna z 23.12 (`docs/decyzje.md`, „Zgody na zmiany zachowania gry”, pkt 1).
 
 ## Konsekwencje
 - Ulica jest groźna, a koszt błędu da się przewidzieć: 50 km/h zabiera na normalnym poziomie 26 HP. Osłabiona może zginąć.
@@ -168,14 +168,14 @@ Losowanie tylko ze strumienia `strike:<id>:<krok>:impact`, kolejka wrogów wedł
 
 ## Ryzyka i sprawy otwarte
 - **Hamowanie po otrzymaniu bryły** z §7.1 zakłada 9 m/s², a kierowca radiowozu planuje 4 m/s² i mocniej hamuje dopiero, gdy jedzie za szybko (`police-driver.ts:25`, `:44`). W prostym rachunku (obliczone, bez fizyki auta) z każdego odstępu 12–60 m zwalnia poniżej 5 m/s przed nią, resztę sprawdza test etapu 9.
-- **Model Seki pod ragdollem** (spódnica, włosy, broń) nie był oglądany. Etap 12 może się podzielić.
+- **Model Seki pod ragdollem** (strój, włosy, broń) nie był oglądany. Etap 12 może się podzielić. Do sprawdzenia przy budowie: jeśli nowa Seki (ADR-0132) wejdzie do gry po etapie 12, zrzuty trzeba powtórzyć na niej.
 - **Nietypowe miejsca lądowania:** basen W-3, pomost, niewczytany chunk, drzwi do wnętrza. Reguła §9.7 je obejmuje, każde dostaje przypadek w teście etapu 6, żadnego nie sprawdzono w kodzie.
 - **Czas bez kontroli:** przy 50 km/h rzut ma ok. 15 m (model ADR-0118), a całość do wstania szacujemy na 3,5–4,5 s. Jeśli to za długo, etap 15 skraca poślizg tylko dla niej.
 
 ## Dane do budowy (22.12)
 ### Stan na main
-- Na main nie ma nic z tego ADR-u (brak `playerStrikes` i `strikePlayer`). Dwa warunki wstępne spełnione: `dealDamage` (#2010) i rzut pieszych (ADR-0118).
-- Sonda etapu 0 jest gotowa (gałąź `test/adr0136-etap0`), pomiary niżej.
+- Etapy 0–4b są na main, opisy niżej. Nie ma jeszcze `playerStrikes` i `strikePlayer`.
+- Warunki wstępne spełnione: `dealDamage` (#2010) i rzut pieszych (ADR-0118).
 
 **Wyniki etapu 0** (22.12, komplet):
 
@@ -284,7 +284,7 @@ Zmierzone na płaskiej podłodze, stojący radiowóz, 0,3 s po uderzeniu koniec 
 - Droga w 0,5 s po końcu (0,2 s zwolnienia, 25 m/s z tyłu): 7,1 i 7,3 m, bez zwolnienia 6,9 m.
 - Zapis w zwolnieniu trzyma ruch już przeliczony, z obrotami kół, więc schemat się nie zmienia. Uderzone auto wczytane w trwającym przyspieszeniu jedzie do jego końca wolniej, niż było widać.
 
-Do etapu 5 zostaje sam lot pieszego: potrącony leci w czasie gracza, nie świata (`stepStruckBodies`).
+Do etapu 5 zostaje lot pieszego (potrącony leci w czasie gracza, nie świata, `stepStruckBodies`) i G-2102: auto rzucone zderzeniem w zwolnieniu mocniej rani leżącego.
 
 ### Etapy, które zostały
 Pliki i testy są w tabeli „Etapy (każdy osobny PR)” wyżej. Tu kolejność, rozmiar i zależności.
@@ -292,20 +292,22 @@ Pliki i testy są w tabeli „Etapy (każdy osobny PR)” wyżej. Tu kolejność
 | Kolejno | Etap | Rozmiar | Zależy od | Uwagi do plików |
 |---|---|---|---|---|
 | 1 | 0 dokończenie sondy (zrobione 22.12) | S | nic | `sim/test/audit/player-strike.audit.ts` |
-| 2 | 1 wypychanie z aut (zrobione 23.12) | M | nic | razem z G-1085, G-1086 i G-1088 |
-| 3 | 2 kontrakty (zrobione 25.12) | S | nic | `core/src/events/domain-events.ts` |
-| 4 | 3 przeniesienia (zrobione 25.12) | M | nic | dodatkowo `world/vehicle/car-boarding.ts` i `car-seat.ts` z `vehicle-system.ts` (funkcja `run` ma 64 ze 120 linii, było 110) |
-| 5 | 4a zwolniony czas i 4b zderzenia (zrobione 25.12) | M, M | 4b po 4a | 4a przed tempem pościgu (ADR-0116, etap 6i) |
-| 6 | 5 `Striker` | M | 4b | jak w tabeli |
-| 7 | 6 `strikePlayer` | M | 2, 3, 5 i bramki 2 oraz 5 | jak w tabeli |
-| 8 | 7 (dwa PR-y), 8 | M, M, S | 6 | jak w tabeli |
+| 2 | 1 wypychanie z aut (zrobione 23.12) | M | nic | #2052, razem z G-1085, G-1086 i G-1088 |
+| 3 | 2 kontrakty (zrobione 25.12, #2079) | S | nic | `core/src/events/domain-events.ts` |
+| 4 | 3 przeniesienia (zrobione 25.12, #2079) | M | nic | dodatkowo `world/vehicle/car-boarding.ts` i `car-seat.ts` z `vehicle-system.ts` (funkcja `run` ma 64 ze 120 linii, było 110) |
+| 5 | 4a zwolniony czas i 4b zderzenia (zrobione 25.12, #2081 i #2085) | M, M | 4b po 4a | 4a przed tempem pościgu (ADR-0116, etap 6i) |
+| 6 | 5 `Striker` i lot pieszego | M | nic | z G-2102 |
+| 7 | 6 `strikePlayer` | M | 5 | jak w tabeli |
+| 8 | 7 czynności i komendy (dwa PR-y) | M, M | 6 | jak w tabeli |
+| 8 | 8 wrogowie czekają | S | 6 | jak w tabeli |
 | 9 | 10 ruch uliczny | L | 6 | `traffic-strike.ts` |
-| 10 | 11 wysiadanie i ostrzeżenie | M | 3, 10 | stan `carWarning` wpisany do tabeli K3 z H1 |
-| 11 | 9 radiowozy | M | 4b, 6, H4 | jeden PR zamiast dwóch |
-| 12 | 12 (dwa PR-y), 13 (dwa PR-y) | po M | 6 oraz P2 i K3 z H1 | oko w locie z metodą czyszczącą i testem K4, bez nowych pól `CameraRig` (baza 40, #2013) |
-| 13 | 14 włączenie, 15 strojenie | S, S | wszystkie | jak w tabeli |
+| 10 | 11 wysiadanie i ostrzeżenie | M | 10 | stan `carWarning` wpisany do tabeli K3 z H1 |
+| 11 | 9 radiowozy | M | 6 | jeden PR zamiast dwóch; pościg razem z resztą G-1803 (ADR-0116 6o) |
+| 12 | 12 ragdoll i kamera (dwa PR-y) | M, M | 6 oraz P2 i K3 z H1 | na 31.12 P2 nie ma w main (`CameraRig` bez `clear()`), śladu K3 nie znaleziono; oko w locie z metodą czyszczącą i testem K4, bez nowych pól `CameraRig` (baza 40, #2013) |
+| 12 | 13 zapis, dźwięk, HUD (dwa PR-y) | M, M | 6 oraz P2 i K3 z H1 | jak w tabeli |
+| 13 | 14 włączenie | S | 5–13 | jak w tabeli |
+| 14 | 15 strojenie | S | 14 | jak w tabeli |
 
-Etapy 1–4 naprawiają dzisiejsze błędy i nie czekają na bramki.
 ### Wartości
 Wszystkie liczby stoją przy regułach §1–§10 razem ze źródłem („obliczone”, „przyjęte”, plik i linia). Najważniejsze i nowe:
 
@@ -318,17 +320,15 @@ Wszystkie liczby stoją przy regułach §1–§10 razem ze źródłem („oblicz
 | Uderzenia w 10 min zygzaku przez jezdnię | cel: mediana do 3 (dziś 6, najczęściej po ok. 16 HP, czyli razem ponad 90 HP) | dziś: pomiar; cel: przyjęte 22.12 w przeglądzie |
 | Gdy cel nie wychodzi | karencja z 2 do 4 s | przyjęte 22.12 w przeglądzie |
 ### Test przyjęcia
-Test każdego etapu jest w tabeli etapów i ma padać bez zmiany. Etapy 2, 3 i 5 niczego nie zmieniają, więc pilnują ich istniejące testy. Do tego:
-- **po 4a:** punkt 5 dla radiowozów jeszcze raz, te same ziarna i progi (90 na 100 rzutów, co najmniej połowa HP);
-- **po #2016 (w main od 22.12):** punkty 2, 4 i 5 dla ruchu jeszcze raz, bo zmienia się hamowanie spłoszonych aut (`turnBrakeWay`);
-- **etap 15:** sonda z włączoną funkcją i cele z „Bramki etapu 0”, plus cel 3 uderzeń z tabeli wyżej.
+Test każdego etapu jest w tabeli etapów i ma padać bez zmiany. Do tego **etap 15:** sonda z włączoną funkcją i cele z „Bramki etapu 0”, plus cel 3 uderzeń z tabeli wyżej.
 ### Przypadki brzegowe
 Rozstrzygnięte w regułach: wczytanie i zapis (§11), pauza i menu w locie (§9.2), śmierć i Drugie Serce (§6.4–6.5), wysiadanie pod auto (§3), skaner (§1.4). Do sprawdzenia przy budowie:
 - **Dotyk:** wstanie na ruch gałki i czas na unik po ostrzeżeniu, na prawdziwym telefonie.
 - **Pad:** drganie przy potknięciu i rzucie, jeden raz na zdarzenie.
 - **Słaby telefon:** ragdoll Seki zawsze żyje, więc przy pełnym budżecie zamarza ktoś z tłumu.
 ### Zapis i złoty hash
-Schemat bez zmian. Oba hashe (`determinism`, `determinism-cars`) bez zmian: w pierwszym nie ma aut, w drugim Seki siedzi za kierownicą i nie używa skanera. Zgody na zmianę nie ma. Gdy któryś się ruszy, autor najpierw szuka błędu.
+Schemat bez zmian. Oba hashe (`determinism`, `determinism-cars`) bez zmian: w pierwszym nie ma aut, w drugim Seki siedzi za kierownicą i nie używa skanera. Gdy któryś się ruszy, autor najpierw szuka błędu („Determinizm i złoty hash”).
 ### Czego nie wiadomo
 - Czy 3,5–4,5 s bez kontroli przy 50 km/h nie jest za długo. Ocenia użytkownik po etapie 14.
-- Jak wygląda Seki pod ragdollem (spódnica, włosy, broń). Rozstrzygają zrzuty etapu 12.
+- Jak wygląda Seki pod ragdollem (strój, włosy, broń). Rozstrzygają zrzuty etapu 12.
+- Czy bryła radiowozu, dla której nie ma miejsca, czeka jak dziś na wezwaniu, czy bierze najbliższy wolny punkt trasy z §7.1. Rozstrzyga etap 9.

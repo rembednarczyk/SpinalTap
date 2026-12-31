@@ -75,7 +75,7 @@ Po falach 2 i 3 oraz przy przenosinach do Lublina e2e blokowały pracę i niewie
 - Logikę i UI sprawdzaj testami sesji bez renderera (`packages/app/test`, fałszywy `RenderPort`) i testami komponentów (`packages/ui/test`). Przeglądarka tylko do rozruchu, rysowania (migawka NPR, budżety, modele), układu HUD na telefonie i dotyku.
 - Testy krokują symulację (`freeze` + `step`) i czekają na stan gry, nie na zegar.
 - Podniesienie limitu czasu albo budżetu nie jest poprawką. Najpierw ustal przyczynę (ślad, nagranie, pomiar). Wyjątek wymaga uzasadnienia w commicie i wpisu do długu w tym ADR.
-- Przed commitem `pnpm test:related` (testy zależne od zmienionych plików, `tools/test-related`), pełne testy pakietów po nim. Test walki albo symulacji z progiem liczy medianę co najmniej trzech ziaren.
+- Autor puszcza lokalnie `pnpm gates`: typy, styl kodu i testy samej zmiany. Depcheck, code-health, testy powiązane, hashe i build liczy CI na PR-ze (użytkownik 31.12, #2224); gdy GitHub nie działa, `pnpm gates --bez-ci`. Test walki albo symulacji z progiem liczy medianę co najmniej trzech ziaren.
 - Lokalne e2e: `pnpm e2e e2e/<spec>.spec.ts`. Skrypt trzyma jedną przeglądarkę na maszynę i daje własny port na checkout. Agenty puszczają tylko spece swojej zmiany; pełny zestaw puszcza CI.
 - Czas klatki pod SwiftShaderem to raport. Bramką są wywołania rysowania i aktywne siatki.
 
@@ -110,8 +110,8 @@ Zostają do czasu przeniesienia lub przyspieszenia, potem do usunięcia:
 | D2 | `touch-layout`: 8 testów po 180 s, jeden start gry na plik zamiast na test | M | D1 | `e2e/touch-layout.spec.ts`, `helpers.ts` |
 | D3 | `ui-scale`: 3 testy po 300 s, zmiana skali bez ponownego startu | M | D1 | `e2e/ui-scale.spec.ts` |
 | D4 | `tiles-memory` 420 s, `w3-cover` i `own-car-lamps` po 300 s: ślad i skrócenie drogi | M | D1 | trzy spece |
-| D5 | Wyjątki bramki czasu testów jednostkowych: przegląd na 20 zielonych przebiegach main | S | nic | `tools/test-time/src/exceptions.ts` |
-| D6 | Przesłanianie dla kamery we wnętrzu: rysować tylko komórki widoczne przez drzwi i okna | L, najpierw projekt | H6 (ADR-0031) | `engine/src/renderer/mapcity`, `perf-budgets.json` |
+| D5 | Dziewięć wyjątków bramki czasu testów jednostkowych (lista niżej): przegląd na 20 zielonych przebiegach main | S | nic | `tools/test-time/src/exceptions.ts` |
+| D6 | Przesłanianie dla kamery we wnętrzu: rysować tylko komórki widoczne przez drzwi i okna | L, najpierw projekt | H6 (ADR-0031), zysk zmierzony w Neon Koi (ADR-0079 E3g) | `engine/src/renderer/mapcity`, `perf-budgets.json` |
 
 **Podniesione limity w `e2e` dziś:**
 
@@ -122,11 +122,11 @@ Zostają do czasu przeniesienia lub przyspieszenia, potem do usunięcia:
 | `touch` (2) | 180 s | `own-car-lamps` | 300 s |
 | `gpu-queue` (3) | 150 s | `dialogue-fit` | 240 s |
 | `graphics-toggles` (2) | 240 i 180 s | `hud-layout` | 180 s |
-| `wait-window` (2) | 180 s | `models` | 150 s |
+| `wait-window` (2) | 180 s | `models` | 300 s (od 24.12, wcześniej 150 s) |
 
-Poza długiem są limity liczone z liczby ujęć: `fpp-hands` (120 s i 35 s na ujęcie), `glitch-shots` (60 s i 40 s na miejsce) i `vehicle-shots` (120 s i 240 s na bryłę), oraz `hitch-report` (400 s) uruchamiany ręcznie.
+Poza długiem są limity liczone z liczby ujęć: `fpp-hands` (120 s i 35 s na ujęcie), `glitch-shots` (60 s i 40 s na miejsce) i `vehicle-shots` (120 s i 240 s na bryłę), oraz uruchamiane ręcznie `hitch-report` (400 s), `city-cost` (600 i 1500 s) i `crowd-trial` (120 s i 90 s na scenę). Limit `models` urósł bez wpisu do długu, więc D1 jest pilniejszy.
 
-**Wyjątki bramki jednostkowej (11):** `w5-street-life` (Hideo), `route-act-one` (2), `model-donors`, `model-kurosawa`, `model-release`, `vest-plate-model`, `traffic-junction-drive`, `props-build`, `bridge-edges-ai`, `crowd` („a shot sends them running”).
+**Wyjątki bramki jednostkowej (9, stan 31.12):** `route-act-one` (2), `model-donors`, `model-release`, `vest-plate-model`, `traffic-junction-drive`, `-meets` i `-maja`, `props-build`. `w5-street-life`, `model-kurosawa`, `bridge-edges-ai` i `crowd` zeszły 28.12 (#2143).
 
 ### 3. Wartości
 
@@ -154,7 +154,7 @@ Bez zmian. D5 może skrócić testy symulacji, ale oczekiwane wyniki zostają te
 
 ### 7. Czego nie wiadomo
 - Ile czasu zjada sam start w `touch-layout` i `ui-scale`: pomiar na początku D2 i D3.
-- Czy D6 daje odczuwalny zysk na telefonie: ADR-0079 E3b. Dopóki `reference` mieści się w progu, D6 czeka.
+- Czy D6 daje odczuwalny zysk na telefonie: E3b z ADR-0079 zamknięto bez pomiaru wnętrza, więc mierzy go E3g w Neon Koi, przed budową. Dopóki `reference` mieści się w progu, D6 czeka.
 
 ## Wynik przeniesienia
 Dziesięć speców logiki i UI przeszło do vitest.
@@ -290,8 +290,8 @@ Zostają `smoke`, `npr-perf`, `models`, `touch-layout` i `touch`. Doszły tylko 
 
 20.11, rastry sterowania (gałąź `perf/ai-poscig-rastry`): napastnik schodzący po schodach i rampie dostaje nowe piętro co 0,25 m (`floorOf`), więc nowy raster tego samego okna, a każdy liczył od nowa teren okna (ok. połowa rastra piętra) i przechodził komórki pod bryłami innych kondygnacji. Teraz teren okna jest liczony raz na ziemię, okno i zasięg (`terrainLayer`), a raster pomija bryły bez wierzchu w paśmie piętra i nad głową, zanim policzy obrys. Wyniki bez zmian: hash pozycji, prędkości i kąta każdego ciała po każdym kroku w całym `sim` (2101 testów, 1,23 mln kroków) i w testach app Alchemii i Lublina ten sam. Z pokryciem lokalnie (load 2,5–4,5): pościg do hali 5,2–5,3 → 4,7–4,9 s, pościg parking ↔ pomost (`alchemia-parking.test.ts`, 4 pościgi, wpis `KNOWN_SLOW`) 10,0 → 9,2–9,8 s; `rasterise` w profilu parkingu 1150 → 400 ms, w hali 1170 → 850 ms. To za mało, by zdjąć oba wpisy (na CI ok. 2× wolniej: ok. 9,5 i 18 s). Zostaje koszt kroku poza rastrami. W parkingu: `attach` grafu poziomów (`world/nav.ts`, linie wzroku na wysokości kolan do węzłów w 120 m) 2,6 s z 10,2 s profilu, z czego połowa to przyczepienie celu, który w teście stoi w miejscu, a liczony jest co krok (`routeAcrossLevels`); ruch 2,7 s (PR #808). W hali: rastry i pola parteru 0,85 + 0,36 s (`closeBanks` 0,28 s), ruch 1,5 s, oraz zbędny szeroki raster piętra -6,25, porzucony, gdy napastnik zszedł na -6,5 (stoi przy tym ok. 60 kroków u stóp schodów; kandydat na glitch, zgłoszony orkiestratorowi). Dalej: pamięć przyczepienia punktu do grafu, póki punkt i bryły kinematyczne stoją (obszar Simulation), i przyspieszenie ruchu.
 
-## Dług: droga Hideo pod kładką (20.11)
-`w5-street-life.test.ts` „Hideo walks down Grodzka under the footbridge to the bus stop in the morning” trwał na CI 16,2 s (81% globalnego limitu, shard w tempie 1,27 przy #806), lokalnie 9,1–9,8 s z pokryciem. Pomiar: test krokuje całą drogę Hideo (18 tys. kroków, na przystanek dochodzi ok. kroku 17 tys.), gracz idzie 20 s za nim i dociąga chunki; bez tłumu i ruchu ulicznego czas spada tylko o ok. 7%. Czekanie na stan nic nie da (stan końcowy przychodzi na końcu), więc to praca samego testu, nie spowolnienie. Wyjątek bramki tylko dla limitu w `tools/test-time/src/exceptions.ts`; test ma własny limit 60 s. Do zdjęcia, gdy krok symulacji w mieście stanieje albo test sprawdzi drogę na krótszym odcinku z tym samym przejściem pod kładką.
+## Dług: droga Hideo pod kładką (20.11), zamknięty 28.12
+Test `w5-street-life.test.ts` podzielono na krótsze przypadki (#2143), wyjątek bramki zdjęty.
 
 ## Dług: trasa T1 aktu I pieszo (1.12)
 `route-act-one.test.ts` (trasa „pierwsze 2 godziny gry”, etap T1, `docs/plany/trasa-2h.md`) trwał na CI 10,2 s (51% limitu 20 s, a nowy test może zająć najwyżej 50%; #1269). Pomiar lokalny: przygotowanie świata 0,7 s, 5337 kroków symulacji 8,0 s, bot z trasą GPS 1,5 s. Test przechodzi cały akt I pieszo (89 s gry) i sprawdza, że trasa nie pęka po zmianach mapy, a stan końcowy przychodzi dopiero na końcu, więc czekanie na stan nic nie skróci: to praca samego testu. Teleport skróciłby czas, ale zabrałby to, co test mierzy. Wyjątek bramki tylko dla limitu w `tools/test-time/src/exceptions.ts` dla obu przypadków (drugi, ziarno 2, po naprawie G-1071 przechodzi pieszo dłuższą drogę pod kładkę: 328 s gry, 1362 m, lokalnie ok. 25 s), własny limit 60 s. Do zdjęcia, gdy krok symulacji z pełnym miastem stanieje o połowę.
@@ -312,13 +312,7 @@ Bramka wzrostu z ADR-0083 (test ponad 30% i 1 s wolniejszy od mediany main) prze
 Decyzja użytkownika z 16.11 po przeglądzie antywzorców: wolny test dostaje szybszą konstrukcję, nie wyższy limit. Bramka czasu liczy od 16.11 udział każdego testu w globalnych 20 s, nie w jego własnym `timeout` (`tools/test-time/src/reporter.ts`). Testy logiki pościgu za barierą (G-610, G-625, G-643, G-644, G-694) przeszły na podłogę z barier mapy (`packages/sim/test/fixtures/barrier-floor.ts`), a nadpisania testów poniżej 10 s na CI zniknęły: z 71 miejsc (ok. 77 testów) zostało 11. Każde z powodem:
 - `traffic-junction-drive.test.ts` (3 miejsca, 11 testów, 120–240 s): minuta porannego szczytu z pełnym ruchem i tłumem przy skrzyżowaniach i zakrętach Lublina (G-006, G-075, G-744), 15–62 s na CI. Tematem jest geometria tych skrzyżowań, więc bez podłogi. Wyjątek bramki w `exceptions.ts`. Podział na trzy pliki według miejsc (26.11, #1064) cofnięty: trzy pliki szły równolegle w trzech workerach jednego shardu, a reszta testów shardu zwalniała o 40–110% wobec main w dwóch przebiegach CI (bramka czasu: `loot.test.ts` 76–79%, `god-objects.test.ts` 75%). Ciężkie symulacje jednego pliku idą kolejno w jednym workerze. Od 28.12 plik jest cięty na dwa (`traffic-junction-meets.test.ts` ma drugą połowę): shardy dzieli już czas plików (ADR-0109), więc obie połowy, jedne z najdłuższych plików, trafiają do różnych shardów. Do zrobienia: ruch tylko w chunkach wokół skrzyżowania albo mniej ziaren w jednym teście.
 - `props-build.test.ts` (240 s): dwa pełne przebiegi `pnpm osm:props` (G-745), 58 s na CI. Wyjątek bramki.
-- `bridge-edges-ai.test.ts`, pierwszy test (120 s): 19 s na CI, buduje rastry wokół dolnego mostu Mełgiewskiej dla siedmiu następnych. Wyjątek bramki.
-- `w5-street-life.test.ts` (60 s): Hideo na Grodzkiej, 13 s na CI, w 75% z 20 s.
-- `crowd.test.ts`, „a shot sends them running” (30 s, dawniej `vi.setConfig` dla całego pliku): 12 s na CI.
+- `bridge-edges-ai`, `w5-street-life` i `crowd` („a shot sends them running”): wyjątki zdjęte 28.12, testy podzielone (#2143).
 - `fpp-hands.test.ts`, dwa `it.each` (60 s, obszar Rendering): 8,7–9,9 s na CI, z wczytaniem modelu.
 - `grass-on-light-paving.test.ts` i `blank-flight.test.ts` (120 s): tylko lokalnie, na ortofoto z pamięci podręcznej (na CI pominięte).
 Wpis znika, gdy ostatnie z nich zejdą poniżej 10 s.
-
-16.11 (#625): `crowd.test.ts` „a shot sends them running…” wraca na listę wyjątków z `only: "limit"` (19,5 s z 20 s na CI). Wpis zdjęto w #610, gdy test miał w sobie limit 30 s, a od #623 udział liczy się od globalnych 20 s. Czas to sama panika i powrót tłumu na trasę; wpis znika po przyspieszeniu systemu tłumu (profil).
-
-3.12: przegląd wyjątków zostawia wpis: na 20 zielonych przebiegach main z 1–3.12 test trwał na CI 11,2 s mediany i do 17,3 s (87%), w tempie maina do 14,7 s (73,4%) przy bazie pięciu przebiegów i 16,4 s (82,0%) przy trzech.

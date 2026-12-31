@@ -31,6 +31,9 @@ import { functionText, glslProgram } from "./glsl-functions";
 import { band } from "./wet-look";
 import { WATER as PUDDLE, type WetScene, light, streetAt, traced } from "./wet-scene";
 
+/** Before Neon Koi (world m): the shop windows ask where they stand since the clinic's share one light (`shopLine`). */
+const BY_THE_BAR = [357, 1.6, -100];
+
 /** The aquarium in Neon Koi's windows (ADR-0143 P4): its wall, its water run on the CPU (`glsl-functions.ts`), its clock. */
 
 const helpers = ["float hash(", "float vnoise(", "float gridLine("].map((s) => functionText(TOON_FRAGMENT, s)).join("\n");
@@ -60,9 +63,9 @@ interface From {
 const at = (q: readonly [number, number], { meta = WATER, dist = 6, night = 1, time = 7.3, side = 0 }: From = {}): Seen => {
   const l = Math.hypot(side, 1);
   const v = [-side / l, 0, 1 / l];
-  const glass = glsl.call("facadeGlass", [[...q], [...meta], [0, 0, 1], v, dist, night, 0]);
+  const glass = glsl.call("facadeGlass", [[...q], [...meta], [0, 0, 1], v, dist, night, 0], { vWorldPos: BY_THE_BAR });
   const g = glass.value as number[];
-  const room = glsl.call("facadeRoom", [g, [0.3, 0.32, 0.36], [...q], [...meta], [0, 0, 1], v, [1, 0, 0], dist, night, glass.out["glow"] as number], { fogColor: [0.1, 0.085, 0.15], [POND_CLOCK]: time });
+  const room = glsl.call("facadeRoom", [g, [0.3, 0.32, 0.36], [...q], [...meta], [0, 0, 1], v, [1, 0, 0], dist, night, glass.out["glow"] as number], { vWorldPos: BY_THE_BAR, fogColor: [0.1, 0.085, 0.15], [POND_CLOCK]: time });
   return { mask: g[3]!, now: room.value as number[], glow: room.out["glow"] as number };
 };
 const luma = (c: readonly number[]): number => 0.299 * c[0]! + 0.587 * c[1]! + 0.114 * c[2]!;
@@ -186,10 +189,10 @@ describe("the bar's front as the city draws it", () => {
     const [q, more] = quads.filter((x) => u > x.u[0] && u < x.u[1] && y > x.y[0] && y < x.y[1]);
     expect([q === undefined, more], `one wall at ${u}, ${y}`).toEqual([false, undefined]);
     const place = [u + q!.shift, y];
-    const glass = asked.call("facadeGlass", [place, [...q!.meta], [0, 0, 1], [0, 0, 1], 6, 1, 0]);
+    const glass = asked.call("facadeGlass", [place, [...q!.meta], [0, 0, 1], [0, 0, 1], 6, 1, 0], { vWorldPos: BY_THE_BAR });
     if ((glass.value as number[])[3]! < 0.5) return "wall";
     painted = null;
-    const room = asked.call("facadeRoom", [glass.value, [0.3, 0.32, 0.36], place, [...q!.meta], [0, 0, 1], [0, 0, 1], [1, 0, 0], 6, 1, glass.out["glow"] as number], { fogColor: [0.1, 0.085, 0.15], [POND_CLOCK]: 7.3 });
+    const room = asked.call("facadeRoom", [glass.value, [0.3, 0.32, 0.36], place, [...q!.meta], [0, 0, 1], [0, 0, 1], [1, 0, 0], 6, 1, glass.out["glow"] as number], { vWorldPos: BY_THE_BAR, fogColor: [0.1, 0.085, 0.15], [POND_CLOCK]: 7.3 });
     return painted ?? (room.out["glow"] === 0 && luma(room.value as number[]) < 0.06 ? "dark" : "pane");
   };
   const LOOKS: Readonly<Record<string, CityLook>> = {
@@ -416,9 +419,9 @@ describe("the depth of the water", () => {
       const l = Math.hypot(side, 1);
       const v = [-side / l, 0, 1 / l];
       const q = [WIDE + 2.4, 2.4];
-      const glass = asked.call("facadeGlass", [q, [...WATER], [0, 0, 1], v, 6, 1, 0]);
+      const glass = asked.call("facadeGlass", [q, [...WATER], [0, 0, 1], v, 6, 1, 0], { vWorldPos: BY_THE_BAR });
       told = [];
-      asked.call("facadeRoom", [glass.value, [0.3, 0.32, 0.36], q, [...WATER], [0, 0, 1], v, [1, 0, 0], 6, 1, glass.out["glow"] as number], { fogColor: [0.1, 0.085, 0.15], [POND_CLOCK]: 7.3 });
+      asked.call("facadeRoom", [glass.value, [0.3, 0.32, 0.36], q, [...WATER], [0, 0, 1], v, [1, 0, 0], 6, 1, glass.out["glow"] as number], { vWorldPos: BY_THE_BAR, fogColor: [0.1, 0.085, 0.15], [POND_CLOCK]: 7.3 });
       expect(told).toEqual([expect.closeTo(side, 6), expect.closeTo(0, 6)]);
     }
   });

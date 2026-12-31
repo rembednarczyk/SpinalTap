@@ -29,20 +29,28 @@ const digestIn = (order: string): Promise<string> =>
     execFile(process.execPath, [MAKE, order], { env, maxBuffer: 1 << 20 }, (e, out, err) => (e ? fail(new Error(`${order}: ${err || e.message}`)) : done(out)));
   });
 
+/** The digest of the net made from the whole city here (main), made once: the three orders are held to the same one. */
+let made: string | undefined;
+const whole = (): string => {
+  if (made) return made;
+  const layers = new Map(INDEX.tiles.map((t) => [t.id, load(t.id, "traffic")] as const));
+  const routes = trafficRoutes();
+  const main = mainReaders(routes);
+  // The graph as the tiles hold it: `laneGraph()`'s, to the bit (traffic-tiles.test.ts).
+  const all = new TrafficLayers(INDEX, read(MAP_TRAFFIC_ROUTES_FILE), layers);
+  const graph = all.reader.nodes.map((n, i) => [n, all.reader.out[i]]);
+  const answers = probePoints([...layers.values()] as TrafficTile[]).map(([x, z]) => [main.byLane(x, z, 2.425), main.onCarLane(x, z), main.nearCarLane(x, z, 1.5)]);
+  expect(answers.flat().filter(Boolean).length).toBeGreaterThan(1000);
+  return (made = createHash("sha256")
+    .update(canonical([routes, routes.map(routeDistrict), graph, answers]))
+    .digest("hex"));
+};
+
 describe("the traffic's net over the map tiles, whatever order they come in (ADR-0115 B3c5c2)", () => {
-  it("gives one digest in three processes and three orders, the one of the net made from the whole city", async () => {
-    const runs = Promise.all(["index", "reverse", "interleave"].map(digestIn));
-    const layers = new Map(INDEX.tiles.map((t) => [t.id, load(t.id, "traffic")] as const));
-    const routes = trafficRoutes();
-    const main = mainReaders(routes);
-    // The graph as the tiles hold it: `laneGraph()`'s, to the bit (traffic-tiles.test.ts).
-    const all = new TrafficLayers(INDEX, read(MAP_TRAFFIC_ROUTES_FILE), layers);
-    const graph = all.reader.nodes.map((n, i) => [n, all.reader.out[i]]);
-    const answers = probePoints([...layers.values()] as TrafficTile[]).map(([x, z]) => [main.byLane(x, z, 2.425), main.onCarLane(x, z), main.nearCarLane(x, z, 1.5)]);
-    expect(answers.flat().filter(Boolean).length).toBeGreaterThan(1000);
-    const want = createHash("sha256")
-      .update(canonical([routes, routes.map(routeDistrict), graph, answers]))
-      .digest("hex");
-    expect(await runs).toEqual([want, want, want]);
+  // A case each: a process takes 4 s of its own, and three at once with main's net need every core of the machine.
+  it.each(["index", "reverse", "interleave"])("gives the digest of the net made from the whole city in a process of its own, order %s", async (order) => {
+    const run = digestIn(order);
+    const want = whole();
+    expect(await run).toBe(want);
   });
 });

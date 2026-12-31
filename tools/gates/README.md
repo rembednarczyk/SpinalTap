@@ -1,9 +1,11 @@
 # tools/gates: bramki jednym poleceniem
 
+**Od 31.12 (decyzja użytkownika) autor puszcza tylko `typecheck`, `lint` i testy samej zmiany (`test:related --own`), a resztę tabeli liczy CI na PR-ze.** Pełny bieg u nas trwał 27 min, a jego testy padały na limicie czasu od obciążenia maszyny. Gdy CI nie działa, `--bez-ci` przywraca wszystko poza `test:rerun`.
+
 Decyzja użytkownika z 12.12 (`docs/decyzje.md`, „Wdrażaj wszystkie 4 punkty”). Autor puszczał bramki z Definition of Done po jednej i czytał ich logi w osobnych turach. Na bramki i czekanie na nie szło 20–50% tokenów autora. `pnpm gates` puszcza je wszystkie i oddaje jedno krótkie podsumowanie. Pełne logi zostają w plikach.
 
 ```
-pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--pelne] [--out <katalog>] [--keep-dist] [--bg]
+pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--bez-ci | --pelne] [--out <katalog>] [--keep-dist] [--bg]
 pnpm gates --wait <katalog> [--timeout <s>]
 ```
 
@@ -12,19 +14,19 @@ pnpm gates --wait <katalog> [--timeout <s>]
 |---|---|---|
 | `typecheck` | te same pakiety i `tsc --noEmit -p .` co `pnpm typecheck`, z pamięcią tsc (`checker-cli.ts typecheck`, niżej) | nie |
 | `lint` | `eslint .` jak `pnpm lint`, z pamięcią ESLint (`checker-cli.ts lint`, niżej) | nie |
-| `depcheck` | `pnpm depcheck` | nie |
-| `code-health` | `pnpm exec vitest run tools/code-health` | nie |
-| `test:related` | `pnpm test:related` (testy zależne od zmiany wobec `origin/main`, według zapisanego czasu, z testami czytającymi zmieniony katalog) | nie |
-| `test:rerun` | `pnpm test:rerun <pakiety>`, tylko z `--pelne` albo `--only test:rerun` (ADR-0122 P20: pełne testy pakietów idą w CI) | tak |
-| `hashes:check` | `pnpm hashes:check` | sam, tylko gdy uruchamia testy (drzewo spoza pamięci) |
-| `build` | `pnpm build --outDir <out>/dist --emptyOutDir`, potem usuwa ten katalog (zasady agentów). `packages/app/dist` zostaje nietknięty, bo z niego serwuje podgląd e2e puszczone obok (G-1535). `--keep-dist` buduje do `packages/app/dist` jak CI i go zostawia dla e2e autora | tak |
+| `depcheck` (CI) | `pnpm depcheck` | nie |
+| `code-health` (CI) | `pnpm exec vitest run tools/code-health` | nie |
+| `test:related` | `pnpm test:related --own`: testy zmienione i te, które same importują albo czytają zmieniony plik, do 60 s zapisanego czasu. Z `--bez-ci` `pnpm test:related` (testy zależne od zmiany wobec `origin/main`, według zapisanego czasu, z testami czytającymi zmieniony katalog) | nie |
+| `test:rerun` (CI) | `pnpm test:rerun <pakiety>`, tylko z `--pelne` albo `--only test:rerun` (ADR-0122 P20: pełne testy pakietów idą w CI) | tak |
+| `hashes:check` (CI) | `pnpm hashes:check` | sam, tylko gdy uruchamia testy (drzewo spoza pamięci) |
+| `build` (CI) | `pnpm build --outDir <out>/dist --emptyOutDir`, potem usuwa ten katalog (zasady agentów). `packages/app/dist` zostaje nietknięty, bo z niego serwuje podgląd e2e puszczone obok (G-1535). `--keep-dist` puszcza build także bez `--bez-ci`, do `packages/app/dist` jak CI, i zostawia go dla e2e autora | tak |
 
 - Bramki idą po kolei, a porażka nie przerywa biegu, więc jeden bieg daje wynik każdej bramki. Wyjątek: `build` rusza od startu biegu obok pozostałych (`BESIDE` w `src/plan.ts`), bo nie czyta testów i pisze poza drzewo albo do `packages/app/dist`, którego żadna bramka nie czyta. Jego czekanie na zamek idzie w czasie typechecku. `hashes:check` biegnie po testach, nigdy obok nich, bo jego kopie złotych testów leżą w drzewie (lekcja 17.11 w `.claude/agents/orchestrator.md`).
 - Ciężkie bramki biorą miejsce zamka przez `/home/user/bin/seki-heavy` (albo `tools/heavy.sh`, gdy kopii nie ma). Lekkie idą bez zamka, żeby nie blokowały buildów innych agentów.
 - Vitest dostaje `VITEST_MAX_WORKERS=2`, chyba że zmienna jest już ustawiona. `code-health` dostaje `SEKI_CITY_CACHE=off`: żaden jego test nie czyta miasta, a jego rozgrzewanie w `globalSetup` brało 40 s w nowym drzewie.
 - `--pkgs` to pakiety dla `test:rerun`. Bez tej opcji narzędzie bierze katalogi `packages/<nazwa>` i `tools/<nazwa>` z testami spośród plików zmienionych wobec `origin/main` (commity gałęzi, drzewo robocze i nowe pliki). Bez pakietów `test:rerun` jest pomijany.
 - `--only` i `--skip` przyjmują nazwy bramek z tabeli, rozdzielone przecinkami.
-- Domyślnie `test:rerun` jest pominięty: w tabeli ma `pominięte (CI), lokalnie --pelne`. `--pelne` go przywraca (np. gdy CI padło i trzeba odtworzyć pełny przebieg), `--only test:rerun` puszcza tylko jego.
+- Bramki liczone przez CI mają w tabeli `liczy CI, lokalnie --bez-ci`, a `test:rerun` `liczy CI, lokalnie --pelne`. `--pelne` puszcza wszystko, `--only hashes:check` jedną z nich (np. gdy padła w CI i trzeba ją odtworzyć), `--only test:rerun` puszcza tylko jego.
 
 ## Pamięć bramek (pomiar 19.12)
 Przy G-1092 bramki trwały 427 s: typecheck 131 s, lint 80 s, hashes:check 153 s (139 s czekania na zamek). Nowe drzewo liczyło wszystko od zera. Teraz:
@@ -66,7 +68,7 @@ W katalogu `--out` (domyślnie `reports/gates`) zostają log każdej bramki (`<b
 ## W tle i czekanie
 - `pnpm gates --bg --out <scratchpad>/<zadanie>-gates` startuje bieg w osobnym procesie i od razu wraca z jego PID. Stan po każdej bramce trafia do `gates.json`, wyjście procesu do `gates.log`.
 - `pnpm gates --wait <katalog>` czeka w jednym wywołaniu (sprawdza stan co 5 s), aż bieg się skończy, i drukuje to samo podsumowanie z kodem biegu.
-  - Po `--timeout` sekundach (domyślnie 540, mniej niż 10 minut jednego wywołania powłoki agenta) drukuje stan w toku i kończy kodem 3. Wtedy wołasz je jeszcze raz.
+  - Po `--timeout` sekundach (domyślnie i najwyżej 240) drukuje stan w toku i kończy kodem 3. Wtedy wołasz je jeszcze raz.
   - Kod 2 oznacza, że proces biegu skończył się przed końcem albo stan się nie pojawił.
 
 Czekanie na bramki to jedno wywołanie `--wait`, nie kolejne tury `sleep; cat log` (`docs/agenci-zasady.md`).

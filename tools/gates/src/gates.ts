@@ -1,12 +1,13 @@
 /**
  * The gates of the Definition of Done as one command (decision of the user 12.12, OPT-1):
  *
- *   pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--pelne] [--out <dir>] [--keep-dist] [--bg]
+ *   pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--bez-ci | --pelne] [--out <dir>] [--keep-dist] [--bg]
  *   pnpm gates --wait <dir> [--timeout <s>]
  *
- * Runs typecheck, lint, depcheck, code-health, test:related, hashes:check and build, the cheapest
- * first; the full suites of the packages (`test:rerun <packages>`) only with `--pelne` or `--only
- * test:rerun`, else they are CI's (ADR-0122 P20; the table shows them `pominięte (CI)`). Each
+ * Runs typecheck, lint and the change's own tests (`test:related --own`); the rest is CI's on the pull
+ * request (decision of the user 31.12; the table says so). `--bez-ci`, for when CI is down, adds
+ * depcheck, code-health, all of test:related, hashes:check and build; `--pelne` also the full suites
+ * of the packages (`test:rerun <packages>`, ADR-0122 P20). `--only` runs what it names. Each
  * gate goes to its own log in `--out` (default `reports/gates`), and one short summary is printed:
  * a table of gate, exit code and time, and for a failed gate the names of the failed tests and the
  * first lines of its errors (`report.ts`, `parse.ts`). Exit 1 when a
@@ -26,11 +27,11 @@ import { BESIDE, GATE, GATES, buildOutOf, commandOf, gateEnvOf, packagesOf, pars
 import { exitOf, summaryLines, waitStep, type GateState, type RunState } from "./report.ts";
 
 // ADR-0122 P11: --help before any work.
-const HELP = `Bramki Definition of Done jednym poleceniem: typecheck, lint, depcheck, code-health, testy powiązane, hashe, build.
-Użycie: pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--pelne] [--out <katalog>] [--keep-dist] [--bg]
+const HELP = `Bramki autora jednym poleceniem: typecheck, lint i testy samej zmiany; resztę Definition of Done liczy CI na PR-ze.
+Użycie: pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--bez-ci | --pelne] [--out <katalog>] [--keep-dist] [--bg]
         pnpm gates --wait <katalog> [--timeout <s>]
-Wejście: zestaw bramek: tools/gates/README.md; pełne testy pakietów z --pkgs (test:rerun) tylko z --pelne
-  albo --only test:rerun, inaczej sprawdza je CI; ciężkie bramki przez seki-heavy.
+Wejście: zestaw bramek: tools/gates/README.md; --bez-ci (tylko gdy CI nie działa) dodaje depcheck, code-health, wszystkie
+  testy powiązane, hashe i build, --pelne także pełne testy pakietów z --pkgs; ciężkie bramki przez seki-heavy.
 Wyjście: log każdej bramki w --out (domyślnie reports/gates) i jedno podsumowanie: bramka, kod, czas,
   a przy padniętej nazwy testów i pierwsze linie błędów; --bg wraca od razu, --wait czeka i drukuje to samo.
 Kody: 0 wszystkie zielone, 1 bramka padła, 2 zły argument, 3 limit --wait minął (wołaj ponownie).`;
@@ -122,9 +123,9 @@ const initialState = (o: Options, out: string, pkgs: readonly string[]): RunStat
 });
 
 /** The command of a gate and its log opened with the command's line on top. */
-const openGate = (g: GateState, s: RunState, root: string, keepDist: boolean): { cmd: string; args: string[]; fd: number } => {
+const openGate = (g: GateState, s: RunState, root: string, o: Options): { cmd: string; args: string[]; fd: number } => {
   const heavy = existsSync(HEAVY_BIN) ? [HEAVY_BIN] : ["bash", join(root, "tools/heavy.sh")];
-  const [cmd, ...args] = commandOf(g.name, { out: s.out, pkgs: s.pkgs, heavy, keepDist });
+  const [cmd, ...args] = commandOf(g.name, { out: s.out, pkgs: s.pkgs, heavy, keepDist: o.keepDist, noCi: o.noCi });
   const fd = openSync(g.log, "w");
   writeFileSync(fd, `$ ${[cmd, ...args].join(" ")}\n`);
   return { cmd: cmd!, args, fd };
@@ -152,14 +153,14 @@ const closeGate = (g: GateState, s: RunState, root: string, keepDist: boolean, c
  * `spawnSync`: a gate started beside (`BESIDE`) ends while another runs, and its time and state
  * are taken when it ends, not when the event loop is free again at the end of the run.
  */
-const runGate = (g: GateState, s: RunState, root: string, keepDist: boolean): Promise<void> => {
+const runGate = (g: GateState, s: RunState, root: string, o: Options): Promise<void> => {
   g.status = "running";
   g.startedAt = Date.now();
   writeState(s);
-  const { cmd, args, fd } = openGate(g, s, root, keepDist);
+  const { cmd, args, fd } = openGate(g, s, root, o);
   return new Promise((done) => {
     const end = (code: number): void => {
-      closeGate(g, s, root, keepDist, code);
+      closeGate(g, s, root, o.keepDist, code);
       writeState(s);
       done();
     };
@@ -181,8 +182,8 @@ const runAll = async (o: Options, root: string): Promise<void> => {
   const memory = memoryDir();
   const city = join(root, CITY_CACHE);
   if (memory) seedDir(join(memory, "seki-city"), city);
-  const beside = s.gates.filter((g) => g.status === "pending" && BESIDE.includes(g.name)).map((g) => runGate(g, s, root, o.keepDist));
-  for (const g of s.gates) if (g.status === "pending") await runGate(g, s, root, o.keepDist);
+  const beside = s.gates.filter((g) => g.status === "pending" && BESIDE.includes(g.name)).map((g) => runGate(g, s, root, o));
+  for (const g of s.gates) if (g.status === "pending") await runGate(g, s, root, o);
   await Promise.all(beside);
   if (memory) publishDir(city, join(memory, "seki-city"));
   s.done = true;

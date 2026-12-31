@@ -6,5 +6,6 @@
 3. `mural.py` (`bl.py`): Blender rzutuje postać na płaszczyznę muru (barwa, światło, głębia, normalne, numery części).
 4. `maluj.py`: farba: dwa tony, kontur, granatowe tło, brzeg starej farby, pęknięcie tynku. Kropki rastra tylko na fartuchu i tle.
 5. `linie.py`, `wydaj.py`: kontury światła z masek, poświata pod nimi, wycięte okna; ta sama lista linii idzie do gry i na telefon. Pliki `packages/app/public/textures/mural-bronka.png` (1024 px), `mural-bronka-low.png` (512 px na telefon, światło w obrazie) i `mural-lines.generated.ts`.
+6. `odcisk.py`: skróty plików generatora i trzech plików gry w `raport.json`. `tools/blender/test/patronka-mural.test.ts` pada, gdy ktoś zmieni jedno bez drugiego; po zmianie generatora puść `zrob.sh` (samo `odcisk.py` tylko wtedy, gdy zmiana nie rusza obrazu, np. komentarz).
 
 `cialo.npz` to wycinek ciała i koszuli (powyżej bioder) z generatora postaci tego repozytorium; całość to praca własna, bez cudzych materiałów.

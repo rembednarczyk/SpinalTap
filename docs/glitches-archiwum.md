@@ -2,6 +2,67 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2224 Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
+- Ważność: S3 · Zasięg: lista LEFT w tools/glitch-scan/test/lane-clear.test.ts
+- Opis: Pasy, którymi nie jeździ radiowóz, zostały poza porządkami #2165; bryły stoją w obrysie pasa. Do rozstrzygnięcia: przesunąć pas albo bryłę, z kuratorem.
+- Status: naprawione (31.12, 2226 scalony); wcześniej: w naprawie (fix/dostawcze-bryly); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2282 Wygląd elewacje i farba malują wzory ścian w czasie startu gry
+- Ważność: S4 · Zasięg: packages/engine/src/npr/wall-paint.ts, wall-wear-pattern.ts, wall-coat.ts; ?look=elewacje, farba
+- Opis: Tekstury farby i zużycia powstają z szumu w JS przy tworzeniu pierwszego materiału: ok. 2 s procesora na obciążonej maszynie (profil Czechówki 30.12: octaves 1,8 s, wzory zużycia ok. 0,9 s, całość 6,2 na 11,8 s z profilerem). Na telefonie nie zmierzono. Naprawić, zanim elewacje staną się domyślne: gotowy obraz w plikach (jak mural) albo malowanie w plasterkach.
+- Status: naprawione (31.12, 2222 scalony); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: Start gry z ?look=full,elewacje bez jednej pracy dłuższej niż 50 ms z tych plików
+
+### G-2276 Postać idzie po niektórych schodach zanurzona w stopniach
+- Ważność: S3 · Zasięg: 10 biegów, najwięcej 1,69 m przy (673,5; -197,8), potem (687,6; -183,8) i (762,4; 217,2)
+- Opis: Kontrola schodów (G-850, G-847), z obliczeń: 100 stopnic stoi ponad 0,45 m nad gruntem, po którym się chodzi, także na osi biegu. Obejrzeć w ruchu i podnieść grunt pod biegiem albo obniżyć bieg. Razem z G-849.
+- Status: naprawione (31.12, 2218 scalony); wcześniej: w naprawie (fix/podesty, najpierw obejrzeć w ruchu); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-849 Schody zamkowe: pochyłe podesty i plac zamiast poziomych
+- Ważność: S3 · Zasięg: Podzamcze, schody Placu Zamkowego x 768..810, z 234..250
+- Opis: Teren gry (NMT) wznosi się na podestach w1305889407 (781,4..784,6) o ok. 0,17 m/m i w1305940838 (800,3..802,6) o ok. 0,20 m/m, a plac 768..776,7 o 0,76 m; biegi pokonują 7,46 z 9,76 m. W rzeczywistości podesty są poziome, a wysokość jest na 65 stopniach (OSM). Oczekiwane: PADS na podestach, rzędy niskich stopni na placu (w1435832499). Proponowana kontrola steps-count-osm
+- Status: naprawione (31.12, 2218 scalony); wcześniej: w naprawie (fix/podesty); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim/src/content/lublin (sites.ts, PADS) + tools/osm-import
+- Po G-840 r2 biegi 2 (w1305940836) i 4 (w1305940837) mają liczbę stopni z OSM (12 i 13) przy podstopniach 0,094–0,099 i 0,080–0,086 m, bo wysokość zabierają pochyłe podesty. Klucze steps-riser-norm podzamcze-1-0 781,242 ×2, 782,245, 806,240 ×2, 807,242, 807,245 zejdą, gdy podesty będą poziome.
+- 30.12: poziome podesty są gotowe na gałęzi fix/schody-podesty (biegi 12, 40 i 13 stopni, 7 wpisów steps-riser-norm mniej), ale siatka gruntu 1,25 m objęła cały kafel podzamcze-1-0 i zmieniła ślady ruchu i policji. Następny krok: gęsta siatka tylko w obrysie schodów i podestów, potem sprawdzić drone-low-pool-sunk.
+
+### G-2222 Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
+- Ważność: S4 · Zasięg: facade2077, 35 979 z 36 000 wierzchołków, telefon 2477 z 2500 trójkątów
+- Opis: Po #2173 i #2180. Następna porcja z bryłami (ozdoby P3a3-c) musi najpierw odchudzić istniejące.
+- Status: naprawione (31.12, 2219 scalony); wcześniej: w naprawie (29.12, p3a3-c); wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine
+- 29.12, decyzja użytkownika: „zwiększyć limit siatki, aby przeszły”. Bez odchudzania; limit podnosi porcja p3a3-c po pomiarze, granice w decyzje.md.
+
+### G-2219 Test dostaje stary wynik modułu z node_modules/.vitest-cache po podmianie pliku wtyczką
+- Ważność: S4 · Zasięg: kontrole, które podstawiają starą wersję pliku
+- Opis: Jeden bieg kontroli #2179 padł fałszywie; usunięcie wpisu z pamięci pomogło. Zapisać w instrukcji kontroli albo wyłączać pamięć w pnpm dowod.
+- Status: naprawione (30.12, 2221 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2220 Generator muralu patronki nie ma strażnika w testach
+- Ważność: S4 · Zasięg: tools/blender/patronka/zrob.sh, mural-lines.generated.ts
+- Opis: Rozjazdu obrazu z listą świecących linii nic nie wykryje. Uruchomiony ręcznie daje te same bajty (kontrola #2180). Wzór: odcisk opcji w raport.json z #2178.
+- Status: naprawione (30.12, 2221 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2221 pnpm mutate pokazał „przechodzi” dla mutacji credits.ts, która ręcznie daje dwa czerwone testy
+- Ważność: S3 · Zasięg: tools/dowod, listy z plikiem packages/ui/src/credits/credits.ts
+- Opis: Kontrola #2180, log scratchpad v-patronka-r2mut/m09.log; przyczyny nie ustalono. Podejrzenie: pamięć modułów Vitest, jak w G-2219.
+- Status: naprawione (30.12, 2221 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- Trop z 29.12: mutate pisze „przechodzi”, także gdy Vitest nie wykonał żadnego testu (numPassedTests: 0), więc mutacja bez testu wygląda na przeżywającą.
+
+### G-2280 Miasto z fasadami 2077 ma 2 502 381 wierzchołków, ponad limit 2,5 mln, a test liczy bez nich
+- Ważność: S3 · Zasięg: całe miasto z ?look=elewacje, już na main
+- Opis: Test limitu (map-city.test.ts) buduje miasto bez elewacji 2077 (2 480 902). Z nimi jest 2 502 381, o 2 381 za dużo. Limit 2,5 mln zostaje (decyzja 29.12). Do rozwiązania, zanim nowy wygląd stanie się domyślny: test liczy też wariant z elewacjami, a miasto oddaje kilka tysięcy wierzchołków w miejscach niewidocznych.
+- Status: naprawione (30.12, 2220 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine (mapcity)
+- 30.12, użytkownik: limit miasta 3 mln. Zostaje: test liczy miasto z fasadami 2077, wiersz w ADR-0079.
+- 30.12: pomiar z sześciu miejsc, najcięższe (400; -40) 2 689 354 z elewacjami; test liczy stamtąd (gałąź chore/limit-miasta-3mln).
+
 ### G-2259 Pełna moc nie ma żadnego kadru w testach w przeglądarce
 - Ważność: S3 · Zasięg: ?look=full, kreska, elewacje; e2e/npr-perf.spec.ts
 - Opis: Z kontroli #2198: zepsuty shader pełnej mocy wykryją tylko testy na procesorze. Dodać jeden kadr z ?look=full,elewacje, najlepiej ten sam, co w porównaniu z wizją; koszt czasu CI policzyć przed dodaniem.
