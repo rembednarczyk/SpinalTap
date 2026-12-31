@@ -3,7 +3,7 @@ import { type BollardChain, bollardChains } from "@seki/sim";
 import type { MeshSink } from "../mesh-sink";
 import { type PoolSheet, type SheetOf, levelAt } from "./lamp-pool";
 import type { PropLight } from "./prop-lamps";
-import { type CellBand, LEAFY_STYLE, grownStyleAt, leafyAt, scaleOf, shapeMount, shapeOf, showsNear, spreadOf, treeStyleAt } from "./prop-shapes";
+import { type CellBand, LEAFY_STYLE, grownShrubAt, grownStyleAt, leafyAt, scaleOf, shapeMount, shapeOf, showsNear, spreadOf, treeStyleAt } from "./prop-shapes";
 import { vertex } from "./sink-ops";
 
 /**
@@ -40,6 +40,13 @@ const treeStyle = (x: number, z: number, full: boolean): number => {
   return full && style === 0 ? grownStyleAt(x, z) : style;
 };
 
+/** A piece's model at its place; in the full look the generator's plants (`tree-grown.ts`, `plants-grown.ts`). */
+const modelOf = (i: StreetPropItem, x: number, z: number, full: boolean): number => {
+  if (i.prop === "tree") return shapeOf(i.prop, i.variant) + TREE_SPECIES * treeStyle(x, z, full);
+  if (full && i.prop === "shrubs") return grownShrubAt(x, z);
+  return full && i.prop === "barrier" ? 1 : shapeOf(i.prop, i.variant);
+};
+
 /** The pieces in the world; `full`: in the full look (`LEAFY_AT`). */
 export const toWorld = (items: readonly StreetPropItem[], at: Vec3, full = false): WorldProp[] =>
   items.map((i) => ({
@@ -48,7 +55,7 @@ export const toWorld = (items: readonly StreetPropItem[], at: Vec3, full = false
     y: i.y + at.y,
     z: i.z + at.z,
     yaw: i.yaw,
-    shape: i.prop === "tree" ? shapeOf(i.prop, i.variant) + TREE_SPECIES * treeStyle(i.x + at.x, i.z + at.z, full) : shapeOf(i.prop, i.variant),
+    shape: modelOf(i, i.x + at.x, i.z + at.z, full),
     scale: scaleOf(i.prop, i.variant),
     ...(spreadOf(i.prop, i.variant) < 1 ? { spread: spreadOf(i.prop, i.variant) } : {}),
     chains: bollardChains(i),

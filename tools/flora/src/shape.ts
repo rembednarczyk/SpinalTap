@@ -10,7 +10,7 @@ import type { Part } from "./glb.ts";
  * leaves in its own paint (`tree-plan.ts`).
  */
 
-type P3 = readonly [number, number, number];
+export type P3 = readonly [number, number, number];
 /** A point of a branch: its place and the branch's radius there. */
 export type Node = readonly [x: number, y: number, z: number, r: number];
 
@@ -33,14 +33,14 @@ export interface Budget {
   readonly clumps: number;
 }
 
-const far = (a: P3 | Node, b: P3 | Node): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-const mean = (points: readonly P3[]): P3 => {
+export const far = (a: P3 | Node, b: P3 | Node): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+export const mean = (points: readonly P3[]): P3 => {
   const s = points.reduce<[number, number, number]>((t, p) => [t[0] + p[0], t[1] + p[1], t[2] + p[2]], [0, 0, 0]);
   return [s[0] / points.length, s[1] / points.length, s[2] / points.length];
 };
 
 /** The connected parts of a surface, as lists of its points' numbers. */
-const pieces = (near: readonly ReadonlySet<number>[]): number[][] => {
+export const pieces = (near: readonly ReadonlySet<number>[]): number[][] => {
   const seen = new Set<number>();
   const out: number[][] = [];
   near.forEach((_, i) => {
@@ -80,7 +80,7 @@ const along = (points: readonly P3[], near: readonly ReadonlySet<number>[], from
 const furthest = (d: ReadonlyMap<number, number>): number => [...d].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
 
 /** A branch only thins towards its tip, and a short one is thin: the caps at a tube's ends measure too thick. */
-const tapered = (line: readonly Node[]): Node[] => {
+export const tapered = (line: readonly Node[]): Node[] => {
   const length = line.slice(1).reduce((s, n, i) => s + far(n, line[i]!), 0);
   let r = Math.min(Math.max(line[0]![3], line[1]![3]), line[1]![3] * 1.3, length * 0.09);
   return line.map((n, i) => {
@@ -133,15 +133,21 @@ const middle = (points: readonly P3[], near: readonly ReadonlySet<number>[], pie
     });
     return [...at, across.reduce((s, r) => s + r, 0) / across.length] as const;
   });
-  // The first and the last ring's means stand half a step inside the tube.
-  const past = (end: Node, before: Node): Node => [end[0] + (end[0] - before[0]) / 2, end[1] + (end[1] - before[1]) / 2, end[2] + (end[2] - before[2]) / 2, end[3]];
-  const [first, last] = [past(nodes[0]!, nodes[1]!), past(nodes[nodes.length - 1]!, nodes[nodes.length - 2]!)];
+  // The first and the last ring's means stand inside the tube: out to its end along the line.
+  const past = (i: number, before: Node): Node => {
+    const end = nodes[i]!;
+    const l = far(end, before) || 1;
+    const d = [(end[0] - before[0]) / l, (end[1] - before[1]) / l, (end[2] - before[2]) / l] as const;
+    const out = Math.max(...mids[i]!.ring.map((p) => (p[0] - end[0]) * d[0] + (p[1] - end[1]) * d[1] + (p[2] - end[2]) * d[2]));
+    return [end[0] + d[0] * out, end[1] + d[1] * out, end[2] + d[2] * out, end[3]];
+  };
+  const [first, last] = [past(0, nodes[1]!), past(nodes.length - 1, nodes[nodes.length - 2]!)];
   nodes[0] = first;
   nodes[nodes.length - 1] = last;
   return nodes;
 };
 
-const neighbours = (part: Part): Set<number>[] => {
+export const neighbours = (part: Part): Set<number>[] => {
   const near = part.points.map(() => new Set<number>());
   for (const t of part.triangles) for (let k = 0; k < 3; k++) near[t[k]!]!.add(t[(k + 1) % 3]!).add(t[(k + 2) % 3]!);
   return near;
@@ -165,19 +171,29 @@ export const clumpsOf = (leaves: readonly P3[], k: number): P3[] => {
 };
 
 /** How much a branch shows: its thickness times its length. */
-const shows = (b: readonly Node[]): number => b.slice(1).reduce((s, n, i) => s + far(n, b[i]!) * (n[3] + b[i]![3]), 0);
+export const shows = (b: readonly Node[]): number => b.slice(1).reduce((s, n, i) => s + far(n, b[i]!) * (n[3] + b[i]![3]), 0);
 
-/** A model's shape in the size of a species, its foot at the origin. */
+/** The middles of a model's leaf triangles, or an error with the parts it has. */
+export const leavesOf = (parts: ReadonlyMap<string, Part>): P3[] => {
+  const leafy = ["canopy_spray", "fringe_mask"].flatMap((n) => parts.get(n) ?? []);
+  if (!leafy.length) throw new Error(`brak liści, są: ${[...parts.keys()].join(", ")}`);
+  return leafy.flatMap((p) => p.triangles.map((t) => mean(t.map((i) => p.points[i]!))));
+};
+
+/** The middle lines of a model's branches in a plant `top` high, without the roots: those lie on the ground, under the pavement's tree grate. */
+export const linesOf = (wood: Part, top: number): Node[][] => {
+  const near = neighbours(wood);
+  const tubes = pieces(near).filter((piece) => piece.length > 5 && Math.max(...piece.map((i) => wood.points[i]![1])) > 0.06 * top);
+  return tubes.map((piece) => middle(wood.points, near, piece, 0.07 * top, piece.length > 300 ? 8 : 4)).filter((l) => l.length > 1);
+};
+
+/** A tree model's shape in the size of a species, its foot at the origin. */
 export const shapeOf = (parts: ReadonlyMap<string, Part>, size: Size, budget: Budget): TreeShape => {
   const wood = parts.get("trunk_static");
-  const leafy = ["canopy_spray", "fringe_mask"].flatMap((n) => parts.get(n) ?? []);
-  if (!wood || !leafy.length) throw new Error(`brak pnia albo liści, są: ${[...parts.keys()].join(", ")}`);
-  const leaves = leafy.flatMap((p) => p.triangles.map((t) => mean(t.map((i) => p.points[i]!))));
+  if (!wood) throw new Error(`brak pnia, są: ${[...parts.keys()].join(", ")}`);
+  const leaves = leavesOf(parts);
   const top = Math.max(...leaves.map((p) => p[1]));
-  const near = neighbours(wood);
-  // The roots lie on the ground, under the pavement's tree grate.
-  const tubes = pieces(near).filter((piece) => piece.length > 5 && Math.max(...piece.map((i) => wood.points[i]![1])) > 0.06 * top);
-  const lines = tubes.map((piece) => middle(wood.points, near, piece, 0.07 * top, piece.length > 300 ? 8 : 5)).filter((l) => l.length > 1);
+  const lines = linesOf(wood, top);
   const stem = lines.reduce((a, b) => (shows(b) > shows(a) ? b : a));
   const trunk = stem[0]![1] < stem[stem.length - 1]![1] ? stem : [...stem].reverse();
   // The bole above the flare of its roots gives the foot and the thickness.

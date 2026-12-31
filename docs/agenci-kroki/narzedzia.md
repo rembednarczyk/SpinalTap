@@ -24,6 +24,7 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm ocena:slepa`: Zestaw do ślepej oceny arkuszy (pary w obu kolejnościach, strony kontrolne, klucz osobno) i jego wynik (ADR-0132 E2b).
 - `pnpm podglad`: Podgląd na żywo: gra zostaje otwarta, a zmiana w shaderze wchodzi do niej w kilka sekund, bez budowania i nowego startu.
 - `pnpm zdjecia`: Zdjęcia gry z listy: z kamer wizji, z własnych kamer, przed i po zmianie, na maszynach GitHuba albo na tej (ADR-0143, decyzja 26.12).
+- `pnpm drzewa`: Nasz generator drzew (ADR-0143, P3g): z przepisu na drzewo robi kształt, który gra rysuje swoją korą i swoimi liśćmi.
 - `pnpm shots:compare`: Zrzuty przed i po zmianie obok siebie, z liczbami (ADR-0054): build i e2e/glitch-shots.spec.ts dla dwóch refów.
 - `pnpm shots:palette`: Podział 60-30-10 zrzutów: baza, światło motywowane, akcenty (docs/zasady-lokacji.md §13).
 - `pnpm bench:ab`: Pomiar A/B czasu dwóch refów w parach (ADR-0046): test Vitest albo dowolne polecenie.
@@ -240,6 +241,19 @@ Wejście: {"wspolne": {"parametry": "weather=rain&look=full", "godzina": 22}, "z
   kadry po nazwie: zdobienia, prog, dachy, mega, gora, dach, polnoc, polnoc-dach, kurt50, klinika-dach, bliski, dachul, tele; liczy commit --ref, niezatwierdzone zmiany nie wchodzą.
 Wyjście: <out>/po/<nazwa>.png, <out>/przed/<nazwa>.png, <out>/skrypty/<nazwa>/, tabela, zdjecia.json i zdjecia.txt (domyślnie reports/zdjecia).
 Kody: 0 wszystkie zdjęcia są, 1 któregoś brakuje, 2 zły argument albo lista.
+```
+
+## pnpm drzewa
+
+```text
+Nasz generator drzew (ADR-0143, P3g): z przepisu na drzewo robi kształt, który gra rysuje swoją korą i swoimi liśćmi.
+Użycie: pnpm drzewa [--pobierz] [--modele <katalog>]
+Wejście: tools/drzewa/przepisy.json, po trzy przepisy na gatunek: {"name", "species": lime|maple|chestnut|oak|poplar, "query"}. "query" to część
+  linku z https://freetreegenerator.com po znaku zapytania: ustaw drzewo suwakami na stronie, skopiuj link i dopisz go tutaj.
+  --pobierz: ściąga brakujące modele przyciskiem strony (ok. 20 s na drzewo); bez tego brak modelu to błąd.
+  --modele: gdzie leżą modele (domyślnie reports/drzewa, poza repozytorium: warunki strony pozwalają brać modele do gry, a kodu i tekstur nie).
+Wyjście: packages/engine/src/renderer/mapcity/tree-shapes.generated.ts (osie gałęzi z grubością i miejsca kęp liści, kilka KB na drzewo).
+Kody: 0 zapisane, 1 brak modelu albo błąd, 2 zły argument.
 ```
 
 ## pnpm shots:compare

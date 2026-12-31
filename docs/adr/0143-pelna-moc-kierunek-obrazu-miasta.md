@@ -259,14 +259,15 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 
 **Megabudowle:** zostają dzisiejsze (ADR-0063, ADR-0067). Wachlarz Tessenu z wizji odpada, tak jak pozostałe megabudowle z wizji. Dalekie wieże dostają w P1 tylko nowe światło i mgłę.
 
-### P3g, część pierwsza: nasz generator drzew (31.12)
+### P3g, część pierwsza: generator flory (31.12)
 
 **Decyzja użytkownika (31.12):** „Może żeby Twoja praca nad drzewami nie przepadła to owrapujemy je w nasz generator? Przyda się do reszty miasta i umożliwi utworzenie kilku kształtów”. Wcześniej: „Sprawdź czy jesteś w stanie użyć tego generatora do stworzenia dla nas drzew lub powtórzenia ich kodu” (freetreegenerator.com).
 
 - **Co wolno.** Regulamin Free Tree (pobrany 31.12) pozwala używać i zmieniać eksportowane modele w grach, także komercyjnych, a prosi, żeby nie kopiować strony, jej kodu ani tekstur. Dlatego kodu nie powtarzamy, modele i tekstury nie wchodzą do repozytorium, a do gry trafia zmierzony kształt. Wpis w kredytach: `free-tree`, licencja `Free-Tree` na liście ADR-0063.
-- **Narzędzie `pnpm drzewa`** (`tools/drzewa`): przepisy w `przepisy.json` (gatunek i link ze strony), po trzy drzewa na gatunek. Każda gałąź modelu jest osobną rurką, więc jej oś to środki pierścieni mijanych po powierzchni (Verroust i Lazarus, 2000), a kępy liści to k-średnie trójkątów liści. Wynik `tree-shapes.generated.ts`: osie gałęzi z grubością i miejsca kęp.
+- **Narzędzie `pnpm flora`** (`tools/flora`): przepisy w `recipes.json` (gatunek i link ze strony), po trzy drzewa na gatunek. Każda gałąź modelu jest osobną rurką, więc jej oś to środki pierścieni mijanych po powierzchni (Verroust i Lazarus, 2000), a kępy liści to k-średnie trójkątów liści. Wynik `flora-shapes.generated.ts`: osie gałęzi z grubością i miejsca kęp.
 - **Gra** (`tree-grown.ts`) rysuje na tym swoją korę, listki i zielenie z `tree-plan.ts`. Wysokość, zasięg korony i grubość pnia zostają gatunku (G-422), więc import, prześwity i kolizje się nie zmieniają.
 - **Gdzie:** w `?look=full` w miejscu każdego drzewa z liśćmi, wybór jednego z trzech z miejsca; przy klinice pierwsze z gatunku. Gładkie drzewa (jedna trzecia, decyzja z 20.11) i drzewa na telefonie zostają, bo budżet trójkątów telefonu jest prawie pełny.
+- **Niska zieleń.** Decyzja użytkownika (31.12): „Do generatora drzew dodaj również krzewy, żywopłoty i luźno leżące liście. Masz je również na stronie referencyjnej. Zmienimy nazwę generatora na generator flory”. Z modeli bierzemy pędy i kępy krzewów (3 kształty), miejsca listowia na ścianach żywopłotu (2 odcinki, powtarzane co 2 m) i ułożenie liści w dwóch zaspach (`tools/flora/src/plants.ts`). Gra rysuje je w `plants-grown.ts`: krzew zamiast trzech brył, żywopłot z ciemnym środkiem i listowiem w tych samych wymiarach, a pod każdym drzewem z generatora trzy zaspy i 34 pojedyncze liście na narysowanym gruncie, w kolorach gatunku. Kolizje i mapa bez zmian; na telefonie zostają dawne krzewy i żywopłoty, bez liści na ziemi.
 - **Różnica wobec wzorca:** nie symulujemy wzrostu w grze, kształty są policzone raz.
 
 ## Test przyjęcia P1

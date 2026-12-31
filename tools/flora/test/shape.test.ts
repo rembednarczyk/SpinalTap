@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readParts } from "../src/glb.ts";
+import { hedgeOf, litterOf, shrubOf } from "../src/plants.ts";
 import { type Node, clumpsOf, shapeOf } from "../src/shape.ts";
 import { tableText } from "../src/table.ts";
 
@@ -115,6 +116,62 @@ describe("a model into a tree's shape", () => {
   });
 });
 
+describe("the lower green", () => {
+  const spread = (n: number, at: (i: number) => readonly number[]): readonly (readonly number[])[] => Array.from({ length: n }, (_, i) => at(i));
+
+  it("a shrub's stems rise from the ground, thick end first, its leaves in the size asked", () => {
+    const parts = readParts(glb({
+      trunk_static: merge([tube([0, 2, 0], [0.2, 0, 0], 0.02, 0.05), tube([0.1, 0, 0.3], [0.9, 1.6, 0.6], 0.04, 0.02), tube([-1, 0.05, 0], [1, 0.1, 0], 0.09, 0.09)]),
+      canopy_spray: leaves(spread(60, (i) => [Math.cos(i) * 1.5, 0.5 + (i % 10) / 5, Math.sin(i) * 1.5])),
+    }));
+    const { branches, clumps } = shrubOf(parts, { top: 1.2, reach: 1, stem: 0.02 }, { branches: 5, clumps: 12 });
+    // The runner on the ground is left out.
+    expect(branches).toHaveLength(2);
+    for (const b of branches) {
+      expect(b[0]![1]).toBeLessThan(b[b.length - 1]![1]);
+      expect(b[0]![3]).toBeGreaterThanOrEqual(b[b.length - 1]![3]);
+      expect(b[0]![3]).toBeLessThanOrEqual(0.02);
+    }
+    expect(clumps).toHaveLength(12);
+    expect(Math.max(...clumps.map((c) => c[1]))).toBeLessThanOrEqual(1.2);
+    expect(Math.max(...clumps.map((c) => Math.hypot(c[0], c[2])))).toBeLessThanOrEqual(1.05);
+  });
+
+  it("a hedge's leaves lie on its sides and top only, spread to their edges, whichever way it runs", () => {
+    const box = spread(900, (i) => [((i * 0.618) % 1) * 4, 0.6 + ((i * 0.414) % 1) * 1.4, ((i * 0.732) % 1) * 1.2]);
+    for (const at of [box, box.map(([x, y, z]) => [z!, y!, x!])]) {
+      const places = hedgeOf(readParts(glb({ fringe_mask: leaves(at) })), 80);
+      expect(places.length).toBe(80);
+      for (const [along, up, across] of places) {
+        expect(up === 1 || Math.abs(across) === 1).toBe(true);
+        expect(along).toBeGreaterThan(0);
+        expect(along).toBeLessThan(1);
+      }
+      for (const side of [-1, 1]) {
+        const ups = places.filter((p) => p[2] === side && p[1] < 1).map((p) => p[1]);
+        expect(ups.length).toBeGreaterThan(20);
+        expect(Math.min(...ups)).toBeLessThan(0.2);
+        expect(Math.max(...ups)).toBeGreaterThan(0.8);
+      }
+    }
+  });
+
+  it("a drift's leaves are taken from its middle to its edge, the lowest on the ground", () => {
+    const parts = readParts(glb({ fringe_mask: leaves(spread(100, (i) => [i * 0.013, 0.5 + (i % 5) / 50, 0])) }));
+    const drift = litterOf(parts, 20);
+    expect(drift.length).toBe(20);
+    expect(Math.min(...drift.map((p) => p[1]))).toBeCloseTo(0, 2);
+    expect(Math.max(...drift.map((p) => Math.abs(p[0])))).toBeGreaterThan(0.45);
+  });
+
+  it("say which part is missing", () => {
+    const wood = readParts(glb({ trunk_static: tube([0, 0, 0], [0, 2, 0], 0.1, 0.05) }));
+    expect(() => hedgeOf(wood, 8)).toThrow("brak liści");
+    expect(() => litterOf(wood, 8)).toThrow("brak liści");
+    expect(() => shrubOf(readParts(glb({ fringe_mask: leaves([[0, 1, 0]]) })), { top: 1, reach: 1, stem: 0.02 }, { branches: 2, clumps: 2 })).toThrow("brak pędów");
+  });
+});
+
 describe("the clumps and the table", () => {
   it("finds the middles of the leaves' groups", () => {
     const groups = [[0, 0, 0], [5, 0, 0], [0, 7, 0]] as const;
@@ -124,8 +181,10 @@ describe("the clumps and the table", () => {
   });
 
   it("writes centimetres and millimetres, no minus zero", () => {
-    const text = tableText([[{ branches: [[[0, -0.3, -0.001, 0.25], [0.126, 2, 0, 0.2]]], clumps: [[1, 2.345, -3]] }]]);
+    const text = tableText({ trees: [[{ branches: [[[0, -0.3, -0.001, 0.25], [0.126, 2, 0, 0.2]]], clumps: [[1, 2.345, -3]] }]], shrubs: [], hedges: [[[0.5, 1, -1]]], litter: [[[0.1, 0, 0.2], [0, 0.02, 0]]] });
     expect(text).toContain("branches: [[0,-30,0,250,13,200,0,200]]");
     expect(text).toContain("clumps: [100,235,-300]");
+    expect(text).toContain("[50,100,-100]");
+    expect(text).toContain("[10,0,20,0,2,0]");
   });
 });

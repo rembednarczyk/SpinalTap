@@ -85,6 +85,13 @@ export const grownStyleAt = (x: number, z: number): number => {
 /** Which of its species' grown trees a model is, or null for the other styles; the clinic's (`LEAFY_STYLE`) are the first. */
 export const grownOf = (shape: number): number | null => (treeStyleOf(shape) === LEAFY_STYLE ? 0 : treeStyleOf(shape) >= GROWN_STYLE ? treeStyleOf(shape) - GROWN_STYLE : null);
 
+/**
+ * The generator's shrubs (`plants-grown.ts`): in the full look a shrub's model is one of these, picked by its place, instead of 0, the
+ * three smooth blobs; a barrier's is 1 there, for its hedges in leaves.
+ */
+export const GROWN_SHRUBS = 3;
+export const grownShrubAt = (x: number, z: number): number => 1 + grownStyleAt(x, z) - GROWN_STYLE;
+
 /** A tree model's species and style. */
 export const treeSpeciesOf = (shape: number): number => shape % TREE_SPECIES;
 export const treeStyleOf = (shape: number): number => Math.floor(shape / TREE_SPECIES);

@@ -13,5 +13,12 @@
   { "name": "oak-c", "species": "oak", "query": "species=oak_ancient&seed=1503&gnarl=0.3" },
   { "name": "poplar-a", "species": "poplar", "query": "species=poplar_lombardy&seed=5&crownSpread=1.4" },
   { "name": "poplar-b", "species": "poplar", "query": "species=poplar_lombardy&seed=260&crownSpread=1.4&gnarl=0.3" },
-  { "name": "poplar-c", "species": "poplar", "query": "species=elm_cathedral&seed=34&crownSpread=0.8" }
+  { "name": "poplar-c", "species": "poplar", "query": "species=elm_cathedral&seed=34&crownSpread=0.8" },
+  { "name": "shrub-a", "species": "shrub", "query": "species=lilac_bush&seed=11" },
+  { "name": "shrub-b", "species": "shrub", "query": "species=bush_hawthorn&seed=23" },
+  { "name": "shrub-c", "species": "shrub", "query": "species=dogrose_briar&seed=5" },
+  { "name": "hedge-a", "species": "hedge", "query": "species=hedge_privet&seed=7" },
+  { "name": "hedge-b", "species": "hedge", "query": "species=hedge_hornbeam&seed=3" },
+  { "name": "leaves-a", "species": "litter", "query": "species=leaf_bunch_fallen&seed=4" },
+  { "name": "leaves-b", "species": "litter", "query": "species=maple_autumn&seed=31677&form=fallen-leaves" }
 ]

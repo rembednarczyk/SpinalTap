@@ -49,7 +49,7 @@
     "ocena:slepa": "node tools/character-preview/src/blind/ocena.ts",
     "podglad": "node tools/zdjecia/src/podglad.ts",
     "zdjecia": "node tools/zdjecia/src/cli.ts",
-    "drzewa": "node tools/drzewa/src/cli.ts",
+    "flora": "node tools/flora/src/cli.ts",
     "shots:compare": "node tools/shots/src/compare.ts",
     "shots:palette": "node tools/shots/src/palette-cli.ts",
     "bench:ab": "node tools/bench-ab/src/bench.ts",
