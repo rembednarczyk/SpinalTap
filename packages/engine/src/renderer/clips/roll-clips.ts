@@ -1,6 +1,8 @@
+import { Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
+import { calmOver } from "./cut-blow";
 
 /*
  * The dodge roll (ADR-0126) from Mixamo's “falling to roll”, cut to the roll (0.1-1.17 s of the
@@ -10,6 +12,8 @@ import { type BodyFrame, sampleBody } from "./body-sample";
  * Its hips are measured from its first frame, as high as standing, so under it the rig stands; as
  * the clip eases out at the end the rig's crouch takes over at the same height, the clip's last
  * frame being as low as a crouch.
+ * One cut short (off an edge, into a car; a jump out of a landing's, `air-clips.ts`) gives way from the pose it
+ * was in (G-2273): at once, it took the head up by a metre in a frame.
  */
 
 /** The simulation's `ROLL_TIME` (s): the clip is played to fit it. */
@@ -38,6 +42,31 @@ export const rollWeight = (roll: number | null, full = false): number => {
  * together stay between the clip's height and the crouch's.
  */
 export const rollCrouch = (crouch: number, roll: number | null, full = false): number => crouch * (1 - rampOf(roll, full));
+
+/** This near its end (s) a roll is over in its time: its clip has eased out. */
+export const ROLL_OVER = 0.1;
+/** The fastest the head and the hips come up from a roll cut short (m/s), slower than in the roll itself: 9 cm in a frame of 1/60 s. */
+export const ROLL_UP = 5.4;
+/** A figure further off than this from one frame to the next (m) was put there (the cinema, the metro): it shows its new pose at once. */
+const PUT = 2;
+/** The last frame of a roll under way: seconds in and where the figure was. */
+const lasts = new WeakMap<CharacterRig, { readonly at: number; readonly place: Vector3 }>();
+
+/**
+ * Takes the simulation's roll (seconds in, null: none) onto the rig before the frame is posed, and returns the
+ * crouch to pose it with (`rollCrouch`). One that ends before its time was cut short.
+ */
+export const stepRoll = (rig: CharacterRig, roll: number | null, crouch: number): number => {
+  rig.roll = roll;
+  const { position } = rig.root;
+  const last = lasts.get(rig);
+  if (roll !== null) lasts.set(rig, { at: roll, place: position.clone() });
+  else if (last) {
+    lasts.delete(rig);
+    if (last.at < ROLL_TIME - ROLL_OVER && Vector3.Distance(position, last.place) < PUT) calmOver(rig, ROLL_UP);
+  }
+  return rollCrouch(crouch, roll, rig.full);
+};
 
 /** The roll's frame and weight for the figure this frame (`rig.roll`), or null outside a roll. */
 export const rollFrame = (rig: CharacterRig): { readonly frame: BodyFrame; readonly w: number } | null => {
