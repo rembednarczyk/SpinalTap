@@ -2,9 +2,11 @@ import { prng } from "../city-kit-data";
 import { MeshSink, type Rgba, type Vec } from "../mesh-sink";
 import { BILLBOARD_DEPTH, type Span, spanBillboard } from "./canyon-plan";
 import { type FacadeFrame, type Wall } from "./facade-frame";
-import { curtainStream, planNeonRods, spanNeon } from "./neon-curtain";
+import { curtainStream, planNeonRods, planRodSheets, spanNeon } from "./neon-curtain";
 import { hushed, hushedOnWall } from "./remembrance-clear";
-import { MAP_SIGN_KIND } from "./sign-plan";
+import { MAP_SIGN_KIND, type SignGround } from "./sign-plan";
+import { planStreetBladeLights } from "./street-blades";
+import { designOf } from "./facade2077/assigned";
 import { clearSpotFrom } from "./sign-room";
 import { type Uv, quadUv } from "./sink-ops";
 import { planSuperSigns } from "./superstructure";
@@ -216,13 +218,17 @@ const stackAd = (sink: MeshSink, f: FacadeFrame, rand: () => number): void => {
   quadUv(sink, [p(-1, -1), p(1, -1), p(1, 1), p(-1, 1)], { x: wall.n.x, y: 0, z: wall.n.z }, tint(NEON[Math.floor(rand() * NEON.length)] ?? "#00e5ff", 1), UV, [Math.floor(rand() * 4), MAP_SIGN_KIND.ad]);
 };
 
-/** The sign mesh's share of vertical Lublin for one cell; `facades` with the superstructures of 2077 (ADR-0143, P3b): their ads and the bloom of their light, and the close curtains of the full look (P3b-2) on `curtains` (`curtainSpans`). */
-export const planCanyonSigns = (sink: MeshSink, frames: readonly FacadeFrame[], spans: readonly Span[], lite: boolean, facades = false, curtains = spans): void => {
+/** The clinic's house in the table of the fronts (`assigned.ts`). */
+const CLINIC = "w67499277";
+
+/** The sign mesh's share of vertical Lublin for one cell; `facades` with the superstructures of 2077 (ADR-0143, P3b): their ads and the bloom of their light, and the close curtains of the full look (P3b-2) on `curtains` (`curtainSpans`). `street`: the ground the upright signs of the full look's model street hang over (F3); null: none. */
+export const planCanyonSigns = (sink: MeshSink, frames: readonly FacadeFrame[], spans: readonly Span[], lite: boolean, facades = false, curtains = spans, street: SignGround | null = null): void => {
   for (const f of frames) {
     const own = facades && planSuperSigns(sink, f, lite);
     if ((f.b.clutter ?? 0) <= 0) continue;
     const rand = bannerStream(f);
-    banners(sink, f, rand);
+    // The clinic's banner, a 24H seen through its duct and its cornice, goes where the model street has signs of its own.
+    banners(street && designOf(f)?.id === CLINIC ? new MeshSink() : sink, f, rand);
     if (!own) stackAd(sink, f, rand);
   }
   for (const s of spans) {
@@ -233,5 +239,7 @@ export const planCanyonSigns = (sink: MeshSink, frames: readonly FacadeFrame[], 
     // Mist only down the busy canyons: a quiet lane (the Rynek) keeps its clear air and needs no sign mesh for it.
     if (s.main && s.clutter >= 0.4) mist(sink, s);
   }
-  if (facades) planNeonRods(sink, curtains, lite);
+  if (facades && lite) planRodSheets(sink, curtains);
+  else if (facades) planNeonRods(sink, curtains, lite);
+  if (street) planStreetBladeLights(sink, frames, street);
 };

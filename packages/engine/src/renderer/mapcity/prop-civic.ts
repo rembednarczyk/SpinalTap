@@ -80,6 +80,8 @@ export const kiosk = (): MeshSink => {
 };
 
 const PARASOLS = ["#b8242f", "#1d6f43", "#e9e1cf"];
+/** The cloth on the fence, of the parasol's colour: the cream one in a grey olive, or it is the brightest thing in the street at night (F3). */
+const FENCE_CLOTHS = [PARASOLS[0]!, PARASOLS[1]!, "#4a4538"];
 
 /** A café garden: a low deck, a fence on the street side, two tables and a big parasol lit from below. */
 export const cafeGarden = (shape: number): MeshSink => {
@@ -88,7 +90,8 @@ export const cafeGarden = (shape: number): MeshSink => {
   const fence = paint("#2b2e33");
   sink.box(v3(0, 0.55, 1.45), 4.1, 0.05, 0.05, fence);
   for (let i = 0; i < 6; i++) block(sink, -2.0 + i * 0.8, 0.1, 1.45, 0.04, 0.5, 0.04, fence);
-  sink.box(v3(0, 0.35, 1.47), 3.9, 0.35, 0.02, paint(PARASOLS[shape] ?? PARASOLS[0]!));
+  // Down to the deck: over a gap of 5 cm the deck's lit edge drew teeth along its foot.
+  sink.box(v3(0, 0.32, 1.47), 3.9, 0.41, 0.02, paint(FENCE_CLOTHS[shape] ?? FENCE_CLOTHS[0]!));
   for (const x of [-1.0, 1.0]) {
     sink.prism(v3(x, 0.1, -0.2), 0.04, 0.65, 5, fence);
     sink.prism(v3(x, 0.75, -0.2), 0.36, 0.04, 8, paint("#d8d4ca"));

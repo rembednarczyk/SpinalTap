@@ -3,7 +3,6 @@ import { setTurn } from "../arm-clear";
 import type { ArmSpot } from "../body-room";
 import type { CharacterRig } from "../character-rig";
 import { HAND_THICK, handSpots } from "../hand-spots";
-import { bodyOnGround } from "./full-body";
 import { rotationOf } from "./pose-lay";
 
 /*
@@ -64,8 +63,6 @@ export interface Leaning {
   /** Where the wrist is on the ground and how the hand is turned lying flat there; it stays so once the hand is all down (`lies`). */
   readonly at: Vector3;
   readonly flat: Quaternion;
-  /** `at` as it is drawn (`drawnOnGround`). */
-  readonly drawn: Vector3;
   lies: boolean;
   /** Has had all the weight alone since it came to lie: only then does less of it mean it goes. */
   bore: boolean;
@@ -81,38 +78,6 @@ export interface Leaning {
   round: number | null;
   wound: number | null;
 }
-
-/** A free arm is no nearer than these to the lines of a thigh and a shin it rests on and of the belly over the hips, which goes so far up (m): the two are so thick there, trousers and sleeve. */
-const [REST, SHIN, BELLY, WAIST] = [0.13, 0.12, 0.17, 0.22];
-/** How often the push is gone over, and how far the palm's end is from the wrist (m). */
-const [GOES, PALM] = [5, 0.09];
-/** Takes a free forearm that lies in a thigh off it, the arm turning about its shoulder: sitting up, the clip leans it on a thinner leg. */
-export const offThigh = (rig: CharacterRig, { side, chest, upperTurn, foreTurn, shoulder, elbow, wrist }: Hand, { hips, hip, knee }: Seat, ankle: Vector3, up: Vector3, shows: number): void => {
-  const lines = [[hip, knee.subtract(hip), REST], [knee, ankle.subtract(knee), SHIN], [hips, up.scale(WAIST), BELLY]] as const;
-  const palm = by(DOWN, foreTurn.multiply(rotationOf(side === 0 ? rig.wristL : rig.wristR))).scaleInPlace(PALM);
-  const spots = [elbow, Vector3.Center(elbow, wrist), wrist, wrist.add(palm)].map((p) => p.clone());
-  const turned = new Quaternion();
-  for (let i = 0; i < GOES; i++) {
-    let deep = 1e-3;
-    let push: Quaternion | null = null;
-    for (const [from, along, thick] of lines) for (const p of spots) {
-      const t = Math.min(1, Math.max(0, Vector3.Dot(p.subtract(from), along) / along.lengthSquared()));
-      const off = p.subtract(from.add(along.scale(t)));
-      const far = off.length();
-      const lacks = thick - far;
-      if (lacks <= deep || far < 1e-3) continue;
-      const arm = p.subtract(shoulder);
-      deep = lacks;
-      push = between(arm, arm.add(off.scale(lacks / far)));
-    }
-    if (!push) break;
-    push.multiplyToRef(turned, turned);
-    for (const p of spots) p.subtractInPlace(shoulder).applyRotationQuaternionInPlace(push).addInPlace(shoulder);
-  }
-  if (Math.abs(turned.w) > 1 - 1e-9) return;
-  const to = Quaternion.Slerp(Quaternion.Identity(), turned, shows).multiply(upperTurn);
-  setTurn(side === 0 ? rig.armL : rig.armR, Quaternion.Inverse(chest).multiply(to));
-};
 
 /** What the elbow of a hand on the ground keeps off: the middle of the pelvis and the hip and the knee of its side. */
 interface Seat {
@@ -150,21 +115,7 @@ const elbowFor = (shoulder: Vector3, wrist: Vector3, now: Vector3, upper: number
   return { best, at };
 };
 
-/** The elbow of a hand on its way down stays so high (m), and how often the way round for it is halved: a broad man's forearm went 6 cm into the ground as he propped himself up. */
-const [GROUND, HALVES] = [0.05, 8];
-/** So far round that the elbow of a hand on its way down is not in the ground, from `round` on towards the best way. */
-const offGround = ({ best, at }: ReturnType<typeof elbowFor>, round: number): number => {
-  if (at(round).y >= GROUND) return round;
-  let [low, high] = [round, best];
-  for (let i = 0; i < HALVES; i++) {
-    const middle = (low + high) / 2;
-    if (at(middle).y < GROUND) low = middle;
-    else high = middle;
-  }
-  return high;
-};
-
-/** An arm as its clip has it, over the ground (`bodyOnGround`). */
+/** An arm as its clip has it, in the root's frame. */
 export interface Hand {
   readonly side: 0 | 1;
   readonly chest: Quaternion;
@@ -178,12 +129,12 @@ export interface Hand {
 export const handAt = (rig: CharacterRig, side: 0 | 1, shoulderIn: Vector3): Hand => {
   const { reach } = rig;
   const [arm, fore, hand] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
-  const { turn: body, at } = bodyOnGround(rig);
+  const body = rotationOf(rig.body);
   const chest = rig.chest ? body.multiply(rotationOf(rig.chest)) : body;
   const upperTurn = chest.multiply(rotationOf(arm));
   const foreTurn = upperTurn.multiply(rotationOf(fore));
   const handTurn = foreTurn.multiply(rotationOf(hand));
-  const shoulder = by(shoulderIn, body).addInPlace(at);
+  const shoulder = by(shoulderIn, body).addInPlace(rig.body.position);
   const elbow = shoulder.add(by(new Vector3(0, -reach!.upper, 0), upperTurn));
   const wrist = elbow.add(by(new Vector3(0, -reach!.fore, 0), foreTurn));
   return { side, chest, upperTurn, foreTurn, handTurn, shoulder, elbow, wrist };
@@ -280,7 +231,7 @@ export const layHand = (rig: CharacterRig, hold: Hand, on: Leaning, seat: Seat, 
   on.lies ||= on.k >= 1;
   // It slides there as the arm draws it, and does not go back.
   if (on.lies && w >= 1 && on.step === null) on.at.copyFrom(to);
-  const bent = bends.at(rig.fullClears ? offGround(bends, on.round * w) : on.round * w);
+  const bent = bends.at(on.round * w);
   const upperTo = between(elbow.subtract(shoulder), bent.subtract(shoulder)).multiply(upperTurn);
   const carried = between(wrist.subtract(elbow), to.subtract(bent)).multiply(foreTurn);
   const winds = windOf(Quaternion.Inverse(carried).multiply(turn)) - windOf(rotationOf(hand));

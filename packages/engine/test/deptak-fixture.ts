@@ -63,7 +63,7 @@ export const deptakThings = (frames: readonly FacadeFrame[]): { readonly things:
   const boards = new MeshSink();
   planNearCanyon(boards, spans, false, g);
   const lines = new MeshSink();
-  planNeonLines(lines, curtains, false);
+  planNeonLines(lines, curtains);
   const [trees, props] = [new MeshSink(), new MeshSink()];
   for (const { view, at } of WORLD_SCENERY) {
     if (view.kind !== "street-props") continue;

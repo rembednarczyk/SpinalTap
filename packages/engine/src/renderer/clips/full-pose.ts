@@ -26,8 +26,6 @@ export interface FullShown {
   readonly holds: [number, number];
   /** Per side, how far its fingers are spread (0..1): a hand that is leant on. */
   readonly spread: [number, number];
-  /** How far an elbow its file has bent hangs straight (0..1, `HumanoidRetarget.straighten`): in a roll and with a hand down. */
-  straight: number;
 }
 const shown = new WeakMap<CharacterRig, FullShown>();
 /** What of its clip's bones the figure shows this frame; undefined for one that never had any. */
@@ -50,12 +48,9 @@ export const dipFull = (rig: CharacterRig, by: number): void => {
 
 const stateOf = (rig: CharacterRig): FullShown => {
   let s = shown.get(rig);
-  if (!s) shown.set(rig, (s = { turns: EXTRA.map(() => new Quaternion()), w: EXTRA.map(() => 0), low: [0, 0], rise: 0, dips: 0, holds: [0, 0], spread: [0, 0], straight: 0 }));
+  if (!s) shown.set(rig, (s = { turns: EXTRA.map(() => new Quaternion()), w: EXTRA.map(() => 0), low: [0, 0], rise: 0, dips: 0, holds: [0, 0], spread: [0, 0] }));
   return s;
 };
-
-/** Nothing of it is laid any more, nor asked for. */
-export const dropShown = (rig: CharacterRig): void => void shown.delete(rig);
 
 /** Whether a clip has the figure's back and shoulders this frame. */
 export const backShown = (rig: CharacterRig): boolean => (shown.get(rig)?.w[1] ?? 0) > 1e-4;
@@ -79,13 +74,7 @@ const lay = (s: FullShown, i: number, q: Quaternion | null, w: number, share: nu
 };
 
 /** The bones of a frame for a figure that shows them; null: it goes as before. */
-export const fullOf = (rig: CharacterRig, f: { readonly full?: FullAt | undefined }): FullTurns | null => (rig.full && f.full && rig.fullShare !== 0 ? shareOf(rig, fullTurns(f.full)) : null);
-
-/** As much of the bones as the figure shows (`full-reach.ts`). */
-export const shareOf = <T extends FullTurns>(rig: CharacterRig, f: T | null): T | null => {
-  const k = rig.fullShare ?? 1;
-  return f && k < 1 ? { ...f, share: f.share * k, holds: [f.holds[0] * k, f.holds[1] * k] } : f;
-};
+export const fullOf = (rig: CharacterRig, f: { readonly full?: FullAt | undefined }): FullTurns | null => (rig.full && f.full ? fullTurns(f.full) : null);
 
 /** The back of a frame, `turnAt` from the chest's frame to the body's for the bone `share` of the way up (none: the body is the chest, as `layPose` lays it). */
 export const layBack = (rig: CharacterRig, f: FullTurns | null, w: number, turnAt?: (bone: number, q: Quaternion) => Quaternion): void => {
@@ -101,13 +90,6 @@ export const layClavicle = (rig: CharacterRig, side: 0 | 1, f: FullTurns | null,
   const q = f && f.turns[side ? BONE.clavicleR : BONE.clavicleL]!;
   lay(s, CLAVICLE + side, q && (chest ? chest.multiply(q) : q), w, f?.share ?? 0);
   s.holds[side] = s.holds[side] * (1 - w) + w * (f?.holds[side] ?? 0);
-};
-
-/** How much of each bone of the back and the shoulders shows, and those again `share` of the way: a death lets go of them with the pose it died in. */
-export const backOf = (rig: CharacterRig): readonly number[] => shown.get(rig)?.w.slice(0, FOOT) ?? [];
-export const keepBack = (rig: CharacterRig, was: readonly number[], share: number): void => {
-  const s = shown.get(rig);
-  if (s) was.forEach((w, i) => (s.w[i] = w * share));
 };
 
 /** Another pose has the whole body, `w` of the way (a car's seat, the ragdoll). */
