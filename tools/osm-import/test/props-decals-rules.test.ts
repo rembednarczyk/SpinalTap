@@ -3,11 +3,12 @@ import { DRAIN_GRATE, GRAFFITI_TABLE, HOUSE_PLATE, STICKER_HOSTS, grateLayout, g
 import { doorVariant } from "../../../packages/core/src/world/doors.ts";
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
 import type { StreetPropItem } from "../../../packages/core/src/world/city-geo.ts";
-import { BAND_ROOM, DOOR_FRAME, type DecalContext, doorsOn, type DecalWall, END_ROOM, MURAL_LIFT, PLATE_LIFT, STREET_LIFT, addDecals } from "../src/props-decals.ts";
+import { BAND_ROOM, DOOR_FRAME, type DecalContext, doorsOn, type DecalWall, END_ROOM, MURAL_LIFT, PLATE_LIFT, STREET_LIFT, TRIM_ROOM, addDecals } from "../src/props-decals.ts";
 import { GRATE_PLANE, GRATE_SPACING, KERB_GAP, STICKER_GAP, grateCorners } from "../src/props-decals-street.ts";
 import { Site } from "../src/props-site.ts";
 import { LISTED_BUILDINGS } from "../src/listed-buildings.ts";
 import type { Tags } from "../src/osm.ts";
+import { loadRegister } from "../src/register.ts";
 
 /**
  * The rules of the decals (ADR-0058 stage 6) on a map of their own: a street along z = 30 with its
@@ -142,6 +143,31 @@ describe("graffiti (ADR-0058 stage 6)", () => {
     const painted = decals(walls).of("graffiti").map((i) => Math.floor(i.x / 10));
     expect(painted.length).toBeGreaterThan(0);
     expect(painted.filter((k) => k === first || k === second)).toHaveLength(0);
+  });
+
+  it("spares every house of the register of monuments, the doubtful ones too (ADR-0143 P3i)", () => {
+    const { houses, doubtful } = loadRegister();
+    for (const list of [houses, doubtful]) {
+      const own = list.map((h) => h.id).find((id) => !LISTED_BUILDINGS.has(id))!;
+      expect(own).toBeDefined();
+      expect(decals(row({ osm: own })).of("graffiti"), own).toHaveLength(0);
+      expect(decals(row({ osm: `${own}/1` })).of("graffiti"), own).toHaveLength(0);
+    }
+  });
+
+  it("keeps off what is bolted on the wall, the venues' fronts and the bands that stick out of it (ADR-0143 P3i)", () => {
+    const span = { u0: 0, u1: 10, bottom: 0, top: 9 };
+    expect(decals(row()).of("graffiti").length).toBeGreaterThan(0);
+    expect(decals(row({ fixtures: [span] })).of("graffiti").filter((i) => GRAFFITI_TABLE[graffitiLayout(i.variant!).design]!.kind !== "roller")).toHaveLength(0);
+    expect(decals(row({ fronts: [span] })).of("graffiti")).toHaveLength(0);
+    // Under a cornice: every piece ends 0.2 m below it at least.
+    const low = decals(row({ trims: [{ bottom: 2.3, top: 2.6 }] })).of("graffiti");
+    expect(low.length).toBeGreaterThan(0);
+    for (const i of low) {
+      const g = graffitiLayout(i.variant!);
+      const [bottom, top] = [i.y + g.lift, i.y + g.lift + g.height];
+      expect(top <= 2.3 - TRIM_ROOM + 0.11 || bottom >= 2.6 + TRIM_ROOM - 0.11, `${bottom}..${top}`).toBe(true);
+    }
   });
 
   it("spares landmarks, buildings of historic, sacred or civic use and those the map tags historic or heritage", () => {

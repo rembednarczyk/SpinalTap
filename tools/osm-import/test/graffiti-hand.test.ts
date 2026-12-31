@@ -202,7 +202,7 @@ describe("how old and how bright", () => {
     for (let i = 1; i < glows.length; i++) expect(glows[i]!.x - glows[i - 1]!.x).toBeGreaterThan(GLOW_APART);
     const turned = street("pyk", 300);
     expect(new Set(turned.map((p) => p.hue))).toEqual(new Set([0, 1, 2, 3, 4, 5, 6, 7]));
-    expect(turned.filter((p) => p.hue === 0).length).toBe(0);
+    expect(turned.filter((p) => p.hue === 0).length).toBe(85);
     expect(new Set(street("remur", 40).map((p) => p.hue))).toEqual(new Set([0]));
     expect(new Set(street("pyk", 40, { fresh: true }).map((p) => p.hue))).toEqual(new Set([0]));
   });

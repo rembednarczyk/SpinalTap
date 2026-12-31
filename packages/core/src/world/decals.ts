@@ -33,8 +33,8 @@ export interface GraffitiDesign {
 /** The designs in the order of their number in a graffiti's variant. `tools/graffiti/graffiti.py` writes the rows; do not edit them. */
 export const GRAFFITI_TABLE: readonly GraffitiDesign[] = [
   { name: "remur", kind: "piece", aspect: 3.0588, from: 4.6, to: 6.2, light: 0.33 },
-  { name: "nana", kind: "piece", aspect: 2.2857, from: 3.6, to: 6.0, light: 0.43 },
-  { name: "akira", kind: "piece", aspect: 2.188, from: 3.8, to: 5.8, light: 0.44 },
+  { name: "nana", kind: "piece", aspect: 2.3704, from: 3.8, to: 6.0, light: 0.43 },
+  { name: "akira", kind: "piece", aspect: 2.2391, from: 3.8, to: 5.8, light: 0.44 },
   { name: "mzyk", kind: "piece", aspect: 1.7013, from: 3.6, to: 5.0, light: 0.32 },
   { name: "kabel", kind: "piece", aspect: 2.9202, from: 4.4, to: 6.0, light: 0.36 },
   { name: "zgrzyt", kind: "wild", aspect: 2.2857, from: 4.8, to: 6.6, light: 0.42 },

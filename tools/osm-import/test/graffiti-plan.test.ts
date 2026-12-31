@@ -54,14 +54,15 @@ describe("the plan of the city's graffiti", () => {
   it("is the same for the same map, piece by piece", () => {
     expect(city()).toEqual(plan);
     const sum = plan.reduce((h, p) => (Math.imul(h, 31) + Math.round(p.u * 100) + p.design * 1009 + Math.round(p.bottom * 100) * 7 + p.age! * 3 + p.hue! * 5 + p.layer! * 11 + Math.round(p.width * 10) * 13) | 0, 7);
-    expect([plan.length, sum]).toEqual([0, 0]);
+    expect([plan.length, sum]).toEqual([149, -1577908469]);
   });
 
   it("paints a name where at most a twentieth of it is behind poles and trees, a mural a tenth", () => {
     const first = (hidden: number): string[] => city(() => ({ hidden: () => hidden })).map(nameOf).slice(0, 7);
     expect(plan.map(nameOf).slice(0, 7)).toEqual(["karp", "zuraw", "zuraw", "karp", "akira", "remur", "nana"]);
-    expect(first(0.05).slice(-3)).toEqual(["akira", "remur", "nana"]);
-    expect(first(0.051).slice(-3)).not.toEqual(["akira", "remur", "nana"]);
+    // The carp by the way stands clear of every pole, so it is not among these.
+    expect(first(0.05).slice(3, 6)).toEqual(["akira", "remur", "nana"]);
+    expect(first(0.051).slice(3, 6)).not.toEqual(["akira", "remur", "nana"]);
     expect([first(0.1), first(0.101)].map((names) => names.filter((n) => n === "zuraw").length)).toEqual([2, 0]);
   });
 
