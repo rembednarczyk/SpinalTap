@@ -20,7 +20,7 @@ index 42a135ac6..5c1a35f0e 100644
 +  [-1,9,-3,-6,13,1,-10,9,8,-16,6,0,-16,9,-9,4,10,-20,20,9,-9,-5,9,-23,-12,4,21,21,3,16,10,2,26,10,8,-28,-10,7,29,22,2,24,13,1,32,-26,5,-23,26,4,26,-23,3,30,-37,1,-11,38,2,-7,-2,4,-41,12,3,40,-28,2,-33,-14,2,43,6,2,-47,-3,1,49,-24,2,-47,-35,1,-45],
  ];
 diff --git a/packages/engine/src/renderer/mapcity/plants-grown.ts b/packages/engine/src/renderer/mapcity/plants-grown.ts
-index d43cc51d9..2e8812c28 100644
+index d43cc51d9..b8a687254 100644
 --- a/packages/engine/src/renderer/mapcity/plants-grown.ts
 +++ b/packages/engine/src/renderer/mapcity/plants-grown.ts
 @@ -2,6 +2,7 @@ import { type BarrierLayout, BARRIER_THICKNESS, TREE_CROWN } from "@seki/core";
@@ -57,7 +57,7 @@ index d43cc51d9..2e8812c28 100644
 -const HEDGE_LEAF = 0.1;
 -const END_LEAVES = 40;
 +const HEDGE_LEAVES = 3;
-+const HEDGE_LEAF = 0.12;
++const HEDGE_LEAF = 0.115;
 +const END_LEAVES = 20;
  
  /** A hedge: a dark core and clipped leaves over its sides and top, its foot on the ground's rise. */
@@ -167,7 +167,7 @@ index 47a051a1d..c024ff32c 100644
    });
  };
 diff --git a/packages/engine/src/renderer/mapcity/tree-plan.ts b/packages/engine/src/renderer/mapcity/tree-plan.ts
-index ccb177260..86c3ea911 100644
+index ccb177260..2d9440346 100644
 --- a/packages/engine/src/renderer/mapcity/tree-plan.ts
 +++ b/packages/engine/src/renderer/mapcity/tree-plan.ts
 @@ -1,6 +1,7 @@
@@ -209,13 +209,13 @@ index ccb177260..86c3ea911 100644
  export const FULL_LEAVES: LeafDensity = { perCluster: PER_CLUSTER, leaf: LEAF };
 -/** The full look's own trees by the clinic (`LEAFY_STYLE`): a quarter more leaves, a third longer, for against the lit fronts one saw through the crown. */
 -export const THICK_LEAVES: LeafDensity = { perCluster: Math.round(PER_CLUSTER * 1.25), leaf: LEAF * 1.35, lit: true };
-+/** The full look's own trees by the clinic (`LEAFY_STYLE`), a third longer: against the lit fronts one saw through the crown. Drawn in the species' outline (`shaped`), twice a card's triangles, so half as many. */
-+export const THICK_LEAVES: LeafDensity = { perCluster: 22, leaf: LEAF * 1.35, lit: true };
++/** The full look's own trees by the clinic (`LEAFY_STYLE`), half again as long: against the lit fronts one saw through the crown. Drawn in the species' outline (`shaped`), twice a card's triangles, so half as many. */
++export const THICK_LEAVES: LeafDensity = { perCluster: 22, leaf: LEAF * 1.48, lit: true };
 +/** The generator's trees close by, in the species' outline too: a leaf covers more than a card did, so half of them fill the crown as before. */
 +export const GROWN_LEAVES: LeafDensity = { perCluster: PER_CLUSTER / 2, leaf: LEAF * 1.15, lit: true };
  /** The same trees on a phone: not half the leaves, half again as long. At twice the length the crown's top was loose scraps. */
 -export const PHONE_LEAVES: LeafDensity = { perCluster: 17, leaf: LEAF * 1.5, lit: true };
-+export const PHONE_LEAVES: LeafDensity = { perCluster: 9, leaf: LEAF * 1.5, lit: true };
++export const PHONE_LEAVES: LeafDensity = { perCluster: 8, leaf: LEAF * 1.65, lit: true };
 +/** Leaves of a density in the outline of a species (`TREE_KIND`). */
 +export const shaped = (density: LeafDensity, species: number): LeafDensity => ({ ...density, form: TREE_LEAVES[species]! });
  /** A quarter of the leaves, twice the size: some 30% of a leafy tree's triangles. */
@@ -231,7 +231,7 @@ index ccb177260..86c3ea911 100644
    });
  };
 diff --git a/packages/engine/test/clinic-trees.test.ts b/packages/engine/test/clinic-trees.test.ts
-index 3f6771cff..0e6e19598 100644
+index 3f6771cff..e03a155fa 100644
 --- a/packages/engine/test/clinic-trees.test.ts
 +++ b/packages/engine/test/clinic-trees.test.ts
 @@ -25,16 +25,16 @@ const PLACES = [[316, -79.9], [300.3, -76.3], [288, -73.5]] as const;
@@ -255,12 +255,36 @@ index 3f6771cff..0e6e19598 100644
    }
    return long.reduce((p, q) => p + q, 0) / long.length;
  };
-@@ -109,7 +109,7 @@ describe("the trees before the clinic", () => {
+@@ -86,7 +86,10 @@ describe("the trees before the clinic", () => {
+     const plain = drawn({});
+     expect(drawn({ dusk: true })).toBe(plain);
+     expect(drawn({ neons: true })).toBe(plain);
+-    expect(drawn({ dusk: true, neons: true })).toBeGreaterThan(2 * plain);
++    // The phone's own leafy tree in the smooth one's place, and nothing else.
++    const [leafy, smooth] = [2, 1].map((style) => nearModel("tree", style * TREE_SPECIES, "low").vertexCount) as [number, number];
++    expect(leafy).toBeGreaterThan(2 * smooth);
++    expect(drawn({ dusk: true, neons: true }) - plain).toBe(leafy - smooth);
+   });
+ 
+   it("have more and longer leaves than the town's on a computer, and half their triangles on a phone, which draws no other tree in leaves", () => {
+@@ -99,7 +102,6 @@ describe("the trees before the clinic", () => {
+       expect(triangles(low), `${s}`).toBeLessThan(5000);
+       expect(cardLength(high) / FULL_LEAVES.leaf / 1.6, `${s}`).toBeGreaterThan(1.1);
+       expect(cardLength(high) / FULL_LEAVES.leaf / 1.6, `${s}`).toBeLessThan(1.6);
+-      expect(cardLength(low) / cardLength(high), `${s}`).toBeCloseTo(1.5 / 1.35, 1);
+       // Half a metre from tip to tip.
+       expect(cardLength(high), `${s}`).toBeGreaterThan(0.42);
+       expect(cardLength(high), `${s}`).toBeLessThan(0.56);
+@@ -109,7 +111,11 @@ describe("the trees before the clinic", () => {
        expect(midTree(shape)).toBe(midTree(shape));
        expect(triangles(nearModel("tree", s, "low"))).toBeLessThan(triangles(low) / 4);
      }
 -    expect([THICK_LEAVES.perCluster, PHONE_LEAVES.perCluster]).toEqual([43, 17]);
-+    expect([THICK_LEAVES.perCluster, PHONE_LEAVES.perCluster]).toEqual([22, 9]);
++    // Longer on the phone. Over all the species: a clump of eight leaves alone strays from its mean length by some 6 %.
++    const mean = (q: "high" | "low"): number => Array.from({ length: TREE_SPECIES }, (_, s) => cardLength(nearModel("tree", s + LEAFY_STYLE * TREE_SPECIES, q))).reduce((a, b) => a + b, 0) / TREE_SPECIES;
++    expect(mean("low") / mean("high")).toBeCloseTo(PHONE_LEAVES.leaf / THICK_LEAVES.leaf, 1);
++    expect(PHONE_LEAVES.leaf / THICK_LEAVES.leaf).toBeCloseTo(1.5 / 1.35, 1);
++    expect([THICK_LEAVES.perCluster, PHONE_LEAVES.perCluster]).toEqual([22, 8]);
    });
  
    it("hold the light in their leaves near and far, no other tree's do", () => {

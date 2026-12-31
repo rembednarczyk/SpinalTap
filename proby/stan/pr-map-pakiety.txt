@@ -1,1 +1,3 @@
 2238|/home/user/SpinalTap/.claude/worktrees/drzewa
+2239|/home/user/SpinalTap/.claude/worktrees/dostawy
+2240|/home/user/SpinalTap/.claude/worktrees/oslona-ruch

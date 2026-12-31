@@ -1,5 +1,5 @@
 - fix/dostawy-piesi: f820d77be7ca5af995a062b911af1bdb9c3c0c09, worktree dostawy, odtworzenie: git fetch <plik> fix/dostawy-piesi:fix/dostawy-piesi
 - feat/adr0143-drzewa: 572cd4148f1bce544e967888d03cb4ef4d794d77, worktree drzewa, odtworzenie: git fetch <plik> feat/adr0143-drzewa:feat/adr0143-drzewa
-- feat/adr0143-graffiti-od-nowa: ecd5c5c1f0261e085c2289fcee2e36c1b4ddfa1b, worktree graffiti, odtworzenie: git fetch <plik> feat/adr0143-graffiti-od-nowa:feat/adr0143-graffiti-od-nowa
-- fix/oslona-przewrot: b0ef976444904781a03f7f4f64e509d039f566b2, worktree oslona-ruch, odtworzenie: git fetch <plik> fix/oslona-przewrot:fix/oslona-przewrot
+- feat/adr0143-graffiti-od-nowa: 70af6bc9abecdad1c31fc7a3cba6420de4c05f17, worktree graffiti, odtworzenie: git fetch <plik> feat/adr0143-graffiti-od-nowa:feat/adr0143-graffiti-od-nowa
+- fix/oslona-przewrot: 369e5cf3e26f2fbbb7791f7c7aa8d6e59ab21c82, worktree oslona-ruch, odtworzenie: git fetch <plik> fix/oslona-przewrot:fix/oslona-przewrot
 - feat/adr0132-e8s-seki: 848142278dfe0dea09f796dbba436d1c68b21a6e, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
