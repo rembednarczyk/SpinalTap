@@ -6051,13 +6051,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-2203 Radiowóz nie dojeżdża na wezwanie na Słowikowskiego (trasa 82, S 20)
-- Ważność: S3 · Zasięg: 3 z 3 ziaren w 55 s, wóz stoi 14-17 s
-- Opis: Tak samo na main przed #2175. Znalezione w kontroli #2175.
-- Status: częściowo (29.12, #2181): osobówkę na końcu pasa wóz mija; szersze auto (połowa szerokości od 0,975 m) nadal go blokuje, także przy powrocie (896;625); wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
-- 29.12: z 8 wezwań na Słowikowskiego dojeżdża 6 (przedtem 2), w 2 wóz ociera czekające auto 0,5-0,9 kJ: pochyła jezdnia znosi go ok. 0,25 m, a goBy czyta linię, nie wóz. Próba pełzania 1 m/s przy 0,12 m dała 2 zderzenia w 117 ustawieniach i została wycofana. Przy okazji w docs/mutacje/radiowoz-reszta.json opis „równoważna” przy besideSpeed poprawić na „prawie równoważna”.
-
 ### G-2205 Długość upadku stojącego po strzale z tyłu skacze o 0,8 s przy milimetrach różnicy
 - Ważność: S4 · Zasięg: stojąca Mei i postacie podobnego wzrostu
 - Opis: Próg downTo w death-clips.ts: przy różnicy wysokości bioder rzędu milimetrów upadek trwa 0,4 albo 1,2 s. Tak samo przed #2172. Znalezione w kontroli #2172.
@@ -6171,30 +6164,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Zauważone przy #2173; nowy szyld „fala” i karpie są tylko pod look=full. Zniknie, gdy nowy wygląd stanie się domyślny.
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
-
-### G-2232 Radiowóz mijający stojące auto nie liczy odsunięcia przy autach z naprzeciwka
-- Ważność: S4 · Zasięg: police-beside.ts goBy, sąsiedni pas bliżej niż 2,7 m od osi
-- Opis: Kontrola #2181: goBy odsuwa wóz do 0,3 m w bok, a gapRound czyta auta z naprzeciwka bez tego odsunięcia. Sonda na Grafa: pas z naprzeciwka 2,45 m od osi daje uderzenie 19,8 kJ, 2,7 m luz 0,16 m. Pasy leżą zwykle od 2,6 m. Bez testu: warunek o === over w goBy i besideSpeed bez mijanego auta.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
-### G-2233 Kapucyńska S 20: zawracający radiowóz zahacza słupek, gdy Seki stoi przy punkcie
-- Ważność: S4 · Zasięg: słupek (161;-194), Seki 1,6-2,4 m od punktu, kąty 200-232 stopni
-- Opis: Kontrola #2181: 10 z 27 ustawień, 1,9-2,1 kJ. Przed #2181 wóz pchał tam Seki albo nie dojeżdżał.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
-### G-2234 Radiowóz objeżdża Seki u zbiegu Słowikowskiego i Szkolnej i wjeżdża w bryłę
-- Ważność: S3 · Zasięg: (996;591), Seki przy zawracającym wozie
-- Opis: Kontrola #2181: 2 z 32 ustawień, 47,8 i 50,6 kJ (przed zmianą 9 z 32, 51-59 kJ); nie dojeżdża 5 z 32 (przed 13).
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
-### G-2235 Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
-- Ważność: S3 · Zasięg: Seki 1,5-2 m od punktu; dojazd na Karłowicza (-304;-226), Plac Zamkowy (678;160)
-- Opis: Kontrola 2 #2181: pchnięcie ponad 0,3 m w 55 z 104 ustawień (przed zmianą 49), potem uderzenie do 29,9 kJ (przed 41,6). Na Karłowicza pcha stojącą do 2,3 m w 5 z 12 (przed 7 z 12). Bez obrażeń Seki.
-- Status: częściowo (#2209: pchnięcia ponad 0,3 m 55 → 21 ze 104 ustawień; w 22 sonda stawia Seki w bryle wozu); wcześniej: w PR #2209; wcześniej: w naprawie; wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
 
 ### G-2239 Duszenie: ciało 5-6 cm nad ziemią, przy upadku na twarz dłoń 20-33 cm w ziemi
 - Ważność: S4 · Zasięg: chwyt i duszenie z tyłu
@@ -6328,12 +6297,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: Karłowicza (-304;-226) ziarno 57, (996;591) ziarno 908 kąt 290
 - Opis: Kontrola #2209: przy 1-2 m/s, do 0,6 kJ, potem wóz jedzie dalej; zderzenia z ruchem 2 → 5 z 36 ustawień.
 - Status: częściowo (31.12, #2230: Karłowicza ziarno 57 zostało 0,26 kJ; powrót przy (896; 625) ok. 0,5 kJ, wada terenu); wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
-
-### G-2272 Cofanie radiowozu nie ma łącznej granicy i nie czyta mapy za wozem
-- Ważność: S4 · Zasięg: world/police-turn.ts backUp, blockedBehind; police-stages.ts warunki hunt
-- Opis: Kontrola #2209: gdy ktoś co pół sekundy staje na nowo 1 m przed maską, wóz cofa odcinkami do 29,5 m i dotyka ścian i aut (do 2 kJ). Wyszło tylko przy przestawianiu postaci. Warunki hunt przy backUp i sweepClear nie mają testu.
-- Status: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-2273 Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
