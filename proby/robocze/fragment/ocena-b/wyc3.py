@@ -1,0 +1,6 @@
+exec(open('/tmp/claude-0/s/999399459739/scratchpad/fragment/ocena-b/wyc.py').read().split("row([(V+'zdobienia',(560,420")[0])
+row([(G+'ruch-ulica-0',(430,420,760,560)),(G+'ruch-ulica-1',(430,420,760,560)),(G+'ruch-ulica-2',(430,420,760,560))],'x1.png',220)
+row([(G+'ruch-ulica-0',(230,200,440,480)),(G+'ruch-ulica-1',(230,200,440,480)),(G+'ruch-ulica-2',(230,200,440,480))],'x2.png',700)
+row([(G+'mega',(1080,370,1280,720)),(G+'mega',(560,360,870,480)),(G+'mega',(440,600,800,720))],'x3.png',420)
+row([(G+'koi',(0,560,700,720)),(G+'ulica-wsch',(330,560,880,720))],'x4.png',300)
+row([(V+'prog',(0,0,340,200)),(G+'prog',(840,0,1280,270)),(V+'prog',(840,0,1280,270))],'x5.png',420)

@@ -1,24 +1,33 @@
-from PIL import Image
-import numpy as np
-O='/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/'
-def L(p,b):
-    a=np.asarray(Image.open(p).convert('RGB').crop(b),float)/255; l=a@[.2126,.7152,.0722]
-    return round(l.mean(),3),round(np.percentile(l,95),3),a.mean((0,1)).round(2)
-for n,b in dict(okno1=(5,235,335,440),okno2=(380,235,655,440),okno3=(862,235,1113,440)).items():
-    for p in ['przed/a10-22','po/a10-22','po/a10-13','low/a10-22']: print(n,p,L(p+'.png',b))
-for n,b in dict(w1=(35,325,128,503),w2=(193,325,290,503),w4=(1047,320,1165,505)).items(): print('wzor',n,L('wzor/okna.png',b))
-for n,b in dict(srodek=(365,420,480,570),prawe=(870,420,1120,550)).items():
-    for p in ['przed/bruk-22','po/bruk-22','low-przed/bruk-22','low/bruk-22']: print('bruk',n,p,L(p+'.png',b))
-print('wzor bruk',L('wzor/okna.png',(870,600,990,690)),L('wzor/okna.png',(1055,600,1180,690)))
-print('sciana B/A nad oknami',L('przed/a10-22.png',(200,130,480,200)),L('po/a10-22.png',(200,130,480,200)))
-ims=[('przed/k40-22',),('po/k40-karp-22',),('fala/k40-karp-22',),('po/k40-karp-13',)]
-W=Image.new('RGB',(1600,1000))
-for i,(p,) in enumerate(ims): W.paste(Image.open(p+'.png').convert('RGB').crop((560,400,760,525)).resize((800,500),3),((i%2)*800,(i//2)*500))
-W.save(O+'k40.png')
-W=Image.new('RGB',(1560,1200))
-W.paste(Image.open('po/s10-22.png').convert('RGB').crop((320,290,970,440)).resize((1560,360),3),(0,0))
-W.paste(Image.open('fala/s10-22.png').convert('RGB').crop((320,280,970,430)).resize((1560,360),3),(0,370))
-W.paste(Image.open('po/s10-13.png').convert('RGB').crop((320,290,970,440)).resize((1560,360),3),(0,740))
-W.save(O+'szyld.png')
-W=Image.new('RGB',(1280,1450))
-W.paste(Image.open('low-przed/a10-22.png').convert('RGB'),(0,0));W.paste(Image.open('low-przed/bruk-22.png').convert('RGB'),(0,725));W.save(O+'lowp.png')
+from k import *
+import numpy as np, colorsys
+def a(i):return np.asarray(i).astype(float)
+def L(x):return x@np.array([.2126,.7152,.0722])/255
+def st(nm,i,r=None):
+    x=a(i.crop(r) if r else i).reshape(-1,3);l=L(x);m=np.median(x,0).astype(int)
+    print('%-34s med %.2f p90 %.2f sr %.2f <.05 %4.1f%% <.08 %4.1f%% <.12 %4.1f%% #%02x%02x%02x'%(nm,np.median(l),np.percentile(l,90),l.mean(),*(100*(l<t).mean() for t in(.05,.08,.12)),*m))
+for n in ['zdobienia','prog','mega','dachy']:
+    st('wizja '+n,v(n));st('gra '+n,g(n))
+for n in ['klinika','koi','ulica-wsch','ulica-zach','farba-prog','tel-prog','tel-mega','tel-zdobienia','dzien-prog']:st(n,g(n))
+print('witryny')
+st('W klinika mag',v('zdobienia'),(870,515,948,640));st('W klinika 2',v('zdobienia'),(765,525,822,630))
+st('G klinika',g('zdobienia'),(812,520,960,635));st('G siec roz',g('zdobienia'),(996,460,1190,640))
+st('G klinika.png',g('klinika'),(830,435,1022,575));st('G mega OBR',g('mega'),(190,490,385,585));st('W akw',v('prog'),(440,503,488,574));st('G akw',g('prog'),(364,462,510,545))
+print('okna ciemne')
+st('W ok1',v('zdobienia'),(870,318,930,396));st('W ok2',v('zdobienia'),(1035,190,1118,226));st('W ok3',v('zdobienia'),(1042,350,1125,420))
+st('G ok1',g('zdobienia'),(845,345,912,432));st('G ok2',g('klinika'),(475,238,546,333));st('G ok3',g('klinika'),(873,208,962,316));st('G koi',g('koi'),(510,260,555,330))
+print('bruk')
+st('W prog bruk',v('prog'),(60,610,1240,718));st('G prog bruk',g('prog'),(60,610,1240,718));st('G prog bez drz',g('prog'),(60,610,740,718))
+st('W zdo bruk',v('zdobienia'),(560,655,1000,718));st('G zdo bruk',g('zdobienia'),(440,655,1100,718))
+st('W mega bruk',v('mega'),(330,620,1000,718));st('G mega bruk',g('mega'),(330,620,1000,718))
+print('pas pod sciana klinika.png (kolumny 830-1020)')
+x=L(a(g('klinika')))[575:720,840:1010].mean(1);print(np.round(x[::6],2))
+x=L(a(v('zdobienia')))[640:720,870:945].mean(1);print('W',np.round(x[::5],2))
+x=L(a(g('koi')))[525:720,250:450].mean(1);print('koi',np.round(x[::8],2))
+x=L(a(v('prog')))[575:720,440:490].mean(1);print('Wkoi',np.round(x[::8],2))
+print('szyldy')
+st('W NEON KOI',v('prog'),(590,452,766,492));st('G NEON KOI koi',g('koi'),(562,335,828,378));st('W mur obok',v('prog'),(480,455,580,490));st('G mur obok',g('koi'),(460,340,555,370))
+st('W buks/lombard',v('prog'),(75,300,340,470));st('G buks pietra',g('prog'),(75,240,340,460))
+st('G buks koi',g('ulica-zach'),(40,60,270,320))
+print('niebo');st('W',v('mega'),(200,20,420,120));st('G',g('mega'),(450,20,850,120))
+print('plot');st('p',g('ulica-wsch'),(20,528,190,540));st('dzien?',g('dzien-ulica'))
+print('mgla');st('W',v('mega'),(620,560,800,600));st('G',g('mega'),(600,540,800,580))
