@@ -1,0 +1,358 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/dostawcze-mutU.json",
+ "ref": "HEAD",
+ "sha": "3963c669ed8edbd3ba020ff66741a87981f9e75d",
+ "baseline": {
+  "files": 3,
+  "tests": 51,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "dostawa bez linii: warunek zawsze prawdziwy",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > the traffic net baked into the map tiles (ADR-0115 B3c5b) holds the net the game makes from the whole city, to the bit, and its fingerprint: AssertionError: -1_-1: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "733c63d7a3d7683a"
+  },
+  {
+   "name": "linia także dla aut",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 0,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > (file): Cannot read properties of undefined (reading 'ways')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "5434abfc1e426bf6"
+  },
+  {
+   "name": "długość trasy dostawy: warunek odwrócony",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > the vans' routes of a street with a place too narrow (G-2224) are one each side of it, as long as a route is; one alone keeps the street's name: AssertionError: expected [] to deeply equal [ 'Wąska#1:d/0', 'Wąska#1:d/1' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "815cc4fda59f6a16"
+  },
+  {
+   "name": "długość trasy dostawy: równa odpada",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > the vans' routes of a street with a place too narrow (G-2224) are one each side of it, as long as a route is; one alone keeps the street's name: AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "fdf18a93d37863ac"
+  },
+  {
+   "name": "długość trasy dostawy ×0,5",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > the vans' routes of a street with a place too narrow (G-2224) are one each side of it, as long as a route is; one alone keeps the street's name: AssertionError: expected [ 'Wąska#1:d/0', 'Wąska#1:d/1' ] to deeply equal [ 'Wąska#1:d' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "f8d4fdb92c71237d"
+  },
+  {
+   "name": "długość trasy dostawy ×3",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > the vans' routes of a street with a place too narrow (G-2224) are one each side of it, as long as a route is; one alone keeps the street's name: AssertionError: expected [] to deeply equal [ 'Wąska#1:d/0', 'Wąska#1:d/1' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/van-line.test.ts"
+   ],
+   "key": "18d49af0b805ac3e"
+  },
+  {
+   "name": "ślepe końce pierwszej ulicy dla wszystkich",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 0,
+    "failedFiles": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "tools/osm-import/test/traffic-layer.test.ts > (file): No way south from Bajkowskiego by the deptak"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "tools/osm-import/test/traffic-layer.test.ts"
+   ],
+   "key": "df8da6f2ac440356"
+  },
+  {
+   "name": "tabela dla wszystkich tras",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 226,
+    "failedFiles": [
+     "packages/sim/test/van-table.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-table.test.ts > the table of the vans' lines (G-2224) is in, a row for every pedestrian street a van drives down: AssertionError: expected [ …(20) ] to deeply equal [ …(222) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/van-table.test.ts"
+   ],
+   "key": "2c3e7b3c619c7e57"
+  },
+  {
+   "name": "tabela bez ulic",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/sim/test/van-table.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-table.test.ts > the table of the vans' lines (G-2224) is in, a row for every pedestrian street a van drives down: AssertionError: expected 0 to be greater than 15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/van-table.test.ts"
+   ],
+   "key": "e620095afb058382"
+  },
+  {
+   "name": "tabela wgrana drugi raz (bez skutku: ta sama tabela)",
+   "file": "tools/osm-import/src/tiles-install.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 105,
+   "tests": [
+    "packages/sim/test/van-table.test.ts"
+   ],
+   "key": "37d97ac5982506fa"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "podłączenie linii dostaw",
+  "mutacje": [
+   {
+    "nazwa": "dostawa bez linii: warunek zawsze prawdziwy",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "r.use !== \"deliveries\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "linia także dla aut",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "if (r.use !== \"deliveries\") return [p];",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "długość trasy dostawy: warunek odwrócony",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "w.to - w.from >= MIN_ROUTE",
+    "zamiana": "w.to - w.from < MIN_ROUTE",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ]
+   },
+   {
+    "nazwa": "długość trasy dostawy: równa odpada",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "w.to - w.from >= MIN_ROUTE",
+    "zamiana": "w.to - w.from > MIN_ROUTE",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ]
+   },
+   {
+    "nazwa": "długość trasy dostawy ×0,5",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "w.to - w.from >= MIN_ROUTE",
+    "zamiana": "w.to - w.from >= MIN_ROUTE / 2",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ]
+   },
+   {
+    "nazwa": "długość trasy dostawy ×3",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "w.to - w.from >= MIN_ROUTE",
+    "zamiana": "w.to - w.from >= MIN_ROUTE * 3",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ślepe końce pierwszej ulicy dla wszystkich",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "deadEndsOf(c, k)).map(onTheMap)));",
+    "zamiana": "deadEndsOf(c, 0)).map(onTheMap)));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/traffic-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tabela dla wszystkich tras",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "(route.use === \"deliveries\" ? [route] : [])",
+    "zamiana": "[route]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-table.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tabela bez ulic",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "(route.use === \"deliveries\" ? [route] : [])",
+    "zamiana": "[]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-table.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tabela wgrana drugi raz (bez skutku: ta sama tabela)",
+    "plik": "tools/osm-import/src/tiles-install.ts",
+    "tekst": "!vanTable()",
+    "zamiana": "true",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/sim/test/van-table.test.ts"
+    ]
+   }
+  ]
+ }
+}

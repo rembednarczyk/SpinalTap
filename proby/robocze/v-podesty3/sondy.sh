@@ -1,0 +1,2 @@
+export VITEST_MAX_WORKERS=2
+for p in geo sim; do for t in wt base; do cd /tmp/claude-0/s/999399459739/scratchpad/v-podesty3/$t; timeout 1500 pnpm sonda /tmp/claude-0/s/999399459739/scratchpad/v-podesty3/v-podesty3-$p-$t.ts --out /tmp/claude-0/s/999399459739/scratchpad/v-podesty3/$p-$t > /tmp/claude-0/s/999399459739/scratchpad/v-podesty3/$p-$t.log 2>&1; done; done; echo KONIEC > /tmp/claude-0/s/999399459739/scratchpad/v-podesty3/sondy.done

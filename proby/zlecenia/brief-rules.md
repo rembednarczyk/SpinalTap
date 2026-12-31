@@ -16,7 +16,7 @@
 - `pnpm exec`, ciężkie polecenia przez /home/user/bin/seki-heavy. Bez `git add -A` w czasie bramki w tle.
 - Czytasz deklaracje, nie całe pliki. Limitów testów nie podnosisz, testów nie luzujesz; nowy test najwyżej 50% swojego limitu.
 - Złoty hash: nie zmieniasz sam; jeśli się zmienia, opisz przyczynę i proponowane wartości.
-- `pnpm gates` raz na końcu, jedno czekanie najwyżej 240 s. Nie kończ, dopóki każda bramka nie da wyniku; nie kończ tury z „czekam na wynik”.
+- **Od 31.12 (decyzja użytkownika): lokalnie tylko typy, lint i testy samej zmiany, resztę liczy CI na PR-ze.** Raz na końcu `pnpm gates --only typecheck,lint` i `vitest run` plików testów, które zmieniasz albo które importują zmienione pliki (gdy `pnpm gates --help` zna `--bez-ci`, wystarczy samo `pnpm gates`). Nie puszczasz pełnych testów powiązanych, code-health, hashy ani builda dla bramki, nawet gdy starszy tekst zlecenia o to prosi. Gdy zmiana rusza złote ślady, puść tylko te testy i podaj wartości. Jedno czekanie najwyżej 240 s. Nie kończ, dopóki każda bramka nie da wyniku; nie kończ tury z „czekam na wynik”.
 - Przebieg do ok. 100 tur, potem commit zielonej części i raport stanu.
 - Raport do 2500 znaków, po polsku, bez myślników em: co zrobione (commity), dowód (pada bez zmiany, przechodzi z nią), bramki, czego nie sprawdzono.
 - Bez danych użytkownika w zapytaniach zewnętrznych.
@@ -27,7 +27,7 @@
 - Pracujesz tylko we własnym worktree i w scratchpadzie. Worktree rejestru (rejestr-1374) i worktree innych agentów są nietykalne; porównanie z inną gałęzią rób przez git show, git archive albo własny worktree w scratchpadzie (git worktree add <scratchpad>/<nazwa> <ref>), usunięty po pracy (20.12, triage G-1784).
 - Autor przed oddaniem puszcza `pnpm mutate --auto-progi --base origin/main` (albo z własnym plikiem mutacji); mutacja, która przechodzi, to próg bez testu z jednej strony: dopisz test, zanim oddasz pracę (20.12, gdy narzędzie jest na main; do scalenia PR-a oszczędności tokenów ręcznie ×0,5 i ×3).
 - Paczka (22.12, użytkownik): zlecenie naprawy obejmuje wszystkie zależne glitche (wspólna przyczyna, te same pliki albo jedna poprawka zmienia test przyjęcia drugiej). Osobny commit z testem na każdy glitch. Kolejny zależny glitch zgłoś z miejscem w kodzie, dołącza go orkiestrator.
-- Typy: nigdy `pnpm typecheck` (startuje ok. 30 kompilatorów naraz, 22.12 obciążenie 86). W trakcie pracy `pnpm gates --only typecheck` albo `tsc --noEmit -p packages/<pakiet>`, pełne `pnpm gates` raz na końcu.
+- Typy: nigdy `pnpm typecheck` (startuje ok. 30 kompilatorów naraz, 22.12 obciążenie 86). W trakcie pracy `pnpm gates --only typecheck` albo `tsc --noEmit -p packages/<pakiet>`, zestaw z 31.12 raz na końcu.
 - Bramki uruchamiaj z GATES_TSC_JOBS=2 (domyślnie 4 kompilatory po ok. 1 GB) i nigdy dwóch biegów bramek naraz.
 
 ## Kolejka ciężkich poleceń (24.12)
