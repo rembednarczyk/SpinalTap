@@ -2,8 +2,11 @@ import { STEP_NORM } from "@seki/core";
 import { LUBLIN_CHUNKS } from "@seki/sim/lublin";
 import { stepBandsOf } from "../../sim/src/content/lublin/terrain-items";
 import { describe, expect, it } from "vitest";
-import { MeshSink } from "../src/renderer/mesh-sink";
-import type { P2 } from "../src/renderer/mapcity/polygon";
+import { STEP_LOOK } from "../src/npr/toon-city";
+import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
+import { planGround } from "../src/renderer/mapcity/cell-ground";
+import { MapEntries } from "../src/renderer/mapcity/map-entries";
+import { type P2, boundsOf } from "../src/renderer/mapcity/polygon";
 import { stepRunOf } from "../src/renderer/mapcity/steps-osm";
 import { planSteps } from "../src/renderer/mapcity/steps-plan";
 
@@ -77,6 +80,36 @@ describe("the strips of a wide flight drawn along its run (G-2277)", () => {
     // 1.08 cm over the run, under 1 cm to the shorter strip's own end.
     expect(flat(0)).toBeGreaterThan(2);
     expect(flat(0.29)).toBeGreaterThan(2);
+  });
+});
+
+describe("the side of a strip where its flight's strips stand uneven (G-2277)", () => {
+  const riser = hexColor(STEP_LOOK.riser)[0];
+  const tread = hexColor(STEP_LOOK.tread)[0];
+  /** The red of each side drawn along the strip's edge at `z`, by the other bands beside it. */
+  const sides = (own: readonly P2[], z: number, others: readonly (readonly P2[])[], surface: "steps" | "plaza" = "steps"): number[] => {
+    const e = new MapEntries();
+    e.terrains.set(1, { grid: { originX: -10, originZ: -10, cell: 10, cols: 4, rows: 4, heights: Array.from({ length: 16 }, (_, i) => ground((i % 4) * 10 - 10)) }, open: undefined, bounds: { minX: -10, maxX: 20, minZ: -10, maxZ: 20 }, mesh: null });
+    [own, ...others].forEach((ring, i) => e.addGround(100 + i, { surface: i === 0 ? "steps" : surface, ring: [...ring], y: 0, bounds: boundsOf(ring), cell: "" }));
+    const sink = new MeshSink();
+    planGround(sink, new MeshSink(), e, 100);
+    return Array.from({ length: sink.vertexCount }, (_, i) => i).flatMap((i) => (sink.uvs2[i * 2] === STEP_LOOK.code.cheek && Math.abs(sink.positions[i * 3 + 2]! - z) < 1e-6 ? [sink.colors[i * 4]!] : []));
+  };
+  const own = strip(0, 1.5);
+
+  it("has the treads' colour by another strip, a riser's at the flight's own side", () => {
+    const by = (z: number) => sides(own, z, [strip(1.5, 3)]);
+    expect(by(1.5).length).toBeGreaterThan(20);
+    expect(new Set(by(1.5).map((c) => c.toFixed(4)))).toEqual(new Set([tread.toFixed(4)]));
+    expect(new Set(by(0).map((c) => c.toFixed(4)))).toEqual(new Set([riser.toFixed(4)]));
+  });
+
+  it("has it by steps alone, no farther than a hand off and only along them", () => {
+    const red = (others: P2[][], surface?: "plaza") => new Set(sides(own, 1.5, others, surface).map((c) => c.toFixed(4)));
+    expect(red([strip(1.5, 3)], "plaza")).toEqual(new Set([riser.toFixed(4)]));
+    expect(red([strip(1.54, 3)])).toEqual(new Set([tread.toFixed(4)]));
+    expect(red([strip(1.56, 3)])).toEqual(new Set([riser.toFixed(4)]));
+    expect(red([strip(1.5, 3, 3)]).size).toBe(2);
   });
 });
 

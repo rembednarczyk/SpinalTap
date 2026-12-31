@@ -80,6 +80,11 @@ const CHEEK_STEP = 1;
 /** How far a flight's side goes into the ground (m): the terrain drawn in triangles lies off the ground read here by less. */
 const CHEEK_SINK = 0.04;
 
+/** How far off a side another band's steps are looked for (m): a joint of two strips. */
+export const BESIDE = 0.05;
+/** Whether a point off a band lies on another band of steps. */
+export type StepsAt = (x: number, z: number) => boolean;
+
 /** A point of a flight: `t` along the run from its foot, `v` across it, at the height `y`. */
 type FlightPoint = (t: number, v: number, y: number) => Vec;
 
@@ -88,10 +93,11 @@ type FlightPoint = (t: number, v: number, y: number) => Vec;
  * a level tread stands up to 0.4 m over the ground of a steep band, and the gap was open from the
  * side. The upper edge rises with the tread's from far (`lift` at its back). Its normal is a ramp's,
  * as a riser's: the line art inks no edge where two strips of a wide flight stand a little apart in
- * height, and it is shaded as a riser is. Looks only: the walk
+ * height, and it is shaded as a riser is. By another band's steps (`stepsAt`) it has the treads' colour: where two strips
+ * cannot be laid even it was a dark patch in the middle of the flight (G-2277). Looks only: the walk
  * stays on the ground, and no side stands where the tread lies on it as a paving (`CHEEK_MIN`).
  */
-const cheeks = (sink: MeshSink, p3: FlightPoint, h: HeightAt, w: number, tread: { readonly t0: number; readonly t1: number; readonly y: number; readonly lift: number; readonly n: Vec }): void => {
+const cheeks = (sink: MeshSink, p3: FlightPoint, h: HeightAt, w: number, stepsAt: StepsAt, tread: { readonly t0: number; readonly t1: number; readonly y: number; readonly lift: number; readonly n: Vec }): void => {
   const { t0, t1, y, lift } = tread;
   const n = Math.ceil((t1 - t0) / CHEEK_STEP - 1e-9);
   for (const v of [-w, w]) {
@@ -103,7 +109,8 @@ const cheeks = (sink: MeshSink, p3: FlightPoint, h: HeightAt, w: number, tread: 
       const [ga, gb] = [h(a.x, a.z), h(b.x, b.z)];
       if (Math.max(y - ga, y - gb) <= CHEEK_MIN) continue;
       const foot = (p: Vec, g: number): Vec => ({ ...p, y: Math.min(y, g - CHEEK_SINK) });
-      stepQuad(sink, [foot(a, ga), foot(b, gb), b, a], out, tread.n, RISER, STEP_LOOK.code.cheek, [0, 0, lift * f1, lift * f0]);
+      const off = p3(t0 + ((t1 - t0) * (f0 + f1)) / 2, v + Math.sign(v) * BESIDE, 0);
+      stepQuad(sink, [foot(a, ga), foot(b, gb), b, a], out, tread.n, stepsAt(off.x, off.z) ? TREAD : RISER, STEP_LOOK.code.cheek, [0, 0, lift * f1, lift * f0]);
     }
   }
 };
@@ -151,9 +158,10 @@ export const flightBox = (ring: readonly P2[], run?: FlightRun): RunBox => (run 
  * longer than its treads lying in landings and level stretches at its foot and top. A run whose
  * ends lie less than a riser of the norm apart lies on the ground as paving; a level one keeps a
  * level slab with a kerb at each end. A flight's sides go down into the ground (`cheeks`, G-847). `mapEdgeAt` tells where the map's edge cut the band (G-703);
- * `osm` is how many steps the map counts on it (`osmStepCount`), `run` the way's run it is cut along (`stepRunOf`).
+ * `osm` is how many steps the map counts on it (`osmStepCount`), `run` the way's run it is cut along (`stepRunOf`),
+ * `stepsAt` where the bands beside it lie.
  */
-export const planSteps = (sink: MeshSink, ring: readonly P2[], terrain: HeightAt, mapEdgeAt: MapEdgeAt = () => false, osm?: number, run?: FlightRun): void => {
+export const planSteps = (sink: MeshSink, ring: readonly P2[], terrain: HeightAt, mapEdgeAt: MapEdgeAt = () => false, osm?: number, run?: FlightRun, stepsAt: StepsAt = () => false): void => {
   if (ring.length < 3) return;
   const h = onItsSide(ring, terrain, mapEdgeAt);
   const box = flightBox(ring, run);
@@ -211,7 +219,7 @@ export const planSteps = (sink: MeshSink, ring: readonly P2[], terrain: HeightAt
     const n = ramp(Math.min(1, lift / (t1 - t0)));
     stepQuad(sink, [p3(t0, -w, y), p3(t1, -w, y), p3(t1, w, y), p3(t0, w, y)], upN, n, TREAD, STEP_LOOK.code.tread, [0, lift, lift, 0]);
     below = n;
-    cheeks(sink, p3, h, w, { t0, t1, y, lift, n: lift ? n : ramp(LEAN) });
+    cheeks(sink, p3, h, w, stepsAt, { t0, t1, y, lift, n: lift ? n : ramp(LEAN) });
   }
   // The ends: from the ground up to the foot and the top, a kerb.
   const kerb = (t: number, to: number) => {
