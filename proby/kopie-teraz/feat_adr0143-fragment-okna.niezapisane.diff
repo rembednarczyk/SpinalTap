@@ -239,7 +239,7 @@ index 59f223345..84b62069e 100644
      float white = max(cut(-arm, -c.x, px) * cut(-0.08, -c.y, px), cut(-0.08, -c.x, px) * cut(-arm, -c.y, px));
      col = mix(col, mix(vec3(${L.sheet.color.map(f).join(", ")}), vec3(0.92, 0.85, 0.92), white), cut(-${f(L.sheet.half)}, -max(c.x, c.y), px));
 diff --git a/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts b/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts
-index 7e19ca6c8..dff83099f 100644
+index 7e19ca6c8..b017c5da9 100644
 --- a/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts
 +++ b/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts
 @@ -1,6 +1,6 @@
@@ -251,7 +251,7 @@ index 7e19ca6c8..dff83099f 100644
  import { wallDecoded } from "../door-slots";
  import type { FacadeFrame } from "../facade-frame";
  import { DOOR_FRAME, LEAF_TOP } from "../prop-door";
-@@ -19,8 +19,32 @@ import { Taken } from "./taken";
+@@ -19,8 +19,31 @@ import { Taken } from "./taken";
  const SHOP_DOOR = { least: 2, out: 0.105 } as const;
  /** The lights in the leaf `dr-shop`, as shares of its half width and its height. */
  const LIGHTS = { half: 0.93, from: 0.622, to: 0.969 } as const;
@@ -265,7 +265,7 @@ index 7e19ca6c8..dff83099f 100644
 +const FIELDS = { out: 0.126, over: 0.002, plinth: [0.03, 0.28], off: 0.07, line: 0.025 } as const;
 +const [LINE, FIELD, PLINTH] = ["#262a36", "#4d5468", "#343949"].map((c) => hexColor(c)) as [Rgba, Rgba, Rgba];
 +
-+/** The fields of a leaf `inner` metres to each side of the door's middle and `high` up to its lights. */
++/** Not kept as the front's own: they lie on the door itself, which all that hangs on the wall keeps off. The fields of a leaf `inner` metres to each side of the door's middle and `high` up to its lights. */
 +const fields = (fr: Front, d: FrontDoor, inner: number, high: number): void => {
 +  const flat = (u0: number, u1: number, y0: number, y1: number, color: Rgba, over = 0): void => {
 +    const [a, b, y, z, out] = [d.u + u0, d.u + u1, d.foot + y0, d.foot + y1, FIELDS.out + over];
@@ -281,12 +281,11 @@ index 7e19ca6c8..dff83099f 100644
 +    flat(a, b, y, y + each, LINE);
 +    flat(a + line, b - line, y + line, y + each - line, FIELD, over);
 +  }
-+  fr.keep("door-glass", d.u - inner, d.u + inner, d.foot + plinth[0], d.foot + high, 0, FIELDS.out + over);
 +};
  
  export const doorGlass = (fr: Front, doors: readonly FrontDoor[], lite: boolean): void => {
    if (!fr.f.style.shopfront) return;
-@@ -32,14 +56,17 @@ export const doorGlass = (fr: Front, doors: readonly FrontDoor[], lite: boolean)
+@@ -32,14 +55,17 @@ export const doorGlass = (fr: Front, doors: readonly FrontDoor[], lite: boolean)
      const pane = (half: number, y0: number, y1: number): void => {
        const [a, b, out] = [d.u - half, d.u + half, SHOP_DOOR.out];
        const color = doorPaneColor(zero, -out, Math.floor(d.u / (bay * shopWide(seed))));
@@ -328,6 +327,46 @@ index 6cc8f1b3a..9ba8f4573 100644
          return light ? [{ f, w, from, to, light }] : [];
        }).flat();
      });
+diff --git a/packages/engine/test/city-rooms.test.ts b/packages/engine/test/city-rooms.test.ts
+index 0e4255fcf..8413026ff 100644
+--- a/packages/engine/test/city-rooms.test.ts
++++ b/packages/engine/test/city-rooms.test.ts
+@@ -302,7 +302,10 @@ describe("rooms behind the windows (ADR-0143)", () => {
+       const m = luma(mean(list));
+       return Math.sqrt(list.reduce((s, c) => s + (luma(c) - m) ** 2, 0) / list.length);
+     };
+-    expect(spread(dark)).toBeGreaterThan(1.5 * spread(today));
++    // Its glass from afar is one flat grey, off its steel; close by it is not.
++    const glass = today.filter((c) => luma(c) < 0.25);
++    expect(glass.length).toBeGreaterThan(0.7 * today.length);
++    expect(spread(dark)).toBeGreaterThan(Math.max(1.5 * spread(glass), 0.04));
+     // Grey glass in steel (the model street, 31.12): over the black it was, and far under a lit home.
+     expect(luma(mean(dark))).toBeGreaterThan(0.13);
+     expect(luma(mean(dark))).toBeLessThan(0.21);
+diff --git a/packages/engine/test/clinic-pieces.test.ts b/packages/engine/test/clinic-pieces.test.ts
+index cecf0c353..1b465b11c 100644
+--- a/packages/engine/test/clinic-pieces.test.ts
++++ b/packages/engine/test/clinic-pieces.test.ts
+@@ -35,15 +35,15 @@ describe("the mesh of the fronts", () => {
+         "w67499280 2330 tri 218.95 m2 at 282.47 8.41 -63.88",
+         "w67499283 1400 tri 258.67 m2 at 298.72 10.37 -62.18",
+         "w67499274 838 tri 116.02 m2 at 306.76 8.99 -69.86",
+-        "w67499276 804 tri 171.12 m2 at 313.44 9.27 -67.85",
++        "w67499276 824 tri 174.82 m2 at 313.45 9.08 -67.94",
+         "w67499277 2872 tri 169.21 m2 at 322.50 8.03 -72.68",
+-        "w67499278 919 tri 228.01 m2 at 334.60 7.10 -64.59",
++        "w67499278 939 tri 232.00 m2 at 334.59 6.99 -64.72",
+         "w67498732 1656 tri 265.87 m2 at 358.87 5.65 -78.59",
+-        "w67504364 1812 tri 347.91 m2 at 272.20 9.91 -88.05",
++        "w67504364 1832 tri 351.91 m2 at 272.18 9.81 -88.01",
+         "w66330642 1200 tri 181.07 m2 at 297.13 9.03 -95.93",
+         "w66330644 2646 tri 330.77 m2 at 314.51 8.89 -96.27",
+         "w66330638 1240 tri 337.94 m2 at 328.71 10.50 -107.22",
+-        "w67498760 2609 tri 421.54 m2 at 351.63 8.97 -104.78",
++        "w67498760 2649 tri 430.55 m2 at 351.62 8.79 -104.69",
+         "r1156579 700 tri 215.35 m2 at 369.93 8.50 -114.85",
+       ]
+     `);
 diff --git a/packages/engine/test/clinic-portal-look.test.ts b/packages/engine/test/clinic-portal-look.test.ts
 index e2c7e399b..8b1f08b0a 100644
 --- a/packages/engine/test/clinic-portal-look.test.ts
@@ -411,3 +450,33 @@ index e2c7e399b..8b1f08b0a 100644
  describe("the room behind the door's glass", () => {
    const size = { x: CLINIC_DOOR.wide, y: CLINIC_DOOR.high, z: 0.08 };
    const at = { x: CLINIC_DOOR.x, y: 0.8, z: -72.31 };
+diff --git a/packages/engine/test/glsl-functions.ts b/packages/engine/test/glsl-functions.ts
+index 5ec0d931c..183f67914 100644
+--- a/packages/engine/test/glsl-functions.ts
++++ b/packages/engine/test/glsl-functions.ts
+@@ -275,9 +275,11 @@ class Reader {
+     for (let op = BINARY[this.peek()]; op && op[0] > level; op = BINARY[this.peek()]) {
+       this.at++;
+       const [bind, run] = op;
++      const word = this.tokens[this.at - 1];
+       const a = left;
+       const b = this.binary(bind);
+-      left = (env) => run(a(env), b(env));
++      // As on the card, the second side of && and || is not looked at where the first one settles it.
++      left = word === "&&" ? (env) => Boolean(a(env)) && Boolean(b(env)) : word === "||" ? (env) => Boolean(a(env)) || Boolean(b(env)) : (env) => run(a(env), b(env));
+     }
+     return left;
+   }
+diff --git a/packages/engine/test/neon-scene.test.ts b/packages/engine/test/neon-scene.test.ts
+index 340f8d77c..0d8d9683d 100644
+--- a/packages/engine/test/neon-scene.test.ts
++++ b/packages/engine/test/neon-scene.test.ts
+@@ -58,7 +58,7 @@ describe("a look without the neons", () => {
+ 
+   it("has the player's shop fronts: the old rolls and none of the new", () => {
+     const text = preprocess(TOON_FRAGMENT, ["FACADE", DUSK, "ROOMS"]);
+-    expect(text.split("hash(vec2(c, seed * 53.0))").length - 1).toBe(3);
++    expect(text.split("hash(vec2(c, seed * 53.0))").length - 1, "the wall's glass, its room, the light on the wall and a door's pane").toBe(4);
+     expect(text.split("hash(vec2(c, seed * 7.0))").length - 1).toBe(3);
+   });
+ 

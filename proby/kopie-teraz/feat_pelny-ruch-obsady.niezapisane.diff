@@ -1,24 +1,100 @@
-diff --git a/packages/engine/test/cast-moves.test.ts b/packages/engine/test/cast-moves.test.ts
-index 592b98d32..025e0b17b 100644
---- a/packages/engine/test/cast-moves.test.ts
-+++ b/packages/engine/test/cast-moves.test.ts
-@@ -47,8 +47,8 @@ const TAKES: Readonly<Record<string, Take>> = {
-   "mori, woken": ["mori", (d) => s.go(d, OUT, 45), () => ({}), [5, 14, 30, 50, 70]],
-   "goro, woken": ["goro", (d) => s.go(d, OUT, 45), () => ({}), [5, 14, 30, 50, 70]],
-   "goro, knocked down and up": ["goro", (d) => startStagger(d.rig, MELEE_KNOCKDOWN), () => ({}), [60, 75, 90, 100]],
--  "kaito, draws as he walks": ["kaito", (d) => (s.stage.views.setAppearance(d.id, PISTOL), s.go(d, { speed: 1.4 }, 30), setWeaponDrawn(d.rig, true)), () => ({ speed: 1.4 }), [4, 8, 20]],
--  "kaito, limping": ["kaito", (d) => s.go(d, { speed: 1.4, with: { hurt: 0.8 } }, 30), () => ({ speed: 1.4, with: { hurt: 0.8 } }), [1, 10]],
-+  "kaito, draws as he walks": ["kaito", (d) => (s.stage.views.setAppearance(d.id, PISTOL), setWeaponDrawn(d.rig, false, true), s.go(d, { speed: 1.4 }, 30), setWeaponDrawn(d.rig, true)), () => ({ speed: 1.4 }), [4, 8, 20]],
-+  "kaito, hurt a little": ["kaito", (d) => s.go(d, { speed: 1.4, with: { hurt: 0.2 } }, 30), () => ({ speed: 1.4, with: { hurt: 0.2 } }), [1, 10]],
-   "ume, walking on her cane": ["ume", (d) => s.go(d, { speed: 1 }, 30), () => ({ speed: 1 }), [1, 10]],
- };
- const LOOKED_OVER: Readonly<Record<string, readonly number[]>> = {
-@@ -58,7 +58,7 @@ const LOOKED_OVER: Readonly<Record<string, readonly number[]>> = {
-   "goro, woken": [-357, 133, 306, 509, 115, 506, -234, 339, 434, 350, 352, 512, 4, 235, 773, -191, 270, -626, 152, 263, -624, -266, 80, 478, 278, 72, 464, -265, 360, 419, 269, 349, 393, 14, 333, 754, -232, 184, -613, 200, 143, -618, -249, 69, 487, 249, 86, 488, -233, 354, 474, 254, 370, 450, 46, 561, 669, -149, 241, -596, 209, 224, -373, -232, 373, 191, 339, 281, 420, -198, 651, 200, 329, 534, 288, 150, 822, 425, -112, 245, -347, 198, 181, -106, -146, 909, 759, 194, 1060, 769, -235, 1023, 513, 296, 1035, 512, 86, 1271, 414, -244, 143, 400, 285, 155, -134],
-   "goro, knocked down and up": [258, 544, -291, 992, 53, -374, 394, 554, -535, 878, 224, -562, 732, 628, -561, -192, 146, -356, 285, 153, 141, 36, 416, -89, 805, 75, -361, 112, 485, -355, 693, 300, -415, 375, 643, -370, -316, 127, -300, 143, 131, 184, 2, 319, 54, 658, 72, -356, 37, 464, -187, 583, 310, -325, 324, 626, -163, -308, 142, -266, 139, 136, 220, -94, 359, 360, 541, 177, -157, -26, 577, 200, 498, 421, -91, 291, 730, 190, -131, 152, -227, 312, 140, 184],
-   "kaito, draws as he walks": [-231, 1087, 389, 194, 990, 24, -242, 1256, 196, 171, 1245, 24, -1, 1630, 142, -94, 307, -368, 72, 132, 271, -245, 1071, 288, 224, 1035, 147, -229, 1284, 146, 198, 1282, 86, -9, 1674, 136, -104, 266, -105, 62, 128, 65, -203, 988, 55, 213, 1142, 428, -183, 1240, 13, 215, 1263, 201, -23, 1624, 136, -96, 135, 421, 67, 250, -455],
--  "kaito, limping": [-119, 1129, 417, 256, 1079, 189, -115, 1349, 286, 240, 1334, 210, 85, 1696, 339, -297, 221, -54, 168, 182, 365, -71, 1066, 440, 301, 1019, 230, -60, 1309, 357, 299, 1266, 299, 171, 1614, 489, -200, 404, -16, 149, 237, 340],
-+  "kaito, hurt a little": [-119, 1129, 417, 256, 1079, 189, -115, 1349, 286, 240, 1334, 210, 85, 1696, 339, -297, 221, -54, 168, 182, 365, -71, 1066, 440, 301, 1019, 230, -60, 1309, 357, 299, 1266, 299, 171, 1614, 489, -200, 404, -16, 149, 237, 340],
-   "ume, walking on her cane": [-186, 751, 80, 198, 754, 236, -125, 924, 85, 155, 917, 167, 1, 1177, 210, -71, 114, 168, 44, 122, -96, -178, 735, 206, 204, 729, 174, -133, 903, 153, 157, 899, 127, 24, 1163, 214, -53, 101, 3, 74, 108, 16],
- };
+diff --git a/docs/adr/0145-pelny-ruch-kosci-z-klipow.md b/docs/adr/0145-pelny-ruch-kosci-z-klipow.md
+index ed001df0c..e1a8139c0 100644
+--- a/docs/adr/0145-pelny-ruch-kosci-z-klipow.md
++++ b/docs/adr/0145-pelny-ruch-kosci-z-klipow.md
+@@ -30,6 +30,7 @@ Wzorzec: retargeting obrotów względem pozy wyjściowej i dosunięcie dłoni i
+ | `packages/engine/test/motion-others.test.ts` | Kaito i Mei w chodzie, biegu, ciosie i powaleniu do 2 mm od obejrzanych, a z `?ruch=dawny` od stanu sprzed zmiany |
+ | `packages/engine/test/full-reach.test.ts` | kto i z jak bliska ma pełny ruch: granice odległości, liczby osób i czasu przejścia z obu stron |
+ | `packages/engine/test/skirt-legs.test.ts` | długa spódnica nad kolanami, szerokość rąbka i jej kształt w czterech ruchach |
++| `packages/engine/test/cast-moves.test.ts` | reszta obsady w przewrocie, wstawaniu, z pistoletem i lekko ranna do 2 mm od obejrzanych; zabity w chodzie pada z miejsca, w którym szedł |
+ | `packages/engine/test/full-motion-edges.test.ts` | wejście i zejście pełnego ruchu: chód, powalenie, auto, obrót między klatkami klipu |
  
+ ## Etapy
+diff --git a/docs/mutacje/pelny-ruch-obsady.json b/docs/mutacje/pelny-ruch-obsady.json
+index 6389634f8..998ec4d21 100644
+--- a/docs/mutacje/pelny-ruch-obsady.json
++++ b/docs/mutacje/pelny-ruch-obsady.json
+@@ -7,7 +7,12 @@
+     "packages/engine/test/skirt-legs.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/arm-clip-cloth.test.ts",
+-    "packages/engine/test/arm-room.test.ts"
++    "packages/engine/test/arm-room.test.ts",
++    "packages/engine/test/cast-moves.test.ts",
++    "packages/engine/test/lying-hands.test.ts",
++    "packages/engine/test/lying-jump.test.ts",
++    "packages/engine/test/death-hands-model.test.ts",
++    "packages/engine/test/full-motion-edges.test.ts"
+   ],
+   "mutacje": [
+     {
+@@ -177,6 +182,69 @@
+       "tekst": "  skirtOverLegs(rig, dt);\n",
+       "zamiana": "",
+       "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "zabity w chodzie podnosi się wolniej",
++      "plik": "packages/engine/src/renderer/clips/death-clips.ts",
++      "tekst": "const COMES_UP = 0.6;",
++      "zamiana": "const COMES_UP = 1.8;",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "zabity w chodzie podnosi się szybciej",
++      "plik": "packages/engine/src/renderer/clips/death-clips.ts",
++      "tekst": "const COMES_UP = 0.6;",
++      "zamiana": "const COMES_UP = 0.2;",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "ręka padającego wraca po staremu",
++      "plik": "packages/engine/src/renderer/arm-clear.ts",
++      "tekst": "const LETS_BACK_FULL = 10;",
++      "zamiana": "const LETS_BACK_FULL = 5;",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "ręka padającego wraca skokiem",
++      "plik": "packages/engine/src/renderer/arm-clear.ts",
++      "tekst": "const LETS_BACK_FULL = 10;",
++      "zamiana": "const LETS_BACK_FULL = 30;",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "łokieć prostuje się wolniej",
++      "plik": "packages/engine/src/renderer/clips/full-lean.ts",
++      "tekst": "const STRAIGHTENS = 4;",
++      "zamiana": "const STRAIGHTENS = 2;",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "łokieć prostuje się szybciej",
++      "plik": "packages/engine/src/renderer/clips/full-lean.ts",
++      "tekst": "const STRAIGHTENS = 4;",
++      "zamiana": "const STRAIGHTENS = 12;",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "plecy zabitego prostują się od razu",
++      "plik": "packages/engine/src/renderer/clips/death-clips.ts",
++      "tekst": "  if (died) keepBack(rig, died.back, 1 - smooth(rig.dying / FROM_HERE));\n",
++      "zamiana": "",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "biodra zabitego skaczą w górę",
++      "plik": "packages/engine/src/renderer/clips/death-clips.ts",
++      "tekst": "rig.fullClears ? sunkBy(rig) : 0",
++      "zamiana": "0",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "but zabitego przy wstawaniu w ziemi",
++      "plik": "packages/engine/src/renderer/clips/full-feet.ts",
++      "tekst": "const slumps = rig.fullClears === true && heldBack(rig) === \"now\";",
++      "zamiana": "const slumps = false;",
++      "oczekiwanie": "pada"
+     }
+   ]
+ }
