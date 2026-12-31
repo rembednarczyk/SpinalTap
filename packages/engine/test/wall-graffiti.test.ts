@@ -204,6 +204,7 @@ describe("the atlas' file", () => {
       expect(materials.get("facade").options.attributes).toContain("uv2");
       expect([street.options.attributes, materials.get("pole").options.attributes]).toEqual([["position", "normal", "uv"], ["position", "normal"]]);
       expect(materials.get("pole").options.defines.join()).not.toContain(GRAFFITI);
+      expect(materials.get("pole").options.samplers).not.toContain(GRAFFITI_SAMPLER);
     }
   });
 

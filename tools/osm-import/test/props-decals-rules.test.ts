@@ -3,7 +3,7 @@ import { DRAIN_GRATE, GRAFFITI_TABLE, HOUSE_PLATE, STICKER_HOSTS, grateLayout, g
 import { doorVariant } from "../../../packages/core/src/world/doors.ts";
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
 import type { StreetPropItem } from "../../../packages/core/src/world/city-geo.ts";
-import { BAND_ROOM, DOOR_FRAME, type DecalContext, doorsOn, type DecalWall, END_ROOM, MURAL_LIFT, PLATE_LIFT, STREET_LIFT, TRIM_ROOM, addDecals } from "../src/props-decals.ts";
+import { BAND_ROOM, BOARD_ROOM, DECAL_ROOM, DOOR_FRAME, type DecalContext, doorsOn, type DecalWall, END_ROOM, MURAL_LIFT, PANE_ROOM, PLATE_LIFT, PLINTH_MIN, STREET_LIFT, TRIM_ROOM, WALL_STEP, addDecals } from "../src/props-decals.ts";
 import { GRATE_PLANE, GRATE_SPACING, KERB_GAP, STICKER_GAP, grateCorners } from "../src/props-decals-street.ts";
 import { Site } from "../src/props-site.ts";
 import { LISTED_BUILDINGS } from "../src/listed-buildings.ts";
@@ -171,6 +171,18 @@ describe("graffiti (ADR-0058 stage 6)", () => {
         expect(top <= trim.bottom - TRIM_ROOM + 0.11 || bottom >= trim.top + TRIM_ROOM - 0.11, `${bottom}..${top}`).toBe(true);
       }
     }
+  });
+
+  it("measures its room by these numbers, on every kind of wall (ADR-0143 P3i)", () => {
+    expect({ END_ROOM, BOARD_ROOM, STREET_LIFT, MURAL_LIFT, PLINTH_MIN, BAND_ROOM, PANE_ROOM, WALL_STEP, DECAL_ROOM, TRIM_ROOM }).toEqual({ END_ROOM: 0.3, BOARD_ROOM: 0.3, STREET_LIFT: 0.3, MURAL_LIFT: 0.5, PLINTH_MIN: 0.9, BAND_ROOM: 0.05, PANE_ROOM: 0.1, WALL_STEP: 9, DECAL_ROOM: 0.1, TRIM_ROOM: 0.3 });
+    // Those that no other test reads (the plinth's foot and head, the wall's top, what is bolted on), by where every piece stands.
+    const long = (patch: Partial<DecalWall>): DecalWall[] => Array.from({ length: 9 }, (_, k) => wall(k * 30, { b: { x: k * 30 + 26, z: 40 }, length: 26, ...patch }));
+    const sum = (patch: Partial<DecalWall>): number => decals(long(patch)).of("graffiti").reduce((h, i) => (Math.imul(h, 31) + Math.round(i.x * 100) + i.variant! + Math.round(i.y * 100)) | 0, 7);
+    expect([
+      sum({ glassFree: false, base: 1.8 }),
+      sum({ top: 4 }),
+      sum({ top: 4, fixtures: [4, 7, 10, 13, 16, 19, 22].map((u) => ({ u0: u, u1: u + 0.5, bottom: 0, top: 2 })) }),
+    ]).toEqual([-841177660, -1621614717, -1069264876]);
   });
 
   it("writes beside a pipe, not beside a small thing on the wall", () => {
@@ -410,6 +422,9 @@ describe("house number plates", () => {
     const back = wall(0, { a: { x: 8, z: 50 }, b: { x: 0, z: 50 }, nz: 1 });
     expect(decals([back], { buildingTags: tags }).of("house-plate")).toHaveLength(0);
     expect(decals([wall(0, { district: "kanal", use: "historic" })], { buildingTags: tags }, "kanal").of("house-plate")).toHaveLength(1);
+    // What the graffiti keeps off, a plate does not.
+    const all = { u0: 0, u1: 8, bottom: 0, top: 3 };
+    for (const over of [{ fixtures: [all] }, { fronts: [all] }, { trims: [all] }]) expect(decals([wall(0, over)], { buildingTags: tags }).of("house-plate"), JSON.stringify(over)).toHaveLength(1);
   });
 });
 
