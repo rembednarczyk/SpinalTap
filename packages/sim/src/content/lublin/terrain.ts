@@ -9,7 +9,8 @@ import { bridgeDeckAt, deckGroundAt } from "./decks";
 import { DIG_PADS, MAP_CHUNKS, PADS } from "./sites";
 import { MAP_REACH } from "./map-chunks";
 import { chunksNearPoint } from "./chunk-reach";
-import { STEEP_WAYS, flightRampsNear, rampsNear, waysNear } from "./terrain-items";
+import { levelBands } from "./step-bands";
+import { STEEP_WAYS, flightRampsNear, rampsNear, stepBandsOf, waysNear } from "./terrain-items";
 import { type SteepWay, type WayRamp, laidWay } from "./steep-ways";
 import { TERRAIN_BAKE } from "./terrain-bake.generated";
 import { surfaceLiftAt } from "./surfaces";
@@ -74,8 +75,8 @@ const TERRAIN = chunkTerrain({ chunks: MAP_CHUNKS, laid: laidGrid, ways: (box) =
 export const WAY_RAMPS = lazyArray(() => TERRAIN.wayRamps());
 export const SHAPED_TERRAIN: ReadonlyMap<string, TerrainGrid> = lazyMap(
   MAP_CHUNKS.map((c) => c.id),
-  // The castle's stairs last, over the finished ground and in their own cells only (G-849).
-  (id) => fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS, CASTLE_CELL),
+  // The castle's stairs over the finished ground and in their own cells only (G-849), then the ground under the other flights level across them (G-2278).
+  (id) => levelBands(fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS, CASTLE_CELL), stepBandsOf(id)),
   // A chunk's grid goes once its content is no longer held (ADR-0115 B3c8b), as `chunkTerrain`'s does.
   true,
 );

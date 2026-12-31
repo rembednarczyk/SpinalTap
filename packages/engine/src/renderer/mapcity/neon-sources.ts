@@ -1,7 +1,7 @@
 import { DISTRICT_PALETTES } from "../../npr/district-palette";
 import { DUSK_LOOK } from "../../npr/dusk-look";
 import type { NeonSource } from "../../npr/neon-field";
-import { onWarmWall, shopLight, shopWide } from "../../npr/shop-fronts";
+import { shopLight, shopWide } from "../../npr/shop-fronts";
 import { onClinicWall } from "../../npr/worn-mark";
 import type { MeshSink } from "../mesh-sink";
 import type { WetPane } from "../../npr/wet-panes";
@@ -184,16 +184,14 @@ const litFronts = (frames: readonly FacadeFrame[], countsOn: CountsOn): Front[] 
     if (w.bay <= 0 || w.length < 3 || hiddenWall(f, w)) return [];
     const seed = seedBin(f.style.seed);
     const wide = w.bay * shopWide(seed);
-    const clinic = countsOn !== null && onClinicWall((w.a.x + w.b.x) / 2, (w.a.z + w.b.z) / 2);
+    const clinic = countsOn !== null && countsOn(f) && onClinicWall((w.a.x + w.b.x) / 2, (w.a.z + w.b.z) / 2);
     return (countsOn ? besideDoorways(f, w) : [[0, w.length] as const]).flatMap(([start, end]) => {
       const zero = !countsOn || countsOn(f) ? 0 : start;
       const first = Math.floor((start - zero) / wide);
       return Array.from({ length: Math.ceil((end - zero) / wide - 0.01) - first }, (_, i): Front[] => {
         const c = first + i;
-        const [from, to] = [Math.max(start, zero + c * wide), Math.min(zero + (c + 1) * wide, end)];
-        const t = (from + to) / 2 / w.length;
-        const light = shopLight(seed, c, clinic, onWarmWall(w.a.x + (w.b.x - w.a.x) * t, w.a.z + (w.b.z - w.a.z) * t));
-        return light ? [{ f, w, from, to, light }] : [];
+        const light = shopLight(seed, c, clinic);
+        return light ? [{ f, w, from: Math.max(start, zero + c * wide), to: Math.min(zero + (c + 1) * wide, end), light }] : [];
       }).flat();
     });
   })));
