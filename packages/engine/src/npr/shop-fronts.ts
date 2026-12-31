@@ -38,8 +38,22 @@ export const SHOP_ROLL = {
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
-/** The colour of a front's light by its roll `h`, as GLSL. */
-export const SHOP_LIGHT = LIGHTS.map(([from, c]) => (from > -1 ? `h > ${f(from)} ? vec3(${c.map(f).join(", ")})` : `vec3(${c.map(f).join(", ")})`)).join(" : ");
+const colour = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
+const over = ([from, c]: (typeof LIGHTS)[number]): string => `h > ${f(from)} ? ${colour(c)} :`;
+const [PINKEST, CYAN, ROSE, GREEN, WARMTH, NONE] = LIGHTS;
+
+/** The colour of a front's light by its roll `h`, as GLSL, on lines of its own: the deep pink is only the neons', the grey only of the looks whose rolls can be `GREY`. */
+export const SHOP_LIGHT = `
+#ifdef NEON
+  ${over(PINKEST)}
+#endif
+  ${[CYAN, ROSE, GREEN].map(over).join(" ")}
+#if defined(WORN) || defined(NEON)
+  ${over(WARMTH)} ${colour(NONE[1])}
+#else
+  ${colour(WARMTH[1])}
+#endif
+`;
 
 /**
  * On the clinic's wall, of 2077 or among the neons (ADR-0143 P3a-3), every front has the light of this one, by night and by day: the
