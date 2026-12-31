@@ -1,6 +1,6 @@
-import { doorPaneColor } from "../../../npr/door-panes";
+import { DOOR_PANES, doorPaneColor } from "../../../npr/door-panes";
 import { shopWide } from "../../../npr/shop-fronts";
-import type { MeshSink } from "../../mesh-sink";
+import { type MeshSink, type Rgba, hexColor } from "../../mesh-sink";
 import { wallDecoded } from "../door-slots";
 import type { FacadeFrame } from "../facade-frame";
 import { DOOR_FRAME, LEAF_TOP } from "../prop-door";
@@ -19,8 +19,31 @@ import { Taken } from "./taken";
 const SHOP_DOOR = { least: 2, out: 0.105 } as const;
 /** The lights in the leaf `dr-shop`, as shares of its half width and its height. */
 const LIGHTS = { half: 0.93, from: 0.622, to: 0.969 } as const;
-/** Far off the door's middle: no steel arm hangs behind these panes, that is the clinic's. */
-const NO_ARM = 100;
+/**
+ * The leaf under its lights is one smooth plate: a plinth, the line between its two halves and on each half two fields, every one in a
+ * dark line. How far before the wall, a hair before the leaf's rails; the plinth from and to over the door's foot; how far a field keeps
+ * off the edges and the other field, and how wide its line is (m).
+ */
+const FIELDS = { out: 0.126, over: 0.002, plinth: [0.03, 0.28], off: 0.07, line: 0.025 } as const;
+const [LINE, FIELD, PLINTH] = ["#262a36", "#4d5468", "#343949"].map((c) => hexColor(c)) as [Rgba, Rgba, Rgba];
+
+/** Not kept as the front's own: they lie on the door itself, which all that hangs on the wall keeps off. The fields of a leaf `inner` metres to each side of the door's middle and `high` up to its lights. */
+const fields = (fr: Front, d: FrontDoor, inner: number, high: number): void => {
+  const flat = (u0: number, u1: number, y0: number, y1: number, color: Rgba, over = 0): void => {
+    const [a, b, y, z, out] = [d.u + u0, d.u + u1, d.foot + y0, d.foot + y1, FIELDS.out + over];
+    fr.face([[a, y, out], [b, y, out], [b, z, out], [a, z, out]], [0, 0, 1], color);
+  };
+  const { plinth, off, line, over } = FIELDS;
+  flat(-inner, inner, plinth[0], plinth[1], PLINTH);
+  flat(-line / 2, line / 2, plinth[1], high, LINE);
+  const each = (high - plinth[1] - 3 * off) / 2;
+  for (const side of [-1, 1]) for (const k of [0, 1]) {
+    const [a, b] = side < 0 ? [-inner + off, -off] : [off, inner - off];
+    const y = plinth[1] + off + k * (each + off);
+    flat(a, b, y, y + each, LINE);
+    flat(a + line, b - line, y + line, y + each - line, FIELD, over);
+  }
+};
 
 export const doorGlass = (fr: Front, doors: readonly FrontDoor[], lite: boolean): void => {
   if (!fr.f.style.shopfront) return;
@@ -32,14 +55,17 @@ export const doorGlass = (fr: Front, doors: readonly FrontDoor[], lite: boolean)
     const pane = (half: number, y0: number, y1: number): void => {
       const [a, b, out] = [d.u - half, d.u + half, SHOP_DOOR.out];
       const color = doorPaneColor(zero, -out, Math.floor(d.u / (bay * shopWide(seed))));
-      const uv = ([[a, y0], [b, y0], [b, y1], [a, y1]] as const).map(([u, y]) => [u + NO_ARM, y] as const);
+      const uv = ([[a, y0], [b, y0], [b, y1], [a, y1]] as const).map(([u, y]) => [u + DOOR_PANES.shop.off, y] as const);
       fr.face([[a, y0, out], [b, y0, out], [b, y1, out], [a, y1, out]], [0, 0, 1], [...color], { uv: uv as never, meta: fr.wallMeta });
       fr.keep("door-glass", a, b, y0, y1, 0, out);
     };
     const inner = d.width / 2 - DOOR_FRAME.side;
     const leaf = Math.min(d.height - DOOR_FRAME.lintel, LEAF_TOP);
     // A phone's procedural leaf has dark glass of its own: only the fanlight.
-    if (!lite) pane(inner * LIGHTS.half, d.foot + leaf * LIGHTS.from, d.foot + leaf * LIGHTS.to);
+    if (!lite) {
+      pane(inner * LIGHTS.half, d.foot + leaf * LIGHTS.from, d.foot + leaf * LIGHTS.to);
+      fields(fr, d, inner, leaf * LIGHTS.from);
+    }
     const [from, to] = [d.foot + leaf + 0.06, d.foot + d.height - DOOR_FRAME.lintel];
     if (to - from > (lite ? 0.2 : 0.04)) pane(inner, from, to);
   }

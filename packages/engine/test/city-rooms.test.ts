@@ -302,7 +302,10 @@ describe("rooms behind the windows (ADR-0143)", () => {
       const m = luma(mean(list));
       return Math.sqrt(list.reduce((s, c) => s + (luma(c) - m) ** 2, 0) / list.length);
     };
-    expect(spread(dark)).toBeGreaterThan(1.5 * spread(today));
+    // Its glass from afar is one flat grey, off its steel; close by it is not.
+    const glass = today.filter((c) => luma(c) < 0.25);
+    expect(glass.length).toBeGreaterThan(0.7 * today.length);
+    expect(spread(dark)).toBeGreaterThan(Math.max(1.5 * spread(glass), 0.04));
     // Grey glass in steel (the model street, 31.12): over the black it was, and far under a lit home.
     expect(luma(mean(dark))).toBeGreaterThan(0.13);
     expect(luma(mean(dark))).toBeLessThan(0.21);

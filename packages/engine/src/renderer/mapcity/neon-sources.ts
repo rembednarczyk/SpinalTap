@@ -1,7 +1,7 @@
 import { DISTRICT_PALETTES } from "../../npr/district-palette";
 import { DUSK_LOOK } from "../../npr/dusk-look";
 import type { NeonSource } from "../../npr/neon-field";
-import { onWarmWall, shopLight, shopWide } from "../../npr/shop-fronts";
+import { shopLight, shopWide, warmFront } from "../../npr/shop-fronts";
 import { onClinicWall } from "../../npr/worn-mark";
 import type { MeshSink } from "../mesh-sink";
 import type { WetPane } from "../../npr/wet-panes";
@@ -192,7 +192,7 @@ const litFronts = (frames: readonly FacadeFrame[], countsOn: CountsOn): Front[] 
         const c = first + i;
         const [from, to] = [Math.max(start, zero + c * wide), Math.min(zero + (c + 1) * wide, end)];
         const t = (from + to) / 2 / w.length;
-        const light = shopLight(seed, c, clinic, onWarmWall(w.a.x + (w.b.x - w.a.x) * t, w.a.z + (w.b.z - w.a.z) * t));
+        const light = shopLight(seed, c, clinic, warmFront(seed, c, w.a.x + (w.b.x - w.a.x) * t, w.a.z + (w.b.z - w.a.z) * t, w.nz));
         return light ? [{ f, w, from, to, light }] : [];
       }).flat();
     });

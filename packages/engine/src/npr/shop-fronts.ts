@@ -38,19 +38,26 @@ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n)
 export const SHOP_LIGHT = LIGHTS.map(([from, c]) => (from > 0 ? `h > ${f(from)} ? vec3(${c.map(f).join(", ")})` : `vec3(${c.map(f).join(", ")})`)).join(" : ");
 
 /**
- * On the clinic's front, of 2077 or among the neons (ADR-0143 P3a-3), the second front, which the door of the game stands in, has the light of the
- * first one, by night and by day: the pane on the door's one side was yellow, on its other side and in the door pink, one room.
+ * On the clinic's wall, of 2077 or among the neons (ADR-0143 P3a-3), every front has the light of this one, by night and by day: the
+ * pane on the door's one side was yellow, on its other side and in the door pink, one room, and by day the far windows were brown.
  */
-export const CLINIC_LIGHT = { front: 1, as: 0 } as const;
+export const CLINIC_LIGHT = 0;
 
 /**
- * Walls whose pink fronts are warm by night, so a house of the model street has two pink ones at most (world m: x from and to, z from and
- * to): the rings' shop but for its two walls along the street, and the Siec's but for its front.
+ * Houses of the model street with two pink windows at most by night: by the seed's bin and where they stand (world m: x from and to, z
+ * from and to), only the fronts to the street (they face -z) up to the front `last` stay pink, the others are warm. A front is told by its
+ * wall's direction and its number, never by a place on it: a line through a pane left it with two colours. The rings' shop, and the Siec,
+ * whose door stands in its third front between two warm windows.
  */
-const WARM = [[350.9, 371, -79.45, -64.6], [358.85, 359.45, -84, -80.65], [325, 344.5, -71.55, -47]] as const;
-/** Whether this place (world m) is on one of them: here, and in GLSL. */
-export const onWarmWall = (x: number, z: number): boolean => WARM.some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
-const warmWall = WARM.map(([a, b, c, d]) => `vWorldPos.x > ${f(a)} && vWorldPos.x < ${f(b)} && vWorldPos.z > ${f(c)} && vWorldPos.z < ${f(d)}`).join(" || ");
+const WARM = [
+  { bin: 199, at: [350, 372, -88, -63], last: 9 },
+  { bin: 215, at: [324, 345, -73, -47], last: 0 },
+] as const;
+const STREET = -0.9;
+/** Whether the front `c` is one of those that are not pink, on a wall that faces `nz` along z, by any place on it: here, and in GLSL. */
+export const warmFront = (seed: number, c: number, x: number, z: number, nz: number): boolean =>
+  WARM.some(({ bin, at: [a, b, from, to], last }) => Math.floor(seed * 256) === bin && x > a && x < b && z > from && z < to && (nz > STREET || c > last));
+const warmHere = WARM.map(({ bin, at: [a, b, from, to], last }) => `(abs(floor(seed * 256.0) - ${f(bin)}) < 0.5 && vWorldPos.x > ${f(a)} && vWorldPos.x < ${f(b)} && vWorldPos.z > ${f(from)} && vWorldPos.z < ${f(to)} && (vNormal.z > ${f(STREET)} || c > ${f(last + 0.5)}))`).join(" || ");
 
 const rolled = ([a, b, k, parts]: readonly [number, number, number, number]): string => `mod(floor(seed * 256.0) * ${f(a)} + c * ${f(b)} + ${f(k)}, ${f(parts)}) / ${f(parts)}`;
 
@@ -64,9 +71,9 @@ export const shopLine = (line: string, night?: string): string => {
   const neon = (["light", "shutter"] as const).reduce((l, k) => l.replace(OLD[k], night ? `(${night} > mix(${SHOP_ROLL.from.map(f).join(", ")}, hash(vec2(c, seed * 31.0))) ? ${NEW[k]} : ${OLD[k]})` : NEW[k]), line);
   const both = (a: string, b: string): string => `#ifdef NEON\n${a}\n#else\n${b}\n#endif`;
   if (!line.includes(OLD.light)) return both(neon, line);
-  // The clinic's: the same rolls once more, by the other front's number.
-  const by = (l: string): string => `  if (${clinicWall("vWorldPos")} && abs(c - ${f(CLINIC_LIGHT.front)}) < 0.5) ${l.trim().replace("float ", "").replace(/\bc\b/g, f(CLINIC_LIGHT.as))}`;
-  const warm = `  if (h > ${f(DEEP)} && (${warmWall})) h = 0.0;`;
+  // The clinic's: the same rolls once more, by the one front's number.
+  const by = (l: string): string => `  if (${clinicWall("vWorldPos")}) ${l.trim().replace("float ", "").replace(/\bc\b/g, f(CLINIC_LIGHT))}`;
+  const warm = `  if (h > ${f(DEEP)} && (${warmHere})) h = 0.0;`;
   return `${both(neon, line)}\n#if defined(WORN) || defined(NEON)\n${both(`${by(neon)}\n${warm}`, by(line))}\n#endif`;
 };
 
@@ -75,10 +82,10 @@ const roll = (seed: number, c: number, [a, b, k, parts]: readonly [number, numbe
 /** How wide a wall's shop fronts are over its bays. */
 export const shopWide = (seed: number): number => ((seed * 3.1) % 1 > 0.5 ? 1 : 2);
 
-/** The light behind the front `c` of a wall (the screen's colour), on the clinic's own (`clinic`) as `CLINIC_LIGHT` has it, on a `warm` wall (`onWarmWall`) never pink; null with its shutter down. */
+/** The light behind the front `c` of a wall (the screen's colour), on the clinic's own (`clinic`) as `CLINIC_LIGHT` has it, a `warm` one (`warmFront`) never pink; null with its shutter down. */
 export const shopLight = (seed: number, c: number, clinic = false, warm = false): readonly [number, number, number] | null => {
   if (roll(seed, c, SHOP_ROLL.shutter) >= SHOP_ROLL.shut) return null;
-  const by = clinic && c === CLINIC_LIGHT.front ? CLINIC_LIGHT.as : c;
+  const by = clinic ? CLINIC_LIGHT : c;
   const its = roll(seed, by, SHOP_ROLL.light);
   const pink = its > SHOP_ROLL.pink[0] && its <= SHOP_ROLL.pink[1];
   const h = !pink ? its : !warm && by % 2 === 0 && (by < 4 || its < SHOP_ROLL.pinkLast) ? its + DEEP : 0;

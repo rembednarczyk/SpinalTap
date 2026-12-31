@@ -13,8 +13,11 @@ export const SHOP_LOOK = {
   roll: [3, 64, 101],
   /** A room in pink light: what is left of its light on the back wall, on the clinic's, and of the white in its palest things; how much of the light lies over all of a clinic's things. */
   rose: { back: 0.8, clinic: 1, pale: 0.35, soft: 0.65 },
-  /** The clinic's sheet on the glass, one in the middle of an opening over `least` metres wide: its plum, a white cross on it; half its size, how high its middle is and how far behind the pane (m). */
-  sheet: { color: [0.24, 0.13, 0.32], half: 0.3, high: 1.62, deep: 0.05, least: 0.95 },
+  /**
+   * The clinic's sheet on the glass, in two openings of five (by whole numbers: on the model street its first window and its last), of those over
+   * `least` metres wide: its plum, a white cross on it; half its size, how far off the opening's middle bar, how high its middle is and how far behind the pane (m).
+   */
+  sheet: { color: [0.24, 0.13, 0.32], half: 0.24, off: 0.3, high: 1.62, deep: 0.01, least: 0.95, roll: [2, 5, 1.5] },
 } as const;
 
 /** The kinds in `shopKind`'s order. */
@@ -244,9 +247,9 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
     }
   }
   if (kind < 0.5) col = mix(col, light * 1.05, ${f(L.rose.soft)} * rosy(light));
-  if (kind < 0.5 && pane.y > 0.0 && pane.z - pane.x > ${f(L.sheet.least)}) {
-    // Never cut by a pier: it hangs on the glass. White on plum, never red on white nor white on red; a door's glass has crosses of its own.
-    vec2 c = abs(from + s * ${f(L.sheet.deep)} - vec2(0.5 * (pane.x + pane.z), ${f(L.sheet.high)}));
+  if (kind < 0.5 && pane.y > 0.0 && pane.z - pane.x > ${f(L.sheet.least)} && mod(id + ${f(L.sheet.roll[0])} * floor(pane.x), ${f(L.sheet.roll[1])}) < ${f(L.sheet.roll[2])}) {
+    // Cut by no pier and no bar: it hangs on the glass of one half. White on plum, never red on white nor white on red; a door's glass has crosses of its own.
+    vec2 c = abs(from + s * ${f(L.sheet.deep)} - vec2(0.5 * (pane.x + pane.z) + ${f(L.sheet.off)}, ${f(L.sheet.high)}));
     float arm = ${f(L.sheet.half)} * 0.68;
     float white = max(cut(-arm, -c.x, px) * cut(-0.08, -c.y, px), cut(-0.08, -c.x, px) * cut(-arm, -c.y, px));
     col = mix(col, mix(vec3(${L.sheet.color.map(f).join(", ")}), vec3(0.92, 0.85, 0.92), white), cut(-${f(L.sheet.half)}, -max(c.x, c.y), px));

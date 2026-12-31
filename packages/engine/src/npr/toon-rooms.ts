@@ -40,19 +40,19 @@ export const ROOM_LOOK = {
   slant: 0.7,
   /** A home's pane with its lamps out: its colour, a share more or less from field to field, and one slanting glint over it: how strong and half how wide (m); by night its reveal is never darker than the last. */
   unlit: { glass: [0.15, 0.17, 0.21], uneven: 0.12, glint: [0.4, 0.09], reveal: [0.09, 0.095, 0.12] },
-  /** The steel of a home's frame and its bars, and what is left of it before a lit room; the two bars across at these shares of the pane's height, so a tenement's window has six fields. */
-  steel: { color: [0.315, 0.345, 0.405], lit: 0.41, bars: [0.64, 0.32] },
+  /** The steel of a home's frame and its bars, and what is left of it before a lit room; the two bars across at these shares of the pane's height, so a tenement's window has six fields; half as thick as so (m): the two upper ones and the lower one. */
+  steel: { color: [0.381, 0.417, 0.49], lit: 0.34, bars: [0.64, 0.32], half: [0.036, 0.024] },
   /**
    * A shop front with more glass than `most` metres across is parted by piers so wide, each opening under a low arch that rises this
    * share of its width: on the clinic, on the Siec beside it and on the rings' shop on the corner (world m: x from and to, z from and to).
    */
   parted: { most: 2.2, pier: 0.4, rise: 0.14, at: [[317.6, 338, -77, -71], [350, 369.5, -90, -76.5]] },
-  /** The clinic's portal of 2077 (world m along x, `portal.ts`): an opening it leaves less than `least` metres of to see is wall. */
+  /** The clinic's portal of 2077 (world m along x, `portal.ts`), and its door without one: an opening it leaves less than `least` metres of to see is wall. */
   portal: { from: 320.095, to: 322.705, least: 0.8 },
 } as const;
 
-/** The ground floor of the Stary Buks (world m: x from and to, z from and to), its windows lit by night in the bar's light; with the fronts of 2077 they are panes of its own (`STORY`). */
-export const LAMPED = { color: [0.8, 0.518, 0.192], hex: "#cc8431", at: [325.7, 334.6, -95.95, -94.2] } as const;
+/** The ground floor of the Stary Buks (world m: x from and to, z from and to), its windows lit by night in the bar's light; with the fronts of 2077 they are panes of its own (`STORY`). Nothing in them is lighter than `most`: a white lamp stood out of so small a pane. */
+export const LAMPED = { color: [0.8, 0.518, 0.192], most: 0.56, hex: "#cc8431", at: [325.7, 334.6, -95.95, -94.2] } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 const vec3 = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
@@ -77,8 +77,9 @@ export const LAMPED_GLSL = /* glsl */ `${KEPT_GLSL}
 /** A home's dark pane and its bars from afar, in \`facadeGlass\`: u and fy as there, the pane of a tenement from 0.24 to 0.8 of its storey. */
 export const FAR_PANES = {
   glass: vec3(L.unlit.glass),
+  half: f(L.steel.half[0]),
   steel: `${vec3(L.steel.color)} * mix(1.0, ${f(L.steel.lit)}, lit)`,
-  bars: `max(${L.steel.bars.map((b) => `step(abs(fy - ${f(Number((0.24 + 0.56 * b).toFixed(4)))}), 0.03 / storey)`).join(", ")}) * step(style, 1.5)`,
+  bars: `max(${L.steel.bars.map((b) => `step(abs(fy - ${f(Number((0.24 + 0.56 * b).toFixed(4)))}), ${f(L.steel.half[0])} / storey)`).join(", ")}) * step(style, 1.5)`,
 } as const;
 
 export const ROOMS_GLSL = /* glsl */ `
@@ -112,6 +113,13 @@ float leaning(vec2 s) {
 /** The light's colour k times as bright, deeper rather than greyer: the shade in a room of one light. */
 vec3 dusk(vec3 light, float k) {
   return light * mix(vec3(1.0), light, 0.4) * k;
+}
+
+/** A room of the \`LAMPED\` light with its lamps and its palest things down to its own tone; any other as it is. */
+vec3 lampLit(vec3 room, vec3 light) {
+  if (length(light - ${vec3(LAMPED.color)}) > 0.01) return room;
+  float k = min(${f(LAMPED.most)} / max(dot(room, vec3(0.2126, 0.7152, 0.0722)), 1e-3), 1.0);
+  return mix(light, room * k, k * k);
 }
 
 /** Somebody seen against the room: head, neck, sloping shoulders and arms; p from the middle between their feet (m). */
@@ -268,15 +276,10 @@ bool shopPier(vec2 q, vec2 meta) {
   if (pondPane(meta, c)) return false;
   float x = q.x - c * wide;
   vec2 opening = shopOpening(x, wide);
-  // On the clinic no window looks out over the door, and beside its portal of 2077 no sliver of one from behind the column.
+  // On the clinic no window looks out over the door, and beside it no sliver of one from behind the column.
   if (${clinicWall("vWorldPos")}) {
-#ifdef WORN
-    float least = ${f(L.portal.least)};
-#else
-    float least = 0.01;
-#endif
     vec2 o = opening + vWorldPos.x - x;
-    if (max(min(o.y, ${f(L.portal.from)}) - o.x, 0.0) + max(o.y - max(o.x, ${f(L.portal.to)}), 0.0) < least) return true;
+    if (max(min(o.y, ${f(L.portal.from)}) - o.x, 0.0) + max(o.y - max(o.x, ${f(L.portal.to)}), 0.0) < ${f(L.portal.least)}) return true;
   }
   return x < opening.x || x > opening.y || q.y > ground - 0.85 - shopArch(x, opening, wide);
 }
@@ -355,14 +358,15 @@ ${LAMPED_GLSL}
       float tall = pane.w - pane.y;
       float bar = front ? pane.w - 0.55 : pane.y + ${f(L.steel.bars[0])} * tall;
       float low = pane.y + ${f(L.steel.bars[1])} * tall;
+      float thick = front ? 0.03 : ${f(L.steel.half[0])};
       frame = cut(-0.04, -open, px);
-      if (style < 3.5 || front) frame = max(frame, span(in2.x, mid - 0.03, mid + 0.03, px));
-      if (style < 1.5 || front) frame = max(frame, span(in2.y, bar - 0.03, bar + 0.03, px));
-      if (style < 1.5 && !front) frame = max(frame, span(in2.y, low - 0.02, low + 0.02, px));
+      if (style < 3.5 || front) frame = max(frame, span(in2.x, mid - thick, mid + thick, px));
+      if (style < 1.5 || front) frame = max(frame, span(in2.y, bar - thick, bar + thick, px));
+      if (style < 1.5 && !front) frame = max(frame, span(in2.y, low - ${f(L.steel.half[1])}, low + ${f(L.steel.half[1])}, px));
       vec3 mirror = paneSky(in2, reflect(-v, n), floor(seed * 256.0) + c, px, day, front ? 1.0 : day);
       float sheen = pow(1.0 - facing, 3.0);
       if (pond) lit = 1.0;
-      vec3 room = pond ? pondWater(in2 - 0.5 * (pane.xy + pane.zw), s, pane.zw - pane.xy, c, px, dist, show) * mix(${f(POND.day)}, 1.0, night) : front ? shopRoom(in2, s, size, pane, light, id, shopKind(floor(seed * 256.0)), px, dist) : lamped ? shopRoom(in2, s, size, pane, light, id, 1.0, px, dist) : homeRoom(in2, s, size, pane, light, id, px, dist);
+      vec3 room = pond ? pondWater(in2 - 0.5 * (pane.xy + pane.zw), s, pane.zw - pane.xy, c, px, dist, show) * mix(${f(POND.day)}, 1.0, night) : front ? shopRoom(in2, s, size, pane, light, id, shopKind(floor(seed * 256.0)), px, dist) : lamped ? lampLit(shopRoom(in2, s, size, pane, light, id, 1.0, px, dist), light) : homeRoom(in2, s, size, pane, light, id, px, dist);
       seen = glazed(room, mirror, sheen, cut(pane.w - 0.16, in2.y, px), front ? lit * lit : lit, day);
       if (!front) {
         // Nobody home: grey glass that holds a little of the street's light, every field its own shade, and one glint across it.

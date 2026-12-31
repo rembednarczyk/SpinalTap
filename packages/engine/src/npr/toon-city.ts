@@ -199,6 +199,7 @@ ${LAMPED_GLSL}
     litCol = vec3(${LAMPED.color.join(", ")});
   }
   vec3 col = mix(church + passage > 0.5 ? dark : kept * ${FAR_PANES.glass}, litCol, lit);
+  mullion = (1.0 - step(${FAR_PANES.half}, mx)) * step(style, 3.5);
   transom = ${FAR_PANES.bars};
   if (passage < 0.5) col = mix(col, kept * ${FAR_PANES.steel}, max(mullion, transom) * detail);
 #else
