@@ -30,6 +30,8 @@ export const GOES: readonly Go[] = [
   go("bieg", 3, () => ({ speed: 5 })),
   go("chod-postoj-chod", 2.6, halt(1.4)),
   go("bieg-postoj-bieg", 2.6, halt(5)),
+  // A thug's speed is set in a frame.
+  go("bieg-stop", 1.2, (t) => ({ speed: t < 0 ? 3.5 : 0 })),
   go("chod-bieg-chod", 2.6, (t) => ({ speed: t < 1.3 ? from(t, 0, 0.3, 1.4, 5) : from(t, 1.3, 0.3, 5, 1.4) })),
   go("bieg-przewrot-bieg", 2, (t) => (t < 0 || t >= ROLL_TIME ? { speed: 5, crouch: t < 0 ? 0 : from(t, ROLL_TIME, 0.22, 1, 0) } : { speed: 5, crouch: clamp(t / 0.12), moves: { roll: t } as NonNullable<Transform["moves"]> })),
   go("cios-postoj", 1.2, (t, rig) => (once(t, rig, strike), { speed: 0 }), true),

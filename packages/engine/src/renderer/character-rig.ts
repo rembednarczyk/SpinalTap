@@ -89,7 +89,7 @@ export interface CharacterRig extends UpperRig {
   /** Left arm held in a fixed pose (shoulder X, elbow X), e.g. holding an umbrella; null under an imported model, which does not show the umbrella. */
   leftHold: readonly [number, number] | null;
   phase: number;
-  /** Shows every bone of the clips that have them (`clips/full-clip.ts`, G-2252): the heroine. */
+  /** Shows every bone of the clips that have them (`clips/full-clip.ts`, G-2252): the grown ones near enough (`full-reach.ts`). */
   full?: boolean;
   /** Forward stoop of the body at rest (radians around X), e.g. an old woman's bent back. */
   stoop: number;

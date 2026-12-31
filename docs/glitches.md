@@ -4859,6 +4859,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 20.12: krok 2a (strefy zamieszkania + Wyszyńskiego, lublin-wschod 736576e8) bez skutku: Bajkowskiego 413,8→nie rewir, Kapucyńska 385,6, Szewska 295,0, Kościuszki 345,7, Żmigród 434,5; police-over-tiles 2/16. Węzeł Królewska × Podwale ślepy (G-1812). Dalej krok (b): G-1807, potem komórki do Zamojskiej. Do przeglądu przed PR-em: usunięty test pojazdu w pierścieniu (pierścień zniknął) i nowe liczby w sections.test i living-streets.
 - 20.12: G-1812 nie jest przyczyną (szew nie przerywa ruchu). Gromada Królewska–Lubartowska–Bajkowskiego–Wyszyńskiego–Misjonarska bez wyjazdu: zachodni koniec Królewskiej (443;-94,5) ślepy, Lubartowska deptak (T-324), Wyszyńskiego kończy się na brzegu z=-470. Dalej krok (b) etapami: G-1807, potem komórki do Zamojskiej.
 - 20.12, krok b (komórki zamojska-0-0..1-1 i unii-0-0, szew Bernardyńskiej przesunięty na z -450, graf patroli bez zawracania e70ee983): rewiry po imporcie Kapucyńska 377,2 s, Kościuszki 391,4, Szewska 426,4, Plac Zamkowy 275,3, Stolarska 268,8 przy limicie 300,25; police-over-tiles 2/16 pada. Gromada ma wyjazd (sonda reach), ale nowe połączenia dały dalekim węzłom (Al. Unii, Kąpielowa, Al. Tysiąclecia) długie drogi powrotu. Sondy pojedynczych łączników: Al. Unii na północ 645 s, Podwale dla aut 768 s, przejazd z Kąpielowej −2 s; żaden nie wystarcza. Dalej potrzebna decyzja o limicie albo zasięgu rewiru (rewir Al. Unii ma 1,1 km). Bramki 7/7 zielone na gałęzi, złoty hash bez zmian; skan +1926 kluczy (1903 w siatce). Czerwone poza bramkami: traffic-junctions, lane-planner, tile-registry-parked, tile-registry-scenes. Przed PR: przegląd kuratora, e2e, grid:verify.
+- 31.12, decyzja użytkownika: po wznowieniu rozrostu mapy skrócić rewiry patroli, limit 300,25 s zostaje.
 
 ### G-1753 Narutowicza: luki i goły teren w nawierzchni po surowym imporcie
 - Ważność: S4 · Zasięg: dzielnica narutowicza (x −200..460, z −520..−270)
@@ -6222,15 +6223,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
 
-### G-2252 Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
-- Ważność: S3 · Zasięg: wstawanie po ogłuszeniu (klip gettingUp) i po powaleniu (standUp), wszystkie postacie
-- Opis: Pytanie użytkownika 29.12. Palce działają: klip gettingUp ma w fazie podparcia palce na 0 % (proste, jak przy dłoni płasko na ziemi), ale nadgarstek zgięty tylko 1-49 stopni zamiast ok. 90, więc dłoń zwisa w dół. Import zgięcie nadgarstka przenosi (hardLanding do 89, dodgeRoll do 93 stopni), czyli brak jest najpewniej w samym klipie; pliku źródłowego nie sprawdzono, bo nie ma go w kontenerze. standUp: najwyżej 56 stopni. Kierunek: gdy dłoń niesie ciężar na ziemi, kładzie się płasko, nadgarstek się zgina, palce lekko ugięte. Ten sam ruch powinien zdjąć 4,5 cm prawej dłoni w ziemi przy zwykłym wstawaniu (G-2193). Zmienia ruch rąk: zgoda użytkownika i film przed scaleniem.
-- Status: w naprawie (29.12: zgoda użytkownika na wdrożenie; Seki z trzema poprawkami, potem reszta postaci); wcześniej: zgłoszone, zgoda użytkownika 29.12 na próbę na Seki; wcześniej: zablokowane
-- Pakiet właściciela: packages/engine
-- Test przyjęcia: dłoń niosąca ciężar leży płasko do 15 stopni od gruntu, nadgarstek do 90 stopni, bez skoku, 39 postaci
-- Źródło sprawdzone 29.12 (Getting Up.fbx z Dysku): w samej animacji lewa dłoń przy podparciu stoi 75-78 stopni od płaskiej, prawa 38-48, więc wierny przekaz jej nie poprawi i płaską dłoń trzeba dodać w grze. W Stand Up leżące dłonie są w źródle 41-65 stopni od płaskiej, a po naszym zapisie 84-90: klip trzyma tylko kierunki ramienia, przedramienia i dłoni, bez obrotu dłoni wokół własnej osi. Obliczenie na 31 klipach Mixamo według wzorów gry: błąd obrotu dłoni mediana 21, co dziesiąta próbka ponad 74, najwyżej 134 stopnie; obojczyki (gra ich nie rusza) mediana 14, najwyżej 46; palce stóp najwyżej 63. Modele mają wszystkie te kości (54, sprawdzone 7 plików vrm). Propozycja pełnego przekazu kości czeka na decyzję użytkownika.
-- 29.12: próba na Seki przyjęta przez niezależnego recenzenta (7, 7, 8, 7, 7), film u użytkownika, decyzja czeka. Średnie odchylenie dłoni od animacji: chód 34 → 5 stopni, bieg 20 → 11, ciosy ok. 50 → 4, przewrót 73 → 4, wstawanie 32 → 3 i 58 → 5 (pomiar sprzed ostatnich poprawek). Do poprawy: prosty łokieć i niskie biodra przy wstawaniu po ogłuszeniu, poślizg dłoni 19 cm po powaleniu, za szybkie wyjście z przewrotu.
-
 ### G-2254 Mori ma łokieć zgięty w spoczynku o 26°, więc jego ręce są źle ułożone, gdy leży
 - Ważność: S3 · Zasięg: Doktor Mori z modelem z generatora: ogłuszony, martwy, trafiony od tyłu
 - Opis: Plik ripperdoc.vrm ma łokieć zgięty w spoczynku o ok. 26° (inni mężczyźni ok. 3°), a gra dodaje ten kąt do każdej pozy. Ogłuszony: dłoń 5 cm nad ziemią (próg 2,5). Martwy na plecach: lewa do 7 cm w ziemi (próg 3). Trafiony od tyłu: prawa 7 mm w fartuchu przez dwie klatki (próg 5 mm). Telefon: 22,4 cm od głowy (próg 22), w grze nie dzwoni. Cztery testy (lying-hands, lying-skin, death-hands-model, idle-hands-model) mają za zgodą użytkownika z 29.12 tymczasowy wyjątek tylko dla Moriego. Naprawa po próbie pełnego ruchu (G-2252): jeśli nowe przenoszenie klipu usuwa przyczynę, wyjątki znikają razem z nim; inaczej prosty łokieć w pliku generatora i nowe zdjęcia. Próba tylko w model-rig.ts: ogłuszony 1,8 cm nad ziemią, ale 12 innych testów pada (S/0132-e7/lokiec-proba.patch).
@@ -6238,6 +6230,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine + tools/blender
 - 29.12: piąty test, dead-hands (z #2196): Mori zabity po obezwładnieniu ma dłoń 4,8 cm nad ziemią (próg 2,5), zabity w chwycie 3,2 cm w ziemi (próg 1,5). W grze nieosiągalne: Mori prowadzi sklep (interactable), a takedownDistance pomija takie osoby. Wyjątek czeka na zgodę użytkownika.
 - 29.12: zgoda użytkownika na piąty wyjątek (dead-hands), wszedł do #2195.
+- 31.12: pełny ruch obsady w main (#2232); pięć wyjątków nadal potrzebnych (leżenie, śmierć, telefon), przyczyną jest prosty łokieć w pliku generatora.
 
 ### G-2255 Klękająca kobieta z bronią ma but 14 mm w ziemi przy niektórych chwytach broni
 - Ważność: S4 · Zasięg: mieszkańcy na base-female.vrm, wzrost 0,87
@@ -6395,6 +6388,39 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Druga kontrola #2230 (31.12): wóz trze o ścianę 0,5-1,0 kJ, stoi z pełnym gazem i rusza dopiero po przestawieniu; dojazd 62,2 i 71,5 s (przed #2230 52,5 i 61,3 s, 0,8-1,5 kJ). Przyczyna istniała przed #2230.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (world/police-driver, police-turn)
+
+### G-2292 Długa spódnica wydyma się w biegu jak balon (Sachiko, Kiku)
+- Ważność: S4 · Zasięg: Sachiko i Kiku w biegu z pełnym ruchem, do 18 m od kamery
+- Opis: Po #2232 udo nie wychodzi już przodem spódnicy, ale tkanina odsuwa się od nóg na całym obwodzie i w połowie kroku wygląda jak napompowana. Przy okazji: przez 2 klatki goleń wstającej Ume i Sachiko przecina przód spódnicy, a długa spódnica pojawia się nagle ok. 40. klatki wstawania. Kierunek: tył i boki bliżej nóg, przód zostaje. Film: S/ruch/obsada-kontrola/film-dla-uzytkownika.mp4.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: obwód spódnicy w biegu Sachiko i Kiku najwyżej o próg z testu skirt-legs szerszy niż w chodzie, udo nadal zakryte
+
+### G-2293 Pojedyncze szarpnięcia dłoni i kolana przy wstawaniu i zatrzymaniu obsady
+- Ważność: S4 · Zasięg: 1-3 klatki: Ume wstająca po powaleniu (prawa dłoń na laskę, 12 cm więcej niż w sąsiednich klatkach, ok. 3,4 s; main 1,7 cm), Sachiko w tym samym miejscu 5 cm, Kaito i ganger po ogłuszeniu 6 cm, kolano Sachiko przy zatrzymaniu z biegu 10 cm
+- Opis: Zmierzone w kontroli #2232 porównaniem kość po kości z main. Do złagodzenia razem z wyjątkami dłoni Moriego (G-2254).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2294 Zatrzymanie Seki ze sprintu nie ma testu głowy
+- Ważność: S4 · Zasięg: packages/engine, zatrzymanie Seki ze sprintu
+- Opis: Mutacja głowy Seki przy nagłym zatrzymaniu zmienia ruch o 134 mm i przechodzi przez testy ruchu (kontrola #2232). Dziś ruch jest poprawny.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: mutacja głowy przy zatrzymaniu pada
+
+### G-2295 Ogrodzenie nad zygzakiem na zboczu wisi nad wykopem
+- Ważność: S4 · Zasięg: w232362989 nad górnym biegiem w888479969, x 755..763, z -148..-143,8
+- Opis: Pięć przęseł ma dobrą linię i wysokość, ale ich stopa wisi 0,5-2,6 m nad gruntem, a krawędź tarasu jest 0,2-0,9 m za nimi. Widać to z dołu. Skutek wykopu pod pasem schodów 3 m zamiast ok. 1,5 m (T-132, G-237), kurator #2231.
+- Status: zablokowane (dopiero po scaleniu #2231)
+- Pakiet właściciela: packages/sim
+
+### G-2296 Planista dronów nie zna kurtyn świateł wzorcowej ulicy pod samym look=full
+- Ważność: S4 · Zasięg: tory patroli i dostaw przy wzorcowej ulicy, wygląd z ?look=full bez elewacje
+- Opis: Kurtyny z #2234 wiszą także przy włączonych dusk i neons, a LanePlanner w renderer/babylon-renderer.ts dostaje tylko cityLook.facades. Dziś kolizji nie ma: jeden z 11 torów przechodzi pod kurtyną (rząd x 404, z -97,5) na 5,46 m, pręty kończą się od ok. 7,7 m. Zgodność jest przypadkowa i bez testu. Kierunek: planista dostaje ten sam warunek co CellBuilder.street(). Innych dzielnic nie sprawdzono.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: tor drona nie przecina kurtyny przy look=full bez elewacje
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
