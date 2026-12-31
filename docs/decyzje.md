@@ -895,3 +895,8 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 - **Mural na klinice** nazywa się „Patronka od szwów”; obraz bez zmian, imię Bronka zostaje sprzedawczyni cebularzy (ADR-0140).
 - **Nowa Seki** wchodzi do gry od razu po zgodzie na arkusz, bez czekania na cieniowanie (ADR-0132 E8s).
 - **Nowe cieniowanie postaci** (ADR-0142) rusza teraz, przed resztą kolejki. Zasada z 23.12 zostaje: wchodzi do gry bez osobnego pytania, gdy niezależna ocena da co najmniej 7/10 w każdym punkcie, a stary wygląd zostaje pod przełącznikiem.
+
+**Graffiti (użytkownik, 31.12):** „Zdjąć z 99 i całkowicie przerysować - zrób na internecie research pod cyberpunkowe graffiti i znacząco popraw jakość wszystkich graffiti w mieście”.
+- 99 malunków znika z 35 domów z rejestru zabytków, na pozostałych domach z rejestru też nie powstaną. Nadbudowy 2077 zostają.
+- Wszystkie pozostałe malunki w mieście dostają nowe wzory i nowe rozmieszczenie: etap P3i w ADR-0143, dla wszystkich, bez przełącznika.
+- Z researchu: warstwy w kolejności malowania (at149st.com), litery z kości z bryłą i obwiednią (Berio i in., Expressive 2019), osobny styl gangu i puste miejsca dla oka (Night City, 80.lv), throw-upy, tagi i kana z Tokio (sabukaru.online), szablony, wałek i humor z Polski lat 80. (dzieje.pl).

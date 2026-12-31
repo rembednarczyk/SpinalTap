@@ -55,6 +55,7 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 | P3e | **zachodnie Krakowskie, Plac Litewski, Niecała, Chopina** | M | P3b |
 | P3f | **Czechówka, Podwale, doki** | S | P3d |
 | P3g | **drzewa i mała architektura**: korony z gałęzi i kęp liści zamiast gładkiej bryły, ławki, latarnie i bruk z detalem jak w wizji | M | ocena wzorcowego fragmentu |
+| P3i | **graffiti od nowa** (użytkownik, 31.12): co najmniej 28 własnych wzorów z warstwami farby (szkic, wypełnienie, wzór, kontur, bryła, błyski, zacieki, trzy stany wieku) w jednym atlasie zamiast ośmiu wielokątów; rodzaj dobrany do ściany, ten sam wzór najbliżej 60 m od siebie, znaki Hebi tylko na ich terytoriach; żadnego na domach z rejestru zabytków | L | nic |
 | P3h | **widok z góry**: dachy Starego Miasta i bliskie wieżowce z detalem, bez nowych megabudowli | L | P1, P3c |
 
 **Wzorcowy fragment (użytkownik, 24.12).** Ulica od kliniki do Neon Koi ma dojść do 8/10 w każdej cesze obok wizji, zanim styl pójdzie na resztę miasta. Kolejność: P1b → P3b-2 i P1d-1 (farba) → P1c (mokra ulica) i P1d-2 (światło, mgła) → P3a-3 (zużycie, zdobienia) → P4 (karp, patronka, akwarium) → ocena fragmentu → włączenie dla gracza (P2) → Brama Krakowska → reszta miasta. Ocena 31.12: cechy 1–6 mają od 6,5 do 7, więc przed włączeniem i Bramą idą cztery porcje poprawek F1–F4 i druga ocena ([wynik i zakres](../plany/ocena-wzorcowej-ulicy.md)).

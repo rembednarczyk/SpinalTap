@@ -32,6 +32,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 255 | ciężkie | 0143 F3 | wzorcowa ulica, porcja 3: pionowe szyldy, NEON KOI, drobne przedmioty | M | nic | engine/ui/tools |
 | 256 | ciężkie | 0143 F4 | wzorcowa ulica, porcja 4: tusz, fioletowe ściany i czerń | M | F1, F2 | engine/ui/tools |
 | 257 | ciężkie | 0143 ocena 2 | druga ocena fragmentu, próg 8/10 w cechach 1–6 | S, bez kodu | F1–F4 | engine/ui/tools |
+| 258a | lekkie | 0143 P3i | graffiti od nowa: wzornik, farba w silniku, rozmieszczenie bez domów z rejestru | L | nic, kafle mapy po schodach (#2231) | engine/osm-import/tools |
 | 208 | ciężkie | 0079 E3g | pomiar z telefonem: części pełnej mocy (`?koszt=moc`), dodatkowy kadr, czas startu, wnętrze Neon Koi | S | użytkownik z telefonem | pomiar |
 | 209 | ciężkie | 0079 E3h | co ujmujemy z pełnej mocy, żeby klatka zeszła do 33 ms | M | E3g | engine/ui/tools |
 | 210 | ciężkie | 0143 P2 | włączenie nowego wyglądu dla gracza, nowe migawki NPR | M | ocena 2 (8/10), 0079 E3h (33 ms); decyzje użytkownika z listy niżej | engine/ui/tools |
