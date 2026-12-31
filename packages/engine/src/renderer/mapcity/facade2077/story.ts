@@ -1,4 +1,3 @@
-import { LAMPED } from "../../../npr/toon-rooms";
 import type { Hood } from "./parts";
 
 /**
@@ -37,8 +36,6 @@ export interface StoryDesign {
   readonly flue?: { readonly u: number; readonly over: number };
   /** The shop window at this place along the front (m) keeps its light at night, whatever the shader draws its shutter by. */
   readonly open?: { readonly u: number };
-  /** The windows of a ground floor without shop fronts have a bar behind them, in light of this colour: the shader leaves a ground floor's homes dark. */
-  readonly lamps?: string;
 }
 
 /**
@@ -57,7 +54,7 @@ export const STORY: Readonly<Record<string, StoryDesign>> = {
   w66330642: { crown: { kind: "iron", arcade: 0.25, high: 2.3, ends: true, herbs: true } },
   // The pachinko: its balls on the attic, its pilasters all from over its neon.
   w67499274: { crown: { kind: "attic", raised: "balls", high: 1.62 }, pilasters: 5.02 },
-  // Hotel Vanilla: the Stary Buks lit on its ground floor; a vase on each of its two raised ends, and a balustrade between.
-  w66330638: { crown: { kind: "attic", raised: "ends", high: 3.05 }, lamps: LAMPED.hex },
+  // Hotel Vanilla: a vase on each of its two raised ends, and a balustrade between.
+  w66330638: { crown: { kind: "attic", raised: "ends", high: 3.05 } },
   r1156579: { crown: { kind: "plant", side: -1, tank: false, turbine: 0.92 } },
 };

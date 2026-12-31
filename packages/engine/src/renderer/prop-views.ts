@@ -195,7 +195,7 @@ export class PropViews {
     const { materials, shadow } = this.deps;
     const prop =
       view.kind === "block"
-        ? (materials.cityLook.facades || materials.cityLook.rooms) && isClinicDoor(view, at)
+        ? materials.cityLook.facades && isClinicDoor(view, at)
           ? buildClinicDoor(scene, materials, name, view, at)
           : buildBlock(scene, materials, name, view, at)
         : view.kind === "neon"

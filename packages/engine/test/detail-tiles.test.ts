@@ -4,13 +4,13 @@ import { chainVariant } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { type Mesh, MeshClass, Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { DETAIL_REACH, DETAIL_TILE, TileLayout, TileLod } from "../src/renderer/mapcity/detail-tiles";
+import { DETAIL_REACH, DETAIL_TILE, MID_LEAVES, TileLayout, TileLod } from "../src/renderer/mapcity/detail-tiles";
 import { farTree, tree } from "../src/renderer/mapcity/prop-green";
 import { farModel, nearModel } from "../src/renderer/mapcity/prop-models";
 import { toWorld } from "../src/renderer/mapcity/prop-batch";
 import { treeSpeciesOf } from "../src/renderer/mapcity/prop-shapes";
 import { StreetProps } from "../src/renderer/mapcity/street-props";
-import { FULL_LEAVES, MID_LEAVES } from "../src/renderer/mapcity/tree-plan";
+import { FULL_LEAVES } from "../src/renderer/mapcity/tree-plan";
 
 const item = (prop: StreetPropKind, x: number, z: number, variant = 0): StreetPropItem => ({ prop, x, y: 0, z, yaw: 0, variant });
 
