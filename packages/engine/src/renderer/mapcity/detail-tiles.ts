@@ -9,7 +9,6 @@ import { farGrownOf, tree } from "./prop-green";
 import { chainModel, farModel, nearModel } from "./prop-models";
 import type { BakePart, Placement } from "./sliced-bake";
 import { grownOf } from "./prop-shapes";
-import { TileFade, indicesOf } from "./tile-fade";
 import { MID_LEAVES } from "./tree-plan";
 
 /**
@@ -135,19 +134,14 @@ export class TileLayout {
   }
 }
 
-/** Further apart than this two looks of the camera are a jump (m), and the tiles change at once. */
-const JUMP = 25;
-
 /**
  * A block mesh's level per tile: its index buffer made of the block's own triangles and each tile's
- * full, coarse or far range, set again only when a tile changes its level; in play by a fade (`tile-fade.ts`).
+ * full, coarse or far range, set again only when a tile changes its level.
  */
 export class TileLod {
   /** A tile's level: 0 in full, 1 coarse, 2 from afar. */
   private readonly level: number[];
   private set = false;
-  private readonly fade: TileFade;
-  private last: { readonly x: number; readonly z: number } | null = null;
 
   constructor(
     private readonly mesh: Mesh,
@@ -157,21 +151,10 @@ export class TileLod {
     private readonly tiles: readonly DetailTile[],
   ) {
     this.level = tiles.map(() => 2);
-    this.fade = new TileFade(mesh, indices);
   }
 
-  /**
-   * The levels for the camera at `eye`, `dt` s after the last look: a tile fades into its new level; without `dt`, or after
-   * a jump of the camera, at once. True when a level changed.
-   */
-  show(eye: { readonly x: number; readonly z: number }, dt = 0): boolean {
-    const smooth = dt > 0 && this.set && this.last !== null && Math.hypot(eye.x - this.last.x, eye.z - this.last.z) < JUMP;
-    this.last = { x: eye.x, z: eye.z };
-    if (smooth) this.fade.update(dt);
-    else this.fade.end();
-    // One change at a time: what falls due meanwhile waits for its end.
-    if (this.fade.running) return false;
-    const was = [...this.level];
+  /** The levels for the camera at `eye`; true when the index buffer changed. */
+  show(eye: { readonly x: number; readonly z: number }): boolean {
     let changed = !this.set;
     this.tiles.forEach((t, i) => {
       const d = Math.hypot(t.x - eye.x, t.z - eye.z);
@@ -182,20 +165,16 @@ export class TileLod {
     });
     if (!changed) return false;
     this.set = true;
-    if (smooth) {
-      const turned = this.tiles.flatMap((_, i) => (was[i] === this.level[i] ? [] : [i]));
-      this.fade.start(turned.map((i) => this.range(i, was[i]!)), turned.map((i) => this.range(i, this.level[i]!)), () => this.draw());
-    } else this.draw();
+    const ranges: (readonly [number, number])[] = [[0, this.own], ...this.tiles.map((t, i) => [t.full, t.coarse, t.far][this.level[i]!]!)];
+    const count = ranges.reduce((n, [a, b]) => n + b - a, 0);
+    const out = this.indices instanceof Uint16Array ? new Uint16Array(count) : new Uint32Array(count);
+    let at = 0;
+    for (const [a, b] of ranges) {
+      out.set(this.indices.subarray(a, b), at);
+      at += b - a;
+    }
+    this.mesh.setIndices(out, this.mesh.getTotalVertices());
     return true;
-  }
-
-  private range(tile: number, level: number): readonly [number, number] {
-    const t = this.tiles[tile]!;
-    return [t.full, t.coarse, t.far][level]!;
-  }
-
-  private draw(): void {
-    this.mesh.setIndices(indicesOf(this.indices, [[0, this.own], ...this.tiles.map((_, i) => this.range(i, this.level[i]!))]), this.mesh.getTotalVertices());
   }
 
   /** Tiles drawn in full now (debug and tests). */

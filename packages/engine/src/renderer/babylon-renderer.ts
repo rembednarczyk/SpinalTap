@@ -443,7 +443,6 @@ export class BabylonRenderer implements RenderPort {
     this.fx.rainWeather.setLevel(rainShare(weather.rain));
     this.fx.skyHaze.set(weather);
     this.materials.wet.setWetness(weather.wetness);
-    this.materials.wind.setRain(rainShare(weather.rain));
     this.atmosphere.setCloud(weather.cloud);
   }
 
@@ -513,8 +512,6 @@ export class BabylonRenderer implements RenderPort {
     // W-3's line and welds on the figures' clock: a frozen game holds them as it holds the walks (G-1499).
     this.w3.update(figures, this.stage.options.reference);
     if (!this.stage.options.reference) this.materials.pond.update(figures);
-    // No wind in a still picture nor in a game stepped by hand: which way a leaf bends would hang on the frames drawn before.
-    this.materials.wind.update(this.stage.options.reference || this.loading.stepped ? null : figures);
     // In the hall's rooms its own light replaces the sky's; the city outside its walls goes off in its update (ADR-0082 §3.8).
     this.smallRooms.update(this.rig.camera.position);
     const indoor = this.w3.interior ? "w3" : this.smallRooms.interior ? "room" : "alchemia";

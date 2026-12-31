@@ -2,7 +2,7 @@ import { leafAlpha } from "../../npr/leaf-light";
 import type { MeshSink, Rgba, Vec } from "../mesh-sink";
 import { blob, norm, paint, tube, v3 } from "./prop-kit";
 import { face, vertex } from "./sink-ops";
-import { CLUSTER, FAR_LEAVES, type LeafDensity, crownSway, fit, hash, leaf, shade } from "./tree-plan";
+import { CLUSTER, FAR_LEAVES, type LeafDensity, fit, hash, leaf, shade } from "./tree-plan";
 import { TREE_SHAPES } from "./flora-shapes.generated";
 
 /*
@@ -76,7 +76,7 @@ export const leaves = (sink: MeshSink, clumps: readonly Vec[], greens: readonly 
       const out = norm(v3(crown.x + d.x * r * 0.5, crown.y + d.y * r * 0.5 + lift, crown.z + d.z * r * 0.5));
       const light = (0.68 + 0.3 * depth) * (1 + 0.16 * d.y * r) * (out.y > 0.5 ? 1.12 : 1);
       const [red, g, b, solid] = shade(green, light);
-      leaf(sink, p, out, density.leaf * (0.8 + 0.45 * hash(ci, k, 5, 17)), [red, g, b, density.lit ? leafAlpha(0.5 * depth + 0.5 * hash(ci, k, 6, 18)) : solid], density.form, crownSway(density, depth, crown.y));
+      leaf(sink, p, out, density.leaf * (0.8 + 0.45 * hash(ci, k, 5, 17)), [red, g, b, density.lit ? leafAlpha(0.5 * depth + 0.5 * hash(ci, k, 6, 18)) : solid], density.form);
     }
   });
 };
