@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BARRIER_PIECE, BARRIER_THICKNESS, LAMP_HOSTS, LOW_WALL, type StreetPropItem, barrierLayout } from "@seki/core";
 import { Simulation, W3_BARRIERS, WORLD_BARRIERS, WORLD_CHUNKS, WORLD_SCENERY, ground, groundY } from "../src";
 import { RETAINED_FACE, RETAINED_SIDE, barrierPieces, barrierPrism, distanceToBarrier } from "../src/content/lublin/barriers";
+import { terraceY } from "../src/content/lublin/terrain";
 import { barrierBlocked, barrierFooting, barrierReads, groundReads, lineOverhang } from "../src/content/world-barriers";
 import type * as WorldBarriers from "../src/content/world-barriers";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
@@ -68,7 +69,8 @@ describe("the map's barriers in the game (ADR-0077 point 4)", () => {
       const across = { x: Math.cos(item.yaw), z: -Math.sin(item.yaw) };
       const stepped = b.kind === "retaining-wall" && nearBreakline(item.x, item.z);
       const sides = (x: number, z: number) => Math.min(...[RETAINED_FACE, -RETAINED_FACE, 1, -1].map((d) => groundY(x + across.x * d, z + across.z * d)));
-      const ground = stepped ? sides(item.x, item.z) : groundY(item.x, item.z);
+      // By a flight cut into a terrace a fence stands on the terrace (G-2278).
+      const ground = stepped ? sides(item.x, item.z) : b.kind === "fence" || b.kind === "hedge" ? Math.max(groundY(item.x, item.z), terraceY(item.x, item.z)) : groundY(item.x, item.z);
       // Holding a step, from the lowest of its ends and middle (G-975).
       const levelled = stepped && b.rise === 0 ? Math.abs(item.y - Math.min(ground, sides(item.x - half.x, item.z - half.z), sides(item.x + half.x, item.z + half.z))) : Infinity;
       expect(Math.min(Math.abs(item.y - ground), b.rise === 0 ? Math.abs(item.y - lowEnd) : Infinity, levelled), `${item.x},${item.z}`).toBeLessThan(0.05);

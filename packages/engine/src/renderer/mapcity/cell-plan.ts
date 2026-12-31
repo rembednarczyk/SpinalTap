@@ -6,10 +6,8 @@ import { planFarBuilding, planNearBuilding } from "./facade-plan";
 import { isLandmarkFrame, monumentLit, planFarLandmark, planLandmarkCables, planLandmarkSigns, planNearLandmark } from "./landmarks";
 import { pondHouse } from "./koi-wall";
 import { type SignGround, planBuildingSigns } from "./sign-plan";
-import { planStreetBladeCases } from "./street-blades";
 import { planVenueSigns } from "./venue-plan";
 import { designOf } from "./facade2077/assigned";
-import { plainDoorGlass } from "./facade2077/door-glass";
 import { planFarFacade2077 } from "./facade2077/plan-far";
 import { type Fronts2077, behind } from "./facade2077/plan-near";
 import { openCourse } from "./facade2077/portal";
@@ -80,7 +78,6 @@ export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], l
     if (fronts && !front) townWalls(sink, from, sink.vertexCount, f, lite ? [] : drainpipes(f));
     doorwayFrames(sink, f);
     if (front) wornWalls(sink, from, f);
-    else if (rooms) plainDoorGlass(sink, f, lite);
     // With a front of 2077 comes its superstructure of 2077 (P3b), on the houses of that table.
     if (!front || !planNearSuper(sink, f, lite, place)) planNearVertical(sink, f, place);
     // The clutter on the walls keeps off what is built there; its draws are the same either way.
@@ -91,8 +88,3 @@ export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], l
     if (!lite && place) planShopfronts(f, place);
   }
 };
-
-/** The cases of the model street's upright signs, near and far alike; `street` is the ground under them, null outside the full look (ADR-0143 F3). */
-export function planStreetCases(sink: MeshSink, frames: readonly FacadeFrame[], street: SignGround | null): void {
-  if (street) planStreetBladeCases(sink, frames, street);
-}

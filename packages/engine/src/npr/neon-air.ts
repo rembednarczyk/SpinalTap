@@ -1,4 +1,3 @@
-import { LEAF_LIGHT_GLSL } from "./leaf-light";
 import { FILM, SEEN } from "./film-curve";
 import { NEON_FIELD } from "./neon-field";
 import { NEON_LOOK, hueOf } from "./neon-look";
@@ -171,8 +170,8 @@ export const NEON_GLINT_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROU
 #endif
 `;
 
-/** The street in the neons' light, and what the leaves of the trees on it hold, before the haze. */
-export const NEON_STREET_GLSL = /* glsl */ `${LEAF_LIGHT_GLSL}#if defined(NEON) && defined(MAP_GROUND)
+/** The street in the neons' light, before the haze. */
+export const NEON_STREET_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROUND)
   color = neonStreet(color, neonOnGround(vWorldPos.xz), neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
 #ifdef KOI_GLOW
   // The fish of light shines on the wet stone past the grid, whose steps would show only the hue of it.

@@ -3,7 +3,7 @@
 Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, numery zostają; nowe wiersze od 31.12 mają numery od 203). Kroki 1–9 to kolejność z sekcji 6 przeglądu (`docs/plany/przeglad-adr-22-12.md`), przyjęta przez użytkownika 22.12 (`docs/decyzje.md`, „Przegląd otwartych ADR-ów: osiem odpowiedzi”). Wyróżniki są pogrubione. Zakres, liczby i test przyjęcia każdego etapu są w jego ADR-ze; gdy ta tabela mówi co innego niż ADR, obowiązuje ADR. Po scaleniu etapu wykreśl jego wiersz tutaj, a w ADR-ze oznacz go „(zrobione DD.MM, #N)”.
 
 ## Jak czytać
-- **Grupa „ciężkie”** idzie przed krokami 1–9: pełny ruch obsady (29.12), nowa Seki i „Pełna moc”. Kolejność „Pełnej mocy” (`docs/decyzje.md`, 24.12 i „Plan po pomiarze pełnej mocy na telefonie”, 29.12): ocena fragmentu, pomiar części, co ujmujemy, włączenie, Brama Krakowska, reszta miasta. Z „Kolejności ciężkich prac” (27.12) wszystko jest w main. 0142 idzie zaraz po oknach wzorcowej ulicy (użytkownik, 31.12).
+- **Grupa „ciężkie”** idzie przed krokami 1–9: pełny ruch obsady (29.12), nowa Seki i „Pełna moc”. Kolejność „Pełnej mocy” (`docs/decyzje.md`, 24.12 i „Plan po pomiarze pełnej mocy na telefonie”, 29.12): ocena fragmentu, pomiar części, co ujmujemy, włączenie, Brama Krakowska, reszta miasta. Z „Kolejności ciężkich prac” (27.12) wszystko jest w main. Miejsce 0142 w tej grupie jest umowne.
 - **Generator postaci (0132) ma jedno stałe miejsce**, aż Mori i Seki będą w grze (zgody z 23.12, pkt 10). Mori jest w grze od 29.12 (#2195), zostaje E8s. Reszta kolejki korzysta z dwóch pozostałych miejsc.
 - **Dwa miejsca na ADR-y naraz, w rozłącznych obszarach:** jedno bierze najwyższy wolny wiersz „sim”, drugie najwyższy wolny „engine/ui/tools”. Wiersz z dwoma obszarami zajmuje oba. Trzecie miejsce jest na glitche.
 - **Wolny** znaczy: wszystko z kolumny „Zależy od” jest w main. Zablokowany wiersz się omija, a nie czeka na niego.
@@ -23,16 +23,15 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 ## Kolejność
 | Lp. | Krok | Etap | Zakres | Rozmiar | Zależy od | Obszar |
 |---|---|---|---|---|---|---|
-| 203 | lekkie | 0145 2b | etap 2 zrobiony 31.12 (#2232); zostaje usunięcie `?ruch=dawny` po pomiarze kosztu na telefonie | S | pomiar na telefonie | engine |
-| 204 | ciężkie | 0145 3 | czy reguła dłoni nad ziemią (#2190, #2196) jest jeszcze potrzebna; pięć wyjątków Moriego (G-2254) | bez wyceny | nic (0145 2 w main) | engine/ui/tools |
-| 205 | ciężkie | 0145 4 | odłożone poprawki ruchów: G-2054, G-2055, G-2174, G-2179 | bez wyceny | nic (0145 2 w main) | engine/ui/tools |
-| 206 | ciężkie | 0132 E8s | nowa Seki według wzoru z 29.12, w toku (runda 8) | L | do gry po zgodzie użytkownika na arkusz | engine/ui/tools |
-| 253 | ciężkie | 0143 F1 | wzorcowa ulica, porcja 1: okna, witryny i drzwi, obraz przyjęty 31.12, domknięcie | M | nic | engine/ui/tools |
+| 203 | ciężkie | 0145 2 | pełny ruch kości u reszty obsady, w toku; film dla użytkownika przed scaleniem | bez wyceny | nic | engine/ui/tools |
+| 204 | ciężkie | 0145 3 | czy reguła dłoni nad ziemią (#2190, #2196) jest jeszcze potrzebna; pięć wyjątków Moriego (G-2254) | bez wyceny | 0145 2 | engine/ui/tools |
+| 205 | ciężkie | 0145 4 | odłożone poprawki ruchów: G-2054, G-2055, G-2174, G-2179 | bez wyceny | 0145 2 | engine/ui/tools |
+| 206 | ciężkie | 0132 E8s | nowa Seki według wzoru z 29.12, w toku (runda 6) | L | do gry po zgodzie użytkownika na arkusz | engine/ui/tools |
+| 253 | ciężkie | 0143 F1 | wzorcowa ulica, porcja 1: okna, witryny i drzwi, w toku | M | nic | engine/ui/tools |
 | 254 | ciężkie | 0143 F2 | wzorcowa ulica, porcja 2: mokry bruk i mgła, kropki na odbiciach | M | F1 | engine/ui/tools |
-| 255 | zrobione 31.12 (#2234) | 0143 F3 | wzorcowa ulica, porcja 3: pionowe szyldy, NEON KOI, drobne przedmioty | M | nic | engine/ui/tools |
+| 255 | ciężkie | 0143 F3 | wzorcowa ulica, porcja 3: pionowe szyldy, NEON KOI, drobne przedmioty | M | nic | engine/ui/tools |
 | 256 | ciężkie | 0143 F4 | wzorcowa ulica, porcja 4: tusz, fioletowe ściany i czerń | M | F1, F2 | engine/ui/tools |
 | 257 | ciężkie | 0143 ocena 2 | druga ocena fragmentu, próg 8/10 w cechach 1–6 | S, bez kodu | F1–F4 | engine/ui/tools |
-| 258a | lekkie | 0143 P3i | graffiti od nowa: wzornik, farba w silniku, rozmieszczenie bez domów z rejestru | L | nic, kafle mapy po schodach (#2231) | engine/osm-import/tools |
 | 208 | ciężkie | 0079 E3g | pomiar z telefonem: części pełnej mocy (`?koszt=moc`), dodatkowy kadr, czas startu, wnętrze Neon Koi | S | użytkownik z telefonem | pomiar |
 | 209 | ciężkie | 0079 E3h | co ujmujemy z pełnej mocy, żeby klatka zeszła do 33 ms | M | E3g | engine/ui/tools |
 | 210 | ciężkie | 0143 P2 | włączenie nowego wyglądu dla gracza, nowe migawki NPR | M | ocena 2 (8/10), 0079 E3h (33 ms); decyzje użytkownika z listy niżej | engine/ui/tools |
@@ -241,11 +240,11 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 252 | po umówionych | 0099 W10 | kapsuła na Jezuickiej, mieszkanie Seki, 4 PR-y | M, S, M, S | W9 | engine/ui/tools |
 
 ## Co blokuje użytkownik
-- **Odpowiedzi (31.12):** nic nie czeka. Rozstrzygnięte: graffiti znika z zabytków i powstaje od nowa (0143 P3i), stary mundurek Seki odpada, po montażu wszczepu zmieniają się oczy i ręce albo część na karku (0132 E8s i E12), rewiry patroli będą krótsze (0114 N3).
+- **Odpowiedzi (31.12):** graffiti na zabytkach (0062 N1); wejście Seki, mundurek i widoczne wszczepy (0132 E8s i E12); tytuł muralu z Bronką (0140); rewiry patroli (0114 N3).
 - **Przed 0143 P2:** dwa kadry (klinika i deptak), farba w całości, słabsza albo wcale, światło neonów na postaciach.
 - **Zdjęcia:** cztery ściany Trybunału (0062 T1, od niego zależy 0141 E2), jeśli nie znajdzie się zdjęć na czystej licencji.
 - **Telefon:** pomiar 0079 E3g i klucz podpisu APK (0079 E3f).
-- **Gra i filmy:** walka w W-3 (0089 8b, 7b), arkusz nowej Seki (0132 E8s), ocena kadrów świadka (0138).
+- **Gra i filmy:** walka w W-3 (0089 8b, 7b), film pełnego ruchu obsady (0145 2), arkusz nowej Seki (0132 E8s), ocena kadrów świadka (0138).
 
 ## Projekty z 23.12 (wiersze „po umówionych”)
 Projekty po krytyce leżą w `docs/plany/pomysly-23-12/`: `poprzednio.md` (0057 E3, E4), `uraza.md` (0141 E1, E4, E5), `cicha-trasa.md` (0106 E7), `pokoje.md` (0099 W9), `kapsula.md` (0099 W10). Żaden nie zmienia zapisu ani złotego hasha.

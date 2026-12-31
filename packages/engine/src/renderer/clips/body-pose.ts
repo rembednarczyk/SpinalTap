@@ -17,7 +17,7 @@ import { footUnder, levelToes, plantFeet, standOn, standOnToes, treadGround, tur
 import { rollFrame } from "./roll-clips";
 import { poseTaunt } from "./taunt-clip";
 import { turnFrame } from "./turn-clips";
-import { keepPelvis, poseUpper } from "./upper-clips";
+import { poseUpper } from "./upper-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
@@ -387,9 +387,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   // The ladder pose under the way out over the top, or the drop, gives way to its clip.
   if (alive) poseLadder(rig, 1 - (whole.out?.w ?? 0));
   rig.body.position.x += shift - s.shift;
-  const under = rotationOf(rig.body).clone();
   s.shift = shift + easeCuts(rig, dt, crouchShown(rig) > 0, speed, alive ? feet : 0);
-  if (alive && rig.full) keepPelvis(rig, under);
   s.onFeet += (free - s.onFeet) * Math.min(1, dt * IDLE_EASE);
   // Only a figure with a blade: it goes where the boot in its place would, and in a run both feet come down to the ground (body mods, `noga-ploza`).
   s.run += (Math.min(1, Math.max(0, (speed - RUNS[0]) / (RUNS[1] - RUNS[0]))) - s.run) * Math.min(1, dt * IDLE_EASE);

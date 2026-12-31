@@ -17,12 +17,7 @@ import { handsOf, watchHands } from "./skin-low";
  */
 
 const s = armScene();
-/** As far from the camera, or with `?ruch=dawny`: the clips without every bone of theirs. */
-const plain = armScene(false);
-beforeAll(async () => {
-  await s.warm();
-  await plain.warm();
-}, 20_000);
+beforeAll(s.warm, 20_000);
 
 type Dressed = Awaited<ReturnType<typeof s.dressed>>;
 const EVERYONE = Object.keys(LYING_LIFTS).map((who) => (who === "heroine" ? "seki" : who));
@@ -40,11 +35,11 @@ const out = async (cast: string): Promise<Dressed> => {
   return d;
 };
 /** `cast` knocked down, `frames` ago. */
-const down = async (cast: string, frames: number, on = s): Promise<Dressed> => {
-  const d = await on.dressed(cast);
-  on.go(d, {}, 10);
+const down = async (cast: string, frames: number): Promise<Dressed> => {
+  const d = await s.dressed(cast);
+  s.go(d, {}, 10);
   startStagger(d.rig, MELEE_KNOCKDOWN);
-  on.go(d, {}, frames);
+  s.go(d, {}, frames);
   return d;
 };
 describe("the hands of one knocked out (G-2193)", () => {
@@ -164,22 +159,13 @@ describe("whose hands are left as they are (G-2193)", () => {
     return JSON.stringify(armsOf(d.rig)) !== JSON.stringify(was);
   };
 
-  it("one knocked down the first time, far off: its hand is in the ground and stays", async () => {
-    const d = await down("goro", 88, plain);
+  it("one knocked down the first time: its hand is in the ground and stays", async () => {
+    const d = await down("goro", 88);
     expect(Math.min(...handsOf(d)())).toBeLessThan(-0.03);
     expect(turned(d)).toBe(false);
     // Knocked out there it would come up.
     d.rig.knockout = 0.1;
     expect(turned(d)).toBe(true);
-    plain.leave(d);
-  });
-
-  it("near, with every bone of the clip, the hand that carries him lies on the ground by itself (G-2252)", async () => {
-    const d = await down("goro", 88);
-    const low = Math.min(...handsOf(d)());
-    expect(low, "into it").toBeGreaterThan(-0.005);
-    expect(low, "over it").toBeLessThan(0.01);
-    expect(turned(d)).toBe(false);
     s.leave(d);
   });
 
