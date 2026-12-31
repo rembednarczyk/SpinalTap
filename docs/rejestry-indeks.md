@@ -23,7 +23,8 @@ Backlog „Następne”:
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 - 7. [19.12, decyzja użytkownika] Ruch według polskiego prawa drogowego (ADR-0133).
 
-Decyzje z 7 dni do 20.12 (76):
+Decyzje z 7 dni do 23.12 (68):
+- 23.12 · Nowe cieniowanie postaci
 - 20.12 · Pytanie użytkownika 20.12
 - 20.12 · Kolejka ADR-ów od najbliższych końca (20.12, polecenie użytkownika „pokolejkuj od tych najbardziej skończonych”)
 - 19.12 · ADR-0131 krok 1a w jednym PR z etapem 2 (tryb nocny, 19.12)
@@ -91,15 +92,6 @@ Decyzje z 7 dni do 20.12 (76):
 - 17.12 · Korytarz S na poziomie 6 po osłonach 7a (17.12, ADR-0089)
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
-- 16.12 · Kamera gangu bez policji (16.12, ADR-0116)
-- 16.12 · Tolerancja gangu po przestępstwie na jego terenie (16.12, ADR-0116/ADR-0091)
-- 16.12 · Czyny nielegalne przy policji (16.12, ADR-0116 etap 8)
-- 16.12 · Sieć ulic per dzielnica (16.12, ADR-0114 E4 cz.3)
-- 16.12 · Walka wręcz z klipów Mixamo (16.12, ADR-0125)
-- 16.12 · Animacje Mixamo z Dysku i kandydaci (16.12)
-- 16.12 · Walka wręcz: pięści i broń biała (16.12)
-- 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
-- 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
 ## Glitche (974: ID · ważność · status · pakiet · tytuł)
 
@@ -1088,7 +1080,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 - 7. [19.12, decyzja użytkownika] Ruch według polskiego prawa drogowego (ADR-0133).
 
-## Decyzje (253: data · początek wpisu)
+## Decyzje (256: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -1343,6 +1335,9 @@ Decyzje z 7 dni do 20.12 (76):
 - ? · Ruch obsady
 - ? · Okna wzorcowej ulicy
 - ? · Więcej zapalonych okien
+- ? · Mural na klinice
+- ? · Nowa Seki
+- 23.12 · Nowe cieniowanie postaci
 
 ## Topografia (448: ID · miejsce · status)
 

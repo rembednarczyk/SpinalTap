@@ -890,3 +890,8 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 - **Ruch obsady** (ADR-0145 etap 2): zgoda na scalenie #2232 po poprawkach, przyjętej kontroli i zielonych testach.
 - **Okna wzorcowej ulicy** (ADR-0143 F1): czwarta, wąska runda (drzwi na telefonie, SIEĆ w dzień), potem scalenie za `?look=full`.
 - **Więcej zapalonych okien** na piętrach 14 domów wzorcowej ulicy, według arkusza próbnego; mrok zostaje.
+
+**Mural, nowe cieniowanie i wejście Seki (użytkownik, 31.12):** „2. tytuł muralu zmienić. 3. Dać nowe cieniowanie postaci i Seki od razu do gry”.
+- **Mural na klinice** nazywa się „Patronka od szwów”; obraz bez zmian, imię Bronka zostaje sprzedawczyni cebularzy (ADR-0140).
+- **Nowa Seki** wchodzi do gry od razu po zgodzie na arkusz, bez czekania na cieniowanie (ADR-0132 E8s).
+- **Nowe cieniowanie postaci** (ADR-0142) rusza teraz, przed resztą kolejki. Zasada z 23.12 zostaje: wchodzi do gry bez osobnego pytania, gdy niezależna ocena da co najmniej 7/10 w każdym punkcie, a stary wygląd zostaje pod przełącznikiem.
