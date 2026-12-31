@@ -203,7 +203,8 @@ describe("a window where nobody is home", () => {
 describe("wide shop windows by the clinic", () => {
   const META = wallMeta(3.6, 3, 9, 0.3) as V2;
   const IN = [333, 1.5, -74];
-  const wide = 3 * ((0.3 * 3.1) % 1 > 0.5 ? 1 : 2);
+  const SEED = 0.3;
+  const wide = 3 * ((SEED * 3.1) % 1 > 0.5 ? 1 : 2);
   const opening = (x: number, at: readonly number[], w = wide): number[] => worn.call("shopOpening", [x, w], globals(1, at)).value as number[];
   const pier = (x: number, y: number, at: readonly number[] = IN, meta: V2 = META): boolean => worn.call("shopPier", [[x, y], [...meta]], globals(1, at)).value as boolean;
 
