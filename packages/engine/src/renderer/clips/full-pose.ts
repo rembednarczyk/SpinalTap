@@ -103,6 +103,13 @@ export const layClavicle = (rig: CharacterRig, side: 0 | 1, f: FullTurns | null,
   s.holds[side] = s.holds[side] * (1 - w) + w * (f?.holds[side] ?? 0);
 };
 
+/** How much of each bone of the back and the shoulders shows, and those again `share` of the way: a death lets go of them with the pose it died in. */
+export const backOf = (rig: CharacterRig): readonly number[] => shown.get(rig)?.w.slice(0, FOOT) ?? [];
+export const keepBack = (rig: CharacterRig, was: readonly number[], share: number): void => {
+  const s = shown.get(rig);
+  if (s) was.forEach((w, i) => (s.w[i] = w * share));
+};
+
 /** Another pose has the whole body, `w` of the way (a car's seat, the ragdoll). */
 export const dropFull = (rig: CharacterRig, w = 1): void => {
   layBack(rig, null, w);

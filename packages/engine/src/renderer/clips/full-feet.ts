@@ -7,7 +7,7 @@ import { EXTRA, type FullShown, fullShown } from "./full-pose";
 import { moveAnkle } from "./ground";
 import { rotationOf } from "./pose-lay";
 import { ROLL_TIME } from "./roll-clips";
-import { getsUp } from "./takedown-clips";
+import { getsUp, heldBack } from "./takedown-clips";
 
 /*
  * The feet of a figure that shows every bone of its clip as high over the ground as the clip has them (G-2252). The turns are
@@ -147,6 +147,8 @@ export const headOffGround = (rig: CharacterRig): void => {
 const UP_IN = 0.12;
 /** How far the feet had the hips off their pose last frame (m), how much of the clip showed then, and how much lower they still are than that. */
 const sunk = new WeakMap<CharacterRig, { by: number; w: number; over: number }>();
+/** How far under their pose the feet last had the hips of a figure that shows every bone (m): a walk's clip has them 5 cm lower. */
+export const sunkBy = (rig: CharacterRig): number => Math.max(0, -(sunk.get(rig)?.by ?? 0));
 const riseSlowly = (rig: CharacterRig, shown: FullShown, body: FullBody, by: number, w: number, dt: number): void => {
   const s = sunk.get(rig) ?? { by: 0, w: 0, over: 0 };
   sunk.set(rig, s);
@@ -197,10 +199,12 @@ const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: numb
   const legs = [legAt(rig, body, shown, 0), legAt(rig, body, shown, 1)] as const;
   const want = shown.low.map((low, i) => low * (feet[i]!.thigh + feet[i]!.shin.length())) as [number, number];
   const near = want.map((high) => 1 - smooth(high, NEAR)) as [number, number];
+  /** Killed or knocked out on the way up, it slumps on its boots as they are turned now: `legsOnGround` knows them stiff on the shins alone, and a ganger's was 5 cm in the ground as the clip's went. */
+  const slumps = rig.fullClears === true && heldBack(rig) === "now";
   /** How much higher each is to be: near the ground as the clip has it, further off only out of the ground. */
   const to = legs.map(({ low }, i) => {
     const by = near[i]! * (want[i]! - low);
-    return low + w * (by + Math.max(0, -(low + by)));
+    return slumps ? Math.max(0, low + w * by) : low + w * (by + Math.max(0, -(low + by)));
   }) as [number, number];
   const stands = smooth(Vector3.Up().applyRotationQuaternion(rotationOf(rig.body)).y, UPRIGHT) * w;
   const both = near[0] ** 2 + near[1] ** 2;

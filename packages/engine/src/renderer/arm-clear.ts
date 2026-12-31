@@ -393,11 +393,13 @@ const readFigure = (rig: CharacterRig, room: BodyRoom, reach: NonNullable<Charac
 const FALLS = 0.03;
 /** An arm it let go of comes back by so much a second (radians): past the edge of a skirt all at once, a hand went 19 cm in a frame. */
 const LETS_BACK = 6;
+/** ... and so fast from a walk with every bone of its clip, which has the hips lower and the knee further ahead: it is held longer. */
+const LETS_BACK_FULL = 10;
 /** The turns out of the body the arms of the falling have: about the shoulders, left and right, and the elbows. */
 const falling = new WeakMap<CharacterRig, readonly Quaternion[]>();
-const letBack = (shown: Quaternion, to: Quaternion, dt: number): Quaternion => {
+const letBack = (shown: Quaternion, to: Quaternion, dt: number, fast: number): Quaternion => {
   const apart = to.w < shown.w ? 0 : 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(shown, to))));
-  return Quaternion.SlerpToRef(shown, to, Math.min(1, (dt * LETS_BACK) / Math.max(1e-6, apart)), shown);
+  return Quaternion.SlerpToRef(shown, to, Math.min(1, (dt * fast) / Math.max(1e-6, apart)), shown);
 };
 const NO_DRAG: DragOf = { out: 0, opens: 0, closes: 0 };
 /**
@@ -414,7 +416,8 @@ export const clearFallingArms = (rig: CharacterRig, w: number, dt: number): void
   for (const side of [0, 1] as const) {
     const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) + FALLS, off: 0, aside: true, pad: TOUCH.fore * room.arm.loose, hurt: 0, limp: 0, drags: NO_DRAG, bag: false, hand: handSpots(rig, side, room.arm.hand, spots) };
     readTurns(s, w, 0);
-    layTurns(s, letBack(shown[side]!, whole, dt), letBack(shown[side + 2]!, folded, dt));
+    const fast = rig.fullClears ? LETS_BACK_FULL : LETS_BACK;
+    layTurns(s, letBack(shown[side]!, whole, dt, fast), letBack(shown[side + 2]!, folded, dt, fast));
   }
 };
 

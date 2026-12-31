@@ -199,8 +199,8 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
   }
 };
 
-/** An elbow its file has bent goes straight and back so fast (of the way a second). */
-const STRAIGHTENS = 6;
+/** An elbow its file has bent goes straight and back so fast (of the way a second): faster, a wrist of the woken went over 13 cm in a frame of 1/30 s. */
+const STRAIGHTENS = 4;
 
 /** The feet and then the hands of a figure that shows every bone of its clip on the ground, after every pose of the frame. */
 export const plantFull = (rig: CharacterRig, dt: number): void => {
