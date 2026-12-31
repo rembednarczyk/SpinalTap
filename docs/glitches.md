@@ -6415,6 +6415,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zablokowane (dopiero po scaleniu #2231)
 - Pakiet właściciela: packages/sim
 
+### G-2296 Planista dronów nie zna kurtyn świateł wzorcowej ulicy pod samym look=full
+- Ważność: S4 · Zasięg: tory patroli i dostaw przy wzorcowej ulicy, wygląd z ?look=full bez elewacje
+- Opis: Kurtyny z #2234 wiszą także przy włączonych dusk i neons, a LanePlanner w renderer/babylon-renderer.ts dostaje tylko cityLook.facades. Dziś kolizji nie ma: jeden z 11 torów przechodzi pod kurtyną (rząd x 404, z -97,5) na 5,46 m, pręty kończą się od ok. 7,7 m. Zgodność jest przypadkowa i bez testu. Kierunek: planista dostaje ten sam warunek co CellBuilder.street(). Innych dzielnic nie sprawdzono.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: tor drona nie przecina kurtyny przy look=full bez elewacje
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
