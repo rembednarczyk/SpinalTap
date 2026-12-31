@@ -100,10 +100,8 @@ describe("the room behind the door's glass", () => {
     return [window, door.slice(0, 3)];
   };
   const off = (sx: number, sy: number, night: number, deeper = 0): number => {
-    // In the second front's window, off its frame, its bars and the pier in its middle: two openings of 1.2 m.
-    const [from, to, mid] = [1.05 * WIDE, 1.95 * WIDE, 1.5 * WIDE];
-    const clear = (x: number): boolean => [[from, mid - 0.2], [mid + 0.2, to]].some(([a, b]) => x > a! + 0.06 && x < b! - 0.06 && Math.abs(x - (a! + b!) / 2) > 0.06);
-    const xs = Array.from({ length: 60 }, (_, i) => WIDE * (1.07 + 0.0145 * i)).filter((x) => clear(x) && clear(x + sx * 0.14));
+    // In the second front's window, off its frame and its bars.
+    const xs = Array.from({ length: 40 }, (_, i) => WIDE * (1.12 + 0.019 * i)).filter((x) => Math.abs(x + sx * 0.14 - 1.5 * WIDE) > 0.06);
     return xs.reduce((s, x) => {
       const [a, b] = both(x, 1.55, sx, sy, night, deeper);
       return s + Math.max(...a.map((q, i) => Math.abs(q - b[i]!)));
