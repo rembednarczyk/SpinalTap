@@ -19,22 +19,22 @@ export const isKoiSign = (v: Neon): boolean => v.label === "NEON KOI" && v.facin
 export const KOI_LIGHT_DOWN = 2.02;
 
 /** Of the more that a plate of its size throws on the wall right by it: less, or the letters drown in their own pink. */
-const CLOSE = 0.15;
+const CLOSE = 0.35;
 /** How strong the halo round its tubes is (a plate's: 1): from 40 m the whole one lay over the wall between the letters. */
 export const HALO = 0.16;
 
-/** The tubes' colours across them, from the edge to the core: the carp's coral and its pink, which stays pink at the core: the picture's own glow lightens it, and a paler one was white. */
-const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff66ac", "#ff98cc", "#ffc4e4"] } as const;
+/** The tubes' colours across them, from the edge to the core: the carp's coral and its pink, which stays pink at the core: the picture's own glow lightens it, and a paler one was white. The letters of the name are a full magenta to the core (F3): in the pale pink they read as white wire from across the street. */
+const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff66ac", "#ff98cc", "#ffc4e4"], magenta: ["#ff2e9a", "#ff4fae", "#ff7ac4"] } as const;
 
 /** A colour without the halo's share: the material's own `HALO` goes over the texture on the picture, and through it into the glow layer. */
 const paint = (hex: string): string => `#${[1, 3, 5].map((i) => Math.max(0, parseInt(hex.slice(i, i + 2), 16) - Math.round(255 * HALO)).toString(16).padStart(2, "0")).join("")}`;
 
-export const tubeTexture = (scene: Scene, name: string): DynamicTexture => {
+export const tubeTexture = (scene: Scene, name: string, pink: "pink" | "magenta" = "pink"): DynamicTexture => {
   const [w, h] = [32, 32];
   const tex = new DynamicTexture(`${name}-tex`, { width: w, height: h }, scene, true);
   const ctx = tex.getContext() as CanvasRenderingContext2D;
   // The texture's rows run up from the canvas's foot: the coral (v 0.25) is the lower half.
-  for (const [c, y] of [[TUBES.pink, 0], [TUBES.coral, h / 2]] as const) {
+  for (const [c, y] of [[TUBES[pink], 0], [TUBES.coral, h / 2]] as const) {
     for (let x = 0; x < w; x++) {
       const off = Math.abs((x + 0.5) / w - 0.5) * 2;
       ctx.fillStyle = paint(off > 0.62 ? c[0] : off > 0.3 ? c[1] : c[2]);
@@ -57,7 +57,7 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
   const mat = new StandardMaterial(`${name}-mat`, scene);
   mat.disableLighting = true;
   mat.backFaceCulling = false;
-  const tex = tubeTexture(scene, name);
+  const tex = tubeTexture(scene, name, "magenta");
   mat.emissiveTexture = tex;
   mat.emissiveColor = new Color3(HALO, HALO, HALO);
   if (marksScene(materials.cityLook)) new LightMark(mat);

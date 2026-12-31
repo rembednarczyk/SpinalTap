@@ -167,10 +167,8 @@ describe("the curtains of neon of the full look (G-2086)", () => {
   });
 
   it("hang from a dark line of their own in the near mesh, tied to both walls", () => {
-    const [near, lite] = [new MeshSink(), new MeshSink()];
-    planNeonLines(near, hung.slice(0, 1), false);
-    planNeonLines(lite, hung, true);
-    expect(lite.vertexCount).toBe(0);
+    const near = new MeshSink();
+    planNeonLines(near, hung.slice(0, 1));
     const [s, c] = [hung[0]!, spanNeon(hung[0]!, false)!];
     const ends = [0, s.width].map((t) => curtainPoint(s, c.off, t, c.y));
     for (const e of ends) expect(Math.min(...Array.from({ length: near.vertexCount }, (_, v) => Math.hypot(near.positions[v * 3]! - e.x, near.positions[v * 3 + 1]! - e.y, near.positions[v * 3 + 2]! - e.z)))).toBeLessThan(0.05);
@@ -219,9 +217,9 @@ describe("the curtains of neon of the full look (G-2086)", () => {
       expect(high).toBeGreaterThanOrEqual(9.4);
       expect(high).toBeLessThanOrEqual(9.8);
       expect(c.off).toBe(0);
-      // The first of a three has all four colours, the second turquoise and violet, the third violet and magenta: the rows stand apart in depth.
+      // The first of a three has all four colours, the second leaves out violet and the third turquoise: the rows stand apart in depth.
       const nth = CURTAIN_ROWS.findIndex((r) => r.at === at) % 3;
-      expect(c.colors).toEqual([[...ROD_COLORS], ["#00e5ff", "#b46cff"], ["#b46cff", "#ff2e88"]][nth]);
+      expect(c.colors).toEqual([[...ROD_COLORS], ["#ff2e88", "#39ff8a", "#00e5ff"], ["#39ff8a", "#ff2e88", "#b46cff"]][nth]);
       // No rod nearer than 1.75 m to a wall, and none as far as a step more off it.
       for (const left of [c.rods[0]!.t, s.width - c.rods.at(-1)!.t]) {
         expect(left, `${at.x}`).toBeGreaterThanOrEqual(1.75 - 1e-9);
