@@ -6404,6 +6404,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: tor drona nie przecina kurtyny przy look=full bez elewacje
 
+### G-2297 Mała ciemna szczelina w podstopnicy na zakręcie schodów w294098693
+- Ważność: S4 · Zasięg: (737,5; 144,1), wewnętrzny róg górnego stopnia, widok z dołu w dzień
+- Opis: Kontrola #2231 (31.12): szczelina i linia grubości piksela na łączeniu pasów. Przed #2231 w tym miejscu były duże uskoki i dziury, więc jest lepiej niż było. Do poprawy razem ze zwężeniem schodów (G-237).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

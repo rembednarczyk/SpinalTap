@@ -93,7 +93,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (972: ID · ważność · status · pakiet · tytuł)
+## Glitche (970: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1048,9 +1048,6 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2273 · S3 · zgłoszone · packages/engine · Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
 - G-2274 · S4 · zgłoszone · packages/engine · Trafienie w przewrocie obraca szyję Seki o 57-63 stopnie w jednej klatce
 - G-2275 · S4 · zgłoszone · packages/engine · Trzy miejsca pełnego ruchu Seki bez testu
-- G-2277 · S4 · zgłoszone · packages/engine · Szerokie schody z pasów mają na styku małe ciemne ścianki
-- G-2278 · S3 · potwierdzone · packages/sim (terrain), packages/engine… · Na zboczu poprzecznym ziemia zakrywa wyższy bok schodów, krawędź jest ząbkowana
-- G-2279 · S4 · zgłoszone · packages/sim (rekwizyty miasta) · Latarnia stoi w pasie schodów i zatrzymuje idącego prosto
 - G-2281 · S4 · później · packages/sim (interiors.ts), packages/e… · Cokoły portalu kliniki zatrzymują postać tam, gdzie kolumn nie widać, a na tele…
 - G-2283 · S3 · potwierdzone · packages/sim · Auto dostawcze i pieszy blokują się nawzajem na ulicach pieszych
 - G-2284 · S4 · zgłoszone · packages/engine · Auto dostawcze wygląda jak sportowe coupe
@@ -1066,6 +1063,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2294 · S4 · zgłoszone · packages/engine · Zatrzymanie Seki ze sprintu nie ma testu głowy
 - G-2295 · S4 · zablokowane · packages/sim · Ogrodzenie nad zygzakiem na zboczu wisi nad wykopem
 - G-2296 · S4 · zgłoszone · packages/engine · Planista dronów nie zna kurtyn świateł wzorcowej ulicy pod samym look=full
+- G-2297 · S4 · zgłoszone · packages/engine · Mała ciemna szczelina w podstopnicy na zakręcie schodów w294098693
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1340,7 +1338,7 @@ Decyzje z 7 dni do 23.12 (69):
 - ? · Wszczepy na Seki (ADR-0132)
 - ? · Patrole (ADR-0114 N3, G-1752)
 
-## Topografia (448: ID · miejsce · status)
+## Topografia (451: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1790,3 +1788,6 @@ Decyzje z 7 dni do 23.12 (69):
 - T-450 · Krakowskie Przedmieście 7 w67499277 (321,4; −73,6) i fronty 2077 · celowe
 - T-451 · Podzamcze, schody zamkowe (x 767–814, z ok. 243) · celowe
 - T-452 · 12 biegów schodów z OSM, m.in. w174897217 (668; −203) i w65351905 (760; 220) · celowe
+- T-453 · Całe miasto, grunt pod biegami schodów z OSM (`step-bands.ts`, `step-landings.t… · celowe
+- T-454 · Stare Miasto/Podwale, zygzak w888479969 (753,7; −149,5) → (768,9; −144,1), ogro… · do poprawy
+- T-455 · Podwale w40052391 przy stopie schodów w174897217, (671; −202,5) · do poprawy razem z szerokością schodów
