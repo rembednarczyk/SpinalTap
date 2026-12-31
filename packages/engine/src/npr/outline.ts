@@ -1,4 +1,5 @@
 import { Color3, Material, type AbstractMesh, type Mesh, type Scene } from "../babylon";
+import { isWorn } from "./sheet-tones";
 
 export const OUTLINE_COLOR = Color3.FromHexString("#07080c");
 export const OUTLINE_WIDTH = 0.018;
@@ -25,7 +26,7 @@ export const SHEET_OUTLINE_WIDTH = 0.003;
 type Drawn = { toonOutline?: boolean; toonSource?: { readonly preset: string; readonly source?: { readonly tone?: string | null; readonly alphaBlend?: boolean } } } | null;
 
 /** Cloth is a closed shape though VRoid marks it two-sided and cut out: on the sheet it has its line, which only cards (hair) go without. */
-const isCloth = (d: Drawn): boolean => d?.toonSource?.source?.tone === "cloth" && !d.toonSource.source.alphaBlend;
+const isCloth = (d: Drawn): boolean => (d?.toonSource?.source?.tone === "cloth" || isWorn(d?.toonSource?.preset ?? "")) && !d?.toonSource?.source?.alphaBlend;
 
 export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boolean, width = IMPORTED_OUTLINE_WIDTH): void => {
   for (const m of meshes) {
