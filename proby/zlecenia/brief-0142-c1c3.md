@@ -22,3 +22,6 @@ Zacznij od testu `packages/engine/test/toon-shader-parts.test.ts`: dopisz do lis
 
 ## Kolizje
 fokna (npr/{toon-city,toon-panes,toon-rooms,toon-shops,door-panes,shop-fronts}.ts), graffiti (mapcity/decal-*), seki-gra (tools/blender/characters/seki, renderer/loadout, kamizelka). `toon-shader.ts` trzymaj poniżej 450 linii.
+
+## Wznowienie
+Pierwszy autor zaczął 31.12 o 14:31 i został zatrzymany po kilku minutach na rzecz Seki. W worktree cien2 leżą jego niezacommitowane zmiany (`npr/sheet-tones.ts`, `toon-moon-shadow.ts`, `toon-shader-light.ts`, `toon-shader.ts`; kopia S/pm/cieniowanie/przerwane.diff). Przejrzyj je i zdecyduj, czy z nich korzystasz.

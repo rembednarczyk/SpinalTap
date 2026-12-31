@@ -1,16 +1,7 @@
 diff --git a/packages/engine/src/renderer/clips/cover-clips.ts b/packages/engine/src/renderer/clips/cover-clips.ts
-index 434041303..5dd77c75d 100644
+index 434041303..60ce36072 100644
 --- a/packages/engine/src/renderer/clips/cover-clips.ts
 +++ b/packages/engine/src/renderer/clips/cover-clips.ts
-@@ -3,7 +3,7 @@ import type { CharacterRig } from "../character-rig";
- import type { BodyClip } from "./body-clip";
- import { BODY_CLIPS } from "./body-clips.generated";
- import { type BodyFrame, sampleBody } from "./body-sample";
--import { easeOver } from "./cut-blow";
-+import { calmOver, easeOver } from "./cut-blow";
- import { fightFrame } from "./fist-clips";
- import { fullDrop } from "./ground";
- import { yawFor } from "./lay-frame";
 @@ -33,8 +33,13 @@ interface CoverState {
    amount: number;
    out: boolean;
@@ -22,25 +13,21 @@ index 434041303..5dd77c75d 100644
 +  led: number;
 +  /** The crouch last told. */
 +  crouch: number;
-+  /** How much of a way out so led is left (1..0): as the crouch has it, by its own time once the cover's field is gone (G-1388). */
++  /** How much of a way out so led is left (1..0): as the crouch has it. */
 +  left: number;
    low: boolean;
    sneak: number;
    clip: BodyClip;
-@@ -47,6 +52,12 @@ const IN = 0.12;
+@@ -47,6 +52,8 @@ const IN = 0.12;
  const SWAP = 0.25;
  /** Seconds before the end of the way out its clip eases off into standing. */
  const OUT = 0.3;
 +/** Seconds it takes to come up all the way at the least: as the simulation's crouch (`COVER_CROUCH_TIME`), which half way in has less of the way to go in less time (G-1387). */
 +const UP = 0.3;
-+/** Seconds the figure takes out of a cover that is gone all at once, where its clip has no way out of its own: as the simulation's (`EXIT_COVER_TIME`). */
-+const GONE = 0.4;
-+/** The fastest the head and the hips go from a cover to the pose of a man knocked out, grabbed or struck in it (m/s), whose own come over it: 7 cm in a frame of 1/30 s. */
-+const DOWN = 2;
  /** Below this speed (m/s) along a high cover the figure stands still in it. */
  const STILL = 0.05;
  
-@@ -77,19 +88,22 @@ export const sneakClipFor = (lateral: number): BodyClip => (lateral > 0 ? BODY_C
+@@ -77,19 +84,22 @@ export const sneakClipFor = (lateral: number): BodyClip => (lateral > 0 ? BODY_C
  const wayOf = (s: CoverState): BodyClip => (s.out ? BODY_CLIPS.coverExit : BODY_CLIPS.coverEnter);
  
  /** The low cover clip's weight, linear 0..1: in over IN at the way in's start, held, off over OUT at the way out's end or as the crouch it is led by comes up. */
@@ -48,8 +35,7 @@ index 434041303..5dd77c75d 100644
 +const rampOf = (s: CoverState): number => (s.led > 0 ? 1 - s.t / wayOf(s).cycle : s.out ? clamp01((wayOf(s).cycle - s.t) / OUT) : clamp01(s.t / IN));
  
  /** Turns the way in or out by the amount's direction, and steps its clip (the way out by `crouch`) and the sneak's by `dt`. */
--const stepState = (rig: CharacterRig, s: CoverState, amount: number, lateral: number, crouch: number, dt: number): void => {
-+const stepState = (rig: CharacterRig, s: CoverState, amount: number, lateral: number, crouch: number, dt: number, told = true): void => {
+ const stepState = (rig: CharacterRig, s: CoverState, amount: number, lateral: number, crouch: number, dt: number): void => {
    const out = amount < s.amount - 1e-6 ? true : amount > s.amount + 1e-6 ? false : s.out;
    if (out !== s.out) {
      // Turned back part way: the other clip from its start, over the pose the first was left in (G-2062).
@@ -64,31 +50,13 @@ index 434041303..5dd77c75d 100644
 +  [s.amount, s.crouch] = [amount, crouch];
    const { cycle } = wayOf(s);
 -  s.t = s.led ? cycle * (1 - clamp01(crouch)) : Math.min(cycle, s.t + dt);
-+  if (s.led > 0) s.left = told ? Math.max(clamp01(crouch / s.led), s.left - dt / UP) : Math.max(0, s.left - dt / GONE);
++  if (s.led > 0) s.left = Math.max(clamp01(crouch / s.led), s.left - dt / UP);
 +  s.t = s.led > 0 ? cycle * (1 - s.left) : Math.min(cycle, s.t + dt);
    if (Math.abs(lateral) > STILL) {
      const clip = sneakClipFor(lateral);
      if (clip !== s.clip) [s.clip, s.sneak] = [clip, 0];
-@@ -100,27 +114,28 @@ const stepState = (rig: CharacterRig, s: CoverState, amount: number, lateral: nu
- /**
-  * Steps the figure's cover (`rig.cover`) by `dt` and returns the crouch the rig is posed with under
-  * the clips: behind a low cover none where they have the body or go by it, the simulation's as they ease off.
-- * A way out from a low cover plays on to its end after the cover is gone, unless the figure is
-+ * The way out plays on to its end after the cover is gone, and begins if it is gone all at once (G-1388), unless the figure is
-  * `down` (knocked out, in a grab or struck by a car): their poses have the body at once (G-1480, G-1485).
-  */
- export const stepCover = (rig: CharacterRig, crouch: number, dt: number, down = false): number => {
-   const c = rig.cover;
-   let s = states.get(rig);
-   if (!c) {
--    if (!s || !s.low || !s.out || down || s.t >= wayOf(s).cycle) {
-+    if (s && down) calmOver(rig, DOWN);
-+    if (!s || down || (s.low && s.out ? s.t >= wayOf(s).cycle : s.amount <= 0)) {
-       states.delete(rig);
-       return crouch;
-     }
--    stepState(rig, s, 0, 0, crouch, dt);
-+    stepState(rig, s, s.low ? 0 : s.amount - dt / GONE, 0, crouch, dt, false);
+@@ -114,13 +124,13 @@ export const stepCover = (rig: CharacterRig, crouch: number, dt: number, down =
+     stepState(rig, s, 0, 0, crouch, dt);
    } else {
      if (!s) {
 -      s = { amount: 0, out: false, t: 0, led: false, low: c.low, sneak: 0, clip: BODY_CLIPS.coverSneakL };
@@ -103,7 +71,7 @@ index 434041303..5dd77c75d 100644
    return s.low ? crouch * (1 - rampOf(s)) : crouch;
  };
  
-@@ -162,7 +177,7 @@ export const coverFrames = (rig: CharacterRig): readonly CoverFrame[] => {
+@@ -162,7 +172,7 @@ export const coverFrames = (rig: CharacterRig): readonly CoverFrame[] => {
    const w = smooth(rampOf(s));
    if (w < 1e-3) return [];
    if (!s.out) return [lowFrame(rig, true, s.t, w)];
@@ -112,20 +80,6 @@ index 434041303..5dd77c75d 100644
    // The hips are laid on by both (`layPose` adds them), so the two weights share the whole.
    const k = smooth(clamp01(s.t / SWAP));
    return [lowFrame(rig, true, BODY_CLIPS.coverEnter.cycle, w * (1 - k)), lowFrame(rig, false, s.t, w * k)];
-diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
-index 6e36e3c39..beb61cef3 100644
---- a/packages/engine/src/renderer/clips/cut-blow.ts
-+++ b/packages/engine/src/renderer/clips/cut-blow.ts
-@@ -429,7 +429,8 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
-     if (s.cut.w <= 0 && (s.cut.steps?.there(s.cut.t) ?? true)) s.cut = null;
-   }
-   keep(rig, s.nodes, s.last);
--  s.full = keepFull(rig);
-+  // Asked for by `calmOver` from its own frame; one under way may be cut by the next.
-+  s.full = calmLeft(rig) > 0 ? keepFull(rig) : null;
-   s.seen = rig.dying === null;
-   s.swing = sw;
-   s.stagger = rig.stagger;
 diff --git a/packages/engine/test/cover-boots.test.ts b/packages/engine/test/cover-boots.test.ts
 index 90ec1fe66..14f7e554b 100644
 --- a/packages/engine/test/cover-boots.test.ts
