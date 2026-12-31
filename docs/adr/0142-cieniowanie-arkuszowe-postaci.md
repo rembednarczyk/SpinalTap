@@ -32,7 +32,7 @@ Status: Przyjęty (22.12), budowa za przełącznikiem. Użytkownik: „Na daną 
 ## Etapy
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| C0 (zrobione 31.12, #2237) | miejsce w `toon-shader.ts` na kod z C1, obraz bez zmian: plik ma 500 linii, czyli cały limit; część gotowa: miasto, mrok, otoczenie, pokoje, lampy i mokry grunt są w osobnych plikach `npr/toon-*.ts` | S | nic, można robić już teraz | `npr/toon-shader*.ts` |
+| C0 | miejsce w `toon-shader.ts` na kod z C1, obraz bez zmian: plik ma 500 linii, czyli cały limit; część gotowa: miasto, mrok, otoczenie, pokoje, lampy i mokry grunt są w osobnych plikach `npr/toon-*.ts` | S | nic, można robić już teraz | `npr/toon-shader*.ts` |
 | C1 | nowe cieniowanie z próby za `?shading=sheet`, ton powierzchni, mapa cienia z pliku | M | C0 | `toon-shader*.ts`, `toon-material-factory.ts`, `toon-material.ts`, `model-library.ts`, `boot-params.ts` |
 | C2 | strojenie z tabeli wyżej, tłum, barwione ubrania, rekwizyty; neony na postaciach przez istniejące `npr/figure-neon.ts` (ADR-0143 P1d-2c, #2156, `?look=neony,postacie`), bez drugiego mechanizmu, mierzone razem z `?look=full` | M | C1 | jak C1, `outline.ts`, `figure-neon.ts` |
 | C3 | film i ujęcia dla użytkownika, pomiary, niezależna ocena | S | C2 | skrypt w `tools`, bez zmian w grze |

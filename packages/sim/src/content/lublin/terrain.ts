@@ -9,8 +9,7 @@ import { bridgeDeckAt, deckGroundAt } from "./decks";
 import { DIG_PADS, MAP_CHUNKS, PADS } from "./sites";
 import { MAP_REACH } from "./map-chunks";
 import { chunksNearPoint } from "./chunk-reach";
-import { levelBands } from "./step-bands";
-import { STEEP_WAYS, flightRampsNear, rampsNear, stepBandsOf, waysNear } from "./terrain-items";
+import { STEEP_WAYS, flightRampsNear, rampsNear, waysNear } from "./terrain-items";
 import { type SteepWay, type WayRamp, laidWay } from "./steep-ways";
 import { TERRAIN_BAKE } from "./terrain-bake.generated";
 import { surfaceLiftAt } from "./surfaces";
@@ -73,16 +72,10 @@ const bakedWay = (w: SteepWay): WayRamp | null => {
 const TERRAIN = chunkTerrain({ chunks: MAP_CHUNKS, laid: laidGrid, ways: (box) => (box ? waysNear(box) : STEEP_WAYS), laidWay: bakedWay, patch: (id) => TERRAIN_BAKE.patches[id] ?? [] });
 /** The steep ways' stretches laid (G-755), read on the ground walked there: a way on a bridge's deck is not on the bank under it. */
 export const WAY_RAMPS = lazyArray(() => TERRAIN.wayRamps());
-/** The ground before the flights were cut level into it (`levelBands`), of the chunks with one. */
-const UNCUT: ReadonlyMap<string, TerrainGrid | null> = lazyMap(
-  MAP_CHUNKS.map((c) => c.id),
-  (id) => (stepBandsOf(id).length > 0 ? fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS, CASTLE_CELL) : null),
-  true,
-);
 export const SHAPED_TERRAIN: ReadonlyMap<string, TerrainGrid> = lazyMap(
   MAP_CHUNKS.map((c) => c.id),
-  // The castle's stairs over the finished ground and in their own cells only (G-849), then the ground under the other flights level across them (G-2278).
-  (id) => levelBands(fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS, CASTLE_CELL), stepBandsOf(id)),
+  // The castle's stairs last, over the finished ground and in their own cells only (G-849).
+  (id) => fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS, CASTLE_CELL),
   // A chunk's grid goes once its content is no longer held (ADR-0115 B3c8b), as `chunkTerrain`'s does.
   true,
 );
@@ -107,13 +100,6 @@ export const groundY = (x: number, z: number): number => {
     return deckGroundAt(x, z, terrainHeightAt(g, x, z));
   }
   return 0;
-};
-
-/** `groundY` as it was before a flight of steps was cut level into it (G-2278): the terrace over the cut, for what stands on its edge. */
-export const terraceY = (x: number, z: number): number => {
-  const c = holding(x, z).find((k) => inside(k.bounds, x, z));
-  const g = c && UNCUT.get(c.id);
-  return g ? deckGroundAt(x, z, terrainHeightAt(g, x, z)) : groundY(x, z);
 };
 
 /** A point on the ground at (x, z), `up` metres above it, its height read on first use (`lazyHeight`, ADR-0115 B3b3b). */

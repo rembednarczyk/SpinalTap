@@ -2,8 +2,7 @@ import { Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
-import { calmOver } from "./cut-blow";
-import { ROLL_OVER, ROLL_TIME, ROLL_UP, rollWeight, stepRoll } from "./roll-clips";
+import { ROLL_TIME, rollWeight } from "./roll-clips";
 
 /*
  * Jumps, falls and hard landings from Mixamo's Action Adventure pack (ADR-0090, the user's clips
@@ -71,18 +70,6 @@ const landedFrame = (s: AirState, t: number, moving: number): AirFrame | null =>
   if (TOUCH + t >= BODY_CLIPS.hardLanding.cycle) return null;
   const w = 1 - Math.max(0, Math.min(1, moving));
   return w > 1e-3 ? { frame: sampleBody(BODY_CLIPS.hardLanding, TOUCH + t, false), w, roll: false } : null;
-};
-
-/** Before the frame is posed: `air` told (off the ground again) in the middle of a landing's roll cuts it short (G-2273). */
-const leaveLandingRoll = (rig: CharacterRig, air: number | undefined): void => {
-  const s = states.get(rig);
-  if (air !== undefined && s?.roll && s.landed !== null && s.landed < ROLL_TIME - ROLL_OVER) calmOver(rig, ROLL_UP);
-};
-
-/** The landing's roll and the dodge's (`stepRoll`) before the frame is posed; returns the crouch to pose it with. */
-export const stepRolls = (rig: CharacterRig, air: number | undefined, roll: number | null, crouch: number): number => {
-  leaveLandingRoll(rig, air);
-  return stepRoll(rig, roll, crouch);
 };
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type BuildingUse, type StreetPropItem, type ViewDescriptor, doorVariant, grateVariant, graffitiVariant, plateVariant, stickerVariant } from "../../../packages/core/src";
+import { type BuildingUse, GRAFFITI_TABLE, type StreetPropItem, type ViewDescriptor, doorVariant, graffitiHeight, grateVariant, graffitiVariant, plateVariant, stickerVariant } from "../../../packages/core/src";
 import { type Wall, frameWallMeta } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
 import { shaderGlass } from "../../../packages/engine/test/facade-glass-mask";
 import { RECIPE_BY_OSM } from "../../../packages/engine/src/renderer/mapcity/landmarks/recipes";
@@ -93,10 +93,13 @@ const on = (w: Wall, prop: StreetPropItem["prop"], s: number, variant: number, {
     variant,
   };
 };
-const graffiti = (width: number, height: number, lift: number) => graffitiVariant({ design: 1, width, height, lift });
+/** The design whose own height at the width is nearest the one asked for: none is stretched. */
+const designOf = (width: number, height: number): number =>
+  GRAFFITI_TABLE.reduce((best, _, k) => (Math.abs(graffitiHeight(k, width) - height) < Math.abs(graffitiHeight(best, width) - height) ? k : best), 0);
+const graffiti = (width: number, height: number, lift: number) => graffitiVariant({ design: designOf(width, height), width, lift });
 const plate = (lift: number) => plateVariant({ number: 12, letter: 0, lift });
 /** Graffiti on the face of the building's plinth band. */
-const onBand = (width: number, height: number, lift: number) => graffitiVariant({ design: 1, width, height, lift, band: true });
+const onBand = (width: number, height: number, lift: number) => graffitiVariant({ design: designOf(width, height), width, lift, band: true });
 
 const GARAGE_S = wallOf(5, 3, 0, -1);
 const RAISED_S = wallOf(5, 33, 0, -1);
@@ -199,9 +202,9 @@ describe("the glitch scan's decal checks (ADR-0058 stage 6)", () => {
     only("decal-in-window", [on(TENEMENT_S, "house-plate", pane, plate(2.2))]);
     none([on(TENEMENT_S, "house-plate", pier, plate(2.2))]);
     // On the plinth band's face over the tenement's gate and panes: the band hides them.
-    none([on(TENEMENT_S, "graffiti", 25, onBand(9, 0.5, 1.2))]);
+    none([22, 25, 28].map((x) => on(TENEMENT_S, "graffiti", x, onBand(2.5, 0.5, 1.2))));
     // Under the ground floor's line the shader paints no glass (the band hides such a piece: another check's).
-    expect(run([on(TENEMENT_S, "graffiti", 25, graffiti(9, 0.6, 0.3))])["decal-in-window"]).toBe(0);
+    expect(run([22, 25, 28].map((x) => on(TENEMENT_S, "graffiti", x, graffiti(3, 0.6, 0.3))))["decal-in-window"]).toBe(0);
   });
 
   it("finds a decal on a landmark, and graffiti on a protected building or in the Old Town", () => {

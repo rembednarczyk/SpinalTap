@@ -3,7 +3,7 @@ import { type BollardChain, bollardChains } from "@seki/sim";
 import type { MeshSink } from "../mesh-sink";
 import { type PoolSheet, type SheetOf, levelAt } from "./lamp-pool";
 import type { PropLight } from "./prop-lamps";
-import { type CellBand, LEAFY_STYLE, grownShrubAt, grownStyleAt, leafyAt, scaleOf, shapeMount, shapeOf, showsNear, spreadOf, treeStyleAt } from "./prop-shapes";
+import { type CellBand, scaleOf, shapeMount, shapeOf, showsNear, spreadOf, treeStyleAt } from "./prop-shapes";
 import { vertex } from "./sink-ops";
 
 /**
@@ -34,28 +34,14 @@ export interface WorldProp {
   readonly variant?: number;
 }
 
-/** A tree's style: in the full look all of them are the generator's, the smooth third of 20.11 too (the user, 31.12). */
-const treeStyle = (x: number, z: number, full: boolean): number => {
-  if (full && leafyAt(x, z)) return LEAFY_STYLE;
-  return full ? grownStyleAt(x, z) : treeStyleAt(x, z);
-};
-
-/** A piece's model at its place; in the full look the generator's plants (`tree-grown.ts`, `plants-grown.ts`). */
-const modelOf = (i: StreetPropItem, x: number, z: number, full: boolean): number => {
-  if (i.prop === "tree") return shapeOf(i.prop, i.variant) + TREE_SPECIES * treeStyle(x, z, full);
-  if (full && i.prop === "shrubs") return grownShrubAt(x, z);
-  return full && i.prop === "barrier" ? 1 : shapeOf(i.prop, i.variant);
-};
-
-/** The pieces in the world; `full`: in the full look (`LEAFY_AT`). */
-export const toWorld = (items: readonly StreetPropItem[], at: Vec3, full = false): WorldProp[] =>
+export const toWorld = (items: readonly StreetPropItem[], at: Vec3): WorldProp[] =>
   items.map((i) => ({
     prop: i.prop,
     x: i.x + at.x,
     y: i.y + at.y,
     z: i.z + at.z,
     yaw: i.yaw,
-    shape: modelOf(i, i.x + at.x, i.z + at.z, full),
+    shape: i.prop === "tree" ? shapeOf(i.prop, i.variant) + TREE_SPECIES * treeStyleAt(i.x + at.x, i.z + at.z) : shapeOf(i.prop, i.variant),
     scale: scaleOf(i.prop, i.variant),
     ...(spreadOf(i.prop, i.variant) < 1 ? { spread: spreadOf(i.prop, i.variant) } : {}),
     chains: bollardChains(i),

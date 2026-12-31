@@ -46,21 +46,16 @@ it("a blow on the move turns the chest over her stance as it stands", async () =
   expect((most * 180) / Math.PI).toBeGreaterThan(75);
 });
 
-it("a roll cut short is no coming up from one: the hips go up into the run's as the roll gives way", async () => {
+it("a roll cut short in its middle is no coming up from one: the hips are the run's at once", async () => {
   const d = await s.dressed("seki");
   setWeaponDrawn(d.rig, false, true);
   s.go(d, { speed: 5 }, 25);
-  const hips: number[] = [];
-  for (let t = 0; t < 0.75; t += 1 / 30) s.go(d, { speed: 5, with: { crouch: 1, moves: { roll: t } } as Partial<Transform> }, 1);
-  for (let i = 0; i < 12; i++) {
-    s.go(d, { speed: 5 }, 1);
-    hips.push(worldOf(bone(d, "C_Hips")).y);
-  }
+  for (let t = 0; t < 0.45; t += 1 / 30) s.go(d, { speed: 5, with: { crouch: 1, moves: { roll: t } } as Partial<Transform> }, 1);
+  s.go(d, { speed: 5 }, 1);
+  const { y } = worldOf(bone(d, "C_Hips"));
   s.leave(d);
-  // At once until G-2273, which took the head up by 0.6 m in a frame.
-  expect(hips[0]).toBeLessThan(0.6);
-  hips.slice(1).forEach((y, i) => expect(y - hips[i]!, `picture ${i + 1}`).toBeLessThan(0.18));
-  expect(hips[4]).toBeGreaterThan(0.87);
+  // Held down as coming up from a whole one: 0.867.
+  expect(y).toBeGreaterThan(0.885);
 });
 
 it("knocked out as she leans on a hand, it goes with the clip", async () => {
