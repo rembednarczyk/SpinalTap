@@ -1,4 +1,4 @@
-import { DOOR_PANES, doorPaneColor } from "../../../npr/door-panes";
+import { DOOR_PANES, SHOP_PANES, doorPaneColor } from "../../../npr/door-panes";
 import { shopWide } from "../../../npr/shop-fronts";
 import { type MeshSink, type Rgba, hexColor } from "../../mesh-sink";
 import { wallDecoded } from "../door-slots";
@@ -12,11 +12,14 @@ import { Taken } from "./taken";
 /**
  * The glass of the shops' doors on the fronts of 2077 (ADR-0143, the model street): the door is a prop of the street, whose own
  * glass and fanlight are one flat turquoise (`prop-door.ts`, the leaf `dr-shop`). A pane a hair before each shows the room of
- * the shop window the door stands in, as the clinic's door does (`npr/door-panes.ts`).
+ * the shop window the door stands in, as the clinic's door does (`npr/door-panes.ts`). On a phone it is one pane over the whole
+ * door, its leaf painted on it: no triangle more than a pane of the fanlight alone.
  */
 
 /** Doors at least so wide are a shop's (m); how far before the wall the panes stand: over the glass (0.09), behind the leaf's rails (0.12). */
 const SHOP_DOOR = { least: 2, out: 0.105 } as const;
+/** Fanlights at least so high have two bars upright (m): the Siec's was one flat plate of light. */
+const BARRED = 1.05;
 /** The lights in the leaf `dr-shop`, as shares of its half width and its height. */
 const LIGHTS = { half: 0.93, from: 0.622, to: 0.969 } as const;
 /**
@@ -51,23 +54,26 @@ export const doorGlass = (fr: Front, doors: readonly FrontDoor[], lite: boolean)
   const { seed, bay } = wallDecoded(fr.f, w);
   const zero = -(w.a.x * (w.b.x - w.a.x) + w.a.z * (w.b.z - w.a.z)) / w.length;
   for (const d of doors) {
-    if (d.width < SHOP_DOOR.least) continue;
+    if (d.width < SHOP_DOOR.least || (lite && d.far)) continue;
+    const inner = d.width / 2 - DOOR_FRAME.side;
+    const leaf = Math.min(d.height - DOOR_FRAME.lintel, LEAF_TOP);
+    const [from, to] = [d.foot + leaf + 0.06, d.foot + d.height - DOOR_FRAME.lintel];
+    const kind = to - from > BARRED ? (lite ? SHOP_PANES.phoneBarred : SHOP_PANES.barred) : lite ? SHOP_PANES.phone : SHOP_PANES.pane;
     const pane = (half: number, y0: number, y1: number): void => {
-      const [a, b, out] = [d.u - half, d.u + half, SHOP_DOOR.out];
-      const color = doorPaneColor(zero, -out, Math.floor(d.u / (bay * shopWide(seed))));
-      const uv = ([[a, y0], [b, y0], [b, y1], [a, y1]] as const).map(([u, y]) => [u + DOOR_PANES.shop.off, y] as const);
+      const [a, b, out] = [d.u - half, d.u + half, lite ? DOOR_PANES.phone.out : SHOP_DOOR.out];
+      const color = doorPaneColor(zero, lite ? inner : -out, Math.floor(d.u / (bay * shopWide(seed))) + d.foot);
+      const uv = ([[a, y0], [b, y0], [b, y1], [a, y1]] as const).map(([u, y]) => [u - d.u + kind * DOOR_PANES.shop.off, y] as const);
       fr.face([[a, y0, out], [b, y0, out], [b, y1, out], [a, y1, out]], [0, 0, 1], [...color], { uv: uv as never, meta: fr.wallMeta });
       fr.keep("door-glass", a, b, y0, y1, 0, out);
     };
-    const inner = d.width / 2 - DOOR_FRAME.side;
-    const leaf = Math.min(d.height - DOOR_FRAME.lintel, LEAF_TOP);
-    // A phone's procedural leaf has dark glass of its own: only the fanlight.
-    if (!lite) {
-      pane(inner * LIGHTS.half, d.foot + leaf * LIGHTS.from, d.foot + leaf * LIGHTS.to);
-      fields(fr, d, inner, leaf * LIGHTS.from);
+    // A phone's procedural leaf is one dark plate: the pane covers it from its sill.
+    if (lite) {
+      pane(inner, d.foot + FIELDS.plinth[0], to);
+      continue;
     }
-    const [from, to] = [d.foot + leaf + 0.06, d.foot + d.height - DOOR_FRAME.lintel];
-    if (to - from > (lite ? 0.2 : 0.04)) pane(inner, from, to);
+    pane(inner * LIGHTS.half, d.foot + leaf * LIGHTS.from, d.foot + leaf * LIGHTS.to);
+    fields(fr, d, inner, leaf * LIGHTS.from);
+    if (to - from > 0.04) pane(inner, from, to);
   }
 };
 

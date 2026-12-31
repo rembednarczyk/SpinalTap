@@ -44,9 +44,9 @@ export const ROOM_LOOK = {
   steel: { color: [0.381, 0.417, 0.49], lit: 0.34, bars: [0.64, 0.32], half: [0.036, 0.024] },
   /**
    * A shop front with more glass than `most` metres across is parted by piers so wide, each opening under a low arch that rises this
-   * share of its width: on the clinic, on the Siec beside it and on the rings' shop on the corner (world m: x from and to, z from and to).
+   * share of its width, its bars of steel by night: on the clinic, on the Siec beside it and on the rings' shop on the corner (world m: x from and to, z from and to).
    */
-  parted: { most: 2.2, pier: 0.4, rise: 0.14, at: [[317.6, 338, -77, -71], [350, 369.5, -90, -76.5]] },
+  parted: { most: 2.2, pier: 0.4, rise: 0.14, bars: [0.196, 0.212, 0.258], at: [[317.6, 338, -77, -71], [350, 369.5, -90, -76.5]] },
   /** The clinic's portal of 2077 (world m along x, `portal.ts`), and its door without one: an opening it leaves less than `least` metres of to see is wall. */
   portal: { from: 320.095, to: 322.705, least: 0.8 },
 } as const;
@@ -375,7 +375,7 @@ ${LAMPED_GLSL}
         vec3 grey = ${vec3(L.unlit.glass)} * (1.0 + ${f(L.unlit.uneven)} * (2.0 * field - 1.0) + ${f(L.unlit.glint[0])} * span(across, -${f(L.unlit.glint[1])}, ${f(L.unlit.glint[1])}, px));
         seen = mix(seen, kept * (0.9 * grey + mix(0.25, 0.12, day) * mirror) * (1.0 - 0.3 * cut(pane.w - 0.16, in2.y, px)), 1.0 - lit);
       }
-      vec3 bars = front ? vec3(0.03, 0.035, 0.045) : kept * ${vec3(L.steel.color)} * mix(1.0, ${f(L.steel.lit)}, lit);
+      vec3 bars = front ? shopParted() ? mix(vec3(0.03, 0.035, 0.045), ${vec3(P.bars)}, night) : vec3(0.03, 0.035, 0.045) : kept * ${vec3(L.steel.color)} * mix(1.0, ${f(L.steel.lit)}, lit);
       seen = mix(seen, mix(bars, wall * 0.32, front ? 0.6 * day : 0.0), frame);
     }
     float inside = cut(0.0, open, px);

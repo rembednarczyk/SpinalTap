@@ -9,14 +9,18 @@ import { clinicWall } from "./worn-mark";
 /** What a pink front's roll goes up by among the neons, by night: its light there is a deeper pink than elsewhere (ADR-0143, the model street). */
 const DEEP = 2;
 
-/** From which roll on (0..1) a front has which light, the last from 0. */
+/** From which roll on (0..1) a front has which light; the last one is no roll's: a house of `WARM` by day (`GREY`). */
 const LIGHTS = [
   [DEEP, [0.9, 0.28, 0.66]],
   [0.82, [0.35, 0.92, 1]],
   [0.66, [1, 0.42, 0.78]],
   [0.5, [0.75, 1, 0.6]],
-  [0, [1, 0.8, 0.52]],
+  [-0.5, [1, 0.8, 0.52]],
+  [-Infinity, [0.22, 0.228, 0.243]],
 ] as const;
+
+/** The roll of a front whose panes are plain grey glass (the last of `LIGHTS`). */
+const GREY = -1;
 
 export const SHOP_ROLL = {
   /** A roll: the seed's bin and the front's number times these, more by this, in so many parts; the light's so that the story's fronts by the clinic come out as the vision has them. */
@@ -35,7 +39,7 @@ export const SHOP_ROLL = {
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
 /** The colour of a front's light by its roll `h`, as GLSL. */
-export const SHOP_LIGHT = LIGHTS.map(([from, c]) => (from > 0 ? `h > ${f(from)} ? vec3(${c.map(f).join(", ")})` : `vec3(${c.map(f).join(", ")})`)).join(" : ");
+export const SHOP_LIGHT = LIGHTS.map(([from, c]) => (from > -1 ? `h > ${f(from)} ? vec3(${c.map(f).join(", ")})` : `vec3(${c.map(f).join(", ")})`)).join(" : ");
 
 /**
  * On the clinic's wall, of 2077 or among the neons (ADR-0143 P3a-3), every front has the light of this one, by night and by day: the
@@ -47,17 +51,20 @@ export const CLINIC_LIGHT = 0;
  * Houses of the model street with two pink windows at most by night: by the seed's bin and where they stand (world m: x from and to, z
  * from and to), only the fronts to the street (they face -z) up to the front `last` stay pink, the others are warm. A front is told by its
  * wall's direction and its number, never by a place on it: a line through a pane left it with two colours. The rings' shop, and the Siec,
- * whose door stands in its third front between two warm windows.
+ * whose door stands in its third front between two warm windows. By day the panes of a `grey` one have no colour: the two that are pink
+ * by night were brown and those beside them plum.
  */
 const WARM = [
-  { bin: 199, at: [350, 372, -88, -63], last: 9 },
-  { bin: 215, at: [324, 345, -73, -47], last: 0 },
+  { bin: 199, at: [350, 372, -88, -63], last: 9, grey: false },
+  { bin: 215, at: [324, 345, -73, -47], last: 0, grey: true },
 ] as const;
 const STREET = -0.9;
 /** Whether the front `c` is one of those that are not pink, on a wall that faces `nz` along z, by any place on it: here, and in GLSL. */
 export const warmFront = (seed: number, c: number, x: number, z: number, nz: number): boolean =>
   WARM.some(({ bin, at: [a, b, from, to], last }) => Math.floor(seed * 256) === bin && x > a && x < b && z > from && z < to && (nz > STREET || c > last));
-const warmHere = WARM.map(({ bin, at: [a, b, from, to], last }) => `(abs(floor(seed * 256.0) - ${f(bin)}) < 0.5 && vWorldPos.x > ${f(a)} && vWorldPos.x < ${f(b)} && vWorldPos.z > ${f(from)} && vWorldPos.z < ${f(to)} && (vNormal.z > ${f(STREET)} || c > ${f(last + 0.5)}))`).join(" || ");
+const stands = ({ bin, at: [a, b, from, to] }: (typeof WARM)[number]): string => `abs(floor(seed * 256.0) - ${f(bin)}) < 0.5 && vWorldPos.x > ${f(a)} && vWorldPos.x < ${f(b)} && vWorldPos.z > ${f(from)} && vWorldPos.z < ${f(to)}`;
+const warmHere = WARM.map((w) => `(${stands(w)} && (vNormal.z > ${f(STREET)} || c > ${f(w.last + 0.5)}))`).join(" || ");
+const greyHere = WARM.filter((w) => w.grey).map((w) => `(${stands(w)})`).join(" || ");
 
 const rolled = ([a, b, k, parts]: readonly [number, number, number, number]): string => `mod(floor(seed * 256.0) * ${f(a)} + c * ${f(b)} + ${f(k)}, ${f(parts)}) / ${f(parts)}`;
 
@@ -66,15 +73,19 @@ const [PINK, CLEAR] = SHOP_ROLL.pink.map(f) as [string, string];
 const LIGHT_ROLL = rolled(SHOP_ROLL.light);
 const NEW = { light: `(${LIGHT_ROLL} > ${PINK} && ${LIGHT_ROLL} <= ${CLEAR} ? (mod(c, 2.0) < 0.5 && (c < 3.5 || ${LIGHT_ROLL} < ${SHOP_ROLL.pinkLast.toFixed(5)}) ? ${LIGHT_ROLL} + ${f(DEEP)} : 0.0) : ${LIGHT_ROLL})`, shutter: `(${rolled(SHOP_ROLL.shutter)})` } as const;
 
+/** In GLSL: whether it is night enough for a front to have its light among the neons. */
+const dark = (night: string): string => `${night} > mix(${SHOP_ROLL.from.map(f).join(", ")}, hash(vec2(c, seed * 31.0)))`;
+
 /** A line of GLSL that rolls a front's light or its shutter with the shader's `hash` (c = the front along the wall), and by `SHOP_ROLL` among the neons; `night`: how much of it there is (0..1), as GLSL. */
 export const shopLine = (line: string, night?: string): string => {
-  const neon = (["light", "shutter"] as const).reduce((l, k) => l.replace(OLD[k], night ? `(${night} > mix(${SHOP_ROLL.from.map(f).join(", ")}, hash(vec2(c, seed * 31.0))) ? ${NEW[k]} : ${OLD[k]})` : NEW[k]), line);
+  const neon = (["light", "shutter"] as const).reduce((l, k) => l.replace(OLD[k], night ? `(${dark(night)} ? ${NEW[k]} : ${OLD[k]})` : NEW[k]), line);
   const both = (a: string, b: string): string => `#ifdef NEON\n${a}\n#else\n${b}\n#endif`;
   if (!line.includes(OLD.light)) return both(neon, line);
   // The clinic's: the same rolls once more, by the one front's number.
   const by = (l: string): string => `  if (${clinicWall("vWorldPos")}) ${l.trim().replace("float ", "").replace(/\bc\b/g, f(CLINIC_LIGHT))}`;
   const warm = `  if (h > ${f(DEEP)} && (${warmHere})) h = 0.0;`;
-  return `${both(neon, line)}\n#if defined(WORN) || defined(NEON)\n${both(`${by(neon)}\n${warm}`, by(line))}\n#endif`;
+  const grey = night ? `\n  if (!(${dark(night)}) && (${greyHere})) h = ${f(GREY)};` : "";
+  return `${both(neon, line)}\n#if defined(WORN) || defined(NEON)\n${both(`${by(neon)}\n${warm}`, by(line))}${grey}\n#endif`;
 };
 
 const roll = (seed: number, c: number, [a, b, k, parts]: readonly [number, number, number, number]): number => ((Math.floor(seed * 256) * a + c * b + k) % parts) / parts;
@@ -89,5 +100,5 @@ export const shopLight = (seed: number, c: number, clinic = false, warm = false)
   const its = roll(seed, by, SHOP_ROLL.light);
   const pink = its > SHOP_ROLL.pink[0] && its <= SHOP_ROLL.pink[1];
   const h = !pink ? its : !warm && by % 2 === 0 && (by < 4 || its < SHOP_ROLL.pinkLast) ? its + DEEP : 0;
-  return LIGHTS.find(([from]) => from === 0 || h > from)![1];
+  return LIGHTS.find(([from]) => h > from)![1];
 };

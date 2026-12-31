@@ -15,6 +15,8 @@ export interface FrontDoor {
   readonly width: number;
   readonly height: number;
   readonly foot: number;
+  /** A phone leaves a shop's door here as the street's own dark leaf: its triangles for the fronts are all spent on those by the clinic. */
+  readonly far?: true;
 }
 
 /** What a building of the table gets. */

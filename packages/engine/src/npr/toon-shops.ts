@@ -17,7 +17,7 @@ export const SHOP_LOOK = {
    * The clinic's sheet on the glass, in two openings of five (by whole numbers: on the model street its first window and its last), of those over
    * `least` metres wide: its plum, a white cross on it; half its size, how far off the opening's middle bar, how high its middle is and how far behind the pane (m).
    */
-  sheet: { color: [0.24, 0.13, 0.32], half: 0.24, off: 0.3, high: 1.62, deep: 0.01, least: 0.95, roll: [2, 5, 1.5] },
+  sheet: { color: [0.24, 0.13, 0.32], half: 0.24, off: 0.22, high: 1.62, deep: 0.01, least: 0.95, roll: [2, 5, 1.5] },
 } as const;
 
 /** The kinds in `shopKind`'s order. */
