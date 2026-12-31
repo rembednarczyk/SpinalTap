@@ -82,13 +82,14 @@ def sealed(face):
     p[edge & (face.n[:, 1] > -.29), 1] += (CLOSED * aside)[edge & (face.n[:, 1] > -.29)]
     inside = (face.uv[:, 0] > INSIDE_AT[0]) & (face.uv[:, 1] < INSIDE_AT[1])
     p[edge & inside, 2] -= .0051  # the lining's rim comes up to the lips: light shone through the gap between them
+    p[edge & inside, 0] *= np.interp(np.abs(p[edge & inside, 0]), [.0098, .0117], [1, 1.19])  # and to their corners
     kind = pieces(face)
     for k in np.unique(kind):
         on = np.unique(face.t[kind == k])
         if inside[on].all():
             face.n[on] = way = np.array([0, -.29, -.957])
             t = face.t[kind == k]  # and the triangles with them: the game turns the normal of what it sees from behind
-            q = p[t]
+            q = (p + max(face.targets, key=lambda d: np.abs(d[on]).sum()))[t]  # seen with the mouth open only
             back = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) @ way < 0
             t[back] = t[back][:, ::-1]
             face.t[kind == k] = t
