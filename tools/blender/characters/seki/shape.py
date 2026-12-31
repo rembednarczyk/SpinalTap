@@ -27,11 +27,11 @@ LEG_DEEP = {0: 1, .20: 1.05, .235: 1.12, .26: 1.17, .30: 1.12, .35: 1.08, .42: 1
 # Her figure (user, 31 December): what grows and gives way at one place, over the widths above. Joints stay where they are.
 WAIST = {0: 0, .97: 0, 1.03: -.0040, 1.085: -.0060, 1.14: -.0025, 1.17: 0, 2: 0}   # height: metres to each side at the waist
 HIPS = {0: 0, .60: 0, .70: .0035, .770: .0085, .820: .0100, .87: .0080, .90: .0060, .94: .0040, .985: .0020, 1.03: 0, 2: 0}  # and at the hips
-RIBS = {0: 0, .93: 0, .98: .0050, 1.03: .0095, 1.070: .0115, 1.105: .0095, 1.140: .0040, 1.17: 0, 2: 0}  # how far the front goes in under the bust
+RIBS = {0: 0, .93: 0, .98: .0020, 1.03: .0039, 1.070: .0047, 1.105: .0039, 1.140: .0016, 1.17: 0, 2: 0}  # how far the front goes in under the bust
 LOINS = {0: 0, .955: 0, 1.00: .0040, 1.05: .0060, 1.12: .0030, 1.17: 0, 2: 0}  # and the back over the belt
 UNDER = {0: 0, .680: 0, .725: .0050, .755: .0070, .777: .0020, .790: 0, 2: 0}  # and the thigh under the buttock
 # (metres, place to the side and its spread in and out, height and its spread up and down), front and back
-BUST = .0245, .0660, .0310, .0470, 1.1480, .0580, .0370
+BUST = .0100, .0640, .0370, .0500, 1.1500, .0600, .0480
 SEAT = .0265, .0740, .0540, .0560, .8290, .0520, .0440
 
 

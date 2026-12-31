@@ -3,6 +3,7 @@ neck and nape with their paths, the plate over the spine and the seams on the co
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 
+import bob
 import hairdo
 import kneepads
 import over
@@ -150,7 +151,7 @@ def crown():
         held.append(sheets.Sheet(body, sensor, 'czujnik', 1.3))
     # The clip: a leaning open link on the fringe, her left.
     corners = np.array([[.004, .0165], [.0085, .0110], [.0035, -.0150], [-.0045, -.0165], [-.0085, -.0110], [-.0035, .0150], [.004, .0165]])
-    middle, way = np.array([-.0745, 1.5075, -.0705]), unit(np.array([-.75, .10, -.66]))
+    middle, way = bob.lift(40.7, 1.5075), bob.way(40.7, 1.5075)
     x = unit(np.cross([0, 1., 0], way)) * -1
     y = np.cross(way, x) * np.sign(np.cross(way, x)[1])
     lean = np.radians(24)
