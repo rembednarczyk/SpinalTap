@@ -16,8 +16,8 @@ export const GRAFFITI_LOW_FILE = "graffiti-low.webp";
 export const SPRAY = {
   /** How light the paint is under the lamps. */
   paint: 0.92,
-  /** How much of an old piece has come off, and how pale it is. */
-  chipped: 0.62,
+  /** How much of a faded piece has come off and how much more of an old one (it is still to be read), and how pale the old one is. */
+  chipped: [0.18, 0.26],
   faded: 0.5,
   /** How bright the shining paint is by night. */
   glow: 0.62,
@@ -42,7 +42,7 @@ export const GRAFFITI_PAINT_GLSL = /* glsl */ `#ifdef ${GRAFFITI}
     float age = vColor.r;
     // Flakes off in patches, the thin paint first.
     float flake = 0.65 * vnoise(vUV * 0.045) + 0.35 * vnoise(vUV * 0.33);
-    float left = spray.a * (1.0 - step(0.01, age) * smoothstep(0.0, 0.05, ${f(SPRAY.chipped)} * age - flake));
+    float left = spray.a * (1.0 - step(0.01, age) * smoothstep(0.0, 0.05, ${f(SPRAY.chipped[0])} + ${f(SPRAY.chipped[1])} * age - flake));
     // The edge a pixel wide however near, its last pixel broken up like the mist of a can; from afar thin lines thin out.
     float wide = clamp(max(length(sprayX), length(sprayY)), 0.15, 1.0) * 0.7;
     float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
