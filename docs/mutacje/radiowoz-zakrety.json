@@ -60,8 +60,8 @@
     {
       "nazwa": "uślizg w złą stronę",
       "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "attitude(car.q).yaw - (speed",
-      "zamiana": "attitude(car.q).yaw + (speed",
+      "tekst": "attitude(car.q).yaw + carried - (speed",
+      "zamiana": "attitude(car.q).yaw + carried + (speed",
       "oczekiwanie": "pada"
     },
     {
@@ -116,8 +116,8 @@
     {
       "nazwa": "steruje jak w pościgu",
       "plik": "packages/sim/src/systems/police-stages.ts",
-      "tekst": "takenBeside(u.path, u.along, KEEPS_ON, near)), call);",
-      "zamiana": "takenBeside(u.path, u.along, KEEPS_ON, near)), false);",
+      "tekst": "const curves = call ? TURNS_IN : beside",
+      "zamiana": "const curves = false ? TURNS_IN : beside",
       "oczekiwanie": "pada"
     },
     {
