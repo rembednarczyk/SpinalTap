@@ -10,9 +10,10 @@ import type { FacadeFrame } from "../src/renderer/mapcity/facade-frame";
 import { lookOfId } from "../src/renderer/mapcity/facade2077/assigned";
 import { MapCells } from "../src/renderer/mapcity/map-cells";
 import { MAP_SIGNS_FRAGMENT } from "../src/renderer/mapcity/map-signs";
+import { ROD_SEED, ROD_SHEET_SEED, planNeonLines, spanNeon } from "../src/renderer/mapcity/neon-curtain";
 import { signSources } from "../src/renderer/mapcity/neon-sources";
 import { MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
-import { BLADE_EDGE_SEED, STREET_BLADE as B, STREET_BLADES, STREET_BLADE_SEED, type StreetBlade, WALL_POOL, bladeReach, hasStreetBlade, planKoiPool, planStreetBladeCases, planStreetBladeLights, streetBlades } from "../src/renderer/mapcity/street-blades";
+import { BLADE_EDGE_SEED, STREET_BLADE as B, STREET_BLADES, STREET_BLADE_GLSL, STREET_BLADE_SEED, type StreetBlade, WALL_POOL, WALL_POOL_GLSL, bladeReach, hasStreetBlade, planKoiPool, planStreetBladeCases, planStreetBladeLights, streetBlades } from "../src/renderer/mapcity/street-blades";
 import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
 import { Soup, deptakFrames, deptakThings } from "./deptak-fixture";
 import { clinicCell } from "./facade2077-fixture";
@@ -298,6 +299,10 @@ describe("what the shader paints on them", () => {
     expect(edge(0.0205, 40).a).toBeCloseTo(1.4, 5);
   });
 
+  it("is told to the card in its own numbers: a whole one without its point stops the program", () => {
+    for (const text of [STREET_BLADE_GLSL, WALL_POOL_GLSL]) expect(text.match(/(?<![\w.])\d+(?![\w.])/g)).toBeNull();
+  });
+
   it("lays the pool on the wall fullest right by the light, out at the sheet's edge and none by day", () => {
     const pool = (x: number, y: number, intensity = 1) => pixel(WALL_POOL.seed, MAP_SIGN_KIND.beam, [x, y], { over: { intensity } }).a * HUM;
     expect(pool(0.5, 0.5)).toBeCloseTo(1, 5);
@@ -375,6 +380,15 @@ describe("the signs in the game's own cells", () => {
       cases: (["near", "far"] as const).map((n) => { const s = has(n); return corners.filter((c) => s.has(c)).length / corners.length; }),
       own: cell.frames.reduce((n, f) => n + streetBlades(f, entries.drawnGround).length, 0),
       curtains: cell.curtains.length,
+      hung: cell.curtains.filter((s) => spanNeon(s, false) !== null).length,
+      rods: seeds.filter((s) => s.kind === MAP_SIGN_KIND.tube && s.seed === ROD_SEED).length,
+      sheets: seeds.filter((s) => s.kind === MAP_SIGN_KIND.tube && Math.floor(s.seed) >= ROD_SHEET_SEED && s.seed < ROD_SHEET_SEED + 3).length / 4,
+      lines: (() => {
+        const l = new MeshSink();
+        planNeonLines(l, cell.curtains);
+        const s = has("near");
+        return l.vertexCount ? Array.from({ length: l.vertexCount }, (_, v) => [0, 1, 2].map((k) => Math.fround(l.positions[v * 3 + k]!)).join()).filter((c) => s.has(c)).length / l.vertexCount : 0;
+      })(),
     };
   };
 
@@ -383,8 +397,11 @@ describe("the signs in the game's own cells", () => {
       const full = build({ dusk: true, neons: true }, lite);
       expect(full.own).toBeGreaterThan(8);
       expect([full.faces, full.pools, full.cases]).toEqual([2 * full.own, full.own + 1, [1, 1]]);
-      expect(full.curtains).toBeGreaterThan(0);
+      expect(full.hung).toBeGreaterThan(0);
+      // The curtains hang with it from their dark lines: a phone's as sheets, a computer's as rods.
+      expect([full.sheets, full.rods > 0, full.lines]).toEqual([lite ? full.hung : 0, !lite, 1]);
     }
+    expect(build({ facades: true }).hung).toBeGreaterThan(0);
     for (const look of [{}, { dusk: true }, { neons: true }]) {
       const none = build(look);
       expect([none.faces, none.pools, none.curtains]).toEqual([0, 0, 0]);

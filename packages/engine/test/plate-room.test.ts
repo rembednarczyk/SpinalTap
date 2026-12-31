@@ -60,6 +60,13 @@ describe("a venue's board", () => {
     expect(drawn(house([plate(x(u0), x(u1), 0.55, y1 + 0.1, y1 + 1)]))).toBe(1);
   });
 
+  it("is not drawn by a place of remembrance", () => {
+    const [x, z] = [w.a.x + ((w.b.x - w.a.x) * board.u) / w.length, 0];
+    const f = { ...bare, b: { ...bare.b, remembrance: [{ name: "", x0: x, x1: x, z0: z, z1: z }] } } as unknown as FacadeFrame;
+    expect(venueBoards(f).some((b) => b.hushed)).toBe(true);
+    expect(drawn(f)).toBe(0);
+  });
+
   it("is gone from behind RAMEN on the deptak, and stays on its other houses", () => {
     const hidden = deptakFrames().flatMap((f) => venueBoards(f).filter((b) => !b.hushed && platesOver(f, b.wall, b.u - b.width / 2, b.u + b.width / 2, b.y - b.height / 2, b.y + b.height / 2)).map((b) => ({ f, b })));
     expect(hidden.length).toBeGreaterThan(0);

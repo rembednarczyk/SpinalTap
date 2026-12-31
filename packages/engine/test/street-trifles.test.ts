@@ -38,16 +38,19 @@ describe("a café garden's fence", () => {
 });
 
 describe("the things by the shops' doors", () => {
-  const file = (readFileSync as (url: URL) => Uint8Array)(new URL("../../app/public/city/room-detail-deptak-props.glb", import.meta.url));
-  const props = parseCityProps(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
-  const drawn = (key: string) => {
+  const read = (district: string) => {
+    const file = (readFileSync as (url: URL) => Uint8Array)(new URL(`../../app/public/city/room-detail-${district}-props.glb`, import.meta.url));
+    return parseCityProps(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
+  };
+  const props = read("deptak");
+  const drawn = (key: string, from = props) => {
     const s = new MeshSink();
-    bakeRoomDetail(s, props, { prop: "room-detail", x: 0, y: 0, z: 0, yaw: 0, shape: ROOM_DETAIL_SHAPES.findIndex((q) => q.key === key), scale: 1 }, "high");
+    bakeRoomDetail(s, from, { prop: "room-detail", x: 0, y: 0, z: 0, yaw: 0, shape: ROOM_DETAIL_SHAPES.findIndex((q) => q.key === key), scale: 1 }, "high");
     return Array.from({ length: s.vertexCount }, (_, i) => s.colors.slice(i * 4, i * 4 + 4));
   };
-  const swatches = (key: string): Set<string> => {
-    const { uvs } = props.models.get(key)!;
-    return new Set(Array.from({ length: uvs.length / 2 }, (_, i) => props.swatches[swatchAt(props, uvs[i * 2]!, uvs[i * 2 + 1]!)]!.name));
+  const swatches = (key: string, from = props): Set<string> => {
+    const { uvs } = from.models.get(key)!;
+    return new Set(Array.from({ length: uvs.length / 2 }, (_, i) => from.swatches[swatchAt(from, uvs[i * 2]!, uvs[i * 2 + 1]!)]!.name));
   };
 
   it("RAMEN's gas bottle wears a matt red lacquer and no neon's light, no other shape's brick does", () => {
@@ -56,7 +59,11 @@ describe("the things by the shops' doors", () => {
     const red = hexColor("#a8302a", DRESS_FLAG.solid);
     const same = (c: readonly number[]): boolean => c.every((x, k) => Math.abs(x - red[k]!) < 1e-6);
     expect(drawn("rd-dp-ramen").filter(same).length).toBeGreaterThan(50);
-    expect(drawn("rd-dp-ume").filter(same)).toEqual([]);
+    // The brick of the metro's works is brick.
+    const works = read("trasa");
+    const bricks = ROOM_DETAIL_SHAPES.filter((q) => works.models.has(q.key) && swatches(q.key, works).has("brick"));
+    expect(bricks.length).toBeGreaterThan(0);
+    for (const q of bricks) expect(drawn(q.key, works).filter(same)).toEqual([]);
   });
 
   it("Ume's bag is of plain cloth, not of a lit window's white", () => {

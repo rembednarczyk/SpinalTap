@@ -1,7 +1,5 @@
 import { type Material, MaterialPluginBase } from "../babylon";
 
-const glsl = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
-
 /** How wide a tube is drawn at the least, by its depth in the picture: over 3 pixels at 720 lines; and at the most (m), so the arms of an E stay apart. */
 export const FAR_TUBE = { least: 0.0063, most: 0.17 } as const;
 
@@ -25,7 +23,7 @@ export class FarTube extends MaterialPluginBase {
     return {
       CUSTOM_VERTEX_UPDATE_POSITION: `#ifdef UV2
   float deep = (viewProjection * (world * vec4(positionUpdated, 1.0))).w;
-  positionUpdated.xy += uv2 * max(0.0, 0.5 * min(${glsl(FAR_TUBE.most)}, ${glsl(FAR_TUBE.least)} * deep) - ${glsl(this.half)});
+  positionUpdated.xy += uv2 * max(0.0, 0.5 * min(${FAR_TUBE.most}, ${FAR_TUBE.least} * deep) - ${this.half});
 #endif`,
     };
   }

@@ -4,7 +4,7 @@ import { GAME_PROPS } from "../../sim/src/content/street-props";
 import type { Mesh, StandardMaterial } from "../src/babylon";
 import { FAR_TUBE, type FarTube } from "../src/npr/far-tube";
 import type { RendererOptions } from "../src/renderer/babylon-renderer";
-import { isKoiSign } from "../src/renderer/koi-sign";
+import { HALO, isKoiSign, tubeTexture } from "../src/renderer/koi-sign";
 import { TUBE_ROW, planKoiSign } from "../src/renderer/koi-sign-plan";
 import type { Stage } from "../src/renderer/stage";
 import { nullRenderer } from "./fixtures/null-renderer";
@@ -82,6 +82,29 @@ describe("Neon Koi's letters from afar", () => {
     const all = Array.from({ length: pos.length / 48 }, (_, i) => i * 16).filter((v) => -pos[v * 3]! < 1.85 && pos[v * 3 + 2]! > 0.28 && Math.abs(uv[v * 2 + 1]! - TUBE_ROW.pink) < 1e-6);
     expect(pieces).toEqual(all);
     expect(plan.tubes.uvs2.length).toBe(plan.tubes.vertexCount * 2);
+  });
+
+  it("have the magenta to themselves: the carp's own tubes keep its paler pink and the halo of 0.16 it had", () => {
+    const canvases = globalThis as { OffscreenCanvas?: unknown };
+    const old = canvases.OffscreenCanvas;
+    const painted = (pink?: "magenta"): Set<string> => {
+      const seen = new Set<string>();
+      canvases.OffscreenCanvas = function (width: number, height: number) {
+        const ctx = { fillStyle: "", fillRect: () => void seen.add(ctx.fillStyle) };
+        return { width, height, getContext: () => ctx };
+      };
+      try {
+        tubeTexture(scene, `t-${pink}`, pink);
+      } finally {
+        canvases.OffscreenCanvas = old;
+      }
+      return seen;
+    };
+    // 0.16 of 255 is 41, off each channel.
+    expect(HALO).toBe(0.16);
+    expect([...painted()].sort()).toEqual(["#d61200", "#d64111", "#d66fa3", "#d63d83", "#d69bbb", "#d6b79f"].sort());
+    expect(painted("magenta").has("#8c1458")).toBe(true);
+    expect(painted("magenta").has("#d63d83")).toBe(false);
   });
 
   it("says so to the vertex stage alone, for a mesh that tells which way", () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Span } from "../src/renderer/mapcity/canyon-plan";
 import { planCanyonSigns } from "../src/renderer/mapcity/canyon-signs";
 import { MAP_SIGNS_FRAGMENT, ROD_LOOK } from "../src/renderer/mapcity/map-signs";
-import { CURTAIN_ROWS, NEON_CURTAIN, ROD_COLORS, ROD_SEED, ROD_SHEET_SEED, spanNeon } from "../src/renderer/mapcity/neon-curtain";
+import { CURTAIN_ROWS, NEON_CURTAIN, ROD_COLORS, ROD_SEED, ROD_SHEET_GLSL, ROD_SHEET_SEED, curtainStream, spanNeon } from "../src/renderer/mapcity/neon-curtain";
 import { MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
 import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
 import { clinicCell } from "./facade2077-fixture";
@@ -95,6 +95,31 @@ describe("a phone's curtain", () => {
       seen.forEach((c, i) => hexColor(colors[i % colors.length]!).slice(0, 3).forEach((v, k) => expect(c[k]!, `${row} ${i}`).toBeCloseTo(v, 2)));
     });
     expect(ROD_COLORS).toHaveLength(4);
+  });
+});
+
+describe("the curtains without the full look", () => {
+  const tubes = (ss: readonly Span[], more: { readonly facades?: boolean; readonly curtains?: readonly Span[] } = {}): number[] => {
+    const s = new MeshSink();
+    planCanyonSigns(s, [], ss, false, more.facades ?? false, more.curtains ?? ss);
+    return s.uvs2.filter((_, i) => i % 2 === 0 && s.uvs2[i + 1] === MAP_SIGN_KIND.tube);
+  };
+
+  it("are the old ones where chance hangs one, no rod of the new, and none elsewhere", () => {
+    const [on, off] = [spans.filter((s) => curtainStream(s).hangs), spans.filter((s) => !curtainStream(s).hangs)];
+    expect([on.length > 3, off.length > 3]).toEqual([true, true]);
+    expect(tubes(off)).toEqual([]);
+    expect(tubes(on).length).toBeGreaterThan(50);
+    expect(tubes(on)).not.toContain(ROD_SEED);
+    expect(new Set(tubes(on, { facades: true }))).toEqual(new Set([ROD_SEED]));
+  });
+
+  it("burn at 1.7 of a tube as rods, and are told to the card in its own numbers", () => {
+    const s = new MeshSink();
+    planCanyonSigns(s, [], rows, false, true, rows);
+    const v = s.uvs2.findIndex((x, i) => i % 2 === 0 && x === ROD_SEED) / 2;
+    expect(s.colors[v * 4 + 3]).toBe(1.7);
+    expect(ROD_SHEET_GLSL.match(/(?<![\w.])\d+(?![\w.])/g)).toBeNull();
   });
 });
 
