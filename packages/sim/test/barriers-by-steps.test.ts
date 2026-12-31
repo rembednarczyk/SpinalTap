@@ -64,7 +64,12 @@ describe("a barrier along a flight of steps cut into its terrace (G-2278)", () =
       expect(p.y + barrierLayout(p.variant).height).toBeLessThan(falls(p.x - 2) + 2.12);
     }
     for (const p of barrierPieces("wall", 2, at, (x) => falls(x) - 0.3, "plain", () => false, falls)) expect(p.y + barrierLayout(p.variant).height).toBeCloseTo(falls(p.x) + 2, 1);
-    for (const p of barrierPieces("gate", 2, at, (x) => falls(x) - 0.3, "plain", () => false, falls)) expect(p.y).toBeCloseTo(falls(p.x) - 0.3, 2);
+    for (const p of barrierPieces("gate", 2, at, (x) => falls(x) - 0.3, "plain", () => false, falls)) {
+      expect(p.y).toBeCloseTo(falls(p.x) - 0.3, 2);
+      expect(barrierLayout(p.variant).height).toBeCloseTo(2, 1);
+    }
+    // Ground a flight raised over the terrace, wherever along z.
+    for (const p of barrierPieces("fence", 2, at, (_, z) => 0.1 * z + 20, "plain", () => false, () => 20)) expect(p.y).toBeCloseTo(25, 2);
   });
 
   it("reads the terrace over the zigzag from the ground before the cut, and as the ground is off every flight", () => {
