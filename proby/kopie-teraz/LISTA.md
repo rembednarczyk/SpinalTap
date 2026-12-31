@@ -1,5 +1,4 @@
-- test/kolejnosc-kafli: 266550b497e54f06d554eb2dce73bb6f306d9570, worktree kafle, odtworzenie: git fetch <plik> test/kolejnosc-kafli:test/kolejnosc-kafli
-- feat/pelny-ruch-obsady: 22e0aea6cc68e49770a0ce32af9c3dd10bcc1d59, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
-- fix/radiowoz-domkniecie: 576b14bff50ce2c45574053260ccd928324e7f9d, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-domkniecie:fix/radiowoz-domkniecie
-- fix/schody-zbocza: d83a69779199cf93bb544faa929a0b2bd5fc4abd, worktree schody3, odtworzenie: git fetch <plik> fix/schody-zbocza:fix/schody-zbocza
+- feat/pelny-ruch-obsady: b7553438a95b222db894255114cbecb54ba62d95, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
+- fix/radiowoz-domkniecie: 058c464c20f006b38786719168ceef30a7b8e749, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-domkniecie:fix/radiowoz-domkniecie
+- fix/schody-zbocza: 7774e16b73ac465eea5dbafb67918a1ddb3646a5, worktree schody3, odtworzenie: git fetch <plik> fix/schody-zbocza:fix/schody-zbocza
 - feat/adr0132-e8s-seki: 0d4ab4ca8aa81916987d95c5c63b6c03c907fed3, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
