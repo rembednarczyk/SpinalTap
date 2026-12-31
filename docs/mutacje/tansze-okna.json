@@ -354,6 +354,26 @@
     "packages/engine/test/clinic-portal-look.test.ts",
     "packages/engine/test/model-street-windows.test.ts"
    ]
+  },
+  {
+   "nazwa": "GREY ×3: to znak, nie próg, każda liczba poniżej -0,5 znaczy to samo",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "const GREY = -1;",
+   "zamiana": "const GREY = -3;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "numer frontu kliniki wprost: CLINIC_LIGHT to 0",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "const one = f(CLINIC_LIGHT);",
+   "zamiana": "const one = f(0);",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
   }
  ]
 }
