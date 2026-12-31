@@ -2,7 +2,7 @@ import { STEP_NORM, normTread } from "@seki/core";
 import { DUSK_HOMES, MONUMENT_MARK } from "./dusk-look";
 import { layerGlsl } from "./detail-layers";
 import { NEON_DRAWN_GLSL } from "./neon-air";
-import { SHOP_LIGHT, shopLine } from "./shop-fronts";
+import { SHOP_LIGHT, shopDark, shopLine } from "./shop-fronts";
 import { FAR_PANES, HOME_LIGHT, LAMPED, LAMPED_GLSL, ROOMS } from "./toon-rooms";
 import { LIT_HOMES_GLSL } from "./lit-homes";
 import { TOWN_WALL } from "./town-mark";
@@ -147,9 +147,10 @@ vec4 facadeGlass(vec2 q, vec2 meta, vec3 n, vec3 v, float dist, float night, out
     float u = fract(q.x / sb);
     float top = ground - 0.85;
     float vit = step(0.05, u) * step(u, 0.95) * step(0.45, q.y) * step(q.y, top);
-${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
+${shopDark("its", "night")}
+${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night", "its")}
     vec3 shopCol = ${SHOP_LIGHT};
-${shopLine("    float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;", "night")}
+${shopLine("    float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;", "night", "its")}
     float lit = (1.0 - shutter) * (0.5 + 0.5 * night);
     float fall = clamp((q.y - 0.45) / max(top - 0.45, 0.5), 0.0, 1.0);
     vec3 col = mix(dark, shopCol * mix(1.2, 0.7, fall), lit);

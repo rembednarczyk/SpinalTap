@@ -1,5 +1,5 @@
 import { POND, POND_GLSL } from "./koi-pond";
-import { SHOP_LIGHT, shopLine } from "./shop-fronts";
+import { SHOP_LIGHT, shopDark, shopLine } from "./shop-fronts";
 import { SHOPS_GLSL } from "./toon-shops";
 import { clinicWall } from "./worn-mark";
 
@@ -314,7 +314,8 @@ vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 a
   // The dark gate into the courtyard and a pulled shutter lie in the wall as the windows do, with no room behind them.
   bool gate = !front && row < 0.5 && style < 1.5 && abs(c - 1.0) < 0.5 && hash(vec2(seed, 3.0)) >= 0.35;
   if (gate) pane = vec4(0.16 * wide, 0.0, 0.84 * wide, 0.8 * ground);
-${shopLine("  bool closed = gate || (front && step(0.8, hash(vec2(c, seed * 7.0))) * night > 0.5);", "night")}
+${shopDark("its", "night", "front")}
+${shopLine("  bool closed = gate || (front && step(0.8, hash(vec2(c, seed * 7.0))) * night > 0.5);", "night", "its")}
   // The aquarium is lit day and night.
   if (pond) {
     closed = false;
@@ -329,7 +330,7 @@ ${shopLine("  bool closed = gate || (front && step(0.8, hash(vec2(c, seed * 7.0)
   float lit = closed ? 0.0 : front ? 0.5 + 0.5 * night : glow > 0.5 ? 1.0 : 0.0;
   vec3 light = ${HOME_LIGHT};
   if (front) {
-${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
+${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night", "its")}
     light = pond ? vec3(0.133, 0.878, 0.941) : ${SHOP_LIGHT};
   }
 #ifdef DUSK
