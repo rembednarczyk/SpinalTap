@@ -8,7 +8,7 @@ import { PADS } from "../../src/content/lublin/sites";
 import { stitchSeams } from "../../src/content/lublin/seams";
 import { type Ramp, fineUnder, flightGrid, flightRamps, stepRamps } from "../../src/content/lublin/shape";
 import { LEVEL, type StepBand, bandReach, crossFall, levelBands, stationsOf } from "../../src/content/lublin/step-bands";
-import { type RunGround, bendGround, outerCorner } from "../../src/content/lublin/step-landings";
+import { type RunGround, bendGround, outerCorner, runHeight } from "../../src/content/lublin/step-landings";
 import { boxesMeet } from "../../src/content/lublin/chunk-reach";
 import { type WayRamp, shapeWays, steepWays, wayRamps, waySegments } from "../../src/content/lublin/steep-ways";
 import type { TERRAIN_BAKE } from "../../src/content/lublin/terrain-bake.generated";
@@ -106,8 +106,6 @@ export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x
     const corners = own.flatMap(([, r], i) => (i === 0 ? [climbed(r[0]!, r[1]!), climbed(r[2]!, r[3]!)] : [climbed(r[2]!, r[3]!)]));
     // A way with a gap between its runs, or off the map, keeps the map's ground.
     if (corners.includes(null) || own.some(([, r], i) => i > 0 && Math.hypot(r[0]! - own[i - 1]![1][2]!, r[1]! - own[i - 1]![1][3]!) > ROUNDED)) continue;
-    // By the cellars no landing either: it would lie farther off the ground the Trybunał's walls stand on.
-    if (dug.has(way)) continue;
     const bent = own.map(([id, r]) => ({ a: { x: r[0]!, z: r[1]! }, b: { x: r[2]!, z: r[3]! }, half: halfOf(id, r) }));
     bendGround(bent, corners.map((y) => y!)).forEach((g, i) => grounds.set(own[i]![0], g));
     // A landing's outer corner is both its flights': one of them may lie on level ground and have none laid.
@@ -116,6 +114,16 @@ export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x
       if (corner) for (const [id] of [own[i]!, own[i + 1]!]) outer.set(id, [...(outer.get(id) ?? []), corner]);
     });
   }
+  // By the cellars as much is cut as filled under a way: its landing alone lay 0.16 m under the ground by the Trybunał's walls.
+  const raised = new Map([...dug].map((way) => {
+    const off = [...grounds].filter(([id]) => id.startsWith(`${way}/`)).flatMap(([id, g]) => {
+      const [ax, az, bx, bz] = runs.get(id)! as readonly [number, number, number, number];
+      const len = Math.hypot(bx - ax, bz - az);
+      const on = (t: number) => rawHeight(ax + ((bx - ax) * t) / len, az + ((bz - az) * t) / len);
+      return (rings.get(id) ?? []).flat().map((p) => rawHeight(p.x, p.z) - runHeight(g, len, on, Math.max(0, Math.min(len, ((p.x - ax) * (bx - ax) + (p.z - az) * (bz - az)) / len)))!);
+    });
+    return [way, off.length > 0 ? off.reduce((s, d) => s + d, 0) / off.length : 0] as const;
+  }));
   // An end is open where no other run ends, and walked ground goes on round a corner of it; not one of a run that is all a landing.
   const ends = [...runs.values()].flatMap((r) => [[r[0]!, r[1]!], [r[2]!, r[3]!]] as const);
   const openAt = (at: GroundPoint, from: GroundPoint, own: readonly (readonly GroundPoint[])[], landings: readonly [number, number] = [0, 0]) => {
@@ -129,7 +137,7 @@ export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x
     const [ax, az, bx, bz] = runs.get(id)! as readonly [number, number, number, number];
     const [a, b] = [{ x: ax, z: az }, { x: bx, z: bz }];
     if (own.some((r) => CASTLE_RAMPS.some((c) => pointInRingEvenOdd((c.a.x + c.b.x) / 2, (c.a.z + c.b.z) / 2, r)) || r.filter((p) => onDeck(p.x, p.z)).length * 2 > r.length)) return [];
-    return crossFall({ a, b, rings: own }, height) > LEVEL ? [{ a, b, ys: stationsOf(a, b, heightBy(id), grounds.get(id)), rings: [...own, ...(outer.get(id) ?? [])], open: [openAt(a, b, own, grounds.get(id)?.level), openAt(b, a, own, grounds.get(id)?.level)] as const }] : [];
+    return crossFall({ a, b, rings: own }, height) > LEVEL ? [{ a, b, ys: stationsOf(a, b, heightBy(id), grounds.get(id)).map((y) => Math.round((y + (raised.get(id.split("/")[0]!) ?? 0)) * 1000) / 1000), rings: [...own, ...(outer.get(id) ?? [])], open: [openAt(a, b, own, grounds.get(id)?.level), openAt(b, a, own, grounds.get(id)?.level)] as const }] : [];
   });
 };
 
