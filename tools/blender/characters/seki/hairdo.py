@@ -3,6 +3,7 @@
 Angles run round the head from the middle of the face (0) over her left side (90) to the nape (180); every number is metres or degrees at rest.
 """
 import numpy as np
+from PIL import ImageDraw
 from scipy.spatial import cKDTree
 
 from model import Part, normals, unit  # noqa: I001  (finds `sheets`)
@@ -224,6 +225,23 @@ def tucked(figure):
         hair = bob.lift(angle[on], y[on]) - MID
         k = np.minimum(1, (np.hypot(hair[:, 0], hair[:, 2]) - .0065) / far[on])
         part.p[on, 0], part.p[on, 2] = MID[0] + x[on] * k, MID[2] + z[on] * k
+
+
+def lit_nape(figure):
+    """The nape under the head's overhang looks like the neck below it: the swinging mass bares it at a run, and in the scalp's dark tone, turned to the floor, it was a red band."""
+    part = figure.part('Body_00_SKIN')
+    x, y, z = (part.p - MID).T * [[1], [0], [1]] + [[0], [1], [0]] * part.p[:, 1]
+    turn = np.abs(np.degrees(np.arctan2(-x, -z)))
+    much = smooth(turn, 100, 125) * smooth(y, 1.374, 1.392) * (1 - smooth(y, 1.445, 1.470))
+    part.n[:] = unit(part.n + (unit(np.c_[x, 0 * x, z]) - part.n) * much[:, None])
+    size, at = np.array(part.image.size), part.uv[part.t] % 1
+    tone = lambda on: np.median([part.image.getpixel(tuple(map(int, c * size)))[:3] for c in at[on].mean(1)], 0)
+    level, behind = y[part.t], (turn[part.t] > 112).all(1)
+    neck = tone(behind & (level > 1.380).all(1) & (level < 1.397).all(1))
+    draw = ImageDraw.Draw(part.image)
+    for c in at[behind & (level > 1.394).all(1) & (level < 1.462).all(1)]:
+        if np.ptp(c, 0).max() < .2:
+            draw.polygon([tuple(q) for q in c * size], fill=(*map(int, neck), 255), outline=(*map(int, neck), 255), width=5)
 
 
 def under(figure):
