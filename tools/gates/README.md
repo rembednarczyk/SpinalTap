@@ -68,7 +68,7 @@ W katalogu `--out` (domyślnie `reports/gates`) zostają log każdej bramki (`<b
 ## W tle i czekanie
 - `pnpm gates --bg --out <scratchpad>/<zadanie>-gates` startuje bieg w osobnym procesie i od razu wraca z jego PID. Stan po każdej bramce trafia do `gates.json`, wyjście procesu do `gates.log`.
 - `pnpm gates --wait <katalog>` czeka w jednym wywołaniu (sprawdza stan co 5 s), aż bieg się skończy, i drukuje to samo podsumowanie z kodem biegu.
-  - Po `--timeout` sekundach (domyślnie 540, mniej niż 10 minut jednego wywołania powłoki agenta) drukuje stan w toku i kończy kodem 3. Wtedy wołasz je jeszcze raz.
+  - Po `--timeout` sekundach (domyślnie i najwyżej 240) drukuje stan w toku i kończy kodem 3. Wtedy wołasz je jeszcze raz.
   - Kod 2 oznacza, że proces biegu skończył się przed końcem albo stan się nie pojawił.
 
 Czekanie na bramki to jedno wywołanie `--wait`, nie kolejne tury `sleep; cat log` (`docs/agenci-zasady.md`).
