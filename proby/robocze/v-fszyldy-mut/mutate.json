@@ -1,0 +1,385 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-fszyldy-mut.json",
+ "ref": "HEAD",
+ "sha": "ececd3770b6419d83cb3d3bf920f491861c12290",
+ "baseline": {
+  "files": 4,
+  "tests": 64,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "v pręt share x5",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) burn in their own four colours at night, no part of them past white, and fainter as they are drawn wider: AssertionError: expected 0.6080722305962205 to be close to 0.8523547582470226, received difference is 0.24428252765080205, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/rod-sheets.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "88ba2b14524fda5e"
+  },
+  {
+   "name": "v pręt share 0",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) burn in their own four colours at night, no part of them past white, and fainter as they are drawn wider: AssertionError: expected 0.8980392156862745 to be close to 0.8523547582470226, received difference is 0.04568445743925198, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/rod-sheets.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "494567995a5ed279"
+  },
+  {
+   "name": "v pręt white x3",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) have a white core in a soft rim of their colour where they are wider than three pixels, and one clean colour where they are not: AssertionError: expected 0.7921568627450981 to be close to 0.3764705882352941, received difference is 0.415686274509804, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/rod-sheets.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "08de31d3467ed97a"
+  },
+  {
+   "name": "v pręt least na 2",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) are more than three and a half pixels wide from afar, put out along the rod's own rim by the shader itself: AssertionError: 24: expected 1 to be close to 1.2096, received difference is 0.2096, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/rod-sheets.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "4d0eddf81b27a768"
+  },
+  {
+   "name": "v pręt słabnie liniowo",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) burn in their own four colours at night, no part of them past white, and fainter as they are drawn wider: AssertionError: expected 2 to be close to 1.4142135623730951, received difference is 0.5857864376269049, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/rod-sheets.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "9e93a3650b34404f"
+  },
+  {
+   "name": "v kurtyna rowEdge płachty",
+   "file": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/rod-sheets.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rod-sheets.test.ts > a phone's curtain hangs its rods from the sagging line, a metre long over the middle, longer to its sides: AssertionError: expected 0.05 to be close to 0.19643540303565418, received difference is 0.14643540303565417, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/rod-sheets.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "cbadd6125782e153"
+  },
+  {
+   "name": "v poświata: ściana dowolna",
+   "file": "packages/engine/src/renderer/mapcity/street-blades.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/street-blades.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-blades.test.ts > the pink behind Neon Koi's letters (F3) lies on the wall behind the name's plate alone, 0.85 m past it, and on no other house: AssertionError: expected 314.3392562165102 to be close to 315, received difference is 0.6607437834898064, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/street-blades.test.ts"
+   ],
+   "key": "fdc57dce68e50a1d"
+  },
+  {
+   "name": "v szyld na tylnej ścianie",
+   "file": "packages/engine/src/renderer/mapcity/street-blades.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/engine/test/street-blades.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-blades.test.ts > where the upright signs hang is none on a house off the table, off the wall's ends, nor by a place of remembrance, out to the sign's own end: AssertionError: expected [ { blade: { …(7) }, …(3) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/street-blades.test.ts"
+   ],
+   "key": "5837caa2ac98c0d0"
+  },
+  {
+   "name": "v odstęp liter Koi",
+   "file": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign rides on a wave: high at its left end, low under the name, up again under the carp, its letters with it: AssertionError: expected -0.32687882829791143 to be greater than -0.32403413619060917"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "32290f25d8ca0e97"
+  },
+  {
+   "name": "v podstawa liter Koi",
+   "file": "packages/engine/src/renderer/koi-sign-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign rides on a wave: high at its left end, low under the name, up again under the carp, its letters with it: AssertionError: expected -0.35781685508107025 to be greater than -0.32403413619060917"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "54e95d6a2ee6fc6d"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "v",
+  "mutacje": [
+   {
+    "nazwa": "v pręt share x5",
+    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+    "tekst": "share: 0.08",
+    "zamiana": "share: 0.4",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rod-sheets.test.ts",
+     "packages/engine/test/neon-curtain.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v pręt share 0",
+    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+    "tekst": "share: 0.08",
+    "zamiana": "share: 0.0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rod-sheets.test.ts",
+     "packages/engine/test/neon-curtain.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v pręt white x3",
+    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+    "tekst": "white: 0.25",
+    "zamiana": "white: 0.75",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rod-sheets.test.ts",
+     "packages/engine/test/neon-curtain.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v pręt least na 2",
+    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+    "tekst": "least: 3.6",
+    "zamiana": "least: 2",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rod-sheets.test.ts",
+     "packages/engine/test/neon-curtain.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v pręt słabnie liniowo",
+    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+    "tekst": "/ sqrt(vRod)",
+    "zamiana": "/ vRod",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rod-sheets.test.ts",
+     "packages/engine/test/neon-curtain.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v kurtyna rowEdge płachty",
+    "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+    "tekst": "(n + ${(C.rowEdge / C.every + 0.5).toFixed(3)})",
+    "zamiana": "(n + 0.5)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rod-sheets.test.ts",
+     "packages/engine/test/neon-curtain.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v poświata: ściana dowolna",
+    "plik": "packages/engine/src/renderer/mapcity/street-blades.ts",
+    "tekst": "const w = f.walls.find((q) => isFront(f, q));",
+    "zamiana": "const w = f.walls[0];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/street-blades.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v szyld na tylnej ścianie",
+    "plik": "packages/engine/src/renderer/mapcity/street-blades.ts",
+    "tekst": "|| !isFront(f, wall) ||",
+    "zamiana": "||",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/street-blades.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v odstęp liter Koi",
+    "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+    "tekst": "const GAP = 0.275;",
+    "zamiana": "const GAP = 0.2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-sign.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v podstawa liter Koi",
+    "plik": "packages/engine/src/renderer/koi-sign-plan.ts",
+    "tekst": "crest(u) + 0.054",
+    "zamiana": "crest(u) + 0.02",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-sign.test.ts"
+    ]
+   }
+  ]
+ }
+}
