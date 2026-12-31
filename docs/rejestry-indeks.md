@@ -93,7 +93,7 @@ Decyzje z 7 dni do 23.12 (68):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (974: ID · ważność · status · pakiet · tytuł)
+## Glitche (968: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1006,7 +1006,6 @@ Decyzje z 7 dni do 23.12 (68):
 - G-2198 · S4 · zgłoszone · packages/engine · Plecak grafitowy Nao w słońcu wygląda na jasnoszary
 - G-2199 · S4 · zgłoszone · packages/engine · Włosy w biegu chowają się pod plecak
 - G-2201 · S4 · zgłoszone · engine · Bufory nienoszonych wersji plecaka zostają do końca sceny
-- G-2203 · S3 · częściowo · packages/sim · Radiowóz nie dojeżdża na wezwanie na Słowikowskiego (trasa 82, S 20)
 - G-2205 · S4 · potwierdzone · packages/engine · Długość upadku stojącego po strzale z tyłu skacze o 0,8 s przy milimetrach różn…
 - G-2207 · S4 · zgłoszone · packages/app · Okno, które pada przy otwieraniu z przechwyconą myszą, zostawia menu pauzy zami…
 - G-2208 · S4 · zgłoszone · packages/ui · Stale padające menu pauzy jest nieosiągalne
@@ -1026,10 +1025,6 @@ Decyzje z 7 dni do 23.12 (68):
 - G-2229 · S4 · potwierdzone · packages/engine/src/renderer · Podgląd postaci w menu nie odsuwa rąk od ciała
 - G-2230 · S4 · potwierdzone · packages/engine, packages/sim · Luki w testach po paczkach tułowia, ciał i pasów: mutacje bez testu
 - G-2231 · S4 · potwierdzone · packages/engine · Tablica NEON KOI w zwykłym wyglądzie to prawie pusta czarna płyta
-- G-2232 · S4 · potwierdzone · packages/sim · Radiowóz mijający stojące auto nie liczy odsunięcia przy autach z naprzeciwka
-- G-2233 · S4 · potwierdzone · packages/sim · Kapucyńska S 20: zawracający radiowóz zahacza słupek, gdy Seki stoi przy punkcie
-- G-2234 · S3 · potwierdzone · packages/sim · Radiowóz objeżdża Seki u zbiegu Słowikowskiego i Szkolnej i wjeżdża w bryłę
-- G-2235 · S3 · częściowo · packages/sim · Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
 - G-2239 · S4 · potwierdzone · packages/engine/src/renderer/clips · Duszenie: ciało 5-6 cm nad ziemią, przy upadku na twarz dłoń 20-33 cm w ziemi
 - G-2240 · S4 · potwierdzone · packages/engine/src/renderer/clips · Płoza: brak testu kucania i wstania z ziemi, LYING_LIFTS Goro 7 mm obok
 - G-2241 · S4 · zgłoszone · packages/engine · Hologram karpia przyspiesza skokiem przy oderwaniu od rzeźby
@@ -1051,7 +1046,6 @@ Decyzje z 7 dni do 23.12 (68):
 - G-2268 · S4 · częściowo · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
 - G-2269 · S4 · zgłoszone · packages/engine (clips) · Prawa dłoń do 2,4 cm w ubraniu na początku wstawania po powaleniu
 - G-2271 · S4 · częściowo · packages/sim · Radiowóz po cofnięciu i zawróceniu ociera auto z naprzeciwka
-- G-2272 · S4 · potwierdzone · packages/sim · Cofanie radiowozu nie ma łącznej granicy i nie czyta mapy za wozem
 - G-2273 · S3 · zgłoszone · packages/engine · Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
 - G-2274 · S4 · zgłoszone · packages/engine · Trafienie w przewrocie obraca szyję Seki o 57-63 stopnie w jednej klatce
 - G-2275 · S4 · zgłoszone · packages/engine · Trzy miejsca pełnego ruchu Seki bez testu
