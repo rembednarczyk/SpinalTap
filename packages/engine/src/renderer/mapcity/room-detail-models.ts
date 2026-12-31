@@ -2,7 +2,7 @@ import { ROOM_DETAIL_SHAPES, type RoomDetailShape } from "@seki/core";
 import { laidPlane, onDrawnPaving, surfaceY } from "@seki/sim";
 import type { RenderQuality } from "../../npr/quality";
 import { type CityProps, type PropXform, addPropToSink } from "../city-props";
-import { DRESS_FLAG, type MeshSink, type Rgba, hexColor } from "../mesh-sink";
+import type { MeshSink } from "../mesh-sink";
 import { pieceXform } from "./market-models";
 import type { WorldProp } from "./prop-batch";
 
@@ -20,9 +20,6 @@ export const roomDetailXform = (p: WorldProp, shape: RoomDetailShape): PropXform
   return { origin: xf.origin, axes: [a!, b!, c!] };
 };
 
-/** A swatch of a model in a colour the shared palette has none of: the gas bottle by RAMEN's door in a matt red lacquer (ADR-0143 F3). */
-const LACQUERS: Readonly<Record<string, Readonly<Record<string, Rgba>>>> = { "rd-dp-ramen": { brick: hexColor("#a8302a", DRESS_FLAG.solid) } };
-
 /**
  * The rooms' detail of ADR-0098 at its place: a piece of kind `room-detail` is the model of
  * `room-detail-props.glb` its shape names (`ROOM_DETAIL_SHAPES`), built by Blender after the room's card
@@ -37,7 +34,7 @@ export const bakeRoomDetail = (sink: MeshSink, props: CityProps | null, p: World
   const model = props ? props.models.get(quality === "low" && shape.lod ? shape.lod : shape.key) : undefined;
   if (!model) return;
   const base = sink.vertexCount;
-  addPropToSink(sink, props!, model, roomDetailXform(p, shape), (swatch) => LACQUERS[shape.key]?.[swatch] ?? null);
+  addPropToSink(sink, props!, model, roomDetailXform(p, shape));
   if (shape.draped && onDrawnPaving(p.x, p.y, p.z)) drape(sink, base, p.y);
 };
 

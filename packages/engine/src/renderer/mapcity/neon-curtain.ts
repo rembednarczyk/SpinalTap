@@ -42,12 +42,12 @@ export const NEON_CURTAIN = {
 const C = NEON_CURTAIN;
 
 /** The rods' four colours: turquoise, violet, magenta and green, each once in a curtain before the first comes again. */
-export const ROD_COLORS = ["#00e5ff", "#b46cff", "#ff1f7a", "#2bff5a"] as const;
-/** The three rows of a three, from the crossing away: all four, then in another order, then without turquoise: with two colours each they read turquoise and lilac from the crossing, and the sketch has green and magenta among them. */
-const [CYAN, VIOLET, MAGENTA, GREEN] = ROD_COLORS;
+export const ROD_COLORS = ["#00e5ff", "#b46cff", "#ff2e88", "#39ff8a"] as const;
+/** The three rows of a three, from the crossing away: all four, turquoise with violet, violet with magenta, so one stands out before the next as in the sketch. */
+const [CYAN, VIOLET, MAGENTA] = ROD_COLORS;
 const FIRST = ROD_COLORS;
-const SECOND = [MAGENTA, GREEN, VIOLET, CYAN] as const;
-const THIRD = [GREEN, MAGENTA, VIOLET] as const;
+const SECOND = [CYAN, VIOLET] as const;
+const THIRD = [VIOLET, MAGENTA] as const;
 
 /**
  * The rows down the deptak: a point of the street's middle and what hangs there. The first to the west stands 1.2 m nearer
@@ -148,7 +148,7 @@ export const neonCurtain = (s: Span, rand: () => number): NeonCurtain | null => 
 /** The seed of a rod's corners (uv2.x) among the tubes: the signs' shader keeps it at least a pixel wide and nearer its own colour (`map-signs.ts`). No tube's own seed comes near it. */
 export const ROD_SEED = 32;
 /** How strong a rod burns: over a tube's, as its light is spread over more than its own width far off. */
-const GLOW = 1.7;
+const GLOW = 1.2;
 
 /** The rods into the additive sign mesh: three sides each, the light of a side fullest along its middle, so a rod reads round from wherever it is seen. */
 const drawNeonRods = (sink: MeshSink, s: Span, c: NeonCurtain): void => {
@@ -208,52 +208,10 @@ export const planNeonRods = (sink: MeshSink, spans: readonly Span[], lite: boole
   }
 };
 
-/** The lines they hang from, a phone's sheets too, into its near mesh. */
-export const planNeonLines = (sink: MeshSink, spans: readonly Span[]): void => {
+/** The lines they hang from, into its near mesh. */
+export const planNeonLines = (sink: MeshSink, spans: readonly Span[], lite: boolean): void => {
   for (const s of spans) {
-    const c = spanNeon(s, false);
+    const c = spanNeon(s, lite);
     if (c) drawCurtainLine(sink, s, c);
-  }
-};
-
-/**
- * A phone's curtain: one upright sheet across the street, its rods drawn on it by the signs' shader, for the price of a quad.
- * The seed: which row's colours it has, and its rods on one side of the middle in hundredths. uv = (rods from the middle,
- * metres under the line's ends).
- */
-export const ROD_SHEET_SEED = 40;
-const ROWS = [FIRST, SECOND, THIRD] as const;
-const f2 = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
-const vec3 = (hex: string): string => `vec3(${hexColor(hex).slice(0, 3).map((c) => c.toFixed(3)).join(", ")})`;
-const pick = (colors: readonly string[]): string => colors.slice(0, -1).reduceRight((rest, c, i) => `mod(k + n, ${f2(colors.length)}) < ${f2(i + 0.5)} ? ${vec3(c)} : ${rest}`, vec3(colors.at(-1)!));
-/** A pixel's width a metre away, and the least pixels a rod of the sheet is wide; as it widens it dims by the root only, or a phone would show none. */
-const SHEET = { pixel: 0.0016, least: 2.5, glow: 1.15 } as const;
-
-/** In the signs' fragment stage, a tube of a sheet's seed: `a` and `col` of the pixel. */
-export const ROD_SHEET_GLSL = /* glsl */ `    float n = floor(fract(seed) * 100.0 + 0.5);
-    float k = clamp(floor(uv.x + 0.5), -n, n);
-    float q = abs(k) / (n + ${(C.rowEdge / C.every + 0.5).toFixed(3)});
-    float wide = max(${f2(C.radius)}, 0.5 * ${f2(SHEET.least * SHEET.pixel)} * length(cameraPosition - vWorld));
-    float off = abs(uv.x - k) * ${f2(C.every)} / wide;
-    float under = uv.y - ${f2(C.sag)} * (1.0 - q * q) - 0.02;
-    float drop = (${f2(C.mid)} + ${f2((C.more[0] + C.more[1]) / 2)} * pow(q, ${f2(C.power)})) * (${f2(1 - C.by)} + ${f2(2 * C.by)} * hash(vec2(k, n)));
-    a = ${f2(SHEET.glow)} * (1.0 - 0.45 * off * off) * step(off, 1.0) * step(0.0, under) * step(under, drop) * sqrt(${f2(C.radius)} / wide) * hum;
-    col = seed < ${f2(ROD_SHEET_SEED + 1)} ? (${pick(ROWS[0])}) : seed < ${f2(ROD_SHEET_SEED + 2)} ? (${pick(ROWS[1])}) : (${pick(ROWS[2])});
-`;
-
-/** The sheets of a phone's curtains, into its cell's sign mesh. */
-export const planRodSheets = (sink: MeshSink, spans: readonly Span[]): void => {
-  for (const s of spans) {
-    const c = spanNeon(s, false);
-    if (!c) continue;
-    const n = (c.rods.length - 1) / 2;
-    const row = Math.max(0, ROWS.findIndex((r) => r === c.colors));
-    const [from, to] = [c.rods[0]!.t - C.every / 2, c.rods.at(-1)!.t + C.every / 2];
-    const drop = c.y - Math.min(...c.rods.map((r) => r.top - r.long));
-    const normal = { x: -(s.b.z - s.a.z) / s.width, y: 0, z: (s.b.x - s.a.x) / s.width };
-    // Its own colour is what it lends the walls round it (`signSources`): between its rods' four.
-    const [r, g, b] = hexColor("#a878e8");
-    const at = (t: number, y: number): Vec => curtainPoint(s, c.off, t, y);
-    quadUv(sink, [at(from, c.y - drop), at(to, c.y - drop), at(to, c.y), at(from, c.y)], normal, [r, g, b, 1], [[-n - 0.5, drop], [n + 0.5, drop], [n + 0.5, 0], [-n - 0.5, 0]], [ROD_SHEET_SEED + row + n / 100, MAP_SIGN_KIND.tube]);
   }
 };

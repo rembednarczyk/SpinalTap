@@ -1,7 +1,8 @@
+import { STEP_NORM } from "@seki/core";
 import { STEP_LOOK } from "../../npr/toon-city";
 import { DRESS_FLAG, type MeshSink, type Rgba, type Vec, hexColor } from "../mesh-sink";
 import { type HeightAt, drape } from "./ground-plan";
-import { type P2, orientedBox } from "./polygon";
+import { type Obb, type P2, orientedBox } from "./polygon";
 import { type Uv, face, quadUv, vertex } from "./sink-ops";
 import { humped, layFlight } from "./steps-flight";
 
@@ -78,6 +79,13 @@ const LEAN = 0.02;
 const CHEEK_STEP = 1;
 /** How far a flight's side goes into the ground (m): the terrain drawn in triangles lies off the ground read here by less. */
 const CHEEK_SINK = 0.04;
+/** How far the ground at a flight's end may fall from its axis to its side (m): more is the ground under a bridge's deck, off its edge. */
+const KERB_FALL = 1.2;
+
+/** How far off a side another band's steps are looked for (m): a joint of two strips. */
+export const BESIDE = 0.05;
+/** Whether a point off a band lies on another band of steps. */
+export type StepsAt = (x: number, z: number) => boolean;
 
 /** A point of a flight: `t` along the run from its foot, `v` across it, at the height `y`. */
 type FlightPoint = (t: number, v: number, y: number) => Vec;
@@ -87,10 +95,11 @@ type FlightPoint = (t: number, v: number, y: number) => Vec;
  * a level tread stands up to 0.4 m over the ground of a steep band, and the gap was open from the
  * side. The upper edge rises with the tread's from far (`lift` at its back). Its normal is a ramp's,
  * as a riser's: the line art inks no edge where two strips of a wide flight stand a little apart in
- * height, and it is shaded as a riser is. Looks only: the walk
+ * height, and it is shaded as a riser is. By another band's steps (`stepsAt`) it has the treads' colour: where two strips
+ * cannot be laid even it was a dark patch in the middle of the flight (G-2277). Looks only: the walk
  * stays on the ground, and no side stands where the tread lies on it as a paving (`CHEEK_MIN`).
  */
-const cheeks = (sink: MeshSink, p3: FlightPoint, h: HeightAt, w: number, tread: { readonly t0: number; readonly t1: number; readonly y: number; readonly lift: number; readonly n: Vec }): void => {
+const cheeks = (sink: MeshSink, p3: FlightPoint, h: HeightAt, w: number, stepsAt: StepsAt, tread: { readonly t0: number; readonly t1: number; readonly y: number; readonly lift: number; readonly n: Vec }): void => {
   const { t0, t1, y, lift } = tread;
   const n = Math.ceil((t1 - t0) / CHEEK_STEP - 1e-9);
   for (const v of [-w, w]) {
@@ -102,10 +111,46 @@ const cheeks = (sink: MeshSink, p3: FlightPoint, h: HeightAt, w: number, tread: 
       const [ga, gb] = [h(a.x, a.z), h(b.x, b.z)];
       if (Math.max(y - ga, y - gb) <= CHEEK_MIN) continue;
       const foot = (p: Vec, g: number): Vec => ({ ...p, y: Math.min(y, g - CHEEK_SINK) });
-      stepQuad(sink, [foot(a, ga), foot(b, gb), b, a], out, tread.n, RISER, STEP_LOOK.code.cheek, [0, 0, lift * f1, lift * f0]);
+      const off = p3(t0 + ((t1 - t0) * (f0 + f1)) / 2, v + Math.sign(v) * BESIDE, 0);
+      stepQuad(sink, [foot(a, ga), foot(b, gb), b, a], out, tread.n, stepsAt(off.x, off.z) ? TREAD : RISER, STEP_LOOK.code.cheek, [0, 0, lift * f1, lift * f0]);
     }
   }
 };
+
+/** The run of a steps way its bands are cut along, end to end. */
+export interface FlightRun {
+  readonly a: P2;
+  readonly b: P2;
+}
+
+/** The ground under a band is told from its run's axis's every this along it (m). */
+const GROUND_STEP = 0.25;
+/** Ground this much over the axis's is another ground, past a wall (m): a riser of the norm. Under a flight it is level across (`levelBands`), but in the cells a wall's breakline crosses. */
+const WALLED = STEP_NORM.riserMin;
+/** A band's end this near its run's is the run's (m): the tables round a corner to 0.1 m, and a chunk's edge or a neighbour's cuts it askew. */
+const RUN_END = 0.3;
+
+/** A band's box with its long side along its run, where across it (`v`) the run's axis lies and how far past its ends (`ends`, along `ux`, `uz`) the flight is laid out. */
+type RunBox = Obb & { readonly v: number; readonly ends: readonly [number, number] };
+
+/**
+ * The box of a band along its run (G-2277): the strips a wide flight is cut into are a metre or two
+ * long, so each strip's own box, off corners rounded to 0.1 m, turned a few degrees off the next
+ * one's and started its steps elsewhere along the flight. Along the run they are all laid out from its end to its end.
+ */
+const alongRun = (ring: readonly P2[], { a, b }: FlightRun): RunBox => {
+  const len = Math.hypot(b.x - a.x, b.z - a.z);
+  const [ux, uz] = [(b.x - a.x) / len, (b.z - a.z) / len];
+  const ts = ring.map((p) => (p.x - a.x) * ux + (p.z - a.z) * uz);
+  const vs = ring.map((p) => (p.z - a.z) * ux - (p.x - a.x) * uz);
+  const [t0, t1] = [Math.min(...ts), Math.max(...ts)];
+  const [v0, v1] = [Math.min(...vs), Math.max(...vs)];
+  const [t, v] = [(t0 + t1) / 2, (v0 + v1) / 2];
+  return { cx: a.x + ux * t - uz * v, cz: a.z + uz * t + ux * v, ux, uz, halfLong: (t1 - t0) / 2, halfShort: (v1 - v0) / 2, v: -v, ends: [t0 < RUN_END ? t0 : 0, t1 > len - RUN_END ? len - t1 : 0] };
+};
+
+/** The box a band's flight is drawn in: along its run, or its own off every run. */
+export const flightBox = (ring: readonly P2[], run?: FlightRun): RunBox => (run ? alongRun(ring, run) : { ...orientedBox(ring), v: 0, ends: [0, 0] });
 
 /**
  * A flight of outdoor steps (ADR-0044) on one straight run of a map's `highway=steps`: the
@@ -115,34 +160,42 @@ const cheeks = (sink: MeshSink, p3: FlightPoint, h: HeightAt, w: number, tread: 
  * longer than its treads lying in landings and level stretches at its foot and top. A run whose
  * ends lie less than a riser of the norm apart lies on the ground as paving; a level one keeps a
  * level slab with a kerb at each end. A flight's sides go down into the ground (`cheeks`, G-847). `mapEdgeAt` tells where the map's edge cut the band (G-703);
- * `osm` is how many steps the map counts on it (`osmStepCount`).
+ * `osm` is how many steps the map counts on it (`osmStepCount`), `run` the way's run it is cut along (`stepRunOf`),
+ * `stepsAt` where the bands beside it lie.
  */
-export const planSteps = (sink: MeshSink, ring: readonly P2[], terrain: HeightAt, mapEdgeAt: MapEdgeAt = () => false, osm?: number): void => {
+export const planSteps = (sink: MeshSink, ring: readonly P2[], terrain: HeightAt, mapEdgeAt: MapEdgeAt = () => false, osm?: number, run?: FlightRun, stepsAt: StepsAt = () => false): void => {
   if (ring.length < 3) return;
   const h = onItsSide(ring, terrain, mapEdgeAt);
-  const box = orientedBox(ring);
+  const box = flightBox(ring, run);
   const length = box.halfLong * 2;
   if (length < MIN_FLIGHT || box.halfShort < 0.2) return;
   const at = (u: number, v: number): P2 => ({ x: box.cx + box.ux * u - box.uz * v, z: box.cz + box.uz * u + box.ux * v });
   const w = box.halfShort;
-  // The ground along the band's axis: a band across a slope stands on it in the middle, as a level tread must.
-  const ground = (u: number) => {
-    const p = at(u, 0);
+  // The ground along the run's axis, for every strip of a wide flight alike (G-2277); a strip a wall parts from it
+  // stands on its own middle, for the ground there would bury the axis's treads.
+  const groundAt = (u: number, v: number) => {
+    const p = at(u, v);
     return h(p.x, p.z);
   };
+  const reads = Math.ceil(length / GROUND_STEP);
+  const buried = Array.from({ length: reads + 1 }, (_, i) => ((2 * i) / reads - 1) * box.halfLong).some((u) => groundAt(u, 0) - groundAt(u, box.v) > WALLED);
+  const ground = (u: number) => groundAt(u, buried ? 0 : box.v);
   // Along the run from its low end: `t` from 0 at the foot to `length` at the top.
   const up = ground(box.halfLong) >= ground(-box.halfLong) ? 1 : -1;
   const uOf = (t: number) => up * (t - box.halfLong);
   const along = (t: number) => ground(uOf(t));
+  // The flight's own ends, from the band's: as far off them for every strip of the run.
+  const [foot, top] = up > 0 ? box.ends : [box.ends[1], box.ends[0]];
+  const [laid, from] = [length + foot + top, (t: number) => along(t - foot)];
   // Over a crest or a hollow no level tread keeps on the ground: paving, as on a gentle run.
-  const hump = humped(length, along);
-  const flight = hump ? null : layFlight(length, along, osm);
-  const base = ground(uOf(0)) + LIFT;
-  if (!flight && (hump || ground(uOf(length)) + LIFT - base >= 0.01)) {
+  const hump = humped(laid, from);
+  const flight = hump ? null : layFlight(laid, from, osm);
+  const base = from(0) + LIFT;
+  if (!flight && (hump || from(laid) + LIFT - base >= 0.01)) {
     drape(sink, ring, h, LIFT, TREAD, (p) => [p.x, p.z], [0, 0]);
     return;
   }
-  const risers = flight?.at ?? [];
+  const risers = (flight?.at ?? []).map((t) => Math.max(0, Math.min(length, t - foot)));
   const r = flight?.riser ?? 0;
   const cuts = [0, ...risers, length];
   const dir = { x: box.ux * up, z: box.uz * up };
@@ -168,19 +221,24 @@ export const planSteps = (sink: MeshSink, ring: readonly P2[], terrain: HeightAt
     const n = ramp(Math.min(1, lift / (t1 - t0)));
     stepQuad(sink, [p3(t0, -w, y), p3(t1, -w, y), p3(t1, w, y), p3(t0, w, y)], upN, n, TREAD, STEP_LOOK.code.tread, [0, lift, lift, 0]);
     below = n;
-    cheeks(sink, p3, h, w, { t0, t1, y, lift, n: lift ? n : ramp(LEAN) });
+    cheeks(sink, p3, h, w, stepsAt, { t0, t1, y, lift, n: lift ? n : ramp(LEAN) });
   }
   // The ends: from the ground up to the foot and the top, a kerb.
   const kerb = (t: number, to: number) => {
     const u = uOf(t);
     const from = ground(u);
-    if (Math.abs(to - from) < 0.01) return;
     const l = at(u, -w);
     const rr = at(u, w);
+    const off = Math.sign(u);
+    // Across a slope a path keeps by an end (`fill`, step-bands.ts) the ground falls under the axis's: closed down to it as a side is (G-2278).
+    const falls = [l, rr].map((p) => from - h(p.x, p.z)).map((d) => (d > CHEEK_SINK && d < KERB_FALL ? d + CHEEK_SINK : 0)) as [number, number];
+    const out = { x: off * box.ux, y: 0, z: off * box.uz };
+    const on = (p: P2, y: number): Vec => ({ x: p.x, y, z: p.z });
     const uv = (p: P2): [number, number] => [p.x, p.z];
     // A kerb faces down the flight, towards the lower of its two levels.
     const n = to > from ? { x: -box.ux, y: 0, z: -box.uz } : { x: box.ux, y: 0, z: box.uz };
-    quadUv(sink, [{ x: l.x, y: from, z: l.z }, { x: rr.x, y: from, z: rr.z }, { x: rr.x, y: to, z: rr.z }, { x: l.x, y: to, z: l.z }], n, RISER, [uv(l), uv(rr), uv(rr), uv(l)]);
+    if (Math.abs(to - from) >= 0.01) quadUv(sink, [{ x: l.x, y: from, z: l.z }, { x: rr.x, y: from, z: rr.z }, { x: rr.x, y: to, z: rr.z }, { x: l.x, y: to, z: l.z }], n, RISER, [uv(l), uv(rr), uv(rr), uv(l)]);
+    if (Math.max(...falls) > 0) stepQuad(sink, [on(l, from - falls[0]), on(rr, from - falls[1]), on(rr, from), on(l, from)], out, out, RISER, STEP_LOOK.code.cheek, [0, 0, 0, 0]);
   };
   kerb(0, base);
   kerb(length, base + risers.length * r);
