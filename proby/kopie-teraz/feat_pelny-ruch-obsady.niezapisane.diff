@@ -1,0 +1,177 @@
+diff --git a/packages/engine/src/renderer/skirt-legs.ts b/packages/engine/src/renderer/skirt-legs.ts
+index c79b3975e..b4bc505ec 100644
+--- a/packages/engine/src/renderer/skirt-legs.ts
++++ b/packages/engine/src/renderer/skirt-legs.ts
+@@ -24,8 +24,8 @@ const FLARES = 2;
+ const OUT = [[0.24, 0.4], [0.16, 0.26]] as const;
+ /** A thigh is felt once it points down (how far down it reaches, of its length): from a lying one the cloth slides off. */
+ const DOWN = [0, 0.4] as const;
+-/** The cloth is pushed out in so long a time (s) and no faster (m/s), and falls back slower. */
+-const [GIVES, FASTEST, FALLS] = [0.03, 1.5, 0.2];
++/** The cloth is pushed out in so long a time (s) and no faster (m/s), and falls back slower: from a step to the next it stays out, on one that got up it is down before her stick stands in it. */
++const [GIVES, FASTEST, FALLS, SETTLES] = [0.03, 1.5, 0.28, 0.07];
+ /** The skirt leans ahead with the body so far (radians), and at most so much further: of one that bends down it hangs on. */
+ const LEANS = [0.17, 0.12] as const;
+ 
+@@ -34,16 +34,23 @@ interface Row {
+   /** Half its width and half its depth. */
+   readonly wide: number;
+   readonly deep: number;
+-  readonly points: readonly number[];
++  /** Its places, among all of the skirt's. */
++  readonly places: readonly number[];
+ }
+ interface Skirt {
+   readonly mesh: Mesh;
+   readonly still: Float32Array;
++  readonly stillNormals: Float32Array;
+   readonly at: Float32Array;
+   readonly normals: Float32Array;
+-  readonly stillNormals: Float32Array;
+-  /** Points in one place that face one way: the seam of the bell, smooth as the rest. */
+-  readonly seam: readonly (readonly [number, number])[];
++  /** The mesh has a point for either face of the cloth and for either end of its seam: each one's place, and whether it faces in. */
++  readonly placeOf: readonly number[];
++  readonly facesIn: readonly boolean[];
++  /** The places as they hang, where they are now and how the cloth faces there, and its triangles, those facing out. */
++  readonly hung: Float32Array;
++  readonly places: Float32Array;
++  readonly facing: Float32Array;
++  readonly triangles: readonly number[];
+   /** From the waist down. */
+   readonly rows: readonly Row[];
+   /** How far each leg has the hem out ahead and behind (m); null: not on its legs. */
+@@ -55,24 +62,34 @@ const skirts = new WeakMap<CharacterRig, Skirt>();
+ export const wearSkirtLegs = (rig: CharacterRig, mesh: Mesh | null): void => {
+   if (!mesh) return void skirts.delete(rig);
+   const still = Float32Array.from(mesh.getVerticesData(VertexBuffer.PositionKind)!);
+-  const rows = new Map<number, number[]>();
+-  for (let i = 0; i < still.length / 3; i++) {
+-    const key = Math.round(still[i * 3 + 1]! * 1e4);
+-    rows.set(key, [...(rows.get(key) ?? []), i]);
+-  }
+-  const most = (points: readonly number[], axis: 0 | 2): number => Math.max(...points.map((i) => Math.abs(still[i * 3 + axis]!)));
+   const stillNormals = Float32Array.from(mesh.getVerticesData(VertexBuffer.NormalKind)!);
+-  const seam: [number, number][] = [];
+-  const spots = new Map<string, number>();
+-  for (let i = 0; i < still.length / 3; i++) {
+-    const key = [...still.slice(i * 3, i * 3 + 3), ...stillNormals.slice(i * 3, i * 3 + 3)].map((v) => Math.round(v * 1e3)).join();
+-    const other = spots.get(key);
+-    if (other === undefined) spots.set(key, i);
+-    else seam.push([other, i]);
++  const known = new Map<string, number>();
++  const [placeOf, facesIn, hung]: [number[], boolean[], number[]] = [[], [], []];
++  const rows = new Map<number, number[]>();
++  for (let i = 0; i < still.length; i += 3) {
++    const [x, y, z] = [still[i]!, still[i + 1]!, still[i + 2]!];
++    const key = [x, y, z].map((v) => Math.round(v * 1e4)).join();
++    let place = known.get(key);
++    if (place === undefined) {
++      known.set(key, (place = known.size));
++      hung.push(x, y, z);
++      const row = Math.round(y * 1e4);
++      rows.set(row, [...(rows.get(row) ?? []), place]);
++    }
++    placeOf.push(place);
++    facesIn.push(stillNormals[i]! * x + stillNormals[i + 2]! * z < 0);
+   }
++  const most = (places: readonly number[], axis: 0 | 2): number => Math.max(...places.map((i) => Math.abs(hung[i * 3 + axis]!)));
++  const triangles: number[] = [];
++  const list = mesh.getIndices()!;
++  for (let i = 0; i < list.length; i += 3) if (!facesIn[list[i]!]) triangles.push(...[0, 1, 2].map((k) => placeOf[list[i + k]!]!));
+   mesh.setVerticesData(VertexBuffer.PositionKind, still.slice(), true);
+   mesh.setVerticesData(VertexBuffer.NormalKind, stillNormals.slice(), true);
+-  skirts.set(rig, { mesh, still, at: still.slice(), normals: stillNormals.slice(), stillNormals, seam, rows: [...rows].sort(([a], [b]) => b - a).map(([y, points]) => ({ y: y / 1e4, wide: most(points, 0), deep: most(points, 2), points })), out: null });
++  skirts.set(rig, {
++    mesh, still, stillNormals, at: still.slice(), normals: stillNormals.slice(), placeOf, facesIn, triangles, out: null,
++    hung: Float32Array.from(hung), places: Float32Array.from(hung), facing: new Float32Array(hung.length),
++    rows: [...rows].sort(([a], [b]) => b - a).map(([y, places]) => ({ y: y / 1e4, wide: most(places, 0), deep: most(places, 2), places })),
++  });
+ };
+ 
+ const smooth = (x: number): number => {
+@@ -117,8 +134,8 @@ const besides = ([at, , r]: readonly [number, number, number], x: number, wide:
+ /** How far out the cloth is so far down (0..1), of how far the hem is. */
+ const flare = (down: number): number => down * (FLARES - (FLARES - 1) * down);
+ /** Out at once, but for a jump, and back in its time. */
+-const goTo = (from: number, to: number, dt: number): number =>
+-  to > from ? from + Math.min(FASTEST * dt, (to - from) * (1 - Math.exp(-dt / GIVES))) : to + (from - to) * Math.exp(-dt / FALLS);
++const goTo = (from: number, to: number, dt: number, falls: number): number =>
++  to > from ? from + Math.min(FASTEST * dt, (to - from) * (1 - Math.exp(-dt / GIVES))) : to + (from - to) * Math.exp(-dt / falls);
+ 
+ /** How far the skirt hangs back from the body that leans ahead (radians), as far as a leg stands ahead of it: one that lies on its front has them behind. */
+ const hangsBack = (rig: CharacterRig, legs: readonly (readonly [Vector3, Vector3, Vector3])[]): number => {
+@@ -142,6 +159,8 @@ export const skirtOverLegs = (rig: CharacterRig, dt: number): void => {
+     s.mesh.updateVerticesData(VertexBuffer.NormalKind, s.stillNormals);
+     return;
+   }
++  // Half into its clip a leg is as far ahead as it goes: the cloth is there with it.
++  const covers = smooth(2 * share);
+   const [top, hem] = [s.rows[0]!.y, s.rows.at(-1)!.y];
+   const legs = [legOf(rig, body!, 0), legOf(rig, body!, 1)] as const;
+   const back = hangsBack(rig, legs) * share;
+@@ -150,28 +169,36 @@ export const skirtOverLegs = (rig: CharacterRig, dt: number): void => {
+   const long = solesOf(rig).feet[0].thigh;
+   const wants = legs.map((leg) => [outOver(s, leg, long, 0), outOver(s, leg, long, 1)]) as [[number, number], [number, number]];
+   const out = (s.out ??= wants);
+-  for (const i of [0, 1] as const) for (const way of [0, 1] as const) out[i][way] = goTo(out[i][way], wants[i][way], dt);
+-  for (const { y, wide, deep, points } of s.rows) {
++  for (const i of [0, 1] as const) for (const way of [0, 1] as const) out[i][way] = goTo(out[i][way], wants[i][way], dt, rig.knockedAt === undefined ? FALLS : SETTLES);
++  for (const { y, wide, deep, places } of s.rows) {
+     const down = (top - y) / (top - hem);
+-    const [by, turn] = [share * flare(down), back * smooth(down / BELT)];
++    const [by, turn] = [covers * flare(down), back * smooth(down / BELT)];
+     const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+     const [left, right] = [legAt(legs[0], long, y), legAt(legs[1], long, y)];
+-    for (const p of points) {
+-      const [x, z] = [s.still[p * 3]!, s.still[p * 3 + 2]!];
++    for (const p of places) {
++      const [x, z] = [s.hung[p * 3]!, s.hung[p * 3 + 2]!];
+       const way = z < 0 ? 1 : 0;
+       // The seam at the side stays where it is.
+       const faces = smooth((2 * Math.abs(z)) / deep);
+       const goes = Math.max(out[0][way] * besides(left, x, wide), out[1][way] * besides(right, x, wide));
+       const to = z + (way ? -1 : 1) * by * faces * goes;
+-      s.at[p * 3] = x;
+-      s.at[p * 3 + 1] = top + (y - top) * cos + to * sin;
+-      s.at[p * 3 + 2] = to * cos - (y - top) * sin;
++      s.places[p * 3 + 1] = top + (y - top) * cos + to * sin;
++      s.places[p * 3 + 2] = to * cos - (y - top) * sin;
++    }
++  }
++  draw(s);
++};
++/** The mesh as its places are now, lit as it faces there: as it hung still, a side drawn out shone in a broad stripe. */
++const draw = (s: Skirt): void => {
++  VertexData.ComputeNormals(s.places, s.triangles as number[], s.facing);
++  for (let i = 0; i < s.placeOf.length; i++) {
++    const [p, sign] = [s.placeOf[i]! * 3, s.facesIn[i] ? -1 : 1];
++    for (let k = 0; k < 3; k++) {
++      s.at[i * 3 + k] = s.places[p + k]!;
++      s.normals[i * 3 + k] = sign * s.facing[p + k]!;
+     }
+   }
+   s.mesh.updateVerticesData(VertexBuffer.PositionKind, s.at);
+-  VertexData.ComputeNormals(s.at, s.mesh.getIndices(), s.normals);
+-  for (const [a, b] of s.seam)
+-    for (let k = 0; k < 3; k++) s.normals[a * 3 + k] = s.normals[b * 3 + k] = (s.normals[a * 3 + k]! + s.normals[b * 3 + k]!) / 2;
+   s.mesh.updateVerticesData(VertexBuffer.NormalKind, s.normals);
+ };
+ /** Turns a point about the line across the waist at the height `top`: what hangs under it goes ahead (radians). */
+diff --git a/tools/animations/src/porownaj/film/page/main.ts b/tools/animations/src/porownaj/film/page/main.ts
+index 4a7c36edf..976c03c9a 100644
+--- a/tools/animations/src/porownaj/film/page/main.ts
++++ b/tools/animations/src/porownaj/film/page/main.ts
+@@ -76,7 +76,11 @@ const game = async (models: object) => {
+       renderer.frame(dt);
+     };
+     aim();
+-    for (let i = 1; i < take.before * 30; i++) step(-take.before + i / 30, 1 / 30);
++    // The camera goes along: left behind, it had one who runs up out of the reach of every bone, and they came back in the picture.
++    for (let i = 1; i < take.before * 30; i++) {
++      step(-take.before + i / 30, 1 / 30);
++      aim();
++    }
+     take.start?.(rig);
+     const dt = 1 / 30 / shot.slow;
+     for (let t = dt; t < shot.from; t += dt) step(t, dt);

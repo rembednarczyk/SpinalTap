@@ -66,6 +66,9 @@ it("spodnica", { timeout: 800_000 }, async () => {
         if (k >= od) { worst.f = Math.max(worst.f, mf); worst.b = Math.max(worst.b, mb); wSkin = Math.max(wSkin, skin); sumSkin += skin; }
         rows.push(`${String(k).padStart(3)} pitch ${r1(pitch)} w ${(s?.w[0] ?? 0).toFixed(2)} F ${E.map((e) => e ? r1(e[0] * 100) : "-").join(" ")} | T ${E.map((e) => e ? r1(e[1] * 100) : "-").join(" ")} | d ${r1(mf * 100)} ${r1(mb * 100)} skóra ${r1(skin * 100)} ${where} ${SL.podglad?.(rig) ?? ""}`);
       }
+      if (env.CZAS) { const P = skirt.getVerticesData(VertexBuffer.PositionKind), M = skirt.getVerticesData(VertexBuffer.NormalKind); let zle = 0, nn = 0, zero = 0; for (let v = 0; v < P.length; v += 3) { const l = Math.hypot(M[v], M[v + 1], M[v + 2]); if (l < 0.9) zero++; }
+        const I = skirt.getIndices(); for (let t = 0; t < I.length; t += 3) { const [a, b, c] = [I[t], I[t + 1], I[t + 2]].map((q) => new Vector3(P[q * 3], P[q * 3 + 1], P[q * 3 + 2])); const g = Vector3.Cross(b.subtract(a), c.subtract(a)), m = new Vector3(M[I[t] * 3], M[I[t] * 3 + 1], M[I[t] * 3 + 2]); nn++; if (Vector3.Dot(g, m) > 0) zle++; }
+        out.push(`normalne: zgodnych z kierunkiem ${zle}/${nn}, krótkich ${zero}`); }
       if (env.CZAS) { const t0 = performance.now(); for (let q = 0; q < 3000; q++) SL.skirtOverLegs(rig, 1 / 60); out.push(`koszt ${((performance.now() - t0) / 3).toFixed(1)} us`); }
       out.push(`## ${who} ${take.name} ${kol}: przód ${r1(worst.f * 100)} tył ${r1(worst.b * 100)} cm/kl, skóra max ${r1(wSkin * 100)} suma ${r1(sumSkin * 100)}`);
       if (env.WIERSZE) out.push(...rows.slice(od));
