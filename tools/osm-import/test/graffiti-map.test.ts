@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { segmentDistance } from "../../../packages/core/src/math/geometry2d.ts";
-import { GRAFFITI_DESIGNS, GRAFFITI_TABLE, graffitiLayout } from "../../../packages/core/src/world/decals.ts";
+import { GRAFFITI_TABLE, graffitiLayout } from "../../../packages/core/src/world/decals.ts";
 import { TERRITORIES } from "../../../packages/core/src/world/territories.ts";
 import { TERRITORY_GROUPS } from "../../../packages/sim/src/content/territory-groups.ts";
 import { BY_THE_WAY, GANG_REACH, GLOW_APART, SAME_APART } from "../src/graffiti-plan.ts";
@@ -64,12 +64,14 @@ describe("the graffiti of the shipped map", () => {
     }
   });
 
-  it("keeps every design 60 m from itself and every word 15 m, and uses all of them", () => {
+  it("keeps every design 60 m from itself and every word 15 m, and uses all but the hand with the sockets", () => {
     for (const [i, a] of pieces.entries()) for (const b of pieces.slice(i + 1)) {
       if (a.design === b.design) expect(apart(a, b), GRAFFITI_TABLE[a.design]!.name).toBeGreaterThan(SAME_APART - ROUNDED);
       if (wordOf(a.design) === wordOf(b.design)) expect(apart(a, b), wordOf(a.design)).toBeGreaterThan(WORD_APART - ROUNDED);
     }
-    expect(new Set(pieces.map((p) => p.design)).size).toBe(GRAFFITI_DESIGNS);
+    // The dark hand shows on few walls (`CONTRAST`), and none of them is free and in view.
+    const used = new Set(pieces.map((p) => p.design));
+    expect(GRAFFITI_TABLE.filter((_, design) => !used.has(design)).map((d) => d.name)).toEqual(["porty"]);
   });
 
   it("paints a design as wide as its kind is painted", () => {
