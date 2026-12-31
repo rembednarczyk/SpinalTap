@@ -1,0 +1,41 @@
+{
+ "opis": "G-2309: próg ze schodów na pomost obok jest ścianą dla prostej drogi; G-2310: osobny prostokąt na każdą część bryły sceny",
+ "testy": [
+  "packages/sim/test/flight-deck-edge.test.ts",
+  "packages/sim/test/scene-block-pedestals.test.ts",
+  "packages/sim/test/scene-blocks.test.ts",
+  "packages/sim/test/baked-terrain.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "bez schodów przed progiem (sprzed G-2309)",
+   "plik": "packages/sim/src/systems/ai/straight-walk.ts",
+   "tekst": "(ground.onFlight(x, z) || ground.onFlight(a.x + ((b.x - a.x) * (i - 1)) / n, a.z + ((b.z - a.z) * (i - 1)) / n))",
+   "zamiana": "ground.onFlight(x, z)"
+  },
+  {
+   "nazwa": "próg o połowę niższy",
+   "plik": "packages/sim/src/systems/ai/straight-walk.ts",
+   "tekst": "h - last > STEP_HEIGHT && (ground",
+   "zamiana": "h - last > STEP_HEIGHT * 0.5 && (ground"
+  },
+  {
+   "nazwa": "próg trzy razy wyższy",
+   "plik": "packages/sim/src/systems/ai/straight-walk.ts",
+   "tekst": "h - last > STEP_HEIGHT && (ground",
+   "zamiana": "h - last > STEP_HEIGHT * 3 && (ground"
+  },
+  {
+   "nazwa": "próg bez schodów z żadnej strony",
+   "plik": "packages/sim/src/systems/ai/straight-walk.ts",
+   "tekst": "h - last > STEP_HEIGHT && (ground.onFlight(x, z) || ",
+   "zamiana": "h - last > STEP_HEIGHT && (true || "
+  },
+  {
+   "nazwa": "próbka dwa kroki wstecz zamiast poprzedniej",
+   "plik": "packages/sim/src/systems/ai/straight-walk.ts",
+   "tekst": "(b.x - a.x) * (i - 1)) / n",
+   "zamiana": "(b.x - a.x) * (i - 2)) / n"
+  }
+ ]
+}
