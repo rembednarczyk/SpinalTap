@@ -7,7 +7,7 @@ import { stepStage } from "../src/systems/police-stages";
 import { embody } from "../src/systems/police-unit-body";
 import { besideSpeed } from "../src/world/police-beside";
 import { driveHeightAt } from "../src/world/drive-surface";
-import { type Obstacle, gapAhead, meets, offWay, poseOn, pursue, speedOn } from "../src/world/police-driver";
+import { type Obstacle, TURNS_IN, gapAhead, meets, offWay, poseOn, pursue, speedOn } from "../src/world/police-driver";
 import { pullOver } from "../src/world/police-kerb";
 import type { LanePath } from "../src/world/police-lanes";
 import { overForParked, parkedAhead, parkedNear } from "../src/world/police-parked";
@@ -198,20 +198,23 @@ describe("a unit on its call by a street of parked cars (G-2150)", () => {
     expect(steps(waits, 1).brake).toBeGreaterThan(steps(() => {}, 1).brake + 0.3);
   });
 
-  it("on the hunt it stops short of one, keeps over for one and by it steers as it does on a call", () => {
+  it("on the hunt it stops short of one, keeps over for one and by it steers by the curve it is at, on a call by the one it is at a moment on", () => {
     const by = (at: number, edge: number, v: number, heat = true) => steps((sim) => void parkBy(sim, at, edge), 0, {}, heat, v);
     const free = steps(() => {}, 0, {}, true);
     // 18 m on, beside nothing yet: on its way, and 4 cm into its car.
     expect([free.throttle, by(78, 0.6, 8).throttle]).toEqual([1, 0]);
     expect(by(78, 1.08, 8).steer - free.steer).toBeGreaterThan(0.01);
-    expect(by(66, 0.6, 1.5)).toEqual(by(66, 0.6, 1.5, false));
+    const [hunt, call] = [by(66, 0.6, 1.5), by(66, 0.6, 1.5, false)];
+    expect(hunt).toEqual({ ...call, steer: hunt.steer });
+    const at = (curves: number): number => pursue(carOn(PATH, 60, 1.5, 0), PATH, 60, 2, 0, 0, undefined, false, curves).steer;
+    expect([hunt.steer, call.steer, at(TURNS_IN) - at(0) > 0.01]).toEqual([at(0), at(TURNS_IN), true]);
   });
 
   it("on the hunt it keeps to its line for none in the lane beside it, nor steers by its way's curve with none there", () => {
     const hunt = (put: (sim: Simulation) => void, lat: number) => steps(put, lat, {}, true);
-    const by = (lat: number, exact: boolean): number => pursue(carOn(PATH, 60, 8, lat), PATH, 60, speedOn(PATH, 60), Infinity, 0, undefined, false, exact).steer;
-    expect(hunt(() => {}, 0.5).steer).toBeCloseTo(by(0.5, false), 6);
-    expect(by(0.5, true) - by(0.5, false)).toBeGreaterThan(0.05);
+    const by = (lat: number, curves: number | null): number => pursue(carOn(PATH, 60, 8, lat), PATH, 60, speedOn(PATH, 60), Infinity, 0, undefined, false, curves).steer;
+    expect(hunt(() => {}, 0.5).steer).toBeCloseTo(by(0.5, null), 6);
+    expect(by(0.5, 0) - by(0.5, null)).toBeGreaterThan(0.05);
     const left = (sim: Simulation): void => waitsBy(sim, -3);
     expect(hunt(left, 2)).toEqual(hunt(() => {}, 2));
     expect(steps(left, 2).throttle).toBeLessThan(hunt(left, 2).throttle - 0.3);

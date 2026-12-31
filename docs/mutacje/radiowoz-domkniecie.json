@@ -1,0 +1,137 @@
+{
+  "opis": "G-2203, G-2232, G-2234, G-2272: po 10 s bez wolnego miejsca wóz objeżdża osobę jak w pościgu, przy szerszym aucie wystarcza mu 0,12 m do latarni, nadjeżdżający liczy się na całej drodze, a cofając liczy tylko ścianę, której by dotknął, i przed nią zawraca w miejscu",
+  "testy": [
+    "packages/sim/test/police-round-map.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "LAST_RESORT 10 na 5",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "const LAST_RESORT = 10;",
+      "zamiana": "const LAST_RESORT = 5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LAST_RESORT 10 na 30",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "const LAST_RESORT = 10;",
+      "zamiana": "const LAST_RESORT = 30;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez wolnego miejsca stoi bez końca",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "return last ? most(at(side, PASS_ROOM)) : aside;",
+      "zamiana": "return aside;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez wolnego miejsca objeżdża od razu",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "return last ? most(at(side, PASS_ROOM)) : aside;",
+      "zamiana": "return most(at(side, PASS_ROOM));",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "po 10 s dalej niż 2,8 m od pasa",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "return last ? most(at(side, PASS_ROOM)) : aside;",
+      "zamiana": "return last ? at(side, PASS_ROOM) : aside;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "po 10 s nie patrzy, gdzie mapa ma miejsce",
+      "plik": "packages/sim/src/world/police-round.ts",
+      "tekst": "if (!mapClear) return",
+      "zamiana": "if (!mapClear || last) return",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "goBy: 0,15 m od mapy także przy 0,12 m od auta",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "overIsClear(path, along, to, o, Math.min(beside, TOUCH))",
+      "zamiana": "overIsClear(path, along, to, o)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "goBy: od mapy tyle, co od auta",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "Math.min(beside, TOUCH)",
+      "zamiana": "beside",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nadjeżdżający czytany przez połowę czasu",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "drivenOver(near, (to + z) / PASS_SPEED)",
+      "zamiana": "drivenOver(near, (to + z) / PASS_SPEED / 2)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nadjeżdżający bez długości drogi",
+      "plik": "packages/sim/src/world/police-beside.ts",
+      "tekst": "l: o.l + (Math.hypot(o.vx, o.vz) * time) / 2 }",
+      "zamiana": "l: o.l }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pamięć odczytu mapy bez odstępu",
+      "plik": "packages/sim/src/world/police-solids.ts",
+      "tekst": "const key = `${s} ${over.toFixed(2)} ${room}`;",
+      "zamiana": "const key = `${s} ${over.toFixed(2)}`;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofanie: ścianę o dłoń obok liczy jak zderzenie",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "blockedBehind(car, over, bodySpec(car.model).half, who, map, p, STEP, 0)",
+      "zamiana": "blockedBehind(car, over, bodySpec(car.model).half, who, map, p, STEP)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofanie: czyta całą drogę do punktu, nie najbliższe pół metra",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "blockedBehind(car, over, bodySpec(car.model).half, who, map, p, STEP, 0)",
+      "zamiana": "blockedBehind(car, over, bodySpec(car.model).half, who, map, p, undefined, 0)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofanie: czyta prosto za wozem",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "blockedBehind(car, over, bodySpec(car.model).half, who, map, p, STEP, 0)",
+      "zamiana": "blockedBehind(car, over, bodySpec(car.model).half, who, map, { x: car.pos.x - Math.sin(yaw) * over, z: car.pos.z - Math.cos(yaw) * over, tx: Math.sin(yaw), tz: Math.cos(yaw) }, STEP, 0)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofanie: przed ścianą stoi bez końca",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "if (blocked([], clear)) return null;",
+      "zamiana": "if (blocked([], clear)) return speedTo(v, 0, 0);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofanie: ściany nie widzi",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "if (blocked([], clear)) return null;",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofanie: przed osobą za sobą nie staje",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "if (blocked(obstacles, () => true)) return speedTo(v, 0, 0);",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofanie: osobę za sobą bierze za ścianę",
+      "plik": "packages/sim/src/world/police-turn.ts",
+      "tekst": "if (blocked(obstacles, () => true)) return speedTo(v, 0, 0);\n  if (blocked([], clear)) return null;",
+      "zamiana": "if (blocked(obstacles, clear)) return null;",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

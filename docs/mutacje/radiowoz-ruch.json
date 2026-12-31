@@ -11,17 +11,17 @@
   ],
   "mutacje": [
     {
-      "nazwa": "CUT 0.25",
+      "nazwa": "CUT 0.1",
       "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const CUT = 0.5;",
-      "zamiana": "const CUT = 0.25;",
+      "tekst": "const CUT = 0.2;",
+      "zamiana": "const CUT = 0.1;",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "CUT 1.5",
+      "nazwa": "CUT 0.6",
       "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const CUT = 0.5;",
-      "zamiana": "const CUT = 1.5;",
+      "tekst": "const CUT = 0.2;",
+      "zamiana": "const CUT = 0.6;",
       "oczekiwanie": "pada"
     },
     {
@@ -223,8 +223,8 @@
     {
       "nazwa": "łuk powrotu bez obrotu",
       "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "Math.max(2 * Math.abs(Math.sin(alpha)), turnedOff(car, to))",
-      "zamiana": "(2 * Math.abs(Math.sin(alpha)))",
+      "tekst": "Math.max(2 * Math.abs(Math.sin(steerAt(car, to).alpha)), turnedOff(car, to))",
+      "zamiana": "(2 * Math.abs(Math.sin(steerAt(car, to).alpha)))",
       "oczekiwanie": "pada"
     },
     {
@@ -244,8 +244,8 @@
     {
       "nazwa": "beside niepodpięte",
       "plik": "packages/sim/src/systems/police-stages.ts",
-      "tekst": "Math.min(most, beside, ",
-      "zamiana": "Math.min(most, ",
+      "tekst": "Math.min(most, by.most, beside, ",
+      "zamiana": "Math.min(most, by.most, ",
       "oczekiwanie": "pada"
     },
     {
@@ -349,7 +349,7 @@
     {
       "nazwa": "koniec drogi bez przedłużenia",
       "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const past = call ? Math.max(0, along + look - path.length) : 0;",
+      "tekst": "const past = call ? Math.max(0, aim - path.length) : 0;",
       "zamiana": "const past = 0;",
       "oczekiwanie": "pada"
     },
@@ -475,8 +475,8 @@
     {
       "nazwa": "auto obok kadłuba pominięte",
       "plik": "packages/sim/src/world/police-beside.ts",
-      "tekst": "half.x + TOUCH)) gap = 0;",
-      "zamiana": "half.x + TOUCH)) gap = Infinity;",
+      "tekst": "0, room)) gap = 0;",
+      "zamiana": "0, room)) gap = Infinity;",
       "oczekiwanie": "pada"
     },
     {
