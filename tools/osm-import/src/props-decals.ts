@@ -298,7 +298,9 @@ const graffitiStretches = (w: DecalWall, zone: DecalZone, ctx: DecalContext): Pi
     const paving = pavingUnder(ctx, w, s0, s1);
     const street = Math.max(paving + STREET_LIFT, overBand);
     if (zone === "mural") return [{ u0: s0, u1: s1, bottom: Math.max(w.from + MURAL_LIFT, overBand), cap: w.top - TOP_ROOM }];
-    if (zone === "street") return [{ u0: s0, u1: s1, bottom: street, cap: w.top - TOP_ROOM }];
+    // A venue's board along the wall: under it.
+    const under = Math.min(w.top - TOP_ROOM, ...w.boards.filter((b) => b.u0 <= s0 && b.u1 >= s1 && b.bottom > street).map((b) => b.bottom - BOARD_ROOM));
+    if (zone === "street") return [{ u0: s0, u1: s1, bottom: street, cap: under }];
     if (zone === "plinth") return w.band && w.base - paving >= PLINTH_MIN ? [{ u0: s0, u1: s1, bottom: Math.max(paving + PLINTH_FOOT, w.band.bottom), cap: w.band.top - PLINTH_HEAD }] : [];
     const [u0, u1] = clearOfPanes(w.ground?.panes ?? [], street + 1.6 + PANE_ROOM - w.base, s0, s1).sort((p, q) => q[1] - q[0] - (p[1] - p[0]))[0] ?? [0, 0];
     return u1 - u0 < 0.7 ? [] : [{ u0, u1, bottom: street, cap: Math.min(w.top - TOP_ROOM, paneCap(w, u0, u1)) }];

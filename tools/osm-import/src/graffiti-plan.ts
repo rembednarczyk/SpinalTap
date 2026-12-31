@@ -79,26 +79,40 @@ export const paintCity = (spots: readonly DecalSpot[], hebi: readonly Pt[]): voi
   const glows: Pt[] = [];
   const nearest = (list: readonly Pt[], p: Pt): number => list.reduce((m, q) => Math.min(m, far(p, q)), Infinity);
 
-  /** Paints the design; what is left of the stretch beside it. */
-  const paint = (s: DecalSpot, design: number, fit: Fit, plain = false): DecalSpot[] | null => {
+  const apart = (design: number): number => SAME_APART * (BIG.has(GRAFFITI_TABLE[design]!.kind) ? 2 : 1);
+
+  /** Paints the design at u; what is left of the stretch beside it, or null where it cannot be. */
+  const paintAt = (s: DecalSpot, design: number, u: number, width: number, bottom: number, plain: boolean): DecalSpot[] | null => {
     const kind = GRAFFITI_TABLE[design]!.kind;
     const k = `${s.key}:${design}`;
-    const d = GRAFFITI_TABLE[design]!;
-    const width = Math.max(d.from, Math.floor((fit.width - unit(`${k}:w`) * 0.35 * (fit.width - d.from)) * 10) / 10);
     const height = graffitiHeight(design, width);
-    const low = kind === "roller" ? s.cap - height - 0.1 : kind === "tag" || kind === "stencil" || kind === "poster" || (kind === "hebi" && height < 1.6) ? Math.min(Math.max(s.bottom, s.bottom - 0.3 + HAND - height / 2 + (unit(`${k}:y`) - 0.5) * 0.4), s.cap - height - 0.1) : s.bottom;
-    const u = s.u0 + width / 2 + unit(`${k}:u`) * (s.u1 - s.u0 - width);
-    if (s.seen(u, low + height / 2) < (plain ? SEEN_WELL : SEEN)) return null;
     const at = s.at(u);
-    const shine = !plain && (kind === "tag" || kind === "throwup" || kind === "hebi") && unit(`${k}:glow`) < 0.2 && nearest(glows, at) > GLOW_APART;
+    if (nearest(placed[design]!, at) < apart(design) || s.seen(u, bottom + height / 2) < (plain ? SEEN_WELL : SEEN)) return null;
+    const glow = !plain && (kind === "tag" || kind === "throwup" || kind === "hebi") && unit(`${k}:glow`) < 0.2 && nearest(glows, at) > GLOW_APART;
     const years = unit(`${k}:age`);
-    const age = plain || shine || kind === "buff" ? 0 : years < 0.35 ? 0 : years < 0.78 ? 1 : 2;
+    const age = plain || glow || kind === "buff" || years < 0.35 ? 0 : years < 0.78 ? 1 : 2;
     const hue = plain || !(kind === "tag" || kind === "throwup") || unit(`${k}:hue`) < 0.4 ? 0 : 1 + Math.floor(unit(`${k}:turn`) * 7);
-    const ok = s.put({ u, width, bottom: low, top: low + height + 0.1, maxLift: GRAFFITI_MAX_LIFT, variant: (lift) => graffitiVariant({ design, width, lift, age, hue, glow: shine, ...(s.zone === "plinth" ? { band: true } : {}) }) });
-    if (!ok) return null;
+    const band = s.zone === "plinth";
+    if (!s.put({ u, width, bottom, top: bottom + height + 0.1, maxLift: GRAFFITI_MAX_LIFT, variant: (lift) => graffitiVariant({ design, width, lift, age, hue, glow, band }) })) return null;
     placed[design]!.push(at);
-    if (shine) glows.push(at);
+    if (glow) glows.push(at);
     return [{ ...s, key: `${s.key}l`, u1: u - width / 2 - BESIDE }, { ...s, key: `${s.key}r`, u0: u + width / 2 + BESIDE }].filter((q) => q.u1 - q.u0 > 0.7);
+  };
+
+  /** Paints the design on the stretch where the hand first goes, or, with a door or a board there, at its ends. */
+  const paint = (s: DecalSpot, design: number, fit: Fit, plain = false): DecalSpot[] | null => {
+    const { kind, from } = GRAFFITI_TABLE[design]!;
+    const k = `${s.key}:${design}`;
+    const width = Math.max(from, Math.floor((fit.width - unit(`${k}:w`) * 0.35 * (fit.width - from)) * 10) / 10);
+    const height = graffitiHeight(design, width);
+    const highest = s.cap - height - 0.1;
+    const byHand = kind === "tag" || kind === "stencil" || kind === "poster" || (kind === "hebi" && height < 1.6);
+    const bottom = kind === "roller" ? highest : byHand ? Math.min(Math.max(s.bottom, s.bottom - 0.3 + HAND - height / 2 + (unit(`${k}:y`) - 0.5) * 0.4), highest) : s.bottom;
+    for (const t of [unit(`${k}:u`), 0, 1]) {
+      const rest = paintAt(s, design, s.u0 + width / 2 + t * (s.u1 - s.u0 - width), width, bottom, plain);
+      if (rest) return rest;
+    }
+    return null;
   };
 
   const left: DecalSpot[] = [];
@@ -133,10 +147,11 @@ export const paintCity = (spots: readonly DecalSpot[], hebi: readonly Pt[]): voi
         const fit = fitsOn(s, design);
         const taste = TASTE[s.zone][d.kind] ?? 0;
         const same = nearest(placed[design]!, mid);
-        if (!fit || taste === 0 || same < SAME_APART * (BIG.has(d.kind) ? 2 : 1) + 6 || (d.kind === "hebi" && nearest(hebi, mid) > GANG_REACH)) return [];
+        if (!fit || taste === 0 || same < apart(design) || (d.kind === "hebi" && nearest(hebi, mid) > GANG_REACH)) return [];
         return [{ design, fit, score: taste * (0.4 + unit(`${s.key}:${design}`)) * Math.min(1.5, same / 160) }];
       }).sort((a, b) => b.score - a.score || a.design - b.design);
-      for (const c of choice.slice(0, 3)) {
+      // The two it likes best, then the best a hand paints beside a door.
+      for (const c of [...choice.slice(0, 2), ...choice.slice(2).filter((q) => GRAFFITI_TABLE[q.design]!.to <= 2).slice(0, 1)]) {
         const rest = paint(s, c.design, c.fit);
         if (!rest) continue;
         next.push(...rest);
