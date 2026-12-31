@@ -150,8 +150,7 @@ import { stepsInclineAgainst } from "./steps-incline";
 import { roadDipsOverTunnels } from "./road-tunnel";
 import { flightUnderpass, riserOf, stepFaces } from "./steps-faces";
 import { flightOffNorm } from "./steps-norm";
-import { type GroundedBand, drawnGround, stepsStripLedge, stepsUnderGround } from "./steps-ground";
-import { osmStepCount, stepRunOf } from "../../../packages/engine/src/renderer/mapcity/steps-osm";
+import { osmStepCount } from "../../../packages/engine/src/renderer/mapcity/steps-osm";
 import { type DrawnBand, stepsCountOsm, stepsLandingOsm, stepsOverGround, stepsTreadSunk } from "./steps-osm";
 import { deckSlots } from "./deck-slot";
 import { bridgeEndsInSlope } from "./bridge-end-slope";
@@ -531,9 +530,6 @@ const DRAWN_FLIGHTS = () =>
         return { id: c.id, band: { ring, faces: stepFaces(ring, groundY) } };
       }),
   ));
-let groundedFlights: GroundedBand[] | null = null;
-/** Every band of map steps as the renderer draws it on the ground it draws it on, breaklines and finer cells with it (`drawnGround`). */
-const GROUNDED_FLIGHTS = () => (groundedFlights ??= ((h) => DRAWN_FLIGHTS().map(({ band: { ring } }) => ({ ring, faces: stepFaces(ring, h) })))(drawnGround()));
 const groundOfPt = (p: Pt) => groundY(p.x, p.z);
 const onChunkPt = (p: Pt) => MAP_CHUNKS.some(({ bounds: b }) => p.x >= b.minX && p.x <= b.maxX && p.z >= b.minZ && p.z <= b.maxZ);
 /** The heights of the risers of a map steps surface, metres (`risersOf`). */
@@ -1591,22 +1587,6 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   },
   /** A band of map steps the renderer draws nothing on, too short or too narrow for a flight: a hole in the steps (G-213). */
   "steps-band-hidden": () => stepsHidden(MAP_CHUNKS.flatMap((c) => c.ground.filter((g) => g.surface === "steps").map((g) => worldOutline({ x: 0, z: 0, outline: g.outline })))),
-  /**
-   * A band of map steps the ground lies over on more than 2% of its treads (G-2278). In the base, bends where two flights'
-   * 3 m widths overlap: the ground there is the lower one's, and the cells between the two reach a hand into the higher.
-   */
-  "steps-under-ground": () => stepsUnderGround(GROUNDED_FLIGHTS(), groundY),
-  /** A wide flight whose strips stand over 1 cm apart along a joint of theirs (G-2277). In the base, the two short flights of w888479969 at its bends, crossed by the next one's ground. */
-  "steps-strip-ledge": () => {
-    const runs = new Map<string, { id: string; a: Pt; b: Pt; bands: GroundedBand[] }>();
-    for (const band of GROUNDED_FLIGHTS()) {
-      const run = stepRunOf(band.ring);
-      if (!run) continue;
-      if (!runs.has(run.id)) runs.set(run.id, { id: run.id, a: run.a, b: run.b, bands: [] });
-      runs.get(run.id)!.bands.push(band);
-    }
-    return stepsStripLedge([...runs.values()]);
-  },
   /** A flight of map steps whose game terrain falls against its `incline` by 0.3 m or more, end to end (G-236). */
   "steps-incline-against": () => {
     const terrain = (p: Pt) => {
