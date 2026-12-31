@@ -84,13 +84,15 @@ interface Lack {
 }
 
 /** Puts the arm's joints and turns (`shoulder`, `elbow`, `wrist`; `upper`, `fore`, `held`) where they are in the body's frame, from the middle of the shoulders at rest, in the file's metres. */
-const placeArm = ({ rig, room, spine, size, whole }: Pick<Now, "rig" | "room" | "spine" | "size" | "whole">, side: 0 | 1, chest: Quaternion, own: Quaternion, bent: Quaternion, wristTurn: Quaternion): void => {
+const placeArm = ({ rig, room, spine, look, size, whole }: Pick<Now, "rig" | "room" | "spine" | "look" | "size" | "whole">, side: 0 | 1, chest: Quaternion, own: Quaternion, bent: Quaternion, wristTurn: Quaternion): void => {
   chest.multiplyToRef(own, upper);
   upper.multiplyToRef(bent, fore);
   fore.multiplyToRef(wristTurn, held);
   if (whole) shoulder.copyFrom(shoulderJoint(rig, whole, side, chest));
   else spine.carry(side === 0 ? rig.reach!.shoulderL : rig.reach!.shoulderR, chest, shoulder);
   shoulder.subtractInPlace(middle).scaleInPlace(size);
+  // The joints of `whole` are read off the bent back of the look, which is put to the arms after (`look.down`, `look.ahead`): not twice.
+  if (whole) shoulder.addInPlaceFromFloats(0, look.down, -look.ahead);
   elbow.set(0, -room.arm.upper, 0).applyRotationQuaternionInPlace(upper).addInPlace(shoulder);
   const { fore: along } = room.arm;
   wrist.set(along.out * (side === 0 ? -1 : 1), -along.down, along.ahead).applyRotationQuaternionInPlace(fore).addInPlace(elbow);
@@ -305,7 +307,7 @@ export const pressCloth = (rig: CharacterRig, retarget: HumanoidRetarget, gives:
     for (const side of [0, 1] as const) {
       const joints = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
       const [turn, bent, end] = joints.map(rotationOf) as [Quaternion, Quaternion, Quaternion];
-      placeArm({ rig, room, spine, size, whole }, side, rig.chest!.rotationQuaternion!, turn, bent, end);
+      placeArm({ rig, room, spine, look, size, whole }, side, rig.chest!.rotationQuaternion!, turn, bent, end);
       p.set(side === 0 ? PALM.in : -PALM.in, -PALM.down * room.arm.hand - PALM.fingers, 0).applyRotationQuaternionInPlace(held).addInPlace(wrist);
       const wide = room.arm.shoulder * (side === 0 ? -1 : 1) * (look.build - 1);
       [elbow, wrist, p].forEach((at, i) => {
