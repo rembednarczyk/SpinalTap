@@ -40,7 +40,7 @@ describe("a unit held up where its way turns back (G-2290)", () => {
     expect([69, 71].map((far) => heldAtTurn(north, PATH, 40, 11, { x: north.pos.x, z: north.pos.z - far }))).toEqual([true, false]);
   });
 
-  /** A step of a unit `stuck` s at the point, on `stage`: the stage it is on after it. */
+  /** A step of a unit `stuck` s at the point, on `stage`: the stage it is on after it, "gone" with its car off the board (back on its beat, nobody looking). */
   const after = (stage: PoliceUnit["stage"], stuck: number, hunt = false): string => {
     const sim = Simulation.fromSnapshot(tenOClock(), undefined, "off", "off");
     teleportPlayer(sim, ground(4060, 4000, 0.05), 0);
@@ -52,7 +52,7 @@ describe("a unit held up where its way turns back (G-2290)", () => {
     const { pos, q, vel } = carOn(PATH, 40, 0);
     Object.assign(body.car, { pos: { ...pos, y: ground(pos.x, pos.z, 0).y }, q, vel });
     stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
-    return u.stage;
+    return ctx.world.with("car").entities.some((e) => e.id === u.id) ? u.stage : "gone";
   };
 
   it("it stops there as at its call's place, on its way to a call alone, not on its way back nor on Tessen's hunt", () => {

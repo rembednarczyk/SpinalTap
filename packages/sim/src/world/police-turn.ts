@@ -48,10 +48,10 @@ const STEP = 0.5;
  */
 const ROUND = { cos: -0.5, within: 4, before: 4, past: 5 } as const;
 /**
- * Where its car does not swing clear at the very top it turns up to this much short of it or past it (m), as near to it as it does, read by these steps: at
- * (293, 121) a post stood 0.3 m too near, it drove the arc round at its slowest, ran 3.5 m wide of it and into the wall across the street (G-2291).
+ * Where its car does not swing clear at the very top it turns as near to it along the arc as it does, by these at most (m), short of it first: at (293, 121)
+ * a post stood 0.3 m too near, it drove the arc round at its slowest, ran 3.5 m wide of it and into the wall across the street (G-2291).
  */
-const BESIDE_TOP = { most: 1, step: 0.25 } as const;
+const BESIDE_TOP = [0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1, 1] as const;
 
 /** The top of the next such arc of its lane, all of it within `ahead` of `along` it (m); null with none. */
 const topNear = (path: LanePath, along: number, ahead: number): number | null => {
@@ -108,13 +108,8 @@ const pointed = (path: LanePath, along: number, ahead: number, swing: number, cl
   const top = foldNear(path, along, ahead + ROUND.within) === null ? topNear(path, along, ahead) : null;
   if (top === null || top - ROUND.before < along || top + ROUND.past > path.length) return path;
   const [p, q] = [poseOn(path, top - ROUND.before), poseOn(path, top + ROUND.past)];
-  let [m, off] = [poseOn(path, top), 0];
-  while (!clear(m.x, m.z, swing + SWING_CLEAR)) {
-    // As far past it, then farther short of it.
-    off = off < 0 ? -off : -off - BESIDE_TOP.step;
-    if (Math.abs(off) > BESIDE_TOP.most) return path;
-    m = poseOn(path, top + off);
-  }
+  const m = BESIDE_TOP.map((off) => poseOn(path, top + off)).find((at) => clear(at.x, at.z, swing + SWING_CLEAR));
+  if (!m) return path;
   const to = across(path, top - ROUND.before, [[p.x, p.z], [m.x, m.z], [q.x, q.z]], top + ROUND.past);
   // A wider arc's top turns it by less than a point it turns back at: it would read as an arc again and be cut short again, step after step.
   return foldNear(to, top - ROUND.before, ROUND.before + STEP) === null ? path : to;

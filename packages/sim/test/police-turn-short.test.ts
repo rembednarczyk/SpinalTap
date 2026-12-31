@@ -257,6 +257,8 @@ describe("a lane that turns round in an arc tighter than a unit's car turns (G-2
     // By 0.25 m along the arc, which runs across there: the first such place, on either side.
     expect([0.01, 0.2, 0.3, 0.7, 0.93].map((d) => at(from(x + d))! - x)).toEqual([0.25, 0.25, 0.49, 0.73, 0.94].map((d) => expect.closeTo(d, 2)));
     expect([0.01, 0.2, 0.3, 0.7, 0.91].map((d) => x - at(till(x - d))!)).toEqual([0.25, 0.25, 0.49, 0.71, 0.92].map((d) => expect.closeTo(d, 2)));
+    // On both sides of it as near: short of it.
+    expect(x - at((px, z, r) => from(x + 0.2)(px, z, r) || till(x - 0.2)(px, z, r))!).toBeCloseTo(0.25, 2);
     // Farther than a metre along it drives the arc round, as ever.
     expect([at(from(x + 0.96)), at(till(x - 0.94))]).toEqual([null, null]);
   });

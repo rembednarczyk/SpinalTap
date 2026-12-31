@@ -7,48 +7,48 @@
  ],
  "mutacje": [
   {
-   "nazwa": "G-2291: metr od szczytu ×0,5",
-   "plik": "packages/sim/src/world/police-turn.ts",
-   "tekst": "BESIDE_TOP = { most: 1,",
-   "zamiana": "BESIDE_TOP = { most: 0.5,",
-   "testy": [
-    "packages/sim/test/police-turn-short.test.ts"
-   ]
-  },
-  {
-   "nazwa": "G-2291: metr od szczytu ×3",
-   "plik": "packages/sim/src/world/police-turn.ts",
-   "tekst": "BESIDE_TOP = { most: 1,",
-   "zamiana": "BESIDE_TOP = { most: 3,",
-   "testy": [
-    "packages/sim/test/police-turn-short.test.ts"
-   ]
-  },
-  {
-   "nazwa": "G-2291: krok ×0,5",
-   "plik": "packages/sim/src/world/police-turn.ts",
-   "tekst": "step: 0.25 } as const",
-   "zamiana": "step: 0.125 } as const",
-   "testy": [
-    "packages/sim/test/police-turn-short.test.ts"
-   ]
-  },
-  {
-   "nazwa": "G-2291: krok ×3",
-   "plik": "packages/sim/src/world/police-turn.ts",
-   "tekst": "step: 0.25 } as const",
-   "zamiana": "step: 0.75 } as const",
-   "testy": [
-    "packages/sim/test/police-turn-short.test.ts"
-   ]
-  },
-  {
    "nazwa": "G-2291: tylko szczyt, jak przed zmianą",
    "plik": "packages/sim/src/world/police-turn.ts",
-   "tekst": "if (Math.abs(off) > BESIDE_TOP.most) return path;",
-   "zamiana": "return path;",
+   "tekst": "[0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1, 1]",
+   "zamiana": "[0]",
    "testy": [
     "packages/sim/test/police-corner-streets.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2291: najpierw za szczytem",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "[0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1, 1]",
+   "zamiana": "[0, 0.25, -0.25, 0.5, -0.5, 0.75, -0.75, 1, -1]",
+   "testy": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2291: krok ×2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "[0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1, 1]",
+   "zamiana": "[0, -0.5, 0.5, -1, 1]",
+   "testy": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2291: do 3 m",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "[0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1, 1]",
+   "zamiana": "[0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1, 1, -1.25, 1.25, -1.5, 1.5, -2, 2, -2.5, 2.5, -3, 3]",
+   "testy": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2291: do 0,5 m",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "[0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1, 1]",
+   "zamiana": "[0, -0.25, 0.25, -0.5, 0.5]",
+   "testy": [
+    "packages/sim/test/police-turn-short.test.ts"
    ]
   },
   {
