@@ -225,8 +225,8 @@ describe("the places residents stand and sit at", () => {
 });
 
 describe("a delivery van down the street among its people", () => {
-  /** The street at 8:00, the van alone on it at `from`, driven to `to`, the player out of its way behind it: its longest stand (s), whom it ran into and its pace along the way. */
-  const drive = (seed: number, from: number, to: number): { longest: number; hit: number; paces: [number, number][] } => {
+  /** The street at 8:00, the van alone on it at `from`, driven to `to`, the player out of its way behind it: its longest stand (s), whom it ran into, its pace along the way and how far aside a walker stepped for another. */
+  const drive = (seed: number, from: number, to: number): { longest: number; hit: number; paces: [number, number][]; avoid: number } => {
     const start = Simulation.create({ seed, crowd: "off", traffic: "off" });
     start.enqueue({ type: "wait", minutes: (hm(8) - Math.floor((start.clock.seconds % 86400) / 60) + 1440) % 1440 });
     start.step();
@@ -249,7 +249,7 @@ describe("a delivery van down the street among its people", () => {
     Object.assign(car.vehicle, { route: i, index: 0, s: from, v: 3, aside: 0, blocked: 0, horn: 0, panic: null, damage: 0, guest: true, driver: CIVIL, bend: null, half: VAN });
     car.position = car.prevPosition = ground(p.x, p.z);
     car.yaw = car.prevYaw = p.yaw;
-    let [run, longest, hit] = [0, 0, 0];
+    let [run, longest, hit, avoid] = [0, 0, 0, 0];
     const paces: [number, number][] = [];
     for (let k = 0; k < ((to - from) / 2 + 40) / SIM_DT && car.vehicle.s < to; k++) {
       if (k % 30 === 0) behind(car.vehicle.s);
@@ -260,16 +260,19 @@ describe("a delivery van down the street among its people", () => {
       longest = Math.max(longest, run * SIM_DT);
       const [tx, tz] = [Math.sin(car.yaw), Math.cos(car.yaw)];
       for (const b of sim.world.with("body")) {
+        avoid = Math.max(avoid, Math.abs(b.passerby?.lane?.avoid ?? 0));
         const [dx, dz] = [b.position.x - car.position.x, b.position.z - car.position.z];
         if (!b.player && car.vehicle.v > 0.3 && Math.abs(dx * tx + dz * tz) < VAN.l + 0.3 && Math.abs(dx * tz - dz * tx) < VAN.w + 0.3) hit++;
       }
     }
-    return { longest, hit, paces };
+    return { longest, hit, paces, avoid };
   };
 
   it("goes on once the walker it stands for is out of its way (Krakowskie, before the clinic), and runs into nobody", () => {
-    const { longest, hit } = drive(1, 60, 105);
+    const { longest, hit, avoid } = drive(1, 60, 105);
     expect(longest).toBeLessThan(20);
+    // The others walk as ever, aside of each other.
+    expect(avoid).toBeGreaterThan(0.1);
     expect(hit).toBe(0);
   });
 
