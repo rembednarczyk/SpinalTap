@@ -11,6 +11,8 @@ export interface Shot {
   /** Times slower than it goes. */
   readonly slow: number;
   readonly camera: { readonly from: Place; readonly to: Place; readonly fov: number };
+  /** The camera as it is told, on a hand: not back till the whole figure is in it (`framed`). */
+  readonly close?: true;
 }
 export const SIZE = { width: 424, height: 720 } as const;
 /** Two columns fill the picture (`--obsada`). */
@@ -36,13 +38,17 @@ export const SHOTS: readonly Shot[] = [
   { take: "bieg-postoj-bieg", name: "bieg, postój, bieg", from: -0.3, seconds: 2.4, slow: 1, camera: SIDE },
 ];
 /** The film of the grown cast (`--obsada`, two columns): a few of each kind, what each does in the game. */
-const of = (who: string, name: string, takes: readonly (readonly [string, string, number, number, Shot["camera"]])[]): Shot[] => takes.map(([take, what, seconds, slow, camera]) => ({ take, who, name: `${name}, ${what}`, from: take === "wstawanie-powalony" ? 1.6 : 0, seconds, slow, camera }));
+const FROM: Readonly<Record<string, number>> = { "wstawanie-powalony": 1.6, "bieg-stop": -0.3 };
+const of = (who: string, name: string, takes: readonly (readonly [string, string, number, number, Shot["camera"], true?])[]): Shot[] => takes.map(([take, what, seconds, slow, camera, close]) => ({ take, who, name: `${name}, ${what}`, from: FROM[take] ?? 0, seconds, slow, camera, ...(close ? { close } : {}) }));
 const WALK = ["chod", "chód z boku", 1.1, 1, SIDE] as const;
 const WALK_BACK = ["chod", "chód z tyłu", 1.1, 1, BACK] as const;
 const RUN = ["bieg", "bieg z boku", 0.75, 1, SIDE] as const;
 const RUN_BACK = ["bieg", "bieg z tyłu", 0.75, 1, BACK] as const;
 const ROLL = ["przewrot", "przewrót", 0.9, 1.5, whole([3.6, 1.1, 0], [0, 0.6, 0])] as const;
 const GETS_UP = ["wstawanie-powalony", "wstawanie", 2.6, 1, whole([3.2, 1.2, -1.4], [0, 0.55, -0.4])] as const;
+const WAKES = ["wstawanie-ogluszony", "wstawanie po ogłuszeniu", 2.6, 1, whole([3.2, 1.2, 1.4], [0, 0.6, 0])] as const;
+const WAKING_HAND = ["wstawanie-ogluszony", "wstawanie po ogłuszeniu, dłoń, 2 razy wolniej", 1.6, 2, whole([-1.95, 0.55, 1.45], [-0.25, 0.2, 0.5], 0.75), true] as const;
+const STOPS = ["bieg-stop", "bieg i nagłe zatrzymanie, 2 razy wolniej", 1.2, 2, SIDE] as const;
 export const CAST_SHOTS: readonly Shot[] = [
   ...of("kaito", "Kaito", [WALK, WALK_BACK, RUN, GETS_UP]),
   ...of("mori", "Mori", [WALK, WALK_BACK, RUN]),
@@ -52,6 +58,10 @@ export const CAST_SHOTS: readonly Shot[] = [
   ...of("look2", "przechodząca", [WALK, RUN_BACK]),
   ...of("ganger", "ganger", [WALK, RUN, ROLL, GETS_UP]),
   ...of("corpo", "policjant", [WALK, RUN_BACK, GETS_UP]),
+  ...of("goro", "Goro", [WAKING_HAND]),
+  ...of("mori", "Mori", [WAKES]),
+  ...of("ganger", "ganger", [STOPS]),
+  ...of("ume", "Ume", [GETS_UP]),
 ];
 
 /** A joint of the figure at a picture, from the figure's place, and how far the body goes round it (m). */
@@ -63,6 +73,7 @@ const unit = (a: Place): Place => a.map((v) => v / Math.hypot(...a)) as unknown 
 const cross = (a: Place, b: Place): Place => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 /** The shot's camera, looking the way it does, as near as has all of the joints in the picture: those of both columns, so the two are seen from one place. */
 export const framed = (shot: Shot, joints: readonly Round[], size: { readonly width: number; readonly height: number }): Shot => {
+  if (shot.close) return shot;
   const { from, to, fov } = shot.camera;
   const ahead = unit([to[0] - from[0], to[1] - from[1], to[2] - from[2]]);
   const right = unit(cross([0, 1, 0], ahead));

@@ -1,7 +1,7 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { layFingers } from "../finger-pose";
-import { type FullBody, fullBodyOf, hipJoint, shoulderJoint } from "./full-body";
+import { type FullBody, bodyOnGround, drawnOnGround, fullBodyOf, hipJoint, pointOnGround, shoulderJoint } from "./full-body";
 import { ankleOf, fullFeet, headOffGround, kneeOf, rollOnGround, sinkHips } from "./full-feet";
 import { type Hand, HEEL, HIGH, type Leaning, by, flatOf, handAt, layHand, offThigh, shortOf, smooth, stepHand } from "./full-hands";
 import { EXTRA, type FullShown, fullShown } from "./full-pose";
@@ -52,7 +52,7 @@ interface Lean {
 }
 const [spot, flat] = [new Vector3(), new Quaternion()];
 const leans = new WeakMap<CharacterRig, Lean>();
-const free = (): Leaning => ({ k: 0, shows: 1, gone: false, at: new Vector3(), flat: new Quaternion(), lies: false, bore: false, moved: false, step: null, from: new Vector3(), fromFlat: new Quaternion(), heel: HEEL, round: null, wound: null });
+const free = (): Leaning => ({ k: 0, shows: 1, gone: false, at: new Vector3(), flat: new Quaternion(), drawn: new Vector3(), lies: false, bore: false, moved: false, step: null, from: new Vector3(), fromFlat: new Quaternion(), heel: HEEL, round: null, wound: null });
 const goTo = (now: number, to: number, most: number): number => now + Math.min(most, Math.max(-most, to - now));
 
 /** Turns the back on over the hips by `turn` radians about `axis` of the body's frame, `up` of the way from level to sitting. */
@@ -73,7 +73,7 @@ const blade = (rig: CharacterRig, shown: FullShown, body: FullBody, side: 0 | 1,
   if (by <= 1e-4) return;
   const at = shown.turns[CLAVICLE + side]!;
   const arm = body.arm[side].applyRotationQuaternion(at);
-  const down = new Vector3(0, -1, 0).applyRotationQuaternion(Quaternion.Inverse(rotationOf(rig.body)));
+  const down = new Vector3(0, -1, 0).applyRotationQuaternion(Quaternion.Inverse(bodyOnGround(rig).turn));
   const axis = Vector3.Cross(arm, down);
   if (axis.lengthSquared() < 1e-8) return;
   Quaternion.RotationAxis(axis.normalize(), Math.min(2 * BLADE, by / arm.length())).multiplyToRef(at, at);
@@ -92,7 +92,8 @@ const reachDown = (rig: CharacterRig, shown: FullShown, body: FullBody, arms: re
   };
   const lacks = SIDES.map((side) => lackOf(side));
   const alone = arms.some((a) => a.k <= 0);
-  const room = Math.min(alone ? SINK_ALONE : SINK, rig.body.position.y + by(body.hips, rotationOf(rig.body)).y - HIP, ...SIDES.map((side) => kneeOf(rig, body, side).y - KNEE));
+  const before = bodyOnGround(rig);
+  const room = Math.min(alone ? SINK_ALONE : SINK, before.at.y + by(body.hips, before.turn).y - HIP, ...SIDES.map((side) => kneeOf(rig, body, side).y - KNEE));
   const sinks = lacks.map((short) => Math.max(0, Math.min(short, room)));
   const sunk = Math.max(...sinks.map((s, i) => s * ready[i]!));
   sinkHips(rig, shown, sunk);
@@ -100,8 +101,8 @@ const reachDown = (rig: CharacterRig, shown: FullShown, body: FullBody, arms: re
   const rest = SIDES.map((side) => Math.max(0, lackOf(side) - sinks[side]! + sunk));
 
   // The way of the bow is the one that takes the shoulders down.
-  const turned = rotationOf(rig.body);
-  const hips = by(body.hips, turned).addInPlace(rig.body.position);
+  const { turn: turned, at: from } = bodyOnGround(rig);
+  const hips = by(body.hips, turned).addInPlace(from);
   const was = SIDES.map(shoulder);
   const up = uprightOf(rig, shown);
   const most = BOW[0] + (BOW[1] - BOW[0]) * up;
@@ -138,6 +139,7 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
   const lean = leans.get(rig) ?? { arms: [free(), free()] as const, body: [0, 0] as [number, number] };
   const { arms } = lean;
   for (const side of SIDES) settle(shown, side, smooth(Math.min(shows, Math.max(...lean.body))));
+  for (const { lies, at, drawn } of arms) if (lies) drawnOnGround(rig, at.copyFrom(drawn), true);
   const clip = SIDES.map((side) => handAt(rig, side, shoulderJoint(rig, body, side))) as [Hand, Hand];
   /** What of the weight the clip has on each hand; once held back on the way up however much of the clip shows. */
   const cut = heldBack(rig) !== null;
@@ -184,11 +186,15 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
     layFingers(rig, [...LEANT, ...LEANT], left, right);
     [shown.spread[0], shown.spread[1]] = [SPREAD * left, SPREAD * right];
   } else leans.delete(rig);
-  const hips = by(body.hips, rotationOf(rig.body)).addInPlace(rig.body.position);
+  const stands = bodyOnGround(rig);
+  const over = (p: Vector3): Vector3 => pointOnGround(rig, p, stands);
+  const hips = by(body.hips, stands.turn).addInPlace(stands.at);
   for (const side of SIDES) {
-    const hip = by(hipJoint(rig, body, side), rotationOf(rig.body)).addInPlace(rig.body.position);
-    layHand(rig, handAt(rig, side, shoulderJoint(rig, body, side)), arms[side], { hips, hip, knee: kneeOf(rig, body, side) }, ROUND * dt);
-    if (rig.fullClears && arms[side].k <= 0 && (rig.roll !== null || rig.knockedAt !== undefined || getsUp(rig))) offThigh(rig, handAt(rig, side, shoulderJoint(rig, body, side)), { hips, hip, knee: kneeOf(rig, body, side) }, ankleOf(rig, body, side), Vector3.Up().applyRotationQuaternion(rotationOf(rig.body).multiply(shown.turns[0]!)), shows);
+    const arm = arms[side];
+    const seat = { hips, hip: by(hipJoint(rig, body, side), stands.turn).addInPlace(stands.at), knee: over(kneeOf(rig, body, side)) };
+    layHand(rig, handAt(rig, side, shoulderJoint(rig, body, side)), arm, seat, ROUND * dt);
+    if (arm.lies) drawnOnGround(rig, arm.drawn.copyFrom(arm.at), false);
+    if (rig.fullClears && arm.k <= 0 && (rig.roll !== null || rig.knockedAt !== undefined || getsUp(rig))) offThigh(rig, handAt(rig, side, shoulderJoint(rig, body, side)), seat, over(ankleOf(rig, body, side)), Vector3.Up().applyRotationQuaternion(stands.turn.multiply(shown.turns[0]!)), shows);
   }
 };
 

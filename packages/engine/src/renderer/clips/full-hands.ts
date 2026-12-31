@@ -3,6 +3,7 @@ import { setTurn } from "../arm-clear";
 import type { ArmSpot } from "../body-room";
 import type { CharacterRig } from "../character-rig";
 import { HAND_THICK, handSpots } from "../hand-spots";
+import { bodyOnGround } from "./full-body";
 import { rotationOf } from "./pose-lay";
 
 /*
@@ -63,6 +64,8 @@ export interface Leaning {
   /** Where the wrist is on the ground and how the hand is turned lying flat there; it stays so once the hand is all down (`lies`). */
   readonly at: Vector3;
   readonly flat: Quaternion;
+  /** `at` as it is drawn (`drawnOnGround`). */
+  readonly drawn: Vector3;
   lies: boolean;
   /** Has had all the weight alone since it came to lie: only then does less of it mean it goes. */
   bore: boolean;
@@ -147,7 +150,7 @@ const elbowFor = (shoulder: Vector3, wrist: Vector3, now: Vector3, upper: number
   return { best, at };
 };
 
-/** An arm as its clip has it, in the root's frame. */
+/** An arm as its clip has it, over the ground (`bodyOnGround`). */
 export interface Hand {
   readonly side: 0 | 1;
   readonly chest: Quaternion;
@@ -161,12 +164,12 @@ export interface Hand {
 export const handAt = (rig: CharacterRig, side: 0 | 1, shoulderIn: Vector3): Hand => {
   const { reach } = rig;
   const [arm, fore, hand] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
-  const body = rotationOf(rig.body);
+  const { turn: body, at } = bodyOnGround(rig);
   const chest = rig.chest ? body.multiply(rotationOf(rig.chest)) : body;
   const upperTurn = chest.multiply(rotationOf(arm));
   const foreTurn = upperTurn.multiply(rotationOf(fore));
   const handTurn = foreTurn.multiply(rotationOf(hand));
-  const shoulder = by(shoulderIn, body).addInPlace(rig.body.position);
+  const shoulder = by(shoulderIn, body).addInPlace(at);
   const elbow = shoulder.add(by(new Vector3(0, -reach!.upper, 0), upperTurn));
   const wrist = elbow.add(by(new Vector3(0, -reach!.fore, 0), foreTurn));
   return { side, chest, upperTurn, foreTurn, handTurn, shoulder, elbow, wrist };

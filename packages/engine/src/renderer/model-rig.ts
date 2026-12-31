@@ -75,6 +75,9 @@ interface DrivenFoot {
 
 /** An elbow bent further than this as bound is straightened for the clips that have every bone (radians): Mori's file has 26 degrees, the others' about 3 (G-2254). */
 const BENT = (10 * Math.PI) / 180;
+/** The way from the wrist to the middle knuckle goes so far out from the forearm's in the files (radians). */
+const HAND_OUT = (10 * Math.PI) / 180;
+const MIDDLE_KNUCKLE = { L: "lmiddle1", R: "rmiddle1" } as const;
 const COLLARS = EXTRA.indexOf("clavicleL");
 const NONE = Quaternion.Identity();
 
@@ -92,8 +95,8 @@ export class HumanoidRetarget {
   private readonly memo = new Map<TransformNode, Matrix>();
   private readonly held: { node: TransformNode; hand: TransformNode; joints: TransformNode[]; offset: Vector3 }[] = [];
   private rightHand: TransformNode | null = null;
-  /** Per arm, what takes its elbow's bend at rest out (`straighten`). */
-  private readonly straight: [Quaternion | null, Quaternion | null] = [null, null];
+  /** Per arm, whether its elbow is bent as bound (`straighten`). */
+  private readonly bent: [boolean, boolean] = [false, false];
   private rightForearm: TransformNode[] = [];
   private readonly fingers: { side: 0 | 1; curl: FingerCurl }[] = [];
   private readonly shown = new FingersShown();
@@ -168,7 +171,7 @@ export class HumanoidRetarget {
       const lower = found[`lowerArm${side}`]!;
       const rest = self.modelRotation(hand).multiply(self.modelRotation(lower).transpose()).multiply(restOf.get(`lowerArm${side}`)!);
       const wrist = side === "L" ? armOf(rig, rig.armL, rig.elbowL, rig.wristL) : self.rightForearm;
-      self.bones.push({ node: hand, joints: wrist, rest, ...(self.straight[side === "L" ? 0 : 1] ? { straight: self.straight[side === "L" ? 0 : 1]!, side: side === "L" ? 0 as const : 1 as const } : {}) });
+      self.bones.push({ node: hand, joints: wrist, rest, ...self.straightHand(side, hand, rest, prefix) });
       const curl = FingerCurl.create(hand, side === "L" ? "l" : "r", (n) => self.modelRotation(n), down, (name) => normaliseBoneName(name, prefix));
       if (curl) self.fingers.push({ side: side === "L" ? 0 : 1, curl });
     }
@@ -227,8 +230,17 @@ export class HumanoidRetarget {
     if (Vector3.Dot(along, down) > Math.cos(BENT)) return {};
     const straight = new Quaternion();
     Quaternion.FromUnitVectorsToRef(along, down, straight);
-    this.straight[side] = straight;
+    this.bent[side] = true;
     return { straight, side };
+  }
+
+  /** ... and the hand of such an arm hangs from it as the others' do: turned with the forearm alone, Mori's fingertips went 4 cm into the ground under a palm laid flat. */
+  private straightHand(of: "L" | "R", hand: TransformNode, rest: Matrix, prefix: string): Pick<DrivenBone, "straight" | "side"> {
+    const side = of === "L" ? 0 : 1;
+    const knuckle = this.bent[side] ? hand.getChildren((n): n is TransformNode => normaliseBoneName(n.name, prefix) === MIDDLE_KNUCKLE[of], true)[0] : undefined;
+    if (!knuckle) return {};
+    const hangs = Vector3.TransformNormal(new Vector3((side ? 1 : -1) * Math.sin(HAND_OUT), -Math.cos(HAND_OUT), 0), this.toBody.transpose()).normalize();
+    return { straight: Quaternion.FromUnitVectorsToRef(Vector3.TransformNormal(knuckle.position, rest).normalize(), hangs, new Quaternion()), side };
   }
 
   /**
