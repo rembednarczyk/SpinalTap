@@ -9,7 +9,7 @@ import { morningOnGrafa, unitOf } from "./police-way-scene";
 import { teleportPlayer } from "./helpers";
 
 /*
- * A unit on a call, and on its way back from one, round the corners of the map it came out of too wide (G-2164, G-2167, G-2150, G-2291):
+ * A unit on a call, and on its way back from one, round the corners of the map it came out of too wide (G-2164, G-2167, G-2150):
  * its ways there the game's, nothing on the road but it. Before, it hit what stands beside its lane in each of them.
  */
 
@@ -34,9 +34,6 @@ const CORNERS: readonly Corner[] = [
   { place: "turned round on Plac Zamkowy (G-2164)", from: { route: 60, s: 152.7 }, to: { route: 60, s: 135 }, stage: "respond", past: 40, wide: 0.6 },
   // The cars parked past Hipoteczna's second corner: 3-5 kJ.
   { place: "down Hipoteczna by its parked cars (G-2150)", from: { route: 119, s: 60 }, to: { route: 119, s: 125 }, stage: "respond", past: 58, wide: 0.6 },
-  // Two lanes' ends, (293, 121) and (-176, 229), that turn round in an arc tighter than its car turns, a post or a wall a hand's breadth too near their top: 3.7 and 1.4 m wide of it, into the wall across the street.
-  { place: "round route 30's end (G-2291)", from: { route: 30, s: 40 }, to: { route: 30, s: 110 }, stage: "respond", past: 62, wide: 0.6 },
-  { place: "round route 27's end (G-2291)", from: { route: 27, s: 116 }, to: { route: 27, s: 186 }, stage: "respond", past: 62, wide: 1 },
 ];
 
 describe("a unit round the corners it came out of too wide", () => {

@@ -2,7 +2,6 @@ import { type CarPose, type Vec3, bodySpec } from "@seki/core";
 import type { Entity } from "./components";
 import type { CrewAct } from "./components/police";
 import type { SimContext } from "./context";
-import { aboveGround } from "./ground";
 import { CREW_SIZE, crewInside, seatNow, seatsOut, takeWheel } from "./police-seats";
 import type { PoliceDispatch, PoliceUnit } from "./police-unit";
 import { reinforcementEntity, securityKey } from "./reinforcements";
@@ -35,8 +34,6 @@ const AT_DOOR = 0.5;
 const IN_REACH = 0.6;
 /** Where the two stand at the call's place: this far to each side of it, across the way from the car (m). */
 const BESIDE = 0.8;
-/** More than this over or under the ground (m) a goal is on another floor to the guards' walk (`SAME_FLOOR`), which then goes straight at it. */
-const OTHER_FLOOR = 1;
 /** How long past its two seconds a unit waits for its crew to get back in (s). */
 export const CREW_WAIT = 30;
 
@@ -66,15 +63,6 @@ const postOf = (car: Flat, at: Vec3, i: number): Vec3 => {
   const l = Math.hypot(dx, dz) || 1;
   const side = (i === 0 ? 1 : -1) * BESIDE;
   return { x: at.x - (dz / l) * side, y: at.y, z: at.z + (dx / l) * side };
-};
-
-/** The way on foot of each of the crew in `car`, as it stands: from where he gets out by his door to his post at the call's place, both on the ground. */
-export const crewWays = (ctx: SimContext, u: PoliceUnit, car: Car): [Vec3, Vec3][] => {
-  const onGround = (p: Vec3): Vec3 => ({ ...p, y: p.y - aboveGround(ctx.world, p) });
-  return crewInside(u).map((i) => {
-    const out = exitSpot(car.car, i === 1);
-    return [onGround({ x: car.position.x + out.x, y: car.position.y, z: car.position.z + out.z }), onGround(postOf(car.position, u.call.at, i))];
-  });
 };
 
 /** The crew of `u` in the world, in its order (null for one gone). */
@@ -141,10 +129,7 @@ export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked
     if (kept && !e.ai.alerted && e.ai.lastKnown) e.ai = { ...e.ai, lastKnown: null, search: 0 };
     const goal = goalOf(u, car, parked, seats[i]!);
     const to = car ? nextRound(car.car, e.position, goal, IN_REACH) : goal;
-    // On a slope the level of the call's place is another floor by its door: it walked straight back, up to the first wall (G-2290).
-    const apart = car && u.stage === "remount" ? Math.abs(aboveGround(ctx.world, { x: to.x, y: u.call.at.y, z: to.z })) : 0;
-    const y = car && apart > OTHER_FLOOR ? car.position.y : u.call.at.y;
-    if (to.x !== e.ai.home.x || to.z !== e.ai.home.z) e.ai = { ...e.ai, home: { x: to.x, y, z: to.z } };
+    if (to.x !== e.ai.home.x || to.z !== e.ai.home.z) e.ai = { ...e.ai, home: { x: to.x, y: e.ai.home.y, z: to.z } };
   });
 };
 
