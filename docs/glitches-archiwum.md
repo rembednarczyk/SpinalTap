@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2222 Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
+- Ważność: S4 · Zasięg: facade2077, 35 979 z 36 000 wierzchołków, telefon 2477 z 2500 trójkątów
+- Opis: Po #2173 i #2180. Następna porcja z bryłami (ozdoby P3a3-c) musi najpierw odchudzić istniejące.
+- Status: naprawione (31.12, 2219 scalony); wcześniej: w naprawie (29.12, p3a3-c); wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine
+- 29.12, decyzja użytkownika: „zwiększyć limit siatki, aby przeszły”. Bez odchudzania; limit podnosi porcja p3a3-c po pomiarze, granice w decyzje.md.
+
 ### G-2219 Test dostaje stary wynik modułu z node_modules/.vitest-cache po podmianie pliku wtyczką
 - Ważność: S4 · Zasięg: kontrole, które podstawiają starą wersję pliku
 - Opis: Jeden bieg kontroli #2179 padł fałszywie; usunięcie wpisu z pamięci pomogło. Zapisać w instrukcji kontroli albo wyłączać pamięć w pnpm dowod.
