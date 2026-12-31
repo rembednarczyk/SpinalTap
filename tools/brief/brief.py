@@ -18,7 +18,7 @@ Wejście: rola to plik .claude/agents/<rola>.md z linią „Budżet startu: N ty
   autor i weryfikator: galaz; autor: kolizje (wynik `git merge-tree` gałęzi bazowej z każdym otwartym PR-em,
   który dotyka tych samych plików, albo „brak”; lekcja 20.12); glitch-fixer: paczka (ID glitchy zlecenia
   i co je łączy albo „sam: <wynik `rej.py paczka G-NNN`>”; decyzja 22.12); opcjonalne: baza (origin/main), wejscia, warunki, uwagi, narzedzia, sprawdz,
-  pakiety (--pkgs bramek, np. "sim,app"), zasady (odstępstwa), limit_plikow (25).
+  zasady (odstępstwa), limit_plikow (25).
   Role: autor (feature-builder, glitch-fixer, lublin-rozrost), weryfikator (change-verifier), pozostałe tylko czytają.
 Wyjście: brief w Markdownie na stdout albo do --out (wtedy na stdout tylko ścieżka).
 Kody: 0 brief gotowy; 2 rola bez definicji albo bez budżetu, brak pola, zły JSON albo złe argumenty."""
@@ -114,10 +114,9 @@ def gates(role, fields):
             "Wynik bramek autora czytasz z jego katalogu `pnpm gates` (podany w wejściach) i nie powtarzasz tego, w co nie wątpisz.",
             "Pełne testy pakietów i pełne e2e sprawdza CI (check-runy head PR-a przez `gh api`).",
         ]
-    pkgs = f" --pkgs {fields['pakiety']}" if fields.get("pakiety") else ""
     out_dir = f"{pad}/{fields['zadanie']}-gates"
     return [
-        f"`pnpm gates --skip test:rerun --out {out_dir}{pkgs}`, czekanie `pnpm gates --wait {out_dir}` (jedno wywołanie); katalog podajesz w raporcie.",
+        f"`pnpm gates --out {out_dir}` (typecheck, lint, testy samej zmiany; resztę liczy CI na PR-ze), czekanie `pnpm gates --wait {out_dir}` (jedno wywołanie); katalog podajesz w raporcie.",
         "Pełne testy pakietów (`test:rerun`, `test:coverage`) i pełne e2e idą tylko w CI (decyzja użytkownika 12.12); lokalnie najwyżej jeden spec e2e zmiany.",
         "Dowód i mutacje: `pnpm dowod <test> --files <pliki> --base origin/main`, `pnpm mutate <plik.json>` (`docs/agenci-kroki/dowod.md`).",
     ]
