@@ -1338,7 +1338,7 @@ Decyzje z 7 dni do 20.12 (76):
 - ? · Wzrok policji (G-1390)
 - ? · Cel paranoid (G-1851)
 
-## Topografia (446: ID · miejsce · status)
+## Topografia (448: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1786,3 +1786,5 @@ Decyzje z 7 dni do 20.12 (76):
 - T-448 · Krakowskie, Stare Miasto, Podzamcze, Nabrzeże: 143 domy z rejestru NID bez znac… · poprawione
 - T-449 · Krakowskie Przedmieście, 11 z 14 frontów 2077 · celowe do decyzji użytkownika
 - T-450 · Krakowskie Przedmieście 7 w67499277 (321,4; −73,6) i fronty 2077 · celowe
+- T-451 · Podzamcze, schody zamkowe (x 767–814, z ok. 243) · celowe
+- T-452 · 12 biegów schodów z OSM, m.in. w174897217 (668; −203) i w65351905 (760; 220) · celowe
