@@ -3,7 +3,7 @@
 Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, numery zostają; nowe wiersze od 31.12 mają numery od 203). Kroki 1–9 to kolejność z sekcji 6 przeglądu (`docs/plany/przeglad-adr-22-12.md`), przyjęta przez użytkownika 22.12 (`docs/decyzje.md`, „Przegląd otwartych ADR-ów: osiem odpowiedzi”). Wyróżniki są pogrubione. Zakres, liczby i test przyjęcia każdego etapu są w jego ADR-ze; gdy ta tabela mówi co innego niż ADR, obowiązuje ADR. Po scaleniu etapu wykreśl jego wiersz tutaj, a w ADR-ze oznacz go „(zrobione DD.MM, #N)”.
 
 ## Jak czytać
-- **Grupa „ciężkie”** idzie przed krokami 1–9: pełny ruch obsady (29.12), nowa Seki i „Pełna moc”. Kolejność „Pełnej mocy” (`docs/decyzje.md`, 24.12 i „Plan po pomiarze pełnej mocy na telefonie”, 29.12): ocena fragmentu, pomiar części, co ujmujemy, włączenie, Brama Krakowska, reszta miasta. Z „Kolejności ciężkich prac” (27.12) wszystko jest w main. 0142 idzie zaraz po oknach wzorcowej ulicy (użytkownik, 31.12).
+- **Grupa „ciężkie”** idzie przed krokami 1–9: pełny ruch obsady (29.12), nowa Seki i „Pełna moc”. Kolejność „Pełnej mocy” (`docs/decyzje.md`, 24.12 i „Plan po pomiarze pełnej mocy na telefonie”, 29.12): ocena fragmentu, pomiar części, co ujmujemy, włączenie, Brama Krakowska, reszta miasta. Z „Kolejności ciężkich prac” (27.12) wszystko jest w main. Miejsce 0142 w tej grupie jest umowne.
 - **Generator postaci (0132) ma jedno stałe miejsce**, aż Mori i Seki będą w grze (zgody z 23.12, pkt 10). Mori jest w grze od 29.12 (#2195), zostaje E8s. Reszta kolejki korzysta z dwóch pozostałych miejsc.
 - **Dwa miejsca na ADR-y naraz, w rozłącznych obszarach:** jedno bierze najwyższy wolny wiersz „sim”, drugie najwyższy wolny „engine/ui/tools”. Wiersz z dwoma obszarami zajmuje oba. Trzecie miejsce jest na glitche.
 - **Wolny** znaczy: wszystko z kolumny „Zależy od” jest w main. Zablokowany wiersz się omija, a nie czeka na niego.
@@ -240,7 +240,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 252 | po umówionych | 0099 W10 | kapsuła na Jezuickiej, mieszkanie Seki, 4 PR-y | M, S, M, S | W9 | engine/ui/tools |
 
 ## Co blokuje użytkownik
-- **Odpowiedzi (31.12):** graffiti na zabytkach (0062 N1); mundurek i widoczne wszczepy Seki (0132 E8s i E12); rewiry patroli (0114 N3).
+- **Odpowiedzi (31.12):** graffiti na zabytkach (0062 N1); wejście Seki, mundurek i widoczne wszczepy (0132 E8s i E12); tytuł muralu z Bronką (0140); rewiry patroli (0114 N3).
 - **Przed 0143 P2:** dwa kadry (klinika i deptak), farba w całości, słabsza albo wcale, światło neonów na postaciach.
 - **Zdjęcia:** cztery ściany Trybunału (0062 T1, od niego zależy 0141 E2), jeśli nie znajdzie się zdjęć na czystej licencji.
 - **Telefon:** pomiar 0079 E3g i klucz podpisu APK (0079 E3f).

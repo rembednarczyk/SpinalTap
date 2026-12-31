@@ -113,7 +113,7 @@ Nic z tego ADR-u nie jest zrobione. Gotowe są: sprzedawca z rozmową i obrazem 
 Bez nowej wersji zapisu, dochodzą same flagi. Złoty hash nie powinien się zmienić: liczy się na podłodze testowej bez treści Lublina (`determinism.test.ts`). Gdyby się zmienił, obowiązuje zgoda ogólna z 23.12 (`docs/decyzje.md`): ręcznie, po PRZYJĘTE weryfikatora, z opisem w commicie.
 
 ### Czego nie wiadomo
-- Dwie Bronki: mural na klinice nazywa się od 31.12 „Patronka od szwów” (decyzja użytkownika), więc imię Bronka nosi tylko sprzedawczyni.
+- Dwie Bronki: od 28.12 mural na klinice nosi w „Autorach” tytuł „Bronka od szwów” (`credits.ts:174`), a to inna osoba niż sprzedawczyni. Czeka na odpowiedź użytkownika (31.12), przed E1; zalecenie: sprzedawczyni zostaje Bronką, mural dostaje inny tytuł, obraz bez zmian.
 - Czy gracz trafia do wózka w pierwszej godzinie: wózek stoi przy drodze do Alchemii, ale test trasy tam nie zagląda. Pomiar po E1 albo gra użytkownika.
 - Pochodzenie przepisu (żydowskie piekarnie Starego Miasta) nie jest potwierdzone źródłem, więc w tekście go nie ma. Dopisanie: **użytkownik**, po sprawdzeniu źródła.
 

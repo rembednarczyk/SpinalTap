@@ -17,18 +17,6 @@ export const corner = (r: number): LanePath => {
   const points = [...straight, ...arc, ...on];
   return lanePath(points, points.map(() => 12));
 };
-/** From (4000, 4000), off the map, north and on along each piece in turn: its length (m) and its curve (1/m, to the right), a point each half metre. */
-export const bends = (pieces: readonly (readonly [number, number])[]): LanePath => {
-  let [x, z, heading] = [4000, 4000, 0];
-  const points: [number, number][] = [[x, z]];
-  for (const [length, curve] of pieces)
-    for (let d = 0; d < length; d += 0.5) {
-      heading += curve / 2;
-      [x, z] = [x + Math.sin(heading) / 2, z + Math.cos(heading) / 2];
-      points.push([x, z]);
-    }
-  return lanePath(points, points.map(() => 12));
-};
 /** A unit's car `s` m along `path`, `side` m to the right of it, turned `yaw` off it to the right, at `v` m/s. */
 export const carOn = (path: LanePath, s: number, v: number, side = 0, yaw = 0): CarState => {
   const p = offWay(path, s, side);

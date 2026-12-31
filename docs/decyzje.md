@@ -883,15 +883,3 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 **Reszta sprawdzeń na GitHubie (użytkownik, 31.12):** „Tak, wprowadź tę zmianę w zasadach agentów”, po pytaniu „Czy w takim razie oddajemy githubowi robotę?”. Autor puszcza lokalnie typy, styl kodu i testy samej zmiany (`pnpm gates`), a depcheck, code-health, testy powiązane, hashe i build liczy CI na PR-ze. Powód: pełny bieg trwał 27 min i jego testy padały na limicie czasu od obciążenia maszyny. Nic nie wchodzi do main bez zielonego CI. Gdy GitHub nie działa, wracamy na ten czas do pełnych sprawdzeń u nas (`pnpm gates --bez-ci`).
 
 **Wzory ścian w plikach (użytkownik, 30.12):** „Tak, zapisz wzory ścian w plikach i działaj dalej”. Farba i zużycie ścian przestają powstawać z szumu na starcie gry, a gra wczytuje gotowe obrazy, jak przy muralu (G-2282). Wygląd bez zmian.
-
-**Pięć decyzji po powrocie (użytkownik, 31.12):** „Siódma runda na Seki; drzewa tak; ruch obsady scalić po poprawkach; okna tak; zapalić więcej okien;”.
-- **Seki, siódma runda** (ADR-0132 E8s): wąska, włosy przy skroniach i w tylnym rogu oraz kamizelka balistyczna. Sylwetka i szyja zostają z szóstej rundy.
-- **Trzy drzewa wzorcowej ulicy** (ADR-0143): gładkie korony przy (316; -79,9), (300,3; -76,3) i (288; -73,5) zmieniają się w nowym wyglądzie na drzewa z liśćmi, które gra już ma. Dwa style z 20.11 zostają w reszcie miasta do etapu P3g.
-- **Ruch obsady** (ADR-0145 etap 2): zgoda na scalenie #2232 po poprawkach, przyjętej kontroli i zielonych testach.
-- **Okna wzorcowej ulicy** (ADR-0143 F1): czwarta, wąska runda (drzwi na telefonie, SIEĆ w dzień), potem scalenie za `?look=full`.
-- **Więcej zapalonych okien** na piętrach 14 domów wzorcowej ulicy, według arkusza próbnego; mrok zostaje.
-
-**Mural, nowe cieniowanie i wejście Seki (użytkownik, 31.12):** „2. tytuł muralu zmienić. 3. Dać nowe cieniowanie postaci i Seki od razu do gry”.
-- **Mural na klinice** nazywa się „Patronka od szwów”; obraz bez zmian, imię Bronka zostaje sprzedawczyni cebularzy (ADR-0140).
-- **Nowa Seki** wchodzi do gry od razu po zgodzie na arkusz, bez czekania na cieniowanie (ADR-0132 E8s).
-- **Nowe cieniowanie postaci** (ADR-0142) rusza teraz, przed resztą kolejki. Zasada z 23.12 zostaje: wchodzi do gry bez osobnego pytania, gdy niezależna ocena da co najmniej 7/10 w każdym punkcie, a stary wygląd zostaje pod przełącznikiem.

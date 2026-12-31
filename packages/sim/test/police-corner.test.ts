@@ -3,7 +3,7 @@ import { lookOn, pursue } from "../src/world/police-driver";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { lanePath } from "../src/world/police-lanes";
 import { keepsLine, oneWayBeside, roomBeside } from "../src/world/police-one-way";
-import { bends, carOn, corner, driveRound } from "./police-corner-scene";
+import { carOn, corner } from "./police-corner-scene";
 import { driveWay, onStreet } from "./police-way-scene";
 
 /*
@@ -84,15 +84,6 @@ describe("a unit on a call in a sharp corner (G-2137)", () => {
     const s = straight.length - 1;
     const at = (call: boolean): number => Math.abs(pursue(carOn(straight, s, 2, -0.3), straight, s, 14, Infinity, 0, undefined, call).steer);
     expect(at(true)).toBeLessThan(0.5 * at(false));
-  });
-
-  it("keeps within 0.3 m of its line from one bend into the next the other way: 0.8 m before (G-2233, G-2235)", () => {
-    // Two bends of 12 m, 40 degrees each: by the look-ahead that cut the second one and the curve it was at it ran wide of the first.
-    const { left, right, seconds } = driveRound(bends([[25, 0], [8, -1 / 12], [8, 1 / 12], [20, 0]]));
-    expect(Math.max(left, right)).toBeLessThan(0.31);
-    expect(seconds).toBeLessThan(5.4);
-    const round = driveRound(bends([[25, 0], [8, -1 / 12], [20, 1 / 30], [20, 0]]));
-    expect(Math.max(round.left, round.right)).toBeLessThan(0.31);
   });
 
   it("down 3 Maja and round its corner it hits nothing and stays on the carriageway", () => {

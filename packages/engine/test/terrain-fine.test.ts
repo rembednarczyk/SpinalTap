@@ -7,7 +7,7 @@ import { planGround } from "../src/renderer/mapcity/cell-ground";
 import { DRAPE_GRID, SURFACE_LIFT, drapeHeightAt, finerGround, planTerrain } from "../src/renderer/mapcity/ground-plan";
 import { MapEntries } from "../src/renderer/mapcity/map-entries";
 import { type P2, boundsOf, cleanRing, triangulate } from "../src/renderer/mapcity/polygon";
-import { drapeFine } from "../src/renderer/mapcity/terrain-fine";
+import { FLAT_WITHIN, drapeFine, fineSquares } from "../src/renderer/mapcity/terrain-fine";
 import { MeshSink } from "../src/renderer/mesh-sink";
 
 /** Terrain drawn with finer heights in some cells (G-849): `cell` m cells, 4 x 4 of them, two side by side in 2 x 2 parts. */
@@ -147,7 +147,7 @@ describe("the paving laid over the terrain's cells with finer heights (G-849)", 
     const e = entriesOn([plain], []);
     expect(e.terrains.fine()).toBeNull();
     e.terrains.set(1, { grid: g, open: undefined, bounds: boundsOfGrid(g), mesh: null });
-    expect(e.terrains.fine()!.at(1, 1)).toBe(2);
+    expect(e.terrains.fine()!.at(1, 1)).toHaveLength(4);
     // Kept between two reads: a drape asks for it every piece of ground.
     expect(e.terrains.fine()).toBe(e.terrains.fine());
     e.terrains.delete(1);
@@ -164,8 +164,11 @@ describe("the paving laid over the terrain's cells with finer heights (G-849)", 
     expect(at(2.5, 1)).toBeNull();
     const wide = at(5, 4, -20)!;
     // The cell in column 2 and row 1 of 5 m from x = -20: x -10 to -5, z 5 to 10.
-    for (let i = -9; i <= 5; i++) for (let k = -2; k <= 6; k++) expect(wide.at(i, k), `${i},${k}`).toBe((i === -4 || i === -3) && (k === 2 || k === 3) ? 2 : undefined);
-    expect(at(2.5, 3)!.at(2, 1)).toBe(3);
+    for (let i = -9; i <= 5; i++) for (let k = -2; k <= 6; k++) expect(wide.at(i, k) !== undefined, `${i},${k}`).toBe((i === -4 || i === -3) && (k === 2 || k === 3));
+    expect(at(2.5, 3)!.at(2, 1)).toHaveLength(9);
+    // A grid of 1.25 m, two cells a side in one of the drape's: its column 2 and row 1, x -7.5 to -6.25 and z 1.25 to 2.5, lie in the drape's (-3, 0).
+    const narrow = at(1.25, 2, -10)!;
+    for (let i = -9; i <= 5; i++) for (let k = -2; k <= 6; k++) expect(narrow.at(i, k) !== undefined, `${i},${k}`).toBe(i === -3 && k === 0);
   });
 
   it("covers the terrain everywhere on Podzamcze's chunk with the castle's stairs", () => {
@@ -195,5 +198,30 @@ describe("the paving laid over the terrain's cells with finer heights (G-849)", 
     expect(read).toBeGreaterThan(50_000);
     expect(overFine).toBeGreaterThan(1500);
     expect(through).toEqual([]);
+  });
+});
+
+describe("the squares a cell with finer heights is laid in (G-2278)", () => {
+  const heights = (parts: number, y: (i: number, j: number) => number) => Array.from({ length: (parts + 1) ** 2 }, (_, k) => y(k % (parts + 1), Math.floor(k / (parts + 1))));
+
+  it("is one where the ground lies in two planes, within half a centimetre", () => {
+    expect(FLAT_WITHIN).toBe(0.005);
+    expect(fineSquares(heights(8, (i, j) => 0.1 * i - 0.2 * j), 8, 0, 0, 8)).toEqual([{ i: 0, j: 0, side: 8 }]);
+    const bump = (d: number) => fineSquares(heights(8, (i, j) => (i === 3 && j === 5 ? d : 0)), 8, 0, 0, 8);
+    expect(bump(0.0049)).toHaveLength(1);
+    expect(bump(-0.0049)).toHaveLength(1);
+    // Down to the four parts round the point, the rest as large as it is flat.
+    for (const d of [0.0051, -0.0051]) {
+      const s = bump(d);
+      expect(s.reduce((a, q) => a + q.side ** 2, 0)).toBe(64);
+      expect(s.length).toBeGreaterThan(4);
+      expect(s.length).toBeLessThan(25);
+      expect(s.filter((q) => q.side === 1 && Math.abs(q.i + 0.5 - 3) < 1 && Math.abs(q.j + 0.5 - 5) < 1)).toHaveLength(4);
+    }
+  });
+
+  it("covers the cell once from the corner asked, in its parts where they are odd", () => {
+    expect(fineSquares(heights(16, (i, j) => (i * j) % 3), 16, 8, 8, 8)).toHaveLength(64);
+    expect(fineSquares(heights(3, (i) => i), 3, 0, 0, 3)).toHaveLength(9);
   });
 });
