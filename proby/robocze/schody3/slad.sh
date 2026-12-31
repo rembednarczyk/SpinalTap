@@ -1,0 +1,3 @@
+cd /tmp/claude-0/s/999399459739/scratchpad/schody3-przed; SLAD_OUT=/tmp/claude-0/s/999399459739/scratchpad/schody3/slad-przed /home/user/bin/seki-heavy timeout 800 pnpm exec vitest run packages/sim/test/schody3-slad.test.ts > /tmp/claude-0/s/999399459739/scratchpad/schody3/slad-przed.log 2>&1
+cd /home/user/SpinalTap/.claude/worktrees/schody3; SLAD_OUT=/tmp/claude-0/s/999399459739/scratchpad/schody3/slad-po /home/user/bin/seki-heavy timeout 800 pnpm exec vitest run packages/sim/test/schody3-slad.test.ts > /tmp/claude-0/s/999399459739/scratchpad/schody3/slad-po.log 2>&1
+touch /tmp/claude-0/s/999399459739/scratchpad/schody3/slad.done

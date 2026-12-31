@@ -76,7 +76,7 @@ index 776878eca..407a908a3 100644
    return LIGHTS.find(([from]) => from === 0 || h > from)![1];
  };
 diff --git a/packages/engine/src/npr/toon-city.ts b/packages/engine/src/npr/toon-city.ts
-index 8761cce16..e723e1943 100644
+index 8761cce16..f3e08ff1b 100644
 --- a/packages/engine/src/npr/toon-city.ts
 +++ b/packages/engine/src/npr/toon-city.ts
 @@ -3,7 +3,7 @@ import { DUSK_HOMES, MONUMENT_MARK } from "./dusk-look";
@@ -92,20 +92,21 @@ index 8761cce16..e723e1943 100644
    float transom = (1.0 - step(0.03 / storey, abs(fy - 0.66))) * step(style, 1.5);
  #ifdef ${ROOMS}
    float passage = row < 0.5 && style < 1.5 ? step(abs(c - 1.0), 0.5) * step(0.35, hash(vec2(seed, 3.0))) : 0.0;
+-  vec3 col = mix(church + passage > 0.5 ? dark : ${FAR_PANES.glass}, litCol, lit);
 +${LAMPED_GLSL}
 +  if (lamped && passage < 0.5) {
 +    lit = night;
 +    litCol = vec3(${LAMPED.color.join(", ")});
 +  }
-   vec3 col = mix(church + passage > 0.5 ? dark : ${FAR_PANES.glass}, litCol, lit);
++  vec3 col = mix(church + passage > 0.5 ? dark : kept * ${FAR_PANES.glass}, litCol, lit);
    transom = ${FAR_PANES.bars};
 -  if (passage < 0.5) col = mix(col, mix(vec3(0.03, 0.035, 0.045), ${FAR_PANES.steel}, night), max(mullion, transom) * detail);
-+  if (passage < 0.5) col = mix(col, ${FAR_PANES.steel}, max(mullion, transom) * detail);
++  if (passage < 0.5) col = mix(col, kept * ${FAR_PANES.steel}, max(mullion, transom) * detail);
  #else
    vec3 col = mix(dark, litCol, lit);
    col = mix(col, vec3(0.03, 0.035, 0.045), max(mullion, transom) * detail);
 diff --git a/packages/engine/src/npr/toon-rooms.ts b/packages/engine/src/npr/toon-rooms.ts
-index 80f4790b4..b60633587 100644
+index 80f4790b4..261345978 100644
 --- a/packages/engine/src/npr/toon-rooms.ts
 +++ b/packages/engine/src/npr/toon-rooms.ts
 @@ -1,6 +1,7 @@
@@ -116,7 +117,7 @@ index 80f4790b4..b60633587 100644
  
  /**
   * Rooms behind the facades' glass (ADR-0143, `?look=okna`), compiled into the facade material with ROOMS. Interior
-@@ -37,25 +38,37 @@ export const ROOM_LOOK = {
+@@ -37,25 +38,45 @@ export const ROOM_LOOK = {
    fine: [2, 4],
    /** How far a pixel's width on the wall follows the slant: 0 as wide as from in front, 1 its true width across, the height then far too much. */
    slant: 0.7,
@@ -126,7 +127,7 @@ index 80f4790b4..b60633587 100644
 +  unlit: { glass: [0.15, 0.17, 0.21], uneven: 0.12, glint: [0.4, 0.09], reveal: [0.09, 0.095, 0.12] },
    /** The steel of a home's frame and its bars, and what is left of it before a lit room; the two bars across at these shares of the pane's height, so a tenement's window has six fields. */
 -  steel: { color: [0.26, 0.285, 0.335], lit: 0.5, bars: [0.64, 0.32] },
-+  steel: { color: [0.36, 0.395, 0.465], lit: 0.36, bars: [0.64, 0.32] },
++  steel: { color: [0.315, 0.345, 0.405], lit: 0.41, bars: [0.64, 0.32] },
    /**
     * A shop front with more glass than `most` metres across is parted by piers so wide, each opening under a low arch that rises this
     * share of its width: on the clinic, on the Siec beside it and on the rings' shop on the corner (world m: x from and to, z from and to).
@@ -144,8 +145,16 @@ index 80f4790b4..b60633587 100644
  const L = ROOM_LOOK;
  const P = ROOM_LOOK.parted;
  
++/** What a home's unlit pane is brighter by, for the dusk takes most of all glass's light by day (`duskGlass`) and left black holes. */
++const KEPT_GLSL = /* glsl */ `#ifdef DUSK
++  float kept = 1.0 / duskGlass(0.0);
++#else
++  const float kept = 1.0;
++#endif`;
++
 +/** Whether a window of the lowest row is one of `LAMPED`'s; never with the fronts of 2077. */
-+export const LAMPED_GLSL = /* glsl */ `#ifndef WORN
++export const LAMPED_GLSL = /* glsl */ `${KEPT_GLSL}
++#ifndef WORN
 +  bool lamped = row < 0.5 && ${["x", "z"].map((k, i) => `vWorldPos.${k} > ${f(LAMPED.at[2 * i]!)} && vWorldPos.${k} < ${f(LAMPED.at[2 * i + 1]!)}`).join(" && ")};
 +#else
 +  const bool lamped = false;
@@ -158,22 +167,24 @@ index 80f4790b4..b60633587 100644
    steel: `${vec3(L.steel.color)} * mix(1.0, ${f(L.steel.lit)}, lit)`,
    bars: `max(${L.steel.bars.map((b) => `step(abs(fy - ${f(Number((0.24 + 0.56 * b).toFixed(4)))}), 0.03 / storey)`).join(", ")}) * step(style, 1.5)`,
  } as const;
-@@ -247,6 +260,14 @@ bool shopPier(vec2 q, vec2 meta) {
+@@ -247,6 +268,16 @@ bool shopPier(vec2 q, vec2 meta) {
    if (pondPane(meta, c)) return false;
    float x = q.x - c * wide;
    vec2 opening = shopOpening(x, wide);
-+#ifdef WORN
-+  // Beside the clinic's portal no sliver of a window looks out from behind its column.
++  // On the clinic no window looks out over the door, and beside its portal of 2077 no sliver of one from behind the column.
 +  if (${clinicWall("vWorldPos")}) {
-+    vec2 o = opening + vWorldPos.x - x;
-+    float left = max(min(o.y, ${f(L.portal.from)}) - o.x, 0.0) + max(o.y - max(o.x, ${f(L.portal.to)}), 0.0);
-+    if (left > 0.0 && left < ${f(L.portal.least)}) return true;
-+  }
++#ifdef WORN
++    float least = ${f(L.portal.least)};
++#else
++    float least = 0.01;
 +#endif
++    vec2 o = opening + vWorldPos.x - x;
++    if (max(min(o.y, ${f(L.portal.from)}) - o.x, 0.0) + max(o.y - max(o.x, ${f(L.portal.to)}), 0.0) < least) return true;
++  }
    return x < opening.x || x > opening.y || q.y > ground - 0.85 - shopArch(x, opening, wide);
  }
  
-@@ -301,6 +322,8 @@ ${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
+@@ -301,6 +332,8 @@ ${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
  #ifdef DUSK
    else light *= homeDim(c, row, seed, dist);
  #endif
@@ -182,7 +193,7 @@ index 80f4790b4..b60633587 100644
    vec2 in2 = at + s * deep;
    float open = min(min(in2.x - pane.x, pane.z - in2.x), min(in2.y - pane.y, pane.w - (front ? shopArch(in2.x, opening, wide) : 0.0) - in2.y));
    // The reveal: the lintel's underside in shadow, one jamb darker than the other, the sill catching the light;
-@@ -309,6 +332,7 @@ ${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
+@@ -309,6 +342,7 @@ ${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
    float ty = s.y > 0.0 ? (pane.w - at.y) / max(s.y, 1e-4) : (pane.y - at.y) / min(s.y, -1e-4);
    float tone = ty < tx ? (s.y > 0.0 ? 0.18 : 0.75) : (s.x > 0.0 ? 0.4 : 0.22);
    vec3 col = wall * tone + light * lit * night * (ty < tx ? 0.5 : 0.38) * smoothstep(-0.5 * deep, deep, min(tx, ty));
@@ -190,7 +201,7 @@ index 80f4790b4..b60633587 100644
    float self = 0.0;
    if (open > -px) {
      float day = 1.0 - night;
-@@ -328,17 +352,17 @@ ${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
+@@ -328,17 +362,17 @@ ${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
        vec3 mirror = paneSky(in2, reflect(-v, n), floor(seed * 256.0) + c, px, day, front ? 1.0 : day);
        float sheen = pow(1.0 - facing, 3.0);
        if (pond) lit = 1.0;
@@ -203,16 +214,17 @@ index 80f4790b4..b60633587 100644
          float across = in2.x - mid + 0.55 * (in2.y - 0.5 * (pane.y + pane.w)) - (hash(vec2(id, 31.0)) - 0.5) * 0.6 * (pane.z - pane.x);
          vec3 grey = ${vec3(L.unlit.glass)} * (1.0 + ${f(L.unlit.uneven)} * (2.0 * field - 1.0) + ${f(L.unlit.glint[0])} * span(across, -${f(L.unlit.glint[1])}, ${f(L.unlit.glint[1])}, px));
 -        seen = mix(seen, (0.9 * grey + 0.25 * mirror) * (1.0 - 0.3 * cut(pane.w - 0.16, in2.y, px)), night * (1.0 - lit));
-+        seen = mix(seen, (0.9 * grey + 0.25 * mirror) * (1.0 - 0.3 * cut(pane.w - 0.16, in2.y, px)), 1.0 - lit);
++        seen = mix(seen, kept * (0.9 * grey + mix(0.25, 0.12, day) * mirror) * (1.0 - 0.3 * cut(pane.w - 0.16, in2.y, px)), 1.0 - lit);
        }
-       vec3 bars = front ? vec3(0.03, 0.035, 0.045) : ${vec3(L.steel.color)} * mix(1.0, ${f(L.steel.lit)}, lit);
+-      vec3 bars = front ? vec3(0.03, 0.035, 0.045) : ${vec3(L.steel.color)} * mix(1.0, ${f(L.steel.lit)}, lit);
 -      seen = mix(seen, mix(bars, wall * 0.32, 0.6 * day), frame);
-+      seen = mix(seen, mix(bars, wall * 0.32, (front ? 0.6 : 0.3) * day), frame);
++      vec3 bars = front ? vec3(0.03, 0.035, 0.045) : kept * ${vec3(L.steel.color)} * mix(1.0, ${f(L.steel.lit)}, lit);
++      seen = mix(seen, mix(bars, wall * 0.32, front ? 0.6 * day : 0.0), frame);
      }
      float inside = cut(0.0, open, px);
      col = mix(col, seen, inside);
 diff --git a/packages/engine/src/npr/toon-shops.ts b/packages/engine/src/npr/toon-shops.ts
-index 3a2944fde..8c692957a 100644
+index 3a2944fde..7ef6ba638 100644
 --- a/packages/engine/src/npr/toon-shops.ts
 +++ b/packages/engine/src/npr/toon-shops.ts
 @@ -11,9 +11,10 @@ export const SHOP_LOOK = {
@@ -222,10 +234,10 @@ index 3a2944fde..8c692957a 100644
 -  /** A room in pink light: what is left of its light on the back wall, and of the white in its palest things; the plum of a clinic's sheets, white crosses on them. */
 -  rose: { back: 0.8, pale: 0.35 },
 -  sheet: [0.24, 0.13, 0.32],
-+  /** A room in pink light: what is left of its light on the back wall, on the clinic's, and of the white in its palest things. */
-+  rose: { back: 0.8, clinic: 0.95, pale: 0.35 },
++  /** A room in pink light: what is left of its light on the back wall, on the clinic's, and of the white in its palest things; how much of the light lies over all of a clinic's things. */
++  rose: { back: 0.8, clinic: 0.95, pale: 0.35, soft: 0.45 },
 +  /** The clinic's sheet on the glass, one in the middle of an opening over `least` metres wide: its plum, a white cross on it; half its size, how high its middle is and how far behind the pane (m). */
-+  sheet: { color: [0.24, 0.13, 0.32], half: 0.36, high: 1.62, deep: 0.05, least: 0.95 },
++  sheet: { color: [0.24, 0.13, 0.32], half: 0.3, high: 1.62, deep: 0.05, least: 0.95 },
  } as const;
  
  /** The kinds in `shopKind`'s order. */
@@ -270,16 +282,17 @@ index 3a2944fde..8c692957a 100644
    }
    // The counter across the room, somebody at it, and the goods set out behind the pane.
    float cz = 2.3;
-@@ -248,5 +243,12 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
+@@ -248,5 +243,13 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
        col = mix(col, h > 0.85 ? light * 0.8 : dusk(light, 0.42), shape * cut(-pane.y - tall, -d.y, dp) * step(few, h));
      }
    }
++  if (kind < 0.5) col = mix(col, light * 1.05, ${f(L.rose.soft)} * rosy(light));
 +  if (kind < 0.5 && pane.y > 0.0 && pane.z - pane.x > ${f(L.sheet.least)}) {
 +    // Never cut by a pier: it hangs on the glass. White on plum, never red on white nor white on red; a door's glass has crosses of its own.
 +    vec2 c = abs(from + s * ${f(L.sheet.deep)} - vec2(0.5 * (pane.x + pane.z), ${f(L.sheet.high)}));
 +    float arm = ${f(L.sheet.half)} * 0.68;
-+    float white = max(cut(-arm, -c.x, px) * cut(-0.095, -c.y, px), cut(-0.095, -c.x, px) * cut(-arm, -c.y, px));
-+    col = mix(col, mix(vec3(${L.sheet.color.map(f).join(", ")}), vec3(1.0, 0.96, 1.0), white), cut(-${f(L.sheet.half)}, -max(c.x, c.y), px));
++    float white = max(cut(-arm, -c.x, px) * cut(-0.08, -c.y, px), cut(-0.08, -c.x, px) * cut(-arm, -c.y, px));
++    col = mix(col, mix(vec3(${L.sheet.color.map(f).join(", ")}), vec3(0.92, 0.85, 0.92), white), cut(-${f(L.sheet.half)}, -max(c.x, c.y), px));
 +  }
    return col;
  }`;

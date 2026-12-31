@@ -1,0 +1,29 @@
+import { closeSync, openSync, writeSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
+const OUT = process.env.SLAD_OUT!;
+const st = vi.hoisted(() => ({ fd: 0, pfd: 0 }));
+vi.mock("./traffic-trace", async (orig) => {
+  const m: any = await orig();
+  return { ...m, traceOf: (sim: any) => {
+    const t = m.traceOf(sim); let step = 0;
+    return { end: t.end, take: () => { t.take(); step++; const o: number[] = [];
+      for (const c of m.carsOf(sim)) { const v = c.vehicle; o.push(step, 0, c.id, c.position.x, c.position.y, c.position.z, c.yaw, c.velocity?.x ?? 0, c.velocity?.y ?? 0, c.velocity?.z ?? 0, v.s, v.v, v.aside, v.route); }
+      for (const e of sim.world.with("body")) if (!e.vehicle) o.push(step, 1, e.id, e.position.x, e.position.y, e.position.z, e.yaw ?? 0, 0, 0, 0, 0, 0, 0, 0);
+      writeSync(st.fd, new Uint8Array(new Float64Array(o).buffer)); } };
+  } };
+});
+vi.mock("./police-unit-trace", async (orig) => {
+  const m: any = await orig();
+  return { ...m, traceOf: (sim: any) => { const t = m.traceOf(sim); let step = 0;
+    return { end: t.end, take: () => { t.take(); step++; const { units, calls } = sim.session.police;
+      const cars = sim.world.with("car").entities;
+      writeSync(st.pfd, JSON.stringify({ step, units: units.map((u: any) => { const { path, ...r } = u; const b = cars.find((e: any) => e.id === u.id); return { r, path, b: b ? { p: b.position, yaw: b.yaw, pos: b.car.pos, q: b.car.q, vel: b.car.vel, ang: b.car.ang } : null }; }), calls, crew: sim.world.with("security").entities.map((e: any) => [e.id, e.security, e.position, e.yaw]) }) + "\n"); } }; } };
+});
+import * as T from "./traffic-golden-scenes";
+import * as P from "./police-unit-scenes";
+const tr: Record<string, any> = { trolley: T.RUSH.trolley, avenue: T.RUSH.avenue, market: T.RUSH.market, merge: T.RUSH.merge, bend: T.RUSH.bend, shift: T.RUSH.shift, crossing: T.crossingPairs, bendpairs: T.bendPairs, inher: T.inHerWay, between: T.between, ramp: T.rampAndRing, passers: T.passersBy, wreck2: T.wreckTwoLanes, wrecknarrow: T.wreckNarrow, hercar: T.herCar, shots: T.shots, fleeing: T.fleeing, filling: T.filling, comings: T.comings, loaded: T.loaded, slowed: T.slowed, siren: T.siren, patrol: T.patrol };
+const only = process.env.SLAD_SCENY?.split(",");
+describe("slad", () => {
+  for (const [n, f] of Object.entries(tr)) if (!only || only.includes(n)) it(n, () => { st.fd = openSync(`${OUT}/${n}.bin`, "w"); const g = f(1); closeSync(st.fd); console.log(n, JSON.stringify(g.hashes ?? g)); expect(1).toBe(1); }, 60000);
+  for (const [n, f] of [["far", P.farScene], ["noway", P.noWayBackScene]] as any) if (!only || only.includes(n)) it(n, () => { st.pfd = openSync(`${OUT}/${n}.jsonl`, "w"); const g = f(1); closeSync(st.pfd); console.log(n, JSON.stringify(g)); }, 60000);
+});

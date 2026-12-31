@@ -15,3 +15,36 @@ Chodzenie w górę i w dół środkiem i 1 m od obu brzegów każdego biegu, bie
 
 ## Kolizje
 `dostawcze` (#2226) zmienia `lane-clear` i meble deptaka, `wzory` (#2222) `npr/wall-*`, `obsada` pracuje w `clips/`. Rejestru nie edytujesz. Zmiana terenu: kurator topografii ogląda przed scaleniem.
+
+
+## Stan na 31.12, 05:20 (część 5: praca istnieje, nie zaczynaj od nowa)
+Worktree schody3, HEAD a07522df1, drzewo czyste. Przekazanie poprzedniego agenta:
+DALEJ: część 4 zamknięta przy granicy kontekstu (ok. 290 tys.). Kod gotowy, ale NIE do PR: zostały luki z mutacji, zdjęcia i złote ślady. Worktree /home/user/SpinalTap/.claude/worktrees/schody3, HEAD a07522df1, drzewo czyste, nic w tle. S=/tmp/claude-0/s/999399459739/scratchpad.
+
+**Zrobione** (5a61122bc, d2d52b886, mutacje, a07522df1)
+- `walk-blocked` to była prawdziwa regresja: ścieżka w65351910 na górnym podeście zamku i w1306444446 u stopy w1306444444 kończyły się ścianką. Zamek ma teraz skarpę 1,6 m z boków. Przy końcu biegu ze ścieżką za rogiem grunt leży najwyżej 5 cm nad mapą (`open`, `FILL`). Zamek: 15 z 18 przejść, main 0; w1306444446: 15 z 18, main 18 (pada tor +0,4 m).
+- `STEEPEST` 0,6 -> 0,55 (bieg stał 0,66 m nad ziemią), `LEVEL` 0,03 -> 0,005.
+- Skan zielony. Do bazy przyjęte: tread-sunk 1 -> 3, over-ground 2 -> 3, under-ground 0 -> 1; riser-norm 30 -> 24, count-osm 16 -> 15.
+- `map:przelicz` 3-6, typy i lint zielone. Testy zmiany: 665 i 49 zielone. `pnpm dowod` dla trzech ID: pada bez zmiany, przechodzi z nią.
+- Chodzenie Seki: niedojścia 60/58/63 z 890, main 61/59/64. Gorzej niż main: 9 torów w zygzaku i 3 przy (734,2; 148,5); lepiej: 15.
+
+**Złote ślady:** determinism zielony, 11 scen traffic-golden i police-unit-golden czerwone; wartości w S/schody3/zl.log, niewpisane. Nie wiem, które pole się rusza.
+
+**Do zrobienia**
+1. Mutacje (S/schody3-mut3.log, dalej `--ci --po`): przeżywa 21, 1 błąd maszyny (labels.ts:180).
+   - Równoważne: step-bands.ts:108 `d <= FLAT`, :159, steps-osm.ts:27.
+   - Prawdziwe luki: step-landings.ts:45, props-steps.ts:43 (`q.x` -> 0), castle-stairs.ts:109, step-bands.ts:107.
+   - Do sprawdzenia: step-bands.ts:108 (druga) i :178, `LIFT`, `LEAN`, steps-plan.ts:113, 189, 191, 192, steps-osm.ts:63, 86, 89, cell-ground.ts:80, labels.ts:174.
+2. Zdjęcia CI `full` i `full,elewacje`: zamek, (-232; -19), zygzak (757; -149).
+3. Przechodzień i policjant na schodach; budżet trójkątów.
+4. S/pr-schody3.md skrócić do 1500 znaków. Udział 0,024% i styki 0 z 4568 są sprzed tych zmian: powtórzyć S/schody3/po3.ts.
+5. Kurator topografii przed scaleniem.
+
+**Do oceny:** `castle-stairs.test.ts` (zasięg 6,4 -> 7,35 m) i `flight-ramps.test.ts` pomijają punkty przy innych biegach. Przy (-232; -19) stopień stoi 0,67 m nad ziemią po niższej stronie: cena za drożną ścieżkę.
+
+### Od orkiestratora, w tej kolejności
+1. Scal origin/main (doszły tylko dokumenty). Złote ślady: ustal, które pole się rusza (najpewniej wysokość albo pochylenie auta przy schodach) i pokaż na jednej scenie. Zmiana torów jazdy aut albo patroli daleko od schodów byłaby błędem. Wartości nadal niewpisane, podaj je w pliku.
+2. Mutacje: zamknij testami cztery prawdziwe luki (step-landings.ts:45, props-steps.ts:43, castle-stairs.ts:109, step-bands.ts:107) i rozstrzygnij „do sprawdzenia”. Stałe wyglądu (LIFT, LEAN) wystarczy jeden test progu z obu stron. Nie goń mutacji równoważnych, wypisz je.
+3. Baza skanu urosła o cztery klucze (tread-sunk, over-ground, under-ground). Dla każdego podaj miejsce i powód; jeżeli da się usunąć ruszeniem jednej liczby bez utraty drożności, usuń. Stopień 0,67 m nad ziemią przy (-232; -19): sprawdź, czy skarpa albo policzek schodów go zakrywa, i pokaż na zdjęciu.
+4. Zdjęcia na GitHubie przed i po: zamek, (-232; -19), zygzak (757; -149), dzień i noc, `look=full` i `look=full,elewacje`. Obejrzyj je sam.
+5. Przechodzień i policjant na schodach, budżet trójkątów, powtórzony pomiar po3.ts, opis PR do 1500 znaków, changelog.d. Raport do 1500 znaków zaczyna się od GOTOWE.
