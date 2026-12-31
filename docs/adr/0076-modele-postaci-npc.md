@@ -1,6 +1,6 @@
 # ADR-0076: Modele postaci NPC: obsada nazwanych, pula tła i warianty
 
-Status: Zaakceptowany (7.11, decyzje użytkownika w sekcji „Decyzje użytkownika”). Wynika z prośby użytkownika z 7.11 (backlog, sekcja „Następne”: „Podmiana wszystkich NPC na modele z assetów i różnorodność”). Dotyczy ADR-0058 (assety CC0, etap 8: tłum w pozach), ADR-0063 (licencje, ekran „Autorzy”), ADR-0057 (ekran ładowania i wczytywanie modeli) i ADR-0031 (podział renderera). Etapy 0–4 w main (kontrakt, warianty, Kurosawa, wiek, wczytywanie w tle, zwalnianie plików). Zostały lżejsze tekstury i modele w tłumie, plan w sekcji „Dane do budowy (22.12)”. Nowe postacie robi ADR-0132.
+Status: Wdrożony; resztka w ADR-0132. Etapy 0–4 i lżejsze tekstury do wyboru w ustawieniach są w main. Limit pamięci w MiB (dawne 5a) to ADR-0132 E13, tłum (dawny etap 6) to T1–T7 tamże, komplet 512 px (dawne 5b) jest odłożony jako zapas. ADR zostaje w spisie, dopóki użytkownik nie potwierdzi lżejszych tekstur na telefonie. Zaakceptowany 7.11 (sekcja „Decyzje użytkownika”). Wynika z prośby użytkownika z 7.11 (backlog, sekcja „Następne”: „Podmiana wszystkich NPC na modele z assetów i różnorodność”). Dotyczy ADR-0058 (assety CC0, etap 8: tłum w pozach), ADR-0063 (licencje, ekran „Autorzy”), ADR-0057 (ekran ładowania i wczytywanie modeli) i ADR-0031 (podział renderera). Nowe postacie robi ADR-0132.
 
 ## Kontekst
 
@@ -63,16 +63,17 @@ Inne źródła odpadają: modele z VRoid Hub z innymi warunkami niż próbki (ka
 
 ## Decyzje użytkownika (7.11)
 Nadrzędny cel: **maksymalna różnorodność** postaci przy jednym, spójnym stylu.
+**Zmiana (22.12):** nowy styl całej obsady z generatora ADR-0132 zastępuje „spójny styl VRoid” z pkt 1.
 1. **Postacie nazwane: spójny styl VRoid.** Bez mieszania z low-poly w jednej scenie. Teraz A (próbki VRoid: sześć nieużytych i obecne, z wariantami), a B (postacie z VRoid Studio) wchodzi plik po pliku, gdy takie pliki się pojawią; manifest obsady przyjmie je bez zmian w kodzie.
 2. **Pula tła: warianty obecnych modeli albo inne modele.** Etap 2 robi warianty VRoid; inne źródła (w tym nowe próbki VRoid, a Quaternius tylko tam, gdzie nie psuje spójności, np. na telefonie po pomiarze) są dozwolone w etapie 4.
 3. **Mori: poprawić** w etapie 2 na model męski (baza M00) z fartuchem i okularami.
 4. **Kurosawa: osobny model** w etapie 3 (do tego czasu wariant zapasowy różny od Kaito).
-5. **Rozmiar: zgoda** na obsadę do 80 MiB i wczytywanie postaci w tle.
+5. **Rozmiar: zgoda** na obsadę do 80 MiB i wczytywanie postaci w tle. Od 23.12 limit 80 MiB na razie nie wstrzymuje prac, rozmiar dalej się mierzy (`docs/decyzje.md`).
 6. **Drugi plan: wszyscy dostają własny wygląd.** Każda postać z ink (Tetsu, Mei, Shiro i inne) ma własny wpis w `cast`: osobny plik, gdy jest dostępny, inaczej unikalna, stała kombinacja bazy, fryzury, kolorów, tekstur ubrań i akcesoriów, której nie dzieli z nikim innym. Test pilnuje, że żadne dwie postacie nazwane nie mają tego samego wyglądu.
 7. **Wiek i sylwetka (7.11, druga tura):** obecna obsada wciąż jest za mało różnorodna, np. babcia Ume to młoda dziewczyna. Postacie starsze (Ume, Oyaji, Goro, Genzō i inne starsze według dialogów) mają wyglądać na swój wiek: siwe albo przerzedzone włosy, przygarbiona postawa, inne proporcje (niższe, cięższe albo szczuplejsze sylwetki przez skalę kości), ubrania stosowne do wieku. Jeśli warianty nie wystarczą, wolno zaciągnąć więcej modeli (najpierw nieużyte próbki VRoid CC0 i inne pliki VRM z licencją pozwalającą na użycie w grze, w spójnym stylu), z wpisem licencji w README i „Autorach”.
 8. **Wyższe limity wywołań dla postaci (7.11):** użytkownik zgadza się na wyższe budżety wywołań rysowania i siatek dla scen z postaciami (`models.spec`, sceny z obsadą), jeśli różnorodność tego wymaga. Każde podniesienie z pomiarem przed i po w commicie i wpisem w ADR-0046 (decyzja użytkownika jako uzasadnienie).
 9. **Tłum z modelami w pobliżu kamery (7.11):** mieszkańcy tłumu (ADR-0041, figury z 11 brył w jednej siatce) bliżej kamery niż ok. 15–20 m zamieniają się na modele VRoid z wariantami (LOD), dalsi zostają figurami; limit modeli tłumu naraz (np. 8 na komputerze, 4 na telefonie) i budżety rysowania; osobny etap po etapie 4.
-   - **Zmiana (użytkownik, 22.12):** wszyscy mieszkańcy z generatora ADR-0132, bez uproszczonych figur. Etap 6 czeka na projekt wydajności tłumu z ADR-0132 E9.
+   - **Zmiana (użytkownik, 22.12):** wszyscy mieszkańcy z generatora ADR-0132, bez uproszczonych figur. Dawny etap 6 przejęły T1–T7 z ADR-0132.
 
 ## Decyzja
 
@@ -96,7 +97,7 @@ Nadrzędny cel: **maksymalna różnorodność** postaci przy jednym, spójnym st
 - Ładowanie: ekran ładowania wczytuje tylko obsadę startu (Seki i postacie w promieniu dzielnicy startu); reszta w tle przy wejściu w promień 120 m od postaci (strumień jak miasto), a zwolniona pula po wyjściu z dzielnicy. Do czasu wczytania postać stoi w modelu zapasowym roli, bez przerwy w grze.
 - Pamięć GPU (pomiar etapu 1, `model-textures.test.ts`: RGBA8 z mipmapami z wymiarów tekstur w plikach): plik VRoid zajmuje 42–47 MiB, pięć plików 221 MiB. Materiały VRoid są `KHR_materials_unlit`, więc Babylon dekoduje z nich tylko kolor bazowy: mapy normalnych, matcapy, emisja i miniatura nigdy nie trafiają do GPU, a szacunek „−1/3 po zwolnieniu normalnych” był błędny. Loader zwalnia tylko teksturę ukrytej warstwy oczu (`EyeExtra`): −7,4 MiB na pięć plików, −3%. Prawdziwy zysk daje dopiero zmniejszenie tekstur: tło 512 px zamiast 1024 px (`shrink_glb.py` z osobnym rozmiarem, etap 5, ok. 11–12 MiB na plik), postacie nazwane 1024 px.
 - Warianty (etap 2) nie dodają tekstur: odcień to inny kolor bazowy tej samej tekstury, a podmiana góry albo spodni bierze teksturę z już wczytanego pliku tej samej bazy.
-- Limity naraz, przeliczone z pomiaru (ok. 45 MiB na plik VRoid 1024 px): komputer do 11 różnych plików VRoid w pamięci (ok. 500 MiB tekstur postaci), telefon (`low`) do 5 (ok. 225 MiB); po etapie 5 telefon zmieści w tym samym budżecie 3 pliki nazwane 1024 px i 8 plików tła 512 px. Pliki Quaterniusa (bez tekstur, ok. 2 MiB na plik) dowolnie wiele. Ponad limit najdawniej użyty plik bez instancji na scenie jest zwalniany.
+- Limity naraz, przeliczone z pomiaru (ok. 45 MiB na plik VRoid 1024 px): komputer do 11 różnych plików VRoid w pamięci (ok. 500 MiB tekstur postaci), telefon (`low`) do 5 (ok. 225 MiB); limit w MiB robi ADR-0132 E13. Pliki Quaterniusa (bez tekstur, ok. 2 MiB na plik) dowolnie wiele. Ponad limit najdawniej użyty plik bez instancji na scenie jest zwalniany.
 - Rozmiar paczki: każdy nowy VRoid ok. 5–8 MB, Quaternius szacunkowo 0,6–1 MB jako GLB po wycięciu zbędnych animacji (do sprawdzenia w etapie 4). Cel: obsada razem do 80 MiB (dziś 31,3 MiB). `shrink_glb.py` dostaje usuwanie COLOR_0 z VRM (G-474: zbędne 0,5 MB w `kaito.vrm`) i nieużywanych obrazów (miniatura `Thumbnail` 0,8 MB na plik).
 
 ### 5. Wywołania rysowania i siatki
@@ -117,29 +118,14 @@ Nadrzędny cel: **maksymalna różnorodność** postaci przy jednym, spójnym st
 ## Dane do budowy (22.12)
 
 ### Stan na main
-- 34 postacie nazwane i 6 pul tła w `app/public/models/manifest.json`, 7 plików VRM, razem 44,6 MB.
+- 35 postaci nazwanych i 6 pul tła w `app/public/models/manifest.json`, 8 plików VRM, razem 46,1 MB, i osobny komplet KTX2 w `models/ktx2`.
 - Gotowe: tożsamość w widoku, warianty, wiek i sylwetka, plik Kurosawy, wczytywanie w tle, zwalnianie pliku po 30 s (`MODEL_LINGER_S` w `model-memory.ts`).
-- Limit jest w plikach, choć chodzi o pamięć: `QualityTier.modelFiles` (`engine/src/npr/quality.ts:53-55`) to 5 w profilu `low` i 11 w `medium` oraz `high`. Sześć plików (dawcy ubrań) nigdy nie wypada, więc `low` przekracza limit zawsze (G-585), a plik Kurosawy pobiera się przy każdym powrocie (G-590).
+- Limit jest w plikach, choć chodzi o pamięć: `QualityTier.modelFiles` to 5 w profilu `low` i 11 w `medium` oraz `high`. Dawcy ubrań nigdy nie wypadają, więc `low` przekracza limit zawsze (G-585), a plik Kurosawy pobiera się przy każdym powrocie (G-590). Naprawia to ADR-0132 E13.
 
-Pamięć tekstur w GPU (RGBA8 z mipmapami, z wymiarów w plikach, pomiar 22.12; suma 1024 px zgodna z pomiarem z etapu 4b):
+**Zapas (dawne 5b, odłożone zdaną próbą KTX2):** drugi komplet plików z teksturami 512 px zajmowałby 90,0 MiB zamiast 299,0 i ważyłby 25,4 MB (pomiar 22.12, siedem plików, z mipmapami). Wraca tylko, gdy lżejsze tekstury nie wystarczą na telefonie; twarze (`Face`) zostałyby w 1024 px.
 
-| Zestaw | dziś (do 1024 px) | po zmniejszeniu do 512 px |
-|---|---|---|
-| 6 plików dawców | 260,3 MiB | 78,3 MiB |
-| `kurosawa.vrm` | 38,7 MiB | 11,7 MiB |
-| cała obsada, 7 plików | 299,0 MiB | 90,0 MiB |
-| pobieranie, 7 plików | 44,6 MB | 25,4 MB |
-
-Wynik jest większy niż ćwiartka, bo tekstury 512 px i mniejsze się nie zmieniają.
-
-### Etapy, które zostały
-| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
-|---|---|---|---|---|
-| 5a | limit w MiB zamiast w plikach: `modelMiB` w profilu, waga pliku w manifeście | S | nic | `npr/quality.ts`, `model-memory.ts`, `character-models.ts`, `model-cast.ts`, `manifest.json` |
-| 5b | drugi komplet plików 512 px, używany w profilu `low` | M | 5a | `tools/shrink_glb.py` (trzeci argument), `app/public/models/512/`, `renderer-loading.ts`, `README.md`, `credits.ts` |
-| 6 | modele zamiast figur dla przechodniów blisko kamery | L | rozdzielenie `CharacterRig` (H11 w `docs/plany/god-object-hunt-22-12.md`) i pomiar | `crowd-views.ts`, `character-views.ts`, `tools/perf-budgets.json` |
-
-**Przed 5b: próba kompresji (użytkownik, 23.12: „dobry plan”).** Te same pliki z teksturami KTX2 (BC7 na komputerze, ASTC albo ETC2 na telefonie), bez zmniejszania. Przyjęcie: pamięć obsady najwyżej 100 MiB, twarze i kontury bez widocznych bloków na zbliżeniu rozmowy, czas wczytania nie dłuższy niż dziś, brak wsparcia w przeglądarce daje dzisiejsze pliki. Zdany wynik odkłada 5b.
+### Próba kompresji i lżejsze tekstury
+**Próba (użytkownik, 23.12: „dobry plan”).** Te same pliki z teksturami KTX2 (BC7 na komputerze, ASTC albo ETC2 na telefonie), bez zmniejszania. Przyjęcie: pamięć obsady najwyżej 100 MiB, twarze i kontury bez widocznych bloków na zbliżeniu rozmowy, czas wczytania nie dłuższy niż dziś, brak wsparcia w przeglądarce daje dzisiejsze pliki.
 
 Wynik próby (23.12, `?tekstury=ktx2`, `pnpm wypiek:ktx2`):
 - **Pamięć:** obsada 224,25 → 56,06 MiB (ASTC 4 × 4 i BC7 po 1 B na teksel). Dzisiejsze 299,0 MiB z `model-textures.test.ts` liczy mipmapy, których gra nie tworzy: próbniki VRoid mają filtr LINEAR. Menu trzyma drugą kopię tekstur Seki (33,3 → 8,3 MiB). Panel próby tłumu (`?quality=high&tlum=panel&tekstury=ktx2`) pokazuje obsadę wczytaną w grze (sześć plików): 195,3 → 48,8 MiB, wszystkie tekstury 329,9 → 158,5 MiB.
@@ -147,7 +133,7 @@ Wynik próby (23.12, `?tekstury=ktx2`, `pnpm wypiek:ktx2`):
 - **Czas:** wczytanie siedmiu plików jeden po drugim 4,3 → 4,0 s (ASTC) i 3,5 → 2,9 s (BC7) pod SwiftShaderem, z tego transkodowanie 0,3–0,4 s w wątku roboczym. Na telefonie nie zmierzone.
 - **Obraz:** osiem twarzy w zbliżeniu, 99% pikseli różni się najwyżej o 5/255, bez bloków, pasów i poszarpanych rzęs. Zmieniają się pojedyncze piksele na krawędziach włosów.
 - **Osiem postaci naraz** (podgląd, po 5 przebiegów na przemian, load ok. 4), mediana: PNG 4,79 s, BC7 3,96 s, ASTC 4,30 s; najdłuższy BC7 4,60 s. Jeden wcześniejszy przebieg BC7 po 140,7 s się nie powtórzył.
-- **Telefon użytkownika (23.12):** KTX2 wczytuje się i działa; obsada 195,3 → 48,8 MiB, wszystkie tekstury na Rynku 371,5 → 199,9 MiB, średnia klatka bez zmian (31,1 ms). Do włączenia dla wszystkich brakuje oceny twarzy i włosów na telefonie.
+- **Telefon użytkownika (23.12):** KTX2 wczytuje się i działa; obsada 195,3 → 48,8 MiB, wszystkie tekstury na Rynku 371,5 → 199,9 MiB, średnia klatka bez zmian (31,1 ms). Domyślnie włączone dopiero po dobrym wyniku na telefonie (`docs/decyzje.md`, 23.12); brakuje oceny twarzy i włosów przez użytkownika.
 - **Utrata kontekstu WebGL** (podgląd, trzy postacie, `WEBGL_lose_context`): obraz wraca taki jak przed utratą. Tekstury postaci są w karcie po 0,5 s z PNG i po 0,2–0,3 s z KTX2, czyli nie gorzej niż dziś.
 - **Pliki w repozytorium:** 42,0 MiB w `public/models/ktx2`, pobierane tylko z parametrem. `raport.json` ma skrót pliku źródłowego, a `packages/app/test/ktx2-models.test.ts` pada, gdy `.vrm` zmieni się bez `pnpm wypiek:ktx2`.
 - **ETC1S dla ubrań odrzucone:** pliki 6–9 razy mniejsze, ale w karcie tyle samo, 39 dB zamiast 54 dB i dodatkowy transkoder 0,5 MB.
@@ -159,36 +145,9 @@ Wynik próby (23.12, `?tekstury=ktx2`, `pnpm wypiek:ktx2`):
 - Podgląd postaci w menu bierze te same pliki co gra (wspólne pobieranie na silnik). Podgląd ma własną scenę i wczytuje model drugi raz, ale tekstury z tego samego pobrania są w karcie raz dla obu scen (G-2041).
 - Brak wsparcia albo pliku daje zwykłe tekstury i wpis w konsoli, bez komunikatu dla gracza.
 
-**Dlaczego cały komplet.** Pliki tła noszą też postacie nazwane (`ganger.vrm` 12 z nich, `kaito.vrm` 8). Osobne pliki tła 512 px obok oryginałów dałyby 299,0 + 78,3 = 377,3 MiB, czyli więcej niż dziś. Profil `low` bierze więc w całości komplet 512 px, a `medium` i `high` zostają przy oryginałach.
-
-### Wartości
-| Wartość | Liczba | Źródło |
-|---|---|---|
-| limit `low` | 100 MiB | przyjęte 22.12; cały komplet 512 px zajmuje 90,0 MiB (pomiar) |
-| limit `medium` i `high` | 300 MiB | przyjęte 22.12; cały komplet zajmuje 299,0 MiB (pomiar), Mori z ADR-0132 dołoży 5,3 MiB, więc przekroczenie zwalnia plik nieużywany |
-| tekstury w komplecie `low` | 512 px dłuższy bok | przyjęte 22.12 |
-| paczka gry | +25,4 MB, obsada razem 70,0 MB (66,7 MiB) | pomiar; limit 80 MiB z decyzji 7.11 |
-| odległość modeli w tłumie | wejście 15 m, powrót do figury 20 m | decyzja 7.11 (15–20 m), rozdzielenie na dwa progi to propozycja |
-| modeli w tłumie naraz | 8 komputer, 4 telefon | decyzja 7.11, do pomiaru |
-
-### Test przyjęcia
-- **5a:** `model-memory.test.ts`: przy limicie 100 MiB i plikach 90 MiB nic nie wypada przed upływem 30 s; po dołożeniu 20 MiB wypada najdłużej nieużywany; plik noszony nie wypada nigdy. `model-release.test.ts`: suma wag z manifestu zgadza się z wymiarami tekstur z dokładnością do 0,1 MiB.
-- **5b:** profil `low`, 3 odejścia od Kurosawy i powroty co 2 s: jedno pobranie pliku (dziś 4, G-590), pamięć ≤ 100 MiB. Każdy plik z `512/` ma ten sam układ siatek i materiałów co oryginał. `medium` i `high` nie pobierają niczego z `512/`.
-- **6:** przejście deptakiem w ziarnach 3 i 7: nigdy więcej niż 8 albo 4 modele tłumu, żadna postać nie zmienia się tam i z powrotem częściej niż raz na 2 s. Budżet scen z pomiarem przed i po (zgoda na wzrost z 7.11, pkt 8).
-
-### Przypadki brzegowe
-- Zmiana jakości w opcjach w trakcie gry: nowy komplet wczytuje się w tle, postacie zmieniają pliki dopiero po wczytaniu, stary komplet wypada. Do tego czasu limit jest przekroczony.
-- Brak pliku w `512/`: oryginał, z wpisem w konsoli.
-- Wczytanie zapisu w innej dzielnicy: zasada „nieużywane wypadają za ekranem wczytywania” bez zmian.
-- Domyślny profil telefonu to `high` (decyzja 1.11), więc 5b pomaga tylko temu, kto wybierze „niską” jakość.
-
-### Zapis i złoty hash
-Bez zmian w obu. Wygląd zależy od `look` i manifestu, a złoty hash go nie czyta.
-
 ### Czego nie wiadomo
-- Jak twarz 512 px wygląda na zbliżeniu rozmowy w telefonie. Rozstrzyga użytkownik na zrzucie z 5b; zapas: twarze (`Face`) zostają w 1024 px.
-- Czy telefony na profilu `high` wytrzymują 299 MiB tekstur postaci. Potrzebny pomiar na prawdziwym telefonie użytkownika; jeśli nie, telefon powinien domyślnie brać komplet 512 px.
-- Pochylenie starszych (Sabu, Goro, Genzō) dalej słabo widać (G-515). To poprawka liczb w manifeście, osobno od tych etapów.
+- Jak lżejsze tekstury twarzy i włosów wyglądają na telefonie w rozmowie z bliska: ocena użytkownika.
+- Pochylenie starszych (Sabu, Goro, Genzō) dalej słabo widać (G-515). To poprawka liczb w manifeście.
 
 ## Konsekwencje
 - Zmiana kontraktu `ViewDescriptor` (dwa pola opcjonalne) wymaga zgody Architekta; symulacja, zapis i złote hashe bez zmian.
@@ -278,9 +237,9 @@ Bez zmian w obu. Wygląd zależy od `look` i manifestu, a złoty hash go nie czy
 - **Co jest zwalniane i kiedy:** plik obsady spoza zbioru dawców (dziś tylko `kurosawa.vrm`), gdy w scenie nie ma postaci, która go nosi albo na niego czeka (ubrana, w trakcie wczytywania albo w animacji śmierci). Renderer nie zna dzielnic ani aktów: obecność w scenie je wyraża, jak w etapie 4a, bo symulacja wyprowadza postacie strumieniem przy zmianie dzielnicy i nie stawia ich poza aktem. `ModelMemory` (`model-memory.ts`, część za `CharacterModels`) przegląda pliki raz na sekundę klatek i zwalnia plik: po 30 s bez użytkownika (`MODEL_LINGER_S`: krok z powrotem przez krawędź strumienia nie pobiera pliku od nowa), od razu przy nowej scenie za ekranem ładowania (`modelLoading.start()`: nowa gra, wczytanie zapisu) i od razu ponad limit plików (niżej), najdłużej nieużywany pierwszy, przy równym czasie po nazwie. Plik w drodze nie jest zwalniany; gdy dojdzie, a nikt go nie nosi, wraca do puli i idzie przy następnym przeglądzie.
 - **Co znika z pamięci:** modele tego pliku z puli instancji, kontener (`ModelLibrary.release`: siatki, szkielety, grupy animacji i tekstury), materiały toon malowane jego teksturami (`ToonMaterials.release(importedWith(...))`, po identyfikatorze tekstury w kluczu `forImported`; materiały bez tekstury są wspólne dla plików i zostają) oraz pamięć dawców liczona dla tego pliku. Następne pytanie o plik wczytuje go od nowa; postać przez ten czas stoi jako figura riga jak w etapie 4a.
 - **Co nie znika nigdy:** plik Seki i pliki `donorFiles` (role i pule tła, wpisy `lends`), bo zwolniony dawca zmieniłby ubranie wyglądów tła (G-560, „Determinizm”), a także modele broni (spoza manifestu postaci). Ten sam `look` nosi więc to samo ubranie po zwolnieniu i ponownym wczytaniu pliku (test: Kurosawa i postać na jego pliku ze spodniami dawcy).
-- **Limit na telefonie:** `QualityTier.modelFiles`: `low` 5 plików, `medium` i `high` 11 (§4: ok. 45 MiB tekstur na plik VRoid 1024 px, czyli ok. 225 i 500 MiB). Limit liczy pliki, nie MiB: `NullEngine` nie zna rozmiarów tekstur, a pliki obsady mają po 39–47 MiB; po etapie 5 (tło 512 px) trzeba go przeliczyć na MiB. Dawcy liczą się do limitu, ale nie wypadają: jest ich 6, więc na telefonie każdy plik spoza dawców wypada zaraz po wyjściu ostatniej postaci, która go nosi. Postacie w scenie trzymają swoje pliki także ponad limitem.
+- **Limit na telefonie:** `QualityTier.modelFiles`: `low` 5 plików, `medium` i `high` 11 (§4: ok. 45 MiB tekstur na plik VRoid 1024 px, czyli ok. 225 i 500 MiB). Limit liczy pliki, nie MiB: `NullEngine` nie zna rozmiarów tekstur, a pliki obsady mają po 39–47 MiB; przelicza go na MiB ADR-0132 E13. Dawcy liczą się do limitu, ale nie wypadają: jest ich 6, więc na telefonie każdy plik spoza dawców wypada zaraz po wyjściu ostatniej postaci, która go nosi. Postacie w scenie trzymają swoje pliki także ponad limitem.
 - **G-562:** odrzucony promise wypada z `containers` (o ile nie zastąpił go nowszy), więc plik po zerwanym łączu wczytuje się przy następnym pytaniu.
 - **G-580:** `parseModelManifest` odrzuca wpis, którego `lends` nie jest wartością logiczną, tak jak wpis puli ze złą wagą (G-488); `lends: true` przeżywa parsowanie (test w `packages/app/test/model-manifest.test.ts`).
 - **Pomiar:** tekstury plików postaci w pamięci (RGBA8 z mipmapami, z wymiarów w plikach jak `model-textures.test.ts`) po wczytaniu zapisu przy Kurosawie, reszcie w tle i wyjściu Seki ze sceny: 299,0 MiB w 7 plikach przed etapem 4b (do końca sesji), 260,3 MiB w 6 plikach po 30 s (−38,7 MiB). Telefon: tak samo, ale po sekundzie.
 - **Kontrakty bez zmian:** `RenderPort`, zapis, symulacja i złote hashe bez zmian. Testy bez przeglądarki: `packages/engine/test/model-release.test.ts` (zwolnienie po wyjściu, dawcy, limit na telefonie, wygląd po ponownym wczytaniu, ponowienie po błędzie, wczytanie zapisu w trakcie wczytywania pliku i z powrotem) i `model-loader.test.ts` (G-562).
-- **Zostaje:** pula tła z nowych plików (etap 4) i limit w MiB po etapie 5; zawieszony fetch bez limitu czasu (G-561).
+- **Zostaje:** limit w MiB (ADR-0132 E13); zawieszony fetch bez limitu czasu (G-561).

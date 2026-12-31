@@ -1,6 +1,6 @@
 # ADR-0116: Hovercar Tessenu: lewitujący radiowóz z pościgiem
 
-Status: Przyjęty (4.12, decyzja użytkownika: „Przyjmuję całość” z wszystkimi dziewięcioma rekomendacjami). Etapy 1–8d2 są na main (tabela „Etapy zrobione”). Zostało domknięcie pościgu, etapy 6i–6p („Dane do budowy (22.12)”). Potem ADR idzie do archiwum. Dotyczy ADR-0029 (heat, świadkowie, wsparcie), ADR-0058 (wyglądy aut), ADR-0063 (licencja CC-BY-SA), ADR-0082 (obława po W-3), ADR-0089 (żetony ataku), ADR-0091 (tablica przestępstw), ADR-0097 (prowadzenie aut), ADR-0114 i ADR-0115 (kafle), ADR-0133 (syreny w ruchu), ADR-0136 (radiowóz a Seki pieszo), ADR-0139 (Przepisowa ucieczka). Stan kodu: `origin/main` b7e719bf, ścieżki od `packages/`, chyba że podano inaczej.
+Status: Przyjęty (4.12, decyzja użytkownika: „Przyjmuję całość” z wszystkimi dziewięcioma rekomendacjami). Etapy 1–8d2 są na main (tabela „Etapy zrobione”). Zostało domknięcie pościgu: etapy 6i–6p i G-1894 („Dane do budowy (22.12)”, poprawione 31.12). Potem ADR idzie do archiwum. Dotyczy ADR-0029 (heat, świadkowie, wsparcie), ADR-0058 (wyglądy aut), ADR-0063 (licencja CC-BY-SA), ADR-0082 (obława po W-3), ADR-0089 (żetony ataku), ADR-0091 (tablica przestępstw), ADR-0097 (prowadzenie aut), ADR-0114 i ADR-0115 (kafle), ADR-0133 (syreny w ruchu), ADR-0136 (radiowóz a Seki pieszo), ADR-0139 (Przepisowa ucieczka). Stan kodu: `origin/main` b7e719bf, ścieżki od `packages/`, chyba że podano inaczej.
 
 22.12 plik skrócono: plany zastąpione późniejszymi i dzienniki „Wykonanie” są w historii gita (`git show 299ca3cc:docs/adr/0116-hovercar-tessen-radiowoz.md`). Numery sekcji §1–§8, punkty w §3 i §5 oraz nazwy etapów zostały, bo powołują się na nie komentarze w kodzie.
 
@@ -51,6 +51,7 @@ Liczby z `HoverSpec`, kod w `sim/src/world/vehicle/hover.ts`.
 - **Po udaremnieniu przestępstwa** zabezpiecza miejsce 60 s i odjeżdża. Nigdy nie zabiera nagrody.
 - **Załoga** to dwóch strażników. Wsiadają i wysiadają klipami drzwi, spóźnionego auto czeka 30 s.
 - **Syrena** słyszalna do 150 m, tempo 1,4 × prędkość pasa, ruch zjeżdża na bok.
+- **Wrak i porzucone auto** (decyzja użytkownika 27.12, #2132, `world/police-one-way.ts`): radiowóz objeżdża je tylko tam, gdzie nikt nie jeździ z przeciwka, i tylko gdy lewy pas jest wolny aż do powrotu na swój. Na ulicy dwukierunkowej czeka.
 
 ### 5. Pościg
 **Co go uruchamia:**
@@ -147,9 +148,8 @@ Użytkownik 4.12 przyjął wszystkie rekomendacje.
 | 9 | osiągi | radiowóz wolniejszy od auta sportowego. Od 22.12 obowiązuje „Szybciej zawsze” (G-1839): na prostej radiowóz trzyma tempo Seki (etap 6i), więc ucieczka przez samą prędkość odpada |
 
 ## Złoty hash
-- 13.12 użytkownik oddał orkiestratorowi zgodę na zmiany hasha `determinism` i skrótów testów policji w etapach 6b, 6b2, 6c, 7, 8 i `securityAt`. Te etapy są skończone.
-- 22.12 zgoda z góry obejmuje z tego ADR-u tylko **tempo (G-1839)** i **śliską jezdnię (G-1939)**. Każda inna zmiana wraca do użytkownika.
-- Zawsze: po PRZYJĘTE weryfikatora, wartość wpisana ręcznie (`vitest -u`), reguła w commicie.
+- Obowiązuje zgoda ogólna z 23.12 (`docs/decyzje.md`, „Zgody na zmiany zachowania gry”, pkt 1): hash wolno zmienić bez pytania, gdy wynika z zachowania przyjętego przez użytkownika albo z naprawy błędu z rejestru. Obejmuje to wszystkie etapy 6i–6o i G-1894. Nowy pomysł na rozgrywkę wraca do użytkownika.
+- Zawsze: po PRZYJĘTE weryfikatora, wartość wpisana ręcznie (`vitest -u`), przyczyna w commicie.
 
 ## Konsekwencje
 - Kierowca komputerowy na fizyce jest droższy od ruchu po rozkładzie, stąd limit 3 jednostek.
@@ -158,26 +158,26 @@ Użytkownik 4.12 przyjął wszystkie rekomendacje.
 ## Dane do budowy (22.12)
 ### Stan na main
 Pościg działa od zgłoszenia do powrotu na trasę. Brakuje sześciu rzeczy: tempa, mgły, przeczesywania, pościgu z obławy, wzroku nad dachem i śliskiej jezdni. Dowody w kodzie:
-- tempo: `min(granica łuków, prędkość pasa × 1,4)` w `systems/police-call-system.ts:362`, `world/police-siren.ts:13`;
+- tempo: `min(granica łuków, prędkość pasa × 1,4)` w `systems/police-stages.ts:132` i `:170` oraz `systems/police-call-system.ts:39`, mnożnik w `world/police-siren.ts:13`;
 - szukanie: `afterHerCar` kończy się przy `heat.searching` (`world/police-pursuit.ts:126`), więc radiowozy stoją przy `lastKnown`;
 - wzrok: promień tylko do klatki piersiowej, 1,25 m (`systems/police-sight.ts:34`);
 - deszcz: `driveCar` ma parametr `grip` (`world/vehicle/step.ts:121`), którego nikt nie podaje, a `wetness` nie ma czytelnika w `sim`.
 
-Paczka „załoga w środku” (G-1391, G-1893, G-1896, G-1868, G-1294, G-1892, G-1295) jest na gałęzi `fix/g1391-zaloga-radiowozu`, bez PR-a. Daje `world/police-seats.ts` z `crewInside` i podnosi zapis do v70.
+Paczka „załoga w środku” (G-1391) jest w main od 22.12 (#2023): `crewInside` w `world/police-seats.ts`, zapis v70. Podział wezwań policji (H4, #2038) też.
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików (`sim/src`) |
 |---|---|---|---|---|
-| H4 | podział wezwań policji bez zmiany zachowania | L | paczka „załoga w środku” | `systems/police-call-system.ts` (441 linii) → `police-dispatch.ts`, `police-unit-body.ts`, `police-stages.ts` |
-| 6i | tempo (G-1839) i zwalnianie we mgle | M | H4, G-1863 (ADR-0136, etap 4a, zrobione) | nowy `world/police-tempo.ts`, jazda jednostki |
+| G-1894 | zegar szukania i posiłków idzie czasem świata, więc skaner nie skraca pościgu | S | nic | `systems/crime-system.ts` (`tickHeat`, `runReinforcements`) i pozostałe miejsca z wpisu w rejestrze |
+| 6i | tempo (G-1839), zwalnianie we mgle, dojazd blokady w zwolnionym czasie (G-2099) | M | nic | nowy `world/police-tempo.ts`, `systems/police-stages.ts`, `systems/police-call-system.ts`, `world/police-block.ts` (`beforeHer`) |
 | 6j | mgła: bez strzałów z okna | S | 6i | `systems/ai/window-gunner.ts` |
-| 6k | przeczesywanie ulic | M | H4 | nowy `world/police-sweep.ts`, `world/police-pursuit.ts`, jazda jednostki |
-| 6l | obława W-3: pościg, gdy załoga widzi ją w aucie (G-1869) | M | paczka „załoga w środku”, H4 | `systems/tessen-hunt-system.ts`, `world/police-crew.ts`, `core/src/crime/patrol.ts` |
+| 6k | przeczesywanie ulic | M | nic | nowy `world/police-sweep.ts`, `world/police-pursuit.ts`, `systems/police-stages.ts` |
+| 6l | obława W-3: pościg, gdy załoga widzi ją w aucie (G-1869) | M | nic | `systems/tessen-hunt-system.ts`, `world/police-crew.ts`, `core/src/crime/patrol.ts` |
 | 6m | wzrok nad dachem auta (G-1390) | S | nic | `systems/police-sight.ts` |
 | 6n | śliska jezdnia (G-1939) | S | nic | `systems/vehicle-system.ts`, nowy `world/vehicle/wet-road.ts` |
-| 6o | drobne błędy pościgu: G-1805, G-1856, G-1692, G-1803, G-1894 | M | H4, 6i | `world/police-driver.ts`, `world/police-block.ts`, `systems/crime-system.ts` |
+| 6o | drobne błędy pościgu: G-1856, G-1692 i reszta G-1803 (w pościgu bryła nadal może pojawić się w aucie ruchu, na wezwaniu już nie, #2139) | M | 6i | `world/police-driver.ts`, `world/police-block.ts`, `systems/police-unit-body.ts` (to samo miejsce zmienia ADR-0136 etap 9) |
 | 6p | pomiar balansu (G-1395) i strojenie stałych | M | 6i–6o | nowy `test/audit/police-escape.audit.ts`, stałe |
 
-6m i 6n mogą iść od razu. ADR-0139 czeka na 6i i 6k.
+Od razu mogą iść G-1894, 6i, 6k, 6l, 6m i 6n. ADR-0139 czeka na G-1894, 6i i 6k, dlatego G-1894 idzie osobno, przed resztą 6o.
 ### Wartości
 | Co | Wartość | Źródło |
 |---|---|---|
@@ -198,14 +198,14 @@ Paczka „załoga w środku” (G-1391, G-1893, G-1896, G-1868, G-1294, G-1892, 
 Dawny cel „poziom 1 zgubiony autem w 60 s na prostej” jest skreślony, bo przeczy decyzji o tempie.
 ### Test przyjęcia
 Ziarna 3, 5 i 9, mediana, jeśli nie napisano inaczej. Każdy próg z obu stron.
-- **H4:** wszystkie `police-*`, `tessen-hunt-*` i oba hashe bez zmian.
-- **6i:** al. Solidarności (na mapie ok. 1050 m od końca do końca), ruch wyłączony, bezchmurnie, Seki 20 i 30 m/s: odstęp na końcu najwyżej o 5 m większy niż po 10 s. Dziś pada, bo najszybszy pas daje 18,9 m/s. Ulica z pasem 8 m/s, Seki 12,8 m/s: tak samo (dziś 11,2 m/s). Al. Tysiąclecia z przeglądu jest za krótka: ok. 670 m, czyli 22 s przy 30 m/s. Z ruchem: zderzeń radiowozu na przejazd Grafą nie więcej niż przed zmianą (dziś do 2, G-1803). We mgle 1,0 radiowóz jedzie 0,6 tempa.
+- **G-1894:** czas szukania i przyjazd posiłków przy skanerze trwają w czasie świata tyle, co bez niego.
+- **6i:** al. Solidarności (na mapie ok. 1050 m od końca do końca), ruch wyłączony, bezchmurnie, Seki 20 i 30 m/s: odstęp na końcu najwyżej o 5 m większy niż po 10 s. Dziś pada, bo najszybszy pas daje 18,9 m/s. Ulica z pasem 8 m/s, Seki 12,8 m/s: tak samo (dziś 11,2 m/s). Al. Tysiąclecia z przeglądu jest za krótka: ok. 670 m, czyli 22 s przy 30 m/s. Z ruchem: zderzeń radiowozu na przejazd Grafą nie więcej niż przed zmianą; punkt odniesienia zmierzyć od nowa, bo od 27.12 radiowóz jeździ inaczej (#2125, #2132, #2139 i późniejsze). We mgle 1,0 radiowóz jedzie 0,6 tempa. Blokada przy skali czasu 0,6 i 0,3: wybrana jednostka dojeżdża przed Seki (G-2099).
 - **6j:** ta sama scena co `police-window`: przy mgle 0,45 strzela, przy 0,55 zero strzałów.
 - **6k:** dwie jednostki z załogą w środku, 15 s po zgubieniu: co najmniej 40 m od siebie i obie w kręgu 150 m. Dziś obie stoją przy `lastKnown`. Zapis w trakcie i wczytanie: ten sam przebieg przez 360 kroków.
 - **6l:** obława, Seki mija radiowóz autem w 25 m: heat 1 po 0,5 s, załoga zostaje w środku. Przejazd widoczny przez 0,4 s: nic. Druga jednostka, która jej nie widzi, szuka pieszo. Dziś załoga wysiada.
 - **6m:** 20 m od radiowozu, za rzędem sedanów: stojąc jest zgłoszenie, w kucnięciu nie ma, za vanem nie ma w obu pozycjach. Dziś pierwszy przypadek pada.
 - **6n:** hamowanie ze 100 km/h przy `wetness` 1 dłuższe o 10–22%; zmiana pasa przy 60 km/h z pełnym asystentem bez obrotu; w P-1 i radiowozem bez różnicy.
-- **6o:** po jednym teście na błąd: odstęp za autem liczony z jego długości, przejazd przez blokadę nie rani załogi, dwa radiowozy na skrzyżowaniu ruszają w 5 s, czas szukania przy skanerze jak bez niego.
+- **6o:** po jednym teście na błąd: przejazd przez blokadę nie rani załogi, dwa radiowozy na skrzyżowaniu ruszają w 5 s, w pościgu bryła nie pojawia się w aucie ruchu.
 - **6p:** trzy trasy (al. Solidarności, Grafa, Kapucyńska), poziomy 1–3. Prosta bez skrętu: 0 zgubień. Dwa skręty z przerwanym wzrokiem: szukanie zaczyna się w 15 s. Czasy zgubienia w celach z tabeli.
 ### Przypadki brzegowe
 - **Zwolniony czas:** radiowóz z fizyką zwalnia ze światem od 25.12 (G-1863, ADR-0136 etap 4a), skręt PIT też. Szybszy pościg bez tego byłby jeszcze mocniejszy, stąd kolejność.
@@ -217,11 +217,10 @@ Ziarna 3, 5 i 9, mediana, jeśli nie napisano inaczej. Każdy próg z obu stron.
 - **Mgła w scenach testów:** ziarno 3 o 10:00 ma mgłę 1,0 i suchą jezdnię (obliczone z `weatherAt`). W tej scenie stoją `police-pit*`, `police-chase` i `determinism-cars`, więc 6i i 6j zmienią ich warunki. Autor podaje pogodę w teście wprost.
 - **Pad i dotyk:** 6n nie zmienia wejść. Asystent `off` na mokrym sprawdzić na dotyku.
 ### Zapis i złoty hash
-- Zapis: bez zmiany schematu w 6i–6p. Paczka „załoga w środku” podnosi wersję do 70. To zmienia hash `determinism` przez sam numer wersji, a zgody z 22.12 na to nie ma (dotyczy wersji zapisu Golema, ADR-0135).
+- Zapis: bez zmiany schematu w 6i–6p i w G-1894.
 - `determinism` (podłoga bez aut): bez zmian w 6i–6p.
-- `determinism-cars` (Grafa, ziarno 3, 10:00): 6i może go zmienić, zgoda jest na tempo i na zwalnianie we mgle w tym samym PR-ze (22.12). 6n go nie zmieni, bo `wetness` wynosi tam 0. Zmiana od 6o wymaga pytania.
+- `determinism-cars` (Grafa, ziarno 3, 10:00): 6i może go zmienić, tempo i zwalnianie we mgle idą w jednym PR-ze (decyzja 22.12). 6n go nie zmieni, bo `wetness` wynosi tam 0. Zmiana od pozostałych etapów mieści się w zgodzie ogólnej z sekcji „Złoty hash”.
 ### Czego nie wiadomo
 - Czy 36 m/s nie podnosi liczby zderzeń i kosztu czytania przeszkód (rośnie z kwadratem prędkości). Rozstrzyga pomiar w 6i.
 - Czy przeczesywanie znajduje Seki za często. Rozstrzyga 6p.
-- Czy zgoda na hash tempa obejmuje zwalnianie we mgle w tym samym PR-ze. Rozstrzyga użytkownik.
 - Jak pościg wygląda i działa na telefonie: ocenia użytkownik w grze po 6p. Kurz i bryzgi spod gondoli idą do backlogu przy zamykaniu ADR-u.

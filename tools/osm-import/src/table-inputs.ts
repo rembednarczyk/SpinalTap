@@ -39,6 +39,8 @@ export const PROPS_TABLES = tileFiles("props");
 export const TRAFFIC_TABLES = [...tileFiles("traffic"), `${MAP_TILES}/traffic-routes.json`];
 /** The building sites' table (ADR-0087), written with the furniture's. */
 export const SITES_TABLE = `${LUBLIN}/construction.generated.ts`;
+/** The delivery vans' lines the traffic's net is made with (G-2224), written with it. */
+export const VANS_TABLE = `${LUBLIN}/van-lines.generated.ts`;
 
 export const TABLES = {
   build: {
@@ -51,7 +53,7 @@ export const TABLES = {
   props: {
     command: "pnpm osm:props",
     // The index too, but it reads the index for the tiles' chunks first: an input as well.
-    outputs: [...PROPS_TABLES, ...TRAFFIC_TABLES, SITES_TABLE],
+    outputs: [...PROPS_TABLES, ...TRAFFIC_TABLES, SITES_TABLE, VANS_TABLE],
     entries: [
       "tools/osm-import/src/props.ts",
       "tools/osm-import/src/decal-walls.ts",

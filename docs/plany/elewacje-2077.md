@@ -136,7 +136,7 @@ Styk ścianami nie wystarcza jako miara: gracz widzi na deptaku kilka domów nar
 
 ## 4. Budżet
 
-**Dziś:** komórka kliniki `2:-1` ma 38 budynków, 159 424 wierzchołki i 123 596 trójkątów (low 15 508). Test miasta: 2 467 170 z 2 500 000 wierzchołków (zapas 32 830, `packages/engine/test/map-city.test.ts:251`). Telefon: ostatni pomiar 1,429 mln z 1,47 mln trójkątów (zapas ok. 41 tys.).
+**Dziś** (stan sprzed 30.12; od tego dnia limit miasta to 3 mln, ADR-0079): komórka kliniki `2:-1` ma 38 budynków, 159 424 wierzchołki i 123 596 trójkątów (low 15 508). Test miasta: 2 467 170 z 2 500 000 wierzchołków (zapas 32 830, `packages/engine/test/map-city.test.ts:251`). Telefon: ostatni pomiar 1,429 mln z 1,47 mln trójkątów (zapas ok. 41 tys.).
 
 **Pomiar prototypu** (bryłowe opaski na 1. piętrze, własne projekty pełne tylko od strony Krakowskiego):
 | Zakres | Trójkąty high | Wierzchołki high | Trójkąty low |
@@ -160,7 +160,7 @@ Wiersze poza dwoma pierwszymi są bez parteru i z przydziałem pierwotnym; parte
 
 **Test miasta nie zobaczy tej pracy sam z siebie:** buduje miasto z dzisiejszym wyglądem, więc przy wyłączonej części pokaże stare liczby. Każdy etap liczy sumę także z włączonymi elewacjami.
 
-**Wąskie gardło.** Etap 1 leży poza siatkami bliskimi testu miasta, więc obciąża go tylko dalekim planem. Etapy przy Placu Litewskim i Niecałej potrzebują 77,6 tys. wierzchołków, z parterem ok. 95 tys., a zapas to 32,8 tys. Zalecenie: przed nimi odchudzić siatkę gruntu (1 943 082 wierzchołki) o co najmniej 100 tys. osobnym zleceniem. Limitu nie podnosimy bez decyzji użytkownika (ADR-0079).
+**Wąskie gardło.** Etap 1 leży poza siatkami bliskimi testu miasta, więc obciąża go tylko dalekim planem. Etapy przy Placu Litewskim i Niecałej potrzebują 77,6 tys. wierzchołków, z parterem ok. 95 tys., a limit miasta to 3 mln (użytkownik 30.12, ADR-0079) i z najcięższego miejsca z elewacjami zostaje 310 646. Odchudzenie siatki gruntu (1 943 082 wierzchołki) o co najmniej 100 tys. nie blokuje więc tych etapów, ale zostaje w planie (P3-grunt).
 
 **Low i telefon tracą:** opaski z brył, parapety, naczółki, pilastry, wsporniki, lamele (zastępuje je panel), portale, światło w żebrach sieci. Zostają sylwetka, wykusz, płyty balkonów i cały malunek.
 
@@ -191,10 +191,10 @@ Każdy etap to osobny PR, niezależna ocena obrazu i kodu, wyłączony do czasu 
 | **P3a-2** | dach i fabuła: grzebień, szczyt, własne projekty, low, daleki plan | M | P3a-1 |
 | **P3a-3** | malunek i mrok: bit w shaderze, sieć, sadza, zacieki, migawka | M | P3a-2 i scalone P1 |
 | **P3b** | narzędzie przydziału, reszta wschodniego Krakowskiego, nadbudowy 2077 (`vertical-plan.ts`) w stylu rodzin **jako pierwszy krok, od 9 domów etapu 1** (największa zmiana sylwetki w pomiarze: 16% pikseli z 20 m), zaplecza | M | P3a-3 przyjęte |
-| **P3c** | Stare Miasto: Sieć, Ganek, skromny Wielki porządek i Fala, SAKE i DENKI | M | P3b |
+| **P3c** | Stare Miasto: Sieć, Ganek, skromny Wielki porządek i Fala, SAKE i DENKI | M | P3b i Brama Krakowska (ADR-0143, P3c-brama) |
 | **P3d** | targ i Podzamcze: kamienice, Dom, Hala, Płyta | M | P3b |
-| **P3-grunt** | odchudzenie siatki gruntu o co najmniej 100 tys. wierzchołków, bez zmiany obrazu | M | przed P3e |
-| **P3e** | zachodnie Krakowskie, Plac Litewski, Niecała, Chopina | M | P3-grunt |
+| **P3-grunt** | odchudzenie siatki gruntu o co najmniej 100 tys. wierzchołków, bez zmiany obrazu | M | nic; nie blokuje innych etapów |
+| **P3e** | zachodnie Krakowskie, Plac Litewski, Niecała, Chopina | M | P3b |
 | **P3f** | Czechówka, Podwale, doki | S | P3d |
 
 **P3a, lista budynków** (tylko ściany od Krakowskiego dostają pełny detal; trójkąty bez parteru). Pierwotny przydział powtarzał na północnej pierzei układ Wielki porządek, Kapsuła, Grzebień dwa razy z rzędu, dlatego trzy domy zmieniły rodzinę:

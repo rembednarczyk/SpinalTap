@@ -25,7 +25,7 @@ describe("the terrain by chunk (ADR-0115)", () => {
   it("gives each chunk alone the whole map's grid, laying its own grid alone", () => {
     for (const id of IDS) {
       const terrain = fresh();
-      expect(terrain.terrainOf(id), id).toEqual(WHOLE.terrain.get(id));
+      expect(terrain.terrainOf(id), id).toEqual(WHOLE.stitched.get(id));
       // The decks' and the seams' points come with the chunk (B3c6d1e): no neighbour's grid is laid for them.
       expect(terrain.laidSoFar(), id).toEqual([id]);
     }
@@ -36,7 +36,7 @@ describe("the terrain by chunk (ADR-0115)", () => {
     expect(new Set(interleaved).size).toBe(IDS.length);
     for (const order of [IDS, [...IDS].reverse(), interleaved]) {
       const terrain = fresh();
-      for (const id of order) expect(terrain.terrainOf(id), id).toEqual(WHOLE.terrain.get(id));
+      for (const id of order) expect(terrain.terrainOf(id), id).toEqual(WHOLE.stitched.get(id));
     }
   });
 

@@ -30,7 +30,7 @@ Czym się różnimy:
    - trzy tematy, każdy raz w rozmowie: towar, plotka z okolicy (Lublin 2077, Hebi, Tessen, Kagami, Neon Koi, bez treści aktów) i pytanie o samego sprzedawcę;
    - pożegnanie głosu;
    - przy wrogiej ulicy (`civilians_tier == "hostile"`) jedno zdanie i koniec.
-5. **Rysowanie (LOD).** Sprzedawca ma składnik `standIn`, czyli widok figury tłumu z tym samym `look`. `RenderSync` wysyła pełny widok NPC tylko wtedy, gdy gracz stoi na tym samym piętrze (|dy| < 2 m) w promieniu 6 m. Wraca do figury po przekroczeniu 8 m albo 2,5 m w pionie. Zmianę obrazu robi `despawn(id, "unloaded")` i ponowny `spawn`, bez animacji upadku. Symulacja tego nie czyta, więc złoty hash się nie zmienia.
+5. **Rysowanie (LOD).** Sprzedawca ma składnik `standIn`, czyli widok figury tłumu z tym samym `look`. `RenderSync` wysyła pełny widok NPC tylko wtedy, gdy gracz stoi na tym samym piętrze (|dy| < 2 m) w promieniu 6 m. Wraca do figury po przekroczeniu 8 m albo 2,5 m w pionie. To stan przejściowy: etapy T1–T7 z ADR-0132 zastąpią figury osobami z generatora (użytkownik 22.12). Zmianę obrazu robi `despawn(id, "unloaded")` i ponowny `spawn`, bez animacji upadku. Symulacja tego nie czyta, więc złoty hash się nie zmienia.
 
 ## Spis scenariuszy
 | Scenariusz (węzeł) | Głosy | Sklepy (głos) |
@@ -98,9 +98,8 @@ Pomiar z 23.11, Playwright i SwiftShader, `seed=3`, kamera TPP. Trzy ujęcia: ga
 | 2b | godziny pracy: pole `hours` obok `when` (`Presence`), wózek nocny złożony w dzień | M | 2a | `sim/src/world/presence.ts`, `presence-sync.ts`, `actor-spawner.ts`, `stream-keys.ts`, `dormant-restore.ts`, `engine/src/renderer/alchemia/deptak-night-geometry.ts` |
 | 2c | wnęka okna w modelu kiosku i sprzedawcy 10–12 | M | 2a | `engine/src/renderer/mapcity/prop-civic.ts:72`, `sellers.ts`, `sellers.ink` |
 | 2d | handel: kwiaciarnia i naprawa telefonów | M | 2a, 2c | `core/src/shop/shops.ts`, `core/src/items`, `sellers.ink`, `m0.ink` (Ume), `m4-targ.ink` (Hana), `i18n` |
-| 2e | wygląd według branży: osobna pula `vendor` z fartuchem | S | nic | `packages/app/public/models/manifest.json`, rola tła w deskryptorze widoku (`core/src/ports`, zgoda Architekta) |
 
-Kwestie przy podejściu przeszły do ADR-0060 (etap Z1).
+Kwestie przy podejściu przeszły do ADR-0060 (etap Z1). Wygląd według branży (dawny etap 2e) przejął ADR-0132, etap T5: strój branży, a z daleka ta sama osoba w lżejszej wersji. Warunek przyjęcia dla T5: kucharze i bariści mają fartuch, a żaden sprzedawca nie zmienia wyglądu między wczytaniami. Etapy 2a i 2b budują na dzisiejszym `standIn` i nie czekają na T1.
 
 ### Wartości
 | Wartość | Liczba | Źródło |
@@ -122,7 +121,6 @@ Kwestie przy podejściu przeszły do ADR-0060 (etap Z1).
 - **2b:** test sesji co godzinę gry przez dobę: w godzinach pracy każde stanowisko ma rozmowę, poza nimi 0. Drugi przypadek: gracz stoi 3 m od straganu o 19:00, sprzedawca zostaje, dopóki gracz nie odejdzie. Ziarna 3 i 7.
 - **2c:** promień z oczu gracza 2 m przed oknem trafia w sprzedawcę, zanim trafi w ścianę kiosku; kolizja kiosku (`furniture.ts:179`) bez zmian.
 - **2d:** zakup bukietu, wręczenie Umie, reputacja +2, druga próba tego samego dnia bez zmiany.
-- **2e:** kucharze i bariści mają fartuch, a żaden sprzedawca nie zmienia wyglądu między wczytaniami.
 - **Koszt w każdym etapie:** `alchemia-tpp` do 380 wywołań i 146 siatek oraz `models` do 651 i 222 (`tools/perf-budgets.json`), a limit 320 zapytań na krok w `level-chase-cost.test.ts` bez zmian. Deptak nie ma własnego budżetu, jest tylko ujęciem w `tools/shots/plaza-spots.json`, więc 2a mierzy go przed i po.
 
 ### Przypadki brzegowe
@@ -132,16 +130,16 @@ Kwestie przy podejściu przeszły do ADR-0060 (etap Z1).
 - Wrogość mieszkańców: jedno zdanie i koniec, jak w etapie 1. Pad i dotyk bez zmian, bo to ta sama interakcja.
 
 ### Zapis i złoty hash
-`SAVE_SCHEMA_VERSION` zostaje 69: flagi `met_seller_*` i ekwipunek już się zapisują, a obecność wynika z zegara. Złoty hash nie powinien się ruszyć (test liczy małą planszę bez Lublina) i nie ma zgody na jego zmianę.
+Bez nowej wersji zapisu (na main jest 70): flagi `met_seller_*` i ekwipunek już się zapisują, a obecność wynika z zegara. Złoty hash nie powinien się ruszyć (test liczy małą planszę bez Lublina). Gdyby się ruszył od przyjętego zachowania, obowiązuje zgoda ogólna z 23.12 (`docs/decyzje.md`): ręcznie, po PRZYJĘTE weryfikatora, z opisem w commicie.
 
 ### Czego nie wiadomo
-- Czy klienci (`DEPTAK_CROWD`, `DEPTAK_NIGHT_CROWD`, `PLAZA_CROWD`) mają znikać razem ze sprzedawcą. Są wypieczeni w siatkę i nie mają godzin. Rozstrzyga autor 2b po pomiarze; propozycja: najpierw tylko klienci wózka.
+- Czy klienci (`DEPTAK_CROWD`, `DEPTAK_NIGHT_CROWD`, `PLAZA_CROWD`) mają znikać razem ze sprzedawcą. Są wypieczeni w siatkę i nie mają godzin, do czasu osób z generatora (ADR-0132, T5). Rozstrzyga autor 2b po pomiarze; propozycja: najpierw tylko klienci wózka.
 - Czy wnęka zmieni wygląd kiosków w innych miejscach mapy na gorsze. Rozstrzyga zrzut z galerii rekwizytów w 2c.
 - Jak brzmi rozmowa przy wręczeniu bukietu Umie i Hanie. Tekst zatwierdza użytkownik w PR-ze 2d.
 
 ## Konsekwencje
 - Gracz może zagadać do każdego otwartego sklepu i lady. Teksty są w katalogach ink obu języków, a symulacja trzyma tylko klucze (ADR-0056).
-- Ryzyko widocznej zmiany obrazu w odległości 6 m: figura tłumu i model VRM mają ten sam `look`, ale różne generatory wyglądu, więc kolory i sylwetka się różnią. Przy przejściu wzdłuż galerii sprzedawca „wskakuje” w pełną postać. Etap 2e (wygląd według branży) może zbliżyć oba obrazy.
+- Ryzyko widocznej zmiany obrazu w odległości 6 m: figura tłumu i model VRM mają ten sam `look`, ale różne generatory wyglądu, więc kolory i sylwetka się różnią. Przy przejściu wzdłuż galerii sprzedawca „wskakuje” w pełną postać. Zbliży je dopiero ADR-0132 (T5).
 - Sprzedawcy nie uciekają przed strzelaniną i nie dostają obrażeń, tak jak figury, które zastępują.
 - W 40 kartach sklepów (`docs/pomieszczenia/alchemia-shop-*.md`) zmienia się generowany inwentarz (bez figury, mezo o 1 mniej). Inne części kart zostają.
 

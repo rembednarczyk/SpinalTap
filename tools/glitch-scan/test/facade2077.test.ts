@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CLINIC_SIGN, isClinicSign } from "../../../packages/engine/src/renderer/clinic-sign";
 import { facade2077Boxes } from "../../../packages/engine/src/renderer/mapcity/facade2077/boxes";
 import { clinicCell } from "../../../packages/engine/test/facade2077-fixture";
 import { readFileSync } from "node:fs";
@@ -19,10 +20,13 @@ import { mapSignPlates, neonPlate } from "./sign-cornice";
  */
 
 const near = (x: number, z: number): boolean => x > 230 && x < 400 && z > -140 && z < -40;
+/** A thing of the game where it hangs by these fronts: KLINIKA is moved past the portal (`prop-views.ts`). */
+const hung = (p: (typeof GAME_PROPS)[number]): (typeof GAME_PROPS)[number] =>
+  p.view.kind === "neon" && isClinicSign(p.view) ? { ...p, center: { ...p.center, x: p.center.x + CLINIC_SIGN.along, z: p.center.z - CLINIC_SIGN.out } } : p;
 const pieces = (): Piece[] => {
   const { frames } = clinicCell();
   const items = Object.values(WORLD_STREET_PROPS).flat().filter((i) => near(i.x, i.z));
-  return [...GAME_PROPS.flatMap((p) => neonPlate(p) ?? []), ...mapSignPlates(frames, (i) => `building ${i}`, () => 0)].map(platePiece).filter((p) => near(p.mid[0], p.mid[2])).concat(wallFurniturePieces(items, scanProps()));
+  return [...GAME_PROPS.flatMap((p) => neonPlate(hung(p)) ?? []), ...mapSignPlates(frames, (i) => `building ${i}`, () => 0)].map(platePiece).filter((p) => near(p.mid[0], p.mid[2])).concat(wallFurniturePieces(items, scanProps()));
 };
 /** The rooms' detail of the street there (ADR-0098: Ume's broom and bucket, the bar of Neon Koi), as its models stand. */
 const roomDetail = (): Piece[] => {
@@ -39,8 +43,8 @@ const solids = () => clinicCell().fronts.flatMap(({ d, f }) => facade2077Boxes(f
 describe("what hangs on the walls of the fronts of 2077 (ADR-0143, P3a)", () => {
   it("is cut by none of their pieces", { timeout: 20_000 }, () => {
     const all = pieces();
-    // The house numbers and the shops' boards are in the sample.
-    for (const what of ["house-plate", "kind"]) expect(all.some((p) => p.what.includes(what)), what).toBe(true);
+    // The house numbers, the shops' boards and the clinic's sign are in the sample.
+    for (const what of ["house-plate", "kind", "KLINIKA"]) expect(all.some((p) => p.what.includes(what)), what).toBe(true);
     expect(piecesInSolids(all, solids(), clinicCell().frames.map((f) => f.b.ring))).toEqual([]);
   });
 

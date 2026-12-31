@@ -26,7 +26,7 @@ Budujesz dokładnie jeden etap funkcji opisany w briefie orkiestratora i w ADR-z
    - progi w obie strony (20.12, lekcja G-1517 po czterech NIE PRZYJĘTE jednej nocy): każdy próg, okno, limit i `min`/`max` zmiany ma test tuż poniżej i tuż powyżej oraz w pliku mutacji dwie mutacje, w dół i w górę (np. ×0,5 i ×3), obie mają paść; przypadek, w którym inna wielkość jest zerem (np. ruch równoległy), niczego nie pilnuje;
    - sondy brzegowe: inne ziarno, inne miejsce, zmiana języka, brak danych;
    - regresje: testy dotkniętych pakietów, skan glitchy, złote hashe;
-   - bramki: `pnpm gates --bg --out <scratchpad>/<zadanie>-gates`, potem `pnpm gates --wait <scratchpad>/<zadanie>-gates` (typecheck, lint, depcheck, code-health, test:related, testy pakietów, hashes:check, build; `tools/gates/README.md`); katalog podajesz w raporcie;
+   - bramki: `pnpm gates --bg --out <scratchpad>/<zadanie>-gates`, potem `pnpm gates --wait <scratchpad>/<zadanie>-gates` (typecheck, lint i testy samej zmiany; depcheck, code-health, testy powiązane, hashe i build liczy CI na PR-ze; `docs/agenci-kroki/bramki.md`); katalog podajesz w raporcie;
    - e2e (`pnpm e2e --bg --out <scratchpad>/<zadanie>-e2e e2e/<spec>.spec.ts`, potem `pnpm czekaj <scratchpad>/<zadanie>-e2e/e2e.json`; `docs/agenci-kroki/czekaj.md`; load w tabeli) tylko wtedy, gdy zmieniasz renderer, wygląd albo spec. Pełny zestaw puszcza CI.
    - czekanie, wynik poleceń i duże pliki według rdzenia (`docs/agenci-zasady.md`, „Czekanie i wyniki poleceń”).
 5. **Commity.** Małe, w Conventional Commits, każdy z trailerem z briefu. Treść mówi, co i dlaczego, z liczbami przed i po. Zmianę złotego hasha, migawki albo budżetu uzasadnij.

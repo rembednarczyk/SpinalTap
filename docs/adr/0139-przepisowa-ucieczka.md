@@ -1,6 +1,6 @@
 # ADR-0139: Przepisowa ucieczka
 
-Status: Przyjęty, w kolejce (22.12, kolejność z przeglądu ADR-ów, sekcja 6, przyjęta przez użytkownika, `docs/decyzje.md`). Budowa dopiero po przeczesywaniu ulic i tempie pościgu z ADR-0116 oraz po podziale H4. Niczego jeszcze nie ma w kodzie. Właściciel: Simulation / ECS (`packages/sim`), reguły w `packages/core/src/crime`. Dotyczy ADR-0116 (pościg), ADR-0133 (prędkości pasów), ADR-0029 (poszukiwanie). Stan kodu: `origin/main` b7e719bf, ścieżki od `packages/`. Kod czytany, nic nie uruchamiano.
+Status: Przyjęty, w kolejce (22.12, kolejność z przeglądu ADR-ów, sekcja 6, przyjęta przez użytkownika, `docs/decyzje.md`). Budowa dopiero po trzech rzeczach z ADR-0116: przeczesywaniu ulic (6k), tempie pościgu (6i) i naprawie zegara szukania (G-1894). Podział H4 i G-1863 są już w main. Niczego z tego ADR-u nie ma jeszcze w kodzie. Właściciel: Simulation / ECS (`packages/sim`), reguły w `packages/core/src/crime`. Dotyczy ADR-0116 (pościg), ADR-0133 (prędkości pasów), ADR-0029 (poszukiwanie). Stan kodu: `origin/main` b7e719bf, ścieżki od `packages/`. Kod czytany, nic nie uruchamiano.
 
 ## Kontekst
 - Użytkownik wybrał „Szybciej zawsze” (22.12): radiowóz trzyma tempo Seki, więc na prostej już się nie ucieknie. Potrzebna jest druga droga.
@@ -27,7 +27,7 @@ Gotowe: wykrywanie wykroczeń, prędkości pasów, wzrok załóg, krąg szukania
 ### Etapy
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Pliki |
 |---|---|---|---|---|
-| E1 | Czysta reguła „jedzie przepisowo” i rozpoznanie przez załogi, bez interfejsu | M | 0116: przeczesywanie i tempo, G-1863, H4 | `core/src/crime/blend.ts` (nowy), `sim/src/world/reckless.ts`, `systems/police-patrol-system.ts`, `systems/police-sight.ts`, `world/context.ts` |
+| E1 | Czysta reguła „jedzie przepisowo” i rozpoznanie przez załogi, bez interfejsu | M | ADR-0116: 6i, 6k i G-1894 | `core/src/crime/blend.ts` (nowy), `sim/src/world/reckless.ts`, `systems/police-patrol-system.ts`, `systems/police-sight.ts`, `world/context.ts` |
 | E2 | Znak przy prędkościomierzu: wtopiona albo wykroczenie, limit pasa, teksty pl i en, samouczek, `changelog.d` | S | E1 | `app/src/presenters/vehicle-hud.ts`, `ui/src/hud/vehicle-dash.tsx`, `ui/src/i18n/{pl,en}` |
 | E3 | Zmiana auta poza wzrokiem policji: 8 m i 4 s | S | E1, ocena użytkownika | `core/src/crime/blend.ts`, `sim/src/systems/vehicle-system.ts` |
 | E4 | Przejazd na czerwonym jako wykroczenie; robi go PR ADR-0133 P3d, tu tylko sprawdzenie testem | bez osobnego PR-a | ADR-0133 P3d, E1 | `sim/src/world/reckless.ts` |
@@ -65,13 +65,13 @@ Co z tego wychodzi (obliczone):
 ### Przypadki brzegowe
 - **Spadek poziomu** ustawia nowy zegar szukania. Czas bez kontaktu liczyć osobno, nie z `searchLeft`, bo reguła wyłączałaby się na 3 s przy każdym spadku.
 - **Wczytanie zapisu:** czas bez kontaktu i miernik rozpoznania zaczynają od zera, jak dziś cała uwaga patroli. Najwyżej 3 s ostrożniej dla gracza.
-- **Zwolniony czas:** miernik idzie czasem świata, jak w patrolu. Zegar szukania biegnie dziś czasem kroku (`crime-system.ts`, `tickHeat`), co zgłosił audyt z 22.12; najpierw ta poprawka.
+- **Zwolniony czas:** miernik idzie czasem świata, jak w patrolu. Zegar szukania biegnie dziś czasem kroku (`crime-system.ts`, `tickHeat`). Najpierw ta poprawka: G-1894, osobny wiersz etapów w ADR-0116.
 - **Wysiadanie w trakcie szukania:** pieszo działa dzisiejszy wzrok od razu z 40 m. Kucnięcie skraca go o połowę.
 - **Dron na poziomie 3** widzi z 50 m bez względu na jazdę (`world/scout-drones.ts:10`, `:23`). Na poziomie 3 najpierw trzeba zejść mu z oczu.
 - **Pad i dotyk:** jazda z limitem wymaga dozowania gazu. Sprawdzić, czy na ekranie dotykowym da się utrzymać 50 km/h; jeśli nie, E2 dodaje ogranicznik prędkości.
 
 ### Zapis i złoty hash
-Schemat zapisu bez zmian: oba liczniki są w sesji obok `session.watch` (`world/context.ts:230`). Złoty hash `determinism.test.ts` liczy się na małej podłodze poza miastem, bez aut i patroli, więc nie powinien się zmienić (z odczytu kodu). Zgody na jego zmianę nie ma; gdyby się ruszył, pytanie wraca do użytkownika.
+Schemat zapisu bez zmian: oba liczniki są w sesji obok `session.watch` (`world/context.ts:230`). Złoty hash `determinism.test.ts` liczy się na małej podłodze poza miastem, bez aut i patroli, więc nie powinien się zmienić (z odczytu kodu). Gdyby się ruszył, obowiązuje zgoda ogólna z 23.12 (`docs/decyzje.md`), bo regułę przyjął użytkownik: zmiana ręczna, po PRZYJĘTE weryfikatora, z przyczyną w commicie.
 
 ### Czego nie wiadomo
 - Czy 20 m i 3 s dają napięcie, czy tylko nudę. Pomiar po przeczesywaniu, potem ocena użytkownika w grze.

@@ -73,6 +73,9 @@ const noTests = (note: string): Outcome => ({ ...outcomeOf(null, undefined, note
  * One mutation in the clean copy: the file changed there, the tests run (its own, or the ones
  * related to the file in the commit's copy). The run ends at the first failed test, which already
  * says `pada`; when that one only ran out of time, all the tests run, as an assertion may follow it.
+ * They all run as well when the first run was cut without a failure: two tests failing at once ask
+ * Vitest to stop twice, the second time by force, and the workers die with their failures unsent,
+ * so the report has tests without a result and `success: true` (G-2221).
  */
 const runMutation = async (ports: Ports, copy: Copy, tag: string, m: Mutation): Promise<{ outcome: Outcome; tests: readonly string[] }> => {
   const path = join(copy.dir, m.file);
@@ -88,7 +91,7 @@ const runMutation = async (ports: Ports, copy: Copy, tag: string, m: Mutation): 
   if (tests.length === 0) return { outcome: noTests(`brak testów powiązanych z ${m.file} (podaj "testy")`), tests };
   writeFileSync(path, made.source);
   const first = await ports.runTests(copy, tests, tag, true);
-  return { outcome: first.result === "limit" ? await ports.runTests(copy, tests, tag) : first, tests };
+  return { outcome: first.result === "limit" || (first.result !== "pada" && first.unfinished > 0) ? await ports.runTests(copy, tests, tag) : first, tests };
 };
 
 export interface MutateOptions {

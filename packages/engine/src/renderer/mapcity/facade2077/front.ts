@@ -1,4 +1,5 @@
 import { WALL_DETAIL } from "../../../npr/detail-layers";
+import { INSERT_MARK, WORN_MARK } from "../../../npr/worn-mark";
 import type { MeshSink, Rgba } from "../../mesh-sink";
 import { type FacadeFrame, type Wall, frameWallMeta, trimMeta, wallMeta } from "../facade-frame";
 import { type Uv, face } from "../sink-ops";
@@ -35,6 +36,8 @@ export interface BoxOptions {
   readonly faces?: string;
   /** How far the front's ends reach past the wall's, round a corner to the next wall's (`mitre` in `trim.ts`). */
   readonly ends?: readonly [number, number];
+  /** Another surface than the smooth one. */
+  readonly meta?: Uv;
 }
 
 /** How much of its colour an underside keeps: its own shade, for the day burns the stucco white and the night has no lamp to draw a slab's step with. */
@@ -50,6 +53,12 @@ export class Front {
   private readonly dz: number;
   /** The surface of all that is built: smooth, stucco and metal told apart by their colour. Corrugated iron on a narrow piece read as old boards. */
   private readonly smooth: Uv;
+  /** Gilding: its own colour on whatever house, no stucco on it (`INSERT_MARK.gilt`). */
+  readonly gilded: Uv;
+  /** The same with so much of its light by night. */
+  readonly dusky: (k: number) => Uv;
+  /** Stucco no rain has run down: what is round or small, which its streaks tore to shreds (`INSERT_MARK.clean`). */
+  readonly clean: Uv;
   /** The grooves of sheet metal, for the big plates (`face`'s `paint`). */
   readonly grooved: Uv;
   /** The wall's own, for a stretch of it drawn again. */
@@ -64,6 +73,9 @@ export class Front {
     this.dx = (w.b.x - w.a.x) / w.length;
     this.dz = (w.b.z - w.a.z) / w.length;
     this.smooth = trimMeta(f.style.seed);
+    this.gilded = [this.smooth[0], this.smooth[1] + WORN_MARK * INSERT_MARK.gilt];
+    this.dusky = (k) => [(1 - k) / 10, this.gilded[1]];
+    this.clean = [this.smooth[0], this.smooth[1] + WORN_MARK * INSERT_MARK.clean];
     this.grooved = wallMeta(0, 0, 0, f.style.seed, WALL_DETAIL.metal);
     this.wallMeta = frameWallMeta(f, w);
     this.upper = upperGlass(f, w);
@@ -106,7 +118,7 @@ export class Front {
   }
 
   /** A flat ribbon facing the street through its pairs of corners; the pieces on both sides of a pair share its vertices. `closed`: back to the first. */
-  ribbon(pairs: readonly (readonly [Corner, Corner])[], color: Rgba, closed = false): void {
+  ribbon(pairs: readonly (readonly [Corner, Corner])[], color: Rgba, closed = false, meta: Uv = this.smooth): void {
     const { w, sink: s, dx, dz } = this;
     const [first, n] = [s.vertexCount, { x: w.nx, y: 0, z: w.nz }];
     for (const pair of pairs) for (const [u, y, out] of pair) {
@@ -114,7 +126,7 @@ export class Front {
       s.normals.push(n.x, n.y, n.z);
       s.colors.push(...color);
       s.uvs.push(u, y);
-      s.uvs2.push(...this.smooth);
+      s.uvs2.push(...meta);
     }
     for (let k = closed ? 0 : 1; k < pairs.length; k++) {
       const [a, b] = [first + 2 * ((k + pairs.length - 1) % pairs.length), first + 2 * k];
@@ -123,15 +135,48 @@ export class Front {
     }
   }
 
+  /** A rounded sheet through its rows of corners, as many in each; its normals are its own at every corner, so the light turns on it. `closed`: each row back to its first. `meta`: another surface than the smooth one. `turned`: it goes on round to its back, so all of it faces the way the middle of its first row does. */
+  shell(rows: readonly (readonly Corner[])[], color: Rgba, closed = false, meta: Uv = this.smooth, turned = false): void {
+    const { w, sink: s, dx, dz } = this;
+    const [first, m, last] = [s.vertexCount, rows[0]!.length, rows.length - 1];
+    const normals: { x: number; y: number; z: number }[] = [];
+    const mid = m >> 1;
+    const way = turned && (rows[0]![mid + 1]![0] - rows[0]![mid - 1]![0]) * (rows[last]![0]![1] - rows[0]![0]![1]) < 0 ? -1 : 1;
+    for (const [j, row] of rows.entries()) for (const [i, [u, y, out]] of row.entries()) {
+      const [a, b] = closed ? [row[(i + m - 1) % m]!, row[(i + 1) % m]!] : [row[Math.max(i - 1, 0)]!, row[Math.min(i + 1, m - 1)]!];
+      const [c, d] = [rows[Math.max(j - 1, 0)]![i]!, rows[Math.min(j + 1, last)]![i]!];
+      const [p, q] = [[b[0] - a[0], b[1] - a[1], b[2] - a[2]], [d[0] - c[0], d[1] - c[1], d[2] - c[2]]] as const;
+      const k = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]] as const;
+      const l = (turned ? way : k[2] < 0 ? -1 : 1) * (Math.hypot(...k) || Infinity);
+      const [nu, ny, no] = l === Infinity || l === -Infinity ? [0, 0, 1] : [k[0] / l, k[1] / l, k[2] / l];
+      const n = { x: dx * nu + w.nx * no, y: ny, z: dz * nu + w.nz * no };
+      normals.push(n);
+      s.positions.push(w.a.x + dx * u + w.nx * out, this.f.b.base + y, w.a.z + dz * u + w.nz * out);
+      s.normals.push(n.x, n.y, n.z);
+      s.colors.push(...color);
+      s.uvs.push(u, y);
+      s.uvs2.push(...meta);
+    }
+    for (let j = 0; j < last; j++) for (let i = 0; i < (closed ? m : m - 1); i++) {
+      const e = (i + 1) % m;
+      const [a, b, c, d] = [j * m + i, j * m + e, (j + 1) * m + e, (j + 1) * m + i];
+      const n = { x: normals[a]!.x + normals[c]!.x, y: normals[a]!.y + normals[c]!.y, z: normals[a]!.z + normals[c]!.z };
+      face(s, first + a, first + b, first + c, n);
+      // A last row drawn together into a point needs one.
+      if (Math.hypot(...[0, 1, 2].map((k) => rows[j + 1]![e]![k]! - rows[j + 1]![i]![k]!)) > 1e-6) face(s, first + a, first + c, first + d, n);
+    }
+  }
+
   /** A block on the wall out to `to`, its back left out; kept under `part`. */
-  box(part: string, u0: number, u1: number, y0: number, y1: number, to: number, color: Rgba, { from = 0, faces = "lrtb", ends = [0, 0] }: BoxOptions = {}): void {
+  box(part: string, u0: number, u1: number, y0: number, y1: number, to: number, color: Rgba, { from = 0, faces = "lrtb", ends = [0, 0], meta }: BoxOptions = {}): void {
     const [v0, v1] = [u0 - ends[0], u1 + ends[1]];
-    this.face([[v0, y0, to], [v1, y0, to], [v1, y1, to], [v0, y1, to]], [0, 0, 1], color);
-    if (faces.includes("l")) this.face([[u0, y0, from], [v0, y0, to], [v0, y1, to], [u0, y1, from]], [-1, 0, 0], color);
-    if (faces.includes("r")) this.face([[u1, y0, from], [v1, y0, to], [v1, y1, to], [u1, y1, from]], [1, 0, 0], color);
-    if (faces.includes("t")) this.face([[u0, y1, from], [u1, y1, from], [v1, y1, to], [v0, y1, to]], [0, 1, 0], color);
-    if (faces.includes("b")) this.face([[u0, y0, from], [u1, y0, from], [v1, y0, to], [v0, y0, to]], [0, -1, 0], color[3] === 0 ? color : shaded(color));
-    if (faces.includes("k")) this.face([[u0, y0, from], [u1, y0, from], [u1, y1, from], [u0, y1, from]], [0, 0, -1], color);
+    const paint = meta && { meta };
+    this.face([[v0, y0, to], [v1, y0, to], [v1, y1, to], [v0, y1, to]], [0, 0, 1], color, paint);
+    if (faces.includes("l")) this.face([[u0, y0, from], [v0, y0, to], [v0, y1, to], [u0, y1, from]], [-1, 0, 0], color, paint);
+    if (faces.includes("r")) this.face([[u1, y0, from], [v1, y0, to], [v1, y1, to], [u1, y1, from]], [1, 0, 0], color, paint);
+    if (faces.includes("t")) this.face([[u0, y1, from], [u1, y1, from], [v1, y1, to], [v0, y1, to]], [0, 1, 0], color, paint);
+    if (faces.includes("b")) this.face([[u0, y0, from], [u1, y0, from], [v1, y0, to], [v0, y0, to]], [0, -1, 0], color[3] === 0 ? color : shaded(color), paint);
+    if (faces.includes("k")) this.face([[u0, y0, from], [u1, y0, from], [u1, y1, from], [u0, y1, from]], [0, 0, -1], color, paint);
     this.keep(part, u0, u1, y0, y1, from, to, color[3] === 0);
   }
 

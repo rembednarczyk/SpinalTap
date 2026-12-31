@@ -1,6 +1,6 @@
 # ADR-0057: Ekran ładowania z paskiem postępu przy nowej grze i wczytaniu
 
-Status: Przyjęty (31.10). Etap 1 (#102) i tytuł bez pełnego miasta w tle (#1853, #1854) w main; zostają ekran przed budową symulacji i shadery podglądu postaci.
+Status: Przyjęty (31.10). Etap 1 (#102) i tytuł bez pełnego miasta w tle (#1853, #1854) w main; zostają ekran przed budową symulacji, shadery podglądu postaci, raport czasu startu i „Poprzednio” (użytkownik, 23.12).
 
 ## Kontekst
 Dziś po kliknięciu „New Game” gra od razu przechodzi do rozgrywki. Wiele rzeczy ładuje się dopiero w jej trakcie:
@@ -53,16 +53,18 @@ Każde z tych ładowań blokuje klatki albo wątek strony. Gracz widzi przez to 
 ### 1. Stan na main (352110a1)
 - Etap 1 (#102): etapy `models`, `cityKit`, `city`, `shaders` (`core/src/ports/render-port.ts:11`). Od ADR-0115 przed nimi stoi `tiles`, pobranie tablic mapy z ponowieniem (`loading-controller.ts`).
 - Tytuł bez pełnego miasta w tle: zrobione (#1853, #1854). Czas od Start do gry spadł z 22,7 do 13,1 s pod SwiftShaderem.
-- Podgląd postaci: `preview.warm()` w `app/src/main.tsx:116` buduje scenę i ubiera Seki, ale etap `shaders` jej nie zna. Shadery podglądu kompilują się przy pierwszym otwarciu menu postaci.
+- Podgląd postaci: `preview.warm()` w `app/src/boot-cast.ts` buduje scenę i ubiera Seki, ale etap `shaders` jej nie zna. Shadery podglądu kompilują się przy pierwszym otwarciu menu postaci.
 - `startNewGame` i `restoreNow` (`app/src/session-flow.ts`) budują symulację synchronicznie, zanim pokaże się ekran ładowania. Wyjątek: gdy brakuje tablic mapy, ekran wchodzi pierwszy, bo czeka na nie `bringTiles`.
 
 ### 2. Etapy, które zostały
 
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| E2a | Ekran ładowania przed budową symulacji: najpierw klatka ekranu, potem `Simulation.create` albo `fromSnapshot` | M | H1 P1 i P4 (ADR-0031), te same pliki | `session-flow.ts`, `loading-controller.ts`, `session-order.test.ts` |
-| E2b | Shadery podglądu postaci w etapie `shaders` | S | nic | `preview-stage.ts`, `main.tsx`, `renderer-loading.ts` |
-| E2c | Raport czasu startu w CI z progiem ostrzeżenia | S | E2a | `e2e/helpers.ts`, `reports/perf.json` |
+| E2a | Ekran ładowania przed budową symulacji: najpierw klatka ekranu, potem `Simulation.create` albo `fromSnapshot` | M | nic: H1 P1 i P4 są w main (#2025, #2049) | `session-flow.ts`, `loading-controller.ts`, `session-order.test.ts` |
+| E2b | Shadery podglądu postaci w etapie `shaders` | S | nic | `preview-stage.ts`, `boot-cast.ts`, `renderer-loading.ts` |
+| E2c | Raport czasu startu w CI z progiem ostrzeżenia; `smoke` zapisuje już czas od kliknięcia | S | E2a | `e2e/helpers.ts`, `reports/perf.json` |
+| E3 | „Poprzednio” w UI: teksty, pole `recap`, ekran; projekt `docs/plany/pomysly-23-12/poprzednio.md` | S | po rzeczach umówionych | `ui`, `i18n/{en,pl}` |
+| E4 | „Poprzednio” w aplikacji: `recap.ts` i wczytanie z tytułu | M | E3; nie równolegle z E2a | `loading-controller.ts`, `session-flow.ts`, `changelog.d/` |
 
 ### 3. Wartości
 
@@ -70,9 +72,9 @@ Każde z tych ładowań blokuje klatki albo wątek strony. Gracz widzi przez to 
 |---|---|---|
 | Kliknięcie → ekran ładowania dziś | 0,2–0,3 s, pod obciążeniem 2–5 s | pomiar w tym ADR (SwiftShader, e2e) |
 | Kliknięcie → ekran ładowania, cel | do 100 ms | propozycja bez pomiaru: poniżej tej granicy reakcja wydaje się natychmiastowa (Nielsen, 1993) |
-| Start gry na telefonie | do 10 s | robocza liczba przyjęta 22.12, mierzy ją ADR-0079 E3b |
-| Start gry w CI | 14,1–24,7 s, mediana 15,3 s | G-1864 |
-| Próg ostrzeżenia w CI | 25 s | propozycja: tuż nad dzisiejszym maksimum, ostrzega i nie zatrzymuje PR-a |
+| Start gry na telefonie | do 10 s | robocza liczba przyjęta 22.12, niezmierzona; mierzy ją ADR-0079 E3g |
+| Start gry w CI | 14,1–24,7 s, mediana 15,3 s | G-1864, sprzed #2123 i #2128, które skróciły start |
+| Próg ostrzeżenia w CI | 25 s | propozycja: tuż nad dzisiejszym maksimum, ostrzega i nie zatrzymuje PR-a; do sprawdzenia przy budowie E2c na nowych czasach |
 | Limit pobrania plików | 1800 klatek | `MAX_FILE_FRAMES`, `start-prep.ts:46` |
 | Limit pozostałych etapów | 900 klatek | `MAX_STAGE_FRAMES`, `start-prep.ts:40` |
 | Pierwsze otwarcie menu postaci | najdłuższa klatka do 100 ms w raporcie | propozycja bez pomiaru; dzisiejszą wartość mierzy autor E2b przed zmianą |
@@ -83,7 +85,7 @@ Każde z tych ładowań blokuje klatki albo wątek strony. Gracz widzi przez to 
 - **E2c:** raport ma czas od kliknięcia do pierwszej klatki gry, a test na podstawionym czasie 26 s daje ostrzeżenie.
 
 ### 5. Przypadki brzegowe
-- Błąd budowy symulacji albo uszkodzony zapis: gracz wraca do poprzedniego ekranu z komunikatem, a stara gra stoi nietknięta (zakres H1 P1, G-1988).
+- Błąd budowy symulacji albo uszkodzony zapis: gracz wraca do poprzedniego ekranu z komunikatem, a stara gra stoi nietknięta. Działa od #2025 (G-1988, G-1991, G-1992); E2a ma tego nie zepsuć.
 - Wyjście do tytułu między pierwszą klatką a budową: spóźniony start odpada po numerze przebiegu (`run` w `LoadingController`).
 - Wczytanie po śmierci i szybkie wczytanie F9 w walce idą tą samą drogą.
 - Skok debugowy (`prepare = false`) i `?reference` budują od razu, jak dziś.
@@ -93,7 +95,5 @@ Każde z tych ładowań blokuje klatki albo wątek strony. Gracz widzi przez to 
 Bez zmian. Kolejność w aplikacji się zmienia, symulacja dostaje to samo ziarno i ten sam zapis.
 
 ### 7. Czego nie wiadomo
-- Czas startu na telefonie: ADR-0079 E3b.
+- Czas startu na telefonie: ADR-0079 E3g.
 - Czy podgląd rozgrzewać przy jakości `low`: pomiar pamięci w E2b. Rekomendacja: tak, jeśli koszt startu nie przekroczy 0,5 s.
-
-**„Poprzednio”, decyzja użytkownika 23.12:** przyjęte, w kolejce za rzeczami umówionymi. Projekt: `docs/plany/pomysly-23-12/poprzednio.md`.

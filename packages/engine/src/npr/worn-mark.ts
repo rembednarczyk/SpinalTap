@@ -14,8 +14,11 @@ export const WORN_MARK = 64;
 export const WORN_BAYS = 20;
 /** What is over the marks is a pane of the superstructures (`toon-panes.ts`). */
 export const WORN_TOP = 4096;
-/** The marks of the electronics (`facade2077/inserts.ts`): a service panel, a conduit's channel, a sensor's face; and the belt of the net over the shop fronts, whose storey is how many motifs long it is, in tenths. Their uv are metres from their own middle (`INSERT_UV`). */
-export const INSERT_MARK = { panel: 5, channel: 6, sensor: 7, belt: 8 } as const;
+/** The row of little teeth painted under a cornice (m): from one to the next, how much of that a tooth is, how high the row. */
+export const TEETH = { step: 0.2, share: 0.58, high: 0.13 } as const;
+
+/** The marks of the electronics (`facade2077/inserts.ts`): a service panel, a conduit's channel, a sensor's face; and the belt of the net over the shop fronts, whose storey is how many motifs long it is, in tenths; the teeth under a cornice, gilding, a stucco kept clean of the rain's streaks, and the lattice of light over the clinic. Their uv are metres from their own middle (`INSERT_UV`). */
+export const INSERT_MARK = { panel: 5, channel: 6, sensor: 7, belt: 8, teeth: 10, gilt: 11, clean: 12, lattice: 13 } as const;
 /** The corner of an insert's own metres in its uv: whole steps of it along the wall, and high enough up for no damp of the street; a panel laid across is `wide` higher yet. */
 export const INSERT_UV = { step: 16, high: 40, wide: 20 } as const;
 
@@ -33,7 +36,7 @@ export interface WallCode {
   readonly rows: number;
   /** Where in a storey: between the windows, or under their sills. */
   readonly under: boolean;
-  /** A stretch with metal tracks from a field to a panel. */
+  /** A stretch with metal tracks from a field to a panel; with `under`, for none under a sill has them, out of a field that keeps all its motifs. */
   readonly tracks?: boolean;
   /** How many storeys there are over the ground floor, up to 3: where the cornice is. */
   readonly floors: number;
@@ -82,3 +85,8 @@ export const MURAL_PLAIN = { at: [323.885, 7, -72.6], half: [0.715, 1.5, 0.6] } 
 /** In GLSL: whether this place of the wall is there. */
 export const muralPlain = (pos: string): string =>
   `(${(["x", "y", "z"] as const).map((k, i) => `abs(${pos}.${k} - ${MURAL_PLAIN.at[i]!.toFixed(3)}`.replace("- -", "+ ") + `) < ${MURAL_PLAIN.half[i]!.toFixed(3)}`).join(" && ")})`;
+/** The clinic's front (world m: its middle along the street, half its length, its face): its net is paler than its neighbours'. */
+export const CLINIC_WALL = { x: 322.35, half: 4.66, z: -72.5, off: 0.45 } as const;
+/** Whether this place (world m) is on it: here, and in GLSL. */
+export const onClinicWall = (x: number, z: number): boolean => Math.abs(x - CLINIC_WALL.x) < CLINIC_WALL.half && Math.abs(z - CLINIC_WALL.z) < CLINIC_WALL.off;
+export const clinicWall = (pos: string): string => `(abs(${pos}.x - ${CLINIC_WALL.x.toFixed(2)}) < ${CLINIC_WALL.half.toFixed(2)} && abs(${pos}.z + ${(-CLINIC_WALL.z).toFixed(2)}) < ${CLINIC_WALL.off.toFixed(2)})`;
