@@ -4,8 +4,8 @@ import { chainVariant } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { type Mesh, MeshClass, Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { DETAIL_REACH, DETAIL_TILE, TileLayout, TileLod } from "../src/renderer/mapcity/detail-tiles";
-import { farTree, tree } from "../src/renderer/mapcity/prop-green";
+import { DETAIL_REACH, DETAIL_TILE, FAR_REACH, TileLayout, TileLod, midTree } from "../src/renderer/mapcity/detail-tiles";
+import { farGrownOf, farTree, tree } from "../src/renderer/mapcity/prop-green";
 import { farModel, nearModel } from "../src/renderer/mapcity/prop-models";
 import { toWorld } from "../src/renderer/mapcity/prop-batch";
 import { treeSpeciesOf } from "../src/renderer/mapcity/prop-shapes";
@@ -101,15 +101,57 @@ describe("the near blocks' trees and bollards in tiles of two levels of detail",
   it("draws the block's own pieces at every level, then each tile's range (G-2132)", () => {
     const mesh = new MeshClass("block", new Scene(new NullEngine()));
     const lod = new TileLod(mesh, Uint16Array.from({ length: 24 }, (_, i) => i), 6, [
-      { x: 0, z: 0, full: [6, 12], coarse: [12, 15] },
-      { x: 1000, z: 0, full: [15, 21], coarse: [21, 24] },
+      { x: 0, z: 0, full: [6, 12], coarse: [12, 15], far: [14, 15] },
+      { x: 1000, z: 0, full: [15, 21], coarse: [21, 24], far: [22, 24] },
     ]);
     const drawn = () => [...mesh.getIndices()!];
     const own = [0, 1, 2, 3, 4, 5];
     lod.show({ x: Infinity, z: Infinity });
-    expect(drawn()).toEqual([...own, 12, 13, 14, 21, 22, 23]);
+    expect(drawn()).toEqual([...own, 14, 22, 23]);
     lod.show({ x: 0, z: 0 });
-    expect(drawn()).toEqual([...own, 6, 7, 8, 9, 10, 11, 21, 22, 23]);
+    expect(drawn()).toEqual([...own, 6, 7, 8, 9, 10, 11, 22, 23]);
+    // Past the reach coarse, past the far one from afar, each held for a margin.
+    const at = (x: number): number[] => (lod.show({ x: -x, z: 0 }), drawn().slice(own.length, -2));
+    expect(at(DETAIL_REACH + 15)).toEqual([12, 13, 14]);
+    expect(at(FAR_REACH + 5)).toEqual([12, 13, 14]);
+    expect(at(FAR_REACH + 15)).toEqual([14]);
+    expect(at(FAR_REACH + 5)).toEqual([14]);
+    expect(at(FAR_REACH - 5)).toEqual([12, 13, 14]);
+  });
+
+  it("keeps the coarse trees to 165 m and draws the far ones from 185 m on", () => {
+    const mesh = new MeshClass("block", new Scene(new NullEngine()));
+    const lod = new TileLod(mesh, Uint16Array.from({ length: 9 }, (_, i) => i), 0, [{ x: 0, z: 0, full: [0, 4], coarse: [4, 7], far: [7, 9] }]);
+    expect([165, 185].map((x) => (lod.show({ x, z: 0 }), mesh.getTotalIndices()))).toEqual([3, 2]);
+  });
+
+  it("draws the generator's trees from afar in their own far model, the rest of the tile as it was", () => {
+    const [grown, plain] = [true, false].map((full) => toWorld(pieces, { x: 0, y: 0, z: 0 }, full)) as [ReturnType<typeof toWorld>, ReturnType<typeof toWorld>];
+    const size = (r: readonly [number, number]): number => r[1] - r[0];
+    const [tile] = new TileLayout(grown, "high").tiles(0);
+    const trees = grown.filter((p) => p.prop === "tree" && p.x < DETAIL_TILE);
+    const sum = (of: (shape: number) => { readonly indices: readonly number[] }): number => trees.reduce((n, p) => n + of(p.shape).indices.length, 0);
+    const bollard = size(tile!.coarse) - sum(midTree);
+    expect(bollard).toBeGreaterThan(0);
+    expect(size(tile!.far)).toBe(bollard + sum((s) => farGrownOf(s)!));
+    expect(sum((s) => farGrownOf(s)!) * 8).toBeLessThan(sum(midTree));
+    // What lies in the ranges, not their lengths alone: the bollard at both levels, the trees each at its own.
+    const layout = new TileLayout(grown, "high");
+    let end = 0;
+    const drawnIn = (r: readonly [number, number]): unknown[] => {
+      end = 0;
+      return layout.placements.filter(({ model }) => {
+        const from = end;
+        end += model().indices.length;
+        return from >= r[0] && end <= r[1];
+      }).map(({ model }) => model());
+    };
+    const others = drawnIn(tile!.coarse).filter((m) => !trees.some((p) => midTree(p.shape) === m));
+    expect(others).toHaveLength(2);
+    expect(drawnIn(tile!.coarse)).toEqual([...trees.map((p) => midTree(p.shape)), ...others]);
+    expect(drawnIn(tile!.far)).toEqual([...others, ...trees.map((p) => farGrownOf(p.shape))]);
+    // Without the full look, and on the phones in it, there is no such level.
+    for (const [list, quality] of [[plain, "high"], [plain, "low"], [grown, "low"]] as const) for (const t of new TileLayout(list, quality).tiles(0)) expect(t.far).toEqual(t.coarse);
   });
 
   it("goes coarse again only past the reach by a margin", () => {

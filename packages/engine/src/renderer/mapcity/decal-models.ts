@@ -180,5 +180,8 @@ export const decalModel = (prop: StreetPropKind, variant: number): MeshSink | nu
 /** Bakes a decal at its piece's place (a piece without a variant is the layout 0). */
 export const bakeDecal = (sink: MeshSink, p: WorldProp): void => {
   const m = decalModel(p.prop, p.variant ?? 0);
-  if (m) bake(sink, m, p);
+  if (!m) return;
+  bake(sink, m, p);
+  // The bake leaves the furniture's uv at zero; a piece of graffiti has its place in the atlas there.
+  if (p.prop === "graffiti") sink.uvs.splice(sink.uvs.length - m.uvs.length, m.uvs.length, ...m.uvs);
 };
