@@ -1,0 +1,139 @@
+diff --git a/docs/mutacje/dostawy-piesi.json b/docs/mutacje/dostawy-piesi.json
+index 0e8fed5ac..91f30dcc7 100644
+--- a/docs/mutacje/dostawy-piesi.json
++++ b/docs/mutacje/dostawy-piesi.json
+@@ -85,6 +85,20 @@
+       "tekst": "if (r.use !== \"deliveries\") return [p];",
+       "zamiana": "return [p];",
+       "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "krok w bok czytany od linii, nie od miejsca auta",
++      "plik": "packages/sim/src/systems/traffic-solids.ts",
++      "tekst": "aside + ((to - aside) * k) / steps",
++      "zamiana": "(to * k) / steps",
++      "oczekiwanie": "pada"
++    },
++    {
++      "nazwa": "przechodzień czeka bliżej, niż auto mija",
++      "plik": "packages/sim/src/systems/ai/van-way.ts",
++      "tekst": "half + BODY + SIDE_MARGIN + SPARE",
++      "zamiana": "half + BODY + SPARE",
++      "oczekiwanie": "pada"
+     }
+   ]
+ }
+diff --git a/docs/mutacje/h5-progi.json b/docs/mutacje/h5-progi.json
+index bd3e87b01..16696c71f 100644
+--- a/docs/mutacje/h5-progi.json
++++ b/docs/mutacje/h5-progi.json
+@@ -212,25 +212,25 @@
+   },
+   {
+    "nazwa": "yield BODY x0.5",
+-   "plik": "packages/sim/src/systems/traffic-yield.ts",
++   "plik": "packages/sim/src/systems/traffic-bodies.ts",
+    "tekst": "export const BODY = 0.38;",
+    "zamiana": "export const BODY = 0.19;"
+   },
+   {
+    "nazwa": "yield BODY x3",
+-   "plik": "packages/sim/src/systems/traffic-yield.ts",
++   "plik": "packages/sim/src/systems/traffic-bodies.ts",
+    "tekst": "export const BODY = 0.38;",
+    "zamiana": "export const BODY = 1.14;"
+   },
+   {
+    "nazwa": "yield SIDE_MARGIN x0.5",
+-   "plik": "packages/sim/src/systems/traffic-yield.ts",
++   "plik": "packages/sim/src/systems/traffic-bodies.ts",
+    "tekst": "export const SIDE_MARGIN = 0.35;",
+    "zamiana": "export const SIDE_MARGIN = 0.175;"
+   },
+   {
+    "nazwa": "yield SIDE_MARGIN x3",
+-   "plik": "packages/sim/src/systems/traffic-yield.ts",
++   "plik": "packages/sim/src/systems/traffic-bodies.ts",
+    "tekst": "export const SIDE_MARGIN = 0.35;",
+    "zamiana": "export const SIDE_MARGIN = 1.05;"
+   },
+diff --git a/packages/sim/src/systems/ai/van-way.ts b/packages/sim/src/systems/ai/van-way.ts
+index 5eaf8a1ea..6a44b0631 100644
+--- a/packages/sim/src/systems/ai/van-way.ts
++++ b/packages/sim/src/systems/ai/van-way.ts
+@@ -2,7 +2,7 @@ import type { EntityId, Vec3 } from "@seki/core";
+ import { TRAFFIC_ROWS } from "../../content/traffic";
+ import type { VehicleState } from "../../world/components";
+ import type { SimContext } from "../../world/context";
+-import { BODY, SIDE_MARGIN } from "../traffic-yield";
++import { BODY, SIDE_MARGIN } from "../traffic-bodies";
+ import { type Walker, holdLanePlace } from "./crowd-walk";
+ 
+ /*
+diff --git a/packages/sim/src/systems/traffic-bodies.ts b/packages/sim/src/systems/traffic-bodies.ts
+index 726b2c6d3..450d32d47 100644
+--- a/packages/sim/src/systems/traffic-bodies.ts
++++ b/packages/sim/src/systems/traffic-bodies.ts
+@@ -14,6 +14,12 @@ import { mayMeet } from "./traffic-body-stretches";
+ 
+ export type Vehicle = Entity & { vehicle: VehicleState };
+ 
++/**
++ * A body's radius and the margin a vehicle keeps beside it (m): rule of the game, beside one it drives round (art. 23 ust. 1 pkt 2 PoRD, no number).
++ * Here, not in `traffic-yield.ts`: the walkers read them too (`ai/van-way.ts`).
++ */
++export const BODY = 0.38;
++export const SIDE_MARGIN = 0.35;
+ /** Room the bodies leave each other (m): rule of the game, the bodies' own touch (art. 19 ust. 2 pkt 3 PoRD keeps the gap). */
+ const BODY_GAP = 0.1;
+ /** Steps along a route a body is read at (m): reckoning. */
+diff --git a/packages/sim/src/systems/traffic-yield.ts b/packages/sim/src/systems/traffic-yield.ts
+index 9199d1b63..9469c44ca 100644
+--- a/packages/sim/src/systems/traffic-yield.ts
++++ b/packages/sim/src/systems/traffic-yield.ts
+@@ -5,7 +5,7 @@ import type { Entity, VehicleState } from "../world/components";
+ import type { SimContext } from "../world/context";
+ import { reactionOf } from "../world/driver-profile";
+ import { lanePose } from "../world/traffic";
+-import { bodiesMeet, bodySpan, goesFirst } from "./traffic-bodies";
++import { BODY, SIDE_MARGIN, bodiesMeet, bodySpan, goesFirst } from "./traffic-bodies";
+ import { CRAWL, creepBy, safeSpeed } from "./traffic-headway";
+ import { roomBeforePlayerCars, roomBeforeStanding } from "./traffic-player-cars";
+ import { apart, clearOfAll, waysMeet } from "./traffic-ways";
+@@ -17,6 +17,7 @@ import { type WreckRules, isWreck, roundWreck, wreckAllowed, wreckInWay, wreckSi
+  * alone puts the smallest of them together (`hold`).
+  */
+ 
++export { BODY, SIDE_MARGIN };
+ export type Vehicle = Entity & { vehicle: VehicleState; velocity: Vec3 };
+ export type Pose = { readonly x: number; readonly z: number; readonly tx: number; readonly tz: number };
+ 
+@@ -39,9 +40,6 @@ export interface Ahead {
+  * risk, no number).
+  */
+ export const BRAKE = 6;
+-/** A body's radius and the margin a vehicle keeps beside it (m): rule of the game, beside one it drives round (art. 23 ust. 1 pkt 2 PoRD, no number). */
+-export const BODY = 0.38;
+-export const SIDE_MARGIN = 0.35;
+ /** Further than a vehicle drives and steps aside in a step, round its footprint (m): who it may push out; reckoning. */
+ const NEAR_MOVE = 1;
+ /** Gap a vehicle leaves before someone in its way, and before the vehicle ahead, at rest (m): rule of the game, Gipps's s0
+diff --git a/packages/sim/test/van-solids.test.ts b/packages/sim/test/van-solids.test.ts
+index 1dab0da98..396005e85 100644
+--- a/packages/sim/test/van-solids.test.ts
++++ b/packages/sim/test/van-solids.test.ts
+@@ -69,6 +69,14 @@ describe("a delivery van's way round the player", () => {
+     expect(clear(street({ x: [1.2, 1.22], z: [49, 51] }), { to: 2.5, aside: 2.5 })).toBe(true);
+   });
+ 
++  it("is read from where it is aside already, not from its line: what it has left behind holds it no more", () => {
++    const left = 1 - VAN.w - ROOM;
++    const crate = street({ x: [left - 0.3, left - 0.01], z: [49, 51] });
++    expect(clear(crate, { to: 2.5, aside: 1 })).toBe(true);
++    // From its line it would go through it.
++    expect(clear(crate, { to: 2.5 })).toBe(false);
++  });
++
+   it("is read on past her till it is back on its line, and no further", () => {
+     const wall = (z: number): World<Entity> => street({ x: [-0.5, 0.5], z: [z, z + 1] });
+     expect(clear(wall(ROUND + VAN.l + ROOM - 0.02))).toBe(false);

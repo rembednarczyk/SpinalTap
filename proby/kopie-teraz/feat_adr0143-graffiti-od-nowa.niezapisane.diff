@@ -1,19 +1,30 @@
 diff --git a/packages/app/public/textures/graffiti-low.webp b/packages/app/public/textures/graffiti-low.webp
-index ccb216368..eeb11514f 100644
+index ccb216368..409ce4b16 100644
 Binary files a/packages/app/public/textures/graffiti-low.webp and b/packages/app/public/textures/graffiti-low.webp differ
 diff --git a/packages/app/public/textures/graffiti.webp b/packages/app/public/textures/graffiti.webp
-index 7a2d07c27..f4f68f3f6 100644
+index 7a2d07c27..d04f11463 100644
 Binary files a/packages/app/public/textures/graffiti.webp and b/packages/app/public/textures/graffiti.webp differ
 diff --git a/packages/core/src/world/decals.ts b/packages/core/src/world/decals.ts
-index aa31bea85..854288cf4 100644
+index aa31bea85..0672841c1 100644
 --- a/packages/core/src/world/decals.ts
 +++ b/packages/core/src/world/decals.ts
+@@ -33,8 +33,8 @@ export interface GraffitiDesign {
+ /** The designs in the order of their number in a graffiti's variant. `tools/graffiti/graffiti.py` writes the rows; do not edit them. */
+ export const GRAFFITI_TABLE: readonly GraffitiDesign[] = [
+   { name: "remur", kind: "piece", aspect: 3.0588, from: 4.6, to: 6.2, light: 0.33 },
+-  { name: "nana", kind: "piece", aspect: 2.3704, from: 4.4, to: 6.0, light: 0.43 },
+-  { name: "akira", kind: "piece", aspect: 2.2391, from: 4.2, to: 5.8, light: 0.44 },
++  { name: "nana", kind: "piece", aspect: 2.3704, from: 3.8, to: 6.0, light: 0.43 },
++  { name: "akira", kind: "piece", aspect: 2.2391, from: 3.8, to: 5.8, light: 0.44 },
+   { name: "mzyk", kind: "piece", aspect: 1.7013, from: 3.6, to: 5.0, light: 0.32 },
+   { name: "kabel", kind: "piece", aspect: 2.9202, from: 4.4, to: 6.0, light: 0.36 },
+   { name: "zgrzyt", kind: "wild", aspect: 2.2857, from: 4.8, to: 6.6, light: 0.42 },
 @@ -63,8 +63,11 @@ export const GRAFFITI_TABLE: readonly GraffitiDesign[] = [
    { name: "vlepki", kind: "poster", aspect: 1.3569, from: 0.8, to: 1.1, light: 0.46 },
    { name: "zamal-nie", kind: "buff", aspect: 1.6954, from: 2.4, to: 3.6, light: 0.33 },
    { name: "zamal", kind: "buff", aspect: 1.9768, from: 2.4, to: 3.6, light: 0.28 },
 -  { name: "karp", kind: "mural", aspect: 1.0075, from: 4.8, to: 10.0, light: 0.28 },
-+  { name: "karp", kind: "mural", aspect: 1.0075, from: 7.0, to: 10.0, light: 0.28 },
++  { name: "karp", kind: "mural", aspect: 2.5136, from: 6.0, to: 9.5, light: 0.3 },
    { name: "zuraw", kind: "mural", aspect: 1.2344, from: 6.0, to: 12.5, light: 0.35 },
 +  { name: "zamal-bylo", kind: "buff", aspect: 1.262, from: 2.2, to: 3.2, light: 0.42 },
 +  { name: "zamal-walek", kind: "buff", aspect: 1.9349, from: 2.4, to: 3.8, light: 0.31 },
@@ -79,13 +90,13 @@ index b0a05ac46..02580967f 100644
    sink.uvs.length = 0;
    sink.uvs.push(...uv);
 diff --git a/packages/engine/src/renderer/mapcity/graffiti-atlas.generated.ts b/packages/engine/src/renderer/mapcity/graffiti-atlas.generated.ts
-index 1b8311574..6e9d7373f 100644
+index 1b8311574..320bff9ff 100644
 --- a/packages/engine/src/renderer/mapcity/graffiti-atlas.generated.ts
 +++ b/packages/engine/src/renderer/mapcity/graffiti-atlas.generated.ts
 @@ -1,38 +1,41 @@
  /** Written by `tools/graffiti/graffiti.py`; do not edit. Where each design is in the atlas (texels: left, top, width, height), in the order of `GRAFFITI_TABLE`. */
 -export const GRAFFITI_ATLAS = { width: 2048, height: 3200 } as const;
-+export const GRAFFITI_ATLAS = { width: 2048, height: 3456 } as const;
++export const GRAFFITI_ATLAS = { width: 2048, height: 3328 } as const;
  
  export const GRAFFITI_RECTS: readonly (readonly [number, number, number, number])[] = [
 -  [8, 1834, 832, 272],
@@ -119,56 +130,182 @@ index 1b8311574..6e9d7373f 100644
 -  [1640, 2117, 384, 283],
 -  [1064, 1558, 512, 302],
 -  [952, 2143, 512, 259],
-+  [8, 2389, 832, 272],
-+  [1112, 1441, 832, 351],
-+  [1256, 1802, 768, 343],
-+  [856, 687, 672, 395],
-+  [1256, 2400, 768, 263],
+-  [856, 10, 672, 667],
++  [8, 2149, 832, 272],
++  [872, 1532, 832, 351],
++  [856, 2186, 768, 343],
++  [1176, 10, 672, 395],
++  [1256, 1259, 768, 263],
 +  [8, 694, 832, 364],
-+  [744, 2693, 480, 220],
-+  [408, 2106, 448, 263],
-+  [1544, 899, 432, 348],
-+  [1240, 2155, 480, 235],
-+  [856, 1802, 384, 294],
-+  [8, 2926, 640, 227],
-+  [8, 3195, 768, 153],
-+  [1256, 2673, 416, 208],
-+  [1608, 3087, 384, 202],
-+  [872, 2106, 352, 253],
-+  [1240, 2891, 352, 221],
-+  [1608, 2891, 352, 186],
-+  [328, 1823, 384, 261],
-+  [1688, 2673, 320, 193],
-+  [1192, 3122, 320, 197],
-+  [1112, 1092, 320, 339],
-+  [1544, 413, 304, 476],
-+  [8, 1513, 304, 348],
-+  [1544, 10, 304, 393],
-+  [440, 2671, 288, 245],
-+  [328, 1068, 304, 433],
-+  [8, 1068, 304, 435],
-+  [856, 2400, 384, 283],
-+  [328, 1511, 512, 302],
-+  [664, 2926, 512, 259],
-   [856, 10, 672, 667],
++  [1160, 2774, 480, 220],
++  [8, 1876, 448, 263],
++  [856, 415, 432, 348],
++  [8, 2431, 480, 235],
++  [8, 1068, 384, 294],
++  [504, 2539, 640, 227],
++  [680, 3031, 768, 153],
++  [408, 2776, 416, 208],
++  [8, 2676, 384, 202],
++  [1640, 2511, 352, 253],
++  [1656, 2970, 352, 221],
++  [1656, 2774, 352, 186],
++  [472, 1513, 384, 261],
++  [344, 2994, 320, 193],
++  [8, 2888, 320, 197],
++  [1640, 2162, 320, 339],
++  [1704, 773, 304, 476],
++  [1624, 415, 304, 348],
++  [856, 10, 304, 393],
++  [840, 2776, 288, 245],
++  [408, 1068, 304, 433],
++  [1304, 415, 304, 435],
++  [872, 1893, 384, 283],
++  [728, 1201, 512, 302],
++  [1272, 1893, 512, 259],
++  [856, 860, 832, 331],
    [8, 10, 832, 674],
-+  [648, 1092, 448, 355],
-+  [8, 2671, 416, 215],
-+  [8, 2094, 384, 285],
++  [8, 1511, 448, 355],
++  [1160, 2539, 416, 215],
++  [472, 1784, 384, 285],
  ];
 diff --git a/tools/graffiti/graffiti.py b/tools/graffiti/graffiti.py
-index 4262830ed..93ce6d525 100644
+index 4262830ed..ce6a19f36 100644
 --- a/tools/graffiti/graffiti.py
 +++ b/tools/graffiti/graffiti.py
+@@ -24,7 +24,7 @@ SZER, MARGINES = 2048, 10
+ # Kolejność jest numerem wzoru w kaflach mapy: nowy wzór tylko na koniec.
+ # nazwa: (rodzaj, szerokość w atlasie, szerokość na ścianie od i do w metrach)
+ SPIS = {
+-    "remur": ("piece", 832, 4.6, 6.2), "nana": ("piece", 832, 4.4, 6.0), "akira": ("piece", 768, 4.2, 5.8),
++    "remur": ("piece", 832, 4.6, 6.2), "nana": ("piece", 832, 3.8, 6.0), "akira": ("piece", 768, 3.8, 5.8),
+     "mzyk": ("piece", 672, 3.6, 5.0), "kabel": ("piece", 768, 4.4, 6.0), "zgrzyt": ("wild", 832, 4.8, 6.6),
+     "kleks": ("throwup", 480, 2.2, 3.6), "bzik": ("throwup", 448, 2.0, 3.2), "pyk": ("throwup", 432, 1.8, 2.8), "mgla": ("throwup", 480, 2.2, 3.6), "neko": ("throwup", 384, 1.6, 2.6),
+     "gzyms": ("roller", 640, 4.5, 11.5), "jutro": ("roller", 768, 5.0, 12.0),
 @@ -33,7 +33,8 @@ SPIS = {
      "koziolek": ("stencil", 320, 0.7, 1.2), "porty": ("stencil", 304, 0.7, 1.1), "cebularz": ("stencil", 304, 0.7, 1.1), "kod": ("stencil", 304, 0.7, 1.1), "hebi-szablon": ("hebi", 288, 0.8, 1.3),
      "plakat-oko": ("poster", 304, 0.7, 0.9), "plakat-deszcz": ("poster", 304, 0.7, 0.9), "vlepki": ("poster", 384, 0.8, 1.1),
      "zamal-nie": ("buff", 512, 2.4, 3.6), "zamal": ("buff", 512, 2.4, 3.6),
 -    "karp": ("mural", 672, 4.8, 10.0), "zuraw": ("mural", 832, 6.0, 12.5),
-+    "karp": ("mural", 672, 7.0, 10.0), "zuraw": ("mural", 832, 6.0, 12.5),
++    "karp": ("mural", 832, 6.0, 9.5), "zuraw": ("mural", 832, 6.0, 12.5),
 +    "zamal-bylo": ("buff", 448, 2.2, 3.2), "zamal-walek": ("buff", 416, 2.4, 3.8), "zamal-neko": ("buff", 384, 1.9, 2.8),
  }
  WZORY = {**duze.WZORY, **wrzuty.WZORY, **tagi.WZORY, **szablony.WZORY, **murale.WZORY}
+ 
+diff --git a/tools/graffiti/murale.py b/tools/graffiti/murale.py
+index defd5d30e..3d300c4fd 100644
+--- a/tools/graffiti/murale.py
++++ b/tools/graffiti/murale.py
+@@ -47,39 +47,30 @@ def pletwa(pl, m, punkty, nasada, barwy, promieni=9):
+     pl.poloz(pl.maska(unary_union(pr)) * gm, TUSZ)
+ 
+ 
+-def karp():
+-    """Karp koi płynie w górę ściany, w łuskach ma obwody. コイ: karp, ale i miłość. Kwadrat: wolne szczyty nad dachami są niskie."""
+-    pl = Plotno(768, 768, 81, (-160, -160, 160, 160))
+-    m = pole_farby(pl, -154, -156, 154, 152, 81)
+-    X, Y = pl.siatka()
+-    tlo = przejscie(pl, ["#0c1f5c", "#1546a0", "#1f86c4", "#5fd0d6"], -130, 150, 0.12)
+-    pl.poloz(m, tlo)
+-    pl.poloz(m * raster_y(pl, -40, 90, 6), "#0f3a8c")
+-    # Księżyc za głową.
+-    kol = pl.maska(Point(-10, 64).buffer(78)) * m
+-    pl.poloz(kol, "#ffe9b0")
+-    pl.poloz(kol * raster(pl, 50, 10, 95, 5.5), "#ff9d5c")
+-    # Prąd wody: długie wąskie wstęgi.
+-    los = np.random.default_rng(5)
+-    for _ in range(42):
+-        x, y, l = -160 + 320 * los.random(), -120 + 230 * los.random(), 18 + 34 * los.random()
+-        kreska(pl, m * (1 - kol), [(x, y, 0.4), (x + 5, y + l / 2, 2.2), (x - 2, y + l, 0.4)], 0, "#a8f0ee" if los.random() < 0.6 else "#0c1f5c")
++KREGOSLUP = [(38, -112), (52, -84), (40, -50), (4, -24), (-28, 8), (-30, 46), (-8, 80), (14, 106)]
++
++
++def ryba(pl, m, M=lambda x, y: (x, y), cien=1):
++    """Karp od ogona do pyska; `M` przenosi go z pionu na miejsce, `cien` mówi, po której stronie grzbietu jest cień."""
+     # Ciało: kręgosłup od ogona do pyska.
++    X, Y = pl.siatka()
+     G = lambda q: (q[0] * 0.92 - 4, 100 + (q[1] - 100) * 0.84)
+-    os_ = krzywa([G(q) for q in [(38, -112), (52, -84), (40, -50), (4, -24), (-28, 8), (-30, 46), (-8, 80), (14, 106)]], 30)
++    os_ = krzywa([M(*G(q)) for q in KREGOSLUP], 30)
+     n = len(os_)
+     t = np.linspace(0, 1, n)
+     grub = np.interp(t, [0, 0.12, 0.35, 0.62, 0.8, 0.92, 1], [9, 13, 29, 41, 39, 28, 9])
+     grub = nd.gaussian_filter1d(grub, 7)
+     cialo = pas([(a, b, w) for (a, b), w in zip(os_, grub)], False)
+-    nr = lambda q: tuple(os_[int(q * (n - 1))])
++    pion = krzywa([G(q) for q in KREGOSLUP], 30)
++    nr = lambda q: tuple(pion[int(q * (n - 1))])
++    P = lambda punkty, nasada, ile: pletwa(pl, m, [M(*q) for q in punkty], M(*nasada), ogn, ile)
+     ogn = ("#ff7a3c", "#ffe2b8")
+-    pletwa(pl, m, [G(q) for q in [(32, -104), (54, -116), (82, -106), (96, -124), (74, -140), (50, -132), (40, -146), (12, -152), (-2, -136), (18, -122)]], G((40, -100)), ogn, 18)
++    P([G(q) for q in [(32, -104), (54, -116), (82, -106), (96, -124), (74, -140), (50, -132), (40, -146), (12, -152), (-2, -136), (18, -122)]], G((40, -100)), 18)
+     x, y = nr(0.52)
+-    pletwa(pl, m, [(x + 10, y + 6), (x + 36, y + 22), (x + 60, y + 16), (x + 54, y - 2), (x + 62, y - 16), (x + 36, y - 22), (x + 16, y - 14)], (x + 10, y - 2), ogn, 13)
++    P([(x + 10, y + 6), (x + 36, y + 22), (x + 60, y + 16), (x + 54, y - 2), (x + 62, y - 16), (x + 36, y - 22), (x + 16, y - 14)], (x + 10, y - 2), 13)
+     x, y = nr(0.78)
+-    pletwa(pl, m, [(x - 10, y), (x - 34, y + 14), (x - 62, y + 6), (x - 54, y - 6), (x - 62, y - 22), (x - 34, y - 26), (x - 14, y - 14)], (x - 8, y - 6), ogn, 12)
+-    pletwa(pl, m, [(x + 16, y - 6), (x + 44, y - 2), (x + 66, y - 20), (x + 54, y - 26), (x + 54, y - 40), (x + 30, y - 34), (x + 14, y - 22)], (x + 14, y - 12), ogn, 11)
++    P([(x - 10, y), (x - 34, y + 14), (x - 62, y + 6), (x - 54, y - 6), (x - 62, y - 22), (x - 34, y - 26), (x - 14, y - 14)], (x - 8, y - 6), 12)
++    P([(x + 16, y - 6), (x + 44, y - 2), (x + 66, y - 20), (x + 54, y - 26), (x + 54, y - 40), (x + 30, y - 34), (x + 14, y - 22)], (x + 14, y - 12), 11)
+     pl.poloz(pl.maska(cialo.buffer(2.1)) * m, TUSZ)
+     cm = pl.maska(cialo) * m
+     # Współrzędne ciała: u wzdłuż, v w poprzek (-1..1).
+@@ -94,7 +85,7 @@ def karp():
+     V[cm > 0] = (wx * -st[i, 1] + wy * st[i, 0]) / (grub[i] / 2)
+     plam = krok(0.5, 0.52, szum(pl.ksztalt, 34 * pl.s, 402, 2) + 0.05)
+     skora = mieszaj(np.broadcast_to(barwa("#fff6e6"), (*pl.ksztalt, 3)), przejscie(pl, ["#e8242f", "#ff5a2a", "#ff8a2a"], -100, 110, 0.1), plam)
+-    skora = mieszaj(skora, "#2b1c4e", krok(0.6, 0.98, V) * raster_y(pl, 900, -900, 3.4) * 0.9 + krok(0.78, 0.8, V) * 0.35)
++    skora = mieszaj(skora, "#2b1c4e", krok(0.6, 0.98, cien * V) * raster_y(pl, 900, -900, 3.4) * 0.9 + krok(0.78, 0.8, cien * V) * 0.35)
+     pl.poloz(cm, skora)
+     # Łuski: rzędy przesunięte o pół, tuszem; co któraś to pole lutownicze.
+     a, b = U / 8.6, V * 2.6
+@@ -123,19 +114,38 @@ def karp():
+     for sg in (1, -1):
+         pl.poloz(pl.maska(O(pas([(16, 5 * sg, 3), (26, 12 * sg, 2.4), (24, 22 * sg, 1.8), (32, 27 * sg, 1)]), 0, 0)) * m, TUSZ)
+     pl.poloz(pl.maska(O(pas([(20, -4, 2.2), (24, 0, 2.6), (20, 4, 2.2)]), 0, 0)) * m, TUSZ)
+-    # Fale przy ziemi, przed ogonem.
+-    for rz_, (y, r) in enumerate([(-138, 19), (-149, 19), (-160, 19)]):
+-        for k in range(-5, 6):
+-            x = k * 36 + (18 if rz_ % 2 else 0)
+-            fala(pl, m, x, y, r, 5, ["#eafcff", "#1546a0", "#5fd0d6", "#1546a0", "#eafcff"])
+-    pl.kropki([(64, -116), (-60, -112), (-20, -116), (84, -112), (-120, -114), (128, -110)], "#eafcff", 1.5, 10, 16)
+-    # コイ przy krawędzi, pionowo, jak podpis.
++
++
++def podpis(pl, m, dx, dy):
++    """コイ pionowo na czerwonym polu, jak pieczęć."""
+     ko = unary_union([lin([(0, 76), (66, 76)], 15, "ostre"), lin([(62, 83), (62, 6)], 15, "ostre"), lin([(-6, 12), (70, 12)], 15, "ostre")])
+     ii = unary_union([pas([(62, 98, 14), (38, 66, 14), (0, 42, 7)]), lin([(38, 66), (38, -6)], 14, "ostre")])
+     pod = unary_union([prz(ska(ko, 0.42, 0.42, origin=(0, 0)), 113, 100), prz(ska(ii, 0.42, 0.42, origin=(0, 0)), 113, 52)])
+-    pl.poloz(pl.maska(wielokat([(103, 43), (149, 44), (148, 142), (104, 141)])) * m, "#e2304c")
+-    pl.poloz(pl.maska(pod) * m, "#fff6e6")
+-    pl.zacieki(m, "#0c1f5c", 9, 14, 1.3, (Y < -138).astype(np.float32))
++    pl.poloz(pl.maska(prz(wielokat([(103, 43), (149, 44), (148, 142), (104, 141)]), dx, dy)) * m, "#e2304c")
++    pl.poloz(pl.maska(prz(pod, dx, dy)) * m, "#fff6e6")
++
++
++def karp():
++    """Karp koi płynie wzdłuż ulicy, w łuskach ma obwody, za nim księżyc. コイ: karp, ale i miłość. Niski i długi: przy trasie zadań są same niskie mury."""
++    pl = Plotno(1280, 512, 83, (-200, -80, 200, 80))
++    m = pole_farby(pl, -195, -77, 195, 74, 84)
++    X, Y = pl.siatka()
++    pl.poloz(m, przejscie(pl, ["#0c1f5c", "#1546a0", "#1f86c4", "#5fd0d6"], -70, 76, 0.12))
++    pl.poloz(m * raster_y(pl, -20, 60, 5), "#0f3a8c")
++    kol = pl.maska(Point(56, 6).buffer(62)) * m
++    pl.poloz(kol, "#ffe9b0")
++    pl.poloz(kol * raster(pl, 104, -36, 84, 5), "#ff9d5c")
++    los = np.random.default_rng(6)
++    for _ in range(46):
++        x, y, l = -200 + 390 * los.random(), -56 + 122 * los.random(), 22 + 40 * los.random()
++        kreska(pl, m * (1 - kol), [(x, y, 0.4), (x + l / 2, y + 4, 2.0), (x + l, y - 2, 0.4)], 0, "#a8f0ee" if los.random() < 0.6 else "#0c1f5c")
++    ryba(pl, m, lambda x, y: (1.05 * y - 6, -3 - 0.96 * x), -1)
++    for rz_, (y, r) in enumerate([(-66, 17), (-75, 17), (-84, 17)]):
++        for k in range(-7, 8):
++            fala(pl, m, k * 32 + (16 if rz_ % 2 else 0), y, r, 5, ["#eafcff", "#1546a0", "#5fd0d6", "#1546a0", "#eafcff"])
++    pl.kropki([(-160, -44), (-110, -48), (-30, -50), (120, -46), (170, -44)], "#eafcff", 1.3, 9, 14)
++    podpis(pl, m, 40, -78)
++    pl.zacieki(m, "#0c1f5c", 9, 10, 1.2, (Y < -66).astype(np.float32))
+     return pl
+ 
  
 diff --git a/tools/graffiti/szablony.py b/tools/graffiti/szablony.py
 index 42ad4d033..6d69d352d 100644
@@ -243,7 +380,7 @@ index fa3b01c69..9adbfba83 100644
            passages: (f.b.passages?.length ?? 0) + (f.b.doorways?.length ?? 0) > 0,
            neighbourTop: (x, z) => f.neighbour(x, z, f.b.id),
 diff --git a/tools/osm-import/src/graffiti-layers.ts b/tools/osm-import/src/graffiti-layers.ts
-index 975b9d142..158637e2b 100644
+index 975b9d142..df7e3f407 100644
 --- a/tools/osm-import/src/graffiti-layers.ts
 +++ b/tools/osm-import/src/graffiti-layers.ts
 @@ -5,21 +5,30 @@
@@ -253,10 +390,12 @@ index 975b9d142..158637e2b 100644
 +import { seenOnWay } from "./graffiti-way.ts";
  import { unit } from "./props-place.ts";
  
- /** How many such walls, how far apart, how long and high at least (m), and how many pieces one takes. */
- const WALLS = { count: 16, apart: 36, long: 5.5, high: 1.9, most: 9 } as const;
+-/** How many such walls, how far apart, how long and high at least (m), and how many pieces one takes. */
+-const WALLS = { count: 16, apart: 36, long: 5.5, high: 1.9, most: 9 } as const;
 -/** How much of the older piece the younger one takes, and how many go over others on a wall. */
 -export const COVERS = [0.15, 0.4] as const;
++/** How many such walls, how far apart, how long and high at least (m; by the way of the main jobs also so high), and how many pieces one takes. */
++const WALLS = { count: 16, apart: 36, long: 5.5, high: 1.9, most: 9, way: 1.25 } as const;
 +/** How many of them stand by the way of the main jobs, and how near a lamp or a lit board makes a wall one for the night (m). */
 +const BY_WAY = 4;
 +const LIT = 9;
@@ -321,14 +460,14 @@ index 975b9d142..158637e2b 100644
    const walls = spots
 -    .filter((s) => s.share > 0 && s.zone === "street" && s.u1 - s.u0 >= WALLS.long && s.cap - s.bottom >= WALLS.high && s.seen((s.u0 + s.u1) / 2, s.bottom + 1) >= 10)
 -    .sort((a, b) => b.share * (b.u1 - b.u0) * (0.6 + unit(`${b.key}:wall`)) - a.share * (a.u1 - a.u0) * (0.6 + unit(`${a.key}:wall`)) || (a.key < b.key ? -1 : 1));
-+    .filter((s) => s.share > 0 && s.zone !== "pier" && s.zone !== "mural" && s.u1 - s.u0 >= WALLS.long && s.cap - s.bottom >= WALLS.high && s.seen(middle(s), s.bottom + 1) >= 10)
-+    .map((s) => ({ s, way: seenOnWay(s, { u: middle(s), width: 5, bottom: s.bottom, top: s.bottom + 1.8 }), worth: worth(s) }))
++    .filter((s) => s.share > 0 && s.zone !== "pier" && s.zone !== "mural" && s.u1 - s.u0 >= WALLS.long && s.cap - s.bottom >= WALLS.way && s.seen(middle(s), s.bottom + 1) >= 10)
++    .map((s) => ({ s, way: seenOnWay(s, { u: middle(s), width: 5, bottom: s.bottom, top: s.bottom + 1.2 }), worth: worth(s) }))
 +    .sort((a, b) => b.worth - a.worth || (a.s.key < b.s.key ? -1 : 1));
    const done: Pt[] = [];
 -  for (const s of walls) {
 -    const at = s.at((s.u0 + s.u1) / 2);
 +  let byWay = 0;
-+  for (const { s, first } of [...walls.filter((w) => w.way >= 2).sort((a, b) => b.way - a.way || b.worth - a.worth).map(({ s }) => ({ s, first: true })), ...walls.filter((w) => w.s.zone === "street").map(({ s }) => ({ s, first: false }))]) {
++  for (const { s, first } of [...walls.filter((w) => w.way >= 2).sort((a, b) => b.way - a.way || b.worth - a.worth).map(({ s }) => ({ s, first: true })), ...walls.filter((w) => w.s.zone === "street" && w.s.cap - w.s.bottom >= WALLS.high).map(({ s }) => ({ s, first: false }))]) {
 +    const at = s.at(middle(s));
      if (done.length >= WALLS.count) break;
 +    if (first && byWay >= BY_WAY) continue;
@@ -453,13 +592,15 @@ index 3d53917db..c2528ab22 100644
    return { like, apart, paint };
  };
 diff --git a/tools/osm-import/src/graffiti-plan.ts b/tools/osm-import/src/graffiti-plan.ts
-index 97ceb97c3..3625d9329 100644
+index 97ceb97c3..d7180edf5 100644
 --- a/tools/osm-import/src/graffiti-plan.ts
 +++ b/tools/osm-import/src/graffiti-plan.ts
-@@ -9,29 +9,21 @@ import { GRAFFITI_TABLE, type GraffitiKind, graffitiHeight } from "../../../pack
+@@ -8,30 +8,24 @@
+ import { GRAFFITI_TABLE, type GraffitiKind, graffitiHeight } from "../../../packages/core/src/world/decals.ts";
  import type { Pt } from "./geometry.ts";
  import { paintLayers } from "./graffiti-layers.ts";
- import { type DecalSpot, GANG_REACH, HAND_KINDS, type Hand, type PieceRect, designOf, far, fitsOn, nearest, newHand } from "./graffiti-paint.ts";
+-import { type DecalSpot, GANG_REACH, HAND_KINDS, type Hand, type PieceRect, designOf, far, fitsOn, nearest, newHand } from "./graffiti-paint.ts";
++import { type DecalSpot, GANG_REACH, HAND_KINDS, type Hand, type PieceRect, SEEN, designOf, far, fitsOn, nearest, newHand } from "./graffiti-paint.ts";
 +import { WAY_NEAR, seenOnWay, wayAway } from "./graffiti-way.ts";
  import type { DecalZone } from "./props-decals.ts";
  import { unit } from "./props-place.ts";
@@ -479,27 +620,34 @@ index 97ceb97c3..3625d9329 100644
  /** How near the way a name of the user stands (m), and the most of it a pole, a tree or a fence hides. */
  export const BY_THE_WAY = 25;
  export const HIDDEN = 0.05;
- const NAMES = ["nana", "akira", "remur"] as const;
+-const NAMES = ["nana", "akira", "remur"] as const;
 -/** The murals: how wide at least (m), over how much of the wall, and how much of one may be hidden from the pavement. */
 -const MURAL = { width: 4.8, least: 0.55, most: 0.92, hidden: 0.1, eyes: 2, copies: 2 } as const;
++const NAMES = ["akira", "remur", "nana"] as const;
 +/** The murals: over how much of the wall, how much of one may be hidden from the pavement, how high its foot is at most (m), and how much one the way passes is worth. */
-+const MURAL = { least: 0.5, most: 0.96, hidden: 0.1, eyes: 2, copies: 2, foot: 4, way: 12 } as const;
++const MURAL = { least: { zuraw: 0.5, karp: 0.28 }, most: 0.96, hidden: 0.1, eyes: 2, copies: 2, foot: 4 } as const;
++/** What a mural by the way leaves of its wall to a name of the user (m). */
++const NAME_ROOM = 4.9;
  /** The rollers: how many under the eaves and how many on low walls, how far apart, over how much of the wall, how high a roof is one (m). */
 -const ROLLER = { eaves: 7, low: 5, apart: 65, least: 0.4, most: 0.8, high: 4 } as const;
 +const ROLLER = { eaves: 7, low: 5, apart: 65, least: 0.4, most: 0.8, high: 4, mural: 25, eyes: 3, hidden: 0.1 } as const;
  
  /** How willingly a kind goes in a zone. */
  const TASTE: Readonly<Record<DecalZone, Partial<Record<GraffitiKind, number>>>> = {
-@@ -50,7 +42,7 @@ const isClear = (s: DecalSpot, r: PieceRect): boolean =>
+@@ -49,9 +43,9 @@ const isClear = (s: DecalSpot, r: PieceRect): boolean =>
+   [4, 10, 15].every((d) => s.hidden(r, d, 0) <= HIDDEN) && [-25, 25].every((t) => s.hidden(r, 10, t) <= 4 * HIDDEN);
  
  /** The user's three names, big and as tags of the same hands, by the way of the main jobs. */
- const paintNames = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpot>, done: (s: DecalSpot, r: PieceRect) => void): void => {
+-const paintNames = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpot>, done: (s: DecalSpot, r: PieceRect) => void): void => {
 -  const off = (s: DecalSpot): number => Math.max(0, nearest(MAIN_WAY, middle(s)) - BY_THE_WAY + 4);
+-  const walls = spots.filter((s) => s.share > 0 && s.zone !== "pier");
++const paintNames = (hand: Hand, spots: readonly DecalSpot[], left: readonly DecalSpot[], used: Set<DecalSpot>, done: (s: DecalSpot, r: PieceRect) => void): void => {
 +  const off = (s: DecalSpot): number => Math.max(0, wayAway(middle(s)) - BY_THE_WAY + 4);
-   const walls = spots.filter((s) => s.share > 0 && s.zone !== "pier");
++  const walls = [...spots, ...left].filter((s) => s.share > 0 && s.zone !== "pier");
    for (const name of NAMES) {
      const design = designOf(name);
-@@ -101,7 +93,7 @@ export const write = (hand: Hand, s: DecalSpot, design: number, clear = false):
+     const fits = walls.flatMap((s) => {
+@@ -101,7 +95,7 @@ export const write = (hand: Hand, s: DecalSpot, design: number, clear = false):
    const ends = [a, b].filter((u) => s.edges.some((e) => Math.abs(e - u) - width / 2 < 1.5));
    for (const u of [...(unit(`${k}:edge`) < 0.85 ? [...beside, ...ends, anywhere] : [anywhere, ...beside, ...ends])].slice(0, 5)) {
      const up = s.ground(u) + 1.2 + unit(`${k}:y`) * 0.7 - height / 2;
@@ -508,45 +656,70 @@ index 97ceb97c3..3625d9329 100644
        const r = { u, width, bottom, top: bottom + height };
        const mid = bottom + height / 2 - s.ground(u);
        if (mid < 0.95 || mid > 2 || (clear && !isClear(s, r))) continue;
-@@ -113,9 +105,10 @@ export const write = (hand: Hand, s: DecalSpot, design: number, clear = false):
+@@ -112,36 +106,49 @@ export const write = (hand: Hand, s: DecalSpot, design: number, clear = false):
+   return null;
  };
  
- /** The murals, over most of a bare gable that is seen whole from the pavement. */
+-/** The murals, over most of a bare gable that is seen whole from the pavement. */
 -const paintMurals = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpot>): void => {
-+const paintMurals = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpot>): { readonly at: Pt; readonly width: number }[] => {
-+  const done: { at: Pt; width: number }[] = [];
-   const eyes = [15, 20, 25].flatMap((d) => [-35, -15, 0, 15, 35].map((t) => [d, t] as const));
+-  const eyes = [15, 20, 25].flatMap((d) => [-35, -15, 0, 15, 35].map((t) => [d, t] as const));
 -  const walls = spots.filter((s) => s.share > 0 && s.zone !== "plinth" && s.zone !== "pier" && s.u1 - s.u0 >= MURAL.width);
-+  const walls = spots.filter((s) => s.share > 0 && s.zone !== "plinth" && s.zone !== "pier");
-   for (let copy = 0; copy < MURAL.copies; copy++) {
-     for (const name of ["zuraw", "karp"]) {
-       const design = designOf(name);
-@@ -123,25 +116,33 @@ const paintMurals = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpo
-       const fits = walls.flatMap((s) => {
-         if (used.has(s)) return [];
-         const width = Math.min(fitsOn(s, design) ?? 0, s.length * MURAL.most);
+-  for (let copy = 0; copy < MURAL.copies; copy++) {
+-    for (const name of ["zuraw", "karp"]) {
+-      const design = designOf(name);
+-      const { aspect } = GRAFFITI_TABLE[design]!;
+-      const fits = walls.flatMap((s) => {
+-        if (used.has(s)) return [];
+-        const width = Math.min(fitsOn(s, design) ?? 0, s.length * MURAL.most);
 -        if (width < MURAL.width || width < s.length * MURAL.least) return [];
-+        if (width < GRAFFITI_TABLE[design]!.from || width < s.length * MURAL.least) return [];
-         // As low as the pipes and what stands before it let it.
+-        // As low as the pipes and what stands before it let it.
 -        return steps(s.u0 + width / 2, s.u1 - width / 2, 0.5).flatMap((u) => steps(s.bottom, s.cap - 0.1 - width / aspect, 0.6).flatMap((bottom) => {
-+        return steps(s.u0 + width / 2, s.u1 - width / 2, 0.5).flatMap((u) => steps(s.bottom, Math.min(s.ground(u) + MURAL.foot, s.cap - 0.1 - width / aspect), 0.4).flatMap((bottom) => {
-           const r = { u, width, bottom, top: bottom + width / aspect };
-           const good = eyes.filter(([d, t]) => {
-             const from = { far: [d], turn: [t] };
-             return s.hidden(r, d, t) <= MURAL.hidden && [r.bottom + 0.4, (r.bottom + r.top) / 2, r.top - 0.4].every((y) => s.seen(u - width * 0.42, y, from) > 0 && s.seen(u + width * 0.42, y, from) > 0);
-           }).length;
+-          const r = { u, width, bottom, top: bottom + width / aspect };
+-          const good = eyes.filter(([d, t]) => {
+-            const from = { far: [d], turn: [t] };
+-            return s.hidden(r, d, t) <= MURAL.hidden && [r.bottom + 0.4, (r.bottom + r.top) / 2, r.top - 0.4].every((y) => s.seen(u - width * 0.42, y, from) > 0 && s.seen(u + width * 0.42, y, from) > 0);
+-          }).length;
 -          return good < MURAL.eyes ? [] : [{ s, r, score: good + width - Math.abs(u - s.length / 2) * 0.5 - nearest(MAIN_WAY, s.at(u)) / 60 - (bottom - s.bottom) * 0.3 }];
-+          return good < MURAL.eyes ? [] : [{ s, r, score: good + width - Math.abs(u - s.length / 2) * 0.5 + (seenOnWay(s, r) > 0 ? MURAL.way : 0) - wayAway(s.at(u)) / 60 - (bottom - s.bottom) * 0.3 }];
-         }));
-       }).sort((p, q) => q.score - p.score || (p.s.key < q.s.key ? -1 : 1));
-       const got = fits.find(({ s, r }) => hand.paint(s, design, r.u, r.width, r.bottom, { fresh: true }));
+-        }));
+-      }).sort((p, q) => q.score - p.score || (p.s.key < q.s.key ? -1 : 1));
+-      const got = fits.find(({ s, r }) => hand.paint(s, design, r.u, r.width, r.bottom, { fresh: true }));
 -      if (got) used.add(got.s);
-+      if (!got) continue;
-+      used.add(got.s);
-+      done.push({ at: got.s.at(got.r.u), width: got.r.width });
-     }
-   }
-+  return done;
+-    }
+-  }
++/** The murals: one by the way of the main jobs, then over most of a bare gable or along a wall; seen whole from the pavement, nothing bolted over them. */
++const paintMurals = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpot>, done: (s: DecalSpot, r: PieceRect) => void): { readonly at: Pt; readonly width: number }[] => {
++  const eyes = [10, 15, 20, 25].flatMap((d) => [-35, -15, 0, 15, 35].map((t) => [d, t] as const));
++  const walls = spots.filter((s) => s.share > 0 && s.zone !== "pier" && s.u1 - s.u0 >= 6 && s.cap - s.bottom >= 2);
++  const placed: { at: Pt; width: number }[] = [];
++  const paint = (name: "zuraw" | "karp", byWay: boolean): void => {
++    const design = designOf(name);
++    const { aspect, from: least } = GRAFFITI_TABLE[design]!;
++    const fits = walls.flatMap((s) => {
++      if (used.has(s) || (byWay && wayAway(middle(s)) > WAY_NEAR)) return [];
++      const width = Math.min(fitsOn(s, design) ?? 0, s.length * MURAL.most, byWay ? s.u1 - s.u0 - NAME_ROOM : Infinity);
++      if (width < least || width < s.length * MURAL.least[name]) return [];
++      // As low as what stands before it lets it.
++      const [a, b] = [s.u0 + width / 2, s.u1 - width / 2];
++      return (byWay ? [a, b] : steps(a, b, 0.5)).flatMap((u) => steps(s.bottom, Math.min(s.ground(u) + MURAL.foot, s.cap - 0.1 - width / aspect), 0.4).flatMap((bottom) => {
++        const r = { u, width, bottom, top: bottom + width / aspect };
++        const good = eyes.filter(([d, t]) => {
++          const from = { far: [d], turn: [t] };
++          return s.hidden(r, d, t) <= MURAL.hidden && [r.bottom + 0.4, (r.bottom + r.top) / 2, r.top - 0.4].every((y) => s.seen(u - width * 0.42, y, from) > 0 && s.seen(u + width * 0.42, y, from) > 0);
++        }).length;
++        const way = byWay ? seenOnWay(s, r) : 0;
++        return good < MURAL.eyes || (byWay && way === 0) ? [] : [{ s, r, score: good + way + width - Math.abs(u - s.length / 2) * 0.5 - (bottom - s.bottom) * 0.3 }];
++      }));
++    }).sort((p, q) => q.score - p.score || (p.s.key < q.s.key ? -1 : 1));
++    const got = fits.find(({ s, r }) => hand.paint(s, design, r.u, r.width, r.bottom, { fresh: true }));
++    if (!got) return;
++    used.add(got.s);
++    done(got.s, got.r);
++    placed.push({ at: got.s.at(got.r.u), width: got.r.width });
++  };
++  paint("karp", true);
++  for (let copy = 0; copy < MURAL.copies; copy++) paint("zuraw", false);
++  paint("karp", false);
++  return placed;
  };
  
 +/** From how many places on the ground, 20 to 30 m off, the whole word is seen. */
@@ -560,7 +733,7 @@ index 97ceb97c3..3625d9329 100644
    const placed: Pt[] = [];
    const count = { eaves: 0, low: 0 };
    const walls = spots.filter((s) => s.share > 0 && s.zone !== "plinth" && s.zone !== "pier").sort((a, b) => unit(`${a.key}:roll`) - unit(`${b.key}:roll`) || (a.key < b.key ? -1 : 1));
-@@ -155,7 +156,12 @@ const paintRollers = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSp
+@@ -155,7 +162,12 @@ const paintRollers = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSp
        const fit = Math.min(fitsOn(s, design) ?? 0, s.length * ROLLER.most);
        const least = Math.max(GRAFFITI_TABLE[design]!.from, s.length * ROLLER.least);
        const tries = [1, 0.85, 0.7].map((k) => fit * k).filter((w) => w >= least).flatMap((width) => [0.5, 0.25, 0.75, 0, 1].map((t) => ({ width, u: s.u0 + width / 2 + t * (s.u1 - s.u0 - width) })));
@@ -574,12 +747,12 @@ index 97ceb97c3..3625d9329 100644
        if (!got) continue;
        placed.push(s.at(mid));
        count[where]++;
-@@ -177,12 +183,15 @@ const paintRest = (hand: Hand, first: readonly DecalSpot[], hebi: readonly Pt[])
+@@ -177,12 +189,15 @@ const paintRest = (hand: Hand, first: readonly DecalSpot[], hebi: readonly Pt[])
      const m = unit(`${s.building}:mood`);
      return m < 0.62 ? 0.02 : 1.5;
    };
 +  // What one passes on the way of the main jobs is painted wherever it may be.
-+  const byWay = (s: DecalSpot): boolean => s.share > 0 && wayAway(middle(s)) <= WAY_NEAR - 3 && unit(`${s.key}:way`) < 0.8 && seenOnWay(s, { u: (s.u0 + s.u1) / 2, width: Math.min(2, s.u1 - s.u0), bottom: s.bottom, top: Math.min(s.cap, s.bottom + 1.8) }, 0.5) > 0;
++  const byWay = (s: DecalSpot): boolean => s.share > 0 && wayAway(middle(s)) <= WAY_NEAR - 2 && s.seen((s.u0 + s.u1) / 2, s.bottom + 1) >= SEEN;
    const room = (s: DecalSpot): number => (s.u1 - s.u0) * Math.min(4, s.cap - s.bottom);
 -  let queue = [...first].sort((a, b) => room(b) - room(a) || (a.key < b.key ? -1 : 1));
 +  const way = new Set(first.filter(byWay));
@@ -592,7 +765,7 @@ index 97ceb97c3..3625d9329 100644
        const mid = middle(s);
        const choice = GRAFFITI_TABLE.flatMap((d, design) => {
          const taste = TASTE[s.zone][d.kind] ?? 0;
-@@ -207,23 +216,32 @@ const spray = (hand: Hand, s: DecalSpot, design: number): PieceRect | null => {
+@@ -207,10 +222,12 @@ const spray = (hand: Hand, s: DecalSpot, design: number): PieceRect | null => {
    const fit = fitsOn(s, design)!;
    const { from } = GRAFFITI_TABLE[design]!;
    const width = Math.max(from, fit - unit(`${k}:w`) * 0.35 * (fit - from));
@@ -608,30 +781,27 @@ index 97ceb97c3..3625d9329 100644
    }
    return null;
  };
- 
- /** Plans the graffiti on the city's free stretches; `hebi` are where the gang's people stand. */
+@@ -219,11 +236,12 @@ const spray = (hand: Hand, s: DecalSpot, design: number): PieceRect | null => {
  export const paintCity = (spots: readonly DecalSpot[], hebi: readonly Pt[]): void => {
-+  console.log(diag(spots).join("\n")); // PROBA
    const hand = newHand(hebi);
    const used = new Set<DecalSpot>();
-   const left: DecalSpot[] = [];
-   paintNames(hand, spots, used, (s, r) => left.push(...beside(s, r)));
+-  const left: DecalSpot[] = [];
+-  paintNames(hand, spots, used, (s, r) => left.push(...beside(s, r)));
 -  paintMurals(hand, spots, used);
 -  paintRollers(hand, spots, used);
-+  const murals = paintMurals(hand, spots, used);
+-  const layered = paintLayers(hand, spots.filter((s) => !used.has(s)), (s) => used.add(s));
++  let left: DecalSpot[] = [];
++  const rest = (s: DecalSpot, r: PieceRect): void => { left = [...left.filter((q) => q !== s), ...beside(s, r)]; };
++  const murals = paintMurals(hand, spots, used, rest);
++  paintNames(hand, spots, left, used, rest);
 +  paintRollers(hand, spots, used, murals);
-   const layered = paintLayers(hand, spots.filter((s) => !used.has(s)), (s) => used.add(s));
++  const layered = paintLayers(hand, [...left, ...spots].filter((s) => !used.has(s)), (s) => used.add(s));
    const free = spots.filter((s) => !used.has(s) && !layered.some((p) => far(p, middle(s)) < 8));
-   paintRest(hand, [...left, ...free], hebi);
+-  paintRest(hand, [...left, ...free], hebi);
++  paintRest(hand, [...left.filter((s) => !used.has(s)), ...free], hebi);
  };
-+export const diag = (spots: readonly DecalSpot[]): string[] => // PROBA
-+  spots.flatMap((s) => { // PROBA
-+    const mid = (s.u0 + s.u1) / 2; const g = s.ground(mid); // PROBA
-+if (wayAway(s.at(mid)) > 46 || s.cap - s.bottom < 0.8) return []; // PROBA
-+    return [`${s.key} sh ${s.share.toFixed(2)} ${s.at(mid).x.toFixed(0)},${s.at(mid).z.toFixed(0)} dl ${(s.u1 - s.u0).toFixed(1)} od ${(s.bottom - g).toFixed(1)} do ${(s.cap - g).toFixed(1)} widac ${s.seen(mid, s.bottom + 3)} trasa ${wayAway(s.at(mid)).toFixed(0)} seenOnWay ${seenOnWay(s, { u: mid, width: Math.min(5, s.u1 - s.u0), bottom: s.bottom, top: Math.min(s.cap, s.bottom + 1.8) })}`]; // PROBA
-+  }); // PROBA
 diff --git a/tools/osm-import/src/props-decals.ts b/tools/osm-import/src/props-decals.ts
-index 8bb7cd306..56a2a20a0 100644
+index 8bb7cd306..1714e7552 100644
 --- a/tools/osm-import/src/props-decals.ts
 +++ b/tools/osm-import/src/props-decals.ts
 @@ -89,6 +89,8 @@ export interface DecalWall {
@@ -734,23 +904,15 @@ index 8bb7cd306..56a2a20a0 100644
  export interface DecalsOut {
    /** Pieces placed per kind and district. */
    readonly per: Record<string, Record<string, number>>;
-@@ -439,12 +456,15 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
-   const byBuilding = new Map<string, DecalWall[]>();
+@@ -440,6 +457,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
    for (const w of walls) byBuilding.set(w.building, [...(byBuilding.get(w.building) ?? []), w]);
    const spots: DecalSpot[] = [];
-+  const allTaken: Rect[][] = []; // PROBA
    const seen = seenFrom(site.chunks, ctx.raised);
 +  const lamps = [...byChunk.values()].flat().filter((i) => LAMPS.has(i.prop));
    const hidden = hiddenBy([...byChunk.values()].flat(), site.chunks);
    for (const [building, list] of byBuilding) {
      const tags = ctx.buildingTags?.get(list[0]!.osm);
-     // What each wall already carries: its doors (ADR-0058 stage 9), then the plate, the graffiti round them.
-     const taken = list.map((w): Rect[] => doorsOn(w, doors));
-+    allTaken.push(...taken); // PROBA
-     const plate = tags ? plateSpot(site, list, tags, ctx) : null;
-     if (plate) {
-       const got = settle(site, plate.w, plate.s, ctx, true, taken[list.indexOf(plate.w)]!);
-@@ -457,19 +477,23 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
+@@ -457,13 +475,15 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
        const edges = [0, w.length, ...taken[k]!.flatMap((r) => [r.u0, r.u1]), ...(w.fixtures ?? []).filter(isPipe).map((r) => (r.u0 + r.u1) / 2)];
        const along = { x: (w.b.x - w.a.x) / w.length, z: (w.b.z - w.a.z) / w.length };
        for (const zone of zonesOf(w)) {
@@ -758,7 +920,6 @@ index 8bb7cd306..56a2a20a0 100644
 +        graffitiStretches(w, zone, ctx).map((s) => clearOfTrims(w, s)).forEach((s, i) => {
            spots.push({
 -            ...s, building, zone, key: `${building}:${k}:${zone}:${i}`, length: w.length, edges,
-+            ...s, osm: w.osm, district: w.district, holo: w.holo, // PROBA
 +            building, zone, key: `${building}:${k}:${zone}:${i}`, length: w.length, edges,
              light: zone === "plinth" ? w.light?.band ?? 0.1 : w.light?.wall ?? 0.4,
              hidden: (r, away, turn) => hidden({ at: pointOn(w, r.u), along, n: { x: w.nx, z: w.nz }, half: r.width / 2, bottom: r.bottom, top: r.top }, ctx.groundY(pointOn(w, r.u)), away, turn),
@@ -769,18 +930,3 @@ index 8bb7cd306..56a2a20a0 100644
              seen: (u, y, eyes) => seen(pointOn(w, u), { x: w.nx, z: w.nz }, ctx.groundY(pointOn(w, u)), y, eyes),
              share: (PAINT[w.district] ?? 0) * ZONE_SHARE[zone],
              put: (p) => {
-               // A building over a district's edge: the piece goes by the district it is in.
-               const got = (PAINT[site.chunkAt(pointOn(w, p.u))?.district ?? ""] ?? 0) <= 0 ? "district" : settle(site, w, { kind: "graffiti", ...p }, ctx, zone !== "mural", taken[k]!);
-               if (typeof got === "string") rejected[`graffiti ${got}`] = (rejected[`graffiti ${got}`] ?? 0) + 1;
-+              else if ((globalThis as any).__put) (globalThis as any).__put({ ...got, L: w.length, W: `${building}:${k}`, zone, light: zone === "plinth" ? w.light?.band : w.light?.wall }); // PROBA
-               else put(got);
-               return typeof got !== "string";
-             },
-@@ -478,6 +502,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
-       }
-     });
-   }
-+  if ("__graf" in globalThis) (globalThis as any).__graf = { spots, hebi: ctx.hebi ?? [], taken: allTaken }; // PROBA
-   paintCity(spots, ctx.hebi ?? []);
-   for (const s of street) put(s.item);
-   return { per, rejected };
