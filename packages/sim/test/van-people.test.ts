@@ -1,4 +1,5 @@
 import { VEHICLE_SIZE, type SaveSnapshot, hm } from "@seki/core";
+import { World } from "miniplex";
 import { describe, expect, it } from "vitest";
 import { type Entity, Simulation, ground } from "../src";
 import { ACTIVITY_SPOTS } from "../src/content/activity-spots";
@@ -6,10 +7,11 @@ import { CROWD_SPOTS } from "../src/content/crowd-spots";
 import { crowdLanes } from "../src/content/crowd";
 import { bodyClearance } from "../src/content/furniture-index";
 import { inBuilding, nearestWall } from "../src/content/lublin/places";
+import { groundY } from "../src/content/lublin/terrain";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { SIM_DT } from "../src/step-rate";
 import { makeWayForVan } from "../src/systems/ai/van-way";
-import { clearsSeat } from "../src/systems/traffic-yield";
+import { clearsSeat, lookAhead } from "../src/systems/traffic-yield";
 import type { SimContext } from "../src/world/context";
 import { CIVIL } from "../src/world/driver-profile";
 import { halfSize, lanePose } from "../src/world/traffic";
@@ -37,7 +39,8 @@ describe("a walker in a delivery van's way", () => {
     ({ id: 7, position: { x, y, z }, velocity: { x: 9, y: 9, z: 9 }, yaw: 0, body: { radius: 0.35, height: 1.7 }, passerby: { waypoint: { x: 1, y: 0, z: 1 }, lane: { lane: crowdLanes()[0]!.id, phase: 0, speed: 1.2, dir: 1, shift: 0, avoid: 0, rejoin: null } } }) as unknown as Walker;
   let tick = 0;
   const step = (w: Walker, ...vans: V[]): boolean => makeWayForVan({ tick: ++tick, world: vansWorld(vans) } as unknown as SimContext, w);
-  const vansWorld = (vans: V[]) => ({ with: () => vans });
+  let reads = 0;
+  const vansWorld = (vans: V[]) => ({ with: () => (reads++, vans) });
   const touch = VAN.w + 0.35 + 0.1;
   const nose = VAN.l + 0.35 + 0.1;
   const free = VAN.w + BODY + SIDE;
@@ -49,12 +52,33 @@ describe("a walker in a delivery van's way", () => {
       expect(Math.sign(w.velocity.x)).toBe(side);
       expect(w.velocity.z).toBeLessThan(0);
       expect(Math.hypot(w.velocity.x, w.velocity.z)).toBeCloseTo(1.2, 6);
-      expect(Math.abs(w.velocity.x)).toBeGreaterThan(Math.abs(w.velocity.z));
+      // Rather more aside than back.
+      expect(w.velocity.z / Math.abs(w.velocity.x)).toBeLessThan(-0.5);
+      expect(w.velocity.z / Math.abs(w.velocity.x)).toBeGreaterThan(-0.7);
       expect(w.yaw).toBeCloseTo(Math.atan2(w.velocity.x, w.velocity.z), 6);
       expect(step(walker(side * (touch + 0.01), 1), van())).toBe(false);
     }
     expect(step(walker(1, nose - 0.01), van())).toBe(true);
     expect(step(walker(1, nose + 0.01), van())).toBe(false);
+  });
+
+  it("leaves alone one no van is by: its place on its route runs on", () => {
+    const w = walker(touch + 0.01, 1);
+    expect(step(w, van())).toBe(false);
+    expect(w.passerby.lane.rejoin).toBeNull();
+    expect(w.passerby.waypoint).toEqual({ x: 1, y: 0, z: 1 });
+    expect(w.velocity).toEqual({ x: 9, y: 9, z: 9 });
+  });
+
+  it("looks the vans up once a step for all walkers, and anew the next", () => {
+    const world = vansWorld([van()]);
+    const at = (t: number): void => void makeWayForVan({ tick: t, world } as unknown as SimContext, walker(5, 1));
+    reads = 0;
+    at(1001);
+    at(1001);
+    expect(reads).toBe(1);
+    at(1002);
+    expect(reads).toBe(2);
   });
 
   it("only from a delivery van on its floor that drives on: no street car, no wreck, none a deck below", () => {
@@ -134,7 +158,33 @@ describe("a delivery van passing one at their place", () => {
   });
 });
 
+describe("what a delivery van reads before it", () => {
+  const { r, i } = KRAKOWSKIE;
+  /** How fast it may drive at 200 m of its line with one `ahead` m before it, `off` m to its right. */
+  const allowed = (ahead: number, off: number, o: Partial<Entity>): number => {
+    const [p, q] = [lanePose(r, 200), lanePose(r, 200 + ahead)];
+    const who = { id: 7, position: ground(q.x + q.tz * off, q.z - q.tx * off), body: { radius: 0.35, height: 1.7 }, velocity: { x: 0, y: 0, z: 0 }, ...o } as unknown as Entity;
+    const v = { id: 9, position: ground(p.x, p.z), yaw: p.yaw, vehicle: { route: i, s: 200, v: 0, aside: 0, blocked: 0, half: VAN, damage: 0 } } as unknown as V;
+    const world = new World<Entity>();
+    world.add(who);
+    return lookAhead({ world } as unknown as SimContext, v, new Map([[v.id, v]]), p).allowed;
+  };
+  const seat = { passerby: {} } as unknown as Partial<Entity>;
+  const by = VAN.w + BODY + SEAT + 0.03;
+
+  it("is a crawl by one at their place beside its line, a stand before one on it, and before a walker or the player as near as that", () => {
+    expect(allowed(4, by, seat)).toBeCloseTo(2, 6);
+    expect(allowed(VAN.l + BODY + 1, 0, seat)).toBe(0);
+    expect(allowed(VAN.l + BODY + 1, by, { passerby: { lane: {} } } as unknown as Partial<Entity>)).toBe(0);
+    expect(allowed(VAN.l + BODY + 1, by, { player: {} } as unknown as Partial<Entity>)).toBe(0);
+  });
+});
+
 describe("the places residents stand and sit at", () => {
+  it("the one by Olejna's corner stands at its wall still", () => {
+    expect(ACTIVITY_SPOTS.filter((s) => Math.hypot(s.at.x - 530.4, s.at.z + 50.9) < 0.8)).toHaveLength(1);
+  });
+
   it("none lies on a delivery van's line, nor in its room to drive by", () => {
     const spots = [...CROWD_SPOTS.filter((s) => !s.indoor), ...ACTIVITY_SPOTS].map((s) => s.at);
     const on = lanes.flatMap(({ r }) => {
@@ -165,6 +215,7 @@ describe("the places residents stand and sit at", () => {
       expect(Math.sin(b!.yaw) * (a!.at.x - b!.at.x) + Math.cos(b!.yaw) * (a!.at.z - b!.at.z)).toBeCloseTo(d, 6);
       for (const s of [a!, b!]) {
         expect(s.does).toEqual(["talk"]);
+        expect(s.at.y).toBeCloseTo(groundY(s.at.x, s.at.z), 1);
         expect(inBuilding(s.at.x, s.at.z)).toBe(false);
         expect(nearestWall(s.at.x, s.at.z).d).toBeGreaterThan(0.5);
         expect(bodyClearance(s.at.x, s.at.z)).toBeGreaterThan(0.39);
