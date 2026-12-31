@@ -33,3 +33,11 @@ Wszystko zapisane w gałęzi, HEAD c6b67a7a8, drzewo czyste. Nie zaczynaj od now
 4. Budżet tłumu: zmierz, ile kosztuje cały tłum na Krakowskim (cel do +1,0 ms na klatkę bez GPU); przy przekroczeniu podaj liczbę i propozycję, zamiast skracać po cichu.
 5. Wyjątki dłoni Moriego (punkt 5 zakresu) i lista testów z sekcji „Testy na etapie obrazu”. Raport.
 Maszyna jest obciążona, a GitHub Actions ma od 20:05 opóźnienia: filmy i pomiary lokalnie, po jednym.
+
+## CI na PR #2232, 31.12 07:40 (dla rundy 2, wiążące jak uwagi blokujące)
+Sześć rzeczy pada na cf9e87902, żadnego limitu nie podnosisz. Najpierw sprawdź każdą na origin/main, potem napraw ruch, ubranie albo podział klasy:
+1. `packages/engine/test/leg-skin.test.ts` „getting up”: ganger, goro i kurosawa mają 4-5 miejsc skóry nóg poza spodniami, limit poniżej 4.
+2. `packages/engine/test/backpack-fit.test.ts` (kobieta: stanie, chód, bieg, kucanie): jeden pomiar 123,8 zamiast ponad 148 albo pasy 8,44 zamiast poniżej 3; przypisz komunikaty do testów z logu.
+3. `packages/engine/test/sheet-worn.test.ts` „moves a sheet as cloth near the camera…”: drugi z tych dwóch komunikatów.
+4. `tools/code-health/test/god-objects.test.ts` i `god-measures.test.ts`: `HumanoidRetarget` w model-rig.ts ma 22 składowe i 21 pól, limit 20. Wydziel część do osobnego pliku, bez wpisu do bazy.
+Logi: `gh api repos/rembednarczyk/spinaltap/actions/jobs/<id>/logs`, id 163843225133, 163843225112, 163843225044.

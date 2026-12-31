@@ -1,5 +1,36 @@
+diff --git a/tools/blender/characters/seki/build.py b/tools/blender/characters/seki/build.py
+index eeb217577..4ae1b4107 100644
+--- a/tools/blender/characters/seki/build.py
++++ b/tools/blender/characters/seki/build.py
+@@ -39,7 +39,7 @@ def built():
+     hairdo.grown(figure, implants.crown())
+     neckline.chest(figure, shirt, lip)
+     implants.made(figure)
+-    return figure
++    return figure, field
+ 
+ 
+ def main():
+@@ -47,7 +47,7 @@ def main():
+     ask.add_argument('--out', required=True)
+     ask.add_argument('--surowe', action='store_true')
+     a = ask.parse_args()
+-    figure = built()
++    figure, field = built()
+     colours.cloth(figure)
+     colours.sash(figure)
+     jacket.bands(figure)
+@@ -55,6 +55,8 @@ def main():
+     cloth = jacket.copy_of(figure.part('Tops'))
+     lighter.lighter(figure)
+     legs.calm(figure.part('Bottoms'))
++    for key in ('Bottoms', 'Accessory_02'):  # the trousers with their pocket
++        legs.slimmed(figure.part(key), field.axis_now)
+     jacket.collared(figure, cloth)
+     jacket.hidden(figure)
+     merged.merged(figure)
 diff --git a/tools/blender/characters/seki/hairdo.py b/tools/blender/characters/seki/hairdo.py
-index 2ec42ce52..a29cef3d0 100644
+index 2ec42ce52..5f29dad2c 100644
 --- a/tools/blender/characters/seki/hairdo.py
 +++ b/tools/blender/characters/seki/hairdo.py
 @@ -11,7 +11,7 @@ from sheets import flat, lay
@@ -20,12 +51,9 @@ index 2ec42ce52..a29cef3d0 100644
  
  
  def teeth(share, deep, gap, seed, tip):
-@@ -163,10 +163,10 @@ def teeth(share, deep, gap, seed, tip):
-     return np.array(out_), at
+@@ -165,8 +165,8 @@ def teeth(share, deep, gap, seed, tip):
  
- 
--STRANDS = 17
-+STRANDS = 18
+ STRANDS = 17
  # How far the hair stands off the skull below the ear's top, by the share of the way to the hem: behind, and beside the face, where it is a bell.
 -BEHIND_OFF = [0, .30, .55, .75, .90, 1], [0, .0060, .0060, -.0005, -.0110, -.0190]
 -BESIDE_OFF = [0, .15, .30, .55, .75, .90, 1], [0, .0150, .0195, .0205, .0170, .0110, .0060]
@@ -62,7 +90,7 @@ index 2ec42ce52..a29cef3d0 100644
      p, n = hung(180 + (2 * columns[:, 0] - 1) * spread, y, share, off)
      edge = np.interp(np.minimum(columns[:, 0], 1 - columns[:, 0]), [0, .02], [1, 0]) * (y < 1.47)
      p -= n * [1, 0, 1] * (.010 * edge)[..., None]
-@@ -217,30 +218,35 @@ def mane():
+@@ -217,30 +218,37 @@ def mane():
      return p, n, colours, turn
  
  
@@ -75,15 +103,17 @@ index 2ec42ce52..a29cef3d0 100644
 -    z = np.interp(u, [0, .5, 1], [.0285, .0390, .0445]) * np.ones((4, 1))
 +def filling(sign, low):
 +    """The dark mass seen from the front beside the neck: behind the ear, from the mane's front edge in to the neck, or (`low`) behind the long lock down to the chin."""
-+    u = np.linspace(0, 1, 9 if low else 5)
++    u = np.linspace(0, 1, 7 if low else 5)
 +    if low:  # close behind the lock, so from the side and from behind it is one with it
-+        end = np.interp(u, [0, 1], [1.3540, 1.3600]) + np.array([.001, .005, .011, 0, .005, .010, 0, .004, .009])
++        end = np.interp(u, [0, 1], [1.3540, 1.3600]) + np.array([.001, .008, 0, .005, .010, 0, .008])
 +        rows = ((.0880, .0700), (-.0100, -.0140)), ((.0750, .0495), (-.0240, -.0290))
-+        y = np.stack([np.full(9, 1.4140), end])
++        y = np.stack([np.full(7, 1.4140), end])
 +    else:
 +        rows = ((.0985, .0500), (.0285, .0445)), ((.0960, .0560), (.0330, .0445))
 +        y = np.stack([np.full(5, 1.4640), np.full(5, 1.3980)])
 +    x, z = (np.array([row[0] + (row[1] - row[0]) * u for row in kind]) for kind in zip(*rows))
++    x, y, z = (np.stack([v[0], v.mean(0), v[1]]) for v in (x, y, z))
++    z[1, 1:-1] -= .0015  # round to both sides, or its flat corners would lie on those of the body `backed` gives it
      p = np.stack([sign * x, y, z], -1)
      n = unit(np.broadcast_to([.35 * sign, .1, -1.], p.shape))
 -    return p, n, lambda a, b, s, t: lay(flat(a, DARK), (t > .55 + .3 * wave(s * 4, 71)) | (s > .8), DEEP), np.full(9, -sign * 100.)
@@ -112,16 +142,16 @@ index 2ec42ce52..a29cef3d0 100644
      p, n = hung(sign * turn, y, 1., out_)
      n = unit(n - np.array([0, 0, 1.]) * .45)
      return p, n, lambda a, b, s, t: lay(flat(a, BASE) * BEHIND_TONE, t > .62 + .25 * wave(s * 3, 73), DARK), np.full(3, sign * float(at))
-@@ -248,12 +254,12 @@ def wing(sign):
+@@ -248,12 +256,12 @@ def wing(sign):
  
  # The fringe read off the drawing, from her right to her left: the strands' points (millimetres from the middle, height, half the width of a blunt end)
  # and the feet of the slits between them. Two slits are open high over the brows; the middle strand is the broad one that comes down to the nose.
 -TIPS = ((-79.0, 1.4460, 0), (-59.5, 1.4640, 0), (-44.1, 1.4654, 0), (-36.0, 1.4728, 0), (-27.7, 1.4629, 0), (-15.4, 1.4698, 0),
-+TIPS = ((-80.0, 1.4600, 0), (-68.0, 1.4790, 0), (-57.0, 1.4730, 0), (-44.1, 1.4654, 0), (-36.0, 1.4728, 0), (-27.7, 1.4629, 0), (-15.4, 1.4698, 0),
++TIPS = ((-80.0, 1.4640, 0), (-68.0, 1.4790, 0), (-57.0, 1.4730, 0), (-44.1, 1.4654, 0), (-36.0, 1.4728, 0), (-27.7, 1.4629, 0), (-15.4, 1.4698, 0),
          (-0.7, 1.458, 7.5), (11.8, 1.4629, 0), (18.1, 1.4715, 0), (26.5, 1.4654, 0), (40.9, 1.4757, 0), (48.3, 1.4679, 0),
 -        (59.5, 1.4655, 0), (79.0, 1.4470, 0))
 -SLITS = ((-65.5, 1.4740), (-50.2, 1.4875), (-40.4, 1.4906), (-31.1, 1.4862), (-21.3, 1.5034), (-9.8, 1.4801),
-+        (57.0, 1.4740, 0), (68.0, 1.4780, 0), (80.0, 1.4610, 0))
++        (57.0, 1.4740, 0), (68.0, 1.4780, 0), (80.0, 1.4650, 0))
 +SLITS = ((-73.5, 1.4910), (-62.5, 1.4880), (-50.2, 1.4875), (-40.4, 1.4906), (-31.1, 1.4862), (-21.3, 1.5034), (-9.8, 1.4801),
           (7.8, 1.4801), (15.2, 1.4826), (21.3, 1.4862), (36.0, 1.5107), (44.6, 1.4899), (51.7, 1.4862),
 -         (65.5, 1.4740))
@@ -129,7 +159,7 @@ index 2ec42ce52..a29cef3d0 100644
  FRINGE_WIDE = 64  # degrees on each side; what lies past 56 is under the long lock
  BEND = 1.4  # how late a strand narrows to its point: 1 is a straight tooth
  
-@@ -264,7 +270,7 @@ def fringe():
+@@ -264,7 +272,7 @@ def fringe():
      r, x, _ = out(fan)
      side = lambda mm: np.interp(np.asarray(mm, float) / 1000, -r * x, fan)  # her right is +x and less than 0 degrees
      feet = np.array([side(m) for m, _ in SLITS])
@@ -138,7 +168,16 @@ index 2ec42ce52..a29cef3d0 100644
      crown, down = level((2.01, 15, 28, 41, 53, 62, 70))
      v = np.array([0, .42, .76, 1.])
      turns, heights = [], []
-@@ -300,8 +306,8 @@ def fringe():
+@@ -283,7 +291,7 @@ def fringe():
+     free = np.concatenate([np.zeros(7), v])[:, None]
+     turn = np.concatenate([np.repeat(turn[:1], 7, 0), turn])
+     temple = np.interp(np.abs(turn), [38, 50], [0, 1])  # there it hangs clear of the lashes
+-    p, n = hung(turn, y, share, .0030 * share - .0035 * free * (y < 1.490) * (1 - 2 * temple) + .0014 * ((number % 2) * 2 - 1) * free)
++    p, n = hung(turn, y, share, .0030 * share - .0035 * free * (y < 1.490) * (1 - 2 * temple) + .0014 * (1 - (number % 2) * 2) * free)
+ 
+     def colours(a, b, s, t):
+         im = flat(a, BASE)
+@@ -300,8 +308,8 @@ def fringe():
  
  
  # The long lock before the ear: height, its back edge, its front edge (metres along the head), how far out its middle and its front edge lie.
@@ -149,7 +188,7 @@ index 2ec42ce52..a29cef3d0 100644
  
  
  def long_lock(sign):
-@@ -358,7 +364,7 @@ def cap():
+@@ -358,7 +366,7 @@ def cap():
      for k, (a, e) in enumerate(zip(angles, end)):
          side = np.clip(abs(a - 180) / 90, 0, 1)
          behind = np.clip((82 - abs(a - 180)) / 10, 0, 1)
@@ -158,7 +197,7 @@ index 2ec42ce52..a29cef3d0 100644
      return p, n
  
  
-@@ -393,17 +399,18 @@ def weights(p, angle, chains, head):
+@@ -393,17 +401,18 @@ def weights(p, angle, chains, head):
      return np.tile([head, *bones, *[0] * (3 - len(bones))], (len(p), 1)), w
  
  
@@ -168,7 +207,7 @@ index 2ec42ce52..a29cef3d0 100644
 -CLOSED = 2, 3, 6, 7, 8, 9, 10, 11  # the strips with another side
 -DENSE = .40, .40, .25, .25, .92, .92, .92, .92, .10, .10, .10, .10  # how fine the picture of each sheet is
 +CLOSED = 2, 3, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17  # the strips with another side
-+DENSE = .40, .40, .25, .25, .92, .92, .92, .92, .10, .10, .10, .10, .40, .40, .25, .25, .10, .10  # how fine the picture of each sheet is
++DENSE = .30, .30, .15, .15, .92, .92, .70, .70, .10, .10, .10, .10, .30, .30, .15, .15, .10, .10  # how fine the picture of each sheet is
  
  
  def grown(figure, held=()):
@@ -182,3 +221,33 @@ index 2ec42ce52..a29cef3d0 100644
      shown = [sheets.Sheet(p, colour, f'pasmo {k}', min(DENSE[k], .90 * SIZE / sheets.DENSITY / sheets.Sheet(p, None).size()[0])) for k, (p, _, colour, _) in enumerate(made)]
      p, n = cap()
      shown.append(sheets.Sheet(p, lambda a, b, s, t: lay(flat(a, DEEP), t < .22, BASE), 'czepiec', .12))
+diff --git a/tools/blender/characters/seki/legs.py b/tools/blender/characters/seki/legs.py
+index 3bb3b9950..bab621dec 100644
+--- a/tools/blender/characters/seki/legs.py
++++ b/tools/blender/characters/seki/legs.py
+@@ -73,6 +73,25 @@ def calm(trousers):
+     trousers.n = n / np.linalg.norm(n, axis=1, keepdims=True)
+ 
+ 
++SLIM = .015, (.66, .72), (.775, .825)  # metres at most, from what height it grows and where the hip begins
++SLANT = .021, (.72, .80), (.90, .95)  # the same between the hip's side and the seat, where neither outline runs
++
++
++def slimmed(part, axis):
++    """The thigh's outer side narrower where the hand passes in her walk; the hip over it, the front and the inner side stay."""
++    p = part.p
++    side = np.where(p[:, 0] < 0, -1., 1.)
++    cx, cz = axis(p[:, 1])
++    dx, dz = p[:, 0] - side * cx, p[:, 2] - cz
++    r = np.hypot(dx, dz) + 1e-9
++    out, back = dx * side / r, dz / r
++    k = 0
++    for (much, low, high), where in ((SLIM, soft(out, .10, .60)), (SLANT, soft(out, .20, .50) * soft(back, .30, .60))):
++        k = np.maximum(k, much * where * soft(p[:, 1], *low) * (1 - soft(p[:, 1], *high)))
++    p[:, 0] -= dx / r * k
++    p[:, 2] -= dz / r * k
++
++
+ def lent(part, p, near=6):
+     """Weights for new points from what lay there before."""
+     d, i = cKDTree(part.p).query(p, near)

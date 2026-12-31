@@ -1,0 +1,344 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "cf9e8790226c6002643081d7c671f7f7f5e567a7",
+ "baseline": {
+  "files": 16,
+  "tests": 623,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "miednica po zatrzymaniu",
+   "file": "packages/engine/src/renderer/clips/body-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 16,
+    "tests": 589,
+    "unfinished": 22,
+    "failedFiles": [
+     "packages/engine/test/skirt-legs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/skirt-legs.test.ts > as looked over ume, stopping: the cloth ahead, behind and aside in three rows, and how high the hem is behind (mm): AssertionError: [225,105,148,261,123,172,195,162,198,208,227,104,148,262,117,172,212,126,196,208,203,106,148,234,121,172,188,141,196,208,121,121,148,141,141,172,160,160,196,208]: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 116,
+   "tests": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/arm-clip-cloth.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/death-from-here.test.ts"
+   ],
+   "key": "8c220b580ca33cf8"
+  },
+  {
+   "name": "wolna reka w udzie",
+   "file": "packages/engine/src/renderer/clips/full-lean.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 16,
+    "tests": 563,
+    "unfinished": 18,
+    "failedFiles": [
+     "packages/engine/test/cast-moves.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cast-moves.test.ts > as looked over ganger, a roll: AssertionError: [298,259,321,340,398,5,77,342,444,310,607,166,368,593,570,-147,215,-196,292,214,-362,277,347,-559,272,672,-164,108,226,-392,363,434,-87,509,186,-289,-187,729,-701,-148,934,-304,-30,534,-242,251,254,57,0,301,-366,331,97,-143,403,250,-450,-260,623,212,-170,229,385,-79,426,297,329,161,1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 109,
+   "tests": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/arm-clip-cloth.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/death-from-here.test.ts"
+   ],
+   "key": "75e424ee8a842639"
+  },
+  {
+   "name": "dlon Moriego przy prostym lokciu",
+   "file": "packages/engine/src/renderer/model-rig.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 16,
+    "tests": 623,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 122,
+   "tests": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/arm-clip-cloth.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/death-from-here.test.ts"
+   ],
+   "key": "08ea60ef44eef199"
+  },
+  {
+   "name": "chod kobiety u mezczyzn przy rekach",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 16,
+    "tests": 394,
+    "unfinished": 20,
+    "failedFiles": [
+     "packages/engine/test/arm-clip.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-clip.test.ts > the cast by the gait's clip nobu: nor of the run and the sprint: AssertionError: expected [ 0.00025670418289582274, +0 ] to deeply equal [ +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 63,
+   "tests": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/arm-clip-cloth.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/death-from-here.test.ts"
+   ],
+   "key": "96a8c0bed641eed3"
+  },
+  {
+   "name": "glowa w ziemi w przewrocie",
+   "file": "packages/engine/src/renderer/clips/full-lean.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 16,
+    "tests": 563,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/cast-moves.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cast-moves.test.ts > kaito in a roll: the head is not in the ground, nor held off it: AssertionError: in it: expected -0.1066516861319542 to be greater than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 110,
+   "tests": [
+    "packages/engine/test/full-reach.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/motion-others.test.ts",
+    "packages/engine/test/skirt-legs.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/arm-clip-cloth.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/cast-moves.test.ts",
+    "packages/engine/test/lying-hands.test.ts",
+    "packages/engine/test/lying-jump.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts",
+    "packages/engine/test/rise-skin.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/death-from-here.test.ts"
+   ],
+   "key": "f60ae2f9494e4397"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola G-2252 etap 2",
+  "mutacje": [
+   {
+    "nazwa": "miednica po zatrzymaniu",
+    "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+    "tekst": "  if (alive && rig.full) keepPelvis(rig, under);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-reach.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/skirt-legs.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/arm-clip-cloth.test.ts",
+     "packages/engine/test/arm-room.test.ts",
+     "packages/engine/test/cast-moves.test.ts",
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/death-from-here.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wolna reka w udzie",
+    "plik": "packages/engine/src/renderer/clips/full-lean.ts",
+    "tekst": "    if (rig.fullClears && arm.k <= 0 &&",
+    "zamiana": "    if (false && arm.k <= 0 &&",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-reach.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/skirt-legs.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/arm-clip-cloth.test.ts",
+     "packages/engine/test/arm-room.test.ts",
+     "packages/engine/test/cast-moves.test.ts",
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/death-from-here.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dlon Moriego przy prostym lokciu",
+    "plik": "packages/engine/src/renderer/model-rig.ts",
+    "tekst": "const knuckle = this.bent[side] ?",
+    "zamiana": "const knuckle = false ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-reach.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/skirt-legs.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/arm-clip-cloth.test.ts",
+     "packages/engine/test/arm-room.test.ts",
+     "packages/engine/test/cast-moves.test.ts",
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/death-from-here.test.ts"
+    ]
+   },
+   {
+    "nazwa": "chod kobiety u mezczyzn przy rekach",
+    "plik": "packages/engine/src/renderer/upper-fit.ts",
+    "tekst": "masculine: retarget.masculine } : undefined",
+    "zamiana": "masculine: rig.masculine ?? false } : undefined",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-reach.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/skirt-legs.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/arm-clip-cloth.test.ts",
+     "packages/engine/test/arm-room.test.ts",
+     "packages/engine/test/cast-moves.test.ts",
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/death-from-here.test.ts"
+    ]
+   },
+   {
+    "nazwa": "glowa w ziemi w przewrocie",
+    "plik": "packages/engine/src/renderer/clips/full-lean.ts",
+    "tekst": "  if (rig.fullClears) headOffGround(rig);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/full-reach.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/motion-others.test.ts",
+     "packages/engine/test/skirt-legs.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/arm-clip-cloth.test.ts",
+     "packages/engine/test/arm-room.test.ts",
+     "packages/engine/test/cast-moves.test.ts",
+     "packages/engine/test/lying-hands.test.ts",
+     "packages/engine/test/lying-jump.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts",
+     "packages/engine/test/rise-skin.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/arm-clip.test.ts",
+     "packages/engine/test/death-from-here.test.ts"
+    ]
+   }
+  ]
+ }
+}

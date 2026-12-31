@@ -1,3 +1,2 @@
-2230|/home/user/SpinalTap/.claude/worktrees/radiowoz
 2231|/home/user/SpinalTap/.claude/worktrees/schody3
 2232|/home/user/SpinalTap/.claude/worktrees/obsada
