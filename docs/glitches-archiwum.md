@@ -2,6 +2,19 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2224 Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
+- Ważność: S3 · Zasięg: lista LEFT w tools/glitch-scan/test/lane-clear.test.ts
+- Opis: Pasy, którymi nie jeździ radiowóz, zostały poza porządkami #2165; bryły stoją w obrysie pasa. Do rozstrzygnięcia: przesunąć pas albo bryłę, z kuratorem.
+- Status: naprawione (31.12, 2226 scalony); wcześniej: w naprawie (fix/dostawcze-bryly); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2282 Wygląd elewacje i farba malują wzory ścian w czasie startu gry
+- Ważność: S4 · Zasięg: packages/engine/src/npr/wall-paint.ts, wall-wear-pattern.ts, wall-coat.ts; ?look=elewacje, farba
+- Opis: Tekstury farby i zużycia powstają z szumu w JS przy tworzeniu pierwszego materiału: ok. 2 s procesora na obciążonej maszynie (profil Czechówki 30.12: octaves 1,8 s, wzory zużycia ok. 0,9 s, całość 6,2 na 11,8 s z profilerem). Na telefonie nie zmierzono. Naprawić, zanim elewacje staną się domyślne: gotowy obraz w plikach (jak mural) albo malowanie w plasterkach.
+- Status: naprawione (31.12, 2222 scalony); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: Start gry z ?look=full,elewacje bez jednej pracy dłuższej niż 50 ms z tych plików
+
 ### G-2276 Postać idzie po niektórych schodach zanurzona w stopniach
 - Ważność: S3 · Zasięg: 10 biegów, najwięcej 1,69 m przy (673,5; -197,8), potem (687,6; -183,8) i (762,4; 217,2)
 - Opis: Kontrola schodów (G-850, G-847), z obliczeń: 100 stopnic stoi ponad 0,45 m nad gruntem, po którym się chodzi, także na osi biegu. Obejrzeć w ruchu i podnieść grunt pod biegiem albo obniżyć bieg. Razem z G-849.
