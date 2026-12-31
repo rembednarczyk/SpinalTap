@@ -93,7 +93,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (972: ID · ważność · status · pakiet · tytuł)
+## Glitche (976: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -614,8 +614,6 @@ Decyzje z 7 dni do 23.12 (69):
 - G-1384 · S4 · zgłoszone · Infra / Build (tools/osm-import, rekwiz… · Targ „Pod Zamkiem” (w65351889) to pusty plac
 - G-1385 · S4 · zgłoszone · Infra / Build (tools/osm-import) · Podwale: walk-blocked, duplikat hali sportowej, zapadnięty stopień do sprawdzen…
 - G-1386 · S4 · zgłoszone · QA (e2e) · npr-perf: poza bohaterki (broń w ręce albo nie) zmienia ok. 800 px migawki refe…
-- G-1387 · S3 · zgłoszone · Rendering / NPR (engine/src/renderer) · Osłona niska: zawrót amount skacze do 0,68 m na klatkę
-- G-1388 · S3 · zgłoszone · Rendering / NPR (engine/src/renderer) · Osłona: zniknięcie cover przy amount 1 skacze 0,5 m
 - G-1389 · S4 · zgłoszone · Rendering / NPR (engine/src/renderer) · Podgląd ?cover: skok yaw o ok. 12° przy zawinięciu pętli
 - G-1390 · S3 · zgłoszone · AI / NPC (sim/src/systems) · Załoga radiowozu nie widzi graczki w szeregu aut przy krawężniku
 - G-1392 · S4 · zgłoszone · Simulation / ECS (sim) · Dwie reguły świadka: seenCommitting pomija załogi radiowozów, witness je liczy
@@ -1045,19 +1043,15 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2268 · S4 · częściowo · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
 - G-2269 · S4 · zgłoszone · packages/engine (clips) · Prawa dłoń do 2,4 cm w ubraniu na początku wstawania po powaleniu
 - G-2271 · S4 · częściowo · packages/sim · Radiowóz po cofnięciu i zawróceniu ociera auto z naprzeciwka
-- G-2273 · S3 · zgłoszone · packages/engine · Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
 - G-2274 · S4 · zgłoszone · packages/engine · Trafienie w przewrocie obraca szyję Seki o 57-63 stopnie w jednej klatce
 - G-2275 · S4 · zgłoszone · packages/engine · Trzy miejsca pełnego ruchu Seki bez testu
-- G-2277 · S4 · zgłoszone · packages/engine · Szerokie schody z pasów mają na styku małe ciemne ścianki
-- G-2278 · S3 · potwierdzone · packages/sim (terrain), packages/engine… · Na zboczu poprzecznym ziemia zakrywa wyższy bok schodów, krawędź jest ząbkowana
-- G-2279 · S4 · zgłoszone · packages/sim (rekwizyty miasta) · Latarnia stoi w pasie schodów i zatrzymuje idącego prosto
 - G-2281 · S4 · później · packages/sim (interiors.ts), packages/e… · Cokoły portalu kliniki zatrzymują postać tam, gdzie kolumn nie widać, a na tele…
 - G-2283 · S3 · potwierdzone · packages/sim · Auto dostawcze i pieszy blokują się nawzajem na ulicach pieszych
-- G-2284 · S4 · zgłoszone · packages/engine · Auto dostawcze wygląda jak sportowe coupe
+- G-2284 · S4 · później · packages/engine · Auto dostawcze wygląda jak sportowe coupe
 - G-2285 · S4 · zgłoszone · packages/sim · Objazd stojącej Seki przez dostawę nie zna mebli ulicy
 - G-2286 · S4 · zgłoszone · tools · Podgląd pokazuje stary wzór ścian po zmianie kodu wzoru
 - G-2287 · S4 · zgłoszone · packages/sim, packages/engine (renderer) · Przechodnie z otwartym parasolem przy bezchmurnej pogodzie, a w deszczu bez par…
-- G-2288 · S3 · zgłoszone · packages/sim (world/police-*, systems/t… · Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez…
+- G-2288 · S3 · potwierdzone · packages/sim (world/police-*, systems/t… · Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez…
 - G-2289 · S4 · zgłoszone · packages/sim (world/police-turn) · Radiowóz przy zawracaniu na końcu Słowikowskiego lekko ociera się o ścianę
 - G-2290 · S3 · zgłoszone · packages/sim (world/police-turn, police… · Radiowóz na wezwaniu stoi bez końca, gdy Seki stoi 2 m od punktu zawracania
 - G-2291 · S3 · zgłoszone · packages/sim (world/police-driver, poli… · Radiowóz wychodzi z ostrego zakrętu przy (294; 122) 3,5 m obok pasa i staje prz…
@@ -1066,6 +1060,16 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2294 · S4 · zgłoszone · packages/engine · Zatrzymanie Seki ze sprintu nie ma testu głowy
 - G-2295 · S4 · zablokowane · packages/sim · Ogrodzenie nad zygzakiem na zboczu wisi nad wykopem
 - G-2296 · S4 · zgłoszone · packages/engine · Planista dronów nie zna kurtyn świateł wzorcowej ulicy pod samym look=full
+- G-2297 · S4 · zgłoszone · packages/engine · Mała ciemna szczelina w podstopnicy na zakręcie schodów w294098693
+- G-2298 · S4 · zgłoszone · map · Żywopłot i murek oporowy stoją w tym samym miejscu, murek przebija przez żywopł…
+- G-2299 · S4 · zgłoszone · packages/engine · Z bronią w dłoni ręka Seki wchodzi w ciało do 4 cm przy przerwanym przewrocie
+- G-2300 · S4 · zgłoszone · packages/engine · Potrącenie w osłonie przestawia ciało o 0,57 m w jednej klatce
+- G-2301 · S4 · zgłoszone · packages/engine · Cios zaczęty w klatce, w której urywa się przewrót, przerzuca głowę o 0,9-1,5 m
+- G-2302 · S4 · zgłoszone · packages/sim · Chwyt można zacząć w trakcie przewrotu
+- G-2303 · S4 · zgłoszone · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
+- G-2304 · S4 · zgłoszone · packages/sim · Test zaparkowanych aut (tile-registry-parked) przekracza próg czasu na wolnym r…
+- G-2305 · S3 · zgłoszone · packages/sim · Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
+- G-2306 · S4 · zgłoszone · packages/sim · Przechodnie zastygają przy aucie, które stoi przed Seki
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1340,7 +1344,7 @@ Decyzje z 7 dni do 23.12 (69):
 - ? · Wszczepy na Seki (ADR-0132)
 - ? · Patrole (ADR-0114 N3, G-1752)
 
-## Topografia (448: ID · miejsce · status)
+## Topografia (451: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1790,3 +1794,6 @@ Decyzje z 7 dni do 23.12 (69):
 - T-450 · Krakowskie Przedmieście 7 w67499277 (321,4; −73,6) i fronty 2077 · celowe
 - T-451 · Podzamcze, schody zamkowe (x 767–814, z ok. 243) · celowe
 - T-452 · 12 biegów schodów z OSM, m.in. w174897217 (668; −203) i w65351905 (760; 220) · celowe
+- T-453 · Całe miasto, grunt pod biegami schodów z OSM (`step-bands.ts`, `step-landings.t… · celowe
+- T-454 · Stare Miasto/Podwale, zygzak w888479969 (753,7; −149,5) → (768,9; −144,1), ogro… · do poprawy
+- T-455 · Podwale w40052391 przy stopie schodów w174897217, (671; −202,5) · do poprawy razem z szerokością schodów
