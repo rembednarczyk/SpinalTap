@@ -14,7 +14,7 @@ import { CharacterDeaths } from "./character-deaths";
 import { CharacterKit } from "./character-kit";
 import { withinDrawDistance } from "./character-lod";
 import { CharacterModels, roomFor, scannedMeshes } from "./character-models";
-import { type CharacterRig, animateRig, plantFull, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag, keepOffBody, reachOthers } from "./characters";
+import { type CharacterRig, animateRig, plantFull, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, clearCutArms, hangBag, keepOffBody, reachOthers } from "./characters";
 import { markEnforcer } from "./enforcer-mark";
 import { easeLift, groundLift } from "./ground-lift";
 import type { LadderRungs } from "./ladder-hands";
@@ -409,6 +409,7 @@ export class CharacterViews implements FxActors {
       this.deps.pose?.(id, v.rig, t.speed, dt, this.models.of(v.rig)?.retarget ?? null, clock);
       clearArms(v.rig, t.speed, dt);
       keepOffBody(v.rig, dt);
+      clearCutArms(v.rig, dt);
       hangBag(v.rig);
       animateKnockout(v.rig, dt, !!t.unconscious, shoulder);
       animateGrab(v.rig, dt, t, id === followed ? "holder" : "held");
