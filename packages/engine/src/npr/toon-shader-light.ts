@@ -17,6 +17,8 @@ export const SHEET_LOOK = {
   /** The sum of the lights is brought under white: how fast it fills, and how much of its hue goes to white in the sky's light and in a lamp's. */
   exposure: 2.6,
   white: { sky: 0.4, lamp: 0.1 },
+  /** In the sun's full day the sky is white: a garment is the colour the catalogue gives it. How white, and at which light of the sky that begins and is whole. */
+  day: { white: 0.95, from: 1.15, to: 1.55 },
   /** The share of the characters' fill, and of the sun left in a building's shadow. */
   fill: 0.35,
   shaded: 0.36,
@@ -141,7 +143,7 @@ export const LIGHT_FLASH_GLSL = /* glsl */ `  if (flashLight.w > 0.0) {
 export const LIGHT_PAINT_GLSL = /* glsl */ `#ifdef SHEET
   // Under white with most of its hue, a lamp's more than the sky's; the shade is a share of it. The city's shadow is taken after, or the exposure would paint it out.
   float peak = max(max(lit.r, max(lit.g, lit.b)), 0.001);
-  lit = mix(lit / peak, vec3(1.0), mix(${f(S.white.lamp)}, ${f(S.white.sky)}, min(1.0, skyLit / peak))) * (1.0 - exp(-${f(S.exposure)} * peak));
+  lit = mix(lit / peak, vec3(1.0), mix(${f(S.white.lamp)}, mix(${f(S.white.sky)}, ${f(S.day.white)}, smoothstep(${f(S.day.from)}, ${f(S.day.to)}, skyLit)), min(1.0, skyLit / peak))) * (1.0 - exp(-${f(S.exposure)} * peak));
   lit *= 1.0 - ${f(S.city)} * (1.0 - thrown.x) * max(sunColor.r, sunColor.b);
   vec3 toned = sheetLight, shaded = sheetShade, darkest = sheetDeep;
 #ifdef SHEET_VERTEX_TONE

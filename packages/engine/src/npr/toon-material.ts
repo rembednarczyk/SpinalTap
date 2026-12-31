@@ -7,7 +7,7 @@ import { PondClock } from "./koi-pond";
 import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
 import { drawSheetLinesBehind } from "./outline";
 import { PRESETS, type PresetName, type ToonPreset } from "./presets";
-import { type SheetTone, presetTone } from "./sheet-tones";
+import { type SheetTone, isWorn, presetTone } from "./sheet-tones";
 import { ToonEnvironment, WET_PROBE_STRENGTH } from "./toon-environment";
 import { type Leggings, type ToonMaterialSpec, createToonMaterial } from "./toon-material-factory";
 import { ToonPointLights } from "./toon-point-lights";
@@ -137,7 +137,7 @@ export class ToonMaterials {
   /** How a surface of a character (`fill`) is shaded on the sheet; null for the rest and without the sheet shading. */
   private sheetOf(preset: PresetName, { tone = null, shade = null }: Pick<ImportedMaterialOptions, "tone" | "shade"> = {}): ToonMaterialSpec["sheet"] {
     const p: ToonPreset = PRESETS[preset];
-    return this.sheet && p.fill ? { tone: tone ?? presetTone(preset), shade } : null;
+    return this.sheet && p.fill ? { tone: isWorn(preset) ? "cloth" : (tone ?? presetTone(preset)), shade } : null;
   }
 
   /**

@@ -52,5 +52,8 @@ const PRESET_TONES: Readonly<Record<string, SheetTone>> = {
 };
 export const presetTone = (preset: string): SheetTone => PRESET_TONES[preset] ?? "cloth";
 
+/** What is hung on a figure is cloth whatever the material it borrows is called (Mori's apron lies in the atlas of his glass eye). */
+export const isWorn = (preset: string): boolean => preset === "importedApron" || preset === "importedCoat";
+
 /** Figures with their colours on the vertices. */
 export const vertexToned = (preset: string): boolean => preset === "crowd" || preset === "charVertexColor" || preset === "charVertexColorFlat";
