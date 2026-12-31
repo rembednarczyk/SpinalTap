@@ -1,2 +1,2 @@
-- feat/adr0143-graffiti-od-nowa: 6141c36ca05711eefff6cff17bb6766ac28fa12f, worktree graffiti, odtworzenie: git fetch <plik> feat/adr0143-graffiti-od-nowa:feat/adr0143-graffiti-od-nowa
+- feat/adr0143-graffiti-od-nowa: 6912bb962ded2cc1b9ca7d265a076fc1dba240e4, worktree graffiti, odtworzenie: git fetch <plik> feat/adr0143-graffiti-od-nowa:feat/adr0143-graffiti-od-nowa
 - feat/adr0132-e8s-seki: ce8fdb40a5a8bd57d15724b8f83aa2e93f122135, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
