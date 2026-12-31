@@ -20,6 +20,7 @@ import { bakeRoomDetail } from "./room-detail-models";
 import { cullByBox } from "./frustum-box";
 import { cellBounds } from "./map-index";
 import { type WorldProp, bake } from "./prop-batch";
+import { farGrownOf } from "./prop-green";
 import { chainModel, farModel, nearModel } from "./prop-models";
 import type { PropPoles } from "./prop-poles";
 import type { DrawnGround } from "./plants-grown";
@@ -99,7 +100,7 @@ export const buildFar = (deps: PropBakeDeps, block: PropBlock): void => {
   for (const p of sortedPieces(block)) {
     // The map's barriers (ADR-0077) are drawn near only.
     if (p.prop === "barrier") continue;
-    const f = deps.poles.isPole(p) ? deps.poles.far : farModel(p.prop, p.shape);
+    const f = deps.poles.isPole(p) ? deps.poles.far : ((p.prop === "tree" && deps.quality !== "low" ? farGrownOf(p.shape) : null) ?? farModel(p.prop, p.shape));
     if (f) bake(far, f, p);
   }
   for (const e of pavilionsIn(block.bounds)) bakePavilionFar(far, e);
