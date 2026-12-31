@@ -6402,6 +6402,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
+### G-2286 Podgląd pokazuje stary wzór ścian po zmianie kodu wzoru
+- Ważność: S4 · Zasięg: pnpm podglad, zdjęcia robione lokalnie, wygląd elewacje i farba
+- Opis: Kontrola #2222: wzory są w plikach, więc zmiana kodu wzoru nie jest widoczna, dopóki ktoś nie zapisze plików przez WALL_FILES=write. Pilnuje tego dopiero test bajtów. Kierunek: podgląd porównuje skrót kodu wzorów z plikiem i pisze ostrzeżenie.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
