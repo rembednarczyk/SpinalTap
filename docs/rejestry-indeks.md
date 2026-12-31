@@ -5,13 +5,10 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (6):
+Glitche w naprawie i w PR (3):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2305 · S3 · w naprawie · packages/sim · Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
-- G-2306 · S4 · w naprawie · packages/sim · Przechodnie zastygają przy aucie, które stoi przed Seki
-- G-2307 · S4 · w naprawie · packages/sim · Przechodzień wciśnięty między nos auta dostawczego a bryłę zatrzymuje je na dob…
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -96,7 +93,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (986: ID · ważność · status · pakiet · tytuł)
+## Glitche (983: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1068,12 +1065,9 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2301 · S4 · zgłoszone · packages/engine · Cios zaczęty w klatce, w której urywa się przewrót, przerzuca głowę o 0,9-1,5 m
 - G-2302 · S4 · zgłoszone · packages/sim · Chwyt można zacząć w trakcie przewrotu
 - G-2303 · S4 · zgłoszone · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
-- G-2304 · S4 · zgłoszone · packages/sim · Test zaparkowanych aut (tile-registry-parked) przekracza próg czasu na wolnym r…
-- G-2305 · S3 · w naprawie · packages/sim · Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
-- G-2306 · S4 · w naprawie · packages/sim · Przechodnie zastygają przy aucie, które stoi przed Seki
-- G-2307 · S4 · w naprawie · packages/sim · Przechodzień wciśnięty między nos auta dostawczego a bryłę zatrzymuje je na dob…
-- G-2309 · S4 · zgłoszone · packages/sim · Dwa tory pieszych kończą się na przeszkodzie
-- G-2310 · S4 · zgłoszone · packages/sim · Tłum omija ścianę kliniki szerzej niż inne ściany
+- G-2305 · S3 · zgłoszone · packages/sim · Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
+- G-2306 · S4 · zgłoszone · packages/sim · Przechodnie zastygają przy aucie, które stoi przed Seki
+- G-2307 · S4 · zgłoszone · packages/sim · Przechodzień wciśnięty między nos auta dostawczego a bryłę zatrzymuje je na dob…
 - G-2311 · S4 · zgłoszone · packages/engine · Pasek kamizelki Seki odstaje od ciała na krawędzi
 - G-2312 · S4 · zgłoszone · tools · Narzędzie filmowe czeka stały czas zamiast na klatkę
 - G-2313 · S4 · zgłoszone · packages/engine · Przejście bramy z pokojami w oknach nie ma testu szprosów i lampy
