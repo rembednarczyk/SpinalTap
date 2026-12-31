@@ -1,0 +1,482 @@
+diff --git a/packages/engine/src/renderer/garment-addons.ts b/packages/engine/src/renderer/garment-addons.ts
+index a3c23079b..f6e6b9643 100644
+--- a/packages/engine/src/renderer/garment-addons.ts
++++ b/packages/engine/src/renderer/garment-addons.ts
+@@ -4,15 +4,15 @@ import type { PresetName } from "../npr/presets";
+ import type { CharacterRig } from "./character-rig";
+ import type { SkinnedGarmentId } from "./garment-assets";
+ import type { HatShell } from "./hat-shell";
+-import { buildPlate } from "./model-apron";
+ import type { AnchorBone } from "./model-rig";
++import { buildPlate } from "./plate-carrier";
+ 
+ /**
+  * Garment add-ons (ADR-0015 `GarmentMeshId`): a shape, its preset, and where it sits on the
+  * procedural rig (`rig`, relative to the head or the body) and on an imported model (`model`,
+  * metres from the head or upper chest bone in the rig's axes, before the size fit). A garment with a
+- * `shell` is made of the model's own cloth instead (skinned with it, `model-apron.ts`); the shape
+- * on the bone stays for a model without the cloth to follow.
++ * `shell` is made over the model's own cloth instead (skinned with it, painted by vertex colour, `plate-carrier.ts`);
++ * the shape on the bone stays for a model without the cloth to follow.
+  */
+ export interface AddOn {
+   readonly preset: PresetName;
+diff --git a/packages/engine/src/renderer/garment-dress.ts b/packages/engine/src/renderer/garment-dress.ts
+index f11ad8417..7b031cab3 100644
+--- a/packages/engine/src/renderer/garment-dress.ts
++++ b/packages/engine/src/renderer/garment-dress.ts
+@@ -157,7 +157,7 @@ export class GarmentDresser {
+           mesh.position.set(...at.at);
+           mesh.scaling.setAll(at.size);
+         }
+-        mesh.material = this.materials.get(spec.preset);
++        mesh.material = this.materials.get(shell ? "charVertexColor" : spec.preset);
+         mesh.isPickable = false;
+         if (anchor && spec.hat) {
+           // As thin a line as the model's own, whatever the add-on's scale: the rig's thick one ran over the shell and the brow.
+diff --git a/packages/engine/src/renderer/garment-fit.ts b/packages/engine/src/renderer/garment-fit.ts
+index 9a8877c9d..605d71bb1 100644
+--- a/packages/engine/src/renderer/garment-fit.ts
++++ b/packages/engine/src/renderer/garment-fit.ts
+@@ -80,6 +80,9 @@ export const TRANSFER_REACH = REACH;
+ const EVEN_ROUNDS = 3;
+ /** The share of the weight on other bones than the neighbour's from which the cloth between the two tears. */
+ const TORN = 0.4;
++/** How far from the torn cloth, in metres, its normals are evened out, and in how many rounds. */
++const SEAM = 0.02;
++const SEAM_ROUNDS = 6;
+ 
+ /** A garment bone's index in the cast skeleton, or that of its nearest ancestor the cast has. */
+ const targetBoneOf = (g: GarmentGeometry, target: TargetSkeleton): number[] => {
+@@ -178,6 +181,7 @@ export const fitGarment = (g: GarmentGeometry, target: TargetSkeleton, body: Bod
+   }
+   let pushed = 0;
+   let deepest = 0;
++  let normals = g.normals;
+   if (body) {
+     const grid = new BodyGrid(body);
+     const moved = new Float32Array(count);
+@@ -196,9 +200,9 @@ export const fitGarment = (g: GarmentGeometry, target: TargetSkeleton, body: Bod
+     }
+     for (const m of moved) if (m > 0) pushed++;
+     deepest = Math.max(0, ...moved);
+-    if (body.joints && body.weights) evenWeights(g, joints, weights, transferWeights(positions, joints, weights, grid, body));
++    if (body.joints && body.weights) normals = evenNormals(g, positions, evenWeights(g, joints, weights, transferWeights(positions, joints, weights, grid, body)));
+   }
+-  return { positions, normals: g.normals, joints, weights, pushed, deepest };
++  return { positions, normals, joints, weights, pushed, deepest };
+ };
+ 
+ /** The bone of a vertex's largest weight. */
+@@ -244,21 +248,53 @@ const putWeights = (joints: Float32Array, weights: Float32Array, v: number, mix:
+   }
+ };
+ 
+-/** Step 4: the lent weights evened out where they tear; vertices the file split at one place count as one. */
+-const evenWeights = (g: GarmentGeometry, joints: Float32Array, weights: Float32Array, lent: ReadonlySet<number>): void => {
++/** The place of each vertex: vertices the file split at one place count as one. */
++const placesOf = (g: GarmentGeometry): { readonly placeOf: readonly number[]; readonly count: number } => {
+   const places = new Map<string, number>();
+   const placeOf = Array.from({ length: g.positions.length / 3 }, (_, v) => {
+     const key = [0, 1, 2].map((a) => Math.round(g.positions[v * 3 + a]! * 1e5)).join();
+     if (!places.has(key)) places.set(key, places.size);
+     return places.get(key)!;
+   });
+-  const beside = Array.from({ length: places.size }, () => new Set<number>());
++  return { placeOf, count: places.size };
++};
++
++/** The places a triangle's edge joins, of the vertices `of` takes. */
++const besideOf = (g: GarmentGeometry, placeOf: readonly number[], count: number, of: (v: number) => boolean): Set<number>[] => {
++  const beside = Array.from({ length: count }, () => new Set<number>());
+   for (let i = 0; i < g.indices.length; i++) {
+     const [v, w] = [g.indices[i]!, g.indices[i % 3 === 2 ? i - 2 : i + 1]!];
+-    if (!lent.has(v) || !lent.has(w) || placeOf[v] === placeOf[w]) continue;
++    if (!of(v) || !of(w) || placeOf[v] === placeOf[w]) continue;
+     beside[placeOf[v]!]!.add(placeOf[w]!);
+     beside[placeOf[w]!]!.add(placeOf[v]!);
+   }
++  return beside;
++};
++
++/** The file's normals, those within `SEAM` of the torn vertices evened out along the cloth. */
++const evenNormals = (g: GarmentGeometry, positions: Float32Array, torn: readonly number[]): Float32Array => {
++  if (torn.length === 0) return g.normals;
++  const seam = new Set<number>();
++  for (let v = 0; v < positions.length / 3; v++)
++    if (torn.some((t) => Math.hypot(positions[t * 3]! - positions[v * 3]!, positions[t * 3 + 1]! - positions[v * 3 + 1]!, positions[t * 3 + 2]! - positions[v * 3 + 2]!) <= SEAM)) seam.add(v);
++  const { placeOf, count } = placesOf(g);
++  const beside = besideOf(g, placeOf, count, () => true);
++  const normals = new Float32Array(g.normals);
++  let now = Array.from({ length: count }, () => [0, 0, 0]);
++  placeOf.forEach((p, v) => now[p]!.forEach((_, a) => (now[p]![a]! += normals[v * 3 + a]!)));
++  const unit = (n: readonly number[]): number[] => n.map((c) => c / (Math.hypot(...n) || 1));
++  now = now.map(unit);
++  const places = new Set([...seam].map((v) => placeOf[v]!));
++  for (let round = 0; round < SEAM_ROUNDS; round++)
++    now = now.map((own, p) => (places.has(p) ? unit([...beside[p]!].reduce((sum, q) => sum.map((c, a) => c + now[q]![a]!), own.map((c) => c * beside[p]!.size))) : own));
++  for (const v of seam) normals.set(now[placeOf[v]!]!, v * 3);
++  return normals;
++};
++
++/** Step 4: the lent weights evened out where they tear, at once at every vertex of a place; the vertices it tore at. */
++const evenWeights = (g: GarmentGeometry, joints: Float32Array, weights: Float32Array, lent: ReadonlySet<number>): number[] => {
++  const { placeOf, count } = placesOf(g);
++  const beside = besideOf(g, placeOf, count, (v) => lent.has(v));
+   let now = beside.map(() => new Map<number, number>());
+   for (const v of lent) for (let k = 0; k < 4; k++) if (weights[v * 4 + k]! > 0) now[placeOf[v]!]!.set(joints[v * 4 + k]!, weights[v * 4 + k]!);
+   const apart = (a: ReadonlyMap<number, number>, b: ReadonlyMap<number, number>): number =>
+@@ -272,5 +308,7 @@ const evenWeights = (g: GarmentGeometry, joints: Float32Array, weights: Float32A
+       return mix;
+     });
+   }
+-  for (const v of lent) if (torn.has(placeOf[v]!)) putWeights(joints, weights, v, now[placeOf[v]!]!);
++  const at = [...lent].filter((v) => torn.has(placeOf[v]!));
++  for (const v of at) putWeights(joints, weights, v, now[placeOf[v]!]!);
++  return at;
+ };
+diff --git a/packages/engine/src/renderer/model-apron.ts b/packages/engine/src/renderer/model-apron.ts
+index 7a9309845..8d53e029f 100644
+--- a/packages/engine/src/renderer/model-apron.ts
++++ b/packages/engine/src/renderer/model-apron.ts
+@@ -1,6 +1,5 @@
+ import { type AbstractMesh, Color3, Matrix, type Mesh, MeshClass, type Scene, type TransformNode, Vector3, VertexBuffer, VertexData } from "../babylon";
+-import { DENT_FLAG, plainWeights } from "../npr/cloth-dent";
+-import { isCollarBone } from "./humanoid-bones";
++import { DENT_FLAG } from "../npr/cloth-dent";
+ import { roomToMove } from "./pose-room";
+ import { toonSourceOf } from "./model-library";
+ import { type Blend, type Plane, blendSkin, clipPolygon } from "./model-shell-clip";
+@@ -12,10 +11,7 @@ import { type Blend, type Plane, blendSkin, clipPolygon } from "./model-shell-cl
+  * a centimetre out along its normals onto the same skeleton, so the apron lies on the body, bends with it and
+  * stays behind the hands. One mesh, painted by vertex colour. The vest of the older characters
+  * (ADR-0076 decision 7) is the same shell cut differently: the whole torso of the top, front,
+- * sides and back, without the sleeves. The ballistic vest (`vest-plate`, G-870) is a plate carrier
+- * cut from it again, along straight edges: a front and a back panel from the breastbone to the waist, open at the sides,
+- * joined by straps over the shoulders, standing further off so that the bust and the cloth's folds
+- * stay under it in every pose.
++ * sides and back, without the sleeves. The ballistic vest is a thing of its own (`plate-carrier.ts`).
+  */
+ 
+ /** Which triangles of the cloth a shell copies. */
+@@ -31,35 +27,16 @@ interface Cut {
+   readonly legs: boolean;
+   /** How far it stands off the cloth, in the mesh's units (metres in VRoid files). */
+   readonly lift: number;
+-  /** It is cloth: it gives way under an arm and goes with the shoulders. */
+-  readonly gives: boolean;
+-  /**
+-   * Straps from the bib over the shoulders up to `top`: their inner and outer edge off the centre
+-   * line, against the model's height. The panel takes the cloth facing any way (a fold or an inner
+-   * layer facing in stays under the outer layer's copy); the straps only the cloth facing out from
+-   * the centre line or up over the shoulders, not the lining of a collar, whose normals point at
+-   * the neck and would push the shell into it.
+-   */
+-  readonly straps?: { readonly inner: number; readonly outer: number; readonly top: number };
+ }
+ 
+ /** Hem just under the crotch (clear of a seated keeper's thighs), bib at the chest, about 15 cm half-width on a 1.7 m figure. */
+-const APRON: Cut = { hem: 0.48, bib: 0.74, halfWidth: 0.09, front: true, legs: true, lift: 0.012, gives: true };
++const APRON: Cut = { hem: 0.48, bib: 0.74, halfWidth: 0.09, front: true, legs: true, lift: 0.012 };
+ /** From the waist to the armpits, round the body, narrower than the arms hanging at its sides. */
+-const VEST: Cut = { hem: 0.53, bib: 0.79, halfWidth: 0.09, front: false, legs: false, lift: 0.012, gives: true };
+-/**
+- * The plate carrier: from above the hem of a shirt to the breastbone, about 8.5 cm half-width on a
+- * 1.7 m figure (open sides, inside the arms when they come forward to aim), straps 5.5 to 8.5 cm off
+- * the centre line over the shoulders, clear of the collar's points with the arms leant out (G-2011). Two and a half centimetres off the cloth:
+- * the skin under a VRoid top comes up close to it at the bust.
+- */
+-const PLATE: Cut = { hem: 0.6, bib: 0.775, halfWidth: 0.05, front: false, legs: false, lift: 0.025, gives: false, straps: { inner: 0.032, outer: 0.051, top: 0.82 } };
+-/** The straps take the cloth facing at least this much up, over the shoulders. */
+-const OVER = 0.4;
+-
++const VEST: Cut = { hem: 0.53, bib: 0.79, halfWidth: 0.09, front: false, legs: false, lift: 0.012 };
+ const SKIN_KINDS = [VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind, VertexBuffer.MatricesIndicesExtraKind, VertexBuffer.MatricesWeightsExtraKind] as const;
+ 
+-interface Frame {
++/** A figure in the world: her feet, her height, the middle of her and her way. */
++export interface Frame {
+   readonly up: number;
+   readonly height: number;
+   readonly centre: Vector3;
+@@ -119,50 +96,14 @@ interface Shell {
+   readonly skin: Map<string, number[]>;
+ }
+ 
+-const BONE_KINDS: ReadonlySet<string> = new Set([VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesIndicesExtraKind]);
+-
+-/** Which bones a plate hangs on where the cloth hangs on `bones`: on the chest, not on the collar bones, which turn into it as she runs (G-2252). */
+-const offCollar = (bones: ArrayLike<number>, src: Mesh): number[] =>
+-  Array.from(bones, (i) => {
+-    const bone = src.skeleton?.bones[i];
+-    return bone && isCollarBone(bone.name) ? (bone.getParent()?.getIndex() ?? i) : i;
+-  });
+-
+-/** How much of the figure's front or back a plate's way out takes, against the cloth's own normal. */
+-const FLAT = 0.6;
+-/** The least share of its way that takes it off the cloth: on a fold's side it would go out without end. */
+-const STEEP = 0.7;
+-
+-/**
+- * Which way a plate stands off the cloth, in the space of its mesh: forward or back and up, never aside. Along the normals of a
+- * jacket's folds and lapels its straight edges came out in teeth (ADR-0132 E8s).
+- */
+-const plateWay = (src: Mesh, f: Frame): ((p: Vector3, n: Vector3) => Vector3) => {
+-  const back = Matrix.Invert(src.computeWorldMatrix(true));
+-  const [forward, right] = [f.forward, f.right].map((v) => Vector3.TransformNormal(v, back).normalize()) as [Vector3, Vector3];
+-  const middle = Vector3.TransformCoordinates(f.centre, back);
+-  return (p, n) => {
+-    const side = Vector3.Dot(p.subtract(middle), forward) < 0 ? -FLAT : FLAT;
+-    return n.subtract(right.scale(Vector3.Dot(n, right))).addInPlace(forward.scale(side)).normalize();
+-  };
+-};
+-
+ /** Writes vertices of `src` into the shell, lifted off the cloth, in the space of the first cloth mesh (`toInto`). */
+-const writerOf = (src: Mesh, toInto: Matrix, f: Frame, { lift, gives }: Cut, out: Shell) => {
+-  const way = gives ? null : plateWay(src, f);
++const writerOf = (src: Mesh, toInto: Matrix, { lift }: Cut, out: Shell) => {
+   const pos = src.getVerticesData(VertexBuffer.PositionKind)!;
+   const nor = src.getVerticesData(VertexBuffer.NormalKind)!;
+-  // An apron and a vest give way under an arm as the cloth they are cut of (`npr/cloth-dent.ts`); a plate does not.
+-  const skins = SKIN_KINDS.map((k) => {
+-    const data = src.getVerticesData(k);
+-    if (!data || gives) return [k, data] as const;
+-    return [k, BONE_KINDS.has(k) ? offCollar(data, src) : k === VertexBuffer.MatricesWeightsKind ? plainWeights(data) : data] as const;
+-  });
+-  const push = (p: Vector3, own: Vector3, skin: (kind: string, data: ArrayLike<number>) => readonly number[]): number => {
+-    const n = way ? way(p, own) : own;
+-    // Aslant to the cloth it goes further, to lie as far off it.
+-    const far = way ? lift / Math.max(STEEP, Vector3.Dot(n, own)) : lift;
+-    const pi = Vector3.TransformCoordinates(p.addInPlace(n.scale(far)), toInto);
++  // They give way under an arm as the cloth they are cut of (`npr/cloth-dent.ts`).
++  const skins = SKIN_KINDS.map((k) => [k, src.getVerticesData(k)] as const);
++  const push = (p: Vector3, n: Vector3, skin: (kind: string, data: ArrayLike<number>) => readonly number[]): number => {
++    const pi = Vector3.TransformCoordinates(p.addInPlace(n.scale(lift)), toInto);
+     const ni = Vector3.TransformNormal(n, toInto).normalize();
+     out.positions.push(pi.x, pi.y, pi.z);
+     out.normals.push(ni.x, ni.y, ni.z);
+@@ -208,17 +149,17 @@ const writerOf = (src: Mesh, toInto: Matrix, f: Frame, { lift, gives }: Cut, out
+   return { take, blend };
+ };
+ 
+-/** The outline as convex pieces of world space: the panel between hem and bib, and a strap on each shoulder. */
+-const outlineOf = (f: Frame, cut: Cut): Plane[][] => {
+-  const h = (at: number, below: boolean): Plane => (below ? { normal: Vector3.Down(), d: f.up + at * f.height } : { normal: Vector3.Up(), d: -(f.up + at * f.height) });
++/** The outline of the panel, a convex piece of world space. */
++const outlineOf = (f: Frame, cut: Cut): Plane[] => {
+   const r = Vector3.Dot(f.centre, f.right);
+-  const from = (x: number): Plane => ({ normal: f.right.clone(), d: -r - x * f.height });
+-  const to = (x: number): Plane => ({ normal: f.right.negate(), d: r + x * f.height });
+-  const pieces = [[h(cut.hem, false), h(cut.bib, true), from(-cut.halfWidth), to(cut.halfWidth)]];
+-  if (cut.front) pieces[0]!.push({ normal: f.forward.clone(), d: -Vector3.Dot(f.centre, f.forward) });
+-  const s = cut.straps;
+-  if (s) for (const [a, b] of [[s.inner, s.outer], [-s.outer, -s.inner]] as const) pieces.push([h(cut.bib, false), h(s.top, true), from(a), to(b)]);
+-  return pieces;
++  const outline: Plane[] = [
++    { normal: Vector3.Up(), d: -(f.up + cut.hem * f.height) },
++    { normal: Vector3.Down(), d: f.up + cut.bib * f.height },
++    { normal: f.right.clone(), d: -r + cut.halfWidth * f.height },
++    { normal: f.right.negate(), d: r + cut.halfWidth * f.height },
++  ];
++  if (cut.front) outline.push({ normal: f.forward.clone(), d: -Vector3.Dot(f.centre, f.forward) });
++  return outline;
+ };
+ 
+ /** Copies the triangles of `src` the cut takes into `out`, in the space of `into` (the first cloth mesh). */
+@@ -227,7 +168,7 @@ const copyCut = (src: Mesh, into: Mesh, f: Frame, cut: Cut, out: Shell): void =>
+   const idx = src.getIndices();
+   if (!src.getVerticesData(VertexBuffer.PositionKind) || !nor || !idx) return;
+   const world = src.computeWorldMatrix(true);
+-  const write = writerOf(src, world.multiply(Matrix.Invert(into.computeWorldMatrix(true))), f, cut, out);
++  const write = writerOf(src, world.multiply(Matrix.Invert(into.computeWorldMatrix(true))), cut, out);
+   const pos = src.getVerticesData(VertexBuffer.PositionKind)!;
+   const points = new Map<number, Vector3>();
+   const wp = (i: number): Vector3 => {
+@@ -235,11 +176,6 @@ const copyCut = (src: Mesh, into: Mesh, f: Frame, cut: Cut, out: Shell): void =>
+     if (!p) points.set(i, (p = Vector3.TransformCoordinatesFromFloatsToRef(pos[i * 3]!, pos[i * 3 + 1]!, pos[i * 3 + 2]!, world, new Vector3())));
+     return p;
+   };
+-  const outward = (p: Vector3, n: Vector3): boolean => {
+-    const out = p.subtract(f.centre);
+-    out.y = 0;
+-    return Vector3.Dot(n, out.normalize()) >= 0 || n.y >= OVER;
+-  };
+   const outline = outlineOf(f, cut);
+   const at = (b: Blend): Vector3 => b.reduce((s, [i, w]) => s.addInPlace(wp(i).scale(w)), Vector3.Zero());
+   for (let t = 0; t + 2 < idx.length; t += 3) {
+@@ -247,23 +183,13 @@ const copyCut = (src: Mesh, into: Mesh, f: Frame, cut: Cut, out: Shell): void =>
+     const [pa, pb, pc] = [wp(a), wp(b), wp(c)];
+     const normal = Vector3.Cross(pb.subtract(pa), pc.subtract(pa));
+     if (normal.length() < 1e-9) continue;
+-    // Facing by the vertex normal (the sense of the winding depends on the mirrored glTF root).
+-    const facing = Vector3.TransformNormal(new Vector3(nor[a * 3]!, nor[a * 3 + 1]!, nor[a * 3 + 2]!), world).normalize();
+-    const straps = cut.straps !== undefined && outward(pa, facing);
+     // Both windings: the apron takes the shared vertex-colour material, which culls back faces, and the
+     // file's cloth may be double-sided under a mirrored root (glTF). The far copy hides in the body.
+-    for (const [k, piece] of outline.entries()) {
+-      if (k > 0 && !straps) continue;
+-      const poly = clipPolygon([[[a, 1]], [[b, 1]], [[c, 1]]], piece, at).map(write.blend);
+-      for (let j = 1; j + 1 < poly.length; j++) out.indices.push(poly[0]!, poly[j]!, poly[j + 1]!, poly[0]!, poly[j + 1]!, poly[j]!);
+-    }
++    const poly = clipPolygon([[[a, 1]], [[b, 1]], [[c, 1]]], outline, at).map(write.blend);
++    for (let j = 1; j + 1 < poly.length; j++) out.indices.push(poly[0]!, poly[j]!, poly[j + 1]!, poly[0]!, poly[j + 1]!, poly[j]!);
+   }
+ };
+ 
+-/** The ballistic vest over a dressed model's top in its own material (no vertex colour), or null when the model has none. */
+-export const buildPlate = (scene: Scene, name: string, meshes: readonly AbstractMesh[], body: TransformNode): Mesh | null =>
+-  buildShell(scene, name, meshes, body, null, PLATE);
+-
+ /** The apron over a dressed model's cloth, or null when the model has no cloth to follow. */
+ export const buildApron = (scene: Scene, name: string, meshes: readonly AbstractMesh[], body: TransformNode, colour: string): Mesh | null =>
+   buildShell(scene, name, meshes, body, colour, APRON);
+@@ -272,18 +198,38 @@ export const buildApron = (scene: Scene, name: string, meshes: readonly Abstract
+ export const buildVest = (scene: Scene, name: string, meshes: readonly AbstractMesh[], body: TransformNode, colour: string): Mesh | null =>
+   buildShell(scene, name, meshes, body, colour, VEST);
+ 
+-const buildShell = (scene: Scene, name: string, meshes: readonly AbstractMesh[], body: TransformNode, colour: string | null, cut: Cut): Mesh | null => {
++/** The model's top (and trousers, `legs`) on one skeleton, the first of it, and the figure in it; null without any. */
++export const clothOf = (meshes: readonly AbstractMesh[], body: TransformNode, legs: boolean): { meshes: Mesh[]; into: Mesh; frame: Frame } | null => {
+   const all = meshes.filter((m): m is Mesh => m instanceof MeshClass && m.getTotalVertices() > 0);
+   const cloth = all.filter((m) => {
+     const part = toonSourceOf(m)?.source.part;
+-    return (part === "torso" || (cut.legs && part === "legs")) && m.skeleton !== null;
++    return (part === "torso" || (legs && part === "legs")) && m.skeleton !== null;
+   });
+   const into = cloth[0];
+   if (!into) return null;
+   const frame = frameOf(all.filter((m) => m.skeleton === into.skeleton), body);
+-  if (!frame) return null;
++  return frame && { meshes: cloth.filter((m) => m.skeleton === into.skeleton), into, frame };
++};
++
++/** Puts a mesh made in the space of `into` where that is, on its skeleton. */
++export const hangWith = (mesh: Mesh, into: Mesh): void => {
++  mesh.skeleton = into.skeleton;
++  mesh.numBoneInfluencers = into.numBoneInfluencers;
++  mesh.parent = into.parent;
++  mesh.position.copyFrom(into.position);
++  mesh.rotationQuaternion = into.rotationQuaternion?.clone() ?? null;
++  mesh.rotation.copyFrom(into.rotation);
++  mesh.scaling.copyFrom(into.scaling);
++  mesh.isPickable = false;
++  roomToMove(mesh);
++};
++
++const buildShell = (scene: Scene, name: string, meshes: readonly AbstractMesh[], body: TransformNode, colour: string, cut: Cut): Mesh | null => {
++  const cloth = clothOf(meshes, body, cut.legs);
++  if (!cloth) return null;
++  const { into, frame } = cloth;
+   const shell: Shell = { positions: [], normals: [], indices: [], skin: new Map() };
+-  for (const m of cloth) if (m.skeleton === into.skeleton) copyCut(m, into, frame, cut, shell);
++  for (const m of cloth.meshes) copyCut(m, into, frame, cut, shell);
+   if (shell.indices.length === 0) return null;
+   const apron = new MeshClass(name, scene);
+   const data = new VertexData();
+@@ -292,20 +238,10 @@ const buildShell = (scene: Scene, name: string, meshes: readonly AbstractMesh[],
+   data.indices = shell.indices;
+   data.applyToMesh(apron);
+   for (const [kind, list] of shell.skin) apron.setVerticesData(kind, list, false, 4);
+-  if (colour) {
+-    const c = Color3.FromHexString(colour);
+-    const colours: number[] = [];
+-    for (let i = 0; i < shell.positions.length / 3; i++) colours.push(c.r, c.g, c.b, 1);
+-    apron.setVerticesData(VertexBuffer.ColorKind, colours);
+-  }
+-  apron.skeleton = into.skeleton;
+-  apron.numBoneInfluencers = into.numBoneInfluencers;
+-  apron.parent = into.parent;
+-  apron.position.copyFrom(into.position);
+-  apron.rotationQuaternion = into.rotationQuaternion?.clone() ?? null;
+-  apron.rotation.copyFrom(into.rotation);
+-  apron.scaling.copyFrom(into.scaling);
+-  apron.isPickable = false;
+-  roomToMove(apron);
++  const c = Color3.FromHexString(colour);
++  const colours: number[] = [];
++  for (let i = 0; i < shell.positions.length / 3; i++) colours.push(c.r, c.g, c.b, 1);
++  apron.setVerticesData(VertexBuffer.ColorKind, colours);
++  hangWith(apron, into);
+   return apron;
+ };
+diff --git a/packages/engine/test/upper-fit.test.ts b/packages/engine/test/upper-fit.test.ts
+index 1ed4b46c9..0aff75537 100644
+--- a/packages/engine/test/upper-fit.test.ts
++++ b/packages/engine/test/upper-fit.test.ts
+@@ -4,7 +4,8 @@ import { FreeCamera, type Mesh, MeshClass, Quaternion, Vector3, VertexBuffer } f
+ import { PRESETS } from "../src/npr/presets";
+ import { QUALITY_TIERS } from "../src/npr/quality";
+ import type { CharacterModels } from "../src/renderer/character-models";
+-import { buildPlate, buildVest } from "../src/renderer/model-apron";
++import { buildVest } from "../src/renderer/model-apron";
++import { buildPlate } from "../src/renderer/plate-carrier";
+ import type { ModelVariant } from "../src/renderer/model-variant";
+ import { toonSourceOf } from "../src/renderer/model-library";
+ import { fitUpper, givesAt, keepOffBody, keptOff, pressCloth, readFigure, wearOver } from "../src/renderer/upper-fit";
+diff --git a/packages/engine/test/vest-plate-model.test.ts b/packages/engine/test/vest-plate-model.test.ts
+index 92e74a008..438d2c6f4 100644
+--- a/packages/engine/test/vest-plate-model.test.ts
++++ b/packages/engine/test/vest-plate-model.test.ts
+@@ -1,14 +1,14 @@
+ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+ import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
+ import { afterEach, describe, expect, it, vi } from "vitest";
+-import { type AbstractMesh, MeshClass, Scene, Skeleton, TransformNode, Vector3, VertexBuffer, VertexData } from "../src/babylon";
++import { type AbstractMesh, Scene, Vector3, VertexBuffer } from "../src/babylon";
+ import type { CameraRig } from "../src/camera/camera-rig";
+ import type { MoonShadow } from "../src/npr/moon-shadow";
+ import { ToonMaterials } from "../src/npr/toon-material";
+ import { setWeaponDrawn } from "../src/renderer/character-animation";
+ import { type CharacterDescriptor, CharacterViews } from "../src/renderer/character-views";
+-import { buildPlate } from "../src/renderer/model-apron";
+ import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
++import { plateOver } from "../src/renderer/plate-geometry";
+ import { readModelFile, serveModels } from "./game-models";
+ import { weightsOf } from "./weights-of";
+ 
+@@ -190,23 +190,28 @@ describe("the ballistic vest on a model (G-870)", () => {
+     }
+   });
+ 
+-  it("takes over the shoulders the cloth that faces in at the neck only while it faces up 0.4 or more", () => {
+-    // A strip of cloth on the shoulder of a 1.7 m figure, its normals to the centre line, `up` of them upwards.
+-    const straps = (up: number): number => {
+-      const scene = new Scene(new NullEngine());
+-      const cloth = new MeshClass("cloth", scene);
+-      const strip = [0.055, 1.36, -0.02, 0.065, 1.36, -0.02, 0.06, 1.36, 0.02];
+-      const data = new VertexData();
+-      // The figure's height and centre line come from every vertex: feet, crown, and the strip's mirror image.
+-      data.positions = [...strip, ...strip.map((v, i) => (i % 3 === 0 ? -v : v)), 0, 0, 0, 0, 1.7, 0];
+-      data.normals = Array.from({ length: 8 }, () => [-Math.sqrt(1 - up * up), up, 0]).flat();
+-      data.indices = [0, 1, 2];
+-      data.applyToMesh(cloth);
+-      cloth.skeleton = new Skeleton("bones", "bones", scene);
+-      cloth.metadata = { toonSource: { source: { part: "torso" } } };
+-      return buildPlate(scene, "plate", [cloth], new TransformNode("body", scene))?.getTotalIndices() ?? 0;
++  it("lies on a top of its own shape, whatever hangs out of it, or is none where the top has a hole", () => {
++    /** A barrel of a top, 24 sides, from the hips to the neck, its middle row `out` further ahead. */
++    const top = (out: number, from = 0.85) => {
++      const [positions, indices]: [number[], number[]] = [[], []];
++      const rows = [from, 1.05, 1.1, 1.15, 1.26, 1.31];
++      rows.forEach((y, j) => {
++        const r = y > 1.3 ? 0.05 : 0.12;
++        for (let i = 0; i < 24; i++) {
++          const a = (i / 24) * 2 * Math.PI;
++          positions.push(r * Math.sin(a), y, r * Math.cos(a) + (j === 2 && i === 0 ? out : 0));
++          if (j > 0) indices.push((j - 1) * 24 + i, j * 24 + i, j * 24 + ((i + 1) % 24), (j - 1) * 24 + i, j * 24 + ((i + 1) % 24), (j - 1) * 24 + ((i + 1) % 24));
++        }
++      });
++      return { positions, indices, bones: () => [[3, 0.5], [4, 0.5]] as const };
+     };
+-    expect([straps(0.3), straps(0.39)]).toEqual([0, 0]);
+-    expect([straps(0.41), straps(0.9)].every((n) => n > 0)).toBe(true);
++    const points = (p: readonly number[]) => Array.from({ length: p.length / 3 }, (_, i) => p.slice(i * 3, i * 3 + 3) as [number, number, number]);
++    const plain = plateOver(top(0))!;
++    const folded = points(plateOver(top(0.01))!.positions);
++    // The hem is one straight line, and the plate stands ahead of a fold.
++    expect(Math.min(...points(plain.positions).map(([, y]) => y))).toBeCloseTo(0.9625, 3);
++    expect(Math.max(...folded.map(([, , z]) => z))).toBeGreaterThan(0.13 + 0.02);
++    for (let i = 0; i < plain.shares.length; i += 4) expect(plain.shares.slice(i, i + 4).reduce((s, w) => s + w)).toBeCloseTo(1, 6);
++    expect(plateOver(top(0, 1))).toBeNull();
+   });
+ });

@@ -69,3 +69,4 @@ Pełny wynik kontroli 2 i kuratora 2: ostatnie wiersze `type=="result"` w /root/
 Sprawdź na koniec sondą S/v-schody3c/v-npc.ts, że reszta przechodniów (842 tory, 60 niedojść) się nie pogorszyła.
 Kurator 2: PRZYJĘTE bez uwag blokujących; wiersze topografii w S/schody3-kurator2.json.
 CI na 46a1463f2 (31.12 10:45): na razie padają tylko 11 złotych śladów i `map-ground-golden` (4485 na 4493 wierzchołki; podaj wartości i skąd osiem nowych, wpisuje je orkiestrator). Reszta zadań dobiega; sprawdź check-runs przed startem.
+CI 46a1463f2 dobiegło: wszystko inne zielone (e2e też), padają tylko 11 złotych śladów i map-ground-golden.
