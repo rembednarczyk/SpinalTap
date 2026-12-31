@@ -127,7 +127,8 @@ export const planKoiPool = (sink: MeshSink, frames: readonly FacadeFrame[]): voi
   for (const f of frames) for (const p of f.b.look >>> 0 === KOI_LOOK ? (f.b.plates ?? []) : []) {
     const long = Math.hypot(p.b.x - p.a.x, p.b.z - p.a.z);
     const w = f.walls.find((q) => isFront(f, q));
-    if (long < 6 || !w) continue;
+    // Not the neon of the bar behind the door, which is a plate of the house too.
+    if (long < 6 || p.bottom < f.b.base + 3 || !w) continue;
     const [x, z] = [(p.a.x + p.b.x) / 2, (p.a.z + p.b.z) / 2];
     const u = ((x - w.a.x) * (w.b.x - w.a.x) + (z - w.a.z) * (w.b.z - w.a.z)) / w.length;
     wallPool(sink, w, u, (p.top + p.bottom) / 2 + 0.1, long - 0.6, 0.5, WALL_POOL.koi, hexColor("#ff2e9a"), WALL_POOL.pink);
