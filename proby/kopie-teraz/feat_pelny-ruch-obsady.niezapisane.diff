@@ -10,7 +10,7 @@ index 8511f4853..681c7342b 100644
 +  skirtOverLegs(rig, dt);
  };
 diff --git a/packages/engine/src/renderer/skirt-legs.ts b/packages/engine/src/renderer/skirt-legs.ts
-index 5e5631903..42202157b 100644
+index 5e5631903..98401ca93 100644
 --- a/packages/engine/src/renderer/skirt-legs.ts
 +++ b/packages/engine/src/renderer/skirt-legs.ts
 @@ -1,4 +1,4 @@
@@ -19,8 +19,12 @@ index 5e5631903..42202157b 100644
  import type { CharacterRig } from "./character-rig";
  import { type FullBody, fullBodyOf, hipJoint } from "./clips/full-body";
  import { fullShown } from "./clips/full-pose";
-@@ -15,12 +15,18 @@ import { solesOf } from "./soles";
- const [HIP, KNEE, ANKLE, CLOTH] = [0.2, 0.19, 0.16, 0.016];
+@@ -12,15 +12,21 @@ import { solesOf } from "./soles";
+  */
+ 
+ /** How thick a leg is about its line at the hip, the knee and the ankle, in lengths of the thigh, and the cloth over it (m). */
+-const [HIP, KNEE, ANKLE, CLOTH] = [0.2, 0.19, 0.16, 0.016];
++const [HIP, KNEE, ANKLE, CLOTH] = [0.19, 0.16, 0.12, 0.016];
  /** The cloth beside a leg goes with it, less and less so far to the side, in half widths of the row. */
  const ASIDE = 1.1;
 -/** Of what the row above it is pushed by, a row has this much at least: the cloth hangs down from the knee. */
@@ -31,13 +35,13 @@ index 5e5631903..42202157b 100644
 -/** It goes with legs that hang from the hips (how far down their thighs point): over those of one who sits it was drawn out to a bag. */
 -const DOWN = [0.35, 0.7] as const;
 +/** From the waist to the hem the cloth goes out in one line, the first of the way so much steeper than all of it: row by row it broke over the thigh. */
-+const FLARES = 1.7;
++const FLARES = 2;
 +/** So far out at the hem the front and the back stay whole, and at most so far (m): over a thigh that lies it would be a bag. */
 +const OUT = [[0.24, 0.4], [0.16, 0.26]] as const;
 +/** A thigh is felt once it points down (how far down it reaches, of its length): from a lying one the cloth slides off. */
-+const DOWN = [0.1, 0.5] as const;
++const DOWN = [0, 0.4] as const;
 +/** The cloth is pushed out in so long a time (s) and no faster (m/s), and falls back slower. */
-+const [GIVES, FASTEST, FALLS] = [0.03, 1.5, 0.16];
++const [GIVES, FASTEST, FALLS] = [0.03, 1.5, 0.28];
 +/** The skirt leans ahead with the body so far (radians), and at most so much further: of one that bends down it hangs on. */
 +const LEANS = [0.17, 0.12] as const;
  
