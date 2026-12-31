@@ -2,15 +2,14 @@ import { CUT_EDGE } from "./cut-outs";
 import { KIT_DETAIL_GLSL } from "./detail-kit";
 import { DETAIL_GLSL } from "./detail-layers";
 import { DUSK_GLSL, DUSK_KEPT_GLSL, DUSK_WALL_GLSL, duskLamp } from "./dusk-look";
-import { FIGURE_NEON_CLOTH_GLSL, FIGURE_NEON_GLSL, FIGURE_NEON_MAIN_GLSL } from "./figure-neon";
-import { FACADE_GLSL, GROUND_GLSL } from "./toon-city";
+import { FIGURE_NEON_CLOTH_GLSL, FIGURE_NEON_GLSL, FIGURE_NEON_MAIN_GLSL, FIGURE_NEON_VERTEX } from "./figure-neon";
+import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
 import { DOOR_PANES_GLSL, DOOR_PANES_MAIN_GLSL } from "./door-panes";
 import { PANES_GLSL, PANES_KEPT_GLSL, PANES_MAIN_GLSL, PANES_PAINT_GLSL, PANES_UP_GLSL } from "./toon-panes";
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
 import { MOON_SHADOW_GLSL } from "./toon-moon-shadow";
 import { NEON_AIR_GLSL, NEON_GLINT_GLSL, NEON_MIST_GLSL, NEON_STREET_GLSL, NEON_STREET_LAMP_GLSL } from "./neon-air";
 import { NEON_GLSL, NEON_MAIN_GLSL, NEON_PAINT_GLSL } from "./neon-look";
-import { LIGHT_FLASH_GLSL, LIGHT_KEY_GLSL, LIGHT_LAMPS_GLSL, LIGHT_PAINT_GLSL, LIGHT_RIM_GLSL, MAX_POINT_LIGHTS } from "./toon-shader-light";
 import { SURFACE_GLSL } from "./toon-surface";
 import { MURAL_AIR_GLSL, MURAL_GLSL, MURAL_LAMP_GLSL, muralPaint } from "./wall-mural";
 import { WALL_COAT_GLSL, WALL_HAZE_GLSL, WALL_PAINT, WALL_PAINT_GLSL, WALL_SHADE_GLSL, WALL_SUN_GLSL } from "./wall-paint";
@@ -23,8 +22,93 @@ import { DRY_SHADE, SETT_JOINT_GLSL, STREET_FIELD_GLSL, WATER_GLSL, WET_DARKEN }
 import { WET_LITE_GLSL, WET_LITE_MAIN_GLSL, WET_MARK_GLSL, WET_PROBE_GLSL, WET_STREAKS_GLSL } from "./wet-mirror";
 import { WET_REFLECTION_GLSL } from "./wet-reflection";
 
-export { MAX_POINT_LIGHTS } from "./toon-shader-light";
-export { TOON_VERTEX } from "./toon-shader-vertex";
+/** Number of point lights the toon shader evaluates per fragment. */
+export const MAX_POINT_LIGHTS = 8;
+
+/**
+ * Shared vertex stage. Supports Babylon instancing and GPU skinning through the standard
+ * includes (ShaderMaterial injects INSTANCES / NUM_BONE_INFLUENCERS defines per mesh), so
+ * imported glTF characters use the same material as procedural ones.
+ */
+export const TOON_VERTEX = /* glsl */ `
+precision highp float;
+attribute vec3 position;
+attribute vec3 normal;
+#ifdef UV1
+attribute vec2 uv;
+varying vec2 vUV;
+#endif
+#ifdef VERTEXCOLOR
+attribute vec4 color;
+varying vec4 vColor;
+#endif
+#ifdef LEGGINGS
+varying float vRestHeight;
+#endif
+/** How wet the streets are (ADR-0112): the dressing's puddles sink under the ground as they dry (G-1047). */
+uniform float wetness;
+#ifdef UV2
+attribute vec2 uv2;
+varying vec2 vUV2;
+#endif
+#ifdef WATER_MASK
+attribute vec2 uv3;
+varying vec2 vWater;
+#endif
+#include<instancesDeclaration>
+#include<bonesDeclaration>
+#include<morphTargetsVertexGlobalDeclaration>
+#include<morphTargetsVertexDeclaration>[0..maxSimultaneousMorphTargets]
+uniform mat4 viewProjection;
+uniform mat4 shadowMatrix;
+varying vec3 vWorldPos;
+varying vec3 vNormal;
+varying vec4 vShadowPos;
+${STEPS_VERTEX_GLSL}${FIGURE_NEON_VERTEX.declare}
+
+void main(void) {
+  // Face expressions of imported models (blink, mouth) move positions only.
+  vec3 positionUpdated = position;
+  vec3 normalUpdated = normal;
+#ifdef LEGGINGS
+  vRestHeight = position.y;
+#endif
+#include<morphTargetsVertexGlobal>
+#include<morphTargetsVertex>[0..maxSimultaneousMorphTargets]
+#include<instancesVertex>
+#include<bonesVertex>
+  vec4 wp = finalWorld * vec4(positionUpdated, 1.0);
+  vec3 nw = mat3(finalWorld) * normalUpdated;
+#if defined(DRESS_FLAGS) && defined(VERTEXCOLOR)
+  // A puddle of the dressing (G-1047): flagged 0.4 in the middle, 0.3 on the rim, 8 mm over the ground.
+  // Drying, the rim sinks faster than the middle: the puddle shrinks from 80% wet and is gone under 33%.
+  float puddleRim = step(0.27, color.a) * (1.0 - step(0.33, color.a));
+  float puddleCore = step(0.37, color.a) * (1.0 - step(0.43, color.a));
+  wp.y -= (1.0 - wetness) * (0.04 * puddleRim + 0.012 * puddleCore);
+#endif
+#ifdef MAP_GROUND
+  vec3 onRamp = wp.xyz;
+  stepsMorph(onRamp, nw, uv2);
+  wp = vec4(onRamp, wp.w);
+#endif
+  vWorldPos = wp.xyz;
+${FIGURE_NEON_VERTEX.main}  vNormal = normalize(nw);
+  vShadowPos = shadowMatrix * wp;
+#ifdef UV1
+  vUV = uv;
+#endif
+#ifdef VERTEXCOLOR
+  vColor = color;
+#endif
+#ifdef UV2
+  vUV2 = uv2;
+#endif
+#ifdef WATER_MASK
+  vWater = uv3;
+#endif
+  gl_Position = viewProjection * wp;
+}
+`;
 
 /**
  * Cel shading after 1990s anime: two hard light bands, a hard moon shadow (cast shadow and
@@ -256,9 +340,40 @@ ${PANES_UP_GLSL}#else
     lamp = ${duskLamp("up")};${NEON_STREET_LAMP_GLSL}
   }
 #endif
-${LIGHT_KEY_GLSL}  vec3 spec = vec3(0.0);
+  if (fill > 0.0) {
+    vec3 key = normalize(v + vec3(0.0, 0.35, 0.0));
+    // Wrapped: anything roughly facing the camera lands in the lit band (flat anime faces).
+    float k = band(max(dot(n, key), 0.0) * 0.6 + 0.4 * step(0.0, dot(n, v)));
+    lit += fillColor * k * fill;
+    moon = max(moon, k * fill * 0.8);
+  }
+  vec3 spec = vec3(0.0);
 
-${LIGHT_LAMPS_GLSL}
+  for (int i = 0; i < ${MAX_POINT_LIGHTS}; i++) {
+    if (float(i) >= pointCount) break;
+    vec3 toL = pointPos[i].xyz - vWorldPos;
+    float d = length(toL);
+    vec3 l = toL / max(d, 0.0001);
+    float att = clamp(1.0 - d / pointPos[i].w, 0.0, 1.0);
+    att *= att;
+    vec4 clip = pointClip[i];
+    att *= step(clip.x, vWorldPos.x) * step(vWorldPos.x, clip.z) * step(clip.y, vWorldPos.z) * step(vWorldPos.z, clip.w);
+    att *= step(pointClipY[i].x, vWorldPos.y) * step(vWorldPos.y, pointClipY[i].y);
+    float ndl = max(dot(n, l), 0.0);
+#ifdef DUSK
+    lit += pointColor[i].rgb * pointColor[i].a * (fill > 0.0 ? band(ndl * att * 1.8) : band(duskPool(ndl * att * 1.8)) * lamp);
+#else
+    lit += pointColor[i].rgb * pointColor[i].a * band(ndl * att * 1.8);
+#endif
+    // A face turned from the light gets no highlight of it: else a lamp over a ceiling glows
+    // on its underside along the eye's line to it (G-490).
+    if (g > 0.0 && ndl > 0.0) {
+      vec3 h = normalize(l + v);
+      float s = pow(max(dot(n, h), 0.0), shine) * att;
+      spec += pointColor[i].rgb * pointColor[i].a * smoothstep(0.18, 0.22, s) * g;
+    }
+  }
+
 ${MURAL_LAMP_GLSL}${NEON_GLINT_GLSL}#ifdef ENV_REFLECT
   // Wet ground mirrors the probe in a few flat steps (cel paint), strongest in the puddles and
   // at grazing angles; walls and dry dressing stay matte.
@@ -295,9 +410,28 @@ ${WET_PROBE_GLSL}
 #endif
 ${WET_STREAKS_GLSL}
 
-${LIGHT_FLASH_GLSL}${LIGHT_PAINT_GLSL}  vec3 color = paint * lit + spec + emissiveColor;
+  if (flashLight.w > 0.0) {
+    vec3 toF = flashLight.xyz - vWorldPos;
+    float fd = length(toF);
+    float fatt = clamp(1.0 - fd / 9.0, 0.0, 1.0);
+    lit += vec3(1.0, 0.78, 0.45) * flashLight.w * band(max(dot(n, toF / max(fd, 0.001)), 0.0) * fatt * fatt * 2.0) * 1.6;
+  }
 
-${FIGURE_NEON_CLOTH_GLSL}${LIGHT_RIM_GLSL}${FIGURE_NEON_MAIN_GLSL}
+  // Shadow side takes a cool tint instead of just getting darker (cel paint convention).
+  vec3 paint = mix(albedo * shadeColor, albedo, clamp(moon, 0.0, 1.0));
+  vec3 color = paint * lit + spec + emissiveColor;
+
+${FIGURE_NEON_CLOTH_GLSL}  float fres = 1.0 - max(dot(n, v), 0.0);
+#ifdef DUSK
+  // In the dark a character's rim is painted, below, not added: added, it turns white on a light cloth.
+  if (fill > 0.0) fres *= 1.0 - duskNow.x;
+#endif
+  color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * (0.35 + 0.65 * moon);
+#ifdef DUSK
+  // What the city's surfaces mirror keeps its colour.
+  color = fill > 0.0 ? duskRim(color, rimTint.rgb, dot(n, v), dist) : duskCold(color - spec, fogColor) + spec;
+#endif
+${FIGURE_NEON_MAIN_GLSL}
   if (windows > 0.5 && abs(n.y) < 0.5) {
     float u = abs(n.x) > 0.5 ? vWorldPos.z : vWorldPos.x;
     vec2 g = vec2(u / 2.4, (vWorldPos.y - 3.2) / 3.2);

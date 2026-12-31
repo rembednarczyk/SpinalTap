@@ -101,8 +101,6 @@ export const CREDITS: readonly Credit[] = [
   { id: "kenney-nature-kit", section: "street", title: "Nature Kit 2.1", author: "Kenney", authorUrl: "https://kenney.nl", url: "https://opengameart.org/content/nature-kit", license: "CC0-1.0", files: STREET, changed: true },
   { id: "quaternius-public-transport", section: "street", title: "Public Transport Pack", author: "Quaternius", authorUrl: "https://quaternius.com", url: "https://quaternius.com/packs/publictransport.html", license: "CC0-1.0", files: STREET, changed: true },
   { id: "oga-lyricsz-bike", section: "street", title: "bike", author: "lyricsz", url: "https://opengameart.org/content/bike-0", license: "CC0-1.0", files: STREET, changed: true },
-  // Terms of its own (ADR-0143 P3g): the branches and the crowns' outlines of the town's trees, measured from its exported models into the code (`pnpm flora`); the bark and the leaves are the game's.
-  { id: "free-tree", section: "street", title: "Free Tree", author: "Free Tree Models", authorUrl: "https://freetreemodels.com", url: "https://freetreegenerator.com", license: "Free-Tree", files: [], changed: true },
   // CC0 (ADR-0058 stage 3): the market's stock, the food booths and the goods on the counters of market-props.glb.
   { id: "kenney-food-kit", section: "street", title: "Food Kit 2.0", author: "Kenney", authorUrl: "https://kenney.nl", url: "https://opengameart.org/content/food-kit", license: "CC0-1.0", files: MARKET, changed: true },
   { id: "kenney-mini-market", section: "street", title: "Mini Market 1.0", author: "Kenney", authorUrl: "https://kenney.nl", url: "https://opengameart.org/content/mini-market", license: "CC0-1.0", files: MARKET, changed: true },
@@ -173,7 +171,7 @@ export const CREDITS: readonly Credit[] = [
   // The backpack (G-2149), built and painted by `tools/blender/garments/plecak`.
   { id: "seki-senshi-backpack", section: "characters", title: "Backpack", author: "Seki Senshi", license: "own", files: ["garments/backpack.glb"], changed: false },
   // The patron saint's picture on the clinic (ADR-0143 P4), sculpted and painted by `tools/blender/patronka`.
-  { id: "seki-senshi-mural-bronka", section: "city", title: "Patronka od szwów", author: "Seki Senshi", license: "own", files: ["textures/mural-bronka.png", "textures/mural-bronka-low.png"], changed: false },
+  { id: "seki-senshi-mural-bronka", section: "city", title: "Bronka od szwów", author: "Seki Senshi", license: "own", files: ["textures/mural-bronka.png", "textures/mural-bronka-low.png"], changed: false },
   // The patterns of the painted and the worn walls (ADR-0143, G-2282), painted by the game's own code (`wall-files.ts` of the engine).
   { id: "seki-senshi-wall-patterns", section: "city", title: "Wall patterns", author: "Seki Senshi", license: "own", files: ["textures/wall-paint.bin", "textures/wall-wear.bin", "textures/wall-wear-low.bin"], changed: false },
   // The game's own work (ADR-0098, 22.11): the rooms' detail, built by Blender from the scripts in tools/blender/ after the rooms' cards.

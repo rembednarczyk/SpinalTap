@@ -40,7 +40,7 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 | P3a-1, P3a-2 (zrobione 22. i 24.12, #2031, #2062) | **elewacje 2077** na 14 budynkach przy klinice: ściana, parter, dach i budynki fabuły. Szkice rodzin przyjęte przez użytkownika 22.12 | L | P1 |
 | P3a-3 (zrobione 31.12, #2169, #2194, #2204, #2219) | **ściany**, za `?look=elewacje` (też `?look=full,elewacje`): centrum (a), mniej zadbane dzielnice (w), nadbudowy (b), portal kliniki, kartusz i detal frontów (c); stany niżej | L | P3a-2 |
 | P3a-4 | **koronka na dachu kliniki**: sterczyny, arkady i prawdziwy prześwit, odłożone z porcji c (użytkownik, 30.12: „sterczyny i arkady koronki później”) | do wyceny | P3a-3 |
-| F1 (zrobione 31.12) | **wzorcowa ulica, porcja 1: okna, witryny i drzwi**, z decyzją użytkownika 31.12 „okna tak; zapalić więcej okien; drzewa tak”; [ocena](../plany/ocena-wzorcowej-ulicy.md). Więcej zapalonych mieszkań na 14 frontach (rzut w liczbach całkowitych, `npr/lit-homes.ts`), zgaszone szyby szare w stali, filarki z łukiem w szybach ponad 2,2 m (`toon-rooms.ts`), spokojniejsze różowe wnętrza, pokój za drzwiami pięciu sklepów, a na telefonie całe skrzydło rysowane na jednej szybie (`npr/door-panes.ts`, `facade2077/door-glass.ts`), trzy drzewa z liśćmi (`LEAFY_STYLE`) i światłem ulicy w liściach (`npr/leaf-light.ts`). Drzwi i drzewa są też pod samym `full`, dodatkowe okna tylko z `elewacje`. Zostaje: korona przy Neon Koi z bliska jest ciemna, a kadr `prog` nie ma zapasu cienia (spadek 4,9 punktu przy limicie 5), więc F2 nie może go rozjaśnić. Klatka na `low` jest o 6 do 12,5% dłuższa niż przed zmianą na maszynach bez karty graficznej (limit 3% niedotrzymany, telefon nie był mierzony) | M | P4 |
+| F1 | **wzorcowa ulica, porcja 1: okna, witryny i drzwi**: jaśniejsze zgaszone szyby, spokojniejsze różowe witryny, filarki w szerokich szybach, pokoje za turkusowymi drzwiami; [ocena](../plany/ocena-wzorcowej-ulicy.md) | M | P4 |
 | F2 | **wzorcowa ulica, porcja 2: mokry bruk i mgła**, kropki na odbiciach | M | F1 |
 | F3 (zrobione 31.12, #2234) | **wzorcowa ulica, porcja 3: pionowe szyldy, NEON KOI i drobne przedmioty**: 19 szyldów z tabeli `STREET_BLADES` (`mapcity/street-blades.ts`) z własnym światłem i poświatą na murze, litery NEON KOI grubsze i od 15 m jeszcze szersze (`npr/far-tube.ts`), kurtyny z zielenią i magentą, na telefonie jako płachty z prętami; to wszystko tylko z pełnym wyglądem. Bez parametru działają: matowa butla przy RAMEN, zwykła torba Ume, stonowany płotek ogródka i tablica lokalu niewidoczna pod neonem (`plate-room.ts`) | M | P4 |
 | F4 | **wzorcowa ulica, porcja 4: tusz, fioletowe ściany i czerń** | M | F1, F2 |
@@ -54,7 +54,7 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 | P3-grunt | **lżejsza siatka gruntu** o co najmniej 100 tys. wierzchołków, bez zmiany obrazu; uproszczenie, które przesuwa krawężnik, robi ADR-0104 E6d | M | nic |
 | P3e | **zachodnie Krakowskie, Plac Litewski, Niecała, Chopina** | M | P3b |
 | P3f | **Czechówka, Podwale, doki** | S | P3d |
-| P3g | **drzewa i mała architektura**: korony z gałęzi i kęp liści zamiast gładkiej bryły, ławki, latarnie i bruk z detalem jak w wizji; pierwsza część (drzewa z naszego generatora) w sekcji „P3g, część pierwsza” | M | ocena wzorcowego fragmentu |
+| P3g | **drzewa i mała architektura**: korony z gałęzi i kęp liści zamiast gładkiej bryły, ławki, latarnie i bruk z detalem jak w wizji | M | ocena wzorcowego fragmentu |
 | P3i | **graffiti od nowa** (użytkownik, 31.12): co najmniej 28 własnych wzorów z warstwami farby (szkic, wypełnienie, wzór, kontur, bryła, błyski, zacieki, trzy stany wieku) w jednym atlasie zamiast ośmiu wielokątów; rodzaj dobrany do ściany, ten sam wzór najbliżej 60 m od siebie, znaki Hebi tylko na ich terytoriach; żadnego na domach z rejestru zabytków | L | nic |
 | P3h | **widok z góry**: dachy Starego Miasta i bliskie wieżowce z detalem, bez nowych megabudowli | L | P1, P3c |
 
@@ -258,17 +258,6 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
   - Rysa i mur nie zmieniają poprawionej bryły, hełmu, blanek, wnęki z obrazem, tablicy muzeum ani wolnego przejazdu. Najwyżej 3 światła na widok. Przed budową: plansza połączonej wersji (też bez deszczu i w dzień), ocena kuratora i obrazu, wpis w `docs/topografia.md` (zmienia T-034).
 
 **Megabudowle:** zostają dzisiejsze (ADR-0063, ADR-0067). Wachlarz Tessenu z wizji odpada, tak jak pozostałe megabudowle z wizji. Dalekie wieże dostają w P1 tylko nowe światło i mgłę.
-
-### P3g, część pierwsza: generator flory (31.12)
-
-**Decyzja użytkownika (31.12):** „Może żeby Twoja praca nad drzewami nie przepadła to owrapujemy je w nasz generator? Przyda się do reszty miasta i umożliwi utworzenie kilku kształtów”. Wcześniej: „Sprawdź czy jesteś w stanie użyć tego generatora do stworzenia dla nas drzew lub powtórzenia ich kodu” (freetreegenerator.com).
-
-- **Co wolno.** Regulamin Free Tree (pobrany 31.12) pozwala używać i zmieniać eksportowane modele w grach, także komercyjnych, a prosi, żeby nie kopiować strony, jej kodu ani tekstur. Dlatego kodu nie powtarzamy, modele i tekstury nie wchodzą do repozytorium, a do gry trafia zmierzony kształt. Wpis w kredytach: `free-tree`, licencja `Free-Tree` na liście ADR-0063.
-- **Narzędzie `pnpm flora`** (`tools/flora`): przepisy w `recipes.json` (gatunek i link ze strony), po trzy drzewa na gatunek. Każda gałąź modelu jest osobną rurką, więc jej oś to środki pierścieni mijanych po powierzchni (Verroust i Lazarus, 2000), a kępy liści to k-średnie trójkątów liści. Wynik `flora-shapes.generated.ts`: osie gałęzi z grubością i miejsca kęp.
-- **Gra** (`tree-grown.ts`) rysuje na tym swoją korę, listki i zielenie z `tree-plan.ts`. Wysokość, zasięg korony i grubość pnia zostają gatunku (G-422), więc import, prześwity i kolizje się nie zmieniają.
-- **Gdzie:** w `?look=full` w miejscu każdego drzewa z liśćmi, wybór jednego z trzech z miejsca; przy klinice pierwsze z gatunku. Gładkie drzewa (jedna trzecia, decyzja z 20.11) i drzewa na telefonie zostają, bo budżet trójkątów telefonu jest prawie pełny.
-- **Niska zieleń.** Decyzja użytkownika (31.12): „Do generatora drzew dodaj również krzewy, żywopłoty i luźno leżące liście. Masz je również na stronie referencyjnej. Zmienimy nazwę generatora na generator flory”. Z modeli bierzemy pędy i kępy krzewów (3 kształty), miejsca listowia na ścianach żywopłotu (2 odcinki, powtarzane co 2 m) i ułożenie liści w dwóch zaspach (`tools/flora/src/plants.ts`). Gra rysuje je w `plants-grown.ts`: krzew zamiast trzech brył, żywopłot z ciemnym środkiem i listowiem w tych samych wymiarach, a pod każdym drzewem z generatora trzy zaspy i 34 pojedyncze liście na narysowanym gruncie, w kolorach gatunku. Kolizje i mapa bez zmian; na telefonie zostają dawne krzewy i żywopłoty, bez liści na ziemi.
-- **Różnica wobec wzorca:** nie symulujemy wzrostu w grze, kształty są policzone raz.
 
 ## Test przyjęcia P1
 - Bez parametru 0 różnych pikseli na czterech migawkach NPR w tych samych warunkach przed i po.
