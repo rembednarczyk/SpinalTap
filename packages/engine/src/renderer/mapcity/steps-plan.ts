@@ -235,8 +235,8 @@ export const planSteps = (sink: MeshSink, ring: readonly P2[], terrain: HeightAt
     const out = { x: off * box.ux, y: 0, z: off * box.uz };
     const on = (p: P2, y: number): Vec => ({ x: p.x, y, z: p.z });
     const uv = (p: P2): [number, number] => [p.x, p.z];
-    // A kerb up from the ground faces off the flight, whichever way it climbs: turned to it, it was not drawn from outside.
-    const n = to > from ? out : { x: box.ux, y: 0, z: box.uz };
+    // A kerb faces down the flight, towards the lower of its two levels.
+    const n = to > from ? { x: -box.ux, y: 0, z: -box.uz } : { x: box.ux, y: 0, z: box.uz };
     if (Math.abs(to - from) >= 0.01) quadUv(sink, [{ x: l.x, y: from, z: l.z }, { x: rr.x, y: from, z: rr.z }, { x: rr.x, y: to, z: rr.z }, { x: l.x, y: to, z: l.z }], n, RISER, [uv(l), uv(rr), uv(rr), uv(l)]);
     if (Math.max(...falls) > 0) stepQuad(sink, [on(l, from - falls[0]), on(rr, from - falls[1]), on(rr, from), on(l, from)], out, out, RISER, STEP_LOOK.code.cheek, [0, 0, 0, 0]);
   };
