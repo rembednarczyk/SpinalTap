@@ -1430,9 +1430,9 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "steps-tread-sunk": () => stepsTreadSunk(DRAWN_FLIGHTS(), groundOfPt, onChunkPt),
   /**
    * A tread of map steps more than 0.45 m over the ground walked, on the band's axis: a walker goes
-   * up inside the flight (G-2276). In the base, two flights the map counts no steps of: niecala-0-2's
-   * ground climbs its first 2 m as steeply as the norm's steps and hardly any after them, and
-   * stare-miasto-1-1's 44 m bend halfway. The norm's runs of one size, a landing between, follow neither closer (0.59 and 0.48 m).
+   * up inside the flight (G-2276). In the base, stare-miasto-1-1's 44 m that bend halfway and
+   * podzamcze-2-0's flight steepest halfway, which the norm's runs of one size, a landing between, follow no closer (0.48 and 0.45 m),
+   * and w1306444444's lowest steps, where the path off their foot keeps the slope (`fill`, step-bands.ts).
    */
   "steps-over-ground": () => stepsOverGround(DRAWN_FLIGHTS(), groundOfPt, onChunkPt),
   /**
@@ -1591,11 +1591,11 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   /** A band of map steps the renderer draws nothing on, too short or too narrow for a flight: a hole in the steps (G-213). */
   "steps-band-hidden": () => stepsHidden(MAP_CHUNKS.flatMap((c) => c.ground.filter((g) => g.surface === "steps").map((g) => worldOutline({ x: 0, z: 0, outline: g.outline })))),
   /**
-   * A band of map steps the ground lies over on more than 2% of its treads (G-2278). In the base, bends where two flights'
-   * 3 m widths overlap: the ground there is the lower one's, and the cells between the two reach a hand into the higher.
+   * A band of map steps the ground lies over on more than 2% of its treads (G-2278). In the base, a bend of w888479969,
+   * where two flights' 3 m widths overlap: the cells between them reach 7 cm into the lower one.
    */
   "steps-under-ground": () => stepsUnderGround(GROUNDED_FLIGHTS(), groundY),
-  /** A wide flight whose strips stand over 1 cm apart along a joint of theirs (G-2277). In the base, the two short flights of w888479969 at its bends, crossed by the next one's ground. */
+  /** A wide flight whose strips stand over 1 cm apart along a joint of theirs (G-2277). */
   "steps-strip-ledge": () => {
     const runs = new Map<string, { id: string; a: Pt; b: Pt; bands: GroundedBand[] }>();
     for (const band of GROUNDED_FLIGHTS()) {
