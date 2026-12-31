@@ -25,3 +25,6 @@ Kod, testy i pliki są w commicie 7175519d3 (`packages/engine/src/npr/wall-files
 (b), (c) i (e) zrobione przez orkiestratora, do sprawdzenia przez kontrolę: zdjęcia S/wzory-zdj1 i porównanie S/wzory-por.png; pomiar S/wzory-start1/skrypty/start-{high,low}/*.json. Suma długich zadań: high 37,5 → 36,6 s, low 31,5 → 33,1 s (średnie z trzech biegów; na low wynik po zmianie jest gorszy, rozrzut biegów 31,5-34,4 s). Oceń, czy to szum, czy koszt wczytania plików (kopiowanie, mipmapy, ponowne wysłanie tekstury). Zostają (a) i (d).
 
 CI na bb75dc2e0 padło jednym testem (`credits.test.ts` nie znał `.bin`), poprawione przez orkiestratora commitem „lista autorów obejmuje pliki .bin”: sprawdź i tę zmianę.
+
+## Stan 31.12, 00:55
+Pierwsza kontrola została zatrzymana (miejsce dla Seki), ale jej przebiegi na GitHubie skończyły się: pomiar startu `low` S/v-wzory-start1 (18 par: suma długich zadań 23,8 s przed, 23,1 s po, więc brak spowolnienia) i mutacje S/v-wzory-mut1 (8 z 10; „odwrócone wiersze” i „filtr najbliższy” przeżyły, teraz łapie je test „tiles, keeps its rows…”). Worktree kontroli S/v-wzory-wt możesz użyć ponownie po przestawieniu na nową głowę PR-a.

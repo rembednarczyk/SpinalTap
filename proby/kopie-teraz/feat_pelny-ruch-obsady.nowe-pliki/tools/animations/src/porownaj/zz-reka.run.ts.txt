@@ -1,0 +1,30 @@
+// @ts-nocheck
+import { it } from "vitest";
+import { STAND, fingerStage } from "../../../../packages/engine/test/finger-measure.ts";
+import { setWeaponDrawn } from "../../../../packages/engine/src/renderer/character-animation.ts";
+import { fullShown } from "../../../../packages/engine/src/renderer/clips/full-pose.ts";
+import { fullBodyOf, shoulderJoint } from "../../../../packages/engine/src/renderer/clips/full-body.ts";
+import { handAt } from "../../../../packages/engine/src/renderer/clips/full-hands.ts";
+import { UNARMED } from "./takes.ts";
+import { lowest } from "./stopy.ts";
+const env = process.env, dt = 1 / 60;
+const viewOf = (who) => who === "seki" ? { kind: "heroine" } : who === "ganger" ? { kind: "enemy", preset: who, look: 5 } : who === "corpo" ? { kind: "enemy", preset: who, look: 5 } : { kind: "npc", preset: "civilian", cast: who };
+it("reka", { timeout: 600_000 }, async () => {
+  for (const who of env.KTO.split(",")) {
+    const s = fingerStage(() => 99), id = 1;
+    s.views.spawn(id, viewOf(who), { ...STAND, position: { x: 0, y: 0, z: 0 } }); s.views.setAppearance(id, UNARMED); await s.ready();
+    const rig = s.views.rigOf(id); setWeaponDrawn(rig, false, true);
+    const step = (d, h = dt) => { s.cam.set(0, 1.6, -4); s.views.move(id, { ...STAND, position: { x: 0, y: 0, z: 0 }, ...d }); s.views.update(h); };
+    for (let k = 0; k < 60; k++) step({}, 1 / 30);
+    for (let k = 0; k < 100; k++) step({ unconscious: true }, 1 / 30);
+    const all = s.scene.meshes.filter((m) => m.name.startsWith(`e${id}-m-`) && m.getTotalVertices() > 0 && m.isEnabled());
+    const nd = (b) => s.scene.getTransformNodeByName(`e${id}-m-J_Bip_${b}`);
+    const f = (v) => [v.x, v.y, v.z].map((x) => (x * 100).toFixed(1)).join(",");
+    process.stderr.write(`${who} scal ${f(rig.root.scaling)} rootm ${f(rig.body.scaling)} reach ${rig.reach.upper.toFixed(3)} ${rig.reach.fore.toFixed(3)} figure ${JSON.stringify(rig.armsOut.figure)} hand ${rig.armsOut.room?.arm.hand} up ${rig.armsOut.room?.arm.upper} fore ${rig.armsOut.room?.arm.fore}\n`);
+    for (let k = 0; k < 150; k++) { step({}); if (k % Number(env.CO ?? 14)) continue;
+      const sc = rig.root.scaling; rig.root.getDescendants(false).forEach((n) => n.computeWorldMatrix?.(true));
+      for (const [side, S] of [[0, "L"], [1, "R"]]) { const h = handAt(rig, side, shoulderJoint(rig, fullBodyOf(rig), side)); const w = (n) => nd(n).getAbsolutePosition().subtract(rig.root.position);
+        process.stderr.write(` k${k} ${S} holds ${fullShown(rig).holds[side].toFixed(2)} bark ${f(h.shoulder)} / ${f(w(S + "_UpperArm"))}  łok ${f(h.elbow)} / ${f(w(S + "_LowerArm"))}  nadg ${f(h.wrist)} / ${f(w(S + "_Hand"))} skóra ${lowest(all, "hand", S)[1]} biodra ${f(w("C_Hips"))}\n`); } }
+    s.scene.getEngine().dispose();
+  }
+});

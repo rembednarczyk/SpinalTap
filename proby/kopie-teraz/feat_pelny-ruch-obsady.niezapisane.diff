@@ -1,0 +1,235 @@
+diff --git a/packages/engine/src/renderer/clips/full-body.ts b/packages/engine/src/renderer/clips/full-body.ts
+index f5aa211d1..5bface3a0 100644
+--- a/packages/engine/src/renderer/clips/full-body.ts
++++ b/packages/engine/src/renderer/clips/full-body.ts
+@@ -1,5 +1,6 @@
+ import { Quaternion, Vector3 } from "../../babylon";
+ import type { CharacterRig } from "../character-rig";
++import { solesOf } from "../soles";
+ import { EXTRA, fullShown } from "./full-pose";
+ import { rotationOf } from "./pose-lay";
+ 
+@@ -71,3 +72,34 @@ export const shoulderJoint = (rig: CharacterRig, body: FullBody, side: 0 | 1, ch
+   go(at, body.arm[side], turnOf(rig, EXTRA.indexOf("clavicleL") + side, back[3]!));
+   return at;
+ };
++
++/**
++ * How the body stands to the ground for its hands. A broad figure's model is drawn wider and deeper than high (`Soles.wide`),
++ * so with its back level what it is deeper by is height: Goro's palms went 8 cm into the ground under arms that ended on it.
++ * Seen from the model's own lengths the ground leans to such a body instead: here it is level again, and the body turned to it.
++ */
++export interface OnGround {
++  readonly turn: Quaternion;
++  readonly at: Vector3;
++}
++export const bodyOnGround = (rig: CharacterRig): OnGround => {
++  const own = rotationOf(rig.body);
++  const at = rig.body.position;
++  const { wide } = solesOf(rig);
++  if (Math.abs(wide - 1) < 1e-3) return { turn: own, at };
++  const up = Vector3.Up().applyRotationQuaternion(Quaternion.Inverse(own)).multiplyByFloats(wide, 1, wide).applyRotationQuaternion(own);
++  const steep = up.length();
++  return { turn: Quaternion.FromUnitVectorsToRef(up.scaleInPlace(1 / steep), Vector3.UpReadOnly, new Quaternion()).multiply(own), at: new Vector3(at.x, at.y / steep, at.z) };
++};
++/** A point of the root's frame as `bodyOnGround` has it. */
++export const pointOnGround = (rig: CharacterRig, p: Vector3, { turn, at } = bodyOnGround(rig)): Vector3 =>
++  at === rig.body.position ? p : p.subtract(rig.body.position).applyRotationQuaternionInPlace(turn.multiply(Quaternion.Inverse(rotationOf(rig.body)))).addInPlace(at);
++/** Where a point of `bodyOnGround` is drawn, in the root's frame, and back (`into`): a hand that lies stays there as a broad body turns over it. */
++export const drawnOnGround = (rig: CharacterRig, p: Vector3, into: boolean): void => {
++  const { turn, at } = bodyOnGround(rig);
++  if (at === rig.body.position) return;
++  const { wide } = solesOf(rig);
++  const own = rotationOf(rig.body);
++  const [from, to, back, on, k] = into ? [rig.body.position, at, own, turn, 1 / wide] : [at, rig.body.position, turn, own, wide];
++  p.subtractInPlace(from).applyRotationQuaternionInPlace(Quaternion.Inverse(back)).multiplyInPlace(new Vector3(k, 1, k)).applyRotationQuaternionInPlace(on).addInPlace(to);
++};
+diff --git a/packages/engine/src/renderer/clips/full-hands.ts b/packages/engine/src/renderer/clips/full-hands.ts
+index a5cbd9e1e..a161c557f 100644
+--- a/packages/engine/src/renderer/clips/full-hands.ts
++++ b/packages/engine/src/renderer/clips/full-hands.ts
+@@ -3,6 +3,7 @@ import { setTurn } from "../arm-clear";
+ import type { ArmSpot } from "../body-room";
+ import type { CharacterRig } from "../character-rig";
+ import { HAND_THICK, handSpots } from "../hand-spots";
++import { bodyOnGround } from "./full-body";
+ import { rotationOf } from "./pose-lay";
+ 
+ /*
+@@ -63,6 +64,8 @@ export interface Leaning {
+   /** Where the wrist is on the ground and how the hand is turned lying flat there; it stays so once the hand is all down (`lies`). */
+   readonly at: Vector3;
+   readonly flat: Quaternion;
++  /** `at` as it is drawn (`drawnOnGround`). */
++  readonly drawn: Vector3;
+   lies: boolean;
+   /** Has had all the weight alone since it came to lie: only then does less of it mean it goes. */
+   bore: boolean;
+@@ -147,7 +150,7 @@ const elbowFor = (shoulder: Vector3, wrist: Vector3, now: Vector3, upper: number
+   return { best, at };
+ };
+ 
+-/** An arm as its clip has it, in the root's frame. */
++/** An arm as its clip has it, over the ground (`bodyOnGround`). */
+ export interface Hand {
+   readonly side: 0 | 1;
+   readonly chest: Quaternion;
+@@ -161,12 +164,12 @@ export interface Hand {
+ export const handAt = (rig: CharacterRig, side: 0 | 1, shoulderIn: Vector3): Hand => {
+   const { reach } = rig;
+   const [arm, fore, hand] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
+-  const body = rotationOf(rig.body);
++  const { turn: body, at } = bodyOnGround(rig);
+   const chest = rig.chest ? body.multiply(rotationOf(rig.chest)) : body;
+   const upperTurn = chest.multiply(rotationOf(arm));
+   const foreTurn = upperTurn.multiply(rotationOf(fore));
+   const handTurn = foreTurn.multiply(rotationOf(hand));
+-  const shoulder = by(shoulderIn, body).addInPlace(rig.body.position);
++  const shoulder = by(shoulderIn, body).addInPlace(at);
+   const elbow = shoulder.add(by(new Vector3(0, -reach!.upper, 0), upperTurn));
+   const wrist = elbow.add(by(new Vector3(0, -reach!.fore, 0), foreTurn));
+   return { side, chest, upperTurn, foreTurn, handTurn, shoulder, elbow, wrist };
+diff --git a/packages/engine/src/renderer/clips/full-lean.ts b/packages/engine/src/renderer/clips/full-lean.ts
+index 0010567b8..5974925a4 100644
+--- a/packages/engine/src/renderer/clips/full-lean.ts
++++ b/packages/engine/src/renderer/clips/full-lean.ts
+@@ -1,7 +1,7 @@
+ import { Quaternion, Vector3 } from "../../babylon";
+ import type { CharacterRig } from "../character-rig";
+ import { layFingers } from "../finger-pose";
+-import { type FullBody, fullBodyOf, hipJoint, shoulderJoint } from "./full-body";
++import { type FullBody, bodyOnGround, drawnOnGround, fullBodyOf, hipJoint, pointOnGround, shoulderJoint } from "./full-body";
+ import { ankleOf, fullFeet, headOffGround, kneeOf, rollOnGround, sinkHips } from "./full-feet";
+ import { type Hand, HEEL, HIGH, type Leaning, by, flatOf, handAt, layHand, offThigh, shortOf, smooth, stepHand } from "./full-hands";
+ import { EXTRA, type FullShown, fullShown } from "./full-pose";
+@@ -52,7 +52,7 @@ interface Lean {
+ }
+ const [spot, flat] = [new Vector3(), new Quaternion()];
+ const leans = new WeakMap<CharacterRig, Lean>();
+-const free = (): Leaning => ({ k: 0, shows: 1, gone: false, at: new Vector3(), flat: new Quaternion(), lies: false, bore: false, moved: false, step: null, from: new Vector3(), fromFlat: new Quaternion(), heel: HEEL, round: null, wound: null });
++const free = (): Leaning => ({ k: 0, shows: 1, gone: false, at: new Vector3(), flat: new Quaternion(), drawn: new Vector3(), lies: false, bore: false, moved: false, step: null, from: new Vector3(), fromFlat: new Quaternion(), heel: HEEL, round: null, wound: null });
+ const goTo = (now: number, to: number, most: number): number => now + Math.min(most, Math.max(-most, to - now));
+ 
+ /** Turns the back on over the hips by `turn` radians about `axis` of the body's frame, `up` of the way from level to sitting. */
+@@ -73,7 +73,7 @@ const blade = (rig: CharacterRig, shown: FullShown, body: FullBody, side: 0 | 1,
+   if (by <= 1e-4) return;
+   const at = shown.turns[CLAVICLE + side]!;
+   const arm = body.arm[side].applyRotationQuaternion(at);
+-  const down = new Vector3(0, -1, 0).applyRotationQuaternion(Quaternion.Inverse(rotationOf(rig.body)));
++  const down = new Vector3(0, -1, 0).applyRotationQuaternion(Quaternion.Inverse(bodyOnGround(rig).turn));
+   const axis = Vector3.Cross(arm, down);
+   if (axis.lengthSquared() < 1e-8) return;
+   Quaternion.RotationAxis(axis.normalize(), Math.min(2 * BLADE, by / arm.length())).multiplyToRef(at, at);
+@@ -92,7 +92,8 @@ const reachDown = (rig: CharacterRig, shown: FullShown, body: FullBody, arms: re
+   };
+   const lacks = SIDES.map((side) => lackOf(side));
+   const alone = arms.some((a) => a.k <= 0);
+-  const room = Math.min(alone ? SINK_ALONE : SINK, rig.body.position.y + by(body.hips, rotationOf(rig.body)).y - HIP, ...SIDES.map((side) => kneeOf(rig, body, side).y - KNEE));
++  const before = bodyOnGround(rig);
++  const room = Math.min(alone ? SINK_ALONE : SINK, before.at.y + by(body.hips, before.turn).y - HIP, ...SIDES.map((side) => kneeOf(rig, body, side).y - KNEE));
+   const sinks = lacks.map((short) => Math.max(0, Math.min(short, room)));
+   const sunk = Math.max(...sinks.map((s, i) => s * ready[i]!));
+   sinkHips(rig, shown, sunk);
+@@ -100,8 +101,8 @@ const reachDown = (rig: CharacterRig, shown: FullShown, body: FullBody, arms: re
+   const rest = SIDES.map((side) => Math.max(0, lackOf(side) - sinks[side]! + sunk));
+ 
+   // The way of the bow is the one that takes the shoulders down.
+-  const turned = rotationOf(rig.body);
+-  const hips = by(body.hips, turned).addInPlace(rig.body.position);
++  const { turn: turned, at: from } = bodyOnGround(rig);
++  const hips = by(body.hips, turned).addInPlace(from);
+   const was = SIDES.map(shoulder);
+   const up = uprightOf(rig, shown);
+   const most = BOW[0] + (BOW[1] - BOW[0]) * up;
+@@ -138,6 +139,7 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
+   const lean = leans.get(rig) ?? { arms: [free(), free()] as const, body: [0, 0] as [number, number] };
+   const { arms } = lean;
+   for (const side of SIDES) settle(shown, side, smooth(Math.min(shows, Math.max(...lean.body))));
++  for (const { lies, at, drawn } of arms) if (lies) drawnOnGround(rig, at.copyFrom(drawn), true);
+   const clip = SIDES.map((side) => handAt(rig, side, shoulderJoint(rig, body, side))) as [Hand, Hand];
+   /** What of the weight the clip has on each hand; once held back on the way up however much of the clip shows. */
+   const cut = heldBack(rig) !== null;
+@@ -184,11 +186,15 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
+     layFingers(rig, [...LEANT, ...LEANT], left, right);
+     [shown.spread[0], shown.spread[1]] = [SPREAD * left, SPREAD * right];
+   } else leans.delete(rig);
+-  const hips = by(body.hips, rotationOf(rig.body)).addInPlace(rig.body.position);
++  const stands = bodyOnGround(rig);
++  const over = (p: Vector3): Vector3 => pointOnGround(rig, p, stands);
++  const hips = by(body.hips, stands.turn).addInPlace(stands.at);
+   for (const side of SIDES) {
+-    const hip = by(hipJoint(rig, body, side), rotationOf(rig.body)).addInPlace(rig.body.position);
+-    layHand(rig, handAt(rig, side, shoulderJoint(rig, body, side)), arms[side], { hips, hip, knee: kneeOf(rig, body, side) }, ROUND * dt);
+-    if (rig.fullClears && arms[side].k <= 0 && (rig.roll !== null || rig.knockedAt !== undefined || getsUp(rig))) offThigh(rig, handAt(rig, side, shoulderJoint(rig, body, side)), { hips, hip, knee: kneeOf(rig, body, side) }, ankleOf(rig, body, side), Vector3.Up().applyRotationQuaternion(rotationOf(rig.body).multiply(shown.turns[0]!)), shows);
++    const arm = arms[side];
++    const seat = { hips, hip: by(hipJoint(rig, body, side), stands.turn).addInPlace(stands.at), knee: over(kneeOf(rig, body, side)) };
++    layHand(rig, handAt(rig, side, shoulderJoint(rig, body, side)), arm, seat, ROUND * dt);
++    if (arm.lies) drawnOnGround(rig, arm.drawn.copyFrom(arm.at), false);
++    if (rig.fullClears && arm.k <= 0 && (rig.roll !== null || rig.knockedAt !== undefined || getsUp(rig))) offThigh(rig, handAt(rig, side, shoulderJoint(rig, body, side)), seat, over(ankleOf(rig, body, side)), Vector3.Up().applyRotationQuaternion(stands.turn.multiply(shown.turns[0]!)), shows);
+   }
+ };
+ 
+diff --git a/tools/animations/src/porownaj/film/shots.ts b/tools/animations/src/porownaj/film/shots.ts
+index 4d43f68d1..0d2536201 100644
+--- a/tools/animations/src/porownaj/film/shots.ts
++++ b/tools/animations/src/porownaj/film/shots.ts
+@@ -11,6 +11,8 @@ export interface Shot {
+   /** Times slower than it goes. */
+   readonly slow: number;
+   readonly camera: { readonly from: Place; readonly to: Place; readonly fov: number };
++  /** The camera as it is told, on a hand: not back till the whole figure is in it (`framed`). */
++  readonly close?: true;
+ }
+ export const SIZE = { width: 424, height: 720 } as const;
+ /** Two columns fill the picture (`--obsada`). */
+@@ -36,13 +38,17 @@ export const SHOTS: readonly Shot[] = [
+   { take: "bieg-postoj-bieg", name: "bieg, postój, bieg", from: -0.3, seconds: 2.4, slow: 1, camera: SIDE },
+ ];
+ /** The film of the grown cast (`--obsada`, two columns): a few of each kind, what each does in the game. */
+-const of = (who: string, name: string, takes: readonly (readonly [string, string, number, number, Shot["camera"]])[]): Shot[] => takes.map(([take, what, seconds, slow, camera]) => ({ take, who, name: `${name}, ${what}`, from: take === "wstawanie-powalony" ? 1.6 : 0, seconds, slow, camera }));
++const FROM: Readonly<Record<string, number>> = { "wstawanie-powalony": 1.6, "bieg-stop": -0.3 };
++const of = (who: string, name: string, takes: readonly (readonly [string, string, number, number, Shot["camera"], true?])[]): Shot[] => takes.map(([take, what, seconds, slow, camera, close]) => ({ take, who, name: `${name}, ${what}`, from: FROM[take] ?? 0, seconds, slow, camera, ...(close ? { close } : {}) }));
+ const WALK = ["chod", "chód z boku", 1.1, 1, SIDE] as const;
+ const WALK_BACK = ["chod", "chód z tyłu", 1.1, 1, BACK] as const;
+ const RUN = ["bieg", "bieg z boku", 0.75, 1, SIDE] as const;
+ const RUN_BACK = ["bieg", "bieg z tyłu", 0.75, 1, BACK] as const;
+ const ROLL = ["przewrot", "przewrót", 0.9, 1.5, whole([3.6, 1.1, 0], [0, 0.6, 0])] as const;
+ const GETS_UP = ["wstawanie-powalony", "wstawanie", 2.6, 1, whole([3.2, 1.2, -1.4], [0, 0.55, -0.4])] as const;
++const WAKES = ["wstawanie-ogluszony", "wstawanie po ogłuszeniu", 2.6, 1, whole([3.2, 1.2, 1.4], [0, 0.6, 0])] as const;
++const WAKING_HAND = ["wstawanie-ogluszony", "wstawanie po ogłuszeniu, dłoń, 2 razy wolniej", 1.6, 2, whole([-1.95, 0.55, 1.45], [-0.25, 0.2, 0.5], 0.75), true] as const;
++const STOPS = ["bieg-stop", "bieg i nagłe zatrzymanie, 2 razy wolniej", 1.2, 2, SIDE] as const;
+ export const CAST_SHOTS: readonly Shot[] = [
+   ...of("kaito", "Kaito", [WALK, WALK_BACK, RUN, GETS_UP]),
+   ...of("mori", "Mori", [WALK, WALK_BACK, RUN]),
+@@ -52,6 +58,10 @@ export const CAST_SHOTS: readonly Shot[] = [
+   ...of("look2", "przechodząca", [WALK, RUN_BACK]),
+   ...of("ganger", "ganger", [WALK, RUN, ROLL, GETS_UP]),
+   ...of("corpo", "policjant", [WALK, RUN_BACK, GETS_UP]),
++  ...of("goro", "Goro", [WAKING_HAND]),
++  ...of("mori", "Mori", [WAKES]),
++  ...of("ganger", "ganger", [STOPS]),
++  ...of("ume", "Ume", [GETS_UP]),
+ ];
+ 
+ /** A joint of the figure at a picture, from the figure's place, and how far the body goes round it (m). */
+@@ -63,6 +73,7 @@ const unit = (a: Place): Place => a.map((v) => v / Math.hypot(...a)) as unknown
+ const cross = (a: Place, b: Place): Place => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+ /** The shot's camera, looking the way it does, as near as has all of the joints in the picture: those of both columns, so the two are seen from one place. */
+ export const framed = (shot: Shot, joints: readonly Round[], size: { readonly width: number; readonly height: number }): Shot => {
++  if (shot.close) return shot;
+   const { from, to, fov } = shot.camera;
+   const ahead = unit([to[0] - from[0], to[1] - from[1], to[2] - from[2]]);
+   const right = unit(cross([0, 1, 0], ahead));
+diff --git a/tools/animations/src/porownaj/przejscia.ts b/tools/animations/src/porownaj/przejscia.ts
+index 7c3f80624..89a2c4391 100644
+--- a/tools/animations/src/porownaj/przejscia.ts
++++ b/tools/animations/src/porownaj/przejscia.ts
+@@ -30,6 +30,8 @@ export const GOES: readonly Go[] = [
+   go("bieg", 3, () => ({ speed: 5 })),
+   go("chod-postoj-chod", 2.6, halt(1.4)),
+   go("bieg-postoj-bieg", 2.6, halt(5)),
++  // A thug's speed is set in a frame.
++  go("bieg-stop", 1.2, (t) => ({ speed: t < 0 ? 3.5 : 0 })),
+   go("chod-bieg-chod", 2.6, (t) => ({ speed: t < 1.3 ? from(t, 0, 0.3, 1.4, 5) : from(t, 1.3, 0.3, 5, 1.4) })),
+   go("bieg-przewrot-bieg", 2, (t) => (t < 0 || t >= ROLL_TIME ? { speed: 5, crouch: t < 0 ? 0 : from(t, ROLL_TIME, 0.22, 1, 0) } : { speed: 5, crouch: clamp(t / 0.12), moves: { roll: t } as NonNullable<Transform["moves"]> })),
+   go("cios-postoj", 1.2, (t, rig) => (once(t, rig, strike), { speed: 0 }), true),

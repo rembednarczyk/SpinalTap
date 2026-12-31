@@ -1,5 +1,5 @@
 - fix/dostawcze-bryly: 563fe5c0eb909019b2150de2f9a6a846d86cba3f, worktree dostawcze, odtworzenie: git fetch <plik> fix/dostawcze-bryly:fix/dostawcze-bryly
 - feat/pelny-ruch-obsady: 0d7adfa62eeb0665a939f3a90edb2b5b758bf708, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
 - fix/podesty: dff60b5c19116ef29b0840dacfae7ebc9229e9c9, worktree podesty, odtworzenie: git fetch <plik> fix/podesty:fix/podesty
-- feat/adr0132-e8s-seki: cd4e2561a30fc087fe55b8772902ae579eda0e60, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
-- perf/wzory-scian: 3c973d1e1f47e9c5c9fdf52f9ab5db3e0a1d83ce, worktree wzory, odtworzenie: git fetch <plik> perf/wzory-scian:perf/wzory-scian
+- feat/adr0132-e8s-seki: 52a7a891f6c81e5a6d4c436934210c4f1e81ed3d, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
+- perf/wzory-scian: fcf1cb18f9fd2bfa64c6839b8523fe73cfa1ea75, worktree wzory, odtworzenie: git fetch <plik> perf/wzory-scian:perf/wzory-scian

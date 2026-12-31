@@ -1,0 +1,255 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-dost-mut.json",
+ "ref": "HEAD",
+ "sha": "563fe5c0eb909019b2150de2f9a6a846d86cba3f",
+ "baseline": {
+  "files": 3,
+  "tests": 45,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "bez brył gry",
+   "file": "packages/sim/src/content/van-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 45,
+    "unfinished": 26,
+    "failedFiles": [
+     "packages/sim/test/van-table.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-table.test.ts > the table of the vans' lines (G-2224) holds the lines laid now down Krakowskie Przedmieście#krakowskie-0-0.8:d, to the bit: AssertionError: expected { …(2) } to deeply equal { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/van-line.test.ts",
+    "packages/sim/test/van-table.test.ts",
+    "tools/glitch-scan/test/van-lines.test.ts"
+   ],
+   "key": "5bccccad0f941655"
+  },
+  {
+   "name": "budynki bez przejść",
+   "file": "packages/sim/src/content/van-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 45,
+    "unfinished": 18,
+    "failedFiles": [
+     "packages/sim/test/van-table.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-table.test.ts > the table of the vans' lines (G-2224) holds the lines laid now down Zielona#krakowskie-2-0.9:d, to the bit: AssertionError: expected { …(2) } to deeply equal { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/sim/test/van-line.test.ts",
+    "packages/sim/test/van-table.test.ts",
+    "tools/glitch-scan/test/van-lines.test.ts"
+   ],
+   "key": "de9e689c155affb1"
+  },
+  {
+   "name": "ogródek i siedzący obrócone w złą stronę",
+   "file": "packages/sim/src/content/van-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 41,
+    "unfinished": 25,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts",
+     "packages/sim/test/van-table.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > what a van keeps off is a café's garden and those who sit, neither a solid, and no other piece here: AssertionError: expected [ 1.5, 2.1 ] to deeply equal [ -1.5, -2.1 ]",
+     "packages/sim/test/van-table.test.ts > the table of the vans' lines (G-2224) holds the lines laid now down Krakowskie Przedmieście#krakowskie-0-0.8:d, to the bit: AssertionError: expected { …(2) } to deeply equal { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/sim/test/van-line.test.ts",
+    "packages/sim/test/van-table.test.ts",
+    "tools/glitch-scan/test/van-lines.test.ts"
+   ],
+   "key": "b55f9c1f767a0310"
+  },
+  {
+   "name": "zapas najmniejszy ×3",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 41,
+    "unfinished": 33,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > a van's line down a street goes through a gap some 7 cm wider than the van with its room, and stops short of one 5 cm wider, straight on either side of it: AssertionError: expected [ [ +0, 22 ], [ 34, 60 ] ] to deeply equal [ [ +0, 60 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 95,
+   "tests": [
+    "packages/sim/test/van-line.test.ts",
+    "packages/sim/test/van-table.test.ts",
+    "tools/glitch-scan/test/van-lines.test.ts"
+   ],
+   "key": "01981643509a27b5"
+  },
+  {
+   "name": "bez zapasu na długość",
+   "file": "packages/sim/src/content/van-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 41,
+    "unfinished": 33,
+    "failedFiles": [
+     "packages/sim/test/van-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-line.test.ts > a van's line down a street goes through a gap some 7 cm wider than the van with its room, and stops short of one 5 cm wider, straight on either side of it: AssertionError: expected [ [ +0, 23 ], [ 35, 60 ] ] to deeply equal [ [ +0, 22 ], [ 34, 60 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 91,
+   "tests": [
+    "packages/sim/test/van-line.test.ts",
+    "packages/sim/test/van-table.test.ts",
+    "tools/glitch-scan/test/van-lines.test.ts"
+   ],
+   "key": "055defddd1bc8487"
+  },
+  {
+   "name": "tylko pierwszy odcinek ulicy",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 45,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 108,
+   "tests": [
+    "packages/sim/test/van-line.test.ts",
+    "packages/sim/test/van-table.test.ts",
+    "tools/glitch-scan/test/van-lines.test.ts"
+   ],
+   "key": "feb488a7817bdfb0"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikacja G-2224: miejsca nieobjęte przez autora",
+  "mutacje": [
+   {
+    "nazwa": "bez brył gry",
+    "plik": "packages/sim/src/content/van-room.ts",
+    "tekst": ", ...GAME_PROPS.filter((p) => p.solid)]",
+    "zamiana": "]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts",
+     "packages/sim/test/van-table.test.ts",
+     "tools/glitch-scan/test/van-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "budynki bez przejść",
+    "plik": "packages/sim/src/content/van-room.ts",
+    "tekst": "chunkBuildings(c, [], chunkPassages(c))",
+    "zamiana": "chunkBuildings(c, [], [])",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts",
+     "packages/sim/test/van-table.test.ts",
+     "tools/glitch-scan/test/van-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ogródek i siedzący obrócone w złą stronę",
+    "plik": "packages/sim/src/content/van-room.ts",
+    "tekst": "[item.x + (x + a) * c + (z + b) * s, item.z - (x + a) * s + (z + b) * c]",
+    "zamiana": "[item.x + (x + a) * c - (z + b) * s, item.z + (x + a) * s + (z + b) * c]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts",
+     "packages/sim/test/van-table.test.ts",
+     "tools/glitch-scan/test/van-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zapas najmniejszy ×3",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "least: 0.035",
+    "zamiana": "least: 0.1",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts",
+     "packages/sim/test/van-table.test.ts",
+     "tools/glitch-scan/test/van-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez zapasu na długość",
+    "plik": "packages/sim/src/content/van-line.ts",
+    "tekst": "van.l + (STEP * spare[i]!) / SPARE.most",
+    "zamiana": "van.l",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts",
+     "packages/sim/test/van-table.test.ts",
+     "tools/glitch-scan/test/van-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tylko pierwszy odcinek ulicy",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": ".ways).map((route) => ({ ...p, route }))",
+    "zamiana": ".ways).slice(0, 1).map((route) => ({ ...p, route }))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-line.test.ts",
+     "packages/sim/test/van-table.test.ts",
+     "tools/glitch-scan/test/van-lines.test.ts"
+    ]
+   }
+  ]
+ }
+}

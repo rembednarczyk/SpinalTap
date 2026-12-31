@@ -1,0 +1,23 @@
+// @ts-nocheck
+import { it } from "vitest";
+import { STAND, fingerStage } from "../../../../packages/engine/test/finger-measure.ts";
+import { setWeaponDrawn } from "../../../../packages/engine/src/renderer/character-animation.ts";
+import { fullShown } from "../../../../packages/engine/src/renderer/clips/full-pose.ts";
+import { UNARMED } from "./takes.ts";
+const env = process.env, dt = 1 / 60;
+const viewOf = (who) => who === "seki" ? { kind: "heroine" } : who === "ganger" ? { kind: "enemy", preset: who, look: 5 } : { kind: "npc", preset: "civilian", cast: who };
+it("slad", { timeout: 600_000 }, async () => {
+  for (const who of env.KTO.split(",")) for (const fol of [1, 99]) {
+    const s = fingerStage(() => fol), id = 1;
+    s.views.spawn(id, viewOf(who), { ...STAND, position: { x: 10, y: 0, z: 0 } }); s.views.setAppearance(id, UNARMED); await s.ready();
+    const rig = s.views.rigOf(id); setWeaponDrawn(rig, false, true);
+    let z = 0; const step = (d) => { z += (d.speed ?? 0) * dt; s.cam.set(10, 1.6, z - 4); s.views.move(id, { ...STAND, position: { x: 10, y: 0, z }, ...d }); s.views.update(dt); };
+    const hd = rig.root.getDescendants(false).filter((n) => /J_Bip_C_(Head|Neck|Hips|UpperChest)$/.test(n.name));
+    for (let k = 0; k < 46; k++) step({ speed: 3.5 });
+    const f = (v) => v.toFixed(3);
+    for (let k = -2; k < 6; k++) { step(k < 0 ? { speed: 3.5 } : {}); const e = rig.body.rotationQuaternion?.toEulerAngles() ?? rig.body.rotation, c = rig.chest.rotationQuaternion.toEulerAngles(); const w = fullShown(rig)?.w ?? [];
+      rig.root.computeWorldMatrix(true);
+      process.stderr.write(`${who} fol${fol} k${k} drawn ${f(rig.drawn)} body ${[e.x, e.y, e.z].map(f)} pos ${f(rig.body.position.x)},${f(rig.body.position.y)},${f(rig.body.position.z)} chest ${[c.x, c.y, c.z].map(f)} head ${f(rig.head.rotation.x)} w ${w.map((x) => x.toFixed(2)).join(",")} | ${hd.map((n) => { const v = n.computeWorldMatrix(true).getTranslation(); return n.name.split("_").at(-1) + " " + f(v.y) + "," + f(v.z - z); }).join(" ")}\n`); }
+    s.scene.getEngine().dispose();
+  }
+});
