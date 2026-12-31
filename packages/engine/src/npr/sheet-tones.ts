@@ -25,9 +25,9 @@ export interface SheetPaint {
 
 /** The shades by what a material paints: a warm red under skin, a cool blue under cloth, a dim violet in the hair, hardly any on an eye. */
 export const SHEET_TONES = {
-  skin: { light: [1.04, 1, 0.95], shade: [0.7, 0.5, 0.5], deep: [0.5, 0.33, 0.38], edge: 1 },
-  cloth: { light: [1, 1, 1], shade: [0.47, 0.51, 0.64], deep: [0.29, 0.32, 0.44], edge: 1 },
-  hair: { light: [1.03, 1, 0.97], shade: [0.46, 0.47, 0.6], deep: [0.31, 0.33, 0.46], edge: 1 },
+  skin: { light: [1.04, 1, 0.95], shade: [0.82, 0.65, 0.63], deep: [0.62, 0.44, 0.46], edge: 1 },
+  cloth: { light: [1, 1, 1], shade: [0.55, 0.58, 0.72], deep: [0.36, 0.39, 0.53], edge: 1 },
+  hair: { light: [1.03, 1, 0.97], shade: [0.55, 0.53, 0.67], deep: [0.38, 0.38, 0.52], edge: 1 },
   eye: { light: [1, 1, 1], shade: [0.85, 0.83, 0.89], deep: [0.75, 0.74, 0.8], edge: 0 },
 } as const satisfies Record<string, SheetPaint>;
 

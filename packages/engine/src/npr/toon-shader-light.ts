@@ -21,9 +21,9 @@ export const SHEET_LOOK = {
   fill: 0.35,
   shaded: 0.3,
   /** What a building's shadow takes of the light, in the sun's full day. */
-  city: 0.36,
-  /** A lamp's light on the side turned from it, on the side to it, and where that begins. */
-  lamp: { round: 0.3, to: 0.7, from: 0.2 },
+  city: 0.24,
+  /** A lamp's light on the side turned from it, on the side to it, and where that begins; how far from its middle a point is still the figure's (m). */
+  lamp: { round: 0.3, to: 0.7, from: 0.2, body: 1.2 },
   /** The light from behind, across from the key: how strong. */
   back: 0.8,
 } as const;
@@ -42,6 +42,10 @@ uniform vec3 sheetDeep;
 uniform float sheetEdge;
 /** 1 when the texture comes decoded from sRGB: the paint is mixed and shown as it was painted. */
 uniform float sheetGamma;
+#ifndef INSTANCES
+/** Its place in the world is the figure's. */
+uniform mat4 world;
+#endif
 #ifdef SHEET_MAP
 /** The shade painted into the file (128 neutral, darker falls into the shade sooner). */
 uniform sampler2D sheetSampler;
@@ -87,9 +91,16 @@ export const LIGHT_KEY_GLSL = /* glsl */ `  if (fill > 0.0) {
 `;
 
 /** The street's lamps: each a band of `lit`, and its highlight on what is glossy in `spec`. */
-export const LIGHT_LAMPS_GLSL = /* glsl */ `  for (int i = 0; i < ${MAX_POINT_LIGHTS}; i++) {
+export const LIGHT_LAMPS_GLSL = /* glsl */ `#if defined(SHEET) && !defined(INSTANCES)
+  // A lamp lights a figure as a whole, from where it stands: measured at each point, one by the head laid a soft glow across the hair and the face.
+  vec3 lampSeen = vec3(world[3].x, vWorldPos.y, world[3].z);
+  lampSeen = mix(vWorldPos, lampSeen, step(length(lampSeen - vWorldPos), ${f(S.lamp.body)}));
+#else
+#define lampSeen vWorldPos
+#endif
+  for (int i = 0; i < ${MAX_POINT_LIGHTS}; i++) {
     if (float(i) >= pointCount) break;
-    vec3 toL = pointPos[i].xyz - vWorldPos;
+    vec3 toL = pointPos[i].xyz - lampSeen;
     float d = length(toL);
     vec3 l = toL / max(d, 0.0001);
     float att = clamp(1.0 - d / pointPos[i].w, 0.0, 1.0);

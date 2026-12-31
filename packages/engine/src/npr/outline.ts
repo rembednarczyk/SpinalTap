@@ -19,11 +19,14 @@ export const IMPORTED_OUTLINE_WIDTH = 0.006;
 /** The same on a coat with loose flaps, which has it always: the drawn line of its long dark sleeves, a pixel wide, went out in dashes before a light sky. */
 const COAT_OUTLINE_WIDTH = 0.003;
 
-export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boolean): void => {
+/** The drawn line of a character in the sheet shading (ADR-0142): a pixel at three metres, whole where the screen's own line goes out in dashes. */
+export const SHEET_OUTLINE_WIDTH = 0.003;
+
+export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boolean, width = IMPORTED_OUTLINE_WIDTH): void => {
   for (const m of meshes) {
     const data = m.metadata as { toonOutline?: boolean; toonSource?: { readonly preset: string } } | null;
     if (m.getTotalVertices() === 0) continue;
     if (data?.toonSource?.preset === "importedCoat") applyOutline(m, COAT_OUTLINE_WIDTH);
-    else if (enabled && data?.toonOutline !== false) applyOutline(m, IMPORTED_OUTLINE_WIDTH);
+    else if (enabled && data?.toonOutline !== false) applyOutline(m, width);
   }
 };

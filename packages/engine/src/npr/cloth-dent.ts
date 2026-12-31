@@ -124,6 +124,7 @@ ${LAST}`;
 
 const RIM = "* rimStrength *";
 const NIGHT_RIM = "duskRim(color, rimTint.rgb, dot(n, v), dist)";
+const SHEET_RIM = "* sheetEdge *";
 /** The last shader dented and what came of it: one text for the hundreds of materials that hold it, not a copy each (G-2042). */
 let dented: { readonly source: string; readonly out: string } | null = null;
 
@@ -139,7 +140,9 @@ const dent = (source: string): string => {
     .replace("precision highp float;", `precision highp float;${VARYING}`)
     .replace(RIM, `* rimStrength * dentEdge() *`)
     // The rim painted at night too, and none at all on what has none by day.
-    .replace(NIGHT_RIM, `mix(color, ${NIGHT_RIM}, dentEdge() * step(0.001, rimStrength))`)
+    .replaceAll(NIGHT_RIM, `mix(color, ${NIGHT_RIM}, dentEdge() * step(0.001, rimStrength))`)
+    // And the light from behind of the sheet shading (ADR-0142).
+    .replace(SHEET_RIM, `${SHEET_RIM} dentEdge() *`)
     .replace("void main(void) {", `float dentEdge() {\n#ifdef DENTED\n  return 1.0 - max(${f(EDGE_LESS)} * vDent.x, ${f(TURNED_LESS)} * vDent.y);\n#else\n  return 1.0;\n#endif\n}\nvoid main(void) {`);
 };
 

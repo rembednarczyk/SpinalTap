@@ -13,7 +13,7 @@ import {
 import type { CastKey } from "@seki/core";
 import { type FileRetries, fileRetriesOf } from "../file-retry";
 import { markSolid } from "../npr/cut-outs";
-import { outlineModelMeshes } from "../npr/outline";
+import { SHEET_OUTLINE_WIDTH, outlineModelMeshes } from "../npr/outline";
 import { leggingsOn } from "./model-coverings";
 import type { PresetName } from "../npr/presets";
 import { type SourceMaterial, readSourceMaterial } from "./source-material";
@@ -262,8 +262,9 @@ export class ModelLibrary {
     const meshes = root.getChildMeshes(false);
     for (const m of meshes) m.isPickable = false;
     // Off by default: the hull's second pass writes inflated depth that hides clothing layered
-    // a centimetre above the skin. The line-art pass inks imported models instead.
-    outlineModelMeshes(meshes, spec.outline ?? false);
+    // a centimetre above the skin. The line-art pass inks imported models instead; the sheet shading has a hull thinner than that.
+    const drawn = spec.outline === undefined && this.materials.sheet;
+    outlineModelMeshes(meshes, spec.outline ?? drawn, drawn ? SHEET_OUTLINE_WIDTH : undefined);
     if (spec.scale !== undefined) root.scaling.scaleInPlace(spec.scale);
     if (spec.yaw) root.rotation.y += spec.yaw;
     const bind = (root.getDescendants(false) as TransformNode[])
