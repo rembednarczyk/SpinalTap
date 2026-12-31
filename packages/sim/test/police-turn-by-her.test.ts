@@ -175,6 +175,8 @@ describe("somebody come up to where a unit turns back, its car there already (G-
     const left = (v: number, as: Partial<PoliceUnit>): number => onCall(back, 39, () => {}, 36.5, 0, { v, ...as }).left;
     expect(left(-1.2, { left: 2 })).toBeCloseTo(2 + 1.2 / 60, 6);
     expect(left(1.2, { left: 2 })).toBe(2);
+    // Rolling back with no place behind it to back up to it backs up none.
+    expect(onCall(PATH, 20, () => {}, 20, 0, { v: -1.2, left: 2 }).left).toBe(2);
     // Marked to go once she looks away it stays so.
     expect(left(-1.2, { left: -1, stage: "return" })).toBe(-1);
     const her = (sim: Simulation): void => void stand(sim, ground(4000, 4040, 0.05));

@@ -70,6 +70,9 @@ describe("one waiting beside a unit's way (G-2203)", () => {
     const coming = (room: number, at = 55): Obstacle => ({ ...waiting(room, at), vz: -8 });
     // Alone 0.25 m over to its left; with one coming there both keep the same room, 0.17 m or 0.12 m.
     expect([by([right]), by([right, coming(0.43)]), by([right, coming(0.3)])].map((b) => b.over)).toEqual([-0.25, -0.2, -0.15].map((o) => expect.closeTo(o, 6)));
+    // One driving on before it on its own way counts as ever; one standing 0.42 m off on its other side is by it yet, 0.3 m over.
+    expect(by([right, { ...waiting(-1.5, 34), yaw: 0, vz: 5 }]).over).toBeCloseTo(-0.25, 6);
+    expect(by([waiting(-0.04), waiting(0.42, 30, true)]).over).toBeCloseTo(0.3, 6);
     // With no room between the two it waits short of the one waiting till the other is by; one far off yet, or past, does not count.
     const near = [right, coming(0.1)];
     expect(by(near)).toEqual({ over: 0, most: Infinity, near });

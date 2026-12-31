@@ -31,6 +31,8 @@ describe("round somebody on its way by what the map has there (G-2234)", () => {
     expect(target(-0.2, (over) => Math.abs(over) < 1.95)).toBeCloseTo(1.82, 6);
     expect(target(-0.2, (over) => over > -2.3 && over < 1.75)).toBeCloseTo(-2.22, 6);
     expect(target(-0.2, (over) => Math.abs(over) < 1.75)).toBe(0);
+    // The map read each 0.1 m aside: at 2.2 m for 2.16 m.
+    expect(target(-0.16, (over) => over < 2.17)).toBeCloseTo(-2.48, 6);
     // On the hunt as ever.
     expect(target(-0.2, null)).toBeCloseTo(2.12, 6);
   });
