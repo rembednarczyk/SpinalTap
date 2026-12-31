@@ -1,0 +1,822 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "76e758b3e8d1c2188486c833c2a624f99bfc1726",
+ "baseline": {
+  "files": 8,
+  "tests": 490,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "LEAN ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 490,
+    "unfinished": 410,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the sides of a flight (G-847) leans the side of a level stretch down the flight, enough for its shade and as good as level for the line art: AssertionError: expected 0.057298625128995265 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "tools/glitch-scan/test/steps-ground.test.ts",
+    "tools/osm-import/test/labels.test.ts",
+    "tools/osm-import/test/props-steps.test.ts"
+   ],
+   "key": "86e5a50c0ed036a2",
+   "auto": {
+    "constant": "LEAN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "BAND_CELL ×0,5",
+   "file": "packages/sim/src/content/lublin/step-bands.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 480,
+    "unfinished": 432,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) leads the top landing on from its level stretch into the NMT's slope, no kerb between them or at its end: AssertionError: 813.8 -4.5: expected 0.13321563226354982 to be less than 0.12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "tools/glitch-scan/test/steps-ground.test.ts",
+    "tools/osm-import/test/labels.test.ts",
+    "tools/osm-import/test/props-steps.test.ts"
+   ],
+   "key": "2808bd8f5c8cbe40",
+   "auto": {
+    "constant": "BAND_CELL",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "FALL ×0,5",
+   "file": "packages/sim/src/content/lublin/step-bands.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 480,
+    "unfinished": 435,
+    "failedFiles": [
+     "packages/sim/test/step-bands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/step-bands.test.ts > the ground level across a flight of steps (G-2278) falls to a lower flight beside it as a slope a walker climbs, no step between them, and is its own farther off: AssertionError: 23.9: expected 2.4999999999998757 to be less than 0.51"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "tools/glitch-scan/test/steps-ground.test.ts",
+    "tools/osm-import/test/labels.test.ts",
+    "tools/osm-import/test/props-steps.test.ts"
+   ],
+   "key": "f370e2b3eefc7b90",
+   "auto": {
+    "constant": "FALL",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "LEVEL ×0,5",
+   "file": "packages/sim/src/content/lublin/step-bands.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 490,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "tools/glitch-scan/test/steps-ground.test.ts",
+    "tools/osm-import/test/labels.test.ts",
+    "tools/osm-import/test/props-steps.test.ts"
+   ],
+   "key": "b3fd0d8182e0de05",
+   "auto": {
+    "constant": "LEVEL",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "LANE_PAST ×0,5",
+   "file": "tools/osm-import/src/props-steps.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 459,
+    "unfinished": 444,
+    "failedFiles": [
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/props-steps.test.ts > a lamp by a flight of steps (G-2279) stands in its lane on it and straight on past its ends, not beside it: AssertionError: expected 1.25 to be 2.5 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 44,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "tools/glitch-scan/test/steps-ground.test.ts",
+    "tools/osm-import/test/labels.test.ts",
+    "tools/osm-import/test/props-steps.test.ts"
+   ],
+   "key": "0e879ca5aad11132",
+   "auto": {
+    "constant": "LANE_PAST",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "cell-ground.ts:60 argument",
+   "file": "packages/engine/src/renderer/mapcity/cell-ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 459,
+    "unfinished": 443,
+    "failedFiles": [
+     "packages/engine/test/steps-run.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-run.test.ts > the side of a strip where its flight's strips stand uneven (G-2277) has it by steps alone, no farther than a hand off and only along them: AssertionError: expected 1 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 44,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "tools/glitch-scan/test/steps-ground.test.ts",
+    "tools/osm-import/test/labels.test.ts",
+    "tools/osm-import/test/props-steps.test.ts"
+   ],
+   "key": "a8dddbbea468e8b7"
+  },
+  {
+   "name": "steps-plan.ts:113 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 459,
+    "unfinished": 444,
+    "failedFiles": [
+     "packages/engine/test/steps-run.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-run.test.ts > the side of a strip where its flight's strips stand uneven (G-2277) has the treads' colour by another strip, a riser's at the flight's own side: AssertionError: expected 0 to be greater than 20"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "tools/glitch-scan/test/steps-ground.test.ts",
+    "tools/osm-import/test/labels.test.ts",
+    "tools/osm-import/test/props-steps.test.ts"
+   ],
+   "key": "03767324ba0bdc2d"
+  },
+  {
+   "name": "steps-plan.ts:187 argument",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 445,
+    "unfinished": 435,
+    "failedFiles": [
+     "packages/engine/test/steps-run.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-run.test.ts > the strips of a wide flight drawn along its run (G-2277) start every step where the next strip does, whatever their rounded corners: AssertionError: expected 1 to be greater than 8"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "tools/glitch-scan/test/steps-ground.test.ts",
+    "tools/osm-import/test/labels.test.ts",
+    "tools/osm-import/test/props-steps.test.ts"
+   ],
+   "key": "ee57a669d16b50ac"
+  },
+  {
+   "name": "steps-plan.ts:222 argument",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 459,
+    "unfinished": 444,
+    "failedFiles": [
+     "packages/engine/test/steps-run.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-run.test.ts > the side of a strip where its flight's strips stand uneven (G-2277) has the treads' colour by another strip, a riser's at the flight's own side: AssertionError: expected 0 to be greater than 20"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "tools/glitch-scan/test/steps-ground.test.ts",
+    "tools/osm-import/test/labels.test.ts",
+    "tools/osm-import/test/props-steps.test.ts"
+   ],
+   "key": "dfedf5df8a21b0f9"
+  },
+  {
+   "name": "step-bands.ts:92 argument",
+   "file": "packages/sim/src/content/lublin/step-bands.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 480,
+    "unfinished": 439,
+    "failedFiles": [
+     "packages/sim/test/step-bands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/step-bands.test.ts > the ground level across a flight of steps (G-2278) is as high as on the flight's axis from side to side, and climbs along it as the map's: AssertionError: 10 18.5: expected 9.4 to be close to 10, received difference is 0.5999999999999996, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "tools/glitch-scan/test/steps-ground.test.ts",
+    "tools/osm-import/test/labels.test.ts",
+    "tools/osm-import/test/props-steps.test.ts"
+   ],
+   "key": "153cbe12e3ab948b"
+  },
+  {
+   "name": "step-bands.ts:119 wywołanie",
+   "file": "packages/sim/src/content/lublin/step-bands.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 480,
+    "unfinished": 440,
+    "failedFiles": [
+     "packages/sim/test/step-bands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/step-bands.test.ts > the ground level across a flight of steps (G-2278) tells how far the ground falls across a flight: AssertionError: expected +0 to be close to 0.6, received difference is 0.6, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "tools/glitch-scan/test/steps-ground.test.ts",
+    "tools/osm-import/test/labels.test.ts",
+    "tools/osm-import/test/props-steps.test.ts"
+   ],
+   "key": "440434ab9af17887"
+  },
+  {
+   "name": "step-landings.ts:45 warunek",
+   "file": "packages/sim/src/content/lublin/step-landings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 490,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "tools/glitch-scan/test/steps-ground.test.ts",
+    "tools/osm-import/test/labels.test.ts",
+    "tools/osm-import/test/props-steps.test.ts"
+   ],
+   "key": "5f4c82c2727c8af0"
+  },
+  {
+   "name": "step-landings.ts:68 warunek",
+   "file": "packages/sim/src/content/lublin/step-landings.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 490,
+    "unfinished": 430,
+    "failedFiles": [
+     "packages/sim/test/step-landings.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/step-landings.test.ts > a run's ground between its bends (G-2278) climbs evenly to a bend moved off the map's ground: AssertionError: expected 1.2 to be close to 1.75, received difference is 0.55, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "tools/glitch-scan/test/steps-ground.test.ts",
+    "tools/osm-import/test/labels.test.ts",
+    "tools/osm-import/test/props-steps.test.ts"
+   ],
+   "key": "855de2e28cf19f44"
+  },
+  {
+   "name": "labels.ts:180 warunek",
+   "file": "tools/osm-import/src/labels.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 490,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 46,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "tools/glitch-scan/test/steps-ground.test.ts",
+    "tools/osm-import/test/labels.test.ts",
+    "tools/osm-import/test/props-steps.test.ts"
+   ],
+   "key": "cb79b0b5fa4cd6f8"
+  },
+  {
+   "name": "props-steps.ts:41 argument",
+   "file": "tools/osm-import/src/props-steps.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 490,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 46,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "tools/glitch-scan/test/steps-ground.test.ts",
+    "tools/osm-import/test/labels.test.ts",
+    "tools/osm-import/test/props-steps.test.ts"
+   ],
+   "key": "71fc8ff07d5229b2"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "",
+  "mutacje": [
+   {
+    "nazwa": "LEAN ×0,5",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "const LEAN = 0.02;",
+    "zamiana": "const LEAN = 0.01;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "tools/glitch-scan/test/steps-ground.test.ts",
+     "tools/osm-import/test/labels.test.ts",
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "auto": {
+     "constant": "LEAN",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "BAND_CELL ×0,5",
+    "plik": "packages/sim/src/content/lublin/step-bands.ts",
+    "tekst": "const BAND_CELL = 0.3125;",
+    "zamiana": "const BAND_CELL = 0.15625;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "tools/glitch-scan/test/steps-ground.test.ts",
+     "tools/osm-import/test/labels.test.ts",
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "auto": {
+     "constant": "BAND_CELL",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "FALL ×0,5",
+    "plik": "packages/sim/src/content/lublin/step-bands.ts",
+    "tekst": "const FALL = 0.5;",
+    "zamiana": "const FALL = 0.25;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "tools/glitch-scan/test/steps-ground.test.ts",
+     "tools/osm-import/test/labels.test.ts",
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "auto": {
+     "constant": "FALL",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "LEVEL ×0,5",
+    "plik": "packages/sim/src/content/lublin/step-bands.ts",
+    "tekst": "const LEVEL = 0.03;",
+    "zamiana": "const LEVEL = 0.015;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "tools/glitch-scan/test/steps-ground.test.ts",
+     "tools/osm-import/test/labels.test.ts",
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "auto": {
+     "constant": "LEVEL",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "LANE_PAST ×0,5",
+    "plik": "tools/osm-import/src/props-steps.ts",
+    "tekst": "const LANE_PAST = 2.5;",
+    "zamiana": "const LANE_PAST = 1.25;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "tools/glitch-scan/test/steps-ground.test.ts",
+     "tools/osm-import/test/labels.test.ts",
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "auto": {
+     "constant": "LANE_PAST",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "cell-ground.ts:60 argument",
+    "plik": "packages/engine/src/renderer/mapcity/cell-ground.ts",
+    "tekst": "  return (x, z) => others.some((ring) => pointInRingEvenOdd(x, z, ring));",
+    "zamiana": "  return (x, z) => others.some((ring) => pointInRingEvenOdd(0, z, ring));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "tools/glitch-scan/test/steps-ground.test.ts",
+     "tools/osm-import/test/labels.test.ts",
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/cell-ground.ts:60 x → 0",
+     "symbol": "stepsBeside"
+    }
+   },
+   {
+    "nazwa": "steps-plan.ts:113 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "stepQuad(sink, [foot(a, ga), foot(b, gb), b, a], out, tread.n, stepsAt(off.x, off.z) ? TREAD : RISER, STEP_LOOK.code.cheek, [0, 0, lift * f1, lift * f0]);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "tools/glitch-scan/test/steps-ground.test.ts",
+     "tools/osm-import/test/labels.test.ts",
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/steps-plan.ts:113 stepQuad(sink, [foot(a, ga), foot(b, gb), b, a], out, tread.n, stepsAt… → (usunięte)",
+     "symbol": "cheeks"
+    }
+   },
+   {
+    "nazwa": "steps-plan.ts:187 argument",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "  const [laid, from] = [length + foot + top, (t: number) => along(t - foot)];",
+    "zamiana": "  const [laid, from] = [length + foot + top, (t: number) => along(0)];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "tools/glitch-scan/test/steps-ground.test.ts",
+     "tools/osm-import/test/labels.test.ts",
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/steps-plan.ts:187 t - foot → 0",
+     "symbol": "planSteps"
+    }
+   },
+   {
+    "nazwa": "steps-plan.ts:222 argument",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "    cheeks(sink, p3, h, w, stepsAt, { t0, t1, y, lift, n: lift ? n : ramp(LEAN) });",
+    "zamiana": "    cheeks(sink, p3, h, 0, stepsAt, { t0, t1, y, lift, n: lift ? n : ramp(LEAN) });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "tools/glitch-scan/test/steps-ground.test.ts",
+     "tools/osm-import/test/labels.test.ts",
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/steps-plan.ts:222 w → 0",
+     "symbol": "planSteps"
+    }
+   },
+   {
+    "nazwa": "step-bands.ts:92 argument",
+    "plik": "packages/sim/src/content/lublin/step-bands.ts",
+    "tekst": "    const d = Math.min(...s.rings.map((r) => offRing(r, x, z)));",
+    "zamiana": "    const d = Math.min(...s.rings.map((r) => offRing(r, 0, z)));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "tools/glitch-scan/test/steps-ground.test.ts",
+     "tools/osm-import/test/labels.test.ts",
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/step-bands.ts:92 x → 0",
+     "symbol": "bandHeight"
+    }
+   },
+   {
+    "nazwa": "step-bands.ts:119 wywołanie",
+    "plik": "packages/sim/src/content/lublin/step-bands.ts",
+    "tekst": "ring.forEach((p, i) => {\n      const q = ring[(i + 1) % ring.length]!;\n      const n = Math.max(1, Math.ceil(lengthOf(p, q) / 0.25));\n      for (let k = 0; k < n; k++) {\n        const [x, z] = [p.x + ((q.x - p.x) * k) / n, p.z + ((q.z - p.z) * k) / n];\n        const t = (x - s.a.x) * ux + (z - s.a.z) * uz;\n        const [ax, az] = [s.a.x + ux * t, s.a.z + uz * t];\n        const axis = height(ax, az);\n        // The ground bends at its cells: halfway to the edge it may lie higher than at it.\n        for (const f of [0.25, 0.5, 0.75, 1]) {\n          const y = height(ax + (x - ax) * f, az + (z - az) * f);\n          if (y !== null && axis !== null) most = Math.max(most, Math.abs(y - axis));\n        }\n      }\n    });",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "tools/glitch-scan/test/steps-ground.test.ts",
+     "tools/osm-import/test/labels.test.ts",
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/step-bands.ts:119 ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]!; const… → (usunięte)",
+     "symbol": "crossFall"
+    }
+   },
+   {
+    "nazwa": "step-landings.ts:45 warunek",
+    "plik": "packages/sim/src/content/lublin/step-landings.ts",
+    "tekst": "i > 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "tools/glitch-scan/test/steps-ground.test.ts",
+     "tools/osm-import/test/labels.test.ts",
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/step-landings.ts:45 i > 0 → true",
+     "symbol": "bendGround"
+    }
+   },
+   {
+    "nazwa": "step-landings.ts:68 warunek",
+    "plik": "packages/sim/src/content/lublin/step-landings.ts",
+    "tekst": "on(0) !== ends[0]",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "tools/glitch-scan/test/steps-ground.test.ts",
+     "tools/osm-import/test/labels.test.ts",
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lublin/step-landings.ts:68 on(0) !== ends[0] → false",
+     "symbol": "runHeight"
+    }
+   },
+   {
+    "nazwa": "labels.ts:180 warunek",
+    "plik": "tools/osm-import/src/labels.ts",
+    "tekst": "    const exact = lengths.map((len) => ((counted ? count : 0) * len) / total);",
+    "zamiana": "    const exact = lengths.map((len) => ((true ? count : 0) * len) / total);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "tools/glitch-scan/test/steps-ground.test.ts",
+     "tools/osm-import/test/labels.test.ts",
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "linia": {
+     "text": "tools/osm-import/src/labels.ts:180 counted → true",
+     "symbol": "chunkStepRuns"
+    }
+   },
+   {
+    "nazwa": "props-steps.ts:41 argument",
+    "plik": "tools/osm-import/src/props-steps.ts",
+    "tekst": "  return site.stepRunsNear(q, LANE_PAST).some(({ ux, uz }) => {",
+    "zamiana": "  return site.stepRunsNear(q, 0).some(({ ux, uz }) => {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "tools/glitch-scan/test/steps-ground.test.ts",
+     "tools/osm-import/test/labels.test.ts",
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "linia": {
+     "text": "tools/osm-import/src/props-steps.ts:41 LANE_PAST → 0",
+     "symbol": "inStepsLane"
+    }
+   }
+  ]
+ }
+}

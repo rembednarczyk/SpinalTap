@@ -1,0 +1,2 @@
+exec(open('fragment/ocena-a/w.py').read().split("crops('w1")[0])
+crops('w7.png',[(G+'zdobienia.png',(250,60,570,300)),(G+'ulica-zach.png',(280,0,560,210)),(G+'mega.png',(860,0,1180,240)),(G+'ruch-ulica-0.png',(0,340,250,620)),(G+'dzien-prog.png',(0,0,640,360)),(G+'tel-mega.png',(300,380,900,720)),(G+'dachy.png',(740,440,1280,720)),(W+'dachy.png',(740,440,1280,720)),(G+'tel-zdobienia.png',(550,80,1000,440)),(G+'farba-zdobienia.png',(550,80,1000,440))],2,700)
