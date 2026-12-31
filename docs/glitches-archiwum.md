@@ -2,6 +2,26 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1388 Osłona: zniknięcie cover przy amount 1 skacze 0,5 m
+- Ważność: S3 · Zasięg: osłona (ADR-0129 e2), dziś nieaktywne
+- Opis: cover-clips.ts, stepCover: gałąź if (!c) kasuje stan, gdy wyjście się nie zaczęło; głowa 0,50 m, tułów 42° w jednej klatce. ADR: wyjście dogrywa się po zniknięciu pola, kod robi to tylko przy malejącym amount. Weryfikator ADR-0129 e1, 17.12.
+- Status: naprawione (31.12, 2240 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine/src/renderer)
+- Test przyjęcia: usunięcie pola cover przy amount 1 dogrywa wyjście bez skoku > 0,1 m
+
+### G-1387 Osłona niska: zawrót amount skacze do 0,68 m na klatkę
+- Ważność: S3 · Zasięg: osłona (ADR-0129 e2), dziś nieaktywne
+- Opis: cover-clips.ts, stepState: przy zmianie kierunku gra drugi klip od początku. Wyjście do amount 0 i wejście przed końcem 1,2 s klipu wyjścia: głowa skacze 0,68 m na klatkę; zawrót w połowie wejścia 0,25 m. Dziś nic nie ustawia cover. Weryfikator ADR-0129 e1, 17.12.
+- Status: naprawione (31.12, 2240 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine/src/renderer)
+- Test przyjęcia: zawrót amount w trakcie wejścia i wyjścia bez skoku bioder i głowy > 0,1 m na klatkę
+
+### G-2273 Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
+- Ważność: S3 · Zasięg: packages/engine/src/renderer/clips, przewrót bez trafienia, także ?ruch=dawny
+- Opis: Kontrola #2211: gdy przewrót kończy się przed czasem bez trafienia, głowa skacze o ok. 1,05 m. Tak samo na main. Sprawdzić, kiedy w grze przewrót jest przerywany (auto, drabina, okno), i dać przejście.
+- Status: naprawione (31.12, 2240 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-2279 Latarnia stoi w pasie schodów i zatrzymuje idącego prosto
 - Ważność: S4 · Zasięg: (802; 246,4)
 - Opis: Latarnia w pasie schodów na wprost kierunku marszu; stała tam przed G-849. Sprawdzić położenie w OSM i odsunąć za krawędź biegu.

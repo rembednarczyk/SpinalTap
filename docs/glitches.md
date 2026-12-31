@@ -3511,20 +3511,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: QA (e2e)
 - Test przyjęcia: dwa przebiegi npr-perf na tym samym commicie dają tę samą pozę ręki
 
-### G-1387 Osłona niska: zawrót amount skacze do 0,68 m na klatkę
-- Ważność: S3 · Zasięg: osłona (ADR-0129 e2), dziś nieaktywne
-- Opis: cover-clips.ts, stepState: przy zmianie kierunku gra drugi klip od początku. Wyjście do amount 0 i wejście przed końcem 1,2 s klipu wyjścia: głowa skacze 0,68 m na klatkę; zawrót w połowie wejścia 0,25 m. Dziś nic nie ustawia cover. Weryfikator ADR-0129 e1, 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: Rendering / NPR (engine/src/renderer)
-- Test przyjęcia: zawrót amount w trakcie wejścia i wyjścia bez skoku bioder i głowy > 0,1 m na klatkę
-
-### G-1388 Osłona: zniknięcie cover przy amount 1 skacze 0,5 m
-- Ważność: S3 · Zasięg: osłona (ADR-0129 e2), dziś nieaktywne
-- Opis: cover-clips.ts, stepCover: gałąź if (!c) kasuje stan, gdy wyjście się nie zaczęło; głowa 0,50 m, tułów 42° w jednej klatce. ADR: wyjście dogrywa się po zniknięciu pola, kod robi to tylko przy malejącym amount. Weryfikator ADR-0129 e1, 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: Rendering / NPR (engine/src/renderer)
-- Test przyjęcia: usunięcie pola cover przy amount 1 dogrywa wyjście bez skoku > 0,1 m
-
 ### G-1389 Podgląd ?cover: skok yaw o ok. 12° przy zawinięciu pętli
 - Ważność: S4 · Zasięg: tryb deweloperski
 - Opis: cover-preview.ts: turn klipu wejścia i wyjścia się różnią (−2,488 → −2,274 rad). Weryfikator ADR-0129 e1, 17.12.
@@ -6291,12 +6277,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola #2209: przy 1-2 m/s, do 0,6 kJ, potem wóz jedzie dalej; zderzenia z ruchem 2 → 5 z 36 ustawień.
 - Status: częściowo (31.12, #2230: Karłowicza ziarno 57 zostało 0,26 kJ; powrót przy (896; 625) ok. 0,5 kJ, wada terenu); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
-
-### G-2273 Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
-- Ważność: S3 · Zasięg: packages/engine/src/renderer/clips, przewrót bez trafienia, także ?ruch=dawny
-- Opis: Kontrola #2211: gdy przewrót kończy się przed czasem bez trafienia, głowa skacze o ok. 1,05 m. Tak samo na main. Sprawdzić, kiedy w grze przewrót jest przerywany (auto, drabina, okno), i dać przejście.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
 
 ### G-2274 Trafienie w przewrocie obraca szyję Seki o 57-63 stopnie w jednej klatce
 - Ważność: S4 · Zasięg: Seki, trafienie w 0,55 s przewrotu, pełny ruch kości
