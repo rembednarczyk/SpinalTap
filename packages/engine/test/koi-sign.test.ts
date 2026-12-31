@@ -122,10 +122,10 @@ describe("the sign", () => {
     bright: Math.max(...metal.colors.slice(i * 16, i * 16 + 3)),
   }));
 
-  it("has letters, a crest and a carp of their own tubes: 96, 24, 38 and 28 mm across, up to 9 cm deep", () => {
+  it("has letters, a crest and a carp of their own tubes: 96, 23, 56 and 44 mm across, up to 9 cm deep", () => {
     const isCarp = (t: (typeof pieces)[number]) => t.u > 1.85;
     const widths = [thick.filter((t) => !isCarp(t)), crest, thick.filter((t) => isCarp(t) && t.row === TUBE_ROW.coral), thick.filter((t) => isCarp(t) && t.row === TUBE_ROW.pink)].map(least);
-    expect(widths).toEqual([0.096, 0.024, 0.038, 0.028].map((v) => expect.closeTo(v, 3)));
+    expect(widths).toEqual([0.096, 0.023, 0.056, 0.044].map((v) => expect.closeTo(v, 3)));
     expect(span(tubes.positions, 2)[1] - 0.36).toBeCloseTo(1.75 * 0.048, 3);
   });
 
@@ -149,15 +149,15 @@ describe("the sign", () => {
     expect(low).toBeGreaterThan(Math.min(...crest.map((t) => t.y)) + 0.02);
   });
 
-  it("has a dark band behind each tube of the letters and the carp, 4 to 5 cm past the letters' and 2 to 4 past the carp's", () => {
+  it("has a dark band behind each tube of the letters and the carp, a rim of 1 to 2.5 cm past each: the glow on the wall is behind them (F3)", () => {
     const bands = faces.filter((f) => f.at.every((c) => c[2] > 0.34));
     expect(bands).toHaveLength(thick.length);
     const across = (f: (typeof faces)[number]): number => Math.hypot(f.at[0]![0] - f.at[3]![0], f.at[0]![1] - f.at[3]![1]);
     const [name, carp] = [bands.filter((f) => f.at.every((c) => c[0] < 1.8)), bands.filter((f) => f.at.some((c) => c[0] > 1.8))].map((l) => Math.max(...l.map(across)));
-    expect(name! / 2 - 0.048).toBeGreaterThan(0.04);
-    expect(name! / 2 - 0.048).toBeLessThan(0.05);
-    expect(carp! / 2 - 0.019).toBeGreaterThan(0.02);
-    expect(carp! / 2 - 0.019).toBeLessThan(0.04);
+    expect(name! / 2 - 0.048).toBeGreaterThan(0.01);
+    expect(name! / 2 - 0.048).toBeLessThan(0.025);
+    expect(carp! / 2 - 0.028).toBeGreaterThan(0.01);
+    expect(carp! / 2 - 0.028).toBeLessThan(0.025);
     for (const f of bands) expect(f.bright).toBeLessThan(0.12);
     // They end where the letters' tops do, so none reaches over the sills' three centimetres.
     expect(Math.max(...bands.flatMap((f) => f.at.map((c) => c[1])))).toBeCloseTo(0.395, 6);
@@ -234,7 +234,7 @@ describe("a tube's bend", () => {
       // A piece's four faces: the first's first corner is one edge, the last's last one the other.
       const [a, b] = [v * 3, (v + 15) * 3];
       // The letters' thick tubes reach out the furthest; the carp's and the thin ones are of other widths.
-      if (Math.max(...Array.from({ length: 16 }, (_, k) => p[(v + k) * 3 + 2]!)) < 0.4) continue;
+      if (Math.max(...Array.from({ length: 16 }, (_, k) => p[(v + k) * 3 + 2]!)) < 0.42) continue;
       wide.push(Math.hypot(p[a]! - p[b]!, p[a + 1]! - p[b + 1]!) / 0.096);
     }
     expect(Math.min(...wide)).toBeCloseTo(1, 2);
@@ -271,7 +271,7 @@ describe("the sign in the game", () => {
     const paint = scene.getTextureByName("e7-tex");
     expect(paint).not.toBeNull();
     expect([mat.emissiveTexture, mat.diffuseTexture]).toEqual([paint, null]);
-    expect([mat.disableLighting, mat.backFaceCulling, mat.emissiveColor.asArray()]).toEqual([true, false, [0.16, 0.16, 0.16]]);
+    expect([mat.disableLighting, mat.backFaceCulling, mat.emissiveColor.asArray()]).toEqual([true, false, [0.45, 0.1, 0.26]]);
   });
 
   it("is Neon Koi's over the street, not the bar's own neon nor another's sign", () => {
@@ -357,7 +357,7 @@ describe("the sign in the game", () => {
       expect(share(2), row).toBeLessThan(0.38);
       expect(share(0), row).toBeGreaterThan(0.3);
       expect(share(0), row).toBeLessThan(0.45);
-      expect([...new Set(band.map((p) => p.color))].slice(0, 3), row).toEqual(row === "coral" ? ["#d61200", "#d64111", "#d6b79f"] : ["#d60571", "#d62685", "#d6519b"]);
+      expect([...new Set(band.map((p) => p.color))].slice(0, 3), row).toEqual(row === "coral" ? ["#8c2100", "#8c5000", "#8cc686"] : ["#8c1458", "#8c4074", "#8caeaa"]);
     }
   });
 });

@@ -5,8 +5,8 @@ import { type FacadeFrame, type Wall } from "./facade-frame";
 import { curtainStream, planNeonRods, planRodSheets, spanNeon } from "./neon-curtain";
 import { hushed, hushedOnWall } from "./remembrance-clear";
 import { MAP_SIGN_KIND, type SignGround } from "./sign-plan";
-import { planStreetBladeLights } from "./street-blades";
-import { designOf } from "./facade2077/assigned";
+import { hasStreetBlade, planKoiPool, planStreetBladeLights } from "./street-blades";
+import { lookOfId } from "./facade2077/assigned";
 import { clearSpotFrom } from "./sign-room";
 import { type Uv, quadUv } from "./sink-ops";
 import { planSuperSigns } from "./superstructure";
@@ -219,7 +219,7 @@ const stackAd = (sink: MeshSink, f: FacadeFrame, rand: () => number): void => {
 };
 
 /** The clinic's house in the table of the fronts (`assigned.ts`). */
-const CLINIC = "w67499277";
+const CLINIC = lookOfId("w67499277");
 
 /** The sign mesh's share of vertical Lublin for one cell; `facades` with the superstructures of 2077 (ADR-0143, P3b): their ads and the bloom of their light, and the close curtains of the full look (P3b-2) on `curtains` (`curtainSpans`). `street`: the ground the upright signs of the full look's model street hang over (F3); null: none. */
 export const planCanyonSigns = (sink: MeshSink, frames: readonly FacadeFrame[], spans: readonly Span[], lite: boolean, facades = false, curtains = spans, street: SignGround | null = null): void => {
@@ -227,19 +227,23 @@ export const planCanyonSigns = (sink: MeshSink, frames: readonly FacadeFrame[], 
     const own = facades && planSuperSigns(sink, f, lite);
     if ((f.b.clutter ?? 0) <= 0) continue;
     const rand = bannerStream(f);
-    // The clinic's banner, a 24H seen through its duct and its cornice, goes where the model street has signs of its own.
-    banners(street && designOf(f)?.id === CLINIC ? new MeshSink() : sink, f, rand);
+    // The clinic's banner, a 24H seen through its duct and its cornice, goes where the model street has signs of its own, and so do the pale ones beside those.
+    banners(street && (hasStreetBlade(f) || f.b.look >>> 0 === CLINIC) ? new MeshSink() : sink, f, rand);
     if (!own) stackAd(sink, f, rand);
   }
+  // The close curtains hang in the full look with today's fronts too.
+  const close = facades || street !== null;
   for (const s of spans) {
     billboard(sink, s, lite);
     if (lite) continue;
     const { hangs, rand } = curtainStream(s);
-    if (hangs && !facades) curtain(sink, s, rand);
+    if (hangs && !close) curtain(sink, s, rand);
     // Mist only down the busy canyons: a quiet lane (the Rynek) keeps its clear air and needs no sign mesh for it.
     if (s.main && s.clutter >= 0.4) mist(sink, s);
   }
-  if (facades && lite) planRodSheets(sink, curtains);
-  else if (facades) planNeonRods(sink, curtains, lite);
-  if (street) planStreetBladeLights(sink, frames, street);
+  if (close && lite) planRodSheets(sink, curtains);
+  else if (close) planNeonRods(sink, curtains, lite);
+  if (!street) return;
+  planStreetBladeLights(sink, frames, street);
+  planKoiPool(sink, frames);
 };

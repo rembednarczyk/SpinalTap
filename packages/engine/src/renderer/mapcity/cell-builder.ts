@@ -97,7 +97,7 @@ export class CellBuilder {
     });
     const spans = cell.frames.flatMap((f) => findSpans(f, entries.acrossAt));
     cell.spans = facades ? quietSpans(spans) : spans;
-    cell.curtains = facades ? cell.frames.flatMap((f) => curtainSpans(f, findSpans(f, entries.acrossAt, entries.drawnGround), entries.acrossAt, entries.drawnGround)) : [];
+    cell.curtains = facades || this.street() ? cell.frames.flatMap((f) => curtainSpans(f, findSpans(f, entries.acrossAt, entries.drawnGround), entries.acrossAt, entries.drawnGround)) : [];
     cell.fronts = facades ? planFronts2077(cell.frames, this.deps.lite, overheadOf(cell.spans, entries.drawnGround)) : null;
     const far = new MeshSink();
     planFarSolids(far, cell.frames, facades, neons, rooms);

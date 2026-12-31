@@ -182,9 +182,9 @@ const HALF = 3.5;
 /** The highest anything of it reaches: 3 cm under the first floor's sills. */
 const HIGH = 0.395;
 /** The halves of the tubes (m): the letters', the crest's line, the carp's back and its belly. With the carp over the roof they keep to 2 hundredths of the wall. */
-const TUBE = { letter: 0.048, crest: 0.012, back: 0.019, belly: 0.014 } as const;
+const TUBE = { letter: 0.048, crest: 0.0115, back: 0.028, belly: 0.022 } as const;
 /** The halves of the dark bands behind them. */
-const BAND = { letter: 0.094, carp: 0.05 } as const;
+const BAND = { letter: 0.066, carp: 0.044 } as const;
 /** Between two letters, and between the two words (m). */
 const GAP = 0.275;
 const WORDS = 0.68;

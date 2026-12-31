@@ -155,10 +155,10 @@ describe("the curtains of neon of the full look (G-2086)", () => {
         colors.slice(4).forEach((c, i) => expect(c).toBe(colors[i]));
         orders.add(colors.slice(0, 4).join("|"));
       }
-      for (const v of tubes(one)) expect([one.colors[v * 4 + 3], one.uvs2[v * 2]]).toEqual([1.2, ROD_SEED]);
+      for (const v of tubes(one)) expect([one.colors[v * 4 + 3], one.uvs2[v * 2]]).toEqual([1.7, ROD_SEED]);
     }
     expect(orders.size).toBeGreaterThan(3);
-    expect(ROD_COLORS).toEqual(["#00e5ff", "#b46cff", "#ff2e88", "#39ff8a"]);
+    expect(ROD_COLORS).toEqual(["#00e5ff", "#b46cff", "#ff1f7a", "#2bff5a"]);
     // No tube but a rod carries its mark: neither a sign's nor a superstructure's.
     const others = new MeshSink();
     planCanyonSigns(others, frames, spans, false, true, []);
@@ -217,9 +217,9 @@ describe("the curtains of neon of the full look (G-2086)", () => {
       expect(high).toBeGreaterThanOrEqual(9.4);
       expect(high).toBeLessThanOrEqual(9.8);
       expect(c.off).toBe(0);
-      // The first of a three has all four colours, the second leaves out violet and the third turquoise: the rows stand apart in depth.
+      // The first of a three has all four colours, the second has them in another order and the third leaves out turquoise: the rows stand apart in depth.
       const nth = CURTAIN_ROWS.findIndex((r) => r.at === at) % 3;
-      expect(c.colors).toEqual([[...ROD_COLORS], ["#ff2e88", "#39ff8a", "#00e5ff"], ["#39ff8a", "#ff2e88", "#b46cff"]][nth]);
+      expect(c.colors).toEqual([[...ROD_COLORS], ["#ff1f7a", "#2bff5a", "#b46cff", "#00e5ff"], ["#2bff5a", "#ff1f7a", "#b46cff"]][nth]);
       // No rod nearer than 1.75 m to a wall, and none as far as a step more off it.
       for (const left of [c.rods[0]!.t, s.width - c.rods.at(-1)!.t]) {
         expect(left, `${at.x}`).toBeGreaterThanOrEqual(1.75 - 1e-9);
@@ -324,12 +324,12 @@ describe("the curtains of neon of the full look (G-2086)", () => {
       return { at: out["gl_Position"] as number[], rod: out["vRod"] as number, across: out["vAcross"] as number };
     },
     light: (color: readonly number[], rod: number, over: Record<string, Value> = {}, defines: readonly string[] = []) => glslProgram(MAP_SIGNS_FRAGMENT, defines, { texture2D: () => [0, 0, 0, 0] }).call("main", [], {
-      vUV: [0.5, 0.5], vColor: [...color, 1.2], vMeta: [ROD_SEED, 3], vWorld: [0, 5, 0], vFacing: 1, vRod: rod, vAcross: 0, vPane: 0, vSwell: 1, vWater: [0, 0], cameraPosition: [0, 1.6, 8], time: 0, intensity: 1, fogDensity: 0, reduce: 1, atlas: 0, names: 0, ads: 0, glyphs: 0,
+      vUV: [0.5, 0.5], vColor: [...color, 1.7], vMeta: [ROD_SEED, 3], vWorld: [0, 5, 0], vFacing: 1, vRod: rod, vAcross: 0, vPane: 0, vSwell: 1, vWater: [0, 0], cameraPosition: [0, 1.6, 8], time: 0, intensity: 1, fogDensity: 0, reduce: 1, atlas: 0, names: 0, ads: 0, glyphs: 0,
       gl_FragColor: [0, 0, 0, 0], neonA: [1, 0.31, 0.66], neonB: [0.63, 0.42, 1], neonShare: DUSK_LOOK.neon.share, neonGain: DUSK_LOOK.neon.gain, ...over,
     }).out["gl_FragColor"] as number[],
   };
 
-  it("are two pixels wide from afar, put out along the rod's own rim by the shader itself", () => {
+  it("are more than three and a half pixels wide from afar, put out along the rod's own rim by the shader itself", () => {
     const sink = signs([hung[0]!], true);
     const rod = spanNeon(hung[0]!, false)!.rods[0]!;
     const mid = curtainPoint(hung[0]!, spanNeon(hung[0]!, false)!.off, rod.t, 0);
@@ -346,15 +346,15 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     // Closer than three pixels wide it gets a rim of light round it, half its radius out where it is four and more.
     for (const c of seen(19)) expect(c.wide).toBe(1);
     for (const [dist, rim] of [[24, 1], [34, 1], [38, 1], [50, 1], [80, 1], [150, 1]] as const) for (const c of seen(dist)) {
-      // Two pixels across, or its own ten centimetres; every corner straight out from the rod's middle, not a hair aside.
-      expect(c.wide, `${dist}`).toBeCloseTo(Math.max(1, (dist * pixel * 2) / 0.1), 6);
+      // 3.6 pixels across, or its own ten centimetres; every corner straight out from the rod's middle, not a hair aside.
+      expect(c.wide, `${dist}`).toBeCloseTo(Math.max(1, (dist * pixel * 3.6) / 0.1), 6);
       expect(c.times, `${dist}`).toBeCloseTo(c.wide * rim, 2);
       // The fragment stage is told how far aside of the rod's middle the eye sees the corner, in the rod's own radii as drawn.
       expect(c.across, `${dist}`).toBeCloseTo(c.lean * rim, 1);
       expect(c.aside).toBeLessThan(1e-7);
       expect(c.rise).toBe(0);
     }
-    expect(seen(34).every((c) => c.times === 1 || Math.abs(c.times - 1) < 1e-9)).toBe(true);
+    expect(seen(19.8).every((c) => c.wide === 1)).toBe(true);
     // Close by the outer two of its three corners go out to its full width on both hands, whichever way it is seen, its third stays between them.
     const mids = { x: 4, z: -7 };
     for (let turn = 0; turn < 360; turn += 15) for (const [dist, rim] of [[6, 1.5], [17.5, 1.5], [18.4, 1.481], [0.1 / 0.0014 / 3.5, 1.25]] as const) {
@@ -407,23 +407,23 @@ describe("the curtains of neon of the full look (G-2086)", () => {
         now.slice(0, 3).forEach((x, k) => expect(x).toBeCloseTo(c[k]!, 6));
         continue;
       }
-      // A quarter of the way to the nearer of its district's two, then as clear as it was.
+      // A twelfth of the way to the nearer of its district's two, then as clear as it was.
       const to = [[1, 0.31, 0.66], [0.63, 0.42, 1]].sort((p, q) => Math.hypot(...p.map((x, k) => x - c[k]!)) - Math.hypot(...q.map((x, k) => x - c[k]!)))[0]!;
-      const leant = c.map((x, k) => x + (to[k]! - x) * 0.25);
+      const leant = c.map((x, k) => x + (to[k]! - x) * 0.08);
       leant.forEach((x, k) => expect(now[k]!).toBeCloseTo(least(c) + ((x - least(leant)) * (most(c) - least(c))) / (most(leant) - least(leant)), 4));
-      expect(Math.hypot(...now.slice(0, 3).map((x, k) => x - c[k]!))).toBeGreaterThan(0.01);
+      expect(Math.hypot(...now.slice(0, 3).map((x, k) => x - c[k]!))).toBeGreaterThan(0.004);
     }
     // No two of them are one colour from the street.
     const lit = four.map((c) => stage.light(c, 1, AFAR, [DUSK]).slice(0, 3));
     lit.forEach((a, i) => lit.slice(i + 1).forEach((b) => expect(Math.hypot(...a.map((x, k) => x - b[k]!))).toBeGreaterThan(0.45)));
     // Full while the gain is over what the widening takes, then fainter by the root of its width (F3): by the width itself the far rows went out.
     const cyan = four[0]!;
-    const [at1, at4, at8] = [1, 4, 8].map((rod) => most(stage.light(cyan, rod, AFAR, [DUSK]))) as [number, number, number];
+    const [at1, at8, at16] = [1, 8, 16].map((rod) => most(stage.light(cyan, rod, AFAR, [DUSK]))) as [number, number, number];
     expect(at1).toBeCloseTo(1, 6);
-    expect(at4 / at8).toBeCloseTo(Math.SQRT2, 6);
-    expect(at4).toBeGreaterThan(0.75);
-    expect(at4).toBeLessThan(1);
-    expect(most(stage.light(cyan, 2, AFAR)) * Math.SQRT2).toBeCloseTo(most(stage.light(cyan, 0, AFAR)), 6);
+    expect(at8 / at16).toBeCloseTo(Math.SQRT2, 6);
+    expect(at8).toBeGreaterThan(0.75);
+    expect(at8).toBeLessThan(1);
+    expect(most(stage.light(cyan, 4, AFAR)) * 2).toBeCloseTo(most(stage.light(cyan, 0, AFAR)), 6);
     expect(ROD_LOOK.most).toBe(1);
     // A tube that is no rod is not held down.
     expect(most(stage.light(cyan, 0, AFAR, [DUSK]))).toBeGreaterThan(1.5);
@@ -432,11 +432,11 @@ describe("the curtains of neon of the full look (G-2086)", () => {
   it("have a white core in a soft rim of their colour where they are wider than three pixels, and one clean colour where they are not", () => {
     const green = hexColor(ROD_COLORS[3]).slice(0, 3) as number[];
     const at = (across: number, over: Record<string, Value>, more: Record<string, Value> = {}) => stage.light(green, 1, { vAcross: across, ...over, ...more }, [DUSK]).slice(0, 3);
-    // Three fifths of the way to white along the middle, its own colour from seven tenths of its radius out.
-    at(0, CLOSE).forEach((x, k) => expect(x).toBeCloseTo(green[k]! + (1 - green[k]!) * 0.6, 6));
+    // A quarter of the way to white along the middle, its own colour from seven tenths of its radius out.
+    at(0, CLOSE).forEach((x, k) => expect(x).toBeCloseTo(green[k]! + (1 - green[k]!) * 0.25, 6));
     for (const s of [-1, 1]) {
       at(s * 0.7, CLOSE).forEach((x, k) => expect(x).toBeCloseTo(green[k]!, 6));
-      expect(at(s * 0.45, CLOSE)[0]!).toBeCloseTo(green[0]! + (1 - green[0]!) * 0.3, 2);
+      expect(at(s * 0.45, CLOSE)[0]!).toBeCloseTo(green[0]! + (1 - green[0]!) * 0.125, 2);
       // The rim dies softly, of one colour: full at 0.7, half at 1.1, nothing at a radius and a half.
       const rim = [0.75, 0.9, 1.1, 1.3, 1.5].map((r) => at(s * r, CLOSE));
       rim.forEach((c, i) => i && expect(c[1]!).toBeLessThan(rim[i - 1]![1]!));

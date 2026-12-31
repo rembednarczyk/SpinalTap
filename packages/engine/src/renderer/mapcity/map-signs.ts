@@ -13,7 +13,7 @@ import { LANTERN_GLSL, LANTERN_VERTEX } from "./lantern-shader";
 import { NEON_CURTAIN, ROD_SEED, ROD_SHEET_GLSL, ROD_SHEET_SEED } from "./neon-curtain";
 import { LAMP_SEED, LANTERN_SEED, MAP_SIGN_BLADES, MAP_SIGN_BOARDS, MAP_SIGN_KIND, NEAR_ONLY } from "./sign-plan";
 import { SCREEN_GLSL } from "./screen-glsl";
-import { STREET_BLADE_GLSL } from "./street-blades";
+import { STREET_BLADE_GLSL, WALL_POOL_GLSL } from "./street-blades";
 import { FONT, canDrawJapanese, drawLabel, isCjk } from "./sign-lettering";
 
 /**
@@ -26,7 +26,7 @@ import { FONT, canDrawJapanese, drawLabel, isCjk } from "./sign-lettering";
  * one in full, `white` how far its middle goes over to white, `core` from where to where across it that light dies (in its
  * radii), `halo` how many radii out its coloured rim reaches and from where on it dies.
  */
-export const ROD_LOOK = { pixel: 0.0014, least: 2, share: 0.25, green: 0, day: 1.3, most: 1, near: [3, 4], white: 0.6, core: [0.2, 0.7], halo: [0.7, 1.5] } as const;
+export const ROD_LOOK = { pixel: 0.0014, least: 3.6, share: 0.08, green: 0, day: 1.3, most: 1, near: [3, 4], white: 0.25, core: [0.2, 0.7], halo: [0.7, 1.5] } as const;
 const f1 = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 /** How much of a tube of light a rod is, `dist` metres away. */
 const ROD_NEAR = `smoothstep(${f1(ROD_LOOK.near[0])}, ${f1(ROD_LOOK.near[1])}, ${2 * NEON_CURTAIN.radius} / (${ROD_LOOK.pixel} * max(dist, 0.1)))`;
@@ -207,9 +207,10 @@ ${SCREEN_GLSL}${LANTERN_GLSL}void main(void) {
     col *= 0.55;
   } else if (kind > 7.5) {
     // A beam of light from a billboard to the street, dust drifting in it.
-    float across = 1.0 - abs(uv.x * 2.0 - 1.0);
+    ${WALL_POOL_GLSL}{ float across = 1.0 - abs(uv.x * 2.0 - 1.0);
     float dust = 0.65 + 0.35 * noise(vWorld.xz * 0.9 + vec2(0.0, vWorld.y * 0.6 - time * 0.35));
     a = 0.3 * pow(uv.y, 1.8) * pow(across, 0.8) * dust;
+    }
   } else if (kind > 6.5) {
     // An ad from the ads atlas (ADR-0051): landscape boards (cells 0-3), banners (4-11); the model street's upright signs (ADR-0143 F3).
     ${STREET_BLADE_GLSL}{

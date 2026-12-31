@@ -90,8 +90,8 @@ export const cafeGarden = (shape: number): MeshSink => {
   const fence = paint("#2b2e33");
   sink.box(v3(0, 0.55, 1.45), 4.1, 0.05, 0.05, fence);
   for (let i = 0; i < 6; i++) block(sink, -2.0 + i * 0.8, 0.1, 1.45, 0.04, 0.5, 0.04, fence);
-  // Down to the deck: over a gap of 5 cm the deck's lit edge drew teeth along its foot.
-  sink.box(v3(0, 0.32, 1.47), 3.9, 0.41, 0.02, paint(FENCE_CLOTHS[shape] ?? FENCE_CLOTHS[0]!));
+  // Before the deck and down into the paving: over a gap of 5 cm, and along the deck's own lit edge, it drew teeth along its foot.
+  sink.box(v3(0, 0.25, 1.52), 3.9, 0.55, 0.02, paint(FENCE_CLOTHS[shape] ?? FENCE_CLOTHS[0]!));
   for (const x of [-1.0, 1.0]) {
     sink.prism(v3(x, 0.1, -0.2), 0.04, 0.65, 5, fence);
     sink.prism(v3(x, 0.75, -0.2), 0.36, 0.04, 8, paint("#d8d4ca"));

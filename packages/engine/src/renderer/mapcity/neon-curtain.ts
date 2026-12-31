@@ -42,11 +42,11 @@ export const NEON_CURTAIN = {
 const C = NEON_CURTAIN;
 
 /** The rods' four colours: turquoise, violet, magenta and green, each once in a curtain before the first comes again. */
-export const ROD_COLORS = ["#00e5ff", "#b46cff", "#ff2e88", "#39ff8a"] as const;
-/** The three rows of a three, from the crossing away: all four, then without violet, then without turquoise: with two colours each they read turquoise and lilac from the crossing, and the sketch has green and magenta among them. */
+export const ROD_COLORS = ["#00e5ff", "#b46cff", "#ff1f7a", "#2bff5a"] as const;
+/** The three rows of a three, from the crossing away: all four, then in another order, then without turquoise: with two colours each they read turquoise and lilac from the crossing, and the sketch has green and magenta among them. */
 const [CYAN, VIOLET, MAGENTA, GREEN] = ROD_COLORS;
 const FIRST = ROD_COLORS;
-const SECOND = [MAGENTA, GREEN, CYAN] as const;
+const SECOND = [MAGENTA, GREEN, VIOLET, CYAN] as const;
 const THIRD = [GREEN, MAGENTA, VIOLET] as const;
 
 /**
@@ -148,7 +148,7 @@ export const neonCurtain = (s: Span, rand: () => number): NeonCurtain | null => 
 /** The seed of a rod's corners (uv2.x) among the tubes: the signs' shader keeps it at least a pixel wide and nearer its own colour (`map-signs.ts`). No tube's own seed comes near it. */
 export const ROD_SEED = 32;
 /** How strong a rod burns: over a tube's, as its light is spread over more than its own width far off. */
-const GLOW = 1.2;
+const GLOW = 1.7;
 
 /** The rods into the additive sign mesh: three sides each, the light of a side fullest along its middle, so a rod reads round from wherever it is seen. */
 const drawNeonRods = (sink: MeshSink, s: Span, c: NeonCurtain): void => {
@@ -227,7 +227,7 @@ const f2 = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n
 const vec3 = (hex: string): string => `vec3(${hexColor(hex).slice(0, 3).map((c) => c.toFixed(3)).join(", ")})`;
 const pick = (colors: readonly string[]): string => colors.slice(0, -1).reduceRight((rest, c, i) => `mod(k + n, ${f2(colors.length)}) < ${f2(i + 0.5)} ? ${vec3(c)} : ${rest}`, vec3(colors.at(-1)!));
 /** A pixel's width a metre away, and the least pixels a rod of the sheet is wide; as it widens it dims by the root only, or a phone would show none. */
-const SHEET = { pixel: 0.0016, least: 2.2, glow: 1.15 } as const;
+const SHEET = { pixel: 0.0016, least: 2.5, glow: 1.15 } as const;
 
 /** In the signs' fragment stage, a tube of a sheet's seed: `a` and `col` of the pixel. */
 export const ROD_SHEET_GLSL = /* glsl */ `    float n = floor(fract(seed) * 100.0 + 0.5);
