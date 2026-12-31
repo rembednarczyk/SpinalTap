@@ -1,0 +1,109 @@
+import { writeFileSync } from "node:fs";
+import type { EntityId, Transform } from "@seki/core";
+import { afterAll, expect, it } from "vitest";
+import { type TransformNode, Vector3 } from "../src/babylon";
+import { setWeaponDrawn } from "../src/renderer/character-animation";
+import { startStagger } from "../src/renderer/characters";
+import { fullShown } from "../src/renderer/clips/full-pose";
+import { armScene, worldOf } from "./arm-scene";
+import { STAND } from "./finger-measure";
+
+const out: string[] = [];
+afterAll(() => writeFileSync(process.env.OUT ?? "/tmp/zz.txt", out.join("\n") + "\n"));
+type S = ReturnType<typeof armScene>;
+const WHO = { seki: { kind: "heroine" }, ganger: { kind: "enemy", preset: "ganger", look: 1 }, police: { kind: "enemy", preset: "corpo", enforcer: true } } as const;
+type W = Partial<Transform> & { fwd?: number };
+for (const full of [true, false]) {
+  it(`probe full=${full}`, async () => {
+    const s: S = armScene(full);
+    const { stage } = s;
+    let n = 0;
+    for (const who of (process.env.WHO ?? "seki,ganger,police").split(",") as (keyof typeof WHO)[]) for (const fps of [30, 60]) {
+      const dt = 1 / fps;
+      const actor = async () => {
+        const id = (100 + n++) as EntityId;
+        stage.views.spawn(id, WHO[who] as never, STAND);
+        await stage.ready();
+        const rig = stage.views.rigOf(id)!;
+        setWeaponDrawn(rig, false, true);
+        let [z, y] = [0, 0];
+        const bone = (name: string): TransformNode => rig.root.getDescendants(false).find((q): q is TransformNode => q.name.endsWith(`J_Bip_${name}`))!;
+        const [hips, head] = [bone("C_Hips"), bone("C_Head")];
+        const step = (t: W): [Vector3, Vector3] => {
+          z += (t.speed ?? 0) * dt;
+          if (t.air !== undefined) y += t.air * dt;
+          stage.cam.set(0, 1.6, z - 4);
+          stage.views.move(id, { ...STAND, ...t, position: { x: 0, y, z } } as Transform);
+          stage.views.update(dt);
+          const o = new Vector3(0, y, z);
+          return [worldOf(hips).subtract(o), worldOf(head).subtract(o)];
+        };
+        return { id, rig, step, gone: () => stage.views.despawn(id, false) };
+      };
+      /** pre frames then post; most per frame in post's first 0.6 s. */
+      const cut = async (name: string, pre: (i: number) => W | null, post: (t: number) => W, at?: (rig: never) => void, span = 0.6) => {
+        if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
+        const a = await actor();
+        let was = a.step({});
+        for (let i = 0; i < 400; i++) { const t = pre(i); if (!t) break; was = a.step(t); }
+        at?.(a.rig as never);
+        let low = 9; const most = [0, 0]; const first = [0, 0]; const row: string[] = [];
+        for (let i = 0; i * dt < span; i++) {
+          const now = a.step(post((i + 1) * dt));
+          const d = [0, 1].map((k) => Vector3.Distance(now[k]!, was[k]!));
+          if (i === 0) [first[0], first[1]] = [d[0]!, d[1]!];
+          for (const k of [0, 1]) most[k] = Math.max(most[k]!, d[k]!);
+          low = Math.min(low, now[1]!.y);
+          row.push(d[1]!.toFixed(2)); was = now;
+          if (process.env.DBG) { row.push(`\n   ${i} hips ${now[0]!.asArray().map((v) => v.toFixed(2))} head ${now[1]!.asArray().map((v) => v.toFixed(2))} body ${a.rig.body.position.y.toFixed(2)} ${fullShown(a.rig)?.w.map((v) => v.toFixed(1)).join(",")} rise ${fullShown(a.rig)?.rise.toFixed(3)} dips ${fullShown(a.rig)?.dips.toFixed(3)} low ${fullShown(a.rig)?.low.map((v) => v.toFixed(2))}`); }
+        }
+        a.gone();
+        out.push(`${full ? "full" : "dawny"} ${who} ${fps} ${name}: hips ${most[0]!.toFixed(3)} head ${most[1]!.toFixed(3)} low ${low.toFixed(2)} first ${first.map((v) => v!.toFixed(3)).join("/")}${process.env.ROW ? " | " + row.join(" ") : ""}`);
+      };
+      const P = [0, 0.04, 0.137, 0.324, 0.494, 0.623, 0.699, 0.768, 0.858, 0.948, 1];
+      const pace = (t: number) => (3 * (P[Math.min(10, Math.floor((t / 0.9) * 10) + 1)]! - P[Math.min(9, Math.floor((t / 0.9) * 10))]!)) / 0.09;
+      const roll = (upTo: number) => (i: number): W | null => {
+        const t = i * dt - 0.8;
+        return t < 0 ? { speed: 5 } : t < upTo - 1e-6 ? { speed: pace(t), crouch: Math.min(1, t / 0.12), moves: { roll: t } } : null;
+      };
+      const G = 20;
+      const up = (t: number) => Math.max(0, 1 - t / 0.22);
+      if (process.env.PART !== "cover") {
+      await cut("whole roll", roll(0.01), (t) => (t < 0.9 ? { speed: pace(t), crouch: Math.min(1, t / 0.12), moves: { roll: t } } : { speed: 5, crouch: up(t - 0.9) }), undefined, 1.3);
+      for (const k of (process.env.AT ?? "0.06,0.15,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85").split(",").map(Number)) {
+        const v = pace(k - dt);
+        await cut(`roll@${k} fall`, roll(k), (t) => ({ speed: v, crouch: up(t), air: -G * t }), undefined, 1);
+        await cut(`roll@${k} fall held`, roll(k), (t) => ({ speed: v, crouch: 1, air: -G * t }), undefined, 1);
+        await cut(`roll@${k} fall 0.4 m, lands`, roll(k), (t) => (t < 0.2 ? { speed: v, crouch: up(t), air: -G * t } : { speed: 5 }), undefined, 1);
+        await cut(`roll@${k} car walk`, roll(k), () => ({ speed: 2, crouch: 1 }), undefined, 1);
+        await cut(`roll@${k} stand`, roll(k), (t) => ({ speed: 0, crouch: up(t) }), undefined, 1);
+      }
+      const run = (i: number): W | null => (i * dt < 0.8 ? { speed: 5 } : null);
+      await cut("landing roll whole", (i) => { const t = i * dt; return t < 0.45 ? { speed: 5, air: -G * t } : null; }, () => ({ speed: 4 }), undefined, 1.2);
+      await cut("run, fall", run, (t) => ({ speed: 5, air: -G * t }), undefined, 1);
+      await cut("run, jump", run, (t) => ({ speed: 5, air: 7 - G * t }), undefined, 1);
+      await cut("run, fall 0.4 m, lands", run, (t) => (t < 0.2 ? { speed: 5, air: -G * t } : { speed: 5 }), undefined, 1);
+      await cut("run, walk crouched", run, () => ({ speed: 2, crouch: 1 }), undefined, 1);
+      await cut("run, stand", run, () => ({ speed: 0 }), undefined, 1);
+      for (const k of [0.1, 0.3, 0.45, 0.6, 0.75]) await cut(`landing roll@${k} jump`, (i) => { const t = i * dt; return t < 0.45 ? { speed: 5, air: -G * t } : t < 0.45 + k ? { speed: 4 } : null; }, (t) => ({ speed: 4, air: 7 - G * t }));
+      await cut("roll@0.45 climb with roll", roll(0.45), (t) => ({ speed: 0, climb: 1, crouch: up(t), ...(0.45 + t < 0.9 ? { moves: { roll: 0.45 + t } } : {}) }));
+      }
+      if (process.env.PART === "roll") continue;
+      // cover, as the gunner's simulation has it: cover t over 0.5 in, 0.4 out; crouch 0.3 (told) or none.
+      for (const told of [true, false]) for (const low of [true, false]) {
+        const c = (amount: number, crouch: number): W => ({ ...(told && low ? { crouch } : {}), ...(amount > 0 ? { cover: { amount, lateral: 0, low } } : {}) });
+        const tag = `${low ? "low" : "high"}${told ? " crouch" : ""}`;
+        if (!low && told) continue;
+        const pin = (k: number) => (i: number): W | null => { const t = i * dt - 0.8; return t < 0 ? {} : t < k * 0.5 - 1e-6 ? c((t + dt) / 0.5, Math.min(1, (t + dt) / 0.3)) : null; };
+        await cut(`cover ${tag} way in`, pin(0), (t) => c(Math.min(1, t / 0.5), Math.min(1, t / 0.3)), undefined, 1.2);
+        await cut(`cover ${tag} way out`, (i) => (i * dt < 2 ? c(Math.min(1, (i + 1) * dt / 0.5), Math.min(1, (i + 1) * dt / 0.3)) : null), (t) => c(1 - t / 0.4, Math.max(0, 1 - t / 0.3)), undefined, 1.5);
+        for (const k of [0.25, 0.5, 0.75]) await cut(`cover ${tag} in to ${k} then out`, pin(k), (t) => c(k - t / 0.4, Math.max(0, Math.min(1, k * 0.5 / 0.3) - t / 0.3)), undefined, 1.5);
+        for (const k of [0.1, 0.2, 0.3, 0.4, 0.6, 0.8, 1.0]) await cut(`cover ${tag} out ${k}s then in`, (i) => { const t = (i + 1) * dt; return t < 2 ? c(Math.min(1, t / 0.5), Math.min(1, t / 0.3)) : t < 2 + k ? c(1 - (t - 2) / 0.4, Math.max(0, 1 - (t - 2) / 0.3)) : null; }, (t) => c(Math.min(1, Math.max(0, 1 - k / 0.4) + t / 0.5), Math.min(1, Math.max(0, 1 - k / 0.3) + t / 0.3)), undefined, 1);
+        for (const k of [0.2, 0.5, 1, 1.6]) await cut(`cover ${tag} gone after ${k}s`, (i) => { const t = (i + 1) * dt; return t < k + 1e-6 ? c(Math.min(1, t / 0.5), Math.min(1, t / 0.3)) : null; }, (t) => (told ? { crouch: Math.max(0, Math.min(1, k / 0.3) - t / 0.3) } : {}), undefined, 1.5);
+        await cut(`cover ${tag} gone, crouch stays`, (i) => { const t = (i + 1) * dt; return t < 1.6 ? c(Math.min(1, t / 0.5), Math.min(1, t / 0.3)) : null; }, () => (told ? { crouch: 1 } : {}), undefined, 1.5);
+      }
+    }
+    stage.scene.getEngine().dispose();
+    expect(1).toBe(1);
+  }, 600_000);
+}

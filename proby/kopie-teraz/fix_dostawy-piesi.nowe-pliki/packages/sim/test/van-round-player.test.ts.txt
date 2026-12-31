@@ -1,0 +1,84 @@
+import { VEHICLE_SIZE, type SaveSnapshot, hm } from "@seki/core";
+import { expect, it } from "vitest";
+import { type Entity, Simulation, ground } from "../src";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { SIM_DT } from "../src/step-rate";
+import { CIVIL } from "../src/world/driver-profile";
+import { solidIndexOf } from "../src/world/solid-index";
+import { closestXZ, collidersOf } from "../src/world/solids";
+import { halfSize, lanePose } from "../src/world/traffic";
+import { teleportPlayer } from "./helpers";
+
+/*
+ * A delivery van going round the player on a pedestrian street reads what stands there (G-2285): between the planters and the
+ * bollards it waits for her, where the street is free it goes round.
+ */
+
+type V = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
+const HALF = halfSize("delivery");
+
+let base: SaveSnapshot | null = null;
+const at8 = (): SaveSnapshot => {
+  if (base) return base;
+  const sim = Simulation.create({ seed: 1, crowd: "off", traffic: "off" });
+  sim.enqueue({ type: "wait", minutes: (hm(8) - Math.floor((sim.clock.seconds % 86400) / 60) + 1440) % 1440 });
+  sim.step();
+  return (base = sim.snapshot(null, "t", "") as SaveSnapshot);
+};
+
+/** What stands in the van's body where it is now. */
+const inBody = (sim: Simulation, v: V): string[] => {
+  const [tx, tz] = [Math.sin(v.yaw), Math.cos(v.yaw)];
+  const { x, y, z } = v.position;
+  const out: string[] = [];
+  const near = { x: 0, z: 0 };
+  for (const e of solidIndexOf(sim.world).near(x - 3.2, z - 3.2, x + 3.2, z + 3.2))
+    for (const c of collidersOf([e])) {
+      if (c.box.max.y <= y + 0.2 || c.box.min.y >= y + VEHICLE_SIZE.delivery.height) continue;
+      for (let f = -HALF.l; f <= HALF.l; f += 0.29) for (let r = -HALF.w; r <= HALF.w; r += 0.205) {
+        const [px, pz] = [x + tx * f + tz * r, z + tz * f - tx * r];
+        closestXZ(c, px, pz, near);
+        if (Math.hypot(near.x - px, near.z - pz) < 0.01) out.push(`${near.x.toFixed(1)}, ${near.z.toFixed(1)}`);
+      }
+    }
+  return out;
+};
+
+/** The van driven from 16 m before her, she `off` m beside its line at `at`: did it get past her, and what did it touch? */
+const pass = (lane: number, at: number, off: number): { past: boolean; hit: string[] } => {
+  const r = TRAFFIC_ROUTES[lane]!;
+  const sim = Simulation.fromSnapshot(JSON.parse(JSON.stringify(at8())) as SaveSnapshot, undefined, "off", "high");
+  const p = lanePose(r, at);
+  const her = ground(p.x + p.tz * off, p.z - p.tx * off);
+  teleportPlayer(sim, her, p.yaw + Math.PI);
+  const cars = () => [...sim.world].filter((e): e is V => e.vehicle !== undefined);
+  let v: V | undefined;
+  for (let k = 0; k < 20 / SIM_DT && !v; k++) {
+    sim.step();
+    v = cars().find((c) => !c.vehicle.patrol);
+  }
+  if (!v) throw new Error("no vehicle to drive");
+  const s = at - 16;
+  const q = lanePose(r, s);
+  Object.assign(v.vehicle, { route: lane, index: 0, s, v: 3, aside: 0, blocked: 0, horn: 0, panic: null, damage: 0, guest: true, driver: CIVIL, bend: null, half: HALF });
+  v.position = v.prevPosition = ground(q.x, q.z);
+  v.yaw = v.prevYaw = q.yaw;
+  const hit = new Set<string>();
+  for (let k = 0; k < 25 / SIM_DT && v.vehicle.s < at + 12; k++) {
+    teleportPlayer(sim, her, p.yaw + Math.PI);
+    sim.step();
+    for (const c of cars()) if (c !== v) sim.world.remove(c);
+    if (k % 6 === 0 && v.vehicle.aside !== 0) for (const h of inBody(sim, v)) hit.add(h);
+  }
+  return { past: v.vehicle.s >= at + 11, hit: [...hit] };
+};
+
+it("skan", () => {
+  for (const [i, r] of TRAFFIC_ROUTES.entries()) {
+    if (r.use !== "deliveries") continue;
+    for (let at = 25; at < r.length - 15; at += 25) {
+      const o = pass(i, at, 0.3);
+      if (o.past || o.hit.length) process.stderr.write(`WYNIK ${i} ${r.id} ${at} past ${o.past} hit ${o.hit.slice(0, 3).join(" | ")}\n`);
+    }
+  }
+}, 800000);

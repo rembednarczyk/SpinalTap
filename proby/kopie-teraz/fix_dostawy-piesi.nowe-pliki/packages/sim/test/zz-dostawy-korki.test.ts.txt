@@ -1,0 +1,57 @@
+import "../../../tools/osm-import/src/tiles-install";
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { VEHICLE_SIZE, hm, type SaveSnapshot } from "../../core/src";
+import { type Entity, Simulation, ground } from "../src";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { surfaceY } from "../src/content/lublin/terrain";
+import { SIM_DT } from "../src/step-rate";
+import { CIVIL } from "../src/world/driver-profile";
+import { laneSpot } from "../src/systems/ai/crowd-walk";
+import { halfSize, lanePose } from "../src/world/traffic";
+import { topAt } from "../src/world/collision";
+import { teleportPlayer } from "./helpers";
+import { carsOf } from "./traffic-trace";
+import { citySolids, solidGrid } from "../../../tools/glitch-scan/test/lane-clear";
+type Car = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
+type P2 = { x: number; z: number };
+const over = (a: readonly P2[], b: readonly P2[]) => [a, b].every((o) => o.every((p, i) => { const q = o[(i + 1) % o.length]!; const [nx, nz] = [q.z - p.z, p.x - q.x]; const sp = (of: readonly P2[]) => of.map((c) => c.x * nx + c.z * nz); const [sa, sb] = [sp(a), sp(b)]; return Math.max(...sa) > Math.min(...sb) && Math.max(...sb) > Math.min(...sa); }));
+const seconds = (s: number) => Math.round(s / SIM_DT);
+const put = (v: Car, route: number, s: number, speed: number): void => { const p = lanePose(TRAFFIC_ROUTES[route]!, s); Object.assign(v.vehicle, { route, index: 0, s, v: speed, aside: 0, blocked: 0, horn: 0, panic: null, damage: 0, guest: true, driver: CIVIL, bend: null, half: halfSize("delivery") }); v.position = v.prevPosition = { ...ground(p.x, p.z) }; v.yaw = v.prevYaw = p.yaw; };
+const look = (sim: Simulation, car: Car, h: P2): void => teleportPlayer(sim, ground(h.x, h.z), Math.atan2(car.position.x - h.x, car.position.z - h.z));
+const alone = (sim: Simulation, keep: Car): void => { for (const v of [...carsOf(sim)]) if (v !== (keep as never)) sim.world.remove(v as never); };
+it("x", () => {
+  const near = solidGrid(citySolids());
+  const hits = (v: Car): string[] => { const [w, l] = [VEHICLE_SIZE.delivery.width / 2, VEHICLE_SIZE.delivery.length / 2]; const [tx, tz] = [Math.sin(v.yaw), Math.cos(v.yaw)]; const { x, z } = v.position; const van = ([[w, l], [w, -l], [-w, -l], [-w, l]] as const).map(([a, b]) => ({ x: x + tz * a + tx * b, z: z - tx * a + tz * b })); const y = surfaceY(x, z); return [...near(x, z, 4)].filter((o) => (o.slope ? topAt(o.prism.box, o.slope, x, z) : o.prism.box.max.y) > y + 0.2 && o.prism.box.min.y < y + 2.3 && over(van, o.prism.points as P2[])).map((o) => `${o.what}@${o.at.x},${o.at.z}`); };
+  const base = Simulation.create({ seed: 1, crowd: "off", traffic: "off" });
+  base.enqueue({ type: "wait", minutes: (hm(8) - Math.floor((base.clock.seconds % 86400) / 60) + 1440) % 1440 }); base.step();
+  const save = base.snapshot(null, "t", "");
+  const make = (seed: number, crowd: "off" | "high", x: number, z: number): [Simulation, Car] => { const sim = Simulation.fromSnapshot(JSON.parse(JSON.stringify({ ...save, seed })) as SaveSnapshot, undefined, crowd as never, "high"); teleportPlayer(sim, ground(x, z, 0.05), 0); for (let i = 0; i < seconds(20); i++) { sim.step(); const f = carsOf(sim).filter((v) => !v.vehicle.patrol && (v.view as { model?: string }).model !== "trolleybus"); if (f.length) return [sim, f.sort((a, b) => a.id - b.id)[0] as unknown as Car]; } throw new Error("brak auta"); };
+  const LIM = +(process.env.V_LIM ?? 20);
+  const trace: string[] = [];
+  const out: string[] = [];
+  const lanes = TRAFFIC_ROUTES.map((r, i) => ({ r, i })).filter(({ r }) => r.use === "deliveries");
+  let [km, long, jams, jamS] = [0, 0, 0, 0];
+  for (const { r, i } of lanes.filter(({ r }) => new RegExp(process.env.V_RE!).test(r.id))) for (const seed of process.env.V_SEEDS!.split(",").map(Number)) {
+    const p0 = lanePose(r, 3); const [sim, car] = make(seed, "high", p0.x, p0.z); sim.setTraffic("low");
+    put(car, i, 16, 3); look(sim, car, lanePose(r, 2)); const where: string[] = []; let run = 0; let longest = 0; const hitIds = new Set<number>(); let hitsN = 0; let end = ""; const from = car.vehicle.s;
+    for (let step = 0; step < seconds(r.length / 3 + 150) && car.vehicle.s < r.length - 2.5; step++) {
+      if (step % 30 === 0) look(sim, car, lanePose(r, Math.max(0, car.vehicle.s - 14)));
+      sim.step(); alone(sim, car);
+      if (!carsOf(sim).includes(car as never)) { end = " ZNIKŁO"; break; }
+      if (car.vehicle.v < 0.02) run++; else { if (run > seconds(10)) { long++; where.push(`${(run * SIM_DT).toFixed(0)} s@${car.vehicle.s.toFixed(0)}`); } run = 0; }
+      for (const b of sim.world.with("body")) { const e = b as Entity; if (e.player || e.vehicle || Math.abs(e.position.y - car.position.y) > 1.5) continue; const [tx, tz] = [Math.sin(car.yaw), Math.cos(car.yaw)]; const [dx, dz] = [e.position.x - car.position.x, e.position.z - car.position.z]; const [f, l] = [Math.abs(dx * tx + dz * tz), Math.abs(dx * tz - dz * tx)]; if (f < car.vehicle.half.l + 0.3 && l < car.vehicle.half.w + 0.3 && car.vehicle.v > 0.3) { hitsN++; if (!hitIds.has(e.id)) { hitIds.add(e.id); where.push(`UDERZENIE S ${car.vehicle.s.toFixed(0)} ${e.key ?? e.id} f ${f.toFixed(2)} l ${l.toFixed(2)} v ${car.vehicle.v.toFixed(1)}`); } } }
+      if (process.env.V_TR && run > 0 && run % seconds(2) === 0 && run >= seconds(6)) { for (const b of sim.world.with("body")) { const e = b as Entity; if (e.player || e.vehicle || Math.hypot(e.position.x - car.position.x, e.position.z - car.position.z) > 4.5) continue; const [tx, tz] = [Math.sin(car.yaw), Math.cos(car.yaw)]; const [dx, dz] = [e.position.x - car.position.x, e.position.z - car.position.z]; const L = e.passerby?.lane; const q = L ? laneSpot({ state: { domain: { clock: sim.clock } }, tick: 0 } as never, e as never) : null; const sol = [...near(e.position.x, e.position.z, 1)].map((o) => { const { min, max } = o.prism.box; const g = Math.hypot(Math.max(min.x - e.position.x, 0, e.position.x - max.x), Math.max(min.z - e.position.z, 0, e.position.z - max.z)); return g < 0.8 && max.y > e.position.y + 0.3 && min.y < e.position.y + 1.7 ? `${o.what}:${g.toFixed(2)}` : ""; }).filter(Boolean).join(","); trace.push(`${(run * SIM_DT).toFixed(0)}s ${e.id} f ${(dx * tx + dz * tz).toFixed(2)} l ${(dx * tz - dz * tx).toFixed(2)} v ${e.velocity?.x.toFixed(2)},${e.velocity?.z.toFixed(2)} @${e.position.x.toFixed(2)},${e.position.z.toFixed(2)} cel ${q ? `${q.x.toFixed(1)},${q.z.toFixed(1)}` : "-"} auto yaw ${car.yaw.toFixed(2)} w ${car.vehicle.half.w} l ${car.vehicle.half.l} me ${e.yaw.toFixed(2)} avoid ${L?.avoid.toFixed(2)} rejoin ${L?.rejoin?.toFixed(1)} ${sol}`); } }
+      if (run > longest) longest = run;
+      if (run === seconds(LIM)) {
+        const c = [...sim.world.with("body")].filter((b) => b.id !== car.id && !(b as Entity).player && !(b as Entity).vehicle).map((b) => ({ b: b as Entity, d: Math.hypot(b.position.x - car.position.x, b.position.z - car.position.z) })).sort((a, b) => a.d - b.d)[0];
+        const w = c?.b.passerby?.lane; if (w) jams++; else jamS++;
+        const [tx, tz] = [Math.sin(car.yaw), Math.cos(car.yaw)]; const [dx, dz] = c ? [c.b.position.x - car.position.x, c.b.position.z - car.position.z] : [0, 0];
+        where.push(`KOREK S ${car.vehicle.s.toFixed(0)} ${w ? "IDĄCY" : "stojący"} ${c?.b.key ?? ""} przód ${(dx * tx + dz * tz).toFixed(1)} bok ${(dx * tz - dz * tx).toFixed(1)} auto ${car.position.x.toFixed(1)},${car.position.z.toFixed(1)} on ${c?.b.position.x.toFixed(1)},${c?.b.position.z.toFixed(1)} id ${c?.b.id} v ${Math.hypot(c?.b.velocity?.x ?? 0, c?.b.velocity?.z ?? 0).toFixed(2)} ${JSON.stringify(c?.b.passerby ?? null)}`);
+        put(car, i, Math.min(r.length - 2, car.vehicle.s + 9), 3); run = 0;
+      }
+    }
+    km += car.vehicle.s - from; out.push(`${r.id} ziarno ${seed}: do ${car.vehicle.s.toFixed(0)}/${r.length.toFixed(0)}${end} najdłużej ${(longest * SIM_DT).toFixed(1)} s, w obrysie ${hitsN} ${where.join("; ")}`);
+    writeFileSync(process.env.V_OUT!, [`RAZEM ${km.toFixed(0)} m, postoje ponad 10 s ${long}, korki ${LIM} s: z idącym ${jams}, ze stojącym ${jamS}`, ...out, ...trace].join("\n"));
+  }
+}, 900000);

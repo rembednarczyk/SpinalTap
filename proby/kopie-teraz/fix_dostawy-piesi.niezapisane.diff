@@ -1,0 +1,55 @@
+diff --git a/packages/sim/src/systems/traffic-drive.ts b/packages/sim/src/systems/traffic-drive.ts
+index 850f2fc27..3c9ad5cc7 100644
+--- a/packages/sim/src/systems/traffic-drive.ts
++++ b/packages/sim/src/systems/traffic-drive.ts
+@@ -5,6 +5,7 @@ import { HURRY, type TrafficTime } from "./traffic-clock";
+ import { pushOut, pushPlayerOut } from "./traffic-push";
+ import { giveWayToSirens } from "./traffic-siren";
+ import { hurryCap, turnBrakeWay } from "./traffic-headway";
++import { wayRoundClear } from "./traffic-solids";
+ import { mayLand, radiusOf, remove, roadY, watched } from "./traffic-spawn";
+ import { flat } from "./traffic-ways";
+ import { CIVIL } from "../world/driver-profile";
+@@ -119,10 +120,12 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
+   const by = ahead.player ?? ahead.beside;
+   // Down Alchemia's ramp and on P-1 only as far aside as its walls leave room (null on the street).
+   const room = ownWayRoom(lane, st.s, st.half.w);
++  // On a pedestrian street round her only past what stands there (G-2285).
++  const wayRound = lane.use === "deliveries" ? (to: number, end: number) => wayRoundClear(ctx, v, lane, to, end, plan.speed / BACK_RATE) : null;
+   // Round a wreck as far as its way round has room, else waiting in its lane (ADR-0130 §3, `traffic-wrecks.ts`).
+   if (st.blocked > PASS_AFTER && ahead.round !== null) target = ahead.round;
+   // Round the player on the side away from them, as far as it takes, where it has room (G-1857, `roundPlayer`).
+-  else if (st.blocked > PASS_AFTER && by !== null && player) target = roundPlayer(v, player, by, pose, live, PLAYER_RULES, room);
++  else if (st.blocked > PASS_AFTER && by !== null && player) target = roundPlayer(v, player, by, pose, live, PLAYER_RULES, room, wayRound);
+   else if (pull) target = pull.aside;
+   const rate = (target !== 0 ? ASIDE_RATE : BACK_RATE) * dt;
+   if (!wreck && (st.blocked > PASS_AFTER || by === null)) st.aside += Math.max(-rate, Math.min(rate, target - st.aside));
+diff --git a/packages/sim/src/systems/traffic-wrecks.ts b/packages/sim/src/systems/traffic-wrecks.ts
+index 87bc61bff..4baafc570 100644
+--- a/packages/sim/src/systems/traffic-wrecks.ts
++++ b/packages/sim/src/systems/traffic-wrecks.ts
+@@ -120,8 +120,9 @@ export const roundWreck = (self: Vehicle, wreck: Vehicle, pose: Pose, live: Read
+  * pkt 2 PoRD, as round a wreck), leaving her `rules.room` (1 m, art. 24 ust. 2 PoRD by analogy) where that fits, else
+  * `PASS_LEAST`: on the side of her it is on, else on her other side; once stepped to a side, on along it without asking
+  * again; before that only where nobody comes along the way round, as round a wreck. Else 0, and it waits in its lane.
++ * A delivery van besides only where the way round is `clear` of what stands on its street (G-2285), else no further aside.
+  */
+-export const roundPlayer = (self: Vehicle, her: Entity, by: number, pose: Pose, live: ReadonlyMap<EntityId, Vehicle>, rules: PlayerRules, room: readonly [number, number] | null): number => {
++export const roundPlayer = (self: Vehicle, her: Entity, by: number, pose: Pose, live: ReadonlyMap<EntityId, Vehicle>, rules: PlayerRules, room: readonly [number, number] | null, clear: ((to: number, end: number) => boolean) | null = null): number => {
+   const st = self.vehicle;
+   const most = (t: number) => Math.max(-rules.most, Math.min(rules.most, t));
+   const lat = st.aside + by;
+@@ -133,11 +134,11 @@ export const roundPlayer = (self: Vehicle, her: Entity, by: number, pose: Pose,
+   const onSide = (side: number): number | null => {
+     for (const gap of [rules.room, PASS_LEAST]) {
+       const t = most(round(side, gap));
+-      if (Math.abs(t - lat) >= st.half.w + rules.body + PASS_LEAST - 1e-9 && onCarriageway(self, pose, end, t - st.aside)) return t;
++      if (Math.abs(t - lat) >= st.half.w + rules.body + PASS_LEAST - 1e-9 && onCarriageway(self, pose, end, t - st.aside) && (!clear || clear(t, end))) return t;
+     }
+     return null;
+   };
+-  if (Math.abs(st.aside) > COMMITTED) return onSide(Math.sign(st.aside)) ?? most(round(Math.sign(st.aside), PASS_LEAST));
++  if (Math.abs(st.aside) > COMMITTED) return onSide(Math.sign(st.aside)) ?? (clear ? st.aside : most(round(Math.sign(st.aside), PASS_LEAST)));
+   for (const side of [away, -away]) {
+     const t = onSide(side);
+     if (t !== null && othersClear(self, null, pose, end, t - st.aside, live, rules)) return t;
