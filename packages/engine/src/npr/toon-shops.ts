@@ -12,7 +12,7 @@ export const SHOP_LOOK = {
   /** `shopKind`: the seed's bin through a line and two remainders, chosen so the story's fronts by the clinic come out right. */
   roll: [3, 64, 101],
   /** A room in pink light: what is left of its light on the back wall, on the clinic's, and of the white in its palest things; how much of the light lies over all of a clinic's things. */
-  rose: { back: 0.8, clinic: 0.95, pale: 0.35, soft: 0.45 },
+  rose: { back: 0.8, clinic: 1, pale: 0.35, soft: 0.65 },
   /** The clinic's sheet on the glass, one in the middle of an opening over `least` metres wide: its plum, a white cross on it; half its size, how high its middle is and how far behind the pane (m). */
   sheet: { color: [0.24, 0.13, 0.32], half: 0.3, high: 1.62, deep: 0.05, least: 0.95 },
 } as const;
