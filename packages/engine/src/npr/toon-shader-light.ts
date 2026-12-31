@@ -2,6 +2,7 @@
  * How the toon shader lights a surface and paints its shade, parts of `main` in `TOON_FRAGMENT` in the order they run (ADR-0142 C0):
  * what the shading of the characters changes stands here, the city's own light in `dusk-look.ts` and `neon-*.ts`.
  */
+import { DUSK_LOOK } from "./dusk-look";
 import { SHEET_TONES } from "./sheet-tones";
 
 /** The numbers of the sheet shading (ADR-0142). */
@@ -33,6 +34,7 @@ export const SHEET_LOOK = {
 const S = SHEET_LOOK;
 const vec = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+const pair = (p: readonly number[]): string => p.map(f).join(", ");
 
 /** What the sheet shading takes besides. */
 export const SHEET_GLSL = /* glsl */ `#ifdef SHEET
@@ -52,6 +54,17 @@ uniform mat4 world;
 /** The shade painted into the file (128 neutral, darker falls into the shade sooner). */
 uniform sampler2D sheetSampler;
 #endif
+/**
+ * Whether an edge turned from the eye is the figure's outline (1) or a hollow, where the smoothed normals turn as well (0: a crotch, an armpit, under a buttock):
+ * the surface itself turns away and bulges, and does not look down. \`away\`: 0 close by, 1 from afar, where a rim begins at a lesser turn.
+ */
+float outerEdge(vec3 n, vec3 v, float away) {
+  float turned = abs(dot(normalize(cross(dFdx(vWorldPos), dFdy(vWorldPos)) + 1e-12), v));
+  float d = length(cameraPosition - vWorldPos), facing = dot(n, v);
+  vec2 deeper = vec2(dFdx(d), dFdy(d));
+  float bulge = dot(vec2(dFdx(facing), dFdy(facing)), deeper) / max(dot(deeper, deeper), 1e-12);
+  return (1.0 - smoothstep(mix(0.5, 0.64, away), mix(0.65, 0.8, away), turned)) * (1.0 - smoothstep(0.0, 2.0, bulge)) * smoothstep(-0.35, -0.05, n.y);
+}
 vec3 sheetPainted(vec3 c) {
   return mix(c, mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-5)), vec3(0.41667)) - 0.055, step(0.0031308, c)), sheetGamma);
 }
@@ -168,19 +181,16 @@ export const LIGHT_RIM_GLSL = /* glsl */ `  float fres = 1.0 - max(dot(n, v), 0.
   // A light behind the figure, across from the key: a hard line on one side only. Smoothed normals would turn it on in hollows too (a crotch, an armpit),
   // so the surface itself must turn away from the eye and bulge, and only its last two centimetres count, none of them looking down.
   float facing = dot(n, v);
-  float turned = abs(dot(normalize(cross(dFdx(vWorldPos), dFdy(vWorldPos)) + 1e-12), v));
-  vec2 deeper = vec2(dFdx(dist), dFdy(dist));
-  float bend = dot(vec2(dFdx(facing), dFdy(facing)), deeper) / max(dot(deeper, deeper), 1e-12);
   vec3 across1 = dFdx(vWorldPos) - v * dot(dFdx(vWorldPos), v);
   float toEdge = max(facing, 0.0) * length(across1) / max(length(vec2(dFdx(facing), dFdy(facing))), 1e-5);
-  float line = (1.0 - smoothstep(0.5, 0.65, turned)) * (1.0 - smoothstep(0.0, 2.0, bend)) * smoothstep(-0.35, -0.05, n.y) * (1.0 - smoothstep(0.012, 0.026, toEdge));
+  float line = outerEdge(n, v, 0.0) * (1.0 - smoothstep(0.012, 0.026, toEdge));
   float back = smoothstep(0.6, 0.63, fres) * line * smoothstep(0.42, 0.46, dot(n, normalize(vec3(0.0, 0.25, 0.0) - eyeWay * 0.62 - sideWay * 0.7)));
 #ifdef DUSK
   back *= 1.0 - duskNow.x;
 #endif
   color = mix(color, (albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7) * max(lit.r, lit.b), back * ${f(S.back)} * sheetEdge * step(0.01, rimStrength));
 #ifdef DUSK
-  color = mix(color, duskRim(color, rimTint.rgb, dot(n, v), dist), sheetEdge);
+  color = mix(color, duskRim(color, rimTint.rgb, dot(n, v), dist), sheetEdge * outerEdge(n, v, smoothstep(${pair(DUSK_LOOK.rim.over)}, dist)));
 #endif
 #else
 #ifdef DUSK
