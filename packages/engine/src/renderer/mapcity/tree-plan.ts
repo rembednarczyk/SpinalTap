@@ -1,5 +1,4 @@
 import { leafAlpha } from "../../npr/leaf-light";
-import { swayLength } from "../../npr/leaf-wind";
 import { TREE_CROWN, TREE_TOP } from "@seki/core";
 import type { MeshSink, Rgba, Vec } from "../mesh-sink";
 import { type LeafForm, TREE_LEAVES, formedLeaf } from "./leaf-forms";
@@ -118,9 +117,7 @@ const fill = (crowns: readonly Crown[]): Vec[] =>
   });
 
 /** One leaf at `p`, facing about `out` (the crown's envelope there), tip along the tangent the hash turns: a card, or of the generator's plants a leaf of the `form`. */
-/** `sway`: how much it gives way in the wind (`npr/leaf-wind.ts`), 0 not at all. */
-export const leaf = (sink: MeshSink, p: Vec, out: Vec, size: number, colour: Rgba, form?: LeafForm, sway = 0): void => {
-  const loose = sway > 0 ? v3(out.x * swayLength(sway), out.y * swayLength(sway), out.z * swayLength(sway)) : out;
+export const leaf = (sink: MeshSink, p: Vec, out: Vec, size: number, colour: Rgba, form?: LeafForm): void => {
   const face = norm(add(out, v3(hash(p.x, p.y, p.z, 9) - 0.5, hash(p.x, p.y, p.z, 10) - 0.3, hash(p.x, p.y, p.z, 11) - 0.5), 0.9));
   const ref = Math.abs(face.y) > 0.9 ? v3(1, 0, 0) : v3(0, 1, 0);
   const u0 = norm(cross(face, ref));
@@ -128,9 +125,9 @@ export const leaf = (sink: MeshSink, p: Vec, out: Vec, size: number, colour: Rgb
   const a = hash(p.z, p.x, p.y, 12) * Math.PI * 2;
   const u = add(v3(u0.x * Math.cos(a), u0.y * Math.cos(a), u0.z * Math.cos(a)), w0, Math.sin(a));
   const w = cross(face, u);
-  if (form) return formedLeaf(sink, form, { p, along: u, across: w, face }, size, loose, colour);
+  if (form) return formedLeaf(sink, form, { p, along: u, across: w, face }, size, out, colour);
   const at = (s: number, t: number): Vec => add(add(p, u, s * size), w, t * size);
-  sink.quad([at(-0.6, 0), at(0.15, 0.55), at(1, 0), at(0.15, -0.55)], loose, colour);
+  sink.quad([at(-0.6, 0), at(0.15, 0.55), at(1, 0), at(0.15, -0.55)], out, colour);
 };
 
 /** How many leaves a cluster tries and how big they are. */
@@ -141,11 +138,7 @@ export interface LeafDensity {
   readonly form?: LeafForm;
   /** By night its leaves hold some of the street's light (`npr/leaf-light.ts`). */
   readonly lit?: true;
-  /** How much they give way in the wind (`npr/leaf-wind.ts`); the lit ones of a tree all they can. */
-  readonly sway?: number;
 }
-/** How much a leaf of a crown gives way: the higher and the further out, the more. `up` -1 at the crown's foot, 1 at its top. */
-export const crownSway = (density: LeafDensity, depth: number, up: number): number => (density.sway ?? (density.lit ? 1 : 0)) * Math.min(1, 0.3 + 0.35 * depth + 0.175 * (1 + Math.max(-1, Math.min(1, up))));
 export const FULL_LEAVES: LeafDensity = { perCluster: PER_CLUSTER, leaf: LEAF };
 /** The full look's own trees by the clinic (`LEAFY_STYLE`), half again as long: against the lit fronts one saw through the crown. Drawn in the species' outline (`shaped`), twice a card's triangles, so half as many. */
 export const THICK_LEAVES: LeafDensity = { perCluster: 22, leaf: LEAF * 1.48, lit: true };
@@ -174,7 +167,7 @@ const foliage = (sink: MeshSink, crowns: readonly Crown[], centres: readonly Vec
       // Old leaves inside the crown darker, the sunlit top lighter.
       const light = (0.72 + 0.3 * depth) * (out.y > 0.5 ? 1.12 : 1);
       const [r, g, b, solid] = shade(base[crowns.indexOf(crown)]!, light);
-      leaf(sink, p, out, density.leaf * (0.8 + 0.45 * hash(ci, k, 5, 17)), [r, g, b, density.lit ? leafAlpha(0.5 * depth + 0.5 * hash(ci, k, 6, 18)) : solid], density.form, crownSway(density, depth, (p.y - crown[1]) / crown[4]));
+      leaf(sink, p, out, density.leaf * (0.8 + 0.45 * hash(ci, k, 5, 17)), [r, g, b, density.lit ? leafAlpha(0.5 * depth + 0.5 * hash(ci, k, 6, 18)) : solid], density.form);
     }
   });
 };
