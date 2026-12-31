@@ -94,6 +94,8 @@ describe("what stands beside its way, its car off its line (G-1803)", () => {
     expect(reads(1) - reads(0)).toBeCloseTo(TURNS_IN, 1);
     expect(reads(-1)).toBe(reads(0));
     expect(reads(1, 0, false)).toBe(reads(0));
+    // Turned out by 0.1 rad it reads its nose, 0.23 m further off.
+    expect(reads(0, 0.1) - reads(0)).toBeCloseTo(0.23, 1);
     // Turned back by 0.1 rad its nose is 0.23 m nearer to its line, its middle where it was.
     expect(reads(0) - reads(0, -0.1)).toBeCloseTo(0, 6);
     expect(reads(0) - reads(0, -0.1, false)).toBeGreaterThan(0.15);

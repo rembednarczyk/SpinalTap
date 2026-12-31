@@ -78,6 +78,24 @@ describe("somebody come up to where a unit turns back, its car there already (G-
     expect([-2, 0.9].map((side) => turned([one(0, 40)], { yaw: 0.4, clear: post(35.4, side) }))).toEqual([36.5, null]);
   });
 
+  it("the same on a lane east as on one north", () => {
+    const east = lanePath(points.map(([x, z]): [number, number] => [z, 8000 - x]), points.map(() => 10));
+    const at = (post: number): number | null => {
+      const to = turnShort(carOn(east, 39, 0), east, 39, [{ ...one(0, 0), x: 4040, z: 4000 }], () => [], (x, z, r) => r > 2 || Math.hypot(x - 4000 - post, z - 4000) >= r);
+      return to === east ? null : foldNear(to, 30, 20);
+    };
+    expect([34.05, 34.15].map(at)).toEqual([36.5, null]);
+  });
+
+  it("driving yet, the place it turns back at within the metres it brakes in but before it: nothing to back up for", () => {
+    const at = (post_: number): number | null => {
+      const to = turnShort(carOn(PATH, 36, 3), PATH, 36, [one(0, 40)], () => [], post(post_));
+      return to === PATH ? null : foldNear(to, 30, 20);
+    };
+    // Something at its tail now holds it, something farther behind it not.
+    expect([33.5, 33.8].map(at)).toEqual([36.5, null]);
+  });
+
   it("back to that place at 1.5 m/s, its nose out to the side it is off its lane to, and it stands for one behind it", () => {
     const back = turnShort(carOn(PATH, 39, 0), PATH, 39, [one(0, 40)], () => [], () => true);
     const at = (s: number, v = 0, side = 0, yaw = 0, who: Obstacle[] = []) => backUp(carOn(PATH, s, v, side, yaw), back, 36.5, who);

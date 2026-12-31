@@ -51,9 +51,11 @@ describe("round somebody on its way by what the map has there (G-2234)", () => {
     const most = (aside: number, at: number, clear: typeof overIsClear | null): number => goRound({ aside, blocked: 0 }, carOn(grafa, at, 5, aside), grafa, at, [], 1 / 60, clear);
     // A straight of it with the carriageway wide enough to its left.
     const at = Array.from({ length: Math.floor(grafa.length) - 60 }, (_, s) => s).find((s) => most(-1.5, s, null) === Infinity)!;
-    const post = (over: number, s: number): typeof overIsClear => (_path, along, ahead, c) => c > over || along + ahead < s;
+    const post = (over: number, s: number): typeof overIsClear => (_path, along, ahead, c) => c > over || along + ahead < s || along > s;
     expect([-2.55, -2.45].map((over) => most(-1.5, at, post(over, at + 20)))).toEqual([Infinity, 2]);
     expect([29.5, 30.5].map((ahead) => most(-1.5, at, post(-2, at + ahead)))).toEqual([2, Infinity]);
+    // Nor one behind it.
+    expect(most(-1.5, at, post(-2, at - 1))).toBe(Infinity);
     // In its lane nothing holds it.
     expect(most(0, at, () => false)).toBe(Infinity);
   });

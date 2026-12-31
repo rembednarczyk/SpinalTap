@@ -9,7 +9,7 @@ import { embody } from "../src/systems/police-unit-body";
 import { PASS_SPEED, offWay, poseOn, pursue } from "../src/world/police-driver";
 import { type LanePath, lanePath, laneRoute } from "../src/world/police-lanes";
 import { patrolBeats } from "../src/world/police-patrol";
-import { type clearOfMap, overAt, overForSolids } from "../src/world/police-solids";
+import { type clearOfMap, overAt, overForSolids, overIsClear } from "../src/world/police-solids";
 import { hitsOf } from "./crash-pace-scene";
 import { carOn, corner } from "./police-corner-scene";
 import { ctxOf, hunted } from "./police-crew-scene";
@@ -108,6 +108,16 @@ const over = (a: number, b: number): LanePath => {
 };
 
 describe("a unit on a call over the links by a lamp (G-2188)", () => {
+  it("kept aside it goes by what stands from where it is to `ahead` m on, both ends read, and not by what is behind it", () => {
+    const path = over(51, 104);
+    const halves = Array.from({ length: Math.floor(path.length * 2) }, (_, k) => k / 2);
+    const first = halves.find((s) => !overIsClear(path, s, 0, 0))!;
+    const past = halves.find((s) => s > first && overIsClear(path, s, 5, 0))!;
+    expect([2, 1.9].map((ahead) => overIsClear(path, first - 2, ahead, 0))).toEqual([false, true]);
+    expect([overIsClear(path, past - 0.5, 5, 0), overIsClear(path, past, 5, 0)]).toEqual([false, true]);
+    expect(past - first).toBeLessThan(10);
+  });
+
   it("on Tessen's hunt, or on its way round something, it steers as ever", () => {
     const path = over(51, 104);
     const at = Array.from({ length: Math.floor(path.length) }, (_, s) => s).find((s) => overForSolids(path, s) !== 0)! + 1;

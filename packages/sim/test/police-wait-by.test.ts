@@ -8,12 +8,13 @@ import { driveHeightAt } from "../src/world/drive-surface";
 import { propEntity } from "../src/world/factory";
 import { type Obstacle, foldNear, offWay, poseOn, progressOn, pursue } from "../src/world/police-driver";
 import { type LanePath, laneRoute, lanePath } from "../src/world/police-lanes";
+import { offIts } from "../src/world/police-round";
 import { embody } from "../src/systems/police-unit-body";
 import { stepStage } from "../src/systems/police-stages";
 import { overIsClear } from "../src/world/police-solids";
 import { lanePose } from "../src/world/traffic";
 import { driveCar } from "../src/world/vehicle/step";
-import { carOn } from "./police-corner-scene";
+import { bends, carOn } from "./police-corner-scene";
 import { ctxOf, hunted } from "./police-crew-scene";
 import { HALF_W, SEDAN, driveWay, morningOnGrafa, unitOf, vehicleOn, way } from "./police-way-scene";
 
@@ -92,6 +93,19 @@ describe("one waiting beside a unit's way (G-2203)", () => {
     // As slow as it creeps by too; in its lane at speed, and off its lane, as ever.
     expect(offLine(0.05, 0.8)).toBeLessThan(0.03);
     expect([offLine(0.05, 2.1), offLine(0.05, 2, false)].map((off) => off > 0.15)).toEqual([true, true]);
+  });
+
+  it("so it does round a bend, where its car drives outward of its nose as it turns", () => {
+    const path = bends([[20, 0], [40, 0.1]]);
+    const car = carOn(path, 5, 2);
+    let [along, most] = [5, 0];
+    for (let i = 0; i < 30 * 60 && along < 50; i++) {
+      along = progressOn(path, car.pos.x, car.pos.z, along);
+      if (along > 25) most = Math.max(most, Math.abs(offIts(car, path, along).side));
+      driveCar(car, pursue(car, path, along, 2, Infinity, 0, undefined, true), { heightAt: () => 0 }, 1 / 60);
+    }
+    expect(along).toBeGreaterThan(49);
+    expect(most).toBeLessThan(0.05);
   });
 
   it("slows down for it to 2 m/s by 2.5 m short of it, and drives so till its tail is past it", () => {
