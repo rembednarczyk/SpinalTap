@@ -906,3 +906,8 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 - **Mundurek (ADR-0132):** po wejściu nowej Seki stary mundurek nie zostaje do wyboru; zmienia to decyzję z 22.12. Może wrócić później jako zwykłe ubranie na nowym ciele.
 - **Wszczepy na Seki (ADR-0132):** po montażu wyraźnie zmieniają się oczy i ręce, a wszczepy szkieletu i nerwów zmieniają metal i światło części na karku.
 - **Patrole (ADR-0114 N3, G-1752):** gdy mapa znów zacznie rosnąć, rewiry będą krótsze, a powrót do nich nadal najwyżej 5 minut.
+
+**Nowa Seki, ósma runda (użytkownik, 31.12):** „Tak, zrób ósmą rundę Seki nową metodą. Biust mniejszy”. Runda 7 nieprzyjęta (włosy 5,5, kamizelka 4,5).
+- Włosy od nowa jako jedna bryła z obrysów wzoru, kosmyki na końcu; kamizelka balistyczna jako osobna, gruba bryła z taśmami, kurtka pod nią schowana.
+- Biust mniejszy: miejscowe wysunięcie z ok. 2,5 cm na ok. 1 cm. Zmienia to część decyzji o szóstej rundzie; pośladki, talia i szyja zostają.
+- Po zgodzie na arkusz Seki od razu wchodzi do gry.
