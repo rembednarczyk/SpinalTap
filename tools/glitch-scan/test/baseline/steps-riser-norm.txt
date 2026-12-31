@@ -10,8 +10,6 @@ podwale-0-0 770,-145
 podzamcze-0-2 545,774
 podzamcze-1-0 730,160
 podzamcze-1-2 883,597
-stare-miasto-0-0 574,-71
-stare-miasto-0-0 575,-70
 stare-miasto-1-0 680,-193
 stare-miasto-1-1 684,23
 stare-miasto-1-1 703,52
