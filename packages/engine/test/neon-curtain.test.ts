@@ -416,14 +416,14 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     // No two of them are one colour from the street.
     const lit = four.map((c) => stage.light(c, 1, AFAR, [DUSK]).slice(0, 3));
     lit.forEach((a, i) => lit.slice(i + 1).forEach((b) => expect(Math.hypot(...a.map((x, k) => x - b[k]!))).toBeGreaterThan(0.45)));
-    // Full while the gain is over what the widening takes, then as much fainter as it is wider.
+    // Full while the gain is over what the widening takes, then fainter by the root of its width (F3): by the width itself the far rows went out.
     const cyan = four[0]!;
-    const [at1, at2, at4] = [1, 2, 4].map((rod) => most(stage.light(cyan, rod, AFAR, [DUSK]))) as [number, number, number];
+    const [at1, at4, at8] = [1, 4, 8].map((rod) => most(stage.light(cyan, rod, AFAR, [DUSK]))) as [number, number, number];
     expect(at1).toBeCloseTo(1, 6);
-    expect(at2 / at4).toBeCloseTo(2, 6);
-    expect(at2).toBeGreaterThan(0.75);
-    expect(at2).toBeLessThan(1);
-    expect(most(stage.light(cyan, 2, AFAR)) * 2).toBeCloseTo(most(stage.light(cyan, 0, AFAR)), 6);
+    expect(at4 / at8).toBeCloseTo(Math.SQRT2, 6);
+    expect(at4).toBeGreaterThan(0.75);
+    expect(at4).toBeLessThan(1);
+    expect(most(stage.light(cyan, 2, AFAR)) * Math.SQRT2).toBeCloseTo(most(stage.light(cyan, 0, AFAR)), 6);
     expect(ROD_LOOK.most).toBe(1);
     // A tube that is no rod is not held down.
     expect(most(stage.light(cyan, 0, AFAR, [DUSK]))).toBeGreaterThan(1.5);
@@ -465,8 +465,8 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     expect(rod / tube).toBeGreaterThan(1.2);
     expect(rod / tube).toBeLessThan(1.4);
     // By night the glass adds nothing of its own, and between the two it goes by degrees.
-    expect(stage.light(cyan, 4, { neonGain: 1, ...AFAR })[2]! * 4).toBeCloseTo(stage.light(cyan, 0, { neonGain: 1, ...AFAR })[2]!, 6);
-    const dusk = stage.light(cyan, 4, { intensity: 0.75, neonGain: 1, ...AFAR })[2]! * 4 / stage.light(cyan, 0, { intensity: 0.75, neonGain: 1, ...AFAR })[2]!;
+    expect(stage.light(cyan, 4, { neonGain: 1, ...AFAR })[2]! * 2).toBeCloseTo(stage.light(cyan, 0, { neonGain: 1, ...AFAR })[2]!, 6);
+    const dusk = stage.light(cyan, 4, { intensity: 0.75, neonGain: 1, ...AFAR })[2]! * 2 / stage.light(cyan, 0, { intensity: 0.75, neonGain: 1, ...AFAR })[2]!;
     expect(dusk).toBeCloseTo(1.15, 6);
   });
 
