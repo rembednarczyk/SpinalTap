@@ -5,6 +5,7 @@ import { setWeaponDrawn } from "../src/renderer/character-animation";
 import { startStagger } from "../src/renderer/characters";
 import { noteHit } from "../src/renderer/clips/death-clips";
 import { fullShown } from "../src/renderer/clips/full-pose";
+import { setFullLevel } from "../src/renderer/clips/full-share";
 import { ROLL_TIME } from "../src/renderer/clips/roll-clips";
 import { type Doing, armScene, worldOf } from "./arm-scene";
 import { disposeModelScenes } from "./game-models";
@@ -170,4 +171,55 @@ it.each(["hana", "kaito"])("%s shot in the head as it walks: it falls from where
   expect(up.at(-1)! - up[0]!, "stays as low as it walked").toBeGreaterThan(0.03);
   expect(Math.max(...up.slice(1).map((y, i) => y - up[i]!)), "hops, in a frame").toBeLessThan(0.007);
   expect(Vector3.Distance(at[1]![1], at[0]![1]), "its back straightened at once, the shoulders in a frame").toBeLessThan(0.03);
+});
+
+it("kaito stopped from a sprint: the lean of it goes over a while, not at once nor long after", async () => {
+  const d = await s.dressed("kaito");
+  s.go(d, { speed: 6.5, dt: 1 / 60 }, 90);
+  // The pictures in which his stand takes over.
+  s.go(d, { dt: 1 / 60 }, 8);
+  let [was, most] = [headNode(d), 0];
+  for (let i = 0; i < 6; i++) {
+    s.go(d, { dt: 1 / 60 }, 1);
+    const now = headNode(d);
+    most = Math.max(most, Vector3.Distance(now, was) * 60);
+    was = now;
+  }
+  s.leave(d);
+  // 1.45 m/s measured; 1.52 with the lean gone at once or three times as fast, 1.49 three times as slow.
+  expect(most).toBeLessThan(1.47);
+});
+
+it("mori's hands lie on the ground with their fingers down as he gets up on them, not into it", async () => {
+  const d = await s.dressed("mori");
+  s.go(d, {}, 10);
+  s.go(d, OUT, 45);
+  const tips = d.rig.root.getDescendants(false).filter((n) => /J_Bip_[LR]_(Index|Middle|Ring)3$/.test(n.name)) as Dressed["bones"][0]["wrist"][];
+  s.go(d, {}, 11);
+  for (let i = 0; i < 28; i++) {
+    s.go(d, {}, 1);
+    const low = Math.min(...tips.map((n) => worldOf(n).y));
+    expect(low, `picture ${i}`).toBeGreaterThan(0.015);
+    // Turned with the forearm alone they stood 5 cm over it.
+    expect(low, `picture ${i}`).toBeLessThan(0.035);
+  }
+  s.leave(d);
+});
+
+it("kaito coming within reach: his legs begin from the walk he had, and do not jump into the one with every bone", async () => {
+  const plain = armScene(false);
+  await plain.warm();
+  const [near, far] = [await s.dressed("kaito"), await plain.dressed("kaito")];
+  s.go(near, { speed: 1.4 }, 45);
+  plain.go(far, { speed: 1.4 }, 45);
+  for (let i = 0; i < 8; i++) {
+    // Hardly any of it shows: 0.003 of it a picture later.
+    setFullLevel(near.rig, -0.08);
+    s.go(near, { speed: 1.4 }, 1);
+    plain.go(far, { speed: 1.4 }, 1);
+  }
+  const ankles = [near, far].map((d) => d.legs.map((l) => worldOf(l[2]!).subtract(d.rig.root.getAbsolutePosition())));
+  s.leave(near);
+  plain.stage.scene.getEngine().dispose();
+  for (const side of [0, 1]) expect(Vector3.Distance(ankles[0]![side]!, ankles[1]![side]!)).toBeLessThan(0.03);
 });
