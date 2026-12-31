@@ -93,7 +93,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (977: ID · ważność · status · pakiet · tytuł)
+## Glitche (976: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -614,8 +614,6 @@ Decyzje z 7 dni do 23.12 (69):
 - G-1384 · S4 · zgłoszone · Infra / Build (tools/osm-import, rekwiz… · Targ „Pod Zamkiem” (w65351889) to pusty plac
 - G-1385 · S4 · zgłoszone · Infra / Build (tools/osm-import) · Podwale: walk-blocked, duplikat hali sportowej, zapadnięty stopień do sprawdzen…
 - G-1386 · S4 · zgłoszone · QA (e2e) · npr-perf: poza bohaterki (broń w ręce albo nie) zmienia ok. 800 px migawki refe…
-- G-1387 · S3 · zgłoszone · Rendering / NPR (engine/src/renderer) · Osłona niska: zawrót amount skacze do 0,68 m na klatkę
-- G-1388 · S3 · zgłoszone · Rendering / NPR (engine/src/renderer) · Osłona: zniknięcie cover przy amount 1 skacze 0,5 m
 - G-1389 · S4 · zgłoszone · Rendering / NPR (engine/src/renderer) · Podgląd ?cover: skok yaw o ok. 12° przy zawinięciu pętli
 - G-1390 · S3 · zgłoszone · AI / NPC (sim/src/systems) · Załoga radiowozu nie widzi graczki w szeregu aut przy krawężniku
 - G-1392 · S4 · zgłoszone · Simulation / ECS (sim) · Dwie reguły świadka: seenCommitting pomija załogi radiowozów, witness je liczy
@@ -1045,7 +1043,6 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2268 · S4 · częściowo · packages/engine (npr) · Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa…
 - G-2269 · S4 · zgłoszone · packages/engine (clips) · Prawa dłoń do 2,4 cm w ubraniu na początku wstawania po powaleniu
 - G-2271 · S4 · częściowo · packages/sim · Radiowóz po cofnięciu i zawróceniu ociera auto z naprzeciwka
-- G-2273 · S3 · zgłoszone · packages/engine · Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
 - G-2274 · S4 · zgłoszone · packages/engine · Trafienie w przewrocie obraca szyję Seki o 57-63 stopnie w jednej klatce
 - G-2275 · S4 · zgłoszone · packages/engine · Trzy miejsca pełnego ruchu Seki bez testu
 - G-2281 · S4 · później · packages/sim (interiors.ts), packages/e… · Cokoły portalu kliniki zatrzymują postać tam, gdzie kolumn nie widać, a na tele…
@@ -1071,6 +1068,8 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2302 · S4 · zgłoszone · packages/sim · Chwyt można zacząć w trakcie przewrotu
 - G-2303 · S4 · zgłoszone · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
 - G-2304 · S4 · zgłoszone · packages/sim · Test zaparkowanych aut (tile-registry-parked) przekracza próg czasu na wolnym r…
+- G-2305 · S3 · zgłoszone · packages/sim · Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
+- G-2306 · S4 · zgłoszone · packages/sim · Przechodnie zastygają przy aucie, które stoi przed Seki
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

@@ -6434,6 +6434,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
+### G-2305 Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
+- Ważność: S3 · Zasięg: Grodzka, poranne dostawy
+- Opis: Kontrola #2239: auto dostawcze staje na s 114 przed wrogiem hebi-grodzka-bridge-2 (651,2; 69,3) w ziarnach 1, 2, 11 i 12, tak samo na main. To wrogowie na stałym miejscu, więc zmiana dla przechodniów (G-2283) ich nie dotyczy.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2306 Przechodnie zastygają przy aucie, które stoi przed Seki
+- Ważność: S4 · Zasięg: ulice piesze, gdy Seki stoi przed autem kilka minut
+- Opis: Kontrola #2239: na Krakowskim s 430, gdy Seki stoi 3 minuty przed autem, przy aucie stoi nieruchomo do 5 przechodniów, do ok. 160 s, tak samo na main.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
