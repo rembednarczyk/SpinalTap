@@ -5,6 +5,7 @@ import { mayCut } from "./cut-outs";
 import { DetailTextures } from "./detail-textures";
 import { PondClock } from "./koi-pond";
 import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
+import { drawSheetLinesBehind } from "./outline";
 import { PRESETS, type PresetName, type ToonPreset } from "./presets";
 import { type SheetTone, presetTone } from "./sheet-tones";
 import { ToonEnvironment, WET_PROBE_STRENGTH } from "./toon-environment";
@@ -100,6 +101,7 @@ export class ToonMaterials {
     readonly sheet = false,
   ) {
     letClothGive();
+    if (sheet) drawSheetLinesBehind(scene);
     this.mirrorsItself = !lineArt;
     this.cityLook = shownLook(look, lineArt);
     this.look = new ToonSceneUniforms(rig);
