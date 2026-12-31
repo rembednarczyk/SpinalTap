@@ -73,6 +73,8 @@ export const SHEET_KEY_GLSL = /* glsl */ `  vec3 sun = normalize(sunDir);
 #endif
   float soft = max(0.012, fwidth(turn) * 0.7);
   vec2 thrown = moonShadow();
+  // Read by the leaves' light (\`leaf-light.ts\`), whose code the crowd's material has too.
+  float moonCast = min(thrown.x, thrown.y);
   float moon = smoothstep(${f(S.edge.shade)} - soft, ${f(S.edge.shade)} + soft, turn) * mix(1.0, thrown.y, smoothstep(0.0, 0.2, dot(n, sun)));
   float deep = smoothstep(${f(S.edge.deep)} - soft, ${f(S.edge.deep)} + soft, -turn) * (1.0 - moon);
   vec3 lit = ambientColor + sunColor * mix(${f(S.shaded)}, 1.0, thrown.x) + fillColor * fill * ${f(S.fill)};
