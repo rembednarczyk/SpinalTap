@@ -1,17 +1,16 @@
 fix(sim): auta dostawcze i ludzie na ulicach pieszych nie blokują się nawzajem (G-2283, G-2285)
 
-SZKIC: brakuje części z G-2288, G-2284, podłączenia vanWay (G-2285), mutacji i pomiaru kosztu.
-
 Dla gracza: rano na ulicach pieszych auto dostawcze nie staje już na dobre przed przechodniem ani przed ludźmi na ławce. Przechodzień schodzi mu z drogi, przepuszcza je i wraca na trasę. Gdy Seki stoi na linii auta, omija ją tylko tam, gdzie nie ma słupków i donic; bez miejsca czeka.
 
-- Przechodzień, który dotyka auta, odchodzi w bok (`systems/ai/van-way.ts`).
-- Siedzących przy linii auto mija powoli, licząc obrys na własnym łuku.
-- Cztery miejsca ludzi zeszły z linii dostaw. Trzy pary przed ogródkami stoją teraz przy końcu tego samego ogródka, ok. 3 m dalej (bliżej nie ma miejsca), jedno miejsce przy ścianie Olejnej jest o 1 m dalej. Liczba ludzi bez zmian.
-- Objazd Seki czyta bryły ulicy (`systems/traffic-solids.ts`).
+- Przechodzień, który dotyka auta, odchodzi w bok (`systems/ai/van-way.ts`). Siedzących auto mija powoli, własnym łukiem.
+- Cztery miejsca ludzi zeszły z linii dostaw. Trzy pary przed ogródkami stoją ok. 3 m dalej (bliżej nie ma miejsca), miejsce przy Olejnej 1 m dalej.
+- Objazd Seki czyta bryły ulicy (`systems/traffic-solids.ts`). `vanWay` ma test, że bierze każdy odcinek swojej ulicy.
 
-Pomiar, 18 przejazdów (Krakowskie, Jezuicka, Archidiakońska, ziarna 1-6): korki ponad 40 s 6 → 0 (`S/dostawy-piesi/przed2.txt`), po zmianie żaden ponad 20 s, uderzeń człowieka 0 (`po.txt`). Objazd Seki: z 221 dróg w 1905 ustawieniach 6 (Podwale) prowadziło w bryłę albo bliżej niż 10 cm od niej, dziś żadna.
-Dowód: `van-people` i `van-round-player` padają bez zmiany (`S/dostawy-piesi/dowod`).
+Pomiar, 18 przejazdów: korki ponad 40 s 6 → 0, żaden ponad 20 s, uderzeń człowieka 0 (`S/dostawy-piesi/przed2.txt`, `po.txt`). Koszt: nowy kod dla przechodniów 6 µs na krok, który trwa ok. 2750 µs (`koszt-funkcji.txt`).
+Dowód: `van-people` i `van-round-player` padają bez zmiany (`dowod`). Mutacje: 75 z 79 wykryte (`S/dostawy-piesi-mut3`), pozostałe 4 nie zmieniają zachowania.
 
-Złoty ślad do wpisania ręcznie, CI będzie na nim czerwone: „she on Alchemia's ramp, then the end of the deptak's ring” w traffic-golden (`S/dostawy-piesi/slady.txt`). determinism bez zmian.
+CI będzie czerwone na jednym złotym śladzie do ręcznego wpisania: traffic-golden „she on Alchemia's ramp, then the end of the deptak's ring” (`slady.txt`). determinism i ślady policji bez zmian.
 
-Nie sprawdzono: gry w przeglądarce, e2e, kosztu kroku.
+Poza tym PR, do decyzji: G-2288 (naprawa zmienia kafle mapy, `g2288-opis.txt`) i G-2284 (wygląd dostaw wynika z decyzji użytkownika z 19.11, `g2284-opis.txt`, `arkusz/arkusz.png`).
+
+Nie sprawdzono: gry w przeglądarce, e2e.
