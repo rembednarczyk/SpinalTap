@@ -11,3 +11,11 @@ Obrys światłem robi szare plamy w kroku i pod pośladkami w ruchu, także u in
 Dopisek 22:10: łatka jest gotowa i oceniona. Bierz `gen22/stroj/spodnie-2/obrys_po.diff` (dzisiejsze cieniowanie) i część shaderową z `obrys-docelowe_po.diff`; `ramiona_po.diff` (pole `armsOut` w manifeście) należy do ADR-0132 E8s, tu go nie ruszaj. Opis i pomiary: `raport.md` obok. Sprawdź: noc i czarne spodnie (Mori, Kurosawa, Kaito nie mogą się zlać z ziemią), tłum z płaskich ścianek, miasto bez zmiany pikseli, koszt klatki.
 
 Dopisek 23.12: C4 (włączenie) nie czeka na użytkownika, gdy niezależna ocena da co najmniej 7/10 w każdym punkcie; film i przełącznik zostają.
+
+
+## Stan na 31.12 (wiążący, wygrywa z tekstem wyżej)
+- Użytkownik 31.12: „Dać nowe cieniowanie postaci i Seki od razu do gry”. Etap ma pierwszeństwo. Seki wchodzi osobno i nie czeka na to cieniowanie; to cieniowanie nie czeka na Seki.
+- Warunek startu spełniony (E0 w main). Katalog próby `gen22/cien/engine` przepadł: źródłem jest łatka `gen22/cien/engine.diff` i `raport.md`; część shaderową obrysu bierz z `gen22/stroj/spodnie-2/obrys-docelowe_po.diff`.
+- Od próby doszły: światło neonów na postaciach (`npr/figure-neon.ts`), pełny ruch, nowy Mori, trzecia klatka i `?look=postacie`. `toon-shader.ts` ma równo 500 linii.
+- **To zlecenie to samo C0**: worktree `cien`, gałąź `refactor/adr0142-c0-podzial-shadera`, obraz bez różnicy ani jednego piksela na czterech migawkach NPR oraz przy `?look=full,elewacje,postacie`. C1 idzie potem osobnym zleceniem.
+- Kolizje: gałąź feat/adr0143-fragment-okna zmienia npr/{toon-city,toon-panes,toon-rooms,toon-shops,door-panes,shop-fronts}.ts, a feat/adr0143-fragment-szyldy szyldy w mapcity. Nie ruszaj tych plików.

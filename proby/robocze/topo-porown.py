@@ -57,3 +57,17 @@ print('=====GRA')
 line('plot w grze',[(762.9,-143.8),(762.3,-143.8),(761.6,-144.1),(760,-145),(754,-148.7)],.4)
 line('plot 2',[(752.7,-149.8),(752.4,-150.3),(750,-151.7)],.4)
 line('taras 0.75 m za plotem',[(761.2,-143.5),(759.6,-144.4),(753.6,-148.1)],.6)
+print('=====BUD')
+import glob
+out=[]
+for f in glob.glob('/home/user/SpinalTap/.claude/worktrees/schody3/packages/app/public/map/*.chunks.json'):
+  for c in (lambda j: j if isinstance(j,list) else j.get('chunks',[j]))(json.load(open(f))):
+    for b in c.get('buildings',[]):
+      o=b['outline']; pts=[(o[i]+b['x'],o[i+1]+b['z']) for i in range(0,len(o)-1,2)]; w=None
+      for (ax,az),(bx,bz) in zip(pts,pts[1:]+pts[:1]):
+        L=math.hypot(bx-ax,bz-az)
+        for t in np.arange(0,L+.01,.5):
+          q=T.query([ax+(bx-ax)*t/max(L,.01),az+(bz-az)*t/max(L,.01)])
+          if q[0]<.3 and d[q[1]]<-.15 and (w is None or d[q[1]]<w[0]): w=(d[q[1]],round(Q[q[1],0],1),round(Q[q[1],1],1),round(Q[q[1],2],2))
+      if w: out.append((round(w[0],2),*w[1:],b['id'],b.get('name'),'y',b.get('y')))
+for r in sorted(out,key=lambda r:r[0])[:15]: print(*r)
