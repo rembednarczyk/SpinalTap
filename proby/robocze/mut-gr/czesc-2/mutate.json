@@ -1,0 +1,136 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "1476290bb74fac2e5f7bf44f96a8ae3c11de25ed",
+ "baseline": {
+  "files": 3,
+  "tests": 49,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "teren kościelny nie liczy się",
+   "file": "tools/osm-import/src/church-land.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "unfinished": 2,
+    "failedFiles": [
+     "tools/osm-import/test/church-land.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/church-land.test.ts > the houses on church land are those with over 0.4 of their outline on it: AssertionError: expected [] to deeply equal [ 'in', 'over' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 57,
+   "tests": [
+    "tools/osm-import/test/church-land.test.ts"
+   ],
+   "key": "27634b754d617417"
+  },
+  {
+   "name": "mur przed ścianą nie zasłania",
+   "file": "tools/osm-import/src/graffiti-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 46,
+    "unfinished": 22,
+    "failedFiles": [
+     "tools/osm-import/test/graffiti-view.test.ts",
+     "tools/osm-import/test/props-decals-rules.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/graffiti-view.test.ts > a masonry wall before a house's hides what is painted within 0.3 m behind it, also where its axis runs in the house; not farther off nor behind the front: AssertionError: expected [ false, false, false, false, …(2) ] to deeply equal [ Array(6) ]",
+     "tools/osm-import/test/props-decals-rules.test.ts > graffiti (ADR-0058 stage 6) goes on no house on church land and on no wall with a masonry one right before it (ADR-0143 P3i): AssertionError: expected 12 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 65,
+   "tests": [
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts"
+   ],
+   "key": "d8b8c85e4a1d1976"
+  },
+  {
+   "name": "niski murek zasłania",
+   "file": "tools/osm-import/src/graffiti-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 46,
+    "unfinished": 21,
+    "failedFiles": [
+     "tools/osm-import/test/graffiti-view.test.ts",
+     "tools/osm-import/test/props-decals-rules.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/graffiti-view.test.ts > a masonry wall before a house's is of masonry, as high as the piece's foot and somewhere along the piece: AssertionError: expected [ true, true ] to deeply equal [ false, true ]",
+     "tools/osm-import/test/props-decals-rules.test.ts > graffiti (ADR-0058 stage 6) goes on no house on church land and on no wall with a masonry one right before it (ADR-0143 P3i): AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 65,
+   "tests": [
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts"
+   ],
+   "key": "77f76d1f83349d0e"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "graffiti Lublina 2077 od nowa (ADR-0143 P3i)",
+  "mutacje": [
+   {
+    "nazwa": "teren kościelny nie liczy się",
+    "plik": "tools/osm-import/src/church-land.ts",
+    "tekst": "> CHURCH_SHARE;",
+    "zamiana": "> 2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/church-land.test.ts"
+    ]
+   },
+   {
+    "nazwa": "mur przed ścianą nie zasłania",
+    "plik": "tools/osm-import/src/graffiti-clear.ts",
+    "tekst": "if (!MASONRY.has(f.kind)) continue;",
+    "zamiana": "continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/graffiti-view.test.ts",
+     "tools/osm-import/test/props-decals-rules.test.ts"
+    ]
+   },
+   {
+    "nazwa": "niski murek zasłania",
+    "plik": "tools/osm-import/src/graffiti-clear.ts",
+    "tekst": "b.top > lift && ",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/graffiti-view.test.ts",
+     "tools/osm-import/test/props-decals-rules.test.ts"
+    ]
+   }
+  ]
+ }
+}

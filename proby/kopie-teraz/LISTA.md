@@ -1,4 +1,5 @@
 - feat/adr0142-c1-cieniowanie: 702a0119da88dfd1c5607ce33e7e445d4942e2da, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
-- feat/adr0143-graffiti-od-nowa: d9f0f50e184886e74163ab8e81cc7c918e0f8409, worktree graffiti, odtworzenie: git fetch <plik> feat/adr0143-graffiti-od-nowa:feat/adr0143-graffiti-od-nowa
-- fix/radiowoz-zawracanie: 94d84b58b58c82b59267e500d53f5f26c4c9076b, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-zawracanie:fix/radiowoz-zawracanie
+- fix/dostawy-postoje: b52bbf15dc6e4a07071ffe81090ed60f7a22d5a2, worktree dostawy, odtworzenie: git fetch <plik> fix/dostawy-postoje:fix/dostawy-postoje
+- feat/adr0143-graffiti-od-nowa: 1476290bb74fac2e5f7bf44f96a8ae3c11de25ed, worktree graffiti, odtworzenie: git fetch <plik> feat/adr0143-graffiti-od-nowa:feat/adr0143-graffiti-od-nowa
+- fix/radiowoz-zawracanie: 5768da516327e13a3f782451bf69d812aae72c9d, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-zawracanie:fix/radiowoz-zawracanie
 - feat/adr0132-e8s-seki: 864facb0f624938b8045085515343eeff5f6dc86, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki

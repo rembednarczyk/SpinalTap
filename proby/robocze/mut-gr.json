@@ -1,0 +1,79 @@
+{
+ "opis": "graffiti Lublina 2077 od nowa (ADR-0143 P3i)",
+ "testy": [
+  "packages/core/test/decals.test.ts",
+  "packages/engine/test/wall-graffiti.test.ts",
+  "packages/engine/test/decal-models.test.ts",
+  "tools/osm-import/test/graffiti-hand.test.ts",
+  "tools/osm-import/test/graffiti-plan.test.ts",
+  "tools/osm-import/test/graffiti-view.test.ts",
+  "tools/osm-import/test/props-decals-rules.test.ts",
+  "tools/osm-import/test/decal-walls.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "próg farby jak brzeg bryły",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "PAINT_FROM = GRAFFITI_ATLAS.left / 2",
+   "zamiana": "PAINT_FROM = 0.5",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts",
+    "packages/engine/test/graffiti-uv.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "teren kościelny nie liczy się",
+   "plik": "tools/osm-import/src/church-land.ts",
+   "tekst": "> CHURCH_SHARE;",
+   "zamiana": "> 2;",
+   "testy": [
+    "tools/osm-import/test/church-land.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "klasztor nie jest terenem kościelnym",
+   "plik": "tools/osm-import/src/church-land.ts",
+   "tekst": " || t.amenity === \"monastery\"",
+   "zamiana": "",
+   "testy": [
+    "tools/osm-import/test/church-land.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mur przed ścianą nie zasłania",
+   "plik": "tools/osm-import/src/graffiti-clear.ts",
+   "tekst": "if (!MASONRY.has(f.kind)) continue;",
+   "zamiana": "continue;",
+   "testy": [
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "siatka zasłania jak mur",
+   "plik": "tools/osm-import/src/graffiti-clear.ts",
+   "tekst": "if (!MASONRY.has(f.kind)) continue;",
+   "zamiana": "",
+   "testy": [
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "niski murek zasłania",
+   "plik": "tools/osm-import/src/graffiti-clear.ts",
+   "tekst": "b.top > lift && ",
+   "zamiana": "",
+   "testy": [
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  }
+ ]
+}

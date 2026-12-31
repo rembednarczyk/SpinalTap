@@ -16,7 +16,7 @@ for s,op in SC:
 print('klatek',n,'sekund',round(n/12,1))
 try: import imageio_ffmpeg; ff=imageio_ffmpeg.get_ffmpeg_exe()
 except ImportError: ff='ffmpeg'
-for crf in (19,22,25,28,31):
+for crf in (23,25,28,31):
     subprocess.run([ff,'-y','-loglevel','error','-framerate','12','-i',f'{T}/%04d.jpg','-c:v','libx264','-preset','slow','-crf',str(crf),'-pix_fmt','yuv420p','-movflags','+faststart',OUT],check=True)
     mb=os.path.getsize(OUT)/1e6; print('crf',crf,round(mb,2),'MB')
     if mb<=12: break

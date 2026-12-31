@@ -9,12 +9,12 @@ fix(sim): radiowóz nie wypada z ciasnych zawrotek i rzadziej stoi bez końca pr
 
 **Zostaje**
 - 35 postojów ponad 20 s, m.in. p304 240 (ponad 60 m pieszo), p996, p670, „turn a”.
-- calls 27 186 2503: ok. 57 s przy limicie sondy 55 s.
-- Jeden z dwóch strażników bywa zatrzymany przez auto stojące na jego drodze (3 z 19 przebiegów); część wozów po powrocie załogi długo stoi.
+- calls 27 186 2503: dojazd 53,1 → 57,0 s przy limicie sondy 55 s. To skutek tej zmiany: wóz kończy obrót później i przepuszcza jeszcze dwa auta z naprzeciwka.
+- Jeden z dwóch strażników bywa zatrzymany przez auto stojące na jego drodze (3 z 19 przebiegów); część wozów po powrocie załogi stoi, dopóki Seki na nie patrzy, i znika z ulicy po jej odejściu.
 - G-2289: biegi z otarciem od 0,5 kJ 12 → 10.
 
 **Koszt:** pierwsze szukanie drogi pieszo w nowym miejscu to jednorazowo do ok. 180 ms, kolejne zwykle poniżej 1 ms (`koszt3.txt`).
 
-**Do decyzji:** złoty ślad „a call with no way back from it” zmienia hash (`S/radiowoz-zawracanie/slady.txt`), migawki nie wpisano, więc ten test w CI pada.
+**Złoty ślad** „a call with no way back from it”: hash 0b8f482cad7d4264 → 9c0ae0047977a5dd, etapy i liczba kroków bez zmian. Przyczyna: `crewWalk` liczy poziom drzwi strażnika na zboczu; po cofnięciu tej jednej linii wraca stary hash (sprawdziła niezależna kontrola).
 
 Nie sprawdzono: gry w przeglądarce, e2e, pościgu Tessena poza testami.

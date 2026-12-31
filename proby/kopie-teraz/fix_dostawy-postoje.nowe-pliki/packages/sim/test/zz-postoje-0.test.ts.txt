@@ -1,0 +1,2 @@
+import { job } from "./zz-postoje";
+job(0, 2);
