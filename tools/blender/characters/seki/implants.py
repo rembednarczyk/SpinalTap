@@ -23,7 +23,7 @@ IN_SUN = np.array([.87, .87, .93])  # the nape's bare skin under that: in full s
 SIDE = (.0375, 1.3425, .0078)
 # The throat's plate, from inside the jaw down to under the shirt's edge: height, half width, how far its middle stands off the skin.
 THROAT = np.array([(1.3760, .0290, .0040), (1.3670, .0312, .0060), (1.3570, .0320, .0065), (1.3450, .0302, .0065), (1.3340, .0264, .0068), (1.3230, .0222, .0078), (1.3130, .0186, .0104),
-                   (1.3050, .0162, .0130), (1.2985, .0143, .0105), (1.2930, .0126, .0050), (1.2885, .0112, .0015), (1.2820, .0095, .0002)])
+                   (1.3050, .0162, .0145), (1.2985, .0143, .0145), (1.2930, .0126, .0050), (1.2885, .0112, .0015), (1.2820, .0095, .0002)])
 JAW = 1.3570  # over this height the plate goes straight up into the head
 # Across, from the middle: the plate, its rail, a dark gap, and the neck's skin that swells over the edge.
 THROAT_ACROSS, THROAT_LIFT, SWELL = (0, .42, .74, .84, .89, .95, 1.), (1, .92, .70, .42, 0, 0, 0), (0, 0, 0, 0, -.0006, .0015, -.0010)

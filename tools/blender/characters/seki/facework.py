@@ -70,6 +70,7 @@ def pursed(p):
 
 
 CLOSED = .0007  # the lower lip's edge goes up by this beside the middle, where the old mouth stood open by half a millimetre
+INWARD = np.array([0, -.29, -.957])  # the way everything inside the mouth faces
 INSIDE_AT = .859, .17  # the corner of the face's picture that holds the lining, the teeth and the tongue
 
 
@@ -88,10 +89,10 @@ def sealed(face):
     for k in np.unique(kind):
         on = np.unique(face.t[kind == k])
         if inside[on].all():
-            face.n[on] = way = np.array([0, -.29, -.957])
+            face.n[on] = INWARD
             t = face.t[kind == k]  # and the triangles with them: the game turns the normal of what it sees from behind
             q = (p + max(face.targets, key=lambda d: np.abs(d[on]).sum()))[t]  # seen with the mouth open only
-            back = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) @ way < 0
+            back = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) @ INWARD < 0
             t[back] = t[back][:, ::-1]
             face.t[kind == k] = t
 
@@ -121,18 +122,15 @@ def lashes(c, x, y):
     c.a[c.row, c.col, 3] = np.where(shown, 255, np.where(under | corner, 0, c.a[c.row, c.col, 3]))
 
 
-def behind_lips(face, c):
-    """Texels of the lips' inner side, which only an open mouth shows: in the lips' own colours they were pale wedges in its corners."""
+def behind_lips(face, p):
+    """Which of the places `p` lie on the lips' inner side, which only an open mouth shows."""
     size, half = 900, .025
     middle = np.array([0, MOUTH[1], 0])
     front, share = raster.shot(face.p, face.t, 0, middle, half, (size, size))
     seen = np.einsum('nk,nkc->nc', share.reshape(-1, 3), face.p[face.t[front.ravel()]])[:, 2].reshape(size, size)
-    q = c.p - middle
-    at = [((k / half + 1) * size / 2).astype(int) for k in (-q[:, 1], -q[:, 0])]
-    close = (np.abs(q[:, 0]) < .0175) & (np.abs(q[:, 1]) < .012) & (c.p[:, 2] < -.05)
-    u, v = part_uv(face, c).T
-    row, col = (k.clip(0, size - 1) for k in at)
-    return close & ~((u > INSIDE_AT[0]) & (v < INSIDE_AT[1])) & (c.p[:, 2] > seen[row, col] + .0010)
+    q = p - middle
+    row, col = (((k / half + 1) * size / 2).astype(int).clip(0, size - 1) for k in (-q[:, 1], -q[:, 0]))
+    return (np.abs(q[:, 0]) < .0175) & (np.abs(q[:, 1]) < .012) & (p[:, 2] < -.05) & (p[:, 2] > seen[row, col] + .0010)
 
 
 def painted(figure):
@@ -143,6 +141,7 @@ def painted(figure):
     now = pursed(face.p)
     face.targets, face.p = [pursed(face.p + d) - now for d in face.targets], now
     sealed(face)
+    face.n[behind_lips(face, face.p)] = INWARD  # the light from behind drew a white line on what turned away
     heard(face)
     still_brows(face)
     downcast(face)
@@ -194,7 +193,7 @@ def painted(figure):
             c.lay(front & (np.abs(under - .0092) < .0008 * (1 - (x / .0068) ** 2)), rgb('#c78f7e'))
             c.lay(front & (np.abs(y - np.interp(x, *BROW)) < np.interp(x, *BROW_THICK)) & (x > BROW[0][0]) & (x < BROW[0][-1]), rgb(INK))
             c.lay(front & (x < .0172) & (np.abs(y - 1.3857 + .042 * (x - .004).clip(0) + CORNER[1] * np.exp(-((x - CORNER[0][0]) / .0075) ** 2)) < .0006), rgb(LIP_DARK))
-            c.lay(behind_lips(face, c), rgb(MOUTH_DARK))
+            c.lay(behind_lips(face, c.p) & ~lining, rgb(MOUTH_DARK))  # in the lips' own colours they were pale wedges in the open mouth's corners
             near = lambda points, wide: (1 - np.min([np.hypot(x - a - (b_ - a) * k, y - h - (g - h) * k) for (a, h), (b_, g) in zip(points[:-1], points[1:]) for k in np.linspace(0, 1, 12)], 0) / wide).clip(0, 1)
             shade = .35 * soft(near(((.0680, 1.4180), (.0585, 1.4020), (.0490, 1.3850), (.0380, 1.3740)), .0085), 0, .75) * soft(x, .034, .052)
             shade = np.maximum(shade, soft(1 - np.hypot(x / .0095, (y - 1.4020) / .0030), 0, .45)) * front

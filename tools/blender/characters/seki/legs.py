@@ -9,6 +9,7 @@ import sheets
 from colours import SHADED, TROUSERS
 from model import Part, normals
 from shape import soft
+from sheets import rgb
 
 SIZE = 1024
 FOLDS = ((.262, 20, .006), (.285, 150, .005), (.300, 250, .005), (.345, 60, .003), (.61, 200, .003), (.570, 180, .003), (.520, 170, .003))
@@ -47,6 +48,10 @@ def creased(trousers, axis):
             tone = np.where(on & (np.abs(y - level + room * .84) < room * .16), .64, tone)
     tone = np.minimum(tone, seat(c.p, c.n))
     c.lay(tone < 1, c.colour[tone < 1] * tone[tone < 1, None])
+    # The cloth under the lower strap in the strap's colour: a fold that comes through it beside the buckle is not a light spot.
+    round_ = angle % 360
+    under = np.abs(y - np.interp(round_, *np.transpose(kneepads.LOW_STRAP))) < kneepads.STRAP / 2 - .0015
+    c.lay(under & (round_ > kneepads.LOW_STRAP[0][0]) & (round_ < kneepads.LOW_STRAP[-1][0]), rgb(kneepads.FRAME) * SHADED / TROUSERS)
     c.done()
 
 

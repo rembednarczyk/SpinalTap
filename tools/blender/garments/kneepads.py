@@ -11,6 +11,7 @@ from sheets import flat, lay, rounded
 TOP, LOW = .574, .400               # the frame's ends over the floor
 SPREAD = 66                         # degrees the frame goes round the knee on each side
 STRAP = .026
+LOW_STRAP = ((SPREAD - 8, LOW + .030), (120, .432), (180, .426), (240, .432), (360 - SPREAD + 8, LOW + .030))  # (angle, height) behind the calf
 FRAME, FRAME_DARK, PLATE, PLATE_LIGHT, PLATE_DARK, LINE, METAL, SCRATCH = '#34333a', '#26252b', '#7a797f', '#8c8c94', '#5f5e65', '#1c1b20', '#8b898d', '#8e8c91'
 HIGH = TOP - LOW
 WIDE = .150
@@ -152,7 +153,7 @@ def pad(leg, other=None):
     p.append(sheets.Sheet(face, plate, 'plyta'))
     # Round the back: up behind the thigh from the pad's upper corners, level behind the calf from the lower ones.
     p.append(sheets.Sheet(strap(leg, [(SPREAD - 8, TOP - .022), (100, .618), (132, .640), (180, .645), (228, .640), (260, .618), (360 - SPREAD + 8, TOP - .022)]), webbing, 'pasek gorny', .7))
-    p.append(sheets.Sheet(strap(leg, [(SPREAD - 8, LOW + .030), (120, .432), (180, .426), (240, .432), (360 - SPREAD + 8, LOW + .030)]), webbing, 'pasek dolny', .7))
+    p.append(sheets.Sheet(strap(leg, LOW_STRAP), webbing, 'pasek dolny', .7))
     for at, y0 in ((84, .597), (100, .431)):
         q, way = leg.on(np.linspace(at - 9, at + 9, 4), np.full(4, y0))
         high = [-.017, -.016, .016, .017]
