@@ -31,10 +31,33 @@ describe("the landings of a steps way at its bends (G-2278)", () => {
 
   it("give way to the climb where the rest of the run would be steeper than STEEPEST, under what a walker climbs", () => {
     expect(STEEPEST).toBeLessThan(MAX_WALK_SLOPE * 0.9);
-    const rise = (y: number) => levels(way([0, 0], [8, 0], [8, 8]), [0, y, y])[0]![1]!;
+    // The run past the bend as steep: it has no room to give.
+    const rise = (y: number) => levels(way([0, 0], [8, 0], [8, 8]), [0, y, 2 * y])[0]![1]!;
     expect(rise(6.5 * STEEPEST - 0.01)).toBe(1.5);
     expect(rise(7 * STEEPEST)).toBeCloseTo(1, 3);
     expect(rise(8 * STEEPEST + 0.1)).toBe(0);
+  });
+
+  it("take room from the next run by moving the bend up to 5 cm, towards the end of the one that is short of it", () => {
+    const steep = 7 * STEEPEST;
+    // 0.5 m short: the bend goes 5 cm, not the 0.275 m that would do.
+    const bend = (y: readonly number[]) => +ends(way([0, 0], [8, 0], [8, 8]), [...y])[0]![1].toFixed(4);
+    expect(bend([0, steep, steep])).toBeCloseTo(steep - 0.05, 4);
+    expect(bend([0, -steep, -steep])).toBeCloseTo(0.05 - steep, 4);
+    expect(bend([steep, steep, 0])).toBeCloseTo(steep - 0.05, 4);
+    expect(levels(way([0, 0], [8, 0], [8, 8]), [0, steep, steep])[0]![1]).toBeCloseTo(1 + 0.05 / STEEPEST, 3);
+    // As far as it is short where that is less, or as the next run has to spare; where both are whole not at all.
+    expect(bend([0, 6.5 * STEEPEST + 0.02, 6.5 * STEEPEST + 0.02])).toBeCloseTo(6.5 * STEEPEST, 4);
+    expect(bend([0, steep, steep + 6.5 * STEEPEST - 0.03])).toBeCloseTo(steep - 0.03, 4);
+    expect(bend([0, 2, 4])).toBe(2);
+    expect(bend([0, steep, 2 * steep])).toBeCloseTo(steep, 9);
+  });
+
+  it("take it at the sharper of a run's two bends, and not for a run as short as its landings", () => {
+    const y = 6.2 * STEEPEST;
+    // 1.5 m of landing at a right angle, 0.62 m at 45 degrees.
+    expect(ends(way([0, 0], [8, 0], [8, 8], [14, 14]), [0, 0, y, y]).map((g) => g.map((h) => +h.toFixed(3)))).toEqual([[0, 0.05], [0.05, +y.toFixed(3)], [+y.toFixed(3), +y.toFixed(3)]]);
+    expect(ends(way([14, 14], [8, 8], [8, 0], [0, 0]), [y, y, 0, 0]).map((g) => g.map((h) => +h.toFixed(3)))).toEqual([[+y.toFixed(3), +y.toFixed(3)], [+y.toFixed(3), 0.05], [0.05, 0]]);
   });
 
   it("take a whole run between two bends as short as they are, at the end the runs by it climb to more gently", () => {
@@ -52,14 +75,14 @@ describe("the landings of a steps way at its bends (G-2278)", () => {
     }
     // The longer run before it bears more of the climb than the one after it, 10 m long.
     expect(ends(way([0, 0], [30, 0], [30, 2.9], [40, 2.9]), [0, 2, 4, 5])).toEqual([[0, 4], [4, 4], [4, 5]]);
-    // A longer one climbs.
-    expect(ends(way([0, 0], [10, 0], [10, 3.1], [20, 3.1]), [0, 1.5, 2.8, 5.8])).toEqual([[0, 1.5], [1.5, 2.8], [2.8, 5.8]]);
+    // A longer one climbs, its bend moved by as much as one is.
+    expect(ends(way([0, 0], [10, 0], [10, 3.1], [20, 3.1]), [0, 1.5, 2.8, 5.8])).toEqual([[0, 1.5], [1.5, 2.75], [2.75, 5.8]]);
   });
 
   it("take a way's first or last run as short as its bend's at its free end's ground, and leave a lone run", () => {
     expect(ends(way([0, 0], [1.4, 0], [1.4, 9]), [1, 0.3, -2])).toEqual([[1, 1], [1, -2]]);
     expect(ends(way([0, 0], [9, 0], [9, 1.4]), [-2, 0.3, 1])).toEqual([[-2, 1], [1, 1]]);
-    expect(ends(way([0, 0], [1.6, 0], [1.6, 9]), [1, 0.3, -2])).toEqual([[1, 0.3], [0.3, -2]]);
+    expect(ends(way([0, 0], [1.6, 0], [1.6, 9]), [1, 0.3, -2])).toEqual([[1, 0.35], [0.35, -2]]);
     expect(ends(way([0, 0], [1, 0]), [1, 0.5])).toEqual([[1, 0.5]]);
   });
 });
@@ -187,10 +210,10 @@ describe("a run's ground between its bends (G-2278)", () => {
 
   it("goes on from one flight to the next by the inner side of a bend where the next is too short for a landing, whichever way they turn", () => {
     for (const s of [1, -1]) {
-      // The next one climbs 1.3 m in 2.5: no landing leaves it a grade a walker climbs.
+      // The next one climbs 1.35 m in 2.5, 5 cm of it given to the bend: no landing leaves it a grade a walker climbs.
       const [p, q] = way([0, 0], [8, 0], [8, 2.5 * s]) as [StepRun, StepRun];
-      const slope = (x: number, z: number) => 0.2 * x + 0.52 * z * s;
-      const ground = bendGround([p, q], [0, 1.6, 2.9]);
+      const slope = (x: number, z: number) => 0.2 * x + 0.54 * z * s;
+      const ground = bendGround([p, q], [0, 1.6, 2.95]);
       expect(ground[1]!.level[0]).toBeLessThan(0.2);
       const rings = [[[0, -1.5], [9.5, -1.5], [6.5, 1.5], [0, 1.5]], [[9.5, -1.5], [9.5, 2.5], [6.5, 2.5], [6.5, 1.5]]].map((r) => [r.map(([x, z]) => ({ x: x!, z: z! * s }))]);
       const bands = [p, q].map((r, i) => ({ a: r.a, b: r.b, ys: stationsOf(r.a, r.b, slope, ground[i]), rings: rings[i]! }));
@@ -198,7 +221,7 @@ describe("a run's ground between its bends (G-2278)", () => {
         const at = (x: number, z: number) => bandHeight(x, z * s, slope(x, z * s), order);
         // Across the seam of the two, over its whole width, and at the bend the bend's own height.
         for (let k = -1.2; k < 1.25; k += 0.2) expect(Math.abs(at(8 - k - 0.1, k - 0.1) - at(8 - k + 0.1, k + 0.1)), `${s} ${k.toFixed(1)}`).toBeLessThan(0.12);
-        expect(at(8, 0)).toBeCloseTo(1.6, 1);
+        expect(at(8, 0)).toBeCloseTo(1.65, 1);
         for (const v of [-1.2, 0, 1.2]) for (let t = 5; t < 7.9; t += 0.1) expect(Math.abs(at(t + 0.1, v) - at(t, v)), `${s} ${t.toFixed(1)} ${v}`).toBeLessThan(0.07);
       }
     }

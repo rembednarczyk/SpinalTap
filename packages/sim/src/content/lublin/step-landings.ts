@@ -25,6 +25,8 @@ export const STEEPEST = 0.55;
 const SHARPEST = 2.2;
 /** The least bend with an outer corner to fill (radians): at less the notch is under a hand wide. */
 const STRAIGHT = 0.2;
+/** The most a bend is moved off the map's height for a run short of room (m): by more its treads, laid by the norm, stood over 0.45 m over the ground (`steps-over-ground`). */
+const MOVED = 0.05;
 
 const lengthOf = (r: StepRun): number => Math.hypot(r.b.x - r.a.x, r.b.z - r.a.z);
 
@@ -48,6 +50,17 @@ export const bendGround = (runs: readonly StepRun[], corners: readonly number[])
     const [from, to] = [at[i]!, at[i + 1]!];
     const y = i === 0 ? from : i === runs.length - 1 || steep(to) < steep(from) ? to : from;
     [at[i], at[i + 1]] = [y, y];
+  });
+  // What a run's landings leave it to climb in over what it takes at `STEEPEST` (m): below 0 they are cut short.
+  const spare = (i: number) => lengthOf(runs[i]!) - levels[i]![0] - levels[i]![1] - Math.abs(at[i + 1]! - at[i]!) / STEEPEST;
+  // Such a run's sharper bend is moved towards its other end's height by what the run past the bend has to spare. Cut short there,
+  // the landing left it climbing on top of the other's fall by the corner between them: a walker going up stopped at that bank.
+  runs.forEach((r, i) => {
+    const [first, last] = levels[i]!;
+    const [k, next, far] = first > last ? [i, i - 1, i + 1] : [i + 1, i + 1, i];
+    if (!runs[next] || lengthOf(r) <= first + last) return;
+    const by = Math.min(MOVED, Math.min(-spare(i), spare(next)) * STEEPEST);
+    if (by > 0) at[k]! += by * Math.sign(at[far]! - at[k]!);
   });
   return runs.map((r, i) => {
     const [p, q] = levels[i]!;
