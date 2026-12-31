@@ -110,8 +110,9 @@ describe("how many", () => {
     Object.assign(all[0]!.rig, { knockedAt: 0 });
     all[0]!.speed = 0;
     reachFull(all, LONG);
-    // Nothing is told to the one on the ground: it goes on as it was.
-    expect(shows(all)).toHaveLength(MOST - 1);
+    // The one on the ground goes on as it was, and of the others there is room for one less.
+    expect(fullShare(all[0]!.rig)).toBe(1);
+    expect(shows(all.slice(1))).toHaveLength(MOST - 1);
   });
 
   it("who has them goes before another up to a metre nearer", () => {
