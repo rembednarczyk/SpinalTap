@@ -13,6 +13,8 @@ export const LIT_HOMES = {
   parts: 101,
   /** The roll: the bay's square, the storey's, both together, the seed's bin, the bay, the storey, and this more. */
   by: [50, 21, 2, 57, 23, 97, 17],
+  /** Single windows lit besides, by the seed's bin, the bay and the storey: down the street from the clinic a front had but one. */
+  more: [[219, 0, 1], [255, 1, 2]],
 } as const;
 
 /** The roll of the window in the bay `c` (from 0) and the storey `row` (from 1) of a wall whose seed is in this bin. */
@@ -21,6 +23,9 @@ export const homeRoll = (bin: number, c: number, row: number): number => {
   return (c * c * cc + row * row * rr + c * row * cr + bin * b + c * one + row * storey + more) % LIT_HOMES.parts;
 };
 
+/** Whether that window is one of the single ones. */
+export const homeMore = (bin: number, c: number, row: number): boolean => LIT_HOMES.more.some(([b, cc, r]) => b === bin && cc === c && r === row);
+
 const [CC, RR, CR, B, C, R, MORE] = LIT_HOMES.by.map((n) => n.toFixed(1));
 
 /** In `facadeGlass`, after `lit`. */
@@ -28,5 +33,7 @@ export const LIT_HOMES_GLSL = /* glsl */ `#ifdef WORN
   if (meta.y > ${WORN_MARK - 0.5} && meta.y < ${WORN_TOP}.0 && !${TOWN_WALL} && row > 0.5) {
     float roll = mod(c * c * ${CC} + row * row * ${RR} + c * row * ${CR} + floor(seed * 256.0) * ${B} + c * ${C} + row * ${R} + ${MORE}, ${LIT_HOMES.parts}.0);
     lit = max(lit, step(roll + 0.5, ${LIT_HOMES.lit}.0 * night));
+    vec3 home = vec3(floor(seed * 256.0), c, row);
+    if (${LIT_HOMES.more.map((m) => `distance(home, vec3(${m.map((n) => n.toFixed(1)).join(", ")})) < 0.5`).join(" || ")}) lit = max(lit, step(0.5, night));
   }
 #endif`;

@@ -5,6 +5,7 @@ import type { WorldProp } from "./prop-batch";
 import { tree } from "./prop-green";
 import { chainModel, farModel, nearModel } from "./prop-models";
 import type { BakePart, Placement } from "./sliced-bake";
+import { LEAFY_STYLE, treeStyleOf } from "./prop-shapes";
 import { MID_LEAVES } from "./tree-plan";
 
 /**
@@ -38,7 +39,7 @@ const mids = new Map<number, MeshSink>();
 /** The tree of `shape` at the tiles' coarser detail (the game's original trees are cheap as they are). */
 export const midTree = (shape: number): MeshSink => {
   let m = mids.get(shape);
-  if (!m) mids.set(shape, (m = tree(shape, MID_LEAVES)));
+  if (!m) mids.set(shape, (m = tree(shape, treeStyleOf(shape) === LEAFY_STYLE ? { ...MID_LEAVES, lit: true } : MID_LEAVES)));
   return m;
 };
 

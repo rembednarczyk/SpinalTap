@@ -54,11 +54,12 @@ export const doorGlass = (fr: Front, doors: readonly FrontDoor[], lite: boolean)
   const { seed, bay } = wallDecoded(fr.f, w);
   const zero = -(w.a.x * (w.b.x - w.a.x) + w.a.z * (w.b.z - w.a.z)) / w.length;
   for (const d of doors) {
-    if (d.width < SHOP_DOOR.least || (lite && d.far)) continue;
+    if (d.width < SHOP_DOOR.least) continue;
     const inner = d.width / 2 - DOOR_FRAME.side;
     const leaf = Math.min(d.height - DOOR_FRAME.lintel, LEAF_TOP);
     const [from, to] = [d.foot + leaf + 0.06, d.foot + d.height - DOOR_FRAME.lintel];
-    const kind = to - from > BARRED ? (lite ? SHOP_PANES.phoneBarred : SHOP_PANES.barred) : lite ? SHOP_PANES.phone : SHOP_PANES.pane;
+    const low = lite && to - from < DOOR_PANES.phone.least;
+    const kind = low ? SHOP_PANES.phoneLow : to - from > BARRED ? (lite ? SHOP_PANES.phoneBarred : SHOP_PANES.barred) : lite ? SHOP_PANES.phone : SHOP_PANES.pane;
     const pane = (half: number, y0: number, y1: number): void => {
       const [a, b, out] = [d.u - half, d.u + half, lite ? DOOR_PANES.phone.out : SHOP_DOOR.out];
       const color = doorPaneColor(zero, lite ? inner : -out, Math.floor(d.u / (bay * shopWide(seed))) + d.foot);

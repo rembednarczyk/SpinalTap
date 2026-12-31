@@ -19,17 +19,21 @@ export const DOOR_PANES = {
   bars: { off: 0.38, half: 0.0225 },
   /**
    * A phone's shop door is one pane over all of it, painted whole (m over its foot, its own middle at nought): how far before the wall;
-   * a leaf `leaf` high with a lighter frame over it up to `over`; its plinth; three lights between `from` and `to`, so far off the edge and
-   * from one another; two fields on each half under them, off its edges and off each other; half the slit between the halves and half a line's width; how much of the lights is the even glow `even` of their light, for in so low a band the dark goods left little of it; and the steels.
+   * a leaf `leaf` high with a lighter frame over it up to `over`; its plinth; two lights on each half between `from` and `to`, so far off the
+   * edge, off the slit (`mid`) and from one another; two fields on each half under them, off its edges and off each other; half the slit
+   * between the halves, over all the leaf, and half a line's width; how much of the lights is the even glow `even` of their light, for the dark goods left little of it; and the steels.
+   * Under a lintel that left less than `least` metres of fanlight the leaf is only `low.leaf` high, the door's
+   * own transom a bar across the glass over it; its lights keep `low.tone` of their brightness.
    */
   phone: {
-    out: 0.126, leaf: 2.3, over: 0.06, plinth: 0.28, from: 1.25, to: 1.65, side: 0.14, apart: 0.07, off: 0.07, slit: 0.015, line: 0.0125, soft: 0.55, even: 0.95,
+    out: 0.126, leaf: 2.3, over: 0.06, plinth: 0.28, from: 1.25, to: 1.9, side: 0.14, mid: 0.08, apart: 0.07, off: 0.07, slit: 0.015, line: 0.0125, soft: 0.55, even: 0.95,
+    least: 0.3, low: { leaf: 2, tone: 0.9 },
     steel: { plate: [0.168, 0.182, 0.232], field: [0.215, 0.232, 0.29], dark: [0.085, 0.095, 0.125] },
   },
 } as const;
 
-/** The kinds of a shop's pane, the times `shop.off` it stands off its middle: one with the fanlight's bars, a phone's whole door, and both. */
-export const SHOP_PANES = { pane: 1, barred: 2, phone: 3, phoneBarred: 4 } as const;
+/** The kinds of a shop's pane, the times `shop.off` it stands off its middle: one with the fanlight's bars, a phone's whole door, both, and a phone's with the lower leaf (an even one has the bars). */
+export const SHOP_PANES = { pane: 1, barred: 2, phone: 3, phoneBarred: 4, phoneLow: 5 } as const;
 
 /** What a pane tells: `zero`, the wall's metre where the world's along it is nought; how far behind the wall's face the glass is (m); which of the wall's fronts it stands in, on a shop's door with its foot over the wall's (m, under half a metre). A phone's whole door has half its width in place of the second. */
 export const doorPaneColor = (zero: number, behind: number, front: number): readonly [number, number, number, number] => [zero, behind, front, DOOR_PANES.mark];
@@ -64,13 +68,16 @@ float hungArm(vec2 p, float px) {
   return max(arm, armPart(p, vec2(0.0, -0.62), vec2(0.03, -0.68), 0.01, 0.006, px));
 }
 
-/** The steel of a phone's shop door at d (m from its middle and over its foot), half its width; a = how much of it there is: none on its lights and over it. */
-vec4 phoneLeaf(vec2 d, float half2, float px) {
+/** The steel of a phone's shop door at d (m from its middle and over its foot), half its width, its leaf's height; a = how much of it there is: none on its lights and over it. */
+vec4 phoneLeaf(vec2 d, float half2, float top, float px) {
   float x = abs(d.x);
-  float steel = 1.0 - cut(${f(H.leaf + H.over)}, d.y, px);
-  float wide = (2.0 * (half2 - ${f(H.side)}) + ${f(H.apart)}) / 3.0;
-  float pane = cut(-0.5 * (wide - ${f(H.apart)}), -abs(d.x - wide * clamp(floor(d.x / wide + 0.5), -1.0, 1.0)), px) * span(d.y, ${f(H.from)}, ${f(H.to)}, px);
-  vec3 col = mix(${vec3(H.steel.plate)}, ${vec3(H.steel.dark)}, max(cut(-${f(H.plinth)}, -d.y, px), cut(${f(H.leaf)}, d.y, px)));
+  float steel = 1.0 - cut(top + ${f(H.over)}, d.y, px);
+  // How far inside the edge of the nearer of a half's two lights.
+  float wide = 0.5 * (half2 - ${f(H.side + H.mid + H.apart)});
+  float across = x - ${f(H.mid)} - step(${f(H.mid + H.apart / 2)} + wide, x) * (wide + ${f(H.apart)});
+  across = min(across, wide - across);
+  float pane = cut(0.0, across, px) * span(d.y, ${f(H.from)}, ${f(H.to)}, px);
+  vec3 col = mix(${vec3(H.steel.plate)}, ${vec3(H.steel.dark)}, max(cut(-${f(H.plinth)}, -d.y, px), cut(top, d.y, px)));
   // The two halves' fields under the lights, in dark lines, and the slit between the halves.
   float high = 0.5 * (${f(H.from - H.plinth)} - 3.0 * ${f(H.off)});
   float y = d.y - ${f(H.plinth + H.off)};
@@ -78,9 +85,9 @@ vec4 phoneLeaf(vec2 d, float half2, float px) {
   float inside = min(min(x - ${f(H.off)}, half2 - ${f(H.off)} - x), min(y, high - y));
   col = mix(col, ${vec3(H.steel.dark)}, cut(0.0, inside, px));
   col = mix(col, ${vec3(H.steel.field)}, cut(${f(2 * H.line)}, inside, px));
-  col = mix(col, ${vec3(H.steel.dark)}, cut(-${f(H.slit)}, -x, px) * span(d.y, ${f(H.plinth)}, ${f(H.from - H.off / 2)}, px));
+  col = mix(col, ${vec3(H.steel.dark)}, cut(-${f(H.slit)}, -x, px) * (1.0 - cut(top, d.y, px)));
   // A line round every light.
-  float round2 = cut(-0.5 * (wide - ${f(H.apart)}) - ${f(2 * H.line)}, -abs(d.x - wide * clamp(floor(d.x / wide + 0.5), -1.0, 1.0)), px) * span(d.y, ${f(H.from - 2 * H.line)}, ${f(H.to + 2 * H.line)}, px);
+  float round2 = cut(-${f(2 * H.line)}, across, px) * span(d.y, ${f(H.from - 2 * H.line)}, ${f(H.to + 2 * H.line)}, px);
   return vec4(mix(col, ${vec3(H.steel.dark)}, round2), steel * (1.0 - pane));
 }
 
@@ -89,6 +96,7 @@ vec4 doorGlass(float off, float y, vec2 meta, vec4 told, vec3 at, vec3 n, vec3 v
   float kind = floor(off / ${f(D.shop.off)} + 0.5);
   float mid = off - kind * ${f(D.shop.off)};
   bool phone = kind > ${f(SHOP_PANES.phone - 0.5)};
+  bool low = kind > ${f(SHOP_PANES.phoneLow - 0.5)};
   float behind = phone ? -${f(H.out)} : told.g;
   float storey; float bay; float style; float shop; float seed;
   facadeDecode(meta, storey, bay, style, shop, seed);
@@ -127,8 +135,9 @@ ${shopLine("  float h = hash(vec2(c, seed * 53.0));", "night")}
 #else
     const float kept = 1.0;
 #endif
-    if (phone && d.y < ${f(H.leaf)}) col = mix(col, light * mix(vec3(0.4), light * ${f(H.even)}, night), ${f(H.soft)});
-    vec4 leaf = phone ? phoneLeaf(d, told.g, thin) : vec4(0.0);
+    float top = low ? ${f(H.low.leaf)} : ${f(H.leaf)};
+    if (phone && d.y < top) col = mix(col, light * mix(vec3(0.4), light * ${f(H.even)}, night), ${f(H.soft)}) * (low ? ${f(H.low.tone)} : 1.0);
+    vec4 leaf = phone ? phoneLeaf(d, told.g, top, thin) : vec4(0.0);
     if (mod(kind, 2.0) < 0.5) {
       float bar = cut(-${f(B.half)}, -abs(abs(d.x) - ${f(B.off)}), thin) * step(${f(H.leaf)}, d.y);
       leaf = mix(leaf, vec4(${vec3(H.steel.plate)}, 1.0), bar);

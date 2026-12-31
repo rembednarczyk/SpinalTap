@@ -1,6 +1,6 @@
 import { STANDING_LAMPS, type StreetPropKind, TREE_SPECIES, barrierVariant, siteCraneVariant, siteFenceVariant, siteScaffoldVariant, grateVariant, graffitiVariant, plateVariant, stickerVariant } from "@seki/core";
 import type { RenderQuality } from "../../npr/quality";
-import { MID_LEAVES, THICK_LEAVES } from "./tree-plan";
+import { PHONE_LEAVES, THICK_LEAVES } from "./tree-plan";
 import { MeshSink } from "../mesh-sink";
 import { decalModel } from "./decal-models";
 import { busShelter, busStop, cafeGarden, farMonument, fountainJets, kiosk, marketStall, monument, ticketMachine, vendingMachine } from "./prop-civic";
@@ -140,11 +140,11 @@ const phoneTree = (shape: number): MeshSink => {
 };
 
 const ownTrees = new Map<string, MeshSink>();
-/** The full look's own trees by the clinic (`LEAFY_STYLE`), in leaves on the phones too: a third as many triangles there, some 2 000 a tree. */
+/** The full look's own trees by the clinic (`LEAFY_STYLE`), in leaves on the phones too: half as many triangles there, three to five thousand a tree. */
 const ownTree = (shape: number, quality: RenderQuality): MeshSink => {
   const key = `${shape}:${quality === "low"}`;
   let m = ownTrees.get(key);
-  if (!m) ownTrees.set(key, (m = tree(shape, quality === "low" ? MID_LEAVES : THICK_LEAVES)));
+  if (!m) ownTrees.set(key, (m = tree(shape, quality === "low" ? PHONE_LEAVES : THICK_LEAVES)));
   return m;
 };
 
