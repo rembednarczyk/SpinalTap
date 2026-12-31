@@ -35,8 +35,7 @@ import { type ScanClass, scanClassOfView } from "./scan-highlight";
 import type { FxActors, ScanVisitor } from "./screen-fx";
 import type { GunKind, WeaponManifest } from "./weapon-mount";
 import { takeMoves } from "./clips/move-clips";
-import { leaveLandingRoll } from "./clips/air-clips";
-import { stepRoll } from "./clips/roll-clips";
+import { stepRolls } from "./clips/air-clips";
 import { stepCover } from "./clips/cover-clips";
 import { type CoverPreview, coverPreviewOf } from "./clips/cover-preview";
 
@@ -389,8 +388,7 @@ export class CharacterViews implements FxActors {
       // Hurt (ADR-0090 point 14): it eases into the limp over half a second, out of it as slowly.
       v.rig.hurt = easeHurt(v.rig.hurt ?? 0, t.hurt ?? 0, dt);
       // A dodge roll (ADR-0126): the clip has the body, the rig stands under it until the crouch takes over.
-      leaveLandingRoll(v.rig, t.air);
-      const under = stepRoll(v.rig, t.moves?.roll ?? null, t.crouch ?? 0);
+      const under = stepRolls(v.rig, t.air, t.moves?.roll ?? null, t.crouch ?? 0);
       // The sidestep dodge, and a blow cut short by a grab, a ladder or a car (ADR-0125 4b2a).
       takeMoves(v.rig, t);
       // The way out over a ladder's top or the drop from it (ADR-0127): its clip over the ladder pose.
