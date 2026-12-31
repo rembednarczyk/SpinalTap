@@ -13,7 +13,6 @@ import { cellKey } from "./map-index";
 import { type WorldProp, toWorld } from "./prop-batch";
 import { type PropBakeDeps, type PropBlock, buildFar, continueNear, newBlock } from "./prop-block";
 import { standingObstacles } from "./prop-obstacles";
-import type { DrawnGround } from "./plants-grown";
 import { PropPoles } from "./prop-poles";
 import { PROP_BLOCK, PROP_LOD, type PropLod, blockBand } from "./prop-shapes";
 import { type Box2, distanceToBox } from "./polygon";
@@ -32,8 +31,6 @@ export interface StreetPropsDeps {
   readonly furniture?: FixedFurniture;
   /** The drawn ground the lamps' pools lie on (G-2101); without it they are level. */
   readonly ground?: PoolGround;
-  /** The drawn ground with its pavements, for the fallen leaves (`plants-grown.ts`). */
-  readonly drawnGround?: DrawnGround;
 }
 
 export interface StreetPropsStats {
@@ -233,8 +230,7 @@ export class StreetProps {
       if (block.band === "near" && !block.baked) waiting += 1;
       const detailed = isDetailed(block);
       block.near?.setEnabled(detailed);
-      // In play the tiles fade into their levels; in a game stepped by hand and behind the loading screen they are there.
-      if (detailed) block.lod?.show(eye, pace === "play" ? frame / 1000 : 0);
+      if (detailed) block.lod?.show(eye);
       // The far mesh stands in for a near block until its detail is baked.
       block.far?.setEnabled(block.band === "far" || (block.band === "near" && !block.baked));
     }

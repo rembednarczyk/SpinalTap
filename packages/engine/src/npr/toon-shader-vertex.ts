@@ -1,5 +1,4 @@
 import { FIGURE_NEON_VERTEX } from "./figure-neon";
-import { LEAF_WIND_GLSL } from "./leaf-wind";
 import { STEPS_VERTEX_GLSL } from "./toon-city";
 
 /**
@@ -41,8 +40,6 @@ uniform mat4 shadowMatrix;
 varying vec3 vWorldPos;
 varying vec3 vNormal;
 varying vec4 vShadowPos;
-#ifdef DRESS_FLAGS
-${LEAF_WIND_GLSL}#endif
 ${STEPS_VERTEX_GLSL}${FIGURE_NEON_VERTEX.declare}
 
 void main(void) {
@@ -64,9 +61,6 @@ void main(void) {
   float puddleRim = step(0.27, color.a) * (1.0 - step(0.33, color.a));
   float puddleCore = step(0.37, color.a) * (1.0 - step(0.43, color.a));
   wp.y -= (1.0 - wetness) * (0.04 * puddleRim + 0.012 * puddleCore);
-#endif
-#ifdef DRESS_FLAGS
-  wp.xyz += leafWind(wp.xyz, normal);
 #endif
 #ifdef MAP_GROUND
   vec3 onRamp = wp.xyz;
