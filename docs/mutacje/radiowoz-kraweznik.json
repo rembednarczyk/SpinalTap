@@ -169,8 +169,8 @@
   {
    "nazwa": "G-2186: krzywizna drogi czytana przez punkt",
    "plik": "packages/sim/src/world/police-driver.ts",
-   "tekst": "curves !== null && fold === null",
-   "zamiana": "curves !== null",
+   "tekst": "exact && fold === null",
+   "zamiana": "exact",
    "testy": [
     "packages/sim/test/police-turn-back.test.ts"
    ],
@@ -179,8 +179,8 @@
   {
    "nazwa": "G-2186: krzywizna czytana tuż przed punktem",
    "plik": "packages/sim/src/world/police-driver.ts",
-   "tekst": "curves !== null && fold === null",
-   "zamiana": "curves !== null && !there",
+   "tekst": "exact && fold === null",
+   "zamiana": "exact && !there",
    "testy": [
     "packages/sim/test/police-turn-back.test.ts"
    ],

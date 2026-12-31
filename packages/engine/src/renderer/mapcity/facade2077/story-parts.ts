@@ -1,3 +1,4 @@
+import { paneMeta } from "../../../npr/toon-panes";
 import { frameWallMeta } from "../facade-frame";
 import { wallDecoded } from "../door-slots";
 import { hexColor } from "../../mesh-sink";
@@ -50,4 +51,16 @@ export const openPane = (fr: Front, u: number): void => {
   const [a, b] = [g.u0 + shift, g.u1 + shift];
   fr.face([[g.u0, g.y0, PANE_OUT], [g.u1, g.y0, PANE_OUT], [g.u1, g.y1, PANE_OUT], [g.u0, g.y1, PANE_OUT]], [0, 0, 1], hexColor(fr.f.style.plaster), { uv: [[a, g.y0], [b, g.y0], [b, g.y1], [a, g.y1]], meta: frameWallMeta(fr.f, fr.w, false) });
   fr.keep("pane", g.u0, g.u1, g.y0, g.y1, 0, PANE_OUT);
+};
+
+/** Every whole window of a ground floor without shop fronts again, a hair before the wall, as a pane of the superstructures' kind (`npr/toon-panes.ts`) with one bar behind them all. */
+export const lampPanes = (fr: Front, color: string): void => {
+  const [r, g, b] = hexColor(color);
+  for (const [k, p] of fr.ground.filter((q) => !q.gate && !q.cut).entries()) {
+    const [mid, half] = [(p.u0 + p.u1) / 2, (p.u1 - p.u0) / 2];
+    const { meta, alpha } = paneMeta({ half, high: p.y1 - p.y0, shape: "rect", room: "bar", lit: true, seed: 3 + k, bars: 1, transom: true, left: half + 1.2, right: half + 1.2, under: p.y0 });
+    const high = p.y1 - p.y0;
+    fr.face([[p.u0, p.y0, PANE_OUT], [p.u1, p.y0, PANE_OUT], [p.u1, p.y1, PANE_OUT], [p.u0, p.y1, PANE_OUT]], [0, 0, 1], [r, g, b, alpha], { uv: [[p.u0 - mid, 0], [p.u1 - mid, 0], [p.u1 - mid, high], [p.u0 - mid, high]], meta });
+    fr.keep("pane", p.u0, p.u1, p.y0, p.y1, 0, PANE_OUT);
+  }
 };

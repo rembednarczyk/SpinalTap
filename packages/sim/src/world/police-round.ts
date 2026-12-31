@@ -4,7 +4,6 @@ import { inBuilding } from "../content/lublin/places";
 import { BODY_ROOM, BRAKE, LOOK_ON, type Obstacle, PASS_LOOK, PASS_SPEED, SIDE_ROOM, STOP_GAP, extentOn, gapAhead, meets, offWay, poseOn, progressOn, standing } from "./police-driver";
 import type { LanePath } from "./police-lanes";
 import { ROUND_MAX, oneWayBeside } from "./police-one-way";
-import type { overIsClear } from "./police-solids";
 import { attitude } from "./vehicle/frame";
 import { type CarState, forwardSpeed } from "./vehicle/state";
 
@@ -22,8 +21,6 @@ const ASIDE_RATE = 1.2;
 const BACK_RATE = 0.6;
 /** Room it leaves a body going round it (m): a car driven by its controls cuts in a little. */
 const PASS_ROOM = 0.9;
-/** And no less than this where the map leaves it no more (G-2234): `gapAhead` keeps `SIDE_ROOM` beside it, and stopped it there with less. */
-const PASS_LEAST = 0.6;
 /** Held up: standing still within this much of the gap it stops short of (m). */
 const HELD_SLACK = 2;
 
@@ -149,20 +146,13 @@ const backInLane = (car: CarState, path: LanePath, along: number, by: Passed, c:
 const STRAIGHTEN = 0.7;
 const LAST_RATE = 0.1;
 
-/** Driving off as it comes back it runs up to this much further out than its way there (m): in Słowikowskiego's bend, into the post by its left kerb (19 kJ). */
-const WIDE = 1;
-
-/** Does it go by what the map has there (`mapClear`), kept `c` m aside of its way for `ahead` m? Read by steps of `ASIDE_STEP`. */
-const mapLeaves = (mapClear: typeof overIsClear, path: LanePath, along: number, ahead: number, c: number): boolean => mapClear(path, along, ahead, Math.round(c / ASIDE_STEP) * ASIDE_STEP);
-
 /**
  * May it drive off yet as it comes back into its lane from `aside`: no sharp bend ahead, its outer side on the carriageway, for
- * `BACK_ROOM` and what it takes to brake, nor on a call (`mapClear`) something the map has as near to its way there as it runs `WIDE`?
+ * `BACK_ROOM` and what it takes to brake?
  */
-const clearToDriveOff = (car: CarState, path: LanePath, along: number, aside: number, mapClear: typeof overIsClear | null): boolean => {
+const clearToDriveOff = (car: CarState, path: LanePath, along: number, aside: number): boolean => {
   const v = forwardSpeed(car);
   const room = BACK_ROOM + (v * v) / (2 * BRAKE);
-  if (mapClear && !mapLeaves(mapClear, path, along, BACK_ROOM, aside + Math.sign(aside) * WIDE)) return false;
   return !bends(path, along, room) && edgeOnRoad(path, along, room, () => aside + Math.sign(aside) * bodySpec(car.model).half.x);
 };
 
@@ -284,35 +274,13 @@ export const gapRound = (st: GoingRound, car: CarState, path: LanePath, along: n
 };
 
 /**
- * How far aside it goes round the body `by`: on the side away from it as it stands now (once aside, it keeps that side), as far as it takes. On a call only
- * where its car goes by what the map has standing there (`mapClear`, null on the hunt), else on the other side, else nearer to them; with no such place it
- * stays where it is (G-2234: it drove into the lamp by Szkolna's corner).
- */
-const roundBody = (car: CarState, path: LanePath, along: number, aside: number, by: Passed, mapClear: typeof overIsClear | null): number => {
-  const half = bodySpec(car.model).half;
-  const side = by.lat - aside >= 0 ? -1 : 1;
-  const at = (to: number, room: number): number => by.lat + to * (half.x + by.w + room);
-  const most = (c: number): number => Math.max(-MAX_ASIDE, Math.min(MAX_ASIDE, c));
-  if (!mapClear) return most(at(side, PASS_ROOM));
-  // Till its tail is past them; on its way back into its lane it slows down for what is there (`besideSpeed`).
-  const clear = (c: number): boolean => mapLeaves(mapClear, path, along, by.fwd + by.l + half.z, c);
-  for (const room of [PASS_ROOM, PASS_LEAST]) {
-    const near = most(at(side, room));
-    if (clear(near)) return near;
-    const far = at(-side, room);
-    if (aside === 0 && Math.abs(far) <= MAX_ASIDE && clear(far)) return far;
-  }
-  return aside;
-};
-
-/**
  * One step of going round a body or a car parked on its way (the traffic's `PASS_AFTER`): held up by one `PASS_AFTER` s
  * (standing short of it, with nothing else nearer on its way), its way steps aside as far as it takes to leave
  * `PASS_ROOM`, away from a body, round a car as `roundCar` says, and stays there till past it; then back onto the way.
  * The most it may drive meanwhile (m/s): `PASS_SPEED` going by, coming back from round a car, and coming back where it may
- * not drive off yet; else Infinity. `mapClear`: `roundBody`'s.
+ * not drive off yet; else Infinity.
  */
-export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], dt: number, mapClear: typeof overIsClear | null = null): number => {
+export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], dt: number): number => {
   const gap = gapAhead(car, path, along, obstacles, st.aside);
   const held = Math.abs(forwardSpeed(car)) < 0.5 && gap < STOP_GAP + HELD_SLACK && gap < gapAhead(car, path, along, obstacles.filter((o) => !o.pass), st.aside);
   const by = passedBy(car, path, along, st.aside, obstacles);
@@ -323,10 +291,12 @@ export const goRound = (st: GoingRound, car: CarState, path: LanePath, along: nu
   let target = 0;
   const passing = st.blocked > PASS_AFTER && passable;
   if (passing) {
-    if (by.o.yaw !== undefined) target = roundCar(car, path, along, st.aside, by, bodySpec(car.model).half.x + by.w + PASS_ROOM, obstacles);
-    else target = roundBody(car, path, along, st.aside, by, mapClear);
+    const clear = bodySpec(car.model).half.x + by.w + PASS_ROOM;
+    // A body: round it on the side away from it as it stands now (once aside, it keeps that side), as far as it takes.
+    if (by.o.yaw !== undefined) target = roundCar(car, path, along, st.aside, by, clear, obstacles);
+    else target = Math.max(-MAX_ASIDE, Math.min(MAX_ASIDE, by.lat - st.aside >= 0 ? by.lat - clear : by.lat + clear));
   }
-  const tight = !passing && st.aside !== 0 && !clearToDriveOff(car, path, along, st.aside, mapClear);
+  const tight = !passing && st.aside !== 0 && !clearToDriveOff(car, path, along, st.aside);
   const past = !passing && backFromCar(st, car, path, along, obstacles);
   const back = tight ? BACK_RATE * Math.min(1, LAST_RATE + Math.abs(st.aside) / STRAIGHTEN) : BACK_RATE;
   const rate = (target !== 0 ? ASIDE_RATE : back) * dt;

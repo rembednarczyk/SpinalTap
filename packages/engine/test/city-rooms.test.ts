@@ -36,7 +36,7 @@ const at = (q: readonly [number, number], meta: readonly number[], dist = 6, sid
   const glass = glsl.call("facadeGlass", [[...q], [...meta], N, v, dist, night, 0]);
   const g = glass.value as number[];
   const todayGlow = glass.out["glow"] as number;
-  const room = glsl.call("facadeRoom", [g, WALL, [...q], [...meta], N, v, [1, 0, 0], dist, night, todayGlow], { fogColor });
+  const room = glsl.call("facadeRoom", [g, WALL, [...q], [...meta], N, v, [1, 0, 0], dist, night, todayGlow], { fogColor, vWorldPos: [0, 0, 0] });
   return { today: g.slice(0, 3), todayGlow, mask: g[3] as number, now: room.value as number[], glow: room.out["glow"] as number };
 };
 const luma = (c: readonly number[]): number => 0.299 * c[0]! + 0.587 * c[1]! + 0.114 * c[2]!;
@@ -288,7 +288,7 @@ describe("rooms behind the windows (ADR-0143)", () => {
     expect(moved / all).toBeGreaterThan(0.4);
   });
 
-  it("turn a dark window from a black hole into a pane with the sky in it, still a dark one at night", () => {
+  it("turn a dark window from a black hole into a grey pane with a little of the sky in it, still a dark one at night", () => {
     const dark: number[][] = [];
     const today: number[][] = [];
     for (const seed of [0.1, 0.3, 0.6]) {
@@ -303,13 +303,13 @@ describe("rooms behind the windows (ADR-0143)", () => {
       return Math.sqrt(list.reduce((s, c) => s + (luma(c) - m) ** 2, 0) / list.length);
     };
     expect(spread(dark)).toBeGreaterThan(1.5 * spread(today));
-    // No lighter than the black it was: the night keeps its shadow.
-    expect(luma(mean(dark))).toBeLessThan(1.05 * luma(mean(today)));
-    expect(luma(mean(dark))).toBeGreaterThan(0.4 * luma(mean(today)));
+    // Grey glass in steel (the model street, 31.12): over the black it was, and far under a lit home.
+    expect(luma(mean(dark))).toBeGreaterThan(0.13);
+    expect(luma(mean(dark))).toBeLessThan(0.21);
     // The sky over the street is in it: another evening's haze shows in the pane.
     const upper = Array.from({ length: 60 }, (_, i) => [0.1 + i * 0.21, 5.6] as const);
     const under = (fog: V3) => mean(upper.map((q) => at(q, wallMeta(3.2, 3, 1, 0.1), 9, 0.2, 0.4, 1, fog)).filter((l) => l.mask > 0.5 && l.todayGlow === 0).map((l) => l.now));
-    expect(luma(under([0.2, 0.17, 0.3])) / luma(under(FOG))).toBeGreaterThan(1.2);
+    expect(luma(under([0.2, 0.17, 0.3])) / luma(under(FOG))).toBeGreaterThan(1.04);
     // By day it is a grey one, a good deal darker than the haze in the street and no hole.
     const haze: V3 = [0.4, 0.44, 0.5];
     const byDay = luma(mean(upper.map((q) => at(q, wallMeta(3.2, 3, 1, 0.1), 9, 0.2, 0.4, 0, haze)).filter((l) => l.mask > 0.5 && l.glow === 0 && l.todayGlow === 0).map((l) => l.now)));

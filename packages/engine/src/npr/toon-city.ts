@@ -3,7 +3,7 @@ import { DUSK_HOMES, MONUMENT_MARK } from "./dusk-look";
 import { layerGlsl } from "./detail-layers";
 import { NEON_DRAWN_GLSL } from "./neon-air";
 import { SHOP_LIGHT, shopLine } from "./shop-fronts";
-import { HOME_LIGHT } from "./toon-rooms";
+import { FAR_PANES, HOME_LIGHT, ROOMS } from "./toon-rooms";
 import { TOWN_WALL } from "./town-mark";
 import { WALL_PAINT } from "./wall-paint";
 import { WORN_MARK, WORN_TOP } from "./worn-mark";
@@ -191,8 +191,15 @@ ${shopLine("    float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;", 
   float mx = abs(u - 0.5) * bay;
   float mullion = (1.0 - step(0.03, mx)) * step(style, 3.5);
   float transom = (1.0 - step(0.03 / storey, abs(fy - 0.66))) * step(style, 1.5);
+#ifdef ${ROOMS}
+  float passage = row < 0.5 && style < 1.5 ? step(abs(c - 1.0), 0.5) * step(0.35, hash(vec2(seed, 3.0))) : 0.0;
+  vec3 col = mix(church + passage > 0.5 ? dark : ${FAR_PANES.glass}, litCol, lit);
+  transom = ${FAR_PANES.bars};
+  if (passage < 0.5) col = mix(col, mix(vec3(0.03, 0.035, 0.045), ${FAR_PANES.steel}, night), max(mullion, transom) * detail);
+#else
   vec3 col = mix(dark, litCol, lit);
   col = mix(col, vec3(0.03, 0.035, 0.045), max(mullion, transom) * detail);
+#endif
   // Far away: the average glow of the grid instead of single windows.
   vec3 avg = mix(dark, vec3(1.0, 0.72, 0.42), share * 0.8);
   float mask = mix(0.3, rect, detail);

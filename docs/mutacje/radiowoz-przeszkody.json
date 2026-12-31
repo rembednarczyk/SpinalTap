@@ -360,15 +360,15 @@
     {
       "nazwa": "droga hamowania przed zakrętem x0,5",
       "plik": "packages/sim/src/world/police-round.ts",
-      "tekst": "(v * v) / (2 * BRAKE);\n  if (mapClear &&",
-      "zamiana": "(v * v) / (4 * BRAKE);\n  if (mapClear &&",
+      "tekst": "(v * v) / (2 * BRAKE);\n  return !bends",
+      "zamiana": "(v * v) / (4 * BRAKE);\n  return !bends",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "droga hamowania przed zakrętem x3",
       "plik": "packages/sim/src/world/police-round.ts",
-      "tekst": "(v * v) / (2 * BRAKE);\n  if (mapClear &&",
-      "zamiana": "(3 * v * v) / (2 * BRAKE);\n  if (mapClear &&",
+      "tekst": "(v * v) / (2 * BRAKE);\n  return !bends",
+      "zamiana": "(3 * v * v) / (2 * BRAKE);\n  return !bends",
       "oczekiwanie": "pada"
     },
     {
