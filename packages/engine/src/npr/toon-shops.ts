@@ -29,9 +29,9 @@ float shopKind(float bin) {
   return mod(mod(bin * ${f(L.roll[0])} + ${f(L.roll[1])}, ${f(L.roll[2])}), ${f(SHOP_KINDS.length)});
 }
 
-/** 1 in a pink light, 0 in every other. */
+/** 1 in the deep pink of the neons' night, 0 in every other light. */
 float rosy(vec3 light) {
-  return step(1.9 * light.g, light.r);
+  return step(2.8 * light.g, light.r);
 }
 
 /** What is printed on a poster or a screen, 1 on the motif; p from its middle, some 0.74 m across and 0.84 m high. */

@@ -30,7 +30,7 @@ export const doorGlass = (fr: Front, doors: readonly FrontDoor[], lite: boolean)
       const color = doorPaneColor(zero, -out, Math.floor(d.u / (bay * shopWide(seed))));
       const uv = ([[a, y0], [b, y0], [b, y1], [a, y1]] as const).map(([u, y]) => [u + NO_ARM, y] as const);
       fr.face([[a, y0, out], [b, y0, out], [b, y1, out], [a, y1, out]], [0, 0, 1], [...color], { uv: uv as never, meta: fr.wallMeta });
-      fr.keep("pane", a, b, y0, y1, 0, out);
+      fr.keep("door-glass", a, b, y0, y1, 0, out);
     };
     const inner = d.width / 2 - DOOR_FRAME.side;
     const leaf = Math.min(d.height - DOOR_FRAME.lintel, LEAF_TOP);

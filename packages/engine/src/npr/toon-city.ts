@@ -169,16 +169,10 @@ ${shopLine("    float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;", 
   float c = floor(q.x / bay);
   float u = fract(q.x / bay);
   float rect = facadeWindow(style, u, fy);
-#ifdef ${ROOMS}
-  float passage = 0.0;
-#endif
   // Gate of a tenement: one bay of the ground floor is a dark passage into the courtyard.
   if (row < 0.5 && church < 0.5 && style < 1.5) {
     float gate = step(abs(c - 1.0), 0.5) * step(0.35, hash(vec2(seed, 3.0)));
     rect = max(rect * (1.0 - gate), gate * step(0.16, u) * step(u, 0.84) * step(q.y, ground * 0.8) * step(0.0, q.y));
-#ifdef ${ROOMS}
-    passage = gate;
-#endif
   }
   float share = (0.34 + 0.28 * fract(seed * 7.7)) * night;
 #ifdef DUSK
@@ -198,6 +192,7 @@ ${shopLine("    float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;", 
   float mullion = (1.0 - step(0.03, mx)) * step(style, 3.5);
   float transom = (1.0 - step(0.03 / storey, abs(fy - 0.66))) * step(style, 1.5);
 #ifdef ${ROOMS}
+  float passage = row < 0.5 && style < 1.5 ? step(abs(c - 1.0), 0.5) * step(0.35, hash(vec2(seed, 3.0))) : 0.0;
   vec3 col = mix(church + passage > 0.5 ? dark : ${FAR_PANES.glass}, litCol, lit);
   transom = ${FAR_PANES.bars};
   if (passage < 0.5) col = mix(col, mix(vec3(0.03, 0.035, 0.045), ${FAR_PANES.steel}, night), max(mullion, transom) * detail);

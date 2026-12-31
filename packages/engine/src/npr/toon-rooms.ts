@@ -223,7 +223,7 @@ bool shopParted() {
 vec2 shopOpening(float x, float wide) {
   float glassy = 0.9 * wide;
   if (!shopParted()) return vec2(0.05, 0.95) * wide;
-  float count = max(ceil((glassy + ${f(P.pier)}) / ${f(P.most + P.pier)} - 0.001), 1.0);
+  float count = max(-floor(0.001 - (glassy + ${f(P.pier)}) / ${f(P.most + P.pier)}), 1.0);
   float pitch = (glassy + ${f(P.pier)}) / count;
   float from = 0.05 * wide + clamp(floor((x - 0.05 * wide + ${f(P.pier / 2)}) / pitch), 0.0, count - 1.0) * pitch;
   return vec2(from, from + pitch - ${f(P.pier)});
@@ -335,7 +335,7 @@ ${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night")}
         float field = hash(vec2(step(mid, in2.x) + 2.0 * (step(low, in2.y) + step(bar, in2.y)), id));
         float across = in2.x - mid + 0.55 * (in2.y - 0.5 * (pane.y + pane.w)) - (hash(vec2(id, 31.0)) - 0.5) * 0.6 * (pane.z - pane.x);
         vec3 grey = ${vec3(L.unlit.glass)} * (1.0 + ${f(L.unlit.uneven)} * (2.0 * field - 1.0) + ${f(L.unlit.glint[0])} * span(across, -${f(L.unlit.glint[1])}, ${f(L.unlit.glint[1])}, px));
-        seen = mix(seen, max(seen, grey * (1.0 - 0.3 * cut(pane.w - 0.16, in2.y, px))), night * (1.0 - lit));
+        seen = mix(seen, (0.9 * grey + 0.25 * mirror) * (1.0 - 0.3 * cut(pane.w - 0.16, in2.y, px)), night * (1.0 - lit));
       }
       vec3 bars = front ? vec3(0.03, 0.035, 0.045) : ${vec3(L.steel.color)} * mix(1.0, ${f(L.steel.lit)}, lit);
       seen = mix(seen, mix(bars, wall * 0.32, 0.6 * day), frame);
