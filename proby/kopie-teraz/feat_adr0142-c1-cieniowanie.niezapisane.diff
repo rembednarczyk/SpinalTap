@@ -1,0 +1,75 @@
+diff --git a/packages/engine/src/npr/cloth-dent.ts b/packages/engine/src/npr/cloth-dent.ts
+index 484b9468c..c598b3b39 100644
+--- a/packages/engine/src/npr/cloth-dent.ts
++++ b/packages/engine/src/npr/cloth-dent.ts
+@@ -135,7 +135,7 @@ export const dentedFragment = (source: string): string => {
+ };
+ 
+ const dent = (source: string): string => {
+-  if (!source.includes(RIM) || !source.includes(NIGHT_RIM)) throw new Error("the toon shader's edge light is not the one the dent is written for");
++  if (![RIM, NIGHT_RIM, SHEET_RIM].every((rim) => source.includes(rim))) throw new Error("the toon shader's edge light is not the one the dent is written for");
+   return source
+     .replace("precision highp float;", `precision highp float;${VARYING}`)
+     .replace(RIM, `* rimStrength * dentEdge() *`)
+diff --git a/packages/engine/src/npr/toon-shader-light.ts b/packages/engine/src/npr/toon-shader-light.ts
+index f58fd9768..d6fa0dedf 100644
+--- a/packages/engine/src/npr/toon-shader-light.ts
++++ b/packages/engine/src/npr/toon-shader-light.ts
+@@ -91,12 +91,13 @@ export const LIGHT_KEY_GLSL = /* glsl */ `  if (fill > 0.0) {
+ `;
+ 
+ /** The street's lamps: each a band of `lit`, and its highlight on what is glossy in `spec`. */
+-export const LIGHT_LAMPS_GLSL = /* glsl */ `#if defined(SHEET) && !defined(INSTANCES)
++export const LIGHT_LAMPS_GLSL = /* glsl */ `  vec3 lampSeen = vWorldPos;
++#ifdef SHEET
++#ifndef INSTANCES
+   // A lamp lights a figure as a whole, from where it stands: measured at each point, one by the head laid a soft glow across the hair and the face.
+-  vec3 lampSeen = vec3(world[3].x, vWorldPos.y, world[3].z);
+-  lampSeen = mix(vWorldPos, lampSeen, step(length(lampSeen - vWorldPos), ${f(S.lamp.body)}));
+-#else
+-#define lampSeen vWorldPos
++  vec3 figureAt = vec3(world[3].x, vWorldPos.y, world[3].z);
++  lampSeen = mix(vWorldPos, figureAt, step(length(figureAt - vWorldPos), ${f(S.lamp.body)}));
++#endif
+ #endif
+   for (int i = 0; i < ${MAX_POINT_LIGHTS}; i++) {
+     if (float(i) >= pointCount) break;
+diff --git a/packages/engine/src/npr/toon-shader.ts b/packages/engine/src/npr/toon-shader.ts
+index de21dd9ac..8174a36d3 100644
+--- a/packages/engine/src/npr/toon-shader.ts
++++ b/packages/engine/src/npr/toon-shader.ts
+@@ -155,12 +155,10 @@ void main(void) {
+   vec3 albedo = baseColor;
+ #ifdef TEXTURE
+   vec4 texel = texture2D(baseSampler, vUV);
+-#ifdef SHEET
+   // Read as the file has it, for what is told from it below (a garment's brightness, bare skin).
+   vec3 raw = texel.rgb;
++#ifdef SHEET
+   texel.rgb = sheetPainted(raw);
+-#else
+-#define raw texel.rgb
+ #endif
+ #ifdef LINING
+   // A one-piece's cut-out panels, lined: opaque cloth where the file shows bare skin.
+diff --git a/packages/engine/test/cloth-dent.test.ts b/packages/engine/test/cloth-dent.test.ts
+index 67898e1e1..339ef47e5 100644
+--- a/packages/engine/test/cloth-dent.test.ts
++++ b/packages/engine/test/cloth-dent.test.ts
+@@ -108,11 +108,13 @@ describe("the light on the edges of a dent", () => {
+     expect(ShaderStore.IncludesShadersStore["bonesVertex"]).toContain("vDent.x = max(vDent.x, kickedLegs(positionUpdated.y));");
+   });
+ 
+-  it("is taken from both the day's and the night's edge light, once each", () => {
++  it("is taken from both the day's and the night's edge light, once each in both shadings", () => {
+     const text = dentedFragment(TOON_FRAGMENT);
+-    expect(text.split("dentEdge()").length - 1).toBe(3);
++    // Its own body, then the day's and the night's rim of today's shading and of the sheet's (ADR-0142).
++    expect(text.split("dentEdge()").length - 1).toBe(5);
++    expect(() => dentedFragment(TOON_FRAGMENT.replace("* sheetEdge *", "* edge *"))).toThrow(/edge light/);
+     expect(() => dentedFragment(TOON_FRAGMENT.replace("* rimStrength *", "* rim *"))).toThrow(/edge light/);
+-    expect(() => dentedFragment(TOON_FRAGMENT.replace("duskRim(color", "duskRims(color"))).toThrow(/edge light/);
++    expect(() => dentedFragment(TOON_FRAGMENT.replaceAll("duskRim(color", "duskRims(color"))).toThrow(/edge light/);
+   });
+ });
+ 

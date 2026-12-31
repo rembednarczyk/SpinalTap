@@ -1,0 +1,16 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import { Simulation, ground } from "../src";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { lanePose } from "../src/world/traffic";
+import { tenOClock } from "./police-crew-scene";
+import { teleportPlayer } from "./helpers";
+import { straightWalk, walkLength } from "../src/systems/ai/steering";
+it("f", () => {
+  for (const [r, x, z] of [[118, -302.8, -226], [82, 874.96, 631.9], [27, -177, 226.4], [9, 162.6, -210.1], [30, 225.3, 160]] as const) {
+    const lane = TRAFFIC_ROUTES[r]!; const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 1 }, undefined, "off", "off"); const a = ground(x, z, 0.05); teleportPlayer(sim, a, 0); for (let i = 0; i < 120; i++) sim.step();
+    const out: unknown[] = [];
+    for (let s = 0; s < lane.length; s += 3) for (const side of [6, -6]) { const p = lanePose(lane, s, side); const b = ground(p.x, p.z); const d = Math.hypot(b.x - x, b.z - z); if (d > 70 || d < 20) continue; out.push([s, side, +d.toFixed(1), straightWalk(sim.world, a, b) ? "P" : "o", +walkLength(sim.world, a, b).toFixed(1), +walkLength(sim.world, b, a).toFixed(1), +(b.y - a.y).toFixed(1)]); }
+    appendFileSync("/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/find.txt", r + " " + lane.length.toFixed(0) + " " + out.map((o) => JSON.stringify(o)).join(" ") + "\n");
+  }
+}, 100000);
