@@ -76,7 +76,11 @@ const game = async (models: object) => {
       renderer.frame(dt);
     };
     aim();
-    for (let i = 1; i < take.before * 30; i++) step(-take.before + i / 30, 1 / 30);
+    // The camera goes along: left behind, it had one who runs up out of the reach of every bone, and they came back in the picture.
+    for (let i = 1; i < take.before * 30; i++) {
+      step(-take.before + i / 30, 1 / 30);
+      aim();
+    }
     take.start?.(rig);
     const dt = 1 / 30 / shot.slow;
     for (let t = dt; t < shot.from; t += dt) step(t, dt);
