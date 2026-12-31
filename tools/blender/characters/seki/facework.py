@@ -5,7 +5,8 @@ from PIL import Image
 import over
 import raster
 from sheets import line, rgb
-from model import pieces
+from bob import inside
+from model import pieces, unit
 from shape import soft
 
 EYE = np.array([.0395, 1.4505])
@@ -108,6 +109,51 @@ def heard(face):
             face.p[on, 1], face.p[on, 2] = low + (q[:, 1] - low) * EAR[0], front + (q[:, 2] - front) * EAR[1]
 
 
+# The ear's drawing in shares of its own depth and height from the lobe: the fold of its rim, and the edge of the hollow inside.
+FOLD = (.20, .60), (.16, .78), (.30, .88), (.52, .875), (.70, .77), (.79, .62), (.78, .48), (.69, .36), (.54, .275), (.40, .26)
+HOLLOW = (.28, .74), (.46, .735), (.58, .64), (.60, .50), (.52, .39), (.38, .33), (.20, .33)
+EAR_SHADE, HOLLOW_SHADE, FOLD_INK = (.87, .78, .75), (.68, .55, .52), '#8d5246'
+
+
+def ears(face):
+    """[(its points, its triangles)] of the two ears, loose pieces of the face."""
+    kind = pieces(face)
+    parts = [(np.unique(face.t[kind == k]), kind == k) for k in np.unique(kind)]
+    return [(on, t) for on, t in parts if np.abs(face.p[on, 0]).min() > .06]
+
+
+def drawn_ears(face, c):
+    """The rim's fold and the shade of the hollow on the ears' outer side."""
+    for on, own in ears(face):
+        q = face.p[on]
+        (_, low, front), (_, high, back) = q.min(0), q.max(0)
+        side = np.sign(q[:, 0].mean())
+        t = face.p[face.t]
+        out_ = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])[:, 0] * side
+        near = c.p[:, 0] * side > .06
+        on_ear = near & own[c.triangle] & (out_[c.triangle] > 0)
+        z, y = (c.p[:, 2] - front) / (back - front), (c.p[:, 1] - low) / (high - low)
+        lining = own[c.triangle] & (part_uv(face, c)[:, 0] > INSIDE_AT[0]) & (part_uv(face, c)[:, 1] < INSIDE_AT[1])
+        c.lay(lining, np.median(c.colour[own[c.triangle] & ~lining], 0))  # a corner of the picture is the mouth's and the ear's too
+        skin = c.colour
+        for ring, shade in ((FOLD, EAR_SHADE), (HOLLOW, HOLLOW_SHADE)):
+            ring = np.array((*ring, (-.1, ring[-1][1] - .05), (-.1, ring[0][1] + .05)))
+            within = on_ear & inside(ring, np.stack([z, y], 1))
+            c.lay(within, skin[within] * shade)
+        mm = lambda points: [(a * (back - front) * 1000, b * (high - low) * 1000) for a, b in points]
+        z, y = z * (back - front) * 1000, y * (high - low) * 1000
+        c.lay(on_ear & line(z, y, mm(FOLD), 1.7), rgb(FOLD_INK))
+        c.lay(on_ear & line(z, y, mm(HOLLOW[1:-1]), .9), rgb(FOLD_INK), .7)
+
+
+def rounded_ears(face):
+    """The light takes an ear as one plain bump: by its own folds the sun cut it into a white slit and a dot."""
+    for on, _ in ears(face):
+        q = face.p[on]
+        middle = q.mean(0) - [np.sign(q[:, 0].mean()) * .030, 0, .004]
+        face.n[on] = unit((q - middle) / np.array([.030, .045, .034]) ** 2)
+
+
 LID = ((.0262, 1.4425), (.0300, 1.4410), (.0360, 1.4403), (.0430, 1.4403), (.0490, 1.4411), (.0535, 1.4430), (.0570, 1.4462), (.0592, 1.4500), (.0600, 1.4545))
 LASHES = (((.0560, 1.4552), (.0610, 1.4556), .0026), ((.0605, 1.4555), (.0640, 1.4566), .0016), ((.0635, 1.4566), (.0662, 1.4578), .0008),
           ((.0585, 1.4562), (.0634, 1.4602), .0006), ((.0555, 1.4570), (.0594, 1.4612), .0006))
@@ -143,6 +189,7 @@ def painted(figure):
     sealed(face)
     face.n[behind_lips(face, face.p)] = INWARD  # the light from behind drew a white line on what turned away
     heard(face)
+    rounded_ears(face)
     still_brows(face)
     downcast(face)
     c = over.Canvas(lash)
@@ -201,6 +248,7 @@ def painted(figure):
             # The hair's shade on the temple and the ear, seen from behind between the lock and the mane.
             deep = soft(c.p[:, 2], -.030, -.004) * soft(x, .045, .058)
             c.lay(deep > 0, c.colour[deep > 0] * (1 - (1 - np.array(TEMPLE)) * deep[deep > 0, None]))
+            drawn_ears(face, c)
             c.lay(front & line(x, y, ((.0468, 1.4062), (.0452, 1.3950), (.0432, 1.3830)), .0008), rgb('#7d5c52'))  # the thin seam down to the jaw
         else:
             bare = (c.p[:, 1] > 1.24) & (np.abs(c.p[:, 0]) < .2)

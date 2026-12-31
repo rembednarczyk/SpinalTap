@@ -11,6 +11,7 @@ import bob
 import facework
 import kneepads
 import legs
+import over
 import sheets
 from bob import MID, noise, smooth
 from sheets import flat, lay
@@ -92,16 +93,26 @@ def line(im, across, y, at, low, high, wide, colour):
 
 # The hair's chains: the angle from the face, the heights of their joints, (stiffness, drag) of the hinge and of the joint under it, radius of what they hit things with.
 # Behind, the last ten centimetres are one mass that swings from a hinge in the middle of the head; by the ears and before them it gives less.
-CHAINS = {54: ((1.425, 1.390, 1.345), (1.05, .26), (2.0, .36), .016), 92: ((1.408, 1.385, 1.350), (.78, .24), (1.6, .32), .010), 122: ((1.442, 1.405, 1.362), (.48, .19), (1.0, .22), .012),
-          152: ((1.478, 1.405, 1.384), (.33, .32), (.50, .32), .012), 180: ((1.478, 1.405, 1.384), (.33, .32), (.50, .32), .012)}
+CHAINS = {54: ((1.425, 1.390, 1.345), (1.05, .26), (2.0, .36), .016), 92: ((1.408, 1.385, 1.350), (.78, .24), (1.6, .32), .010), 122: ((1.466, 1.405, 1.376), (1.05, .45), (4.2, .45), .012),
+          152: ((1.478, 1.405, 1.384), (1.15, .45), (4.4, .45), .012), 180: ((1.478, 1.405, 1.384), (.72, .45), (2.8, .45), .012)}
 HANGS = .006  # how deep under the shell the joints lie
 # Behind they lie deep in the head, before the nape: a mass that turns about such a hinge goes up as it goes back, and bares the neck. How far from the middle.
-DEEP_IN = {152: (.017, .065, .079), 180: (.017, .065, .079)}
-# At a run each joint behind comes to lie on a ball that rides with the head: (how far back, how far up) it may get from rest, the hinge turned 30 degrees and the joint under it 37.
-STOPS, BALL = {152: ((.0301, .0338), (.0399, .0464)), 180: ((.0301, .0338), (.0399, .0464))}, .300
-# And how far in to the nape and down, when she stops: 5 and 13 degrees. There two more balls stand beside the one, each so far off the middle: round one alone the mass slid off to the ear.
-NEAREST, GROOVE = ((-.0065, -.0039), (-.0116, -.0065)), .130
-GIVES = {152: ((.072, .058), (.054, .023)), 180: ((.072, .058), (.054, .023))}  # and over how much above each hinge and under it the hair gives way to it
+DEEP_IN = {122: (.020, .062, .074), 152: (.017, .065, .079), 180: (.017, .065, .079)}
+# How far each of them may turn from rest, the hinge and the joint under it (degrees): back at a run, the middle further than its sides, so that the lower edge is an arc; and in to the nape when she stops.
+BACK, IN = {122: (27, 32), 152: (22, 27), 180: (28, 33)}, (5, 13)
+# There each comes to lie on a ball that rides with the head; before the nape two more stand beside the one, each so far off the middle: round one alone the mass slid off to the ear.
+BALL, GROOVE = .300, .130
+GIVES = dict.fromkeys(BACK, ((.072, .058), (.054, .023)))  # and over how much above each hinge and under it the hair gives way to it
+
+
+def stops(at, turns):
+    """Where the two lower joints of a chain come to lie when its arms have turned back by `turns` degrees: how far from rest (up, back)."""
+    out_, gone = [], np.zeros(2)
+    for k, turn in enumerate(np.radians(turns)):
+        up, back = at[k + 1][1] - at[k][1], at[k + 1][2] - at[k][2]
+        gone = gone + [up * np.cos(turn) + back * np.sin(turn) - up, back * np.cos(turn) - up * np.sin(turn) - back]
+        out_.append(gone)
+    return out_
 
 
 def chained(figure):
@@ -125,10 +136,10 @@ def chained(figure):
             figure.at[i] = p
         for k, (i, (stiff, drag)) in enumerate(zip(chain, springs_)):  # the later group takes over from the joint it names
             balls = list(old[0]['colliderGroups'])
-            if abs(angle) in STOPS:
+            if abs(angle) in BACK:
                 where, balls = [], []  # these alone: they hang by the ball of the neck, and it threw them out sideways
-                for stops, much in ((STOPS[abs(angle)], 1), (NEAREST, -1)):
-                    spot = lambda c: at[c] + (np.array([0, *stops[c - 1][::-1]]) if c else 0)
+                for gone, much in ((stops(at, BACK[abs(angle)]), 1), (stops(at, np.negative(IN)), -1)):
+                    spot = lambda c: at[c] + (np.array([0, *gone[c - 1]]) if c else 0)
                     arm = spot(k + 1) - spot(k)  # the ball stands in the way it swings, square to its arm
                     for aside in (0,) if much > 0 else (-GROOVE, GROOVE, 0):
                         off = unit(np.array([0, arm[2], -arm[1]])) * much * np.sqrt((BALL + radius) ** 2 - aside ** 2) + [aside, 0, 0]
@@ -146,8 +157,10 @@ def weights(turn, level, chains, joints, head):
     order = sorted(chains, key=lambda c: c[0] % 360)
     at = np.array([c[0] % 360 for c in order])
     k = np.searchsorted(at, turn % 360) % len(at)
-    before = (k - 1) % len(at)
+    before, side = (k - 1) % len(at), np.abs((turn + 180) % 360 - 180)
     share = smooth(((turn - at[before]) % 360) / np.maximum((at[k] - at[before]) % 360, 1e-6), .10, .90)  # each chain carries a strand of its own
+    ear = smooth(side, 105, 93)  # the whole corner under the ear goes with the mass behind, as one piece
+    share = np.where((side > 92) & (side < 122), np.where(turn > 0, 1 - ear, ear), share)
     for which, much in ((before, 1 - share), (k, share)):
         for c, (angle, bones, heights) in enumerate(order):
             on = which == c
@@ -158,7 +171,8 @@ def weights(turn, level, chains, joints, head):
                 full[:, bone] += left * down
                 left = left * (1 - down)
             full[:, head] += left
-    much = smooth(np.abs((turn + 180) % 360 - 180), 28, 40)
+    much = smooth(side, 28, 40)
+    much = much * (1 - smooth(level, 1.385, 1.432) * smooth(side, 80, 92) * (1 - smooth(side, 106, 126)))  # round the ear it stays, or a hole would open behind the ear at a run
     full *= much[:, None]
     full[:, head] += 1 - much
     return legs.four(full)
@@ -244,6 +258,19 @@ def lit_nape(figure):
             draw.polygon([tuple(q) for q in c * size], fill=(*map(int, neck), 255), outline=(*map(int, neck), 255), width=5)
 
 
+def hairline(figure):
+    """Under the short hair on the nape its uneven dark edge, painted on the skin over the upper ports: bared at a run the nape has a hairline and does not look shaved."""
+    c = over.Canvas(figure.part('Body_00_SKIN'))
+    turn, y = np.degrees(np.arctan2(-(c.p[:, 0] - MID[0]), -(c.p[:, 2] - MID[2]))) % 360, c.p[:, 1]
+    side = np.abs(turn - 180)
+    foot = HAIRLINE + .022 * smooth(side, 24, 58)  # it goes up behind the ears
+    c.lay((side < 66) & (y < 1.462) & (y > foot - .0085 * wave(turn / 6.1, 71) - .0030 * wave(turn / 1.9, 73)), sheets.rgb(DEEP))
+    c.done()
+
+
+HAIRLINE = 1.4115
+
+
 def under(figure):
     """Short dark hair close on the nape: what the swinging mass bares first, so that neither the shell's inside nor the bare head is seen under it."""
     turn, level = np.linspace(119, 241, 19), np.array([1.4760, 1.4570, 1.4420, 1.4310, 1.4240])
@@ -264,7 +291,7 @@ def grown(figure, held=()):
     tucked(figure)
     shell = bob.Shell(None, .78)
     shell.paint = painted(shell)
-    shown, normal = [shell], [np.where(shell.out[:, None], turned(shell), shell.lit)]
+    shown, normal = [shell], [np.where(shell.out[:, None], turned(shell), dull(shell))]
     own = len(shown)
     p, n = under(figure)
     shown.append(sheets.Sheet(p, lambda a, b, s, t: lay(flat(a, DEEP), t < .5, INNER), 'włosy na karku', .12))
@@ -289,6 +316,12 @@ def grown(figure, held=()):
     old = figure.part('HAIR')
     figure.parts[old.name] = Part(points, normal, uv, j, w, t, image, old.name, old.mesh, 'OPAQUE', False)
     return figure.parts[old.name]
+
+
+def dull(shell):
+    """The normals of its inside. Behind the ears they all look back out of the head: bared at a run it is one even dark, without the light the game lays on what turns from the eye."""
+    n = unit(shell.lit * [1, 0, 1]) * .45 + [0, -.15, 1]
+    return unit(shell.lit + (unit(n) - shell.lit) * smooth(np.abs(shell.turn), 88, 112)[:, None])
 
 
 def turned(shell):

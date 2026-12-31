@@ -55,6 +55,7 @@ def main():
     cloth = jacket.copy_of(figure.part('Tops'))
     lighter.lighter(figure)
     hairdo.lit_nape(figure)
+    hairdo.hairline(figure)
     legs.calm(figure.part('Bottoms'))
     for key in ('Bottoms', 'Accessory_02'):  # the trousers with their pocket
         legs.slimmed(figure.part(key), field.axis_now)
