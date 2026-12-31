@@ -1,0 +1,259 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c7f7b47d49b7a9ebe8a99a5174b66b4b91dba7c8",
+ "baseline": {
+  "files": 4,
+  "tests": 51,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ściana: wyjście także z okna",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade-pane-cost.test.ts > the wall between the windows costs less than half of a window, up to 120 m; from 240 m on neither costs its lights: AssertionError: today: expected 67 to be less than NaN"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ],
+   "key": "70862c7679086009"
+  },
+  {
+   "name": "okno: światło nigdy",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 51,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade-pane-cost.test.ts > a window over the ground floor rolls its light only where somebody is home, and the grey glass only where nobody is: AssertionError: expected { dark: [ 2 ], lit: [ 2 ] } to deeply equal { dark: [ 2 ], lit: [ 3 ] }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ],
+   "key": "4f4bd42fdf93f2c6"
+  },
+  {
+   "name": "witryna: zmrok pytany drugi raz",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade-pane-cost.test.ts > the light of a shop's pane is one roll among the neons and one more for its shutter, whatever the roll says: AssertionError: expected 3 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ],
+   "key": "b06d4600a42d23f7"
+  },
+  {
+   "name": "światła: szarość tylko z neonami",
+   "file": "packages/engine/src/npr/shop-fronts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade-pane-cost.test.ts > the light of a shop's pane is none of the trial looks' in today's game: AssertionError: expected [ [ 0.35, 0.92, 1 ], …(2) ] to deeply equal [ [ 0.35, 0.92, 1 ], …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ],
+   "key": "302e6a831e2791d0"
+  },
+  {
+   "name": "GREY ×3",
+   "file": "packages/engine/src/npr/shop-fronts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 51,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ],
+   "key": "e840d52ad0f58905",
+   "auto": {
+    "constant": "GREY",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "shop-fronts.ts:128 warunek",
+   "file": "packages/engine/src/npr/shop-fronts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 51,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-street-windows.test.ts > the light of the model street's shops is a plain grey by day in all the windows of the Siec, L 0.22, and of no other house: AssertionError: expected 0.22312195121951223 to be less than 0.036"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ],
+   "key": "0a19119111f80872"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Tańsze okna elewacji: wyjścia ściany spoza okna, los witryny raz na piksel, światła bez look; progi z obu stron i podłączenia",
+  "mutacje": [
+   {
+    "nazwa": "ściana: wyjście także z okna",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "if (rect < 0.5 &&",
+    "zamiana": "if (rect < 1.5 &&",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ]
+   },
+   {
+    "nazwa": "okno: światło nigdy",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "if (lit > 0.0)",
+    "zamiana": "if (lit > 2.0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "witryna: zmrok pytany drugi raz",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "seed * 7.0))) * night;\", \"night\", \"its\")",
+    "zamiana": "seed * 7.0))) * night;\", \"night\")",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ]
+   },
+   {
+    "nazwa": "światła: szarość tylko z neonami",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "#if defined(WORN) || defined(NEON)\n  ${over(WARMTH)}",
+    "zamiana": "#if defined(NEON)\n  ${over(WARMTH)}",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ]
+   },
+   {
+    "nazwa": "GREY ×3",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "const GREY = -1;",
+    "zamiana": "const GREY = -3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "auto": {
+     "constant": "GREY",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "shop-fronts.ts:128 warunek",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "  const grey = night ? `\\n#if defined(WORN) || defined(NEON)\\n  if ((${greyHere}) && !(${known ?? dark(night)})) h = ${f(GREY)};\\n#endif` : \"\";",
+    "zamiana": "  const grey = false ? `\\n#if defined(WORN) || defined(NEON)\\n  if ((${greyHere}) && !(${known ?? dark(night)})) h = ${f(GREY)};\\n#endif` : \"\";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/shop-fronts.ts:128 night → false",
+     "symbol": "shopLine"
+    }
+   }
+  ]
+ }
+}

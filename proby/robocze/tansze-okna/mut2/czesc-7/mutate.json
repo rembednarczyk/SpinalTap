@@ -1,0 +1,224 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c7f7b47d49b7a9ebe8a99a5174b66b4b91dba7c8",
+ "baseline": {
+  "files": 4,
+  "tests": 51,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "witryna: wyjście także z szyby",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 20,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade-pane-cost.test.ts > the light of a shop's pane is one roll among the neons and one more for its shutter, whatever the roll says: AssertionError: full 0 0 1,0.8,0.52: expected +0 to be 2 // Object.is equality",
+     "packages/engine/test/shop-fronts.test.ts > a front's pane has the light the air before it is given, or its shutter down: AssertionError: 0.001953125 0: expected [ NaN, NaN, NaN ] to deeply equal [ NumberCloseTo 1 (5 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts"
+   ],
+   "key": "12a24a80aa3680c0"
+  },
+  {
+   "name": "brama: nie pyta żadne",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade-pane-cost.test.ts > the wall between the windows rolls nothing over the ground floor, and at most whether its gate is there on it: AssertionError: today 0 3.17 0.09: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ],
+   "key": "57fec0a36ef31de4"
+  },
+  {
+   "name": "los: różowy od niższego progu",
+   "file": "packages/engine/src/npr/shop-fronts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 40,
+    "unfinished": 31,
+    "failedFiles": [
+     "packages/engine/test/shop-fronts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/shop-fronts.test.ts > a front's pane has the light the air before it is given, or its shutter down: AssertionError: 0.001953125 4: expected [ 1, 0.3111111111111111, …(1) ] to deeply equal [ NumberCloseTo 1 (5 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ],
+   "key": "a5b43485347fa420"
+  },
+  {
+   "name": "SIEĆ: szara także nocą",
+   "file": "packages/engine/src/npr/shop-fronts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 51,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-street-windows.test.ts > the light of the model street's shops is a plain grey by day in all the windows of the Siec, L 0.22, and of no other house: AssertionError: expected 0.22312195121951223 to be less than 0.036"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ],
+   "key": "4d2423d07e8ed99e"
+  },
+  {
+   "name": "shop-fronts.ts:88 argument",
+   "file": "packages/engine/src/npr/shop-fronts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 40,
+    "unfinished": 25,
+    "failedFiles": [
+     "packages/engine/test/shop-fronts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/shop-fronts.test.ts > a front's pane has the light the air before it is given, or its shutter down: AssertionError: 0.005859375 4: expected [ 1, 0.3111111111111111, …(1) ] to deeply equal [ NumberCloseTo 1 (5 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ],
+   "key": "65bd7ac75cf89c46"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Tańsze okna elewacji: wyjścia ściany spoza okna, los witryny raz na piksel, światła bez look; progi z obu stron i podłączenia",
+  "mutacje": [
+   {
+    "nazwa": "witryna: wyjście także z szyby",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "if (vit < 0.5)",
+    "zamiana": "if (vit < 1.5)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts"
+    ]
+   },
+   {
+    "nazwa": "brama: nie pyta żadne",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "abs(c - 1.0) < 0.5) {",
+    "zamiana": "abs(c - 1.0) < 0.0) {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ]
+   },
+   {
+    "nazwa": "los: różowy od niższego progu",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "roll > ${PINK} &&",
+    "zamiana": "roll > ${PINK} * 0.5 &&",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "SIEĆ: szara także nocą",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "&& !(${known ?? dark(night)})) h",
+    "zamiana": "&& (${known ?? dark(night)})) h",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "shop-fronts.ts:88 argument",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "const LAST = SHOP_ROLL.pinkLast.toFixed(5);",
+    "zamiana": "const LAST = SHOP_ROLL.pinkLast.toFixed(0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/shop-fronts.ts:88 5 → 0",
+     "symbol": "LAST"
+    }
+   }
+  ]
+ }
+}

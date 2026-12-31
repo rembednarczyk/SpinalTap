@@ -1,0 +1,228 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "40d4c8091cac5a3e6ef430a9a1adb8c08d1adf1e",
+ "baseline": {
+  "files": 4,
+  "tests": 34,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "deszcz nie wzmacnia wiatru",
+   "file": "packages/engine/src/npr/leaf-wind-clock.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 29,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/leaf-wind.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/leaf-wind.test.ts > the wind in the passes stands until the clock runs, then grows with the rain, and only the street's painted things are told: AssertionError: expected 0.07 to be greater than 0.07"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts"
+   ],
+   "key": "788ebe46743cd3dc"
+  },
+  {
+   "name": "nowy poziom od razu w całości",
+   "file": "packages/engine/src/renderer/mapcity/tile-fade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/tile-fade.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tile-fade.test.ts > a tile's change of level in play brings the new level in over the old, then takes the old one from under it, with no moment of neither: AssertionError: expected [ Array(3) ] to deeply equal [ Array(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts"
+   ],
+   "key": "755e28694770f18a"
+  },
+  {
+   "name": "słońce przez liście od jasnej strony",
+   "file": "packages/engine/src/npr/leaf-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/clinic-trees.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-trees.test.ts > the light in the leaves is by day the sun through the leaves turned from it, in their own green, and none of it by night: AssertionError: expected +0 to be close to 0.0875, received difference is 0.0875, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts"
+   ],
+   "key": "25f8bd0503b1a124"
+  },
+  {
+   "name": "wiatr w grze krokowanej ręcznie",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/leaf-wind-wiring.test.ts > the wind in the renderer's frame blows by the figures' clock, harder in the rain, and not at all in a game stepped by hand: AssertionError: expected [ 0.16000000000000003, 0.12, …(1) ] to deeply equal [ +0, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts"
+   ],
+   "key": "66c3b7a74f911828"
+  },
+  {
+   "name": "przejście także za ekranem ładowania",
+   "file": "packages/engine/src/renderer/mapcity/street-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/leaf-wind-wiring.test.ts > the tiles' fade in the street's update has the frame's seconds in play alone: none stepped by hand nor behind the loading screen: AssertionError: expected 0.008 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts"
+   ],
+   "key": "d5b491aad888a268"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Wiatr w liściach, przejścia między poziomami drzew i słońce przez liście (ADR-0143 P3g-2).",
+  "mutacje": [
+   {
+    "nazwa": "deszcz nie wzmacnia wiatru",
+    "plik": "packages/engine/src/npr/leaf-wind-clock.ts",
+    "tekst": "(W.swing[1] - W.swing[0]) * this.strength",
+    "zamiana": "0 * this.strength",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nowy poziom od razu w całości",
+    "plik": "packages/engine/src/renderer/mapcity/tile-fade.ts",
+    "tekst": "this.show(now, 1);",
+    "zamiana": "this.show(now, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "słońce przez liście od jasnej strony",
+    "plik": "packages/engine/src/npr/leaf-light.ts",
+    "tekst": "max(-dot(n, normalize(sunDir)), 0.0)",
+    "zamiana": "max(dot(n, normalize(sunDir)), 0.0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wiatr w grze krokowanej ręcznie",
+    "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+    "tekst": "this.materials.wind.update(this.stage.options.reference || this.loading.stepped ?",
+    "zamiana": "this.materials.wind.update(this.stage.options.reference ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przejście także za ekranem ładowania",
+    "plik": "packages/engine/src/renderer/mapcity/street-props.ts",
+    "tekst": "pace === \"play\" ? frame / 1000 : 0",
+    "zamiana": "pace !== \"whole\" ? frame / 1000 : 0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,216 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c7f7b47d49b7a9ebe8a99a5174b66b4b91dba7c8",
+ "baseline": {
+  "files": 4,
+  "tests": 51,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "daleko: średnia od połowy",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade-pane-cost.test.ts > the wall between the windows costs less than half of a window, up to 120 m; from 240 m on neither costs its lights: AssertionError: today: expected 98 to be less than 78.4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ],
+   "key": "149b3fe906e2490b"
+  },
+  {
+   "name": "pokój: szara szyba także za światłem",
+   "file": "packages/engine/src/npr/toon-rooms.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade-pane-cost.test.ts > a window over the ground floor works no grey glass out where a lamp burns: AssertionError: expected Set{ 'false 0', 'true 0' } to deeply equal Set{ 'true 2', 'false 0' }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ],
+   "key": "45ced5a55564c8a3"
+  },
+  {
+   "name": "los: różowy bez końca",
+   "file": "packages/engine/src/npr/shop-fronts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 40,
+    "unfinished": 25,
+    "failedFiles": [
+     "packages/engine/test/shop-fronts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/shop-fronts.test.ts > a front's pane has the light the air before it is given, or its shutter down: AssertionError: 0.005859375 8: expected [ 1, 0.8, 0.52 ] to deeply equal [ NumberCloseTo 0.35 (5 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ],
+   "key": "4cc1433f71ea7f1d"
+  },
+  {
+   "name": "klinika bez neonów: własny los frontów",
+   "file": "packages/engine/src/npr/shop-fronts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 51,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/clinic-portal-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-portal-look.test.ts > the light of the clinic's fronts is all the first one's by night, by day and in the hours between, with the fronts of 2077 or the neons, and in no other look: AssertionError: 0: expected 0.17714332528339582 to be 0.11346612189299776 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ],
+   "key": "07ba028a257e07f2"
+  },
+  {
+   "name": "shop-fronts.ts:101 argument",
+   "file": "packages/engine/src/npr/shop-fronts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 51,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ],
+   "key": "99de20b4bcaa5e75"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Tańsze okna elewacji: wyjścia ściany spoza okna, los witryny raz na piksel, światła bez look; progi z obu stron i podłączenia",
+  "mutacje": [
+   {
+    "nazwa": "daleko: średnia od połowy",
+    "plik": "packages/engine/src/npr/toon-city.ts",
+    "tekst": "if (detail <= 0.0)",
+    "zamiana": "if (detail <= 0.5)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pokój: szara szyba także za światłem",
+    "plik": "packages/engine/src/npr/toon-rooms.ts",
+    "tekst": "if (!front && lit < 0.5)",
+    "zamiana": "if (!front && lit < 1.5)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts"
+    ]
+   },
+   {
+    "nazwa": "los: różowy bez końca",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "roll <= ${CLEAR} ?",
+    "zamiana": "roll <= ${CLEAR} * 3.0 ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "klinika bez neonów: własny los frontów",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "#if defined(WORN) && !defined(NEON)",
+    "zamiana": "#if defined(WORN) && defined(NEON)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "shop-fronts.ts:101 argument",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "  const one = f(CLINIC_LIGHT);",
+    "zamiana": "  const one = f(0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/facade-pane-cost.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/shop-fronts.ts:101 CLINIC_LIGHT → 0",
+     "symbol": "neonLight"
+    }
+   }
+  ]
+ }
+}
