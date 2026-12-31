@@ -1,0 +1,5 @@
+#!/bin/bash
+export VITEST_MAX_WORKERS=2 SLAD_SCENY=siren,bend,merge,slowed,far,noway
+for d in po przed; do cp /tmp/claude-0/s/999399459739/scratchpad/schody3/slad.test.ts /tmp/claude-0/s/999399459739/scratchpad/v-schody3d-$d/packages/sim/test/v-slad.test.ts; cd /tmp/claude-0/s/999399459739/scratchpad/v-schody3d-$d; SLAD_OUT=/tmp/claude-0/s/999399459739/scratchpad/v-schody3d/slad-$d /home/user/bin/seki-heavy timeout 850 pnpm exec vitest run packages/sim/test/v-slad.test.ts > /tmp/claude-0/s/999399459739/scratchpad/v-schody3d/slad-$d.log 2>&1; echo "slad-$d $?" >> /tmp/claude-0/s/999399459739/scratchpad/v-schody3d/stan; done
+cd /tmp/claude-0/s/999399459739/scratchpad/v-schody3d-po
+/home/user/bin/seki-heavy timeout 850 pnpm dowod packages/sim/test/flight-bends-walk.test.ts packages/sim/test/step-landings.test.ts --files packages/sim/src/content/lublin/step-landings.ts,packages/sim/src/content/lublin/terrain-bake.generated.ts --base 46a1463f2 --out /tmp/claude-0/s/999399459739/scratchpad/v-schody3d/dow > /tmp/claude-0/s/999399459739/scratchpad/v-schody3d/dow.log 2>&1; echo "dow $?" >> /tmp/claude-0/s/999399459739/scratchpad/v-schody3d/stan

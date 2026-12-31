@@ -4,7 +4,7 @@
 
 **Dowód.** Pod ziemią 0,037% powierzchni stopni, na starym gruncie 7,0% (runda 2, S/schody3r2/po3g, po3m). Nierówne styki 0 z 4568. Seki: w294098693 14 z 14 torów w obie strony, zygzak w dół 10 z 14 (main 10), w górę 1 (main 0). Przechodnie na 842 torach: niedojścia 56, main 62, żaden tor gorszy (S/schody3r3/npc-k); w294098693: 26 z 26, na gęstszej siatce 186 z 186 (npc2-k). Policjant 10 z 24; `phone-low` 1 455 008 trójkątów, budżet 1 470 000.
 
-**Do wpisania ręcznie.** 11 scen złotych śladów (S/schody3-zlote-wartosci.txt). `map-ground-golden`: 4493 wierzchołki, cut 6652, hash d0b1977d. `ground-cut`, podzamcze-1-0: `12 db2832e9`. Do tego czasu CI jest na nich czerwone.
+**Złote ślady.** 11 scen przeliczonych ręcznie po scaleniu main: wysokość pojazdu przy schodach w granicach zaokrąglenia (7e-15 m) i numery elementów po zdjętej latarni; tory jazdy i patroli te same, `determinism` bez zmian. `map-ground-golden` i `ground-cut` (podzamcze-1-0): nowy grunt pod biegami i dwie ścianki na końcu biegu.
 
 **Do oceny.** Po wewnętrznej stronie zakrętu (738; 143) ziemia zakrywa 6% jednego pasa, do 0,24 m: cena za przejście bez progu. Pozostałe 822 tory: niedojścia 174, main 171. Zygzak od dołu: 5 torów staje u stopy, na main 3 m dalej.
 

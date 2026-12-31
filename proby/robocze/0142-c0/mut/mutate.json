@@ -1,0 +1,284 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/0142-c0/mut.json",
+ "ref": "HEAD",
+ "sha": "e5cfc3a4d5ebb9c7e43e443ebf4ac330a5c20972",
+ "baseline": {
+  "files": 6,
+  "tests": 37,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "bez LIGHT_KEY_GLSL",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/toon-shader-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/toon-shader-parts.test.ts > the parts of the toon shader's light stand once each between what they read and what reads them: AssertionError: expected [ 1, +0, 1, 1, 1, 1, 1, 1, 1, 1, 1 ] to deeply equal [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/toon-shader-parts.test.ts"
+   ],
+   "key": "1b162bde10d0a197"
+  },
+  {
+   "name": "bez LIGHT_LAMPS_GLSL",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/toon-shader-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/toon-shader-parts.test.ts > the parts of the toon shader's light stand once each between what they read and what reads them: AssertionError: expected [ 1, 1, 1, +0, 1, 1, 1, 1, 1, 1, 1 ] to deeply equal [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/toon-shader-parts.test.ts"
+   ],
+   "key": "6952aa0bf51911f7"
+  },
+  {
+   "name": "bez LIGHT_FLASH_GLSL",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/toon-shader-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/toon-shader-parts.test.ts > the parts of the toon shader's light stand once each between what they read and what reads them: AssertionError: expected [ 1, 1, 1, 1, 1, +0, 1, 1, 1, 1, 1 ] to deeply equal [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/toon-shader-parts.test.ts"
+   ],
+   "key": "064e50b8f058ff2c"
+  },
+  {
+   "name": "bez LIGHT_PAINT_GLSL",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/toon-shader-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/toon-shader-parts.test.ts > the parts of the toon shader's light stand once each between what they read and what reads them: AssertionError: expected [ 1, 1, 1, 1, 1, 1, +0, 1, 1, 1, 1 ] to deeply equal [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/toon-shader-parts.test.ts"
+   ],
+   "key": "a53cbe0e0f5783ca"
+  },
+  {
+   "name": "bez LIGHT_RIM_GLSL",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/toon-shader-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/toon-shader-parts.test.ts > the parts of the toon shader's light stand once each between what they read and what reads them: AssertionError: expected [ 1, 1, 1, 1, 1, 1, 1, 1, +0, 1, 1 ] to deeply equal [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/toon-shader-parts.test.ts"
+   ],
+   "key": "ae0dcc2caf5c74de"
+  },
+  {
+   "name": "MAX_POINT_LIGHTS x0,5",
+   "file": "packages/engine/src/npr/toon-shader-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 25,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/toon-light-slots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/toon-light-slots.test.ts > the toon shader's light slots along a walk keeps a ring of equal lamps whole, more of them than slots: AssertionError: 0,0: expected 4 to be greater than 7.99"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/drone-lenses.test.ts"
+   ],
+   "key": "bdec605e30cc9791"
+  },
+  {
+   "name": "MAX_POINT_LIGHTS x3",
+   "file": "packages/engine/src/npr/toon-shader-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 19,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/toon-light-slots.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/toon-light-slots.test.ts > the toon shader's light slots along a walk keeps a ring of equal lamps whole, more of them than slots: AssertionError: 0,0: expected 0.5176224324069197 to be greater than or equal to 1.0352448638138394"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/drone-lenses.test.ts"
+   ],
+   "key": "42891333a41e9e87"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0142 C0: części światła toon-shadera",
+  "mutacje": [
+   {
+    "nazwa": "bez LIGHT_KEY_GLSL",
+    "plik": "packages/engine/src/npr/toon-shader.ts",
+    "tekst": "${LIGHT_KEY_GLSL}",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/toon-shader-parts.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez LIGHT_LAMPS_GLSL",
+    "plik": "packages/engine/src/npr/toon-shader.ts",
+    "tekst": "${LIGHT_LAMPS_GLSL}",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/toon-shader-parts.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez LIGHT_FLASH_GLSL",
+    "plik": "packages/engine/src/npr/toon-shader.ts",
+    "tekst": "${LIGHT_FLASH_GLSL}",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/toon-shader-parts.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez LIGHT_PAINT_GLSL",
+    "plik": "packages/engine/src/npr/toon-shader.ts",
+    "tekst": "${LIGHT_PAINT_GLSL}",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/toon-shader-parts.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez LIGHT_RIM_GLSL",
+    "plik": "packages/engine/src/npr/toon-shader.ts",
+    "tekst": "${LIGHT_RIM_GLSL}",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/toon-shader-parts.test.ts"
+    ]
+   },
+   {
+    "nazwa": "MAX_POINT_LIGHTS x0,5",
+    "plik": "packages/engine/src/npr/toon-shader-light.ts",
+    "tekst": "MAX_POINT_LIGHTS = 8;",
+    "zamiana": "MAX_POINT_LIGHTS = 4;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/toon-light-slots.test.ts",
+     "packages/engine/test/capsule-room.test.ts",
+     "packages/engine/test/scene-lamps.test.ts",
+     "packages/engine/test/alchemia-lights.test.ts",
+     "packages/engine/test/drone-lenses.test.ts"
+    ]
+   },
+   {
+    "nazwa": "MAX_POINT_LIGHTS x3",
+    "plik": "packages/engine/src/npr/toon-shader-light.ts",
+    "tekst": "MAX_POINT_LIGHTS = 8;",
+    "zamiana": "MAX_POINT_LIGHTS = 24;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/toon-light-slots.test.ts",
+     "packages/engine/test/capsule-room.test.ts",
+     "packages/engine/test/scene-lamps.test.ts",
+     "packages/engine/test/alchemia-lights.test.ts",
+     "packages/engine/test/drone-lenses.test.ts"
+    ]
+   }
+  ]
+ }
+}

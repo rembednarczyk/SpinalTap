@@ -1,0 +1,22 @@
+# ADR-0142 C1 do C3: nowe cieniowanie postaci za ?shading=sheet
+S=/tmp/claude-0/s/999399459739/scratchpad. Zasady: S/brief-rules.md. ADR: docs/adr/0142-cieniowanie-arkuszowe-postaci.md (cały; „Do poprawienia względem próby”, „Etapy”, „Test przyjęcia” wiążą). Baza: main z podziałem shadera (#2237); nowe światło trafia do `npr/toon-shader-light.ts`. Użytkownik 31.12: „Dać nowe cieniowanie postaci i Seki od razu do gry”.
+
+## Źródła
+- Próba z 22.12: łatka S/gen22/cien/engine.diff (sprzed podziału pliku, przenieś ręcznie, bez przełączników próby `__cien`, `__r2` i bez poprawki Kaito) i S/gen22/cien/raport.md (sekcje „Co wymaga shadera” i „Ryzyka”).
+- Obrys światłem bez szarych plam w kroku i pod pośladkami: część shaderowa S/gen22/stroj/spodnie-2/obrys-docelowe_po.diff, opis w raport.md obok.
+- Wzór wyglądu: dwukolorowy cień w płaskich płatach jak na arkuszach postaci w S/gen22/cien/ (arkusz_wzor.png, jeżeli przepadł: opis w raport.md) i kadry wizji S/wizja/shots/pelna-moc-{prog,zdobienia}.png. Referencji użytkownika z /root/wzor-seki nie kopiuj do repo ani na GitHub.
+- Powtarzalne kadry ze stałym czasem klatki: S/0142-c0/staly2.mjs.
+
+## Zakres
+**C1.** Parametr `?shading=sheet`; bez niego 0 różnych pikseli. Kolor tekstur sRGB tylko w nowym cieniowaniu, barwione ubrania z kolorem katalogu (różnica do 5 na kanał), dwa twarde progi, kolor cienia osobny dla skóry, ubrania, włosów i oczu, jasność poniżej bieli, światło z tyłu z jednej strony, cień miasta osobno od cienia postaci (mapy rozdzielone zawsze, także w ruchu kamery), ton powierzchni z danych modelu przy wczytaniu, mapa cienia twarzy z kanału R `occlusionTexture`.
+**C2.** Cztery cele z tabeli ADR-u: twarz w cieniu dnia co najmniej 115, nocą co najmniej 80, neon różowy i turkusowy widoczny na skórze z 2 m przez istniejące `npr/figure-neon.ts` (bez drugiego mechanizmu), ciągły kontur z 2 m, cień bez skoku przy obrocie kamery. Tłum, wrogowie, policja, rekwizyty w dłoni i parasole. Mori, Kurosawa i Kaito w czarnych spodniach nie zlewają się nocą z ziemią.
+**C3.** Film ok. 40 s „dziś | nowe” klatka po klatce ze stałym krokiem: chód i obrót kamery wokół Seki, wejście ze słońca w cień budynku, rozmowa w klinice, noc przy neonach w deszczu, tłum z bliska, błysk wystrzału; podpisy po polsku, do 12 MB. Koszt klatki low i high przed i po, liczba programów shaderów i czas startu.
+C4 (włączenie dla gracza i nowe migawki) jest osobnym krokiem po ocenie co najmniej 7/10 w każdym punkcie: nie włączaj domyślnie.
+
+## Kolejność i dowód
+Najpierw C1 na dwóch postaciach (Seki, Mori) i arkusz, dopiero potem strojenie. Dzisiejsza Seki w main zostanie niedługo zastąpiona nową (gałąź feat/adr0132-e8s-seki): nie strój niczego pod jej jeden plik, a gdy to tanie, sprawdź też plik nowej Seki lokalnie, bez kopiowania go do gałęzi.
+Kadry: Seki, Mori, Kaito, Ume, przechodzień, ganger i policjant; klinika, ulica w dzień w słońcu i w cieniu, noc przy neonach w deszczu, z 1,5, 3 i 10 m, high i low, z `look=full,elewacje,postacie` i bez parametru look.
+Testy: każdy próg z obu stron, każdy plik obsady ma ton dla każdego materiału, bez wpadania w domyślny.
+
+## Kolizje
+fokna (npr/{toon-city,toon-panes,toon-rooms,toon-shops,door-panes,shop-fronts}.ts), graffiti (mapcity/decal-*), seki-gra (tools/blender/characters/seki, renderer/loadout, kamizelka). `toon-shader.ts` trzymaj poniżej 450 linii.

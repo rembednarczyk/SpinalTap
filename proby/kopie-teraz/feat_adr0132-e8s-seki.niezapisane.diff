@@ -1,0 +1,328 @@
+diff --git a/tools/blender/characters/seki/bob.py b/tools/blender/characters/seki/bob.py
+index 65b07e828..b28d1e220 100644
+--- a/tools/blender/characters/seki/bob.py
++++ b/tools/blender/characters/seki/bob.py
+@@ -18,7 +18,9 @@ OUTLINE = np.array((
+     (1.5371, 92.5, 106, 109), (1.5272, 96, 109, 113), (1.5173, 98.5, 111, 116), (1.5074, 100.5, 112, 119), (1.4975, 102, 112, 121), (1.4876, 103.5, 111, 122.5),
+     (1.4777, 104.5, 110, 123.5), (1.4678, 105.5, 109, 124), (1.4579, 106, 108, 124.5), (1.4480, 106.5, 107, 124.5), (1.4381, 106.5, 106, 124.5), (1.4282, 106, 105, 124),
+     (1.4183, 104, 104, 123.5), (1.4084, 100.5, 103, 123), (1.3985, 96.5, 102, 122), (1.3886, 92, 101, 120), (1.3787, 88, 100, 118), (1.3688, 84.5, 99, 116), (1.3589, 82, 98, 114), (1.3300, 78, 96, 110)))
+-SQUARE = 2.5  # the brow's side is fuller than an ellipse (2): so the drawing in three quarters
++SQUARE, SQUARE_BEHIND = 2.5, 2.3  # both are fuller than an ellipse (2): so the drawing in three quarters
++# How much further than the outline the mass behind the ear stands off, by height: the sensors lie nearly flat in it.
++BULK = PchipInterpolator([1.330, 1.360, 1.400, 1.440, 1.475, 1.515, 1.545, 1.575], [.0020, .0030, .0050, .0075, .0085, .0085, .0045, 0])
+ 
+ 
+ def smooth(v, lo, hi):
+@@ -40,16 +42,33 @@ def hull(turn, y):
+     w, a, b = (np.sqrt(f(-np.clip(y, 1.33, CROWN)).clip(1e-10)) for f in ROUNDS)
+     s, c = np.abs(np.sin(np.radians(turn))), np.cos(np.radians(turn))
+     front = ((s / w) ** SQUARE + (np.abs(c) / a) ** SQUARE) ** (-1 / SQUARE)
+-    return np.where(c > 0, front, ((s / w) ** 2 + (c / b) ** 2) ** -.5)
++    behind = ((s / w) ** SQUARE_BEHIND + (np.abs(c) / b) ** SQUARE_BEHIND) ** (-1 / SQUARE_BEHIND)
++    a = np.abs((np.asarray(turn, float) + 180) % 360 - 180)
++    return np.where(c > 0, front, behind) + BULK(np.clip(y, 1.33, 1.575)) * smooth(a, 70, 88) * (1 - smooth(a, 140, 172))
+ 
+ 
+ # The curtain before the ear lies on the cheek: how far from the middle its front edge is, by height.
+ CHEEK = PchipInterpolator([1.330, 1.350, 1.380, 1.410, 1.440, 1.470, 1.490, 1.510, 1.530], [.0850, .0865, .0900, .0950, .1000, .1055, .1125, .1190, .1240])
+ EDGE = 42.  # the angle of that edge
+ # Behind, the last centimetres roll in to the nape: by the angle from the face, the height where they begin, how far down and how far in they go.
+-ROLL = {90: (1.415, .030, .010), 100: (1.4200, .0300, .0230), 110: (1.4240, .0290, .0400), 125: (1.4290, .0260, .0500), 145: (1.4300, .0225, .0500), 165: (1.4280, .0220, .0520), 180: (1.4280, .0220, .0520)}
++ROLL = {90: (1.4050, .0425, .0060), 100: (1.4080, .0425, .0160), 110: (1.4120, .0430, .0270), 125: (1.4170, .0430, .0370), 145: (1.4200, .0398, .0420), 165: (1.4210, .0376, .0430), 180: (1.4210, .0376, .0430)}
+ _roll = [PchipInterpolator(list(ROLL), v) for v in zip(*ROLL.values())]
+-WINDOW = 88.8, 1.4460, 8.0, .0290  # the ear's: middle and half its size
++FRONT_OF_EAR = 80.8  # the angle of the curtain's back edge at the ear
++# The ear's rim, seen from the side: (how far behind the face's plane, height), and how far from the middle hair lies that goes under it.
++RIM = np.array([(.0168, 1.4626), (.0266, 1.4598), (.0314, 1.4472), (.0314, 1.4360), (.0280, 1.4276), (.0182, 1.4206), (.0126, 1.4150), (.0042, 1.4142), (.0034, 1.4332), (.0048, 1.4528), (.0090, 1.4578)])
++UNDER_EAR = PchipInterpolator([1.390, 1.400, 1.410, 1.420, 1.430, 1.440, 1.455, 1.470, 1.480], [.0900, .0850, .0800, .0750, .0780, .0820, .0885, .0920, .0940])
++AT_EAR = .092  # how far from the middle the ear lies
++
++
++def off_ear(a, level):
++    """Metres from the ear's rim on the head's side; less than nothing inside it."""
++    q = np.stack([np.tan(np.radians(np.clip(a, 40, 140) - 90)) * AT_EAR + MID[2], np.asarray(level, float)], -1)
++    far = np.full(q.shape[:-1], np.inf)
++    for p, e in zip(RIM, np.roll(RIM, -1, 0)):
++        d = e - p
++        k = (((q - p) @ d) / (d @ d)).clip(0, 1)
++        far = np.minimum(far, np.linalg.norm(q - p - k[..., None] * d, axis=-1))
++    return np.where(inside(RIM, q.reshape(-1, 2)).reshape(far.shape), -far, far)
+ 
+ 
+ def lift(turn, level, cheek=True):
+@@ -61,10 +80,12 @@ def lift(turn, level, cheek=True):
+     phi = ((start - level) / (np.pi / 2 * np.sqrt((down ** 2 + into ** 2) / 2))).clip(0, 1.25) * np.pi / 2
+     y = level + round_ * (start - down * np.sin(phi) - level) * (level < start)
+     r = hull(turn, np.where(level < start, level + round_ * (start - level), level)) - round_ * into * (1 - np.cos(phi))
+-    near = smooth(a, 26, EDGE) * (1 - smooth(a, EDGE, 74)) * (level < 1.53) * cheek
++    near = smooth(a, 26, EDGE) * (1 - smooth(a, EDGE, 60)) * (level < 1.53) * cheek
+     r = r + np.minimum(CHEEK(np.clip(level, 1.33, 1.53)) - r, 0) * near
+-    # The curtain's back edge lies on the ear and the hair behind it stands off: the ear is seen from the front and not from behind.
+-    r = r - .0080 * np.exp(-((level - WINDOW[1]) / (WINDOW[3] + .006)) ** 4) * smooth(a, 66, WINDOW[0] - WINDOW[2]) * (1 - smooth(a, WINDOW[0] - WINDOW[2] + 3, WINDOW[0] + WINDOW[2] - 1))
++    # The curtain's back edge lies on the ear; behind it the hair goes under the ear's rim, so that the whole ear lies on it.
++    r = r - .0080 * np.exp(-((level - 1.4460) / .035) ** 4) * smooth(a, 66, FRONT_OF_EAR) * (1 - smooth(a, FRONT_OF_EAR + 3, 95.8))
++    by_ear = (1 - smooth(off_ear(a, level), .0020, .0170)) * smooth(a, FRONT_OF_EAR, FRONT_OF_EAR + 5)
++    r = r + np.minimum(UNDER_EAR(np.clip(level, 1.39, 1.48)) - r, 0) * by_ear
+     x, z = -np.sin(np.radians(turn)) * r, -np.cos(np.radians(turn)) * r
+     y = y - .0035 * np.exp(-(x / .010) ** 2) * smooth(y, CROWN - .030, CROWN - .012)  # the parting sinks a little
+     return np.stack([MID[0] + x, y, MID[2] + z], -1)
+@@ -93,8 +114,8 @@ TIPS = ((-62.5, 1.4635, 0), (-54.5, 1.4705, 0), (-45.8, 1.4745, 0), (-36.5, 1.47
+         (26.5, 1.4654, 0), (38.5, 1.4748, 0), (46.8, 1.4752, 0), (55.0, 1.4705, 0), (63.0, 1.4640, 0))
+ SLITS = (-66.5, 1.4780), (-58.8, 1.4835), (-50.4, 1.4880), (-41.0, 1.4906), (-31.1, 1.4862), (-21.3, 1.5034), (-9.8, 1.4801), (7.8, 1.4801), (15.2, 1.4826), (21.3, 1.4862), (34.5, 1.5107), (43.0, 1.4899), (51.0, 1.4872), (59.2, 1.4830), (66.8, 1.4780)
+ # From the curtain's front edge back to the ear and on to the nape: (angle, level, is it a point). Past 100 degrees the points lie where `low` says.
+-SIDE = ((41.6, 1.440, 0), (41.2, 1.400, 0), (39.8, 1.360, 0), (42.8, 1.3340, 1), (47.5, 1.3490, 0), (50.0, 1.3560, 0), (53.0, 1.3465, 1), (57.0, 1.3600, 0), (61.0, 1.3670, 0), (65.5, 1.3600, 1), (70.0, 1.3745, 0), (75.0, 1.3830, 0),
+-        (79.5, 1.3745, 1), (84.0, 1.3850, 0), (89.0, 1.3870, 0), (94.0, 1.3790, 1), (99.0, 1.3890, 0))
++SIDE = ((41.6, 1.440, 0), (41.2, 1.400, 0), (39.8, 1.362, 0), (42.8, 1.3370, 1), (47.0, 1.3490, 0), (49.5, 1.3535, 0), (55.0, 1.3455, 1), (60.0, 1.3560, 0), (66.0, 1.3530, 1), (71.5, 1.3605, 0),
++        (77.0, 1.3575, 1), (82.5, 1.3645, 0), (88.0, 1.3610, 1), (94.0, 1.3690, 0), (99.0, 1.3650, 1))
+ TURNED = .74  # how much of the quarter round the strands behind go in
+ 
+ 
+@@ -120,29 +141,31 @@ def noise(k, seed=0):
+ def low(a):
+     """The level of the strands' points behind the ear."""
+     start, down, into = (float(f(np.clip(a, 90, 180))) for f in _roll)
+-    return float(np.interp(a, [99, 122], [1.3790, start - TURNED * np.pi / 2 * np.sqrt((down ** 2 + into ** 2) / 2)]))
++    return float(np.interp(a, [99, 122], [1.3650, start - TURNED * np.pi / 2 * np.sqrt((down ** 2 + into ** 2) / 2)]))
+ 
+ 
+ def side_line(sign):
+     """The same for one side, from the temple to the nape, `sign` 1 for her left; behind, small uneven strands."""
+     out_ = [(a, y) for a, y, _ in SIDE]
+-    at, k = 99. + 3 * noise(1, 40 + sign), 0
++    at, k = 103., 0
++    out_.append((at, low(at) + .0070))
+     while True:
+-        wide = 11.5 + 6.5 * noise(k, 41 + sign)
++        wide = 8.5 + 6.0 * noise(k, 41 + sign)
+         point, foot = at + wide * (.35 + .3 * noise(k, 42 + sign)), at + wide
+         if foot > 176:
+             break
+-        out_ += [(point, low(point) - .0020 * noise(k, 43 + sign)), (foot, low(foot) + .0060 + .0060 * noise(k, 44 + sign))]
++        out_ += [(point, low(point) - .0020 * noise(k, 43 + sign)), (foot, low(foot) + .0050 + .0055 * noise(k, 44 + sign))]
+         at, k = foot, k + 1
+     return [(sign * a, y) for a, y in out_]
+ 
+ 
+ def window(sign):
+-    """The ear's: the curtain's straight edge before it, a round behind."""
+-    a, y, wide, high = WINDOW
+-    v = np.radians(np.arange(-80, 81, 20))
+-    line_ = [(a + wide * (2 * np.cos(k) ** .8 * (.90 + .10 * np.sin(k)) - 1), y + high * np.sin(k)) for k in v]
+-    return [(sign * b, h) for b, h in line_]
++    """The ear's: the curtain's straight edge before it, behind it a line under the ear's rim."""
++    middle = RIM.mean(0)
++    q = middle + (RIM - middle) * (1 - .0036 / np.linalg.norm(RIM - middle, axis=1))[:, None]
++    a = 90 + np.degrees(np.arctan2(q[:, 0] - MID[2], AT_EAR))
++    a = np.where(np.arange(len(q)) > 6, FRONT_OF_EAR, a)
++    return [(sign * b, h) for b, h in zip(a, q[:, 1])]
+ 
+ 
+ def dense(ring, step):
+diff --git a/tools/blender/characters/seki/hairdo.py b/tools/blender/characters/seki/hairdo.py
+index b8f3e83ca..20a5913cf 100644
+--- a/tools/blender/characters/seki/hairdo.py
++++ b/tools/blender/characters/seki/hairdo.py
+@@ -3,16 +3,18 @@
+ Angles run round the head from the middle of the face (0) over her left side (90) to the nape (180); every number is metres or degrees at rest.
+ """
+ import numpy as np
++from scipy.spatial import cKDTree
+ 
+ from model import Part, normals, unit  # noqa: I001  (finds `sheets`)
+ import bob
++import kneepads
+ import legs
+ import sheets
+ from bob import MID, noise, smooth
+ from sheets import flat, lay
+ 
+ SIZE = 1024
+-BASE, DARK, DEEP, SHINE, SHINE_LOW = '#293045', '#1b2131', '#131824', '#4e627a', '#36435c'
++BASE, DARK, DEEP, INNER, SHINE, SHINE_LOW = '#293045', '#1b2131', '#131824', '#0f131d', '#4e627a', '#36435c'
+ BEHIND_TONE = .84  # behind, where the game's sun mostly falls, the same hair is painted darker
+ 
+ 
+@@ -86,50 +88,66 @@ def line(im, across, y, at, low, high, wide, colour):
+     return lay(im, (np.abs(across - at) < wide / 2 * k ** 1.3) & (y < high), colour)
+ 
+ 
+-def springs(figure):
+-    """The hair's chains: [(angle, [joint numbers], [heights])]."""
+-    out_ = []
+-    for g in figure.tree['extensions']['VRM']['secondaryAnimation']['boneGroups']:
+-        for i in g['bones']:
+-            if not figure.names[i].startswith('HairJoint'):
+-                continue
+-            chain = [i]
+-            while figure.tree['nodes'][chain[-1]].get('children'):
+-                chain.append(figure.tree['nodes'][chain[-1]]['children'][0])
+-            chain = [c for c in chain if c in figure.joints][:3]
+-            x, _, z = figure.at[chain[0]] - MID
+-            out_.append((np.degrees(np.arctan2(-x, -z)), [figure.joints.index(c) for c in chain], [figure.at[c][1] for c in chain]))
+-    return out_
++# The hair's chains: the angle from the face, the heights of their joints, (stiffness, drag) of the hinge and of the joint under it, radius of what they hit things with.
++# Behind, the last eight centimetres are one mass that swings from a hinge over the nape; by the ears and before them it gives less.
++CHAINS = {54: ((1.425, 1.390, 1.345), (.95, .30), (1.9, .40), .010), 92: ((1.408, 1.385, 1.350), (.70, .28), (1.5, .36), .010), 122: ((1.442, 1.405, 1.362), (.50, .24), (1.3, .32), .012),
++          152: ((1.454, 1.414, 1.368), (.44, .22), (1.2, .30), .012), 180: ((1.456, 1.416, 1.370), (.42, .22), (1.2, .30), .012)}
++HANGS = .006  # how deep under the shell the joints lie
++
+ 
++def chained(figure):
++    """Hangs the file's hair chains where the new hair swings, with springs of their own; the ones left over swing no more. Returns [(angle, [joint numbers], [heights])]."""
++    motion, nodes, out_ = figure.tree['extensions']['VRM']['secondaryAnimation'], figure.tree['nodes'], []
++    old = [g for g in motion['boneGroups'] if any(figure.names[i].startswith('HairJoint') for i in g['bones'])]
++    free = [i for g in old for i in g['bones']]
++    motion['boneGroups'] = [g for g in motion['boneGroups'] if g not in old]
++    for angle in [s * a for a in CHAINS for s in ((1, -1) if a < 180 else (1,))]:
++        heights, *springs_, radius = CHAINS[abs(angle)]
++        x, z = -np.sin(np.radians(angle)), -np.cos(np.radians(angle))
++        root = min(free, key=lambda i: np.hypot(*(figure.at[i][[0, 2]] - MID[[0, 2]] - .12 * np.array([x, z]))))
++        free.remove(root)
++        chain = [root]
++        while nodes[chain[-1]].get('children'):
++            chain.append(nodes[chain[-1]]['children'][0])
++        at = bob.lift(np.full(3, float(angle)), np.array(heights)) - np.array([x, 0, z]) * HANGS
++        for i, p in zip(chain, [*at, at[2] + (at[2] - at[1]) * .3]):
++            figure.at[i] = p
++        for i, (stiff, drag) in zip(chain, springs_):  # the later group takes over from the joint it names
++            motion['boneGroups'].append({**old[0], 'comment': 'Hair', 'stiffiness': stiff, 'dragForce': drag, 'hitRadius': radius, 'bones': [i]})
++        out_.append((angle, [figure.joints.index(c) for c in chain[:3]], list(heights)))
++    return out_
+ 
+ 
+ def weights(turn, level, chains, joints, head):
+-    """The head holds the crown, the brow and the ears' surroundings; lower down each place goes with the two chains next to it."""
++    """The head holds the crown, the fringe and the ears' surroundings; lower down each place goes with the two chains next to it."""
+     full = np.zeros((len(turn), joints))
+     order = sorted(chains, key=lambda c: c[0] % 360)
+     at = np.array([c[0] % 360 for c in order])
+     k = np.searchsorted(at, turn % 360) % len(at)
+     before = (k - 1) % len(at)
+-    share = ((turn - at[before]) % 360) / np.maximum((at[k] - at[before]) % 360, 1e-6)
++    share = smooth(((turn - at[before]) % 360) / np.maximum((at[k] - at[before]) % 360, 1e-6), .10, .90)  # each chain carries a strand of its own
+     for which, much in ((before, 1 - share), (k, share)):
+         for c, (_, bones, heights) in enumerate(order):
+             on = which == c
+             left = much * on
+             for bone, high in reversed(list(zip(bones, heights))):
+-                down = np.clip((high + .012 - level) / .034, 0, 1)
++                down = smooth(level, high + .014, high - .022)
+                 full[:, bone] += left * down
+                 left = left * (1 - down)
+             full[:, head] += left
+-    much = 1 - (1 - SWAY) * (1 - smooth(np.abs((turn + 180) % 360 - 180), 28, 40)) * smooth(level, 1.42, 1.45)
++    much = smooth(np.abs((turn + 180) % 360 - 180), 28, 40)
+     full *= much[:, None]
+     full[:, head] += 1 - much
+     return legs.four(full)
+ 
+ 
+-SWAY = .05  # how much of the chains' swing the fringe takes: it lies on the brow
+ LOCK = 76  # the angle of the curtain's back edge
+ 
+ 
++# The dark wedges behind, from the edge up: angle, width at the edge (degrees; one is 1.8 mm), length (metres).
++WEDGES = (107, 5.2, .056), (124, 7.0, .082), (139, 4.6, .058), (156, 7.6, .088), (175, 5.0, .064), (196, 7.4, .090), (212, 4.6, .054), (229, 7.2, .080), (252, 5.4, .060)
++
++
+ def painted(shell):
+     """What the shell asks for the colour at every texel of its map."""
+     def colours(a, b, s, t):
+@@ -143,9 +161,11 @@ def painted(shell):
+         foot = np.interp(side, HEM, [bob.low(v) for v in HEM])
+         lay(im, behind & (y < foot + .012 + .012 * wave(turn / 23, 35) + .034 * wave(turn / 8.6, 31) ** 3), DARK)
+         lay(im, (side > 41) & ~behind & (y < 1.362 + .026 * wave(turn / 9 + 50, 57)), DARK)
+-        for k, at in enumerate((104, 129, 158, 191, 224, 252)):
+-            line(im, turn, y, at, 1.385, 1.482 + .020 * noise(k, 33), 7.5, DARK)
+-            line(im, turn, y, at, 1.380, 1.462 + .014 * noise(k, 33), 4.4, DEEP)
++        for k, (at, wide, long) in enumerate(WEDGES):
++            foot_ = bob.low(min(at, 360 - at))
++            lean = turn + (y - foot_) * (60 if at > 180 else -60) * (abs(at - 180) > 9)  # they part a little from the middle
++            for much, colour in ((1.25, DARK), (.62, DEEP)):
++                line(im, lean, y, at, foot_ - .002, foot_ + long * (.75 + .25 * much), wide * much, colour)
+         for sign in (-1, 1):
+             line(im, sign * angle, y, 57.5, 1.350, 1.450, 3.0, DARK)
+             line(im, sign * angle, y, 68, 1.360, 1.440, 3.4, DARK)
+@@ -153,6 +173,10 @@ def painted(shell):
+             at = np.interp(y, [1.38, 1.42, 1.48, 1.56], [82, 80, LOCK, LOCK + 9])
+             lay(im, (np.abs(sign * angle - at) < np.interp(y, [1.385, 1.415, 1.475, 1.50, 1.565], [1.3, 1.1, .8, .8, .0])) & (y < 1.565), DEEP)
+             line(im, sign * angle, y, 40.8, 1.475, 1.535, 1.6, DEEP)
++            on = (sign * angle > bob.FRONT_OF_EAR) & (sign * angle < 125) & (y > 1.39) & (y < 1.48)
++            rim = np.full(y.shape, 9.)
++            rim[on] = bob.off_ear(sign * angle[on], y[on])
++            lay(im, rim < .0026, DEEP)  # the ear's own line on the hair it lies on
+         for k, (mm, high) in enumerate(bob.SLITS[1:-1]):
+             line(im, np.where(side < 41, q[..., 0] * -1000, 999), y, mm, high - .004, high + .016 + .020 * noise(k, 55), 2.6, DEEP)
+         lay(im, (side < 40) & (y < 1.4690 + .004 * wave(angle / 11 + 50, 56)), DARK)
+@@ -162,20 +186,33 @@ def painted(shell):
+ 
+ 
+ def flick(sign):
+-    """The one strand on each side that leaves the outline: root in the shell at the height of the eye, point off it at the nose's."""
+-    v, u = np.array([0, .25, .5, .72, .9, 1]), np.array([-1, 0, 1.])
+-    level = np.repeat((1.4740 - .0400 * v)[:, None], 3, 1)
+-    turn = 104 + 3 * v[:, None] ** 2 + 6.5 * np.interp(v, [0, .25, .5, .72, .9, 1], [1, .92, .70, .44, .18, .0])[:, None] * u
++    """The one strand on each side that leaves the outline: a wedge, broad where it comes out of the mass at the eye's height, its point off it at the nose's."""
++    v, u = np.linspace(0, 1, 7), np.array([-1, 0, 1.])
++    level = np.repeat((1.4660 - .0350 * v)[:, None], 3, 1)
++    turn = 104 + 4 * v[:, None] ** 2 + 7.0 * np.interp(v, [0, .3, .6, .85, 1], [1, .95, .70, .32, .0])[:, None] * u
+     p, n = bob.lift(sign * turn, level), bob.way(sign * turn, level)
+-    off = np.interp(v, [0, .25, .5, .72, .9, 1], [-.0020, .0006, .0034, .0080, .0134, .0165])[:, None]
+-    front = p + n * (off + .0014 * (1 - np.abs(u)) * np.interp(v, [0, .2, .9, 1], [0, 1, .7, 0])[:, None])[..., None]
+-    back = p + n * (off - .0040 * (1 - np.abs(u)) * np.interp(v, [0, .9, 1], [1, .6, 0])[:, None])[..., None]
++    out_, in_ = (np.interp(v, [0, .2, .45, .7, .88, 1], k)[:, None] for k in ([-.0010, .0022, .0052, .0080, .0098, .0105], [-.0040, -.0040, -.0030, .0012, .0062, .0100]))
++    front, back = (p + n * (off - bend * u ** 2 * (1 - v[:, None]))[..., None] for off, bend in ((out_, .0020), (in_, -.0010)))
+     return front, back, n
+ 
+ 
++def under(figure):
++    """Short dark hair close on the nape: what the swinging mass bares first, so that neither the shell's inside nor the bare head is seen under it."""
++    turn, level = np.linspace(106, 254, 21), np.array([1.4700, 1.4450, 1.4250, 1.4110, 1.4020])
++    skins = [figure.part('Body_00_SKIN'), figure.part('Face_00_SKIN')]
++    p, n = np.zeros((len(level), len(turn), 3)), np.zeros((len(level), len(turn), 3))
++    for i, y in enumerate(level):
++        for k, a in enumerate(np.radians(turn)):
++            w = np.array([-np.sin(a), 0, -np.cos(a)])
++            low_ = y + (i == len(level) - 1) * .0070 * (noise(k, 91) - .5)
++            far = .2 - min(kneepads.hit(np.array([MID[0], low_, MID[2]]) + w * .2, -w, s.p, s.t) for s in skins)
++            p[i, k], n[i, k] = np.array([MID[0], low_, MID[2]]) + w * (far + (.0040, .0040, .0036, .0028, .0008)[i]), w
++    return p, n
++
++
+ def grown(figure, held=()):
+     """Puts the new hair in place of the old; returns its part. `held`: sheets fixed in the hair (sensors, clip): a helmet takes them off with it."""
+-    chains, head = springs(figure), figure.bone('C_Head')
++    chains, head = chained(figure), figure.bone('C_Head')
+     shell = bob.Shell(None, .78)
+     shell.paint = painted(shell)
+     shown, normal = [shell], [np.where(shell.out[:, None], turned(shell), shell.lit)]
+@@ -184,14 +221,17 @@ def grown(figure, held=()):
+         shown += [sheets.Sheet(front, lambda a, b, s, t: lay(flat(a, BASE) * BEHIND_TONE, t > .55 + .25 * wave(s * 3, 73), DARK), 'kosmyk', .30), sheets.Sheet(back, lambda a, b, s, t: flat(a, DEEP), 'kosmyk od środka', .10)]
+         normal += [n.reshape(-1, 3), -n.reshape(-1, 3)]
+     own = len(shown)
++    p, n = under(figure)
++    shown.append(sheets.Sheet(p, lambda a, b, s, t: lay(flat(a, DEEP), t < .5, INNER), 'włosy na karku', .12))
++    normal.append(n.reshape(-1, 3))
+     shown += held
+     image, _ = sheets.picture(shown, SIZE)
+     points, uv, t, which = sheets.joined(shown, SIZE)
+-    normal = np.concatenate([*normal, normals(points, t)[which >= own]])
++    normal = np.concatenate([*normal, normals(points, t)[which > own]])
+     # Every triangle looks the way its normals do; the shell and the strands are closed bodies and turn whole.
+     q = points[t]
+     against = (np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) * normal[t].sum(1)).sum(1) < 0
+-    for k in range(own):
++    for k in range(own + 1):
+         on = which[t[:, 0]] == k
+         against[on] = np.median(against[on]) > .5
+     t[against] = t[against][:, ::-1]
+@@ -202,6 +242,9 @@ def grown(figure, held=()):
+         sign = 1 if k > 2 else -1
+         n = (which == k).sum()
+         j[which == k], w[which == k] = weights(np.full(n, sign * 104.), np.interp(points[which == k][:, 1], [1.43, 1.475], [1.43, 1.475]), chains, len(figure.joints), head)
++    skin = figure.part('Body_00_SKIN')  # what lies on the nape goes with the skin under it
++    near = cKDTree(skin.p).query(points[which == own])[1]
++    j[which == own], w[which == own] = skin.j[near], skin.w[near]
+     old = figure.part('HAIR')
+     figure.parts[old.name] = Part(points, normal, uv, j, w, t, image, old.name, old.mesh, 'OPAQUE', False)
+     return figure.parts[old.name]
