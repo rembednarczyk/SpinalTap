@@ -1,1 +1,3 @@
 2243|/home/user/SpinalTap/.claude/worktrees/wiatr
+2244|/home/user/SpinalTap/.claude/worktrees/radiowoz
+2245|/home/user/SpinalTap/.claude/worktrees/okna

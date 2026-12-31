@@ -1,0 +1,74 @@
+{
+ "opis": "kontrola radiowoz",
+ "testy": [
+  "packages/sim/test/police-turn-short.test.ts",
+  "packages/sim/test/police-turn-held.test.ts",
+  "packages/sim/test/police-corner-streets.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "dowod G-2291: tylko szczyt",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "[0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1, 1]",
+   "zamiana": "[0]",
+   "testy": [
+    "packages/sim/test/police-corner-streets.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dowod G-2290: bez wysiadania",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "heldAtTurn(car, u.path, u.along, u.stuck, u.call.at)",
+   "zamiana": "false",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "luk: bez zapasu 0,1 m do slupka",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "clear(at.x, at.z, swing + SWING_CLEAR)",
+   "zamiana": "clear(at.x, at.z, swing)",
+   "testy": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ]
+  },
+  {
+   "nazwa": "luk: szczyt zamiast znalezionego miejsca na drodze",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "[m.x, m.z], [q.x, q.z]]",
+   "zamiana": "[poseOn(path, top).x, poseOn(path, top).z], [q.x, q.z]]",
+   "testy": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stoi: okno zawracania 3 m",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "foldNear(path, along, STEP) !== null && Math.hypot(at.x",
+   "zamiana": "foldNear(path, along, 6 * STEP) !== null && Math.hypot(at.x",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stoi: odleglosc od konca drogi, nie od wezwania",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "u.stuck, u.call.at)",
+   "zamiana": "u.stuck, poseOn(u.path, u.path.length))",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stoi: wysiada takze po obrocie w miejscu, bez warunku obrotu",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "Math.abs(car.ang.y) < HELD.turning && ",
+   "zamiana": "",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  }
+ ]
+}

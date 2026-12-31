@@ -1,0 +1,323 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v2243c/mut.json",
+ "ref": "HEAD",
+ "sha": "40d4c8091cac5a3e6ef430a9a1adb8c08d1adf1e",
+ "baseline": {
+  "files": 4,
+  "tests": 34,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "nazwa wind poza lista uniformow bufora",
+   "file": "packages/engine/src/npr/leaf-wind-clock.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts"
+   ],
+   "key": "5ff48fb6de8e8d9a"
+  },
+  {
+   "name": "shader z wiatrem nie trafia do Babylona",
+   "file": "packages/engine/src/npr/leaf-wind-clock.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts"
+   ],
+   "key": "0e507d11b66b85a8"
+  },
+  {
+   "name": "wiatr w kadrze wzorcowym",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts"
+   ],
+   "key": "6b5c81eb540c4dc5"
+  },
+  {
+   "name": "zywoploty ruszaja sie jak szczyt korony",
+   "file": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts"
+   ],
+   "key": "cff3b8021c292b78"
+  },
+  {
+   "name": "krzewy stoja",
+   "file": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts"
+   ],
+   "key": "d7703499a6c3b437"
+  },
+  {
+   "name": "raster przejscia w odwrotna strone",
+   "file": "packages/engine/src/renderer/mapcity/tile-fade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/tile-fade.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tile-fade.test.ts > a tile's change of level in play brings the new level in over the old, then takes the old one from under it, with no moment of neither: AssertionError: expected 0.33333333333333326 to be close to 0.6666666666666666, received difference is 0.33333333333333337, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts"
+   ],
+   "key": "842388cbc872afe2"
+  },
+  {
+   "name": "wiatr nie slabnie po deszczu",
+   "file": "packages/engine/src/npr/leaf-wind-clock.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts"
+   ],
+   "key": "143c09b421c43d01"
+  },
+  {
+   "name": "wiatr z mokrej ulicy zamiast z deszczu",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/leaf-wind.test.ts",
+    "packages/engine/test/leaf-wind-wiring.test.ts",
+    "packages/engine/test/tile-fade.test.ts",
+    "packages/engine/test/clinic-trees.test.ts"
+   ],
+   "key": "08c4399628037ae7"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "v2243c",
+  "mutacje": [
+   {
+    "nazwa": "nazwa wind poza lista uniformow bufora",
+    "plik": "packages/engine/src/npr/leaf-wind-clock.ts",
+    "tekst": "  if (!GeometryBufferUniforms.includes(\"wind\")) GeometryBufferUniforms.push(\"wind\");\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts"
+    ]
+   },
+   {
+    "nazwa": "shader z wiatrem nie trafia do Babylona",
+    "plik": "packages/engine/src/npr/leaf-wind-clock.ts",
+    "tekst": "  ShaderStore.ShadersStore[geometryVertexShader.name] = windyDepthVertex(geometryVertexShader.shader);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wiatr w kadrze wzorcowym",
+    "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+    "tekst": "wind.update(this.stage.options.reference || this.loading.stepped ?",
+    "zamiana": "wind.update(this.loading.stepped ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zywoploty ruszaja sie jak szczyt korony",
+    "plik": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+    "tekst": "const LOW_SWAY = 0.25;",
+    "zamiana": "const LOW_SWAY = 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts"
+    ]
+   },
+   {
+    "nazwa": "krzewy stoja",
+    "plik": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+    "tekst": "form: SMALL_LEAF, sway: 0.5 }",
+    "zamiana": "form: SMALL_LEAF, sway: 0 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts"
+    ]
+   },
+   {
+    "nazwa": "raster przejscia w odwrotna strone",
+    "plik": "packages/engine/src/renderer/mapcity/tile-fade.ts",
+    "tekst": "then ? share : 1 - share",
+    "zamiana": "then ? 1 - share : share",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wiatr nie slabnie po deszczu",
+    "plik": "packages/engine/src/npr/leaf-wind-clock.ts",
+    "tekst": "-W.gain * dt)",
+    "zamiana": "0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wiatr z mokrej ulicy zamiast z deszczu",
+    "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+    "tekst": "wind.setRain(rainShare(weather.rain))",
+    "zamiana": "wind.setRain(rainShare(weather.wetness))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/leaf-wind.test.ts",
+     "packages/engine/test/leaf-wind-wiring.test.ts",
+     "packages/engine/test/tile-fade.test.ts",
+     "packages/engine/test/clinic-trees.test.ts"
+    ]
+   }
+  ]
+ }
+}

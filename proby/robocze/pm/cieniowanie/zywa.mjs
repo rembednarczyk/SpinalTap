@@ -5,14 +5,15 @@ const { openGame, setHour } = await import(R + "/tools/zdjecia/src/game.ts"); co
 let g = null, key = "", hour = null, reader = null, texts = null;
 const czytaj = async () => { reader ??= await openTextReader(R); return reader.read(readSources(R)); };
 const scena = (page, z) => page.evaluate(async (z) => {
-  const s = window.__seki, w = s.session.sim.world, kl = () => new Promise((r) => requestAnimationFrame(() => r()));
+  let w; const s = window.__seki, kl = () => new Promise((r) => requestAnimationFrame(() => r()));
   const { seki } = z; const last = window.__stand, far = !last || Math.hypot(last.x - seki.x, last.z - seki.z) > 60;
   if (far) await s.tilesAt(seki.x, seki.z);
   s.teleport(seki.x, seki.z, seki.yaw, 0, seki.y); s.step(1);
   if (far) { s.jump({}); while (s.state().screen !== "playing") await kl(); s.teleport(seki.x, seki.z, seki.yaw, 0, seki.y); s.step(1); }
-  window.__stand = { x: seki.x, z: seki.z };
+  s.step(z.kroki ?? 12); s.teleport(seki.x, seki.z, seki.yaw, 0, seki.y); s.step(1);
+  window.__stand = { x: seki.x, z: seki.z }; w = s.session.sim.world;
   for (const e of [...w].filter((e) => e.id >= 910000)) w.remove(e);
-  if (z.pusto) for (const e of [...w].filter((e) => e.id < 910000 && e.view && ["npc", "crowd", "enemy"].includes(e.view.kind) && Math.hypot(e.position.x - seki.x, e.position.z - seki.z) < z.pusto)) w.remove(e);
+  if (z.pusto) for (const e of [...w].filter((e) => e.id < 910000 && e.view && ["npc", "crowd", "enemy"].includes(e.view.kind) && Math.hypot(e.position.x - seki.x, e.position.z - seki.z) < z.pusto)) { e.position = { x: e.position.x + 300, y: e.position.y, z: e.position.z }; e.prevPosition = { ...e.position }; }
   let i = 0;
   for (const o of z.obsada ?? []) { const y = o.y ?? s.session.sim.streamer?.ground?.heightAt?.(o.x, o.z) ?? 0, p = { x: o.x, y, z: o.z };
     w.add({ id: (window.__id = (window.__id ?? 910000) + 1), position: p, prevPosition: { ...p }, yaw: o.yaw, prevYaw: o.yaw, pitch: 0, body: { radius: 0.38, height: 1.8 }, view: o.view, faction: "civilians", velocity: { x: 0, y: 0, z: 0 } }); i++; }
