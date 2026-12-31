@@ -1,0 +1,230 @@
+diff --git a/packages/sim/src/systems/ai/steering.ts b/packages/sim/src/systems/ai/steering.ts
+index 65f2bf092..87fe18cb2 100644
+--- a/packages/sim/src/systems/ai/steering.ts
++++ b/packages/sim/src/systems/ai/steering.ts
+@@ -235,6 +235,19 @@ export const detourStep = (world: World<Entity>, from: Vec3, goal: Vec3, win: Wi
+   return d ? followDetour(d, from) : null;
+ };
+ 
++/**
++ * How far one at `from` walks to `goal` on this floor (m): straight, or round by the near window as `detourStep` leads; Infinity with no way there,
++ * outside that window too (he would walk straight at it, up to the first wall).
++ */
++export const walkLength = (world: World<Entity>, from: Vec3, goal: Vec3): number => {
++  if (heightApart(world, goal, from) > SAME_FLOOR) return Infinity;
++  if (straightWalk(world, from, goal)) return Math.hypot(goal.x - from.x, goal.z - from.z);
++  const field = outsideWindow(NEAR_WINDOW, from, goal) ? null : (planDetour(world, from, goal)?.field ?? null);
++  const start = field ? startOf(field, from) : -1;
++  // Half cells to metres.
++  return field && start >= 0 ? (distOf(field, start) * NAV_CELL) / 2 : Infinity;
++};
++
+ /** How many cells cell `c` lies in from the edge of its raster: the edge's cells are 0. */
+ const inFromEdge = (r: Raster, c: number): number => {
+   const ix = c % r.cells;
+diff --git a/packages/sim/src/systems/police-stages.ts b/packages/sim/src/systems/police-stages.ts
+index 534f67185..d55bed52d 100644
+--- a/packages/sim/src/systems/police-stages.ts
++++ b/packages/sim/src/systems/police-stages.ts
+@@ -5,11 +5,11 @@ import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, TURNS_IN,
+ import { besideSpeed, goBy, takenBeside } from "../world/police-beside";
+ import { KEEPS_ON, keepsLine } from "../world/police-one-way";
+ import { clearOfMap, overForSolids, overIsClear } from "../world/police-solids";
+-import { backUp, heldAtTurn, sweepClear, turnShort } from "../world/police-turn";
++import { backUp, heldAtTurn, sweepClear, turnShort, turnsBack } from "../world/police-turn";
+ import { overForParked, parkedAhead } from "../world/police-parked";
+ import { gapRound, goRound, mayRound } from "../world/police-round";
+ import { oneCall, rowPlace } from "../world/police-row";
+-import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
++import { CREW_WAIT, crewIn, crewOut, crewWalk, crewWays, stepCrewActs } from "../world/police-crew";
+ import { deserted } from "../world/police-seats";
+ import { paceOf } from "../world/police-siren";
+ import { PARKED_INPUT, type PoliceStage, type PoliceUnit } from "../world/police-unit";
+@@ -22,6 +22,7 @@ import { type Flat, flat, watched } from "./police-answer";
+ import { isWreck } from "./traffic-wrecks";
+ import { beatOn, recall, release, wayBack } from "./police-dispatch";
+ import { TRACK_GRACE } from "./ai/ganger-perception";
++import { walkLength } from "./ai/steering";
+ import { securityKey } from "../world/reinforcements";
+ import { tessenHuntCars } from "../world/tessen-squad";
+ import { SEPARATION, SIDE_SEPARATION, crewToHer } from "../world/police-pursuit";
+@@ -121,6 +122,15 @@ export const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
+   return out;
+ };
+ 
++/**
++ * No farther than this (m) its crew walks to a call's place it does not drive up to (G-2290), on foot as they go: the way back takes them some 23 s of the
++ * 32 it waits for them (`CREW_WAIT`), the rest is their way round the car and up to its doors.
++ */
++const ON_FOOT = 60;
++/** Does its crew get on foot to the call's place and back to `body` in time? One late stays behind, and with both late the car, for good. */
++const walksThere = (ctx: SimContext, u: PoliceUnit, body: UnitCar): boolean =>
++  crewWays(u, body).every(([door, post]) => walkLength(ctx.world, door, post) <= ON_FOOT && walkLength(ctx.world, post, door) <= ON_FOOT);
++
+ /** One step of driving its way: the driver at the stick of its car, or on along the way with no body. */
+ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: UnitCar | null, dt: number): boolean => {
+   // Its end: its way's, or its place in the line of cars parked by it. It brakes for its place behind one still driving
+@@ -176,9 +186,9 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
+   if (place < u.path.length && place - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
+   const v = forwardSpeed(car);
+   // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).
+-  u.stuck = Math.abs(v) < 0.5 && u.path.length - u.along > ARRIVED.gap ? u.stuck + dt : 0;
+-  // With no way on where it turns back near its call its crew walks the rest (G-2290).
+-  if (!hunt && u.stage === "respond" && heldAtTurn(car, u.path, u.along, u.stuck, u.call.at)) return true;
++  u.stuck = Math.abs(v) < 0.5 && u.path.length - u.along > ARRIVED.gap && (hunt || !turnsBack(car, u.path, u.along)) ? u.stuck + dt : 0;
++  // With no way on where it turns back its crew walks the rest, where they get there and back (G-2290).
++  if (!hunt && u.stage === "respond" && heldAtTurn(u.path, u.along, u.stuck, dt) && walksThere(ctx, u, body)) return true;
+   u.unseen = watched(ctx, player, car.pos) ? 0 : u.unseen + dt;
+   if (u.stuck > STUCK_AFTER && u.unseen > UNSEEN_AFTER) {
+     giveUpBody(ctx, u, body);
+diff --git a/packages/sim/src/world/police-crew.ts b/packages/sim/src/world/police-crew.ts
+index 7c5e812a3..9487df3b2 100644
+--- a/packages/sim/src/world/police-crew.ts
++++ b/packages/sim/src/world/police-crew.ts
+@@ -65,6 +65,13 @@ const postOf = (car: Flat, at: Vec3, i: number): Vec3 => {
+   return { x: at.x - (dz / l) * side, y: at.y, z: at.z + (dx / l) * side };
+ };
+ 
++/** The way on foot of each of the crew in `car`, as it stands: from where he gets out by his door to his post at the call's place. */
++export const crewWays = (u: PoliceUnit, car: Car): [Vec3, Vec3][] =>
++  crewInside(u).map((i) => {
++    const out = exitSpot(car.car, i === 1);
++    return [{ x: car.position.x + out.x, y: car.position.y, z: car.position.z + out.z }, postOf(car.position, u.call.at, i)];
++  });
++
+ /** The crew of `u` in the world, in its order (null for one gone). */
+ const members = (ctx: SimContext, u: PoliceUnit): (Entity | null)[] => {
+   const all = ctx.world.with("security").entities;
+@@ -129,7 +136,9 @@ export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked
+     if (kept && !e.ai.alerted && e.ai.lastKnown) e.ai = { ...e.ai, lastKnown: null, search: 0 };
+     const goal = goalOf(u, car, parked, seats[i]!);
+     const to = car ? nextRound(car.car, e.position, goal, IN_REACH) : goal;
+-    if (to.x !== e.ai.home.x || to.z !== e.ai.home.z) e.ai = { ...e.ai, home: { x: to.x, y: e.ai.home.y, z: to.z } };
++    // At its door on the car's level: on a slope that of the call's place is another floor there, and it walked straight back, up to the first wall (G-2290).
++    const y = car && u.stage === "remount" ? car.position.y : u.call.at.y;
++    if (to.x !== e.ai.home.x || to.z !== e.ai.home.z) e.ai = { ...e.ai, home: { x: to.x, y, z: to.z } };
+   });
+ };
+ 
+diff --git a/packages/sim/src/world/police-turn.ts b/packages/sim/src/world/police-turn.ts
+index 3bbe0d8a4..b88dbb94e 100644
+--- a/packages/sim/src/world/police-turn.ts
++++ b/packages/sim/src/world/police-turn.ts
+@@ -34,10 +34,10 @@ const BACK_UP = { most: 8, speed: 1.5, from: 0.5, facing: 0.5 } as const;
+ /** Turning on the spot it leaves those standing there this much (m), or with less between them now none, reading its turn by steps of this (rad). */
+ const SWEEP = { room: 0.1, step: 0.1 } as const;
+ /**
+- * Stood there this long (s), as before going round somebody the map leaves no place round (`LAST_RESORT`), it has no way on (G-2290): with its call this
+- * near (m), as far as its crew walks in the minute a call takes, they get out there. Turning faster than this (rad/s) it is on its way round yet.
++ * Stood there this long (s) it has no way on (G-2290): longer than those it still gets by itself hold it up, going round one the map leaves no place round
++ * from `LAST_RESORT` on (at most 13.8 s, measured). Turning faster than this (rad/s) it is on its way round.
+  */
+-const HELD = { after: 10, near: 70, turning: 0.1 } as const;
++const HELD = { after: 16, turning: 0.1 } as const;
+ /** It looks for a place by steps of this (m), and reads the way across by as much. */
+ const STEP = 0.5;
+ 
+@@ -230,9 +230,13 @@ export const sweepClear = (car: CarState, path: LanePath, along: number, input:
+   return clears(side, side > 0 ? left : 2 * Math.PI - left) ? input : { ...input, steer: 0 };
+ };
+ 
++/** Is a unit turning on the spot where its way turns back? It gets on, though it drives nowhere. */
++export const turnsBack = (car: CarState, path: LanePath, along: number): boolean => Math.abs(car.ang.y) >= HELD.turning && foldNear(path, along, STEP) !== null;
++
+ /**
+- * Has a unit on a call stood `stuck` s where it turns back, with no way on and its call `at` near (G-2290)? Come round by somebody standing there it had one
+- * of the traffic before it, come up behind it as it turned: that one waited for it, it for that one, for as long as she stood there.
++ * Has a unit on a call, its last step of `dt` s the one, stood another `HELD.after` s of its `stuck` where it turns back, with no way on (G-2290)? Come round
++ * by somebody standing there it had one of the traffic before it, come up behind it as it turned: that one waited for it, it for that one, for as long as
++ * she stood there. Once in all that time: whether its crew walks on from there is a search of the way on foot, the same each step it stands.
+  */
+-export const heldAtTurn = (car: CarState, path: LanePath, along: number, stuck: number, at: { x: number; z: number }): boolean =>
+-  stuck > HELD.after && Math.abs(car.ang.y) < HELD.turning && foldNear(path, along, STEP) !== null && Math.hypot(at.x - car.pos.x, at.z - car.pos.z) <= HELD.near;
++export const heldAtTurn = (path: LanePath, along: number, stuck: number, dt: number): boolean =>
++  Math.floor(stuck / HELD.after) > Math.floor((stuck - dt) / HELD.after) && foldNear(path, along, STEP) !== null;
+diff --git a/packages/sim/test/police-turn-held.test.ts b/packages/sim/test/police-turn-held.test.ts
+index 0d2acdd3c..7c5e01917 100644
+--- a/packages/sim/test/police-turn-held.test.ts
++++ b/packages/sim/test/police-turn-held.test.ts
+@@ -4,7 +4,7 @@ import { TRAFFIC_ROUTES } from "../src/content/traffic";
+ import { stepStage } from "../src/systems/police-stages";
+ import { embody } from "../src/systems/police-unit-body";
+ import { lanePath } from "../src/world/police-lanes";
+-import { heldAtTurn } from "../src/world/police-turn";
++import { heldAtTurn, turnsBack } from "../src/world/police-turn";
+ import type { PoliceUnit } from "../src/world/police-unit";
+ import { lanePose } from "../src/world/traffic";
+ import { hitsOf } from "./crash-pace-scene";
+@@ -23,40 +23,53 @@ const points = [...Array.from({ length: 41 }, (_, k): [number, number] => [4000,
+ const PATH = lanePath(points, points.map(() => 10));
+ 
+ describe("a unit held up where its way turns back (G-2290)", () => {
+-  /** Standing `s` m along its way, `stuck` s, its call `far` m to the east, its car turning at `turning` rad/s. */
+-  const held = ({ s = 40, stuck = 10.1, far = 40, turning = 0 }): boolean => {
+-    const car = carOn(PATH, s, 0);
+-    car.ang.y = turning;
+-    return heldAtTurn(car, PATH, s, stuck, { x: car.pos.x + far, z: car.pos.z });
+-  };
+-
+-  it("after 10 s, its call within 70 m, not turning yet, and only there", () => {
+-    expect([9.9, 10.1].map((stuck) => held({ stuck }))).toEqual([false, true]);
+-    expect([69, 71].map((far) => held({ far }))).toEqual([true, false]);
+-    expect([-0.11, -0.09, 0.09, 0.11].map((turning) => held({ turning }))).toEqual([false, true, true, false]);
++  it("after every 16 s of standing, and only there", () => {
++    const held = ({ s = 40, stuck = 16 }): boolean => heldAtTurn(PATH, s, stuck + 0.005, 0.01);
++    expect([15.9, 16, 16.1, 31.9, 32, 0].map((stuck) => held({ stuck }))).toEqual([false, true, false, false, true, false]);
+     // From half a metre short of the point to 2 m past it.
+     expect([39.4, 39.6, 41.9, 42.1].map((s) => held({ s }))).toEqual([false, true, true, false]);
+-    const north = carOn(PATH, 40, 0);
+-    expect([69, 71].map((far) => heldAtTurn(north, PATH, 40, 11, { x: north.pos.x, z: north.pos.z - far }))).toEqual([true, false]);
+   });
+ 
+-  /** A step of a unit `stuck` s at the point, on `stage`: the stage it is on after it, "gone" with its car off the board (back on its beat, nobody looking). */
+-  const after = (stage: PoliceUnit["stage"], stuck: number, hunt = false): string => {
++  it("turning there faster than 0.1 rad/s it gets on", () => {
++    const turns = (turning: number, s = 40): boolean => {
++      const car = carOn(PATH, s, 0);
++      car.ang.y = turning;
++      return turnsBack(car, PATH, s);
++    };
++    expect([-0.11, -0.09, 0.09, 0.11].map((turning) => turns(turning))).toEqual([true, false, false, true]);
++    expect([39.4, 39.6, 41.9, 42.1].map((s) => turns(1, s))).toEqual([false, true, true, false]);
++  });
++
++  interface Step { stage?: PoliceUnit["stage"]; stuck?: number; hunt?: boolean; far?: number; turning?: number; wall?: boolean }
++  /** A step of a unit `stuck` s at the point, its call `far` m to the east: it after it, null with its car off the board (back on its beat, nobody looking). */
++  const step = ({ stage = "respond", stuck = 15.99, hunt = false, far = 40, turning = 0, wall = false }: Step): PoliceUnit | null => {
+     const sim = Simulation.fromSnapshot(tenOClock(), undefined, "off", "off");
+     teleportPlayer(sim, ground(4060, 4000, 0.05), 0);
+     if (hunt) hunted(sim, { x: 4060, y: 0, z: 4000 });
+     const ctx = ctxOf(sim);
+-    const u = sent(0, { at: { x: 4003, y: 0, z: 4005 }, kind: "secure", seconds: 60 }, stage, 40, PATH);
++    const { pos, q, vel } = carOn(PATH, 40, 0);
++    const u = sent(0, { at: ground(pos.x + far, pos.z), kind: "secure", seconds: 60 }, stage, 40, PATH);
+     u.stuck = stuck;
+     const body = embody(ctx, u, 0);
+-    const { pos, q, vel } = carOn(PATH, 40, 0);
+     Object.assign(body.car, { pos: { ...pos, y: ground(pos.x, pos.z, 0).y }, q, vel });
++    body.car.ang.y = turning;
++    if (wall) ctx.world.add({ id: ctx.streamer.takeId(), solid: { min: { x: pos.x + 19, y: -5, z: pos.z - 100 }, max: { x: pos.x + 20, y: 5, z: pos.z + 100 } } } as never);
+     stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
+-    return ctx.world.with("car").entities.some((e) => e.id === u.id) ? u.stage : "gone";
++    return ctx.world.with("car").entities.some((e) => e.id === u.id) ? u : null;
+   };
++  const after = (o: Step): string => step(o)?.stage ?? "gone";
+ 
+   it("it stops there as at its call's place, on its way to a call alone, not on its way back nor on Tessen's hunt", () => {
+-    expect([after("respond", 9.9), after("respond", 10.1), after("return", 10.1), after("respond", 10.1, true)]).toEqual(["respond", "arrive", "return", "respond"]);
++    expect([after({ stuck: 15.97 }), after({}), after({ stage: "return" }), after({ hunt: true })]).toEqual(["respond", "arrive", "return", "respond"]);
++  });
++
++  it("only where both of its crew walk there and back in time: 60 m, and a way round what stands between", () => {
++    // The farther of their doors is 1.2 m off its middle, his post 0.8 m to the side.
++    expect([after({ far: 58 }), after({ far: 62 }), after({ wall: true })]).toEqual(["arrive", "respond", "respond"]);
++  });
++
++  it("turning it does not stand", () => {
++    expect([step({ stuck: 5, turning: 0.05 })?.stuck, step({ stuck: 5, turning: 0.5 })?.stuck, step({ stuck: 5, turning: 0.5, hunt: true })?.stuck]).toEqual([5 + 1 / 60, 0, 5 + 1 / 60]);
+   });
+ 
+   it("by her stepping up to it half way round at (-304, -226) its crew is out within 20 s, neither touched nor pushed", () => {

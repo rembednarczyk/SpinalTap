@@ -1,0 +1,3 @@
+cd /home/user/SpinalTap/.claude/worktrees/cien2
+VITEST_MAX_WORKERS=2 /home/user/bin/seki-heavy timeout 900 pnpm exec vitest run $(cat /tmp/claude-0/s/999399459739/scratchpad/pm/cieniowanie/testy.lst) > /tmp/claude-0/s/999399459739/scratchpad/pm/cieniowanie/testy.log 2>&1; echo KONIEC $? >> /tmp/claude-0/s/999399459739/scratchpad/pm/cieniowanie/testy.log
+/home/user/bin/seki-heavy timeout 600 bash -c 'pnpm exec tsc --noEmit -p packages/engine; echo engine $?; pnpm exec tsc --noEmit -p packages/app; echo app $?' > /tmp/claude-0/s/999399459739/scratchpad/pm/cieniowanie/typy.log 2>&1; echo KONIEC >> /tmp/claude-0/s/999399459739/scratchpad/pm/cieniowanie/typy.log
