@@ -182,7 +182,7 @@ describe("graffiti (ADR-0058 stage 6)", () => {
       sum({ glassFree: false, base: 1.8 }),
       sum({ top: 4 }),
       sum({ top: 4, fixtures: [4, 7, 10, 13, 16, 19, 22].map((u) => ({ u0: u, u1: u + 0.5, bottom: 0, top: 2 })) }),
-    ]).toEqual([-841177660, -1621614717, -1069264876]);
+    ]).toEqual([-841177660, -1555554429, -782970860]);
   });
 
   it("keeps 5 cm off what is bolted on the wall", () => {
@@ -273,6 +273,32 @@ describe("graffiti (ADR-0058 stage 6)", () => {
       b: { x: w.b.x, z: 41 },
     }));
     expect(decals(inward).of("graffiti")).toHaveLength(0);
+  });
+
+  it("looks for a taller neighbour along the whole piece, from the wall's face to before the paint on a plinth band (ADR-0143 P3i)", () => {
+    /** Neighbours over the wall's face from `from` to `to` before it, `wide` of each 10 m of the row, 4 m from the wall's start. */
+    const beside = (from: number, to: number, wide = 10, top = 9) => ({ neighbourTop: (x: number, z: number) => (40 - z > from && 40 - z < to && Math.abs((x % 10) - 4) < wide / 2 ? top : null) });
+    const all = decals(row()).of("graffiti").length;
+    const count = (patch: Partial<DecalWall>): number => decals(row(patch)).of("graffiti").length;
+    expect([count(beside(0.02, 0.04)), count(beside(0.08, 0.12))]).toEqual([0, 0]);
+    expect([count(beside(-1, 0.02)), count(beside(0.12, 1))]).toEqual([all, all]);
+    // A post in the middle of the wall, between the pieces' ends: none lies over it.
+    const walls = row(beside(-1, 1, 0.24));
+    const g = decals(walls).of("graffiti");
+    expect(g.length).toBeGreaterThan(5);
+    for (const i of g) expect(Math.abs((i.x % 10) - 4)).toBeGreaterThan(graffitiLayout(i.variant).width / 2 - 0.02);
+    expect(decals(row()).of("graffiti").some((i) => Math.abs((i.x % 10) - 4) < graffitiLayout(i.variant).width / 2 - 0.2)).toBe(true);
+  });
+
+  it("goes on no house on church land and on no wall with a masonry one right before it (ADR-0143 P3i)", () => {
+    const walls = row();
+    const g = decals(walls, { church: new Set(walls.slice(0, 15).map((w) => w.osm)) }).of("graffiti");
+    expect(g.length).toBeGreaterThan(5);
+    expect(g.every((i) => i.x > 149)).toBe(true);
+    // The map's wall 0.1 m before the row's first half: 2 m of it hide the piece, 0.2 m do not.
+    const before = (height: number, kind = "wall") => decals(row(), {}, "targ", [], undefined, { barriers: [{ id: "w9", kind, height, line: [0, 39.9, 149, 39.9] }] } as never).of("graffiti").filter((i) => i.x < 149).length;
+    expect(before(2)).toBe(0);
+    expect([before(0.2), before(2, "fence")].every((n) => n > 5)).toBe(true);
   });
 
   it("stands its bottom over the paving under both its ends", () => {

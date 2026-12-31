@@ -3,10 +3,10 @@ import { TERRITORIES } from "../../../packages/core/src/world/territories";
 import { planShopfronts } from "../../../packages/engine/src/renderer/mapcity/facade-props";
 import { TERRITORY_GROUPS } from "../../../packages/sim/src/content/territory-groups";
 import { WORLD_SCENERY } from "../../../packages/sim/src/content/world-map";
-import { cityDecalWalls, hebiPlaces, raisedHouses } from "../src/decal-walls.ts";
+import { cityDecalWalls, hebiPlaces } from "../src/decal-walls.ts";
 import { cityFrames } from "../src/venue-boards.ts";
 
-/** What the graffiti's plan learns of the city's walls (ADR-0143 P3i): the light of their plaster, the venues' fronts, the houses built higher, where Hebi stands. */
+/** What the graffiti's plan learns of the city's walls (ADR-0143 P3i): the light of their plaster, the venues' fronts, where Hebi stands. */
 
 describe("the walls the graffiti goes on", () => {
   const frames = cityFrames(WORLD_SCENERY);
@@ -35,14 +35,6 @@ describe("the walls the graffiti goes on", () => {
 });
 
 describe("what else the plan is told of", () => {
-  it("has every house the game builds higher than the map, with what stands on its roof", () => {
-    const high = cityFrames(WORLD_SCENERY).filter((b) => (b.frame.b.rise ?? 0) > 0);
-    const raised = raisedHouses();
-    expect(high.length).toBeGreaterThan(5);
-    expect(raised.map((h) => h.top)).toEqual(high.map((b) => b.frame.top + b.frame.b.rise!));
-    expect(raised.every((h) => h.ring.length >= 3)).toBe(true);
-  });
-
   it("knows where the people of Hebi stand", () => {
     const hebi = TERRITORY_GROUPS.filter((g) => TERRITORIES[g.territory].faction === "hebi");
     expect(hebi.length).toBeGreaterThan(0);

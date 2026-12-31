@@ -4,7 +4,11 @@ import { describe, expect, it } from "vitest";
 import { segmentDistance } from "../../../packages/core/src/math/geometry2d.ts";
 import { GRAFFITI_TABLE, graffitiLayout } from "../../../packages/core/src/world/decals.ts";
 import { TERRITORIES } from "../../../packages/core/src/world/territories.ts";
+import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
 import { TERRITORY_GROUPS } from "../../../packages/sim/src/content/territory-groups.ts";
+import { churchHouses, loadChurchLand } from "../src/church-land.ts";
+import { type Pt, pointInRing } from "../src/geometry.ts";
+import { masonryBefore } from "../src/graffiti-clear.ts";
 import { BY_THE_WAY, GANG_REACH, GLOW_APART, SAME_APART } from "../src/graffiti-plan.ts";
 import { WORD_APART, wordOf } from "../src/graffiti-paint.ts";
 import { wayAway } from "../src/graffiti-way.ts";
@@ -19,17 +23,20 @@ interface House {
   readonly id: string;
   readonly x: number;
   readonly z: number;
+  readonly y: number;
+  readonly plinth: number;
+  readonly height: number;
   readonly outline: readonly number[];
   readonly listed?: boolean;
 }
-const chunks = tiles<{ chunks: { id: string; district: string; buildings: House[] }[] }>(".chunks.json").flatMap((t) => t.chunks);
+const chunks = tiles<{ chunks: { id: string; district: string; buildings: House[]; barriers?: LublinChunkData["barriers"] }[] }>(".chunks.json").flatMap((t) => t.chunks);
 const houses = chunks.flatMap((c) => c.buildings);
 const district = new Map(chunks.map((c) => [c.id, c.district]));
 const pieces = tiles<{ props: Record<string, { graffiti?: number[] }> }>(".props.json").flatMap((t) =>
   Object.entries(t.props).flatMap(([chunk, p]) =>
     Array.from({ length: (p.graffiti?.length ?? 0) / 5 }, (_, i) => {
-      const [x, , z, , variant] = p.graffiti!.slice(i * 5, i * 5 + 5) as [number, number, number, number, number];
-      return { ...graffitiLayout(variant), chunk, x, z };
+      const [x, y, z, yaw, variant] = p.graffiti!.slice(i * 5, i * 5 + 5) as [number, number, number, number, number];
+      return { ...graffitiLayout(variant), chunk, x, y, z, yaw };
     })));
 
 /** The house whose wall is nearest to a piece. */
@@ -62,6 +69,29 @@ describe("the graffiti of the shipped map", () => {
       expect(house.listed || monuments.has(house.id), `${GRAFFITI_TABLE[p.design]!.name} ${house.id}`).toBe(false);
       expect(["kanal", "chopina", "niecala"]).not.toContain(district.get(p.chunk));
     }
+  });
+
+  it("is on no house on church land (13 pieces on six of them before the curator's check)", () => {
+    const church = churchHouses(chunks as never, loadChurchLand());
+    expect(["w73822967", "w360030903", "w804725595", "w73824466", "w73824469", "w67508936"].filter((id) => !church.has(id))).toEqual([]);
+    expect(pieces.map((p) => houseAt(p).id).filter((id) => church.has(id))).toEqual([]);
+  });
+
+  it("is behind no masonry wall of the map nor in a taller house beside it, along all its width", () => {
+    const hides = masonryBefore(chunks);
+    const outlines = houses.map((b) => ({ b, ring: Array.from({ length: b.outline.length / 2 }, (_, i): Pt => ({ x: b.x + b.outline[i * 2]!, z: b.z + b.outline[i * 2 + 1]! })) }));
+    const lost: string[] = [];
+    for (const p of pieces) {
+      const n = { x: Math.sin(p.yaw), z: Math.cos(p.yaw) };
+      const at = (u: number): Pt => ({ x: p.x + n.z * u, z: p.z - n.x * u });
+      const name = `${GRAFFITI_TABLE[p.design]!.name} ${p.x}, ${p.z}`;
+      if (hides(at, -p.width / 2, p.width / 2, n, p.lift)) lost.push(`${name}: a wall`);
+      const near = outlines.filter(({ b }) => Math.hypot(b.x - p.x, b.z - p.z) < 120 && b.y + b.plinth + b.height > p.y + p.lift);
+      // Just before the paint on the wall and on its plinth band, 8 cm off it.
+      const before = [0.03, 0.09].flatMap((out) => Array.from({ length: 41 }, (_, i) => at((i / 40 - 0.5) * p.width)).map((q) => ({ x: q.x + n.x * out, z: q.z + n.z * out })));
+      if (before.some((q) => near.some(({ ring }) => pointInRing(q, ring)))) lost.push(`${name}: a house`);
+    }
+    expect(lost).toEqual([]);
   });
 
   it("keeps every design 60 m from itself and every word 15 m, and uses all but the hand with the sockets", () => {

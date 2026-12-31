@@ -20,7 +20,7 @@ export interface Eyes {
 }
 
 /** A house in the way: its outline and its top (world y). */
-export interface House {
+interface House {
   readonly ring: readonly Pt[];
   readonly top: number;
 }
@@ -36,7 +36,7 @@ const crossing = (a: Pt, c: Pt, p: Pt, q: Pt): number | null => {
 };
 
 /** `seen(at, n, ground, y, eyes)`: of the eyes (distances and turns; `VIEWS` of them), how many see the point `y` high on the wall at `at` whose front looks along `n`. */
-export const seenFrom = (chunks: readonly LublinChunkData[], raised: readonly House[] = []): ((at: Pt, n: Pt, ground: number, y: number, eyes?: Eyes) => number) => {
+export const seenFrom = (chunks: readonly LublinChunkData[]): ((at: Pt, n: Pt, ground: number, y: number, eyes?: Eyes) => number) => {
   const houses = new SpatialHash<House>(32);
   for (const b of chunks.flatMap((c) => c.buildings)) {
     const ring: Pt[] = [];
@@ -44,10 +44,6 @@ export const seenFrom = (chunks: readonly LublinChunkData[], raised: readonly Ho
     if (ring.length < 3) continue;
     const box = ringBounds(ring);
     houses.insert({ ring, top: b.y + b.plinth + b.height }, box.minX, box.minZ, box.maxX, box.maxZ);
-  }
-  for (const h of raised) {
-    const box = ringBounds(h.ring);
-    houses.insert(h, box.minX, box.minZ, box.maxX, box.maxZ);
   }
   return (at, n, ground, y, eyes = { far: FAR, turn: TURN }) => {
     const c = { x: at.x + n.x * 0.3, z: at.z + n.z * 0.3 };

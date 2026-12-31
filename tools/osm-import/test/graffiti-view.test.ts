@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StreetPropItem, StreetPropKind } from "../../../packages/core/src/world/city-geo.ts";
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
-import { hiddenBy } from "../src/graffiti-clear.ts";
+import { MASONRY_NEAR, hiddenBy, masonryBefore } from "../src/graffiti-clear.ts";
 import { VIEWS, seenFrom } from "../src/graffiti-seen.ts";
 import { MAIN_WAY, WAY_NEAR, seenOnWay, wayAway } from "../src/graffiti-way.ts";
 import { stretch } from "./graffiti-street.ts";
@@ -29,11 +29,6 @@ describe("seen over the houses before it", () => {
     expect([see(6.8, 11.65, over), see(8, 11.65, over)]).toEqual([1, 0]);
     expect(see(0.1, 11.65, { far: [13], turn: [0] })).toBe(0);
     expect(seenFrom([house(9)])(at, n, 0, 2)).toBeLessThan(35);
-  });
-
-  it("knows the houses the game builds higher than the map", () => {
-    const ring = [{ x: -5, z: 12 }, { x: 5, z: 12 }, { x: 5, z: 14 }, { x: -5, z: 14 }];
-    expect([seenFrom(NONE, [{ ring, top: 9 }])(at, n, 0, 2, over), seenFrom(NONE, [{ ring, top: 0.5 }])(at, n, 0, 2, over)]).toEqual([0, 1]);
   });
 });
 
@@ -75,6 +70,30 @@ describe("hidden by poles, trees and fences", () => {
     // Half way from an eye 1.65 m high the sight lines to the piece's four rows are 1.2 to 1.95 m high.
     expect(hidden([], 10, 0, fence(1.5, [-10, 5, 10, 5]))).toBe(0.5);
     expect(hidden([], 10, 0, fence(5, [4, 5, 10, 5]))).toBe(0);
+  });
+});
+
+describe("a masonry wall before a house's", () => {
+  /** A house's wall along +x at z = 0 that looks along +z, a piece on it from 1 to 3 m, a wall of the map with its axis `off` before it. */
+  const behind = (off: number, o: { kind?: string; height?: number; from?: number; to?: number; lift?: number } = {}): boolean => {
+    const { kind = "wall", height = 2, from = -5, to = 10, lift = 0.5 } = o;
+    return masonryBefore([chunk({ barriers: [{ id: "w1", kind, height, line: [from, off, to, off] }] })])((u) => ({ x: u, z: 0 }), 1, 3, { x: 0, z: 1 }, lift);
+  };
+
+  it("hides what is painted within 0.3 m behind it, also where its axis runs in the house; not farther off nor behind the front", () => {
+    expect(MASONRY_NEAR).toBe(0.3);
+    // A wall is 0.3 m thick: its near face lies 0.15 m before its axis.
+    expect([-0.2, -0.1, 0, 0.3, 0.44, 0.46].map((off) => behind(off))).toEqual([false, true, true, true, true, false]);
+    expect([behind(0.7, { kind: "city-wall" }), behind(0.49, { kind: "retaining-wall" }), behind(0.51, { kind: "retaining-wall" })]).toEqual([true, true, false]);
+  });
+
+  it("is of masonry, as high as the piece's foot and somewhere along the piece", () => {
+    expect(["fence", "hedge", "gate", "lift-gate"].map((kind) => behind(0.1, { kind }))).toEqual([false, false, false, false]);
+    expect([behind(0.1, { height: 0.49 }), behind(0.1, { height: 0.51 })]).toEqual([false, true]);
+    expect([behind(0.1, { from: 3.2 }), behind(0.1, { from: 2.9 }), behind(0.1, { to: 0.8 }), behind(0.1, { to: 1.1 })]).toEqual([false, true, false, true]);
+    // A thin end of a wall in the middle of the piece.
+    expect(behind(0.1, { from: 2.02, to: 2.04 })).toBe(true);
+    expect(masonryBefore([chunk({ barriers: undefined })])((u) => ({ x: u, z: 0 }), 1, 3, { x: 0, z: 1 }, 0.5)).toBe(false);
   });
 });
 

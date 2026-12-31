@@ -37,8 +37,8 @@ import { segmentDistance } from "../../../packages/core/src/math/geometry2d.ts";
 import type { Pt } from "./geometry.ts";
 import type { Tags } from "./osm.ts";
 import { addStreetDecals } from "./props-decals-street.ts";
-import { type House, seenFrom } from "./graffiti-seen.ts";
-import { hiddenBy } from "./graffiti-clear.ts";
+import { seenFrom } from "./graffiti-seen.ts";
+import { hiddenBy, masonryBefore } from "./graffiti-clear.ts";
 import { type DecalSpot, paintCity } from "./graffiti-plan.ts";
 import { LISTED_BUILDINGS } from "./listed-buildings.ts";
 import { yawOf } from "./props-place.ts";
@@ -109,8 +109,8 @@ export interface DecalWall {
 export interface DecalContext {
   /** Where the people of the gang of the snake stand (`TERRITORY_GROUPS`): its marks are near them only. */
   readonly hebi?: readonly Pt[];
-  /** The houses the game builds higher than the map: they stand before what is painted behind them. */
-  readonly raised?: readonly House[];
+  /** The map's ids of the houses on church land (`church-land.ts`): no graffiti goes on them. */
+  readonly church?: ReadonlySet<string>;
   /** The ground the game puts the furniture on (the shaped terrain): a piece's `y`. */
   readonly groundY: (p: Pt) => number;
   /** The paving drawn at a point; the ground without it. */
@@ -180,7 +180,9 @@ export const PLATE_HIGHEST = 3.2;
 export const STREET_REACH = 14;
 /** How far in front of a decal the ground must be open, and the corners' look-out for neighbours (m). */
 export const FRONT = 0.4;
-const OUT = 0.05;
+/** The neighbours are looked for this far off the wall, just before the paint on it and on its plinth band (m), and at least this often along the decal (m). */
+const OUT = [0.03, 0.1];
+const LOOK_STEP = 0.2;
 
 const dmDown = (v: number): number => Math.floor(v * 10 + 1e-6) / 10;
 const dmUp = (v: number): number => Math.ceil(v * 10 - 1e-6) / 10;
@@ -208,7 +210,7 @@ interface WallSpot {
 }
 
 /** Why a spot was turned down, for the importer's report. */
-export type Reject = "neighbour" | "board" | "decal" | "passage" | "front" | "top" | "district" | "fixture";
+export type Reject = "neighbour" | "board" | "decal" | "passage" | "front" | "top" | "district" | "fixture" | "masonry";
 
 /** A wall decal's stretch along its wall and its bottom and top (world y). */
 type Rect = { readonly u0: number; readonly u1: number; readonly bottom: number; readonly top: number; readonly paint?: boolean };
@@ -259,12 +261,10 @@ const settle = (site: Site, w: DecalWall, s: WallSpot, ctx: DecalContext, street
   if (height < MIN_HEIGHT || lift < 0 || lift > s.maxLift + 1e-6) return "top";
   const bottom = y + lift;
   const top = bottom + height;
-  for (const u of [u0, u1]) {
-    for (const yy of [bottom, top]) {
-      const p = pointOn(w, u, OUT);
-      const n = w.neighbourTop(p.x, p.z);
-      if (n !== null && n > yy) return "neighbour";
-    }
+  const looks = Math.ceil(s.width / LOOK_STEP);
+  for (let i = 0; i <= looks; i++) for (const out of OUT) {
+    const p = pointOn(w, u0 + (s.width * i) / looks, out);
+    if ((w.neighbourTop(p.x, p.z) ?? -Infinity) > bottom) return "neighbour";
   }
   if (w.boards.some((b) => b.u0 < u1 + BOARD_ROOM && b.u1 > u0 - BOARD_ROOM && b.bottom < top + BOARD_ROOM && b.top > bottom - BOARD_ROOM)) return "board";
   if (s.kind === "graffiti" && !s.behind && w.fixtures?.some((b) => b.u0 < u1 + FIXTURE_ROOM && b.u1 > u0 - FIXTURE_ROOM && b.bottom < top && b.top > bottom)) return "fixture";
@@ -460,9 +460,10 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
   const byBuilding = new Map<string, DecalWall[]>();
   for (const w of walls) byBuilding.set(w.building, [...(byBuilding.get(w.building) ?? []), w]);
   const spots: DecalSpot[] = [];
-  const seen = seenFrom(site.chunks, ctx.raised);
+  const seen = seenFrom(site.chunks);
   const lamps = [...byChunk.values()].flat().filter((i) => LAMPS.has(i.prop));
   const hidden = hiddenBy([...byChunk.values()].flat(), site.chunks);
+  const masonry = masonryBefore(site.chunks);
   for (const [building, list] of byBuilding) {
     const tags = ctx.buildingTags?.get(list[0]!.osm);
     // What each wall already carries: its doors (ADR-0058 stage 9), then the plate, the graffiti round them.
@@ -473,7 +474,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
       if (typeof got === "string") rejected[`house-plate ${got}`] = (rejected[`house-plate ${got}`] ?? 0) + 1;
       else put(got);
     }
-    if (isProtected(list[0]!, tags)) continue;
+    if (isProtected(list[0]!, tags) || ctx.church?.has(list[0]!.osm)) continue;
     list.forEach((w, k) => {
       // Where a hand stops to write: the wall's ends, its doors and pipes.
       const edges = [0, w.length, ...taken[k]!.flatMap((r) => [r.u0, r.u1]), ...(w.fixtures ?? []).filter(isPipe).map((r) => (r.u0 + r.u1) / 2)];
@@ -492,7 +493,8 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
             share: (PAINT[w.district] ?? 0) * ZONE_SHARE[zone],
             put: (p) => {
               // A building over a district's edge: the piece goes by the district it is in.
-              const got = (PAINT[site.chunkAt(pointOn(w, p.u))?.district ?? ""] ?? 0) <= 0 ? "district" : settle(site, w, { kind: "graffiti", ...p }, ctx, zone !== "mural", taken[k]!);
+              const got = (PAINT[site.chunkAt(pointOn(w, p.u))?.district ?? ""] ?? 0) <= 0 ? "district"
+                : masonry((u) => pointOn(w, u), p.u - p.width / 2, p.u + p.width / 2, { x: w.nx, z: w.nz }, p.bottom - ctx.groundY(pointOn(w, p.u))) ? "masonry" : settle(site, w, { kind: "graffiti", ...p }, ctx, zone !== "mural", taken[k]!);
               if (typeof got === "string") rejected[`graffiti ${got}`] = (rejected[`graffiti ${got}`] ?? 0) + 1;
               else put(got);
               return typeof got !== "string";

@@ -7,6 +7,7 @@ import type { StreetPropItem, StreetPropKind } from "../../../packages/core/src/
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
 import type { Pt } from "./geometry.ts";
 import { segmentDistance } from "../../../packages/core/src/math/geometry2d.ts";
+import { BARRIER_THICKNESS, type BarrierKind } from "../../../packages/core/src/world/barriers.ts";
 
 /** What stands up into the view, as upright posts round its place: radius, from and up to what height over its foot (m). */
 type Post = readonly [r: number, from: number, to: number];
@@ -76,5 +77,34 @@ export const hiddenBy = (items: readonly StreetPropItem[], chunks: readonly Lubl
       }
     }
     return hidden / (cols * rows);
+  };
+};
+
+/** The barriers one does not see through, and how near before a wall one of them hides what is painted on it (m). */
+const MASONRY: ReadonlySet<BarrierKind> = new Set(["wall", "retaining-wall", "city-wall"]);
+export const MASONRY_NEAR = 0.3;
+
+/**
+ * `behind(at, from, to, n, lift)`: does a masonry wall of the map run through the first `MASONRY_NEAR` metres before a house's
+ * wall, whose front looks along `n`, anywhere between `from` and `to` along it, higher than `lift` over the ground?
+ */
+export const masonryBefore = (chunks: readonly Pick<LublinChunkData, "barriers">[]): ((at: (u: number) => Pt, from: number, to: number, n: Pt, lift: number) => boolean) => {
+  const walls = new SpatialHash<Block>(16);
+  for (const f of chunks.flatMap((c) => c.barriers ?? [])) {
+    if (!MASONRY.has(f.kind)) continue;
+    const r = BARRIER_THICKNESS[f.kind] / 2;
+    for (let k = 0; k + 3 < f.line.length; k += 2) {
+      const [a, c] = [{ x: f.line[k]!, z: f.line[k + 1]! }, { x: f.line[k + 2]!, z: f.line[k + 3]! }];
+      walls.insert({ a, c, r, foot: 0, top: f.height }, Math.min(a.x, c.x) - r, Math.min(a.z, c.z) - r, Math.max(a.x, c.x) + r, Math.max(a.z, c.z) + r);
+    }
+  }
+  return (at, from, to, n, lift) => {
+    const count = Math.max(1, Math.ceil((to - from) / 0.1));
+    for (let i = 0; i <= count; i++) for (const out of [0.02, 0.1, 0.2, MASONRY_NEAR]) {
+      const w = at(from + ((to - from) * i) / count);
+      const p = { x: w.x + n.x * out, z: w.z + n.z * out };
+      if (walls.query(p.x, p.z, p.x, p.z).some((b) => b.top > lift && segmentDistance(p.x, p.z, b.a.x, b.a.z, b.c.x, b.c.z) < b.r)) return true;
+    }
+    return false;
   };
 };

@@ -54,7 +54,7 @@ describe("the plan of the city's graffiti", () => {
   it("is the same for the same map, piece by piece", () => {
     expect(city()).toEqual(plan);
     const sum = plan.reduce((h, p) => (Math.imul(h, 31) + Math.round(p.u * 100) + p.design * 1009 + Math.round(p.bottom * 100) * 7 + p.age! * 3 + p.hue! * 5 + p.layer! * 11 + Math.round(p.width * 10) * 13) | 0, 7);
-    expect([plan.length, sum]).toEqual([149, -1577908469]);
+    expect([plan.length, sum]).toEqual([149, 418671695]);
   });
 
   it("paints a name where at most a twentieth of it is behind poles and trees, a mural a tenth", () => {
