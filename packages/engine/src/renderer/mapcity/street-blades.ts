@@ -28,8 +28,15 @@ export const STREET_BLADE = {
   /** A letter's height, and how much larger the Latin ones are drawn: a capital fills two thirds of what a kanji does. */
   letter: 0.48,
   latin: 1.3,
-  /** How much further out a letter's stroke is drawn than the atlas has it (its pixels): half as thick again. */
+  /** How much further out a letter's stroke is drawn than the atlas has it (its pixels): half as thick again; the dense kanji's less, or from afar they are one white patch. */
   bold: 2.4,
+  kanji: 1.8,
+  /** How white a stroke's middle is, and the kanji's. */
+  white: 0.5,
+  calm: 0.425,
+  /** The tube down the case's front edge, all that is seen of a sign from right before its house (m), and how far before the case it stands. */
+  tube: 0.036,
+  front: 0.06,
   /** From letter to letter at the most, and the room the letters have down the face. */
   pitch: 0.78,
   room: 2.1,
@@ -42,6 +49,8 @@ const B = STREET_BLADE;
  * how light it makes a dark wall right by a sign, of whatever colour, and how strong Neon Koi's is.
  */
 export const WALL_POOL = { seed: 200, blade: 1.5, koi: 0.85, out: 0.16, light: 0.15, pink: 0.47 } as const;
+/** The seed of the tube down a case's front edge, among the beams too: its light is the faces', it lends the walls none of its own. */
+export const BLADE_EDGE_SEED = 202;
 
 /** What the seed of a blade's face starts from among the ads: then ten times its letters and its cell among the banners. */
 export const STREET_BLADE_SEED = 100;
@@ -58,6 +67,8 @@ export interface StreetBlade {
   readonly color: string;
   /** How many times the size of the common one it is. */
   readonly size?: number;
+  /** From the wall to its case where that is more than `STREET_BLADE.off` (m): before a balcony. */
+  readonly off?: number;
 }
 
 /** From the west, the north side and then the south: in the sketch they hang close together towards the ends of the street, now lower and now higher. */
@@ -68,14 +79,14 @@ export const STREET_BLADES: readonly StreetBlade[] = [
   { id: "w67499283", x: 300.2, y: 7, cell: 1, letters: 3, color: "#ff2e88" },
   { id: "w67499274", x: 305.4, y: 6.6, cell: 2, letters: 2, color: "#2bff8a" },
   { id: "w67499276", x: 313.2, y: 6.8, cell: 0, letters: 4, color: "#ffb000", size: 1.25 },
-  { id: "w67499278", x: 336.7, y: 6.2, cell: 7, letters: 3, color: "#00e5ff" },
+  { id: "w67499278", x: 335.05, y: 6.4, cell: 7, letters: 3, color: "#00e5ff" },
   { id: "w67498732", x: 357.8, y: 6.4, cell: 4, letters: 4, color: "#ffb000", size: 0.85 },
-  { id: "w67498732", x: 362.1, y: 6.4, cell: 2, letters: 2, color: "#2bff8a", size: 0.85 },
+  { id: "w67498732", x: 361.1, y: 5.2, cell: 2, letters: 2, color: "#2bff8a", off: 0.9 },
   { id: "w66330642", x: 300.8, y: 6.3, cell: 2, letters: 2, color: "#2bff8a" },
-  { id: "w66330638", x: 328.6, y: 6.6, cell: 1, letters: 3, color: "#ff2e88" },
+  { id: "w66330638", x: 328.6, y: 6.6, cell: 1, letters: 3, color: "#ff2e88", size: 1.25 },
   { id: "w67498760", x: 348.7, y: 6.2, cell: 3, letters: 3, color: "#b46cff" },
-  { id: "w67498760", x: 356.8, y: 6.3, cell: 7, letters: 3, color: "#00e5ff" },
-  { id: "w67498760", x: 359.9, y: 7.6, cell: 0, letters: 4, color: "#ffb000" },
+  { id: "w67498760", x: 357.35, y: 6.8, cell: 7, letters: 3, color: "#00e5ff", size: 1.25 },
+  { id: "w67498760", x: 359.9, y: 7.6, cell: 0, letters: 4, color: "#ffb000", size: 1.25 },
   { id: "r1156579", x: 370.4, y: 6.3, cell: 2, letters: 2, color: "#2bff8a", size: 1.25 },
   { id: "r1156579", x: 374.4, y: 7.4, cell: 5, letters: 3, color: "#ff2e88", size: 1.25 },
   { id: "r1156579", x: 378.4, y: 6, cell: 6, letters: 4, color: "#00e5ff" },
@@ -86,6 +97,12 @@ export const STREET_BLADES: readonly StreetBlade[] = [
 /** The houses with an upright sign: the old holograms on their walls, drawn by chance, are not hung beside them. */
 const LOOKS: ReadonlySet<number> = new Set(STREET_BLADES.map((b) => lookOfId(b.id)));
 export const hasStreetBlade = (f: FacadeFrame): boolean => LOOKS.has(f.b.look >>> 0);
+
+/** How far out from its wall a blade begins and ends (m). */
+export const bladeReach = (b: StreetBlade): readonly [number, number] => {
+  const off = b.off ?? B.off;
+  return [off, off + B.wide * (b.size ?? 1)];
+};
 
 /** A blade on its wall: metres along it, and its middle's height in the world. */
 export interface HungBlade {
@@ -101,7 +118,7 @@ export const streetBlades = (f: FacadeFrame, ground: SignGround): readonly HungB
   return STREET_BLADES.filter((b) => lookOfId(b.id) === f.b.look >>> 0).flatMap((blade): HungBlade[] => {
     for (const wall of f.walls) {
       const u = ((blade.x - wall.a.x) * wall.length) / (wall.b.x - wall.a.x);
-      if (!(u > 0 && u < wall.length) || !isFront(f, wall) || hushedOnWall(f.b.remembrance, wall, u, u, 0, B.off + B.wide * (blade.size ?? 1))) continue;
+      if (!(u > 0 && u < wall.length) || !isFront(f, wall) || hushedOnWall(f.b.remembrance, wall, u, u, 0, bladeReach(blade)[1])) continue;
       const z = wall.a.z + ((wall.b.z - wall.a.z) * u) / wall.length;
       return [{ blade, wall, u, y: (ground(blade.x + wall.nx, z + wall.nz) ?? f.b.foot) + blade.y }];
     }
@@ -144,9 +161,12 @@ export const planStreetBladeLights = (sink: MeshSink, frames: readonly FacadeFra
     const color: Rgba = [...hexColor(h.blade.color).slice(0, 3), 1] as unknown as Rgba;
     wallPool(sink, w, h.u, h.y, B.deep, B.high * size, WALL_POOL.blade, color, WALL_POOL.light / (0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2]));
     const uv2: Uv = [STREET_BLADE_SEED + 10 * h.blade.letters + h.blade.cell, MAP_SIGN_KIND.ad];
+    const [near, far] = bladeReach(h.blade);
+    const half = (B.high * size) / 2;
+    const e = (up: number, along: number): Vec => at(h, far + B.front, up, (along * B.deep) / 2);
+    quadUv(sink, [e(-half, -1), e(-half, 1), e(half, 1), e(half, -1)], { x: w.nx, y: 0, z: w.nz }, color, [[0, 0], [1, 0], [1, 1], [0, 1]], [BLADE_EDGE_SEED, MAP_SIGN_KIND.beam]);
     for (const side of [1, -1] as const) {
       const c = (out: number, up: number): Vec => at(h, out, up, side * (B.deep / 2 + B.proud));
-      const [near, far, half] = [B.off, B.off + B.wide * size, (B.high * size) / 2];
       // As the shops' blades have it (`blade`): the face that looks along the wall reads its outer edge on its left.
       const uv: readonly [Uv, Uv, Uv, Uv] = side > 0 ? [[1, 0], [0, 0], [0, 1], [1, 1]] : [[0, 0], [1, 0], [1, 1], [0, 1]];
       quadUv(sink, [c(near, -half), c(far, -half), c(far, half), c(near, half)], { x: dx * side, y: 0, z: dz * side }, color, uv, uv2);
@@ -162,8 +182,9 @@ export const planStreetBladeCases = (sink: MeshSink, frames: readonly FacadeFram
     // A box's own z along the wall, so its x runs out of it.
     const rotY = Math.atan2(h.wall.b.x - h.wall.a.x, h.wall.b.z - h.wall.a.z);
     const size = h.blade.size ?? 1;
-    sink.box(at(h, B.off + (B.wide * size) / 2, 0, 0), B.wide * size + 0.06, B.high * size + 0.06, B.deep, CASE, { rotY });
-    for (const up of [-0.36, 0.36]) sink.box(at(h, B.off / 2, up * B.high * size, 0), B.off, 0.05, 0.05, IRON, { rotY });
+    const [near, far] = bladeReach(h.blade);
+    sink.box(at(h, (near + far) / 2, 0, 0), B.wide * size + 0.06, B.high * size + 0.06, B.deep, CASE, { rotY });
+    for (const up of [-0.36, 0.36]) sink.box(at(h, near / 2, up * B.high * size, 0), near, 0.05, 0.05, IRON, { rotY });
   }
 };
 
@@ -192,17 +213,22 @@ export const STREET_BLADE_GLSL = /* glsl */ `if (seed > ${n1(STREET_BLADE_SEED -
       float in1 = step(abs(px.x), 50.0) * step(abs(px.y), 0.5 * min(step1, 96.0));
       vec2 auv = vec2((cell + 0.5 + px.x / 128.0) / 8.0, 0.5 * (1.0 - (256.0 + (k + 0.5 - 0.5 * n) * step1 + px.y) / 512.0));
       float core = texture2D(ads, auv).r;
-      vec2 o = vec2(${n1(B.bold)} / 1024.0, 0.0);
+      float dense = step(1.5, cell) * step(cell, 3.5);
+      vec2 o = vec2(mix(${n1(B.bold)}, ${n1(B.kanji)}, dense) / 1024.0, 0.0);
       vec2 d = o.xx * 0.707;
       float m = max(core, max(max(texture2D(ads, auv + o).r, texture2D(ads, auv - o).r), max(texture2D(ads, auv + o.yx).r, texture2D(ads, auv - o.yx).r)));
       m = max(m, max(max(texture2D(ads, auv + d).r, texture2D(ads, auv - d).r), max(texture2D(ads, auv + vec2(d.x, -d.y)).r, texture2D(ads, auv + vec2(-d.x, d.y)).r))) * in1;
       float soft = (texture2D(ads, auv, 3.0).r + texture2D(ads, auv, 4.0).r) * in1;
       a = (rim * 1.4 + m * 1.5 + soft * 0.38 + 0.42 * exp(-off * 12.0) + 0.05) * hum;
-      col = mix(col, vec3(1.0), 0.5 * max(core * in1, rim * (1.0 - smoothstep(0.1, 0.55, off / thick))));
+      col = mix(col, vec3(1.0), max(mix(${n1(B.white)}, ${n1(B.calm)}, dense) * core * in1, ${n1(B.white)} * rim * (1.0 - smoothstep(0.1, 0.55, off / thick))));
     } else `;
 
-/** The pool of a sign's colour on its wall, in the beams' branch: full right by the light, gone at the sheet's edge, and none by day. */
-export const WALL_POOL_GLSL = /* glsl */ `if (seed > ${n1(WALL_POOL.seed - 0.5)}) {
+/** The pool of a sign's colour on its wall, in the beams' branch: full right by the light, gone at the sheet's edge, and none by day; and the tube down a case's front, never under two pixels wide. */
+export const WALL_POOL_GLSL = /* glsl */ `if (seed > ${n1(BLADE_EDGE_SEED - 0.5)}) {
+      float off = abs(uv.x - 0.5) * ${n1(B.deep)} / max(${n1(B.tube / 2)}, 0.0014 * length(cameraPosition - vWorld));
+      a = 1.4 * (1.0 - smoothstep(0.6, 1.1, off)) * hum;
+      col = mix(col, vec3(1.0), ${n1(B.white)} * (1.0 - smoothstep(0.1, 0.55, off)));
+    } else if (seed > ${n1(WALL_POOL.seed - 0.5)}) {
       vec2 p = abs(uv * 2.0 - 1.0);
       p = p * p * (3.0 - 2.0 * p);
       float k = (1.0 - p.x) * (1.0 - p.y);

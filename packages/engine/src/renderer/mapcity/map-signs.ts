@@ -24,9 +24,10 @@ import { FONT, canDrawJapanese, drawLabel, isCjk } from "./sign-lettering";
  *
  * A rod wider than three pixels is a tube of light, not a stripe: `near` its width in pixels from which and at which it is
  * one in full, `white` how far its middle goes over to white, `core` from where to where across it that light dies (in its
- * radii), `halo` how many radii out its coloured rim reaches and from where on it dies.
+ * radii), `halo` how many radii out its coloured rim reaches and from where on it dies. Past `far` (m, from and to) it burns
+ * by `dim` lower at night: the rows down there lie over each other, and their colours added up to white.
  */
-export const ROD_LOOK = { pixel: 0.0014, least: 3.6, share: 0.08, green: 0, day: 1.3, most: 1, near: [3, 4], white: 0.25, core: [0.2, 0.7], halo: [0.7, 1.5] } as const;
+export const ROD_LOOK = { pixel: 0.0014, least: 3.6, share: 0.08, green: 0, day: 1.3, most: 1, near: [3, 4], white: 0.25, core: [0.2, 0.7], halo: [0.7, 1.5], far: [50, 70], dim: 0.25 } as const;
 const f1 = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 /** How much of a tube of light a rod is, `dist` metres away. */
 const ROD_NEAR = `smoothstep(${f1(ROD_LOOK.near[0])}, ${f1(ROD_LOOK.near[1])}, ${2 * NEON_CURTAIN.radius} / (${ROD_LOOK.pixel} * max(dist, 0.1)))`;
@@ -316,7 +317,7 @@ ${DUSK_NEON_STREAK_GLSL}  }
     // Close by a white core in a soft rim of its colour; by day the glass alone, to its edge.
     float full = ${ROD_NEAR};
     float lamp = clamp(intensity * 2.0 - 1.0, 0.0, 1.0);
-    float off = abs(vAcross);
+    a *= 1.0 - ${ROD_LOOK.dim} * lamp * smoothstep(${f1(ROD_LOOK.far[0])}, ${f1(ROD_LOOK.far[1])}, dist); float off = abs(vAcross);
     col = mix(col, vec3(1.0), ${ROD_LOOK.white} * full * lamp * (1.0 - smoothstep(${ROD_LOOK.core[0]}, ${ROD_LOOK.core[1]}, off)));
     a *= mix(1.0, 1.0 - mix(smoothstep(0.95, 1.05, off), smoothstep(${ROD_LOOK.halo[0]}, ${ROD_LOOK.halo[1]}, off), lamp), full);
   }

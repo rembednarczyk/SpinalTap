@@ -1,10 +1,11 @@
 import type { ViewDescriptor } from "@seki/core";
 import { Color3, DynamicTexture, type Scene, StandardMaterial, TransformNode, type Vector3 } from "../babylon";
 import { marksScene } from "../npr/city-look";
+import { FarTube } from "../npr/far-tube";
 import { LightMark } from "../npr/light-mark";
 import type { ToonMaterials } from "../npr/toon-material";
 import { sinkToMesh } from "./dressing";
-import { planKoiSign } from "./koi-sign-plan";
+import { TUBE, planKoiSign } from "./koi-sign-plan";
 import type { PropView } from "./props";
 
 type Neon = Extract<ViewDescriptor, { kind: "neon" }>;
@@ -58,7 +59,7 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
   const plan = planKoiSign(([u, y, w]) => ({ x: -u, y, z: w }));
   const metal = sinkToMesh(scene, `${name}-metal`, plan.metal, true);
   metal.material = materials.get("facade");
-  const tubes = sinkToMesh(scene, `${name}-tubes`, plan.tubes);
+  const tubes = sinkToMesh(scene, `${name}-tubes`, plan.tubes, true);
   const mat = new StandardMaterial(`${name}-mat`, scene);
   mat.disableLighting = true;
   mat.backFaceCulling = false;
@@ -66,6 +67,7 @@ export const buildKoiSign = (scene: Scene, materials: ToonMaterials, name: strin
   mat.emissiveTexture = tex;
   mat.emissiveColor = new Color3(...NAME_HALO);
   if (marksScene(materials.cityLook)) new LightMark(mat);
+  new FarTube(mat, TUBE.letter);
   tubes.material = mat;
   for (const m of [metal, tubes]) {
     m.parent = root;
