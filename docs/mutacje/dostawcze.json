@@ -1,0 +1,330 @@
+{
+  "opis": "G-2224: linia aut dostawczych między bryłami ulic pieszych",
+  "testy": [
+    "packages/sim/test/van-line.test.ts",
+    "tools/osm-import/test/traffic-layer.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "dostawy po osi, linia niepodłączona",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "streetPieces().flatMap(vanWay)",
+      "zamiana": "streetPieces()",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przed przewężeniem bez prostego końca",
+      "plik": "packages/sim/src/content/van-line.ts",
+      "tekst": "(!blocked || i % WAYS === STEEP) && ",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "za przewężeniem start skosem",
+      "plik": "packages/sim/src/content/van-line.ts",
+      "tekst": "start && (i === 0 || w === STEEP)",
+      "zamiana": "start",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "płot nie ustępuje dostawie",
+      "plik": "packages/sim/src/content/barrier-room.ts",
+      "tekst": " || carGrid(t).vans.near(x, z, r + more)",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "płot przy dostawie jak przy aucie",
+      "plik": "packages/sim/src/content/barrier-room.ts",
+      "tekst": "CAR_ROOM + half, VAN_MORE)",
+      "zamiana": "CAR_ROOM + half)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/baked-terrain.test.ts",
+        "packages/sim/test/barriers.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odstęp płotu ×0,5",
+      "plik": "packages/sim/src/content/barrier-room.ts",
+      "tekst": "/ 2 + 0.25 + LINE_MARGIN",
+      "zamiana": "/ 2 + 0.125 + LINE_MARGIN",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odstęp płotu ×3",
+      "plik": "packages/sim/src/content/barrier-room.ts",
+      "tekst": "/ 2 + 0.25 + LINE_MARGIN",
+      "zamiana": "/ 2 + 0.75 + LINE_MARGIN",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pod autem ×0,5",
+      "plik": "packages/sim/src/content/van-room.ts",
+      "tekst": "[UNDER, OVER] = [0.15, ",
+      "zamiana": "[UNDER, OVER] = [0.075, ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pod autem ×3",
+      "plik": "packages/sim/src/content/van-room.ts",
+      "tekst": "[UNDER, OVER] = [0.15, ",
+      "zamiana": "[UNDER, OVER] = [0.45, ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nad autem ×0,5",
+      "plik": "packages/sim/src/content/van-room.ts",
+      "tekst": "VEHICLE_SIZE.delivery.height) + 0.1]",
+      "zamiana": "VEHICLE_SIZE.delivery.height) + 0.05]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nad autem ×3",
+      "plik": "packages/sim/src/content/van-room.ts",
+      "tekst": "VEHICLE_SIZE.delivery.height) + 0.1]",
+      "zamiana": "VEHICLE_SIZE.delivery.height) + 0.3]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ROUNDS ×3 (bez skutku: granica prób, żadna przejezdna ulica jej nie sięga)",
+      "plik": "packages/sim/src/content/van-line.ts",
+      "tekst": "const ROUNDS = 25;",
+      "zamiana": "const ROUNDS = 75;",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "van-line.ts:60 argument (bez skutku: wartość początkowa sumy nadpisywana przy pierwszym punkcie)",
+      "plik": "packages/sim/src/content/van-line.ts",
+      "tekst": "const lengthOf = (pts: readonly Pt[]): number => pts.reduce((l, p, i) => (i === 0 ? 0 : l + Math.hypot(p[0] - pts[i - 1]![0], p[1] - pts[i - 1]![1])), 0);",
+      "zamiana": "const lengthOf = (pts: readonly Pt[]): number => pts.reduce((l, p, i) => (i === 0 ? 0 : l + Math.hypot(p[0] - pts[i - 1]![0], p[1] - pts[i - 1]![1])), 1);",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "van-room.ts:74 warunek (bez skutku: tylko przyspiesza: dalsze bryły odrzuca drugi filtr)",
+      "plik": "packages/sim/src/content/van-room.ts",
+      "tekst": "o.some((p) => p[0] > box.minX - REACH && p[0] < box.maxX + REACH)",
+      "zamiana": "true",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "van-room.ts:79 warunek (bez skutku: grunt pod bryłą czytany w innym rogu, różnica mniejsza niż próg)",
+      "plik": "packages/sim/src/content/van-room.ts",
+      "tekst": "projectOn(axis, c[0], c[1]).d < projectOn(axis, b[0], b[1]).d",
+      "zamiana": "true",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "ROUNDS ×0,5 (bez skutku: granica prób, żadna przejezdna ulica jej nie sięga)",
+      "plik": "packages/sim/src/content/van-line.ts",
+      "tekst": "const ROUNDS = 25;",
+      "zamiana": "const ROUNDS = 13;",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "van-line.ts:78 warunek (bez skutku: linia ma zawsze co najmniej trzy punkty)",
+      "plik": "packages/sim/src/content/van-line.ts",
+      "tekst": "n > 2",
+      "zamiana": "true",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "van-room.ts:57 warunek (bez skutku: płotów zerowej długości nie ma)",
+      "plik": "packages/sim/src/content/van-room.ts",
+      "tekst": "len > 0",
+      "zamiana": "true",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "wiersz tabeli mimo innej osi: x",
+      "plik": "packages/sim/src/content/lublin/van-slot.ts",
+      "tekst": "p[0] === axis[i]![0] && ",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wiersz tabeli mimo innej osi: z",
+      "plik": "packages/sim/src/content/lublin/van-slot.ts",
+      "tekst": " && p[1] === axis[i]![1]",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wiersz tabeli mimo innej długości osi",
+      "plik": "packages/sim/src/content/lublin/van-slot.ts",
+      "tekst": "row.axis.length === axis.length && ",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
+    },
+    {
+      "nazwa": "linia dostawy inna niż w tabeli",
+      "plik": "packages/sim/src/content/van-line.ts",
+      "tekst": "const [OFF, BEND, WHEEL] = [1, 300, 10000];",
+      "zamiana": "const [OFF, BEND, WHEEL] = [1, 200, 10000];",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
+    },
+    {
+      "nazwa": "tabela niewgrana w testach",
+      "plik": "tools/osm-import/src/tiles-install.ts",
+      "tekst": "if (!vanTable()) setVanTable(VAN_LINES);",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
+    },
+    {
+      "nazwa": "tabela nieczytana (bez skutku: linie liczone od nowa są te same, tylko wolniej)",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "heldVanRow(r.id, r.points) ?? ",
+      "zamiana": "",
+      "oczekiwanie": "przechodzi",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osm:props nie pisze tabeli linii",
+      "plik": "tools/osm-import/src/props.ts",
+      "tekst": "writeTable(VANS_OUT, emitVans(vans));",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/osm-import/test/van-table.test.ts"
+      ]
+    },
+    {
+      "nazwa": "tabela wgrana drugi raz (bez skutku: ta sama tabela)",
+      "plik": "tools/osm-import/src/tiles-install.ts",
+      "tekst": "!vanTable()",
+      "zamiana": "true",
+      "oczekiwanie": "przechodzi",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
+    },
+    {
+      "nazwa": "dostawa bez linii: warunek zawsze prawdziwy",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "r.use !== \"deliveries\"",
+      "zamiana": "true",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/osm-import/test/traffic-layer.test.ts"
+      ]
+    },
+    {
+      "nazwa": "linia także dla aut",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "if (r.use !== \"deliveries\") return [p];",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/osm-import/test/traffic-layer.test.ts"
+      ]
+    },
+    {
+      "nazwa": "długość trasy dostawy: warunek odwrócony",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "w.to - w.from >= MIN_ROUTE",
+      "zamiana": "w.to - w.from < MIN_ROUTE",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ]
+    },
+    {
+      "nazwa": "długość trasy dostawy: równa odpada",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "w.to - w.from >= MIN_ROUTE",
+      "zamiana": "w.to - w.from > MIN_ROUTE",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ]
+    },
+    {
+      "nazwa": "długość trasy dostawy ×0,5",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "w.to - w.from >= MIN_ROUTE",
+      "zamiana": "w.to - w.from >= MIN_ROUTE / 2",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ]
+    },
+    {
+      "nazwa": "długość trasy dostawy ×3",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "w.to - w.from >= MIN_ROUTE",
+      "zamiana": "w.to - w.from >= MIN_ROUTE * 3",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-line.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ślepe końce pierwszej ulicy dla wszystkich",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "deadEndsOf(c, k)).map(onTheMap)));",
+      "zamiana": "deadEndsOf(c, 0)).map(onTheMap)));",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/osm-import/test/traffic-layer.test.ts"
+      ]
+    },
+    {
+      "nazwa": "tabela dla wszystkich tras",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "(route.use === \"deliveries\" ? [route] : [])",
+      "zamiana": "[route]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
+    },
+    {
+      "nazwa": "tabela bez ulic",
+      "plik": "packages/sim/src/content/traffic-net.ts",
+      "tekst": "(route.use === \"deliveries\" ? [route] : [])",
+      "zamiana": "[]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/van-table.test.ts"
+      ]
+    }
+  ]
+}

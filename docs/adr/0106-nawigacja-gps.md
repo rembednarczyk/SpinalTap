@@ -1,6 +1,6 @@
 # ADR-0106: Nawigacja GPS: własny znacznik gracza i trasa pieszo na minimapie i mapie
 
-Status: Przyjęty, etapy 1 (#1097) i 2 (#1995) w main; zostają znacznik w zapisie, wnętrza z piętrami i trasa autem (28.11, decyzja użytkownika z 28.11: praca nad grą według listy P1 z audytu luk, `docs/audyt-luk.md`, punkt 8 listy „10 najważniejszych luk”). Dotyczy ADR-0035 (minimapa, znaczniki celu jako obszar), ADR-0045 (mapa miasta z danych), ADR-0100 (minimapa z kondygnacjami) i G-035 (znacznik postaci z kroku zadania).
+Status: Przyjęty, etapy 1 (#1097) i 2 (#1995) w main; zostają znacznik w zapisie, wnętrza z piętrami, cicha trasa i trasa autem (28.11, decyzja użytkownika z 28.11: praca nad grą według listy P1 z audytu luk, `docs/audyt-luk.md`, punkt 8 listy „10 najważniejszych luk”). Dotyczy ADR-0035 (minimapa, znaczniki celu jako obszar), ADR-0045 (mapa miasta z danych), ADR-0100 (minimapa z kondygnacjami) i G-035 (znacznik postaci z kroku zadania).
 
 ## Kontekst
 
@@ -37,12 +37,13 @@ Różnice wobec wzorców: gry prowadzą GPS po grafie dróg, bo gracz jeździ. U
 
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| E3 | Znacznik w zapisie: `Preferences.waypoint?: {x, z}` jak `trackedQuest?`, komenda, walidacja, migracja | S | H1 K2 (ADR-0031), bo `gps` ma tam wpis w `SESSION_PARTS` | `domain-state.ts`, `game-command.ts`, `story-commands.ts`, `migrations.ts`, `validate.ts`, `gps-controller.ts` |
+| E3 | Znacznik w zapisie: `Preferences.waypoint?: {x, z}` jak `trackedQuest?`, komenda, walidacja, migracja | S | nic: H1 K2 jest w main (#2021), `gps` ma wpis w `SESSION_PARTS` | `domain-state.ts`, `game-command.ts`, `story-commands.ts`, `migrations.ts`, `validate.ts`, `gps-controller.ts` |
 | E5a | Wyjście z budynku na tej samej kondygnacji: odcinek grafem `worldNav` do węzła przy drzwiach, dalej siatka | M | nic | `sim/src/index.ts` (eksport trasy po grafie), `gps/route.ts`, nowy `gps/indoor-route.ts` |
 | E5b | Piętra i podziemia: strzałka góra albo dół, odcinek innej kondygnacji przygaszony | M | E5a | `gps-tracker.ts`, `gps-layer.tsx`, minimapa, mapa |
-| E5c | Węzły dla miejsc bez grafu: Trasa Podziemna, kapsuła, sklepy galerii | M | E5a, zgoda na hash, jeśli drgnie | `sim/src/content` tych scen |
-| E6a | Projekt i pomiar trasy autem: siatka jezdni, przejść i pasów z osobnym kosztem | S | H5 (ADR-0031) | sonda, potem ten ADR |
-| E6b | Trasa autem według wyniku E6a, ostatni odcinek pieszo | M | E6a z wynikiem co najmniej 95% par | `gps/`, `gps-controller.ts` |
+| E5c | Węzły dla miejsc bez grafu: Trasa Podziemna, kapsuła, sklepy galerii | M | E5a | `sim/src/content` tych scen |
+| E7 | Cicha trasa omijająca kamery i patrole (użytkownik, 23.12); projekt `docs/plany/pomysly-23-12/cicha-trasa.md`. Gdy po pierwszym PR-ze lepszą cichą drogę ma mniej niż 20% par, reszta nie powstaje | 3 PR-y: M, M, S | E5a i E5b; drugi PR po ADR-0107 E4e | nowy `gps/known-watch.ts`, `gps/route.ts`, `metro-route.ts`, mapa |
+| E6a | Projekt i pomiar trasy autem: siatka jezdni, przejść i pasów z osobnym kosztem | S | nic: H5 jest w main (#2044) | sonda, potem ten ADR |
+| E6b | Trasa autem według wyniku E6a, ostatni odcinek pieszo | M | E6a z wynikiem co najmniej 95% par; po E7 | `gps/`, `gps-controller.ts` |
 
 ### 3. Wartości
 
@@ -60,7 +61,7 @@ Różnice wobec wzorców: gry prowadzą GPS po grafie dróg, bo gracz jeździ. U
 Kawałki `worldNav` nie łączą budynków ze sobą. Graf służy więc tylko do wyjścia z budynku i do zejścia do celu, a ulicą prowadzi siatka.
 
 ### 4. Test przyjęcia
-- **E3:** `gps-save-session.test.ts`: postawić znacznik, zapisać, zacząć nową grę (brak znacznika), wczytać (znacznik i trasa wracają). Dziś pada. Zapis w wersji 69 przechodzi bez znacznika. Przypięcie zadania nie gubi znacznika.
+- **E3:** `gps-save-session.test.ts`: postawić znacznik, zapisać, zacząć nową grę (brak znacznika), wczytać (znacznik i trasa wracają). Dziś pada. Zapis w wersji 70 przechodzi bez znacznika. Przypięcie zadania nie gubi znacznika.
 - **E5a:** starty z kliniki, Koi, garażu P-2 i hali W-3, ziarna 77 i 1–5: 0 odcinków przez ścianę, z Koi na podwórze najwyżej 20 m. Dziś 68 m i linia przez ścianę w klinice.
 - **E5b:** cel piętro niżej daje strzałkę w dół, po zejściu strzałka znika, a przygaszony odcinek staje się pełny (test komponentu i sesji).
 - **E5c:** każde z trzech miejsc ma drogę do wyjścia; dziś 0 węzłów.
@@ -74,13 +75,11 @@ Kawałki `worldNav` nie łączą budynków ze sobą. Graf służy więc tylko do
 - Słaby telefon: odcinek grafem liczy się w tym samym plasterku klatki co siatka.
 
 ### 6. Zapis i złoty hash
-E3 podnosi `SAVE_SCHEMA_VERSION` z 69 na następny numer. ADR-0135 (Golem) też bierze następny, więc numer 70 dostaje PR, który wejdzie pierwszy. Pola nieobecnego nowa gra nie zapisuje, ale numer wersji wchodzi do `stateHash`, więc złoty hash się zmieni. Zgoda z 22.12 na wersję zapisu dotyczy Golema, dla E3 trzeba osobnej. E5a, E5b, E6: zapis i hash bez zmian. E5c dodaje węzły, po których chodzą też wrogowie, więc hash może drgnąć.
+E3 podnosi `SAVE_SCHEMA_VERSION` z 70 na następny wolny numer; ADR-0135 (Golem) też bierze następny, kto wejdzie pierwszy. Pola nieobecnego nowa gra nie zapisuje, ale numer wersji wchodzi do `stateHash`, więc złoty hash się zmieni. Zgoda na E3 jest od 22.12 (`docs/decyzje.md`, „Pytania z danych do budowy ADR-ów”, pkt 1); autor dowodzi, że zmienia się tylko numer wersji. E5a, E5b, E6, E7: zapis i hash bez zmian. E5c dodaje węzły, po których chodzą też wrogowie, więc hash może drgnąć; zgoda jest od 23.12 (ręcznie, po PRZYJĘTE weryfikatora, z opisem w commicie).
 
 ### 7. Czego nie wiadomo
 - Czy siatka auta dojdzie do 95% par: rozstrzyga E6a. Jeśli nie, auto dostaje linię prostą do celu i trasę pieszą po wysiadce.
-- Zgoda na zmianę wersji zapisu w E3: użytkownik. Rekomendacja: E3 tuż przed Golemem albo tuż po nim, z osobnym opisem zmiany hasha.
 - Czy trasa autem ma respektować kierunki jazdy z ADR-0133: użytkownik, po E6a. Rekomendacja: tak, łamanie przepisów wybiera gracz.
-- „Cicha droga” (GPS omijający kamery i patrole): pomysł do decyzji użytkownika.
 
 ## Skutki
 
@@ -98,5 +97,3 @@ E3 podnosi `SAVE_SCHEMA_VERSION` z 69 na następny numer. ADR-0135 (Golem) też 
 - Z Rynku: na nabrzeże 229 m pieszo przez Bramę Krakowską (wejście B, Alchemia), do hali W-3 223 m; przed zmianą trasy nie było.
 - Pomiar zapytania (mediana z 11 po pierwszym, komputer, strony już pomalowane): klinika → Rynek 2,9 → 3,2 ms, klinika → Dworzec 9,6 → 9,8 ms, Rynek → Plac Litewski 5,7 → 5,8 ms, nabrzeże → W-3 0,2 → 0,2 ms; Rynek → W-3 0 ms (brak trasy) → 0,8 ms, klinika → nabrzeże 0 → 0,5 ms. Pierwsze zapytanie maluje strony jak każde (Rynek → W-3 624 ms w testach bez zegara; w grze w plasterkach klatki). Bez nowej budowy siatki.
 - Testy: `packages/app/test/gps-metro.test.ts`, `packages/ui/test/gps-map.test.tsx`; mutacje `docs/mutacje/0106-e2.json`.
-
-**Cicha trasa, decyzja użytkownika 23.12:** przyjęta, po E5a i E5b. Projekt z pomiarem na 300 parach punktów: `docs/plany/pomysly-23-12/cicha-trasa.md`.

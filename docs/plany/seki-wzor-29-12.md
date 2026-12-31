@@ -23,12 +23,12 @@ Układ „Ostatniego kursu” bez zmian: fioletowa kurtka z pomarańczową podsz
 | barki z rękawami, 25 % | 26,8–27,7 | 24,6 | +9–13 % |
 | kurtka z boku, 32 % | 13,8 | 12,2 | +13 % |
 | talia, 37 % | 17,1 | 16,3 | +5 % |
-| biodra, 46 % | 20,8 | 21,1 | bez zmian |
+| biodra, 46 % | 20,8 | 21,1 | runda 6 (31.12): podkreślone pośladki |
 | udo, 62 % | 8,9 | 7,8 | +14 % |
 | łydka z nogawką, 78 % | 7,6 | 6,5 | +17 % |
 | but z boku, 95 % | 10,5 | 8,8 | +19 % |
 
-Głowa z włosami ma podobną wielkość (różnica do 7 %). Sylwetka jest bardziej wysportowana: szersze barki, mocniejsza szyja i ramiona, więcej materiału w nogawkach. Pomiar z grafiki 1344 × 756, dokładność ok. 0,3 punktu.
+Głowa z włosami ma podobną wielkość (różnica do 7 %). **Runda 6 (użytkownik, 31.12):** wydatniejszy biust i podkreślone pośladki w granicach z 22.12, a wszczep szyi ma być zintegrowany z ciałem, bez nagłego ucięcia; pozostałe wszczepy bez zmian. Sylwetka jest bardziej wysportowana: szersze barki, mocniejsza szyja i ramiona, więcej materiału w nogawkach. Pomiar z grafiki 1344 × 756, dokładność ok. 0,3 punktu.
 
 ## Uwagi do budowy
 - Własna postać: Seki rozpoznaje się po spince, znaku kuriera, asymetrii rękawów i fiolecie. Wszczepy rysujemy po swojemu, bez kopiowania istniejących postaci.

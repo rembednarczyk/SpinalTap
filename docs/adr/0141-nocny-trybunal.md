@@ -14,12 +14,13 @@ Status: Przyjęty (22.12). Pomysł i miejsce w kolejce użytkownik przyjął raz
 - **Znaczący wybór** (Sid Meier, GDC 2012): każdy wyrok coś daje i coś zabiera.
 
 ## Decyzja
-1. **Uraza z rozmowy (E1).** Komenda `gang-verdict { faction, district, verdict }` i funkcja ink `gang_verdict(faction, district, verdict)`. Wyrok `settled` obniża urazę, `condemned` podnosi. Nieznana frakcja, dzielnica albo wyrok to błąd, jak w `change_rep`. Prowokacja i ostrzeżenie zostają bez zmian. Druga funkcja, tylko do odczytu: `gang_hostile(faction, district)`.
+1. **Uraza z rozmowy (E1).** Komenda `gang-verdict { faction, district, verdict }` i funkcja ink `gang_verdict(faction, district, verdict)`. Wyrok `settled` obniża urazę, `condemned` podnosi. Nieznana frakcja, dzielnica albo wyrok to błąd, jak w `change_rep`. Prowokacja i ostrzeżenie zostają bez zmian. Druga funkcja, tylko do odczytu: `gang_hostile(faction, district)`, czyli `!gangTolerates` z pustym kontekstem (uraza i prowokacja, bez reputacji i przebrania). Wyrok wysyła zdarzenie `GangVerdictGiven`, które pokazuje komunikat.
 2. **Dlaczego nie nagroda zadania** (`QuestReward`): „Dług Oyajiego” i późniejsze sprawy potrzebują też odczytu urazy w środku rozmowy, a sprawa może nie być zadaniem.
 3. **Sąd stoi na zewnątrz**, przy południowo-zachodniej ścianie Trybunału, od strony SAKE. Bez wnętrza i bez wycinania bryły. Zastępuje to pomysł arbitra AI w sali Trybunału z `docs/plany/wnetrza-zabytkow.md` §4.3.
 4. **Obsada:** Sędzia i Pisarz w maskach, Akane, Poborca Hebi. Kim są ludzie w maskach, gra nie mówi.
 5. **Jedna sprawa: Akane przeciw Hebi**, zadanie poboczne `sq_night_court`. Wyrok dotyczy urazy w dzielnicy `targ` (Podzamcze), bo tam Hebi ściągają dług.
 6. **Pieniądze Seki** nie biorą udziału: ink nie pobiera złotych (`docs/decyzje.md:145`).
+7. **Uraza na ekranie** (użytkownik, 23.12): gracz widzi na ekranie urazę gangu w dzielnicy. Według projektu: na mapie, przy wejściu i po zmianie stanu. Projekt: `docs/plany/pomysly-23-12/uraza.md` (etapy E1, E4, E5).
 
 ## Szkic scen (zatwierdzony przez użytkownika 22.12)
 
@@ -87,14 +88,16 @@ Potem: Akane i Poborca schodzą z placu, gdy gracz ich nie widzi. Sędzia mówi:
 ## Dane do budowy (22.12)
 
 ### Stan na main (352110a1)
-Nic z tego ADR-u nie jest zrobione. Gotowe są: uraza w zapisie od v48 (`gangStandings`), `grudgeAfter` z przyczynami (`territories.ts:111`), próg wrogości 60, zadania z „albo” i nagrodą z warunkiem (`quest-graph.ts`), rozkłady z inną rozmową po godzinach, wygląd i klucz `akane`. Zmian urazy nie pokazuje dziś ani HUD, ani mapa (w `ui`, `app` i `engine` nikt nie czyta zdarzeń `Territory*`).
+Nic z tego ADR-u nie jest zrobione. Gotowe są: uraza w zapisie od v48 (`gangStandings`), `grudgeAfter` z przyczynami (`territories.ts:111`), próg wrogości 60, zadania z „albo” i nagrodą z warunkiem (`quest-graph.ts`), rozkłady z inną rozmową po godzinach, wygląd i klucz `akane`. Zmian urazy nie pokazuje dziś ani HUD, ani mapa.
 
 ### Etapy
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Pliki |
 |---|---|---|---|---|
-| E1 | `gang-verdict`, `gang_verdict()`, `gang_hostile()`; bez treści w grze | S | nic | `core/src/world/territories.ts`, `commands/game-command.ts`; `sim/src/world/{story-commands,command-table}.ts`; `narrative-runtime.ts`; `EXTERNAL` w `ink/{pl,en}/m0.ink`; lista funkcji w `phone.test.ts` |
-| E2 | Sędzia i Pisarz na placu: stół, maska z rogami jako dodatek modelu, rozkład, rozmowa bez sprawy, scena 0 | M | przegląd kuratora | `content/night-court.ts` (nowy), `schedules.ts`, `ports/cast.ts`, `content/cast.ts`, `manifest.json`, `model-accessories.ts`, `rynek-detail.ts`, karta `rynek.md`, `ink/*/sq-night-court.ink` (nowy) |
+| E1 | `gang-verdict`, `gang_verdict()`, `gang_hostile()`, zdarzenie `GangVerdictGiven`, funkcje `gangMood` i `gangCalmAt`; bez treści w grze | S | nic | `core/src/world/territories.ts`, `commands/game-command.ts`; `sim/src/world/{story-commands,command-table}.ts`; `narrative-runtime.ts`; `EXTERNAL` w `ink/{pl,en}/m0.ink`; lista funkcji w `phone.test.ts` |
+| E2 | Sędzia i Pisarz na placu: stół, maska z rogami jako dodatek modelu, rozkład, rozmowa bez sprawy, scena 0 | M | ADR-0062 T1 (przebudowa Trybunału, czeka na zdjęcia czterech ścian), przegląd kuratora | `content/night-court.ts` (nowy), `schedules.ts`, `ports/cast.ts`, `content/cast.ts`, `manifest.json`, `model-accessories.ts`, `rynek-detail.ts`, karta `rynek.md`, `ink/*/sq-night-court.ink` (nowy) |
 | E3 | Sprawa Akane: zadanie, sceny 1–3, Akane i Poborca | M | E1, E2 | `side-quests.ts`, `night-court.ts`, `sq-night-court.ink`, `m4-oyaji.ink`, `narrative-text.ts`, `i18n/{pl,en}` |
+| E4 | Uraza na mapie (karta dzielnicy) i w komunikacie przy wejściu | M | E1; nie obok cichej trasy (ADR-0106 E7) ani „Poprzednio” (ADR-0057 E3) | `city-map-panel.tsx`, nowe `i18n/{pl,en}/gang.ts` i `app/src/gang-mood.ts` |
+| E5 | Komunikat po zmianie stanu i po wyroku | S | E4 | `app/src/gang-mood.ts` |
 
 ### Wartości
 | Co | Ile | Źródło |
@@ -111,6 +114,7 @@ Nic z tego ADR-u nie jest zrobione. Gotowe są: uraza w zapisie od v48 (`gangSta
 ### Test przyjęcia
 - **E1, core:** `settled` z 99 daje 59 i gang ją toleruje, ze 100 daje 60 i jest wrogi; `condemned` z 39 daje 59, z 40 daje 60; wynik zostaje w 0–100. Inne dzielnice i `provokedUntil` bez zmian. **Sim, ziarna 1–3:** komenda przy grupie `ruska-market` zmienia jej zachowanie w następnym kroku. **Narracja:** pl i en wysyłają tę samą komendę, a literówka w dzielnicy rzuca błąd. Przed zmianą testy padają (brak komendy).
 - **E2:** co 10 minut gry przez dobę: od 23:00 do 4:00 obie postacie stoją do 0,5 m od swoich miejsc, od 6:00 do 21:00 są w lochu; droga nie przecina ścian. Przed prologiem nie ma nikogo. Zrzut nocny z obu kamer obejrzany, scena w budżecie `npr-perf`.
+- **E4, E5:** sekcja „Przyjęcie” w `uraza.md`.
 - **E3, sesja, ziarna 3 i 77:** trzy wyroki kończą zadanie, każdy z dokładnie swoimi skutkami z tabeli; bez kwitu są tylko wybory 3 i „jeszcze nie”; zapis i wczytanie między sceną 1 a 3 daje ten sam wynik.
 
 ### Przypadki brzegowe
@@ -123,7 +127,7 @@ Nic z tego ADR-u nie jest zrobione. Gotowe są: uraza w zapisie od v48 (`gangSta
 - **Dotyk i pad:** zwykłe okno rozmowy.
 
 ### Zapis i złoty hash
-Uraza, flagi i zadania są już w zapisie, wersja zostaje. Złoty hash nie powinien się zmienić, bo podłoga testowa nie ma dzielnicy i nie wysyła tej komendy. Zgody z góry nie ma, więc zmiana hasha wraca do użytkownika.
+Uraza, flagi i zadania są już w zapisie, wersja zostaje. Złoty hash nie powinien się zmienić, bo podłoga testowa nie ma dzielnicy i nie wysyła tej komendy. Gdyby się zmienił, obowiązuje zgoda ogólna z 23.12 (`docs/decyzje.md`): ręcznie, po PRZYJĘTE weryfikatora, z opisem w commicie.
 
 ### Czego nie wiadomo
 - Kolejność wobec „Długu Oyajiego”, „Piosenki z piwnic” i pozostałych zadań.
@@ -135,5 +139,3 @@ Uraza, flagi i zadania są już w zapisie, wersja zostaje. Złoty hash nie powin
 - Rozmowa może zmienić stosunek gangu, z czego skorzysta też „Dług Oyajiego”.
 - Ink nie zna liczb urazy: strojenie zostaje w jednym miejscu w `core`.
 - Rynek dostaje powód, żeby wracać nocą, ale na razie tylko na jedną sprawę. Stały sąd z kolejnymi sprawami wymaga nowej decyzji.
-
-**Uraza na ekranie, decyzja użytkownika 23.12:** gracz widzi urazę gangu w dzielnicy; projekt: `docs/plany/pomysly-23-12/uraza.md`. Z niego dwa dopiski do E1: `gang_hostile` to `!gangTolerates` z pustym kontekstem (uraza i prowokacja, bez reputacji i przebrania), a wyrok wysyła zdarzenie `GangVerdictGiven`, które pokazuje komunikat.

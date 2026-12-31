@@ -1,7 +1,7 @@
 # ADR-0079: Urządzenie docelowe, progi wydajności i APK
 
 ## Status
-Zaakceptowany (12.11, decyzje użytkownika: „przygotowujemy nowe progi jako docelowe, a problem przeglądarki rozwiązujemy poprzez instalację na telefonie jako .apk”; APK przy każdym większym wydaniu). Etapy 1 (#465) i 2 (#469, #470) w main. Zostaje pomiar na telefonie i to, co z niego wyniknie. Cel klatek rozstrzygnięty 22.12: 30 kl./s, 60 jako opcja.
+Zaakceptowany (12.11, decyzje użytkownika: „przygotowujemy nowe progi jako docelowe, a problem przeglądarki rozwiązujemy poprzez instalację na telefonie jako .apk”; APK przy każdym większym wydaniu). Etapy 1 (#465) i 2 (#469, #470) w main. Etap 3: siedem pomiarów w Chrome na telefonie użytkownika zrobionych (23.–29.12). Dzisiejszy wygląd trwa na Rynku ok. 29 ms na klatkę, nowy (`?look=full`) 46,4 ms przy celu 33. Zostają E3c–E3h. Cel klatek rozstrzygnięty 22.12: 30 kl./s, 60 jako opcja.
 
 ## Kontekst
 - Budżety scen (ADR-0007, `tools/perf-budgets.json`) powstały z pomiaru „kilka procent powyżej tego, co jest”, a limit miliona wierzchołków miasta w pamięci (`packages/engine/test/map-city.test.ts`, 29.10) z ostrożnego założenia. Żadna z tych liczb nie wynikała z urządzenia docelowego. ADR-0007 zapowiadał rewizję po profilowaniu na GPU, której nie było.
@@ -23,7 +23,7 @@ Budżet wydajności dla urządzenia docelowego (target hardware / minimum spec),
 
 ## Konsekwencje
 - **Zapadka słabnie.** Przy progach 40% nad pomiarem test budżetu nie łapie małych przyrostów. Zmiany rysowania podają dalej pomiar przed i po (raport `reports/perf.json`), a przegląd porównuje go z poprzednim pomiarem.
-- **Co APK daje, a czego nie.** Daje pliki lokalne (szybszy start, brak pobierania modeli przy każdym uruchomieniu), pełny ekran i brak zamykania karty przez przeglądarkę. Nie usuwa kosztu WebGL po stronie procesora: Android System WebView to ten sam Chromium co przeglądarka, więc koszt wywołań rysowania i limit pamięci procesu renderującego są podobne. Budżet wywołań zostaje więc głównym ograniczeniem; wydajność natywna wymagałaby innego silnika (np. Babylon Native), czego nie planujemy.
+- **Co APK daje, a czego nie.** Daje pliki lokalne (szybszy start, brak pobierania modeli przy każdym uruchomieniu), pełny ekran i brak zamykania karty przez przeglądarkę. Nie usuwa kosztu WebGL po stronie procesora: Android System WebView to ten sam Chromium co przeglądarka, więc koszt wywołań rysowania i limit pamięci procesu renderującego są podobne. Klatkę na Rynku trzyma dziś karta graficzna, w nowym wyglądzie najwięcej kosztuje kreska (pomiary 26. i 29.12), a na Krakowskim procesor też jest na granicy, więc budżet wywołań zostaje bramką CI; wydajność natywna wymagałaby innego silnika (np. Babylon Native), czego nie planujemy.
 - **Dług w ADR-0046** dotyczący budżetu `reference` (G-052, ADR-0058 etap 7, G-556, G-522) mieści się w nowych progach; przesłanianie dla kamery we wnętrzu zostaje w backlogu jako optymalizacja.
 - Doładowywanie, HLOD dalekich bloków i dłuższe ładowanie na starcie to kolejne kroki, gdy pomiar albo progi tego wymagą.
 
@@ -33,18 +33,19 @@ Budżet wydajności dla urządzenia docelowego (target hardware / minimum spec),
 - Etap 1, progi (#465) i etap 2, APK (#469, #470). Workflow `.github/workflows/android.yml` buduje przy tagu `v*`, przy zmianach Androida w PR i ręcznie.
 - Tagu ani wydania w repozytorium nie ma. Ostatni APK powstał 18.11 w PR, a artefakt żyje 30 dni, więc dziś nie ma czego pobrać. Trzeba uruchomić workflow ręcznie.
 - Bez sekretów podpisu każdy przebieg podpisuje debugowy APK innym kluczem. Aktualizacja wymaga odinstalowania i kasuje zapisy (README, „Aplikacja na Androida”).
-- Pomiaru na telefonie nie było. Automatycznej jakości, limitu klatek i trybu baterii nie ma.
-- `PerfProbe` (`engine/src/perf/perf-probe.ts`) liczy klatki, wywołania i trójkąty, a parametry adresu są w `app/src/boot-params.ts`. Pomiar może z nich korzystać.
+- Pomiar na telefonie: adresy `?koszt=` (`app/src/city-cost*.ts`, `measure-panel.ts`), wyniki w §4. Automatycznej jakości, limitu klatek i trybu baterii nie ma.
 
 ### 2. Etapy, które zostały
 
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| E3a | Scenariusz pomiaru: `?bench=1` i przycisk „Zmierz wydajność” w ustawieniach, raport do skopiowania | M | nic | nowy `app/src/bench/`, `boot-params.ts`, `settings-panel.tsx`, `i18n/{en,pl}` |
-| E3b | APK z E3a, instalacja, 15 minut pomiaru | S, bez kodu | E3a, użytkownik z telefonem | uruchomienie workflow |
-| E3c | Korekta progów z raportu | S | E3b | `tools/perf-budgets.json`, ten ADR |
-| E3d | Limit klatek: 30 domyślnie na telefonie, 60 jako opcja | S | E3b | `main.tsx` (pętla), `settings.ts`, `settings-panel.tsx` |
-| E3e | Automatyczna jakość: zejście o stopień, gdy klatka nie mieści się w celu | M | E3c, E3d | `settings-controller.ts`, `packages/engine/src/renderer` |
+| E3a (zrobione 23.12, #2056, #2064, #2093) | Pomiar jako adresy `?koszt=`, raport do skopiowania | M | | `app/src/city-cost*.ts` |
+| E3b (zrobione 23.–29.12) | Siedem pomiarów w Chrome na telefonie, Rynek i Krakowskie, bez APK | S | | |
+| E3g | Pomiar z telefonem użytkownika: podział pełnej mocy na części (`?koszt=moc`), koszt dodatkowego kadru (ADR-0138 E3), czas startu (ADR-0057), wnętrze Neon Koi (ADR-0046 D6). Do tego braki E3b: 10 minut nagrzewania, pamięć procesu, `low`, klinika, Alchemia, jazda | S | użytkownik z telefonem | `app/src/city-cost*.ts` na brakujące adresy |
+| E3h | Co ujmujemy z pełnej mocy, żeby klatka zeszła do 33 ms na Rynku i Krakowskim. Do tego czasu nowy wygląd nie jest domyślny (użytkownik 29.12), a jego budowa idzie dalej (24.12). Liczba ludzi w mieście zmienia się tylko za zgodą użytkownika (24.12). Mniej pikseli z wyostrzaniem tylko po zdjęciach pokazanych użytkownikowi | M | E3g; przed P2 z ADR-0143 | `packages/engine/src/{npr,renderer}` |
+| E3c | Korekta progów z raportu | S | E3g | `tools/perf-budgets.json`, ten ADR |
+| E3d | Limit klatek: 30 domyślnie na telefonie, 60 jako opcja | S | E3h: klatka do 33 ms, także na Krakowskim i z nowym wyglądem | `main.tsx` (pętla), `settings.ts`, `settings-panel.tsx` |
+| E3e | Automatyczna jakość: zejście o stopień, gdy klatka nie mieści się w celu. Zmiana ostrości będzie pokazana na zdjęciach razem z „mniej pikseli z wyostrzaniem” | M | E3c, E3d | `settings-controller.ts`, `packages/engine/src/renderer` |
 | E3f | Pierwsze wydanie `v0.2.0` z podpisanym APK | S | klucz podpisu od użytkownika | sekrety repozytorium, tag |
 
 ### 3. Wartości
@@ -61,8 +62,6 @@ Budżet wydajności dla urządzenia docelowego (target hardware / minimum spec),
 | `phone-low` | 239 / 151, 1,47 mln trójkątów | j.w.; sufit 1,2 → 1,4 (20.11) → 1,47 mln (17.12, decyzje użytkownika) |
 | Automatyczna jakość: w dół | p95 ponad 50 ms przez 10 s | propozycja bez pomiaru: krócej reagowałaby na wczytanie dzielnicy |
 | Automatyczna jakość: w górę | nie wraca sama w tej sesji | propozycja: powrót dawałby miganie jakości |
-
-Scenariusz E3a: klinika (`reference`), Krakowskie, Rynek i Alchemia z trzeciej osoby, jazda autem; po 60 s każda scena, potem ta sama pętla 10 minut. Ziarno 42, pogoda deszcz, tłum i ruch według jakości High.
 
 ### 4. Test przyjęcia
 **Pierwsze pomiary z telefonu użytkownika (23.12, zastępują część E3b).** Rynek o 20:00, `high`, obraz 1833 × 616, okno 30 s, po jednym przebiegu, telefon nieruchomo, model telefonu nieznany:
@@ -256,8 +255,7 @@ Procesor w ms: krok symulacji 2,3; rysowanie 13,5 (cień 3,18, bufor 1,61, obraz
 - **Następny pomiar: `?koszt=moc`** (Rynek, jedno uruchomienie, 11 okien, ok. 5 min): kreska, okna, mokra ulica, mrok i światło neonów, każde między oknami z tą częścią, z tempem pętli i ostrzeżeniem, gdy telefon zwolni ponad 10 %. Mrok i neony liczone bez mokrej ulicy, bo ona ich potrzebuje.
 - **Mokra ulica** (`wet-mirror-pass.ts`) to 3,5–8,2 odczytu na piksel obrazu, czyli kilka razy mniej niż kreska. Do zdjęcia są tylko światło siatki tam, gdzie promień trafił w obraz (6 → 1–2 odczytów), i głębokość poza ulicą: razem 0,3–0,5 odczytu na piksel. Nie weszło, bo z tego samego powodu co wyżej ruszało 768–1687 pikseli odbicia.
 
-- **E3a:** test sesji na atrapie zegara: scenariusz przechodzi 5 scen w podanej kolejności, a raport ma dla każdej medianę, p95, wywołania i trójkąty, do tego model urządzenia i wersję gry. Dwa przebiegi z ziarnem 42 dają te same pozycje kamery. Bez `?bench` gra się nie zmienia.
-- **E3b:** raport z telefonu użytkownika wklejony do tego ADR-u; progi: tabela wyżej.
+- **E3g, E3h:** raport z telefonu użytkownika wklejony do tego ADR-u; progi: tabela wyżej.
   Co ile kosztuje na telefonie, mierzą adresy deweloperskie `?koszt=miasto` (sześć części, każda między dwiema bazami, 13 okien, 5 min 51 s; czas procesora rozbity na części i tempo telefonu przed każdym oknem), `?koszt=karta` (co trzyma klatkę: ekran, karta, oboje czy `GpuPacer`, ile kosztuje bufor geometrii, a ile przebiegi kreski, i ile meble spoza kadru; 17 okien, 4 min 41 s, odpowiedzi na górze ekranu; `,ulica` stoi na Krakowskim zamiast na Rynku), `?koszt=wyglad` (wyglądy ADR-0143) i `?koszt=panel[,bez-cienia,…]` (ręcznie, z listą klatek ponad 100 ms): `packages/app/src/city-cost*.ts` (reguła odpowiedzi: `city-cost-verdict.ts`), `packages/app/src/frame-gate.ts`, `packages/engine/src/renderer/trial/city-cost.ts`, `packages/engine/src/perf/{frame-cost,frame-work}.ts`. Zwykła gra nie ma żadnego z tych liczników.
 - **E3d:** pętla przy limicie 30 rysuje co drugą klatkę ekranu 60 Hz, a symulacja robi dalej 60 kroków na sekundę (test na atrapie zegara, tolerancja 1 krok na 10 s).
 - **E3e:** wstrzyknięte 60 ms przez 10 s obniża jakość o jeden stopień, przez 9 s nie obniża, a pojedyncza klatka 500 ms nic nie robi.
@@ -273,6 +271,6 @@ Procesor w ms: krok symulacji 2,3; rysowanie 13,5 (cień 3,18, bufor 1,61, obraz
 Bez zmian. Ustawienia leżą poza zapisem gry.
 
 ### 7. Czego nie wiadomo
-- Czas klatki, nagrzewanie i pamięć na prawdziwym telefonie: E3b.
+- Nagrzewanie przez 10 minut, pamięć procesu, `low`, czas startu, klinika, Alchemia i jazda: E3g. Czas klatki na Rynku i Krakowskim jest znany (§4).
 - Czy zejść z progu +40% dla scen: E3c, na liczbach.
-- Klucz podpisu: tworzy i wgrywa go użytkownik (4 sekrety z README). Bez niego E3f stoi, a E3b działa na debugowym APK.
+- Klucz podpisu: tworzy i wgrywa go użytkownik (4 sekrety z README). Bez niego E3f stoi; pomiary idą w Chrome.

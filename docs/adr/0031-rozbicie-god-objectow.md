@@ -107,49 +107,40 @@ Baza god objectów jest pusta: każda klasa mieści się w limicie 20.
 
 ### 1. Stan na main (352110a1)
 - Podział z „Decyzji” i zapadka metod zrobione, baza metod pusta. ADR zostaje regułą, a nowe kandydatury idą tabelą niżej.
-- Od #2013 test `tools/code-health/test/god-measures.test.ts` pilnuje też pól klas (20), pól interfejsów (25), linii kodu modułu (120) i importów (40). Baza `god-measures-baseline.json` tylko spada.
-- `main.tsx` ma 164 linie kodu modułu zamiast 323.
-- Paczka okien i HUD (#2017) jest scalona, więc H1 może ruszyć. `hud-parts-load.test.ts` z tej paczki sprawdza już pola `Wave1Hud` i `Wave2Hud`.
+- Od #2013 test `tools/code-health/test/god-measures.test.ts` pilnuje też pól klas (20), pól interfejsów (25), linii kodu modułu (120) i importów (40). Baza `god-measures-baseline.json` tylko spada; wzrost z 29.12 (#2178) to dokładniejszy miernik, który liczy też pola typów bazowych, kod się nie zmienił.
+- `main.tsx` ma 131 linii kodu modułu zamiast 323.
+- Zrobione od 22.12: H3, H4, H5, H8, H9a, H9b, H10, H13 i pięć z ośmiu kroków H1.
 
-### 2. Kandydaci H1–H15
+### 2. Etapy: kandydaci H1–H15
 
-| Nr | Miejsce | Zakres | Rozmiar | Zależy od | Stan |
+| Etap | Miejsce | Zakres | Rozmiar | Zależy od | Stan |
 |---|---|---|---|---|---|
-| H1 | reset po wczytaniu: `session-flow.ts`, `hud-sync.ts`, `babylon-renderer.ts`, `screen-fx.ts` | jedna lista części sesji i czyszczenia sceny | 8 PR-ów (niżej) | nic | decyzja 22.12 „Ruszaj całość”, następny |
-| H2 | flagi domeny jako baza w napisach: 31 plików pisze, 55 czyta | A: rejestr rodzin z kodekiem, bez zmiany formatu; B: typowane rekordy z migracją, policja pierwsza | A: M, B: L | osobny ADR | bez decyzji |
-| H3 | obrażenia zadawane osobno w każdym systemie | `sim/src/world/deal-damage.ts` | M | nic | zrobione #2010; zostały G-1172, G-1964 i cztery rozstrzygnięcia z 22.12, po małym PR-ze |
-| H4 | `police-call-system.ts`, 22 tematy | `police-dispatch.ts`, `police-unit-body.ts`, `police-stages.ts` | L | gałęzie policji | kolejność przyjęta; przed startem osobna rozmowa z użytkownikiem |
-| H5 | `traffic-system.ts`, 499 z 500 linii | `traffic-yield.ts`, `traffic-spawn.ts`, `traffic-drive.ts`, `Ahead` jako wynik | M | ADR-0136 etap 1 | jak H4; przed pierwszeństwem z ADR-0133 |
+| H1 K1, K2, P1, P3, P4 (zrobione 22.–23.12, #2021, #2025, #2049) | reset po wczytaniu, aplikacja | `SESSION_PARTS`, kolejność resetu, numer gry i startu | | | G-1987, G-1988, G-1520, G-1990–G-1994 |
+| H1 K4 | reset po wczytaniu, silnik | tabela `AFTER_CLEAR`, `renderer-clear-state.test.ts` dla każdego pola | M | nic | następny; pole bez wpisu w tabeli ma dać czerwony |
+| H1 P2 | `camera-rig.ts` | `CameraRig.clear()` | M | H1 K4 | G-1963, G-1948, G-1999 |
+| H1 K3 | cała aplikacja | test całości: stary ślad w każdej części, po wczytaniu ani jednego | M | H1 K4 i P2 | nowa część bez wpisu ma dać czerwony |
+| H2 | flagi domeny jako baza w napisach: 31 plików pisze, 55 czyta | A: rejestr rodzin z kodekiem, bez zmiany formatu; B: typowane rekordy z migracją, policja pierwsza | A: M, B: L | osobny ADR | zgoda 23.12, gdy blokuje pracę; B wymaga osobnej zgody na zapis |
+| H3 (zrobione 22.–23.12, #2010, #2034) | obrażenia zadawane osobno w każdym systemie | `sim/src/world/deal-damage.ts` | M | | |
+| H4 (zrobione 23.12, #2038) | `police-call-system.ts` | `police-dispatch.ts`, `police-unit-body.ts`, `police-stages.ts` | L | | |
+| H5 (zrobione 23.12, #2044) | `traffic-system.ts` | `traffic-yield.ts`, `traffic-spawn.ts`, `traffic-drive.ts` | M | | |
 | H6 | `babylon-renderer.ts`, 37 pól | lista `ScenePart`, `InteriorView` | M | H1 K4 i P2 | decyzja: po H1 |
-| H7 | `world-map.ts`, `content/index.ts`, `room-detail.ts` | scena opisuje się sama (`PlaceScene`) | M | zgoda na hash | bez decyzji |
-| H8 | `main.tsx` | pliki miasta, efekty, klawisze, parametry adresu | M | nic | zrobione #2005, #2011, #2014 |
-| H9 | wskazany cel i rozmowa | a: `world/focus.ts`; b: zapisy z aplikacji komendą; c: typowany cel zamiast porównania z `TAKE_CAR_PROMPT` | S każdy | nic | a zrobione #2012; b zrobione 27.12: `wake-controller` i `session-loop` otwierają rozmowę publicznym `openTalk`, strażnik `focus-writers` obejmuje aplikację; c zostało |
-| H10 | panele w 9 listach | `app/src/panels.ts` | S | nic | zrobione #2003 |
-| H11 | `CharacterRig`, 68 pól i 26 map `WeakMap` | `RigState`, lista etapów pozy | L | H6 | bez decyzji |
-| H12 | `screen-fx.ts`, 32 pola | `LookDirector`, `ActorCues`, `ScanView` | M | H1 P2 i P3 | bez decyzji |
-| H13 | `vehicle-system.ts` | `car-boarding.ts`, `car-seat.ts` | M | H9c, zgoda na hash | zrobione 25.12 razem z ADR-0136 etapem 3, hashe bez zmian; G-1084, G-1887 osobno |
+| H7 | `world-map.ts`, `content/index.ts`, `room-detail.ts` | scena opisuje się sama (`PlaceScene`) | M | nic | zgoda 23.12; przed ADR-0099 W8 |
+| H8 (zrobione, #2005, #2011, #2014) | `main.tsx` | pliki miasta, efekty, klawisze, parametry adresu | M | | |
+| H9a, H9b (zrobione, #2012 i 27.12) | wskazany cel i rozmowa | `world/focus.ts`, zapisy z aplikacji komendą, strażnik `focus-writers` | S każdy | | |
+| H9c | wskazany cel | typowany cel zamiast porównania z `TAKE_CAR_PROMPT` | S | nic | wolne |
+| H10 (zrobione, #2003) | panele w 9 listach | `app/src/panels.ts` | S | | |
+| H11 | `CharacterRig`, 70 pól i 26 map `WeakMap` | `RigState`, lista etapów pozy | L | H6 | zgoda 23.12; przed modelami z generatora |
+| H12 | `screen-fx.ts`, 32 pola | `LookDirector`, `ActorCues`, `ScanView` | M | H1 P2 | zgoda 23.12, gdy blokuje pracę |
+| H13 (zrobione 25.12, #2079) | `vehicle-system.ts` | `car-boarding.ts`, `car-seat.ts` | M | | G-1084, G-1887 osobno |
 | H14 | `camera-rig.ts`, 40 pól | `ViewmodelRig` | M | H1 P2 | decyzja: po H1 |
-| H15 | `factory.ts`, `EntitySnapshot` | 1: `entity-snapshot.ts` obok fabryki; 2: kodek na komponent | S, potem M | krok 2: osobna zgoda na zapis | bez decyzji |
+| H15 | `factory.ts`, `EntitySnapshot` | 1: `entity-snapshot.ts` obok fabryki; 2: kodek na komponent | S, potem M | krok 2: osobna zgoda na zapis | krok 1: zgoda 23.12, gdy blokuje pracę |
 
-Kolejność: H1, równolegle H9c i poprawki po H3, potem H5 i H4 po swoich gałęziach, dalej H6 i H14. Bez decyzji użytkownika czekają H2, H7, H11, H12, H13, H15.
+Kolejność: H1 K4, P2, K3, równolegle H9c, dalej H6 i H14. H2, H7, H11, H12 i H15 dzielimy, gdy klasa blokuje zaplanowaną pracę (użytkownik 23.12, `docs/decyzje.md`, „Zgody na zmiany zachowania gry”, pkt 6: „Tak, gdy przeszkadzają”). Każdy krok H1 to jeden mały PR (`docs/plany/plan-h1-reset-22-12.md`).
 
-**Plan H1**, każdy wiersz to jeden mały PR:
-
-| Krok | Zakres | Rozmiar | Zależy od | Test, który dziś pada |
-|---|---|---|---|---|
-| K1 | Test kolejności resetu | S | nic | `app/test/session-order.test.ts`: zamiana dwóch kroków w `replaceSimulation` ma dać czerwony |
-| K2 | `SESSION_PARTS` w `app/src/session-parts.ts`: 29 kluczy `Controllers`, fazy „opuść” i „zacznij” | M | K1 | kontroler bez wpisu nie przechodzi typecheck |
-| P1 | Nowa gra bez starego telefonu, nieudane wczytanie nie rusza starej gry, z ładowania zawsze jest wyjście | M | K2 | G-1987, G-1988, G-1991, G-1992 |
-| P3 | Rodzaj `heat` w `EffectDescriptor` | S | K2 | G-1520 |
-| P4 | Numer gry i startu; spóźnione odczyty, bilet i autozapis odpadają | M | K2 | G-1990, G-1993, G-1994 |
-| K4 | Silnik: tabela `AFTER_CLEAR`, `renderer-clear-state.test.ts` dla każdego pola | M | nic | pole bez wpisu w tabeli pada |
-| P2 | `CameraRig.clear()` | M | K4 | G-1963, G-1948, G-1999 |
-| K3 | Test całości: stary ślad w każdej części, po wczytaniu ani jednego | M | K2, K4, na końcu | nowa część bez wpisu pada |
-
-Tor aplikacji (K1, K2, P1, P3, P4) i tor silnika (K4, P2) mogą iść równolegle. K3 zamyka oba. Poza H1 zostają G-1108, G-1995, G-1989, G-1882, G-1997, G-1996, G-1998, G-1880.
+Poza H1 zostają G-1108, G-1995, G-1882, G-1997, G-1996, G-1998, G-1880.
 
 ### 3. Wartości
-Progi: plik 500 linii, funkcja 120, klasa 20 metod (`eslint`, `god-objects.test.ts`); pola klasy 20, interfejsu 25, kod modułu 120, importy 40 (`god-measures.test.ts`). Stan bazy: `Entity` 78, `CharacterRig` 68, `SettingsVm` 47, `CameraRig` 40, `BabylonRenderer` 37, `ScreenFx` 32, `Controllers` 29, importy `systems/index.ts` 51 i `world-map.ts` 46. `Entity` zostaje na liście tylko po to, żeby nie rosło bez zauważenia.
+Progi: plik 500 linii, funkcja 120, klasa 20 metod (`eslint`, `god-objects.test.ts`); pola klasy 20, interfejsu 25, kod modułu 120, importy 40 (`god-measures.test.ts`). Stan bazy: `Entity` 78, `CharacterRig` 70, `SettingsVm` 48, `CameraRig` 40, `BabylonRenderer` 37, `ScreenFx` 32, `Controllers` 29, importy `systems/index.ts` 51 i `world-map.ts` 46. `Entity` zostaje na liście tylko po to, żeby nie rosło bez zauważenia.
 
 ### 4. Test przyjęcia
 - Każdy podział: najpierw test zachowania na starym kodzie, potem ten sam test na nowym, bez zmiany oczekiwań.
@@ -160,8 +151,7 @@ Progi: plik 500 linii, funkcja 120, klasa 20 metod (`eslint`, `god-objects.test.
 H1 sprawdza wczytanie w połowie: rozmowy, jazdy metrem, kryjówki, osłony, celowania, okna czekania i ekranu śmierci. Po wczytaniu skrzynka telefonu jest pusta, a podpowiedzi samouczka zostają odhaczone (decyzja 22.12 „Bez zmian”).
 
 ### 6. Zapis i złoty hash
-H1, H6, H9b, H12, H14: bez zmian; różnica hasha w H1 oznacza błąd. H4, H5, H7, H9c, H13 dotykają `sim`, mają zachować hash, a gdy drgnie, PR wraca do użytkownika. Schemat zapisu zmieniają H2 B i H15 krok 2 (osobna zgoda). Nową migawkę NPR przewiduje tylko H1 P2.
+H1, H6, H9b, H12, H14: bez zmian; różnica hasha w H1 oznacza błąd. H7 i H9c dotykają `sim`, mają zachować hash, a gdy drgnie, PR wraca do użytkownika. Schemat zapisu zmieniają H2 B i H15 krok 2 (osobna zgoda). Nową migawkę NPR przewiduje tylko H1 P2.
 
 ### 7. Czego nie wiadomo
-- Kolejność i zgoda na H2, H7, H11, H12, H13, H15: użytkownik, po zamknięciu H1. Rekomendacja: H15 krok 1 od razu po H1 (mały, bez zmiany formatu), reszta po H5.
-- Czy H4 da się zrobić bez zmiany hasha: pomiar na gałęzi przed rozmową o H4.
+- Zgoda na zmianę zapisu w H2 B i H15 krok 2: użytkownik, gdy przyjdzie ich kolej.

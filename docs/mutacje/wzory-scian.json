@@ -38,6 +38,20 @@
    "tekst": "    if (err instanceof FileGone) return;\n",
    "zamiana": "",
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odwrócone wiersze wzoru",
+   "plik": "packages/engine/src/npr/wall-files.ts",
+   "tekst": "scene, true, false, Constants.TEXTURE_TRILINEAR",
+   "zamiana": "scene, true, true, Constants.TEXTURE_TRILINEAR",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wzór bez wygładzania",
+   "plik": "packages/engine/src/npr/wall-files.ts",
+   "tekst": "Constants.TEXTURE_TRILINEAR_SAMPLINGMODE",
+   "zamiana": "Constants.TEXTURE_NEAREST_SAMPLINGMODE",
+   "oczekiwanie": "pada"
   }
  ]
 }

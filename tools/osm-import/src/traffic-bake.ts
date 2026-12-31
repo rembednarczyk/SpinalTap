@@ -11,7 +11,7 @@
  * tiles', which the test of the bake holds equal to the routes made here.
  */
 import { TRAFFIC_ROUTES } from "../../../packages/sim/src/content/traffic";
-import { pointAt, trafficLanes, trafficRoutes } from "../../../packages/sim/src/content/traffic-net";
+import { madeVanTable, pointAt, trafficLanes, trafficRoutes } from "../../../packages/sim/src/content/traffic-net";
 import { makeLaneGraph } from "../../../packages/sim/src/content/lane-graph-make";
 import { clearOfParked } from "../../../packages/sim/src/content/parked-cars";
 import { routeDistrict, routeLoops } from "../../../packages/sim/src/content/traffic-rows";
@@ -35,3 +35,6 @@ export const trafficNet = (): TrafficNet => {
     },
   };
 };
+
+/** The delivery vans' lines the net's lanes are laid along, made with it (G-2224). */
+export const vans = madeVanTable;
