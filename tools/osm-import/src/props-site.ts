@@ -53,6 +53,9 @@ const flat = (f: readonly number[], dx = 0, dz = 0): Pt[] => {
 // Nothing stands on a flight of steps, so they count with the rails.
 const surfaceOf = (s: GroundSurface): SiteSurface => (s === "road" || s === "crossing" ? "road" : WALK.has(s) ? "walk" : s === "grass" ? "green" : s === "water" || s === "basin" ? "water" : "rail");
 
+/** More than half the width of the map's widest flight (m), the castle's stairs' of 10.4 m. */
+const STEPS_HALF = 8;
+
 /** Point queries over a set of chunks. */
 /** A ring into a grid by its box, the box with it. */
 const boxed = (h: SpatialHash<{ readonly ring: readonly Pt[]; readonly box: Rect }>, ring: readonly Pt[]): void => {
@@ -80,6 +83,9 @@ export class Site {
   private readonly lots = new SpatialHash<{ readonly ring: readonly Pt[]; readonly box: Rect }>(BIN);
   /** The car parks of the map along a kerb (`parking=lane`, `street_side`…): the parked cars' bays. */
   private readonly kerbParks = new SpatialHash<{ readonly ring: readonly Pt[]; readonly box: Rect }>(BIN);
+
+  /** The runs of the chunks' steps ways, each once, read on the first ask. */
+  private stepRuns: readonly { readonly ax: number; readonly az: number; readonly len: number; readonly ux: number; readonly uz: number }[] | undefined;
 
   constructor(chunks: readonly LublinChunkData[]) {
     this.chunks = chunks;
@@ -242,6 +248,18 @@ export class Site {
       return true;
     });
     return area && !other;
+  }
+
+  /** The ways (unit vectors) the straight runs of steps within `r` of p climb or descend along, off their ends too. */
+  stepRunsNear(p: Pt, r: number): readonly { readonly ux: number; readonly uz: number }[] {
+    this.stepRuns ??= [...new Map(this.chunks.flatMap((c) => c.stepRuns ?? []).map((s) => [s.id, s.run])).values()].flatMap(([ax, az, bx, bz]) => {
+      const len = Math.hypot(bx! - ax!, bz! - az!);
+      return len > 0 ? [{ ax: ax!, az: az!, len, ux: (bx! - ax!) / len, uz: (bz! - az!) / len }] : [];
+    });
+    return this.stepRuns.filter((s) => {
+      const t = (p.x - s.ax) * s.ux + (p.z - s.az) * s.uz;
+      return t > -r && t < s.len + r && Math.abs((p.z - s.az) * s.ux - (p.x - s.ax) * s.uz) < STEPS_HALF;
+    });
   }
 
   /** Whether p lies on a flight of steps. */
