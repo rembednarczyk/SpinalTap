@@ -883,3 +883,31 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 **Reszta sprawdzeń na GitHubie (użytkownik, 31.12):** „Tak, wprowadź tę zmianę w zasadach agentów”, po pytaniu „Czy w takim razie oddajemy githubowi robotę?”. Autor puszcza lokalnie typy, styl kodu i testy samej zmiany (`pnpm gates`), a depcheck, code-health, testy powiązane, hashe i build liczy CI na PR-ze. Powód: pełny bieg trwał 27 min i jego testy padały na limicie czasu od obciążenia maszyny. Nic nie wchodzi do main bez zielonego CI. Gdy GitHub nie działa, wracamy na ten czas do pełnych sprawdzeń u nas (`pnpm gates --bez-ci`).
 
 **Wzory ścian w plikach (użytkownik, 30.12):** „Tak, zapisz wzory ścian w plikach i działaj dalej”. Farba i zużycie ścian przestają powstawać z szumu na starcie gry, a gra wczytuje gotowe obrazy, jak przy muralu (G-2282). Wygląd bez zmian.
+
+**Pięć decyzji po powrocie (użytkownik, 31.12):** „Siódma runda na Seki; drzewa tak; ruch obsady scalić po poprawkach; okna tak; zapalić więcej okien;”.
+- **Seki, siódma runda** (ADR-0132 E8s): wąska, włosy przy skroniach i w tylnym rogu oraz kamizelka balistyczna. Sylwetka i szyja zostają z szóstej rundy.
+- **Trzy drzewa wzorcowej ulicy** (ADR-0143): gładkie korony przy (316; -79,9), (300,3; -76,3) i (288; -73,5) zmieniają się w nowym wyglądzie na drzewa z liśćmi, które gra już ma. Dwa style z 20.11 zostają w reszcie miasta do etapu P3g.
+- **Ruch obsady** (ADR-0145 etap 2): zgoda na scalenie #2232 po poprawkach, przyjętej kontroli i zielonych testach.
+- **Okna wzorcowej ulicy** (ADR-0143 F1): czwarta, wąska runda (drzwi na telefonie, SIEĆ w dzień), potem scalenie za `?look=full`.
+- **Więcej zapalonych okien** na piętrach 14 domów wzorcowej ulicy, według arkusza próbnego; mrok zostaje.
+
+**Mural, nowe cieniowanie i wejście Seki (użytkownik, 31.12):** „2. tytuł muralu zmienić. 3. Dać nowe cieniowanie postaci i Seki od razu do gry”.
+- **Mural na klinice** nazywa się „Patronka od szwów”; obraz bez zmian, imię Bronka zostaje sprzedawczyni cebularzy (ADR-0140).
+- **Nowa Seki** wchodzi do gry od razu po zgodzie na arkusz, bez czekania na cieniowanie (ADR-0132 E8s).
+- **Nowe cieniowanie postaci** (ADR-0142) rusza teraz, przed resztą kolejki. Zasada z 23.12 zostaje: wchodzi do gry bez osobnego pytania, gdy niezależna ocena da co najmniej 7/10 w każdym punkcie, a stary wygląd zostaje pod przełącznikiem.
+
+**Graffiti (użytkownik, 31.12):** „Zdjąć z 99 i całkowicie przerysować - zrób na internecie research pod cyberpunkowe graffiti i znacząco popraw jakość wszystkich graffiti w mieście”.
+- 99 malunków znika z 35 domów z rejestru zabytków, na pozostałych domach z rejestru też nie powstaną. Nadbudowy 2077 zostają.
+- Wszystkie pozostałe malunki w mieście dostają nowe wzory i nowe rozmieszczenie: etap P3i w ADR-0143, dla wszystkich, bez przełącznika.
+- Trzy napisy od użytkownika (31.12): „Do graffiti dorzuć jeszcze w tym stylu napisy: Remur; Nana; Akira (po japońsku)”. REMUR, NANA i アキラ powstają jako duże napisy i jako tagi, własnymi literami.
+- Z researchu: warstwy w kolejności malowania (at149st.com), litery z kości z bryłą i obwiednią (Berio i in., Expressive 2019), osobny styl gangu i puste miejsca dla oka (Night City, 80.lv), throw-upy, tagi i kana z Tokio (sabukaru.online), szablony, wałek i humor z Polski lat 80. (dzieje.pl).
+
+**Mundurek, wszczepy i rewiry (użytkownik, 31.12):** „Stary mundurek nie, wszczepy i rewiry zgodnie z rekomendacjami”.
+- **Mundurek (ADR-0132):** po wejściu nowej Seki stary mundurek nie zostaje do wyboru; zmienia to decyzję z 22.12. Może wrócić później jako zwykłe ubranie na nowym ciele.
+- **Wszczepy na Seki (ADR-0132):** po montażu wyraźnie zmieniają się oczy i ręce, a wszczepy szkieletu i nerwów zmieniają metal i światło części na karku.
+- **Patrole (ADR-0114 N3, G-1752):** gdy mapa znów zacznie rosnąć, rewiry będą krótsze, a powrót do nich nadal najwyżej 5 minut.
+
+**Nowa Seki, ósma runda (użytkownik, 31.12):** „Tak, zrób ósmą rundę Seki nową metodą. Biust mniejszy”. Runda 7 nieprzyjęta (włosy 5,5, kamizelka 4,5).
+- Włosy od nowa jako jedna bryła z obrysów wzoru, kosmyki na końcu; kamizelka balistyczna jako osobna, gruba bryła z taśmami, kurtka pod nią schowana.
+- Biust mniejszy: miejscowe wysunięcie z ok. 2,5 cm na ok. 1 cm. Zmienia to część decyzji o szóstej rundzie; pośladki, talia i szyja zostają.
+- Po zgodzie na arkusz Seki od razu wchodzi do gry.

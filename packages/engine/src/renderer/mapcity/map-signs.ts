@@ -10,9 +10,10 @@ import { PAINTED_INK } from "../../npr/painted-ink";
 import { WATER_GLSL } from "../../npr/water-mask";
 import { WET_MIRROR } from "../../npr/wet-mirror";
 import { LANTERN_GLSL, LANTERN_VERTEX } from "./lantern-shader";
-import { NEON_CURTAIN, ROD_SEED } from "./neon-curtain";
+import { NEON_CURTAIN, ROD_SEED, ROD_SHEET_GLSL, ROD_SHEET_SEED } from "./neon-curtain";
 import { LAMP_SEED, LANTERN_SEED, MAP_SIGN_BLADES, MAP_SIGN_BOARDS, MAP_SIGN_KIND, NEAR_ONLY } from "./sign-plan";
 import { SCREEN_GLSL } from "./screen-glsl";
+import { STREET_BLADE_GLSL, WALL_POOL_GLSL } from "./street-blades";
 import { FONT, canDrawJapanese, drawLabel, isCjk } from "./sign-lettering";
 
 /**
@@ -23,9 +24,10 @@ import { FONT, canDrawJapanese, drawLabel, isCjk } from "./sign-lettering";
  *
  * A rod wider than three pixels is a tube of light, not a stripe: `near` its width in pixels from which and at which it is
  * one in full, `white` how far its middle goes over to white, `core` from where to where across it that light dies (in its
- * radii), `halo` how many radii out its coloured rim reaches and from where on it dies.
+ * radii), `halo` how many radii out its coloured rim reaches and from where on it dies. Past `far` (m, from and to) it burns
+ * by `dim` lower at night: the rows down there lie over each other, and their colours added up to white.
  */
-export const ROD_LOOK = { pixel: 0.0014, least: 2, share: 0.25, green: 0, day: 1.3, most: 1, near: [3, 4], white: 0.6, core: [0.2, 0.7], halo: [0.7, 1.5] } as const;
+export const ROD_LOOK = { pixel: 0.0014, least: 3.6, share: 0.08, green: 0, day: 1.3, most: 1, near: [3, 4], white: 0.25, core: [0.2, 0.7], halo: [0.7, 1.5], far: [50, 70], dim: 0.25 } as const;
 const f1 = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 /** How much of a tube of light a rod is, `dist` metres away. */
 const ROD_NEAR = `smoothstep(${f1(ROD_LOOK.near[0])}, ${f1(ROD_LOOK.near[1])}, ${2 * NEON_CURTAIN.radius} / (${ROD_LOOK.pixel} * max(dist, 0.1)))`;
@@ -206,11 +208,13 @@ ${SCREEN_GLSL}${LANTERN_GLSL}void main(void) {
     col *= 0.55;
   } else if (kind > 7.5) {
     // A beam of light from a billboard to the street, dust drifting in it.
-    float across = 1.0 - abs(uv.x * 2.0 - 1.0);
+    ${WALL_POOL_GLSL}{ float across = 1.0 - abs(uv.x * 2.0 - 1.0);
     float dust = 0.65 + 0.35 * noise(vWorld.xz * 0.9 + vec2(0.0, vWorld.y * 0.6 - time * 0.35));
     a = 0.3 * pow(uv.y, 1.8) * pow(across, 0.8) * dust;
+    }
   } else if (kind > 6.5) {
-    // An ad from the ads atlas (ADR-0051): landscape boards (cells 0-3), banners (4-11).
+    // An ad from the ads atlas (ADR-0051): landscape boards (cells 0-3), banners (4-11); the model street's upright signs (ADR-0143 F3).
+    ${STREET_BLADE_GLSL}{
     vec2 c = clamp(uv, 0.004, 0.996);
     float cell = floor(seed + 0.5);
     vec2 auv = cell < 3.5 ? vec2((mod(cell, 2.0) + c.x) / 2.0, 1.0 - (floor(cell / 2.0) + 1.0 - c.y) / 4.0) : vec2((cell - 4.0 + c.x) / 8.0, c.y * 0.5);
@@ -219,6 +223,7 @@ ${SCREEN_GLSL}${LANTERN_GLSL}void main(void) {
     float flick = 1.0 - 0.5 * step(0.985, hash(vec2(floor(time * 9.0), seed * 13.0 + vWorld.x))) * (1.0 - reduce);
     a = (m * 1.15 + 0.1) * hum * scan * flick;
     col = mix(col, vec3(1.0), m * 0.4);
+    }
   } else if (kind > 5.5) {
     // A round sign on an Old Town bracket (ADR-0048): a neon rim and a glyph of strokes.
     vec2 q = uv * 2.0 - 1.0;
@@ -276,10 +281,11 @@ ${SCREEN_GLSL}${LANTERN_GLSL}void main(void) {
     vec4 pane = lanternGlass(col, uv, vPane, vMeta.x > ${LANTERN_SEED.flat - 0.5} ? 1.0 : vFacing, clamp(intensity * 2.0 - 1.0, 0.0, 1.0));
     col = pane.rgb;
     a = pane.a * hum / (vSwell * vSwell);
-  } else if (kind < 3.5) {
+  } else if (kind < 3.5 && seed > ${f1(ROD_SHEET_SEED - 0.5)}) {
+${ROD_SHEET_GLSL}  } else if (kind < 3.5) {
     a = (0.6 + 0.4 * (1.0 - abs(uv.y * 2.0 - 1.0))) * hum;
     // A rod by day is coloured glass, fuller than a lamp that is out.
-    if (vRod > 0.5) a *= mix(${ROD_LOOK.day}, 1.0, clamp(intensity * 2.0 - 1.0, 0.0, 1.0)) / vRod;
+    if (vRod > 0.5) a *= mix(${ROD_LOOK.day}, 1.0, clamp(intensity * 2.0 - 1.0, 0.0, 1.0)) / sqrt(vRod);
 #ifdef DUSK
     if (vRod > 0.5) {
       // Its hue leans to the district's, as clear and as bright as it was: the mix alone would wash it out.
@@ -311,7 +317,7 @@ ${DUSK_NEON_STREAK_GLSL}  }
     // Close by a white core in a soft rim of its colour; by day the glass alone, to its edge.
     float full = ${ROD_NEAR};
     float lamp = clamp(intensity * 2.0 - 1.0, 0.0, 1.0);
-    float off = abs(vAcross);
+    a *= 1.0 - ${ROD_LOOK.dim} * lamp * smoothstep(${f1(ROD_LOOK.far[0])}, ${f1(ROD_LOOK.far[1])}, dist); float off = abs(vAcross);
     col = mix(col, vec3(1.0), ${ROD_LOOK.white} * full * lamp * (1.0 - smoothstep(${ROD_LOOK.core[0]}, ${ROD_LOOK.core[1]}, off)));
     a *= mix(1.0, 1.0 - mix(smoothstep(0.95, 1.05, off), smoothstep(${ROD_LOOK.halo[0]}, ${ROD_LOOK.halo[1]}, off), lamp), full);
   }
