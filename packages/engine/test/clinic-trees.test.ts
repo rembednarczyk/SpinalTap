@@ -49,8 +49,9 @@ describe("the trees before the clinic", () => {
       expect(treeStyleAt(x, z)).toBe(1);
     }
     const [plain, full] = [toWorld(items, here), toWorld(items, here, true)];
-    // The town's leafy trees are the generator's there (`tree-grown.test.ts`), the smooth ones stay but for these three.
-    const changed = full.filter((p, i) => p.shape !== plain[i]!.shape && treeStyleOf(plain[i]!.shape) === 1);
+    // Every other tree is the generator's there (`tree-grown.test.ts`), none of the smooth ones is left.
+    expect(full.filter((p) => treeStyleOf(p.shape) < LEAFY_STYLE)).toEqual([]);
+    const changed = full.filter((p) => treeStyleOf(p.shape) === LEAFY_STYLE);
     expect(changed.map((p) => [p.x, p.z]).sort()).toEqual(PLACES.map((p) => [...p]).sort());
     for (const p of changed) expect(treeStyleOf(p.shape)).toBe(LEAFY_STYLE);
     full.forEach((p, i) => expect(p.shape % TREE_SPECIES).toBe(treeSpecies(items[i]!.variant)));
