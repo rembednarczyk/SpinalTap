@@ -255,7 +255,7 @@ def turned(shell):
     side = np.abs(shell.turn)
     n = shell.n + (bob.way(shell.turn, shell.level, False) - shell.n) * np.maximum(smooth(shell.level, 1.44, 1.48), smooth(side, 62, 66))[:, None]
     n[:, 1] = np.where(side > 90, n[:, 1].clip(-.45), n[:, 1])
-    ahead = np.interp(side, [EDGE_LIT, 60, 80, 100, 118], [.60, .42, .20, .10, 0]) * np.interp(shell.level, [1.470, 1.540], [1, 0]) * (side > EDGE_LIT - .5)
+    ahead = np.interp(side, [EDGE_LIT, 56, 70], [.60, .36, 0]) * np.interp(shell.level, [1.470, 1.540], [1, 0]) * (side > EDGE_LIT - .5)
     n[:, 2] -= ahead
     return unit(n)
 
