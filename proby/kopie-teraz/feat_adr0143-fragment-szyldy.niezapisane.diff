@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/koi-sign-plan.ts b/packages/engine/src/renderer/koi-sign-plan.ts
-index 3babad64d..0c4a2debc 100644
+index 3babad64d..53b193456 100644
 --- a/packages/engine/src/renderer/koi-sign-plan.ts
 +++ b/packages/engine/src/renderer/koi-sign-plan.ts
 @@ -182,9 +182,9 @@ const HALF = 3.5;
@@ -7,7 +7,7 @@ index 3babad64d..0c4a2debc 100644
  const HIGH = 0.395;
  /** The halves of the tubes (m): the letters', the crest's line, the carp's back and its belly. With the carp over the roof they keep to 2 hundredths of the wall. */
 -const TUBE = { letter: 0.048, crest: 0.012, back: 0.019, belly: 0.014 } as const;
-+const TUBE = { letter: 0.048, crest: 0.012, back: 0.028, belly: 0.022 } as const;
++const TUBE = { letter: 0.048, crest: 0.0115, back: 0.028, belly: 0.022 } as const;
  /** The halves of the dark bands behind them. */
 -const BAND = { letter: 0.094, carp: 0.05 } as const;
 +const BAND = { letter: 0.066, carp: 0.044 } as const;
@@ -15,7 +15,7 @@ index 3babad64d..0c4a2debc 100644
  const GAP = 0.275;
  const WORDS = 0.68;
 diff --git a/packages/engine/src/renderer/koi-sign.ts b/packages/engine/src/renderer/koi-sign.ts
-index 549d843e9..9b9c0706e 100644
+index 549d843e9..0a67f7f78 100644
 --- a/packages/engine/src/renderer/koi-sign.ts
 +++ b/packages/engine/src/renderer/koi-sign.ts
 @@ -12,6 +12,8 @@ type Neon = Extract<ViewDescriptor, { kind: "neon" }>;
@@ -36,7 +36,7 @@ index 549d843e9..9b9c0706e 100644
  
  /** The tubes' colours across them, from the edge to the core: the carp's coral and its pink, which stays pink at the core: the picture's own glow lightens it, and a paler one was white. The letters of the name are a full magenta to the core (F3): in the pale pink they read as white wire from across the street. */
 -const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff66ac", "#ff98cc", "#ffc4e4"], magenta: ["#ff2e9a", "#ff4fae", "#ff7ac4"] } as const;
-+const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff66ac", "#ff98cc", "#ffc4e4"], magenta: ["#ff2e9a", "#ff4fae", "#ffacde"] } as const;
++const TUBES = { coral: ["#ff3b14", "#ff6a3a", "#ffe0c8"], pink: ["#ff66ac", "#ff98cc", "#ffc4e4"], magenta: ["#ff2e9a", "#ff6cbe", "#ffd6f0"] } as const;
  
  /** A colour without the halo's share: the material's own `HALO` goes over the texture on the picture, and through it into the glow layer. */
 -const paint = (hex: string): string => `#${[1, 3, 5].map((i) => Math.max(0, parseInt(hex.slice(i, i + 2), 16) - Math.round(255 * HALO)).toString(16).padStart(2, "0")).join("")}`;
@@ -133,7 +133,7 @@ index f9f4bcd31..fa0691067 100644
      const far = new MeshSink();
      planFarSolids(far, cell.frames, facades, neons, rooms);
 diff --git a/packages/engine/src/renderer/mapcity/map-signs.ts b/packages/engine/src/renderer/mapcity/map-signs.ts
-index 5a5122920..d954712e4 100644
+index 5a5122920..998538718 100644
 --- a/packages/engine/src/renderer/mapcity/map-signs.ts
 +++ b/packages/engine/src/renderer/mapcity/map-signs.ts
 @@ -13,7 +13,7 @@ import { LANTERN_GLSL, LANTERN_VERTEX } from "./lantern-shader";
@@ -150,7 +150,7 @@ index 5a5122920..d954712e4 100644
   * radii), `halo` how many radii out its coloured rim reaches and from where on it dies.
   */
 -export const ROD_LOOK = { pixel: 0.0014, least: 2, share: 0.25, green: 0, day: 1.3, most: 1, near: [3, 4], white: 0.6, core: [0.2, 0.7], halo: [0.7, 1.5] } as const;
-+export const ROD_LOOK = { pixel: 0.0014, least: 3, share: 0.08, green: 0, day: 1.3, most: 1, near: [3, 4], white: 0.25, core: [0.2, 0.7], halo: [0.7, 1.5] } as const;
++export const ROD_LOOK = { pixel: 0.0014, least: 3.6, share: 0.08, green: 0, day: 1.3, most: 1, near: [3, 4], white: 0.25, core: [0.2, 0.7], halo: [0.7, 1.5] } as const;
  const f1 = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
  /** How much of a tube of light a rod is, `dist` metres away. */
  const ROD_NEAR = `smoothstep(${f1(ROD_LOOK.near[0])}, ${f1(ROD_LOOK.near[1])}, ${2 * NEON_CURTAIN.radius} / (${ROD_LOOK.pixel} * max(dist, 0.1)))`;
@@ -167,7 +167,7 @@ index 5a5122920..d954712e4 100644
      // An ad from the ads atlas (ADR-0051): landscape boards (cells 0-3), banners (4-11); the model street's upright signs (ADR-0143 F3).
      ${STREET_BLADE_GLSL}{
 diff --git a/packages/engine/src/renderer/mapcity/neon-curtain.ts b/packages/engine/src/renderer/mapcity/neon-curtain.ts
-index c65d2988a..57e0eb941 100644
+index c65d2988a..2fb94da68 100644
 --- a/packages/engine/src/renderer/mapcity/neon-curtain.ts
 +++ b/packages/engine/src/renderer/mapcity/neon-curtain.ts
 @@ -42,11 +42,11 @@ export const NEON_CURTAIN = {
@@ -185,6 +185,15 @@ index c65d2988a..57e0eb941 100644
  const THIRD = [GREEN, MAGENTA, VIOLET] as const;
  
  /**
+@@ -148,7 +148,7 @@ export const neonCurtain = (s: Span, rand: () => number): NeonCurtain | null =>
+ /** The seed of a rod's corners (uv2.x) among the tubes: the signs' shader keeps it at least a pixel wide and nearer its own colour (`map-signs.ts`). No tube's own seed comes near it. */
+ export const ROD_SEED = 32;
+ /** How strong a rod burns: over a tube's, as its light is spread over more than its own width far off. */
+-const GLOW = 1.2;
++const GLOW = 1.7;
+ 
+ /** The rods into the additive sign mesh: three sides each, the light of a side fullest along its middle, so a rod reads round from wherever it is seen. */
+ const drawNeonRods = (sink: MeshSink, s: Span, c: NeonCurtain): void => {
 @@ -227,7 +227,7 @@ const f2 = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n
  const vec3 = (hex: string): string => `vec3(${hexColor(hex).slice(0, 3).map((c) => c.toFixed(3)).join(", ")})`;
  const pick = (colors: readonly string[]): string => colors.slice(0, -1).reduceRight((rest, c, i) => `mod(k + n, ${f2(colors.length)}) < ${f2(i + 0.5)} ? ${vec3(c)} : ${rest}`, vec3(colors.at(-1)!));
@@ -242,7 +251,7 @@ index b81ced25b..07035fc63 100644
  };
  
 diff --git a/packages/engine/src/renderer/mapcity/street-blades.ts b/packages/engine/src/renderer/mapcity/street-blades.ts
-index 304d23d34..6d2d42bec 100644
+index 304d23d34..2fc7ff4a2 100644
 --- a/packages/engine/src/renderer/mapcity/street-blades.ts
 +++ b/packages/engine/src/renderer/mapcity/street-blades.ts
 @@ -1,7 +1,7 @@
@@ -255,7 +264,7 @@ index 304d23d34..6d2d42bec 100644
  import { hushedOnWall } from "./remembrance-clear";
  import { type Uv, quadUv } from "./sink-ops";
  
-@@ -23,17 +23,25 @@ export const STREET_BLADE = {
+@@ -23,17 +23,26 @@ export const STREET_BLADE = {
    /** The faces stand proud of the case. */
    proud: 0.04,
    /** The neon frame: how thick, and its middle's distance from the face's edge. */
@@ -277,14 +286,15 @@ index 304d23d34..6d2d42bec 100644
  
 +/**
 + * The pool of its colour a light throws on the wall behind it, a soft sheet just over the plaster in the kind of the beams,
-+ * so it lights nothing by itself: how far past the light it reaches (m), how far off the wall it lies, how strong it is.
++ * so it lights nothing by itself: how far past the light it reaches (m), a sign's and Neon Koi's, how far off the wall it lies,
++ * how light it makes a dark wall right by a sign, of whatever colour, and how strong Neon Koi's is.
 + */
-+export const WALL_POOL = { seed: 200, past: 1.5, out: 0.16, blade: 0.34, koi: 0.5 } as const;
++export const WALL_POOL = { seed: 200, blade: 1.5, koi: 0.85, out: 0.16, light: 0.15, pink: 0.42 } as const;
 +
  /** What the seed of a blade's face starts from among the ads: then ten times its letters and its cell among the banners. */
  export const STREET_BLADE_SEED = 100;
  
-@@ -47,20 +55,37 @@ export interface StreetBlade {
+@@ -47,20 +56,37 @@ export interface StreetBlade {
    readonly cell: number;
    readonly letters: number;
    readonly color: string;
@@ -306,8 +316,8 @@ index 304d23d34..6d2d42bec 100644
 +  { id: "w67499274", x: 305.4, y: 6.6, cell: 2, letters: 2, color: "#2bff8a" },
 +  { id: "w67499276", x: 313.2, y: 6.8, cell: 0, letters: 4, color: "#ffb000", size: 1.25 },
    { id: "w67499278", x: 336.7, y: 6.2, cell: 7, letters: 3, color: "#00e5ff" },
-+  { id: "w67498732", x: 356.4, y: 5.5, cell: 4, letters: 4, color: "#ffb000" },
-+  { id: "w67498732", x: 361.2, y: 5.4, cell: 2, letters: 2, color: "#2bff8a" },
++  { id: "w67498732", x: 357.8, y: 6.4, cell: 4, letters: 4, color: "#ffb000", size: 0.85 },
++  { id: "w67498732", x: 362.1, y: 6.4, cell: 2, letters: 2, color: "#2bff8a", size: 0.85 },
 +  { id: "w66330642", x: 300.8, y: 6.3, cell: 2, letters: 2, color: "#2bff8a" },
 +  { id: "w66330638", x: 328.6, y: 6.6, cell: 1, letters: 3, color: "#ff2e88" },
    { id: "w67498760", x: 348.7, y: 6.2, cell: 3, letters: 3, color: "#b46cff" },
@@ -329,7 +339,7 @@ index 304d23d34..6d2d42bec 100644
  /** A blade on its wall: metres along it, and its middle's height in the world. */
  export interface HungBlade {
    readonly blade: StreetBlade;
-@@ -71,11 +96,11 @@ export interface HungBlade {
+@@ -71,11 +97,11 @@ export interface HungBlade {
  
  /** The blades of a building; none by a place of remembrance (G-943). */
  export const streetBlades = (f: FacadeFrame, ground: SignGround): readonly HungBlade[] => {
@@ -344,13 +354,13 @@ index 304d23d34..6d2d42bec 100644
        const z = wall.a.z + ((wall.b.z - wall.a.z) * u) / wall.length;
        return [{ blade, wall, u, y: (ground(blade.x + wall.nx, z + wall.nz) ?? f.b.foot) + blade.y }];
      }
-@@ -89,16 +114,37 @@ const at = ({ wall: w, u, y }: HungBlade, out: number, up: number, along: number
+@@ -89,16 +115,37 @@ const at = ({ wall: w, u, y }: HungBlade, out: number, up: number, along: number
    return { x: w.a.x + dx * (u + along) + w.nx * out, y: y + up, z: w.a.z + dz * (u + along) + w.nz * out };
  };
  
 +/** The pool of a light `wide` by `high` on the wall at (`u`, `y`). */
-+const wallPool = (sink: MeshSink, w: Wall, u: number, y: number, wide: number, high: number, color: Rgba, strength: number): void => {
-+  const [a, b] = [wide + 2 * WALL_POOL.past, high + 2 * WALL_POOL.past];
++const wallPool = (sink: MeshSink, w: Wall, u: number, y: number, wide: number, high: number, past: number, color: Rgba, strength: number): void => {
++  const [a, b] = [wide + 2 * past, high + 2 * past];
 +  flatOnWall(sink, w, u, y, WALL_POOL.out, a, b, [color[0], color[1], color[2], strength], [WALL_POOL.seed, MAP_SIGN_KIND.beam]);
 +};
 +
@@ -363,7 +373,7 @@ index 304d23d34..6d2d42bec 100644
 +    if (long < 6 || !w) continue;
 +    const [x, z] = [(p.a.x + p.b.x) / 2, (p.a.z + p.b.z) / 2];
 +    const u = ((x - w.a.x) * (w.b.x - w.a.x) + (z - w.a.z) * (w.b.z - w.a.z)) / w.length;
-+    wallPool(sink, w, u, (p.top + p.bottom) / 2 + 0.1, long - 0.6, 0.5, hexColor("#ff2e9a"), WALL_POOL.koi);
++    wallPool(sink, w, u, (p.top + p.bottom) / 2 + 0.1, long - 0.6, 0.5, WALL_POOL.koi, hexColor("#ff2e9a"), WALL_POOL.pink);
 +  }
 +};
 +
@@ -374,7 +384,7 @@ index 304d23d34..6d2d42bec 100644
      const [dx, dz] = [(w.b.x - w.a.x) / w.length, (w.b.z - w.a.z) / w.length];
 +    const size = h.blade.size ?? 1;
      const color: Rgba = [...hexColor(h.blade.color).slice(0, 3), 1] as unknown as Rgba;
-+    wallPool(sink, w, h.u, h.y, B.deep, B.high * size, color, WALL_POOL.blade);
++    wallPool(sink, w, h.u, h.y, B.deep, B.high * size, WALL_POOL.blade, color, WALL_POOL.light / (0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2]));
      const uv2: Uv = [STREET_BLADE_SEED + 10 * h.blade.letters + h.blade.cell, MAP_SIGN_KIND.ad];
      for (const side of [1, -1] as const) {
        const c = (out: number, up: number): Vec => at(h, out, up, side * (B.deep / 2 + B.proud));
@@ -383,7 +393,7 @@ index 304d23d34..6d2d42bec 100644
        // As the shops' blades have it (`blade`): the face that looks along the wall reads its outer edge on its left.
        const uv: readonly [Uv, Uv, Uv, Uv] = side > 0 ? [[1, 0], [0, 0], [0, 1], [1, 1]] : [[0, 0], [1, 0], [1, 1], [0, 1]];
        quadUv(sink, [c(near, -half), c(far, -half), c(far, half), c(near, half)], { x: dx * side, y: 0, z: dz * side }, color, uv, uv2);
-@@ -113,8 +159,9 @@ export const planStreetBladeCases = (sink: MeshSink, frames: readonly FacadeFram
+@@ -113,8 +160,9 @@ export const planStreetBladeCases = (sink: MeshSink, frames: readonly FacadeFram
    for (const f of frames) for (const h of streetBlades(f, ground)) {
      // A box's own z along the wall, so its x runs out of it.
      const rotY = Math.atan2(h.wall.b.x - h.wall.a.x, h.wall.b.z - h.wall.a.z);
@@ -395,7 +405,7 @@ index 304d23d34..6d2d42bec 100644
    }
  };
  
-@@ -142,8 +189,20 @@ export const STREET_BLADE_GLSL = /* glsl */ `if (seed > ${n1(STREET_BLADE_SEED -
+@@ -142,8 +190,20 @@ export const STREET_BLADE_GLSL = /* glsl */ `if (seed > ${n1(STREET_BLADE_SEED -
        vec2 px = vec2(q.x - ${n1(B.wide / 2)}, (row - k - 0.5) * pitch) * ${PX.toFixed(3)} / large;
        float in1 = step(abs(px.x), 50.0) * step(abs(px.y), 0.5 * min(step1, 96.0));
        vec2 auv = vec2((cell + 0.5 + px.x / 128.0) / 8.0, 0.5 * (1.0 - (256.0 + (k + 0.5 - 0.5 * n) * step1 + px.y) / 512.0));
@@ -413,10 +423,183 @@ index 304d23d34..6d2d42bec 100644
 +      col = mix(col, vec3(1.0), 0.5 * max(core * in1, rim * (1.0 - smoothstep(0.1, 0.55, off / thick))));
 +    } else `;
 +
-+/** The pool of a sign's colour on its wall, in the beams' branch: full right by the light, gone `WALL_POOL.past` metres off it, and none by day. */
++/** The pool of a sign's colour on its wall, in the beams' branch: full right by the light, gone at the sheet's edge, and none by day. */
 +export const WALL_POOL_GLSL = /* glsl */ `if (seed > ${n1(WALL_POOL.seed - 0.5)}) {
 +      vec2 p = abs(uv * 2.0 - 1.0);
 +      p = p * p * (3.0 - 2.0 * p);
 +      float k = (1.0 - p.x) * (1.0 - p.y);
 +      a = k * k * (3.0 - 2.0 * k) * clamp(intensity * 2.0 - 1.0, 0.0, 1.0);
      } else `;
+diff --git a/packages/engine/test/koi-sign.test.ts b/packages/engine/test/koi-sign.test.ts
+index e4ed42d5d..4064c8acb 100644
+--- a/packages/engine/test/koi-sign.test.ts
++++ b/packages/engine/test/koi-sign.test.ts
+@@ -122,10 +122,10 @@ describe("the sign", () => {
+     bright: Math.max(...metal.colors.slice(i * 16, i * 16 + 3)),
+   }));
+ 
+-  it("has letters, a crest and a carp of their own tubes: 96, 24, 38 and 28 mm across, up to 9 cm deep", () => {
++  it("has letters, a crest and a carp of their own tubes: 96, 23, 56 and 44 mm across, up to 9 cm deep", () => {
+     const isCarp = (t: (typeof pieces)[number]) => t.u > 1.85;
+     const widths = [thick.filter((t) => !isCarp(t)), crest, thick.filter((t) => isCarp(t) && t.row === TUBE_ROW.coral), thick.filter((t) => isCarp(t) && t.row === TUBE_ROW.pink)].map(least);
+-    expect(widths).toEqual([0.096, 0.024, 0.038, 0.028].map((v) => expect.closeTo(v, 3)));
++    expect(widths).toEqual([0.096, 0.023, 0.056, 0.044].map((v) => expect.closeTo(v, 3)));
+     expect(span(tubes.positions, 2)[1] - 0.36).toBeCloseTo(1.75 * 0.048, 3);
+   });
+ 
+@@ -149,15 +149,15 @@ describe("the sign", () => {
+     expect(low).toBeGreaterThan(Math.min(...crest.map((t) => t.y)) + 0.02);
+   });
+ 
+-  it("has a dark band behind each tube of the letters and the carp, 4 to 5 cm past the letters' and 2 to 4 past the carp's", () => {
++  it("has a dark band behind each tube of the letters and the carp, a rim of 1 to 2.5 cm past each: the glow on the wall is behind them (F3)", () => {
+     const bands = faces.filter((f) => f.at.every((c) => c[2] > 0.34));
+     expect(bands).toHaveLength(thick.length);
+     const across = (f: (typeof faces)[number]): number => Math.hypot(f.at[0]![0] - f.at[3]![0], f.at[0]![1] - f.at[3]![1]);
+     const [name, carp] = [bands.filter((f) => f.at.every((c) => c[0] < 1.8)), bands.filter((f) => f.at.some((c) => c[0] > 1.8))].map((l) => Math.max(...l.map(across)));
+-    expect(name! / 2 - 0.048).toBeGreaterThan(0.04);
+-    expect(name! / 2 - 0.048).toBeLessThan(0.05);
+-    expect(carp! / 2 - 0.019).toBeGreaterThan(0.02);
+-    expect(carp! / 2 - 0.019).toBeLessThan(0.04);
++    expect(name! / 2 - 0.048).toBeGreaterThan(0.01);
++    expect(name! / 2 - 0.048).toBeLessThan(0.025);
++    expect(carp! / 2 - 0.028).toBeGreaterThan(0.01);
++    expect(carp! / 2 - 0.028).toBeLessThan(0.025);
+     for (const f of bands) expect(f.bright).toBeLessThan(0.12);
+     // They end where the letters' tops do, so none reaches over the sills' three centimetres.
+     expect(Math.max(...bands.flatMap((f) => f.at.map((c) => c[1])))).toBeCloseTo(0.395, 6);
+@@ -234,7 +234,7 @@ describe("a tube's bend", () => {
+       // A piece's four faces: the first's first corner is one edge, the last's last one the other.
+       const [a, b] = [v * 3, (v + 15) * 3];
+       // The letters' thick tubes reach out the furthest; the carp's and the thin ones are of other widths.
+-      if (Math.max(...Array.from({ length: 16 }, (_, k) => p[(v + k) * 3 + 2]!)) < 0.4) continue;
++      if (Math.max(...Array.from({ length: 16 }, (_, k) => p[(v + k) * 3 + 2]!)) < 0.42) continue;
+       wide.push(Math.hypot(p[a]! - p[b]!, p[a + 1]! - p[b + 1]!) / 0.096);
+     }
+     expect(Math.min(...wide)).toBeCloseTo(1, 2);
+@@ -271,7 +271,7 @@ describe("the sign in the game", () => {
+     const paint = scene.getTextureByName("e7-tex");
+     expect(paint).not.toBeNull();
+     expect([mat.emissiveTexture, mat.diffuseTexture]).toEqual([paint, null]);
+-    expect([mat.disableLighting, mat.backFaceCulling, mat.emissiveColor.asArray()]).toEqual([true, false, [0.16, 0.16, 0.16]]);
++    expect([mat.disableLighting, mat.backFaceCulling, mat.emissiveColor.asArray()]).toEqual([true, false, [0.45, 0.1, 0.26]]);
+   });
+ 
+   it("is Neon Koi's over the street, not the bar's own neon nor another's sign", () => {
+@@ -357,7 +357,7 @@ describe("the sign in the game", () => {
+       expect(share(2), row).toBeLessThan(0.38);
+       expect(share(0), row).toBeGreaterThan(0.3);
+       expect(share(0), row).toBeLessThan(0.45);
+-      expect([...new Set(band.map((p) => p.color))].slice(0, 3), row).toEqual(row === "coral" ? ["#d61200", "#d64111", "#d6b79f"] : ["#d60571", "#d62685", "#d6519b"]);
++      expect([...new Set(band.map((p) => p.color))].slice(0, 3), row).toEqual(row === "coral" ? ["#8c2100", "#8c5000", "#8cc686"] : ["#8c1458", "#8c527c", "#8cbcae"]);
+     }
+   });
+ });
+diff --git a/packages/engine/test/neon-curtain.test.ts b/packages/engine/test/neon-curtain.test.ts
+index 4fd71703a..89b232751 100644
+--- a/packages/engine/test/neon-curtain.test.ts
++++ b/packages/engine/test/neon-curtain.test.ts
+@@ -155,10 +155,10 @@ describe("the curtains of neon of the full look (G-2086)", () => {
+         colors.slice(4).forEach((c, i) => expect(c).toBe(colors[i]));
+         orders.add(colors.slice(0, 4).join("|"));
+       }
+-      for (const v of tubes(one)) expect([one.colors[v * 4 + 3], one.uvs2[v * 2]]).toEqual([1.2, ROD_SEED]);
++      for (const v of tubes(one)) expect([one.colors[v * 4 + 3], one.uvs2[v * 2]]).toEqual([1.7, ROD_SEED]);
+     }
+     expect(orders.size).toBeGreaterThan(3);
+-    expect(ROD_COLORS).toEqual(["#00e5ff", "#b46cff", "#ff2e88", "#39ff8a"]);
++    expect(ROD_COLORS).toEqual(["#00e5ff", "#b46cff", "#ff1f7a", "#2bff5a"]);
+     // No tube but a rod carries its mark: neither a sign's nor a superstructure's.
+     const others = new MeshSink();
+     planCanyonSigns(others, frames, spans, false, true, []);
+@@ -217,9 +217,9 @@ describe("the curtains of neon of the full look (G-2086)", () => {
+       expect(high).toBeGreaterThanOrEqual(9.4);
+       expect(high).toBeLessThanOrEqual(9.8);
+       expect(c.off).toBe(0);
+-      // The first of a three has all four colours, the second leaves out violet and the third turquoise: the rows stand apart in depth.
++      // The first of a three has all four colours, the second has them in another order and the third leaves out turquoise: the rows stand apart in depth.
+       const nth = CURTAIN_ROWS.findIndex((r) => r.at === at) % 3;
+-      expect(c.colors).toEqual([[...ROD_COLORS], ["#ff2e88", "#39ff8a", "#00e5ff"], ["#39ff8a", "#ff2e88", "#b46cff"]][nth]);
++      expect(c.colors).toEqual([[...ROD_COLORS], ["#ff1f7a", "#2bff5a", "#b46cff", "#00e5ff"], ["#2bff5a", "#ff1f7a", "#b46cff"]][nth]);
+       // No rod nearer than 1.75 m to a wall, and none as far as a step more off it.
+       for (const left of [c.rods[0]!.t, s.width - c.rods.at(-1)!.t]) {
+         expect(left, `${at.x}`).toBeGreaterThanOrEqual(1.75 - 1e-9);
+@@ -324,12 +324,12 @@ describe("the curtains of neon of the full look (G-2086)", () => {
+       return { at: out["gl_Position"] as number[], rod: out["vRod"] as number, across: out["vAcross"] as number };
+     },
+     light: (color: readonly number[], rod: number, over: Record<string, Value> = {}, defines: readonly string[] = []) => glslProgram(MAP_SIGNS_FRAGMENT, defines, { texture2D: () => [0, 0, 0, 0] }).call("main", [], {
+-      vUV: [0.5, 0.5], vColor: [...color, 1.2], vMeta: [ROD_SEED, 3], vWorld: [0, 5, 0], vFacing: 1, vRod: rod, vAcross: 0, vPane: 0, vSwell: 1, vWater: [0, 0], cameraPosition: [0, 1.6, 8], time: 0, intensity: 1, fogDensity: 0, reduce: 1, atlas: 0, names: 0, ads: 0, glyphs: 0,
++      vUV: [0.5, 0.5], vColor: [...color, 1.7], vMeta: [ROD_SEED, 3], vWorld: [0, 5, 0], vFacing: 1, vRod: rod, vAcross: 0, vPane: 0, vSwell: 1, vWater: [0, 0], cameraPosition: [0, 1.6, 8], time: 0, intensity: 1, fogDensity: 0, reduce: 1, atlas: 0, names: 0, ads: 0, glyphs: 0,
+       gl_FragColor: [0, 0, 0, 0], neonA: [1, 0.31, 0.66], neonB: [0.63, 0.42, 1], neonShare: DUSK_LOOK.neon.share, neonGain: DUSK_LOOK.neon.gain, ...over,
+     }).out["gl_FragColor"] as number[],
+   };
+ 
+-  it("are two pixels wide from afar, put out along the rod's own rim by the shader itself", () => {
++  it("are more than three and a half pixels wide from afar, put out along the rod's own rim by the shader itself", () => {
+     const sink = signs([hung[0]!], true);
+     const rod = spanNeon(hung[0]!, false)!.rods[0]!;
+     const mid = curtainPoint(hung[0]!, spanNeon(hung[0]!, false)!.off, rod.t, 0);
+@@ -346,15 +346,15 @@ describe("the curtains of neon of the full look (G-2086)", () => {
+     // Closer than three pixels wide it gets a rim of light round it, half its radius out where it is four and more.
+     for (const c of seen(19)) expect(c.wide).toBe(1);
+     for (const [dist, rim] of [[24, 1], [34, 1], [38, 1], [50, 1], [80, 1], [150, 1]] as const) for (const c of seen(dist)) {
+-      // Two pixels across, or its own ten centimetres; every corner straight out from the rod's middle, not a hair aside.
+-      expect(c.wide, `${dist}`).toBeCloseTo(Math.max(1, (dist * pixel * 2) / 0.1), 6);
++      // 3.6 pixels across, or its own ten centimetres; every corner straight out from the rod's middle, not a hair aside.
++      expect(c.wide, `${dist}`).toBeCloseTo(Math.max(1, (dist * pixel * 3.6) / 0.1), 6);
+       expect(c.times, `${dist}`).toBeCloseTo(c.wide * rim, 2);
+       // The fragment stage is told how far aside of the rod's middle the eye sees the corner, in the rod's own radii as drawn.
+       expect(c.across, `${dist}`).toBeCloseTo(c.lean * rim, 1);
+       expect(c.aside).toBeLessThan(1e-7);
+       expect(c.rise).toBe(0);
+     }
+-    expect(seen(34).every((c) => c.times === 1 || Math.abs(c.times - 1) < 1e-9)).toBe(true);
++    expect(seen(19.8).every((c) => c.wide === 1)).toBe(true);
+     // Close by the outer two of its three corners go out to its full width on both hands, whichever way it is seen, its third stays between them.
+     const mids = { x: 4, z: -7 };
+     for (let turn = 0; turn < 360; turn += 15) for (const [dist, rim] of [[6, 1.5], [17.5, 1.5], [18.4, 1.481], [0.1 / 0.0014 / 3.5, 1.25]] as const) {
+@@ -407,22 +407,22 @@ describe("the curtains of neon of the full look (G-2086)", () => {
+         now.slice(0, 3).forEach((x, k) => expect(x).toBeCloseTo(c[k]!, 6));
+         continue;
+       }
+-      // A quarter of the way to the nearer of its district's two, then as clear as it was.
++      // A twelfth of the way to the nearer of its district's two, then as clear as it was.
+       const to = [[1, 0.31, 0.66], [0.63, 0.42, 1]].sort((p, q) => Math.hypot(...p.map((x, k) => x - c[k]!)) - Math.hypot(...q.map((x, k) => x - c[k]!)))[0]!;
+-      const leant = c.map((x, k) => x + (to[k]! - x) * 0.25);
++      const leant = c.map((x, k) => x + (to[k]! - x) * 0.08);
+       leant.forEach((x, k) => expect(now[k]!).toBeCloseTo(least(c) + ((x - least(leant)) * (most(c) - least(c))) / (most(leant) - least(leant)), 4));
+-      expect(Math.hypot(...now.slice(0, 3).map((x, k) => x - c[k]!))).toBeGreaterThan(0.01);
++      expect(Math.hypot(...now.slice(0, 3).map((x, k) => x - c[k]!))).toBeGreaterThan(0.004);
+     }
+     // No two of them are one colour from the street.
+     const lit = four.map((c) => stage.light(c, 1, AFAR, [DUSK]).slice(0, 3));
+     lit.forEach((a, i) => lit.slice(i + 1).forEach((b) => expect(Math.hypot(...a.map((x, k) => x - b[k]!))).toBeGreaterThan(0.45)));
+     // Full while the gain is over what the widening takes, then fainter by the root of its width (F3): by the width itself the far rows went out.
+     const cyan = four[0]!;
+-    const [at1, at4, at8] = [1, 4, 8].map((rod) => most(stage.light(cyan, rod, AFAR, [DUSK]))) as [number, number, number];
++    const [at1, at8, at16] = [1, 8, 16].map((rod) => most(stage.light(cyan, rod, AFAR, [DUSK]))) as [number, number, number];
+     expect(at1).toBeCloseTo(1, 6);
+-    expect(at4 / at8).toBeCloseTo(Math.SQRT2, 6);
+-    expect(at4).toBeGreaterThan(0.75);
+-    expect(at4).toBeLessThan(1);
++    expect(at8 / at16).toBeCloseTo(Math.SQRT2, 6);
++    expect(at8).toBeGreaterThan(0.75);
++    expect(at8).toBeLessThan(1);
+     expect(most(stage.light(cyan, 2, AFAR)) * Math.SQRT2).toBeCloseTo(most(stage.light(cyan, 0, AFAR)), 6);
+     expect(ROD_LOOK.most).toBe(1);
+     // A tube that is no rod is not held down.
+@@ -432,11 +432,11 @@ describe("the curtains of neon of the full look (G-2086)", () => {
+   it("have a white core in a soft rim of their colour where they are wider than three pixels, and one clean colour where they are not", () => {
+     const green = hexColor(ROD_COLORS[3]).slice(0, 3) as number[];
+     const at = (across: number, over: Record<string, Value>, more: Record<string, Value> = {}) => stage.light(green, 1, { vAcross: across, ...over, ...more }, [DUSK]).slice(0, 3);
+-    // Three fifths of the way to white along the middle, its own colour from seven tenths of its radius out.
+-    at(0, CLOSE).forEach((x, k) => expect(x).toBeCloseTo(green[k]! + (1 - green[k]!) * 0.6, 6));
++    // A quarter of the way to white along the middle, its own colour from seven tenths of its radius out.
++    at(0, CLOSE).forEach((x, k) => expect(x).toBeCloseTo(green[k]! + (1 - green[k]!) * 0.25, 6));
+     for (const s of [-1, 1]) {
+       at(s * 0.7, CLOSE).forEach((x, k) => expect(x).toBeCloseTo(green[k]!, 6));
+-      expect(at(s * 0.45, CLOSE)[0]!).toBeCloseTo(green[0]! + (1 - green[0]!) * 0.3, 2);
++      expect(at(s * 0.45, CLOSE)[0]!).toBeCloseTo(green[0]! + (1 - green[0]!) * 0.125, 2);
+       // The rim dies softly, of one colour: full at 0.7, half at 1.1, nothing at a radius and a half.
+       const rim = [0.75, 0.9, 1.1, 1.3, 1.5].map((r) => at(s * r, CLOSE));
+       rim.forEach((c, i) => i && expect(c[1]!).toBeLessThan(rim[i - 1]![1]!));

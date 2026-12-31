@@ -1,0 +1,99 @@
+diff --git a/packages/engine/src/renderer/mapcity/terrain-fine.ts b/packages/engine/src/renderer/mapcity/terrain-fine.ts
+index 70b3032b7..0f2caf699 100644
+--- a/packages/engine/src/renderer/mapcity/terrain-fine.ts
++++ b/packages/engine/src/renderer/mapcity/terrain-fine.ts
+@@ -12,10 +12,10 @@ export interface FineSquare {
+ 
+ /**
+  * How far off the finer heights a square laid whole may lie (m). A flight's ground is level across it and climbs evenly along
+- * it: drawn whole in its finest parts it cost a phone 180 thousand triangles, most of them in one plane. Under the thinnest of
+- * the surfaces' lifts, so no terrain shows through what is laid on it, nor a gap where a larger square meets smaller ones.
++ * it: drawn whole in its finest parts it cost a phone 180 thousand triangles, most of them in one plane. No more than two pieces of
++ * paving may lie apart where they overlap (`OVERLAP_STEP` of the glitch scan): where a larger square meets smaller ones each reads its own.
+  */
+-export const FLAT_WITHIN = 0.005;
++export const FLAT_WITHIN = 0.001;
+ 
+ /** The squares of the finer heights `own` (`parts` a side) from (i, j), `side` parts wide, as large as each lies in two triangles cut corner to corner (Pattern: a restricted quadtree of a terrain's level of detail). */
+ export const fineSquares = (own: readonly number[], parts: number, i: number, j: number, side: number): FineSquare[] => {
+diff --git a/packages/engine/test/terrain-fine.test.ts b/packages/engine/test/terrain-fine.test.ts
+index b876669f3..e1c293fe1 100644
+--- a/packages/engine/test/terrain-fine.test.ts
++++ b/packages/engine/test/terrain-fine.test.ts
+@@ -204,14 +204,14 @@ describe("the paving laid over the terrain's cells with finer heights (G-849)",
+ describe("the squares a cell with finer heights is laid in (G-2278)", () => {
+   const heights = (parts: number, y: (i: number, j: number) => number) => Array.from({ length: (parts + 1) ** 2 }, (_, k) => y(k % (parts + 1), Math.floor(k / (parts + 1))));
+ 
+-  it("is one where the ground lies in two planes, within half a centimetre", () => {
+-    expect(FLAT_WITHIN).toBe(0.005);
++  it("is one where the ground lies in two planes, within a millimetre", () => {
++    expect(FLAT_WITHIN).toBe(0.001);
+     expect(fineSquares(heights(8, (i, j) => 0.1 * i - 0.2 * j), 8, 0, 0, 8)).toEqual([{ i: 0, j: 0, side: 8 }]);
+     const bump = (d: number) => fineSquares(heights(8, (i, j) => (i === 3 && j === 5 ? d : 0)), 8, 0, 0, 8);
+-    expect(bump(0.0049)).toHaveLength(1);
+-    expect(bump(-0.0049)).toHaveLength(1);
++    expect(bump(0.0009)).toHaveLength(1);
++    expect(bump(-0.0009)).toHaveLength(1);
+     // Down to the four parts round the point, the rest as large as it is flat.
+-    for (const d of [0.0051, -0.0051]) {
++    for (const d of [0.0011, -0.0011]) {
+       const s = bump(d);
+       expect(s.reduce((a, q) => a + q.side ** 2, 0)).toBe(64);
+       expect(s.length).toBeGreaterThan(4);
+diff --git a/packages/sim/src/content/lublin/terrain-bake.generated.ts b/packages/sim/src/content/lublin/terrain-bake.generated.ts
+index 2989fe456..382999dc9 100644
+--- a/packages/sim/src/content/lublin/terrain-bake.generated.ts
++++ b/packages/sim/src/content/lublin/terrain-bake.generated.ts
+@@ -387,6 +387,8 @@ export const TERRAIN_BAKE: {
+       [[461.483, -175.657, 462.419, -174.812], [-1.687, -1.647, -1.604, -1.56, -1.515, -1.477, -1.443, -1.414], [[461.8, -176, 462.5, -176.8, 463.4, -175.9, 462.8, -175.2], [461.1, -175.3, 461.8, -176, 462.8, -175.2, 462.1, -174.4], [460.5, -174.5, 461.1, -175.3, 462.1, -174.4, 461.4, -173.7]], [true, true]],
+       [[465.505, -180.185, 466.538, -179.251], [-1.866, -1.838, -1.809, -1.778, -1.74, -1.702, -1.668, -1.637, -1.609], [[465.8, -180.6, 466.5, -181.3, 467.5, -180.4, 466.9, -179.6], [465.2, -179.8, 465.8, -180.6, 466.9, -179.6, 466.2, -178.9], [465.2, -179.8, 466.2, -178.9, 465.5, -178.1, 464.5, -179.1]], [true, true]],
+       [[468.703, -183.668, 470.043, -185.125], [-1.74, -1.721, -1.7, -1.675, -1.647, -1.616, -1.606, -1.613, -1.619], [[468.7, -183.7, 467.6, -184.7, 468.9, -186.1, 470, -185.1], [468.7, -183.7, 470, -185.1, 471.1, -184.1, 469.8, -182.7]], [false, false]],
++      [[573.827, -71.002, 570.853, -69.244], [0.574, 0.545, 0.515, 0.463, 0.386, 0.308, 0.245, 0.245, 0.245, 0.245, 0.245, 0.245], [[574.6, -69.7, 571.6, -68, 571.193, -68.697, 571.2, -68.7, 571.6, -69, 572, -69.2, 572.5, -69.5, 572.129, -69.963, 573.8, -71], [573.8, -71, 572.129, -69.963, 572.1, -70, 571.7, -69.8, 570.9, -69.2, 570.1, -70.5, 573.1, -72.3], [570.853, -69.244, 570.096, -70.524, 568.794, -69.755, 569.585, -68.466]], [true, false]],
++      [[570.853, -69.244, 571.174, -68.721], [0.245, 0.245, 0.245, 0.245, 0.245, 0.245, 0.245], [[571.7, -69.8, 572.1, -70, 572.5, -69.5, 572, -69.2], [571.3, -69.5, 571.7, -69.8, 572, -69.2, 571.6, -69], [570.9, -69.2, 571.3, -69.5, 571.6, -69, 571.2, -68.7], [570.4, -69, 570.9, -69.2, 571.2, -68.7, 570.7, -68.5], [570, -68.7, 570.4, -69, 570.7, -68.5, 570.3, -68.2], [570, -68.7, 570.3, -68.2, 569.9, -67.9, 569.6, -68.5], [570.853, -69.244, 570.096, -70.524, 568.794, -69.755, 569.585, -68.466]], [false, false]],
+       [[584.468, -198.987, 589.928, -198.509], [-4.781, -4.827, -4.766, -4.661, -4.455, -4.194, -3.933, -3.672, -3.411, -3.15, -2.897, -2.656, -2.498, -2.486, -2.474], [[584.6, -200.5, 590.1, -200, 589.8, -197, 584.3, -197.5]], [true, true]],
+       [[603.515, -184.591, 597.329, -185.281], [-1.18, -1.18, -1.18, -1.263, -1.352, -1.46, -1.57, -1.681, -1.791, -1.901, -2.012, -2.122, -2.233, -2.277, -2.295, -2.3], [[603.3, -183.1, 597.2, -183.8, 597.5, -186.8, 603.7, -186.1]], [false, true]],
+     ],
+diff --git a/packages/sim/test/fixtures/terrain-bake.ts b/packages/sim/test/fixtures/terrain-bake.ts
+index 0cec9af9e..cc0d0ae54 100644
+--- a/packages/sim/test/fixtures/terrain-bake.ts
++++ b/packages/sim/test/fixtures/terrain-bake.ts
+@@ -54,9 +54,9 @@ const ACROSS = 1;
+ const WALKED: ReadonlySet<string> = new Set(["road", "sidewalk", "square", "cobble", "footway", "crossing"]);
+ /** How far past a flight's end and off its side it is looked for (m). */
+ const ROUND_CORNER = 0.4;
+-/** Ground a pad digs this much under the import's is a cellar's, not the slope a flight climbs (m). */
++/** Ground a pad digs this much under the import's at a flight's end is a cellar's, not the slope the flight climbs (m). */
+ const DUG = 0.1;
+-/** Whether a building's or a yard's levelled ground (`PADS`) reaches (x, z), its cells of the import's 5 m too: a flight by the cellars under the Trybunał took their floor's slope for the Rynek's. */
++/** Whether a building's or a yard's levelled ground (`PADS`) reaches (x, z), its cells of the import's 5 m too. */
+ const onPad = (x: number, z: number): boolean => PADS.some(({ rect: r, blend }) => x > r.minX - blend - 5 && x < r.maxX + blend + 5 && z > r.minZ - blend - 5 && z < r.maxZ + blend + 5);
+ const walkedAt = (x: number, z: number): boolean =>
+   MAP_CHUNKS.some(({ bounds: b, ground }) => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ && ground.some((g) => WALKED.has(g.surface) && pointInRingEvenOdd(x, z, Array.from({ length: g.outline.length >> 1 }, (_, i) => ({ x: g.outline[2 * i]!, z: g.outline[2 * i + 1]! })))));
+@@ -95,11 +95,15 @@ export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x
+     const vs = (rings.get(id) ?? []).flat().map((p) => ((p.z - az!) * (bx! - ax!) - (p.x - ax!) * (bz! - az!)) / len);
+     return vs.length > 0 ? Math.max(0, Math.min(Math.max(...vs), -Math.min(...vs))) : 0;
+   };
++  // A way by the cellars under the Trybunał climbs the Rynek's ground, the import's: it took the slope to their floor for that.
++  const dug = new Set([...runs].flatMap(([id, [ax, az, bx, bz]]) => ([[ax!, az!], [bx!, bz!]] as const).some(([x, z]) => onPad(x, z) && rawHeight(x, z) - (height(x, z) ?? Infinity) > DUG) ? [id.split("/")[0]!] : []));
++  const heightBy = (id: string) => (dug.has(id.split("/")[0]!) ? rawHeight : height);
+   const grounds = new Map<string, RunGround>();
+   const outer = new Map<string, GroundPoint[][]>();
+   for (const way of new Set([...runs.keys()].map((id) => id.split("/")[0]!))) {
+     const own = [...runs].filter(([id]) => id.startsWith(`${way}/`)).sort(([p], [q]) => Number(p.split("/")[1]) - Number(q.split("/")[1]));
+-    const corners = own.flatMap(([, r], i) => (i === 0 ? [height(r[0]!, r[1]!), height(r[2]!, r[3]!)] : [height(r[2]!, r[3]!)]));
++    const climbed = heightBy(way);
++    const corners = own.flatMap(([, r], i) => (i === 0 ? [climbed(r[0]!, r[1]!), climbed(r[2]!, r[3]!)] : [climbed(r[2]!, r[3]!)]));
+     // A way with a gap between its runs, or off the map, keeps the map's ground.
+     if (corners.includes(null) || own.some(([, r], i) => i > 0 && Math.hypot(r[0]! - own[i - 1]![1][2]!, r[1]! - own[i - 1]![1][3]!) > ROUNDED)) continue;
+     const bent = own.map(([id, r]) => ({ a: { x: r[0]!, z: r[1]! }, b: { x: r[2]!, z: r[3]! }, half: halfOf(id, r) }));
+@@ -122,9 +126,8 @@ export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x
+   return [...rings].flatMap(([id, own]) => {
+     const [ax, az, bx, bz] = runs.get(id)! as readonly [number, number, number, number];
+     const [a, b] = [{ x: ax, z: az }, { x: bx, z: bz }];
+-    if ([a, b].some((p) => onPad(p.x, p.z) && rawHeight(p.x, p.z) - (height(p.x, p.z) ?? Infinity) > DUG)) return [];
+     if (own.some((r) => CASTLE_RAMPS.some((c) => pointInRingEvenOdd((c.a.x + c.b.x) / 2, (c.a.z + c.b.z) / 2, r)) || r.filter((p) => onDeck(p.x, p.z)).length * 2 > r.length)) return [];
+-    return crossFall({ a, b, rings: own }, height) > LEVEL ? [{ a, b, ys: stationsOf(a, b, height, grounds.get(id)), rings: [...own, ...(outer.get(id) ?? [])], open: [openAt(a, b, own, grounds.get(id)?.level), openAt(b, a, own, grounds.get(id)?.level)] as const }] : [];
++    return crossFall({ a, b, rings: own }, height) > LEVEL ? [{ a, b, ys: stationsOf(a, b, heightBy(id), grounds.get(id)), rings: [...own, ...(outer.get(id) ?? [])], open: [openAt(a, b, own, grounds.get(id)?.level), openAt(b, a, own, grounds.get(id)?.level)] as const }] : [];
+   });
+ };
+ 
