@@ -1,168 +1,80 @@
 diff --git a/tools/blender/characters/seki/bob.py b/tools/blender/characters/seki/bob.py
-index a3d56f555..bd0ca8d7c 100644
+index bd0ca8d7c..f8336396b 100644
 --- a/tools/blender/characters/seki/bob.py
 +++ b/tools/blender/characters/seki/bob.py
-@@ -44,19 +44,19 @@ def hull(turn, y):
-     front = ((s / w) ** SQUARE + (np.abs(c) / a) ** SQUARE) ** (-1 / SQUARE)
-     behind = ((s / w) ** SQUARE_BEHIND + (np.abs(c) / b) ** SQUARE_BEHIND) ** (-1 / SQUARE_BEHIND)
-     a = np.abs((np.asarray(turn, float) + 180) % 360 - 180)
--    return np.where(c > 0, front, behind) + BULK(np.clip(y, 1.33, 1.575)) * smooth(a, 84, 98) * (1 - smooth(a, 140, 172))
-+    return np.where(c > 0, front, behind) + BULK(np.clip(y, 1.33, 1.575)) * smooth(a, 64, 104) * (1 - smooth(a, 140, 172))
- 
- 
- # The curtain before the ear lies on the cheek: how far from the middle its front edge is, by height.
+@@ -51,7 +51,7 @@ def hull(turn, y):
  CHEEK = PchipInterpolator([1.330, 1.350, 1.380, 1.410, 1.440, 1.470, 1.490, 1.510, 1.530], [.0850, .0865, .0900, .0950, .1000, .1055, .1125, .1190, .1240])
  EDGE = 42.  # the angle of that edge
  # Behind, the last centimetres roll in to the nape: by the angle from the face, the height where they begin, how far down and how far in they go.
--ROLL = {90: (1.4090, .0375, .0060), 100: (1.4110, .0410, .0160), 110: (1.4140, .0490, .0280), 125: (1.4170, .0495, .0380), 145: (1.4160, .0472, .0430), 165: (1.4150, .0408, .0430), 180: (1.4150, .0384, .0430)}
-+ROLL = {90: (1.4090, .0375, .0060), 100: (1.4110, .0410, .0160), 110: (1.4240, .0539, .0290), 125: (1.4320, .0594, .0400), 145: (1.4370, .0640, .0460), 165: (1.4380, .0608, .0470), 180: (1.4380, .0572, .0470)}
+-ROLL = {90: (1.4090, .0375, .0060), 100: (1.4110, .0410, .0160), 110: (1.4240, .0539, .0290), 125: (1.4320, .0594, .0400), 145: (1.4370, .0640, .0460), 165: (1.4380, .0608, .0470), 180: (1.4380, .0572, .0470)}
++ROLL = {90: (1.4090, .0375, .0060), 100: (1.4110, .0410, .0160), 110: (1.4240, .0539, .0290), 125: (1.4320, .0594, .0400), 145: (1.4370, .0640, .0460), 165: (1.4380, .0622, .0470), 180: (1.4380, .0588, .0470)}
  _roll = [PchipInterpolator(list(ROLL), v) for v in zip(*ROLL.values())]
  FRONT_OF_EAR = 83.4  # the angle of the curtain's back edge at the ear
  # The ear's rim, seen from the side: (how far behind the face's plane, height), and how far from the middle hair lies that goes under it.
--RIM = np.array([(.0168, 1.4626), (.0266, 1.4598), (.0314, 1.4472), (.0314, 1.4360), (.0280, 1.4276), (.0182, 1.4206), (.0126, 1.4150), (.0042, 1.4142), (.0034, 1.4332), (.0048, 1.4528), (.0090, 1.4578)])
--UNDER_EAR = PchipInterpolator([1.390, 1.400, 1.410, 1.420, 1.430, 1.440, 1.455, 1.470, 1.480], [.0900, .0850, .0800, .0750, .0780, .0820, .0885, .0920, .0940])
-+RIM = np.array([(.0168, 1.4626), (.0266, 1.4598), (.0314, 1.4472), (.0314, 1.4360), (.0280, 1.4276), (.0182, 1.4206), (.0128, 1.4166), (.0072, 1.4212), (.0040, 1.4330), (.0066, 1.4490), (.0112, 1.4556)])
-+UNDER_EAR = PchipInterpolator([1.390, 1.400, 1.410, 1.420, 1.430, 1.440, 1.455, 1.470, 1.480], [.0850, .0770, .0710, .0700, .0755, .0800, .0825, .0880, .0925])
- AT_EAR = .092  # how far from the middle the ear lies
- 
- 
-@@ -84,7 +84,8 @@ def lift(turn, level, cheek=True):
-     r = r + np.minimum(CHEEK(np.clip(level, 1.33, 1.53)) - r, 0) * near
-     # The curtain's back edge lies on the ear; behind it the hair goes under the ear's rim, so that the whole ear lies on it.
-     r = r - (.0160 * smooth(a, 66, FRONT_OF_EAR) + .0110 * smooth(a, FRONT_OF_EAR - 4, FRONT_OF_EAR)) * np.exp(-((level - 1.4400) / .030) ** 4) * (1 - smooth(a, FRONT_OF_EAR + 3, 95.8)) * cheek
--    by_ear = (1 - smooth(off_ear(a, level), .0020, .0170)) * smooth(a, FRONT_OF_EAR - 1, FRONT_OF_EAR + 4) * cheek
-+    # From the rim out it rises evenly, so that from behind the mass uncovers the whole rim at once and not in pieces; over the ear it is back under the sensor sooner.
-+    by_ear = (1 - smooth(off_ear(a, level), .0030, .0234 - .0074 * smooth(level, 1.452, 1.470))) * smooth(a, FRONT_OF_EAR - 1, FRONT_OF_EAR + 4) * cheek
-     r = r + np.minimum(UNDER_EAR(np.clip(level, 1.39, 1.48)) - r, 0) * by_ear
-     x, z = -np.sin(np.radians(turn)) * r, -np.cos(np.radians(turn)) * r
-     y = y - .0035 * np.exp(-(x / .010) ** 2) * smooth(y, CROWN - .030, CROWN - .012)  # the parting sinks a little
-@@ -164,7 +165,7 @@ def window(sign):
-     middle = RIM.mean(0)
-     q = middle + (RIM - middle) * (1 - np.array([.0010, .0016, .0034, .0036, .0034, .0024, .0014, .0014, 0, 0, .0010]) / np.linalg.norm(RIM - middle, axis=1))[:, None]
-     a = 90 + np.degrees(np.arctan2(q[:, 0] - MID[2], AT_EAR))
--    a = np.where(np.arange(len(q)) > 6, FRONT_OF_EAR, a)
-+    a = np.where(np.arange(len(q)) > 7, FRONT_OF_EAR, a)
-     return [(sign * b, h) for b, h in zip(a, q[:, 1])]
- 
- 
-@@ -203,9 +204,9 @@ def cut(rings_, ring_step, angle_step, clear):
-     grid = np.concatenate(grid)
-     if ring_step < .02:  # round the ear the shell turns in sharply: rows of its own there
-         turn, level = off_map(grid)
--        near = (off_ear(np.abs(turn), level) < .0215) & (np.abs(turn) > FRONT_OF_EAR)
-+        near = (off_ear(np.abs(turn), level) < .0300) & (np.abs(turn) > FRONT_OF_EAR)
-         out_, rows = unit(RIM - RIM.mean(0)), []
--        for far, step in ((.0050, .0085), (.0110, .0105), (.0175, .0130)):
-+        for far, step in ((.0045, .0085), (.0105, .0105), (.0175, .0130), (.0255, .0150)):
-             q = dense(RIM + out_ * far, step)
-             a = 90 + np.degrees(np.arctan2(q[:, 0] - MID[2], AT_EAR))
-             q, a = q[a > FRONT_OF_EAR + 2], a[a > FRONT_OF_EAR + 2]
-@@ -268,6 +269,9 @@ class Shell(sheets.Sheet):
-                     a, b = b, a
-                 rim += [(a, b, a + o), (b, b + o, a + o)]
-             n += len(ring)
-+        # Round the ear nobody sees the inside: its long triangles would come out through the hollow behind the rim.
-+        hollow = (off_ear(np.abs(self.turn[o:]), self.level[o:]) < .045) & (np.abs(self.turn[o:]) > FRONT_OF_EAR - 3)
-+        u = u[~hollow[u].any(1)]
-         self.t = np.concatenate([t, round_about(inner, u)[:, ::-1] + len(outer), rim])
-         # Outside it is lit by its own way out, inside by the other way; the inside's edge looks along the shell, or the thin side had no light of its own.
-         q = p[np.array(rim)]
 diff --git a/tools/blender/characters/seki/hairdo.py b/tools/blender/characters/seki/hairdo.py
-index bd1ffac03..94d145d33 100644
+index 94d145d33..57647a38e 100644
 --- a/tools/blender/characters/seki/hairdo.py
 +++ b/tools/blender/characters/seki/hairdo.py
-@@ -7,6 +7,7 @@ from scipy.spatial import cKDTree
+@@ -92,8 +92,13 @@ def line(im, across, y, at, low, high, wide, colour):
+ # The hair's chains: the angle from the face, the heights of their joints, (stiffness, drag) of the hinge and of the joint under it, radius of what they hit things with.
+ # Behind, the last eight centimetres are one mass that swings from a hinge over the nape; by the ears and before them it gives less.
+ CHAINS = {54: ((1.425, 1.390, 1.345), (1.05, .26), (2.0, .36), .016), 92: ((1.408, 1.385, 1.350), (.78, .24), (1.6, .32), .010), 122: ((1.442, 1.405, 1.362), (.48, .19), (1.0, .22), .012),
+-          152: ((1.454, 1.414, 1.368), (.41, .17), (.80, .20), .012), 180: ((1.456, 1.416, 1.370), (.38, .17), (.80, .20), .012)}
++          152: ((1.465, 1.420, 1.382), (.33, .16), (.68, .19), .012), 180: ((1.465, 1.420, 1.384), (.32, .16), (.69, .19), .012)}
+ HANGS = .006  # how deep under the shell the joints lie
++# Behind they lie deep in the head, before the nape: a mass that turns about such a hinge goes up as it goes back, and bares the neck. How far from the middle.
++DEEP_IN = {152: (.059, .054, .079), 180: (.059, .054, .079)}
++# At a sprint each joint behind comes to lie on a ball that rides with the head: (how far back, how far up) it may get from rest.
++STOPS, BALL = {152: ((.0205, .0030), (.036, .024)), 180: ((.0225, .0040), (.040, .027))}, .050
++GIVES = {152: (.075, .030), 180: (.075, .030)}  # and over how much above the hinge and under it the hair gives way to it
  
- from model import Part, normals, unit  # noqa: I001  (finds `sheets`)
- import bob
-+import facework
- import kneepads
- import legs
- import sheets
-@@ -185,15 +186,23 @@ def painted(shell):
-     return colours
  
+ def chained(figure):
+@@ -111,10 +116,20 @@ def chained(figure):
+         while nodes[chain[-1]].get('children'):
+             chain.append(nodes[chain[-1]]['children'][0])
+         at = bob.lift(np.full(3, float(angle)), np.array(heights)) - np.array([x, 0, z]) * HANGS
++        if abs(angle) in DEEP_IN:
++            at = np.array([[MID[0] + x * far, y, MID[2] + z * far] for far, y in zip(DEEP_IN[abs(angle)], heights)])
+         for i, p in zip(chain, [*at, at[2] + (at[2] - at[1]) * .3]):
+             figure.at[i] = p
+-        for i, (stiff, drag) in zip(chain, springs_):  # the later group takes over from the joint it names
+-            motion['boneGroups'].append({**old[0], 'comment': 'Hair', 'stiffiness': stiff, 'dragForce': drag, 'hitRadius': radius, 'bones': [i]})
++        for k, (i, (stiff, drag)) in enumerate(zip(chain, springs_)):  # the later group takes over from the joint it names
++            balls = list(old[0]['colliderGroups'])
++            if abs(angle) in STOPS:
++                spot = lambda c: at[c] + (np.array([x, 0, z]) * STOPS[abs(angle)][c - 1][0] + [0, STOPS[abs(angle)][c - 1][1], 0] if c else 0)
++                arm = spot(k + 1) - spot(k)  # the ball stands in the way it swings, square to its arm
++                way = unit(np.array([-x * arm[1], np.hypot(arm[0], arm[2]) * np.sign(arm @ [x, 0, z]), -z * arm[1]]))
++                centre = spot(k + 1) + way * (BALL + radius) - figure.where('C_Head')
++                balls.append(len(motion['colliderGroups']))
++                motion['colliderGroups'].append({'node': figure.joints[figure.bone('C_Head')], 'colliders': [{'offset': dict(zip('xyz', map(float, centre * [1, 1, -1]))), 'radius': BALL}]})
++            motion['boneGroups'].append({**old[0], 'comment': 'Hair', 'stiffiness': stiff, 'dragForce': drag, 'hitRadius': radius, 'colliderGroups': balls, 'bones': [i]})
+         out_.append((angle, [figure.joints.index(c) for c in chain[:3]], list(heights)))
+     return out_
  
--def flick(sign):
--    """The one strand on each side that leaves the outline: a wedge, broad where it comes out of the mass at the eye's height, its point off it at the nose's."""
--    v, u = np.linspace(0, 1, 7), np.array([-1, 0, 1.])
--    level = np.repeat((1.4600 - .0400 * v)[:, None], 3, 1)
--    turn = 107 + 5 * v[:, None] ** 2 + 4.6 * np.interp(v, [0, .3, .6, .85, 1], [1, .95, .66, .28, .0])[:, None] * u
--    p, n = bob.lift(sign * turn, level), bob.way(sign * turn, level)
--    out_, in_ = (np.interp(v, [0, .2, .45, .7, .88, 1], k)[:, None] for k in ([-.0010, .0014, .0044, .0082, .0112, .0135], [-.0040, -.0040, -.0024, .0034, .0086, .0132]))
--    front, back = (p + n * (off - bend * u ** 2 * (1 - v[:, None]))[..., None] for off, bend in ((out_, .0020), (in_, -.0010)))
--    return front, back, n
-+def tucked(figure):
-+    """The bare head behind the ear and over it stays under the hair, that goes in there under the ear's rim."""
-+    face = figure.part('Face_00_SKIN')
-+    ears = np.zeros(len(face.p), bool)
-+    kind = facework.pieces(face)
-+    for k in np.unique(kind):
-+        on = np.unique(face.t[kind == k])
-+        ears[on] = np.abs(face.p[on, 0]).min() > .06
-+    for part, free in ((figure.part('Body_00_SKIN'), None), (face, ears)):
-+        x, z = part.p[:, 0] - MID[0], part.p[:, 2] - MID[2]
-+        angle, far, y = np.degrees(np.arctan2(-x, -z)), np.hypot(x, z), part.p[:, 1]
-+        on = (np.abs(angle) > 78) & (np.abs(angle) < 128) & (y > 1.402) & (y < 1.505)
-+        if free is not None:
-+            on &= ~free
-+        hair = bob.lift(angle[on], y[on]) - MID
-+        k = np.minimum(1, (np.hypot(hair[:, 0], hair[:, 2]) - .0065) / far[on])
-+        part.p[on, 0], part.p[on, 2] = MID[0] + x[on] * k, MID[2] + z[on] * k
- 
+@@ -128,11 +143,12 @@ def weights(turn, level, chains, joints, head):
+     before = (k - 1) % len(at)
+     share = smooth(((turn - at[before]) % 360) / np.maximum((at[k] - at[before]) % 360, 1e-6), .10, .90)  # each chain carries a strand of its own
+     for which, much in ((before, 1 - share), (k, share)):
+-        for c, (_, bones, heights) in enumerate(order):
++        for c, (angle, bones, heights) in enumerate(order):
+             on = which == c
+             left = much * on
+-            for bone, high in reversed(list(zip(bones, heights))):
+-                down = smooth(level, high + .014, high - .022)
++            for k_, (bone, high) in reversed(list(enumerate(zip(bones, heights)))):
++                over, below = GIVES.get(abs(angle), (.014, .022)) if k_ == 0 else (.014, .022)
++                down = smooth(level, high + over, high - below)
+                 full[:, bone] += left * down
+                 left = left * (1 - down)
+             full[:, head] += left
+@@ -207,7 +223,7 @@ def tucked(figure):
  
  def under(figure):
-@@ -213,13 +222,10 @@ def under(figure):
- def grown(figure, held=()):
-     """Puts the new hair in place of the old; returns its part. `held`: sheets fixed in the hair (sensors, clip): a helmet takes them off with it."""
-     chains, head = chained(figure), figure.bone('C_Head')
-+    tucked(figure)
-     shell = bob.Shell(None, .78)
-     shell.paint = painted(shell)
-     shown, normal = [shell], [np.where(shell.out[:, None], turned(shell), shell.lit)]
--    for sign in (-1, 1):
--        front, back, n = flick(sign)
--        shown += [sheets.Sheet(front, lambda a, b, s, t: lay(flat(a, BASE) * BEHIND_TONE, t > .55 + .25 * wave(s * 3, 73), DARK), 'kosmyk', .30), sheets.Sheet(back, lambda a, b, s, t: flat(a, DEEP), 'kosmyk od środka', .10)]
--        normal += [n.reshape(-1, 3), -n.reshape(-1, 3)]
-     own = len(shown)
-     p, n = under(figure)
-     shown.append(sheets.Sheet(p, lambda a, b, s, t: lay(flat(a, DEEP), t < .5, INNER), 'włosy na karku', .12))
-@@ -228,7 +234,7 @@ def grown(figure, held=()):
-     image, _ = sheets.picture(shown, SIZE)
-     points, uv, t, which = sheets.joined(shown, SIZE)
-     normal = np.concatenate([*normal, normals(points, t)[which > own]])
--    # Every triangle looks the way its normals do; the shell and the strands are closed bodies and turn whole.
-+    # Every triangle looks the way its normals do; the shell is a closed body and turns whole.
-     q = points[t]
-     against = (np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) * normal[t].sum(1)).sum(1) < 0
-     for k in range(own + 1):
-@@ -238,10 +244,6 @@ def grown(figure, held=()):
-     j, w = np.zeros((len(points), 4), int), np.tile([1., 0, 0, 0], (len(points), 1))
-     j[:, 0] = head
-     j[which == 0], w[which == 0] = weights(shell.turn, shell.level, chains, len(figure.joints), head)
--    for k in range(1, own):
--        sign = 1 if k > 2 else -1
--        n = (which == k).sum()
--        j[which == k], w[which == k] = weights(np.full(n, sign * 104.), np.interp(points[which == k][:, 1], [1.43, 1.475], [1.43, 1.475]), chains, len(figure.joints), head)
-     skin = figure.part('Body_00_SKIN')  # what lies on the nape goes with the skin under it
-     near = cKDTree(skin.p).query(points[which == own])[1]
-     j[which == own], w[which == own] = skin.j[near], skin.w[near]
-diff --git a/tools/blender/characters/seki/shape.py b/tools/blender/characters/seki/shape.py
-index a0a6d2301..fe5c4f1ed 100644
---- a/tools/blender/characters/seki/shape.py
-+++ b/tools/blender/characters/seki/shape.py
-@@ -28,11 +28,11 @@ LEG_DEEP = {0: 1, .20: 1.05, .235: 1.12, .26: 1.17, .30: 1.12, .35: 1.08, .42: 1
- WAIST = {0: 0, .97: 0, 1.03: -.0040, 1.085: -.0060, 1.14: -.0025, 1.17: 0, 2: 0}   # height: metres to each side at the waist
- HIPS = {0: 0, .60: 0, .70: .0035, .770: .0085, .820: .0100, .87: .0080, .90: .0060, .94: .0040, .985: .0020, 1.03: 0, 2: 0}  # and at the hips
- RIBS = {0: 0, .93: 0, .98: .0020, 1.03: .0039, 1.070: .0047, 1.105: .0039, 1.140: .0016, 1.17: 0, 2: 0}  # how far the front goes in under the bust
--LOINS = {0: 0, .955: 0, 1.00: .0040, 1.05: .0060, 1.12: .0030, 1.17: 0, 2: 0}  # and the back over the belt
--UNDER = {0: 0, .680: 0, .725: .0050, .755: .0070, .777: .0020, .790: 0, 2: 0}  # and the thigh under the buttock
-+LOINS = {0: 0, .955: 0, 1.00: .0027, 1.05: .0041, 1.12: .0020, 1.17: 0, 2: 0}  # and the back over the belt
-+UNDER = {0: 0, .680: 0, .725: .0034, .755: .0048, .777: .0014, .790: 0, 2: 0}  # and the thigh under the buttock
- # (metres, place to the side and its spread in and out, height and its spread up and down), front and back
- BUST = .0100, .0640, .0370, .0500, 1.1500, .0600, .0480
--SEAT = .0265, .0740, .0540, .0560, .8290, .0520, .0440
-+SEAT = .0180, .0740, .0540, .0560, .8290, .0520, .0440
- 
- 
- def curve(table):
+     """Short dark hair close on the nape: what the swinging mass bares first, so that neither the shell's inside nor the bare head is seen under it."""
+-    turn, level = np.linspace(119, 241, 19), np.array([1.4700, 1.4450, 1.4250, 1.4110, 1.4020])
++    turn, level = np.linspace(119, 241, 19), np.array([1.4760, 1.4570, 1.4420, 1.4310, 1.4240])
+     skins = [figure.part('Body_00_SKIN'), figure.part('Face_00_SKIN')]
+     p, n = np.zeros((len(level), len(turn), 3)), np.zeros((len(level), len(turn), 3))
+     for i, y in enumerate(level):

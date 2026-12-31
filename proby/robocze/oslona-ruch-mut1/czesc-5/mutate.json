@@ -1,0 +1,413 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "5a01901a1bdcba737a340076746625dd185d413f",
+ "baseline": {
+  "files": 1,
+  "tests": 13,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "IN ×0,5",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts"
+   ],
+   "key": "1791e7c2584c527e",
+   "auto": {
+    "constant": "IN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "GONE ×0,5",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts"
+   ],
+   "key": "69c8ed830a8681b8",
+   "auto": {
+    "constant": "GONE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "HEAD_CALM ×0,5",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts"
+   ],
+   "key": "1041807ecbe60524",
+   "auto": {
+    "constant": "HEAD_CALM",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "ARMS_FROM ×0,5",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts"
+   ],
+   "key": "a32b0d1bdf86459b",
+   "auto": {
+    "constant": "ARMS_FROM",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "ROLL_OVER ×0,5",
+   "file": "packages/engine/src/renderer/clips/roll-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/roll-cut.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-cut.test.ts > how a roll cut short gives way not where it was all but over: AssertionError: 0.82 s in: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts"
+   ],
+   "key": "f0526279f4ac444c",
+   "auto": {
+    "constant": "ROLL_OVER",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "character-views.ts:393 argument",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/roll-cut.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-cut.test.ts > every bone shown true a ganger's roll cut short: neither the head nor the hips jump: AssertionError: off an edge 0.3 s in, 30 frames a second: expected 0.20989415887645865 to be less than 0.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts"
+   ],
+   "key": "e54c6290fde32530"
+  },
+  {
+   "name": "cover-clips.ts:100 argument",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts"
+   ],
+   "key": "e586bae15f167a78"
+  },
+  {
+   "name": "cut-blow.ts:93 argument",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/roll-cut.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-cut.test.ts > every bone shown true a seki's roll cut short: neither the head nor the hips jump: AssertionError: off an edge 0.3 s in, 60 frames a second: expected 0.9550986302169925 to be less than 0.115"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts"
+   ],
+   "key": "d6b21e850c317ae2"
+  },
+  {
+   "name": "cut-blow.ts:107 argument",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/roll-cut.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-cut.test.ts > every bone shown true a seki's roll cut short: neither the head nor the hips jump: AssertionError: off an edge 0.3 s in, 60 frames a second: expected 1.051982855963646 to be less than 0.115"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts"
+   ],
+   "key": "825212dd906c8d7e"
+  },
+  {
+   "name": "full-pose.ts:137 argument",
+   "file": "packages/engine/src/renderer/clips/full-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/roll-cut.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-cut.test.ts > every bone shown true a seki's roll cut short: neither the head nor the hips jump: AssertionError: off an edge 0.7 s in, 60 frames a second: expected 0.16879809302712317 to be less than 0.115"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts"
+   ],
+   "key": "bc45a6e3a778c00d"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Przewrót przerwany przed czasem i osłona, z której postać zawraca albo która znika (G-2273, G-1387, G-1388): podłączenia i miejsca, których nie psuje samo narzędzie.",
+  "mutacje": [
+   {
+    "nazwa": "IN ×0,5",
+    "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+    "tekst": "const IN = 0.12;",
+    "zamiana": "const IN = 0.06;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts"
+    ],
+    "auto": {
+     "constant": "IN",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "GONE ×0,5",
+    "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+    "tekst": "const GONE = 0.4;",
+    "zamiana": "const GONE = 0.2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts"
+    ],
+    "auto": {
+     "constant": "GONE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "HEAD_CALM ×0,5",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "const HEAD_CALM = 1.2;",
+    "zamiana": "const HEAD_CALM = 0.6;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts"
+    ],
+    "auto": {
+     "constant": "HEAD_CALM",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "ARMS_FROM ×0,5",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "const ARMS_FROM = 6;",
+    "zamiana": "const ARMS_FROM = 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts"
+    ],
+    "auto": {
+     "constant": "ARMS_FROM",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "ROLL_OVER ×0,5",
+    "plik": "packages/engine/src/renderer/clips/roll-clips.ts",
+    "tekst": "const ROLL_OVER = 0.1;",
+    "zamiana": "const ROLL_OVER = 0.05;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts"
+    ],
+    "auto": {
+     "constant": "ROLL_OVER",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "character-views.ts:393 argument",
+    "plik": "packages/engine/src/renderer/character-views.ts",
+    "tekst": "t.moves?.roll ?? null",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/character-views.ts:393 t.moves?.roll ?? null → 0",
+     "symbol": "CharacterViews"
+    }
+   },
+   {
+    "nazwa": "cover-clips.ts:100 argument",
+    "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+    "tekst": "    if (s.low && (!out || s.t < (led > 0 ? IN : wayOf(s).cycle))) easeOver(rig, SWAP);",
+    "zamiana": "    if (s.low && (!out || s.t < (led > 0 ? IN : wayOf(s).cycle))) easeOver(rig, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/cover-clips.ts:100 SWAP → 0",
+     "symbol": "stepState"
+    }
+   },
+   {
+    "nazwa": "cut-blow.ts:93 argument",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "by.x * k",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/cut-blow.ts:93 by.x * k → 0",
+     "symbol": "turnOn"
+    }
+   },
+   {
+    "nazwa": "cut-blow.ts:107 argument",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "    if (ways) turnOn(n, pose.turns[i]!, k, ways[i]!);",
+    "zamiana": "    if (ways) turnOn(n, pose.turns[i]!, 0, ways[i]!);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/cut-blow.ts:107 k → 0",
+     "symbol": "layOver"
+    }
+   },
+   {
+    "nazwa": "full-pose.ts:137 argument",
+    "plik": "packages/engine/src/renderer/clips/full-pose.ts",
+    "tekst": "  kept.turns.forEach((q, i) => lay(s, i, q, w, kept.w[i]!));",
+    "zamiana": "  kept.turns.forEach((q, i) => lay(s, 0, q, w, kept.w[i]!));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/full-pose.ts:137 i → 0",
+     "symbol": "layKept"
+    }
+   }
+  ]
+ }
+}

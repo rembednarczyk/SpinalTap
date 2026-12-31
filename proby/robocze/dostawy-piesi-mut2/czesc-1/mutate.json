@@ -1,0 +1,521 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "57222d9fb430b0764f9093ffcc02d9917609cd44",
+ "baseline": {
+  "files": 6,
+  "tests": 86,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "przechodzień nie schodzi autu",
+   "file": "packages/sim/src/systems/ai/passerby-walk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 71,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-people.test.ts > a delivery van down the street among its people goes on once the walker it stands for is out of its way (Krakowskie, before the clinic), and runs into nobody: AssertionError: expected 58.28333333333333 to be less than 20"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts",
+    "packages/sim/test/crowd.test.ts",
+    "packages/sim/test/traffic-pass-kerb.test.ts"
+   ],
+   "key": "060371a2b4998d2e"
+  },
+  {
+   "name": "linia tylko pierwszego odcinka",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 86,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/van-table.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-table.test.ts > a street's piece as its van drives it (G-2285) is every stretch the table holds for that street, each on its own line, not the first alone: AssertionError: expected [ [ 'Wąska#1:d', …(3) ] ] to deeply equal [ [ 'Wąska#1:d/0', …(3) ], …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts",
+    "packages/sim/test/crowd.test.ts",
+    "packages/sim/test/traffic-pass-kerb.test.ts"
+   ],
+   "key": "d2fb49d5d968a9c0"
+  },
+  {
+   "name": "BACK ×3",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 63,
+    "unfinished": 14,
+    "failedFiles": [
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-people.test.ts > a walker in a delivery van's way steps aside from the van it touches, on its own side, back along it too; one a hand off it walks on: AssertionError: expected -1.8000000000000003 to be greater than -0.7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts",
+    "packages/sim/test/crowd.test.ts",
+    "packages/sim/test/traffic-pass-kerb.test.ts"
+   ],
+   "key": "ca39123ff76be7c6",
+   "auto": {
+    "constant": "BACK",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "UNDER ×3",
+   "file": "packages/sim/src/systems/traffic-solids.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 86,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/van-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-solids.test.ts > a delivery van's way round the player goes over a kerb and under a sign, on whatever height the street is: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts",
+    "packages/sim/test/crowd.test.ts",
+    "packages/sim/test/traffic-pass-kerb.test.ts"
+   ],
+   "key": "56b8e0f6f201150c",
+   "auto": {
+    "constant": "UNDER",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "SIDE_MARGIN ×3",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 63,
+    "unfinished": 32,
+    "failedFiles": [
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-people.test.ts > a walker in a delivery van's way goes on aside until the van has room to drive by, then waits there facing it: AssertionError: expected { x: 1.0289915108550531, y: +0, …(1) } to deeply equal { x: +0, y: +0, z: +0 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts",
+    "packages/sim/test/crowd.test.ts",
+    "packages/sim/test/traffic-pass-kerb.test.ts"
+   ],
+   "key": "5349a83562c452f0",
+   "auto": {
+    "constant": "SIDE_MARGIN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "crowd-seats.ts:89 argument",
+   "file": "packages/sim/src/content/crowd-seats.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 63,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-people.test.ts > the places residents stand and sit at the pairs before the three gardens still talk to each other there, clear of walls and furniture: AssertionError: expected -0.5218503965120371 to be close to -1.6157696000000006, received difference is 1.0939192034879635, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts",
+    "packages/sim/test/crowd.test.ts",
+    "packages/sim/test/traffic-pass-kerb.test.ts"
+   ],
+   "key": "64d26d1a13f648c9"
+  },
+  {
+   "name": "van-way.ts:55 warunek",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 63,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-people.test.ts > a walker in a delivery van's way goes on aside until the van has room to drive by, then waits there facing it: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts",
+    "packages/sim/test/crowd.test.ts",
+    "packages/sim/test/traffic-pass-kerb.test.ts"
+   ],
+   "key": "810d001e472e3ca7"
+  },
+  {
+   "name": "traffic-drive.ts:128 argument",
+   "file": "packages/sim/src/systems/traffic-drive.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 86,
+    "unfinished": 27,
+    "failedFiles": [
+     "packages/sim/test/traffic-pass-kerb.test.ts",
+     "packages/sim/test/van-round-player.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-pass-kerb.test.ts > going round the player only where the carriageway has room and nobody comes (G-1857, art. 23 ust. 1 pkt 2 PoRD) where 1 m round her leaves it short of the kerb's room by 5 cm it leaves her half a metre, on the carriageway: AssertionError: expected 0.8590000000000483 to be less than 0.6",
+     "packages/sim/test/van-round-player.test.ts > waits for her where what stands on the street leaves no way round, and goes round on the side that is free: AssertionError: expected 0.03 to be greater than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts",
+    "packages/sim/test/crowd.test.ts",
+    "packages/sim/test/traffic-pass-kerb.test.ts"
+   ],
+   "key": "d76050bf363ee10a"
+  },
+  {
+   "name": "traffic-solids.ts:47 warunek",
+   "file": "packages/sim/src/systems/traffic-solids.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 78,
+    "unfinished": 29,
+    "failedFiles": [
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-round-player.test.ts > waits for her where what stands on the street leaves no way round, and goes round on the side that is free: AssertionError: expected 0 to be greater than 0.05",
+     "packages/sim/test/van-solids.test.ts > a delivery van's way round the player is clear with a hand between its side and what stands beside it, on either side, and not with less: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts",
+    "packages/sim/test/crowd.test.ts",
+    "packages/sim/test/traffic-pass-kerb.test.ts"
+   ],
+   "key": "459bb63f886573a3"
+  },
+  {
+   "name": "traffic-yield.ts:252 warunek",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 63,
+    "unfinished": 29,
+    "failedFiles": [
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-people.test.ts > a delivery van passing one at their place asks it for residents at their places before a delivery van alone: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-round-player.test.ts",
+    "packages/sim/test/van-solids.test.ts",
+    "packages/sim/test/van-table.test.ts",
+    "packages/sim/test/crowd.test.ts",
+    "packages/sim/test/traffic-pass-kerb.test.ts"
+   ],
+   "key": "480efad016bc2db5"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2283, G-2285: dostawy i ludzie na ulicach pieszych",
+  "mutacje": [
+   {
+    "nazwa": "przechodzień nie schodzi autu",
+    "plik": "packages/sim/src/systems/ai/passerby-walk.ts",
+    "tekst": "if (!makeWayForVan(ctx, walker)) walkLane",
+    "zamiana": "walkLane",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts",
+     "packages/sim/test/van-table.test.ts",
+     "packages/sim/test/crowd.test.ts",
+     "packages/sim/test/traffic-pass-kerb.test.ts"
+    ]
+   },
+   {
+    "nazwa": "linia tylko pierwszego odcinka",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "madeVanTable()[r.id]!).ways)",
+    "zamiana": "madeVanTable()[r.id]!).ways.slice(0, 1))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts",
+     "packages/sim/test/van-table.test.ts",
+     "packages/sim/test/crowd.test.ts",
+     "packages/sim/test/traffic-pass-kerb.test.ts"
+    ]
+   },
+   {
+    "nazwa": "BACK ×3",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "const BACK = 0.6;",
+    "zamiana": "const BACK = 1.8;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts",
+     "packages/sim/test/van-table.test.ts",
+     "packages/sim/test/crowd.test.ts",
+     "packages/sim/test/traffic-pass-kerb.test.ts"
+    ],
+    "auto": {
+     "constant": "BACK",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "UNDER ×3",
+    "plik": "packages/sim/src/systems/traffic-solids.ts",
+    "tekst": "const UNDER = 0.15;",
+    "zamiana": "const UNDER = 0.45;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts",
+     "packages/sim/test/van-table.test.ts",
+     "packages/sim/test/crowd.test.ts",
+     "packages/sim/test/traffic-pass-kerb.test.ts"
+    ],
+    "auto": {
+     "constant": "UNDER",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "SIDE_MARGIN ×3",
+    "plik": "packages/sim/src/systems/traffic-yield.ts",
+    "tekst": "const SIDE_MARGIN = 0.35;",
+    "zamiana": "const SIDE_MARGIN = 1.05;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts",
+     "packages/sim/test/van-table.test.ts",
+     "packages/sim/test/crowd.test.ts",
+     "packages/sim/test/traffic-pass-kerb.test.ts"
+    ],
+    "auto": {
+     "constant": "SIDE_MARGIN",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "crowd-seats.ts:89 argument",
+    "plik": "packages/sim/src/content/crowd-seats.ts",
+    "tekst": "    offVanLine(g).map((s): CrowdSpot => ({ chunk, at: { x: s.x, y: groundY(s.x, s.z), z: s.z }, yaw: s.yaw, does: s.does, group: `${chunk}:seat-${k}`, ...(s.indoor ? { indoor: true as const } : {}) })),",
+    "zamiana": "    offVanLine(g).map((s): CrowdSpot => ({ chunk, at: { x: s.x, y: groundY(0, s.z), z: s.z }, yaw: s.yaw, does: s.does, group: `${chunk}:seat-${k}`, ...(s.indoor ? { indoor: true as const } : {}) })),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts",
+     "packages/sim/test/van-table.test.ts",
+     "packages/sim/test/crowd.test.ts",
+     "packages/sim/test/traffic-pass-kerb.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/crowd-seats.ts:89 s.x → 0",
+     "symbol": "chunkSpots"
+    }
+   },
+   {
+    "nazwa": "van-way.ts:55 warunek",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "w.van === undefined",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts",
+     "packages/sim/test/van-table.test.ts",
+     "packages/sim/test/crowd.test.ts",
+     "packages/sim/test/traffic-pass-kerb.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/ai/van-way.ts:55 w.van === undefined → true",
+     "symbol": "makeWayForVan"
+    }
+   },
+   {
+    "nazwa": "traffic-drive.ts:128 argument",
+    "plik": "packages/sim/src/systems/traffic-drive.ts",
+    "tekst": "  else if (st.blocked > PASS_AFTER && by !== null && player) target = roundPlayer(v, player, by, pose, live, PLAYER_RULES, room, wayRound);",
+    "zamiana": "  else if (st.blocked > PASS_AFTER && by !== null && player) target = roundPlayer(v, player, 0, pose, live, PLAYER_RULES, room, wayRound);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts",
+     "packages/sim/test/van-table.test.ts",
+     "packages/sim/test/crowd.test.ts",
+     "packages/sim/test/traffic-pass-kerb.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-drive.ts:128 by → 0",
+     "symbol": "drive"
+    }
+   },
+   {
+    "nazwa": "traffic-solids.ts:47 warunek",
+    "plik": "packages/sim/src/systems/traffic-solids.ts",
+    "tekst": "!clearAt(ctx, self, lane, s, aside + ((to - aside) * k) / steps)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts",
+     "packages/sim/test/van-table.test.ts",
+     "packages/sim/test/crowd.test.ts",
+     "packages/sim/test/traffic-pass-kerb.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-solids.ts:47 !clearAt(ctx, self, lane, s, aside + ((to - aside) * k) / steps) → true",
+     "symbol": "wayRoundClear"
+    }
+   },
+   {
+    "nazwa": "traffic-yield.ts:252 warunek",
+    "plik": "packages/sim/src/systems/traffic-yield.ts",
+    "tekst": "lane.use !== \"deliveries\"",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-round-player.test.ts",
+     "packages/sim/test/van-solids.test.ts",
+     "packages/sim/test/van-table.test.ts",
+     "packages/sim/test/crowd.test.ts",
+     "packages/sim/test/traffic-pass-kerb.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-yield.ts:252 lane.use !== \"deliveries\" → false",
+     "symbol": "clearsSeat"
+    }
+   }
+  ]
+ }
+}
