@@ -164,7 +164,7 @@ describe("the generator's trees from afar", () => {
     const [a, b] = [seen(midTree(shape)), seen(far)];
     const both = [...a.keys()].filter((k) => b.has(k)).length;
     const [mean, was] = [b, a].map((m) => [...m.values()].reduce((n, v) => n + v, 0) / m.size) as [number, number];
-    // Measured 0.67 to 0.79; the smooth far tree of 20.11 mostly 0.5 to 0.69.
+    // Measured 0.68 to 0.79; the smooth far tree of 20.11 mostly 0.5 to 0.69.
     expect(both / (a.size + b.size - both)).toBeGreaterThan(0.64);
     expect(mean / was).toBeGreaterThan(0.75);
     expect(mean / was).toBeLessThan(1.25);
