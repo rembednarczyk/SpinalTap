@@ -9,7 +9,7 @@ export const GROUND_PLAN_TABLE: {
 } = {
   hasTerrain: true,
   maxHeight: 3.7,
-  rayStep: 0.15625,
+  rayStep: 0.3125,
   decks: [
     ["stare-miasto-1-1", 728.2832000422261, 731.851336207179, 152.13399630505563, 157.37765638343427, 0],
     ["stare-miasto-1-1", 727.6, 729.0376649456099, 156.72159994570924, 158.39343417549443, 0],
