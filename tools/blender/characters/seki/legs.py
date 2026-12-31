@@ -73,6 +73,25 @@ def calm(trousers):
     trousers.n = n / np.linalg.norm(n, axis=1, keepdims=True)
 
 
+SLIM = .013, (.62, .72), (.765, .860)  # metres at most, from what height it grows and where the hip begins
+SLANT = .021, (.72, .80), (.90, .95)  # the same between the hip's side and the seat, where neither outline runs
+
+
+def slimmed(part, axis):
+    """The thigh's outer side narrower where the hand passes in her walk; the hip over it, the front and the inner side stay."""
+    p = part.p
+    side = np.where(p[:, 0] < 0, -1., 1.)
+    cx, cz = axis(p[:, 1])
+    dx, dz = p[:, 0] - side * cx, p[:, 2] - cz
+    r = np.hypot(dx, dz) + 1e-9
+    out, back = dx * side / r, dz / r
+    k = 0
+    for (much, low, high), where in ((SLIM, soft(out, .10, .60)), (SLANT, soft(out, .20, .50) * soft(back, .30, .60))):
+        k = np.maximum(k, much * where * soft(p[:, 1], *low) * (1 - soft(p[:, 1], *high)))
+    p[:, 0] -= dx / r * k
+    p[:, 2] -= dz / r * k
+
+
 def lent(part, p, near=6):
     """Weights for new points from what lay there before."""
     d, i = cKDTree(part.p).query(p, near)

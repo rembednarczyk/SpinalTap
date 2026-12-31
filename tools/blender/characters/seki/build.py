@@ -39,7 +39,7 @@ def built():
     hairdo.grown(figure, implants.crown())
     neckline.chest(figure, shirt, lip)
     implants.made(figure)
-    return figure
+    return figure, field
 
 
 def main():
@@ -47,7 +47,7 @@ def main():
     ask.add_argument('--out', required=True)
     ask.add_argument('--surowe', action='store_true')
     a = ask.parse_args()
-    figure = built()
+    figure, field = built()
     colours.cloth(figure)
     colours.sash(figure)
     jacket.bands(figure)
@@ -55,6 +55,8 @@ def main():
     cloth = jacket.copy_of(figure.part('Tops'))
     lighter.lighter(figure)
     legs.calm(figure.part('Bottoms'))
+    for key in ('Bottoms', 'Accessory_02'):  # the trousers with their pocket
+        legs.slimmed(figure.part(key), field.axis_now)
     jacket.collared(figure, cloth)
     jacket.hidden(figure)
     merged.merged(figure)

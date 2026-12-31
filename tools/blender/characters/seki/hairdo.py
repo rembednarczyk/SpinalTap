@@ -11,7 +11,7 @@ from sheets import flat, lay
 
 SIZE = 1024
 MID, CROWN = np.array([0, 1.474, .016]), 1.602
-WIDE, AHEAD, BEHIND = .1035, .1155, .1190    # the skull with hair on it: to the side, to the face, to the nape
+WIDE, AHEAD, BEHIND = .1035, .1155, .1110    # the skull with hair on it: to the side, to the face, to the nape
 BASE, DARK, DEEP, SHINE, SHINE_LOW = '#293045', '#1b2131', '#131824', '#4e627a', '#36435c'
 ROWS = 9
 BEHIND_TONE = .84  # behind, where the game's sun mostly falls, the same hair is painted darker
@@ -146,7 +146,7 @@ def hung(angle, y, share, out_=0.):
 
 def hem(angle):
     """The height of the mane's end: over the ports behind, falling in an arc to the jaw under the ears."""
-    return np.interp(np.abs(angle - 180), [0, 24, 42, 60, 80, 92], [1.4050, 1.4000, 1.3890, 1.3790, 1.3730, 1.3710])
+    return np.interp(np.abs(angle - 180), [0, 24, 42, 60, 80, 92], [1.4035, 1.4025, 1.4005, 1.3980, 1.3950, 1.3935])
 
 
 def teeth(share, deep, gap, seed, tip):
@@ -165,8 +165,8 @@ def teeth(share, deep, gap, seed, tip):
 
 STRANDS = 17
 # How far the hair stands off the skull below the ear's top, by the share of the way to the hem: behind, and beside the face, where it is a bell.
-BEHIND_OFF = [0, .30, .55, .75, .90, 1], [0, .0060, .0060, -.0005, -.0110, -.0190]
-BESIDE_OFF = [0, .15, .30, .55, .75, .90, 1], [0, .0150, .0195, .0205, .0170, .0110, .0060]
+BEHIND_OFF = [0, .25, .50, .75, .90, 1], [-.0020, -.0040, -.0110, -.0220, -.0300, -.0350]
+BESIDE_OFF = [0, .15, .30, .55, .75, .90, 1], [0, .0120, .0145, .0135, .0090, .0030, -.0020]
 
 
 def bell(turn, y, end):
@@ -176,7 +176,8 @@ def bell(turn, y, end):
     behind, beside = np.interp(k, *BEHIND_OFF), np.interp(k, *BESIDE_OFF)
     # Behind the sensor it swells from higher up, or the hair was pinched under it like a tail.
     early = .0135 * np.interp(side, [.30, .52, .70, .77], [0, 1, 1, 0]) * np.interp(y, [1.480, 1.550], [1, 0]) * (y > 1.44)
-    return np.maximum(behind * (1 - side) + beside * side * np.interp(side, [.80, 1], [1, .30]), early)
+    off = behind * (1 - side) + beside * side * np.interp(side, [.80, 1], [1, .30])
+    return np.where(early > 0, np.maximum(off, early), off)
 
 
 def mane():
@@ -184,7 +185,7 @@ def mane():
 
     It is widest at the height of the mouth and rolls in to the nape; its front edge goes over the ear and down behind it."""
     many = np.arange(STRANDS)
-    columns, _ = teeth(.75 + .5 * noise(many, 21), .0035 + .0045 * noise(np.arange(STRANDS + 1), 22), .012, 23, .0030 + .0030 * noise(many, 24))
+    columns, _ = teeth(.80 + .4 * noise(many, 21), .0050 + .0030 * noise(np.arange(STRANDS + 1), 22), .10, 23, .0030 + .0030 * noise(many, 24))
     turn = 180 + (2 * columns[:, 0] - 1) * 90
     crown, down = level(CROWN_ROWS)
     end = hem(turn) - .0030 * (noise(columns[:, 2], 25) - .5)
@@ -194,7 +195,7 @@ def mane():
     share = np.concatenate([down, np.ones(len(y) - len(down))])[:, None]
     k = ((1.4660 - y) / (1.4660 - end)).clip(0, 1)
     off = .002 * share + bell(turn, y, end)
-    spread = np.interp(y, [1.375, 1.385, 1.410, 1.440, 1.464, 1.479, 1.51, 1.56], [94, 92, 85, 81, 80, 96, 106, 122])
+    spread = np.interp(y, [1.385, 1.395, 1.412, 1.440, 1.464, 1.479, 1.51, 1.56], [74, 78, 84, 81, 80, 96, 106, 122])
     p, n = hung(180 + (2 * columns[:, 0] - 1) * spread, y, share, off)
     edge = np.interp(np.minimum(columns[:, 0], 1 - columns[:, 0]), [0, .02], [1, 0]) * (y < 1.47)
     p -= n * [1, 0, 1] * (.010 * edge)[..., None]
@@ -217,30 +218,37 @@ def mane():
     return p, n, colours, turn
 
 
-def inner(sign):
-    """The dark mass behind the ear seen from the front: from the mane's front edge in to the neck, down to the height of the lips."""
-    u, v = np.linspace(0, 1, 9), np.array([0, .35, .7, 1.])
-    low = np.interp(u, [0, .5, 1], [1.3810, 1.3770, 1.3700]) + .0015 * (np.arange(9) % 2)
-    y = 1.4640 + (low - 1.4640) * v[:, None]
-    x = np.interp(u, [0, .5, 1], [.0985, .0750, .0500]) * np.ones((4, 1))
-    z = np.interp(u, [0, .5, 1], [.0285, .0390, .0445]) * np.ones((4, 1))
+def filling(sign, low):
+    """The dark mass seen from the front beside the neck: behind the ear, from the mane's front edge in to the neck, or (`low`) behind the long lock down to the chin."""
+    u = np.linspace(0, 1, 7 if low else 5)
+    if low:  # close behind the lock, so from the side and from behind it is one with it
+        end = np.interp(u, [0, 1], [1.3540, 1.3600]) + np.array([.001, .008, 0, .005, .010, 0, .008])
+        rows = ((.0880, .0700), (-.0100, -.0140)), ((.0750, .0495), (-.0240, -.0290))
+        y = np.stack([np.full(7, 1.4140), end])
+    else:
+        rows = ((.0985, .0500), (.0285, .0445)), ((.0960, .0560), (.0330, .0445))
+        y = np.stack([np.full(5, 1.4640), np.full(5, 1.3980)])
+    x, z = (np.array([row[0] + (row[1] - row[0]) * u for row in kind]) for kind in zip(*rows))
+    x, y, z = (np.stack([v[0], v.mean(0), v[1]]) for v in (x, y, z))
+    z[1, 1:-1] -= .0015  # round to both sides, or its flat corners would lie on those of the body `backed` gives it
     p = np.stack([sign * x, y, z], -1)
     n = unit(np.broadcast_to([.35 * sign, .1, -1.], p.shape))
-    return p, n, lambda a, b, s, t: lay(flat(a, DARK), (t > .55 + .3 * wave(s * 4, 71)) | (s > .8), DEEP), np.full(9, -sign * 100.)
+    return p, n, lambda a, b, s, t: lay(flat(a, DARK), (t > .55 + .3 * wave(s * 4, 71)) | (s > .8), DEEP), np.full(len(u), -sign * 100.)
 
 
-# A strand over the mane on each side that turns out at the cheek: its angle from the face, half its width in degrees, the height of its point.
-WING = 113, 14, 1.3860
+# Two strands on each side that stand off the hair: angle from the face, half the width in degrees, the heights of the root and the point, how far that lies off the hair.
+WINGS = (119, 11, 1.4900, 1.4260, .0170), (70, 5, 1.4320, 1.3760, .0125)
 
 
-def wing(sign):
-    at, half, end = WING
+def wing(sign, which):
+    at, half, top, end, off = WINGS[which]
     v, u = np.array([0, .2, .45, .7, .88, 1]), np.array([-1, 0, 1.])
-    y = 1.4950 + (end - 1.4950) * v[:, None] * np.ones(3)
+    y = top + (end - top) * v[:, None] * np.ones(3)
     slim = np.interp(v, [0, .2, .45, .7, .88, 1], [.55, 1, .92, .62, .28, .01])[:, None]
     turn = at + 6 * v[:, None] ** 2 + half * slim * u
     under = hem(turn)
-    out_ = .002 + bell(turn, y, under) + np.interp(v, [0, .2, .7, 1], [-.0030, .0022, .0030, .0090])[:, None] - .0028 * np.abs(u)
+    # Turned about its own length, so that from the front too it is a wedge and not a line.
+    out_ = .002 + bell(turn, y, under) * (at > 90) + np.interp(v, [0, .2, .45, .7, 1], [-.0040, .0006, .0025, .0070, off])[:, None] + .0045 * u * np.interp(v, [0, .45, .88, 1], [0, 1, .7, 0])[:, None]
     p, n = hung(sign * turn, y, 1., out_)
     n = unit(n - np.array([0, 0, 1.]) * .45)
     return p, n, lambda a, b, s, t: lay(flat(a, BASE) * BEHIND_TONE, t > .62 + .25 * wave(s * 3, 73), DARK), np.full(3, sign * float(at))
@@ -248,12 +256,12 @@ def wing(sign):
 
 # The fringe read off the drawing, from her right to her left: the strands' points (millimetres from the middle, height, half the width of a blunt end)
 # and the feet of the slits between them. Two slits are open high over the brows; the middle strand is the broad one that comes down to the nose.
-TIPS = ((-79.0, 1.4460, 0), (-59.5, 1.4640, 0), (-44.1, 1.4654, 0), (-36.0, 1.4728, 0), (-27.7, 1.4629, 0), (-15.4, 1.4698, 0),
+TIPS = ((-80.0, 1.4640, 0), (-68.0, 1.4790, 0), (-57.0, 1.4730, 0), (-44.1, 1.4654, 0), (-36.0, 1.4728, 0), (-27.7, 1.4629, 0), (-15.4, 1.4698, 0),
         (-0.7, 1.458, 7.5), (11.8, 1.4629, 0), (18.1, 1.4715, 0), (26.5, 1.4654, 0), (40.9, 1.4757, 0), (48.3, 1.4679, 0),
-        (59.5, 1.4655, 0), (79.0, 1.4470, 0))
-SLITS = ((-65.5, 1.4740), (-50.2, 1.4875), (-40.4, 1.4906), (-31.1, 1.4862), (-21.3, 1.5034), (-9.8, 1.4801),
+        (57.0, 1.4740, 0), (68.0, 1.4780, 0), (80.0, 1.4650, 0))
+SLITS = ((-73.5, 1.4910), (-62.5, 1.4880), (-50.2, 1.4875), (-40.4, 1.4906), (-31.1, 1.4862), (-21.3, 1.5034), (-9.8, 1.4801),
          (7.8, 1.4801), (15.2, 1.4826), (21.3, 1.4862), (36.0, 1.5107), (44.6, 1.4899), (51.7, 1.4862),
-         (65.5, 1.4740))
+         (62.5, 1.4890), (73.5, 1.4905))
 FRINGE_WIDE = 64  # degrees on each side; what lies past 56 is under the long lock
 BEND = 1.4  # how late a strand narrows to its point: 1 is a straight tooth
 
@@ -264,7 +272,7 @@ def fringe():
     r, x, _ = out(fan)
     side = lambda mm: np.interp(np.asarray(mm, float) / 1000, -r * x, fan)  # her right is +x and less than 0 degrees
     feet = np.array([side(m) for m, _ in SLITS])
-    feet, high = np.concatenate([[-FRINGE_WIDE], feet, [FRINGE_WIDE]]), np.array([1.4400, *(h for _, h in SLITS), 1.4400])
+    feet, high = np.concatenate([[-FRINGE_WIDE], feet, [FRINGE_WIDE]]), np.array([1.4760, *(h for _, h in SLITS), 1.4760])
     crown, down = level((2.01, 15, 28, 41, 53, 62, 70))
     v = np.array([0, .42, .76, 1.])
     turns, heights = [], []
@@ -283,7 +291,7 @@ def fringe():
     free = np.concatenate([np.zeros(7), v])[:, None]
     turn = np.concatenate([np.repeat(turn[:1], 7, 0), turn])
     temple = np.interp(np.abs(turn), [38, 50], [0, 1])  # there it hangs clear of the lashes
-    p, n = hung(turn, y, share, .0030 * share - .0035 * free * (y < 1.490) * (1 - 2 * temple) + .0014 * ((number % 2) * 2 - 1) * free)
+    p, n = hung(turn, y, share, .0030 * share - .0035 * free * (y < 1.490) * (1 - 2 * temple) + .0014 * (1 - (number % 2) * 2) * free)
 
     def colours(a, b, s, t):
         im = flat(a, BASE)
@@ -300,8 +308,8 @@ def fringe():
 
 
 # The long lock before the ear: height, its back edge, its front edge (metres along the head), how far out its middle and its front edge lie.
-LONG = ((1.585, -.006, -.026, None, None), (1.560, .000, -.036, None, None), (1.530, .004, -.0420, None, None), (1.500, .0040, -.0450, None, None), (1.475, .0000, -.0480, .1035, .0790), (1.450, -.0015, -.0480, .1045, .0725), (1.425, -.0015, -.0475, .1040, .0680),
-        (1.402, -.0020, -.0465, .1025, .0665), (1.385, -.0070, -.0455, .0980, .0650), (1.367, -.0165, -.0450, .0905, .0645), (1.352, -.0280, -.0455, .0830, .0655), (1.336, -.0455, -.0468, .0745, .0735))
+LONG = ((1.585, -.006, -.026, None, None), (1.560, .000, -.036, None, None), (1.530, .004, -.0420, None, None), (1.500, .0040, -.0490, None, None), (1.475, .0000, -.0550, .1020, .0745), (1.450, -.0015, -.0515, .1015, .0725), (1.425, -.0015, -.0475, .0985, .0680),
+        (1.402, -.0020, -.0465, .0940, .0660), (1.385, -.0070, -.0455, .0885, .0640), (1.367, -.0165, -.0450, .0845, .0635), (1.352, -.0280, -.0455, .0825, .0665), (1.336, -.0455, -.0468, .0815, .0805))
 
 
 def long_lock(sign):
@@ -358,7 +366,7 @@ def cap():
     for k, (a, e) in enumerate(zip(angles, end)):
         side = np.clip(abs(a - 180) / 90, 0, 1)
         behind = np.clip((82 - abs(a - 180)) / 10, 0, 1)
-        p[:, k], n[:, k] = path(a, e, -.007, rows=8, start=.0, tuck=(.027 - .010 * side) * behind, full=.004 * side * behind)
+        p[:, k], n[:, k] = path(a, e, -.007, rows=8, start=.0, tuck=(.033 - .010 * side) * behind, full=.004 * side * behind)
     return p, n
 
 
@@ -393,17 +401,18 @@ def weights(p, angle, chains, head):
     return np.tile([head, *bones, *[0] * (3 - len(bones))], (len(p), 1)), w
 
 
-FRINGE, STILL = 4, (2, 3, 8, 9)  # their numbers among the sheets: the fringe, and what never swings
+FRINGE, STILL = 4, (2, 3, 8, 9, 14, 15, 16, 17)  # their numbers among the sheets: the fringe, and what never swings
 SWAY = .05  # how much of the chains' swing the fringe takes
-CLOSED = 2, 3, 6, 7, 8, 9, 10, 11  # the strips with another side
-DENSE = .40, .40, .25, .25, .92, .92, .92, .92, .10, .10, .10, .10  # how fine the picture of each sheet is
+CLOSED = 2, 3, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17  # the strips with another side
+DENSE = .30, .30, .15, .15, .92, .92, .70, .70, .10, .10, .10, .10, .30, .30, .15, .15, .10, .10  # how fine the picture of each sheet is
 
 
 def grown(figure, held=()):
     """Puts the new hair in place of the old; returns its part. `held`: sheets fixed in the hair (sensors, clip): a helmet takes them off with it."""
     chains, head = springs(figure), figure.bone('C_Head')
-    made = [wing(-1), wing(1), inner(-1), inner(1), fringe(), mane(), long_lock(-1), long_lock(1)]
-    made += [backed(made[2], .003, True), backed(made[3], .003, True), backed(made[6], .004), backed(made[7], .004)]  # (points, normals, painter, angle of the whole or of each column)
+    made = [wing(-1, 0), wing(1, 0), filling(-1, False), filling(1, False), fringe(), mane(), long_lock(-1), long_lock(1)]
+    made += [backed(made[2], .003, True), backed(made[3], .003, True), backed(made[6], .004), backed(made[7], .004), wing(-1, 1), wing(1, 1)]
+    made += [filling(-1, True), filling(1, True), *(backed(filling(sign, True), .003, True) for sign in (-1, 1))]  # (points, normals, painter, angle of the whole or of each column)
     shown = [sheets.Sheet(p, colour, f'pasmo {k}', min(DENSE[k], .90 * SIZE / sheets.DENSITY / sheets.Sheet(p, None).size()[0])) for k, (p, _, colour, _) in enumerate(made)]
     p, n = cap()
     shown.append(sheets.Sheet(p, lambda a, b, s, t: lay(flat(a, DEEP), t < .22, BASE), 'czepiec', .12))
