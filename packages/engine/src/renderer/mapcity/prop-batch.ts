@@ -34,10 +34,10 @@ export interface WorldProp {
   readonly variant?: number;
 }
 
+/** A tree's style: in the full look all of them are the generator's, the smooth third of 20.11 too (the user, 31.12). */
 const treeStyle = (x: number, z: number, full: boolean): number => {
   if (full && leafyAt(x, z)) return LEAFY_STYLE;
-  const style = treeStyleAt(x, z);
-  return full && style === 0 ? grownStyleAt(x, z) : style;
+  return full ? grownStyleAt(x, z) : treeStyleAt(x, z);
 };
 
 /** A piece's model at its place; in the full look the generator's plants (`tree-grown.ts`, `plants-grown.ts`). */
@@ -130,7 +130,8 @@ export const bake = (sink: MeshSink, model: MeshSink, p: WorldProp): void => {
   const c = Math.cos(p.yaw);
   const s = Math.sin(p.yaw);
   const k = p.scale;
-  // A narrowed piece is squeezed across by its spread; its normals lean out by the inverse.
+  // A narrowed piece is squeezed across by its spread; its normals lean out by the inverse, as long as
+  // they were: the wind reads a leaf's (`npr/leaf-wind.ts`).
   const w = p.spread ?? 1;
   const across = k * w;
   const { positions: mp, normals: mn, colors: mc } = model;
@@ -143,7 +144,7 @@ export const bake = (sink: MeshSink, model: MeshSink, p: WorldProp): void => {
     const nx = mn[i * 3]! / w;
     const ny = mn[i * 3 + 1]!;
     const nz = mn[i * 3 + 2]! / w;
-    const r = w === 1 ? 1 : 1 / Math.hypot(nx, ny, nz);
+    const r = w === 1 ? 1 : Math.hypot(mn[i * 3]!, ny, mn[i * 3 + 2]!) / Math.hypot(nx, ny, nz);
     normals.push((nx * c + nz * s) * r, ny * r, (-nx * s + nz * c) * r);
     colors.push(mc[i * 4]!, mc[i * 4 + 1]!, mc[i * 4 + 2]!, mc[i * 4 + 3]!);
     uvs.push(0, 0);
@@ -186,7 +187,7 @@ export const placeModel = (out: PackedMesh, base: number, first: number, model: 
     const nx = mn[i]! / w;
     const ny = mn[i + 1]!;
     const nz = mn[i + 2]! / w;
-    const r = w === 1 ? 1 : 1 / Math.hypot(nx, ny, nz);
+    const r = w === 1 ? 1 : Math.hypot(mn[i]!, ny, mn[i + 2]!) / Math.hypot(nx, ny, nz);
     normals[o] = (nx * c + nz * s) * r;
     normals[o + 1] = ny * r;
     normals[o + 2] = (-nx * s + nz * c) * r;

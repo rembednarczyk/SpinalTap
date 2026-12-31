@@ -16,7 +16,9 @@ import { type LeafDensity, hash, leaf, shade } from "./tree-plan";
  */
 
 /** A clump of a shrub's leaves: a leaf's half length and the clump's radius (m). */
-const SHRUB_LEAVES: LeafDensity = { perCluster: 5, leaf: 0.115, form: SMALL_LEAF };
+/** Clipped and close to the ground: the leaves on a core give way a little (`npr/leaf-wind.ts`). */
+const LOW_SWAY = 0.25;
+const SHRUB_LEAVES: LeafDensity = { perCluster: 5, leaf: 0.115, form: SMALL_LEAF, sway: 0.5 };
 const SHRUB_CLUMP = 0.17;
 /** A shrub is low, seen from above: its leaves lie more to the sky than a crown's, or its near side is all in the dark. */
 const SHRUB_LIFT = 0.55;
@@ -72,7 +74,7 @@ export const grownShrub = (which: number): MeshSink => {
     const on = v3(flatly * Math.cos(turn), up, flatly * Math.sin(turn));
     const out = norm(v3(on.x / core.x, on.y / core.y + 0.4, on.z / core.z));
     const p = v3(c.x + core.x * on.x + out.x * 0.1, c.y + core.y * on.y + out.y * 0.1, c.z + core.z * on.z + out.z * 0.1);
-    leaf(sink, p, out, CORE_LEAF * (0.8 + 0.4 * hash(which, k, 1, 37)), shade(greens[k % greens.length]!, 0.78 + 0.25 * up), SMALL_LEAF);
+    leaf(sink, p, out, CORE_LEAF * (0.8 + 0.4 * hash(which, k, 1, 37)), shade(greens[k % greens.length]!, 0.78 + 0.25 * up), SMALL_LEAF, LOW_SWAY);
   }
   return sink;
 };
@@ -128,7 +130,7 @@ const hedgeOf = (sink: MeshSink, b: BarrierLayout, coarse: boolean): void => {
         const x = Math.max(-half, Math.min(half, across * half + (up > 0.99 ? near(27, 0.24) : 0) + near(24, 0.08)));
         const top = y > b.height - 0.14;
         const out = norm(v3(top ? x * 0.6 : Math.sign(x || 1), top ? 1.4 : 0.2, 0));
-        leaf(sink, v3(x, y + ground(z), z), out, (coarse ? COARSE.leaf : HEDGE_LEAF) * (0.8 + 0.4 * hash(i, k, m, 25)), shade(green, (top ? 1.18 : 0.72 + 0.3 * (y / b.height)) * (0.92 + 0.16 * hash(i, k, m, 26))), SMALL_LEAF);
+        leaf(sink, v3(x, y + ground(z), z), out, (coarse ? COARSE.leaf : HEDGE_LEAF) * (0.8 + 0.4 * hash(i, k, m, 25)), shade(green, (top ? 1.18 : 0.72 + 0.3 * (y / b.height)) * (0.92 + 0.16 * hash(i, k, m, 26))), SMALL_LEAF, LOW_SWAY);
       }
     }
   }
@@ -140,7 +142,7 @@ const endLeaves = (sink: MeshSink, b: BarrierLayout, half: number, ground: (z: n
     for (let k = 0; k < END_LEAVES; k++) {
       const [x, y] = [(((k * 0.7549 + 0.3) % 1) * 2 - 1) * (half - 0.04), 0.03 + (b.height - 0.08) * ((k * 0.5698 + 0.5) % 1)];
       const z = s * (b.length / 2 + END_LIFT);
-      leaf(sink, v3(x, y + ground(z), z), v3(0, 0.2, s), END_LEAF * (0.85 + 0.3 * hash(k, s, 3, 28)), shade(HEDGE[Math.floor(hash(k, s, 2, 28) * HEDGE.length)]!, 0.68 + 0.28 * (y / b.height)), SMALL_LEAF);
+      leaf(sink, v3(x, y + ground(z), z), v3(0, 0.2, s), END_LEAF * (0.85 + 0.3 * hash(k, s, 3, 28)), shade(HEDGE[Math.floor(hash(k, s, 2, 28) * HEDGE.length)]!, 0.68 + 0.28 * (y / b.height)), SMALL_LEAF, LOW_SWAY);
     }
 };
 
