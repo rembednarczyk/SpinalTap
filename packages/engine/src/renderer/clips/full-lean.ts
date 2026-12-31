@@ -94,7 +94,7 @@ const reachDown = (rig: CharacterRig, shown: FullShown, body: FullBody, arms: re
   const lacks = SIDES.map((side) => lackOf(side));
   const alone = arms.some((a) => a.k <= 0);
   const before = bodyOnGround(rig);
-  const room = Math.min(alone ? SINK_ALONE : SINK, before.at.y + by(body.hips, before.turn).y - HIP, ...SIDES.map((side) => pointOnGround(rig, kneeOf(rig, body, side), before).y - KNEE));
+  const room = Math.min(alone ? SINK_ALONE : SINK, before.at.y + by(body.hips, before.turn).y - HIP, ...SIDES.map((side) => kneeOf(rig, body, side).y - KNEE));
   const sinks = lacks.map((short) => Math.max(0, Math.min(short, room)));
   const sunk = Math.max(...sinks.map((s, i) => s * ready[i]!));
   sinkHips(rig, shown, sunk);
