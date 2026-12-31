@@ -1,100 +1,13 @@
-diff --git a/docs/adr/0145-pelny-ruch-kosci-z-klipow.md b/docs/adr/0145-pelny-ruch-kosci-z-klipow.md
-index ed001df0c..e1a8139c0 100644
---- a/docs/adr/0145-pelny-ruch-kosci-z-klipow.md
-+++ b/docs/adr/0145-pelny-ruch-kosci-z-klipow.md
-@@ -30,6 +30,7 @@ Wzorzec: retargeting obrotów względem pozy wyjściowej i dosunięcie dłoni i
- | `packages/engine/test/motion-others.test.ts` | Kaito i Mei w chodzie, biegu, ciosie i powaleniu do 2 mm od obejrzanych, a z `?ruch=dawny` od stanu sprzed zmiany |
- | `packages/engine/test/full-reach.test.ts` | kto i z jak bliska ma pełny ruch: granice odległości, liczby osób i czasu przejścia z obu stron |
- | `packages/engine/test/skirt-legs.test.ts` | długa spódnica nad kolanami, szerokość rąbka i jej kształt w czterech ruchach |
-+| `packages/engine/test/cast-moves.test.ts` | reszta obsady w przewrocie, wstawaniu, z pistoletem i lekko ranna do 2 mm od obejrzanych; zabity w chodzie pada z miejsca, w którym szedł |
- | `packages/engine/test/full-motion-edges.test.ts` | wejście i zejście pełnego ruchu: chód, powalenie, auto, obrót między klatkami klipu |
- 
- ## Etapy
-diff --git a/docs/mutacje/pelny-ruch-obsady.json b/docs/mutacje/pelny-ruch-obsady.json
-index 6389634f8..998ec4d21 100644
---- a/docs/mutacje/pelny-ruch-obsady.json
-+++ b/docs/mutacje/pelny-ruch-obsady.json
-@@ -7,7 +7,12 @@
-     "packages/engine/test/skirt-legs.test.ts",
-     "packages/engine/test/upper-fit.test.ts",
-     "packages/engine/test/arm-clip-cloth.test.ts",
--    "packages/engine/test/arm-room.test.ts"
-+    "packages/engine/test/arm-room.test.ts",
-+    "packages/engine/test/cast-moves.test.ts",
-+    "packages/engine/test/lying-hands.test.ts",
-+    "packages/engine/test/lying-jump.test.ts",
-+    "packages/engine/test/death-hands-model.test.ts",
-+    "packages/engine/test/full-motion-edges.test.ts"
-   ],
-   "mutacje": [
-     {
-@@ -177,6 +182,69 @@
-       "tekst": "  skirtOverLegs(rig, dt);\n",
-       "zamiana": "",
-       "oczekiwanie": "pada"
-+    },
-+    {
-+      "nazwa": "zabity w chodzie podnosi się wolniej",
-+      "plik": "packages/engine/src/renderer/clips/death-clips.ts",
-+      "tekst": "const COMES_UP = 0.6;",
-+      "zamiana": "const COMES_UP = 1.8;",
-+      "oczekiwanie": "pada"
-+    },
-+    {
-+      "nazwa": "zabity w chodzie podnosi się szybciej",
-+      "plik": "packages/engine/src/renderer/clips/death-clips.ts",
-+      "tekst": "const COMES_UP = 0.6;",
-+      "zamiana": "const COMES_UP = 0.2;",
-+      "oczekiwanie": "pada"
-+    },
-+    {
-+      "nazwa": "ręka padającego wraca po staremu",
-+      "plik": "packages/engine/src/renderer/arm-clear.ts",
-+      "tekst": "const LETS_BACK_FULL = 10;",
-+      "zamiana": "const LETS_BACK_FULL = 5;",
-+      "oczekiwanie": "pada"
-+    },
-+    {
-+      "nazwa": "ręka padającego wraca skokiem",
-+      "plik": "packages/engine/src/renderer/arm-clear.ts",
-+      "tekst": "const LETS_BACK_FULL = 10;",
-+      "zamiana": "const LETS_BACK_FULL = 30;",
-+      "oczekiwanie": "pada"
-+    },
-+    {
-+      "nazwa": "łokieć prostuje się wolniej",
-+      "plik": "packages/engine/src/renderer/clips/full-lean.ts",
-+      "tekst": "const STRAIGHTENS = 4;",
-+      "zamiana": "const STRAIGHTENS = 2;",
-+      "oczekiwanie": "pada"
-+    },
-+    {
-+      "nazwa": "łokieć prostuje się szybciej",
-+      "plik": "packages/engine/src/renderer/clips/full-lean.ts",
-+      "tekst": "const STRAIGHTENS = 4;",
-+      "zamiana": "const STRAIGHTENS = 12;",
-+      "oczekiwanie": "pada"
-+    },
-+    {
-+      "nazwa": "plecy zabitego prostują się od razu",
-+      "plik": "packages/engine/src/renderer/clips/death-clips.ts",
-+      "tekst": "  if (died) keepBack(rig, died.back, 1 - smooth(rig.dying / FROM_HERE));\n",
-+      "zamiana": "",
-+      "oczekiwanie": "pada"
-+    },
-+    {
-+      "nazwa": "biodra zabitego skaczą w górę",
-+      "plik": "packages/engine/src/renderer/clips/death-clips.ts",
-+      "tekst": "rig.fullClears ? sunkBy(rig) : 0",
-+      "zamiana": "0",
-+      "oczekiwanie": "pada"
-+    },
-+    {
-+      "nazwa": "but zabitego przy wstawaniu w ziemi",
-+      "plik": "packages/engine/src/renderer/clips/full-feet.ts",
-+      "tekst": "const slumps = rig.fullClears === true && heldBack(rig) === \"now\";",
-+      "zamiana": "const slumps = false;",
-+      "oczekiwanie": "pada"
-     }
-   ]
- }
+diff --git a/packages/engine/src/renderer/clips/full-lean.ts b/packages/engine/src/renderer/clips/full-lean.ts
+index 4d74c33a0..9fe726f01 100644
+--- a/packages/engine/src/renderer/clips/full-lean.ts
++++ b/packages/engine/src/renderer/clips/full-lean.ts
+@@ -94,7 +94,7 @@ const reachDown = (rig: CharacterRig, shown: FullShown, body: FullBody, arms: re
+   const lacks = SIDES.map((side) => lackOf(side));
+   const alone = arms.some((a) => a.k <= 0);
+   const before = bodyOnGround(rig);
+-  const room = Math.min(alone ? SINK_ALONE : SINK, before.at.y + by(body.hips, before.turn).y - HIP, ...SIDES.map((side) => pointOnGround(rig, kneeOf(rig, body, side), before).y - KNEE));
++  const room = Math.min(alone ? SINK_ALONE : SINK, before.at.y + by(body.hips, before.turn).y - HIP, ...SIDES.map((side) => kneeOf(rig, body, side).y - KNEE));
+   const sinks = lacks.map((short) => Math.max(0, Math.min(short, room)));
+   const sunk = Math.max(...sinks.map((s, i) => s * ready[i]!));
+   sinkHips(rig, shown, sunk);
