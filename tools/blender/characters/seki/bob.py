@@ -53,6 +53,7 @@ EDGE = 42.  # the angle of that edge
 # Behind, the last centimetres roll in to the nape: by the angle from the face, the height where they begin, how far down and how far in they go.
 ROLL = {90: (1.4090, .0375, .0060), 100: (1.4110, .0410, .0160), 110: (1.4240, .0539, .0290), 125: (1.4320, .0594, .0400), 145: (1.4370, .0640, .0460), 165: (1.4380, .0622, .0470), 180: (1.4380, .0588, .0470)}
 _roll = [PchipInterpolator(list(ROLL), v) for v in zip(*ROLL.values())]
+HOLLOW = .012  # so near the ear's rim the shell has no inside (metres); further off the far side is seen from within when the mass behind goes up
 FRONT_OF_EAR = 83.4  # the angle of the curtain's back edge at the ear
 # The ear's rim, seen from the side: (how far behind the face's plane, height), and how far from the middle hair lies that goes under it.
 RIM = np.array([(.0168, 1.4626), (.0266, 1.4598), (.0314, 1.4472), (.0314, 1.4360), (.0280, 1.4276), (.0182, 1.4206), (.0128, 1.4166), (.0072, 1.4212), (.0040, 1.4330), (.0066, 1.4490), (.0112, 1.4556)])
@@ -270,8 +271,8 @@ class Shell(sheets.Sheet):
                 rim += [(a, b, a + o), (b, b + o, a + o)]
             n += len(ring)
         # Round the ear nobody sees the inside: its long triangles would come out through the hollow behind the rim.
-        hollow = (off_ear(np.abs(self.turn[o:]), self.level[o:]) < .036) & (np.abs(self.turn[o:]) > FRONT_OF_EAR - 3) & (self.level[o:] > 1.402)
-        u = u[~hollow[u].any(1)]
+        hollow = (off_ear(np.abs(self.turn[o:]), self.level[o:]) < HOLLOW) & (np.abs(self.turn[o:]) > FRONT_OF_EAR - 3) & (self.level[o:] > 1.402)
+        u = u[~hollow[u].all(1)]
         self.t = np.concatenate([t, round_about(inner, u)[:, ::-1] + len(outer), rim])
         # Outside it is lit by its own way out, inside by the other way; the inside's edge looks along the shell, or the thin side had no light of its own.
         q = p[np.array(rim)]
