@@ -28,8 +28,8 @@ const BRANCHES = 34;
 /** The shrub of three blobs it stands for (`shrubs`, `prop-green.ts`): 1.25 m high, some 1.3 m to its sides. */
 const SHRUB = { top: 1.2, reach: 1.15, stem: 0.022 } as const;
 const SHRUB_BUDGET = { branches: 14, clumps: 62 } as const;
-const HEDGE_PLACES = 110;
-const DRIFT_LEAVES = 40;
+const HEDGE_PLACES = 96;
+const DRIFT_LEAVES = 28;
 
 interface Recipe {
   readonly name: string;

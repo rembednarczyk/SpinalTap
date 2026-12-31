@@ -270,6 +270,8 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 - **Niska zieleń.** Decyzja użytkownika (31.12): „Do generatora drzew dodaj również krzewy, żywopłoty i luźno leżące liście. Masz je również na stronie referencyjnej. Zmienimy nazwę generatora na generator flory”. Z modeli bierzemy pędy i kępy krzewów (3 kształty), miejsca listowia na ścianach żywopłotu (2 odcinki, powtarzane co 2 m) i ułożenie liści w dwóch zaspach (`tools/flora/src/plants.ts`). Gra rysuje je w `plants-grown.ts`: krzew zamiast trzech brył, żywopłot z ciemnym środkiem i listowiem w tych samych wymiarach, a pod każdym drzewem z generatora trzy zaspy i 34 pojedyncze liście na narysowanym gruncie, w kolorach gatunku. Kolizje i mapa bez zmian; na telefonie zostają dawne krzewy i żywopłoty, bez liści na ziemi.
 - **Różnica wobec wzorca:** nie symulujemy wzrostu w grze, kształty są policzone raz.
 
+**Kształt liści (użytkownik, 31.12: „listki popraw na listki (…) nie musi być bogato w trójkąty”).** Z bliska każdy liść ma obrys gatunku z tabeli `leaf-forms.ts`: serce lipy, klapy klonu, szeroki koniec kasztanowca i dębu, klin topoli, mały owalny liść krzewów i żywopłotów. Sześć wierzchołków i cztery trójkąty na liść, liści o połowę mniej i nieco większych, więc drzewo kosztuje tyle co przed zmianą. Liście opadłe mają obrys drzewa, pod którym leżą. Od 110 m zostają karty z dwóch trójkątów.
+
 ## Test przyjęcia P1
 - Bez parametru 0 różnych pikseli na czterech migawkach NPR w tych samych warunkach przed i po.
 - Zrzuty przed i po z tych samych kamer, w tym z oczu gracza (1,5 m, poziome pole widzenia 80°), nocą w deszczu i w dzień.

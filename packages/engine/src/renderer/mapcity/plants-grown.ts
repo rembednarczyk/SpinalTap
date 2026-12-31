@@ -2,6 +2,7 @@ import { type BarrierLayout, BARRIER_THICKNESS, TREE_CROWN } from "@seki/core";
 import type { MeshSink, Rgba, Vec } from "../mesh-sink";
 import { MeshSink as Sink } from "../mesh-sink";
 import { HEDGE_SHAPES, LITTER_SHAPES, SHRUB_SHAPES } from "./flora-shapes.generated";
+import { SMALL_LEAF, TREE_LEAVES, formedLeaf } from "./leaf-forms";
 import type { WorldProp } from "./prop-batch";
 import { blob, norm, paint, v3 } from "./prop-kit";
 import { grownOf, treeSpeciesOf } from "./prop-shapes";
@@ -15,7 +16,7 @@ import { type LeafDensity, hash, leaf, shade } from "./tree-plan";
  */
 
 /** Sizes of the shrub it stands for (`shrubs`, `prop-green.ts`): a leaf card's half length, a clump's radius (m). */
-const SHRUB_LEAVES: LeafDensity = { perCluster: 15, leaf: 0.1 };
+const SHRUB_LEAVES: LeafDensity = { perCluster: 8, leaf: 0.12, form: SMALL_LEAF };
 const SHRUB_CLUMP = 0.24;
 /** A shrub is low, seen from above: its leaves lie more to the sky than a crown's, or its near side is all in the dark. */
 const SHRUB_LIFT = 0.55;
@@ -37,7 +38,7 @@ export const grownShrub = (which: number): MeshSink => {
   const greens = SHRUB_GREENS[which % SHRUB_GREENS.length]!.map((g) => paint(g));
   const [x, y, z] = (["x", "y", "z"] as const).map((k) => [Math.min(...places.map((p) => p[k])), Math.max(...places.map((p) => p[k]))] as const) as [Span, Span, Span];
   const [mid, half] = [(s: Span): number => (s[0] + s[1]) / 2, (s: Span): number => ((s[1] - s[0]) / 2) * SHRUB_CORE.reach];
-  blob(sink, v3(mid(x), mid(y) - half(y) * 0.2, mid(z)), half(x), half(y), half(z), shade(greens[0]!, SHRUB_CORE.shade));
+  blob(sink, v3(mid(x), mid(y) - half(y) * 0.45, mid(z)), half(x), half(y), half(z), shade(greens[0]!, SHRUB_CORE.shade));
   leaves(sink, places, greens, SHRUB_LEAVES, SHRUB_CLUMP, SHRUB_LIFT);
   return sink;
 };
@@ -48,9 +49,9 @@ const HEDGE_CORE = shade(paint("#3b6936"), 0.7);
 const CORE_INSET = 0.05;
 /** The length of hedge a shape covers (m), leaves about each of its places and a leaf's half length. */
 const HEDGE_MODULE = 2;
-const HEDGE_LEAVES = 5;
-const HEDGE_LEAF = 0.1;
-const END_LEAVES = 40;
+const HEDGE_LEAVES = 3;
+const HEDGE_LEAF = 0.115;
+const END_LEAVES = 20;
 
 /** A hedge: a dark core and clipped leaves over its sides and top, its foot on the ground's rise. */
 export const grownHedge = (sink: MeshSink, b: BarrierLayout): void => {
@@ -71,7 +72,7 @@ export const grownHedge = (sink: MeshSink, b: BarrierLayout): void => {
         const x = Math.max(-half, Math.min(half, across * half + (up > 0.99 ? near(27, 0.24) : 0) + near(24, 0.08)));
         const top = y > b.height - 0.14;
         const out = norm(v3(top ? x * 0.6 : Math.sign(x || 1), top ? 1.4 : 0.2, 0));
-        leaf(sink, v3(x, y + ground(z), z), out, HEDGE_LEAF * (0.8 + 0.4 * hash(i, k, m, 25)), shade(green, (top ? 1.18 : 0.72 + 0.3 * (y / b.height)) * (0.92 + 0.16 * hash(i, k, m, 26))));
+        leaf(sink, v3(x, y + ground(z), z), out, HEDGE_LEAF * (0.8 + 0.4 * hash(i, k, m, 25)), shade(green, (top ? 1.18 : 0.72 + 0.3 * (y / b.height)) * (0.92 + 0.16 * hash(i, k, m, 26))), SMALL_LEAF);
       }
     }
   }
@@ -83,7 +84,7 @@ const endLeaves = (sink: MeshSink, b: BarrierLayout, half: number, ground: (z: n
     for (let k = 0; k < END_LEAVES; k++) {
       const [x, y] = [(hash(k, s, 1, 28) * 2 - 1) * (half - 0.04), 0.03 + (b.height - 0.08) * hash(k, s, 2, 28)];
       const z = s * (b.length / 2 - CORE_INSET / 2);
-      leaf(sink, v3(x, y + ground(z), z), v3(0, 0.2, s), HEDGE_LEAF, shade(HEDGE[k % HEDGE.length]!, 0.55 + 0.25 * (y / b.height)));
+      leaf(sink, v3(x, y + ground(z), z), v3(0, 0.2, s), HEDGE_LEAF, shade(HEDGE[k % HEDGE.length]!, 0.55 + 0.25 * (y / b.height)), SMALL_LEAF);
     }
 };
 
@@ -113,8 +114,8 @@ const FALLEN: readonly (readonly Rgba[])[] = [
 ].map((c) => c.map((x) => paint(x)));
 /** Drifts under a tree, single leaves between them, a leaf's half length (m) and how high over the ground it lies. */
 const DRIFTS = 3;
-const SINGLES = 34;
-const FALLEN_LEAF = 0.085;
+const SINGLES = 24;
+const FALLEN_LEAF = 0.1;
 const LIFT = 0.02;
 /** A tree's foot this far off the ground (m) stands on a roof or in a tub: no leaves on the street below it. */
 const OFF_GROUND = 0.5;
@@ -124,8 +125,6 @@ export const dropsLeaves = (p: WorldProp): boolean => p.prop === "tree" && grown
 
 /** The leaves under a tree: drifts by its foot and single ones as far as its crown reaches, each on the ground there. */
 export const bakeLitter = (sink: MeshSink, p: WorldProp, ground: DrawnGround): void => {
-  const at = ground(p.x, p.z);
-  if (at === null || Math.abs(at - p.y) > OFF_GROUND) return;
   const species = treeSpeciesOf(p.shape);
   const colours = FALLEN[species] ?? FALLEN[0]!;
   const reach = TREE_CROWN[species]! * p.scale * (p.spread ?? 1);
@@ -134,7 +133,10 @@ export const bakeLitter = (sink: MeshSink, p: WorldProp, ground: DrawnGround): v
     const y = ground(x, z);
     if (y === null || Math.abs(y - p.y) > OFF_GROUND) return;
     const colour = shade(colours[Math.floor(h(k, 31) * colours.length)]!, 0.8 + 0.35 * h(k, 32));
-    flat(sink, v3(x, y + LIFT + up, z), FALLEN_LEAF * (0.75 + 0.5 * h(k, 33)), h(k, 34) * Math.PI * 2, (h(k, 35) - 0.5) * 0.5, colour);
+    // Curled: its edges and its tip off the ground.
+    const [turn, tip] = [h(k, 34) * Math.PI * 2, h(k, 35) * 0.2];
+    const place = { p: v3(x, y + LIFT + up, z), along: v3(Math.cos(turn), tip, Math.sin(turn)), across: v3(-Math.sin(turn), 0, Math.cos(turn)), face: v3(0, -1, 0) };
+    formedLeaf(sink, TREE_LEAVES[species] ?? TREE_LEAVES[0]!, place, FALLEN_LEAF * (0.75 + 0.5 * h(k, 33)), v3(0, 1, 0), colour);
   };
   for (let d = 0; d < DRIFTS; d++) {
     const row = LITTER_SHAPES[Math.floor(h(d, 36) * LITTER_SHAPES.length)]!;
@@ -146,11 +148,4 @@ export const bakeLitter = (sink: MeshSink, p: WorldProp, ground: DrawnGround): v
     const [turn, off] = [h(k, 40) * Math.PI * 2, reach * 1.1 * Math.sqrt(h(k, 41))];
     lay(p.x + Math.cos(turn) * off, p.z + Math.sin(turn) * off, 0, 1000 + k);
   }
-};
-
-/** A leaf lying at `p`: turned by `yaw`, its tip lifted by `tilt` of its length. */
-const flat = (sink: MeshSink, p: Vec, size: number, yaw: number, tilt: number, colour: Rgba): void => {
-  const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
-  const at = (along: number, across: number, up: number): Vec => v3(p.x + (along * c - across * s) * size, p.y + Math.max(0, up * size), p.z + (along * s + across * c) * size);
-  sink.quad([at(-0.6, 0, -0.6 * tilt), at(0.15, 0.55, 0), at(1, 0, tilt), at(0.15, -0.55, 0)], v3(0, 1, 0), colour);
 };

@@ -25,16 +25,16 @@ const PLACES = [[316, -79.9], [300.3, -76.3], [288, -73.5]] as const;
 const items = Object.values(LUBLIN_STREET_PROPS).flat().filter((i) => i.prop === "tree");
 const here = { x: 0, y: 0, z: 0 };
 const triangles = (s: MeshSink): number => s.indices.length / 3;
-/** The leaves of a tree: each a card of four vertices of one colour whose alpha is not the bark's, or, of a tree without the light, not brown. */
+/** The leaves of a tree: each a leaf of one colour whose alpha is not the bark's, or, of a tree without the light, not brown. */
 const alphas = (s: MeshSink): number[] => Array.from({ length: s.vertexCount }, (_, i) => s.colors[4 * i + 3]!).filter((a) => a < 0.9 && a > 0.7);
-/** The longest side of the crown's cards on the average (m). */
+/** The leaves of the crown from stalk to tip on the average (m): six vertices each, the tip the third, the stalk the last (`leaf-forms.ts`). */
 const cardLength = (s: MeshSink): number => {
   const long: number[] = [];
   for (let i = 0; i < s.vertexCount; i++) if (s.colors[4 * i + 3]! > 0.77 && s.colors[4 * i + 3]! < 0.85) {
     const at = (k: number): number[] => s.positions.slice(3 * (i + k), 3 * (i + k) + 3);
-    const [a, c] = [at(0), at(2)];
+    const [a, c] = [at(5), at(2)];
     long.push(Math.hypot(a[0]! - c[0]!, a[1]! - c[1]!, a[2]! - c[2]!));
-    i += 3;
+    i += 5;
   }
   return long.reduce((p, q) => p + q, 0) / long.length;
 };
@@ -86,7 +86,10 @@ describe("the trees before the clinic", () => {
     const plain = drawn({});
     expect(drawn({ dusk: true })).toBe(plain);
     expect(drawn({ neons: true })).toBe(plain);
-    expect(drawn({ dusk: true, neons: true })).toBeGreaterThan(2 * plain);
+    // The phone's own leafy tree in the smooth one's place, and nothing else.
+    const [leafy, smooth] = [2, 1].map((style) => nearModel("tree", style * TREE_SPECIES, "low").vertexCount) as [number, number];
+    expect(leafy).toBeGreaterThan(2 * smooth);
+    expect(drawn({ dusk: true, neons: true }) - plain).toBe(leafy - smooth);
   });
 
   it("have more and longer leaves than the town's on a computer, and half their triangles on a phone, which draws no other tree in leaves", () => {
@@ -99,7 +102,6 @@ describe("the trees before the clinic", () => {
       expect(triangles(low), `${s}`).toBeLessThan(5000);
       expect(cardLength(high) / FULL_LEAVES.leaf / 1.6, `${s}`).toBeGreaterThan(1.1);
       expect(cardLength(high) / FULL_LEAVES.leaf / 1.6, `${s}`).toBeLessThan(1.6);
-      expect(cardLength(low) / cardLength(high), `${s}`).toBeCloseTo(1.5 / 1.35, 1);
       // Half a metre from tip to tip.
       expect(cardLength(high), `${s}`).toBeGreaterThan(0.42);
       expect(cardLength(high), `${s}`).toBeLessThan(0.56);
@@ -109,7 +111,11 @@ describe("the trees before the clinic", () => {
       expect(midTree(shape)).toBe(midTree(shape));
       expect(triangles(nearModel("tree", s, "low"))).toBeLessThan(triangles(low) / 4);
     }
-    expect([THICK_LEAVES.perCluster, PHONE_LEAVES.perCluster]).toEqual([43, 17]);
+    // Longer on the phone. Over all the species: a clump of eight leaves alone strays from its mean length by some 6 %.
+    const mean = (q: "high" | "low"): number => Array.from({ length: TREE_SPECIES }, (_, s) => cardLength(nearModel("tree", s + LEAFY_STYLE * TREE_SPECIES, q))).reduce((a, b) => a + b, 0) / TREE_SPECIES;
+    expect(mean("low") / mean("high")).toBeCloseTo(PHONE_LEAVES.leaf / THICK_LEAVES.leaf, 1);
+    expect(PHONE_LEAVES.leaf / THICK_LEAVES.leaf).toBeCloseTo(1.5 / 1.35, 1);
+    expect([THICK_LEAVES.perCluster, PHONE_LEAVES.perCluster]).toEqual([22, 8]);
   });
 
   it("hold the light in their leaves near and far, no other tree's do", () => {

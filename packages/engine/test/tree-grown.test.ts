@@ -1,3 +1,5 @@
+import { GROWN_LEAVES, shaped } from "../src/renderer/mapcity/tree-plan";
+import type { MeshSink } from "../src/renderer/mesh-sink";
 import { TREE_CROWN, TREE_KIND, TREE_SPECIES, TREE_TOP } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { hexColor } from "../src/renderer/mesh-sink";
@@ -14,6 +16,9 @@ import { TREE_SHAPES } from "../src/renderer/mapcity/flora-shapes.generated";
 const models = Array.from({ length: TREE_SPECIES * GROWN_TREES }, (_, i) => ({ species: i % TREE_SPECIES, which: Math.floor(i / TREE_SPECIES), shape: i + GROWN_STYLE * TREE_SPECIES }));
 const here = { x: 0, y: 0, z: 0 };
 const BARK = hexColor("#4a3a2f");
+
+/** The same places of all the vertices; a yes or no, for the difference of two trees takes minutes to print. */
+const same = (a: MeshSink, b: MeshSink): boolean => a.positions.join() === b.positions.join();
 
 describe("the generator's trees", () => {
   it("are three a species in the table", () => {
@@ -37,12 +42,12 @@ describe("the generator's trees", () => {
   });
 
   it.each(models)("species $species, tree $which: costs no more than the leafy tree it stands for, near and far", ({ species, shape }) => {
-    expect(tree(shape).indices.length).toBeLessThanOrEqual(tree(species).indices.length * 1.05);
+    expect(nearModel("tree", shape, "high").indices.length).toBeLessThanOrEqual(tree(species).indices.length * 1.05);
     expect(midTree(shape).indices.length).toBeLessThanOrEqual(midTree(species).indices.length * 1.25);
     // What the city bakes is this tree, not the species' old one (its shape is past the kind's `PROP_SHAPES`).
-    expect(nearModel("tree", shape, "high").positions).toEqual(tree(shape).positions);
+    expect(same(nearModel("tree", shape, "high"), tree(shape, shaped(GROWN_LEAVES, species)))).toBe(true);
     // The phones keep their few hundred triangles.
-    expect(nearModel("tree", shape, "low").positions).toEqual(tree(species + TREE_SPECIES).positions);
+    expect(same(nearModel("tree", shape, "low"), tree(species + TREE_SPECIES))).toBe(true);
   });
 
   it.each(models)("species $species, tree $which: no branch hangs in the air", ({ species, which }) => {

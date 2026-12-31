@@ -1,6 +1,6 @@
 import { STANDING_LAMPS, type StreetPropKind, TREE_SPECIES, barrierVariant, siteCraneVariant, siteFenceVariant, siteScaffoldVariant, grateVariant, graffitiVariant, plateVariant, stickerVariant } from "@seki/core";
 import type { RenderQuality } from "../../npr/quality";
-import { FULL_LEAVES, PHONE_LEAVES, THICK_LEAVES } from "./tree-plan";
+import { GROWN_LEAVES, PHONE_LEAVES, THICK_LEAVES, shaped } from "./tree-plan";
 import { MeshSink } from "../mesh-sink";
 import { decalModel } from "./decal-models";
 import { busShelter, busStop, cafeGarden, farMonument, fountainJets, kiosk, marketStall, monument, ticketMachine, vendingMachine } from "./prop-civic";
@@ -145,7 +145,7 @@ const grown = new Map<string, MeshSink>();
 const grownModel = (kind: "tree" | "shrubs", shape: number): MeshSink => {
   const key = `${kind}:${shape}`;
   let m = grown.get(key);
-  if (!m) grown.set(key, (m = kind === "tree" ? tree(shape, { ...FULL_LEAVES, lit: true }) : grownShrub(shape - 1)));
+  if (!m) grown.set(key, (m = kind === "tree" ? tree(shape, shaped(GROWN_LEAVES, treeSpeciesOf(shape))) : grownShrub(shape - 1)));
   return m;
 };
 
@@ -154,7 +154,7 @@ const ownTrees = new Map<string, MeshSink>();
 const ownTree = (shape: number, quality: RenderQuality): MeshSink => {
   const key = `${shape}:${quality === "low"}`;
   let m = ownTrees.get(key);
-  if (!m) ownTrees.set(key, (m = tree(shape, quality === "low" ? PHONE_LEAVES : THICK_LEAVES)));
+  if (!m) ownTrees.set(key, (m = tree(shape, shaped(quality === "low" ? PHONE_LEAVES : THICK_LEAVES, treeSpeciesOf(shape)))));
   return m;
 };
 

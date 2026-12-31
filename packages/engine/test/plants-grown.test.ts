@@ -28,6 +28,30 @@ describe("the generator's shrubs", () => {
     expect(triangles(now)).toBeLessThan(2500);
   });
 
+  it.each([1, 2, 3])("shrub %i: its middle hides what is behind it, on brown stems", (shape) => {
+    const s = nearModel("shrubs", shape, "high");
+    const [x, y] = [span(s, 0), span(s, 1)].map((r) => (r[0] + r[1]) / 2) as [number, number];
+    const at = (i: number, k: number): number => s.positions[s.indices[i]! * 3 + k]!;
+    // Seen from the side: is (px, py) inside the triangle that starts at index t?
+    const covers = (t: number, px: number, py: number): boolean => {
+      const side = [0, 1, 2].map((e) => {
+        const [a, b] = [t + e, t + ((e + 1) % 3)];
+        return Math.sign((at(b, 0) - at(a, 0)) * (py - at(a, 1)) - (at(b, 1) - at(a, 1)) * (px - at(a, 0)));
+      });
+      return side[0] === side[1] && side[1] === side[2];
+    };
+    const open: string[] = [];
+    for (let i = -3; i <= 3; i++)
+      for (let j = -2; j <= 2; j++) {
+        const [px, py] = [x + i * 0.1, y + j * 0.08];
+        let hit = false;
+        for (let t = 0; t < s.indices.length && !hit; t += 3) hit = covers(t, px, py);
+        if (!hit) open.push(`${i},${j}`);
+      }
+    expect(open).toEqual([]);
+    expect(Array.from({ length: s.vertexCount }, (_, i) => s.colors[i * 4]! > s.colors[i * 4 + 1]!)).toContain(true);
+  });
+
   it("stand in the full look, each of them somewhere; the blobs without it and on the phones", () => {
     const shapes = Array.from({ length: 60 }, (_, i) => piece("shrubs", 0, true, i * 7.3, i * 3.1).shape);
     expect(new Set(shapes)).toEqual(new Set(Array.from({ length: GROWN_SHRUBS }, (_, i) => i + 1)));
