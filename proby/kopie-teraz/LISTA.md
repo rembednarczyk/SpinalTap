@@ -1,4 +1,4 @@
-- feat/pelny-ruch-obsady: 8666374c6980204ba002b0d79275aabff1bb0b1f, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
-- fix/radiowoz-domkniecie: 401038d541835c7ee5d3ea6f1ee4af4f9ebf062d, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-domkniecie:fix/radiowoz-domkniecie
-- fix/schody-zbocza: 05066740c006d488b56c451e6e7335f201155804, worktree schody3, odtworzenie: git fetch <plik> fix/schody-zbocza:fix/schody-zbocza
+- feat/pelny-ruch-obsady: 3bd333d9efcc4a522cb792cdc4b4435b7d2b3d81, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
+- fix/radiowoz-domkniecie: 559927a806b2b6d229feecf02f367faa266be18a, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-domkniecie:fix/radiowoz-domkniecie
+- fix/schody-zbocza: 1c194ec41f236d4b70f772a168e78d0bbf516073, worktree schody3, odtworzenie: git fetch <plik> fix/schody-zbocza:fix/schody-zbocza
 - feat/adr0132-e8s-seki: 0d4ab4ca8aa81916987d95c5c63b6c03c907fed3, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
