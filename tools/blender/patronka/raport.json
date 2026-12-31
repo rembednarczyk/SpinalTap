@@ -1,0 +1,20 @@
+{
+ "zrodla": {
+  "bl.py": "d45656ce794d2bdfc050c942fa2826e23279d9254a3e3bf90a474e14cdddd547",
+  "buduj.py": "8efadf11c331702c1c21b9beed899091b0c7dcfe893a0f6b306791c9f0c6debe",
+  "cialo.npz": "e2e39c8e566bdb2d9aa551009206568873f62bff7b339eb34c97508cdcaf2f00",
+  "glowa_b.py": "255727681f6770998b586515675fc003241f27b6a2c4d69e23b5f11fc68e8499",
+  "linie.py": "b93d3e16abdd84fde68c53c212404c6f0133b1f08502370a6383618ac29046d9",
+  "maluj.py": "6e55e35faadbc535b6379a3667e6848c9e9c60b1ccb0b0364d6b826881257899",
+  "mural.py": "ed5b069ca546cf03fb26c6c6e68e422c969f2e5d9216127232187f7a49fc8a4d",
+  "postac.py": "e73f98c1311e2c353d7eca9c5230a3e05563de2128447b7c28b196846d9926e1",
+  "poza1.py": "1ade94bbd524895246acd9f1083275b8f3ac0c310d74d7b513509f8b6bb026da",
+  "wydaj.py": "b92a8c3be3a41753f1b14a4712b02714dfc88ec9976dfd88bd07411a5f37256a",
+  "zrob.sh": "3921c10b430f1fbbd72618541f78ddc04b9eb9b60bc700ebf4676167a1b0fe44"
+ },
+ "pliki": {
+  "app/public/textures/mural-bronka.png": "26e81aa230aa0b7c6910f0af053bc5e7bb439b163cf62f7e9c4d0625e145ed08",
+  "app/public/textures/mural-bronka-low.png": "3a0e12a29f388bb5d9d89cbfa4d7279f2a01ec1cef05690c91261ff6ed4ce878",
+  "engine/src/renderer/mapcity/facade2077/mural-lines.generated.ts": "882e69e6ccaf540d1f88a45246dad3d8c499ed9960762808fb254a01a873a8be"
+ }
+}

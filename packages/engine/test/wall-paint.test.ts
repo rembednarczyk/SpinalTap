@@ -5,7 +5,8 @@ import { DUSK } from "../src/npr/dusk-look";
 import { PAINT_MARK } from "../src/npr/paint-look";
 import { PAINTED_INK } from "../src/npr/painted-ink";
 import { coatPattern } from "../src/npr/wall-coat";
-import { PAINTED, PAINT_SAMPLER, WALL_PAINT, WALL_PAINT_GLSL, paintPattern, paintTexture, patternHash } from "../src/npr/wall-paint";
+import { WALL_FILES, wallTexture } from "../src/npr/wall-files";
+import { PAINTED, PAINT_SAMPLER, WALL_PAINT, WALL_PAINT_GLSL, paintBytes, paintPattern, patternHash } from "../src/npr/wall-paint";
 import type { BabylonRenderer, RendererOptions } from "../src/renderer/babylon-renderer";
 import { roofMeta, trimMeta, wallMeta } from "../src/renderer/mapcity/facade-frame";
 import type { Stage } from "../src/renderer/stage";
@@ -77,16 +78,14 @@ describe("the patterns", () => {
     const sampled = (m: ShaderMaterial) => (m as unknown as { _textures: Record<string, BaseTexture> })._textures[PAINT_SAMPLER];
     expect([materials.get("facade"), materials.get("mapGround"), materials.get("streetProp")].map((m) => [m.options.defines.includes(PAINTED), sampled(m) !== undefined])).toEqual([[true, true], [true, true], [false, false]]);
     expect(sampled(materials.get("mapGround"))).toBe(sampled(materials.get("facade")));
-    const t = paintTexture(stage.scene);
+    const t = wallTexture(stage.scene, null, WALL_FILES.paint);
     expect([t.getSize().width, t.wrapU, t.wrapV]).toEqual([256, 1, 1]);
     t.dispose();
     for (const look of [undefined, { ...TODAY_LOOK, ink: true, dusk: true }]) expect(made(look).materials.get("facade").options.defines).not.toContain(PAINTED);
   });
 
-  it("go to the graphics card a channel each, the strokes of the worn walls' coat in the alpha (P3a-3)", () => {
-    const { stage } = nullRenderer() as unknown as { stage: Stage };
-    const t = paintTexture(stage.scene);
-    const bytes = (t.getInternalTexture() as unknown as { _bufferView: Uint8Array })._bufferView;
+  it("go to their file a channel each, the strokes of the worn walls' coat in the alpha (P3a-3)", () => {
+    const bytes = paintBytes(256);
     const { noise: n, strokes: s, body: b } = paintPattern(256);
     const coat = coatPattern(256, patternHash);
     expect(bytes).toHaveLength(4 * 256 * 256);
@@ -98,7 +97,6 @@ describe("the patterns", () => {
     });
     // A drawing, neither all stroke nor none.
     expect([Math.min(...coat) < 0.05, Math.max(...coat) > 0.9]).toEqual([true, true]);
-    t.dispose();
   });
 });
 
