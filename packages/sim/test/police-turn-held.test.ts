@@ -6,7 +6,7 @@ import { walkLength } from "../src/systems/ai/steering";
 import { stepStage } from "../src/systems/police-stages";
 import { embody } from "../src/systems/police-unit-body";
 import { lanePath } from "../src/world/police-lanes";
-import { crewWalk } from "../src/world/police-crew";
+import { crewWalk, crewWays } from "../src/world/police-crew";
 import { heldAtTurn, turnsBack } from "../src/world/police-turn";
 import type { PoliceUnit } from "../src/world/police-unit";
 import { lanePose } from "../src/world/traffic";
@@ -114,15 +114,28 @@ describe("a unit held up where its way turns back (G-2290)", () => {
     const [u, body, ctx] = [unitOf(sim)!, carOf(sim)!, ctxOf(sim)];
     const guard = crewOf(sim)[0]!;
     const door = doorSpot(body.car);
-    const level = (up: number, on: PoliceUnit["stage"]): number => {
+    const level = (up: number, on: PoliceUnit["stage"], car: typeof body | null = body): number => {
       [u.acts, u.stage, u.call] = [[], on, { ...u.call, at: { ...u.call.at, y: ground(door.x, door.z).y + up } }];
       Object.assign(guard, { position: ground(door.x, door.z), ai: { ...guard.ai!, home: { x: 0, y: 0, z: 0 } } });
-      crewWalk(ctx, u, body, { ...body.position, yaw: body.yaw });
+      crewWalk(ctx, u, car, { ...body.position, yaw: body.yaw });
       return guard.ai!.home.y - ground(door.x, door.z).y;
     };
     for (const up of [-0.95, 0.95]) expect(level(up, "remount")).toBeCloseTo(up, 5);
     for (const up of [-1.05, 1.05, 6]) expect(Math.abs(level(up, "remount"))).toBeLessThan(0.3);
     expect(level(6, "engage")).toBeCloseTo(6, 5);
+    // Back to a car off the board there is no level of its own to go by.
+    expect(level(6, "remount", null)).toBeCloseTo(6, 5);
+  });
+
+  it("each of the crew is asked for the way he goes: from beside his own door to his own post", () => {
+    const sim = called(1);
+    expect(until(sim, () => stage(sim) === "arrive")).toBe(true);
+    const [u, body] = [unitOf(sim)!, carOf(sim)!];
+    const ways = crewWays(ctxOf(sim), u, body);
+    const doors = [false, true].map((right) => doorSpot(body.car, right));
+    expect(ways.map(([out]) => doors.map((d) => Math.hypot(out.x - d.x, out.z - d.z) < 1))).toEqual([[true, false], [false, true]]);
+    expect(until(sim, () => crewOf(sim).length === 2)).toBe(true);
+    crewOf(sim).forEach((g, i) => expect(Math.hypot(g.ai!.home.x - ways[i]![1].x, g.ai!.home.z - ways[i]![1].z)).toBeLessThan(0.1));
   });
 
   it("turning it does not stand", () => {
