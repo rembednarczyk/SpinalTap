@@ -1,0 +1,48 @@
+// node staly.mjs <dist> <katalog> <co,...>: kadry gry ze stałym zegarem strony, żeby migotanie szyldów i drony stały w tej samej chwili w każdym biegu.
+import { createRequire } from "node:module"; import { execSync } from "node:child_process"; import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { createServer } from "node:http"; import { existsSync, statSync } from "node:fs"; import { extname, join } from "node:path";
+const T = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml" };
+const DT = "getDeltaTime(){return this._deltaTime}"; let wpiete = 0;
+const serwer = (dist) => new Promise((ok) => { const s = createServer((q, r) => { const p = decodeURIComponent(new URL(q.url, "http://x").pathname), f = join(dist, p === "/" ? "index.html" : p); if (!existsSync(f) || !statSync(f).isFile()) { r.writeHead(404); return r.end(); } let d = readFileSync(f); if (p.endsWith(".js") && d.includes(DT)) { d = Buffer.from(d.toString().replace(DT, "getDeltaTime(){return globalThis.__dt??this._deltaTime}")); wpiete++; } r.writeHead(200, { "content-type": T[extname(f)] ?? "application/octet-stream" }); r.end(d); }); s.listen(0, "127.0.0.1", () => ok({ url: `http://127.0.0.1:${s.address().port}/`, stop: () => s.close() })); });
+const { chromium } = createRequire(execSync("npm root -g").toString().trim() + "/x.js")("playwright");
+const [dist, out, co] = process.argv.slice(2), K = JSON.parse(readFileSync(new URL("./kadry.json", import.meta.url), "utf8"));
+const GRY = {
+  nadb: ["weather=clear&look=full,elewacje&models=off", [[22, "nadbudowy"]]],
+  post: ["weather=clear&look=full,elewacje,postacie", [[22, "seki"], [22, "ulica"], [13, "seki"], [13, "ulica"]]],
+};
+mkdirSync(out, { recursive: true });
+const s = await serwer(dist);
+const zapisz = (png, n) => writeFileSync(`${out}/${n}.png`, Buffer.from(png.slice(png.indexOf(",") + 1), "base64"));
+for (const g of co.split(",")) {
+  const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required", "--disable-gpu-watchdog"] });
+  try {
+    const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+    p.on("pageerror", (e) => console.log("[błąd strony]", e.message));
+    await p.addInitScript(() => {
+      globalThis.__dt = 0;
+      let r = 1; Math.random = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    });
+    const t0 = Date.now(), [par, lista] = GRY[g];
+    await p.goto(`${s.url}?seed=3&${par}`);
+    await p.evaluate(async () => { for (const n of ["New Game", "Start"]) for (;;) { const x = [...document.querySelectorAll('[data-testid="title-screen"] button')].find((e) => e.textContent?.trim() === n && !e.disabled); if (x) { x.click(); break; } await new Promise((r) => setTimeout(r, 50)); } });
+    await p.waitForFunction(() => window.__seki?.state().screen === "playing", null, { timeout: 400000, polling: 200 });
+    await p.evaluate(() => { const s = window.__seki; s.setPaused(true); s.simClock(true); s.step(1, { toggleCamera: true }); });
+    console.log(g, "rozruch", ((Date.now() - t0) / 1000).toFixed(0), "s");
+    for (const [h, n] of lista) {
+      const png = await p.evaluate(async ({ h, k }) => {
+        const s = window.__seki, kl = () => new Promise((r) => requestAnimationFrame(() => r()));
+        s.teleport(k.seki.x, k.seki.z, k.seki.yaw); s.jump({ clock: { seconds: h * 3600 } }); s.step(1);
+        s.view(k.oko, k.cel);
+        const spokoj = async () => { const od = s.frames(); while (!(s.frames() > od + 1 && s.citySettled() && s.modelsLoading() === 0)) await kl(); };
+        await spokoj();
+        // Zawsze tyle samo klatek z czasem: fazy migotania i przejścia kolorów kończą w tym samym miejscu.
+        let nast = s.frames(); globalThis.__dt = 100;
+        while (s.frames() < nast + 1) await kl();
+        globalThis.__dt = 0; await spokoj();
+        return s.capture();
+      }, { h, k: K[n] });
+      zapisz(png, `${n}-${h}`); console.log(n, h, ((Date.now() - t0) / 1000).toFixed(0), "s");
+    }
+  } finally { await b.close(); }
+}
+s.stop(); console.log("KONIEC, czas wpięty:", wpiete);
