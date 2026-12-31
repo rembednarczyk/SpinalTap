@@ -32,8 +32,8 @@ const car = (x: number, z: number, o: Partial<Obstacle> = {}): Obstacle => one(x
 const stand = (sim: Simulation, at: Vec3): Entity =>
   sim.world.add({ id: nobody++, position: { ...at }, prevPosition: { ...at }, yaw: 0, prevYaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, body: { radius: 0.3, height: 1.7 }, health: { current: 100, max: 100 }, faction: "civilians" } as never);
 /** How far along its way it turns back, its car `s` m along it turned `yaw` off it; null where it does as ever. */
-const turned = (who: readonly Obstacle[], { s = 39, yaw = 0, clear = (_x: number, _z: number, _r: number): boolean => true, parked = [] as Obstacle[] } = {}): number | null => {
-  const to = turnShort(carOn(PATH, s, 0, 0, yaw), PATH, s, who, () => parked, clear);
+const turned = (who: readonly Obstacle[], { s = 39, yaw = 0, clear = (_x: number, _z: number, _r: number): boolean => true, parked = [] as Obstacle[], backed = 0 } = {}): number | null => {
+  const to = turnShort(carOn(PATH, s, 0, 0, yaw), PATH, s, who, () => parked, clear, backed);
   return to === PATH ? null : foldNear(to, 30, 20);
 };
 
@@ -58,6 +58,19 @@ describe("somebody come up to where a unit turns back, its car there already (G-
     expect(turned([one(0, 40), car(-1.5, 42)])).toBe(36.5);
     // One driving there is where it is now, up to its tail or off it.
     expect([car(0, 31.8, { vz: 1 }), car(0, 32.1, { vz: -1 })].map((o) => turned([one(0, 40), o]))).toEqual([36.5, null]);
+  });
+
+  /** A post on its lane, its near side `at` m up it: in the way of what is as small as its car's end, not read by the turn there. */
+  const post = (at: number) => (x: number, z: number, r: number): boolean => r > 2 || Math.hypot(x - 4000, z - 4000 - at) >= r;
+
+  it("not into what the map has behind it, and no farther than 6 m in all on its drive (G-2272)", () => {
+    expect([34.05, 34.15].map((at) => turned([one(0, 40)], { clear: post(at) }))).toEqual([36.5, null]);
+    // 2.5 m back to that place, 3.5 m backed up already.
+    expect([3.45, 3.55].map((backed) => turned([one(0, 40)], { backed }))).toEqual([36.5, null]);
+    // Backed up all of it, it turns back sooner on its way there as ever.
+    expect(turned([one(0, 40)], { s: 30, backed: 9 })).toBe(36.5);
+    const back = turnShort(carOn(PATH, 39, 0), PATH, 39, [one(0, 40)], () => [], () => true);
+    expect([36.05, 36.15].map((at) => backUp(carOn(PATH, 39, 0), back, 36.5, [], post(at))!.handbrake)).toEqual([false, true]);
   });
 
   it("back to that place at 1.5 m/s, its nose out to the side it is off its lane to, and it stands for one behind it", () => {
@@ -93,14 +106,15 @@ describe("somebody come up to where a unit turns back, its car there already (G-
   });
 
   /** A step of a unit on its call, `along` its way `path`, its car `s` m up the lane and `side` m right of it, with who and what `put` stands there. */
-  const onCall = (path: LanePath, s: number, put: (sim: Simulation) => void, along = s, side = 0): PoliceUnit => {
+  const onCall = (path: LanePath, s: number, put: (sim: Simulation) => void, along = s, side = 0, { v = 0, ...as }: Partial<PoliceUnit> & { v?: number } = {}): PoliceUnit => {
     const sim = Simulation.fromSnapshot(tenOClock(), undefined, "off", "off");
     teleportPlayer(sim, ground(4060, 4000, 0.05), 0);
     put(sim);
     const ctx = ctxOf(sim);
     const u = sent(0, { at: { x: 0, y: 0, z: 0 }, kind: "secure", seconds: 60 }, "respond", along, path);
+    Object.assign(u, as);
     const body = embody(ctx, u, 0);
-    const { pos, q, vel } = carOn(PATH, s, 0, side);
+    const { pos, q, vel } = carOn(PATH, s, v, side);
     Object.assign(body.car, { pos: { ...pos, y: ground(pos.x, pos.z, 0).y }, q, vel });
     stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
     return u;
@@ -129,6 +143,18 @@ describe("somebody come up to where a unit turns back, its car there already (G-
     expect(stands(() => {})).toBe(false);
     expect([person(35.9), waits(34.05), parks(34.05)].map(stands)).toEqual([true, true, true]);
     expect([person(35), waits(33.6), parks(33.6)].map(stands)).toEqual([false, false, false]);
+  });
+
+  it("it counts how far it backs up on its drive, and turns back no farther behind it than is left of it (G-2272)", () => {
+    const back = turnShort(carOn(PATH, 39, 0), PATH, 39, [one(0, 40)], () => [], () => true);
+    const left = (v: number, as: Partial<PoliceUnit>): number => onCall(back, 39, () => {}, 36.5, 0, { v, ...as }).left;
+    expect(left(-1.2, { left: 2 })).toBeCloseTo(2 + 1.2 / 60, 6);
+    expect(left(1.2, { left: 2 })).toBe(2);
+    // Marked to go once she looks away it stays so.
+    expect(left(-1.2, { left: -1, stage: "return" })).toBe(-1);
+    const her = (sim: Simulation): void => void stand(sim, ground(4000, 4040, 0.05));
+    expect([3.45, 3.55].map((metres) => onCall(PATH, 39, her, 39, 0, { left: metres }).path !== PATH)).toEqual([true, false]);
+    expect(onCall(PATH, 39, her, 39, 0, { left: -1, stage: "return" }).path).not.toBe(PATH);
   });
 
   it("the place it turns back at now behind it, it is there along its new way at once, and backs up", () => {

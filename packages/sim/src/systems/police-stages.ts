@@ -137,7 +137,7 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   const round = obstacles(ctx, u.id);
   // Where its way turns back at a point somebody stands at it turns back sooner (G-2202).
   if (!tessenHunts(ctx.state.domain.heat)) {
-    const way = turnShort(car, u.path, u.along, round, () => parkedAhead(ctx, car));
+    const way = turnShort(car, u.path, u.along, round, () => parkedAhead(ctx, car), undefined, Math.max(0, u.left));
     // The place it turns back at now may be behind it: it is there by its new way (G-2235).
     if (way !== u.path) [u.path, u.along] = [way, progressOn(way, car.pos.x, car.pos.z, u.along, undefined, undefined, attitude(car.q).yaw)];
   }
@@ -168,6 +168,8 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   const beside = besideSpeed(car, u.path, u.along, aside, call ? [...near, ...parked] : parked);
   const back = hunt ? null : backUp(car, u.path, u.along, [...round, ...parked]);
   const input = pursue(car, u.path, u.along, Math.min(most, by.most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)), call || beside < Infinity);
+  // Driving, `left` runs no time: it is how far it has backed up on this drive (m, G-2272), or a mark below 0 (`TILL_UNSEEN`).
+  if (back && u.left >= 0) u.left += Math.max(0, -forwardSpeed(car)) * dt;
   u.input = back ?? (hunt ? input : sweepClear(car, u.path, u.along, input, round));
   if (place < u.path.length && place - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
   const v = forwardSpeed(car);
