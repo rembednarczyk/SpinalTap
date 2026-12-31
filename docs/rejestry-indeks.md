@@ -96,7 +96,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (984: ID · ważność · status · pakiet · tytuł)
+## Glitche (987: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1081,6 +1081,9 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2318 · S4 · zgłoszone · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
 - G-2319 · S4 · zgłoszone · packages/sim · Radiowóz ociera się na łuku trasy 126 bez ruchu ulicznego
 - G-2320 · S4 · zgłoszone · tools · Naklejka „MOKRO ALE MIŁO” ma niepotrzebny podtekst
+- G-2321 · S4 · zgłoszone · packages/sim · Radiowóz pcha Seki mocniej przy końcu trasy 30
+- G-2322 · S4 · zgłoszone · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
+- G-2323 · S4 · zgłoszone · packages/sim · Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

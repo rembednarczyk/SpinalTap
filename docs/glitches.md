@@ -6314,6 +6314,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Ocena wzorcowej ulicy 31.12 (S/fragment/zdj1): na dzien-prog i dzien-ulica jedna osoba niesie otwarty parasol przy weather=clear, a w nocnych kadrach w deszczu parasoli nie widać. Do ustalenia, czy parasol od słońca jest zamierzony i czy ludzie reagują na deszcz.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim, packages/engine (renderer)
+- 31.12, ustalone w kodzie: parasol zależy tylko od tego, czy ktoś jest pod dachem, pogoda nie ma wpływu. Widać go na prostej figurze zastępczej, zanim wczyta się model; modele parasola nie pokazują, więc w deszczu parasoli nie ma. Złożony parasol przy suchej jezdni to poprawka, parasole u modeli w deszczu to nowa poza ręki i wymagają zgody użytkownika.
 
 ### G-2288 Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez końca
 - Ważność: S3 · Zasięg: koniec Słowikowskiego, auto ruchu przy (881,35; 631,87), radiowóz przy (887,67; 629,20)
@@ -6494,6 +6495,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola #2246: zmienić na „MOKRO ALE CIEPŁO” przy najbliższym przeliczeniu atlasu (razem z G-2288, które i tak przelicza kafle).
 - Status: zgłoszone
 - Pakiet właściciela: tools
+
+### G-2321 Radiowóz pcha Seki mocniej przy końcu trasy 30
+- Ważność: S4 · Zasięg: obrót przy (293; 121), Seki 1,5-2,5 m od punktu
+- Opis: Kontrola 2 #2244: łączna liczba pchnięć bez zmian (35), ale tu wóz przesuwa ją o 2,2-3,3 m zamiast 0,8-1,3. Gdzie indziej pchnięcia zniknęły.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2322 Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kroku
+- Ważność: S4 · Zasięg: world/police-crew.ts, trasa 118
+- Opis: Pomiar autora #2244 (koszt3.txt): jednorazowo w nowym miejscu, kolejne poniżej 1 ms. Możliwe widoczne przycięcie. Kierunek: rozłożyć szukanie na kroki.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2323 Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
+- Ważność: S4 · Zasięg: wezwania stay 4 29 1777 40, stay 5 30 311 40, stay 5 30 1777 220
+- Opis: 3 z 19 pełnych przebiegów załogi w #2244. Drugi dochodzi, wóz odjeżdża. Podobne do G-2318.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
