@@ -26,8 +26,8 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 203 | lekkie | 0145 2b | etap 2 zrobiony 31.12 (#2232); zostaje usunięcie `?ruch=dawny` po pomiarze kosztu na telefonie | S | pomiar na telefonie | engine |
 | 204 | ciężkie | 0145 3 | czy reguła dłoni nad ziemią (#2190, #2196) jest jeszcze potrzebna; pięć wyjątków Moriego (G-2254) | bez wyceny | nic (0145 2 w main) | engine/ui/tools |
 | 205 | ciężkie | 0145 4 | odłożone poprawki ruchów: G-2054, G-2055, G-2174, G-2179 | bez wyceny | nic (0145 2 w main) | engine/ui/tools |
-| 206 | ciężkie | 0132 E8s | nowa Seki według wzoru z 29.12, w toku (runda 8) | L | do gry po zgodzie użytkownika na arkusz | engine/ui/tools |
-| 253 | ciężkie | 0143 F1 | wzorcowa ulica, porcja 1: okna, witryny i drzwi, obraz przyjęty 31.12, domknięcie | M | nic | engine/ui/tools |
+| 206 | ciężkie | 0132 E8s | nowa Seki według wzoru z 29.12, w toku (runda 10, wąska) | L | do gry po zgodzie użytkownika na arkusz | engine/ui/tools |
+| 253 | zrobione | 0143 F1 | wzorcowa ulica, porcja 1: okna, witryny, drzwi i trzy drzewa (#2236, 31.12) | M | nic | engine/ui/tools |
 | 254 | ciężkie | 0143 F2 | wzorcowa ulica, porcja 2: mokry bruk i mgła, kropki na odbiciach | M | F1 | engine/ui/tools |
 | 255 | zrobione 31.12 (#2234) | 0143 F3 | wzorcowa ulica, porcja 3: pionowe szyldy, NEON KOI, drobne przedmioty | M | nic | engine/ui/tools |
 | 256 | ciężkie | 0143 F4 | wzorcowa ulica, porcja 4: tusz, fioletowe ściany i czerń | M | F1, F2 | engine/ui/tools |
@@ -46,7 +46,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 218 | ciężkie | 0143 P3h | widok z góry: dachy Starego Miasta i bliskie wieżowce | L | P3c | engine/ui/tools |
 | 219 | ciężkie | 0143 P3-grunt | lżejsza siatka gruntu bez zmiany obrazu; nie blokuje innych etapów miasta | M | nic | engine/ui/tools |
 | 220 | ciężkie | 0143 P3a-4 | sterczyny, arkady i prześwit koronki kliniki, „później” (użytkownik 30.12) | do wyceny | nic | engine/ui/tools |
-| 221 | ciężkie | 0142 C0 | miejsce w `toon-shader.ts`, obraz bez zmian | S | nic, można od razu | engine/ui/tools |
+| 221 | zrobione | 0142 C0 | miejsce w `toon-shader.ts`, obraz bez zmian | S | #2237, 31.12 | engine/ui/tools |
 | 222 | ciężkie | 0142 C1 | nowe cieniowanie postaci za `?shading=sheet` | M | C0 | engine/ui/tools |
 | 223 | ciężkie | 0142 C2 | strojenie: tłum, barwione ubrania, rekwizyty, neony na postaciach | M | C1 | engine/ui/tools |
 | 224 | ciężkie | 0142 C3 | film, pomiary i niezależna ocena | S | C2 | engine/ui/tools |
@@ -188,6 +188,12 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 200 | luźne | 0132 E8a | Kaito z tego samego kodu, biblioteka części, miary odróżnialności | M | nic (E7 w main) | engine/ui/tools |
 | 201 | luźne | 0132 E8b | po jednej: Ume, Ren, Oyaji, Kurosawa, Genzō, Nao | S albo M na postać | E8a; od szóstego pliku E13 | engine/ui/tools |
 | 202 | luźne | 0132 E9 | poziom zamożności w kartach postaci, stali bywalcy z poziomem z ręki | M | E8a, K15 | engine/ui/tools |
+| 258 | luźne | 0132 E14a | bielizna jako warstwa podstawowa i ciało Seki bez dziur; `docs/plany/warstwy-ubran.md` | M | E8s w grze | engine/ui/tools |
+| 263 | luźne | 0132 E14i | kabury i paski na broń na ubranych modelach (dziś broń wisi w powietrzu) | M | E8s w grze | engine/ui/tools |
+| 259 | luźne | 0132 E14b | brakujące części stroju „Ostatni kurs” | L | E14a | engine/ui/tools |
+| 260 | luźne | 0132 E14c | strefy, zakrywanie i scalanie warstw w grze | L | E14b | engine/ui/tools |
+| 261 | luźne | 0132 E14d + E14e | siedem miejsc w ekwipunku, zapis 71, ekran | M każdy | E14c | engine/ui/tools |
+| 262 | luźne | 0132 E14h, E14f, E14g | komentarze przechodniów (S); ubrania katalogu w warstwach; szafa w kapsule | M na partię | E10, E14e, kapsuła | engine/ui/tools |
 | 229 | luźne | 0132 K0 | szkielet katalogu modyfikacji | M | nic | engine/ui/tools |
 | 230 | luźne | 0132 K1 | trzy pierwsze pozycje katalogu; mierzy, ile trwa partia | M | K0 | engine/ui/tools |
 | 231 | luźne | 0132 K1b–K11b | 17 partii katalogu, kolejność i zależności w tabeli ADR-u | M każda | K0, K1 | engine/ui/tools |
