@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2285 Objazd stojącej Seki przez dostawę nie zna mebli ulicy
+- Ważność: S4 · Zasięg: ulice piesze, 7 z 597 sprawdzonych ustawień
+- Opis: Kontrola #2226: gdy Seki stoi na linii auta, objazd liczony na bieżąco może trafić w bryłę (przed zmianą 3 z 612). W próbie w symulacji, 98 ustawień co 25 m, trafień 0, ale auto minęło ją tylko 10 razy. Obok: vanWay w traffic-net.ts bierze pierwszy odcinek ulicy, podłączenie bez testu (mutacja przeżyła, dziś bez skutku).
+- Status: naprawione (31.12, 2239 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2283 Auto dostawcze i pieszy blokują się nawzajem na ulicach pieszych
+- Ważność: S3 · Zasięg: Krakowskie Przedmieście, Grodzka (581; -17) i (607; 12), Przechodnia (331; -154), ławka przy (125; -55), pora dostaw 6-11
+- Opis: Kontrola #2226, tak samo na main: auto i idący przechodzień stoją naprzeciw siebie ponad 40 s (przechodzień 1,4 m z boku auta), a mieszkaniec na stałym miejscu zatrzymuje auto na dobre. W 18 przejazdach (Krakowskie, Jezuicka, Archidiakońska, ziarna 1-6) takich korków jest 6, przed #2226 było 18. Kierunek: przechodzień ustępuje autu po kilku sekundach, a stałe miejsca ludzi omijają linię dostaw.
+- Status: naprawione (31.12, 2239 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
 ### G-1388 Osłona: zniknięcie cover przy amount 1 skacze 0,5 m
 - Ważność: S3 · Zasięg: osłona (ADR-0129 e2), dziś nieaktywne
 - Opis: cover-clips.ts, stepCover: gałąź if (!c) kasuje stan, gdy wyjście się nie zaczęło; głowa 0,50 m, tułów 42° w jednej klatce. ADR: wyjście dogrywa się po zniknięciu pola, kod robi to tylko przy malejącym amount. Weryfikator ADR-0129 e1, 17.12.
