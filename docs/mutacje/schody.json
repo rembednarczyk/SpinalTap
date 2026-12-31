@@ -72,8 +72,8 @@
     {
       "nazwa": "schody zamkowe niepodłączone",
       "plik": "packages/sim/src/content/lublin/terrain.ts",
-      "tekst": "(id) => fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS),",
-      "zamiana": "(id) => fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS.slice(0, 0)),",
+      "tekst": "(id) => fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS, CASTLE_CELL),",
+      "zamiana": "(id) => fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS.slice(0, 0), CASTLE_CELL),",
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/castle-stairs.test.ts",

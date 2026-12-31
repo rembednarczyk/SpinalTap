@@ -1,1 +1,1 @@
-Na schodach zamkowych podesty są poziome od ostatniego stopnia, a na długich schodach, głównie na Starym Mieście i Podzamczu, między stopniami są podesty i postać nie zapada się już w stopnie (G-849, G-2276).
+Na schodach zamkowych podesty są poziome od ostatniego stopnia, a na długich schodach, głównie na Starym Mieście i Podzamczu, między stopniami są podesty i postać zapada się w stopnie dużo płycej niż dotąd (G-849, G-2276).
