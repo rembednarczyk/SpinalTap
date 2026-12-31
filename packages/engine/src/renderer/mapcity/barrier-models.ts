@@ -1,7 +1,6 @@
 import { BARRIER_THICKNESS, type BarrierLayout, barrierLayout } from "@seki/core";
 import { MeshSink, type Rgba } from "../mesh-sink";
 import type { RenderQuality } from "../../npr/quality";
-import { coarseHedge, grownHedge } from "./plants-grown";
 import { type WorldProp, bake } from "./prop-batch";
 import { paint } from "./prop-kit";
 import { quadUv } from "./sink-ops";
@@ -123,12 +122,12 @@ const opening = (sink: MeshSink, b: BarrierLayout): void => {
  * block of walls would be a mesh more in blocks whose far mesh holds no tree or lamp (the
  * reference scene's budget, ADR-0046), for a strip of a few pixels at 170 m and more.
  */
-export const barrierModel = (variant: number, quality: RenderQuality, grown = false, coarse = false): MeshSink => {
+export const barrierModel = (variant: number, quality: RenderQuality): MeshSink => {
   const b = barrierLayout(variant);
   const sink = new MeshSink();
   if (b.kind === "fence") {
     fence(sink, b, quality);
-  } else if (b.kind === "hedge") (!grown || quality === "low" ? hedge : coarse ? coarseHedge : grownHedge)(sink, b);
+  } else if (b.kind === "hedge") hedge(sink, b);
   else if (b.kind === "gate" || b.kind === "lift-gate") {
     opening(sink, b);
   } else wall(sink, b);
@@ -160,5 +159,5 @@ export const barrierBlock = (x: number, z: number, size: number, furnished: (key
   return best ?? own;
 };
 
-/** Bakes a barrier piece at its place into a block's detailed sink; its hedges in leaves in the full look (shape 1, `toWorld`). */
-export const bakeBarrier = (sink: MeshSink, p: WorldProp, quality: RenderQuality): void => bake(sink, barrierModel(p.variant ?? 0, quality, p.shape === 1), { ...p, scale: 1 });
+/** Bakes a barrier piece at its place into a block's detailed sink. */
+export const bakeBarrier = (sink: MeshSink, p: WorldProp, quality: RenderQuality): void => bake(sink, barrierModel(p.variant ?? 0, quality), { ...p, scale: 1 });

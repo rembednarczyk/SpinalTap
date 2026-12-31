@@ -124,7 +124,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > she on Alchemia's r
 {
   "cars": "10 at most, 328 came, 328 went",
   "events": "VehicleHorned 1",
-  "hashes": "d7948a7ad49b c86cbbc03116",
+  "hashes": "7afb1b39717c eb0591b072ba",
   "seen": "stood 100, held 44, stopped by a shot 0, fleeing 0, guests 367, aside 0.00 left 0.00 right",
   "steps": 420,
 }

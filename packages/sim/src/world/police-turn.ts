@@ -33,6 +33,11 @@ const APART = 3.6;
 const BACK_UP = { most: 8, speed: 1.5, from: 0.5, facing: 0.5 } as const;
 /** Turning on the spot it leaves those standing there this much (m), or with less between them now none, reading its turn by steps of this (rad). */
 const SWEEP = { room: 0.1, step: 0.1 } as const;
+/**
+ * Stood there this long (s), as before going round somebody the map leaves no place round (`LAST_RESORT`), it has no way on (G-2290): with its call this
+ * near (m), as far as its crew walks in the minute a call takes, they get out there. Turning faster than this (rad/s) it is on its way round yet.
+ */
+const HELD = { after: 10, near: 70, turning: 0.1 } as const;
 /** It looks for a place by steps of this (m), and reads the way across by as much. */
 const STEP = 0.5;
 
@@ -42,6 +47,11 @@ const STEP = 0.5;
  * lane back `past` it (m).
  */
 const ROUND = { cos: -0.5, within: 4, before: 4, past: 5 } as const;
+/**
+ * Where its car does not swing clear at the very top it turns up to this much short of it or past it (m), as near to it as it does, read by these steps: at
+ * (293, 121) a post stood 0.3 m too near, it drove the arc round at its slowest, ran 3.5 m wide of it and into the wall across the street (G-2291).
+ */
+const BESIDE_TOP = { most: 1, step: 0.25 } as const;
 
 /** The top of the next such arc of its lane, all of it within `ahead` of `along` it (m); null with none. */
 const topNear = (path: LanePath, along: number, ahead: number): number | null => {
@@ -97,8 +107,14 @@ const pointed = (path: LanePath, along: number, ahead: number, swing: number, cl
   // A point it turns back at reads as such an arc too, the one made here among them.
   const top = foldNear(path, along, ahead + ROUND.within) === null ? topNear(path, along, ahead) : null;
   if (top === null || top - ROUND.before < along || top + ROUND.past > path.length) return path;
-  const [p, m, q] = [poseOn(path, top - ROUND.before), poseOn(path, top), poseOn(path, top + ROUND.past)];
-  if (!clear(m.x, m.z, swing + SWING_CLEAR)) return path;
+  const [p, q] = [poseOn(path, top - ROUND.before), poseOn(path, top + ROUND.past)];
+  let [m, off] = [poseOn(path, top), 0];
+  while (!clear(m.x, m.z, swing + SWING_CLEAR)) {
+    // As far past it, then farther short of it.
+    off = off < 0 ? -off : -off - BESIDE_TOP.step;
+    if (Math.abs(off) > BESIDE_TOP.most) return path;
+    m = poseOn(path, top + off);
+  }
   const to = across(path, top - ROUND.before, [[p.x, p.z], [m.x, m.z], [q.x, q.z]], top + ROUND.past);
   // A wider arc's top turns it by less than a point it turns back at: it would read as an arc again and be cut short again, step after step.
   return foldNear(to, top - ROUND.before, ROUND.before + STEP) === null ? path : to;
@@ -218,3 +234,10 @@ export const sweepClear = (car: CarState, path: LanePath, along: number, input: 
   const side = Math.sign(input.steer);
   return clears(side, side > 0 ? left : 2 * Math.PI - left) ? input : { ...input, steer: 0 };
 };
+
+/**
+ * Has a unit on a call stood `stuck` s where it turns back, with no way on and its call `at` near (G-2290)? Come round by somebody standing there it had one
+ * of the traffic before it, come up behind it as it turned: that one waited for it, it for that one, for as long as she stood there.
+ */
+export const heldAtTurn = (car: CarState, path: LanePath, along: number, stuck: number, at: { x: number; z: number }): boolean =>
+  stuck > HELD.after && Math.abs(car.ang.y) < HELD.turning && foldNear(path, along, STEP) !== null && Math.hypot(at.x - car.pos.x, at.z - car.pos.z) <= HELD.near;

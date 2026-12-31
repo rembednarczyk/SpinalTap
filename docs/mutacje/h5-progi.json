@@ -212,25 +212,25 @@
   },
   {
    "nazwa": "yield BODY x0.5",
-   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "plik": "packages/sim/src/systems/traffic-bodies.ts",
    "tekst": "export const BODY = 0.38;",
    "zamiana": "export const BODY = 0.19;"
   },
   {
    "nazwa": "yield BODY x3",
-   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "plik": "packages/sim/src/systems/traffic-bodies.ts",
    "tekst": "export const BODY = 0.38;",
    "zamiana": "export const BODY = 1.14;"
   },
   {
    "nazwa": "yield SIDE_MARGIN x0.5",
-   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "plik": "packages/sim/src/systems/traffic-bodies.ts",
    "tekst": "export const SIDE_MARGIN = 0.35;",
    "zamiana": "export const SIDE_MARGIN = 0.175;"
   },
   {
    "nazwa": "yield SIDE_MARGIN x3",
-   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "plik": "packages/sim/src/systems/traffic-bodies.ts",
    "tekst": "export const SIDE_MARGIN = 0.35;",
    "zamiana": "export const SIDE_MARGIN = 1.05;"
   },

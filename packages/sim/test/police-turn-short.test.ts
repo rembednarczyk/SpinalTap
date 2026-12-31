@@ -248,6 +248,19 @@ describe("a lane that turns round in an arc tighter than a unit's car turns (G-2
     expect([2.65, 2.67].map((room) => top(round(1.55), 54, wall(room)) !== null)).toEqual([false, true]);
   });
 
+  it("where it swings clear only beside the top, it turns as near to that as it does, a metre off it at most (G-2291)", () => {
+    // Driving to its right over the top, its way in to the left of it and its way out to the right: a post off to one side or the other.
+    const from = (x: number) => (px: number, _z: number, r: number): boolean => r < 2 || px > 4000 + x;
+    const till = (x: number) => (px: number, _z: number, r: number): boolean => r < 2 || px < 4000 + x;
+    const at = (clear: (x: number, z: number, r: number) => boolean): number | null => top(round(1.55), 54, clear)?.x ?? null;
+    const x = at(all)!;
+    // By 0.25 m along the arc, which runs across there: the first such place, on either side.
+    expect([0.01, 0.2, 0.3, 0.7, 0.93].map((d) => at(from(x + d))! - x)).toEqual([0.25, 0.25, 0.49, 0.73, 0.94].map((d) => expect.closeTo(d, 2)));
+    expect([0.01, 0.2, 0.3, 0.7, 0.91].map((d) => x - at(till(x - d))!)).toEqual([0.25, 0.25, 0.49, 0.71, 0.92].map((d) => expect.closeTo(d, 2)));
+    // Farther than a metre along it drives the arc round, as ever.
+    expect([at(from(x + 0.96)), at(till(x - 0.94))]).toEqual([null, null]);
+  });
+
   it("round it its car runs no more than half a metre wide of the lanes, where driving it round it ran 1.5 m", () => {
     const wide = (turns: boolean): number => {
       let path = round(1.55);
