@@ -1,31 +1,21 @@
-diff --git a/packages/sim/src/content/lublin/step-bands.ts b/packages/sim/src/content/lublin/step-bands.ts
-index dafd95b9d..c90a58391 100644
---- a/packages/sim/src/content/lublin/step-bands.ts
-+++ b/packages/sim/src/content/lublin/step-bands.ts
-@@ -158,11 +158,12 @@ export const bandHeight = (x: number, z: number, h: number, bands: readonly Step
-     const d = Math.min(...s.rings.map((r) => offRing(r, x, z)));
-     if (d >= MEET) return [];
-     const l = laidOf(s);
--    return [{ l, d, t: alongOf(l, x, z) }];
-+    const t = alongOf(l, x, z);
-+    return [{ l, d, t, past: d > 0 ? Math.min(1, Math.max(0, -t, t - l.len) / d) : 0 }];
+diff --git a/packages/sim/src/content/lublin/step-landings.ts b/packages/sim/src/content/lublin/step-landings.ts
+index ac284ce3c..d760eb91c 100644
+--- a/packages/sim/src/content/lublin/step-landings.ts
++++ b/packages/sim/src/content/lublin/step-landings.ts
+@@ -49,6 +49,16 @@ export const bendGround = (runs: readonly StepRun[], corners: readonly number[])
+     const y = i === 0 ? from : i === runs.length - 1 || steep(to) < steep(from) ? to : from;
+     [at[i], at[i + 1]] = [y, y];
    });
-   let [under, on] = [Infinity, false];
-   let [most, sum, sumY] = [0, 0, 0];
--  for (const { l, d, t } of near) {
-+  for (const { l, d, t, past } of near) {
-     const { s, len } = l;
-     // Past a bend its ground is the bend's, and what the next flight makes of it.
-     const ends = bands.flatMap((q) => (q === s ? [] : [bendOf(s, q)?.[0]]));
-@@ -173,8 +174,9 @@ export const bandHeight = (x: number, z: number, h: number, bands: readonly Step
-     if (d <= FLAT || (t >= 0 && t <= len && !near.some((q) => q.d <= FLAT && q.l !== l && bendOf(s, q.l.s)))) under = Math.min(under, y + FALL * Math.max(0, d - FLAT));
-     if (d <= FLAT || d >= END) continue;
-     // Past an end the bank is `END` long, off a side `SIDE`, round a corner from the one to the other.
--    const past = Math.min(1, Math.max(0, -t, t - len) / d);
--    const reach = SIDE + (END - SIDE) * past * past;
-+    // By the inner side of a bend, off both its flights, as long as past an end: whoever cuts the corner walks up it.
-+    const inner = Math.max(0, ...near.map((q) => (q.l !== l && bendOf(s, q.l.s) ? Math.min(1, (MEET - q.d) / (MEET - END)) * (1 - q.past) * (1 - past) : 0)));
-+    const reach = SIDE + (END - SIDE) * Math.max(past * past, inner);
-     const w = Math.max(0, (reach - d) / (reach - FLAT));
-     most = Math.max(most, w);
-     sum += w;
++  // What a run's landings leave it to climb in, over what it needs at `STEEPEST` (m): below 0 they are cut short.
++  const spare = (i: number) => lengthOf(runs[i]!) - levels[i]![0] - levels[i]![1] - Math.abs(at[i + 1]! - at[i]!) / STEEPEST;
++  for (let i = 0; i + 1 < runs.length; i++) {
++    // The one's bend moved to its other end's height by what the other has to spare: both have whole landings by it, and none climbs over the corner of the other's.
++    const [one, other] = [spare(i), spare(i + 1)];
++    const by = Math.min(Math.max(-one, -other), Math.max(one, other)) * STEEPEST;
++    if (by <= 0 || lengthOf(runs[i]!) <= levels[i]![0] + levels[i]![1] || lengthOf(runs[i + 1]!) <= levels[i + 1]![0] + levels[i + 1]![1]) continue;
++    at[i + 1]! += by * Math.sign((one < 0 ? at[i]! : at[i + 2]!) - at[i + 1]!);
++    if (process.env.BENDS) console.log("BEND", runs[i]!.b.x, runs[i]!.b.z, by.toFixed(3), one.toFixed(2), other.toFixed(2), (bends[i]!).toFixed(2));
++  }
+   return runs.map((r, i) => {
+     const [p, q] = levels[i]!;
+     const ends = [at[i]!, at[i + 1]!] as const;

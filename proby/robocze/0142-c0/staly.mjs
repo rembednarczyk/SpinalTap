@@ -33,12 +33,13 @@ for (const g of co.split(",")) {
         const s = window.__seki, kl = () => new Promise((r) => requestAnimationFrame(() => r()));
         s.teleport(k.seki.x, k.seki.z, k.seki.yaw); s.jump({ clock: { seconds: h * 3600 } }); s.step(1);
         s.view(k.oko, k.cel);
-        const spokoj = async () => { const od = s.frames(); while (!(s.frames() > od + 1 && s.citySettled() && s.modelsLoading() === 0)) await kl(); };
-        await spokoj();
-        // Zawsze tyle samo klatek z czasem: fazy migotania i przejścia kolorów kończą w tym samym miejscu.
-        let nast = s.frames(); globalThis.__dt = 100;
-        while (s.frames() < nast + 1) await kl();
-        globalThis.__dt = 0; await spokoj();
+        const klatki = async (n) => { const od = s.frames(); while (s.frames() < od + n) await kl(); };
+        // Bez czasu, aż wszystko się wczyta; potem zawsze tyle samo klatek z czasem, więc fazy migotania są te same; koniec bez czasu.
+        await klatki(8); while (s.modelsLoading() !== 0) await kl(); await klatki(4);
+        globalThis.__dt = 100; await klatki(12); globalThis.__dt = 0;
+        let i = 0; while (!(s.citySettled() && s.modelsLoading() === 0) && i++ < 40) await klatki(1);
+        await klatki(2);
+        if (!s.citySettled()) throw new Error("miasto nie stanęło");
         return s.capture();
       }, { h, k: K[n] });
       zapisz(png, `${n}-${h}`); console.log(n, h, ((Date.now() - t0) / 1000).toFixed(0), "s");
