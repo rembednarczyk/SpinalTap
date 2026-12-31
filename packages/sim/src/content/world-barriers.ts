@@ -11,7 +11,7 @@ import { BREAKLINES, nearBreakline } from "./lublin/breaklines";
 
 /** The walls the terrain steps under (`breaklines.ts`, T-351). */
 const BREAKLINE_IDS: ReadonlySet<string> = new Set(BREAKLINES.map((l) => l.id));
-import { groundY, terraceY } from "./lublin/terrain";
+import { groundY } from "./lublin/terrain";
 import { lazyRecord } from "./lazy";
 import { TileMemo, ownChunk } from "./lublin/tile-memo";
 import { BARRIER_CUTS } from "./lublin/barrier-cuts.generated";
@@ -161,7 +161,7 @@ const piecesOf = (chunk: string, index: number, b: LublinBarrierData): StreetPro
   // A retaining wall on a terrace's breakline (T-351) stands along its flight and from its lower side.
   const edge = BREAKLINE_IDS.has(b.id);
   const samples = samplesOf(line);
-  const pieces = clearRuns(samples, clearOf(chunk, index, b, samples.length)).flatMap((run) => barrierPieces(b.kind, b.height, run, groundY, material, (x, z) => edge && nearBreakline(x, z), terraceY));
+  const pieces = clearRuns(samples, clearOf(chunk, index, b, samples.length)).flatMap((run) => barrierPieces(b.kind, b.height, run, groundY, material, (x, z) => edge && nearBreakline(x, z)));
   return FARA_RUIN_IDS.includes(b.id) ? pieces.map((p) => levelTop(p, FARA_FOUNDATION_TOP)) : pieces.map(asKerb(b.id));
 };
 

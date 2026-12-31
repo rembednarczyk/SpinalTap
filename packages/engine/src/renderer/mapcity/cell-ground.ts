@@ -1,4 +1,4 @@
-import { type EntityId, type GroundSurface, pointInRingEvenOdd } from "@seki/core";
+import type { EntityId, GroundSurface } from "@seki/core";
 import type { MeshSink } from "../mesh-sink";
 import { planCrossing } from "./crossing-plan";
 import { planDeckEdges, planDeckUnderside } from "./deck-plan";
@@ -7,8 +7,8 @@ import { type DrapeCells, SURFACE_LIFT, cellsMeeting, drapedTriangles, planBasin
 import type { GroundEntry, MapEntries } from "./map-entries";
 import { planMarking } from "./marking-plan";
 import { signedArea } from "./polygon";
-import { osmStepCount, stepRunOf } from "./steps-osm";
-import { BESIDE, type StepsAt, planSteps } from "./steps-plan";
+import { osmStepCount } from "./steps-osm";
+import { planSteps } from "./steps-plan";
 
 /** The surfaces laid as a plain drape (`planSurface`), the ones that may overlap in one plane. */
 const PLAIN: ReadonlySet<GroundSurface> = new Set(["road", "sidewalk", "square", "cobble", "footway", "grass", "rail"]);
@@ -52,14 +52,6 @@ const drawnAbove = (entries: MapEntries, id: EntityId, g: GroundEntry, within: D
   return out;
 };
 
-/** Where the bands of steps by a band lie, asked off its own sides: a wide flight is cut into strips, each an entry (G-2277). */
-const stepsBeside = (entries: MapEntries, g: GroundEntry): StepsAt => {
-  const { minX, maxX, minZ, maxZ } = g.bounds;
-  const reach = { minX: minX - BESIDE, maxX: maxX + BESIDE, minZ: minZ - BESIDE, maxZ: maxZ + BESIDE };
-  const others = [...entries.surfacesWithin(reach)].flatMap((o) => (entries.grounds.get(o)?.surface === "steps" ? [entries.grounds.get(o)!.ring] : []));
-  return (x, z) => others.some((ring) => pointInRingEvenOdd(x, z, ring));
-};
-
 /**
  * Lays one ground entry of the map city (ADR-0044) into a cell's ground and water; its surface only
  * in the drape's cells `within` takes where it is given (the glitch scan's overlaps, G-320).
@@ -77,7 +69,7 @@ export const planGround = (ground: MeshSink, water: MeshSink, entries: MapEntrie
   if (g.marking) planMarking(ground, g.marking, g.ring, h);
   else if (g.surface === "water") planWater(water, g.ring, terrain, undefined, within);
   else if (g.surface === "basin") planBasin(water, ground, g.ring, h);
-  else if (g.surface === "steps") planSteps(ground, g.ring, h, entries.mapEdgeAt, osmStepCount(g.ring), stepRunOf(g.ring), stepsBeside(entries, g));
+  else if (g.surface === "steps") planSteps(ground, g.ring, h, entries.mapEdgeAt, osmStepCount(g.ring));
   else if (g.surface === "crossing") {
     // The asphalt under the stripes: the ground is a partition (ADR-0078 step 3), the road's piece has a hole there. On a deck the road runs on under it.
     if (!g.deck) planSurface(ground, "road", g.ring, h, null, [], within);
