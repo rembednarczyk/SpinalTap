@@ -128,6 +128,13 @@ describe("a strip's height over its run's ground (G-2277)", () => {
       const faces = Array.from({ length: sink.vertexCount }, (_, i) => i).flatMap((i) => (sink.uvs2[i * 2] === STEP_LOOK.code.cheek && Math.abs(sink.normals[i * 3]!) > 0.99 ? [`${sink.positions[i * 3]!.toFixed(0)} ${Math.sign(sink.normals[i * 3]!)}`] : []));
       expect([...new Set(faces)].sort(), `${low}`).toEqual(["0 -1", "6 1"]);
     }
+    // Along z too.
+    for (const on of [ground, (z: number) => 2.1 - ground(z)]) {
+      const sink = new MeshSink();
+      planSteps(sink, strip(0, 1.5).map(({ x, z }) => ({ x: z, z: x })), (x, z) => on(z) - (x > 1 ? 0.6 : 0), never, undefined, { a: run.a, b: { x: 0, z: 6 } });
+      const faces = Array.from({ length: sink.vertexCount }, (_, i) => i).flatMap((i) => (sink.uvs2[i * 2] === STEP_LOOK.code.cheek && Math.abs(sink.normals[i * 3 + 2]!) > 0.99 ? [`${sink.positions[i * 3 + 2]!.toFixed(0)} ${Math.sign(sink.normals[i * 3 + 2]!)}`] : []));
+      expect([...new Set(faces)].sort()).toEqual(["0 -1", "6 1"]);
+    }
     expect(foot(0)).toEqual([0, 0, 2.1, 2.1]);
     expect(foot(0.6)).toEqual([0, -0.64, 2.1, 1.46]);
     // A strip that ends short of its run's foot, where the ground is as high as its first tread or over it, too.
