@@ -18,7 +18,6 @@ import { toonSourceOf } from "./model-library";
 import type { ModelVariant } from "./model-variant";
 import { hideSkinOfBack, hideSkinOfLegs, hideSkinUnder } from "./skin-under";
 import { SkirtCloth } from "./skirt-cloth";
-import { wearSkirtLegs } from "./skirt-legs";
 import { hideSkinUnderTucked, tuckUnderTop } from "./cloth-under";
 import { DentRows, type Skin, clothSkeletons, foreThick, middleOf, readClothRoom, skinOf, topOf } from "./cloth-room";
 import type { DentArm, UpperFit } from "./upper-rig";
@@ -30,8 +29,8 @@ import type { DentArm, UpperFit } from "./upper-rig";
  * kept from going into the body, which that one turn should leave next to nothing of; the clothes give way to it.
  */
 
-/** The hand's least room to the body itself over the whole gait (m): bare thighs are not brushed; a man's with every bone of the clip, whose trousers stand off the thigh and give way no more than the legs leave room. */
-const [GAP, TROUSERS] = [0.008, 0.014];
+/** The hand's least room to the body itself over the whole gait (m): bare thighs are not brushed. */
+const GAP = 0.008;
 /** The arms are held in by no more than the first and out by no more than the second (radians). */
 const [LEAST, MOST, STEP] = [-0.12, 0.45, 0.01];
 /**
@@ -84,15 +83,13 @@ interface Lack {
 }
 
 /** Puts the arm's joints and turns (`shoulder`, `elbow`, `wrist`; `upper`, `fore`, `held`) where they are in the body's frame, from the middle of the shoulders at rest, in the file's metres. */
-const placeArm = ({ rig, room, spine, look, size, whole }: Pick<Now, "rig" | "room" | "spine" | "look" | "size" | "whole">, side: 0 | 1, chest: Quaternion, own: Quaternion, bent: Quaternion, wristTurn: Quaternion): void => {
+const placeArm = ({ rig, room, spine, size, whole }: Pick<Now, "rig" | "room" | "spine" | "size" | "whole">, side: 0 | 1, chest: Quaternion, own: Quaternion, bent: Quaternion, wristTurn: Quaternion): void => {
   chest.multiplyToRef(own, upper);
   upper.multiplyToRef(bent, fore);
   fore.multiplyToRef(wristTurn, held);
   if (whole) shoulder.copyFrom(shoulderJoint(rig, whole, side, chest));
   else spine.carry(side === 0 ? rig.reach!.shoulderL : rig.reach!.shoulderR, chest, shoulder);
   shoulder.subtractInPlace(middle).scaleInPlace(size);
-  // The joints of `whole` are read off the bent back of the look, which is put to the arms after (`look.down`, `look.ahead`): not twice.
-  if (whole) shoulder.addInPlaceFromFloats(0, look.down, -look.ahead);
   elbow.set(0, -room.arm.upper, 0).applyRotationQuaternionInPlace(upper).addInPlace(shoulder);
   const { fore: along } = room.arm;
   wrist.set(along.out * (side === 0 ? -1 : 1), -along.down, along.ahead).applyRotationQuaternionInPlace(fore).addInPlace(elbow);
@@ -132,7 +129,7 @@ const lackOf = (now: Now, side: 0 | 1, chest: Quaternion, own: Quaternion, bent:
 };
 
 /** The one turn out for a gait, `run` of the way from the walk to the run: the least that keeps both arms, thicker by `pad` (m), off the body at every phase of it. */
-const fitOf = (rig: CharacterRig, body: Body, run: number, pad: number, gap: number): number => {
+const fitOf = (rig: CharacterRig, body: Body, run: number, pad: number): number => {
   const mix = legWeights(0, run, 0, rig.masculine ?? false);
   const joints = [rig.legL, rig.kneeL, rig.legR, rig.kneeR];
   const was = joints.map((n) => rotationOf(n).clone());
@@ -150,13 +147,13 @@ const fitOf = (rig: CharacterRig, body: Body, run: number, pad: number, gap: num
     for (const side of [0, 1] as const) {
       const t = arms[side]!;
       const heldOut = (): Quaternion => Quaternion.RotationAxis(Vector3.Forward(), outBy(side, out)).multiply(t.upper);
-      while (out < MOST && lackOf(now, side, chest, heldOut(), t.lower, t.hand, gap, pad).turn > 0) out += STEP;
+      while (out < MOST && lackOf(now, side, chest, heldOut(), t.lower, t.hand, GAP, pad).turn > 0) out += STEP;
     }
   }
   joints.forEach((n, i) => (n.rotationQuaternion ? n.rotationQuaternion.copyFrom(was[i]!) : n.rotation.copyFrom(was[i]!.toEulerAngles())));
   return out;
 };
-const outOf = (rig: CharacterRig, body: Body, pad = 0, gap = GAP): UpperFit["out"] => aside(rig, () => ({ walk: fitOf(rig, body, 0, pad, gap), run: Math.max(fitOf(rig, body, JOG, pad, gap), fitOf(rig, body, 1, pad, gap)) }));
+const outOf = (rig: CharacterRig, body: Body, pad = 0): UpperFit["out"] => aside(rig, () => ({ walk: fitOf(rig, body, 0, pad), run: Math.max(fitOf(rig, body, JOG, pad), fitOf(rig, body, 1, pad)) }));
 
 /** Gives the rig a chest to bend the model's back by; before `HumanoidRetarget.create`. */
 export const giveChest = (rig: CharacterRig): void => {
@@ -222,11 +219,10 @@ export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skir
   const skeletons = clothSkeletons(meshes);
   const middle = skeletons[0] ? middleOf(skeletons[0]) : ([0, 0] as const);
   const over = { skin: bare.skin, middle, size, hips: (rig.hips ?? rig.legL.position.y) * size, toModel: (q: Vector3, out: Vector3) => retarget.toModel(q, out) };
-  wearSkirtLegs(rig, skirt ?? null);
   rig.upper = {
     ...body,
     cane: look.accessories.some((a) => a.id === "cane"),
-    out: outOf(rig, body, 0, rig.fullClears && retarget.masculine ? TROUSERS : GAP),
+    out: outOf(rig, body),
     cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, { ...over, top: topOf(meshes, shells) }) : null, fore: bare.fore, hand: PALM.thick },
   };
 };
@@ -307,7 +303,7 @@ export const pressCloth = (rig: CharacterRig, retarget: HumanoidRetarget, gives:
     for (const side of [0, 1] as const) {
       const joints = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
       const [turn, bent, end] = joints.map(rotationOf) as [Quaternion, Quaternion, Quaternion];
-      placeArm({ rig, room, spine, look, size, whole }, side, rig.chest!.rotationQuaternion!, turn, bent, end);
+      placeArm({ rig, room, spine, size, whole }, side, rig.chest!.rotationQuaternion!, turn, bent, end);
       p.set(side === 0 ? PALM.in : -PALM.in, -PALM.down * room.arm.hand - PALM.fingers, 0).applyRotationQuaternionInPlace(held).addInPlace(wrist);
       const wide = room.arm.shoulder * (side === 0 ? -1 : 1) * (look.build - 1);
       [elbow, wrist, p].forEach((at, i) => {

@@ -17,7 +17,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 - **Duże klasy:** H2, H11, H12 i H15 z 0031 nie mają wiersza, bo dzielimy je, gdy blokują zaplanowaną pracę (zgoda 23.12). H11 idzie przed modelami z generatora.
 - **Dług po H4 (#2038):** to samo zerowanie „nowej drogi” jednostki jest napisane trzy razy (`police-stages.ts`, `police-pursuit.ts`, `police-block.ts`), a siatka testów nie widzi ustawienia blokady z drugiej strony (`lineUp(..., false)`).
 - **Do sprawdzenia przed 0143 P2 (uwagi z P1, 23.12):** migotanie w ruchu, udział cieni i przerywana kreska na ramie drzwi Ramen.
-- **Glitche obok:** G-079 odblokowuje 0062 D1 (razem z G-633) i 0111 3e.
+- **Glitche obok:** G-079 odblokowuje 0062 D1 (razem z G-633) i 0111 3e; G-2282 (#2222) jest warunkiem 0143 P2.
 - **Poza kolejką:** głosy (0060 G) czekają na decyzję użytkownika, rozrost mapy (0114) na warunki wznowienia z ADR-u, a lżejsze tekstury (0076) na ocenę użytkownika na telefonie.
 
 ## Kolejność
@@ -27,21 +27,17 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 204 | ciężkie | 0145 3 | czy reguła dłoni nad ziemią (#2190, #2196) jest jeszcze potrzebna; pięć wyjątków Moriego (G-2254) | bez wyceny | 0145 2 | engine/ui/tools |
 | 205 | ciężkie | 0145 4 | odłożone poprawki ruchów: G-2054, G-2055, G-2174, G-2179 | bez wyceny | 0145 2 | engine/ui/tools |
 | 206 | ciężkie | 0132 E8s | nowa Seki według wzoru z 29.12, w toku (runda 6) | L | do gry po zgodzie użytkownika na arkusz | engine/ui/tools |
-| 253 | ciężkie | 0143 F1 | wzorcowa ulica, porcja 1: okna, witryny i drzwi, w toku | M | nic | engine/ui/tools |
-| 254 | ciężkie | 0143 F2 | wzorcowa ulica, porcja 2: mokry bruk i mgła, kropki na odbiciach | M | F1 | engine/ui/tools |
-| 255 | ciężkie | 0143 F3 | wzorcowa ulica, porcja 3: pionowe szyldy, NEON KOI, drobne przedmioty | M | nic | engine/ui/tools |
-| 256 | ciężkie | 0143 F4 | wzorcowa ulica, porcja 4: tusz, fioletowe ściany i czerń | M | F1, F2 | engine/ui/tools |
-| 257 | ciężkie | 0143 ocena 2 | druga ocena fragmentu, próg 8/10 w cechach 1–6 | S, bez kodu | F1–F4 | engine/ui/tools |
+| 207 | ciężkie | 0143 ocena | niezależna ocena fragmentu od kliniki do Neon Koi, próg 8/10 w każdej cesze | S, bez kodu | nic | engine/ui/tools |
 | 208 | ciężkie | 0079 E3g | pomiar z telefonem: części pełnej mocy (`?koszt=moc`), dodatkowy kadr, czas startu, wnętrze Neon Koi | S | użytkownik z telefonem | pomiar |
 | 209 | ciężkie | 0079 E3h | co ujmujemy z pełnej mocy, żeby klatka zeszła do 33 ms | M | E3g | engine/ui/tools |
-| 210 | ciężkie | 0143 P2 | włączenie nowego wyglądu dla gracza, nowe migawki NPR | M | ocena 2 (8/10), 0079 E3h (33 ms); decyzje użytkownika z listy niżej | engine/ui/tools |
-| 211 | ciężkie | 0143 P3c-brama | Brama Krakowska: bryła i oś (G-2084), dziedziniec, ganki, pająk, rysa i mur ze światła | L | ocena 2 | engine/ui/tools |
-| 212 | ciężkie | 0143 P3b | reszta wschodniego Krakowskiego i nadbudowy w reszcie miasta | M | ocena 2 | engine/ui/tools |
+| 210 | ciężkie | 0143 P2 | włączenie nowego wyglądu dla gracza, nowe migawki NPR | M | ocena 8/10, 0079 E3h (33 ms), G-2282 (#2222); decyzje użytkownika z listy niżej | engine/ui/tools |
+| 211 | ciężkie | 0143 P3c-brama | Brama Krakowska: bryła i oś (G-2084), dziedziniec, ganki, pająk, rysa i mur ze światła | L | ocena fragmentu | engine/ui/tools |
+| 212 | ciężkie | 0143 P3b | reszta wschodniego Krakowskiego i nadbudowy w reszcie miasta | M | ocena fragmentu | engine/ui/tools |
 | 213 | ciężkie | 0143 P3c | Stare Miasto i warstwa 2077 na zabytkach | M | P3b, P3c-brama | engine/ui/tools |
 | 214 | ciężkie | 0143 P3d | targ i Podzamcze | M | P3b | engine/ui/tools |
 | 215 | ciężkie | 0143 P3e | zachodnie Krakowskie, Plac Litewski, Niecała, Chopina | M | P3b | engine/ui/tools |
 | 216 | ciężkie | 0143 P3f | Czechówka, Podwale, doki | S | P3d | engine/ui/tools |
-| 217 | ciężkie | 0143 P3g | drzewa i mała architektura | M | ocena 2 | engine/ui/tools |
+| 217 | ciężkie | 0143 P3g | drzewa i mała architektura | M | ocena fragmentu | engine/ui/tools |
 | 218 | ciężkie | 0143 P3h | widok z góry: dachy Starego Miasta i bliskie wieżowce | L | P3c | engine/ui/tools |
 | 219 | ciężkie | 0143 P3-grunt | lżejsza siatka gruntu bez zmiany obrazu; nie blokuje innych etapów miasta | M | nic | engine/ui/tools |
 | 220 | ciężkie | 0143 P3a-4 | sterczyny, arkady i prześwit koronki kliniki, „później” (użytkownik 30.12) | do wyceny | nic | engine/ui/tools |

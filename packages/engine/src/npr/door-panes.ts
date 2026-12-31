@@ -22,7 +22,7 @@ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Nu
 const [D, A, R] = [DOOR_PANES, DOOR_PANES.arm, ROOM_LOOK];
 
 export const DOOR_PANES_GLSL = /* glsl */ `
-#ifdef PANES
+#if defined(PANES) || defined(${ROOMS})
 bool isDoorPane(float a) {
   return a > ${f(D.mark - D.slack)} && a < ${f(D.mark + D.slack)};
 }
@@ -83,7 +83,7 @@ ${shopLine("  float h = hash(vec2(c, seed * 53.0));", "night")}
 `;
 
 /** After the rooms: the door's glass in the place of what the wall has there. */
-export const DOOR_PANES_MAIN_GLSL = /* glsl */ `#ifdef PANES
+export const DOOR_PANES_MAIN_GLSL = /* glsl */ `#if defined(PANES) || defined(${ROOMS})
   if (isDoorPane(vColor.a)) glass = doorGlass(vUV.x, vUV.y, vUV2, vColor, vWorldPos, n, v, wallward, dist, night, facadeGlow);
 #endif
 `;

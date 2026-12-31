@@ -2,9 +2,9 @@ import { keepHands, poseDown } from "./clips/hands-over-ground";
 import { poseBodyFromClips } from "./clips/body-pose";
 import { type FootfallCount, footfallsOf } from "./footfalls";
 import { poseLegsFromClips } from "./clips/leg-pose";
-import { type AbstractMesh, type BaseTexture, type Scene, Vector3 } from "../babylon";
+import type { AbstractMesh, BaseTexture, Scene, Vector3 } from "../babylon";
 import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
-import { type CameraRig, lookScaleFor } from "../camera/camera-rig";
+import type { CameraRig } from "../camera/camera-rig";
 import { fadeFigure, fadeWithFigure } from "../npr/body-dither";
 import type { MoonShadow } from "../npr/moon-shadow";
 import { castAsFigure } from "../npr/shadow-square";
@@ -16,7 +16,6 @@ import { withinDrawDistance } from "./character-lod";
 import { CharacterModels, roomFor, scannedMeshes } from "./character-models";
 import { type CharacterRig, animateRig, plantFull, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag, keepOffBody } from "./characters";
 import { markEnforcer } from "./enforcer-mark";
-import { type Near, reachFull } from "./full-reach";
 import { easeLift, groundLift } from "./ground-lift";
 import type { LadderRungs } from "./ladder-hands";
 import { modelBytesOf } from "./model-bytes";
@@ -102,7 +101,7 @@ export interface CharacterViewsDeps {
   readonly ragdolls?: Omit<RagdollsDeps, "wall">;
   /** The followed figure goes in and out of this kind of cover on a loop (ADR-0129 stage 1, `cover-preview.ts`). */
   readonly coverPreview?: CoverPreview;
-  /** False: nobody shows every bone of the clips that have them (`CharacterRig.full`, G-2252), to compare with (`?ruch=dawny`). */
+  /** False: the heroine does not show every bone of the clips that have them (`CharacterRig.full`, G-2252), to compare with (`?ruch=dawny`). */
   readonly fullMotion?: boolean;
 }
 
@@ -191,7 +190,7 @@ export class CharacterViews implements FxActors {
       // The mouth, brows, lashes and eyes fade with the face but cast nothing past its skin (ADR-0079 E3b, stage 2).
       if (toonSourceOf(m)?.source.castsShadow !== false) deps.shadow.addCaster(m);
     };
-    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}), sheetReach: deps.sheetReach ?? 0, dentReach: deps.dentReach ?? 0, fullMotion: deps.fullMotion !== false });
+    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}), sheetReach: deps.sheetReach ?? 0, dentReach: deps.dentReach ?? 0 });
   }
 
   has(id: EntityId): boolean {
@@ -253,6 +252,7 @@ export class CharacterViews implements FxActors {
     if (view.kind === "enemy" && view.enforcer) markEnforcer(this.deps.scene, this.deps.materials, rig, name);
     const model = modelChoiceOf(view);
     const lift = (this.deps.lift ?? groundLift)(t.position.x, t.position.y, t.position.z);
+    if (view.kind === "heroine" && this.deps.fullMotion !== false) rig.full = true;
     this.views.set(id, { rig, transform: t, model, name, scan: scanClassOfView(view), lift });
     applyTransform(rig, t, lift);
     const shoulder = carriedShoulder(id, t, this.deps.cameraTarget(), this.views);
@@ -349,7 +349,6 @@ export class CharacterViews implements FxActors {
     if (holder) holder.rig.handsBusy = busy;
     this.deps.camera.handsBusy = busy;
     this.coverTime += clock;
-    reachFull(this.nearby(followed, eye), clock);
     for (const [id, v] of this.views) {
       // Far characters are switched off and skip their animation (ADR-0040).
       let t = v.transform;
@@ -434,15 +433,6 @@ export class CharacterViews implements FxActors {
     for (const v of this.views.values()) if (v.rig.root.isEnabled(false)) this.kit.loadouts.update(v.rig);
     for (const rig of this.deaths.rigs) this.kit.loadouts.update(rig);
     for (const rig of this.deaths.rigs) roomFor(this.models, rig, null, dt);
-  }
-
-  /** How far off each figure but the followed one is, as the view from the hip has it, and how fast it goes (`full-reach.ts`). */
-  private nearby(followed: EntityId | null, eye: Vector3): Near[] {
-    const camera = this.deps.scene.activeCamera;
-    const scale = camera ? lookScaleFor(camera.fov) : 1;
-    const out: Near[] = [];
-    for (const [id, v] of this.views) if (id !== followed) out.push({ rig: v.rig, off: Vector3.Distance(v.rig.root.position, eye) * scale, speed: v.transform.speed });
-    return out;
   }
 
   /** Hides the player's body in first person. */

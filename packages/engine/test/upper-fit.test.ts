@@ -64,12 +64,12 @@ describe("the clothes give way near the camera", () => {
 });
 
 describe("the arms of a figure", () => {
-  /** One turn for a body: a woman's and a child's files share one, an old one's is bent, a man's is wider and has 1.4 cm of room to his trousers; the collar bones and the pelvis of the grown ones go with the clip (G-2252). */
+  /** One turn for a body: a woman's and a child's files share one, an old one's is bent, a man's is wider; the heroine's collar bones and pelvis go with the clip (G-2252). */
   it.each([
     ["seki", 5.2, 2.9],
     ["hina", 2.9, 5.2],
-    ["ume", 6.3, -1.1],
-    ["kurosawa", 1.1, -2.3],
+    ["ume", 4, -2.9],
+    ["kurosawa", -1.7, -2.3],
   ] as const)("%s holds them out by %s degrees in a walk and %s in a run", async (who, walk, run) => {
     const d = await scene.dressed(who);
     const { out } = d.rig.upper!;
@@ -77,18 +77,7 @@ describe("the arms of a figure", () => {
     scene.leave(d);
   });
 
-  it("with `?ruch=dawny` as before every bone of the clips showed (G-2252)", async () => {
-    const plain = armScene(false);
-    for (const [who, walk, run] of [["ume", 4, -2.9], ["kurosawa", -1.7, -2.3]] as const) {
-      const d = await plain.dressed(who);
-      const { out } = d.rig.upper!;
-      expect([degrees(out.walk), degrees(out.run)], who).toEqual([walk, run]);
-      plain.leave(d);
-    }
-    plain.stage.scene.getEngine().dispose();
-  });
-
-  it.each([[0.3, -0.11], [3, 0.45]])("to the body's side when it is thin, and never by more than 0.45: a build of %s, %s", async (build, out) => {
+  it.each([[0.3, -0.07], [3, 0.45]])("to the body's side when it is thin, and never by more than 0.45: a build of %s, %s", async (build, out) => {
     const d = await scene.dressed("mei");
     const { model, retarget } = modelsOf().of(d.rig)!;
     const look = { figure: { stoop: 0, build }, accessories: [] } as unknown as ModelVariant;
@@ -110,8 +99,7 @@ describe("the arms of a figure", () => {
     scene.go(d, { speed: 1.4 }, 60);
     const { rig } = d;
     const own = rig.armR.rotationQuaternion?.clone() ?? Quaternion.FromEulerAngles(rig.armR.rotation.x, rig.armR.rotation.y, rig.armR.rotation.z);
-    // Her hand is further off the body with the clip's own collar bones and pelvis: by 0.3 it was hardly in it.
-    const INTO = 0.36;
+    const INTO = 0.3;
     /** The right arm turned into the body, or as it was. */
     const lay = (into: number): void => {
       const q = Quaternion.RotationAxis(Vector3.Forward(), -into).multiply(own);
