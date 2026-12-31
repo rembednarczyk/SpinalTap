@@ -1,0 +1,62 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/radiowoz/mut4.json",
+ "ref": "HEAD",
+ "sha": "c44a13043e2b46dde7cc226037ab82a332e2092f",
+ "baseline": {
+  "files": 1,
+  "tests": 16,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "police-turn.ts:118 działanie 2",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-by-her.test.ts > somebody come up to where a unit turns back, its car there already (G-2235) the same on a lane east as on one north: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts"
+   ],
+   "key": "d3af936a4f6a7339"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "niezgodne z mut2",
+  "mutacje": [
+   {
+    "nazwa": "police-turn.ts:118 działanie 2",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "  const end = to ?? { x: car.pos.x - tx * far, z: car.pos.z - tz * far, tx, tz };",
+    "zamiana": "  const end = to ?? { x: car.pos.x - tx / far, z: car.pos.z - tz * far, tx, tz };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-turn.ts:118 * → /",
+     "symbol": "blockedBehind"
+    }
+   }
+  ]
+ }
+}
