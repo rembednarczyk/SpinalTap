@@ -33,8 +33,13 @@ interface CoverState {
   amount: number;
   out: boolean;
   t: number;
-  /** The way out goes by the simulation's crouch, told as it started (the preview tells none). */
-  led: boolean;
+  /** The way in's time and the crouch told as it was turned back out of: the way out goes from there as that crouch comes up (0: none told, as of the preview). */
+  from: number;
+  led: number;
+  /** The crouch last told. */
+  crouch: number;
+  /** How much of a way out so led is left (1..0): as the crouch has it. */
+  left: number;
   low: boolean;
   sneak: number;
   clip: BodyClip;
@@ -47,6 +52,8 @@ const IN = 0.12;
 const SWAP = 0.25;
 /** Seconds before the end of the way out its clip eases off into standing. */
 const OUT = 0.3;
+/** Seconds it takes to come up all the way at the least: as the simulation's crouch (`COVER_CROUCH_TIME`), which half way in has less of the way to go in less time (G-1387). */
+const UP = 0.3;
 /** Below this speed (m/s) along a high cover the figure stands still in it. */
 const STILL = 0.05;
 
@@ -77,19 +84,22 @@ export const sneakClipFor = (lateral: number): BodyClip => (lateral > 0 ? BODY_C
 const wayOf = (s: CoverState): BodyClip => (s.out ? BODY_CLIPS.coverExit : BODY_CLIPS.coverEnter);
 
 /** The low cover clip's weight, linear 0..1: in over IN at the way in's start, held, off over OUT at the way out's end or as the crouch it is led by comes up. */
-const rampOf = (s: CoverState): number => (s.led ? 1 - s.t / wayOf(s).cycle : s.out ? clamp01((wayOf(s).cycle - s.t) / OUT) : clamp01(s.t / IN));
+const rampOf = (s: CoverState): number => (s.led > 0 ? 1 - s.t / wayOf(s).cycle : s.out ? clamp01((wayOf(s).cycle - s.t) / OUT) : clamp01(s.t / IN));
 
 /** Turns the way in or out by the amount's direction, and steps its clip (the way out by `crouch`) and the sneak's by `dt`. */
 const stepState = (rig: CharacterRig, s: CoverState, amount: number, lateral: number, crouch: number, dt: number): void => {
   const out = amount < s.amount - 1e-6 ? true : amount > s.amount + 1e-6 ? false : s.out;
   if (out !== s.out) {
     // Turned back part way: the other clip from its start, over the pose the first was left in (G-2062).
-    if (s.low && s.t < wayOf(s).cycle) easeOver(rig, SWAP);
-    [s.out, s.t, s.led] = [out, 0, out && s.low && crouch > 0];
+    const led = out && s.low && crouch > 0 ? Math.max(s.crouch, crouch) : 0;
+    // Out as the crouch comes up it goes on from the way in's frame it was in (G-1387).
+    if (s.low && (!out || s.t < (led > 0 ? IN : wayOf(s).cycle))) easeOver(rig, SWAP);
+    [s.out, s.from, s.t, s.led, s.left] = [out, s.t, 0, led, 1];
   }
-  s.amount = amount;
+  [s.amount, s.crouch] = [amount, crouch];
   const { cycle } = wayOf(s);
-  s.t = s.led ? cycle * (1 - clamp01(crouch)) : Math.min(cycle, s.t + dt);
+  if (s.led > 0) s.left = Math.max(clamp01(crouch / s.led), s.left - dt / UP);
+  s.t = s.led > 0 ? cycle * (1 - s.left) : Math.min(cycle, s.t + dt);
   if (Math.abs(lateral) > STILL) {
     const clip = sneakClipFor(lateral);
     if (clip !== s.clip) [s.clip, s.sneak] = [clip, 0];
@@ -114,13 +124,13 @@ export const stepCover = (rig: CharacterRig, crouch: number, dt: number, down = 
     stepState(rig, s, 0, 0, crouch, dt);
   } else {
     if (!s) {
-      s = { amount: 0, out: false, t: 0, led: false, low: c.low, sneak: 0, clip: BODY_CLIPS.coverSneakL };
+      s = { amount: 0, out: false, t: 0, from: 0, led: 0, crouch: 0, left: 1, low: c.low, sneak: 0, clip: BODY_CLIPS.coverSneakL };
       states.set(rig, s);
     }
     s.low = c.low;
     stepState(rig, s, c.amount, c.lateral, crouch, dt);
   }
-  if (s.led) return 0;
+  if (s.led > 0) return Math.max(0, crouch - rampOf(s) * s.led);
   return s.low ? crouch * (1 - rampOf(s)) : crouch;
 };
 
@@ -162,7 +172,7 @@ export const coverFrames = (rig: CharacterRig): readonly CoverFrame[] => {
   const w = smooth(rampOf(s));
   if (w < 1e-3) return [];
   if (!s.out) return [lowFrame(rig, true, s.t, w)];
-  if (s.led) return [lowFrame(rig, true, BODY_CLIPS.coverEnter.cycle, w)];
+  if (s.led > 0) return [lowFrame(rig, true, s.from, w)];
   // The hips are laid on by both (`layPose` adds them), so the two weights share the whole.
   const k = smooth(clamp01(s.t / SWAP));
   return [lowFrame(rig, true, BODY_CLIPS.coverEnter.cycle, w * (1 - k)), lowFrame(rig, false, s.t, w * k)];
