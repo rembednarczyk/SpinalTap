@@ -13,7 +13,7 @@ Status: Przyjęty (22.12, zgoda użytkownika na rekomendacje przeglądu ADR-ów;
 - „Golem XIV” Stanisława Lema (1981): wojskowy superkomputer, który zamiast służyć strategii wygłasza ludziom wykłady o nich samych, a potem milknie. Tekst książki jest chroniony, więc gra nie cytuje, tylko nawiązuje.
 
 ## Decyzja
-1. **Nazwa dla gracza**: system to „Golem v.XIV” (nagłówek listy w skanerze, opis decku), pojedynczy quickhack to „Golem” w odmianie (PL „Użyj Golema”, „Efekty Golema trwają…”, „+{ram} RAM za Golema”; EN „Use a Golem”, „+{ram} RAM per Golem”). Nazwy pojedynczych działań (Ping, Restart optyki…) bez zmian. Szczegóły w `docs/decyzje.md` „Nazwa systemu quickhacków: Golem v.XIV”.
+1. **Nazwa dla gracza**: system to „Golem v.XIV” (nagłówek listy w skanerze, opis decku), pojedynczy quickhack to „Golem” w odmianie (PL „Użyj Golema”, „Efekty Golema trwają…”, „+{ram} RAM za Golema”; EN „Use a Golem”, „+{ram} RAM per Golem”). Nazwy pojedynczych działań (Ping, Restart optyki…) bez zmian. Szczegóły w `docs/decyzje.md` „Nazwa systemu quickhacków: Golem v.XIV”. Wpis „słownik gry” z 22.12 („Quickhack” i „netrunner” bez zmian) dotyczy tylko poprawki waluty i felczera (G-2023); „netrunner” zostaje.
 2. **Nazwa w kodzie**: `quickhack` → `golem14`, `Quickhack` → `Golem14`, `QUICKHACK` → `GOLEM_14`; klucze i18n i wartości tekstowe `golem_14`; plik `core/src/hacking/quickhacks.ts` → `golem-14.ts`. Kontrakty zmieniają tylko nazwy, nie kształt.
 3. **Zapis**: wartości z „quickhack” w zapisie (co najmniej `StyleKind`) przez migrację z wyższym `SAVE_SCHEMA_VERSION` i testem starego zapisu. Migawka zawiera numer wersji, więc podbicie zmienia złoty hash; zgoda użytkownika jest (22.12).
 4. **Mori i Lem**: kwestia o panelu quickhacków w `wake_up` (pl i en) mówi o Golemie v.XIV i rzuca jedno nawiązanie do „Golema XIV” Lema (np. że poprzednie trzynaście wersji się nie przyjęło, że tamten Golem też miał służyć wojsku, że ten na razie tylko słucha). Bez cytatu, najwyżej dwa zdania, ton Moriego (sucho, z kpiną). Wariant wybiera użytkownik z listy w „Dane do budowy (22.12)”; pytanie zadaje orkiestrator przed etapem 1, także w trybie nocnym, na prośbę użytkownika.
@@ -35,9 +35,9 @@ Status: Przyjęty (22.12, zgoda użytkownika na rekomendacje przeglądu ADR-ów;
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
 | 1 | teksty pl i en oraz kwestia Moriego; klucze i kod bez zmian | S | nic (wybrana kwestia C) | `ui/src/i18n/{pl,en}/{domain,progression,world}.ts`, `m3-echo.ink` ×2, `mori-opening.test.ts`, `changelog.d/` |
-| 2 | nazwa w kodzie skryptem i migracja zapisu | L w liniach, mechaniczny | 1; krok 9 kolejki z przeglądu, gdy otwartych gałęzi jest mało | 105 plików, `quickhacks.ts` → `golem-14.ts`, `persistence/src/migrations.ts`, `save-snapshot.ts:149` |
+| 2 | nazwa w kodzie skryptem i migracja zapisu | L w liniach, mechaniczny | 1; krok 9 kolejki z przeglądu, gdy otwartych gałęzi jest mało | 105 plików, `quickhacks.ts` → `golem-14.ts`, `persistence/src/migrations.ts`, `save-snapshot.ts:151` |
 
-ADR-0137 (prognoza) nie czeka na ten ADR: używa nagłówka „Prognoza”.
+Razem z etapem 1 idzie ADR-0137 E2: nagłówek okna czekania „Prognoza” zmienia się na „Golem v.XIV”.
 
 ### Wartości
 | Klucz | Polski | Angielski |
@@ -51,7 +51,7 @@ ADR-0137 (prognoza) nie czeka na ten ADR: używa nagłówka „Prognoza”.
 | `breach.daemon.icepick.effect` | Golem w tej sieci kosztuje mniej RAM | Golems on this network cost less RAM |
 | `cyberware.kumo_cyberdeck.desc` | … szybsze wgrywanie Golema i odnowa RAM; … | … faster Golem uploads and RAM recovery; … |
 
-Odmiana według decyzji użytkownika z 20.12, zdania to propozycja. Wersja zapisu: następna wolna, dziś 69 → 70 (kod). Nazwy w kodzie: `golem14`, `Golem14`, `GOLEM_14`, klucze i wartości `golem_14` (decyzja 20.12).
+Odmiana według decyzji użytkownika z 20.12, zdania to propozycja. Wersja zapisu: następna wolna, dziś 70 → 71 (kod). Nazwy w kodzie: `golem14`, `Golem14`, `GOLEM_14`, klucze i wartości `golem_14` (decyzja 20.12).
 
 ### Kwestia Moriego: użytkownik wybrał C (22.12)
 Miejsce w grze: pierwsza scena, `= wake_up`, zamiast zdania „Przy okazji masz panel quickhacków”. Po wybranym wariancie zostaje dalszy ciąg: „Spojrzysz na kogoś z wszczepami albo na kamerę i zobaczysz, co da się z nimi zrobić. Nie dziękuj, Kaito płaci.”
@@ -63,7 +63,7 @@ Miejsce w grze: pierwsza scena, `= wake_up`, zamiast zdania „Przy okazji masz 
 
 ### Test przyjęcia
 - **Etap 1:** test w `packages/ui/test`: żadna wartość katalogów pl i en nie zawiera „quickhack” (bez względu na wielkość liter); dziś pada na 16 liniach. `mori-opening.test.ts`: w przebudzeniu jest „Golem”, nie ma „quickhack”, kolejność zdań jak dotąd, w pogawędce później nazwa nie pada. Nagłówek skanera mieści się w jednej linii przy 667 × 375 (zrzut).
-- **Etap 2:** `grep -rniE quickhack packages tools e2e` zwraca tylko krok migracji i jego test. Zapis v69 ze stylem `["smg", "quickhack", "melee"]` wczytuje się jako `["smg", "golem_14", "melee"]`, a doświadczenie i lista trafionych celów są te same; test pada bez kroku migracji. Migawka NPR i budżety bez zmian.
+- **Etap 2:** `grep -rniE quickhack packages tools e2e` zwraca tylko krok migracji i jego test. Zapis v70 ze stylem `["smg", "quickhack", "melee"]` wczytuje się jako `["smg", "golem_14", "melee"]`, a doświadczenie i lista trafionych celów są te same; test pada bez kroku migracji. Migawka NPR i budżety bez zmian.
 
 ### Przypadki brzegowe
 - Zapis zrobiony w trakcie wgrywania działania: `hackId` bez zmian, więc wgrywanie idzie dalej.
@@ -72,7 +72,7 @@ Miejsce w grze: pierwsza scena, `= wake_up`, zamiast zdania „Przy okazji masz 
 
 ### Zapis i złoty hash
 - Etap 1: bez zmian.
-- Etap 2: podbicie wersji i nowy hash w `determinism.test.ts` oraz `reinforcement-sidestep.test.ts`. Zgoda użytkownika z 22.12 obejmuje tę zmianę: wpis ręczny, opis w commicie, po PRZYJĘTE weryfikatora. Dowód, że zmienia go tylko wersja: z numerem 69 hash zostaje stary.
+- Etap 2: podbicie wersji i nowy hash w `determinism.test.ts` oraz `reinforcement-sidestep.test.ts`. Zgoda użytkownika z 22.12 obejmuje tę zmianę: wpis ręczny, opis w commicie, po PRZYJĘTE weryfikatora. Dowód, że zmienia go tylko wersja: z numerem 70 hash zostaje stary.
 - Na najbliższe podbicie wersji czekają też G-1500 (decyzja 18.12) i G-1366 pkt 2. Można je dołączyć do tej samej nowej wersji, żeby nie podbijać jej trzy razy.
 
 ### Czego nie wiadomo

@@ -83,7 +83,7 @@ Policzone 22.12 na tablicy main: prostokąt 12 × 8 m, 1,5 m od obrysu, 1 m od b
 - **Telefon:** ramię nieruchome, ściana rośnie tak samo, bez pyłu.
 
 ### Zapis i złoty hash
-Zapis bez zmian, bo wysokość wynika z zegara. Bryły 3a dochodzą do miasta. Złoty hash liczy mały świat poza miastem, więc nie powinien się zmienić; jeśli się zmieni, praca staje i pytanie wraca do użytkownika, bo zgody nie ma.
+Zapis bez zmian, bo wysokość wynika z zegara. Bryły 3a dochodzą do miasta. Złoty hash liczy mały świat poza miastem, więc nie powinien się zmienić; gdy zmieni go przyjęte zachowanie, wolno go podnieść bez pytania: ręcznie, po przyjęciu przez weryfikatora, z przyczyną w commicie (użytkownik, 23.12).
 
 ### Czego nie wiadomo
 - Czy prostokąt na w1283047037 nie zamyka przejścia między kontenerami: sprawdza test 3a.

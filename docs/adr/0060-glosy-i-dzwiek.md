@@ -64,6 +64,8 @@ Zmieniają źródło głosów z „otwartego TTS” na ElevenLabs. Reszta ADR-u 
 - Brak pliku nie jest błędem: zostaje sam napis, tak jak dziś.
 
 ### Wyzwalacze kwestii
+**Zakres dziś:** zaczepki tekstem powstają według planu z 22.12 (etapy Z1 i Z2 niżej, liczone w `core` i `app`, bez nowego zdarzenia). Rozstrzyganie w `sim`, zdarzenie `LineSpoken` i zasłyszane rozmowy należą do części odłożonej razem z głosami.
+
 Trzy rodzaje, wszystkie rozstrzygane w `sim` (deterministycznie, losowość przez `RandomPort`), a odtwarzane w `engine` przez `AudioPort`:
 1. **Tylko przy interakcji:** postacie nazwane (Kaito, Mori, Ume, Hana, Genzō, barman) i handlarze mówią, gdy gracz zacznie rozmowę albo wejdzie w ich scenę. Bez zaczepek, chyba że treść tak chce (np. powitanie przy wejściu do baru jako jedna linia).
 2. **Zaczepki i komentarze (jedna osoba, jedna linia):** przechodzień, handlarz na targu, strażnik czy ganger mówi krótko, gdy gracz przechodzi obok:
@@ -116,9 +118,9 @@ Trzy rodzaje, wszystkie rozstrzygane w `sim` (deterministycznie, losowość prze
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| D1 | kroki na bruku, metalu, w kałuży i we wnętrzu | M | nic; port zmienia Architekt | `core/src/ports/audio-port.ts`, `engine/src/audio/{samples,synth-voices}.ts`, `app/src/{audio-manifest,main}.ts*`, `app/public/audio`, `credits.ts` |
+| D1 | kroki na bruku, metalu, w kałuży i we wnętrzu | M | nic; port zmienia Architekt; do sprawdzenia przy budowie: deski jako piąte podłoże, bo krok po ganku Bramy Krakowskiej ma być słychać (24.12, G-2084) | `core/src/ports/audio-port.ts`, `engine/src/audio/{samples,synth-voices}.ts`, `app/src/{audio-manifest,main}.ts*`, `app/public/audio`, `credits.ts` |
 | D2 | źródła dźwięku na ulicy: targ, deptak, neony, stragany, na wzór `w3-sound-map.ts` | M | nic; wspólnie z paczką 2 długu kart (backlog, reszta ADR-0102) | `engine/src/audio`, nowa mapa źródeł w `app` |
-| Z1 | silnik zaczepek: reguły, wybór, limity, napis; 24 kwestie ogólne | M | H1 (`docs/plany/plan-h1-reset-22-12.md`) | nowe `core/src/world/street-remark.ts`, `narrative/src/street-remarks.ts`, `app/src/controllers`, `ink/{pl,en}` |
+| Z1 | silnik zaczepek: reguły, wybór, limity, napis; 24 kwestie ogólne | M | nic: `SESSION_PARTS` z H1 jest w main (#2021) | nowe `core/src/world/street-remark.ts`, `narrative/src/street-remarks.ts`, `app/src/controllers`, `ink/{pl,en}` |
 | Z2 | przydomek od ulicy z czynów gracza i 36 kwestii | M | Z1 | nowe `core/src/progression/street-name.ts`, `ink/{pl,en}` |
 | G | głosy: tag `#voice` jako `DialogueLine.voice`, `playLine` na start kwestii, `stopLine` na pominięcie, długość nagrania w porcie | L | decyzja użytkownika o powrocie głosów | `core/src/ports`, `narrative`, `tools/voice`, `app/public/voice` |
 
@@ -158,7 +160,7 @@ Zasłyszane rozmowy par NPC z sekcji „Wyzwalacze kwestii” nie mają etapu. W
 - Kroki w aucie, w metrze i w skoku nie grają, jak dziś.
 
 ### Zapis i złoty hash
-Bez zmian w obu: podłoże i zaczepki liczą się w `app` i `core` z danych, które już są, a przydomek jest funkcją zapisanej historii walk. `SAVE_SCHEMA_VERSION` zostaje 69. Doba ostatniej zmiany przydomka jest potrzebna do limitu „raz na dobę”; jeśli nie da się jej wyliczyć z historii walk, Z2 zapisuje ją jako flagę.
+Bez zmian w obu: podłoże i zaczepki liczą się w `app` i `core` z danych, które już są, a przydomek jest funkcją zapisanej historii walk. Wersja zapisu bez zmian (na main jest 70). Doba ostatniej zmiany przydomka jest potrzebna do limitu „raz na dobę”; jeśli nie da się jej wyliczyć z historii walk, Z2 zapisuje ją jako flagę.
 
 ### Czego nie wiadomo
 - Czy napis ma wisieć nad mówiącym, czy w pasku napisów. Propozycja: pasek z nazwą osoby, bo działa na telefonie; użytkownik ocenia na zrzucie w Z1.
