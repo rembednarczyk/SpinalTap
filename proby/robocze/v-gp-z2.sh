@@ -1,0 +1,3 @@
+/home/user/bin/seki-heavy timeout 900 node /tmp/claude-0/s/999399459739/scratchpad/pm/zdj.mjs /tmp/claude-0/s/999399459739/scratchpad/v-gp-dist /tmp/claude-0/s/999399459739/scratchpad/v-gp-z/bez "weather=clear&crowd=off&traffic=off" 13 alchemia-pn,lokietka-dal,napis,remur,sciana0,nana /tmp/claude-0/s/999399459739/scratchpad/v-gp-k2.json
+/home/user/bin/seki-heavy timeout 900 node /tmp/claude-0/s/999399459739/scratchpad/pm/zdj.mjs /tmp/claude-0/s/999399459739/scratchpad/v-gp-dist /tmp/claude-0/s/999399459739/scratchpad/v-gp-z/full "weather=clear&crowd=off&traffic=off&look=full,elewacje" 22 alchemia-pn,lokietka-dal,napis,remur,sciana0,nana /tmp/claude-0/s/999399459739/scratchpad/v-gp-k2.json
+echo KONIEC
