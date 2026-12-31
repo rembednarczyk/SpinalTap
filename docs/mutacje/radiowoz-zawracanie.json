@@ -270,8 +270,8 @@
   {
    "nazwa": "G-2290: poziom drzwi także w drodze na miejsce",
    "plik": "packages/sim/src/world/police-crew.ts",
-   "tekst": "car && u.stage === \"remount\" ? Math.abs",
-   "zamiana": "car ? Math.abs",
+   "tekst": "u.stage === \"remount\" ? Math.abs",
+   "zamiana": "true ? Math.abs",
    "testy": [
     "packages/sim/test/police-turn-held.test.ts"
    ]

@@ -142,7 +142,7 @@ export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked
     const goal = goalOf(u, car, parked, seats[i]!);
     const to = car ? nextRound(car.car, e.position, goal, IN_REACH) : goal;
     // On a slope the level of the call's place is another floor by its door: it walked straight back, up to the first wall (G-2290).
-    const apart = car && u.stage === "remount" ? Math.abs(aboveGround(ctx.world, { x: to.x, y: u.call.at.y, z: to.z })) : 0;
+    const apart = u.stage === "remount" ? Math.abs(aboveGround(ctx.world, { x: to.x, y: u.call.at.y, z: to.z })) : 0;
     const y = car && apart > OTHER_FLOOR ? car.position.y : u.call.at.y;
     if (to.x !== e.ai.home.x || to.z !== e.ai.home.z) e.ai = { ...e.ai, home: { x: to.x, y, z: to.z } };
   });
