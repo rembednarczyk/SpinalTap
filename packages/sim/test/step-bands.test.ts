@@ -1,6 +1,6 @@
 import { type TerrainGrid, terrainHeightAt } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { BAND_CELL, LEVEL, PAST, type StepBand, bandHeight, crossFall, levelBands, stationsOf } from "../src/content/lublin/step-bands";
+import { BAND_CELL, LEVEL, PAST, type StepBand, bandHeight, bandReach, crossFall, levelBands, stationsOf } from "../src/content/lublin/step-bands";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
 import { stepBandsOf } from "../src/content/lublin/terrain-items";
 import { groundY } from "../src/content/lublin/terrain";
@@ -39,6 +39,28 @@ describe("the ground level across a flight of steps (G-2278)", () => {
     for (const bands of [[band, over], [over, band]]) expect(bandHeight(13, 19, 0, bands)).toBeCloseTo(slope(13, 20), 2);
   });
 
+  it("falls to a lower flight beside it as a slope a walker climbs, no step between them, and is its own farther off", () => {
+    // Side by side, 0.8 m apart in height: the higher from z 21.5 to 24.5.
+    const higher: StepBand = { a: { x: 10, z: 23 }, b: { x: 16, z: 23 }, ys: band.ys.map((y) => y + 0.8), rings: [rect(10, 21.5, 16, 24.5)] };
+    const y = (z: number) => bandHeight(13, z, 0, [band, higher]);
+    const low = slope(13, 20);
+    expect(y(21.4)).toBeCloseTo(low, 2);
+    for (let z = 20; z < 24.4; z += 0.1) expect(Math.abs(y(z + 0.1) - y(z)) / 0.1, z.toFixed(1)).toBeLessThan(0.51);
+    expect(y(22.7)).toBeCloseTo(low + 0.5, 2);
+    expect(y(23.2)).toBeLessThan(low + 0.79);
+    expect(y(23.4)).toBeCloseTo(low + 0.8, 2);
+    // The lower flight has the farther one's slope nowhere on it, and off both the bank is as beside one.
+    expect(bandHeight(13, 17.9, 0, [band, higher])).toBe(0);
+  });
+
+  it("falls to a flight up to 2.5 m off, whose box reaches as far", () => {
+    const deep: StepBand = { a: { x: 10, z: 23 }, b: { x: 16, z: 23 }, ys: band.ys.map((y) => y + 3), rings: [rect(10, 21.5, 16, 25.5)] };
+    const y = (z: number) => bandHeight(13, z, 0, [band, deep]);
+    expect(y(23.95)).toBeLessThan(slope(13, 20) + 1.2);
+    expect(y(24.05)).toBeCloseTo(slope(13, 20) + 3, 2);
+    expect(bandReach(band)).toEqual({ minX: 7.5, maxX: 18.5, minZ: 16, maxZ: 24 });
+  });
+
   it("reads its run's ground to PAST beyond its ends, past the map's edge as at the edge", () => {
     const len = (band.ys.length - 1) * ((6 + 2 * PAST) / (band.ys.length - 1));
     expect(len).toBeCloseTo(9, 9);
@@ -53,6 +75,8 @@ describe("the ground level across a flight of steps (G-2278)", () => {
   it("tells how far the ground falls across a flight", () => {
     expect(crossFall(band, slope)).toBeCloseTo(0.6, 9);
     expect(crossFall(band, (x) => 0.2 * x)).toBeCloseTo(0, 9);
+    // A ridge halfway from the axis to the side, level with both at the side: read inside the flight too.
+    expect(crossFall(band, (x, z) => 0.2 * x + Math.max(0, 0.2 - Math.abs(z - 20.75)))).toBeCloseTo(0.2, 9);
   });
 
   it("is laid in finer cells by the flight alone: the map's to the bit past a metre off it", () => {

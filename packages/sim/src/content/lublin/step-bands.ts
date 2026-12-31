@@ -27,6 +27,10 @@ const FLAT = 0.2;
 const SIDE = 0.55;
 /** From where past a flight's end it is (m): farther than off its side, for whoever comes up to it across a slope keeps walking (`MAX_WALK_SLOPE`). */
 const END = 1;
+/** How steeply the ground under a flight falls to a lower one beside it (rise over run): with the flight's own grade, less than a walker climbs (`MAX_WALK_SLOPE`). */
+const FALL = 0.5;
+/** How far from a flight the ground under another may fall to it (m): over 1.2 m, the most two flights of 3 m differ by across a bend. */
+const MEET = 2.5;
 /** How far past its ends a run's ground is known (m). */
 export const PAST = 1.5;
 /** The most between two heights of a run's ground (m): the finest grid the importer or `terrain.ts` lays under steps has 1.25 m. */
@@ -72,21 +76,21 @@ const offRing = (ring: readonly GroundPoint[], x: number, z: number): number => 
 
 /**
  * Height at (x, z) with the bands laid, from the height `h` there. Where two flights meet at a bend
- * the lower ground of the two: no tread of either lies under it.
+ * the lower ground of the two, so no tread of either lies under it, and the higher one's falls to it
+ * as a slope (`FALL`): a step between them stopped whoever walked by the side of the flight.
  */
 export const bandHeight = (x: number, z: number, h: number, bands: readonly StepBand[]): number => {
-  let under = Infinity;
+  let [under, on] = [Infinity, false];
   let [most, sum, sumY] = [0, 0, 0];
   for (const s of bands) {
     const d = Math.min(...s.rings.map((r) => offRing(r, x, z)));
-    if (d >= END) continue;
+    if (d >= MEET) continue;
     const len = lengthOf(s.a, s.b);
     const t = ((x - s.a.x) * (s.b.x - s.a.x) + (z - s.a.z) * (s.b.z - s.a.z)) / len;
     const y = onAxis(s, len, t);
-    if (d <= FLAT) {
-      under = Math.min(under, y);
-      continue;
-    }
+    if (d <= FLAT) on = true;
+    under = Math.min(under, y + FALL * Math.max(0, d - FLAT));
+    if (d <= FLAT || d >= END) continue;
     // Past an end the bank is `END` long, off a side `SIDE`, round a corner from the one to the other.
     const past = Math.min(1, Math.max(0, -t, t - len) / d);
     const reach = SIDE + (END - SIDE) * past * past;
@@ -95,7 +99,7 @@ export const bandHeight = (x: number, z: number, h: number, bands: readonly Step
     sum += w;
     sumY += w * y;
   }
-  if (under < Infinity) return under;
+  if (on) return under;
   return most > 0 ? h + (sumY / sum - h) * most : h;
 };
 
@@ -123,10 +127,10 @@ export const crossFall = (s: Omit<StepBand, "ys">, height: (x: number, z: number
   return most;
 };
 
-/** The box of the ground a band may move. */
+/** The box of the ground a band may move, under another's flight too. */
 export const bandReach = (s: Pick<StepBand, "rings">): { readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number } => {
   const [xs, zs] = [s.rings.flatMap((r) => r.map((p) => p.x)), s.rings.flatMap((r) => r.map((p) => p.z))];
-  return { minX: Math.min(...xs) - END, maxX: Math.max(...xs) + END, minZ: Math.min(...zs) - END, maxZ: Math.max(...zs) + END };
+  return { minX: Math.min(...xs) - MEET, maxX: Math.max(...xs) + MEET, minZ: Math.min(...zs) - MEET, maxZ: Math.max(...zs) + MEET };
 };
 
 /**
