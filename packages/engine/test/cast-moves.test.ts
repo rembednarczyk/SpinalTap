@@ -124,7 +124,10 @@ it("mori's elbow, bent in his file, is straight a quarter of a second after his 
   s.go(d, {}, 10);
   s.go(d, OUT, 45);
   const at: number[] = [];
-  for (let i = 0; i < 12; i++) (s.go(d, {}, 1), at.push(fullShown(d.rig)?.straight ?? 0));
+  for (let i = 0; i < 12; i++) {
+    s.go(d, {}, 1);
+    at.push(fullShown(d.rig)?.straight ?? 0);
+  }
   s.leave(d);
   expect(at[1]).toBe(0);
   expect(at[7]! - at[1]!).toBeCloseTo(0.8, 2);
@@ -140,7 +143,10 @@ it.each(["hana", "kaito"])("%s shot in the head as it walks: it falls from where
   const hips = (): Vector3 => mid(worldOf(d.legs[0]![0]!), worldOf(d.legs[1]![0]!));
   const chest = (): Vector3 => mid(worldOf(d.bones[0].shoulder), worldOf(d.bones[1].shoulder));
   const at = [[hips(), chest()] as const];
-  for (let i = 0; i < 36; i++) (s.go(d, { dt: 1 / 60, with: { unconscious: true, dead: true } }, 1), at.push([hips(), chest()]));
+  for (let i = 0; i < 36; i++) {
+    s.go(d, { dt: 1 / 60, with: { unconscious: true, dead: true } }, 1);
+    at.push([hips(), chest()]);
+  }
   s.leave(d);
   const up = at.map(([h]) => h.y);
   expect(Math.min(...up), "gives way at once").toBeGreaterThan(up[0]! - 0.002);
