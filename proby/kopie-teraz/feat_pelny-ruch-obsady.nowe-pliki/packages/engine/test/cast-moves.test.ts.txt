@@ -1,0 +1,3 @@
+import { type AppearanceDescriptor, MELEE_KNOCKDOWN, ROLL_TIME, type Transform } from "@seki/core";
+import { it } from "vitest";
+it("x", () => void [MELEE_KNOCKDOWN, ROLL_TIME, null as unknown as AppearanceDescriptor, null as unknown as Transform]);
