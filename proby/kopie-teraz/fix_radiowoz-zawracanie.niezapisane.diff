@@ -1,3 +1,240 @@
+diff --git a/docs/mutacje/radiowoz-zawracanie.json b/docs/mutacje/radiowoz-zawracanie.json
+index 1a9d12709..cbf6af677 100644
+--- a/docs/mutacje/radiowoz-zawracanie.json
++++ b/docs/mutacje/radiowoz-zawracanie.json
+@@ -52,55 +52,118 @@
+    ]
+   },
+   {
+-   "nazwa": "G-2290: 10 s ×0,5",
++   "nazwa": "G-2290: 16 s ×0,5",
+    "plik": "packages/sim/src/world/police-turn.ts",
+-   "tekst": "HELD = { after: 10,",
+-   "zamiana": "HELD = { after: 5,",
++   "tekst": "HELD = { after: 16,",
++   "zamiana": "HELD = { after: 8,",
+    "testy": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+   },
+   {
+-   "nazwa": "G-2290: 10 s ×3",
++   "nazwa": "G-2290: 16 s ×3",
+    "plik": "packages/sim/src/world/police-turn.ts",
+-   "tekst": "HELD = { after: 10,",
+-   "zamiana": "HELD = { after: 30,",
++   "tekst": "HELD = { after: 16,",
++   "zamiana": "HELD = { after: 48,",
+    "testy": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+   },
+   {
+-   "nazwa": "G-2290: 70 m ×0,5",
++   "nazwa": "G-2290: obrót ×0,5",
+    "plik": "packages/sim/src/world/police-turn.ts",
+-   "tekst": "near: 70,",
+-   "zamiana": "near: 35,",
++   "tekst": "turning: 0.1 }",
++   "zamiana": "turning: 0.05 }",
+    "testy": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+   },
+   {
+-   "nazwa": "G-2290: 70 m ×3",
++   "nazwa": "G-2290: obrót ×3",
+    "plik": "packages/sim/src/world/police-turn.ts",
+-   "tekst": "near: 70,",
+-   "zamiana": "near: 210,",
++   "tekst": "turning: 0.1 }",
++   "zamiana": "turning: 0.3 }",
+    "testy": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+   },
+   {
+-   "nazwa": "G-2290: obrót ×0,5",
++   "nazwa": "G-2290: od razu po starcie",
+    "plik": "packages/sim/src/world/police-turn.ts",
+-   "tekst": "turning: 0.1 }",
+-   "zamiana": "turning: 0.05 }",
++   "tekst": "Math.floor(Math.max(0, stuck - dt) / HELD.after)",
++   "zamiana": "Math.floor((stuck - dt) / HELD.after)",
+    "testy": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+   },
+   {
+-   "nazwa": "G-2290: obrót ×3",
++   "nazwa": "G-2290: obrót wszędzie, nie tylko przy zawracaniu",
+    "plik": "packages/sim/src/world/police-turn.ts",
+-   "tekst": "turning: 0.1 }",
+-   "zamiana": "turning: 0.3 }",
++   "tekst": ">= HELD.turning && foldNear(path, along, STEP) !== null",
++   "zamiana": ">= HELD.turning",
++   "testy": [
++    "packages/sim/test/police-turn-held.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2290: droga pieszo ×0,5",
++   "plik": "packages/sim/src/systems/police-stages.ts",
++   "tekst": "ON_FOOT = 60;",
++   "zamiana": "ON_FOOT = 30;",
++   "testy": [
++    "packages/sim/test/police-turn-held.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2290: droga pieszo ×3",
++   "plik": "packages/sim/src/systems/police-stages.ts",
++   "tekst": "ON_FOOT = 60;",
++   "zamiana": "ON_FOOT = 180;",
++   "testy": [
++    "packages/sim/test/police-turn-held.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2290: bez drogi tam",
++   "plik": "packages/sim/src/systems/police-stages.ts",
++   "tekst": "walkLength(ctx.world, door, post) <= ON_FOOT && ",
++   "zamiana": "",
++   "testy": [
++    "packages/sim/test/police-turn-held.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2290: bez drogi z powrotem",
++   "plik": "packages/sim/src/systems/police-stages.ts",
++   "tekst": " && walkLength(ctx.world, post, door) <= ON_FOOT",
++   "zamiana": "",
++   "testy": [
++    "packages/sim/test/police-turn-held.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2290: wystarczy jeden z dwóch",
++   "plik": "packages/sim/src/systems/police-stages.ts",
++   "tekst": "crewWays(ctx, u, body).every(",
++   "zamiana": "crewWays(ctx, u, body).some(",
++   "testy": [
++    "packages/sim/test/police-turn-held.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2290: obrót liczony jako postój",
++   "plik": "packages/sim/src/systems/police-stages.ts",
++   "tekst": "(hunt || !turnsBack(car, u.path, u.along))",
++   "zamiana": "true",
++   "testy": [
++    "packages/sim/test/police-turn-held.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2290: obrót nie jest postojem także w pościgu",
++   "plik": "packages/sim/src/systems/police-stages.ts",
++   "tekst": "(hunt || !turnsBack(car, u.path, u.along))",
++   "zamiana": "!turnsBack(car, u.path, u.along)",
+    "testy": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+@@ -126,11 +189,92 @@
+   {
+    "nazwa": "G-2290: bez wysiadania, jak przed zmianą",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+-   "tekst": "heldAtTurn(car, u.path, u.along, u.stuck, u.call.at)",
++   "tekst": "heldAtTurn(u.path, u.along, u.stuck, dt) && walksThere(ctx, u, body)",
+    "zamiana": "false",
+    "testy": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
++  },
++  {
++   "nazwa": "G-2290: wysiada, choć nie dojdzie",
++   "plik": "packages/sim/src/systems/police-stages.ts",
++   "tekst": " && walksThere(ctx, u, body)",
++   "zamiana": "",
++   "testy": [
++    "packages/sim/test/police-turn-held.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2290: do drzwi na poziomie miejsca wezwania",
++   "plik": "packages/sim/src/world/police-crew.ts",
++   "tekst": "car && apart > OTHER_FLOOR ? car.position.y : u.call.at.y",
++   "zamiana": "u.call.at.y",
++   "testy": [
++    "packages/sim/test/police-turn-held.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2290: droga od poziomu wozu, nie od ziemi",
++   "plik": "packages/sim/src/world/police-crew.ts",
++   "tekst": "y: p.y - aboveGround(ctx.world, p)",
++   "zamiana": "y: p.y",
++   "testy": [
++    "packages/sim/test/police-turn-held.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2290: w linii prostej zamiast drogi",
++   "plik": "packages/sim/src/systems/ai/steering.ts",
++   "tekst": "return field && start >= 0 ? (distOf(field, start) * NAV_CELL) / 2 : Infinity;",
++   "zamiana": "return field && start >= 0 ? Math.hypot(goal.x - from.x, goal.z - from.z) : Infinity;",
++   "testy": [
++    "packages/sim/test/police-turn-held.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2290: brak drogi to linia prosta",
++   "plik": "packages/sim/src/systems/ai/steering.ts",
++   "tekst": "(distOf(field, start) * NAV_CELL) / 2 : Infinity;",
++   "zamiana": "(distOf(field, start) * NAV_CELL) / 2 : Math.hypot(goal.x - from.x, goal.z - from.z);",
++   "testy": [
++    "packages/sim/test/police-turn-held.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2290: inne piętro jak to samo",
++   "plik": "packages/sim/src/systems/ai/steering.ts",
++   "tekst": "  if (heightApart(world, goal, from) > SAME_FLOOR) return Infinity;\n",
++   "zamiana": "",
++   "testy": [
++    "packages/sim/test/police-turn-held.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2290: inne piętro ×0,5",
++   "plik": "packages/sim/src/world/police-crew.ts",
++   "tekst": "OTHER_FLOOR = 1;",
++   "zamiana": "OTHER_FLOOR = 0.5;",
++   "testy": [
++    "packages/sim/test/police-turn-held.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2290: inne piętro ×3",
++   "plik": "packages/sim/src/world/police-crew.ts",
++   "tekst": "OTHER_FLOOR = 1;",
++   "zamiana": "OTHER_FLOOR = 3;",
++   "testy": [
++    "packages/sim/test/police-turn-held.test.ts"
++   ]
++  },
++  {
++   "nazwa": "G-2290: poziom drzwi także w drodze na miejsce",
++   "plik": "packages/sim/src/world/police-crew.ts",
++   "tekst": "car && u.stage === \"remount\" ? Math.abs",
++   "zamiana": "car ? Math.abs",
++   "testy": [
++    "packages/sim/test/police-turn-held.test.ts"
++   ]
+   }
+  ]
+-}
+\ No newline at end of file
++}
 diff --git a/packages/sim/src/systems/ai/steering.ts b/packages/sim/src/systems/ai/steering.ts
 index 65f2bf092..87fe18cb2 100644
 --- a/packages/sim/src/systems/ai/steering.ts
@@ -78,7 +315,7 @@ index 534f67185..c605c6fd2 100644
    if (u.stuck > STUCK_AFTER && u.unseen > UNSEEN_AFTER) {
      giveUpBody(ctx, u, body);
 diff --git a/packages/sim/src/world/police-crew.ts b/packages/sim/src/world/police-crew.ts
-index 7c5e812a3..e170c1574 100644
+index 7c5e812a3..228bccc05 100644
 --- a/packages/sim/src/world/police-crew.ts
 +++ b/packages/sim/src/world/police-crew.ts
 @@ -2,6 +2,7 @@ import { type CarPose, type Vec3, bodySpec } from "@seki/core";
@@ -89,7 +326,16 @@ index 7c5e812a3..e170c1574 100644
  import { CREW_SIZE, crewInside, seatNow, seatsOut, takeWheel } from "./police-seats";
  import type { PoliceDispatch, PoliceUnit } from "./police-unit";
  import { reinforcementEntity, securityKey } from "./reinforcements";
-@@ -65,6 +66,15 @@ const postOf = (car: Flat, at: Vec3, i: number): Vec3 => {
+@@ -34,6 +35,8 @@ const AT_DOOR = 0.5;
+ const IN_REACH = 0.6;
+ /** Where the two stand at the call's place: this far to each side of it, across the way from the car (m). */
+ const BESIDE = 0.8;
++/** More than this over or under the ground (m) a goal is on another floor to the guards' walk (`SAME_FLOOR`), which then goes straight at it. */
++const OTHER_FLOOR = 1;
+ /** How long past its two seconds a unit waits for its crew to get back in (s). */
+ export const CREW_WAIT = 30;
+ 
+@@ -65,6 +68,15 @@ const postOf = (car: Flat, at: Vec3, i: number): Vec3 => {
    return { x: at.x - (dz / l) * side, y: at.y, z: at.z + (dx / l) * side };
  };
  
@@ -105,13 +351,14 @@ index 7c5e812a3..e170c1574 100644
  /** The crew of `u` in the world, in its order (null for one gone). */
  const members = (ctx: SimContext, u: PoliceUnit): (Entity | null)[] => {
    const all = ctx.world.with("security").entities;
-@@ -129,7 +139,9 @@ export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked
+@@ -129,7 +141,10 @@ export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked
      if (kept && !e.ai.alerted && e.ai.lastKnown) e.ai = { ...e.ai, lastKnown: null, search: 0 };
      const goal = goalOf(u, car, parked, seats[i]!);
      const to = car ? nextRound(car.car, e.position, goal, IN_REACH) : goal;
 -    if (to.x !== e.ai.home.x || to.z !== e.ai.home.z) e.ai = { ...e.ai, home: { x: to.x, y: e.ai.home.y, z: to.z } };
-+    // At its door on the car's level: on a slope that of the call's place is another floor there, and it walked straight back, up to the first wall (G-2290).
-+    const y = car && u.stage === "remount" ? car.position.y : u.call.at.y;
++    // On a slope the level of the call's place is another floor by its door: it walked straight back, up to the first wall (G-2290).
++    const apart = car && u.stage === "remount" ? Math.abs(aboveGround(ctx.world, { x: to.x, y: u.call.at.y, z: to.z })) : 0;
++    const y = car && apart > OTHER_FLOOR ? car.position.y : u.call.at.y;
 +    if (to.x !== e.ai.home.x || to.z !== e.ai.home.z) e.ai = { ...e.ai, home: { x: to.x, y, z: to.z } };
    });
  };
@@ -153,10 +400,10 @@ index 3bbe0d8a4..80c035cf4 100644
 +export const heldAtTurn = (path: LanePath, along: number, stuck: number, dt: number): boolean =>
 +  Math.floor(stuck / HELD.after) > Math.floor(Math.max(0, stuck - dt) / HELD.after) && foldNear(path, along, STEP) !== null;
 diff --git a/packages/sim/test/police-turn-held.test.ts b/packages/sim/test/police-turn-held.test.ts
-index 0d2acdd3c..111d81439 100644
+index 0d2acdd3c..4c9a6776f 100644
 --- a/packages/sim/test/police-turn-held.test.ts
 +++ b/packages/sim/test/police-turn-held.test.ts
-@@ -1,16 +1,18 @@
+@@ -1,16 +1,20 @@
  import { describe, expect, it } from "vitest";
 +import type { Vec3 } from "@seki/core";
  import { Simulation, ground } from "../src";
@@ -166,18 +413,20 @@ index 0d2acdd3c..111d81439 100644
  import { embody } from "../src/systems/police-unit-body";
  import { lanePath } from "../src/world/police-lanes";
 -import { heldAtTurn } from "../src/world/police-turn";
++import { crewWalk } from "../src/world/police-crew";
 +import { heldAtTurn, turnsBack } from "../src/world/police-turn";
  import type { PoliceUnit } from "../src/world/police-unit";
  import { lanePose } from "../src/world/traffic";
++import { doorSpot } from "../src/world/vehicle/door-approach";
  import { hitsOf } from "./crash-pace-scene";
  import { teleportPlayer } from "./helpers";
  import { carOn } from "./police-corner-scene";
 -import { carOf, ctxOf, hunted, tenOClock, unitOf } from "./police-crew-scene";
-+import { carOf, crewOf, ctxOf, hunted, tenOClock, unitOf } from "./police-crew-scene";
++import { called, carOf, crewOf, ctxOf, hunted, stage, tenOClock, unitOf, until } from "./police-crew-scene";
  import { unitOf as sent } from "./police-way-scene";
  
  /*
-@@ -18,76 +20,149 @@ import { unitOf as sent } from "./police-way-scene";
+@@ -18,76 +22,173 @@ import { unitOf as sent } from "./police-way-scene";
   * turned (G-2290): it stood there for as long as they did. Near its call its crew gets out there and walks the rest.
   */
  
@@ -251,7 +500,7 @@ index 0d2acdd3c..111d81439 100644
      Object.assign(body.car, { pos: { ...pos, y: ground(pos.x, pos.z, 0).y }, q, vel });
 +    body.car.ang.y = turning;
 +    // Off the map the car's own level is not the ground's.
-+    body.position.y = ground(pos.x, pos.z).y;
++    body.position = { ...body.position, y: ground(pos.x, pos.z).y };
      stepStage(ctx, { player: null, u, dt: 1 / 60, here: pos, body });
 -    return ctx.world.with("car").entities.some((e) => e.id === u.id) ? u.stage : "gone";
 +    return ctx.world.with("car").entities.some((e) => e.id === u.id) ? u : null;
@@ -261,17 +510,19 @@ index 0d2acdd3c..111d81439 100644
    it("it stops there as at its call's place, on its way to a call alone, not on its way back nor on Tessen's hunt", () => {
 -    expect([after("respond", 9.9), after("respond", 10.1), after("return", 10.1), after("respond", 10.1, true)]).toEqual(["respond", "arrive", "return", "respond"]);
 +    expect([after({ stuck: 15.97 }), after({}), after({ stage: "return" }), after({ hunt: true })]).toEqual(["respond", "arrive", "return", "respond"]);
-   });
- 
--  it("by her stepping up to it half way round at (-304, -226) its crew is out within 20 s, neither touched nor pushed", () => {
--    const lane = TRAFFIC_ROUTES[118]!;
--    const on = (s: number, side: number) => {
--      const p = lanePose(lane, s, side);
--      return ground(p.x, p.z, 0.05);
--    };
++  });
++
 +  it("only where both of its crew walk there and back in time: 60 m", () => {
 +    // The farther of their doors is 1.2 m off its middle, his post 0.8 m to the side.
 +    expect([after({ far: 58 }), after({ far: 62 })]).toEqual(["arrive", "respond"]);
++  });
++
++  it("nor where one of them has no way there, or none back", () => {
++    const [byLane27, byLane9] = [[-177, 226.4], [162.6, -210.1]] as const;
++    expect(after({ from: byLane27, to: beside(27, 201, 6) }), "43 m and 45 m, both ways").toBe("arrive");
++    expect(after({ from: byLane27, to: beside(27, 114, -6) }), "44 m and 46 m back, none there").toBe("respond");
++    expect(after({ from: byLane27, to: beside(27, 129, 6) }), "none back for the driver").toBe("respond");
++    expect(after({ from: byLane9, to: beside(9, 189, 6) }), "none there for the other").toBe("respond");
 +  });
 +
 +  it("a way on foot is as long as it is round what stands between, and none where the guards' walk finds none", () => {
@@ -286,6 +537,28 @@ index 0d2acdd3c..111d81439 100644
 +    expect(ways[1]).toBeGreaterThan(50);
 +    expect(ways[1]).toBeLessThan(60);
 +    expect(ways.slice(2)).toEqual([Infinity, Infinity]);
+   });
+ 
+-  it("by her stepping up to it half way round at (-304, -226) its crew is out within 20 s, neither touched nor pushed", () => {
+-    const lane = TRAFFIC_ROUTES[118]!;
+-    const on = (s: number, side: number) => {
+-      const p = lanePose(lane, s, side);
+-      return ground(p.x, p.z, 0.05);
++  it("back to its door the level of a call's place more than 1 m off the ground there is none to walk by", () => {
++    const sim = called(1);
++    expect(until(sim, () => stage(sim) === "engage")).toBe(true);
++    const [u, body, ctx] = [unitOf(sim)!, carOf(sim)!, ctxOf(sim)];
++    const guard = crewOf(sim)[0]!;
++    const door = doorSpot(body.car);
++    const level = (up: number, on: PoliceUnit["stage"]): number => {
++      [u.stage, u.call] = [on, { ...u.call, at: { ...u.call.at, y: ground(door.x, door.z).y + up } }];
++      Object.assign(guard, { position: ground(door.x, door.z), ai: { ...guard.ai!, home: { x: 0, y: 0, z: 0 } } });
++      crewWalk(ctx, u, body, { ...body.position, yaw: body.yaw });
++      return guard.ai!.home.y - ground(door.x, door.z).y;
+     };
++    for (const up of [-0.95, 0.95]) expect(level(up, "remount")).toBeCloseTo(up, 5);
++    for (const up of [-1.05, 1.05, 6]) expect(Math.abs(level(up, "remount"))).toBeLessThan(0.3);
++    expect(level(6, "engage")).toBeCloseTo(6, 5);
 +  });
 +
 +  it("turning it does not stand", () => {
@@ -345,7 +618,6 @@ index 0d2acdd3c..111d81439 100644
 -    expect(out - stood).toBeLessThan(20);
 -    expect(hits).toEqual([]);
 -    expect(Math.hypot(her.position.x - spot.x, her.position.z - spot.z)).toBeLessThan(0.05);
-+    require("node:fs").appendFileSync("/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/run.txt", JSON.stringify([deg, to, at, hits]) + "\n");
 +    return { ...at, hits };
 +  };
 +

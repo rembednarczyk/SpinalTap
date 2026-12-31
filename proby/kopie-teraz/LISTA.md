@@ -1,4 +1,4 @@
-- feat/adr0142-c1-cieniowanie: 9506ced7b9bd7eb8dcbed0cf5ed3618de8cf8848, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
+- feat/adr0142-c1-cieniowanie: 556fe2a1beba94a2ba79704a735f878b34f5391d, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
 - feat/adr0143-graffiti-od-nowa: 36c2d855aaebffaaf40339b4f05d0dd7738a6e92, worktree graffiti, odtworzenie: git fetch <plik> feat/adr0143-graffiti-od-nowa:feat/adr0143-graffiti-od-nowa
 - fix/przejscia-pieszych: f0fea945d45f6450115e315ce18e854314d46579, worktree przejscia, odtworzenie: git fetch <plik> fix/przejscia-pieszych:fix/przejscia-pieszych
 - fix/radiowoz-zawracanie: c939c23a5f69b74298b697a26063835e275b914c, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-zawracanie:fix/radiowoz-zawracanie

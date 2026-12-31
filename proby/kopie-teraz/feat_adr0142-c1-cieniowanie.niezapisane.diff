@@ -1,163 +1,76 @@
-diff --git a/packages/engine/src/babylon.ts b/packages/engine/src/babylon.ts
-index edca2e4e5..6e7da27bc 100644
---- a/packages/engine/src/babylon.ts
-+++ b/packages/engine/src/babylon.ts
-@@ -44,7 +44,7 @@ export { GeometryBufferRenderer, Uniforms as GeometryBufferUniforms } from "@bab
- export { Mesh as MeshClass } from "@babylonjs/core/Meshes/mesh";
- export { Geometry as GeometryClass } from "@babylonjs/core/Meshes/geometry";
- export { MultiMaterial } from "@babylonjs/core/Materials/multiMaterial";
--export type { Material } from "@babylonjs/core/Materials/material";
-+export { Material } from "@babylonjs/core/Materials/material";
- export { MaterialPluginBase } from "@babylonjs/core/Materials/materialPluginBase";
- export { SubMesh } from "@babylonjs/core/Meshes/subMesh";
- export { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
-diff --git a/packages/engine/src/npr/cloth-dent.ts b/packages/engine/src/npr/cloth-dent.ts
-index 484b9468c..c598b3b39 100644
---- a/packages/engine/src/npr/cloth-dent.ts
-+++ b/packages/engine/src/npr/cloth-dent.ts
-@@ -135,7 +135,7 @@ export const dentedFragment = (source: string): string => {
- };
- 
- const dent = (source: string): string => {
--  if (!source.includes(RIM) || !source.includes(NIGHT_RIM)) throw new Error("the toon shader's edge light is not the one the dent is written for");
-+  if (![RIM, NIGHT_RIM, SHEET_RIM].every((rim) => source.includes(rim))) throw new Error("the toon shader's edge light is not the one the dent is written for");
-   return source
-     .replace("precision highp float;", `precision highp float;${VARYING}`)
-     .replace(RIM, `* rimStrength * dentEdge() *`)
 diff --git a/packages/engine/src/npr/outline.ts b/packages/engine/src/npr/outline.ts
-index 9eb913082..8294a712b 100644
+index 8294a712b..7dd7ca2b0 100644
 --- a/packages/engine/src/npr/outline.ts
 +++ b/packages/engine/src/npr/outline.ts
-@@ -1,4 +1,4 @@
--import { Color3, type AbstractMesh } from "../babylon";
-+import { Color3, Material, type AbstractMesh, type Mesh, type Scene } from "../babylon";
+@@ -1,4 +1,5 @@
+ import { Color3, Material, type AbstractMesh, type Mesh, type Scene } from "../babylon";
++import { isWorn } from "./sheet-tones";
  
  export const OUTLINE_COLOR = Color3.FromHexString("#07080c");
  export const OUTLINE_WIDTH = 0.018;
-@@ -35,3 +35,19 @@ export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boo
-     else if (enabled && (data?.toonOutline !== false || (width === SHEET_OUTLINE_WIDTH && isCloth(data)))) applyOutline(m, width);
-   }
- };
-+
-+/**
-+ * Babylon draws the hull with the culling of the mesh itself, so its second pass leaves the depth of the figure's front three millimetres out: hair painted a
-+ * millimetre over the skin (`HairBack`) fell behind it. The lines of the sheet have the far side only, which stands out round the figure and never before it.
-+ */
-+export const drawSheetLinesBehind = (scene: Scene): void => {
-+  const lines = scene.getOutlineRenderer(), engine = scene.getEngine(), whole = lines.render.bind(lines);
-+  lines.render = (subMesh, batch, useOverlay, pass) => {
-+    const mesh = subMesh.getRenderingMesh(), material = subMesh.getMaterial();
-+    if (useOverlay || !material || mesh.outlineWidth !== SHEET_OUTLINE_WIDTH) return whole(subMesh, batch, useOverlay, pass);
-+    const clockwise = (material._getEffectiveOrientation(mesh as Mesh) === Material.ClockWiseSideOrientation) !== mesh._getWorldMatrixDeterminant() < 0;
-+    engine.setState(true, 0, false, clockwise, false);
-+    whole(subMesh, batch, useOverlay, pass);
-+    engine.setState(material.backFaceCulling, 0, false, clockwise, material.cullBackFaces);
-+  };
-+};
+@@ -25,7 +26,7 @@ export const SHEET_OUTLINE_WIDTH = 0.003;
+ type Drawn = { toonOutline?: boolean; toonSource?: { readonly preset: string; readonly source?: { readonly tone?: string | null; readonly alphaBlend?: boolean } } } | null;
+ 
+ /** Cloth is a closed shape though VRoid marks it two-sided and cut out: on the sheet it has its line, which only cards (hair) go without. */
+-const isCloth = (d: Drawn): boolean => d?.toonSource?.source?.tone === "cloth" && !d.toonSource.source.alphaBlend;
++const isCloth = (d: Drawn): boolean => (d?.toonSource?.source?.tone === "cloth" || isWorn(d?.toonSource?.preset ?? "")) && !d?.toonSource?.source?.alphaBlend;
+ 
+ export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boolean, width = IMPORTED_OUTLINE_WIDTH): void => {
+   for (const m of meshes) {
 diff --git a/packages/engine/src/npr/sheet-tones.ts b/packages/engine/src/npr/sheet-tones.ts
-index 3b6700ab3..c33b3c11d 100644
+index c33b3c11d..ef0bddf9b 100644
 --- a/packages/engine/src/npr/sheet-tones.ts
 +++ b/packages/engine/src/npr/sheet-tones.ts
-@@ -25,7 +25,7 @@ export interface SheetPaint {
+@@ -52,5 +52,8 @@ const PRESET_TONES: Readonly<Record<string, SheetTone>> = {
+ };
+ export const presetTone = (preset: string): SheetTone => PRESET_TONES[preset] ?? "cloth";
  
- /** The shades by what a material paints: a warm red under skin, a cool blue under cloth, a dim violet in the hair, hardly any on an eye. */
- export const SHEET_TONES = {
--  skin: { light: [1.04, 1, 0.95], shade: [0.82, 0.65, 0.63], deep: [0.62, 0.44, 0.46], edge: 1 },
-+  skin: { light: [1.04, 1, 0.95], shade: [0.86, 0.72, 0.71], deep: [0.7, 0.53, 0.54], edge: 1 },
-   cloth: { light: [1, 1, 1], shade: [0.55, 0.58, 0.72], deep: [0.36, 0.39, 0.53], edge: 1 },
-   hair: { light: [1.03, 1, 0.97], shade: [0.55, 0.53, 0.67], deep: [0.38, 0.38, 0.52], edge: 1 },
-   eye: { light: [1, 1, 1], shade: [0.85, 0.83, 0.89], deep: [0.75, 0.74, 0.8], edge: 0 },
++/** What is hung on a figure is cloth whatever the material it borrows is called (Mori's apron lies in the atlas of his glass eye). */
++export const isWorn = (preset: string): boolean => preset === "importedApron" || preset === "importedCoat";
++
+ /** Figures with their colours on the vertices. */
+ export const vertexToned = (preset: string): boolean => preset === "crowd" || preset === "charVertexColor" || preset === "charVertexColorFlat";
 diff --git a/packages/engine/src/npr/toon-material.ts b/packages/engine/src/npr/toon-material.ts
-index 19667027a..9d83654a4 100644
+index 9d83654a4..ae5a6b9ac 100644
 --- a/packages/engine/src/npr/toon-material.ts
 +++ b/packages/engine/src/npr/toon-material.ts
-@@ -5,6 +5,7 @@ import { mayCut } from "./cut-outs";
- import { DetailTextures } from "./detail-textures";
- import { PondClock } from "./koi-pond";
+@@ -7,7 +7,7 @@ import { PondClock } from "./koi-pond";
  import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
-+import { drawSheetLinesBehind } from "./outline";
+ import { drawSheetLinesBehind } from "./outline";
  import { PRESETS, type PresetName, type ToonPreset } from "./presets";
- import { type SheetTone, presetTone } from "./sheet-tones";
+-import { type SheetTone, presetTone } from "./sheet-tones";
++import { type SheetTone, isWorn, presetTone } from "./sheet-tones";
  import { ToonEnvironment, WET_PROBE_STRENGTH } from "./toon-environment";
-@@ -100,6 +101,7 @@ export class ToonMaterials {
-     readonly sheet = false,
-   ) {
-     letClothGive();
-+    if (sheet) drawSheetLinesBehind(scene);
-     this.mirrorsItself = !lineArt;
-     this.cityLook = shownLook(look, lineArt);
-     this.look = new ToonSceneUniforms(rig);
+ import { type Leggings, type ToonMaterialSpec, createToonMaterial } from "./toon-material-factory";
+ import { ToonPointLights } from "./toon-point-lights";
+@@ -137,7 +137,7 @@ export class ToonMaterials {
+   /** How a surface of a character (`fill`) is shaded on the sheet; null for the rest and without the sheet shading. */
+   private sheetOf(preset: PresetName, { tone = null, shade = null }: Pick<ImportedMaterialOptions, "tone" | "shade"> = {}): ToonMaterialSpec["sheet"] {
+     const p: ToonPreset = PRESETS[preset];
+-    return this.sheet && p.fill ? { tone: tone ?? presetTone(preset), shade } : null;
++    return this.sheet && p.fill ? { tone: isWorn(preset) ? "cloth" : (tone ?? presetTone(preset)), shade } : null;
+   }
+ 
+   /**
 diff --git a/packages/engine/src/npr/toon-shader-light.ts b/packages/engine/src/npr/toon-shader-light.ts
-index f58fd9768..939e6aaec 100644
+index 939e6aaec..b980200a7 100644
 --- a/packages/engine/src/npr/toon-shader-light.ts
 +++ b/packages/engine/src/npr/toon-shader-light.ts
-@@ -19,9 +19,9 @@ export const SHEET_LOOK = {
+@@ -17,6 +17,8 @@ export const SHEET_LOOK = {
+   /** The sum of the lights is brought under white: how fast it fills, and how much of its hue goes to white in the sky's light and in a lamp's. */
+   exposure: 2.6,
    white: { sky: 0.4, lamp: 0.1 },
++  /** In the sun's full day the sky is white: a garment is the colour the catalogue gives it. How white, and at which light of the sky that begins and is whole. */
++  day: { white: 0.95, from: 1.15, to: 1.55 },
    /** The share of the characters' fill, and of the sun left in a building's shadow. */
    fill: 0.35,
--  shaded: 0.3,
-+  shaded: 0.36,
-   /** What a building's shadow takes of the light, in the sun's full day. */
--  city: 0.24,
-+  city: 0.2,
-   /** A lamp's light on the side turned from it, on the side to it, and where that begins; how far from its middle a point is still the figure's (m). */
-   lamp: { round: 0.3, to: 0.7, from: 0.2, body: 1.2 },
-   /** The light from behind, across from the key: how strong. */
-@@ -91,12 +91,13 @@ export const LIGHT_KEY_GLSL = /* glsl */ `  if (fill > 0.0) {
- `;
- 
- /** The street's lamps: each a band of `lit`, and its highlight on what is glossy in `spec`. */
--export const LIGHT_LAMPS_GLSL = /* glsl */ `#if defined(SHEET) && !defined(INSTANCES)
-+export const LIGHT_LAMPS_GLSL = /* glsl */ `  vec3 lampSeen = vWorldPos;
-+#ifdef SHEET
-+#ifndef INSTANCES
-   // A lamp lights a figure as a whole, from where it stands: measured at each point, one by the head laid a soft glow across the hair and the face.
--  vec3 lampSeen = vec3(world[3].x, vWorldPos.y, world[3].z);
--  lampSeen = mix(vWorldPos, lampSeen, step(length(lampSeen - vWorldPos), ${f(S.lamp.body)}));
--#else
--#define lampSeen vWorldPos
-+  vec3 figureAt = vec3(world[3].x, vWorldPos.y, world[3].z);
-+  lampSeen = mix(vWorldPos, figureAt, step(length(figureAt - vWorldPos), ${f(S.lamp.body)}));
-+#endif
- #endif
-   for (int i = 0; i < ${MAX_POINT_LIGHTS}; i++) {
-     if (float(i) >= pointCount) break;
-diff --git a/packages/engine/src/npr/toon-shader.ts b/packages/engine/src/npr/toon-shader.ts
-index de21dd9ac..8174a36d3 100644
---- a/packages/engine/src/npr/toon-shader.ts
-+++ b/packages/engine/src/npr/toon-shader.ts
-@@ -155,12 +155,10 @@ void main(void) {
-   vec3 albedo = baseColor;
- #ifdef TEXTURE
-   vec4 texel = texture2D(baseSampler, vUV);
--#ifdef SHEET
-   // Read as the file has it, for what is told from it below (a garment's brightness, bare skin).
-   vec3 raw = texel.rgb;
-+#ifdef SHEET
-   texel.rgb = sheetPainted(raw);
--#else
--#define raw texel.rgb
- #endif
- #ifdef LINING
-   // A one-piece's cut-out panels, lined: opaque cloth where the file shows bare skin.
-diff --git a/packages/engine/test/cloth-dent.test.ts b/packages/engine/test/cloth-dent.test.ts
-index 67898e1e1..339ef47e5 100644
---- a/packages/engine/test/cloth-dent.test.ts
-+++ b/packages/engine/test/cloth-dent.test.ts
-@@ -108,11 +108,13 @@ describe("the light on the edges of a dent", () => {
-     expect(ShaderStore.IncludesShadersStore["bonesVertex"]).toContain("vDent.x = max(vDent.x, kickedLegs(positionUpdated.y));");
-   });
- 
--  it("is taken from both the day's and the night's edge light, once each", () => {
-+  it("is taken from both the day's and the night's edge light, once each in both shadings", () => {
-     const text = dentedFragment(TOON_FRAGMENT);
--    expect(text.split("dentEdge()").length - 1).toBe(3);
-+    // Its own body, then the day's and the night's rim of today's shading and of the sheet's (ADR-0142).
-+    expect(text.split("dentEdge()").length - 1).toBe(5);
-+    expect(() => dentedFragment(TOON_FRAGMENT.replace("* sheetEdge *", "* edge *"))).toThrow(/edge light/);
-     expect(() => dentedFragment(TOON_FRAGMENT.replace("* rimStrength *", "* rim *"))).toThrow(/edge light/);
--    expect(() => dentedFragment(TOON_FRAGMENT.replace("duskRim(color", "duskRims(color"))).toThrow(/edge light/);
-+    expect(() => dentedFragment(TOON_FRAGMENT.replaceAll("duskRim(color", "duskRims(color"))).toThrow(/edge light/);
-   });
- });
- 
+   shaded: 0.36,
+@@ -141,7 +143,7 @@ export const LIGHT_FLASH_GLSL = /* glsl */ `  if (flashLight.w > 0.0) {
+ export const LIGHT_PAINT_GLSL = /* glsl */ `#ifdef SHEET
+   // Under white with most of its hue, a lamp's more than the sky's; the shade is a share of it. The city's shadow is taken after, or the exposure would paint it out.
+   float peak = max(max(lit.r, max(lit.g, lit.b)), 0.001);
+-  lit = mix(lit / peak, vec3(1.0), mix(${f(S.white.lamp)}, ${f(S.white.sky)}, min(1.0, skyLit / peak))) * (1.0 - exp(-${f(S.exposure)} * peak));
++  lit = mix(lit / peak, vec3(1.0), mix(${f(S.white.lamp)}, mix(${f(S.white.sky)}, ${f(S.day.white)}, smoothstep(${f(S.day.from)}, ${f(S.day.to)}, skyLit)), min(1.0, skyLit / peak))) * (1.0 - exp(-${f(S.exposure)} * peak));
+   lit *= 1.0 - ${f(S.city)} * (1.0 - thrown.x) * max(sunColor.r, sunColor.b);
+   vec3 toned = sheetLight, shaded = sheetShade, darkest = sheetDeep;
+ #ifdef SHEET_VERTEX_TONE
