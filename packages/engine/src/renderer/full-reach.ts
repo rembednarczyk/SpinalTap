@@ -13,7 +13,7 @@ const levels = new WeakMap<CharacterRig, number>();
 export const REACH = 18;
 const BACK = 16.5;
 /** At most so many beside the followed one move by it at once. */
-export const MOST = 6;
+export const MOST = 4;
 /** It comes and goes so fast (of the way a second). */
 const EASE = 2.5;
 const OFF = -1;

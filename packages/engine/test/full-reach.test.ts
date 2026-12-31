@@ -85,7 +85,8 @@ describe("how many", () => {
   const crowd = (n: number, off: (i: number) => number, speed: (i: number) => number = () => 1.4) => Array.from({ length: n }, (_, i) => ({ rig: grown(), off: off(i), speed: speed(i) }));
   const shows = (all: readonly { rig: CharacterRig }[]): number[] => all.flatMap(({ rig }, i) => (rig.fullShare === 1 ? [i] : []));
 
-  it("the nearest of those who move", () => {
+  it("the nearest of those who move, four at the most: with five the walks of a crowd cost over 1 ms a frame more", () => {
+    expect(MOST).toBe(4);
     const all = crowd(MOST + 2, (i) => 12 - i);
     reachFull(all, LONG);
     expect(shows(all)).toEqual(Array.from({ length: MOST }, (_, i) => i + 2));
