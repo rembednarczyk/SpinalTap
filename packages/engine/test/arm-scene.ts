@@ -63,8 +63,9 @@ export const worldOf = (n: TransformNode, done = new Set<TransformNode>()): Vect
   return n.getWorldMatrix().getTranslation();
 };
 
-export const armScene = () => {
-  const stage = fingerStage(() => 999 as EntityId);
+/** `fullMotion` false: nobody shows every bone of the clips (`?ruch=dawny`). */
+export const armScene = (fullMotion = true) => {
+  const stage = fingerStage(() => 999 as EntityId, undefined, 0, undefined, fullMotion);
   let [x, z, yaw] = [0, 0, 0];
   /** A figure as it is drawn now. */
   const look = (id: EntityId) => {
