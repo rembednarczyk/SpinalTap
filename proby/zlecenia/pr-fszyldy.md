@@ -7,8 +7,8 @@ feat(engine): szyldy i drobne przedmioty wzorcowej ulicy (ADR-0143 F3)
 **Dowód:**
 - arkusz wzór | przyjęty | po poprawkach: `S/pm/fszyldy/ark-koniec.png`
 - testy: `street-blades`, `rod-sheets`, `plate-room`, `street-trifles`, `koi-far-tube`, `koi-sign`, `neon-curtain`, `facade2077-cell`
-- mutacje: `docs/mutacje/adr0143-fragment-szyldy.json`, @MUT@
-- koszt (`S/pm/fszyldy/ci6`): @KOSZT@
+- mutacje: `docs/mutacje/adr0143-fragment-szyldy.json`, drugi przebieg `S/fszyldy-mut2`: wszystkie z listy padają; z automatycznych zostają trzy bez skutku dla gracza (dwa numery rozpoznawcze czytane z tej samej stałej po obu stronach i kolejność wtyczki)
+- koszt (`S/pm/fszyldy/ci6`): komputer: wywołania bez zmian (196, 379, 417), trójkąty +1,4 tys. przy 4,8-7,1 mln; telefon: +1,3 do +2,8 tys. trójkątów przy 0,9-1,2 mln i **o jedno wywołanie więcej w kadrze ulica-wsch (259 -> 260)**, czas klatki w granicach rozrzutu
 
 **Nie sprawdzono:** prawdziwego telefonu ani karty graficznej (zdjęcia i czasy z renderera programowego), pełnego e2e; zmiany bez parametru mogą ruszyć wzorce z ogródkiem albo RAMEN w kadrze.
 

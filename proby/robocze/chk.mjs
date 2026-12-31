@@ -1,5 +1,5 @@
 async function x(){
-const meta = { name: "okna-wzorcowej-ulicy", description: "Pełna moc, okna wzorcowej ulicy: drzwi na telefonie, SIEĆ w dzień, więcej zapalonych okien i trzy drzewa", phases: [{ title: 'Obraz' }, { title: 'Domknięcie' }] }
+const meta = { name: "seki-osma-runda", description: "Seki, ósma runda: włosy od nowa jako jedna bryła, prawdziwa kamizelka balistyczna, mniejszy biust", phases: [{ title: 'Obraz' }, { title: 'Domknięcie' }] }
 // args = jedna pozycja z porcje.json: { id, nazwa, brief, worktree, galaz, katalog, cecha, poza, wzor, kadry, oceny, ruch, mutacje, opis, autor }
 const S = '/tmp/claude-0/s/999399459739/scratchpad'
 const a = args
