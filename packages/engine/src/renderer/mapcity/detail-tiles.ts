@@ -5,11 +5,10 @@ import { type MeshSink, MeshSink as Sink } from "../mesh-sink";
 import { barrierModel } from "./barrier-models";
 import { type DrawnGround, bakeLitter, coarseShrub, dropsLeaves } from "./plants-grown";
 import type { WorldProp } from "./prop-batch";
-import { farGrownOf, tree } from "./prop-green";
+import { tree } from "./prop-green";
 import { chainModel, farModel, nearModel } from "./prop-models";
 import type { BakePart, Placement } from "./sliced-bake";
 import { grownOf } from "./prop-shapes";
-import { TileFade, indicesOf } from "./tile-fade";
 import { MID_LEAVES } from "./tree-plan";
 
 /**
@@ -24,9 +23,9 @@ import { MID_LEAVES } from "./tree-plan";
  * stay), the bollards as on the phones (a coarser post, the chain two crossed strips).
  * The generator's shrubs and hedges (ADR-0143 P3g) go to a core with a few big leaves; the leaves under the trees go.
  *
- * All levels of every tile (the generator's trees have a third, past `FAR_REACH`) are baked into the block's one mesh, and the level is picked by the
+ * Both levels of every tile are baked into the block's one mesh, and the level is picked by the
  * index buffer (as terrain LODs switch index buffers over shared vertices): the block's triangles
- * are its own pieces' and, per tile, the full, the coarse or the far range. So the block stays one draw
+ * are its own pieces' and, per tile, the full or the coarse range. So the block stays one draw
  * call (ADR-0050). The phones (quality `low`) keep their coarse bollards as they were; their trees
  * tile too, the phone tree in full and the far tree (a trunk and one crown, 30 triangles) coarse:
  * whole, each of the phone's 226 to 438 triangles stood up to the block's far edge, and the crown
@@ -34,8 +33,6 @@ import { MID_LEAVES } from "./tree-plan";
  */
 export const DETAIL_TILE = 64;
 export const DETAIL_REACH = 110;
-/** From here on the generator's trees are drawn from afar (`farGrownTree`): a coarse one, 2.5 thousand triangles, is 5 cm to a pixel there. */
-export const FAR_REACH = 170;
 /** Further than the reach by this before a tile drawn in full goes coarse again (m). */
 const HYSTERESIS = 10;
 
@@ -89,19 +86,16 @@ export interface DetailTile {
   readonly z: number;
   readonly full: readonly [number, number];
   readonly coarse: readonly [number, number];
-  /** Past `FAR_REACH`: the coarse range without the generator's trees and their far models after it. */
-  readonly far: readonly [number, number];
 }
 
 /**
- * What the tiles add after the block's own parts: per tile its pieces' models in full, then coarse, the
- * generator's trees before the rest, then those trees from afar (`placements`): so the coarse level and the far one are each one range.
- * `parts` build those models, one a part, so a frame does not build them all.
+ * What the tiles add after the block's own parts: per tile its pieces' models in full, then coarse
+ * (`placements`). `parts` build those models, one a part, so a frame does not build them all.
  */
 export class TileLayout {
   readonly placements: Placement[] = [];
   readonly parts: BakePart[] = [];
-  private readonly groups: { readonly x: number; readonly z: number; readonly full: readonly Placement[]; readonly trees: readonly Placement[]; readonly rest: readonly Placement[]; readonly far: readonly Placement[] }[] = [];
+  private readonly groups: { readonly x: number; readonly z: number; readonly full: readonly Placement[]; readonly coarse: readonly Placement[] }[] = [];
 
   constructor(pieces: readonly WorldProp[], quality: RenderQuality, ground?: DrawnGround) {
     const groups = new Map<string, WorldProp[]>();
@@ -113,13 +107,10 @@ export class TileLayout {
     for (const key of [...groups.keys()].sort()) {
       const list = groups.get(key)!;
       const [tx, tz] = key.split("_").map(Number) as [number, number];
-      const at = (of: readonly WorldProp[], coarse: boolean) => of.flatMap((p) => tilePiece(p, quality, coarse, ground));
-      const grown = (p: WorldProp): boolean => quality !== "low" && p.prop === "tree" && grownOf(p.shape) !== null;
-      const [trees, rest] = [list.filter(grown), list.filter((p) => !grown(p))];
-      const far = trees.map((p) => ({ model: () => farGrownOf(p.shape)!, at: p }));
-      const group = { x: (tx + 0.5) * DETAIL_TILE, z: (tz + 0.5) * DETAIL_TILE, full: at(list, false), trees: at(trees, true), rest: at(rest, true), far };
+      const at = (coarse: boolean) => list.flatMap((p) => tilePiece(p, quality, coarse, ground));
+      const group = { x: (tx + 0.5) * DETAIL_TILE, z: (tz + 0.5) * DETAIL_TILE, full: at(false), coarse: at(true) };
       this.groups.push(group);
-      this.placements.push(...group.full, ...group.trees, ...group.rest, ...group.far);
+      this.placements.push(...group.full, ...group.coarse);
     }
     this.parts = this.placements.map(({ model }) => () => void model());
   }
@@ -128,26 +119,17 @@ export class TileLayout {
   tiles(own: number): DetailTile[] {
     let end = own;
     const range = (list: readonly Placement[]): [number, number] => [end, (end = list.reduce((n, { model }) => n + model().indices.length, end))];
-    return this.groups.map(({ x, z, full, trees, rest, far }) => {
-      const [whole, thin, both, away] = [range(full), range(trees), range(rest), range(far)];
-      return { x, z, full: whole, coarse: [thin[0], both[1]], far: [both[0], away[1]] };
-    });
+    return this.groups.map(({ x, z, full, coarse }) => ({ x, z, full: range(full), coarse: range(coarse) }));
   }
 }
 
-/** Further apart than this two looks of the camera are a jump (m), and the tiles change at once. */
-const JUMP = 25;
-
 /**
  * A block mesh's level per tile: its index buffer made of the block's own triangles and each tile's
- * full, coarse or far range, set again only when a tile changes its level; in play by a fade (`tile-fade.ts`).
+ * full or coarse range, set again only when a tile changes its level.
  */
 export class TileLod {
-  /** A tile's level: 0 in full, 1 coarse, 2 from afar. */
-  private readonly level: number[];
+  private readonly full: boolean[];
   private set = false;
-  private readonly fade: TileFade;
-  private last: { readonly x: number; readonly z: number } | null = null;
 
   constructor(
     private readonly mesh: Mesh,
@@ -156,50 +138,34 @@ export class TileLod {
     private readonly own: number,
     private readonly tiles: readonly DetailTile[],
   ) {
-    this.level = tiles.map(() => 2);
-    this.fade = new TileFade(mesh, indices);
+    this.full = tiles.map(() => false);
   }
 
-  /**
-   * The levels for the camera at `eye`, `dt` s after the last look: a tile fades into its new level; without `dt`, or after
-   * a jump of the camera, at once. True when a level changed.
-   */
-  show(eye: { readonly x: number; readonly z: number }, dt = 0): boolean {
-    const smooth = dt > 0 && this.set && this.last !== null && Math.hypot(eye.x - this.last.x, eye.z - this.last.z) < JUMP;
-    this.last = { x: eye.x, z: eye.z };
-    if (smooth) this.fade.update(dt);
-    else this.fade.end();
-    // One change at a time: what falls due meanwhile waits for its end.
-    if (this.fade.running) return false;
-    const was = [...this.level];
+  /** The levels for the camera at `eye`; true when the index buffer changed. */
+  show(eye: { readonly x: number; readonly z: number }): boolean {
     let changed = !this.set;
     this.tiles.forEach((t, i) => {
       const d = Math.hypot(t.x - eye.x, t.z - eye.z);
-      const now = this.level[i]!;
-      const level = d < DETAIL_REACH + (now === 0 ? HYSTERESIS : 0) ? 0 : d < FAR_REACH + (now <= 1 ? HYSTERESIS : 0) ? 1 : 2;
-      if (level !== now) changed = true;
-      this.level[i] = level;
+      const full = d < DETAIL_REACH + (this.full[i] ? HYSTERESIS : 0);
+      if (full !== this.full[i]) changed = true;
+      this.full[i] = full;
     });
     if (!changed) return false;
     this.set = true;
-    if (smooth) {
-      const turned = this.tiles.flatMap((_, i) => (was[i] === this.level[i] ? [] : [i]));
-      this.fade.start(turned.map((i) => this.range(i, was[i]!)), turned.map((i) => this.range(i, this.level[i]!)), () => this.draw());
-    } else this.draw();
+    const ranges: (readonly [number, number])[] = [[0, this.own], ...this.tiles.map((t, i) => (this.full[i] ? t.full : t.coarse))];
+    const count = ranges.reduce((n, [a, b]) => n + b - a, 0);
+    const out = this.indices instanceof Uint16Array ? new Uint16Array(count) : new Uint32Array(count);
+    let at = 0;
+    for (const [a, b] of ranges) {
+      out.set(this.indices.subarray(a, b), at);
+      at += b - a;
+    }
+    this.mesh.setIndices(out, this.mesh.getTotalVertices());
     return true;
-  }
-
-  private range(tile: number, level: number): readonly [number, number] {
-    const t = this.tiles[tile]!;
-    return [t.full, t.coarse, t.far][level]!;
-  }
-
-  private draw(): void {
-    this.mesh.setIndices(indicesOf(this.indices, [[0, this.own], ...this.tiles.map((_, i) => this.range(i, this.level[i]!))]), this.mesh.getTotalVertices());
   }
 
   /** Tiles drawn in full now (debug and tests). */
   get fullTiles(): number {
-    return this.level.filter((l) => l === 0).length;
+    return this.full.filter(Boolean).length;
   }
 }

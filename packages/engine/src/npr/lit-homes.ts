@@ -31,9 +31,10 @@ const [CC, RR, CR, B, C, R, MORE] = LIT_HOMES.by.map((n) => n.toFixed(1));
 /** In `facadeGlass`, after `lit`. */
 export const LIT_HOMES_GLSL = /* glsl */ `#ifdef WORN
   if (meta.y > ${WORN_MARK - 0.5} && meta.y < ${WORN_TOP}.0 && !${TOWN_WALL} && row > 0.5) {
-    float roll = mod(c * c * ${CC} + row * row * ${RR} + c * row * ${CR} + floor(seed * 256.0) * ${B} + c * ${C} + row * ${R} + ${MORE}, ${LIT_HOMES.parts}.0);
+    float bin = floor(seed * 256.0);
+    float roll = mod(c * c * ${CC} + row * row * ${RR} + c * row * ${CR} + bin * ${B} + c * ${C} + row * ${R} + ${MORE}, ${LIT_HOMES.parts}.0);
     lit = max(lit, step(roll + 0.5, ${LIT_HOMES.lit}.0 * night));
-    vec3 home = vec3(floor(seed * 256.0), c, row);
+    vec3 home = vec3(bin, c, row);
     if (${LIT_HOMES.more.map((m) => `distance(home, vec3(${m.map((n) => n.toFixed(1)).join(", ")})) < 0.5`).join(" || ")}) lit = max(lit, step(0.5, night));
   }
 #endif`;
