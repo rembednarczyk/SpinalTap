@@ -6416,12 +6416,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-2304 Test zaparkowanych aut (tile-registry-parked) przekracza próg czasu na wolnym runnerze
-- Ważność: S4 · Zasięg: CI, zadanie Unit test time
-- Opis: #2238 (400a7b40f), zmiana tylko w engine: test kolejności aut kafli przekroczył próg czasu, cały przebieg był wolniejszy niż main. Skrócić test albo podzielić (it.each), progu nie podnosić.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim
-
 ### G-2305 Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
 - Ważność: S3 · Zasięg: Grodzka, poranne dostawy
 - Opis: Kontrola #2239: auto dostawcze staje na s 114 przed wrogiem hebi-grodzka-bridge-2 (651,2; 69,3) w ziarnach 1, 2, 11 i 12, tak samo na main. To wrogowie na stałym miejscu, więc zmiana dla przechodniów (G-2283) ich nie dotyczy.
@@ -6438,18 +6432,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: Krakowskie s 48 i 321, Grodzka d/1 s 86, rzadko
 - Opis: Kontrola #2239: krok w bok blokuje bryła, krok w tył auto (koniec makeWayForVan w van-way.ts). Po naprawie G-2283 zdarza się w 1 z 200 spotkań, na main było 15 z 215. Możliwa naprawa: przechodzień, który chwilę nie rusza z miejsca, idzie do przodu przed auto.
 - Status: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-
-### G-2309 Dwa tory pieszych kończą się na przeszkodzie
-- Ważność: S4 · Zasięg: w436266760 przy (559,9; 103,5) i w56965515 przy (733,1; 160,9)
-- Opis: Pomiar przy #2231: przechodzień idący torem staje na dobre; na pierwszym torze jest odcinek 1,1 m poniżej otoczenia. Sprawdzić razem z NMT i kuratorem.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim
-
-### G-2310 Tłum omija ścianę kliniki szerzej niż inne ściany
-- Ważność: S4 · Zasięg: Krakowskie Przedmieście 7, w67499277
-- Opis: Pomiar: przechodnie trzymają się 32 cm dalej od tej ściany niż od sąsiednich. Podejrzana bryła portalu szersza od rysunku.
-- Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2311 Pasek kamizelki Seki odstaje od ciała na krawędzi

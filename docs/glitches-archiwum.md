@@ -2,6 +2,24 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2310 Tłum omija ścianę kliniki szerzej niż inne ściany
+- Ważność: S4 · Zasięg: Krakowskie Przedmieście 7, w67499277
+- Opis: Pomiar: przechodnie trzymają się 32 cm dalej od tej ściany niż od sąsiednich. Podejrzana bryła portalu szersza od rysunku.
+- Status: naprawione (31.12, 2247 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2309 Dwa tory pieszych kończą się na przeszkodzie
+- Ważność: S4 · Zasięg: w436266760 przy (559,9; 103,5) i w56965515 przy (733,1; 160,9)
+- Opis: Pomiar przy #2231: przechodzień idący torem staje na dobre; na pierwszym torze jest odcinek 1,1 m poniżej otoczenia. Sprawdzić razem z NMT i kuratorem.
+- Status: naprawione (31.12, 2247 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2304 Test zaparkowanych aut (tile-registry-parked) przekracza próg czasu na wolnym runnerze
+- Ważność: S4 · Zasięg: CI, zadanie Unit test time
+- Opis: #2238 (400a7b40f), zmiana tylko w engine: test kolejności aut kafli przekroczył próg czasu, cały przebieg był wolniejszy niż main. Skrócić test albo podzielić (it.each), progu nie podnosić.
+- Status: naprawione (31.12, 2247 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-2308 Seki zatrzymuje się tuż za schodami w dwóch miejscach
 - Ważność: S3 · Zasięg: (603,1; −184,6) i (−288,7; −6,5)
 - Opis: Pomiar przy #2231: po zejściu ze stopni postać staje na granicy schodów i terenu i trzeba obejść to miejsce. Niesprawdzone, czy to próg terenu, czy bryła.
