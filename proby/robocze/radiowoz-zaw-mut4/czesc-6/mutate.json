@@ -1,0 +1,347 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "90336156da9733b4668bd20603904008852f593f",
+ "baseline": {
+  "files": 3,
+  "tests": 44,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2290: obrót wszędzie, nie tylko przy zawracaniu",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-held.test.ts > a unit held up where its way turns back (G-2290) turning there faster than 0.1 rad/s it gets on: AssertionError: expected [ true, true, true, true ] to deeply equal [ false, true, true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ],
+   "key": "4ff89b48f53a1b92"
+  },
+  {
+   "name": "G-2290: także w drodze powrotnej",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-held.test.ts > a unit held up where its way turns back (G-2290) it stops there as at its call's place, on its way to a call alone, not on its way back nor on Tessen's hunt: AssertionError: expected [ 'respond', 'arrive', 'gone', …(1) ] to deeply equal [ 'respond', 'arrive', 'return', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ],
+   "key": "38ef642b254611a4"
+  },
+  {
+   "name": "G-2290: inne piętro jak to samo",
+   "file": "packages/sim/src/systems/ai/steering.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-held.test.ts > a unit held up where its way turns back (G-2290) a way on foot is as long as it is round what stands between, and none where the guards' walk finds none: AssertionError: expected [ Infinity, 28.00810967829474 ] to deeply equal [ Infinity, Infinity ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ],
+   "key": "b9499675120b8f05"
+  },
+  {
+   "name": "STEP ×0,5",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 44,
+    "unfinished": 43,
+    "failedFiles": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-held.test.ts > a unit held up where its way turns back (G-2290) after every 16 s of standing, and only there: AssertionError: expected [ false, false, true, false ] to deeply equal [ false, true, true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts"
+   ],
+   "key": "3220329e69226308",
+   "auto": {
+    "constant": "STEP",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "steering.ts:246 warunek",
+   "file": "packages/sim/src/systems/ai/steering.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 44,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-held.test.ts > a unit held up where its way turns back (G-2290) nor where one of them has no way there, or none back: AssertionError: 43 m and 45 m, both ways: expected 'respond' to be 'arrive' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts"
+   ],
+   "key": "1816d1bf98e1e2bc"
+  },
+  {
+   "name": "police-stages.ts:191 argument",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 44,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-held.test.ts > a unit held up where its way turns back (G-2290) it stops there as at its call's place, on its way to a call alone, not on its way back nor on Tessen's hunt: AssertionError: expected [ Array(4) ] to deeply equal [ 'respond', 'arrive', 'return', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts"
+   ],
+   "key": "f1e1269cdf6bcda8"
+  },
+  {
+   "name": "police-crew.ts:146 warunek 2",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 44,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-held.test.ts > a unit held up where its way turns back (G-2290) back to its door the level of a call's place more than 1 m off the ground there is none to walk by: AssertionError: expected 0.11515927235038959 to be close to -0.95, received difference is 1.0651592723503895, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts"
+   ],
+   "key": "59dd6483e07f24a7"
+  },
+  {
+   "name": "police-turn.ts:234 warunek",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 44,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-held.test.ts > a unit held up where its way turns back (G-2290) turning there faster than 0.1 rad/s it gets on: AssertionError: expected [ true, true, true, true ] to deeply equal [ true, false, false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts"
+   ],
+   "key": "df102cd57e726b0b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Radiowóz przy zawracaniu i na ostrym zakręcie (G-2290, G-2291)",
+  "mutacje": [
+   {
+    "nazwa": "G-2290: obrót wszędzie, nie tylko przy zawracaniu",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": ">= HELD.turning && foldNear(path, along, STEP) !== null",
+    "zamiana": ">= HELD.turning",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2290: także w drodze powrotnej",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "if (!hunt && u.stage === \"respond\" && heldAtTurn",
+    "zamiana": "if (!hunt && heldAtTurn",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2290: inne piętro jak to samo",
+    "plik": "packages/sim/src/systems/ai/steering.ts",
+    "tekst": "  if (heightApart(world, goal, from) > SAME_FLOOR) return Infinity;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+   },
+   {
+    "nazwa": "STEP ×0,5",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "const STEP = 0.5;",
+    "zamiana": "const STEP = 0.25;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-corner-streets.test.ts"
+    ],
+    "auto": {
+     "constant": "STEP",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "steering.ts:246 warunek",
+    "plik": "packages/sim/src/systems/ai/steering.ts",
+    "tekst": "  const start = field ? startOf(field, from) : -1;",
+    "zamiana": "  const start = false ? startOf(field, from) : -1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-corner-streets.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/ai/steering.ts:246 field → false",
+     "symbol": "walkLength"
+    }
+   },
+   {
+    "nazwa": "police-stages.ts:191 argument",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "  if (!hunt && u.stage === \"respond\" && heldAtTurn(u.path, u.along, u.stuck, dt) && walksThere(ctx, u, body)) return true;",
+    "zamiana": "  if (!hunt && u.stage === \"respond\" && heldAtTurn(u.path, 0, u.stuck, dt) && walksThere(ctx, u, body)) return true;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-corner-streets.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/police-stages.ts:191 u.along → 0",
+     "symbol": "drive"
+    }
+   },
+   {
+    "nazwa": "police-crew.ts:146 warunek 2",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "apart > OTHER_FLOOR",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-corner-streets.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-crew.ts:146 apart > OTHER_FLOOR → true",
+     "symbol": "crewWalk"
+    }
+   },
+   {
+    "nazwa": "police-turn.ts:234 warunek",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "Math.abs(car.ang.y) >= HELD.turning",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-short.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-corner-streets.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-turn.ts:234 Math.abs(car.ang.y) >= HELD.turning → true",
+     "symbol": "turnsBack"
+    }
+   }
+  ]
+ }
+}

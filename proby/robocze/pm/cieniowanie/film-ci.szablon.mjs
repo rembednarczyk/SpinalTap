@@ -1,7 +1,7 @@
 // node film-ci.mjs <scena> <dzis|nowe> [co ktora klatka]: klatki JPG do OUT/<scena>-<jak>-NNN.jpg, 12 na sekunde, staly krok
 import { readFileSync, readdirSync, writeFileSync } from "node:fs"; import { join } from "node:path";
 const { openGame } = await import(process.env.ZDJECIA_LIB);
-const [nazwa, jak, co = "1"] = process.argv.slice(2), D = process.env.DIST_PO, DT = "getDeltaTime(){return this._deltaTime}";
+const [nazwa, jak, co = "1", od_ = "0", do_ = "999"] = process.argv.slice(2), D = process.env.DIST_PO, DT = "getDeltaTime(){return this._deltaTime}";
 for (const f of readdirSync(join(D, "assets"))) if (f.endsWith(".js")) { const p = join(D, "assets", f), t = readFileSync(p, "utf8"); if (t.includes(DT)) writeFileSync(p, t.replace(DT, "getDeltaTime(){return globalThis.__dt??this._deltaTime}")); }
 const scena = (page, z) => page.evaluate(async (z) => {
   let w; const s = window.__seki, kl = () => new Promise((r) => requestAnimationFrame(() => r()));
@@ -52,23 +52,28 @@ await page.evaluate(async ({ f, V }) => {
   // Port renderera z RenderSync, do broni i błysku wystrzału.
   window.__port = s.session.flow.deps.session.render; if (typeof window.__port?.playEffect !== "function") throw new Error("brak portu renderera");
   const kto = [s.session.sim.player(), ...[...w].filter((e) => e.view?.kind === "enemy" && e.id > 4400000)]; window.__kto = kto;
-  if (f.strzaly) { const bron = { id: "unity9", grade: 1 }; for (const e of kto.slice(1)) delete e.velocity; window.__uzbroj = () => { for (const e of kto) { __port.setAppearance(e.id, { weapons: { primary: __BRON__, secondary: null, melee: null, active: "primary" }, garments: {}, implants: [] }); __port.playEffect({ kind: "weapon", entityId: e.id, drawn: true, slot: "primary", instant: true }); } }; }
+  if (f.strzaly) { const bron = { id: "unity9", grade: 1 }; window.__uzbroj = () => { for (const e of kto) { __port.setAppearance(e.id, { weapons: { primary: __BRON__, secondary: null, melee: null, active: "primary" }, garments: {}, implants: [] }); __port.playEffect({ kind: "weapon", entityId: e.id, drawn: true, slot: "primary", instant: true }); } }; }
   s.view(...(({ oko, cel }) => [oko, cel])(f.k0)); globalThis.__dt = 0;
   const end = performance.now() + 240000, od = s.frames(); while (!(s.frames() > od + 4 && s.citySettled() && s.modelsLoading() === 0)) { if (performance.now() > end) break; await kl(); }
   window.__uzbroj?.(); globalThis.__dt = 1000 / 12;
 }, { f: { ...JSON.parse(JSON.stringify(f)), k0: (([oko, cel]) => ({ oko, cel }))(f.kam(0, { ...f.scena.seki, y: f.scena.seki.y ?? -0.7 })) }, V });
 console.log("gotowa", !!(await page.evaluate(() => !!window.__port)), ((Date.now() - t0) / 1000).toFixed(0), "s");
-for (let i = 0; i < f.n; i += +co) {
-  const p = await page.evaluate(async ({ wej, kroki, t, strzal }) => { const s = window.__seki; s.step(kroki, wej ?? undefined);
+// Cała pętla w jednym wywołaniu strony: jedna klatka renderera na jedno ujęcie, zegar rusza tylko na nią, więc ruch jest ten sam w obu wersjach.
+await page.exposeFunction("__zapis", (i, b, p) => { writeFileSync(`${process.env.OUT}/${nazwa}-${jak}-${String(i).padStart(3, "0")}.jpg`, Buffer.from(b, "base64")); if (i % 6 === 0) console.log(i, p, ((Date.now() - t0) / 1000).toFixed(0), "s"); });
+await page.evaluate(async ({ f, co, od_, do_, kam }) => {
+  const s = window.__seki, kl = () => new Promise((r) => requestAnimationFrame(() => r())), k_ = eval(kam), plotno = window.__kamera.getScene().getEngine().getRenderingCanvas(), zapisy = [];
+  let czas = 0; globalThis.__dt = 0; await kl();
+  for (let i = 0; i < Math.min(f.n, do_); i++) {
+    s.step(5, f.wejscie ?? undefined); const t = i / 12, p = s.state().player, strzal = f.strzaly?.includes(i) ? (i < 32 ? 1 : 2) : 0;
     for (const c of window.__ida) { const x = c.x + c.v * t; c.e.position = { x, y: c.e.position.y, z: c.z }; c.e.prevPosition = { ...c.e.position }; c.e.velocity = { x: c.v, y: 0, z: 0 }; }
-    const pl = s.state().player;
+    czas += 1000 / 12; if (i < od_ || i % co) continue;
     if (window.__uzbroj) { const [a, b] = window.__kto; for (const e of [a, b]) window.__port.updateTransform(e.id, { position: e.position, yaw: e.yaw, pitch: 0, speed: 0, aim: 1, aimZoom: 1 });
       if (strzal) { const [k, c] = strzal === 1 ? [a, b] : [b, a]; window.__port.playEffect({ kind: "muzzle-flash", shooterId: k.id, from: { x: k.position.x, y: k.position.y + 1.4, z: k.position.z }, to: { x: c.position.x, y: c.position.y + 1.2, z: c.position.z } }); } }
-    return pl; }, { wej: f.wejscie, kroki: 5 * +co, t: i / 12, strzal: f.strzaly?.includes(i) ? (i < 32 ? 1 : 2) : 0 });
-  const [oko, cel] = f.kam(i / 12, p);
-  const jpg = await page.evaluate(async ({ oko, cel }) => { const s = window.__seki; s.view(oko, cel); const od = s.frames(); while (s.frames() < od + 1) await new Promise((r) => requestAnimationFrame(() => r())); const u = s.capture(), im = await createImageBitmap(await (await fetch(u)).blob()), c = new OffscreenCanvas(im.width, im.height); c.getContext("2d").drawImage(im, 0, 0); const b = new Uint8Array(await (await c.convertToBlob({ type: "image/jpeg", quality: 0.93 })).arrayBuffer()); let o = ""; for (const x of b) o += String.fromCharCode(x); return btoa(o); }, { oko, cel });
-  writeFileSync(`${process.env.OUT}/${nazwa}-${jak}-${String(i).padStart(3, "0")}.jpg`, Buffer.from(jpg, "base64"));
-  if (i % 12 === 0) console.log(i, JSON.stringify(p), ((Date.now() - t0) / 1000).toFixed(0), "s");
-}
+    const [oko, cel] = k_(t, p); s.view(oko, cel); globalThis.__dt = strzal ? 16 : czas; czas = strzal ? czas - 16 : 0;
+    const od = s.frames(); while (s.frames() < od + 1) await kl(); globalThis.__dt = 0;
+    zapisy.push(window.__zapis(i, plotno.toDataURL("image/jpeg", 0.93).split(",")[1], JSON.stringify(p)));
+  }
+  await Promise.all(zapisy);
+}, { f: JSON.parse(JSON.stringify(f)), co: +co, od_: +od_, do_: +do_, kam: "const E = Math.PI / 2; (" + f.kam.toString() + ")" });
 console.log("bledy shadera", JSON.stringify(await page.evaluate(() => { const e = window.__kamera.getScene().getEngine(); return Object.values(e._compiledEffects).filter((x) => x.getCompilationError?.() || !x.isReady()).map((x) => [String(x.name?.fragment ?? x.name).slice(0, 40), x.isReady(), String(x.getCompilationError()).slice(0, 500), String(x.defines).slice(0, 400)]).slice(0, 6); })));
 await g.stop();

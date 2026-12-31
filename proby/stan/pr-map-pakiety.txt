@@ -1,2 +1,3 @@
 2244|/home/user/SpinalTap/.claude/worktrees/radiowoz
 2246|/home/user/SpinalTap/.claude/worktrees/graffiti
+2247|/home/user/SpinalTap/.claude/worktrees/przejscia

@@ -1,0 +1,5 @@
+S=/tmp/claude-0/s/999399459739/scratchpad; cd $S/v-graffiti-wt
+while ! grep -q KONIEC $S/v-graffiti-mr.log 2>/dev/null; do sleep 3; done
+F=$(git diff --name-only origin/main...HEAD -- packages/app/public/map | tr '\n' ' ')
+timeout 900 pnpm -s dowod tools/osm-import/test/graffiti-map.test.ts packages/engine/test/wall-graffiti.test.ts packages/engine/test/decal-models.test.ts --files $F packages/engine/src/npr/toon-material-factory.ts packages/engine/src/npr/toon-material.ts packages/engine/src/npr/presets.ts packages/engine/src/renderer/mapcity/decal-models.ts packages/engine/src/renderer/mapcity/decal-paint.ts --base origin/main --out $S/v-graffiti-dow > $S/v-graffiti-dow.log 2>&1
+sed -i "/^    raised: decalWalls/d" tools/osm-import/src/props-build.ts; /home/user/bin/seki-heavy timeout 850 pnpm -s osm:props > $S/v-graffiti-pm-raised.log 2>&1; echo "raised kod $?" > $S/v-graffiti-pm.txt; git diff --stat -- packages/app/public/map | tail -3 >> $S/v-graffiti-pm.txt; echo KONIEC >> $S/v-graffiti-pm.txt
