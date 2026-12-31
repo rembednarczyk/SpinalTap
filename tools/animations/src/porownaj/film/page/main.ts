@@ -81,6 +81,8 @@ const game = async (models: object) => {
       step(-take.before + i / 30, 1 / 30);
       aim();
     }
+    // The first-person arms are the whole heroine, standing at the origin, till their own code has cut them, which this loop never lets go on.
+    await nap(50);
     take.start?.(rig);
     const dt = 1 / 30 / shot.slow;
     for (let t = dt; t < shot.from; t += dt) step(t, dt);
