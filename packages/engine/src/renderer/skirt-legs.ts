@@ -13,19 +13,27 @@ import { solesOf } from "./soles";
  */
 
 /** How thick a leg is about its line at the hip, the knee and the ankle, in lengths of the thigh, and the cloth over it (m). */
-const [HIP, KNEE, ANKLE, CLOTH] = [0.19, 0.16, 0.12, 0.016];
+const [HIP, KNEE, ANKLE, CLOTH] = [0.19, 0.16, 0.12, 0.02];
 /** The cloth beside a leg goes with it, less and less so far to the side, in half widths of the row. */
 const ASIDE = 1.1;
 /** The belt holds the cloth at the waist, which hangs on its own wholly only so far down the skirt (of its height); the legs are felt from there on. */
 const BELT = 0.25;
-/** From the waist to the hem the cloth goes out in one line, the first of the way so much steeper than all of it: row by row it broke over the thigh. */
-const FLARES = 2;
-/** So far out at the hem the front and the back stay whole, and at most so far (m): over a thigh that lies it would be a bag. */
-const OUT = [[0.24, 0.4], [0.16, 0.26]] as const;
+/** Down to a knee that steps ahead, so far down the skirt, the cloth goes out in a bow, the first of the way steeper: row by row it broke over the thigh. */
+const [AT_KNEE, FLARES] = [0.62, 2];
+/** From the knee it hangs down again, and goes in no more than so much for a metre down. */
+const SLANT = 0.45;
+/** So far out ahead and behind it stays whole, and at most so far (m): over a thigh that lies it would be a bag. */
+const OUT = [[0.3, 0.4], [0.16, 0.26]] as const;
+/** What one side goes out the other goes in, so much of it and no further (m), as far as its legs have room: standing out both ways it was a hoop. */
+const [TAUT, IN] = [0.6, 0.1];
+/** The hem is never wider than this from the front to the back, of what it hangs still; a shin thrown back further, in a run, comes out under it, and the hem lies on the calf: up there wholly once the ankle is so far past it (m). */
+const [WIDEST, PAST] = [1.6, 0.05];
 /** A thigh is felt once it points to the ground (how far down it reaches, of its length): from a lying one, or knees drawn up on the back, the cloth slides off. */
 const DOWN = [0, 0.4] as const;
 /** The cloth is pushed out in so long a time (s) and no faster (m/s), and falls back slower: from a step to the next it stays out, on one that got up it is down before her stick stands in it. */
-const [GIVES, FASTEST, FALLS, SETTLES] = [0.03, 1.5, 0.28, 0.07];
+const [GIVES, FASTEST, RISES, FALLS, SETTLES] = [0.012, 2.6, 1.7, 0.06, 0.07];
+/** ... and the hem goes up with a calf that is thrown back so fast (m/s). */
+const FLICKS = 5;
 /** The skirt leans ahead with the body so far (radians), and at most so much further: of one that bends down it hangs on. */
 const LEANS = [0.17, 0.12] as const;
 
@@ -53,9 +61,15 @@ interface Skirt {
   readonly triangles: readonly number[];
   /** From the waist down. */
   readonly rows: readonly Row[];
-  /** How far each leg has the hem out ahead and behind (m); null: not on its legs. */
-  out: [[number, number], [number, number]] | null;
+  /** How far each leg has the cloth out ahead, behind and to its side (m); null: not on its legs. */
+  out: readonly (readonly [Out, Out, Out])[] | null;
+  /** How far up either calf has the hem behind (m). */
+  readonly up: [number, number];
 }
+/** How far out the cloth is at the knee and at the hem (m); negative: further in than it hangs. */
+type Out = [knee: number, hem: number];
+const WAYS = [0, 1, 2] as const;
+type Way = (typeof WAYS)[number];
 const skirts = new WeakMap<CharacterRig, Skirt>();
 
 /** A figure's long skirt is on; null: off again. */
@@ -86,7 +100,7 @@ export const wearSkirtLegs = (rig: CharacterRig, mesh: Mesh | null): void => {
   mesh.setVerticesData(VertexBuffer.PositionKind, still.slice(), true);
   mesh.setVerticesData(VertexBuffer.NormalKind, stillNormals.slice(), true);
   skirts.set(rig, {
-    mesh, still, stillNormals, at: still.slice(), normals: stillNormals.slice(), placeOf, facesIn, triangles, out: null,
+    mesh, still, stillNormals, at: still.slice(), normals: stillNormals.slice(), placeOf, facesIn, triangles, out: null, up: [0, 0],
     hung: Float32Array.from(hung), places: Float32Array.from(hung), facing: new Float32Array(hung.length),
     rows: [...rows].sort(([a], [b]) => b - a).map(([y, places]) => ({ y: y / 1e4, wide: most(places, 0), deep: most(places, 2), places })),
   });
@@ -114,28 +128,40 @@ const legAt = ([hip, knee, ankle]: readonly [Vector3, Vector3, Vector3], long: n
   return [a.x + (b.x - a.x) * k, a.z + (b.z - a.z) * k, long * (from + (to - from) * k) + CLOTH];
 };
 
-/** How far the hem goes out for a leg, ahead (0) or behind (1), so that all of the cloth is over it. */
-const outOver = (s: Skirt, leg: readonly [Vector3, Vector3, Vector3], long: number, way: 0 | 1): number => {
+const bow = (down: number): number => down * (FLARES - (FLARES - 1) * down);
+/** How far out the cloth is so far down (0..1). */
+const outAt = ([knee, hem]: Readonly<Out>, down: number): number => (down <= AT_KNEE ? knee * bow(down / AT_KNEE) : knee + ((hem - knee) * (down - AT_KNEE)) / (1 - AT_KNEE));
+const softly = (out: number, [whole, most]: readonly [number, number]): number => (out <= whole ? out : whole + (most - whole) * (1 - Math.exp((whole - out) / (most - whole))));
+
+/** How far the cloth goes out for a leg, ahead (0), behind (1) or to its side (2), so that all of it is over the leg. */
+const outOver = (s: Skirt, leg: readonly [Vector3, Vector3, Vector3], long: number, way: Way): Out => {
   const [top, hem] = [s.rows[0]!.y, s.rows.at(-1)!.y];
-  let out = 0;
+  const out: Out = [-IN, -IN];
   for (const { y, wide, deep } of s.rows) {
     const down = (top - y) / (top - hem);
     if (down < BELT) continue;
     const [x, z, r] = legAt(leg, long, y);
-    const cloth = deep * Math.sqrt(Math.max(0, 1 - ((Math.abs(x) + 0.5 * r) / wide) ** 2));
-    out = Math.max(out, ((way ? -z : z) + r - cloth) / flare(down));
+    const [along, across, to, by] = way === 2 ? [Math.abs(x), z, wide, deep] : [way ? -z : z, x, deep, wide];
+    const off = (Math.abs(across) + (way === 2 ? 0 : 0.5 * r)) / by;
+    // One far ahead or behind has the cloth out that way.
+    const lacks = (along + r - to * Math.sqrt(Math.max(0, 1 - off * off))) * (way === 2 ? 1 - smooth((off - 0.6) / 0.3) : 1);
+    if (down <= AT_KNEE) out[0] = Math.max(out[0], lacks / bow(down / AT_KNEE));
+    else {
+      const on = (down - AT_KNEE) / (1 - AT_KNEE);
+      // Nearly at the knee's row it is the knee that has to give.
+      if (on < 0.4) out[0] = Math.max(out[0], lacks);
+      out[1] = Math.max(out[1], (lacks - out[0] * (1 - on)) / Math.max(0.4, on));
+    }
   }
-  const [whole, most] = OUT[way];
-  const soft = out <= whole ? out : whole + (most - whole) * (1 - Math.exp((whole - out) / (most - whole)));
-  return soft;
+  if (way === 2) return [Math.max(0, out[0]), Math.max(0, out[1])];
+  const [knee, end] = [softly(out[0], OUT[way]), softly(out[1], OUT[way])];
+  return [knee, Math.max(end, knee - SLANT * (1 - AT_KNEE) * (top - hem))];
 };
 /** How much of the way of a leg the cloth goes that is at `x` in a row. */
 const besides = ([at, , r]: readonly [number, number, number], x: number, wide: number): number => 1 - smooth((Math.abs(x - at) - r) / (ASIDE * wide));
-/** How far out the cloth is so far down (0..1), of how far the hem is. */
-const flare = (down: number): number => down * (FLARES - (FLARES - 1) * down);
 /** Out at once, but for a jump, and back in its time. */
-const goTo = (from: number, to: number, dt: number, falls: number): number =>
-  to > from ? from + Math.min(FASTEST * dt, (to - from) * (1 - Math.exp(-dt / GIVES))) : to + (from - to) * Math.exp(-dt / falls);
+const goTo = (from: number, to: number, dt: number, [fastest, falls]: readonly [number, number]): number =>
+  to > from ? from + Math.min(fastest * dt, (to - from) * (1 - Math.exp(-dt / GIVES))) : to + (from - to) * Math.exp(-dt / falls);
 
 /** How far the skirt hangs back from the body that leans ahead (radians), as far as a leg stands ahead of it: one that lies on its front has them behind. */
 const hangsBack = (rig: CharacterRig, legs: readonly (readonly [Vector3, Vector3, Vector3])[]): number => {
@@ -144,6 +170,27 @@ const hangsBack = (rig: CharacterRig, legs: readonly (readonly [Vector3, Vector3
   if (lean <= LEANS[0]) return 0;
   const ahead = Math.max(0, ...legs.map(([hip, , ankle]) => Math.atan2(ankle.z - hip.z, hip.y - ankle.y)));
   return Math.min(ahead, lean - LEANS[0] - LEANS[1] * (1 - Math.exp((LEANS[0] - lean) / LEANS[1])));
+};
+
+/** Ahead and behind: how far out the cloth hangs beside the legs, drawn in by what the other side goes out, and over each of them; the hem no wider than `WIDEST`. */
+const liesAt = (s: Skirt, out: NonNullable<Skirt["out"]>): readonly { readonly still: Out; readonly legs: readonly [Out, Out] }[] => {
+  const most = ([0, 1] as const).map((way) => Math.max(0, out[0]![way][1], out[1]![way][1]));
+  const over = Math.max(0, most[0]! + most[1]! - 2 * (WIDEST - 1) * s.rows.at(-1)!.deep);
+  return ([0, 1] as const).map((way) => {
+    const drawn = -Math.min(IN, TAUT * most[1 - way]!);
+    const still: Out = [drawn, drawn];
+    // What is too much is taken from behind: ahead there is the knee.
+    const cut = way ? most[1]! - over : Infinity;
+    return { still, legs: [0, 1].map((i) => [Math.max(drawn, out[i]![way][0]), Math.max(drawn, Math.min(cut, out[i]![way][1]))]) as [Out, Out] };
+  });
+};
+
+/** How far up the hem goes that is `far` behind (m), to lie on a shin that comes out under it. */
+const onCalf = ([, knee, ankle]: readonly [Vector3, Vector3, Vector3], long: number, hem: number, far: number): number => {
+  const [from, to] = [long * KNEE - knee.z, long * ANKLE - ankle.z];
+  if (to <= far) return 0;
+  const y = ankle.y + (knee.y - ankle.y) * Math.min(1, (to - far) / Math.max(1e-3, to - from));
+  return Math.max(0, y - hem) * smooth((to - far) / PAST);
 };
 
 /** The skirt of a figure that shows every bone of its clip lies over its legs, after all its poses. */
@@ -168,23 +215,31 @@ export const skirtOverLegs = (rig: CharacterRig, dt: number): void => {
   const back = hangsBack(rig, legs) * share;
   // As the skirt sees them, which hangs back from its waist.
   for (const p of legs.flat()) turnAbout(top, p, -back);
-  const wants = legs.map((leg, i) => [felt[i]! * outOver(s, leg, long, 0), felt[i]! * outOver(s, leg, long, 1)]) as [[number, number], [number, number]];
+  const wants = legs.map((leg, i) => WAYS.map((way) => outOver(s, leg, long, way).map((v) => felt[i]! * v))) as [[Out, Out, Out], [Out, Out, Out]];
   const out = (s.out ??= wants);
-  for (const i of [0, 1] as const) for (const way of [0, 1] as const) out[i][way] = goTo(out[i][way], wants[i][way], dt, rig.knockedAt === undefined ? FALLS : SETTLES);
+  const pace = rig.knockedAt === undefined ? ([FASTEST, FALLS] as const) : ([RISES, SETTLES] as const);
+  for (const i of [0, 1] as const) for (const way of WAYS) for (const k of [0, 1] as const) out[i]![way][k] = goTo(out[i]![way][k], wants[i][way][k], dt, pace);
+  const lies = liesAt(s, out);
+  for (const i of [0, 1] as const) s.up[i] = goTo(s.up[i], covers * felt[i]! * onCalf(legs[i], long, hem, s.rows.at(-1)!.deep + lies[1]!.legs[i]![1]), dt, [FLICKS, pace[1]]);
   for (const { y, wide, deep, places } of s.rows) {
     const down = (top - y) / (top - hem);
-    const [by, turn] = [covers * flare(down), back * smooth(down / BELT)];
+    const turn = back * smooth(down / BELT);
     const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
     const [left, right] = [legAt(legs[0], long, y), legAt(legs[1], long, y)];
+    const aside = out.map((o) => (covers * outAt(o[2], down)) / wide) as [number, number];
+    const at = lies.map(({ still: rest, legs: over }) => [outAt(rest, down), outAt(over[0], down), outAt(over[1], down)] as const);
     for (const p of places) {
       const [x, z] = [s.hung[p * 3]!, s.hung[p * 3 + 2]!];
       const way = z < 0 ? 1 : 0;
       // The seam at the side stays where it is.
       const faces = smooth((2 * Math.abs(z)) / deep);
-      const goes = Math.max(out[0][way] * besides(left, x, wide), out[1][way] * besides(right, x, wide));
-      const to = z + (way ? -1 : 1) * by * faces * goes;
-      s.places[p * 3 + 1] = top + (y - top) * cos + to * sin;
-      s.places[p * 3 + 2] = to * cos - (y - top) * sin;
+      const [rest, l, r] = at[way]!;
+      const goes = rest + Math.max(0, (l - rest) * besides(left, x, wide), (r - rest) * besides(right, x, wide));
+      const to = z + (way ? -1 : 1) * covers * faces * goes;
+      const under = y - top + (way ? faces * smooth((down - AT_KNEE) / (1 - AT_KNEE)) * Math.max(s.up[0] * besides(left, x, wide), s.up[1] * besides(right, x, wide)) : 0);
+      s.places[p * 3] = x * (1 + aside[x < 0 ? 0 : 1]);
+      s.places[p * 3 + 1] = top + under * cos + to * sin;
+      s.places[p * 3 + 2] = to * cos - under * sin;
     }
   }
   draw(s);

@@ -65,6 +65,10 @@ export const CAST_SHOTS: readonly Shot[] = [
   ...of("ganger", "ganger", [STOPS]),
   ...of("ume", "Ume", [GETS_UP, GETS_UP_BEHIND, RUN_AHEAD]),
   ...of("sachiko", "Sachiko", [GETS_UP, WALK]),
+  // Every long skirt, side on in each of its movements.
+  ...of("sachiko", "Sachiko", [RUN]),
+  ...of("kiku", "Kiku", [WALK, RUN, GETS_UP]),
+  ...of("setsuko", "Setsuko", [WALK, RUN, GETS_UP]),
 ];
 
 /** A joint of the figure at a picture, from the figure's place, and how far the body goes round it (m). */
