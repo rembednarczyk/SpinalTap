@@ -1,14 +1,14 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type AbstractMesh, MeshClass, Scene, Skeleton, TransformNode, Vector3, VertexBuffer, VertexData } from "../src/babylon";
+import { type AbstractMesh, Scene, Vector3, VertexBuffer } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { setWeaponDrawn } from "../src/renderer/character-animation";
 import { type CharacterDescriptor, CharacterViews } from "../src/renderer/character-views";
-import { buildPlate } from "../src/renderer/model-apron";
 import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
+import { plateOver } from "../src/renderer/plate-geometry";
 import { readModelFile, serveModels } from "./game-models";
 import { weightsOf } from "./weights-of";
 
@@ -190,23 +190,28 @@ describe("the ballistic vest on a model (G-870)", () => {
     }
   });
 
-  it("takes over the shoulders the cloth that faces in at the neck only while it faces up 0.4 or more", () => {
-    // A strip of cloth on the shoulder of a 1.7 m figure, its normals to the centre line, `up` of them upwards.
-    const straps = (up: number): number => {
-      const scene = new Scene(new NullEngine());
-      const cloth = new MeshClass("cloth", scene);
-      const strip = [0.055, 1.36, -0.02, 0.065, 1.36, -0.02, 0.06, 1.36, 0.02];
-      const data = new VertexData();
-      // The figure's height and centre line come from every vertex: feet, crown, and the strip's mirror image.
-      data.positions = [...strip, ...strip.map((v, i) => (i % 3 === 0 ? -v : v)), 0, 0, 0, 0, 1.7, 0];
-      data.normals = Array.from({ length: 8 }, () => [-Math.sqrt(1 - up * up), up, 0]).flat();
-      data.indices = [0, 1, 2];
-      data.applyToMesh(cloth);
-      cloth.skeleton = new Skeleton("bones", "bones", scene);
-      cloth.metadata = { toonSource: { source: { part: "torso" } } };
-      return buildPlate(scene, "plate", [cloth], new TransformNode("body", scene))?.getTotalIndices() ?? 0;
+  it("lies on a top of its own shape, whatever hangs out of it, or is none where the top has a hole", () => {
+    /** A barrel of a top, 24 sides, from the hips to the neck, its middle row `out` further ahead. */
+    const top = (out: number, from = 0.85) => {
+      const [positions, indices]: [number[], number[]] = [[], []];
+      const rows = [from, 1.05, 1.1, 1.15, 1.26, 1.31];
+      rows.forEach((y, j) => {
+        const r = y > 1.3 ? 0.05 : 0.12;
+        for (let i = 0; i < 24; i++) {
+          const a = (i / 24) * 2 * Math.PI;
+          positions.push(r * Math.sin(a), y, r * Math.cos(a) + (j === 2 && i === 0 ? out : 0));
+          if (j > 0) indices.push((j - 1) * 24 + i, j * 24 + i, j * 24 + ((i + 1) % 24), (j - 1) * 24 + i, j * 24 + ((i + 1) % 24), (j - 1) * 24 + ((i + 1) % 24));
+        }
+      });
+      return { positions, indices, bones: () => [[3, 0.5], [4, 0.5]] as const };
     };
-    expect([straps(0.3), straps(0.39)]).toEqual([0, 0]);
-    expect([straps(0.41), straps(0.9)].every((n) => n > 0)).toBe(true);
+    const points = (p: readonly number[]) => Array.from({ length: p.length / 3 }, (_, i) => p.slice(i * 3, i * 3 + 3) as [number, number, number]);
+    const plain = plateOver(top(0))!;
+    const folded = points(plateOver(top(0.01))!.positions);
+    // The hem is one straight line, and the plate stands ahead of a fold.
+    expect(Math.min(...points(plain.positions).map(([, y]) => y))).toBeCloseTo(0.9625, 3);
+    expect(Math.max(...folded.map(([, , z]) => z))).toBeGreaterThan(0.13 + 0.01);
+    for (let i = 0; i < plain.shares.length; i += 4) expect(plain.shares.slice(i, i + 4).reduce((s, w) => s + w)).toBeCloseTo(1, 6);
+    expect(plateOver(top(0, 1))).toBeNull();
   });
 });

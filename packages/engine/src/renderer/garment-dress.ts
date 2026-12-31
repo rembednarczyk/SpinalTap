@@ -157,7 +157,7 @@ export class GarmentDresser {
           mesh.position.set(...at.at);
           mesh.scaling.setAll(at.size);
         }
-        mesh.material = this.materials.get(spec.preset);
+        mesh.material = this.materials.get(shell ? "charVertexColor" : spec.preset);
         mesh.isPickable = false;
         if (anchor && spec.hat) {
           // As thin a line as the model's own, whatever the add-on's scale: the rig's thick one ran over the shell and the brow.

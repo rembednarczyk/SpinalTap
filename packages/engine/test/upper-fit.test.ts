@@ -4,7 +4,8 @@ import { FreeCamera, type Mesh, MeshClass, Quaternion, Vector3, VertexBuffer } f
 import { PRESETS } from "../src/npr/presets";
 import { QUALITY_TIERS } from "../src/npr/quality";
 import type { CharacterModels } from "../src/renderer/character-models";
-import { buildPlate, buildVest } from "../src/renderer/model-apron";
+import { buildVest } from "../src/renderer/model-apron";
+import { buildPlate } from "../src/renderer/plate-carrier";
 import type { ModelVariant } from "../src/renderer/model-variant";
 import { toonSourceOf } from "../src/renderer/model-library";
 import { fitUpper, givesAt, keepOffBody, keptOff, pressCloth, readFigure, wearOver } from "../src/renderer/upper-fit";
