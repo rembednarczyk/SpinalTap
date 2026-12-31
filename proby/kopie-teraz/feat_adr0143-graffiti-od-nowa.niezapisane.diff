@@ -1,54 +1,212 @@
+diff --git a/tools/graffiti/graffiti.py b/tools/graffiti/graffiti.py
+index 82a56c0a0..4262830ed 100644
+--- a/tools/graffiti/graffiti.py
++++ b/tools/graffiti/graffiti.py
+@@ -33,7 +33,7 @@ SPIS = {
+     "koziolek": ("stencil", 320, 0.7, 1.2), "porty": ("stencil", 304, 0.7, 1.1), "cebularz": ("stencil", 304, 0.7, 1.1), "kod": ("stencil", 304, 0.7, 1.1), "hebi-szablon": ("hebi", 288, 0.8, 1.3),
+     "plakat-oko": ("poster", 304, 0.7, 0.9), "plakat-deszcz": ("poster", 304, 0.7, 0.9), "vlepki": ("poster", 384, 0.8, 1.1),
+     "zamal-nie": ("buff", 512, 2.4, 3.6), "zamal": ("buff", 512, 2.4, 3.6),
+-    "karp": ("mural", 544, 4.8, 10.0), "zuraw": ("mural", 832, 6.0, 12.5),
++    "karp": ("mural", 672, 4.8, 10.0), "zuraw": ("mural", 832, 6.0, 12.5),
+ }
+ WZORY = {**duze.WZORY, **wrzuty.WZORY, **tagi.WZORY, **szablony.WZORY, **murale.WZORY}
+ 
+diff --git a/tools/graffiti/murale.py b/tools/graffiti/murale.py
+index af94538ac..defd5d30e 100644
+--- a/tools/graffiti/murale.py
++++ b/tools/graffiti/murale.py
+@@ -48,21 +48,21 @@ def pletwa(pl, m, punkty, nasada, barwy, promieni=9):
+ 
+ 
+ def karp():
+-    """Karp koi płynie w górę ściany, w łuskach ma obwody. コイ: karp, ale i miłość."""
+-    pl = Plotno(640, 1024, 81, (-100, -160, 100, 160))
+-    m = pole_farby(pl, -92, -156, 92, 152, 81)
++    """Karp koi płynie w górę ściany, w łuskach ma obwody. コイ: karp, ale i miłość. Kwadrat: wolne szczyty nad dachami są niskie."""
++    pl = Plotno(768, 768, 81, (-160, -160, 160, 160))
++    m = pole_farby(pl, -154, -156, 154, 152, 81)
+     X, Y = pl.siatka()
+     tlo = przejscie(pl, ["#0c1f5c", "#1546a0", "#1f86c4", "#5fd0d6"], -130, 150, 0.12)
+     pl.poloz(m, tlo)
+     pl.poloz(m * raster_y(pl, -40, 90, 6), "#0f3a8c")
+     # Księżyc za głową.
+-    kol = pl.maska(Point(-12, 78).buffer(56)) * m
++    kol = pl.maska(Point(-10, 64).buffer(78)) * m
+     pl.poloz(kol, "#ffe9b0")
+-    pl.poloz(kol * raster(pl, 40, 34, 70, 5.5), "#ff9d5c")
++    pl.poloz(kol * raster(pl, 50, 10, 95, 5.5), "#ff9d5c")
+     # Prąd wody: długie wąskie wstęgi.
+     los = np.random.default_rng(5)
+-    for _ in range(26):
+-        x, y, l = -100 + 200 * los.random(), -120 + 230 * los.random(), 18 + 34 * los.random()
++    for _ in range(42):
++        x, y, l = -160 + 320 * los.random(), -120 + 230 * los.random(), 18 + 34 * los.random()
+         kreska(pl, m * (1 - kol), [(x, y, 0.4), (x + 5, y + l / 2, 2.2), (x - 2, y + l, 0.4)], 0, "#a8f0ee" if los.random() < 0.6 else "#0c1f5c")
+     # Ciało: kręgosłup od ogona do pyska.
+     G = lambda q: (q[0] * 0.92 - 4, 100 + (q[1] - 100) * 0.84)
+@@ -125,15 +125,15 @@ def karp():
+     pl.poloz(pl.maska(O(pas([(20, -4, 2.2), (24, 0, 2.6), (20, 4, 2.2)]), 0, 0)) * m, TUSZ)
+     # Fale przy ziemi, przed ogonem.
+     for rz_, (y, r) in enumerate([(-138, 19), (-149, 19), (-160, 19)]):
+-        for k in range(-3, 4):
++        for k in range(-5, 6):
+             x = k * 36 + (18 if rz_ % 2 else 0)
+             fala(pl, m, x, y, r, 5, ["#eafcff", "#1546a0", "#5fd0d6", "#1546a0", "#eafcff"])
+-    pl.kropki([(64, -116), (-60, -112), (-20, -116), (84, -112)], "#eafcff", 1.5, 10, 16)
++    pl.kropki([(64, -116), (-60, -112), (-20, -116), (84, -112), (-120, -114), (128, -110)], "#eafcff", 1.5, 10, 16)
+     # コイ przy krawędzi, pionowo, jak podpis.
+     ko = unary_union([lin([(0, 76), (66, 76)], 15, "ostre"), lin([(62, 83), (62, 6)], 15, "ostre"), lin([(-6, 12), (70, 12)], 15, "ostre")])
+     ii = unary_union([pas([(62, 98, 14), (38, 66, 14), (0, 42, 7)]), lin([(38, 66), (38, -6)], 14, "ostre")])
+-    pod = unary_union([prz(ska(ko, 0.3, 0.3, origin=(0, 0)), 62, 114), prz(ska(ii, 0.3, 0.3, origin=(0, 0)), 62, 80)])
+-    pl.poloz(pl.maska(wielokat([(55, 73), (88, 74), (87, 144), (56, 143)])) * m, "#e2304c")
++    pod = unary_union([prz(ska(ko, 0.42, 0.42, origin=(0, 0)), 113, 100), prz(ska(ii, 0.42, 0.42, origin=(0, 0)), 113, 52)])
++    pl.poloz(pl.maska(wielokat([(103, 43), (149, 44), (148, 142), (104, 141)])) * m, "#e2304c")
+     pl.poloz(pl.maska(pod) * m, "#fff6e6")
+     pl.zacieki(m, "#0c1f5c", 9, 14, 1.3, (Y < -138).astype(np.float32))
+     return pl
+diff --git a/tools/osm-import/src/decal-walls.ts b/tools/osm-import/src/decal-walls.ts
+index 713bdebb3..fa3b01c69 100644
+--- a/tools/osm-import/src/decal-walls.ts
++++ b/tools/osm-import/src/decal-walls.ts
+@@ -157,5 +157,9 @@ export { lublinDoorWalls } from "./door-walls.ts";
+ /** The decal walls of Lublin as the game draws it. */
+ export const lublinDecalWalls = (): DecalWall[] => cityDecalWalls(WORLD_SCENERY);
+ 
++/** The houses the game builds higher than the map (`rise`, the superstructures of 2077): outline and top with what stands on the roof (world y). */
++export const raisedHouses = (): { ring: { x: number; z: number }[]; top: number }[] =>
++  cityFrames(WORLD_SCENERY).flatMap(({ frame: f }) => ((f.b.rise ?? 0) > 0 ? [{ ring: f.walls.map((w) => ({ x: w.a.x, z: w.a.z })), top: f.top + (f.b.rise ?? 0) }] : []));
++
+ /** Where the people of Hebi stand (`TERRITORY_GROUPS`), for the gang's marks. */
+ export const hebiPlaces = (): { x: number; z: number }[] => TERRITORY_GROUPS.filter((g) => TERRITORIES[g.territory].faction === "hebi").map((g) => ({ x: g.core.x, z: g.core.z }));
+diff --git a/tools/osm-import/src/graffiti-layers.ts b/tools/osm-import/src/graffiti-layers.ts
+index 4fa6edfef..975b9d142 100644
+--- a/tools/osm-import/src/graffiti-layers.ts
++++ b/tools/osm-import/src/graffiti-layers.ts
+@@ -15,6 +15,7 @@ const OVER = 3;
+ const BASE: ReadonlySet<GraffitiKind> = new Set(["piece", "wild", "throwup", "buff"]);
+ /** Nobody writes over the names of the user. */
+ const NAMES: ReadonlySet<string> = new Set(["remur", "nana", "akira"]);
++const isName = (p: Painted): boolean => NAMES.has(GRAFFITI_TABLE[p.design]!.name);
+ 
+ const area = (p: { readonly width: number; readonly bottom: number; readonly top: number }): number => p.width * (p.top - p.bottom);
+ const shared = (p: Omit<Painted, "design" | "age" | "layer">, q: Omit<Painted, "design" | "age" | "layer">): number =>
+@@ -45,8 +46,8 @@ const bottomRow = (hand: Hand, s: DecalSpot): Painted[] => {
+   return out;
+ };
+ 
+-/** A younger one over the edge or the face of `under`, off the other young ones. */
+-const paintOver = (hand: Hand, s: DecalSpot, under: Painted, young: readonly Painted[], k: string): Painted | null => {
++/** A younger one over the edge or the face of `under`, off the other young ones and the names; of no old one is more hidden than `COVERS`. */
++const paintOver = (hand: Hand, s: DecalSpot, under: Painted, old: readonly Painted[], young: readonly Painted[], k: string): Painted | null => {
+   for (const design of whims(hand, s, k, (kind) => kind === "tag" || kind === "throwup" || kind === "poster").slice(0, 12)) {
+     const { from, to } = GRAFFITI_TABLE[design]!;
+     const byHand = HAND_KINDS.has(kindOf(design));
+@@ -59,6 +60,7 @@ const paintOver = (hand: Hand, s: DecalSpot, under: Painted, young: readonly Pai
+       const p = { u, width, bottom, top: bottom + height };
+       const covers = shared(p, under) / area(under);
+       if (covers < COVERS[0] || covers > COVERS[1] || young.some((q) => shared(p, q) > 0)) continue;
++      if (old.some((q) => shared(p, q) > 0 && (isName(q) || [p, ...young].reduce((sum, y) => sum + shared(y, q), 0) > COVERS[1] * area(q)))) continue;
+       const got = hand.paint(s, design, u, width, bottom, { on: under, age: Math.max(0, under.age - 1) });
+       if (got) return got;
+     }
+@@ -100,8 +102,8 @@ export const paintLayers = (hand: Hand, spots: readonly DecalSpot[], take: (s: D
+     const young: Painted[] = [];
+     for (let i = 0; i < OVER * 4 && young.length < OVER; i++) {
+       const under = old[i % old.length]!;
+-      if (NAMES.has(GRAFFITI_TABLE[under.design]!.name)) continue;
+-      const got = paintOver(hand, s, under, young, `${s.key}:o${i}`);
++      if (isName(under)) continue;
++      const got = paintOver(hand, s, under, old, young, `${s.key}:o${i}`);
+       if (got) young.push(got);
+     }
+     const small: Painted[] = [];
 diff --git a/tools/osm-import/src/graffiti-plan.ts b/tools/osm-import/src/graffiti-plan.ts
-index 97ceb97c3..22a279cce 100644
+index 97ceb97c3..1ac7bb850 100644
 --- a/tools/osm-import/src/graffiti-plan.ts
 +++ b/tools/osm-import/src/graffiti-plan.ts
-@@ -221,6 +221,14 @@ export const paintCity = (spots: readonly DecalSpot[], hebi: readonly Pt[]): voi
-   const used = new Set<DecalSpot>();
-   const left: DecalSpot[] = [];
-   paintNames(hand, spots, used, (s, r) => left.push(...beside(s, r)));
-+  { const O: string[] = []; const { appendFileSync } = (globalThis as any).process.getBuiltinModule("node:fs"); // PROBA
-+  for (const [nm, asp] of [["szeroki", 1.2344], ["waski", 0.6253]] as const) for (const s of spots) { // PROBA
-+    if (s.share <= 0 || s.zone === "plinth" || s.zone === "pier") continue; // PROBA
-+    const w = Math.min(s.u1 - s.u0, (s.cap - s.bottom - 0.1) * asp, 12.5); if (w < 5 || w < s.length * 0.4) continue; // PROBA
-+    let best = [0, 0, 0]; // PROBA
-+    for (const u of steps(s.u0 + w / 2, s.u1 - w / 2, 0.8)) for (const b of steps(s.bottom, s.cap - 0.1 - w / asp, 1)) { const r = { u, width: w, bottom: b, top: b + w / asp }; const n = [12, 15, 20, 25].flatMap((d) => [-35, -15, 0, 15, 35].map((q) => [d, q] as const)).filter(([d, q]) => s.hidden(r, d, q) <= 0.12 && [b + 0.4, b + w / asp / 2, b + w / asp - 0.4].every((y) => s.seen(u - w * 0.42, y, { far: [d], turn: [q] }) > 0 && s.seen(u + w * 0.42, y, { far: [d], turn: [q] }) > 0)).length; if (n > best[0]!) best = [n, u, b]; } // PROBA
-+    if (best[0]! >= 3) O.push([nm, best[0], s.building, s.zone, "w", w.toFixed(1), "L", s.length.toFixed(1), "lift", (best[2]! - s.ground(best[1]!)).toFixed(1), s.at(best[1]!).x.toFixed(0), s.at(best[1]!).z.toFixed(0), "trasa", nearest(MAIN_WAY, s.at(best[1]!)).toFixed(0)].join(" ")); // PROBA
-+  } appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/graffiti/narz/diag2.txt", O.join("\n") + "\n"); } // PROBA
-   paintMurals(hand, spots, used);
-   paintRollers(hand, spots, used);
-   const layered = paintLayers(hand, spots.filter((s) => !used.has(s)), (s) => used.add(s));
+@@ -29,7 +29,7 @@ export const BY_THE_WAY = 25;
+ export const HIDDEN = 0.05;
+ const NAMES = ["nana", "akira", "remur"] as const;
+ /** The murals: how wide at least (m), over how much of the wall, and how much of one may be hidden from the pavement. */
+-const MURAL = { width: 4.8, least: 0.55, most: 0.92, hidden: 0.1, eyes: 2, copies: 2 } as const;
++const MURAL = { width: 4.8, least: 0.55, most: 0.92, hidden: 0.1, eyes: 7, copies: 2 } as const;
+ /** The rollers: how many under the eaves and how many on low walls, how far apart, over how much of the wall, how high a roof is one (m). */
+ const ROLLER = { eaves: 7, low: 5, apart: 65, least: 0.4, most: 0.8, high: 4 } as const;
+ 
+diff --git a/tools/osm-import/src/graffiti-seen.ts b/tools/osm-import/src/graffiti-seen.ts
+index 493cd1733..4a239e4d8 100644
+--- a/tools/osm-import/src/graffiti-seen.ts
++++ b/tools/osm-import/src/graffiti-seen.ts
+@@ -19,7 +19,8 @@ export interface Eyes {
+   readonly turn: readonly number[];
+ }
+ 
+-interface House {
++/** A house in the way: its outline and its top (world y). */
++export interface House {
+   readonly ring: readonly Pt[];
+   readonly top: number;
+ }
+@@ -35,7 +36,7 @@ const crossing = (a: Pt, c: Pt, p: Pt, q: Pt): number | null => {
+ };
+ 
+ /** `seen(at, n, ground, y, eyes)`: of the eyes (distances and turns; `VIEWS` of them), how many see the point `y` high on the wall at `at` whose front looks along `n`. */
+-export const seenFrom = (chunks: readonly LublinChunkData[]): ((at: Pt, n: Pt, ground: number, y: number, eyes?: Eyes) => number) => {
++export const seenFrom = (chunks: readonly LublinChunkData[], raised: readonly House[] = []): ((at: Pt, n: Pt, ground: number, y: number, eyes?: Eyes) => number) => {
+   const houses = new SpatialHash<House>(32);
+   for (const b of chunks.flatMap((c) => c.buildings)) {
+     const ring: Pt[] = [];
+@@ -44,6 +45,10 @@ export const seenFrom = (chunks: readonly LublinChunkData[]): ((at: Pt, n: Pt, g
+     const box = ringBounds(ring);
+     houses.insert({ ring, top: b.y + b.plinth + b.height }, box.minX, box.minZ, box.maxX, box.maxZ);
+   }
++  for (const h of raised) {
++    const box = ringBounds(h.ring);
++    houses.insert(h, box.minX, box.minZ, box.maxX, box.maxZ);
++  }
+   return (at, n, ground, y, eyes = { far: FAR, turn: TURN }) => {
+     const c = { x: at.x + n.x * 0.3, z: at.z + n.z * 0.3 };
+     const reach = Math.max(...eyes.far);
+diff --git a/tools/osm-import/src/props-build.ts b/tools/osm-import/src/props-build.ts
+index 0a72ca683..f5826eda4 100644
+--- a/tools/osm-import/src/props-build.ts
++++ b/tools/osm-import/src/props-build.ts
+@@ -166,6 +166,7 @@ export const buildProps = async (extra: readonly Plugin[] = []): Promise<BuiltPr
+     blockOf: decalWalls.furnitureBlock,
+     passages: decalWalls.PASSAGES,
+     hebi: decalWalls.hebiPlaces(),
++    raised: decalWalls.raisedHouses(),
+   });
+   // The still crowd (ADR-0058 stage 8) last: it keeps clear of every piece, and of the simulation's moving
+   // crowd, which seats itself on this run's furniture (the crowd does not read the figures).
 diff --git a/tools/osm-import/src/props-decals.ts b/tools/osm-import/src/props-decals.ts
-index feba9cbad..b45679127 100644
+index feba9cbad..2f8ed0665 100644
 --- a/tools/osm-import/src/props-decals.ts
 +++ b/tools/osm-import/src/props-decals.ts
-@@ -427,12 +427,14 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
+@@ -37,7 +37,7 @@ import { segmentDistance } from "../../../packages/core/src/math/geometry2d.ts";
+ import type { Pt } from "./geometry.ts";
+ import type { Tags } from "./osm.ts";
+ import { addStreetDecals } from "./props-decals-street.ts";
+-import { seenFrom } from "./graffiti-seen.ts";
++import { type House, seenFrom } from "./graffiti-seen.ts";
+ import { hiddenBy } from "./graffiti-clear.ts";
+ import { type DecalSpot, paintCity } from "./graffiti-plan.ts";
+ import { LISTED_BUILDINGS } from "./listed-buildings.ts";
+@@ -105,6 +105,8 @@ export interface DecalWall {
+ export interface DecalContext {
+   /** Where the people of the gang of the snake stand (`TERRITORY_GROUPS`): its marks are near them only. */
+   readonly hebi?: readonly Pt[];
++  /** The houses the game builds higher than the map: they stand before what is painted behind them. */
++  readonly raised?: readonly House[];
+   /** The ground the game puts the furniture on (the shaped terrain): a piece's `y`. */
+   readonly groundY: (p: Pt) => number;
+   /** The paving drawn at a point; the ground without it. */
+@@ -427,7 +429,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
    const byBuilding = new Map<string, DecalWall[]>();
    for (const w of walls) byBuilding.set(w.building, [...(byBuilding.get(w.building) ?? []), w]);
    const spots: DecalSpot[] = [];
-+  const allTaken: Rect[][] = []; // PROBA
-   const seen = seenFrom(site.chunks);
+-  const seen = seenFrom(site.chunks);
++  const seen = seenFrom(site.chunks, ctx.raised);
    const hidden = hiddenBy([...byChunk.values()].flat(), site.chunks);
    for (const [building, list] of byBuilding) {
      const tags = ctx.buildingTags?.get(list[0]!.osm);
-     // What each wall already carries: its doors (ADR-0058 stage 9), then the plate, the graffiti round them.
-     const taken = list.map((w): Rect[] => doorsOn(w, doors));
-+    allTaken.push(...taken); // PROBA
-     const plate = tags ? plateSpot(site, list, tags, ctx) : null;
-     if (plate) {
-       const got = settle(site, plate.w, plate.s, ctx, true, taken[list.indexOf(plate.w)]!);
-@@ -458,6 +460,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
-               // A building over a district's edge: the piece goes by the district it is in.
-               const got = (PAINT[site.chunkAt(pointOn(w, p.u))?.district ?? ""] ?? 0) <= 0 ? "district" : settle(site, w, { kind: "graffiti", ...p }, ctx, zone !== "mural", taken[k]!);
-               if (typeof got === "string") rejected[`graffiti ${got}`] = (rejected[`graffiti ${got}`] ?? 0) + 1;
-+              else if ((globalThis as any).__put) (globalThis as any).__put({ ...got, L: w.length, W: `${building}:${k}`, zone, light: zone === "plinth" ? w.light?.band : w.light?.wall }); // PROBA
-               else put(got);
-               return typeof got !== "string";
-             },
-@@ -466,6 +469,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
-       }
-     });
-   }
-+  if ("__graf" in globalThis) (globalThis as any).__graf = { spots, hebi: ctx.hebi ?? [], taken: allTaken }; // PROBA
-   paintCity(spots, ctx.hebi ?? []);
-   for (const s of street) put(s.item);
-   return { per, rejected };

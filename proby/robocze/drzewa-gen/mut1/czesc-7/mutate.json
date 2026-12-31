@@ -1,0 +1,246 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "572cd4148f1bce544e967888d03cb4ef4d794d77",
+ "baseline": {
+  "files": 4,
+  "tests": 86,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "barrier-models.ts:164 argument",
+   "file": "packages/engine/src/renderer/mapcity/barrier-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/plants-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/plants-grown.test.ts > the generator's hedges keep the hedge's thickness, height and rise, with leaves over every part of its faces: AssertionError: expected 0 to be greater than 1.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "d10419bfc8108a65"
+  },
+  {
+   "name": "prop-batch.ts:39 argument",
+   "file": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 64,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/plants-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-trees.test.ts > the trees before the clinic are three on the map, in the smooth crown by their place's hash, and in leaves in the full look alone: AssertionError: expected [ [ 300.3, -76.3 ], [ 316, -79.9 ] ] to deeply equal [ [ 288, -73.5 ], …(2) ]",
+     "packages/engine/test/plants-grown.test.ts > (file): undefined is not iterable (cannot read property Symbol(Symbol.iterator))"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "a2cee3b08ec4e167"
+  },
+  {
+   "name": "prop-models.ts:148 argument",
+   "file": "packages/engine/src/renderer/mapcity/prop-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 34,
+    "failedFiles": [
+     "packages/engine/test/tree-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tree-grown.test.ts > the generator's trees species 0, tree 0: costs no more than the leafy tree it stands for, near and far: AssertionError: expected [ +0, -0.30815740764399857, …(33802) ] to deeply equal [ +0, -0.229559291639978, …(32896) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "e7e4721540dd8dc7"
+  },
+  {
+   "name": "fetch.ts:30 argument",
+   "file": "tools/flora/src/fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "23f4e2adf99992ba"
+  },
+  {
+   "name": "glb.ts:19 argument",
+   "file": "tools/flora/src/glb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/flora/test/shape.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "tools/flora/test/shape.test.ts > (file): Cannot read properties of undefined (reading '0')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "dbbdf1c4e563b0a9"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "generator flory: krzewy, żywopłoty, liście (ADR-0143 P3g)",
+  "mutacje": [
+   {
+    "nazwa": "barrier-models.ts:164 argument",
+    "plik": "packages/engine/src/renderer/mapcity/barrier-models.ts",
+    "tekst": "p.variant ?? 0",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/barrier-models.ts:164 p.variant ?? 0 → 0",
+     "symbol": "bakeBarrier"
+    }
+   },
+   {
+    "nazwa": "prop-batch.ts:39 argument",
+    "plik": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+    "tekst": "  const style = treeStyleAt(x, z);",
+    "zamiana": "  const style = treeStyleAt(0, z);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-batch.ts:39 x → 0",
+     "symbol": "treeStyle"
+    }
+   },
+   {
+    "nazwa": "prop-models.ts:148 argument",
+    "plik": "packages/engine/src/renderer/mapcity/prop-models.ts",
+    "tekst": "  if (!m) grown.set(key, (m = kind === \"tree\" ? tree(shape, { ...FULL_LEAVES, lit: true }) : grownShrub(shape - 1)));",
+    "zamiana": "  if (!m) grown.set(key, (m = kind === \"tree\" ? tree(0, { ...FULL_LEAVES, lit: true }) : grownShrub(shape - 1)));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-models.ts:148 shape → 0",
+     "symbol": "grownModel"
+    }
+   },
+   {
+    "nazwa": "fetch.ts:30 argument",
+    "plik": "tools/flora/src/fetch.ts",
+    "tekst": "      const page = await browser.newPage({ acceptDownloads: true, viewport: { width: 320, height: 240 } });",
+    "zamiana": "      const page = await browser.newPage({ acceptDownloads: false, viewport: { width: 320, height: 240 } });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/fetch.ts:30 true → false",
+     "symbol": "fetchTrees"
+    }
+   },
+   {
+    "nazwa": "glb.ts:19 argument",
+    "plik": "tools/flora/src/glb.ts",
+    "tekst": "28 + size",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/glb.ts:19 28 + size → 0",
+     "symbol": "readParts"
+    }
+   }
+  ]
+ }
+}

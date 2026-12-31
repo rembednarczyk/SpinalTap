@@ -1,0 +1,273 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "572cd4148f1bce544e967888d03cb4ef4d794d77",
+ "baseline": {
+  "files": 4,
+  "tests": 86,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "liście także nad krawędzią",
+   "file": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/plants-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/plants-grown.test.ts > the leaves under the trees are left out off the map, over an edge and under a tree on a roof: AssertionError: expected 2.02 to be greater than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "46761847febc84f1"
+  },
+  {
+   "name": "plants-grown.ts:35 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "e8196eb86f72aca2"
+  },
+  {
+   "name": "prop-green.ts:91 argument",
+   "file": "packages/engine/src/renderer/mapcity/prop-green.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/tree-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tree-grown.test.ts > the generator's trees are unlike each other, and the same every time: AssertionError: expected 5 to be 15 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "81a883b9e91121ca"
+  },
+  {
+   "name": "tree-grown.ts:26 argument",
+   "file": "packages/engine/src/renderer/mapcity/tree-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "4c911ce5a86e5007"
+  },
+  {
+   "name": "fetch.ts:32 wywołanie",
+   "file": "tools/flora/src/fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "2244402c9938213a"
+  },
+  {
+   "name": "plants.ts:20 argument",
+   "file": "tools/flora/src/plants.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "8ccb4107e9f01188"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "generator flory: krzewy, żywopłoty, liście (ADR-0143 P3g)",
+  "mutacje": [
+   {
+    "nazwa": "liście także nad krawędzią",
+    "plik": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+    "tekst": "if (y === null || Math.abs(y - p.y) > OFF_GROUND) return;",
+    "zamiana": "if (y === null) return;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ]
+   },
+   {
+    "nazwa": "plants-grown.ts:35 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+    "tekst": "wood(sink, branches);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/plants-grown.ts:35 wood(sink, branches); → (usunięte)",
+     "symbol": "grownShrub"
+    }
+   },
+   {
+    "nazwa": "prop-green.ts:91 argument",
+    "plik": "packages/engine/src/renderer/mapcity/prop-green.ts",
+    "tekst": "  const which = grownOf(shape);",
+    "zamiana": "  const which = grownOf(0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-green.ts:91 shape → 0",
+     "symbol": "tree"
+    }
+   },
+   {
+    "nazwa": "tree-grown.ts:26 argument",
+    "plik": "packages/engine/src/renderer/mapcity/tree-grown.ts",
+    "tekst": "b[o]! / 100",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/tree-grown.ts:26 b[o]! / 100 → 0",
+     "symbol": "wood"
+    }
+   },
+   {
+    "nazwa": "fetch.ts:32 wywołanie",
+    "plik": "tools/flora/src/fetch.ts",
+    "tekst": "await page.waitForFunction(() => (window as unknown as { floraState?: string }).floraState === \"ready\", null, { timeout: 120_000 });",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/fetch.ts:32 await page.waitForFunction(() => (window as unknown as { floraState?: … → (usunięte)",
+     "symbol": "fetchTrees"
+    }
+   },
+   {
+    "nazwa": "plants.ts:20 argument",
+    "plik": "tools/flora/src/plants.ts",
+    "tekst": "  const spread = share(leaves.map((p) => Math.hypot(p[0] - middle[0], p[2] - middle[2])), 0.98);",
+    "zamiana": "  const spread = share(leaves.map((p) => Math.hypot(p[0] - middle[0], p[2] - middle[2])), 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/plants.ts:20 0.98 → 0",
+     "symbol": "shrubOf"
+    }
+   }
+  ]
+ }
+}

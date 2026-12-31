@@ -7,9 +7,9 @@ Dla gracza: rano na ulicach pieszych auto dostawcze nie staje już na dobre prze
 - Objazd Seki czyta bryły ulicy (`systems/traffic-solids.ts`). `vanWay` ma test, że bierze każdy odcinek swojej ulicy.
 
 Pomiar, 18 przejazdów: korki ponad 40 s 6 → 0, żaden ponad 20 s, uderzeń człowieka 0 (`S/dostawy-piesi/przed2.txt`, `po.txt`). Koszt: nowy kod dla przechodniów 6 µs na krok, który trwa ok. 2750 µs (`koszt-funkcji.txt`).
-Dowód: `van-people` i `van-round-player` padają bez zmiany (`dowod`). Mutacje: 75 z 79 wykryte (`S/dostawy-piesi-mut3`), pozostałe 4 nie zmieniają zachowania.
+Dowód: `van-people` i `van-round-player` padają bez zmiany (`dowod`). Mutacje: 75 z 79 wykryte (`S/dostawy-piesi-mut3`), pozostałe 4 to gęstość próbkowania linii (2) i warunki, które dublują inny (2).
 
-CI będzie czerwone na jednym złotym śladzie do ręcznego wpisania: traffic-golden „she on Alchemia's ramp, then the end of the deptak's ring” (`slady.txt`). determinism i ślady policji bez zmian.
+CI będzie czerwone na jednym złotym śladzie do ręcznego wpisania: traffic-golden „she on Alchemia's ramp, then the end of the deptak's ring” (`slady.txt`). determinism i ślady policji stoją.
 
 Poza tym PR, do decyzji: G-2288 (naprawa zmienia kafle mapy, `g2288-opis.txt`) i G-2284 (wygląd dostaw wynika z decyzji użytkownika z 19.11, `g2284-opis.txt`, `arkusz/arkusz.png`).
 

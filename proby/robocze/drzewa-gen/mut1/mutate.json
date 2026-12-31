@@ -1,0 +1,1961 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/drzewa-gen/mut.json",
+ "ref": "HEAD",
+ "sha": "572cd4148f1bce544e967888d03cb4ef4d794d77",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "krzew bez liści",
+   "file": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/plants-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/plants-grown.test.ts > the generator's shrubs shrub 1: about the size of the three blobs it stands for, leaves on stems from the ground: AssertionError: expected 0.9808143804950654 to be greater than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "4decb3c4f5576799"
+  },
+  {
+   "name": "liście także nad krawędzią",
+   "file": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/plants-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/plants-grown.test.ts > the leaves under the trees are left out off the map, over an edge and under a tree on a roof: AssertionError: expected 2.02 to be greater than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "46761847febc84f1"
+  },
+  {
+   "name": "liście pod drzewem na dachu",
+   "file": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "c50208ac6c61fa6e"
+  },
+  {
+   "name": "żywopłot bez wzniosu",
+   "file": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/plants-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/plants-grown.test.ts > the generator's hedges keep the hedge's thickness, height and rise, with leaves over every part of its faces: AssertionError: expected 1.2380766281646038 to be greater than 1.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "27e4a6ec5a741876"
+  },
+  {
+   "name": "liście w powietrzu",
+   "file": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/plants-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/plants-grown.test.ts > the leaves under the trees lie on the ground where each of them is, under the crown, over a hundred to a tree: AssertionError: expected 0.637448205956022 to be less than 0.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "15702bbaf91c4a9c"
+  },
+  {
+   "name": "barrier-models.ts:131 warunek",
+   "file": "packages/engine/src/renderer/mapcity/barrier-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/plants-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/plants-grown.test.ts > the generator's hedges are the clipped blocks without the full look and on the phones, and a wall is a wall in both: AssertionError: expected [ Array(14220) ] to deeply equal [ -0.4, 1.88, -1.5, 0.4, 1.88, …(115) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "359c784ee1755fbd"
+  },
+  {
+   "name": "barrier-models.ts:164 argument",
+   "file": "packages/engine/src/renderer/mapcity/barrier-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/plants-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/plants-grown.test.ts > the generator's hedges keep the hedge's thickness, height and rise, with leaves over every part of its faces: AssertionError: expected 0 to be greater than 1.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "d10419bfc8108a65"
+  },
+  {
+   "name": "detail-tiles.ts:42 warunek",
+   "file": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/clinic-trees.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-trees.test.ts > the trees before the clinic have more and longer leaves than the town's on a computer, and half their triangles on a phone, which draws no other tree in leaves: AssertionError: expected MeshSink{ …(7) } to be MeshSink{ …(7) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "773d58cb7f31ae03"
+  },
+  {
+   "name": "detail-tiles.ts:42 argument",
+   "file": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/clinic-trees.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-trees.test.ts > the trees before the clinic have more and longer leaves than the town's on a computer, and half their triangles on a phone, which draws no other tree in leaves: AssertionError: expected MeshSink{ …(7) } to be MeshSink{ …(7) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "588905703224061f"
+  },
+  {
+   "name": "plants-grown.ts:35 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "e8196eb86f72aca2"
+  },
+  {
+   "name": "plants-grown.ts:40 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "31155694dbd61598"
+  },
+  {
+   "name": "plants-grown.ts:40 argument",
+   "file": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "3dc739868452ffcf"
+  },
+  {
+   "name": "prop-batch.ts:38 warunek",
+   "file": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 21,
+    "failedFiles": [
+     "packages/engine/test/clinic-trees.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-trees.test.ts > the trees before the clinic are three on the map, in the smooth crown by their place's hash, and in leaves in the full look alone: AssertionError: expected [] to deeply equal [ [ 288, -73.5 ], …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "b0e5d2a6c3436379"
+  },
+  {
+   "name": "prop-batch.ts:38 argument",
+   "file": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 21,
+    "failedFiles": [
+     "packages/engine/test/clinic-trees.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-trees.test.ts > the trees before the clinic are three on the map, in the smooth crown by their place's hash, and in leaves in the full look alone: AssertionError: expected [] to deeply equal [ [ 288, -73.5 ], …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "5b3f12347bd1151a"
+  },
+  {
+   "name": "prop-batch.ts:39 argument",
+   "file": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 64,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/plants-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-trees.test.ts > the trees before the clinic are three on the map, in the smooth crown by their place's hash, and in leaves in the full look alone: AssertionError: expected [ [ 300.3, -76.3 ], [ 316, -79.9 ] ] to deeply equal [ [ 288, -73.5 ], …(2) ]",
+     "packages/engine/test/plants-grown.test.ts > (file): undefined is not iterable (cannot read property Symbol(Symbol.iterator))"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "a2cee3b08ec4e167"
+  },
+  {
+   "name": "prop-batch.ts:40 warunek",
+   "file": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/plants-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/plants-grown.test.ts > the leaves under the trees are baked with the block of a generator's tree where the ground is known, not on the phones: AssertionError: expected 21822 to be 20898 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "b9620ce01a4f4308"
+  },
+  {
+   "name": "prop-batch.ts:40 argument",
+   "file": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/tree-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tree-grown.test.ts > where the generator's trees stand in the full look for every leafy tree, the original smooth ones where they were, of the same species: AssertionError: expected 5 to be 3 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "8f3b55db606c6fa0"
+  },
+  {
+   "name": "prop-green.ts:91 argument",
+   "file": "packages/engine/src/renderer/mapcity/prop-green.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/tree-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tree-grown.test.ts > the generator's trees are unlike each other, and the same every time: AssertionError: expected 5 to be 15 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "81a883b9e91121ca"
+  },
+  {
+   "name": "prop-green.ts:92 argument",
+   "file": "packages/engine/src/renderer/mapcity/prop-green.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 70,
+    "failedFiles": [
+     "packages/engine/test/tree-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tree-grown.test.ts > the generator's trees species 1, tree 0: as tall and as wide as the importer sizes and clears it: AssertionError: expected 9.7 to be close to 8.4, received difference is 1.299999999999999, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "1c785467277aa38c"
+  },
+  {
+   "name": "prop-green.ts:93 warunek",
+   "file": "packages/engine/src/renderer/mapcity/prop-green.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/clinic-trees.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-trees.test.ts > the trees before the clinic are so on the street only with the dusk and the neons of the full look: AssertionError: expected 10206 to be greater than 31608"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "a526ee2ec6955d86"
+  },
+  {
+   "name": "prop-green.ts:93 argument",
+   "file": "packages/engine/src/renderer/mapcity/prop-green.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 21,
+    "failedFiles": [
+     "packages/engine/test/clinic-trees.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-trees.test.ts > the trees before the clinic are so on the street only with the dusk and the neons of the full look: AssertionError: expected 10206 to be greater than 31608"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "b3f970b805debbb7"
+  },
+  {
+   "name": "prop-models.ts:148 warunek",
+   "file": "packages/engine/src/renderer/mapcity/prop-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "36871889f8990e31"
+  },
+  {
+   "name": "prop-models.ts:148 argument",
+   "file": "packages/engine/src/renderer/mapcity/prop-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 34,
+    "failedFiles": [
+     "packages/engine/test/tree-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tree-grown.test.ts > the generator's trees species 0, tree 0: costs no more than the leafy tree it stands for, near and far: AssertionError: expected [ +0, -0.30815740764399857, …(33802) ] to deeply equal [ +0, -0.229559291639978, …(32896) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "e7e4721540dd8dc7"
+  },
+  {
+   "name": "prop-shapes.ts:86 warunek",
+   "file": "packages/engine/src/renderer/mapcity/prop-shapes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 41,
+    "failedFiles": [
+     "packages/engine/test/plants-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/plants-grown.test.ts > the leaves under the trees are baked with the block of a generator's tree where the ground is known, not on the phones: AssertionError: expected 22800 to be 21876 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "70cd81eb82542362"
+  },
+  {
+   "name": "tree-grown.ts:21 warunek",
+   "file": "packages/engine/src/renderer/mapcity/tree-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 52,
+    "failedFiles": [
+     "packages/engine/test/tree-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tree-grown.test.ts > the generator's trees species 0, tree 0: costs no more than the leafy tree it stands for, near and far: AssertionError: expected 20088 to be less than or equal to 18490.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "a49526f74eb9d840"
+  },
+  {
+   "name": "tree-grown.ts:26 argument",
+   "file": "packages/engine/src/renderer/mapcity/tree-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "4c911ce5a86e5007"
+  },
+  {
+   "name": "cli.ts:41 warunek",
+   "file": "tools/flora/src/cli.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "78c03c876c57b9b0"
+  },
+  {
+   "name": "cli.ts:43 warunek",
+   "file": "tools/flora/src/cli.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "212a48890556f965"
+  },
+  {
+   "name": "cli.ts:44 warunek",
+   "file": "tools/flora/src/cli.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "63c2e157daec8d19"
+  },
+  {
+   "name": "fetch.ts:20 warunek",
+   "file": "tools/flora/src/fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "ddd5fc2187ca3fb8"
+  },
+  {
+   "name": "fetch.ts:30 argument",
+   "file": "tools/flora/src/fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "23f4e2adf99992ba"
+  },
+  {
+   "name": "fetch.ts:31 wywołanie",
+   "file": "tools/flora/src/fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "d2e9373786379b16"
+  },
+  {
+   "name": "fetch.ts:31 argument",
+   "file": "tools/flora/src/fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "49ffe18a3ef36dae"
+  },
+  {
+   "name": "fetch.ts:32 wywołanie",
+   "file": "tools/flora/src/fetch.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "2244402c9938213a"
+  },
+  {
+   "name": "glb.ts:16 warunek",
+   "file": "tools/flora/src/glb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/flora/test/shape.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "tools/flora/test/shape.test.ts > (file): to nie jest plik GLB"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "8fa2037a5e12baa2"
+  },
+  {
+   "name": "glb.ts:16 argument",
+   "file": "tools/flora/src/glb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/flora/test/shape.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "tools/flora/test/shape.test.ts > (file): to nie jest plik GLB"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "00006d1f04f96e95"
+  },
+  {
+   "name": "glb.ts:17 argument",
+   "file": "tools/flora/src/glb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/flora/test/shape.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "tools/flora/test/shape.test.ts > (file): Unexpected non-whitespace character after JSON at position 524 (line 1 column 525)"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "ca84d9f03e66fe3c"
+  },
+  {
+   "name": "glb.ts:18 argument",
+   "file": "tools/flora/src/glb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/flora/test/shape.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "tools/flora/test/shape.test.ts > (file): Unexpected token 'g', \"glTF\u0000\u0000\u0000\u0000\u0000\u0000\"... is not valid JSON"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "85a7e19c2bd24cf7"
+  },
+  {
+   "name": "glb.ts:19 argument",
+   "file": "tools/flora/src/glb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/flora/test/shape.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "tools/flora/test/shape.test.ts > (file): Cannot read properties of undefined (reading '0')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "dbbdf1c4e563b0a9"
+  },
+  {
+   "name": "glb.ts:23 warunek",
+   "file": "tools/flora/src/glb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 12,
+    "failedFiles": [
+     "tools/flora/test/shape.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/flora/test/shape.test.ts > a model into a tree's shape reads a branch as its middle line, the bole first, its foot at the origin under the ground: AssertionError: expected 0.824743467544226 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "91a8e26e3f6de8db"
+  },
+  {
+   "name": "plants.ts:16 warunek",
+   "file": "tools/flora/src/plants.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 5,
+    "failedFiles": [
+     "tools/flora/test/shape.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/flora/test/shape.test.ts > the lower green a shrub's stems rise from the ground, thick end first, its leaves in the size asked: Error: brak pędów, są: trunk_static, canopy_spray"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "aeb18dcac9e45482"
+  },
+  {
+   "name": "plants.ts:20 argument",
+   "file": "tools/flora/src/plants.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "8ccb4107e9f01188"
+  },
+  {
+   "name": "shape.ts:46 wywołanie",
+   "file": "tools/flora/src/shape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/flora/test/shape.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "tools/flora/test/shape.test.ts > (file): Reduce of empty array with no initial value"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "39fe3e6fb6bd9b86"
+  },
+  {
+   "name": "shape.ts:47 warunek",
+   "file": "tools/flora/src/shape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/flora/test/shape.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "tools/flora/test/shape.test.ts > (file): Reduce of empty array with no initial value"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "daa2445cb7dfe2b8"
+  },
+  {
+   "name": "table.ts:3 warunek",
+   "file": "tools/flora/src/table.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 77,
+    "unfinished": 64,
+    "failedFiles": [
+     "tools/flora/test/shape.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/flora/test/shape.test.ts > the clumps and the table writes centimetres and millimetres, no minus zero: AssertionError: expected '/* Generated by `pnpm flora` (tools/f…' to contain 'branches: [[0,-30,0,250,13,200,0,200]]'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "ea0099f69d38f477"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "generator flory: krzewy, żywopłoty, liście (ADR-0143 P3g)",
+  "mutacje": [
+   {
+    "nazwa": "krzew bez liści",
+    "plik": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+    "tekst": "  leaves(sink, places, greens, SHRUB_LEAVES, SHRUB_CLUMP, SHRUB_LIFT);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ]
+   },
+   {
+    "nazwa": "liście także nad krawędzią",
+    "plik": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+    "tekst": "if (y === null || Math.abs(y - p.y) > OFF_GROUND) return;",
+    "zamiana": "if (y === null) return;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ]
+   },
+   {
+    "nazwa": "liście pod drzewem na dachu",
+    "plik": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+    "tekst": "if (at === null || Math.abs(at - p.y) > OFF_GROUND) return;",
+    "zamiana": "if (at === null) return;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ]
+   },
+   {
+    "nazwa": "żywopłot bez wzniosu",
+    "plik": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+    "tekst": "(b.rise * z) / Math.max(b.length, 1e-6)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ]
+   },
+   {
+    "nazwa": "liście w powietrzu",
+    "plik": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+    "tekst": "y + LIFT + up",
+    "zamiana": "y + LIFT + up + 0.5",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ]
+   },
+   {
+    "nazwa": "barrier-models.ts:131 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/barrier-models.ts",
+    "tekst": "b.kind === \"hedge\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/barrier-models.ts:131 b.kind === \"hedge\" → true",
+     "symbol": "barrierModel"
+    }
+   },
+   {
+    "nazwa": "barrier-models.ts:164 argument",
+    "plik": "packages/engine/src/renderer/mapcity/barrier-models.ts",
+    "tekst": "p.variant ?? 0",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/barrier-models.ts:164 p.variant ?? 0 → 0",
+     "symbol": "bakeBarrier"
+    }
+   },
+   {
+    "nazwa": "detail-tiles.ts:42 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+    "tekst": "!m",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/detail-tiles.ts:42 !m → true",
+     "symbol": "midTree"
+    }
+   },
+   {
+    "nazwa": "detail-tiles.ts:42 argument",
+    "plik": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+    "tekst": "  if (!m) mids.set(shape, (m = tree(shape, grownOf(shape) !== null ? { ...MID_LEAVES, lit: true } : MID_LEAVES)));",
+    "zamiana": "  if (!m) mids.set(0, (m = tree(shape, grownOf(shape) !== null ? { ...MID_LEAVES, lit: true } : MID_LEAVES)));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/detail-tiles.ts:42 shape → 0",
+     "symbol": "midTree"
+    }
+   },
+   {
+    "nazwa": "plants-grown.ts:35 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+    "tekst": "wood(sink, branches);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/plants-grown.ts:35 wood(sink, branches); → (usunięte)",
+     "symbol": "grownShrub"
+    }
+   },
+   {
+    "nazwa": "plants-grown.ts:40 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+    "tekst": "blob(sink, v3(mid(x), mid(y) - half(y) * 0.2, mid(z)), half(x), half(y), half(z), shade(greens[0]!, SHRUB_CORE.shade));",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/plants-grown.ts:40 blob(sink, v3(mid(x), mid(y) - half(y) * 0.2, mid(z)), half(x), half(y… → (usunięte)",
+     "symbol": "grownShrub"
+    }
+   },
+   {
+    "nazwa": "plants-grown.ts:40 argument",
+    "plik": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+    "tekst": "mid(x)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/plants-grown.ts:40 mid(x) → 0",
+     "symbol": "grownShrub"
+    }
+   },
+   {
+    "nazwa": "prop-batch.ts:38 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+    "tekst": "  if (full && leafyAt(x, z)) return LEAFY_STYLE;",
+    "zamiana": "  if (true && leafyAt(x, z)) return LEAFY_STYLE;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-batch.ts:38 full → true",
+     "symbol": "treeStyle"
+    }
+   },
+   {
+    "nazwa": "prop-batch.ts:38 argument",
+    "plik": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+    "tekst": "  if (full && leafyAt(x, z)) return LEAFY_STYLE;",
+    "zamiana": "  if (full && leafyAt(0, z)) return LEAFY_STYLE;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-batch.ts:38 x → 0",
+     "symbol": "treeStyle"
+    }
+   },
+   {
+    "nazwa": "prop-batch.ts:39 argument",
+    "plik": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+    "tekst": "  const style = treeStyleAt(x, z);",
+    "zamiana": "  const style = treeStyleAt(0, z);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-batch.ts:39 x → 0",
+     "symbol": "treeStyle"
+    }
+   },
+   {
+    "nazwa": "prop-batch.ts:40 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+    "tekst": "  return full && style === 0 ? grownStyleAt(x, z) : style;",
+    "zamiana": "  return true && style === 0 ? grownStyleAt(x, z) : style;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-batch.ts:40 full → true",
+     "symbol": "treeStyle"
+    }
+   },
+   {
+    "nazwa": "prop-batch.ts:40 argument",
+    "plik": "packages/engine/src/renderer/mapcity/prop-batch.ts",
+    "tekst": "  return full && style === 0 ? grownStyleAt(x, z) : style;",
+    "zamiana": "  return full && style === 0 ? grownStyleAt(0, z) : style;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-batch.ts:40 x → 0",
+     "symbol": "treeStyle"
+    }
+   },
+   {
+    "nazwa": "prop-green.ts:91 argument",
+    "plik": "packages/engine/src/renderer/mapcity/prop-green.ts",
+    "tekst": "  const which = grownOf(shape);",
+    "zamiana": "  const which = grownOf(0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-green.ts:91 shape → 0",
+     "symbol": "tree"
+    }
+   },
+   {
+    "nazwa": "prop-green.ts:92 argument",
+    "plik": "packages/engine/src/renderer/mapcity/prop-green.ts",
+    "tekst": "  if (which !== null) grownTree(sink, species, which, trunkOf(species).h, (CROWNS[species] ?? CROWNS[0]!).map((c) => c[6]), density);",
+    "zamiana": "  if (which !== null) grownTree(sink, 0, which, trunkOf(species).h, (CROWNS[species] ?? CROWNS[0]!).map((c) => c[6]), density);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-green.ts:92 species → 0",
+     "symbol": "tree"
+    }
+   },
+   {
+    "nazwa": "prop-green.ts:93 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/prop-green.ts",
+    "tekst": "treeStyleOf(shape) !== 1",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-green.ts:93 treeStyleOf(shape) !== 1 → true",
+     "symbol": "tree"
+    }
+   },
+   {
+    "nazwa": "prop-green.ts:93 argument",
+    "plik": "packages/engine/src/renderer/mapcity/prop-green.ts",
+    "tekst": "  else if (treeStyleOf(shape) !== 1) {",
+    "zamiana": "  else if (treeStyleOf(0) !== 1) {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-green.ts:93 shape → 0",
+     "symbol": "tree"
+    }
+   },
+   {
+    "nazwa": "prop-models.ts:148 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/prop-models.ts",
+    "tekst": "  if (!m) grown.set(key, (m = kind === \"tree\" ? tree(shape, { ...FULL_LEAVES, lit: true }) : grownShrub(shape - 1)));",
+    "zamiana": "  if (true) grown.set(key, (m = kind === \"tree\" ? tree(shape, { ...FULL_LEAVES, lit: true }) : grownShrub(shape - 1)));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-models.ts:148 !m → true",
+     "symbol": "grownModel"
+    }
+   },
+   {
+    "nazwa": "prop-models.ts:148 argument",
+    "plik": "packages/engine/src/renderer/mapcity/prop-models.ts",
+    "tekst": "  if (!m) grown.set(key, (m = kind === \"tree\" ? tree(shape, { ...FULL_LEAVES, lit: true }) : grownShrub(shape - 1)));",
+    "zamiana": "  if (!m) grown.set(key, (m = kind === \"tree\" ? tree(0, { ...FULL_LEAVES, lit: true }) : grownShrub(shape - 1)));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-models.ts:148 shape → 0",
+     "symbol": "grownModel"
+    }
+   },
+   {
+    "nazwa": "prop-shapes.ts:86 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/prop-shapes.ts",
+    "tekst": "treeStyleOf(shape) === LEAFY_STYLE",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-shapes.ts:86 treeStyleOf(shape) === LEAFY_STYLE → true",
+     "symbol": "grownOf"
+    }
+   },
+   {
+    "nazwa": "tree-grown.ts:21 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/tree-grown.ts",
+    "tekst": "r > 0.16",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/tree-grown.ts:21 r > 0.16 → true",
+     "symbol": "sidesOf"
+    }
+   },
+   {
+    "nazwa": "tree-grown.ts:26 argument",
+    "plik": "packages/engine/src/renderer/mapcity/tree-grown.ts",
+    "tekst": "b[o]! / 100",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/tree-grown.ts:26 b[o]! / 100 → 0",
+     "symbol": "wood"
+    }
+   },
+   {
+    "nazwa": "cli.ts:41 warunek",
+    "plik": "tools/flora/src/cli.ts",
+    "tekst": "args.includes(\"--help\")",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/cli.ts:41 args.includes(\"--help\") → true",
+     "symbol": "main"
+    }
+   },
+   {
+    "nazwa": "cli.ts:43 warunek",
+    "plik": "tools/flora/src/cli.ts",
+    "tekst": "a !== \"--pobierz\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/cli.ts:43 a !== \"--pobierz\" → true",
+     "symbol": "main"
+    }
+   },
+   {
+    "nazwa": "cli.ts:44 warunek",
+    "plik": "tools/flora/src/cli.ts",
+    "tekst": "left.length",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/cli.ts:44 left.length → false",
+     "symbol": "main"
+    }
+   },
+   {
+    "nazwa": "fetch.ts:20 warunek",
+    "plik": "tools/flora/src/fetch.ts",
+    "tekst": "!missing.length",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/fetch.ts:20 !missing.length → true",
+     "symbol": "fetchTrees"
+    }
+   },
+   {
+    "nazwa": "fetch.ts:30 argument",
+    "plik": "tools/flora/src/fetch.ts",
+    "tekst": "      const page = await browser.newPage({ acceptDownloads: true, viewport: { width: 320, height: 240 } });",
+    "zamiana": "      const page = await browser.newPage({ acceptDownloads: false, viewport: { width: 320, height: 240 } });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/fetch.ts:30 true → false",
+     "symbol": "fetchTrees"
+    }
+   },
+   {
+    "nazwa": "fetch.ts:31 wywołanie",
+    "plik": "tools/flora/src/fetch.ts",
+    "tekst": "await page.goto(SITE + query, { waitUntil: \"domcontentloaded\", timeout: 60_000 });",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/fetch.ts:31 await page.goto(SITE + query, { waitUntil: \"domcontentloaded\", timeout… → (usunięte)",
+     "symbol": "fetchTrees"
+    }
+   },
+   {
+    "nazwa": "fetch.ts:31 argument",
+    "plik": "tools/flora/src/fetch.ts",
+    "tekst": "      await page.goto(SITE + query, { waitUntil: \"domcontentloaded\", timeout: 60_000 });",
+    "zamiana": "      await page.goto(SITE + query, { waitUntil: \"domcontentloaded\", timeout: 0 });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/fetch.ts:31 60_000 → 0",
+     "symbol": "fetchTrees"
+    }
+   },
+   {
+    "nazwa": "fetch.ts:32 wywołanie",
+    "plik": "tools/flora/src/fetch.ts",
+    "tekst": "await page.waitForFunction(() => (window as unknown as { floraState?: string }).floraState === \"ready\", null, { timeout: 120_000 });",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/fetch.ts:32 await page.waitForFunction(() => (window as unknown as { floraState?: … → (usunięte)",
+     "symbol": "fetchTrees"
+    }
+   },
+   {
+    "nazwa": "glb.ts:16 warunek",
+    "plik": "tools/flora/src/glb.ts",
+    "tekst": "glb.readUInt32LE(0) !== 0x46546c67",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/glb.ts:16 glb.readUInt32LE(0) !== 0x46546c67 → true",
+     "symbol": "readParts"
+    }
+   },
+   {
+    "nazwa": "glb.ts:16 argument",
+    "plik": "tools/flora/src/glb.ts",
+    "tekst": "  if (glb.readUInt32LE(0) !== 0x46546c67) throw new Error(\"to nie jest plik GLB\");",
+    "zamiana": "  if (glb.readUInt32LE(1) !== 0x46546c67) throw new Error(\"to nie jest plik GLB\");",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/glb.ts:16 0 → 1",
+     "symbol": "readParts"
+    }
+   },
+   {
+    "nazwa": "glb.ts:17 argument",
+    "plik": "tools/flora/src/glb.ts",
+    "tekst": "  const size = glb.readUInt32LE(12);",
+    "zamiana": "  const size = glb.readUInt32LE(0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/glb.ts:17 12 → 0",
+     "symbol": "readParts"
+    }
+   },
+   {
+    "nazwa": "glb.ts:18 argument",
+    "plik": "tools/flora/src/glb.ts",
+    "tekst": "  const g = JSON.parse(glb.subarray(20, 20 + size).toString(\"utf8\")) as Gltf;",
+    "zamiana": "  const g = JSON.parse(glb.subarray(0, 20 + size).toString(\"utf8\")) as Gltf;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/glb.ts:18 20 → 0",
+     "symbol": "readParts"
+    }
+   },
+   {
+    "nazwa": "glb.ts:19 argument",
+    "plik": "tools/flora/src/glb.ts",
+    "tekst": "28 + size",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/glb.ts:19 28 + size → 0",
+     "symbol": "readParts"
+    }
+   },
+   {
+    "nazwa": "glb.ts:23 warunek",
+    "plik": "tools/flora/src/glb.ts",
+    "tekst": "a.componentType === 5123",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/glb.ts:23 a.componentType === 5123 → true",
+     "symbol": "readParts"
+    }
+   },
+   {
+    "nazwa": "plants.ts:16 warunek",
+    "plik": "tools/flora/src/plants.ts",
+    "tekst": "!wood",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/plants.ts:16 !wood → true",
+     "symbol": "shrubOf"
+    }
+   },
+   {
+    "nazwa": "plants.ts:20 argument",
+    "plik": "tools/flora/src/plants.ts",
+    "tekst": "  const spread = share(leaves.map((p) => Math.hypot(p[0] - middle[0], p[2] - middle[2])), 0.98);",
+    "zamiana": "  const spread = share(leaves.map((p) => Math.hypot(p[0] - middle[0], p[2] - middle[2])), 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/plants.ts:20 0.98 → 0",
+     "symbol": "shrubOf"
+    }
+   },
+   {
+    "nazwa": "shape.ts:46 wywołanie",
+    "plik": "tools/flora/src/shape.ts",
+    "tekst": "near.forEach((_, i) => {\n    if (seen.has(i)) return;\n    const piece = [i];\n    seen.add(i);\n    for (let k = 0; k < piece.length; k++)\n      for (const j of near[piece[k]!]!) {\n        if (seen.has(j)) continue;\n        seen.add(j);\n        piece.push(j);\n      }\n    out.push(piece);\n  });",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/shape.ts:46 near.forEach((_, i) => { if (seen.has(i)) return; const piece = [i]; s… → (usunięte)",
+     "symbol": "pieces"
+    }
+   },
+   {
+    "nazwa": "shape.ts:47 warunek",
+    "plik": "tools/flora/src/shape.ts",
+    "tekst": "seen.has(i)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/shape.ts:47 seen.has(i) → true",
+     "symbol": "pieces"
+    }
+   },
+   {
+    "nazwa": "table.ts:3 warunek",
+    "plik": "tools/flora/src/table.ts",
+    "tekst": "Math.round(n * 100)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/table.ts:3 Math.round(n * 100) → false",
+     "symbol": "cm"
+    }
+   }
+  ]
+ }
+}

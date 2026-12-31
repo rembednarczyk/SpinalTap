@@ -1,0 +1,281 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "572cd4148f1bce544e967888d03cb4ef4d794d77",
+ "baseline": {
+  "files": 4,
+  "tests": 86,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "żywopłot bez wzniosu",
+   "file": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/plants-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/plants-grown.test.ts > the generator's hedges keep the hedge's thickness, height and rise, with leaves over every part of its faces: AssertionError: expected 1.2380766281646038 to be greater than 1.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "27e4a6ec5a741876"
+  },
+  {
+   "name": "plants-grown.ts:40 argument",
+   "file": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "3dc739868452ffcf"
+  },
+  {
+   "name": "prop-green.ts:93 warunek",
+   "file": "packages/engine/src/renderer/mapcity/prop-green.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/clinic-trees.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-trees.test.ts > the trees before the clinic are so on the street only with the dusk and the neons of the full look: AssertionError: expected 10206 to be greater than 31608"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "a526ee2ec6955d86"
+  },
+  {
+   "name": "cli.ts:43 warunek",
+   "file": "tools/flora/src/cli.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "212a48890556f965"
+  },
+  {
+   "name": "glb.ts:16 argument",
+   "file": "tools/flora/src/glb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/flora/test/shape.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "tools/flora/test/shape.test.ts > (file): to nie jest plik GLB"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "00006d1f04f96e95"
+  },
+  {
+   "name": "shape.ts:47 warunek",
+   "file": "tools/flora/src/shape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/flora/test/shape.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "tools/flora/test/shape.test.ts > (file): Reduce of empty array with no initial value"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "daa2445cb7dfe2b8"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "generator flory: krzewy, żywopłoty, liście (ADR-0143 P3g)",
+  "mutacje": [
+   {
+    "nazwa": "żywopłot bez wzniosu",
+    "plik": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+    "tekst": "(b.rise * z) / Math.max(b.length, 1e-6)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ]
+   },
+   {
+    "nazwa": "plants-grown.ts:40 argument",
+    "plik": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+    "tekst": "mid(x)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/plants-grown.ts:40 mid(x) → 0",
+     "symbol": "grownShrub"
+    }
+   },
+   {
+    "nazwa": "prop-green.ts:93 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/prop-green.ts",
+    "tekst": "treeStyleOf(shape) !== 1",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-green.ts:93 treeStyleOf(shape) !== 1 → true",
+     "symbol": "tree"
+    }
+   },
+   {
+    "nazwa": "cli.ts:43 warunek",
+    "plik": "tools/flora/src/cli.ts",
+    "tekst": "a !== \"--pobierz\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/cli.ts:43 a !== \"--pobierz\" → true",
+     "symbol": "main"
+    }
+   },
+   {
+    "nazwa": "glb.ts:16 argument",
+    "plik": "tools/flora/src/glb.ts",
+    "tekst": "  if (glb.readUInt32LE(0) !== 0x46546c67) throw new Error(\"to nie jest plik GLB\");",
+    "zamiana": "  if (glb.readUInt32LE(1) !== 0x46546c67) throw new Error(\"to nie jest plik GLB\");",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/glb.ts:16 0 → 1",
+     "symbol": "readParts"
+    }
+   },
+   {
+    "nazwa": "shape.ts:47 warunek",
+    "plik": "tools/flora/src/shape.ts",
+    "tekst": "seen.has(i)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/shape.ts:47 seen.has(i) → true",
+     "symbol": "pieces"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,277 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "572cd4148f1bce544e967888d03cb4ef4d794d77",
+ "baseline": {
+  "files": 4,
+  "tests": 86,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "liście pod drzewem na dachu",
+   "file": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "c50208ac6c61fa6e"
+  },
+  {
+   "name": "plants-grown.ts:40 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "31155694dbd61598"
+  },
+  {
+   "name": "prop-green.ts:92 argument",
+   "file": "packages/engine/src/renderer/mapcity/prop-green.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 70,
+    "failedFiles": [
+     "packages/engine/test/tree-grown.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/tree-grown.test.ts > the generator's trees species 1, tree 0: as tall and as wide as the importer sizes and clears it: AssertionError: expected 9.7 to be close to 8.4, received difference is 1.299999999999999, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "1c785467277aa38c"
+  },
+  {
+   "name": "cli.ts:41 warunek",
+   "file": "tools/flora/src/cli.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "78c03c876c57b9b0"
+  },
+  {
+   "name": "glb.ts:16 warunek",
+   "file": "tools/flora/src/glb.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/flora/test/shape.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "tools/flora/test/shape.test.ts > (file): to nie jest plik GLB"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "8fa2037a5e12baa2"
+  },
+  {
+   "name": "shape.ts:46 wywołanie",
+   "file": "tools/flora/src/shape.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 73,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/flora/test/shape.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "tools/flora/test/shape.test.ts > (file): Reduce of empty array with no initial value"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/plants-grown.test.ts",
+    "packages/engine/test/tree-grown.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "tools/flora/test/shape.test.ts"
+   ],
+   "key": "39fe3e6fb6bd9b86"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "generator flory: krzewy, żywopłoty, liście (ADR-0143 P3g)",
+  "mutacje": [
+   {
+    "nazwa": "liście pod drzewem na dachu",
+    "plik": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+    "tekst": "if (at === null || Math.abs(at - p.y) > OFF_GROUND) return;",
+    "zamiana": "if (at === null) return;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ]
+   },
+   {
+    "nazwa": "plants-grown.ts:40 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/plants-grown.ts",
+    "tekst": "blob(sink, v3(mid(x), mid(y) - half(y) * 0.2, mid(z)), half(x), half(y), half(z), shade(greens[0]!, SHRUB_CORE.shade));",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/plants-grown.ts:40 blob(sink, v3(mid(x), mid(y) - half(y) * 0.2, mid(z)), half(x), half(y… → (usunięte)",
+     "symbol": "grownShrub"
+    }
+   },
+   {
+    "nazwa": "prop-green.ts:92 argument",
+    "plik": "packages/engine/src/renderer/mapcity/prop-green.ts",
+    "tekst": "  if (which !== null) grownTree(sink, species, which, trunkOf(species).h, (CROWNS[species] ?? CROWNS[0]!).map((c) => c[6]), density);",
+    "zamiana": "  if (which !== null) grownTree(sink, 0, which, trunkOf(species).h, (CROWNS[species] ?? CROWNS[0]!).map((c) => c[6]), density);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-green.ts:92 species → 0",
+     "symbol": "tree"
+    }
+   },
+   {
+    "nazwa": "cli.ts:41 warunek",
+    "plik": "tools/flora/src/cli.ts",
+    "tekst": "args.includes(\"--help\")",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/cli.ts:41 args.includes(\"--help\") → true",
+     "symbol": "main"
+    }
+   },
+   {
+    "nazwa": "glb.ts:16 warunek",
+    "plik": "tools/flora/src/glb.ts",
+    "tekst": "glb.readUInt32LE(0) !== 0x46546c67",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/glb.ts:16 glb.readUInt32LE(0) !== 0x46546c67 → true",
+     "symbol": "readParts"
+    }
+   },
+   {
+    "nazwa": "shape.ts:46 wywołanie",
+    "plik": "tools/flora/src/shape.ts",
+    "tekst": "near.forEach((_, i) => {\n    if (seen.has(i)) return;\n    const piece = [i];\n    seen.add(i);\n    for (let k = 0; k < piece.length; k++)\n      for (const j of near[piece[k]!]!) {\n        if (seen.has(j)) continue;\n        seen.add(j);\n        piece.push(j);\n      }\n    out.push(piece);\n  });",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plants-grown.test.ts",
+     "packages/engine/test/tree-grown.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "tools/flora/test/shape.test.ts"
+    ],
+    "linia": {
+     "text": "tools/flora/src/shape.ts:46 near.forEach((_, i) => { if (seen.has(i)) return; const piece = [i]; s… → (usunięte)",
+     "symbol": "pieces"
+    }
+   }
+  ]
+ }
+}
