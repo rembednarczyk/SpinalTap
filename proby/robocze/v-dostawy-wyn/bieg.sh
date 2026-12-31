@@ -16,4 +16,4 @@ git reset -q --hard 57935cbf2
 done
 cd /tmp/claude-0/s/999399459739/scratchpad/v-dostawy-baza
 V_TAG=PRZED V_OUT=/tmp/claude-0/s/999399459739/scratchpad/v-dostawy-wyn/grodzka0.txt /home/user/bin/seki-heavy timeout 400 pnpm exec vitest run packages/sim/test/zz-grodzka.test.ts > /tmp/claude-0/s/999399459739/scratchpad/v-dostawy-wyn/grodzka0.log 2>&1
-touch /tmp/claude-0/s/999399459739/scratchpad/v-dostawy-wyn/koniec
+source /tmp/claude-0/s/999399459739/scratchpad/v-dostawy-wyn/bieg3.sh; touch /tmp/claude-0/s/999399459739/scratchpad/v-dostawy-wyn/koniec
