@@ -1,0 +1,21 @@
+import { writeFileSync, mkdirSync } from "node:fs";
+const S="/tmp/claude-0/s/999399459739/scratchpad";
+const g = await import(`${S}/v-wzory-wt/tools/zdjecia/src/game.ts`);
+const [mode, quality] = process.argv.slice(2);
+const launch = g.chromium.launch.bind(g.chromium);
+const t0 = Date.now(); const at = () => ((Date.now()-t0)/1000).toFixed(1);
+const DELAY = 100_000;
+g.chromium.launch = async (o) => { const b = await launch(o); const np = b.newPage.bind(b);
+  b.newPage = async (x) => { const p = await np(x);
+    p.on("console", (m) => { if (/walls|error/i.test(m.text())) console.log(at(), "[konsola]", m.text().slice(0,200)); });
+    p.on("request", (r) => { if (/wall-/.test(r.url())) console.log(at(), "prosba", r.url().split("/").pop()); });
+    await p.route(/wall-(paint|wear).*\.bin/, async (r) => {
+      if (mode === "brak") return r.fulfill({ status: 404 });
+      if (mode === "wolno") await new Promise((k) => setTimeout(k, DELAY));
+      console.log(at(), "oddany", r.request().url().split("/").pop()); return r.continue(); });
+    return p; }; return b; };
+const game = await g.openGame(`${S}/v-wzory-wt/packages/app/dist`, `weather=clear&crowd=off&traffic=off&models=off&look=full,elewacje&quality=${quality}`, 13, [1280,720]);
+console.log(at(), "gra gotowa (playing)");
+const png = await g.shoot(game.page, { eye:{x:324.5,y:1.6,z:-85.2}, at:{x:321.4,y:3.4,z:-72.6}, fov:45, shift:0, seki:null });
+mkdirSync(`${S}/v-wzory-kadry`,{recursive:true}); writeFileSync(`${S}/v-wzory-kadry/${mode}-${quality}.png`, png);
+console.log(at(), "zdjecie"); await game.stop(); process.exit(0);

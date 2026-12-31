@@ -14,12 +14,12 @@
 - Z listy `LEFT` zeszło 27 brył; zostaje Alchemia P-1.
 - Zdjęcia: `dostawcze-arkusz-{krakowskie,archidiakonska}.png`.
 
-**Czerwony złoty ślad, wpisuje orkiestrator**
-`traffic-golden`, „she on Alchemia's ramp, then the end of the deptak's ring”: 336 → 328 came i went, `12c9b8f9cf6c db0973b402cc` → `d7948a7ad49b c86cbbc03116`. Różnią się tylko dostawy.
+**Złoty ślad zmieniony po kontroli**
+`traffic-golden`, „she on Alchemia's ramp, then the end of the deptak's ring”: 336 → 328 came i went, `12c9b8f9cf6c db0973b402cc` → `d7948a7ad49b c86cbbc03116`. W ruchu różnią się tylko dostawy (Królewska, Noworybna, Jezuicka); dochodzą też dwa numery brył w kawałku mapy, w którym zmieniło się wycięcie płotu przy linii dostaw.
 
 **Znane**
 - Gdy Seki stoi na linii, auto jak dotąd czeka i ją omija. Ten objazd nie zna mebli: w sondzie trafia w bryłę w 7 z 597 ustawień (przed zmianą 3 z 612).
-- Rozstawień zależnych od godziny nie sprawdzono osobno.
+- W porze dostaw od godziny zależą tylko ludzie, ogródki i stragany stoją na stałe. Miejsc z ludźmi, które zatrzymują auto, jest 13 (przed zmianą 21), wszystkie były już wcześniej. Auto i przechodzień nadal potrafią się zakleszczyć, jak na main.
 - Na Archidiakońskiej jest ok. 0,27 m zapasu na stronę. Kurator przyjął wjazd dostawy w tę ulicę.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

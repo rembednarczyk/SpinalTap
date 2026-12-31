@@ -1,0 +1,198 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-wzory-mut2.json",
+ "ref": "HEAD",
+ "sha": "fcf1cb18f9fd2bfa64c6839b8523fe73cfa1ea75",
+ "baseline": {
+  "files": 1,
+  "tests": 12,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wzor zuzycia zmieniony bez pliku",
+   "file": "packages/engine/src/npr/wall-wear-pattern.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-files.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-files.test.ts > the files of the walls' patterns wear is what the code paints, byte for byte, and its stand-in has the pattern's mean: AssertionError: after a change of a pattern: WALL_FILES=write pnpm exec vitest run packages/engine/test/wall-files.test.ts: expected 110 to be -1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts"
+   ],
+   "key": "44bdd00588f291c0"
+  },
+  {
+   "name": "wzor tynku zmieniony bez pliku",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/wall-files.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-files.test.ts > the files of the walls' patterns paint is what the code paints, byte for byte, and its stand-in has the pattern's mean: AssertionError: after a change of a pattern: WALL_FILES=write pnpm exec vitest run packages/engine/test/wall-files.test.ts: expected 3 to be -1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts"
+   ],
+   "key": "f4555be6aedcd7db"
+  },
+  {
+   "name": "farba bez katalogu",
+   "file": "packages/engine/src/npr/toon-material.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/wall-files.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-files.test.ts > a pattern's texture is asked for once by the materials of a phone, and never in the player's game: AssertionError: expected [ Array(1) ] to deeply equal [ …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts"
+   ],
+   "key": "08196b0e23366119"
+  },
+  {
+   "name": "bez ponowienia po bledzie",
+   "file": "packages/engine/src/npr/wall-files.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/wall-files.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-files.test.ts > a pattern's texture is asked for again after the server failed, without holding the start: AssertionError: expected [ 1, 166 ] to deeply equal [ 2, 7 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts"
+   ],
+   "key": "436ba0ee28b10b4e"
+  },
+  {
+   "name": "zapis do zwolnionej tekstury",
+   "file": "packages/engine/src/npr/wall-files.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/wall-files.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-files.test.ts > a pattern's texture is left alone when its texture was let go of before the file came: AssertionError: expected \"warn\" to not be called at all, but actually been called 1 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts"
+   ],
+   "key": "0c675e59ea9412bb"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola G-2282, runda 2",
+  "mutacje": [
+   {
+    "nazwa": "wzor zuzycia zmieniony bez pliku",
+    "plik": "packages/engine/src/npr/wall-wear-pattern.ts",
+    "tekst": "smooth(0, 0.033,",
+    "zamiana": "smooth(0, 0.034,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wzor tynku zmieniony bez pliku",
+    "plik": "packages/engine/src/npr/wall-paint.ts",
+    "tekst": "Math.round(coat[i]! * 255)",
+    "zamiana": "Math.floor(coat[i]! * 255)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts"
+    ]
+   },
+   {
+    "nazwa": "farba bez katalogu",
+    "plik": "packages/engine/src/npr/toon-material.ts",
+    "tekst": "wallTexture(this.scene, this.folder, WALL_FILES.paint)",
+    "zamiana": "wallTexture(this.scene, null, WALL_FILES.paint)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez ponowienia po bledzie",
+    "plik": "packages/engine/src/npr/wall-files.ts",
+    "tekst": "    void retries.again(url, load, live);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zapis do zwolnionej tekstury",
+    "plik": "packages/engine/src/npr/wall-files.ts",
+    "tekst": "if (live()) t.update(bytes);",
+    "zamiana": "t.update(bytes);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts"
+    ]
+   }
+  ]
+ }
+}
