@@ -16,7 +16,6 @@ import { HumanoidRetarget, skeletonProblem } from "./model-rig";
 import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf, childLookOf, variantOf } from "./model-variant";
 import { wearLying } from "./clips/lying-lift";
 import { wearSoles } from "./soles";
-import { mayFull, noFull } from "./full-reach";
 import { SheetChains } from "./sheet-chains";
 import { SkirtSides } from "./skirt-sides";
 import { fitUpper, giveChest, givesAt, pressCloth, readFigure } from "./upper-fit";
@@ -66,8 +65,6 @@ interface Attach {
   readonly donors: Donors;
   /** A child's or Seki's body, whose springs are left out (`hasStillBody`). */
   readonly stillBody: boolean;
-  /** Shows every bone of the clips that have them: a grown one's (`full-reach.ts`). */
-  readonly full: boolean;
 }
 
 const NO_DONORS: Donors = { torso: [], legs: [] };
@@ -91,8 +88,6 @@ export interface CharacterModelsDeps {
   readonly sheetReach?: number;
   /** Metres from the camera within which the clothes give way under an arm (`QualityTier.dentReach`); default none. */
   readonly dentReach?: number;
-  /** The grown figures show every bone of the clips that have them (`full-reach.ts`). */
-  readonly fullMotion?: boolean;
 }
 
 /** What the scanner lights of a character: its model as drawn, or the rig without one, the `hats` of its look and its variant's (G-2033), and its backpack. */
@@ -226,7 +221,6 @@ export class CharacterModels {
     const poolKey = modelPoolKey(spec);
     const who = choice.cast ?? choice.fallback;
     const stillBody = hasStillBody(spec, choice);
-    const full = this.deps.fullMotion === true && !isChild(spec, choice);
     const wearing = this.wearing(spec, choice, rig.aiming);
     const needs = wearing.look.topFrom !== null || wearing.look.bottomFrom !== null;
     const { library } = this.deps;
@@ -242,7 +236,7 @@ export class CharacterModels {
     const pooled = this.pool.get(poolKey)?.pop();
     const packs = wearing.look.accessories.some((a) => a.id === "bag") ? packShelfOf(this.deps.scene) : null;
     if (pooled && ready && packs?.ready !== false) {
-      this.attach(rig, pooled, { url: spec.url, lenders, poolKey, who, name, wearing, donors: ready, stillBody, full });
+      this.attach(rig, pooled, { url: spec.url, lenders, poolKey, who, name, wearing, donors: ready, stillBody });
       return;
     }
     this.loading.set(rig, { url: spec.url, lenders });
@@ -266,7 +260,7 @@ export class CharacterModels {
           this.pooled(model, poolKey);
           return this.again(rig, choice, name, []);
         }
-        this.attach(rig, model, { url: spec.url, lenders, poolKey, who, name, wearing, donors, stillBody, full });
+        this.attach(rig, model, { url: spec.url, lenders, poolKey, who, name, wearing, donors, stillBody });
       }, async (err: unknown) => {
         report(err);
         // A donor failed, not the model: that goes to the pool for the next try. The next try waits for one still on its
@@ -296,7 +290,6 @@ export class CharacterModels {
     delete rig.chest;
     delete rig.headY;
     wearSoles(rig, null);
-    noFull(rig);
     rig.armsOut = this.builtArms.get(rig) ?? rig.armsOut;
     if (this.builtMasculine.has(rig)) rig.masculine = this.builtMasculine.get(rig);
     if (this.builtLeftHold.has(rig)) rig.leftHold = this.builtLeftHold.get(rig) ?? null;
@@ -393,7 +386,6 @@ export class CharacterModels {
       return;
     }
     for (const m of rig.meshes) m.setEnabled(false);
-    if (at.full) mayFull(rig, at.who === "heroine");
     // Before the look: its apron and its vest are cut of the clothes that give way.
     const bare = readFigure(model.meshes);
     // A smaller or taller model gets smaller or bigger accessories, within reason (as the loadouts' add-ons).

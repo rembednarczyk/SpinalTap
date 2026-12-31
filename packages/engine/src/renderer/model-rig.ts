@@ -1,6 +1,5 @@
 import { Matrix, Quaternion, TransformNode, Vector3 } from "../babylon";
 import type { CharacterRig } from "./character-rig";
-import { type Straight, straightFore, straightHand, straightNow } from "./bent-elbow";
 import { normaliseBoneName } from "./bone-names";
 import { CHEST, DRIVEN, type Driven, findHumanoidBones, FOOT, HAND, RIGHT_MIDDLE_KNUCKLE, skeletonProblem } from "./humanoid-bones";
 import { FingerCurl } from "./finger-curl";
@@ -55,8 +54,6 @@ interface DrivenBone {
   readonly joints: TransformNode[];
   /** Bind rotation in model (glTF) space, already turned from T/A-pose to arms and legs down. */
   readonly rest: Matrix;
-  /** What hangs an arm bound with a bent elbow straight. */
-  readonly straight: Straight | null;
 }
 
 /** A foot: at its bind turn on the shin (`bind`) but for the rig's turn of its toes, about `axis` of its own frame. */
@@ -132,7 +129,6 @@ export class HumanoidRetarget {
     const down = Vector3.TransformNormal(new Vector3(0, -1, 0), self.toBody.transpose()).normalize();
     const joints = jointsOf(rig);
     const restOf = new Map<Driven, Matrix>();
-    const straight = new Map<"L" | "R", Straight | null>();
     for (const key of DRIVEN) {
       const node = found[key]!;
       const bind = self.modelRotation(node).clone();
@@ -153,9 +149,7 @@ export class HumanoidRetarget {
         rest = bind;
       }
       restOf.set(key, rest);
-      const side = key.endsWith("L") ? "L" : "R";
-      if (key.startsWith("lowerArm")) straight.set(side, straightFore(side === "L" ? 0 : 1, hands[side], rest, down));
-      self.bones.push({ node, joints: joints[key], rest, straight: key.startsWith("lowerArm") ? straight.get(side)! : null });
+      self.bones.push({ node, joints: joints[key], rest });
     }
     // Hands turn at the rig's wrists (a long gun's grip, G-282) and keep their bind turn against the forearm.
     for (const side of ["L", "R"] as const) {
@@ -164,7 +158,7 @@ export class HumanoidRetarget {
       const lower = found[`lowerArm${side}`]!;
       const rest = self.modelRotation(hand).multiply(self.modelRotation(lower).transpose()).multiply(restOf.get(`lowerArm${side}`)!);
       const wrist = side === "L" ? armOf(rig, rig.armL, rig.elbowL, rig.wristL) : self.rightForearm;
-      self.bones.push({ node: hand, joints: wrist, rest, straight: straightHand(straight.get(side)!, hand, rest, self.toBody.transpose(), prefix) });
+      self.bones.push({ node: hand, joints: wrist, rest });
       const curl = FingerCurl.create(hand, side === "L" ? "l" : "r", (n) => self.modelRotation(n), down, (name) => normaliseBoneName(name, prefix));
       if (curl) self.fingers.push({ side: side === "L" ? 0 : 1, curl });
     }
@@ -241,8 +235,7 @@ export class HumanoidRetarget {
       this.toBody.multiplyToRef(delta, tmp);
       tmp.multiplyToRef(toModel, delta);
       const parent = b.node.parent ? this.modelRotation(b.node.parent as TransformNode) : IDENTITY;
-      if (straightNow(b.straight, full, q)) b.rest.multiplyToRef(Matrix.FromQuaternionToRef(q, local), back).multiplyToRef(delta, tmp);
-      else b.rest.multiplyToRef(delta, tmp);
+      b.rest.multiplyToRef(delta, tmp);
       tmp.multiplyToRef(parent.transposeToRef(back), local);
       Quaternion.FromRotationMatrixToRef(local, q);
       if (b.node.rotationQuaternion) b.node.rotationQuaternion.copyFrom(q);
