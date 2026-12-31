@@ -105,6 +105,7 @@ describe("the trees before the clinic", () => {
       // Built once.
       expect(nearModel("tree", shape, "low")).toBe(low);
       expect(nearModel("tree", shape, "high")).toBe(high);
+      expect(midTree(shape)).toBe(midTree(shape));
       expect(triangles(nearModel("tree", s, "low"))).toBeLessThan(triangles(low) / 4);
     }
     expect([THICK_LEAVES.perCluster, PHONE_LEAVES.perCluster]).toEqual([43, 17]);
