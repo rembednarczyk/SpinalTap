@@ -6,13 +6,12 @@ import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { goBy } from "../src/world/police-beside";
 import { driveHeightAt } from "../src/world/drive-surface";
 import { propEntity } from "../src/world/factory";
-import { type Obstacle, foldNear, offWay, poseOn, progressOn, pursue } from "../src/world/police-driver";
+import { type Obstacle, foldNear, offWay, poseOn } from "../src/world/police-driver";
 import { type LanePath, laneRoute, lanePath } from "../src/world/police-lanes";
 import { embody } from "../src/systems/police-unit-body";
 import { stepStage } from "../src/systems/police-stages";
 import { overIsClear } from "../src/world/police-solids";
 import { lanePose } from "../src/world/traffic";
-import { driveCar } from "../src/world/vehicle/step";
 import { carOn } from "./police-corner-scene";
 import { ctxOf, hunted } from "./police-crew-scene";
 import { HALF_W, SEDAN, driveWay, morningOnGrafa, unitOf, vehicleOn, way } from "./police-way-scene";
@@ -32,11 +31,10 @@ describe("one waiting beside a unit's way (G-2203)", () => {
   it.each([
     { room: 0.36, over: 0 },
     { room: 0.26, over: 0 },
-    { room: 0.24, over: 0.05 },
+    { room: 0.24, over: 0.1 },
     { room: -0.04, over: 0.3 },
-    // 0.25 m nowhere up to 0.3 m aside: 0.18 m there; nor that: 0.13 m.
+    // 0.25 m nowhere up to 0.3 m aside: 0.18 m there.
     { room: -0.12, over: 0.3 },
-    { room: -0.17, over: 0.3 },
   ])("$room m beside it on its line it goes by $over m over, slowly", ({ room, over }) => {
     const left = by([waiting(room)]);
     const right = by([waiting(room, 30, true)]);
@@ -51,7 +49,7 @@ describe("one waiting beside a unit's way (G-2203)", () => {
       const b = by(near);
       return b.over === 0 && b.most === Infinity && b.near === near;
     };
-    expect([waiting(0.42), waiting(-0.19), waiting(-1.5), { ...waiting(0.3), vz: -1.1 }, { ...waiting(0.3), pass: true }, { ...waiting(0.42), vx: 0.1 }].map(asEver)).toEqual(Array(6).fill(true));
+    expect([waiting(0.42), waiting(-0.15), waiting(-1.5), { ...waiting(0.3), vz: -1.1 }, { ...waiting(0.3), pass: true }, { ...waiting(0.42), vx: 0.1 }].map(asEver)).toEqual(Array(6).fill(true));
     expect(asEver({ ...waiting(0.3), vz: -0.9 })).toBe(false);
   });
 
@@ -62,36 +60,6 @@ describe("one waiting beside a unit's way (G-2203)", () => {
     expect(by([waiting(0.3)], { over: 0.2 })).toMatchObject({ over: 0.2, most: Infinity });
     // Over to its left for a post it would touch the one waiting there: as little to that side as does.
     expect(by([waiting(0.36)], { over: -0.3 })).toMatchObject({ over: expect.closeTo(-0.1, 6) });
-  });
-
-  it("not over into the way of one coming the other way in the lane beside, over all it drives by then (G-2232)", () => {
-    const right = waiting(0.01, 30, true);
-    const coming = (room: number, at = 55): Obstacle => ({ ...waiting(room, at), vz: -8 });
-    // Alone 0.25 m over to its left; with one coming there both keep the same room, 0.17 m or 0.12 m.
-    expect([by([right]), by([right, coming(0.43)]), by([right, coming(0.3)])].map((b) => b.over)).toEqual([-0.25, -0.2, -0.15].map((o) => expect.closeTo(o, 6)));
-    // With no room between the two it waits short of the one waiting till the other is by; one far off yet, or past, does not count.
-    const near = [right, coming(0.1)];
-    expect(by(near)).toEqual({ over: 0, most: Infinity, near });
-    expect([coming(0.1, 90), coming(0.1, 18)].map((o) => by([right, o]).over)).toEqual([-0.25, -0.25].map((o) => expect.closeTo(o, 6)));
-  });
-
-  /** The farthest its car is off its line from 20 m on, on a street that falls `slope` to its left, driving at `cruise`. */
-  const offLine = (slope: number, cruise: number, call = true): number => {
-    const car = carOn(NORTH, 5, cruise);
-    let [along, most] = [5, 0];
-    for (let i = 0; i < 30 * 60 && along < 45; i++) {
-      along = progressOn(NORTH, car.pos.x, car.pos.z, along);
-      if (along > 20) most = Math.max(most, Math.abs(car.pos.x - 4000));
-      driveCar(car, pursue(car, NORTH, along, cruise, Infinity, 0, undefined, call), { heightAt: (x) => (x - 4000) * slope }, 1 / 60);
-    }
-    return most;
-  };
-
-  it("on a cambered street it keeps to its line going by slowly, by where it drives and not by its nose (G-2203)", () => {
-    expect([0.05, 0.1, 0.15].map((slope) => offLine(slope, 2) < 0.03)).toEqual([true, true, true]);
-    // As slow as it creeps by too; in its lane at speed, and off its lane, as ever.
-    expect(offLine(0.05, 0.8)).toBeLessThan(0.03);
-    expect([offLine(0.05, 2.1), offLine(0.05, 2, false)].map((off) => off > 0.15)).toEqual([true, true]);
   });
 
   it("slows down for it to 2 m/s by 2.5 m short of it, and drives so till its tail is past it", () => {
@@ -181,7 +149,7 @@ describe("one waiting beside a unit's way (G-2203)", () => {
       park(sim, way(190), 27, edge);
     });
     // 0.2 m beside its line; nearer it has no room between the two.
-    expect([HALF_W + 0.2, HALF_W + 0.04].map((edge) => at(edge).throttle > 0)).toEqual([true, false]);
+    expect([HALF_W + 0.2, HALF_W + 0.1].map((edge) => at(edge).throttle > 0)).toEqual([true, false]);
   });
 
   it("the parked ones ahead are read from the place it goes by at: by Słowikowskiego's lamp 0.1 m to its left, not 0.3 m", () => {

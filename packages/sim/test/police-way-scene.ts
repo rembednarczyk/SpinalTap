@@ -58,7 +58,7 @@ const callAt = (s: number): PoliceCall => {
   return { at: { x: p.x, y: 0, z: p.z }, kind: "secure", seconds: 60 };
 };
 export const unitOf = (unit: number, call: PoliceCall, stage: PoliceStage, along: number, path: LanePath): PoliceUnit => ({
-  unit, id: patrolId(unit), call, stage, path, along, left: stage === "respond" ? 0 : 600, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [],
+  unit, id: patrolId(unit), call, stage, path, along, left: 600, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [],
 });
 
 /** What stands on the lane: where along the way, right of it (m) and its heading off the way's (rad). */

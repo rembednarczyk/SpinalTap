@@ -1,5 +1,6 @@
 import type { GroundPoint } from "@seki/core";
 import type { Ramp } from "./shape";
+import { BAND_CELL } from "./step-bands";
 
 /**
  * The stairs from Plac Zamkowy up to the castle (T-113, G-849). The import's terrain is a smooth
@@ -25,11 +26,11 @@ export const CASTLE_LANDINGS = {
 const SQUARE_FOOT = -19.16;
 
 /**
- * The cell of the stairs' ground (m), half of other steps' (`STEPS_CELL`): the flights stand askew to
- * the grid, and on 1.25 m a slope 3.9 m long ends up to a cell off the last step, so a ramp of 0.4 m
- * was left on the landing past it or the steps stood uneven under it.
+ * The cell of the stairs' ground (m), as under the other flights: the flights stand askew to the grid,
+ * and a slope 3.9 m long ends up to a cell off the last step. On 1.25 m a ramp of 0.4 m was left on the
+ * landing past it, on 0.625 m the 13 even steps of the last flight sank in its slope and stood uneven (G-2277).
  */
-export const CASTLE_CELL = 0.625;
+export const CASTLE_CELL = BAND_CELL;
 
 /**
  * How wide the stairs' ground is laid (m): their 10.4 m and past the cells under them to either side, so no
@@ -51,8 +52,8 @@ const FLIGHTS: readonly CastleFlight[] = [
   { foot: { x: 766.95, z: 244.75 }, top: { x: 768.35, z: 244.65 }, from: SQUARE_FOOT, to: CASTLE_LANDINGS.square, level: [-0.5, -0.3] },
   // w1305940836, 12 steps, shorter than its run: the grid rounds a slope's ends, so they are level with the landings.
   { foot: { x: 776.8, z: 244 }, top: { x: 781.4, z: 243.6 }, from: CASTLE_LANDINGS.square, to: CASTLE_LANDINGS.lower, level: [0.3, 0.3] },
-  // w1305889408, 40 steps.
-  { foot: { x: 784.7, z: 243.4 }, top: { x: 800.3, z: 242.5 }, from: CASTLE_LANDINGS.lower, to: CASTLE_LANDINGS.upper, level: [0, 0] },
+  // w1305889408, 40 steps: its slope starts and ends inside its run, as the last flight's, so no step lands on the ends of its strips, cut askew by 1 cm.
+  { foot: { x: 784.7, z: 243.4 }, top: { x: 800.3, z: 242.5 }, from: CASTLE_LANDINGS.lower, to: CASTLE_LANDINGS.upper, level: [0.2, 0.1] },
   // w1305940837, 13 steps in 3.9 m, the shortest treads: its slope ends with the top step and the landing starts level.
   { foot: { x: 802.7, z: 242.4 }, top: { x: 806.6, z: 242.1 }, from: CASTLE_LANDINGS.upper, to: CASTLE_LANDINGS.top, level: [0.2, 0.1] },
 ];
