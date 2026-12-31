@@ -116,7 +116,7 @@ def postarz(o, wiek, ziarno):
     """Wiek 0..1 jak w materiale gry: farba blednie i odpada płatami."""
     h, w = o.shape[:2]
     lata = szum((h, w), 22, ziarno, 2) * 0.65 + szum((h, w), 3, ziarno + 1, 1) * 0.35
-    a = o[..., 3] * (1 - krok(0.0, 0.05, 0.62 * wiek - lata + 0.0) * (wiek > 0))
+    a = o[..., 3] * (1 - krok(0.0, 0.05, 0.18 + 0.26 * wiek - lata) * (wiek > 0))
     szary = o[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
     k = o[..., :3] * (1 - 0.5 * wiek) + (0.75 * szary[..., None] + 0.1) * 0.5 * wiek
     return np.dstack([k, a])
