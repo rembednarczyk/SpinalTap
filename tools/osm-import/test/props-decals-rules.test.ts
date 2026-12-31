@@ -185,6 +185,16 @@ describe("graffiti (ADR-0058 stage 6)", () => {
     ]).toEqual([-841177660, -1621614717, -1069264876]);
   });
 
+  it("keeps 5 cm off what is bolted on the wall", () => {
+    const stays = (gap: number): boolean => {
+      const first = decals(row()).of("graffiti").find((i) => GRAFFITI_TABLE[graffitiLayout(i.variant!).design]!.kind !== "roller")!;
+      const u = (first.x % 10) + graffitiLayout(first.variant!).width / 2 + gap;
+      const walls = row().map((w, k) => (k === Math.floor(first.x / 10) ? { ...w, fixtures: [{ u0: u, u1: u + 0.1, bottom: 0.5, top: 2.5 }] } : w));
+      return decals(walls).of("graffiti").some((i) => i.x === first.x && i.variant === first.variant);
+    };
+    expect([stays(0.035), stays(0.065)]).toEqual([false, true]);
+  });
+
   it("writes beside a pipe, not beside a small thing on the wall", () => {
     // Over the wall's top it takes no room, so only the hand's place by it changes.
     const by = (tall: number) => decals(row({ fixtures: [{ u0: 4, u1: 4.3, bottom: 20, top: 20 + tall }] })).of("graffiti");
