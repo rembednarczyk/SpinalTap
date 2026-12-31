@@ -20,8 +20,8 @@ const TOUCH = 0.15;
 /** Where one driving is read (s): now and a moment on. */
 const SOON = [0, 0.5, 1] as const;
 
-/** The most it may drive now (m/s) for the vehicles in the way of its car on its way back to its line `aside` of the way; Infinity with none. */
-export const besideSpeed = (car: CarState, path: LanePath, along: number, aside: number, obstacles: readonly Obstacle[]): number => {
+/** The gap from its nose to the first vehicle its car would touch from its place now on its way back to its line `aside` of the way (m); 0 with one beside its body, Infinity with none. */
+const besideGap = (car: CarState, path: LanePath, along: number, aside: number, obstacles: readonly Obstacle[]): number => {
   const half = bodySpec(car.model).half;
   const v = Math.max(0, forwardSpeed(car));
   // Its nose's place off its line: turned out yet it is further off than its middle.
@@ -40,14 +40,27 @@ export const besideSpeed = (car: CarState, path: LanePath, along: number, aside:
       if (SOON.some((t) => meets(o, p, t, room))) gap = d - half.z;
     }
   }
+  return gap;
+};
+
+/** The most it may drive now (m/s) for the vehicles in the way of its car on its way back to its line `aside` of the way; Infinity with none. */
+export const besideSpeed = (car: CarState, path: LanePath, along: number, aside: number, obstacles: readonly Obstacle[]): number => {
+  const gap = besideGap(car, path, along, aside, obstacles);
   return gap === Infinity ? Infinity : Math.max(PASS_SPEED, Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
 };
 
-/** Past one that waits by its way it goes slowly with this much beside it (m), the first where it may: more than `TOUCH`, by what its car runs off its line at `PASS_SPEED`. */
-const BY_ROOMS = [0.25, 0.17] as const;
+/**
+ * Past one that waits by its way it goes slowly with this much beside it (m), the first where it may, and with the last as little to the map's solids: slowly
+ * it keeps to its line within a few centimetres (`carriedOff`). A van waiting at Słowikowskiego's end leaves 0.145 m between it and the lamp there.
+ */
+const BY_ROOMS = [0.25, 0.17, 0.12] as const;
 /** It keeps over in its lane for it by as much as this at most, by steps of this (m), as for a parked car. */
 const BY_OVER = 0.3;
-const BY_STEP = 0.1;
+const BY_STEP = 0.05;
+
+/** Those of the traffic driving there, each over all it drives in the next `time` s: moving over for one it moved into the way of the next one coming (G-2232). */
+const drivenOver = (near: readonly Obstacle[], time: number): Obstacle[] =>
+  near.flatMap((o) => (o.yaw === undefined || standing(o) ? [] : [{ ...o, x: o.x + (o.vx * time) / 2, z: o.z + (o.vz * time) / 2, vx: 0, vz: 0, l: o.l + (Math.hypot(o.vx, o.vz) * time) / 2 }]));
 
 /** How a unit goes by those that wait by its way: how far aside of it (m), the most it may drive (m/s), and the obstacles it is held by yet: without those. */
 export interface GoingBy {
@@ -72,10 +85,12 @@ export const goBy = (car: CarState, path: LanePath, along: number, over: number,
   while (to > 0 && !them.some((o) => meets(o, offWay(path, along + to, over), 0, x + SIDE_ROOM))) to -= 0.5;
   const steps = Math.round(BY_OVER / BY_STEP);
   const overs = [over, ...Array.from({ length: 2 * steps + 1 }, (_, k) => (k - steps) * BY_STEP).sort((a, b) => Math.abs(a - over) - Math.abs(b - over))];
+  const driving = drivenOver(near, (to + z) / PASS_SPEED).filter((o) => clearOfThem(car, path, along, [{ ...o, beside: 0 }], over));
   for (const beside of BY_ROOMS) {
     const by = them.map((o) => ({ ...o, beside }));
+    const others = [...parked, ...driving.map((o) => ({ ...o, beside }))];
     // On the place it keeps already, by the rest as ever.
-    const at = overs.find((o) => clearOfThem(car, path, along, by, o) && (o === over || (clearOfThem(car, path, along, parked, o) && overIsClear(path, along, to, o))));
+    const at = overs.find((o) => clearOfThem(car, path, along, by, o) && (o === over || (clearOfThem(car, path, along, others, o) && overIsClear(path, along, to, o, Math.min(beside, TOUCH)))));
     if (at === undefined) continue;
     const gap = gapAhead(car, path, along, them, at, BRAKE_LAG);
     const most = gap === Infinity ? PASS_SPEED : Math.max(PASS_SPEED, Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));

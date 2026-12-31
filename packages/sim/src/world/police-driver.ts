@@ -331,14 +331,28 @@ const curveAt = (path: LanePath, along: number): number => {
   return Math.atan2(b.tx * a.tz - b.tz * a.tx, a.tx * b.tx + a.tz * b.tz) / BEND_STEP;
 };
 
+/** Under this (m/s) which way its car drives says nothing yet; and it is reckoned with up to this much off its nose (rad). */
+const CARRIED = { from: 0.5, most: 0.4 } as const;
+/**
+ * How far off its nose its car drives on a straight way (rad, to its right): a cambered street carries it off sideways, and steering by its nose it kept
+ * 0.25 m off its line on Słowikowskiego, into the one it went by there (G-2203). By where it drives it keeps to its line.
+ */
+const carriedOff = (car: CarState, path: LanePath, along: number): number => {
+  const v = forwardSpeed(car);
+  if (v < CARRIED.from) return 0;
+  const { yaw } = attitude(car.q);
+  const off = Math.atan2(car.vel.x * Math.cos(yaw) - car.vel.z * Math.sin(yaw), v) + (v * curveAt(path, along)) / TURN.slide;
+  return Math.max(-CARRIED.most, Math.min(CARRIED.most, off));
+};
+
 /**
  * The wheel to `target` (pure pursuit, Coulter), within the turn the car has at its speed; also its angle off it (rad). On a
  * call in its lane, on a way of `curve` there (1/m, to the right), it reckons with the turn it has (`turnAuthority`) and with its slide: turning
  * it drives outward of where its nose points, by its turn rate over `TURN.slide` (0.16 rad at 0.5 rad/s).
  */
-export const steerAt = (car: CarState, target: { readonly x: number; readonly z: number }, curve: number | null = null): { steer: number; alpha: number } => {
+export const steerAt = (car: CarState, target: { readonly x: number; readonly z: number }, curve: number | null = null, carried = 0): { steer: number; alpha: number } => {
   const speed = Math.abs(forwardSpeed(car));
-  const yaw = attitude(car.q).yaw - (speed * (curve ?? 0)) / TURN.slide;
+  const yaw = attitude(car.q).yaw + carried - (speed * (curve ?? 0)) / TURN.slide;
   const want = Math.atan2(target.x - car.pos.x, target.z - car.pos.z);
   const alpha = Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw));
   const dist = Math.max(1, Math.hypot(target.x - car.pos.x, target.z - car.pos.z));
@@ -402,7 +416,7 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
   // On a call it aims on past its way's end the way it runs there, to come to rest straight in its lane, not turned at that point.
   const past = call ? Math.max(0, aim - path.length) : 0;
   const to = { ...end, x: end.x + end.tx * past, z: end.z + end.tz * past };
-  const at = steerAt(car, to, exact && fold === null ? curveAt(path, along) : null);
+  const at = steerAt(car, to, exact && fold === null ? curveAt(path, along) : null, call && cruise <= PASS_SPEED && fold === null ? carriedOff(car, path, along) : 0);
   const { alpha } = at;
   // It turns there on the spot, its car turning as fast standing as driving slowly (`TURN.still`), with all its stick to a point straight
   // behind it: driving round at 1.3 m/s it ran 4 m wide of its lane, into the bollards by Cicha's end (G-2186).
