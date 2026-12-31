@@ -77,4 +77,12 @@ describe("the castle's stairs (T-113, G-849)", () => {
     for (let x = 767.2; x < 813; x += 0.1) for (let off = -5.6; off <= 5.6; off += 0.4) if (shapeHeight(...at(x, off), -50, [], CASTLE_RAMPS.filter((r) => r.blend === 0)) < -20) bare.push(`${x.toFixed(1)} ${off.toFixed(1)}`);
     expect(bare).toEqual([]);
   });
+
+  it("banks every piece of it end to end, but short of the stairs' own foot and top, where the ground is the import's", () => {
+    const [banks, pieces] = [CASTLE_RAMPS.filter((r) => r.blend > 0), CASTLE_RAMPS.filter((r) => r.blend === 0)];
+    expect(banks.length).toBe(pieces.length);
+    const off = (p: { x: number; z: number }, q: { x: number; z: number }) => +Math.hypot(p.x - q.x, p.z - q.z).toFixed(3);
+    const short = pieces.flatMap((r, i) => [[r.a, off(r.a, banks[i]!.a)] as const, [r.b, off(r.b, banks[i]!.b)] as const]).filter(([, d]) => d > 0);
+    expect(short.map(([p, d]) => [Math.round(p.x), d]).sort(([p], [q]) => p! - q!)).toEqual([[766, 1.6], [814, 1.6]]);
+  });
 });

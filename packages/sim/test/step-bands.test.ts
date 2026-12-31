@@ -98,6 +98,9 @@ describe("the ground level across a flight of steps (G-2278)", () => {
     const y = (x: number, z: number) => bandHeight(x, z, 0, [band, across]);
     expect(y(17, 20)).toBeCloseTo(20, 6);
     expect(y(16.6, 20)).toBeCloseTo(20, 6);
+    // Nor before its start: the same flight told from its top.
+    const back: StepBand = { ...band, a: b, b: a, ys: stationsOf(b, a, slope) };
+    expect(bandHeight(17, 20, 0, [back, across])).toBeCloseTo(20, 6);
     // Beside it, short of its end, it does.
     const beside: StepBand = { ...across, a: { x: 14, z: 22 }, b: { x: 14, z: 30 }, rings: [rect(12.5, 21.8, 15.5, 30)] };
     expect(bandHeight(15, 22.5, 0, [band, beside])).toBeCloseTo(slope(15, 20) + 0.4, 2);
@@ -127,6 +130,8 @@ describe("the ground level across a flight of steps (G-2278)", () => {
     expect(laid.heights).toBe(hill.heights);
     for (let x = 10.05; x < 16; x += 0.23) for (let z = 18.55; z < 21.5; z += 0.17) expect(terrainHeightAt(laid, x, z), `${x} ${z}`).toBeLessThan(slope(x, 20) + 0.03);
     for (let x = 0; x < 40; x += 0.37) for (const z of [17.4, 22.6]) expect(terrainHeightAt(laid, x, z), `${x} ${z}`).toBeCloseTo(slope(x, z), 9);
+    // The cells it moves alone, of those in its reach: 2.5 m ones from 1 m before its foot to 1 m past its top.
+    expect([...laid.fine!.cells.keys()].map((k) => `${k % (COLS - 1)},${Math.floor(k / (COLS - 1))}`).sort()).toEqual(["3,7", "3,8", "4,7", "4,8", "5,7", "5,8", "6,7", "6,8"]);
     expect(levelBands(hill, [])).toBe(hill);
     expect(levelBands(hill, [{ ...band, rings: [rect(100, 100, 103, 103)] }])).toBe(hill);
   });

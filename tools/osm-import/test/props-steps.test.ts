@@ -28,6 +28,11 @@ describe("a lamp by a flight of steps (G-2279)", () => {
     for (const [x, z, lane] of [[2, 0, true], [6.4, 4, true], [-2.4, -4, true], [6.6, 4, false], [-2.6, -4, false], [6, 5.2, true], [6, 5.4, false], [6, -5.4, false], [2, 5.2, true], [2, 5.4, false]] as const) expect(inStepsLane(site, { x, z }), `${x} ${z}`).toBe(lane);
   });
 
+  it("stands in the lane of a flight that climbs across the map's x and away from its origin", () => {
+    const north = { ...site, onSteps: (p: Pt) => Math.abs(p.x - 30) <= 5 && p.z >= 40 && p.z <= 44, stepRunsNear: () => [{ ux: 0, uz: 1 }] } as unknown as Site;
+    for (const [x, z, lane] of [[34, 46.4, true], [26, 37.6, true], [34, 46.6, false], [35.4, 46, false], [35.2, 46, true]] as const) expect(inStepsLane(north, { x, z }), `${x} ${z}`).toBe(lane);
+  });
+
   it("keeps its foot off steps no run is known of", () => {
     const bare = { ...site, stepRunsNear: () => [] } as unknown as Site;
     expect([5.2, 5.4].map((z) => inStepsLane(bare, { x: 2, z }))).toEqual([true, false]);

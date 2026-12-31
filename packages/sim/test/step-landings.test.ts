@@ -42,6 +42,13 @@ describe("the landings of a steps way at its bends (G-2278)", () => {
     expect(ends(zigzag, [0, 3, 4.3, 5.8])).toEqual([[0, 3], [3, 3], [3, 5.8]]);
     // Told by the runs next to it, not the way's first.
     expect(ends([...way([-9, -9], [-9, 0], [0, 0]), ...zigzag], [-9, -8, 0, 1.5, 2.8, 5.8]).slice(2)).toEqual([[0, 2.8], [2.8, 2.8], [2.8, 5.8]]);
+    // By the length and the height of the run before it: after one 100 m long the 10 m before the landing decide, wherever the ground's zero is.
+    const after = way([-100, 0], [0, 0], [10, 0], [10, 2.9], [20, 2.9]);
+    for (const zero of [0, 10]) {
+      const at = (...ys: number[]) => ends(after, [0, ...ys].map((y) => y + zero))[2]!.map((y) => +(y - zero).toFixed(6));
+      expect(at(0, 3, 4.3, 5.8), `${zero}`).toEqual([3, 3]);
+      expect(at(0, 1.5, 2.8, 5.8), `${zero}`).toEqual([2.8, 2.8]);
+    }
     // The longer run before it bears more of the climb than the one after it, 10 m long.
     expect(ends(way([0, 0], [30, 0], [30, 2.9], [40, 2.9]), [0, 2, 4, 5])).toEqual([[0, 4], [4, 4], [4, 5]]);
     // A longer one climbs.
