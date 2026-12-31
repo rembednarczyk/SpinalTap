@@ -6,7 +6,6 @@ import type { SimContext } from "../../world/context";
 import { followSchedule } from "../../world/schedule";
 import { walkLane } from "./crowd-walk";
 import { steerPoint } from "./steering";
-import { makeWayForVan } from "./van-way";
 
 type Walker = Entity & { velocity: Vec3; passerby: NonNullable<Entity["passerby"]> };
 
@@ -28,8 +27,7 @@ export const walkRoutine = (ctx: SimContext, self: Walker, dt: number): void => 
   const p = self.passerby;
   // A resident on a route of the crowd (ADR-0041).
   if (p.lane) {
-    const walker = self as Parameters<typeof walkLane>[1];
-    if (!makeWayForVan(ctx, walker)) walkLane(ctx, walker, dt);
+    walkLane(ctx, self as Parameters<typeof walkLane>[1], dt);
     return;
   }
   // A carrier walks slower with its load (ADR-0128).

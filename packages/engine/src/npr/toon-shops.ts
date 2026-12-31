@@ -11,13 +11,6 @@ export const SHOP_LOOK = {
   somebody: 0.33,
   /** `shopKind`: the seed's bin through a line and two remainders, chosen so the story's fronts by the clinic come out right. */
   roll: [3, 64, 101],
-  /** A room in pink light: what is left of its light on the back wall, on the clinic's, and of the white in its palest things; how much of the light lies over all of a clinic's things. */
-  rose: { back: 0.8, clinic: 1, pale: 0.35, soft: 0.65 },
-  /**
-   * The clinic's sheet on the glass, in two openings of five (by whole numbers: on the model street its first window and its last), of those over
-   * `least` metres wide: its plum, a white cross on it; half its size, how far off the opening's middle bar, how high its middle is and how far behind the pane (m).
-   */
-  sheet: { color: [0.24, 0.13, 0.32], half: 0.24, off: 0.22, high: 1.62, deep: 0.01, least: 0.95, roll: [2, 5, 1.5] },
 } as const;
 
 /** The kinds in `shopKind`'s order. */
@@ -31,11 +24,6 @@ export const SHOPS_GLSL = /* glsl */ `
 /** Which of the ${SHOP_KINDS.length} kinds of place a building's fronts are, from its seed's bin 0..255: whole numbers, the same on every card. */
 float shopKind(float bin) {
   return mod(mod(bin * ${f(L.roll[0])} + ${f(L.roll[1])}, ${f(L.roll[2])}), ${f(SHOP_KINDS.length)});
-}
-
-/** 1 in the deep pink of the neons' night, 0 in every other light. */
-float rosy(vec3 light) {
-  return step(2.8 * light.g, light.r);
 }
 
 /** What is printed on a poster or a screen, 1 on the motif; p from its middle, some 0.74 m across and 0.84 m high. */
@@ -74,17 +62,23 @@ vec4 stacked(vec2 q, vec2 px, float wide, float row, float id, vec3 light) {
 
 /** A wall of the room, the back one or a side: q = metres along it and up, px = a pixel's width along it and up. */
 vec3 shopWall(vec3 col, vec3 light, vec2 q, vec2 px, float id, float kind, bool side) {
-  vec3 pale = mix(light, vec3(1.0), 0.55 * mix(1.0, ${f(L.rose.pale)}, rosy(light))) * 1.04;
+  vec3 pale = mix(light, vec3(1.0), 0.55) * 1.04;
   float board = 0.0;
   vec4 goods = vec4(0.0);
   if (kind < 0.5) {
-    // The clinic: white cabinets over a counter's height of boxes.
+    // The clinic: white cabinets over a counter's height of boxes, a cross between them.
     float cabinet = span(q.y, 1.95, 2.75, px.y);
     float door = calm(cut(-0.02, -abs(fract(q.x / 0.6) - 0.5) * 0.6 + 0.26, px.x), 0.1, 0.1 / px.x);
     col = mix(col, mix(dusk(light, 0.62), pale, door), cabinet);
     goods = stacked(q - vec2(0.0, 1.12), px, 0.17, 0.4, id, light);
     goods.a *= span(q.y, 1.12, 1.9, px.y);
     board = span(q.y, 1.06, 1.12, px.y) + span(q.y, 1.48, 1.52, px.y);
+    vec2 c = vec2((fract(q.x / 2.9 + 0.3) - 0.5) * 2.9, q.y - 1.62);
+    float sheet = cut(-0.42, -max(abs(c.x), abs(c.y)), px.x);
+    float cross2 = max(cut(-0.28, -abs(c.x), px.x) * cut(-0.1, -abs(c.y), px.y), cut(-0.1, -abs(c.x), px.x) * cut(-0.28, -abs(c.y), px.y));
+    goods.a *= 1.0 - sheet;
+    board *= 1.0 - sheet;
+    col = mix(col, mix(pale, dusk(light, 0.45), cross2), sheet);
   } else if (kind < 1.5) {
     // The bar: bottles on lit shelves behind it, pictures on the walls beside it.
     float shelves = side ? 0.0 : span(q.y, 1.15, 2.55, px.y);
@@ -182,7 +176,7 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
   // Along a side wall and on the ceiling a pixel is as much deeper as the look is steeper.
   float across = fine * leaning(s);
   vec2 deep = vec2(across, fine) / max(abs(s), vec2(0.12));
-  vec3 pale = mix(light, vec3(1.0), 0.6 * mix(1.0, ${f(L.rose.pale)}, rosy(light))) * 1.08;
+  vec3 pale = mix(light, vec3(1.0), 0.6) * 1.08;
   vec3 col = light;
   if (hit.y > 2.5) col = dusk(light, 0.72 + 0.1 * calm(step(0.5, fract(at.x / 0.6 + floor(hit.x / 0.6) * 0.5)), 0.5, 0.3 / deep.y));
   else if (hit.y > 1.5) {
@@ -195,7 +189,6 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
     bool side = hit.y > 0.5;
     col = shopWall(mix(light, vec3(1.0), 0.12) * 1.06, light, vec2(side ? hit.x : at.x, at.y), vec2(side ? deep.x : across, fine), id, kind, side);
     if (side) col = col * mix(vec3(1.0), light, 0.15) * 0.96;
-    else col *= mix(1.0, kind < 0.5 ? ${f(L.rose.clinic)} : ${f(L.rose.back)}, rosy(light));
   }
   float lz = 1.5;
   if (kind > 0.5 && kind < 1.5 && lz < hit.x) {
@@ -207,8 +200,7 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
     float lp = px * (1.0 + lz / dist);
     vec2 l = from + s * lz - vec2((n + 0.5) * 1.15, y);
     col = mix(col, dusk(light, 0.45), span(l.x, -0.012, 0.012, lp) * cut(0.1, l.y, lp));
-    // No lamp is brighter than its light.
-    col = mix(col, pale * max(light.r, max(light.g, light.b)), cut(-0.16, -length(to - ray * dot(to, ray)), lp));
+    col = mix(col, pale, cut(-0.16, -length(to - ray * dot(to, ray)), lp));
   }
   // The counter across the room, somebody at it, and the goods set out behind the pane.
   float cz = 2.3;
@@ -245,14 +237,6 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
       float few = kind > 4.5 ? 0.45 : 0.8;
       col = mix(col, h > 0.85 ? light * 0.8 : dusk(light, 0.42), shape * cut(-pane.y - tall, -d.y, dp) * step(few, h));
     }
-  }
-  if (kind < 0.5) col = mix(col, light * 1.05, ${f(L.rose.soft)} * rosy(light));
-  if (kind < 0.5 && pane.y > 0.0 && pane.z - pane.x > ${f(L.sheet.least)} && mod(id + ${f(L.sheet.roll[0])} * floor(pane.x), ${f(L.sheet.roll[1])}) < ${f(L.sheet.roll[2])}) {
-    // Cut by no pier and no bar: it hangs on the glass of one half. White on plum, never red on white nor white on red; a door's glass has crosses of its own.
-    vec2 c = abs(from + s * ${f(L.sheet.deep)} - vec2(0.5 * (pane.x + pane.z) + ${f(L.sheet.off)}, ${f(L.sheet.high)}));
-    float arm = ${f(L.sheet.half)} * 0.68;
-    float white = max(cut(-arm, -c.x, px) * cut(-0.08, -c.y, px), cut(-0.08, -c.x, px) * cut(-arm, -c.y, px));
-    col = mix(col, mix(vec3(${L.sheet.color.map(f).join(", ")}), vec3(0.92, 0.85, 0.92), white), cut(-${f(L.sheet.half)}, -max(c.x, c.y), px));
   }
   return col;
 }`;

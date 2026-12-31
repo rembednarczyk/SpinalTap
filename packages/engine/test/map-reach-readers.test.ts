@@ -62,8 +62,7 @@ describe("the renderer's readers of the map data per chunk (ADR-0115 B3c3)", () 
     const repeated = (keys: readonly string[]) => keys.length - new Set(keys).size;
     expect(repeated(BUILDINGS.map(key))).toBe(0);
     expect(repeated(LUBLIN_CHUNKS.flatMap((c) => c.canopies ?? []).map(key))).toBe(0);
-    // A run of steps: the same in each chunk listing it, each point in one of them, each of them meeting its box. Past the
-    // map's edge (w154059332, cut by it: runs without a `step_count` are listed too since G-2278) no chunk has the point, and one listing it is the nearest.
+    // A run of steps: the same in each chunk listing it, each point in one of them, each of them meeting its box.
     const runs = new Map<string, { run: readonly number[]; chunks: (typeof LUBLIN_CHUNKS)[number][] }>();
     for (const c of LUBLIN_CHUNKS)
       for (const s of c.stepRuns ?? []) {
@@ -75,10 +74,7 @@ describe("the renderer's readers of the map data per chunk (ADR-0115 B3c3)", () 
     expect(runs.size).toBeGreaterThan(20);
     for (const [id, { run, chunks }] of runs) {
       const [ax, az, bx, bz] = run as [number, number, number, number];
-      for (let t = 0; t <= 1.0001; t += 0.02) {
-        const off = (cs: readonly (typeof LUBLIN_CHUNKS)[number][]) => Math.min(...cs.map((c) => distanceToBox(ax + (bx - ax) * t, az + (bz - az) * t, c.bounds)));
-        expect(off(chunks), id).toBeLessThanOrEqual(Math.max(AT_SLACK, off(LUBLIN_CHUNKS)));
-      }
+      for (let t = 0; t <= 1.0001; t += 0.02) expect(Math.min(...chunks.map((c) => distanceToBox(ax + (bx - ax) * t, az + (bz - az) * t, c.bounds))), id).toBeLessThanOrEqual(AT_SLACK);
       const near = MAP_REACH.near({ minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz) }, AT_SLACK);
       for (const c of chunks) expect(near.includes(c), `${id} ${c.id}`).toBe(true);
     }
@@ -155,11 +151,8 @@ describe("the renderer's readers of the map data per chunk (ADR-0115 B3c3)", () 
     const rings: P2[][] = LUBLIN_CHUNKS.flatMap((c) =>
       c.ground.filter((g) => g.surface === "steps").map((g) => Array.from({ length: g.outline.length / 2 }, (_, i) => ({ x: g.outline[i * 2]!, z: g.outline[i * 2 + 1]! }))),
     );
-    // Of the bands laid by a run, those by one the map counts steps of: by the others none may be counted.
-    let byCounted = 0;
     for (const c of LUBLIN_CHUNKS)
       for (const s of c.stepRuns ?? []) {
-        if (s.steps !== undefined) byCounted += 28;
         const [ax, az, bx, bz] = s.run as [number, number, number, number];
         const len = Math.hypot(bx - ax, bz - az);
         const [ux, uz] = [(bx - ax) / len, (bz - az) / len];
@@ -173,8 +166,7 @@ describe("the renderer's readers of the map data per chunk (ADR-0115 B3c3)", () 
       expect(n, JSON.stringify(r[0])).toBe(osmStepCountWhole(LUBLIN_CHUNKS, r));
       if (n !== undefined) counted++;
     }
-    expect(byCounted).toBeGreaterThan(1000);
-    expect(counted).toBeGreaterThan(byCounted / 2);
+    expect(counted).toBeGreaterThan(rings.length / 4);
     expect(counted).toBeLessThan(rings.length);
     // The runs near a place in the whole map's order (its first listing chunk's, then its own there), so of two as near
     // a band the one the whole map's list kept first.

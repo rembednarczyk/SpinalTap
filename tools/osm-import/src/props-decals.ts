@@ -31,15 +31,19 @@
  * block of the renderer's furniture (`blockOf`) the furniture leaves empty: it would be a mesh more.
  */
 import type { StreetPropItem, StreetPropKind } from "../../../packages/core/src/world/city-geo.ts";
-import { GRAFFITI_DESIGNS, GRAFFITI_MAX_LIFT, HOUSE_PLATE, PLATE_MAX_LIFT, graffitiVariant, parseHouseNumber, plateVariant } from "../../../packages/core/src/world/decals.ts";
+import { HOUSE_PLATE, PLATE_MAX_LIFT, parseHouseNumber, plateVariant } from "../../../packages/core/src/world/decals.ts";
 import { doorLayout } from "../../../packages/core/src/world/doors.ts";
 import { segmentDistance } from "../../../packages/core/src/math/geometry2d.ts";
 import type { Pt } from "./geometry.ts";
 import type { Tags } from "./osm.ts";
 import { addStreetDecals } from "./props-decals-street.ts";
+import { type House, seenFrom } from "./graffiti-seen.ts";
+import { hiddenBy } from "./graffiti-clear.ts";
+import { type DecalSpot, paintCity } from "./graffiti-plan.ts";
 import { LISTED_BUILDINGS } from "./listed-buildings.ts";
-import { fnv, unit, yawOf } from "./props-place.ts";
+import { yawOf } from "./props-place.ts";
 import type { Site } from "./props-site.ts";
+import { loadRegister } from "./register.ts";
 
 /** A pane of a wall's ground floor: metres along the wall from `a`, metres over its ground floor's line. */
 export interface WallPane {
@@ -81,6 +85,10 @@ export interface DecalWall {
   readonly holo: boolean;
   /** The renderer's plinth band round the building's foot (world y), or null (`plinthBand`). */
   readonly band: { readonly bottom: number; readonly top: number } | null;
+  /** How light its plaster and its plinth band are (linear, 0 to 1): what paint shows on them. */
+  readonly light?: { readonly wall: number; readonly band: number };
+  /** What the renderer bolts on it: pipes, air conditioners, scaffolds (along it from `a`, world y). */
+  readonly fixtures?: readonly { readonly u0: number; readonly u1: number; readonly bottom: number; readonly top: number }[];
   /** Its building has the game's doorways or passages. */
   readonly passages: boolean;
   /** The top (world y) of another building over a point, or null. */
@@ -95,6 +103,10 @@ export interface DecalWall {
 }
 
 export interface DecalContext {
+  /** Where the people of the gang of the snake stand (`TERRITORY_GROUPS`): its marks are near them only. */
+  readonly hebi?: readonly Pt[];
+  /** The houses the game builds higher than the map: they stand before what is painted behind them. */
+  readonly raised?: readonly House[];
   /** The ground the game puts the furniture on (the shaped terrain): a piece's `y`. */
   readonly groundY: (p: Pt) => number;
   /** The paving drawn at a point; the ground without it. */
@@ -121,7 +133,7 @@ export type DecalZone = "street" | "pier" | "mural" | "plinth";
 export const PAINT: Readonly<Record<string, number>> = {
   targ: 1,
   doki: 1,
-  "shinsekai-7": 0.5,
+  "shinsekai-7": 0.4,
   kanal: 0,
 };
 const ZONE_SHARE: Readonly<Record<DecalZone, number>> = {
@@ -132,8 +144,10 @@ const ZONE_SHARE: Readonly<Record<DecalZone, number>> = {
 };
 /** Uses and tags of the buildings no graffiti goes on. */
 export const PROTECTED_USE: ReadonlySet<string> = new Set(["historic", "church", "civic"]);
+/** The houses of the register of monuments (`data/nid/register.json`), the doubtful ones too. */
+const REGISTERED: ReadonlySet<string> = new Set([...loadRegister().houses, ...loadRegister().doubtful].map((h) => h.id));
 export const isProtected = (w: DecalWall, tags: Tags | undefined): boolean =>
-  w.landmark || PROTECTED_USE.has(w.use) || tags?.historic !== undefined || tags?.heritage !== undefined || LISTED_BUILDINGS.has(w.osm.split("/")[0]!);
+  w.landmark || PROTECTED_USE.has(w.use) || tags?.historic !== undefined || tags?.heritage !== undefined || LISTED_BUILDINGS.has(w.osm.split("/")[0]!) || REGISTERED.has(w.osm.split("/")[0]!);
 
 /** From a wall's ends, the venues' boards' ends and a passage's axis (m). */
 export const END_ROOM = 0.3;
@@ -151,8 +165,6 @@ const PLINTH_HEAD = 0.05;
 export const BAND_ROOM = 0.05;
 /** From a pane's edge and under the first floor (m): over the shader's mask's 5 cm samples and the place's 1 cm rounding. */
 export const PANE_ROOM = 0.1;
-/** The widest piece between the panes (m). */
-const PIER_WIDTH = 2.4;
 /** A piece per this much wall at most (m). */
 export const WALL_STEP = 9;
 /** A house plate's bottom over the pavement (m), and how far in front of its wall a street's axis may run. */
@@ -183,16 +195,33 @@ interface WallSpot {
   readonly variant: (lift: number, height: number) => number;
   /** The highest lift its variant holds (m). */
   readonly maxLift: number;
+  /** Over the graffiti there before it. */
+  readonly over?: boolean;
+  /** Behind all that is bolted on the wall, or behind its thin pipes only. */
+  readonly behind?: "all" | "pipes" | undefined;
 }
 
 /** Why a spot was turned down, for the importer's report. */
-export type Reject = "neighbour" | "board" | "decal" | "passage" | "front" | "top" | "district";
+export type Reject = "neighbour" | "board" | "decal" | "passage" | "front" | "top" | "district" | "fixture";
 
 /** A wall decal's stretch along its wall and its bottom and top (world y). */
-type Rect = { readonly u0: number; readonly u1: number; readonly bottom: number; readonly top: number };
+type Rect = { readonly u0: number; readonly u1: number; readonly bottom: number; readonly top: number; readonly paint?: boolean };
 
 /** Between two decals on one wall (m): a plate and graffiti, two zones' graffiti. */
 export const DECAL_ROOM = 0.1;
+/** Graffiti off the pipes and air conditioners on its wall (m). */
+const FIXTURE_ROOM = 0.05;
+/** A pipe down the wall: high and thin. */
+const isPipe = (r: Rect): boolean => r.top - r.bottom > 2.5 && r.u1 - r.u0 < 0.5;
+/** The most of a mural the air conditioners and ducts bolted over it hide. */
+const BOLTED_MOST = 0.06;
+/** The share of `r` under what is bolted there, the thin pipes left out. */
+const boltedOver = (fixtures: readonly Rect[], r: Rect): number => {
+  const near = fixtures.filter((b) => !isPipe(b) && b.u0 < r.u1 && b.u1 > r.u0 && b.bottom < r.top && b.top > r.bottom);
+  const n = 60;
+  const over = Array.from({ length: n * n }, (_, i) => ({ u: r.u0 + (((i % n) + 0.5) / n) * (r.u1 - r.u0), y: r.bottom + ((Math.floor(i / n) + 0.5) / n) * (r.top - r.bottom) })).filter((q) => near.some((b) => q.u > b.u0 && q.u < b.u1 && q.y > b.bottom && q.y < b.top));
+  return over.length / (n * n);
+};
 /** Round a door's leaf: its frame and the lamp or panel over it (m). */
 export const DOOR_FRAME = 0.15;
 
@@ -239,11 +268,13 @@ const settle = (site: Site, w: DecalWall, s: WallSpot, ctx: DecalContext, street
     }
   }
   if (w.boards.some((b) => b.u0 < u1 + BOARD_ROOM && b.u1 > u0 - BOARD_ROOM && b.bottom < top + BOARD_ROOM && b.top > bottom - BOARD_ROOM)) return "board";
-  if (taken.some((b) => b.u0 < u1 + DECAL_ROOM && b.u1 > u0 - DECAL_ROOM && b.bottom < top + DECAL_ROOM && b.top > bottom - DECAL_ROOM)) return "decal";
+  if (s.kind === "graffiti" && s.behind === undefined && w.fixtures?.some((b) => b.u0 < u1 + FIXTURE_ROOM && b.u1 > u0 - FIXTURE_ROOM && b.bottom < top && b.top > bottom)) return "fixture";
+  if (s.behind === "pipes" && boltedOver(w.fixtures ?? [], { u0, u1, bottom, top }) > BOLTED_MOST) return "fixture";
+  if (taken.some((b) => !(s.over && b.paint) && b.u0 < u1 + DECAL_ROOM && b.u1 > u0 - DECAL_ROOM && b.bottom < top + DECAL_ROOM && b.top > bottom - DECAL_ROOM)) return "decal";
   if (w.passages || site.nearPassage(at, PASSAGE_ROOM)) return "passage";
   if (ctx.passages?.some((p) => segmentDistance(at.x, at.z, p.from.x, p.from.z, p.to.x, p.to.z) < p.width / 2 + PASSAGE_ROOM)) return "passage";
   if (street && !site.standable(pointOn(w, s.u, FRONT))) return "front";
-  taken.push({ u0, u1, bottom, top });
+  taken.push({ u0, u1, bottom, top, paint: s.kind === "graffiti" });
   return {
     prop: s.kind,
     x: r2(at.x),
@@ -280,83 +311,24 @@ const clearOfPanes = (panes: readonly WallPane[], y: number, s0: number, s1: num
   return out.filter(([a, b]) => b > a);
 };
 
-/**
- * The graffiti of a glazed wall at street level (`pier`): in each slot taken by hash, a piece in the
- * widest stretch of it clear of the panes it would reach (between the windows, or under the high
- * panes of a warehouse), its top under the panes over it and under the first floor (`paneCap`).
- */
-const pierSpots = (w: DecalWall, ctx: DecalContext, key: string): WallSpot[] => {
-  const g = w.ground;
-  if (!g) return [];
-  const share = (PAINT[w.district] ?? 0) * ZONE_SHARE.pier;
-  const count = Math.max(1, Math.floor(w.length / WALL_STEP));
+/** The free stretches a wall has for graffiti in a zone, one per `WALL_STEP` of its length; what goes on them is `paintCity`'s. */
+const graffitiStretches = (w: DecalWall, zone: DecalZone, ctx: DecalContext): Pick<DecalSpot, "u0" | "u1" | "bottom" | "cap">[] => {
+  // A firewall is one stretch for a mural as far as it goes.
+  const count = zone === "mural" ? 1 : zone === "street" ? Math.max(1, Math.floor(w.length / (WALL_STEP * 1.6))) : Math.max(1, Math.floor(w.length / WALL_STEP));
   const slot = w.length / count;
   const overBand = (w.band?.top ?? -Infinity) + BAND_ROOM;
-  const out: WallSpot[] = [];
-  for (let k = 0; k < count; k++) {
-    const kk = `${key}:pier:${k}`;
-    if (unit(kk) >= share) continue;
-    const [s0, s1] = [k * slot + END_ROOM, (k + 1) * slot - END_ROOM];
-    const tall = 0.5 + unit(`${kk}:h`) * 1.1;
-    const reach = Math.max(pavingUnder(ctx, w, s0, s1) + STREET_LIFT, overBand) + tall + PANE_ROOM - w.base;
-    const stretch = clearOfPanes(g.panes, reach, s0, s1).sort((p, q) => q[1] - q[0] - (p[1] - p[0]))[0];
-    if (!stretch) continue;
-    const room = stretch[1] - stretch[0];
-    const maxW = Math.min(PIER_WIDTH, room);
-    if (maxW < 0.6) continue;
-    const width = dmDown(0.6 + unit(`${kk}:w`) * (maxW - 0.6));
-    const u = stretch[0] + width / 2 + unit(`${kk}:u`) * (room - width);
-    const bottom = Math.max(pavingUnder(ctx, w, u - width / 2, u + width / 2) + STREET_LIFT, overBand);
-    const top = Math.min(w.top - TOP_ROOM, bottom + tall, paneCap(w, u - width / 2, u + width / 2));
-    const d = fnv(`${kk}:d`) % GRAFFITI_DESIGNS;
-    out.push({ kind: "graffiti", u, width, bottom, top, variant: (lift, height) => graffitiVariant({ design: d, width, height, lift }), maxLift: GRAFFITI_MAX_LIFT });
-  }
-  return out;
-};
-
-/** The graffiti spots of a wall in a zone, by hash: its size from the room the zone leaves. */
-const graffitiSpots = (w: DecalWall, zone: DecalZone, ctx: DecalContext, key: string): WallSpot[] => {
-  if (zone === "pier") return pierSpots(w, ctx, key);
-  const share = (PAINT[w.district] ?? 0) * ZONE_SHARE[zone];
-  const count = Math.max(1, Math.floor(w.length / WALL_STEP));
-  const out: WallSpot[] = [];
-  for (let k = 0; k < count; k++) {
-    const kk = `${key}:${zone}:${k}`;
-    if (unit(kk) >= share) continue;
-    const slot = w.length / count;
-    const room = slot - 2 * END_ROOM;
-    const maxW = zone === "mural" ? Math.min(6, room) : Math.min(zone === "plinth" ? 2.4 : 3.2, room);
-    const minW = zone === "mural" ? 2.5 : 0.6;
-    if (maxW < minW) continue;
-    const width = dmDown(minW + unit(`${kk}:w`) * (maxW - minW));
-    const u = k * slot + END_ROOM + width / 2 + unit(`${kk}:u`) * (room - width);
-    let bottom: number;
-    let top: number;
-    const overBand = (w.band?.top ?? -Infinity) + BAND_ROOM;
-    if (zone === "mural") {
-      bottom = Math.max(w.from + MURAL_LIFT, overBand);
-      top = Math.min(w.top - TOP_ROOM, bottom + 1.5 + unit(`${kk}:h`) * 2.5);
-    } else if (zone === "street") {
-      bottom = Math.max(pavingUnder(ctx, w, u - width / 2, u + width / 2) + STREET_LIFT, overBand);
-      top = Math.min(w.top - TOP_ROOM, bottom + 0.5 + unit(`${kk}:h`) * 1.1);
-    } else {
-      const paving = pavingUnder(ctx, w, u - width / 2, u + width / 2);
-      if (!w.band || w.base - paving < PLINTH_MIN) continue;
-      bottom = Math.max(paving + PLINTH_FOOT, w.band.bottom);
-      top = w.band.top - PLINTH_HEAD;
-    }
-    const design = fnv(`${kk}:d`) % GRAFFITI_DESIGNS;
-    out.push({
-      kind: "graffiti",
-      u,
-      width,
-      bottom,
-      top,
-      variant: (lift, height) => graffitiVariant({ design, width, height, lift, ...(zone === "plinth" ? { band: true } : {}) }),
-      maxLift: GRAFFITI_MAX_LIFT,
-    });
-  }
-  return out;
+  return Array.from({ length: count }, (_, k) => [k * slot + END_ROOM, (k + 1) * slot - END_ROOM] as const).flatMap(([s0, s1]) => {
+    if (s1 - s0 < 0.7) return [];
+    const paving = pavingUnder(ctx, w, s0, s1);
+    const street = Math.max(paving + STREET_LIFT, overBand);
+    if (zone === "mural") return [{ u0: s0, u1: s1, bottom: Math.max(w.from + MURAL_LIFT, overBand), cap: w.top - TOP_ROOM }];
+    // A venue's board along the wall: under it.
+    const under = Math.min(w.top - TOP_ROOM, ...w.boards.filter((b) => b.u0 <= s0 && b.u1 >= s1 && b.bottom > street).map((b) => b.bottom - BOARD_ROOM));
+    if (zone === "street") return [{ u0: s0, u1: s1, bottom: street, cap: under }];
+    if (zone === "plinth") return w.band && w.base - paving >= PLINTH_MIN ? [{ u0: s0, u1: s1, bottom: Math.max(paving + PLINTH_FOOT, w.band.bottom), cap: w.band.top - PLINTH_HEAD }] : [];
+    const [u0, u1] = clearOfPanes(w.ground?.panes ?? [], street + 1.6 + PANE_ROOM - w.base, s0, s1).sort((p, q) => q[1] - q[0] - (p[1] - p[0]))[0] ?? [0, 0];
+    return u1 - u0 < 0.7 ? [] : [{ u0, u1, bottom: street, cap: Math.min(w.top - TOP_ROOM, paneCap(w, u0, u1)) }];
+  });
 };
 
 /** The zones a wall offers graffiti. */
@@ -466,6 +438,9 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
   const doors = [...byChunk.values()].flat().filter((i) => i.prop === "door");
   const byBuilding = new Map<string, DecalWall[]>();
   for (const w of walls) byBuilding.set(w.building, [...(byBuilding.get(w.building) ?? []), w]);
+  const spots: DecalSpot[] = [];
+  const seen = seenFrom(site.chunks, ctx.raised);
+  const hidden = hiddenBy([...byChunk.values()].flat(), site.chunks);
   for (const [building, list] of byBuilding) {
     const tags = ctx.buildingTags?.get(list[0]!.osm);
     // What each wall already carries: its doors (ADR-0058 stage 9), then the plate, the graffiti round them.
@@ -478,16 +453,32 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
     }
     if (isProtected(list[0]!, tags)) continue;
     list.forEach((w, k) => {
+      // Where a hand stops to write: the wall's ends, its doors and pipes.
+      const edges = [0, w.length, ...taken[k]!.flatMap((r) => [r.u0, r.u1]), ...(w.fixtures ?? []).filter(isPipe).map((r) => (r.u0 + r.u1) / 2)];
+      const along = { x: (w.b.x - w.a.x) / w.length, z: (w.b.z - w.a.z) / w.length };
       for (const zone of zonesOf(w)) {
-        for (const s of graffitiSpots(w, zone, ctx, `${building}:${k}`)) {
-          // A building over a district's edge: the piece goes by the district it is in.
-          const got = (PAINT[site.chunkAt(pointOn(w, s.u))?.district ?? ""] ?? 0) <= 0 ? "district" : settle(site, w, s, ctx, zone !== "mural", taken[k]!);
-          if (typeof got === "string") rejected[`graffiti ${got}`] = (rejected[`graffiti ${got}`] ?? 0) + 1;
-          else put(got);
-        }
+        graffitiStretches(w, zone, ctx).forEach((s, i) => {
+          spots.push({
+            ...s, building, zone, key: `${building}:${k}:${zone}:${i}`, length: w.length, edges,
+            light: zone === "plinth" ? w.light?.band ?? 0.1 : w.light?.wall ?? 0.4,
+            hidden: (r, away, turn) => hidden({ at: pointOn(w, r.u), along, n: { x: w.nx, z: w.nz }, half: r.width / 2, bottom: r.bottom, top: r.top }, ctx.groundY(pointOn(w, r.u)), away, turn),
+            at: (u) => pointOn(w, u),
+            ground: (u) => ctx.groundY(pointOn(w, u)),
+            seen: (u, y, eyes) => seen(pointOn(w, u), { x: w.nx, z: w.nz }, ctx.groundY(pointOn(w, u)), y, eyes),
+            share: (PAINT[w.district] ?? 0) * ZONE_SHARE[zone],
+            put: (p) => {
+              // A building over a district's edge: the piece goes by the district it is in.
+              const got = (PAINT[site.chunkAt(pointOn(w, p.u))?.district ?? ""] ?? 0) <= 0 ? "district" : settle(site, w, { kind: "graffiti", ...p }, ctx, zone !== "mural", taken[k]!);
+              if (typeof got === "string") rejected[`graffiti ${got}`] = (rejected[`graffiti ${got}`] ?? 0) + 1;
+              else put(got);
+              return typeof got !== "string";
+            },
+          });
+        });
       }
     });
   }
+  paintCity(spots, ctx.hebi ?? []);
   for (const s of street) put(s.item);
   return { per, rejected };
 };

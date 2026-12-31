@@ -55,23 +55,6 @@ const spotFits = (s: SeatSpot, bounds: { minX: number; maxX: number; minZ: numbe
   !activitySpotsNear(s.x, s.z, OTHERS_CLEARANCE).some((a) => Math.hypot(a.at.x - s.x, a.at.z - s.z) < OTHERS_CLEARANCE) &&
   !byNamed(s.x, s.z);
 
-/**
- * Two talking before a café garden, by the first one's place there: where they stand instead, at the garden's end, off the
- * line of the morning's delivery van (G-2283). It passes a quarter of a metre before these gardens' decks (`van-room.ts`),
- * so it stood before the two for good. Moved once chosen: every other group of the chunk stays where it was.
- */
-const OFF_VAN_LINE: Readonly<Record<string, readonly [readonly [number, number], readonly [number, number]]>> = {
-  // Przechodnia.
-  "330.93,-155.26": [[333.25, -152.5], [332.35, -152.47]],
-  // Grodzka.
-  "607.04,11.98": [[607.42, 8.93], [606.72, 9.49]],
-  "581.5,-17.06": [[577.91, -17.4], [578.53, -18.06]],
-};
-const offVanLine = (g: readonly SeatSpot[]): readonly SeatSpot[] => {
-  const to = OFF_VAN_LINE[`${g[0]!.x},${g[0]!.z}`];
-  return to ? to.map(([x, z], i) => ({ ...g[i]!, x, z, yaw: Math.atan2(to[1 - i]![0] - x, to[1 - i]![1] - z) })) : g;
-};
-
 const chunkSpots = (chunk: string, bounds: { minX: number; maxX: number; minZ: number; maxZ: number }, items: readonly StreetPropItem[]): CrowdSpot[] => {
   const groups = items
     .filter((i) => SEAT_KINDS.has(i.prop))
@@ -86,7 +69,7 @@ const chunkSpots = (chunk: string, bounds: { minX: number; maxX: number; minZ: n
     taken.push(g);
   }
   return taken.flatMap((g, k) =>
-    offVanLine(g).map((s): CrowdSpot => ({ chunk, at: { x: s.x, y: groundY(s.x, s.z), z: s.z }, yaw: s.yaw, does: s.does, group: `${chunk}:seat-${k}`, ...(s.indoor ? { indoor: true as const } : {}) })),
+    g.map((s): CrowdSpot => ({ chunk, at: { x: s.x, y: groundY(s.x, s.z), z: s.z }, yaw: s.yaw, does: s.does, group: `${chunk}:seat-${k}`, ...(s.indoor ? { indoor: true as const } : {}) })),
   );
 };
 

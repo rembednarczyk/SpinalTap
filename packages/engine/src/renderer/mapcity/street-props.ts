@@ -112,7 +112,7 @@ export class StreetProps {
     this.despawn(id);
     const keys = new Set<string>();
     const byBlock = new Map<string, WorldProp[]>();
-    for (const w of toWorld(items, at, this.deps.materials.cityLook.dusk && this.deps.materials.cityLook.neons)) {
+    for (const w of toWorld(items, at)) {
       const p = isPoleLamp(w) ? { ...w, pole: true } : w;
       // The map's barriers (ADR-0077) go with the furniture's blocks. The scenery comes in rings, in the
       // order the player travels (ADR-0115), so which blocks hold furniture is the city's, read per chunk:

@@ -171,7 +171,8 @@ export const CREDITS: readonly Credit[] = [
   // The backpack (G-2149), built and painted by `tools/blender/garments/plecak`.
   { id: "seki-senshi-backpack", section: "characters", title: "Backpack", author: "Seki Senshi", license: "own", files: ["garments/backpack.glb"], changed: false },
   // The patron saint's picture on the clinic (ADR-0143 P4), sculpted and painted by `tools/blender/patronka`.
-  { id: "seki-senshi-mural-bronka", section: "city", title: "Patronka od szwów", author: "Seki Senshi", license: "own", files: ["textures/mural-bronka.png", "textures/mural-bronka-low.png"], changed: false },
+  { id: "seki-senshi-mural-bronka", section: "city", title: "Bronka od szwów", author: "Seki Senshi", license: "own", files: ["textures/mural-bronka.png", "textures/mural-bronka-low.png"], changed: false },
+  { id: "seki-senshi-graffiti", section: "city", title: "Graffiti Lublina 2077", author: "Seki Senshi", license: "own", files: ["textures/graffiti.webp", "textures/graffiti-low.webp"], changed: false },
   // The patterns of the painted and the worn walls (ADR-0143, G-2282), painted by the game's own code (`wall-files.ts` of the engine).
   { id: "seki-senshi-wall-patterns", section: "city", title: "Wall patterns", author: "Seki Senshi", license: "own", files: ["textures/wall-paint.bin", "textures/wall-wear.bin", "textures/wall-wear-low.bin"], changed: false },
   // The game's own work (ADR-0098, 22.11): the rooms' detail, built by Blender from the scripts in tools/blender/ after the rooms' cards.

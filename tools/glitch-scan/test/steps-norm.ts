@@ -5,8 +5,7 @@
  * Read from the faces the renderer draws (`stepFaces`), so it holds whatever lays them.
  */
 import { STEP_NORM } from "../../../packages/core/src";
-import { stepRunOf } from "../../../packages/engine/src/renderer/mapcity/steps-osm";
-import { flightBox } from "../../../packages/engine/src/renderer/mapcity/steps-plan";
+import { orientedBox } from "../../../packages/engine/src/renderer/mapcity/polygon";
 import type { StepFace } from "./steps-faces";
 
 type Pt = { readonly x: number; readonly z: number };
@@ -18,7 +17,7 @@ const END = 0.02;
 
 /** Each riser of a band, from its faces: where it stands along the band's long side (m) and how high it is. */
 const risersAlong = (faces: readonly StepFace[], ring: readonly Pt[]): { u: number; h: number; end: boolean }[] => {
-  const box = flightBox(ring, stepRunOf(ring));
+  const box = orientedBox(ring);
   const byU = new Map<number, { lo: number; hi: number }>();
   for (const f of faces) {
     if (f.up) continue;
