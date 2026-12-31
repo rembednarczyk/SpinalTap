@@ -165,7 +165,8 @@ const nearSteps = (deps: NearBakeDeps, block: Pick<PropBlock, "pieces" | "bounds
   const own = tiled ? pieces.filter((p) => !inDetailTile(p, deps.quality)) : pieces;
   const steps: BakePart[] = own.filter((p) => !poles.isPole(p)).map((p) => (sink) => bakePiece(deps, sink, p));
   const ground = deps.drawnGround;
-  if (ground && deps.quality !== "low") steps.push(...pieces.filter(dropsLeaves).map((p) => (sink: MeshSink) => bakeLitter(sink, p, ground)));
+  // In tiles the leaves lie with their trees.
+  if (ground && !tiled && deps.quality !== "low") steps.push(...pieces.filter(dropsLeaves).map((p) => (sink: MeshSink) => bakeLitter(sink, p, ground)));
   const { pole, props } = poles;
   if (pole && props) steps.push((sink) => bakePoles(sink, props, pole, pieces.filter((p) => poles.isPole(p))));
   steps.push((sink) => bakeBlockDogs(deps, sink, block, pieces));
@@ -210,7 +211,7 @@ export const continueNear = (deps: PropBakeDeps, block: PropBlock, stop: () => b
 
 /** A block's bake: its own pieces, then its trees and bollards in full and coarse per tile (`detail-tiles.ts`). */
 const newJob = (deps: PropBakeDeps, block: PropBlock): SlicedBake => {
-  const layout = (block.layout = new TileLayout(sortedPieces(block), deps.quality));
+  const layout = (block.layout = new TileLayout(sortedPieces(block), deps.quality, deps.drawnGround));
   return new SlicedBake([...nearSteps(deps, block, true), ...layout.parts], layout.placements);
 };
 

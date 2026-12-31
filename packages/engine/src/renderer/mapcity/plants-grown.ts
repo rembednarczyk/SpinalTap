@@ -15,17 +15,15 @@ import { type LeafDensity, hash, leaf, shade } from "./tree-plan";
  * the models grown elsewhere, the leaves and the colours are the game's. In the full look, not on the phones.
  */
 
-/** Sizes of the shrub it stands for (`shrubs`, `prop-green.ts`): a leaf card's half length, a clump's radius (m). */
-const SHRUB_LEAVES: LeafDensity = { perCluster: 7, leaf: 0.125, form: SMALL_LEAF };
-const SHRUB_CLUMP = 0.24;
+/** A clump of a shrub's leaves: a leaf's half length and the clump's radius (m). */
+const SHRUB_LEAVES: LeafDensity = { perCluster: 5, leaf: 0.115, form: SMALL_LEAF };
+const SHRUB_CLUMP = 0.17;
 /** A shrub is low, seen from above: its leaves lie more to the sky than a crown's, or its near side is all in the dark. */
 const SHRUB_LIFT = 0.55;
-/** The dark inside of a shrub, so nobody sees through it (as the hedge's): its share of the leaves' reach and its shade. */
-const SHRUB_CORE = { reach: 0.62, shade: 0.55 };
-/** The core sits this much of its height under the middle, so its flat bottom stays by the ground. */
-const CORE_DROP = 0.45;
-/** Leaves on the core, and their half length (m): broad, they lie on it like shingles. */
-const CORE_LEAVES = 72;
+/** The dark inside of a shrub, a dome from the ground: its share of the leaves' reach, where its middle is of its height, its shade. */
+const SHRUB_CORE = { reach: 0.84, foot: 0.4, shade: 0.6 };
+/** Leaves on the core from its top to the ground, and their half length (m): they lie on it like shingles. */
+const CORE_LEAVES = 190;
 const CORE_LEAF = 0.15;
 const SHRUB_GREENS = [
   ["#437a3d", "#508848", "#61924b"],
@@ -34,25 +32,48 @@ const SHRUB_GREENS = [
 ] as const;
 
 type Span = readonly [number, number];
-/** A shrub: its stems from the ground, the dark between them and its leaves. */
+/** A shrub's dome (its middle and its half sizes) with the clumps brought to it: the model's few far ones hung in the air, each leaf in its own ink, and those deep inside were not seen at all. */
+const domeOf = (which: number): { readonly c: Vec; readonly h: Vec; readonly places: Vec[] } => {
+  const raw = placesOf(SHRUB_SHAPES[which % SHRUB_SHAPES.length]!.clumps);
+  const [x, y, z] = (["x", "y", "z"] as const).map((k) => [Math.min(...raw.map((p) => p[k])), Math.max(...raw.map((p) => p[k]))] as const) as [Span, Span, Span];
+  const c = v3((x[0] + x[1]) / 2, y[1] * SHRUB_CORE.foot, (z[0] + z[1]) / 2);
+  const h = v3(((x[1] - x[0]) / 2) * 0.9, y[1] - c.y, ((z[1] - z[0]) / 2) * 0.9);
+  const places = raw.map((p, i) => {
+    const out = v3((p.x - c.x) / h.x, (p.y - c.y) / h.y, (p.z - c.z) / h.z);
+    const to = (0.86 + 0.16 * hash(which, i, 1, 38)) / Math.max(Math.hypot(out.x, out.y, out.z), 1e-6);
+    return v3(c.x + out.x * to * h.x, Math.max(0.1, c.y + out.y * to * h.y), c.z + out.z * to * h.z);
+  });
+  return { c, h, places };
+};
+const greensOf = (which: number): Rgba[] => SHRUB_GREENS[which % SHRUB_GREENS.length]!.map((g) => paint(g));
+
+/** A shrub: its stems from the ground, the dark between them and its leaves, over the whole of it down to the ground. */
 export const grownShrub = (which: number): MeshSink => {
   const sink = new Sink();
-  const { branches, clumps } = SHRUB_SHAPES[which % SHRUB_SHAPES.length]!;
-  wood(sink, branches);
-  const places = placesOf(clumps);
-  const greens = SHRUB_GREENS[which % SHRUB_GREENS.length]!.map((g) => paint(g));
-  const [x, y, z] = (["x", "y", "z"] as const).map((k) => [Math.min(...places.map((p) => p[k])), Math.max(...places.map((p) => p[k]))] as const) as [Span, Span, Span];
-  const [mid, half] = [(s: Span): number => (s[0] + s[1]) / 2, (s: Span): number => ((s[1] - s[0]) / 2) * SHRUB_CORE.reach];
-  blob(sink, v3(mid(x), mid(y) - half(y) * CORE_DROP, mid(z)), half(x), half(y), half(z), shade(greens[0]!, SHRUB_CORE.shade));
+  wood(sink, SHRUB_SHAPES[which % SHRUB_SHAPES.length]!.branches);
+  const [{ c, h, places }, greens] = [domeOf(which), greensOf(which)];
+  const core = v3(h.x * SHRUB_CORE.reach, h.y * SHRUB_CORE.reach, h.z * SHRUB_CORE.reach);
+  blob(sink, c, core.x, core.y, core.z, shade(greens[0]!, SHRUB_CORE.shade));
   leaves(sink, places, greens, SHRUB_LEAVES, SHRUB_CLUMP, SHRUB_LIFT);
-  // The core's own leaves, for from above and against the light it lay bare between the clumps: by the golden angle from its top to its waist.
+  // By the golden angle from the top to the ground, closer at the top, which one looks down on.
+  const low = -Math.min(1, (c.y - 0.08) / core.y);
   for (let k = 0; k < CORE_LEAVES; k++) {
-    const [up, turn] = [1 - ((k + 0.5) / CORE_LEAVES) * 1.1, k * 2.39996];
-    const flatly = Math.sqrt(1 - up * up);
-    const out = norm(v3((flatly * Math.cos(turn)) / half(x), up / half(y), (flatly * Math.sin(turn)) / half(z)));
-    const p = v3(mid(x) + half(x) * flatly * Math.cos(turn) + out.x * 0.02, mid(y) - half(y) * CORE_DROP + half(y) * up + out.y * 0.02, mid(z) + half(z) * flatly * Math.sin(turn) + out.z * 0.02);
-    leaf(sink, p, out, CORE_LEAF * (0.8 + 0.4 * hash(which, k, 1, 37)), shade(greens[k % greens.length]!, 0.7 + 0.3 * Math.max(0, up)), SMALL_LEAF);
+    const [up, turn] = [1 - ((k + 0.5) / CORE_LEAVES) ** 1.35 * (1 - low), k * 2.39996];
+    const flatly = Math.sqrt(Math.max(0, 1 - up * up));
+    const on = v3(flatly * Math.cos(turn), up, flatly * Math.sin(turn));
+    const out = norm(v3(on.x / core.x, on.y / core.y + 0.4, on.z / core.z));
+    const p = v3(c.x + core.x * on.x + out.x * 0.1, c.y + core.y * on.y + out.y * 0.1, c.z + core.z * on.z + out.z * 0.1);
+    leaf(sink, p, out, CORE_LEAF * (0.8 + 0.4 * hash(which, k, 1, 37)), shade(greens[k % greens.length]!, 0.78 + 0.25 * up), SMALL_LEAF);
   }
+  return sink;
+};
+
+/** The shrub `which` at the tiles' coarser detail (`detail-tiles.ts`): its core as wide as the leaves were, and one big leaf to a clump. */
+export const coarseShrub = (which: number): MeshSink => {
+  const sink = new Sink();
+  const [{ c, h, places }, greens] = [domeOf(which), greensOf(which)];
+  blob(sink, c, h.x * 0.95, h.y * 0.95, h.z * 0.95, shade(greens[0]!, 0.75));
+  leaves(sink, places, greens, { perCluster: 1, leaf: 0.22, form: SMALL_LEAF }, SHRUB_CLUMP, SHRUB_LIFT);
   return sink;
 };
 
@@ -66,26 +87,36 @@ const HEDGE_LEAVES = 3;
 const HEDGE_LEAF = 0.115;
 const END_LEAVES = 20;
 
+/** From this far a tile's hedges have one big leaf (m) to every so many places, over a core as wide as the leaves were. */
+const COARSE = { every: 4, leaf: 0.26, inset: 0.015, shade: 0.95 };
+
+/** The same hedge at the tiles' coarser detail (`detail-tiles.ts`): the core as wide as the clipped leaves, and a few of them over its edges. */
+export const coarseHedge = (sink: MeshSink, b: BarrierLayout): void => hedgeOf(sink, b, true);
 /** A hedge: a dark core and clipped leaves over its sides and top, its foot on the ground's rise. */
-export const grownHedge = (sink: MeshSink, b: BarrierLayout): void => {
+export const grownHedge = (sink: MeshSink, b: BarrierLayout): void => hedgeOf(sink, b, false);
+
+const hedgeOf = (sink: MeshSink, b: BarrierLayout, coarse: boolean): void => {
   const half = BARRIER_THICKNESS.hedge / 2;
   const ground = (z: number): number => (b.rise * z) / Math.max(b.length, 1e-6);
-  core(sink, b, half - CORE_INSET, ground);
-  endLeaves(sink, b, half, ground);
+  if (coarse) core(sink, b, COARSE.inset, ground, shade(HEDGE_CORE, COARSE.shade), shade(HEDGE[0]!, 1.1));
+  else {
+    core(sink, b, CORE_INSET, ground);
+    endLeaves(sink, b, half, ground);
+  }
   const modules = Math.max(1, Math.round(b.length / HEDGE_MODULE));
   for (let m = 0; m < modules; m++) {
     const row = HEDGE_SHAPES[m % HEDGE_SHAPES.length]!;
-    for (let i = 0; i < row.length; i += 3) {
+    for (let i = 0; i < row.length; i += 3 * (coarse ? COARSE.every : 1)) {
       const [along, up, across] = [row[i]! / 100, row[i + 1]! / 100, row[i + 2]! / 100] as const;
       const green = HEDGE[Math.floor(hash(i, m, 1, 21) * HEDGE.length)]!;
-      for (let k = 0; k < HEDGE_LEAVES; k++) {
+      for (let k = 0; k < (coarse ? 1 : HEDGE_LEAVES); k++) {
         const near = (salt: number, by: number): number => (hash(i + m * 997, k, 2, salt) - 0.5) * by;
         const z = Math.max(-0.5, Math.min(0.5, (m + along) / modules - 0.5 + near(22, 0.3) / b.length)) * b.length;
         const y = Math.max(0.03, Math.min(b.height - 0.02, up * b.height + near(23, up > 0.99 ? 0.05 : 0.24)));
         const x = Math.max(-half, Math.min(half, across * half + (up > 0.99 ? near(27, 0.24) : 0) + near(24, 0.08)));
         const top = y > b.height - 0.14;
         const out = norm(v3(top ? x * 0.6 : Math.sign(x || 1), top ? 1.4 : 0.2, 0));
-        leaf(sink, v3(x, y + ground(z), z), out, HEDGE_LEAF * (0.8 + 0.4 * hash(i, k, m, 25)), shade(green, (top ? 1.18 : 0.72 + 0.3 * (y / b.height)) * (0.92 + 0.16 * hash(i, k, m, 26))), SMALL_LEAF);
+        leaf(sink, v3(x, y + ground(z), z), out, (coarse ? COARSE.leaf : HEDGE_LEAF) * (0.8 + 0.4 * hash(i, k, m, 25)), shade(green, (top ? 1.18 : 0.72 + 0.3 * (y / b.height)) * (0.92 + 0.16 * hash(i, k, m, 26))), SMALL_LEAF);
       }
     }
   }
@@ -101,16 +132,16 @@ const endLeaves = (sink: MeshSink, b: BarrierLayout, half: number, ground: (z: n
     }
 };
 
-/** The hedge's core, a sheared box from under the ground. */
-const core = (sink: MeshSink, b: BarrierLayout, half: number, ground: (z: number) => number): void => {
-  const [hl, top] = [b.length / 2 - CORE_INSET / 2, b.height - CORE_INSET];
+/** The hedge's core, a sheared box from under the ground, `inset` under the leaves. */
+const core = (sink: MeshSink, b: BarrierLayout, inset: number, ground: (z: number) => number, colour = HEDGE_CORE, over = colour): void => {
+  const [half, hl, top] = [BARRIER_THICKNESS.hedge / 2 - inset, b.length / 2 - inset / 2, b.height - inset];
   const p = (x: number, y: number, z: number): Vec => v3(x, y + ground(z), z);
-  sink.quad([p(-half, top, -hl), p(half, top, -hl), p(half, top, hl), p(-half, top, hl)], v3(0, 1, 0), HEDGE_CORE);
+  sink.quad([p(-half, top, -hl), p(half, top, -hl), p(half, top, hl), p(-half, top, hl)], v3(0, 1, 0), over);
   for (const s of [-1, 1]) {
     const side = [p(s * half, -0.3, -hl), p(s * half, -0.3, hl), p(s * half, top, hl), p(s * half, top, -hl)] as const;
     const end = [p(-half, -0.3, s * hl), p(-half, top, s * hl), p(half, top, s * hl), p(half, -0.3, s * hl)] as const;
-    sink.quad(s < 0 ? side : [side[0], side[3], side[2], side[1]], v3(s, 0, 0), HEDGE_CORE);
-    sink.quad(s < 0 ? end : [end[0], end[3], end[2], end[1]], v3(0, 0, s), HEDGE_CORE);
+    sink.quad(s < 0 ? side : [side[0], side[3], side[2], side[1]], v3(s, 0, 0), colour);
+    sink.quad(s < 0 ? end : [end[0], end[3], end[2], end[1]], v3(0, 0, s), colour);
   }
 };
 
