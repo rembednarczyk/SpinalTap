@@ -1,1 +1,1 @@
-Poranne auta dostawcze na ulicach pieszych nie stają już na dobre przed przechodniem ani przed ludźmi na ławce: przechodzień schodzi autu z drogi (G-2283).
+Rano na ulicach pieszych przechodzień schodzi autu dostawczemu z drogi, a ludzie na ławkach i przed ogródkami go nie zatrzymują, więc auto rzadko utyka na dobre (G-2283).
