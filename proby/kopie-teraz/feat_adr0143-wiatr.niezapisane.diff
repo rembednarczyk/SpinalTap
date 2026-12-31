@@ -1,0 +1,241 @@
+diff --git a/packages/engine/src/babylon.ts b/packages/engine/src/babylon.ts
+index c147fff64..6e3ee95c2 100644
+--- a/packages/engine/src/babylon.ts
++++ b/packages/engine/src/babylon.ts
+@@ -39,7 +39,7 @@ export { Camera as CameraClass } from "@babylonjs/core/Cameras/camera";
+ export { PostProcess } from "@babylonjs/core/PostProcesses/postProcess";
+ export { ShaderStore } from "@babylonjs/core/Engines/shaderStore";
+ export { outlinePixelShader } from "@babylonjs/core/Shaders/outline.fragment";
+-export { GeometryBufferRenderer } from "@babylonjs/core/Rendering/geometryBufferRenderer";
++export { GeometryBufferRenderer, Uniforms as GeometryBufferUniforms } from "@babylonjs/core/Rendering/geometryBufferRenderer";
+ export { Mesh as MeshClass } from "@babylonjs/core/Meshes/mesh";
+ export { Geometry as GeometryClass } from "@babylonjs/core/Meshes/geometry";
+ export { MultiMaterial } from "@babylonjs/core/Materials/multiMaterial";
+diff --git a/packages/engine/src/npr/scene-passes.ts b/packages/engine/src/npr/scene-passes.ts
+index 728e3fbd0..030df343d 100644
+--- a/packages/engine/src/npr/scene-passes.ts
++++ b/packages/engine/src/npr/scene-passes.ts
+@@ -1,6 +1,7 @@
+ import type { Camera, Scene } from "../babylon";
+ import { marksScene } from "./city-look";
+ import { CONTACT_SHADE } from "./contact-shade";
++import { leafWindInDepth } from "./leaf-wind";
+ import { keepMarks } from "./light-mark";
+ import { LineArt, inkLightOf } from "./line-art";
+ import { paintPassFor } from "./paint-pass";
+@@ -30,5 +31,6 @@ export const buildScenePasses = (scene: Scene, camera: Camera, { materials, qual
+   if (!tier.lineArt) return null;
+   lineArt = new LineArt(scene, camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: inkLightOf(materials) });
+   lineArt.geometryBuffer.renderTransparentMeshes = false;
++  leafWindInDepth(lineArt.geometryBuffer, materials.wind);
+   return lineArt;
+ };
+diff --git a/packages/engine/src/npr/toon-material-factory.ts b/packages/engine/src/npr/toon-material-factory.ts
+index 289595136..7955f587c 100644
+--- a/packages/engine/src/npr/toon-material-factory.ts
++++ b/packages/engine/src/npr/toon-material-factory.ts
+@@ -54,6 +54,7 @@ const UNIFORMS = [
+   "dither",
+   "wetTint",
+   "wetness",
++  "wind",
+   "streakLamp",
+   "streakColor",
+   "streakCount",
+diff --git a/packages/engine/src/npr/toon-material.ts b/packages/engine/src/npr/toon-material.ts
+index c2bfeb5b3..24017a4b8 100644
+--- a/packages/engine/src/npr/toon-material.ts
++++ b/packages/engine/src/npr/toon-material.ts
+@@ -12,6 +12,7 @@ import { ToonPointLights } from "./toon-point-lights";
+ import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
+ import { ToonDusk } from "./toon-dusk";
+ import { ToonNeon } from "./toon-neon";
++import { LeafWind } from "./leaf-wind";
+ import { ToonWetGround } from "./toon-wet-ground";
+ import { PAINT_SAMPLER } from "./wall-paint";
+ import { WALL_FILES, wallTexture } from "./wall-files";
+@@ -66,6 +67,8 @@ export class ToonMaterials {
+   private readonly look: ToonSceneUniforms;
+   /** Wet street tint and the lamps it mirrors (ADR-0084). */
+   readonly wet = new ToonWetGround(this.materials);
++  /** The wind in the leaves (ADR-0143 P3g-2). */
++  readonly wind = new LeafWind(this.materials);
+   /** The dusk of the trial look (ADR-0143 P1b). */
+   readonly dusk: ToonDusk;
+   /** The light of the neons on the walls (ADR-0143 P1d-2). */
+@@ -230,6 +233,7 @@ export class ToonMaterials {
+       this.look.applyFlash(m);
+       this.look.applyRimTint(m);
+       this.wet.apply(key, m);
++      this.wind.apply(m);
+       this.dusk.apply(m);
+       this.neon.apply(m);
+       if (key === "facade" && this.cityLook.rooms) this.pond.apply(m);
+diff --git a/packages/engine/src/npr/toon-shader-vertex.ts b/packages/engine/src/npr/toon-shader-vertex.ts
+index ac4d7e9a9..df6594740 100644
+--- a/packages/engine/src/npr/toon-shader-vertex.ts
++++ b/packages/engine/src/npr/toon-shader-vertex.ts
+@@ -1,4 +1,5 @@
+ import { FIGURE_NEON_VERTEX } from "./figure-neon";
++import { LEAF_WIND_GLSL } from "./leaf-wind";
+ import { STEPS_VERTEX_GLSL } from "./toon-city";
+ 
+ /**
+@@ -40,6 +41,8 @@ uniform mat4 shadowMatrix;
+ varying vec3 vWorldPos;
+ varying vec3 vNormal;
+ varying vec4 vShadowPos;
++#ifdef DRESS_FLAGS
++${LEAF_WIND_GLSL}#endif
+ ${STEPS_VERTEX_GLSL}${FIGURE_NEON_VERTEX.declare}
+ 
+ void main(void) {
+@@ -62,6 +65,9 @@ void main(void) {
+   float puddleCore = step(0.37, color.a) * (1.0 - step(0.43, color.a));
+   wp.y -= (1.0 - wetness) * (0.04 * puddleRim + 0.012 * puddleCore);
+ #endif
++#ifdef DRESS_FLAGS
++  wp.xyz += leafWind(wp.xyz, normal);
++#endif
+ #ifdef MAP_GROUND
+   vec3 onRamp = wp.xyz;
+   stepsMorph(onRamp, nw, uv2);
+diff --git a/packages/engine/src/renderer/babylon-renderer.ts b/packages/engine/src/renderer/babylon-renderer.ts
+index a48d28f6f..93f739a0c 100644
+--- a/packages/engine/src/renderer/babylon-renderer.ts
++++ b/packages/engine/src/renderer/babylon-renderer.ts
+@@ -443,6 +443,7 @@ export class BabylonRenderer implements RenderPort {
+     this.fx.rainWeather.setLevel(rainShare(weather.rain));
+     this.fx.skyHaze.set(weather);
+     this.materials.wet.setWetness(weather.wetness);
++    this.materials.wind.setRain(weather.rain);
+     this.atmosphere.setCloud(weather.cloud);
+   }
+ 
+@@ -512,6 +513,8 @@ export class BabylonRenderer implements RenderPort {
+     // W-3's line and welds on the figures' clock: a frozen game holds them as it holds the walks (G-1499).
+     this.w3.update(figures, this.stage.options.reference);
+     if (!this.stage.options.reference) this.materials.pond.update(figures);
++    // No wind in a still picture nor in a game stepped by hand: which way a leaf bends would hang on the frames drawn before.
++    if (!this.stage.options.reference && !this.loading.stepped) this.materials.wind.update(figures);
+     // In the hall's rooms its own light replaces the sky's; the city outside its walls goes off in its update (ADR-0082 §3.8).
+     this.smallRooms.update(this.rig.camera.position);
+     const indoor = this.w3.interior ? "w3" : this.smallRooms.interior ? "room" : "alchemia";
+diff --git a/packages/engine/src/renderer/mapcity/plants-grown.ts b/packages/engine/src/renderer/mapcity/plants-grown.ts
+index 9a341ac84..60ac63d1d 100644
+--- a/packages/engine/src/renderer/mapcity/plants-grown.ts
++++ b/packages/engine/src/renderer/mapcity/plants-grown.ts
+@@ -16,7 +16,9 @@ import { type LeafDensity, hash, leaf, shade } from "./tree-plan";
+  */
+ 
+ /** A clump of a shrub's leaves: a leaf's half length and the clump's radius (m). */
+-const SHRUB_LEAVES: LeafDensity = { perCluster: 5, leaf: 0.115, form: SMALL_LEAF };
++/** Clipped and close to the ground: the leaves on a core give way a little (`npr/leaf-wind.ts`). */
++const LOW_SWAY = 0.25;
++const SHRUB_LEAVES: LeafDensity = { perCluster: 5, leaf: 0.115, form: SMALL_LEAF, sway: 0.5 };
+ const SHRUB_CLUMP = 0.17;
+ /** A shrub is low, seen from above: its leaves lie more to the sky than a crown's, or its near side is all in the dark. */
+ const SHRUB_LIFT = 0.55;
+@@ -72,7 +74,7 @@ export const grownShrub = (which: number): MeshSink => {
+     const on = v3(flatly * Math.cos(turn), up, flatly * Math.sin(turn));
+     const out = norm(v3(on.x / core.x, on.y / core.y + 0.4, on.z / core.z));
+     const p = v3(c.x + core.x * on.x + out.x * 0.1, c.y + core.y * on.y + out.y * 0.1, c.z + core.z * on.z + out.z * 0.1);
+-    leaf(sink, p, out, CORE_LEAF * (0.8 + 0.4 * hash(which, k, 1, 37)), shade(greens[k % greens.length]!, 0.78 + 0.25 * up), SMALL_LEAF);
++    leaf(sink, p, out, CORE_LEAF * (0.8 + 0.4 * hash(which, k, 1, 37)), shade(greens[k % greens.length]!, 0.78 + 0.25 * up), SMALL_LEAF, LOW_SWAY);
+   }
+   return sink;
+ };
+@@ -128,7 +130,7 @@ const hedgeOf = (sink: MeshSink, b: BarrierLayout, coarse: boolean): void => {
+         const x = Math.max(-half, Math.min(half, across * half + (up > 0.99 ? near(27, 0.24) : 0) + near(24, 0.08)));
+         const top = y > b.height - 0.14;
+         const out = norm(v3(top ? x * 0.6 : Math.sign(x || 1), top ? 1.4 : 0.2, 0));
+-        leaf(sink, v3(x, y + ground(z), z), out, (coarse ? COARSE.leaf : HEDGE_LEAF) * (0.8 + 0.4 * hash(i, k, m, 25)), shade(green, (top ? 1.18 : 0.72 + 0.3 * (y / b.height)) * (0.92 + 0.16 * hash(i, k, m, 26))), SMALL_LEAF);
++        leaf(sink, v3(x, y + ground(z), z), out, (coarse ? COARSE.leaf : HEDGE_LEAF) * (0.8 + 0.4 * hash(i, k, m, 25)), shade(green, (top ? 1.18 : 0.72 + 0.3 * (y / b.height)) * (0.92 + 0.16 * hash(i, k, m, 26))), SMALL_LEAF, LOW_SWAY);
+       }
+     }
+   }
+@@ -140,7 +142,7 @@ const endLeaves = (sink: MeshSink, b: BarrierLayout, half: number, ground: (z: n
+     for (let k = 0; k < END_LEAVES; k++) {
+       const [x, y] = [(((k * 0.7549 + 0.3) % 1) * 2 - 1) * (half - 0.04), 0.03 + (b.height - 0.08) * ((k * 0.5698 + 0.5) % 1)];
+       const z = s * (b.length / 2 + END_LIFT);
+-      leaf(sink, v3(x, y + ground(z), z), v3(0, 0.2, s), END_LEAF * (0.85 + 0.3 * hash(k, s, 3, 28)), shade(HEDGE[Math.floor(hash(k, s, 2, 28) * HEDGE.length)]!, 0.68 + 0.28 * (y / b.height)), SMALL_LEAF);
++      leaf(sink, v3(x, y + ground(z), z), v3(0, 0.2, s), END_LEAF * (0.85 + 0.3 * hash(k, s, 3, 28)), shade(HEDGE[Math.floor(hash(k, s, 2, 28) * HEDGE.length)]!, 0.68 + 0.28 * (y / b.height)), SMALL_LEAF, LOW_SWAY);
+     }
+ };
+ 
+diff --git a/packages/engine/src/renderer/mapcity/tree-grown.ts b/packages/engine/src/renderer/mapcity/tree-grown.ts
+index 13da088a5..583442d66 100644
+--- a/packages/engine/src/renderer/mapcity/tree-grown.ts
++++ b/packages/engine/src/renderer/mapcity/tree-grown.ts
+@@ -2,7 +2,7 @@ import { leafAlpha } from "../../npr/leaf-light";
+ import type { MeshSink, Rgba, Vec } from "../mesh-sink";
+ import { blob, norm, paint, tube, v3 } from "./prop-kit";
+ import { face, vertex } from "./sink-ops";
+-import { CLUSTER, FAR_LEAVES, type LeafDensity, fit, hash, leaf, shade } from "./tree-plan";
++import { CLUSTER, FAR_LEAVES, type LeafDensity, crownSway, fit, hash, leaf, shade } from "./tree-plan";
+ import { TREE_SHAPES } from "./flora-shapes.generated";
+ 
+ /*
+@@ -76,7 +76,7 @@ export const leaves = (sink: MeshSink, clumps: readonly Vec[], greens: readonly
+       const out = norm(v3(crown.x + d.x * r * 0.5, crown.y + d.y * r * 0.5 + lift, crown.z + d.z * r * 0.5));
+       const light = (0.68 + 0.3 * depth) * (1 + 0.16 * d.y * r) * (out.y > 0.5 ? 1.12 : 1);
+       const [red, g, b, solid] = shade(green, light);
+-      leaf(sink, p, out, density.leaf * (0.8 + 0.45 * hash(ci, k, 5, 17)), [red, g, b, density.lit ? leafAlpha(0.5 * depth + 0.5 * hash(ci, k, 6, 18)) : solid], density.form);
++      leaf(sink, p, out, density.leaf * (0.8 + 0.45 * hash(ci, k, 5, 17)), [red, g, b, density.lit ? leafAlpha(0.5 * depth + 0.5 * hash(ci, k, 6, 18)) : solid], density.form, crownSway(density, depth, crown.y));
+     }
+   });
+ };
+diff --git a/packages/engine/src/renderer/mapcity/tree-plan.ts b/packages/engine/src/renderer/mapcity/tree-plan.ts
+index 76c681563..960a88f9f 100644
+--- a/packages/engine/src/renderer/mapcity/tree-plan.ts
++++ b/packages/engine/src/renderer/mapcity/tree-plan.ts
+@@ -1,4 +1,5 @@
+ import { leafAlpha } from "../../npr/leaf-light";
++import { swayLength } from "../../npr/leaf-wind";
+ import { TREE_CROWN, TREE_TOP } from "@seki/core";
+ import type { MeshSink, Rgba, Vec } from "../mesh-sink";
+ import { type LeafForm, TREE_LEAVES, formedLeaf } from "./leaf-forms";
+@@ -117,7 +118,9 @@ const fill = (crowns: readonly Crown[]): Vec[] =>
+   });
+ 
+ /** One leaf at `p`, facing about `out` (the crown's envelope there), tip along the tangent the hash turns: a card, or of the generator's plants a leaf of the `form`. */
+-export const leaf = (sink: MeshSink, p: Vec, out: Vec, size: number, colour: Rgba, form?: LeafForm): void => {
++/** `sway`: how much it gives way in the wind (`npr/leaf-wind.ts`), 0 not at all. */
++export const leaf = (sink: MeshSink, p: Vec, out: Vec, size: number, colour: Rgba, form?: LeafForm, sway = 0): void => {
++  const loose = sway > 0 ? v3(out.x * swayLength(sway), out.y * swayLength(sway), out.z * swayLength(sway)) : out;
+   const face = norm(add(out, v3(hash(p.x, p.y, p.z, 9) - 0.5, hash(p.x, p.y, p.z, 10) - 0.3, hash(p.x, p.y, p.z, 11) - 0.5), 0.9));
+   const ref = Math.abs(face.y) > 0.9 ? v3(1, 0, 0) : v3(0, 1, 0);
+   const u0 = norm(cross(face, ref));
+@@ -125,9 +128,9 @@ export const leaf = (sink: MeshSink, p: Vec, out: Vec, size: number, colour: Rgb
+   const a = hash(p.z, p.x, p.y, 12) * Math.PI * 2;
+   const u = add(v3(u0.x * Math.cos(a), u0.y * Math.cos(a), u0.z * Math.cos(a)), w0, Math.sin(a));
+   const w = cross(face, u);
+-  if (form) return formedLeaf(sink, form, { p, along: u, across: w, face }, size, out, colour);
++  if (form) return formedLeaf(sink, form, { p, along: u, across: w, face }, size, loose, colour);
+   const at = (s: number, t: number): Vec => add(add(p, u, s * size), w, t * size);
+-  sink.quad([at(-0.6, 0), at(0.15, 0.55), at(1, 0), at(0.15, -0.55)], out, colour);
++  sink.quad([at(-0.6, 0), at(0.15, 0.55), at(1, 0), at(0.15, -0.55)], loose, colour);
+ };
+ 
+ /** How many leaves a cluster tries and how big they are. */
+@@ -138,7 +141,11 @@ export interface LeafDensity {
+   readonly form?: LeafForm;
+   /** By night its leaves hold some of the street's light (`npr/leaf-light.ts`). */
+   readonly lit?: true;
++  /** How much they give way in the wind (`npr/leaf-wind.ts`); the lit ones of a tree all they can. */
++  readonly sway?: number;
+ }
++/** How much a leaf of a crown gives way: the higher and the further out, the more. `up` -1 at the crown's foot, 1 at its top. */
++export const crownSway = (density: LeafDensity, depth: number, up: number): number => (density.sway ?? (density.lit ? 1 : 0)) * Math.min(1, 0.3 + 0.35 * depth + 0.175 * (1 + Math.max(-1, Math.min(1, up))));
+ export const FULL_LEAVES: LeafDensity = { perCluster: PER_CLUSTER, leaf: LEAF };
+ /** The full look's own trees by the clinic (`LEAFY_STYLE`), half again as long: against the lit fronts one saw through the crown. Drawn in the species' outline (`shaped`), twice a card's triangles, so half as many. */
+ export const THICK_LEAVES: LeafDensity = { perCluster: 22, leaf: LEAF * 1.48, lit: true };
+@@ -167,7 +174,7 @@ const foliage = (sink: MeshSink, crowns: readonly Crown[], centres: readonly Vec
+       // Old leaves inside the crown darker, the sunlit top lighter.
+       const light = (0.72 + 0.3 * depth) * (out.y > 0.5 ? 1.12 : 1);
+       const [r, g, b, solid] = shade(base[crowns.indexOf(crown)]!, light);
+-      leaf(sink, p, out, density.leaf * (0.8 + 0.45 * hash(ci, k, 5, 17)), [r, g, b, density.lit ? leafAlpha(0.5 * depth + 0.5 * hash(ci, k, 6, 18)) : solid], density.form);
++      leaf(sink, p, out, density.leaf * (0.8 + 0.45 * hash(ci, k, 5, 17)), [r, g, b, density.lit ? leafAlpha(0.5 * depth + 0.5 * hash(ci, k, 6, 18)) : solid], density.form, crownSway(density, depth, (p.y - crown[1]) / crown[4]));
+     }
+   });
+ };

@@ -1,5 +1,5 @@
 diff --git a/packages/sim/src/systems/police-stages.ts b/packages/sim/src/systems/police-stages.ts
-index 1967c8634..5a103e860 100644
+index 1967c8634..534f67185 100644
 --- a/packages/sim/src/systems/police-stages.ts
 +++ b/packages/sim/src/systems/police-stages.ts
 @@ -5,7 +5,7 @@ import { BRAKE_LAG, CHASE_CHORD, type Obstacle, PLACE_SHORT, STOP_GAP, TURNS_IN,
@@ -11,71 +11,39 @@ index 1967c8634..5a103e860 100644
  import { overForParked, parkedAhead } from "../world/police-parked";
  import { gapRound, goRound, mayRound } from "../world/police-round";
  import { oneCall, rowPlace } from "../world/police-row";
-@@ -172,11 +172,13 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
-   const input = pursue(car, u.path, u.along, Math.min(most, by.most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)), curves);
-   // Driving, `left` runs no time: it is how far it has backed up on this drive (m, G-2272), or a mark below 0 (`TILL_UNSEEN`).
-   if (back && u.left >= 0) u.left += Math.max(0, -forwardSpeed(car)) * dt;
--  u.input = back ?? (hunt ? input : sweepClear(car, u.path, u.along, input, round));
-+  u.input = back ?? (hunt ? input : sweepClear(car, u.path, u.along, input, round, u.stuck));
-   if (place < u.path.length && place - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
+@@ -177,6 +177,8 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
    const v = forwardSpeed(car);
    // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).
    u.stuck = Math.abs(v) < 0.5 && u.path.length - u.along > ARRIVED.gap ? u.stuck + dt : 0;
-+  // Held up for good where it turns back near its call, its crew walks the rest (G-2290).
++  // With no way on where it turns back near its call its crew walks the rest (G-2290).
 +  if (!hunt && u.stage === "respond" && heldAtTurn(car, u.path, u.along, u.stuck, u.call.at)) return true;
    u.unseen = watched(ctx, player, car.pos) ? 0 : u.unseen + dt;
    if (u.stuck > STUCK_AFTER && u.unseen > UNSEEN_AFTER) {
      giveUpBody(ctx, u, body);
 diff --git a/packages/sim/src/world/police-turn.ts b/packages/sim/src/world/police-turn.ts
-index 556e862ec..65db2111f 100644
+index 556e862ec..d90e4df0e 100644
 --- a/packages/sim/src/world/police-turn.ts
 +++ b/packages/sim/src/world/police-turn.ts
-@@ -1,4 +1,4 @@
--import { type DriveInput, bodySpec } from "@seki/core";
-+import { type DriveInput, PATROL_SIGHT, bodySpec } from "@seki/core";
- import type { Pt } from "../content/lublin/roads";
- import { LINE_ROOM } from "../content/lane-room";
- import { BRAKE, BRAKE_LAG, LOOK_ON, type Obstacle, SIDE_ROOM, foldNear, meets, poseOn, speedOn, speedTo, steerAt } from "./police-driver";
 @@ -33,6 +33,11 @@ const APART = 3.6;
  const BACK_UP = { most: 8, speed: 1.5, from: 0.5, facing: 0.5 } as const;
  /** Turning on the spot it leaves those standing there this much (m), or with less between them now none, reading its turn by steps of this (rad). */
  const SWEEP = { room: 0.1, step: 0.1 } as const;
 +/**
-+ * Held up there this long (s) it takes the last way on it has, as going round somebody (`LAST_RESORT`, G-2290): it turns by whoever stands there with no room
-+ * to spare, and with its call no farther off than its crew sees they get out there and walk. Turning slower than this (rad/s) it stands.
++ * Stood there this long (s), as before going round somebody the map leaves no place round (`LAST_RESORT`), it has no way on (G-2290): with its call this
++ * near (m), as far as its crew walks in the minute a call takes, they get out there. Turning faster than this (rad/s) it is on its way round yet.
 + */
-+const HELD = { after: 10, turn: 0.1 } as const;
++const HELD = { after: 10, near: 80, turning: 0.1 } as const;
  /** It looks for a place by steps of this (m), and reads the way across by as much. */
  const STEP = 0.5;
  
-@@ -208,9 +213,9 @@ export const backUp = (car: CarState, path: LanePath, along: number, obstacles:
- 
- /**
-  * `input` of a unit turning on the spot where its way turns back, by those standing there (G-2235): where it would sweep one along it stands till
-- * they are gone. Not the other way round: its box sweeps the whole circle in half a turn, and that way is the longer one.
-+ * they are gone, `stuck` long enough (s, `HELD`) but for a hand's breadth. Not the other way round: its box sweeps the whole circle in half a turn, and that way is the longer one.
-  */
--export const sweepClear = (car: CarState, path: LanePath, along: number, input: DriveInput, obstacles: readonly Obstacle[]): DriveInput => {
-+export const sweepClear = (car: CarState, path: LanePath, along: number, input: DriveInput, obstacles: readonly Obstacle[], stuck = 0): DriveInput => {
-   const fold = input.handbrake && input.steer !== 0 ? foldNear(path, along, STEP) : null;
-   const there = fold === null ? [] : obstacles.filter((o) => o.pass && o.yaw === undefined && Math.hypot(o.vx, o.vz) < STANDS);
-   if (fold === null || there.length === 0) return input;
-@@ -222,10 +227,17 @@ export const sweepClear = (car: CarState, path: LanePath, along: number, input:
-   /** Does it turn by `angle` with nobody nearer to it than `SWEEP.room`, one nearer than that already not touched? */
-   const clears = (side: number, angle: number): boolean =>
-     there.every((o) => {
--      const room = touches(car.pos, yaw, half, o, SWEEP.room) ? 0 : SWEEP.room;
-+      const room = stuck > HELD.after || touches(car.pos, yaw, half, o, SWEEP.room) ? 0 : SWEEP.room;
-       for (let a = SWEEP.step; a < angle + SWEEP.step; a += SWEEP.step) if (touches(car.pos, yaw - side * Math.min(a, angle), half, o, room)) return false;
-       return true;
-     });
+@@ -229,3 +234,10 @@ export const sweepClear = (car: CarState, path: LanePath, along: number, input:
    const side = Math.sign(input.steer);
    return clears(side, side > 0 ? left : 2 * Math.PI - left) ? input : { ...input, steer: 0 };
  };
 +
 +/**
-+ * Has a unit on a call stood `stuck` s at the point it turns back at with no way on, its call at `at` within its crew's sight (G-2290)? Past her, or past
-+ * somebody by it, it had turned back into one of the traffic come up behind it: that one waited for it, it for that one, for good.
++ * Has a unit on a call stood `stuck` s where it turns back, with no way on and its call `at` near (G-2290)? Come round by somebody standing there it had one
++ * of the traffic before it, come up behind it as it turned: that one waited for it, it for that one, for as long as she stood there.
 + */
 +export const heldAtTurn = (car: CarState, path: LanePath, along: number, stuck: number, at: { x: number; z: number }): boolean =>
-+  stuck > HELD.after && Math.abs(car.w.y) < HELD.turn && foldNear(path, along, STEP) !== null && Math.hypot(at.x - car.pos.x, at.z - car.pos.z) <= PATROL_SIGHT;
++  stuck > HELD.after && Math.abs(car.ang.y) < HELD.turning && foldNear(path, along, STEP) !== null && Math.hypot(at.x - car.pos.x, at.z - car.pos.z) <= HELD.near;
