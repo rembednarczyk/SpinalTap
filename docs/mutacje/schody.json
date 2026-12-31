@@ -1,8 +1,14 @@
 {
-  "opis": "G-850, G-847: stopnie w granicie placu, boki biegów do gruntu",
+  "opis": "G-850, G-847, G-849, G-2276: stopnie w granicie placu, boki biegów do gruntu, poziome podesty schodów zamkowych, podesty tam, gdzie bieg odrywa się od gruntu",
   "testy": [
     "packages/engine/test/steps-norm.test.ts",
     "packages/engine/test/terrain-edges.test.ts",
+    "packages/engine/test/terrain-fine.test.ts",
+    "packages/core/test/terrain-fine.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/sim/test/fine-ground.test.ts",
+    "packages/sim/test/chunk-terrain.test.ts",
+    "tools/glitch-scan/test/steps-over-ground.test.ts",
     "tools/glitch-scan/test/paving-albedo.test.ts",
     "tools/glitch-scan/test/steps-deck-flight.test.ts"
   ],
@@ -62,6 +68,581 @@
       "tekst": "const out = { x: o.x - i.x, y: 0, z: o.z - i.z };",
       "zamiana": "const out = { x: i.x - o.x, y: 0, z: i.z - o.z };",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "schody zamkowe niepodłączone",
+      "plik": "packages/sim/src/content/lublin/terrain.ts",
+      "tekst": "(id) => fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS),",
+      "zamiana": "(id) => fineUnder(TERRAIN.terrainOf(id), CASTLE_RAMPS.slice(0, 0)),",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wąski grunt schodów",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "const WIDTH = 12.8",
+      "zamiana": "const WIDTH = 6.4",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "szeroki grunt schodów",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "const WIDTH = 12.8",
+      "zamiana": "const WIDTH = 25.6",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "podest dolny wyżej",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "lower: -16.8",
+      "zamiana": "lower: -16.2",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "podest górny niżej",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "upper: -11.5",
+      "zamiana": "upper: -12.05",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "szczyt jak dawniej, 0,3 m wyżej",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "top: -9.32",
+      "zamiana": "top: -9.05",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "szczyt niżej",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "top: -9.32",
+      "zamiana": "top: -9.6",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "szczyt poziomy za krótko",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "const TOP_LEVEL = 3",
+      "zamiana": "const TOP_LEVEL = 1.5",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "szczyt poziomy za daleko",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "const TOP_LEVEL = 3",
+      "zamiana": "const TOP_LEVEL = 9",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "dojście do NMT za krótkie",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "past: 7.4",
+      "zamiana": "past: 3.7",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "dojście do NMT za długie",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "past: 7.4",
+      "zamiana": "past: 22.2",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "dojście kończy się nad NMT",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "y: -9.14",
+      "zamiana": "y: -8.94",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "dojście kończy się pod NMT",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "y: -9.14",
+      "zamiana": "y: -9.32",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "szczyt bez dojścia do NMT",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "  topGrade(FLIGHTS[FLIGHTS.length - 1]!),\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "niskie stopnie bez przedłużenia",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "level: [-0.5, -0.3]",
+      "zamiana": "level: [0, 0]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "niskie stopnie z rampą na placu",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "level: [-0.5, -0.3]",
+      "zamiana": "level: [-0.35, -0.9]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bieg 4 z rampą na podeście",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "level: [0.2, 0.1]",
+      "zamiana": "level: [0.2, -0.7]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bieg 4 zaczyna się na podeście",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "level: [0.2, 0.1]",
+      "zamiana": "level: [-0.6, 0.1]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "komórki schodów dwa razy grubsze",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "CASTLE_CELL = 0.625",
+      "zamiana": "CASTLE_CELL = 1.25",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "komórki schodów dwa razy drobniejsze",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "CASTLE_CELL = 0.625",
+      "zamiana": "CASTLE_CELL = 0.3125",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: linia załamania szukana w innej komórce",
+      "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+      "tekst": "(cutAt(h, x, z) ? surface(x, z) : drapeY(surface",
+      "zamiana": "(cutAt(h, 0, z) ? surface(x, z) : drapeY(surface",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts"
+      ]
+    },
+    {
+      "nazwa": "drobne komórki liczone przy każdym odczycie",
+      "plik": "packages/engine/src/renderer/mapcity/terrain-index.ts",
+      "tekst": "if (this.finer === undefined) this.finer",
+      "zamiana": "if (true) this.finer",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bieg 2 bez wyrównania końców",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "level: [0.3, 0.3]",
+      "zamiana": "level: [-0.9, -0.9]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts",
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "OVER ×0,5",
+      "plik": "packages/engine/src/renderer/mapcity/steps-flight.ts",
+      "tekst": "const OVER = STEP_NORM.overGround - SURFACE_LIFT.steps;",
+      "zamiana": "const OVER = (STEP_NORM.overGround - SURFACE_LIFT.steps) * 0.5;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "OVER ×3",
+      "plik": "packages/engine/src/renderer/mapcity/steps-flight.ts",
+      "tekst": "const OVER = STEP_NORM.overGround - SURFACE_LIFT.steps;",
+      "zamiana": "const OVER = (STEP_NORM.overGround - SURFACE_LIFT.steps) * 3;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "OVER bez grubości stopnicy",
+      "plik": "packages/engine/src/renderer/mapcity/steps-flight.ts",
+      "tekst": "const OVER = STEP_NORM.overGround - SURFACE_LIFT.steps;",
+      "zamiana": "const OVER = STEP_NORM.overGround + SURFACE_LIFT.steps;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/steps-norm.test.ts"
+      ]
+    },
+    {
+      "nazwa": "overGround ×0,5",
+      "plik": "packages/core/src/world/step-norm.ts",
+      "tekst": "overGround: 0.45,",
+      "zamiana": "overGround: 0.225,",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/steps-norm.test.ts",
+        "tools/glitch-scan/test/steps-over-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "overGround ×3",
+      "plik": "packages/core/src/world/step-norm.ts",
+      "tekst": "overGround: 0.45,",
+      "zamiana": "overGround: 1.35,",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/steps-norm.test.ts",
+        "tools/glitch-scan/test/steps-over-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "INTO zero",
+      "plik": "packages/sim/src/world/ground-ray.ts",
+      "tekst": "const INTO = 1e-6;",
+      "zamiana": "const INTO = 0;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/fine-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "INTO metr",
+      "plik": "packages/sim/src/world/ground-ray.ts",
+      "tekst": "const INTO = 1e-6;",
+      "zamiana": "const INTO = 1;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/fine-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "komórka drobna bez swoich linii w promieniu",
+      "plik": "packages/sim/src/world/ground-ray.ts",
+      "tekst": "? g.fine.parts : 1;",
+      "zamiana": "? 1 : 1;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/fine-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ground-max: poziomy bez drobnych wysokości",
+      "plik": "packages/sim/src/world/ground-max.ts",
+      "tekst": "    for (const [k, own] of grid.fine?.cells ?? []) base[k] = Math.max(...own);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/fine-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ground-max: wycinek drobnej komórki jak zwykłej",
+      "plik": "packages/sim/src/world/ground-max.ts",
+      "tekst": " || this.grid.fine?.cells.has(r * w + c)",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/fine-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "gentle-ground: blok z drobną komórką łagodny",
+      "plik": "packages/sim/src/world/gentle-ground.ts",
+      "tekst": "    if (g.fine) for (const k of g.fine.cells.keys()) if (within(k % (g.cols - 1), c0, c1) && within(Math.floor(k / (g.cols - 1)), r0, r1)) return false;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/fine-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "plan: najwyższy grunt bez drobnych",
+      "plik": "packages/sim/src/world/ground-plan.ts",
+      "tekst": "...(g.fine?.cells.values() ?? [])",
+      "zamiana": "...[]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/fine-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "plan: krok promienia bez drobnych",
+      "plik": "packages/sim/src/world/ground-plan.ts",
+      "tekst": "g.cell / (g.fine?.parts ?? 1) / 2",
+      "zamiana": "g.cell / 2",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/fine-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "drobne komórki także nieruszone",
+      "plik": "packages/sim/src/content/lublin/shape.ts",
+      "tekst": "      if (moved) cells.set(",
+      "zamiana": "      cells.set(",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/fine-ground.test.ts"
+      ]
+    },
+    {
+      "nazwa": "teren rysowany bez drobnych komórek",
+      "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+      "tekst": "if (grid.fine?.cells.has(Math.floor(j / sub) * (grid.cols - 1) + Math.floor(i / sub))) {",
+      "zamiana": "if (false) {",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts"
+      ]
+    },
+    {
+      "nazwa": "podest bez zakładki pod biegiem",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "const UNDER = 0.8;",
+      "zamiana": "const UNDER = 0;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zakładka o połowę krótsza: grunt ten sam",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "const UNDER = 0.8;",
+      "zamiana": "const UNDER = 0.4;",
+      "oczekiwanie": "przechodzi",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zakładka trzy razy dłuższa: grunt ten sam",
+      "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+      "tekst": "const UNDER = 0.8;",
+      "zamiana": "const UNDER = 2.4;",
+      "oczekiwanie": "przechodzi",
+      "testy": [
+        "packages/sim/test/castle-stairs.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: cięta na całej komórce",
+      "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+      "tekst": "if (parts) eachPart(cell, x0, z0, grid / parts, parts, halve);",
+      "zamiana": "if (parts && grid < 0) eachPart(cell, x0, z0, grid / parts, parts, halve);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: kładziona w siatce 2,5 m",
+      "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+      "tekst": "drapeY(side === DRAPE_GRID ? corners(surface) : surface, p.x, p.z, side)",
+      "zamiana": "drapeY(corners(surface), p.x, p.z)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: rogi części z pamięci siatki 2,5 m",
+      "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+      "tekst": "side === DRAPE_GRID ? corners(surface) : surface",
+      "zamiana": "corners(surface)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: odczyt wysokości w siatce 2,5 m",
+      "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+      "tekst": "drapeY(surface, x, z, sideAt(h, x, z))",
+      "zamiana": "drapeY(surface, x, z)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: przekątna części od rogu komórki",
+      "plik": "packages/engine/src/renderer/mapcity/ground-plan.ts",
+      "tekst": "put(clipConvex(part, (p) => p.x - px - (p.z - pz)));",
+      "zamiana": "put(clipConvex(part, (p) => p.x - x0 - (p.z - z0 + 0.5)));",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: plan bez drobnych komórek",
+      "plik": "packages/engine/src/renderer/mapcity/map-entries.ts",
+      "tekst": ", breaks: terrain.breaks, fine: terrain.fine },\n    );",
+      "zamiana": ", breaks: terrain.breaks },\n    );",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: linia na jezdni bez drobnych komórek",
+      "plik": "packages/engine/src/renderer/mapcity/map-entries.ts",
+      "tekst": "{ surfaceAt: () => surface, breaks: terrain.breaks, fine: terrain.fine }",
+      "zamiana": "{ surfaceAt: () => surface, breaks: terrain.breaks }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: teren bez drobnych komórek",
+      "plik": "packages/engine/src/renderer/mapcity/map-entries.ts",
+      "tekst": ", fine: this.terrains.fine() }",
+      "zamiana": " }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: plamy dronów bez drobnych komórek",
+      "plik": "packages/engine/src/renderer/drones/patrol-paving.ts",
+      "tekst": "finerGround(items, (x, z) => {",
+      "zamiana": "finerGround([], (x, z) => {",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: drobne komórki tylko od 3 części",
+      "plik": "packages/engine/src/renderer/mapcity/terrain-fine.ts",
+      "tekst": "if (parts < 2) continue;",
+      "zamiana": "if (parts < 3) continue;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: drobne komórki od 1 części",
+      "plik": "packages/engine/src/renderer/mapcity/terrain-fine.ts",
+      "tekst": "if (parts < 2) continue;",
+      "zamiana": "if (parts < 1) continue;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nawierzchnia: część siatki 5 m jak 2,5 m",
+      "plik": "packages/engine/src/renderer/mapcity/terrain-fine.ts",
+      "tekst": "const across = Math.round(g.cell / cell);",
+      "zamiana": "const across = 1;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/terrain-fine.test.ts",
+        "tools/glitch-scan/test/pool-paving.test.ts"
+      ]
+    },
+    {
+      "nazwa": "podesty: bieg z podestami także, gdy stoi wyżej (G-2276)",
+      "plik": "packages/engine/src/renderer/mapcity/steps-flight.ts",
+      "tekst": "if (one && (!split || one.off <= split.off)) return one;",
+      "zamiana": "if (one && !split) return one;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/steps-norm.test.ts"
+      ]
     }
   ]
 }
