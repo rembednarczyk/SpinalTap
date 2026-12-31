@@ -1,12 +1,15 @@
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { BARRIER_THICKNESS, type StreetPropKind, barrierVariant } from "@seki/core";
 import { describe, expect, it } from "vitest";
+import { Scene } from "../src/babylon";
+import { ToonMaterials } from "../src/npr/toon-material";
 import type { MeshSink } from "../src/renderer/mesh-sink";
 import { MeshSink as Sink } from "../src/renderer/mesh-sink";
 import { bakeBarrier } from "../src/renderer/mapcity/barrier-models";
 import { TileLayout } from "../src/renderer/mapcity/detail-tiles";
 import { bakeLitter, dropsLeaves } from "../src/renderer/mapcity/plants-grown";
 import { toWorld } from "../src/renderer/mapcity/prop-batch";
-import { nearSink } from "../src/renderer/mapcity/prop-block";
+import { bakeNear, nearSink, newBlock } from "../src/renderer/mapcity/prop-block";
 import { nearModel } from "../src/renderer/mapcity/prop-models";
 import { PropPoles } from "../src/renderer/mapcity/prop-poles";
 import { GROWN_SHRUBS } from "../src/renderer/mapcity/prop-shapes";
@@ -18,7 +21,42 @@ const piece = (prop: StreetPropKind, variant: number, full: boolean, x = 0, z = 
 const span = (s: MeshSink, k: 0 | 1 | 2): readonly [number, number] => s.positions.filter((_, i) => i % 3 === k).reduce<[number, number]>((r, v) => [Math.min(r[0], v), Math.max(r[1], v)], [Infinity, -Infinity]);
 const triangles = (s: MeshSink): number => s.indices.length / 3;
 
+/** What one sees of a model looking along x from its +x side, at each of `points` (z, y): the colour of the nearest triangle, or "" where it is open. */
+const fromSide = (s: MeshSink, points: readonly (readonly [number, number])[]): string[] => {
+  const at = (i: number, k: number): number => s.positions[s.indices[i]! * 3 + k]!;
+  return points.map(([pz, py]) => {
+    let [near, seen] = [-Infinity, ""];
+    for (let t = 0; t < s.indices.length; t += 3) {
+      const d = (a: number, b: number): number => (at(b, 2) - at(a, 2)) * (py - at(a, 1)) - (at(b, 1) - at(a, 1)) * (pz - at(a, 2));
+      const [u, v, w] = [d(t + 1, t + 2), d(t + 2, t), d(t, t + 1)];
+      if (Math.sign(u) !== Math.sign(v) || Math.sign(v) !== Math.sign(w)) continue;
+      const x = (at(t, 0) * u + at(t + 1, 0) * v + at(t + 2, 0) * w) / (u + v + w);
+      if (x > near) [near, seen] = [x, s.colors.slice(s.indices[t]! * 4, s.indices[t]! * 4 + 3).map((c) => c.toFixed(4)).join()];
+    }
+    return seen;
+  });
+};
+const grid = (z: readonly [number, number], y: readonly [number, number], n: number): [number, number][] =>
+  Array.from({ length: n * n }, (_, i) => [z[0] + ((z[1] - z[0]) * ((i % n) + 0.5)) / n, y[0] + ((y[1] - y[0]) * (Math.floor(i / n) + 0.5)) / n]);
+/** The mean brightness of the colours seen. */
+const bright = (seen: readonly string[]): number => {
+  const all = seen.filter(Boolean).map((c) => c.split(",").reduce((n, v) => n + Number(v), 0) / 3);
+  return all.reduce((a, b) => a + b, 0) / all.length;
+};
+
 describe("the generator's shrubs", () => {
+  it.each([1, 2, 3])("shrub %i: in leaves down to the ground, none of them hanging far from the rest", (shape) => {
+    const s = nearModel("shrubs", shape, "high");
+    const mid = (span(s, 2)[0] + span(s, 2)[1]) / 2;
+    const seen = fromSide(s, grid([mid - 0.4, mid + 0.4], [0.12, 0.5], 14));
+    expect(seen).not.toContain("");
+    const count = new Map<string, number>();
+    for (const c of seen) count.set(c, (count.get(c) ?? 0) + 1);
+    // The core is all of one colour; with leaves on its top alone half of what one sees here is it.
+    expect(Math.max(...count.values()) / seen.length).toBeLessThan(0.35);
+    for (const k of [0, 2] as const) expect(Math.max(...span(s, k).map(Math.abs))).toBeLessThan(1.2);
+  });
+
   it.each([1, 2, 3])("shrub %i: about the size of the three blobs it stands for, leaves on stems from the ground", (shape) => {
     const [now, was] = [nearModel("shrubs", shape, "high"), nearModel("shrubs", 0, "high")];
     expect(span(now, 1)[1]).toBeGreaterThan(1);
@@ -202,12 +240,27 @@ describe("the greens in the tiles of a block", () => {
     for (const k of [0, 1, 2] as const) for (const e of [0, 1] as const) expect(Math.abs(span(far, k)[e] - span(near, k)[e]), `${k} ${e}`).toBeLessThan(0.2);
   });
 
-  it("a hedge too, a twentieth of its leaves, as thick and as high", () => {
+  it("a hedge too, a twelfth of its leaves, as thick and as high", () => {
     const [full, coarse] = sizes(piece("barrier", hedge, true, 5, 5));
     expect(full).toBeGreaterThan(1500);
     expect(coarse).toBeLessThan(full / 8);
     const [near, far] = new TileLayout([piece("barrier", hedge, true, 5, 5)], "high").placements.map(({ model }) => model()) as [MeshSink, MeshSink];
     for (const k of [0, 1, 2] as const) for (const e of [0, 1] as const) expect(Math.abs(span(far, k)[e] - span(near, k)[e]), `${k} ${e}`).toBeLessThan(0.2);
+  });
+
+  it.each([
+    ["shrub 1", { ...piece("shrubs", 0, true, 5, 5), shape: 1, scale: 1 }, [-0.35, 0.35], [0.15, 0.8]],
+    ["shrub 2", { ...piece("shrubs", 0, true, 5, 5), shape: 2, scale: 1 }, [-0.35, 0.35], [0.15, 0.8]],
+    ["shrub 3", { ...piece("shrubs", 0, true, 5, 5), shape: 3, scale: 1 }, [-0.35, 0.35], [0.15, 0.8]],
+    ["a hedge", piece("barrier", hedge, true, 5, 5), [-1.8, 1.8], [0.1, 0.9]],
+  ] as const)("%s from afar hides what is behind it and keeps its colour, some leaves on it", (_, p, z, y) => {
+    const [near, far] = new TileLayout([p], "high").placements.map(({ model }) => model()) as [MeshSink, MeshSink];
+    const at = p.prop === "shrubs" ? (span(near, 2)[0] + span(near, 2)[1]) / 2 : 0;
+    const [close, away] = [near, far].map((s) => fromSide(s, grid([z[0] + at, z[1] + at], y, 16))) as [string[], string[]];
+    expect(away).not.toContain("");
+    expect(bright(away) / bright(close)).toBeGreaterThan(0.75);
+    expect(bright(away) / bright(close)).toBeLessThan(1.25);
+    expect(new Set(away).size).toBeGreaterThan(5);
   });
 
   it("the leaves under a tree lie with it close by alone, none on the phones", () => {
@@ -216,6 +269,16 @@ describe("the greens in the tiles of a block", () => {
     expect(full).toBeGreaterThan(bare + 200);
     expect(coarse).toBe(bareCoarse);
     expect(sizes(tree, "low", ground)).toEqual(sizes(tree, "low"));
+  });
+
+  it("the block draws each of them once: in full it is what its pieces make, no more", () => {
+    const scene = new Scene(new NullEngine());
+    const block = { ...newBlock("0:0"), pieces: new Map([[1 as never, [{ ...tree, x: 20, z: 20 }, { ...piece("shrubs", 0, true, 24, 20), shape: 1 }, piece("barrier", hedge, true, 28, 20), piece("bench", 0, true, 30, 24)]]]) };
+    const deps = { quality: "high" as const, poles: new PropPoles("high"), drawnGround: () => 0 };
+    bakeNear({ ...deps, scene, materials: new ToonMaterials(scene) }, block);
+    block.lod!.show({ x: 24, z: 20 });
+    expect(block.near!.getTotalIndices()).toBe(nearSink(deps, block).indices.length);
+    scene.getEngine().dispose();
   });
 
   it("the plain shrubs, hedges and walls stay with the block", () => {

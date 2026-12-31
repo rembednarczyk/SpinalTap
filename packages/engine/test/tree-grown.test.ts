@@ -96,6 +96,22 @@ describe("the generator's trees", () => {
     expect(folded).toBeLessThanOrEqual(species === 1 && which === 0 ? 2 : 0);
   });
 
+  it.each(models)("species $species, tree $which: its wood is as thick as the table says at every node, a bole round", ({ species, which }) => {
+    TREE_SHAPES[species]![which]!.branches.forEach((b, k) => {
+      const sink = new Sink();
+      wood(sink, [b]);
+      const nodes = b.length / 4;
+      const sides = sink.vertexCount / nodes;
+      expect(sides, `gałąź ${k}`).toBe(b[3]! > 160 ? 8 : b[3]! > 70 ? 5 : 4);
+      let off = 0;
+      for (let v = 0; v < sink.vertexCount; v++) {
+        const n = 4 * Math.floor(v / sides);
+        off = Math.max(off, Math.abs(Math.hypot(...[0, 1, 2].map((a) => sink.positions[3 * v + a]! - b[n + a]! / 100)) - b[n + 3]! / 1000));
+      }
+      expect(off, `gałąź ${k}`).toBeLessThan(1e-6);
+    });
+  });
+
   it("are unlike each other, and the same every time", () => {
     const heads = models.map(({ shape }) => tree(shape).positions.slice(0, 600).join());
     expect(new Set(heads).size).toBe(models.length);

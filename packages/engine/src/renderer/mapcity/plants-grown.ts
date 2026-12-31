@@ -22,8 +22,10 @@ const SHRUB_CLUMP = 0.17;
 const SHRUB_LIFT = 0.55;
 /** The dark inside of a shrub, a dome from the ground: its share of the leaves' reach, where its middle is of its height, its shade. */
 const SHRUB_CORE = { reach: 0.84, foot: 0.4, shade: 0.6 };
+/** How far a stem goes, of the dome: into the leaves, not past them. */
+const STEM_REACH = 0.92;
 /** Leaves on the core from its top to the ground, and their half length (m): they lie on it like shingles. */
-const CORE_LEAVES = 190;
+const CORE_LEAVES = 215;
 const CORE_LEAF = 0.15;
 const SHRUB_GREENS = [
   ["#437a3d", "#508848", "#61924b"],
@@ -50,15 +52,22 @@ const greensOf = (which: number): Rgba[] => SHRUB_GREENS[which % SHRUB_GREENS.le
 /** A shrub: its stems from the ground, the dark between them and its leaves, over the whole of it down to the ground. */
 export const grownShrub = (which: number): MeshSink => {
   const sink = new Sink();
-  wood(sink, SHRUB_SHAPES[which % SHRUB_SHAPES.length]!.branches);
   const [{ c, h, places }, greens] = [domeOf(which), greensOf(which)];
+  // The stems no further than the leaves, which were brought to the dome.
+  wood(sink, SHRUB_SHAPES[which % SHRUB_SHAPES.length]!.branches.map((b) => b.map((v, i) => {
+    const o = i - (i % 4);
+    const out = Math.hypot((b[o]! / 100 - c.x) / h.x, (b[o + 1]! / 100 - c.y) / h.y, (b[o + 2]! / 100 - c.z) / h.z);
+    if (i % 4 === 3 || out <= STEM_REACH || b[o + 1]! < 100 * c.y * 0.5) return v;
+    const mid = 100 * [c.x, c.y, c.z][i % 4]!;
+    return mid + ((v - mid) * STEM_REACH) / out;
+  })));
   const core = v3(h.x * SHRUB_CORE.reach, h.y * SHRUB_CORE.reach, h.z * SHRUB_CORE.reach);
   blob(sink, c, core.x, core.y, core.z, shade(greens[0]!, SHRUB_CORE.shade));
   leaves(sink, places, greens, SHRUB_LEAVES, SHRUB_CLUMP, SHRUB_LIFT);
   // By the golden angle from the top to the ground, closer at the top, which one looks down on.
   const low = -Math.min(1, (c.y - 0.08) / core.y);
   for (let k = 0; k < CORE_LEAVES; k++) {
-    const [up, turn] = [1 - ((k + 0.5) / CORE_LEAVES) ** 1.35 * (1 - low), k * 2.39996];
+    const [up, turn] = [1 - ((k + 0.5) / CORE_LEAVES) ** 1.2 * (1 - low), k * 2.39996];
     const flatly = Math.sqrt(Math.max(0, 1 - up * up));
     const on = v3(flatly * Math.cos(turn), up, flatly * Math.sin(turn));
     const out = norm(v3(on.x / core.x, on.y / core.y + 0.4, on.z / core.z));
@@ -132,9 +141,9 @@ const endLeaves = (sink: MeshSink, b: BarrierLayout, half: number, ground: (z: n
     }
 };
 
-/** The hedge's core, a sheared box from under the ground, `inset` under the leaves. */
+/** The hedge's core, a sheared box from under the ground, `inset` under the leaves; from end to end of its stretch, or one saw through the joint with the next. */
 const core = (sink: MeshSink, b: BarrierLayout, inset: number, ground: (z: number) => number, colour = HEDGE_CORE, over = colour): void => {
-  const [half, hl, top] = [BARRIER_THICKNESS.hedge / 2 - inset, b.length / 2 - inset / 2, b.height - inset];
+  const [half, hl, top] = [BARRIER_THICKNESS.hedge / 2 - inset, b.length / 2, b.height - inset];
   const p = (x: number, y: number, z: number): Vec => v3(x, y + ground(z), z);
   sink.quad([p(-half, top, -hl), p(half, top, -hl), p(half, top, hl), p(-half, top, hl)], v3(0, 1, 0), over);
   for (const s of [-1, 1]) {
