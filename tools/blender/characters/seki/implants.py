@@ -287,6 +287,10 @@ def made(figure):
                     q.append(p + unit(np.array([sign * .75, 0, -.66])) * lift)
                 row.append(q)
             head.append(sheets.Sheet(np.array(row), strip, 'listwa', 2.0))
+            if path[0][1] > 1.43:  # the light of the optics lies on its upper link
+                (_, *upper, _), (_, *lower, _) = row[1:3]
+                ends = np.mean(upper, 0), np.mean(lower, 0)
+                figure.spot(f'Optics_{"R" if sign > 0 else "L"}', 'C_Head', np.mean(ends, 0) + unit(np.array([sign * .75, 0, -.66])) * .0008, ends[0] - ends[1], np.array([sign * .75, 0, -.66]))
         # The head's skin behind the ear: the old file left it open under the hair.
         rows = [[[sign * x, y, z] for x, z in zip(np.linspace(a, b, 5) - .004, np.linspace(-.022, .040, 5))] for y, a, b in ((1.480, .080, .080), (1.460, .077, .077), (1.440, .070, .073), (1.420, .063, .066), (1.402, .055, .046), (1.390, .046, .030))]
         head.append(sheets.Sheet(np.array(rows), lambda a, b, s, t: np.broadcast_to(np.array(SKIN) * HAIR_SHADE * .80, (*a.shape, 3)).copy(), 'skron', .3))

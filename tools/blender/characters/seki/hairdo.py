@@ -331,7 +331,10 @@ def turned(shell):
     n[:, 1] = np.where(side > 90, n[:, 1].clip(-.45), n[:, 1])
     ahead = np.interp(side, [EDGE_LIT, 56, 70], [.60, .36, 0]) * np.interp(shell.level, [1.470, 1.540], [1, 0]) * (side > EDGE_LIT - .5)
     n[:, 2] -= ahead
-    return unit(n)
+    # From behind the lock before the ear is seen aslant and whole: a little turned to there it has a thin light on its edge and not all over.
+    much = smooth(side, 44, 52) * (1 - smooth(side, 92, 100)) * (1 - smooth(shell.level, 1.50, 1.56))
+    n = unit(n)
+    return unit(n + (unit(n * [1, .7, 1] + [0, 0, .26]) - n) * much[:, None])
 
 
 EDGE_LIT = 40.

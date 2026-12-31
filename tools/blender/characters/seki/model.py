@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
+from scipy.spatial.transform import Rotation
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE), os.path.join(HERE, '..', '..', 'garments')]
@@ -124,6 +125,17 @@ class Figure:
 
     def where(self, name):
         return self.at[self.joints[self.bone(name)]]
+
+    def spot(self, name, bone, at, along, out_):
+        """An empty node of its own under a bone: a place the game hangs something on, its up `along` and its depth `out_`."""
+        y = unit(np.asarray(along, float))
+        z = unit(out_ - y * np.dot(out_, y))
+        i, above = len(self.names), self.joints[self.bone(bone)]
+        self.tree['nodes'].append({'name': name, 'rotation': [float(v) for v in Rotation.from_matrix(np.stack([np.cross(y, z), y, z], 1)).as_quat()]})
+        self.tree['nodes'][above].setdefault('children', []).append(i)
+        self.names.append(name)
+        self.up[i] = above
+        self.at = np.concatenate([self.at, [at]])
 
     def save(self, path):
         tree = copy.deepcopy(self.tree)
