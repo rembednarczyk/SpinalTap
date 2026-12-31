@@ -1,5 +1,5 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import { TREE_SPECIES } from "@seki/core";
+import { TREE_SPECIES, treeSpecies } from "@seki/core";
 import { LUBLIN_STREET_PROPS } from "@seki/sim/lublin";
 import { describe, expect, it } from "vitest";
 import { Scene } from "../src/babylon";
@@ -52,7 +52,26 @@ describe("the trees before the clinic", () => {
     const changed = full.filter((p, i) => p.shape !== plain[i]!.shape);
     expect(changed.map((p) => [p.x, p.z]).sort()).toEqual(PLACES.map((p) => [...p]).sort());
     for (const p of changed) expect(treeStyleOf(p.shape)).toBe(LEAFY_STYLE);
+    full.forEach((p, i) => expect(p.shape % TREE_SPECIES).toBe(treeSpecies(items[i]!.variant)));
+    expect(new Set(full.map((p) => p.shape % TREE_SPECIES)).size).toBeGreaterThan(2);
     full.forEach((p, i) => expect([p.shape % TREE_SPECIES, p.scale, p.x, p.y, p.z, p.spread]).toEqual([plain[i]!.shape % TREE_SPECIES, plain[i]!.scale, plain[i]!.x, plain[i]!.y, plain[i]!.z, plain[i]!.spread]));
+  });
+
+  it("change nothing else that stands in their place", () => {
+    for (const prop of ["bench", "monument", "waste-bin"] as const) for (const [x, z] of PLACES) expect(toWorld([{ prop, x, y: 0, z, yaw: 0, variant: 1 }], here, true)[0]!.shape, prop).toBe(1);
+  });
+
+  it("are the only pieces with that many shapes that are trees", () => {
+    for (const kind of ["clutter", "room-detail"] as const) for (const quality of ["high", "low"] as const) expect(nearModel(kind, LEAFY_STYLE * TREE_SPECIES, quality).vertexCount, kind).toBeLessThan(nearModel("tree", LEAFY_STYLE * TREE_SPECIES, quality).vertexCount / 10);
+  });
+
+  it("are leaves in their species' greens, the darker the deeper in the crown", () => {
+    for (const quality of ["high", "low"] as const) for (let s = 0; s < TREE_SPECIES; s++) {
+      const sink = nearModel("tree", s + LEAFY_STYLE * TREE_SPECIES, quality);
+      const greens = Array.from({ length: sink.vertexCount }, (_, i) => i).filter((i) => sink.colors[4 * i + 3]! > 0.77 && sink.colors[4 * i + 3]! < 0.85).map((i) => sink.colors[4 * i + 1]!);
+      expect(Math.min(...greens), `${s} ${quality}`).toBeGreaterThan(0.2);
+      expect(Math.max(...greens) / Math.min(...greens), `${s} ${quality}`).toBeGreaterThan(1.4);
+    }
   });
 
   it("are so on the street only with the dusk and the neons of the full look", () => {
@@ -80,6 +99,9 @@ describe("the trees before the clinic", () => {
       expect(cardLength(high) / FULL_LEAVES.leaf / 1.6, `${s}`).toBeGreaterThan(1.1);
       expect(cardLength(high) / FULL_LEAVES.leaf / 1.6, `${s}`).toBeLessThan(1.6);
       expect(cardLength(low) / cardLength(high), `${s}`).toBeCloseTo(1.5 / 1.35, 1);
+      // Half a metre from tip to tip.
+      expect(cardLength(high), `${s}`).toBeGreaterThan(0.42);
+      expect(cardLength(high), `${s}`).toBeLessThan(0.56);
       // Built once.
       expect(nearModel("tree", shape, "low")).toBe(low);
       expect(nearModel("tree", shape, "high")).toBe(high);

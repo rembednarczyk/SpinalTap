@@ -65,7 +65,8 @@ describe("a room in the deep pink", () => {
 });
 
 describe("the clinic's sheet on the glass", () => {
-  const mid = 0.9 + SHEET.off;
+  // 22 cm off the opening's middle, to the bar.
+  const mid = 0.9 + 0.22;
 
   it("is a plum square of 48 cm by the bar, a white cross on it, its middle 1.62 m up", () => {
     for (const [x, y, on] of [[mid - 0.23, 1.42, true], [mid - 0.25, 1.42, false], [mid + 0.23, 1.42, true], [mid + 0.25, 1.42, false], [mid - 0.15, 1.39, true], [mid - 0.15, 1.37, false], [mid - 0.15, 1.85, true], [mid - 0.15, 1.87, false]] as const) expect(plum(x, y), `${x} ${y}`).toBe(on);
@@ -78,9 +79,9 @@ describe("the clinic's sheet on the glass", () => {
     expect([plum(mid - 0.243, 1.42, { sx: 1 }), plum(mid - 0.257, 1.42, { sx: 1 }), plum(mid + 0.224, 1.42, { sx: 1 }), plum(mid + 0.236, 1.42, { sx: 1 })]).toEqual([true, false, true, false]);
     expect(Array.from({ length: 10 }, (_, id) => plum(mid + 0.15, 1.42, { id }))).toEqual([true, true, false, false, false, true, true, false, false, false]);
     // By the opening's own metre along the front too, twice over.
-    const at = (x0: number, id: number): boolean => plum(x0 + 0.7 + SHEET.off + 0.15, 1.42, { x0, x1: x0 + 1.4, id });
+    const at = (x0: number, id: number): boolean => plum(x0 + 0.7 + 0.22 + 0.15, 1.42, { x0, x1: x0 + 1.4, id });
     expect([0.2, 1.2, 2.2, 3.2].map((x0) => at(x0, 0))).toEqual([true, false, false, true]);
-    for (const [wide, on] of [[0.94, false], [0.97, true]] as const) expect(plum(0.2 + wide / 2 + SHEET.off + 0.15, 1.42, { x1: 0.2 + wide }), `${wide}`).toBe(on);
+    for (const [wide, on] of [[0.94, false], [0.97, true]] as const) expect(plum(0.2 + wide / 2 + 0.22 + 0.15, 1.42, { x1: 0.2 + wide }), `${wide}`).toBe(on);
     expect(plum(mid + 0.15, 1.42, { foot: -9 })).toBe(false);
     for (const kind of [1, 2, 3, 4, 5]) expect(near(seen(kind, mid + 0.15, 1.42, PINK), PLUM), `${kind}`).toBe(false);
   });

@@ -7,7 +7,8 @@
   "packages/engine/test/pink-room.test.ts",
   "packages/engine/test/shop-fronts.test.ts",
   "packages/engine/test/clinic-portal-look.test.ts",
-  "packages/engine/test/clinic-pieces.test.ts"
+  "packages/engine/test/clinic-pieces.test.ts",
+  "packages/engine/test/clinic-door-wiring.test.ts"
  ],
  "mutacje": [
   {

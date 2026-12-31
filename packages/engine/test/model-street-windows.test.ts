@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { DUSK, DUSK_GLSL, DUSK_WALL_GLSL } from "../src/npr/dusk-look";
-import { LIT_HOMES, homeMore, homeRoll } from "../src/npr/lit-homes";
+import { LIT_HOMES, LIT_HOMES_GLSL, homeMore, homeRoll } from "../src/npr/lit-homes";
 import { NEON } from "../src/npr/neon-look";
 import { SHOP_ROLL, shopLight, warmFront } from "../src/npr/shop-fronts";
 import { FACADE_GLSL } from "../src/npr/toon-city";
 import { LAMPED, ROOMS, ROOMS_GLSL, ROOM_LOOK } from "../src/npr/toon-rooms";
+import { PANE_MARK, PANE_STEP } from "../src/npr/toon-panes";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { WORN } from "../src/npr/wall-wear";
 import { WORN_MARK } from "../src/npr/worn-mark";
@@ -92,6 +93,10 @@ describe("more lit homes on the fourteen houses", () => {
     `);
   });
 
+  it("are told to the card in numbers with a point, the only ones it takes beside a float", () => {
+    expect(LIT_HOMES_GLSL.replace(/^#.*$/gm, "").match(/(?<![\w.])\d+(?![\w.])/g)).toBeNull();
+  });
+
   it("come on through the evening, the single ones at its half, and none is lit by day or on the ground floor", () => {
     const { f, w, bin, panes } = homes.find((h) => h.id === "w66330644")!;
     const last = panes.filter((p) => homeRoll(bin, p.c, p.row) < LIT_HOMES.lit).map((p) => ({ ...p, from: (homeRoll(bin, p.c, p.row) + 0.5) / LIT_HOMES.lit }));
@@ -150,6 +155,7 @@ describe("a window where nobody is home", () => {
     expect(luma(cold)).toBeGreaterThan(0.36);
     expect(luma(cold)).toBeLessThan(0.48);
     expect(luma(warm) / luma(cold)).toBeCloseTo(ROOM_LOOK.steel.lit, 1);
+    expect(luma(warm) / luma(cold)).toBeGreaterThan(0.28);
     expect(luma(warm) / luma(cold)).toBeLessThan(0.45);
   });
 
@@ -197,6 +203,17 @@ describe("a window where nobody is home", () => {
     const reveal = Math.max(luma(p(1, 0.02)), luma(room(bare, [3 * DARK + 0.903, pane.y0 + 0.8], HOME, 1, FAR_OFF, 0.02)));
     expect(reveal).toBeGreaterThan(0.05);
     expect(luma(p(0, 0.02))).toBeLessThan(luma(p(1, 0.02)) + 0.5);
+    // The jamb in shadow, seen from the side, on a wall that gives it next to no light.
+    const jamb = (x: number, night: number): number => {
+      const q = [3 * DARK + x, pane.y0 + 0.8];
+      const g = flat(bare, q as [number, number], HOME, night);
+      return luma(bare.call("facadeRoom", [g.value, [0.02, 0.02, 0.02], q, [...HOME], N, [0.7, 0, -Math.sqrt(0.51)], [1, 0, 0], 1.2, night, g.out["glow"]!], globals(night, FAR_OFF)).value as number[]);
+    };
+    for (const x of [0.96, 1.02, 1.08]) {
+      expect(jamb(x, 1), `${x}`).toBeGreaterThan(0.08);
+      expect(jamb(x, 1), `${x}`).toBeLessThan(0.12);
+      expect(jamb(x, 0), `${x}`).toBeLessThan(0.01);
+    }
   });
 });
 
@@ -317,16 +334,23 @@ describe("the bar's light on the ground floor of the Stary Buks", () => {
     const room2 = (color: readonly number[], light: readonly number[]): number[] => bare.call("lampLit", [[...color], [...light]]).value as number[];
     for (const v of [[1, 1, 1], [1, 0.9, 0.6], [0.7, 0.6, 0.5], [0.2, 0.1, 0.05]]) expect(luma(room2(v, LAMPED.color))).toBeLessThan(0.565);
     expect(luma(room2([0.9, 0.7, 0.4], LAMPED.color))).toBeGreaterThan(0.5);
+    // What is under it keeps its own colour.
+    for (const v of [[0.2, 0.6, 0.9], [0.8, 0.45, 0.3], [0.2, 0.1, 0.05]]) room2(v, LAMPED.color).forEach((c, i) => expect(c).toBeCloseTo(v[i]!, 6));
     expect(room2([1, 1, 1], [1, 0.8, 0.52])).toEqual([1, 1, 1]);
   });
 
   it("is given to its two whole windows as panes with the fronts of 2077, and to no other house", () => {
     for (const { d: design, f: frame } of fronts) for (const lite of [false, true]) {
-      const built = planFacade2077(new MeshSink(), frame, lite, over)!;
+      const sink = new MeshSink();
+      const built = planFacade2077(sink, frame, lite, over)!;
       const panes = [...built.values()].flat().filter((q) => q.part === "pane");
       if (design.id === "w66330638") {
         expect(panes.length, `${lite}`).toBe(2);
-        for (const q of panes) expect([q.y0 > 0.3, q.y1 < 3.4, q.to > 0, q.to < 0.03]).toEqual([true, true, true, true]);
+        // Each tells the room its own size.
+        const told = Array.from({ length: sink.vertexCount }, (_, v) => v).filter((v) => sink.uvs2[2 * v + 1]! >= PANE_MARK).map((v) => sink.uvs2[2 * v]!);
+        expect([...new Set(told)].map((m) => [Math.floor(m / 512), m % 512])).toEqual([...new Set(panes.map((q) => `${Math.round((q.u1 - q.u0) / 2 / PANE_STEP.size)} ${Math.round((q.y1 - q.y0) / PANE_STEP.size)}`))].map((q) => q.split(" ").map(Number)));
+        // Off the wall by what the depth buffer tells apart from across the street.
+        for (const q of panes) expect([q.y0 > 0.3, q.y1 < 3.4, q.to > 0.015, q.to < 0.03]).toEqual([true, true, true, true]);
       } else expect(panes.length, design.id).toBeLessThan(2);
     }
   });

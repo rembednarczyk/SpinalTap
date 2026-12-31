@@ -8,9 +8,11 @@ import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { WORN } from "../src/npr/wall-wear";
 import { planNearFrames } from "../src/renderer/mapcity/cell-plan";
 import { wallMeta } from "../src/renderer/mapcity/facade-frame";
-import { plainDoorGlass } from "../src/renderer/mapcity/facade2077/door-glass";
-import { type Block } from "../src/renderer/mapcity/facade2077/front";
+import { doorGlass, plainDoorGlass } from "../src/renderer/mapcity/facade2077/door-glass";
+import { type Block, Front } from "../src/renderer/mapcity/facade2077/front";
+import { isFront } from "../src/renderer/mapcity/facade2077/assigned";
 import { planFacade2077 } from "../src/renderer/mapcity/facade2077/plan-near";
+import { Taken } from "../src/renderer/mapcity/facade2077/taken";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { clinicCell } from "./facade2077-fixture";
 import { functionText, glslProgram } from "./glsl-functions";
@@ -184,6 +186,20 @@ describe("the panes on the doors of the fourteen houses", () => {
       expect(all.map((b) => b.panes.length)).toEqual(lite ? [1, 1, 1, 2] : [2, 2, 2, 4]);
       expect(all.map((b) => kindsOf(b.sink))).toEqual(lite ? [[SHOP_PANES.phoneLow], [SHOP_PANES.phoneBarred], [SHOP_PANES.phoneLow], [SHOP_PANES.phone, SHOP_PANES.phone]] : [[1, 1], [2, 2], [1, 1], [1, 1, 1, 1]]);
     }
+  });
+
+  it("are of the lower leaf, of the plain one or with the bars by how high the fanlight is, and on no door under 2 m wide", () => {
+    const { d, f } = clinicCell().fronts.find((c) => c.d.id === "w67499278")!;
+    const w = f.walls.find((q) => isFront(f, q))!;
+    // The fanlight begins 6 cm over a leaf of 2.3 m and ends 14 under the door's top.
+    const kind = (fanlight: number, lite: boolean, width = 2.5): number[] => {
+      const sink = new MeshSink();
+      doorGlass(new Front(sink, f, w, Taken.of(f, d, { threads: [], bridges: [] })(w, 0)), [{ u: 6.7, width, height: 2.5 + fanlight, foot: 0 }], lite);
+      return [...new Set(kindsOf(sink))];
+    };
+    expect([0.1, 0.29, 0.31, 0.6, 1.04, 1.06, 1.5].map((h) => kind(h, true))).toEqual([[SHOP_PANES.phoneLow], [SHOP_PANES.phoneLow], [SHOP_PANES.phone], [SHOP_PANES.phone], [SHOP_PANES.phone], [SHOP_PANES.phoneBarred], [SHOP_PANES.phoneBarred]]);
+    expect([0.1, 0.6, 1.04, 1.06].map((h) => kind(h, false))).toEqual([[SHOP_PANES.pane], [SHOP_PANES.pane], [SHOP_PANES.pane], [SHOP_PANES.barred]]);
+    for (const lite of [false, true]) expect([1.2, 1.98, 2.02].map((wide) => kind(0.6, lite, wide).length), `${lite}`).toEqual([0, 0, 1]);
   });
 
   it("cover a phone's door from its sill to the lintel between the jambs, before the wall by 12.6 cm; a low lintel leaves 30 cm of glass over the leaf", () => {
