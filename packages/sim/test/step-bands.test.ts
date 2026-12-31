@@ -1,9 +1,10 @@
 import { type TerrainGrid, terrainHeightAt } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { BAND_CELL, LEVEL, PAST, type StepBand, bandHeight, bandReach, crossFall, levelBands, stationsOf } from "../src/content/lublin/step-bands";
+import { BAND_CELL, FILL, LEVEL, PAST, type StepBand, bandHeight, bandReach, crossFall, levelBands, stationsOf } from "../src/content/lublin/step-bands";
 import { MAP_CHUNKS } from "../src/content/lublin/sites";
 import { stepBandsOf } from "../src/content/lublin/terrain-items";
 import { groundY } from "../src/content/lublin/terrain";
+import { MAX_WALK_SLOPE } from "../src/world/ground";
 
 /** A hillside climbing 0.2 along x and 0.4 across it along z, and a flight 6 m long and 3 m wide up x on it. */
 const slope = (x: number, z: number) => 0.2 * x + 0.4 * z;
@@ -33,6 +34,35 @@ describe("the ground level across a flight of steps (G-2278)", () => {
     expect(at(16.98, 21)).not.toBe(slope(16.98, 21));
     expect(at(17.02, 21)).toBe(slope(17.02, 21));
     for (let x = 15.5; x < 17.5; x += 0.1) for (const z of [19.5, 20, 20.5]) expect(Math.abs(at(x + 0.1, z) - at(x, z)), `${x.toFixed(1)} ${z}`).toBeLessThan(0.07);
+  });
+
+  describe("at an open end, a path going off round its corner", () => {
+    const y = (x: number, z: number, open?: readonly [boolean, boolean]) => bandHeight(x, z, slope(x, z), [{ ...band, ...(open ? { open } : {}) }]);
+
+    it("is raised no more than FILL over the slope at its lower side, and is level again a metre in", () => {
+      expect(FILL).toBe(0.05);
+      // 1.4 m down the slope from the axis: 0.56 m under it.
+      for (const [open, at, inward] of [[[false, true], 16, -1], [[true, false], 10, 1]] as const) {
+        expect(y(at, 18.6, open)).toBeCloseTo(slope(at, 18.6) + 0.05, 6);
+        expect(y(at - 0.1 * inward, 18.6, open)).toBeCloseTo(slope(at - 0.1 * inward, 18.6) + 0.05, 6);
+        expect(y(at + 0.5 * inward, 18.6, open)).toBeCloseTo(slope(at + 0.5 * inward, 18.6) + 0.3, 6);
+        expect(y(at + 0.84 * inward, 18.6, open)).toBeCloseTo(slope(at + 0.84 * inward, 18.6) + 0.47, 6);
+        expect(y(at + 1.04 * inward, 18.6, open)).toBeCloseTo(slope(at + 1.04 * inward, 20), 2);
+      }
+    });
+
+    it("is level as ever at its upper side, at the other end and where no path goes off", () => {
+      expect(y(16, 21.4, [false, true])).toBeCloseTo(slope(16, 20), 2);
+      expect(y(10, 18.6, [false, true])).toBeCloseTo(slope(10, 20), 2);
+      expect(y(16, 18.6, [true, false])).toBeCloseTo(slope(16, 20), 2);
+      for (const x of [10, 16]) expect(y(x, 18.6)).toBeCloseTo(slope(x, 20), 2);
+    });
+
+    it("lets a walker along the slope past its foot, where a level end stopped them", () => {
+      const steepest = (open?: readonly [boolean, boolean]) => Math.max(...Array.from({ length: 30 }, (_, i) => Math.abs(y(16.15, 17 + i * 0.1 + 0.5, open) - y(16.15, 17 + i * 0.1, open)) / 0.5));
+      expect(steepest([false, true])).toBeLessThan(MAX_WALK_SLOPE);
+      expect(steepest()).toBeGreaterThan(MAX_WALK_SLOPE);
+    });
   });
 
   it("is the lower of two flights' where they meet, so neither's treads are under it", () => {
@@ -115,12 +145,25 @@ describe("the ground under the map's flights (G-2278)", () => {
     const bands = MAP_CHUNKS.flatMap((c) => stepBandsOf(c.id));
     expect(bands.length).toBeGreaterThan(100);
     expect(bands.filter((s) => s.rings.length === 0 || s.rings.some((r) => r.length < 3))).toEqual([]);
+    expect(LEVEL).toBe(0.005);
     // The treads' 5 cm over the ground, less the 2 cm a level tread may lie into it.
-    expect(LEVEL).toBeCloseTo(0.05 - 0.02, 9);
+    const borne = 0.05 - 0.02;
     // The two worst on Podzamcze: a third of their steps lay under the ground, up to 0.67 m deep.
     for (const [x, z] of [[673.6, -197.7], [687, -184.3]] as const) {
       const s = bands.find((q) => Math.hypot((q.a.x + q.b.x) / 2 - x, (q.a.z + q.b.z) / 2 - z) < 1)!;
-      expect(crossFall({ ...s, rings: s.rings.map((r) => r.map((p) => ({ x: p.x * 0.8 + x * 0.2, z: p.z * 0.8 + z * 0.2 }))) }, groundY)).toBeLessThan(LEVEL);
+      expect(crossFall({ ...s, rings: s.rings.map((r) => r.map((p) => ({ x: p.x * 0.8 + x * 0.2, z: p.z * 0.8 + z * 0.2 }))) }, groundY)).toBeLessThan(borne);
     }
+  });
+
+  it("stops nobody on the path along the foot of the flight w1306444444, or on the one over the castle's upper landing", () => {
+    // 0.5 m of ground is what a walker's slope is read over.
+    const steepest = (x0: number, z0: number, x1: number, z1: number) => {
+      const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.1);
+      const at = (i: number) => groundY(x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n);
+      return Math.max(...Array.from({ length: n - 5 }, (_, i) => Math.abs(at(i + 5) - at(i)) / 0.5));
+    };
+    expect(steepest(-231.7, -20.6, -231.95, -16)).toBeLessThan(MAX_WALK_SLOPE);
+    expect(steepest(802.45, 252, 802.3, 246)).toBeLessThan(MAX_WALK_SLOPE);
+    expect(steepest(801.9, 237.3, 800.8, 232)).toBeLessThan(MAX_WALK_SLOPE);
   });
 });

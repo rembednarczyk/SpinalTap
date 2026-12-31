@@ -140,7 +140,7 @@ export const flightRampsNear = (box: Box): Ramp[] => MAP_REACH.near(box, ITEM_RE
 const pairs = (flat: readonly number[]) => Array.from({ length: flat.length >> 1 }, (_, i) => ({ x: flat[2 * i]!, z: flat[2 * i + 1]! }));
 /** The flights the ground of a chunk is level across (G-2278), baked with it: their runs' ground reads the chunks they cross. */
 export const stepBandsOf = (id: string): StepBand[] =>
-  (TERRAIN_BAKE.steps[id] ?? []).map(([[ax, az, bx, bz], ys, rings]) => ({ a: { x: ax, z: az }, b: { x: bx, z: bz }, ys, rings: rings.map(pairs) }));
+  (TERRAIN_BAKE.steps[id] ?? []).map(([[ax, az, bx, bz], ys, rings, open]) => ({ a: { x: ax, z: az }, b: { x: bx, z: bz }, ys, rings: rings.map(pairs), open }));
 /** The steep ways that meet a box, in the order of `STEEP_WAYS`. */
 export const waysNear = (box: Box): readonly SteepWay[] => MAP_REACH.near(box, LISTED_OVERHANG).flatMap((c) => steep.near(c, box, 0).flatMap((w) => wayOf(c, w)));
 

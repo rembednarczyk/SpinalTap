@@ -20,7 +20,7 @@ export interface RunGround {
 }
 
 /** The steepest a run is made by its landings (rise over run): under what a walker climbs (`MAX_WALK_SLOPE`), as the ground's triangles are steeper than its axis here and there. */
-export const STEEPEST = 0.6;
+export const STEEPEST = 0.55;
 /** The sharpest bend whose overlap is told (radians): past it two flights lie side by side and not end to end. */
 const SHARPEST = 2.2;
 

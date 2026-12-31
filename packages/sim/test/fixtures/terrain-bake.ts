@@ -49,6 +49,13 @@ const ROUNDED = 0.15;
 /** How much farther a run counts that its steps lie across (m): past one as near that they lie along, not past one they are off the end of. */
 const ACROSS = 1;
 
+/** The ground a path or a street goes off a flight's end on. */
+const WALKED: ReadonlySet<string> = new Set(["road", "sidewalk", "square", "cobble", "footway", "crossing"]);
+/** How far past a flight's end and off its side it is looked for (m). */
+const ROUND_CORNER = 0.4;
+const walkedAt = (x: number, z: number): boolean =>
+  MAP_CHUNKS.some(({ bounds: b, ground }) => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ && ground.some((g) => WALKED.has(g.surface) && pointInRingEvenOdd(x, z, Array.from({ length: g.outline.length >> 1 }, (_, i) => ({ x: g.outline[2 * i]!, z: g.outline[2 * i + 1]! })))));
+
 /**
  * The map's runs of steps whose ground is laid level across them (G-2278), each with the pieces of steps drawn on it
  * in every chunk: those whose ground falls across them by more than a tread bears (`LEVEL`), off the castle's stairs
@@ -91,11 +98,20 @@ export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x
     if (corners.includes(null) || own.some(([, r], i) => i > 0 && Math.hypot(r[0]! - own[i - 1]![1][2]!, r[1]! - own[i - 1]![1][3]!) > ROUNDED)) continue;
     bendGround(own.map(([id, r]) => ({ a: { x: r[0]!, z: r[1]! }, b: { x: r[2]!, z: r[3]! }, half: halfOf(id, r) })), corners.map((y) => y!)).forEach((g, i) => grounds.set(own[i]![0], g));
   }
+  // An end is open where no other run ends, and walked ground goes on round a corner of it; not one of a run that is all a landing.
+  const ends = [...runs.values()].flatMap((r) => [[r[0]!, r[1]!], [r[2]!, r[3]!]] as const);
+  const openAt = (at: GroundPoint, from: GroundPoint, own: readonly (readonly GroundPoint[])[], landings: readonly [number, number] = [0, 0]) => {
+    const len = Math.hypot(at.x - from.x, at.z - from.z);
+    if (landings[0] + landings[1] > len - 1e-6 || ends.filter(([x, z]) => Math.hypot(x - at.x, z - at.z) < ROUNDED).length > 1) return false;
+    const [ux, uz] = [(at.x - from.x) / len, (at.z - from.z) / len];
+    const vs = own.flat().map((p) => (p.z - at.z) * ux - (p.x - at.x) * uz);
+    return [Math.min(...vs) - ROUND_CORNER, Math.max(...vs) + ROUND_CORNER].some((v) => walkedAt(at.x + ux * ROUND_CORNER - uz * v, at.z + uz * ROUND_CORNER + ux * v));
+  };
   return [...rings].flatMap(([id, own]) => {
     const [ax, az, bx, bz] = runs.get(id)! as readonly [number, number, number, number];
     const [a, b] = [{ x: ax, z: az }, { x: bx, z: bz }];
     if (own.some((r) => CASTLE_RAMPS.some((c) => pointInRingEvenOdd((c.a.x + c.b.x) / 2, (c.a.z + c.b.z) / 2, r)) || r.filter((p) => onDeck(p.x, p.z)).length * 2 > r.length)) return [];
-    return crossFall({ a, b, rings: own }, height) > LEVEL ? [{ a, b, ys: stationsOf(a, b, height, grounds.get(id)), rings: own }] : [];
+    return crossFall({ a, b, rings: own }, height) > LEVEL ? [{ a, b, ys: stationsOf(a, b, height, grounds.get(id)), rings: own, open: [openAt(a, b, own, grounds.get(id)?.level), openAt(b, a, own, grounds.get(id)?.level)] as const }] : [];
   });
 };
 
@@ -132,7 +148,7 @@ export const wholeTerrain = (): WholeTerrain => {
   // The castle's stairs in cells of their own, over the rest (G-849), then the ground level across the other flights (G-2278).
   const castle = new Map([...stitched].map(([id, g]) => [id, fineUnder(g, CASTLE_RAMPS, CASTLE_CELL)] as const));
   const bands = levelledRuns(castle, (x, z) => ground.bridgeDeckAt(x, z) !== null);
-  const steps = new Map(MAP_CHUNKS.map((c) => [c.id, bands.filter((s) => boxesMeet(bandReach(s), c.bounds, 0)).map((s) => [[s.a.x, s.a.z, s.b.x, s.b.z], s.ys, s.rings.map((r) => r.flatMap((p) => [p.x, p.z]))] as Bake["steps"][string][number])] as const));
+  const steps = new Map(MAP_CHUNKS.map((c) => [c.id, bands.filter((s) => boxesMeet(bandReach(s), c.bounds, 0)).map((s) => [[s.a.x, s.a.z, s.b.x, s.b.z], s.ys, s.rings.map((r) => r.flatMap((p) => [p.x, p.z])), s.open ?? [false, false]] as Bake["steps"][string][number])] as const));
   return { decks, abutments, ways, shaped, stitched, steps, terrain: new Map([...castle].map(([id, g]) => [id, levelBands(g, bands.filter((s) => boxesMeet(bandReach(s), MAP_CHUNKS.find((c) => c.id === id)!.bounds, 0)))])) };
 };
 
@@ -183,8 +199,8 @@ export const terrainBakeText = (t: Bake): string =>
     "  readonly ways: Readonly<Record<string, readonly [number, number]>>;",
     "  /** By chunk, the points of its grid the decks and the seams move: index, height, index, height… */",
     "  readonly patches: Readonly<Record<string, readonly number[]>>;",
-    "  /** By chunk, the flights whose ground is level across them and reaches into it (G-2278): the run's ends, the ground along it, the outlines of its steps. */",
-    "  readonly steps: Readonly<Record<string, readonly (readonly [readonly [number, number, number, number], readonly number[], readonly (readonly number[])[]])[]>>;",
+    "  /** By chunk, the flights whose ground is level across them and reaches into it (G-2278): the run's ends, the ground along it, the outlines of its steps, whether the way's steps end at each end. */",
+    "  readonly steps: Readonly<Record<string, readonly (readonly [readonly [number, number, number, number], readonly number[], readonly (readonly number[])[], readonly [boolean, boolean]])[]>>;",
     "} = {",
     "  decks: {",
     ...Object.entries(t.decks).flatMap(([id, ds]) => [`    ${JSON.stringify(id)}: [`, ...ds.map(([o, a, ya, yb]) => `      [${list(o)}, ${list(a)}, ${num(ya)}, ${num(yb)}],`), "    ],"]),
@@ -199,7 +215,7 @@ export const terrainBakeText = (t: Bake): string =>
     ...Object.entries(t.patches).flatMap(([id, p]) => [`    ${JSON.stringify(id)}: [`, ...Array.from({ length: Math.ceil(p.length / 16) }, (_, i) => `      ${p.slice(i * 16, i * 16 + 16).map(num).join(", ")},`), "    ],"]),
     "  },",
     "  steps: {",
-    ...Object.entries(t.steps).flatMap(([id, ss]) => [`    ${JSON.stringify(id)}: [`, ...ss.map(([run, ys, rings]) => `      [${list(run)}, ${list(ys)}, [${rings.map(list).join(", ")}]],`), "    ],"]),
+    ...Object.entries(t.steps).flatMap(([id, ss]) => [`    ${JSON.stringify(id)}: [`, ...ss.map(([run, ys, rings, open]) => `      [${list(run)}, ${list(ys)}, [${rings.map(list).join(", ")}], [${open.join(", ")}]],`), "    ],"]),
     "  },",
     "};",
     "",

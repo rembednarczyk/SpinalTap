@@ -18,6 +18,8 @@ export interface StepBand {
   readonly ys: readonly number[];
   /** The pieces of ground its steps are drawn on. */
   readonly rings: readonly (readonly GroundPoint[])[];
+  /** Whether at `a` and at `b` the way's steps end and a path or a street goes off round their corner (`fill`). */
+  readonly open?: readonly [boolean, boolean];
 }
 
 /** The cell of the ground under the flights (m): a point moved changes the ground up to a cell's diagonal off, so with `SIDE` nothing past 1 m of a flight. */
@@ -32,12 +34,14 @@ const END = 1;
 const FALL = 0.5;
 /** How far from a flight the ground under another may fall to it (m): over 1.2 m, the most two flights of 3 m differ by across a bend. */
 const MEET = 2.5;
+/** The most the ground is raised over the map's at an open end of a flight (m): the path along the foot of one fell off a ledge of 0.6 m at its lower side. */
+export const FILL = 0.05;
 /** How far past its ends a run's ground is known (m). */
 export const PAST = 1.5;
 /** The most between two heights of a run's ground (m): the finest grid the importer or `terrain.ts` lays under steps has 1.25 m. */
 const STATION = 0.625;
-/** A run whose ground lies nowhere farther than this off its axis's, across it, is left (m): its treads, 5 cm up and at most 2 cm lower than that, are over it as it is. */
-export const LEVEL = 0.03;
+/** A run whose ground lies nowhere farther than this off its axis's, across it, is left as it is (m). */
+export const LEVEL = 0.005;
 
 const lengthOf = (a: GroundPoint, b: GroundPoint): number => Math.hypot(b.x - a.x, b.z - a.z);
 
@@ -67,6 +71,10 @@ const onAxis = (s: StepBand, len: number, t: number): number => {
   return s.ys[i]! + (s.ys[i + 1]! - s.ys[i]!) * (at - i);
 };
 
+/** The most the ground is raised over the map's `t` m along a run `len` long: `FILL` at an open end of it, more by `FALL` a metre in from there. */
+const fill = ({ open }: StepBand, len: number, t: number): number =>
+  FILL + FALL * Math.min(open?.[0] ? Math.max(0, t) : Infinity, open?.[1] ? Math.max(0, len - t) : Infinity);
+
 /** Distance from (x, z) to a ring, 0 in it. */
 const offRing = (ring: readonly GroundPoint[], x: number, z: number): number => {
   if (pointInRingEvenOdd(x, z, ring)) return 0;
@@ -93,7 +101,7 @@ export const bandHeight = (x: number, z: number, h: number, bands: readonly Step
     if (d >= MEET) continue;
     const len = lengthOf(s.a, s.b);
     const t = ((x - s.a.x) * (s.b.x - s.a.x) + (z - s.a.z) * (s.b.z - s.a.z)) / len;
-    const y = onAxis(s, len, t);
+    const y = Math.min(onAxis(s, len, t), h + fill(s, len, t));
     if (d <= FLAT) on = true;
     // Beside a flight, not past its ends: there the way's next one is, level with it at their bend (`bendGround`).
     if (d <= FLAT || (t >= 0 && t <= len)) under = Math.min(under, y + FALL * Math.max(0, d - FLAT));

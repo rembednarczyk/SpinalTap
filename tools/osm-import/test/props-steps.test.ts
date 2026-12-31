@@ -25,7 +25,7 @@ const site = {
 describe("a lamp by a flight of steps (G-2279)", () => {
   it("stands in its lane on it and straight on past its ends, not beside it", () => {
     expect(LANE_PAST).toBe(2.5);
-    for (const [x, z, lane] of [[2, 0, true], [6.4, 4, true], [-2.4, -4, true], [6.6, 4, false], [-2.6, -4, false], [6, 5.2, true], [6, 5.4, false], [2, 5.2, true], [2, 5.4, false]] as const) expect(inStepsLane(site, { x, z }), `${x} ${z}`).toBe(lane);
+    for (const [x, z, lane] of [[2, 0, true], [6.4, 4, true], [-2.4, -4, true], [6.6, 4, false], [-2.6, -4, false], [6, 5.2, true], [6, 5.4, false], [6, -5.4, false], [2, 5.2, true], [2, 5.4, false]] as const) expect(inStepsLane(site, { x, z }), `${x} ${z}`).toBe(lane);
   });
 
   it("keeps its foot off steps no run is known of", () => {

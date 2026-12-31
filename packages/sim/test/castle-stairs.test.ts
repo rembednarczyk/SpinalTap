@@ -62,8 +62,8 @@ describe("the castle's stairs (T-113, G-849)", () => {
     for (let x = tile.originX; x <= last[0]; x += 0.7)
       for (let z = tile.originZ; z <= last[1]; z += 0.7) {
         const same = Object.is(terrainHeightAt({ ...tile, fine }, x, z), terrainHeightAt(tile, x, z));
-        // A cell with a moved point reaches at most its own 2.5 m past the band of 6.4 m to either side.
-        const beside = x > 766.6 - 2.5 && x < 814 + 2.5 && Math.abs(z - at(x)[1]) < 6.4 + 2.5;
+        // A cell with a moved point reaches at most its own 2.5 m past the band and its bank, 7.35 m to either side.
+        const beside = x > 766.6 - 2.5 && x < 814 + 2.5 && Math.abs(z - at(x)[1]) < 7.35 + 2.5;
         if (!beside) past += same || byAnother(x, z) ? 0 : 1;
         else moved += same ? 0 : 1;
       }
@@ -72,9 +72,9 @@ describe("the castle's stairs (T-113, G-849)", () => {
   });
 
   it("covers its band without a wedge between a landing and a flight, to the stairs' edges", () => {
-    // On a plain 50 m under it a point no ramp lays stays there.
+    // On a plain 50 m under it a point no ramp lays stays there, the banks beside the stairs left out.
     const bare: string[] = [];
-    for (let x = 767.2; x < 813; x += 0.1) for (let off = -5.6; off <= 5.6; off += 0.4) if (shapeHeight(...at(x, off), -50, [], CASTLE_RAMPS) < -20) bare.push(`${x.toFixed(1)} ${off.toFixed(1)}`);
+    for (let x = 767.2; x < 813; x += 0.1) for (let off = -5.6; off <= 5.6; off += 0.4) if (shapeHeight(...at(x, off), -50, [], CASTLE_RAMPS.filter((r) => r.blend === 0)) < -20) bare.push(`${x.toFixed(1)} ${off.toFixed(1)}`);
     expect(bare).toEqual([]);
   });
 });
