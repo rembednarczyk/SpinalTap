@@ -28,8 +28,9 @@ const APART = 3.6;
 /**
  * With somebody come up to the point as it stops there (G-2235) it backs up by this much at most (m), as slowly as this (m/s), to where its car swings
  * clear: turning where it stood its nose or its tail swept them along. From this far past that place on it backs up, and while it faces the way it came (cosine).
+ * By Plac Zamkowy the nearest such place lies 7.5 m short of the point: where it stopped there it reached it or not by a hand's breadth.
  */
-const BACK_UP = { most: 6, speed: 1.5, from: 0.5, facing: 0.5 } as const;
+const BACK_UP = { most: 8, speed: 1.5, from: 0.5, facing: 0.5 } as const;
 /** Turning on the spot it leaves those standing there this much (m), or with less between them now none, reading its turn by steps of this (rad). */
 const SWEEP = { room: 0.1, step: 0.1 } as const;
 /** It looks for a place by steps of this (m), and reads the way across by as much. */
@@ -107,23 +108,30 @@ const pointed = (path: LanePath, along: number, ahead: number, swing: number, cl
 const touches = (at: { x: number; z: number }, yaw: number, half: { x: number; z: number }, o: Obstacle, room: number): boolean =>
   meets({ x: at.x, z: at.z, vx: 0, vz: 0, w: half.x, l: half.z, yaw }, o, 0, room + o.w);
 
-/** Would the car, backing up `far` m straight, touch one of the `obstacles` behind it? */
-const blockedBehind = (car: CarState, far: number, half: { x: number; z: number }, obstacles: readonly Obstacle[]): boolean => {
+/**
+ * Would the car, backing up `far` m to `to` with the heading there (`backUp` steers its tail back onto its lane's line), touch one of the `obstacles`
+ * behind it, or come within `room` m of something the map has there (`clear`, G-2272)? Read over the first `read` m of it.
+ */
+const blockedBehind = (car: CarState, far: number, half: { x: number; z: number }, obstacles: readonly Obstacle[], clear: typeof clearOfMap, to: { x: number; z: number; tx: number; tz: number }, read = far, room = SWING_CLEAR): boolean => {
   const { yaw } = attitude(car.q);
   const [tx, tz] = [Math.sin(yaw), Math.cos(yaw)];
   const behind = obstacles.filter((o) => (o.x - car.pos.x) * tx + (o.z - car.pos.z) * tz < 0);
-  for (let d = 0; d <= far && behind.length > 0; d += STEP) {
-    const tail = { x: car.pos.x - tx * (d + half.z - half.x), z: car.pos.z - tz * (d + half.z - half.x) };
-    if (behind.some((o) => meets(o, tail, 0, half.x + SWING_CLEAR))) return true;
+  const rear = half.z - half.x;
+  const [now, then] = [{ x: car.pos.x - tx * rear, z: car.pos.z - tz * rear }, { x: to.x - to.tx * rear, z: to.z - to.tz * rear }];
+  for (let d = 0; d <= Math.min(read, far); d += STEP) {
+    const t = far > 0 ? d / far : 0;
+    const tail = { x: now.x + (then.x - now.x) * t, z: now.z + (then.z - now.z) * t };
+    if (behind.some((o) => meets(o, tail, 0, half.x + SWING_CLEAR)) || !clear(tail.x, tail.z, half.x + room)) return true;
   }
   return false;
 };
 
 /**
  * The way of `car`, `along` it, as it drives it past those standing where it turns back next: turned back sooner, else as it is, with none
- * of them there or no room for that, short of there or already there. `obstacles`: all on foot or wheels round it; `parked`: the cars parked there.
+ * of them there or no room for that, short of there or already there. `obstacles`: all on foot or wheels round it; `parked`: the cars parked there;
+ * `backed`: how far it has backed up on this drive (m), no more than `BACK_UP.most` in all: before one stepping up to it again and again it backed 29 m (G-2272).
  */
-export const turnShort = (car: CarState, lane: LanePath, along: number, obstacles: readonly Obstacle[], parked: () => readonly Obstacle[] = () => [], clear: typeof clearOfMap = clearOfMap): LanePath => {
+export const turnShort = (car: CarState, lane: LanePath, along: number, obstacles: readonly Obstacle[], parked: () => readonly Obstacle[] = () => [], clear: typeof clearOfMap = clearOfMap, backed = 0): LanePath => {
   const v = Math.max(0, forwardSpeed(car));
   const brakes = (v * v) / (2 * BRAKE) + BRAKE_LAG * v;
   const half = bodySpec(car.model).half;
@@ -147,9 +155,9 @@ export const turnShort = (car: CarState, lane: LanePath, along: number, obstacle
   /** Nearer than it stops in, it backs up to `p` at `s`: facing the way it came, with nothing behind its car. */
   const backs = (s: number, p: { x: number; z: number; tx: number; tz: number }): boolean => {
     const far = Math.max(0, along - s);
-    return Math.sin(yaw) * p.tx + Math.cos(yaw) * p.tz >= BACK_UP.facing && !blockedBehind(car, far, half, [...obstacles, ...cars]);
+    return Math.sin(yaw) * p.tx + Math.cos(yaw) * p.tz >= BACK_UP.facing && !blockedBehind(car, far, half, [...obstacles, ...cars], clear, p);
   };
-  const back = Math.max(STEP, along - BACK_UP.most);
+  const back = Math.max(STEP, along - Math.max(0, BACK_UP.most - backed));
   for (let s = fold - STEP; s >= back; s -= STEP) {
     const p = poseOn(path, s);
     if (!free(p, swing + SWING_ROOM) || !off(p, swing + SWING_CLEAR)) continue;
@@ -166,10 +174,10 @@ export const turnShort = (car: CarState, lane: LanePath, along: number, obstacle
 };
 
 /**
- * The controls of a unit past the point it turns back at (`turnShort` made it one behind it): back to it, straight, and it stands while one of the
- * `obstacles` is behind it there; null with none to back up to.
+ * The controls of a unit past the point it turns back at (`turnShort` made it one behind it): back to it, and it stands while one of the `obstacles`
+ * is behind it there; null with none to back up to, or where it would touch what the map has there: that never leaves, and it turns where it is.
  */
-export const backUp = (car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[]): DriveInput | null => {
+export const backUp = (car: CarState, path: LanePath, along: number, obstacles: readonly Obstacle[], clear: typeof clearOfMap = clearOfMap): DriveInput | null => {
   const fold = foldNear(path, along, STEP);
   if (fold === null) return null;
   const p = poseOn(path, fold - 1e-3);
@@ -177,7 +185,10 @@ export const backUp = (car: CarState, path: LanePath, along: number, obstacles: 
   const { yaw } = attitude(car.q);
   if (over < BACK_UP.from || Math.sin(yaw) * p.tx + Math.cos(yaw) * p.tz < BACK_UP.facing) return null;
   const v = forwardSpeed(car);
-  if (blockedBehind(car, STEP, bodySpec(car.model).half, obstacles)) return speedTo(v, 0, 0);
+  // Its tail runs back onto the line at once: read straight behind it, and a hand's breadth off, a wall it went by held it by Szewska for good.
+  const blocked = (who: readonly Obstacle[], map: typeof clearOfMap): boolean => blockedBehind(car, over, bodySpec(car.model).half, who, map, p, STEP, 0);
+  if (blocked(obstacles, () => true)) return speedTo(v, 0, 0);
+  if (blocked([], clear)) return null;
   // Its nose out to the side it is off that line to: so its tail runs back onto it, where a sloping street carries it off sideways.
   const off = 2 * ((car.pos.x - p.x) * p.tz - (car.pos.z - p.z) * p.tx);
   const { steer } = steerAt(car, { x: car.pos.x + p.tx * LOOK_ON + p.tz * off, z: car.pos.z + p.tz * LOOK_ON - p.tx * off });

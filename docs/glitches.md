@@ -6051,13 +6051,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-2203 Radiowóz nie dojeżdża na wezwanie na Słowikowskiego (trasa 82, S 20)
-- Ważność: S3 · Zasięg: 3 z 3 ziaren w 55 s, wóz stoi 14-17 s
-- Opis: Tak samo na main przed #2175. Znalezione w kontroli #2175.
-- Status: częściowo (29.12, #2181): osobówkę na końcu pasa wóz mija; szersze auto (połowa szerokości od 0,975 m) nadal go blokuje, także przy powrocie (896;625); wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
-- 29.12: z 8 wezwań na Słowikowskiego dojeżdża 6 (przedtem 2), w 2 wóz ociera czekające auto 0,5-0,9 kJ: pochyła jezdnia znosi go ok. 0,25 m, a goBy czyta linię, nie wóz. Próba pełzania 1 m/s przy 0,12 m dała 2 zderzenia w 117 ustawieniach i została wycofana. Przy okazji w docs/mutacje/radiowoz-reszta.json opis „równoważna” przy besideSpeed poprawić na „prawie równoważna”.
-
 ### G-2205 Długość upadku stojącego po strzale z tyłu skacze o 0,8 s przy milimetrach różnicy
 - Ważność: S4 · Zasięg: stojąca Mei i postacie podobnego wzrostu
 - Opis: Próg downTo w death-clips.ts: przy różnicy wysokości bioder rzędu milimetrów upadek trwa 0,4 albo 1,2 s. Tak samo przed #2172. Znalezione w kontroli #2172.
@@ -6136,12 +6129,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
 
-### G-2224 Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
-- Ważność: S3 · Zasięg: lista LEFT w tools/glitch-scan/test/lane-clear.test.ts
-- Opis: Pasy, którymi nie jeździ radiowóz, zostały poza porządkami #2165; bryły stoją w obrysie pasa. Do rozstrzygnięcia: przesunąć pas albo bryłę, z kuratorem.
-- Status: w naprawie (fix/dostawcze-bryly); wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
-
 ### G-2226 Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
 - Ważność: S4 · Zasięg: wejście w klip potrącenia z biegu
 - Opis: Zauważone przy kontroli tułowia z klipów (#2162); bez osobnego pomiaru na innych postaciach.
@@ -6177,30 +6164,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Zauważone przy #2173; nowy szyld „fala” i karpie są tylko pod look=full. Zniknie, gdy nowy wygląd stanie się domyślny.
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
-
-### G-2232 Radiowóz mijający stojące auto nie liczy odsunięcia przy autach z naprzeciwka
-- Ważność: S4 · Zasięg: police-beside.ts goBy, sąsiedni pas bliżej niż 2,7 m od osi
-- Opis: Kontrola #2181: goBy odsuwa wóz do 0,3 m w bok, a gapRound czyta auta z naprzeciwka bez tego odsunięcia. Sonda na Grafa: pas z naprzeciwka 2,45 m od osi daje uderzenie 19,8 kJ, 2,7 m luz 0,16 m. Pasy leżą zwykle od 2,6 m. Bez testu: warunek o === over w goBy i besideSpeed bez mijanego auta.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
-### G-2233 Kapucyńska S 20: zawracający radiowóz zahacza słupek, gdy Seki stoi przy punkcie
-- Ważność: S4 · Zasięg: słupek (161;-194), Seki 1,6-2,4 m od punktu, kąty 200-232 stopni
-- Opis: Kontrola #2181: 10 z 27 ustawień, 1,9-2,1 kJ. Przed #2181 wóz pchał tam Seki albo nie dojeżdżał.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
-### G-2234 Radiowóz objeżdża Seki u zbiegu Słowikowskiego i Szkolnej i wjeżdża w bryłę
-- Ważność: S3 · Zasięg: (996;591), Seki przy zawracającym wozie
-- Opis: Kontrola #2181: 2 z 32 ustawień, 47,8 i 50,6 kJ (przed zmianą 9 z 32, 51-59 kJ); nie dojeżdża 5 z 32 (przed 13).
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
-### G-2235 Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
-- Ważność: S3 · Zasięg: Seki 1,5-2 m od punktu; dojazd na Karłowicza (-304;-226), Plac Zamkowy (678;160)
-- Opis: Kontrola 2 #2181: pchnięcie ponad 0,3 m w 55 z 104 ustawień (przed zmianą 49), potem uderzenie do 29,9 kJ (przed 41,6). Na Karłowicza pcha stojącą do 2,3 m w 5 z 12 (przed 7 z 12). Bez obrażeń Seki.
-- Status: częściowo (#2209: pchnięcia ponad 0,3 m 55 → 21 ze 104 ustawień; w 22 sonda stawia Seki w bryle wozu); wcześniej: w PR #2209; wcześniej: w naprawie; wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
 
 ### G-2239 Duszenie: ciało 5-6 cm nad ziemią, przy upadku na twarz dłoń 20-33 cm w ziemi
 - Ważność: S4 · Zasięg: chwyt i duszenie z tyłu
@@ -6321,7 +6284,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2268 Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa z 5 m
 - Ważność: S4 · Zasięg: ?look=full,elewacje, nadbudowy p3a3-b
 - Opis: Ocena obrazu p3a3-b 29.12: ośmiokątna czarna kreska wokół tarczy Koi, ukośna rysa na Akwedukcie z 5 m, kanciaste obręcze zbiorników. Do porządków przy zdobieniach (p3a3-c).
-- Status: w naprawie (29.12, p3a3-c); wcześniej: zgłoszone
+- Status: częściowo (31.12: portal i zdobienia w main z #2219; obwódka tarczy, rysa na Akwedukcie i obręcze zbiorników do porcji F4); wcześniej: w naprawie (29.12, p3a3-c); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine (npr)
 
 ### G-2269 Prawa dłoń do 2,4 cm w ubraniu na początku wstawania po powaleniu
@@ -6333,13 +6296,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2271 Radiowóz po cofnięciu i zawróceniu ociera auto z naprzeciwka
 - Ważność: S4 · Zasięg: Karłowicza (-304;-226) ziarno 57, (996;591) ziarno 908 kąt 290
 - Opis: Kontrola #2209: przy 1-2 m/s, do 0,6 kJ, potem wóz jedzie dalej; zderzenia z ruchem 2 → 5 z 36 ustawień.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
-### G-2272 Cofanie radiowozu nie ma łącznej granicy i nie czyta mapy za wozem
-- Ważność: S4 · Zasięg: world/police-turn.ts backUp, blockedBehind; police-stages.ts warunki hunt
-- Opis: Kontrola #2209: gdy ktoś co pół sekundy staje na nowo 1 m przed maską, wóz cofa odcinkami do 29,5 m i dotyka ścian i aut (do 2 kJ). Wyszło tylko przy przestawianiu postaci. Warunki hunt przy backUp i sweepClear nie mają testu.
-- Status: potwierdzone
+- Status: częściowo (31.12, #2230: Karłowicza ziarno 57 zostało 0,26 kJ; powrót przy (896; 625) ok. 0,5 kJ, wada terenu); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-2273 Przewrót przerwany w połowie przesuwa głowę o metr w jednej klatce
@@ -6384,13 +6341,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: później
 - Pakiet właściciela: packages/sim (interiors.ts), packages/engine (facade2077)
 
-### G-2282 Wygląd elewacje i farba malują wzory ścian w czasie startu gry
-- Ważność: S4 · Zasięg: packages/engine/src/npr/wall-paint.ts, wall-wear-pattern.ts, wall-coat.ts; ?look=elewacje, farba
-- Opis: Tekstury farby i zużycia powstają z szumu w JS przy tworzeniu pierwszego materiału: ok. 2 s procesora na obciążonej maszynie (profil Czechówki 30.12: octaves 1,8 s, wzory zużycia ok. 0,9 s, całość 6,2 na 11,8 s z profilerem). Na telefonie nie zmierzono. Naprawić, zanim elewacje staną się domyślne: gotowy obraz w plikach (jak mural) albo malowanie w plasterkach.
-- Status: w naprawie; wcześniej: potwierdzone
-- Pakiet właściciela: packages/engine
-- Test przyjęcia: Start gry z ?look=full,elewacje bez jednej pracy dłuższej niż 50 ms z tych plików
-
 ### G-2283 Auto dostawcze i pieszy blokują się nawzajem na ulicach pieszych
 - Ważność: S3 · Zasięg: Krakowskie Przedmieście, Grodzka (581; -17) i (607; 12), Przechodnia (331; -154), ławka przy (125; -55), pora dostaw 6-11
 - Opis: Kontrola #2226, tak samo na main: auto i idący przechodzień stoją naprzeciw siebie ponad 40 s (przechodzień 1,4 m z boku auta), a mieszkaniec na stałym miejscu zatrzymuje auto na dobre. W 18 przejazdach (Krakowskie, Jezuicka, Archidiakońska, ziarna 1-6) takich korków jest 6, przed #2226 było 18. Kierunek: przechodzień ustępuje autu po kilku sekundach, a stałe miejsca ludzi omijają linię dostaw.
@@ -6408,6 +6358,43 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola #2226: gdy Seki stoi na linii auta, objazd liczony na bieżąco może trafić w bryłę (przed zmianą 3 z 612). W próbie w symulacji, 98 ustawień co 25 m, trafień 0, ale auto minęło ją tylko 10 razy. Obok: vanWay w traffic-net.ts bierze pierwszy odcinek ulicy, podłączenie bez testu (mutacja przeżyła, dziś bez skutku).
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
+
+### G-2286 Podgląd pokazuje stary wzór ścian po zmianie kodu wzoru
+- Ważność: S4 · Zasięg: pnpm podglad, zdjęcia robione lokalnie, wygląd elewacje i farba
+- Opis: Kontrola #2222: wzory są w plikach, więc zmiana kodu wzoru nie jest widoczna, dopóki ktoś nie zapisze plików przez WALL_FILES=write. Pilnuje tego dopiero test bajtów. Kierunek: podgląd porównuje skrót kodu wzorów z plikiem i pisze ostrzeżenie.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2287 Przechodnie z otwartym parasolem przy bezchmurnej pogodzie, a w deszczu bez parasoli
+- Ważność: S4 · Zasięg: deptak przy klinice, dzień 13:00 z weather=clear i noc z weather=rain
+- Opis: Ocena wzorcowej ulicy 31.12 (S/fragment/zdj1): na dzien-prog i dzien-ulica jedna osoba niesie otwarty parasol przy weather=clear, a w nocnych kadrach w deszczu parasoli nie widać. Do ustalenia, czy parasol od słońca jest zamierzony i czy ludzie reagują na deszcz.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim, packages/engine (renderer)
+
+### G-2288 Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez końca
+- Ważność: S3 · Zasięg: koniec Słowikowskiego, auto ruchu przy (881,35; 631,87), radiowóz przy (887,67; 629,20)
+- Opis: Kontrola #2230 (31.12), wezwanie calls 74 143 2417: auto ruchu staje i nie rusza, dopóki radiowóz stoi za nim, a radiowóz czeka na auto (co najmniej 165 s). Rozwiązuje się tylko, gdy Seki przestaje na nie patrzeć. Tak samo na main przed #2230.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (world/police-*, systems/traffic)
+
+### G-2289 Radiowóz przy zawracaniu na końcu Słowikowskiego lekko ociera się o ścianę
+- Ważność: S4 · Zasięg: (878; 630,4), 3,8 m/s, 6 z 72 ustawień sondy
+- Opis: Kontrola #2230 (31.12): 0,52-0,82 kJ, także w „slow low 6203” i „turn b staje 1.5 180”; przed #2230 w tych biegach otarcia nie było, za to były mocniejsze uderzenia gdzie indziej.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (world/police-turn)
+- Po rundzie 2 #2230 objazd po 10 s na końcu Słowikowskiego: 0,78 i 1,45 kJ, poniżej progu 2 kJ. Do tego zawracanie przy (143; -98) z Seki 3,2 m od punktu: 1,9 i 1,3 kJ.
+
+### G-2290 Radiowóz na wezwaniu stoi bez końca, gdy Seki stoi 2 m od punktu zawracania
+- Ważność: S3 · Zasięg: trasy 29, 30 i 82 oraz p304 240 3.2 (177 s bez ruchu)
+- Opis: Druga kontrola #2230 (31.12): wóz staje przed Seki przy zawracaniu i nie rusza, dopóki ona stoi. Tak samo przed #2230. Objazd po 10 s z #2230 działa tylko przy omijaniu na drodze, nie przy samym zawracaniu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (world/police-turn, police-round)
+
+### G-2291 Radiowóz wychodzi z ostrego zakrętu przy (294; 122) 3,5 m obok pasa i staje przy ścianie
+- Ważność: S3 · Zasięg: wezwania calls 30 20, ziarna 7001 i 7103; ściana przy (293; 126), postój przy (283; 132)
+- Opis: Druga kontrola #2230 (31.12): wóz trze o ścianę 0,5-1,0 kJ, stoi z pełnym gazem i rusza dopiero po przestawieniu; dojazd 62,2 i 71,5 s (przed #2230 52,5 i 61,3 s, 0,8-1,5 kJ). Przyczyna istniała przed #2230.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (world/police-driver, police-turn)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

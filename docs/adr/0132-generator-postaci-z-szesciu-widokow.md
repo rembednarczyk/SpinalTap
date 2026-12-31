@@ -307,7 +307,7 @@ Gotowe: podgląd `pnpm podglad:postac`, raport liczbowy i `pnpm ocena:slepa`, g�
 Rozmiary partii K i etapów T to propozycja, bez pomiaru; K1 pokaże, ile trwa partia. Zakresy z `katalog.md`, sekcje 7 i 10.5.
 
 **Nowa Seki (E8s), czeka na odpowiedź użytkownika (31.12):**
-- Czy wchodzi do gry od razu po zgodzie na arkusz, czy razem z cieniowaniem z ADR-0142; zalecenie: od razu. C0 i C1 z ADR-0142 nie czekają na tę odpowiedź.
+- Wejście do gry: od razu po zgodzie na arkusz, bez czekania na cieniowanie z ADR-0142 (użytkownik, 31.12).
 - Czy stary mundurek zostaje do wyboru (tak zapisano 22.12); zalecenie: nie, może wrócić później jako zwykłe ubranie na nowym ciele (po E11).
 
 **Dlaczego twarz jest przed ciałem:** to ona decyduje, czy postać jest sobą, próba pokazała, że da się ją zrobić, a użytkownik zobaczy ją w grze przed etapem L. Po E8b bez terminu: fryzury, dłonie z chwytami, mimika i akcesoria z listy z 19.12 oraz styl `wampiry`. Ubranie warstwami i buty są zrobione, a wersje dla tła 512 px zastąpiły wersje odległości L0–L3. Dopisanie pliku generatora do pul tła zmienia `donorFiles`, bo pliki z pul zostają w pamięci na stałe.
