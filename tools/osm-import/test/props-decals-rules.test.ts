@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { DRAIN_GRATE, GRAFFITI_TABLE, HOUSE_PLATE, STICKER_HOSTS, grateLayout, graffitiLayout, hostFaces, plateLayout, stickerLayout } from "../../../packages/core/src/world/decals.ts";
+import { DRAIN_GRATE, HOUSE_PLATE, STICKER_HOSTS, grateLayout, graffitiLayout, hostFaces, plateLayout, stickerLayout } from "../../../packages/core/src/world/decals.ts";
 import { doorVariant } from "../../../packages/core/src/world/doors.ts";
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
 import type { StreetPropItem } from "../../../packages/core/src/world/city-geo.ts";
-import { BAND_ROOM, BOARD_ROOM, DECAL_ROOM, DOOR_FRAME, type DecalContext, doorsOn, type DecalWall, END_ROOM, MURAL_LIFT, PANE_ROOM, PLATE_LIFT, PLINTH_MIN, STREET_LIFT, TRIM_ROOM, WALL_STEP, addDecals } from "../src/props-decals.ts";
+import { BAND_ROOM, DOOR_FRAME, type DecalContext, doorsOn, type DecalWall, END_ROOM, MURAL_LIFT, PLATE_LIFT, STREET_LIFT, addDecals } from "../src/props-decals.ts";
 import { GRATE_PLANE, GRATE_SPACING, KERB_GAP, STICKER_GAP, grateCorners } from "../src/props-decals-street.ts";
 import { Site } from "../src/props-site.ts";
 import { LISTED_BUILDINGS } from "../src/listed-buildings.ts";
 import type { Tags } from "../src/osm.ts";
-import { loadRegister } from "../src/register.ts";
 
 /**
  * The rules of the decals (ADR-0058 stage 6) on a map of their own: a street along z = 30 with its
@@ -136,60 +135,10 @@ describe("graffiti (ADR-0058 stage 6)", () => {
   it("spares the listed buildings the map does not tag (`LISTED_BUILDINGS`, T-124)", () => {
     const listed = [...LISTED_BUILDINGS.keys()][0]!;
     expect(listed).toBe("r1071051");
-    // Two walls that are painted: the first the listed building's, the second a split part of it (`r…/1`), the others plain.
-    const [first, second] = [...new Set(decals(row()).of("graffiti").map((i) => Math.floor(i.x / 10)))];
-    expect(second).toBeDefined();
-    const walls = row().map((w, k) => (k === first ? { ...w, osm: listed } : k === second ? { ...w, osm: `${listed}/1` } : w));
-    const painted = decals(walls).of("graffiti").map((i) => Math.floor(i.x / 10));
-    expect(painted.length).toBeGreaterThan(0);
-    expect(painted.filter((k) => k === first || k === second)).toHaveLength(0);
-  });
-
-  it("spares every house of the register of monuments, the doubtful ones too (ADR-0143 P3i)", () => {
-    const { houses, doubtful } = loadRegister();
-    for (const list of [houses, doubtful]) {
-      const own = list.map((h) => h.id).find((id) => !LISTED_BUILDINGS.has(id))!;
-      expect(own).toBeDefined();
-      expect(decals(row({ osm: own })).of("graffiti"), own).toHaveLength(0);
-      expect(decals(row({ osm: `${own}/1` })).of("graffiti"), own).toHaveLength(0);
-    }
-  });
-
-  it("keeps off what is bolted on the wall, the venues' fronts and the bands that stick out of it (ADR-0143 P3i)", () => {
-    const span = { u0: 0, u1: 10, bottom: 0, top: 9 };
-    expect(decals(row()).of("graffiti").length).toBeGreaterThan(0);
-    expect(decals(row({ fixtures: [span] })).of("graffiti").filter((i) => GRAFFITI_TABLE[graffitiLayout(i.variant!).design]!.kind !== "roller")).toHaveLength(0);
-    expect(decals(row({ fronts: [span] })).of("graffiti")).toHaveLength(0);
-    // Under a cornice: every piece ends 0.2 m below it at least.
-    for (const [trim, end] of [[{ bottom: 2.3, top: 2.6 }, 3], [{ bottom: 1.7, top: 1.9 }, 4.5]] as const) {
-      const low = decals(row({ trims: [trim], top: end })).of("graffiti");
-      // The hand takes the larger free part of such a wall: 10 and 17 pieces, 3 and 5 when it only gave up what lies across.
-      expect(low.length, `${trim.bottom}`).toBeGreaterThan(7);
-      for (const i of low) {
-        const g = graffitiLayout(i.variant!);
-        const [bottom, top] = [i.y + g.lift, i.y + g.lift + g.height];
-        expect(top <= trim.bottom - TRIM_ROOM + 0.11 || bottom >= trim.top + TRIM_ROOM - 0.11, `${bottom}..${top}`).toBe(true);
-      }
-    }
-  });
-
-  it("measures its room by these numbers, on every kind of wall (ADR-0143 P3i)", () => {
-    expect({ END_ROOM, BOARD_ROOM, STREET_LIFT, MURAL_LIFT, PLINTH_MIN, BAND_ROOM, PANE_ROOM, WALL_STEP, DECAL_ROOM, TRIM_ROOM }).toEqual({ END_ROOM: 0.3, BOARD_ROOM: 0.3, STREET_LIFT: 0.3, MURAL_LIFT: 0.5, PLINTH_MIN: 0.9, BAND_ROOM: 0.05, PANE_ROOM: 0.1, WALL_STEP: 9, DECAL_ROOM: 0.1, TRIM_ROOM: 0.3 });
-    // Those that no other test reads (the plinth's foot and head, the wall's top, what is bolted on), by where every piece stands.
-    const long = (patch: Partial<DecalWall>): DecalWall[] => Array.from({ length: 9 }, (_, k) => wall(k * 30, { b: { x: k * 30 + 26, z: 40 }, length: 26, ...patch }));
-    const sum = (patch: Partial<DecalWall>): number => decals(long(patch)).of("graffiti").reduce((h, i) => (Math.imul(h, 31) + Math.round(i.x * 100) + i.variant! + Math.round(i.y * 100)) | 0, 7);
-    expect([
-      sum({ glassFree: false, base: 1.8 }),
-      sum({ top: 4 }),
-      sum({ top: 4, fixtures: [4, 7, 10, 13, 16, 19, 22].map((u) => ({ u0: u, u1: u + 0.5, bottom: 0, top: 2 })) }),
-    ]).toEqual([-841177660, -1621614717, -1069264876]);
-  });
-
-  it("writes beside a pipe, not beside a small thing on the wall", () => {
-    // Over the wall's top it takes no room, so only the hand's place by it changes.
-    const by = (tall: number) => decals(row({ fixtures: [{ u0: 4, u1: 4.3, bottom: 20, top: 20 + tall }] })).of("graffiti");
-    expect(by(2.4)).toEqual(decals(row()).of("graffiti"));
-    expect(by(2.6)).not.toEqual(by(2.4));
+    // The first wall the listed building's, the second a split part of it (`r…/1`), the others plain.
+    const walls = row().map((w, k) => (k === 0 ? { ...w, osm: listed } : k === 1 ? { ...w, osm: `${listed}/1` } : w));
+    expect(decals(row()).of("graffiti").filter((i) => i.x < 20).length).toBeGreaterThan(0);
+    expect(decals(walls).of("graffiti").filter((i) => i.x < 20)).toHaveLength(0);
   });
 
   it("spares landmarks, buildings of historic, sacred or civic use and those the map tags historic or heritage", () => {
@@ -236,8 +185,7 @@ describe("graffiti (ADR-0058 stage 6)", () => {
     for (const i of g) {
       const l = graffitiLayout(i.variant);
       expect(i.y + l.lift).toBeGreaterThanOrEqual(6 + MURAL_LIFT - 1e-6);
-      // No smaller than its design is painted.
-      expect(l.width).toBeGreaterThanOrEqual(GRAFFITI_TABLE[l.design]!.from - 1e-6);
+      expect(l.width).toBeGreaterThanOrEqual(2.5);
     }
     expect(decals(row({ blind: true, from: 6, top: 16, holo: true })).of("graffiti")).toHaveLength(0);
     // A firewall the shader glazes (none is: a party wall has no bays) takes none either.
@@ -246,8 +194,7 @@ describe("graffiti (ADR-0058 stage 6)", () => {
 
   it("paints nothing on a wall too low for a piece over the pavement", () => {
     expect(decals(row({ top: 0.7 })).of("graffiti")).toHaveLength(0);
-    // Room for the smallest designs, never stretched: 0.9 m between the plinth band and the wall's top.
-    expect(decals(row({ top: 1.9 })).of("graffiti").length).toBeGreaterThan(0);
+    expect(decals(row({ top: 1.2 })).of("graffiti").length).toBeGreaterThan(15);
   });
 
   it("keeps out of taller neighbours, the venues' boards, the passages and an open front's lack", () => {
@@ -277,7 +224,7 @@ describe("graffiti (ADR-0058 stage 6)", () => {
 });
 
 describe("decals on one wall", () => {
-  it("keep apart: the plate first, the graffiti of the street and of the plinth round it, a younger layer over an older one only", () => {
+  it("keep apart: the plate first, the graffiti of the street and of the plinth round it", () => {
     // Walls without glass on a 1.6 m plinth: both zones offer graffiti; the first wall also a plate.
     const walls = row({ base: 1.6, top: 6 });
     const { items } = decals(walls, { buildingTags: new Map(walls.map((w): [string, Tags] => [w.osm, { "addr:housenumber": "3", "addr:street": "Testowa" }])) });
@@ -285,10 +232,10 @@ describe("decals on one wall", () => {
     const rect = (i: StreetPropItem) => {
       if (i.prop === "house-plate") {
         const p = plateLayout(i.variant);
-        return { u0: i.x - HOUSE_PLATE.width / 2, u1: i.x + HOUSE_PLATE.width / 2, bottom: i.y + p.lift, top: i.y + p.lift + HOUSE_PLATE.height, layer: null };
+        return { u0: i.x - HOUSE_PLATE.width / 2, u1: i.x + HOUSE_PLATE.width / 2, bottom: i.y + p.lift, top: i.y + p.lift + HOUSE_PLATE.height };
       }
       const g = graffitiLayout(i.variant);
-      return { u0: i.x - g.width / 2, u1: i.x + g.width / 2, bottom: i.y + g.lift, top: i.y + g.lift + g.height, layer: g.layer ?? 0 };
+      return { u0: i.x - g.width / 2, u1: i.x + g.width / 2, bottom: i.y + g.lift, top: i.y + g.lift + g.height };
     };
     let pairs = 0;
     for (const w of walls) {
@@ -297,7 +244,6 @@ describe("decals on one wall", () => {
         for (const b of on) {
           if (a === b) continue;
           pairs++;
-          if (a.layer !== null && b.layer !== null && a.layer !== b.layer) continue;
           expect(a.u0 >= b.u1 || a.u1 <= b.u0 || a.bottom >= b.top || a.top <= b.bottom, `${w.building}`).toBe(true);
         }
       }
@@ -344,7 +290,7 @@ describe("decals and the doors of the facades (ADR-0058 stage 9)", () => {
   it("keep off a door of their wall, its frame included", () => {
     // A roller shutter 2.4 m wide in the middle of every wall, its foot on the pavement.
     const doors = row().map((w): StreetPropItem => ({ prop: "door", x: w.a.x + 4, y: 0, z: 40, yaw: Math.PI, variant: doorVariant({ model: "shutter", width: 2.4, height: 2.6 }) }));
-    const g = [3, 3.4, 3.8].flatMap((top) => decals(row({ top }), {}, "targ", doors).of("graffiti"));
+    const g = decals(row(), {}, "targ", doors).of("graffiti");
     expect(g.length).toBeGreaterThan(5);
     for (const i of g) {
       const l = graffitiLayout(i.variant);
@@ -422,9 +368,6 @@ describe("house number plates", () => {
     const back = wall(0, { a: { x: 8, z: 50 }, b: { x: 0, z: 50 }, nz: 1 });
     expect(decals([back], { buildingTags: tags }).of("house-plate")).toHaveLength(0);
     expect(decals([wall(0, { district: "kanal", use: "historic" })], { buildingTags: tags }, "kanal").of("house-plate")).toHaveLength(1);
-    // What the graffiti keeps off, a plate does not.
-    const all = { u0: 0, u1: 8, bottom: 0, top: 3 };
-    for (const over of [{ fixtures: [all] }, { fronts: [all] }, { trims: [all] }]) expect(decals([wall(0, over)], { buildingTags: tags }).of("house-plate"), JSON.stringify(over)).toHaveLength(1);
   });
 });
 

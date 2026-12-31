@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { FIGURE_NEON_CLOTH_GLSL, FIGURE_NEON_MAIN_GLSL } from "../src/npr/figure-neon";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { LIGHT_FLASH_GLSL, LIGHT_KEY_GLSL, LIGHT_LAMPS_GLSL, LIGHT_PAINT_GLSL, LIGHT_RIM_GLSL } from "../src/npr/toon-shader-light";
+import { WET_STREAKS_GLSL } from "../src/npr/wet-mirror";
 
 /** The toon shader's light in a file of its own (ADR-0142 C0): `main` runs each part once, where it always did. */
 describe("the parts of the toon shader's light", () => {
@@ -11,10 +13,13 @@ describe("the parts of the toon shader's light", () => {
       "vec3 spec = vec3(0.0);",
       LIGHT_LAMPS_GLSL,
       "#ifdef ENV_REFLECT\n  // Wet ground mirrors",
+      WET_STREAKS_GLSL,
       LIGHT_FLASH_GLSL,
       LIGHT_PAINT_GLSL,
       "vec3 color = paint * lit + spec + emissiveColor;",
+      FIGURE_NEON_CLOTH_GLSL,
       LIGHT_RIM_GLSL,
+      FIGURE_NEON_MAIN_GLSL,
       "if (windows > 0.5",
       "float fog = 1.0 -",
     ];

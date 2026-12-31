@@ -97,6 +97,8 @@ export interface RendererOptions {
   readonly crowdDistance?: number;
   /** The trial look of the city (ADR-0143, `?look=`); without it today's. */
   readonly look?: CityLook;
+  /** The characters' new shading (ADR-0142, `?shading=sheet`); without it today's. */
+  readonly shading?: "sheet";
 }
 
 /** The effects over the whole frame the game sets (ADR-0030): hits, quickhacks, heat, the scanner; the fog for the map preview. */
@@ -219,13 +221,13 @@ export class BabylonRenderer implements RenderPort {
   ) {
     const { scene } = stage;
     const tier = qualityTier(stage.options.quality);
-    this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null, options.look, tier.lineArt);
+    this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null, options.look, tier.lineArt, options.shading === "sheet");
     const high = tier.shadowMap > 1024;
     // Before any material: the wet presets compile with the probe in them.
     const fixed = () => [this.atmosphere.skyMesh, this.signage.mesh, ...this.farCity.meshes];
     this.wet = tier.wetProbe ? new WetAsphalt({ stage, size: tier.wetProbe, fixed }) : null;
     if (this.wet) this.materials.setEnvironment(this.wet.texture, WET_PRESETS);
-    this.shadow = new MoonShadow(scene, NIGHT_RIG, 28, tier.shadowMap);
+    this.shadow = new MoonShadow(scene, NIGHT_RIG, 28, tier.shadowMap, options.shading === "sheet");
     this.materials.setShadow({
       texture: this.shadow.texture,
       moving: this.shadow.movingTexture,
@@ -443,6 +445,7 @@ export class BabylonRenderer implements RenderPort {
     this.fx.rainWeather.setLevel(rainShare(weather.rain));
     this.fx.skyHaze.set(weather);
     this.materials.wet.setWetness(weather.wetness);
+    this.materials.wind.setRain(rainShare(weather.rain));
     this.atmosphere.setCloud(weather.cloud);
   }
 
@@ -512,6 +515,8 @@ export class BabylonRenderer implements RenderPort {
     // W-3's line and welds on the figures' clock: a frozen game holds them as it holds the walks (G-1499).
     this.w3.update(figures, this.stage.options.reference);
     if (!this.stage.options.reference) this.materials.pond.update(figures);
+    // No wind in a still picture nor in a game stepped by hand: which way a leaf bends would hang on the frames drawn before.
+    this.materials.wind.update(this.stage.options.reference || this.loading.stepped ? null : figures);
     // In the hall's rooms its own light replaces the sky's; the city outside its walls goes off in its update (ADR-0082 §3.8).
     this.smallRooms.update(this.rig.camera.position);
     const indoor = this.w3.interior ? "w3" : this.smallRooms.interior ? "room" : "alchemia";

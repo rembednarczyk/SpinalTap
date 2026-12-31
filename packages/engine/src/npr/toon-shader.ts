@@ -10,7 +10,7 @@ import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
 import { MOON_SHADOW_GLSL } from "./toon-moon-shadow";
 import { NEON_AIR_GLSL, NEON_GLINT_GLSL, NEON_MIST_GLSL, NEON_STREET_GLSL, NEON_STREET_LAMP_GLSL } from "./neon-air";
 import { NEON_GLSL, NEON_MAIN_GLSL, NEON_PAINT_GLSL } from "./neon-look";
-import { LIGHT_FLASH_GLSL, LIGHT_KEY_GLSL, LIGHT_LAMPS_GLSL, LIGHT_PAINT_GLSL, LIGHT_RIM_GLSL, MAX_POINT_LIGHTS } from "./toon-shader-light";
+import { LIGHT_FLASH_GLSL, LIGHT_KEY_GLSL, LIGHT_LAMPS_GLSL, LIGHT_PAINT_GLSL, LIGHT_RIM_GLSL, MAX_POINT_LIGHTS, SHEET_GLSL, SHEET_KEY_GLSL } from "./toon-shader-light";
 import { SURFACE_GLSL } from "./toon-surface";
 import { MURAL_AIR_GLSL, MURAL_GLSL, MURAL_LAMP_GLSL, muralPaint } from "./wall-mural";
 import { WALL_COAT_GLSL, WALL_HAZE_GLSL, WALL_PAINT, WALL_PAINT_GLSL, WALL_SHADE_GLSL, WALL_SUN_GLSL } from "./wall-paint";
@@ -144,7 +144,7 @@ ${WATER_GLSL}${WET_REFLECTION_GLSL}
 ${SETT_JOINT_GLSL}
 ${LAMP_STREAK_GLSL}
 #endif
-${WET_LITE_GLSL}${SURFACE_GLSL}${MOON_SHADOW_GLSL}${FIGURE_NEON_GLSL}
+${WET_LITE_GLSL}${SURFACE_GLSL}${SHEET_GLSL}${MOON_SHADOW_GLSL}${FIGURE_NEON_GLSL}
 void main(void) {
   // Dots of a 4 px grid grow with the fade and are left out (G-275): screen-door, no blending.
   if (dither > 0.0 && length(fract(gl_FragCoord.xy * 0.25) - 0.5) < dither * 0.71) discard;
@@ -155,6 +155,13 @@ void main(void) {
   vec3 albedo = baseColor;
 #ifdef TEXTURE
   vec4 texel = texture2D(baseSampler, vUV);
+#ifdef SHEET
+  // Read as the file has it, for what is told from it below (a garment's brightness, bare skin).
+  vec3 raw = texel.rgb;
+  texel.rgb = sheetPainted(raw);
+#else
+#define raw texel.rgb
+#endif
 #ifdef LINING
   // A one-piece's cut-out panels, lined: opaque cloth where the file shows bare skin.
   if (texel.a < ${CUT_EDGE}) texel = vec4(lining, 1.0);
@@ -166,13 +173,13 @@ void main(void) {
 #endif
 #ifdef TINT
   // Garment colour (ADR-0015 E7): the cloth's shading kept as brightness, the hue from baseColor.
-  albedo *= 0.3 + 0.85 * dot(texel.rgb, vec3(0.299, 0.587, 0.114));
+  albedo *= 0.3 + 0.85 * dot(raw, vec3(0.299, 0.587, 0.114));
 #else
   albedo *= texel.rgb;
 #endif
 #ifdef LEGGINGS
   // Below the waist of the rest pose the skin is cloth: it bends with the legs and nothing shows through it.
-  if (vRestHeight < leggingsTop && (leggingsBare < 0.5 || texel.r > texel.b + 0.05)) albedo = leggings;
+  if (vRestHeight < leggingsTop && (leggingsBare < 0.5 || raw.r > raw.b + 0.05)) albedo = leggings;
 #endif
 #endif
 #ifdef CITYKIT
@@ -233,7 +240,10 @@ ${NEON_PAINT_GLSL.after}${WALL_WORN_GLSL}${WALL_COAT_GLSL}${muralPaint("NEON")}$
   shine = mix(shine, mix(mix(7.0, 22.0, joint), 22.0, standing), wetness);
 #endif
 
-${WALL_SUN_GLSL}  float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
+#ifdef SHEET
+${SHEET_KEY_GLSL}#else
+${WALL_SUN_GLSL}  float moonCast = moonShadow();
+  float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonCast;
 ${WALL_WORN_DAY_GLSL}#if defined(PAINTED) && defined(FACADE)
   brushEdge = strokes;
 #endif
@@ -256,7 +266,8 @@ ${PANES_UP_GLSL}#else
     lamp = ${duskLamp("up")};${NEON_STREET_LAMP_GLSL}
   }
 #endif
-${LIGHT_KEY_GLSL}  vec3 spec = vec3(0.0);
+${LIGHT_KEY_GLSL}#endif
+  vec3 spec = vec3(0.0);
 
 ${LIGHT_LAMPS_GLSL}
 ${MURAL_LAMP_GLSL}${NEON_GLINT_GLSL}#ifdef ENV_REFLECT

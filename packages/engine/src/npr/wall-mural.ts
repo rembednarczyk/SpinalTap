@@ -1,6 +1,5 @@
 import { Constants, RawTexture, type Scene, Texture } from "../babylon";
 import { fileRetriesOf } from "../file-retry";
-import { GRAFFITI_AIR_GLSL, GRAFFITI_GLSL, GRAFFITI_PAINT_GLSL } from "./wall-graffiti";
 import { WORN_LITE } from "./wall-wear";
 import { muralMark } from "./worn-mark";
 
@@ -35,7 +34,7 @@ const vec3 = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
 const L = MURAL.lamp;
 const HAS = "#if defined(WORN) && defined(FACADE)";
 
-export const MURAL_GLSL = /* glsl */ `${GRAFFITI_GLSL}#ifdef FACADE
+export const MURAL_GLSL = /* glsl */ `#ifdef FACADE
 bool mural = false;
 vec4 muralLight = vec4(0.0);
 bool isMural(vec2 meta) {
@@ -51,7 +50,7 @@ uniform sampler2D ${MURAL_SAMPLER};
 #endif
 `;
 
-/** After the coat and the brush: the picture in their place. It stands last but one in the facades' own part of the shader, which it leaves for the graffiti's, of the street furniture's material. */
+/** After the coat and the brush: the picture in their place. */
 export const muralPaint = (neon: string): string => /* glsl */ `${HAS}
   vec2 muralX = dFdx(vUV);
   vec2 muralY = dFdy(vUV);
@@ -76,8 +75,6 @@ export const muralPaint = (neon: string): string => /* glsl */ `${HAS}
 #endif
   }
 #endif
-#endif
-${GRAFFITI_PAINT_GLSL}#ifdef FACADE
 `;
 
 /** With the point lights: the floodlight, by night. */
@@ -97,7 +94,7 @@ export const MURAL_AIR_GLSL = /* glsl */ `${HAS}
     fog *= ${f(MURAL.haze)};
   }
 #endif
-${GRAFFITI_AIR_GLSL}`;
+`;
 
 /** What stands for the picture until it has loaded: nothing painted. */
 export const noMural = (scene: Scene): RawTexture => new RawTexture(new Uint8Array(4), 1, 1, Constants.TEXTUREFORMAT_RGBA, scene, false, false, Constants.TEXTURE_NEAREST_SAMPLINGMODE);

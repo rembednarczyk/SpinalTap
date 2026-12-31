@@ -332,13 +332,12 @@ export const decalChecks = (all: readonly StreetPropItem[], world: DecalWorld): 
       }),
     /** A grate on a zebra crossing or its band. */
     "decal-on-crossing": () => grates().flatMap((i) => (corners(i).some((q) => world.crossings.some((b) => inCrossingBand(b, q))) ? [{ at: near(i), what: "drain-grate on a crossing" }] : [])),
-    /** A wall decal over another one on the same wall (a plate under graffiti, two pieces of graffiti in one another at one depth: a younger layer goes over an older one, ADR-0143 P3i) or over a door of the facade (ADR-0058 stage 9). */
+    /** A wall decal over another one on the same wall (a plate under graffiti, two pieces of graffiti in one another) or over a door of the facade (ADR-0058 stage 9). */
     "decal-on-decal": () => {
       const placed = onWalls().flatMap(({ i, on }) => (on ? [{ i, on }] : []));
       const doors = all.filter((d) => d.prop === "door");
-      const layered = (a: StreetPropItem, b: StreetPropItem): boolean => a.prop === "graffiti" && b.prop === "graffiti" && graffitiLayout(a.variant).layer !== graffitiLayout(b.variant).layer;
       return placed.flatMap(({ i, on }, k) => {
-        const other = placed.slice(0, k).find((o) => !layered(i, o.i) && o.on.wall === on.wall && o.on.u - o.on.half < on.u + on.half && o.on.u + o.on.half > on.u - on.half && o.on.bottom < on.top && o.on.top > on.bottom);
+        const other = placed.slice(0, k).find((o) => o.on.wall === on.wall && o.on.u - o.on.half < on.u + on.half && o.on.u + o.on.half > on.u - on.half && o.on.bottom < on.top && o.on.top > on.bottom);
         if (other) return [{ at: near(i), what: `${i.prop} over a ${other.i.prop} on its wall` }];
         const w = on.wall;
         const door = doors.find((d) => {
